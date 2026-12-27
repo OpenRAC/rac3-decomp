@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_23.h"
 #include "names/levels/frontbin.h"
@@ -6,13 +7,6 @@
 #include "structs/hero.h"
 #include "vu0.h"
 #include "structs/moby.h"
-
-typedef struct {
-    u8 pad0[0xA];
-    u8 unk_0A;
-    u8 padB[0x10 - 0xB];
-    f32 unk_10;
-} S_432D60r;
 
 typedef struct {
     u8 pad0[0x46];
@@ -24,7 +18,7 @@ extern struct Hero hero;
 extern vu0_v4 camera_position;
 extern struct Moby *aim_search_mobys[];
 extern s32 coll_line(void *, void *, s32, void *, s32);
-extern S_432D60r *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern f32 fast_atan2(f32, f32);
 extern f32 vec_distance_xy(void *, void *);
 extern f32 angle_between(f32, f32);
@@ -47,7 +41,7 @@ struct Moby *auto_l23_aim_find_target(struct Moby *shooter, vu0_v4 *from, vu0_v4
     struct Moby **targets;
     struct Moby *best;
     struct Moby *target;
-    S_432D60r *damage_record;
+    struct DamageRecord *damage_record;
     s32 i;
     f32 target_yaw;
     f32 target_pitch;
@@ -74,7 +68,7 @@ struct Moby *auto_l23_aim_find_target(struct Moby *shooter, vu0_v4 *from, vu0_v4
         target_pos = target->position;
         damage_record = moby_damage_record(target);
         if (damage_record != 0) {
-            target_pos.z += damage_record->unk_10;
+            target_pos.z += damage_record->aim_height;
         } else {
             target_pos.z += 0.5f;
         }
@@ -101,7 +95,7 @@ struct Moby *auto_l23_aim_find_target(struct Moby *shooter, vu0_v4 *from, vu0_v4
         aim_error = fast_asin(vec_distance(&aim_point, &target_pos) / (distance + distance));
         aim_error = aim_error + aim_error;
         if (max_angle < aim_error && damage_record != 0) {
-            radius = damage_record->unk_0A * 8;
+            radius = damage_record->radius * 8;
             radius *= 0.125f;
             radius_angle = fast_asin(radius / distance);
             if (radius < distance) {
@@ -119,7 +113,7 @@ struct Moby *auto_l23_aim_find_target(struct Moby *shooter, vu0_v4 *from, vu0_v4
         max_distance = distance;
         *yaw = target_yaw;
         if (damage_record != 0) {
-            *target_height = damage_record->unk_10;
+            *target_height = damage_record->aim_height;
         } else {
             *target_height = 0.5f;
         }

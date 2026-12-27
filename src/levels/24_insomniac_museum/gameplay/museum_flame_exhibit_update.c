@@ -10,6 +10,7 @@
 #include "structs/moby.h"
 #include "structs/pad.h"
 #include "structs/insomniac_museum_records.h"
+#include "structs/particle.h"
 
 typedef struct {
     /* 0x00 */ char b[28];
@@ -75,14 +76,14 @@ extern void message_slot_release(s32, s32);
 extern s32 moby_state_entered(void *);
 extern u8 *tweak_menu_create(void *);
 extern void MuseumTweakMenuAddItem(void *, void *, void *, s32, s32, s32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 
 /* Update of a tweakable flame exhibit. State 1 waits for the hero to stand on its trigger moby
    or in its cuboid and press triangle, state 2 shows a tweak menu for the flame's values; in
    every state it emits a flame particle after a random delay. */
 void museum_flame_exhibit_update(struct Moby *moby) {
     struct MuseumFlameExhibitVars *pvars = moby->pvar;
-    u8 *flame;
+    struct Particle *flame;
 
     switch (moby->state) {
     case 0:
@@ -170,8 +171,8 @@ void museum_flame_exhibit_update(struct Moby *moby) {
                               pvars->spin, pvars->alpha, pvars->end_alpha,
                               pvars->unk_2C * 210000.0f, pvars->unk_30 * 210000.0f, pvars->end_size, pvars->gravity);
         if (flame != 0) {
-            flame[9] = 0xFF;
-            flame[2] = particle_texture_sets_museum[pvars->texture_set][pvars->texture_index];
+            flame->draw_range = 0xFF;
+            flame->texture = particle_texture_sets_museum[pvars->texture_set][pvars->texture_index];
         }
     }
 }
@@ -193,7 +194,7 @@ extern s32 museum_info_description_ids[];
 extern struct Hero hero;
 extern s32 level_frame_count_museum;
 extern f32 raycast_down_height_front(void *, s32, s32, f32);
-extern u8 *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern void moby_follow_parent(void *, void *);
 extern f32 rand_range(f32, f32);
 extern void mat3_from_euler_vu0(void *, void *);
@@ -207,10 +208,6 @@ extern f32 angle_add(f32, f32);
 extern s32 PulseColor(f32, s32, s32);
 extern void moby_update_bounds(void *);
 
-typedef struct {
-    /* 0x00 */ u8 pad_00[0x34];
-    /* 0x34 */ u16 unk_34;
-} MuseumFlameExhibitUpdatePad;
 
 
 /* Packs four channel values into a color word with red in the low byte. */
@@ -232,10 +229,10 @@ void museum_info_point_update(struct Moby *moby) {
     case 0:
         moby->position.z = raycast_down_height_front(&moby->position, 0, 0, 0.5f);
         if (pvars->unk_1C != 0) {
-            MuseumFlameExhibitUpdatePad *pad = moby_spawn(0x19E0, 0x80);
+            struct Moby *pad = moby_spawn(0x19E0, 0x80);
             pvars->child = pad;
             if (pad != 0) {
-                pad->unk_34 |= 0x10;
+                pad->mode_flags |= 0x10;
                 moby_follow_parent(&pvars->child->bsphere, moby);
                 pvars->child->group = moby->group;
             }

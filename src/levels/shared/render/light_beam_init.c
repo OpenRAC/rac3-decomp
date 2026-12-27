@@ -19,7 +19,7 @@ typedef struct {
 extern void moby_set_state(HomingRocketSpawnView *, int, int);
 
 /* localdecomp:start func_L12_003D72E8 */
-extern void light_beam_init(HomingRocketSpawnView *obj, Vars *v);
+extern void light_beam_init(struct Moby *obj, Vars *v);
 extern void light_beam_draw(void);
 extern void draw_callback2_add(void (*)(void), struct Moby *);
 
@@ -40,11 +40,11 @@ extern Iface *class_vtable_get_kind0(int, int);
 
 /* Initializes the beam object. If the timer at pvars +0x30 is positive the moby is handed to
    class 0x19E1's handler; otherwise it enters state 1. */
-void light_beam_init(HomingRocketSpawnView *moby, Vars *pvars) {
+void light_beam_init(struct Moby *moby, Vars *pvars) {
     Iface *handler;
 
-    moby->b48 = 255;
-    moby->h50 = 511;
+    moby->update_dist = 255;
+    moby->draw_dist = 511;
     pvars->f64 = 1.0f;
     if (pvars->timer > 0) {
         handler = class_vtable_get_kind0(6625, 108);

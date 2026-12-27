@@ -81,10 +81,6 @@ typedef struct {
     u8 str[0x50];
     u8 pad98[8];
 } StatsLabel3;
-typedef struct {
-    u8 pad0[0x1C];
-    void (*setState)(void *, s32, s32);
-} StatsWidgetMethods;
 extern void mp_menu_init(struct MpStatsScreen *);
 extern void mp_menu_item_init(void *, u8 *, f32, f32, f32, f32);
 extern u8 *text_get(s32);
@@ -192,7 +188,7 @@ struct MpStatsScreen *mp_stats_init(s32 storage) {
     s32 rows = 0xD;
 
     mp_menu_init(screen);
-    screen->unk_2A4 = (u8 *)screen + 0xD54;
+    screen->unk_2A4 = screen->unk_D54;
     screen->unk_60 = mp_stats_methods;
     x = 0.292f;
     step = 0.05f;
@@ -311,7 +307,7 @@ struct MpStatsScreen *mp_stats_init(s32 storage) {
     screen->unk_2B4 = 0;
     {
         struct MpWidget *item = screen->item;
-        (*(StatsWidgetMethods **)&item->vtable)->setState(item, 0, 0);
+        (*(struct MpWidgetMethods **)&item->vtable)->on_state_change(item, 0, 0);
     }
     screen->unk_D50 = 5;
     screen->first_rank = 1;

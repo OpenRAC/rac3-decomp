@@ -79,7 +79,7 @@ struct MpMainMenuScreen *mp_main_menu_init(s32 storage) {
     MainMenuPage page;
 
     mp_menu_init(screen);
-    screen->unk_2A4 = (u8 *)screen + 0x2B0;
+    screen->unk_2A4 = screen->unk_2B0;
     screen->unk_60 = mp_main_menu_methods;
 
     A_init_006B0728(&online, text_get(0xF56), 0.501f, 0.386625f, 0.432f, 0.05f);

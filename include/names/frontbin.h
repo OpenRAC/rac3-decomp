@@ -3071,7 +3071,7 @@
 #define front_shrubs_draw func_003DEF28
 #define shrub_proc func_003DEF90
 #define build_tie_texture_dma func_003E0868
-#define moby_lights_apply func_003E0B10
+#define shrub_lights_apply func_003E0B10
 #define light_pieces_gather_shrubs func_003E10C0
 #define light_pieces_release_shrubs func_003E1238
 #define video_mode_apply func_003E1370

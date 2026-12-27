@@ -3,6 +3,7 @@
 #include "names/us/levels/level_05.h"
 #include "names/us/levels/shared.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
 
 #include "vu0.h"
 #include "structs/shared_enemies_records.h"
@@ -102,10 +103,10 @@ typedef struct {
 /* Update for a moving platform that travels between its start and a destination cuboid. It leaves
    when the hero rides it for 8 frames, triggers it or is nearer the other end, pauses if the hero
    is just underneath, and stays put for good after one trip if it is one-way. */
-void moving_platform_update_us(MovingPlatformMoby *self) {
-    MovingPlatformVars *b = self->unk_68;
-    vu0_v4 old = self->old;
-    vu0_v4 oldrot = self->oldrot;
+void moving_platform_update_us(struct Moby *self) {
+    MovingPlatformVars *b = self->pvar;
+    vu0_v4 old = self->position;
+    vu0_v4 oldrot = self->rotation;
     vu0_v4 d;
     s32 ok;
     s32 near;
@@ -122,20 +123,20 @@ void moving_platform_update_us(MovingPlatformMoby *self) {
     switch (self->state) {
     case 0:
         if (b->cuboid == -1 && b->unk_A0 == -1) {
-            self->unk_34 |= 2;
+            self->mode_flags |= 2;
             moby_set_state(self, 6, -1);
             return;
         }
         b->unk_98 = 0.0f;
         b->unk_6C |= 1;
-        b->from_position = self->old;
-        b->from_angles = self->oldrot;
+        b->from_position = self->position;
+        b->from_angles = self->rotation;
         moby_change_class(self, b->moby_class);
         b->unk_A4 = 0;
         if (b->unk_9E != 0) {
             if (b->cuboid != -1) {
-                *(vu0_q *)&self->old = ((MovingPlatformUpdateDataEntry *)D_L05_001DFD00_0035F890)[b->cuboid].unk_30;
-                *(vu0_q *)&self->oldrot = *(vu0_q *)&((Cuboid *)cuboids_us)[b->cuboid].angles;
+                *(vu0_q *)&self->position = ((MovingPlatformUpdateDataEntry *)D_L05_001DFD00_0035F890)[b->cuboid].unk_30;
+                *(vu0_q *)&self->rotation = *(vu0_q *)&((Cuboid *)cuboids_us)[b->cuboid].angles;
             }
             if (b->unk_A2 != -1) {
                 moby_anim_cut_us(self, b->unk_A2, 0);
@@ -151,24 +152,24 @@ void moving_platform_update_us(MovingPlatformMoby *self) {
             }
             moby_set_state(self, 1, -1);
         }
-        b->unk_C0 = self->old.z;
+        b->unk_C0 = self->position.z;
         break;
     case 1:
         ok = 1;
-        if (self->unk_60 & 2) {
-            if (b->unk_A0 != -1 && self->unk_43 != b->unk_A0) {
+        if (self->anim_flags & 2) {
+            if (b->unk_A0 != -1 && self->cur_seq != b->unk_A0) {
                 moby_anim_blend_us(self, b->unk_A0, 0, 5);
             } else {
-                self->unk_48 = 0;
+                *(s32 *)&self->anim_speed = 0;
             }
         }
-        if (b->unk_A0 != -1 && self->unk_42 != b->unk_A0) {
+        if (b->unk_A0 != -1 && self->prev_seq != b->unk_A0) {
             ok = 0;
         }
         s0 = platform_hero_side(self) == 0;
         if (ok && b->unk_A4 == 0 && (moby_is_triggered(self) != 0 || s0 || b->unk_A5 >= 10)) {
             b->unk_A4 = 1;
-            if (b->unk_A1 != -1 && self->unk_43 != b->unk_A1) {
+            if (b->unk_A1 != -1 && self->cur_seq != b->unk_A1) {
                 moby_anim_blend_us(self, b->unk_A1, 0, 5);
             }
             moby_set_state(self, 2, -1);
@@ -186,10 +187,10 @@ void moving_platform_update_us(MovingPlatformMoby *self) {
             }
         }
         near = 0;
-        if (((Cuboid *)(cuboids_us + (b->cuboid << 7)))->position.z <= self->old.z) {
-            if (vec_distance_xy_us(&self->old, hero_position_us) < 3.5f) {
-                if (((struct GoalRecord *)hero_position_us)->goal.z < self->old.z) {
-                    if (self->old.z < ((struct GoalRecord *)hero_position_us)->goal.z + 3.0f) {
+        if (((Cuboid *)(cuboids_us + (b->cuboid << 7)))->position.z <= self->position.z) {
+            if (vec_distance_xy_us(&self->position, hero_position_us) < 3.5f) {
+                if (((struct GoalRecord *)hero_position_us)->goal.z < self->position.z) {
+                    if (self->position.z < ((struct GoalRecord *)hero_position_us)->goal.z + 3.0f) {
                         near = 1;
                     }
                 }
@@ -201,15 +202,15 @@ void moving_platform_update_us(MovingPlatformMoby *self) {
                 b->unk_98 = 1.0f;
             }
             moby_lerp_to_cuboid(self, &b->from_position, &b->from_angles, b->cuboid, (1.0f - fast_cos_us(b->unk_98 * 3.14159274f)) * 0.5f);
-            if (self->unk_60 & 2) {
-                if (b->unk_A2 != -1 && self->unk_43 != b->unk_A2) {
+            if (self->anim_flags & 2) {
+                if (b->unk_A2 != -1 && self->cur_seq != b->unk_A2) {
                     moby_anim_blend_us(self, b->unk_A2, 0, 5);
                 } else {
-                    self->unk_48 = 0;
+                    *(s32 *)&self->anim_speed = 0;
                 }
             }
         }
-        b->unk_C0 = self->old.z;
+        b->unk_C0 = self->position.z;
         if (b->unk_98 >= 1.0f) {
             if (b->unk_A7 != 0) {
                 if (b->sound != -1) {
@@ -229,20 +230,20 @@ void moving_platform_update_us(MovingPlatformMoby *self) {
         break;
     case 3:
         ok = 1;
-        if (self->unk_60 & 2) {
-            if (b->unk_A2 != -1 && self->unk_43 != b->unk_A2) {
+        if (self->anim_flags & 2) {
+            if (b->unk_A2 != -1 && self->cur_seq != b->unk_A2) {
                 moby_anim_blend_us(self, b->unk_A2, 0, 5);
             } else {
-                self->unk_48 = 0;
+                *(s32 *)&self->anim_speed = 0;
             }
         }
-        if (b->unk_A2 != -1 && self->unk_42 != b->unk_A2) {
+        if (b->unk_A2 != -1 && self->prev_seq != b->unk_A2) {
             ok = 0;
         }
         s0 = platform_hero_side(self) == 1;
         if (ok && b->unk_A4 == 0 && (moby_is_triggered(self) != 0 || s0 || b->unk_A5 >= 10)) {
             b->unk_A4 = 1;
-            if (b->unk_A3 != -1 && self->unk_43 != b->unk_A3) {
+            if (b->unk_A3 != -1 && self->cur_seq != b->unk_A3) {
                 moby_anim_blend_us(self, b->unk_A3, 0, 5);
             }
             moby_set_state(self, 4, -1);
@@ -260,7 +261,7 @@ void moving_platform_update_us(MovingPlatformMoby *self) {
         }
         near = 0;
         if (b->unk_C0 >= b->from_position.z) {
-            if (vec_distance_xy_us(&self->old, hero_position_us) < 3.5f) {
+            if (vec_distance_xy_us(&self->position, hero_position_us) < 3.5f) {
                 if (((struct GoalRecord *)hero_position_us)->goal.z < b->unk_C0) {
                     if (b->unk_C0 < ((struct GoalRecord *)hero_position_us)->goal.z + 3.0f) {
                         near = 1;
@@ -274,12 +275,12 @@ void moving_platform_update_us(MovingPlatformMoby *self) {
                 b->unk_98 = 0.0f;
             }
             moby_lerp_to_cuboid(self, &b->from_position, &b->from_angles, b->cuboid, (1.0f - fast_cos_us(b->unk_98 * 3.14159274f)) * 0.5f);
-            b->unk_C0 = self->old.z;
-            if (self->unk_60 & 2) {
-                if (b->unk_A0 != -1 && self->unk_43 != b->unk_A0) {
+            b->unk_C0 = self->position.z;
+            if (self->anim_flags & 2) {
+                if (b->unk_A0 != -1 && self->cur_seq != b->unk_A0) {
                     moby_anim_blend_us(self, b->unk_A0, 0, 5);
                 } else {
-                    self->unk_48 = 0;
+                    *(s32 *)&self->anim_speed = 0;
                 }
             }
         }
@@ -300,19 +301,19 @@ void moving_platform_update_us(MovingPlatformMoby *self) {
         }
         break;
     case 5:
-        self->unk_34 |= 2;
+        self->mode_flags |= 2;
         break;
     }
     moby_bob(self, &b->unk_B0, &b->offset_x, 0.1f, 0.05f, b->unk_C0);
     moby_wobble(self, &b->unk_B8, &b->unk_BC, 0.05f, 0.02f, 0.02f);
     if (self->state < 5) {
-        vec_sub_ba(&d, &self->old, &old);
-        moby_record_motion_us(&b->unk_30, &d, &oldrot, &self->oldrot);
+        vec_sub_ba(&d, &self->position, &old);
+        moby_record_motion_us(&b->unk_30, &d, &oldrot, &self->rotation);
     }
     if (timer_tick_us(&b->unk_C4) != 0) {
         b->unk_C4 = 60;
     }
-    self->color = colour_lerp_us(0x80B0B000, 0x80303000, fast_sin_us((f32)b->unk_C4 * 6.2831855f / 60.0f) * 0.5f + 0.5f);
+    self->glow_color = colour_lerp_us(0x80B0B000, 0x80303000, fast_sin_us((f32)b->unk_C4 * 6.2831855f / 60.0f) * 0.5f + 0.5f);
     moving_platform_move_puffs_us((u8 *)self);
     draw_callback2_add(moving_platform_glow_draw, self);
 }

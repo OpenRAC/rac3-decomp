@@ -8,6 +8,7 @@
 #include "structs/moby.h"
 #include "structs/globals_vehicles.h"
 #include "structs/vehicles_types.h"
+#include "structs/enemy.h"
 
 
 /* localdecomp:start func_L09_004054C8 */
@@ -33,7 +34,7 @@ extern void vec3_cross_us(void *, void *, void *);
 extern void vec_set_length_us(void *, void *, f32);
 extern void vec4_transform_us(void *, void *, void *);
 extern void vec3_lerp_us(void *, void *, void *, f32);
-extern u8 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern s32 coll_line_us(void *, void *, s32, void *, s32);
 extern s32 coll_sphere_push(void *, s32, s32, f32);
 
@@ -62,7 +63,7 @@ void vehicle_camera_move_us(struct VehicleCameraRecord *obj)
     u8 *m;
     u8 *v;
     struct Hero *hero;
-    struct Moby *r;
+    struct DamageRecord *r;
     struct VehicleCameraMoveRecord *g;
     f32 angle;
     f32 extra;
@@ -169,7 +170,7 @@ void vehicle_camera_move_us(struct VehicleCameraRecord *obj)
     qzero(&eye);
     r = moby_damage_record_us(target);
     if (r != 0) {
-        vec_scale_us(&eye, &target->matrix[2], r->position.x);
+        vec_scale_us(&eye, &target->matrix[2], r->aim_height);
     }
     vec_add_ab(&eye, &eye, &pos);
     hit = 0;
@@ -199,7 +200,7 @@ void vehicle_camera_move_us(struct VehicleCameraRecord *obj)
         if (g2->unk_18 != 0 && ((struct Moby *)g2->unk_18)->oclass == 0x1AD6) {
             vu0_v4 push;
 
-            vec_set_length_us(&push, (u8 *)g2 + 0x40, 1.0f);
+            vec_set_length_us(&push, &g2->unk_40, 1.0f);
             vec_scale_us(&push, &push, 0.25f);
             vec_add_ab(&obj->prev_pos, &obj->prev_pos, &push);
         }

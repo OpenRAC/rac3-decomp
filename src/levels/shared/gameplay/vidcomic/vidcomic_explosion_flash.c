@@ -6,6 +6,7 @@
 #include "structs/moby.h"
 #include "structs/globals_camera.h"
 #include "structs/globals_gameplay.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L30_003B3358 */
 #include "vu0.h"
@@ -52,13 +53,13 @@ extern u8 *crawler_particle_texture_table[];
 
 
 extern void rand_direction(void *, f32, f32);
-extern u8 *particle_spawn_fading_sprite(void *, s32, s32, s32, f32, f32);
+extern struct Particle *particle_spawn_fading_sprite(void *, s32, s32, s32, f32, f32);
 
 /* Spawns the flash of an explosion at a point: `vidcomic_explosion_sprite_count` scattered sprites and five layered
    fading sprites. */
 void vidcomic_explosion_flash(void *position) {
     vu0_v4 point;
-    u8 *particle;
+    struct Particle *particle;
     s32 i;
 
     for (i = 0; i < vidcomic_explosion_sprite_count; i++) {
@@ -68,7 +69,7 @@ void vidcomic_explosion_flash(void *position) {
         particle = particle_spawn_fading_sprite(&point, vidcomic_explosion_sprite_color, vidcomic_explosion_sprite_end_color, (vidcomic_explosion_flash_life * 5 + 2) / 6,
                               vidcomic_explosion_sprite_size, vidcomic_explosion_sprite_size * 0.4f);
         if (particle != 0) {
-            particle[2] = crawler_particle_texture_table[0x5B][2];
+            particle->texture = crawler_particle_texture_table[0x5B][2];
         }
     }
     particle_spawn_fading_sprite(position, vidcomic_explosion_flash1_color, vidcomic_explosion_flash1_end_color, (vidcomic_explosion_flash_life * 5 + 2) / 6,
@@ -76,19 +77,19 @@ void vidcomic_explosion_flash(void *position) {
     particle = particle_spawn_fading_sprite(position, vidcomic_explosion_flash2_color, vidcomic_explosion_flash2_end_color, (vidcomic_explosion_flash_life * 5 + 2) / 6,
                           vidcomic_explosion_flash_size * 1.75f, vidcomic_explosion_flash_size * 0.4f);
     if (particle != 0) {
-        particle[2] = crawler_particle_texture_table[0x61][2];
+        particle->texture = crawler_particle_texture_table[0x61][2];
     }
     particle_spawn_fading_sprite(position, vidcomic_explosion_flash3_color, vidcomic_explosion_flash3_end_color, (vidcomic_explosion_flash_life * 5 + 2) / 6,
                       vidcomic_explosion_flash_size * 1.35f, vidcomic_explosion_flash_size * 0.15f);
     particle = particle_spawn_fading_sprite(position, vidcomic_explosion_glow_color, vidcomic_explosion_glow_end_color, (vidcomic_explosion_glow_life * 5 + 2) / 6,
                           vidcomic_explosion_glow_size, vidcomic_explosion_glow_end_size);
     if (particle != 0) {
-        particle[2] = crawler_particle_texture_table[0x5B][2];
+        particle->texture = crawler_particle_texture_table[0x5B][2];
     }
     particle = particle_spawn_fading_sprite(position, vidcomic_explosion_inner_glow_color, vidcomic_explosion_glow_end_color, (vidcomic_explosion_glow_life * 5 + 2) / 6,
                           vidcomic_explosion_glow_size * 0.7f, vidcomic_explosion_glow_end_size);
     if (particle != 0) {
-        particle[2] = crawler_particle_texture_table[0x5C][4];
+        particle->texture = crawler_particle_texture_table[0x5C][4];
     }
 }
 /* localdecomp:end func_L30_003B3358 */
@@ -258,7 +259,7 @@ __asm__(".extern D_L30_001DED04, 4");
 extern s32 rand_int(s32, s32);
 extern f32 vec_length(void *);
 extern void vec_set_length(void *, void *, f32);
-extern u8 *particle_spawn_burst(u8 *position, s32 life, s32 colour, s32 a3, s32 spin, void *velocity, s32 t2,
+extern struct Particle *particle_spawn_burst(u8 *position, s32 life, s32 colour, s32 a3, s32 spin, void *velocity, s32 t2,
                              s32 t3, s16 arg8, s32 arg9, f32 size, f32 start_size);
 
 /* Throws n burst particles around the moby, each flying from one random point to another on the
@@ -269,7 +270,7 @@ void vidcomic_explosion_debris(struct Moby *moby, s32 count) {
     vu0_v4 velocity;
     vu0_v4 centre;
     vu0_q qb, qc, qr;
-    u8 *particle;
+    struct Particle *particle;
     s32 life;
     s32 i;
 
@@ -288,7 +289,7 @@ void vidcomic_explosion_debris(struct Moby *moby, s32 count) {
         particle = particle_spawn_burst((u8 *)&start, (life * 5 + 2) / 6, vidcomic_explosion_burst_color, 0, 1, &velocity, 0, 0, 6, 0,
                               vidcomic_explosion_burst_size * 0.25f, vidcomic_explosion_burst_size);
         if (particle != 0) {
-            particle[2] = crawler_particle_texture_table[0x5C][1];
+            particle->texture = crawler_particle_texture_table[0x5C][1];
         }
     }
 }
@@ -316,14 +317,14 @@ extern f32 vidcomic_explosion_streak_start_width_factor;
 __asm__(".extern D_L30_001DED2C, 4");
 extern s32 rand_below(s32);
 extern f32 rand_range(f32, f32);
-extern u8 *particle_spawn_moving_ray(void *, void *, s32, f32, f32, f32, f32, s32, s32, s32, s32);
+extern struct Particle *particle_spawn_moving_ray(void *, void *, s32, f32, f32, f32, f32, s32, s32, s32, s32);
 
 /* Throws n streak particles (moving rays) from around the moby with random velocities, their
    speed scaled for a 50 Hz frame. */
 void vidcomic_explosion_sparks(struct Moby *moby, s32 count) {
     vu0_v4 position;
     vu0_v4 velocity;
-    u8 *particle;
+    struct Particle *particle;
     s32 life;
     s32 i;
 
@@ -341,7 +342,7 @@ void vidcomic_explosion_sparks(struct Moby *moby, s32 count) {
                               vidcomic_explosion_streak_color, vidcomic_explosion_streak_end_color,
                               (rand_int(vidcomic_explosion_streak_life_min - 5, vidcomic_explosion_streak_life_min) * 5 + 2) / 6, 0);
         if (particle != 0) {
-            particle[2] = crawler_particle_texture_table[0x62][0];
+            particle->texture = crawler_particle_texture_table[0x62][0];
         }
     }
 }

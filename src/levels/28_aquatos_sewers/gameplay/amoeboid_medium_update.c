@@ -207,7 +207,7 @@ void amoeboid_medium_update(struct Moby *self) {
     vu0_v4 c;
     vu0_v4 n;
     struct HeroTransitionsAquatosRec *pvars = self->pvar;
-    u8 *linked;
+    struct Moby *linked;
     s32 linked_index;
     s32 i, j, k, step, n8;
     f32 heading, lifetime, facing_dot, splash_size, saved_a4;
@@ -229,7 +229,7 @@ void amoeboid_medium_update(struct Moby *self) {
         linked_index = pvars->linked_index;
         if (linked_index != -1) {
             linked = moby_table_base_aquatos_sewers + (linked_index << 8);
-            if (linked == 0 || linked[0x20] == 0xFE || linked[0x20] == 0xFD) {
+            if (linked == 0 || linked->state == 0xFE || linked->state == 0xFD) {
                 if (rand_below(0x32) == 0) {
                     moby_set_state(self, 2, -1);
                     break;
@@ -237,7 +237,7 @@ void amoeboid_medium_update(struct Moby *self) {
             }
         } else if (FLD(pvars, s32, 0x1C8) != linked_index) {
             linked = moby_table_base_aquatos_sewers + (FLD(pvars, s32, 0x1C8) << 8);
-            if (linked == 0 || linked[0x20] == 0xFE || linked[0x20] == 0xFD) {
+            if (linked == 0 || linked->state == 0xFE || linked->state == 0xFD) {
                 if (rand_below(0x32) == 0) {
                     moby_set_state(self, 2, -1);
                     break;

@@ -28,6 +28,8 @@
 #include "structs/globals_camera.h"
 #include "structs/pad.h"
 #include "structs/globals_network.h"
+#include "structs/particle.h"
+#include "structs/enemy.h"
 
 typedef struct {
     /* 0x00 */ u8 pad[0x6C];
@@ -126,7 +128,7 @@ extern s32 timer_tick(void *);
 /* the file declares `moby_set_state` with void * and with u8 * (in other functions): an alias of its own */
 extern void moby_set_state_003D9548(void *, s32, s32);
 extern void moby_anim_blend(void *, s32, s32, s32);
-extern u8 *moby_damage_record_003D9548(void *);
+extern struct DamageRecord *moby_damage_record_003D9548(void *);
 extern void vec_scale(void *, void *, f32);
 extern f32 vec_distance_squared(void *, void *);
 extern void vec_spring(void *, void *, void *, f32, f32, f32);
@@ -154,17 +156,17 @@ static __inline__ void move_003D9548(vu0_v4 *pos, vu0_v4 *target, f32 *vel, f32 
    units and then picking the next one; flies to the rally point at `hero_duck_point` (state 3); and
    hovers around there (state 4). Under turned or spherical gravity it takes over the hero moby's
    orientation. */
-void blitzer_duck_update(BlitzerDuckMoby *duck) {
-    BlitzerDuckVars *vars = duck->vars;
+void blitzer_duck_update(struct Moby *duck) {
+    BlitzerDuckVars *vars = duck->pvar;
     vu0_v4 a, b, c;
     f32 distance_or_angle;                          /* the distance, then the turn angle */
     f32 hero_distance;
     f32 saved;                      /* the distance in state 2, the old speed in state 4 */
     f32 saved2;
     struct Moby *enemy_data;
-    BlitzerDuckMoby *target;
-    BlitzerDuckMoby *next_target;
-    BlitzerDuckMoby *look_target;
+    struct Moby *target;
+    struct Moby *next_target;
+    struct Moby *look_target;
 
     if (qwack_duck_v5_tick(duck) != 0) {
         return;
@@ -176,7 +178,7 @@ void blitzer_duck_update(BlitzerDuckMoby *duck) {
             duck_v5_update((u8 *)duck);
         } else {
             moby_set_state_003D9548(duck, 3, -1);
-            if (duck->anim != 2) {
+            if (duck->cur_seq != 2) {
                 moby_anim_blend(duck, 2, 0, 0);
             }
         }
@@ -187,25 +189,25 @@ void blitzer_duck_update(BlitzerDuckMoby *duck) {
         duck->collision = 0;
         if (sphere_gravity_mode_003D9548() || ((s32 (*)(void *))gravity_turns_check)(duck)) {
             vars->uses_hero_basis = 1;
-            duck->flags |= 0x100;
-            duck->m[0] = *(vu0_q *)&hero_003D9548.body_moby->matrix[0];
-            duck->m[1] = *(vu0_q *)&hero_003D9548.body_moby->matrix[1];
-            duck->m[2] = *(vu0_q *)&hero_003D9548.body_moby->matrix[2];
+            duck->mode_flags |= 0x100;
+            *(vu0_q *)&duck->matrix[0] = *(vu0_q *)&hero_003D9548.body_moby->matrix[0];
+            *(vu0_q *)&duck->matrix[1] = *(vu0_q *)&hero_003D9548.body_moby->matrix[1];
+            *(vu0_q *)&duck->matrix[2] = *(vu0_q *)&hero_003D9548.body_moby->matrix[2];
         }
         target = vars->target;
         if (target != 0 && target->state != 0xFE && target->state != 0xFD) {
-            a = target->pos;
+            a = target->position;
             enemy_data = moby_damage_record_003D9548(vars->target);
             if (enemy_data != 0) {
                 vec_scale(&a, vars->target->m + 2, enemy_data->position.x);
                 vec_add_ab(&a, &a, &vars->target->pos);
             }
-            distance_or_angle = vec_distance_squared(&a, &duck->pos);
-            move_003D9548(&duck->pos, &a, &vars->speed, 0.00160000008f, 0.26000002f);
+            distance_or_angle = vec_distance_squared(&a, &duck->position);
+            move_003D9548(&duck->position, &a, &vars->speed, 0.00160000008f, 0.26000002f);
             saved = distance_or_angle;
             if (!(sphere_gravity_mode_003D9548() || ((s32 (*)(void *))gravity_turns_check)(duck))) {
-                f32 *rot = &duck->rot;
-                distance_or_angle = fast_atan2(a.x - duck->pos.x, a.y - duck->pos.y);
+                f32 *rot = &duck->rotation.z;
+                distance_or_angle = fast_atan2(a.x - duck->position.x, a.y - duck->position.y);
                 angle_approach(rot, distance_or_angle, &vars->turn_velocity, 0.0062831854f, 0.0062831854f, 0.31415927f, 0);
             }
             if (saved < 0.75f) {
@@ -214,21 +216,21 @@ void blitzer_duck_update(BlitzerDuckMoby *duck) {
                     moby_play_sound(3, 0, duck);
                 }
                 vars->peck_count++;
-                ball_damage_pushed(duck, &duck->pos, 0x110000, 2.0f, (weapon_table_l01_003D9548 + item_weapon_rows[0x8F])->damage * 0.2f, 1.0f, 0, 1, 0);
-                b = duck->pos;
+                ball_damage_pushed(duck, &duck->position, 0x110000, 2.0f, (weapon_table_l01_003D9548 + item_weapon_rows[0x8F])->damage * 0.2f, 1.0f, 0, 1, 0);
+                b = duck->position;
                 next_target = target_search_level(&b, 1.0471976f, 30.0f, -1.0f, -1.0f, 0);
                 vars->target = next_target;
-                if (next_target != 0 && !(next_target->flags & 2) && next_target->state != 0xFE && next_target->state != 0xFD && next_target->cls != 0 && next_target->cls->type == 5) {
-                    b = next_target->pos;
+                if (next_target != 0 && !(next_target->mode_flags & 2) && next_target->state != 0xFE && next_target->state != 0xFD && next_target->pclass != 0 && next_target->pclass->kind == 5) {
+                    b = next_target->position;
                     enemy_data = moby_damage_record_003D9548(vars->target);
                     if (enemy_data != 0) {
                         vec_scale(&b, vars->target->m + 2, enemy_data->position.x);
                         vec_add_ab(&b, &b, &vars->target->pos);
                     }
-                    if (coll_line(&duck->pos, &b, 2, duck, 0) != 0) {
+                    if (coll_line(&duck->position, &b, 2, duck, 0) != 0) {
                         vars->target = 0;
                         moby_set_state_003D9548(duck, 3, -1);
-                        if (duck->anim != 3) {
+                        if (duck->cur_seq != 3) {
                             moby_anim_blend(duck, 3, 0, 0);
                         }
                     }
@@ -239,7 +241,7 @@ void blitzer_duck_update(BlitzerDuckMoby *duck) {
         } else {
             vars->target = 0;
             moby_set_state_003D9548(duck, 3, -1);
-            if (duck->anim != 3) {
+            if (duck->cur_seq != 3) {
                 moby_anim_blend(duck, 3, 0, 0);
             }
         }
@@ -247,28 +249,28 @@ void blitzer_duck_update(BlitzerDuckMoby *duck) {
     case 3:
         if (sphere_gravity_mode_003D9548() || ((s32 (*)(void *))gravity_turns_check)(duck)) {
             vars->uses_hero_basis = 1;
-            duck->flags |= 0x100;
-            duck->m[0] = *(vu0_q *)&hero_003D9548.body_moby->matrix[0];
-            duck->m[1] = *(vu0_q *)&hero_003D9548.body_moby->matrix[1];
-            duck->m[2] = *(vu0_q *)&hero_003D9548.body_moby->matrix[2];
+            duck->mode_flags |= 0x100;
+            *(vu0_q *)&duck->matrix[0] = *(vu0_q *)&hero_003D9548.body_moby->matrix[0];
+            *(vu0_q *)&duck->matrix[1] = *(vu0_q *)&hero_003D9548.body_moby->matrix[1];
+            *(vu0_q *)&duck->matrix[2] = *(vu0_q *)&hero_003D9548.body_moby->matrix[2];
         }
         duck->collision = 0;
-        vec_spring(&duck->pos, &hero_duck_point, &vars->speed,
+        vec_spring(&duck->position, &hero_duck_point, &vars->speed,
                           rand_range(3.0f, 4.0f) * 0.000400000019f,
                           rand_range(2.0f, 3.0f) * 0.000400000019f,
                           rand_range(6.0f, 8.0f) * 0.020000001415610313f);
         if (!(sphere_gravity_mode_003D9548() || ((s32 (*)(void *))gravity_turns_check)(duck))) {
-            angle_approach(&duck->rot, fast_atan2(hero_003D9548.pos.x - duck->pos.x, hero_003D9548.pos.y - duck->pos.y), &vars->turn_velocity, 0.012566371f, 0.012566371f, 0.62831855f, 0);
+            angle_approach(&duck->rotation.z, fast_atan2(hero_003D9548.pos.x - duck->position.x, hero_003D9548.pos.y - duck->position.y), &vars->turn_velocity, 0.012566371f, 0.012566371f, 0.62831855f, 0);
         }
         {
             f32 t3 = moby_anim_frame_number(duck);
-            if (duck->anim_state == 2 && t3 >= 9.0f && duck->anim != 3) {
+            if (duck->prev_seq == 2 && t3 >= 9.0f && duck->cur_seq != 3) {
                 moby_anim_blend(duck, 3, 0, 0);
             }
         }
-        if (vec_distance_xy(&duck->pos, &hero_duck_point) < 0.5f) {
+        if (vec_distance_xy(&duck->position, &hero_duck_point) < 0.5f) {
             moby_set_state_003D9548(duck, 4, -1);
-            if (duck->anim != 3) {
+            if (duck->cur_seq != 3) {
                 moby_anim_blend(duck, 3, 0, 0);
             }
         }
@@ -276,52 +278,52 @@ void blitzer_duck_update(BlitzerDuckMoby *duck) {
     case 4:
         if (sphere_gravity_mode_003D9548() || ((s32 (*)(void *))gravity_turns_check)(duck)) {
             vars->uses_hero_basis = 1;
-            duck->flags |= 0x100;
-            duck->m[0] = *(vu0_q *)&hero_003D9548.body_moby->matrix[0];
-            duck->m[1] = *(vu0_q *)&hero_003D9548.body_moby->matrix[1];
-            duck->m[2] = *(vu0_q *)&hero_003D9548.body_moby->matrix[2];
+            duck->mode_flags |= 0x100;
+            *(vu0_q *)&duck->matrix[0] = *(vu0_q *)&hero_003D9548.body_moby->matrix[0];
+            *(vu0_q *)&duck->matrix[1] = *(vu0_q *)&hero_003D9548.body_moby->matrix[1];
+            *(vu0_q *)&duck->matrix[2] = *(vu0_q *)&hero_003D9548.body_moby->matrix[2];
         }
         duck->collision = 0;
-        hero_distance = vec_distance_squared(&duck->pos, hero_position);
+        hero_distance = vec_distance_squared(&duck->position, hero_position);
         if (hero_distance > 50.0f) {
-            move_003D9548(&duck->pos, &hero_duck_point, &vars->speed, 0.00160000008f, 0.20000002f);
+            move_003D9548(&duck->position, &hero_duck_point, &vars->speed, 0.00160000008f, 0.20000002f);
         } else if (hero_distance > 20.0f && hero_distance < 50.0f) {
-            a = duck->pos;
+            a = duck->position;
             saved = vars->speed;
             move_003D9548(&a, &hero_duck_point, &vars->speed, 0.00160000008f, 0.20000002f);
-            vec_sub_ba(&b, &a, &duck->pos);
+            vec_sub_ba(&b, &a, &duck->position);
             vec_set_length(&b, &b, 0.2f);
-            vec_add_ab(&c, &b, &duck->pos);
-            if (coll_line(&duck->pos, &c, 0, duck, 0) != 0) {
+            vec_add_ab(&c, &b, &duck->position);
+            if (coll_line(&duck->position, &c, 0, duck, 0) != 0) {
                 vars->speed = saved;
             } else {
-                duck->pos = a;
+                duck->position = a;
             }
         } else {
-            a = duck->pos;
+            a = duck->position;
             saved2 = vars->speed;
             vec_spring(&a, &hero_duck_point, &vars->speed,
                               rand_range(0.5f, 1.0f) * 0.000400000019f,
                               rand_range(0.5f, 1.0f) * 0.000400000019f,
                               rand_range(3.0f, 6.0f) * 0.020000001415610313f);
-            vec_sub_ba(&b, &a, &duck->pos);
+            vec_sub_ba(&b, &a, &duck->position);
             vec_set_length(&b, &b, 0.2f);
-            vec_add_ab(&c, &b, &duck->pos);
-            if (coll_line(&duck->pos, &c, 0, duck, 0) != 0) {
+            vec_add_ab(&c, &b, &duck->position);
+            if (coll_line(&duck->position, &c, 0, duck, 0) != 0) {
                 vars->speed = saved2;
             } else {
-                duck->pos = a;
+                duck->position = a;
             }
         }
         if (!(sphere_gravity_mode_003D9548() || ((s32 (*)(void *))gravity_turns_check)(duck))) {
             look_target = vars->look_target;
             if (look_target != 0 && look_target->state != 0xFE && look_target->state != 0xFD) {
-                angle_approach(&duck->rot, fast_atan2(look_target->pos.x - duck->pos.x, look_target->pos.y - duck->pos.y), &vars->turn_velocity, 0.012566371f, 0.012566371f, 0.62831855f, 0);
-            } else if (vec_distance(&duck->pos, &hero_duck_point) < 0.1f) {
-                vec_add_ab(&a, &duck->pos, (u8 *)hero_moby[0] + 0xC0);
-                angle_approach(&duck->rot, fast_atan2(a.x - duck->pos.x, a.y - duck->pos.y), &vars->turn_velocity, 0.002792527f, 0.002792527f, 0.13962635f, 0);
+                angle_approach(&duck->rotation.z, fast_atan2(look_target->position.x - duck->position.x, look_target->position.y - duck->position.y), &vars->turn_velocity, 0.012566371f, 0.012566371f, 0.62831855f, 0);
+            } else if (vec_distance(&duck->position, &hero_duck_point) < 0.1f) {
+                vec_add_ab(&a, &duck->position, (u8 *)hero_moby[0] + 0xC0);
+                angle_approach(&duck->rotation.z, fast_atan2(a.x - duck->position.x, a.y - duck->position.y), &vars->turn_velocity, 0.002792527f, 0.002792527f, 0.13962635f, 0);
             } else {
-                angle_approach(&duck->rot, fast_atan2(hero_duck_point.x - duck->pos.x, hero_duck_point.y - duck->pos.y), &vars->turn_velocity, 0.0062831854f, 0.0062831854f, 0.31415927f, 0);
+                angle_approach(&duck->rotation.z, fast_atan2(hero_duck_point.x - duck->position.x, hero_duck_point.y - duck->position.y), &vars->turn_velocity, 0.0062831854f, 0.0062831854f, 0.31415927f, 0);
             }
         }
         break;
@@ -332,10 +334,10 @@ void blitzer_duck_update(BlitzerDuckMoby *duck) {
     /* Gravity is normal again: drop the borrowed flag and copy the orientation one last time. */
     if (!(sphere_gravity_mode_003D9548() || ((s32 (*)(void *))gravity_turns_check)(duck)) && vars != 0 && vars->uses_hero_basis != 0) {
         vars->uses_hero_basis = 0;
-        duck->flags &= ~0x100;
-        duck->m[0] = *(vu0_q *)&hero_003D9548.body_moby->matrix[0];
-        duck->m[1] = *(vu0_q *)&hero_003D9548.body_moby->matrix[1];
-        duck->m[2] = *(vu0_q *)&hero_003D9548.body_moby->matrix[2];
+        duck->mode_flags &= ~0x100;
+        *(vu0_q *)&duck->matrix[0] = *(vu0_q *)&hero_003D9548.body_moby->matrix[0];
+        *(vu0_q *)&duck->matrix[1] = *(vu0_q *)&hero_003D9548.body_moby->matrix[1];
+        *(vu0_q *)&duck->matrix[2] = *(vu0_q *)&hero_003D9548.body_moby->matrix[2];
     }
     draw_callback2_add((void (*)(u8 *))qwack_duck_v5_glow_draw, duck);
 }
@@ -354,7 +356,7 @@ s32 qwack_duck_v5_tick(void *object) {
     extern f32 angle_add(f32, f32);
     extern f32 fast_sin(f32);
     extern s32 colour_lerp(s32, s32, f32);
-    extern u8 *moby_damage_record(void *);
+    extern struct DamageRecord *moby_damage_record(void *);
     extern void moby_set_state(void *, s32, s32);
     extern void blitzer_duck_particles(void *);
     extern void qwack_duck_v5_explode(void *);
@@ -392,11 +394,11 @@ s32 qwack_duck_v5_tick(void *object) {
         if (!target || (target->mode_flags&2) || target->state == 0xFE || target->state == 0xFD ||
             !target->pclass || target->pclass->kind != 5) goto clear_target;
         {
-            struct Moby *enemy_data;
+            struct DamageRecord *enemy_data;
             target_pos = target->position;
             enemy_data = moby_damage_record(vars->target);
             if (enemy_data) {
-                vec_scale(&target_pos, (u8 *)vars->target+0xE0, enemy_data->position.x);
+                vec_scale(&target_pos, (u8 *)vars->target+0xE0, enemy_data->aim_height);
                 vec_add_ab(&target_pos,&target_pos,(u8 *)vars->target+0x10);
             }
             if (coll_line(duck_pos,&target_pos,2,duck,0)) {
@@ -455,7 +457,7 @@ u8 *blitzer_duck_spawn(struct Moby *enemy) {
     extern void mat4_from_mat3(void *,void *);
     extern void matrix_to_angles(void *,void *);
     extern void moby_killed(void *,s32,s32);
-    extern u8 *moby_damage_record_003DA3F0(u8 *);
+    extern struct DamageRecord *moby_damage_record_003DA3F0(u8 *);
     extern void moby_remove(struct Moby *);
     extern void moby_set_state_003DA3F0(u8 *,s32,s32);
     extern void moby_update_bounds(void *);
@@ -529,7 +531,7 @@ void blitzer_duck_particles(struct Moby *duck) {
     extern void gravity_up(void *,void *);
     extern void vec_scale(void *,void *,f32);
     extern void vec_set_length(void *,void *,f32);
-    extern u8 *particle_spawn_sprite(void *,void *,s32,s32,s32,s32,s32,f32,f32,f32,s32);
+    extern struct Particle *particle_spawn_sprite(void *,void *,s32,s32,s32,s32,s32,f32,f32,f32,s32);
     extern struct BlitzerDuckParticlesParticle *particle_spawn_smoke(void *,s32,void *,s32,s32,f32,f32,f32,f32);
     extern void blitzer_duck_trail(void *,void *);
     extern s32 random_next(void);
@@ -618,7 +620,7 @@ void qwack_duck_v5_explode(struct Moby *duck) {
     extern void particle_spawn_ash_flake(void *, void *, s32);
     extern void flutter_burst_spawn(void *, s32, s32, s32, s32, f32, f32);
     extern void flutter_piece_spawn(void *, void *, void *);
-    extern void *explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
+    extern struct Moby *explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
         s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
     extern s32 moby_play_sound(s32, s32, void *);
     extern s32 ball_damage(void *, s32, f32, void *, s32);
@@ -728,7 +730,7 @@ void blitzer_duck_trail(u8 *duck, vu0_q *position) {
     extern void vec_scale(void *, void *, f32);
     extern s32 rand_int(s32, s32);
     extern s32 random_next(void);
-    extern u8 *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+    extern struct Particle *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
     vu0_v4 start;
     vu0_v4 velocity;
     vu0_v4 pos;
@@ -743,7 +745,7 @@ void blitzer_duck_trail(u8 *duck, vu0_q *position) {
     vec_set_length(&step, &step, 0.1f);
     i = 9;
     while (i >= 0) {
-        u8 *particle;
+        struct Particle *particle;
         {
             f32 n = rand_range_signed(1.0f, 3.0f);
             count = n;
@@ -766,8 +768,8 @@ void blitzer_duck_trail(u8 *duck, vu0_q *position) {
         vec_add_ab(&pos, &pos, &step);
         if (particle) {
             u8 *tex = particle_type_textures[0x17];
-            particle[2] = tex[0];
-            particle[3] = intensity == 80 ? 0x48 : 0x44;
+            particle->texture = tex[0];
+            particle->blend = intensity == 80 ? 0x48 : 0x44;
         }
         i--;
     }
@@ -1074,7 +1076,7 @@ void homing_shot_update(void *object) {
     extern s32 timer_tick(void *);
     extern void moby_remove(struct Moby *);
     extern s32 particle_spawn_on_moby(void *, void *, u32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32);
-    extern void *explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
+    extern struct Moby *explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
         s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
     struct { vu0_q next; HomingShotDamage hit; vu0_v4 temp; HomingShotDamage special; } w;
     struct SoundSlot *handle;
@@ -1225,7 +1227,7 @@ __asm__(".extern D_L01_001DF52C, 4");
    moby target (0 for none). Only the first shot in each time window is marked to play the
    looping sound. Returns the shot, or 0 if no moby slot was free. */
 HomingShotMoby *homing_shot_spawn(void *parent, s32 target, vu0_q *pos, f32 *velocity, f32 damage) {
-    extern HomingShotMoby *moby_spawn(s32, s32);
+    extern struct Moby *moby_spawn(s32, s32);
     extern f32 vec_length_xy(void *);
     extern f32 fast_atan2(f32, f32);
     extern void mat3_from_euler_vu0(void *, void *);
@@ -1233,23 +1235,23 @@ HomingShotMoby *homing_shot_spawn(void *parent, s32 target, vu0_q *pos, f32 *vel
     extern s32 rand_int(s32, s32);
     extern void moby_set_state(void *, s32, s32);
     extern void moby_update_bounds(void *);
-    HomingShotMoby *shot;
+    struct Moby *shot;
     Vars *vars;
     s32 end;
     s32 now;
     shot = moby_spawn(7556, 128);
     if (shot) {
-        vars = shot->vars;
+        vars = shot->pvar;
         shot->parent = parent;
         vars->target_moby = target;
-        shot->opacity = 255;
-        shot->flags = 128;
-        shot->mode = 1;
-        shot->scale = ((struct MobyClass *)shot->cls)->scale * 0.75f;
-        shot->position = *pos;
-        shot->rotation[1] = -fast_atan2(vec_length_xy(velocity), velocity[2]);
-        shot->rotation[2] = fast_atan2(velocity[0], velocity[1]);
-        mat3_from_euler_vu0(shot->matrix, shot->rotation);
+        shot->update_dist = 255;
+        shot->draw_dist = 128;
+        shot->in_view = 1;
+        shot->scale = ((struct MobyClass *)shot->pclass)->scale * 0.75f;
+        *(vu0_q *)&shot->position = *pos;
+        shot->rotation.y = -fast_atan2(vec_length_xy(velocity), velocity[2]);
+        shot->rotation.z = fast_atan2(velocity[0], velocity[1]);
+        mat3_from_euler_vu0(&shot->matrix[0], &shot->rotation.x);
         vars->direction = *(vu0_q *)velocity;
         vars->speed = vec_length(velocity);
         vars->damage = damage;
@@ -1761,7 +1763,7 @@ void ryno_missile_v2_update(struct Moby *m) {
     extern void vec_copy_unless_flag(void *, void *);
     
     extern void vec3_lerp(void *, void *, void *, f32);
-    extern u8 *moby_damage_record(void *);
+    extern struct DamageRecord *moby_damage_record(void *);
     extern void projectile_curve_update(s32, void *, s32);
     extern void vec3_cross(void *, void *, void *);
     extern void vec_set_length(void *, void *, f32);
@@ -1799,7 +1801,7 @@ void ryno_missile_v2_update(struct Moby *m) {
     void *skip;
     RynoMissileV2Vars *w;
     Tg_003DD0F8 *t;
-    f32 *info;
+    struct DamageRecord *info;
     s32 ok;
     s32 i;
 
@@ -1820,8 +1822,8 @@ void ryno_missile_v2_update(struct Moby *m) {
     }
     w->hist[0] = *(vu0_q *)&m->position;
     if (t != 0) {
-        info = (f32 *)moby_damage_record(t);
-        if ((t->flags & 2) || t->state == 0xFE || t->state == 0xFD || t->unk_31 == 0 || (info != 0 && *info <= 0.0f)) {
+        info = moby_damage_record(t);
+        if ((t->flags & 2) || t->state == 0xFE || t->state == 0xFD || t->unk_31 == 0 || (info != 0 && info->health <= 0.0f)) {
             w->target = 0;
             t = 0;
         }
@@ -1876,8 +1878,8 @@ void ryno_missile_v2_update(struct Moby *m) {
         vec_scale(&q, &m->matrix[0], w->speed);
         vec_add_ab(&*(vu0_q *)&m->position, &*(vu0_q *)&m->position, &q);
     }
-    if (((f32 *)&*(vu0_q *)&m->position)[0] < 2.0f || ((f32 *)&*(vu0_q *)&m->position)[0] > 1021.0f || ((f32 *)&*(vu0_q *)&m->position)[1] < 2.0f
-        || ((f32 *)&*(vu0_q *)&m->position)[1] > 1021.0f || ((f32 *)&*(vu0_q *)&m->position)[2] < 2.0f || ((f32 *)&*(vu0_q *)&m->position)[2] > 1021.0f) {
+    if (((vu0_v4 *) &*(vu0_q *)&m->position)->x < 2.0f || ((vu0_v4 *) &*(vu0_q *)&m->position)->x > 1021.0f || ((vu0_v4 *) &*(vu0_q *)&m->position)->y < 2.0f
+        || ((vu0_v4 *) &*(vu0_q *)&m->position)->y > 1021.0f || ((vu0_v4 *) &*(vu0_q *)&m->position)->z < 2.0f || ((vu0_v4 *) &*(vu0_q *)&m->position)->z > 1021.0f) {
         RemoveMobyFromIndexList(m, projectile_moby_list);
         moby_remove(m);
         return;
@@ -1979,7 +1981,7 @@ void ryno_missile_v2_burst(u8 *missile, f32 *center) {
     extern f32 rand_range_signed(f32, f32);
     extern f32 angle_add(f32, f32);
     extern void dir_from_angles(void *, f32, f32, f32);
-    extern u8 *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+    extern struct Particle *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
     extern void particle_spawn_burst(void *, s32, s32, s32, s32, void *, s32, s32, s32, s32, f32, f32);
     vu0_v4 delta;
     f32 velocity[4], point[4];
@@ -2035,7 +2037,7 @@ extern void death_list_add(void *, s32, void *);
 extern void damage_info_fill_unpushed(void *, void *, s32, f32);
 extern void damage_queue(void *, void *);
 extern void damage_record_state_set(void);
-extern u8 *moby_damage_record(void);
+extern struct DamageRecord *moby_damage_record(void);
 
 /* Returns the weapon table row for the current level of weapon item 0x97. */
 static __inline__ Row *row_003DDDA8(void) {
@@ -2081,7 +2083,7 @@ void ryno_seeker_blast(struct Moby *missile, vu0_q *direction) {
                 if (*(f32 *)enemy_data > row_003DDDA8()->scale) {
                     work.damage.flags = 1;
                     vec_scale(&work.damage.velocity, &missile->matrix[1], -1.0f);
-                    ((f32 *)&work.damage.velocity)[3] = 5627.925f;
+                    ((vu0_v4 *) &work.damage.velocity)->w = 5627.925f;
                     damage_info_fill_unpushed(&work.damage, ball_touched_mobys[i], 0x110000, row_003DDDA8()->scale);
                     damage_queue(ball_touched_mobys[i], &work.damage);
                 } else {
@@ -2106,7 +2108,7 @@ void ryno_seeker_blast(struct Moby *missile, vu0_q *direction) {
                        && (*(u8 **)&((struct Moby *)ball_touched_mobys[i])->pclass)[0x46] == 5 && enemy_data != 0 && enemy_data[0xE] == 3) {
                 work.damage.flags = 1;
                 vec_scale(&work.damage.velocity, &missile->matrix[1], -1.0f);
-                ((f32 *)&work.damage.velocity)[3] = 5627.925f;
+                ((vu0_v4 *) &work.damage.velocity)->w = 5627.925f;
                 damage_info_fill_unpushed(&work.damage, ball_touched_mobys[i], 0x110000, row_003DDDA8()->scale);
                 damage_queue(ball_touched_mobys[i], &work.damage);
             } else {
@@ -2123,9 +2125,9 @@ void ryno_seeker_blast(struct Moby *missile, vu0_q *direction) {
 
 /* Changes the enemy data byte from 1 or 2 to 2. */
 void damage_record_state_set(void) {
-    u8 *enemy_data = moby_damage_record();
-    if (enemy_data != 0 && (u8)(enemy_data[14] - 1) < 2) {
-        enemy_data[14] = 2;
+    struct DamageRecord *enemy_data = moby_damage_record();
+    if (enemy_data != 0 && (u8)(enemy_data->life_state - 1) < 2) {
+        enemy_data->life_state = 2;
     }
 }
 /* localdecomp:end func_L01_003DE198 */
@@ -2145,7 +2147,7 @@ void ryno_missile_v2_puffs(struct Moby *missile, vu0_q *previous_position) {
     extern f32 rand_range(f32, f32);
     extern s32 rand_int(s32, s32);
     extern s32 random_next(void);
-    extern u8 *particle_spawn_ember_003DE1D8(void *, void *, s32, s32, u32, s32, f32, f32, f32, f32, f32);
+    extern struct Particle *particle_spawn_ember_003DE1D8(void *, void *, s32, s32, u32, s32, f32, f32, f32, f32, f32);
     vu0_v4 start;
     vu0_v4 velocity;
     vu0_v4 position;
@@ -2166,7 +2168,7 @@ void ryno_missile_v2_puffs(struct Moby *missile, vu0_q *previous_position) {
         s32 texture;
         f32 size;
         u32 color;
-        u8 *particle;
+        struct Particle *particle;
         f32 r = rand_range(0.2f, 1.0f);
         vec_scale(&velocity, &hero_gravity_down, -(r * 0.020000001415610313f));
         life = rand_int(20, 40);
@@ -2176,8 +2178,8 @@ void ryno_missile_v2_puffs(struct Moby *missile, vu0_q *previous_position) {
         particle = particle_spawn_ember_003DE1D8(&position, &velocity, (life * 5 + 2) / 6, texture, color, kind, 21000.0f, size, 1.0f, 0.0f, 1.0f);
         vec_add_ab(&position, &position, &step);
         if (particle) {
-            particle[2] = *(u8 *)((s32)particle_type_textures[D_L01_001DF540] + (s32)D_L01_001DF544);
-            particle[3] = texture == 64 ? 0x48 : 0x44;
+            particle->texture = *(u8 *)((s32)particle_type_textures[D_L01_001DF540] + (s32)D_L01_001DF544);
+            particle->blend = texture == 64 ? 0x48 : 0x44;
         }
     }
 }
@@ -2509,7 +2511,7 @@ __asm__(".extern D_L01_001DF550, 4");
 /* Spawns the RY3NO's V5 sun (class 0x1DF6) at position, turned toward the camera, and creates
    its 24 rays. Returns the sun, or 0. */
 struct Moby *ryno_sun_spawn(vu0_q *position) {
-    extern HomingShotMoby *moby_spawn(s32,s32);
+    extern struct Moby *moby_spawn(s32,s32);
     extern void vec_set_length(void *,void *,f32);
     extern void gravity_direction(void *,void *,s32);
     extern void vec3_cross(void *,void *,void *);
@@ -2577,7 +2579,7 @@ void ryno_sun_update(struct Moby *sun) {
     extern void zero_qwords(void *, s32);
     extern void ReleaseDeadOrExpiredSlots(void *);
     extern u8 *gun_aim_target(void *, void *, s32 *, f32, f32, f32, f32, void *, s32, s32, f32, s32, void *, s32, s32, s32);
-    extern u8 *moby_damage_record(void);
+    extern struct DamageRecord *moby_damage_record(void);
     extern void vec_scale(void *, void *, f32);
     extern void damage_info_fill_unpushed(void *, void *, s32, f32);
     extern void damage_queue(void *, void *);
@@ -2619,7 +2621,7 @@ void ryno_sun_update(struct Moby *sun) {
                 if (*(f32 *)enemy_data > row_003DF1B0()->scale) {
                     damage.flags = 1;
                     vec_scale(&damage.velocity, &sun->matrix[1], -1.0f);
-                    ((f32 *)&damage.velocity)[3] = 5627.925f;
+                    ((vu0_v4 *) &damage.velocity)->w = 5627.925f;
                     damage_info_fill_unpushed(&damage, objects[i], 0x110000, row_003DF1B0()->scale);
                     damage_queue(objects[i], &damage);
                 } else {
@@ -2630,7 +2632,7 @@ void ryno_sun_update(struct Moby *sun) {
                        && (((GravityTurnsCheckObjects *)objects[i])->unk_24)[0x46] == 5 && enemy_data != 0 && enemy_data[0xE] == 3) {
                 damage.flags = 1;
                 vec_scale(&damage.velocity, &sun->matrix[1], -1.0f);
-                ((f32 *)&damage.velocity)[3] = 5627.925f;
+                ((vu0_v4 *) &damage.velocity)->w = 5627.925f;
                 damage_info_fill_unpushed(&damage, objects[i], 0x110000, row_003DF1B0()->scale);
                 damage_queue(objects[i], &damage);
             }
@@ -2786,7 +2788,7 @@ void burst_effect_update(struct Moby *effect) {
     extern f32 rand_range_signed(f32, f32);
     extern s32 particle_spawn_glare(u8 *, void *, s32, f32);
     extern s32 debris_piece_spawn(u8 *, void *, s32, s32, s32, s32);
-    extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
     extern f32 angle_add(f32, f32);
     extern void vec_rotate_axis(void *, void *, void *, f32);
     extern void vec3_cross(void *, void *, void *);
@@ -2805,7 +2807,7 @@ void burst_effect_update(struct Moby *effect) {
     struct BurstEffectRecord *vars = effect->pvar;
     f32 y;
     f32 angle;
-    u8 *part;
+    struct Particle *part;
     vu0_v4 *e;
 
     if (vars->platform != 0) {
@@ -2845,7 +2847,7 @@ void burst_effect_update(struct Moby *effect) {
             part = particle_spawn_sprite(&effect->position, &q40, (rand_int(20, 27) * 5 + 2) / 6, vars->color, a, 0x4F, 0, vars->unk_0C * 231000.0f,
                                      vars->unk_0C * 252000.02f, 0.0f, 1);
             if (part != 0) {
-                part[2] = particle_type_textures[0x5C][0];
+                part->texture = particle_type_textures[0x5C][0];
             }
             angle = angle_add(angle, 0.063466519f);
         }
@@ -2875,7 +2877,7 @@ void burst_effect_update(struct Moby *effect) {
                     part = particle_spawn_sprite(&q20, &v50, (rand_int(20, 27) * 5 + 2) / 6, vars->color, a, 0x4F, 0, vars->unk_0C * 231000.0f,
                                              vars->unk_0C * 252000.02f, 0.0f, 1);
                     if (part != 0) {
-                        part[2] = particle_type_textures[0x5C][0];
+                        part->texture = particle_type_textures[0x5C][0];
                     }
                 }
                 angle = angle_add(angle, 0.063466519f);
@@ -2888,7 +2890,7 @@ void burst_effect_update(struct Moby *effect) {
                 part = particle_spawn_sprite(&q20, &v50, (rand_int(20, 27) * 5 + 2) / 6, vars->color, a, 0x4F, 0, vars->unk_0C * 231000.0f,
                                          vars->unk_0C * 252000.02f, 0.0f, 1);
                 if (part != 0) {
-                    part[2] = particle_type_textures[0x5C][0];
+                    part->texture = particle_type_textures[0x5C][0];
                 }
                 angle = angle_add(angle, 0.063466519f);
             }
@@ -2906,7 +2908,7 @@ void burst_effect_update(struct Moby *effect) {
 /* Spawns the Infector's blob (class 0x1E05) at position with velocity direction, random rotation
    and a 300-500 tick life (converted to frames). Returns the blob, or 0. */
 HomingShotMoby *infector_blob_spawn(vu0_q *position, vu0_q *velocity) {
-    extern HomingShotMoby *moby_spawn(s32, s32);
+    extern struct Moby *moby_spawn(s32, s32);
     extern s32 rand_int(s32, s32);
     extern f32 rand_angle(void);
     extern void mat3_from_euler_vu0(void *, void *);
@@ -2914,23 +2916,23 @@ HomingShotMoby *infector_blob_spawn(vu0_q *position, vu0_q *velocity) {
     extern void quaternion_from_axis_angle(f32, void *, void *);
     extern s32 projectile_curve_acquire(void *, s32, f32, f32, f32);
     extern void moby_update_bounds(void *);
-    HomingShotMoby *blob = moby_spawn(0x1E05, 0x80);
+    struct Moby *blob = moby_spawn(0x1E05, 0x80);
     struct InfectorBlobVars *vars;
     if (blob != 0) {
-        blob->pad20[0] = 0;
-        blob->opacity = blob->flags = 255;
-        vars = (struct InfectorBlobVars *)blob->vars;
-        blob->position = *position;
+        blob->state = 0;
+        blob->update_dist = blob->draw_dist = 255;
+        vars = (struct InfectorBlobVars *)blob->pvar;
+        *(vu0_q *)&blob->position = *position;
         *(vu0_q *)&vars->velocity = *velocity;
         vars->timer_20 = (rand_int(300, 500) * 5 + 2) / 6;
         blob->mode_flags |= 0x100;
-        blob->rotation[0] = rand_angle();
-        blob->rotation[1] = rand_angle();
-        blob->rotation[2] = rand_angle();
-        blob->pad20[3] = 64;
+        blob->rotation.x = rand_angle();
+        blob->rotation.y = rand_angle();
+        blob->rotation.z = rand_angle();
+        blob->opacity = 64;
         mat3_from_euler_vu0((u8 *)blob + 0xC0, (u8 *)blob + 0xF0);
         quaternion_from_axis_angle(rand_range(0.05235988f, 0.10471976f), vars->axis, (u8 *)blob + 0xD0);
-        blob->scale = ((struct MobyClass *)blob->cls)->scale * rand_range(0.25f, 0.3f);
+        blob->scale = ((struct MobyClass *)blob->pclass)->scale * rand_range(0.25f, 0.3f);
         vars->curve = projectile_curve_acquire(blob, 0, 1.0f, 1.0f, 1.0f);
         moby_update_bounds(blob);
     }
@@ -3132,14 +3134,14 @@ void infector_blob_update(struct Moby *blob) {
     extern f32 fast_sin(f32);
     extern s32 moby_play_sound(s32, s32, void *);
     extern s32 ball_damage_pushed_003E01B8(void *, void *, s32, f32, f32, f32, s32, s32, s32);
-    extern u8 *particle_spawn_gas_cloud(void *, u32, u32, f32, f32, s32);
+    extern struct Particle *particle_spawn_gas_cloud(void *, u32, u32, f32, f32, s32);
     extern u8 *fx_ring_spawn_level(void *, s32, f32, f32);
     extern void moby_set_colour(void *, s32, s32, s32);
-    extern u8 *particle_spawn_bubble(void *, void *, s32, f32, f32);
+    extern struct Particle *particle_spawn_bubble(void *, void *, s32, f32, f32);
     extern void particle_spawn_spark(void *, void *, s32, f32, f32);
     extern void moby_remove(void *);
     extern void blob_shadow_add(void *, f32);
-    extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+    extern struct Particle *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
     extern s32 sphere_frustum_classify(void *, f32);
     extern void infector_blob_particles(void *);
     extern s32 coll_line(void *, void *, s32, void *, s32);
@@ -3157,7 +3159,7 @@ void infector_blob_update(struct Moby *blob) {
     struct InfectorBlobVars *vars = blob->pvar;
     s32 hits, kind, i, kill;
     f32 radius, factor;
-    u8 *p;
+    struct Particle *p;
 
     gravity_direction(&blob->position, &up, 1);
     if (hero_ground_carry_check() != 0) {
@@ -3316,7 +3318,7 @@ void infector_blob_update(struct Moby *blob) {
             s32 n, i, j, k;
             struct Moby *o;
             struct InfectorBlobRecord *q;
-            u8 *p;
+            struct Particle *p;
             moby_play_sound(1, 0, blob);
             n = ball_damage(&blob->position, 0, 1.0f, blob, 0);
             for (i = 0; i < n; i++) {
@@ -3354,7 +3356,7 @@ void infector_blob_update(struct Moby *blob) {
                 moby_set_colour(p, 0x52, 0xD1, 5);
             }
             for (k = 0; k < 1; k++) {
-                u8 *p;
+                struct Particle *p;
                 gravity_up(&blob->position, &vC0);
                 vec_set_length(&vC0, &vC0, -1.0f);
                 vec_add_ba(&vC0, &blob->position, &vC0);
@@ -3367,7 +3369,7 @@ void infector_blob_update(struct Moby *blob) {
                 p = particle_spawn_bubble(&vC0, &vD0, 0x8810D162, rand_range(0.05f, 0.15f) * 210000.0f,
                                       hero_003E01B8.pos.z + 1.0f);
                 if (p != 0) {
-                    p[3] = 0x44;
+                    p->blend = 0x44;
                 }
             }
             if (rand_below(3) == 0) {
@@ -3377,7 +3379,7 @@ void infector_blob_update(struct Moby *blob) {
             }
             if (level_custom_gravity == 0 && hero_ground_carry_check() == 0) {
                 for (j = 0; j < 1; j++) {
-                    u8 *p;
+                    struct Particle *p;
                     f32 a = rand_angle();
                     f32 r = rand_range(0.0f, 2.5f);
                     f32 b = rand_range(0.0f, 1.5f);
@@ -3389,7 +3391,7 @@ void infector_blob_update(struct Moby *blob) {
                     vec_add_ba(&vC0, &vC0, &blob->position);
                     p = particle_spawn_gas_cloud(&vC0, 0x5005D152, 0x5D152, b, c, life);
                     if (p != 0) {
-                        p[3] = rand_below(3) != 0 ? 0x48 : 0x44;
+                        p->blend = rand_below(3) != 0 ? 0x48 : 0x44;
                     }
                 }
             }
@@ -3414,8 +3416,8 @@ void infector_blob_update(struct Moby *blob) {
         p = particle_spawn_sprite(&old, &ext, (rand_int(10, 15) * 5 + 2) / 6, 0x5A182, 1, 0x4F, 0, 0,
                               58800.0f, 27299.998f, 0.0f);
         if (p != 0) {
-            p[3] = rand_below(2) != 0 ? 0x44 : 0x48;
-            p[2] = *particle_type_textures[0x1A4 / 4];
+            p->blend = rand_below(2) != 0 ? 0x44 : 0x48;
+            p->texture = *particle_type_textures[0x1A4 / 4];
         }
     }
     old = blob->position;

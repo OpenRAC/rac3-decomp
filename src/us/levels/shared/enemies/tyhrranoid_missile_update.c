@@ -6,6 +6,7 @@
 #include "structs/moby.h"
 #include "structs/shared_enemies_records.h"
 #include "structs/enemies_types.h"
+#include "structs/particle.h"
 
 extern void moby_point_position_us(struct Moby *a0, s32 a1, u8 *a2);
 
@@ -19,7 +20,7 @@ extern u8 *coll_result_holostar_ratchet_us[];
 extern void moby_point_position_us(struct Moby *, s32, u8 *);
 extern s32 rand_below_us(s32);
 extern f32 rand_range_us(f32, f32);
-extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern void math_lerp_vec4_us(void *, void *, void *, f32);
 extern f32 vec_length_us(void *);
 extern void vec_set_length_us(void *, void *, f32);
@@ -57,7 +58,7 @@ static __inline__ void steer_003C5EA8(struct SteerRecord *s) {
 void tyhrranoid_missile_update_us(struct Moby *o) {
     vu0_v4 v90;
     struct TyhrranoidMissileVars *s;
-    u8 *r;
+    struct Particle *r;
     s32 n;
     s32 hit;
     s32 owner;
@@ -78,8 +79,8 @@ void tyhrranoid_missile_update_us(struct Moby *o) {
     rnd = rand_range_us(500.0f, 1500.0f);
     r = particle_spawn_ember_us(&v90, D_L13_001D66B0_003C3CE0, 0x14, 0x60, 0x101010, n, 252000.016f, rnd, 1.0f, 0.0f, 0.0f);
     if (r != 0) {
-        r[2] = *D_L13_0021EFF4[0];
-        r[3] = 0x44;
+        r->texture = *D_L13_0021EFF4[0];
+        r->blend = 0x44;
     }
     if (o->state_time >= 0x3D) {
         if (s->unk_20 != 0) {
@@ -121,7 +122,7 @@ void tyhrranoid_missile_update_us(struct Moby *o) {
         vu0_v4 b;
         b = v90;
         i = 3;
-        p = (u8 *)s + 0x50;
+        p = s->unk_50;
         for (; i > 0; i--) {
             ((TyhrranoidMissileUpdateTrailPoint *)p)->unk_10 = *(vu0_q *)p;
             p -= 0x10;

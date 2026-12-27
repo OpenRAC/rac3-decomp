@@ -268,12 +268,6 @@ void view_projection_setup_mp(void) {
 
 /* localdecomp:start func_L39_00587A30 */
 typedef struct {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 x1;
-    /* 0x08 */ s32 y0;
-    /* 0x0C */ s32 y1;
-} ScissorRectMp;
-typedef struct {
     /* 0x00 */ u8 b[0x60];
 } GsImageLoadPacketMp;
 

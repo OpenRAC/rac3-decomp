@@ -53,18 +53,6 @@ struct ClassL01_00317c48Vars {
     /* 0x08 */ s32 unk_08;
 };
 
-/* Used by func_L01_0031AC38. */
-struct ClassL01_0031ac38Vars {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ void *unk_10;
-};
-
-/* Used by func_L01_0031B090. */
-struct ClassL01_0031b090Vars {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ void *unk_10;
-};
-
 /* Used by guise_talk_gui_draw. */
 struct GuiseTalkGuiVars {
     /* 0x000 */ u8 unk_00[0x498];
@@ -147,16 +135,6 @@ struct LevelUpVars {
     /* 0x18 */ s32 unk_18;
 };
 
-/* Used by level_up_effect_update. */
-struct LevelUpEffect2Vars {
-    /* 0x00 */ s32 unk_00;
-};
-
-/* Used by level_up_effect_update. */
-struct LevelUpEffect3Vars {
-    /* 0x00 */ s32 pvar;
-};
-
 /* Used by level_up_shell_inner_draw. */
 struct LevelUpShellInnerVars {
     /* 0x00 */ s32 unk_00;
@@ -192,18 +170,6 @@ struct RingBlockerVars {
     /* 0x48 */ f32 sink;
 };
 
-/* Used by ring_cover_sync_segments and ring_cover_update. */
-struct RingCoverVars {
-    /* 0x00 */ void *segment;
-    /* 0x04 */ void *unk_04;
-    /* 0x08 */ void *unk_08;
-    /* 0x0C */ void *unk_0C;
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ f32 unk_1C;
-};
-
 /* Used by ring_game_add_hit and ring_game_update_hit_text. */
 struct RingGame3Vars {
     /* 0x00 */ u8 unk_00[0x1a];
@@ -226,12 +192,6 @@ struct RingGameVars {
     /* 0x34 */ u8 unk_34[0x1c];
     /* 0x50 */ s32 hits;
     /* 0x54 */ s32 unk_54;
-};
-
-/* Used by ring_game_freeze_projectiles and ring_game_resume. */
-struct RingGame4Vars {
-    /* 0x00 */ u8 unk_00[0x24];
-    /* 0x24 */ s32 unk_24;
 };
 
 /* Used by ring_game_handle_input, ring_grabber_spawn and 2 more. */
@@ -334,12 +294,12 @@ struct SceneryColorPulseVars {
     /* 0x14 */ s32 selected_14;
     /* 0x18 */ s32 selected_18;
     /* 0x1C */ s32 unk_1C;
-    /* 0x20 */ u8 unk_20;
-    /* 0x21 */ u8 group_21;
-    /* 0x22 */ u8 class_slot;
-    /* 0x23 */ u8 opacity;
-    /* 0x24 */ u8 unk_24;
-    /* 0x25 */ u8 unk_25;
+    /* 0x20 */ u8 red;
+    /* 0x21 */ u8 green;
+    /* 0x22 */ u8 blue;
+    /* 0x23 */ u8 red2;
+    /* 0x24 */ u8 green2;
+    /* 0x25 */ u8 blue2;
     /* 0x26 */ u8 unk_26;
     /* 0x27 */ u8 unk_27;
     /* 0x28 */ u8 unk_28;
@@ -353,11 +313,11 @@ struct SceneryColorPulseVars {
     /* 0x34 */ s32 unk_34;
     /* 0x38 */ u8 unk_38[8];
     /* 0x40 */ f32 unk_40;
-    /* 0x44 */ f32 anim_time;
-    /* 0x48 */ f32 anim_speed;
+    /* 0x44 */ f32 unk_44;
+    /* 0x48 */ f32 unk_48;
     /* 0x4C */ u8 unk_4C[0x18];
-    /* 0x64 */ void *update;
-    /* 0x68 */ void *pvar;
+    /* 0x64 */ s32 cuboid_index;
+    /* 0x68 */ s32 update_dist;
     /* 0x6C */ s32 unk_6C;
     /* 0x70 */ vu0_v4 direction;
     /* 0x80 */ s32 unk_80;

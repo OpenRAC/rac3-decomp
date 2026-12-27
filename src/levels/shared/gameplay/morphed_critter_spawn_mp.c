@@ -4,6 +4,7 @@
 #include "names/levels/shared.h"
 #include "pvars/shared_gameplay.h"
 #include "structs/moby.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L39_00557600 */
 #include "vu0.h"
@@ -18,7 +19,7 @@ extern f32 rand_angle_mp(void);
 extern s32 rand_int_mp(s32, s32);
 extern void walker_set_params(void *, f32, f32, f32, f32);
 extern void morphed_critter_list_add(s32);
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern void func_L39_005B49A8(void *, s32, s32);
 extern void moby_remove(void *);
 extern void moby_update_bounds(u8 *);
@@ -29,7 +30,7 @@ extern void moby_update_bounds(u8 *);
 u8 *morphed_critter_spawn_mp(struct Moby *source, s32 owner) {
     struct Moby *moby;
     struct MorphedCritterVars *pvars;
-    u8 *damage_rec;
+    struct DamageRecord *damage_rec;
     u8 spawn_class_index;
     moby = moby_spawn(0x10AE, 0x200);
     if (moby != 0) {
@@ -72,12 +73,12 @@ u8 *morphed_critter_spawn_mp(struct Moby *source, s32 owner) {
         pvars->unk_178 = 4.0f;
         pvars->unk_170 = -1;
         damage_rec = moby_damage_record(source);
-        damage_rec[0x17] = 0x8F;
+        damage_rec->weapon = 0x8F;
         if (moby->mode_flags & 0x1000) {
             func_L39_005B49A8(source, 0, 3);
         }
-        if (damage_rec != 0 && damage_rec[0xE] == 1) {
-            damage_rec[0xE] = 2;
+        if (damage_rec != 0 && damage_rec->life_state == 1) {
+            damage_rec->life_state = 2;
         } else {
             moby_remove(source);
         }

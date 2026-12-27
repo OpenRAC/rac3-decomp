@@ -6,8 +6,9 @@
 
 /* localdecomp:start func_L39_006D9F70 */
 typedef struct {
-    u16 unk_00;
-    char _p02[0x30 - 0x02];
+    /* 0x00 */ u16 unk_00;
+    /* 0x02 */ u8 unk_02[0x13];
+    /* 0x15 */ u8 unk_15[0x1B];
 } CloseSessionRequest;
 typedef struct {
     char _p0[0x9A];
@@ -53,7 +54,7 @@ s32 mp_session_close_session_us(CloseSessionState *connection, s32 arg1) {
         return 0;
     }
     loc.unk_00 = mp_session_message_id_us[0];
-    mp_strcpy_us((u8 *)&loc + 0x15, g->unk_50);
+    mp_strcpy_us(loc.unk_15, g->unk_50);
     connection->unk_9A = 1;
     g->unk_01 = 1;
     r = 1;

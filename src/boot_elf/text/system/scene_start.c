@@ -23,13 +23,6 @@ extern void front_scene_load_set(s32);
 extern void scene_update_mobys(void);
 extern s32 scene_finished_count;
 extern s32 scene_current_index[];
-typedef struct {
-    /* 0x00 */ u8 pad0[0x34];
-    /* 0x34 */ s32 unk_34;
-    /* 0x38 */ s32 unk_38;
-    /* 0x3C */ s32 unk_3C;
-    /* 0x40 */ s16 unk_40;
-} S_003B8700;
 
 /* localdecomp:start func_003BE1D8 */
 extern SceneUpdateMobysSceneLoadState D_16C580;

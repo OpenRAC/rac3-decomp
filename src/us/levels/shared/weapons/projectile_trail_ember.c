@@ -2,6 +2,7 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
 #include "structs/weapons_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L39_005289D0 */
 #include "vu0.h"
@@ -18,7 +19,7 @@ extern f32 rand_range_signed_mp_us(f32, f32);
 extern s32 rand_int_mp_us(s32, s32);
 extern void vec_set_length_us(void *, void *, f32);
 extern s32 mp_rand_us(void);
-extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 
 /* Spawns an ember particle (`particle_spawn_ember_us`) near the moby with a random size, velocity and
  * count, in one of two colour/alpha variants, and sets its two type bytes. */
@@ -30,7 +31,7 @@ void projectile_trail_ember_us(O_005289D0 *o, void *a1) {
     s32 n;
     s32 color;
     s32 c;
-    u8 *p;
+    struct Particle *p;
 
     size = rand_range_mp_us(200.0f, 1000.0f);
     n = (s32)rand_range_signed_mp_us(1.0f, 3.0f);
@@ -54,8 +55,8 @@ void projectile_trail_ember_us(O_005289D0 *o, void *a1) {
     }
     p = particle_spawn_ember_us(&v10, &v0, rand_int_mp_us(0x1C, 0x28), c, color, n, 273000.0f, size, 1.0f, 0.0f, 0.0f);
     if (p != 0) {
-        p[2] = *D_L39_00296974[0];
-        p[3] = c == 0x7F ? 0x48 : 0x44;
+        p->texture = *D_L39_00296974[0];
+        p->blend = c == 0x7F ? 0x48 : 0x44;
     }
 }
 /* localdecomp:end func_L39_005289D0 */

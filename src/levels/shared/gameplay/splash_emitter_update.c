@@ -47,7 +47,7 @@ void splash_emitter_update(struct Moby *moby) {
         return;
     }
     if (pvars->splash_max > 0) {
-        if (timer_tick((u8 *)pvars + 0x2C) != 0) {
+        if (timer_tick(&pvars->splash_timer) != 0) {
             if (splash_emitter_splash_spawn(moby, pvars) != 0) {
                 pvars->splash_timer = rand_int(pvars->splash_delay_min, pvars->splash_delay_max);
             }
@@ -55,7 +55,7 @@ void splash_emitter_update(struct Moby *moby) {
         splash_emitter_splashes_update(moby, pvars);
     }
     if (pvars->debris_max > 0) {
-        if (timer_tick((u8 *)pvars + 0x4C) != 0) {
+        if (timer_tick(&pvars->debris_timer) != 0) {
             if (splash_emitter_debris_spawn(moby, pvars) != 0) {
                 pvars->debris_timer = rand_int(pvars->debris_delay_min, pvars->debris_delay_max);
             }

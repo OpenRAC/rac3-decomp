@@ -75,7 +75,7 @@ extern void timer_tick_short(s32);
 extern void moby_anim_blend(void *, s32, s32, s32);
 extern void alert_group_e81e0(s32, s32);
 extern void flying_enemy_die(struct Moby *);
-extern void flying_enemy_frame_end(FlyingEnemyMoby *);
+extern void flying_enemy_frame_end(struct Moby *);
 extern void moby_point_position(void *, s32, void *);
 extern void explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                               s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
@@ -651,22 +651,22 @@ extern void moby_ground_probe(void *);
 /* End of the flying enemy's frame: ticks its timers and frame counter, queues the glow draw,
    scales a joint, and probes the ground when it is within 32 units of the point at
    `game_cameras`. */
-void flying_enemy_frame_end(FlyingEnemyMoby *moby) {
+void flying_enemy_frame_end(struct Moby *moby) {
     s32 pvars;
     u16 frames;
 
-    pvars = moby->vars;
+    pvars = (s32)moby->pvar;
     timer_tick(pvars + 0x2D0);
     timer_tick_short(pvars + 0x2D4);
-    frames = moby->timer;
+    frames = moby->state_time;
     if (frames <= 0xFFFEU) {
-        moby->timer = (u16) (frames + 1);
+        moby->state_time = (u16) (frames + 1);
     }
     draw_callback2_add(flying_enemy_glow_draw, moby);
     joint_layer_target_scale_by_flag(moby, (u8 *)pvars + 0x240, 2, 1, 2.5f);
-    if (moby->unk_31 != 0 && vec_distance_squared(game_cameras, &moby->pos) < 1024.0f) {
+    if (moby->in_view != 0 && vec_distance_squared(game_cameras, &moby->position) < 1024.0f) {
         moby_ground_probe(moby);
-        moby->state = 30;
+        moby->shadow_range = 30;
     }
 }
 /* localdecomp:end func_L11_003A46C8 */

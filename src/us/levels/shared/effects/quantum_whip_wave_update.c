@@ -12,6 +12,7 @@
 #include "structs/aquatos_records.h"
 #include "structs/sound.h"
 #include "structs/weapon.h"
+#include "structs/particle.h"
 
 
 /* localdecomp:start func_L01_003D6740 */
@@ -40,7 +41,7 @@ void quantum_whip_wave_update_us(struct Moby *obj) {
     extern void vec3_lerp_us(void *, void *, void *, f32);
     extern void vec_scale_us(void *, void *, f32);
     extern void vec_jitter_us(void *, f32);
-    extern u8 *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     extern void damage_info_fill(void *, struct Moby *, s32, f32, void *);
     extern s32 coll_line_us(void *, void *, s32, struct Moby *, void *);
     extern s32 moby_play_sound_us(s32, s32, struct Moby *);
@@ -57,7 +58,7 @@ void quantum_whip_wave_update_us(struct Moby *obj) {
     f32 velocity[4] __attribute__((aligned(16)));
     u8 hit[0x30];
     struct QuantumWhipWaveVars *state = obj->pvar;
-    u8 *particle;
+    struct Particle *particle;
     s32 joint, count, next;
     struct SoundSlot *record;
 
@@ -84,15 +85,15 @@ void quantum_whip_wave_update_us(struct Moby *obj) {
                                             (s32)rand_range_signed_us(2.0f, 3.0f), 127, 127,
                                             rand_range_us(0.8f, 0.4f) * 210000.0f, 21000.0f, 0.0f, 6);
                 if (particle) {
-                    particle[3] = 0x44;
-                    particle[2] = particle_type_textures_us[0x35][0];
+                    particle->blend = 0x44;
+                    particle->texture = particle_type_textures_us[0x35][0];
                 }
                 particle = particle_spawn_sprite_us(point, velocity, (rand_int_us(3, 6)), 0x7C0030,
                                             (s32)rand_range_signed_us(2.0f, 3.0f), 48, 48,
                                             rand_range_us(0.8f, 0.4f) * 210000.0f * 1.35f, 21000.0f, 0.0f, 0);
                 if (particle) {
-                    particle[3] = 0x44;
-                    particle[2] = particle_type_textures_us[0x35][0];
+                    particle->blend = 0x44;
+                    particle->texture = particle_type_textures_us[0x35][0];
                 }
                 count--;
             } while (count >= 0);

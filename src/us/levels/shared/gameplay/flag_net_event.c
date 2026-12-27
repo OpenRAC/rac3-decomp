@@ -44,9 +44,9 @@ static __inline__ void read_0042F750(u8 *pkt, void *dst, s32 n)
  * @param flag the flag moby
  * @param event the event.
  */
-void flag_net_event_us(struct FlagNetEventRecord2 *o, u8 *pkt)
+void flag_net_event_us(struct Moby *o, u8 *pkt)
 {
-    struct FlagNetEventRecord *v = o->unk_68;
+    struct FlagNetEventRecord *v = o->pvar;
     struct {
         u8 a;
         u8 b;
@@ -81,8 +81,8 @@ void flag_net_event_us(struct FlagNetEventRecord2 *o, u8 *pkt)
     case 1:
         read_0042F750(pkt, &ab.a, 1);
         read_0042F750(pkt, &ab.b, 1);
-        *(vu0_v4 *)&o->unk_10 = *(vu0_v4 *)&v->unk_00;
-        *(vu0_v4 *)&o->unk_F0 = *(vu0_v4 *)&v->unk_20;
+        *(vu0_v4 *)&o->position = *(vu0_v4 *)&v->unk_00;
+        *(vu0_v4 *)&o->rotation = *(vu0_v4 *)&v->unk_20;
         if (v->mp_player_index >= 0) {
             u8 *e = mp_player_table_us[v->mp_player_index];
 
@@ -125,7 +125,7 @@ void flag_net_event_us(struct FlagNetEventRecord2 *o, u8 *pkt)
         }
         tmp = *(vu0_v4 *)&v->unk_20;
         tmp.y += -1.5707964f;
-        mat3_from_euler_vu0_us(&o->unk_C0, &tmp);
+        mat3_from_euler_vu0_us(&o->matrix[0], &tmp);
         v->unk_1C = net_time_us[0];
         moby_set_state(o, 1, -1);
         break;
@@ -135,14 +135,14 @@ void flag_net_event_us(struct FlagNetEventRecord2 *o, u8 *pkt)
         read_0042F750(pkt, &tmp, 0x10);
         snd = 1;
         moby_set_state(o, 1, -1);
-        *(vu0_v4 *)&o->unk_10 = tmp;
+        *(vu0_v4 *)&o->position = tmp;
         if (v->mp_player_index >= 0 && (h = mp_player_table_us[v->mp_player_index]) != 0) {
             hero_drop_flag_mp_us(h, 1);
             if (vec_length_us(h->body_moby->matrix) > 0.99f && vec_length_us(&h->body_moby->matrix[1]) > 0.99f) {
                 snap = 0;
-                *(vu0_v4 *)&o->unk_C0 = h->body_moby->matrix[2];
-                *(vu0_v4 *)&o->unk_D0 = h->body_moby->matrix[1];
-                *(vu0_v4 *)&o->unk_E0 = h->body_moby->matrix[0];
+                *(vu0_v4 *)&o->matrix[0] = h->body_moby->matrix[2];
+                *(vu0_v4 *)&o->matrix[1] = h->body_moby->matrix[1];
+                *(vu0_v4 *)&o->matrix[2] = h->body_moby->matrix[0];
             }
         }
         msg = 0x1413;
@@ -152,7 +152,7 @@ void flag_net_event_us(struct FlagNetEventRecord2 *o, u8 *pkt)
         if (snap) {
             tmp2 = *(vu0_v4 *)&v->unk_20;
             tmp2.y += -1.5707964f;
-            mat3_from_euler_vu0_us(&o->unk_C0, &tmp2);
+            mat3_from_euler_vu0_us(&o->matrix[0], &tmp2);
         }
         v->unk_1C = net_time_us[0];
         v->mp_player_index = -1;

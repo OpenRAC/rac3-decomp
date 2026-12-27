@@ -5,6 +5,7 @@
 #include "names/levels/single/d_l01_00221098.h"
 #include "structs/globals_weapons.h"
 #include "structs/moby_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L01_00409070 */
 #include "vu0.h"
@@ -15,7 +16,7 @@ extern void rand_direction(void *, f32, f32);
 extern f32 rand_range_signed(f32, f32);
 extern f32 rand_range(f32, f32);
 extern s32 rand_int(s32, s32);
-extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void vec3_lerp(void *, void *, void *, f32);
 /* Gets points from `moby_shadow_shapes_build_to` in the scratchpad and spawns two sprite particles at each, a
    small one in core_colour and one six times larger in glow_colour. An entry with a second point
@@ -27,7 +28,7 @@ s32 moby_shape_sparks_spawn(void *source, s32 core_colour, s32 glow_colour) {
     s32 i;
     s32 spin;
     s32 glow_life;
-    u8 *particle;
+    struct Particle *particle;
     if (count == 0) return 0;
     entry = (MobyShapePoint *)0x70000000;
     for (i = 0; i < count; i++, entry++) {
@@ -44,7 +45,7 @@ s32 moby_shape_sparks_spawn(void *source, s32 core_colour, s32 glow_colour) {
             glow_life = rand_int(10, 15);
             g = f * 6.0f;
             particle = particle_spawn_sprite(&pos, zero_vector, (glow_life * 5 + 2) / 6, glow_colour, spin, 0x30, 0x30, g * 210000.0f, 4200.0f, -0.0012f, 0);
-            if (particle) particle[2] = *particle_type_textures[0].texture;
+            if (particle) particle->texture = *particle_type_textures[0].texture;
         } else {
             f32 f, g;
             pos = entry->a;
@@ -62,7 +63,7 @@ s32 moby_shape_sparks_spawn(void *source, s32 core_colour, s32 glow_colour) {
             glow_life = rand_int(10, 15);
             g = f * 6.0f;
             particle = particle_spawn_sprite(&point, zero_vector, (glow_life * 5 + 2) / 6, glow_colour, spin, 0x30, 0x30, g * 210000.0f, 4200.0f, -0.0012f, 0);
-            if (particle) particle[2] = *particle_type_textures[0].texture;
+            if (particle) particle->texture = *particle_type_textures[0].texture;
         }
     }
     return 1;

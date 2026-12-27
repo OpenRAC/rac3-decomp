@@ -67,8 +67,8 @@ struct MpListBox *mp_list_box_init(struct MpListBox *self, MpListBoxDesc *item) 
     self->visible_rows = item->visible_rows;
     self->cursor = item->cursor;
     self->first_visible = item->first_visible;
-    self->unk_10584 = 0;
-    self->selects_on_enter = 0;
+    self->is_active = 0;
+    self->always_active = 0;
     self->font_mode = item->font_mode;
     return self;
 }

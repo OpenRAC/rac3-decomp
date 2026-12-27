@@ -6,6 +6,7 @@
 #include "structs/moby.h"
 #include "structs/shared_render_records.h"
 #include "structs/render_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L39_0052A2B8 */
 #include "vu0.h"
@@ -21,7 +22,7 @@ extern f32 angle_add(f32, f32);
 extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
 extern s32 rand_int_mp(s32, s32);
-extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern void fx_billboard(void *, s32, u32, s32, f32, f32, f32);
 extern void vec3_cross(void *, void *, void *);
 extern f32 angle_wrap_front(f32);
@@ -31,7 +32,7 @@ extern void fx_quad_draw(void *, s32, s32);
 /* from rac2-decomp's func_L01_0038EF40 (the wavy link strip), here drawn twice with sparks */
 /* Draw callback that draws the swingshot's cable as a wavy textured strip from the claw to the
    weapon, twice with different widths and colors, with sparks and glows at the claw end. */
-void swingshot_cable_draw(SwingshotMoby *self) {
+void swingshot_cable_draw(struct Moby *self) {
     struct Moby *moby = (struct Moby *)self;
     SwingshotCableQuad q;
     vu0_v4 start;
@@ -61,7 +62,7 @@ void swingshot_cable_draw(SwingshotMoby *self) {
     f32 a;
     f32 amplitude;
     f32 sc;
-    u8 *r;
+    struct Particle *r;
     s32 k;
     unsigned long tex;
     unsigned long t2 = 0xFF9000000260;
@@ -134,7 +135,7 @@ void swingshot_cable_draw(SwingshotMoby *self) {
         r = particle_spawn_sprite(&start, &vel, (k * 5 + 2) / 6, 0xFF20, n, 0x30, 0x30,
                               s * 210000.0f, 4200.0f, 0.0064000003f, 0);
         if (r != 0) {
-            r[2] = *sparkle_textures;
+            r->texture = *sparkle_textures;
         }
         fx_billboard(&start, 0x31, 0x2F208040, 1, 0.25f, 0.125f, 0.0f);
         fx_billboard(&start, 0x31, 0x2F208040, 1, 0.4f, 0.124f, 0.0f);
@@ -204,7 +205,7 @@ extern void hook_gadget_glow_draw(SwingshotMoby *);
 extern s32 moby_play_sound_mp(s32, s32, SwingshotMoby *);
 extern s32 gadget_event_take(void *, s32, s32, s32);
 extern s32 timer_tick(void *);
-extern void swingshot_cable_draw(SwingshotMoby *);
+extern void swingshot_cable_draw(struct Moby *);
 
 
 /* Decodes the scrambled 32-bit value kept at q: the byte there and its address select eight

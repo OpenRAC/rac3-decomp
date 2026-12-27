@@ -34,7 +34,7 @@ void blast_shot_update_us(struct Moby *obj) {
     old = &stack.old;
     *old = *(vu0_q *)&obj->position;
     stack.direction = 0;
-    ((f32 *)&stack.direction)[2] = 0.13333334f; /* 0x3E23D70B, one ulp above 0.13333334f */
+    ((vu0_v4 *) &stack.direction)->z = 0.13333334f; /* 0x3E23D70B, one ulp above 0.13333334f */
     dir_from_angles_us((vu0_v4 *)state, state->length, obj->rotation.z, -obj->rotation.y);
     vec_add_ab(&obj->position, &obj->position, state);
     hero = (struct Hero *)(&hero_us);

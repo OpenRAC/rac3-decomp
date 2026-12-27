@@ -50,7 +50,7 @@ void mp_text_row_update_us(struct MpTextRow *arg0) {
     } else {
         color = arg0->colour;
     }
-    (*(void (**)(void *, f32 *, f32 *))(*(u8 **)&arg0->vtable + 0x30))(arg0, &x, &y);
+    arg0->vtable->get_position(arg0, &x, &y);
     if (arg0->name[0] != 0) {
         gui_element_set_text(arg0->label_id, (s32)(&arg0->name[0]));
         gui_element_set_position(arg0->label_id, x, y);
@@ -65,7 +65,7 @@ void mp_text_row_update_us(struct MpTextRow *arg0) {
         gui_element_set_flags(arg0->label_shadow_id, 1, 1);
     }
     if (arg0->value_offset_set != 0) {
-        (*(void (**)(void *, f32 *, f32 *))(*(u8 **)&arg0->vtable + 0x30))(arg0, &x2, &y2);
+        arg0->vtable->get_position(arg0, &x2, &y2);
         if (arg0->shrink_to_fit != 0) {
             if (gui_text_set_shrink_to_fit(arg0->value_id, 1) != 0) {
                 gui_text_set_fit_us(arg0->value_id, x2 + arg0->width - x, 0.0f);

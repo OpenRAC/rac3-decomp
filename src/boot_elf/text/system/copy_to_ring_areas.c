@@ -314,30 +314,30 @@ void vi_buf_begin_put(vi, first_ptr, first_len, second_ptr, second_len)
   s32 free_bytes;
   s32 reserved_blocks;
   s32 write_pos;
-  wait_sema_syscall(*((s32 *) (((u8 *) vi) + 0x40)));
-  queued_blocks = *((s32 *) (((u8 *) vi) + 0x10));
-  partial_bytes = *((s32 *) (((u8 *) vi) + 0x14));
+  wait_sema_syscall(((ViBuf *) vi)->unk_40);
+  queued_blocks = ((ViBuf *) vi)->unk_10;
+  partial_bytes = ((ViBuf *) vi)->unk_14;
   reserved_blocks = queued_blocks + 2;
-  total_bytes = *((s32 *) (((u8 *) vi) + 0x18));
-  write_pos = ((s32) ((((*((s32 *) (((u8 *) vi) + 0xC))) + queued_blocks) << 0xB) + partial_bytes)) % total_bytes;
-  free_bytes = (((*((s32 *) (((u8 *) vi) + 8))) - reserved_blocks) << 0xB) - partial_bytes;
+  total_bytes = ((ViBuf *) vi)->unk_18;
+  write_pos = ((s32) ((((((ViBuf *) vi)->rewound_index) + queued_blocks) << 0xB) + partial_bytes)) % total_bytes;
+  free_bytes = (((((ViBuf *) vi)->unk_08) - reserved_blocks) << 0xB) - partial_bytes;
   ;
   if ((total_bytes - write_pos) >= free_bytes)
   {
-    *first_ptr = (*((s32 *) (((u8 *) vi) + 0))) + write_pos;
+    *first_ptr = (((ViBuf *) vi)->unk_00) + write_pos;
     *first_len = free_bytes;
     *second_ptr = 0;
     *second_len = 0;
   }
   else
   {
-    *first_ptr = (*((s32 *) (((u8 *) vi) + 0))) + write_pos;
-    *first_len = (*((s32 *) (((u8 *) vi) + 0x18))) - write_pos;
-    *second_ptr = *((s32 *) (vi + 0));
-    *second_len = free_bytes - ((*((s32 *) (((u8 *) vi) + 0x18))) - write_pos);
+    *first_ptr = (((ViBuf *) vi)->unk_00) + write_pos;
+    *first_len = (((ViBuf *) vi)->unk_18) - write_pos;
+    *second_ptr = ((ViBuf *) vi)->unk_00;
+    *second_len = free_bytes - ((((ViBuf *) vi)->unk_18) - write_pos);
   }
   queued_blocks = reserved_blocks;
-  ((void (*)(s32, s32, s32, s32)) signal_sema_syscall)(*((s32 *) (((u8 *) vi) + 0x40)), free_bytes, queued_blocks, write_pos);
+  ((void (*)(s32, s32, s32, s32)) signal_sema_syscall)(((ViBuf *) vi)->unk_40, free_bytes, queued_blocks, write_pos);
 }
 /* localdecomp:end func_003B1C10 */
 

@@ -1,7 +1,7 @@
 #include "common.h"
-#include "structs/globals_network.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/globals_network.h"
 #include "structs/multiplayer_menu_records.h"
 
 extern void *mp_lobby_context_us;

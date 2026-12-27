@@ -13,6 +13,8 @@
 #include "pvars/shared_effects.h"
 #include "structs/moby.h"
 #include "structs/shared_effects_records.h"
+#include "structs/enemy.h"
+#include "structs/particle.h"
 
 typedef struct {
     char pad0[0x10];
@@ -785,13 +787,13 @@ void big_blast_update(struct Moby *moby) {
     extern void quat_rotate_vec(void *, void *, void *);
     extern s32 rand_int(s32, s32);
     extern void carry_position_by_delta(void *, void *, void *);
-    extern void *particle_spawn_glare(void *, void *, s32, f32);
+    extern struct Particle *particle_spawn_glare(void *, void *, s32, f32);
     extern f32 rand_angle(void);
     extern void dir_from_angles(void *, f32, f32, f32);
     extern void vec3_cross(void *, void *, void *);
     extern void vec_set_length(void *, void *, f32);
-    extern u8 *particle_spawn_glow(void *, void *, s32, s32, f32, s32, s32, f32, s32, s32, s32);
-    extern u8 *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+    extern struct Particle *particle_spawn_glow(void *, void *, s32, s32, f32, s32, s32, f32, s32, s32, s32);
+    extern struct Particle *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
     extern s32 rand_below(s32);
     struct BlastFogFlashVars *blast = moby->pvar;
     SpawnExplosionEffectsView q10, q20, q30, q40, q50, q60;
@@ -899,21 +901,21 @@ void big_blast_update(struct Moby *moby) {
         for (k = 0; k < c; k++) {
             s32 r = rand_below(0x10);
             s32 neg = rand_below(2);
-            struct BigBlastRecord3 *o;
+            struct Particle *o;
             if (neg != 0) r = -r;
             f = rand_range(0.20000000298023224f, 1.5f);
             o = particle_spawn_smoke(&q40, 0.30000001192092896f, 1.0f, 0.8999999761581421f, f * 210000.0f, r, zero_vector, 0x7F204080, 1);
             vec_add_ab(&q40, &q40, &q60);
             if (o != 0) {
                 s32 rr;
-                struct BigBlastRecord *data;
+                SmokeData *data;
                 rr = rand_int(8, 0x19);
-                o->unk_0A = (rr * 5 + 2) / 6;
-                o->unk_09 = 0x44;
-                data = (u8 *)o + 0x20;
-                data->unk_04 = 2;
-                data->unk_0A = rand_int(0x50, 0x7F);
-                data->unk_0B = o->unk_0A;
+                o->timer = (rr * 5 + 2) / 6;
+                o->draw_range = 0x44;
+                data = &o->data.smoke;
+                data->state = 2;
+                data->alpha = rand_int(0x50, 0x7F);
+                data->fade_frames = o->timer;
             }
         }
     }
@@ -933,10 +935,10 @@ extern void blast_pieces_spawn(void *, void *, void *, s32, s32, s32, s32, s32, 
 extern void vec_set_length(void *, void *, f32);
 extern f32 fast_atan2(f32, f32);
 extern void dir_from_angles(void *, f32, f32, f32);
-extern u8 *particle_spawn_smoke(void *, f32, f32, f32, s32, f32, void *, u32, s32);
+extern struct Particle *particle_spawn_smoke(void *, f32, f32, f32, s32, f32, void *, u32, s32);
 extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
-extern struct BigBlastBurstRecord2 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern f32 hero_gravity_down[];
 extern void vec_scale(f32 *, f32 *, f32);
 
@@ -991,7 +993,7 @@ void big_blast_burst(struct Moby *moby, f32 *basis, s32 detail_level) {
     for (i = 0; i < count; i++) {
         f32 a;
         f32 b;
-        struct BigBlastBurstRecord2 *q;
+        struct Particle *q;
         p50.x = center.x + rand_range_signed(0.0f, 1.0f);
         s = -s;
         p50.y = center.y + rand_range_signed(0.0f, 1.0f);
@@ -1002,16 +1004,16 @@ void big_blast_burst(struct Moby *moby, f32 *basis, s32 detail_level) {
         q = particle_spawn_smoke(&p50, 0.0f, 1.0f, 1.01f, s, 315000.0f, &v60, 0x7F60A0FF, 1);
         if (q != 0) {
             s32 r;
-            struct BigBlastBurstRecord *data;
+            SmokeData *data;
             r = rand_int(0x28, 0x46);
-            q->unk_09 = 0x44;
-            q->unk_0A = (r * 5 + 2) / 6;
-            data = (u8 *)q + 0x20;
-            data->unk_04 = 3;
+            q->draw_range = 0x44;
+            q->timer = (r * 5 + 2) / 6;
+            data = &q->data.smoke;
+            data->state = 3;
             r = rand_int(1, 10);
-            data->unk_0A = 0x40;
-            data->unk_1C = (r * 5 + 2) / 6;
-            data->unk_0B = q->unk_0A;
+            data->alpha = 0x40;
+            data->drift.w = (r * 5 + 2) / 6;
+            data->fade_frames = q->timer;
         }
     }
 
@@ -1035,7 +1037,7 @@ void big_blast_burst(struct Moby *moby, f32 *basis, s32 detail_level) {
         f32 big;
         f32 sp;
         f32 yaw;
-        struct BigBlastBurstRecord2 *q;
+        struct Particle *q;
         k = rand_range_signed(2.0f, 5.0f);
         r = rand_int(0x32, 0x50);
         p50.x = center.x + rand_range_signed(0.0f, 0.1f);
@@ -1060,7 +1062,7 @@ void big_blast_burst(struct Moby *moby, f32 *basis, s32 detail_level) {
         sz *= 6.0f;
         q = particle_spawn_flame(&p50, &v60, col, 0x202080, -k, 0x30, 0x30, sz * 210000.0f, 4200.0f, 0.00584f, 1);
         if (q != 0) {
-            q->unk_02 = *particle_type_textures[0x35];
+            q->texture = *particle_type_textures[0x35];
         }
     }
 
@@ -1084,7 +1086,7 @@ void big_blast_burst(struct Moby *moby, f32 *basis, s32 detail_level) {
         s32 k;
         s32 r;
         f32 sz;
-        struct BigBlastBurstRecord2 *q;
+        struct Particle *q;
         vec_scale(&v60.x, hero_gravity_down, -(rand_range(0.2f, 3.0f) * 0.020000001f));
         r = (rand_int(0x5A, 0xB4) * 5 + 2) / 6;
         k = rand_range_signed(1.0f, 2.0f);
@@ -1094,16 +1096,16 @@ void big_blast_burst(struct Moby *moby, f32 *basis, s32 detail_level) {
         p70.z = center.z + rand_range_signed(0.0f, 0.75f);
         q = particle_spawn_smoke(&p70, 0.0f, 1.0f, 1.01f, k, sz, &v60, 0x7F202020, 1);
         if (q != 0) {
-            struct BigBlastBurstRecord *data;
-            q->unk_0A = r;
-            q->unk_03 = 0x44;
-            q->unk_09 = 0x44;
-            data = (u8 *)q + 0x20;
+            SmokeData *data;
+            q->timer = r;
+            q->blend = 0x44;
+            q->draw_range = 0x44;
+            data = &q->data.smoke;
             k = rand_int(7, 0xF);
-            data->unk_04 = 3;
-            data->unk_0A = 0x7F;
-            data->unk_1C = (k * 5 + 2) / 6;
-            data->unk_0B = q->unk_0A;
+            data->state = 3;
+            data->alpha = 0x7F;
+            data->drift.w = (k * 5 + 2) / 6;
+            data->fade_frames = q->timer;
         }
     }
 }
@@ -1719,7 +1721,7 @@ void shock_mod_tick(struct Moby *moby) {
     extern s32 timer_tick(void *);
     extern s32 timer_tick_seconds(void *);
     extern s32 ball_damage(void *, s32, f32, void *, void *);
-    extern f32 *moby_damage_record(void *);
+    extern struct DamageRecord *moby_damage_record(void *);
     extern s32 random_next(void);
     extern f32 rand_range(f32, f32);
     extern f32 rand_angle(void);
@@ -1754,8 +1756,8 @@ void shock_mod_tick(struct Moby *moby) {
                 n = ball_damage(slot->target + 0x10, 0, 8.0f, slot->target, 0);
                 for (j = 0; j < n; j++) {
                     struct Moby *target = ball_touched_mobys[j];
-                    f32 *damage = moby_damage_record(target);
-                    if ((target->mode_flags & 0x1000) && target != 0 && target->state != 0xFE && target->state != 0xFD && target->in_view != 0 && !(target->mode_flags & 2) && target->pclass->kind == 5 && target->oclass != 0x1AE6 && damage && damage[0] > 0.0f) {
+                    struct DamageRecord *damage = moby_damage_record(target);
+                    if ((target->mode_flags & 0x1000) && target != 0 && target->state != 0xFE && target->state != 0xFD && target->in_view != 0 && !(target->mode_flags & 2) && target->pclass->kind == 5 && target->oclass != 0x1AE6 && damage && damage->health > 0.0f) {
                         pf = &first;
                         qzero(&first);
                         shock_arc_add(moby, slot->target, target, pf, pf, 1, 10, 30, slot, slot->arc_damage);
@@ -1880,7 +1882,7 @@ static __inline__ u8 isV3_0034C9F0(s32 n) {
    finishing the target at once if that damage kills it. Returns 0 when a slot was taken and 1
    otherwise. */
 s32 weapon_shock_mod(struct Moby *target, s32 item, s32 gun) {
-    extern f32 *moby_damage_record(struct Moby *);
+    extern struct DamageRecord *moby_damage_record(struct Moby *);
     extern s32 shock_slot_find(s32);
     extern void get_moby_color(u8 *, s32 *, s32 *, s32 *);
     extern void damage_info_fill(void *, s32, s32, f32, void *);
@@ -1892,7 +1894,7 @@ s32 weapon_shock_mod(struct Moby *target, s32 item, s32 gun) {
     s32 bank;
     s32 item_row = ((struct WeaponRow *)(item * 240 + (u8 *)weapon_table_l01))->prev_row;
     unsigned long flags;
-    f32 *hit_points;
+    struct DamageRecord *hit_points;
     s32 i;
     s32 r, g, b;
     s32 held;
@@ -1907,9 +1909,9 @@ s32 weapon_shock_mod(struct Moby *target, s32 item, s32 gun) {
     if ((s8)target->state < 0) return 1;
     if (target->collision == 0) return 1;
     {
-        f32 *hp = moby_damage_record(target);
+        struct DamageRecord *hp = moby_damage_record(target);
         if (hp == 0) return 1;
-        if (*hp <= 0.0f) return 1;
+        if (hp->health <= 0.0f) return 1;
     }
     if (shock_slot_find((s32)target) != -1) return 1;
     held = held_item[0];
@@ -1930,7 +1932,7 @@ s32 weapon_shock_mod(struct Moby *target, s32 item, s32 gun) {
             slot->gun = gun;
             slot->arc_timer = 0;
             hit_points = moby_damage_record(target);
-            *hit_points -= shock_mod_stats_0034C9F0[bank][item].damage;
+            hit_points->health -= shock_mod_stats_0034C9F0[bank][item].damage;
             got = 0;
             if (((struct Moby *)slot->target)->mode_flags & 0x20) {
                 q = ((WeaponShockModVars *)((struct Moby *)slot->target)->pvar)->unk_10;
@@ -1945,7 +1947,7 @@ s32 weapon_shock_mod(struct Moby *target, s32 item, s32 gun) {
             slot->tint_delay = 1;
             slot->base_color = (b << 16) + (g << 8) + r;
             result = 0;
-            if (*hit_points <= slot->pulse_phase && shock_mod_moby != 0) {
+            if (hit_points->health <= slot->pulse_phase && shock_mod_moby != 0) {
                 s32 who;
                 vec_scale(direction, (f32 *)(slot->target + 0xC0), -1.0f);
                 vec_set_length(&hit, &hit, 0.002f);
@@ -1953,7 +1955,7 @@ s32 weapon_shock_mod(struct Moby *target, s32 item, s32 gun) {
                 *(s32 *)&((struct Moby *)shock_mod_moby)->parent = who;
                 damage_info_fill(&hit, who, 0x410000, 0.001f, direction);
                 hit.position = *(vu0_q *)direction;
-                ((f32 *)&hit)[3] = 5627.9248046875f;
+                ((vu0_v4 *) &hit)->w = 5627.9248046875f;
                 hit.kind = 5;
                 hit.enabled = 1;
                 hit.active = 1;

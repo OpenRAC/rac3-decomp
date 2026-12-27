@@ -5,13 +5,16 @@
 
 /* localdecomp:start func_L39_006CA580 */
 typedef struct {
-    u8 unk_00[0x24];
-    u8 unk_24;
-    u8 unk_25[0x30 - 0x25];
-    u8 unk_30;
-    u8 unk_31;
-    u8 unk_32[0x6C - 0x32];
-    s32 unk_6C;
+    /* 0x00 */ u8 unk_00[0x4];
+    /* 0x04 */ u8 unk_04[0x20];
+    /* 0x24 */ u8 unk_24;
+    /* 0x25 */ u8 unk_25[0x30 - 0x25];
+    /* 0x30 */ u8 unk_30;
+    /* 0x31 */ u8 unk_31;
+    /* 0x32 */ u8 unk_32[0x6C - 0x32];
+    /* 0x6C */ s32 unk_6C;
+    /* 0x70 */ u8 unk_70[0xC];
+    /* 0x7C */ u8 unk_7C[0x10];
 } M_L39_006CA580;
 
 extern struct MpLobbyContext *mp_lobby_context_us;
@@ -61,13 +64,13 @@ s32 mp_account_apply_name_us(M_L39_006CA580 *a0, void *a1, void *a2) {
     sel = 0;
     if (a0->unk_30 == 0) {
         if (a0->unk_31 == 0) {
-            sel = (u8 *)a0 + 0x7C;
+            sel = a0->unk_7C;
         }
     }
     if (mp_session_connect_world_us(h, sel) == 0) {
         return 0;
     }
-    mp_strncpy_us((u8 *)a0 + 4, buf, 0x20);
+    mp_strncpy_us(a0->unk_04, buf, 0x20);
     a0->unk_24 = 0;
     mp_strncpy_us(mp_network_state_us + 0x5E, buf, 0xE);
     mp_network_state_us[0x6C] = 0;

@@ -37,8 +37,8 @@ void moby_l22_timed_smoke_emit(struct MobyTimedSmokeRecord *a0) {
             moby_set_state(a0, 1, -1);
             return;
         }
-        q = (u8 *)a0 + 0xC0;
-        mat3_from_euler_vu0_us(q, (u8 *)a0 + 0xF0);
+        q = a0->unk_C0;
+        mat3_from_euler_vu0_us(q, &a0->unk_F0);
         f20 = -0.051f;
         vec_rotate_by_matrix_us(&t, moby_l22_smoke_offset, q);
         vec_add_ba(&v, &a0->unk_10, &t);

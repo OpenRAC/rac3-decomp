@@ -156,7 +156,7 @@ void hero_place_item_mobys_us(s32 moby_arg)
                     fe_func_003C7C38(moby);
                     moby->unk_34 &= ~4;
                 } else {
-                    qcopy_4EBDA8((u8 *)moby + 0x10, &(*(HeroFindRailView *)&hero_us).joint[mslot].unk_30);
+                    qcopy_4EBDA8(&moby->pos, &(*(HeroFindRailView *)&hero_us).joint[mslot].unk_30);
                     if (D_L01_001DBD70_004E7FD8 == 0 || ((H_4EBDA8_row *)&weapon_table_l01_us[item_weapon_rows_us[(*(HeroFindRailView *)&hero_us).slot[k].item]])->hold == 0) {
                         if (k == 0) {
                             hero_hand_smooth_us((u8 *)moby, (struct HeroAttachMats *)(mslot * 0x40 + (s32)joint_mtx), 0);
@@ -168,14 +168,14 @@ void hero_place_item_mobys_us(s32 moby_arg)
                             moby_anim_advance_us((u8 *)moby);
                         }
                         fe_func_003C7C38(moby);
-                        copy_matrix_rows3_us((u8 *)moby + 0xC0, (struct HeroAttachMats *)(mslot * 0x40 + (s32)joint_mtx));
+                        copy_matrix_rows3_us(moby->pad_C0, (struct HeroAttachMats *)(mslot * 0x40 + (s32)joint_mtx));
                         if (!a && !b && !c) {
-                            mat3_normalize_columns((u8 *)moby + 0xC0);
+                            mat3_normalize_columns(moby->pad_C0);
                         }
                         vec[0] = 1.0f;
                         vec[1] = 0.0f;
                         vec[2] = 0.0f;
-                        vec_rotate_by_matrix_us(vec, vec, (u8 *)moby + 0xC0);
+                        vec_rotate_by_matrix_us(vec, vec, moby->pad_C0);
                         f = vec_length_xy_us(vec);
                         moby->rot_y = -fe_func_0038D160(f, vec[2]);
                         moby->rot_z = fe_func_0038D160(vec[0], vec[1]);
@@ -209,7 +209,7 @@ void hero_place_item_mobys_us(s32 moby_arg)
                     } else {
                         moby_anim_advance_us((u8 *)moby);
                         if (D_L01_001DBD70_004E7FD8 == 0 || k != 0) {
-                            matrix_to_angles_us((GatlingVec4 *)(mslot * 0x40 + (s32)joint_mtx), (GatlingVec4 *)((u8 *)moby + 0xF0));
+                            matrix_to_angles_us((GatlingVec4 *)(mslot * 0x40 + (s32)joint_mtx), (GatlingVec4 *)&((struct Moby *) moby)->rotation);
                         } else {
                             hero_hand_smooth_us((u8 *)moby, (struct HeroAttachMats *)(mslot * 0x40 + (s32)joint_mtx), 1);
                         }
@@ -244,7 +244,7 @@ void hero_place_item_mobys_us(s32 moby_arg)
                     qcopy_4EBDA8(&*(vu0_q *)&hero_us.glow_pos, &scratch[3]);
                     hero_queue_glow_draw();
                     qcopy_4EBDA8(pack->unk_10, &scratch[3]);
-                    copy_matrix_rows3_us((u8 *)pack + 0xC0, scratch);
+                    copy_matrix_rows3_us(&pack->unk_C0, scratch);
                     fe_func_003C7C38(pack);
                     {
                         f32 s;

@@ -3,6 +3,7 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "structs/multiplayer_menu_records.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_0069E1A8 */
 /* Set the profile to edit, or zero for a detached controls screen. */
@@ -20,18 +21,6 @@ extern f32 mp_control_label_positions[]; /* 12 x {x, y, z} */
 extern char *text_get(s32 id);
 extern int mp_sprintf(char *, char *, ...);
 
-typedef struct ControlsWidgetMethods ControlsWidgetMethods;
-typedef struct ControlsWidget {
-    u8 pad[0x60];
-    ControlsWidgetMethods *methods;
-} ControlsWidget;
-struct ControlsWidgetMethods {
-    u8 pad[0x1C];
-    void (*setState)(ControlsWidget *, s32, s32);
-    u8 pad20[4];
-    void (*setText)(ControlsWidget *, char *);
-    void (*setPosition)(ControlsWidget *, f32, f32);
-};
 
 /* Position the twelve captions for the current layout and hide the empty ones. */
 void mp_controls_refresh_diagram(struct MpControlsBindScreen *screen) {
@@ -39,7 +28,7 @@ void mp_controls_refresh_diagram(struct MpControlsBindScreen *screen) {
     char secondAction[0x20];
     char lastAction[0x20];
     char **table;
-    ControlsWidget **labels;
+    struct MpWidget **labels;
     s32 i;
     f32 *positions;
     f32 *labelY;
@@ -72,14 +61,14 @@ void mp_controls_refresh_diagram(struct MpControlsBindScreen *screen) {
         } else {
             table = layoutTwo;
         }
-        labels = (ControlsWidget **)(screen->unk_12C);
+        labels = (struct MpWidget **)(screen->unk_12C);
         positions = mp_control_label_positions;
         for (i = 0; i < 12; i++) {
             char *caption = table[i];
-            (*labels)->methods->setText(*labels, caption);
+            (*labels)->vtable->set_name(*labels, caption);
             labelY = &positions[i * 3 + 1];
-            (*labels)->methods->setPosition(*labels, labelY[-1], labelY[0]);
-            (*labels)->methods->setState(*labels, *(u8 *)caption != 0, 0);
+            (*labels)->vtable->set_position(*labels, labelY[-1], labelY[0]);
+            (*labels)->vtable->on_state_change(*labels, *(u8 *)caption != 0, 0);
             labels++;
         }
 

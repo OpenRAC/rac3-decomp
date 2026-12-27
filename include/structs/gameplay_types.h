@@ -434,24 +434,6 @@ typedef struct {
     /* 0x04 */ s32 pad[3];
 } AgentOfDoomUpdateView;
 
-typedef struct {
-    /* 0x00 */ u8 pad0[0xA];
-    /* 0x0A */ u8 unk_0A;
-    /* 0x0B */ u8 unk_0B[0x3];
-    /* 0x0E */ u8 unk_0E;
-    /* 0x0F */ u8 padF;
-    /* 0x10 */ f32 scale;
-} AimL05ConeTargetSearchView;
-
-typedef struct {
-    /* 0x00 */ u8 pad0[0xA];
-    /* 0x0A */ u8 unk_0A;
-    /* 0x0B */ u8 unk_0B[0x3];
-    /* 0x0E */ u8 unk_0E;
-    /* 0x0F */ u8 padF;
-    /* 0x10 */ f32 scale;
-} AimL35ConeTargetSearchView;
-
 typedef union {
     f32 f[4];
     s32 i[4];
@@ -977,13 +959,18 @@ typedef struct {
     /* 0x08 */ int c;
 } ChallengeDeployedClasses;
 
-typedef struct {
-    /* 0x00 */ u8 pad0[4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u8 pad8[0x10];
-    /* 0x18 */ s16 unk_18;
-    /* 0x1A */ u8 unk_1A[3];
-    /* 0x1D */ u8 type;
+/* What an enemy of a challenge on the Starship Phoenix knows about its group (challenge_enemy_record). */
+typedef struct ChallengeEnemyRecord {
+    /* 0x00 */ s32 controller;     /* the moby that runs the challenge */
+    /* 0x04 */ s32 spawn_callback; /* run when the enemy is let out */
+    /* 0x08 */ s32 kill_callback;  /* run when the enemy is killed or cleared */
+    /* 0x0C */ struct Moby *target;
+    /* 0x10 */ f32 bearing;        /* the angle from the target to the enemy */
+    /* 0x14 */ f32 spread_angle;   /* the angle to take, away from others at the same target */
+    /* 0x18 */ s16 unk_18;         /* set to a random 75 to 125 when the enemy is let out */
+    /* 0x1A */ s16 attack_order;   /* its place in line, -1 for none */
+    /* 0x1C */ u8 token_state;     /* 1: holds an attack token, 3: infected */
+    /* 0x1D */ u8 type;            /* index in the token counts and attack limits */
 } ChallengeEnemyRecord;
 
 typedef struct {
@@ -2765,6 +2752,7 @@ typedef struct {
     /* 0x18 */ f32 unk_18;
     /* 0x1C */ s16 flight_ticks;
     /* 0x1E */ s16 flight_ticks2;
+    /* 0x20 */ vu0_v4 unk_20;
 } NanotechPickupFlight;
 
 typedef struct {
@@ -2807,11 +2795,6 @@ typedef struct {
     /* 0x34 */ u8 unk_34[8];
     /* 0x3C */ s32 src;
 } NodeColourVars;
-
-typedef struct {
-    /* 0x00 */ u8 pad0[4];
-    /* 0x04 */ s16 unk_04;
-} NodeDamageRecord;
 
 typedef struct {
     /* 0x00 */ u8 pad[0xA8];
@@ -2996,19 +2979,6 @@ typedef struct {
 } OwnerAxisEffectVars;
 
 typedef struct {
-    /* 0x00 */ char unk_00[0x10];
-    /* 0x10 */ f32 position[4];
-    /* 0x20 */ char unk_20[0x3];
-    /* 0x23 */ u8 opacity;
-    /* 0x24 */ char unk_24[0x8];
-    /* 0x2C */ f32 scale;
-    /* 0x30 */ char unk_30[0x38];
-    /* 0x68 */ OwnerAxisEffectVars *pvars;
-    /* 0x6C */ char _p6C[0x84];
-    /* 0xF0 */ vu0_q rotation;
-} OwnerAxisEffectMoby;
-
-typedef struct {
     /* 0x000 */ u8 unk_00[8];
     /* 0x008 */ MemoryCardSlot pad[2];
     /* 0x148 */ u8 unk_148[0x14];
@@ -3028,6 +2998,7 @@ typedef struct {
 typedef struct {
     /* 0x000 */ u8 pad0[0x140];
     /* 0x140 */ s32 idx;
+    /* 0x144 */ u8 unk_144[0x10];
 } PatrollerInitView;
 
 typedef struct {
@@ -3164,11 +3135,6 @@ typedef struct {
 } PhoenixHelpControllerVars;
 
 typedef struct {
-    /* 0x00 */ u8 pad[0x20];
-    /* 0x20 */ struct Moby *q;
-} PhoenixHingedCoverHit;
-
-typedef struct {
     /* 0x000 */ char p[0x11C];
     /* 0x11C */ s32 a;
     /* 0x120 */ char b[1];
@@ -3200,30 +3166,12 @@ typedef struct {
 } PickupGiveToPlayerView;
 
 typedef struct {
-    /* 0x00 */ u8 unk_00[0x20];
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ u8 unk_28[4];
-    /* 0x2C */ f32 unk_2C;
-} PickupHitRecord;
-
-typedef struct {
     /* 0x00 */ u8 unk_00[0x70];
     /* 0x70 */ s32 unk_70;
     /* 0x74 */ s32 unk_74;
     /* 0x78 */ u8 unk_78[0xC];
     /* 0x84 */ s32 unk_84;
 } PickupPollVars;
-
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ u8 unk_10[0x10];
-    /* 0x20 */ u8 state;
-    /* 0x21 */ u8 unk_21[0x47];
-    /* 0x68 */ PickupPollVars *pvar;
-    /* 0x6C */ u8 unk_6C[0x3C];
-    /* 0xA8 */ u8 unk_A8;
-} PickupPollStateSelf;
 
 typedef union {
     u8 b[8];
@@ -4561,26 +4509,6 @@ typedef struct {
 } TriggeredRiserUpdateView;
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x24];
-    /* 0x24 */ f32 unk_24;
-} TriggeredRiserMobyClass;
-
-typedef struct {
-    /* 0x00 */ u8 pad0[0x10];
-    /* 0x10 */ vu0_q position;
-    /* 0x20 */ u8 state;
-    /* 0x21 */ u8 group;
-    /* 0x22 */ u8 unk_22[2];
-    /* 0x24 */ TriggeredRiserMobyClass *pclass;
-    /* 0x28 */ u8 unk_28[4];
-    /* 0x2C */ f32 scale;
-    /* 0x30 */ u8 pad30[0x38];
-    /* 0x68 */ TriggeredRiserUpdateView *pvars;
-    /* 0x6C */ u8 unk_6C[0x84];
-    /* 0xF0 */ u8 rot[1];
-} TriggeredRiserMoby;
-
-typedef struct {
     /* 0x00 */ s32 cur;
     /* 0x04 */ s32 header;
     /* 0x08 */ s32 header2;
@@ -4829,11 +4757,6 @@ typedef struct {
 } VidcomicBeamDamage;
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x24];
-    /* 0x24 */ f32 unk_24;
-} VidcomicBossClass;
-
-typedef struct {
     /* 0x00 */ u8 unk_00[4];
     /* 0x04 */ f32 distance;
     /* 0x08 */ f32 x_value;
@@ -5044,18 +4967,6 @@ typedef struct {
 } VidcomicMissileTrailVidcomicMissileVars;
 
 typedef struct {
-    /* 0x00 */ u8 pad[0x10];
-    /* 0x10 */ u8 unk_10[0x10];
-    /* 0x20 */ u8 unk_20;
-    /* 0x21 */ u8 unk_21[0x13];
-    /* 0x34 */ u16 unk_34;
-    /* 0x36 */ u8 unk_36[0x32];
-    /* 0x68 */ VidcomicMissileTrailVidcomicMissileVars *unk_68;
-    /* 0x6C */ u8 unk_6C[0x2C];
-    /* 0x98 */ s32 unk_98;
-} VidcomicMissile;
-
-typedef struct {
     /* 0x00 */ f32 v[4];
 } VidcomicMuzzlePoint;
 
@@ -5069,13 +4980,6 @@ typedef struct {
     /* 0x9A */ u8 unk_9A[4];
     /* 0x9E */ s16 unk_9E;
 } VidcomicNarratorUpdateL34View;
-
-typedef struct {
-    /* 0x00 */ u8 unk_00;
-    /* 0x01 */ u8 unk_01;
-    /* 0x02 */ u8 unk_02;
-    /* 0x03 */ u8 unk_03;
-} VidcomicParticleHeader;
 
 typedef struct {
     /* 0x000 */ u8 pad0[0xD4];
@@ -5304,11 +5208,6 @@ typedef struct {
     /* 0x00 */ u8 unk_00[0x9C];
     /* 0x9C */ s32 unk_9C;
 } ArcBurstUpdateData;
-
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ f32 unk_10;
-} ArcBurstUpdateDataView;
 
 typedef struct {
     /* 0x00 */ s32 unk_00;
@@ -5588,11 +5487,6 @@ typedef struct {
 } ObaniGravityCameraObjectFollow;
 
 typedef struct {
-    /* 0x00 */ u8 unk_00[0x20];
-    /* 0x20 */ u8 *unk_20;
-} ObaniTriggeredMobyUpdateDamage;
-
-typedef struct {
     /* 0x0000 */ u8 unk_00[0xC540];
     /* 0xC540 */ u16 unk_C540;
 } PhoenixCollectibleB2UpdateHelpEntries;
@@ -5667,11 +5561,6 @@ typedef struct {
     /* 0x00 */ u8 unk_00[0xC];
     /* 0x0C */ s32 unk_0C;
 } SlidingSegmentsSwitchUpdateVars;
-
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ f32 unk_10;
-} SquadBotUpdateDamageRecord;
 
 typedef struct {
     /* 0x0000 */ u8 unk_00[0x2524];
@@ -5789,11 +5678,6 @@ typedef struct {
 } VidcomicEnemySpawnerUpdateVars;
 
 typedef struct {
-    /* 0x00 */ u8 unk_00[0x1E];
-    /* 0x1E */ u16 unk_1E;
-} VidcomicFindLedgeData;
-
-typedef struct {
     /* 0x00 */ u8 unk_00[0x3C];
     /* 0x3C */ s32 unk_3C;
 } VidcomicFindLedgeDataView;
@@ -5822,16 +5706,6 @@ typedef struct {
     /* 0x00 */ u8 unk_00[0x68];
     /* 0x68 */ void *unk_68;
 } VidcomicL36BossVarsMoby2;
-
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x20];
-    /* 0x20 */ u8 *unk_20;
-} VidcomicThrownBombUpdateAirHit;
-
-typedef struct {
-    /* 0x00 */ u8 unk_00[0xA];
-    /* 0x0A */ short unk_0A;
-} WaterAmbusherSplashSpawnEffect;
 
 typedef struct {
     /* 0x000 */ u8 unk_00[0x140];

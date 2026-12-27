@@ -65,7 +65,7 @@ void tyhrranoid_hover(struct Moby *moby) {
     struct TyhrranoidHoverVars *pvars = moby->pvar;
     f32 keep;
 
-    moby_bob(moby, (u8 *)pvars + 0x3B0, (u8 *)pvars + 0x3B4, tyhrranoid_hover_bob_height, tyhrranoid_hover_bob_rate * 0.017453292f * 0.020000001f, -1.0f);
+    moby_bob(moby, pvars->unk_3B0, pvars->unk_3B4, tyhrranoid_hover_bob_height, tyhrranoid_hover_bob_rate * 0.017453292f * 0.020000001f, -1.0f);
     qzero(&pvars->unk_1F0);
     keep = 1.0f - tyhrranoid_bank_ease;
     pvars->unk_204 = 0;

@@ -307,14 +307,6 @@ struct Vidcomic4BossStateWindUpVars {
     /* 0x140 */ u8 gravity[1];
 };
 
-/* Used by vidcomic4_ring_boss_place_orbiters. */
-struct Vidcomic4RingBossPlaceOrbitersVars {
-    /* 0x000 */ u8 unk_00[0x60];
-    /* 0x060 */ vu0_v4 unk_60;
-    /* 0x070 */ u8 unk_70[0x1b4];
-    /* 0x224 */ f32 spin;
-};
-
 /* Used by vidcomic4_ring_boss_set_ring_state. */
 struct Vidcomic4RingBossSetRingVars {
     /* 0x000 */ u8 unk_00[0x1c0];

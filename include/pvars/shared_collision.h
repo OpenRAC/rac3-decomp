@@ -182,6 +182,8 @@ struct WhipRopeVars {
 struct LooseObjectVars {
     /* 0x00 */ u8 unk_00[8];
     /* 0x08 */ f32 angle;
+    /* 0x0C */ u8 unk_0C[0x14];
+    /* 0x20 */ u8 unk_20[0x10];
 };
 
 /* Used by shield_arcs_draw_mp, shield_draw_mp and 2 more. */
@@ -244,36 +246,10 @@ struct TransportVars {
     /* 0x6BC */ s32 unk_6BC;
 };
 
-/* Used by transport_is_boarded. */
-struct TransportIsBoardedVars {
-    /* 0x000 */ u8 unk_00[0x103];
-    /* 0x103 */ u8 unk_103;
-};
-
-/* Used by transport_set_boarded. */
-struct TransportSetBoardedVars {
-    /* 0x000 */ u8 unk_00[0x103];
-    /* 0x103 */ u8 unk_103;
-};
-
-/* Used by transport_show_at_stop. */
-struct TransportShowAtStopVars {
-    /* 0x000 */ u8 unk_00[0x24];
-    /* 0x024 */ s32 unk_24;
-    /* 0x028 */ u8 unk_28[0x694];
-    /* 0x6BC */ s32 idx;
-};
-
 /* Used by transport_squad_show. */
 struct TransportSquadShowVars {
     /* 0x00 */ u8 unk_00[0x50];
     /* 0x50 */ s32 unk_50;
-};
-
-/* Used by transport_squad_show. */
-struct TransportSquadShow2Vars {
-    /* 0x000 */ u8 unk_00[0x550];
-    /* 0x550 */ void *attachment;
 };
 
 /* Used by transport_start_stop and transport_stop_unless_start. */
@@ -283,13 +259,6 @@ struct Transport3Vars {
     /* 0x6B4 */ s32 unk_6B4;
     /* 0x6B8 */ s32 unk_6B8;
     /* 0x6BC */ s32 stop;
-};
-
-/* Used by transport_teleport_hero_beside. */
-struct TransportTeleportHeroBesideVars {
-    /* 0x00 */ u8 unk_00[0xe0];
-    /* 0xE0 */ s32 unk_E0;
-    /* 0xE4 */ s32 unk_E4;
 };
 
 /* Used by transport_trigger_board. */

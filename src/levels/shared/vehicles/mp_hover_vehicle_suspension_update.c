@@ -14,6 +14,7 @@
 #include "structs/globals_network.h"
 #include "structs/vehicles_types.h"
 #include "structs/mp_match.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L39_0052DF20 */
 #include "vu0.h"
@@ -201,12 +202,8 @@ extern s32 coll_sphere_push(void *, s32, void *, f32);
 extern void damage_queue_add(void *, void *, s32, void *, void *, f32);
 extern u8 *moby_get_guber(void *);
 extern s32 moby_is_class_type_9_mp(void *);
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 
-typedef struct {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s16 damage;
-} MpHoverVehicleSuspensionUpdateRecord;
 
 
 /* Collides one corner of the vehicle with the world: sweeps a sphere along its velocity, damages
@@ -223,7 +220,7 @@ s32 vehicle_type0_corner_collide(struct Moby *moby, vu0_v4 *pos, vu0_v4 *velocit
     struct VehicleType0Vars *pvars;
     struct VehicleType0Record2 *vehicle;
     u8 *guber;
-    MpHoverVehicleSuspensionUpdateRecord *record;
+    struct DamageRecord *record;
     s32 touched;
     s32 second_pass;
     s32 pushed_other;
@@ -267,7 +264,7 @@ retry_hit:
                     if (((struct Moby *)coll_result.moby)->oclass == 0x109F || ((struct Moby *)coll_result.moby)->oclass == 0x109D) {
                         record = moby_damage_record((u8 *)coll_result.moby);
                         if (record != 0) {
-                            damage_queue_add((u8 *)coll_result.moby, 0, 0x10000, &moby->position, vehicle->push, record->damage);
+                            damage_queue_add((u8 *)coll_result.moby, 0, 0x10000, &moby->position, vehicle->push, record->max_health);
                             pushed_other = 1;
                         }
                     }

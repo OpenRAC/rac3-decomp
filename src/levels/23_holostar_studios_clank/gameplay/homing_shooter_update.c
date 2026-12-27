@@ -120,7 +120,7 @@ extern struct Moby *holostar_boss_moby;
 extern f32 vec_distance_squared(void *, void *);
 extern void moby_ground_probe(void *);
 extern void enemy_roster_add(void *, s32);
-extern s32 damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 
 /* Damage and proximity check of the homing shooter: it is destroyed when the hero or the moby in
    `holostar_boss_moby` comes within 4 units at about its height, or when hits use up its health at
@@ -128,7 +128,7 @@ extern s32 damage_queue_get(void *, s32, s32);
 void homing_shooter_check_destroy(struct Moby *moby)
 {
     struct HomingShooterVars *pvars = moby->pvar;
-    struct Moby *hit;
+    struct MobyHit *hit;
 
     if (moby->in_view != 0 && vec_distance_squared(camera_transform_holostar, &moby->position) < 1024.0f) {
         moby_ground_probe(moby);
@@ -145,7 +145,7 @@ void homing_shooter_check_destroy(struct Moby *moby)
     }
     hit = damage_queue_get(moby, -1, 0);
     if (hit != 0) {
-        pvars->unk_08 -= hit->scale;
+        pvars->unk_08 -= hit->damage;
         if (pvars->unk_08 <= 0.0f)
             moby_set_state(moby, 4, -1);
     }
@@ -364,7 +364,7 @@ void straight_shooter_update(struct Moby *moby)
 void straight_shooter_check_destroy(struct Moby *moby)
 {
     struct StraightShooterVars *pvars = moby->pvar;
-    struct Moby *hit;
+    struct MobyHit *hit;
 
     if (moby->in_view != 0 && vec_distance_squared(camera_transform_holostar, &moby->position) < 1024.0f) {
         moby_ground_probe(moby);
@@ -381,7 +381,7 @@ void straight_shooter_check_destroy(struct Moby *moby)
     }
     hit = damage_queue_get(moby, -1, 0);
     if (hit != 0) {
-        pvars->unk_08 -= hit->scale;
+        pvars->unk_08 -= hit->damage;
         if (pvars->unk_08 <= 0.0f)
             moby_set_state(moby, 4, -1);
     }

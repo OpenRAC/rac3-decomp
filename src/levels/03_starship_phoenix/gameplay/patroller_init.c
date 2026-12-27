@@ -20,14 +20,6 @@ typedef struct {
 
 /* localdecomp:start func_L03_003967C8 */
 #include "vu0.h"
-typedef struct {
-    /* 0x00 */ u8 pad0[0x10];
-    /* 0x10 */ vu0_q unk_10;
-    /* 0x20 */ u8 pad20[0x40];
-    /* 0x60 */ s32 f68;
-    /* 0x64 */ u8 pad6C[0x84];
-    /* 0xF0 */ vu0_q rot;
-} A_003967C8;
 extern void moby_set_state(void *, s32, s32);
 extern void moby_record_motion(void *, void *, void *, void *);
 extern void tie_follow_moby(void *, void *, s32);
@@ -35,19 +27,19 @@ extern void tie_follow_moby(void *, void *, s32);
    rotation to `moby_record_motion` and `tie_follow_moby`, then remembers the current position and
    rotation. */
 void moby_motion_and_light_update(struct Moby *moby_arg) {
-    A_003967C8 *moby = moby_arg;
+    struct Moby *moby = moby_arg;
     struct MobyMotionAndLightVars *pvars = moby_arg->pvar;
     vu0_v4 movement;
     if (moby_arg->state == 0) {
-        *(vu0_q *)&pvars->unk_A0 = moby->unk_10;
-        *(vu0_q *)&pvars->rot = moby->rot;
+        *(vu0_q *)&pvars->unk_A0 = *(vu0_q *)&moby->position;
+        *(vu0_q *)&pvars->rot = *(vu0_q *)&moby->rotation;
         moby_set_state(moby_arg, 1, -1);
     }
-    vec_sub_ba(&movement, &moby->unk_10, &pvars->unk_A0);
-    moby_record_motion(&pvars->unk_00[48], &movement, &pvars->rot, &moby->rot);
+    vec_sub_ba(&movement, &moby->position, &pvars->unk_A0);
+    moby_record_motion(&pvars->unk_00[48], &movement, &pvars->rot, &moby->rotation);
     tie_follow_moby(moby_arg, &pvars->unk_00[112], pvars->group);
-    *(vu0_q *)&pvars->unk_A0 = moby->unk_10;
-    *(vu0_q *)&pvars->rot = moby->rot;
+    *(vu0_q *)&pvars->unk_A0 = *(vu0_q *)&moby->position;
+    *(vu0_q *)&pvars->rot = *(vu0_q *)&moby->rotation;
 }
 /* localdecomp:end func_L03_003967C8 */
 
@@ -311,7 +303,7 @@ void patroller_carry_passenger(void *moby_arg) {
     struct Moby *moby = moby_arg;
     PatrollerInitView *pvars = moby->pvar;
     moby_point_position(moby, 0, ((u8 *)&moby_array_00396FF0[pvars->idx].bsphere) + 0x10);
-    angle_approach(((u8 *)&moby_array_00396FF0[pvars->idx].bsphere) + 0xF8, (u8 *)pvars + 0x144, 0, moby->rotation.z, 0.0025132743f, 0.0025132743f, 0.12566371f);
+    angle_approach(((u8 *)&moby_array_00396FF0[pvars->idx].bsphere) + 0xF8, pvars->unk_144, 0, moby->rotation.z, 0.0025132743f, 0.0025132743f, 0.12566371f);
     if (moby->in_view) {
         if (vec_distance_squared(game_camera_position, (u8 *)&moby->position) < 576.0f) {
             moby_ground_probe(moby);

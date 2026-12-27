@@ -16,7 +16,7 @@ void moby_set_state(s32, s32, s32);
    runs out the platform starts to collapse (state 3). */
 void collapsing_platform_take_damage(struct Moby *moby) {
     struct CollapsingPlatformVars *pvars;
-    struct CollapsingPlatformTakeDamageHit *hit;
+    struct MobyHit *hit;
 
     if (moby->state == 0) {
         return;
@@ -25,7 +25,7 @@ void collapsing_platform_take_damage(struct Moby *moby) {
     moby_colour_pulse_update(moby, &pvars->pulse);
     hit = damage_queue_get(moby, 0x80000, 0);
     if (hit != 0) {
-        if (((struct Moby *)hit->unk_20)->oclass == 0x1C0C) {
+        if (hit->attacker->oclass == 0x1C0C) {
             f32 damage = hit->damage;
             pvars->pulse.to[0] = 0xFF;
             pvars->unk_64 = pvars->unk_64 - (s32)damage;

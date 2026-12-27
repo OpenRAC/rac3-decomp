@@ -5,6 +5,7 @@
 #include "pvars/shared_moby.h"
 #include "structs/moby_types.h"
 #include "structs/moby.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L08_003A7CE8 */
 #include "vu0.h"
@@ -16,7 +17,7 @@ extern f32 angle_add_us(f32, f32);
 extern void vec_scale_us(void *, void *, f32);
 extern void vec_set_length_us(void *, void *, f32);
 extern f32 rand_angle_us(void);
-extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern u8 D_L08_001D66B0_003A7CE8[8];
 extern u8 *D_L08_0021ECBC_003A7CE8[];
 extern s32 rand_below_us(s32);
@@ -28,7 +29,7 @@ extern void vec_jitter_us(void *, f32);
 extern f32 fast_cos_us(f32);
 extern f32 fast_sin_us(f32);
 extern s32 colour_lerp_us(s32, s32, f32);
-extern u8 *particle_spawn_three_phase_us(void *, void *, void *, s32, s32, s32, s32, s32, s32);
+extern struct Particle *particle_spawn_three_phase_us(void *, void *, void *, s32, s32, s32, s32, s32, s32);
 extern void moby_remove_us(void *);
 
 extern f32 D_L08_001DE2EC_003A7CE8;
@@ -87,7 +88,7 @@ void thrown_explosive_update_us(struct Moby *m) {
 
     switch (m->state) {
     case 0: {
-        u8 *p;
+        struct Particle *p;
         f32 speed;
 
         thrown_explosive_move_us(m);
@@ -97,11 +98,11 @@ void thrown_explosive_update_us(struct Moby *m) {
         vec_scale_us(&pos, vars, -0.75f);
         p = particle_spawn_ember_us(&*(vu0_q *)&m->position, D_L08_001D66B0_003A7CE8, 6, 0x2F, 0xFF90, (s32)rand_angle_us(), 157500.0f, -1000.0f, 0.95f, 0.0f, 0.0f);
         if (p != 0) {
-            p[2] = D_L08_0021ECBC_003A7CE8[0][0];
+            p->texture = D_L08_0021ECBC_003A7CE8[0][0];
         }
         p = particle_spawn_ember_us(&*(vu0_q *)&m->position, D_L08_001D66B0_003A7CE8, 6, 0x2F, 0x10A182, (s32)rand_angle_us(), 126000.0078125f, -1000.0f, 0.95f, 0.0f, 0.0f);
         if (p != 0) {
-            p[2] = D_L08_0021ECBC_003A7CE8[0][0];
+            p->texture = D_L08_0021ECBC_003A7CE8[0][0];
         }
         if (rand_below_us(3) == 0) {
             vu0_q q;
@@ -114,7 +115,7 @@ void thrown_explosive_update_us(struct Moby *m) {
         break;
     }
     case 1: {
-        u8 *p;
+        struct Particle *p;
         f32 angle, speed, z, r, len;
 
         if (vars->damage > 0.0f) {
@@ -145,7 +146,7 @@ void thrown_explosive_update_us(struct Moby *m) {
                 p = particle_spawn_three_phase_us(&pos, &vel, &end, c1, c2, thrown_explosive_particle_fade_in_ticks_us, thrown_explosive_particle_blend_ticks_us,
                                       (s32)rand_range_us((f32)thrown_explosive_particle_fade_out_min_us, (f32)thrown_explosive_particle_fade_out_max_us), -1);
                 if (p != 0 && rand_below_us(2) != 0) {
-                    p[3] = 0x48;
+                    p->blend = 0x48;
                 }
             }
         }

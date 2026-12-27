@@ -136,7 +136,7 @@ Particle *particle_spawn_falling_drop(vu0_q *position, vu0_q *velocity, s32 rgba
         data->end_color = rgba_end;
         data->kind = kind;
         *(vu0_q *)&data->velocity = *velocity;
-        data->velocity.w = ((f32 *)position)[2] - 0.5f;
+        data->velocity.w = ((vu0_v4 *) position)->z - 0.5f;
     }
     return particle;
 }

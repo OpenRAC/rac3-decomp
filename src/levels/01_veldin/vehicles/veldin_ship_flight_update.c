@@ -161,8 +161,8 @@ void ship_parts_follow(struct Moby *ship) {
     if (ship_part_mobys_l01[0] != 0) {
         do {
             ship_part_mobys_l01[i]->mode_flags &= 0xffbe;
-            ship_part_mobys_l01[i]->mode_flags |= *(u16 *)&((struct Moby *)ship_part_mobys_l01[i]->pclass)->anim_time & 0x1000;
-            ship_part_mobys_l01[i]->collision = *(s32 *)&((struct Moby *)ship_part_mobys_l01[i]->pclass)->position.x;
+            ship_part_mobys_l01[i]->mode_flags |= ship_part_mobys_l01[i]->pclass->mode_flags & 0x1000;
+            ship_part_mobys_l01[i]->collision = ship_part_mobys_l01[i]->pclass->collision;
             *(vu0_q *)(&ship_part_mobys_l01[i]->position) = *(vu0_q *)&ship->position;
             moby_joint_matrix(ship, 0, joint_matrix);
             for (j = 0, row = joint_matrix; j < 3; j++) {

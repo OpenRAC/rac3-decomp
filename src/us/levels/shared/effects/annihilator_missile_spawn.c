@@ -10,6 +10,7 @@
 #include "structs/shared_effects_records.h"
 #include "structs/weapon.h"
 #include "structs/effects_types.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L01_003965B0 */
 
@@ -46,7 +47,7 @@ struct Moby *annihilator_missile_spawn_us(struct Moby *owner, vu0_v4 *position, 
     extern f32 rand_angle_us(void);
     extern void gravity_direction_us(void *, void *, s32);
     extern f32 vec3_dot_us(void *, void *);
-    extern u8 *moby_damage_record_us(void *);
+    extern struct DamageRecord *moby_damage_record_us(void *);
     extern s32 coll_line_us(Vec4 *, s32 *, s32, s32, s32);
     extern void annihilator_missile_tail_point(u8 *, u8 *);
     extern void moby_update_bounds_us(void *);
@@ -115,10 +116,10 @@ struct Moby *annihilator_missile_spawn_us(struct Moby *owner, vu0_v4 *position, 
             vec_sub_ab(velocity, velocity, &projection);
         }
         if (target != 0) {
-            struct AnnihilatorMissileSpawnTargetRecord *damage = moby_damage_record_us(target);
+            struct DamageRecord *damage = moby_damage_record_us(target);
             if (damage != 0) {
                 damage->unk_1E |= 0x80;
-                if (damage->unk_0B != 0) {
+                if (damage->unk_0B[0] != 0) {
                     s->armed = 0;
                 }
             }

@@ -3,6 +3,7 @@
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
 #include "structs/hero.h"
+#include "pvars/shared_gameplay.h"
 
 #include "vu0.h"
 #include "structs/gameplay_types.h"
@@ -44,7 +45,7 @@ void whip_link_place_us(struct Moby *owner, struct Moby *m, s32 kind, WhipLinkVe
     WhipLinkVectorUs newpos;
     WhipLinkJointFrameUs hit;
     WhipLinkVectorUs up, side, dir;
-    struct Moby *vars;
+    struct WhipLinkVars *vars;
     f32 yaw, angle, weight;
     newpos.q = pos->q;
     vars = other->pvar;
@@ -68,7 +69,7 @@ void whip_link_place_us(struct Moby *owner, struct Moby *m, s32 kind, WhipLinkVe
         yaw = angle_add_us(fast_atan2_us(hit.v[3].f[0] - m->position.x, hit.v[3].f[1] - m->position.y), 3.1415927f);
         if (hero_us.state == 19) {
             weight = 2 / count;
-            vec_sub_ab(&up, &*(vu0_q *)&D_L01_001E1AA0_00357778->position, &*(vu0_q *)&vars->bsphere);
+            vec_sub_ab(&up, &*(vu0_q *)&D_L01_001E1AA0_00357778->position, &*(vu0_q *)&vars->unk_00);
             angle = fast_atan2_us(up.f[0], up.f[1]);
             if (count < 5) angle *= weight * 2.0f;
             else if (count > 5) angle = 0.0f;
@@ -87,10 +88,10 @@ void whip_link_place_us(struct Moby *owner, struct Moby *m, s32 kind, WhipLinkVe
     } else if (ammo_get(-1)) {
         m->mode_flags &= 0xFFBE;
     }
-    if ((hero_us.look_cam_mode || hero_us.state == 29) && *(s32 *)&vars->state) m->mode_flags &= 0xFFBE;
-    if (!ammo_get(-1) && !*(s32 *)&vars->state) {
-        if (timer_tick_us(&*(s32 *)&vars->update_dist)) m->mode_flags |= 0x41;
-    } else *(s32 *)&vars->update_dist = whip_link_hide_delay_us;
+    if ((hero_us.look_cam_mode || hero_us.state == 29) && vars->unk_20) m->mode_flags &= 0xFFBE;
+    if (!ammo_get(-1) && !vars->unk_20) {
+        if (timer_tick_us(&vars->hide_timer)) m->mode_flags |= 0x41;
+    } else vars->hide_timer = whip_link_hide_delay_us;
     m->mode_flags |= 6;
 }
 /* localdecomp:end func_L01_00357778 */

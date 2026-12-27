@@ -4,6 +4,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/thran_asteroid_belt_records.h"
 #include "structs/gameplay_types.h"
+#include "structs/moby.h"
 
 extern u8 hero_position_us[];
 extern f32 rand_range_us(f32, f32);
@@ -26,7 +27,7 @@ extern void fx_beam(void *, void *, s32, s32, u32, u32, u32, u32, f32, f32, f32)
 /* Fires the boss's beam for one frame: from joint 4 along the head's current aim, in the hero's
    depth plane. Where it hits something it throws flames; it then draws the beam as two quads of
    different widths. */
-void vidcomic_turret_boss_beam_us(struct SoldierLink *a0) {
+void vidcomic_turret_boss_beam_us(struct Moby *a0) {
     vu0_v4 dir;
     vu0_v4 from;
     VidcomicBeamDamage s;
@@ -40,11 +41,11 @@ void vidcomic_turret_boss_beam_us(struct SoldierLink *a0) {
     from = mtx[3];
     vidcomic_turret_boss_aim_direction(a0, &dir);
     damage_info_fill(&s, a0, 1, 1.0f, &dir);
-    s.oclass = a0->class_id;
+    s.oclass = a0->oclass;
     vec_set_length_us(&dir, &dir, vidcomic_turret_boss_beam_length_us);
     vec_add_ab(&dir, &dir, &from);
-    from.y = ((f32 *)hero_position_us)[1];
-    dir.y = ((f32 *)hero_position_us)[1];
+    from.y = ((vu0_v4 *) hero_position_us)->y;
+    dir.y = ((vu0_v4 *) hero_position_us)->y;
     if (coll_line_us(&from, &dir, 0, a0, &s)) {
         for (i = 0; i < 2; i++) {
             hit = D_L30_001E9020_00347EC0;

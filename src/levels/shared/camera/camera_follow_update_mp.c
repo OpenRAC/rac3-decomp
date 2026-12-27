@@ -29,7 +29,7 @@ extern f32 vec3_dot(void *, void *);
 extern void vec_scale(void *, void *, f32);
 extern f32 vec_distance(void *, void *);
 extern f32 spring_step_mp(f32 *, f32, f32, f32, f32, f32);
-extern s32 fast_subtract_rotations_cf(void *);
+extern s32 timer_tick_byte(void *);
 extern void vec3_lerp(f32 *, f32 *, f32 *, f32);
 extern void camera_aim2_spring(u8 *, s32);
 extern s32 coll_line(void *, void *, s32, void *, s32);
@@ -115,7 +115,7 @@ void camera_follow_update_mp(MpFollowCamera *camera) {
         vec3_lerp((f32 *)&from, (f32 *)look_state, (f32 *)target, (f32)look_state->counter / (f32)look_state->counter2);
         vec_add_ab(follow + 0xA0, &off, &from);
     } else {
-        fast_subtract_rotations_cf(follow + 0x158);
+        timer_tick_byte(follow + 0x158);
         vec3_lerp((f32 *)&from, (f32 *)look_state, (f32 *)target, (f32)look_state->counter / (f32)look_state->counter2);
         vec_add_ab(follow + 0xA0, &off, &from);
     }

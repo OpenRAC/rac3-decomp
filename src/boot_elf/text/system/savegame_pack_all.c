@@ -117,7 +117,7 @@ extern u16 save_checksum(u8 *p, u32 n);
    0x1770 are written as zeros. */
 s32 save_section_pack(struct GuberEventRecord2 *dst, s32 index, s32 *table) {
     s32 size = 0;
-    struct GuberEventRecord2 *out = (struct GuberEventRecord2 *)((u8 *)dst + 8);
+    struct GuberEventRecord2 *out = (struct GuberEventRecord2 *)dst->unk_08;
     s32 *record;
     s32 src, base, offset;
     if (table[0] != 0) {

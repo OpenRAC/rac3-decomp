@@ -8,6 +8,7 @@
 #include "structs/shared_effects_records.h"
 #include "vu0.h"
 #include "structs/obani_draco_records.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L21_003B0F18 */
 #include "vu0.h"
@@ -101,7 +102,7 @@ struct Moby *obani_bullet_spawn(u8 *owner, s32 target, vu0_v4 pos, vu0_v4 dir, f
 
 /* localdecomp:start func_L21_003B1280 */
 extern s32 rand_int(s32, s32);
-extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern u8 zero_vector_phoenix_attack;
 extern u8 *D_0021E644[];
 
@@ -109,13 +110,13 @@ extern u8 *D_0021E644[];
 void obani_shot_emit_trail(struct Moby *moby) {
     u8 *pos;
     s32 lifetime;
-    u8 *particle;
+    struct Particle *particle;
 
     pos = &moby->position;
     lifetime = rand_int(0x14, 0x1E);
     particle = particle_spawn_sprite(pos, &zero_vector_phoenix_attack, lifetime, 0x7FFFFFFF, rand_int(-5, 5), 0x4F, 0, 210000.0f, 0.0f, -0.00040000002f, 0);
     if (particle != 0) {
-        particle[2] = D_0021E644[0][3];
+        particle->texture = D_0021E644[0][3];
     }
 }
 /* localdecomp:end func_L21_003B1280 */

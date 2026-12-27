@@ -8,6 +8,7 @@
 #include "structs/moby.h"
 #include "structs/shared_collision_records.h"
 #include "structs/vector.h"
+#include "structs/particle.h"
 
 /* declared by functions of L39_00563DB8.c, which this file was cut from */
 extern void shield_sphere_draw_mp(struct Moby *);
@@ -180,7 +181,7 @@ extern void quaternion_from_axis_angle(void *, void *, f32);
 extern void quat_rotate_vec(void *, void *, void *);
 extern void vec_jitter(void *, f32);
 extern f32 vec_length(void *);
-extern struct ShieldTrailsParticle *particle_spawn_follow_sparkle(void *, s32, s32, s32);
+extern struct Particle *particle_spawn_follow_sparkle(void *, s32, s32, s32);
 extern void ribbon_trail_draw_mp(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 
 typedef struct {
@@ -200,7 +201,7 @@ void shield_trails_draw_mp(struct Moby *moby) {
     s32 k;
     vu0_v4 *v;
     vu0_v4 *e;
-    struct ShieldTrailsParticle *particle;
+    struct Particle *particle;
     f32 length;
     f32 limit;
     vu0_v4 trail[20];
@@ -242,15 +243,15 @@ void shield_trails_draw_mp(struct Moby *moby) {
         if (particle != 0) {
             ShieldSphereDrawMpData *g;
             f32 t = D_L39_0024B528_00564498 * 210000.0f;
-            particle->unk_04 = D_L39_0024B51C_00564498 | pvars->unk_08;
-            particle->unk_0C = t;
+            particle->color = D_L39_0024B51C_00564498 | pvars->unk_08;
+            particle->size = t;
             g = particle_texture_table;
-            particle->unk_02 = *(g->unk_F8 + 1);
+            particle->texture = *(g->unk_F8 + 1);
         }
         particle = particle_spawn_follow_sparkle(e, 2, 0, 1);
         if (particle != 0) {
-            particle->unk_0C = D_L39_0024B528_00564498 * 0.15f * 210000.0f;
-            particle->unk_04 = 0x407F7F7F;
+            particle->size = D_L39_0024B528_00564498 * 0.15f * 210000.0f;
+            particle->color = 0x407F7F7F;
         }
         ribbon_trail_draw_mp(trail, 20, 14, 14, D_L39_0024B520_00564498, D_L39_0024B520_00564498 & 0xFFFFFF, D_L39_0024B524_00564498 | pvars->unk_08, D_L39_0024B524_00564498, 0, shield_trail_point_counts[i] - 1, shield_trail_point_counts[i], 0.02f, 0.07f, D_L39_0024B52C_00564498);
     }

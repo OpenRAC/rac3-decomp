@@ -131,17 +131,17 @@ s32 gui_create_model(s32 id) {
             if (p->unk_04) q = p;
             else q = gui_manager_init(p);
             heap_for_alloc = gui_manager_pool(q, 1);
-            memory = (*(s32 (**)(s32, s32))(*(s32 *)heap_for_alloc + 8))(heap_for_alloc, bytes);
+            memory = ((*(struct GuiHeapMethods **) heap_for_alloc)->alloc)(heap_for_alloc, bytes);
             if (memory != 0) {
                 element = (s32)model_widget_construct(operator_new_placement(0x48, memory));
                 created = ((s32 (*)())gui_page_add_element)(context, element, id) != 0;
                 if (created == 0) {
-                    (*(void (**)(s32, s32))((s32)((struct GuiElement *)element)->methods + 8))(element, 2);
+                    (((struct GuiElement *) element)->methods->destroy)(element, 2);
                     p = gui_manager;
                     if (p->unk_04) q = p;
                     else q = gui_manager_init(p);
                     heap = gui_manager_pool(q, 1);
-                    (*(s32 (**)(s32, s32))(*(s32 *)heap + 0xC))(heap, memory);
+                    ((*(struct GuiHeapMethods **) heap)->free)(heap, memory);
                 }
             }
         }
@@ -176,17 +176,17 @@ s32 gui_create_sprite(s32 id) {
             if (p->unk_04) q = p;
             else q = gui_manager_init(p);
             heap_for_alloc = gui_manager_pool(q, 1);
-            memory = (*(s32 (**)(s32, s32))(*(s32 *)heap_for_alloc + 8))(heap_for_alloc, bytes);
+            memory = ((*(struct GuiHeapMethods **) heap_for_alloc)->alloc)(heap_for_alloc, bytes);
             if (memory != 0) {
                 element = (s32)image_widget_construct(operator_new_placement(0x54, memory));
                 created = ((s32 (*)())gui_page_add_element)(context, element, id) != 0;
                 if (created == 0) {
-                    (*(void (**)(s32, s32))((s32)((struct GuiElement *)element)->methods + 8))(element, 2);
+                    (((struct GuiElement *) element)->methods->destroy)(element, 2);
                     p = gui_manager;
                     if (p->unk_04) q = p;
                     else q = gui_manager_init(p);
                     heap = gui_manager_pool(q, 1);
-                    (*(s32 (**)(s32, s32))(*(s32 *)heap + 0xC))(heap, memory);
+                    ((*(struct GuiHeapMethods **) heap)->free)(heap, memory);
                 }
             }
         }

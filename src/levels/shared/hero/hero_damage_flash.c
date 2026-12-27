@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_01.h"
 #include "names/levels/frontbin.h"
@@ -179,9 +180,9 @@ void hero_moby_effects(struct Moby *moby) {
             joint_layer_hook(moby,class_id==0x57 ? 5:2,layer);
         }
         { f32 angle = big_clank_scale;
-        ((f32 *)&layer->b)[0]=angle;
-        ((f32 *)&layer->b)[1]=angle;
-        ((f32 *)&layer->b)[2]=angle; }
+        ((vu0_v4 *) &layer->b)->x=angle;
+        ((vu0_v4 *) &layer->b)->y=angle;
+        ((vu0_v4 *) &layer->b)->z=angle; }
     }
 }
 /* localdecomp:end func_L01_004E2988 */
@@ -868,17 +869,17 @@ void hero_shadow_update(void) {
 
     hero.body_moby->mode_flags |= 0x400;
     if (level_custom_gravity != 0 || (hero.body_moby->matrix[2].z < 0.99f && hero.state_type != 0x11)) {
-        hero.body_moby->shadow_light = 0xFF;
+        hero.body_moby->shadow_dir = 0xFF;
         vec_scale(&light_dir, &hero.body_moby->bsphere, 0.0009765625f);
         vec_scale(&from, &hero.body_moby->matrix[2], -16.0f);
         vec_add_ab(&from, &light_dir, &from);
         if (coll_line((char *)&light_dir, (char *)&from, 0x22, 0, 0)) {
             vec_sub_ba(&to, &coll_result.pos, &hero.body_moby->position);
-            hero.body_moby->height_min = vec3_dot(&to, &hero.body_moby->matrix[2]);
-            hero.body_moby->height_max = hero.body_moby->bsphere.w * 0.000244140625f;
+            hero.body_moby->ground_offset = vec3_dot(&to, &hero.body_moby->matrix[2]);
+            hero.body_moby->shadow_depth = hero.body_moby->bsphere.w * 0.000244140625f;
         } else {
-            hero.body_moby->height_min = 0.0f;
-            hero.body_moby->height_max = 0.0f;
+            hero.body_moby->ground_offset = 0.0f;
+            hero.body_moby->shadow_depth = 0.0f;
         }
         (*(HeroShadow *)&(*(struct Hero *)&hero)).light_pitch = 1.56f;
         (*(HeroShadow *)&(*(struct Hero *)&hero)).shadow_z = hero.pos.z;
@@ -886,7 +887,7 @@ void hero_shadow_update(void) {
         return;
     }
 
-    hero.body_moby->shadow_light = 1;
+    hero.body_moby->shadow_dir = 1;
     target_pitch = 1.15f;
     if (hero.air_frames != 0 || hero.state_type == 4) {
         target_pitch = 1.56f;
@@ -916,8 +917,8 @@ void hero_shadow_update(void) {
         } else if (hero.quicksand_height > 1.0f) {
             ground_z = hero.quicksand_height;
         } else {
-            hero.body_moby->height_min = 0.0f;
-            hero.body_moby->height_max = 0.0f;
+            hero.body_moby->ground_offset = 0.0f;
+            hero.body_moby->shadow_depth = 0.0f;
             (*(HeroShadow *)&(*(struct Hero *)&hero)).shadow_range = 0.0f;
             (*(HeroShadow *)&(*(struct Hero *)&hero)).shadow_z = hero.pos.z;
             return;
@@ -972,10 +973,10 @@ void hero_shadow_update(void) {
     if (f1 < centre_z + half_range) {
         f1 = centre_z + half_range;
     }
-    hero.body_moby->height_min = (f1 + f2) * 0.5f - hero.body_moby->position.z;
-    hero.body_moby->height_max = (f1 - f2) * 0.5f;
-    if (hero.body_moby->height_max > 1.0f) {
-        hero.body_moby->height_max = 1.0f;
+    hero.body_moby->ground_offset = (f1 + f2) * 0.5f - hero.body_moby->position.z;
+    hero.body_moby->shadow_depth = (f1 - f2) * 0.5f;
+    if (hero.body_moby->shadow_depth > 1.0f) {
+        hero.body_moby->shadow_depth = 1.0f;
     }
 }
 /* localdecomp:end func_L01_004E48C8 */
@@ -1215,7 +1216,7 @@ extern u64l pack_vector_s16(u8 *, f32);
    rotations first (with extra_rotations identity entries appended), then scales that are not 1,
    then translations that differ from the class's own, and fills in the header counts and
    offsets. Entry 0 of the list is skipped. */
-void build_pose_frame(s32 *joint_list, AnimPoseFrame *frame, struct Moby *moby_class, s32 extra_rotations) {
+void build_pose_frame(s32 *joint_list, AnimPoseFrame *frame, struct MobyClass *moby_class, s32 extra_rotations) {
     u64l *dst;
     u64l *q;
     s32 rotation_count, scale_count, offset_count, j, k, rotation_bytes, i, scaled_count;
@@ -1245,7 +1246,7 @@ void build_pose_frame(s32 *joint_list, AnimPoseFrame *frame, struct Moby *moby_c
     offset_count = 0;
     for (j = 1; joint_list[j] >= 0; j++) {
         offset = anim_pose_offsets[joint_list[j]].a;
-        if (offset != (pack_vector_s16(*(u8 **)&moby_class->position.z + j * 16, 1.0f) & 0xFFFFFFFFFFFF)) {
+        if (offset != (pack_vector_s16((u8 *)moby_class->joint_offsets + j * 16, 1.0f) & 0xFFFFFFFFFFFF)) {
             *dst = offset;
             offset_count++;
             ((u16 *)dst)[3] = j;
@@ -1855,7 +1856,7 @@ void moby_empty_update_19(void) {
 #include "vu0.h"
 extern s32 frame_counter; /* the frame counter */
 extern LookTargetMoby *target_mobys[]; /* what he may look at, to a 0 */
-extern MobyDamageRecord *moby_damage_record(LookTargetMoby *moby);
+extern struct DamageRecord *moby_damage_record(LookTargetMoby *moby);
 extern f32 vec_distance_xy(void *a, void *b);
 extern f32 fast_atan2(f32 x, f32 y);
 extern f32 angle_between(f32 a, f32 b);
@@ -1872,9 +1873,9 @@ void hero_head_look(void) {
     s32 i;
     LookTargetMoby *moby;
     LookTargetMoby *best;
-    MobyDamageRecord *record;
+    struct DamageRecord *record;
     LookTargetMoby *aim;
-    MobyDamageRecord *aim_record;
+    struct DamageRecord *aim_record;
     f32 best_score;
     f32 best_priority;
     f32 distance;
@@ -1917,7 +1918,7 @@ void hero_head_look(void) {
                     continue;
                 }
                 distance = vec_distance_xy(&(*(struct Hero *)&(*(struct Hero *)&hero)).pos, &moby->pos);
-                if (distance > record->range) {
+                if (distance > record->unk_28) {
                     continue;
                 }
                 /* within 90 deg of where he faces */
@@ -1941,7 +1942,7 @@ void hero_head_look(void) {
                         score = 0.0f;
                     }
                 }
-                priority = record->priority;
+                priority = record->unk_29;
                 if (priority > best_priority || score < best_score) {
                     if (best_priority < priority) {
                         best_priority = priority;
@@ -1973,9 +1974,9 @@ void hero_head_look(void) {
         aim_record = moby_damage_record(aim);
         if (aim_record != 0) {
             if (gun) {
-                target.v.z += aim_record->height;
+                target.v.z += aim_record->aim_height;
             } else {
-                target.v.z += aim_record->height8 * 0.125f;
+                target.v.z += aim_record->unk_2A * 0.125f;
             }
         }
         if (gun) {

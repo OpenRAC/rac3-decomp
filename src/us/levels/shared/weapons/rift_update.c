@@ -6,6 +6,8 @@
 #include "structs/shared_effects_records.h"
 #include "structs/shared_weapons_records.h"
 #include "common.h"
+#include "structs/particle.h"
+#include "structs/enemy.h"
 
 typedef struct OpenRiftMoby OpenRiftMoby;
 extern struct Hero hero_us;
@@ -69,9 +71,9 @@ extern s32 rand_int_us(s32, s32);
 extern s32 rand_below_us(s32);
 extern f32 rand_angle_us(void);
 extern void vec_rotate_axis_us(void *, void *, void *, f32);
-extern u8 *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void gravity_up(void *, void *);
-extern u8 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern s32 moby_is_class_500_to_540_us(void *);
 extern void lightning_bolt_spawn_us(void *, s32, void *, void *, s32);
 extern u8 **moby_linked_moby_ref(void *);
@@ -252,7 +254,7 @@ void rift_update_us(struct Moby *self) {
             for (ib = 0; ib < 4; ib++) {
                 s32 rint;
                 s32 life;
-                struct RiftRecord2 *p;
+                struct Particle *p;
                 rint = (s32)rand_range_signed_us(2.0f, 5.0f);
                 rand_direction_us(&f[2], state->scale, state->scale * 2.200000047683716f);
                 {
@@ -277,7 +279,7 @@ void rift_update_us(struct Moby *self) {
                                       rand_range_us(state->scale * 0.30000001192092896f, state->scale * 0.5f) * 210000.0f,
                                       0.0f, 6);
                 if (p != 0) {
-                    p->unk_02 = *particle_type_textures_us[23];
+                    p->texture = *particle_type_textures_us[23];
                 }
             }
             s20 = state->scale * 0.800000011920929f;
@@ -299,7 +301,7 @@ void rift_update_us(struct Moby *self) {
                 for (ic = 0; ic < 5; ic++) {
                 s32 rint;
                 s32 life;
-                struct RiftRecord2 *p;
+                struct Particle *p;
                     rint = (s32)rand_range_signed_us(2.0f, 5.0f);
                     vec_rotate_axis_us(&f[8], &f[7], &f[2], rand_angle_us());
                     {
@@ -321,16 +323,16 @@ void rift_update_us(struct Moby *self) {
                                           s20 * 210000.0f,
                                           rand_range_us(s23, s22) * 210000.0f, 0.0f, 6);
                     if (p != 0) {
-                        p->unk_02 = *particle_type_textures_us[23];
+                        p->texture = *particle_type_textures_us[23];
                         if (ic == 3) {
-                            p->unk_03 = 0x44;
+                            p->blend = 0x44;
                         }
                     }
                     if (ic == 3) {
                         if (rand_below_us(2)) {
                             f32 s;
                             s32 col;
-                            u8 *p2;
+                            struct Particle *p2;
                             s = rand_range_us(0.05999999865889549f, 0.12999999523162842f);
                             col = rand_below_us(3) ? 0x263438 : 0x273538;
                             vec_set_length_us(&f[9], &f[9], 0.108333342f);
@@ -339,8 +341,8 @@ void rift_update_us(struct Moby *self) {
                                                   s * 210000.0f, s * 210000.0f,
                                                   0.00433333358f, 0);
                             if (p2 != 0) {
-                                p2[2] = (particle_type_textures_us[0x61])[rand_below_us(3) + 0xA];
-                                p2[3] = 0x44;
+                                p2->texture = (particle_type_textures_us[0x61])[rand_below_us(3) + 0xA];
+                                p2->blend = 0x44;
                             }
                         }
                     }
@@ -354,7 +356,7 @@ void rift_update_us(struct Moby *self) {
             for (id2 = 0; id2 < 5; id2++) {
                 s32 rint;
                 s32 life;
-                struct RiftRecord2 *p;
+                struct Particle *p;
                 rint = (s32)rand_range_signed_us(2.0f, 5.0f);
                 vec_rotate_axis_us(&f[7], &f[6], &f[2], rand_angle_us());
                 vec_add_ab(&f[7], &f[7], &f[3]);
@@ -365,9 +367,9 @@ void rift_update_us(struct Moby *self) {
                                       s20 * 210000.0f,
                                       rand_range_us(s23, s22) * 210000.0f, 0.0f, 6);
                 if (p != 0) {
-                    p->unk_02 = *particle_type_textures_us[23];
+                    p->texture = *particle_type_textures_us[23];
                     if (id2 == 3) {
-                        p->unk_03 = 0x44;
+                        p->blend = 0x44;
                     }
                 }
             }
@@ -380,7 +382,7 @@ void rift_update_us(struct Moby *self) {
                     struct Moby *m;
                     struct MobyClass *cls;
                     s32 id, cc;
-                    struct RiftRecord *q;
+                    struct DamageRecord *q;
                     m = *tbl;
                     if (m == 0) {
                         continue;
@@ -423,7 +425,7 @@ void rift_update_us(struct Moby *self) {
                         continue;
                     }
                     zf = 0.0f;
-                    if (!(zf < q->unk_00)) {
+                    if (!(zf < q->health)) {
                         continue;
                     }
                     if (rand_below_us(0x12) == 0) {
@@ -441,7 +443,7 @@ void rift_update_us(struct Moby *self) {
                 struct Moby *m;
                 struct MobyClass *cls;
                 s32 id, cc;
-                struct RiftRecord *q;
+                struct DamageRecord *q;
                 m = ball_touched_mobys_us[k2];
                 if (m == 0) {
                     continue;
@@ -469,7 +471,7 @@ void rift_update_us(struct Moby *self) {
                 }
                 q = moby_damage_record_us(m);
                 if (((struct Moby *)ball_touched_mobys_us[k2])->oclass == 0x1BF5 && q != 0) {
-                    f32 d = q->unk_00;
+                    f32 d = q->health;
                     if (0.0f < d &&
                         d <= ((weapon_table_l01_us + item_weapon_rows_us[0x5F])->damage * state->scale) * 2.0f) {
                         q->unk_2E = 1;
@@ -491,10 +493,10 @@ void rift_update_us(struct Moby *self) {
                 if (q == 0 || q->unk_34 == 0) {
                     continue;
                 }
-                if (!(0.0f < q->unk_00) || q->unk_2E != 0) {
+                if (!(0.0f < q->health) || q->unk_2E != 0) {
                     continue;
                 }
-                if (!(q->unk_00 <= ((weapon_table_l01_us + item_weapon_rows_us[0x5F])->damage * state->scale) * 2.0f)) {
+                if (!(q->health <= ((weapon_table_l01_us + item_weapon_rows_us[0x5F])->damage * state->scale) * 2.0f)) {
                     continue;
                 }
                 {
@@ -503,9 +505,9 @@ void rift_update_us(struct Moby *self) {
                         u8 **list = list0;
                         for (ie = 0; ie < 4; ie++, list++) {
                             if (*list != 0) {
-                                u8 *r = moby_damage_record_us(*list);
+                                struct DamageRecord *r = moby_damage_record_us(*list);
                                 if (r != 0) {
-                                    r[0x2E] = 1;
+                                    r->unk_2E = 1;
                                 }
                             }
                         }
@@ -528,12 +530,12 @@ void rift_update_us(struct Moby *self) {
             return;
         }
         {
-        u8 *qt = moby_damage_record_us(target);
+        struct DamageRecord *qt = moby_damage_record_us(target);
         if (qt == 0) {
             state->target = 0;
             return;
         }
-        if (qt[0x2E] != 0) {
+        if (qt->unk_2E != 0) {
             state->target = 0;
             return;
         }
@@ -603,12 +605,12 @@ void rift_update_us(struct Moby *self) {
         }
         state->target = 0;
         for (ig = 0; ig < 3; ig++) {
-            struct RiftRecord2 *p;
+            struct Particle *p;
             p = particle_spawn_sprite_us((&self->position), &zero_vector_us_l01, 20, 0x204080, 5, 0, 0x7F,
                                   state->scale * 3.5f * 210000.0f,
                                   state->scale * 0.20000000298023224f * 210000.0f, 0.0f, 6);
             if (p != 0) {
-                p->unk_02 = *particle_type_textures_us[0x59];
+                p->texture = *particle_type_textures_us[0x59];
             }
         }
         return;
@@ -618,9 +620,9 @@ void rift_update_us(struct Moby *self) {
             if (2500.0f < vec_distance_squared((f32 *)(tg3 + 0x10), &self->position.x)) {
                 ((struct Moby *)state->target)->mode_flags &= 0xFFFD;
                 {
-                u8 *t3 = moby_damage_record_us(state->target);
+                struct DamageRecord *t3 = moby_damage_record_us(state->target);
                 if (t3 != 0) {
-                    t3[0x2E] = 1;
+                    t3->unk_2E = 1;
                 }
                 }
             } else {

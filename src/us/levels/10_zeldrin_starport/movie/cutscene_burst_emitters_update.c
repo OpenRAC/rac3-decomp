@@ -3,6 +3,7 @@
 #include "names/us/levels/level_10.h"
 #include "names/us/levels/shared.h"
 #include "structs/movie_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L10_003B3B38 */
 #include "vu0.h"
@@ -34,8 +35,8 @@ void cutscene_burst_emitters_update_us(void *arg) {
     extern void vec_scale_us(void *, void *, f32);
     extern void vec_set_length_us(void *, void *, f32);
     extern void vec_add_dir_from_angles(void *, void *, f32, f32, f32);
-    extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
-    extern u8 *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     extern void vec_jitter_us(void *, f32);
 
     s32 st;
@@ -101,7 +102,7 @@ void cutscene_burst_emitters_update_us(void *arg) {
     for (i = 0; i < 4; i++) {
                 vu0_v4 t;
         vu0_v4 d;
-        u8 *res;
+        struct Particle *res;
 
         if (D_L10_002A1FA0_003B3B38[i].life == 0 && D_L10_002A1FA0_003B3B38[i].delay == 0) {
             s32 n;
@@ -140,10 +141,10 @@ void cutscene_burst_emitters_update_us(void *arg) {
                 res = particle_spawn_spinning_sprite(&t, &d, lt, rand_int_us(-1, 1), 0x7F407FFF, 0x1020FF,
                                         a * 210000.0f, b * 210000.0f, 0.0f, 0);
                 if (res != 0) {
-                    res[9] = 0xF2;
-                    res[2] = D_L10_0021EC18_003B3B38.unk_184[3];
+                    res->draw_range = 0xF2;
+                    res->texture = D_L10_0021EC18_003B3B38.unk_184[3];
                     if (rand_below_us(2) == 0) {
-                        res[3] = 0x44;
+                        res->blend = 0x44;
                     }
                 }
                 if (rand_below_us(2) == 0) {
@@ -155,9 +156,9 @@ void cutscene_burst_emitters_update_us(void *arg) {
                     res = particle_spawn_sprite_us(&t, &d, life2, 0x7F407FFF, lt2, 0x7F, 0x7F,
                                             rand_range_us(2.0f, 5.0f) * 210000.0f, 0.0f, 0.0f, 1);
                     if (res != 0) {
-                        res[9] = 0xF2;
+                        res->draw_range = 0xF2;
                         if (rand_below_us(2) == 0) {
-                            res[3] = 0x44;
+                            res->blend = 0x44;
                         }
                     }
                 }
@@ -181,10 +182,10 @@ void cutscene_burst_emitters_update_us(void *arg) {
                 res = particle_spawn_spinning_sprite(&t, &d, lt, rand_int_us(-1, 1), 0x7F407FFF, 0x1020FF,
                                         a * 210000.0f, b * 210000.0f, 0.0f, 0);
                 if (res != 0) {
-                    res[9] = 0xF2;
-                    res[2] = D_L10_0021EC18_003B3B38.unk_184[3];
+                    res->draw_range = 0xF2;
+                    res->texture = D_L10_0021EC18_003B3B38.unk_184[3];
                     if (rand_below_us(2) == 0) {
-                        res[3] = 0x44;
+                        res->blend = 0x44;
                     }
                 }
                 vec_add_ab(&D_L10_002A1FA0_003B3B38[i].pos, &D_L10_002A1FA0_003B3B38[i].vel, &D_L10_002A1FA0_003B3B38[i].pos);

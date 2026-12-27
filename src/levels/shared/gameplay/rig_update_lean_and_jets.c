@@ -19,6 +19,7 @@
 #include "structs/aquatos_records.h"
 #include "structs/gameplay_types.h"
 #include "structs/globals_camera.h"
+#include "structs/enemy.h"
 
 typedef struct {
     /* 0x000 */ u8 pad[3184];
@@ -197,7 +198,7 @@ extern void moby_killed(void *, s32, s32);
 void rig_destroy(void *moby, struct RigRecord *vars) {
     vars->unk_D20 = 1;
     moby_killed(moby, 0, 3);
-    (*(void (**)(void *))(vars->unk_C48 + 4))(vars->object);
+    ((void (*)(void *)) ((s32 *) vars->unk_C48)[1])(vars->object);
     rig_setup(moby, 1);
 }
 /* localdecomp:end func_L01_003ACCD8 */
@@ -207,7 +208,7 @@ extern void rig_destroy(void *a, struct RigRecord *m);
 
 extern s32 frame_counter;
 __asm__(".extern D_L01_001DFB40, 16");
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern s32 moby_reaction_vars(void *);
 extern s32 enemy_take_hit(void *, s32, s32, s32, s32);
 extern void moby_set_substate(void *, s32);
@@ -220,7 +221,7 @@ extern void enemy_find_target(void *, s32, f32, void *, s32, s32, s32, s32, s32,
    in the enemy roster, looks for a target every 8 frames and copies the aim point when it has
    one. Returns 1 when the rig is destroyed or the body cannot go on, else 0. */
 s32 rig_update_body(struct Moby *moby, struct RigRecord *vars) {
-    u8 *damage_record;
+    struct DamageRecord *damage_record;
     s32 reaction;
     s32 frame;
 
@@ -231,11 +232,11 @@ s32 rig_update_body(struct Moby *moby, struct RigRecord *vars) {
     if (damage_record == 0) {
         return 1;
     }
-    if (damage_record[0xE] == 2) {
+    if (damage_record->life_state == 2) {
         rig_destroy(moby, vars);
         return 1;
     }
-    if (damage_record[0x2E] != 0) {
+    if (damage_record->unk_2E != 0) {
         rig_destroy(moby, vars);
         return 1;
     }
@@ -251,7 +252,7 @@ s32 rig_update_body(struct Moby *moby, struct RigRecord *vars) {
     }
     enemy_infection_update(vars->object, damage_record, moby_target_info(moby));
     if ((((*(unsigned long *)&vars->object->update_dist) & 0x104100000000UL) != 0x4100000000UL || vars->object->collision != 0) && *(f32 *)damage_record > 0.0f) {
-        if (damage_record[0x2F] != 0) {
+        if (damage_record->infected != 0) {
             enemy_roster_add(vars->object, 5);
         } else {
             enemy_roster_add(vars->object, 3);
@@ -259,7 +260,7 @@ s32 rig_update_body(struct Moby *moby, struct RigRecord *vars) {
     }
     frame = frame_counter;
     if (((s16)moby->uid + 8) % 8 == frame % 8) {
-        if (damage_record[0x2F] != 0) {
+        if (damage_record->infected != 0) {
             enemy_find_target(moby, vars->zone, vars->position, 0, 0, 0, 0, 3, 0, vars->position * 0.8f, 2.0f, 0, 0);
         } else {
             enemy_find_target(moby, vars->zone, vars->position, 0, 0, 0, 1, 1, 0, vars->position * 0.8f, 2.0f, 0, 0);
@@ -640,10 +641,10 @@ void rig_pulse_update(struct Moby *moby, struct RiderCarrierVars *vars) {
                 wave = fast_sin_l01(vars->unk_D00 + entry->unk_20);
                 vec_scale_l01(layer + 0x60, &entry->unk_08[8], vars->unk_CFC * (wave * *(f32 *)&entry->unk_24 + 1.0f));
                 joint_layer_drive(&vars->owner->bsphere, layer, *(s32 *)entry, 0.0432f, 0.43200004f);
-                entry = (struct RigPulseEntry *)((u8 *)entry + 0x30);
+                entry = (struct RigPulseEntry *)(entry->unk_30);
             }
         }
-        group = (struct RigPulseEntry *)((u8 *)group + 0x30);
+        group = (struct RigPulseEntry *)(group->unk_30);
     }
 }
 /* localdecomp:end func_L01_003AD898 */
@@ -689,11 +690,6 @@ s32 rig_request_group_item(s32 moby, RigGroupVars *vars) {
 /* localdecomp:start func_L01_003ADBE0 */
 extern char *class_vtable_get(int, int, int);
 
-typedef struct {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ void *unk_04;
-} RigUpdateLeanAndJetsIface;
-
 /* Computes the next attach point on the body moby, hands the child moby to its class's kind-2
    interface (slot +4) with that point, the body and an angle, and advances the attach index,
    wrapping at the count. */
@@ -703,7 +699,7 @@ void rig_deploy_member(struct Moby *moby, struct RiderCarrierVars *vars, struct 
     struct RigSettings *settings;
     struct RigDeployMemberAttach *attach;
     f32 angle;
-    RigUpdateLeanAndJetsIface *iface;
+    struct RigMemberMethods *iface;
     settings = vars->settings;
     attach = (u8 *)settings->group + vars->unk_CF8 * 48;
     vec_rotate_by_matrix(&offset, &attach->unk_10, moby->matrix);
@@ -713,7 +709,7 @@ void rig_deploy_member(struct Moby *moby, struct RiderCarrierVars *vars, struct 
     vec_add_ab(&point, &point, &offset);
     angle = angle_add(attach->angle, moby->rotation.z);
     iface = class_vtable_get(child->oclass, 2, 12);
-    ((void (*)(u8 *, void *, void *, f32))iface->unk_04)(child, &point, &vars->owner->bsphere, angle);
+    ((void (*)(u8 *, void *, void *, f32))iface->attach)(child, &point, &vars->owner->bsphere, angle);
     vars->unk_CF8 = (vars->unk_CF8 + 1) % settings->unk_34;
 }
 /* localdecomp:end func_L01_003ADBE0 */
@@ -722,8 +718,8 @@ void rig_deploy_member(struct Moby *moby, struct RiderCarrierVars *vars, struct 
 /* Calls slot +8 of the kind-2 interface of the member moby's class on it. */
 void rig_setup_member(int moby, int vars, struct Moby *member)
 {
-    char *iface = class_vtable_get(member->oclass, 2, 12);
-    (*(void (**)(char *))(iface + 8))(member);
+    struct RigMemberMethods *iface = class_vtable_get(member->oclass, 2, 12);
+    ((void (*)(void *)) iface->setup)(member);
 }
 /* localdecomp:end func_L01_003ADCE8 */
 

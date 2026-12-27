@@ -959,6 +959,7 @@ struct PacketWritePtr {
     /* 0x08 */ unsigned long unk_08;
     /* 0x10 */ unsigned long unk_10;
     /* 0x18 */ unsigned long unk_18;
+    /* 0x20 */ u8 unk_20[0x10];
 };
 
 /* `pad_player`. */

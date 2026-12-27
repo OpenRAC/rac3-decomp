@@ -45,8 +45,8 @@ void sliding_door_sounded_update_us(struct SlidingDoorSoundedRecord *o) {
     }
     if (o->unk_20 == 1) {
         (o->counter)++;
-        vec_set_length_us(&a, (u8 *)o + 0xE0, 0.058333337f);
-        vec_set_length_us(&b, (u8 *)o + 0xC0, -0.058333337f);
+        vec_set_length_us(&a, &o->unk_E0, 0.058333337f);
+        vec_set_length_us(&b, &o->unk_C0, -0.058333337f);
         __asm__ __volatile__(
             "lqc2 $vf1, %2\n"
             "lqc2 $vf2, %0\n"

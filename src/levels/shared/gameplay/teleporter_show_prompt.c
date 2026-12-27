@@ -8,6 +8,7 @@
 #include "structs/moby.h"
 #include "structs/shared_gameplay_records.h"
 #include "structs/gameplay_types.h"
+#include "structs/particle.h"
 
 
 typedef struct {
@@ -26,10 +27,10 @@ extern void message_slot_show(int, int, int, int, int, int, int);
  * Shows the prompt of a teleporter pad. The message is picked by the kind stored of the pad's
  * pvars, with 0x850 as the default.
  */
-void teleporter_show_prompt(TeleporterShowPromptView *moby)
+void teleporter_show_prompt(struct Moby *moby)
 {
     int message_id;
-    switch (moby->b->kind) {
+    switch (((TeleporterPadL02UpdateView *)moby->pvar)->kind) {
     case 10: message_id = 0x8C9; break;
     case 13: message_id = 0x1871; break;
     case 14: message_id = 0xEFC; break;
@@ -78,7 +79,7 @@ extern void vec_set_length(void *, void *, f32);
 extern f32 rand_range_signed(f32, f32);
 extern f32 rand_range(f32, f32);
 extern s32 rand_int(s32, s32);
-extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 
 
 /* Spawns 24 pairs of sprite particles at points taken from the hero's moby, moving along the
@@ -90,7 +91,7 @@ void teleporter_pad_hero_sparks(struct Moby *moby, s32 *colors) {
     s32 i;
     s32 spin;
     f32 size;
-    u8 *particle;
+    struct Particle *particle;
     struct Hero *ratchet;
     TeleporterShowPromptFxTable *fx_table;
 
@@ -107,7 +108,7 @@ void teleporter_pad_hero_sparks(struct Moby *moby, s32 *colors) {
         particle = particle_spawn_sprite(&v[0], &v[1], (s32)((f32)((rand_int(20, 25) * 5 + 2) / 6) * pvars->unk_14), colors[1], spin, 0x30, 0x30, size * 4.0f * 210000.0f, 4200.0f, -0.0012f, 0);
         if (particle != 0) {
             fx_table = particle_type_textures;
-            particle[2] = *fx_table->unk_D4;
+            particle->texture = *fx_table->unk_D4;
         }
     }
     pvars->unk_14 = pvars->unk_14 + 0.035000004f;

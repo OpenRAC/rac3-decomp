@@ -130,19 +130,19 @@ void popup_menu_update(struct Moby *moby) {
 /* localdecomp:start func_L24_003CB900 */
 extern s32 popup_menu_row_labels[];
 extern u8 popup_menu_row_types[8];
-extern struct PopupMenuRecord *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 
 /* Spawns the pop-up menu moby (class 0x1F13) at the caller, empties the 64-row item table and
    returns the menu, or 0. */
 struct PopupMenuRecord *popup_menu_spawn(struct Moby *owner) {
-    struct PopupMenuRecord *menu = moby_spawn(0x1F13, 0x80);
+    struct Moby *menu = moby_spawn(0x1F13, 0x80);
     s32 i;
     vu0_q pos;
     if (menu != 0) {
         pos = *(vu0_q *)&owner->position;
-        menu->owner = owner;
-        *(vu0_q *)&menu->unk_10 = pos;
-        menu->unk_30 = 0xFF;
+        menu->parent = owner;
+        *(vu0_q *)&menu->position = pos;
+        menu->update_dist = 0xFF;
         for (i = 0; i < 0x40; i++) {
             popup_menu_row_values[i] = 0;
             popup_menu_row_labels[i] = 0;

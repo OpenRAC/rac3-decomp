@@ -13,6 +13,8 @@ typedef struct {
     /* 0x0C */ s16 height;
     /* 0x0E */ u8 unk_0E[6];
     /* 0x14 */ s32 paletteFormat;
+    /* 0x18 */ u8 unk_18[0x8];
+    /* 0x20 */ u8 unk_20[0x10];
 } IndexedImage;
 typedef struct {
     /* 0x00 */ u8 *palette;
@@ -42,7 +44,7 @@ void mp_upload_indexed_image(IndexedImage *image, unsigned long *out, s32 textur
     u8 transfer[0x60];
     s32 width, height, widthLeadingBits, heightLeadingBits, paletteBlock;
     func_00280130(&texture, 0, sizeof(texture));
-    texture.palette = (u8 *)image + 0x20;
+    texture.palette = image->unk_20;
     /* A 32-bit palette takes 1024 bytes. A 16-bit palette takes half that. */
     if (image->paletteFormat == 0) texture.paletteBytes = 0x400; else texture.paletteBytes = 0x200;
     width = *(s32 *)&image->width;

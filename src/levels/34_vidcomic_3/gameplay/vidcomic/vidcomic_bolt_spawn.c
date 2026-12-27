@@ -11,6 +11,7 @@
 #include "structs/vidcomic_3_records.h"
 #include "structs/sound.h"
 #include "structs/globals_gameplay.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L34_003515A0 */
 s32 moby_spawn(s32, s32);
@@ -335,10 +336,10 @@ __asm__(".extern D_L34_001DD784, 4");
 
 extern s32 colour_swap_channels(u32, s32);
 extern void rand_direction(void *, f32, f32);
-extern u8 *particle_spawn_fire_puff(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
+extern struct Particle *particle_spawn_fire_puff(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
 extern void particle_spawn_ash_flake(void *, void *, s32);
 extern void vec_scale(void *, void *, f32);
-extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 rand_below(s32);
 
 /* Emits this frame's particles of the flame jet at the given position: fire puffs, sparks and
@@ -351,7 +352,7 @@ void vidcomic_flame_jet_spawn_particles(struct Moby *moby, void *position) {
     f32 axis_speed;
     s32 color_start;
     s32 color_end;
-    u8 *particle;
+    struct Particle *particle;
 
     puff_size = vidcomic_flame_jet_puff_size;
     color_start = colour_swap_channels(0x4F007FFF, 0);
@@ -379,13 +380,13 @@ void vidcomic_flame_jet_spawn_particles(struct Moby *moby, void *position) {
         vec_scale(velocity, &moby->matrix[2], -0.18f);
         particle = particle_spawn_spinning_sprite(position, velocity, 0x19, 1, 0x7F00B4FF, 0x3000B4FF, 147000.0f, 42000.0f, -5.0f, 0);
         if (particle != 0) {
-            particle[2] = *vidcomic_particle_type_textures_l34.unk_10;
-            particle[3] = rand_below(2) ? 0x44 : 0x48;
+            particle->texture = *vidcomic_particle_type_textures_l34.unk_10;
+            particle->blend = rand_below(2) ? 0x44 : 0x48;
         }
         particle = particle_spawn_spinning_sprite(position, velocity, 0xC, 1, 0x7F007EFF, 0x40007EFF, 63000.004f, 21000.0f, 0.0f, 0);
         if (particle != 0) {
-            particle[2] = *vidcomic_particle_type_textures_l34.unk_16C;
-            particle[3] = 0x48;
+            particle->texture = *vidcomic_particle_type_textures_l34.unk_16C;
+            particle->blend = 0x48;
         }
     }
 }

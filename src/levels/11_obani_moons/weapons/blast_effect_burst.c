@@ -9,6 +9,7 @@
 #include "structs/vector.h"
 #include "pvars/obani_moons.h"
 #include "structs/weapons_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L11_0034F5E0 */
 
@@ -32,15 +33,15 @@ extern f32 rand_range(f32, f32);
 extern f32 angle_add(f32, f32);
 extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, s32, f32);
-extern struct BlastEffectBurstRecord *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, s32, f32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern void vec_scale(void *, void *, f32);
 extern void quaternion_from_axis_angle(void *, void *, f32);
 extern void quat_rotate_vec(void *, void *, void *);
-extern struct BlastEffectBurstRecord *particle_spawn_glare(void *, void *, s32, f32);
+extern struct Particle *particle_spawn_glare(void *, void *, s32, f32);
 extern void explosion_dome_spawn(f32, void *, void *, void *, s32, u8, u8, u8, u8);
 extern void blast_pieces_spawn(void *, void *, void *, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, f32, f32, f32);
-extern struct BlastEffectBurstRecord *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+extern struct Particle *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
 extern void dir_from_angles(void *, f32, f32, f32);
 
 
@@ -52,7 +53,7 @@ void blast_effect_burst(struct Moby *moby)
     struct Moby *m = moby;
     BlastEffectBurstBlastEffectVars *pvars = m->pvar;
     vu0_v4 pos, vel, tmp;
-    u8 *r0;
+    struct Particle *r0;
     f32 fa, fb, heading, speed;
 
     fa = blast_flame_start_size_obani * pvars->unk_14 * 210000.0f;
@@ -60,12 +61,12 @@ void blast_effect_burst(struct Moby *moby)
     r0 = particle_spawn_flame(&m->position.x, &zero_vector, (blast_flame_life_obani * 5 + 2) / 6,
                            pvars->color | 0x7F000000, 0, 0x64, 0, fa, fb, 0, 0.0f);
     if (r0 != 0) {
-        r0[2] = D_L11_0021E6C8[0][0];
+        r0->texture = D_L11_0021E6C8[0][0];
     }
     r0 = particle_spawn_flame(&m->position.x, &zero_vector, (blast_flame_life_obani * 5 + 2) / 6,
                            pvars->color, 0, 0x64, 0, fa, fb, 0, 0.0f);
     if (r0 != 0) {
-        r0[2] = D_L11_0021E6C8[0][0];
+        r0->texture = D_L11_0021E6C8[0][0];
     }
     {
         s32 j;
@@ -73,7 +74,7 @@ void blast_effect_burst(struct Moby *moby)
             r0 = particle_spawn_flame(&m->position.x, &zero_vector, (blast_flame_life_obani * 5 + 2) / 6,
                                    pvars->color | 0x7F000000, 0, 0x7F, 0, fa, fb, 0, 0.0f);
             if (r0 != 0) {
-                r0[2] = particle_texture_lists_obani[0x5C][5];
+                r0->texture = particle_texture_lists_obani[0x5C][5];
             }
         }
     }
@@ -83,14 +84,14 @@ void blast_effect_burst(struct Moby *moby)
             r0 = particle_spawn_flame(&m->position.x, &zero_vector, (blast_flame_life_obani * 5 + 2) / 6,
                                    pvars->color | 0x7F000000, 0, 0x7F, 0, fa, fb, 0, 0.0f);
             if (r0 != 0) {
-                r0[2] = particle_texture_lists_obani[0x5C][6];
+                r0->texture = particle_texture_lists_obani[0x5C][6];
             }
         }
     }
     {
         s32 i, n, r;
         f32 head, heading, mag;
-        struct BlastEffectBurstRecord *rr;
+        struct Particle *rr;
         for (i = 0; i < pvars->unk_20; i++) {
             struct CameraStateRecord *hp = camera_state;
             head = fast_atan2(hp->unk_140 - m->position.x,
@@ -116,7 +117,7 @@ void blast_effect_burst(struct Moby *moby)
                                    -(r * 2), 0x30, 0x30, speed * 210000.0f,
                                    pvars->unk_14 * 0.02f * 210000.0f, 0.0058400002f, 0);
             if (rr != 0) {
-                rr->unk_02 = particle_texture_lists_obani[0x35][0];
+                rr->texture = particle_texture_lists_obani[0x35][0];
             }
         }
     }
@@ -174,7 +175,7 @@ void blast_effect_burst(struct Moby *moby)
         s32 i;
         f32 speed, qa, qb;
         for (i = 0; i < pvars->unk_30; i++) {
-            struct BlastEffectBurstRecord *rr;
+            struct Particle *rr;
             speed = rand_range(15.0f, 20.0f) * pvars->unk_14;
             vec_scale(&pos, &m->matrix[0], speed * 0.020000001f);
             qa = rand_range_signed(0.2617994f, 1.3962634f);
@@ -187,8 +188,8 @@ void blast_effect_burst(struct Moby *moby)
                                    0.0058400002f);
             if (rr != 0) {
                 s32 flag = pvars->color | 0x7F000000;
-                rr->flag = flag;
-                rr->flag2 = flag;
+                rr->color = flag;
+                *(s32 *)&rr->size = flag;
             }
         }
     }
@@ -212,7 +213,7 @@ void blast_effect_burst(struct Moby *moby)
                                     hp->unk_144 - m->position.y);
         }
         for (i = 0; i < pvars->unk_2C; i++) {
-            struct BlastEffectBurstRecord *rr;
+            struct Particle *rr;
             r = -r;
             pos.x = m->position.x + rand_range_signed(0.0f, 1.0f) * pvars->unk_14;
             pos.y = m->position.y + rand_range_signed(0.0f, 1.0f) * pvars->unk_14;
@@ -224,13 +225,13 @@ void blast_effect_burst(struct Moby *moby)
             rr = particle_spawn_smoke(&pos, 0.0f, 1.0f, 1.01f, pvars->unk_14 * 1.5f * 210000.0f,
                                    r, &vel, pvars->color | 0x7F0000, 0);
             if (rr != 0) {
-                struct BlastEffectBurstRecord2 *q = rr->unk_20;
-                rr->unk_0A = (rand_int(40, 70) * 5 + 2) / 6;
-                rr->unk_09 = 0x44;
-                q->unk_04 = 3;
-                q->unk_1C = (rand_int(1, 10) * 5 + 2) / 6;
-                q->unk_0A = 0x40;
-                q->unk_0B = rr->unk_0A;
+                SmokeData *q = &rr->data.smoke;
+                rr->timer = (rand_int(40, 70) * 5 + 2) / 6;
+                rr->draw_range = 0x44;
+                q->state = 3;
+                q->drift.w = (rand_int(1, 10) * 5 + 2) / 6;
+                q->alpha = 0x40;
+                q->fade_frames = rr->timer;
             }
         }
     }

@@ -324,7 +324,7 @@ s32 target_find(struct Moby *unit, s32 team, s32 use_fallback, s32 current_targe
                 }
             }
             if (height_limit != -1.0f) {
-                if (height_limit < __builtin_fabsf(unit->position.z - ((f32 *)&player_pos)[2])) {
+                if (height_limit < __builtin_fabsf(unit->position.z - player_pos.z)) {
                     in_range = 0;
                 }
             }
@@ -509,16 +509,16 @@ void *target_resolve(s32 uid, vu0_q *out, s32 skip_team, s32 allow_other) {
             return player->unk_2524;
         }
         {
-            TargetResolveMoby *target_moby = Get_0053E760(uid);
+            struct Moby *target_moby = Get_0053E760(uid);
             if (target_moby != 0) {
-                *out = target_moby->unk_10;
+                *out = *(vu0_q *)&target_moby->position;
                 return target_moby;
             }
         }
         if (allow_other != 0 && player == 0) {
-            TargetResolveMoby *target_moby = Get_0053E760(uid);
+            struct Moby *target_moby = Get_0053E760(uid);
             if (target_moby != 0 && (u32)(target_moby->state - 2) < 4) {
-                *out = target_moby->unk_10;
+                *out = *(vu0_q *)&target_moby->position;
                 return target_moby;
             }
         }
@@ -527,14 +527,14 @@ void *target_resolve(s32 uid, vu0_q *out, s32 skip_team, s32 allow_other) {
     if (entry->unk_31 != 0 && entry->unk_18 != skip_team && ((struct TargetResolveRecord *)entry->unk_1C)->unk_98 != 0) {
         *out = ((TargetResolveMoby *)entry->unk_1C)->unk_10;
         if (((struct TargetResolveRecord *)entry->unk_1C)->unk_AA == 0x109D) {
-            ((f32 *)out)[2] += 0.35f;
+            ((vu0_v4 *) out)->z += 0.35f;
         }
         return entry->unk_1C;
     }
     if (allow_other != 0 && entry == 0) {
-        TargetResolveMoby *target_moby = Get_0053E760(uid);
+        struct Moby *target_moby = Get_0053E760(uid);
         if (target_moby != 0) {
-            *out = target_moby->unk_10;
+            *out = *(vu0_q *)&target_moby->position;
             return target_moby;
         }
     }

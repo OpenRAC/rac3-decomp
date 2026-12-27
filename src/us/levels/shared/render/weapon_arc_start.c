@@ -2,6 +2,7 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
+#include "structs/enemy.h"
 
 /*
  * NTSC-U version of `weapon_arc_start` in src/levels/shared/render/lock_on_draw_sprites_pal.c.
@@ -51,7 +52,7 @@ void weapon_arc_start_us(void *key, struct Moby *parent, s32 time) {
 
     for (i = 0; i < 3; i++) {
         WeaponArc *e = &list[i];
-        f32 *m;
+        struct DamageRecord *m;
         vu0_v4 *zero = (vu0_v4 *)&arc_weapon_muzzle_position_us;
 
         if (e->key != 0) {
@@ -87,7 +88,7 @@ void weapon_arc_start_us(void *key, struct Moby *parent, s32 time) {
         m = moby_damage_record_us(parent);
         if (m != 0) {
             moby_gravity_up(parent, &v, 1);
-            vec_scale_us(&v, &v, m[4]);
+            vec_scale_us(&v, &v, m->aim_height);
             __asm__("lqc2 $vf2, %2\n\tlqc2 $vf1, %1\n\tvadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0"
                     : "=m"(e->pos) : "m"(v), "m"(parent->position) : "vf1", "vf2");
         } else {

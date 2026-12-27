@@ -47,7 +47,7 @@ extern s32 timer_tick_us(void *);
 extern void hero_death_done_us(void);
 extern void moby_set_triggered(void *, s32);
 extern void joint_layer_drive(void *, void *, s32, f32, f32);
-extern u8 *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern void func_003BF4F8(void *, void *);
 extern void turret_wreck_smoke_us(void *, void *);
 extern void turret_destroy(void *, void *);
@@ -57,8 +57,8 @@ extern void turret_destroy(void *, void *);
    once it has no health left or is in the wrecked state, otherwise 1. */
 s32 turret_damage_update_us(struct Moby *o, struct TurretVars *s) {
     TurretDamageVars *st = (TurretDamageVars *)s;
-    u8 *a;
-    struct Moby *h;
+    struct Moby *a;
+    struct MobyHit *h;
     s32 b;
     s32 idx;
     f32 f;
@@ -78,7 +78,7 @@ s32 turret_damage_update_us(struct Moby *o, struct TurretVars *s) {
                 st->unk_D4 = 0;
             } else {
                 a = moby_array_base_marcadia_us + (idx << 8);
-                if (a == 0 || a[0x20] == 0xFE || a[0x20] == 0xFD) {
+                if (a == 0 || a->state == 0xFE || a->state == 0xFD) {
                     st->unk_D4 = 0;
                 } else {
                     damage_queue_add_unpushed(a, o, 0x10001, &o->position, 9999.0f);
@@ -111,9 +111,9 @@ s32 turret_damage_update_us(struct Moby *o, struct TurretVars *s) {
     if (h != 0) {
         if (timer_tick_us(s->unk_84) != 0) {
             if (o->state == 3) {
-                h->scale = h->scale * turret_gunner_damage_scale_us;
+                h->damage = h->damage * turret_gunner_damage_scale_us;
             }
-            f = s->unk_30 - h->scale;
+            f = s->unk_30 - h->damage;
             s->unk_30 = f;
             if (f < 0.0f) {
                 s->unk_30 = 0.0f;

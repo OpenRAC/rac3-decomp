@@ -16,63 +16,65 @@ struct MechaTyhrranoidChildClass {
     s32 collision;
 };
 typedef struct {
-    u8 unk_00[0x18];
-    f32 unk_18;
-    u8 unk_1C[0x4];
-    u8 state;
-    u8 group;
-    u8 unk_22[0xF];
-    u8 unk_31;
-    u8 unk_32[0x36];
-    struct MechaTyhrranoidVars * pvars;
-    u8 unk_6C[0x3];
-    u8 unk_6F;
-    u8 unk_70[0xC];
-    s16 unk_7C;
-    u8 unk_7E[0x17];
-    u8 sub_state;
-    u8 unk_96[0x2];
-    s32 unk_98;
-    u8 unk_9C[0x16];
-    s16 unk_B2;
-    u8 unk_B4[0xC];
+    /* 0x00 */ u8 unk_00[0x10];
+    /* 0x10 */ u8 unk_10[0x8];
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ u8 unk_1C[0x4];
+    /* 0x20 */ u8 state;
+    /* 0x21 */ u8 group;
+    /* 0x22 */ u8 unk_22[0xF];
+    /* 0x31 */ u8 unk_31;
+    /* 0x32 */ u8 unk_32[0x36];
+    /* 0x68 */ struct MechaTyhrranoidVars * pvars;
+    /* 0x6C */ u8 unk_6C[0x3];
+    /* 0x6F */ u8 unk_6F;
+    /* 0x70 */ u8 unk_70[0xC];
+    /* 0x7C */ s16 unk_7C;
+    /* 0x7E */ u8 unk_7E[0x17];
+    /* 0x95 */ u8 sub_state;
+    /* 0x96 */ u8 unk_96[0x2];
+    /* 0x98 */ s32 unk_98;
+    /* 0x9C */ u8 unk_9C[0x16];
+    /* 0xB2 */ s16 unk_B2;
+    /* 0xB4 */ u8 unk_B4[0xC];
 } MechaTyhrranoidMoby;
 struct MechaTyhrranoidVars {
-    u8 unk_00[0x30];
-    f32 health;
-    u8 unk_34[0xA];
-    u8 unk_3E;
-    u8 unk_3F[0x1F];
-    u8 unk_5E;
-    u8 unk_5F;
-    u8 pad_60[0x1c0];
-    vu0_v4 unk_220;
-    s32 unk_230;
-    s16 unk_234;
-    u8 unk_236[0x9A];
-    s32 unk_2D0;
-    f32 unk_2D4;
-    s32 unk_2D8;
-    f32 unk_2DC;
-    u8 unk_2E0[0x10];
-    struct Moby * beam_a;
-    struct Moby * beam_b;
-    u8 unk_2F8[0xB8];
-    s32 unk_3B0;
-    u8 unk_3B4[0x4];
-    u8 * unk_3B8;
-    u8 unk_3BC[0x4];
-    s32 unk_3C0;
-    u8 unk_3C4[0x2C];
-    struct Moby * unk_3F0[8];
-    s32 unk_410;
-    s32 unk_414;
-    s32 hero_in_area;
-    u8 unk_41C[0x8];
-    s32 unk_424;
-    u8 unk_428[0x4];
-    s32 unk_42C;
-    u8 unk_430[0x10];
+    /* 0x00 */ u8 unk_00[0x30];
+    /* 0x30 */ f32 health;
+    /* 0x34 */ u8 unk_34[0xA];
+    /* 0x3E */ u8 unk_3E;
+    /* 0x3F */ u8 unk_3F[0x1F];
+    /* 0x5E */ u8 unk_5E;
+    /* 0x5F */ u8 unk_5F;
+    /* 0x60 */ u8 unk_60[0x100];
+    /* 0x160 */ u8 unk_160[0xC0];
+    /* 0x220 */ vu0_v4 unk_220;
+    /* 0x230 */ s32 unk_230;
+    /* 0x234 */ s16 unk_234;
+    /* 0x236 */ u8 unk_236[0x9A];
+    /* 0x2D0 */ s32 unk_2D0;
+    /* 0x2D4 */ f32 unk_2D4;
+    /* 0x2D8 */ s32 unk_2D8;
+    /* 0x2DC */ f32 unk_2DC;
+    /* 0x2E0 */ u8 unk_2E0[0x10];
+    /* 0x2F0 */ struct Moby * beam_a;
+    /* 0x2F4 */ struct Moby * beam_b;
+    /* 0x2F8 */ u8 unk_2F8[0xB8];
+    /* 0x3B0 */ s32 unk_3B0;
+    /* 0x3B4 */ u8 unk_3B4[0x4];
+    /* 0x3B8 */ u8 * unk_3B8;
+    /* 0x3BC */ u8 unk_3BC[0x4];
+    /* 0x3C0 */ s32 unk_3C0;
+    /* 0x3C4 */ u8 unk_3C4[0x2C];
+    /* 0x3F0 */ struct Moby * unk_3F0[8];
+    /* 0x410 */ s32 unk_410;
+    /* 0x414 */ s32 unk_414;
+    /* 0x418 */ s32 hero_in_area;
+    /* 0x41C */ u8 unk_41C[0x8];
+    /* 0x424 */ s32 unk_424;
+    /* 0x428 */ u8 unk_428[0x4];
+    /* 0x42C */ s32 unk_42C;
+    /* 0x430 */ u8 unk_430[0x10];
 };
 typedef struct MechaTyhrranoidVars MechaTyhrranoidVars;
 extern u8 *level_cuboids_l01;
@@ -135,7 +137,7 @@ s32 mecha_tyhrranoid_perceive(MechaTyhrranoidMoby *moby) {
         else if (pvars->unk_3B8[0x20] == 0xFD) pvars->unk_3B8 = 0;
     }
     if (moby->unk_31 != 0) {
-        if (vec_distance_squared(camera_transform, (u8 *)moby + 0x10) < 4096.0f) {
+        if (vec_distance_squared(camera_transform, moby->unk_10) < 4096.0f) {
             moby_ground_probe(moby);
             moby->unk_6F = 0x3C;
         }
@@ -144,7 +146,7 @@ s32 mecha_tyhrranoid_perceive(MechaTyhrranoidMoby *moby) {
         mecha_tyhrranoid_die(moby);
         return 1;
     }
-    hit = enemy_take_hit(moby, (u8 *)pvars + 0x160, 0, 0, 0);
+    hit = enemy_take_hit(moby, pvars->unk_160, 0, 0, 0);
     if (hit != 0) {
         if (hit >= 2) {
             if (pvars->beam_a != 0 && pvars->beam_a->oclass == 0x1939) {
@@ -172,7 +174,7 @@ s32 mecha_tyhrranoid_perceive(MechaTyhrranoidMoby *moby) {
         mecha_tyhrranoid_die(moby);
         return 1;
     }
-    enemy_infection_update(moby, (u8 *)pvars + 0x30, 0);
+    enemy_infection_update(moby, &pvars->health, 0);
     if (!((*(unsigned long *)&moby->unk_22[14] & 0x104100000000UL) == 0x4100000000UL && moby->unk_98 == 0) && 0.0f < pvars->health) {
         if (pvars->unk_5F != 0) {
             enemy_roster_add(moby, 5);

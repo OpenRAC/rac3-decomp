@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "structs/moby.h"
 
 /*
  * NTSC-U version of `mecha_tyhrranoid_launch`. Constants changed from PAL to NTSC-U: 0.02 ->
@@ -28,23 +29,23 @@ extern void moby_anim_cut_us(void *, s32, s32);
 /* Launches a Mecha-Tyhrranoid: places it at position facing yaw, gives it forward and upward
    speed, remembers the launching moby in pvars +0x3B8, starts it small and puts it in state 0x11.
    */
-void mecha_tyhrranoid_launch_us(MechaTyhrranoidLaunchMoby *a0, vu0_v4 *a1, s32 a2, f32 f) {
+void mecha_tyhrranoid_launch_us(struct Moby *a0, vu0_v4 *a1, s32 a2, f32 f) {
     vu0_v4 v;
     MechaTyhrranoidLaunchPvars *p;
 
     qzero(&v);
-    p = a0->pvars;
+    p = a0->pvar;
     v.z = f;
-    a0->unk_10 = *a1;
+    a0->position = *a1;
     a0->rotation = v;
-    mat3_from_euler_vu0_us(&a0->unk_C0, &v);
-    a0->unk_34 = (a0->unk_34 & 0xFFBE);
-    a0->unk_34 |= a0->unk_24->unk_44 & 0x1000;
-    a0->unk_98 = a0->unk_24->unk_10;
+    mat3_from_euler_vu0_us(&a0->matrix[0], &v);
+    a0->mode_flags = (a0->mode_flags & 0xFFBE);
+    a0->mode_flags |= a0->pclass->mode_flags & 0x1000;
+    a0->collision = a0->pclass->collision;
     p->unk_3BC = D_L01_001DE2A4_3A44C8;
-    a0->f2c = a0->unk_24->unk_24 * p->unk_3BC;
+    a0->scale = a0->pclass->scale * p->unk_3BC;
     p->launcher = a2;
-    vec_scale_us(p->unk_110, &a0->unk_C0, D_L01_001DE29C_3A44C8 * 0.0166666675f);
+    vec_scale_us(p->unk_110, &a0->matrix[0], D_L01_001DE29C_3A44C8 * 0.0166666675f);
     p->unk_120 = D_L01_001DE29C_3A44C8 * 0.0166666675f;
     p->unk_118 = D_L01_001DE2A0_3A44C8 * 0.0166666675f;
     p->unk_148 = -1;

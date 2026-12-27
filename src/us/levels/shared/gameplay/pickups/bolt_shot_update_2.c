@@ -3,6 +3,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/shared_gameplay_records.h"
 #include "common.h"
+#include "structs/particle.h"
 
 typedef struct ShotTargetMoby ShotTargetMoby;
 #include "vu0.h"
@@ -47,10 +48,10 @@ extern void vec_scale_us(void *, void *, f32);
 extern f32 rand_angle_us(void);
 extern void dir_from_angles_us(void *, f32, f32, f32);
 extern s32 rand_int_us(s32, s32);
-extern u8 *particle_spawn_sparkle(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 roll_kind,
+extern struct Particle *particle_spawn_sparkle(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 roll_kind,
                              s32 spin, void *velocity, f32 unk, s32 delay);
-extern struct ArcShotImpactSmoke *particle_spawn_smoke_us(void *, f32, f32, f32, f32, s32, void *, u32, s32);
-extern u8 *particle_spawn_glow_us(void *, void *, s32, s32, f32, f32, s32, s32, s32, s32, s32);
+extern struct Particle *particle_spawn_smoke_us(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+extern struct Particle *particle_spawn_glow_us(void *, void *, s32, s32, f32, f32, s32, s32, s32, s32, s32);
 
 /* Impact effect like `bolt_shot_impact_effect` with its own tuning values: spark_count sparkles,
    smoke_count smoke puffs and, only if draw_glows is set, two glows. short_glow gives the glows a
@@ -71,9 +72,9 @@ void arc_shot_impact_effect_us(void *p, s32 n2, s32 n1, s32 flag, ShotTargetMoby
     f32 sz;
     f32 ang;
     f32 el;
-    struct ArcShotImpactSmoke *r;
-    struct ArcShotImpactSmokeData *t;
-    u8 *q;
+    struct Particle *r;
+    SmokeData *t;
+    struct Particle *q;
 
     *(vu0_q *)&axis = 0;
     axis.z = 1.0f;
@@ -105,14 +106,14 @@ void arc_shot_impact_effect_us(void *p, s32 n2, s32 n1, s32 flag, ShotTargetMoby
             c.z = pos->z + rand_range_signed_us(0.0f, 0.1f);
             r = particle_spawn_smoke_us(&c, 0.0f, 1.0f, 1.01f, sz, k, &a, 0x7F202020, 0);
             if (r != 0) {
-                r->unk_0A = 90;
-                t = (u8 *)r + 0x20;
-                r->unk_03 = 0x44;
-                r->unk_09 = 0x44;
-                t->unk_1C = 5.0f;
-                t->unk_04 = 3;
-                t->unk_0A = 0x30;
-                t->unk_0B = r->unk_0A;
+                r->timer = 90;
+                t = &r->data.smoke;
+                r->blend = 0x44;
+                r->draw_range = 0x44;
+                t->drift.w = 5.0f;
+                t->state = 3;
+                t->alpha = 0x30;
+                t->fade_frames = r->timer;
             }
         }
     }
@@ -134,7 +135,7 @@ void arc_shot_impact_effect_us(void *p, s32 n2, s32 n1, s32 flag, ShotTargetMoby
             else
                 q = particle_spawn_glow_us(&d, &a, arc_shot_impact_color_us, arc_shot_impact_glow_color_us, sz, 0.1f, rand_int_us(25, 60), 1, 1, -1, one);
             if (q != 0)
-                q[2] = particle_type_textures_us[0x16C / 4][1];
+                q->texture = particle_type_textures_us[0x16C / 4][1];
         }
     }
 }

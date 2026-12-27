@@ -19,7 +19,7 @@ __asm__(".extern D_L07_001DF41C_003B6690, 16");
 extern ArenaBossHelperMoby D_L07_001E1EC0_003B6690;
 __asm__(".extern D_L07_001E1EC0_003B6690, 16");
 
-extern u8 *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern f32 moby_hit_damage_us(void *, void *);
 extern void item_damage_tally_add(void *, s32, f32);
 extern void func_003BF4F8(void *, void *);
@@ -47,7 +47,7 @@ extern void moby_ground_probe(void *);
  * starts the contact-damage check near the hero. */
 void arena_boss_take_damage_us(struct Moby *obj) {
     struct ArenaBossVars *s = obj->pvar;
-    struct UnitTakeHitRecord *t;
+    struct MobyHit *t;
     u8 *hit;
     f32 f20;
     s32 pool;
@@ -59,7 +59,7 @@ void arena_boss_take_damage_us(struct Moby *obj) {
     f20 = moby_hit_damage_us(obj, t);
     obj->hit = 0xFF;
     if ((obj->mode_flags & 0x4000) != 0 && 0.0f < f20) {
-        if (t != 0 && t->attacker != 0 && ((struct Moby *)t->attacker)->oclass == 0x1A1C) {
+        if (t != 0 && t->attacker != 0 && t->attacker->oclass == 0x1A1C) {
             f20 = 1.0f;
         }
         s->damage.health = s->damage.health - f20;

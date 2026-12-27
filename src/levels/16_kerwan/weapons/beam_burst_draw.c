@@ -157,7 +157,7 @@ void kerwan_boss_fight_update(struct Moby *moby) {
     struct KerwanBossL16Vars *pvars;
     KerwanFightMoby *m;
     s16 *group_ids;
-    u8 *mobys;
+    struct Moby *mobys;
 
     if (level_chunk_is_current_at(&moby->position) == 0) return;
     if (game_mode_current == 1 || game_mode_current == 2 || D_L16_001D6690 == 1 || D_L16_001D6690 == 2) return;
@@ -248,9 +248,9 @@ void kerwan_boss_fight_update(struct Moby *moby) {
             }
         }
         if (pvars->target != 0) {
-            ((f32 *)pvars->target)[2] = D_L16_001DF658;
-            ((f32 *)pvars->target)[1] = D_L16_001DF660;
-            ((f32 *)pvars->target)[0] = D_L16_001DF65C;
+            ((vu0_v4 *) pvars->target)->z = D_L16_001DF658;
+            ((vu0_v4 *) pvars->target)->y = D_L16_001DF660;
+            ((vu0_v4 *) pvars->target)->x = D_L16_001DF65C;
             func_L16_00402D30(0, pvars->target);
         }
         hero.pickup_instant = 1;
@@ -291,10 +291,10 @@ void kerwan_boss_fight_update(struct Moby *moby) {
         group_ids = moby_group_table[pvars->moby_group_index2];
         while ((pvars->moby_group_index2 & 0xFF) != 0xFF && pvars->moby_group_index2 <= moby_group_max_id_kerwan_sda && group_ids != 0 &&
                (group_ids[-1] >= 0 || group_ids == moby_group_table[pvars->moby_group_index2])) {
-            KerwanFightMoby *grouped = (KerwanFightMoby *)(moby_array + ((*(u16 *)group_ids & 0x7FFF) << 8));
+            struct Moby *grouped = (struct Moby *)(moby_array + ((*(u16 *)group_ids & 0x7FFF) << 8));
             if (grouped == 0) break;
-            grouped->unk_34 = (grouped->unk_34 | 0x41) & 0xEFFF;
-            grouped->unk_98 = 0;
+            grouped->mode_flags = (grouped->mode_flags | 0x41) & 0xEFFF;
+            grouped->collision = 0;
             moby_sounds_stop(grouped, 1);
             group_ids++;
         }

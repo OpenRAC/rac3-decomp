@@ -15,7 +15,7 @@
 
 
 extern struct Hero hero;
-extern struct VidcomicSpawnWeaponRecord *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern void hero_anim_set(s32, s32, f32);
 
 
@@ -177,7 +177,7 @@ void vidcomic_melee_lunge(void) {
  * copying the hero moby's lighting word.
  */
 void vidcomic_spawn_weapon(void) {
-    struct VidcomicSpawnWeaponRecord *weapon = 0;
+    struct Moby *weapon = 0;
 
     switch (hero.vidcomic_weapon) {
     case 1:
@@ -199,8 +199,8 @@ void vidcomic_spawn_weapon(void) {
 
     if (weapon != 0) {
         hero.vidcomic_weapon_moby = weapon;
-        weapon->unk_32 = 0xFF;
-        weapon->unk_31 = 1;
+        weapon->draw_dist = 0xFF;
+        weapon->in_view = 1;
         weapon->light = hero.body_moby->light;
     }
 }

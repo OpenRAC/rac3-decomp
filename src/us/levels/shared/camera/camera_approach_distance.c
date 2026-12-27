@@ -39,7 +39,7 @@ typedef struct {
  */
 void camera_approach_distance_us(struct CameraObj *update, f32 *gain, f32 *damping) {
     struct Follow *follow = update->follow;
-    struct CameraApproachDistanceRecord *approach = (u8 *)follow + 0x260;
+    struct CameraApproachDistanceRecord *approach = follow->unk_260;
     CameraApproachDistanceSprings *springs = &follow->arm;
     s32 player = update->player;
     u8 *motion = ((Camera *)camera_transform_us)[player].motion;

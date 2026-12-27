@@ -11,6 +11,8 @@
 #include "structs/shared_enemies_records.h"
 #include "structs/weapon.h"
 #include "structs/globals_gameplay.h"
+#include "structs/enemy.h"
+#include "structs/particle.h"
 
 typedef struct {
     u8 pad00[0x10];
@@ -127,7 +129,7 @@ void vehicle_bullet_update(struct Moby *moby) {
     VehicleBulletVars *vars = *(VehicleBulletVars **)&bullet->pvar;
     struct Moby *victim;
     struct Moby *owner;
-    f32 *record;
+    struct DamageRecord *record;
     switch (bullet->state) {
     case 0:
         copy_003DF968(&prev_pos, &bullet->position);
@@ -163,7 +165,7 @@ void vehicle_bullet_update(struct Moby *moby) {
                 owner = vars->owner;
                 if (owner != 0 && owner->oclass == 0x1A17) {
                     record = moby_damage_record(victim);
-                    if (record != 0 && record[0] <= vars->damage) {
+                    if (record != 0 && record->health <= vars->damage) {
                         VehicleBulletSpawnOwnerVars *owner_vars = ((struct Moby *)vars->owner)->pvar;
                         owner_vars->unk_78E += 1;
                     }
@@ -296,7 +298,7 @@ extern f32 fast_atan2(f32, f32);
 extern f32 rand_range_signed(f32, f32);
 extern f32 angle_add(f32, f32);
 extern void dir_from_angles(void *, f32, f32, f32);
-extern u8 *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 
 /* Throws eight sparks from the point, fanned toward the camera's side. */
 void vehicle_bullet_impact_sparks(f32 *hit_pos) {
@@ -340,10 +342,10 @@ extern u8 *D_L09_002200EC[];
 extern u8 hero_gravity_down[];
 extern s32 rand_int(s32, s32);
 extern s32 random_next(void);
-extern struct VehicleBulletTrailRecord *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 rand_below(s32);
 extern void vec_jitter(f32 *, f32);
-extern struct VehicleBulletTrailRecord *particle_spawn_fire_puff(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
+extern struct Particle *particle_spawn_fire_puff(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
 /* Leaves a trail behind the bullet: ten glowing sprites spaced along this frame's path, blue or
    orange at random, and one fire puff. */
 void vehicle_bullet_trail(struct Moby *bullet, vu0_v4 *head, vu0_v4 *tail) {
@@ -372,7 +374,7 @@ void vehicle_bullet_trail(struct Moby *bullet, vu0_v4 *head, vu0_v4 *tail) {
         s32 r;
         s32 size;
         s32 color;
-        struct VehicleBulletTrailRecord *p;
+        struct Particle *p;
         u8 v;
         struct WeaponRow *e;
         struct WeaponRow *e2;
@@ -394,16 +396,16 @@ void vehicle_bullet_trail(struct Moby *bullet, vu0_v4 *head, vu0_v4 *tail) {
         vec_add_ab(&trail_pos, &trail_pos, &step);
         if (p != 0) {
             if (rand_below(2))
-                p->unk_02 = particle_texture_lists_tyhrranosis[0x184 / 4][4];
+                p->texture = particle_texture_lists_tyhrranosis[0x184 / 4][4];
             else
-                p->unk_02 = particle_texture_lists_tyhrranosis[0x184 / 4][5];
-            p->unk_03 = (size == 0x40) ? 0x48 : 0x44;
+                p->texture = particle_texture_lists_tyhrranosis[0x184 / 4][5];
+            p->blend = (size == 0x40) ? 0x48 : 0x44;
         }
     }
     {
         s32 color;
         s32 x;
-        struct VehicleBulletTrailRecord *p;
+        struct Particle *p;
         vec_scale(&v60, vel, -0.040000003f);
         color = 0x7F80DFFF;
         vec_jitter(&v60.x, 0.120000005f);
@@ -412,8 +414,8 @@ void vehicle_bullet_trail(struct Moby *bullet, vu0_v4 *head, vu0_v4 *tail) {
         x = rand_int(8, 0x11);
         p = particle_spawn_fire_puff(&bullet->position, &v60, color, 0xFF, x, 0, -1, -1, 0, 94500.0f);
         if (p != 0) {
-            p->unk_2C = 0.0024f;
-            p->unk_02 = *D_L09_002200EC[0];
+            p->data.fire_puff.velocity.w = 0.0024f;
+            p->texture = *D_L09_002200EC[0];
         }
     }
 }

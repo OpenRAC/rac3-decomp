@@ -16,6 +16,7 @@
 #include "structs/globals_vehicles.h"
 #include "structs/vehicles_types.h"
 #include "structs/globals_gameplay.h"
+#include "structs/enemy.h"
 
 
 /* localdecomp:start func_L09_00407670 */
@@ -41,7 +42,7 @@ extern void vec3_cross(void *, void *, void *);
 extern void vec_set_length(void *, void *, f32);
 extern void vec4_transform(void *, void *, void *);
 extern void vec3_lerp(void *, void *, void *, f32);
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern s32 coll_line(void *, void *, s32, void *, s32);
 extern s32 coll_sphere_push(void *, s32, s32, f32);
 
@@ -70,7 +71,7 @@ void vehicle_camera_move(struct VehicleCameraRecord *camera)
     u8 *m;
     u8 *smoothed_offset;
     struct Hero *ratchet;
-    struct Moby *r;
+    struct DamageRecord *r;
     struct CollResult *g;
     f32 tilt;
     f32 lift;
@@ -177,7 +178,7 @@ void vehicle_camera_move(struct VehicleCameraRecord *camera)
     qzero(&ray_start);
     r = moby_damage_record(target);
     if (r != 0) {
-        vec_scale(&ray_start, &target->matrix[2], r->position.x);
+        vec_scale(&ray_start, &target->matrix[2], r->aim_height);
     }
     vec_add_ab(&ray_start, &ray_start, &pos);
     blocked = 0;

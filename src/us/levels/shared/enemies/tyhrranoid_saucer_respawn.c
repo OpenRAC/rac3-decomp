@@ -10,7 +10,7 @@
 #include "vu0.h"
 /* Puts the saucer back at its start position and yaw, makes it visible and collidable again, and
    restarts it (following its entry path if it has one). */
-void tyhrranoid_saucer_respawn_us(TyhrranoidSaucerUpdateView *obj) {
+void tyhrranoid_saucer_respawn_us(struct Moby *obj) {
     extern void moby_anim_blend_us(void *, s32, s32, s32);
     extern void moby_set_state(TyhrranoidSaucerUpdateView *, int, int);
     struct Moby *m = (struct Moby *)obj;

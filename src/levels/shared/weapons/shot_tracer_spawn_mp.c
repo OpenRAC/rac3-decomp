@@ -11,6 +11,8 @@
 #include "structs/globals_weapons.h"
 #include "structs/vehicles_types.h"
 #include "structs/weapons_types.h"
+#include "structs/particle.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L39_0054D5F8 */
 #include "vu0.h"
@@ -60,13 +62,6 @@ typedef struct {
     /* 0x38 */ u8 unk_38[0x50 - 0x38];
     /* 0x50 */ vu0_v4 unk_50;
 } P_0054D728;
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 pos;
-    /* 0x20 */ u8 unk_20;
-    /* 0x21 */ u8 unk_21[0x68 - 0x21];
-    /* 0x68 */ P_0054D728 *pvars;
-} O_0054D728;
 
 extern f32 shot_tracer_double_flash_distance __attribute__((section(".sdata")));
 extern f32 shot_tracer_flash_distance __attribute__((section(".sdata")));
@@ -80,58 +75,58 @@ extern void gravity_up_at_mp(void *, void *, s32);
 extern s32 timer_tick(void *);
 extern void moby_remove(void *);
 extern s32 rand_below_mp(s32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void draw_callback_add(void *, void *);
 extern s32 sphere_in_view_mp(void *, s32, f32);
 extern void shot_tracer_draw_mp(void *);
 
 /* Per-frame update of a shot tracer: moves its tail, removes it when its timer ends, spawns
    flashes when close to the camera and queues its draw. */
-void shot_tracer_update_mp(O_0054D728 *tracer) {
+void shot_tracer_update_mp(struct Moby *tracer) {
     vu0_v4 old;
     vu0_v4 up;
     vu0_v4 cur;
     vu0_v4 sphere;
     f32 view_distance[4];
     P_0054D728 *pvars;
-    u8 *flash;
+    struct Particle *flash;
     s32 spin;
 
-    pvars = tracer->pvars;
-    old = tracer->pos;
-    gravity_up_at_mp(&tracer->pos, &up, 1);
-    cur = tracer->pos;
-    if (tracer->unk_20 == 0) {
+    pvars = tracer->pvar;
+    old = tracer->position;
+    gravity_up_at_mp(&tracer->position, &up, 1);
+    cur = tracer->position;
+    if (tracer->state == 0) {
         vec_add_ab(&pvars->unk_50, &pvars->unk_50, &pvars->unk_20);
         if (timer_tick(pvars->unk_38) != 0) {
             moby_remove(tracer);
             return;
         }
-        sphere = tracer->pos;
+        sphere = tracer->position;
         sphere.w = 0.5f;
         if (sphere_in_view_mp(&sphere, (s32)view_distance, shot_tracer_cull_distance) > 0) {
             if (view_distance[0] < shot_tracer_double_flash_distance * shot_tracer_double_flash_distance) {
                 spin = rand_below_mp(0xFF);
-                flash = particle_spawn_flame(&tracer->pos, zero_vector, 2, 0x202080, spin, 0x40, 0x10, 420000.0f, 420000.0f, 0.0f, 0);
+                flash = particle_spawn_flame(&tracer->position, zero_vector, 2, 0x202080, spin, 0x40, 0x10, 420000.0f, 420000.0f, 0.0f, 0);
                 if (flash != 0) {
-                    flash[2] = *sparkle_textures;
+                    flash->texture = *sparkle_textures;
                 }
                 spin = (spin + 0x80) % 0xFF;
-                flash = particle_spawn_flame(&tracer->pos, zero_vector, 2, 0x202080, spin, 0x40, 0x10, 420000.0f, 420000.0f, 0.0f, 0);
+                flash = particle_spawn_flame(&tracer->position, zero_vector, 2, 0x202080, spin, 0x40, 0x10, 420000.0f, 420000.0f, 0.0f, 0);
                 if (flash != 0) {
-                    flash[2] = *sparkle_textures;
+                    flash->texture = *sparkle_textures;
                 }
             } else if (view_distance[0] < shot_tracer_flash_distance * shot_tracer_flash_distance) {
                 spin = rand_below_mp(0xFF);
-                flash = particle_spawn_flame(&tracer->pos, zero_vector, 2, 0x202080, spin, 0x40, 0x10, 420000.0f, 420000.0f, 0.0f, 0);
+                flash = particle_spawn_flame(&tracer->position, zero_vector, 2, 0x202080, spin, 0x40, 0x10, 420000.0f, 420000.0f, 0.0f, 0);
                 if (flash != 0) {
-                    flash[2] = *sparkle_textures;
+                    flash->texture = *sparkle_textures;
                 }
             }
             draw_callback_add(shot_tracer_draw_mp, tracer);
         }
     }
-    if (tracer->pos.x < 2.0f || tracer->pos.x > 1021.0f || tracer->pos.y < 2.0f || tracer->pos.y > 1021.0f || tracer->pos.z < 2.0f || tracer->pos.z > 1021.0f) {
+    if (tracer->position.x < 2.0f || tracer->position.x > 1021.0f || tracer->position.y < 2.0f || tracer->position.y > 1021.0f || tracer->position.z < 2.0f || tracer->position.z > 1021.0f) {
         moby_remove(tracer);
     }
 }
@@ -388,7 +383,7 @@ extern u8 *guber_find(s32);
 extern void moby_point_position(void *, s32, void *);
 extern f32 vec_distance(void *, void *);
 extern s32 point_near_local_hero_in_view_mp(u8 *, f32 *);
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern void hero_raise_along_up(void *, void *, void *, f32);
 extern s32 coll_line(void *, void *, s32, void *, s32);
 extern f32 hero_up_component_mp(u8 *, f32 *);
@@ -483,7 +478,7 @@ void flux_rifle_update_mp(u8 *weapon) {
     struct FluxRifleTargetGuber *target_guber;
     struct Moby *target;
     SniperRifleHero *target_hero;
-    struct Moby *damage_record;
+    struct DamageRecord *damage_record;
     f32 dist;
     f32 aim_height;
     f32 zoom_fraction;
@@ -762,10 +757,10 @@ void flux_rifle_update_mp(u8 *weapon) {
                         vset_0054E010(&v, &s.unk_3C);
                         vec_add_ab(&v, &v, &target->position);
                     } else {
-                        damage_record = (struct Moby *)moby_damage_record(target);
+                        damage_record = moby_damage_record(target);
                         if (damage_record != 0) {
                             if (target_hero != 0) {
-                                aim_height = damage_record->position.x;
+                                aim_height = damage_record->aim_height;
                                 if ((decode_0054E010(&target_hero->unk_19E6) ^ 0xC) == 0) {
                                     aim_height -= 0.1f;
                                 } else {
@@ -774,7 +769,7 @@ void flux_rifle_update_mp(u8 *weapon) {
                                 hero_raise_along_up(target_hero, &v, &target->position, aim_height);
                             } else {
                                 v = target->position;
-                                v.z += damage_record->position.x;
+                                v.z += damage_record->aim_height;
                             }
                         }
                     }
@@ -895,8 +890,8 @@ extern u8 *sniper_shot_spawn_mp(void *, void *, void *, s32, s32, s32, s32);
 extern void rand_direction(void *, f32, f32);
 extern s32 rand_int_mp(s32, s32);
 extern void particle_spawn_moving_ray(void *, void *, s32, f32, f32, f32, f32, s32, s32, s32, s32);
-extern u8 *particle_spawn_sparkle(void *, s32, f32, f32, s32, s32, s32, void *, f32, s32);
-extern u8 *particle_spawn_burst(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 a3, s32 spin,
+extern struct Particle *particle_spawn_sparkle(void *, s32, f32, f32, s32, s32, s32, void *, f32, s32);
+extern struct Particle *particle_spawn_burst(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 a3, s32 spin,
                              void *velocity, s32 t2, s32 t3, s16 arg8, s32 arg9);
 
 /* Fires a Flux Rifle shot from pos: muzzle light, damage around the muzzle, the shot itself

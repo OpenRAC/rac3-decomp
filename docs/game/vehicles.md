@@ -24,8 +24,9 @@ follow what they receive (`vehicle_update_remote`). `vehicle_pad_update` is the 
 
 | Function | Vehicle |
 |---|---|
-| `hover_l39_vehicle_update` | the Hovership (assumed) |
-| `vehicle_type0_update`, `vehicle_type2_update`, `vehicle_type3_update` | the vehicles of guber kinds 0, 2 and 3 |
+| `hover_l39_vehicle_update` (class 4222) | the Hovership. `vehicle_update` runs the same class in the story levels |
+| `vehicle_type0_update` (class 4220) | the Turboslider. `hover_vehicle_update` runs it in the story levels, as class 6679 |
+| `vehicle_type2_update` (class 4290), `vehicle_type3_update` | the vehicles of guber kinds 2 and 3. The game never offers them: its help says that there are two vehicles **(data)** |
 
 ## Weapons and damage
 

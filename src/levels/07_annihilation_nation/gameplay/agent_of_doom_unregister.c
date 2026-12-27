@@ -8,6 +8,7 @@
 #include "structs/moby.h"
 #include "structs/globals_gameplay.h"
 #include "structs/globals_weapons.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L07_0035CA80 */
 extern s32 agent_of_doom_deployed_list;
@@ -82,7 +83,7 @@ extern vu0_v4 annihilation_collision_hit_position;
    in 10 degree steps for a clear point at least the given distance away and stores it as the
    chosen waypoint; meanwhile it remembers the hit point farthest from the robot. */
 void agent_of_doom_find_way(struct Moby *moby, f32 min_length) {
-    extern void *moby_damage_record(s32);
+    extern struct DamageRecord *moby_damage_record(s32);
     extern s32 coll_line(void *, void *, s32, void *, void *);
     extern f32 fast_atan2(f32, f32);
     extern f32 vec_length_xy(void *);
@@ -92,7 +93,7 @@ void agent_of_doom_find_way(struct Moby *moby, f32 min_length) {
     extern f32 vec_distance_xy(void *, void *);
     ControllerWaypointActorData *vars = moby->pvar;
     vu0_v4 eye, goal, probe, to_goal, to_hit;
-    struct Moby *record;
+    struct DamageRecord *record;
     f32 angle, heading, length, rad, distance, previous;
     vars->chosen = vars->target;
     eye = moby->position;
@@ -103,7 +104,7 @@ void agent_of_doom_find_way(struct Moby *moby, f32 min_length) {
     if (vars->handle == (s32)hero.body_moby) {
         goal = hero.body_center;
     } else if (record) {
-        goal.z += record->position.x;
+        goal.z += record->aim_height;
     }
     if (!coll_line(&eye, &goal, 0x10, moby, 0)) return;
     if (coll_line_result.moby && (s32)coll_line_result.moby == vars->handle) return;

@@ -277,17 +277,18 @@ void mp_channel_setup_list(SetupListState *channels, s32 base, s32 size, s32 cap
 
 /* localdecomp:start func_L39_006DA3F8 */
 typedef struct {
-    u16 messageId;
-    u8 pad02[0x26];
-    s32 appId;
-    s32 maxPlayers;
-    char name[0x40];
-    char password[0x20];
-    s32 kind;
-    s32 field2;
-    s32 field3;
-    s32 field4;
-    s32 level;
+    /* 0x00 */ u16 messageId;
+    /* 0x02 */ u8 unk_02[0x13];
+    /* 0x15 */ u8 unk_15[0x13];
+    /* 0x28 */ s32 appId;
+    /* 0x2C */ s32 maxPlayers;
+    /* 0x30 */ char name[0x40];
+    /* 0x70 */ char password[0x20];
+    /* 0x90 */ s32 kind;
+    /* 0x94 */ s32 field2;
+    /* 0x98 */ s32 field3;
+    /* 0x9C */ s32 field4;
+    /* 0xA0 */ s32 level;
 } CreateRequest;
 typedef struct {
     char name[0x40];
@@ -327,7 +328,7 @@ s32 mp_channel_create(CreateState *channels, CreateRecord *settings, s32 *worldO
 
     mp_memset((s32)&request, 0, sizeof(request));
     request.messageId = mp_channel_message_id[0];
-    mp_strcpy((u8 *)&request + 0x15, connection);
+    mp_strcpy(request.unk_15, connection);
     request.appId = medius_get_application_id();
     request.maxPlayers = settings->maxPlayers;
     request.kind = settings->kind;
@@ -412,10 +413,11 @@ void mp_channel_create_reply(CreateReplyBlock *reply) {
 
 /* localdecomp:start func_L39_006DA680 */
 typedef struct {
-    u16 messageId;
-    u8 pad02[0x26];
-    s32 worldId;
-    char password[0x20];
+    /* 0x00 */ u16 messageId;
+    /* 0x02 */ u8 unk_02[0x13];
+    /* 0x15 */ u8 unk_15[0x13];
+    /* 0x28 */ s32 worldId;
+    /* 0x2C */ char password[0x20];
 } JoinRequest;
 typedef struct {
     s32 worldId;
@@ -444,7 +446,7 @@ s32 mp_channel_join(JoinState *channels, s32 worldId, void *password) {
 
     /* Channel requests use a common id prefix before the session key. */
     request.messageId = mp_channel_message_id[0];
-    mp_strcpy((u8 *)&request + 0x15, connection);
+    mp_strcpy(request.unk_15, connection);
     request.worldId = worldId;
     if (password) {
         text_to_utf8_n(request.password, password, 0x20);
@@ -1167,10 +1169,11 @@ void mp_channel_clear_filter_reply(MpChannelInitializeReply *reply) {
 
 /* localdecomp:start func_L39_006DB750 */
 typedef struct {
-    u16 messageId;
-    u8 pad02[0x26];
-    s32 worldId;
-    u8 pad2C[4];
+    /* 0x00 */ u16 messageId;
+    /* 0x02 */ u8 unk_02[0x13];
+    /* 0x15 */ u8 unk_15[0x13];
+    /* 0x28 */ s32 worldId;
+    /* 0x2C */ u8 pad2C[4];
 } GetInfoRequest;
 typedef struct {
     u8 pad00[0xF4];
@@ -1201,7 +1204,7 @@ void *mp_channel_get_info(GetInfoState *channels, s32 worldId) {
 
     connection = *(s32 *)&lobby->connection;
     request.messageId = mp_channel_message_id[0];
-    mp_strcpy((u8 *)&request + 0x15, connection);
+    mp_strcpy(request.unk_15, connection);
     request.worldId = worldId;
     channels->infoPending = 1;
     lobby->pending = 1;

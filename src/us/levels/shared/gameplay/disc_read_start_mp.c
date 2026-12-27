@@ -15,7 +15,7 @@ s32 disc_read_start_mp_us(s32 first, s32 second, s32 count) {
     if (state->unk_04 == 0 && count != 0) {
         state->unk_18 = 0;
         state->unk_1C = 0;
-        if (sound_disc_read_us(second, count, first, (u8 *)state + 0x40)) {
+        if (sound_disc_read_us(second, count, first, state->unk_40)) {
             state->buffer = first;
             state->unk_04 = 1;
             state->second = second;

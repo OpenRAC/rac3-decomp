@@ -3,21 +3,14 @@
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_profile_editor_open.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006B71B8 */
-typedef struct ProfileEditorWidgetMethods {
-    char _p0[0x44];
-    void (*setTextOffset)(void *, s32, f32, f32);
-} ProfileEditorWidgetMethods;
-typedef struct ProfileEditorWidget {
-    char _p0[0x60];
-    ProfileEditorWidgetMethods *methods;
-} ProfileEditorWidget;
 typedef struct ProfileEditorScreen {
     char _p0[0x110];
-    ProfileEditorWidget *firstItem;
+    struct MpWidget *firstItem;
     char _p1[0xC];
-    ProfileEditorWidget *choice;
+    struct MpWidget *choice;
     char _p2[0x184];
     s32 editorState;
     char _p3[8];
@@ -57,7 +50,7 @@ void mp_profile_editor_open(ProfileEditorScreen *screen) {
     mp_preview_team = 0;
     screen->skin21Progress = -1;
     screen->skin18Progress = -1;
-    screen->firstItem->methods->setTextOffset(screen->firstItem, 1, offset, 0.0f);
-    screen->choice->methods->setTextOffset(screen->choice, 1, 0.15f, offset);
+    screen->firstItem->vtable->set_shrink_to_fit(screen->firstItem, 1, offset, 0.0f);
+    screen->choice->vtable->set_shrink_to_fit(screen->choice, 1, 0.15f, offset);
 }
 /* localdecomp:end func_L39_006B71B8 */

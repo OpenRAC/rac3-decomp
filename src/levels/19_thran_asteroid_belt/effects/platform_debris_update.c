@@ -8,6 +8,7 @@
 #include "structs/shared_effects_records.h"
 #include "vu0.h"
 #include "structs/globals_gameplay.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L19_003D6240 */
 extern struct CollResult coll_hit_result;
@@ -21,16 +22,12 @@ extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
 extern f32 rand_range(f32, f32);
 extern void vec_scale(void *, void *, f32);
-extern u8 *particle_spawn_fading_puff(void *, void *, f32);
+extern struct Particle *particle_spawn_fading_puff(void *, void *, f32);
 extern s32 timer_tick_short(void *);
 extern s32 rand_below(s32);
 extern void moby_set_state(void *, s32, s32);
 extern void moby_remove(void *);
 
-typedef struct {
-    /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
-} PlatformDebrisUpdateParticle;
 
 
 /* Update of a piece broken off the platform. It runs the shared debris flight, splashes where it
@@ -42,7 +39,7 @@ void platform_debris_update(struct Moby *moby) {
     vu0_v4 velocity[2];
     f32 angle;
     f32 speed;
-    PlatformDebrisUpdateParticle *particle;
+    struct Particle *particle;
     s32 i;
     struct LaserRecord *parent;
     u32 alpha;
@@ -72,7 +69,7 @@ void platform_debris_update(struct Moby *moby) {
             velocity[1].w = 0.25f;
             particle = particle_spawn_fading_puff(points, velocity, 0.25f);
             if (particle != 0)
-                particle->unk_04 = 0x50908080;
+                particle->color = 0x50908080;
         }
     }
     switch (moby->state) {

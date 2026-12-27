@@ -5,23 +5,10 @@
 #include "names/levels/shared.h"
 #include "structs/multiplayer_menu_records.h"
 #include "structs/globals_network.h"
+#include "structs/mp_widgets.h"
 
 
 /* localdecomp:start func_L39_006AF318 */
-typedef struct {
-    u8 pad0[0x1C];
-    void (*setState)(void *, s32, s32);
-    u8 pad20[0x40 - 0x20];
-    void (*setFont)(void *, s32);
-    u8 pad44[0xB8 - 0x44];
-    void (*setEditText)(void *, s32);
-    u8 padBC[0xC0 - 0xBC];
-    void (*setContent)(void *, u8 *);
-} LicenseWidgetMethods;
-typedef struct {
-    u8 pad0[0x60];
-    LicenseWidgetMethods *methods;
-} LicenseWidget;
 __asm__(".extern D_L39_0024D760, 16");
 extern struct MpLobbyContext *mp_lobby_context;
 extern s32 text_get(s32);
@@ -42,7 +29,7 @@ extern s32 mp_strlen(u8 *);
 /* mp_license_open: (screen) Screen 20 (license agreement). Fetch the license from the lobby and
  * position the text at the top. */
 void mp_license_open(struct MpMainMenuInputItem *screen) {
-    LicenseWidget *widget;
+    struct MpWidget *widget;
     u8 *text;
     s32 len;
     s32 i;
@@ -60,9 +47,9 @@ void mp_license_open(struct MpMainMenuInputItem *screen) {
     mp_menu_row_text_set(screen, 0, 0x331465B7, 0.5f, 0.36000004f, 0.48f, 0.78f);
     mp_menu_enter(screen);
     widget = screen->widget;
-    widget->methods->setEditText(screen->widget, text_get(0x117C));
-    (*(LicenseWidget **)&screen->widget)->methods->setState(screen->widget, 2, 0);
-    (*(LicenseWidget **)&screen->widget)->methods->setFont(screen->widget, 1);
+    widget->vtable->set_text(screen->widget, text_get(0x117C));
+    (*(struct MpWidget **)&screen->widget)->vtable->on_state_change(screen->widget, 2, 0);
+    (*(struct MpWidget **)&screen->widget)->vtable->set_font_mode(screen->widget, 1);
     text = mp_news_get_licence(mp_lobby_context->news, 0);
     if (text != 0) {
         len = mp_strlen(text);
@@ -73,7 +60,7 @@ void mp_license_open(struct MpMainMenuInputItem *screen) {
                 i++;
             }
         }
-        (*(LicenseWidget **)&screen->widget)->methods->setContent(screen->widget, text);
+        (*(struct MpWidget **)&screen->widget)->vtable->set_text_pointer(screen->widget, text);
     }
     *(s32 *)&screen->unk_2A8 = 0;
 }

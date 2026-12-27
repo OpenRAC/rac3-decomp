@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "structs/enemy.h"
+#include "structs/shared_gameplay_records.h"
 #include "vu0.h"
 
 struct Moby;
@@ -23,33 +24,7 @@ typedef struct {
 struct SoldierBotVars {
     /* 0x000 */ u8 unk_00[0x30];
     /* 0x030 */ struct DamageRecord damage;
-    /* 0x070 */ f32 unk_70;
-    /* 0x074 */ f32 unk_74;
-    /* 0x078 */ f32 unk_78;
-    /* 0x07C */ f32 unk_7C;
-    /* 0x080 */ f32 unk_80;
-    /* 0x084 */ u8 unk_84[0x18];
-    /* 0x09C */ f32 unk_9C;
-    /* 0x0A0 */ f32 turn_limit;           /* turns only when it faces further off than this */
-    /* 0x0A4 */ f32 arrive_distance;
-    /* 0x0A8 */ s32 walk_flags;
-    /* 0x0AC */ s32 unk_AC;
-    /* 0x0B0 */ u8 unk_B0[0x10];
-    /* 0x0C0 */ vu0_v4 unk_C0;
-    /* 0x0D0 */ u8 unk_D0[0x20];
-    /* 0x0F0 */ s32 stuck_frames;         /* over 50 it takes the place where it stands as its goal */
-    /* 0x0F4 */ u8 unk_F4[4];
-    /* 0x0F8 */ s32 unk_F8;
-    /* 0x0FC */ s32 unk_FC;
-    /* 0x100 */ f32 unk_100;
-    /* 0x104 */ u8 unk_104[0xC];
-    /* 0x110 */ vu0_v4 unk_110;
-    /* 0x120 */ u8 unk_120[0x18];
-    /* 0x138 */ s16 path_point;           /* the point of its path that it walks to */
-    /* 0x13A */ s16 path_step;            /* above 0 forward along the path (assumed) */
-    /* 0x13C */ u8 unk_13C[0xC];
-    /* 0x148 */ s32 unk_148;
-    /* 0x14C */ u8 unk_14C[0x14];
+    /* 0x070 */ struct WalkerRecord walker; /* walker.timer over 50: it takes the place where it stands as its goal */
     /* 0x160 */ struct HitReaction reaction;
     /* 0x220 */ vu0_v4 aim_point;
     /* 0x230 */ struct Moby *target;

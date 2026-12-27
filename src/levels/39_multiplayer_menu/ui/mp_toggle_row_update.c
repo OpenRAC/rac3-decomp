@@ -55,7 +55,7 @@ void mp_toggle_row_update(void *widget) {
     } else {
         colour = 0x8066CCFF;
     }
-    (*(void (**)(void *, f32 *, f32 *))(*(u8 **)&self->vtable + 0x30))(self, &x, &y);
+    self->vtable->get_position(self, &x, &y);
     gui_element_set_position(self->label_id, x, y);
     gui_element_set_position(self->value_id, x + self->width, y);
     gui_element_get_rect_mp(self->label_id, label_box);

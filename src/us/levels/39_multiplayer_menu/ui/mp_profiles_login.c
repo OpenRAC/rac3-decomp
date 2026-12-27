@@ -49,7 +49,7 @@ s32 mp_profiles_login_us(Menu *menu, s32 index)
     s32 repeat = 1;
     Entry *entry = &D_L39_001FC84D[index];
     s32 result;
-    struct MpHero *player;
+    struct MpLobbyContextClan *clan;
 
     menu->pending++;
     mp_memset_us(name, 0, sizeof(name));
@@ -73,9 +73,9 @@ s32 mp_profiles_login_us(Menu *menu, s32 index)
             menu->connected = 1;
             mp_news_chat_mode_zero_us(mp_lobby_context_us->news);
             mp_clan_refresh_us(mp_lobby_context_us->clan, 1);
-            player = mp_lobby_context_us->clan;
-            if (player->collector_uid >= 0 && *(u8 *)&player->matrix_y.y) {
-                mp_clan_set_opponent(player, -1, -1);
+            clan = mp_lobby_context_us->clan;
+            if (clan->clan_id >= 0 && clan->is_leader) {
+                mp_clan_set_opponent(clan, -1, -1);
             }
             mp_local_profile_assign(index, 0);
             repeat = 0;

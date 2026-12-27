@@ -7,6 +7,7 @@
 #include "vu0.h"
 #include "structs/weapon.h"
 #include "structs/shared_weapons_records.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L01_00382A08 */
 extern u8 item_weapon_rows_us[];
@@ -25,7 +26,7 @@ extern s32 rand_below_us(s32);
 extern s32 random_next_us(void);
 extern void vec_jitter_us(void *, f32);
 extern u8 *func_L01_00466F98_00382A08(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
-extern u8 *particle_spawn_fire_puff_us(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
+extern struct Particle *particle_spawn_fire_puff_us(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
 
 /* Leaves the Suck Cannon shot's trail between its old and new positions: a line of puffs (fewer
    and smaller from V2) and now and then a fiery one. */
@@ -33,7 +34,7 @@ void suck_shot_trail_us(struct Moby *moby, void *first, void *second) {
     vu0_v4 start, end, velocity, point, step, smoke;
     struct ClassL01_00382a08Vars *vars;
     u8 *particle;
-    struct DiscBladeSmokeParticle *puff;
+    struct Particle *puff;
     s32 tint, count, i, level, life, spin, color, alpha;
     f32 size, length, speed;
 
@@ -88,8 +89,8 @@ void suck_shot_trail_us(struct Moby *moby, void *first, void *second) {
         }
         puff = particle_spawn_fire_puff_us(&moby->position, &smoke, tint, 255, rand_int_us(10, 20), 0, -1, -1, 0, 94500.0f);
         if (puff) {
-            puff->unk_2C = 0.0016666667f;
-            puff->unk_02 = *sparkle_textures_us[0];
+            puff->data.fire_puff.velocity.w = 0.0016666667f;
+            puff->texture = *sparkle_textures_us[0];
         }
     }
 }

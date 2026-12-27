@@ -5,6 +5,7 @@
 #include "structs/moby.h"
 #include "structs/camera.h"
 #include "structs/weapons_types.h"
+#include "structs/particle.h"
 
 typedef struct {
     /* 0x00 */ f32 x, y, z, w;
@@ -61,7 +62,7 @@ extern void clamp_vector_length(void *, void *, f32);
 extern void debris_piece_spawn_us(void *, void *, s32, s32, s32, s32);
 extern void particle_spawn_fireball_mp_us(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32);
 extern void rand_direction_us(void *, f32, f32);
-extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
 extern u32 colour_swap_channels(u32, s32);
 extern void particle_spawn_glare_us(void *, void *, s32, f32);
 extern void vec_scale_us(void *, void *, f32);
@@ -159,7 +160,7 @@ void mp_blast_effects_us(struct Moby *a0, V4_0051EB38 *a1) {
     for (l = 0; l < cnt; l++) {
         V4_0051EB38 vel;
         s32 e;
-        u8 *r;
+        struct Particle *r;
         MpBlastEffectsData *g = particle_texture_table_mp_us;
         {
             vel = (V4_0051EB38){0, 0, rand_range_mp_us(D_L39_0024A9E8_0051EB60 * 0.5f, D_L39_0024A9E8_0051EB60) * 0.016666668f};
@@ -172,7 +173,7 @@ void mp_blast_effects_us(struct Moby *a0, V4_0051EB38 *a1) {
                     e = rand_int_mp_us(-2, 2);
                     r = particle_spawn_spinning_sprite(&pos, &vel, mp_blast_smoke_ticks_us, e, 0x7F407FFF, 0x407FFF, 420000.0f, 252000.02f, rand_range_mp_us(D_L39_0024A9F0 * 0.6f, D_L39_0024A9F0), 0);
                     if (r != 0) {
-                        r[2] = (g->unk_184)[3];
+                        r->texture = (g->unk_184)[3];
                     }
                 }
             }
@@ -181,7 +182,7 @@ void mp_blast_effects_us(struct Moby *a0, V4_0051EB38 *a1) {
     for (q = 0; q < k; q++) {
         V4_0051EB38 w;
         f32 pitch, yaw;
-        u8 *r;
+        struct Particle *r;
         {
             pitch = rand_range_mp_us(0.13962634f, 0.61086524f);
             yaw = func_L39_005B25C8_0051EB60();
@@ -195,7 +196,7 @@ void mp_blast_effects_us(struct Moby *a0, V4_0051EB38 *a1) {
             vec_scale_us(&w, &w, rand_range_mp_us(0.1f, 1.2f));
             r = particle_spawn_spinning_sprite(a1, &w, rand_int_mp_us(60, 120) - 10, -2, 0x7F404040, 0x404040, mp_blast_spark_size_us * 210000.0f, mp_blast_spark_size_us * 210000.0f, D_L39_0024A9B4, 0);
             if (r != 0) {
-                r[2] = ((u8 **)particle_texture_table_mp_us)[mp_blast_spark_texture_entry_us][mp_blast_spark_texture_frame_us];
+                r->texture = ((u8 **)particle_texture_table_mp_us)[mp_blast_spark_texture_entry_us][mp_blast_spark_texture_frame_us];
             }
         }
     }

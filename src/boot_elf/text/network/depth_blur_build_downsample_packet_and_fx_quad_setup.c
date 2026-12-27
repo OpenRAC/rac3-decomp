@@ -24,11 +24,6 @@ extern s32 D_001D5624, D_001D560C, bloom_temp_buffer, screen_effect_ready_flags;
 extern s32 screen_effect_width, screen_effect_height, bloom_result_buffer_003D81A0, bloom_frame_buffer_003D81A0, bloom_bright_buffer_003D81A0, bloom_blur_buffer_003D81A0, bloom_temp_buffer, bloom_downsample_packet_size;
 extern s32 bloom_tint_red, bloom_tint_green, bloom_tint_blue, bloom_tint_alpha;
 extern s32 bloom_result_buffer_003D88B8, bloom_temp_buffer, bloom_blur_buffer_003D88B8, bloom_strength, bloom_composite_packet_size;
-typedef struct {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
-} DepthBlurBuildDownsamplePacketAndFxQuadSetupGsBufferAddresses;
 
 LINKER_REMNANT("asm/boot_elf/remnants", func_003D9730);
 
@@ -291,7 +286,7 @@ void patch_tie_gifs(void) {
             TieTextureVram *tex_addresses = &tie_texture_addresses[packet->tie_texture_vram_index];
             if (tex_addresses->a != 0) { *(u32 *)packet = (*(u32 *)packet & 0xFFFFC000) | tex_addresses->a; }
             if (tex_addresses->b != 0) { packet->unk_20 = (packet->unk_20 & 0xFFFFC000) | tex_addresses->b; }
-            packet = (struct PatchTieGifsPacket2 *)((u8 *)packet + 0x50);
+            packet = (struct PatchTieGifsPacket2 *)(packet->unk_50);
         }
     }
 }

@@ -126,27 +126,6 @@ struct HoverVehicleMotion2 {
     /* 0x138 */ f32 length;
 };
 
-/* Used by hover_vehicle_flame_puff. */
-struct HoverVehicleFlameParticle {
-    /* 0x00 */ u8 unk_00[2];
-    /* 0x02 */ u8 unk_02;
-    /* 0x03 */ u8 unk_03;
-    /* 0x04 */ u8 unk_04[5];
-    /* 0x09 */ u8 unk_09;
-    /* 0x0A */ s16 unk_0A;
-};
-
-/* Used by hover_vehicle_flame_puff. */
-struct HoverVehicleFlameParticleData {
-    /* 0x00 */ u8 unk_00[4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u8 unk_08[2];
-    /* 0x0A */ u8 unk_0A;
-    /* 0x0B */ u8 unk_0B;
-    /* 0x0C */ u8 unk_0C[0x10];
-    /* 0x1C */ f32 unk_1C;
-};
-
 /* Used by hover_vehicle_gunner_anim_update_us. */
 struct HoverVehicleGunnerRecord {
     /* 0x00 */ u8 unk_00[0x10];
@@ -161,6 +140,8 @@ struct HoverVehicleGunnerRecord {
     /* 0x61 */ u8 unk_61[0x35];
     /* 0x96 */ u16 counter;
     /* 0x98 */ s32 unk_98;
+    /* 0x9C */ u8 unk_9C[0x24];
+    /* 0xC0 */ vu0_v4 unk_C0;
 };
 
 /* Used by hover_vehicle_init_pvars. */
@@ -171,26 +152,6 @@ struct HoverVehicleInitRecord {
     /* 0x111 */ u8 unk_111;
     /* 0x112 */ u8 unk_112[0x7f];
     /* 0x191 */ u8 unk_191;
-};
-
-/* Used by hover_vehicle_smoke_puff. */
-struct HoverVehicleSmokeParticle {
-    /* 0x00 */ u8 unk_00[3];
-    /* 0x03 */ u8 unk_03;
-    /* 0x04 */ u8 unk_04[5];
-    /* 0x09 */ u8 unk_09;
-    /* 0x0A */ s16 unk_0A;
-};
-
-/* Used by hover_vehicle_smoke_puff. */
-struct HoverVehicleSmokeParticleData {
-    /* 0x00 */ u8 unk_00[4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u8 unk_08[2];
-    /* 0x0A */ u8 unk_0A;
-    /* 0x0B */ u8 unk_0B;
-    /* 0x0C */ u8 unk_0C[0x10];
-    /* 0x1C */ f32 unk_1C;
 };
 
 /* Used by hover_vehicle_splash_spawn. */
@@ -221,15 +182,6 @@ struct HoverVehicleSuspensionMotion {
     /* 0x130 */ f32 unk_130;
     /* 0x134 */ u8 unk_134[4];
     /* 0x138 */ f32 unk_138;
-};
-
-/* Used by hover_vehicle_suspension_update_us. */
-struct HoverVehicleSuspensionBody {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 position;
-    /* 0x20 */ u8 unk_20[0xa0];
-    /* 0xC0 */ u8 unk_C0[0x30];
-    /* 0xF0 */ vu0_v4 rotation;
 };
 
 /* Used by hover_vehicle_sync. */
@@ -354,15 +306,6 @@ struct VehicleApplySettingsSourceVars {
     /* 0x60 */ f32 mount_distance;
     /* 0x64 */ u8 unk_64[4];
     /* 0x68 */ s32 unk_68;
-};
-
-/* Used by vehicle_bullet_trail. */
-struct VehicleBulletTrailRecord {
-    /* 0x00 */ u8 unk_00[2];
-    /* 0x02 */ u8 unk_02;
-    /* 0x03 */ u8 unk_03;
-    /* 0x04 */ u8 unk_04[0x28];
-    /* 0x2C */ f32 unk_2C;
 };
 
 /* Used by vehicle_camera_enter, vehicle_camera_init and vehicle_camera_move. */
@@ -513,26 +456,6 @@ struct VehicleRecord2 {
     /* 0x2E8 */ s32 unk_2E8;
 };
 
-/* Used by vehicle_spawn_smoke. */
-struct VehicleSpawnSmokeRecord {
-    /* 0x00 */ u8 unk_00[4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u8 unk_08[2];
-    /* 0x0A */ u8 unk_0A;
-    /* 0x0B */ u8 unk_0B;
-    /* 0x0C */ u8 unk_0C[0x10];
-    /* 0x1C */ f32 unk_1C;
-};
-
-/* Used by vehicle_spawn_smoke. */
-struct VehicleSpawnSmokeParticle {
-    /* 0x00 */ u8 unk_00[3];
-    /* 0x03 */ u8 unk_03;
-    /* 0x04 */ u8 unk_04[5];
-    /* 0x09 */ u8 unk_09;
-    /* 0x0A */ s16 unk_0A;
-};
-
 /* Used by vehicle_type0_drive_remote. */
 struct VehicleType0DriveHandling {
     /* 0x00 */ u8 unk_00[4];
@@ -668,30 +591,6 @@ struct WalkerInsideBoundaryRecord {
     /* 0x9C */ s32 unk_9C;
 };
 
-/* Used by walker_jump_step. */
-struct WalkerJumpStepRecord {
-    /* 0x00 */ u8 unk_00[0x2c];
-    /* 0x2C */ f32 unk_2C;
-    /* 0x30 */ u8 unk_30[8];
-    /* 0x38 */ s32 unk_38;
-    /* 0x3C */ u8 unk_3C[0x54];
-    /* 0x90 */ f32 position_z;
-    /* 0x94 */ u8 unk_94[0xc];
-    /* 0xA0 */ vu0_v4 step;
-    /* 0xB0 */ u8 unk_B0[0xc];
-    /* 0xBC */ s32 unk_BC;
-};
-
-/* Used by walker_l04_follow_path. */
-struct WalkerFollowPathRecord {
-    /* 0x00 */ u8 unk_00[0x38];
-    /* 0x38 */ s32 unk_38;
-    /* 0x3C */ u8 unk_3C[0x88];
-    /* 0xC4 */ void *unk_C4;
-    /* 0xC8 */ u16 node;
-    /* 0xCA */ s16 goal_node;
-};
-
 /* Used by walker_set_params. */
 struct WalkerSetParamsRecord {
     /* 0x00 */ u8 unk_00[0x14];
@@ -719,6 +618,8 @@ struct WalkerSetSpeedRecord {
     /* 0x20 */ f32 acceleration;
     /* 0x24 */ f32 deceleration;
     /* 0x28 */ f32 max_speed;
+    /* 0x2C */ u8 unk_2C[0x74];
+    /* 0xA0 */ u8 unk_A0[0x10];
 };
 
 /* Used by walker_set_turn_params. */
@@ -729,24 +630,6 @@ struct WalkerSetTurnRecord {
     /* 0x1C */ f32 limit;
     /* 0x20 */ u8 unk_20[0x94];
     /* 0xB4 */ f32 turn_speed;
-};
-
-/* Used by walker_step_with_params. */
-struct WalkerStepWithRecord {
-    /* 0x00 */ u8 unk_00[0x20];
-    /* 0x20 */ f32 old_acceleration;
-    /* 0x24 */ f32 old_deceleration;
-    /* 0x28 */ f32 old_max_speed;
-    /* 0x2C */ u8 unk_2C[0xc];
-    /* 0x38 */ s32 old_flags;
-};
-
-/* Used by walker_turn_towards. */
-struct WalkerTurnTowardsRecord {
-    /* 0x00 */ u8 unk_00[0x14];
-    /* 0x14 */ f32 accel;
-    /* 0x18 */ f32 top;
-    /* 0x1C */ f32 mode;
 };
 
 /* Used by hover_ride_lights_update. */
@@ -763,6 +646,8 @@ struct HoverRideLightsRow {
     /* 0x24 */ f32 unk_24;
     /* 0x28 */ u8 unk_28[0x8];
     /* 0x30 */ s32 unk_30;
+    /* 0x34 */ u8 unk_34[0xC];
+    /* 0x40 */ u8 unk_40[0x10];
 };
 
 /* Used by hover_ride_lights_spawn. */
@@ -773,6 +658,8 @@ struct HoverRideLightsSpawnRow {
     /* 0x28 */ s32 color;
     /* 0x2C */ s32 draw_distance;
     /* 0x30 */ s32 unk_30;
+    /* 0x34 */ u8 unk_34[0xC];
+    /* 0x40 */ u8 unk_40[0x10];
 };
 
 /* Used by func_L05_00329C88, hover_ride_carry_hero and 2 more. */
@@ -884,6 +771,7 @@ struct VehicleCameraMoveRecord {
     /* 0x18 */ void *unk_18;
     /* 0x1C */ u8 unk_1C[0x14];
     /* 0x30 */ vu0_v4 prev_pos;
+    /* 0x40 */ vu0_v4 unk_40;
 };
 
 /* Used by vehicle_type0_reset. */
@@ -902,34 +790,6 @@ struct VehicleType3DriveDriver {
     /* 0x2524 */ void *unk_2524;
     /* 0x2528 */ u8 unk_2528[0xc];
     /* 0x2534 */ void *unk_2534;
-};
-
-/* Used by walker_check_ground_short. */
-struct WalkerCheckGroundShortZone {
-    /* 0x00 */ u8 unk_00[0x49];
-    /* 0x49 */ u8 unk_49;
-    /* 0x4A */ u16 unk_4A;
-};
-
-/* Used by walker_frame_check_ground. */
-struct WalkerFrameCheckGroundZone {
-    /* 0x00 */ u8 unk_00[0x49];
-    /* 0x49 */ u8 unk_49;
-    /* 0x4A */ u16 unk_4A;
-};
-
-/* Used by walker_gravity_check_ground. */
-struct WalkerGravityCheckGroundZone {
-    /* 0x00 */ u8 unk_00[0x49];
-    /* 0x49 */ u8 unk_49;
-    /* 0x4A */ u16 unk_4A;
-};
-
-/* Used by walker_probe_ground. */
-struct WalkerProbeGroundZone {
-    /* 0x00 */ u8 unk_00[0x49];
-    /* 0x49 */ u8 unk_49;
-    /* 0x4A */ u16 unk_4A;
 };
 
 /* Used by hover_vehicle_bob and hover_vehicle_exhaust_spawn. */

@@ -8,6 +8,7 @@
 #include "vu0.h"
 #include "structs/aquatos_records.h"
 #include "structs/globals_gameplay.h"
+#include "structs/particle.h"
 
 
 /*
@@ -48,8 +49,8 @@ extern void fe_func_0038CE20(void *, void *, f32);
 extern void vec_set_length_us(void *, void *, f32);
 extern void fe_func_0038CE90(void *, void *, void *);
 extern void vec_rotate_axis_us(void *, void *, void *, f32);
-extern void particle_spawn_spark_us(void *, void *, s32, f32, f32);
-extern u8 *particle_spawn_smoke_us(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+extern struct Particle *particle_spawn_spark_us(void *, void *, s32, f32, f32);
+extern struct Particle *particle_spawn_smoke_us(void *, f32, f32, f32, f32, s32, void *, u32, s32);
 extern s32 fe_func_0038CAD0(void *);
 extern s32 coll_line_us(void *, void *, s32, void *, s32);
 extern s32 coll_sphere_push(void *, s32, void *, f32);
@@ -63,7 +64,7 @@ extern s32 entity_slot_is_held(s32, s32);
 extern void draw_callback_add(void *, void *);
 extern void moby_remove_us(void *);
 extern void lobbed_item11_shot_draw(void);
-extern u8 *particle_spawn_packed_frames_us(void *, void *, void *, s32, s32, u8, u8, u8, f32, s32, s32);
+extern struct Particle *particle_spawn_packed_frames_us(void *, void *, void *, s32, s32, u8, u8, u8, f32, s32, s32);
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0x1A];
@@ -88,7 +89,7 @@ void lobbed_item11_shot_update_us(struct Moby *self)
     u8 *q0;
     s32 *kp;
     u8 *pp;
-    struct LobbedItem11ShotRecord *q2;
+    SmokeData *q2;
     u8 *c0;
     struct CollResult *d;
     u8 *la;
@@ -98,7 +99,7 @@ void lobbed_item11_shot_update_us(struct Moby *self)
     struct LobbedItem11ShotVars *p;
     u8 *q;
     struct LobbedItem11ShotHit *m;
-    struct LobbedItem11ShotRecord2 *r;
+    struct Particle *r;
     s32 i;
     s32 j;
     s32 n;
@@ -198,9 +199,9 @@ void lobbed_item11_shot_update_us(struct Moby *self)
                                       (D_L01_002C5640_0030F3D0 + lava_gun_weapon_row_us[0])->damage, &v40);
                     *(vu0_q *)v60 = *(vu0_q *)&v40;
                     ((struct FireballDamage *)v60)->unk_0C = 5627.925f;
-                    ((u8 *)v60)[0x18] = 5;
+                    ((struct FireballDamage *) v60)->unk_18[0] = 5;
                     ((struct FireballDamage *)v60)->unk_20 = 1;
-                    ((u8 *)v60)[0x19] = 1;
+                    ((struct FireballDamage *) v60)->unk_18[1] = 1;
                     ((CoilBallBurst2V60 *)v60)->oclass = d->moby->oclass;
                     damage_queue((u8 *)d->moby, v60);
                     weapon_acid_mod_us((u8 *)d->moby, 0xA1, (void *)self->parent);
@@ -307,12 +308,12 @@ void lobbed_item11_shot_update_us(struct Moby *self)
             sgn = fe_func_00382468(2);
             r = particle_spawn_smoke_us(pos, 0.2f, 1.0f, 0.9f, 210000.0f, sgn ? -n : n, &zero_vector_us_l01, 0x7F204080, 1);
             if (r != 0) {
-                r->unk_0A = 5;
-                r->unk_09 = 0x44;
-                q2 = (u8 *)r + 0x20;
-                q2->unk_04 = 2;
-                q2->unk_0A = 0x30;
-                q2->unk_0B = (u8)r->unk_0A;
+                r->timer = 5;
+                r->draw_range = 0x44;
+                q2 = &r->data.smoke;
+                q2->state = 2;
+                q2->alpha = 0x30;
+                q2->fade_frames = (u8)r->timer;
             }
         }
         for (j = 0; j < 3; j++) {
@@ -320,12 +321,12 @@ void lobbed_item11_shot_update_us(struct Moby *self)
             sgn = fe_func_00382468(2);
             r = particle_spawn_smoke_us(pos, 0.05f, 1.0f, 0.9f, 157500.0f, sgn ? -n : n, &zero_vector_us_l01, 0x7F4080FF, 1);
             if (r != 0) {
-                r->unk_0A = 2;
-                r->unk_09 = 0x44;
-                q2 = (u8 *)r + 0x20;
-                q2->unk_04 = 2;
-                q2->unk_0A = 0x40;
-                q2->unk_0B = (u8)r->unk_0A;
+                r->timer = 2;
+                r->draw_range = 0x44;
+                q2 = &r->data.smoke;
+                q2->state = 2;
+                q2->alpha = 0x40;
+                q2->fade_frames = (u8)r->timer;
             }
         }
         } while (0);
@@ -334,12 +335,12 @@ void lobbed_item11_shot_update_us(struct Moby *self)
             sgn = fe_func_00382468(2);
             r = particle_spawn_smoke_us(pos, 0.05f, 1.0f, 0.9f, 105000.0f, sgn ? -n : n, &zero_vector_us_l01, 0x7FFFFFFF, 1);
             if (r != 0) {
-                r->unk_0A = 2;
-                r->unk_09 = 0x44;
-                q2 = (u8 *)r + 0x20;
-                q2->unk_04 = 2;
-                q2->unk_0A = 0x60;
-                q2->unk_0B = (u8)r->unk_0A;
+                r->timer = 2;
+                r->draw_range = 0x44;
+                q2 = &r->data.smoke;
+                q2->state = 2;
+                q2->alpha = 0x60;
+                q2->fade_frames = (u8)r->timer;
             }
         }
     }

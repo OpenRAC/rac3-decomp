@@ -413,7 +413,7 @@ void final_boss_update_us(struct Moby *m) {
         f = moby_anim_frame_number(m);
         *(vu0_q *)joint[0] = *(vu0_q *)&m->position;
         if ((f > 115.0f) && (f < 124.0f)) {
-            approach_eased_us(joint[0] + 2, &pv->unk_5C0, ((f32 *)pv)[0x176] + 10.0f, 0.02222222276f, 0.02500000037f, 0.1666666716f);
+            approach_eased_us(joint[0] + 2, &pv->unk_5C0, ((vu0_v4 *) pv)[93].z + 10.0f, 0.02222222276f, 0.02500000037f, 0.1666666716f);
         } else if ((f > 124.0f) && (f < 135.0f)) {
             t5 = raycast_down_height_us((u8 *)&m->position, 0, 0, 0.5f);
             approach_eased_us(joint[0] + 2, &pv->unk_5C0, t5, 0.04166666791f, 0.04166666791f, 0.3333333433f);
@@ -468,7 +468,7 @@ void final_boss_update_us(struct Moby *m) {
         f = moby_anim_frame_number(m);
         *(vu0_q *)joint[0] = *(vu0_q *)&m->position;
         if ((f > 115.0f) && (f < 124.0f)) {
-            approach_eased_us(joint[0] + 2, &pv->unk_5C0, ((f32 *)pv)[0x176] + 10.0f, 0.02222222276f, 0.02500000037f, 0.1666666716f);
+            approach_eased_us(joint[0] + 2, &pv->unk_5C0, ((vu0_v4 *) pv)[93].z + 10.0f, 0.02222222276f, 0.02500000037f, 0.1666666716f);
         } else if ((f > 124.0f) && (f < 135.0f)) {
             t5 = raycast_down_height_us((u8 *)&m->position, 0, 0, 0.5f);
             approach_eased_us(joint[0] + 2, &pv->unk_5C0, t5, 0.02777777798f, 0.04166666791f, 0.25f);
@@ -530,7 +530,7 @@ void final_boss_update_us(struct Moby *m) {
         f = moby_anim_frame_number(m);
         *(vu0_q *)joint[0] = *(vu0_q *)&m->position;
         if ((f > 115.0f) && (f < 124.0f)) {
-            approach_eased_us(joint[0] + 2, &pv->unk_5C0, ((f32 *)pv)[0x176] + 10.0f, 0.02222222276f, 0.02500000037f, 0.1666666716f);
+            approach_eased_us(joint[0] + 2, &pv->unk_5C0, ((vu0_v4 *) pv)[93].z + 10.0f, 0.02222222276f, 0.02500000037f, 0.1666666716f);
         } else if ((f > 124.0f) && (f < 135.0f)) {
             t5 = raycast_down_height_us((u8 *)&m->position, 0, 0, 0.5f);
             approach_eased_us(joint[0] + 2, &pv->unk_5C0, t5, 0.02777777798f, 0.04166666791f, 0.25f);

@@ -153,7 +153,7 @@ void mp_heroes_visibility_update(void) {
                         ((MpHeroUnk454 *)ratchet->unk_454)->unk_34 |= 1;
                     }
                 }
-                if ((ratchet->unk_1A10 != 0 && ratchet->item_in_hand == 10) || ratchet->no_firing != 0) {
+                if ((ratchet->fall_fade_pending != 0 && ratchet->item_in_hand == 10) || ratchet->no_firing != 0) {
                     if ((u8 *)ratchet->item_moby != 0) {
                         ratchet->item_moby->mode_flags |= 0x41;
                     }

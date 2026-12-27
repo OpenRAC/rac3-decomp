@@ -172,10 +172,10 @@ s32 tyhrranoid_four_eyed_perceive_us(struct Moby *m) {
     m->bangles |= 0xE0;
     joint_layer_drive(m, p->unk_270, 0, 0.0299999993f, 0.300000012f);
     joint_layer_drive(m, p->unk_2F0, 1, 0.0299999993f, 0.300000012f);
-    joint_layer_target_scale_by_flag_us(m, (u8 *)p + 0x3F0, 5, 2.5f, 1);
-    joint_layer_target_scale_by_flag_us(m, (u8 *)p + 0x470, 6, 2.5f, 1);
-    joint_layer_target_scale_by_flag_us(m, (u8 *)p + 0x4F0, 7, 2.5f, 1);
-    joint_layer_target_scale_by_flag_us(m, (u8 *)p + 0x570, 8, 2.5f, 1);
+    joint_layer_target_scale_by_flag_us(m, p->unk_3F0, 5, 2.5f, 1);
+    joint_layer_target_scale_by_flag_us(m, p->unk_470, 6, 2.5f, 1);
+    joint_layer_target_scale_by_flag_us(m, p->unk_4F0, 7, 2.5f, 1);
+    joint_layer_target_scale_by_flag_us(m, p->unk_570, 8, 2.5f, 1);
     return 1;
 }
 /* localdecomp:end func_L13_003AC018 */

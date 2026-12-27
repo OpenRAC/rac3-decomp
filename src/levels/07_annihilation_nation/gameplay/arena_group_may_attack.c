@@ -5,17 +5,8 @@
 #include "names/levels/shared.h"
 #include "structs/annihilation_nation_records.h"
 #include "structs/moby.h"
+#include "structs/enemy.h"
 
-typedef struct {
-    f32 unk_00;
-    s16 unk_04;
-    u8 unk_06;
-    u8 unk_07;
-    u8 unk_08;
-    u8 unk_09;
-    u8 unk_0A[0x2E];
-    s16 unk_38;
-} R_00334740;
 
 /* localdecomp:start func_L07_003346D8 */
 extern struct ArenaGroupMayRecord *enemy_group_block();
@@ -41,8 +32,8 @@ s32 arena_group_may_attack(struct Moby *moby) {
 /* localdecomp:end func_L07_003346D8 */
 
 /* localdecomp:start func_L07_00334740 */
-extern R_00334740 *moby_damage_record(struct Moby *);
-extern R_00334740 *moby_reaction_vars(struct Moby *);
+extern struct DamageRecord *moby_damage_record(struct Moby *);
+extern struct HitReaction *moby_reaction_vars(struct Moby *);
 extern struct ArenaGroupMayRecord *enemy_group_block(struct Moby *);
 extern void moby_sounds_stop(struct Moby *, s32);
 extern void moby_sound_slots_release(struct Moby *);
@@ -52,19 +43,19 @@ extern void arena_group_token_give_back(s32, struct Moby *);
 /* Takes a pooled arena enemy out of play ready for reuse: refills its health, clears its target
    data, collision and sounds, hides it and gives up its attack order place and token. */
 void arena_enemy_deactivate(struct Moby *moby) {
-    R_00334740 *damage;
-    R_00334740 *target;
+    struct DamageRecord *damage;
+    struct HitReaction *target;
     void *block;
 
     moby->unk_7F = 0;
     damage = moby_damage_record(moby);
-    damage->unk_00 = (f32)damage->unk_04;
+    damage->health = (f32)damage->max_health;
     target = moby_reaction_vars(moby);
     if (target != 0) {
-        target->unk_38 = 0;
-        target->unk_07 = 0;
-        target->unk_09 = 0;
-        target->unk_08 = 0;
+        target->flags = 0;
+        target->pulse.to[0] = 0;
+        target->pulse.to[2] = 0;
+        target->pulse.to[1] = 0;
     }
     block = enemy_group_block(moby);
     moby->hit = 0xFF;
@@ -90,13 +81,13 @@ typedef struct {
 /* Brings a pooled arena enemy into play: clears its hit flags, restores its class collision,
    clears the hiding mode flags and zeroes its angles. */
 void arena_enemy_activate(struct Moby *moby) {
-    struct ArenaEnemyActivateDamage *damage = (struct ArenaEnemyActivateDamage *)moby_damage_record(moby);
+    struct DamageRecord *damage = moby_damage_record(moby);
 
     damage->unk_2E = 0;
     damage->unk_30 = 0;
-    damage->unk_2F = 0;
-    if (damage->unk_0E != 3) {
-        damage->unk_0E = 1;
+    damage->infected = 0;
+    if (damage->life_state != 3) {
+        damage->life_state = 1;
     }
     moby->mode_flags &= 0xBFB8;
     moby->collision = moby->pclass->collision;

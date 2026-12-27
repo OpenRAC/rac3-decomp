@@ -5,6 +5,7 @@
 #include "pvars/mylon.h"
 #include "structs/moby.h"
 #include "structs/mylon_records.h"
+#include "structs/enemy.h"
 
 #include "vu0.h"
 extern u8 D_L22_001D66B0_00343338[8];
@@ -17,7 +18,7 @@ extern s32 rand_below_us(s32);
 extern u8 *D_L22_001E9858_00343338[];
 extern vu0_v4 D_L22_001E9860_00343338[];
 extern void projectile_l22_impact_burst_us(vu0_v4 *, s32, s32);
-extern u8 *moby_damage_record_us(s32);
+extern struct DamageRecord *moby_damage_record_us(s32);
 extern void vec_set_length_us(void *, void *, f32);
 extern f32 vec3_dot_us(void *, void *);
 extern f32 fast_asin_us(f32);
@@ -48,7 +49,7 @@ void homing_projectile_update_us(struct Moby *p) {
     struct Moby *t;
     struct Moby *h;
     void *o;
-    u8 *r;
+    struct DamageRecord *r;
     f32 a;
     f32 k;
     f32 sz;

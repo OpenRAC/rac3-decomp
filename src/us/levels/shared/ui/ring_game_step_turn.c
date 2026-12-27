@@ -8,23 +8,21 @@
 /* localdecomp:start func_L03_003AB770 */
 
 typedef struct A_003AB770 {
-    struct Moby *unk_00;
-    u8 pad4[0x14];
-    s32 sound;
-    s32 moby;
-    u8 pad20[0x48 - 0x20];
-    f32 angle;
-    u8 pad4C[0x150 - 0x4C];
-    f32 angle2;
-    u8 pad154[0x1D0 - 0x154];
-    f32 angle3;
+    /* 0x00 */ struct Moby *unk_00;
+    /* 0x04 */ u8 pad4[0x14];
+    /* 0x18 */ s32 sound;
+    /* 0x1C */ s32 moby;
+    /* 0x20 */ u8 pad20[0x48 - 0x20];
+    /* 0x48 */ f32 angle;
+    /* 0x4C */ u8 unk_4C[0xA4];
+    /* 0xF0 */ u8 unk_F0[0x60];
+    /* 0x150 */ f32 angle2;
+    /* 0x154 */ u8 unk_154[0x1C];
+    /* 0x170 */ u8 unk_170[0x60];
+    /* 0x1D0 */ f32 angle3;
 } A_003AB770;
 
 
-typedef struct O_003AB770 {
-    u8 pad0[0x68];
-    A_003AB770 *unk_68;
-} O_003AB770;
 
 extern u8 sound_slots_base_us[];
 extern f32 D_001DE608_sda;
@@ -38,8 +36,8 @@ extern s32 moby_play_sound_us(s32, s32, void *);
 /* Steps a two-joint opening or closing motion by direction (cases 0 to 3): plays a sound if none is
  * playing, advances the joint angle and rotation through `angle_add_degrees`, and returns 1 and plays
  * a final sound when the target angle is reached. */
-s32 ring_game_step_turn_us(O_003AB770 *o) {
-    A_003AB770 *a = o->unk_68;
+s32 ring_game_step_turn_us(struct Moby *o) {
+    A_003AB770 *a = o->pvar;
     RingTurnState *c = a->unk_00->pvar;
 
     switch (c->state) {
@@ -49,9 +47,9 @@ s32 ring_game_step_turn_us(O_003AB770 *o) {
         }
         a->angle = angle_add_degrees(a->angle, 10.0f) ;
         a->angle2 = angle_add_us(0.0f, a->angle * 0.017453292f);
-        joint_layer_drive(a->moby, (u8 *)a + 0xF0, 0, 2.0f, 2.0f);
+        joint_layer_drive(a->moby, a->unk_F0, 0, 2.0f, 2.0f);
         a->angle3 = angle_add_us(0.0f, a->angle * 0.017453292f);
-        joint_layer_drive(a->moby, (u8 *)a + 0x170, 1, 2.0f, 2.0f);
+        joint_layer_drive(a->moby, a->unk_170, 1, 2.0f, 2.0f);
         c->angle = angle_add_degrees(c->angle, -D_001DE608_sda);
         break;
     case 1:
@@ -60,9 +58,9 @@ s32 ring_game_step_turn_us(O_003AB770 *o) {
         }
         a->angle = angle_add_degrees(a->angle, -10.0f) ;
         a->angle2 = angle_add_us(0.0f, a->angle * 0.017453292f);
-        joint_layer_drive(a->moby, (u8 *)a + 0xF0, 0, 2.0f, 2.0f);
+        joint_layer_drive(a->moby, a->unk_F0, 0, 2.0f, 2.0f);
         a->angle3 = angle_add_us(0.0f, a->angle * 0.017453292f);
-        joint_layer_drive(a->moby, (u8 *)a + 0x170, 1, 2.0f, 2.0f);
+        joint_layer_drive(a->moby, a->unk_170, 1, 2.0f, 2.0f);
         c->angle = angle_add_degrees(c->angle, D_001DE608_sda);
         break;
     case 2:
@@ -71,9 +69,9 @@ s32 ring_game_step_turn_us(O_003AB770 *o) {
         }
         a->angle = angle_add_degrees(a->angle, 20.0f) ;
         a->angle2 = angle_add_us(0.0f, a->angle * 0.017453292f);
-        joint_layer_drive(a->moby, (u8 *)a + 0xF0, 0, 2.0f, 2.0f);
+        joint_layer_drive(a->moby, a->unk_F0, 0, 2.0f, 2.0f);
         a->angle3 = angle_add_us(0.0f, a->angle * 0.017453292f);
-        joint_layer_drive(a->moby, (u8 *)a + 0x170, 1, 2.0f, 2.0f);
+        joint_layer_drive(a->moby, a->unk_170, 1, 2.0f, 2.0f);
         c->angle = angle_add_degrees(c->angle, -D_001DE608_sda * 2.0f);
         break;
     case 3:
@@ -82,16 +80,16 @@ s32 ring_game_step_turn_us(O_003AB770 *o) {
         }
         a->angle = angle_add_degrees(a->angle, -20.0f) ;
         a->angle2 = angle_add_us(0.0f, a->angle * 0.017453292f);
-        joint_layer_drive(a->moby, (u8 *)a + 0xF0, 0, 2.0f, 2.0f);
+        joint_layer_drive(a->moby, a->unk_F0, 0, 2.0f, 2.0f);
         a->angle3 = angle_add_us(0.0f, a->angle * 0.017453292f);
-        joint_layer_drive(a->moby, (u8 *)a + 0x170, 1, 2.0f, 2.0f);
+        joint_layer_drive(a->moby, a->unk_170, 1, 2.0f, 2.0f);
         c->angle = angle_add_degrees(c->angle, D_001DE608_sda * 2.0f);
         break;
     default:
         break;
     }
     a->unk_00->rotation.x = angle_add_us(0.0f, c->angle * 0.017453292f);
-    mat3_from_euler_vu0_us((u8 *)a->unk_00 + 0xC0, (u8 *)a->unk_00 + 0xF0);
+    mat3_from_euler_vu0_us(a->unk_00->matrix, &a->unk_00->rotation);
     if (c->angle == c->unk_00) {
         c->state = 4;
         moby_play_sound_us(2, 0, o);

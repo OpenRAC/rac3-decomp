@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern s32 mp_steer_reaction_direction(void *, f32 *, f32 *, f32, f32, f32);
@@ -7,11 +8,6 @@ extern s32 mp_steer_reaction_direction(void *, f32 *, f32 *, f32, f32, f32);
 LINKER_REMNANT("asm/mp_core/remnants", func_0029C020);
 /* localdecomp:start mp_steer_reaction_direction */
 #include "vu0.h"
-/* Port of frontbin's `steer_reaction_direction`. */
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 position;
-} SearchOrigin;
 typedef struct {
     /* 0x00 */ u8 unk_00[0x46];
     /* 0x46 */ u8 modelType;
@@ -38,7 +34,7 @@ extern void func_002803B0(void *, void *, f32);
  * for any search hits, even if none qualify, or 0 for no hits.
  */
 s32 mp_steer_reaction_direction(void *source, f32 *out, f32 *direction, f32 radius, f32 angleLimit, f32 unused) {
-    SearchOrigin *moby = source;
+    struct Moby *moby = source;
     f32 offset[4] __attribute__((aligned(16)));
     f32 center[4] __attribute__((aligned(16)));
     f32 headings[16];

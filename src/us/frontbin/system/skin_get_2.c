@@ -191,7 +191,7 @@ void frontend_run_boot_us(void) {
     gadget_buffers_init();
     base = D_U_00227600.texts + 0x400000;
     disc_read_start((s32)base, disc_toc_us.unk_688 + disc_toc_us.base_64C, disc_toc_us.unk_68C);
-    buf = (u8 *)base + 0x200000;
+    buf = base->unk_200000;
     gfx_set_fill_color(0, 0, 0);
     gfx_put_draw_env();
     queue_clear_packet(0);

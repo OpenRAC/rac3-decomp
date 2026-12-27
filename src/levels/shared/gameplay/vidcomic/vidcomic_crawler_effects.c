@@ -7,6 +7,7 @@
 #include "names/variants/levels/shared/gameplay/vidcomic/vidcomic_crawler_effects.h"
 #include "pvars/shared_gameplay.h"
 #include "structs/moby.h"
+#include "structs/particle.h"
 
 /* declared by functions of L30_003468C8.c, which this file was cut from */
 extern void vidcomic_ball_damage(struct Moby *, void *, int, int, int, int, f32, f32);
@@ -63,7 +64,7 @@ extern f32 lerp(f32, f32, f32);
 extern f32 cycle_phase_curve(s32, s32, s32, f32, f32, f32);
 extern void vec_jitter_disc_xz(void *, f32);
 extern void particle_emitter_update(void *, void *);
-extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
 
 extern f32 crawler_phase_steps[] __attribute__((section(".sdata"))); __asm__(".extern D_L30_001DD150, 8");
 extern s32 crawler_burst_count; __asm__(".extern D_L30_001DD0A0, 4");
@@ -114,7 +115,7 @@ void vidcomic_crawler_spawn_debris(struct Moby *moby) {
     f32 f;
     f32 g;
     f32 h;
-    u8 *particle;
+    struct Particle *particle;
     vu0_v4 position __attribute__((aligned(16)));
     vu0_v4 velocity __attribute__((aligned(16)));
 
@@ -147,14 +148,14 @@ void vidcomic_crawler_spawn_debris(struct Moby *moby) {
         particle = particle_spawn_spinning_sprite(&position, &velocity, life, spin, color, D_L30_001DD07C, g, g / crawler_burst_size_divisor, h, 0);
         if (particle != 0) {
             if (rand_int(0, 2) == 0) {
-                particle[2] = crawler_particle_texture_table[crawler_burst_texture_a.idx][crawler_burst_texture_a.off];
+                particle->texture = crawler_particle_texture_table[crawler_burst_texture_a.idx][crawler_burst_texture_a.off];
             } else {
-                particle[2] = crawler_particle_texture_table[crawler_burst_texture_b.idx][crawler_burst_texture_b.off];
+                particle->texture = crawler_particle_texture_table[crawler_burst_texture_b.idx][crawler_burst_texture_b.off];
             }
             if (rand_int(0, crawler_burst_blend_odds) == 0) {
-                particle[3] = 0x44;
+                particle->blend = 0x44;
             } else {
-                particle[3] = 0x48;
+                particle->blend = 0x48;
             }
         }
     }

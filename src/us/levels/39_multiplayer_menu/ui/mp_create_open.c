@@ -3,30 +3,12 @@
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 #include "structs/globals_ui.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_00697960 */
-typedef struct CreateWidgetMethods {
-    u8 pad0[0x24];
-    void (*fn24)(void *, s32);
-    u8 pad28[0x40 - 0x28];
-    void (*fn40)(void *, s32);
-    void (*fn44)(void *, s32, f32, f32);
-    u8 pad48[0x4C - 0x48];
-    void (*fn4C)(void *, s32, s32);
-    u8 pad50[0x60 - 0x50];
-    void (*fn60)(void *, s32);
-    u8 pad64[0xA8 - 0x64];
-    void (*fnA8)(void *, s32);
-    u8 padAC[0xB8 - 0xAC];
-    void (*fnB8)(void *, void *);
-} CreateWidgetMethods;
-typedef struct CreateWidget {
-    u8 pad0[0x60];
-    CreateWidgetMethods *vt;
-} CreateWidget;
 typedef struct CreateScreen {
     u8 pad0[0x110];
-    CreateWidget *objs[14];
+    struct MpWidget *objs[14];
     u8 pad148[0x2A8 - 0x148];
     s32 unk_2A8;
     u8 pad2AC[0x2DC - 0x2AC];
@@ -59,7 +41,7 @@ extern void mp_create_update_map(void *);
 void mp_create_open_us(CreateScreen *menu)
 {
     struct MpDefaultPasswords tbl;
-    CreateWidget *o;
+    struct MpWidget *o;
     s32 v;
     s32 i;
 
@@ -78,33 +60,33 @@ void mp_create_open_us(CreateScreen *menu)
     mp_menu_enter(menu);
     mp_menu_select_item_us(menu, 0, 0);
     o = menu->objs[7];
-    o->vt->fnA8(o, menu->unk_2DC);
+    o->vtable->set_value(o, menu->unk_2DC);
     o = menu->objs[8];
-    o->vt->fn60(o, 0);
+    o->vtable->set_on(o, 0);
     mp_sprintf_us(menu->buf, (u8 *)text_get_us(0x1423), 14, mp_default_game_name_format_us);
     o = menu->objs[0];
-    o->vt->fnB8(o, menu->buf);
+    o->vtable->set_text(o, menu->buf);
     tbl = mp_default_passwords_us;
     v = tbl.entries[color_pulse_blend_us(0, 15, 16, 1, 0, 0)];
     if (menu->unk_2A8 != 4) {
         o = menu->objs[9];
-        o->vt->fn24(o, v);
+        o->vtable->set_name(o, v);
     }
     o = menu->objs[9];
-    o->vt->fn44(o, 1, 0.358900011f, 0.0f);
+    o->vtable->set_shrink_to_fit(o, 1, 0.358900011f, 0.0f);
     o = menu->objs[0];
-    o->vt->fn44(o, 1, 1.0f, 0.0f);
+    o->vtable->set_shrink_to_fit(o, 1, 1.0f, 0.0f);
     o = menu->objs[1];
-    o->vt->fn44(o, 1, 0.25f, 0.0f);
+    o->vtable->set_shrink_to_fit(o, 1, 0.25f, 0.0f);
     o = menu->objs[12];
-    o->vt->fn4C(o, 0x8000, 1);
+    o->vtable->set_flags(o, 0x8000, 1);
     o = menu->objs[13];
-    o->vt->fn4C(o, 0x8000, 1);
+    o->vtable->set_flags(o, 0x8000, 1);
     for (i = 0; i < 12; i++) {
         o = menu->objs[i];
-        o->vt->fn40(o, 1);
+        o->vtable->set_font_mode(o, 1);
         o = menu->objs[i];
-        o->vt->fn4C(o, 0x40, 1);
+        o->vtable->set_flags(o, 0x40, 1);
     }
     mp_create_restore_us(menu);
     mp_create_update_map(menu);

@@ -430,7 +430,7 @@ void laser_emitter_trace(struct Moby *moby, struct LaserRegisterGadgetHitsVars *
                 redirect = 1;
             } else {
                 other = receiver->parent->pvar;
-                if (vec_distance_squared((u8 *)other + 0x2C0, cuboid_table + (other->unk_13C << 7) + 0x30) < 0.25f) {
+                if (vec_distance_squared(&other->unk_2C0, cuboid_table + (other->unk_13C << 7) + 0x30) < 0.25f) {
                     redirect = 1;
                 }
             }

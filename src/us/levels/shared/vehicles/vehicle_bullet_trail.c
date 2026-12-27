@@ -3,6 +3,7 @@
 #include "names/us/levels/level_09.h"
 #include "names/us/levels/shared.h"
 #include "structs/shared_vehicles_records.h"
+#include "structs/particle.h"
 
 #include "vu0.h"
 #include "vu0.h"
@@ -27,10 +28,10 @@ extern u8 hero_gravity_down_us[];
 extern void vec_scale_us(void *, void *, f32);
 extern s32 rand_int_us(s32, s32);
 extern s32 random_next_us(void);
-extern struct VehicleBulletTrailRecord *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 rand_below_us(s32);
 extern void vec_jitter_us(f32 *, f32);
-extern struct VehicleBulletTrailRecord *particle_spawn_fire_puff_us(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
+extern struct Particle *particle_spawn_fire_puff_us(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
 /* Leaves a trail behind the bullet: ten glowing sprites spaced along this frame's path, blue or
    orange at random, and one fire puff. */
 void vehicle_bullet_trail_us(struct Moby *m, vu0_v4 *pa, vu0_v4 *pb) {
@@ -59,7 +60,7 @@ void vehicle_bullet_trail_us(struct Moby *m, vu0_v4 *pa, vu0_v4 *pb) {
         s32 r;
         s32 size;
         s32 color;
-        struct VehicleBulletTrailRecord *p;
+        struct Particle *p;
         u8 v;
         struct WeaponRow *e;
         struct WeaponRow *e2;
@@ -81,16 +82,16 @@ void vehicle_bullet_trail_us(struct Moby *m, vu0_v4 *pa, vu0_v4 *pb) {
         vec_add_ab(&c, &c, &d);
         if (p != 0) {
             if (rand_below_us(2))
-                p->unk_02 = particle_texture_lists_tyhrranosis_us[0x184 / 4][4];
+                p->texture = particle_texture_lists_tyhrranosis_us[0x184 / 4][4];
             else
-                p->unk_02 = particle_texture_lists_tyhrranosis_us[0x184 / 4][5];
-            p->unk_03 = (size == 0x40) ? 0x48 : 0x44;
+                p->texture = particle_texture_lists_tyhrranosis_us[0x184 / 4][5];
+            p->blend = (size == 0x40) ? 0x48 : 0x44;
         }
     }
     {
         s32 color;
         s32 x;
-        struct VehicleBulletTrailRecord *p;
+        struct Particle *p;
         vec_scale_us(&v60, vel, -0.033333335071802139f);
         color = 0x7F80DFFF;
         vec_jitter_us(&v60.x, 0.10000000894069672f);
@@ -99,8 +100,8 @@ void vehicle_bullet_trail_us(struct Moby *m, vu0_v4 *pa, vu0_v4 *pb) {
         x = rand_int_us(10, 20);
         p = particle_spawn_fire_puff_us(&m->position, &v60, color, 0xFF, x, 0, -1, -1, 0, 94500.0f);
         if (p != 0) {
-            p->unk_2C = 0.0016666667070239782f;
-            p->unk_02 = *D_L09_0022016C[0];
+            p->data.fire_puff.velocity.w = 0.0016666667070239782f;
+            p->texture = *D_L09_0022016C[0];
         }
     }
 }

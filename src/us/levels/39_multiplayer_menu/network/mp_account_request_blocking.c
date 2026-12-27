@@ -6,11 +6,13 @@
 
 /* localdecomp:start func_L39_006CA3F8 */
 typedef struct {
-    s16 unk_00;
-    u8 pad02[0x26];
-    s32 unk_28;
-    s32 unk_2C;
-    u8 pad30[0x20];
+    /* 0x00 */ s16 unk_00;
+    /* 0x02 */ u8 unk_02[0x13];
+    /* 0x15 */ u8 unk_15[0x11];
+    /* 0x26 */ u8 unk_26[0x2];
+    /* 0x28 */ s32 unk_28;
+    /* 0x2C */ s32 unk_2C;
+    /* 0x30 */ u8 pad30[0x20];
 } Loc;
 typedef struct {
     u8 pad00[0x2E];
@@ -50,8 +52,8 @@ s32 mp_account_request_blocking_us(S_006CA3F8 *arg0, void *entry, void *local) {
         return 0;
     }
     loc.unk_00 = mp_account_message_id_us[0];
-    mp_strcpy_us((u8 *)&loc + 0x15, *(s32 *)&g->connection);
-    text_to_utf8_n((u8 *)&loc + 0x26, local, 0x20);
+    mp_strcpy_us(loc.unk_15, *(s32 *)&g->connection);
+    text_to_utf8_n(loc.unk_26, local, 0x20);
     arg0->unk_2E = 1;
     g->pending = 1;
     r = 1;

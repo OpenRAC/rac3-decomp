@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/levels/data_39.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
@@ -149,7 +150,7 @@ extern void draw_callback2_add(void *, void *);
 extern void moby_remove(void *);
 extern s32 moby_make_guber(void *, s32, s32);
 extern f32 rand_angle_mp(void);
-extern NodeDamageRecord *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern void message_show(s32, s32, s32);
 extern s32 timer_tick(void *);
 extern struct MpHero *hero_local_get(s32);
@@ -213,7 +214,7 @@ void mp_node_update(struct Moby *moby) {
         pvars->unk_24 = 0;
     } else if (moby->state == 1) {
         s16 *member;
-        NodeDamageRecord *damage_record;
+        struct DamageRecord *damage_record;
         mp_score_table.tbl->unk_108[pvars->node_index] = 0;
         if (((struct MpMatchSettings *)mp_match_settings_ptr)->options.base_defenses != 0) {
             for (member = moby_group_table[pvars->structure_group];
@@ -223,14 +224,14 @@ void mp_node_update(struct Moby *moby) {
                 if (o == 0) break;
                 damage_record = moby_damage_record(o);
                 if (damage_record != 0) {
-                    mp_score_table.tbl->unk_108[pvars->node_index] += damage_record->unk_04;
+                    mp_score_table.tbl->unk_108[pvars->node_index] += damage_record->max_health;
                 }
             }
         }
         if (pvars->core_index >= 0) {
             damage_record = moby_damage_record(mp_moby_instances_0053DC78 + (pvars->core_index << 8));
             if (damage_record != 0) {
-                mp_score_table.tbl->unk_108[pvars->node_index] += damage_record->unk_04;
+                mp_score_table.tbl->unk_108[pvars->node_index] += damage_record->max_health;
             }
         }
         mp_score_table.tbl->unk_148[pvars->node_index] = mp_score_table.tbl->unk_108[pvars->node_index];
@@ -238,8 +239,8 @@ void mp_node_update(struct Moby *moby) {
         moby->state = 2;
     } else if (moby->state == 2) {
         s16 *member;
-        NodeDamageRecord *damage_record;
-        f32 *health;
+        struct DamageRecord *damage_record;
+        struct DamageRecord *health;
         u8 *warning_timer;
         s32 went_critical;
         mp_score_table.tbl->unk_148[pvars->node_index] = 0;
@@ -250,16 +251,16 @@ void mp_node_update(struct Moby *moby) {
                  member++) {
                 u8 *o = (u8 *)mp_moby_instances + (member[0] & 0x7FFF) * 256;
                 if (o == 0) break;
-                health = (f32 *)moby_damage_record(o);
+                health = moby_damage_record(o);
                 if (health != 0) {
-                    mp_score_table.tbl->unk_148[pvars->node_index] += *health;
+                    mp_score_table.tbl->unk_148[pvars->node_index] += health->health;
                 }
             }
         }
         if (pvars->core_index >= 0) {
-            health = (f32 *)moby_damage_record(mp_moby_instances_0053DC78 + (pvars->core_index << 8));
+            health = moby_damage_record(mp_moby_instances_0053DC78 + (pvars->core_index << 8));
             if (health != 0) {
-                mp_score_table.tbl->unk_148[pvars->node_index] += *health;
+                mp_score_table.tbl->unk_148[pvars->node_index] += health->health;
             }
         }
         timer_tick(warning_timer);

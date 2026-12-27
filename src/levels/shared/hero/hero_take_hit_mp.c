@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/levels/data_39.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
@@ -27,7 +28,7 @@ extern s32 D_001D5A18_sda;
 extern s32 D_001DA8E0_sda;
 extern struct DamageQueueEntries damage_queue_entries[];
 extern void hero_clear_attacker_mp(struct MpHero *);
-extern TakeHitAmountView *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern s32 guber_event_find(void *, s32, s32);
 extern void *guber_event_new(void *, s32, s32, s32);
 extern void guber_event_write(void *, void *, s32);
@@ -41,7 +42,7 @@ extern void hero_play_sound_mp(void *, s32, s32);
 extern void hero_shape_knockback_mp(void *, void *, s32, f32, f32);
 extern void moby_hit_flash_start_front(s32, void *);
 struct Ret_00628428;
-extern struct Ret_00628428 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 
 /* Reads a protected 32-bit value: gathers its bytes from the pool column the handle selects and
    unmasks them with the handle's address. An unused handle reads as 0. */
@@ -195,7 +196,7 @@ s32 hero_take_hit_mp(struct MpHero *ratchet, s32 apply) {
     TakeHitMoby *source_moby;
     s32 hit_flag_8;
     s32 extra_damage;
-    TakeHitDamageRecord *damage_record;
+    struct DamageRecord *damage_record;
     s32 not_ours;
     s32 open;
     TakeHitMoby *attacker;
@@ -236,8 +237,8 @@ s32 hero_take_hit_mp(struct MpHero *ratchet, s32 apply) {
     if (hit_flag_8 == 0) {
         if (source_moby == 0 || (source_moby->oclass != 0x1099 && (source_moby->oclass != 0x18AB || ratchet->unk_24D0 != 10))) {
             if ((DecU_00626D38(ratchet->state_type) ^ 7) == 0 || Dec16_00626D38(ratchet->unk_311) != 0) {
-                TakeHitAmountView *h = damage_queue_get((void *)ratchet->body_moby, 1, 1);
-                if (h != 0 && ratchet->unk_24D4 < (s32)h->unk_2C) {
+                struct MobyHit *h = damage_queue_get((void *)ratchet->body_moby, 1, 1);
+                if (h != 0 && ratchet->unk_24D4 < (s32)h->damage) {
                     extra_damage = ratchet->unk_24D4;
                 }
                 if (extra_damage == 0) {
@@ -251,13 +252,13 @@ s32 hero_take_hit_mp(struct MpHero *ratchet, s32 apply) {
         return 0;
     }
 
-    damage_record = (TakeHitDamageRecord *)moby_damage_record((void *)ratchet->body_moby);
-    if (damage_record != 0 && (damage_record->unk_0E == 2 || damage_record->unk_0E == 4)) {
+    damage_record = moby_damage_record((void *)ratchet->body_moby);
+    if (damage_record != 0 && (damage_record->life_state == 2 || damage_record->life_state == 4)) {
         if (IsLocal_00626D38(ratchet) &&
             (ratchet->vehicle_mode == 0 ||
              (ratchet->vehicle_mode == 5 && (u8 *)ratchet->vehicle != 0 &&
               ((struct CameraVehicle *)ratchet->vehicle)->unk_2FC == 2))) {
-            if (damage_record->unk_0E == 2) {
+            if (damage_record->life_state == 2) {
                 if (guber_event_find(ratchet, 5, 0) == 0) {
                     void *x = guber_event_new(ratchet, 5, 0, 0);
                     if ((u8 *)ratchet->unk_2460 != 0) {
@@ -289,7 +290,7 @@ s32 hero_take_hit_mp(struct MpHero *ratchet, s32 apply) {
                 }
             }
         }
-        damage_record->unk_0E = 1;
+        damage_record->life_state = 1;
         return 0;
     }
 
@@ -367,9 +368,9 @@ s32 hero_take_hit_mp(struct MpHero *ratchet, s32 apply) {
             ((TakeHitMoby *)ratchet->body_moby)->mode_flags &= 0x7FFF;
         }
         if ((DecU_00626D38(&ratchet->state) ^ 0x8F) == 0 && !(hit->flags & 8)) {
-            TakeHitAmountView *h = damage_queue_get((void *)ratchet->body_moby, 1, 0);
+            struct MobyHit *h = damage_queue_get((void *)ratchet->body_moby, 1, 0);
             if (h != 0) {
-                hero_take_damage_mp(ratchet, (s32)h->unk_2C);
+                hero_take_damage_mp(ratchet, (s32)h->damage);
                 rumble_start_id(0x12, (s32)ratchet->pad);
             }
             if ((u8)EqF_00626D38(ratchet->health, 0.0f)) {
@@ -386,12 +387,12 @@ s32 hero_take_hit_mp(struct MpHero *ratchet, s32 apply) {
             ((TakeHitHeroVtable *)ratchet->vtable)->unk_34(ratchet, 0x8E, 1, 0, 1);
             ratchet->timer_320 = 0xA7;
         } else {
-            TakeHitAmountView *h = damage_queue_get((void *)ratchet->body_moby, 1, 1);
-            if (!((ratchet->unk_24D0 == 2 && (h == 0 || (s32)h->unk_2C < 2)) ||
+            struct MobyHit *h = damage_queue_get((void *)ratchet->body_moby, 1, 1);
+            if (!((ratchet->unk_24D0 == 2 && (h == 0 || (s32)h->damage < 2)) ||
                   (!IsLocal_00626D38(ratchet) && open != 0 && (DecU_00626D38(&ratchet->state) ^ 0x7D) == 0))) {
                 ((TakeHitHeroVtable *)ratchet->vtable)->unk_34(ratchet, 0x16, 1, 0, 1);
             } else {
-                hero_take_damage_mp(ratchet, (s32)h->unk_2C);
+                hero_take_damage_mp(ratchet, (s32)h->damage);
                 no_knockback = 1;
                 rumble_start_id(0x12, (s32)ratchet->pad);
                 ((TakeHitMoby *)ratchet->body_moby)->hit = 0xFF;

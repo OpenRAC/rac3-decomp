@@ -6,6 +6,7 @@
 #include "structs/moby.h"
 #include "structs/globals_weapons.h"
 #include "structs/hero_types.h"
+#include "structs/particle.h"
 /* localdecomp:start func_L01_003A6168 */
 #include "vu0.h"
 extern struct ParticleTypeTextures particle_type_textures_us[];
@@ -20,12 +21,12 @@ void n60_muzzle_flames_us(struct Moby *obj) {
     extern void vec_scale_us(void *, void *, f32);
     extern f32 rand_range_signed_us(f32, f32);
     extern s32 rand_below_us(s32);
-    extern u8 *particle_spawn_flame(void *, u8 *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_flame(void *, u8 *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
     GatlingVec4 pos, delta, step, jitter;
     struct N60Vars *vars = obj->pvar;
     f32 size, spread;
     s32 i, spin;
-    u8 *p;
+    struct Particle *p;
     if (D_L01_001DE3A0_003A6168) {
         pos.q = *(vu0_q *)&vars->pos;
     }
@@ -49,7 +50,7 @@ void n60_muzzle_flames_us(struct Moby *obj) {
         p = particle_spawn_flame(&pos, zero_vector_us_l01, 4, 0x203080, spin, 16, 16,
                              262500.0f, 262500.0f, 0.0f, 1);
         if (p) {
-            p[2] = *particle_type_textures_us[0].texture;
+            p->texture = *particle_type_textures_us[0].texture;
         }
         vec_add_ab(&pos, &pos, &step);
     }

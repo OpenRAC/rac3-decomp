@@ -87,7 +87,7 @@ void vidcomic_enemy_wait_update_us(struct Moby *obj) {
         }
     } else if (c->state == 2) {
         t = D_001DE9A0_sda * (c->unk_5C - 0.25f);
-        a = vec_angle_xz((u8 *)c + 0x20);
+        a = vec_angle_xz(c->pad20);
         a = angle_add_us(-a, -1.5707964f);
         angle_approach(&obj->rotation.y, a, &c->goal_x, 0, t * D_001DE998_sda, t * D_001DE99C_sda, t * D_001DE9A4_sda);
         angle_approach(&obj->rotation.z, D_001DE8E8_sda, &c->goal2_x, 0, t * D_001DE998_sda, t * D_001DE99C_sda, t * D_001DE9A4_sda);

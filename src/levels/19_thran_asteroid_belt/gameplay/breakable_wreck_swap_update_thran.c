@@ -15,7 +15,7 @@ extern s32 enemy_take_hit_from_pvars(struct Moby *, s32, s32, s32);
 extern void vec_set_length(void *, void *, f32);
 extern void crate_debris_spawn(void *, s32, void *, s32, s32, s32, s32, s32, s32, s32,
                           f32, f32, f32, f32, f32, f32, f32, f32);
-extern struct BreakableWreckSwapRecord *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern void moby_update_bounds(struct BreakableWreckSwapRecord *);
 extern void moby_remove(struct Moby *);
 
@@ -25,7 +25,7 @@ extern void moby_remove(struct Moby *);
    and removes itself. */
 void breakable_wreck_swap_update_thran(struct Moby *moby) {
     struct BreakableWreckSwapUpdateThranVars *pvars = moby->pvar;
-    struct BreakableWreckSwapRecord *wreck;
+    struct Moby *wreck;
     vu0_v4 axis;
     vu0_v4 *axis_ptr;
 
@@ -50,14 +50,14 @@ void breakable_wreck_swap_update_thran(struct Moby *moby) {
         wreck = moby_spawn(0x1DF4, 0x80);
         wreck->position = moby->position;
         wreck->rotation = moby->rotation;
-        wreck->unk_C0 = moby->matrix[0];
-        wreck->unk_D0 = moby->matrix[1];
-        wreck->unk_E0 = moby->matrix[2];
+        wreck->matrix[0] = moby->matrix[0];
+        wreck->matrix[1] = moby->matrix[1];
+        wreck->matrix[2] = moby->matrix[2];
         wreck->update_dist = moby->update_dist;
         wreck->draw_dist = moby->draw_dist;
-        wreck->unk_34 &= 0xFFFE;
-        wreck->unk_31 = 1;
-        wreck->unk_98 = ((BreakableWreckSwapRecordUnk24 *)wreck->unk_24)->unk_10;
+        wreck->mode_flags &= 0xFFFE;
+        wreck->in_view = 1;
+        wreck->collision = ((BreakableWreckSwapRecordUnk24 *)wreck->pclass)->unk_10;
         moby_update_bounds(wreck);
         moby_remove(moby);
     }

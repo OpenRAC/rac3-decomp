@@ -107,8 +107,8 @@ void arc_weapon_update_us(struct Moby *o) {
             s.unk_10 = o;
             hero_us.anim_rate = 0.0f;
             set_vector_length_xy_us(&s, &s, 1.0f);
-            ((f32 *)&s)[2] = 1.0f;
-            ((f32 *)&s)[3] = 5627.9248f;
+            ((vu0_v4 *) &s)->z = 1.0f;
+            ((vu0_v4 *) &s)->w = 5627.9248f;
             s.unk_19 = 2;
             s.unk_1A = *(u16 *)&o->oclass;
             s.unk_18 = 3;

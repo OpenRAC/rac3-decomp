@@ -96,46 +96,6 @@ struct HeroUpdateStateRecord3 {
     /* 0x43 */ u8 unk_43;
 };
 
-/* Used by impact_burst_spawn. */
-struct ImpactBurstSmoke {
-    /* 0x00 */ u8 unk_00[3];
-    /* 0x03 */ u8 unk_03;
-    /* 0x04 */ u8 unk_04[5];
-    /* 0x09 */ u8 unk_09;
-    /* 0x0A */ s16 unk_0A;
-};
-
-/* Used by impact_burst_spawn. */
-struct ImpactBurstSmokeData {
-    /* 0x00 */ u8 unk_00[4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u8 unk_08[2];
-    /* 0x0A */ u8 unk_0A;
-    /* 0x0B */ u8 unk_0B;
-    /* 0x0C */ u8 unk_0C[0x10];
-    /* 0x1C */ f32 unk_1C;
-};
-
-/* Used by impact_burst_spawn_alt. */
-struct ImpactBurstSpawnSmoke {
-    /* 0x00 */ u8 unk_00[3];
-    /* 0x03 */ u8 unk_03;
-    /* 0x04 */ u8 unk_04[5];
-    /* 0x09 */ u8 unk_09;
-    /* 0x0A */ s16 unk_0A;
-};
-
-/* Used by impact_burst_spawn_alt. */
-struct ImpactBurstSpawnSmokeData {
-    /* 0x00 */ u8 unk_00[4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u8 unk_08[2];
-    /* 0x0A */ u8 unk_0A;
-    /* 0x0B */ u8 unk_0B;
-    /* 0x0C */ u8 unk_0C[0x10];
-    /* 0x1C */ f32 unk_1C;
-};
-
 /* Used by launched_enemy_move_us. */
 struct LaunchedEnemyRecord {
     /* 0x000 */ u8 unk_00[0x9c];
@@ -239,13 +199,6 @@ struct LaserL19BeamTraceB68 {
     /* 0x12C */ void *unk_12C;
     /* 0x130 */ u8 unk_130[0xc];
     /* 0x13C */ s32 cuboid;
-};
-
-/* Used by laser_l19_beam_trace. */
-struct LaserL19BeamTraceRecord {
-    /* 0x00 */ u8 unk_00[0x18];
-    /* 0x18 */ void *unk_18;
-    /* 0x1C */ s16 unk_1C;
 };
 
 /* Used by launched_enemy_update. */

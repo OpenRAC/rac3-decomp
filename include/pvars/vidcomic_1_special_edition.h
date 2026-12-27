@@ -41,6 +41,9 @@ struct VidcomicBossBodyVars {
     /* 0x78 */ s32 unk_78;
     /* 0x7C */ s32 unk_7C;
     /* 0x80 */ s32 unk_80;
+    /* 0x84 */ u8 unk_84[0x8];
+    /* 0x8C */ u8 unk_8C[0x30];
+    /* 0xBC */ u8 unk_BC[0x10];
 };
 
 /* Used by vidcomic_body_piece_spawn. */
@@ -152,12 +155,10 @@ struct VidcomicHoloShieldVars {
     /* 0x48 */ s32 unk_48;
     /* 0x4C */ u8 unk_4C[0xc];
     /* 0x58 */ s32 timer;
-};
-
-/* Used by vidcomic_l36_boss_update. */
-struct VidcomicBossL36Vars {
-    /* 0x00 */ u8 unk_00[0xa0];
-    /* 0xA0 */ s32 unk_A0;
+    /* 0x5C */ u8 unk_5C[0x4];
+    /* 0x60 */ u8 unk_60[0x1C0];
+    /* 0x220 */ u8 unk_220[0x70];
+    /* 0x290 */ vu0_v4 unk_290;
 };
 
 /* Used by vidcomic_particle_jet_emit. */

@@ -11,7 +11,7 @@
 
 extern u8 D_001D558C;
 __asm__(".extern D_001D558C, 16");
-extern struct ClassL08_003b1f50Record *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern void moby_colour_pulse(void *, void *, s32, s32, f32);
 extern void vec_set_length(void *, void *, f32);
 extern void moby_follow_parent(void *, void *);
@@ -24,7 +24,7 @@ extern void moby_anim_blend(void *, s32, s32, s32);
    non-zero, spawns a class 0x1BBE moby 3 units behind itself and switches to animation 3. */
 void aquatos_pulsing_prop_update(struct Moby *moby) {
     struct ClassL08_003b1f50Vars *pvars;
-    struct ClassL08_003b1f50Record *spawned;
+    struct Moby *spawned;
     vu0_v4 offset;
 
     pvars = moby->pvar;
@@ -38,11 +38,11 @@ void aquatos_pulsing_prop_update(struct Moby *moby) {
                 spawned = moby_spawn(0x1BBE, 0x80);
                 vec_set_length(&offset, moby->matrix, -3.0f);
                 moby_follow_parent(spawned, moby);
-                vec_add_ba(&spawned->unk_10, &spawned->unk_10, &offset);
+                vec_add_ba(&spawned->position, &spawned->position, &offset);
                 /* The result (yaw plus pi) is discarded, so the new moby keeps the same yaw. */
-                angle_add(spawned->angle, 3.1415927f);
-                mat3_from_euler_vu0(spawned->unk_C0, spawned->unk_F0);
-                spawned->unk_2C = ((ClassL08_003b1f50RecordUnk24 *)spawned->unk_24)->unk_24 * 4.0f;
+                angle_add(spawned->rotation.z, 3.1415927f);
+                mat3_from_euler_vu0(&spawned->matrix[0], &spawned->rotation);
+                spawned->scale = ((ClassL08_003b1f50RecordUnk24 *)spawned->pclass)->unk_24 * 4.0f;
                 if (moby->cur_seq != 3) {
                     moby_anim_blend(moby, 3, 0, 0);
                 }

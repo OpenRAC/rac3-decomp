@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_01.h"
 #include "names/levels/frontbin.h"
@@ -32,11 +33,6 @@ typedef struct FollowerMoby {
     u8 padBC[52];
     vu0_q moby_angles;
 } FollowerMoby;
-typedef struct {
-    u8 pad0[0x2F];
-    u8 infected;
-} TargetDamageRecord;
-
 typedef struct {
     u8 pad0[0x10];
     s16 polygon_count;
@@ -588,15 +584,15 @@ LINKER_REMNANT("asm/levels", func_L01_00456130);
 extern void moby_update_bounds(FollowerMoby *);
 /* Sets the child's +0x30 and +0x32 to 255 and +0x31 to 1 and, with a parent, links it and copies
    the parent's position, angles and lights. */
-void moby_follow_parent(FollowerMoby *child, FollowerMoby *parent) {
+void moby_follow_parent(struct Moby *child, struct Moby *parent) {
     child->update_dist = 255;
     child->draw_dist = 255;
     child->in_view = 1;
     if (parent != 0) {
-        child->parent_moby = parent;
-        child->moby_position = parent->moby_position;
-        child->moby_angles = parent->moby_angles;
-        child->light_bytes = parent->light_bytes;
+        child->parent = parent;
+        *(vu0_q *)&child->position = *(vu0_q *)&parent->position;
+        *(vu0_q *)&child->rotation = *(vu0_q *)&parent->rotation;
+        child->light = parent->light;
         moby_update_bounds(child);
     }
 }
@@ -794,7 +790,7 @@ extern f32 vec_distance_xy(void *a, void *b);
 extern f32 vec_distance(void *a, void *b);
 extern f32 fast_atan2(f32 x, f32 y);
 extern f32 angle_between(f32 a, f32 b);
-extern TargetDamageRecord *moby_damage_record(struct Moby *m);
+extern struct DamageRecord *moby_damage_record(struct Moby *m);
 extern s32 coll_line(void *a, void *b, s32 c, void *m, s32 e);
 
 /* Scores a target for a seeking enemy, lower being better: distance, plus on ordinary levels its
@@ -803,7 +799,7 @@ extern s32 coll_line(void *a, void *b, s32 c, void *m, s32 e);
 f32 enemy_target_score(struct Moby *seeker, struct Moby *target, s32 exclude_hero, s32 avoid_hero, s32 check_line, s32 no_hero_bonus, f32 facing_weight) {
     f32 dist;
     f32 r;
-    TargetDamageRecord *v;
+    struct DamageRecord *v;
 
     r = vec_distance_xy(&seeker->position.x, &target->position.x);
     if (level_custom_gravity != 0) {

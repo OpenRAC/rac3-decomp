@@ -3,6 +3,7 @@
 #include "names/us/levels/level_20.h"
 #include "names/us/levels/shared.h"
 #include "structs/moby.h"
+#include "structs/particle.h"
 
 #include "vu0.h"
 #include "vu0.h"
@@ -42,7 +43,7 @@ extern void vec3_cross_us(void *, void *, void *);
 extern f32 rand_angle_us(void);
 extern s32 timer_tick_short_us(void *);
 extern void rand_direction_us(void *, f32, f32);
-extern u8 *particle_spawn_ray_us(void *, void *, s32, f32);
+extern struct Particle *particle_spawn_ray_us(void *, void *, s32, f32);
 extern void draw_callback_add(void *, void *);
 extern void green_orb_lightning_build_us(struct Moby *);
 extern void green_orb_lightning_update(struct Moby *m);
@@ -71,7 +72,7 @@ void green_orb_update_us(struct Moby *p) {
     s32 i;
     s32 j;
     s32 k;
-    struct FinalBossOrbRecord2 *ray;
+    struct Particle *ray;
 
     v->angle = angle_add_us(v->angle, 0.029088823f);
     v->angle2 = angle_add_us(v->angle2, 0.08726647f);
@@ -126,7 +127,7 @@ void green_orb_update_us(struct Moby *p) {
         vec_set_length_us(&d, &d, 0.012500001f);
         ray = particle_spawn_ray_us(&a, &d, 0xF, 3.0f);
         if (ray != 0) {
-            ray->unk_04 = 0xFF20FF20;
+            ray->color = 0xFF20FF20;
         }
     }
     for (k = 0; k < 1; k++) {
@@ -139,7 +140,7 @@ void green_orb_update_us(struct Moby *p) {
         vec_set_length_us(&d, &d, 0.012500001f);
         ray = particle_spawn_ray_us(&a, &d, 0xF, 1.5f);
         if (ray != 0) {
-            ray->unk_04 = 0x7FFFFFFF;
+            ray->color = 0x7FFFFFFF;
         }
     }
     draw_callback_add(green_orb_warp_draw, p);

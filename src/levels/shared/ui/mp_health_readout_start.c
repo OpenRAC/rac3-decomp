@@ -202,19 +202,19 @@ void mp_health_readout_start(s32 screen) {
     q = &mp_gui_manager;
     if (q->unk_04 != 0) { base = (s32 *)q; } else { base = gui_manager_init(); }
     p = (void *)gui_page_find_element(gui_manager_current_page(base), 0x90003);
-    w = (p != 0 && (*(s32 (**)(void *, s32))((u8 *)(p->unk_08) + 0x10))(p, mp_sprite_type_id) != 0) ? p : 0;
+    w = (p != 0 && (((struct GuiElementMethods *) p->unk_08)->is_kind)(p, mp_sprite_type_id) != 0) ? p : 0;
     w->unk_4A = 0;
     gui_element_set_sprite(0x90004, 0xED1D);
     q = &mp_gui_manager;
     if (q->unk_04 != 0) { base = (s32 *)q; } else { base = (s32 *)gui_manager_init(); }
     p = (void *)gui_page_find_element(gui_manager_current_page(base), 0x90004);
-    w = (p != 0 && (*(s32 (**)(void *, s32))((u8 *)(p->unk_08) + 0x10))(p, mp_sprite_type_id) != 0) ? p : 0;
+    w = (p != 0 && (((struct GuiElementMethods *) p->unk_08)->is_kind)(p, mp_sprite_type_id) != 0) ? p : 0;
     w->unk_4A = 0;
     gui_element_set_sprite(0x90005, 0xED1E);
     q = &mp_gui_manager;
     if (q->unk_04 != 0) { base = (s32 *)q; } else { base = (s32 *)gui_manager_init(); }
     p = (void *)gui_page_find_element(gui_manager_current_page(base), 0x90005);
-    w = (p != 0 && (*(s32 (**)(void *, s32))((u8 *)(p->unk_08) + 0x10))(p, mp_sprite_type_id) != 0) ? p : 0;
+    w = (p != 0 && (((struct GuiElementMethods *) p->unk_08)->is_kind)(p, mp_sprite_type_id) != 0) ? p : 0;
     w->unk_4A = 0;
     gui_container_add(0x90000, 0x90001);
     gui_container_add(0x90000, 0x90002);

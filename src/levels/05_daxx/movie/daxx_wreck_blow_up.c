@@ -7,22 +7,7 @@
 
 /* localdecomp:start func_L05_003DC5B8 */
 
-typedef struct {
-    char pad0[0x24];
-    float unk_24;
-} DaxxWreckBlowUpClassView;
 
-typedef struct {
-    char pad0[0x10];
-    vu0_v4 center;
-    u8 unk_20;
-    char pad1[3];
-    DaxxWreckBlowUpClassView *unk_24;
-    char pad2[4];
-    float unk_2C;
-    char pad3[0x96 - 0x30];
-    u16 unk_96;
-} DaxxWreckBlowUpView;
 
 extern u8 triple_beam_aim_offset_from[8];
 __asm__(".extern D_L05_001D66B0, 16");
@@ -38,7 +23,7 @@ extern s32 explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, 
    0, an explosion above its origin scaled with the moby, and bolts. The last argument is not
    used. */
 void daxx_wreck_blow_up(void *target, s32 piece_mask, s32 wreck_class, f32 unused_height) {
-    DaxxWreckBlowUpView *moby = target;
+    struct Moby *moby = target;
     vu0_v4 center;
     f32 scale;
 
@@ -47,8 +32,8 @@ void daxx_wreck_blow_up(void *target, s32 piece_mask, s32 wreck_class, f32 unuse
     if (wreck_class != 0) {
         moby_spawn_copy(moby, wreck_class);
     }
-    scale = moby->unk_2C / moby->unk_24->unk_24;
-    center = moby->center;
+    scale = moby->scale / moby->pclass->scale;
+    center = moby->position;
     center.z = center.z + scale * 7.5f;
     explosion_spawn(&center, 1, 0xF, 0, 0, 2, 5, 2, scale * 4.0f, 0.0f, 0.0f, 0.0f, 0, 1, 0, 0, 1, 0, 0x1000000, 0, 0x608020, 0x808020, 0x204080, 0x203080, 0, 0, 0x80408020, 0x28001080, 0x808020, 0);
     bolts_drop_level(moby, 1, 0.0f);

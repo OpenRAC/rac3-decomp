@@ -11,6 +11,7 @@
 #include "structs/shared_render_records.h"
 #include "vu0.h"
 #include "structs/gameplay_types.h"
+#include "structs/particle.h"
 
 typedef void (*Fn_33CA98)(u8 *);
 
@@ -402,7 +403,7 @@ void charge_orb_damage_touching(struct Moby *moby) {
     for (entry = moby_list_head; entry != 0; entry = entry->entry) {
         if (entry->unk_20 == 0xFE) return;
         if (entry->unk_20 == 0xFD) return;
-        if (entry != 0 && entry->unk_24 != 0 && ((u8 *)entry->unk_24)[0x46] == 0x13) {
+        if (entry != 0 && entry->unk_24 != 0 && ((struct MobyClass *)entry->unk_24)->kind == 0x13) {
             if (vec_distance(&entry->unk_10, &moby->position) < D_L01_001DD020_0033EE50) {
                 moby_empty_update_2(entry, moby);
             }
@@ -434,7 +435,7 @@ extern f32 rand_angle(void);
 extern void vec_rotate_axis(void *, void *, void *, f32);
 extern s32 rand_below(s32);
 extern void vec_set_length_0033EF90(void *, void *, f32);
-extern u8 *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+extern struct Particle *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
 
 /* Spawns a smoke particle at a random point on a camera-facing circle around the moby, moving
    inward, and one time in three a second still particle just behind the moby from the camera. */
@@ -446,9 +447,9 @@ void charge_orb_spawn_gather_smoke(struct Moby *moby) {
     vu0_v4 velocity;
     s32 spin;
     s32 frames;
-    struct ChargeOrbSpawnGatherSmokeParticle *particle;
-    struct ChargeOrbSpawnStillVars *still_vars;
-    struct ChargeOrbSpawnSmokeVars *smoke_vars;
+    struct Particle *particle;
+    SmokeData *still_vars;
+    SmokeData *smoke_vars;
 
     *(vu0_q *)&radius_vec = 0;
     radius_vec.z = charge_orb_smoke_radius;
@@ -463,23 +464,23 @@ void charge_orb_spawn_gather_smoke(struct Moby *moby) {
     vec_set_length_0033EF90(&velocity, &offset, -(charge_orb_smoke_radius / (f32)frames * 1.2f));
     particle = particle_spawn_smoke(&spawn_pos, 0.5f, 1.0f, 0.99f, charge_orb_gather_smoke_size * 210000.0f, spin, &velocity, charge_orb_gather_smoke_color, 0);
     if (particle != 0) {
-        particle->frames = frames;
-        smoke_vars = (u8 *)particle + 0x20;
-        smoke_vars->unk_04 = 3;
-        smoke_vars->unk_0A = 0x7F;
-        smoke_vars->frames = particle->frames;
+        particle->timer = frames;
+        smoke_vars = &particle->data.smoke;
+        smoke_vars->state = 3;
+        smoke_vars->alpha = 0x7F;
+        smoke_vars->fade_frames = particle->timer;
     }
     if (rand_below(3) == 0) {
         vec_set_length_0033EF90(&to_camera, &to_camera, -0.5f);
         vec_add_ab(&spawn_pos, &moby->position, &to_camera);
         particle = particle_spawn_smoke(&spawn_pos, 0.1f, 1.0f, 0.8f, charge_orb_still_smoke_size * 210000.0f, spin, zero_vector_0033EF90, (charge_orb_still_smoke_color & 0xFFFFFF) | (charge_orb_still_smoke_alpha << 24), 0);
         if (particle != 0) {
-            particle->frames = 50;
-            particle->unk_03 = 0x44;
-            still_vars = (u8 *)particle + 0x20;
-            still_vars->unk_04 = 3;
-            still_vars->unk_0A = charge_orb_still_smoke_alpha;
-            still_vars->life = particle->frames;
+            particle->timer = 50;
+            particle->blend = 0x44;
+            still_vars = &particle->data.smoke;
+            still_vars->state = 3;
+            still_vars->alpha = charge_orb_still_smoke_alpha;
+            still_vars->fade_frames = particle->timer;
         }
     }
 }

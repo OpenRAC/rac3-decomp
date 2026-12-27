@@ -5,6 +5,7 @@
 #include "structs/moby.h"
 #include "common.h"
 #include "vu0.h"
+#include "structs/particle.h"
 extern void arc_burst_spawn_effects_us(struct Moby *);
 
 /* localdecomp:start func_L05_0036A0D0 */
@@ -16,7 +17,7 @@ extern f32 rand_angle_us(void);
 extern void dir_from_angles_us(void *, f32, f32, f32);
 extern f32 rand_range_signed_us(f32, f32);
 extern s32 rand_int_us(s32, s32);
-extern u8 *particle_spawn_glow_us(void *, void *, s32, s32, f32, s32, s32, f32, s32, s32, s32);
+extern struct Particle *particle_spawn_glow_us(void *, void *, s32, s32, f32, s32, s32, f32, s32, s32, s32);
 extern void rand_direction_us(void *, f32, f32);
 extern void vec_set_length_us(void *, void *, f32);
 extern void particle_spawn_ray_us(void *, void *, s32, f32);
@@ -33,7 +34,7 @@ void arc_burst_spawn_effects_us(struct Moby *self) {
     f32 el;
     f32 ang;
     f32 sz;
-    u8 *o;
+    struct Particle *o;
 
     s3 = self->pvar;
     gravity_direction_us(&self->position, &tmp, 1);
@@ -52,9 +53,9 @@ void arc_burst_spawn_effects_us(struct Moby *self) {
         o = particle_spawn_glow_us(&pos, &vel, col, 0x08101010, sz, rand_int_us(20, 35), 1, 0.5f, 1, -1, 1);
         if (o != 0) {
             if (s3->unk_08 != 0) {
-                o[2] = particle_texture_lists_l05_us[0x16C / 4][0];
+                o->texture = particle_texture_lists_l05_us[0x16C / 4][0];
             } else {
-                o[2] = particle_texture_lists_l05_us[0x16C / 4][1];
+                o->texture = particle_texture_lists_l05_us[0x16C / 4][1];
             }
         }
     }

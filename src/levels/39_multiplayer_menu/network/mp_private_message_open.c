@@ -1,28 +1,13 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006B66B8 */
-typedef struct PrivateMessageWidget PrivateMessageWidget;
-typedef struct {
-    u8 pad0[0x1C];
-    void (*setState)(PrivateMessageWidget *, s32, s32);
-    u8 pad20[0x40 - 0x20];
-    void (*setFont)(PrivateMessageWidget *, s32);
-    void (*setTextOffset)(PrivateMessageWidget *, s32, f32, f32);
-    u8 pad48[0x4C - 0x48];
-    void (*setFlags)(PrivateMessageWidget *, s32, s32);
-} PrivateMessageWidgetMethods;
-struct PrivateMessageWidget {
-    s32 kind;
-    s32 state;
-    u8 pad8[0x60 - 0x8];
-    PrivateMessageWidgetMethods *methods;
-};
 typedef struct {
     u8 pad0[0x110];
-    PrivateMessageWidget *heading;
-    PrivateMessageWidget *message;
-    PrivateMessageWidget *buttons[4];
+    struct MpWidget *heading;
+    struct MpWidget *message;
+    struct MpWidget *buttons[4];
 } PrivateMessageHeadingData;
 
 s32 mp_menu_slot_push(s32);
@@ -41,14 +26,14 @@ void mp_private_message_open(PrivateMessageHeadingData *screen) {
     x = 0.44f;
     mp_menu_enter(screen);
     mp_menu_row_bars_set(screen, 0, 1, 0.5f, 0.36f, y, x, 0x332299DE);
-    screen->heading->methods->setState(screen->heading, 1, 0);
-    screen->heading->methods->setFlags(screen->heading, 0x40, 1);
-    screen->heading->methods->setTextOffset(screen->heading, 1, x, y);
-    screen->message->methods->setState(screen->message, 1, 0);
-    screen->message->methods->setFont(screen->message, 1);
+    screen->heading->vtable->on_state_change(screen->heading, 1, 0);
+    screen->heading->vtable->set_flags(screen->heading, 0x40, 1);
+    screen->heading->vtable->set_shrink_to_fit(screen->heading, 1, x, y);
+    screen->message->vtable->on_state_change(screen->message, 1, 0);
+    screen->message->vtable->set_font_mode(screen->message, 1);
     for (i = 0; i < 4; i++) {
-        screen->buttons[i]->methods->setFlags(screen->buttons[i], 0x40, 1);
-        screen->buttons[i]->methods->setTextOffset(screen->buttons[i], 1, 0.18f, 0.0f);
+        screen->buttons[i]->vtable->set_flags(screen->buttons[i], 0x40, 1);
+        screen->buttons[i]->vtable->set_shrink_to_fit(screen->buttons[i], 1, 0.18f, 0.0f);
     }
     if (screen->buttons[1]->state == 3) {
         mp_menu_select_item(screen, 3, 0);

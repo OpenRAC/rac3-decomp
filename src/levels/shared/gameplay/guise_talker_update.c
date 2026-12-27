@@ -49,60 +49,61 @@ typedef struct GuiseTalkerMoby {
 } __attribute__((aligned(16))) GuiseTalkerMoby;
 
 typedef struct GuiseTalkerVarsLocal {
-    u8 pad0[0x3E];
-    u8 unk_3E;
-    u8 pad3F[0x20];
-    u8 unk_5F;
-    u8 pad60[0x1C0];
-    vu0_v4 target_pos;
-    GuiseTalkerMoby *target_moby;
-    s16 unk_234;
-    u8 pad236[0x152];
-    s32 unk_388;
-    u8 pad38C[0x10];
-    s32 unk_39C;
-    u8 pad3A0[0xA0];
-    s32 max_speed;
-    f32 unk_444;
-    f32 unk_448;
-    u8 pad44C[4];
-    s32 unk_450;
-    s32 unk_454;
-    s32 unk_458;
-    s32 unk_45C;
-    s32 unk_460;
-    u8 pad464[4];
-    s32 unk_468;
-    u8 pad46C[4];
-    s32 unk_470;
-    s32 unk_474;
-    u8 pad478[4];
-    GuiseTalkerMoby *unk_47C;
-    s32 unk_480;
-    s32 unk_484;
-    u8 pad488[8];
-    s32 unk_490;
-    s32 unk_494;
-    s32 phrase_index;
-    s32 phrase_frame;
-    s32 unk_4A0;
-    s32 retry_count;
-    s32 unk_4A8;
-    s32 text_id;
-    s32 unk_4B0;
-    s32 unk_4B4;
-    s32 unk_4B8;
-    s32 unk_4BC;
-    s32 phrase_ids[8];
-    u8 pad4E0[8];
-    f32 pos_z;
-    u8 pad4EC[0x24];
-    vu0_v4 unk_510;
-    u8 pad520[8];
-    f32 unk_528;
-    u8 pad52C[8];
-    s32 unk_534;
-    s32 unk_538;
+    /* 0x00 */ u8 pad0[0x3E];
+    /* 0x3E */ u8 unk_3E;
+    /* 0x3F */ u8 pad3F[0x20];
+    /* 0x5F */ u8 unk_5F;
+    /* 0x60 */ u8 unk_60[0x100];
+    /* 0x160 */ u8 unk_160[0xC0];
+    /* 0x220 */ vu0_v4 target_pos;
+    /* 0x230 */ GuiseTalkerMoby *target_moby;
+    /* 0x234 */ s16 unk_234;
+    /* 0x236 */ u8 pad236[0x152];
+    /* 0x388 */ s32 unk_388;
+    /* 0x38C */ u8 pad38C[0x10];
+    /* 0x39C */ s32 unk_39C;
+    /* 0x3A0 */ u8 pad3A0[0xA0];
+    /* 0x440 */ s32 max_speed;
+    /* 0x444 */ f32 unk_444;
+    /* 0x448 */ f32 unk_448;
+    /* 0x44C */ u8 pad44C[4];
+    /* 0x450 */ s32 unk_450;
+    /* 0x454 */ s32 unk_454;
+    /* 0x458 */ s32 unk_458;
+    /* 0x45C */ s32 unk_45C;
+    /* 0x460 */ s32 unk_460;
+    /* 0x464 */ u8 pad464[4];
+    /* 0x468 */ s32 unk_468;
+    /* 0x46C */ u8 pad46C[4];
+    /* 0x470 */ s32 unk_470;
+    /* 0x474 */ s32 unk_474;
+    /* 0x478 */ u8 pad478[4];
+    /* 0x47C */ GuiseTalkerMoby *unk_47C;
+    /* 0x480 */ s32 unk_480;
+    /* 0x484 */ s32 unk_484;
+    /* 0x488 */ u8 pad488[8];
+    /* 0x490 */ s32 unk_490;
+    /* 0x494 */ s32 unk_494;
+    /* 0x498 */ s32 phrase_index;
+    /* 0x49C */ s32 phrase_frame;
+    /* 0x4A0 */ s32 unk_4A0;
+    /* 0x4A4 */ s32 retry_count;
+    /* 0x4A8 */ s32 unk_4A8;
+    /* 0x4AC */ s32 text_id;
+    /* 0x4B0 */ s32 unk_4B0;
+    /* 0x4B4 */ s32 unk_4B4;
+    /* 0x4B8 */ s32 unk_4B8;
+    /* 0x4BC */ s32 unk_4BC;
+    /* 0x4C0 */ s32 phrase_ids[8];
+    /* 0x4E0 */ u8 pad4E0[8];
+    /* 0x4E8 */ f32 pos_z;
+    /* 0x4EC */ u8 pad4EC[0x24];
+    /* 0x510 */ vu0_v4 unk_510;
+    /* 0x520 */ u8 pad520[8];
+    /* 0x528 */ f32 unk_528;
+    /* 0x52C */ u8 pad52C[8];
+    /* 0x534 */ s32 unk_534;
+    /* 0x538 */ s32 unk_538;
 } GuiseTalkerVars;
 
 
@@ -216,7 +217,7 @@ void guise_talker_update(GuiseTalkerMoby *moby) {
         pvars->unk_538 = 1;
     }
     if (pvars->unk_460 == 0 && pvars->unk_234 == 1) {
-        GuiseTalkerMoby *o = hero_moby;
+        struct Moby *o = hero_moby;
         if (o != 0 && (o->oclass == 0x173B || o->oclass == 0x1A4E)) {
             pvars->unk_234 = 0;
         }
@@ -291,7 +292,7 @@ void guise_talker_update(GuiseTalkerMoby *moby) {
         break;
     case 4:
         {
-            s32 r = enemy_knockback_update(moby, (u8 *)pvars + 0x160);
+            s32 r = enemy_knockback_update(moby, pvars->unk_160);
             if (r & 1) {
                 flying_enemy_report_killed_003B3228(moby);
                 death_list_add(moby, 0, put_draw_buffer_large_thunk);

@@ -13,9 +13,10 @@
 #include "structs/enemies_types.h"
 #include "structs/cuboid.h"
 #include "structs/globals_gameplay.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L04_00362CE0 */
-extern u8 *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern void moby_follow_parent(u8 *, struct Moby *);
 extern void moby_set_state(void *, s32, s32);
 extern void moby_anim_blend(void *, s32, s32, s32);
@@ -25,7 +26,7 @@ extern void moby_anim_blend(void *, s32, s32, s32);
 void tyhrranoid_three_eyed_reinstate(struct Moby *moby) {
     struct TyhrranoidThreeEyedVars *pvars = moby->pvar;
     struct MobyClass *moby_class;
-    u8 *gun;
+    struct Moby *gun;
     s32 collision;
     pvars->damage.unk_2E = 0;
     pvars->damage.unk_30 = 0;
@@ -60,8 +61,8 @@ void tyhrranoid_three_eyed_reinstate(struct Moby *moby) {
 /* localdecomp:end func_L04_00362CE0 */
 
 /* localdecomp:start func_L04_00362DF0 */
-extern u8 *moby_damage_record(void *);
-extern struct TyhrranoidThreeEyedTargetInfo *moby_reaction_vars(struct Moby *);
+extern struct DamageRecord *moby_damage_record(void *);
+extern struct HitReaction *moby_reaction_vars(struct Moby *);
 extern s32 enemy_find_target(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 extern void moby_sounds_stop(void *, s32);
 extern s32 sound_slot_active_for_moby(void *, s32);
@@ -78,15 +79,15 @@ typedef struct {
 void tyhrranoid_three_eyed_go_dormant(struct Moby *moby) {
     s32 i;
     TyhrranoidThreeEyedReinstateDamageRecord *damage_record;
-    struct TyhrranoidThreeEyedTargetInfo *target_info;
+    struct HitReaction *target_info;
     moby->unk_7F = 0;
     damage_record = moby_damage_record(moby);
     *(f32 *)damage_record = damage_record->unk_04;
     target_info = moby_reaction_vars(moby);
-    target_info->unk_38 = 0;
-    target_info->unk_07 = 0;
-    target_info->unk_09 = 0;
-    target_info->unk_08 = 0;
+    target_info->flags = 0;
+    target_info->pulse.to[0] = 0;
+    target_info->pulse.to[2] = 0;
+    target_info->pulse.to[1] = 0;
     enemy_find_target(moby, -1, 0, 0, 0, 0, 3, 0, 0, 0, 0.0f, 0.0f, 1.0f);
     moby->collision = 0;
     moby->hit = 0xFF;
@@ -399,11 +400,11 @@ s32 tyhrranoid_three_eyed_wait_for_release(struct Moby *moby) {
     struct TyhrranoidThreeEyedVars *pvars = moby->pvar;
     s32 released = 1;
     s32 blocker_index = pvars->blocker_index;
-    u8 *blocker;
-    u8 *damage_record;
+    struct Moby *blocker;
+    struct DamageRecord *damage_record;
     if (blocker_index != -1) {
         blocker = moby_array + (blocker_index << 8);
-        if (blocker != 0 && blocker[0x20] != 0xFE && blocker[0x20] != 0xFD) {
+        if (blocker != 0 && blocker->state != 0xFE && blocker->state != 0xFD) {
             damage_record = moby_damage_record(blocker);
             if (damage_record == 0 || 0.0f < *(f32 *)damage_record) {
                 released = 0;

@@ -2,6 +2,7 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "structs/crypto_types.h"
+#include "structs/moby_types.h"
 
 
 /* declared by functions of L39_004FCA98.c, which this file was cut from */
@@ -70,7 +71,7 @@ s32 bn_method_call_default(void *object_in, s32 *out_in) {
     s32 *out_ptr = out_in;
     void *object = object_in;
     s32 status;
-    s32 (*make_default)(void) = *(s32 (**)(void))((char *)crypto_get_globals() + 0xC);
+    s32 (*make_default)(void) = ((LibStateRecord *) crypto_get_globals())->unk_0C;
     if (out_ptr == 0) {
         out_ptr = &out_local;
     }

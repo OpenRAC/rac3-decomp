@@ -7,6 +7,8 @@
 #include "vu0.h"
 #include "structs/globals_camera.h"
 #include "structs/camera_types.h"
+#include "structs/moby.h"
+#include "structs/enemy.h"
 extern void camera_set_height(s32, f32, f32);
 extern void camera_look_springs_h(s32, f32, f32);
 
@@ -16,12 +18,14 @@ extern void camera_look_springs_h(s32, f32, f32);
 
 
 typedef struct {
-    u8 pad0[0x12];
-    s16 unk_12;
-    s16 unk_14;
-    s16 unk_16;
-    u8 pad18[0x130 - 0x18];
-    f32 unk_130;
+    /* 0x00 */ u8 pad0[0x12];
+    /* 0x12 */ s16 unk_12;
+    /* 0x14 */ s16 unk_14;
+    /* 0x16 */ s16 unk_16;
+    /* 0x18 */ u8 pad18[0x130 - 0x18];
+    /* 0x130 */ f32 unk_130;
+    /* 0x134 */ u8 unk_134[0xDC];
+    /* 0x210 */ u8 unk_210[0x10];
 } Cam;
 
 typedef struct {
@@ -94,7 +98,7 @@ extern f32 angle_add_us(f32, f32);
 extern f32 angle_between_us(f32, f32);
 extern f32 fast_cos_us(f32);
 extern f32 fast_sin_us(f32);
-extern u8 *moby_damage_record_us(s32);
+extern struct DamageRecord *moby_damage_record_us(s32);
 
 typedef struct {
     /* 0x000 */ u8 pad_00[0x230];
@@ -112,9 +116,9 @@ typedef struct {
 } CameraFollowParamsS210;
 
 
-static __inline__ u8 state_003E6120(u8 *m)
+static __inline__ u8 state_003E6120(struct Moby *m)
 {
-    return m[0x20];
+    return m->state;
 }
 
 /* Chooses the follow camera's targets for this frame from the hero's state and camera volumes:
@@ -128,8 +132,8 @@ void camera_follow_params_us(Obj *a)
     CameraHeroData *st = &ent->ratchet;
     struct CameraFollowParamsRecord *cam = (struct CameraFollowParamsRecord *)a->cam;
     CameraFollowSettingsView *p60 = (CameraFollowSettingsView *)&cam->point;
-    P210 *p210 = (P210 *)((u8 *)cam + 0x210);
-    P260 *p260 = (P260 *)((u8 *)cam + 0x260);
+    P210 *p210 = (P210 *)(cam->unk_210);
+    P260 *p260 = (P260 *)(cam->unk_260);
     s32 flag = 0;
     s32 camvol;
     s32 i;
@@ -167,7 +171,7 @@ void camera_follow_params_us(Obj *a)
                 c20 = (C20 *)(c2 + 0x20);
                 s210 = c2 + 0x210;
                 vec_add_ab(&cam->unk_B0, (u8 *)ent + 0x190, v);
-                vec_sub_ab(&c1->unk_180, (u8 *)a + 0x30, &cam->unk_B0);
+                vec_sub_ab(&c1->unk_180, &a->unk_30, &cam->unk_B0);
                 c1->unk_190 = c1->unk_180;
                 vec_scale_us(v, e1D0, -p60->unk_D0);
                 vec_add_ab(&cam->unk_A0, (u8 *)ent + 0x190, v);
@@ -187,7 +191,7 @@ void camera_follow_params_us(Obj *a)
         }
         camera_no_push_back(player);
         {
-            Q210 *q = (Q210 *)((u8 *)a->cam + 0x210);
+            Q210 *q = (Q210 *)(a->cam->unk_210);
             q->unk_3C = D_L01_001DF6F0 * 0.75f;
             q->unk_44 = D_L01_001DF6EC * 0.75f;
         }
@@ -231,7 +235,7 @@ void camera_follow_params_us(Obj *a)
     if (st->unk_104 == 5 && level_custom_gravity_us == 0) {
         CameraFollowSettingsView *q60;
         flag = 1;
-        q60 = (CameraFollowSettingsView *)((u8 *)a->cam + 0x60);
+        q60 = (CameraFollowSettingsView *)&((struct CameraFollowParamsRecord *) a->cam)->point;
         if (st->unk_12B == 1 && camvol == -1) {
             q60->unk_D0 = 0.25f;
             camera_set_height(player, 1.5f, 0.003f);
@@ -379,8 +383,8 @@ void camera_follow_params_us(Obj *a)
     n = ball_damage_us(pos, 15.0f, 1, st->unk_F0, 0);
     if (n > 0) {
         for (k = 0; k < n; k++) {
-            u8 *o = moby_damage_record_us(ball_touched_mobys_us[k]);
-            if (o != 0 && (f32)o[0xD] != 0.0f) {
+            struct DamageRecord *o = moby_damage_record_us(ball_touched_mobys_us[k]);
+            if (o != 0 && (f32)o->unk_0B[2] != 0.0f) {
                 p260->unk_10 = 1;
                 break;
             }

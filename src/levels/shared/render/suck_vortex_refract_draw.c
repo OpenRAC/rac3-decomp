@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
@@ -23,6 +24,7 @@
 #include "structs/weapon.h"
 #include "structs/render_types.h"
 #include "structs/sound.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L01_00363E68 */
 #include "vu0.h"
@@ -437,7 +439,7 @@ void suck_vortex_update(struct Moby *moby, vu0_v4 *muzzle_pos) {
     extern s32 rand_int(s32, s32);
     extern s32 coll_line(void *, void *, s32, void *, s32);
     extern void draw_callback_add(void *, void *);
-    extern struct SuckVortexParticle *particle_spawn_smoke(void *, f32, f32, f32, s32, f32, void *, u32, s32);
+    extern struct Particle *particle_spawn_smoke(void *, f32, f32, f32, s32, f32, void *, u32, s32);
     extern void particle_free(void *);
     extern void math_lerp_vec4(void *, void *, void *, f32);
     vu0_v4 ring_step;
@@ -600,8 +602,8 @@ void suck_vortex_update(struct Moby *moby, vu0_v4 *muzzle_pos) {
         u32 color;
         s32 spawn_count;
         u32 tint;
-        struct SuckVortexParticle *particle;
-        struct SuckVortexRecord2 *q;
+        struct Particle *particle;
+        SmokeData *q;
 
         upgrade_level = (weapon_table_l01_00364C20 + item_weapon_rows[0x87])->level;
         color = 0x7F7F7F7F;
@@ -626,19 +628,19 @@ void suck_vortex_update(struct Moby *moby, vu0_v4 *muzzle_pos) {
                         particle = particle_spawn_smoke(&d, 0.0f, 1.0f, 1.0f, rand_int(1, 6), size, &e, tint, 0);
                         suck_vortex_bolts_00364C20[bolt].part = particle;
                         if (particle != 0) {
-                            struct SuckVortexRecord *qa;
+                            SmokeData *qa;
                             if (upgrade_level >= 2) {
-                                particle->unk_02 = particle_type_textures_00364C20[0x61][rand_below(3) + 10];
-                                particle->unk_03 = 0x44;
+                                particle->texture = particle_type_textures_00364C20[0x61][rand_below(3) + 10];
+                                particle->blend = 0x44;
                             } else {
-                                particle->unk_02 = particle_type_textures_00364C20[0x61][3];
-                                particle->unk_03 = rand_below(4) ? 0x48 : 0x44;
+                                particle->texture = particle_type_textures_00364C20[0x61][3];
+                                particle->blend = rand_below(4) ? 0x48 : 0x44;
                             }
-                            qa = (u8 *)particle + 0x20;
-                            particle->unk_0A = 200;
-                            qa->unk_0A = 0x2F;
-                            qa->unk_04 = 2;
-                            qa->unk_0B = 200;
+                            qa = &particle->data.smoke;
+                            particle->timer = 200;
+                            qa->alpha = 0x2F;
+                            qa->state = 2;
+                            qa->fade_frames = 200;
                             spawn_count++;
                         }
                         suck_vortex_bolts_00364C20[bolt].fast = 1;
@@ -654,12 +656,12 @@ void suck_vortex_update(struct Moby *moby, vu0_v4 *muzzle_pos) {
                         particle = particle_spawn_smoke(&d, 0.0f, 1.0f, 1.0f, 6, rand_range(90000.0f, 270000.0f), &e, color, 0);
                         suck_vortex_bolts_00364C20[bolt].part = particle;
                         if (particle != 0) {
-                            particle->unk_03 = rand_below(4) ? 0x48 : 0x44;
-                            particle->unk_0A = 200;
-                            q = (u8 *)particle + 0x20;
-                            q->unk_04 = 2;
-                            q->unk_0A = 0x1A;
-                            q->unk_0B = 200;
+                            particle->blend = rand_below(4) ? 0x48 : 0x44;
+                            particle->timer = 200;
+                            q = &particle->data.smoke;
+                            q->state = 2;
+                            q->alpha = 0x1A;
+                            q->fade_frames = 200;
                             spawn_count++;
                         }
                         suck_vortex_bolts_00364C20[bolt].ring = spawn_ring;
@@ -1464,7 +1466,7 @@ extern f32 rand_range_signed_00367780(f32, f32);
 extern void damage_info_fill(void *, void *, s32, f32, void *);
 extern s32 ball_damage(void *, s32, f32, s32, void *);
 extern s32 moby_is_class_500_to_540(void *);
-extern BeamDamageRecord *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern s32 class_sound_play(s32, s32, void *, s32);
 extern s32 timer_tick(void *);
 
@@ -1532,7 +1534,7 @@ void refractor_beam_update(BeamHitMoby *moby) {
                     vu0_v4 push;
                     vu0_v4 damage_center;
                     BeamDamageInfo hit_info;
-                    BeamDamageRecord *damage_record;
+                    struct DamageRecord *damage_record;
                     f32 damage;
                     s32 play_sound;
 
@@ -1563,7 +1565,7 @@ void refractor_beam_update(BeamHitMoby *moby) {
                         } else if (moby_is_class_500_to_540(hit_moby) || (hit_moby->pclass != 0 && hit_moby->pclass->x46 == 0x16)
                                    || (damage_record = moby_damage_record(hit_moby)) == 0) {
                             if (hit_moby == refractor_last_hit_moby_00367780 && frame_counter_00367780 - refractor_last_hit_frame_00367780 <= 0x31) play_sound = 0;
-                        } else if (damage_record->unk_18 == moby && damage_record->unk_1C <= 0x30) {
+                        } else if (damage_record->attacker == moby && damage_record->unk_1C <= 0x30) {
                             play_sound = 0;
                         }
                         if (play_sound) {
@@ -1614,7 +1616,7 @@ void refractor_glow_spawn(struct Moby *moby) {
  extern void vec_scale(vu0_q *,vu0_q *,f32);
  extern f32 rand_range(f32,f32);
  extern s32 colour_lerp(s32,s32,f32);
- extern void particle_spawn_on_moby(void *,void *,u32,s32,s32,f32,f32,s32,s32,s32,f32,s32,s32);
+ extern struct Particle *particle_spawn_on_moby(void *,void *,u32,s32,s32,f32,f32,s32,s32,s32,f32,s32,s32);
  vu0_v4 muzzle;
  vu0_v4 front_point;
  s32 color;
@@ -1988,7 +1990,7 @@ LINKER_REMNANT("asm/levels", func_L01_003693E8);
 #include "vu0.h"
 /* Draw callback for that object: three red glows at its position, fading out between 32 and 40
    units, plus particles that start around it and drift inward. */
-void red_glow_draw(RedGlowMoby *moby) {
+void red_glow_draw(struct Moby *moby) {
     extern f32 vec_distance_squared(void *, void *);
     extern s32 colour_lerp(s32, s32, f32);
     extern f32 rand_angle(void);
@@ -1998,22 +2000,22 @@ void red_glow_draw(RedGlowMoby *moby) {
     extern f32 rand_range_signed(f32, f32);
     extern void rand_direction(void *, f32, f32);
     extern void vec_set_length(void *, void *, f32);
-    extern void particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
     vu0_v4 spawn_point;
     vu0_v4 velocity;
     vu0_q *center;
     f32 distance, fade, scale, glow_size;
     s32 count, life;
     u32 color;
-    distance = vec_distance_squared(camera_transform, &moby->pos);
+    distance = vec_distance_squared(camera_transform, &moby->position);
     if (distance > 1600.0f) return;
     if (distance > 1024.0f) { distance = sqrt_asm(distance) - 32.0f; fade = distance * 0.125f; }
     else fade = 0.0f;
     packet_set_gs_register(0x47, 0x53001);
-    scale = moby->scale / moby->cls->scale / 1.5f * 1.4f;
+    scale = moby->scale / moby->pclass->scale / 1.5f * 1.4f;
     color = colour_lerp(0x7FFF2020, 0x7F000000, fade);
     glow_size = scale * 1.25f;
-    center = &moby->pos;
+    center = &moby->position;
     fx_billboard(center, 0x39, color, 1, glow_size, 0.05f, rand_angle());
     color = colour_lerp(0x4FFF2020, 0x7F000000, fade);
     fx_billboard(center, 0x39, color, 1, glow_size, 0.05f, rand_angle());
@@ -2021,8 +2023,8 @@ void red_glow_draw(RedGlowMoby *moby) {
     fx_billboard(center, 0x31, color, 1, glow_size, 0.05f, rand_angle());
     count = rand_range_signed(2.0f, 5.0f);
     rand_direction(&spawn_point, scale * 0.8f, scale);
-    vec_add_ab(&spawn_point, &spawn_point, &moby->pos);
-    vec_sub_ab(&velocity, &moby->pos, &spawn_point);
+    vec_add_ab(&spawn_point, &spawn_point, &moby->position);
+    vec_sub_ab(&velocity, &moby->position, &spawn_point);
     vec_set_length(&velocity, &velocity, 0.0150000006f);
     color = colour_lerp(0x00FF2020, 0xFF000000, fade);
     life = (rand_int(55, 70) * 5 + 2) / 6;
@@ -2063,12 +2065,12 @@ void infector_update(struct Moby *moby) {
     extern void hero_fire_stop(void);
     extern s32 ammo_get(s32);
     extern s32 rand_int(s32, s32);
-    extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     extern void gravity_up(void *, void *);
     extern f32 rand_range(f32, f32);
     extern void vec_set_length(void *, void *, f32);
     extern s32 random_next(void);
-    extern void particle_spawn_spark(void *, void *, s32, f32, f32);
+    extern struct Particle *particle_spawn_spark(void *, void *, s32, f32, f32);
     struct WeaponRow *weapon_row;
     vu0_q muzzle_pos;
     vu0_q direction;
@@ -2089,8 +2091,8 @@ void infector_update(struct Moby *moby) {
     if (weapon_row->level >= 3) moby->bangles = 7;
     if ((&weapon_table_l01[item_weapon_rows[0x37]])->level == 2) moby->bangles = 3;
     else if ((&weapon_table_l01[item_weapon_rows[0x37]])->level == 1) moby->bangles = 1;
-    if ((&weapon_table_l01[item_weapon_rows[0x37]])->level != 0) ((f32 *)infector_muzzle_offset)[1] = -0.8199999928474426f;
-    else ((f32 *)infector_muzzle_offset)[1] = -0.75f;
+    if ((&weapon_table_l01[item_weapon_rows[0x37]])->level != 0) ((vu0_v4 *) infector_muzzle_offset)->y = -0.8199999928474426f;
+    else ((vu0_v4 *) infector_muzzle_offset)->y = -0.75f;
     timer_tick(pvars);
     if (moby->prev_seq == moby->cur_seq && (moby->anim_flags & 2)) moby_anim_blend_flags(moby, 1, 0, 2, 0);
     if (game_mode_current == 0 && hero.no_firing == 0 &&
@@ -2127,9 +2129,9 @@ void infector_update(struct Moby *moby) {
         }
         gravity_up(&*(vu0_q *)&hero.pos, &direction);
         vec_set_length(&direction, &direction, rand_range(0.004999999888241291f, 0.014999999664723873f));
-        ((f32 *)&muzzle_pos)[0] += rand_range(-0.07500000298023224f, 0.07500000298023224f);
-        ((f32 *)&muzzle_pos)[1] += rand_range(-0.07500000298023224f, 0.07500000298023224f);
-        ((f32 *)&muzzle_pos)[2] += rand_range(-0.07500000298023224f, 0.07500000298023224f);
+        ((vu0_v4 *) &muzzle_pos)->x += rand_range(-0.07500000298023224f, 0.07500000298023224f);
+        ((vu0_v4 *) &muzzle_pos)->y += rand_range(-0.07500000298023224f, 0.07500000298023224f);
+        ((vu0_v4 *) &muzzle_pos)->z += rand_range(-0.07500000298023224f, 0.07500000298023224f);
         if (random_next() % 12 == 0) particle_spawn_spark(&muzzle_pos, &direction, 0x4005A182, -1.0f, 0.0f);
     }
 }
@@ -2144,7 +2146,7 @@ void infector_splash_gas(vu0_v4 *center) {
     extern f32 fast_cos(f32);
     extern f32 fast_sin(f32);
     extern s32 rand_int(s32, s32);
-    extern u8 *particle_spawn_gas_cloud(void *, s32, s32, f32, f32, s32);
+    extern struct Particle *particle_spawn_gas_cloud(void *, s32, s32, f32, f32, s32);
     vu0_v4 point;
     s32 i;
     f32 angle, radius, size, b;

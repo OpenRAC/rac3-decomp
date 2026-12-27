@@ -50,7 +50,7 @@ extern f32 fast_atan2(f32, f32);
 extern f32 angle_add(f32, f32);
 extern f32 angle_between(f32, f32);
 extern s32 moby_play_sound(s32, s32, void *);
-extern void *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern void moby_point_position(void *, s32, void *);
 extern void moby_anim_blend(void *, s32, s32, s32);
 extern f32 raycast_down_height_front(void *, s32, s32, f32);
@@ -888,7 +888,7 @@ s32 tyhrranoid_two_eyed_init(void *arg) {
     }
     level = level_current;
     if ((level == 1 || level == 0x60) && skip_gun == 0) {
-        void *gun = moby_spawn(0x1AA2, 0x80);
+        struct Moby *gun = moby_spawn(0x1AA2, 0x80);
         pvars->unk_360 = gun;
         moby_follow_parent(gun, moby);
         pvars->unk_240 = pvars->unk_360;

@@ -75,7 +75,7 @@ void explosion_effect_draw(struct Moby *moby) {
         return;
     }
     sphere = *(vu0_q *)&moby->position;
-    ((f32 *)&sphere)[3] = 2.0f;
+    ((vu0_v4 *) &sphere)->w = 2.0f;
     if (sphere_frustum_classify(&sphere, 100.0f) == -1) {
         return;
     }
@@ -322,9 +322,9 @@ void dread_blast_column_draw_l01(struct Moby *moby) {
             quad.m[j].x *= fast_cos(quad.m[j].z) + 2.0f;
             quad.m[j].y *= fast_cos(quad.m[j].z) + 2.0f;
             vec_rotate_by_matrix(&quad.m[j], &quad.m[j], moby->matrix);
-            quad.m[j].x += ((f32 *)&*(vu0_q *)&moby->position)[0];
-            quad.m[j].y += ((f32 *)&*(vu0_q *)&moby->position)[1];
-            quad.m[j].z += ((f32 *)&*(vu0_q *)&moby->position)[2];
+            quad.m[j].x += ((vu0_v4 *) &*(vu0_q *)&moby->position)->x;
+            quad.m[j].y += ((vu0_v4 *) &*(vu0_q *)&moby->position)->y;
+            quad.m[j].z += ((vu0_v4 *) &*(vu0_q *)&moby->position)->z;
             vec_add_ba(&center, &center, &quad.m[j]);
         }
         vec_scale(&center, &center, 0.25f);
@@ -423,9 +423,9 @@ void dread_blast_ball_draw_l01(struct Moby *moby) {
             quad.m[j].z += quad_ease_out(t / 1.5f) * 1.5f * pvars->unk_10 * 0.00825f;
             quad.m[j].z += pvars->unk_10 * 0.15f;
             vec_rotate_by_matrix(&quad.m[j], &quad.m[j], moby->matrix);
-            quad.m[j].x += ((f32 *)&*(vu0_q *)&moby->position)[0];
-            quad.m[j].y += ((f32 *)&*(vu0_q *)&moby->position)[1];
-            quad.m[j].z += ((f32 *)&*(vu0_q *)&moby->position)[2];
+            quad.m[j].x += ((vu0_v4 *) &*(vu0_q *)&moby->position)->x;
+            quad.m[j].y += ((vu0_v4 *) &*(vu0_q *)&moby->position)->y;
+            quad.m[j].z += ((vu0_v4 *) &*(vu0_q *)&moby->position)->z;
             vec_add_ba(&center, &center, &quad.m[j]);
         }
         vec_scale(&center, &center, 0.25f);

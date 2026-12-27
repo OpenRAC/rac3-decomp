@@ -96,7 +96,7 @@ void homing_rocket_explosion_update_us(struct Moby *m, struct HomingRocketVars *
             p1 = (struct HomingRocketExplosionRecord2 *)particle_spawn_smoke_us(&a, 0.0f, 1.0f, 1.01f, 551250.0f, sign, &b, homing_rocket_smoke_colour_us, 0);
             if (p1 != 0) {
                 s32 n = rand_int_us(0x28, 0x46);
-                struct HomingRocketExplosionRecord *q = (u8 *)p1 + 0x20;
+                struct HomingRocketExplosionRecord *q = p1->unk_20;
                 p1->unk_09 = 0x44;
                 p1->unk_0A = n;
                 q->unk_04 = 3;

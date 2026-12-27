@@ -25,7 +25,7 @@ extern f32 challenge_health_scales_us[];
 extern s32 challenge_mode_active(void);
 extern void fill_words_us(void *, s32, s32);
 extern void moby_follow_parent(void *, void *);
-extern u8 *moby_spawn_us(s32, s32);
+extern struct Moby *moby_spawn_us(s32, s32);
 extern void moby_update_bounds_us(void *);
 
 /* Sets up a Galactic Ranger from its spawner: collision, tuning values, health (from the
@@ -119,7 +119,7 @@ s32 galactic_ranger_init_us(struct Moby *self, struct Moby *other) {
     s0->home_rot = self->rotation;
     fill_words_us(&s0->layer, 0, 0x80);
     if (s0->torso == 0) {
-        u8 *p = moby_spawn_us(0x19C1, 0x80);
+        struct Moby *p = moby_spawn_us(0x19C1, 0x80);
         *(s32 *)&s0->torso = (s32)p;
         moby_follow_parent(p, self);
     }

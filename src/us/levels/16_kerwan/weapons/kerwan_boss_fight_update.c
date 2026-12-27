@@ -164,9 +164,9 @@ void kerwan_boss_fight_update_us(struct Moby *o) {
             }
         }
         if ((f32 *)(void *)p->target != 0) {
-            ((f32 *)p->target)[2] = D_L16_001DF698;
-            ((f32 *)p->target)[1] = D_L16_001DF6A0;
-            ((f32 *)p->target)[0] = D_L16_001DF69C;
+            ((vu0_v4 *) p->target)->z = D_L16_001DF698;
+            ((vu0_v4 *) p->target)->y = D_L16_001DF6A0;
+            ((vu0_v4 *) p->target)->x = D_L16_001DF69C;
             func_L16_00400938(0, p->target);
         }
         hero_us.pickup_instant = 1;
@@ -207,10 +207,10 @@ void kerwan_boss_fight_update_us(struct Moby *o) {
         q = D_L16_0021D460_003E7710[p->moby_group_index2];
         while ((p->moby_group_index2 & 0xFF) != 0xFF && p->moby_group_index2 <= D_001E0198_sda_003E7710 && q != 0 &&
                (q[-1] >= 0 || q == D_L16_0021D460_003E7710[p->moby_group_index2])) {
-            KerwanFightMoby *n = (KerwanFightMoby *)(D_L16_001E015C_003E7710 + ((*(u16 *)q & 0x7FFF) << 8));
+            struct Moby *n = (struct Moby *)(D_L16_001E015C_003E7710 + ((*(u16 *)q & 0x7FFF) << 8));
             if (n == 0) break;
-            n->unk_34 = (n->unk_34 | 0x41) & 0xEFFF;
-            n->unk_98 = 0;
+            n->mode_flags = (n->mode_flags | 0x41) & 0xEFFF;
+            n->collision = 0;
             moby_sounds_stop(n, 1);
             q++;
         }

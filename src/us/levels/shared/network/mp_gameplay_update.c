@@ -33,7 +33,7 @@ extern s32 frame_update_is_skipped(void);
 extern struct MpHero *hero_local_get_us(s32);
 extern void mp_screen_fade_set(s32, s32);
 extern void quick_select_hold_update_mp(s32);
-extern s32 fast_subtract_rotations_cf(void *);
+extern s32 timer_tick_byte(void *);
 extern void mp_menu_open(s32);
 extern void mp_request_slots_update(void);
 extern s32 mission_controller_get(void);
@@ -95,7 +95,7 @@ void mp_gameplay_update_us(void) {
             o->unk_2519 = 15;
         }
         quick_select_hold_update_mp(i);
-        if (o->unk_2518 != 0 && fast_subtract_rotations_cf(&o->unk_2519) == 2) {
+        if (o->unk_2518 != 0 && timer_tick_byte(&o->unk_2519) == 2) {
             mp_menu_open(i);
         }
     }

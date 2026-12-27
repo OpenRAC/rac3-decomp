@@ -39,9 +39,9 @@ struct MpHero {
     /* 0x0130 */ vu0_v4 push;
     /* 0x0140 */ vu0_v4 outside_push; /* What pushes him: other players, vehicles, blasts */
     /* 0x0150 */ vu0_v4 resolved_velocity; /* What he moved in this frame, after collision, without the platform */
-    /* 0x0160 */ vu0_v4 unk_160;
-    /* 0x0170 */ u8 unk_170[0x10];
-    /* 0x0180 */ vu0_v4 unk_180;
+    /* 0x0160 */ vu0_v4 vertical_velocity;
+    /* 0x0170 */ vu0_v4 level_velocity;
+    /* 0x0180 */ vu0_v4 carried; /* What the platform carry moved him this frame after collision */
     /* 0x0190 */ vu0_v4 momentum; /* Velocity he had when the state began */
     /* 0x01A0 */ f32 full_speed;
     /* 0x01A4 */ f32 flat_speed;
@@ -70,30 +70,31 @@ struct MpHero {
     /* 0x0216 */ u8 wall_hit; /* A wall stops him */
     /* 0x0217 */ u8 unk_217[0x19];
     /* 0x0230 */ vu0_v4 ground_normal; /* Normal of the ground under him */
-    /* 0x0240 */ u8 unk_240[0x10];
+    /* 0x0240 */ vu0_v4 water_surface_normal;
     /* 0x0250 */ vu0_v4 gravity_dir;
     /* 0x0260 */ vu0_v4 ground_point; /* Where the ground probe hit */
-    /* 0x0270 */ u8 unk_270[0x20];
-    /* 0x0290 */ f32 unk_290;
-    /* 0x0294 */ f32 unk_294;
-    /* 0x0298 */ f32 unk_298;
-    /* 0x029C */ f32 unk_29C;
-    /* 0x02A0 */ f32 unk_2A0;
-    /* 0x02A4 */ f32 unk_2A4;
+    /* 0x0270 */ vu0_v4 last_ground; /* Ground point last stood on; the flip looks for ground near its z */
+    /* 0x0280 */ vu0_v4 gravity_dir_override;
+    /* 0x0290 */ f32 foot_height_left; /* Height of the ground under each foot */
+    /* 0x0294 */ f32 foot_height_right;
+    /* 0x0298 */ f32 foot_pitch_left;
+    /* 0x029C */ f32 foot_pitch_right;
+    /* 0x02A0 */ f32 foot_roll_left;
+    /* 0x02A4 */ f32 foot_roll_right;
     /* 0x02A8 */ f32 ground_z; /* ground_point.z */
     /* 0x02AC */ f32 ground_distance;
     /* 0x02B0 */ f32 ground_slope; /* Ground's angle from the horizontal, radians */
     /* 0x02B4 */ f32 ground_pitch; /* Slope along his facing */
-    /* 0x02B8 */ u8 unk_2B8[4];
+    /* 0x02B8 */ f32 ground_roll; /* Slope across it */
     /* 0x02BC */ f32 move_yaw2;
-    /* 0x02C0 */ f32 ground_z_2C0;
-    /* 0x02C4 */ f32 ground_z_2C4;
-    /* 0x02C8 */ s32 unk_2C8;
+    /* 0x02C0 */ f32 water_height; /* Water surface height under him (ground probe) */
+    /* 0x02C4 */ f32 quicksand_height; /* Quicksand's surface height, kept apart from water's */
+    /* 0x02C8 */ s32 in_water_frames; /* Frames below the water surface */
     /* 0x02CC */ s32 unk_2CC;
-    /* 0x02D0 */ s32 unk_2D0;
-    /* 0x02D4 */ s32 unk_2D4;
+    /* 0x02D0 */ s32 ground_frames; /* Frames on the ground (0 in the air); crouch and early flip need it */
+    /* 0x02D4 */ s32 ground_spring_velocity; /* A float; kept as a word */
     /* 0x02D8 */ s16 magnet_mode; /* Not 0 while the Gravity Boots hold him */
-    /* 0x02DA */ s16 unk_2DA;
+    /* 0x02DA */ s16 on_no_walk_moby; /* He stands on a crate, or a moby that is no floor */
     /* 0x02DC */ s16 frames_off_ground;
     /* 0x02DE */ s16 air_frames; /* Frames off the ground, 0 standing */
     /* 0x02E0 */ s32 unk_2E0;
@@ -206,7 +207,7 @@ struct MpHero {
     /* 0x056C */ u8 unk_56C[0xa4];
     /* 0x0610 */ f32 anim_speed;
     /* 0x0614 */ f32 anim_key_rate; /* 1 / current keyframe's ticks (0.5); 1 / blend ticks during a blend */
-    /* 0x0618 */ s32 anim_flags; /* Animation flags: & 2 probably the sequence's end */
+    /* 0x0618 */ s32 anim_flags; /* Animation flags: & 2 on the frame the sequence wraps */
     /* 0x061C */ s32 anim_changing; /* The old animation still blends into the new one */
     /* 0x0620 */ s32 anim_blend_curve; /* Row of hero_anim_blend_curves */
     /* 0x0624 */ s32 anim_blend_step; /* Next entry of that row */
@@ -302,7 +303,7 @@ struct MpHero {
     /* 0x1040 */ vu0_v4 attack_dir; /* attack_target_yaw as a vector */
     /* 0x1050 */ vu0_v4 unk_1050;
     /* 0x1060 */ u8 unk_1060[4];
-    /* 0x1064 */ s32 unk_1064;
+    /* 0x1064 */ s32 melee_target; /* Moby the wrench goes for */
     /* 0x1068 */ s32 heading_locked; /* He keeps attack_target_yaw during a hit */
     /* 0x106C */ f32 attack_target_yaw;
     /* 0x1070 */ f32 pushback_yaw; /* The way a hit throws him */
@@ -337,12 +338,12 @@ struct MpHero {
     /* 0x11E4 */ u8 unk_11E4[0x1c];
     /* 0x1200 */ f32 look_cam_pitch; /* Pitch, positive looks down; lock-strafe gun arm follows it */
     /* 0x1204 */ u8 unk_1204[0x28];
-    /* 0x122C */ s32 unk_122C;
+    /* 0x122C */ s32 look_cam_target; /* The free-look camera's target */
     /* 0x1230 */ u8 unk_1230[0x20];
     /* 0x1250 */ f32 look_cam_weight; /* Target weight, 1 for a ray hit, else */
     /* 0x1254 */ f32 look_cam_limit_down; /* Pitch limit down */
     /* 0x1258 */ f32 look_cam_limit_up; /* Pitch limit up */
-    /* 0x125C */ u8 unk_125C[4];
+    /* 0x125C */ struct Moby *look_cam_hero_moby; /* The hero's moby (hero struct + 0x161C), inside the free-look block */
     /* 0x1260 */ vu0_v4 look_cam_offset; /* Offset in the camera's axes, (-6, 0, 0) lock-strafe */
     /* 0x1270 */ vu0_v4 unk_1270;
     /* 0x1280 */ u16 look_cam_flags; /* Flags; bit 0 the look in third person (both sticks, d-pad) */
@@ -355,12 +356,13 @@ struct MpHero {
     /* 0x12B0 */ vu0_v4 look_cam_aim_pos; /* The point the free look aims at (30 u ray hit or end) */
     /* 0x12C0 */ f32 look_cam_range; /* Range, 30 */
     /* 0x12C4 */ f32 look_cam_offset_len; /* Lock-strafe camera's current distance behind the eye */
-    /* 0x12C8 */ u8 unk_12C8[4];
+    /* 0x12C8 */ f32 look_cam_offset_len_spd; /* Its speed */
     /* 0x12CC */ s32 unk_12CC;
     /* 0x12D0 */ void *unk_12D0;
     /* 0x12D4 */ u8 unk_12D4[4];
     /* 0x12D8 */ s32 unk_12D8;
-    /* 0x12DC */ u8 unk_12DC[0x2c];
+    /* 0x12DC */ u8 unk_12DC[0x28];
+    /* 0x1304 */ f32 scale;
     /* 0x1308 */ s32 unk_1308;
     /* 0x130C */ s32 unk_130C;
     /* 0x1310 */ s32 look_cam_mode; /* 0 follow, 1 lock-strafe, 2 first person */
@@ -395,22 +397,25 @@ struct MpHero {
     /* 0x1400 */ u8 unk_1400[4];
     /* 0x1404 */ u8 unk_1404[0xc];
     /* 0x1410 */ vu0_v4 run_dir;
-    /* 0x1420 */ u8 unk_1420[8];
+    /* 0x1420 */ u8 unk_1420[0x4];
+    /* 0x1424 */ f32 last_slope;
     /* 0x1428 */ f32 run_yaw;
-    /* 0x142C */ u8 unk_142C;
+    /* 0x142C */ u8 run_turning; /* Starts to run from standing and still turns */
     /* 0x142D */ u8 unk_142D[1];
-    /* 0x142E */ u8 unk_142E;
+    /* 0x142E */ u8 run_start_blending; /* The first steps still blend in */
     /* 0x142F */ u8 skid; /* Skid flag of the walk state */
     /* 0x1430 */ s32 release_flag; /* Walk's release flag: never set with a gun */
     /* 0x1434 */ u8 unk_1434[0xc];
     /* 0x1440 */ s32 velocity_keys_start_frame;
     /* 0x1444 */ s32 velocity_keys_end_frame;
     /* 0x1448 */ f32 keyed_move_target_frame;
-    /* 0x144C */ u8 unk_144C[4];
+    /* 0x144C */ f32 keyed_apex_anim_frame;
     /* 0x1450 */ s32 keyed_anim_target_frame;
-    /* 0x1454 */ u8 unk_1454[4];
+    /* 0x1454 */ struct Moby *velocity_keys; /* Keys that drive the velocity during a set move */
     /* 0x1458 */ s32 velocity_key; /* Current key, -1 before the first */
-    /* 0x145C */ u8 unk_145C[8];
+    /* 0x145C */ u8 unk_145C[0x4];
+    /* 0x1460 */ u8 key_velocity;
+    /* 0x1461 */ u8 unk_1461[0x3];
     /* 0x1464 */ f32 speed_target2;
     /* 0x1468 */ f32 jump_apex_gravity; /* Gravity after the apex: jump_gravity * 1.17 for a standing jump */
     /* 0x146C */ u8 unk_146C[4];
@@ -421,7 +426,7 @@ struct MpHero {
     /* 0x14A4 */ f32 jump_air_turn_cap; /* Turn-rate cap in the air */
     /* 0x14A8 */ f32 boost_jump_speed;
     /* 0x14AC */ u8 landed_frames; /* Counts up from 1 once a jump lands */
-    /* 0x14AD */ u8 unk_14AD;
+    /* 0x14AD */ u8 velocity_keys_active; /* velocity_keys drive him now */
     /* 0x14AE */ u8 past_jump_apex; /* Set once the vertical speed drops below 0.001 after push-off */
     /* 0x14AF */ u8 unk_14AF;
     /* 0x14B0 */ f32 jump_max_fall; /* Fall speed cap per frame (1.0000001, i.e. 50 units/s) */
@@ -451,8 +456,17 @@ struct MpHero {
     /* 0x1524 */ f32 jump_anim_retime_scale; /* hero_anim_rate_to_frame's factor: 0.5 (keyframe = 2 frames) */
     /* 0x1528 */ s16 jump_up_frames; /* Frames X can extend the jump (14 for a standing jump on PAL) */
     /* 0x152A */ s16 jump_max_frames; /* A longer jump is ended */
-    /* 0x152C */ u8 unk_152C[4];
-    /* 0x1530 */ vu0_v4 gravity_1530;
+    /* 0x152C */ s16 foot_smoke_timer;
+    /* 0x152E */ s16 foot_spark_timer;
+    /* 0x1530 */ f32 air_gravity; /* Gravity per frame: 0.01188 for a standing jump */
+    /* 0x1534 */ s16 jump_blocked_ahead; /* A wall ahead stops the jump */
+    /* 0x1536 */ s16 glide_min_frames; /* A jump becomes a glide only after this many frames */
+    /* 0x1538 */ s16 strafe_flag_wade2;
+    /* 0x153A */ s16 fall_delay_frames; /* A jump does not become a fall before this frame */
+    /* 0x153C */ u8 jump_allows_items; /* Items can be used during this jump */
+    /* 0x153D */ u8 is_strafe_flip; /* Moves as the strafe flip */
+    /* 0x153E */ u8 can_chain_flip; /* Set entering standing, run, long, heli jumps */
+    /* 0x153F */ u8 can_double_jump; /* The second jump is still free */
     /* 0x1540 */ vu0_v4 ledge_hang; /* The hang point (hero_detect_ledge's result) */
     /* 0x1550 */ vu0_v4 ledge_lip; /* The lip point */
     /* 0x1560 */ u8 unk_1560[4];
@@ -524,8 +538,8 @@ struct MpHero {
     /* 0x1A0C */ u8 tilt_disabled; /* He is not drawn */
     /* 0x1A0D */ u8 unk_1A0D;
     /* 0x1A0E */ u8 no_hold; /* Set for states 23-27 (ledges): hold layers leave, none starts */
-    /* 0x1A0F */ u8 unk_1A0F;
-    /* 0x1A10 */ u8 unk_1A10;
+    /* 0x1A0F */ u8 anim_done; /* The state may end before its animation */
+    /* 0x1A10 */ u8 fall_fade_pending; /* The screen is black and the level starts again, after any death */
     /* 0x1A11 */ u8 pickup_instant; /* Set: ammo pickups are taken at once */
     /* 0x1A12 */ u8 unk_1A12[1];
     /* 0x1A13 */ u8 unk_1A13;
@@ -551,7 +565,7 @@ struct MpHero {
     /* 0x2340 */ s32 unk_2340;
     /* 0x2344 */ s32 unk_2344;
     /* 0x2348 */ s32 pos_history_next;
-    /* 0x234C */ s32 unk_234C;
+    /* 0x234C */ s32 pos_history_count;
     /* 0x2350 */ s32 item_history_next;
     /* 0x2354 */ s32 unk_2354;
     /* 0x2358 */ u8 unk_2358[0x48];

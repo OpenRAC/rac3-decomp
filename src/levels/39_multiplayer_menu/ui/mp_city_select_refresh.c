@@ -4,6 +4,7 @@
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_city_select_refresh.h"
 #include "structs/multiplayer_menu_records.h"
 #include "structs/globals_network.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006C87E8 */
 typedef struct {
@@ -11,23 +12,9 @@ typedef struct {
     s32 id;
     char name[1];
 } CitySelectData;
-typedef struct CitySelectWidget CitySelectWidget;
-typedef struct {
-    u8 pad0[0x20];
-    void (*changeState)(CitySelectWidget *, s32, s32);
-    u8 pad1[0x6C - 0x24];
-    void (*setChoices)(CitySelectWidget *, s32, char **);
-    u8 pad2[0x88 - 0x70];
-    void (*setSelection)(CitySelectWidget *, s32);
-    s32 (*getSelection)(CitySelectWidget *);
-} CitySelectWidgetMethods;
-struct CitySelectWidget {
-    u8 pad[0x60];
-    CitySelectWidgetMethods *methods;
-};
 typedef struct {
     u8 pad0[0x114];
-    CitySelectWidget *list;
+    struct MpWidget *list;
     u8 pad1[0x2AC - 0x118];
     u8 requestCities;
     u8 pad2[3];
@@ -79,7 +66,7 @@ void mp_city_select_refresh(CitySelectListData *screen)
         screen->count = 50;
     }
     selectedRow = 0;
-    i = screen->list->methods->getSelection(screen->list);
+    i = screen->list->vtable->get_cursor(screen->list);
     selectedId = -1;
     if (i != -1) {
         selectedId = screen->cityIds[i];
@@ -97,12 +84,12 @@ void mp_city_select_refresh(CitySelectListData *screen)
         }
     }
     screen->count = visibleCount;
-    screen->list->methods->setChoices(screen->list, visibleCount, names);
-    screen->list->methods->setSelection(screen->list, selectedRow);
+    screen->list->vtable->set_entries(screen->list, visibleCount, names);
+    screen->list->vtable->set_cursor(screen->list, selectedRow);
     if (screen->count > 0) {
-        screen->list->methods->changeState(screen->list, 3, 0);
+        screen->list->vtable->notify_state(screen->list, 3, 0);
     } else {
-        screen->list->methods->changeState(screen->list, 2, 0);
+        screen->list->vtable->notify_state(screen->list, 2, 0);
     }
     mp_menu_row_bars_set(screen, 0, visibleCount < 8 ? visibleCount : 7, 0x332299DE, mp_city_select_row_x[0], mp_city_select_row_y,
                       mp_city_select_row_step, mp_city_select_row_width);
@@ -110,19 +97,6 @@ void mp_city_select_refresh(CitySelectListData *screen)
 /* localdecomp:end func_L39_006C87E8 */
 
 /* localdecomp:start func_L39_006C89D8 */
-typedef struct CitySelectWidgetMethods8 {
-    u8 pad0[0x20];
-    void (*changeState)(void *, s32, s32);
-    u8 pad24[0x6C - 0x24];
-    void (*setChoices)(void *, s32, void *);
-    u8 pad70[0x88 - 0x70];
-    void (*setSelection)(void *, s32);
-    s32 (*getSelection)(void *);
-} CitySelectWidgetMethods8;
-typedef struct CitySelectWidget9 {
-    u8 pad0[0x60];
-    CitySelectWidgetMethods8 *methods;
-} CitySelectWidget9;
 typedef struct CitySelectEnt {
     u8 pad0[0x18];
     s32 id;
@@ -130,7 +104,7 @@ typedef struct CitySelectEnt {
 } CitySelectEnt;
 typedef struct CitySelectScreen {
     u8 pad0[0x114];
-    CitySelectWidget9 *list;
+    struct MpWidget *list;
     u8 pad118[0x2B0 - 0x118];
     s32 revision;
     s32 count;
@@ -165,7 +139,7 @@ void mp_city_select_filter(CitySelectScreen *screen)
     cities = ((s32 *)mp_lobby_context)[0x78 / 4];
     page = 0;
     if (cities->unk_0D != 0) {
-        page = (CitySelectCachedList *)((u8 *)cities + 0x14);
+        page = (CitySelectCachedList *)(cities->unk_14);
     }
     if (page == 0) {
         return;
@@ -184,7 +158,7 @@ void mp_city_select_filter(CitySelectScreen *screen)
         screen->count = 50;
     }
     selectedRow = 0;
-    oldRow = screen->list->methods->getSelection(screen->list);
+    oldRow = screen->list->vtable->get_cursor(screen->list);
     oldId = -1;
     if (oldRow != -1) {
         oldId = screen->cityIds[oldRow];
@@ -205,12 +179,12 @@ void mp_city_select_filter(CitySelectScreen *screen)
         visibleCount++;
     }
     screen->count = visibleCount;
-    screen->list->methods->setChoices(screen->list, visibleCount, names);
-    screen->list->methods->setSelection(screen->list, selectedRow);
+    screen->list->vtable->set_entries(screen->list, visibleCount, names);
+    screen->list->vtable->set_cursor(screen->list, selectedRow);
     if (screen->count > 0) {
-        screen->list->methods->changeState(screen->list, 3, 0);
+        screen->list->vtable->notify_state(screen->list, 3, 0);
     } else {
-        screen->list->methods->changeState(screen->list, 2, 0);
+        screen->list->vtable->notify_state(screen->list, 2, 0);
     }
     mp_menu_row_bars_set((CitySelectListData *)screen, 0, visibleCount < 8 ? visibleCount : 7, 0x332299DE,
                       mp_city_select_row_x[0], mp_city_select_row_y_sda, mp_city_select_row_step_sda, mp_city_select_row_width);

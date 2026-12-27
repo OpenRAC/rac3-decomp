@@ -5,6 +5,7 @@
 #include "names/levels/single/d_l03_001df99c.h"
 #include "names/variants/levels/03_starship_phoenix/gameplay/challenge_clear_enemies.h"
 #include "structs/moby.h"
+#include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L03_0032EDE0 */
 extern void challenge_remove_group_enemies(struct Moby *, int);
@@ -48,7 +49,7 @@ void challenge_remove_group_enemies(struct Moby *console, int group) {
         enemy = moby_array + ((*entry & 0x7FFF) << 8);
         if (enemy == 0) break;
         if (enemy->state >= 2)
-            challenge_run_enemy_callback(((s32 *)challenge_enemy_record(enemy))[2], enemy);
+            challenge_run_enemy_callback(((ChallengeEnemyRecord *)challenge_enemy_record(enemy))->kill_callback, enemy);
         entry++;
     }
 }

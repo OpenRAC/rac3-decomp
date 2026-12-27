@@ -132,7 +132,7 @@ extern void squad_leader_number_followers(struct Moby *);
 extern void squad_bot_die_effects(struct Moby *);
 extern void net_msg_send_destroy(s32);
 extern void moby_guber_destroy(struct Moby *);
-extern u8 *explosion_spawn(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32,
+extern struct Moby *explosion_spawn(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32,
                               s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void squad_leader_send_release(struct Moby *, s32);
 extern u8 *target_resolve(s32, void *, s32, s32);
@@ -143,10 +143,6 @@ typedef struct {
     /* 0x38 */ u8 *msg;
 } SquadBotSteerToGuber;
 
-typedef struct {
-    /* 0x00 */ u8 pad_00[0xB8];
-    /* 0xB8 */ u8 *moby;
-} SquadBotSteerToExplosion;
 
 
 /* Decodes a value the game keeps scrambled in the player struct: the byte at q selects 8 bytes
@@ -477,14 +473,14 @@ void squad_bot_handle_messages(s32 uid, struct Moby *moby) {
                 squad_leader_number_followers(moby);
             }
         } else if (player != 0 && ((dec_3EEE80(&player->state_type[0]) ^ 0x14) == 0 || (u8)hit31_3EEE80(player) != 0) && moby->state != 0x1C) {
-            SquadBotSteerToExplosion *explosion;
+            struct Moby *explosion;
             squad_bot_die_effects(moby);
             net_msg_send_destroy(uid);
             moby_guber_destroy(moby);
             explosion = explosion_spawn(&moby->position, 0, 5, 5, 5, 10, 10, 3, 1.0f, 0.0f, 0.0f, 2.0f, 0, 1, 0, 0, 0, 0, 0x1010000, 0,
                                   0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
             if (explosion != 0) {
-                explosion->moby = moby;
+                explosion->parent = moby;
             }
             moby_set_state(moby, 0x25, -1);
             moby->collision = 0;

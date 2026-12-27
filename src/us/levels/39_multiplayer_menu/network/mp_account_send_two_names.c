@@ -5,11 +5,12 @@
 
 /* localdecomp:start func_L39_006CA210 */
 typedef struct {
-    u16 unk_00;
-    u8 pad02[0x26];
-    s32 unk_28;
-    u8 unk_2C[0x20];
-    u8 unk_4C[0x20];
+    /* 0x00 */ u16 unk_00;
+    /* 0x02 */ u8 unk_02[0x13];
+    /* 0x15 */ u8 unk_15[0x13];
+    /* 0x28 */ s32 unk_28;
+    /* 0x2C */ u8 unk_2C[0x20];
+    /* 0x4C */ u8 unk_4C[0x20];
 } Loc;
 typedef struct {
     u8 pad00[0x2D];
@@ -54,7 +55,7 @@ s32 mp_account_send_two_names_us(S_006CA210 *connection, void *entry, void *name
         return 0;
     }
     loc.unk_00 = mp_account_message_id_us[0];
-    mp_strcpy_us((u8 *)&loc + 0x15, (s32)g->connection);
+    mp_strcpy_us(loc.unk_15, (s32)g->connection);
     loc.unk_28 = 1;
     text_to_utf8_n(loc.unk_2C, entry, 0x20);
     text_to_utf8_n(loc.unk_4C, name, 0x20);

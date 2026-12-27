@@ -4,6 +4,7 @@
 #include "names/us/levels/shared.h"
 #include "pvars/holostar_studios_clank.h"
 #include "structs/moby.h"
+#include "structs/particle.h"
 
 /*
  * NTSC-U version of `charge_shot_update`, rescaled for 60 Hz: rates x5/6 (1/25.33 -> 1/30, 0.015
@@ -156,7 +157,7 @@ void charge_shot_update(struct Moby *self) {
             v90 = self->position;
             for (j = 3; j >= 0; j--) {
                 s32 g;
-                ChargeShotLight *e;
+                struct Particle *e;
                 ang = fe_func_0038D160(hero_us.pos.x - camera_state_holostar_us.x140, hero_us.pos.y - camera_state_holostar_us.x144);
                 rand_range_signed_us(1.0f, 2.0f);
                 vA0.lane[0] = v90.x + rand_range_us(-0.45f, 0.45f);
@@ -167,7 +168,7 @@ void charge_shot_update(struct Moby *self) {
                 vB0[1] = fast_sin_us(ang) * 0.012500001f;
                 vB0[2] = 0.0f;
                 g = fe_func_00382498(10, 30);
-                e = (ChargeShotLight *)particle_spawn_sprite_us(&vA0.bits, vB0, g, 0x804020, fe_func_00382498(-2, -4), 0x7F, 0, 168000.0f, 105000.0f, 0.00055555557f, 0);
+                e = particle_spawn_sprite_us(&vA0.bits, vB0, g, 0x804020, fe_func_00382498(-2, -4), 0x7F, 0, 168000.0f, 105000.0f, 0.00055555557f, 0);
                 if (e) {
                     ((u8 *)e)[2] = *particle_type_textures_holostar[23];
                 }
@@ -242,7 +243,7 @@ void charge_shot_update(struct Moby *self) {
     {
         f32 f21, f22, sz;
         s32 n;
-        ChargeShotLight *e;
+        struct Particle *e;
         f21 = v->flight_frames * 0.8333334f * 0.5f + 1.3f;
         v->flight_frames = v->flight_frames + 1;
         f22 = f21 + 3.5f;
@@ -294,7 +295,7 @@ void charge_shot_update(struct Moby *self) {
                         vec_jitter_us(&vA0, 0.25f);
                         vA0.lane[2] += 0.10000001f;
                         c = fe_func_00382468(2) ? 0x7FFF7F40 : 0x7FFFDF80;
-                        e = (ChargeShotLight *)particle_spawn_fire_puff_us(((vu0_v4 *)&self->position), &vA0, c, 0xFF0000, fe_func_00382498(10, 20), 0, -1, -1, 0, 315000.0f);
+                        e = particle_spawn_fire_puff_us(((vu0_v4 *)&self->position), &vA0, c, 0xFF0000, fe_func_00382498(10, 20), 0, -1, -1, 0, 315000.0f);
                         if (e) {
                             ((ChargeShotUpdateData *)e)->unk_2C = 0.0016666667f;
                             ((u8 *)e)[2] = *particle_type_textures_holostar[53];

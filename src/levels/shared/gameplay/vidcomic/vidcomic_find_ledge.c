@@ -6,6 +6,7 @@
 #include "structs/hero.h"
 #include "structs/globals_gameplay.h"
 #include "structs/gameplay_types.h"
+#include "structs/enemy.h"
 
 
 extern struct Hero hero;
@@ -31,7 +32,7 @@ extern f32 vec3_dot(void *, void *);
 extern f32 fast_cos(f32);
 extern void vec_rotate_by_matrix(void *, void *, void *);
 extern s32 coll_sphere_push(void *, s32, f32, void *);
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern u8 *moby_moving_collision(u8 *);
 
 
@@ -121,7 +122,7 @@ s32 vidcomic_find_ledge(s8 *start_pos, s8 *rot, s8 *ledge_out) {
         if (found_wall) {
 
             if (coll_result.moby != 0) {
-                VidcomicFindLedgeData *m1;
+                struct DamageRecord *m1;
                 VidcomicFindLedgeDataView *m2;
                 found_wall = 0;
                 m1 = moby_damage_record(coll_result.moby);

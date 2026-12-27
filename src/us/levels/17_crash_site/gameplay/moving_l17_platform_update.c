@@ -4,6 +4,7 @@
 #include "names/us/levels/shared.h"
 #include "pvars/crash_site.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
 
 #include "vu0.h"
 #include "structs/crash_site_records.h"
@@ -32,14 +33,14 @@ extern void moby_record_motion_us(void *, void *, void *, void *);
 /* Per-frame update for a patrolling guard moby: tracks an alert counter from the hero's target
  * state, handles sound and visibility, and switches on its state (home, patrol, react) with
  * animations. */
-void moving_l17_platform_update_us(struct SoldierLink *self) {
-    struct MovingPlatformVars *d = self->unk_68;
+void moving_l17_platform_update_us(struct Moby *self) {
+    struct MovingPlatformVars *d = self->pvar;
     vu0_v4 pos, rot, dp;
     s32 ok, back;
 
-    pos = self->home;
-    rot = self->homerot;
-    if (level_chunk_is_current_at(&self->home) == 0) return;
+    pos = self->position;
+    rot = self->rotation;
+    if (level_chunk_is_current_at(&self->position) == 0) return;
     if ((u8 *)hero_us.ground_moby == (u8 *)self && hero_us.ground_frames >= 2 && hero_us.air_frames <= 0) {
         d->ride_count++;
     } else if ((u8 *)hero_us.ground_moby != (u8 *)self && d->ride_count != 0) {
@@ -49,19 +50,19 @@ void moving_l17_platform_update_us(struct SoldierLink *self) {
     if (level_current_us == 10) {
         if (D_L17_001D6694_003B20F8 == 2) {
             self->collision = 0;
-            self->unk_34 = (self->unk_34 | 0x41) & 0xEFFF;
+            self->mode_flags = (self->mode_flags | 0x41) & 0xEFFF;
             moby_sounds_stop(self, 1);
         } else {
-            self->unk_34 &= 0xFFBE;
-            self->unk_34 |= ((struct MovingL17PlatformRecord2 *)self->unk_24)->unk_44 & 0x1000;
-            self->collision = ((struct MovingL17PlatformRecord2 *)self->unk_24)->collision;
+            self->mode_flags &= 0xFFBE;
+            self->mode_flags |= self->pclass->mode_flags & 0x1000;
+            self->collision = self->pclass->collision;
         }
     }
     switch (self->state) {
     case 0:
         d->unk_6C |= 1;
-        d->home = self->home;
-        d->homerot = self->homerot;
+        d->home = self->position;
+        d->homerot = self->rotation;
         d->triggered = 0;
         if (d->start_idle_seq != -1) moby_anim_cut_us(self, d->start_idle_seq, 0);
         d->progress = 0.0f;
@@ -70,20 +71,20 @@ void moving_l17_platform_update_us(struct SoldierLink *self) {
         break;
     case 1:
         ok = 1;
-        if (self->unk_60 & 2) {
+        if (self->anim_flags & 2) {
             if (d->start_idle_seq != -1) {
-                if (self->unk_43 != d->start_idle_seq) moby_anim_blend_us(self, d->start_idle_seq, 0, 5);
-                else *(s32 *)&self->unk_48 = 0;
+                if (self->cur_seq != d->start_idle_seq) moby_anim_blend_us(self, d->start_idle_seq, 0, 5);
+                else *(s32 *)&self->anim_speed = 0;
             } else {
-                *(s32 *)&self->unk_48 = 0;
+                *(s32 *)&self->anim_speed = 0;
             }
         }
-        if (d->start_idle_seq != -1 && self->unk_42 != d->start_idle_seq) ok = 0;
+        if (d->start_idle_seq != -1 && self->prev_seq != d->start_idle_seq) ok = 0;
         back = moving_l17_platform_nearer_end(self) == 0;
         if (ok && d->triggered == 0) {
             if (moby_is_triggered(self) != 0 || back || d->ride_count >= 10) {
                 d->triggered = 1;
-                if (d->depart_seq != -1 && self->unk_43 != d->depart_seq) moby_anim_blend_us(self, d->depart_seq, 0, 5);
+                if (d->depart_seq != -1 && self->cur_seq != d->depart_seq) moby_anim_blend_us(self, d->depart_seq, 0, 5);
                 moby_set_state(self, 2, -1);
                 break;
             }
@@ -97,12 +98,12 @@ void moving_l17_platform_update_us(struct SoldierLink *self) {
         }
         d->progress += 1.0f / d->travel_frames;
         moving_l17_platform_place_on_path(self);
-        if (self->unk_60 & 2) {
+        if (self->anim_flags & 2) {
             if (d->end_idle_seq != -1) {
-                if (self->unk_43 != d->end_idle_seq) moby_anim_blend_us(self, d->end_idle_seq, 0, 5);
-                else *(s32 *)&self->unk_48 = 0;
+                if (self->cur_seq != d->end_idle_seq) moby_anim_blend_us(self, d->end_idle_seq, 0, 5);
+                else *(s32 *)&self->anim_speed = 0;
             } else {
-                *(s32 *)&self->unk_48 = 0;
+                *(s32 *)&self->anim_speed = 0;
             }
         }
         if (1.0f <= d->progress) {
@@ -119,20 +120,20 @@ void moving_l17_platform_update_us(struct SoldierLink *self) {
         break;
     case 3:
         ok = 1;
-        if (self->unk_60 & 2) {
+        if (self->anim_flags & 2) {
             if (d->end_idle_seq != -1) {
-                if (self->unk_43 != d->end_idle_seq) moby_anim_blend_us(self, d->end_idle_seq, 0, 5);
-                else *(s32 *)&self->unk_48 = 0;
+                if (self->cur_seq != d->end_idle_seq) moby_anim_blend_us(self, d->end_idle_seq, 0, 5);
+                else *(s32 *)&self->anim_speed = 0;
             } else {
-                *(s32 *)&self->unk_48 = 0;
+                *(s32 *)&self->anim_speed = 0;
             }
         }
-        if (d->end_idle_seq != -1 && self->unk_42 != d->end_idle_seq) ok = 0;
+        if (d->end_idle_seq != -1 && self->prev_seq != d->end_idle_seq) ok = 0;
         back = moving_l17_platform_nearer_end(self) == 1;
         if (ok && d->triggered == 0) {
             if (moby_is_triggered(self) != 0 || back || d->ride_count >= 10) {
                 d->triggered = 1;
-                if (d->return_seq != -1 && self->unk_43 != d->return_seq) moby_anim_blend_us(self, d->return_seq, 0, 5);
+                if (d->return_seq != -1 && self->cur_seq != d->return_seq) moby_anim_blend_us(self, d->return_seq, 0, 5);
                 moby_set_state(self, 4, -1);
                 break;
             }
@@ -146,12 +147,12 @@ void moving_l17_platform_update_us(struct SoldierLink *self) {
         }
         d->progress -= 1.0f / d->travel_frames;
         moving_l17_platform_place_on_path(self);
-        if (self->unk_60 & 2) {
+        if (self->anim_flags & 2) {
             if (d->start_idle_seq != -1) {
-                if (self->unk_43 != d->start_idle_seq) moby_anim_blend_us(self, d->start_idle_seq, 0, 5);
-                else *(s32 *)&self->unk_48 = 0;
+                if (self->cur_seq != d->start_idle_seq) moby_anim_blend_us(self, d->start_idle_seq, 0, 5);
+                else *(s32 *)&self->anim_speed = 0;
             } else {
-                *(s32 *)&self->unk_48 = 0;
+                *(s32 *)&self->anim_speed = 0;
             }
         }
         if (d->progress <= 0.0f) {
@@ -167,12 +168,12 @@ void moving_l17_platform_update_us(struct SoldierLink *self) {
         }
         break;
     case 5:
-        self->unk_34 |= 2;
+        self->mode_flags |= 2;
         break;
     }
     if (self->state < 5) {
-        vec_sub_ba(&dp, &self->home, &pos);
-        moby_record_motion_us(&d->unk_00[48], &dp, &rot, &self->homerot);
+        vec_sub_ba(&dp, &self->position, &pos);
+        moby_record_motion_us(&d->unk_00[48], &dp, &rot, &self->rotation);
     }
 }
 /* localdecomp:end func_L17_003B20F8 */

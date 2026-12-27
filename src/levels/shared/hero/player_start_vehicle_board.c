@@ -30,7 +30,7 @@ void player_start_vehicle_board(struct PlayerStartVehicleRecord *player, vu0_q *
     player->unk_13D0 = 0;
     player->unk_13D4 = 0;
     {
-        u8 *state_byte = (u8 *)player + 0x19E4;
+        u8 *state_byte = player->unk_19E4;
         if (*state_byte == 0) {
             state = 0;
         } else {
@@ -53,7 +53,7 @@ void player_start_vehicle_board(struct PlayerStartVehicleRecord *player, vu0_q *
         return;
     }
     {
-        u8 *state_byte = (u8 *)player + 0x19E4;
+        u8 *state_byte = player->unk_19E4;
         if (*state_byte == 0) {
             state = 0;
         } else {
@@ -76,7 +76,7 @@ void player_start_vehicle_board(struct PlayerStartVehicleRecord *player, vu0_q *
         return;
     }
     {
-        u8 *state_byte = (u8 *)player + 0x19E4;
+        u8 *state_byte = player->unk_19E4;
         if (*state_byte == 0) {
             state = 0;
         } else {

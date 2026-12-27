@@ -590,20 +590,20 @@ struct ArenaHoverEnemy2Vars {
 struct ArenaChallengeVars {
     /* 0x00 */ u8 unk_00[0x40];
     /* 0x40 */ s32 group;
-    /* 0x44 */ s32 unk_44;
+    /* 0x44 */ s32 second_group;
     /* 0x48 */ u8 unk_48[4];
-    /* 0x4C */ s32 unk_4C;
+    /* 0x4C */ s32 mission;
     /* 0x50 */ u8 unk_50[0x44];
     /* 0x94 */ s32 unk_94;
-    /* 0x98 */ s32 collision;
+    /* 0x98 */ s32 unk_98;
     /* 0x9C */ u8 unk_9C[4];
-    /* 0xA0 */ s16 free_until;
+    /* 0xA0 */ s16 unk_A0;
     /* 0xA2 */ s16 unk_A2;
     /* 0xA4 */ s16 unk_A4;
     /* 0xA6 */ s16 unk_A6;
     /* 0xA8 */ s16 unk_A8;
-    /* 0xAA */ s16 oclass;
-    /* 0xAC */ s16 pose_key;
+    /* 0xAA */ s16 unk_AA;
+    /* 0xAC */ s16 unk_AC;
     /* 0xAE */ u8 challenge;
 };
 
@@ -799,12 +799,6 @@ struct BladeBotVars {
     /* 0x430 */ u8 unk_430;
 };
 
-/* Used by attack_spread_angle. */
-struct AttackSpreadAngleVars {
-    /* 0x000 */ u8 unk_00[0x414];
-    /* 0x414 */ f32 unk_414;
-};
-
 /* Used by beam_segment_draw, ribbon_chain_draw and whip_draw. */
 struct BeamSegmentVars {
     /* 0x000 */ vu0_v4 points;
@@ -967,13 +961,7 @@ struct EnemyHatch2Vars {
     /* 0x08 */ void *unk_08;
     /* 0x0C */ u8 unk_0C[0x24];
     /* 0x30 */ s32 unk_30;
-};
-
-/* Used by enemy_hatch_place_member. */
-struct EnemyHatchPlaceMemberVars {
-    /* 0x00 */ void *controller;
-    /* 0x04 */ u8 unk_04[0x38];
-    /* 0x3C */ u8 unk_3C;
+    /* 0x34 */ u8 unk_34[0x10];
 };
 
 /* Used by enemy_hatch_spawn. */
@@ -1279,11 +1267,6 @@ struct GroupGateVars {
     /* 0x0C */ s32 unk_0C;
 };
 
-/* Used by group_gate_is_met. */
-struct GroupGateIsMetVars {
-    /* 0x00 */ s32 unk_00;
-};
-
 /* Used by hover_drone_bank, hover_drone_check_damage and 4 more. */
 struct HoverDroneVars {
     /* 0x000 */ u8 unk_00[0x30];
@@ -1373,18 +1356,6 @@ struct LaserBotApproachVars {
     /* 0x4D6 */ u8 unk_4D6;
 };
 
-/* Used by laser_bot_go_idle. */
-struct LaserBotGoIdleVars {
-    /* 0x000 */ u8 unk_00[0x4a8];
-    /* 0x4A8 */ s32 unk_4A8;
-};
-
-/* Used by laser_bot_go_return. */
-struct LaserBotGoReturnVars {
-    /* 0x000 */ u8 unk_00[0x4ac];
-    /* 0x4AC */ s32 unk_4AC;
-};
-
 /* Used by laser_bot_look_at and laser_bot_spin. */
 struct LaserBot2Vars {
     /* 0x000 */ u8 unk_00[0x288];
@@ -1429,6 +1400,8 @@ struct PetalLiftL07Vars {
 struct PetalLift2Vars {
     /* 0x00 */ u8 unk_00[8];
     /* 0x08 */ void *unk_08;
+    /* 0x0C */ u8 unk_0C[0x24];
+    /* 0x30 */ u8 unk_30[0x10];
 };
 
 /* Used by petal_lift_pose and petal_lift_update. */
@@ -1512,6 +1485,8 @@ struct SoundStreamQueueVars {
     /* 0x210 */ s16 slot;
     /* 0x212 */ s16 unk_212;
     /* 0x214 */ s16 timer;
+    /* 0x216 */ u8 unk_216[0x2];
+    /* 0x218 */ u8 unk_218[0x10];
 };
 
 /* Used by swivel_lamp_update. */
@@ -1658,14 +1633,6 @@ struct WheeledBossFireVars {
     /* 0x610 */ vu0_v4 unk_610;
 };
 
-/* Used by wheeled_boss_pose_arm. */
-struct WheeledBossPoseArmVars {
-    /* 0x000 */ u8 unk_00[0x80];
-    /* 0x080 */ vu0_v4 unk_80;
-    /* 0x090 */ u8 unk_90[0x588];
-    /* 0x618 */ f32 unk_618;
-};
-
 /* Used by wheeled_boss_set_phase. */
 struct WheeledBossSetPhaseVars {
     /* 0x000 */ u8 unk_00[0x1ae];
@@ -1691,12 +1658,6 @@ struct WhipVars {
     /* 0x2BA */ u8 joint;
     /* 0x2BB */ u8 damage;
     /* 0x2BC */ u8 unk_2BC;
-};
-
-/* Used by whip_request_hit. */
-struct WhipRequestHitVars {
-    /* 0x000 */ u8 unk_00[0x2bc];
-    /* 0x2BC */ s8 unk_2BC;
 };
 
 /* Used by whip_simulate. */

@@ -39,23 +39,6 @@ struct AgentCometParticleData {
     /* 0x0B */ u8 unk_0B;
 };
 
-/* Used by annihilator_muzzle_smoke. */
-struct AnnihilatorMuzzleSmokeRecord {
-    /* 0x00 */ u8 unk_00[8];
-    /* 0x08 */ u8 unk_08;
-    /* 0x09 */ u8 unk_09;
-    /* 0x0A */ s16 life;
-};
-
-/* Used by annihilator_muzzle_smoke. */
-struct AnnihilatorMuzzleSmokeSmokeData {
-    /* 0x00 */ u8 unk_00[4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u8 unk_08[2];
-    /* 0x0A */ u8 unk_0A;
-    /* 0x0B */ u8 life;
-};
-
 /* Used by annihilator_update. */
 struct AnnihilatorTarget {
     /* 0x00 */ u8 unk_00[0x10];
@@ -74,6 +57,8 @@ struct ArcingShotImpactParticle {
     /* 0x04 */ u8 unk_04[5];
     /* 0x09 */ u8 unk_09;
     /* 0x0A */ s16 unk_0A;
+    /* 0x0C */ u8 unk_0C[0x14];
+    /* 0x20 */ u8 unk_20[0x10];
 };
 
 /* Used by arcing_shot_impact_burst. */
@@ -212,15 +197,6 @@ struct DreadFlameRecord {
     /* 0x44 */ s32 unk_44;
 };
 
-/* Used by energy_shot_trail. */
-struct EnergyShotTrailParticle {
-    /* 0x00 */ u8 unk_00[2];
-    /* 0x02 */ u8 unk_02;
-    /* 0x03 */ u8 unk_03;
-    /* 0x04 */ u8 unk_04[0x28];
-    /* 0x2C */ f32 unk_2C;
-};
-
 /* Used by flame_quad_packet_init. */
 struct FlameQuadPacketRecord {
     /* 0x00 */ f32 unk_00;
@@ -280,16 +256,6 @@ struct ClassL01_0036c828DamageRecord {
     /* 0x1C */ f32 angle_then_damage;
 };
 
-/* Used by func_L01_0036D168 and func_L01_0036E120. */
-struct ClassL01_0036d168Streak {
-    /* 0x00 */ u8 unk_00[4];
-    /* 0x04 */ s32 color_4;
-    /* 0x08 */ u8 unk_08[4];
-    /* 0x0C */ s32 color_C;
-    /* 0x10 */ vu0_v4 unk_10;
-    /* 0x20 */ vu0_v4 muzzle_pos;
-};
-
 /* Used by func_U_L01_00395480. */
 struct ClassU_l01_00395480Record {
     /* 0x00 */ vu0_v4 unk_00;
@@ -304,13 +270,6 @@ struct ClassU_l01_00395480Record {
     /* 0x6C */ s32 unk_6C;
     /* 0x70 */ s32 unk_70;
     /* 0x74 */ s32 unk_74;
-};
-
-/* Used by glow_strand_update. */
-struct GlowStrandParticle {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 unk_10;
-    /* 0x20 */ vu0_v4 position;
 };
 
 /* Used by homing_rocket_blast_particles. */
@@ -454,6 +413,8 @@ struct LureFollowerUpkeepPvarBytes {
     /* 0x034 */ s16 unk_34;
     /* 0x036 */ u8 unk_36[0x28a];
     /* 0x2C0 */ f32 unk_2C0;
+    /* 0x2C4 */ u8 unk_2C4[0x110];
+    /* 0x3D4 */ u8 unk_3D4[0x10];
 };
 
 /* Used by megabot_cannon_aim_us and megabot_turret_aim_us. */
@@ -570,6 +531,8 @@ struct MobyClassCopyRecord {
     /* 0x1C */ s32 unk_1C;
     /* 0x20 */ u8 unk_20[8];
     /* 0x28 */ s32 unk_28;
+    /* 0x2C */ u8 unk_2C[0x1C];
+    /* 0x48 */ u8 unk_48[0x10];
 };
 
 /* Used by mp_trail_projectile_update. */
@@ -591,15 +554,6 @@ struct ProjectileSparkTrailRecord {
     /* 0x03 */ u8 unk_03;
     /* 0x04 */ u8 unk_04[0x28];
     /* 0x2C */ f32 unk_2C;
-};
-
-/* Used by projectile_trail_free. */
-struct ProjectileTrailFreePuffData {
-    /* 0x00 */ u8 unk_00[4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u8 unk_08[2];
-    /* 0x0A */ u8 unk_0A;
-    /* 0x0B */ u8 unk_0B;
 };
 
 /* Used by rift_fire_flame_draw. */
@@ -638,33 +592,6 @@ struct RiftRecord2 {
     /* 0xF0 */ vu0_v4 unk_F0;
 };
 
-/* Used by rocket_launcher_fire_fx_mp. */
-struct RocketLauncherFireParticle {
-    /* 0x00 */ u8 unk_00[4];
-    /* 0x04 */ s32 colour_4;
-    /* 0x08 */ u8 unk_08[4];
-    /* 0x0C */ s32 colour_C;
-    /* 0x10 */ vu0_v4 unk_10;
-    /* 0x20 */ vu0_v4 muzzle_pos;
-};
-
-/* Used by rocket_launcher_smoke_fx_mp. */
-struct RocketLauncherSmokeParticle {
-    /* 0x00 */ u8 unk_00[8];
-    /* 0x08 */ u8 unk_08;
-    /* 0x09 */ u8 unk_09;
-    /* 0x0A */ s16 life;
-};
-
-/* Used by rocket_launcher_smoke_fx_mp. */
-struct RocketLauncherSmokeParticleData {
-    /* 0x00 */ u8 unk_00[4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u8 unk_08[2];
-    /* 0x0A */ u8 unk_0A;
-    /* 0x0B */ u8 life;
-};
-
 /* Used by rocket_spawn_mp. */
 struct RocketRecord {
     /* 0x00 */ u8 unk_00[3];
@@ -675,26 +602,6 @@ struct RocketRecord {
     /* 0x1E */ u16 unk_1E;
 };
 
-/* Used by shock_blaster_muzzle. */
-struct ShockBlasterMuzzleSmoke {
-    /* 0x00 */ u8 unk_00[3];
-    /* 0x03 */ u8 unk_03;
-    /* 0x04 */ u8 unk_04[5];
-    /* 0x09 */ u8 unk_09;
-    /* 0x0A */ s16 unk_0A;
-};
-
-/* Used by shock_blaster_muzzle. */
-struct ShockBlasterMuzzleSmokeData {
-    /* 0x00 */ u8 unk_00[4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u8 unk_08[2];
-    /* 0x0A */ u8 unk_0A;
-    /* 0x0B */ u8 unk_0B;
-    /* 0x0C */ u8 unk_0C[0x10];
-    /* 0x1C */ f32 unk_1C;
-};
-
 /* Used by shock_cannon_muzzle_burst. */
 struct ShockCannonMuzzleParticle {
     /* 0x00 */ u8 unk_00[2];
@@ -703,6 +610,8 @@ struct ShockCannonMuzzleParticle {
     /* 0x04 */ u8 unk_04[5];
     /* 0x09 */ u8 unk_09;
     /* 0x0A */ s16 unk_0A;
+    /* 0x0C */ u8 unk_0C[0x14];
+    /* 0x20 */ u8 unk_20[0x10];
 };
 
 /* Used by shock_cannon_muzzle_burst. */
@@ -879,38 +788,13 @@ struct TurretFindTargetVars {
     /* 0x26C */ f32 scale_26C;
 };
 
-/* Used by weapon_muzzle_blast_fx_mp. */
-struct WeaponMuzzleBlastSmoke {
-    /* 0x00 */ u8 unk_00[3];
-    /* 0x03 */ u8 unk_03;
-    /* 0x04 */ u8 unk_04[5];
-    /* 0x09 */ u8 unk_09;
-    /* 0x0A */ s16 unk_0A;
-};
-
-/* Used by weapon_muzzle_blast_fx_mp. */
-struct WeaponMuzzleBlastRecord {
-    /* 0x00 */ u8 unk_00[4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u8 unk_08[2];
-    /* 0x0A */ u8 unk_0A;
-    /* 0x0B */ u8 unk_0B;
-    /* 0x0C */ u8 unk_0C[0x10];
-    /* 0x1C */ f32 unk_1C;
-};
-
 /* Used by agent_comet_update. */
 struct AgentCometParticle {
     /* 0x00 */ u8 unk_00[0x9];
     /* 0x09 */ u8 unk_09;
     /* 0x0A */ s16 unk_0A;
-};
-
-/* Used by agent_comet_update. */
-struct AgentCometRecord3 {
-    /* 0x00 */ u8 unk_00[0x9];
-    /* 0x09 */ u8 unk_09;
-    /* 0x0A */ s16 unk_0A;
+    /* 0x0C */ u8 unk_0C[0x14];
+    /* 0x20 */ u8 unk_20[0x10];
 };
 
 /* Used by blast_pieces_spawn. */
@@ -943,6 +827,8 @@ struct FluxTrailStepPoint {
     /* 0x20 */ f32 angle;
     /* 0x24 */ u8 unk_24[0x4];
     /* 0x28 */ f32 angle2;
+    /* 0x2C */ u8 unk_2C[0x4];
+    /* 0x30 */ u8 unk_30[0x10];
 };
 
 /* Used by gadget_events_init. */
@@ -957,6 +843,8 @@ struct HomingRocketExplosionRecord2 {
     /* 0x00 */ u8 unk_00[0x9];
     /* 0x09 */ u8 unk_09;
     /* 0x0A */ s16 unk_0A;
+    /* 0x0C */ u8 unk_0C[0x14];
+    /* 0x20 */ u8 unk_20[0x10];
 };
 
 /* Used by homing_rocket_home. */
@@ -974,6 +862,8 @@ struct LaserEmitterTraceOther2 {
     /* 0x02C */ f32 unk_2C;
     /* 0x030 */ u8 unk_30[0x10c];
     /* 0x13C */ s32 unk_13C;
+    /* 0x140 */ u8 unk_140[0x180];
+    /* 0x2C0 */ vu0_v4 unk_2C0;
 };
 
 /* Used by laser_emitter_trace and laser_register_gadget_hits. */
@@ -1048,28 +938,14 @@ struct MineSpawnHeldVictim {
     /* 0x68 */ void *unk_68;
 };
 
-/* Used by projectile_trail_free. */
-struct ProjectileTrailFreePuff {
-    /* 0x00 */ u8 unk_00[0x3];
-    /* 0x03 */ u8 unk_03;
-    /* 0x04 */ u8 unk_04[0x6];
-    /* 0x0A */ s16 unk_0A;
-};
-
-/* Used by projectile_trail_free. */
-struct ProjectileTrailFreeRecord {
-    /* 0x00 */ u8 unk_00[0x3];
-    /* 0x03 */ u8 unk_03;
-    /* 0x04 */ u8 unk_04[0x6];
-    /* 0x0A */ s16 unk_0A;
-};
-
 /* Used by rocket_launcher_shot_message. */
 struct RocketLauncherShotMessageMsg {
     /* 0x00 */ u8 unk_00[0x3];
     /* 0x03 */ u8 unk_03;
     /* 0x04 */ u8 unk_04[0x4];
     /* 0x08 */ u32 unk_08;
+    /* 0x0C */ u8 unk_0C[0xC];
+    /* 0x18 */ u8 unk_18[0x10];
 };
 
 /* Used by sniper_trail_add_point. */
@@ -1086,6 +962,8 @@ struct SniperTrailRec {
     /* 0x20 */ f32 angle;
     /* 0x24 */ u8 unk_24[0x4];
     /* 0x28 */ f32 angle2;
+    /* 0x2C */ u8 unk_2C[0x4];
+    /* 0x30 */ u8 unk_30[0x10];
 };
 
 /* Used by triple_beam_update. */

@@ -7,6 +7,7 @@
 #include "structs/shared_effects_records.h"
 #include "structs/shared_collision_records.h"
 #include "structs/effects_types.h"
+#include "structs/particle.h"
 
 
 /* localdecomp:start func_L40_003DA188 */
@@ -23,7 +24,7 @@ extern void glow_destroy(struct Moby *);
 extern void particle_free_us(struct OrbTrailParticle *);
 extern f32 scalar_cubic(f32, f32, f32, f32, f32);
 extern f32 rand_range_signed_mp_us(f32, f32);
-extern u8 *particle_spawn_follow_sparkle(void *, s32, s32, s32);
+extern struct Particle *particle_spawn_follow_sparkle(void *, s32, s32, s32);
 extern void orb_trail_rotate_directions(void);
 extern s32 sphere_visible_mp(ViewTestPoint *a0, f32 radius);
 
@@ -41,7 +42,7 @@ void orb_trail_update_us(struct Moby *self) {
     struct OrbTrailParticle *c;
     struct OrbTrailParticleVars *d;
     u8 **slot;
-    struct ShieldTrailsParticle *p;
+    struct Particle *p;
     s32 i;
     f32 ratio;
     f32 *src;
@@ -77,7 +78,7 @@ void orb_trail_update_us(struct Moby *self) {
         if (c == 0) {
             continue;
         }
-        d = (u8 *)c + 0x20;
+        d = c->unk_20;
         if (timer_tick_short_us(&d->timer) != 0) {
             if (m->unk_42 == 0 && orb_direction_owner_us != 0) {
                 m->unk_42 = 1;
@@ -87,7 +88,7 @@ void orb_trail_update_us(struct Moby *self) {
             continue;
         }
         ratio = 1.0f - (f32)d->timer / (f32)d->unk_1C;
-        src = (f32 *)((u8 *)c + 0x30);
+        src = (f32 *)(c->unk_30);
         vA.x = src[0];
         vA.y = src[1];
         vA.z = src[2];
@@ -106,8 +107,8 @@ void orb_trail_update_us(struct Moby *self) {
         v40.z = rand_range_signed_mp_us(0.0f, 0.01f) + c->unk_18;
         p = particle_spawn_follow_sparkle(&v40, 0x14, 0, 0);
         if (p != 0) {
-            p->unk_04 = 0x7F7F4040;
-            p->unk_0C = 10000.0f;
+            p->color = 0x7F7F4040;
+            p->size = 10000.0f;
         }
     }
 }

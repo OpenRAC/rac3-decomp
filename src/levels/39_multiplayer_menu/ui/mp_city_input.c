@@ -696,11 +696,11 @@ void mp_city_draw_skill(u8 *screenPtr) {
 
     mp_game_settings_create(settings);
     item = (struct MpWidget *)screen->list;
-    firstVisible = (*(s32 (**)(void *))(*(u8 **)&item->vtable + 0xEC))(item);
+    firstVisible = item->vtable->get_first_visible(item);
     for (i = 0; i < 4; i++) {
         index = firstVisible + i;
         item = (struct MpWidget *)screen->list;
-        if ((*(s32 (**)(void *, s32))(*(u8 **)&item->vtable + 0xF0))(item, index)) {
+        if (item->vtable->get_entry(item, index)) {
             record = screen->games[index];
             if (record == 0) {
                 skill = 0;
@@ -719,10 +719,10 @@ void mp_city_draw_skill(u8 *screenPtr) {
         for (j = 0; j < 4; j++) {
             if (j < skill) {
                 item = (struct MpWidget *)*row;
-                (*(void (**)(void *, s32, s32))(*(u8 **)&item->vtable + 0x1C))(item, 1, 0);
+                item->vtable->on_state_change(item, 1, 0);
             } else {
                 item = (struct MpWidget *)*icons;
-                (*(void (**)(void *, s32, s32))(*(u8 **)&item->vtable + 0x1C))(item, 0, 0);
+                item->vtable->on_state_change(item, 0, 0);
             }
             icons++;
             row++;
@@ -918,21 +918,22 @@ void mp_city_reset_lists(struct MpCityResetListsScreen *page) {
 
     playerText = text_get(0x1009);
     item = screen->unk_138;
+    /* KEPT: item->vtable->set_entries and set_clip_width load the table at another place. */
     (*(void (**)(void *, s32, void *))(*(u8 **)&item->vtable + 0x6C))(item, 1, &playerText);
     item = screen->unk_138;
-    (*(void (**)(void *, s32, s32))(*(u8 **)&item->vtable + 0x1C))(item, 2, 0);
+    item->vtable->on_state_change(item, 2, 0);
     gameText = text_get(0x1008);
     item = screen->unk_130;
     (*(void (**)(void *, f32))(*(u8 **)&item->vtable + 0xE4))(item, 1.0f);
     item = screen->unk_130;
-    (*(void (**)(void *, s32, void *))(*(u8 **)&item->vtable + 0x6C))(item, 1, &gameText);
+    item->vtable->set_entries(item, 1, &gameText);
     item = screen->unk_130;
-    (*(void (**)(void *, s32, s32))(*(u8 **)&item->vtable + 0x1C))(item, 2, 0);
+    item->vtable->on_state_change(item, 2, 0);
     item = screen->unk_11C;
-    (*(void (**)(void *))(*(u8 **)&item->vtable + 0x68))(item);
+    item->vtable->clear_entries(item);
     item = screen->unk_11C;
-    (*(void (**)(void *, s32, s32))(*(u8 **)&item->vtable + 0x1C))(item, 2, 0);
-    mp_memset((u8 *)screen + 0x8210, 0, 0x380);
+    item->vtable->on_state_change(item, 2, 0);
+    mp_memset(screen->unk_8210, 0, 0x380);
     lobby = (struct MpLobbyContext *)mp_lobby_context;
     mp_city_chat_pending = 0;
     channels = lobby->channels;
@@ -949,13 +950,13 @@ void mp_city_reset_lists(struct MpCityResetListsScreen *page) {
     screen->unk_314 = enabled;
     screen->unk_8204 = enabled;
     item = screen->unk_130;
-    (*(void (**)(void *, s32))(*(u8 **)&item->vtable + 0x84))(item, 1);
+    item->vtable->set_always_active(item, 1);
     item = screen->unk_138;
-    (*(void (**)(void *, s32))(*(u8 **)&item->vtable + 0x84))(item, 1);
+    item->vtable->set_always_active(item, 1);
     item = screen->unk_11C;
-    (*(void (**)(void *, s32))(*(u8 **)&item->vtable + 0x84))(item, 1);
+    item->vtable->set_always_active(item, 1);
     item = screen->unk_11C;
-    (*(void (**)(void *, s32, s32))(*(u8 **)&item->vtable + 0x1C))(item, 3, 0);
+    item->vtable->on_state_change(item, 3, 0);
     mp_menu_element_set_flags(screen, 0x40, 1);
     mp_chat_text_enabled = enabled;
     mp_game_settings_dispose(filters, 2);

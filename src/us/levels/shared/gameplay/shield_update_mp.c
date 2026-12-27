@@ -2,6 +2,7 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/enemy.h"
 
 #include "vu0.h"
 #include "structs/mp_hero.h"
@@ -72,7 +73,7 @@ extern void dir_from_angles_us(void *, f32, f32, f32);
 extern u8 *particle_spawn_follow_sparkle(u8 *a0, s32 a1, s32 a2, s32 a3);
 extern s32 timer_tick_seconds(void *);
 extern s32 ball_damage_us(void *, s32, void *, s32, f32);
-extern u8 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern void damage_queue(void *, void *);
 extern void shield_zap_sparkles_us(void *, s32);
 extern void rand_direction_us(void *, f32, f32);
@@ -220,7 +221,7 @@ void shield_update_mp_us(u8 *moby)
             hit.unk_1C = 0;
             for (k = 0; k < count; k++) {
                 struct Moby *m = coll_query_moby_list_us[k];
-                f32 *bs;
+                struct DamageRecord *bs;
 
                 if (m->in_view == 0 || m == 0 || m->state == 0xFE || m->state == 0xFD) {
                     continue;
@@ -228,12 +229,12 @@ void shield_update_mp_us(u8 *moby)
                 if ((ShieldTargetClassMp *)m->pclass == 0 || ((ShieldTargetClassMp *)m->pclass)->kind != 5) {
                     continue;
                 }
-                bs = (f32 *)moby_damage_record_us(m);
+                bs = moby_damage_record_us(m);
                 if (bs != 0) {
-                    if (bs[0] <= 0.0f) {
+                    if (bs->health <= 0.0f) {
                         continue;
                     }
-                    vec_scale_us(&a, ((u8 *)&self->matrix[2]), bs[4]);
+                    vec_scale_us(&a, ((u8 *)&self->matrix[2]), bs->aim_height);
                     vec_add_ab(&pos, &m->position, &a);
                 } else {
                     vcopy_005635D0(&pos, &m->position);

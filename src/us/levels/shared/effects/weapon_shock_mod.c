@@ -8,6 +8,7 @@
 #include "structs/globals_effects.h"
 #include "structs/weapon.h"
 #include "structs/effects_types.h"
+#include "structs/enemy.h"
 
 extern struct ShockModSlots shock_mod_slots_us[];
 
@@ -61,7 +62,7 @@ static __inline__ u8 isV3_0034C9F0(s32 n) {
    finishing the target at once if that damage kills it. Returns 0 when a slot was taken and 1
    otherwise. */
 s32 weapon_shock_mod_us(struct ClassL01_0034bf98Record *m, s32 weapon, s32 owner) {
-    extern f32 *moby_damage_record_us(struct ClassL01_0034bf98Record *);
+    extern struct DamageRecord *moby_damage_record_us(struct ClassL01_0034bf98Record *);
     extern s32 shock_slot_find(s32);
     extern void get_moby_color_us(u8 *, s32 *, s32 *, s32 *);
     extern void damage_info_fill(void *, s32, s32, f32, void *);
@@ -73,7 +74,7 @@ s32 weapon_shock_mod_us(struct ClassL01_0034bf98Record *m, s32 weapon, s32 owner
     s32 mode;
     s32 effective = ((struct WeaponRow *)(weapon * 240 + (u8 *)weapon_table_l01_us))->prev_row;
     unsigned long flags;
-    f32 *health;
+    struct DamageRecord *health;
     s32 i;
     s32 r, g, b;
     s32 override;
@@ -88,9 +89,9 @@ s32 weapon_shock_mod_us(struct ClassL01_0034bf98Record *m, s32 weapon, s32 owner
     if (m->unk_20 < 0) return 1;
     if (m->unk_98 == 0) return 1;
     {
-        f32 *hp = moby_damage_record_us(m);
+        struct DamageRecord *hp = moby_damage_record_us(m);
         if (hp == 0) return 1;
-        if (*hp <= 0.0f) return 1;
+        if (hp->health <= 0.0f) return 1;
     }
     if (shock_slot_find((s32)m) != -1) return 1;
     override = held_item_us[0];
@@ -111,7 +112,7 @@ s32 weapon_shock_mod_us(struct ClassL01_0034bf98Record *m, s32 weapon, s32 owner
             slot->owner = owner;
             slot->zero = 0;
             health = moby_damage_record_us(m);
-            *health -= D_L01_002822A0_0034BF98[mode][weapon].damage;
+            health->health -= D_L01_002822A0_0034BF98[mode][weapon].damage;
             got = 0;
             if (((struct Moby *)slot->target)->mode_flags & 0x20) {
                 q = ((WeaponShockModVarsView *)((struct Moby *)slot->target)->pvar)->unk_10;
@@ -126,7 +127,7 @@ s32 weapon_shock_mod_us(struct ClassL01_0034bf98Record *m, s32 weapon, s32 owner
             slot->active = 1;
             slot->color = (b << 16) + (g << 8) + r;
             result = 0;
-            if (*health <= slot->threshold && shock_mod_moby_us != 0) {
+            if (health->health <= slot->threshold && shock_mod_moby_us != 0) {
                 s32 who;
                 vec_scale_us(direction, (slot->target + 0xC0), -1.0f);
                 vec_set_length_us(&hit, &hit, 0.00166666682f);
@@ -134,7 +135,7 @@ s32 weapon_shock_mod_us(struct ClassL01_0034bf98Record *m, s32 weapon, s32 owner
                 *(s32 *)&((struct Moby *)shock_mod_moby_us)->parent = who;
                 damage_info_fill(&hit, who, 0x410000, 0.001f, direction);
                 hit.position = *(vu0_q *)direction;
-                ((f32 *)&hit)[3] = 5627.9248046875f;
+                ((vu0_v4 *) &hit)->w = 5627.9248046875f;
                 hit.kind = 5;
                 hit.enabled = 1;
                 hit.active = 1;

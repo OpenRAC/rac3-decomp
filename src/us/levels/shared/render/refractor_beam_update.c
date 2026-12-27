@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
 #include "structs/hero.h"
@@ -54,7 +55,7 @@ extern f32 rand_range_signed_us(f32, f32);
 extern void damage_info_fill(void *, void *, s32, f32, void *);
 extern s32 ball_damage_us(void *, s32, f32, s32, void *);
 extern s32 moby_is_class_500_to_540_us(void *);
-extern BeamDamageRecord *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern s32 class_sound_play(s32, s32, void *, s32);
 extern s32 timer_tick_us(void *);
 
@@ -122,7 +123,7 @@ void refractor_beam_update_us(BeamHitMoby *a0) {
                     vu0_v4 v10;
                     vu0_v4 v20;
                     BeamDamageInfo h;
-                    BeamDamageRecord *p;
+                    struct DamageRecord *p;
                     f32 k;
                     s32 ok;
 
@@ -153,7 +154,7 @@ void refractor_beam_update_us(BeamHitMoby *a0) {
                         } else if (moby_is_class_500_to_540_us(m) || (m->pclass != 0 && m->pclass->x46 == 0x16)
                                    || (p = moby_damage_record_us(m)) == 0) {
                             if (m == D_L01_001E1D48_003669F8 && D_L01_001DFBC0_003669F8 - D_L01_001E1D4C_003669F8 <= 0x3B) ok = 0;
-                        } else if (p->unk_18 == a0 && p->unk_1C <= 0x3A) {
+                        } else if (p->attacker == a0 && p->unk_1C <= 0x3A) {
                             ok = 0;
                         }
                         if (ok) {

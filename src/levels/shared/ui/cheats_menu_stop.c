@@ -4,6 +4,7 @@
 #include "names/levels/level_01.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/cheats_menu_stop.h"
+#include "structs/gui.h"
 
 /* declared by functions of L01_0047F220.c, which this file was cut from */
 extern s32 gui_screen_init(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
@@ -36,7 +37,7 @@ void cheats_menu_stop(void) {
     gui_slot_release(0x11);
     list_widget_release(list_widget_get(0));
     loader = image_loader_get(0);
-    (*(void (**)(u8 *))(loader->unk_04 + 0xC))(loader);
+    (((struct ImageLoaderMethods *) loader->unk_04)->disable)(loader);
     disc_read_update(1);
     buffer_pool_release(cheats_menu_image_buffer);
     if (clank_texture_state[0] != cheat_clank_texture_on[0]) {

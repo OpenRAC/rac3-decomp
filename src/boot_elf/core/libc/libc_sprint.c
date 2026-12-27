@@ -9,14 +9,6 @@
 extern void *libc_impure_ptr[];
 
 
-typedef struct Bigint {
-    struct Bigint *next;
-    s32 k;
-    s32 maxwds;
-    s32 sign;
-    s32 wds;
-    u32 x[1];
-} Bigint;
 
 /* `get_reent`: returns the global pointer stored at `libc_impure_ptr`.
    Retail reaches `libc_impure_ptr` through lui/%lo, so the global is declared as an
@@ -68,12 +60,6 @@ extern s32 libc_fflush(FflushFile *);
 
 extern s32 libc_vfiprintf();
 
-typedef struct MallocChunk {
-    u32 prev_size;
-    u32 size;
-    struct MallocChunk *fd;
-    struct MallocChunk *bk;
-} MallocChunk;
 
 
 typedef struct {

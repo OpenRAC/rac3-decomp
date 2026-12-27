@@ -23,7 +23,7 @@ extern s16 scenery_class_ids_holostar[];
 extern s32 frame_counter_holostar;
 extern s32 breakable_prop_debris_colour_us;
 __asm__(".extern D_L23_001DE570, 4");
-extern s32 damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern void moby_set_state(void *, s32, s32);
 extern void draw_callback2_add(void *, void *);
 extern void breakable_prop_draw_glow();
@@ -44,7 +44,7 @@ extern void moby_remove_us(void *);
 void breakable_l23_prop_update_us(struct Moby *self)
 {
     BreakablePropVars *v = self->pvar;
-    struct Moby *t;
+    struct MobyHit *t;
     f32 ang;
     vu0_v4 d;
     u16 id;
@@ -57,7 +57,7 @@ void breakable_l23_prop_update_us(struct Moby *self)
         u8 *e;
 
         t = damage_queue_get(self, -1, 0);
-        if (t != 0 && t->scale > 9.0f) {
+        if (t != 0 && t->damage > 9.0f) {
             moby_set_state(self, 2, -1);
         }
         p = D_L23_001D6764_003B7AB0[v->tie_group];

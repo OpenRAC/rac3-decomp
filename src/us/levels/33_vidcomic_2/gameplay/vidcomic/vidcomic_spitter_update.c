@@ -3,6 +3,7 @@
 #include "names/us/levels/level_33.h"
 #include "names/us/levels/shared.h"
 #include "structs/hero.h"
+#include "structs/particle.h"
 
 #include "vu0.h"
 #include "structs/vidcomic_2_records.h"
@@ -63,7 +64,7 @@ extern s32 anim_frame_reached_us(void *, f32);
 extern s32 moby_is_triggered(void *);
 extern void moby_sounds_stop(void *, s32);
 extern void crate_debris_spawn_us(void *, s32, void *, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32);
-extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32);
+extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32);
 extern f32 angle_sub_us(f32, f32);
 extern f32 angle_wrap_us(f32);
 extern f32 fast_cos_us(f32);
@@ -206,7 +207,7 @@ void vidcomic_spitter_update_us(struct Moby *p) {
     s32 v;
     s32 w;
     s32 i;
-    u8 *o;
+    struct Particle *o;
     f32 side;
     f32 spd;
     f32 a;
@@ -279,8 +280,8 @@ void vidcomic_spitter_update_us(struct Moby *p) {
             o = particle_spawn_spinning_sprite(&v40, &v50, 0x1E, rand_int_us(-3, 3), 0x7F05A182, 0x1005A182, 0,
                                   252000.02f, 42000.0f, 20.0f);
             if (o != 0) {
-                o[3] = rand_below_us(2) ? 0x48 : 0x44;
-                o[2] = rand_below_us(2) ? *D_L33_0021F618.unk_1A4 : *D_L33_0021F618.unk_88;
+                o->blend = rand_below_us(2) ? 0x48 : 0x44;
+                o->texture = rand_below_us(2) ? *D_L33_0021F618.unk_1A4 : *D_L33_0021F618.unk_88;
             }
         }
         crate_debris_spawn_us(p, 0xFF, D_L33_001D66B0_0034CC38, 2.5f, 5.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23,

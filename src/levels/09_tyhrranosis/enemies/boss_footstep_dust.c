@@ -6,6 +6,7 @@
 #include "structs/globals_camera.h"
 #include "structs/globals_gameplay.h"
 #include "structs/enemies_types.h"
+#include "structs/particle.h"
 
 
 /* declared by functions of L09_003BF2F8.c, which this file was cut from */
@@ -17,7 +18,7 @@ extern f32 rand_range_signed(f32, f32);
 extern void moby_point_position(void *, s32, void *);
 extern s32 rand_int(s32, s32);
 extern s32 rand_below(s32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern f32 boss_step_shake_strength;
 __asm__(".extern D_L09_001DE6F0, 4");
 extern s32 boss_step_shake_ticks;
@@ -53,7 +54,7 @@ void boss_footstep_dust(u8 *boss, s32 heavy, f32 first_frame, f32 second_frame) 
     s32 footfall;
     s32 count, i, n;
     f32 lo, hi, sx, sy, a, b, size;
-    BossStepDustParticle *s;
+    struct Particle *s;
 
     if (anim_frame_reached(boss, (first_frame * 5.0f + 2.0f) / 6.0f)) {
         footfall = 1;
@@ -79,10 +80,10 @@ void boss_footstep_dust(u8 *boss, s32 heavy, f32 first_frame, f32 second_frame) 
             position[1] += rand_range_signed(0.0f, 0.6f);
             position[2] += rand_range_signed(0.0f, 0.2f);
             n = (rand_int(0x23, 0x78) * 5 + 2) / 6;
-            s = (BossStepDustParticle *)particle_spawn_flame(position, velocity, n, boss_step_dust_color, rand_below(2) ? 1 : -1, 50, 0, size, size, 0.0f, 0);
+            s = particle_spawn_flame(position, velocity, n, boss_step_dust_color, rand_below(2) ? 1 : -1, 50, 0, size, size, 0.0f, 0);
             if (s) {
-                s->unk_02 = *particle_texture_lists_tyhrranosis.unk_5C;
-                s->unk_03 = 0x44;
+                s->texture = *particle_texture_lists_tyhrranosis.unk_5C;
+                s->blend = 0x44;
             }
         }
         if (heavy) {

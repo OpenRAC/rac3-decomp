@@ -3,6 +3,8 @@
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
 #include "structs/hero.h"
+#include "structs/particle.h"
+#include "structs/enemy.h"
 
 
 #include "vu0.h"
@@ -97,7 +99,7 @@ void n90_bullet_update_us(struct Moby *m) {
     extern void particle_spawn_glare_us(void *, void *, s32, f32);
     extern s32 fe_func_0038CAD0(void *);
     extern void n90_bullet_fizzle_us();
-    extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     extern f32 rand_range_signed_us(f32, f32);
     extern void draw_callback_add(void *, void *);
     extern void n90_bullet_remove(char *);
@@ -128,12 +130,12 @@ void n90_bullet_update_us(struct Moby *m) {
             vu0_v4 dir;
             vu0_v4 lead;
             vu0_v4 point;
-            f32 *r;
+            struct DamageRecord *r;
 
             vec_sub_ba(&dir, vars->target + 0x10, &m->position);
             r = moby_damage_record_us((s32)vars->target);
             if (r != 0) {
-                fe_func_0038CE20((vu0_q *)&lead, (vu0_q *)(vars->target + 0xE0), r[4]);
+                fe_func_0038CE20((vu0_q *)&lead, (vu0_q *)(vars->target + 0xE0), r->aim_height);
                 if (((struct Moby *)vars->target)->oclass == 0x1AB8) {
                     moby_point_position_us(vars->target, 4, &point);
                     vec_sub_ab(&lead, &point, vars->target + 0x10);
@@ -160,7 +162,7 @@ void n90_bullet_update_us(struct Moby *m) {
         vu0_v4 spark;
         vu0_v4 spawn;
         struct Hero *hero;
-        u8 *p;
+        struct Particle *p;
         s32 n;
         s32 i;
         s32 j;
@@ -175,7 +177,7 @@ void n90_bullet_update_us(struct Moby *m) {
         query.damage = (weapon_table_l01_us + item_weapon_rows_us[0x2F])->damage;
         query.dir = *(vu0_q *)&vars->vel;
         vec_set_length_us(&query, &query, 1.0f);
-        ((f32 *)&query.dir)[3] = 5627.9248046875f;
+        ((vu0_v4 *) &query.dir)->w = 5627.9248046875f;
         query.oclass = m->oclass;
         query.unk_18 = 1;
         query.unk_19 = 1;
@@ -234,23 +236,23 @@ void n90_bullet_update_us(struct Moby *m) {
         spin = fe_func_00382468(0xFF);
         p = particle_spawn_flame(pos, D_L01_001D66B0_003854F8, 2, 0x1020FF, spin, 0x40, 0x10, size, size, 0.0f, 1);
         if (p != 0) {
-            p[2] = *sparkle_textures_us[0];
+            p->texture = *sparkle_textures_us[0];
         }
         spin = (spin + 0x80) % 255;
         p = particle_spawn_flame(pos, D_L01_001D66B0_003854F8, 2, 0x1020FF, spin, 0x40, 0x10, size, size, 0.0f, 1);
         if (p != 0) {
-            p[2] = *sparkle_textures_us[0];
+            p->texture = *sparkle_textures_us[0];
         }
         spin = (spin + 0x40) % 255;
         p = particle_spawn_flame(pos, D_L01_001D66B0_003854F8, 2, 0x4F4FFF, spin, 0x30, 0x10, 126000.0078125f, 126000.0078125f, 0.0f, 1);
         if (p != 0) {
-            p[2] = *sparkle_textures_us[0];
+            p->texture = *sparkle_textures_us[0];
         }
         vec_sub_ba(&eye, &m->position, &saved);
         fe_func_0038CE20((vu0_q *)&eye, (vu0_q *)&eye, 0.4f);
         spark = saved;
         for (j = 0; j < 2; j++) {
-            u8 *q;
+            struct Particle *q;
             spin = fe_func_00382468(0xFF);
             size = rand_range_us(0.2f, 0.6f);
             spawn.x = spark.x + rand_range_signed_us(0.0f, 0.05f);
@@ -260,7 +262,7 @@ void n90_bullet_update_us(struct Moby *m) {
                                   size * 0.2f * 210000.0f, 0.0f, 1);
             vec_add_ab(&spark, &spark, &eye);
             if (q != 0) {
-                q[2] = particle_type_textures_us[91][0];
+                q->texture = particle_type_textures_us[91][0];
             }
         }
         draw_callback_add(n90_bullet_tail_record_us, m);

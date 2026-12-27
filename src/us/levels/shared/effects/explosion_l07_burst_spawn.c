@@ -4,6 +4,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/moby.h"
 #include "structs/effects_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L07_003D6A10 */
 #include "vu0.h"
@@ -14,7 +15,7 @@ extern s32 rand_int_us(s32, s32);
 extern f32 rand_range_us(f32, f32);
 extern void vec_scale_us(void *, void *, f32);
 extern void fire_burst_spawn_us(f32, f32, void *, void *, s32, s32, s32, s32, s32, s32, f32);
-extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void func_L01_0032FE90_003D6A10(void *, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32,
     s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern f32 explosion_l07_flame_speed_us;
@@ -40,7 +41,7 @@ extern u8 D_L07_0021EC98_003D6A10[];
    spinning sparks. x scales the sizes. */
 void explosion_l07_burst_spawn_us(f32 x, void *p, s32 n, s32 a, s32 cnt) {
     u8 loc[0x10];
-    u8 *r;
+    struct Particle *r;
 
     rand_direction_us(loc, explosion_l07_flame_speed_us * 0.5f * 0.016666668f, explosion_l07_flame_speed_us * 0.016666668f);
     fire_burst_spawn_us(-1e+05f, x * 3.5f, p, loc, explosion_l07_flame_life_us, 7, 5, n, a, 0, -5.0f);
@@ -63,11 +64,11 @@ void explosion_l07_burst_spawn_us(f32 x, void *p, s32 n, s32 a, s32 cnt) {
                 r = particle_spawn_spinning_sprite(p, loc, explosion_l07_spark_life_us, j, 0x7F407FFF, 0x407FFF, s, s, t, 0);
             }
             if (r != 0) {
-                r[9] = 0xF2;
-                r[2] = (tb->unk_184)[3];
+                r->draw_range = 0xF2;
+                r->texture = (tb->unk_184)[3];
             }
             vec_scale_us(loc, loc, explosion_l07_red_spark_speed_scale_us);
-            ((struct Moby *)loc)->bsphere.z = fabs_asm(((struct Moby *)loc)->bsphere.z);
+            ((vu0_v4 *)loc)->z = fabs_asm(((vu0_v4 *)loc)->z);
             {
                 s32 j = rand_int_us(-2, 2);
                 f32 u = explosion_l07_spark_size_us * x;
@@ -77,8 +78,8 @@ void explosion_l07_burst_spawn_us(f32 x, void *p, s32 n, s32 a, s32 cnt) {
                 r = particle_spawn_spinning_sprite(p, loc, explosion_l07_spark_life_us, j, 0x7F0048FF, 0x48FF, s0, s1, t, 0);
             }
             if (r != 0) {
-                r[9] = 0xF2;
-                r[2] = (tb->unk_184)[3];
+                r->draw_range = 0xF2;
+                r->texture = (tb->unk_184)[3];
             }
             i--;
         } while (i != 0);

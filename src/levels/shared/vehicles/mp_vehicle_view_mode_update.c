@@ -4,6 +4,7 @@
 #include "names/variants/levels/shared/vehicles/mp_vehicle_view_mode_update.h"
 #include "structs/moby.h"
 #include "structs/globals_vehicles.h"
+#include "structs/mp_hero.h"
 
 /* declared by functions of L39_00668620.c, which this file was cut from */
 extern s32 mp_vehicle_count;
@@ -46,7 +47,7 @@ extern s32 local_hero_vehicle_view_mode;
 extern s32 local_hero_vehicle_view_mode_0066ADA0;
 __asm__(".extern D_L39_0024BB90_0066ADA0, 16");
 extern u8 hero_value_decode_table[];
-extern MpVehicleViewHero *hero_local_get(s32);
+extern struct MpHero *hero_local_get(s32);
 
 /* Sets `local_hero_vehicle_view_mode` to 2 when the hero of index `split_screen_view_index` is in a class 0x107E vehicle or
    is linked to it through its pvar byte +0x382, and changes that vehicle moby's byte +0x23 and
@@ -55,7 +56,7 @@ void mp_vehicle_view_mode_update(void) {
     s32 i;
     MpVehicleViewEntry *vehicle;
     struct Moby *moby;
-    MpVehicleViewHero *ratchet;
+    struct MpHero *ratchet;
     Buf_0066ADA0 buf;
     u32 a;
     u32 b;
@@ -77,8 +78,8 @@ void mp_vehicle_view_mode_update(void) {
                 if (((struct MpVehicleLinkVars *)moby->pvar)->unk_382 != 0) {
                     ratchet = hero_local_get(((struct MpVehicleLinkVars *)moby->pvar)->unk_382 - 1);
                     if (ratchet != 0 && ratchet->local_player == split_screen_view_index) {
-                        q = &ratchet->unk_19E6;
-                        if (ratchet->unk_2D0 == 0 || (({
+                        q = &ratchet->state_type[0];
+                        if (ratchet->ground_frames == 0 || (({
                             dec = 0;
                             t = *q;
                             if (t != 0) {

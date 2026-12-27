@@ -12,7 +12,8 @@
 
 /* localdecomp:start func_L01_003717A8 */
 typedef struct {
-    u8 pad_0[0x20];
+    /* 0x00 */ u8 unk_00[0x10];
+    /* 0x10 */ vu0_v4 unk_10;
     s32 timer;                 /* 0x20: frames to the next phase */
     s32 unk_24;                   /* 0x24 */
     s32 unk_28;                   /* 0x28: 1 once the glove is ready */
@@ -129,7 +130,7 @@ void holo_glove_update_us(struct Moby *glove)
         return;
     if (func_L01_0037B618_003717A8())
         return;
-    vars->unk_24 = throw_landing_find_us(0.00305555575f, &v[0], pos, vars, (u8 *)vars + 0x10, 0, 0, 0);
+    vars->unk_24 = throw_landing_find_us(0.00305555575f, &v[0], pos, vars, &vars->unk_10, 0, 0, 0);
     moby_point_position_us(glove, 1, &v[8]);
     for (i = 3; i >= 0; i--) {
         yaw = fast_atan2_us(hero_us.pos.x - game_camera_us[0x50], hero_us.pos.y - game_camera_us[0x51]);

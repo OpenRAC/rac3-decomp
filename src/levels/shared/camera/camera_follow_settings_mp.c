@@ -5,6 +5,7 @@
 #include "names/levels/shared.h"
 #include "structs/moby.h"
 #include "structs/camera_types.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L39_0056B080 */
 
@@ -39,7 +40,7 @@ extern f32 angle_add(f32, f32);
 extern f32 angle_between(f32, f32);
 extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
-extern u8 *moby_damage_record(s32);
+extern struct DamageRecord *moby_damage_record(s32);
 
 /* Returns the state byte of a moby. */
 static __inline__ u8 state_0056B080(struct Moby *moby)
@@ -221,8 +222,8 @@ void camera_follow_settings_mp(MpFollowCameraObject *camera)
     count = ball_damage(pos, 15.0f, 1, st->unk_F0, 0);
     if (count > 0) {
         for (k = 0; k < count; k++) {
-            u8 *o = moby_damage_record(coll_query_moby_list[k]);
-            if (o != 0 && (f32)o[0xD] != 0.0f) {
+            struct DamageRecord *o = moby_damage_record(coll_query_moby_list[k]);
+            if (o != 0 && (f32)o->unk_0B[2] != 0.0f) {
                 p260->unk_10 = 1;
                 break;
             }

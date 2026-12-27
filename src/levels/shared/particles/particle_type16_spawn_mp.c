@@ -65,7 +65,7 @@ Particle *particle_type16_spawn_mp(vu0_v4 *position, vu0_v4 *velocity, s32 color
         data->end_color = a3;
         data->kind = variant;
         data->velocity = *velocity;
-        data->velocity.w = ((f32 *)position)[2] - 0.5f;
+        data->velocity.w = ((vu0_v4 *) position)->z - 0.5f;
     }
     return particle;
 }

@@ -3,6 +3,7 @@
 #include "names/us/levels/level_24.h"
 #include "names/us/levels/shared.h"
 #include "pvars/insomniac_museum.h"
+#include "structs/enemy.h"
 
 #include "vu0.h"
 #include "vu0.h"
@@ -10,7 +11,7 @@
 #include "vu0.h"
 #include "structs/moby.h"
 #include "structs/pad.h"
-extern u8 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 
 /* localdecomp:start func_L24_0034E938 */
 #include "vu0.h"
@@ -44,7 +45,7 @@ void vehicle_lock_on_update_us(struct Moby *obj) {
     struct Vehicle2Vars *s;
     u8 *t;
     u8 *m;
-    struct Moby *r;
+    struct DamageRecord *r;
     u8 m1[0x30];
     u8 m2[0x40];
     f32 v[4];
@@ -72,7 +73,7 @@ void vehicle_lock_on_update_us(struct Moby *obj) {
             s->target = m;
             r = moby_damage_record_us(m);
             if (r != 0) {
-                s->target_height = r->position.x;
+                s->target_height = r->aim_height;
             }
         }
         if (s->target != 0 && timer_tick_short_us(&s->vehicle_shell_fire_delay) != 0) {

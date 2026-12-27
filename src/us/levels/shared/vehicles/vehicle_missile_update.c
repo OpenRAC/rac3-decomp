@@ -1,7 +1,9 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_18.h"
 #include "names/us/levels/shared.h"
+#include "structs/particle.h"
 
 #include "vu0.h"
 #include "structs/moby.h"
@@ -20,12 +22,12 @@ __asm__(".extern D_L18_001D6700_0033E9A8, 64");
 void vehicle_missile_update_us(struct Moby *moby) {
     extern void approach_float_us(f32 *, f32, f32);
     extern void vec_set_length_us(void *, void *, f32);
-    extern VehicleMissileAimInfo *moby_damage_record_us(void *);
+    extern struct DamageRecord *moby_damage_record_us(void *);
     extern f32 fast_atan2_us(f32, f32);
     extern f32 vec_distance_xy_us(void *, void *);
     extern void angle_approach(f32 *, f32 *, f32, f32, f32, f32, s32);
     extern f32 rand_range_us(f32, f32);
-    extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, u32, s32, f32, f32, f32, f32, f32);
+    extern struct Particle *particle_spawn_ember_us(void *, void *, s32, s32, u32, s32, f32, f32, f32, f32, f32);
     extern void vec_rotate_by_matrix_us(void *, void *, void *);
     extern f32 rand_angle_us(void);
     extern void vec_rotate_axis_us(void *, void *, void *, f32);
@@ -42,10 +44,10 @@ void vehicle_missile_update_us(struct Moby *moby) {
     vu0_v4 *temp_ptr;
     vu0_v4 *pos;
     VehicleMissileVars *vars;
-    VehicleMissileAimInfo *target;
+    struct DamageRecord *target;
     f32 yaw, pitch;
     f32 scale;
-    u8 *particle;
+    struct Particle *particle;
     vars = moby->pvar;
     approach_float_us(&vars->speed, 1.1666667461395264f, 0.02777777798473835f);
     vec_set_length_us(&velocity, &moby->matrix[0], vars->speed);
@@ -53,7 +55,7 @@ void vehicle_missile_update_us(struct Moby *moby) {
         target = moby_damage_record_us(vars->target);
         if (target) {
             v = vars->target->position;
-            v.z += target->height;
+            v.z += target->aim_height;
             yaw = fast_atan2_us(v.x - moby->position.x, v.y - moby->position.y);
             scale = vec_distance_xy_us(&v, &moby->position);
             pitch = fast_atan2_us(scale, moby->position.z - v.z);
@@ -78,8 +80,8 @@ void vehicle_missile_update_us(struct Moby *moby) {
     vec_add_ab(&temp, &temp, &moby->position);
     particle = particle_spawn_ember_us(temp_ptr, &v, 60, 127, 0x606060, 3, 40000.0f, 1000.0f, 1.0f, -0.00019999999494757503f, 0.0f);
     if (particle) {
-        particle[2] = vehicle_shot_trail_texture_us[0][0];
-        particle[3] = 0x44;
+        particle->texture = vehicle_shot_trail_texture_us[0][0];
+        particle->blend = 0x44;
     }
     particle_spawn_ember_us(pos, &v, 6, 127, 0xB0B0B0, 3, 40000.0f, 1000.0f, 1.0f, -0.00039999998989515007f, 0.0f);
     *(vu0_q *)&rotation = 0;

@@ -45,7 +45,7 @@ void mp_button_update(struct MpButton *self) {
     if (self->state == 0) {
         return;
     }
-    (*(s32 (**)(void *, void *, void *))((u8 *)(self->vtable) + 0x30))(self, pos, &pos[1]);
+    self->vtable->get_position(self, pos, &pos[1]);
     gui_element_set_position(self->text_id, pos[0], pos[1]);
     gui_element_set_text(self->text_id, (s32)(&self->name[0]));
     gui_element_set_colour(self->text_id, 0x8066CCFF);

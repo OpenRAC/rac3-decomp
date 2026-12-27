@@ -16,7 +16,7 @@ void linked_hidden_collision_update_daxx(void *target) {
     struct Moby *moby = target;
     s32 *pvars;
     s32 linked_index;
-    u8 *linked;
+    struct Moby *linked;
 
     pvars = moby->pvar;
     if (moby->state == 0) {
@@ -25,7 +25,7 @@ void linked_hidden_collision_update_daxx(void *target) {
     linked_index = *pvars;
     if (linked_index != -1) {
         linked = moby_array + (linked_index << 8);
-        if (linked[0xBC] != 0) {
+        if (linked->class_byte != 0) {
             moby->collision = 0;
         } else {
             moby->collision = moby->pclass->collision;

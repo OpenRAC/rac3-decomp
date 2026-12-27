@@ -114,7 +114,7 @@ s32 hero_l02_take_hit(s32 apply) {
             if ((hero.state == 1 || hero.state == 0x1D || hero.look_cam_mode == 2) && !(contact->flags & 8)) {
                 other = damage_queue_get(hero.body_moby, 1, 0);
                 if (other) {
-                    hero_damage(other->scale);
+                    hero_damage(((struct MobyHit *)other)->damage);
                 }
                 if (hero.health == 0) {
                     hero_change_state_florana(0x16, 1);
@@ -160,7 +160,7 @@ s32 hero_l02_take_hit(s32 apply) {
     } else if (hero.invulnerable_frames == 0) {
         other = damage_queue_get(hero.body_moby, 1, 0);
         if (other) {
-            hero_damage(other->scale);
+            hero_damage(((struct MobyHit *)other)->damage);
         } else {
             hero_damage(1);
         }

@@ -53,7 +53,7 @@ extern void moby_update_bounds(UpdateChainMoby *);
    step off. */
 void moby_update_chain(void) {
     UpdateChainMoby *moby;
-    UpdateChainMoby *previous;
+    struct Moby *previous;
     UpdateChainMoby *entry;
 
     target_mobys[0] = 0;

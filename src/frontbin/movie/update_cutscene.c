@@ -103,40 +103,40 @@ s32 update_cutscene(void) {
            frames. */
         full_blend = camera_track_apply();
         for (i = 0; i < cutscene_playback_003A6890.actor_count; i++) {
-            CutsceneActorPose *actor = cutscene_playback_003A6890.actors[i];
+            struct Moby *actor = cutscene_playback_003A6890.actors[i];
             s32 key = cutscene_playback_003A6890.chunk_frame >> 1;
             u8 *key_positions;
             vu0_v4 point_a, point_b;
-            actor->unk_41 = key + 1;
-            actor->unk_40 = key;
+            actor->cur_key = key + 1;
+            actor->prev_key = key;
             moby_anim_keys(actor);
-            actor->scale = (f32)(cutscene_playback_003A6890.chunk_frame & 1) * 0.5f;
-            if (full_blend != 0 && (cutscene_playback_003A6890.chunk_frame & 1)) actor->scale = 1.0f;
-            key_positions = actor->key_positions;
-            vec_scale(&point_a, key_positions + actor->unk_40 * 16, 1.0f - actor->scale);
-            vec_scale(&point_b, key_positions + actor->unk_41 * 16, actor->scale);
+            actor->anim_time = (f32)(cutscene_playback_003A6890.chunk_frame & 1) * 0.5f;
+            if (full_blend != 0 && (cutscene_playback_003A6890.chunk_frame & 1)) actor->anim_time = 1.0f;
+            key_positions = actor->pvar;
+            vec_scale(&point_a, key_positions + actor->prev_key * 16, 1.0f - actor->anim_time);
+            vec_scale(&point_b, key_positions + actor->cur_key * 16, actor->anim_time);
             {
                 vu0_q x, y;
                 __asm__("lqc2 %0, %1" : "=j"(x) : "m"(point_a));
                 __asm__("lqc2 %0, %1" : "=j"(y) : "m"(point_b));
                 __asm__("vadd.xyz %0, %1, %2" : "=j"(x) : "j"(x), "j"(y));
-                __asm__("sqc2 %1, %0" : "=m"(actor->unk_10) : "j"(x));
+                __asm__("sqc2 %1, %0" : "=m"(actor->position) : "j"(x));
             }
             {
-                s32 class_id = actor->class_id;
+                s32 class_id = actor->oclass;
                 if (class_id == 0xD54) {
-                    actor->unk_63 = 8;
+                    actor->metal_dist = 8;
                     update_ship_moby(actor, 0);
                     if (D_001DA008 == 0 || D_001DA008->class_id == class_id) front_draw_callback2_add(draw_ship_glass, actor);
                 }
             }
-            actor->unk_61 = 0xFF;
+            actor->bounds_seq = 0xFF;
             moby_update_bounds(actor);
-            if (actor->class_id == 0) {
+            if (actor->oclass == 0) {
                 hero_003A6890.body_moby = actor;
                 func_00381D68(actor, 1);
             }
-            if (actor->class_id == 10) func_00381C90(actor);
+            if (actor->oclass == 10) func_00381C90(actor);
         }
         if (D_001D4B60_003A6890 == 4 || skin_get() > 0) {
             struct Moby *moby;
@@ -169,7 +169,7 @@ void load_cutscene_chunk(void) {
     u8 *record;
     u8 *key_positions;
     s32 class_id;
-    struct CutsceneHeroMoby *actor;
+    struct Moby *actor;
     s32 sequence_slot;
     s32 j;
     flush_cache_syscall(0);
@@ -177,7 +177,7 @@ void load_cutscene_chunk(void) {
     flush_cache_syscall(0);
     chunk = cutscene_playback_003A6CC8.chunk_data;
     cutscene_playback_003A6CC8.chunk_frame = 0;
-    record_offsets = (s32 *)((u8 *)chunk + 0x14);
+    record_offsets = (s32 *)(chunk->unk_14);
     cutscene_playback_003A6CC8.length = chunk->unk_00;
     cutscene_playback_003A6CC8.voice_frame = chunk->unk_08;
     cutscene_playback_003A6CC8.actor_count = chunk->unk_0C;
@@ -197,24 +197,24 @@ void load_cutscene_chunk(void) {
             } else {
                 actor = moby_spawn(class_id, 0x80);
             }
-            actor->unk_32 = 0x1FF;
-            actor->unk_34 |= 6;
-            actor->unk_62 = 0xFF;
+            actor->draw_dist = 0x1FF;
+            actor->mode_flags |= 6;
+            actor->lod_dist = 0xFF;
             actor->light = 0x20202000000000UL;
-            actor->unk_98 = 0;
-            if (actor->unk_24->unk_06 != 0) {
-                if (actor->unk_AA == 0xD54) actor->unk_63 = 0;
-                else actor->unk_63 = 8;
+            actor->collision = 0;
+            if (actor->pclass->metal_count != 0) {
+                if (actor->oclass == 0xD54) actor->metal_dist = 0;
+                else actor->metal_dist = 8;
             }
-            sequence_slot = actor->unk_24->sequence_slot;
-            actor->unk_24->sequence_slot = sequence_slot + 1;
-            actor->sequence_slot = sequence_slot;
-            actor->sequence_slot2 = sequence_slot;
+            sequence_slot = actor->pclass->seq_count;
+            actor->pclass->seq_count = sequence_slot + 1;
+            actor->prev_seq = sequence_slot;
+            actor->cur_seq = sequence_slot;
             cutscene_playback_003A6CC8.actors[i] = actor;
-            if (actor->unk_AA == 0xD54) cutscene_playback_003A6CC8.ship = actor;
+            if (actor->oclass == 0xD54) cutscene_playback_003A6CC8.ship = actor;
         }
-        actor->key_positions = key_positions;
-        actor->unk_24->unk_48[actor->sequence_slot] = record;
+        actor->pvar = key_positions;
+        ((void *)actor->pclass->sequences[actor->prev_seq]) = record;
         for (j = 0; j < ((CutsceneAnimSequence *)record)->n; j++) {
             /* The sequence stores its frames as offsets from its own start; turn them into
                pointers. */
@@ -376,10 +376,10 @@ void unload_cutscene(void) {
     }
     view_projection_setup();
     for (i = 0; i < cutscene_playback_003A72A0.actor_count; i++) {
-        CutsceneActorRef *actor = cutscene_playback_003A72A0.actors[i];
+        struct Moby *actor = cutscene_playback_003A72A0.actors[i];
         if (actor) {
-            actor->unk_24->timer--;
-            actor->unk_24->unk_48[actor->unk_24->timer] = 0;
+            actor->pclass->seq_count--;
+            actor->pclass->sequences[actor->pclass->seq_count] = 0;
             moby_remove((s32)actor);
             cutscene_playback_003A72A0.actors[i] = 0;
         }

@@ -4,13 +4,14 @@
 #include "names/us/levels/shared.h"
 #include "pvars/shared_weapons.h"
 #include "structs/moby.h"
+#include "structs/enemy.h"
 
 #include "vu0.h"
 #include "structs/globals_gameplay.h"
 extern s32 moby_play_sound_us(s32, s32, void *);
 extern void vec_scale_us(void *, void *, f32);
 extern void moby_point_position_us(void *, s32, void *);
-extern void *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern void gravity_up(void *, void *);
 extern void vec_set_length_us(void *, void *, f32);
 
@@ -36,7 +37,7 @@ extern s32 moby_is_class_500_to_540_us(void *);
 void miniturret_turret_fire_us(struct Moby *m) {
     vu0_v4 direction, target, delta, reference, forward;
     struct MiniturretTurretFireVars *p = m->pvar;
-    struct Moby *desc;
+    struct DamageRecord *desc;
     f32 scale;
     moby_point_position_us(m, 1, &reference);
     gravity_up(&m->position, &direction);
@@ -44,7 +45,7 @@ void miniturret_turret_fire_us(struct Moby *m) {
         desc = moby_damage_record_us(&p->unk_68->bsphere);
         target = p->unk_68->position;
         if (desc) {
-            vec_scale_us(&forward, &p->unk_68->matrix[2], desc->position.x);
+            vec_scale_us(&forward, &p->unk_68->matrix[2], desc->aim_height);
             vec_add_ab(&target, &target, &forward);
         } else {
             target = *(vu0_v4 *)p->unk_68->pclass->unk_30;

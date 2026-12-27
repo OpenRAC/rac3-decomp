@@ -43,7 +43,7 @@ void mp_reset_sounds(void) {
     for (index = 0x33; index >= 0; index--) {
         slot->unk_C0 = 0;
         slot->unk_D0 = 0;
-        slot = (struct MpResetSoundsSlot *)((u8 *)slot + 0x80);
+        slot = (struct MpResetSoundsSlot *)(slot->unk_80);
     }
     mp_reset_sound_properties();
 }

@@ -42,9 +42,9 @@ void walker_move_to(struct Moby *moby, struct WalkerRecord *walker, f32 *goal, f
         angle_approach(&moby->rotation.z, yaw, walker->goal, walker->slew, walker->accel, &walker->top, 0);
     }
     yaw_error = angle_between(moby->rotation.z, yaw);
-    if ((walker->flags & 0x10) == 0 && walker->unk_30 < yaw_error) {
+    if ((walker->flags & 0x10) == 0 && walker->turn_limit < yaw_error) {
         qzero(wanted_velocity);
-        if (walker->top * 25.0f < yaw_error - walker->unk_30) {
+        if (walker->top * 25.0f < yaw_error - walker->turn_limit) {
             walker->unk_9C |= 2;
         }
     } else {

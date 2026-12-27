@@ -6,6 +6,7 @@
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/vidcomic_5_records.h"
+#include "structs/particle.h"
 
 extern struct Hero hero_us;
 
@@ -49,7 +50,7 @@ extern void particle_emitter_update(void *, void *);
 extern void rand_direction_us(void *, f32, f32);
 extern s32 rand_int_us(s32, s32);
 extern s32 rand_below_us(s32);
-extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 timer_tick_us(void *);
 extern s32 colour_lerp_us(s32, s32, f32);
 extern void moby_set_colour_packed(void *, s32);
@@ -64,7 +65,7 @@ void vidcomic_breakable_block_update_us(struct Moby *a0) {
     vu0_v4 d;
     vu0_v4 v;
     vu0_v4 a;
-    u8 *p;
+    struct Particle *p;
     s32 i;
     f32 f;
     struct Hero *g;
@@ -117,8 +118,8 @@ void vidcomic_breakable_block_update_us(struct Moby *a0) {
             vec_add_ab(&v, &v, &a0->position);
             p = particle_spawn_spinning_sprite(&v, &a, 0x1E, rand_int_us(-3, 3), 0x7FFFF38F, 0x10FFF38F, 63000.004f, 42000.0f, 20.0f, 0);
             if (p != 0) {
-                p[2] = rand_below_us(3) != 0 ? (((u8 *)tbl->unk_1FC))[rand_int_us(1, 3)] : *(u8 *)tbl->unk_D4;
-                p[3] = rand_below_us(2) != 0 ? 0x44 : 0x48;
+                p->texture = rand_below_us(3) != 0 ? (((u8 *)tbl->unk_1FC))[rand_int_us(1, 3)] : *(u8 *)tbl->unk_D4;
+                p->blend = rand_below_us(2) != 0 ? 0x44 : 0x48;
             }
         }
         if (s2->unk_98 == 0 && s2->unk_B0 < D_L35_001DE9E8_003A1480 - D_L35_001DE9F8_003A1480) {

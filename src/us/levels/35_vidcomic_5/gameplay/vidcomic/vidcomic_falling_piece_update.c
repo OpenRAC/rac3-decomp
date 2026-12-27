@@ -4,6 +4,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/moby.h"
 #include "structs/gameplay_types.h"
+#include "structs/particle.h"
 
 /* NTSC-U version of `vidcomic_falling_piece_update`, with regional particle timing. */
 /* localdecomp:start func_L35_003BA758 */
@@ -26,7 +27,7 @@ extern void ball_damage_us(void *, s32, void *, void *, f32);
 extern void rand_direction_us(void *, f32, f32);
 extern s32 rand_int_us(s32, s32);
 extern s32 rand_below_us(s32);
-extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void crate_debris_spawn_us(void *, s32, void *, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32);
 extern void moby_remove_us(void *);
 
@@ -40,7 +41,7 @@ void vidcomic_falling_piece_update_us(u8 *arg) {
     vu0_v4 d;
     VidcomicFallingPieceHit buf;
     s32 i;
-    u8 *e;
+    struct Particle *e;
 
     switch (st) {
     case 0:
@@ -72,8 +73,8 @@ void vidcomic_falling_piece_update_us(u8 *arg) {
                 e = particle_spawn_spinning_sprite(&v10, &d, 0x1E, rand_int_us(-3, 3), 0x7FFFF38F, 0x10FFF38F,
                                       147000.0f, 42000.0f, 10.0f, 0);
                 if (e != 0) {
-                    e[2] = rand_below_us(3) ? particle_type_textures_vidcomic_l35_us[127][rand_int_us(1, 3)] : particle_type_textures_vidcomic_l35_us[53][0];
-                    e[3] = rand_below_us(2) ? 0x44 : 0x48;
+                    e->texture = rand_below_us(3) ? particle_type_textures_vidcomic_l35_us[127][rand_int_us(1, 3)] : particle_type_textures_vidcomic_l35_us[53][0];
+                    e->blend = rand_below_us(2) ? 0x44 : 0x48;
                 }
             }
             crate_debris_spawn_us(m, 0x3F, vidcomic_zero_vector, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0x50, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);

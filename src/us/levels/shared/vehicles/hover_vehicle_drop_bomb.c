@@ -40,7 +40,7 @@ void hover_vehicle_drop_bomb_us(struct Moby *o, u8 *v, u32 t) {
     ex = o->pvar;
     if ((s32)((struct HoverVehicleDropBombRecord2 *)ex->unk_384)->unk_2DC != 0) {
         moby_point_position_us(o, ex->unk_381 + 0xD, p);
-        f = p[2] - ((f32 *)v)[2];
+        f = p[2] - ((vu0_v4 *) v)->z;
         vec_sub_ba(d, v, p);
         d[2] = 0.0f;
         spd = sqrt_asm((f + f) / hover_bomb_gravity_us);

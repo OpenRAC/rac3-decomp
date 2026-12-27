@@ -26,7 +26,7 @@ void hero_sink_smoke_us(void) {
         speed = rand_range_us(0.00250000018f, 0.0116666667f);
         v.position = *base;
         if (level_current_us != 6) {
-            ((f32 *)&v.position)[2] = hero->unk_354;
+            ((vu0_v4 *) &v.position)->z = hero->unk_354;
         }
         do {
             angle = rand_angle_us();
@@ -34,8 +34,8 @@ void hero_sink_smoke_us(void) {
             radius = rand_range_us(0.05f, hero->unk_284 + 0.2f);
         } while (0);
         dir_from_angles_us(&v.velocity, speed, angle, elevation);
-        ((f32 *)&v.position)[0] += fast_cos_us(angle) * radius;
-        ((f32 *)&v.position)[1] += fast_sin_us(angle) * radius;
+        ((vu0_v4 *) &v.position)->x += fast_cos_us(angle) * radius;
+        ((vu0_v4 *) &v.position)->y += fast_sin_us(angle) * radius;
         particle_spawn_smoke_puff(&v.position, &v.velocity, 0x7000C0F0, 0x70F0, 0x28, size, life, 1);
     }
 }

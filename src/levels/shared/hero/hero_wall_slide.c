@@ -2378,7 +2378,9 @@ typedef struct {
     /* 0x1630 */ vu0_q look_cam_facing;
     /* 0x1640 */ u8 pad1640[0x16CC - 0x1640];
     /* 0x16CC */ f32 look_eye_height;
-    /* 0x16D0 */ u8 pad16D0[0x25C0 - 0x16D0];
+    /* 0x16D0 */ u8 unk_16D0[0x4C0];
+    /* 0x1B90 */ u8 unk_1B90[0x150];
+    /* 0x1CE0 */ u8 unk_1CE0[0x8E0];
     /* 0x25C0 */ u8 *moby;
     /* 0x25C4 */ u8 pad25C4[8];
     /* 0x25CC */ s32 state_type;
@@ -2428,8 +2430,8 @@ void hero_teleport(vu0_q *position, vu0_q *angles, s32 state, s32 reset_camera) 
     ratchet->look_cam_facing = *(vu0_q *)ratchet;
     ratchet->unk_15A0 = 0;
     hero_stop_motion();
-    clear_moby_transform_history((u8 *)ratchet + 0x1B90);
-    clear_moby_transform_history((u8 *)ratchet + 0x1CE0);
+    clear_moby_transform_history(ratchet->unk_1B90);
+    clear_moby_transform_history(ratchet->unk_1CE0);
     ratchet->flags &= ~1;
     ratchet->active = 1;
     ratchet->flags &= ~2;
@@ -2526,15 +2528,15 @@ void hero_sink_smoke(void) {
         life = (s32)(rand_range(21000.0f, 31500.001953125f) / 1000.0f);
         speed = rand_range(0.00300000026f, 0.014f);
         v.position = *base;
-        if (level_current != 6) ((f32 *)&v.position)[2] = ratchet->unk_354;
+        if (level_current != 6) ((vu0_v4 *) &v.position)->z = ratchet->unk_354;
         do {
             angle = rand_angle();
             elevation = rand_range(0.34906584f, 1.39626336f);
             radius = rand_range(0.05f, ratchet->unk_284 + 0.2f);
         } while (0);
         dir_from_angles(&v.velocity, speed, angle, elevation);
-        ((f32 *)&v.position)[0] += fast_cos(angle) * radius;
-        ((f32 *)&v.position)[1] += fast_sin(angle) * radius;
+        ((vu0_v4 *) &v.position)->x += fast_cos(angle) * radius;
+        ((vu0_v4 *) &v.position)->y += fast_sin(angle) * radius;
         particle_spawn_smoke_puff(&v.position, &v.velocity, 0x7000C0F0, 0x70F0, 0x21, size, life, 1);
     }
 }

@@ -41,8 +41,8 @@ long mp_picture_tex0(struct MpPictureTex0Picture *picture) {
     paletteBlock = address >> 8;
     address += 0x400;
     pixelBlock = address >> 8;
-    texture.palette = (u8 *)picture + 0x20;
-    texture.pixels = (u8 *)picture + 0x420;
+    texture.palette = picture->unk_20;
+    texture.pixels = picture->unk_420;
     texture.paletteBytes = 0x400;
     mp_texture_cursor = address + (1 << (texture.widthLog2 + texture.heightLog2));
     tex0 = pixelBlock | ((long)(1 << widthShift) << 14) | (0x13UL << 20) | ((long)texture.widthLog2 << 26) | ((long)texture.heightLog2 << 30) | (1UL << 34) | ((long)paletteBlock << 37) | (4UL << 61);

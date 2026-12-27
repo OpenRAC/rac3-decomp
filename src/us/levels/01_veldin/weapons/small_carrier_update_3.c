@@ -4,6 +4,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/globals_gameplay.h"
 #include "structs/weapons_types.h"
+#include "structs/moby.h"
 
 /*
  * NTSC-U version of `small_carrier_init` in src/levels/01_veldin/weapons/small_carrier_update.c.
@@ -27,11 +28,11 @@ extern void moby_set_state(void *, s32, s32);
  * walker_set_params, snaps it to the start of its route if it has one, then calls moby_set_state
  * with state 1. Returns 0. */
 int small_carrier_init_us(void *arg) {
-    SmallCarrierInitMoby *m = arg;
-    SmallCarrierInitVars *p = (SmallCarrierInitVars *)m->pvars;
-    m->unk_2C = m->unk_24->unk_24;
+    struct Moby *m = arg;
+    SmallCarrierInitVars *p = (SmallCarrierInitVars *)m->pvar;
+    m->scale = m->pclass->scale;
     p->angle = rand_angle_us();
-    m->unk_7C = 0x1F;
+    m->bangles = 0x1F;
     p->unk_190 = 0.5f;
     p->unk_1D7 = 1;
     p->unk_171 = 2;
@@ -71,14 +72,14 @@ int small_carrier_init_us(void *arg) {
         vu0_v4 up;
         vu0_v4 d;
         vu0_v4 out;
-        m->pos = b[1];
+        m->position = b[1];
         *(vu0_q *)&up = 0;
         up.z = 1.0f;
         if (p->unk_32E == 0) vec_sub_ba(&d, &b[*(s32 *)b], &b[1]);
         else vec_sub_ab(&d, &b[1], &b[*(s32 *)b]);
         vec3_cross_us(&out, &d, &up);
-        m->rot.z = fast_atan2_us(out.x, out.y);
-        p->rot = m->rot;
+        m->rotation.z = fast_atan2_us(out.x, out.y);
+        p->rot = m->rotation;
     }
     p->unk_5E = 0;
     p->unk_5F = 0;
@@ -87,7 +88,7 @@ int small_carrier_init_us(void *arg) {
     if (p->unk_240 > 0) {
         SmallCarrierInitIface *r = class_vtable_get_kind0(0x19E1, 0x6C);
         p->unk_240 = -1;
-        if (m->unk_43 != 1) moby_anim_blend_us(m, 1, 0, 0);
+        if (m->cur_seq != 1) moby_anim_blend_us(m, 1, 0, 0);
         p->unk_24E = 7;
         p->unk_24F = 2;
         r->unk_00(m);

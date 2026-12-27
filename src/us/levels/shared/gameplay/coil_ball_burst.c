@@ -3,6 +3,7 @@
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
 #include "vu0.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L01_0030E388 */
 extern vu0_v4 D_L01_001E2A40_0030E388;
@@ -30,7 +31,7 @@ extern void vec_rotate_axis_us(void *, void *, void *, f32);
 extern void vec_set_length_us(void *, void *, f32);
 extern f32 rand_range_signed_us(f32, f32);
 extern s32 random_next_us(void);
-extern u8 *particle_spawn_sparkle(void *, s32, f32, f32, u32, s32, s32, void *, f32, s32);
+extern struct Particle *particle_spawn_sparkle(void *, s32, f32, f32, u32, s32, s32, void *, f32, s32);
 
 /* Bursts `count` pairs of blue and gray sparkles at `pos`, thrown mostly toward the camera within
    60 degrees of it about the up axis. Each pair is randomly one of two sparkle types, and a
@@ -39,7 +40,7 @@ void coil_ball_burst_us(u8 *pos, s32 count, s32 small) {
     vu0_v4 velocity, at, delta, axis, t50;
     f32 size, speed, yaw;
     s32 spin, i;
-    u8 *p;
+    struct Particle *p;
 
     vec_sub_ab(&delta, &D_L01_001E2A40_0030E388, pos);
     if (D_L01_001D673C_0030E388 == 0) {
@@ -71,33 +72,33 @@ void coil_ball_burst_us(u8 *pos, s32 count, s32 small) {
             if ((random_next_us() & 1) == 0) {
                 vec_scale_us(&velocity, &velocity, 1.5f);
                 p = particle_spawn_sparkle(&at, 0x3C, size * 0.1f * 3.5f, size, 0x7F800000, 0, spin, &velocity, D_L01_001DC6B4, 1);
-                if (p) p[9] = 0x74;
+                if (p) p->draw_range = 0x74;
                 p = particle_spawn_sparkle(&at, 0x3C, size * 0.07f * 3.5f, size * 0.7f, 0x7F7F7F7F, 1, -spin, &velocity, D_L01_001DC6B4, 1);
-                if (p) p[9] = 0x74;
+                if (p) p->draw_range = 0x74;
             } else {
                 vec_sub_ba(&t50, &D_L01_001E2A40_0030E388, &at);
                 vec_set_length_us(&t50, &t50, speed);
                 vec_add_ab(&velocity, &velocity, &t50);
                 p = particle_spawn_sparkle(&at, 0x28, size * 0.1f * 20.5f, size, 0x7F800000, 0, spin, &velocity, D_L01_001DC6B4, 1);
-                if (p) p[9] = 0x74;
+                if (p) p->draw_range = 0x74;
                 p = particle_spawn_sparkle(&at, 0x28, size * 0.07f * 20.5f, size * 0.7f, 0x7F7F7F7F, 1, -spin, &velocity, D_L01_001DC6B4, 1);
-                if (p) p[9] = 0x74;
+                if (p) p->draw_range = 0x74;
             }
         } else {
             if ((random_next_us() & 1) == 0) {
                 vec_scale_us(&velocity, &velocity, 1.5f);
                 p = particle_spawn_sparkle(&at, 0x3C, size * 0.1f * 3.0f, size, 0x7F800000, 0, spin, &velocity, D_L01_001DC6B4, 1);
-                if (p) p[9] = 0x74;
+                if (p) p->draw_range = 0x74;
                 p = particle_spawn_sparkle(&at, 0x3C, size * 0.07f * 3.0f, size * 0.7f, 0x7F7F7F7F, 1, -spin, &velocity, D_L01_001DC6B4, 1);
-                if (p) p[9] = 0x74;
+                if (p) p->draw_range = 0x74;
             } else {
                 vec_sub_ba(&t50, &D_L01_001E2A40_0030E388, &at);
                 vec_set_length_us(&t50, &t50, speed);
                 vec_add_ab(&velocity, &velocity, &t50);
                 p = particle_spawn_sparkle(&at, 0x28, size * 0.1f * 2.5f, size, 0x7F800000, 0, spin, &velocity, D_L01_001DC6B4, 1);
-                if (p) p[9] = 0x74;
+                if (p) p->draw_range = 0x74;
                 p = particle_spawn_sparkle(&at, 0x28, size * 0.07f * 2.5f, size * 0.7f, 0x7F7F7F7F, 1, -spin, &velocity, D_L01_001DC6B4, 1);
-                if (p) p[9] = 0x74;
+                if (p) p->draw_range = 0x74;
             }
         }
     }

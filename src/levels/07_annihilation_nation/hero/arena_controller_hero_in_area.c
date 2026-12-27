@@ -8,11 +8,6 @@
 #include "structs/enemy.h"
 #include "structs/moby.h"
 
-typedef struct {
-    /* 0x00 */ f32 unk_00;
-    /* 0x04 */ s16 unk_04;
-} EnemyDamageRecord;
-
 
 /* localdecomp:start func_L07_003BAC00 */
 /* Returns whether the hero is inside the controller's cuboid paired with key; 0 unless the
@@ -144,7 +139,7 @@ u8 *arena_enemy_queue_record(struct Moby *a0);
 
 /* Returns the enemy's place in its group's attack queue: the one it already holds, else one more
    than the highest held by the other members. */
-s32 arena_enemy_queue_slot(u8 *moby) {
+s32 arena_enemy_queue_slot(struct Moby *moby) {
     s16 next_slot;
     u16 *entry;
     u8 *member;
@@ -156,9 +151,9 @@ s32 arena_enemy_queue_slot(u8 *moby) {
         return held_slot;
     }
     next_slot = 0;
-    entry = annihilation_group_members[moby[0x21]];
-    while (moby[0x21] != 0xFF && moby[0x21] <= annihilation_last_group_id_sda && entry != 0 &&
-           ((s16)entry[-1] >= 0 || entry == annihilation_group_members[moby[0x21]])) {
+    entry = annihilation_group_members[moby->group];
+    while (moby->group != 0xFF && moby->group <= annihilation_last_group_id_sda && entry != 0 &&
+           ((s16)entry[-1] >= 0 || entry == annihilation_group_members[moby->group])) {
         member = annihilation_moby_base + ((*entry & 0x7FFF) << 8);
         if (member == 0) {
             break;
@@ -187,7 +182,7 @@ typedef struct {
 __asm__(".extern D_L07_001DF41C, 16");
 
 /* Gives up the enemy's place in the attack queue and moves the members behind it up by one. */
-void arena_enemy_queue_leave(u8 *moby) {
+void arena_enemy_queue_leave(struct Moby *moby) {
     ArenaControllerHeroInAreaRecord *record;
     u16 *entry;
     u8 *member;
@@ -197,9 +192,9 @@ void arena_enemy_queue_leave(u8 *moby) {
     if (record->unk_20 == -1) {
         return;
     }
-    entry = annihilation_group_members[moby[0x21]];
-    while (moby[0x21] != 0xFF && moby[0x21] <= annihilation_last_group_id_sda && entry != 0) {
-        if ((s16)entry[-1] < 0 && entry != annihilation_group_members[moby[0x21]]) {
+    entry = annihilation_group_members[moby->group];
+    while (moby->group != 0xFF && moby->group <= annihilation_last_group_id_sda && entry != 0) {
+        if ((s16)entry[-1] < 0 && entry != annihilation_group_members[moby->group]) {
             break;
         }
         member = annihilation_moby_base + ((*entry & 0x7FFF) << 8);
@@ -237,17 +232,17 @@ void moby_stop_all_sound_slots(s32 moby) {
 /* localdecomp:end func_L07_003BB148 */
 
 /* localdecomp:start func_L07_003BB1A8 */
-extern EnemyDamageRecord *moby_damage_record(struct Moby *);
+extern struct DamageRecord *moby_damage_record(struct Moby *);
 
 /* Resets the status bytes of the enemy's damage record and clears mode bits 2 and 4, as it is
    brought into play. */
 void arena_l07_enemy_activate(struct Moby *moby) {
-    struct ArenaEnemyActivateDamageRecord *damage_record = (struct ArenaEnemyActivateDamageRecord *)moby_damage_record(moby);
+    struct DamageRecord *damage_record = moby_damage_record(moby);
     u16 mode_flags;
 
-    damage_record->unk_0E = 1;
+    damage_record->life_state = 1;
     damage_record->unk_30 = 0;
-    damage_record->unk_2F = 0;
+    damage_record->infected = 0;
     damage_record->unk_2E = 0;
     mode_flags = moby->mode_flags;
     mode_flags &= 0xFFF9;
@@ -256,7 +251,7 @@ void arena_l07_enemy_activate(struct Moby *moby) {
 /* localdecomp:end func_L07_003BB1A8 */
 
 /* localdecomp:start func_L07_003BB1F0 */
-extern struct ArenaEnemyDeactivateColorPulse *moby_reaction_vars(struct Moby *);
+extern struct HitReaction *moby_reaction_vars(struct Moby *);
 extern struct TargetInfo *moby_target_info(struct Moby *);
 extern void moby_sounds_stop(struct Moby *, s32);
 extern void moby_stop_all_sound_slots(s32);
@@ -271,21 +266,21 @@ typedef struct {
 /* Puts an enemy away: refills its health, clears pulses and sounds, hides it without collision
    and adds one to the arena controller's counter at pvars +0xAC. */
 void arena_l07_enemy_deactivate(struct Moby *moby) {
-    EnemyDamageRecord *damage_record;
-    struct ArenaEnemyDeactivateColorPulse *color_pulse;
+    struct DamageRecord *damage_record;
+    struct HitReaction *color_pulse;
     struct TargetInfo *target_info;
     ArenaControllerHeroInAreaControllerVars *controller_vars;
     struct Moby *controller;
     u16 mode_flags;
 
     damage_record = moby_damage_record(moby);
-    damage_record->unk_00 = (f32)damage_record->unk_04;
+    damage_record->health = (f32)damage_record->max_health;
     color_pulse = moby_reaction_vars(moby);
     if (color_pulse != 0) {
-        color_pulse->unk_38 = 0;
-        color_pulse->unk_07 = 0;
-        color_pulse->unk_09 = 0;
-        color_pulse->unk_08 = 0;
+        color_pulse->flags = 0;
+        color_pulse->pulse.to[0] = 0;
+        color_pulse->pulse.to[2] = 0;
+        color_pulse->pulse.to[1] = 0;
     }
     target_info = moby_target_info(moby);
     target_info->unk_14 = 0;

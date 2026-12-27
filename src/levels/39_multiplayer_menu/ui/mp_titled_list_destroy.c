@@ -170,7 +170,7 @@ s32 mp_titled_list_input(struct MpTitledListScreen *screen, s32 event)
         return 1;
     }
     widget = (struct MpWidget *)((TitledListScreen4 *)screen)->items[screen->state];
-    (*(void (**)(void *, void *, void *))(*(u8 **)&widget->vtable + 0x30))(widget, &position[0], &position[1]);
+    widget->vtable->get_position(widget, &position[0], &position[1]);
     arrows = 0;
     if (screen->unk_6B0 > 0) {
         arrows |= 1;

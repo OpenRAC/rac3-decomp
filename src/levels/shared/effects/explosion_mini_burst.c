@@ -8,6 +8,7 @@
 #include "structs/moby.h"
 #include "structs/globals_gameplay.h"
 #include "structs/effects_types.h"
+#include "structs/particle.h"
 
 
 /* localdecomp:start func_L07_0034B180 */
@@ -35,15 +36,15 @@ extern f32 rand_range(f32, f32);
 extern f32 angle_add(f32, f32);
 extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, s32, f32);
-extern struct ExplosionMiniBurstRecord2 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, s32, f32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern void vec_scale(void *, void *, f32);
 extern void quaternion_from_axis_angle(void *, void *, f32);
 extern void quat_rotate_vec(void *, void *, void *);
-extern u8 *particle_spawn_glare(void *, void *, s32, f32);
+extern struct Particle *particle_spawn_glare(void *, void *, s32, f32);
 extern void explosion_dome_spawn(f32, void *, void *, void *, s32, u8, u8, u8, u8);
 extern void blast_pieces_spawn(void *, void *, void *, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, f32, f32, f32);
-extern struct ExplosionMiniBurstRecord2 *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+extern struct Particle *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
 extern void dir_from_angles(void *, f32, f32, f32);
 
 /* Emits all the particles of a small explosion once: flames, three kinds of thrown sprites aimed
@@ -54,7 +55,7 @@ void explosion_mini_burst(struct Moby *mb)
     struct Moby *m = mb;
     MiniExplosionVars *v = m->pvar;
     vu0_v4 pos, vel, tmp;
-    u8 *particle;
+    struct Particle *particle;
     f32 start_size, end_size, heading, speed;
 
     start_size = explosion_mini_flame_start_size * v->unk_14 * 210000.0f;
@@ -62,12 +63,12 @@ void explosion_mini_burst(struct Moby *mb)
     particle = particle_spawn_flame(&m->position.x, &zero_vector, (explosion_mini_flame_life_frames * 5 + 2) / 6,
                            0x388EF7, 0, 0x64, 0, start_size, end_size, 0, 0.0f);
     if (particle != 0) {
-        particle[2] = burst_textures[0][0];
+        particle->texture = burst_textures[0][0];
     }
     particle = particle_spawn_flame(&m->position.x, &zero_vector, (explosion_mini_flame_life_frames * 5 + 2) / 6,
                            0xF76300, 0, 0x64, 0, start_size, end_size, 0, 0.0f);
     if (particle != 0) {
-        particle[2] = burst_textures[0][0];
+        particle->texture = burst_textures[0][0];
     }
     {
         s32 j;
@@ -75,7 +76,7 @@ void explosion_mini_burst(struct Moby *mb)
             particle = particle_spawn_flame(&m->position.x, &zero_vector, (explosion_mini_flame_life_frames * 5 + 2) / 6,
                                    0xF78E38, 0, 0x7F, 0, start_size, end_size, 0, 0.0f);
             if (particle != 0) {
-                particle[2] = particle_texture_lists_l07[0x5C][5];
+                particle->texture = particle_texture_lists_l07[0x5C][5];
             }
         }
     }
@@ -85,14 +86,14 @@ void explosion_mini_burst(struct Moby *mb)
             particle = particle_spawn_flame(&m->position.x, &zero_vector, (explosion_mini_flame_life_frames * 5 + 2) / 6,
                                    0xF78E38, 0, 0x7F, 0, start_size, end_size, 0, 0.0f);
             if (particle != 0) {
-                particle[2] = particle_texture_lists_l07[0x5C][6];
+                particle->texture = particle_texture_lists_l07[0x5C][6];
             }
         }
     }
     {
         s32 i, n, r;
         f32 camera_yaw, heading, mag;
-        struct ExplosionMiniBurstRecord2 *rr;
+        struct Particle *rr;
         for (i = 0; i < v->unk_20; i++) {
             struct AnnihilationCamera *cameras = annihilation_camera;
             struct AnnihilationCamera *camera = &cameras[current_view_index];
@@ -118,7 +119,7 @@ void explosion_mini_burst(struct Moby *mb)
                                    -(r * 2), 0x30, 0x30, speed * 210000.0f,
                                    v->unk_14 * 0.02f * 210000.0f, 0.0058400002f, 0);
             if (rr != 0) {
-                rr->unk_02 = particle_texture_lists_l07[0x35][0];
+                rr->texture = particle_texture_lists_l07[0x35][0];
             }
         }
     }
@@ -209,7 +210,7 @@ void explosion_mini_burst(struct Moby *mb)
             heading = fast_atan2(camera->x.x - m->position.x, camera->x.y - m->position.y);
         }
         for (i = 0; i < v->unk_2C; i++) {
-            struct ExplosionMiniBurstRecord2 *rr;
+            struct Particle *rr;
             r = -r;
             pos.x = m->position.x + rand_range_signed(0.0f, 1.0f) * v->unk_14;
             pos.y = m->position.y + rand_range_signed(0.0f, 1.0f) * v->unk_14;
@@ -221,13 +222,13 @@ void explosion_mini_burst(struct Moby *mb)
             rr = particle_spawn_smoke(&pos, 0.0f, 1.0f, 1.01f, v->unk_14 * 1.5f * 210000.0f,
                                    r, &vel, 0x7FFFA060, 0);
             if (rr != 0) {
-                struct ExplosionMiniBurstRecord *q = (u8 *)rr + 0x20;
-                rr->unk_0A = (rand_int(40, 70) * 5 + 2) / 6;
-                rr->unk_09 = 0x44;
-                q->unk_04 = 3;
-                q->unk_1C = (rand_int(1, 10) * 5 + 2) / 6;
-                q->unk_0A = 0x40;
-                q->unk_0B = rr->unk_0A;
+                SmokeData *q = &rr->data.smoke;
+                rr->timer = (rand_int(40, 70) * 5 + 2) / 6;
+                rr->draw_range = 0x44;
+                q->state = 3;
+                q->drift.w = (rand_int(1, 10) * 5 + 2) / 6;
+                q->alpha = 0x40;
+                q->fade_frames = rr->timer;
             }
         }
     }

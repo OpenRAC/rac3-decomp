@@ -30,6 +30,7 @@
 #include "structs/moby_types.h"
 #include "structs/cuboid.h"
 #include "structs/sound.h"
+#include "structs/enemy.h"
 
 typedef void (*Fn_335C70)(u8 *);
 typedef struct {
@@ -813,7 +814,7 @@ void vendor_update(struct Moby *moby)
             ((struct Moby *)pvars->child)->position.z -= 30.0f;
             moby->mode_flags |= 0x80;
         }
-        ((u8 *)pvars->child)[0x63] = 0x20;
+        ((struct Moby *) pvars->child)->metal_dist = 0x20;
         pvars->unk_90 = 0.3f;
         for (i = 0; i < 2; i++) {
             joint_layer_hook(pvars->child, i, (u8 *)pvars->unk_10 + i * 0x40);
@@ -861,7 +862,7 @@ void vendor_update(struct Moby *moby)
         dz = fabs_asm(moby->position.z - hero_position[2]);
         if (f2v < 1.0f) pvars->unk_90 = f2v + 0.1f;
         ((struct Moby *)pvars->child)->mode_flags &= 0xFFFE;
-        ((u8 *)pvars->child)[0x31] = 1;
+        ((struct Moby *) pvars->child)->in_view = 1;
         if (D_001D545C_sda == 2 && D_001A8658[0] == 0 && challenge_mode_active() != 0) {
             help_show(0x1041, 0xB0);
         } else if (D_001D545C_sda == 0xE && D_001A89B8[0] == 0 && D_00142CB0[0] == 0) {
@@ -1195,17 +1196,17 @@ void wrench_update_animation(struct Moby *moby)
 
 /* localdecomp:start func_L01_00337EA8 */
 extern void *coll_hit_moby[];
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 /* Returns 1 when the damage record of the moby the last line test hit has byte +9 equal to 1,
    else 0. It picks the wrench's second hit sound. */
 s32 wrench_hit_sound(void) {
     s32 sound = 0;
-    u8 *record = 0;
+    struct DamageRecord *record = 0;
     if (coll_hit_moby[0] != 0) {
         record = moby_damage_record(coll_hit_moby[0]);
     }
     if (record != 0) {
-        sound = record[9] == 1;
+        sound = record->unk_09 == 1;
     }
     return sound;
 }

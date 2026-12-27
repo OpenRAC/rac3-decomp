@@ -4,6 +4,7 @@
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l39_0025f740.h"
 #include "structs/hero_types.h"
+#include "structs/enemy.h"
 
 typedef int u128_t __attribute__((mode(TI)));
 typedef union {
@@ -26,10 +27,6 @@ typedef union HeroL39GroundProbeHandleDecodeBuf {
     f32 tilt[4];
 } HeroL39GroundProbeHandleDecodeBuf;
 
-typedef struct T1_00630548 {
-    u8 pad0[0x1E];
-    u16 unk_1E;
-} T1_00630548;
 
 typedef struct T2_00630548 {
     u8 pad0[0x3C];
@@ -112,7 +109,7 @@ extern s32 coll_hit_footstep_set(void);
 extern s32 collision_hit_material(void);
 extern f32 surface_height_at(void *, void *);
 extern s32 moby_is_class_type_9_mp(void *);
-extern T1_00630548 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern T2_00630548 *moby_moving_collision(void *);
 extern f32 vec_distance(void *, void *);
 extern void func_0013D528(void *, void *);
@@ -223,7 +220,7 @@ void hero_l39_ground_probe_mp(u8 *hero_bytes) {
         ratchet->unk_2C4 = coll_result.pos.f[2];
     } else {
         if (coll_result.moby != 0) {
-            T1_00630548 *t1;
+            struct DamageRecord *t1;
             T2_00630548 *t2;
 
             if (moby_is_class_type_9_mp(coll_result.moby) != 0) {

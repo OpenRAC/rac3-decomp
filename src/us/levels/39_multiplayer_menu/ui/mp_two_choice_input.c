@@ -2,6 +2,7 @@
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 #include "structs/ui_types.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_0069C140 */
 __asm__(".extern D_L39_00247A74_0069C140, 16");
@@ -14,19 +15,10 @@ s32 level_sound_play_now(s32, s32, s32);
 s32 mp_menu_input(void *, s32);
 void mp_menu_highlight_move(void *, s32, s32, s32, f32, f32);
 
-typedef struct MpChoiceWidgetVtable MpChoiceWidgetVtable;
-typedef struct MpChoiceWidget {
-    u8 pad[0x60];
-    MpChoiceWidgetVtable *vt;
-} MpChoiceWidget;
-struct MpChoiceWidgetVtable {
-    u8 pad[0x30];
-    void (*get)(MpChoiceWidget *, s32 *, f32 *);
-};
 
 typedef struct MpTwoChoiceScreen {
     u8 pad0[0x110];
-    MpChoiceWidget *objs[0x60];
+    struct MpWidget *objs[0x60];
     s32 unk_290;
     u8 pad294[0x14];
     s32 unk_2A8;
@@ -62,8 +54,8 @@ s32 mp_two_choice_input_us(MpTwoChoiceScreen *p, s32 event) {
     }
     idx = p->unk_290;
     if (idx >= 0) {
-        MpChoiceWidget *o = p->objs[idx];
-        o->vt->get(o, &a, &b);
+        struct MpWidget *o = p->objs[idx];
+        o->vtable->get_position(o, &a, &b);
         sel = p->unk_290 == 0 ? 2 : 0;
         if (p->unk_290 == 1) {
             sel |= 1;

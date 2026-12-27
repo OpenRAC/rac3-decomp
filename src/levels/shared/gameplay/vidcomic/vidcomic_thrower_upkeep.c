@@ -12,13 +12,6 @@ typedef struct {
     s16 unk_AA;
 } VidcomicThrowerHitSource;
 typedef struct {
-    u8 pad0[0x10];
-    vu0_v4 unk_10;
-    VidcomicThrowerHitSource *unk_20;
-    u8 pad24[0x2C - 0x24];
-    f32 unk_2C;
-} VidcomicThrowerHit;
-typedef struct {
     f32 unk_00;
     u8 pad4[0x40 - 0x4];
     u8 pulse[7];
@@ -49,7 +42,7 @@ extern f32 vidcomic_thrower_push_size;
 extern f32 vidcomic_thrower_death_knockback;
 extern f32 vidcomic_thrower_hurt_knockback;
 extern s32 hero_moby[];
-extern VidcomicThrowerHit *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern s32 timer_tick(void *);
 extern void moby_colour_pulse_update(void *, void *);
 extern void vidcomic_shot_remove(void *);
@@ -64,38 +57,38 @@ extern void vidcomic_push_hero_out(void *, f32, f32);
    knockback, cancels a held throw, drives its joint layers and pushes the hero out of its body. */
 void vidcomic_thrower_upkeep(struct Moby *moby) {
     VidcomicThrowerUpkeepVars *vars = moby->pvar;
-    VidcomicThrowerHit *hit = damage_queue_get(moby, 0x10000, 0);
+    struct MobyHit *hit = damage_queue_get(moby, 0x10000, 0);
     vu0_v4 knockback;
 
     timer_tick(&vars->unk_74);
     moby_colour_pulse_update(moby, vars->pulse);
     if (hit != 0) {
         moby->hit = 0xFF;
-        if (hit->unk_2C > 0.0f && moby->state != 0x42 && moby->state != 1 && vars->unk_74 == 0) {
+        if (hit->damage > 0.0f && moby->state != 0x42 && moby->state != 1 && vars->unk_74 == 0) {
             if (vars->moby != 0) {
                 vidcomic_shot_remove(vars->moby);
                 vars->moby = 0;
             }
-            if (hit->unk_20 != 0 && hit->unk_20->unk_AA == 0x15C6) {
+            if (hit->attacker != 0 && ((VidcomicThrowerHitSource *)hit->attacker)->unk_AA == 0x15C6) {
                 vars->unk_00 = 0.0f;
             } else {
-                vars->unk_00 -= hit->unk_2C;
+                vars->unk_00 -= hit->damage;
             }
             vars->unk_74 = 12;
             vars->unk_47 = 0xFF;
             moby_hit_flash_start_front(moby, vars->pulse);
             moby_play_sound(5, 0, moby);
             if (vars->unk_00 <= 0.0f) {
-                if ((s32)hit->unk_20 == hero_moby[0]) {
+                if ((s32)hit->attacker == hero_moby[0]) {
                     moby_play_sound(4, 0, moby);
-                    vec_set_length(&knockback, &hit->unk_10, vidcomic_thrower_death_knockback);
+                    vec_set_length(&knockback, &hit->momentum, vidcomic_thrower_death_knockback);
                     vec_add_ab(&vars->unk_60, &vars->unk_60, &knockback);
                 }
                 vidcomic_thrower_set_state(moby, 1);
             } else {
-                if ((s32)hit->unk_20 == hero_moby[0]) {
+                if ((s32)hit->attacker == hero_moby[0]) {
                     moby_play_sound(4, 0, moby);
-                    vec_set_length(&knockback, &hit->unk_10, vidcomic_thrower_hurt_knockback);
+                    vec_set_length(&knockback, &hit->momentum, vidcomic_thrower_hurt_knockback);
                     vec_add_ab(&vars->unk_60, &vars->unk_60, &knockback);
                 }
                 vidcomic_thrower_set_state(moby, 4);

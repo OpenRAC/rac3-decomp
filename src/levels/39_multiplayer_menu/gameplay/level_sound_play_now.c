@@ -46,7 +46,7 @@ struct MpMenuRecord *mp_menu_init(void *self) {
         ((s32 *)menu->unk_110)[i] = 0;
     }
     menu->unk_290 = -1;
-    menu->unk_2A4 = (u8 *)menu + 0x2A8;
+    menu->unk_2A4 = menu->unk_2A8;
     return menu;
 }
 /* localdecomp:end func_L39_00688388 */

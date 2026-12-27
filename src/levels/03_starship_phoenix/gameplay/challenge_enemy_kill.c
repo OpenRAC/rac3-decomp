@@ -14,12 +14,6 @@
 #include "structs/gameplay_types.h"
 
 /* localdecomp:start func_L03_0032DB58 */
-typedef struct ChallengeEnemyKillChallengeEnemyRecord {
-    char pad0[0x1A];
-    short h;
-    unsigned char unk_1C;
-    unsigned char unk_1D;
-} ChallengeEnemyKillChallengeEnemyRecord;
 void *challenge_enemy_record();
 extern int challenge_enemy_attack_limits[2];
 __asm__(".extern D_001DCF28_sda, 8");
@@ -28,11 +22,11 @@ __asm__(".extern D_001DCF28_sda, 8");
    state is 2 or 3, or its place in line (0x1A) is below the limit in `challenge_enemy_attack_limits`. With no place
    in line it returns 0. Probably decides who may attack. */
 int challenge_enemy_may_attack(void) {
-    ChallengeEnemyKillChallengeEnemyRecord *record = challenge_enemy_record();
-    int limit = challenge_enemy_attack_limits[record->unk_1D];
+    ChallengeEnemyRecord *record = challenge_enemy_record();
+    int limit = challenge_enemy_attack_limits[record->type];
     if (limit == -1) return 1;
-    if ((unsigned)(record->unk_1C - 2) < 2) return 1;
-    if (record->h != -1) return record->h < limit;
+    if ((unsigned)(record->token_state - 2) < 2) return 1;
+    if (record->attack_order != -1) return record->attack_order < limit;
     return 0;
 }
 /* localdecomp:end func_L03_0032DB58 */
@@ -50,7 +44,7 @@ void *challenge_enemy_record();
 /* Returns arg1 while the moby's challenge record is in state 3 (the state an infected enemy
    gets), otherwise 10. */
 s32 challenge_enemy_damage_type(s32 moby, s32 arg1) {
-    return (((*(u8 *)((challenge_enemy_record()) + 0x1C)) ^ 3) == 0) ? arg1 : 0xA;
+    return ((((ChallengeEnemyRecord *)challenge_enemy_record())->token_state ^ 3) == 0) ? arg1 : 0xA;
 }
 /* localdecomp:end func_L03_0032DBD0 */
 
@@ -105,12 +99,6 @@ extern s32 explosion_spawn(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f3
     s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern s32 moby_debris_throw(s32, s32, u8 *, s32, s32, f32, f32, f32, f32, s32, f32, f32, s32, s32, f32);
 
-typedef struct {
-    /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ s32 unk_08;
-} ChallengeEnemyKillRecord;
-
-
 /* Spawns an explosion at the moby, raised by the height in pvars+0x40, then calls
    `moby_debris_throw` on the moby. Probably a challenge enemy's death burst. */
 void challenge_enemy_death_burst(struct Moby *moby, s32 b, s32 c) {
@@ -132,12 +120,12 @@ void challenge_run_enemy_callback(s32, void *);
 /* Kills a challenge enemy: reports it killed and calls the callback stored at offset 8 of its
    challenge record. Does nothing for a moby without a record. */
 void challenge_enemy_kill(void *moby) {
-    ChallengeEnemyKillRecord *record;
+    ChallengeEnemyRecord *record;
 
     record = challenge_enemy_record(moby);
     if (record != 0) {
         moby_killed(moby, 0, 3);
-        challenge_run_enemy_callback(record->unk_08, moby);
+        challenge_run_enemy_callback(record->kill_callback, moby);
     }
 }
 /* localdecomp:end func_L03_0032DF10 */

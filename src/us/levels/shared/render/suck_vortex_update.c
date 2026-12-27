@@ -9,6 +9,7 @@
 #include "structs/globals_weapons.h"
 #include "structs/weapon.h"
 #include "structs/render_types.h"
+#include "structs/particle.h"
 
 
 /* localdecomp:start func_L01_00363E98 */
@@ -62,7 +63,7 @@ void suck_vortex_update_us(struct Moby *moby, vu0_v4 *pos) {
     extern s32 rand_int_us(s32, s32);
     extern s32 coll_line_us(void *, void *, s32, void *, s32);
     extern void draw_callback_add(void *, void *);
-    extern struct SuckVortexParticle *particle_spawn_smoke_us(void *, f32, f32, f32, s32, f32, void *, u32, s32);
+    extern struct Particle *particle_spawn_smoke_us(void *, f32, f32, f32, s32, f32, void *, u32, s32);
     extern void particle_free_us(void *);
     extern void math_lerp_vec4_us(void *, void *, void *, f32);
     vu0_v4 step;
@@ -224,8 +225,8 @@ void suck_vortex_update_us(struct Moby *moby, vu0_v4 *pos) {
         u32 color;
         s32 spawned;
         u32 tint;
-        struct SuckVortexParticle *p;
-        struct SuckVortexRecord *q;
+        struct Particle *p;
+        SmokeData *q;
 
         lvl = (weapon_table_l01_us + item_weapon_rows_us[0x87])->level;
         color = 0x7F7F7F7F;
@@ -250,19 +251,19 @@ void suck_vortex_update_us(struct Moby *moby, vu0_v4 *pos) {
                         p = particle_spawn_smoke_us(&d, 0.0f, 1.0f, 1.0f, rand_int_us(1, 6), size, &e, tint, 0);
                         D_L01_0028CB20[k].part = p;
                         if (p != 0) {
-                            struct SuckVortexRecord *qa;
+                            SmokeData *qa;
                             if (lvl >= 2) {
-                                p->unk_02 = particle_type_textures_us[0x61][rand_below_us(3) + 10];
-                                p->unk_03 = 0x44;
+                                p->texture = particle_type_textures_us[0x61][rand_below_us(3) + 10];
+                                p->blend = 0x44;
                             } else {
-                                p->unk_02 = particle_type_textures_us[0x61][3];
-                                p->unk_03 = rand_below_us(4) ? 0x48 : 0x44;
+                                p->texture = particle_type_textures_us[0x61][3];
+                                p->blend = rand_below_us(4) ? 0x48 : 0x44;
                             }
-                            qa = (u8 *)p + 0x20;
-                            p->unk_0A = 200;
-                            qa->unk_0A = 0x2F;
-                            qa->unk_04 = 2;
-                            qa->unk_0B = 200;
+                            qa = &p->data.smoke;
+                            p->timer = 200;
+                            qa->alpha = 0x2F;
+                            qa->state = 2;
+                            qa->fade_frames = 200;
                             spawned++;
                         }
                         D_L01_0028CB20[k].fast = 1;
@@ -278,12 +279,12 @@ void suck_vortex_update_us(struct Moby *moby, vu0_v4 *pos) {
                         p = particle_spawn_smoke_us(&d, 0.0f, 1.0f, 1.0f, 6, rand_range_us(90000.0f, 270000.0f), &e, color, 0);
                         D_L01_0028CB20[k].part = p;
                         if (p != 0) {
-                            p->unk_03 = rand_below_us(4) ? 0x48 : 0x44;
-                            p->unk_0A = 200;
-                            q = (u8 *)p + 0x20;
-                            q->unk_04 = 2;
-                            q->unk_0A = 0x1A;
-                            q->unk_0B = 200;
+                            p->blend = rand_below_us(4) ? 0x48 : 0x44;
+                            p->timer = 200;
+                            q = &p->data.smoke;
+                            q->state = 2;
+                            q->alpha = 0x1A;
+                            q->fade_frames = 200;
                             spawned++;
                         }
                         D_L01_0028CB20[k].ring = r;

@@ -4,6 +4,7 @@
 #include "names/levels/single/d_l01_001eaa00.h"
 #include "names/levels/single/d_l01_0021f6c0.h"
 #include "structs/globals_gameplay.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L01_0033B7C0 */
 #include "vu0.h"
@@ -78,8 +79,8 @@ void crate_stack_settle(CrateMoby *moby) {
     vu0_v4 probe_bottom;
     vu0_v4 probe_up;
     vu0_v4 probe_down;
-    CrateMoby *member;
-    CrateMoby *other;
+    struct Moby *member;
+    struct Moby *other;
     CrateVars *vars;
     CrateVars *below_vars;
     vu0_v4 *src1, *src2, *src4;
@@ -198,9 +199,9 @@ void crate_stack_settle(CrateMoby *moby) {
         }
     }
     while (member != 0) {
-        vars = member->vars;
+        vars = member->pvar;
         if (moby_is_class_500_to_540(member) != 0 && vars->below == 0) {
-            src4 = &member->pos;
+            src4 = &member->position;
             probe_up = *src4;
             probe_down = *src4;
             probe_up.z += vars->height * 0.5f;
@@ -209,7 +210,7 @@ void crate_stack_settle(CrateMoby *moby) {
                 if (coll_result.moby != 0 && moby_moving_collision(coll_result.moby) != 0) {
                     if (moby != 0)
                         moby->occlusion = 0x7F80;
-                    moby_pin_set(member, coll_result.moby, &member->pos, &member->rot_x, &vars->link_pos,
+                    moby_pin_set(member, coll_result.moby, &member->position, &member->rotation.x, &vars->link_pos,
                                       &vars->link_rot);
                     vars->stack_level = 0;
                     vars->standing_on = (struct CrateMoby *)coll_result.moby;
@@ -265,7 +266,7 @@ void crate_stack_settle(CrateMoby *moby) {
             GetNextMobyInGroup(&other, moby, 0, 0);
             while (other != 0) {
                 if (moby_is_class_500_to_540(other) != 0) {
-                    vec_distance(&moby->pos, &other->pos);
+                    vec_distance(&moby->pos, &other->position);
                 }
                 GetNextMobyInGroup(&other, other, 0, 0);
             }

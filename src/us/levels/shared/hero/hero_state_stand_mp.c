@@ -257,7 +257,7 @@ void hero_state_stand_mp_us(struct MpHero *o) {
     }
     hero_wall_collide_mp_us(o, 0);
     if (o->air_frames != 0) {
-        hero_apply_gravity_mp(o, &o->velocity, &o->unk_160, 0.0069444445f);
+        hero_apply_gravity_mp(o, &o->velocity, &o->vertical_velocity, 0.0069444445f);
         hero_slide_off_steep_mp_us(o);
     } else {
         hero_apply_gravity_mp(o, &o->velocity, &o->velocity, 0.015000001f);

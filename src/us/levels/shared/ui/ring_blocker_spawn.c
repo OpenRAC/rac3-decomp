@@ -46,7 +46,7 @@ __asm__(".extern D_001DEAA4_sda, 4");
 extern s32 D_001DEA78_sda;
 __asm__(".extern D_001DEA78_sda, 4");
 extern u8 ring_blocker_emitter_us;
-extern u8 *moby_spawn_us(s32, s32);
+extern struct Moby *moby_spawn_us(s32, s32);
 extern void moby_point_position_us(void *, void *, void *);
 extern void particle_emitter_init(f32, void *, s32, s32, s32, void *);
 extern void ring_blocker_particle_update(void);
@@ -60,7 +60,7 @@ typedef struct {
 /* Spawns a moby (class 0x1C06) attached to a parent, copies the parent's joint positions into it
  * with moby_point_position, and on first use registers a draw hook; returns the new moby or 0. */
 RingBlockerSpawnMobyUs *ring_blocker_spawn_us(struct Moby *parent, u8 *pos, f32 f) {
-    RingBlockerSpawnMobyUs *o = (RingBlockerSpawnMobyUs *)moby_spawn_us(0x1C06, 0x80);
+    struct Moby *o = moby_spawn_us(0x1C06, 0x80);
     RingBlockerSpawnVarsUs *st;
     u8 **ps;
     if (o != 0) {

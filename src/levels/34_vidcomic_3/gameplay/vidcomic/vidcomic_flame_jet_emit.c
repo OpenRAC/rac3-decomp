@@ -5,6 +5,7 @@
 #include "pvars/vidcomic_3.h"
 #include "structs/moby.h"
 #include "structs/globals_gameplay.h"
+#include "structs/particle.h"
 
 /* declared by functions of L34_003515A0.c, which this file was cut from */
 extern f32 angle_between(f32, f32);
@@ -17,7 +18,7 @@ extern s32 rand_below(s32);
 extern void vidcomic_flame_jet_spawn_particles(struct Moby *, void *);
 extern s32 ball_damage_pushed(struct Moby *, void *, s32, s32, s32, s32, f32, f32, f32);
 extern void vec_random_direction_length(void *, f32, f32);
-extern u8 *particle_spawn_tuned_puff(void *, void *, s32, f32);
+extern struct Particle *particle_spawn_tuned_puff(void *, void *, s32, f32);
 extern f32 vidcomic_flame_jet_stream_puffs_per_frame;
 __asm__(".extern D_L34_001DD788, 4");
 extern f32 vidcomic_flame_jet_stream_spread_full;
@@ -29,7 +30,7 @@ __asm__(".extern D_L34_001DD754, 4");
    it; with a positive strength also emits its flame particles. */
 void vidcomic_flame_jet_emit(struct Moby *moby, f32 strength, f32 reach) {
     struct VidcomicFlameJetSpawnParticlesVars *pvars;
-    u8 *particle;
+    struct Particle *particle;
     s32 i;
     f32 direction, big, spread;
     f32 nozzle_pos[4] __attribute__((aligned(16)));
@@ -67,8 +68,8 @@ void vidcomic_flame_jet_emit(struct Moby *moby, f32 strength, f32 reach) {
         particle = particle_spawn_tuned_puff(nozzle_pos, velocity, rand_int(0, 1) & 0xFF, big);
         if (particle != 0) {
             if (rand_below(3) == 0) {
-                particle[2] = vidcomic_particle_type_textures_l34.unk_16C[4];
-                particle[3] = (rand_below(2) != 0) ? 0x44 : 0x48;
+                particle->texture = vidcomic_particle_type_textures_l34.unk_16C[4];
+                particle->blend = (rand_below(2) != 0) ? 0x44 : 0x48;
             }
         }
     }

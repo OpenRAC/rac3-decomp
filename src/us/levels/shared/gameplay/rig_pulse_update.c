@@ -57,10 +57,10 @@ void rig_pulse_update_us(void *a0, struct RiderCarrierVars *m) {
                 s = fast_sin_us(m->unk_D00 + e->unk_20);
                 vec_scale_us(o + 0x60, &e->unk_08[8], m->unk_CFC * (s * *(f32 *)&e->unk_24 + 1.0f));
                 joint_layer_drive(m->owner, o, *(s32 *)e, 0.0299999993f, 0.300000012f);
-                e = (struct RigPulseEntry *)((u8 *)e + 0x30);
+                e = (struct RigPulseEntry *)(e->unk_30);
             }
         }
-        g = (struct RigPulseEntry *)((u8 *)g + 0x30);
+        g = (struct RigPulseEntry *)(g->unk_30);
     }
 }
 /* localdecomp:end func_L01_003AC110 */

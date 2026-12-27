@@ -4,6 +4,7 @@
 #include "names/levels/mp_core.h"
 #include "structs/globals_network.h"
 #include "structs/globals_ui.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_00690DB8 */
 extern void mp_menu_close(void *);
@@ -18,24 +19,8 @@ void mp_buddies_screen_leave(void *menu) {
 /* localdecomp:end func_L39_00690DB8 */
 
 /* localdecomp:start func_L39_00690DE8 */
-typedef struct MpBuddiesInputWidget MpBuddiesInputWidget;
-typedef struct {
-    u8 pad0[0x20];
-    void (*unk_20)(MpBuddiesInputWidget *, s32, s32);
-    u8 pad24[0x30 - 0x24];
-    void (*unk_30)(MpBuddiesInputWidget *, f32 *, f32 *);
-    u8 pad34[0x78 - 0x34];
-    s32 (*unk_78)(MpBuddiesInputWidget *);
-    u8 pad7C[0x8C - 0x7C];
-    s32 (*unk_8C)(MpBuddiesInputWidget *);
-    u8 pad90[0x98 - 0x90];
-    s32 (*unk_98)(MpBuddiesInputWidget *);
-    s32 (*unk_9C)(MpBuddiesInputWidget *, f32 *, f32 *);
-} MpBuddiesInputWidgetVtable;
-struct MpBuddiesInputWidget {
-    u8 pad0[0x60];
-    MpBuddiesInputWidgetVtable *vt;
-};
+
+
 typedef struct {
     u8 pad0[0x1C];
     s32 unk_1C;
@@ -58,7 +43,7 @@ typedef struct {
 } MpBuddiesInputAccount;
 typedef struct {
     u8 pad0[0x110];
-    MpBuddiesInputWidget *widgets[(0x290 - 0x110) / 4];
+    struct MpWidget *widgets[(0x290 - 0x110) / 4];
     s32 highlighted_widget;
     u8 pad294[0x2A8 - 0x294];
     u8 list_dirty;
@@ -129,11 +114,11 @@ s32 mp_buddies_screen_input(MpBuddiesInputScreen *menu, s32 event) {
     f32 cursor_x, cursor_y;
 
     mp_buddies_refresh(menu);
-    if (menu->widgets[0]->vt->unk_78(menu->widgets[0]) > 0) {
-        menu->widgets[0]->vt->unk_20(menu->widgets[0], 3, 0);
+    if (menu->widgets[0]->vtable->get_count(menu->widgets[0]) > 0) {
+        menu->widgets[0]->vtable->notify_state(menu->widgets[0], 3, 0);
         mp_buddies_panel_update(menu);
     } else {
-        menu->widgets[0]->vt->unk_20(menu->widgets[0], 2, 0);
+        menu->widgets[0]->vtable->notify_state(menu->widgets[0], 2, 0);
     }
     if (mp_menu_input(menu, event) == 1) {
         return 1;
@@ -144,7 +129,7 @@ s32 mp_buddies_screen_input(MpBuddiesInputScreen *menu, s32 event) {
     } else {
         mp_menu_footer_centre_set(menu, mp_buddies_empty_string, 1.0f, 1.0f, 0x706EC8FF);
     }
-    if (menu->highlighted_widget != 0 && menu->widgets[0]->vt->unk_78(menu->widgets[0]) > 0 && (u32)(event - 3) < 2) {
+    if (menu->highlighted_widget != 0 && menu->widgets[0]->vtable->get_count(menu->widgets[0]) > 0 && (u32)(event - 3) < 2) {
         level_sound_play_now(3, 0, 0);
         mp_menu_select_item(menu, 0, 0);
         return 1;
@@ -161,13 +146,13 @@ s32 mp_buddies_screen_input(MpBuddiesInputScreen *menu, s32 event) {
     }
     if (menu->highlighted_widget == 0) {
         if (event == 1) {
-            if (menu->widgets[0]->vt->unk_8C(menu->widgets[0]) == 0) {
+            if (menu->widgets[0]->vtable->get_cursor(menu->widgets[0]) == 0) {
                 return 1;
             }
         }
         if (event == 2) {
-            s32 selected_row = menu->widgets[menu->highlighted_widget]->vt->unk_8C(menu->widgets[menu->highlighted_widget]);
-            if (selected_row == menu->widgets[menu->highlighted_widget]->vt->unk_78(menu->widgets[menu->highlighted_widget]) - 1) {
+            s32 selected_row = menu->widgets[menu->highlighted_widget]->vtable->get_cursor(menu->widgets[menu->highlighted_widget]);
+            if (selected_row == menu->widgets[menu->highlighted_widget]->vtable->get_count(menu->widgets[menu->highlighted_widget]) - 1) {
                 return 1;
             }
         }
@@ -221,7 +206,7 @@ s32 mp_buddies_screen_input(MpBuddiesInputScreen *menu, s32 event) {
             return 1;
         }
         case 0: {
-            s32 selected_row = menu->widgets[0]->vt->unk_8C(menu->widgets[0]);
+            s32 selected_row = menu->widgets[0]->vtable->get_cursor(menu->widgets[0]);
             if (selected_row != -1) {
                 mp_player_details_select(mp_menu_manager->screens[27], menu->player_ids[selected_row], 1);
                 mp_menu_manager->goto_id = 0x1B;
@@ -237,7 +222,7 @@ s32 mp_buddies_screen_input(MpBuddiesInputScreen *menu, s32 event) {
     }
     /* Square on the list removes the highlighted buddy after a confirmation box. */
     if (event == 8 && menu->highlighted_widget == 0) {
-        s32 selected_row = menu->widgets[0]->vt->unk_8C(menu->widgets[0]);
+        s32 selected_row = menu->widgets[0]->vtable->get_cursor(menu->widgets[0]);
         s32 highlighted_id;
         u8 *format;
         s32 account;
@@ -250,7 +235,7 @@ s32 mp_buddies_screen_input(MpBuddiesInputScreen *menu, s32 event) {
             return 1;
         }
         format = text_get(0x1034);
-        mp_sprintf(name, format, menu->widgets[0]->vt->unk_98(menu->widgets[0]));
+        mp_sprintf(name, format, menu->widgets[0]->vtable->get_selected_text(menu->widgets[0]));
         {
             struct MpMenuManager *menu_stack = mp_menu_manager;
             account = mp_menu_message_box(menu_stack, name, text_get(0x1031), 3, 0, 0.6f);
@@ -263,12 +248,12 @@ s32 mp_buddies_screen_input(MpBuddiesInputScreen *menu, s32 event) {
     }
     mp_menu_highlight_move(menu, 0, 3, 3, 2.0f, 2.0f);
     if (menu->highlighted_widget == 0) {
-        if (menu->widgets[0]->vt->unk_9C(menu->widgets[0], &cursor_x, &cursor_y)) {
+        if (menu->widgets[0]->vtable->set_text_position(menu->widgets[0], &cursor_x, &cursor_y)) {
             mp_menu_highlight_set(menu, 0, 3, 3, cursor_x + 0.175f, cursor_y, 0.35f, 0.035f, 0.027f, 0.25f);
         }
         return 0;
     }
-    menu->widgets[menu->highlighted_widget]->vt->unk_30(menu->widgets[menu->highlighted_widget], &cursor_x, &cursor_y);
+    menu->widgets[menu->highlighted_widget]->vtable->get_position(menu->widgets[menu->highlighted_widget], &cursor_x, &cursor_y);
     mp_menu_highlight_set(menu, 0, 3, 3, cursor_x, cursor_y, 0.43f, 0.032f, 0.027f, 0.25f);
     return 0;
 }

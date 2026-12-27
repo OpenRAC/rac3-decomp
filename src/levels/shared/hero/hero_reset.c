@@ -789,7 +789,7 @@ void hero_joint2_attachment_update(void) {
             }
         }
         moby_attach_to_joint((u8 *)hero.body_moby, (*(HeroJoint2AttachmentState *)&(*(HeroResetHeroBlock *)&hero)).unk_1A58, 2, 0);
-        (**(void (**)(u8 *))((*(HeroJoint2AttachmentState *)&(*(HeroResetHeroBlock *)&hero)).unk_1A58 + 0x64))((*(HeroJoint2AttachmentState *)&(*(HeroResetHeroBlock *)&hero)).unk_1A58);
+        ((void (*)(u8 *)) ((struct Moby *) (*(HeroJoint2AttachmentState *)&(*(HeroResetHeroBlock *)&hero)).unk_1A58)->update)((*(HeroJoint2AttachmentState *)&(*(HeroResetHeroBlock *)&hero)).unk_1A58);
 done:
         hero_anim_layers_update(D_001A65F0, 1);
     }

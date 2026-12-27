@@ -10,6 +10,7 @@
 #include "structs/globals_weapons.h"
 #include "structs/globals_network.h"
 #include "structs/weapons_types.h"
+#include "structs/enemy.h"
 
 extern f32 rand_range_mp_us(f32, f32);
 extern s32 frame_count_mp_us;
@@ -117,10 +118,6 @@ typedef struct MineDamageRecord {
 } MineDamageRecord;
 
 
-typedef struct MineIncomingDamage {
-    u8 pad0[0x20];
-    MineMoby *unk_20;                 /* 0x20 */
-} MineIncomingDamage;
 
 
 extern struct MpNetworkState mp_network_state_us;
@@ -167,12 +164,12 @@ extern s32 timer_tick_short_us(void *);
 extern s32 coll_line_us(f32 *, u8 *, s32, u8 *, s32);
 extern s32 ball_damage_us(void *, s32, f32, void *, void *);
 extern s32 collision_hit_material_us(void);
-extern u8 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern void moby_anim_blend_us(void *, s32, s32, s32);
 extern f32 raycast_down_height_us(void *, s32, s32, f32);
 extern f32 surface_height_at_us(void *, void *);
 extern f32 approach_float_us(f32 *, f32, f32);
-extern u8 *moby_moving_collision_us(u8 *);
+extern struct Moby *moby_moving_collision_us(u8 *);
 extern void dme_send_app_us(s32, s32, s32, s32, s32, void *);
 extern s32 mine_aim_predict_us(u8 *, u8 *, u8 *);
 extern s32 mine_find_surface(void *, void *, void *);
@@ -199,7 +196,7 @@ extern f32 ground_height_under(void *);
 extern void damage_info_fill(void *, void *, s32, f32, void *);
 extern void damage_queue(void *, void *);
 extern void blob_shadow_add(void *, f32);
-extern void *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern void small_blast_spawn_us(void *, void *, s32, f32, f32);
 extern void RemoveMobyFromIndexList(void *, void *);
 extern s32 moby_carry_pose(u8 *, u8 *, u8 *, u8 *, u8 *, u8 *);
@@ -305,7 +302,7 @@ void mine_thrown_update_mp_us(MineMoby *a0) {
     vu0_v4 push;
     MineVars *v;
     MineOwnerHero *pl;
-    u8 *found;
+    struct Moby *found;
     s32 hit;
     f32 f;
     f32 k;
@@ -780,9 +777,9 @@ void mine_thrown_update_mp_us(MineMoby *a0) {
             p = a0->pos;
             mine_offset_up(a0, &p, 0.35f);
             if (ball_damage_us(&p, 0x10, 0.35f, a0, &out)) {
-                MineMoby *h = (struct MineMoby *)coll_result_mp_us.moby;
-                if (h != 0 && (h->flags & 0x1000) && h->type != 0x363 && h->type != 0x1099 &&
-                    h->type != 0x458 && h->type != 0x365 && h->type != 0x367) {
+                struct Moby *h = (struct MineMoby *)coll_result_mp_us.moby;
+                if (h != 0 && (h->mode_flags & 0x1000) && h->oclass != 0x363 && h->oclass != 0x1099 &&
+                    h->oclass != 0x458 && h->oclass != 0x365 && h->oclass != 0x367) {
                     a0->unk_BC = 1;
                 }
             }
@@ -816,8 +813,8 @@ void mine_thrown_update_mp_us(MineMoby *a0) {
         v->unk_54 = 0;
     }
     {
-        MineIncomingDamage *r = (MineIncomingDamage *)damage_queue_get(a0, 0x01030000, 0);
-        if (r != 0 && r->unk_20 != 0 && r->unk_20->type != a0->type) {
+        struct MobyHit *r = damage_queue_get(a0, 0x01030000, 0);
+        if (r != 0 && r->attacker != 0 && ((MineMoby *)r->attacker)->type != a0->type) {
             a0->unk_BC = 1;
         }
     }
@@ -863,8 +860,8 @@ void mine_thrown_update_mp_us(MineMoby *a0) {
         if ((frame_count_mp_us & 3) == (((s32)a0 >> 8) & 3)) {
             vu0_v4 b;
             s32 j;
-            MineMoby *m;
-            MineMoby *best = 0;
+            struct Moby *m;
+            struct Moby *best = 0;
             f32 bestd = 0.0f;
             f32 range = 10.0f;
 {
@@ -872,12 +869,12 @@ void mine_thrown_update_mp_us(MineMoby *a0) {
             for (j = 0; (m = mp_target_mobys_us[j]) != 0; j++) {
                 {
                     if (m->collision != 0) {
-                        u8 *r = moby_damage_record_us(m);
+                        struct DamageRecord *r = moby_damage_record_us(m);
                         f32 d;
 
                         if (r != 0) {
                             MineTargetUnit *t2;
-                            vu0_v4 *mp = &m->pos;
+                            vu0_v4 *mp = &m->position;
 
                             b = *mp;
                             t2 = tgt_00539398(m);
@@ -887,7 +884,7 @@ void mine_thrown_update_mp_us(MineMoby *a0) {
                                 b.z += ((MineThrownUpdateMpData *)r)->unk_10;
                             }
                         } else {
-                            b = m->pos;
+                            b = m->position;
                         }
                         if (!(vec_distance_us(&a0->pos, &b) > range + 4.0f) &&
                             team_can_damage_moby(pl->team, (struct Moby *)m, 0) != 0) {
@@ -912,7 +909,7 @@ void mine_thrown_update_mp_us(MineMoby *a0) {
 
                 b = a0->pos;
                 mine_offset_up(a0, &b, 1.0f);
-                c = best->pos;
+                c = best->position;
                 mine_offset_up(a0, &c, 2.0f);
                 if (coll_line_us((f32 *)&b, (u8 *)&c, D_L39_0024AEB8_00538C08, (u8 *)a0, 0) == 0 || (struct MineMoby *)coll_result_mp_us.moby == best) {
                     MineTargetUnit *t2;
@@ -942,7 +939,7 @@ void mine_thrown_update_mp_us(MineMoby *a0) {
                             ev.a = 0x20;
                             ev.b = *(s32 *)t2;
                             ((s32 *)&ev.pos)[3] = mp_network_state_us.time;
-                            ev.pos = best->pos;
+                            ev.pos = best->position;
                             if (mp_network_state_us.offline == 0) {
                                 dme_send_app_us(mp_network_state_us.reliable | 0x40, mp_network_state_us.connection, -1, mp_app_channel_1_us, 0x20, &ev);
                             }

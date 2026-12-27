@@ -5,6 +5,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0.h"
+#include "structs/particle.h"
 extern void vec_scale_us(void *, void *, f32);
 extern void vec_set_length_us(void *, void *, f32);
 extern s32 rand_int_us(s32, s32);
@@ -78,7 +79,7 @@ void shock_cannon_shot_draw_us(struct Moby *moby) {
     extern f32 fast_cos_us(f32);
     extern f32 fast_sin_us(f32);
     extern s32 rand_int_us(s32, s32);
-    extern u8 *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
     extern void fx_screen_rect_us(s32, s32, s32, s32, s32);
     extern void vec_scale_us(void *, void *, f32);
     extern void random_point_near_us(s32, s32);
@@ -88,7 +89,7 @@ void shock_cannon_shot_draw_us(struct Moby *moby) {
     Vars *vars = moby->pvar;
     s32 i, j, life, spin, colour;
     f32 k, k1, angle, lerp;
-    u8 *p;
+    struct Particle *p;
 
     pos = vars->pos;
     gravity_direction_us(&pos, &hit, 1);
@@ -139,7 +140,7 @@ void shock_cannon_shot_draw_us(struct Moby *moby) {
                 spin = rand_int_us(-2, -4);
                 p = particle_spawn_sprite_us(&f, &h100, life, 0x707070, spin, 0x40, 0, 63000.004f, 168000.0f, 0.0f, 0);
                 if (p != 0) {
-                    p[2] = particle_type_textures_us[23][0];
+                    p->texture = particle_type_textures_us[23][0];
                 }
             }
         }

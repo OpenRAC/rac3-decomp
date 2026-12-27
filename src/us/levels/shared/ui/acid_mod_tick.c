@@ -3,6 +3,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/hero.h"
 #include "common.h"
+#include "structs/enemy.h"
 extern void moby_set_colour(u8 *, s32, s32, s32);
 #include "vu0.h"
 #include "vu0.h"
@@ -44,7 +45,7 @@ typedef struct {
 } AcidSlot;
 extern struct AcidModSlots acid_mod_slots_us[];
 extern f32 angle_add_us(f32, f32);
-extern f32 *moby_damage_record_us(u8 *);
+extern struct DamageRecord *moby_damage_record_us(u8 *);
 extern void vec_scale_us(f32 *, f32 *, f32);
 extern void vec_set_length_us(f32 *, f32 *, f32);
 extern s32 timer_tick_us(void *);
@@ -62,7 +63,7 @@ void acid_mod_tick_us(struct Moby *m) {
     s32 i;
     AcidSlot *a;
     struct ClassL01_0034bf98Record *obj;
-    f32 *health;
+    struct DamageRecord *health;
     s32 dead, color;
     m->position = hero_us.facing_dir;
     for (i = 0; i < 30; i++) {
@@ -75,8 +76,8 @@ void acid_mod_tick_us(struct Moby *m) {
         if (obj->unk_98 == 0) dead = 1;
         health = moby_damage_record_us(obj);
         if (health) {
-            *health -= a->amount;
-            if (*health <= 0.0f) {
+            health->health -= a->amount;
+            if (health->health <= 0.0f) {
                 vec_scale_us(direction, (f32 *)(a->owner + 0xC0), -1.0f);
                 vec_set_length_us(damage.pos, damage.pos, 0.00166666682f);
                 {

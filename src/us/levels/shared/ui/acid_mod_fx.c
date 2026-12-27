@@ -2,6 +2,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/shared_ui_records.h"
 #include "common.h"
+#include "structs/particle.h"
 typedef struct {
     /* 0x00 */ u8 pad[20];
     /* 0x14 */ s32 id;
@@ -39,7 +40,7 @@ extern f32 rand_range_us(f32, f32);
 extern f32 rand_angle_us(void);
 extern void dir_from_angles_us(void *, f32, f32, f32);
 extern s32 rand_int_us(s32, s32);
-extern struct AcidModFxParticle *particle_spawn_smoke_us(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+extern struct Particle *particle_spawn_smoke_us(void *, f32, f32, f32, f32, s32, void *, u32, s32);
 extern int random_next_us(void);
 
 /* Draw callback of the acid mod: for each active slot, three times spawns a rising drip particle
@@ -63,7 +64,7 @@ void acid_mod_fx_us(void) {
             for (j = 0; j < 3; j++) {
                 f32 s, a, b;
                 s32 n;
-                struct AcidModFxParticle *r;
+                struct Particle *r;
                 AcidDripColors cols;
                 qzero(&vel);
                 vel.z = rand_range_us(0.0166666675f, 0.0250000022f);
@@ -79,16 +80,16 @@ void acid_mod_fx_us(void) {
                 r = particle_spawn_smoke_us(&p, 0.0f, 1.0f, 1.01f, rand_range_us(0.25f, 1.0f) * 210000.0f, n, &vel, 0x802040, 1);
                 cols = *(AcidDripColors *)D_L01_001DC860_0031B0A0;
                 if (r != 0) {
-                    struct AcidModFxRecord *q = (u8 *)r + 0x20;
+                    SmokeData *q = &r->data.smoke;
                     s32 k = random_next_us() % 2;
                     u8 c = cols.c[k * 4];
-                    r->unk_0A = 0x23;
-                    r->unk_03 = c;
-                    r->unk_09 = 0x44;
-                    q->unk_1C = 5.0f;
-                    q->unk_04 = 3;
-                    q->unk_0A = rand_int_us(0x40, 0x80);
-                    q->unk_0B = r->unk_0A;
+                    r->timer = 0x23;
+                    r->blend = c;
+                    r->draw_range = 0x44;
+                    q->drift.w = 5.0f;
+                    q->state = 3;
+                    q->alpha = rand_int_us(0x40, 0x80);
+                    q->fade_frames = r->timer;
                 }
             }
         }

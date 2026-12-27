@@ -6,6 +6,7 @@
 #include "structs/moby.h"
 #include "vu0.h"
 #include "structs/gameplay_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L02_0039AB30 */
 extern u8 zero_vector_florana_us[] __attribute__((section(".sdata")));
@@ -32,14 +33,14 @@ void swamp_monster_spit_update_us(struct Moby *self) {
     extern f32 fast_cos_us(f32);
     extern f32 fast_sin_us(f32);
     extern s32 colour_lerp_us(s32, s32, f32);
-    extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
-    extern u8 *particle_spawn_three_phase_us(void *, void *, void *, s32, s32, s32, s32, s32, s32);
+    extern struct Particle *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+    extern struct Particle *particle_spawn_three_phase_us(void *, void *, void *, s32, s32, s32, s32, s32, s32);
     struct SwampMonsterSpitVars *st = self->pvar;
     vu0_v4 pos;
     SwampMonsterSpitUpdateView hit;
     vu0_v4 dir;
     SwampMonsterSpitUpdateView info;
-    u8 *r;
+    struct Particle *r;
     struct Moby *g;
     s32 i, j;
     f32 a, b, c;
@@ -54,11 +55,11 @@ void swamp_monster_spit_update_us(struct Moby *self) {
     case 0:
         r = particle_spawn_ember_us(&self->position, zero_vector_florana_us, 6, 0x4F, 0xFF90, (s32)rand_angle_us(), 472500.0f, -1000.0f, 0.95f, 0.0f, 0.0f);
         if (r != 0) {
-            r[2] = *D_L02_0021E2FC[0];
+            r->texture = *D_L02_0021E2FC[0];
         }
         r = particle_spawn_ember_us(&self->position, zero_vector_florana_us, 6, 0x4F, 0x10A182, (s32)rand_angle_us(), 168000.0f, -1000.0f, 0.95f, 0.0f, 0.0f);
         if (r != 0) {
-            r[2] = *D_L02_0021E2FC[0];
+            r->texture = *D_L02_0021E2FC[0];
         }
         vec_add_ba(&pos, &self->position, st);
         damage_info_fill(&hit, (s32)self, 1, st->damage, st);

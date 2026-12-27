@@ -9,6 +9,7 @@
 #include "structs/globals_gameplay.h"
 #include "structs/globals_weapons.h"
 #include "structs/camera_types.h"
+#include "structs/particle.h"
 
 
 /* localdecomp:start func_L01_003E1B68 */
@@ -52,13 +53,13 @@ void moby_sticking_beacon_update_us(struct Moby *m) {
     extern f32 rand_range_signed_us(f32, f32);
     extern void moby_point_position_us(void *, s32, void *);
     extern void vec3_lerp_us(void *, void *, void *, f32);
-    extern u8 *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
     extern void moby_anim_blend_us(void *, s32, s32, s32);
     extern void draw_callback_add(void (*)(u8 *), void *);
     extern void moby_sticking_beacon_draw_beam(u8 *);
     vu0_v4 temp, vector, a, b, c, normal;
     struct MobyStickingBeaconVars *v = m->pvar;
-    struct MobyStickingBeaconHero *hero; u8 *p;
+    struct MobyStickingBeaconHero *hero; struct Particle *p;
     s32 state, i, j, life, angleStep, joint, next, size;
     f32 angle, speed;
     if (m->state == 0) {
@@ -143,7 +144,7 @@ void moby_sticking_beacon_update_us(struct Moby *m) {
         angleStep = -(angleStep * 2);
         size = (rand_int_us(10, 15));
         p = particle_spawn_sprite_us(&temp, &vector, size, D_L01_001DF690, angleStep, 0x30, 0x30, 184800.0f, 8400.0f, -0.000833333354f, 0);
-        if (p != 0) p[2] = particle_type_textures_us[0].texture[0];
+        if (p != 0) p->texture = particle_type_textures_us[0].texture[0];
     }
     if (m->state == 1) {
         m->scale = m->pclass->scale * 1.6f;

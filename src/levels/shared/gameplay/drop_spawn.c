@@ -5,12 +5,13 @@
 #include "structs/moby.h"
 #include "vu0.h"
 #include "structs/gameplay_types.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L01_003F79D8 */
 extern void moby_class_bangles(struct Moby *, s32 *, s32 *);
 extern s32 moby_has_bangle_points(struct Moby *, s32);
 extern struct Moby *moby_spawn(s32, s32);
-extern u8 *moby_reaction_vars(struct Moby *);
+extern struct HitReaction *moby_reaction_vars(struct Moby *);
 extern void moby_follow_parent(struct Moby *, struct Moby *);
 extern void moby_set_colour_packed(struct Moby *, s32);
 extern void mat3_from_euler_vu0(u8 *, u8 *);
@@ -31,7 +32,7 @@ struct Moby *debris_moby_spawn(struct Moby *parent, s32 kind, s32 class_id, s32 
     vu0_v4 spin;
     s32 bangle_info[2];
     struct Moby *moby;
-    u8 *colour_bytes;
+    struct HitReaction *colour_bytes;
     s32 colour;
 
     if (class_id != 0xCDB && (u32)(kind - 1) < 2) {
@@ -49,8 +50,8 @@ struct Moby *debris_moby_spawn(struct Moby *parent, s32 kind, s32 class_id, s32 
     if (colour_bytes != 0) {
         {
             s32 hi = 0x80000000;
-            s32 t = (colour_bytes[5] << 8) | hi;
-            colour = ((colour_bytes[6] << 16) | t) | colour_bytes[4];
+            s32 t = (colour_bytes->pulse.from[1] << 8) | hi;
+            colour = ((colour_bytes->pulse.from[2] << 16) | t) | colour_bytes->pulse.from[0];
         }
     }
     if (moby != 0) {

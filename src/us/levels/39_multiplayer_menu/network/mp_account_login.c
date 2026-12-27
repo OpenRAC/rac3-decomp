@@ -6,8 +6,11 @@
 
 /* localdecomp:start func_L39_006CA708 */
 typedef struct {
-    u16 unk_00;
-    char _p02[0x66 - 0x02];
+    /* 0x00 */ u16 unk_00;
+    /* 0x02 */ u8 unk_02[0x13];
+    /* 0x15 */ u8 unk_15[0x11];
+    /* 0x26 */ u8 unk_26[0x20];
+    /* 0x46 */ u8 unk_46[0x20];
 } LoginRequest;
 typedef struct {
     char _p0[0x4];
@@ -48,9 +51,9 @@ s32 mp_account_login_us(LoginAccount *account, void *account_name, void *passwor
     mp_strncpy_us((s32)account->name, (s32)account_name, 0x20);
     account->unk_24 = 0;
     loc.unk_00 = mp_account_message_id_us[0];
-    mp_strcpy_us((u8 *)&loc + 0x15, (void *)g->unk_50);
-    text_to_utf8_n((s32)((u8 *)&loc + 0x26), (s32)account->name, mp_strlen_us(account->name));
-    text_to_utf8_n((s32)((u8 *)&loc + 0x46), (s32)password, 0x20);
+    mp_strcpy_us(loc.unk_15, (void *)g->unk_50);
+    text_to_utf8_n((s32)(loc.unk_26), (s32)account->name, mp_strlen_us(account->name));
+    text_to_utf8_n((s32)(loc.unk_46), (s32)password, 0x20);
     account->unk_30 = 1;
     g->unk_01 = 1;
     r = 1;

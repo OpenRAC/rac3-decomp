@@ -9,6 +9,7 @@
 #include "structs/moby.h"
 #include "vu0.h"
 #include "structs/globals_gameplay.h"
+#include "structs/particle.h"
 
 typedef struct {
     char pad0[0x10];
@@ -221,7 +222,7 @@ void toppling_piece_burst(struct Moby *moby, s32 piece, s32 index) {
         }
         toppling_structure_debris_spray((u8 *)piece);
     }
-    burst_counts = (u8 *)pvars + 0x1A;
+    burst_counts = pvars->unk_1A;
     burst_counts[index] += 1;
 }
 /* localdecomp:end func_L05_0032B320 */
@@ -305,7 +306,7 @@ void toppling_structure_debris_spray(u8 *piece) {
 /* localdecomp:start func_L05_0032B630 */
 #include "vu0.h"
 extern struct ParticleTextureLists particle_texture_lists_daxx;
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 
 /* Spawns 12 to 15 gray flame-type particles around the piece, drifting slowly outward, at a
    fixed height of 20.85. */
@@ -316,7 +317,7 @@ void toppling_structure_smoke_puffs(TopplingPieceView *piece) {
     s32 left;
     f32 size;
     s32 lifetime;
-    u8 *particle;
+    struct Particle *particle;
     n = rand_int(12, 15);
     if (n > 0) {
         left = n;
@@ -331,8 +332,8 @@ void toppling_structure_smoke_puffs(TopplingPieceView *piece) {
             lifetime = (rand_int(35, 60) * 5 + 2) / 6;
             particle = particle_spawn_flame(&pos, &vel, lifetime, 0x40B4B4B4, rand_below(2) != 0 ? 1 : -1, 12, 0, 0, size, size * 0.5f, 0.003f);
             if (particle != 0) {
-                particle[2] = *particle_texture_lists_daxx.unk_5C;
-                particle[3] = 0x44;
+                particle->texture = *particle_texture_lists_daxx.unk_5C;
+                particle->blend = 0x44;
             }
             left--;
         } while (left != 0);

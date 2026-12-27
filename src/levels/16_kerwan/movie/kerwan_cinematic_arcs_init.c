@@ -31,7 +31,7 @@ void kerwan_cinematic_arcs_init(struct Moby *moby) {
         arc->unk_28 = 0x7F505000;
         arc->unk_2C = 0x7F505000;
         fx_curve_wobble_init(arc, &kerwan_cinematic_arc_params);
-        arc = (u8 *)arc + 0xB0;
+        arc = arc->unk_B0;
     } while ((s32) arc < (s32) (kerwan_cinematic_arcs + 0x6E0));
 
     if (moby != 0) {

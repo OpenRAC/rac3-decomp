@@ -4,6 +4,7 @@
 #include "names/levels/level_02.h"
 #include "names/levels/shared.h"
 #include "structs/gameplay_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L02_00307BB8 */
 #include "vu0.h"
@@ -13,9 +14,9 @@ extern float fast_cos(float);
 extern float fast_sin(float);
 extern int rand_int(int, int);
 extern int rand_below(int);
-extern void *particle_spawn_falling(void *, void *, int, int);
+extern struct Particle *particle_spawn_falling(void *, void *, int, int);
 extern void vec_random_direction_length(float *, float, float);
-extern char *particle_spawn_spinning_puff(void *, void *, void *, float, float);
+extern struct Particle *particle_spawn_spinning_puff(void *, void *, void *, float, float);
 extern float water_ambusher_splash_height;
 extern char zero_vector;
 
@@ -27,7 +28,7 @@ void water_ambusher_splash_spawn(void *unused, void *position)
     float vector[4] __attribute__((aligned(16)));
     float angle, radius;
     int life, kind;
-    WaterAmbusherSplashSpawnEffect *effect;
+    struct Particle *effect;
     int i;
     float *surface_height = &water_ambusher_splash_height;
     for (i = 15; i >= 0; --i) {
@@ -46,7 +47,7 @@ void water_ambusher_splash_spawn(void *unused, void *position)
         vector[2] = water_ambusher_splash_height + 0.05f;
         effect = particle_spawn_spinning_puff(vector, &zero_vector, surface_height, rand_range(0.7f, 1.0f), i == 0 ? 2.0f : -2.0f);
         if (effect != 0)
-            effect->unk_0A = (rand_range(30.0f, 60.0f) * 5.0f + 2.0f) / 6.0f;
+            effect->timer = (rand_range(30.0f, 60.0f) * 5.0f + 2.0f) / 6.0f;
     }
 }
 /* localdecomp:end func_L02_00307BB8 */

@@ -75,16 +75,6 @@ struct MobyKnockbackStartKnock {
 };
 
 /* Used by moby_process_hit. */
-struct MobyProcessHitDamage {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 length;
-    /* 0x20 */ void *unk_20;
-    /* 0x24 */ u8 unk_24[8];
-    /* 0x2C */ f32 raw_amount;
-    /* 0x30 */ s32 unk_30;
-};
-
-/* Used by moby_process_hit. */
 struct MobyProcessHitHealth {
     /* 0x00 */ f32 health;
     /* 0x04 */ u16 unk_04;
@@ -104,6 +94,8 @@ struct MobySpawnRemainsCopy {
     /* 0x34 */ s16 unk_34;
     /* 0x36 */ u8 unk_36[2];
     /* 0x38 */ long light;
+    /* 0x40 */ u8 unk_40[0xB0];
+    /* 0xF0 */ vu0_v4 unk_F0;
 };
 
 /* Used by starport_countdown_controller_update. */

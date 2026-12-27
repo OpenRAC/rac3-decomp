@@ -16,6 +16,7 @@
 #include "structs/globals_gameplay.h"
 #include "structs/globals_weapons.h"
 #include "structs/camera_types.h"
+#include "structs/particle.h"
 
 typedef struct {
     /* 0x000 */ u8 pad[0x120];
@@ -70,13 +71,13 @@ void moby_sticking_beacon_update(struct Moby *moby) {
     extern f32 rand_range_signed(f32, f32);
     extern void moby_point_position(void *, s32, void *);
     extern void vec3_lerp(void *, void *, void *, f32);
-    extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
     extern void moby_anim_blend(void *, s32, s32, s32);
     extern void draw_callback_add(void (*)(u8 *), void *);
     extern void moby_sticking_beacon_draw_beam(struct Moby *);
     vu0_v4 point, vector, a, b, c, normal;
     struct MobyStickingBeaconVars *vars = moby->pvar;
-    struct MobyStickingBeaconRatchet *ratchet; u8 *particle;
+    struct MobyStickingBeaconRatchet *ratchet; struct Particle *particle;
     s32 material, i, j, life, spin, joint, next_joint, sparkle_life;
     f32 angle, speed;
     if (moby->state == 0) {
@@ -161,7 +162,7 @@ void moby_sticking_beacon_update(struct Moby *moby) {
         spin = -(spin * 2);
         sparkle_life = (rand_int(10, 15) * 5 + 2) / 6;
         particle = particle_spawn_sprite(&point, &vector, sparkle_life, D_L01_001DF650, spin, 0x30, 0x30, 184800.0f, 8400.0f, -0.0012f, 0);
-        if (particle != 0) particle[2] = particle_type_textures[0].texture[0];
+        if (particle != 0) particle->texture = particle_type_textures[0].texture[0];
     }
     if (moby->state == 1) {
         moby->scale = moby->pclass->scale * 1.6f;

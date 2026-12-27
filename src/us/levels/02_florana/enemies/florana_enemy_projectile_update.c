@@ -9,6 +9,7 @@
 #include "structs/florana_records.h"
 #include "structs/sound.h"
 #include "structs/enemies_types.h"
+#include "structs/enemy.h"
 
 extern void vec_set_length_us(void *, void *, f32);
 extern s32 zero_vector_florana_us[2];
@@ -140,9 +141,9 @@ void florana_enemy_projectile_update_us(struct Moby *self) {
             if (m->moby == (s32)hero_us.body_moby) {
                 m->position = hero_us.body_center;
             } else {
-                FloranaEnemyProjectileUpdateData *o = moby_damage_record_us((u8 *)m->moby);
+                struct DamageRecord *o = moby_damage_record_us((u8 *)m->moby);
                 m->position = ((struct Moby *)m->moby)->position;
-                if (o != 0) m->position.z += o->unk_10;
+                if (o != 0) m->position.z += o->aim_height;
             }
         }
     } else if (self->state == 1) {

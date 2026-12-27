@@ -4,6 +4,7 @@
 #include "names/levels/level_35.h"
 #include "names/levels/shared.h"
 #include "vu0.h"
+#include "structs/particle.h"
 
 
 /* localdecomp:start func_L35_003A29A8 */
@@ -23,14 +24,14 @@ extern f32 rand_range(f32, f32);
 extern void rand_direction(void *, f32, f32);
 extern s32 rand_int(s32, s32);
 extern s32 rand_below(s32);
-extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
 
 /* Sprays count yellow spark sprites from around a point, thrown roughly along the given
    direction with random spread. */
 void vidcomic_spark_spray(u8 *position, u8 *direction, s32 count, s32 lifetime, f32 speed, f32 scale) {
     vu0_v4 start;
     vu0_v4 velocity;
-    u8 *particle;
+    struct Particle *particle;
     s32 i;
     s32 color;
     s32 texture_set;
@@ -58,8 +59,8 @@ void vidcomic_spark_spray(u8 *position, u8 *direction, s32 count, s32 lifetime, 
         particle = particle_spawn_spinning_sprite(&start, &velocity, lifetime, rand_int(-8, 8), color | 0x7F000000, color & 0xFFFFFF,
                               size * 210000.0f, 42000.0f, rand_range(vidcomic_spark_gravity_max * 0.5f, vidcomic_spark_gravity_max), 0);
         if (particle != 0) {
-            particle[2] = particle_type_textures[texture_set][texture];
-            particle[3] = rand_below(2) ? 0x44 : 0x48;
+            particle->texture = particle_type_textures[texture_set][texture];
+            particle->blend = rand_below(2) ? 0x44 : 0x48;
         }
     }
 }

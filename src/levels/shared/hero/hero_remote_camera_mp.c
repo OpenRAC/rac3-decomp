@@ -13,6 +13,7 @@ typedef void (*Fn_6600D8)(void *, void *);
 
 /* localdecomp:start func_L39_00663950 */
 #include "vu0.h"
+#include "structs/guber.h"
 extern s32 D_001D5A1C_sda;
 extern u8 hero_value_decode_table[];
 extern void unpack_angles_mp(void *, void *);
@@ -164,6 +165,7 @@ small:
 
 /* localdecomp:start func_L39_00663C80 */
 #include "vu0.h"
+#include "structs/guber.h"
 
 typedef union HeroRemoteStateDecodeBuf {
     u8 b[8];
@@ -441,8 +443,8 @@ void hero_update_remote_mp(struct MpHero *ratchet) {
     if (ratchet->position.x < 2.0f || 1021.0f < ratchet->position.x ||
         ratchet->position.y < 2.0f || 1021.0f < ratchet->position.y ||
         ratchet->position.z < 2.0f || 1021.0f < ratchet->position.z) {
-        if (ratchet->unk_234C >= 2) {
-            ratchet->unk_234C -= 1;
+        if (ratchet->pos_history_count >= 2) {
+            ratchet->pos_history_count -= 1;
             ratchet->pos_history_next = (ratchet->pos_history_next + 31) % 32;
         }
         *(vu0_q *)&ratchet->position = ((vu0_q *)(&ratchet->unk_1DB4[12]))[ratchet->pos_history_next];
@@ -462,7 +464,7 @@ void hero_update_remote_mp(struct MpHero *ratchet) {
     hero_l39_update_state_mp(ratchet);
     func_L39_0063EE68_00663DA8(ratchet);
     hero_queued_sounds_update_mp(ratchet);
-    if ((u8 *)ratchet->body_moby != 0 && ((u8 *)ratchet->body_moby)[0x31] != 0 && ratchet->player_index == (D_001D5A1C_sda & 7)) {
+    if (ratchet->body_moby != 0 && ((u8 *)ratchet->body_moby)[0x31] != 0 && ratchet->player_index == (D_001D5A1C_sda & 7)) {
         hero_offset_joint_targets_mp(ratchet);
     } else if (ratchet->item_moby_4A0 != 0) {
         ratchet->unk_ACC = 0.01f;
@@ -472,12 +474,12 @@ void hero_update_remote_mp(struct MpHero *ratchet) {
         (Dec_00663DA8(&ratchet->state) ^ 0x1D) == 0 || ratchet->player_index == (D_001D5A1C_sda & 7)) {
         hero_aim_pitch_update_mp(ratchet);
     }
-    if ((u8 *)ratchet->body_moby != 0 && (((u8 *)ratchet->body_moby)[0x31] != 0 || ratchet->hand_gun_target != 0)) {
+    if (ratchet->body_moby != 0 && (((u8 *)ratchet->body_moby)[0x31] != 0 || ratchet->hand_gun_target != 0)) {
         hero_idle_look_mp(ratchet);
         hero_look_at_target_mp(ratchet);
     }
     func_L39_0063EE70_00663DA8(ratchet);
-    if ((u8 *)ratchet->body_moby != 0 && (((u8 *)ratchet->body_moby)[0x31] != 0 || ratchet->hand_gun_target != 0)) {
+    if (ratchet->body_moby != 0 && (((u8 *)ratchet->body_moby)[0x31] != 0 || ratchet->hand_gun_target != 0)) {
         hero_joint_springs_update_mp(ratchet);
     } else {
         hero_joint_springs_reset_mp(ratchet);
@@ -491,7 +493,7 @@ void hero_update_remote_mp(struct MpHero *ratchet) {
     } else {
         hero_mobys_show_mp(ratchet);
     }
-    if ((u8 *)ratchet->body_moby != 0 && ((u8 *)ratchet->body_moby)[0x31] != 0) {
+    if (ratchet->body_moby != 0 && ((u8 *)ratchet->body_moby)[0x31] != 0) {
         hero_squash_stretch_mp(ratchet);
     }
     hero_footsteps_update_mp(ratchet);
@@ -499,10 +501,10 @@ void hero_update_remote_mp(struct MpHero *ratchet) {
     if (ratchet->unk_2504 != 0) {
         moby_colour_pulse_update((void *)ratchet->body_moby, &ratchet->unk_2504);
     }
-    if ((u8 *)ratchet->body_moby != 0 && ((u8 *)ratchet->body_moby)[0x31] != 0) {
+    if (ratchet->body_moby != 0 && ((u8 *)ratchet->body_moby)[0x31] != 0) {
         moby_env_transition_apply((void *)ratchet->body_moby);
     }
-    if ((u8 *)ratchet->body_moby != 0 && ((u8 *)ratchet->body_moby)[0x31] != 0) {
+    if (ratchet->body_moby != 0 && ((u8 *)ratchet->body_moby)[0x31] != 0) {
         hero_shadow_update_mp(ratchet);
     }
     if (hero_camera_option_active_mp(ratchet) != 0) {
@@ -525,6 +527,7 @@ void hero_update_remote_mp(struct MpHero *ratchet) {
 
 /* localdecomp:start func_L39_00664760 */
 #include "vu0.h"
+#include "structs/guber.h"
 
 
 extern void copy_memory_aligned(void *, void *, s32);
@@ -634,7 +637,7 @@ void hero_remote_sync_mp(struct MpHero *ratchet) {
             if (next_packet->unk_14 & 0x1000000) {
                 u8 next_state = next_packet->next_state;
 
-                copy_memory_aligned(&next_position, (u8 *)next_packet + 0x6D, 12);
+                copy_memory_aligned(&next_position, next_packet->unk_6D, 12);
                 if (decode_00664760(&ratchet->state) == next_state) {
                     goto copy;
                 }
@@ -688,7 +691,7 @@ void hero_remote_sync_mp(struct MpHero *ratchet) {
                 if ((decode_00664760(ratchet->state_type) ^ 0x14) == 0 && ratchet->state_timer < 176) {
                     goto copy;
                 }
-                (*(void (**)(void *, s32, s32, s32, s32))((u8 *)ratchet->vtable + 0x34))(ratchet, next_state, 1, 1, 1);
+                (((struct GuberVtable *) ratchet->vtable)->set_state)(ratchet, next_state, 1, 1, 1);
 copy:
                 {
                 vu0_v4 next_rotation __attribute__((aligned(16)));
@@ -698,19 +701,19 @@ copy:
                 unpack_angles_mp(&next_rotation, &b4);
                 ((s32 *)&next_rotation)[3] = 0;
                 if ((decode_00664760(ratchet->state_type) ^ 0xE) != 0 &&
-                    angle_between(ratchet->rotation.z, ((f32 *)&next_rotation)[2]) > 229.18311f) {
+                    angle_between(ratchet->rotation.z, next_rotation.z) > 229.18311f) {
                     vu0_v4 n[3];
 
-                    ratchet->move_yaw = ((f32 *)&next_rotation)[2];
+                    ratchet->move_yaw = next_rotation.z;
                     mat3_from_euler_vu0((f32 *)n, (f32 *)&next_rotation);
                     *(vu0_q *)&ratchet->move_dir = *(vu0_q *)&n[0];
                     hero_turn_towards_mp(ratchet, 0, 0.288000017f, 0.648f, 0.488692194f);
                 }
                 }
             } else {
-                ((f32 *)&next_position)[0] = next_packet->unk_10 * 0.015625f;
-                ((f32 *)&next_position)[1] = next_packet->unk_12 * 0.015625f;
-                ((f32 *)&next_position)[2] = (u16)next_packet->unk_14 * 0.015625f;
+                next_position.x = next_packet->unk_10 * 0.015625f;
+                next_position.y = next_packet->unk_12 * 0.015625f;
+                next_position.z = (u16)next_packet->unk_14 * 0.015625f;
             }
             correction_range = 0.3f;
             if (next_packet->unk_14 & 0x1000000) {

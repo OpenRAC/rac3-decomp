@@ -15,12 +15,6 @@
 extern void *challenge_menu_moby;
 
 /* localdecomp:start func_L03_0032C918 */
-typedef struct VrCourseController {
-    char pad0[0x20];
-    u8 unk_20;
-    char pad1[0x68 - 0x21];
-    struct VrCourseSetupVars *p;
-} VrCourseController;
 typedef struct VrCourseSetupVars {
     s32 pad0[0xC];
     struct { s32 a; s32 b; } unk_30[4];
@@ -66,11 +60,11 @@ void moby_set_state(void *, s32, s32);
    inside a sphere named in its pvars it sends him to the start (state 2), otherwise it goes to
    state 1. */
 void vr_course_init(struct Moby *moby) {
-    VrCourseController *self = moby;
+    struct Moby *self = moby;
     VrCourseSetupVars *vars;
     s32 i, j, k, m;
-    if (self->unk_20 == 0) {
-        vars = self->p;
+    if (self->state == 0) {
+        vars = self->pvar;
         if (D_001BBB30[0] == 0) {
             ((struct Moby *)(moby_array + (vars->unk_DC << 8)))->mode_flags |= 3;
         }

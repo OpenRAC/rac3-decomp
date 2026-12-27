@@ -11,6 +11,7 @@
 #include "structs/starship_phoenix_records.h"
 #include "structs/globals_gameplay.h"
 #include "structs/gameplay_types.h"
+#include "structs/enemy.h"
 
 typedef struct S_0032FD50 {
     f32 unk_00;
@@ -53,19 +54,8 @@ typedef struct ChallengeTargetInfo {
     /* 0x10 */ s32 unk_10;
     /* 0x14 */ s16 unk_14;
 } ChallengeTargetInfo;
-typedef struct ChallengeThinkDamage {
-    /* 0x00 */ u8 pad00[0x2F];
-    /* 0x2F */ u8 unk_2F;
-} ChallengeThinkDamage;
-typedef struct ChallengeEnemyThinkChallengeEnemyRecord {
-    /* 0x00 */ s32 controller;
-    /* 0x04 */ u8 pad04[8];
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ u8 pad10[0xC];
-    /* 0x1C */ u8 unk_1C;
-} ChallengeEnemyThinkChallengeEnemyRecord;
 extern void *moby_target_info(void *);
-extern void *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern void *challenge_enemy_record();
 extern s32 enemy_infection_update(void *, void *, s32);
 extern void enemy_group_token_give_back(s32, void *);
@@ -78,30 +68,30 @@ extern s32 level_frame_count;
    state 3. */
 void challenge_enemy_think(struct Moby *moby) {
     ChallengeTargetInfo *target_info;
-    ChallengeThinkDamage *damage;
-    ChallengeEnemyThinkChallengeEnemyRecord *record;
+    struct DamageRecord *damage;
+    ChallengeEnemyRecord *record;
 
     target_info = moby_target_info(moby);
     damage = moby_damage_record(moby);
     record = challenge_enemy_record(moby);
-    if (damage->unk_2F == 0 && target_info->unk_14 == 1 && (level_frame_count & 7) != 0) return;
+    if (damage->infected == 0 && target_info->unk_14 == 1 && (level_frame_count & 7) != 0) return;
     enemy_infection_update(moby, damage, 0);
-    if (damage->unk_2F != 0) {
-        if (record->unk_1C == 1) enemy_group_token_give_back(record->controller, moby);
-        record->unk_1C = 3;
+    if (damage->infected != 0) {
+        if (record->token_state == 1) enemy_group_token_give_back(record->controller, moby);
+        record->token_state = 3;
         draw_callback_add(moby, 5);
         enemy_find_target(moby, challenge_target_zone_0032FBC8(record->controller), 0, 0, 0, 1, 0, 0, 1.0f, 3, 0, 0, 0);
     } else {
         draw_callback_add(moby, 3);
         enemy_find_target(moby, challenge_target_zone_0032FBC8(record->controller), 0, 0, 0, 1, 0, 0, 1.0f, 1, 0, 0, 0);
     }
-    if (target_info->unk_14 == 1) record->unk_0C = target_info->unk_10; else record->unk_0C = 0;
+    if (target_info->unk_14 == 1) record->target = (struct Moby *)target_info->unk_10; else record->target = 0;
 }
 /* localdecomp:end func_L03_0032FBC8 */
 
 /* localdecomp:start func_L03_0032FD50 */
 extern void *moby_get_walker(void *);
-extern void *moby_reaction_vars(void *);
+extern struct HitReaction *moby_reaction_vars(void *);
 extern void moby_sounds_stop(void *, s32);
 extern void moby_sound_slots_release(void *);
 extern void *challenge_enemy_record(void *);
@@ -109,24 +99,24 @@ extern void enemy_group_attack_order_release(void *);
 
 /* Takes a challenge enemy out of play: restores its health, hides it, stops its sounds and gives
    up its place in line and its token. */
-void challenge_enemy_retire(S_0032FD50 *moby) {
+void challenge_enemy_retire(struct Moby *moby) {
     void *record;
-    S_0032FD50 *damage;
-    S_0032FD50 *target_info;
+    struct DamageRecord *damage;
+    struct HitReaction *target_info;
 
     moby->unk_7F = 0;
     ((S_0032FD50 *)moby_get_walker(moby))->unk_D8 = -1;
     damage = moby_damage_record(moby);
-    damage->unk_00 = (f32)damage->unk_04;
+    damage->health = (f32)damage->max_health;
     target_info = moby_reaction_vars(moby);
-    target_info->unk_38 = 0;
-    target_info->unk_07 = 0;
-    target_info->unk_09 = 0;
-    target_info->unk_08 = 0;
-    moby->unk_98 = 0;
-    moby->unk_34 = (moby->unk_34 | 0x41) & 0xEFFF;
+    target_info->flags = 0;
+    target_info->pulse.to[0] = 0;
+    target_info->pulse.to[2] = 0;
+    target_info->pulse.to[1] = 0;
+    moby->collision = 0;
+    moby->mode_flags = (moby->mode_flags | 0x41) & 0xEFFF;
     moby_sounds_stop(moby, 1);
-    moby->unk_34 = moby->unk_34 | 6;
+    moby->mode_flags = moby->mode_flags | 6;
     moby_sound_slots_release(moby);
     record = challenge_enemy_record(moby);
     enemy_group_attack_order_release(moby);
@@ -136,28 +126,14 @@ void challenge_enemy_retire(S_0032FD50 *moby) {
 
 /* localdecomp:start func_L03_0032FE10 */
 #include "vu0.h"
-typedef struct ChallengeReviveClass {
-    u8 pad00[0x10];
-    s32 collision;
-    u8 pad14[0x10];
-    f32 scale;
-} ChallengeReviveClass;
-typedef struct ChallengeReviveDamage {
-    u8 pad00[0xE];
-    u8 unk_0E;
-    u8 pad0F[0x1F];
-    u8 unk_2E;
-    u8 unk_2F;
-    u8 unk_30;
-} ChallengeReviveDamage;
 /* Brings a hidden challenge enemy back into play: clears its damage flags and hiding mode bits
    and restores collision and scale from its class. */
 void challenge_enemy_revive(struct Moby *moby) {
-    ChallengeReviveDamage *damage = moby_damage_record(moby);
+    struct DamageRecord *damage = moby_damage_record(moby);
     damage->unk_2E = 0;
     damage->unk_30 = 0;
-    damage->unk_2F = 0;
-    damage->unk_0E = 1;
+    damage->infected = 0;
+    damage->life_state = 1;
     moby->mode_flags &= 0xBFB8;
     moby->collision = moby->pclass->collision;
     qzero((u8 *)&moby->rotation);

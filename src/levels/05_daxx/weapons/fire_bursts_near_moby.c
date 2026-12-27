@@ -12,6 +12,7 @@
 #include "structs/shared_audio_records.h"
 #include "structs/shared_effects_records.h"
 #include "vu0.h"
+#include "structs/particle.h"
 
 /* declared by functions of L05_003AFC08.c, which this file was cut from */
 extern void rand_direction(void *, f32, f32);
@@ -112,7 +113,7 @@ extern s32 moby_state_entered(void *);
 extern void music_restart_track(s32, s32, s32);
 extern void music_request_track(s32, s32);
 extern void stream_stop_all(void);
-extern u8 *particle_spawn_on_moby(void *, void *, s32, s32, s32, s32, f32, f32, s32, s32, f32, s32, s32);
+extern struct Particle *particle_spawn_on_moby(void *, void *, s32, s32, s32, s32, f32, f32, s32, s32, f32, s32, s32);
 extern void checkpoint_save(u8 *, u8 *);
 extern void class_sounds_stop(s32, void *);
 extern void moby_sounds_stop(void *, s32);
@@ -384,7 +385,7 @@ void orbit_boss_update(struct Moby *moby)
         moby_pose_chain(moby, 1, &joint, joint_matrices);
         vec_scale(&point, &joint_matrices[3], scale);
         if (pvars->timer < 6) {
-            u8 *r;
+            struct Particle *r;
             target_point = point;
             scale = 3 - pvars->timer / 2;
             scale = scale * 0.8f;
@@ -393,7 +394,7 @@ void orbit_boss_update(struct Moby *moby)
             vec_jitter(&target_point, 0.3f);
             r = particle_spawn_on_moby(&target_point, moby, 0x30204080, -1, 0, 10, scale * 210000.0f, 0.0f, 0, -1, 0.92f, rand_below(2) ? 0xD0 : 0x30, 0);
             if (r != 0) {
-                r[2] = *daxx_particle_textures[0];
+                r->texture = *daxx_particle_textures[0];
             }
         }
         orbit_boss_move(moby);

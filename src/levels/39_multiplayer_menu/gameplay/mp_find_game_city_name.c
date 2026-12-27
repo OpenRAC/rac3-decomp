@@ -4,6 +4,7 @@
 #include "names/levels/mp_core.h"
 #include "names/variants/levels/39_multiplayer_menu/gameplay/mp_find_game_city_name.h"
 #include "structs/globals_network.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006A29D0 */
 typedef struct FindGameCity {
@@ -72,22 +73,9 @@ typedef struct FindGamePendingData {
     u8 pad28[4];
     FindGameSGroup groups[1];
 } FindGamePendingData;
-typedef struct FindGameWidgetMethods {
-    u8 pad0[0x20];
-    void (*changeState)(void *, s32, s32);
-    u8 pad24[0x48];
-    void (*setChoices)(void *, s32, u8 **);
-    u8 pad70[0x18];
-    void (*setSelection)(void *, s32);
-    s32 (*getSelection)(void *);
-} FindGameWidgetMethods;
-typedef struct FindGameWidget {
-    /* 0x00 */ u8 pad[0x60];
-    /* 0x60 */ FindGameWidgetMethods *methods;
-} FindGameWidget;
 typedef struct FindGameScreen {
     u8 pad0[0x130];
-    FindGameWidget *gameList;
+    struct MpWidget *gameList;
     u8 pad134[0x2AC - 0x134];
     s32 location;
     s32 cityId;
@@ -217,7 +205,7 @@ void mp_find_game_refresh(FindGameScreen *screen) {
         rows[j] = mp_find_game_row_buffers[j];
     }
     selectedWorld = -1;
-    selectedRow = screen->gameList->methods->getSelection(screen->gameList);
+    selectedRow = screen->gameList->vtable->get_cursor(screen->gameList);
     if (selectedRow != -1) {
         selectedWorld = screen->worldIds[selectedRow];
     }
@@ -257,12 +245,12 @@ void mp_find_game_refresh(FindGameScreen *screen) {
             text_from_utf8_n(mp_find_game_display_names + row * 0x50, rows[row], mp_strlen(rows[row]));
             rows[row] = mp_find_game_display_names + row * 0x50;
         }
-        screen->gameList->methods->setChoices(screen->gameList, screen->count, rows);
-        screen->gameList->methods->setSelection(screen->gameList, found);
+        screen->gameList->vtable->set_entries(screen->gameList, screen->count, rows);
+        screen->gameList->vtable->set_cursor(screen->gameList, found);
         if (screen->count > 0) {
-            screen->gameList->methods->changeState(screen->gameList, 3, 0);
+            screen->gameList->vtable->notify_state(screen->gameList, 3, 0);
         } else {
-            screen->gameList->methods->changeState(screen->gameList, 2, 0);
+            screen->gameList->vtable->notify_state(screen->gameList, 2, 0);
         }
     }
 }

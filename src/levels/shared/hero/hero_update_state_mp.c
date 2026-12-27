@@ -315,7 +315,7 @@ void hero_update_state_mp(void *hero_data) {
         ratchet->move_yaw = ratchet->move_yaw2;
         ratchet->target_speed = 0.11000001f;
         hero_steer_velocity_mp(ratchet, 0.010000001f);
-        hero_apply_gravity_mp(ratchet, &ratchet->velocity, &ratchet->unk_160, 0.0072000003f);
+        hero_apply_gravity_mp(ratchet, &ratchet->velocity, &ratchet->vertical_velocity, 0.0072000003f);
         break;
     case 6: case 0x2C: {
         f32 fa;
@@ -522,7 +522,7 @@ void hero_update_state_mp(void *hero_data) {
             hit = 1;
         }
         if (hit == 0) {
-            if (ratchet->heading_locked != 0 || ratchet->unk_1064 != 0) {
+            if (ratchet->heading_locked != 0 || ratchet->melee_target != 0) {
                 flag = 0;
                 if (ratchet->gravity_mode != 0) {
                     f20 = hero_local_heading_mp(ratchet, &ratchet->attack_dir, 0);
@@ -575,7 +575,7 @@ void hero_update_state_mp(void *hero_data) {
         hero_approach_speed_mp(ratchet, 0.014800001f, 0.0112000005f);
         hero_set_velocity_mp(ratchet, 99999.0f);
         if (ratchet->air_frames != 0) {
-            hero_apply_gravity_mp(ratchet, &ratchet->velocity, &ratchet->unk_160, 0.010000001f);
+            hero_apply_gravity_mp(ratchet, &ratchet->velocity, &ratchet->vertical_velocity, 0.010000001f);
         } else {
             hero_apply_gravity_mp(ratchet, &ratchet->velocity, &ratchet->velocity, 0.0216f);
         }

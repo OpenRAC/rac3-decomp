@@ -6,37 +6,12 @@
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_create_input.h"
 #include "structs/globals_network.h"
 #include "structs/globals_ui.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_0069A630 */
-typedef struct CreateWidget CreateWidget;
-typedef struct {
-    u8 pad0[0x20];
-    void (*changeState)(CreateWidget *, s32, s32);
-    void (*setText)(CreateWidget *, u8 *);
-    u8 pad28[0x8];
-    void (*getPosition)(CreateWidget *, f32 *, f32 *);
-    u8 pad34[0x2C];
-    void (*setChecked)(CreateWidget *, s32);
-    s32 (*isChecked)(CreateWidget *);
-    u8 pad68[0x24];
-    s32 (*getSelection)(CreateWidget *);
-    u8 pad90[0x18];
-    void (*setNumber)(CreateWidget *, s32);
-    s32 (*getNumber)(CreateWidget *);
-    u8 padB0[0x8];
-    void (*setEditText)(CreateWidget *, u8 *);
-    u8 padBC[0x8];
-    u8 *(*getEditText)(CreateWidget *);
-} CreateWidgetMethods;
-struct CreateWidget {
-    u8 pad0[0x4];
-    s32 state;
-    u8 pad8[0x58];
-    CreateWidgetMethods *methods;
-};
 typedef struct {
     u8 pad0[0x110];
-    CreateWidget *items[12];
+    struct MpWidget *items[12];
     u8 pad140[0x150];
     s32 focus;
     u8 pad294[0x14];
@@ -97,12 +72,12 @@ s32 mp_create_input(CreateScreen *screen, s32 event) {
     if ((u32)(event - 3) < 2 || event == 7) {
         switch (screen->focus) {
         case 0: {
-            u8 *editedName = screen->items[0]->methods->getEditText(screen->items[0]);
+            u8 *editedName = screen->items[0]->vtable->get_text(screen->items[0]);
             if (editedName != 0 && editedName[0] != 0) {
                 fast_mem_zero(screen->gameName, 0x11);
                 mp_strncpy(screen->gameName, editedName, 0x10);
             } else {
-                screen->items[0]->methods->setEditText(screen->items[0], screen->gameName);
+                screen->items[0]->vtable->set_text(screen->items[0], screen->gameName);
             }
             break;
         }
@@ -119,10 +94,10 @@ s32 mp_create_input(CreateScreen *screen, s32 event) {
         }
         case 3: {
             s32 reservedA, reservedB, localPlayers, capacity, excess;
-            reservedA = screen->items[4]->methods->getNumber(screen->items[4]);
-            reservedB = screen->items[5]->methods->getNumber(screen->items[5]);
-            localPlayers = screen->items[6]->methods->getNumber(screen->items[6]);
-            capacity = screen->items[3]->methods->getNumber(screen->items[3]);
+            reservedA = screen->items[4]->vtable->get_value(screen->items[4]);
+            reservedB = screen->items[5]->vtable->get_value(screen->items[5]);
+            localPlayers = screen->items[6]->vtable->get_value(screen->items[6]);
+            capacity = screen->items[3]->vtable->get_value(screen->items[3]);
             /* The two reserved groups and the local party share the player limit. */
             excess = localPlayers + reservedB + reservedA - capacity;
             if (excess > 0) {
@@ -148,17 +123,17 @@ s32 mp_create_input(CreateScreen *screen, s32 event) {
                     localPlayers = 0;
                 }
             }
-            screen->items[4]->methods->setNumber(screen->items[4], reservedA);
-            screen->items[5]->methods->setNumber(screen->items[5], reservedB);
-            screen->items[6]->methods->setNumber(screen->items[6], localPlayers);
+            screen->items[4]->vtable->set_value(screen->items[4], reservedA);
+            screen->items[5]->vtable->set_value(screen->items[5], reservedB);
+            screen->items[6]->vtable->set_value(screen->items[6], localPlayers);
             break;
         }
         case 5: {
             s32 reservedA, reservedB, localPlayers, capacity;
-            reservedA = screen->items[4]->methods->getNumber(screen->items[4]);
-            reservedB = screen->items[5]->methods->getNumber(screen->items[5]);
-            capacity = screen->items[3]->methods->getNumber(screen->items[3]);
-            localPlayers = screen->items[6]->methods->getNumber(screen->items[6]);
+            reservedA = screen->items[4]->vtable->get_value(screen->items[4]);
+            reservedB = screen->items[5]->vtable->get_value(screen->items[5]);
+            capacity = screen->items[3]->vtable->get_value(screen->items[3]);
+            localPlayers = screen->items[6]->vtable->get_value(screen->items[6]);
             capacity -= localPlayers;
             if (capacity < reservedB) {
                 reservedB = 0;
@@ -167,16 +142,16 @@ s32 mp_create_input(CreateScreen *screen, s32 event) {
             if (capacity < reservedA) {
                 reservedA = capacity;
             }
-            screen->items[4]->methods->setNumber(screen->items[4], reservedA);
-            screen->items[5]->methods->setNumber(screen->items[5], reservedB);
+            screen->items[4]->vtable->set_value(screen->items[4], reservedA);
+            screen->items[5]->vtable->set_value(screen->items[5], reservedB);
             break;
         }
         case 4: {
             s32 reservedA, reservedB, localPlayers, capacity;
-            reservedA = screen->items[4]->methods->getNumber(screen->items[4]);
-            reservedB = screen->items[5]->methods->getNumber(screen->items[5]);
-            capacity = screen->items[3]->methods->getNumber(screen->items[3]);
-            localPlayers = screen->items[6]->methods->getNumber(screen->items[6]);
+            reservedA = screen->items[4]->vtable->get_value(screen->items[4]);
+            reservedB = screen->items[5]->vtable->get_value(screen->items[5]);
+            capacity = screen->items[3]->vtable->get_value(screen->items[3]);
+            localPlayers = screen->items[6]->vtable->get_value(screen->items[6]);
             capacity -= localPlayers;
             if (capacity < reservedA) {
                 reservedA = 0;
@@ -185,23 +160,23 @@ s32 mp_create_input(CreateScreen *screen, s32 event) {
             if (capacity < reservedB) {
                 reservedB = capacity;
             }
-            screen->items[4]->methods->setNumber(screen->items[4], reservedA);
-            screen->items[5]->methods->setNumber(screen->items[5], reservedB);
+            screen->items[4]->vtable->set_value(screen->items[4], reservedA);
+            screen->items[5]->vtable->set_value(screen->items[5], reservedB);
             break;
         }
         case 6: {
             s32 reservedA, reservedB, localPlayers, capacity;
-            reservedA = screen->items[4]->methods->getNumber(screen->items[4]);
-            reservedB = screen->items[5]->methods->getNumber(screen->items[5]);
-            capacity = screen->items[3]->methods->getNumber(screen->items[3]);
-            localPlayers = screen->items[6]->methods->getNumber(screen->items[6]);
+            reservedA = screen->items[4]->vtable->get_value(screen->items[4]);
+            reservedB = screen->items[5]->vtable->get_value(screen->items[5]);
+            capacity = screen->items[3]->vtable->get_value(screen->items[3]);
+            localPlayers = screen->items[6]->vtable->get_value(screen->items[6]);
             if (capacity < localPlayers + reservedB + reservedA) {
-                screen->items[6]->methods->setNumber(screen->items[6], 1);
+                screen->items[6]->vtable->set_value(screen->items[6], 1);
             }
             break;
         }
         case 7:
-            screen->timeLimit = screen->items[7]->methods->getNumber(screen->items[7]);
+            screen->timeLimit = screen->items[7]->vtable->get_value(screen->items[7]);
             if (((screen->mode == 1 && screen->captureLimit == 0) || (screen->mode == 2 && screen->killLimit == 0)) &&
                 screen->timeLimit == 0) {
                 if (event == 3) {
@@ -209,30 +184,30 @@ s32 mp_create_input(CreateScreen *screen, s32 event) {
                 } else {
                     screen->timeLimit = 5;
                 }
-                screen->items[7]->methods->setNumber(screen->items[7], screen->timeLimit);
+                screen->items[7]->vtable->set_value(screen->items[7], screen->timeLimit);
             }
             break;
         case 8:
-            if (screen->items[8]->methods->isChecked(screen->items[8])) {
+            if (screen->items[8]->vtable->is_on(screen->items[8])) {
                 if (screen->source != 4) {
-                    screen->items[9]->methods->changeState(screen->items[9], 3, 0);
+                    screen->items[9]->vtable->notify_state(screen->items[9], 3, 0);
                 } else {
-                    screen->items[9]->methods->changeState(screen->items[9], 2, 0);
+                    screen->items[9]->vtable->notify_state(screen->items[9], 2, 0);
                 }
             } else {
-                screen->items[9]->methods->changeState(screen->items[9], 0, 0);
+                screen->items[9]->vtable->notify_state(screen->items[9], 0, 0);
             }
             break;
         }
     }
 
-    if (screen->items[6]->methods->getNumber(screen->items[6]) == 2 && mp_active_player_count() < 2) {
-        screen->items[6]->methods->setNumber(screen->items[6], 1);
+    if (screen->items[6]->vtable->get_value(screen->items[6]) == 2 && mp_active_player_count() < 2) {
+        screen->items[6]->vtable->set_value(screen->items[6], 1);
     }
     if (((screen->mode == 1 && screen->captureLimit == 0) || (screen->mode == 2 && screen->killLimit == 0)) &&
         screen->timeLimit == 0) {
         screen->timeLimit = 5;
-        screen->items[7]->methods->setNumber(screen->items[7], 5);
+        screen->items[7]->vtable->set_value(screen->items[7], 5);
     }
 
     if (handled != 0) {
@@ -272,7 +247,7 @@ s32 mp_create_input(CreateScreen *screen, s32 event) {
                 ruleSet = mp_game_settings_get(screen->settings, 0xC);
             }
             manager = mp_menu_manager;
-            mapIndex = screen->items[1]->methods->getSelection(screen->items[1]);
+            mapIndex = screen->items[1]->vtable->get_cursor(screen->items[1]);
             mp_menu_run_game_options(manager, D_00248138, ruleSet, mapIndex, screen->mode, &screen->noVehicles,
                               &screen->nodes, &screen->killLimit, &screen->teams, &screen->playerNames, &screen->style,
                               &screen->captureLimit, &screen->baseDefenses, &screen->unlimitedAmmo, &screen->spawnWithWeapons, &screen->chargeBoots);
@@ -290,11 +265,11 @@ s32 mp_create_input(CreateScreen *screen, s32 event) {
             prompt = text_get(0x1183);
             mp_menu_text_input(manager, prompt, password, 0, 0x11, 1, 0);
             if (password[0] == 0) {
-                screen->items[8]->methods->setChecked(screen->items[8], 0);
-                screen->items[9]->methods->changeState(screen->items[9], 0, 0);
+                screen->items[8]->vtable->set_on(screen->items[8], 0);
+                screen->items[9]->vtable->notify_state(screen->items[9], 0, 0);
                 mp_menu_select_item(screen, 8, 0);
             } else {
-                screen->items[9]->methods->setText(screen->items[9], password);
+                screen->items[9]->vtable->set_name(screen->items[9], password);
             }
             return 1;
         }
@@ -307,12 +282,12 @@ s32 mp_create_input(CreateScreen *screen, s32 event) {
     }
 
     {
-        CreateWidget *item;
+        struct MpWidget *item;
         f32 x, y;
         s32 i, first, last, flags, state;
 
         item = screen->items[screen->focus];
-        item->methods->getPosition(item, &x, &y);
+        item->vtable->get_position(item, &x, &y);
         first = -1;
         last = -1;
         for (i = 0; i < 12; i++) {

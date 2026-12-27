@@ -2,6 +2,7 @@
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/save/save_screen_exit.h"
 #include "structs/save_types.h"
+#include "structs/gui.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern s32 disc_read_update(s32);
@@ -32,7 +33,7 @@ void save_screen_exit(void) {
     gui_slot_release_current_page(0x11);
     for (i = 0; i < 4; i++) {
         player = image_loader_get(i);
-        (*(void (**)(SaveGuiObject *))((u8 *)player->vt + 0xC))(player);
+        (((struct ImageLoaderMethods *) player->vt)->disable)(player);
     }
     disc_read_update(1);
     buffer_pool_release(save_data_block);

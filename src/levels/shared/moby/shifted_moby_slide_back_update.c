@@ -15,14 +15,16 @@ typedef struct {
 
 
 typedef struct {
-    u8 pad_00[0x70];
-    vu0_v4 position;
-    f32 home_x;
-    f32 home_y;
-    u8 unk_88[0x90 - 0x88];
-    s32 trigger_index;
-    f32 start_x;
-    f32 start_y;
+    /* 0x00 */ u8 unk_00[0x30];
+    /* 0x30 */ vu0_v4 unk_30;
+    /* 0x40 */ u8 unk_40[0x30];
+    /* 0x70 */ vu0_v4 position;
+    /* 0x80 */ f32 home_x;
+    /* 0x84 */ f32 home_y;
+    /* 0x88 */ u8 unk_88[0x90 - 0x88];
+    /* 0x90 */ s32 trigger_index;
+    /* 0x94 */ f32 start_x;
+    /* 0x98 */ f32 start_y;
 } SlideBackVars;
 
 extern s32 level_current;
@@ -110,8 +112,8 @@ void shifted_moby_slide_back_update(struct Moby *moby) {
     }
     /* Passes this frame's movement to the pvars record at +0x30, probably so that whatever
        stands on the moby is carried along. */
-    vec_sub_ab(&movement, &moby->position, (u8 *)pvars + 0x70);
-    moby_record_motion((u8 *)pvars + 0x30, &movement, &moby->rotation, &moby->rotation);
+    vec_sub_ab(&movement, &moby->position, &pvars->position);
+    moby_record_motion(&pvars->unk_30, &movement, &moby->rotation, &moby->rotation);
     pvars->position = moby->position;
 }
 /* localdecomp:end func_L08_003A8388 */

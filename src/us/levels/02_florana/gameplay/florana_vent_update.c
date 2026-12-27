@@ -8,6 +8,7 @@
 #include "structs/sound.h"
 #include "structs/gameplay_types.h"
 #include "structs/moby.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L02_0039D280 */
 
@@ -20,7 +21,7 @@ extern f32 rand_range_us(f32, f32);
 extern f32 vec_distance_xy_us(void *, void *);
 extern s32 rand_int_us(s32, s32);
 extern s32 rand_below_us(s32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, s32, f32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, s32, f32);
 extern void particle_spawn_spark_us(void *, void *, s32, f32, f32);
 extern s32 challenge_mode_active(void);
 extern void damage_info_fill_unpushed(void *, void *, s32, f32);
@@ -45,7 +46,7 @@ void florana_vent_update_us(struct Moby *self) {
     vu0_v4 v;
     vu0_v4 w;
     FloranaVentDamage s;
-    u8 *rr;
+    struct Particle *rr;
     f32 f;
     int i, j, k;
     s32 far;
@@ -70,8 +71,8 @@ void florana_vent_update_us(struct Moby *self) {
                 j = rand_below_us(4);
                 rr = particle_spawn_flame(&p->v[j], &v, rand_int_us(20, 30), 0x10101, 1, 0x30, 0, f, f, 0, -0.0002f);
                 if (rr != 0) {
-                    rr[2] = splash_emitter_flame_textures_us[0][0];
-                    rr[3] = 0x44;
+                    rr->texture = splash_emitter_flame_textures_us[0][0];
+                    rr->blend = 0x44;
                 }
             }
             break;
@@ -96,8 +97,8 @@ void florana_vent_update_us(struct Moby *self) {
                 j = rand_below_us(4);
                 rr = particle_spawn_flame(&p->v[j], &v, rand_int_us(20, 30), 0x10101, 1, 0x30, 0, f, f, 0, -0.0002f);
                 if (rr != 0) {
-                    rr[2] = splash_emitter_flame_textures_us[0][0];
-                    rr[3] = 0x44;
+                    rr->texture = splash_emitter_flame_textures_us[0][0];
+                    rr->blend = 0x44;
                 }
             }
             break;
@@ -174,8 +175,8 @@ void florana_vent_update_us(struct Moby *self) {
                 j = rand_below_us(4);
                 rr = particle_spawn_flame(&p->v[j], &v, rand_int_us(20, 30), 0x10101, 1, 0x30, 0, f, f, 0, -0.0002f);
                 if (rr != 0) {
-                    rr[2] = splash_emitter_flame_textures_us[0][0];
-                    rr[3] = 0x44;
+                    rr->texture = splash_emitter_flame_textures_us[0][0];
+                    rr->blend = 0x44;
                 }
             }
             break;

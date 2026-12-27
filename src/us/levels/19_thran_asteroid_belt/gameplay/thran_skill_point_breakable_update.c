@@ -23,7 +23,7 @@ extern u8 thran_blast_debris_spin_range_us[8];
 extern u8 thran_blast_debris_gravity_range_us[8];
 extern f32 D_L19_001E1010_00336010;
 extern f32 D_L19_001D7EC4_00336010;
-extern u8 *damage_queue_get(struct Moby *, s32, s32);
+extern struct MobyHit *damage_queue_get(struct Moby *, s32, s32);
 extern f32 vec_distance_us(void *, void *);
 extern s32 coll_line_us(void *, void *, s32, void *, s32);
 extern void moby_set_state(void *, s32, s32);
@@ -34,11 +34,6 @@ extern void skill_point_award(s32);
 extern s32 text_fit_scale_forward_us(void *);
 extern void moby_remove_us(void *);
 
-typedef struct {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ vu0_v4 unk_10;
-    /* 0x20 */ u8 *unk_20;
-} ThranSkillPointBreakableUpdateData;
 
 
 /* Steps a moby's state machine: state 0 switches to state 1, state 1 waits for the other moby it
@@ -46,7 +41,7 @@ typedef struct {
  * in later states. */
 void thran_blast_moby_update_us(struct Moby *obj) {
     struct ThranVars *p = obj->pvar;
-    ThranSkillPointBreakableUpdateData *h;
+    struct MobyHit *h;
     vu0_v4 a;
     vu0_v4 *pa;
     vu0_v4 b;
@@ -65,8 +60,8 @@ void thran_blast_moby_update_us(struct Moby *obj) {
                 a = *(vu0_v4 *)&obj->position;
                 a.z = a.z + 0.5f;
                 r = 1;
-                if (h->unk_20 != 0) {
-                    b = ((ThranSkillPointBreakableUpdateState *)h->unk_20)->attacker_point;
+                if (h->attacker != 0) {
+                    b = ((ThranSkillPointBreakableUpdateState *)h->attacker)->attacker_point;
                     b.z = b.z + 0.5f;
                     if (vec_distance_us(&b, pa) < 64.0f) {
                         res = coll_line_us(&b, pa, 2, obj, 0);

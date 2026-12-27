@@ -6,12 +6,6 @@
 #include "structs/hero.h"
 
 /* localdecomp:start func_L39_0053D098 */
-typedef struct {
-    u8 pad0[0x40];
-    s32 unk_40[2];
-    u8 pad48[0x88 - 0x48];
-    s32 unk_88[2];
-} MpNodeTeamNodesView;
 
 
 extern struct MpScoreTable D_L39_00352A40;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/globals_vehicles.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -22,6 +23,7 @@ extern long mp_team_base_index(u8 *);
 #include "structs/moby.h"
 #include "structs/mp_hero.h"
 #include "structs/ui_types.h"
+#include "structs/gui.h"
 extern s32 D_L39_0024C500_005DB268[2];
 
 /* localdecomp:start func_L39_005DB268 */
@@ -76,7 +78,7 @@ extern s32 text_get_us(s32);
 extern s32 func_001321C8(f32);
 extern s32 mp_sprintf_us(u8 *, u8 *, ...);
 extern s32 mp_map_is_visible_to_team(void *, s32, s32);
-extern struct MpHero *vehicle_get(s32);
+extern struct MpVehicles *vehicle_get(s32);
 extern s32 staging_player_row_count_get(void);
 extern s32 func_L08_004EA298_005DB268(s32);
 
@@ -149,7 +151,7 @@ static __inline__ MpMapGuiElement *Find_005DD810(s32 id) {
         base = gui_manager_init_us(q);
     }
     p = (MpMapGuiElement *)gui_page_find_element_us(gui_manager_current_page_us(base), id);
-    return (p != 0 && (*(s32 (**)(void *, s32))(p->vt + 0x10))(p, D_001DA5F0_sda_005DB268) != 0) ? p : 0;
+    return (p != 0 && (((struct GuiElementMethods *) p->vt)->is_kind)(p, D_001DA5F0_sda_005DB268) != 0) ? p : 0;
 }
 
 /* Places the element just off the given map position, shows it and sets its size. */
@@ -298,10 +300,10 @@ void mp_map_screen_update_us(void) {
         }
     }
     g2 = hero_local_get_us(i);
-    if ((struct MpHero *)g2->vehicle == 0) {
+    if (g2->vehicle == 0) {
         moby_level_up((u8 *)g2->body_moby, (s32 *)&v28, (s32 *)&v2C);
     } else {
-        moby_level_up((u8 *)((struct MpHero *)g2->vehicle)->unk_2D0, (s32 *)&v28, (s32 *)&v2C);
+        moby_level_up((u8 *)((struct MpVehicles *)g2->vehicle)->moby, (s32 *)&v28, (s32 *)&v2C);
     }
     gui_element_set_position(0x50008, v28 + 0.0035f, v2C + 0.002f);
     gui_element_set_flags(0x50008, 1, 1);
@@ -313,7 +315,7 @@ void mp_map_screen_update_us(void) {
         u32 col;
 
         e = mp_player_objects_us[j];
-        if (e != 0 && (struct MpHero *)e->vehicle == 0) {
+        if (e != 0 && e->vehicle == 0) {
             t = mp_map_is_visible_to_team(&e->position, e->team, fp);
             if (mp_player_objects_us[j]->team != g2->team) {
                 if (Dec_005DD810(&mp_player_objects_us[j]->state_type[0]) == 3) {
@@ -351,7 +353,7 @@ void mp_map_screen_update_us(void) {
         if (j < staging_player_row_count_get()) {
             e = vehicle_get(j);
             nv = e;
-            if (nv != 0 && (*(struct Moby **)&nv->unk_2D0)->class_byte != 8 && (*(struct Moby **)&nv->unk_2D0)->class_byte != 7) {
+            if (nv != 0 && (*(struct Moby **)&nv->ground_frames)->class_byte != 8 && (*(struct Moby **)&nv->ground_frames)->class_byte != 7) {
                 k = -1;
                 e2 = *(struct MpHero **)&nv->magnet_mode;
                 if (e2 == 0) {
@@ -360,7 +362,7 @@ void mp_map_screen_update_us(void) {
                 if (e2 != 0) {
                     k = e2->team;
                 }
-                t = mp_map_is_visible_to_team((u8 *)nv->unk_2D0 + 0x10, k, fp);
+                t = mp_map_is_visible_to_team((u8 *)nv->ground_frames + 0x10, k, fp);
                 if (t != 0) {
                     col = 0x70000000 | (mp_map_neutral_colour_us[2] << 16) | (mp_map_neutral_colour_us[1] << 8) | mp_map_neutral_colour_us[0];
                     if (k == 0) {
@@ -368,13 +370,13 @@ void mp_map_screen_update_us(void) {
                     } else if (k == 1) {
                         col = 0x70000000 | (mp_map_team1_colour_us[2] << 16) | (mp_map_team1_colour_us[1] << 8) | mp_map_team1_colour_us[0];
                     }
-                    moby_level_up((u8 *)nv->unk_2D0, (s32 *)&v38, (s32 *)&v3C);
+                    moby_level_up((u8 *)nv->ground_frames, (s32 *)&v38, (s32 *)&v3C);
                     gui_element_set_position(id, v38, v3C);
                     gui_element_set_size(id, 0.05f, 0.062000003f);
                     gui_element_set_colour(id, col);
-                    f = mp_map_icon_rotation(*(struct Moby **)&nv->unk_2D0);
+                    f = mp_map_icon_rotation(*(struct Moby **)&nv->ground_frames);
                     gui_element_set_rotation(id, f);
-                    switch ((*(struct Moby **)&nv->unk_2D0)->oclass) {
+                    switch ((*(struct Moby **)&nv->ground_frames)->oclass) {
                     case 0x107C:
                         gui_element_set_sprite(id, 0xED36);
                         break;

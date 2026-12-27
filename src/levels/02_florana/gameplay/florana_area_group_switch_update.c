@@ -82,25 +82,17 @@ typedef struct {
     s32 unk_04;
 } S_B;
 
-typedef struct {
-    u8 pad0[0x20];
-    u8 unk_20;
-    u8 pad21[0x0F];
-    u8 unk_30;
-    u8 pad31[0x37];
-    S_B *unk_68;
-} S_A;
 
 /*
  * First-frame setup of the area switch: marks its light slot empty, sets the byte to 0xFF and
  * moves it to state 1.
  */
 void area_group_switch_init(void *arg0) {
-    S_A *moby = arg0;
-    if (moby->unk_20 == 0) {
-        moby->unk_68->unk_04 = -1;
-        moby->unk_30 = 0xFF;
-        moby->unk_20 = 1;
+    struct Moby *moby = arg0;
+    if (moby->state == 0) {
+        ((S_B *)moby->pvar)->unk_04 = -1;
+        moby->update_dist = 0xFF;
+        moby->state = 1;
     }
 }
 /* localdecomp:end func_L02_0032F1C8 */

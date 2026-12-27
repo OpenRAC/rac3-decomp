@@ -9,6 +9,7 @@
 #include "structs/globals_weapons.h"
 #include "structs/hero_types.h"
 #include "structs/vehicles_types.h"
+#include "structs/particle.h"
 
 /* declared by functions of L39_00668620.c, which this file was cut from */
 extern struct VehicleTypeCallbacks vehicle_type_callbacks[];
@@ -119,14 +120,14 @@ void vehicle_update_motion(VehicleMotionRecord *vehicle, s32 time) {
 extern s32 net_time[];
 extern f32 rand_range_mp(f32, f32);
 extern s32 rand_int_mp(s32, s32);
-extern struct VehicleSpawnSmokeParticle *particle_spawn_smoke(f32, f32, f32, f32, void *, s32, void *, u32, s32);
+extern struct Particle *particle_spawn_smoke(f32, f32, f32, f32, void *, s32, void *, u32, s32);
 
 /* from the shape of `moby_point_dark_smoke` */
 void vehicle_spawn_smoke(struct VehicleRecord2 *vehicle, struct Moby *moby) {
     GatlingVec4 velocity;
     GatlingVec4 pos;
-    struct VehicleSpawnSmokeParticle *particle;
-    struct VehicleSpawnSmokeRecord *data;
+    struct Particle *particle;
+    SmokeData *data;
     s32 size;
 
     if (moby->class_byte == 9 && vehicle->unk_2E8 - 100 >= net_time[0]) {
@@ -136,15 +137,15 @@ void vehicle_spawn_smoke(struct VehicleRecord2 *vehicle, struct Moby *moby) {
         velocity.f[2] += (rand_range_mp(0.0f, 1.25f) + 0.25f) * 0.020000001f;
         particle = particle_spawn_smoke(0.0f, 1.0f, 1.01f, 210000.0f, &pos, 1, &velocity, 0x101010, 0);
         if (particle != 0) {
-            particle->unk_03 = 0x44;
-            particle->unk_0A = (rand_int_mp(0x3C, 0xA0) * 5 + 2) / 6;
-            particle->unk_09 = 100;
-            data = (u8 *)particle + 0x20;
+            particle->blend = 0x44;
+            particle->timer = (rand_int_mp(0x3C, 0xA0) * 5 + 2) / 6;
+            particle->draw_range = 100;
+            data = &particle->data.smoke;
             size = rand_int_mp(1, 10);
-            data->unk_04 = 3;
-            data->unk_0A = 0x7F;
-            data->unk_1C = (size * 5 + 2) / 6;
-            data->unk_0B = particle->unk_0A;
+            data->state = 3;
+            data->alpha = 0x7F;
+            data->drift.w = (size * 5 + 2) / 6;
+            data->fade_frames = particle->timer;
         }
     }
 }

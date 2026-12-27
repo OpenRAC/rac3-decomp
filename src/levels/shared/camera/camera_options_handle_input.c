@@ -6,6 +6,7 @@
 #include "names/variants/levels/shared/camera/camera_options_handle_input.h"
 #include "structs/globals_camera.h"
 #include "structs/globals_ui.h"
+#include "structs/mp_hero.h"
 
 /* localdecomp:start func_L39_005EAD50 */
 
@@ -55,10 +56,6 @@ void camera_options_load_values(void) {
 /* localdecomp:end func_L39_005EAD50 */
 
 /* localdecomp:start func_L39_005EAE70 */
-typedef struct {
-    /* 0x0000 */ u8 pad[0x2544];
-    /* 0x2544 */ s32 player_slot;
-} CameraOptionsHeroSlot;
 extern s32 camera_options_entry_mode[] __attribute__((section(".sdata")));
 extern s32 camera_requested_mode[] __attribute__((section(".sdata")));
 
@@ -66,7 +63,7 @@ extern s32 camera_requested_mode[] __attribute__((section(".sdata")));
    slot's requested camera mode (probably). */
 void camera_options_apply_mode(void) {
     s32 context = gui_context_index();
-    CameraOptionsHeroSlot *ratchet = (CameraOptionsHeroSlot *)hero_local_get(context);
+    struct MpHero *ratchet = hero_local_get(context);
     s32 camera_mode = camera_options_mode[context];
     s32 new_mode;
     if (camera_mode != camera_options_entry_mode[context]) {
@@ -76,7 +73,7 @@ void camera_options_apply_mode(void) {
         case 1: new_mode = 1; break;
         case 0: new_mode = 0; break;
         }
-        camera_requested_mode[ratchet->player_slot] = new_mode;
+        camera_requested_mode[ratchet->player_index] = new_mode;
     }
 }
 /* localdecomp:end func_L39_005EAE70 */

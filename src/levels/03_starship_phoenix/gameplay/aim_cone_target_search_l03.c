@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_03.h"
 #include "names/levels/frontbin.h"
@@ -24,7 +25,7 @@ extern struct Moby *coll_hit_moby[];
 extern vu0_v4 coll_hit_point_starship_phoenix[];
 extern void vec_scale(void *, void *, f32);
 extern s32 coll_line(void *, void *, s32, void *, s32);
-extern AimL05ConeTargetSearchView *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern f32 fast_atan2(f32, f32);
 extern f32 vec_distance_xy(void *, void *);
 extern f32 angle_between(f32, f32);
@@ -52,7 +53,7 @@ struct Moby *aim_cone_target_search_l03(struct Moby *shooter, vu0_v4 *from, f32 
     struct Moby *target;
     struct Moby *candidate;
     struct Moby *blocker;
-    AimL05ConeTargetSearchView *damage;
+    struct DamageRecord *damage;
     s32 skipped_count;
     s32 i;
     s32 j;
@@ -101,10 +102,10 @@ struct Moby *aim_cone_target_search_l03(struct Moby *shooter, vu0_v4 *from, f32 
         }
         mpos = candidate->position;
         damage = moby_damage_record(candidate);
-        if (damage == 0 || damage->unk_0E == 3) {
+        if (damage == 0 || damage->life_state == 3) {
             continue;
         }
-        vec_scale(&v240, &candidate->matrix[2], damage->scale);
+        vec_scale(&v240, &candidate->matrix[2], damage->aim_height);
         vec_add_ab(&mpos, &mpos, &v240);
         if (candidate == 0 || candidate->pclass == 0 || ((AutoAimMobyClass *)candidate->pclass)->unk_46 != 5) {
             continue;
@@ -162,7 +163,7 @@ struct Moby *aim_cone_target_search_l03(struct Moby *shooter, vu0_v4 *from, f32 
         if (aim_search_cone_degrees_l03 * 0.017453292f < a) {
             damage = moby_damage_record(candidate);
             if (damage != 0) {
-                w = damage->unk_0A;
+                w = damage->radius;
                 w *= 0.125f;
                 c = fast_asin(w / distance);
                 if (w < distance) {

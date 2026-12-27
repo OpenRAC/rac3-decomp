@@ -60,7 +60,7 @@ void moby_upload_palettes(void) {
             s16 h = ((s16 *)base)[i];
             copy_qwords(packet_write_ptr, palette_upload_gif_template, 0x70);
             ((s16 *)packet_write_ptr)[0x12] = h;
-            ((u32 *)packet_write_ptr)[0x19] = base + (frame << 10) + 0x10 + ((i * frame_count) << 10);
+            *(u32 *) &((struct PacketWritePtrRecord *) packet_write_ptr)->unk_64 = base + (frame << 10) + 0x10 + ((i * frame_count) << 10);
             packet_write_ptr = packet_write_ptr + 0x70;
         }
         ((u32 *)packet_write_ptr)[0] = 0x30000003;
@@ -69,7 +69,7 @@ void moby_upload_palettes(void) {
         ((u32 *)packet_write_ptr)[3] = 0x50000003;
         packet_write_ptr = packet_write_ptr + 0x10;
         ((u32 *)packet_write_ptr)[0] = 0x20000000;
-        ((u32 *)packet_write_ptr)[1] = (u32)((u32 *)patch + 4);
+        ((u32 *)packet_write_ptr)[1] = (u32)(patch->unk_10);
         ((u32 *)packet_write_ptr)[2] = 0;
         ((u32 *)packet_write_ptr)[3] = 0;
         packet_write_ptr = packet_write_ptr + 0x10;

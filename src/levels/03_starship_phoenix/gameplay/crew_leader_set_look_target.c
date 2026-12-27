@@ -196,24 +196,18 @@ typedef struct {
     /* 0x000 */ char pad[0x15C];
     /* 0x15C */ int unk_15C;
 } S_003AFF68_d;
-typedef struct {
-    /* 0x00 */ char pad[0x20];
-    /* 0x20 */ unsigned char unk_20;
-    /* 0x21 */ char pad2[0x47];
-    /* 0x68 */ S_003AFF68_d *pvars;
-} S_003AFF68_a;
 __asm__(".extern D_L03_001DF99C, 16");
 
 /* Returns whether character 'x' is ready to speak. Always 1 except for character 0, which needs
    the word at +4 of the moby at pvars+0x15C set and this moby in states 4 to 7. */
-int crew_member_ready_to_speak(S_003AFF68_a *moby, int speaker) {
-    S_003AFF68_a *self = moby;
+int crew_member_ready_to_speak(struct Moby *moby, int speaker) {
+    struct Moby *self = moby;
     S_003AFF68_c *seat;
-    S_003AFF68_d *pvars = self->pvars;
+    S_003AFF68_d *pvars = self->pvar;
     if (speaker != 0) return 1;
     seat = (S_003AFF68_c *)(moby_array + pvars->unk_15C * 256);
     if (seat->unk_68->unk_04 == 0) return 0;
-    return (unsigned)(self->unk_20 - 4) < 4;
+    return (unsigned)(self->state - 4) < 4;
 }
 /* localdecomp:end func_L03_003AFF68 */
 

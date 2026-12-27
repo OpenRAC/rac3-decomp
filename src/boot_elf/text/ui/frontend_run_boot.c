@@ -142,7 +142,7 @@ void frontend_run_boot(void) {
 
     data = packet_buffer_info.texts + 0x400000;
     disc_read_start((s32)data, disc_toc.unk_688 + disc_toc.base_64C, disc_toc.unk_68C);
-    dst = (u8 *)data + 0x200000;
+    dst = data->unk_200000;
     gfx_set_fill_color(0, 0, 0);
     gfx_put_draw_env();
     queue_clear_packet(0);

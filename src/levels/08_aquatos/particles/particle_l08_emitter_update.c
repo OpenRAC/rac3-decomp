@@ -6,6 +6,7 @@
 #include "pvars/aquatos.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L08_0037CD98 */
 
@@ -48,7 +49,7 @@ extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
 extern s32 rand_int(s32, s32);
 extern void vec_rotate_by_matrix(void *, void *, void *);
-extern u8 *particle_spawn_drift(void *, void *, u32, s32, f32, s32, s32, s32, s32);
+extern struct Particle *particle_spawn_drift(void *, void *, u32, s32, f32, s32, s32, s32, s32);
 
 /* On one frame in N (N at pvars +0x20), spawns a drifting particle at a random point of a disc
    around the moby, moving along its axes. Speed, radius, size and lifetime are each drawn from a
@@ -58,7 +59,7 @@ void particle_emitter_emit(void *moby_ptr) {
     vu0_v4 position;
     vu0_v4 velocity;
     struct ParticleEmitterEmitVars *pvars;
-    u8 *particle;
+    struct Particle *particle;
     f32 angle;
     f32 radius;
     f32 size;
@@ -83,8 +84,8 @@ void particle_emitter_emit(void *moby_ptr) {
     size = rand_range(pvars->unk_08, pvars->unk_0C);
     particle = particle_spawn_drift(&position, &velocity, 0x4F808080, lifetime, size, rand_below(0xFF) & 0xFF, 0, 0x40, 0);
     if (particle != 0) {
-        particle[2] = *aquatos_particle_texture_ids[0];
-        particle[9] = ((pvars->unk_28 >> 5) << 4) + 4;
+        particle->texture = *aquatos_particle_texture_ids[0];
+        particle->draw_range = ((pvars->unk_28 >> 5) << 4) + 4;
     }
 }
 /* localdecomp:end func_L08_0037CE30 */

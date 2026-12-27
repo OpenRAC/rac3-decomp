@@ -396,10 +396,11 @@ typedef struct {
     u8 flag;
 } AccountInfoState;
 typedef struct {
-    s16 messageId;
-    u8 pad02[0x26];
-    s32 accountId;
-    s32 reserved;
+    /* 0x00 */ s16 messageId;
+    /* 0x02 */ u8 unk_02[0x13];
+    /* 0x15 */ u8 unk_15[0x13];
+    /* 0x28 */ s32 accountId;
+    /* 0x2C */ s32 reserved;
 } AccountInfoRequest;
 typedef struct {
     u8 pad00;
@@ -497,7 +498,7 @@ void *mp_player_lookup_account_info(AccountInfoState *service, s32 accountId) {
     lobby = (AccountInfoLobby *)mp_lobby_context;
     sessionKey = lobby->connection;
     request.messageId = mp_lookup_message_id[0];
-    mp_strcpy((u8 *)&request + 0x15, sessionKey);
+    mp_strcpy(request.unk_15, sessionKey);
     request.accountId = accountId;
     service->infoPending = 1;
     lobby->pending = 1;
@@ -597,11 +598,12 @@ void mp_player_lookup_account_reply(AccountReplyBlock *reply) {
 
 /* localdecomp:start func_L39_006D98C8 */
 typedef struct {
-    s16 messageId;
-    u8 pad02[0x26];
-    s32 searchType;
-    s32 accountId;
-    u8 pad30[0x20];
+    /* 0x00 */ s16 messageId;
+    /* 0x02 */ u8 unk_02[0x13];
+    /* 0x15 */ u8 unk_15[0x13];
+    /* 0x28 */ s32 searchType;
+    /* 0x2C */ s32 accountId;
+    /* 0x30 */ u8 pad30[0x20];
 } FindByIdRequest;
 typedef struct {
     u8 pad00[0x14C];
@@ -634,7 +636,7 @@ void *mp_player_lookup_find_by_id(FindByIdState *service, s32 accountId) {
     lobby = (struct MpLobbyContext *)mp_lobby_context;
     sessionKey = *(s32 *)&lobby->connection;
     request.messageId = mp_lookup_message_id[0];
-    mp_strcpy((u8 *)&request + 0x15, sessionKey);
+    mp_strcpy(request.unk_15, sessionKey);
     request.accountId = accountId;
     request.searchType = 0;
     service->searchPending = 1;
@@ -708,7 +710,7 @@ void *mp_player_lookup_find_by_name(FindByIdState *service, void *name) {
     lobby = (struct MpLobbyContext *)mp_lobby_context;
     sessionKey = *(s32 *)&lobby->connection;
     request.messageId = mp_lookup_message_id[0];
-    mp_strcpy((u8 *)&request + 0x15, sessionKey);
+    mp_strcpy(request.unk_15, sessionKey);
     request.searchType = 1;
     text_to_utf8_n(request.pad30, name, 0x20);
     service->searchPending = 1;
@@ -773,11 +775,13 @@ void mp_player_lookup_find_reply(FindReplyBlock *reply) {
 
 /* localdecomp:start func_L39_006D9C90 */
 typedef struct {
-    s16 messageId;
-    u8 pad02[0x26];
-    s32 reservedA;
-    s32 reservedB;
-    u8 pad30[0x20];
+    /* 0x00 */ s16 messageId;
+    /* 0x02 */ u8 unk_02[0x13];
+    /* 0x15 */ u8 unk_15[0x11];
+    /* 0x26 */ u8 unk_26[0x2];
+    /* 0x28 */ s32 reservedA;
+    /* 0x2C */ s32 reservedB;
+    /* 0x30 */ u8 pad30[0x20];
 } AccountByNameRequest;
 typedef struct {
     u8 pad00[0x1C0];
@@ -809,8 +813,8 @@ void *mp_player_lookup_account_by_name(AccountByNameState *service, void *name) 
     lobby = (struct MpLobbyContext *)mp_lobby_context;
     sessionKey = *(s32 *)&lobby->connection;
     request.messageId = mp_lookup_message_id[0];
-    mp_strcpy((u8 *)&request + 0x15, sessionKey);
-    text_to_utf8_n((u8 *)&request + 0x26, name, 0x20);
+    mp_strcpy(request.unk_15, sessionKey);
+    text_to_utf8_n(request.unk_26, name, 0x20);
     service->namePending = 1;
     lobby->pending = 1;
     success = 1;

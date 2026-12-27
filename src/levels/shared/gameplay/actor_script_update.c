@@ -548,8 +548,8 @@ s32 actor_script_setup(struct Moby *moby)
         handler=(struct LaserRecord *)moby->parent;
         if (handler!=0 && actor!=0) {
             u8 *settings=handler->settings;
-            if (settings[0x90]!=0 && *(void (**)(u8 *))(class_table+0x90)!=0) {
-                (*(void (**)(u8 *))(class_table+0x90))(actor);
+            if (settings[0x90]!=0 && ((void (*)(u8 *)) ((struct ActorScriptClassTable *) class_table)->unk_90)!=0) {
+                (((void (*)(u8 *)) ((struct ActorScriptClassTable *) class_table)->unk_90))(actor);
             }
             vars->mode_flags=((struct Moby *)(*(u8 *(**)(u8 *))(class_table+0x94))(actor))->mode_flags;
         }

@@ -3,6 +3,7 @@
 #include "names/us/levels/level_02.h"
 #include "names/us/levels/shared.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
 
 #include "vu0.h"
 #include "structs/gameplay_types.h"
@@ -20,8 +21,8 @@ extern float cosine_ease_us(float a, float b, float c);
 /* Steps a state machine (states 1-6) for a moving object: waits for the hero's interaction, then
  * counts down timers in its data, jitters its position, plays sounds on state changes, and eases
  * its rotation field fF0 between 0 and 1.309 rad. */
-void tipping_platform_update_us(TippingPlatform *self) {
-    SwampMonsterSpitUpdateTippingPlatformVars *p = self->pvars;
+void tipping_platform_update_us(struct Moby *self) {
+    SwampMonsterSpitUpdateTippingPlatformVars *p = self->pvar;
     vu0_v4 tmp;
     tipping_platform_init(self);
     if (self->state != 0) {
@@ -44,25 +45,25 @@ void tipping_platform_update_us(TippingPlatform *self) {
             self->state = 3;
             p->unk_78 = p->unk_7E;
             p->unk_70 = 1.0f / p->unk_78;
-            self->unk_10 = p->unk_80;
-            self->unk_14 = p->unk_84;
-            self->unk_18 = p->unk_88;
-            self->unk_1C = p->unk_8C;
+            self->position.x = p->unk_80;
+            self->position.y = p->unk_84;
+            self->position.z = p->unk_88;
+            self->position.w = p->unk_8C;
             p->unk_7A = 1;
             moby_play_sound_us(3, 0, self);
         } else if (p->unk_7A != 0) {
-            p->unk_80 = self->unk_10;
-            p->unk_84 = self->unk_14;
-            p->unk_88 = self->unk_18;
-            p->unk_8C = self->unk_1C;
+            p->unk_80 = self->position.x;
+            p->unk_84 = self->position.y;
+            p->unk_88 = self->position.z;
+            p->unk_8C = self->position.w;
             vec_random_direction_length(&tmp, 0.0f, 0.1f);
-            vec_add_ab(&self->unk_10, &self->unk_10, &tmp);
+            vec_add_ab(&self->position.x, &self->position.x, &tmp);
             p->unk_7A = 0;
         } else {
-            self->unk_10 = p->unk_80;
-            self->unk_14 = p->unk_84;
-            self->unk_18 = p->unk_88;
-            self->unk_1C = p->unk_8C;
+            self->position.x = p->unk_80;
+            self->position.y = p->unk_84;
+            self->position.z = p->unk_88;
+            self->position.w = p->unk_8C;
             p->unk_7A = 1;
         }
         break;
@@ -71,7 +72,7 @@ void tipping_platform_update_us(TippingPlatform *self) {
             p->unk_78 = 300;
             self->state = 4;
         } else {
-            self->unk_F0 = cosine_ease_us(1.3089969f, 0.0f, p->unk_78 * p->unk_70);
+            self->rotation.x = cosine_ease_us(1.3089969f, 0.0f, p->unk_78 * p->unk_70);
         }
         break;
     case 4:
@@ -86,7 +87,7 @@ void tipping_platform_update_us(TippingPlatform *self) {
         if (timer_tick_short_us(&p->unk_78)) {
             self->state = 1;
         } else {
-            self->unk_F0 = cosine_ease_us(0.0f, 1.3089969f, p->unk_78 * p->unk_70);
+            self->rotation.x = cosine_ease_us(0.0f, 1.3089969f, p->unk_78 * p->unk_70);
         }
         break;
     case 6:

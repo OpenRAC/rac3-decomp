@@ -35,15 +35,15 @@ extern void moby_anim_blend(void *, s32, s32, s32);
    the shot, and strong_homing also skips the wait between shots. */
 void boss_fire_homing_shot(struct Moby *boss, s32 no_turn, s32 homing, s32 strong_homing, s32 no_target) {
     struct BossFireHomingShotVars *pvars = boss->pvar;
-    u8 *weapon = moby_array + pvars->unk_CD0 * 0x100;
+    struct Moby *weapon = moby_array + pvars->unk_CD0 * 0x100;
     f32 muzzle[4] __attribute__((aligned(16)));
     f32 barrel_tip[4] __attribute__((aligned(16)));
     f32 velocity[4] __attribute__((aligned(16)));
 
-    if ((u32)(weapon[0x43] - 3) < 2) {
+    if ((u32)(weapon->cur_seq - 3) < 2) {
         if (anim_frame_reached(weapon, 2.0f) != 0) {
-            moby_point_position(weapon, weapon[0x43] == 3 ? 7 : 11, muzzle);
-            moby_point_position(weapon, weapon[0x43] == 3 ? 8 : 12, barrel_tip);
+            moby_point_position(weapon, weapon->cur_seq == 3 ? 7 : 11, muzzle);
+            moby_point_position(weapon, weapon->cur_seq == 3 ? 8 : 12, barrel_tip);
             if (no_target != 0 && boss->state == 7) {
                 velocity[0] = fast_cos(2.9670596f) * 0.56000006f;
                 velocity[1] = fast_sin(2.9670596f) * 0.56000006f;
@@ -68,7 +68,7 @@ void boss_fire_homing_shot(struct Moby *boss, s32 no_turn, s32 homing, s32 stron
             }
             moby_play_sound(1, 0, weapon);
             homing_l09_shot_spawn(boss, barrel_tip, velocity, no_target != 0 ? 0 : hero_moby[0], pvars->damage, no_turn, homing, strong_homing);
-        } else if (weapon[0x60] & 2) {
+        } else if (weapon->anim_flags & 2) {
             moby_anim_blend(weapon, 0, 0, 4);
         }
     } else if (timer_tick_short(&pvars->timer) != 0 || strong_homing != 0) {

@@ -2,21 +2,14 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006B47D0 */
-typedef struct ProfileEditorWidgetMethods {
-    char _p0[0x44];
-    void (*unk_44)(void *, s32, f32, f32);
-} ProfileEditorWidgetMethods;
-typedef struct ProfileEditorWidget {
-    char _p0[0x60];
-    ProfileEditorWidgetMethods *unk_60;
-} ProfileEditorWidget;
 typedef struct ProfileEditorScreen {
     char _p0[0x110];
-    ProfileEditorWidget *unk_110;
+    struct MpWidget *unk_110;
     char _p1[0xC];
-    ProfileEditorWidget *unk_120;
+    struct MpWidget *unk_120;
     char _p2[0x184];
     s32 unk_2A8;
     char _p3[8];
@@ -56,6 +49,6 @@ void mp_profile_editor_open_us(ProfileEditorScreen *menu) {
     D_001DDA14_sda = 0;
     menu->unk_2B4 = -1;
     menu->unk_2B8 = -1;
-    (*(ProfileEditorWidgetMethods **)&menu->unk_110->unk_60)->unk_44(menu->unk_110, 1, f, 0.0f);
+    (*(struct MpWidgetMethods **)&menu->unk_110->vtable)->set_shrink_to_fit(menu->unk_110, 1, f, 0.0f);
 }
 /* localdecomp:end func_L39_006B47D0 */

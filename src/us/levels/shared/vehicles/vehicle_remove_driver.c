@@ -10,6 +10,7 @@
 
 /* localdecomp:start func_L39_00664E28 */
 #include "vu0.h"
+#include "structs/guber.h"
 typedef struct VehicleExitRecord {
     /* 0x000 */ u8 unk_00[0x2D0];
     /* 0x2D0 */ struct Moby *unk_2D0;
@@ -85,7 +86,7 @@ void vehicle_remove_driver_us(VehicleExitRecord *x, struct VehicleRemoveDriverRe
         g->unk_B0 = 0;
         g->unk_B4 = 0;
         if (!(u8)IsState_00667700(g, 0x31)) {
-            (*(void (**)(void *, s32, s32, s32, s32))(g->unk_14 + 0x34))(g, 0, 1, 0, 1);
+            (((struct GuberVtable *) g->unk_14)->set_state)(g, 0, 1, 0, 1);
             if (keep != 0) {
                 g->saved = 0;
             } else {

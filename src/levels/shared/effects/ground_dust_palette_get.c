@@ -16,6 +16,7 @@
 #include "structs/sound.h"
 #include "structs/weapon.h"
 #include "structs/effects_types.h"
+#include "structs/particle.h"
 
 typedef struct {
     /* 0x00 */ struct Moby *mobys[15];
@@ -87,7 +88,7 @@ void explosion_smoke_sprites_spawn(struct Moby *moby,void *position,s32 life,s32
     extern void vec_set_length(vu0_v4 *,vu0_v4 *,f32);
     extern void vec_scale(void *,void *,f32);
     extern void explosion_smoke_colors_get(s32 *,u32 *,u32 *,s32 *);
-    extern u8 *particle_spawn_spinning_sprite(void *,void *,s32,s32,s32,s32,f32,f32,f32,s32);
+    extern struct Particle *particle_spawn_spinning_sprite(void *,void *,s32,s32,s32,s32,f32,f32,f32,s32);
     vu0_v4 velocity,axis,temp;
     s32 color1,color2,flag;
     s32 alpha=127;
@@ -233,7 +234,7 @@ void explosion_spark_sprites_spawn(struct Moby *moby, void *position) {
     extern void vec_scale(void *,void *,f32);
     extern s32 rand_below(s32);
     extern s32 rand_int(s32,s32);
-    extern u8 *particle_spawn_sprite(void *,void *,s32,s32,s32,s32,s32,f32,f32,f32,s32);
+    extern struct Particle *particle_spawn_sprite(void *,void *,s32,s32,s32,s32,s32,f32,f32,f32,s32);
     vu0_v4 velocity, kick;
     s32 i;
     s32 color;
@@ -490,7 +491,7 @@ void quantum_whip_wave_update(struct Moby *moby) {
     extern void vec3_lerp(void *, void *, void *, f32);
     extern void vec_scale(void *, void *, f32);
     extern void vec_jitter(void *, f32);
-    extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     extern void damage_info_fill(void *, struct Moby *, s32, f32, void *);
     extern s32 coll_line(void *, void *, s32, struct Moby *, void *);
     extern s32 moby_play_sound(s32, s32, struct Moby *);
@@ -507,7 +508,7 @@ void quantum_whip_wave_update(struct Moby *moby) {
     f32 velocity[4] __attribute__((aligned(16)));
     u8 hit[0x30];
     struct QuantumWhipWaveVars *vars = moby->pvar;
-    u8 *particle;
+    struct Particle *particle;
     s32 joint, count, next;
     struct SoundSlot *sound;
 
@@ -534,15 +535,15 @@ void quantum_whip_wave_update(struct Moby *moby) {
                                             (s32)rand_range_signed(2.0f, 3.0f), 127, 127,
                                             rand_range(0.8f, 0.4f) * 210000.0f, 21000.0f, 0.0f, 6);
                 if (particle) {
-                    particle[3] = 0x44;
-                    particle[2] = particle_type_textures[0x35][0];
+                    particle->blend = 0x44;
+                    particle->texture = particle_type_textures[0x35][0];
                 }
                 particle = particle_spawn_sprite(point, velocity, (rand_int(3, 6) * 5 + 2) / 6, 0x7C0030,
                                             (s32)rand_range_signed(2.0f, 3.0f), 48, 48,
                                             rand_range(0.8f, 0.4f) * 210000.0f * 1.35f, 21000.0f, 0.0f, 0);
                 if (particle) {
-                    particle[3] = 0x44;
-                    particle[2] = particle_type_textures[0x35][0];
+                    particle->blend = 0x44;
+                    particle->texture = particle_type_textures[0x35][0];
                 }
                 count--;
             } while (count >= 0);
@@ -594,14 +595,6 @@ typedef struct {
     vu0_q rotations[9];
     u8 vertices[0x10];
 } CuttingWaveTrailVars;
-typedef struct {
-    u8 unk_00[0x10];
-    vu0_q pos;
-    u8 unk_20[0x48];
-    CuttingWaveTrailVars *unk_68;
-    u8 unk_6C[0x84];
-    u8 angles[0x10];
-} CuttingWaveDrawMoby;
 extern s32 frame_counter;
 extern Vec4f cutting_wave_strand_points_tip6[4] __attribute__((section(".sdata")));
 extern Vec4f cutting_wave_strand_points_tip0[4] __attribute__((section(".sdata")));
@@ -620,8 +613,8 @@ extern void whip_strand_draw(void *, s32, s32, s32, s32, f32, f32, s32);
 
 /* Draw callback for the cutting wave: records the moby's place every eighth frame for a ribbon
    trail, then draws two jittered strands from its middle joint to each tip. */
-void cutting_wave_draw(CuttingWaveDrawMoby *moby) {
-    CuttingWaveTrailVars *vars = moby->unk_68;
+void cutting_wave_draw(struct Moby *moby) {
+    CuttingWaveTrailVars *vars = moby->pvar;
     Vec4f tip_a;
     Vec4f middle;
     Vec4f tip_c;
@@ -641,8 +634,8 @@ void cutting_wave_draw(CuttingWaveDrawMoby *moby) {
         }
     }
     jitter = 0.175f;
-    matrix_from_angles_xyz(&((vu0_q *)vars)[vars->unk_24 + 11], moby->angles);
-    ((vu0_q *)vars)[vars->unk_24 + 3] = moby->pos;
+    matrix_from_angles_xyz(&((vu0_q *)vars)[vars->unk_24 + 11], &moby->rotation);
+    ((vu0_q *)vars)[vars->unk_24 + 3] = *(vu0_q *)&moby->position;
     fx_trail(vars->vertices, 2, vars->positions, vars->rotations, vars->unk_24, vars->steps, D_L01_001DF4B4, D_L01_001DF4B8, D_L01_001DF4BC, vars->unk_20);
     core_width = rand_range_l01(0.03f, 0.05f);
     glow_width = rand_range_l01(3.0f, 5.0f);

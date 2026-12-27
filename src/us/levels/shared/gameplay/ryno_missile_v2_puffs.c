@@ -3,6 +3,7 @@
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
 #include "vu0.h"
+#include "structs/particle.h"
 extern void vec_scale_us(void *, void *, f32);
 extern f32 rand_range_us(f32, f32);
 extern void vec_set_length_us(void *, void *, f32);
@@ -39,7 +40,7 @@ void ryno_missile_v2_puffs_us(struct Moby *self, vu0_q *source) {
     extern f32 rand_range_us(f32, f32);
     extern s32 rand_int_us(s32, s32);
     extern s32 random_next_us(void);
-    extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, u32, s32, f32, f32, f32, f32, f32);
+    extern struct Particle *particle_spawn_ember_us(void *, void *, s32, s32, u32, s32, f32, f32, f32, f32, f32);
     vu0_v4 input;
     vu0_v4 velocity;
     vu0_v4 position;
@@ -60,7 +61,7 @@ void ryno_missile_v2_puffs_us(struct Moby *self, vu0_q *source) {
         s32 texture;
         f32 size;
         u32 color;
-        u8 *particle;
+        struct Particle *particle;
         f32 r = rand_range_us(0.2f, 1.0f);
         vec_scale_us(&velocity, &hero_gravity_down_us, -(r * 0.0166666675f));
         life = rand_int_us(20, 40);
@@ -70,8 +71,8 @@ void ryno_missile_v2_puffs_us(struct Moby *self, vu0_q *source) {
         particle = particle_spawn_ember_us(&position, &velocity, (life), texture, color, kind, 21000.0f, size, 1.0f, 0.0f, 1.0f);
         vec_add_ab(&position, &position, &step);
         if (particle) {
-            particle[2] = *(u8 *)(particle_type_textures_us[D_L01_001DF580] + (s32)D_L01_001DF584);
-            particle[3] = texture == 64 ? 0x48 : 0x44;
+            particle->texture = *(u8 *)(particle_type_textures_us[D_L01_001DF580] + (s32)D_L01_001DF584);
+            particle->blend = texture == 64 ? 0x48 : 0x44;
         }
     }
 }

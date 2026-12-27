@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_01.h"
 #include "names/levels/frontbin.h"
@@ -16,6 +17,7 @@
 #include "structs/globals_camera.h"
 #include "structs/effects_types.h"
 #include "structs/globals_weapons.h"
+#include "structs/particle.h"
 
 
 /* `glow_strands_draw`: glow-strand draw, after rac2's DrawAnimatedMeshAndGlowEffect_pal
@@ -263,10 +265,6 @@ typedef struct {
     /* 0xB8 */ s32 parent;
 } GlowStrandsDrawBurst;
 
-typedef struct {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 scale;
-} GlowStrandsDrawDamageRecord;
 
 
 /* Update of the Infecto-Bomb's blob: it falls under gravity, leaves a particle trail and
@@ -287,7 +285,7 @@ void infecto_bomb_update(struct Moby *moby) {
     extern void projectile_curve_update(s32, void *, s32);
     extern void projectile_gravity(void *, void *, f32);
     extern s32 shot_bounce_resolve(CollSweepMove *, s32);
-    extern struct InfectoBurstDamageRecord *moby_damage_record(void *);
+    extern struct DamageRecord *moby_damage_record(void *);
     extern void vec_scale(f32 *, f32 *, f32);
     extern s32 moby_play_sound(s32, s32, void *);
     extern f32 rand_angle(void);
@@ -295,7 +293,7 @@ void infecto_bomb_update(struct Moby *moby) {
     extern s32 rand_int(s32, s32);
     extern f32 fast_cos(f32);
     extern f32 fast_sin(f32);
-    extern u8 *particle_spawn_gas_cloud(void *, u32, u32, f32, f32, s32);
+    extern struct Particle *particle_spawn_gas_cloud(void *, u32, u32, f32, f32, s32);
     extern struct Moby *infecto_burst_spawn(vu0_q *, vu0_q *);
     extern void projectile_curve_release(s32);
     extern void moby_remove(void *);
@@ -346,11 +344,11 @@ void infecto_bomb_update(struct Moby *moby) {
         *(vu0_q *)&vars->unk_20 = sweep.start;
         if (sweep.hit && ((*(u8 **)&((struct Moby *)sweep.hit)->pclass)[0x46] == 5 ||
             (*(u8 **)&((struct Moby *)sweep.hit)->pclass)[0x46] == 9 || (((struct Moby *)sweep.hit)->mode_flags & 0x4000))) {
-            GlowStrandsDrawDamageRecord *damage_record = moby_damage_record(sweep.hit);
+            struct DamageRecord *damage_record = moby_damage_record(sweep.hit);
             gravity_up(sweep.hit + 0x10, &normal);
             point = moby->position;
             if (damage_record) {
-                vec_scale((f32 *)&offset, (f32 *)&normal, damage_record->scale);
+                vec_scale((f32 *)&offset, (f32 *)&normal, damage_record->aim_height);
                 vec_add_ab(&point, &point, &offset);
             }
             vec_scale((f32 *)&normal, (f32 *)&normal, -3.0f);
@@ -420,14 +418,14 @@ void infecto_bomb_particles(struct Moby *moby) {
     extern void vec_scale(f32 *, f32 *, f32);
     extern s32 rand_int(s32, s32);
     extern s32 rand_below(s32);
-    extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     extern void gravity_up(void *, void *);
     extern f32 rand_range(f32, f32);
     extern void vec_set_length(void *, void *, f32);
     extern void particle_spawn_spark(void *, void *, u32, f32, f32);
     vu0_v4 position, velocity, offset, normal;
     s32 i, j, k;
-    u8 *particle;
+    struct Particle *particle;
     for (i = 0; i < 1; i++) {
         rand_direction(&velocity, 0.035f, 0.05f);
         vec_scale(&offset.x, &velocity.x, 10.0f);
@@ -437,8 +435,8 @@ void infecto_bomb_particles(struct Moby *moby) {
         particle = particle_spawn_sprite(&position, &velocity, (rand_int(10, 30) * 5 + 2) / 6, 0x5A182,
                      rand_int(-1, -3), 0x20, 0, 94500.0f, 199500.0f, 0.0096f, 0);
         if (particle) {
-            particle[3] = rand_below(2) ? 0x48 : 0x44;
-            particle[2] = *particle_type_textures[0x5C / 4];
+            particle->blend = rand_below(2) ? 0x48 : 0x44;
+            particle->texture = *particle_type_textures[0x5C / 4];
         }
     }
     for (j = 0; j < 1; j++) {
@@ -448,8 +446,8 @@ void infecto_bomb_particles(struct Moby *moby) {
         particle = particle_spawn_sprite(&position, &velocity, (rand_int(10, 30) * 5 + 2) / 6, 0x5A182,
                      rand_int(-1, -3), 0x20, 0, 73500.0f, 52500.0f, 0.0096f, 0);
         if (particle) {
-            particle[3] = rand_below(2) ? 0x48 : 0x44;
-            particle[2] = *particle_type_textures[0x1A4 / 4];
+            particle->blend = rand_below(2) ? 0x48 : 0x44;
+            particle->texture = *particle_type_textures[0x1A4 / 4];
         }
     }
     for (k = 0; k < 1; k++) {
@@ -459,8 +457,8 @@ void infecto_bomb_particles(struct Moby *moby) {
         particle = particle_spawn_sprite(&position, &velocity, (rand_int(10, 30) * 5 + 2) / 6, 0x5A182,
                      rand_int(-1, -3), 0x20, 0, 73500.0f, 31500.001953125f, 0.0096f, 0);
         if (particle) {
-            particle[3] = rand_below(2) ? 0x48 : 0x44;
-            particle[2] = *particle_type_textures[0x88 / 4];
+            particle->blend = rand_below(2) ? 0x48 : 0x44;
+            particle->texture = *particle_type_textures[0x88 / 4];
         }
     }
     if (rand_below(3) == 0) {
@@ -483,13 +481,13 @@ void infecto_bomb_ground_gas(vu0_v4 *origin) {
     extern s32 rand_int(s32, s32);
     extern f32 fast_cos(f32);
     extern f32 fast_sin(f32 angle);
-    extern u8 *particle_spawn_gas_cloud(void *, u32, u32, f32, f32, s32);
+    extern struct Particle *particle_spawn_gas_cloud(void *, u32, u32, f32, f32, s32);
     extern s32 rand_below(s32);
     vu0_v4 position;
     f32 angle, radius, size, lifetime;
     s32 life;
     s32 i = 0;
-    u8 *particle;
+    struct Particle *particle;
     do {
         i--;
         angle = rand_angle();
@@ -503,7 +501,7 @@ void infecto_bomb_ground_gas(vu0_v4 *origin) {
         vec_add_ba(&position, &position, origin);
         particle = particle_spawn_gas_cloud(&position, 0x5005C162, 0x0005C162, size, lifetime, life);
         if (particle != 0) {
-            particle[3] = rand_below(3) ? 0x48 : 0x44;
+            particle->blend = rand_below(3) ? 0x48 : 0x44;
         }
     } while (i >= 0);
 }
@@ -579,7 +577,7 @@ void infecto_burst_update(struct Moby *obj) {
     extern void vec_set_length(void *, void *, f32);
     extern void infecto_burst_start_fx(struct Moby *obj, f32 *dir1, f32 *dir2);
     extern s32 ball_damage(void *, s32, f32, void *, void *);
-    extern struct InfectoBurstDamageRecord *moby_damage_record(void *);
+    extern struct DamageRecord *moby_damage_record(void *);
     extern s32 moby_is_class_500_to_540(void *);
     extern s32 challenge_kill_bolts(void);
     extern s32 moby_bolt_pct(u8 *, s32, s32);
@@ -592,8 +590,8 @@ void infecto_burst_update(struct Moby *obj) {
     extern s32 rand_below(s32);
     extern u8 *fx_ring_spawn_level(void *, s32, f32, f32);
     extern void moby_set_colour(void *, s32, s32, s32);
-    extern u8 *particle_spawn_bubble(void *, void *, f32, f32, s32);
-    extern u8 *particle_spawn_gas_cloud(void *, u32, u32, f32, f32, s32);
+    extern struct Particle *particle_spawn_bubble(void *, void *, f32, f32, s32);
+    extern struct Particle *particle_spawn_gas_cloud(void *, u32, u32, f32, f32, s32);
     extern f32 fast_cos(f32);
     extern f32 fast_sin(f32);
     extern s32 timer_tick(void *);
@@ -601,7 +599,7 @@ void infecto_burst_update(struct Moby *obj) {
     InfectoBurstStartFxView a, c, b;
     struct InfectoBurstVars *vars = obj->pvar;
     s32 i;
-    u8 *particle;
+    struct Particle *particle;
     switch (obj->state) {
     case 0: {
         s32 n;
@@ -614,7 +612,7 @@ void infecto_burst_update(struct Moby *obj) {
             s32 j;
             for (j = 0; j < n; j++) {
                 struct Moby *t;
-                struct InfectoBurstDamageRecord *damage_record = moby_damage_record(ball_touched_mobys[j]);
+                struct DamageRecord *damage_record = moby_damage_record(ball_touched_mobys[j]);
                 struct Hero *ratchet = &hero;
                 u8 *item_rows = item_weapon_rows;
                 struct ItemXpRecord *xp_table = item_xp;
@@ -630,12 +628,12 @@ void infecto_burst_update(struct Moby *obj) {
                 if (class_id == 0x1886) continue;
                 if (moby_is_class_500_to_540(ball_touched_mobys[j]) != 0) continue;
                 t = (struct Moby *)ball_touched_mobys[j];
-                damage_record->unk_2F = 1;
+                damage_record->infected = 1;
                 {
                     f32 weapon_damage = ((WeaponTableRow *)(item_rows[0x37] * 0xF0 + weapon_table_l01))->gun;
-                    damage_record->unk_38 = (s32)(weapon_damage / damage_record->unk_00 * k600);
+                    damage_record->infection_timer = (s32)(weapon_damage / damage_record->health * k600);
                 }
-                if (damage_record->unk_35 != 0) continue;
+                if (damage_record->infection_ended != 0) continue;
                 class_id = t->oclass;
                 if (class_id == 0x19DF || class_id == 0x19F1 || class_id == 0x1BC5 || class_id == 0x1A18 || class_id == 0x1A1C ||
                     class_id == 0x1A1F || class_id == 0x1A13 || class_id == 0x1666 || class_id == 0x1AFD || class_id == 0x1A0A ||
@@ -694,7 +692,7 @@ void infecto_burst_update(struct Moby *obj) {
             vec_set_length(&c, &c, rand_range(0.004f, 0.012000001f));
             speed = rand_range(0.05f, 0.15f);
             particle = particle_spawn_bubble(&a, &c, speed * 210000.0f, ratchet->pos.z + 1.0f, (s32)0x8810D162);
-            if (particle != 0) particle[3] = rand_below(3) ? 0x48 : 0x44;
+            if (particle != 0) particle->blend = rand_below(3) ? 0x48 : 0x44;
         }
         if (level_custom_gravity == 0 && hero_ground_carry_check() == 0) {
             i = 0;
@@ -709,7 +707,7 @@ void infecto_burst_update(struct Moby *obj) {
                 a.f[2] = 0.0f;
                 vec_add_ba(&a, &a, &obj->position);
                 particle = particle_spawn_gas_cloud(&a, 0x5005D152, 0x5D152, size, life, alpha);
-                if (particle != 0) particle[3] = rand_below(3) ? 0x48 : 0x44;
+                if (particle != 0) particle->blend = rand_below(3) ? 0x48 : 0x44;
                 i--;
             } while (i >= 0);
         }
@@ -768,8 +766,8 @@ void infecto_burst_start_fx(struct Moby *moby, f32 *drift, f32 *up) {
     extern void *clamp_vector_length(void *, void *, f32);
     extern void *infector_blob_spawn(void *, void *, s32);
     extern u8 *infecto_small_blob_spawn(void *, void *, void *);
-    extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
-    extern u8 *particle_spawn_gas_cloud(void *, u32, u32, f32, f32, s32);
+    extern struct Particle *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_gas_cloud(void *, u32, u32, f32, f32, s32);
     extern s32 hero_ground_carry_check(void);
     InfectoBurstStartFxView to_camera, along_up, shot_velocity, shot_position, particle_position, particle_velocity;
     struct InfectoBurstVars *vars = moby->pvar;
@@ -823,7 +821,7 @@ void infecto_burst_start_fx(struct Moby *moby, f32 *drift, f32 *up) {
     yaw = fast_atan2(camera_transform.pos - moby->position.x, camera_transform.y - moby->position.y);
     /* two sprays of 20 particles around the yaw (second with the third asset byte) */
     for (m = 0; m < 20; m++) {
-        u8 *p;
+        struct Particle *p;
         s32 kind = (s32)rand_range_signed(2.0f, 5.0f);
         f32 size, speed, ang, h, vz;
         particle_position.f[0] = moby->position.x + rand_range_signed(0.0f, 0.1f);
@@ -841,10 +839,10 @@ void infecto_burst_start_fx(struct Moby *moby, f32 *drift, f32 *up) {
         particle_velocity.f[2] = vz;
         p = particle_spawn_sprite(&particle_position, &particle_velocity, (rand_int(30, 50) * 5 + 2) / 6, 0x6C182, kind, 0x30, 0x30, size * 210000.0f,
                 (size * 0.1f) * 210000.0f, 0.006400000303983688f, 0);
-        if (p != 0) p[2] = *particle_type_textures[0x1A4 / 4];
+        if (p != 0) p->texture = *particle_type_textures[0x1A4 / 4];
     }
     for (j = 0; j < 20; j++) {
-        u8 *p;
+        struct Particle *p;
         s32 kind = (s32)rand_range_signed(2.0f, 5.0f);
         f32 size, speed, ang, h, vz;
         particle_position.f[0] = moby->position.x + rand_range_signed(0.0f, 0.1f);
@@ -862,11 +860,11 @@ void infecto_burst_start_fx(struct Moby *moby, f32 *drift, f32 *up) {
         particle_velocity.f[2] = vz;
         p = particle_spawn_sprite(&particle_position, &particle_velocity, (rand_int(30, 50) * 5 + 2) / 6, 0x6C182, kind, 0x30, 0x30, size * 210000.0f,
                 (size * 0.05f) * 210000.0f, 0.006400000303983688f, 0);
-        if (p != 0) p[2] = *particle_type_textures[0x88 / 4];
+        if (p != 0) p->texture = *particle_type_textures[0x88 / 4];
     }
     if (level_custom_gravity == 0 && hero_ground_carry_check() == 0) {
         for (i = 0; i < 5; i++) {
-            u8 *p;
+            struct Particle *p;
             f32 angle = rand_angle();
             f32 radius = rand_range(0.5f, 2.75f);
             f32 size = rand_range(0.0f, 1.5f);
@@ -877,7 +875,7 @@ void infecto_burst_start_fx(struct Moby *moby, f32 *drift, f32 *up) {
             particle_position.f[2] = 0.0f;
             vec_add_ab(&particle_position, &particle_position, &moby->position);
             p = particle_spawn_gas_cloud(&particle_position, 0x5005D152, 0x5D152, size, life, alpha);
-            if (p != 0) p[3] = rand_below(3) ? 0x48 : 0x44;
+            if (p != 0) p->blend = rand_below(3) ? 0x48 : 0x44;
         }
     }
 }
@@ -905,7 +903,7 @@ void weapon_upgrade_fx_update(struct Moby *moby) {
     extern void weapon_upgrade_fx_strand_spawn(struct Moby *);
     extern void weapon_upgrade_fx_sparks_spawn(struct Moby *);
     extern s32 rand_int(s32, s32);
-    extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     extern void light_remove(s32);
     extern void weapon_upgrade_fx_strands_update(struct Moby *);
     extern void weapon_upgrade_fx_glows_update(struct Moby *);
@@ -929,7 +927,7 @@ void weapon_upgrade_fx_update(struct Moby *moby) {
         s32 colour, i;
         s32 weapon_type;
         s32 sixth;
-        u8 *particle;
+        struct Particle *particle;
         if ((vars->timer & 7) == 0) weapon_upgrade_fx_strand_spawn(moby);
         timer_tick(&vars->timer);
         weapon_upgrade_fx_sparks_spawn(moby);
@@ -948,7 +946,7 @@ void weapon_upgrade_fx_update(struct Moby *moby) {
             particle = particle_spawn_sprite(point, zero_vector, life, colour, rand_int(-1, -3), 0x30, 0, 31500.001953125f, 157500.0f, -0.0004000000189989805f, 0);
             if (particle) {
                 s32 index = rand_int(0, 3);
-                particle[2] = ((WeaponUpgradeFxUpdateParticleTypeTextures *)particle_type_textures)->table[index];
+                particle->texture = ((WeaponUpgradeFxUpdateParticleTypeTextures *)particle_type_textures)->table[index];
             }
             i--;
         } while (i >= 0);

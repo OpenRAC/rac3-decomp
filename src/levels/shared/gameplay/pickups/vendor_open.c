@@ -224,13 +224,13 @@ void vendor_open(s32 kind_or_moby) {
             *(vu0_q *)&vec = *(vu0_q *)vendor_camera_offset;
         }
         vec.z = -vec.z;
-        vec_add_ab(((u8 *)kind_or_moby) + 0x10, &camera_position, &vec);
+        vec_add_ab(&((struct Moby *) kind_or_moby)->position, &camera_position, &vec);
         qzero(((u8 *)kind_or_moby) + 0xF0);
         ((struct Moby *)kind_or_moby)->rotation.z = 3.1415927f;
         moby_update_bounds(((u8 *)kind_or_moby));
         vendor_screen.unk_60 = 1;
         vendor_screen.unk_744 = 0;
-        ((u8 *)kind_or_moby)[0x20] = 3;
+        ((struct Moby *) kind_or_moby)->state = 3;
         switch (sel) {
         case 0:
             vendor_screen.unk_744 = 0;

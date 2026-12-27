@@ -6,6 +6,7 @@
 #include "structs/moby.h"
 #include "vu0.h"
 #include "structs/weapon.h"
+#include "structs/particle.h"
 
 extern u8 item_weapon_rows_us[];
 extern struct WeaponRow weapon_table_l01_us[];
@@ -30,7 +31,7 @@ void infector_throw_spray_us(struct Moby *moby, vu0_v4 *pos, vu0_v4 *vel) {
     extern void func_L01_00368E20_00368FE8(vu0_v4 *pos);
     extern void vec_rotate_axis_us(void *, void *, void *, f32);
     extern s32 rand_below_us(s32);
-    extern u8 *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     extern void particle_spawn_spark_us(void *, void *, s32, f32, f32);
     vu0_v4 a;
     vu0_v4 b;
@@ -40,7 +41,7 @@ void infector_throw_spray_us(struct Moby *moby, vu0_v4 *pos, vu0_v4 *vel) {
     s32 j;
     s32 n;
     s32 m;
-    u8 *p;
+    struct Particle *p;
     vu0_v4 *pd;
     vu0_v4 *pc;
     vu0_v4 *pb;
@@ -71,8 +72,8 @@ void infector_throw_spray_us(struct Moby *moby, vu0_v4 *pos, vu0_v4 *vel) {
             life = rand_int_us(30, 50);
             p = particle_spawn_sprite_us(pos, vel, life, 0x5A182, rand_int_us(1, 4), 0x30, 0, 63000.004f, 42000.0f, 0.001388888923f, 0);
             if (p != 0) {
-                p[3] = rand_below_us(2) ? 0x48 : 0x44;
-                p[2] = *D_L01_00221118_00369E28[105];
+                p->blend = rand_below_us(2) ? 0x48 : 0x44;
+                p->texture = *D_L01_00221118_00369E28[105];
             }
         }
         for (i = 0; i < n; i++) {
@@ -84,8 +85,8 @@ void infector_throw_spray_us(struct Moby *moby, vu0_v4 *pos, vu0_v4 *vel) {
             /* BUG: the limits are the wrong way round, so this is always -1, here and below. */
             p = particle_spawn_sprite_us(pos, vel, life, 0x5A182, rand_int_us(-1, -3), 0x20, 0, 84000.0f, 168000.0f, 0.001388888923f, 0);
             if (p != 0) {
-                p[3] = rand_below_us(2) ? 0x48 : 0x44;
-                p[2] = *D_L01_00221118_00369E28[23];
+                p->blend = rand_below_us(2) ? 0x48 : 0x44;
+                p->texture = *D_L01_00221118_00369E28[23];
             }
         }
         for (i = 0; i < m + 4; i++) {
@@ -94,8 +95,8 @@ void infector_throw_spray_us(struct Moby *moby, vu0_v4 *pos, vu0_v4 *vel) {
             vec_set_length_us(vel, vel, rand_range_us(0.2f, 0.6f));
             p = particle_spawn_sprite_us(pos, vel, rand_int_us(30, 50), 0x5A182, -1, 0x30, 0, 63000.004f, 21000.0f, 0.001111111138f, 0);
             if (p != 0) {
-                p[3] = rand_below_us(2) ? 0x48 : 0x44;
-                p[2] = *D_L01_00221118_00369E28[34];
+                p->blend = rand_below_us(2) ? 0x48 : 0x44;
+                p->texture = *D_L01_00221118_00369E28[34];
             }
             vec_set_length_us(vel, vel, rand_range_us(0.25f, 0.5f));
         }
@@ -116,8 +117,8 @@ void infector_throw_spray_us(struct Moby *moby, vu0_v4 *pos, vu0_v4 *vel) {
             life = rand_int_us(30, 50);
             p = particle_spawn_sprite_us(pos, vel, life, 0x5A182, rand_int_us(1, 4), 0x30, 0, 63000.004f, 42000.0f, 0.0002777777845f, 0);
             if (p != 0) {
-                p[3] = rand_below_us(2) ? 0x48 : 0x44;
-                p[2] = *D_L01_00221118_00369E28[105];
+                p->blend = rand_below_us(2) ? 0x48 : 0x44;
+                p->texture = *D_L01_00221118_00369E28[105];
             }
         }
         for (i = 0; i < m + 4; i++) {
@@ -128,8 +129,8 @@ void infector_throw_spray_us(struct Moby *moby, vu0_v4 *pos, vu0_v4 *vel) {
             life = rand_int_us(20, 40);
             p = particle_spawn_sprite_us(pos, vel, life, 0x5A182, rand_int_us(-1, -3), 0x20, 0, 84000.0f, 168000.0f, 0.0f, 0);
             if (p != 0) {
-                p[3] = rand_below_us(2) ? 0x48 : 0x44;
-                p[2] = *D_L01_00221118_00369E28[23];
+                p->blend = rand_below_us(2) ? 0x48 : 0x44;
+                p->texture = *D_L01_00221118_00369E28[23];
             }
         }
         for (i = 0; i < m; i++) {
@@ -138,8 +139,8 @@ void infector_throw_spray_us(struct Moby *moby, vu0_v4 *pos, vu0_v4 *vel) {
             vec_set_length_us(vel, vel, rand_range_us(0.1f, 0.5f));
             p = particle_spawn_sprite_us(pos, vel, rand_int_us(20, 40), 0x5A182, -1, 0x30, 0, 63000.004f, 21000.0f, 0.0f, 0);
             if (p != 0) {
-                p[3] = rand_below_us(2) ? 0x48 : 0x44;
-                p[2] = *D_L01_00221118_00369E28[34];
+                p->blend = rand_below_us(2) ? 0x48 : 0x44;
+                p->texture = *D_L01_00221118_00369E28[34];
             }
             vec_set_length_us(vel, vel, rand_range_us(0.25f, 0.5f));
         }

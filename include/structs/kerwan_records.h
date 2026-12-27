@@ -69,6 +69,8 @@ struct KerwanCinematicArcsArc {
     /* 0x24 */ s32 unk_24;
     /* 0x28 */ s32 unk_28;
     /* 0x2C */ s32 unk_2C;
+    /* 0x30 */ u8 unk_30[0x80];
+    /* 0xB0 */ u8 unk_B0[0x10];
 };
 
 /* Used by kerwan_breakable_parts_update. */

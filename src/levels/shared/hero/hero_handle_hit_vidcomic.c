@@ -120,7 +120,7 @@ s32 hero_handle_hit_vidcomic(s32 react) {
                  hero.look_cam_mode == 2) && !(record->flags & 8)) {
                 other = damage_queue_get(hero.body_moby, 1, 0);
                 if (other != 0) {
-                    hero_damage(other->scale);
+                    hero_damage(((struct MobyHit *)other)->damage);
                 }
                 if (hero.health == 0) {
                     hero_change_state_vidcomic(0x16, 1);
@@ -160,7 +160,7 @@ s32 hero_handle_hit_vidcomic(s32 react) {
             if (record->flags & 0x100000) {
                 other = damage_queue_get(hero.body_moby, 0x100001, 0);
                 if (other != 0) {
-                    hero_damage(other->scale);
+                    hero_damage(((struct MobyHit *)other)->damage);
                 } else {
                     hero_damage(1);
                 }
@@ -191,7 +191,7 @@ s32 hero_handle_hit_vidcomic(s32 react) {
         }
         other = damage_queue_get(hero.body_moby, 1, 0);
         if (other != 0) {
-            hero_damage(other->scale);
+            hero_damage(((struct MobyHit *)other)->damage);
         } else {
             hero_damage(1);
         }

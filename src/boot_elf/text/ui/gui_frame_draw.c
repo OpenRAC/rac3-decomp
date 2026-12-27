@@ -180,7 +180,7 @@ void frame_widget_get_bounds(struct GuiTextBoxElement *element, f32 *parent_rect
 /* localdecomp:start func_003EF438 */
 /* Calls the callback stored, if there is one, with arg. Returns 0. */
 s32 frame_widget_update(void *element, s32 arg) {
-    void (*callback_fn)(s32) = *(void (**)(s32))((u8 *)element + 0x2C);
+    void (*callback_fn)(s32) = (void (*)(s32)) ((struct GuiFrameElement *) element)->unk_2C;
     if (callback_fn != 0) {
         callback_fn(arg);
     }
@@ -225,11 +225,11 @@ void *image_widget_construct(struct GuiSpriteElement *element)
   element->height = 0.5f;
   image_widget_set_image(element, 0);
   new_var = &element;
-  *((s8 *) (((u8 *) (*new_var)) + 0x4C)) = 0xA;
-  *((s16 *) (((u8 *) (*new_var)) + 0x4A)) = 0;
-  *((s32 *) (((u8 *) (*new_var)) + 0x34)) = 0;
-  *((s8 *) (((u8 *) (*new_var)) + 0x4E)) = 0;
-  *((s8 *) (((u8 *) (*new_var)) + 0x4D)) = 0;
+  ((struct GuiSpriteElement *) (*new_var))->fade_frames = 0xA;
+  ((struct GuiSpriteElement *) (*new_var))->unk_4A = 0;
+  ((struct GuiSpriteElement *) (*new_var))->on_update = 0;
+  ((struct GuiSpriteElement *) (*new_var))->fade_state = 0;
+  ((struct GuiSpriteElement *) (*new_var))->fade_step = 0;
   return *new_var;
 }
 /* localdecomp:end func_003EF4C8 */

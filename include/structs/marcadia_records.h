@@ -28,22 +28,6 @@ struct BeamFollowerRecord {
     /* 0x300 */ s32 unk_300;
 };
 
-/* Used by beam_follower_init_us. */
-struct BeamFollowerRecord2 {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 unk_10;
-    /* 0x20 */ u8 unk_20[0x10];
-    /* 0x30 */ u8 unk_30;
-    /* 0x31 */ u8 unk_31[1];
-    /* 0x32 */ u16 unk_32;
-    /* 0x34 */ u16 unk_34;
-    /* 0x36 */ u8 unk_36[0x7a];
-    /* 0xB0 */ u8 unk_B0;
-    /* 0xB1 */ u8 unk_B1[0xf];
-    /* 0xC0 */ u8 unk_C0[0x30];
-    /* 0xF0 */ vu0_v4 pos;
-};
-
 /* Used by galactic_ranger_solo_copy_settings. */
 struct GalacticRangerSoloRecord {
     /* 0x00 */ s32 unk_00;
@@ -85,16 +69,6 @@ struct GalacticRangerSoloTorso {
     /* 0x31 */ u8 unk_31;
     /* 0x32 */ u8 unk_32[6];
     /* 0x38 */ long light;
-};
-
-/* Used by galactic_ranger_solo_take_damage. */
-struct GalacticRangerSoloQueuedHit {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 length;
-    /* 0x20 */ void *unk_20;
-    /* 0x24 */ u8 unk_24[8];
-    /* 0x2C */ f32 raw_damage;
-    /* 0x30 */ s32 unk_30;
 };
 
 /* Used by galactic_ranger_solo_take_damage. */
@@ -151,6 +125,8 @@ struct LightBridgeSegment {
     /* 0x42 */ u8 unk_42;
     /* 0x43 */ u8 unk_43[0x25];
     /* 0x68 */ void *pvars;
+    /* 0x6C */ u8 unk_6C[0x54];
+    /* 0xC0 */ vu0_v4 unk_C0;
 };
 
 /* Used by light_bridge_segment_index. */
@@ -177,13 +153,6 @@ struct LaserL04BeamTraceHitPvars {
     /* 0x12C */ void *unk_12C;
     /* 0x130 */ u8 unk_130[0xc];
     /* 0x13C */ s32 unk_13C;
-};
-
-/* Used by laser_l04_beam_trace. */
-struct LaserL04BeamTraceRecord {
-    /* 0x00 */ u8 unk_00[0x18];
-    /* 0x18 */ void *unk_18;
-    /* 0x1C */ s16 unk_1C;
 };
 
 /* Used by light_bridge_draw. */

@@ -6,6 +6,7 @@
 #include "vu0.h"
 #include "structs/shared_vehicles_records.h"
 #include "structs/vehicles_types.h"
+#include "structs/enemy.h"
 
 /*
  * NTSC-U version of `hover_vehicle_auto_turret_update` in
@@ -58,7 +59,8 @@ void hover_vehicle_auto_turret_update_us(struct Moby *m) {
     vu0_v4 *po;
     struct HoverVehicleAutoTurretVars *p = m->pvar;
     u8 *a, *b;
-    f32 *extra, *extra2;
+    struct DamageRecord *extra;
+    f32 *extra2;
     f32 yaw, speed, accel, limit, shot, turn, da, db;
 
     if (p->unk_758 == -1) {
@@ -102,7 +104,7 @@ void hover_vehicle_auto_turret_update_us(struct Moby *m) {
         vec_sub_ab(&temp, o + 0x10, &m->position);
         extra = moby_damage_record_us(p->unk_75C);
         if (extra != 0) {
-            temp.z += extra[4];
+            temp.z += extra->aim_height;
         }
         yaw = vec3_scale_in_place_us(temp.x, temp.y);
         if (vec_length_us(&temp) > 30.0f) {

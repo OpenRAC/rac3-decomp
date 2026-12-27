@@ -14,14 +14,14 @@ extern s32 moby_play_sound_us(s32, s32, void *);
 extern f32 hero_position_us[];
 extern void moby_colour_pulse_update_us(void *, void *);
 extern s32 timer_tick_short_us(void *);
-extern s32 damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern void func_003BF4F8(void *, void *);
 /* Takes a pending hit on the destructible: ignores attackers of class 0xABC and 0x1A17 and hits
    while the object is 10 units or more above the hero, subtracts the damage, flashes it and moves
    it to state 2 when health runs out. */
 void destructible_take_damage_us(struct Moby *a0) {
     struct DestructibleVars *q;
-    struct DestructibleTakeDamageHit *hit;
+    struct MobyHit *hit;
     struct Moby *o;
     if (a0->state == 0) {
         return;
@@ -31,7 +31,7 @@ void destructible_take_damage_us(struct Moby *a0) {
     if (timer_tick_short_us(&q->timer) != 0 && a0->position.z - hero_position_us[2] < 10.0f) {
         hit = damage_queue_get(a0, 0x30000, 0);
         if (hit != 0 && (o = hit->attacker) != 0 && o->oclass != 0xABC && o->oclass != 0x1A17) {
-            f32 dmg = hit->unk_2C;
+            f32 dmg = hit->damage;
             q->timer = 10;
             q->pulse.to[0] = 0xFF;
             q->health_8A -= (s32)dmg;

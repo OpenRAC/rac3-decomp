@@ -51,7 +51,7 @@ extern void walker_set_params(struct Moby *m, f32 a, f32 b, f32 c, f32 d);
 extern void moby_set_state(struct Moby *m, s32 state, s32 a2);
 extern u8 *func_L01_0032FE90_0040AB18(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                              s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern u8 *guber_find_player(u32);
+extern struct MpHero *guber_find_player(u32);
 extern s32 moby_guber_kind(struct Moby *m);
 extern void moby_guber_take_ownership_us(struct Moby *m, s32 a1);
 extern void moby_guber_give_away(struct Moby *m, s32 a1, s32 a2);
@@ -70,10 +70,6 @@ typedef struct {
     /* 0xB8 */ u8 *unk_B8;
 } RangerNetMessagesData;
 
-typedef struct {
-    /* 0x0000 */ u8 pad_00[0x1A11];
-    /* 0x1A11 */ u8 unk_1A11;
-} RangerNetMessagesHero;
 
 
 /* whether a message type belongs to an ownership hand-over (4 asks the owner, 5 names the new one) */
@@ -226,10 +222,10 @@ void ranger_net_messages_us(s32 uid, struct Moby *m) {
             return;
         }
         if ((u32)v->player_uid >> 28 == mp_network_state_us.client) {
-            RangerNetMessagesHero *hero = guber_find_player(v->player_uid);
+            struct MpHero *hero = guber_find_player(v->player_uid);
 
             if (hero != 0) {
-                hero->unk_1A11 = 0;
+                hero->pickup_instant = 0;
             }
         }
         if (v->uid == -1) {

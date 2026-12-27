@@ -32,7 +32,7 @@ void mp_emit_startup_sprite(void) {
     *(unsigned long *)&vertices->unk_10 = 0x8FE86FF8UL;
     *(unsigned long *)&vertices->unk_18 = 0x8FE88FF8UL;
     }
-    mp_packet_cursor = (u8 *)mp_packet_cursor_0027B100 + 32;
+    mp_packet_cursor = mp_packet_cursor_0027B100->mp_packet_cursor;
 }
 /* localdecomp:end mp_emit_startup_sprite */
 /* localdecomp:start mp_front_end_loop */

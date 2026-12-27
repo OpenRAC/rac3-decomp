@@ -12,13 +12,15 @@
 #include "structs/hero.h"
 #include "structs/weapon.h"
 #include "structs/gameplay_types.h"
+#include "structs/particle.h"
+#include "structs/enemy.h"
 
 /*
  * NTSC-U version of `infector_blob_update` in src/levels/shared/gameplay/gravity_turns_check.c:
  * the sweep uses the bounce factor directly. Gravity and particle steps use the 60 Hz timestep.
  */
 /* localdecomp:start func_L01_003DE4F0 */
-extern u8 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern s32 level_current_us;
 extern struct WeaponRow weapon_table_l01_us[];
 extern s32 player_bolts_us[];
@@ -59,10 +61,6 @@ extern u8 moby_kill_counts_us[];
 
 extern struct Hero D_001A4BE0_003DE4F0;
 
-typedef struct {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10;
-} InfectorBlobUpdateState;
 
 
 static __inline__ s32 scale_003DE4F0(s32 n) {
@@ -217,14 +215,14 @@ void infector_blob_update_us(struct Moby *m) {
     extern f32 fast_sin_us(f32);
     extern s32 moby_play_sound_us(s32, s32, void *);
     extern s32 ball_damage_pushed(void *, void *, s32, f32, f32, f32, s32, s32, s32);
-    extern u8 *particle_spawn_gas_cloud(void *, u32, u32, f32, f32, s32);
+    extern struct Particle *particle_spawn_gas_cloud(void *, u32, u32, f32, f32, s32);
     extern u8 *fx_ring_spawn_level(void *, s32, f32, f32);
     extern void moby_set_colour(void *, s32, s32, s32);
-    extern u8 *particle_spawn_bubble_us(void *, void *, s32, f32, f32);
+    extern struct Particle *particle_spawn_bubble_us(void *, void *, s32, f32, f32);
     extern void particle_spawn_spark_us(void *, void *, s32, f32, f32);
     extern void moby_remove_us(void *);
     extern void blob_shadow_add(void *, f32);
-    extern u8 *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+    extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
     extern s32 sphere_frustum_classify_us(void *, f32);
     extern void infector_blob_particles_us(void *);
     extern s32 coll_line_us(void *, void *, s32, void *, s32);
@@ -242,7 +240,7 @@ void infector_blob_update_us(struct Moby *m) {
     struct ClassL01_003de4f0Vars *v = m->pvar;
     s32 hits, kind, i, kill;
     f32 radius, factor;
-    u8 *p;
+    struct Particle *p;
 
     gravity_direction_us(&m->position, &up, 1);
     if (hero_ground_carry_check() != 0) {
@@ -286,7 +284,7 @@ void infector_blob_update_us(struct Moby *m) {
             s32 n, i, best;
             f32 d, dist, bestd, len;
             struct Moby *o;
-            struct InfectorBlobRecord *q;
+            struct DamageRecord *q;
             n = ball_damage_us(&m->position, 1, 5.0f, D_001A4BE0_003DE4F0.body_moby, 0);
             if (n != 0) {
                 best = -1;
@@ -297,11 +295,11 @@ void infector_blob_update_us(struct Moby *m) {
                     if (moby_is_class_500_to_540_us(o) != 0) continue;
                     q = moby_damage_record_us(o);
                     if (q == 0) continue;
-                    if (q->unk_00 <= 0.0f) continue;
+                    if (q->health <= 0.0f) continue;
                     if (o == 0) continue;
                     if (o->pclass == 0) continue;
                     if (o->pclass->kind != 5) continue;
-                    if (q->unk_2F == 1) continue;
+                    if (q->infected == 1) continue;
                     dist = vec_distance_us(&o->position, &m->position);
                     if (dist < bestd) {
                         bestd = dist;
@@ -310,13 +308,13 @@ void infector_blob_update_us(struct Moby *m) {
                 }
                 if (best >= 0) {
                     struct Moby *target = ball_touched_mobys_us[best];
-                    InfectorBlobUpdateState *state = moby_damage_record_us(target);
+                    struct DamageRecord *state = moby_damage_record_us(target);
                     v90 = target->position;
                     if (level_custom_gravity_us != 0) {
-                        vec_scale_us(&vA0, &target->matrix[2], state->unk_10);
+                        vec_scale_us(&vA0, &target->matrix[2], state->aim_height);
                         vec_add_ab(&v90, &v90, &vA0);
                     } else {
-                        v90.z += state->unk_10;
+                        v90.z += state->aim_height;
                     }
                     vec_scale_us(&vA0, &up, vec3_dot_us(&up, v));
                     vec_sub_ab(&vB0, v, &vA0);
@@ -359,7 +357,7 @@ void infector_blob_update_us(struct Moby *m) {
         {
             s32 n, i;
             struct Moby *o;
-            struct InfectorBlobRecord *q;
+            struct DamageRecord *q;
             ((Hit *)&v90)->owner = m;
             ((Hit *)&v90)->flags = 0x1030000;
             ((Hit *)&v90)->scale = 1.0f;
@@ -377,12 +375,12 @@ void infector_blob_update_us(struct Moby *m) {
                 q = moby_damage_record_us(o);
                 if (moby_is_class_500_to_540_us(o) == 0) {
                     if (q == 0) continue;
-                    if (!(0.0f < q->unk_00)) continue;
-                    if (q->unk_06 != 0) continue;
+                    if (!(0.0f < q->health)) continue;
+                    if (q->hit_delay != 0) continue;
                 }
                 if (o->oclass == 0x189B || o->oclass == 0x1BC3) continue;
                 if (o->oclass == 0x1D86) continue;
-                if (q->unk_00 <= 2.0f && q->unk_2F == 0 && ball_touched_mobys_us[i] != 0 &&
+                if (q->health <= 2.0f && q->infected == 0 && ball_touched_mobys_us[i] != 0 &&
                     ((struct Moby *)ball_touched_mobys_us[i])->pclass != 0 && (*(u8 **)&((struct Moby *)ball_touched_mobys_us[i])->pclass)[0x46] == 5 &&
                     moby_is_class_500_to_540_us(ball_touched_mobys_us[i]) == 0) {
                     mark_003DE4F0(q, 0x37);
@@ -400,14 +398,14 @@ void infector_blob_update_us(struct Moby *m) {
         if (kill != 0) {
             s32 n, i, j, k;
             struct Moby *o;
-            struct InfectorBlobRecord *q;
-            u8 *p;
+            struct DamageRecord *q;
+            struct Particle *p;
             moby_play_sound_us(1, 0, m);
             n = ball_damage_us(&m->position, 0, 1.0f, m, 0);
             for (i = 0; i < n; i++) {
                 q = moby_damage_record_us(ball_touched_mobys_us[i]);
                 if (q == 0) continue;
-                if (q->unk_2F != 0) continue;
+                if (q->infected != 0) continue;
                 if (ball_touched_mobys_us[i] == 0) continue;
                 if (((struct Moby *)ball_touched_mobys_us[i])->pclass == 0) continue;
                 if ((*(u8 **)&((struct Moby *)ball_touched_mobys_us[i])->pclass)[0x46] != 5) continue;
@@ -439,7 +437,7 @@ void infector_blob_update_us(struct Moby *m) {
                 moby_set_colour(p, 0x52, 0xD1, 5);
             }
             for (k = 0; k < 1; k++) {
-                u8 *p;
+                struct Particle *p;
                 gravity_up(&m->position, &vC0);
                 vec_set_length_us(&vC0, &vC0, -1.0f);
                 vec_add_ba(&vC0, &m->position, &vC0);
@@ -452,7 +450,7 @@ void infector_blob_update_us(struct Moby *m) {
                 p = particle_spawn_bubble_us(&vC0, &vD0, 0x8810D162, rand_range_us(0.05f, 0.15f) * 210000.0f,
                                       D_001A4BE0_003DE4F0.pos.z + 1.0f);
                 if (p != 0) {
-                    p[3] = 0x44;
+                    p->blend = 0x44;
                 }
             }
             if (rand_below_us(3) == 0) {
@@ -462,7 +460,7 @@ void infector_blob_update_us(struct Moby *m) {
             }
             if (level_custom_gravity_us == 0 && hero_ground_carry_check() == 0) {
                 for (j = 0; j < 1; j++) {
-                    u8 *p;
+                    struct Particle *p;
                     f32 a = rand_angle_us();
                     f32 r = rand_range_us(0.0f, 2.5f);
                     f32 b = rand_range_us(0.0f, 1.5f);
@@ -474,7 +472,7 @@ void infector_blob_update_us(struct Moby *m) {
                     vec_add_ba(&vC0, &vC0, &m->position);
                     p = particle_spawn_gas_cloud(&vC0, 0x5005D152, 0x5D152, b, c, life);
                     if (p != 0) {
-                        p[3] = rand_below_us(3) != 0 ? 0x48 : 0x44;
+                        p->blend = rand_below_us(3) != 0 ? 0x48 : 0x44;
                     }
                 }
             }
@@ -499,8 +497,8 @@ void infector_blob_update_us(struct Moby *m) {
         p = particle_spawn_sprite_us(&old, &ext, rand_int_us(10, 15), 0x5A182, 1, 0x4F, 0, 0,
                               58800.0f, 27299.998f, 0.0f);
         if (p != 0) {
-            p[3] = rand_below_us(2) != 0 ? 0x44 : 0x48;
-            p[2] = *particle_type_textures_us[0x1A4 / 4];
+            p->blend = rand_below_us(2) != 0 ? 0x44 : 0x48;
+            p->texture = *particle_type_textures_us[0x1A4 / 4];
         }
     }
     old = m->position;

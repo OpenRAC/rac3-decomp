@@ -9,6 +9,7 @@
 #include "structs/shared_gameplay_records.h"
 #include "structs/weapon.h"
 #include "structs/gameplay_types.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L05_00369D58 */
 
@@ -22,7 +23,7 @@ extern void arc_burst_draw(u8 *);
 extern s32 timer_tick_us(void *);
 extern void arc_burst_spawn_effects_us(struct Moby *);
 extern s32 ball_damage_us(void *, s32, void *, s32, f32);
-extern u8 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern void gravity_up(void *, void *);
 extern void vec_set_length_us(void *, void *, f32);
 extern void arc_add_us(struct Moby *, u8 *, s32);
@@ -59,7 +60,7 @@ void arc_burst_update_us(struct Moby *o) {
         if (n != 0 && weapon_table_daxx_us[item_weapon_rows_us[0x3F]].level != 0 && n > 0) {
             ps = coll_query_moby_list_daxx_us;
             for (i = n; i != 0; i--, ps++) {
-                ArcBurstUpdateDataView *t = moby_damage_record_us(*ps);
+                struct DamageRecord *t = moby_damage_record_us(*ps);
                 if (t == 0) {
                     continue;
                 }
@@ -70,7 +71,7 @@ void arc_burst_update_us(struct Moby *o) {
                     continue;
                 }
                 gravity_up(&o->position, &c);
-                vec_set_length_us(&c, &c, t->unk_10);
+                vec_set_length_us(&c, &c, t->aim_height);
                 vec_add_ba(&a, *ps + 0x10, &c);
                 arc_add_us(o, (u8 *)&a, 5);
                 if (p->timer == 0x1D) {

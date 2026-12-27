@@ -7,6 +7,7 @@
 #include "structs/moby.h"
 #include "structs/thran_asteroid_belt_records.h"
 #include "structs/enemies_types.h"
+#include "structs/enemy.h"
 
 typedef struct {
     /* 0x00 */ char p[0x10];
@@ -59,7 +60,7 @@ extern void launched_enemy_hits_and_target(void *);
 extern void moby_set_state(void *, s32, s32);
 extern void launched_enemy_wake_group(u8 *);
 extern s32 moby_substate_entered(void *);
-extern u8 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern s32 moby_state_entered(void *);
 extern void moby_sounds_stop(void *, s32);
 extern void moby_anim_blend_us(void *, s32, s32, s32);
@@ -139,9 +140,9 @@ void launched_enemy_update_us(struct Moby *obj) {
             if (p->has_target == 0)
                 moby_set_state(obj, 8, 5);
             if (p->target != 0) {
-                struct LaunchedEnemyRecord2 *q = (struct LaunchedEnemyRecord2 *)moby_damage_record_us(p->target);
+                struct DamageRecord *q = moby_damage_record_us(p->target);
                 if (q != 0)
-                    q->unk_31 = 0xFF;
+                    q->unk_31[0] = 0xFF;
             }
             break;
         case 7:

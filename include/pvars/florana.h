@@ -192,12 +192,8 @@ struct FloranaVentVars {
     /* 0x08 */ s16 unk_08;
     /* 0x0A */ u8 unk_0A[1];
     /* 0x0B */ u8 unk_0B;
-};
-
-/* Used by hero_update_state_florana. */
-struct HeroUpdateStateFloranaVars {
-    /* 0x00 */ u8 unk_00[0x34];
-    /* 0x34 */ s32 unk_34;
+    /* 0x0C */ u8 unk_0C[0x4];
+    /* 0x10 */ u8 unk_10[0x10];
 };
 
 /* Used by swamp_monster_init, swamp_monster_post_update and swamp_monster_upkeep. */

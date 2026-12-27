@@ -26,11 +26,6 @@ void set_crt_mode_syscall(int inter, int omode, int ffmode);
 short sceGszbufaddr(short psm, short w, short h);
 extern void mask_interrupt_boot(int n);
 extern void remove_intc_handler_syscall(int n, int id);
-typedef struct {
-    u8 data[0x58];
-    s32 frame;
-    u8 pad5C[0x80 - 0x5C];
-} Pd_12F2A0;
 extern u8 pad_rpc_clients[];
 
 /* localdecomp:start func_0012FCE8 */

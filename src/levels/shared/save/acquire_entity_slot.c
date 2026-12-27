@@ -5,6 +5,7 @@
 #include "pvars/shared_save.h"
 #include "structs/moby.h"
 #include "structs/save_types.h"
+#include "structs/enemy.h"
 
 
 /* localdecomp:start func_L01_004572B0 */
@@ -145,10 +146,10 @@ extern void vec_set_length(void *, void *, f32);
 void aim_at_target(struct Moby *target, struct AimAtTargetVars *from, vu0_v4 *out, f32 speed) {
     vu0_v4 aim_point;
     vu0_v4 t;
-    TargetDamageRecord *record = moby_damage_record(target);
+    struct DamageRecord *record = moby_damage_record(target);
 
     if (record != 0) {
-        vec_scale(&t, &target->matrix[2], record->scale);
+        vec_scale(&t, &target->matrix[2], record->aim_height);
         vec_add_ab(&aim_point, &target->position, &t);
     } else {
         aim_point = target->position;

@@ -90,7 +90,7 @@ struct MpKeyboardScreen *mp_keyboard_init(struct MpKeyboardScreen *screen)
     screen->page = 0;
     screen->pages = 0;
     screen->unk_60 = mp_keyboard_methods;
-    screen->unk_2A4 = (u8 *)screen + 0x3C0;
+    screen->unk_2A4 = screen->unk_3C0;
 
     A_init_006A9160(&title, (void *)text_get(0xFDF), 0.5f, 0.45f, 1.0f, 1.0f);
     N_init_006A9160(&header, D_L39_00248978, 0.2f, 0.55f, 1.0f, 1.0f);

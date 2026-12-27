@@ -8,6 +8,7 @@
 #include "structs/sound.h"
 #include "structs/globals_camera.h"
 #include "structs/gameplay_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L02_0039F148 */
 #include "vu0.h"
@@ -59,7 +60,7 @@ extern f32 rand_range_us(f32, f32);
 extern f32 rand_range_signed_us(f32, f32);
 extern s32 rand_int_us(s32, s32);
 extern s32 rand_below_us(s32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 moby_play_sound_us(s32, s32, void *);
 extern f32 vec_distance_us(void *, void *);
 extern void blob_shadow_add(void *, f32);
@@ -78,7 +79,7 @@ extern void moby_set_colour(void *, s32, s32, s32);
 extern f32 rand_angle_us(void);
 extern f32 fast_cos_us(f32);
 extern f32 fast_sin_us(f32);
-extern u8 *particle_spawn_falling_us(void *, void *, s32, s32);
+extern struct Particle *particle_spawn_falling_us(void *, void *, s32, s32);
 extern s32 timer_tick_us(void *);
 extern void moby_remove_us(void *);
 
@@ -103,7 +104,7 @@ void florana_flame_hazard_update_us(FloranaFlame *self) {
     FloranaFlameHazardUpdateView a;
     vu0_v4 pos2;
     vu0_v4 tmp;
-    u8 *rr;
+    struct Particle *rr;
     f32 f;
     f32 d;
     s32 i;
@@ -153,7 +154,7 @@ void florana_flame_hazard_update_us(FloranaFlame *self) {
             cnt = v->timer * 6;
             for (i = 0; i < cnt; i++) {
                 f32 f = rand_range_us(0.3f, 0.6f) * 210000.0f;
-                u8 *rr;
+                struct Particle *rr;
                 a.v[1].x = rand_range_signed_us(0.0f, 0.0166666675f);
                 a.v[1].y = rand_range_signed_us(0.0f, 0.0166666675f);
                 a.v[1].z = rand_range_us(0.25f, 0.8f) * 0.0166666675f;
@@ -164,8 +165,8 @@ void florana_flame_hazard_update_us(FloranaFlame *self) {
                 rr = particle_spawn_flame(&pos2, &a.v[1], (rand_int_us(35, 60)), 0x128090A0,
                                        rand_below_us(2) != 0 ? 1 : -1, 0x32, 0, f, f, 0.0f, 0);
                 if (rr != 0) {
-                    rr[2] = particle_type_textures_florana_us[23][0];
-                    rr[3] = 0x44;
+                    rr->texture = particle_type_textures_florana_us[23][0];
+                    rr->blend = 0x44;
                 }
                 if (v->unk_04 != 0) {
                     self->state = 3;
@@ -257,7 +258,7 @@ void florana_flame_hazard_update_us(FloranaFlame *self) {
                 || coll_sphere_push(&self->pos, 2, self, v->unk_24) != 0)) {
             vu0_v4 *contact;
             f32 f;
-            u8 *rr;
+            struct Particle *rr;
             if (v->unk_04 != 0) {
                 if (collision_hit_moby_us[0] != 0 && collision_hit_moby_us[0]->oclass == 0x18C2) {
                     self->pos.z += 0.2f;
@@ -285,8 +286,8 @@ void florana_flame_hazard_update_us(FloranaFlame *self) {
             rr = particle_spawn_flame(&a.v[0], &a.v[1], (rand_int_us(35, 60)), 0x128090A0,
                                    rand_below_us(2) != 0 ? 1 : -1, 0x32, 0, f, f, 0.0f, 0);
             if (rr != 0) {
-                rr[2] = particle_type_textures_florana_us[23][0];
-                rr[3] = 0x44;
+                rr->texture = particle_type_textures_florana_us[23][0];
+                rr->blend = 0x44;
             }
             if (v->unk_04 != 0) self->pos.z = contact->z + 0.98f;
         }
@@ -359,7 +360,7 @@ void florana_flame_hazard_update_us(FloranaFlame *self) {
             && (coll_line_us(&prev, &self->pos, mode, self, 0) != 0
                 || coll_sphere_push(&self->pos, mode, self, v->unk_24) != 0)) {
             f32 f;
-            u8 *rr;
+            struct Particle *rr;
             vec_reflect(&v->v, &v->v, &collision_output_us[4]);
             v->v.x *= 0.899999976f;
             v->v.y *= 0.899999976f;
@@ -372,8 +373,8 @@ void florana_flame_hazard_update_us(FloranaFlame *self) {
             rr = particle_spawn_flame(&a.v[0], &a.v[1], (rand_int_us(35, 60)), 0x128090A0,
                                    rand_below_us(2) == 0 ? -1 : 1, 0x10, 0, f, f, 0.0f, 0);
             if (rr != 0) {
-                rr[2] = particle_type_textures_florana_us[23][0];
-                rr[3] = 0x44;
+                rr->texture = particle_type_textures_florana_us[23][0];
+                rr->blend = 0x44;
             }
             moby_play_sound_us(0, 0, self);
         }
@@ -384,12 +385,12 @@ void florana_flame_hazard_update_us(FloranaFlame *self) {
                 for (k = 0; k < 20; k++) {
                     f32 ang = rand_angle_us();
                     f32 dd = rand_range_us(0.0f, 0.0500000045f);
-                    u8 *r;
+                    struct Particle *r;
                     a.v[0].x = fast_cos_us(ang) * dd;
                     a.v[0].y = fast_sin_us(ang) * dd;
                     a.v[0].z = rand_range_us(0.0500000045f, 0.13333334f);
                     r = particle_spawn_falling_us(&self->pos, &a.v[0], rand_below_us(2), rand_int_us(90, 120));
-                    if (r != 0) r[2] = particle_type_textures_florana_us[91][0];
+                    if (r != 0) r->texture = particle_type_textures_florana_us[91][0];
                 }
                 v->unk_05 = 1;
             }

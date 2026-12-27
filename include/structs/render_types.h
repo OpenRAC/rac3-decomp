@@ -144,12 +144,6 @@ typedef struct BeamHitMoby {
 } BeamHitMoby;
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x18];
-    /* 0x18 */ BeamHitMoby *unk_18;
-    /* 0x1C */ s16 unk_1C;
-} BeamDamageRecord;
-
-typedef struct {
     /* 0x00 */ void (*unk_00)(void *, void *);
     /* 0x04 */ void (*unk_04)(void *, void *, s32);
 } BeamReceiverOps;

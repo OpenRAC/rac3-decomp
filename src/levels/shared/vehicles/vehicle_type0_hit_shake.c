@@ -8,6 +8,7 @@
 #include "structs/moby.h"
 #include "structs/shared_vehicles_records.h"
 #include "structs/vector.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L39_0052D348 */
 typedef struct {
@@ -91,7 +92,7 @@ extern void vec_scale(void *, void *, f32);
 extern struct Moby *hero_aim_target_mp(void *, void *, void *, f32, f32, f32, f32, f32, s32);
 extern void vec_rotate_by_matrix(void *, void *, void *);
 extern f32 vec_distance(void *, void *);
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern void reticle_marker_add(s32, void *, u32, void *, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
 extern f32 vec_length(void *);
 extern s32 moby_get_guber(void *);
@@ -135,7 +136,7 @@ void vehicle_type0_driver_fire(struct Moby *moby)
     struct Moby *target;
     VehicleType0HitShakeTargetBody *target_body;
     struct Moby *bolt;
-    struct Moby *target_record;
+    struct DamageRecord *target_record;
     u8 *target_guber;
     s32 state;
     s32 controller;
@@ -185,7 +186,7 @@ void vehicle_type0_driver_fire(struct Moby *moby)
         range_ratio = vec_distance(driver->camera, &target->position) / 150.0f;
         target_record = moby_damage_record(target);
         if (target_record != 0) {
-            scale = target_record->position.x;
+            scale = target_record->aim_height;
         }
         vec_scale(&target_point, &target->matrix[2], scale);
         vec_add_ab(&target_point, &target->position, &target_point);

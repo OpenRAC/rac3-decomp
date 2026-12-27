@@ -9,25 +9,6 @@
 #include "structs/weapons_types.h"
 #include "structs/cuboid.h"
 
-typedef struct {
-    /* 0x00 */ u8 pad[0x60];
-    /* 0x60 */ u8 unk_60;
-} V_3D6A28;
-typedef struct {
-    /* 0x00 */ u8 pad[0x68];
-    /* 0x68 */ V_3D6A28 *unk_68;
-} M_3D6A28;
-typedef struct {
-    /* 0x000 */ u8 pad[0x70];
-    /* 0x070 */ u8 unk_70[0x100];
-    /* 0x170 */ s32 unk_170;
-    /* 0x174 */ u8 pad174[0x18C - 0x174];
-    /* 0x18C */ M_3D6A28 *unk_18C;
-} B_3D6A28;
-typedef struct {
-    /* 0x00 */ u8 pad[0xA8];
-    /* 0xA8 */ u8 unk_A8;
-} O_3D6A28;
 
 
 /* localdecomp:start func_L12_003D7BE8 */
@@ -360,7 +341,7 @@ typedef void (*Fn_003D84A0)(struct Moby *);
 extern Fn_003D84A0 *class_vtable_get_kind0(s32, s32);
 extern void fill_words(void *, s32, s32);
 extern f32 angle_sub(f32, f32);
-extern TurretPartMoby *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern s32 moby_group_create(TurretPartMoby *);
 extern void moby_group_add(s32, TurretPartMoby *);
 extern void mat3_from_euler_vu0(void *, void *);
@@ -382,8 +363,8 @@ s32 turret_l12_init(void *moby_arg, void *pvars_arg) {
     MachineGunTurretVars *pvars = pvars_arg;
     Cuboid *cuboid;
     vu0_v4 rotation;
-    TurretPartMoby *part;
-    TurretShieldMoby *shield;
+    struct Moby *part;
+    struct Moby *shield;
     TurretShieldVars *shield_pvars;
     s32 i;
     s32 moby_index;
@@ -440,9 +421,9 @@ s32 turret_l12_init(void *moby_arg, void *pvars_arg) {
             } else {
                 moby_group_add(pvars->group, part);
             }
-            part->position = *(vu0_q *)&cuboid->position;
+            *(vu0_q *)&part->position = *(vu0_q *)&cuboid->position;
             part->rotation = rotation;
-            mat3_from_euler_vu0(part->matrix, &part->rotation);
+            mat3_from_euler_vu0(&part->matrix[0], &part->rotation);
             if (pvars->unk_184 != 0) {
                 part->mode_flags |= 0x8000;
             }
@@ -456,11 +437,11 @@ s32 turret_l12_init(void *moby_arg, void *pvars_arg) {
             part->mode_flags |= 0x146;
         }
     }
-    shield = (TurretShieldMoby *)moby_spawn(0x1E6F, 0xA0);
+    shield = moby_spawn(0x1E6F, 0xA0);
     pvars->shield = shield;
     if (shield != 0) {
-        shield->position = *(vu0_q *)&moby->position;
-        shield_pvars = shield->shield_pvars;
+        *(vu0_q *)&shield->position = *(vu0_q *)&moby->position;
+        shield_pvars = shield->pvar;
         pvars->shield->update_dist = 0xC0;
         pvars->shield->draw_dist = 0x80;
         fill_words(shield_pvars, 0, 0xA0);

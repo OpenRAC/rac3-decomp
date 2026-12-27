@@ -18,21 +18,6 @@ typedef struct {
     /* 0x80 */ vu0_v4 pos80;
 } BobbingPlatformVars;
 typedef struct {
-    /* 0x00 */ u8 pad0[0x10];
-    /* 0x10 */ vu0_v4 pos;
-    /* 0x20 */ u8 state;
-    /* 0x21 */ u8 pad21[3];
-    /* 0x24 */ BobbingPlatformClass *pclass;
-    /* 0x28 */ u8 pad28[0xC];
-    /* 0x34 */ u16 mode_flags;
-    /* 0x36 */ u8 pad36[0x68 - 0x36];
-    /* 0x68 */ BobbingPlatformVars *vars;
-    /* 0x6C */ u8 pad6C[0x98 - 0x6C];
-    /* 0x98 */ s32 collision;
-    /* 0x9C */ u8 pad9C[0xF0 - 0x9C];
-    /* 0xF0 */ u8 rot[0x10];
-} BobbingPlatformMoby;
-typedef struct {
     /* 0x00 */ s32 path;
     /* 0x04 */ s32 rev;
     /* 0x08 */ f32 target;
@@ -74,9 +59,9 @@ extern void moby_record_motion(void *, void *, void *, void *);
 /* Updates a bobbing platform: it rides a sine wave around its starting height and carries
    whatever stands on it. On the first frame converts the period and phase at pvars+0x74 and
    +0x78 into frames (values under 10 are seconds). */
-void bobbing_platform_update_holostar(BobbingPlatformMoby *moby)
+void bobbing_platform_update_holostar(struct Moby *moby)
 {
-    BobbingPlatformVars *pvars = moby->vars;
+    BobbingPlatformVars *pvars = moby->pvar;
     vu0_v4 old_pos;
     vu0_v4 new_pos;
     vu0_v4 movement;
@@ -87,7 +72,7 @@ void bobbing_platform_update_holostar(BobbingPlatformMoby *moby)
         moby_sounds_stop(moby, 1);
     } else {
         moby->mode_flags &= ~0x41;
-        moby->mode_flags |= moby->pclass->unk_44 & 0x1000;
+        moby->mode_flags |= moby->pclass->mode_flags & 0x1000;
         moby->collision = moby->pclass->collision;
     }
     if (moby->state == 0) {
@@ -101,16 +86,16 @@ void bobbing_platform_update_holostar(BobbingPlatformMoby *moby)
         } else {
             pvars->unk_78 = (pvars->unk_78 * 5 + 2) / 6;
         }
-        pvars->pos80 = moby->pos;
+        pvars->pos80 = moby->position;
         pvars->unk_6C |= 1;
         moby->state = 1;
     }
-    old_pos = moby->pos;
+    old_pos = moby->position;
     new_pos = pvars->pos80;
     new_pos.z += fast_sin(angle_wrap_front((f32)((frame_counter + pvars->unk_78) % pvars->unk_74) / (f32)pvars->unk_74 * 6.2831855f)) * pvars->unk_70;
-    moby->pos = new_pos;
+    moby->position = new_pos;
     vec_sub_ab(&movement, &new_pos, &old_pos);
-    moby_record_motion(pvars->unk_30, &movement, moby->rot, moby->rot);
+    moby_record_motion(pvars->unk_30, &movement, &moby->rotation, &moby->rotation);
 }
 /* localdecomp:end func_L23_003B7530 */
 

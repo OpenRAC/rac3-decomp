@@ -4,6 +4,7 @@
 #include "structs/shared_effects_records.h"
 #include "common.h"
 #include "vu0.h"
+#include "structs/particle.h"
 extern s32 *local_player_count_ptr_us;
 extern s32 sphere_in_view_mp(void *, s32, f32);
 
@@ -13,7 +14,7 @@ extern f32 camera_shake_record_l41_us[];
 extern f32 fast_atan2_us(f32, f32);
 extern f32 angle_add_us(f32, f32);
 extern void dir_from_angles_us(void *, f32, f32, f32);
-extern struct SmokePlumeEmitPuff *particle_spawn_smoke_us(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+extern struct Particle *particle_spawn_smoke_us(void *, f32, f32, f32, f32, s32, void *, u32, s32);
 extern s32 rand_int_mp_us(s32, s32);
 extern f32 rand_range_mp_us(f32, f32);
 extern f32 rand_range_signed_mp_us(f32, f32);
@@ -32,8 +33,8 @@ void smoke_plume_emit_us(f32 *pos, s32 count, u32 grow_max, f32 scale) {
     f32 r;
     f32 a;
     f32 b;
-    struct SmokePlumeEmitPuff *p;
-    struct SmokePlumeEmitPuffData *q;
+    struct Particle *p;
+    SmokeData *q;
     *(vu0_q *)&probe = *(vu0_q *)pos;
     probe.w = 5.0f;
     if (sphere_in_view_mp(&probe, 0, 128.0f) != -1) {
@@ -52,14 +53,14 @@ void smoke_plume_emit_us(f32 *pos, s32 count, u32 grow_max, f32 scale) {
             dir_from_angles_us(&dir, r, b, a);
             p = particle_spawn_smoke_us(&p2, 0.0f, 1.0f, 1.05f, scale * 1.5f * 210000.0f, sign, &dir, grow_max, 0);
             if (p != 0) {
-                q = (u8 *)p + 0x20;
-                p->unk_0A = (rand_int_mp_us(40, 70));
-                p->unk_09 = 0x44;
-                q->unk_04 = 3;
-                q->unk_1C = (f32)((rand_int_mp_us(1, 10)));
-                q->unk_0A = 0x40;
-                p->unk_03 = 0x44;
-                q->unk_0B = p->unk_0A;
+                q = &p->data.smoke;
+                p->timer = (rand_int_mp_us(40, 70));
+                p->draw_range = 0x44;
+                q->state = 3;
+                q->drift.w = (f32)((rand_int_mp_us(1, 10)));
+                q->alpha = 0x40;
+                p->blend = 0x44;
+                q->fade_frames = p->timer;
             }
         }
     }

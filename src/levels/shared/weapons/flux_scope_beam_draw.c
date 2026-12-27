@@ -11,6 +11,7 @@
 #include "structs/moby.h"
 #include "structs/weapon.h"
 #include "structs/weapons_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L01_0037E620 */
 extern f32 angle_add(f32, f32);
@@ -37,7 +38,7 @@ extern u8 zero_vector;
 extern f32 rand_range(f32, f32);
 extern s32 rand_int(s32, s32);
 extern void vec3_lerp(void *, void *, void *, f32);
-extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 
 /* Draw callback that scatters 40 sparks at random places along the Flux Rifle beam's line. Their
    color and particle texture follow the rifle's level. */
@@ -48,7 +49,7 @@ void flux_scope_beam_sparks(void) {
     s32 life;
     s32 spin;
     f32 start_size;
-    u8 *particle;
+    struct Particle *particle;
     struct WeaponRow *weapon_row;
     struct WeaponRow *first_row;
 
@@ -70,18 +71,18 @@ void flux_scope_beam_sparks(void) {
         particle = particle_spawn_sprite(position, &zero_vector, life, colour, spin, 0x2F, 0, start_size,
                               rand_range(0.35f, 0.75f) * 210000.0f, 0.0f, 0);
         if (particle) {
-            particle[2] = particle_type_textures.unk_160[0];
+            particle->texture = particle_type_textures.unk_160[0];
             weapon_row = &weapon_table_l01[item_weapon_rows[0x6F]];
             if (weapon_row->level == 1)
-                particle[2] = particle_type_textures.unk_16C[1];
+                particle->texture = particle_type_textures.unk_16C[1];
             weapon_row = &weapon_table_l01[item_weapon_rows[0x6F]];
             if (weapon_row->level == 2)
-                particle[2] = particle_type_textures.unk_160[0];
+                particle->texture = particle_type_textures.unk_160[0];
             weapon_row = &weapon_table_l01[item_weapon_rows[0x6F]];
             if (weapon_row->level == 3)
-                particle[2] = particle_type_textures.unk_16C[3];
+                particle->texture = particle_type_textures.unk_16C[3];
             if (weapon_table_l01[item_weapon_rows[0x6F]].level >= 4)
-                particle[2] = particle_type_textures.unk_16C[3];
+                particle->texture = particle_type_textures.unk_16C[3];
         }
     }
 }

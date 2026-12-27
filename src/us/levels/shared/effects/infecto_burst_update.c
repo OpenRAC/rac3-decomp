@@ -6,7 +6,9 @@
 #include "structs/moby.h"
 #include "structs/shared_effects_records.h"
 #include "common.h"
+#include "structs/enemy.h"
 #include "structs/effects_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L01_0038EF90 */
 #include "vu0.h"
@@ -42,7 +44,7 @@ void infecto_burst_update_us(struct Moby *obj) {
     extern void vec_set_length_us(void *, void *, f32);
     extern void infecto_burst_start_fx_us(struct Moby *obj, f32 *dir1, f32 *dir2);
     extern s32 ball_damage_us(void *, s32, f32, void *, void *);
-    extern struct InfectoBurstDamageRecord *moby_damage_record_us(void *);
+    extern struct DamageRecord *moby_damage_record_us(void *);
     extern s32 moby_is_class_500_to_540_us(void *);
     extern s32 challenge_kill_bolts(void);
     extern s32 moby_bolt_pct(u8 *, s32, s32);
@@ -55,8 +57,8 @@ void infecto_burst_update_us(struct Moby *obj) {
     extern s32 rand_below_us(s32);
     extern u8 *fx_ring_spawn_level(void *, s32, f32, f32);
     extern void moby_set_colour(void *, s32, s32, s32);
-    extern u8 *particle_spawn_bubble_us(void *, void *, f32, f32, s32);
-    extern u8 *particle_spawn_gas_cloud(void *, u32, u32, f32, f32, s32);
+    extern struct Particle *particle_spawn_bubble_us(void *, void *, f32, f32, s32);
+    extern struct Particle *particle_spawn_gas_cloud(void *, u32, u32, f32, f32, s32);
     extern f32 fast_cos_us(f32);
     extern f32 fast_sin_us(f32);
     extern s32 timer_tick_us(void *);
@@ -64,7 +66,7 @@ void infecto_burst_update_us(struct Moby *obj) {
     InfectoBurstStartFxView a, c, b;
     struct InfectoBurstVars *vars = obj->pvar;
     s32 i;
-    u8 *p;
+    struct Particle *p;
     switch (obj->state) {
     case 0: {
         s32 n;
@@ -77,7 +79,7 @@ void infecto_burst_update_us(struct Moby *obj) {
             s32 j;
             for (j = 0; j < n; j++) {
                 struct Moby *t;
-                struct InfectoBurstDamageRecord *info = moby_damage_record_us(ball_touched_mobys_us[j]);
+                struct DamageRecord *info = moby_damage_record_us(ball_touched_mobys_us[j]);
                 struct Hero *hero = &hero_us;
                 u8 *w = item_weapon_rows_us;
                 struct ItemXpRecord *stats = item_xp_us;
@@ -93,12 +95,12 @@ void infecto_burst_update_us(struct Moby *obj) {
                 if (h == 0x1886) continue;
                 if (moby_is_class_500_to_540_us(ball_touched_mobys_us[j]) != 0) continue;
                 t = (struct Moby *)ball_touched_mobys_us[j];
-                info->unk_2F = 1;
+                info->infected = 1;
                 {
                     f32 gun = ((WeaponTableRow *)(w[0x37] * 0xF0 + weapon_table_l01_us))->gun;
-                    info->unk_38 = (s32)(gun / info->unk_00 * k600);
+                    info->infection_timer = (s32)(gun / info->health * k600);
                 }
-                if (info->unk_35 != 0) continue;
+                if (info->infection_ended != 0) continue;
                 h = t->oclass;
                 if (h == 0x19DF || h == 0x19F1 || h == 0x1BC5 || h == 0x1A18 || h == 0x1A1C ||
                     h == 0x1A1F || h == 0x1A13 || h == 0x1666 || h == 0x1AFD || h == 0x1A0A ||
@@ -157,7 +159,7 @@ void infecto_burst_update_us(struct Moby *obj) {
             vec_set_length_us(&c, &c, rand_range_us(0.00333333365f, 0.010000001f));
             sp = rand_range_us(0.05f, 0.15f);
             p = particle_spawn_bubble_us(&a, &c, sp * 210000.0f, hero->pos.z + 1.0f, (s32)0x8810D162);
-            if (p != 0) p[3] = rand_below_us(3) ? 0x48 : 0x44;
+            if (p != 0) p->blend = rand_below_us(3) ? 0x48 : 0x44;
         }
         if (level_custom_gravity_us == 0 && hero_ground_carry_check() == 0) {
             /* The original branches back on i >= 0 after decrementing from zero.
@@ -174,7 +176,7 @@ void infecto_burst_update_us(struct Moby *obj) {
                 a.f[2] = 0.0f;
                 vec_add_ba(&a, &a, &obj->position);
                 p = particle_spawn_gas_cloud(&a, 0x5005D152, 0x5D152, size, life, alpha);
-                if (p != 0) p[3] = rand_below_us(3) ? 0x48 : 0x44;
+                if (p != 0) p->blend = rand_below_us(3) ? 0x48 : 0x44;
                 i--;
             } while (i >= 0);
         }

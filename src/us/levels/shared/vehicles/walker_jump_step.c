@@ -3,11 +3,12 @@
 #include "names/us/levels/shared.h"
 #include "structs/moby.h"
 #include "structs/shared_vehicles_records.h"
+#include "structs/shared_gameplay_records.h"
 
 #include "vu0.h"
 
 /* localdecomp:start func_L01_00458F98 */
-extern struct WalkerJumpStepRecord *moby_get_walker(struct Moby *);
+extern struct WalkerRecord *moby_get_walker(struct Moby *);
 extern f32 fast_atan2_us(f32, f32);
 extern f32 moby_anim_frame_number(void *);
 extern void walker_turn_towards(void *, f32);
@@ -21,7 +22,7 @@ extern s32 D_L01_001DFBC0_00458F98;
    and sets the animation speed so the middle frame meets the apex and the last one the landing.
    Returns 1 and stops it once the animation's end bit is set. */
 s32 walker_jump_step_us(struct Moby *a0, f32 a, f32 b, f32 c) {
-    struct WalkerJumpStepRecord *s;
+    struct WalkerRecord *s;
     f32 ang;
     f32 cur;
     f32 t;
@@ -33,20 +34,20 @@ s32 walker_jump_step_us(struct Moby *a0, f32 a, f32 b, f32 c) {
     if (s == 0) {
         return 0;
     }
-    ang = fast_atan2_us(s->step.x, s->step.y);
+    ang = fast_atan2_us(s->height.x, s->height.y);
     cur = moby_anim_frame_number(a0);
     if (a0->prev_seq == a0->cur_seq && a <= cur && cur <= c) {
-        if (!(s->unk_38 & 0x10)) {
+        if (!(s->flags & 0x10)) {
             walker_turn_towards(a0, ang);
         }
-        s->step.z = s->step.z - s->unk_2C;
-        walker_move_by(a0, &s->step);
-        if (0.0f < s->step.z) {
-            a0->anim_speed = (b - cur) * 2.0f / (s->step.z / s->unk_2C);
-        } else if (a0->position.z > s->position_z) {
+        s->height.z = s->height.z - s->unk_2C;
+        walker_move_by(a0, &s->height);
+        if (0.0f < s->height.z) {
+            a0->anim_speed = (b - cur) * 2.0f / (s->height.z / s->unk_2C);
+        } else if (a0->position.z > s->ground_z) {
             r = quadratic_solve(&out[0], &out[1], s->unk_2C * -0.5f,
-                                  s->step.z - s->unk_2C * -0.5f,
-                                  a0->position.z - s->position_z);
+                                  s->height.z - s->unk_2C * -0.5f,
+                                  a0->position.z - s->ground_z);
             t = 600.0f;
             if (r > 0) {
                 v = out[0];
@@ -56,7 +57,7 @@ s32 walker_jump_step_us(struct Moby *a0, f32 a, f32 b, f32 c) {
             }
             a0->anim_speed = (c - cur) * 2.0f / t;
         } else {
-            a0->position.z = s->position_z;
+            a0->position.z = s->ground_z;
             a0->anim_speed = 1.0f;
         }
         if (a0->anim_speed > 5.0f) {
@@ -68,9 +69,9 @@ s32 walker_jump_step_us(struct Moby *a0, f32 a, f32 b, f32 c) {
         walker_step_in_place_yaw(a0, ang);
         a0->anim_speed = 1.0f;
     }
-    s->unk_BC = D_L01_001DFBC0_00458F98;
+    s->last_frame = D_L01_001DFBC0_00458F98;
     if (a0->anim_flags & 2) {
-        qzero(&s->step);
+        qzero(&s->height);
         return 1;
     }
     return 0;

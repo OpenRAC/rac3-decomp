@@ -5,6 +5,7 @@
 #include "pvars/starship_phoenix.h"
 #include "structs/moby.h"
 #include "structs/gameplay_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L03_00399D30 */
 #include "vu0.h"
@@ -15,7 +16,7 @@ extern f32 fast_cos(f32);
 extern f32 rand_range(f32, f32);
 extern void vec_set_length(void *, void *, f32);
 extern s32 rand_below(s32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, s32, f32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, s32, f32);
 
 /* the unit vector at angle ang in the xy plane */
 static __inline__ vu0_v4 angle_dir_00399D30(f32 ang) {
@@ -121,15 +122,15 @@ extern u8 *phoenix_glow_particle_texture __attribute__((section(".data")));
 void challenge_spawner_glow(struct Moby *moby) {
     vu0_v4 position;
     vu0_v4 offset;
-    u8 *particle;
+    struct Particle *particle;
     vec_sub_ab(&offset, game_camera_position, &moby->position);
     vec_set_length(&offset, &offset, 0.8f);
     vec_add_ba(&position, &moby->position, &offset);
     position.z += 0.625f;
     particle = particle_spawn_flame(&position, &zero_vector_phoenix_attack, 100, 0x7FFFFFFF, rand_below(2) != 0 ? -1 : 1, 0, 0x7F, 525000.0f, 525000.0f, 0, 0.0f);
     if (particle != 0) {
-        particle[2] = phoenix_glow_particle_texture[0];
-        particle[3] = 0x44;
+        particle->texture = phoenix_glow_particle_texture[0];
+        particle->blend = 0x44;
     }
 }
 /* localdecomp:end func_L03_0039A118 */

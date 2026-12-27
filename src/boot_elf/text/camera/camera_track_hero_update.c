@@ -180,7 +180,9 @@ extern s32 level_current;
 typedef struct {
     /* 0x000 */ u8 unk_00[8];
     /* 0x008 */ f32 unk_08;
-    /* 0x00C */ u8 unk_0C[0x460 - 0xC];
+    /* 0x0C */ u8 unk_0C[0x54];
+    /* 0x60 */ u8 unk_60[0xF0];
+    /* 0x150 */ u8 unk_150[0x310];
 } CameraCollisionView;
 extern CameraCollisionView camera_views_00384CB8[];
 extern s32 camera_collision_flags[2];
@@ -194,8 +196,8 @@ extern s32 camera_collision_query_base_flags[2];
  */
 void camera_collision_flags_update(s32 player) {
     CameraCollisionView *camera = (CameraCollisionView *)(player * 0x460 + (s32)camera_views_00384CB8);
-    CameraCollisionHeroState *hero_info = (CameraCollisionHeroState *)((u8 *)camera + 0x150);
-    CameraCollisionTrack *track = (CameraCollisionTrack *)((u8 *)camera + 0x60);
+    CameraCollisionHeroState *hero_info = (CameraCollisionHeroState *)(camera->unk_150);
+    CameraCollisionTrack *track = (CameraCollisionTrack *)(camera->unk_60);
     s32 base_flags;
     s32 *flags = &camera_collision_query_flags[player];
 

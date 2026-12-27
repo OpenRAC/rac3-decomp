@@ -43,9 +43,9 @@ void node_turret_aim(void *turret, struct NodeTurretAimRecord *vars) {
     s32 i;
 
     ratchet = 0;
-    target_pos.x = ((f32 *)vars->moby)[0] * 0.0009765625f;
-    target_pos.y = ((f32 *)vars->moby)[1] * 0.0009765625f;
-    target_pos.z = ((f32 *)vars->moby)[2] * 0.0009765625f;
+    target_pos.x = ((vu0_v4 *) vars->moby)->x * 0.0009765625f;
+    target_pos.y = ((vu0_v4 *) vars->moby)->y * 0.0009765625f;
+    target_pos.z = ((vu0_v4 *) vars->moby)->z * 0.0009765625f;
     target_pos.w = 0;
     moby_point_position(turret, 2, &muzzle);
     aim_point = target_pos;

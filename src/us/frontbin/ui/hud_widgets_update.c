@@ -74,7 +74,7 @@ int hud_widgets_update(int arg)
                 handler(rec);
             }
         }
-        rec = (struct GuiElementSetCornerColoursElement *)((u8 *)rec + 0x90);
+        rec = (struct GuiElementSetCornerColoursElement *)(rec->unk_90);
     } while ((int)rec < (int)end);
     return count;
 }

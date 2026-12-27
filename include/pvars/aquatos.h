@@ -168,6 +168,7 @@ struct AquatosScriptedActorVars {
     /* 0x5E0 */ s32 unk_5E0;
     /* 0x5E4 */ s32 unk_5E4;
     /* 0x5E8 */ s32 unk_5E8;
+    /* 0x5EC */ u8 unk_5EC[0x10];
 };
 
 /* Used by aquatos_actor_release. */

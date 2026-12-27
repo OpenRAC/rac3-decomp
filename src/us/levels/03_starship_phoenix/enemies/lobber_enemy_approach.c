@@ -45,7 +45,7 @@ void vr_course_pad_update_us(struct Moby *a) {
         && point_in_cuboid_us(hero_position_us, p->cuboid_index, 0) != 0) {
         o = moby_array_us + (p->unk_08 << 8);
         moby_set_triggered(o, 1);
-        (*(void (**)(void *))(o + 0x64))(o);
+        (((void (*)(void *)) ((struct Moby *) o)->update))(o);
     }
     switch (a->state) {
     case 1:

@@ -2,6 +2,7 @@
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 #include "structs/weapons_types.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L39_0066DE08 */
 
@@ -27,12 +28,12 @@ extern s32 moby_get_guber(ShotEventPoolInitView *);
  * set.
  */
 void shot_event_expire_check(S_0066DE08 *ref) {
-    ShotEventPoolInitView *moby = ref->moby;
+    struct Moby *moby = ref->moby;
     S_0066DE08i *guber;
     if (moby != 0) {
         if (ref->fn14 != 0) {
             if (net_time[0] > ref->unk_18 + 0x104) {
-                if (moby->unk_28 != 0 || moby == D_L39_0024BF6C) {
+                if ((s32)moby->next != 0 || moby == D_L39_0024BF6C) {
                     ref->fn14(moby, 0);
                 } else {
                     guber = moby_get_guber(moby);

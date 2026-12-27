@@ -5,6 +5,7 @@
 #include "structs/multiplayer_menu_records.h"
 #include "structs/globals_network.h"
 #include "structs/globals_gameplay.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006C5B30 */
 extern void mp_menu_close(void *);
@@ -20,15 +21,6 @@ void mp_stats_close(void *screen) {
 
 /* localdecomp:start func_L39_006C5B60 */
 
-typedef struct {
-    u8 pad[0xB8];
-    void (*setEditText)(void *, void *);
-} StatsWidgetMethods;
-
-typedef struct {
-    u8 pad[0x60];
-    StatsWidgetMethods *methods;
-} StatsWidget;
 
 extern struct MpStatsDefinitions mp_stats_definitions[][25];
 extern u8 mp_stats_single_rank_format[];
@@ -44,16 +36,16 @@ extern s32 mp_sprintf(char *, char *, ...);
  */
 void mp_stats_set_heading(struct MpStatsSetScreen *screen) {
     screen->unk_BB0 = screen->unk_D4C == 1;
-    ((StatsWidget *)screen->unk_130)->methods->setEditText(screen->unk_130, text_get(mp_stats_definitions[screen->unk_D4C][screen->unk_B64].text_id));
+    ((struct MpWidget *)screen->unk_130)->vtable->set_text(screen->unk_130, text_get(mp_stats_definitions[screen->unk_D4C][screen->unk_B64].text_id));
     if (screen->unk_BA8 == 1) {
         mp_sprintf(mp_stats_range_text, mp_stats_single_rank_format, text_get(0x190A));
     } else {
         mp_sprintf(mp_stats_range_text, mp_stats_rank_range_format, text_get(0x190B),
                       screen->unk_BA8, screen->unk_BA8 + screen->unk_2B8 - 1);
     }
-    ((StatsWidget *)screen->unk_140)->methods->setEditText(screen->unk_140, mp_stats_range_text);
-    ((StatsWidget *)screen->unk_148)->methods->setEditText(screen->unk_148, mp_stats_empty_text);
-    ((StatsWidget *)screen->unk_144)->methods->setEditText(screen->unk_144, mp_stats_empty_text);
+    ((struct MpWidget *)screen->unk_140)->vtable->set_text(screen->unk_140, mp_stats_range_text);
+    ((struct MpWidget *)screen->unk_148)->vtable->set_text(screen->unk_148, mp_stats_empty_text);
+    ((struct MpWidget *)screen->unk_144)->vtable->set_text(screen->unk_144, mp_stats_empty_text);
     screen->unk_BA4 = mp_stats_definitions[screen->unk_D4C][screen->unk_B64].stat_id;
 }
 /* localdecomp:end func_L39_006C5B60 */

@@ -77,7 +77,7 @@ void clank_section_controller_update_us(struct Moby *o) {
     vu0_v4 sum;
     vu0_v4 rot;
     ClankSectionControllerUpdateView *v;
-    u8 *m;
+    struct Moby *m;
     u8 *p;
     s16 *list;
     f32 count;
@@ -125,7 +125,7 @@ void clank_section_controller_update_us(struct Moby *o) {
                 ((struct Moby *)moby_array_base_thran_us)[v->unk_04].mode_flags &= 0xFFFD;
             }
             m = moby_array_base_thran_us + (v->unk_4C << 8);
-            if (m && m[0x20] != 0xFE && m[0x20] != 0xFD) {
+            if (m && m->state != 0xFE && m->state != 0xFD) {
                 moby_remove_us(m);
             }
         } else {

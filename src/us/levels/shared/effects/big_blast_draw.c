@@ -5,10 +5,6 @@
 #include "structs/shared_effects_records.h"
 #include "common.h"
 
-typedef struct {
-    s32 unk_00;
-    s32 offset;
-} Info;
 
 #include "vu0.h"
 #include "vu0.h"
@@ -24,14 +20,6 @@ extern u8 camera_transform_us[];
 extern u8 zero_vector_us_l01[] __attribute__((section(".sdata")));
 #include "vu0.h"
 #include "structs/render_types.h"
-typedef struct {
-    vu0_v4 pos;
-    u8 pad10[0x10];
-    f32 unk_20;
-    u8 pad24[4];
-    s32 unk_28;
-    s32 unk_2C;
-} BigBlastCameraShake;
 extern void vec_set_length_us(void *, void *, f32);
 extern void vec_scale_us(f32 *, f32 *, f32);
 

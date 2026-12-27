@@ -10,13 +10,6 @@
 extern void hud_health_show(s32);
 /* --- end of declarations from other files --- */
 
-/* declarations of 3E15B0.c's earlier functions (tools/port_from_us.py) */
-typedef struct {
-    /* 0x00 */ u8 pad[0x40];
-    /* 0x40 */ s32 unk_40;
-    /* 0x44 */ u8 pad2[0x14];
-    /* 0x58 */ s32 unk_58;
-} HudHealthShowBootOverlayDialog;
 extern s32 hud_health_pulse_frames;
 extern s32 gui_element_set_flags_by_id(s32, s32, s32);
 extern u8 hud_health_active;

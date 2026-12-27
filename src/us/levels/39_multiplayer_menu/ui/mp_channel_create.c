@@ -36,17 +36,18 @@ void mp_memset_us(s32, s32, s32);
 
 /* localdecomp:start func_L39_006D78A0 */
 typedef struct {
-    u16 unk_00;
-    u8 pad02[0x26];
-    s32 unk_28;
-    s32 unk_2C;
-    char unk_30[0x40];
-    char unk_70[0x20];
-    s32 unk_90;
-    s32 unk_94;
-    s32 unk_98;
-    s32 unk_9C;
-    s32 unk_A0;
+    /* 0x00 */ u16 unk_00;
+    /* 0x02 */ u8 unk_02[0x13];
+    /* 0x15 */ u8 unk_15[0x13];
+    /* 0x28 */ s32 unk_28;
+    /* 0x2C */ s32 unk_2C;
+    /* 0x30 */ char unk_30[0x40];
+    /* 0x70 */ char unk_70[0x20];
+    /* 0x90 */ s32 unk_90;
+    /* 0x94 */ s32 unk_94;
+    /* 0x98 */ s32 unk_98;
+    /* 0x9C */ s32 unk_9C;
+    /* 0xA0 */ s32 unk_A0;
 } Loc;
 typedef struct {
     char unk_00[0x40];
@@ -85,7 +86,7 @@ s32 mp_channel_create_us(CreateState *a0, CreateRecord *a1, s32 *a2) {
 
     mp_memset_us((s32)&loc, 0, sizeof(loc));
     loc.unk_00 = mp_channel_message_id_us[0];
-    mp_strcpy_us((u8 *)&loc + 0x15, x);
+    mp_strcpy_us(loc.unk_15, x);
     loc.unk_28 = func_00183CCC_006D78A0();
     loc.unk_2C = a1->unk_60;
     loc.unk_90 = a1->unk_64;

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L07_003C9FC8 */
 /* from rac3-decomp's `whip_wave_rocks` (same shape) */
@@ -15,7 +16,7 @@ extern void vec_random_direction_length(f32 *, f32, f32);
 extern f32 rand_range_us(f32, f32);
 extern s32 rand_below_us(s32);
 extern s32 rand_int_us(s32, s32);
-extern u8 *particle_spawn_sprite_us(void *, f32 *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite_us(void *, f32 *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 
 /* Throws two dust or chip particles from the point pos, colored by the level. */
 void impact_dust_spray_us(void *a0) {
@@ -23,7 +24,7 @@ void impact_dust_spray_us(void *a0) {
     s32 i;
     f32 size;
     s32 color;
-    u8 *particle;
+    struct Particle *particle;
 
     for (i = 0; i < 2; i++) {
         vec_random_direction_length(v, 0.06666667f, 0.09166667f);
@@ -48,8 +49,8 @@ void impact_dust_spray_us(void *a0) {
         particle = particle_spawn_sprite_us(a0, v, rand_int_us(90, 150), color, -2, 127, 127,
                                      size * 210000.0f, size * 210000.0f, 0.0043333336f, 0);
         if (particle != 0) {
-            particle[2] = D_L07_0021EC98_003C9FC8[97][rand_below_us(3) + 10];
-            particle[3] = 0x44;
+            particle->texture = D_L07_0021EC98_003C9FC8[97][rand_below_us(3) + 10];
+            particle->blend = 0x44;
         }
     }
 }

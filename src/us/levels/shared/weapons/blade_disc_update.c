@@ -8,6 +8,7 @@
 #include "structs/sound.h"
 #include "structs/hero.h"
 #include "structs/weapons_types.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L01_0036FA78 */
 extern u8 hero_position_us[];
@@ -82,7 +83,7 @@ void blade_disc_update_us(struct Moby *m) {
     extern void mat4_from_mat3_us(void *, void *);
     extern void matrix_to_angles_us(void *, void *);
     extern void update_moby_transform_history(void *, s32);
-    extern u8 *moby_damage_record_us(void *);
+    extern struct DamageRecord *moby_damage_record_us(void *);
     extern s32 sound_slot_active_for_moby(u8 *, s32);
     extern s32 moby_play_sound_us(s32, s32, void *);
     extern void projectile_curve_update(s32, void *, s32);
@@ -120,7 +121,7 @@ void blade_disc_update_us(struct Moby *m) {
     vu0_v4 w;
     vu0_v4 d100;
     DiscFlightVars *v = *(DiscFlightVars **)&m->pvar;
-    u8 *r;
+    struct DamageRecord *r;
     struct SoundSlot *e;
     s32 n;
     s32 count;
@@ -161,11 +162,11 @@ void blade_disc_update_us(struct Moby *m) {
         matrix_to_angles_us(&L.b, &m->rotation);
         update_moby_transform_history(v->trail, 0);
         if (v->unk_184 != 0) {
-            u8 *info = moby_damage_record_us(v->unk_184);
+            struct DamageRecord *info = moby_damage_record_us(v->unk_184);
             struct BladeDiscTgt *tgt = v->unk_184;
             if (tgt == 0 || tgt->unk_20 == 0xFE || tgt->unk_20 == 0xFD) {
                 v->unk_184 = 0;
-            } else if (tgt->unk_24 == 0 || ((u8 *)tgt->unk_24)[0x46] != 5 ||
+            } else if (tgt->unk_24 == 0 || ((struct MobyClass *)tgt->unk_24)->kind != 5 ||
                 (tgt->unk_30 & ((unsigned long)0x8010 << 29)) != ((unsigned long)0x8000 << 29)) {
                 v->unk_184 = 0;
             } else if (info == 0 || *(f32 *)info <= 0.0f) {
@@ -234,9 +235,9 @@ void blade_disc_update_us(struct Moby *m) {
                     n = ball_damage_us(&m->position, 1, 10.0f, D_001A4BE0_0036FA78.body_moby, 0);
                     for (i = 0; i < n; i++) {
                         struct Moby *t = ball_touched_mobys_us[i];
-                        u8 *r = moby_damage_record_us(t);
+                        struct DamageRecord *r = moby_damage_record_us(t);
                         if (t != D_001A4BE0_0036FA78.body_moby && t != 0 && t->state != 0xFE && t->state != 0xFD &&
-                            (u8 *)t->pclass != 0 && ((u8 *)t->pclass)[0x46] == 5 &&
+                            (u8 *)t->pclass != 0 && t->pclass->kind == 5 &&
                             (t->mode_flags & 0x1000) && r != 0 && 0.0f < *(f32 *)r &&
                             !(t->mode_flags & 2)) {
                             vu0_v4 d110;
@@ -254,9 +255,9 @@ void blade_disc_update_us(struct Moby *m) {
                     } else {
                         r = moby_damage_record_us(h->hit);
                         if (r != 0) {
-                            if (r[9] == 0) {
+                            if (r->unk_09 == 0) {
                                 moby_play_sound_us(3, 0, m);
-                            } else if (r[9] == 1) {
+                            } else if (r->unk_09 == 1) {
                                 moby_play_sound_us(2, 0, m);
                             }
                         } else {
@@ -285,9 +286,9 @@ void blade_disc_update_us(struct Moby *m) {
                     count = ball_damage_us(&m->position, 1, 10.0f, (u8 *)D_001A4BE0_0036FA78.body_moby, 0);
                     for (j = 0; j < count; j++) {
                         struct Moby *t = ball_touched_mobys_us[j];
-                        u8 *r = moby_damage_record_us(t);
+                        struct DamageRecord *r = moby_damage_record_us(t);
                         if (t != (u8 *)D_001A4BE0_0036FA78.body_moby && t != 0 && t->state != 0xFE && t->state != 0xFD &&
-                            (u8 *)t->pclass != 0 && ((u8 *)t->pclass)[0x46] == 5 &&
+                            (u8 *)t->pclass != 0 && t->pclass->kind == 5 &&
                             (t->mode_flags & 0x1000) &&
                             target_claimed_free(v->claimer, t) != 0 && r != 0 && 0.0f < *(f32 *)r &&
                             !(t->mode_flags & 2)) {

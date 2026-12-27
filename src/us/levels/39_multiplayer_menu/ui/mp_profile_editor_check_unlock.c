@@ -6,6 +6,7 @@
 #include "structs/moby.h"
 #include "structs/globals_network.h"
 #include "structs/pad.h"
+#include "structs/mp_widgets.h"
 
 /*
  * NTSC-U version of `mp_profile_editor_check_unlock` in
@@ -44,7 +45,7 @@ void mp_profile_editor_check_unlock_us(struct MpProfileEditorScreen *p) {
     u32 mk;
     s32 r;
     u32 m;
-    struct Moby *obj;
+    struct MpWidget *obj;
     u8 *rec;
     void *d;
 
@@ -72,7 +73,7 @@ void mp_profile_editor_check_unlock_us(struct MpProfileEditorScreen *p) {
                 rec = mp_profile_working_copy_us + D_001DDA04_sda * 0x1F0;
                 rec[0x50] |= 0x80;
                 obj = p->selector;
-                (*(void (**)(void *, s32))(*(u8 **)&obj->anim_flags + 0x88))(obj, 0x15);
+                obj->vtable->set_cursor(obj, 0x15);
                 p->counter = -2;
             }
         } else if (m & 0xF000) {
@@ -91,7 +92,7 @@ void mp_profile_editor_check_unlock_us(struct MpProfileEditorScreen *p) {
                 rec = mp_profile_working_copy_us + D_001DDA04_sda * 0x1F0;
                 rec[0x50] |= 0x40;
                 obj = p->selector;
-                (*(void (**)(void *, s32))(*(u8 **)&obj->anim_flags + 0x88))(obj, 0x12);
+                obj->vtable->set_cursor(obj, 0x12);
                 p->counter2 = -2;
             }
         } else if (m & 0xF000) {

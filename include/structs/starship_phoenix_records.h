@@ -118,20 +118,6 @@ struct ClassL03_003A2C68Record {
     /* 0x25C4 */ s32 state;
 };
 
-/* Used by enemy_group_attack_order_next. */
-struct EnemyGroupAttackOrderNextBlock {
-    /* 0x00 */ u8 unk_00[0x1a];
-    /* 0x1A */ s16 order;
-    /* 0x1C */ u8 unk_1C;
-};
-
-/* Used by enemy_group_attack_order_release. */
-struct EnemyGroupAttackOrderReleaseBlock {
-    /* 0x00 */ u8 unk_00[0x1a];
-    /* 0x1A */ s16 unk_1A;
-    /* 0x1C */ u8 unk_1C;
-};
-
 /* Used by lobber_enemy_draw_ring. */
 struct LobberEnemyDrawRingArg0 {
     /* 0x00 */ u8 unk_00[0x10];

@@ -12,6 +12,7 @@
 #include "structs/moby.h"
 #include "structs/globals_gameplay.h"
 #include "structs/pad.h"
+#include "structs/particle.h"
 
 /* declared by functions of L03_003A2328.c, which this file was cut from */
 void moby_set_state(s32, s32, s32);
@@ -173,7 +174,7 @@ void teleport_hero_sparks(void *moby_ptr, void *colors_ptr) {
     for (i = 0; i < 24; i++) {
         s32 spin;
         f32 size;
-        u8 *particle;
+        struct Particle *particle;
         moby_random_volume_point(0.0f, hero_003A2790.body_moby, hero_volume_table_003A2790, point, 0);
         velocity = moby->matrix[2];
         vec_set_length(&velocity, &velocity, pvars[4] * 0.040000003f);
@@ -182,7 +183,7 @@ void teleport_hero_sparks(void *moby_ptr, void *colors_ptr) {
         particle = particle_spawn_sprite(point, &velocity, (s32)((f32)((rand_int(20, 25) * 5 + 2) / 6) * pvars[4]), colors[0], spin, 0x7F, 0x7F, size * 210000.0f, 2100.0f, -0.0012f, 1);
         spin = -(spin * 2);
         particle = particle_spawn_sprite(point, &velocity, (s32)((f32)((rand_int(20, 25) * 5 + 2) / 6) * pvars[4]), colors[1], spin, 0x30, 0x30, (size *= 4.0f) * 210000.0f, 4200.0f, -0.0012f, 0);
-        if (particle) particle[2] = *phoenix_particle_textures.unk_D4;
+        if (particle) particle->texture = *phoenix_particle_textures.unk_D4;
     }
     pvars[4] = pvars[4] + 0.035000004f;
     if (pvars[4] > 1.0f) pvars[4] = 1.0f;

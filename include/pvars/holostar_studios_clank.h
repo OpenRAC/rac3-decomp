@@ -10,16 +10,6 @@
 
 struct Moby;
 
-/* Used by blade_enemy_blades_draw. */
-struct BladeEnemyBladesVars {
-    /* 0x000 */ u8 unk_00[0x220];
-    /* 0x220 */ s32 unk_220;
-    /* 0x224 */ u8 unk_224[0x14];
-    /* 0x238 */ f32 texture_scroll;
-    /* 0x23C */ u8 unk_23C[0x80];
-    /* 0x2BC */ s32 trail_head;
-};
-
 /* Used by blade_enemy_die and blade_enemy_init. */
 struct BladeEnemyVars {
     /* 0x000 */ u8 unk_00[0x30];
@@ -218,12 +208,6 @@ struct HangingPropDustVars {
     /* 0x30 */ vu0_v4 unk_30;
 };
 
-/* Used by hero_update_state_holostar. */
-struct HeroUpdateStateHolostarVars {
-    /* 0x00 */ u8 unk_00[0x34];
-    /* 0x34 */ s32 unk_34;
-};
-
 /* Used by holostar_boss_advance_stage and holostar_boss_upkeep. */
 struct HolostarBossL23Vars {
     /* 0x000 */ u8 unk_00[0x30];
@@ -320,12 +304,6 @@ struct HolostarBossVars {
 struct HolostarBossPickPointOffHeroVars {
     /* 0x000 */ u8 unk_00[0x378];
     /* 0x378 */ f32 unk_378;
-};
-
-/* Used by holostar_boss_reset_stage. */
-struct HolostarBossResetStageVars {
-    /* 0x000 */ u8 unk_00[0x390];
-    /* 0x390 */ s32 unk_390;
 };
 
 /* Used by holostar_boss_tick. */
@@ -460,12 +438,6 @@ struct ProjectileL23Vars {
     /* 0x14 */ s32 unk_14;
     /* 0x18 */ s32 unk_18;
     /* 0x1C */ f32 unk_1C;
-};
-
-/* Used by shrub_debris_spawn. */
-struct ShrubDebrisVars {
-    /* 0x00 */ u8 unk_00[0x54];
-    /* 0x54 */ s32 unk_54;
 };
 
 /* Used by straight_shooter_check_destroy, straight_shooter_fire and straight_shooter_update. */

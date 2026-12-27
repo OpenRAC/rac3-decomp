@@ -54,7 +54,7 @@ void projectile_l22_impact_burst_us(vu0_v4 *pos, s32 a1, s32 big) {
             q->unk_03 = 0x44;
             q->unk_0A = 0x5A;
             q->unk_09 = 0x44;
-            data = (u8 *)q + 0x20;
+            data = q->unk_20;
             data->unk_1C = 5.0f;
             data->unk_04 = 3;
             data->unk_0A = 0x30;

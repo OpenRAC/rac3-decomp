@@ -3,6 +3,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/moby.h"
 #include "common.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L01_00301A90 */
 #include "vu0.h"
@@ -32,7 +33,7 @@ __asm__(".extern D_L01_001DC50C, 4");
 extern void vec_set_length_us(void *, void *, f32);
 extern s32 timer_tick_short_us(void *);
 extern s32 colour_lerp_us(s32, s32, f32);
-extern u8 *particle_spawn_still_us(void *, s32, s32, s32, s32, s32, s32, s32, f32);
+extern struct Particle *particle_spawn_still_us(void *, s32, s32, s32, s32, s32, s32, s32, f32);
 
 typedef struct {
     u8 pad[0x57];
@@ -58,7 +59,7 @@ s32 nanotech_collect_glows_us(struct Moby *obj) {
     f32 d;
     f32 t;
     f32 keep;
-    u8 *r;
+    struct Particle *r;
 
     st = obj->pvar;
     vec_sub_ab(&va, &D_L01_001E2A40_00301A90, &obj->position);
@@ -98,13 +99,13 @@ s32 nanotech_collect_glows_us(struct Moby *obj) {
                               (u8)(s32)st->fa[i], x, 0, 2, 1, 0,
                               D_L01_001DC580_00301A90[i] * d);
         if (r != 0) {
-            r[2] = *particle_type_textures_us[0xF8 / 4];
+            r->texture = *particle_type_textures_us[0xF8 / 4];
         }
         r = particle_spawn_still_us(&va, ah | 0xFFFFFF,
                               (u8)(s32)st->fa[i], nanotech_glow_texture_entry_us, nanotech_glow_core_blend_flag_us, 2, 1, 0,
                               D_L01_001DC580_00301A90[i] * (d * 0.7f));
         if (r != 0) {
-            r[2] = *particle_type_textures_us[0xF8 / 4];
+            r->texture = *particle_type_textures_us[0xF8 / 4];
         }
         vec_add_ab(&va, &va, &vb);
     }

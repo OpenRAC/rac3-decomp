@@ -408,7 +408,7 @@ void pickup_event_handler(struct Moby *moby, s32 *event) {
 /* localdecomp:end func_L40_00423120 */
 
 /* localdecomp:start func_L40_00423310 */
-extern u8 *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern f32 vec_distance_squared(void *, void *);
 extern s32 moby_event_pending_kind0_copy(void *);
 extern void moby_send_use_event(void *, void *);
@@ -428,28 +428,28 @@ extern s32 *mp_player_table[8] __attribute__((section(".sdata")));
  */
 s32 pickup_poll_state(struct Moby *moby) {
     PickupPollVars *pvar = moby->pvar;
-    PickupHitRecord *hit = (PickupHitRecord *)damage_queue_get(moby, 0x0B030001, 0);
+    struct MobyHit *hit = damage_queue_get(moby, 0x0B030001, 0);
     s32 i;
     s32 send_use;
     u8 *attacker;
     struct MpPlayerTableRecord *player;
 
     if (hit != 0) {
-        if (hit->unk_24 == 0x2000000) {
+        if (hit->flags == 0x2000000) {
             hit = 0;
         }
     }
     moby->hit = 0xFF;
     switch (moby->state) {
     case 1:
-        if (hit != 0 && 0.0f < hit->unk_2C) {
+        if (hit != 0 && 0.0f < hit->damage) {
             if (moby_event_pending_kind0_copy(moby) == 0) {
                 pickup_collect_effects(moby, 0, (s32)hit);
                 send_use = 1;
                 moby_set_state(moby, 2, -1);
                 attacker = 0;
-                if (hit->unk_20 != 0) {
-                    attacker = moby_owner_player(hit->unk_20);
+                if ((s32)hit->attacker != 0) {
+                    attacker = moby_owner_player((s32)hit->attacker);
                     if (attacker != 0 && attacker[0x1A14] == 0) {
                         send_use = 0;
                     }

@@ -5,6 +5,7 @@
 #include "structs/moby.h"
 #include "structs/shared_weapons_records.h"
 #include "structs/weapons_types.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L39_0066BA58 */
 #include "vu0.h"
@@ -24,7 +25,7 @@ typedef struct {
 extern void vec_rotate_by_matrix_us(void *, void *, void *);
 extern void moby_joint_matrix_us(void *, s32, void *);
 extern void moby_point_position_us(void *, s32, void *);
-extern u8 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern void vec_scale_us(void *, void *, f32);
 extern f32 vec_length_us(void *);
 extern void dir_from_angles_us(void *, f32, f32, f32);
@@ -110,14 +111,14 @@ void shot_event_replay_us(void *a0, struct Moby *moby, struct Moby *target) {
         vec_rotate_by_matrix_us(&v30, &D_L39_0024AD00_0066BA58[g->unk_2FE], (u8 *)g->moby + 0xC0);
         vec_add_ab(&v30, &v30, ((struct ShotEventReplayRecord4 *)p->unk_2528)->moby + 0x10);
         if (target != 0) {
-            struct Moby *sz;
+            struct DamageRecord *sz;
             u8 *t;
             u8 *x;
 
             len = 0.1f;
-            sz = (struct Moby *)moby_damage_record_us(target);
+            sz = moby_damage_record_us(target);
             if (sz != 0) {
-                len = sz->position.x;
+                len = sz->aim_height;
             }
             vec_scale_us(&v190, &target->matrix[2], len);
             vec_add_ba(&v190, &target->position, &v190);
@@ -176,14 +177,14 @@ void shot_event_replay_us(void *a0, struct Moby *moby, struct Moby *target) {
         }
         moby_point_position_us(g->moby, g->unk_2FF ? 0x12 : 0x11, &v30);
         if (target != 0) {
-            struct Moby *sz;
+            struct DamageRecord *sz;
             u8 *t;
             u8 *x;
 
             len = 0.1f;
-            sz = (struct Moby *)moby_damage_record_us(target);
+            sz = moby_damage_record_us(target);
             if (sz != 0) {
-                len = sz->position.x;
+                len = sz->aim_height;
             }
             vec_scale_us(&v190, &target->matrix[2], len);
             vec_add_ba(&v190, &target->position, &v190);

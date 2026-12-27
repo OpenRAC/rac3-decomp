@@ -128,7 +128,7 @@ typedef struct FireballData {
     /* 0x19 */ u8 flags; /* 1: smoke, 2: slows more and flares again, 4: rises, 8: long smoke */
     /* 0x1A */ u8 generation;
     /* 0x1B */ u8 total_life;
-    /* 0x1C */ f32 size; /* the height of its size curve (assumed) */
+    /* 0x1C */ f32 size; /* s: its life takes it from (8 - 3s) / 11, at least 0, to 8(s + 1) / 11 */
 } FireballData;
 
 /* Type 0x0C: a puff that takes its sizes and colors from one of two tuning sets. */
@@ -1145,7 +1145,7 @@ typedef struct Particle {
         /* 0x04 */ u8 rgba[4];
     };
     /* 0x08 */ u8 spin; /* 256 is a full turn; a glare keeps its fade frames here */
-    /* 0x09 */ u8 draw_range; /* how near (low 4 bits) and how far (high) it is drawn (assumed) */
+    /* 0x09 */ u8 draw_range; /* depth to draw at: from the low 4 bits / 4, to the high 4 bits * 32 (15: no limit) */
     /* 0x0A */ s16 timer; /* frames left */
     union {
         /* 0x0C */ f32 size; /* 210000 is one world unit */

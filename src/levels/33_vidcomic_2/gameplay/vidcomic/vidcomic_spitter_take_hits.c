@@ -11,7 +11,7 @@
 /* localdecomp:start func_L33_0034E8C0 */
 extern s32 timer_tick(void *);
 extern void moby_colour_pulse_update(void *, void *);
-extern struct VidcomicSpitterTakeHit *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern void moby_hit_flash_start_front(void *, void *);
 extern void vidcomic_push_hero_out(void *, f32, f32);
 void vidcomic_spitter_set_state(struct Moby *, s32);
@@ -31,7 +31,7 @@ extern f32 hero_position_y[];
    Does nothing while it waits hidden in state 10. */
 void vidcomic_spitter_take_hits(struct Moby *moby) {
     struct MobyColourPulseVars *pvars = moby->pvar;
-    struct VidcomicSpitterTakeHit *hit;
+    struct MobyHit *hit;
     f32 damage;
 
     if (moby->state == 10 && pvars->unk_9C != 0) {
@@ -46,7 +46,7 @@ void vidcomic_spitter_take_hits(struct Moby *moby) {
         if (0.0f < damage) {
             if (moby->state != 1 && pvars->unk_74 <= 0) {
                 pvars->unk_10 -= damage;
-                if (hit->unk_20 != 0 && ((struct Moby *)hit->unk_20)->oclass == 0x173F) {
+                if (hit->attacker != 0 && hit->attacker->oclass == 0x173F) {
                     pvars->unk_74 = vidcomic_spitter_invuln_frames_class_173f;
                 } else {
                     pvars->unk_74 = 0xC;
@@ -56,7 +56,7 @@ void vidcomic_spitter_take_hits(struct Moby *moby) {
                 pvars->pulse.to[0] = 0xFF;
                 moby_hit_flash_start_front(moby, pvars);
                 if (pvars->unk_10 <= 0.0f) {
-                    if (hit->unk_10 < 0.0f) {
+                    if (hit->momentum.x < 0.0f) {
                         pvars->unk_60 = -vidcomic_spitter_death_knockback_speed_x;
                         moby->rotation.z = vidcomic_spitter_yaw_facing_pos_x;
                     } else {
@@ -66,7 +66,7 @@ void vidcomic_spitter_take_hits(struct Moby *moby) {
                     pvars->unk_68 = vidcomic_spitter_death_knockback_speed_z;
                     vidcomic_spitter_set_state(moby, 1);
                 } else {
-                    if (hit->unk_10 < 0.0f) {
+                    if (hit->momentum.x < 0.0f) {
                         pvars->unk_60 = -vidcomic_spitter_hit_knockback_speed_x;
                         moby->rotation.z = vidcomic_spitter_yaw_facing_pos_x;
                     } else {

@@ -323,13 +323,6 @@ typedef struct {
 } SpriteInitBlockMp;
 
 typedef struct {
-    /* 0x00 */ f32 part;
-    /* 0x04 */ s16 total;
-    /* 0x06 */ u8 unk_06[0xA];
-    /* 0x10 */ f32 zoom;
-} TargetHealth;
-
-typedef struct {
     /* 0x00 */ s32 pad0[0x10];
 } TextWidgetInitBlockMp;
 
@@ -534,11 +527,6 @@ typedef struct {
     /* 0x00 */ s32 first;
     /* 0x04 */ s32 second;
 } DeathColorPair;
-
-typedef struct {
-    /* 0x00 */ u8 pad0[0x19];
-    /* 0x19 */ u8 unk_19;
-} DeathShapeInfo;
 
 typedef union {
     u32 w[2];
@@ -2004,25 +1992,6 @@ typedef struct {
 } RingProjectileSpawnVars;
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x10];
-    /* 0x10 */ vu0_v4 pos;
-    /* 0x20 */ u8 pad20[0x4];
-    /* 0x24 */ u8 *pclass;
-    /* 0x28 */ u8 unk_28[0x4];
-    /* 0x2C */ f32 scale;
-    /* 0x30 */ u8 update_dist;
-    /* 0x31 */ u8 in_view;
-    /* 0x32 */ u16 draw_dist;
-    /* 0x34 */ u16 mode_flags;
-    /* 0x36 */ u8 unk_36[0x32];
-    /* 0x68 */ RingProjectileSpawnVars *state;
-    /* 0x6C */ u8 unk_6C[0x2C];
-    /* 0x98 */ s32 collision;
-    /* 0x9C */ u8 unk_9C[0x1C];
-    /* 0xB8 */ void *owner;
-} RingProjectileSpawnMoby;
-
-typedef struct {
     /* 0x00 */ u8 *moby;
     /* 0x04 */ s32 unk_04;
     /* 0x08 */ s16 unk_08;
@@ -2106,6 +2075,8 @@ typedef struct {
     /* 0x90 */ s32 unk_90;
     /* 0x94 */ s32 unk_94;
     /* 0x98 */ s32 unk_98;
+    /* 0x9C */ u8 unk_9C[0x3FFF64];
+    /* 0x400000 */ u8 unk_400000[0x10];
 } SceneChunkHeader;
 
 typedef struct {

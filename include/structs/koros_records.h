@@ -174,16 +174,6 @@ struct KorosVentBreakRecord {
     /* 0x48 */ s32 unk_48;
 };
 
-/* Used by koros_vent_break_side_bangle_us. */
-struct KorosVentBreakRecord2 {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 unk_10;
-    /* 0x20 */ u8 unk_20[0x48];
-    /* 0x68 */ void *unk_68;
-    /* 0x6C */ u8 unk_6C[0x10];
-    /* 0x7C */ u16 mask;
-};
-
 /* Used by megabot_show_koros. */
 struct MegabotShowKorosRecord {
     /* 0x00 */ u8 unk_00[0x10];
@@ -198,14 +188,6 @@ struct MegabotShowKorosRecord {
     /* 0x98 */ s32 unk_98;
 };
 
-/* Used by triggered_rotator_update. */
-struct TriggeredRotatorTarget {
-    /* 0x00 */ u8 unk_00[0xf0];
-    /* 0xF0 */ f32 unk_F0;
-    /* 0xF4 */ f32 unk_F4;
-    /* 0xF8 */ f32 unk_F8;
-};
-
 /* Used by beam_cannon_get_muzzle. */
 struct BeamCannonGetMuzzleLink {
     /* 0x00 */ u8 unk_00[0x40];
@@ -213,6 +195,8 @@ struct BeamCannonGetMuzzleLink {
     /* 0x44 */ u8 unk_44[0x4];
     /* 0x48 */ s16 unk_48;
     /* 0x4A */ u8 unk_4A;
+    /* 0x4B */ u8 unk_4B[0x5];
+    /* 0x50 */ u8 unk_50[0x10];
 };
 
 /* Used by beam_cannon_init. */
@@ -228,6 +212,8 @@ struct KorosCutsceneSparksSpark {
     /* 0x00 */ u8 unk_00[0xc];
     /* 0x0C */ f32 scale;
     /* 0x10 */ s32 timer;
+    /* 0x14 */ u8 unk_14[0xC];
+    /* 0x20 */ u8 unk_20[0x10];
 };
 
 #endif

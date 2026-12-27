@@ -15,6 +15,7 @@
 #include "vu0.h"
 #include "structs/globals_effects.h"
 #include "structs/particles_types.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L01_0046A938 */
 
@@ -1799,14 +1800,14 @@ void particle_life_fade_update(Particle *particle) {
 /* localdecomp:start func_L01_0046E5A8 */
 
 extern u8 *homing_spark_textures[];
-extern u8 *moby_damage_record(s32);
+extern struct DamageRecord *moby_damage_record(s32);
 
 /* Spawns a homing spark (particle type 0x4E): like the sparkle, but it can be given a target
    moby to steer toward. Returns the particle, or 0. */
 Particle *particle_spawn_homing_spark(vu0_v4 *pos, s32 life, s32 color, s32 roll_mode, s32 spin, f32 *velocity, s32 target, f32 size, f32 start_size) {
     Particle *particle = particle_alloc(78);
     HomingSparkData *data;
-    struct Moby *damage_record;
+    struct DamageRecord *damage_record;
     f32 *data_velocity;
     if (particle != 0) {
         particle->position = *pos;
@@ -1835,7 +1836,7 @@ Particle *particle_spawn_homing_spark(vu0_v4 *pos, s32 life, s32 color, s32 roll
         if (target != 0) {
             damage_record = moby_damage_record(target);
             if (damage_record != 0) {
-                data->position_x = damage_record->position.x;
+                data->position_x = damage_record->aim_height;
             }
         }
         data_velocity = data->velocity;

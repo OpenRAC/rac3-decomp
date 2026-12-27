@@ -8,6 +8,7 @@
 #include "structs/moby.h"
 #include "structs/globals_gameplay.h"
 #include "structs/gameplay_types.h"
+#include "structs/enemy.h"
 
 
 /* localdecomp:start func_L40_003EFDE0 */
@@ -60,7 +61,7 @@ extern f32 fast_atan2(f32, f32);
 extern f32 angle_spring(void *, f32, void *, f32, f32, f32, s32);
 extern s32 anim_frame_reached(void *, f32);
 extern void moby_point_position(void *, s32, void *);
-extern u8 *moby_damage_record(s32);
+extern struct DamageRecord *moby_damage_record(s32);
 extern void vec_set_length(void *, void *, f32);
 extern void bolt_spawn_mp(struct Moby *, vu0_v4 *, vu0_v4 *, s32, s32, f32, f32, f32);
 extern f32 vec_distance_xy(void *, void *);
@@ -73,7 +74,7 @@ extern s32 coll_line(void *, void *, s32, void *, s32);
 extern s32 moby_guber_kind(void *);
 extern struct MsgRecord *net_msg_alloc(void);
 extern s32 net_msg_header(s32, void *, s32, void *, void *);
-extern s32 explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+extern struct Moby *explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void squad_bot_hop_velocity(u8 *);
 extern void ranger_bot_check_players_near(struct Moby *, void *);
 extern void moby_sounds_stop_mp(void *, s32);
@@ -82,10 +83,6 @@ extern void moby_anim_blend_if_changed(u8 *, s32, s32, s32);
 extern void moby_anim_blend(u8 *, s32, s32, s32);
 extern void moby_state_age_tick(void *);
 
-typedef struct {
-    /* 0x00 */ u8 pad_00[0xB8];
-    /* 0xB8 */ void *unk_B8;
-} SquadBotUpdateExplosion;
 
 
 /*
@@ -101,7 +98,7 @@ typedef struct {
  */
 void squad_bot_update(struct Moby *self) {
     struct SquadVars *pvars;
-    SquadBotUpdateDamageRecord *damage_record;
+    struct DamageRecord *damage_record;
     void *uid;
     SquadBotUpdateView *guber;
     u8 state;
@@ -187,7 +184,7 @@ void squad_bot_update(struct Moby *self) {
                     if (pvars->moby != 0) {
                         damage_record = moby_damage_record((s32)pvars->moby);
                         if (damage_record != 0) {
-                            vec_set_length(&d, &ranger_aim_offset_axis, damage_record->unk_10);
+                            vec_set_length(&d, &ranger_aim_offset_axis, damage_record->aim_height);
                             vec_add_ab(&c, &c, &d);
                         }
                     }
@@ -410,14 +407,14 @@ moved:
             }
         }
         if (*(&self->anim_flags) & 2) {
-            SquadBotUpdateExplosion *explosion;
+            struct Moby *explosion;
             squad_bot_die_effects(self);
             moby_guber_destroy(self);
-            explosion = (u8 *)explosion_spawn(&self->position, 0, 5, 5, 5, 10, 10, 3, 1.0f, 0.0f, 0.0f, 2.0f,
+            explosion = explosion_spawn(&self->position, 0, 5, 5, 5, 10, 10, 3, 1.0f, 0.0f, 0.0f, 2.0f,
                                        0, 1, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF,
                                        0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
             if (explosion != 0) {
-                explosion->unk_B8 = self;
+                explosion->parent = self;
             }
             moby_set_state(self, 0x25, -1);
             self->collision = 0;

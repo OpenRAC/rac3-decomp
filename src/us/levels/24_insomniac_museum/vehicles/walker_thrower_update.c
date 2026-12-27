@@ -5,6 +5,7 @@
 #include "structs/moby.h"
 #include "structs/render_types.h"
 #include "structs/hero.h"
+#include "structs/enemy.h"
 
 extern s32 D_L24_001E8F58_003510A0[];
 
@@ -54,7 +55,7 @@ extern f32 D_L24_001DD5A4_003510A0;
 __asm__(".extern D_L24_001DD5A4_003510A0, 4");
 extern f32 D_L24_001DD5A8_003510A0;
 __asm__(".extern D_L24_001DD5A8_003510A0, 4");
-extern f32 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern s32 rand_below_us(s32);
 extern s32 rand_int_us(s32, s32);
 extern f32 rand_range_us(f32, f32);
@@ -131,7 +132,7 @@ void walker_thrower_update_us(struct Moby *m) {
     s32 var_f13;
     s32 var_f14;
     s32 var_f15;
-    f32 *temp_4_8;
+    struct DamageRecord *temp_4_8;
     f32 temp_4_2;
     f32 temp_f0;
     f32 temp_f0_2;
@@ -877,7 +878,7 @@ void walker_thrower_update_us(struct Moby *m) {
                     }
                     break;
                 case 7:                             /* switch 2 */
-                    if (((s32) D_L24_001DF0C0_003510A0 >= 3) && ((temp_16_8 = D_L24_001DF51C_003510A0 + (pv->unk_2EC << 8), temp_4_8 = moby_damage_record_us(temp_16_8), (temp_16_8 == 0)) || (temp_3_5 = *(u8 *)&((struct Hero *)temp_16_8)->unk_20, (temp_3_5 == 0xFE)) || (temp_3_5 == 0xFD) || (*temp_4_8 <= 0.0f)) && (pv->unk_234 == 1)) {
+                    if (((s32) D_L24_001DF0C0_003510A0 >= 3) && ((temp_16_8 = D_L24_001DF51C_003510A0 + (pv->unk_2EC << 8), temp_4_8 = moby_damage_record_us(temp_16_8), (temp_16_8 == 0)) || (temp_3_5 = *(u8 *)&((struct Hero *)temp_16_8)->unk_20, (temp_3_5 == 0xFE)) || (temp_3_5 == 0xFD) || (temp_4_8->health <= 0.0f)) && (pv->unk_234 == 1)) {
                         moby_set_state(m, 0x14, 2);
                         if (m->cur_seq != 3) {
                             moby_anim_blend_us(m, 3, 0, 10);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
 #include "structs/moby.h"
@@ -41,21 +42,6 @@ typedef struct {
     /* 0xF0 */ vu0_q unk_F0;
 } PoolMoby;
 typedef struct {
-    /* 0x00 */ f32 unk_00;
-    /* 0x04 */ s16 unk_04;
-} PoolMobyHealth;
-typedef struct {
-    /* 0x00 */ s16 unk_00;
-    /* 0x02 */ s16 unk_02;
-    /* 0x04 */ u8 unk_04;
-    /* 0x05 */ u8 unk_05;
-    /* 0x06 */ u8 unk_06;
-    /* 0x07 */ u8 unk_07[0x13];
-    /* 0x1A */ u8 unk_1A;
-    /* 0x1B */ u8 unk_1B[0x1D];
-    /* 0x38 */ s16 unk_38;
-} PoolMobyTint;
-typedef struct {
     /* 0x00 */ u8 unk_00[8];
     /* 0x08 */ void *owner;
 } PoolMobyOwnerLink;
@@ -72,39 +58,39 @@ typedef void (*Fn_003B52B0)(u8 *, s32);
 extern void mat3_from_euler_vu0(void *, void *);
 extern PoolMobyOwnerLink *moby_pool_link(PoolMoby *);
 extern void moby_anim_cut(PoolMoby *, s32, s32);
-extern PoolMobyHealth *moby_damage_record(PoolMoby *);
-extern void enemy_pool_apply_stats(PoolMoby *, PoolMobyHealth *);
-extern PoolMobyTint *moby_reaction_vars(PoolMoby *);
+extern struct DamageRecord *moby_damage_record(PoolMoby *);
+extern void enemy_pool_apply_stats(PoolMoby *, struct DamageRecord *);
+extern struct HitReaction *moby_reaction_vars(PoolMoby *);
 extern void moby_set_colour(PoolMoby *, s32, s32, s32);
 
 /* Resets a pooled moby for reuse: copies the placement from source (if given), links it to its
    owner, restores visibility, collision class, animation, health and tint, and enters state 0. */
-void pool_moby_reset(void *owner, PoolMoby *moby, PoolMoby *source) {
+void pool_moby_reset(void *owner, struct Moby *moby, struct Moby *source) {
     PoolMobyClass *moby_class;
-    PoolMobyHealth *health_record;
-    PoolMobyTint *tint_record;
+    struct DamageRecord *health_record;
+    struct HitReaction *tint_record;
     moby->unk_7F = 0;
     if (owner != 0) {
-        moby->unk_21 = 255;
+        moby->group = 255;
     }
     if (source != 0) {
-        PoolMobySourceVars *source_vars = source->source_vars;
-        moby->unk_30 = source_vars->unk_81;
-        moby->unk_32 = source_vars->unk_82;
-        moby->pos = source->pos;
-        moby->unk_F0 = source->unk_F0;
-        mat3_from_euler_vu0(moby->unk_C0, &moby->unk_F0);
+        PoolMobySourceVars *source_vars = source->pvar;
+        moby->update_dist = source_vars->unk_81;
+        moby->draw_dist = source_vars->unk_82;
+        *(vu0_q *)&moby->position = *(vu0_q *)&source->position;
+        *(vu0_q *)&moby->rotation = *(vu0_q *)&source->rotation;
+        mat3_from_euler_vu0(&moby->matrix[0], &moby->rotation);
     }
     moby_pool_link(moby)->owner = owner;
-    moby->unk_20 = 0;
-    moby->unk_34 &= ~2;
-    moby_class = moby->moby_class;
-    moby->unk_95 = 0;
+    moby->state = 0;
+    moby->mode_flags &= ~2;
+    moby_class = moby->pclass;
+    moby->behavior = 0;
     if (moby_class != 0) {
-        moby->unk_34 &= ~0x45;
-        moby->unk_34 |= moby_class->unk_44 & 0x1000;
-        moby->unk_98 = moby_class->unk_10;
-        moby->unk_31 = 1;
+        moby->mode_flags &= ~0x45;
+        moby->mode_flags |= moby_class->unk_44 & 0x1000;
+        moby->collision = moby_class->unk_10;
+        moby->in_view = 1;
         moby_anim_cut(moby, 0, 0);
     }
     health_record = moby_damage_record(moby);
@@ -112,16 +98,16 @@ void pool_moby_reset(void *owner, PoolMoby *moby, PoolMoby *source) {
         if (source != 0) {
             enemy_pool_apply_stats(moby, health_record);
         }
-        health_record->unk_00 = health_record->unk_04;
+        health_record->health = health_record->max_health;
     }
     tint_record = moby_reaction_vars(moby);
     if (tint_record != 0) {
-        tint_record->unk_1A = 0;
-        tint_record->unk_38 = 0;
-        if (tint_record->unk_00 != 0) {
-            tint_record->unk_00 = 0;
-            moby_set_colour(moby, tint_record->unk_04, tint_record->unk_05, tint_record->unk_06);
-            tint_record->unk_02 = 1;
+        tint_record->mode = 0;
+        tint_record->flags = 0;
+        if (tint_record->pulse.timer != 0) {
+            tint_record->pulse.timer = 0;
+            moby_set_colour(moby, tint_record->pulse.from[0], tint_record->pulse.from[1], tint_record->pulse.from[2]);
+            tint_record->pulse.fading_back = 1;
         }
     }
 }
@@ -180,7 +166,7 @@ void enemy_spawner_spawn_effect(void *self, struct EnemySpawnerRecord *spawner, 
 /* localdecomp:end func_L01_003B6A80 */
 
 /* localdecomp:start func_L01_003B6AB0 */
-extern void pool_moby_reset(void *owner, PoolMoby *m, PoolMoby *src);
+extern void pool_moby_reset(void *owner, struct Moby *m, struct Moby *src);
 
 extern struct Moby *enemy_pool_take(s32);
 

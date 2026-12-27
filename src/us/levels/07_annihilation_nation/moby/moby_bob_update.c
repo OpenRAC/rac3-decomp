@@ -21,7 +21,7 @@ void moby_bob_update_us(struct Moby *object) {
     MobyBobAngleUs *angle = object->pvar;
     f32 value;
     if (object->state == 0) {
-        ((s32 *)angle)[1] = 0;
+        *(s32 *) &angle->delta = 0;
         angle->current = func_L07_00440EE8();
         angle->target = func_L07_00440E30(0.0349065885f, 0.069813177f);
         object->state = 1;

@@ -7,6 +7,7 @@
 #include "structs/globals_gameplay.h"
 #include "structs/globals_weapons.h"
 #include "structs/effects_types.h"
+#include "structs/particle.h"
 
 /* NTSC-U version of `glow_shot_update`: 60 Hz spin step (0.11635529f) and particle count 0x14. */
 /* localdecomp:start func_L07_003E22E0 */
@@ -53,7 +54,7 @@ extern f32 angle_add_us(f32, f32);
 extern void moby_point_position_us(void *, s32, void *);
 extern s32 rand_below_us(s32);
 extern f32 rand_range_us(f32, f32);
-extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern void func_L01_004026A0_003E22E0(void *, void *);
 
 /* Update of the shot: falls under its gravity, damages what it hits, keeps a light on itself,
@@ -64,7 +65,7 @@ void glow_shot_update_us(struct Moby *obj) {
     vu0_v4 v10;
     GlowShotUpdateView ev;
     GlowShotPvars *p;
-    u8 *o;
+    struct Particle *o;
     struct Moby *e;
     struct LightSlots *rec;
     s32 hit;
@@ -148,8 +149,8 @@ void glow_shot_update_us(struct Moby *obj) {
     g = rand_range_us(500.0f, 1500.0f);
     o = particle_spawn_ember_us(&v10, zero_vector_l07_us, 0x14, 0x60, 0x101010, r, f, g, 1.0f, 0.0f, 0.0f);
     if (o != 0) {
-        o[2] = *particle_texture_lists_l07_us.unk_5C;
-        o[3] = 0x44;
+        o->texture = *particle_texture_lists_l07_us.unk_5C;
+        o->blend = 0x44;
     }
     *(vu0_q *)&ev = *(vu0_q *)&v10;
     i = 3;

@@ -38,7 +38,7 @@ damage (`damage_queue_add`) and makes its explosion. `blast_damage_apply` hurts 
 | Name | Class (data) | Update | What it does |
 |---|---|---|---|
 | Shock Blaster | 6243 | `shock_blaster_update` | fires a ray (`shock_blaster_ray_spawn`) |
-| Shock Cannon | 6274 | `shock_cannon_update` | the last upgrade of the Shock Blaster (assumed); its rays move and burn on |
+| Shock Cannon | 6274 | `shock_cannon_update` | the Shock Blaster at level 5; its rays move and burn on |
 | Nitro Launcher | 6245 | `nitro_update` | lobs a charge (`nitro_charge_update`) that ends in a blast (`nitro_blast_update`); from level 2 on the blast leaves acid |
 | Nitro Launcher, level 5 | 6277 | `nitro_v5_update` | throws several blasts and works out where they land |
 | N60 Storm | 6334 | `n60_update` | two muzzles, bullets that fly (`n60_bullet_update`) |
@@ -65,7 +65,7 @@ damage (`damage_queue_add`) and makes its explosion. `blast_damage_apply` hurts 
 | Bomb thrower | 192 | `bomb_launcher_update` | a held gun that lobs bombs |
 | Wrench | 71 | `wrench_update` | item 9; its look follows the greatest health |
 | Swingshot (Hypershot) | 6367 | `swingshot_update` | a claw on a cable (`swingshot_claw_update`) |
-| Refractor | 6238 | `refractor_update` | turns a laser aside (assumed) |
+| Refractor | 6238 | `refractor_update` | takes in up to four beams and sends one on where Ratchet aims |
 | Heli-pack | 607 | `heli_pack_update` | on the back; spins its rotor in the glide |
 
 The files of `src/levels/shared/` have the names that the original link order gave them, so parts of a weapon can lie in a

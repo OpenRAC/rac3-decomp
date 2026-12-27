@@ -5,6 +5,7 @@
 #include "structs/moby.h"
 #include "structs/globals_weapons.h"
 #include "structs/network_types.h"
+#include "structs/enemy.h"
 
 /*
  * NTSC-U version of `morph_ray_update` in src/levels/shared/network/mp_is_valid_target.c: 60 Hz
@@ -120,7 +121,7 @@ extern void player_moby_lists_coll_on(s32);
 extern s32 ball_damage_us(void *, f32, s32, void *, s32);
 extern void player_moby_lists_coll_off(void);
 extern s32 timer_tick_us(void *);
-extern u8 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern s32 hero_weapon_upgraded_mp_us(u8 *, s32);
 extern f32 lerp_us(f32, f32, f32);
 extern s32 colour_pulse_step(void *, s32, s32, f32);
@@ -175,7 +176,7 @@ void morph_ray_update_us(struct Moby *o) {
     MorphRayVars *v = o->pvar;
     MorphRayPlayer *g = v->g;
     void *target = 0;
-    MorphTargetRecord *info = 0;
+    struct DamageRecord *info = 0;
     MorphRayPlayer *h1;
     s32 one;
     MorphRayPlayer *h2;
@@ -286,11 +287,11 @@ void morph_ray_update_us(struct Moby *o) {
         if (target != 0 || v->unk_44 != 0) {
             struct MpWeaponTable *e;
             if (target != 0) {
-                info = (MorphTargetRecord *)moby_damage_record_us(target);
+                info = moby_damage_record_us(target);
                 if (target != v->unk_10 && v->unk_44 == 0) {
                     v->unk_10 = target;
-                    v->unk_14 = info->unk_04;
-                    v->unk_18 = info->unk_00;
+                    v->unk_14 = info->max_health;
+                    v->unk_18 = info->health;
                     v->unk_44 = 0x17;
                     if (v->unk_14 <= 1.0f) v->unk_18 = 0.0f;
                 }
@@ -320,7 +321,7 @@ void morph_ray_update_us(struct Moby *o) {
                 if (((h3->vehicle == 0 && h3->vehicle_mode == 0) || (h3->vehicle != 0 && (h3->vehicle->unk_2F8 & 0x4000000))) && info != 0) {
                     u8 *q;
                     u16 bits;
-                    info->unk_17 = 9;
+                    info->weapon = 9;
                     q = &g->unk_1A41;
                     if (*q == 0) {
                         bits = 0;
@@ -344,14 +345,14 @@ void morph_ray_update_us(struct Moby *o) {
                     }
                     h3->unk_2460 = g;
                     h3->unk_2464 = (bits >> 9) & 1;
-                    if (info->unk_0E == 1) {
-                        if (rand_int_mp_us(1, 2) == 1) info->unk_0E = 4;
-                        else info->unk_0E = 2;
+                    if (info->life_state == 1) {
+                        if (rand_int_mp_us(1, 2) == 1) info->life_state = 4;
+                        else info->life_state = 2;
                     }
                 }
             } else {
                 s32 ok = 1;
-                if (info != 0 && info->unk_0E == 2) ok = 0;
+                if (info != 0 && info->life_state == 2) ok = 0;
                 if (ok) {
                     if (rand_int_mp_us(1, 2) == 1) morphed_critter_spawn_mp_us(v->unk_10, g);
                     else morph_creature_spawn_us(v->unk_10, (s32)g);

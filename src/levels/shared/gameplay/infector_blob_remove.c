@@ -5,6 +5,7 @@
 #include "pvars/shared_gameplay.h"
 #include "structs/moby.h"
 #include "vu0.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L01_003E1550 */
 extern void projectile_curve_release(int);
@@ -26,7 +27,7 @@ extern s32 rand_int(s32, s32);
 extern f32 rand_range(f32, f32);
 extern void rand_direction(void *, f32, f32);
 extern void vec_scale(f32 *, f32 *, f32);
-extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern void gravity_up(void *, void *);
 extern void vec_set_length(f32 *, f32 *, f32);
 extern void particle_spawn_spark(void *, void *, s32, f32, f32);
@@ -37,7 +38,7 @@ void infector_blob_particles(u8 *blob) {
     vu0_v4 position, velocity, offset, direction;
     if (rand_below(3) == 0) {
         s32 life, spin;
-        u8 *p;
+        struct Particle *p;
         rand_direction(&velocity, 0.035f, 0.05f);
         vec_scale((f32 *)&offset, (f32 *)&velocity, 10.0f);
         vec_add_ab(&position, &offset, blob + 0x10);
@@ -47,13 +48,13 @@ void infector_blob_particles(u8 *blob) {
         spin = rand_int(-1, -3);
         p = particle_spawn_sprite(&position, &velocity, life, 0x5A182, spin, 64, 0, 126000.0078125f, 231000.0f, 0.009600000455975533f, 0);
         if (p) {
-            p[3] = rand_below(2) ? 0x48 : 0x44;
-            p[2] = *particle_smoke_textures[0];
+            p->blend = rand_below(2) ? 0x48 : 0x44;
+            p->texture = *particle_smoke_textures[0];
         }
     }
     if (rand_below(3) == 0) {
         s32 life, spin;
-        u8 *p;
+        struct Particle *p;
         rand_direction(&velocity, 0.01f, 0.04f);
         vec_scale((f32 *)&offset, (f32 *)&velocity, 10.0f);
         vec_add_ab(&position, &offset, blob + 0x10);
@@ -61,13 +62,13 @@ void infector_blob_particles(u8 *blob) {
         spin = rand_int(-1, -3);
         p = particle_spawn_sprite(&position, &velocity, life, 0x5A182, spin, 64, 0, 105000.0f, 84000.0f, 0.009600000455975533f, 0);
         if (p) {
-            p[3] = rand_below(2) ? 0x48 : 0x44;
-            p[2] = *particle_glob_textures[0];
+            p->blend = rand_below(2) ? 0x48 : 0x44;
+            p->texture = *particle_glob_textures[0];
         }
     }
     if (rand_below(3) == 0) {
         s32 life, spin;
-        u8 *p;
+        struct Particle *p;
         rand_direction(&velocity, 0.01f, 0.03f);
         vec_scale((f32 *)&offset, (f32 *)&velocity, 10.0f);
         vec_add_ab(&position, &offset, blob + 0x10);
@@ -75,8 +76,8 @@ void infector_blob_particles(u8 *blob) {
         spin = rand_int(-1, -3);
         p = particle_spawn_sprite(&position, &velocity, life, 0x5A182, spin, 64, 0, 84000.0f, 42000.0f, 0.009600000455975533f, 0);
         if (p) {
-            p[3] = rand_below(2) ? 0x48 : 0x44;
-            p[2] = *particle_bubble_textures[0];
+            p->blend = rand_below(2) ? 0x48 : 0x44;
+            p->texture = *particle_bubble_textures[0];
         }
     }
     if (rand_below(3) == 0) {
@@ -94,7 +95,7 @@ void infector_blob_particles(u8 *blob) {
 extern f32 rand_angle(void);
 extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
-extern u8 *particle_spawn_gas_cloud(void *, u32, u32, f32, f32, s32);
+extern struct Particle *particle_spawn_gas_cloud(void *, u32, u32, f32, f32, s32);
 
 /* Puffs one gas cloud at a random point within 0.6 units of point. */
 void infector_blob_gas(void *point) {
@@ -102,7 +103,7 @@ void infector_blob_gas(void *point) {
     f32 radius, b, c;
     s32 life;
     s32 i;
-    u8 *cloud;
+    struct Particle *cloud;
     f32 position[4];
 
     i = 0;
@@ -119,7 +120,7 @@ void infector_blob_gas(void *point) {
         vec_add_ba(position, position, point);
         cloud = particle_spawn_gas_cloud(position, 0x5005C162, 0x0005C162, b, c, life);
         if (cloud != 0) {
-            cloud[3] = rand_below(3) != 0 ? 0x48 : 0x44;
+            cloud->blend = rand_below(3) != 0 ? 0x48 : 0x44;
         }
     } while (i >= 0);
 }

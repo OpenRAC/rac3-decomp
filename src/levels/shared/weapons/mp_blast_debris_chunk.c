@@ -6,6 +6,7 @@
 #include "structs/moby.h"
 #include "vu0.h"
 #include "structs/weapons_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L39_0051EB38 */
 
@@ -89,7 +90,7 @@ void mp_blast_debris_chunk(struct Moby *moby, vu0_v4 *pos) {
 /* localdecomp:start func_L39_0051ED58 */
 __asm__(".extern D_L39_002412DC, 16");
 extern u8 particle_texture_table[];
-extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 
 typedef struct {
     /* 0x000 */ u8 pad_00[0x184];
@@ -103,7 +104,7 @@ void mp_blast_dirt_spray(struct Moby *moby, void *pos) {
     f32 velocity[4];
     f32 speed, yaw, size;
     u32 color;
-    u8 *sprite;
+    struct Particle *sprite;
     s32 i;
     MpBlastDebrisChunkGlobals *globals = particle_texture_table;
 
@@ -127,8 +128,8 @@ void mp_blast_dirt_spray(struct Moby *moby, void *pos) {
         }
         sprite = particle_spawn_sprite(pos, velocity, (rand_int_mp(0x5A, 0x96) * 5 + 2) / 6, color, -2, 0x7F, 0x7F, size * 210000.0f, size * 210000.0f, 0.0062400005f, 0);
         if (sprite != 0) {
-            sprite[2] = (globals->unk_184)[rand_below_mp(3) + 0xA];
-            sprite[3] = 0x44;
+            sprite->texture = (globals->unk_184)[rand_below_mp(3) + 0xA];
+            sprite->blend = 0x44;
         }
     }
 }

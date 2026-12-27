@@ -10,7 +10,7 @@
 /* localdecomp:start func_L08_0039C028 */
 extern s32 splitter_large_init(void *);
 extern void splitter_large_split(void *);
-extern s32 damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern s32 enemy_take_hit(void *, void *, s32, s32, s32);
 extern void moby_group_flag_pvar_2d8(void *);
 extern s32 enemy_infection_update(void *, void *, s32);
@@ -22,7 +22,7 @@ extern void enemy_find_target(void *, s32, s32, s32, s32, s32, s32, s32, s32, s3
 s32 splitter_large_upkeep(void *moby_ptr) {
     struct Moby *moby = moby_ptr;
     struct SplitterLargeVars *pvars = moby->pvar;
-    struct Moby *hit;
+    struct MobyHit *hit;
 
     if (moby->state == 0 && splitter_large_init(moby)) {
         return 1;
@@ -33,7 +33,7 @@ s32 splitter_large_upkeep(void *moby_ptr) {
     }
     hit = damage_queue_get(moby, 0x10000, 0);
     if (hit != 0) {
-        pvars->position = hit->position;
+        pvars->position = hit->momentum;
     }
     if (enemy_take_hit(moby, &pvars->reaction, 0, 0, 0)) {
         moby_group_flag_pvar_2d8(moby);

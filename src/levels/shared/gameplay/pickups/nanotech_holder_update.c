@@ -11,6 +11,7 @@
 #include "vu0.h"
 #include "structs/shared_hero_records.h"
 #include "structs/gameplay_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L01_00302118 */
 
@@ -119,7 +120,7 @@ extern void vec_rotate_axis(void *, void *, void *, f32);
 extern s32 sphere_frustum_classify(void *, f32);
 extern void update_nanotech_ball_slot_offsets(void);
 extern void nanotech_orb_position(struct Moby *, void *, s32);
-extern u8 *particle_spawn_follow_sparkle(void *, s32, s32, s32);
+extern struct Particle *particle_spawn_follow_sparkle(void *, s32, s32, s32);
 extern void moby_carry_delta(struct Moby *, u8 *, u8 *, void *);
 extern s32 timer_tick_short(void *);
 extern void particle_free(void *);
@@ -148,7 +149,7 @@ void nanotech_holder_update(struct Moby *self) {
     NanotechOrbParticle **orb_slot;
     NanotechOrbParticle **free_slot;
     NanotechOrbParticle **flight_slot;
-    u8 *sparkle;
+    struct Particle *sparkle;
     NanotechOrbParticle *orb;
     s32 i0;
     s32 i3;
@@ -299,7 +300,7 @@ void nanotech_holder_update(struct Moby *self) {
             crate = (struct HeroShadowHERO0063F0C8 *)&hero.pos;
             if (mirror_mode_enabled[1] != 0) crate->unk_15C = 500;
             pvars->frames_left = (nanotech_collect_frames * 5 + 2) / 6;
-            crate = (struct HeroShadowHERO0063F0C8 *)((u8 *)crate + 0x260);
+            crate = (struct HeroShadowHERO0063F0C8 *)(crate->unk_260);
             vec_scale(&L.d, crate, -nanotech_target_height);
             vec_add_ba(&L.d, &hero.pos, &L.d);
             vec_scale(&L.a, crate, -nanotech_arc_size);
@@ -500,7 +501,7 @@ void nanotech_holder_update(struct Moby *self) {
                         particle_free(orb);
                         *flight_slot = 0;
                     } else {
-                        NanotechOrbParticle *n2;
+                        struct Particle *n2;
                         *(vu0_q *)&L.e = *(vu0_q *)&orb->unk_10;
                         f = 1.0f - (f32)motion->life2 / (f32)motion->life;
                         orb_position = &orb->s.orb_position_x;
@@ -522,8 +523,8 @@ void nanotech_holder_update(struct Moby *self) {
                         L.f.z = rand_range_signed(0.0f, 0.00999999978f) + orb->unk_18;
                         n2 = particle_spawn_follow_sparkle(&L.f, 0x11, 0, 0);
                         if (n2 != 0) {
-                            n2->unk_04 = pvars->variant ? nanotech_alt_color : nanotech_color;
-                            n2->unk_0C = nanotech_glow_size[0];
+                            n2->color = pvars->variant ? nanotech_alt_color : nanotech_color;
+                            n2->size = nanotech_glow_size[0];
                         }
                         vec_add_ba(&L.e, &orb->unk_10, &L.e);
                         vec_scale(&L.e, &L.e, 0.5f);
@@ -532,8 +533,8 @@ void nanotech_holder_update(struct Moby *self) {
                         L.f.z = rand_range_signed(0.0f, 0.00999999978f) + L.e.z;
                         n2 = particle_spawn_follow_sparkle(&L.f, 0x11, 0, 0);
                         if (n2 != 0) {
-                            n2->unk_04 = pvars->variant ? nanotech_alt_color : nanotech_color;
-                            n2->unk_0C = nanotech_glow_size[0];
+                            n2->color = pvars->variant ? nanotech_alt_color : nanotech_color;
+                            n2->size = nanotech_glow_size[0];
                         }
                     }
                 }

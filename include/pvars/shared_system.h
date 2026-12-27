@@ -10,12 +10,6 @@
 
 struct Moby;
 
-/* Used by pad_linked_light_enabled. */
-struct PadLinkedLightEnabledVars {
-    /* 0x00 */ u8 unk_00[0x50];
-    /* 0x50 */ s32 light_index;
-};
-
 /* Used by unit_send_timer_message. */
 struct UnitSendTimerMessageVars {
     /* 0x00 */ s32 unk_00;

@@ -7,17 +7,11 @@
 #include "vu0.h"
 
 /* localdecomp:start func_L17_003B3018 */
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x20];
-    /* 0x20 */ s32 owner;
-    /* 0x24 */ u8 unk_24[8];
-    /* 0x2C */ f32 amount;
-} H_3B4B88;
 extern s32 hero_moby[];
 extern void moby_class_bangles(struct Moby *, u16 *, s32 *);
 extern void moby_set_state(struct Moby *, s32, s32);
 extern s32 timer_tick_us(void *);
-extern H_3B4B88 *damage_queue_get(struct Moby *, s32, s32);
+extern struct MobyHit *damage_queue_get(struct Moby *, s32, s32);
 extern void moby_bangles_break_by_health_us(struct Moby *, void *, void *);
 extern void vec_set_length_us(void *, void *, f32);
 extern void crate_debris_spawn_us(void *, s32, void *, s32, s32, s32, s32, s32, s32, s32,
@@ -29,7 +23,7 @@ extern void moby_remove_us(struct Moby *);
  * zero health spawns debris and removes itself. */
 void breakable_health_update_crash_site_us(struct Moby *self) {
     struct BreakableHealthUpdateCrashSiteVars *d = self->pvar;
-    H_3B4B88 *h;
+    struct MobyHit *h;
     f32 dmg;
     u8 *q;
     u8 *hp;
@@ -49,9 +43,9 @@ void breakable_health_update_crash_site_us(struct Moby *self) {
     if (timer_tick_us(&d->timer) == 0) return;
     h = damage_queue_get(self, 0x10000, 0);
     if (h == 0) return;
-    if (h->amount != dmg) {
-        if (h->owner == hero_moby[0]) h->amount = h->amount * d->unk_154;
-        dmg += h->amount;
+    if (h->damage != dmg) {
+        if (h->attacker == hero_moby[0]) h->damage = h->damage * d->unk_154;
+        dmg += h->damage;
     }
     self->hit = 0xFF;
     if (0.0f < dmg) {

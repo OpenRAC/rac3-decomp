@@ -69,7 +69,7 @@ typedef struct {
 S_0067EE40 *mp_menu_widget_init(S_0067EE40 *widget, MpWidgetItem *item) {
     widget->vtable = mp_widget_vtable;
     widget->id = item->id;
-    mp_strncpy((s32)((u8 *)widget + 0x14), (s32)((u8 *)item + 4), 0x33);
+    mp_strncpy((s32)(widget->pad14), (s32)(item->pad04), 0x33);
     widget->pad14[51] = 0;
     ((MpWidgetDefaultInitWidget *)widget)->unk_50 = item->x;
     ((MpWidgetDefaultInitWidget *)widget)->unk_54 = item->y;

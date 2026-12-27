@@ -5,6 +5,7 @@
 #include "vu0.h"
 #include "structs/moby.h"
 #include "structs/weapons_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L39_0051C918 */
 extern s32 rand_below_mp_us(s32);
@@ -12,8 +13,8 @@ extern s32 rand_int_mp_us(s32, s32);
 extern f32 rand_range_mp_us(f32, f32);
 extern void particle_free_us(void *);
 extern void func_00388830_0051C918(void *, void *, f32);
-extern void particle_spawn_spark_mp_us(void *, void *, s32, s32, f32);
-extern u8 *particle_spawn_smoke_us(void *, f32, f32, f32, f32, s32, void *, s32, s32);
+extern struct Particle *particle_spawn_spark_mp_us(void *, void *, s32, s32, f32);
+extern struct Particle *particle_spawn_smoke_us(void *, f32, f32, f32, f32, s32, void *, s32, s32);
 
 /* Frees the moby's 17 stored particles with particle_free, optionally spawns 5 random-velocity
  * sparks, then spawns 3 grey smoke particles with random size, lifetime and colour via
@@ -23,8 +24,8 @@ void projectile_trail_free_us(struct Moby *m, s32 sparks) {
     s32 i = 16, j, color, sign;
     TrailSparkVector tmp;
     s32 baseColor;
-    struct ProjectileTrailFreeRecord *p;
-    struct ProjectileTrailFreePuffData *d;
+    struct Particle *p;
+    SmokeData *d;
 
     slot = (u8 **)(((u8 *)m->pvar) + 0x1C);
     for (; i >= 0; i--, slot++) {
@@ -54,12 +55,12 @@ void projectile_trail_free_us(struct Moby *m, s32 sparks) {
         tmp.velocity[2] = rand_range_mp_us(0.01f, 0.025f);
         p = particle_spawn_smoke_us(&m->position, 0.2f, 1.0f, 1.02f, 140000.0f, sign, &tmp, color, 0);
         if (p) {
-            d = (u8 *)p + 0x20;
-            p->unk_0A = rand_int_mp_us(50, 80);
-            d->unk_04 = 2;
-            d->unk_0A = color >> 24;
-            d->unk_0B = p->unk_0A;
-            if (rand_below_mp_us(2)) p->unk_03 = 0x44;
+            d = &p->data.smoke;
+            p->timer = rand_int_mp_us(50, 80);
+            d->state = 2;
+            d->alpha = color >> 24;
+            d->fade_frames = p->timer;
+            if (rand_below_mp_us(2)) p->blend = 0x44;
         }
     }
 }

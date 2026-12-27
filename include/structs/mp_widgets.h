@@ -11,13 +11,89 @@
 
 struct MpWidget;
 
-/* The virtual functions of a widget that the matched code calls by name. */
+/*
+ * The virtual functions of a widget. The table of every class (mp_label_vtable, mp_button_vtable and so on) has the same
+ * order. A class that has no use for one keeps the empty function of mp_widget_vtable.
+ */
 struct MpWidgetMethods {
-    /* 0x00 */ u8 unk_00[0x1C];
-    /* 0x1C */ void (*on_state_change)(void *widget, s32 state);
-    /* 0x20 */ u8 unk_20[0x10];
+    /* 0x00 */ u8 unk_00[0x8];
+    /* 0x08 */ void (*destroy)(void *widget, s32 flags);
+    /* 0x0C */ void (*create_elements)(void *widget);
+    /* 0x10 */ void (*forget_elements)(void *widget);
+    /* 0x14 */ s32 (*input)(void *widget, s32 event);
+    /* 0x18 */ void (*update)(void *widget);
+    /* 0x1C */ void (*on_state_change)(void *widget, s32 state, s32 direction);
+    /* 0x20 */ void (*notify_state)(void *widget, s32 state, s32 direction);
+    /* 0x24 */ void (*set_name)(void *widget, void *text);
+    /* 0x28 */ void (*set_position)(void *widget, f32 x, f32 y);
+    /* 0x2C */ void (*set_scale)(void *widget, f32 x, f32 y);
     /* 0x30 */ void (*get_position)(void *widget, f32 *x, f32 *y); /* on the screen */
     /* 0x34 */ void (*get_size)(void *widget, f32 *width, f32 *height);
+    /* 0x38 */ void (*set_size)(void *widget, f32 width, f32 height);
+    /* 0x3C */ s32 (*set_main_text_size)(void *widget, f32 width, f32 height);
+    /* 0x40 */ void (*set_font_mode)(void *widget, s32 mode);
+    /* 0x44 */ s32 (*set_shrink_to_fit)(void *widget, s32 on, f32 limit_a, f32 limit_b);
+    /* 0x48 */ s32 (*set_anchor)(void *widget, s32 x, s32 y);
+    /* 0x4C */ void (*set_flags)(void *widget, s32 mask, s32 value);
+    /* 0x50 */ void (*set_colour)(void *widget, u32 colour);
+    /* 0x54 */ void (*set_value_align)(void *widget, s32 align);
+    /* 0x58 */ s32 (*get_value_rect)(void *widget, void *rect);
+    /* 0x5C */ void (*set_value_offset)(void *widget, f32 offset);
+    /* 0x60 */ s32 (*set_on)(void *widget, s32 on);
+    /* 0x64 */ s32 (*is_on)(void *widget);
+    /* 0x68 */ void (*clear_entries)(void *widget); /* calls set_entries with none */
+    /* 0x6C */ s32 (*set_entries)(void *widget, s32 count, void *strings);
+    /* 0x70 */ void (*set_visible_rows)(void *widget, s32 rows);
+    /* 0x74 */ s32 (*get_visible_rows)(void *widget);
+    /* 0x78 */ s32 (*get_count)(void *widget);
+    /* 0x7C */ s32 (*is_active)(void *widget);
+    /* 0x80 */ void (*set_active)(void *widget, s32 active);
+    /* 0x84 */ void (*set_always_active)(void *widget, s32 on);
+    /* 0x88 */ void (*set_cursor)(void *widget, s32 index);
+    /* 0x8C */ s32 (*get_cursor)(void *widget);
+    /* 0x90 */ void (*set_row_pitch)(void *widget, f32 pitch);
+    /* 0x94 */ void (*set_text_scale)(void *widget, f32 scale);
+    /* 0x98 */ void *(*get_selected_text)(void *widget);
+    /* 0x9C */ s32 (*set_text_position)(void *widget, s32 x, s32 y);
+    /* 0xA0 */ s32 (*set_text_style)(void *widget, s32 kind, s32 style);
+    /* 0xA4 */ s32 (*cursor_changed)(void *widget);
+    /* 0xA8 */ void (*set_value)(void *widget, s32 value);
+    /* 0xAC */ s32 (*get_value)(void *widget);
+    /* 0xB0 */ s32 (*number_changed)(void *widget);
+    /* 0xB4 */ void (*clear_text)(void *widget);
+    /* 0xB8 */ void (*set_text)(void *widget, void *text);
+    /* 0xBC */ void (*set_text_raw)(void *widget, void *text);
+    /* 0xC0 */ void (*set_text_pointer)(void *widget, void *text);
+    /* 0xC4 */ s32 (*get_text)(void *widget);
+    /* 0xC8 */ void (*allow_char)(void *widget, s32 ch);
+    /* 0xCC */ void (*forbid_char)(void *widget, s32 ch);
+    /* 0xD0 */ void (*allow_chars)(void *widget, void *chars);
+    /* 0xD4 */ void (*forbid_chars)(void *widget, void *chars);
+    /* 0xD8 */ s32 (*set_text_offset)(void *widget, f32 x, f32 y);
+    /* 0xDC */ s32 (*set_image)(void *widget, s32 image);
+    /* 0xE0 */ u8 unk_E0[4];
+    /* 0xE4 */ void (*set_clip_width)(void *widget, f32 width); /* only the list box and the text row */
+    /* 0xE8 */ s32 (*set_list_font_mode)(void *widget, s32 mode); /* only the list box, like the two below */
+    /* 0xEC */ s32 (*get_first_visible)(void *widget);
+    /* 0xF0 */ s32 (*get_entry)(void *widget, s32 index);
+};
+
+/* The virtual functions of a menu screen. It is a widget too, so the first ones are the same. */
+struct MpMenuMethods {
+    /* 0x00 */ u8 unk_00[0x8];
+    /* 0x08 */ void (*destroy)(void *menu, s32 flags);
+    /* 0x0C */ u8 unk_0C[0x8];
+    /* 0x14 */ s32 (*input)(void *menu, s32 event);
+    /* 0x18 */ void (*update)(void *menu);
+    /* 0x1C */ u8 unk_1C[0x14];
+    /* 0x30 */ void (*get_position)(void *menu, f32 *x, f32 *y);
+    /* 0x34 */ void (*get_size)(void *menu, f32 *width, f32 *height);
+    /* 0x38 */ u8 unk_38[0xB0];
+    /* 0xE8 */ void (*build_items)(void *menu);
+    /* 0xEC */ void (*enter)(void *menu);
+    /* 0xF0 */ void (*close)(void *menu);
+    /* 0xF4 */ u8 unk_F4[0x4];
+    /* 0xF8 */ s32 (*default_input)(void *menu, s32 event);
 };
 
 /* What all widgets have. */
@@ -189,8 +265,8 @@ struct MpListBox {
     /* 0x1017C */ u8 unk_1017C[0x400];
     /* 0x1057C */ s32 visible_rows;
     /* 0x10580 */ s32 first_visible;
-    /* 0x10584 */ u8 unk_10584;
-    /* 0x10585 */ u8 selects_on_enter; /* entering selects the first or last entry (assumed) */
+    /* 0x10584 */ u8 is_active; /* 1 while the buttons move the cursor; the select button turns it on and off */
+    /* 0x10585 */ u8 always_active; /* 1: the buttons move the cursor without selecting the list first */
     /* 0x10586 */ u8 unk_10586[0x16];
     /* 0x1059C */ s32 font_mode;
     /* 0x105A0 */ f32 scale;
@@ -348,7 +424,7 @@ struct MpTextLine {
     /* 0x05C */ f32 height;
     /* 0x060 */ struct MpWidgetMethods *vtable;
     /* 0x064 */ u8 text[0x400];
-    /* 0x464 */ s32 other_text; /* shown in place of `text` (assumed) */
+    /* 0x464 */ s32 other_text; /* shown in place of `text` when not 0 */
     /* 0x468 */ s32 element_id;
     /* 0x46C */ s32 font_mode;
 };

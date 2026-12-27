@@ -11,41 +11,11 @@ typedef struct {
 } __attribute__((aligned(16))) LightningImpactParticlesVec4;
 
 #include "vu0.h"
-typedef struct {
-    /* 0x00 */ s32 v[2];
-} LightningImpactParticlesCometSparkKinds;
 extern f32 angle_add_us(f32, f32);
 extern void vec_scale_us(f32 *, f32 *, f32);
-typedef struct {
-    f32 verts[4][4];
-    u32 color[4];
-    f32 uv[8];
-    unsigned long unk_70;
-    unsigned long tex;
-    unsigned long reg80;
-    unsigned long prim;
-} LightningImpactParticlesGlowQuad;
 extern f32 fast_atan2_us(f32 a, f32 b);
 #include "vu0.h"
 extern vu0_v4 D_L01_001E2A40_00399680;
-typedef struct {
-    u8 unk_00;
-    u8 level;
-    u8 pad2[0x4A];
-    f32 unk_4C;
-    u8 pad50[0xA0];
-} MissileSpawnStats;
-typedef struct {
-    u8 unk_00;
-    u8 level;
-    u8 pad2[0x6A];
-    f32 unk_6C;
-    u8 pad70[0x80];
-} MissileBlastStats;
-typedef struct {
-    /* 0x000 */ f32 x, y, z, w;
-    /* 0x010 */ u8 pad[0x450];
-} LightningImpactParticlesMissileCameraView;
 extern f32 fast_atan2_us(f32, f32);
 extern f32 rand_range_signed_us(f32, f32);
 extern f32 rand_range_us(f32, f32);
@@ -90,7 +60,7 @@ void lightning_bolt_hit_effects_us(f32 *origin) {
         p = particle_spawn_smoke_us(&position, 0.0f, 1.0f, 1.01f, lifetime, size, &velocity, 0x7F202020, 0);
         if (p != 0) {
             p->unk_0A = 90;
-            d = (u8 *)p + 0x20;
+            d = p->unk_20;
             p->flags = flags;
             p->flags2 = flags;
             d->unk_1C = 5.0f;

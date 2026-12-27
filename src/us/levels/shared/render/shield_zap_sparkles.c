@@ -2,6 +2,7 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
 #include "vu0.h"
+#include "structs/particle.h"
 /* localdecomp:start func_L01_00342DB8 */
 
 extern f32 rand_range_us(f32, f32);
@@ -12,7 +13,7 @@ extern f32 rand_range_signed_us(f32, f32);
 /* The floats are declared among the ints (the registers are the same under EABI: ints and floats
    count separately) because gcc emits the argument moves in prototype order, and retail sets $f13
    before $a2 and $f14 before $t2. */
-extern u8 *particle_spawn_sparkle(f32 *pos, s32 life, f32 size_end, f32 size, s32 colour, s32 roll,
+extern struct Particle *particle_spawn_sparkle(f32 *pos, s32 life, f32 size_end, f32 size, s32 colour, s32 roll,
                              s32 spin, f32 *velocity, f32 z, s32 n);
 
 /*
@@ -30,7 +31,7 @@ void shield_zap_sparkles_us(vu0_q *at, s32 colour)
     f32 f;
     f32 speed;
     f32 a;
-    u8 *sparkle;
+    struct Particle *sparkle;
 
     for (i = 0; i < 8; i++) {
         f = rand_range_us(1.0f, 6.0f);
@@ -48,11 +49,11 @@ void shield_zap_sparkles_us(vu0_q *at, s32 colour)
         pos[2] += rand_range_signed_us(0.0f, 0.1f);
         sparkle = particle_spawn_sparkle(pos, 20, f * 0.1f, f, colour | 0x7F000000, 0, spin, velocity, 0.0f, 1);
         if (sparkle != 0) {
-            sparkle[9] = 0x74;
+            sparkle->draw_range = 0x74;
         }
         sparkle = particle_spawn_sparkle(pos, 20, f * 0.04f, f * 0.4f, 0x7F7F7F7F, 1, -spin, velocity, 0.0f, 1);
         if (sparkle != 0) {
-            sparkle[9] = 0x74;
+            sparkle->draw_range = 0x74;
         }
     }
 }

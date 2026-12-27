@@ -3,6 +3,7 @@
 #include "names/us/levels/level_40.h"
 #include "names/us/levels/shared.h"
 #include "structs/particle.h"
+#include "structs/moby.h"
 
 /*
  * NTSC-U version of `droid_spawner_drip_particles`. Constants changed from PAL to NTSC-U: 0.02 ->
@@ -32,14 +33,14 @@ extern s32 particle_spawn_jet_mp_us(void *, void *, void *, void *, s32);
 
 /* When the moby is drawn, spawns a configured number of falling particles at a joint position with
  * a small random offset and a downward random velocity, using `particle_spawn_jet_mp_us`. */
-void droid_spawner_drip_particles_us(u8 *self) {
+void droid_spawner_drip_particles_us(struct Moby *self) {
     vu0_v4 pos;
     vu0_v4 off;
     vu0_v4 vel;
     vu0_v4 tmp;
     s32 i;
 
-    if (self[0x31] != 0) {
+    if (self->in_view != 0) {
         for (i = 0; i < droid_drips_per_frame_us; i++) {
             *(vu0_q *)&tmp = 0;
             tmp.z = -(((f32 (*)(f32, f32))rand_range_mp_us)(1.5f, 2.5f) * 0.0166666675f);

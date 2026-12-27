@@ -2,20 +2,11 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_07.h"
 #include "names/us/levels/shared.h"
+#include "structs/moby.h"
 
 extern void wheeled_boss_set_state_us(u8 *, s32);
 
 /* localdecomp:start func_L07_003B1F10 */
-typedef struct Obj_3B37D0 {
-    u8 pad0[0x34];
-    u16 mode_flags;
-    u8 pad36[0x43 - 0x36];
-    u8 cur_seq;
-    u8 pad44[0x68 - 0x44];
-    u8 *vars;
-    u8 pad6C[0x95 - 0x6C];
-    u8 behavior;
-} Obj_3B37D0;
 typedef struct Vars_3B37D0 {
     u8 pad0[0xC8];
     f32 unk_C8;
@@ -42,8 +33,8 @@ extern void moby_set_state(void *, s32, s32);
 /* Handles entering state N for a moby: per state sets animation (moby_anim_blend), random timers
  * and speeds in its vars, and flags; e.g. state 5 picks a timer and animation 3 or 1. */
 void wheeled_boss_set_state_us(u8 *moby, s32 state) {
-    Obj_3B37D0 *obj = (Obj_3B37D0 *)moby;
-    Vars_3B37D0 *vars = (Vars_3B37D0 *)obj->vars;
+    struct Moby *obj = (struct Moby *)moby;
+    Vars_3B37D0 *vars = (Vars_3B37D0 *)obj->pvar;
 
     switch (state) {
     case 1:

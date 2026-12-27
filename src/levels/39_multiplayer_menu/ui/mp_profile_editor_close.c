@@ -7,6 +7,7 @@
 #include "structs/multiplayer_menu_records.h"
 #include "structs/globals_camera.h"
 #include "structs/globals_ui.h"
+#include "structs/mp_widgets.h"
 
 /* declared by functions of L39_006B6A80.c, which this file was cut from */
 extern u8 mp_profile_working_copy[];
@@ -42,13 +43,11 @@ void mp_profile_editor_close(void *screen) {
 /* localdecomp:end func_L39_006B72B0 */
 
 /* localdecomp:start func_L39_006B7340 */
-typedef struct ProfileEditorWidgetMethods {
-    char _p0[0xF0];
-    void (*close)(void *);
-} ProfileEditorWidgetMethods;
+
+
 typedef struct ProfileEditorWidget {
     char _p0[0x60];
-    ProfileEditorWidgetMethods *methods;
+    struct MpMenuMethods *vtable;
     char _p1[0x259];
     u8 flag;
 } ProfileEditorWidget;
@@ -76,7 +75,7 @@ void mp_profile_editor_begin(ProfileEditorWidget *screen) {
             gui_slot_release(0xA);
             game_mode_push_mp(0x12, 1, 3, 0, 0);
             D_00241440 = 7;
-            screen->methods->close(screen);
+            screen->vtable->close(screen);
             mp_menu_elements_free();
         }
         mp_profile_editor_state = cardState;
@@ -91,7 +90,7 @@ void mp_profile_editor_begin(ProfileEditorWidget *screen) {
 /* localdecomp:start func_L39_006B7410 */
 typedef struct ProfileEditorWidget4 {
     char _p0[0x60];
-    ProfileEditorWidgetMethods *methods;
+    struct MpMenuMethods *vtable;
 } ProfileEditorWidget4;
 
 __asm__(".extern D_00241440, 16");
@@ -102,7 +101,7 @@ void mp_profile_editor_request_load(ProfileEditorWidget4 *screen) {
         gui_slot_release(0xA);
         game_mode_push_mp(0x12, 1, 3, 0, 0);
         D_00241440 = 7;
-        screen->methods->close(screen);
+        screen->vtable->close(screen);
         mp_menu_elements_free();
     }
     mp_profile_editor_state = 2;
@@ -143,13 +142,11 @@ typedef struct ProfileEditorWidthData {
     f32 borderX;
     f32 borderY;
 } ProfileEditorWidthData;
-typedef struct ProfileEditorWidgetMethods6 {
-    char _p0[0x30];
-    void (*getPosition)(void *, f32 *, f32 *);
-} ProfileEditorWidgetMethods6;
+
+
 typedef struct ProfileEditorWidget7 {
     char _p0[0x60];
-    ProfileEditorWidgetMethods6 *methods;
+    struct MpMenuMethods *vtable;
 } ProfileEditorWidget7;
 typedef struct ProfileEditorScreen {
     char _p0[0x110];
@@ -207,7 +204,7 @@ s32 mp_profile_editor_highlight(void *page) {
         break;
     }
     item = screen->items[screen->focus];
-    item->methods->getPosition(item, &x, &y);
+    item->vtable->get_position(item, &x, &y);
     mp_menu_highlight_set(screen, 3, 3, 3, x + offsetX, y + offsetY, width, height, borderX, borderY);
     return 0;
 }

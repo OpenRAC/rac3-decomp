@@ -29,6 +29,8 @@ typedef struct {
 typedef struct {
     /* 0x00 */ u8 pad0[0x60];
     /* 0x60 */ s32 group;
+    /* 0x64 */ u8 unk_64[0xD2C];
+    /* 0xD90 */ vu0_v4 unk_D90;
 } CarrierGroupVars;
 
 typedef struct {
@@ -287,18 +289,6 @@ typedef struct {
 } BossFightMethods;
 
 typedef struct {
-    /* 0x00 */ u8 pad0[2];
-    /* 0x02 */ u8 unk_02;
-    /* 0x03 */ u8 unk_03;
-} BossLandingDustParticle;
-
-typedef struct {
-    /* 0x00 */ u8 pad0[2];
-    /* 0x02 */ u8 unk_02;
-    /* 0x03 */ u8 unk_03;
-} BossStepDustParticle;
-
-typedef struct {
     /* 0x000 */ u8 pad0[0xC44];
     /* 0xC44 */ f32 strength;
     /* 0xC48 */ u8 unk_C48[0xB8];
@@ -371,22 +361,6 @@ typedef struct {
     /* 0x34C */ s32 unk_34C;
     /* 0x350 */ s32 unk_350;
 } CarrierInitVars;
-
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 pos;
-    /* 0x20 */ u8 unk_20[0x10];
-    /* 0x30 */ u8 unk_30;
-    /* 0x31 */ u8 unk_31[0x37];
-    /* 0x68 */ u8 *pvars;
-    /* 0x6C */ u8 unk_6C[0x10];
-    /* 0x7C */ s16 unk_7C;
-    /* 0x7E */ u8 unk_7E[0x1A];
-    /* 0x98 */ s32 unk_98;
-    /* 0x9C */ s32 unk_9C;
-    /* 0xA0 */ u8 unk_A0[0x50];
-    /* 0xF0 */ vu0_v4 rot;
-} CarrierMoby;
 
 typedef struct {
     /* 0x000 */ u8 pad0[0xC80];
@@ -621,6 +595,8 @@ typedef struct FinalBossCutsceneFxCutsceneMoby {
     /* 0x98 */ s32 unk_98;
     /* 0x9C */ u8 unk_9C[0xE];
     /* 0xAA */ s16 id;
+    /* 0xAC */ u8 unk_AC[0x14];
+    /* 0xC0 */ vu0_v4 unk_C0;
 } FinalBossCutsceneFxCutsceneMoby;
 
 typedef struct {
@@ -891,15 +867,6 @@ typedef struct {
     /* 0x24 */ f32 scale;
 } MechaTyhrranoidClass;
 
-typedef struct {
-    /* 0x00 */ char unk_00[0x10];
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ char p1[0x10];
-    /* 0x24 */ f32 unk_24;
-    /* 0x28 */ char p2[0x1c];
-    /* 0x44 */ u16 unk_44;
-} MechaTyhrranoidClassView;
-
 struct MechaTyhrranoidInitVars {
     /* 0x000 */ u8 pad0[0x30];
     /* 0x030 */ f32 unk_30;
@@ -1043,27 +1010,6 @@ typedef struct {
     /* 0x3B8 */ s32 launcher;
     /* 0x3BC */ f32 unk_3BC;
 } MechaTyhrranoidLaunchPvars;
-
-typedef struct {
-    /* 0x00 */ char unk_00[0x10];
-    /* 0x10 */ vu0_v4 unk_10;
-    /* 0x20 */ char unk_20[4];
-    /* 0x24 */ MechaTyhrranoidClassView *unk_24;
-    /* 0x28 */ char unk_28[4];
-    /* 0x2C */ f32 f2c;
-    /* 0x30 */ char unk_30[4];
-    /* 0x34 */ u16 unk_34;
-    /* 0x36 */ char unk_36[0x32];
-    /* 0x68 */ MechaTyhrranoidLaunchPvars *pvars;
-    /* 0x6C */ char p6c[0x24];
-    /* 0x90 */ s32 unk_90;
-    /* 0x94 */ char unk_94[4];
-    /* 0x98 */ s32 unk_98;
-    /* 0x9C */ char p9c[0x24];
-    /* 0xC0 */ vu0_v4 unk_C0;
-    /* 0xD0 */ char unk_D0[0x20];
-    /* 0xF0 */ vu0_v4 rotation;
-} MechaTyhrranoidLaunchMoby;
 
 typedef struct {
     /* 0x000 */ u8 unk_00[0x10];
@@ -1411,10 +1357,12 @@ typedef struct {
     /* 0x046 */ u8 type22;
     /* 0x047 */ u8 unk_47[0x18];
     /* 0x05F */ u8 unk_5F;
-    /* 0x060 */ u8 unk_60[0xD0];
+    /* 0x60 */ u8 unk_60[0x10];
+    /* 0x70 */ u8 unk_70[0xC0];
     /* 0x130 */ f32 tx;
     /* 0x134 */ f32 ty;
-    /* 0x138 */ u8 unk_138[0x44];
+    /* 0x138 */ u8 unk_138[0x18];
+    /* 0x150 */ u8 unk_150[0x2C];
     /* 0x17C */ f32 unk_17C;
     /* 0x180 */ u8 unk_180[0x8];
     /* 0x188 */ s32 unk_188;
@@ -1543,6 +1491,11 @@ typedef struct {
     /* 0x3E0 */ u8 *unk_3E0;
     /* 0x3E4 */ s32 unk_3E4;
     /* 0x3E8 */ s32 unk_3E8;
+    /* 0x3EC */ u8 unk_3EC[0x4];
+    /* 0x3F0 */ u8 unk_3F0[0x80];
+    /* 0x470 */ u8 unk_470[0x80];
+    /* 0x4F0 */ u8 unk_4F0[0x80];
+    /* 0x570 */ u8 unk_570[0x10];
 } TyhrranoidPerceiveVars;
 
 typedef struct {
@@ -1626,11 +1579,6 @@ typedef struct {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ s32 unk_10;
 } FloranaEnemyProjectileRecord2Unk24;
-
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ f32 unk_10;
-} FloranaEnemyProjectileUpdateData;
 
 typedef struct {
     /* 0x00 */ u8 unk_00[0x98];

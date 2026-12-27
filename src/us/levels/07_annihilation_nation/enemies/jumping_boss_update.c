@@ -27,7 +27,7 @@ extern s32 walker_step_facing_point(void *, void *);
 extern void jumping_boss_init_us(struct Moby *);
 extern void jumping_boss_update_common_us(struct Moby *);
 extern void jumping_boss_set_state_us(struct Moby *, s32);
-extern s32 fast_subtract_rotations_cf(void *);
+extern s32 timer_tick_byte(void *);
 extern f32 moby_anim_frame_number(void *);
 extern f32 fast_fmod(f32, f32);
 extern s32 func_00382468(s32);
@@ -158,7 +158,7 @@ void jumping_boss_update_us(struct Moby *obj) {
             }
         }
         timer_tick_short_us(&p->timer_31A);
-        if (fast_subtract_rotations_cf(&p->unk_31C)) {
+        if (timer_tick_byte(&p->unk_31C)) {
             jumping_boss_fire_beam_us(obj, p->shot);
             p->unk_31C = 6;
             p->shot = (p->shot + 1) % 4;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001d66b0.h"
@@ -59,31 +60,26 @@ typedef struct {
     vu0_q matrix[3];     /* 0xC0 */
     vu0_q rotation;      /* 0xF0 */
 } IceBlockMoby;
-typedef struct {
-    u8 pad_0[0x10];
-    f32 size;                  /* 0x10 */
-} IceEnemyDamageRecord;
-
 /* It returns a value (unused here): as a `void` callee the flags' `ori` is scheduled one
    place earlier than retail has it. */
 extern s32 target_mark_draw(vu0_q *at, IceBlockMoby *target, s32 flag);
 extern void vec_set_length(vu0_q *out, vu0_q *in, f32 length);
 extern void mat4_from_mat3(vu0_q *out, vu0_q *matrix);
 extern void matrix_to_angles(vu0_q *in, vu0_q *angles);
-extern IceEnemyDamageRecord *moby_damage_record(IceBlockMoby *moby);
+extern struct DamageRecord *moby_damage_record(IceBlockMoby *moby);
 extern void moby_update_bounds(IceBlockMoby *moby);
 
 /*
  * Sets a block of class 0x1E52 on a frozen enemy's middle at its matrix, 1.5 tall, scaled by the
  * class's size x its damage record's size x 0.75.
  */
-IceBlockMoby *ice_block_spawn(IceBlockMoby *enemy) {
+IceBlockMoby *ice_block_spawn(struct Moby *enemy) {
     vu0_q middle[1];      /* the target mark's point: the enemy's middle */
     vu0_q turn[4];        /* a matrix made from the block's */
     IceBlockMoby *block = (IceBlockMoby *)moby_spawn(0x1E52, 0x80);
 
     if (block != 0) {
-        IceEnemyDamageRecord *record;
+        struct DamageRecord *record;
         vu0_q *matrix;
         vu0_q *rotation;
 
@@ -97,16 +93,16 @@ IceBlockMoby *ice_block_spawn(IceBlockMoby *enemy) {
         block->vars[0] = 0;
         target_mark_draw(middle, enemy, 0);
         block->position = middle[0];
-        block->matrix[0] = enemy->matrix[0];
-        block->matrix[1] = enemy->matrix[1];
-        block->matrix[2] = enemy->matrix[2];
+        block->matrix[0] = *(vu0_q *)&enemy->matrix[0];
+        block->matrix[1] = *(vu0_q *)&enemy->matrix[1];
+        block->matrix[2] = *(vu0_q *)&enemy->matrix[2];
         vec_set_length(&block->matrix[2], &block->matrix[2], 1.5f);
         block->rotation = block->position;
         mat4_from_mat3(turn, matrix);
         matrix_to_angles(turn, rotation);
         record = moby_damage_record(enemy);
         if (record != 0) {
-            block->scale = block->pclass->scale * record->size * 0.75f;
+            block->scale = block->pclass->scale * record->aim_height * 0.75f;
         } else {
             block->scale = block->pclass->scale;
         }

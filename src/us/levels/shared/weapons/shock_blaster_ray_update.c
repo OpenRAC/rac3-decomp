@@ -8,6 +8,7 @@
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
+#include "structs/particle.h"
 extern void sound_stop_us(s32);
 #define slot_free_00366400(self, h) { \
     if ((h) != -1 && (u8 *)((struct SoundSlot *)slot_00366400(h))->owner == (u8 *)(self) && ((struct SoundSlot *)slot_00366400(h))->state != 0) { \
@@ -49,7 +50,7 @@ void shock_blaster_ray_update_us(struct Moby *obj) {
     extern void moby_remove_us(void *);
     extern void vec_set_length_us(void *, void *, f32);
     extern s32 rand_below_us(s32);
-    extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     extern void shock_blaster_ray_ribbon(u8 *);
     extern void draw_callback_add(void (*)(u8 *), struct Moby *);
     extern f32 rand_range_us(f32, f32);
@@ -58,7 +59,7 @@ void shock_blaster_ray_update_us(struct Moby *obj) {
     vu0_v4 samples[3];
     vu0_v4 head, point;
     struct ShockBlasterRayVars *state = obj->pvar;
-    u8 *particle;
+    struct Particle *particle;
     s32 rotation, count, i;
     f32 t, angle, size;
     samples[0] = obj->position;
@@ -79,10 +80,10 @@ void shock_blaster_ray_update_us(struct Moby *obj) {
         vec_add_ba(&head, &obj->position, &head);
         rotation = rand_below_us(255);
         particle = particle_spawn_flame(&head, zero_vector_us_l01, 2, 0x202080, rotation, 32, 16, 420000.0f, 420000.0f, 0.0f, 2);
-        if (particle) particle[2] = *sparkle_textures_us[0];
+        if (particle) particle->texture = *sparkle_textures_us[0];
         rotation = (rotation + 128) % 255;
         particle = particle_spawn_flame(&head, zero_vector_us_l01, 2, 0x204080, rotation, 32, 16, 420000.0f, 420000.0f, 0.0f, 2);
-        if (particle) particle[2] = *sparkle_textures_us[0];
+        if (particle) particle->texture = *sparkle_textures_us[0];
         draw_callback_add(shock_blaster_ray_ribbon, obj);
         for (i = 1; i >= 0; i--) {
             s32 spin;

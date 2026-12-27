@@ -216,7 +216,7 @@ s32 net_msg_player_state_mp(s32 a0, s32 a1, void *a2, struct SoundGroupVolumesRe
     }
     if ((u8)is_remote) {
         void *q = (void *)ratchet->net_data;
-        s32 r = pad_history_unpack((u32)(msg)->unk_14 >> 28, (u8 *)msg + 0x18);
+        s32 r = pad_history_unpack((u32)(msg)->unk_14 >> 28, msg->unk_18);
         length = r + 0x18;
         if (msg->unk_14 & 0x1000000) {
             length = r + 0x29;

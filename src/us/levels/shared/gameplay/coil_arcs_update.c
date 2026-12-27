@@ -10,6 +10,7 @@
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
+#include "structs/enemy.h"
 extern struct StormArcs storm_arcs_us[30];
 #include "vu0.h"
 #include "structs/globals_gameplay.h"
@@ -26,7 +27,7 @@ void coil_arcs_update_us(struct Moby *object) {
     extern f32 angle_add_us(f32, f32);
     extern f32 fast_cos_us(f32);
     extern f32 fast_sin_us(f32);
-    extern u8 *moby_damage_record_us(void *);
+    extern struct DamageRecord *moby_damage_record_us(void *);
     extern void moby_gravity_up(u8 *, f32 *, s32);
     extern void vec_scale_us(f32 *, f32 *, f32);
     extern void vec3_lerp_us(void *, void *, void *, f32);
@@ -42,7 +43,7 @@ void coil_arcs_update_us(struct Moby *object) {
     struct StormVars *state = object->pvar;
     s32 i;
     StormArc *e;
-    struct Moby *info;
+    struct DamageRecord *info;
     for (i = 0; i < 30; i++) {
         e = (StormArc *)(i * sizeof(StormArc) + (u32)storm_arcs_us);
         if (e->owner != object) continue;
@@ -72,7 +73,7 @@ void coil_arcs_update_us(struct Moby *object) {
             info = moby_damage_record_us(e->target);
             if (info != 0) {
                 moby_gravity_up(e->target, (f32 *)&delta, 1);
-                vec_scale_us((f32 *)&delta, (f32 *)&delta, info->position.x);
+                vec_scale_us((f32 *)&delta, (f32 *)&delta, info->aim_height);
                 vec_add_ab(&e->end, &delta, e->target + 0x10);
             } else {
                 e->end = ((struct Moby *)e->target)->position;

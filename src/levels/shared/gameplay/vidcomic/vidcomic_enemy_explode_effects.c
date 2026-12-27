@@ -6,6 +6,7 @@
 #include "structs/moby.h"
 #include "structs/gameplay_types.h"
 #include "structs/hero_types.h"
+#include "structs/particle.h"
 
 
 /* localdecomp:start func_L30_003A14F8 */
@@ -57,9 +58,9 @@ extern void matrix_from_angles(void *, void *);
 extern void vec4_transform(void *, void *, void *);
 extern s32 rand_int(s32, s32);
 extern f32 rand_range(f32, f32);
-extern VidcomicParticleHeader *particle_spawn_fading_sprite(void *, s32, s32, s32, f32, f32);
+extern struct Particle *particle_spawn_fading_sprite(void *, s32, s32, s32, f32, f32);
 extern void rand_direction(void *, f32, f32);
-extern VidcomicParticleHeader *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 rand_below(s32);
 extern f32 rand_range_signed(f32, f32);
 extern void vec3_lerp(void *, void *, void *, f32);
@@ -67,11 +68,11 @@ extern void vec3_lerp(void *, void *, void *, f32);
 /* Spawns one large additive-style sprite particle of the explosion at a point and gives it the
    texture at `crawler_particle_texture_table`+0xD4. */
 static __inline__ void spawn_003A14F8(GatlingVec4 *position, s32 life, f32 size) {
-    VidcomicParticleHeader *particle;
+    struct Particle *particle;
 
     particle = particle_spawn_sprite(position, &zero_vector, life, vidcomic_enemy_explode_core_color, 0, 0x30, 0x30, size * 210000.0f, 4200.0f, -0.0012f, 0);
     if (particle != 0) {
-        particle->unk_02 = *crawler_particle_texture_table.unk_D4;
+        particle->texture = *crawler_particle_texture_table.unk_D4;
     }
 }
 
@@ -93,8 +94,8 @@ void vidcomic_enemy_explode_effects(struct Moby *moby) {
     s32 spin;
     f32 glow_size;
     f32 size;
-    VidcomicParticleHeader *particle;
-    VidcomicParticleHeader *glow;
+    struct Particle *particle;
+    struct Particle *glow;
     VidcomicExplodeShape *shape;
 
     shape_count = moby_shadow_shapes_build_to(moby, 0);
@@ -115,7 +116,7 @@ void vidcomic_enemy_explode_effects(struct Moby *moby) {
     glow_size = rand_range(vidcomic_enemy_explode_glow_size * 0.7f, vidcomic_enemy_explode_glow_size);
     glow = particle_spawn_fading_sprite(&glow_position, vidcomic_enemy_explode_glow_color, vidcomic_enemy_explode_glow_color & 0xFFFFFF, life, glow_size, glow_size * 0.7f);
     if (glow != 0) {
-        glow->unk_02 = *crawler_particle_texture_table.unk_D4;
+        glow->texture = *crawler_particle_texture_table.unk_D4;
     }
     for (i = 0; i < vidcomic_enemy_explode_sprite_count; i++) {
         rand_direction(&point, 0.3f, vidcomic_enemy_explode_sprite_radius);
@@ -124,11 +125,11 @@ void vidcomic_enemy_explode_effects(struct Moby *moby) {
         particle = particle_spawn_sprite(&point, &zero_vector, vidcomic_enemy_explode_sprite_life, 0x7F808080, spin, vidcomic_enemy_explode_sprite_alpha, 0, vidcomic_enemy_explode_sprite_start_size * 210000.0f, vidcomic_enemy_explode_sprite_end_size * 210000.0f, -0.0012f, 1);
         if (particle != 0) {
             if (rand_below(4) != 0) {
-                particle->unk_02 = crawler_particle_texture_table.unk_16C[4];
-                particle->unk_03 = rand_below(2) != 0 ? 0x44 : 0x48;
+                particle->texture = crawler_particle_texture_table.unk_16C[4];
+                particle->blend = rand_below(2) != 0 ? 0x44 : 0x48;
             } else {
-                particle->unk_02 = crawler_particle_texture_table.unk_16C[0];
-                particle->unk_03 = 0x48;
+                particle->texture = crawler_particle_texture_table.unk_16C[0];
+                particle->blend = 0x48;
             }
         }
     }

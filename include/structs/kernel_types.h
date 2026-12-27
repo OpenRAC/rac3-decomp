@@ -221,19 +221,6 @@ typedef struct {
     /* 0x24 */ s32 server;
 } SifRpcClient;
 
-typedef struct SifRpcServer {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ u8 pad[0x34];
-    /* 0x38 */ struct SifRpcServer *unk_38;
-} SifRpcServer;
-
-typedef struct SifRpcQueue {
-    /* 0x00 */ u8 pad[8];
-    /* 0x08 */ SifRpcServer *unk_08;
-    /* 0x0C */ u8 unk_0C[8];
-    /* 0x14 */ struct SifRpcQueue *unk_14;
-} SifRpcQueue;
-
 struct TimerCounterPool;
 
 typedef struct {

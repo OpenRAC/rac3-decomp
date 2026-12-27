@@ -89,7 +89,7 @@ void *mp_online_init(struct MpStatsScreen *screen) {
     mp_menu_init(screen);
     screen->unk_60 = mp_online_methods;
     mp_game_settings_create(&screen->count);
-    screen->unk_2A4 = (u8 *)screen + 0x2898;
+    screen->unk_2A4 = screen->unk_2898;
 
     name = text_get(0x10DA);
     quickPlayPtr = &quickPlay;

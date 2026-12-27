@@ -68,6 +68,8 @@ struct MpStreamStateRecord {
     /* 0x14 */ s32 buffer;
     /* 0x18 */ s32 unk_18;
     /* 0x1C */ s32 unk_1C;
+    /* 0x20 */ u8 unk_20[0x20];
+    /* 0x40 */ u8 unk_40[0x10];
 };
 
 /* In music_state. Used by help_reset, music_Pause and music_request_track. */

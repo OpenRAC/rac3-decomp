@@ -30,18 +30,6 @@ struct VidcomicGlobVars {
     /* 0x48 */ f32 spread;
 };
 
-/* Used by vidcomic2_spawner_init_l33. */
-struct Vidcomic2SpawnerVars {
-    /* 0x000 */ u8 unk_00[0x190];
-    /* 0x190 */ s32 unk_190;
-    /* 0x194 */ s32 unk_194;
-    /* 0x198 */ s32 unk_198;
-    /* 0x19C */ u8 unk_19C[4];
-    /* 0x1A0 */ s32 unk_1A0;
-    /* 0x1A4 */ u8 unk_1A4;
-    /* 0x1A5 */ u8 unk_1A5;
-};
-
 /* Used by vidcomic_blob_common_update, vidcomic_blob_goal_x and 5 more. */
 struct VidcomicBlobVars {
     /* 0x00 */ f32 unk_00;

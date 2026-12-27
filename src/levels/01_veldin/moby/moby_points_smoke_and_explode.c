@@ -8,6 +8,7 @@
 #include "vu0.h"
 #include "structs/moby_types.h"
 #include "structs/globals_network.h"
+#include "structs/particle.h"
 
 
 /* localdecomp:start func_L01_0040D338 */
@@ -49,7 +50,7 @@ extern f32 rand_range_signed(f32, f32);
 extern f32 rand_range(f32, f32);
 extern f32 angle_add(f32, f32);
 extern void dir_from_angles(void *, f32, f32, f32);
-extern u8 *particle_spawn_smoke(f32, f32, f32, f32, void *, s32, void *, u32, s32);
+extern struct Particle *particle_spawn_smoke(f32, f32, f32, f32, void *, s32, void *, u32, s32);
 extern s32 rand_int(s32, s32);
 
 /* Spawns one dark smoke particle near the moby's point, jittered by up to radius, drifting
@@ -58,8 +59,8 @@ extern s32 rand_int(s32, s32);
 void moby_point_dark_smoke(struct Moby *object, int point_index, float radius) {
     float initial[4], point[4], velocity[4];
     float heading, speed, tilt, yaw;
-    struct MobyPointDarkParticle *particle;
-    struct MobyPointDarkRecord *data;
+    struct Particle *particle;
+    SmokeData *data;
 
     moby_point_position(object, point_index, initial);
     heading = fast_atan2(game_camera.x - object->position.x,
@@ -75,14 +76,14 @@ void moby_point_dark_smoke(struct Moby *object, int point_index, float radius) {
     particle = particle_spawn_smoke(0, 1.0f, 1.01f, radius * 1.4f * 210000.0f,
                                  point, -1, velocity, 0x101010, 0);
     if (particle != 0) {
-        particle->unk_03 = 0x44;
-        particle->unk_0A = (rand_int(40, 70) * 5 + 2) / 6;
-        particle->unk_09 = 100;
-        data = (u8 *)particle + 0x20;
-        data->unk_1C = (rand_int(1, 10) * 5 + 2) / 6;
-        data->unk_04 = 3;
-        data->unk_0A = 0x7F;
-        data->unk_0B = particle->unk_0A;
+        particle->blend = 0x44;
+        particle->timer = (rand_int(40, 70) * 5 + 2) / 6;
+        particle->draw_range = 100;
+        data = &particle->data.smoke;
+        data->drift.w = (rand_int(1, 10) * 5 + 2) / 6;
+        data->state = 3;
+        data->alpha = 0x7F;
+        data->fade_frames = particle->timer;
     }
 }
 /* localdecomp:end func_L01_0040D510 */
@@ -94,8 +95,8 @@ void moby_point_dark_smoke(struct Moby *object, int point_index, float radius) {
 void moby_point_light_smoke(struct Moby *object, s32 point_index, f32 radius) {
     f32 initial[4], point[4], velocity[4];
     f32 heading, speed, tilt, yaw;
-    struct MobyPointLightParticle *particle;
-    struct MobyPointLightRecord *data;
+    struct Particle *particle;
+    SmokeData *data;
 
     moby_point_position(object, point_index, initial);
     heading = fast_atan2(game_camera.x - object->position.x,
@@ -111,14 +112,14 @@ void moby_point_light_smoke(struct Moby *object, s32 point_index, f32 radius) {
     particle = particle_spawn_smoke(0, 1.0f, 1.01f, radius * 210000.0f,
                                  point, -1, velocity, 0x3582B5BD, 0);
     if (particle != 0) {
-        particle->unk_03 = 0x48;
-        particle->unk_0A = (rand_int(0x46, 0x82) * 5 + 2) / 6;
-        particle->unk_09 = 100;
-        data = (u8 *)particle + 0x20;
-        data->unk_1C = (rand_int(1, 10) * 5 + 2) / 6;
-        data->unk_04 = 3;
-        data->unk_0A = 0x7F;
-        data->unk_0B = particle->unk_0A;
+        particle->blend = 0x48;
+        particle->timer = (rand_int(0x46, 0x82) * 5 + 2) / 6;
+        particle->draw_range = 100;
+        data = &particle->data.smoke;
+        data->drift.w = (rand_int(1, 10) * 5 + 2) / 6;
+        data->state = 3;
+        data->alpha = 0x7F;
+        data->fade_frames = particle->timer;
     }
 }
 /* localdecomp:end func_L01_0040D790 */

@@ -5,6 +5,7 @@
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/shared_effects_records.h"
+#include "structs/particle.h"
 
 #include "vu0.h"
 #include "structs/final_boss_records.h"
@@ -31,7 +32,7 @@ extern s32 func_L01_0032FE90_003EFA10(void *, f32, s32, s32, s32, s32, s32, s32,
 extern void moby_point_position_us(void *, s32, void *);
 extern s32 rand_below_us(s32);
 extern f32 rand_range_us(f32, f32);
-extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern s32 rand_int_us(s32, s32);
 extern void vec_set_length_us(void *, void *, f32);
 extern void math_lerp_vec4_us(void *, void *, void *, f32);
@@ -84,7 +85,7 @@ void homing_missile_update_us(struct Moby *p) {
     struct SoundSlot *e;
     u8 *t;
     struct Moby *m;
-    u8 *pt;
+    struct Particle *pt;
     s32 n;
     s32 i;
     s32 hit;
@@ -113,8 +114,8 @@ void homing_missile_update_us(struct Moby *p) {
     pt = particle_spawn_ember_us(pos, &D_L20_001D66B0_003EFA10, 0x14, 0x60, 0x101010, n,
                            252000.02f, rand_range_us(500.0f, 1500.0f), 1.0f, 0.0f, 0.0f);
     if (pt != 0) {
-        pt[2] = *D_L20_002202B4_003EFA10;
-        pt[3] = 0x44;
+        pt->texture = *D_L20_002202B4_003EFA10;
+        pt->blend = 0x44;
     }
     if (p->state_time >= 0x3D) {
         t = pv->target;

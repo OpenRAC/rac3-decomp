@@ -24,6 +24,8 @@
 #include "structs/globals_gameplay.h"
 #include "structs/gameplay_types.h"
 #include "structs/globals_enemies.h"
+#include "structs/particle.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L01_002F7800 */
 /* Does nothing. */
@@ -147,7 +149,7 @@ void bolt_coin_update(struct Moby *self) {
     extern void quaternion_from_axis_angle(void *, void *, f32);
     extern void matrix_to_angles(void *, void *);
     extern void vec_clamp_length(float *, float);
-    extern u8 *moby_moving_collision(void *);
+    extern struct Moby *moby_moving_collision(void *);
     extern void moby_pin_set(void *, void *, void *, void *, void *, void *);
     extern void moby_set_colour_packed(struct Moby *, s32);
     extern s32 moby_play_sound(s32, s32, void *);
@@ -477,10 +479,6 @@ extern vu0_v4 bolt_coin_spin_quats[][2];
 extern u8 *moby_array;
 extern s32 frame_counter_002F8AA8;
 
-typedef struct {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ vu0_q unk_10;
-} BoltCoinSpinInitPlatformCollision;
 
 __asm__(".extern D_L01_001DFB40_002F8AA8, 16");
 /* Works out where a bolt coin sits this frame: advances its spin and places it from its resting
@@ -495,7 +493,7 @@ void bolt_coin_update_pose(struct Moby *moby, vu0_q *out_position, vu0_q *out_ro
     extern void quat_rotate_vec(void *, void *, void *);
     extern s32 coll_sphere_push(void *, s32, void *, f32);
     extern void moby_set_state(void *, s32, s32);
-    extern u8 *moby_moving_collision(void *);
+    extern struct Moby *moby_moving_collision(void *);
     extern void front_mat3_from_quat(void *, void *);
     extern void vec_scale(f32 *, void *, f32);
     vu0_v4 offset, position, rotation, direction, angles, parent_matrix;
@@ -522,12 +520,12 @@ void bolt_coin_update_pose(struct Moby *moby, vu0_q *out_position, vu0_q *out_ro
                 detach = !coll_sphere_push(&moby->position, 0x22, moby, 0.25f);
             }
             if (detach) {
-                BoltCoinSpinInitPlatformCollision *platform_collision;
+                struct Moby *platform_collision;
                 moby_set_state(moby, 1, -1);
                 qzero(&vars->unk_20);
                 vars->unk_20.w = 1.0f;
                 platform_collision = moby_moving_collision(vars->parent);
-                if (platform_collision) *(vu0_q *)&vars->unk_30 = platform_collision->unk_10;
+                if (platform_collision) *(vu0_q *)&vars->unk_30 = *(vu0_q *)&platform_collision->position;
                 else qzero(&vars->unk_30);
                 vars->parent = 0;
             }
@@ -718,7 +716,7 @@ void bolt_coin_spawn_glints(struct Moby *moby, s32 no_drift) {
     extern s32 rand_int(s32,s32);
     extern u32 colour_lerp(u32,u32,f32);
     extern void particle_spawn_sparkle(void *,f32,f32,s32,s32,s32,s32,void *,f32,s32);
-    extern u8 *particle_spawn_still(void *,s32,s32,s32,s32,s32,s32,s32,f32);
+    extern struct Particle *particle_spawn_still(void *,s32,s32,s32,s32,s32,s32,s32,f32);
     extern void vec_random_direction_length(void *,f32,f32);
     extern void particle_spawn_drift(void *,void *,u32,s32,s32,s32,s32,s32,f32);
     vu0_v4 velocity, position;
@@ -748,7 +746,7 @@ void bolt_coin_spawn_glints(struct Moby *moby, s32 no_drift) {
 /* localdecomp:start func_L01_002F94F8 */
 /* Returns a bolt coin's kind, 0 to 9, from its moby class: 13-19 give 0-6, then 7516, 7517 and
    7077 give 7, 8 and 9. Any other class gives 0. */
-s32 bolt_coin_kind(BoltCoinClassView *moby) {
+s32 bolt_coin_kind(struct Moby *moby) {
     u16 oclass = moby->oclass;
     if ((u32)(oclass - 13) < 7) {
         return (s16)oclass - 13;
@@ -887,10 +885,10 @@ u8 *bomb_spawn(vu0_q *position, vu0_q *velocity) {
     struct Moby *moby = (struct Moby *)moby_spawn(0x79, 0x80);
     struct BombVars *vars;
     if (moby) {
-        ((u8 *)moby)[0x30] = 0xFF;
+        moby->update_dist = 0xFF;
         moby->draw_dist = 0x1FF;
-        ((u8 *)moby)[0x31] = 1;
-        ((u8 *)moby)[0x20] = 0;
+        moby->in_view = 1;
+        moby->state = 0;
         vars = moby->pvar;
         *(vu0_q *)&moby->position = *position;
         *(vu0_q *)&vars->velocity = *velocity;
@@ -1874,11 +1872,11 @@ void thruster_pack_emit_smoke(struct Moby *moby) {
     extern f32 fast_sin(f32);
     extern f32 rand_range(f32,f32);
     extern void vec_rotate_by_matrix(void *,void *,void *);
-    extern u8 *particle_spawn_trailing_spark(void *,void *,s32,s32,s32,s32,f32);
+    extern struct Particle *particle_spawn_trailing_spark(void *,void *,s32,s32,s32,s32,f32);
     extern f32 vec_distance(void *,void *);
     extern void vec_set_length(void *,void *,f32);
     extern s32 rand_below(s32);
-    extern u8 *particle_spawn_smoke(void *,f32,f32,f32,f32,s32,void *,s32,s32);
+    extern struct Particle *particle_spawn_smoke(void *,f32,f32,f32,f32,s32,void *,s32,s32);
     vu0_v4 velocity, pos, delta, step;
     struct ThrusterPackEmitSmokeVars *vars=moby->pvar;
     struct Hero *ratchet;
@@ -2233,7 +2231,7 @@ extern ElectricArc electric_arcs_002FD288[];
 void electric_arc_start(s32 source, struct Moby *target, s32 duration) {
     extern f32 rand_range(f32, f32);
     extern f32 rand_range_signed(f32, f32);
-    extern u8 *moby_damage_record(u8 *);
+    extern struct DamageRecord *moby_damage_record(u8 *);
     extern void moby_gravity_up(u8 *, f32 *, s32);
     extern void vec_scale(f32 *, void *, f32);
     f32 offset[4] __attribute__((aligned(16)));
@@ -2241,7 +2239,7 @@ void electric_arc_start(s32 source, struct Moby *target, s32 duration) {
     s32 i = 0;
     vu0_q *origin = hook_gadget_tip_position;
     ElectricArc *arc;
-    struct Moby *damage_record;
+    struct DamageRecord *damage_record;
     for (; i < 3; i++) {
         arc = &arcs[i];
         if (arc->source != 0) continue;
@@ -2272,10 +2270,10 @@ void electric_arc_start(s32 source, struct Moby *target, s32 duration) {
         arc->timer = 12;
         arc->target = (u8 *)target;
         arc->finished = 0;
-        damage_record = (struct Moby *)moby_damage_record((u8 *)target);
+        damage_record = moby_damage_record((u8 *)target);
         if (damage_record != 0) {
             moby_gravity_up((u8 *)target, offset, 1);
-            vec_scale(offset, offset, damage_record->position.x);
+            vec_scale(offset, offset, damage_record->aim_height);
             vec_add_ba(arc->attached, offset, &target->position);
         } else {
             *(vu0_q *)arc->attached = *(vu0_q *)&target->position;
@@ -2293,7 +2291,7 @@ extern ElectricArc electric_arcs[];
 void electric_arc_update(s32 source) {
     extern f32 fast_cos(f32);
     extern f32 fast_sin(f32);
-    extern u8 *moby_damage_record(u8 *);
+    extern struct DamageRecord *moby_damage_record(u8 *);
     extern void moby_gravity_up(u8 *, f32 *, s32);
     extern void vec3_lerp(f32 *, f32 *, f32 *, f32);
     extern s32 timer_tick(s32 *);
@@ -2302,7 +2300,7 @@ void electric_arc_update(s32 source) {
     ElectricArc *arcs = electric_arcs;
     s32 i;
     ElectricArc *arc;
-    struct Moby *damage_record;
+    struct DamageRecord *damage_record;
     for (i = 0; i < 3; i++) {
         arc = &arcs[i];
         if (arc->source != source) continue;
@@ -2329,10 +2327,10 @@ void electric_arc_update(s32 source) {
         arc->second[1] = fast_sin(arc->angle2[1]) * arc->scale2[1];
         arc->second[2] = -fast_sin(arc->angle2[2]) * arc->scale2[2];
         if (arc->target) {
-            damage_record = (struct Moby *)moby_damage_record(arc->target);
+            damage_record = moby_damage_record(arc->target);
             if (damage_record) {
                 moby_gravity_up(arc->target, offset, 1);
-                vec_scale(offset, offset, damage_record->position.x);
+                vec_scale(offset, offset, damage_record->aim_height);
                 vec_add_ab(arc->attached, offset, arc->target + 0x10);
             } else {
                 *(vu0_q *)arc->attached = *(vu0_q *)&((struct Moby *)arc->target)->position;
@@ -2566,14 +2564,14 @@ extern u8 *hydra_glow_textures[];
 void tether_spark_spawn(f32 *pos, f32 *unused, f32 size) {
     extern s32 rand_below(s32);
     extern f32 rand_range_signed(f32, f32);
-    extern u8 *particle_spawn_ember(f32 *, f32 *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+    extern struct Particle *particle_spawn_ember(f32 *, f32 *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
     f32 point[4];
-    u8 *p;
+    struct Particle *p;
     size *= 210000.0f;
     if (rand_below(2)) {
         s32 spin = (s32)rand_range_signed(1.0f, -1.0f);
         p = particle_spawn_ember(pos, &zero_vector, 2, 6, 0x20FF40, spin, size * 6.0f, 500.0f, 1.0f, 0.0f, 2.0f);
-        if (p) p[2] = hydra_glow_textures[0][1];
+        if (p) p->texture = hydra_glow_textures[0][1];
     }
     point[0] = pos[0] + rand_range_signed(0.0f, 0.04f);
     point[1] = pos[1] + rand_range_signed(0.0f, 0.04f);
@@ -2582,8 +2580,8 @@ void tether_spark_spawn(f32 *pos, f32 *unused, f32 size) {
         s32 spin = (s32)rand_range_signed(1.0f, -1.0f);
         p = particle_spawn_ember(point, &zero_vector, 2, 127, 0x20FF40, spin, size * 2.4f, 500.0f, 1.0f, 0.0f, 2.0f);
         if (p) {
-            p[3] = rand_below(2) ? 72 : 68;
-            p[2] = hydra_glow_textures[0][0];
+            p->blend = rand_below(2) ? 72 : 68;
+            p->texture = hydra_glow_textures[0][0];
         }
     }
 }
@@ -2622,7 +2620,7 @@ extern f32 rand_range_signed(f32, f32);
 extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
 extern s32 rand_int(s32, s32);
-extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern void vec3_cross(void *, void *, void *);
 extern f32 angle_wrap_front(f32);
 extern void fx_quad_draw(void *, s32, s32);
@@ -2665,7 +2663,7 @@ void tether_beam_draw(struct Moby *moby) {
     f32 a;
     f32 amp;
     f32 sc;
-    u8 *r;
+    struct Particle *r;
     s32 k;
     unsigned long tex;
     unsigned long t2 = 0xFF9000000260;
@@ -2734,7 +2732,7 @@ void tether_beam_draw(struct Moby *moby) {
         r = particle_spawn_sprite(&start, &vel, (k * 5 + 2) / 6, 0xFF20, n, 0x30, 0x30,
                               s * 210000.0f, 4200.0f, 0.0064000003f, 0);
         if (r != 0) {
-            r[2] = sparkle_textures[0][0];
+            r->texture = sparkle_textures[0][0];
         }
         fx_billboard((vu0_q *)&start, 0x31, 0x2F208040, 1, 0.25f, 0.125f, 0.0f);
         fx_billboard((vu0_q *)&start, 0x31, 0x2F208040, 1, 0.4f, 0.124f, 0.0f);

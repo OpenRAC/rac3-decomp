@@ -37,7 +37,7 @@ void moby_upload_palettes(void) {
     u8 *entry;
     if (moby_palette_queue_end == moby_palette_queue) return;
     skip_tag = (struct MobyUploadPalettesSkipTag *)front_dma_cursor;
-    front_dma_cursor = (int)((u32 *)skip_tag + 4);
+    front_dma_cursor = (int)(skip_tag->unk_10);
     for (entry = moby_palette_queue; entry < moby_palette_queue_end; entry += 8) {
         struct MobyUploadPalettesTag *tag = *(u32 **)entry;
         u32 b = ((MobyUploadPalettesEntryView *)entry)->unk_04;
@@ -68,7 +68,7 @@ void moby_upload_palettes(void) {
         ((u32 *)front_dma_cursor)[3] = 0x50000003;
         front_dma_cursor = front_dma_cursor + 0x10;
         ((u32 *)front_dma_cursor)[0] = 0x20000000;
-        ((u32 *)front_dma_cursor)[1] = (u32)((u32 *)tag + 4);
+        ((u32 *)front_dma_cursor)[1] = (u32)(tag->unk_10);
         ((u32 *)front_dma_cursor)[2] = 0;
         ((u32 *)front_dma_cursor)[3] = 0;
         front_dma_cursor = front_dma_cursor + 0x10;

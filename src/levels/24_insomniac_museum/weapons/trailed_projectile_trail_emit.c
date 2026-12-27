@@ -5,6 +5,7 @@
 #include "names/levels/shared.h"
 #include "structs/insomniac_museum_records.h"
 #include "structs/moby.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L24_0034D2C8 */
 #include "vu0.h"
@@ -18,10 +19,10 @@ extern f32 rand_range(f32, f32);
 extern void vec_scale(void *, void *, f32);
 extern s32 rand_int(s32, s32);
 extern s32 random_next(void);
-extern struct TrailedProjectileTrailRecord *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern s32 rand_below(s32);
 extern void vec_jitter(f32 *, f32);
-extern struct TrailedProjectileTrailRecord *particle_spawn_fire_puff(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
+extern struct Particle *particle_spawn_fire_puff(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
 
 /* Leaves a spark trail between the projectile's previous position (pb) and its current one (pa):
    ember particles spaced along its movement and one fire puff at the projectile. */
@@ -54,7 +55,7 @@ void trailed_projectile_trail_emit(struct Moby *moby, vu0_v4 *current, vu0_v4 *p
         s32 r;
         s32 size;
         s32 color;
-        struct TrailedProjectileTrailRecord *p;
+        struct Particle *p;
         f32 s = rand_range(0.1f, 0.2f) * 0.020000001f;
         vec_scale(&drift, &base_drift, -s);
         r = rand_int(2, 4);
@@ -68,8 +69,8 @@ void trailed_projectile_trail_emit(struct Moby *moby, vu0_v4 *current, vu0_v4 *p
         p = particle_spawn_ember(&point, &drift, (r * 5 + 2) / 6, size, color, life, 63000.004f, 10000.0f, 1.0f, 0.0f, 0.0f);
         vec_add_ab(&point, &point, &step);
         if (p != 0) {
-            p->unk_02 = *particle_texture_sets_museum[0x5C / 4];
-            p->unk_03 = (size == 0x40) ? 0x48 : 0x44;
+            p->texture = *particle_texture_sets_museum[0x5C / 4];
+            p->blend = (size == 0x40) ? 0x48 : 0x44;
         }
     }
     vec_scale(&puff_velocity, velocity, -0.040000003f);

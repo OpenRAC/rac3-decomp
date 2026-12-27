@@ -9,6 +9,7 @@
 #include "vu0.h"
 #include "structs/gameplay_types.h"
 #include "structs/globals_ui.h"
+#include "structs/particle.h"
 /* localdecomp:start func_L01_0033B940 */
 
 
@@ -25,7 +26,7 @@ extern void moby_killed_us(void *, s32, s32);
 extern s32 help_show(s32, s32);
 extern void bolts_drop_level(void *, s32, f32);
 extern f32 rand_range_signed_us(f32, f32);
-extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern void rand_direction_us(void *, f32, f32);
 extern void vec_set_length_us(void *, void *, f32);
 extern void particle_spawn_ray_us(void *, void *, s32, f32);
@@ -44,7 +45,7 @@ void crate_drop_us(struct Moby *self) {
     s32 x;
     s32 sel;
     struct HelpSlots *sv;
-    u8 *p;
+    struct Particle *p;
     vu0_v4 v0;
     vu0_v4 v1;
     vu0_v4 v2;
@@ -90,7 +91,7 @@ void crate_drop_us(struct Moby *self) {
             p = particle_spawn_ember_us(&v0, zero_vector_us_l01, 60, 6, 0x904020, (s32)rand_range_signed_us(1.0f, -1.0f),
                                   big * 6.0f, 1000.0f, 0.0f, 0.0f, 0.0f);
             if (p != 0) {
-                p[2] = particle_type_textures_us[0x170 / 4][1];
+                p->texture = particle_type_textures_us[0x170 / 4][1];
             }
             k--;
         } while (k >= 0);
@@ -99,7 +100,7 @@ void crate_drop_us(struct Moby *self) {
             p = particle_spawn_ember_us(&v0, zero_vector_us_l01, 60, 0x7F, 0x804020, (s32)rand_range_signed_us(1.0f, -1.0f),
                                   big * 5.0f, 1000.0f, 0.0f, 0.0f, 0.0f);
             if (p != 0) {
-                p[2] = particle_type_textures_us[0x170 / 4][0];
+                p->texture = particle_type_textures_us[0x170 / 4][0];
             }
             k--;
         } while (k >= 0);

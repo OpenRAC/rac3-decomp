@@ -5,6 +5,7 @@
 #include "structs/movie_types.h"
 #include "structs/cutscene.h"
 #include "structs/globals_camera.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L09_0043A918 */
 #include "vu0.h"
@@ -115,7 +116,7 @@ void cutscene_update_tyhrranosis_us(void) {
     CutsceneUpdateTyhrranosisCutsceneMoby *o5;
     CutsceneUpdateTyhrranosisCutsceneMoby *o6;
     CutsceneUpdateTyhrranosisCutsceneMoby *o7;
-    CutsceneUpdateTyhrranosisCutsceneMoby *o8;
+    struct Moby *o8;
     if (c->slot == 0) {
         CutsceneUpdateTyhrranosisSparkParams fx;
         vu0_v4 v20, v30, v40, v50;
@@ -191,22 +192,22 @@ void cutscene_update_tyhrranosis_us(void) {
         CutscenePlayback *c3 = &playing_scene_record_us;
         s32 t = c3->frame;
         if ((u32)(t - 0xDC) < 0x1F && t % 5 == 0) {
-            CutsceneUpdateTyhrranosisCutsceneMoby *a = c3->actors[4];
-            CutsceneUpdateTyhrranosisCutsceneMoby *b = moby_find_class(0x1A46);
+            struct Moby *a = c3->actors[4];
+            struct Moby *b = moby_find_class(0x1A46);
             vu0_v4 v0, v10, v20, v30, v40, v50, d, v70;
             if (a != 0 && b != 0) {
                 moby_frame_rotation_matrix(a, &v30);
                 vec_rotate_by_matrix_us(&v20, &tyhrranosis_shot_offset_us, &v30);
-                vec_add_ab(&v0, &v20, &a->pos);
-                vec_sub_ba(&v10, &b->pos, &a->pos);
+                vec_add_ab(&v0, &v20, &a->position);
+                vec_sub_ba(&v10, &b->position, &a->position);
                 vec_set_length_us(&v10, &v10, 3.6666667f);
                 vec_jitter_us(&v10, 0.033333335f);
                 glow_shot_spawn(0, &v0, &v10, 1, 0x50, 3, 1.0f, 3.0f, 0.0f);
                 if (c3->frame == 0xDC) {
                     s32 kb;
-                    vec_sub_ba(&d, &a->pos, &b->pos);
+                    vec_sub_ba(&d, &a->position, &b->position);
                     for (kb = 0; kb < 6; kb++) {
-                        tyhrranosis_puff_positions_us[kb] = b->pos;
+                        tyhrranosis_puff_positions_us[kb] = b->position;
                         tyhrranosis_puff_velocities_us[kb] = d;
                         vec_set_length_us(&tyhrranosis_puff_velocities_us[kb], &tyhrranosis_puff_velocities_us[kb], 1.6f);
                         vec_jitter_us(&tyhrranosis_puff_velocities_us[kb], 0.8f);
@@ -284,7 +285,7 @@ void cutscene_update_tyhrranosis_us(void) {
             for (i8 = 0; i8 < fx.count; i8++) {
                 vu0_v4 *q20 = &v20;
                 vu0_v4 *q30 = &v30;
-                v20 = o8->pos;
+                v20 = o8->position;
                 vec_jitter_us(q20, 5.0f);
                 v30.x = rand_range_us(-fx.f, fx.f);
                 v30.y = rand_range_us(-fx.f, fx.f);

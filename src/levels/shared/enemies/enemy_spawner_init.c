@@ -5,6 +5,7 @@
 #include "names/levels/single/d_l01_0021de20.h"
 #include "pvars/shared_enemies.h"
 #include "vu0.h"
+#include "structs/moby.h"
 
 typedef void (*Fn_003B52B0)(u8 *, s32);
 
@@ -12,7 +13,7 @@ extern void moby_set_state(s32, s32, s32);
 extern u8 *moby_array;
 
 /* declared by functions of L01_003B2F80.c, which this file was cut from */
-extern void enemy_spawner_init(u8 *a0, struct EnemySpawner2Vars *a1);
+extern void enemy_spawner_init(struct Moby *a0, struct EnemySpawner2Vars *a1);
 
 /* localdecomp:start func_L01_003B56B8 */
 typedef struct {
@@ -48,7 +49,7 @@ extern s32 moby_group_total;
 /* Sets up an enemy spawner from its placement data: computes the total spawn budget (-1 for
    endless), counts and compacts its two sets of spawn points, fills in default shares for the
    first set and enters state 1. */
-void enemy_spawner_init(u8 *self, struct EnemySpawner2Vars *pvars) {
+void enemy_spawner_init(struct Moby *self, struct EnemySpawner2Vars *pvars) {
     EnemySpawnerVars *spawner = (EnemySpawnerVars *)pvars;
     s16 *entry;
     u8 *member;
@@ -56,7 +57,7 @@ void enemy_spawner_init(u8 *self, struct EnemySpawner2Vars *pvars) {
     s32 second_set_count;
     s32 i;
 
-    self[0x30] = 0xFF;
+    self->update_dist = 0xFF;
     spawner->unk_BC = spawner->unk_10;
     if (spawner->unk_30 < 0) {
         spawner->unk_BC = -1;

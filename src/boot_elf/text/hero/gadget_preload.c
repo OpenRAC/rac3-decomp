@@ -137,8 +137,8 @@ long texture_queue_upload(struct TextureQueueUploadImage *image) {
     clut_block = vram_addr >> 8;
     vram_addr += 0x400;
     tex_block = vram_addr >> 8;
-    tex.palette = (u8 *)image + 0x20;
-    tex.pixels = (u8 *)image + 0x420;
+    tex.palette = image->unk_20;
+    tex.pixels = image->unk_420;
     tex.unk_14 = 0x400;
     vram_alloc_ptr = vram_addr + (1 << (tex.width + tex.height));
     tex0 = tex_block | ((long)(1 << buffer_width_shift) << 14) | (0x13UL << 20) | ((long)tex.width << 26) | ((long)tex.height << 30) | (1UL << 34) | ((long)clut_block << 37) | (4UL << 61);

@@ -289,7 +289,7 @@ struct ClassL39_006be7e0Screen *mp_staging_init(struct ClassL39_006be7e0Screen *
     screen->unk_60 = mp_staging_methods;
     screen->unk_2B4 = 0;
     screen->unk_2C0 = 0;
-    screen->unk_2A4 = (u8 *)screen + 0x304;
+    screen->unk_2A4 = screen->unk_304;
     screen->unk_2B0 = -1;
     screen->unk_2AC = -1;
 

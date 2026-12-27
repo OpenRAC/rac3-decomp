@@ -146,7 +146,7 @@ void scripted_scene_update(void) {
             vec_scale(&key_from, keys + object->prev_key * 16, 1.0f - object->anim_time);
             vec_scale(&key_to, keys + object->cur_key * 16, object->anim_time);
             vec_add_ab(&object->position, &key_from, &key_to);
-            object->bounds_frame = 0xFF;
+            object->bounds_seq = 0xFF;
             moby_update_bounds(object);
             if (object->metal_dist) {
                 if (playing_scene.chunk != 0 && playing_scene.chunk_frame < 16) {

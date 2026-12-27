@@ -3,6 +3,7 @@
 #include "names/us/levels/shared.h"
 #include "pvars/shared_gameplay.h"
 #include "structs/moby.h"
+#include "structs/enemy.h"
 
 #include "vu0.h"
 #include "vu0.h"
@@ -14,7 +15,7 @@ extern void moby_point_position_us(void *, s32, void *);
 #include "vu0.h"
 #include "vu0.h"
 #include "structs/gameplay_types.h"
-extern u8 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 
 /* localdecomp:start func_L01_0032EFE8 */
 #include "vu0.h"
@@ -45,7 +46,7 @@ typedef struct {
 void megaturret_missile_fire_us(struct Moby *a0) {
     vu0_v4 axis, pos, dir, base, off;
     struct MegaturretMissileFireVars *v = a0->pvar;
-    struct Moby *t;
+    struct DamageRecord *t;
     struct Moby *m;
     MegaturretMissileFireData *r;
 
@@ -59,7 +60,7 @@ void megaturret_missile_fire_us(struct Moby *a0) {
         t = moby_damage_record_us(v->damage);
         *(vu0_q *)&pos = ((MegaturretMissileFireVarsDamage *)v->damage)->unk_10;
         if (t != 0) {
-            vec_scale_us(&off, (u8 *)v->damage + 0xE0, t->position.x);
+            vec_scale_us(&off, (u8 *)v->damage + 0xE0, t->aim_height);
             vec_add_ab(&pos, &pos, &off);
         }
         vec_sub_ab(&dir, &pos, &base);

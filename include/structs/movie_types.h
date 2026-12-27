@@ -9,18 +9,6 @@
 #include "vu0.h"
 
 typedef struct {
-    /* 0x00 */ u8 unk_00[0xC];
-    /* 0x0C */ u8 timer;
-    /* 0x0D */ u8 unk_0D[0x3B];
-    /* 0x48 */ s32 unk_48[1];
-} CutsceneActorSequences;
-
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x24];
-    /* 0x24 */ CutsceneActorSequences *unk_24;
-} CutsceneActorRef;
-
-typedef struct {
     /* 0x00 */ u8 pad[4];
     /* 0x04 */ s16 unk_04;
     /* 0x06 */ u8 unk_06[0x70];
@@ -99,28 +87,6 @@ typedef struct {
     /* 0x58 */ s32 unk_58;
     /* 0x5C */ s32 unk_5C;
 } AudioDec;
-
-typedef struct {
-    /* 0x00 */ u8 unk_00[0xC];
-    /* 0x0C */ f32 unk_0C;
-    /* 0x10 */ u8 unk_10[0x24];
-    /* 0x34 */ u16 unk_34;
-    /* 0x36 */ u8 unk_36[0xA];
-    /* 0x40 */ u8 unk_40;
-    /* 0x41 */ u8 unk_41;
-    /* 0x42 */ u8 unk_42[2];
-    /* 0x44 */ f32 scale;
-    /* 0x48 */ u8 unk_48[0x19];
-    /* 0x61 */ u8 unk_61;
-    /* 0x62 */ u8 unk_62;
-    /* 0x63 */ u8 unk_63;
-    /* 0x64 */ u8 unk_64[4];
-    /* 0x68 */ u8 *positions;
-    /* 0x6C */ u8 unk_6C[3];
-    /* 0x6F */ u8 unk_6F;
-    /* 0x70 */ u8 unk_70[0x44];
-    /* 0xB4 */ s16 unk_B4;
-} CutsceneActor;
 
 typedef struct {
     /* 0x00 */ u8 pad[0x10];

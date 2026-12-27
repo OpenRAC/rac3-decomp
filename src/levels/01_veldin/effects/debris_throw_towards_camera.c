@@ -7,6 +7,7 @@
 #include "vu0.h"
 #include "structs/vector.h"
 #include "structs/effects_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L01_003E32F8 */
 typedef struct {
@@ -94,7 +95,7 @@ typedef struct {
 extern DebrisTextureLists particle_type_textures_debris;
 
 extern void func_00443C30(vu0_v4 *v, f32 a, f32 b);
-extern u8 *particle_spawn_spinning_sprite(void *a0, vu0_v4 *v, s32 d, s32 e, s32 f, s32 g, s32 h, f32 a, f32 b, f32 c);
+extern struct Particle *particle_spawn_spinning_sprite(void *a0, vu0_v4 *v, s32 d, s32 e, s32 f, s32 g, s32 h, f32 a, f32 b, f32 c);
 
 /* Spawns n spinning sprite particles at the position, each with a random velocity, spin,
    gravity, color pair and one of two textures; sc scales their start and end sizes. The last
@@ -110,7 +111,7 @@ void spinning_sprite_burst(void *position, f32 scale, s32 count, s32 unused) {
     f32 start_size;
     f32 end_size;
     f32 gravity;
-    u8 *particle;
+    struct Particle *particle;
     u8 *textures;
 
     func_00443C30(&velocity, D_001DF620_sda * 0.5f * 0.0200000014156f, D_001DF620_sda * 0.0200000014156f);
@@ -133,14 +134,14 @@ void spinning_sprite_burst(void *position, f32 scale, s32 count, s32 unused) {
         gravity = func_004439C0(D_001DF634_sda * 0.600000023842f, D_001DF634_sda);
         particle = particle_spawn_spinning_sprite(position, &velocity, lifetime, spin, start_color, end_color, 0, start_size, end_size, gravity);
         if (particle != 0) {
-            particle[9] = 0xF2;
-            particle[3] = 0x44;
+            particle->draw_range = 0xF2;
+            particle->blend = 0x44;
             if (func_00443948(6) != 0) {
                 textures = particle_type_textures_debris.a;
-                particle[2] = textures[0];
+                particle->texture = textures[0];
             } else {
                 textures = particle_type_textures_debris.b;
-                particle[2] = textures[3];
+                particle->texture = textures[3];
             }
         }
     }

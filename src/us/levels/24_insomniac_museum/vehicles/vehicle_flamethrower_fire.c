@@ -2,6 +2,7 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_24.h"
 #include "names/us/levels/shared.h"
+#include "structs/particle.h"
 
 #include "vu0.h"
 #include "vu0.h"
@@ -24,7 +25,7 @@ extern void moby_point_position_us(void *, s32, void *);
 extern void moby_joint_matrix_us(void *, s32, void *);
 extern s32 ball_damage_pushed(void *, void *, f32, s32, f32, f32, s32, s32, s32);
 extern s32 damage_line_test(u8 *, void *, void *, void *, s32, s32, s32, f32, f32);
-extern u8 *particle_spawn_tuned_puff_us(void *, void *, f32, u8);
+extern struct Particle *particle_spawn_tuned_puff_us(void *, void *, f32, u8);
 extern void vec_jitter_us(f32 *, f32);
 extern f32 rand_range_us(f32, f32);
 extern u8 D_L24_001D66B0_0034EF08;
@@ -38,10 +39,6 @@ extern f32 museum_hover_flame_speed_us;
 extern s32 D_L24_001DD508_0034EF08;
 extern f32 D_L24_001DD50C_0034EF08;
 
-typedef struct {
-    /* 0x00 */ u8 pad_00[0xC];
-    /* 0x0C */ f32 unk_0C;
-} VehicleFlamethrowerFireData;
 
 
 /* Fires the vehicle's short-range stream, probably a flamethrower: damages along the nozzle
@@ -60,8 +57,8 @@ void vehicle_flamethrower_fire_us(void *o) {
     f32 t[4];
     f32 len;
     f32 k;
-    struct VehicleFlamethrowerFireRecord *q;
-    VehicleFlamethrowerFireData *fx;
+    struct Particle *q;
+    struct Particle *fx;
     s32 i;
     vu0_q acc;
 
@@ -80,7 +77,7 @@ void vehicle_flamethrower_fire_us(void *o) {
         len = vec_distance_xy_us(p, a);
         fx = particle_spawn_tuned_puff_us(a, &D_L24_001D66B0_0034EF08, 0.2f, 0);
         if (fx != 0) {
-            fx->unk_0C *= 4.0f;
+            fx->size *= 4.0f;
         }
     }
     vec_scale_us(c, b, 1.0f / (f32)D_L24_001DD508_0034EF08);
@@ -88,8 +85,8 @@ void vehicle_flamethrower_fire_us(void *o) {
         vec_jitter_us(p, (f32)i * 0.02f);
         q = particle_spawn_tuned_puff_us(p, b, len, i);
         if (q != 0) {
-            q->unk_0A = (s32)(len / (museum_hover_flame_speed_us * 0.016666668f)) + 7;
-            q->unk_3D = q->unk_0A;
+            q->timer = (s32)(len / (museum_hover_flame_speed_us * 0.016666668f)) + 7;
+            q->data.tuned_puff.total_life = q->timer;
         }
         {
             vu0_q tmp;

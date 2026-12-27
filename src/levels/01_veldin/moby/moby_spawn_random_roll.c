@@ -10,7 +10,7 @@
 /* localdecomp:start func_L01_003E1AD8 */
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
-extern struct MobySpawnRandomRecord *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern void moby_update_bounds(struct MobySpawnRandomRecord *);
 extern void matrix_from_angles(f32 *, u8 *);
 extern s32 rand_int(s32, s32);
@@ -29,28 +29,28 @@ typedef struct {
  * lighting. Stores type and returns the new moby, or 0 if no slot is free.
  */
 struct MobySpawnRandomRecord *moby_spawn_random_roll(struct Moby *src, s32 id, s32 type) {
-    struct MobySpawnRandomRecord *spawned;
+    struct Moby *spawned;
     long lighting;
     f32 basis[16];
     f32 roll;
 
     spawned = moby_spawn(id, 128);
     if (spawned != 0) {
-        spawned->unk_32 = 255;
-        spawned->unk_31 = 1;
-        spawned->unk_2C *= src->scale / src->pclass->scale;
+        spawned->draw_dist = 255;
+        spawned->in_view = 1;
+        spawned->scale *= src->scale / src->pclass->scale;
         spawned->position = src->position;
         matrix_from_angles(basis, &src->rotation);
         roll = (f32)rand_int(0, 7) * 3.1415927f * 0.25f;
         vec_rotate_axis(basis + 4, basis + 4, basis, roll);
         vec_rotate_axis(basis + 8, basis + 8, basis, roll);
-        matrix_to_angles(basis, (u8 *)spawned + 240);
+        matrix_to_angles(basis, &spawned->rotation);
         lighting = src->light;
-        spawned->type = type;
-        spawned->unk_34 = 0;
-        spawned->lighting = lighting;
+        spawned->update_dist = type;
+        spawned->mode_flags = 0;
+        spawned->light = lighting;
         moby_update_bounds(spawned);
-        spawned->unk_98 = ((MobySpawnRandomRecordUnk24 *)spawned->unk_24)->unk_10;
+        spawned->collision = ((MobySpawnRandomRecordUnk24 *)spawned->pclass)->unk_10;
         return spawned;
     }
     return 0;
@@ -142,7 +142,7 @@ void delayed_effect_init(struct Moby *moby, u8 *pvars) {
 /* localdecomp:start func_L01_003E1DC0 */
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
-extern void explosion_spawn(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
+extern struct Moby *explosion_spawn(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                           s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern u8 *galactic_ranger_shot_spawn(struct Moby *, vu0_q *, vu0_q *, s32, s32, s32, s32, f32, f32);
 /* Spawns the effect named by the class number in the first pvars word: an explosion for 0x13A1,

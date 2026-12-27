@@ -420,7 +420,7 @@ void holostar_fight_setup(struct Moby *moby)
     u16 *p2;
     u16 *p3;
     u16 *p;
-    u8 *member;
+    struct Moby *member;
     s32 i;
     s32 ff;
 
@@ -494,7 +494,7 @@ void holostar_fight_setup(struct Moby *moby)
             member = moby_array + ((*p & 0x7FFF) << 8);
             if (member == 0)
                 break;
-            member[0x21] = 0xFF;
+            member->group = 0xFF;
             p++;
         }
         moby_groups[vars->unk_48] = 0;

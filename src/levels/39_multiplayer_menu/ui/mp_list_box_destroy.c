@@ -94,8 +94,8 @@ s32 mp_list_box_input(struct MpListBox *self, s32 event)
     s32 cursor = self->cursor;
 
     self->previous_cursor = cursor;
-    if (self->selects_on_enter == 1) {
-        self->unk_10584 = 1;
+    if (self->always_active == 1) {
+        self->is_active = 1;
         if (event == 1) {
             if (cursor > 0) {
                 level_sound_play_now(3, 0, 0);
@@ -128,16 +128,16 @@ s32 mp_list_box_input(struct MpListBox *self, s32 event)
         }
         return 0;
     }
-    if (self->unk_10584 == 0) {
+    if (self->is_active == 0) {
         if (event == 7) {
             level_sound_play_now(4, 0, 0);
-            self->unk_10584 = 1;
+            self->is_active = 1;
             return 1;
         }
         return 0;
     }
     if (event == 7) {
-        self->unk_10584 = 0;
+        self->is_active = 0;
     } else if (event == 1) {
         if (cursor > 0) {
             level_sound_play_now(3, 0, 0);
@@ -165,7 +165,7 @@ s32 mp_list_box_input(struct MpListBox *self, s32 event)
         }
         return 1;
     } else if (event == 5) {
-        self->unk_10584 = 0;
+        self->is_active = 0;
         return 1;
     }
     return 0;
@@ -524,7 +524,7 @@ void mp_list_box_update(struct MpListBox *self) {
                 row_colour = 0x8066CCFF;
             } else if (self->state == 2) {
                 row_colour = 0x80808080;
-            } else if (self->unk_10584 == 1 && self->state >= 4 && entry == self->cursor) {
+            } else if (self->is_active == 1 && self->state >= 4 && entry == self->cursor) {
                 highlight_row = (s16)i;
                 highlight_colour = 0x66D6EEFA;
             } else {
@@ -649,7 +649,7 @@ s32 mp_list_box_cursor_changed(struct MpListBox *self) {
 /* localdecomp:start func_L39_006827E8 */
 /* Returns the active flag. */
 u8 mp_list_box_is_active(struct MpListBox *self) {
-    return (self->unk_10584);
+    return (self->is_active);
 }
 /* localdecomp:end func_L39_006827E8 */
 

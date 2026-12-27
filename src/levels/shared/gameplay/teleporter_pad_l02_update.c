@@ -12,6 +12,7 @@
 #include "structs/pad.h"
 #include "structs/shared_gameplay_records.h"
 #include "structs/gameplay_types.h"
+#include "structs/particle.h"
 
 
 /* localdecomp:start func_L02_00317D28 */
@@ -87,7 +88,7 @@ extern f32 fast_cos(f32);
 extern f32 rand_range(f32, f32);
 extern s32 rand_int(s32, s32);
 extern s32 rand_below(s32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern f32 angle_add(f32, f32);
 extern void teleporter_pad_arrival_effect(void *);
 extern f32 approach_float(f32 *, f32, f32);
@@ -236,7 +237,7 @@ void teleporter_pad_l02_update(struct Moby *moby) {
     }
     /* Arrival: a ring of particles on the first frame, then the hero fades back in. */
     case 4: {
-        u8 *particle;
+        struct Particle *particle;
         f32 angle, step, size, life;
         s32 i, n, extra;
         TeleporterPadL02UpdateFxTable *fx_table;
@@ -265,15 +266,15 @@ void teleporter_pad_l02_update(struct Moby *moby) {
                 }
                 fx_table = particle_type_textures;
                 if (particle) {
-                    extra = particle[8] + 32;
-                    particle[2] = *fx_table->unk_164;
+                    extra = particle->spin + 32;
+                    particle->texture = *fx_table->unk_164;
                 }
                 particle = particle_spawn_flame(&temp, &pos, n, 0xF7F7F7, rand_below(2) ? -1 : 1, 48, 48,
                                              size * teleporter_arrival_glow_size_scale * 210000.0f,
                                              size * teleporter_arrival_glow_size_scale * 210000.0f, life * 0.00040000002f, 0);
                 if (particle) {
-                    particle[2] = *fx_table->unk_164;
-                    particle[8] = extra;
+                    particle->texture = *fx_table->unk_164;
+                    particle->spin = extra;
                 }
                 angle = angle_add(angle, step);
             }

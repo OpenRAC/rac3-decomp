@@ -2,6 +2,7 @@
 #include "names/frontbin.h"
 #include "names/variants/frontbin/system/update_all_pads.h"
 #include "structs/boot_elf_records.h"
+#include "structs/sound.h"
 #include "structs/frontbin_records.h"
 #include "structs/globals_system.h"
 #include "structs/globals_ui.h"
@@ -18,47 +19,6 @@ extern void pads_queue_sound_command_51(void);
 extern s32 sound_find_free_slot(s32);
 /* --- end of declarations from other files --- */
 
-/* declarations of 39DB38.c's earlier functions (tools/port_from_us.py) */
-typedef struct {
-    u8 pad0[0x100];
-    f32 cur[16];
-    f32 prev[16];
-    u8 pad180[0xE];
-    s16 head;
-    s32 cnt;
-    u8 pad194[0xC];
-    s32 unk_1A0;
-    s32 unk_1A4;
-    s32 unk_1A8;
-    s32 unk_1AC;
-    s32 unk_1B0;
-    s32 unk_1B4;
-    s32 unk_1B8;
-    s32 unk_1BC;
-    s32 unk_1C0;
-    s32 unk_1C4;
-    s32 unk_1C8;
-    s32 unk_1CC;
-    s32 unk_1D0;
-    s32 unk_1D4;
-    s32 unk_1D8;
-    u8 pad1DC[4];
-    s32 hist[30];
-    f32 ang[30];
-    f32 mag[30];
-    s32 unk_348;
-    s32 idx;
-    s32 count;
-    s32 btn[7];
-    s32 btn2[7];
-    f32 an[7][16];
-    u8 pad54C;
-    u8 unk_54D;
-    u8 unk_54E;
-    u8 unk_54F;
-    u8 pad550[0x18];
-    s32 delay;
-} UpdateAllPadsPadInput;
 extern s32 game_mode;
 extern f32 vec_length_xy(f32 *);
 extern f32 fast_atan2(f32, f32);
@@ -809,21 +769,21 @@ s32 sound_start(u8 *entry, u32 flags, u8 *moby, u8 *position, s32 volume)
       u8 *slot_base;
       off = slot_index * 128;
       slot_base = (off + (sound_slots_base_short));
-      *((s32 *) (slot_base + 0x114)) = 0;
-      *((u8 **) (slot_base + 0xC4)) = entry;
-      *((s16 *) (slot_base + 0xC8)) = *((s16 *) (entry + 0x1A));
-      *((s16 *) (slot_base + 0xCA)) = -1;
-      *((f32 *) (slot_base + 0x110)) = -1.0f;
-      *((s16 *) (slot_base + 0xCC)) = volume;
-      *((s32 *) (slot_base + 0xDC)) = 0;
-      *((s32 *) (slot_base + 0x100)) = 0;
+      *(s32 *) &((struct SoundSlot *) slot_base)->unk_114 = 0;
+      *(u8 **) &((struct SoundSlot *) slot_base)->definition = entry;
+      *(s16 *) &((struct SoundSlot *) slot_base)->unk_C8 = ((struct MobyClassSound *) entry)->number;
+      *(s16 *) &((struct SoundSlot *) slot_base)->unk_CA = -1;
+      *(f32 *) &((struct SoundSlot *) slot_base)->unk_110 = -1.0f;
+      *(s16 *) &((struct SoundSlot *) slot_base)->volume = volume;
+      *(s32 *) &((struct SoundSlot *) slot_base)->owner = 0;
+      *(s32 *) &((struct SoundSlot *) slot_base)->unk_100 = 0;
       qzero(off + (sound_slots_base_short + 0xF0));
       if ((position != 0) || (moby != 0))
       {
         if (moby != 0)
         {
           ((u128_39FBD8 (*)[8]) sound_slots_base_short)[slot_index][14] = *((u128_39FBD8 *) (moby + 0x10));
-          *((f32 *) (slot_base + 0xE8)) += 1.0f;
+          *(f32 *) &((struct SoundSlot *) slot_base)->position.z += 1.0f;
         }
         else
         {
@@ -876,15 +836,15 @@ s32 sound_start(u8 *entry, u32 flags, u8 *moby, u8 *position, s32 volume)
     {
       {
         u8 *slot_base = ((slot_index * 128) + (sound_slots_base_short));
-        *((u32 *) (slot_base + 0x118)) = flags;
+        *(u32 *) &((struct SoundSlot *) slot_base)->flags = flags;
         slot_base[0xD0] = 7;
-        *((s16 *) (slot_base + 0xCE)) = 0;
+        *(s16 *) &((struct SoundSlot *) slot_base)->unk_CE = 0;
       }
-      bend_max = *((s32 *) (entry + 0x14));
-      bend_min = *((s32 *) (entry + 0x10));
+      bend_max = ((struct MobyClassSound *) entry)->pitch_bend_max;
+      bend_min = ((struct MobyClassSound *) entry)->pitch_bend_min;
       if (bend_max != bend_min)
       {
-        pitch_bend = rand_below(bend_max - bend_min) + (*((s32 *) (entry + 0x10)));
+        pitch_bend = rand_below(bend_max - bend_min) + (((struct MobyClassSound *) entry)->pitch_bend_min);
       }
       else
       {
@@ -895,9 +855,9 @@ s32 sound_start(u8 *entry, u32 flags, u8 *moby, u8 *position, s32 volume)
         u8 serial = sound_start_serial;
         u8 next_serial = serial + 1;
         *((s32 *) (0xD4 + slot_base)) = pitch_bend;
-        *((u32 *) (slot_base + 0xC0)) = 0xFFFFFFFF;
+        *(u32 *) &((struct SoundSlot *) slot_base)->unk_C0 = 0xFFFFFFFF;
         sound_start_serial = next_serial;
-        *((s32 *) (slot_base + 0xD8)) = 0;
+        *(s32 *) &((struct SoundSlot *) slot_base)->pitch_offset = 0;
         slot_base[0xD3] = serial;
       }
     }

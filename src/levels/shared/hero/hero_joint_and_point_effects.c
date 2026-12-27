@@ -9,6 +9,7 @@
 #include "structs/moby.h"
 #include "structs/globals_gameplay.h"
 #include "structs/hero_types.h"
+#include "structs/enemy.h"
 
 
 /* localdecomp:start func_L01_004E7338 */
@@ -487,7 +488,7 @@ extern s32 collision_hit_material(void);
 extern s32 coll_sphere_push(void *, s32, void *, f32);
 extern void hero_set_up_component(void *, void *, f32);
 extern f32 hero_frame_angle_from_up(void *);
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern u8 *moby_moving_collision(void *);
 
 typedef struct {
@@ -495,10 +496,6 @@ typedef struct {
     /* 0x3C */ s32 unk_3C;
 } HeroJointAndPointEffectsCollision;
 
-typedef struct {
-    /* 0x00 */ u8 pad_00[0x1E];
-    /* 0x1E */ u16 unk_1E;
-} HeroJointAndPointEffectsDamageRecord;
 
 
 /* a += b through VU0 with the sum in a's register, loading a then b */
@@ -537,7 +534,7 @@ s32 hero_detect_ledge(vu0_v4 *pos, void *rotation, HeroLedge *out) {
     s32 material;
     s32 grabbable;
     void *found_moby;
-    HeroJointAndPointEffectsDamageRecord *damage_record;
+    struct DamageRecord *damage_record;
     HeroJointAndPointEffectsCollision *collision;
     f32 wall_probe_drop;
     f32 reach_up;

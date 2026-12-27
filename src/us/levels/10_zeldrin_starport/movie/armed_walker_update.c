@@ -677,7 +677,7 @@ void armed_walker_update_us(struct Moby *m) {
                     }
                     hero_data = *(void **)&pv->unk_2F4;
                     if (hero_data != 0) {
-                        *(s32 *)&hero_data->collision = (s32) *(s32 *)&((struct Hero *)(*(void* *)&hero_data->pclass))->unk_10;
+                        hero_data->collision = hero_data->pclass->collision;
                     }
                     break;
                 case 31:                            /* switch 2 */

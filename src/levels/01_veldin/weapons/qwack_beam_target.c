@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_01.h"
 #include "names/levels/frontbin.h"
@@ -99,10 +100,10 @@ u8 *qwack_beam_target(struct Moby *moby, vu0_v4 *muzzle, f32 *yaw, f32 *pitch) {
         }
         center = *(vu0_v4 *)&enemy->position;
         record = moby_damage_record(enemy);
-        if (record == 0 || ((u8 *)record)[0xE] == 3) {
+        if (record == 0 || ((struct DamageRecord *)record)->life_state == 3) {
             continue;
         }
-        vec_scale(&work, &enemy->matrix[2], record->position.x);
+        vec_scale(&work, &enemy->matrix[2], ((struct DamageRecord *)record)->aim_height);
         vec_add_ab(&center, &center, &work);
         if (enemy == 0 || enemy->pclass == 0 || enemy->pclass->kind != 5) {
             continue;
@@ -156,7 +157,7 @@ u8 *qwack_beam_target(struct Moby *moby, vu0_v4 *muzzle, f32 *yaw, f32 *pitch) {
         if (qwack_beam_aim_cone_degrees * 0.017453292f < angle) {
             record = moby_damage_record(enemy);
             if (record != 0) {
-                f = (f32)((u8 *)record)[0xA];
+                f = (f32)((struct DamageRecord *)record)->radius;
                 f = f * 0.125f;
                 radius_angle = fast_asin(f / distance);
                 if (f < distance) {

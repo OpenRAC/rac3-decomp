@@ -3,6 +3,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/shared_gameplay_records.h"
 #include "common.h"
+#include "structs/particle.h"
 
 typedef struct {
     /* 0x00 */ s16 h[4];
@@ -28,7 +29,7 @@ extern s32 ball_damage_us(void *, s32, void *, void *, f32);
 extern void zap_impact_smoke_us();
 extern s32 timer_tick_us(void *);
 extern void moby_remove_us(void *);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void draw_callback_add(void *, void *);
 extern void zap_draw_us();
 
@@ -52,7 +53,7 @@ void zap_update_us(struct Moby *m) {
     struct ZapVars *v = m->pvar;
     f32 angle;
     s32 i;
-    u8 *part;
+    struct Particle *part;
     struct ZapTbl *tbl;
 
     moby_point_position_us(m->parent, v->joint, &p0);
@@ -140,11 +141,11 @@ void zap_update_us(struct Moby *m) {
             }
             part = particle_spawn_flame(&m->position, D_L05_001D66B0, 2, col, 2, 127, 16, size, size, 0.0f, 0);
             if (part) {
-                part[2] = *(u8 *)tbl->unk_64;
+                part->texture = *(u8 *)tbl->unk_64;
             }
             part = particle_spawn_flame(&m->position, D_L05_001D66B0, 2, col, -1, 127, 16, size, size, 0.0f, 0);
             if (part) {
-                part[2] = *(u8 *)tbl->unk_1A0;
+                part->texture = *(u8 *)tbl->unk_1A0;
             }
         }
         if (v->unk_10 >= 6) {

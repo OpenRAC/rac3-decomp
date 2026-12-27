@@ -4,6 +4,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/gameplay_types.h"
 #include "structs/enemies_types.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L20_004403A8 */
 #include "vu0.h"
@@ -163,8 +164,8 @@ void final_boss_cutscene_fx_us(void) {
             }
         } else if (g->unk_30 == 2) {
             if (g->unk_34 >= 0x47E) {
-                FinalBossCutsceneFxCutsceneMoby *t = g->unk_1A8;
-                moby_frame_rotation_matrix(t, (u8 *)t + 0xC0);
+                struct Moby *t = g->unk_1A8;
+                moby_frame_rotation_matrix(t, &t->matrix[0]);
                 draw_callback2_add(final_boss_draw_rings, t);
             }
         } else if (g->unk_30 == 3) {
@@ -245,7 +246,7 @@ void final_boss_cutscene_fx_us(void) {
             {
             FinalBossCutsceneFxPlayingScene *h = &D_L20_001E71C0_004403A8;
             if ((u32)(h->unk_34 - 0x7C6) < 0x6F && h->unk_34 % 20 == 0) {
-                FinalBossCutsceneFxCutsceneMoby *t = h->unk_1BC;
+                struct Moby *t = h->unk_1BC;
                 if (t != 0) {
                     *(vu0_q *)&vC0 = *(vu0_q *)&vD0 = 0;
                     vC0.y = -6.666667f;
@@ -253,7 +254,7 @@ void final_boss_cutscene_fx_us(void) {
                     vD0.z = 1.0f;
                     moby_frame_rotation_matrix(t, m100);
                     vec_rotate_by_matrix_us(&vD0, &vD0, m100);
-                    vec_add_ba(&vB0, &vD0, &t->pos);
+                    vec_add_ba(&vB0, &vD0, &t->position);
                     vec_rotate_by_matrix_us(&vC0, &vC0, m100);
                     glow_shot_spawn(0, &vB0, &vC0, 1, 50 - (s32)((f32)(h->unk_34 - 0x7C6) * 0.400000006f), 0, 1.0f, 3.0f, 0.0f);
                 }
@@ -268,10 +269,10 @@ void final_boss_cutscene_fx_us(void) {
             if (D_L20_001E71C0_004403A8.unk_1BC != 0) draw_callback2_add(final_boss_scene_glow_draw, 0);
         } else if (g->unk_30 == 4) {
             if ((u32)(g->unk_34 - 0x32) < 0xB && !(g->unk_34 & 1)) {
-                FinalBossCutsceneFxCutsceneMoby *t = g->list[0];
+                struct Moby *t = g->list[0];
                 if (t != 0) {
                     vu0_v4 *pv = &v;
-                    *(vu0_q *)pv = t->pos;
+                    *(vu0_q *)pv = *(vu0_q *)&t->position;
                     vec_jitter_us(pv, 5.0f);
                     v.z = v.z + 5.0f;
                     func_L01_0032FE90_004403A8(pv, 0, 0xF, 0xA, 0xF, 0, 0, 3, rand_range_us(1.5f, 2.5f), 0.0f, 0.0f, 2.0f,

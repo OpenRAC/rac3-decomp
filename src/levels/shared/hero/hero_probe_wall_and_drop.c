@@ -839,12 +839,12 @@ extern float vec_distance_xy(void *, void *);
    away horizontally, stores it with two of its settings and its score, and returns 1 when the
    line to it is clear. In state type 13 it keeps and returns the previous answer. */
 s32 hero_find_active_swingshot_node(void) {
-    SwingNodeAltMoby *moby;
+    struct Moby *moby;
     SwingNodeAltPvars *pv;
     float best_score, distance, aim_yaw, cone, rise, range, score;
     s32 rejected;
     vu0_q ray[2];
-    SwingNodeAltMoby *best_moby;
+    struct Moby *best_moby;
     s32 i;
 
     if ((*(HeroSwingNodeAltView *)&(*(struct Hero *)&hero)).mode == 13) return (*(HeroSwingNodeAltView *)&(*(struct Hero *)&hero)).found;
@@ -855,11 +855,11 @@ s32 hero_find_active_swingshot_node(void) {
     for (i = 0; i < 32; i++) {
         moby = swing_node_alt_mobys[i];
         if (moby == 0) break;
-        if (moby->h52 & 1) continue;
-        if (!(moby->h52 & 0x1000)) continue;
-        pv = moby->best_pvars;
+        if (moby->mode_flags & 1) continue;
+        if (!(moby->mode_flags & 0x1000)) continue;
+        pv = moby->pvar;
         if (pv->unk_00 != 0) continue;
-        distance = vec_distance(&hero_position, &moby->pos);
+        distance = vec_distance(&hero_position, &moby->position);
         if (pv->range != 0.0f && pv->range < distance) continue;
         if (30.0f < distance) continue;
         cone = 0.52359879f;
@@ -873,8 +873,8 @@ s32 hero_find_active_swingshot_node(void) {
         if (pv->range != 0.0f) range = pv->range;
         score = target_score(aim_yaw, range, cone, rise, (struct Moby *)moby, &rejected);
         if (rejected != 0) continue;
-        if (vec_distance_xy(&(*(HeroSwingNodeAltView *)&(*(struct Hero *)&hero)).v128, &moby->pos) < 4.0f) continue;
-        if (moby->b49 == 0) score += 10.0f;
+        if (vec_distance_xy(&(*(HeroSwingNodeAltView *)&(*(struct Hero *)&hero)).v128, &moby->position) < 4.0f) continue;
+        if (moby->in_view == 0) score += 10.0f;
         if (pv->cuboid >= 0 && point_in_cuboid(&(*(HeroSwingNodeAltView *)&(*(struct Hero *)&hero)).v128, pv->cuboid, 0)) continue;
         if (score < best_score) {
             best_score = score;
@@ -887,8 +887,8 @@ s32 hero_find_active_swingshot_node(void) {
         ray[0] = (*(HeroSwingNodeAltView *)&(*(struct Hero *)&hero)).v128;
         (*(HeroSwingNodeAltView *)&(*(struct Hero *)&hero)).target = best_moby;
         ((float *)&ray[0])[2] += 0.5f;
-        ray[1] = best_moby->pos;
-        best_pvars = best_moby->best_pvars;
+        ray[1] = *(vu0_q *)&best_moby->position;
+        best_pvars = best_moby->pvar;
         (*(HeroSwingNodeAltView *)&(*(struct Hero *)&hero)).unk_A38 = best_pvars->unk_08;
         (*(HeroSwingNodeAltView *)&(*(struct Hero *)&hero)).unk_A40 = best_pvars->unk_04;
         (*(HeroSwingNodeAltView *)&(*(struct Hero *)&hero)).unk_A44 = best_score;
@@ -908,8 +908,8 @@ extern s32 moby_is_triggered(SwingTargetMoby *);
    and at least 4 units away horizontally, and returns 1 when the line to it is clear. In state
    type 33 it keeps and returns the previous answer. */
 s32 hero_find_blue_swingshot_target(void) {
-    SwingTargetMoby *best_moby;
-    SwingTargetMoby *moby;
+    struct Moby *best_moby;
+    struct Moby *moby;
     s32 i;
     float best_score, score, aim_yaw, cone, rise;
     s32 rejected;
@@ -922,10 +922,10 @@ s32 hero_find_blue_swingshot_target(void) {
     for (i = 0; i < 32; i++) {
         moby = swing_target_mobys[i];
         if (moby == 0) break;
-        if (moby->h170 != 2461) continue;
-        if (moby->h52 & 1) continue;
+        if (moby->oclass != 2461) continue;
+        if (moby->mode_flags & 1) continue;
         if (moby_is_triggered(moby)) continue;
-        if (vec_distance(&hero_position, &moby->pos) > 30.0f) continue;
+        if (vec_distance(&hero_position, &moby->position) > 30.0f) continue;
         cone = 0.52359879f;
         rise = -1.0f;
         if (hero_position.state == 1 || hero_position.state == 29) {
@@ -935,8 +935,8 @@ s32 hero_find_blue_swingshot_target(void) {
         if ((*(HeroSwingTargetView *)&(*(struct Hero *)&hero)).state_type == 15) aim_yaw = (*(HeroSwingTargetView *)&(*(struct Hero *)&hero)).f1516;
         score = ((float (*)(float, float, float, float, SwingTargetMoby *, s32 *))target_score)(aim_yaw, 30.0f, cone, rise, moby, &rejected);
         if (rejected != 0) continue;
-        if (vec_distance_xy(&(*(HeroSwingTargetView *)&(*(struct Hero *)&hero)).v128, &moby->pos) < 4.0f) continue;
-        if (moby->b49 == 0) score += 10.0f;
+        if (vec_distance_xy(&(*(HeroSwingTargetView *)&(*(struct Hero *)&hero)).v128, &moby->position) < 4.0f) continue;
+        if (moby->in_view == 0) score += 10.0f;
         if (score < best_score) {
             best_score = score;
             best_moby = moby;
@@ -946,7 +946,7 @@ s32 hero_find_blue_swingshot_target(void) {
         ray[0] = (*(HeroSwingTargetView *)&(*(struct Hero *)&hero)).v128;
         (*(HeroSwingTargetView *)&(*(struct Hero *)&hero)).target = best_moby;
         ((float *)&ray[0])[2] += 0.5f;
-        ray[1] = best_moby->pos;
+        ray[1] = *(vu0_q *)&best_moby->position;
         if (coll_line(&ray[0], &ray[1], 2, 0, 0) == 0) (*(HeroSwingTargetView *)&(*(struct Hero *)&hero)).found = 1;
     }
     return (*(HeroSwingTargetView *)&(*(struct Hero *)&hero)).found;

@@ -10,6 +10,7 @@
 #include "structs/pad.h"
 #include "structs/globals_gameplay.h"
 #include "structs/weapons_types.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L01_0036D5A0 */
 typedef struct {
@@ -32,10 +33,6 @@ extern u8 *ball_touched_mobys_us[];
 extern struct LightSlots light_slots_us[];
 extern vu0_v4 D_L01_001E2A40_0036E578;
 
-typedef struct {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 radius;
-} AnnihilatorUpdateData;
 
 
 /* Update for the Annihilator. Finds a target with the aim assist and locks on once it has stayed
@@ -54,7 +51,7 @@ void annihilator_update_us(struct Moby *self)
     extern u32 crosshair_colour_us(f32, f32);
     extern void reticle_marker_add(s32, void *, u32, void *, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
     extern struct AnnihilatorTarget *gun_target(void *, void *, f32, f32, f32, f32, f32, s32);
-    extern u8 *moby_damage_record_us(void *);
+    extern struct DamageRecord *moby_damage_record_us(void *);
     extern s32 timer_tick_us(void *);
     extern f32 vec_distance_us(void *, void *);
     extern void target_mark_draw(void *, void *, s32);
@@ -72,8 +69,8 @@ void annihilator_update_us(struct Moby *self)
     extern void light_remove(s32);
     extern void annihilator_fire(struct Moby *);
     struct AnnihilatorVars *v;
-    struct AnnihilatorTarget *target;
-    u8 *info;
+    struct Moby *target;
+    struct DamageRecord *info;
     struct AnnihilatorTarget *c;
     s32 i;
     s32 n;
@@ -161,7 +158,7 @@ void annihilator_update_us(struct Moby *self)
         info = moby_damage_record_us(v->target);
         c = v->target;
         if (c == 0 || c->unk_20 == 0xFE || c->unk_20 == 0xFD || c->unk_24 == 0 ||
-            ((u8 *)c->unk_24)[0x46] != 5 || (info != 0 && *(f32 *)info <= 0.0f) || c->unk_31 == 0 ||
+            ((struct MobyClass *)c->unk_24)->kind != 5 || (info != 0 && *(f32 *)info <= 0.0f) || c->unk_31 == 0 ||
             D_001A4BE0_0036E578.gun_points_up != 0) {
             v->target = 0;
             v->lock_wait = 5;
@@ -173,7 +170,7 @@ void annihilator_update_us(struct Moby *self)
         } else {
             v->lose_wait = 5;
             if (D_001A4BE0_0036E578.look_cam_mode == 0) {
-                d = vec_distance_us(&D_L01_001E2A40_0036E578, &target->unk_10) / 150.0f;
+                d = vec_distance_us(&D_L01_001E2A40_0036E578, &target->position) / 150.0f;
                 target_mark_draw(&w, target, 0);
                 v->spin = angle_add_us(v->spin, 0.034906585f);
                 reticle_marker_add(0, self, 0xFF0FFF0F, &w, 0x26, -1, 4, fabs_asm(0.9f - d * 0.65f), -v->spin, 90.0f,
@@ -186,11 +183,11 @@ void annihilator_update_us(struct Moby *self)
             v->target = target;
             v->lose_wait = 5;
             {
-                AnnihilatorUpdateData *ri = moby_damage_record_us(target);
+                struct DamageRecord *ri = moby_damage_record_us(target);
                 if (ri == 0)
                     v->radius = 0.1f;
                 else
-                    v->radius = ri->radius;
+                    v->radius = ri->aim_height;
             }
         }
     } else {
@@ -223,7 +220,7 @@ void annihilator_update_us(struct Moby *self)
                 if (n != 0) {
                     for (i = 0; i < n; i++) {
                         struct Moby *m = ball_touched_mobys_us[i];
-                        u8 *mi = moby_damage_record_us(m);
+                        struct DamageRecord *mi = moby_damage_record_us(m);
                         u8 *t;
                         if (m->in_view != 0 && m->draw_dist > 0 && m != 0 && m->state != 0xFE &&
                             m->state != 0xFD && m->oclass != 0xC87 && m->oclass != 0xECC &&

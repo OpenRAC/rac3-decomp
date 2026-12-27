@@ -3,23 +3,10 @@
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 #include "structs/globals_network.h"
+#include "structs/mp_widgets.h"
 
 /* NTSC-U version of `mp_game_info_refresh`: calls `mp_net_pump_us`, NTSC-U data addresses. */
 /* localdecomp:start func_L39_006A1D00 */
-typedef struct GameInfoWidget GameInfoWidget;
-typedef struct GameInfoWidgetMethods {
-    u8 pad0[0x6C];
-    void (*setItems)(GameInfoWidget *, s32, char **);
-    u8 pad70[0x18];
-    void (*setSel)(GameInfoWidget *, s32);
-    s32 (*getSel)(GameInfoWidget *);
-    u8 pad90[0x28];
-    void (*setText)(GameInfoWidget *, char *);
-} GameInfoWidgetMethods;
-struct GameInfoWidget {
-    u8 pad0[0x60];
-    GameInfoWidgetMethods *vt;
-};
 
 typedef struct GameInfoNameData {
     s32 pad0[8];
@@ -45,16 +32,15 @@ typedef struct GameInfoPendingData {
 } GameInfoPendingData;
 
 
-
 typedef struct GameInfoNameItemData {
     u8 pad0[0x144];
-    GameInfoWidget *unk_144;
-    GameInfoWidget *unk_148;
-    GameInfoWidget *unk_14C;
-    GameInfoWidget *unk_150;
+    struct MpWidget *unk_144;
+    struct MpWidget *unk_148;
+    struct MpWidget *unk_14C;
+    struct MpWidget *unk_150;
     u8 pad154[0xC];
     u8 *unk_160;
-    GameInfoWidget *unk_164;
+    struct MpWidget *unk_164;
     u8 pad168[0x2A8 - 0x168];
     s32 unk_2A8;
     u8 pad2AC[0xC];
@@ -118,7 +104,7 @@ void mp_game_info_refresh_us(GameInfoNameItemData *this, s32 force) {
     s32 id;
     s32 sel;
     s32 selIdx;
-    GameInfoWidget *w;
+    struct MpWidget *w;
 
     if (!force) {
         s32 now = divide_u64_us(timer_ticks_us(), 0x24000);
@@ -165,7 +151,7 @@ void mp_game_info_refresh_us(GameInfoNameItemData *this, s32 force) {
                 for (j = 0x11; name[j] == ' '; j--) {
                 }
                 name[j + 1] = 0;
-                this->unk_144->vt->setText(this->unk_144, name);
+                this->unk_144->vtable->set_text(this->unk_144, name);
             }
         }
         switch (this->state) {
@@ -203,12 +189,12 @@ void mp_game_info_refresh_us(GameInfoNameItemData *this, s32 force) {
             mp_sprintf_us(str, mp_game_info_unknown_map_text_us);
             break;
         }
-        this->unk_148->vt->setText(this->unk_148, str);
+        this->unk_148->vtable->set_text(this->unk_148, str);
         s = ((u8 *(*)(GameInfoNameItemData *, s32))mp_game_info_city_name_us)(this, mp_game_settings_get(buf, 2));
         if (s != 0) {
-            this->unk_150->vt->setText(this->unk_150, (char *)s);
+            this->unk_150->vtable->set_text(this->unk_150, (char *)s);
         } else {
-            this->unk_150->vt->setText(this->unk_150, mp_game_info_empty_text_us);
+            this->unk_150->vtable->set_text(this->unk_150, mp_game_info_empty_text_us);
         }
         this->unk_330 = mp_game_settings_get(buf, 0x13) == 0;
         this->unk_331 = mp_game_settings_get(buf, 0x12) == 0;
@@ -225,9 +211,9 @@ void mp_game_info_refresh_us(GameInfoNameItemData *this, s32 force) {
             char *opts[3] = { (char *)text_get_us(0x1024), (char *)text_get_us(0x10E2), (char *)text_get_us(0x1026) };
             this->unk_320 = mp_game_settings_get(buf, 0x11);
             if (this->unk_338 != 0 && this->unk_320 == 2) {
-                this->unk_14C->vt->setText(this->unk_14C, (char *)text_get_us(0x162A));
+                this->unk_14C->vtable->set_text(this->unk_14C, (char *)text_get_us(0x162A));
             } else {
-                this->unk_14C->vt->setText(this->unk_14C, opts[this->unk_320]);
+                this->unk_14C->vtable->set_text(this->unk_14C, opts[this->unk_320]);
             }
         }
         this->unk_2C0 = mp_game_settings_get(buf, 1);
@@ -262,7 +248,7 @@ void mp_game_info_refresh_us(GameInfoNameItemData *this, s32 force) {
         }
         w = this->unk_164;
         sel = -1;
-        id = w->vt->getSel(w);
+        id = w->vtable->get_cursor(w);
         if (id != -1) {
             sel = this->unk_2D0[id];
         }
@@ -281,8 +267,8 @@ void mp_game_info_refresh_us(GameInfoNameItemData *this, s32 force) {
                 selIdx = i;
             }
         }
-        this->unk_164->vt->setItems(this->unk_164, this->total, items);
-        this->unk_164->vt->setSel(this->unk_164, selIdx);
+        this->unk_164->vtable->set_entries(this->unk_164, this->total, items);
+        this->unk_164->vtable->set_cursor(this->unk_164, selIdx);
     }
     mp_sprintf_us((char *)(this->unk_160 + 0x14), mp_game_info_player_count_format_us, text_get_us(0x1005), total, this->unk_2C0);
 }

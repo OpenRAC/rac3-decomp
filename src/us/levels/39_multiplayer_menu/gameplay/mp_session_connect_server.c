@@ -28,13 +28,14 @@ typedef struct {
     s32 unk_FC;
 } ConnectServerRecord;
 typedef struct {
-    char _p0[0x94];
-    s32 unk_94;
-    u8 unk_98;
-    char _p99[0x9B - 0x99];
-    u8 unk_9B;
-    char _p9C[0x9D - 0x9C];
-    u8 unk_9D;
+    /* 0x00 */ u8 unk_00[0x11];
+    /* 0x11 */ u8 unk_11[0x83];
+    /* 0x94 */ s32 unk_94;
+    /* 0x98 */ u8 unk_98;
+    /* 0x99 */ char _p99[0x9B - 0x99];
+    /* 0x9B */ u8 unk_9B;
+    /* 0x9C */ char _p9C[0x9D - 0x9C];
+    /* 0x9D */ u8 unk_9D;
 } ConnectServerRecord24;
 void medius_init_connect_config_us(void *, s32, void *, s32, s32);
 void func_00183C2C(void *);
@@ -62,7 +63,7 @@ s32 mp_session_connect_server_us(ConnectServerRecord24 *arg0) {
     s32 i;
 
     g = mp_lobby_context_us;
-    medius_init_connect_config_us(&loc, 0, (u8 *)arg0 + 0x11, arg0->unk_94, 1);
+    medius_init_connect_config_us(&loc, 0, arg0->unk_11, arg0->unk_94, 1);
     loc.unk_F0 = 0xFF;
     loc.unk_F4 = mp_session_connected_us;
     loc.unk_F8 = 0;

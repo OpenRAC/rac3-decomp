@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/globals_vehicles.h"
 #include "names/levels/data_39.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
@@ -21,6 +22,7 @@ extern long mp_team_base_index(u8 *);
 
 /* localdecomp:start func_L39_005DD3C0 */
 #include "vu0.h"
+#include "structs/gui.h"
 
 
 __asm__(".extern D_L39_0024C400, 16");
@@ -207,7 +209,7 @@ extern s32 text_get(s32);
 extern s32 func_001321C8(f32);
 extern s32 mp_sprintf(u8 *, u8 *, ...);
 extern s32 mp_map_is_visible_to_team(void *, s32, s32);
-extern struct MpHero *vehicle_get(s32);
+extern struct MpVehicles *vehicle_get(s32);
 extern s32 staging_player_row_count_get(void);
 extern s32 func_L06_004F7AC8_005DD810(s32);
 
@@ -283,7 +285,7 @@ static __inline__ MpMapGuiElement *Find_005DD810(s32 id) {
         base = (s32 *)gui_manager_init(manager);
     }
     element = (MpMapGuiElement *)gui_page_find_element(gui_manager_current_page(base), id);
-    return (element != 0 && (*(s32 (**)(void *, s32))(element->vt + 0x10))(element, mp_sprite_type_id) != 0) ? element : 0;
+    return (element != 0 && (((struct GuiElementMethods *) element->vt)->is_kind)(element, mp_sprite_type_id) != 0) ? element : 0;
 }
 
 /* Places the element just off the given map position, shows it and sets its size. */
@@ -316,7 +318,7 @@ void mp_map_screen_update(void) {
     struct MpHero *self;
     struct MpHero *e;
     struct MpHero *occupant;
-    struct MpHero *vehicle;
+    struct MpVehicles *vehicle;
     s32 id;
     s32 occupant_team;
     s32 selected_base;
@@ -433,10 +435,10 @@ void mp_map_screen_update(void) {
         }
     }
     self = hero_local_get(context);
-    if ((struct MpHero *)self->vehicle == 0) {
+    if (self->vehicle == 0) {
         moby_level_up((u8 *)self->body_moby, (s32 *)&self_x, (s32 *)&self_y);
     } else {
-        moby_level_up((u8 *)((struct MpHero *)self->vehicle)->unk_2D0, (s32 *)&self_x, (s32 *)&self_y);
+        moby_level_up((u8 *)((struct MpVehicles *)self->vehicle)->moby, (s32 *)&self_x, (s32 *)&self_y);
     }
     gui_element_set_position(0x50008, self_x + 0.0035f, self_y + 0.002f);
     gui_element_set_flags(0x50008, 1, 1);
@@ -448,7 +450,7 @@ void mp_map_screen_update(void) {
         u32 colour;
 
         e = mp_player_objects[j];
-        if (e != 0 && (struct MpHero *)e->vehicle == 0) {
+        if (e != 0 && e->vehicle == 0) {
             visible = mp_map_is_visible_to_team(&e->position, e->team, my_team);
             if (mp_player_objects[j]->team != self->team) {
                 if (Dec_005DD810(&mp_player_objects[j]->state_type[0]) == 3) {
@@ -486,16 +488,16 @@ void mp_map_screen_update(void) {
         if (j < staging_player_row_count_get()) {
             e = vehicle_get(j);
             vehicle = e;
-            if (vehicle != 0 && (*(struct Moby **)&vehicle->unk_2D0)->class_byte != 8 && (*(struct Moby **)&vehicle->unk_2D0)->class_byte != 7) {
+            if (vehicle != 0 && (*(struct Moby **)&vehicle->moby)->class_byte != 8 && (*(struct Moby **)&vehicle->moby)->class_byte != 7) {
                 occupant_team = -1;
-                occupant = *(struct MpHero **)&vehicle->magnet_mode;
+                occupant = vehicle->driver;
                 if (occupant == 0) {
-                    occupant = *(struct MpHero **)&vehicle->frames_off_ground;
+                    occupant = vehicle->gunner;
                 }
                 if (occupant != 0) {
                     occupant_team = occupant->team;
                 }
-                visible = mp_map_is_visible_to_team((u8 *)vehicle->unk_2D0 + 0x10, occupant_team, my_team);
+                visible = mp_map_is_visible_to_team((u8 *)vehicle->moby + 0x10, occupant_team, my_team);
                 if (visible != 0) {
                     colour = 0x70000000 | (mp_map_neutral_colour[2] << 16) | (mp_map_neutral_colour[1] << 8) | mp_map_neutral_colour[0];
                     if (occupant_team == 0) {
@@ -503,13 +505,13 @@ void mp_map_screen_update(void) {
                     } else if (occupant_team == 1) {
                         colour = 0x70000000 | (mp_map_team1_colour[2] << 16) | (mp_map_team1_colour[1] << 8) | mp_map_team1_colour[0];
                     }
-                    moby_level_up((u8 *)vehicle->unk_2D0, (s32 *)&vehicle_x, (s32 *)&vehicle_y);
+                    moby_level_up((u8 *)vehicle->moby, (s32 *)&vehicle_x, (s32 *)&vehicle_y);
                     gui_element_set_position(id, vehicle_x, vehicle_y);
                     gui_element_set_size(id, 0.05f, 0.062000003f);
                     gui_element_set_colour(id, colour);
-                    rotation = mp_map_icon_rotation(*(struct Moby **)&vehicle->unk_2D0);
+                    rotation = mp_map_icon_rotation(*(struct Moby **)&vehicle->moby);
                     gui_element_set_rotation(id, rotation);
-                    switch ((*(struct Moby **)&vehicle->unk_2D0)->oclass) {
+                    switch ((*(struct Moby **)&vehicle->moby)->oclass) {
                     case 0x107C:
                         gui_element_set_sprite(id, 0xED36);
                         break;

@@ -13,7 +13,7 @@ extern u8 *moby_array_base_tyhrranosis_us;
 extern u8 D_001DE8D0_sda[8];
 __asm__(".extern D_001DE8D0_sda, 8");
 extern struct Hero hero_us;
-extern u8 *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern void hud_health_show_us(s32);
 extern void timer_tick_short_us(void *);
 extern void hover_vehicle_hit_shake_us(void *);
@@ -30,14 +30,14 @@ extern void hover_vehicle_explode(void *);
  * state 10. */
 void hover_vehicle_damage_update_us(struct Moby *obj) {
     struct HoverVehicleVars *vars = obj->pvar;
-    struct Moby *hit = (struct Moby *)damage_queue_get(obj, 1, 0);
+    struct MobyHit *hit = damage_queue_get(obj, 1, 0);
     vu0_q v;
     hud_health_show_us(30);
     timer_tick_short_us(&vars->damage.hit_delay);
     if (hit != 0) {
         if (vars->damage.hit_delay <= 0) {
             if (obj->class_byte != 9 && obj->class_byte != 11 && obj->class_byte != 10) {
-                vars->damage.health -= hit->scale;
+                vars->damage.health -= hit->damage;
                 hover_vehicle_hit_shake_us(obj);
                 vars->damage.hit_delay = 60;
                 if (vars->damage.health < 0.0f) vars->damage.health = 0.0f;

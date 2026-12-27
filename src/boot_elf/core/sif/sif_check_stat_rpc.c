@@ -11,15 +11,6 @@
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
-typedef struct {
-    s32 fd;
-    s32 count;
-    u32 len;
-    s32 unk_0C;
-    u8 *ptr;
-    u8 *buf;
-    ByteRing *ring;
-} SifCheckStatRpcTtyState;
 extern s32 isceSifSendCmd(s32, s32, s32, s32, s32, s32);
 s32 sif_rpc_get_fpacket(SifRpcData *p);
 s32 sif_rpc_get_fpacket_by_index(SifRpcClientTableView *p, s32 i);

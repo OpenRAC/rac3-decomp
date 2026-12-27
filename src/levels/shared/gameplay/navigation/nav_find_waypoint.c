@@ -14,6 +14,7 @@
 #include "structs/gameplay_types.h"
 #include "structs/hero_types.h"
 #include "structs/globals_gameplay.h"
+#include "structs/enemy.h"
 
 LINKER_REMNANT("asm/levels", func_L01_00457F00);
 
@@ -23,7 +24,7 @@ extern u8 coll_result[];
 extern s32 coll_hit_moby[];
 extern vu0_v4 coll_hit_point_l01;
 
-extern void *moby_damage_record(s32);
+extern struct DamageRecord *moby_damage_record(s32);
 extern f32 vec_length_xy(void *);
 extern f32 vec_distance_xy(void *, void *);
 extern void vec_set_length(void *, void *, f32);
@@ -98,7 +99,7 @@ void nav_find_waypoint(struct Moby *moby, struct GoalRecord *goal, s32 require_g
     s32 var_s0_5;
     s32 blocked;
     NavFindWaypointNavProfile *nav_profile;
-    struct Moby *var_a1;
+    struct DamageRecord *var_a1;
     struct CollResult *hit_info;
 
     nav_profile = ((ProbeVars *)moby->pvar)->profile;
@@ -120,7 +121,7 @@ void nav_find_waypoint(struct Moby *moby, struct GoalRecord *goal, s32 require_g
             var_a1 = moby_damage_record(temp_a0_2);
         }
         if ((goal->temp_a0_2 != hero_moby_l01[0]) && (var_a1 != 0)) {
-            goal_point.z += var_a1->position.x;
+            goal_point.z += var_a1->aim_height;
         }
         if ((coll_line(&from_point, &goal_point, 0x10, moby, 0) == 0) || ((temp_v1 = coll_hit_moby[0], (temp_v1 != 0)) && (temp_v1 == goal->temp_a0_2))) {
             direct_ok = 1;

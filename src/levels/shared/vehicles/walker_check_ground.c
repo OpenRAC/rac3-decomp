@@ -2,13 +2,9 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
 #include "structs/moby.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L01_0045B110 */
-typedef struct WalkerGroundZone {
-    u8 pad0[0x49];
-    u8 active;
-    u16 material_mask;
-} WalkerGroundZone;
 typedef struct WalkerGroundVars {
     u8 pad0[8];
     f32 step_up;
@@ -52,7 +48,7 @@ extern void walker_probe_ground(void *, void *, f32);
 extern void walker_restore_position(void *, void *);
 extern f32 vec_length_xy(void *);
 extern f32 fast_atan2(f32, f32);
-extern WalkerGroundZone *moby_reaction_vars(void *);
+extern struct HitReaction *moby_reaction_vars(void *);
 extern f32 vec_distance(void *, void *);
 extern f32 vec_distance_xy(void *, void *);
 extern s32 walker_inside_boundary(void *);
@@ -68,7 +64,7 @@ void walker_check_ground(struct Moby *moby, WalkerGroundVars *walker, void *goal
     s32 blocked;
     f32 value;
     f32 min_rate;
-    WalkerGroundZone *zone;
+    struct HitReaction *zone;
 
     blocked = 0;
     walker_probe_ground(moby, walker, 0.0f);
@@ -89,7 +85,7 @@ void walker_check_ground(struct Moby *moby, WalkerGroundVars *walker, void *goal
     }
     if (walker->ground_material != -1 && walker->grounded_frames != 0) {
         zone = moby_reaction_vars(moby);
-        if (zone != 0 && zone->active != 0 && zone->material_mask != 0 && ((zone->material_mask >> walker->ground_material) & 1)) {
+        if (zone != 0 && zone->checks_ground != 0 && zone->lethal_materials != 0 && ((zone->lethal_materials >> walker->ground_material) & 1)) {
             blocked = 1;
             walker->status |= 0x200;
         }

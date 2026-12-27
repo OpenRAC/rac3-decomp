@@ -18,7 +18,7 @@ extern u8 thran_breakable_spin_range[8];
 extern u8 thran_breakable_gravity_range[8];
 extern f32 D_L19_001E1010;
 extern f32 D_L19_001D7EC4;
-extern u8 *damage_queue_get(struct Moby *, s32, s32);
+extern struct MobyHit *damage_queue_get(struct Moby *, s32, s32);
 extern f32 vec_distance(void *, void *);
 extern s32 coll_line(void *, void *, s32, void *, s32);
 extern void moby_set_state(void *, s32, s32);
@@ -35,7 +35,7 @@ extern void moby_remove(void *);
    point 0x16, and after 400 ticks restores the global it changed and is deleted. */
 void thran_skill_point_breakable_update(struct Moby *moby) {
     struct ThranVars *pvars = moby->pvar;
-    struct Moby *hit;
+    struct MobyHit *hit;
     vu0_v4 target_point;
     vu0_v4 *target_ptr;
     vu0_v4 attacker_point;
@@ -48,14 +48,14 @@ void thran_skill_point_breakable_update(struct Moby *moby) {
         break;
     case 1:
         if (pvars->unk_00 == 0) {
-            hit = (struct Moby *)damage_queue_get(moby, 0x8010000, 0);
+            hit = damage_queue_get(moby, 0x8010000, 0);
             if (hit != 0) {
                 target_ptr = &target_point;
                 target_point = *(vu0_v4 *)&moby->position;
                 target_point.z = target_point.z + 0.5f;
                 accept = 1;
-                if (*(u8 **)&hit->state != 0) {
-                    attacker_point = ((ThranSkillPointBreakableUpdateState *)(*(u8 **)&hit->state))->attacker_point;
+                if (hit->attacker != 0) {
+                    attacker_point = ((ThranSkillPointBreakableUpdateState *)(hit->attacker))->attacker_point;
                     attacker_point.z = attacker_point.z + 0.5f;
                     if (vec_distance(&attacker_point, target_ptr) < 64.0f) {
                         blocked = coll_line(&attacker_point, target_ptr, 2, moby, 0);

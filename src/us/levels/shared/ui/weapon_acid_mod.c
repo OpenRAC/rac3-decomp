@@ -5,6 +5,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0.h"
+#include "structs/enemy.h"
 extern u8 item_flags_us[];
 #include "vu0.h"
 #include "vu0.h"
@@ -46,7 +47,7 @@ typedef struct {
 extern struct WeaponRow weapon_table_l01_us[];
 extern u8 item_weapon_rows_us[];
 extern AcidRow D_L01_002749C0[][204];
-extern f32 *moby_damage_record_us(struct Moby *);
+extern struct DamageRecord *moby_damage_record_us(struct Moby *);
 extern s32 acid_mod_find_slot(s32);
 extern void get_moby_color_us(u8 *, s32 *, s32 *, s32 *);
 
@@ -78,7 +79,7 @@ s32 weapon_acid_mod_us(struct Moby *m, s32 weapon, s32 arg) {
     s32 mode;
     s32 effective = ((struct WeaponRow *)(weapon * 240 + (u8 *)weapon_table_l01_us))->prev_row;
     unsigned long flags;
-    f32 *health;
+    struct DamageRecord *health;
     s32 i;
     s32 r, g, b;
     AcidSlotRecord *entry;
@@ -93,7 +94,7 @@ s32 weapon_acid_mod_us(struct Moby *m, s32 weapon, s32 arg) {
     if (m->collision == 0) return 1;
     health = moby_damage_record_us(m);
     if (health == 0) return 1;
-    if (*health <= 0.0f) return 1;
+    if (health->health <= 0.0f) return 1;
     if (acid_mod_find_slot((s32)m) != -1) return 1;
     for (i = 0; i < 30; i++) {
         if (acid_mod_slots_us[i].id == 0) {

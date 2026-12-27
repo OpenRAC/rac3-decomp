@@ -15,7 +15,7 @@ extern s32 D_L07_001DEF40_003BADB0;
 __asm__(".extern D_L07_001DEF40_003BADB0, 16");
 extern f32 vec_distance_squared(void *, void *);
 extern void moby_ground_probe(void *);
-extern struct ArenaHoverEnemyHit2 *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern s32 enemy_take_hit_us(void *, void *, s32, s32, s32);
 extern f32 vec3_dot_us(void *, void *);
 extern f32 vec_length_xy_us(void *);
@@ -33,7 +33,7 @@ extern void enemy_find_target(void *, s32, s32, s32, s32, s32, s32, s32, s32, s3
    with a knockback direction sends it flying (state 14); otherwise it explodes at once. */
 void arena_hover_enemy_common_update_us(struct Moby *o) {
     struct ArenaHoverEnemyVars *s = o->pvar;
-    struct ArenaHoverEnemyHit2 *u;
+    struct MobyHit *u;
     u8 *v;
     f32 pitch;
     f32 yaw;
@@ -49,15 +49,15 @@ void arena_hover_enemy_common_update_us(struct Moby *o) {
     u = damage_queue_get(o, 0x10000, 0);
     if (enemy_take_hit_us(o, &s->reaction, 0, 0, 0) != 0) {
         if (u != 0) {
-            v = &u->push_x;
+            v = &u->momentum.x;
             if (0.0f < vec3_dot_us(v, v)) {
-                pitch = -fast_atan2_us(vec_length_xy_us(v), u->unk_18);
+                pitch = -fast_atan2_us(vec_length_xy_us(v), u->momentum.z);
                 if (pitch > 0.34906584f) {
                     pitch = 0.34906584f;
                 } else if (pitch < 0.0f) {
                     pitch = 0.0f;
                 }
-                yaw = fast_atan2_us(u->push_x, u->unk_14);
+                yaw = fast_atan2_us(u->momentum.x, u->momentum.y);
                 dir_from_angles_us(&s->velocity, 1.0f, yaw, pitch);
                 arena_l07_hover_enemy_set_state_us(o, 0xE);
                 return;

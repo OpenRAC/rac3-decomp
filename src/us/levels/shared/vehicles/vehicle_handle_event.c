@@ -3,6 +3,7 @@
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 #include "structs/vehicles_types.h"
+#include "structs/mp_hero.h"
 
 /*
  * NTSC-U version of `vehicle_handle_event` in
@@ -62,7 +63,7 @@ __asm__(".extern D_L39_00246378, 4");
 extern s32 net_time_us[];
 extern s32 net_host_client_index_us[];
 extern void guber_event_read(void *, void *, s32);
-extern VehicleEventHero *guber_find_player(u32);
+extern struct MpHero *guber_find_player(u32);
 extern MpVehicle *vehicle_find(s32);
 extern void vehicle_remove_gunner_us(void *, void *, s32);
 extern void vehicle_set_driver(void *, void *);
@@ -132,7 +133,7 @@ static __inline__ u8 isAlive_00667B68(VehicleEventHero *g) {
    (9) and lowering health (15). */
 void vehicle_handle_event_us(s32 a0, VehicleGuberEvent *a1) {
     u32 v;
-    VehicleEventHero *g;
+    struct MpHero *g;
     s32 id;
     MpVehicle *o;
     VehicleHandleEventHeroCamera *q;
@@ -203,14 +204,14 @@ void vehicle_handle_event_us(s32 a0, VehicleGuberEvent *a1) {
             o = vehicle_find(id);
             if (o->unk_31C <= 0 && o->unk_2D8 == 0) {
                 o->unk_31C = 300;
-                vehicle_guber_event_new(o, v, 10, g->unk_2558->target);
+                vehicle_guber_event_new(o, v, 10, ((HeroNetRecord *)g->net_data)->target);
             }
         }
         break;
     case 10:
         o = vehicle_find(id);
-        if (!isDead_00667B68(g) && isAlive_00667B68(g) && !(host = (q = g->unk_2530) != 0 ? (q->unk_27B != 0 && (decU_00667B68(&g->unk_19E4) ^ 0x31) == 0) : 0)
-            && (g->seat_state == 1 || g->seat_state == 4) && o->unk_2D8 == 0) {
+        if (!isDead_00667B68(g) && isAlive_00667B68(g) && !(host = (q = g->own_camera) != 0 ? (q->unk_27B != 0 && (decU_00667B68(&g->state) ^ 0x31) == 0) : 0)
+            && (g->vehicle_mode == 1 || g->vehicle_mode == 4) && o->unk_2D8 == 0) {
             vehicle_guber_event_new(o, v, 2, -1);
         } else {
             vehicle_guber_event_new(o, v, 12, net_host_client_index_us[0]);
@@ -221,7 +222,7 @@ void vehicle_handle_event_us(s32 a0, VehicleGuberEvent *a1) {
             o = vehicle_find(id);
             if (o->unk_320 <= 0 && o->unk_2DC == 0) {
                 o->unk_320 = 300;
-                vehicle_guber_event_new(o, v, 11, g->unk_2558->target);
+                vehicle_guber_event_new(o, v, 11, ((HeroNetRecord *)g->net_data)->target);
             }
         }
         break;
@@ -229,7 +230,7 @@ void vehicle_handle_event_us(s32 a0, VehicleGuberEvent *a1) {
         if (g != 0) {
             o = vehicle_find(id);
             if (!isDead_00667B68(g) && isAlive_00667B68(g)
-                && (g->seat_state == 2 || g->seat_state == 3) && !(host = (q = g->unk_2530) != 0 ? (q->unk_27B != 0 && (decU_00667B68(&g->unk_19E4) ^ 0x31) == 0) : 0) && o->unk_2DC == 0) {
+                && (g->vehicle_mode == 2 || g->vehicle_mode == 3) && !(host = (q = g->own_camera) != 0 ? (q->unk_27B != 0 && (decU_00667B68(&g->state) ^ 0x31) == 0) : 0) && o->unk_2DC == 0) {
                 vehicle_guber_event_new(o, v, 3, -1);
             } else {
                 vehicle_guber_event_new(o, v, 13, net_host_client_index_us[0]);
@@ -256,8 +257,8 @@ void vehicle_handle_event_us(s32 a0, VehicleGuberEvent *a1) {
             o->unk_320 = 0;
             if (o != 0 && o->unk_2DC == 0) {
                 if (o->unk_2D8 == (u8 *)g) {
-                    if (g->unk_1A14 != 0) {
-                        camera_fov_set_us(g->unk_24C9, 30, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
+                    if (g->is_local != 0) {
+                        camera_fov_set_us(g->local_player, 30, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
                         o->unk_2F8 |= 2;
                     }
                     vehicle_remove_driver_us(o, g, 0);

@@ -31,7 +31,7 @@ struct SoundSlot {
     /* 0x0D1 */ u8 unk_D1[0x2];
     /* 0x0D3 */ u8 serial;
     /* 0x0D4 */ s32 pitch;
-    /* 0x0D8 */ s32 pitch_offset; /* (assumed) */
+    /* 0x0D8 */ s32 pitch_offset; /* added to the pitch change that the Doppler effect gives */
     /* 0x0DC */ struct Moby *owner;
     /* 0x0E0 */ vu0_v4 position;
     /* 0x0F0 */ vu0_v4 offset; /* from the owner, with flag 0x40 */

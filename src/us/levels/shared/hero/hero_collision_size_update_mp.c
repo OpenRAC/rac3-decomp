@@ -72,7 +72,7 @@ void hero_collision_size_update_mp_us(void *ratchet) {
         }
         r;
     }) ^ 6) == 0) {
-        g->unk_1EC = ((f32 *)g->unk_2520)[7];
+        g->unk_1EC = ((vu0_v4 *) g->unk_2520)[1].w;
     } else if ((({
         u8 *q = &g->unk_14CC[1304];
         u32 a;
@@ -95,7 +95,7 @@ void hero_collision_size_update_mp_us(void *ratchet) {
         }
         r;
     }) ^ 4) == 0 || g->unk_24FD != 0) {
-        g->unk_1E8 = 0.8f - ((f32 *)g->unk_2520)[4];
+        g->unk_1E8 = 0.8f - ((vu0_v4 *) g->unk_2520)[1].x;
     } else if ((({
         u8 *q = &g->unk_14CC[1304];
         u32 a;
@@ -163,7 +163,7 @@ void hero_collision_size_update_mp_us(void *ratchet) {
         }
         r;
     }) ^ 0x12) == 0 ||
-        g->unk_1E4 < ((f32 *)g->unk_2520)[6] - 0.17f || (({
+        g->unk_1E4 < ((vu0_v4 *) g->unk_2520)[1].z - 0.17f || (({
         u8 *q = &g->unk_14CC[1306];
         u32 a;
         u32 r;

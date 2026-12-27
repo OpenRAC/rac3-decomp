@@ -192,7 +192,7 @@ typedef struct {
     void *owner;
 } RingBlockerSpawnMoby;
 
-extern void *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern void particle_emitter_init(u8 *, s32, s32, f32, s32, void *);
 extern void ring_blocker_particle_update_003B6CB8(void);
 extern s32 D_L03_001E1DE8_003B6CB8;
@@ -205,18 +205,18 @@ extern s32 D_L03_001DEA38_003B6CB8;
 
 /* Spawns a ring blocker (class 0x1C06) on a lane with the given speed, starting in the rising
    state, and creates the shared particle emitter on first use. */
-RingBlockerSpawnMoby *ring_blocker_spawn(RingBlockerSpawnMoby *owner, s32 joint, f32 speed)
+RingBlockerSpawnMoby *ring_blocker_spawn(struct Moby *owner, s32 joint, f32 speed)
 {
-    RingBlockerSpawnMoby *blocker = moby_spawn(0x1C06, 0x80);
+    struct Moby *blocker = moby_spawn(0x1C06, 0x80);
     if (blocker != 0) {
         RingBlockerSpawnVars *vars;
         RingBlockerOwnerVars *owner_vars;
         blocker->update_dist = 0xFF;
         blocker->in_view = 1;
         blocker->state = 5;
-        vars = blocker->vars;
+        vars = blocker->pvar;
         blocker->draw_dist = 0x40;
-        blocker->owner = owner;
+        blocker->parent = owner;
         blocker->state_time = 0;
         vars->unk_20 = speed * 0.020000001f;
         vars->unk_38 = ring_blocker_pulse_start_size_003B6CB8;
@@ -225,12 +225,12 @@ RingBlockerSpawnMoby *ring_blocker_spawn(RingBlockerSpawnMoby *owner, s32 joint,
         vars->joint = joint;
         vars->unk_34 = 0;
         vars->unk_48 = 0;
-        owner_vars = owner->vars;
+        owner_vars = owner->pvar;
         moby_point_position((s32)owner_vars->owner, joint, &vars->pos);
         moby_point_position((s32)owner_vars->owner, joint + 0x20, vars);
         vars->rotation_x = owner_vars->owner->rotation.x;
         vars->owner = owner_vars->owner;
-        blocker->pos = vars->pos;
+        *(vu0_q *)&blocker->position = vars->pos;
     }
     if (D_L03_001DEA38_003B6CB8 == 0) {
         D_L03_001DEA38_003B6CB8 = 1;

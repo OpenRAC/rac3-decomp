@@ -72,7 +72,7 @@ s32 obani_boss_init_us(struct Moby *moby) {
         objectives_refresh_all_us();
     }
     i = 0;
-    arr = (u8 *)v + 0x310;
+    arr = v->unk_310;
     for (; i < 8; i++) {
         if ((u32)i < 8 && ((story_flags_us[0xD5] >> i) & 1)) {
             v->damage.health = v->damage.health * ((f32)arr[i] * 0.01f);

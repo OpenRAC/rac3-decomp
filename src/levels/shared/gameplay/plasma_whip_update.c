@@ -691,7 +691,7 @@ void whip_link_place(struct Moby *previous_link, struct Moby *link, s32 joint, W
     WhipLinkVector newpos;
     WhipJointFrame previous_joint;
     WhipLinkVector up, side, dir;
-    struct Moby *pvars;
+    struct WhipLinkVars *pvars;
     f32 yaw, angle, weight;
     newpos.q = target->q;
     pvars = whip->pvar;
@@ -716,7 +716,7 @@ void whip_link_place(struct Moby *previous_link, struct Moby *link, s32 joint, W
         if (hero.state == 19) {
             /* Integer division, so this is 2 for link 1, 1 for link 2 and 0 beyond. */
             weight = 2 / link_number;
-            vec_sub_ab(&up, &*(vu0_q *)&whip_piece_mobys->position, &*(vu0_q *)&pvars->bsphere);
+            vec_sub_ab(&up, &*(vu0_q *)&whip_piece_mobys->position, &*(vu0_q *)&pvars->unk_00);
             angle = fast_atan2(up.f[0], up.f[1]);
             if (link_number < 5) angle *= weight * 2.0f;
             else if (link_number > 5) angle = 0.0f;
@@ -735,10 +735,10 @@ void whip_link_place(struct Moby *previous_link, struct Moby *link, s32 joint, W
     } else if (ammo_get(-1)) {
         link->mode_flags &= 0xFFBE;
     }
-    if ((hero.look_cam_mode || hero.state == 29) && *(s32 *)&pvars->state) link->mode_flags &= 0xFFBE;
-    if (!ammo_get(-1) && !*(s32 *)&pvars->state) {
-        if (timer_tick(&*(s32 *)&pvars->update_dist)) link->mode_flags |= 0x41;
-    } else *(s32 *)&pvars->update_dist = (whip_hide_delay_frames * 5 + 2) / 6;
+    if ((hero.look_cam_mode || hero.state == 29) && pvars->unk_20) link->mode_flags &= 0xFFBE;
+    if (!ammo_get(-1) && !pvars->unk_20) {
+        if (timer_tick(&pvars->hide_timer)) link->mode_flags |= 0x41;
+    } else pvars->hide_timer = (whip_hide_delay_frames * 5 + 2) / 6;
     link->mode_flags |= 6;
 }
 /* localdecomp:end func_L01_00358338 */

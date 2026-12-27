@@ -180,12 +180,6 @@ struct TyhrranoidTwoEyedVars {
     /* 0x458 */ s32 unk_458;
 };
 
-/* Used by tyhrranoid_two_eyed_forget_launcher. */
-struct TyhrranoidTwoEyedForgetLauncherVars {
-    /* 0x000 */ u8 unk_00[0x354];
-    /* 0x354 */ s32 unk_354;
-};
-
 /* Used by veldin_events_update. */
 struct VeldinEventsVars {
     /* 0x00 */ u8 unk_00[4];

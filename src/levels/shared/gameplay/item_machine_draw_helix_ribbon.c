@@ -7,6 +7,7 @@
 #include "pvars/shared_gameplay.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "structs/particle.h"
 
 
 typedef struct {
@@ -144,7 +145,7 @@ extern f32 rand_range(f32, f32);
 extern f32 rand_angle(void);
 extern s32 rand_int(s32, s32);
 extern s32 rand_below(s32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern u8 zero_vector;
 __asm__(".extern D_L02_001D66B0, 16");
 extern u8 *particle_type_89_textures_florana[];
@@ -155,7 +156,7 @@ void item_machine_spawn_helix_sparks(struct Moby *moby) {
     vu0_v4 pos;
     vu0_v4 v10;
     struct ItemMachineVars *pvars;
-    u8 *particle;
+    struct Particle *particle;
     f32 frac;
     f32 radius;
     f32 start_radius;
@@ -192,15 +193,15 @@ void item_machine_spawn_helix_sparks(struct Moby *moby) {
     particle = particle_spawn_flame(&pos, &zero_vector, lifetime, color, r ? -1 : 1, 0x40, 0x20,
                           size * 210000.0f, size * 210000.0f, 0.0016000001f, 0);
     if (particle != 0) {
-        b5 = particle[8] + 0x20;
-        particle[2] = *particle_type_89_textures_florana[0];
+        b5 = particle->spin + 0x20;
+        particle->texture = *particle_type_89_textures_florana[0];
     }
     r = rand_below(2);
     particle = particle_spawn_flame(&pos, &zero_vector, lifetime, 0xF7F7F7, r ? -1 : 1, 0x30, 0x30,
                           size * 0.4f * 210000.0f, size * 0.4f * 210000.0f, 0.0016000001f, 0);
     if (particle != 0) {
-        particle[2] = *particle_type_89_textures_florana[0];
-        particle[8] = b5;
+        particle->texture = *particle_type_89_textures_florana[0];
+        particle->spin = b5;
     }
 }
 /* localdecomp:end func_L02_003A0978 */
@@ -250,7 +251,7 @@ void item_machine_spawn_ring_burst(struct Moby *moby) {
     s32 first_byte8;
     ItemMachineDrawHelixRibbonFxTable *fx_table;
     s32 d1;
-    u8 *particle;
+    struct Particle *particle;
 
     item = pvars->use_alt != 0 ? moby_003A0C18(pvars->alt_item_index) : moby_003A0C18(pvars->item_index);
     angle = 0.0f;
@@ -274,14 +275,14 @@ void item_machine_spawn_ring_burst(struct Moby *moby) {
         particle = particle_spawn_flame(&pos, &velocity, lifetime, color, d1 != 0 ? -1 : 1, 0x40, 0x20, size * 210000.0f,
                               size * 210000.0f, b, 0);
         if (particle != 0) {
-            first_byte8 = particle[8] + 0x20;
-            particle[2] = *fx_table->unk_164;
+            first_byte8 = particle->spin + 0x20;
+            particle->texture = *fx_table->unk_164;
         }
         particle = particle_spawn_flame(&pos, &velocity, lifetime, 0xF7F7F7, rand_below(2) != 0 ? -1 : 1, 0x30, 0x30,
                               size * 0.4f * 210000.0f, size * 0.4f * 210000.0f, b, 0);
         if (particle != 0) {
-            particle[2] = *fx_table->unk_164;
-            particle[8] = first_byte8;
+            particle->texture = *fx_table->unk_164;
+            particle->spin = first_byte8;
         }
         angle = angle_add(angle, 0.15707964f);
     }

@@ -21,10 +21,12 @@ typedef struct {
 
 /* localdecomp:start func_L01_0049FBC8 */
 typedef struct {
-    u8 pad0[0x14];
-    s32 a[3][4];
-    s32 b[3][4];
-    s32 c[3][4];
+    /* 0x00 */ u8 pad0[0x14];
+    /* 0x14 */ s32 a[3][4];
+    /* 0x44 */ s32 b[3][4];
+    /* 0x74 */ s32 c[3][4];
+    /* 0xA4 */ u8 unk_A4[0x12];
+    /* 0xB6 */ u8 unk_B6;
 } OptionsCameraSettings;
 
 extern s32 *list_widget_get(s32);
@@ -78,7 +80,7 @@ void options_menu_apply(void) {
     display_is_50hz.a[view_setting][i] = options_rows_0049FBC8[1][i][0];
     display_is_50hz.b[view_setting][i] = options_rows_0049FBC8[2][i][0];
     ((u8 *)&display_is_50hz)[D_L01_001D9570_0049FBC8 + 0xAE] = options_rows_0049FBC8[4][i][0];
-    ((u8 *)&display_is_50hz)[0xB6] = options_rows_0049FBC8[5][i][0];
+    display_is_50hz.unk_B6 = options_rows_0049FBC8[5][i][0];
     camera_invert_v_options[view_setting][0] = display_is_50hz.a[view_setting][i];
     camera_invert_h_options[view_setting][0] = display_is_50hz.b[view_setting][i];
     camera_speed_options[view_setting][0] = display_is_50hz.c[view_setting][i];

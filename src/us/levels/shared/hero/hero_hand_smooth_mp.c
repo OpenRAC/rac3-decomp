@@ -124,6 +124,6 @@ void hero_hand_smooth_mp_us(struct ClassL39_00642048Record *g, struct HeroHandSm
     for (j = 0; j < 3; j++) {
         vec_scale_us(&acc[j], &acc[j], 1.0f / (f32)cnt);
     }
-    matrix_to_angles_us(acc, (u8 *)a1 + 0xF0);
+    matrix_to_angles_us(acc, &a1->unk_F0);
 }
 /* localdecomp:end func_L39_00642048 */

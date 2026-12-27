@@ -2,6 +2,7 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_32.h"
 #include "structs/gameplay_types.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L32_0039F828 */
 #include "vu0.h"
@@ -80,21 +81,11 @@ typedef struct {
 } VidcomicEnemyVars;
 
 
-typedef struct {
-    u8 pad0[0x10];
-    vu0_q pos;
-    u8 pad20[4];
-    VidcomicEnemyClass *pclass;
-    u8 pad28[4];
-    f32 scale;
-    u8 pad30[0x38];
-    VidcomicEnemyVars *pvars;
-} VidcomicEnemyMoby;
 
 /* Initializes the variables of a vid-comic enemy: random speeds, timers and size, and, when a
    pair of path shapes is given, 32 points blended between the two by a random wave. */
-void vidcomic_enemy_1946_init_vars(VidcomicEnemyMoby *moby, VidcomicEnemyPathShapes *shapes) {
-    VidcomicEnemyVars *pvars = moby->pvars;
+void vidcomic_enemy_1946_init_vars(struct Moby *moby, VidcomicEnemyPathShapes *shapes) {
+    VidcomicEnemyVars *pvars = moby->pvar;
     s32 i;
     f32 amplitude;
     f32 wave_period;
@@ -102,7 +93,7 @@ void vidcomic_enemy_1946_init_vars(VidcomicEnemyMoby *moby, VidcomicEnemyPathSha
     f32 blend;
 
     qzero(&pvars->unk_00);
-    *(vu0_q *)&pvars->pos = moby->pos;
+    *(vu0_q *)&pvars->pos = *(vu0_q *)&moby->position;
     pvars->unk_40 = 0;
     pvars->unk_44 = 0;
     pvars->unk_50 = 0;
@@ -113,7 +104,7 @@ void vidcomic_enemy_1946_init_vars(VidcomicEnemyMoby *moby, VidcomicEnemyPathSha
     pvars->fx64 = rand_int(D_L32_001DE4A8, D_L32_001DE4A4);
     pvars->unk_68 = rand_int(D_L32_001DE4D4, D_L32_001DE4D0);
     pvars->unk_70 = rand_range(vidcomic4_enemy_scale_min, vidcomic4_enemy_scale_max);
-    moby->scale = moby->pclass->unk_24 * pvars->unk_70;
+    moby->scale = moby->pclass->scale * pvars->unk_70;
     pvars->unk_6C = vidcomic4_enemy_radius_per_scale * pvars->unk_70;
     pvars->unk_74 = rand_range(D_L32_001DE578, D_L32_001DE574);
     pvars->unk_78 = rand_range(D_L32_001DE580, D_L32_001DE57C);

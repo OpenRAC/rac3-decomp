@@ -26,8 +26,8 @@ void moby_link_position_get(struct Moby *moby, vu0_q *position) {
     } else {
         *position = *(vu0_q *)&((struct Moby *)moby_array)[link_vars->path].position;
     }
-    if (((f32 *)position)[2] < moby->position.z) {
-        ((f32 *)position)[2] = moby->position.z;
+    if (((vu0_v4 *) position)->z < moby->position.z) {
+        ((vu0_v4 *) position)->z = moby->position.z;
     }
 }
 /* localdecomp:end func_L40_00414200 */

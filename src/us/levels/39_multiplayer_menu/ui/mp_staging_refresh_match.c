@@ -8,6 +8,7 @@
 #include "structs/globals_ui.h"
 #include "structs/hero.h"
 #include "structs/mp_match.h"
+#include "structs/mp_widgets.h"
 
 extern struct MpMatchSettings *D_001D5F30_sda_006C0F90;
 extern s32 mp_sprintf_us(u8 *, u8 *, ...);
@@ -17,18 +18,6 @@ extern s32 text_get_us(s32);
 __asm__(".extern D_L39_0024D860, 16");
 __asm__(".extern D_L39_002496C0, 16");
 __asm__(".extern D_L39_002496A0, 16");
-
-typedef struct StagingWidgetMethods16 {
-    u8 pad0[0x24];
-    void (*fn24)(void *, void *);
-    u8 pad28[0xDC - 0x28];
-    void (*fnDC)(void *, s32);
-} StagingWidgetMethods16;
-
-typedef struct StagingWidget17 {
-    u8 pad0[0x60];
-    StagingWidgetMethods16 *vt;
-} StagingWidget17;
 
 
 extern struct MpMenuNoticeHandlerD001E1FD0Sda *D_001E1FD0_sda;
@@ -102,7 +91,7 @@ void mp_staging_refresh_match_us(struct MpStagingRefreshScreen *obj) {
                     (void *)text_get_us(0x18C4), (void *)text_get_us(0x18C5), (void *)text_get_us(0x18C6),
                     (void *)text_get_us(0x18C7),
                 };
-                ((struct StagingWidget17 *)obj->unk_114)->vt->fn24(obj->unk_114, names[(mode - 1) % 10]);
+                ((struct MpWidget *)obj->unk_114)->vtable->set_name(obj->unk_114, names[(mode - 1) % 10]);
                 {
                     u8 text[0x20];
 
@@ -122,7 +111,7 @@ void mp_staging_refresh_match_us(struct MpStagingRefreshScreen *obj) {
                         }
                         break;
                     }
-                    ((struct StagingWidget17 *)obj->unk_118)->vt->fn24(obj->unk_118, s);
+                    ((struct MpWidget *)obj->unk_118)->vtable->set_name(obj->unk_118, s);
                     e->unk_146 = 0;
                     q = &(&e->unk_1C[280])[mp_strlen_us(&e->unk_1C[280]) - 1];
                     while ((u8 *)&e->unk_1C[280] < q && *q == ' ') {
@@ -130,13 +119,13 @@ void mp_staging_refresh_match_us(struct MpStagingRefreshScreen *obj) {
                     }
                     q[1] = 0;
                     text_from_utf8_n(text, &e->unk_1C[280], mp_strlen_us(&e->unk_1C[280]));
-                    ((struct StagingWidget17 *)obj->unk_110)->vt->fn24(obj->unk_110, text);
+                    ((struct MpWidget *)obj->unk_110)->vtable->set_name(obj->unk_110, text);
                     fast_mem_zero_us(D_001A5F0E, 0x40);
                     mp_strncpy_us(D_001A5F0E, &e->unk_1C[280], 0x11);
                     /* KEPT: the name is at 0xBE of the network state and this word at 0x604. The code reaches
                        the word from the name, so it was one struct. */
                     *(s32 *)(D_001A5F0E + 0x546) = e->unk_180;
-                    ((struct StagingWidget17 *)obj->unk_128)->vt->fnDC(obj->unk_128, mode + 0x24);
+                    ((struct MpWidget *)obj->unk_128)->vtable->set_image(obj->unk_128, mode + 0x24);
                     if (obj->unk_2B4) {
                         s32 me = net_get_world_id_us();
                         s32 other = e->unk_188;
@@ -156,7 +145,7 @@ void mp_staging_refresh_match_us(struct MpStagingRefreshScreen *obj) {
             }
             mp_game_settings_dispose(buf, 2);
         } else {
-            ((struct StagingWidget17 *)obj->unk_110)->vt->fn24(obj->unk_110, mp_staging_empty_text_us);
+            ((struct MpWidget *)obj->unk_110)->vtable->set_name(obj->unk_110, mp_staging_empty_text_us);
         }
     }
 }

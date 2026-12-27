@@ -9,15 +9,6 @@
 
 struct Moby;
 
-/* Used by campaign_ember_shot_trail_emit. */
-struct CampaignEmberShotParticle {
-    /* 0x00 */ u8 unk_00[2];
-    /* 0x02 */ u8 unk_02;
-    /* 0x03 */ u8 unk_03;
-    /* 0x04 */ u8 unk_04[0x28];
-    /* 0x2C */ f32 unk_2C;
-};
-
 /* Used by func_L01_0046C260. */
 struct ClassL01_0046c260Puff {
     /* 0x00 */ u8 unk_00[8];
@@ -67,46 +58,6 @@ struct ClassL01_0046e318Puff {
     /* 0x1C */ void *unk_1C;
 };
 
-/* Used by moby_point_dark_smoke. */
-struct MobyPointDarkRecord {
-    /* 0x00 */ u8 unk_00[4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u8 unk_08[2];
-    /* 0x0A */ u8 unk_0A;
-    /* 0x0B */ u8 unk_0B;
-    /* 0x0C */ u8 unk_0C[0x10];
-    /* 0x1C */ f32 unk_1C;
-};
-
-/* Used by moby_point_dark_smoke. */
-struct MobyPointDarkParticle {
-    /* 0x00 */ u8 unk_00[3];
-    /* 0x03 */ u8 unk_03;
-    /* 0x04 */ u8 unk_04[5];
-    /* 0x09 */ u8 unk_09;
-    /* 0x0A */ s16 unk_0A;
-};
-
-/* Used by moby_point_light_smoke. */
-struct MobyPointLightRecord {
-    /* 0x00 */ u8 unk_00[4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u8 unk_08[2];
-    /* 0x0A */ u8 unk_0A;
-    /* 0x0B */ u8 unk_0B;
-    /* 0x0C */ u8 unk_0C[0x10];
-    /* 0x1C */ f32 unk_1C;
-};
-
-/* Used by moby_point_light_smoke. */
-struct MobyPointLightParticle {
-    /* 0x00 */ u8 unk_00[3];
-    /* 0x03 */ u8 unk_03;
-    /* 0x04 */ u8 unk_04[5];
-    /* 0x09 */ u8 unk_09;
-    /* 0x0A */ s16 unk_0A;
-};
-
 /* Used by moby_spawn_random_roll. */
 struct MobySpawnRandomRecord {
     /* 0x00 */ u8 unk_00[0x10];
@@ -123,6 +74,8 @@ struct MobySpawnRandomRecord {
     /* 0x38 */ long lighting;
     /* 0x40 */ u8 unk_40[0x58];
     /* 0x98 */ s32 unk_98;
+    /* 0x9C */ u8 unk_9C[0x54];
+    /* 0xF0 */ vu0_v4 unk_F0;
 };
 
 /* Used by button_sequence_start_update. */

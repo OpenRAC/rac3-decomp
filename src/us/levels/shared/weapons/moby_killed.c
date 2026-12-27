@@ -3,6 +3,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/hero.h"
 #include "common.h"
+#include "structs/enemy.h"
 #include "structs/globals_gameplay.h"
 #include "structs/weapons_types.h"
 #include "structs/globals_enemies.h"
@@ -39,7 +40,7 @@ extern struct CheckpointSavedRecord checkpoint_saved_record_us;
 extern f32 challenge_mode_bolt_scale_by_level_us[];
 
 extern s32 moby_is_class_500_to_540_us(KillRewardMoby *);
-extern KillDamageRecord *moby_damage_record_us(KillRewardMoby *);
+extern struct DamageRecord *moby_damage_record_us(KillRewardMoby *);
 extern void hud_health_show_us(s32);
 extern s32 rand_int_us(s32, s32);
 extern f32 vec_distance_us(void *, void *);
@@ -65,7 +66,7 @@ void moby_killed_us(KillRewardMoby *moby, s32 hit, s32 killer) {
     f32 xp;
     f32 hero_mult;
     s32 i;
-    KillDamageRecord *rec;
+    struct DamageRecord *rec;
 
     if (moby->uid < 0) {
         return;
@@ -116,8 +117,8 @@ void moby_killed_us(KillRewardMoby *moby, s32 hit, s32 killer) {
                 bolts = v;
             }
             rec = moby_damage_record_us(moby);
-            if (rec != 0 && rec->unk_17 != 0xFF &&
-                (challenge_mode_active() != 0 || ((AmmoCrateGunAllowedView *)weapon_table_l01_us)[item_weapon_rows_us[rec->unk_17]].unk_01 != 4)) {
+            if (rec != 0 && rec->weapon != 0xFF &&
+                (challenge_mode_active() != 0 || ((AmmoCrateGunAllowedView *)weapon_table_l01_us)[item_weapon_rows_us[rec->weapon]].unk_01 != 4)) {
                 if (hero >= 0) {
                     s32 sum = 0;
                     for (i = 0; i < 0x9C; i++) {
@@ -136,7 +137,7 @@ void moby_killed_us(KillRewardMoby *moby, s32 hit, s32 killer) {
                     }
                     D_L01_001E0280_004412D0[hero] = 0;
                 } else {
-                    item_xp_us[rec->unk_17] += bolts + bank;
+                    item_xp_us[rec->weapon] += bolts + bank;
                 }
             }
             bank_p = (struct PlayerBolts *)player_bolts_us;

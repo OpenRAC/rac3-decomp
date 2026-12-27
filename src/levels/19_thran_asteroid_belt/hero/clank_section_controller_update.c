@@ -83,7 +83,7 @@ void clank_section_controller_update(struct Moby *moby) {
     vu0_v4 group_center;
     vu0_v4 camera_angles;
     ClankSectionControllerUpdateView *pvars;
-    u8 *m;
+    struct Moby *m;
     u8 *p;
     s16 *group_entry;
     f32 count;
@@ -131,7 +131,7 @@ void clank_section_controller_update(struct Moby *moby) {
                 ((struct Moby *)moby_array_003C6708)[pvars->unk_04].mode_flags &= 0xFFFD;
             }
             m = moby_array_003C6708 + (pvars->unk_4C << 8);
-            if (m && m[0x20] != 0xFE && m[0x20] != 0xFD) {
+            if (m && m->state != 0xFE && m->state != 0xFD) {
                 moby_remove(m);
             }
         } else {
@@ -443,7 +443,7 @@ void floating_platform_update(struct Moby *moby) {
                 for (i = 0; i < bangle_count; i++) {
                     if (pvars->timer - 1 == pvars->timer2 * i / bangle_count) {
                         spawned = debris_moby_spawn(moby, 1, moby->oclass, i, &moby->position, &moby->rotation, D_001D66F0, 0xFF, 0.0f, 10.0f, 0xB4, 0, 0x80);
-                        *(void (**)(u8 *))(spawned + 0x64) = platform_debris_update;
+                        ((struct Moby *) spawned)->update = platform_debris_update;
                         moby->bangles = moby->bangles & ~(1 << i);
                     }
                 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_01.h"
 #include "names/levels/frontbin.h"
@@ -20,6 +21,7 @@
 #include "structs/globals_gameplay.h"
 #include "structs/gameplay_types.h"
 #include "structs/globals_weapons.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L01_003068B8 */
 
@@ -956,7 +958,7 @@ void storm_gun_sparks_spawn(vu0_v4 *position, s32 count, f32 accel) {
     extern f32 rand_range(f32,f32);
     extern s32 rand_below(s32);
     extern void vec_rotate_axis(void *,void *,void *,f32);
-    extern u8 *particle_spawn_sparkle(void *,s32,f32,f32,u32,s32,s32,void *,f32,s32);
+    extern struct Particle *particle_spawn_sparkle(void *,s32,f32,f32,u32,s32,s32,void *,f32,s32);
     vu0_v4 velocity, direction, axis, scratch;
     f32 size, angle, frame_accel;
     s32 sign;
@@ -1235,7 +1237,7 @@ void storm_ball_update(struct Moby *ball) {
     extern void coil_arc_add(struct Moby *,struct Moby *,s32);
     extern s32 timer_tick(void *);
     extern f32 rand_range(f32,f32);
-    extern u8 *particle_spawn_sparkle(void *,s32,f32,f32,u32,s32,s32,void *,f32,s32);
+    extern struct Particle *particle_spawn_sparkle(void *,s32,f32,f32,u32,s32,s32,void *,f32,s32);
     extern void gravity_up(void *,void *);
     extern void coil_arc_sparks(f32 *,f32 *,s32,u32);
     extern void projectile_curve_release(s32);
@@ -2250,7 +2252,7 @@ void coil_arc_sparks(f32 *position, f32 *direction, s32 count, u32 colour) {
     extern void vec_set_length(f32 *,f32 *,f32);
     extern f32 rand_range_signed(f32,f32);
     extern s32 random_next(void);
-    extern u8 *particle_spawn_sparkle(void *,s32,f32,f32,u32,s32,s32,void *,f32,s32);
+    extern struct Particle *particle_spawn_sparkle(void *,s32,f32,f32,u32,s32,s32,void *,f32,s32);
     vu0_v4 velocity;
     vu0_v4 original;
     vu0_v4 angles;
@@ -2258,7 +2260,7 @@ void coil_arc_sparks(f32 *position, f32 *direction, s32 count, u32 colour) {
     f32 size;
     s32 sign;
     s32 i;
-    u8 *particle;
+    struct Particle *particle;
 
     for (i = 0; i < count; i++) {
         size = rand_range(1.75f, 2.0f);
@@ -2279,14 +2281,14 @@ void coil_arc_sparks(f32 *position, f32 *direction, s32 count, u32 colour) {
         /* both halves of this coin toss spawn the same pair (retail keeps only the andi) */
         if ((u32)random_next() % 2) {
             particle = particle_spawn_sparkle(position, 50, size * 0.1f, size, colour | 0x4F000000, 0, sign, &velocity, 0.0028800003f, 1);
-            if (particle) particle[9] = 116;
+            if (particle) particle->draw_range = 116;
             particle = particle_spawn_sparkle(position, 50, size * 0.07f, size * 0.7f, 0x7FFFFFFF, 1, -sign, &velocity, 0.0028800003f, 1);
-            if (particle) particle[9] = 116;
+            if (particle) particle->draw_range = 116;
         } else {
             particle = particle_spawn_sparkle(position, 50, size * 0.1f, size, colour | 0x4F000000, 0, sign, &velocity, 0.0028800003f, 1);
-            if (particle) particle[9] = 116;
+            if (particle) particle->draw_range = 116;
             particle = particle_spawn_sparkle(position, 50, size * 0.07f, size * 0.7f, 0x7FFFFFFF, 1, -sign, &velocity, 0.0028800003f, 1);
-            if (particle) particle[9] = 116;
+            if (particle) particle->draw_range = 116;
         }
     }
 }
@@ -2360,9 +2362,9 @@ void coil_ball_update(struct Moby *ball) {
         }
         candidate_count = ball_damage_0030C1B8(&ball->position, 0, ball, 0, 0.45f);
         for (i = 0; i < candidate_count; i++) {
-            struct Moby *info;
+            struct DamageRecord *info;
             other = ball_touched_mobys[i];
-            info = (struct Moby *)moby_damage_record(other);
+            info = moby_damage_record(other);
             if (other->oclass == 0xC4A) continue;
             if (other == (u8 *)hero_0030C1B8.body_moby) continue;
             if (other->mode_flags & 0x1000) {
@@ -2370,7 +2372,7 @@ void coil_ball_update(struct Moby *ball) {
                 if (info != 0) {
                     ball->position = other->position;
                     moby_gravity_up(other, &delta, 1);
-                    vec_scale((f32 *)&delta, (f32 *)&delta, info->position.x);
+                    vec_scale((f32 *)&delta, (f32 *)&delta, info->aim_height);
                     vec_add_ab(&ball->position, &ball->position, &delta);
                 }
                 pvars->cand = other;
@@ -2414,10 +2416,10 @@ void coil_ball_update(struct Moby *ball) {
     }
     case 2:
         if ((u8 *)&pvars->cand->bsphere != 0) {
-            struct Moby *info = (struct Moby *)moby_damage_record(&pvars->cand->bsphere);
+            struct DamageRecord *info = moby_damage_record(&pvars->cand->bsphere);
             if (info != 0) {
                 moby_gravity_up(&pvars->cand->bsphere, &delta, 1);
-                vec_scale((f32 *)&delta, (f32 *)&delta, info->position.x);
+                vec_scale((f32 *)&delta, (f32 *)&delta, info->aim_height);
                 vec_add_ab(&ball->position, &delta, &pvars->cand->position);
             }
         }
@@ -2444,15 +2446,15 @@ void coil_ball_update(struct Moby *ball) {
         break;
     case 4:
         if ((u8 *)&pvars->cand->bsphere != 0) {
-            struct Moby *info;
+            struct DamageRecord *info;
             if (coil_ball_burst_sound_played == 0) {
                 coil_ball_burst_sound_played = 1;
                 moby_play_sound(3, 0, ball);
             }
-            info = (struct Moby *)moby_damage_record(&pvars->cand->bsphere);
+            info = moby_damage_record(&pvars->cand->bsphere);
             if (info != 0) {
                 moby_gravity_up(&pvars->cand->bsphere, &delta, 1);
-                vec_scale((f32 *)&delta, (f32 *)&delta, info->position.x);
+                vec_scale((f32 *)&delta, (f32 *)&delta, info->aim_height);
                 vec_add_ab(&ball->position, &delta, &pvars->cand->position);
             }
         }

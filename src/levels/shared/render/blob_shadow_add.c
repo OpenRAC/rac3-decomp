@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/levels/data_01.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_01.h"
@@ -16,14 +17,6 @@ typedef struct {
     vu0_q normal;
 } E_001E8D00;
 
-typedef struct {
-    u8 pad0[4];
-    s16 unk_04;
-    u8 pad6[0x11];
-    u8 weapon_item;
-    u8 *attacker;
-    s16 hit_frames;
-} MobyDamageRecord;
 typedef struct {
     u8 pad0[0x20];
     u8 *attacker;
@@ -101,8 +94,8 @@ void moby_ground_probe(struct Moby *moby) {
         line_end = moby->position;
         line_end.z += 0.5f;
         if (!coll_line(&line_end, &line_start, 0x22, 0, 0)) goto fail;
-        moby->height_min = coll_hit_point_l01[0].z - moby->position.z;
-        moby->height_max = moby->bsphere.w * 0.000244140625f;
+        moby->ground_offset = coll_hit_point_l01[0].z - moby->position.z;
+        moby->shadow_depth = moby->bsphere.w * 0.000244140625f;
         return;
 
     } else {
@@ -111,14 +104,14 @@ void moby_ground_probe(struct Moby *moby) {
         vec_add_ab(&line_end, &line_start, &line_end);
         if (!coll_line(&line_start, &line_end, 0x22, 0, 0)) goto fail;
         vec_sub_ba(&to_hit, coll_hit_point_l01, &moby->position);
-        moby->height_min = vec3_dot(&to_hit, &moby->matrix[2]);
-        moby->height_max = 0.2f;
-        moby->shadow_light = 255;
+        moby->ground_offset = vec3_dot(&to_hit, &moby->matrix[2]);
+        moby->shadow_depth = 0.2f;
+        moby->shadow_dir = 255;
     }
     return;
 fail:
-    *(s32 *)&moby->height_min = 0;
-    *(s32 *)&moby->height_max = 0;
+    *(s32 *)&moby->ground_offset = 0;
+    *(s32 *)&moby->shadow_depth = 0;
 }
 /* localdecomp:end func_L01_004472C0 */
 
@@ -162,15 +155,15 @@ void *damage_queue_get(struct Moby *moby, s32 mask, s32 keep) {
 /* localdecomp:end func_L01_00447490 */
 
 /* localdecomp:start func_L01_004474E8 */
-extern MobyDamageRecord *moby_damage_record(s32 a0);
+extern struct DamageRecord *moby_damage_record(s32 a0);
 extern u8 moby_weapon_item(u8 *p);
-extern u8 *moby_reaction_vars(s32 a0);
+extern struct HitReaction *moby_reaction_vars(s32 a0);
 
 /* Returns how much damage a hit does a moby after the repeat check on its damage record: the
    same attacker does nothing again within a few frames. It also records the attacker and its
    weapon item, and sets an effect type (0 to 4) from the hit's flags. */
 f32 moby_hit_damage(s32 moby, MobyHit *hit) {
-    MobyDamageRecord *record = moby_damage_record(moby);
+    struct DamageRecord *record = moby_damage_record(moby);
     f32 damage = 0.0f;
     if (record != 0) {
         u8 *last_attacker = record->attacker;
@@ -178,21 +171,21 @@ f32 moby_hit_damage(s32 moby, MobyHit *hit) {
             u8 state = last_attacker[0x20];
             if (state != 0xFE) {
                 if (state == 0xFD) {
-                    record->hit_frames = 0;
+                    record->unk_1C = 0;
                     record->attacker = 0;
                 }
             } else {
-                record->hit_frames = 0;
+                record->unk_1C = 0;
                 record->attacker = 0;
             }
         }
         {
-            short frames = record->hit_frames;
+            short frames = record->unk_1C;
             if (frames != 0) {
-                record->hit_frames = (unsigned short)record->hit_frames + 1;
+                record->unk_1C = (unsigned short)record->unk_1C + 1;
                 if (frames >= 0x65) {
                     record->attacker = 0;
-                    record->hit_frames = 0;
+                    record->unk_1C = 0;
                 }
             }
         }
@@ -202,34 +195,34 @@ f32 moby_hit_damage(s32 moby, MobyHit *hit) {
             if (attacker != 0) {
                 if (record->attacker != attacker) {
                     record->attacker = attacker;
-                    record->weapon_item = moby_weapon_item(hit->attacker);
-                    record->hit_frames = 1;
+                    record->weapon = moby_weapon_item(hit->attacker);
+                    record->unk_1C = 1;
                 } else {
                     if (hit->unk_28 == 9) {
-                        if (record->hit_frames < 0x32) damage = 0.0f;
-                        else record->hit_frames = 1;
+                        if (record->unk_1C < 0x32) damage = 0.0f;
+                        else record->unk_1C = 1;
                     } else {
-                        if (record->hit_frames < 8) damage = 0.0f;
-                        record->hit_frames = 1;
+                        if (record->unk_1C < 8) damage = 0.0f;
+                        record->unk_1C = 1;
                     }
                 }
             }
-            if ((f32)record->unk_04 <= 1.0f && damage > 0.0f && damage < 1.0f) damage = 1.0f;
+            if ((f32)record->max_health <= 1.0f && damage > 0.0f && damage < 1.0f) damage = 1.0f;
             if (hit->flags & 0x100000) {
-                u8 *o = moby_reaction_vars(moby);
-                if (o != 0) o[0x18] = 1;
+                struct HitReaction *o = moby_reaction_vars(moby);
+                if (o != 0) o->effect = 1;
             } else if (hit->flags & 0x200000) {
-                u8 *o = moby_reaction_vars(moby);
-                if (o != 0) o[0x18] = 2;
+                struct HitReaction *o = moby_reaction_vars(moby);
+                if (o != 0) o->effect = 2;
             } else if (hit->flags & 0x400000) {
-                u8 *o = moby_reaction_vars(moby);
-                if (o != 0) o[0x18] = 3;
+                struct HitReaction *o = moby_reaction_vars(moby);
+                if (o != 0) o->effect = 3;
             } else if (hit->flags & 0x10000000) {
-                u8 *o = moby_reaction_vars(moby);
-                if (o != 0) o[0x18] = 4;
+                struct HitReaction *o = moby_reaction_vars(moby);
+                if (o != 0) o->effect = 4;
             } else {
-                u8 *o = moby_reaction_vars(moby);
-                if (o != 0) o[0x18] = 0;
+                struct HitReaction *o = moby_reaction_vars(moby);
+                if (o != 0) o->effect = 0;
             }
         }
     }

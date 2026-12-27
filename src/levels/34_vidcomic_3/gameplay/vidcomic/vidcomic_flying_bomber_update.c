@@ -200,7 +200,7 @@ __asm__(".extern D_L34_001DD708, 4");
 extern f32 vidcomic_flying_bomber_contact_radius;
 extern s32 timer_tick(void *);
 extern void moby_colour_pulse_update(void *, void *);
-extern u8 *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern void moby_hit_flash_start_front(void *, void *);
 extern void vidcomic_ball_damage(void *, void *, s32, s32, s32, s32, f32, f32);
 
@@ -209,7 +209,7 @@ extern void vidcomic_ball_damage(void *, void *, s32, s32, s32, s32, f32, f32);
    retires it once it leaves the view. */
 void vidcomic_flying_bomber_upkeep(struct Moby *moby) {
     struct VidcomicFlyingBomberVars *pvars = moby->pvar;
-    struct Moby *hit;
+    struct MobyHit *hit;
     f32 damage;
     vu0_v4 to_hero;
 
@@ -221,7 +221,7 @@ void vidcomic_flying_bomber_upkeep(struct Moby *moby) {
     hit = damage_queue_get(moby, 0x10000, 0);
     if (hit != 0) {
         moby->hit = 0xFF;
-        damage = hit->scale;
+        damage = hit->damage;
         if (damage > 0.0f && moby->state != 0x42 && pvars->unk_88 <= 0) {
             pvars->pulse.to[0] = 0xFF;
             pvars->unk_00 -= damage;

@@ -10,7 +10,7 @@
 /* localdecomp:start func_L05_003DB1C0 */
 
 
-extern WreckCopyMoby *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern s32 rand_below(s32);
 extern void matrix_from_angles(void *, void *);
 extern void vec_rotate_axis(void *, void *, void *, f32);
@@ -22,25 +22,25 @@ extern void moby_update_bounds(void *);
  * source's rotation, half the time flipped about its first axis. Stores arg2 and returns the new
  * moby, or 0.
  */
-WreckCopyMoby *moby_spawn_wreck_copy(WreckCopyMoby *source, s32 oclass, s32 value_30) {
-    WreckCopyMoby *copy;
+WreckCopyMoby *moby_spawn_wreck_copy(struct Moby *source, s32 oclass, s32 value_30) {
+    struct Moby *copy;
     vu0_v4 axis_x, axis_y, axis_z;
     unsigned long value_38;
     char buf[0x10];
 
     copy = moby_spawn(oclass, 0x80);
     if (copy != 0) {
-        copy->f32h = 0xFF;
+        copy->draw_dist = 0xFF;
         copy->in_view = 1;
-        copy->f2c = copy->f2c * (source->f2c / source->pclass->unk_24);
-        copy->position = source->position;
+        copy->scale = copy->scale * (source->scale / source->pclass->scale);
+        *(vu0_q *)&copy->position = *(vu0_q *)&source->position;
         if (rand_below(2)) {
-            matrix_from_angles(&axis_x, &source->angles);
+            matrix_from_angles(&axis_x, &source->rotation);
             vec_rotate_axis(&axis_y, &axis_y, &axis_x, 3.1415927f);
             vec_rotate_axis(&axis_z, &axis_z, &axis_x, 3.1415927f);
-            matrix_to_angles(&axis_x, &copy->angles);
+            matrix_to_angles(&axis_x, &copy->rotation);
         } else {
-            copy->angles = source->angles;
+            *(vu0_q *)&copy->rotation = *(vu0_q *)&source->rotation;
         }
         value_38 = source->light;
         copy->update_dist = value_30;
@@ -66,7 +66,7 @@ extern void crate_debris_spawn(void *, s32, void *, f32, f32, f32, f32, s32, f32
 extern void rand_direction(void *, f32, f32);
 extern s32 rand_int(s32, s32);
 extern void moby_particle_spray(void *, void *, f32, void *, s32, f32, s32, s32, f32, f32, f32);
-extern s32 explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
+extern struct Moby *explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                               s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void bolts_drop_level(void *, s32, f32);
 extern void moby_remove(void *);

@@ -147,6 +147,7 @@ struct ParticleSpawnDropletRecord2 {
     /* 0x0A */ s16 unk_0A;
     /* 0x0C */ f32 unk_0C;
     /* 0x10 */ vu0_v4 unk_10;
+    /* 0x20 */ u8 unk_20[0x10];
 };
 
 /* Used by particle_spawn_droplet and particle_spawn_droplet_holostar_us. */
@@ -222,22 +223,6 @@ struct ParticleSpawnPhasedRecord2 {
     /* 0x16 */ u8 phase2_frames;
     /* 0x17 */ u8 phase3_frames;
     /* 0x18 */ f32 unk_18;
-};
-
-/* Used by blade_enemy_sense. */
-struct BladeEnemySenseHit {
-    /* 0x00 */ u8 unk_00[0x20];
-    /* 0x20 */ void *unk_20;
-    /* 0x24 */ u8 unk_24[0x8];
-    /* 0x2C */ f32 unk_2C;
-};
-
-/* Used by holostar_boss_upkeep. */
-struct HolostarBossUpkeepHit {
-    /* 0x00 */ u8 unk_00[0x20];
-    /* 0x20 */ void *unk_20;
-    /* 0x24 */ u8 unk_24[0x8];
-    /* 0x2C */ f32 unk_2C;
 };
 
 /* Used by arc_prop_arc_update. */

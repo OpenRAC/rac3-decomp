@@ -8,11 +8,6 @@
 #include "structs/gameplay_types.h"
 #include "structs/hero.h"
 
-/* declared by functions of L40_00426B60.c, which this file was cut from */
-typedef struct {
-    u8 pad0[720];
-    f32 *pos;
-} GatlingScannedVehicle;
 typedef struct {
     u8 pad_00[0x220];
     u32 target;

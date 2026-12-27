@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_08.h"
 #include "names/levels/frontbin.h"
@@ -19,23 +20,10 @@ typedef struct {
 
 
 typedef struct {
-    u8 pad_00[0xA];
-    u8 radius;               /* 0x0A: in eighths */
-    u8 pad_0b[3];
-    u8 kind;                 /* 0x0E */
-    u8 pad_0f;
-    f32 height;              /* 0x10 */
-} AquatosAimDamageRecord;
-
-typedef struct {
     u8 pad_00[0x10];
     struct Moby *target;
 } AquatosAimState;
 
-typedef struct {
-    u8 pad_00[0x68];
-    AquatosAimState *tgt;
-} AquatosAimShooter;
 
 extern struct Hero hero;
 extern struct Moby *aim_search_mobys[];
@@ -50,7 +38,7 @@ extern f32 aquatos_aim_max_range;
 __asm__(".extern D_L08_001DD874, 4");
 
 extern s32 coll_line(void *, void *, s32, void *, s32);
-extern AquatosAimDamageRecord *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern void vec_scale(void *, void *, f32);
 extern f32 fast_atan2(f32, f32);
 extern f32 angle_between(f32, f32);
@@ -64,7 +52,7 @@ extern void dir_from_angles(void *, f32, f32, f32);
 /* Picks the moby to aim at from a shot origin: a nearby one in front of the hero, or one in
    range and close to the aim direction with a clear line to it, favoring the previous target.
    Writes the yaw and pitch towards it and returns it, or 0 when there is none. */
-struct Moby *auto_l08_aim_find_target(AquatosAimShooter *self, vu0_v4 pos, f32 *yaw, f32 *pitch) {
+struct Moby *auto_l08_aim_find_target(struct Moby *self, vu0_v4 pos, f32 *yaw, f32 *pitch) {
     vu0_v4 off;
     vu0_v4 eye;
     struct Moby *passed_mobys[128];
@@ -80,7 +68,7 @@ struct Moby *auto_l08_aim_find_target(AquatosAimShooter *self, vu0_v4 pos, f32 *
     s32 found;
     s32 j;
     s32 k;
-    AquatosAimDamageRecord *damage_record;
+    struct DamageRecord *damage_record;
     f32 best_distance;
     f32 target_yaw;
     f32 target_pitch;
@@ -91,7 +79,7 @@ struct Moby *auto_l08_aim_find_target(AquatosAimShooter *self, vu0_v4 pos, f32 *
     f32 off_aim_angle;
     f32 forward_dot;
 
-    aim_state = self->tgt;
+    aim_state = self->pvar;
     result = 0;
     best_distance = aquatos_aim_max_range;
     vec_scale(&off, &hero.body_moby->matrix[2], 0.5f);
@@ -110,8 +98,8 @@ struct Moby *auto_l08_aim_find_target(AquatosAimShooter *self, vu0_v4 pos, f32 *
         aim_point = m->position;
         damage_record = moby_damage_record(m);
         if (damage_record == 0) continue;
-        if (damage_record->kind == 3) continue;
-        vec_scale(&offset, &m->matrix[2], damage_record->height);
+        if (damage_record->life_state == 3) continue;
+        vec_scale(&offset, &m->matrix[2], damage_record->aim_height);
         vec_add_ab(&aim_point, &aim_point, &offset);
         if (m == 0 || m->pclass == 0 || ((AquatosAimMobyClass *)m->pclass)->unk_46 != 5) continue;
         found = 0;

@@ -17,8 +17,8 @@ void strand_obstacle_init(struct Moby *moby)
     struct StrandObstacleVars *pvars = moby->pvar;
 
     pvars->unk_94 = 0;
-    if (pvars->ray_coll < 0) {
-        pvars->ray_coll = 0xE;
+    if (pvars->unk_9C < 0) {
+        pvars->unk_9C = 0xE;
     }
     if (pvars->unk_80 < 0) {
         pvars->unk_80 = 0x10;
@@ -29,9 +29,9 @@ void strand_obstacle_init(struct Moby *moby)
     pvars->unk_60 = 0x807F0000;
     pvars->unk_BC = 0x80402080;
     pvars->unk_C0 = 0x80004880;
-    pvars->update = 0x8000007F;
+    pvars->unk_64 = 0x8000007F;
     pvars->unk_6C = 0x8000007F;
-    pvars->pvar = 0x807F0000;
+    pvars->unk_68 = 0x807F0000;
     pvars->matrix = moby->position;
     pvars->sound_slot = -1;
     pvars->unk_DC = pvars->unk_DC << 3;

@@ -9,6 +9,7 @@
 #include "structs/moby.h"
 #include "structs/gameplay_types.h"
 #include "structs/weapon.h"
+#include "structs/enemy.h"
 extern void mat4_from_mat3_us(void *, void *);
 extern void matrix_to_angles_us(void *, void *);
 extern f32 fast_atan2_us(f32, f32);
@@ -35,7 +36,7 @@ __asm__(".extern D_001D545C, 16");
 extern u8 *moby_spawn_us(s32, s32);
 extern void moby_set_colour(u8 *, s32, s32, s32);
 extern void duck_list_add(void *);
-extern u8 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern void skill_point_award(s32);
 extern void moby_killed_us(void *, s32, s32);
 extern void moby_remove_us(void *);
@@ -47,7 +48,7 @@ extern void moby_update_bounds_us(void *);
 u8 *qwack_duck_v4_spawn_us(struct Moby *o) {
     struct Moby *obj;
     struct QwackDuckV4Vars *p;
-    u8 *t;
+    struct DamageRecord *t;
     f32 tmp[16] __attribute__((aligned(16)));
     f32 f;
 
@@ -98,7 +99,7 @@ u8 *qwack_duck_v4_spawn_us(struct Moby *o) {
         p->unk_80 = -1;
         t = moby_damage_record_us(o);
         if (t != 0) {
-            t[0x17] = 0x8F;
+            t->weapon = 0x8F;
         }
         if (level_current_us == 5 && o->oclass == 0x19DB) {
             D_L01_001D67B0_001D67B0 = D_L01_001D67B0 + 1;
@@ -109,8 +110,8 @@ u8 *qwack_duck_v4_spawn_us(struct Moby *o) {
         if ((obj->mode_flags & 0x1000) != 0) {
             moby_killed_us(o, 0, 3);
         }
-        if (t != 0 && t[0xE] == 1) {
-            t[0xE] = 2;
+        if (t != 0 && t->life_state == 1) {
+            t->life_state = 2;
         } else {
             moby_remove_us(o);
         }

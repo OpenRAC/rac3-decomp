@@ -4,6 +4,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/globals_network.h"
 #include "structs/network_types.h"
+#include "structs/moby.h"
 
 /*
  * NTSC-U version of `morph_creature_burst` in src/levels/shared/network/mp_is_valid_target.c.
@@ -35,7 +36,7 @@ extern void moby_remove_us(void *);
 /* Spawns two bursts of particles around the moby's position (about 33 and 50 minus a global count):
  * first random puffs, then ones flying with a random speed in a direction turned from the angle
  * toward a fixed point. */
-void morph_creature_burst_us(MorphCreaturePosView *o) {
+void morph_creature_burst_us(struct Moby *o) {
     vu0_v4 v0;
     vu0_v4 v1;
     s32 i;
@@ -48,7 +49,7 @@ void morph_creature_burst_us(MorphCreaturePosView *o) {
         c = func_L39_005B25C8_00528298();
         dir_from_angles_us(&v1, a, b, c);
         v1.z += rand_range_mp_us(0.35f, 0.6f);
-        vec_add_ba(&v1, &v1, &o->pos);
+        vec_add_ba(&v1, &v1, &o->position);
         a = rand_range_mp_us(0.00166666682f, 0.0166666675f);
         b = func_L39_005B25C8_00528298();
         c = func_L39_005B25C8_00528298();
@@ -56,11 +57,11 @@ void morph_creature_burst_us(MorphCreaturePosView *o) {
         particle_spawn_growing_mp_us(&v1, &v0, 0x4F20507F, 0x102F, rand_int_mp_us(0x1E, 0x39), 150000.0f);
     }
     for (i = 0; i < 0x32 - D_L39_0024D5E0_b; i++) {
-        ang = fast_atan2_us(game_camera_mp_us.x - o->pos.x, game_camera_mp_us.y - o->pos.y);
+        ang = fast_atan2_us(game_camera_mp_us.x - o->position.x, game_camera_mp_us.y - o->position.y);
         rand_range_signed_mp_us(1.0f, 2.0f);
-        v0.x = o->pos.x + rand_range_signed_mp_us(0.0f, 0.15f);
-        v0.y = o->pos.y + rand_range_signed_mp_us(0.0f, 0.15f);
-        v0.z = o->pos.z + rand_range_signed_mp_us(0.0f, 0.15f);
+        v0.x = o->position.x + rand_range_signed_mp_us(0.0f, 0.15f);
+        v0.y = o->position.y + rand_range_signed_mp_us(0.0f, 0.15f);
+        v0.z = o->position.z + rand_range_signed_mp_us(0.0f, 0.15f);
         s = D_L39_0024AB80_00528298;
         spd = s * 0.0166666675f;
         dir = angle_add_us(ang, rand_range_signed_mp_us(0.0f, -1.5707964f));

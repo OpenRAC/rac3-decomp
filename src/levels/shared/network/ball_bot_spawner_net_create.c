@@ -38,7 +38,7 @@ extern void moby_update_bounds(void *m);
  * @return the moby, or 0.
  */
 BallBotSpawnerMoby *ball_bot_spawner_net_create(s32 unused0, s32 unused1, struct MsgRecord3 *create_msg) {
-    BallBotSpawnerMoby *moby;
+    struct Moby *moby;
     struct BallBotSpawnerNetVars *pvar;
     f32 saved_health, saved_range;
     s32 saved_spawn_delay, s17;

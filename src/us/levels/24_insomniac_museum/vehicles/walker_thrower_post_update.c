@@ -24,8 +24,8 @@ void walker_thrower_post_update_us(struct WalkerThrowerRecord *obj) {
     struct WalkerThrowerPostRecord *s = obj->unk_68;
     struct Moby *p;
 
-    text_fit_scale_forward_us((u8 *)s + 0x2D0);
-    timer_tick_short_us((u8 *)s + 0x2D4);
+    text_fit_scale_forward_us(s->unk_2D0);
+    timer_tick_short_us(s->unk_2D4);
     if (obj->unk_96 <= 0xFFFE) {
         obj->unk_96 = obj->unk_96 + 1;
     }
@@ -37,7 +37,7 @@ void walker_thrower_post_update_us(struct WalkerThrowerRecord *obj) {
             }
         }
     }
-    joint_layer_target_scale_by_flag_us(obj, (u8 *)s + 0x240, 2, 1, 2.5f);
+    joint_layer_target_scale_by_flag_us(obj, s->unk_240, 2, 1, 2.5f);
     if (obj->unk_31 != 0) {
         if (vec_distance_squared(D_L24_001E2200_003542C0, &obj->unk_10) < 576.0f) {
             moby_ground_probe(obj);

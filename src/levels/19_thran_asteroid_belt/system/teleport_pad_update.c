@@ -14,6 +14,7 @@
 #include "structs/globals_ui.h"
 #include "structs/pad.h"
 #include "structs/system_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L19_003D7210 */
 
@@ -54,7 +55,7 @@ extern f32 rand_range_signed(f32, f32);
 extern f32 rand_range(f32, f32);
 extern void vec_set_length(void *, void *, f32);
 extern s32 rand_int(s32, s32);
-extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern void draw_callback_add(void (*)(void *), void *);
 extern void teleport_pad_draw_beams(void *);
 extern void message_screen_moby_queue_draw(void *);
@@ -68,7 +69,7 @@ extern void sound_stop(s32);
    its color, throws sparkles and loops a sound while active. */
 void teleport_pad_update(struct Moby *moby) {
     struct TeleportDissolveVars *pvars;
-    u8 *particle;
+    struct Particle *particle;
     struct Moby *ratchet_moby;
     s32 i;
     s32 n;
@@ -242,7 +243,7 @@ after:
                 rise = -(rise << 1);
                 particle = particle_spawn_sprite(&pos, &velocity, (rand_int(10, 20) * 5 + 2) / 6, 0x505070, rise, 0x30, 0x30, 218399.984375f, 6300.0f, -0.0012f, 0);
                 if (particle) {
-                    particle[2] = *textures->unk_D4;
+                    particle->texture = *textures->unk_D4;
                 }
             }
             draw_callback_add(teleport_pad_draw_beams, moby);

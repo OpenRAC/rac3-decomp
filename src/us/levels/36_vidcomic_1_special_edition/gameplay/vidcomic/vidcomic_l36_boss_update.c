@@ -126,7 +126,7 @@ extern s32 point_in_cuboid_us(void *, s32, s32);
  * into their next state. */
 void vidcomic_l36_boss_update_us(struct Moby *a0) {
     VidcomicL36BossVars *s;
-    struct VidcomicL36BossRecord7 *p;
+    struct Moby *p;
     struct Hero *hero;
     f32 x;
     f32 d;
@@ -140,8 +140,8 @@ void vidcomic_l36_boss_update_us(struct Moby *a0) {
         if (moby_state_entered((u8 *)a0)) {
             moby_play_sound_us(3, 0, a0);
             vidcomic_level_request[0] = 1;
-            for (p = D_L36_001DFB28_0034DBD0; p != 0; p = p->unk_28) {
-                if (p->unk_AA == 0x1644 && (((VidcomicL36BossUpdateVars *)p->unk_68)->unk_A0 & 2)) {
+            for (p = D_L36_001DFB28_0034DBD0; p != 0; p = p->next) {
+                if (p->oclass == 0x1644 && (((VidcomicL36BossUpdateVars *)p->pvar)->unk_A0 & 2)) {
                     moby_set_state(p, 0x42, -1);
                 }
             }

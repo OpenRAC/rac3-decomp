@@ -3,6 +3,7 @@
 #include "names/us/levels/level_19.h"
 #include "names/us/levels/shared.h"
 #include "structs/thran_asteroid_belt_records.h"
+#include "structs/particle.h"
 
 #include "vu0.h"
 
@@ -36,10 +37,10 @@ extern void vec_scale_us(void *, void *, f32);
 extern f32 rand_angle_us(void);
 extern void dir_from_angles_us(void *, f32, f32, f32);
 extern s32 rand_int_us(s32, s32);
-extern u8 *particle_spawn_sparkle(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 roll_kind,
+extern struct Particle *particle_spawn_sparkle(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 roll_kind,
                              s32 spin, void *velocity, f32 unk, s32 delay);
-extern struct ImpactBurstSpawnSmoke *particle_spawn_smoke_us(void *, f32, f32, f32, f32, s32, void *, u32, s32);
-extern u8 *particle_spawn_glow_us(void *, void *, s32, s32, f32, f32, s32, s32, s32, s32, s32);
+extern struct Particle *particle_spawn_smoke_us(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+extern struct Particle *particle_spawn_glow_us(void *, void *, s32, s32, f32, f32, s32, s32, s32, s32, s32);
 
 /* Spawns an effect at pos: n1 sparkles that fan out toward a target point with random spin, and n2
  * smoke puffs with random size and drift. */
@@ -59,9 +60,9 @@ void impact_burst_spawn_alt_us(void *p, s32 n2, s32 n1, s32 flag, u8 *obj) {
     f32 sz;
     f32 ang;
     f32 el;
-    struct ImpactBurstSpawnSmoke *r;
-    struct ImpactBurstSpawnSmokeData *t;
-    u8 *q;
+    struct Particle *r;
+    SmokeData *t;
+    struct Particle *q;
 
     *(vu0_q *)&axis = 0;
     axis.z = 1.0f;
@@ -93,14 +94,14 @@ void impact_burst_spawn_alt_us(void *p, s32 n2, s32 n1, s32 flag, u8 *obj) {
             c.z = pos->z + rand_range_signed_us(0.0f, 0.1f);
             r = particle_spawn_smoke_us(&c, 0.0f, 1.0f, 1.01f, sz, k, &a, 0x7F202020, 0);
             if (r != 0) {
-                r->unk_0A = 0x5A;
-                t = (u8 *)r + 0x20;
-                r->unk_03 = 0x44;
-                r->unk_09 = 0x44;
-                t->unk_1C = 5.0f;
-                t->unk_04 = 3;
-                t->unk_0A = 0x30;
-                t->unk_0B = r->unk_0A;
+                r->timer = 0x5A;
+                t = &r->data.smoke;
+                r->blend = 0x44;
+                r->draw_range = 0x44;
+                t->drift.w = 5.0f;
+                t->state = 3;
+                t->alpha = 0x30;
+                t->fade_frames = r->timer;
             }
         }
     }
@@ -121,7 +122,7 @@ void impact_burst_spawn_alt_us(void *p, s32 n2, s32 n1, s32 flag, u8 *obj) {
         else
             q = particle_spawn_glow_us(&d, &a, thran_impact_alt_colour_us, thran_impact_alt_glow_end_colour_us, sz, 0.1f, rand_int_us(25, 60), 1, 1, -1, one);
         if (q != 0)
-            q[2] = D_L19_0021EED8_003C22F8[0x16C / 4][1];
+            q->texture = D_L19_0021EED8_003C22F8[0x16C / 4][1];
     }
 }
 /* localdecomp:end func_L19_003C22F8 */

@@ -4,20 +4,25 @@
 #include "names/us/levels/shared.h"
 #include "structs/mp_hero.h"
 #include "structs/shared_moby_records.h"
+#include "structs/enemy.h"
 
 #include "vu0.h"
+#include "structs/guber.h"
 extern f32 coll_sphere_cast(void *, void *, f32, s32, void *);
 #include "vu0.h"
+#include "structs/guber.h"
 extern struct MpHero *mp_player_objects_us[1];
 extern void morphed_player_end_mp_us(void *, s32, s32);
 extern s32 rand_int_mp_us(s32, s32);
 extern f32 rand_range_mp_us(f32, f32);
 #include "vu0.h"
+#include "structs/guber.h"
 #include "structs/moby.h"
 #include "structs/moby_types.h"
 
 /* localdecomp:start func_L39_00555C28 */
 #include "vu0.h"
+#include "structs/guber.h"
 
 extern vu0_q coll_hit_position_mp_us;
 extern u8 hero_value_decode_table_us[];
@@ -72,11 +77,11 @@ void morphed_player_end_mp_us(void *moby, s32 a1, s32 a2) {
             p->rotation = a0->rotation;
         }
         if (a1 != 0) {
-            u8 *q;
+            struct DamageRecord *q;
             hero_clear_weapons_mp(p);
-            q = (u8 *)moby_damage_record_us((u8 *)p->body_moby);
+            q = moby_damage_record_us((u8 *)p->body_moby);
             if (q != 0) {
-                q[0xE] = 1;
+                q->life_state = 1;
             }
             if (p->is_local != 0) {
                 p->can_look = 1;
@@ -116,7 +121,7 @@ void morphed_player_end_mp_us(void *moby, s32 a1, s32 a2) {
             }
             if ((u8)flag) {
                 hero_die_mp_us(p, 0);
-                (*(s32 (**)(void *, s32, s32, s32, s32))((u8 *)p->vtable + 0x34))(p, 0x76, 0, 1, 0);
+                (((s32 (*)(void *, s32, s32, s32, s32)) ((struct GuberVtable *) p->vtable)->set_state))(p, 0x76, 0, 1, 0);
                 if (p->is_local == 0) {
                     p->can_look = 2;
                 }

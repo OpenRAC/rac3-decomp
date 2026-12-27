@@ -5,6 +5,7 @@
 #include "structs/moby.h"
 #include "common.h"
 #include "vu0.h"
+#include "structs/particle.h"
 extern s32 level_custom_gravity_us;
 extern u8 *particle_type_textures_us[];
 #include "vu0.h"
@@ -36,8 +37,8 @@ void infecto_burst_start_fx_us(struct Moby *obj, f32 *dir1, f32 *dir2) {
     extern void *clamp_vector_length(void *, void *, f32);
     extern void *moby_1e05_piece_spawn_us(void *, void *, s32);
     extern u8 *infecto_small_blob_spawn_us(void *, void *, void *);
-    extern u8 *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
-    extern u8 *particle_spawn_gas_cloud(void *, u32, u32, f32, f32, s32);
+    extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_gas_cloud(void *, u32, u32, f32, f32, s32);
     extern s32 hero_ground_carry_check(void);
     InfectoBurstStartFxView d, e, c, b, ppos, pvel;
     struct InfectoBurstVars *vars = obj->pvar;
@@ -91,7 +92,7 @@ void infecto_burst_start_fx_us(struct Moby *obj, f32 *dir1, f32 *dir2) {
     yaw = fast_atan2_us(camera_transform_us.pos - obj->position.x, camera_transform_us.y - obj->position.y);
     /* two sprays of 20 particles around the yaw (second with the third asset byte) */
     for (m = 0; m < 20; m++) {
-        u8 *p;
+        struct Particle *p;
         s32 kind = (s32)rand_range_signed_us(2.0f, 5.0f);
         f32 size, speed, ang, h, vz;
         ppos.f[0] = obj->position.x + rand_range_signed_us(0.0f, 0.1f);
@@ -109,10 +110,10 @@ void infecto_burst_start_fx_us(struct Moby *obj, f32 *dir1, f32 *dir2) {
         pvel.f[2] = vz;
         p = particle_spawn_sprite_us(&ppos, &pvel, (rand_int_us(30, 50)), 0x6C182, kind, 0x30, 0x30, size * 210000.0f,
                 (size * 0.1f) * 210000.0f, 0.00444444455f, 0);
-        if (p != 0) p[2] = *particle_type_textures_us[0x1A4 / 4];
+        if (p != 0) p->texture = *particle_type_textures_us[0x1A4 / 4];
     }
     for (j = 0; j < 20; j++) {
-        u8 *p;
+        struct Particle *p;
         s32 kind = (s32)rand_range_signed_us(2.0f, 5.0f);
         f32 size, speed, ang, h, vz;
         ppos.f[0] = obj->position.x + rand_range_signed_us(0.0f, 0.1f);
@@ -130,11 +131,11 @@ void infecto_burst_start_fx_us(struct Moby *obj, f32 *dir1, f32 *dir2) {
         pvel.f[2] = vz;
         p = particle_spawn_sprite_us(&ppos, &pvel, (rand_int_us(30, 50)), 0x6C182, kind, 0x30, 0x30, size * 210000.0f,
                 (size * 0.05f) * 210000.0f, 0.00444444455f, 0);
-        if (p != 0) p[2] = *particle_type_textures_us[0x88 / 4];
+        if (p != 0) p->texture = *particle_type_textures_us[0x88 / 4];
     }
     if (level_custom_gravity_us == 0 && hero_ground_carry_check() == 0) {
         for (i = 0; i < 5; i++) {
-            u8 *p;
+            struct Particle *p;
             f32 angle = rand_angle_us();
             f32 radius = rand_range_us(0.5f, 2.75f);
             f32 size = rand_range_us(0.0f, 1.5f);
@@ -145,7 +146,7 @@ void infecto_burst_start_fx_us(struct Moby *obj, f32 *dir1, f32 *dir2) {
             ppos.f[2] = 0.0f;
             vec_add_ab(&ppos, &ppos, &obj->position);
             p = particle_spawn_gas_cloud(&ppos, 0x5005D152, 0x5D152, size, life, alpha);
-            if (p != 0) p[3] = rand_below_us(3) ? 0x48 : 0x44;
+            if (p != 0) p->blend = rand_below_us(3) ? 0x48 : 0x44;
         }
     }
 }

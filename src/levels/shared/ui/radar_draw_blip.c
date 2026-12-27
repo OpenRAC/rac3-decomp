@@ -7,12 +7,13 @@
 #include "names/levels/shared.h"
 #include "structs/moby.h"
 #include "structs/ui_types.h"
+#include "structs/enemy.h"
 
 typedef void (*Func00325CE8Cb)(void *, s32, s32);
 
 
 /* declared by functions of L01_003241A0.c, which this file was cut from */
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern u8 hero_position[];
 extern f32 mission_hud_x;
 extern f32 mission_hud_y;
@@ -68,12 +69,12 @@ void radar_draw_blip(struct Moby *moby, s32 kind, void *view_dir, void *view_mat
     f32 half_size;
     f32 distance;
     f32 scale;
-    u8 *damage;
+    struct DamageRecord *damage;
 
     half_size = radar_blip_half_size_default;
     damage = moby_damage_record(moby);
     if (damage != 0) {
-        switch (damage[8]) {
+        switch (damage->unk_08) {
         case 0:
             half_size = radar_blip_half_size_damage_type0;
             break;

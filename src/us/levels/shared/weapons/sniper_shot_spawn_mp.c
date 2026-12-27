@@ -3,6 +3,7 @@
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 #include "structs/globals_weapons.h"
+#include "structs/moby.h"
 
 extern s32 *D_001D5A10_sda_0054FDD8;
 extern f32 vec_distance_squared(void *, void *);
@@ -56,7 +57,7 @@ typedef struct {
 extern struct MpWeaponTable mp_weapon_table_us[];
 extern s32 D_L39_0024B260 __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024B260, 4");
-extern u8 *moby_spawn_us(s32, s32);
+extern struct Moby *moby_spawn_us(s32, s32);
 extern s32 hero_weapon_upgraded_mp_us(u8 *, s32);
 extern void moby_sounds_stop_mp(void *, s32);
 extern void gravity_up_at_mp(void *, void *, s32);
@@ -73,7 +74,7 @@ extern void sniper_shot_effects_update_mp(void *);
    ten trail slots, and for a remote hero or mode 1 also advances and collides the first step at
    once. Returns the moby or 0. */
 O_00550700 *sniper_shot_spawn_mp_us(vu0_q *a0, vu0_q *a1, G_00550700 *a2, s32 a3, s32 a4, s32 a5, vu0_q *a6) {
-    O_00550700 *o;
+    struct Moby *o;
     P_00550700 *p;
     struct MpWeaponTable *e;
     s32 n;
@@ -84,16 +85,16 @@ O_00550700 *sniper_shot_spawn_mp_us(vu0_q *a0, vu0_q *a1, G_00550700 *a2, s32 a3
     vu0_v4 save;
     vu0_v4 t;
 
-    o = (O_00550700 *)moby_spawn_us(0x1097, 0x60);
+    o = moby_spawn_us(0x1097, 0x60);
     if (o != 0) {
-        p = o->p;
+        p = o->pvar;
         pv = &p->unk_10;
         p->g = a2;
-        o->unk_30 = 0xFF;
-        o->unk_32 = 0xFF;
-        o->unk_31 = 1;
-        o->pos = *a0;
-        o->unk_20 = 0;
+        o->update_dist = 0xFF;
+        o->draw_dist = 0xFF;
+        o->in_view = 1;
+        *(vu0_q *)&o->position = *a0;
+        o->state = 0;
         p->unk_00 = *a1;
         *pv = *a0;
         if (a6 != 0) {
@@ -117,11 +118,11 @@ O_00550700 *sniper_shot_spawn_mp_us(vu0_q *a0, vu0_q *a1, G_00550700 *a2, s32 a3
         p->unk_38 = a4;
         p->unk_42 = k;
         p->unk_44 = 1.0f / p->unk_42;
-        o->unk_90 = *(s32 *)a2;
-        o->unk_34 = (o->unk_34 | 0x41) & ~0x1000;
-        o->unk_98 = 0;
+        o->guber = *(s32 *)a2;
+        o->mode_flags = (o->mode_flags | 0x41) & ~0x1000;
+        o->collision = 0;
         moby_sounds_stop_mp(o, 1);
-        gravity_up_at_mp(&o->pos, &dir, 1);
+        gravity_up_at_mp(&o->position, &dir, 1);
         vec_scale_us(&dir, &dir, -1.0f);
         flux_shot_orient(o, &dir);
         if ((u32)D_L39_0024B260 >= 10)
@@ -132,12 +133,12 @@ O_00550700 *sniper_shot_spawn_mp_us(vu0_q *a0, vu0_q *a1, G_00550700 *a2, s32 a3
         sniper_beam_init_mp_us(o);
         if (a4 == 1 || (a2 != 0 && a2->unk_1A14 == 0)) {
             save = *(vu0_v4 *)a0;
-            vec_add_ab(&o->pos, a0, a1);
+            vec_add_ab(&o->position, a0, a1);
             if (sniper_shot_collide_mp(o, &save))
-                o->unk_20 = 2;
+                o->state = 2;
             if (p->unk_38 != 1 && *D_001D5A10_sda_0054FDD8 == 1) {
                 for (i = 0; i < 10; i++) {
-                    vec3_lerp_us(&t, &save, &o->pos, (f32)i / n);
+                    vec3_lerp_us(&t, &save, &o->position, (f32)i / n);
                     sniper_trail_add_point_mp_us(o, &t);
                 }
             }

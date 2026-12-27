@@ -4,12 +4,14 @@
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/gameplay/navigation/node_turret_event.h"
+#include "pvars/shared_gameplay.h"
 #include "structs/moby.h"
 #include "vu0.h"
 #include "structs/globals_gameplay.h"
 #include "structs/globals_ui.h"
 #include "structs/hero.h"
 #include "structs/mp_match.h"
+#include "structs/mp_hero.h"
 
 /* declared by functions of L39_0055D7F8.c, which this file was cut from */
 extern u16 *moby_group_table[];
@@ -80,7 +82,7 @@ extern void crate_debris_spawn(void *, s32, void *, f32, f32, f32, f32, s32, f32
                               s32, s32, f32, f32, s32, s32);
 extern s32 moby_play_sound_mp(s32, s32, void *);
 extern void sound_set_offset_mp(s32, void *);
-extern struct Hero *hero_local_get(s32);
+extern struct MpHero *hero_local_get(s32);
 extern void help_show_mp(void *, s32);
 extern void moby_anim_cut(void *, s32, s32);
 extern void node_turret_group_restore(s32);
@@ -200,10 +202,10 @@ void node_turret_event(struct Moby *turret, u32 *event) {
             if (vars->unk_22C >= 0) {
                 if (vars->unk_22C < 2) {
                     u16 *p2;
-                    struct Moby *e = ((struct Moby *)((u8 *)mp_moby_instances + (((NodeTurretTeamLinks *)team_code_table[0])->unk_40[vars->unk_22C] << 8)))->pvar;
-                    for (p2 = moby_group_table[e->pose_key];
-                         (e->pose_key & 0xFF) != 0xFF && e->pose_key <= moby_group_last_index && p2 != 0 &&
-                         ((s16)p2[-1] >= 0 || p2 == moby_group_table[e->pose_key]);
+                    struct MpNodeHandleEventVars *e = ((struct Moby *)((u8 *)mp_moby_instances + (((NodeTurretTeamLinks *)team_code_table[0])->unk_40[vars->unk_22C] << 8)))->pvar;
+                    for (p2 = moby_group_table[e->turret_group];
+                         (e->turret_group & 0xFF) != 0xFF && e->turret_group <= moby_group_last_index && p2 != 0 &&
+                         ((s16)p2[-1] >= 0 || p2 == moby_group_table[e->turret_group]);
                          p2++) {
                         struct Moby *o = (struct Moby *)&mp_moby_instances[*p2 & 0x7FFF];
                         if (o == 0) {
@@ -219,7 +221,7 @@ void node_turret_event(struct Moby *turret, u32 *event) {
             if (!found) {
                 s32 i;
                 for (i = 0; i < *mp_local_player_count; i++) {
-                    struct Hero *pl = hero_local_get(i);
+                    struct MpHero *pl = hero_local_get(i);
                     if (pl->team == vars->unk_22C) {
                         help_show_mp(pl, 0x25);
                     }
@@ -264,10 +266,6 @@ typedef struct NodeTurretDamageSource {
     NodeTurretDamageSourceVtable *vt;
 } NodeTurretDamageSource;
 
-typedef struct NodeTurretHit {
-    u8 pad0[0x20];
-    void *moby;
-} NodeTurretHit;
 
 typedef struct NodeTurretThinkTarget {
     u32 unk_00;
@@ -305,7 +303,7 @@ extern s32 frame_count_mp;
 extern s32 rand_below_mp(s32);
 extern s32 node_turret_recheck_target(void *);
 extern void moby_colour_pulse_update(void *, void *);
-extern s32 damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern f32 moby_hit_damage(void *, void *);
 extern f32 vec_distance_squared(void *, void *);
 extern void moby_hit_flash_start_front(void *, void *);
@@ -324,7 +322,7 @@ s32 node_turret_think(struct Moby *turret, s32 skip) {
     NodeTurretThinkTarget *target = &vars->r;
     s32 now;
     s32 next;
-    NodeTurretHit *hit;
+    struct MobyHit *hit;
     f32 damage;
     f32 reduction;
 
@@ -351,7 +349,7 @@ s32 node_turret_think(struct Moby *turret, s32 skip) {
         }
     }
     moby_colour_pulse_update(turret, vars->pulse);
-    hit = (NodeTurretHit *)damage_queue_get(turret, 0x10000, 0);
+    hit = damage_queue_get(turret, 0x10000, 0);
     damage = moby_hit_damage(turret, hit);
     if (hit != 0) {
     if (vars->unk_22C >= 0) {
@@ -360,9 +358,9 @@ s32 node_turret_think(struct Moby *turret, s32 skip) {
         reduction = 0.0f;
     }
     damage = damage - damage * reduction;
-    if (hit->moby != 0) {
+    if (hit->attacker != 0) {
         if (vars->unk_30 != 0.0f) {
-            NodeTurretDamageSource *h = (NodeTurretDamageSource *)moby_owner_guber(hit->moby);
+            NodeTurretDamageSource *h = (NodeTurretDamageSource *)moby_owner_guber(hit->attacker);
             if (h != 0 && h->vt->unk_1C(h, vars->unk_22C) == 0) {
                 s32 ok = 1;
                 u8 *x = h->vt->unk_10(h);
@@ -382,7 +380,7 @@ s32 node_turret_think(struct Moby *turret, s32 skip) {
                 }
             }
         }
-        if (hit->moby != 0 && vars->unk_30 == 0.0f) {
+        if (hit->attacker != 0 && vars->unk_30 == 0.0f) {
             vu0_v4 v;
             vu0_q *pos = &turret->position;
             v = *(vu0_v4 *)pos;

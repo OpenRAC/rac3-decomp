@@ -17,7 +17,7 @@ s32 ambush_enemy_trigger_met(struct Moby *moby, s32 which) {
     s32 shape_group;
     s32 signal_index;
     s32 watched_index;
-    u8 *watched;
+    struct Moby *watched;
 
     if (which != 0) {
         shape_group = pvars->shape_group_30C;
@@ -46,7 +46,7 @@ s32 ambush_enemy_trigger_met(struct Moby *moby, s32 which) {
     }
     if (watched_index != -1) {
         watched = moby_table_base_aquatos_sewers + (watched_index << 8);
-        if (watched == 0 || watched[0x20] == 0xFE || watched[0x20] == 0xFD) {
+        if (watched == 0 || watched->state == 0xFE || watched->state == 0xFD) {
             if (which != 0) {
                 pvars->watched_index_31C = -1;
             } else {

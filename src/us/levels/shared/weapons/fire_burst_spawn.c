@@ -85,7 +85,7 @@ void fire_burst_spawn_us(void *pos, void *vel, s32 a2, s32 a3, s32 a4, s32 count
             }
         }
     }
-    if (height == -100000.0f || height + 2.0f < ((f32 *)pos)[2]) {
+    if (height == -100000.0f || height + 2.0f < ((vu0_v4 *) pos)->z) {
         if (a3 != 0 && !rand_below_us(10 - a3)) {
             func_L01_003D7220_003D72E0(pos);
         }

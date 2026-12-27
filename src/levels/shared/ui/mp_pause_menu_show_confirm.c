@@ -3,6 +3,7 @@
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/mp_pause_menu_show_confirm.h"
 #include "structs/globals_ui.h"
+#include "structs/mp_hero.h"
 
 /* declared by functions of L39_005E31D8.c, which this file was cut from */
 extern s32 gui_context_index(void);
@@ -68,10 +69,6 @@ typedef struct {
     s32 pad1C8;
     s32 input_block;
 } MpPausePad;
-typedef struct {
-    u8 pad0[0x2534];
-    MpPausePad *pad;
-} MpPauseHero;
 extern s32 *local_player_count_ptr;
 __asm__(".extern D_00241120, 16");
 extern s32 D_001D8308_sda[] __attribute__((section(".sdata")));
@@ -81,7 +78,7 @@ __asm__(".extern D_001D8308_sda, 4");
 __asm__(".extern D_001D8318_sda, 4");
 __asm__(".extern D_001D8328_sda, 4");
 extern MpPauseMenuItem mp_pause_menu_items_005E4150[];
-extern MpPauseHero *hero_local_get(s32);
+extern struct MpHero *hero_local_get(s32);
 extern void level_sound_play_mp(s32, s32, s32);
 extern void mp_pause_menu_show_confirm(void);
 extern void mp_pause_menu_show_main(void);
@@ -95,7 +92,7 @@ void mp_pause_menu_update(s32 screen) {
     s32 i;
     s32 found;
     s32 buttons;
-    MpPauseHero *ratchet;
+    struct MpHero *ratchet;
     context = gui_context_index();
     if (context >= *local_player_count_ptr) {
         return;
@@ -106,8 +103,8 @@ void mp_pause_menu_update(s32 screen) {
         return;
     }
     ratchet = hero_local_get(context);
-    ratchet->pad->input_block = 2;
-    buttons = ratchet->pad->buttons;
+    ((MpPausePad *)ratchet->pad)->input_block = 2;
+    buttons = ((MpPausePad *)ratchet->pad)->buttons;
     if (mp_pause_confirm_open_sda[context] == 0) {
         if (buttons & 0x4000) {
             found = 0;

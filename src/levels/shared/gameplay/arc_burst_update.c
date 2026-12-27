@@ -12,6 +12,8 @@
 #include "vu0.h"
 #include "structs/weapon.h"
 #include "structs/gameplay_types.h"
+#include "structs/particle.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L05_0036B268 */
 
@@ -25,7 +27,7 @@ extern void arc_burst_draw(struct Moby *);
 extern s32 timer_tick(void *);
 extern void arc_burst_spawn_effects(struct Moby *);
 extern s32 ball_damage(void *, s32, void *, s32, f32);
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern void gravity_up(void *, void *);
 extern void vec_set_length(void *, void *, f32);
 extern void arc_add(struct Moby *, u8 *, s32);
@@ -62,7 +64,7 @@ void arc_burst_update(struct Moby *moby) {
         if (hit_count != 0 && weapon_table_daxx[item_weapon_rows[0x3F]].level != 0 && hit_count > 0) {
             hit_list = coll_query_moby_list;
             for (i = hit_count; i != 0; i--, hit_list++) {
-                ArcBurstUpdateDataView *t = moby_damage_record(*hit_list);
+                struct DamageRecord *t = moby_damage_record(*hit_list);
                 if (t == 0) {
                     continue;
                 }
@@ -73,7 +75,7 @@ void arc_burst_update(struct Moby *moby) {
                     continue;
                 }
                 gravity_up(&moby->position, &height_offset);
-                vec_set_length(&height_offset, &height_offset, t->unk_10);
+                vec_set_length(&height_offset, &height_offset, t->aim_height);
                 vec_add_ba(&arc_end, *hit_list + 0x10, &height_offset);
                 arc_add(moby, (u8 *)&arc_end, 4);
                 if (pvars->timer == 0x1D) {
@@ -129,7 +131,7 @@ extern void gravity_direction(void *, void *, s32);
 extern f32 rand_range(f32, f32);
 extern f32 rand_range_signed(f32, f32);
 extern s32 rand_int(s32, s32);
-extern u8 *particle_spawn_glow(void *, void *, s32, s32, f32, s32, s32, f32, s32, s32, s32);
+extern struct Particle *particle_spawn_glow(void *, void *, s32, s32, f32, s32, s32, f32, s32, s32, s32);
 extern void rand_direction(void *, f32, f32);
 extern void particle_spawn_ray(void *, void *, s32, f32);
 
@@ -145,7 +147,7 @@ void arc_burst_spawn_effects(struct Moby *moby) {
     f32 elevation;
     f32 azimuth;
     f32 size;
-    u8 *particle;
+    struct Particle *particle;
 
     pvars = moby->pvar;
     gravity_direction(&moby->position, &unused_out, 1);
@@ -164,9 +166,9 @@ void arc_burst_spawn_effects(struct Moby *moby) {
         particle = particle_spawn_glow(&pos, &vel, colour, 0x08101010, size, rand_int(17, 29), 1, 0.5f, 1, -1, 1);
         if (particle != 0) {
             if (pvars->unk_08 != 0) {
-                particle[2] = particle_texture_lists_daxx[0x16C / 4][0];
+                particle->texture = particle_texture_lists_daxx[0x16C / 4][0];
             } else {
-                particle[2] = particle_texture_lists_daxx[0x16C / 4][1];
+                particle->texture = particle_texture_lists_daxx[0x16C / 4][1];
             }
         }
     }
@@ -350,9 +352,9 @@ void arcs_update(struct Moby *moby) {
         if (arc->owner != moby) {
             continue;
         }
-        ((f32 *)&arc->pos)[0] += rand_range(-0.1f, 0.1f);
-        ((f32 *)&arc->pos)[1] += rand_range(-0.1f, 0.1f);
-        ((f32 *)&arc->pos)[2] += rand_range(-0.1f, 0.1f);
+        ((vu0_v4 *) &arc->pos)->x += rand_range(-0.1f, 0.1f);
+        ((vu0_v4 *) &arc->pos)->y += rand_range(-0.1f, 0.1f);
+        ((vu0_v4 *) &arc->pos)->z += rand_range(-0.1f, 0.1f);
         vec_sub_ba(&to_target, &arc->target, &arc->pos);
         arc->pos = *(vu0_q *)&moby->position;
         vec_add_ba(&arc->target, &arc->pos, &to_target);

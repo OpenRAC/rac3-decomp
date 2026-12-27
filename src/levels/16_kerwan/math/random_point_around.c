@@ -3,6 +3,7 @@
 #include "names/levels/level_16.h"
 #include "names/levels/shared.h"
 #include "pvars/kerwan.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L16_003E8D20 */
 #include "vu0.h"
@@ -30,41 +31,31 @@ void random_point_around(void *out_point, void *center, f32 min_dist, f32 max_di
 
 /* localdecomp:start func_L16_003E8DC0 */
 extern void random_point_around(void *out, void *base, f32 lo, f32 hi);
-extern void *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern void moby_set_state(void *, s32, s32);
 extern f32 beam_burst_steady_width_base;
 extern f32 beam_burst_age_base;
 __asm__(".extern D_L16_001DF638, 4");
 __asm__(".extern D_L16_001DF63C, 4");
 
-typedef struct {
-    u8 pad0[0x10];
-    vu0_v4 pos;
-    u8 pad1[0x10];
-    u8 a;
-    u8 pad2;
-    s16 b;
-    u8 pad3[0x34];
-    u8 *sub;
-} L16Obj;
 
 /* Spawns a burst of light beams (class 0x1D2C): stores the axis, tint, size, texture and beam
    length, then places four points, the first ones fixed near the position and the rest
    scattered, each with its own width and texture offset. Returns the moby or 0. */
 void *beam_burst_spawn(void *position, u8 *offset, f32 *axis, u8 texture, s32 tint, f32 radius, f32 fu, f32 length)
 {
-    L16Obj *burst;
+    struct Moby *burst;
     struct BeamBurstVars *pvars;
     s32 i;
     s32 first_scattered;
 
     burst = moby_spawn(0x1D2C, 0x90);
     if (burst == 0) return 0;
-    pvars = burst->sub;
-    burst->b = 0xFF;
-    burst->a = 0xFF;
+    pvars = burst->pvar;
+    burst->draw_dist = 0xFF;
+    burst->update_dist = 0xFF;
     first_scattered = 1;
-    vec_add_ba(&burst->pos, position, offset);
+    vec_add_ba(&burst->position, position, offset);
     *(vu0_q *)&pvars->axis = *(vu0_q *)axis;
     pvars->unk_6E = 4;
     pvars->tint = tint;
@@ -77,11 +68,11 @@ void *beam_burst_spawn(void *position, u8 *offset, f32 *axis, u8 texture, s32 ti
     for (; i < 4 && i < pvars->unk_6E; i++, axis++, offset += 16) {
         if (i < (s32)(pvars->unk_6E * 0.5f)) {
             if (i == 0) {
-                *(vu0_q *)pvars = *(vu0_q *)&burst->pos;
+                *(vu0_q *)pvars = *(vu0_q *)&burst->position;
             } else {
                 random_point_around(offset, position, 1.5f, radius * 0.8f);
             }
-            ((f32 *)offset)[3] = beam_burst_steady_width_base + rand_range(-0.5f, 3.0f);
+            ((vu0_v4 *) offset)->w = beam_burst_steady_width_base + rand_range(-0.5f, 3.0f);
             *axis = rand_range(-5.0f, 5.0f);
         } else {
             if (first_scattered) {
@@ -94,7 +85,7 @@ void *beam_burst_spawn(void *position, u8 *offset, f32 *axis, u8 texture, s32 ti
                 random_point_around(offset, &pvars->center_70, 0.25f, 0.75f);
             }
             *(vu0_q *)&pvars->center_70 = *(vu0_q *)offset;
-            ((f32 *)offset)[3] = beam_burst_age_base + rand_range(0.0f, 0.3f);
+            ((vu0_v4 *) offset)->w = beam_burst_age_base + rand_range(0.0f, 0.3f);
             *axis = pvars->length * rand_range(0.75f, 0.95f);
         }
     }

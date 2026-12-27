@@ -57,13 +57,13 @@ Things to watch for:
 
 ## Names
 
-Names that agree in both games are the safest. Three names here look wrong next to RAC2 (assumed):
+Names that agree in both games are the safest. Some differ for equal code:
 
-| Here | RAC2 | Why |
+| Here | RAC2 | What it is |
 |---|---|---|
-| `fast_subtract_rotations_cf` (`func_L01_0040E020`) | `fast_dec_byte_timer` | Equal code, and its callers use it as a timer |
-| `func_0038D098`, `func_0038D0B0` | `FastCos`, `FastSin` | Same size and same place in the library |
-| `moby_lights_apply` (`func_003E0B10`) | `shrub_process_render_data` | Equal code; one of the two names is wrong |
+| `timer_tick_byte` (`func_L01_0040E020`) | `fast_dec_byte_timer` | counts a timer of one byte down |
+| `fast_cos`, `fast_sin` (`func_0038D098`, `func_0038D0B0`) | `FastCos`, `FastSin` | cosine and sine by a VU0 program |
+| `shrub_lights_apply` (`func_003E0B10`) | `shrub_process_render_data` | lights the list of visible shrubs |
 
 ## What is different
 

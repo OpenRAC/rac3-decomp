@@ -103,7 +103,7 @@ void hero_fp_gun_place_mp_us(struct MpHero *a) {
     pos.z += fast_sin_us(a->unk_1320) * 0.02f;
     vec4_transform_us(&m->position, &pos, mtx);
     if (hero_camera_option_active_mp_us(a) == 0) {
-        vec_add_ab(&m->position, &m->position, &a->unk_180);
+        vec_add_ab(&m->position, &m->position, &a->carried);
     }
     matrix_from_angles_us(rot, ent + 0x10);
     matrix_multiply_us(m->matrix, mtx, rot);

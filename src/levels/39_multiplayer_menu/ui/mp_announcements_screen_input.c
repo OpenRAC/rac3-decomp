@@ -2,20 +2,12 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "structs/globals_ui.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_0068DC58 */
-typedef struct MpAnnouncementsInputWidgetVtable MpAnnouncementsInputWidgetVtable;
-typedef struct MpAnnouncementsInputWidget {
-    char _p0[0x60];
-    MpAnnouncementsInputWidgetVtable *unk_60;
-} MpAnnouncementsInputWidget;
-struct MpAnnouncementsInputWidgetVtable {
-    char _p0[0xD8];
-    void (*unk_D8)(MpAnnouncementsInputWidget *, f32, f32);
-};
 typedef struct {
     char _p0[0x114];
-    MpAnnouncementsInputWidget *list;
+    struct MpWidget *list;
     char _p118[0x770 - 0x118];
     f32 scroll;
     f32 scroll_range;
@@ -36,7 +28,7 @@ void approach_float(f32 *, f32, f32);
  * `mp_announcements_mark_read`) with the request 0.
  */
 s32 mp_announcements_screen_input(MpAnnouncementsScreen *menu, s32 event) {
-    MpAnnouncementsInputWidget *list;
+    struct MpWidget *list;
 
     mp_announcements_refresh(menu);
     if (event == 5) {
@@ -57,13 +49,13 @@ s32 mp_announcements_screen_input(MpAnnouncementsScreen *menu, s32 event) {
     if (event == 1 || event == 0xE) {
         approach_float(&menu->scroll, 0.0f, 0.03f);
         list = menu->list;
-        list->unk_60->unk_D8(list, 0.0f, menu->scroll);
+        list->vtable->set_text_offset(list, 0.0f, menu->scroll);
         return 1;
     }
     if (event == 2 || event == 0xF) {
         approach_float(&menu->scroll, -menu->scroll_range, 0.03f);
         list = menu->list;
-        list->unk_60->unk_D8(list, 0.0f, menu->scroll);
+        list->vtable->set_text_offset(list, 0.0f, menu->scroll);
         return 1;
     }
     return 0;

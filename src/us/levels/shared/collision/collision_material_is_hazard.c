@@ -51,7 +51,7 @@ void loose_object_update_us(struct Moby *m) {
     case 0:
         pos = &m->position;
         a.q = *(vu0_q *)pos;
-        velocity = (f32 *)((u8 *)p + 0x20);
+        velocity = (f32 *)(p->unk_20);
         m->rotation.z = angle_add_us(m->rotation.z, p->angle);
         vec_add_ab(pos, pos, velocity);
         offset_down_gravity_us(pos, velocity, velocity, loose_object_gravity_scale_us * 0.00027777778f);

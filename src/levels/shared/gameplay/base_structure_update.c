@@ -208,7 +208,7 @@ __asm__(".extern D_L40_002499F4, 16");
 void base_structure_take_hit(struct Moby *moby) {
     struct BaseStructureVars *pvar;
     BaseStructureUpdateGuber *guber;
-    struct Moby *hit;
+    struct MobyHit *hit;
     O_00431EA0 *shooter;
     u8 hostile;
 
@@ -220,10 +220,10 @@ void base_structure_take_hit(struct Moby *moby) {
     if (guber->unk_04 == net_local_uid) {
         return;
     }
-    hit = (struct Moby *)damage_queue_get(moby, 0x10000, 0);
+    hit = damage_queue_get(moby, 0x10000, 0);
     moby_hit_damage(moby, (s32)hit);
-    if (hit != 0 && *(s32 *)&hit->state != 0) {
-        shooter = moby_owner_guber(*(s32 *)&hit->state);
+    if (hit != 0 && hit->attacker != 0) {
+        shooter = moby_owner_guber(hit->attacker);
         hostile = 1;
         if (shooter != 0) {
             hostile = shooter->vt->unk_1C(shooter, pvar->team) ^ 1;

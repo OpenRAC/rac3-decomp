@@ -3,6 +3,7 @@
 #include "names/levels/shared.h"
 #include "vu0.h"
 #include "structs/enemies_types.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L01_003A44C8 */
 extern f32 D_L01_001DE264_3A44C8;
@@ -23,23 +24,23 @@ extern void moby_anim_cut(void *, s32, s32);
 /* Launches a Mecha-Tyhrranoid: places it at position facing yaw, gives it forward and upward
    speed, remembers the launching moby in pvars +0x3B8, starts it small and puts it in state
    0x11. */
-void mecha_tyhrranoid_launch(MechaTyhrranoidLaunchMoby *moby, vu0_v4 *position, s32 launcher, f32 yaw) {
+void mecha_tyhrranoid_launch(struct Moby *moby, vu0_v4 *position, s32 launcher, f32 yaw) {
     vu0_v4 rotation;
     MechaTyhrranoidLaunchPvars *pvars;
 
     qzero(&rotation);
-    pvars = moby->pvars;
+    pvars = moby->pvar;
     rotation.z = yaw;
-    moby->unk_10 = *position;
+    moby->position = *position;
     moby->rotation = rotation;
-    mat3_from_euler_vu0(&moby->unk_C0, &rotation);
-    moby->unk_34 = (moby->unk_34 & 0xFFBE);
-    moby->unk_34 |= moby->unk_24->unk_44 & 0x1000;
-    moby->unk_98 = moby->unk_24->unk_10;
+    mat3_from_euler_vu0(&moby->matrix[0], &rotation);
+    moby->mode_flags = (moby->mode_flags & 0xFFBE);
+    moby->mode_flags |= moby->pclass->mode_flags & 0x1000;
+    moby->collision = moby->pclass->collision;
     pvars->unk_3BC = D_L01_001DE264_3A44C8;
-    moby->f2c = moby->unk_24->unk_24 * pvars->unk_3BC;
+    moby->scale = moby->pclass->scale * pvars->unk_3BC;
     pvars->launcher = launcher;
-    vec_scale(pvars->unk_110, &moby->unk_C0, D_L01_001DE25C_3A44C8 * 0.020000001f);
+    vec_scale(pvars->unk_110, &moby->matrix[0], D_L01_001DE25C_3A44C8 * 0.020000001f);
     pvars->unk_120 = D_L01_001DE25C_3A44C8 * 0.020000001f;
     pvars->unk_118 = D_L01_001DE260_3A44C8 * 0.020000001f;
     pvars->unk_148 = -1;

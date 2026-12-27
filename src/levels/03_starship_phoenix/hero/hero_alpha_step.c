@@ -11,7 +11,8 @@
 
 /* localdecomp:start func_L03_003A2A10 */
 typedef struct {
-    /* 0x0000 */ u8 pad0[0x1200];
+    /* 0x00 */ u8 unk_00[0x50];
+    /* 0x50 */ u8 unk_50[0x11B0];
     /* 0x1200 */ struct Moby *p[3];
     /* 0x120C */ u8 pad1[0x50 - 12];
 } HeroAttachmentSlot;
@@ -35,7 +36,7 @@ void hero_alpha_step(s32 delta) {
     if (*(s8 *)&hero_body->q->opacity < 0) *(s8 *)&hero_body->q->opacity = 0x7F;
     else if ((u8)*(s8 *)&hero_body->q->opacity < 12) *(s8 *)&hero_body->q->opacity = 12;
     slot = &hero_003A2A10;
-    for (i = 0; i < 7; i++, slot = (HeroAttachmentSlot *)((u8 *)slot + 0x50)) {
+    for (i = 0; i < 7; i++, slot = (HeroAttachmentSlot *)(slot->unk_50)) {
         struct Moby *part;
         part = slot->p[0];
         if (part != 0) {

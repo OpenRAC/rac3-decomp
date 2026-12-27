@@ -34,17 +34,13 @@ extern f32 fast_sin_us(f32);
 extern void particle_spawn_fluttering_scrap_us(void *, void *, s32);
 extern void flutter_pieces_spawn_from_moby_us(void *, s32, s32, s32, s32, f32, f32);
 extern void flutter_piece_spawn_us(void *, void *, void *);
-extern u8 *explosion_spawn_us(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
+extern struct Moby *explosion_spawn_us(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                              s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern s32 ball_damage_us(void *, s32, void *, s32, f32);
 extern void damage_info_fill(void *, void *, s32, f32, void *);
 extern void damage_queue(void *, void *);
 extern void duck_list_remove(void *);
 
-typedef struct {
-    /* 0x00 */ u8 pad_00[0xB8];
-    /* 0xB8 */ s32 parent;
-} QwackDuckV4ExplodeSpawn;
 
 /* Blows up a Qwack-O-Ray V4 duck: throws particles and debris, spawns an explosion, damages the
    enemies within 3 units and removes the duck. */
@@ -52,7 +48,7 @@ void qwack_duck_v4_explode_us(struct Moby *m) {
     vu0_v4 v90, va0;
     struct { vu0_v4 v; u8 pad10[8]; u8 b18, b19; u16 h1a; u8 pad1c[4]; s32 w20; } hit;
     s32 i, j, k, l, n;
-    QwackDuckV4ExplodeSpawn *spawn;
+    struct Moby *spawn;
     f32 a, b, angle, speed, dir;
     if (m) moby_play_sound_us(1, 0, m);
     for (i = 0; i < 25 - qwack_duck_v4_count_us; i++) {

@@ -330,7 +330,7 @@
 #define fx_billboard_us func_003D3FA0
 #define fx_ring_fan_us func_003D41E0
 #define tie_proc_us func_003D8218
-#define moby_lights_apply_us func_003DB5C0
+#define shrub_lights_apply_us func_003DB5C0
 #define video_mode_apply_us func_003DBE20
 #define overlay_update_us func_003DCD08
 #define camera_turn_toward_focus_us func_003DE260

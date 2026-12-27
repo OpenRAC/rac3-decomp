@@ -7,6 +7,7 @@
 #include "structs/shared_effects_records.h"
 #include "structs/shared_weapons_records.h"
 #include "structs/effects_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L39_00554120 */
 #include "vu0.h"
@@ -21,8 +22,8 @@ extern f32 rand_range_signed_mp_us(f32, f32);
 extern f32 rand_range_mp_us(f32, f32);
 extern s32 rand_int_mp_us(s32, s32);
 extern s32 rand_below_mp_us(s32);
-extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
-extern u8 *particle_spawn_fire_smoke_us(void *, void *, u32, s32, s32, s32, s32, s32, s32, f32);
+extern struct Particle *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_fire_smoke_us(void *, void *, u32, s32, s32, s32, s32, s32, s32, f32);
 
 
 /*
@@ -65,7 +66,7 @@ void deployable_10a9_trail_mp_us(struct Moby *self, vu0_v4 *a1, vu0_v4 *a2) {
     vec_set_length_us(&step, &step, len / (f32)n);
     for (i = 0; i < n; i++) {
         Deployable10a9TrailMpData *g = particle_texture_table_mp_us;
-        u8 *ee;
+        struct Particle *ee;
 
         life = rand_range_signed_mp_us(1.0f, 3.0f);
         spd = rand_range_mp_us(0.1f, 0.2f) * 0.016666668f;
@@ -84,8 +85,8 @@ void deployable_10a9_trail_mp_us(struct Moby *self, vu0_v4 *a1, vu0_v4 *a2) {
         __asm__("vadd.xyz %0, %1, %2" : "=j"(qa) : "j"(qa), "j"(qb));
         __asm__("sqc2 %1, %0" : "=m"(pos) : "j"(qa));
         if (ee != 0) {
-            ee[2] = *g->unk_5C;
-            ee[3] = size == 0x40 ? 0x48 : 0x44;
+            ee->texture = *g->unk_5C;
+            ee->blend = size == 0x40 ? 0x48 : 0x44;
         }
     }
     if (m->counter >= 0x3C) {

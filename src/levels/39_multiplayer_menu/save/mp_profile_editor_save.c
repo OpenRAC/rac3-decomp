@@ -3,15 +3,14 @@
 #include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/save/mp_profile_editor_save.h"
 #include "structs/multiplayer_menu_records.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006B7CD8 */
-typedef struct ProfileEditorWidgetMethods {
-    /* 0x00 */ u8 pad[0xF0];
-    /* 0xF0 */ void (*close)(void *);
-} ProfileEditorWidgetMethods;
+
+
 typedef struct ProfileEditorWidget {
     /* 0x00 */ u8 pad[0x60];
-    /* 0x60 */ ProfileEditorWidgetMethods *methods;
+    /* 0x60 */ struct MpMenuMethods *vtable;
 } ProfileEditorWidget;
 extern s32 mp_edited_profile_index;
 extern s32 mp_profile_editor_state;
@@ -29,7 +28,7 @@ extern void mp_menu_elements_free(void);
  * Mark the record in use, clear an unused password and request a save with a completion callback.
  */
 void mp_profile_editor_save(ProfileEditorWidget *screen) {
-    ProfileEditorWidgetMethods *methods;
+    struct MpMenuMethods *methods;
     struct MpProfileEditorRecord *record = mp_profile_working_copy + mp_edited_profile_index * 0x1F0;
 
     record->unk_EC = 1;
@@ -41,7 +40,7 @@ void mp_profile_editor_save(ProfileEditorWidget *screen) {
     D_001D82EC_sda = 0;
     /* Mode 0x12 handles storage. Operation 1 saves the profiles. */
     game_mode_push_mp(0x12, 1, 1, 0, 0);
-    methods = screen->methods;
+    methods = screen->vtable;
     D_00241440 = 1;
     methods->close(screen);
     mp_menu_elements_free();

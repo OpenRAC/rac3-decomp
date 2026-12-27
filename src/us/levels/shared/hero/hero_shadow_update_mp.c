@@ -57,19 +57,19 @@ void hero_items_update_mp_us(u8 *s) {
     DECRYPT(0x19E4)
     eq = dec == 0x31;
     if (eq) {
-        ((struct MpHero *)s)->unk_1A10 = 1;
+        ((struct MpHero *)s)->fall_fade_pending = 1;
     } else {
         DECRYPT(0x19E4)
         eq = dec == 0x8F;
         if (eq) {
-            ((struct MpHero *)s)->unk_1A10 = 1;
+            ((struct MpHero *)s)->fall_fade_pending = 1;
         } else {
             DECRYPT(0x19E6)
             eq = dec == 3;
             if (eq) {
-                ((struct MpHero *)s)->unk_1A10 = 1;
+                ((struct MpHero *)s)->fall_fade_pending = 1;
             } else {
-                ((struct MpHero *)s)->unk_1A10 = 0;
+                ((struct MpHero *)s)->fall_fade_pending = 0;
             }
         }
     }

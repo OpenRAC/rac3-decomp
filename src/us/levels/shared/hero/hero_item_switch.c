@@ -33,7 +33,7 @@ extern s32 skin_get_us(void);
 extern s32 hero_can_enable_item_30(void);
 extern void hero_item_layer_trigger_us(s32 a0);
 extern s32 rand_int_us();
-extern s32 fast_subtract_rotations_cf(void *);
+extern s32 timer_tick_byte(void *);
 extern s32 gadget_is_ready_us(s32);
 extern void gadget_prefetch_us(s32);
 extern void shield_charger_fire_us(s32);
@@ -343,7 +343,7 @@ void hero_item_switch_us(s32 slot)
         if (((HS_4EC600 *)(((u8 *)&hero_us) + slot * 0x50))->b1C == 1 && ((HS_4EC600 *)(((u8 *)&hero_us) + slot * 0x50))->b19 == 0) {
             ((HS_4EC600 *)(((u8 *)&hero_us) + slot * 0x50))->b19 = ((HS_4EC600 *)(((u8 *)&hero_us) + slot * 0x50))->b1D;
         }
-        if (fast_subtract_rotations_cf(&((HS_4EC600 *)(((u8 *)&hero_us) + slot * 0x50))->b19) == 0) {
+        if (timer_tick_byte(&((HS_4EC600 *)(((u8 *)&hero_us) + slot * 0x50))->b19) == 0) {
             changed = 0;
         }
         /* A gadget waits until its class has streamed in */

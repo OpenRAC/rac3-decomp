@@ -44,7 +44,7 @@ s32 image_loader_request(struct ImageLoaderRequestRecord2 *loader, s32 index)
         if (front_disc_read_state[0] == 0)
         {
           new_var = 8;
- do { entry = (index * new_var) + table; if ((*((s32 *) (((u8 *) entry) + 4))) > 0) { new_var2 = (u8 *) loader; *((s32 *) (new_var2 + 0x1C)) = index; ((s32 (*)(s32, s32, s32, s32))disc_read_start)(buffer, (*((s32 *) (((u8 *) entry) + 0))) + (loader->unk_18), *((s32 *) (((u8 *) entry) + 4)), 0); accepted = 1; loader->state = 4; } } while (0);
+ do { entry = (index * new_var) + table; if ((((struct ImageTableEntry2 *) entry)->size) > 0) { new_var2 = (u8 *) loader; ((struct ImageLoaderRequestRecord2 *) new_var2)->unk_1C = index; ((s32 (*)(s32, s32, s32, s32))disc_read_start)(buffer, (((struct ImageTableEntry2 *) entry)->offset) + (loader->unk_18), ((struct ImageTableEntry2 *) entry)->size, 0); accepted = 1; loader->state = 4; } } while (0);
         }
         else
         {

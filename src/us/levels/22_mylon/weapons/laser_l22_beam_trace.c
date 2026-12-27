@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_22.h"
 #include "names/us/levels/shared.h"
@@ -55,7 +56,7 @@ extern s32 coll_line_us(void *, void *, s32, void *, void *);
 extern f32 vec_distance_squared(void *, void *);
 extern f32 shield_charger_points_get_alt(void);
 extern s32 moby_is_class_500_to_540_us(void *);
-extern LaserMobyDamageRecord *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern s32 class_sound_play(s32, s32, void *, s32);
 extern s32 laser_redirect_ready(void *, void *, s32);
 extern void refractor_power_beam_us(void *, f32);
@@ -77,7 +78,7 @@ void laser_l22_beam_trace_us(struct Moby *obj, LaserL22BeamTraceLaserEmitterVars
     s32 cnt, want, res, dflag, d4;
     s32 col;
     struct Moby *hp, *o2;
-    LaserMobyDamageRecord *r2;
+    struct DamageRecord *r2;
     struct LaserL22BeamTraceB68 *b68;
     u8 *u2;
     s32 i2, f2;
@@ -334,7 +335,7 @@ void laser_l22_beam_trace_us(struct Moby *obj, LaserL22BeamTraceLaserEmitterVars
             if (r2 == 0) {
                 if (D_L22_001E9840_00351208.tgt == inf->unk_08 && D_L22_001DF8C0_00351208 - inf->unk_0C < 60) continue;
             } else {
-                if (r2->unk_18 == obj && r2->unk_1C < 0x3B) continue;
+                if (r2->attacker == obj && r2->unk_1C < 0x3B) continue;
             }
         }
         inf->unk_08 = D_L22_001E9840_00351208.tgt;

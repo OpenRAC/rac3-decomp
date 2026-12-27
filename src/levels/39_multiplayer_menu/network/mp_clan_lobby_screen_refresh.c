@@ -8,6 +8,7 @@
 #include "structs/globals_network.h"
 #include "structs/globals_ui.h"
 #include "structs/network_types.h"
+#include "structs/mp_widgets.h"
 
 extern struct MpLobbyContext *mp_lobby_context;
 
@@ -89,24 +90,14 @@ void mp_clan_lobby_screen_refresh(MpClanLobbyHeaderScreen *menu) {
 /* localdecomp:end func_L39_00697E10 */
 
 /* localdecomp:start func_L39_006980F8 */
-typedef struct MpClanDetailsWidget MpClanDetailsWidget;
-typedef struct {
-    char pad[0x8C];
-    s32 (*unk_8C)(MpClanDetailsWidget *);
-    char pad90[0xB4 - 0x90];
-    void (*unk_B4)(MpClanDetailsWidget *);
-    void (*unk_B8)(MpClanDetailsWidget *, s32);
-} MpClanDetailsWidgetVtbl;
-struct MpClanDetailsWidget {
-    char pad[0x60];
-    MpClanDetailsWidgetVtbl *unk_60;
-};
+
+
 typedef struct {
     char pad[0x114];
-    MpClanDetailsWidget *unk_114;
+    struct MpWidget *unk_114;
     char pad118[4];
-    MpClanDetailsWidget *unk_11C;
-    MpClanDetailsWidget *unk_120;
+    struct MpWidget *unk_11C;
+    struct MpWidget *unk_120;
     char pad124[0x290 - 0x124];
     s32 focus;
     char pad294[0x2B4 - 0x294];
@@ -153,15 +144,15 @@ void mp_clan_lobby_screen_update_member_details(MpClanDetailsScreen *menu)
     u8 rank_text[16];
     u8 settings[0x1E0];
 
-    if (menu->focus == 1 && menu->unk_114->unk_60->unk_8C(menu->unk_114) >= 0) {
-        menu->member_id = menu->unk_2B4[menu->unk_114->unk_60->unk_8C(menu->unk_114)];
+    if (menu->focus == 1 && menu->unk_114->vtable->get_cursor(menu->unk_114) >= 0) {
+        menu->member_id = menu->unk_2B4[menu->unk_114->vtable->get_cursor(menu->unk_114)];
     }
     if (lobby->clan->unk_3BC != 0) {
         return;
     }
     if (menu->member_id < 0) {
-        menu->unk_11C->unk_60->unk_B4(menu->unk_11C);
-        menu->unk_120->unk_60->unk_B4(menu->unk_120);
+        menu->unk_11C->vtable->clear_text(menu->unk_11C);
+        menu->unk_120->vtable->clear_text(menu->unk_120);
         return;
     }
     if (menu->member_id == menu->shown_member_id) {
@@ -186,19 +177,19 @@ void mp_clan_lobby_screen_update_member_details(MpClanDetailsScreen *menu)
         rank = mp_ladder_get_position(lobby->ladder, menu->member_id, 1, 0);
         if (rank != 0) {
             mp_sprintf(rank_text, mp_clan_member_level_format, rank->unk_1C);
-            menu->unk_120->unk_60->unk_B8(menu->unk_120, (s32)rank_text);
+            menu->unk_120->vtable->set_text(menu->unk_120, (s32)rank_text);
         } else {
-            menu->unk_120->unk_60->unk_B4(menu->unk_120);
+            menu->unk_120->vtable->clear_text(menu->unk_120);
         }
     }
     if (mp_lobby_context->account->unk_00 == menu->member_id) {
-        menu->unk_11C->unk_60->unk_B8(menu->unk_11C, text_get(0xFAE));
+        menu->unk_11C->vtable->set_text(menu->unk_11C, text_get(0xFAE));
     } else if (member_status == 0) {
-        menu->unk_11C->unk_60->unk_B8(menu->unk_11C, text_get(0xFAD));
+        menu->unk_11C->vtable->set_text(menu->unk_11C, text_get(0xFAD));
     } else if (member_status == 1) {
-        menu->unk_11C->unk_60->unk_B8(menu->unk_11C, text_get(0xF76));
+        menu->unk_11C->vtable->set_text(menu->unk_11C, text_get(0xF76));
     } else if (member_status == 2) {
-        menu->unk_11C->unk_60->unk_B8(menu->unk_11C, text_get(0xFAF));
+        menu->unk_11C->vtable->set_text(menu->unk_11C, text_get(0xFAF));
     } else if (member_status == 3) {
         ok = 1;
         if (world_id >= 0) {
@@ -213,9 +204,9 @@ void mp_clan_lobby_screen_update_member_details(MpClanDetailsScreen *menu)
             }
         }
         if (ok) {
-            menu->unk_11C->unk_60->unk_B8(menu->unk_11C, text_get(0xFB0));
+            menu->unk_11C->vtable->set_text(menu->unk_11C, text_get(0xFB0));
         } else {
-            menu->unk_11C->unk_60->unk_B8(menu->unk_11C, text_get(0xFB1));
+            menu->unk_11C->vtable->set_text(menu->unk_11C, text_get(0xFB1));
         }
     }
 }
@@ -535,7 +526,7 @@ struct MpMessageBoxRecord *mp_message_box_screen_init(struct MpMessageBoxRecord 
     y = D_001DC9A8_sda;
     w = D_001DC9AC_sda - 0.02f;
     h = D_001DC9B0_sda - 0.02f;
-    screen->unk_2A4 = (u8 *)screen + 0x2B8;
+    screen->unk_2A4 = screen->unk_2B8;
     screen->unk_60 = mp_message_box_screen_vtable;
 
     item_00698C28(&message_text, (s32)mp_message_box_initial_text, x, y, w, h);

@@ -139,8 +139,8 @@ static __inline__ void D_init_00699838(D_00699838 *t) {
 struct MpCreateScreen *mp_create_init_us(struct MpCreateScreen *self) {
     ((void (*)(void *))mp_menu_init)(self);
     self->unk_60 = mp_create_methods_us;
-    mp_game_settings_create((u8 *)self + 0x384);
-    self->unk_2A4 = (u8 *)self + 0x62C;
+    mp_game_settings_create(self->unk_384);
+    self->unk_2A4 = self->unk_62C;
     {
         s32 a[10] = { text_get_us(0xBB1), text_get_us(0xBB2), text_get_us(0xDA), text_get_us(0xBB4), text_get_us(0xD8), text_get_us(0xD4), text_get_us(0x18C4), text_get_us(0x18C5), text_get_us(0x18C6), text_get_us(0x18C7) };
         s32 b[3] = { text_get_us(0x1024), text_get_us(0x10E2), text_get_us(0x1026) };

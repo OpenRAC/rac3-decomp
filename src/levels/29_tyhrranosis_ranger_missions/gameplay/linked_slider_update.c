@@ -178,8 +178,8 @@ typedef struct {
 /* Copies a settings moby's values into a sliding moby's pvars: track length (a negative value
    reverses the direction, -1 leaves it alone), acceleration (default 0.01), top speed (default
    1.75) and the driver moby's index. */
-void linked_slider_configure(S_3930_O *moby, S_3930_O *settings) {
-    S_3930_D *pvars = moby->pvars;
+void linked_slider_configure(struct Moby *moby, S_3930_O *settings) {
+    S_3930_D *pvars = moby->pvar;
     S_3930_S *params = settings->pvars;
     pvars->unk_80 = 0;
     if (params->length != -1.0f) {

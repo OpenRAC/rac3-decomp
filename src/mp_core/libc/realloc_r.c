@@ -61,7 +61,7 @@ void *realloc_r(void *context, void *memory, u32 bytes)
                     ((HeapChunk *)((char *)&mp_heap_bins[2] - 8))->nextFree->size = (size - required) | 1;
                     oldChunk->size = (oldChunk->size & 1) | required;
                     heap_unlock(context);
-                    return (char *)oldChunk + 8;
+                    return &oldChunk->nextFree;
                 }
             } else if ((long)(nextSize + size) >= (long)required) {
                 before = next->previousFree;
@@ -89,7 +89,7 @@ void *realloc_r(void *context, void *memory, u32 bytes)
                         before->nextFree = after;
                         chunk = previous;
                         size += previousSize + nextSize;
-                        replacement = (char *)chunk + 8;
+                        replacement = &chunk->nextFree;
                         do {
                             u32 copyBytes = (oldSize - 4);
                             if (copyBytes <= 9 * sizeof(copyBytes)) {
@@ -130,7 +130,7 @@ void *realloc_r(void *context, void *memory, u32 bytes)
                     before->nextFree = after;
                     chunk = previous;
                     size += nextSize + previousSize;
-                    replacement = (char *)chunk + 8;
+                    replacement = &chunk->nextFree;
                     do {
                         u32 copyBytes = (oldSize - 4);
                         if (copyBytes <= 9 * sizeof(copyBytes)) {
@@ -165,7 +165,7 @@ void *realloc_r(void *context, void *memory, u32 bytes)
                 before->nextFree = after;
                 chunk = previous;
                 size += previousSize;
-                replacement = (char *)chunk + 8;
+                replacement = &chunk->nextFree;
                 do {
                     u32 copyBytes = (oldSize - 4);
                     if (copyBytes <= 9 * sizeof(copyBytes)) {
@@ -243,13 +243,13 @@ split:
         chunk->size = (chunk->size & 1) | required;
         tail->size = tailSize | 1;
         ((HeapChunk *)((char *)tail + tailSize))->size |= 1;
-        free_r(context, (char *)tail + 8);
+        free_r(context, &tail->nextFree);
     } else {
         chunk->size = (chunk->size & 1) | size;
         ((HeapChunk *)((char *)chunk + size))->size |= 1;
     }
 
     heap_unlock(context);
-    return (char *)chunk + 8;
+    return &chunk->nextFree;
 }
 /* localdecomp:end realloc_r */

@@ -38,7 +38,7 @@ extern u8 D_0016C580[];
 void hero_gear_invalidate(void)
 {
   u8 *base;
- do { base = D_0016C580; D_001D4B60[0] = -1; *((s32 *) (base + 0x18)) = -1; wrench_current_look[0] = -1; clank_texture_state[0] = -1; } while (0);
-  *((s32 *) (base + 0x30)) = -1;
+ do { base = D_0016C580; D_001D4B60[0] = -1; ((struct MpTransitionState *) base)->first_slot = -1; wrench_current_look[0] = -1; clank_texture_state[0] = -1; } while (0);
+  ((struct MpTransitionState *) base)->second_slot = -1;
 }
 /* localdecomp:end func_0039F2B8 */

@@ -60,7 +60,7 @@ extern s32 timer_tick_us(void *);
 /* Steps a projectile moby: eases its scale, turns it toward its target with angle steps, moves it
  * along a direction vector, tests the path with coll_line and, on a hit, bounces the effect via
  * `explosion_spawn_lod_mp` and removes itself, or removes itself when its timer ends. */
-void homing_l39_projectile_update_us(HomingShotMoby *o) {
+void homing_l39_projectile_update_us(struct Moby *o) {
     VehicleShotUpdateVars *m;
     vu0_q ray[2];
     vu0_v4 v;
@@ -79,13 +79,13 @@ void homing_l39_projectile_update_us(HomingShotMoby *o) {
     if (o == 0 || (m = o->pvar) == 0) {
         return;
     }
-    o->scale += (o->pclass->unk_24 - o->scale) * 0.05f;
+    o->scale += (o->pclass->scale - o->scale) * 0.05f;
     m->length += (1.0f - m->length) * 0.1f;
     draw_callback_add(vehicle_shot_l18_draw_glow, o);
-    vec_sub_ba(&v, &m->unk_10, &o->pos);
-    o->unk_F8 = angle_spring_step(o->unk_F8, fast_atan2_us(v.x, v.y),
+    vec_sub_ba(&v, &m->unk_10, &o->position);
+    o->rotation.z = angle_spring_step(o->rotation.z, fast_atan2_us(v.x, v.y),
                                homing_l39_turn_accel_us, homing_l39_turn_damping_us, D_L39_0024AB90_00528C08, &m->unk_3C);
-    o->unk_F4 = angle_spring_step(o->unk_F4, -fast_atan2_us(vec_length_xy_us(&v), v.z),
+    o->rotation.y = angle_spring_step(o->rotation.y, -fast_atan2_us(vec_length_xy_us(&v), v.z),
                                homing_l39_turn_accel_us, homing_l39_turn_damping_us, D_L39_0024AB90_00528C08, &m->unk_40);
     vec_sub_ab(&v, &m->unk_10, &m->pos);
     if (vec_length_us(&v) < 6.0f) {
@@ -93,15 +93,15 @@ void homing_l39_projectile_update_us(HomingShotMoby *o) {
     } else {
         m->unk_44 += 0.1f;
     }
-    dir_from_angles_us(&ray[1], m->length, o->unk_F8, -o->unk_F4);
+    dir_from_angles_us(&ray[1], m->length, o->rotation.z, -o->rotation.y);
     if (o->in_view != 0 && (*D_001D5A10_sda_00528C08 < 3 || (frame_count_mp_us & 1))) {
         projectile_trail_ember_us(o, &ray[1]);
     }
-    pos = &o->pos;
-    ray[0] = o->pos;
+    pos = &o->position;
+    ray[0] = *(vu0_q *)&o->position;
     vec_add_ab(&m->pos, &m->pos, &ray[1]);
-    o->pos = m->pos;
-    if (((f32 *)&o->pos)[0] < 0.0f || ((f32 *)&o->pos)[1] < 0.0f || ((f32 *)&o->pos)[2] < 0.0f) {
+    *(vu0_q *)&o->position = m->pos;
+    if (((vu0_v4 *) &o->position)->x < 0.0f || ((vu0_v4 *) &o->position)->y < 0.0f || ((vu0_v4 *) &o->position)->z < 0.0f) {
         moby_remove_us(o);
         return;
     }
@@ -111,8 +111,8 @@ void homing_l39_projectile_update_us(HomingShotMoby *o) {
     s.unk_20 = 1;
     s.unk_00 = ray[1];
     set_vector_length_xy_us(&s, &s, 1.0f);
-    ((f32 *)&s.unk_00)[2] = 1.0f;
-    ((f32 *)&s.unk_00)[3] = 5627.9248f;
+    ((vu0_v4 *) &s.unk_00)->z = 1.0f;
+    ((vu0_v4 *) &s.unk_00)->w = 5627.9248f;
     s.unk_18 = 3;
     s.unk_19 = 3;
     s.oclass = o->oclass;
@@ -129,8 +129,8 @@ void homing_l39_projectile_update_us(HomingShotMoby *o) {
         t = coll_result_mp_us.moby;
         if ((t != 0 && t != m->moby && t->oclass != 0x15A5) || coll_result_mp_us.count > 0) {
             src = &*(vu0_q *)&coll_result_mp_us.pos;
-            o->pos = *src;
-            dir_from_angles_us(&ray[1], m->length, o->unk_F8, -o->unk_F4);
+            *(vu0_q *)&o->position = *src;
+            dir_from_angles_us(&ray[1], m->length, o->rotation.z, -o->rotation.y);
             pw = &w;
             vec_reflect((f32 *)pw, (f32 *)&ray[1], (f32 *)&*(vu0_q *)&coll_result_mp_us.normal);
             vec_set_length_us(pw, pw, 0.0333333351f);

@@ -187,16 +187,6 @@ struct ArenaChallengeRecord {
     /* 0xE0 */ s32 unk_E0;
 };
 
-/* Used by arena_enemy_activate. */
-struct ArenaEnemyActivateDamage {
-    /* 0x00 */ u8 unk_00[0xe];
-    /* 0x0E */ u8 unk_0E;
-    /* 0x0F */ u8 unk_0F[0x1f];
-    /* 0x2E */ u8 unk_2E;
-    /* 0x2F */ u8 unk_2F;
-    /* 0x30 */ u8 unk_30;
-};
-
 /* Used by arena_enemy_retarget and arena_enemy_targeting_update. */
 struct ArenaEnemyRecord {
     /* 0x00 */ struct Moby *controller;
@@ -233,20 +223,6 @@ struct ArenaGroupSpreadRecord {
     /* 0x1C */ u8 unk_1C;
 };
 
-/* Used by arena_hover_enemy_common. */
-struct ArenaHoverEnemyHit {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 unk_10;
-};
-
-/* Used by arena_hover_enemy_common_update. */
-struct ArenaHoverEnemyHit2 {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ f32 push_x;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ f32 unk_18;
-};
-
 /* Used by arena_hover_enemy_init. */
 struct ArenaHoverEnemyHealthBlock {
     /* 0x00 */ u8 unk_00[4];
@@ -262,26 +238,6 @@ struct ArenaHoverEnemyHealthBlock {
     /* 0x28 */ u8 unk_28;
     /* 0x29 */ u8 unk_29[1];
     /* 0x2A */ u8 unk_2A;
-};
-
-/* Used by arena_l07_enemy_activate. */
-struct ArenaEnemyActivateDamageRecord {
-    /* 0x00 */ u8 unk_00[0xe];
-    /* 0x0E */ u8 unk_0E;
-    /* 0x0F */ u8 unk_0F[0x1f];
-    /* 0x2E */ u8 unk_2E;
-    /* 0x2F */ u8 unk_2F;
-    /* 0x30 */ u8 unk_30;
-};
-
-/* Used by arena_l07_enemy_deactivate. */
-struct ArenaEnemyDeactivateColorPulse {
-    /* 0x00 */ u8 unk_00[7];
-    /* 0x07 */ u8 unk_07;
-    /* 0x08 */ u8 unk_08;
-    /* 0x09 */ u8 unk_09;
-    /* 0x0A */ u8 unk_0A[0x2e];
-    /* 0x38 */ s16 unk_38;
 };
 
 /* Used by arena_l07_hover_enemy_init. */
@@ -534,18 +490,6 @@ struct EnemyHatchDoor {
     /* 0xF8 */ f32 unk_F8;
 };
 
-/* Used by enemy_hatch_init. */
-struct EnemyHatchLinkedMoby {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 position;
-    /* 0x20 */ u8 unk_20[0x10];
-    /* 0x30 */ u8 update_dist;
-    /* 0x31 */ u8 unk_31[1];
-    /* 0x32 */ u16 draw_dist;
-    /* 0x34 */ u8 unk_34[0xbc];
-    /* 0xF0 */ vu0_v4 rotation;
-};
-
 /* Used by enemy_hatch_place_member. */
 struct EnemyHatchPlaceGroupBlock {
     /* 0x00 */ u8 unk_00[4];
@@ -571,21 +515,6 @@ struct EnemyHatchVars2 {
     /* 0x2C */ f32 unk_2C;
     /* 0x30 */ u8 unk_30[0xc];
     /* 0x3C */ u8 unk_3C;
-};
-
-/* Used by enemy_l07_spawner_init. */
-struct EnemySpawnerAttached {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 joint_position;
-    /* 0x20 */ u8 unk_20[0x10];
-    /* 0x30 */ u8 update_dist;
-    /* 0x31 */ u8 unk_31;
-    /* 0x32 */ u16 draw_dist;
-    /* 0x34 */ u16 unk_34;
-    /* 0x36 */ u8 unk_36[2];
-    /* 0x38 */ long light;
-    /* 0x40 */ u8 unk_40[0xb8];
-    /* 0xF8 */ f32 rotation_z;
 };
 
 /* Used by enemy_spawner_release. */
@@ -811,23 +740,6 @@ struct RopeStraightenRecord {
     /* 0x090 */ u8 unk_90[0x80];
     /* 0x110 */ void *unk_110;
     /* 0x114 */ void *unk_114;
-};
-
-/* Used by shock_trap_init. */
-struct ShockTrapChild {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 position;
-    /* 0x20 */ u8 unk_20[4];
-    /* 0x24 */ void *model;
-    /* 0x28 */ u8 unk_28[4];
-    /* 0x2C */ f32 unk_2C;
-    /* 0x30 */ u8 update_dist;
-    /* 0x31 */ u8 unk_31;
-    /* 0x32 */ u16 draw_dist;
-    /* 0x34 */ u8 unk_34[4];
-    /* 0x38 */ long light;
-    /* 0x40 */ u8 unk_40[0xb0];
-    /* 0xF0 */ vu0_v4 rotation;
 };
 
 /* Used by textured_quad_init_annihilation. */

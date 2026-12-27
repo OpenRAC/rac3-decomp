@@ -24,7 +24,7 @@ __asm__(".extern D_L01_001D67B0_003D2480, 16");
 /* Turns an enemy into a duck: spawns class 0x1BC3 at its place, sets up the duck's walker and
    timers, registers it in the duck list, gives the kill credit and removes the enemy. Returns the
    duck, or 0 when no moby is free. */
-u8 *qwack_duck_spawn_us(struct QwackDuckEnemy *src) {
+u8 *qwack_duck_spawn_us(struct Moby *src) {
     extern u8 *moby_spawn_us(s32,s32);
     extern f32 rand_range_us(f32,f32);
     extern s32 rand_int_us(s32,s32);
@@ -54,22 +54,22 @@ u8 *qwack_duck_spawn_us(struct QwackDuckEnemy *src) {
         m->anim_speed=rand_range_us(0.85f,1.15f);
         m->scale=((struct QwackDuckSpawnRecord *)m->pclass)->unk_24*0.9f;
         m->mode_flags|=0x20;
-        *(vu0_q *)&m->position=*(vu0_q *)&src->rotation;
+        *(vu0_q *)&m->position=*(vu0_q *)&src->position;
         if(D_L01_001D6740_003D2480 || D_L01_001D673C_003D2480) {
-            mat4_from_mat3_us(work.matrix,src->unk_C0);
+            mat4_from_mat3_us(work.matrix,&src->matrix[0]);
             matrix_to_angles_us(work.matrix,(u8 *)m+0xF0);
         } else if(collision_hit_material_us()==2 || hero_us.gravity_boots_on) {
             u8 *rot=(u8 *)m+0xF0;
-            work.row[0]=src->unk_E0;
+            work.row[0]=src->matrix[2];
             vec_set_length_us(&work.row[0],&work.row[0],-1.0f);
-            vec_sub_ba(&work.row[1],&D_L01_001E2A40_003D2480,&src->rotation);
+            vec_sub_ba(&work.row[1],&D_L01_001E2A40_003D2480,&src->position);
             vec_set_length_us(&work.row[1],&work.row[1],1.0f);
             vec3_cross_us(&work.row[1],&work.row[1],&work.row[0]);
             vec3_cross_us(&work.row[2],&work.row[1],&work.row[0]);
             m->matrix[0]=work.row[2];
             m->matrix[1]=work.row[1];
             m->matrix[2]=work.row[0];
-            m->rotation=src->rotation;
+            m->rotation=src->position;
             mat4_from_mat3_us(matrix2,(u8 *)m+0xC0);
             matrix_to_angles_us(matrix2,rot);
         } else {
@@ -108,7 +108,7 @@ u8 *qwack_duck_spawn_us(struct QwackDuckEnemy *src) {
         p->unk_170=-1;
         link=moby_damage_record_us(src);
         if(link)link[0x17]=143;
-        if(level_current_us==5 && src->unk_AA==0x19DB) {
+        if(level_current_us==5 && src->oclass==0x19DB) {
             s32 n=D_L01_001D67B0_003D2480+1;
             D_L01_001D67B0_003D2480=n;
             if(n>=15)skill_point_award(7);

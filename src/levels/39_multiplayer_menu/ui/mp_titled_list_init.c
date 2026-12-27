@@ -79,7 +79,7 @@ struct MpTitledListScreen *mp_titled_list_init(struct MpTitledListScreen *screen
     y = D_001DE234_sda + (D_001DE23C_sda - D_001DE240_sda) * -3.0f / 7.0f;
     width = D_001DE238_sda - (D_001DE240_sda + D_001DE240_sda);
     screen->unk_60 = mp_titled_list_methods;
-    screen->unk_2A4 = (u8 *)screen + 0x6B8;
+    screen->unk_2A4 = screen->unk_6B8;
     screen->unk_6A8 = 0;
     screen->unk_6AC = 0;
     screen->unk_6B0 = 0;

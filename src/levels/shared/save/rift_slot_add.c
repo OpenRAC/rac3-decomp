@@ -82,7 +82,7 @@ LINKER_REMNANT("asm/levels", func_L01_00377A08);
 /* localdecomp:start func_L01_00377A10 */
 
 
-extern u8 *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern f32 rand_angle(void);
 extern void vec_set_length(f32, void *, void *);
 extern s32 projectile_curve_acquire(void *, f32, f32, f32, s32);
@@ -94,16 +94,16 @@ extern struct Hero hero; /* the hero, as rift_spawn above declares it */
 
 /* Make the shield (class 0x186D) as it leaves the glove. */
 HoloShieldMoby *holo_shield_spawn(void *owner, vu0_q *pos, vu0_q *dir, f32 size) {
-    HoloShieldMoby *shield = (HoloShieldMoby *)moby_spawn(0x186D, 0x900);
+    struct Moby *shield = moby_spawn(0x186D, 0x900);
     HoloShieldSpawnVars *vars;
     vu0_q *up_row;
 
     if (shield != 0) {
-        shield->unk_20 = 0;
-        shield->unk_32 = 0xFF;
-        shield->unk_30 = 0xFF;
-        vars = shield->state;
-        shield->pos = *pos;
+        shield->state = 0;
+        shield->draw_dist = 0xFF;
+        shield->update_dist = 0xFF;
+        vars = shield->pvar;
+        *(vu0_q *)&shield->position = *pos;
         vars->dir_pos = *dir;
         vars->angle = rand_angle();
         vars->unk_28 = -1;
@@ -125,19 +125,19 @@ HoloShieldMoby *holo_shield_spawn(void *owner, vu0_q *pos, vu0_q *dir, f32 size)
         vars->unk_20 = 0x25;
         vars->unk_64 = 150;
         vars->unk_24 = 0;
-        up_row = &shield->rows[2];
-        shield->scale = shield->cls->scale * 3.25f;
-        shield->alpha = 0x14;
-        shield->flags |= 0x100;
-        shield->rows[3] = *(vu0_q *)&hero.body_moby->rotation;
-        shield->rows[0] = *(vu0_q *)&hero.body_moby->matrix[0];
-        shield->rows[1] = *(vu0_q *)&hero.body_moby->matrix[1];
-        shield->rows[2] = *(vu0_q *)&hero.body_moby->matrix[2];
-        vec_set_length(vars->width, &shield->rows[1], &shield->rows[1]);
+        up_row = &shield->matrix[2];
+        shield->scale = ((HoloShieldMobyClass *)shield->pclass)->scale * 3.25f;
+        shield->opacity = 0x14;
+        shield->mode_flags |= 0x100;
+        *(vu0_q *)&shield->rotation = *(vu0_q *)&hero.body_moby->rotation;
+        *(vu0_q *)&shield->matrix[0] = *(vu0_q *)&hero.body_moby->matrix[0];
+        *(vu0_q *)&shield->matrix[1] = *(vu0_q *)&hero.body_moby->matrix[1];
+        *(vu0_q *)&shield->matrix[2] = *(vu0_q *)&hero.body_moby->matrix[2];
+        vec_set_length(vars->width, &shield->matrix[1], &shield->matrix[1]);
         vec_set_length(vars->height, up_row, up_row);
         vars->curve = projectile_curve_acquire(shield, 1.0f, 1.0f, 1.0f, 0);
-        shield->unk_98 = 0;
-        shield->flags |= 4;
+        shield->collision = 0;
+        shield->mode_flags |= 4;
     }
     return shield;
 }

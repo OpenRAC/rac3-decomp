@@ -71,9 +71,9 @@ void scenery_color_pulse_update_us(struct Moby *obj) {
         }
         p->angle2 = angle_wrap_us(p->angle2 * 0.017453292f);
         p->angle = p->angle * 0.017453292f * 0.0166666675f;
-        p->selected_14 = (p->class_slot << 16) | (p->group_21 << 8) | p->unk_20;
-        p->selected_18 = (p->unk_25 << 16) | (p->unk_24 << 8) | p->opacity;
-        if (p->pvar) obj->update_dist = *(u8 *)&p->pvar;
+        p->selected_14 = (p->blue << 16) | (p->green << 8) | p->red;
+        p->selected_18 = (p->blue2 << 16) | (p->green2 << 8) | p->red2;
+        if (p->update_dist) obj->update_dist = *(u8 *)&p->update_dist;
         else obj->update_dist = 255;
         if (p->unk_1C) {
             if (p->direction.w == 0.0f) obj->state = 1;
@@ -82,7 +82,7 @@ void scenery_color_pulse_update_us(struct Moby *obj) {
         }
         p->unk_30 = (p->unk_29 << 24) | (p->unk_28 << 16) | (p->unk_27 << 8) | p->unk_26;
         p->unk_34 = (p->unk_2D << 24) | (p->unk_2C << 16) | (p->unk_2B << 8) | p->unk_2A;
-        if (p->unk_40 == 0.0f && p->anim_time == 0.0f && p->anim_speed == 0.0f) {
+        if (p->unk_40 == 0.0f && p->unk_44 == 0.0f && p->unk_48 == 0.0f) {
             p->unk_6C = 1;
         }
         draw_callback_add(scenery_glows_draw, obj);
@@ -93,7 +93,7 @@ void scenery_color_pulse_update_us(struct Moby *obj) {
         s32 old, red, green, blue;
         PulseTieBounds *target;
         f32 phase;
-        if ((s32)(void *)(void *)p->update != -1 && !point_in_cuboid_us(&D_L01_001E2A40_00319AA8, (s32)(void *)(void *)p->update, 0)) break;
+        if ((s32)(void *)(void *)p->cuboid_index != -1 && !point_in_cuboid_us(&D_L01_001E2A40_00319AA8, (s32)(void *)(void *)p->cuboid_index, 0)) break;
         phase = angle_add_us(p->phase, p->angle);
         p->phase = phase;
         old = p->color;
@@ -123,7 +123,7 @@ void scenery_color_pulse_update_us(struct Moby *obj) {
         struct TieInstances *source;
         u16 index;
         f32 angle, blend;
-        if ((s32)(void *)(void *)p->update != -1 && !point_in_cuboid_us(&D_L01_001E2A40_00319AA8, (s32)(void *)(void *)p->update, 0)) break;
+        if ((s32)(void *)(void *)p->cuboid_index != -1 && !point_in_cuboid_us(&D_L01_001E2A40_00319AA8, (s32)(void *)(void *)p->cuboid_index, 0)) break;
         direction = p->direction;
         vec_set_length_us(&direction.x, &direction.x, 1.0f / direction.w);
         angle = angle_add_us(p->phase, p->angle);
@@ -161,7 +161,7 @@ void scenery_color_pulse_update_us(struct Moby *obj) {
         }
     }
     case 3:
-        if ((s32)(void *)(void *)p->update != -1 && !point_in_cuboid_us(&D_L01_001E2A40_00319AA8, (s32)(void *)(void *)p->update, 0)) break;
+        if ((s32)(void *)(void *)p->cuboid_index != -1 && !point_in_cuboid_us(&D_L01_001E2A40_00319AA8, (s32)(void *)(void *)p->cuboid_index, 0)) break;
         draw_callback_add(scenery_glows_draw, obj);
         return;
     }

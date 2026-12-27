@@ -5,6 +5,7 @@
 #include "common.h"
 #include "structs/sound.h"
 #include "structs/moby.h"
+#include "structs/enemy.h"
 /* localdecomp:start func_L01_0037DEB0 */
 #include "vu0.h"
 #include "structs/weapon.h"
@@ -112,7 +113,7 @@ void qwack_update_us(struct Moby *m) {
     u32 level;
     u32 lv;
     f32 dist, ang, sc, x, y, z;
-    f32 *rec;
+    struct DamageRecord *rec;
 
     holding = 0;
     if ((*(Hero_0037EFC8 *)&hero_us).unk_1224 == 3) {
@@ -198,8 +199,8 @@ void qwack_update_us(struct Moby *m) {
                 rec = moby_damage_record_us(target);
                 if (target != (s32)vars->target && vars->timer == 0) {
                     vars->target = (void *)target;
-                    vars->max = (f32)((s16 *)rec)[2];
-                    vars->left = rec[0];
+                    vars->max = (f32)rec->max_health;
+                    vars->left = rec->health;
                     vars->timer = 30;
                     if (vars->max <= 1.0f) {
                         vars->left = 0.0f;

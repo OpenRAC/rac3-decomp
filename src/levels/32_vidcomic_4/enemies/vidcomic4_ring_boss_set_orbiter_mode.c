@@ -9,6 +9,7 @@
 #include "structs/vidcomic_4_records.h"
 #include "vu0.h"
 #include "structs/vector.h"
+#include "structs/particle.h"
 
 /* declared by functions of L32_003A0BB8.c, which this file was cut from */
 void vidcomic4_ring_boss_set_orbiter_mode(void *, s32, f32);
@@ -305,14 +306,14 @@ extern f32 rand_range(f32, f32);
 extern void fire_burst_spawn(void *, void *, f32, s32, f32, s32, f32, s32, s32, s32, s32);
 extern void rand_direction(void *, f32, f32);
 extern s32 rand_int(s32, s32);
-extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 rand_below(s32);
 
 /* Sprays a burst at a point: one flash moving roughly along dir, then count spinning sprites
    with randomized velocities and lifetimes. */
 void vidcomic4_ring_boss_spark_burst(void *position, void *direction, s32 count, s32 color, f32 scale) {
     vu0_v4 velocity;
-    u8 *sprite;
+    struct Particle *sprite;
     s32 i;
     s32 life;
     s32 spin;
@@ -329,9 +330,9 @@ void vidcomic4_ring_boss_spark_burst(void *position, void *direction, s32 count,
         sprite = particle_spawn_spinning_sprite(position, &velocity, life, spin, 0x7F407FFF, 0x407FFF, size, size,
                               rand_range(D_L32_001DE840 * 0.6f, D_L32_001DE840), 0);
         if (sprite != 0) {
-            sprite[9] = 0xF2;
-            sprite[3] = rand_below(ring_spark_blend_odds) ? 0x44 : 0x48;
-            sprite[2] = vidcomic4_particle_texture_table[97][3];
+            sprite->draw_range = 0xF2;
+            sprite->blend = rand_below(ring_spark_blend_odds) ? 0x44 : 0x48;
+            sprite->texture = vidcomic4_particle_texture_table[97][3];
         }
     }
 }
@@ -804,7 +805,7 @@ __asm__(".extern D_L32_001DE89C, 4");
 extern s32 ring_strike_particle_count;
 __asm__(".extern D_L32_001DE8A0, 4");
 extern f32 rand_angle(void);
-extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 
 /* Spawns sprite particles at the beam's strike point (pvars +0x1C0), scattered over a half disc
    and thrown upwards, faster nearer the middle. */
@@ -815,7 +816,7 @@ void vidcomic4_ring_boss_strike_sparks(struct Moby *moby) {
     f32 distance;
     f32 speed_scale;
     s32 life;
-    u8 *particle;
+    struct Particle *particle;
     vu0_v4 position;
     vu0_v4 velocity;
 
@@ -834,7 +835,7 @@ void vidcomic4_ring_boss_strike_sparks(struct Moby *moby) {
         particle = particle_spawn_sprite(&position, &velocity, life, 0x804020, rand_int(-2, -4), 0x7F, 0, 210000.0f,
                               84000.0f, 0.0f, 0);
         if (particle != 0) {
-            particle[2] = vidcomic4_particle_texture_table[23][0];
+            particle->texture = vidcomic4_particle_texture_table[23][0];
         }
     }
 }

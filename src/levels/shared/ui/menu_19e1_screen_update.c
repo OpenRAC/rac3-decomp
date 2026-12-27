@@ -3,6 +3,7 @@
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/ui/menu_19e1_screen_update.h"
 #include "structs/pad.h"
+#include "structs/shared_gameplay_records.h"
 
 /* localdecomp:start func_L01_00494DC8 */
 extern u8 story_flags[];
@@ -51,12 +52,12 @@ void menu_19e1_screen_update(u8 *screen) {
     old_row = list_widget_selected_row(list_widget_get(0));
     list_widget_update(list_widget_get(0), hero_pad->menu_pressed);
     if (list_widget_selected_row(list_widget_get(0)) != old_row) {
-        (*(void (**)(void))(methods + 0x64))();
+        ((void (*)(void)) ((struct OrderActorVtable *) methods)->unk_64)();
     }
     if (movie_language[0] >= 2) {
         gui_element_set_size(0x1A0010, 0.65f, 0.9f);
     }
-    if ((*(s32 (**)(void))(methods + 0x54))() != 0) {
+    if (((s32 (*)(void)) ((struct OrderActorVtable *) methods)->unk_54)() != 0) {
         gui_screen_set_next(pause_menu_exit_screen());
         gui_screen_set_stopped(screen);
     }

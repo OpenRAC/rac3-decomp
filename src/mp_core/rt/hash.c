@@ -82,19 +82,19 @@ void func_0015D7D8(struct Class0015d7d8Context *context, const void *data, u32 s
     }
     partLen = 64 - index;
     if (size >= partLen) {
-        func_0011D380((u8 *)((u32 *)context + 6) + index, input, partLen);
+        func_0011D380((u8 *)(&context->unk_18) + index, input, partLen);
         index = 0;
         func_001BAC40(context);
         size -= partLen;
         input += partLen;
         while (size >= 64) {
-            *(DigestBlock *)&((u32 *)context)[6] = *(DigestBlock *)input;
+            *(DigestBlock *)&context->unk_18 = *(DigestBlock *)input;
             size -= 64;
             input += 64;
             func_001BAC40(context);
         }
     }
-    func_0011D380((u8 *)((u32 *)context + 6) + index, input, size);
+    func_0011D380((u8 *)(&context->unk_18) + index, input, size);
 }
 /* localdecomp:end func_0015D7D8 */
 /* localdecomp:start func_0015D938 */

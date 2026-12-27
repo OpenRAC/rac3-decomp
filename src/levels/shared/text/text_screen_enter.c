@@ -20,13 +20,14 @@ typedef struct HelpDeathWeight {
 } HelpDeathWeight;
 
 typedef struct {
-    char pad00[0x22];
-    s16 text_screen_page_index;
-    char pad24[0x8];
-    s32 unk_2C;
-    char pad30[0x340];
-    s32 unk_370;
-    s32 unk_374;
+    /* 0x00 */ char pad00[0x22];
+    /* 0x22 */ s16 text_screen_page_index;
+    /* 0x24 */ s16 unk_24;
+    /* 0x26 */ u8 unk_26[0x6];
+    /* 0x2C */ s32 unk_2C;
+    /* 0x30 */ char pad30[0x340];
+    /* 0x370 */ s32 unk_370;
+    /* 0x374 */ s32 unk_374;
 } S_004001E8;
 
 ASM_FUNC("asm/levels", func_L01_003FE908);
@@ -609,13 +610,13 @@ s32 text_screen_advance(void) {
     S_004001E8 *screen = (S_004001E8 *)text_screen_state;
     if (screen->text_screen_page_index == -1) {
         screen->text_screen_page_index = 0;
-        ((s16 *)screen)[18] = 0;
+        screen->unk_24 = 0;
         return 1;
     }
     if (text_screen_row_line(text_screen_pages[screen->text_screen_page_index].unk_1C, &page, &line)) {
         if (text_screen_pages[screen->text_screen_page_index].unk_1C != 0) {
             screen->text_screen_page_index = page;
-            ((s16 *)screen)[18] = line;
+            screen->unk_24 = line;
             return 1;
         }
     }

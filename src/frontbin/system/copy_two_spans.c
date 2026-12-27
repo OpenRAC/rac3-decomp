@@ -326,30 +326,30 @@ void vi_buf_begin_put(vi_buf, span1, size1, span2, size2)
   s32 free_size;
   s32 reserved_blocks;
   s32 write_offset;
-  wait_sema_syscall(*((s32 *) (((u8 *) vi_buf) + 0x40)));
-  dma_blocks = *((s32 *) (((u8 *) vi_buf) + 0x10));
-  pending_size = *((s32 *) (((u8 *) vi_buf) + 0x14));
+  wait_sema_syscall(((ViBuf *) vi_buf)->unk_40);
+  dma_blocks = ((ViBuf *) vi_buf)->unk_10;
+  pending_size = ((ViBuf *) vi_buf)->unk_14;
   reserved_blocks = dma_blocks + 2;
-  buffer_size = *((s32 *) (((u8 *) vi_buf) + 0x18));
-  write_offset = ((s32) ((((*((s32 *) (((u8 *) vi_buf) + 0xC))) + dma_blocks) << 0xB) + pending_size)) % buffer_size;
-  free_size = (((*((s32 *) (((u8 *) vi_buf) + 8))) - reserved_blocks) << 0xB) - pending_size;
+  buffer_size = ((ViBuf *) vi_buf)->unk_18;
+  write_offset = ((s32) ((((((ViBuf *) vi_buf)->rewound_index) + dma_blocks) << 0xB) + pending_size)) % buffer_size;
+  free_size = (((((ViBuf *) vi_buf)->unk_08) - reserved_blocks) << 0xB) - pending_size;
   ;
   if ((buffer_size - write_offset) >= free_size)
   {
-    *span1 = (*((s32 *) (((u8 *) vi_buf) + 0))) + write_offset;
+    *span1 = (((ViBuf *) vi_buf)->unk_00) + write_offset;
     *size1 = free_size;
     *span2 = 0;
     *size2 = 0;
   }
   else
   {
-    *span1 = (*((s32 *) (((u8 *) vi_buf) + 0))) + write_offset;
-    *size1 = (*((s32 *) (((u8 *) vi_buf) + 0x18))) - write_offset;
-    *span2 = *((s32 *) (vi_buf + 0));
-    *size2 = free_size - ((*((s32 *) (((u8 *) vi_buf) + 0x18))) - write_offset);
+    *span1 = (((ViBuf *) vi_buf)->unk_00) + write_offset;
+    *size1 = (((ViBuf *) vi_buf)->unk_18) - write_offset;
+    *span2 = ((ViBuf *) vi_buf)->unk_00;
+    *size2 = free_size - ((((ViBuf *) vi_buf)->unk_18) - write_offset);
   }
   dma_blocks = reserved_blocks;
-  ((void (*)(s32, s32, s32, s32)) signal_sema_syscall)(*((s32 *) (((u8 *) vi_buf) + 0x40)), free_size, dma_blocks, write_offset);
+  ((void (*)(s32, s32, s32, s32)) signal_sema_syscall)(((ViBuf *) vi_buf)->unk_40, free_size, dma_blocks, write_offset);
 }
 /* localdecomp:end func_003B1858 */
 

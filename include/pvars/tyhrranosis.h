@@ -263,14 +263,6 @@ struct DestructibleVars {
     /* 0x98 */ f32 angle2;
 };
 
-/* Used by destructible_l09_update and turret_trigger_destruction. */
-struct TurretTriggerDestructionVars {
-    /* 0x00 */ u8 unk_00[0xc];
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ u8 unk_10[0x10];
-    /* 0x20 */ s32 unk_20;
-};
-
 /* Used by destructible_turret_update. */
 struct DestructibleTurretVars {
     /* 0x00 */ void *record_index;
@@ -310,12 +302,6 @@ struct FadeOutWithSoundVars {
     /* 0xD30 */ s16 timer;
     /* 0xD32 */ u8 unk_D32[2];
     /* 0xD34 */ u8 unk_D34[1];
-};
-
-/* Used by hero_update_state_tyhrranosis. */
-struct HeroUpdateStateTyhrranosisVars {
-    /* 0x00 */ u8 unk_00[0x34];
-    /* 0x34 */ s32 unk_34;
 };
 
 /* Used by homing_l09_shot_spawn, homing_l09_shot_update and homing_shot_trail. */

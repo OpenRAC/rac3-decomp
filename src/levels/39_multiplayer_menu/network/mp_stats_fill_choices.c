@@ -389,7 +389,7 @@ void mp_stats_refresh_players(struct MpStatsScreen *screen) {
         s32 found;
         s32 highlight;
         struct MpNetworkState *network;
-        names[i] = ((u8 *)record + 0x28);
+        names[i] = (record->unk_28);
         ((MpStatsFillChoicesScreen *)((u8 *)screen + (i << 2)))->account_id = record->account_id;
         *(StatsWordsRef *)&((MpStatsFillChoicesScreen *)((u8 *)screen + i * 0x8C))->unk_2F8 = *(StatsWordsRef *)&((MpStatsFillChoicesRecord *)record)->unk_148;
         mp_stats_format_value(screen, mp_stats_score_text + i * 30, record->unk_20, screen->first_rank + i);

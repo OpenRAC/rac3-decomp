@@ -18,6 +18,8 @@
 #include "structs/globals_gameplay.h"
 #include "structs/globals_vehicles.h"
 #include "structs/vehicles_types.h"
+#include "structs/particle.h"
+#include "structs/enemy.h"
 
 typedef void (*fn_3C5D58)(u8 *);
 
@@ -219,7 +221,8 @@ void hover_vehicle_auto_turret_update(struct Moby *vehicle) {
     vu0_v4 *muzzle_ptr;
     struct HoverVehicleAutoTurretVars *pvars = vehicle->pvar;
     u8 *near_target, *far_target;
-    f32 *record, *fire_record;
+    struct DamageRecord *record;
+    f32 *fire_record;
     f32 aim_yaw, turn_gain, turn_damping, turn_cap, damage, wander, near_dist, far_dist;
 
     if (pvars->unk_758 == -1) {
@@ -263,7 +266,7 @@ void hover_vehicle_auto_turret_update(struct Moby *vehicle) {
         vec_sub_ab(&temp, o + 0x10, &vehicle->position);
         record = moby_damage_record(pvars->unk_75C);
         if (record != 0) {
-            temp.z += record[4];
+            temp.z += record->aim_height;
         }
         aim_yaw = fast_atan2(temp.x, temp.y);
         if (vec_length(&temp) > 30.0f) {
@@ -519,7 +522,7 @@ void hover_vehicle_driver_fire(struct Moby *vehicle) {
     struct HoverVehicleVars *pvars;
     struct HoverVehicleMotion2 *motion;
     u8 *target;
-    f32 *record;
+    struct DamageRecord *record;
     f32 range_ratio;
     f32 target_height;
     f32 damage;
@@ -537,7 +540,7 @@ void hover_vehicle_driver_fire(struct Moby *vehicle) {
     if (target != 0) {
         range_ratio = vec_distance(&camera_transform_tyhrranosis, target + 0x10) / 150.0f;
         record = moby_damage_record(target);
-        target_height = record ? record[4] : 0.1f;
+        target_height = record ? record->aim_height : 0.1f;
         vec_scale(&mark_pos, target + 0xE0, target_height);
         vec_add_ba(&mark_pos, target + 0x10, &mark_pos);
         reticle_marker_add(0, vehicle, 0xFF0FFF0F, &mark_pos, 0x26, -1, 4, fabs_asm(0.9f - range_ratio * 0.65f), 0.0f, 90.0f,
@@ -575,7 +578,7 @@ extern float fast_atan2(float, float);
 extern float rand_range_signed(float, float);
 extern float rand_range(float, float);
 extern float angle_add(float, float);
-extern unsigned char *particle_spawn_smoke(float, float, float, float,
+extern struct Particle *particle_spawn_smoke(float, float, float, float,
                                     void *, int, void *, int, int);
 
 /* Spawns one dark smoke particle near one of the moby's class points, drifting roughly toward
@@ -584,8 +587,8 @@ extern unsigned char *particle_spawn_smoke(float, float, float, float,
 void hover_vehicle_smoke_puff(struct Moby *moby, int point_index, int slow, float radius) {
     float point_pos[4], spawn_pos[4], velocity[4];
     float camera_yaw, speed, tilt, yaw;
-    struct HoverVehicleSmokeParticle *particle;
-    struct HoverVehicleSmokeParticleData *particle_data;
+    struct Particle *particle;
+    SmokeData *particle_data;
     int one = 1;
     int r;
     moby_point_position(moby, point_index, point_pos);
@@ -606,15 +609,15 @@ void hover_vehicle_smoke_puff(struct Moby *moby, int point_index, int slow, floa
     particle = particle_spawn_smoke(0, 1.0f, 1.01f, radius * 210000.0f,
                              spawn_pos, -one, velocity, 0x101010, 0);
     if (particle != 0) {
-        particle->unk_03 = 0x44;
-        particle->unk_0A = (rand_int(40, 70) * 5 + 2) / 6;
-        particle->unk_09 = 0x64;
-        particle_data = (u8 *)particle + 0x20;
+        particle->blend = 0x44;
+        particle->timer = (rand_int(40, 70) * 5 + 2) / 6;
+        particle->draw_range = 0x64;
+        particle_data = &particle->data.smoke;
         r = rand_int(1, 10);
-        particle_data->unk_04 = 3;
-        particle_data->unk_0A = 0x7F;
-        particle_data->unk_1C = (r * 5 + 2) / 6;
-        particle_data->unk_0B = particle->unk_0A;
+        particle_data->state = 3;
+        particle_data->alpha = 0x7F;
+        particle_data->drift.w = (r * 5 + 2) / 6;
+        particle_data->fade_frames = particle->timer;
     }
 }
 /* localdecomp:end func_L09_003C70C0 */
@@ -627,8 +630,8 @@ extern u8 *D_L09_00220184[];
 void hover_vehicle_flame_puff(struct Moby *moby, int point_index, int joint, float radius) {
     float point_pos[4], spawn_pos[4], velocity[4];
     float camera_yaw, speed, tilt, yaw;
-    struct HoverVehicleFlameParticle *particle;
-    struct HoverVehicleFlameParticleData *particle_data;
+    struct Particle *particle;
+    SmokeData *particle_data;
     int r;
 
     moby_point_position(moby, point_index, point_pos);
@@ -644,16 +647,16 @@ void hover_vehicle_flame_puff(struct Moby *moby, int point_index, int joint, flo
     particle = particle_spawn_smoke(0, 1.0f, 1.01f, radius * 210000.0f,
                              spawn_pos, -1, velocity, 0x306F6FAF, 0);
     if (particle != 0) {
-        particle->unk_03 = 0x48;
-        particle->unk_0A = (rand_int(40, 70) * 5 + 2) / 6;
-        particle->unk_09 = 100;
-        particle_data = (u8 *)particle + 0x20;
+        particle->blend = 0x48;
+        particle->timer = (rand_int(40, 70) * 5 + 2) / 6;
+        particle->draw_range = 100;
+        particle_data = &particle->data.smoke;
         r = rand_int(1, 10);
-        particle_data->unk_04 = 3;
-        particle_data->unk_0A = 0x7F;
-        particle_data->unk_1C = (r * 5 + 2) / 6;
-        particle_data->unk_0B = particle->unk_0A;
-        particle->unk_02 = *D_L09_00220184[0];
+        particle_data->state = 3;
+        particle_data->alpha = 0x7F;
+        particle_data->drift.w = (r * 5 + 2) / 6;
+        particle_data->fade_frames = particle->timer;
+        particle->texture = *D_L09_00220184[0];
     }
 }
 /* localdecomp:end func_L09_003C7338 */
@@ -734,7 +737,7 @@ void hover_vehicle_explode(u8 *vehicle) {
 
 extern u8 hover_vehicle_wreck_points[8];
 __asm__(".extern D_L09_001DE890, 8");
-extern u8 *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern void hud_health_show(s32);
 extern void hover_vehicle_hit_shake(void *);
 extern void hover_vehicle_hand_over(struct Moby *, s32);
@@ -747,14 +750,14 @@ extern void hover_vehicle_explode(u8 *);
    168 more frames restores it at its spawn position. */
 void hover_vehicle_damage_update(struct Moby *vehicle) {
     struct HoverVehicleVars *pvars = vehicle->pvar;
-    struct Moby *hit = (struct Moby *)damage_queue_get(vehicle, 1, 0);
+    struct MobyHit *hit = damage_queue_get(vehicle, 1, 0);
     vu0_q zero;
     hud_health_show(25);
     timer_tick_short(&pvars->damage.hit_delay);
     if (hit != 0) {
         if (pvars->damage.hit_delay <= 0) {
             if (vehicle->class_byte != 9 && vehicle->class_byte != 11 && vehicle->class_byte != 10) {
-                pvars->damage.health -= hit->scale;
+                pvars->damage.health -= hit->damage;
                 hover_vehicle_hit_shake(vehicle);
                 pvars->damage.hit_delay = 50;
                 if (pvars->damage.health < 0.0f) pvars->damage.health = 0.0f;
@@ -984,9 +987,9 @@ extern f32 hover_vehicle_droplet_size;
 extern struct ParticleTextureLists particle_texture_lists_tyhrranosis;
 extern s32 sphere_in_view(void *, s32, f32);
 extern void fx_ring_spawn_level(void *, s32, f32, f32);
-extern void particle_spawn_ripple(void *, void *, s32, f32, f32);
+extern struct Particle *particle_spawn_ripple(void *, void *, s32, f32, f32);
 extern f32 rand_angle(void);
-extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32);
+extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32);
 
 /* If the vehicle is near the view, spawns n1 rings, n2 ripples and n3 flying droplets around the
    point offset by a1, probably a splash while it sinks. */
@@ -997,7 +1000,7 @@ void hover_vehicle_splash_spawn(struct Moby *vehicle, f32 *offset, s32 ripple_co
     vu0_v4 pos;
     f32 size, ang, spd;
     s32 i, j;
-    u8 *particle;
+    struct Particle *particle;
     vu0_v4 *pv;
 
     bounds = vehicle->position;
@@ -1028,8 +1031,8 @@ void hover_vehicle_splash_spawn(struct Moby *vehicle, f32 *offset, s32 ripple_co
                                   hover_vehicle_droplet_size * 210000.0f,
                                   rand_range(hover_vehicle_droplet_size * 0.5f, hover_vehicle_droplet_size) * 210000.0f, 10.0f);
             if (particle != 0) {
-                particle[3] = 0x44;
-                particle[2] = *particle_texture_lists_tyhrranosis.unk_8C;
+                particle->blend = 0x44;
+                particle->texture = *particle_texture_lists_tyhrranosis.unk_8C;
             }
         }
     }
@@ -1467,9 +1470,13 @@ extern f32 vec_distance_squared(void *, void *);
 extern void hover_vehicle_suspension_update(struct HoverVehicleSuspensionRecord *);
 extern void vec3_cross(void *, void *, void *);
 extern void moby_update_bounds(void *);
-extern s32 hover_vehicle_corner_collide(struct Moby *m, vu0_v4 *result, vu0_v4 *velocity, vu0_v4 *hit, s32 *unused, s32 side, vu0_v4 *origin,
-                             f32 speed, f32 unusedf, f32 radius);
+extern s32 hover_vehicle_corner_collide(struct Moby *m, vu0_v4 *result, vu0_v4 *velocity, vu0_v4 *hit, s32 *unused, s32 side, vu0_v4 *origin, f32 speed, f32 unusedf, f32 radius);
 
+/* The pvars of the moby at HoverVehiclePhysicsVars.unk_7B0. */
+struct HoverVehicleGunVars {
+    /* 0x00 */ u8 unk_00[0x54];
+    /* 0x54 */ struct Moby *gun;
+};
 typedef struct HoverVehicleLinkedMoby {
     u8 pad0[0x24];
     u8 *pclass;
@@ -1517,11 +1524,11 @@ void hover_vehicle_physics_update(struct Moby *moby) {
     s32 out;
     HoverVehiclePhysicsVars *pvars;
     /* FAKEMATCH: dead initialisers of o/c/yaw0 dropped so the extra pin insns keep the gcse hash bucket count (spill-slot order). */
-    HoverVehicleMoby09 *vehicle;
+    struct Moby *vehicle;
     HoverVehiclePhysicsUpdateHoverVehicleMotion *motion;
     VehicleType0Handling *handling = 0;
     struct Pad *pad;
-    HoverVehicleLinkedMoby *u = 0;
+    struct HoverVehicleGunVars *u = 0;
     struct Moby *e = 0;
     HoverVehicleGunnerAnimUpdateData *r = 0;
     u8 *base = 0;
@@ -1539,19 +1546,19 @@ void hover_vehicle_physics_update(struct Moby *moby) {
     f32 turn_rate = 0.0f;
     f32 turn_scale = 0.0f;
 
-    vehicle = (HoverVehicleMoby09 *)moby;
+    vehicle = (struct Moby *)moby;
     reversing = 0;
     pad = 0;
     camera_yaw = 0;
-    pvars = vehicle->g;
-    yaw0 = vehicle->angle3;
+    pvars = vehicle->pvar;
+    yaw0 = vehicle->rotation.z;
     motion = pvars->c;
     out = 0;
     if (pvars->s == 0) {
         return;
     }
     handling = pvars->s;
-    if (vehicle->unk_BC == 0xB && (pvars->unk_710 & 8)) {
+    if (vehicle->class_byte == 0xB && (pvars->unk_710 & 8)) {
         return;
     }
     base = (u8 *)moby_array;
@@ -1562,10 +1569,10 @@ void hover_vehicle_physics_update(struct Moby *moby) {
         }
     }
     if (pvars->unk_7B0 != -1) {
-        u = ((HoverVehicleLinkedMoby *)(moby_array + (pvars->unk_7B0 << 8)))->pvar;
-        if (u->first_joint_layer != 0) {
-            u->first_joint_layer->collision = ((HoverVehicleLinkedMobyUnk24 *)u->first_joint_layer->pclass)->collision;
-            moby_update_bounds(u->first_joint_layer);
+        u = ((struct Moby *)(moby_array + (pvars->unk_7B0 << 8)))->pvar;
+        if (u->gun != 0) {
+            u->gun->collision = u->gun->pclass->collision;
+            moby_update_bounds(u->gun);
         }
     }
     if (vehicle->state == 3) {
@@ -1576,7 +1583,7 @@ void hover_vehicle_physics_update(struct Moby *moby) {
      * store, so retail's order (move a0; lq; addiu fp; lwc1 f20; lui/lw s2; jal; sq in the delay slot) comes out. */
     {
         register void *r4 __asm__("$4") = motion;
-        register void *r5 __asm__("$5") = vehicle->mtx;
+        register void *r5 __asm__("$5") = vehicle->matrix;
         register vu0_q t __asm__("$3") = *(vu0_q *)&hero.stick_x;
     a = hero.stick_mag;
     camera_yaw = &hero.move_angle;
@@ -1588,7 +1595,7 @@ void hover_vehicle_physics_update(struct Moby *moby) {
     if (motion->speed < 0.0f) {
         reversing = 1;
     }
-    *(vu0_q *)&oldpos = *(vu0_q *)&vehicle->pos;
+    *(vu0_q *)&oldpos = *(vu0_q *)&vehicle->position;
     for (j = 0; j < 4; j++) {
         vzero_003C92E0(&pvars->unk_660[j]);
     }
@@ -1600,9 +1607,9 @@ void hover_vehicle_physics_update(struct Moby *moby) {
             tmp = tmp * 0.15f;
         }
         if (reversing) {
-            *camera_yaw = angle_sub(vehicle->angle3, tmp * 0.017453292f * 0.020000001f);
+            *camera_yaw = angle_sub(vehicle->rotation.z, tmp * 0.017453292f * 0.020000001f);
         } else {
-            *camera_yaw = angle_add(vehicle->angle3, tmp * 0.017453292f * 0.020000001f);
+            *camera_yaw = angle_add(vehicle->rotation.z, tmp * 0.017453292f * 0.020000001f);
         }
         if ((pad->held & 0x40) && !(pvars->unk_710 & 8)) {
             pvars->unk_78C += 1;
@@ -1631,7 +1638,7 @@ void hover_vehicle_physics_update(struct Moby *moby) {
         }
         if (!(pvars->unk_710 & 1) && (pad->held & 4) && 0.05f < fabs_asm(vel.x)) {
             pvars->unk_710 |= 1;
-            pvars->unk_70C = vehicle->angle3;
+            pvars->unk_70C = vehicle->rotation.z;
             pvars->unk_71C = 0;
         }
         if ((((pad->held & 0x80) && !(pvars->unk_710 & 8)) || ((pvars->unk_710 & 8) && 0.0f < motion->speed)) && motion->unk_128 == 0) {
@@ -1680,7 +1687,7 @@ void hover_vehicle_physics_update(struct Moby *moby) {
             a = handling->unk_70;
         }
     }
-    tmp = angle_between(vehicle->angle3, fast_atan2(motion->vel.x, motion->vel.y));
+    tmp = angle_between(vehicle->rotation.z, fast_atan2(motion->vel.x, motion->vel.y));
     if (a < pvars->unk_6D8) {
         approach_float(&pvars->unk_6D8, a, pvars->unk_700 * 5.0f * 1.44f);
     } else {
@@ -1690,7 +1697,7 @@ void hover_vehicle_physics_update(struct Moby *moby) {
     b = handling->unk_20 * 1.44f;
     if ((pvars->unk_710 & 1) && 17.0f < (f32)pvars->unk_71C) {
         if (motion->counter >= 0x16 || speed_ratio < 0.5f || handling->unk_70 * 0.15f <= pvars->unk_6D8) {
-            tmp = angle_between(vehicle->angle3, pvars->unk_70C);
+            tmp = angle_between(vehicle->rotation.z, pvars->unk_70C);
             pvars->unk_710 &= ~1;
             if (pvars->unk_71C >= 9 && 0.43633232f < tmp) {
                 pvars->unk_710 |= 2;
@@ -1738,34 +1745,34 @@ void hover_vehicle_physics_update(struct Moby *moby) {
                 if (fabs_asm(motion->angle) < 0.001f) {
                     motion->angle = 0.0f;
                 }
-                vehicle->angle3 = angle_add(vehicle->angle3, motion->angle);
+                vehicle->rotation.z = angle_add(vehicle->rotation.z, motion->angle);
             } else {
                 tmp = motion->angle;
-                angle_spring(&vehicle->angle3, *camera_yaw, &tmp, a, b, pvars->damping, 0);
+                angle_spring(&vehicle->rotation.z, *camera_yaw, &tmp, a, b, pvars->damping, 0);
                 if (tmp != 0.0f) {
                     motion->angle = tmp;
                 }
             }
         } else {
-            angle_spring(&vehicle->angle3, *camera_yaw, &motion->angle, a, b, pvars->damping, 0);
+            angle_spring(&vehicle->rotation.z, *camera_yaw, &motion->angle, a, b, pvars->damping, 0);
         }
     } else {
         motion->angle -= motion->angle * 0.020000001f;
         if (fabs_asm(motion->angle) < 0.005f) {
             motion->angle = 0.0f;
         }
-        vehicle->angle3 = angle_add(vehicle->angle3, motion->angle);
+        vehicle->rotation.z = angle_add(vehicle->rotation.z, motion->angle);
     }
     vec_sub_ab(&motion->vel, &motion->vel, &pvars->unk_6A0);
     tmp = 0.0f;
     if (motion->unk_128) {
         a = fast_atan2(motion->vel.x, motion->vel.y);
     } else {
-        tmp = -vehicle->angle2;
+        tmp = -vehicle->rotation.y;
         if (reversing) {
-            a = angle_add(vehicle->angle3, 3.1415927f);
+            a = angle_add(vehicle->rotation.z, 3.1415927f);
         } else {
-            a = vehicle->angle3;
+            a = vehicle->rotation.z;
         }
     }
     dir_from_angles(&offset, speed, a, tmp);
@@ -1799,22 +1806,22 @@ void hover_vehicle_physics_update(struct Moby *moby) {
         pvars->unk_6A8 = 0.0f;
     }
     vec_add_ab(&motion->vel, &motion->vel, &pvars->unk_6A0);
-    n = ball_damage(&vehicle->pos, 4.0f, 0, moby, 0);
+    n = ball_damage(&vehicle->position, 4.0f, 0, moby, 0);
     for (i = 0; i < n; i++) {
         if (moby_is_class_500_to_540(coll_query_mobys_tyhrranosis[i]) != 0) {
-            if (vec_distance_squared(coll_query_mobys_tyhrranosis[i] + 0x10, &vehicle->pos) < 4.0f) {
-                shove.x = fast_cos(vehicle->angle3) * 0.2f;
-                shove.y = fast_sin(vehicle->angle3) * 0.2f;
+            if (vec_distance_squared(coll_query_mobys_tyhrranosis[i] + 0x10, &vehicle->position) < 4.0f) {
+                shove.x = fast_cos(vehicle->rotation.z) * 0.2f;
+                shove.y = fast_sin(vehicle->rotation.z) * 0.2f;
                 shove.z = 0.0f;
-                damage_queue_add(coll_query_mobys_tyhrranosis[i], moby, 0x10000, &vehicle->pos, &shove, 1.0f);
+                damage_queue_add(coll_query_mobys_tyhrranosis[i], moby, 0x10000, &vehicle->position, &shove, 1.0f);
             }
         }
     }
     pvars->unk_714 = 0;
     pvars->unk_7AF = 0;
-    pvars->unk_7AF |= ((Probe_003C92E0)hover_vehicle_corner_collide)(moby, &vehicle->pos, &motion->vel, &hit_point, fabs_asm(motion->speed), 0.2f, &out, 1.5f, 0, &outv[0]);
-    pvars->unk_7AF |= ((Probe_003C92E0)hover_vehicle_corner_collide)(moby, &vehicle->pos, &motion->vel, &hit_point, fabs_asm(motion->speed), 0.2f, &out, 1.5f, 1, &outv[1]) << 1;
-    pvars->unk_7AF |= ((Probe_003C92E0)hover_vehicle_corner_collide)(moby, &vehicle->pos, &motion->vel, &hit_point, fabs_asm(motion->speed), 0.2f, &out, 1.5f, 2, &outv[2]) << 2;
+    pvars->unk_7AF |= ((Probe_003C92E0)hover_vehicle_corner_collide)(moby, &vehicle->position, &motion->vel, &hit_point, fabs_asm(motion->speed), 0.2f, &out, 1.5f, 0, &outv[0]);
+    pvars->unk_7AF |= ((Probe_003C92E0)hover_vehicle_corner_collide)(moby, &vehicle->position, &motion->vel, &hit_point, fabs_asm(motion->speed), 0.2f, &out, 1.5f, 1, &outv[1]) << 1;
+    pvars->unk_7AF |= ((Probe_003C92E0)hover_vehicle_corner_collide)(moby, &vehicle->position, &motion->vel, &hit_point, fabs_asm(motion->speed), 0.2f, &out, 1.5f, 2, &outv[2]) << 2;
     /* FAKEMATCH: a0, &v10 and the raw c->f138 pinned to $4/$7/$f12 and tied in one empty asm, so the fourth
      * probe call sets up lw a3; move a0; ...; lwc1 f12; addiu t1; lw t0; abs.s; jal; lw t2 as in retail. */
     {
@@ -1822,9 +1829,9 @@ void hover_vehicle_physics_update(struct Moby *moby) {
         register vu0_v4 *r7 __asm__("$7") = &hit_point;
         register f32 f12 __asm__("$f12") = motion->speed;
         __asm__("" : "+r"(r4), "+r"(r7), "+f"(f12));
-        pvars->unk_7AF |= ((Probe_003C92E0)hover_vehicle_corner_collide)(r4, &vehicle->pos, &motion->vel, r7, __builtin_fabsf(f12), 0.2f, &out, 1.5f, 3, &outv[3]) << 3;
+        pvars->unk_7AF |= ((Probe_003C92E0)hover_vehicle_corner_collide)(r4, &vehicle->position, &motion->vel, r7, __builtin_fabsf(f12), 0.2f, &out, 1.5f, 3, &outv[3]) << 3;
     }
-    vec_add_ab(&vehicle->pos, &vehicle->pos, &motion->vel);
+    vec_add_ab(&vehicle->position, &vehicle->position, &motion->vel);
     hover_vehicle_suspension_update((u8 *)pvars);
     if (motion->unk_128) {
         if (!reversing) {
@@ -1846,7 +1853,7 @@ void hover_vehicle_physics_update(struct Moby *moby) {
         }
         approach_float(&pvars->unk_700, handling->target, handling->unk_88 * 0.020000001f);
         motion->counter = 0;
-        pvars->pos_z = vehicle->pos.z;
+        pvars->pos_z = vehicle->position.z;
     }
     for (j = 0; j < 4; j++) {
         vec_sub_ba(&offset, &hover_vehicle_probe_offsets[j], &hover_vehicle_tilt_pivot);
@@ -1867,41 +1874,41 @@ void hover_vehicle_physics_update(struct Moby *moby) {
     if (fabs_asm(pvars->unk_658) < 0.0005f) {
         pvars->unk_658 = 0.0f;
     }
-    vehicle->angle = angle_add(vehicle->angle, pvars->unk_650);
-    if (0.9f < fabs_asm(vehicle->angle)) {
-        if (vehicle->angle < -0.9f) {
-            vehicle->angle = -0.9f;
+    vehicle->rotation.x = angle_add(vehicle->rotation.x, pvars->unk_650);
+    if (0.9f < fabs_asm(vehicle->rotation.x)) {
+        if (vehicle->rotation.x < -0.9f) {
+            vehicle->rotation.x = -0.9f;
             if (pvars->unk_650 < 0.0f) {
                 pvars->unk_650 = 0.0f;
             }
-        } else if (0.9f < vehicle->angle) {
-            vehicle->angle = 0.9f;
+        } else if (0.9f < vehicle->rotation.x) {
+            vehicle->rotation.x = 0.9f;
             if (0.0f < pvars->unk_650) {
                 pvars->unk_650 = 0.0f;
             }
         }
     }
-    vehicle->angle2 = angle_add(vehicle->angle2, pvars->unk_654);
-    if (0.9f < fabs_asm(vehicle->angle2)) {
-        if (vehicle->angle2 < -0.9f) {
-            vehicle->angle2 = -0.9f;
+    vehicle->rotation.y = angle_add(vehicle->rotation.y, pvars->unk_654);
+    if (0.9f < fabs_asm(vehicle->rotation.y)) {
+        if (vehicle->rotation.y < -0.9f) {
+            vehicle->rotation.y = -0.9f;
             if (pvars->unk_654 < 0.0f) {
                 pvars->unk_654 = 0.0f;
             }
-        } else if (0.9f < vehicle->angle2) {
-            vehicle->angle2 = 0.9f;
+        } else if (0.9f < vehicle->rotation.y) {
+            vehicle->rotation.y = 0.9f;
             if (0.0f < pvars->unk_654) {
                 pvars->unk_654 = 0.0f;
             }
         }
     }
-    vehicle->angle3 = angle_add(vehicle->angle3, pvars->unk_658);
+    vehicle->rotation.z = angle_add(vehicle->rotation.z, pvars->unk_658);
     if (vehicle->state == 2) {
-        *(vu0_q *)&hero.pos = *(vu0_q *)&vehicle->pos;
-        *(vu0_q *)&hero.rot = *(vu0_q *)&vehicle->angle;
-        *(vu0_q *)&hero.body_moby->position = *(vu0_q *)&vehicle->pos;
-        *(vu0_q *)&hero.body_moby->rotation = *(vu0_q *)&vehicle->angle;
-        *(vu0_q *)&hero.body_center = *(vu0_q *)&vehicle->pos;
+        *(vu0_q *)&hero.pos = *(vu0_q *)&vehicle->position;
+        *(vu0_q *)&hero.rot = *(vu0_q *)&vehicle->rotation.x;
+        *(vu0_q *)&hero.body_moby->position = *(vu0_q *)&vehicle->position;
+        *(vu0_q *)&hero.body_moby->rotation = *(vu0_q *)&vehicle->rotation.x;
+        *(vu0_q *)&hero.body_center = *(vu0_q *)&vehicle->position;
         hero.body_center.z += 0.5f;
     }
     if (pvars->unk_7B0 != -1) {
@@ -1916,7 +1923,7 @@ void hover_vehicle_physics_update(struct Moby *moby) {
     }
     for (i = 0; i < 7; i++) {
         if (pvars->unk_7B4[i] != -1) {
-            ((HoverVehicleLinkedMoby *)(moby_array + (pvars->unk_7B4[i] << 8)))->collision = 0;
+            ((struct Moby *)(moby_array + (pvars->unk_7B4[i] << 8)))->collision = 0;
         }
     }
 }

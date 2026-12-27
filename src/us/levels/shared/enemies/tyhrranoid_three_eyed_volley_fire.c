@@ -2,17 +2,11 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
 #include "vu0.h"
+#include "structs/moby.h"
 
 typedef struct {
     /* 0x00 */ vu0_v4 r[4];
 } M4_360940;
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ u8 unk_18[0xF8 - 0x18];
-    /* 0xF8 */ f32 angle;
-} O_360940;
 typedef struct {
     u8 unk_00[0x44];
     u8 damage;
@@ -49,7 +43,7 @@ __asm__(".extern D_001D545C, 16");
 
 /* Aims a moby part at the hero: reads a joint matrix, turns toward the target with an angle limit,
  * and if coll_line finds a clear line calls `bolt_projectile_spawn` to fire with the computed direction. */
-void tyhrranoid_three_eyed_volley_fire_us(O_360940 *o, C_360940 *c, s32 n, s32 d) {
+void tyhrranoid_three_eyed_volley_fire_us(struct Moby *o, C_360940 *c, s32 n, s32 d) {
     vu0_v4 a;
     vu0_v4 b;
     vu0_v4 c2;
@@ -66,7 +60,7 @@ void tyhrranoid_three_eyed_volley_fire_us(O_360940 *o, C_360940 *c, s32 n, s32 d
     vec_sub_ba(&a, &c->unk_220, &m.r[3]);
     vec_set_length_us(&a, &a, D_001DD724_sda * 0.016666668f);
     if (c->unk_4E4 == 0) {
-        diff = angle_between_us(o->angle, fast_atan2_us(c->unk_220.x - o->unk_10, c->unk_220.y - o->unk_14));
+        diff = angle_between_us(o->rotation.z, fast_atan2_us(c->unk_220.x - o->position.x, c->unk_220.y - o->position.y));
         if (1.0471976f < diff) {
             vec_set_length_us(&a, &m, D_001DD724_sda * 0.016666668f);
         }

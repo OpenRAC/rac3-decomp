@@ -3,13 +3,10 @@
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
 #include "structs/globals_weapons.h"
+#include "structs/mp_hero.h"
 
 /* localdecomp:start func_L39_00602258 */
 
-typedef struct {
-    u8 pad0[0x1A41];
-    u8 unk_1A41;
-} func_006197C0_t;
 
 typedef union {
     u8 b[8];
@@ -17,7 +14,7 @@ typedef union {
     u16 h[4];
 } func_005FFAA8_buf;
 
-extern func_006197C0_t *hero_local_get(s32);
+extern struct MpHero *hero_local_get(s32);
 extern u8 hero_weapon_bits_decode_table[];
 extern struct MpWeaponTable mp_weapon_table[];
 
@@ -28,7 +25,7 @@ extern struct MpWeaponTable mp_weapon_table[];
  */
 void item_entry_colors_mp(s32 player, s32 item, u32 *highlight_a, u32 *highlight_b, u32 *color) {
     func_005FFAA8_buf buf;
-    func_006197C0_t *ratchet;
+    struct MpHero *ratchet;
     s32 n;
     u8 *q;
     u8 *d;

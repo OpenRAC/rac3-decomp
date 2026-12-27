@@ -11,7 +11,7 @@ s32 gui_l01_element_set_alignment(s32, s32, s32);
 s32 gui_l01_element_set_alignment(s32, s32, s32);
 
 /*
- * Aligns the value: -1 left, 0 centre, 1 right (assumed). Sets the option text's anchor from the
+ * Aligns the value: -1 left, 0 centre, 1 right. Sets the option text's anchor from the
  * alignment arg1 (-1 gives 1, 1 gives 2, 0 gives 3, others unchanged) with
  * `gui_l01_element_set_alignment`.
  */

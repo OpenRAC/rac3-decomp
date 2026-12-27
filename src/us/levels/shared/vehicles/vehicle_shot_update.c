@@ -4,22 +4,12 @@
 #include "names/us/levels/shared.h"
 #include "structs/globals_gameplay.h"
 #include "structs/vehicles_types.h"
+#include "structs/moby.h"
 
 extern void vehicle_shot_predict_impact_us(void *);
 
 /* localdecomp:start func_L39_00533228 */
 #include "vu0.h"
-typedef struct VehicleShotUpdateVehicleShotMoby {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 pos;
-    /* 0x20 */ u8 unk_20;
-    /* 0x21 */ u8 unk_21[0x47];
-    /* 0x68 */ struct VehicleShotPvars *unk_68;
-    /* 0x6C */ u8 unk_6C[0x3E];
-    /* 0xAA */ u16 unk_AA;
-    /* 0xAC */ u8 unk_AC[0xC];
-    /* 0xB8 */ void *unk_B8;
-} VehicleShotUpdateVehicleShotMoby;
 typedef struct VehicleShotPvars {
     /* 0x00 */ vu0_v4 vel;
     /* 0x10 */ f32 unk_10;
@@ -62,9 +52,9 @@ extern void projectile_spark_trail_us(void *, void *, void *);
  * impact or hits something, removes it when it leaves the world or after 180 frames, and draws it
  * and its trail when in view.
  */
-void vehicle_shot_update_us(VehicleShotUpdateVehicleShotMoby *m) {
-    s32 st = m->unk_20;
-    VehicleShotPvars *p = m->unk_68;
+void vehicle_shot_update_us(struct Moby *m) {
+    s32 st = m->state;
+    VehicleShotPvars *p = m->pvar;
     vu0_v4 v90;
     vu0_v4 vA0;
     VehicleShotDamageInfo sB0;
@@ -73,23 +63,23 @@ void vehicle_shot_update_us(VehicleShotUpdateVehicleShotMoby *m) {
     switch (st) {
     case 0: {
         s32 mask;
-        v90 = m->pos;
-        vec_add_ab(&m->pos, &p->vel, &m->pos);
-        if (m->pos.x < 2.0f || 1021.0f < m->pos.x || m->pos.y < 2.0f || 1021.0f < m->pos.y ||
-            m->pos.z < 2.0f || 1021.0f < m->pos.z) goto kill;
+        v90 = m->position;
+        vec_add_ab(&m->position, &p->vel, &m->position);
+        if (m->position.x < 2.0f || 1021.0f < m->position.x || m->position.y < 2.0f || 1021.0f < m->position.y ||
+            m->position.z < 2.0f || 1021.0f < m->position.z) goto kill;
         p->counter++;
         if (p->timer != 0) p->timer--;
         vehicle_shot_predict_impact_us(m);
         if (p->timer == 0) {
             vu0_v4 *pv = &p->unk_30;
-            m->pos = *pv;
-            m->unk_20 = 1;
+            m->position = *pv;
+            m->state = 1;
             vA0 = p->vel;
             vec_scale_us(&vA0, &vA0, 0.5f);
             vA0.w = 5627.925f;
             damage_info_fill(&sB0, m, p->flags, p->damage, &vA0);
             sB0.unk_19 = 1;
-            sB0.unk_1A = m->unk_AA;
+            sB0.unk_1A = m->oclass;
             sB0.unk_18 = 0;
             ball_damage_us(pv, 0, m, &sB0, 1.0f);
         } else {
@@ -100,29 +90,29 @@ void vehicle_shot_update_us(VehicleShotUpdateVehicleShotMoby *m) {
             }
             if ((p->counter & mask) == mask) {
                 player_moby_lists_coll_on(((VehicleShotPvarsUnk28 *)p->unk_28)->unk_2548);
-                if (coll_line_us(&p->pos, &m->pos, 1, m, 0)) {
+                if (coll_line_us(&p->pos, &m->position, 1, m, 0)) {
                     struct CollResult *t = &coll_result_mp_us;
-                    if (t->moby == 0 || t->moby != m->unk_B8) {
+                    if (t->moby == 0 || t->moby != m->parent) {
                         vu0_v4 *tv;
                         tv = &t->pos;
-                        m->pos = *tv;
-                        m->unk_20 = 1;
+                        m->position = *tv;
+                        m->state = 1;
                         vA0 = p->vel;
                         vec_scale_us(&vA0, &vA0, 0.5f);
                         vA0.w = 5627.925f;
                         damage_info_fill(&sB0, m, p->flags, p->damage, &vA0);
                         sB0.unk_19 = 1;
-                        sB0.unk_1A = m->unk_AA;
+                        sB0.unk_1A = m->oclass;
                         sB0.unk_18 = 0;
                         if (t->moby != 0) {
-                            if (t->moby != m->unk_B8) damage_queue(t->moby, &sB0);
+                            if (t->moby != m->parent) damage_queue(t->moby, &sB0);
                         } else {
                             ball_damage_us(tv, 0, m, &sB0, 0.6f);
                         }
                     }
                 }
                 player_moby_lists_coll_off();
-                p->pos = m->pos;
+                p->pos = m->position;
             }
         }
         if (p->counter < 0xB5) break;
@@ -130,10 +120,10 @@ void vehicle_shot_update_us(VehicleShotUpdateVehicleShotMoby *m) {
     }
     case 1:
         vec_set_length_us(p, p, -0.1f);
-        vec_add_ba(&vA0, &m->pos, &p->vel);
+        vec_add_ba(&vA0, &m->position, &p->vel);
         class_sound_play_mp(2, 0, m, 0x1094);
         if (p->unk_20 != 0) {
-            sB0.pos = m->pos;
+            sB0.pos = m->position;
             sB0.pos.w = 0.5f;
             if (sphere_in_view_mp(&sB0, &d0, 96.0f) > 0) {
                 if (d0 < 144.0f) {
@@ -160,16 +150,16 @@ void vehicle_shot_update_us(VehicleShotUpdateVehicleShotMoby *m) {
         return;
     }
     if (*D_001D5A10_sda_00533228 == 1) {
-        vA0 = m->pos;
+        vA0 = m->position;
         vA0.w = 0.5f;
         if (sphere_in_view_mp(&vA0, &d1, 96.0f) > 0) {
             draw_callback_add(projectile_glow_draw, m);
             if (d1 < 576.0f) {
                 if (p->unk_20 != 0) {
-                    sB0.pos = m->pos;
+                    sB0.pos = m->position;
                     projectile_ember_trail_us(m, &sB0, &v90);
                 } else {
-                    sB0.pos = m->pos;
+                    sB0.pos = m->position;
                     projectile_spark_trail_us(m, &sB0, &v90);
                 }
             }
@@ -177,10 +167,10 @@ void vehicle_shot_update_us(VehicleShotUpdateVehicleShotMoby *m) {
     } else {
         draw_callback_add(projectile_glow_draw, m);
         if (p->unk_20 != 0) {
-            vA0 = m->pos;
+            vA0 = m->position;
             projectile_ember_trail_us(m, &vA0, &v90);
         } else {
-            vA0 = m->pos;
+            vA0 = m->position;
             projectile_spark_trail_us(m, &vA0, &v90);
         }
     }

@@ -9,6 +9,7 @@
 #include "structs/globals_gameplay.h"
 #include "structs/globals_weapons.h"
 #include "structs/effects_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L07_003E40D0 */
 
@@ -54,7 +55,7 @@ extern f32 angle_add(f32, f32);
 extern void moby_point_position(void *, s32, void *);
 extern s32 rand_below(s32);
 extern f32 rand_range(f32, f32);
-extern u8 *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern void draw_callback_add(void *, void *);
 
 /* Update of the shot: falls under its gravity, damages what it hits, keeps a light on itself,
@@ -65,7 +66,7 @@ void glow_shot_update(struct Moby *moby) {
     vu0_v4 v10;
     GlowShotUpdateView damage;
     GlowShotPvars *vars;
-    u8 *particle;
+    struct Particle *particle;
     struct Moby *hit_moby;
     struct LightSlots *light;
     s32 hit;
@@ -149,8 +150,8 @@ void glow_shot_update(struct Moby *moby) {
     g = rand_range(500.0f, 1500.0f);
     particle = particle_spawn_ember(&v10, zero_vector, 0x11, 0x60, 0x101010, r, f, g, 1.0f, 0.0f, 0.0f);
     if (particle != 0) {
-        particle[2] = *particle_texture_lists_l07.unk_5C;
-        particle[3] = 0x44;
+        particle->texture = *particle_texture_lists_l07.unk_5C;
+        particle->blend = 0x44;
     }
     *(vu0_q *)&damage = *(vu0_q *)&v10;
     i = 3;

@@ -48,7 +48,7 @@ void scene_update_mobys(void) {
         moby->cur_key = key + 1;
         moby_anim_keys(moby);
         moby->lod_dist = 0xFF;
-        moby->bounds_frame = 0xFF;
+        moby->bounds_seq = 0xFF;
         moby->draw_dist = 0x1FF;
         moby_update_bounds(moby);
         moby->prev_seq = ((SceneUpdateMobysSceneMobyClass *)moby->pclass)->c - 1;

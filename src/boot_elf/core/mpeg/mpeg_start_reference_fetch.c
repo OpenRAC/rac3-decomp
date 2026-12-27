@@ -8,19 +8,6 @@
 void mpeg_start_reference_fetch();
 /* --- end of declarations from other files --- */
 
-typedef struct {
-    int unk_00;
-    u8 pad4[0x10 - 4];
-    int unk_10;
-} Pic_130AA0;
-typedef struct {
-    int unk_00;
-    int pad4;
-    int unk_08;
-    int unk_0C;
-    int unk_10;
-    u8 pad14[0x140 - 0x14];
-} Blk_130AA0;
 void mpeg_error_format(void *s, char *fmt, int x);
 void _getAllRefs(SkipMb0View *s, int x, int y, int flags, int mode, int *mv, int *fs, int *dmvec);
 int mpeg_decode_slice_boot(void *s, int n);

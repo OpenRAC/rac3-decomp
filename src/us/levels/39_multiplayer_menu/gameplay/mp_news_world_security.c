@@ -40,10 +40,11 @@ s32 net_request_check_timeout_us(u8 *);
 
 /* localdecomp:start func_L39_006DB820 */
 typedef struct {
-    u16 unk_00;
-    char _p02[0x28 - 0x02];
-    s32 world_id;
-    s32 unk_2C;
+    /* 0x00 */ u16 unk_00;
+    /* 0x02 */ u8 unk_02[0x13];
+    /* 0x15 */ u8 unk_15[0x13];
+    /* 0x28 */ s32 world_id;
+    /* 0x2C */ s32 unk_2C;
 } WorldSecurityRequest;
 typedef struct {
     char _p0[0x2F5C];
@@ -76,7 +77,7 @@ void *mp_news_world_security_us(WorldSecurityState *news, s32 arg1, s32 world_id
     g = mp_lobby_context_us;
     x = g->unk_50;
     loc.unk_00 = mp_news_message_id_us[0];
-    mp_strcpy_us((u8 *)&loc + 0x15, x);
+    mp_strcpy_us(loc.unk_15, x);
     loc.world_id = world_id;
     loc.unk_2C = arg1;
     news->unk_2F5C = 1;

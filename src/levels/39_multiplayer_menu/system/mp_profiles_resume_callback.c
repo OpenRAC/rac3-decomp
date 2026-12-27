@@ -112,7 +112,7 @@ struct MpProfilesScreenMenu *mp_profiles_screen_init(struct MpProfilesScreenMenu
 
     mp_menu_init(menu);
     menu->unk_60 = mp_profiles_screen_vtable;
-    menu->unk_2A4 = (u8 *)menu + 0x33C;
+    menu->unk_2A4 = menu->unk_33C;
     menu->unk_338 = 0;
     list_0068B4D0(&item_table);
     item_table.count = 7;

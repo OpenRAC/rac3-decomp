@@ -4,6 +4,7 @@
 #include "names/us/levels/shared.h"
 #include "vu0.h"
 #include "structs/math_types.h"
+#include "structs/moby.h"
 
 
 /* localdecomp:start func_L23_003B22B0 */
@@ -31,9 +32,9 @@ extern f32 angle_approach(u8 *a0, u8 *a1, f32 f12, f32 f13, f32 f14, f32 f15, s3
 /* Moves the boss towards target in one of four movement modes, facing yaw. Mode 3 flies with a
    slowly changing height and routes around obstacles along a path; the other modes walk on the
    ground. Mode 0 turns in place. */
-void holostar_boss_move_us(HolostarBossMoby *m, vu0_v4 *target, s32 mode, f32 speed)
+void holostar_boss_move_us(struct Moby *m, vu0_v4 *target, s32 mode, f32 speed)
 {
-    HolostarBossMoveVars *v = m->vars;
+    HolostarBossMoveVars *v = m->pvar;
     vu0_v4 t;
     f32 d;
 
@@ -61,7 +62,7 @@ void holostar_boss_move_us(HolostarBossMoby *m, vu0_v4 *target, s32 mode, f32 sp
         walker_step(m, &t, speed);
         walker_turn_towards(m, speed);
     } else {
-        if (mode == 0 || dist2_xy(&m->pos, target) < v->unk_A4 * v->unk_A4) {
+        if (mode == 0 || dist2_xy(&m->position, target) < v->unk_A4 * v->unk_A4) {
             walker_step_in_place_yaw(m, speed);
         } else {
             walker_step_facing_point(m, &t);
@@ -69,7 +70,7 @@ void holostar_boss_move_us(HolostarBossMoby *m, vu0_v4 *target, s32 mode, f32 sp
         if (0.0f < v->unk_118) {
             v->unk_118 = 0.0f;
         }
-        m->pos.z = raycast_down_height_us(&m->pos, 0, 0, 0.5f);
+        m->position.z = raycast_down_height_us(&m->position, 0, 0, 0.5f);
         d = vec_length_us(v->unk_110);
         if (D_L23_001DE328_003B22B0[v->unk_300] < d) {
             vec_scale_us(v->unk_110, v->unk_110, D_L23_001DE328_003B22B0[v->unk_300] / d);
@@ -77,13 +78,13 @@ void holostar_boss_move_us(HolostarBossMoby *m, vu0_v4 *target, s32 mode, f32 sp
     }
     if (mode == 3) {
         if (v->unk_334 != 0) {
-            angle_approach((u8 *)&m->angle, (u8 *)&v->rate, v->goal, 0.0034906587f, 0.0034906587f, 0.20943953f, 0);
+            angle_approach((u8 *)&*(s32 *)&m->rotation.y, (u8 *)&v->rate, v->goal, 0.0034906587f, 0.0034906587f, 0.20943953f, 0);
         } else {
-            angle_approach((u8 *)&m->angle, (u8 *)&v->rate, 0.0f, 0.0034906587f, 0.0034906587f, 0.20943953f, 0);
+            angle_approach((u8 *)&*(s32 *)&m->rotation.y, (u8 *)&v->rate, 0.0f, 0.0034906587f, 0.0034906587f, 0.20943953f, 0);
         }
     } else {
         v->rate = 0;
-        m->angle = 0;
+        *(s32 *)&m->rotation.y = 0;
     }
 }
 /* localdecomp:end func_L23_003B22B0 */

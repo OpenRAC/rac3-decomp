@@ -11,6 +11,7 @@
 #include "structs/globals_movie.h"
 #include "structs/globals_weapons.h"
 #include "structs/cutscene.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L14_0040E918 */
 extern vu0_v4 camera_position;
@@ -124,7 +125,7 @@ void koros_cutscene_sparks_draw(void) {
             spark->scale += life_left * koros_spark_growth_rate;
             spark->timer -= 1;
         }
-        spark = (struct KorosCutsceneSparksSpark *)((u8 *)spark + 0x20);
+        spark = (struct KorosCutsceneSparksSpark *)(spark->unk_20);
     }
     if (cutscene_playback_koros.frame < 0x466) {
         for (i = 0; i < 14; i++) {
@@ -147,8 +148,8 @@ extern f32 rand_range(f32, f32);
 extern s32 rand_below(s32);
 extern void vec_add_dir_from_angles(void *, void *, f32, f32, f32);
 extern void vec_set_length(void *, void *, f32);
-extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, u32, u32, s32, f32, f32, f32);
-extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, u32, u32, s32, f32, f32, f32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern f32 rand_range_signed(f32, f32);
 /* Spawns a burst of 15 to 20 spinning sprites scattered round a point, each drifting outward,
    about half with an extra small spark. */
@@ -166,7 +167,7 @@ void koros_spark_burst_spawn(void *position) {
     f32 size;
     f32 radius;
     f32 yaw;
-    u8 *particle;
+    struct Particle *particle;
     vu0_v4 *pp;
     f32 end_size;
     center = *(vu0_v4 *)position;
@@ -186,10 +187,10 @@ void koros_spark_burst_spawn(void *position) {
         spin = rand_int(-1, 1);
         particle = particle_spawn_spinning_sprite(&point, &velocity, life, spin, 0x7F407FFF, 0x001020FF, 0, size * 210000.0f, end_size * 210000.0f, 0.0f);
         if (particle != 0) {
-            particle[9] = 0xF2;
-            particle[2] = koros_particle_texture_lists.unk_184[3];
+            particle->draw_range = 0xF2;
+            particle->texture = koros_particle_texture_lists.unk_184[3];
             if (rand_below(2) == 0) {
-                particle[3] = 0x44;
+                particle->blend = 0x44;
             }
         }
         if (rand_below(2) == 0) {
@@ -198,9 +199,9 @@ void koros_spark_burst_spawn(void *position) {
             life2 = (rand_int(40, 65) * 5 + 2) / 6;
             particle = particle_spawn_sprite(&point, &velocity, life2, 0x7F407FFF, c, 0x7F, 0x7F, rand_range(0.5f, 1.0f) * 210000.0f, 0.0f, 0.0f, 1);
             if (particle != 0) {
-                particle[9] = 0xF2;
+                particle->draw_range = 0xF2;
                 if (rand_below(2) == 0) {
-                    particle[3] = 0x44;
+                    particle->blend = 0x44;
                 }
             }
         }

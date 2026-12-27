@@ -9,11 +9,12 @@
 #include "structs/globals_vehicles.h"
 #include "structs/vehicles_types.h"
 #include "structs/weapons_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L18_00322F80 */
 extern s32 sphere_in_view(void *, void *, f32);
 extern void blast_pieces_spawn(void *, void *, void *, f32, f32, f32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern u8 *explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+extern struct Moby *explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
 /* Explosion at a point (the moby's position when at is null): flying pieces, fewer the farther
    it is from view and none when off screen, plus the fireball itself. */
@@ -82,7 +83,7 @@ s32 vehicle_shot_l18_coll_line(s32 a0, void *a1, void *a2, s32 a3, void *a4, s32
 /* localdecomp:start func_L18_00323278 */
 extern struct Hero hero;
 extern struct CollisionResult collision_result;
-extern VehicleShotMoby *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern f32 rand_range(f32, f32);
 extern void moby_update_bounds(void *);
 extern s32 moby_play_sound(s32, s32, void *);
@@ -97,7 +98,7 @@ extern void moby_remove(void *);
    phases. If something already stands between the hero and the muzzle it explodes at once and 0
    is returned; otherwise returns the moby. */
 VehicleShotMoby *vehicle_shot_l18_spawn(u8 *owner, vu0_v4 *at, vu0_v4 *to, s32 extra_word, s32 extra_word2, f32 f12, f32 f13, f32 f14, f32 f15) {
-    VehicleShotMoby *moby;
+    struct Moby *moby;
     VehicleShotVars *pvars;
     vu0_v4 from_hero;
     vu0_v4 forward;
@@ -108,17 +109,17 @@ VehicleShotMoby *vehicle_shot_l18_spawn(u8 *owner, vu0_v4 *at, vu0_v4 *to, s32 e
     if (moby == 0) {
         return 0;
     }
-    moby->unk_30 = 0xFF;
-    moby->yaw = f12;
-    moby->unk_F4 = f13;
-    moby->unk_32 = 0xFF;
-    moby->unk_31 = 1;
-    moby->unk_20 = 0;
-    moby->unk_2C = moby->cls->unk_24 * 0.25f;
-    pvars = moby->vars;
+    moby->update_dist = 0xFF;
+    moby->rotation.z = f12;
+    moby->rotation.y = f13;
+    moby->draw_dist = 0xFF;
+    moby->in_view = 1;
+    moby->state = 0;
+    moby->scale = ((VehicleShotClass *)moby->pclass)->unk_24 * 0.25f;
+    pvars = moby->pvar;
     pvars->owner = owner;
     pvars->extra_word2 = extra_word2;
-    moby->pos = *at;
+    moby->position = *at;
     pvars->unk_20 = *at;
     pvars->unk_10 = *to;
     pvars->unk_50 = rand_range(-0.007736f, 0.007736f);
@@ -139,8 +140,8 @@ VehicleShotMoby *vehicle_shot_l18_spawn(u8 *owner, vu0_v4 *at, vu0_v4 *to, s32 e
     if (vehicle_shot_l18_coll_line(-1, &from_hero, at, 0, pvars->owner, 0) != 0) {
         collision = &collision_result;
         if (collision->hit == 0 || (collision->hit != hero.body_moby && collision->hit != (struct Moby *)pvars->owner)) {
-            moby->pos = collision->pos;
-            dir_from_angles(&forward, pvars->length, moby->yaw, -moby->unk_F4);
+            moby->position = collision->pos;
+            dir_from_angles(&forward, pvars->length, moby->rotation.z, -moby->rotation.y);
             vec_reflect(&bounce_dir, &forward, &collision->nrm);
             vec_set_length(&bounce_dir, &bounce_dir, 0.0400000028f);
             vehicle_shot_l18_explode(moby, &bounce_dir, 0, 0.0f, 0.0f);
@@ -158,7 +159,7 @@ extern u8 *vehicle_shot_trail_texture __attribute__((section(".data")));
 extern f32 rand_range_signed(f32, f32);
 extern s32 random_next(void);
 extern s32 rand_int(s32, s32);
-extern u8 *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 
 /* Emits one particle of the shot's trail somewhere along dir behind the moby, randomly either a
    dark large one or a lighter smaller one. */
@@ -170,7 +171,7 @@ void vehicle_shot_l18_emit_trail(struct Moby *moby, vu0_v4 *forward) {
     s32 ember_arg;
     s32 alpha;
     s32 color;
-    u8 *ember;
+    struct Particle *ember;
 
     size = rand_range(200.0f, 1000.0f);
     ember_arg = rand_range_signed(1.0f, 3.0f);
@@ -194,35 +195,14 @@ void vehicle_shot_l18_emit_trail(struct Moby *moby, vu0_v4 *forward) {
     }
     ember = particle_spawn_ember(&pos, &velocity, (rand_int(0x1C, 0x28) * 5 + 2) / 6, alpha, color, ember_arg, 273000.0f, size, 1.0f, 0.0f, 0.0f);
     if (ember != 0) {
-        ember[2] = *vehicle_shot_trail_texture;
-        ember[3] = alpha == 0x7F ? 0x48 : 0x44;
+        ember->texture = *vehicle_shot_trail_texture;
+        ember->blend = alpha == 0x7F ? 0x48 : 0x44;
     }
 }
 /* localdecomp:end func_L18_00323518 */
 
 /* localdecomp:start func_L18_00323760 */
 #include "vu0.h"
-typedef struct {
-    /* 0x00 */ u8 pad0[0x24];
-    /* 0x24 */ f32 unk_24;
-} U_00323760;
-typedef struct {
-    /* 0x00 */ u8 pad0[0x10];
-    /* 0x10 */ vu0_q pos;
-    /* 0x20 */ u8 pad20[4];
-    /* 0x24 */ U_00323760 *pclass;
-    /* 0x28 */ u8 pad28[4];
-    /* 0x2C */ f32 scale;
-    /* 0x30 */ u8 pad30;
-    /* 0x31 */ u8 in_view;
-    /* 0x32 */ u8 pad32[0x68 - 0x32];
-    /* 0x68 */ VehicleShotUpdateVars *pvars;
-    /* 0x6C */ u8 pad6C[0xAA - 0x6C];
-    /* 0xAA */ u16 oclass;
-    /* 0xAC */ u8 padAC[0xF4 - 0xAC];
-    /* 0xF4 */ f32 unk_F4;
-    /* 0xF8 */ f32 unk_F8;
-} VehicleShotUpdateMoby;
 __asm__(".extern D_L18_001DC7A4, 4");
 __asm__(".extern D_L18_001DC7A8, 4");
 __asm__(".extern D_L18_001DC7AC, 4");
@@ -243,7 +223,7 @@ extern s32 timer_tick(void *);
 /* Update of the spiral shot: turns towards its aim point, advances, and tests the path with a
    damaging line check. It explodes when it hits something and is removed when it leaves the
    world or its time runs out. */
-void vehicle_shot_l18_update(VehicleShotUpdateMoby *moby) {
+void vehicle_shot_l18_update(struct Moby *moby) {
     VehicleShotUpdateVars *pvars;
     vu0_q segment[2];
     vu0_v4 to_aim;
@@ -257,16 +237,16 @@ void vehicle_shot_l18_update(VehicleShotUpdateMoby *moby) {
     vu0_q *pos;
     f32 blast_size;
 
-    if (moby == 0 || (pvars = moby->pvars) == 0) {
+    if (moby == 0 || (pvars = moby->pvar) == 0) {
         return;
     }
-    moby->scale += (moby->pclass->unk_24 - moby->scale) * 0.0600000024f;
+    moby->scale += (moby->pclass->scale - moby->scale) * 0.0600000024f;
     pvars->length += (vehicle_shot_speed - pvars->length) * 0.120000005f * 1.44f;
     draw_callback_add(vehicle_shot_l18_draw_glow, moby);
-    vec_sub_ba(&to_aim, &pvars->unk_10, &moby->pos);
-    moby->unk_F8 = angle_spring_step(moby->unk_F8, fast_atan2(to_aim.x, to_aim.y),
+    vec_sub_ba(&to_aim, &pvars->unk_10, &moby->position);
+    moby->rotation.z = angle_spring_step(moby->rotation.z, fast_atan2(to_aim.x, to_aim.y),
                                vehicle_shot_turn_accel, vehicle_shot_turn_damping, vehicle_shot_turn_max_speed, &pvars->unk_3C);
-    moby->unk_F4 = angle_spring_step(moby->unk_F4, -fast_atan2(vec_length_xy(&to_aim), to_aim.z),
+    moby->rotation.y = angle_spring_step(moby->rotation.y, -fast_atan2(vec_length_xy(&to_aim), to_aim.z),
                                vehicle_shot_turn_accel, vehicle_shot_turn_damping, vehicle_shot_turn_max_speed, &pvars->unk_40);
     vec_sub_ab(&to_aim, &pvars->unk_10, &pvars->pos);
     if (vec_length(&to_aim) < 6.0f) {
@@ -274,15 +254,15 @@ void vehicle_shot_l18_update(VehicleShotUpdateMoby *moby) {
     } else {
         pvars->unk_44 += 0.120000005f;
     }
-    dir_from_angles(&segment[1], pvars->length, moby->unk_F8, -moby->unk_F4);
+    dir_from_angles(&segment[1], pvars->length, moby->rotation.z, -moby->rotation.y);
     if (moby->in_view != 0) {
         vehicle_shot_l18_emit_trail((struct Moby *)moby, (vu0_v4 *)&segment[1]);
     }
-    pos = &moby->pos;
-    segment[0] = moby->pos;
+    pos = &moby->position;
+    segment[0] = *(vu0_q *)&moby->position;
     vec_add_ab(&pvars->pos, &pvars->pos, &segment[1]);
-    moby->pos = pvars->pos;
-    if (((f32 *)&moby->pos)[0] < 0.0f || ((f32 *)&moby->pos)[1] < 0.0f || ((f32 *)&moby->pos)[2] < 0.0f) {
+    *(vu0_q *)&moby->position = pvars->pos;
+    if (((vu0_v4 *) &moby->position)->x < 0.0f || ((vu0_v4 *) &moby->position)->y < 0.0f || ((vu0_v4 *) &moby->position)->z < 0.0f) {
         moby_remove(moby);
         return;
     }
@@ -292,8 +272,8 @@ void vehicle_shot_l18_update(VehicleShotUpdateMoby *moby) {
     damage_info.unk_20 = 1;
     damage_info.unk_00 = segment[1];
     set_vector_length_xy(&damage_info, &damage_info, 1.0f);
-    ((f32 *)&damage_info.unk_00)[2] = 1.0f;
-    ((f32 *)&damage_info.unk_00)[3] = 5627.9248f;
+    ((vu0_v4 *) &damage_info.unk_00)->z = 1.0f;
+    ((vu0_v4 *) &damage_info.unk_00)->w = 5627.9248f;
     damage_info.unk_18 = 3;
     damage_info.unk_19 = 3;
     damage_info.oclass = moby->oclass;
@@ -303,8 +283,8 @@ void vehicle_shot_l18_update(VehicleShotUpdateMoby *moby) {
         hit_moby = ((struct CollisionResult *)&collision_result)->hit;
         if ((hit_moby != 0 && hit_moby != pvars->moby && hit_moby->oclass != 0x15A5) || ((struct CollisionResult *)&collision_result)->count > 0) {
             hit_pos = &*(vu0_q *)&((struct CollisionResult *)&collision_result)->pos;
-            moby->pos = *hit_pos;
-            dir_from_angles(&segment[1], pvars->length, moby->unk_F8, -moby->unk_F4);
+            *(vu0_q *)&moby->position = *hit_pos;
+            dir_from_angles(&segment[1], pvars->length, moby->rotation.z, -moby->rotation.y);
             bounce_ptr = &bounce_dir;
             vec_reflect(bounce_ptr, (f32 *)&segment[1], (f32 *)&*(vu0_q *)&((struct CollisionResult *)&collision_result)->nrm);
             vec_set_length(bounce_ptr, bounce_ptr, 0.0400000028f);

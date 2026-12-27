@@ -7,6 +7,7 @@
 #include "structs/shared_effects_records.h"
 #include "structs/vector.h"
 #include "structs/effects_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L07_003CB9B8 */
 /* from rac3-decomp's `whip_wave_rocks` (same shape) */
@@ -21,7 +22,7 @@ extern void vec_random_direction_length(f32 *, f32, f32);
 extern f32 rand_range(f32, f32);
 extern s32 rand_below(s32);
 extern s32 rand_int(s32, s32);
-extern u8 *particle_spawn_sprite(void *, f32 *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, f32 *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 
 /* Throws two dust or chip particles from the point pos, colored by the level. */
 void impact_dust_spray(void *pos) {
@@ -29,7 +30,7 @@ void impact_dust_spray(void *pos) {
     s32 i;
     f32 size;
     s32 color;
-    u8 *particle;
+    struct Particle *particle;
 
     for (i = 0; i < 2; i++) {
         vec_random_direction_length(velocity, 0.08000000566244125f, 0.11000000685453415f);
@@ -54,8 +55,8 @@ void impact_dust_spray(void *pos) {
         particle = particle_spawn_sprite(pos, velocity, (rand_int(90, 150) * 5 + 2) / 6, color, -2, 127, 127,
                                      size * 210000.0f, size * 210000.0f, 0.006240000482648611f, 0);
         if (particle != 0) {
-            particle[2] = particle_texture_lists_l07[97][rand_below(3) + 10];
-            particle[3] = 0x44;
+            particle->texture = particle_texture_lists_l07[97][rand_below(3) + 10];
+            particle->blend = 0x44;
         }
     }
 }
@@ -163,7 +164,7 @@ __asm__(".extern D_L07_001DE6E0, 4");
 __asm__(".extern D_L07_001DE6E4, 4");
 __asm__(".extern D_L07_001DE6E8, 4");
 extern void vec_set_length(void *, void *, f32);
-extern u8 *particle_spawn_smoke_puff(void *, void *, s32, s32, s32, s32, s32, s32);
+extern struct Particle *particle_spawn_smoke_puff(void *, void *, s32, s32, s32, s32, s32, s32);
 
 /* Puts out a tunable number of smoke puffs at pos with random velocities. */
 void impact_smoke_puffs(void *pos) {

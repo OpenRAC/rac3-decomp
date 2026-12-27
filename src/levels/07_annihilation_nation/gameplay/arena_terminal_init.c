@@ -43,7 +43,7 @@ void arena_terminal_init(struct Moby *moby) {
     if ((D_00142C30[0] & 0x10000) == 0) {
         linked = annihilation_moby_base + (vars->unk_08 << 8);
         moby_set_triggered(linked, 1);
-        (*(void (**)(char *))(linked + 0x64))(linked);
+        (((void (*)(char *)) ((struct Moby *) linked)->update))(linked);
         moby_set_state((s32)moby, 0xA, -1);
         return;
     }

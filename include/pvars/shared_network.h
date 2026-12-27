@@ -162,12 +162,6 @@ struct MorphCreatureVars {
     /* 0x9C */ s32 player;
 };
 
-/* Used by mp_morph_creature_remove. */
-struct MpMorphCreatureVars {
-    /* 0x00 */ u8 unk_00[0x9c];
-    /* 0x9C */ s32 unk_9C;
-};
-
 /* Used by net_msg_moby_pvar_set_mp. */
 struct NetMsgMobyPvarVars {
     /* 0x00 */ s32 unk_00;

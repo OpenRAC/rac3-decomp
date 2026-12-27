@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
@@ -24,7 +25,7 @@ extern void hero_neck_spring_set_gains(f32 a, f32 b);
 #include "vu0.h"
 extern s32 D_L01_001DFBC0_004E2F50; /* the frame counter */
 extern LookTargetMoby *target_mobys_us[]; /* what he may look at, to a 0 */
-extern MobyDamageRecord *moby_damage_record_us(LookTargetMoby *moby);
+extern struct DamageRecord *moby_damage_record_us(LookTargetMoby *moby);
 extern f32 vec_distance_xy_us(void *a, void *b);
 extern f32 vec3_scale_in_place_us(f32 x, f32 y);
 extern f32 angle_between_us(f32 a, f32 b);
@@ -41,9 +42,9 @@ void hero_head_look_us(void) {
     s32 i;
     LookTargetMoby *moby;
     LookTargetMoby *best;
-    MobyDamageRecord *record;
+    struct DamageRecord *record;
     LookTargetMoby *aim;
-    MobyDamageRecord *aim_record;
+    struct DamageRecord *aim_record;
     f32 best_score;
     f32 best_priority;
     f32 distance;
@@ -86,7 +87,7 @@ void hero_head_look_us(void) {
                     continue;
                 }
                 distance = vec_distance_xy_us(&(*(struct Hero *)&(*(struct Hero *)&hero_us)).pos, &moby->pos);
-                if (distance > record->range) {
+                if (distance > record->unk_28) {
                     continue;
                 }
                 /* within 90 deg of where he faces */
@@ -110,7 +111,7 @@ void hero_head_look_us(void) {
                         score = 0.0f;
                     }
                 }
-                priority = record->priority;
+                priority = record->unk_29;
                 if (priority > best_priority || score < best_score) {
                     if (best_priority < priority) {
                         best_priority = priority;
@@ -142,9 +143,9 @@ void hero_head_look_us(void) {
         aim_record = moby_damage_record_us(aim);
         if (aim_record != 0) {
             if (gun) {
-                target.v.z += aim_record->height;
+                target.v.z += aim_record->aim_height;
             } else {
-                target.v.z += aim_record->height8 * 0.125f;
+                target.v.z += aim_record->unk_2A * 0.125f;
             }
         }
         if (gun) {

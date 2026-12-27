@@ -2,6 +2,7 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
 #include "structs/vehicles_types.h"
+#include "structs/moby.h"
 
 /*
  * NTSC-U version of `vehicle_update_damage`. Constants changed from PAL to NTSC-U: 0.1 ->
@@ -25,7 +26,7 @@ typedef struct MpVehicleDamageView {
     s32 unk_328;
 } MpVehicleDamageView;
 
-extern VehicleUpdateDamageMobyHit *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern f32 moby_hit_damage_us(void *, void *);
 extern s32 hero_record_attacker_mp(void *, void *, s32);
 extern s32 func_00132100(f32);
@@ -50,7 +51,7 @@ __asm__(".extern D_001DAAF0_sda_00666488, 4");
  * health at 0x308, calls `vehicle_guber_event_new` with a state (6 when health reaches 0), and ends an
  * animation phase when its timer expires. */
 void vehicle_update_damage_us(MpVehicleDamageView *s) {
-    VehicleUpdateDamageMobyHit *t;
+    struct MobyHit *t;
     f32 f;
     f32 g;
     f32 vec[4];
@@ -58,9 +59,9 @@ void vehicle_update_damage_us(MpVehicleDamageView *s) {
     s32 r;
 
     t = damage_queue_get(s->o2D0, -1, 0);
-    if (t != 0 && t->o20 != 0) {
-        if ((s->ratchet != 0 && hero_record_attacker_mp(s->ratchet, t->o20, 0) == 0) ||
-            (s->ratchet2 != 0 && hero_record_attacker_mp(s->ratchet2, t->o20, 0) == 0)) {
+    if (t != 0 && t->attacker != 0) {
+        if ((s->ratchet != 0 && hero_record_attacker_mp(s->ratchet, t->attacker, 0) == 0) ||
+            (s->ratchet2 != 0 && hero_record_attacker_mp(s->ratchet2, t->attacker, 0) == 0)) {
             s->o2D0->unk_A8 = 0xFF;
             return;
         }
@@ -69,15 +70,15 @@ void vehicle_update_damage_us(MpVehicleDamageView *s) {
     if (f != 0.0f) {
         if ((s->ratchet == 0 && s->ratchet2 == 0 && net_is_host_us[0] != 0) || (s->ratchet != 0 && s->ratchet->unk_1A14 != 0) ||
             (s->ratchet2 != 0 && s->ratchet2->unk_1A14 != 0)) {
-            if (t->unk_29 >= 3 && (t->o20 == 0 || t->o20->unk_AA != 0x15A5)) {
+            if (t->unk_29[0] >= 3 && (t->attacker == 0 || ((VehicleDamageMoby *)t->attacker)->unk_AA != 0x15A5)) {
                 f *= 2.2f;
             }
             g = s->unk_308 - f;
             if (s->ratchet != 0) {
-                hero_record_attacker_mp(s->ratchet, t->o20, 0);
+                hero_record_attacker_mp(s->ratchet, t->attacker, 0);
             }
             if (s->ratchet2 != 0) {
-                hero_record_attacker_mp(s->ratchet2, t->o20, 0);
+                hero_record_attacker_mp(s->ratchet2, t->attacker, 0);
             }
             vehicle_guber_event_new(s, func_00132100(g), 0xF, -1);
         }

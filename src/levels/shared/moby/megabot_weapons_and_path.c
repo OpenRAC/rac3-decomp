@@ -14,6 +14,7 @@
 #include "structs/shared_moby_records.h"
 #include "structs/globals_gameplay.h"
 #include "structs/moby_types.h"
+#include "structs/particle.h"
 
 typedef struct {
     s32 segment;
@@ -260,7 +261,7 @@ s32 megabot_upkeep(struct Moby *moby, struct MegabotVars3 *pvars) {
             pvars->unk_308 = 1.0f;
         }
     }
-    joint_layer_target_scale_by_flag((u8 *)pvars->part, (u8 *)pvars + 0x500, 4, 1, 2.5f);
+    joint_layer_target_scale_by_flag((u8 *)pvars->part, pvars->unk_500, 4, 1, 2.5f);
     return 1;
 }
 /* localdecomp:end func_L06_00351C48 */
@@ -434,14 +435,14 @@ void megabot_fire_mortar(u8 *moby, struct MegabotFireMortarVars *pvars, s32 side
 
     moby_point_position(pvars->moby, megabot_mortar_joints[side], (f32 *)&pos);
     if (side == 0) {
-        vec_scale(&offset, ((u8 *)pvars->moby) + 0xD0, -0.35f);
+        vec_scale(&offset, &((struct Moby *) pvars->moby)->matrix[1], -0.35f);
         vec_add_ab(&pos, &offset, &pos);
     } else {
-        vec_scale(&offset, ((u8 *)pvars->moby) + 0xD0, 0.35f);
+        vec_scale(&offset, &((struct Moby *) pvars->moby)->matrix[1], 0.35f);
         vec_add_ab(&pos, &offset, &pos);
     }
     pos.z += 0.3f;
-    vec_scale(&velocity, ((u8 *)pvars->moby) + 0xC0, 0.2f);
+    vec_scale(&velocity, ((struct Moby *) pvars->moby)->matrix, 0.2f);
     velocity.z = 1.0f;
     vec_set_length(&velocity, &velocity, 0.6f);
     megabot_spawn_mortar_shell(moby, (u8 *)&pos, (f32 *)&velocity, ((pvars->unk_35C - 1) & 3) == 0, pvars->damage);
@@ -1519,7 +1520,7 @@ extern f32 rand_angle(void);
 extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
 extern s32 rand_below(s32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 
 /* Puffs dust on the ground below a point less than 20 units up: a3 particles, fainter the higher
    the point is. The moby and pvars arguments are unused. */
@@ -1534,7 +1535,7 @@ void megabot_spawn_ground_dust(u8 *a0, u8 *a1, void *pos, s32 count) {
     f32 ground_z;
     f32 z;
     s32 alpha;
-    u8 *particle;
+    struct Particle *particle;
 
     probe = *(vu0_v4 *)pos;
     ground_pos = *(vu0_v4 *)pos;
@@ -1570,8 +1571,8 @@ void megabot_spawn_ground_dust(u8 *a0, u8 *a1, void *pos, s32 count) {
                 velocity.z = z;
                 particle = particle_spawn_flame(pp, qq, 0x32, 0x303234, rand_below(3), alpha, 0, 0, 157500.0f, 315000.0f, 0.0f);
                 if (particle != 0) {
-                    particle[2] = *D_L06_0021E4D8.unk_5C;
-                    particle[3] = 0x48;
+                    particle->texture = *D_L06_0021E4D8.unk_5C;
+                    particle->blend = 0x48;
                 }
                 count--;
             } while (count != 0);

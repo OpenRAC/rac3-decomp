@@ -90,7 +90,7 @@ extern void mp_hud_ammo_counter_set(s32, s32, s32);
 extern void mp_weapon_hud_keep_alive(s32, s32);
 extern void mp_hud_button_prompt_show(s32, s32, s32);
 extern void mp_hud_weapon_upgrade_gauge_set(s32, void *);
-extern s32 fast_subtract_rotations_cf(void *);
+extern s32 timer_tick_byte(void *);
 extern void timer_tick(s32 *);
 extern s32 overlay_get_second_flag_mp(s32);
 extern void overlay_set_second_flag_mp(s32, s32);
@@ -326,7 +326,7 @@ void mp_hud_update(void) {
                 if (ratchet->unk_2534->menu_pressed & 0x100) {
                     overlay_set_second_flag_mp(i, (overlay_get_second_flag_mp(i) ^ 1) & 0xFF);
                 }
-            } else if (fast_subtract_rotations_cf(&ratchet->unk_44F0) == 2) {
+            } else if (timer_tick_byte(&ratchet->unk_44F0) == 2) {
                 if (ratchet->unk_2534->menu_held & 0x400) {
                     overlay_set_second_flag_mp(i, (overlay_get_second_flag_mp(i) ^ 1) & 0xFF);
                 }

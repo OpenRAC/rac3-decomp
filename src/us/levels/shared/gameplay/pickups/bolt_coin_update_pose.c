@@ -17,10 +17,6 @@ extern vu0_v4 bolt_coin_spin_quats_us[][2];
 extern u8 *moby_array_base_veldin_us;
 extern s32 D_L01_001DFBC0_002F8AE0;
 
-typedef struct {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ vu0_q unk_10;
-} BoltCoinUpdatePoseData;
 
 __asm__(".extern D_L01_001DFBC0_002F8AE0, 16");
 /* Works out where a bolt coin sits this frame: advances its spin and places it from its resting
@@ -35,7 +31,7 @@ void bolt_coin_update_pose_us(struct Moby *obj, vu0_q *out_pos, vu0_q *out_rot) 
     extern void quat_rotate_vec_us(void *, void *, void *);
     extern s32 coll_sphere_push(void *, s32, void *, f32);
     extern void moby_set_state(void *, s32, s32);
-    extern u8 *moby_moving_collision_us(void *);
+    extern struct Moby *moby_moving_collision_us(void *);
     extern void front_mat3_from_quat_us(void *, void *);
     extern void vec_scale_us(f32 *, f32 *, f32);
     vu0_v4 offset, position, rotation, direction, angles, parent_matrix;
@@ -62,12 +58,12 @@ void bolt_coin_update_pose_us(struct Moby *obj, vu0_q *out_pos, vu0_q *out_rot) 
                 detach = !coll_sphere_push(&obj->position, 0x22, obj, 0.25f);
             }
             if (detach) {
-                BoltCoinUpdatePoseData *p;
+                struct Moby *p;
                 moby_set_state(obj, 1, -1);
                 qzero(&vars->unk_20);
                 vars->unk_20.w = 1.0f;
                 p = moby_moving_collision_us(vars->parent);
-                if (p) *(vu0_q *)&vars->unk_30 = p->unk_10;
+                if (p) *(vu0_q *)&vars->unk_30 = *(vu0_q *)&p->position;
                 else qzero(&vars->unk_30);
                 vars->parent = 0;
             }

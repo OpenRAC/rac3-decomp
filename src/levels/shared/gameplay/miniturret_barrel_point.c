@@ -19,6 +19,8 @@
 #include "structs/gameplay_types.h"
 #include "structs/weapons_types.h"
 #include "structs/camera.h"
+#include "structs/particle.h"
+#include "structs/enemy.h"
 
 
 /* localdecomp:start func_L01_0032C6B8 */
@@ -27,10 +29,6 @@ typedef struct {
     u8 pad0[0x48];
     s32 unk_48;
 } S_32C6B8m;
-typedef struct {
-    u8 pad0[0x68];
-    S_32C6B8m *unk_68;
-} S_32C6B8;
 extern u8 *joint_layer_get(s32 a0);
 extern void vec3_cross(void *, void *, void *);
 extern void vec_set_length(void *, void *, f32);
@@ -39,20 +37,20 @@ extern void matrix_rotation_to_quaternion(void *, void *);
 extern void moby_point_position(void *, s32, void *);
 
 /* Rotates the Miniturret's barrel joint so that it points along the given direction. */
-void miniturret_barrel_point(S_32C6B8 *moby, vu0_q *direction) {
+void miniturret_barrel_point(struct Moby *moby, vu0_q *direction) {
     struct { vu0_q a, b, c, d, e, f, g; } L;
     u8 *joint_layer;
 
-    joint_layer = joint_layer_get(moby->unk_68->unk_48);
+    joint_layer = joint_layer_get(((S_32C6B8m *)moby->pvar)->unk_48);
     L.a = L.d = *direction;
     L.e = 0;
-    ((f32 *)&L.e)[2] = 1.0f;
+    ((vu0_v4 *) &L.e)->z = 1.0f;
     vec3_cross(&L.b, &L.a, &L.e);
     vec_set_length(&L.b, &L.b, 1.0f);
     vec3_cross(&L.c, &L.b, &L.a);
     matrix_rotation_to_quaternion(joint_layer + 0x10, &L.a);
     moby_point_position(moby, 0, &L.f);
-    vec_rotate_by_matrix(&L.d, direction, (u8 *)moby + 0xC0);
+    vec_rotate_by_matrix(&L.d, direction, &moby->matrix[0]);
     vec_add_ab(&L.g, &L.d, &L.f);
 }
 /* localdecomp:end func_L01_0032C6B8 */
@@ -103,7 +101,7 @@ struct Moby *miniturret_turret_spawn(vu0_q *pos, vu0_q *velocity) {
         position = &moby->position;
         vars = moby->pvar;
         *(vu0_q *)&moby->position = *pos;
-        *(vu0_q *)&vars->bsphere = *velocity;
+        *(vu0_q *)&vars->velocity = *velocity;
         mat3_from_euler_vu0(moby->matrix, hero_moby[0] + 0xF0);
         gravity_up_0032C7A0(position, world_up);
         vec_set_length(barrel_axis, &moby->matrix[2], 1.0f);
@@ -114,12 +112,12 @@ struct Moby *miniturret_turret_spawn(vu0_q *pos, vu0_q *velocity) {
         front_mat3_from_quat(tilt_quat, tilt_matrix);
         matrix_multiply(moby->matrix, tilt_matrix, moby->matrix);
         idle_frames = (miniturret_idle_time * 5 + 2) / 6;
-        vars->pvar = 0;
+        vars->owner = 0;
         ammo = (weapon_table_l01_0032C7A0 + item_weapon_rows[0x15])->ammo;
         qzero(&vars->position);
         vars->unk_66 = 0;
         vars->position.x = 1.0f;
-        vars->anim_layer = 0;
+        vars->unk_50 = 0;
         vars->position22 = vars->position;
         vars->unk_44 = 0;
         vars->ammo = ammo;
@@ -409,7 +407,7 @@ extern void fx_quad_draw(void *, void *, s32);
 
 /* Draws the muzzle glow as three camera-facing sprites, each half the size of the one before;
    the colors depend on the weapon's level. */
-void miniturret_muzzle_glow(void *m, vu0_v4 *pos) {
+void miniturret_muzzle_glow(struct Moby *m, vu0_v4 *pos) {
     A_0032CF90 quad;
     MiniturretBillboard transform;
     f32 size;
@@ -780,7 +778,7 @@ extern void gravity_up(void *, void *);
 extern s32 rand_below(s32);
 extern void vec_rotate_axis(void *, void *, void *, f32);
 extern f32 rand_range_signed(f32, f32);
-extern u8 *particle_spawn_sparkle(void *, s32, f32, f32, u32, s32, s32, void *, f32, s32);
+extern struct Particle *particle_spawn_sparkle(void *, s32, f32, f32, u32, s32, s32, void *, f32, s32);
 
 /* Spawns the given number of pairs of sparkle particles at a shot's impact point, thrown out
    around the surface's up direction. */
@@ -789,7 +787,7 @@ void miniturret_hit_sparkles(u8 *pos, s32 count) {
     f32 size, speed;
     s32 spin, i;
     u32 colour;
-    u8 *sparkle;
+    struct Particle *sparkle;
     u8 *row;
 
     vec_sub_ab(&to_camera, &camera_position, pos);
@@ -815,17 +813,17 @@ void miniturret_hit_sparkles(u8 *pos, s32 count) {
             if ((random_next() & 1) == 0) {
                 vec_scale(&velocity, &velocity, 1.5f);
                 sparkle = particle_spawn_sparkle(&at, 0x32, size * 0.1f * 3.5f, size, colour, 0, spin, &velocity, D_L01_001DCEA0 * 1.44f, 1);
-                if (sparkle) sparkle[9] = 0x74;
+                if (sparkle) sparkle->draw_range = 0x74;
                 sparkle = particle_spawn_sparkle(&at, 0x32, size * 0.07f * 3.5f, size * 0.7f, 0x7F7F7F7F, 1, -spin, &velocity, D_L01_001DCEA0 * 1.44f, 1);
-                if (sparkle) sparkle[9] = 0x74;
+                if (sparkle) sparkle->draw_range = 0x74;
             } else {
                 vec_sub_ba(&camera_push, &camera_position, &at);
                 vec_set_length(&camera_push, &camera_push, speed);
                 vec_add_ab(&velocity, &velocity, &camera_push);
                 sparkle = particle_spawn_sparkle(&at, 0x21, size * 0.1f * 20.5f, size, colour, 0, spin, &velocity, D_L01_001DCEA0 * 1.44f, 1);
-                if (sparkle) sparkle[9] = 0x74;
+                if (sparkle) sparkle->draw_range = 0x74;
                 sparkle = particle_spawn_sparkle(&at, 0x21, size * 0.07f * 20.5f, size * 0.7f, 0x7F7F7F7F, 1, -spin, &velocity, D_L01_001DCEA0 * 1.44f, 1);
-                if (sparkle) sparkle[9] = 0x74;
+                if (sparkle) sparkle->draw_range = 0x74;
             }
         }
 }
@@ -1252,23 +1250,16 @@ s32 megaturret_ground_below(vu0_q *hit_point, f32 *pos, struct Moby *moby, f32 d
 #include "vu0.h"
 extern float megaturret_gravity;
 __asm__(".extern D_L01_001DCEB0, 4");
-typedef struct {
-    u8 pad0[0x10];
-    vu0_v4 pos;
-    u8 unk_20;
-    u8 pad21[0x68 - 0x21];
-    vu0_v4 *vel;
-} GeObj;
 /* Moves the upgraded turret while it sinks in liquid, with a tenth of the normal gravity, and
    switches to state 8 when it hits something. */
-void megaturret_turret_sink(GeObj *moby) {
+void megaturret_turret_sink(struct Moby *moby) {
     vu0_v4 old_position;
-    vu0_v4 *velocity = moby->vel;
-    old_position = moby->pos;
-    vec_add_ab(&moby->pos, &moby->pos, velocity);
-    projectile_gravity(&moby->pos, velocity, megaturret_gravity * 0.00040000002f * 0.1f);
-    if (coll_line(&old_position, &moby->pos, 0x10, moby, 0) != 0) {
-        moby->unk_20 = 8;
+    vu0_v4 *velocity = moby->pvar;
+    old_position = moby->position;
+    vec_add_ab(&moby->position, &moby->position, velocity);
+    projectile_gravity(&moby->position, velocity, megaturret_gravity * 0.00040000002f * 0.1f);
+    if (coll_line(&old_position, &moby->position, 0x10, moby, 0) != 0) {
+        moby->state = 8;
     }
 }
 /* localdecomp:end func_L01_0032EF88 */
@@ -1400,7 +1391,7 @@ void megaturret_target_find(struct Moby *moby) {
 /* localdecomp:start func_L01_0032F3E0 */
 #include "vu0.h"
 
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern void gravity_up_0032F3E0(void *, void *);
 extern void matrix_invert_rotation(void *, void *);
 
@@ -1417,7 +1408,7 @@ void megaturret_target_aim(struct Moby *moby) {
     vu0_v4 aim_point, world_up, muzzle, offset;
     vu0_v4 inverse[3];
     struct MegaturretVars *vars;
-    struct Moby *damage_record;
+    struct DamageRecord *damage_record;
     struct Moby *target;
 
     vars = moby->pvar;
@@ -1425,7 +1416,7 @@ void megaturret_target_aim(struct Moby *moby) {
     gravity_up_0032F3E0(&moby->position, &world_up);
     *(vu0_q *)&aim_point = ((MegaturretVarsTarget *)vars->target)->unk_10;
     if (damage_record != 0) {
-        vec_scale(&offset, (u8 *)vars->target + 0xE0, damage_record->position.x);
+        vec_scale(&offset, (u8 *)vars->target + 0xE0, damage_record->aim_height);
         vec_add_ab(&aim_point, &aim_point, &offset);
     }
     target = vars->target;
@@ -1470,7 +1461,7 @@ typedef struct {
 void megaturret_missile_fire(struct Moby *moby) {
     vu0_v4 world_up, aim_point, missile_velocity, muzzle, offset;
     struct MegaturretMissileFireVars *vars = moby->pvar;
-    struct Moby *damage_record;
+    struct DamageRecord *damage_record;
     struct Moby *missile;
     MiniturretBarrelPointRow *row;
 
@@ -1484,7 +1475,7 @@ void megaturret_missile_fire(struct Moby *moby) {
         damage_record = moby_damage_record(vars->damage);
         *(vu0_q *)&aim_point = ((MegaturretMissileFireVarsDamage *)vars->damage)->unk_10;
         if (damage_record != 0) {
-            vec_scale(&offset, (u8 *)vars->damage + 0xE0, damage_record->position.x);
+            vec_scale(&offset, (u8 *)vars->damage + 0xE0, damage_record->aim_height);
             vec_add_ab(&aim_point, &aim_point, &offset);
         }
         vec_sub_ab(&missile_velocity, &aim_point, &muzzle);

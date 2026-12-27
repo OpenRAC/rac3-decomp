@@ -937,7 +937,7 @@ void hero_update_state_vidcomic(void) {
         scratch_c[1] = fast_sin(angle_add(hero.rot.z, -1.5707964f)) * -0.57f;
         *(s32 *)&scratch_c[2] = 0;
         vec_add_ba((vu0_v4 *)scratch_c, (vu0_v4 *)scratch_c, (vu0_v4 *)&hero.pos);
-        vec_sub_ab((vu0_v4 *)scratch_b, (vu0_v4 *)((u8 *)((void *)hero.grapple_target) + 0x10), (vu0_v4 *)scratch_c);
+        vec_sub_ab((vu0_v4 *)scratch_b, (vu0_v4 *)&hero.grapple_target->position, (vu0_v4 *)scratch_c);
         vec_set_length((s32)&hero.intended_vel, (s32)scratch_b, hero.grapple_pull_speed);
         if (hero.target_arrival_frames < 25.0f) {
             hero.intended_vel.z = hero.intended_vel.z - (25.0f - hero.target_arrival_frames) * 0.011600001f;
@@ -993,7 +993,7 @@ void hero_update_state_vidcomic(void) {
         }
         hero.move_angle = hero.swing_yaw;
         hero_turn_towards(0, 0.028800001f, 0.43200004f, 0.09424779f);
-        vec_sub_ba((vu0_v4 *)scratch_a, (vu0_v4 *)((u8 *)((void *)hero.swing_target_moby) + 0x10), (vu0_v4 *)&hero.pos);
+        vec_sub_ba((vu0_v4 *)scratch_a, (vu0_v4 *)&hero.swing_target_moby->position, (vu0_v4 *)&hero.pos);
         vec_set_length((s32)scratch_a, (s32)scratch_a, 1.0f);
         if (scratch_a[2] < 0.23f) {
             scratch_a[2] = 0.23f;
@@ -1021,10 +1021,10 @@ void hero_update_state_vidcomic(void) {
                 vec_add_ab((vu0_v4 *)&hero.intended_vel, (vu0_v4 *)&hero.intended_vel, (vu0_v4 *)scratch_d);
             }
             if (hero.swing_hooked != 0) {
-                if ((vec_distance_xy((s32)&hero.pos, (s32)((u8 *)((void *)hero.swing_target_moby) + 0x10)) < (hero.swing_rest_length * 1.57f)) || (hero.ground_clearance > 1.5f)) {
+                if ((vec_distance_xy((s32)&hero.pos, (s32)&hero.swing_target_moby->position) < (hero.swing_rest_length * 1.57f)) || (hero.ground_clearance > 1.5f)) {
                     hero_lower_along_up((s32)&hero.intended_vel, (s32)&hero.vel, 0.016f);
                     if ((hero.swing_entry_push != 0) && (hero_up_component((s32)&hero.intended_vel) > 0.0f)) {
-                        vec_sub_ab((vu0_v4 *)scratch_d, (vu0_v4 *)&hero.pos, (vu0_v4 *)((u8 *)((void *)hero.swing_target_moby) + 0x10));
+                        vec_sub_ab((vu0_v4 *)scratch_d, (vu0_v4 *)&hero.pos, (vu0_v4 *)&hero.swing_target_moby->position);
                         hero_lower_along_up((s32)&hero.intended_vel, (s32)&hero.intended_vel, 0.0228f);
                     }
                 }
@@ -1050,9 +1050,9 @@ void hero_update_state_vidcomic(void) {
         *(s32 *)&hand_pos[2] = 0;
         vec_add_ba((vu0_v4 *)hand_pos, (vu0_v4 *)hand_pos, (vu0_v4 *)&hero.pos);
         vec_add_ba((vu0_v4 *)scratch_d, (vu0_v4 *)hand_pos, (vu0_v4 *)&hero.intended_vel);
-        vec_sub_ba((vu0_v4 *)rope_offset, (vu0_v4 *)scratch_d, (vu0_v4 *)((u8 *)((void *)hero.swing_target_moby) + 0x10));
+        vec_sub_ba((vu0_v4 *)rope_offset, (vu0_v4 *)scratch_d, (vu0_v4 *)&hero.swing_target_moby->position);
         vec_set_length((s32)rope_offset, (s32)rope_offset, hero.swing_length);
-        vec_add_ba((vu0_v4 *)scratch_d, (vu0_v4 *)((u8 *)((void *)hero.swing_target_moby) + 0x10), (vu0_v4 *)rope_offset);
+        vec_add_ba((vu0_v4 *)scratch_d, (vu0_v4 *)&hero.swing_target_moby->position, (vu0_v4 *)rope_offset);
         vec_sub_ab((vu0_v4 *)&hero.intended_vel, (vu0_v4 *)scratch_d, (vu0_v4 *)hand_pos);
         old_rope_length = hero.swing_length;
         game_spring((s32)&hero.swing_length, (s32)&hero.swing_length_vel, hero.swing_rest_length, hero.swing_rope_spring_k, hero.swing_rope_damping, hero.swing_rope_max_speed);
@@ -2753,7 +2753,7 @@ void hero_update_state_vidcomic(void) {
         break;
     case 0x7F:
         qzero((vu0_v4 *)hero_intended_velocity);
-        ((f32 *)hero_intended_velocity)[2] = -0.007f;
+        ((vu0_v4 *) hero_intended_velocity)->z = -0.007f;
         break;
     case 0x3F:
     case 0x43:

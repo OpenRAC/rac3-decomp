@@ -13,7 +13,7 @@ extern u8 mp_city_methods[];
  */
 void mp_city_destroy(struct MpErrorDialogScreen2 *screen, s32 flags) {
     screen->unk_60 = mp_city_methods;
-    mp_game_settings_dispose((u8 *)screen + 0x8590, 2);
+    mp_game_settings_dispose(&screen->unk_8590, 2);
     mp_menu_destroy(screen, flags);
 }
 /* localdecomp:end func_L39_006BB148 */

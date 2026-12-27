@@ -49,7 +49,7 @@ s32 challenge_round_failed_us(u8 *a0, struct Challenge2Vars *a1) {
         s16 *q = moby_groups_us[c->group];
         while ((c->group & 0xFF) != 0xFF && c->group <= moby_group_total_us && q != 0 &&
                (q[-1] >= 0 || q == moby_groups_us[c->group])) {
-            u8 *r = D_L01_001E009C_003B2450 + ((*(u16 *)q & 0x7FFF) << 8);
+            struct Moby *r = D_L01_001E009C_003B2450 + ((*(u16 *)q & 0x7FFF) << 8);
             if (r == 0) break;
             if (enemy_spawner_counts_for_loss(r) && func_L01_003B4388_003B2450(r, 1)) {
                 return 1;
@@ -61,7 +61,7 @@ s32 challenge_round_failed_us(u8 *a0, struct Challenge2Vars *a1) {
         s16 *q = moby_groups_us[c->group];
         while ((c->group & 0xFF) != 0xFF && c->group <= moby_group_total_us && q != 0 &&
                (q[-1] >= 0 || q == moby_groups_us[c->group])) {
-            u8 *r = D_L01_001E009C_003B2450 + ((*(u16 *)q & 0x7FFF) << 8);
+            struct Moby *r = D_L01_001E009C_003B2450 + ((*(u16 *)q & 0x7FFF) << 8);
             if (r == 0) break;
             if (enemy_spawner_mark_counts_for_loss(r) && func_L01_003B4730_003B2450(r, 1)) {
                 return 1;
@@ -133,7 +133,7 @@ s32 challenge_round_failed_us(u8 *a0, struct Challenge2Vars *a1) {
         s16 *q = moby_groups_us[c->all];
         while ((c->all & 0xFF) != 0xFF && c->all <= moby_group_total_us && q != 0 &&
                (q[-1] >= 0 || q == moby_groups_us[c->all])) {
-            u8 *r = D_L01_001E009C_003B2450 + ((*(u16 *)q & 0x7FFF) << 8);
+            struct Moby *r = D_L01_001E009C_003B2450 + ((*(u16 *)q & 0x7FFF) << 8);
             if (r == 0) break;
             if (!moby_is_triggered(r)) {
                 ok = 0;
@@ -144,10 +144,10 @@ s32 challenge_round_failed_us(u8 *a0, struct Challenge2Vars *a1) {
         if (ok) return 1;
     }
     if (c->dead != -1) {
-        u8 *r = moby_array_base_veldin_us + (c->dead << 8);
+        struct Moby *r = moby_array_base_veldin_us + (c->dead << 8);
         if (r == 0) return 1;
-        if (r[0x20] == 0xFE) return 1;
-        if (r[0x20] == 0xFD) return 1;
+        if (r->state == 0xFE) return 1;
+        if (r->state == 0xFD) return 1;
     }
     if (c->other != -1 && !moby_group_count(c->other, -1, 0)) {
         return 1;

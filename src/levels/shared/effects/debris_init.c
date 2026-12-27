@@ -362,14 +362,15 @@ void debris_tip_step(struct Moby *moby) {
 
 /* localdecomp:start func_L01_003F8820 */
 typedef struct {
-    u8 pad0[0x2C];
-    f32 radius;
-    void *unk_30;
-    u8 pad_34[0x20];
-    u8 *parent;
-    u8 vertex_count;
-    u8 contacts[3];
-    u8 contact_count;
+    /* 0x00 */ u8 unk_00[0x20];
+    /* 0x20 */ u8 unk_20[0xC];
+    /* 0x2C */ f32 radius;
+    /* 0x30 */ void *unk_30;
+    /* 0x34 */ u8 pad_34[0x20];
+    /* 0x54 */ u8 *parent;
+    /* 0x58 */ u8 vertex_count;
+    /* 0x59 */ u8 contacts[3];
+    /* 0x5C */ u8 contact_count;
 } DebrisContactVars;
 extern s32 dma_packet_buffers_veldin[];
 extern s32 dma_packet_cursor;
@@ -399,7 +400,7 @@ s32 debris_vertex_collide(struct Moby *moby) {
     s32 found;
     f32 depth;
 
-    vec_rotate_by_matrix(&pivot, (u8 *)pvars + 0x20, moby->matrix);
+    vec_rotate_by_matrix(&pivot, pvars->unk_20, moby->matrix);
     vec_add_ab(&pivot, &pivot, &moby->position);
     coll_temp_buffer = dma_packet_buffers_veldin[dma_packet_buffer_index_veldin] + dma_packet_buffer_size_veldin - 0x8000;
     if (coll_temp_buffer < dma_packet_cursor) {

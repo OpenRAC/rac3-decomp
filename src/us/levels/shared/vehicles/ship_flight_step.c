@@ -8,17 +8,6 @@
 
 extern f32 angle_approach(void *, f32, void *, s32, f32, f32, f32);
 extern f32 approach_eased_us(f32 *, void *, f32, f32, f32, f32);
-typedef struct {
-    /* 0x000 */ char unk_00[0xC8];
-    /* 0x0C8 */ f32 timer;
-    /* 0x0CC */ char p1[0x5F0];
-    /* 0x6BC */ s32 index;
-    /* 0x6C0 */ char p2[0x10];
-    /* 0x6D0 */ s32 a[8];
-    /* 0x6F0 */ s32 b[8];
-    /* 0x710 */ s32 c[4];
-    /* 0x720 */ s32 d[8];
-} ShipDestinationVars;
 #include "vu0.h"
 #include "structs/globals_gameplay.h"
 extern void vec_set_length_us(void *, void *, f32);

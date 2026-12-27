@@ -6,6 +6,7 @@
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/enemies_types.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L20_003E3ED0 */
 #include "vu0.h"
@@ -46,7 +47,7 @@ extern void moby_anim_blend(void *, s32, s32, s32);
 extern f32 moby_anim_frame_number(void *);
 extern void vec_set_length(void *, void *, f32);
 extern void walker_step_facing_point(void *, void *);
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern void ball_damage_pushed(void *, void *, f32, s32, f32, f32, s32, s32, s32);
 extern f32 fast_atan2(f32, f32);
 extern s32 walker_turn_towards(void *, f32);
@@ -113,9 +114,9 @@ void final_boss_spawn_update(struct Moby *moby) {
             vec_add_ab(&target, &target, &moby->position);
             walker_step_facing_point(moby, &target);
             if (moby->parent != 0) {
-                u8 *p = moby_damage_record(moby->parent);
+                struct DamageRecord *p = moby_damage_record(moby->parent);
                 if (p != 0) {
-                    damage = p[0x14];
+                    damage = p->damage;
                 }
             }
             pos = moby->position;

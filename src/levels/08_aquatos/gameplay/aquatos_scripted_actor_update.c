@@ -8,6 +8,7 @@
 #include "structs/moby.h"
 #include "vu0.h"
 #include "structs/aquatos_records.h"
+#include "structs/shared_gameplay_records.h"
 
 /* KEPT: these accesses go through a type of their own; the named field moves instructions. */
 #define FLD(base, T, off) (((struct { u8 pad[off]; T v; } *)(base))->v)
@@ -212,7 +213,7 @@ void aquatos_scripted_actor_update(struct Moby *moby) {
     case 9:
     case 15: {
         u8 *rot;
-        struct Moby *w;
+        struct ControllerOrders *w;
         if (moby_state_entered(moby) != 0) {
             controller_set_action_done(moby->parent, 0);
             walker_set_params(0.0064000003f, 0.13000001f, 0.0050265486f, 0.50265485f, moby);
@@ -221,8 +222,8 @@ void aquatos_scripted_actor_update(struct Moby *moby) {
         rot = &moby->rotation.z;
         w = moby->parent->pvar;
         angle = fast_atan2(v->unk_4A0.x - moby->position.x, v->unk_4A0.y - moby->position.y);
-        angle_approach(rot, angle, v->unk_1A4, v->unk_1A8, v->unk_1AC, &w->height_max, 0);
-        moby->anim_speed = w->height_max / v->unk_1AC * aquatos_actor_walk_anim_rate;
+        angle_approach(rot, angle, v->unk_1A4, v->unk_1A8, v->unk_1AC, &w->turn_speed, 0);
+        moby->anim_speed = w->turn_speed / v->unk_1AC * aquatos_actor_walk_anim_rate;
         v->unk_3AC = 1;
         v->unk_280 = v->unk_4A0;
         if (moby->state == 9 && v->unk_490 != 0 && (moby->anim_flags & 2) != 0) {
@@ -297,7 +298,7 @@ void aquatos_scripted_actor_update(struct Moby *moby) {
             }
             if (vec_distance_xy(&moby->position, hero_position) < 10.0f) {
                 if (aquatos_actor_near_line_played == 0) {
-                    u8 *h = (u8 *)v + 0x5EC;
+                    u8 *h = v->unk_5EC;
                     controller_queue_line(moby, ((s32 *)h)[rand_below(5)]);
                     aquatos_actor_near_line_played = 1;
                 }
@@ -306,7 +307,7 @@ void aquatos_scripted_actor_update(struct Moby *moby) {
                 controller_set_action_done(moby->parent, 1);
             }
         } else if (one = 1, phase == one) {
-            struct Moby *u = moby->parent->pvar;
+            struct ControllerOrders *u = moby->parent->pvar;
             struct Hero *ratchet;
             u8 *rot;
             if (moby_phase_entered(moby) != 0) {
@@ -315,8 +316,8 @@ void aquatos_scripted_actor_update(struct Moby *moby) {
             ratchet = &hero;
             rot = &moby->rotation.z;
             angle = fast_atan2(ratchet->pos.x - moby->position.x, ratchet->pos.y - moby->position.y);
-            angle_approach(rot, angle, v->unk_1A4, v->unk_1A8, v->unk_1AC, &u->height_max, 0);
-            moby->anim_speed = u->height_max / v->unk_1AC * aquatos_actor_walk_anim_rate;
+            angle_approach(rot, angle, v->unk_1A4, v->unk_1A8, v->unk_1AC, &u->turn_speed, 0);
+            moby->anim_speed = u->turn_speed / v->unk_1AC * aquatos_actor_walk_anim_rate;
             v->unk_3AC = phase;
             v->unk_280 = ratchet->pos;
             if (v->unk_C4 == phase) {
@@ -406,7 +407,7 @@ void aquatos_scripted_actor_update(struct Moby *moby) {
             v->unk_5D8 = 1.0f / (f32)(s16)(v)->ticks;
             moby_anim_blend(moby, 9, 0, v->ticks);
         }
-        idx = FLD(moby->parent->parent->pvar, s32, 0x60);
+        idx = ((struct AquatosSquadVars *)moby->parent->parent->pvar)->moby_index;
         v->unk_3AC = 0;
         FLD((v), vu0_q, 0x530) = *(vu0_q *)D_L08_001DDFC0;
         w = (struct Moby *)(moby_array + (idx << 8));
@@ -424,7 +425,7 @@ void aquatos_scripted_actor_update(struct Moby *moby) {
             moby->rotation.z = angle_add(w->rotation.z, 3.1415927f);
         }
         if ((moby->anim_flags & 2) != 0) {
-            s32 j = FLD(moby->parent->parent->pvar, s32, 0x60);
+            s32 j = ((struct AquatosSquadVars *)moby->parent->parent->pvar)->moby_index;
             if (j != -1) {
                 moby_change_to_state_2(moby_array + (j << 8));
             }
@@ -439,10 +440,10 @@ void aquatos_scripted_actor_update(struct Moby *moby) {
             moby_anim_blend(moby, 0xA, 0, 0);
         }
         {
-            struct MobyClass *m = moby->parent->parent->pvar;
+            struct AquatosSquadVars *m = moby->parent->parent->pvar;
             v->unk_3AC = 0;
             *(vu0_q *)&v->unk_530 = *(vu0_q *)D_L08_001DDFC0;
-            idx = m->sequences[6];
+            idx = m->moby_index;
         }
         if (idx != -1) {
             if (moby_is_in_state_3_aquatos(moby_array + (idx << 8)) != 0) {

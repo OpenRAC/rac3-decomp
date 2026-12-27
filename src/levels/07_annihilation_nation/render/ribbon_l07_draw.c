@@ -321,12 +321,12 @@ extern void moby_update_bounds(void *);
    the pvars byte at 8 requests, and while live turns its joint and damages a hero on it. */
 void spinning_trap_update(void *moby_ptr)
 {
-    O_3DD3C8 *moby = moby_ptr;
+    struct Moby *moby = moby_ptr;
     SpinningTrapVars *pvars;
     f32 angle;
 
     spinning_trap_init(moby);
-    pvars = moby->vars;
+    pvars = moby->pvar;
     switch (moby->state) {
     case 0:
         break;
@@ -353,7 +353,7 @@ void spinning_trap_update(void *moby_ptr)
             moby_set_state(moby, 2, -1);
         }
         angle = cosine_ease(3.1415927f, 0.0f, pvars->progress);
-        moby->rot = angle;
+        moby->rotation.x = angle;
         pvars->child->rot = angle;
         moby_update_bounds(pvars->child);
         break;
@@ -366,7 +366,7 @@ void spinning_trap_update(void *moby_ptr)
             moby_set_state(moby, 1, -1);
         }
         angle = cosine_ease(3.1415927f, 0.0f, pvars->progress);
-        moby->rot = angle;
+        moby->rotation.x = angle;
         pvars->child->rot = angle;
         moby_update_bounds(pvars->child);
         break;
@@ -378,7 +378,7 @@ void spinning_trap_update(void *moby_ptr)
 #include "vu0.h"
 
 
-extern SpinningTrapMoby *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern void quat_from_axis_rotation(void *, s32, f32);
 extern void fill_words(void *, s32, s32);
 extern void joint_layer_hook(void *, s32, void *);
@@ -386,22 +386,22 @@ extern void spinning_trap_reset();
 
 /* On the first frame spawns the trap's second half (class 0x1D2D), sets up the spinning joint
    and resets the trap. */
-void spinning_trap_init(SpinningTrapMoby *moby)
+void spinning_trap_init(struct Moby *moby)
 {
     SpinningTrapInitVars *pvars;
-    SpinningTrapMoby *child;
+    struct Moby *child;
 
     if (moby->state != 0) return;
-    pvars = moby->vars;
+    pvars = moby->pvar;
     child = moby_spawn(0x1D2D, 0x80);
     if (child) {
-        child->unk_31 = 1;
-        child->unk_32 = moby->unk_32;
-        child->unk_30 = moby->unk_30;
-        child->flags38 = moby->flags38;
-        child->scale = child->cls->scale * 1.1f;
-        child->pos = moby->pos;
-        child->rot = moby->rot;
+        child->in_view = 1;
+        child->draw_dist = moby->draw_dist;
+        child->update_dist = moby->update_dist;
+        child->light = moby->light;
+        child->scale = ((SpinningTrapClass *)child->pclass)->scale * 1.1f;
+        *(vu0_q *)&child->position = *(vu0_q *)&moby->position;
+        *(vu0_q *)&child->rotation = *(vu0_q *)&moby->rotation;
         moby_update_bounds(child);
     }
     pvars->child = child;
@@ -448,10 +448,6 @@ void spinning_trap_reset(struct Moby *moby)
 /* localdecomp:start func_L07_003DD750 */
 /* Vec4f, declared locally: the owning source file includes only common.h. */
 
-typedef struct {
-    u8 pad_0[0x10];
-    Vec4f unk_10;      /* 0x10 */
-} S_3DD750;
 
 
 extern struct Hero hero;
@@ -467,12 +463,12 @@ extern void damage_queue_add(void *a, void *b, s32 c, void *d, void *e, f32 f);
 
 /* Damages the hero when within 2 units of the trap horizontally and less than 0.5 from its
    height; in challenge mode the amount depends on the level. */
-void spinning_trap_hurt_hero(S_3DD750 *moby)
+void spinning_trap_hurt_hero(struct Moby *moby)
 {
     struct Hero *ratchet = &hero;
 
-    if (fabsf(moby->unk_10.z - ratchet->pos.z) < 0.5f) {
-        if (dist2_xy(&moby->unk_10, &ratchet->pos) <= 4.0f) {
+    if (fabsf(moby->position.z - ratchet->pos.z) < 0.5f) {
+        if (dist2_xy(&moby->position, &ratchet->pos) <= 4.0f) {
             f32 damage;
             if (challenge_mode_active()) {
                 s32 level = level_current;
@@ -560,14 +556,6 @@ void selector_wheel_update(struct Moby *moby) {
 /* localdecomp:end func_L07_003DD838 */
 
 /* localdecomp:start func_L07_003DDA38 */
-typedef struct {
-    u8 pad_0[0x68];
-    u8 *obj;            /* 0x68 */
-    u8 pad_6C[0x78 - 0x6C];
-    void *unk_78;          /* 0x78 */
-    u8 pad_7C[0xF0 - 0x7C];
-    s32 unk_F0;            /* 0xF0 */
-} SelectorWheelMoby;
 
 typedef struct {
     s32 unk_00;             /* 0x0 */
@@ -591,14 +579,14 @@ extern void extending_platform_reset(u8 *);
    leave it in state 1. */
 void selector_wheel_start(struct Moby *moby, u8 entry)
 {
-    SelectorWheelMoby *wheel = moby;
-    SelectorWheelVars *pvars = (SelectorWheelVars *)wheel->obj;
+    struct Moby *wheel = moby;
+    SelectorWheelVars *pvars = (SelectorWheelVars *)wheel->pvar;
     s32 value;
 
     pvars->unk_1C = entry;
     pvars->unk_10 = 0;
-    wheel->unk_78 = kerwan_boss_joint_damping;
-    wheel->unk_F0 = 0;
+    wheel->glow_color = kerwan_boss_joint_damping;
+    *(s32 *)&wheel->rotation.x = 0;
     class_sounds_stop(0, moby);
     extending_platform_reset(annihilation_moby_base + (pvars->unk_00 << 8));
     extending_platform_reset(annihilation_moby_base + (pvars->unk_04 << 8));

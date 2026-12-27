@@ -128,7 +128,7 @@ extern void fps_cam_reset(void *, vu0_v4 *, f32, f32);
    movement parameters and, when `animate` is non-zero, starts the matching animation. Returns 1
    on success and 0 when the change is refused or redirected to another state. */
 s32 hero_change_state_aquatos_base(s32 action, s32 animate) {
-    u8 *ratchet_moby;
+    struct Moby *ratchet_moby;
     struct Moby *damage_hurt, *damage_knock, *damage_state_16, *damage_state_91, *damage_launch;
     s32 old_substate;
     u8 old_flag_25e8;
@@ -375,7 +375,7 @@ s32 hero_change_state_aquatos_base(s32 action, s32 animate) {
             return 0;
         }
         if (!animate) goto finish;
-        current_sequence = ratchet_moby[0x42];
+        current_sequence = ratchet_moby->prev_seq;
         {
             walk_frame = hero.anim_frame; walk_sequence = 6;
             if (hero_sequence_passthrough(current_sequence) == 4 && walk_frame > 3.0f && walk_frame < 16.0f) walk_sequence = 5;
@@ -386,7 +386,7 @@ s32 hero_change_state_aquatos_base(s32 action, s32 animate) {
         hero.state_type = 1; hero.camera_request = 0;
         hero.speed = hero_frame_length_xy((char *)&hero.resolved_velocity); (*(vu0_q *)&hero.momentum = *(vu0_q *)&hero.resolved_velocity);
         if (!animate) goto finish;
-        current_sequence_67 = ratchet_moby[0x42]; {
+        current_sequence_67 = ratchet_moby->prev_seq; {
             walk_frame_67 = hero.anim_frame; walk_sequence_67 = 6;
             if (hero_sequence_passthrough(current_sequence_67) == 4 && walk_frame_67 > 3.0f && walk_frame_67 < 16.0f) walk_sequence_67 = 5;
             hero_anim_set(walk_sequence_67, 4, 7.0f);
@@ -674,7 +674,7 @@ s32 hero_change_state_aquatos_base(s32 action, s32 animate) {
         else if (hero.state == 0x9) {
             anim_frame = (s32)hero.anim_frame;
             jump_sequence = 8;
-            if (hero_sequence_passthrough(ratchet_moby[0x42]) == 4) jump_sequence = hero_jump_sequence_by_frame[anim_frame];
+            if (hero_sequence_passthrough(ratchet_moby->prev_seq) == 4) jump_sequence = hero_jump_sequence_by_frame[anim_frame];
             hero_anim_set(jump_sequence, 0, 4.0f);
         }
         else if (hero.state == 0x45) hero_anim_set(0x16, 5, 4.0f);

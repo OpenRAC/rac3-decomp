@@ -4,6 +4,7 @@
 #include "structs/frontbin_records.h"
 #include "vu0.h"
 #include "structs/ui_types.h"
+#include "structs/gs_packets.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void fx_screen_rect_textured(s32, s32, s32, s32, s32, s32, s32, s32, long, long);
@@ -99,7 +100,7 @@ void fx_screen_rect_textured(s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 uw, s
 {
   u8 *tag;
   u8 *p;
-  struct FxScreenRectRecord2 *q;
+  struct TexturedRectPacket *q;
   s32 offset_x;
   s32 offset_y;
   long left;
@@ -111,15 +112,16 @@ void fx_screen_rect_textured(s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 uw, s
   s32 u_right;
   s32 v_top;
   s32 v_bottom;
+  /* KEPT: the fields are written through pointers, plain field writes change the order of the code. */
   offset_x = front_screen_offset_x;
   offset_y = front_screen_offset_y;
-  *((s32 *) (front_dma_cursor + 0)) = 0x10000007;
+  *(s32 *) &((struct DmaPacketStart *) front_dma_cursor)->tag = 0x10000007;
   u_right = (u + uw) << 4;
   right = (((x + w) << 4) + offset_x) - 8;
   top = ((long) (((y << 4) + offset_y) - 8)) << 16;
-  *((s32 *) (front_dma_cursor + 4)) = 0;
-  *((s32 *) (front_dma_cursor + 8)) = 0;
-  *((s32 *) (front_dma_cursor + 0xC)) = 0x50000007;
+  *(s32 *) &((struct DmaPacketStart *) front_dma_cursor)->address = 0;
+  *(s32 *) &((struct DmaPacketStart *) front_dma_cursor)->vif_code_0 = 0;
+  *(s32 *) &((struct DmaPacketStart *) front_dma_cursor)->vif_code_1 = 0x50000007;
   tag = (u8 *) front_dma_cursor;
   depth = 0xFFFFF000000000UL;
   front_dma_cursor = ((s32) tag) + 0x10;
@@ -132,17 +134,17 @@ void fx_screen_rect_textured(s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 uw, s
   p = (u8 *) front_dma_cursor;
   q = p + 0x10;
   front_dma_cursor = (s32) q;
-  *((long *) (p + 0x10)) = tex;
-  *((long *) (&q->unk_08)) = 0x154;
-  *((long *) (&q->unk_18)) = v_top + u_left;
-  *((long *) (&q->unk_20)) = (left | top) | depth;
-  *((long *) (&q->unk_28)) = v_top + u_right;
-  *((long *) (&q->unk_30)) = (right | top) | depth;
-  *((long *) (&q->unk_38)) = v_bottom + u_left;
-  *((long *) (&q->unk_40)) = (left | bottom) | depth;
-  *((long *) (&q->unk_48)) = v_bottom + u_right;
-  *((long *) (&q->color)) = color;
-  *((long *) (&q->unk_50)) = (right | bottom) | depth;
+  *(long *) &q->tex0 = tex;
+  *(long *) &q->prim = 0x154;
+  *(long *) &q->uv_top_left = v_top + u_left;
+  *(long *) &q->xyz_top_left = (left | top) | depth;
+  *(long *) &q->uv_top_right = v_top + u_right;
+  *(long *) &q->xyz_top_right = (right | top) | depth;
+  *(long *) &q->uv_bottom_left = v_bottom + u_left;
+  *(long *) &q->xyz_bottom_left = (left | bottom) | depth;
+  *(long *) &q->uv_bottom_right = v_bottom + u_right;
+  *(long *) &q->colour = color;
+  *(long *) &q->xyz_bottom_right = (right | bottom) | depth;
   q->unk_58 = 0;
   front_dma_cursor = front_dma_cursor + 0x60;
 }

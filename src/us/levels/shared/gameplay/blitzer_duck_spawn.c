@@ -21,7 +21,7 @@ __asm__(".extern D_L01_001DDBF0_003D8840, 4");
 /* Turns an enemy into the Qwack-O-Blitzer's duck: spawns a class 0x1D3E moby where the enemy
    stands, sets up its V5 duck swarm, orients it to local gravity, counts the kill and removes the
    enemy. Returns the duck, or 0 if no moby slot was free. */
-u8 *blitzer_duck_spawn_us(struct BlitzerDuckSpawnOld *old) {
+u8 *blitzer_duck_spawn_us(struct Moby *old) {
     extern u8 *moby_spawn_us(s32,s32);
     extern f32 rand_range_us(f32,f32);
     extern void duck_v5_clear(void);
@@ -60,7 +60,7 @@ u8 *blitzer_duck_spawn_us(struct BlitzerDuckSpawnOld *old) {
         D_L01_001DDBF0_003D8840=0;
         duck_v5_clear();
         for(i=63;i>=0;i--) duck_v5_spawn_us(&a);
-        if(level_current_us==5 && old->unk_AA==0x19DB) {
+        if(level_current_us==5 && old->oclass==0x19DB) {
             if(++D_L01_001D67B0_003D8840>=15) skill_point_award(7);
         }
         if(D_L01_001D6740_003D8840 || D_L01_001D673C_003D8840) {

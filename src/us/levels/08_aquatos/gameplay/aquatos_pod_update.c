@@ -8,6 +8,7 @@
 #include "structs/moby.h"
 #include "structs/sound.h"
 #include "structs/gameplay_types.h"
+#include "structs/shared_gameplay_records.h"
 
 /* localdecomp:start func_L08_003304D8 */
 /* KEPT: forms that the bytes need.
@@ -53,7 +54,7 @@ extern void angle_approach(f32, f32, f32, f32, void *, void *, s32);
 extern void moby_record_motion_us(void *, void *, void *, void *);
 extern void moby_follow_parent(u8 *, struct Moby *);
 extern void moby_set_triggered(struct Moby *, s32);
-extern u8 *moby_get_walker(u8 *);
+extern struct WalkerRecord *moby_get_walker(u8 *);
 extern void sound_stop_us(s32);
 extern s32 moby_play_sound_us(s32, s32, struct Moby *);
 extern void hero_teleport(void *, void *, s32, s32);
@@ -147,9 +148,9 @@ void aquatos_path_lift_update_us(struct Moby *a0) {
     struct SoundSlot *snd;
     vu0_q *path;
     u8 *t;
-    struct AquatosPathLiftRecord2 *o;
+    struct WalkerRecord *o;
     u8 *t2;
-    struct AquatosPathLiftRecord *o2;
+    struct WalkerRecord *o2;
     s32 moving;
     s32 c;
     s32 a;
@@ -199,7 +200,7 @@ void aquatos_path_lift_update_us(struct Moby *a0) {
                     moving = 1;
                 } else if (aquatos_path_lift_partner_range_us < vec_distance_xy_us(&a0->position, t + 0x10)) {
                     moving = 1;
-                } else if ((((u8 *)o->unk_88 == a0 && o->unk_C0 != 0) || (gs->unk_94 & 0x200000)) && o->unk_B0 < 0.1f) {
+                } else if ((((u8 *)o->ground_moby == a0 && o->counter != 0) || (gs->unk_94 & 0x200000)) && o->moved < 0.1f) {
                     moving = 1;
                 }
                 }
@@ -231,8 +232,8 @@ void aquatos_path_lift_update_us(struct Moby *a0) {
                 moby_set_triggered(a0, 1);
                 t2 = D_L08_001DF21C_003304D8 + (pv->partner << 8);
                 o2 = moby_get_walker(t2);
-                if (o2 == 0 || ((u8 *)o2->unk_88 == a0 && o2->unk_C0 != 0 && o2->unk_B0 < 0.1f)) {
-                    if (o2 == 0 || o2->unk_B0 < 0.1f) {
+                if (o2 == 0 || ((u8 *)o2->ground_moby == a0 && o2->counter != 0 && o2->moved < 0.1f)) {
+                    if (o2 == 0 || o2->moved < 0.1f) {
                         moving = 1;
                         pv->partner_ready = 1;
                     }

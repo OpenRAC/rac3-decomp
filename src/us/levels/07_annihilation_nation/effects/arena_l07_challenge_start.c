@@ -4,6 +4,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "pvars/annihilation_nation.h"
 
 /*
  * NTSC-U version of `arena_l07_challenge_start` in
@@ -34,34 +35,29 @@ extern u8 *annihilation_moby_end_us;
 extern s32 annihilation_last_group_id_us;
 extern s32 player_bolts_us[];
 
-typedef struct {
-    /* 0x00 */ u8 pad_00[0xA2];
-    /* 0xA2 */ s16 unk_A2;
-} ArenaL07ChallengeStartVars;
-
 /* Starts a challenge: passes its index to two moby groups and to every object class that takes
    part, clears the controller's counters, sets the hero to full health and enters state 2. */
 void arena_l07_challenge_start_us(struct Moby *obj, s32 state) {
-    struct Moby *vars = obj->pvar;
+    struct ArenaChallengeVars *vars = obj->pvar;
     struct Moby *m;
-    s32 index = *(s32 *)&vars->prev_key;
+    s32 index = vars->group;
     s16 *list;
-    ((u8 *)vars)[0xAE] = state;
+    vars->challenge = state;
     list = annihilation_group_members_us[index];
-    while ((*(s32 *)&vars->prev_key & 0xFF) != 0xFF &&
-           *(s32 *)&vars->prev_key <= annihilation_last_group_id_us &&
+    while ((vars->group & 0xFF) != 0xFF &&
+           vars->group <= annihilation_last_group_id_us &&
            list != 0 &&
-           (list[-1] >= 0 || list == annihilation_group_members_us[*(s32 *)&vars->prev_key])) {
+           (list[-1] >= 0 || list == annihilation_group_members_us[vars->group])) {
         m = annihilation_moby_base_us + ((list[0] & 0x7FFF) << 8);
         if (m == 0) break;
-        floor_switch_reset(m, ((u8 *)vars)[0xAE]);
+        floor_switch_reset(m, vars->challenge);
         list++;
     }
-    { s16 *second = annihilation_group_members_us[*(s32 *)&vars->anim_time];
-    while ((*(s32 *)&vars->anim_time & 0xFF) != 0xFF &&
-           *(s32 *)&vars->anim_time <= annihilation_last_group_id_us &&
+    { s16 *second = annihilation_group_members_us[vars->second_group];
+    while ((vars->second_group & 0xFF) != 0xFF &&
+           vars->second_group <= annihilation_last_group_id_us &&
            second != 0 &&
-           (second[-1] >= 0 || second == annihilation_group_members_us[*(s32 *)&vars->anim_time])) {
+           (second[-1] >= 0 || second == annihilation_group_members_us[vars->second_group])) {
         m = annihilation_moby_base_us + ((second[0] & 0x7FFF) << 8);
         if (m == 0) break;
         extending_platform_reset(m);
@@ -69,38 +65,38 @@ void arena_l07_challenge_start_us(struct Moby *obj, s32 state) {
     }
     }
     for (m = annihilation_moby_base_us; m < annihilation_moby_end_us; m++) {
-        if (m->mission == *(s32 *)&vars->anim_step) continue;
+        if (m->mission == vars->mission) continue;
         switch (m->oclass) {
-        case 0x1982: arena_sliding_block_attach(m, ((u8 *)vars)[0xAE], obj); break;
-        case 0x1A4A: arena_object_placer_start(m, ((u8 *)vars)[0xAE], obj); break;
+        case 0x1982: arena_sliding_block_attach(m, vars->challenge, obj); break;
+        case 0x1A4A: arena_object_placer_start(m, vars->challenge, obj); break;
         case 0x19D2:
         case 0x1A85:
-        case 0x1D88: arena_hover_enemy_start(m, ((u8 *)vars)[0xAE], obj); break;
+        case 0x1D88: arena_hover_enemy_start(m, vars->challenge, obj); break;
         case 0x19BD:
         case 0x1ADB:
-        case 0x1D8A: laser_bot_respawn(m, ((u8 *)vars)[0xAE], obj); break;
+        case 0x1D8A: laser_bot_respawn(m, vars->challenge, obj); break;
         case 0x19BE:
         case 0x1A9B:
-        case 0x1D89: arena_blade_enemy_start(m, ((u8 *)vars)[0xAE], obj); break;
-        case 0x19DA: beam_turret_activate(m, ((u8 *)vars)[0xAE], obj); break;
-        case 0x161E: arena_enemy_161e_revive(m, ((u8 *)vars)[0xAE], obj); break;
+        case 0x1D89: arena_blade_enemy_start(m, vars->challenge, obj); break;
+        case 0x19DA: beam_turret_activate(m, vars->challenge, obj); break;
+        case 0x161E: arena_enemy_161e_revive(m, vars->challenge, obj); break;
         case 0x1769:
         case 0x1B36:
-        case 0x1D8B: blade_bot_respawn(m, ((u8 *)vars)[0xAE], obj); break;
-        case 0x1C34: moby_enable_if_flagged(m, ((u8 *)vars)[0xAE], obj); break;
-        case 0x1A58: camera_volume_trigger_start(m, ((u8 *)vars)[0xAE]); break;
-        case 0x1E26: hover_drone_activate(m, ((u8 *)vars)[0xAE]); break;
+        case 0x1D8B: blade_bot_respawn(m, vars->challenge, obj); break;
+        case 0x1C34: moby_enable_if_flagged(m, vars->challenge, obj); break;
+        case 0x1A58: camera_volume_trigger_start(m, vars->challenge); break;
+        case 0x1E26: hover_drone_activate(m, vars->challenge); break;
         }
     }
-    *(s16 *)&vars->free_until = 0;
-    ((ArenaL07ChallengeStartVars *)vars)->unk_A2 = 0;
-    *(s16 *)vars->grid_bounds = 0;
-    *(s32 *)&vars->prev_state = 0;
-    vars->collision = 0;
-    *(s16 *)&vars->grid_bounds[2] = 0;
-    vars->oclass = 0;
-    *(s16 *)&vars->hit = rand_below_us(60) + 120;
-    *(s16 *)&vars->pose_key = 0;
+    vars->unk_A0 = 0;
+    vars->unk_A2 = 0;
+    vars->unk_A4 = 0;
+    vars->unk_94 = 0;
+    vars->unk_98 = 0;
+    vars->unk_A6 = 0;
+    vars->unk_AA = 0;
+    vars->unk_A8 = rand_below_us(60) + 120;
+    vars->unk_AC = 0;
     hero_us.health = player_bolts_us[2];
     arena_announcer_random_line_us(obj);
     moby_set_state(obj, 2, -1);

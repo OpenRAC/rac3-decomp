@@ -2,6 +2,7 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_07.h"
 #include "names/us/levels/shared.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L07_003B3508 */
 typedef struct ParticleTextureLists {
@@ -16,7 +17,7 @@ extern void vec_scale_us(void *, void *, f32);
 extern void vec_jitter_us(void *, f32);
 extern s32 rand_int_us(s32, s32);
 extern s32 rand_below_us(s32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 
 /* Spawns flame particles at joints 0xE and 0xF of the moby, two per joint, with random life and
  * speeds, moving backwards along its direction and tagging them with a sound id. */
@@ -30,7 +31,7 @@ void wheeled_boss_exhaust_us(void *moby) {
     f32 a;
     f32 b;
     f32 c;
-    u8 *p;
+    struct Particle *p;
 
     for (i = 0; i < 2; i++) {
         moby_point_position_us(obj, i + 0xE, pos);
@@ -43,8 +44,8 @@ void wheeled_boss_exhaust_us(void *moby) {
             c = rand_range_us(-0.0027777778f, -0.0055555557f);
             p = particle_spawn_flame(pos, vel, life, 0x202020, rand_below_us(2) ? 3 : -3, 0x60, 0, 0, a, b, c);
             if (p != 0) {
-                p[2] = particle_texture_lists_l07_us.sounds[1];
-                p[3] = 0x44;
+                p->texture = particle_texture_lists_l07_us.sounds[1];
+                p->blend = 0x44;
             }
         }
     }

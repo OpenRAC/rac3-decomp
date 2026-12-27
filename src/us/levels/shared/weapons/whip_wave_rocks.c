@@ -10,6 +10,7 @@
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
+#include "structs/particle.h"
 extern int rand_int_us(int,int);
 #include "vu0.h"
 #include "vu0.h"
@@ -25,7 +26,7 @@ extern s32 level_current_us;
 extern void vec_random_direction_length(vu0_v4 *v, f32 a, f32 b);
 extern f32 rand_range_us(f32 a, f32 b);
 extern s32 rand_below_us(s32 a);
-extern u8 *particle_spawn_sprite_us(void *pos, vu0_v4 *vel, s32 life, s32 col, s32 d, s32 e, s32 f, f32 a, f32 b, f32 c, s32 g);
+extern struct Particle *particle_spawn_sprite_us(void *pos, vu0_v4 *vel, s32 life, s32 col, s32 d, s32 e, s32 f, f32 a, f32 b, f32 c, s32 g);
 
 
 /* localdecomp:start func_L01_00393E28 */
@@ -45,7 +46,7 @@ void whip_wave_rocks_us(void *pos, s32 high) {
     vu0_v4 vel;
     f32 size;
     s32 i, col_a, col_b, pick;
-    u8 *p;
+    struct Particle *p;
 
     for (i = 0; i < whip_wave_rock_count_us; i++) {
         if (high == 0) {
@@ -68,8 +69,8 @@ void whip_wave_rocks_us(void *pos, s32 high) {
         p = particle_spawn_sprite_us(pos, &vel, (rand_int_us(90, 150)), col_a, -2, 0x7F, 0x7F, size * 210000.0f, size * 210000.0f, 0.00433333358f, 0);
         if (p != 0) {
             u8 tex = particle_type_textures_us.rock_tex[rand_below_us(3) + 10];
-            p[3] = 0x44;
-            p[2] = tex;
+            p->blend = 0x44;
+            p->texture = tex;
         }
     }
 }

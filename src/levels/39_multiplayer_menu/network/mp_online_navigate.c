@@ -8,23 +8,14 @@
 #include "vu0.h"
 #include "structs/globals_network.h"
 #include "structs/globals_ui.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006B2120 */
-typedef struct OnlineWidget OnlineWidget;
-typedef struct {
-    u8 pad0[0x78];
-    s32 (*choiceCount)(OnlineWidget *);
-    u8 pad7C[0x88 - 0x7C];
-    void (*setSelection)(OnlineWidget *, s32);
-    s32 (*getSelection)(OnlineWidget *);
-} OnlineWidgetMethods;
-struct OnlineWidget {
-    u8 pad0[0x60];
-    OnlineWidgetMethods *methods;
-};
+
+
 typedef struct {
     u8 pad0[0x110];
-    OnlineWidget *items[(0x290 - 0x110) / 4];
+    struct MpWidget *items[(0x290 - 0x110) / 4];
     s32 focus;
     u8 pad294[0x2B0 - 0x294];
     s32 lastAction;
@@ -57,13 +48,13 @@ s32 mp_online_navigate(OnlineScreen *screen, s32 event) {
         return 1;
     }
     if (screen->focus == 10) {
-        if (event == 1 && screen->items[screen->focus]->methods->getSelection(screen->items[screen->focus]) == 0) {
-            screen->items[screen->focus]->methods->setSelection(screen->items[screen->focus], screen->buddyCount - 1);
+        if (event == 1 && screen->items[screen->focus]->vtable->get_cursor(screen->items[screen->focus]) == 0) {
+            screen->items[screen->focus]->vtable->set_cursor(screen->items[screen->focus], screen->buddyCount - 1);
             return 1;
         }
-        if (event == 2 && screen->items[screen->focus]->methods->getSelection(screen->items[screen->focus]) ==
-                             screen->items[screen->focus]->methods->choiceCount(screen->items[screen->focus]) - 1) {
-            screen->items[screen->focus]->methods->setSelection(screen->items[screen->focus], 0);
+        if (event == 2 && screen->items[screen->focus]->vtable->get_cursor(screen->items[screen->focus]) ==
+                             screen->items[screen->focus]->vtable->get_count(screen->items[screen->focus]) - 1) {
+            screen->items[screen->focus]->vtable->set_cursor(screen->items[screen->focus], 0);
             return 1;
         }
     }

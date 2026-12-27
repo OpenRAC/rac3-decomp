@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packets.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/moby/moby_get_joint_matrices.h"
 #include "structs/boot_elf_records.h"
@@ -139,7 +140,7 @@ void configure_graphics_setup_dma_chain(void) {
         ((u32 *)moby_dma_setup_slot)[0] = 0x10000000;
         ((u32 *)moby_dma_setup_slot)[1] = 0;
         ((u32 *)moby_dma_setup_slot)[2] = 0;
-        ((u32 *)moby_dma_setup_slot)[3] = 0;
+        ((struct DmaPacketStart *) moby_dma_setup_slot)->vif_code_1 = 0;
     } else {
         next_tag = 0x20000000;
         t = ((u32 *)packet_write_ptr);

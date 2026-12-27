@@ -10,6 +10,7 @@
 #include "structs/globals_vehicles.h"
 #include "structs/globals_weapons.h"
 #include "structs/hero_types.h"
+#include "structs/enemy.h"
 
 /* declared by functions of L39_00639350.c, which this file was cut from */
 extern s32 timer_tick_short(s16 *timer);
@@ -347,7 +348,7 @@ void hero_idle_look_mp(struct MpHero *ratchet) {
 extern u8 *mp_target_mobys[];
 __asm__(".extern D_L39_0024112C, 16");
 extern s32 frame_count_mp;
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern f32 vec_distance_xy(void *, void *);
 extern f32 fast_atan2(f32, f32);
 extern f32 angle_sub(f32, f32);
@@ -429,11 +430,11 @@ static __inline__ s32 Gt16_0063C840(u8 *handle, s16 limit) {
 void hero_look_at_target_mp(struct MpHero *ratchet) {
     s32 has_lock;
     struct Moby *moby;
-    struct HeroLookAtRecord2 *record;
+    struct DamageRecord *record;
     u8 *best;
     s32 i;
     struct Moby *p;
-    struct HeroLookAtTargetRecord *q;
+    struct DamageRecord *q;
     f32 best_priority;
     f32 best_score;
     f32 dist;
@@ -489,7 +490,7 @@ void hero_look_at_target_mp(struct MpHero *ratchet) {
                         score = 0.0f;
                     }
                 }
-                priority = (f32)record->priority;
+                priority = (f32)record->unk_29;
                 if (priority > best_priority || score < best_score) {
                     if (best_priority < priority) {
                         best_priority = priority;
@@ -515,7 +516,7 @@ void hero_look_at_target_mp(struct MpHero *ratchet) {
     q = moby_damage_record(p);
     if (q != 0) {
         if (has_lock) {
-            target_pos.z += q->unk_10;
+            target_pos.z += q->aim_height;
         } else {
             target_pos.z += (f32)q->unk_2A * 0.125f;
         }

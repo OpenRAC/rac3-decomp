@@ -23,26 +23,6 @@ struct DrawHudSpriteSubpixelPacket {
     /* 0x48 */ long unk_48;
 };
 
-/* Used by acid_mod_fx. */
-struct AcidModFxParticle {
-    /* 0x00 */ u8 unk_00[3];
-    /* 0x03 */ u8 unk_03;
-    /* 0x04 */ u8 unk_04[5];
-    /* 0x09 */ u8 unk_09;
-    /* 0x0A */ s16 unk_0A;
-};
-
-/* Used by acid_mod_fx. */
-struct AcidModFxRecord {
-    /* 0x00 */ u8 unk_00[4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u8 unk_08[2];
-    /* 0x0A */ u8 unk_0A;
-    /* 0x0B */ u8 unk_0B;
-    /* 0x0C */ u8 unk_0C[0x10];
-    /* 0x1C */ f32 unk_1C;
-};
-
 /* Used by acid_mod_restore_color. */
 struct AcidModRestoreRecord {
     /* 0x00 */ u8 unk_00[4];
@@ -265,6 +245,8 @@ struct MapUnpacked {
     /* 0x00 */ s32 unk_00;
     /* 0x04 */ s32 unk_04;
     /* 0x08 */ s32 unk_08;
+    /* 0x0C */ u8 unk_0C[0x9A7F4];
+    /* 0x9A800 */ u8 unk_9A800[0x10];
 };
 
 /* In dma_packet_cursor. Used by map_screen_draw. */
@@ -315,16 +297,6 @@ struct MpMapRatchet {
     /* 0x2548 */ s32 team;
     /* 0x254C */ u8 unk_254C[0xc];
     /* 0x2558 */ void *selection;
-};
-
-/* Used by rift_fire_sparkles. */
-struct RiftFireSparklesStreak {
-    /* 0x00 */ u8 unk_00[4];
-    /* 0x04 */ u32 unk_04;
-    /* 0x08 */ u8 unk_08[4];
-    /* 0x0C */ u32 unk_0C;
-    /* 0x10 */ vu0_v4 unk_10;
-    /* 0x20 */ vu0_v4 work;
 };
 
 /* Used by ring_blocker_particle_update. */
@@ -423,6 +395,7 @@ struct SceneChunkStartRecord {
     /* 0x0C */ u16 unk_0C;
     /* 0x0E */ u8 unk_0E[2];
     /* 0x10 */ s32 unk_10;
+    /* 0x14 */ u8 unk_14[0x10];
 };
 
 /* Used by scenery_glows_draw. */
@@ -565,6 +538,8 @@ struct GuiElementSetCornerColoursElement {
     /* 0x6C */ s32 unk_6C;
     /* 0x70 */ u8 unk_70[0xc];
     /* 0x7C */ s32 hold_timer;
+    /* 0x80 */ u8 unk_80[0x10];
+    /* 0x90 */ u8 unk_90[0x10];
 };
 
 /* Used by hud_anim_rewind. */
@@ -669,6 +644,8 @@ struct MpWeaponFillShotMessageMsg {
     /* 0x03 */ u8 unk_03;
     /* 0x04 */ u8 unk_04[0x4];
     /* 0x08 */ u32 unk_08;
+    /* 0x0C */ u8 unk_0C[0xC];
+    /* 0x18 */ u8 unk_18[0x10];
 };
 
 /* Used by pause_menu_image_upload. */

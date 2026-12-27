@@ -22,6 +22,7 @@
 #include "structs/pad.h"
 #include "structs/moby_types.h"
 #include "structs/enemies_types.h"
+#include "structs/enemy.h"
 
 typedef struct S_351E18m {
     u8 pad0[0x10];
@@ -180,7 +181,7 @@ void moby_fade_effect_update(struct Moby *moby) {
         pvars->target->mode_flags |= ((struct MobyFadeEffectRecord *)pvars->target->pclass)->unk_44 & 0x1000;
         pvars->target->collision = ((struct MobyFadeEffectRecord *)pvars->target->pclass)->collision;
         pvars->target->mode_flags |= 0x100;
-        vec_set_length((u8 *)pvars->target + 0xC0, (u8 *)pvars->target + 0xC0, f20);
+        vec_set_length(pvars->target->matrix, pvars->target->matrix, f20);
         vec_set_length((u8 *)pvars->target + 0xD0, (u8 *)pvars->target + 0xD0, f20);
         colors = fade_burst_colors;
         sizes = fade_burst_sizes[0];
@@ -214,8 +215,8 @@ void moby_fade_effect_update(struct Moby *moby) {
     case 1:
         pvars->target->opacity = (s32)(pvars->fade * 127.0f);
         moby_set_colour_packed(pvars->target, colour_lerp(0xF0FF2000, pvars->color, pvars->fade));
-        mat3_from_euler_vu0((u8 *)pvars->target + 0xC0, (u8 *)pvars->target + 0xF0);
-        vec_set_length((u8 *)pvars->target + 0xC0, (u8 *)pvars->target + 0xC0, pvars->fade);
+        mat3_from_euler_vu0(pvars->target->matrix, &pvars->target->rotation);
+        vec_set_length(pvars->target->matrix, pvars->target->matrix, pvars->fade);
         vec_set_length((u8 *)pvars->target + 0xD0, (u8 *)pvars->target + 0xD0, pvars->fade);
         if (pvars->fade_out == 0) {
             approach_float(&pvars->fade, 1.0f, 0.040000003f);
@@ -248,7 +249,7 @@ typedef struct {
     u8 pad28[4];
     s32 unk_2C;
 } Sm_00350590;
-extern void fade_object_setup(S *);
+extern void fade_object_setup(struct Moby *);
 __asm__(".extern D_L01_001DD49C, 4");
 extern void *D_L01_001DD49C;
 __asm__(".extern D_L01_001D6694, 4");
@@ -305,11 +306,11 @@ LINKER_REMNANT("asm/levels", func_L01_00350650);
 
 /* localdecomp:start func_L01_00350658 */
 /* On a moby's first frame, moves it from state 0 to 1 and clears pvars +0x24. */
-void fade_object_setup(S *moby)
+void fade_object_setup(struct Moby *moby)
 {
-    MobyFadeEffectUpdatePvars *pvars = moby->pvars;
-    if (moby->flag == 0) {
-        moby->flag = 1;
+    MobyFadeEffectUpdatePvars *pvars = moby->pvar;
+    if (moby->state == 0) {
+        moby->state = 1;
         pvars->unk_24 = 0;
     }
 }
@@ -406,7 +407,7 @@ extern void tyhrranoid_one_eyed_death_callback_00350750(s32);
 
 extern s32 rand_int(s32, s32);
 extern f32 rand_angle(void);
-extern f32 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern s32 timer_tick_00350750(void *);
 extern s32 timer_tick_short_00350750(void *);
 extern f32 vec_length(void *);
@@ -582,12 +583,12 @@ void tyhrranoid_one_eyed_update(struct Moby *moby) {
             found = 1;
         } else {
             struct Moby *linked_moby = moby_array + (pvars->unk_3E0 << 8);
-            f32 *q = moby_damage_record(linked_moby);
+            struct DamageRecord *q = moby_damage_record(linked_moby);
             if (linked_moby == 0 || linked_moby->state == 0xFE) {
                 found = 1;
             } else if (linked_moby->state == 0xFD) {
                 found = 1;
-            } else if (q != 0 && *q <= 0.0f) {
+            } else if (q != 0 && q->health <= 0.0f) {
                 found = 1;
             }
         }
@@ -1133,7 +1134,7 @@ void tyhrranoid_one_eyed_update(struct Moby *moby) {
 
 /* localdecomp:start func_L01_00352950 */
 extern void tyhrranoid_one_eyed_death_callback_00352950(s32 a);
-extern void tyhrranoid_alert_group(TyhrranoidGroupMember *o);
+extern void tyhrranoid_alert_group(struct Moby *o);
 extern void tyhrranoid_one_eyed_killed(struct Moby *m);
 extern s32 tyhrranoid_one_eyed_init(S_351E18m *m);
 extern void moby_update_bounds(S_351E18m *m);
@@ -1491,22 +1492,22 @@ extern void moby_set_triggered(TyhrranoidGroupMember *, s32);
 
 /* Alerts the moby's group: marks it triggered, then walks the group's moby list and sets the
    alert flag in the pvars of every member of its own class and of classes 0x16E4 and 0x16E5. */
-void tyhrranoid_alert_group(TyhrranoidGroupMember *moby) {
+void tyhrranoid_alert_group(struct Moby *moby) {
     u16 *entry;
     TyhrranoidGroupMember *member;
 
-    if (moby->moby_group_index == 255) {
+    if (moby->group == 255) {
         return;
     }
     moby_set_triggered(moby, 1);
-    entry = moby_groups[moby->moby_group_index];
-    while (moby->moby_group_index != 255 && moby->moby_group_index <= moby_group_total && entry != 0
-           && ((s16)entry[-1] >= 0 || entry == moby_groups[moby->moby_group_index])) {
+    entry = moby_groups[moby->group];
+    while (moby->group != 255 && moby->group <= moby_group_total && entry != 0
+           && ((s16)entry[-1] >= 0 || entry == moby_groups[moby->group])) {
         member = (TyhrranoidGroupMember *)(moby_array + ((*entry & 0x7FFF) << 8));
         if (member == 0) {
             return;
         }
-        if (member->unk_AA == moby->unk_AA) {
+        if (member->unk_AA == moby->oclass) {
             member->unk_68->unk_2E8 = 1;
         } else if (member->unk_AA == 5861) {
             member->unk_68->unk_2F8 = 1;
@@ -1598,7 +1599,8 @@ typedef struct {
     /* 0x44 */ u16 unk_44;
 } MobyFadeEffectUpdateTyhrranoidMobyClass;
 typedef struct TyhrranoidLeapVars {
-    /* 0x000 */ char unk_00[0xF8];
+    /* 0x00 */ u8 unk_00[0xC0];
+    /* 0xC0 */ u8 unk_C0[0x38];
     /* 0x0F8 */ s32 unk_F8;
     /* 0x0FC */ s32 unk_FC;
     /* 0x100 */ s32 unk_100;
@@ -1646,7 +1648,7 @@ void tyhrranoid_one_eyed_spawn_leap(struct Moby *moby, vu0_v4 *position, s32 sou
     pvars->unk_100 = 0;
     pvars->unk_F8 = 0;
     pvars->unk_FC = 0;
-    qzero((char *)pvars + 0xC0);
+    qzero(pvars->unk_C0);
     moby_set_state(moby, 0x13, 6);
     moby_anim_cut(moby, 9, 0);
 }
@@ -1661,20 +1663,9 @@ void tyhrranoid_one_eyed_clear_leap_source(struct Moby *moby) {
 
 /* localdecomp:start func_L01_00353A88 */
 #include "vu0.h"
-typedef struct Q_353A88 {
-    /* 0x00 */ char unk_00[0x24];
-    /* 0x24 */ MobyFadeEffectUpdateTyhrranoidMobyClass *unk_24;
-    /* 0x28 */ char unk_28[4];
-    /* 0x2C */ f32 f2c;
-    /* 0x30 */ char unk_30[4];
-    /* 0x34 */ u16 unk_34;
-    /* 0x36 */ char unk_36[0x32];
-    /* 0x68 */ struct P_353A88 *pvars;
-    /* 0x6C */ char p6c[0x2c];
-    /* 0x98 */ s32 collision;
-} Q_353A88;
 typedef struct P_353A88 {
-    /* 0x000 */ char unk_00[0xF8];
+    /* 0x00 */ u8 unk_00[0xC0];
+    /* 0xC0 */ u8 unk_C0[0x38];
     /* 0x0F8 */ s32 unk_F8;
     /* 0x0FC */ s32 unk_FC;
     /* 0x100 */ f32 unk_100;
@@ -1692,29 +1683,29 @@ extern f32 tyhrranoid_leap_rise_speed; __asm__(".extern D_L01_001DD4BC, 4");
 
 /* Puts a One-Eyed Tyhrranoid at position facing yaw and starts a leap with a slightly random
    upward speed (state 19, animation 9). */
-void tyhrranoid_one_eyed_leap(Q_353A88 *moby, vu0_v4 *position, f32 yaw) {
+void tyhrranoid_one_eyed_leap(struct Moby *moby, vu0_v4 *position, f32 yaw) {
     vu0_v4 rotation;
     P_353A88 *pvars;
     f32 zero = 0.0f;
     qzero(&rotation);
-    pvars = moby->pvars;
+    pvars = moby->pvar;
     rotation.z = yaw;
     ((TyhrranoidLeapTransform *)moby)->unk_10 = *position;
     ((TyhrranoidLeapTransform *)moby)->rotation = rotation;
-    mat3_from_euler_vu0((char *)moby + 0xC0, &rotation);
-    moby->unk_34 = (moby->unk_34 & 0xFFBE);
-    moby->unk_34 |= moby->unk_24->unk_44 & 0x1000;
-    moby->collision = moby->unk_24->collision;
+    mat3_from_euler_vu0(&moby->matrix[0], &rotation);
+    moby->mode_flags = (moby->mode_flags & 0xFFBE);
+    moby->mode_flags |= moby->pclass->mode_flags & 0x1000;
+    moby->collision = moby->pclass->collision;
     pvars->unk_34C = tyhrranoid_leap_start_scale;
-    moby->f2c = moby->unk_24->unk_24 * tyhrranoid_leap_start_scale * ((MobyFadeEffectUpdatePvars *)pvars)->unk_5D4;
+    moby->scale = moby->pclass->scale * tyhrranoid_leap_start_scale * ((MobyFadeEffectUpdatePvars *)pvars)->unk_5D4;
     pvars->unk_348 = 0;
-    vec_scale(tyhrranoid_leap_speed, (char *)pvars + 0x110, (char *)moby + 0xC0);
+    vec_scale(tyhrranoid_leap_speed, (char *)pvars + 0x110, &moby->matrix[0]);
     pvars->unk_118 = tyhrranoid_leap_rise_speed + rand_range_signed(zero, 0.03f);
     pvars->unk_148 = -1;
     pvars->unk_100 = zero;
     pvars->unk_F8 = 0;
     pvars->unk_FC = 0;
-    qzero((char *)pvars + 0xC0);
+    qzero(pvars->unk_C0);
     moby_set_state((u8 *)moby, 0x13, 6);
     moby_anim_cut(moby, 9, 0);
 }

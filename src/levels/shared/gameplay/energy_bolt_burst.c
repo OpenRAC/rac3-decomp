@@ -4,6 +4,7 @@
 #include "names/levels/level_04.h"
 #include "names/levels/shared.h"
 #include "vu0.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L04_00354AE8 */
 extern vu0_v4 camera_position;
@@ -22,9 +23,9 @@ extern f32 angle_add(f32, f32);
 extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
 extern void vec_set_length(void *, void *, f32);
-extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void particle_spawn_glare(void *, void *, s32, f32);
-extern u8 *particle_spawn_burst(void *, s32, f32, f32, s32, s32, s32, void *, s32, s32, s32, s32);
+extern struct Particle *particle_spawn_burst(void *, s32, f32, f32, s32, s32, s32, void *, s32, s32, s32, s32);
 
 /* Spawns the burst where an energy bolt ends: sprite particles thrown towards the camera, a few
    glares and five colored particle bursts. color_a to color_e are particle colors and size is
@@ -43,8 +44,8 @@ void energy_bolt_burst(void *position, s32 color_a, s32 color_b, s32 color_c, f3
     s32 m;
     s32 i1;
     s32 i2;
-    u8 *p;
-    u8 *q;
+    struct Particle *p;
+    struct Particle *q;
 
     vec_sub_ab(&to_camera, &camera_position, pos);
     camera_yaw = fast_atan2(to_camera.x, to_camera.y);
@@ -66,7 +67,7 @@ void energy_bolt_burst(void *position, s32 color_a, s32 color_b, s32 color_c, f3
         sa = sa * 6.0f;
         q = particle_spawn_sprite(pos, &velocity, (i2 * 5 + 2) / 6, color_b, life, 0x30, 0x30, sa * 210000.0f, 1260.0f, 0.00584f, 0);
         if (q != 0) {
-            q[2] = *particle_type_textures[0xD4 / 4];
+            q->texture = *particle_type_textures[0xD4 / 4];
         }
     }
     vec_sub_ba(&velocity, &camera_position, pos);
@@ -80,16 +81,16 @@ void energy_bolt_burst(void *position, s32 color_a, s32 color_b, s32 color_c, f3
     particle_spawn_burst(pos, 0x21, 0.1f, 0.85f, color_c, 2, 4, &zero_vector, 0, 1, 6, 1);
     p = particle_spawn_burst(pos, 0x19, 0.4f, 1.75f, color_d, 2, 0, &zero_vector, 0, 0, 6, 1);
     if (p != 0) {
-        p[2] = sprite_textures_marcadia[0][2];
+        p->texture = sprite_textures_marcadia[0][2];
     }
     particle_spawn_burst(pos, 0x21, 0.15f, 1.35f, color_e, 0, 2, &zero_vector, 0, 4, 6, 1);
     p = particle_spawn_burst(pos, 0x16, 0.5f, size, color_a, 2, 0, &zero_vector, 3, 0, 6, 1);
     if (p != 0) {
-        p[2] = glow_textures_marcadia[0][2];
+        p->texture = glow_textures_marcadia[0][2];
     }
     p = particle_spawn_burst(pos, 0x16, 0.3f, size - 0.5f, color_a, 1, -2, &zero_vector, 3, 4, 6, 1);
     if (p != 0) {
-        p[2] = burst_textures[0][4];
+        p->texture = burst_textures[0][4];
     }
 }
 /* localdecomp:end func_L04_00354AE8 */

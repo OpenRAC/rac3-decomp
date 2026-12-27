@@ -23,7 +23,7 @@ __asm__(".extern D_L07_001DE940, 4");
    a threshold; when hit points run out it throws debris, drops bolts, hides, keeps bursting for a
    while and is then removed. */
 void breakable_l07_update_us(struct Moby *obj) {
-    extern u8 *damage_queue_get(void *, s32, s32);
+    extern struct MobyHit *damage_queue_get(void *, s32, s32);
     extern void moby_explosions_l07_spawn(void *, s32, s32, f32, f32, f32, f32, s32);
     extern void moby_play_sound_us(s32, s32, void *);
     extern void vec_scale_us(void *, void *, f32);
@@ -36,14 +36,14 @@ void breakable_l07_update_us(struct Moby *obj) {
     extern s32 timer_tick_us(void *);
     extern void moby_remove_us(void *);
     struct BreakableVars *state = obj->pvar;
-    struct Moby *actor;
+    struct MobyHit *actor;
     f32 ratio, zero, size;
     s32 life;
     switch (obj->state) {
     case 0:
         actor = damage_queue_get(obj, -1, 1);
         if (actor == 0) break;
-        state->unk_08 += actor->scale;
+        state->unk_08 += actor->damage;
         if (state->unk_08 > state->unk_0C) {
             f32 radius = 4.0f;
             f32 speed = 1.5f;

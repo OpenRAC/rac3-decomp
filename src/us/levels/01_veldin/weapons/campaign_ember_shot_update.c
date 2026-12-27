@@ -4,6 +4,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/globals_gameplay.h"
 #include "structs/weapons_types.h"
+#include "structs/moby.h"
 
 /*
  * NTSC-U version of `campaign_ember_shot_update`. Constants changed from PAL to NTSC-U: 151 ->
@@ -30,9 +31,9 @@ extern void campaign_ember_shot_trail_emit_us();
 /* Steps a projectile moby: in state 1 it flies along its velocity, tests the path with coll_line
  * and on a hit enters state 2 and deals ball_damage, then explodes via a particle spawn and removes
  * itself after a timer or when out of bounds. */
-void campaign_ember_shot_update_us(CampaignEmberShotMoby *m) {
+void campaign_ember_shot_update_us(struct Moby *m) {
     s32 st = m->state;
-    CampaignEmberShotVars *p = (CampaignEmberShotVars *)m->pvars;
+    CampaignEmberShotVars *p = (CampaignEmberShotVars *)m->pvar;
     vu0_v4 v90;
     vu0_v4 vA0;
     CampaignEmberDamage sB0;
@@ -40,27 +41,27 @@ void campaign_ember_shot_update_us(CampaignEmberShotMoby *m) {
     case 1: {
         s32 save;
         vu0_v4 *pv = &v90;
-        *pv = m->pos;
-        vec_add_ba(&m->pos, &p->vel, &m->pos);
-        if (m->pos.x < 2.0f || 1021.0f < m->pos.x || m->pos.y < 2.0f || 1021.0f < m->pos.y ||
-            m->pos.z < 2.0f || 1021.0f < m->pos.z) goto kill;
+        *pv = m->position;
+        vec_add_ba(&m->position, &p->vel, &m->position);
+        if (m->position.x < 2.0f || 1021.0f < m->position.x || m->position.y < 2.0f || 1021.0f < m->position.y ||
+            m->position.z < 2.0f || 1021.0f < m->position.z) goto kill;
         p->counter++;
         save = p->unk_1C->unk_98;
         p->unk_1C->unk_98 = 0;
         moby_list_coll_on();
-        if (coll_line_us(pv, &m->pos, 0, m, 0)) {
+        if (coll_line_us(pv, &m->position, 0, m, 0)) {
             struct CollResult *t = &coll_result_us;
             if (t->moby == 0 || (CampaignEmberShooter *)t->moby != p->unk_1C) {
                 vu0_v4 *tv;
                 tv = &t->pos;
-                m->pos = *tv;
+                m->position = *tv;
                 m->state = 2;
                 vA0 = p->vel;
                 vec_scale_us(&vA0, &vA0, 3.0f);
                 vA0.w = 5627.925f;
                 damage_info_fill(&sB0, m, p->flags, p->damage, &vA0);
                 sB0.state = st;
-                sB0.unk_1A = m->unk_AA;
+                sB0.unk_1A = m->oclass;
                 sB0.unk_18 = 0;
                 if (t->moby != 0) {
                     if ((CampaignEmberShooter *)t->moby != p->unk_1C) ball_damage_us(tv, 0, m, &sB0, 1.0f);
@@ -75,30 +76,30 @@ void campaign_ember_shot_update_us(CampaignEmberShotMoby *m) {
         goto kill;
     }
     case 2:
-        explosion_spawn_us((u8 *)&m->pos, 0, 5, 2, 2, 2, 0, 0, 0.25f, 1.0f, 0.0f, 2.0f, 0, 1, 0, 0, 1, 0,
+        explosion_spawn_us((u8 *)&m->position, 0, 5, 2, 2, 2, 0, 0, 0.25f, 1.0f, 0.0f, 2.0f, 0, 1, 0, 0, 1, 0,
                           0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF,
                           0x280000FF, 0x3064FF, 0);
         moby_set_state(m, 4, -1);
         break;
     case 4:
         if (moby_state_entered(m)) {
-            m->unk_98 = 0;
-            m->unk_34 |= 1;
-            m->unk_31 = 0;
+            m->collision = 0;
+            m->mode_flags |= 1;
+            m->in_view = 0;
         }
-        if (m->counter >= 11) {
+        if (m->state_time >= 11) {
         kill:
             moby_remove_us(m);
             return;
         }
-        m->counter++;
+        m->state_time++;
         break;
     }
-    vA0 = m->pos;
+    vA0 = m->position;
     vA0.w = 0.5f;
     if (sphere_in_view(&vA0, 0, 96.0f) > 0) {
         draw_callback_add(campaign_ember_shot_draw, m);
-        sB0.pos = m->pos;
+        sB0.pos = m->position;
         campaign_ember_shot_trail_emit_us(m, &sB0.pos, &v90);
     }
 }

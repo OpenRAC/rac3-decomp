@@ -5,6 +5,7 @@
 #include "structs/shared_gameplay_records.h"
 #include "vu0.h"
 #include "structs/moby.h"
+#include "structs/particle.h"
 
 /*
  * NTSC-U version of `item_machine_spawn_helix_sparks`: the particle fade rate is 0.0016 *
@@ -19,7 +20,7 @@ extern f32 fast_sin_us(f32);
 extern f32 fast_cos_us(f32);
 extern s32 rand_int_us(s32, s32);
 extern s32 rand_below_us(s32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern u8 zero_vector_florana_us;
 __asm__(".extern D_L02_001D66B0, 16");
 extern u8 *particle_type_89_textures_florana_us[];
@@ -32,7 +33,7 @@ void item_machine_spawn_helix_sparks_us(struct Moby *a0) {
     vu0_v4 pos;
     vu0_v4 v10;
     struct ItemMachineSpawnRecord *st;
-    u8 *p;
+    struct Particle *p;
     f32 r0;
     f32 base;
     f32 lin;
@@ -69,15 +70,15 @@ void item_machine_spawn_helix_sparks_us(struct Moby *a0) {
     p = particle_spawn_flame(&pos, &zero_vector_florana_us, life, color, r ? -1 : 1, 0x40, 0x20,
                           sz * 210000.0f, sz * 210000.0f, 0.0011111111f, 0);
     if (p != 0) {
-        b5 = p[8] + 0x20;
-        p[2] = *particle_type_89_textures_florana_us[0];
+        b5 = p->spin + 0x20;
+        p->texture = *particle_type_89_textures_florana_us[0];
     }
     r = rand_below_us(2);
     p = particle_spawn_flame(&pos, &zero_vector_florana_us, life, 0xF7F7F7, r ? -1 : 1, 0x30, 0x30,
                           sz * 0.4f * 210000.0f, sz * 0.4f * 210000.0f, 0.0011111111f, 0);
     if (p != 0) {
-        p[2] = *particle_type_89_textures_florana_us[0];
-        p[8] = b5;
+        p->texture = *particle_type_89_textures_florana_us[0];
+        p->spin = b5;
     }
 }
 /* localdecomp:end func_L02_0039EBD8 */

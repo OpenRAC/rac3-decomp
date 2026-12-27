@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "structs/spline.h"
 #include "structs/hero.h"
 
 #include "vu0.h"
@@ -422,7 +423,7 @@ void ninjabot_update_us(struct Moby *m) {
                                 temp_s0 = &m->position;
                                 walker_set_params(m, 0.0022222223f, 0.033333335f, 0.0034906587f, 0.20943953f);
                                 path = D_L06_0021CB00_00349B48[pv->unk_950];
-                                distance = vec_distance_xy_us(temp_s0, (u8 *)path + 0x10);
+                                distance = vec_distance_xy_us(temp_s0, ((SplinePath *) path)->points);
                                 if (vec_distance_xy_us(temp_s0, (u8 *)path + (*path * 0x10)) < distance) {
                                     walker_set_path(m, path, 0, *path - 1);
                                 } else {
@@ -631,7 +632,7 @@ void ninjabot_update_us(struct Moby *m) {
                             break;
                         case 31:                    /* switch 2 */
                             if (moby_state_entered(m) != 0) {
-                                ((f32 *)pv)[0x24B] = (f32) m->rotation.z;
+                                ((vu0_v4 *) pv)[146].w = (f32) m->rotation.z;
                                 pv->unk_918 = (f32) m->position.z;
                             }
                             if (m->prev_seq == 5) {
@@ -686,7 +687,7 @@ void ninjabot_update_us(struct Moby *m) {
                             break;
                         case 32:                    /* switch 2 */
                             if (moby_state_entered(m) != 0) {
-                                ((f32 *)pv)[0x24B] = (f32) m->rotation.z;
+                                ((vu0_v4 *) pv)[146].w = (f32) m->rotation.z;
                                 pv->unk_918 = (f32) m->position.z;
                             }
                             if (m->prev_seq == 5) {

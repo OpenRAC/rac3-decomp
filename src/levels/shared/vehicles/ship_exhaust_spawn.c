@@ -301,10 +301,10 @@ s32 ship_sequence_update(void)
                 fog_flash_view_settings.unk_B0 = 0.62f;
                 view_projection_setup();
                 for (i = 0; i < scene->actor_count; i++) {
-                    PlaybackMoby *object = scene->actors[i];
+                    struct Moby *object = scene->actors[i];
                     if (object) {
-                        object->classData->count--;
-                        object->classData->slots[object->classData->count] = 0;
+                        object->pclass->seq_count--;
+                        object->pclass->sequences[object->pclass->seq_count] = 0;
                         moby_remove(object);
                         scene->actors[i] = 0;
                     }
@@ -355,53 +355,53 @@ s32 ship_sequence_update(void)
                 key = scene->camera_keys + scene->chunk_frame * 32;
                 last = *(u8 *)&key->unk_00.w;
                 rotation = &key->rotation_x;
-                fog_flash_view_settings.unk_B0 = ((f32 *)rotation)[3];
+                fog_flash_view_settings.unk_B0 = ((vu0_v4 *) rotation)->w;
                 view_projection_setup();
                 *(vu0_q *)&game_camera.position = *(vu0_q *)&key->unk_00;
                 vec_rotate_by_matrix(&game_camera.position, &game_camera.position, sequence->matrix);
                 vec_add_ba(&game_camera.position, &game_camera.position, &sequence->matrix[3]);
                 func_0012FF40(scratch);
                 func_00130088(scratch, scratch, key->rotation_x);
-                func_00130130(scratch, scratch, ((f32 *)rotation)[1]);
-                func_0012FFE0(scratch, scratch, ((f32 *)rotation)[2]);
+                func_00130130(scratch, scratch, ((vu0_v4 *) rotation)->y);
+                func_0012FFE0(scratch, scratch, ((vu0_v4 *) rotation)->z);
                 game_camera.forward[0] = -scratch[8]; game_camera.right[0] = -scratch[0]; game_camera.up[0] = scratch[4];
                 game_camera.forward[1] = -scratch[9]; game_camera.right[1] = -scratch[1]; game_camera.up[1] = scratch[5];
                 game_camera.forward[2] = -scratch[10]; game_camera.right[2] = -scratch[2]; game_camera.up[2] = scratch[6];
                 matrix_multiply(game_camera.forward, sequence->matrix, game_camera.forward);
                 for (i = 0; i < scene->actor_count; i++) {
-                    PlaybackMoby *object = scene->actors[i];
+                    struct Moby *object = scene->actors[i];
                     u8 *keys;
                     s32 half = scene->chunk_frame >> 1;
-                    object->frame = half;
-                    object->nextFrame = half + 1;
+                    object->prev_key = half;
+                    object->cur_key = half + 1;
                     moby_anim_keys(object);
-                    object->animTime = (f32)(scene->chunk_frame & 1) * 0.5f;
-                    if (last && (scene->chunk_frame & 1)) object->animTime = 1.0f;
-                    keys = object->keys;
-                    vec_scale(scratch, keys + object->frame * 16, 1.0f - object->animTime);
-                    vec_scale(scratch + 4, keys + object->nextFrame * 16, object->animTime);
+                    object->anim_time = (f32)(scene->chunk_frame & 1) * 0.5f;
+                    if (last && (scene->chunk_frame & 1)) object->anim_time = 1.0f;
+                    keys = object->pvar;
+                    vec_scale(scratch, keys + object->prev_key * 16, 1.0f - object->anim_time);
+                    vec_scale(scratch + 4, keys + object->cur_key * 16, object->anim_time);
                     vec_add_ba(&object->position, scratch, scratch + 4);
                     vec_rotate_by_matrix(&object->position, &object->position, sequence->matrix);
                     vec_add_ab(&object->position, &object->position, &sequence->matrix[3]);
-                    copy_matrix_rows3(object->matrix, sequence->matrix);
-                    object->animId = 255;
-                    object->flags |= 0x100;
+                    copy_matrix_rows3(&object->matrix[0].x, sequence->matrix);
+                    object->bounds_seq = 255;
+                    object->mode_flags |= 0x100;
                     moby_update_bounds(object);
-                    if (object->classId == 0) {
-                        object->shadowRange = 0;
+                    if (object->oclass == 0) {
+                        object->shadow_range = 0;
                         if (sequence->mode == 0) {
-                            if (scene->frame < 0x49) object->shadowRange = 24;
+                            if (scene->frame < 0x49) object->shadow_range = 24;
                         } else {
-                            if (scene->frame >= 0x95) object->shadowRange = 24;
+                            if (scene->frame >= 0x95) object->shadow_range = 24;
                         }
                     }
-                    if (object->shadowRange) moby_ground_probe_thunk(object);
-                    if (object->classId == 0x259) hero_moby_effects(object);
-                    if (object->classId == 0) hero_model_setup(object, 0);
-                    if (object->classId == 0xD54) {
-                        PlaybackMoby *cast_moby;
+                    if (object->shadow_range) moby_ground_probe_thunk(object);
+                    if (object->oclass == 0x259) hero_moby_effects(object);
+                    if (object->oclass == 0) hero_model_setup(object, 0);
+                    if (object->oclass == 0xD54) {
+                        struct Moby *cast_moby;
                         s32 cast;
-                        object->mobyState = 8;
+                        object->metal_dist = 8;
                         update_ship_moby(object, 0);
                         if (!D_L01_001E0E68 || D_L01_001E0E68->classId == 0xD54)
                             draw_callback_add(draw_ship_glass, object);
@@ -419,10 +419,10 @@ s32 ship_sequence_update(void)
                                     s32 color = (s32)((scene->frame - 237.0f) * 1.8000001f);
                                     if (color > 255) color = 255;
                                     if (color < 0) color = 0;
-                                    cast_moby->color = color | (color << 8) | (color << 16);
+                                    cast_moby->glow_color = color | (color << 8) | (color << 16);
                                     if (scene->frame >= 0x120) {
-                                        object->effectScale = (s32)((scene->frame - 287.0f) * 1.44f);
-                                        object->partFlags = 0;
+                                        object->class_byte = (s32)((scene->frame - 287.0f) * 1.44f);
+                                        object->uid = 0;
                                         draw_callback2_add(ship_engine_glow_draw, object);
                                     }
                                     if (scene->frame >= 0x144) {
@@ -430,20 +430,20 @@ s32 ship_sequence_update(void)
                                         if (D_L01_001DF958 > 1.0f) D_L01_001DF958 = 1.0f;
                                     }
                                 } else {
-                                    *(u32 *)&cast_moby->color = 0xA0A0A0;
+                                    *(u32 *)&cast_moby->glow_color = 0xA0A0A0;
                                     D_L01_001DF958 -= 0.0324f;
                                     if (D_L01_001DF958 < 0.0f) D_L01_001DF958 = 0.0f;
                                 }
                             } else {
                                 if (scene->frame < 0x6C) {
                                     s32 color = ((0x6C - scene->frame) * 255) / 0x6C;
-                                    cast_moby->color = color | (color << 8) | (color << 16);
-                                    if (scene->frame < 0x3A) object->effectScale = ((0x3A - scene->frame) * 100) / 0x3A;
-                                    object->partFlags = 0;
+                                    cast_moby->glow_color = color | (color << 8) | (color << 16);
+                                    if (scene->frame < 0x3A) object->class_byte = ((0x3A - scene->frame) * 100) / 0x3A;
+                                    object->uid = 0;
                                     draw_callback2_add(ship_engine_glow_draw, object);
                                 } else {
                                     s32 color = (s32)(fast_cos((f32)((scene->frame & 63) - 32) * 0.09817477f) * 80.0f) + 120;
-                                    cast_moby->color = color | (color << 8) | (color << 16);
+                                    cast_moby->glow_color = color | (color << 8) | (color << 16);
                                 }
                             }
                         }

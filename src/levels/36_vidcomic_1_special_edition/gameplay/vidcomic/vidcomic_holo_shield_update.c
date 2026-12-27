@@ -11,6 +11,7 @@
 #include "pvars/shared_weapons.h"
 #include "structs/gameplay_types.h"
 #include "structs/render_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L36_0037BDF0 */
 typedef struct {
@@ -126,8 +127,8 @@ void vidcomic_holo_shield_update(struct Moby *shield) {
             point.x = body->position.x + rand_range(-0.5f, 0.5f);
             point.y = body->position.y + rand_range(-0.5f, 0.5f);
             point.z = body->position.z + rand_range(-0.5f, 0.5f);
-            ((vu0_v4 *)((u8 *)pvars + 0x60))[i] = point;
-            ((f32 *)((u8 *)pvars + 0x220))[i] = rand_range(0.10471976f, 0.19198623f);
+            ((vu0_v4 *)(pvars->unk_60))[i] = point;
+            ((f32 *)(pvars->unk_220))[i] = rand_range(0.10471976f, 0.19198623f);
         }
         if (!holo_shield_slots_full()) holo_shield_slot_add(shield);
         moby_set_state(shield, 2, -1);
@@ -238,8 +239,8 @@ void vidcomic_holo_shield_wall_animate(struct Moby *shield, s32 hit) {
     s32 i;
     f32 bob;
     gravity_up(&shield->position, &up);
-    angle = (f32 *)((u8 *)pvars + 0x290);
-    point = (struct GalacticRangerShotVars *)((u8 *)pvars + 0x60);
+    angle = (f32 *)(&pvars->unk_290);
+    point = (struct GalacticRangerShotVars *)(pvars->unk_60);
     i = 0x1B;
     do {
         vec_sub_ab(&offset, point, &shield->position);
@@ -304,9 +305,9 @@ extern s32 rand_below(s32);
 extern s32 rand_int(s32, s32);
 extern s32 random_next(void);
 extern void vec_jitter(void *, f32);
-extern struct VidcomicHoloShieldParticle *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
-extern struct VidcomicHoloShieldParticle *particle_spawn_fire_puff(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
-extern struct VidcomicHoloShieldParticle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_fire_puff(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 /* Emits the flying Holo Shield's particles: embers every 0.1 units between its old and new
    positions, an occasional fire puff in its first 50 frames, and three sprites on a turning
    triangle around it. */
@@ -338,7 +339,7 @@ void vidcomic_holo_shield_particles(struct Moby *shield, vu0_v4 *new_position, v
         s32 life;
         s32 alpha;
         s32 color;
-        struct VidcomicHoloShieldParticle *particle;
+        struct Particle *particle;
         f32 speed_roll = rand_range(0.1f, 0.2f);
         vec_scale(&vel, &hero_gravity_down, -(speed_roll * 0.020000001f));
         life = rand_int(3, 6);
@@ -352,13 +353,13 @@ void vidcomic_holo_shield_particles(struct Moby *shield, vu0_v4 *new_position, v
         particle = particle_spawn_ember(&pos, &vel, (life * 5 + 2) / 6, alpha, color, spin, 63000.004f, 10000.0f, 1.0f, 0.0f, 0.0f);
         vec_add_ab(&pos, &pos, &step);
         if (particle != 0) {
-            particle->unk_02 = *particle_texture_lists_vidcomic_l36[0x5C / 4];
-            particle->unk_03 = (alpha == 0x40) ? 0x48 : 0x44;
+            particle->texture = *particle_texture_lists_vidcomic_l36[0x5C / 4];
+            particle->blend = (alpha == 0x40) ? 0x48 : 0x44;
         }
     }
     if (pvars->counter < 0x32 && rand_below(2)) {
         s32 puff_color;
-        struct VidcomicHoloShieldParticle *particle;
+        struct Particle *particle;
         vec_scale(&drift, pvars, -0.040000003f);
         puff_color = 0x7F80DFFF;
         vec_jitter(&drift, 0.120000005f);
@@ -368,8 +369,8 @@ void vidcomic_holo_shield_particles(struct Moby *shield, vu0_v4 *new_position, v
         }
         particle = particle_spawn_fire_puff(&shield->position, &drift, puff_color, 0xFF, rand_int(8, 0x11), 0, -1, -1, 0, 94500.0f);
         if (particle != 0) {
-            particle->unk_2C = 0.0024f;
-            particle->unk_02 = *particle_texture_lists_vidcomic_l36[0xD4 / 4];
+            particle->data.fire_puff.velocity.w = 0.0024f;
+            particle->texture = *particle_texture_lists_vidcomic_l36[0xD4 / 4];
         }
     }
     vidcomic_holo_shield_sprite_angles[0] = angle_add(vidcomic_holo_shield_sprite_angles[0], vidcomic_holo_shield_sprite_spin_x * 0.017453292f * 0.020000001f);
@@ -377,7 +378,7 @@ void vidcomic_holo_shield_particles(struct Moby *shield, vu0_v4 *new_position, v
     vidcomic_holo_shield_sprite_angles[2] = angle_add(vidcomic_holo_shield_sprite_angles[2], vidcomic_holo_shield_sprite_spin_z * 0.017453292f * 0.020000001f);
     mat3_from_euler_vu0(basis, vidcomic_holo_shield_sprite_angles);
     for (k = 0; k < 3; k++) {
-        struct VidcomicHoloShieldParticle *particle;
+        struct Particle *particle;
         vec_rotate_by_matrix(&spot, &vidcomic_holo_shield_sprite_offsets[k], basis);
         if (pvars->counter >= 6) {
             vec_set_length(&spot, &spot, vidcomic_holo_shield_sprite_radius);
@@ -390,7 +391,7 @@ void vidcomic_holo_shield_particles(struct Moby *shield, vu0_v4 *new_position, v
         particle = particle_spawn_sprite(&spot, &drift, 0xC, 0x204080, (s32)rand_range_signed(2.0f, 5.0f), 0x6F,
                               0, 63000.004f, rand_range(0.119999997f, 0.180000007f) * 210000.0f, 0.0f, 6);
         if (particle != 0) {
-            particle->unk_03 = rand_below(4) ? 0x48 : 0x44;
+            particle->blend = rand_below(4) ? 0x48 : 0x44;
         }
     }
 }

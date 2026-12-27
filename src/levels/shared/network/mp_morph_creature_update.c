@@ -9,9 +9,11 @@
 #include "structs/shared_gameplay_records.h"
 #include "structs/network_types.h"
 #include "structs/globals_network.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L39_0051CEF8 */
 #include "vu0.h"
+#include "structs/guber.h"
 
 
 typedef struct MorphCreatureAttacker MorphCreatureAttacker;
@@ -49,7 +51,7 @@ extern f32 morph_creature_step_height;
 __asm__(".extern D_L39_0024A878, 4");
 
 extern void mp_morph_creature_remove(void *, s32, s32);
-extern void *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern MorphCreatureAttacker *moby_owner_guber(void *);
 extern void blob_shadow_add(void *, f32);
 extern s32 timer_tick(void *);
@@ -85,7 +87,7 @@ void mp_morph_creature_update(struct Moby *moby) {
     MpMorphCreatureUpdateMorphCreatureVars *pvars = *(MpMorphCreatureUpdateMorphCreatureVars **)&moby->pvar;
     struct MpHero *player = mp_player_objects[pvars->mp_player_object_index];
     MorphCreatureAttacker *attacker_guber;
-    MorphCreatureHit *hit;
+    struct MobyHit *hit;
     MorphCreatureVehicleGuber *guber;
     struct Moby *touching;
     s32 buttons;
@@ -104,13 +106,13 @@ void mp_morph_creature_update(struct Moby *moby) {
     if (player->is_local != 0) {
         hit = damage_queue_get(moby, 0xB030001, 0);
         if (hit != 0) {
-            if (hit->moby != 0) {
-                attacker_guber = moby_owner_guber(hit->moby);
+            if (hit->attacker != 0) {
+                attacker_guber = moby_owner_guber(hit->attacker);
             } else {
                 attacker_guber = 0;
             }
             if (attacker_guber == 0 || attacker_guber->vt->unk_1C(attacker_guber, player->team) == 0
-                || (hit->moby != 0 && hit->moby->oclass == 0x18AB)) {
+                || (hit->attacker != 0 && hit->attacker->oclass == 0x18AB)) {
                 *(u32 *)&player->killer_uid = attacker_guber != 0 ? attacker_guber->unk_00 : 0xFFFFFFFF;
                 player->unk_24D0 = -1;
                 hero_morph_end_send_mp(player, 0, 0, 0);
@@ -352,6 +354,7 @@ void mp_morph_creature_update(struct Moby *moby) {
 
 /* localdecomp:start func_L39_0051DB38 */
 #include "vu0.h"
+#include "structs/guber.h"
 extern struct Moby *moby_spawn(s32, s32);
 extern void vec_set_length(void *, void *, f32);
 extern s32 coll_line(vu0_v4 *, vu0_v4 *, s32, s32, s32);
@@ -413,6 +416,7 @@ struct Moby *mp_morph_creature_spawn(struct Moby *source, struct MpHero *player,
 
 /* localdecomp:start func_L39_0051DD30 */
 #include "vu0.h"
+#include "structs/guber.h"
 
 extern vu0_q coll_hit_position;
 extern u8 hero_value_decode_table[];
@@ -420,7 +424,7 @@ extern s32 mp_morph_moby_count;
 extern struct GameCameraMp game_camera;
 extern f32 coll_sphere_cast(f32, void *, void *, s32, void *);
 extern void hero_clear_weapons_mp(void *);
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern void hero_place_mp(void *, void *, void *, s32, s32, s32, s32);
 extern void hero_die_mp(void *, s32);
 extern f32 rand_angle_mp(void);
@@ -475,7 +479,7 @@ static __inline__ u32 dec5_0051DD30(u8 *p) {
 void mp_morph_creature_remove(void *moby_ptr, s32 revive, s32 a2) {
     struct Moby *moby = moby_ptr;
     struct MpHero *player;
-    u8 *q;
+    struct DamageRecord *q;
     s32 i;
     f32 radius, yaw, pitch, p1, p2;
 
@@ -499,7 +503,7 @@ void mp_morph_creature_remove(void *moby_ptr, s32 revive, s32 a2) {
         if (revive) {
             hero_clear_weapons_mp(player);
             q = moby_damage_record((void *)player->body_moby);
-            if (q) q[0xE] = 1;
+            if (q) q->life_state = 1;
             if (player->is_local) {
                 player->can_look = 1;
                 hero_place_mp(player, &moby->position, &moby->rotation, 0, 1, 1, 0);
@@ -511,7 +515,7 @@ void mp_morph_creature_remove(void *moby_ptr, s32 revive, s32 a2) {
                 *(vu0_q *)&player->position = *(vu0_q *)&moby->position;
                 *(vu0_q *)&player->rotation = *(vu0_q *)&moby->rotation;
                 hero_die_mp(player, 0);
-                (*(s32 (**)(void *, s32, s32, s32, s32))((u8 *)player->vtable + 0x34))(player, 0x76, 0, 1, 0);
+                (((s32 (*)(void *, s32, s32, s32, s32)) ((struct GuberVtable *) player->vtable)->set_state))(player, 0x76, 0, 1, 0);
                 if (player->is_local == 0) player->can_look = 2;
             }
         }

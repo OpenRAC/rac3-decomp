@@ -4,6 +4,7 @@
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_weapons_destroy.h"
 #include "structs/multiplayer_menu_records.h"
 #include "structs/globals_ui.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_0069F100 */
 extern u8 mp_weapons_methods[];
@@ -38,27 +39,10 @@ void mp_weapons_frame(void *screen)
 /* localdecomp:end func_L39_0069F128 */
 
 /* localdecomp:start func_L39_0069F168 */
-typedef struct WeaponsWidget WeaponsWidget;
-typedef struct {
-    char _p0[0x1C];
-    void (*setState)(WeaponsWidget *, s32, s32);
-    char _p20[0x4];
-    void (*setText)(WeaponsWidget *, s32);
-    char _p28[0x18];
-    void (*setFont)(WeaponsWidget *, s32);
-    void (*setTextOffset)(WeaponsWidget *, s32, f32, f32);
-    char _p48[0x4];
-    void (*setFlags)(WeaponsWidget *, s32, s32);
-    void (*setColor)(WeaponsWidget *, u32);
-} WeaponsWidgetMethods;
-struct WeaponsWidget {
-    char _p0[0x60];
-    WeaponsWidgetMethods *methods;
-};
 typedef struct {
     char _p0[0x110];
-    WeaponsWidget *items[8];
-    WeaponsWidget *label;
+    struct MpWidget *items[8];
+    struct MpWidget *label;
     char _p134[0x174];
     u8 enabled[8];
     s32 selected;
@@ -77,8 +61,8 @@ extern s32 text_get(s32);
 
 /* Screen 40 (weapon picker). Color each icon according to availability and start on weapon zero. */
 void mp_weapons_open(WeaponsScreen *screen) {
-    WeaponsWidget *widget;
-    WeaponsWidgetMethods *methods;
+    struct MpWidget *widget;
+    struct MpWidgetMethods *methods;
     s32 i;
 
     mp_menu_slot_push(0x320000);
@@ -87,22 +71,22 @@ void mp_weapons_open(WeaponsScreen *screen) {
                       D_001DCD78_sda + ((D_001DCD80_sda - D_001DCD8C_sda) * 0.5f) / 3.0f, 0.0f,
                       D_001DCD7C_sda - D_001DCD8C_sda);
     widget = screen->label;
-    widget->methods->setFont(widget, 0);
+    widget->vtable->set_font_mode(widget, 0);
     widget = screen->label;
-    widget->methods->setTextOffset(widget, 1, D_001DCD7C_sda - D_001DCD8C_sda * 2.0f, 0.0f);
+    widget->vtable->set_shrink_to_fit(widget, 1, D_001DCD7C_sda - D_001DCD8C_sda * 2.0f, 0.0f);
     widget = screen->label;
-    widget->methods->setState(widget, 1, 0);
-    methods = screen->label->methods;
-    methods->setText(screen->label, text_get(mp_weapon_name_ids));
+    widget->vtable->on_state_change(widget, 1, 0);
+    methods = screen->label->vtable;
+    methods->set_name(screen->label, text_get(mp_weapon_name_ids));
     widget = screen->label;
-    widget->methods->setFlags(widget, 0x40, 1);
+    widget->vtable->set_flags(widget, 0x40, 1);
     for (i = 0; i < 8; i++) {
         if (screen->enabled[i]) {
             widget = screen->items[i];
-            widget->methods->setColor(widget, 0x706EC8FF);
+            widget->vtable->set_colour(widget, 0x706EC8FF);
         } else {
             widget = screen->items[i];
-            widget->methods->setColor(widget, 0x80404040);
+            widget->vtable->set_colour(widget, 0x80404040);
         }
     }
     screen->selected = 0;
@@ -122,23 +106,10 @@ void mp_weapons_close(void *screen) {
 /* localdecomp:end func_L39_0069F310 */
 
 /* localdecomp:start func_L39_0069F340 */
-typedef struct WeaponsWidget5 WeaponsWidget5;
-typedef struct {
-    u8 pad0[0x24];
-    void (*setText)(WeaponsWidget5 *, s32);
-    u8 pad28[0x8];
-    void (*getPosition)(WeaponsWidget5 *, f32 *, f32 *);
-    u8 pad34[0x1C];
-    void (*setColor)(WeaponsWidget5 *, u32);
-} WeaponsWidgetMethods4;
-struct WeaponsWidget5 {
-    u8 pad[0x60];
-    WeaponsWidgetMethods4 *methods;
-};
 typedef struct {
     u8 pad[0x110];
-    WeaponsWidget5 *items[8];
-    WeaponsWidget5 *label;
+    struct MpWidget *items[8];
+    struct MpWidget *label;
     u8 pad134[0x2A8 - 0x134];
     u8 enabled[8];
     s32 selected;
@@ -162,18 +133,18 @@ s32 mp_weapons_input(WeaponsScreen6 *screen, s32 event)
     f32 x;
     f32 y;
     s32 i;
-    WeaponsWidget5 *widget;
+    struct MpWidget *widget;
 
-    screen->label->methods->setText(screen->label, text_get((&mp_weapon_name_ids)[screen->selected]));
+    screen->label->vtable->set_name(screen->label, text_get((&mp_weapon_name_ids)[screen->selected]));
     for (i = 0; i < 8; i++) {
         if (screen->enabled[i]) {
-            screen->items[i]->methods->setColor(screen->items[i], 0x706EC8FF);
+            screen->items[i]->vtable->set_colour(screen->items[i], 0x706EC8FF);
         } else {
-            screen->items[i]->methods->setColor(screen->items[i], 0x80404040);
+            screen->items[i]->vtable->set_colour(screen->items[i], 0x80404040);
         }
     }
     widget = screen->items[screen->selected];
-    widget->methods->getPosition(widget, &x, &y);
+    widget->vtable->get_position(widget, &x, &y);
     mp_menu_highlight_set(screen, 0, 3, 3, x, y, D_001DCD84_sda * D_001DCD90_sda,
                       D_001DCD88_sda * D_001DCD90_sda, 0.0f, 0.0f);
     if (event == 5 || event == 6) {

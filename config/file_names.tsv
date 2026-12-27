@@ -2528,7 +2528,7 @@ func_L01_0040B3C0	src/levels/shared/L01_0040B3C0.c	src/levels/shared/weapons/bea
 func_L01_0040BE10	src/levels/shared/L01_0040BE10.c	src/levels/shared/gameplay/segment_clip_positive.c
 func_L01_0040C3C0	src/levels/shared/L01_0040C3C0.c	src/levels/shared/effects/fx_warp_disc.c
 func_L01_0040D9E8	src/levels/shared/L01_0040D9E8.c	src/levels/shared/render/sky_build_gif_gouraud.c
-func_L01_0040E020	src/levels/shared/L01_0040E020.c	src/levels/shared/gameplay/fast_subtract_rotations_cf.c
+func_L01_0040E020	src/levels/shared/L01_0040E020.c	src/levels/shared/gameplay/timer_tick_byte.c
 func_L01_0040E408	src/levels/shared/L01_0040E408.c	src/levels/shared/math/divide_vector_xyz.c
 func_L01_0040E4C0	src/levels/shared/L01_0040E4C0.c	src/levels/shared/gameplay/lensq_cc2e8.c
 func_L01_0040E548	src/levels/shared/L01_0040E548.c	src/levels/shared/gameplay/dist2.c

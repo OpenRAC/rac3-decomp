@@ -2,6 +2,7 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_02.h"
 #include "vu0.h"
+#include "structs/moby.h"
 
 /*
  * NTSC-U version of `florana_flame_hazard_spawn` in
@@ -35,19 +36,19 @@ typedef struct O_3A23C8 {
     /* 0x34 */ u8 pad34[0x34];
     /* 0x68 */ P_3A23C8 *p;
 } O_3A23C8;
-extern O_3A23C8 *moby_spawn_us(int a, int b);
+extern struct Moby *moby_spawn_us(int a, int b);
 extern float rand_range_us(float a, float b);
 extern void func_003C7C38(O_3A23C8 *o);
 
 /* Spawns a moby (class 0x1976) with a timer of 120, a random turn rate and a colour, and places it
  * at one of three fixed positions chosen by arg0, with arg1 (0 or 1) selecting the near or far set. */
 void florana_flame_hazard_spawn_us(int spot, int variant) {
-    O_3A23C8 *o;
+    struct Moby *o;
     P_3A23C8 *p;
     vu0_v4 t;
     o = moby_spawn_us(0x1976, 0x80);
     if (o != 0) {
-        p = o->p;
+        p = o->pvar;
         p->unk_28 = rand_range_us(0.0261799414f, 0.104719765f);
         p->unk_20 = 120;
         p->unk_24 = (variant == 0) ? 0.65f : 0.98f;
@@ -56,11 +57,11 @@ void florana_flame_hazard_spawn_us(int spot, int variant) {
         p->unk_08 = 0.00272222236f;
         p->variant = variant;
         p->variant2 = variant;
-        if (variant == 1) o->unk_2C *= 1.5f;
-        o->unk_30 = 0xFF;
-        o->unk_32 = 0xFF;
-        o->unk_20 = 2;
-        o->unk_31 = 1;
+        if (variant == 1) o->scale *= 1.5f;
+        o->update_dist = 0xFF;
+        o->draw_dist = 0xFF;
+        o->state = 2;
+        o->in_view = 1;
         switch (spot) {
         case 0:
             if (variant == 0) { t.x = 139.304f; t.y = 288.992f; t.z = 42.556f; t.w = 0; }
@@ -75,7 +76,7 @@ void florana_flame_hazard_spawn_us(int spot, int variant) {
             else { t.x = 221.01f; t.y = 215.79f; t.z = 54.05f; t.w = 0; }
             break;
         }
-        o->v = t;
+        o->position = t;
         func_003C7C38(o);
     }
 }

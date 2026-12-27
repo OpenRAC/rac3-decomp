@@ -3,6 +3,7 @@
 #include "names/us/levels/level_20.h"
 #include "names/us/levels/shared.h"
 #include "structs/moby.h"
+#include "structs/particle.h"
 
 #include "vu0.h"
 extern void vec_set_length_us(void *, void *, f32);
@@ -50,7 +51,7 @@ extern void red_orb_lightning_build_us(void *);
 extern s32 timer_tick_short_us(void *);
 extern f32 rand_angle_us(void);
 extern void rand_direction_us(void *, f32, f32);
-extern u8 *particle_spawn_ray_us(void *, void *, s32, f32);
+extern struct Particle *particle_spawn_ray_us(void *, void *, s32, f32);
 extern void draw_callback_add(void *, void *);
 extern void red_orb_lightning_update(struct Moby *m);
 extern void red_orb_lightning_draw(void);
@@ -69,7 +70,7 @@ void red_orb_update_us(struct Moby *p) {
     vu0_v4 pos;
     vu0_v4 dir;
     vu0_v4 a;
-    struct FinalBossOrbRecord2 *e;
+    struct Particle *e;
     s32 i;
     s32 j;
     s32 k;
@@ -147,7 +148,7 @@ void red_orb_update_us(struct Moby *p) {
         vec_set_length_us(&dir, &dir, 0.0125000011f);
         e = particle_spawn_ray_us(&pos, &dir, 0xF, 3.0f);
         if (e != 0) {
-            e->unk_04 = 0xFF2020FF;
+            e->color = 0xFF2020FF;
         }
     }
     for (k = 0; k < 1; k++) {
@@ -162,7 +163,7 @@ void red_orb_update_us(struct Moby *p) {
         vec_set_length_us(&dir, &dir, 0.0125000011f);
         e = particle_spawn_ray_us(&pos, &dir, 0xF, 1.5f);
         if (e != 0) {
-            e->unk_04 = 0x7FFFFFFF;
+            e->color = 0x7FFFFFFF;
         }
     }
     draw_callback_add(red_orb_warp_draw, p);

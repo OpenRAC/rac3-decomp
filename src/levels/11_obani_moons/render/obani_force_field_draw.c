@@ -13,6 +13,8 @@
 #include "structs/sound.h"
 #include "structs/globals_movie.h"
 #include "structs/cutscene.h"
+#include "structs/particle.h"
+#include "structs/enemy.h"
 
 
 /* localdecomp:start func_L11_003AE1B0 */
@@ -423,7 +425,7 @@ extern void projectile_curve_update(s32, void *, s32);
 extern void projectile_curve_release(s32);
 extern s32 class_sound_play(s32, s32, void *, s32);
 extern s32 vec3_cross(void *, void *, void *);
-extern u8 *moby_damage_record(s32);
+extern struct DamageRecord *moby_damage_record(s32);
 extern s32 coll_line_damage(void *, void *, void *, s32, s32, s32, s32, f32, f32);
 extern void obani_trooper_shot_animate_arc(struct Moby *);
 extern void obani_trooper_shot_draw_arc(struct Moby *);
@@ -442,7 +444,7 @@ void obani_trooper_shot_update(struct Moby *moby)
     vu0_v4 right_end;
     s32 slot;
     struct SoundSlot *sound_slot;
-    u8 *record;
+    struct DamageRecord *record;
     f32 damage;
     f32 half_width;
 
@@ -479,7 +481,7 @@ spawn:
     vec_add_ab(&right_end, &right_end, &moby->position);
     record = moby_damage_record((s32)moby->parent);
     if (record != 0) {
-        damage = (f32)record[0x14];
+        damage = (f32)record->damage;
     }
     coll_line_damage(moby, &left_end, &right_end, 1, 0, 1, 0, damage, 0.0f);
     if (vars->arc_frames_left == 0) {
@@ -504,7 +506,7 @@ extern void rand_direction(void *, f32, f32);
 extern void particle_spawn_ray(void *, void *, s32, f32);
 extern f32 rand_range_signed(f32, f32);
 extern s32 rand_below(s32);
-extern u8 *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 
 /* Draw callback of the trooper's shot: at each end of the arc spawns a short spark ray and, at
    random, glow particles. */
@@ -519,7 +521,7 @@ void obani_trooper_shot_draw_glows(struct Moby *moby)
     vu0_v4 spark_start;
     vu0_v4 spark_tail;
     f32 size;
-    u8 *particle;
+    struct Particle *particle;
 
     moby_gravity_up(moby, &up, 1);
     vec3_cross(&side, &up, vars);
@@ -537,7 +539,7 @@ void obani_trooper_shot_draw_glows(struct Moby *moby)
     if (rand_below(2) != 0) {
         particle = particle_spawn_ember(&point, &zero_vector, 6, 6, 0x904020, (s32)rand_range_signed(1.0f, -1.0f), size * 3.0f, 500.0f, 1.0f, 0.0f, 0.0f);
         if (particle != 0) {
-            particle[2] = D_L11_0021E6C8[0][1];
+            particle->texture = D_L11_0021E6C8[0][1];
         }
     }
     point.x += rand_range_signed(0.0f, 0.04f);
@@ -546,13 +548,13 @@ void obani_trooper_shot_draw_glows(struct Moby *moby)
     if (rand_below(2) != 0) {
         particle = particle_spawn_ember(&point, &zero_vector, 6, 0x6F, 0x804020, (s32)rand_range_signed(1.0f, -1.0f), size * 2.4f, 500.0f, 1.0f, 0.0f, 0.0f);
         if (particle != 0) {
-            particle[3] = rand_below(2) != 0 ? 0x48 : 0x44;
-            particle[2] = D_L11_0021E6C8[0][0];
+            particle->blend = rand_below(2) != 0 ? 0x48 : 0x44;
+            particle->texture = D_L11_0021E6C8[0][0];
         }
         particle = particle_spawn_ember(&point, &zero_vector, 6, 0x6F, 0x802080, (s32)rand_range_signed(1.0f, -1.0f), size * 1.25f, 500.0f, 1.0f, 0.0f, 0.0f);
         if (particle != 0) {
-            particle[3] = rand_below(2) != 0 ? 0x48 : 0x44;
-            particle[2] = D_L11_0021E6C8[0][0];
+            particle->blend = rand_below(2) != 0 ? 0x48 : 0x44;
+            particle->texture = D_L11_0021E6C8[0][0];
         }
     }
     point = right_end;
@@ -565,7 +567,7 @@ void obani_trooper_shot_draw_glows(struct Moby *moby)
     if (rand_below(2) != 0) {
         particle = particle_spawn_ember(&point, &zero_vector, 6, 6, 0x904020, (s32)rand_range_signed(1.0f, -1.0f), size * 3.0f, 500.0f, 1.0f, 0.0f, 0.0f);
         if (particle != 0) {
-            particle[2] = D_L11_0021E6C8[0][1];
+            particle->texture = D_L11_0021E6C8[0][1];
         }
     }
     point.x += rand_range_signed(0.0f, 0.04f);
@@ -574,13 +576,13 @@ void obani_trooper_shot_draw_glows(struct Moby *moby)
     if (rand_below(2) != 0) {
         particle = particle_spawn_ember(&point, &zero_vector, 6, 0x6F, 0x804020, (s32)rand_range_signed(1.0f, -1.0f), size * 2.4f, 500.0f, 1.0f, 0.0f, 0.0f);
         if (particle != 0) {
-            particle[3] = rand_below(2) != 0 ? 0x48 : 0x44;
-            particle[2] = D_L11_0021E6C8[0][0];
+            particle->blend = rand_below(2) != 0 ? 0x48 : 0x44;
+            particle->texture = D_L11_0021E6C8[0][0];
         }
         particle = particle_spawn_ember(&point, &zero_vector, 6, 0x6F, 0x802080, (s32)rand_range_signed(1.0f, -1.0f), size * 1.25f, 500.0f, 1.0f, 0.0f, 0.0f);
         if (particle != 0) {
-            particle[3] = rand_below(2) != 0 ? 0x48 : 0x44;
-            particle[2] = D_L11_0021E6C8[0][0];
+            particle->blend = rand_below(2) != 0 ? 0x48 : 0x44;
+            particle->texture = D_L11_0021E6C8[0][0];
         }
     }
 }

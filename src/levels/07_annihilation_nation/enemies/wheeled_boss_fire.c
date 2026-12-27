@@ -7,6 +7,7 @@
 #include "structs/moby.h"
 #include "vu0.h"
 #include "structs/globals_gameplay.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L07_003B4308 */
 extern void moby_point_position(void *, s32, void *);
@@ -219,12 +220,12 @@ void wheeled_boss_arm_muzzle_flames(struct Moby *moby, u8 side) {
     extern f32 rand_range(f32, f32);
     extern s32 rand_int(s32, s32);
     extern s32 rand_below(s32);
-    extern u8 *particle_spawn_flame(void *, void *, s32, u32, s32, s32, s32, s32, f32, f32, f32);
+    extern struct Particle *particle_spawn_flame(void *, void *, s32, u32, s32, s32, s32, s32, f32, f32, f32);
     struct { vu0_q matrix[4]; vu0_q position, direction, jitter, velocity; } flame;
     s32 i;
     s32 lifetime;
     f32 start_size,end_size;
-    u8 *particle;
+    struct Particle *particle;
     moby_joint_matrix(moby, side * 3 + 8, flame.matrix);
     flame.direction = flame.matrix[0];
     if (side == 1) vec_neg(&flame.direction, &flame.direction);
@@ -240,7 +241,7 @@ void wheeled_boss_arm_muzzle_flames(struct Moby *moby, u8 side) {
         start_size = rand_range(52500.0f,105000.0f);
         end_size = rand_range(315000.0f,525000.0f);
         particle = particle_spawn_flame(&flame.position,&flame.velocity,lifetime,0x808080,rand_below(2) ? 3 : -3,127,0,0,start_size,end_size,0.0f);
-        if (particle) particle[2] = *particle_texture_lists_l07.unk_16C;
+        if (particle) particle->texture = *particle_texture_lists_l07.unk_16C;
         --i;
     } while (i >= 0);
 }
@@ -278,11 +279,11 @@ void wheeled_boss_arm_flame(struct Moby *moby, u8 side, f32 strength, u8 damage)
     extern void moby_joint_matrix(void *, s32, void *);
     extern void vec_set_length(void *, void *, f32);
     extern void vec_jitter(void *, f32);
-    extern u8 *particle_spawn_damaging_flame(void *, void *, void *, f32, f32, f32, u32, s32, s32, s32, s32);
+    extern struct Particle *particle_spawn_damaging_flame(void *, void *, void *, f32, f32, f32, u32, s32, s32, s32, s32);
     vu0_v4 matrix[4];
     vu0_v4 position;
     vu0_v4 velocity;
-    u8 *particle;
+    struct Particle *particle;
     moby_joint_matrix(moby, side * 3 + 8, matrix);
     if (side == 1) vec_neg(matrix, matrix);
     vec_set_length(&position, matrix, 1.0f);
@@ -291,12 +292,12 @@ void wheeled_boss_arm_flame(struct Moby *moby, u8 side, f32 strength, u8 damage)
     vec_jitter(&velocity, 0.04000000283122063f);
     particle = particle_spawn_damaging_flame(moby, &position, &velocity, moby->position.z, 84000.0f, strength * 420000.0f,
         0x7F808080, (s32)(strength * 42.0f), 5, damage, 0);
-    if (particle) particle[2] = flame_jet_texture_list[0];
+    if (particle) particle->texture = flame_jet_texture_list[0];
     if (strength >= 1.0f) {
         vec_jitter(&position, 0.2f);
         particle = particle_spawn_damaging_flame(moby, &position, &velocity, moby->position.z, 84000.0f, 84000.0f,
             0x7F808080, 8, 0, 0, 0);
-        if (particle) particle[2] = flame_jet_texture_list[0];
+        if (particle) particle->texture = flame_jet_texture_list[0];
     }
 }
 /* localdecomp:end func_L07_003B4C30 */

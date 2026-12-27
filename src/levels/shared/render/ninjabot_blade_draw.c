@@ -11,6 +11,7 @@
 #include "names/levels/single/d_l06_0021b860.h"
 #include "names/levels/single/d_l06_0021cb00.h"
 #include "names/variants/levels/shared/render/ninjabot_blade_draw.h"
+#include "structs/spline.h"
 #include "pvars/shared_render.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -589,7 +590,7 @@ void ninjabot_update(struct Moby *moby) {
                                 moby_position = &moby->position;
                                 walker_set_params(moby, 0.0032000002f, 0.040000003f, 0.0050265486f, 0.25132743f);
                                 path = map_path_table[pvars->unk_950];
-                                first_point_distance = vec_distance_xy(moby_position, (u8 *)path + 0x10);
+                                first_point_distance = vec_distance_xy(moby_position, ((SplinePath *) path)->points);
                                 if (vec_distance_xy(moby_position, (u8 *)path + (*path * 0x10)) < first_point_distance) {
                                     walker_set_path(moby, path, 0, *path - 1);
                                 } else {
@@ -798,7 +799,7 @@ void ninjabot_update(struct Moby *moby) {
                             break;
                         case 31:                    /* switch 2 */
                             if (moby_state_entered(moby) != 0) {
-                                ((f32 *)pvars)[0x24B] = (f32) moby->rotation.z;
+                                ((vu0_v4 *) pvars)[146].w = (f32) moby->rotation.z;
                                 pvars->unk_918 = (f32) moby->position.z;
                             }
                             if (moby->prev_seq == 5) {
@@ -853,7 +854,7 @@ void ninjabot_update(struct Moby *moby) {
                             break;
                         case 32:                    /* switch 2 */
                             if (moby_state_entered(moby) != 0) {
-                                ((f32 *)pvars)[0x24B] = (f32) moby->rotation.z;
+                                ((vu0_v4 *) pvars)[146].w = (f32) moby->rotation.z;
                                 pvars->unk_918 = (f32) moby->position.z;
                             }
                             if (moby->prev_seq == 5) {

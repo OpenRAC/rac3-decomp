@@ -8,6 +8,8 @@
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
+#include "structs/particle.h"
+#include "structs/enemy.h"
 extern s32 level_custom_gravity_us;
 extern void blob_shadow_add(void *, f32);
 extern s32 hero_ground_carry_check(void);
@@ -51,7 +53,7 @@ void infecto_small_blob_update_us(struct Moby *self)
     extern void projectile_curve_update(s32, void *, s32);
     extern void projectile_gravity(void *, void *, f32);
     extern s32 shot_bounce_resolve(void *, s32);
-    extern u8 *moby_damage_record_us(void *);
+    extern struct DamageRecord *moby_damage_record_us(void *);
     extern void vec_scale_us(f32 *, f32 *, f32);
     extern void moby_play_sound_us(s32, s32, void *);
     extern s32 ball_damage_us(void *, s32, void *, s32, f32);
@@ -62,10 +64,10 @@ void infecto_small_blob_update_us(struct Moby *self)
     extern s32 rand_int_us(s32, s32);
     extern f32 fast_cos_us(f32);
     extern f32 fast_sin_us(f32);
-    extern u8 *particle_spawn_gas_cloud(void *, u32, u32, f32, f32, s32);
+    extern struct Particle *particle_spawn_gas_cloud(void *, u32, u32, f32, f32, s32);
     extern void *fx_ring_spawn_level(void *, s32, f32, f32);
     extern void moby_set_colour(void *, s32, s32, s32);
-    extern u8 *particle_spawn_bubble_us(void *, void *, s32, f32, f32);
+    extern struct Particle *particle_spawn_bubble_us(void *, void *, s32, f32, f32);
     extern void rand_direction_us(void *, f32, f32);
     extern void particle_spawn_spark_us(void *, void *, s32, f32, f32);
     extern void projectile_curve_release(s32);
@@ -78,7 +80,7 @@ void infecto_small_blob_update_us(struct Moby *self)
     vu0_v4 t;          /* sp+0x20 */
     BlobSweep sw; /* sp+0x30 */
     vu0_v4 p90, pa0, pb0;
-    struct InfectoSmallBlobTargetRecord *other;
+    struct DamageRecord *other;
     s32 i, j, n, count;
     f32 a, b, c, d;
 
@@ -129,7 +131,7 @@ void infecto_small_blob_update_us(struct Moby *self)
                 gravity_up(sw.obj + 0x10, &pa0);
                 p90 = self->position;
                 if (other) {
-                    vec_scale_us((f32 *)&pb0, (f32 *)&pa0, other->scale);
+                    vec_scale_us((f32 *)&pb0, (f32 *)&pa0, other->aim_height);
                     vec_add_ab(&p90, &p90, &pb0);
                 }
                 vec_scale_us((f32 *)&pa0, (f32 *)&pa0, -3.0f);
@@ -160,7 +162,7 @@ void infecto_small_blob_update_us(struct Moby *self)
                 if (((u8 **)ball_touched_mobys_us)[i] == (u8 *)hero_us.body_moby) continue;
                 if (((struct Moby *)((u8 **)ball_touched_mobys_us)[i])->oclass == 0x188A) continue;
                 if (((struct Moby *)((u8 **)ball_touched_mobys_us)[i])->oclass == 0x1886) continue;
-                if (moby_is_class_500_to_540_us(((u8 **)ball_touched_mobys_us)[i]) == 0) other->unk_2F = 1;
+                if (moby_is_class_500_to_540_us(((u8 **)ball_touched_mobys_us)[i]) == 0) other->infected = 1;
             }
         }
         ball_damage_pushed(self, &self->position, 0x8000000, 1.5f, 1.0f, 1.0f, 0, 1, 0);
@@ -185,7 +187,7 @@ void infecto_small_blob_update_us(struct Moby *self)
             if (r) moby_set_colour(r, 0x52, 0xD1, 5);
         }
         for (j = 0; j < 1; j++) {
-            u8 *pt;
+            struct Particle *pt;
             gravity_up(&self->position, &t);
             vec_set_length_us((Vec4 *)&t, (Vec4 *)&t, -1.0f);
             vec_add_ba(&t, &self->position, &t);
@@ -196,7 +198,7 @@ void infecto_small_blob_update_us(struct Moby *self)
             sw.start = sw.pos;
             vec_set_length_us((Vec4 *)&sw.start, (Vec4 *)&sw.start, rand_range_us(0.00333333365f, 0.0100000007f));
             pt = particle_spawn_bubble_us(&t, &sw.start, 0x8810D162, rand_range_us(0.05f, 0.15f) * 210000.0f, D_001A4BE0_001A4BE0.pos.z + 1.0f);
-            if (pt) pt[3] = 0x44;
+            if (pt) pt->blend = 0x44;
         }
         if (rand_below_us(3) == 0) {
             rand_direction_us(&t, 0.01f, 0.03f);
@@ -205,7 +207,7 @@ void infecto_small_blob_update_us(struct Moby *self)
         }
         if (level_custom_gravity_us == 0) {
             for (i = 0; i < 1; i++) {
-                u8 *pt;
+                struct Particle *pt;
                 a = rand_angle_us();
                 b = rand_range_us(0.0f, 2.5f);
                 c = rand_range_us(0.0f, 1.5f);
@@ -216,7 +218,7 @@ void infecto_small_blob_update_us(struct Moby *self)
                 t.z = 0.0f;
                 vec_add_ba(&t, &t, &self->position);
                 pt = particle_spawn_gas_cloud(&t, 0x5005D152, 0x5D152, c, d, n);
-                if (pt) pt[3] = 0x44;
+                if (pt) pt->blend = 0x44;
             }
         }
         projectile_curve_release(vars->curve);

@@ -99,7 +99,7 @@ void ryno_sun_update_us(struct Moby *obj) {
                 if (*(f32 *)state > row_003DF1B0()->damage) {
                     damage.flags = 1;
                     vec_scale_us(&damage.velocity, &obj->matrix[1], -1.0f);
-                    ((f32 *)&damage.velocity)[3] = 5627.925f;
+                    ((vu0_v4 *) &damage.velocity)->w = 5627.925f;
                     damage_info_fill_unpushed(&damage, objects[i], 0x110000, row_003DF1B0()->damage);
                     damage_queue(objects[i], &damage);
                 } else {
@@ -110,7 +110,7 @@ void ryno_sun_update_us(struct Moby *obj) {
                        && (((RynoSunUpdateObjects *)objects[i])->unk_24)[0x46] == 5 && state != 0 && state[0xE] == 3) {
                 damage.flags = 1;
                 vec_scale_us(&damage.velocity, &obj->matrix[1], -1.0f);
-                ((f32 *)&damage.velocity)[3] = 5627.925f;
+                ((vu0_v4 *) &damage.velocity)->w = 5627.925f;
                 damage_info_fill_unpushed(&damage, objects[i], 0x110000, row_003DF1B0()->damage);
                 damage_queue(objects[i], &damage);
             }

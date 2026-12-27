@@ -75,7 +75,7 @@ extern void hero_take_damage_mp_us(void *, s32);
 extern f32 angle_add_us(f32, f32);
 extern void vec_scale_us(void *, void *, f32);
 extern void hero_scale_velocity_mp(void *, f32);
-extern struct HeroChangeRecord *damage_queue_get(s32, s32, s32);
+extern struct MobyHit *damage_queue_get(s32, s32, s32);
 extern f32 raycast_down_height_us(void *, s32, s32, f32);
 extern f32 hero_anim_blend_curves_l39_us[][25];
 extern f32 hero_local_heading_mp(void *, void *, s32);
@@ -463,7 +463,7 @@ s32 hero_change_state_mp_us(struct MpHero *g, u32 cmd, s32 a2, s32 a3, s32 a4) {
     SetB_0064EA40(g->unk_1A18, 0);
     g->no_hold = 0;
     g->no_firing = 0;
-    if (g->unk_2D0 != 0) {
+    if (g->ground_frames != 0) {
         g->unk_1A13 = 0;
     }
     clear_moby_transform_history(g->hero_trail);
@@ -582,8 +582,8 @@ s32 hero_change_state_mp_us(struct MpHero *g, u32 cmd, s32 a2, s32 a3, s32 a4) {
             return 0;
         }
         ClrSet_0064EA40(g->substate);
-        g->unk_142C = 0;
-        g->unk_142E = 0;
+        g->run_turning = 0;
+        g->run_start_blending = 0;
         if (a2 != 0) {
             s32 n;
             s32 t;
@@ -742,7 +742,7 @@ s32 hero_change_state_mp_us(struct MpHero *g, u32 cmd, s32 a2, s32 a3, s32 a4) {
         }
         g->swing_gravity = 0.0075000003f;
         if (DecEq_0064EA40(g->prev_state_type, 4)) {
-            g->swing_gravity = g->gravity_1530.x;
+            g->swing_gravity = g->air_gravity;
         } else if (DecEq_0064EA40(g->prev_state_type, 2)) {
             g->swing_gravity = g->gravity_15C0;
         }
@@ -766,7 +766,7 @@ s32 hero_change_state_mp_us(struct MpHero *g, u32 cmd, s32 a2, s32 a3, s32 a4) {
         g->ledge_pull_gravity = 0.0061111115f;
         g->ledge_smoothed_z = g->position.z;
         if (DecEq_0064EA40(g->prev_state_type, 4)) {
-            g->ledge_pull_gravity = g->gravity_1530.x;
+            g->ledge_pull_gravity = g->air_gravity;
             g->ledge_smoothed_z = g->smoothed_ground_z;
         }
         g->no_firing = 1;
@@ -871,7 +871,7 @@ s32 hero_change_state_mp_us(struct MpHero *g, u32 cmd, s32 a2, s32 a3, s32 a4) {
     case 0x68:
     case 0x70:
     case 0x83:
-        if (!DecEq_0064EA40(&g->state, 0x83) && g->unk_2CC != 0 && g->unk_2D0 != 0 &&
+        if (!DecEq_0064EA40(&g->state, 0x83) && g->unk_2CC != 0 && g->ground_frames != 0 &&
             ((struct Moby *)g->unk_2CC)->oclass == 0x10C4) {
             SetState_0064EA40(g, 0x83);
             return 0;
@@ -901,18 +901,18 @@ s32 hero_change_state_mp_us(struct MpHero *g, u32 cmd, s32 a2, s32 a3, s32 a4) {
             hero_footstep_sound_mp(g, n, 1, 0, 0x1E);
         }
         g->velocity = g->resolved_velocity;
-        if (g->unk_2C8 != 0 && g->position.z < g->ground_z_2C0 + 0.5f) {
+        if (g->in_water_frames != 0 && g->position.z < g->water_height + 0.5f) {
             hero_water_splash_mp_us(g, 3, 0x10, 0);
         }
         g->smoothed_ground_z = g->position.z;
-        g->gravity_1530.x = 0.00825f;
+        g->air_gravity = 0.00825f;
         g->velocity_key = -1;
         g->jump_air_accel = 0.0055555557f;
         g->jump_air_decel = 0.0030555557f;
         g->fall_start_distance = 2.5f;
-        *(s16 *)&g->gravity_1530.z = g->on_ice_ground;
+        g->strafe_flag_wade2 = g->on_ice_ground;
         g->jump_max_frames = 0x50;
-        ((HeroChangeStateMpRatchet *)g)->unk_153A = 0x46;
+        g->fall_delay_frames = 0x46;
         g->jump_anim_retime_scale = 0.5f;
         g->jump_air_max = 0.12083334f;
         g->jump_air_turn_cap = 0.25016388f;
@@ -921,11 +921,11 @@ s32 hero_change_state_mp_us(struct MpHero *g, u32 cmd, s32 a2, s32 a3, s32 a4) {
         g->landed_frames = 0;
         g->jump_pending = 0;
         g->jump_given = 0;
-        g->unk_14AD = 0;
-        *(s16 *)&g->gravity_1530.y = 0;
-        *(u8 *)&g->gravity_1530.w = 0;
-        ((u8 *)g)[0x153E] = 0;
-        ((u8 *)g)[0x153F] = 0;
+        g->velocity_keys_active = 0;
+        g->jump_blocked_ahead = 0;
+        g->jump_allows_items = 0;
+        g->can_chain_flip = 0;
+        g->can_double_jump = 0;
         ((HeroChangeStateMpRatchet *)g)->unk_1536 = 0;
         *(s32 *)&g->jump_apex_gravity = 0;
         g->unk_14AF = 0;
@@ -938,12 +938,12 @@ s32 hero_change_state_mp_us(struct MpHero *g, u32 cmd, s32 a2, s32 a3, s32 a4) {
             g->jump_max_height = 2.7f;
             g->jump_height = 1.42f;
             g->jump_push_frames = 1;
-            *(u8 *)&g->gravity_1530.w = 1;
-            ((u8 *)g)[0x153E] = 1;
+            g->jump_allows_items = 1;
+            g->can_chain_flip = 1;
             g->jump_min_height = 1.42f;
             g->jump_up_frames = 0x11;
-            ((u8 *)g)[0x153F] = 1;
-            g->jump_apex_gravity = g->gravity_1530.x * 1.17f;
+            g->can_double_jump = 1;
+            g->jump_apex_gravity = g->air_gravity * 1.17f;
         } else if (DecEq_0064EA40(&g->state, 0x83)) {
             g->jump_push_frames = 1;
             g->jump_capsule_bottom = 0.6f;
@@ -955,8 +955,8 @@ s32 hero_change_state_mp_us(struct MpHero *g, u32 cmd, s32 a2, s32 a3, s32 a4) {
             g->jump_up_frames = 0x11;
             g->jump_max_frames = 0x190;
             g->fall_start_distance = 300.0f;
-            g->gravity_1530.x = g->pull_length * 0.00027777778f;
-            ((HeroChangeStateMpRatchet *)g)->unk_153A = ((HeroChangeStateMpRatchet *)g)->unk_1536 = 0x4B0;
+            g->air_gravity = g->pull_length * 0.00027777778f;
+            g->fall_delay_frames = ((HeroChangeStateMpRatchet *)g)->unk_1536 = 0x4B0;
             g->jump_air_max = 0.116666675f;
             if (g->is_local == 0 || g->look_cam_mode != 2) {
                 initialize_moby_transform_history((s32)g->body_moby, g->hero_trail);
@@ -974,9 +974,9 @@ s32 hero_change_state_mp_us(struct MpHero *g, u32 cmd, s32 a2, s32 a3, s32 a4) {
             g->jump_up_frames = 0x11;
             g->jump_air_max = 0.12083334f;
             g->jump_push_frames = 1;
-            *(u8 *)&g->gravity_1530.w = 1;
-            ((u8 *)g)[0x153E] = 1;
-            ((u8 *)g)[0x153F] = 1;
+            g->jump_allows_items = 1;
+            g->can_chain_flip = 1;
+            g->can_double_jump = 1;
         } else if (DecEq_0064EA40(&g->state, 0x70)) {
             g->jump_capsule_bottom = 0.6f;
             g->jump_peak_frame = 18.0f;
@@ -985,10 +985,10 @@ s32 hero_change_state_mp_us(struct MpHero *g, u32 cmd, s32 a2, s32 a3, s32 a4) {
             g->jump_max_height = 2.75f;
             g->jump_min_height = g->jump_height = 2.7f;
             g->jump_up_frames = g->jump_push_frames = 5;
-            g->unk_14AF = *(u8 *)&g->gravity_1530.w = 1;
+            g->unk_14AF = g->jump_allows_items = 1;
             g->jump_air_max = g->jump_air_max * 1.17f;
-            ((u8 *)g)[0x153E] = 0;
-            ((u8 *)g)[0x153F] = 0;
+            g->can_chain_flip = 0;
+            g->can_double_jump = 0;
         } else if (DecEq_0064EA40(&g->state, 0xA)) {
             g->jump_push_frames = 5;
             g->jump_capsule_bottom = 0.6f;
@@ -998,10 +998,10 @@ s32 hero_change_state_mp_us(struct MpHero *g, u32 cmd, s32 a2, s32 a3, s32 a4) {
             g->jump_max_height = 1.95f;
             g->jump_min_height = g->jump_height = 1.9f;
             g->jump_up_frames = 0xE;
-            g->gravity_1530.x = 0.0030555557f;
-            ((u8 *)g)[0x153E] = 1;
+            g->air_gravity = 0.0030555557f;
+            g->can_chain_flip = 1;
             g->jump_max_frames = 0x78;
-            ((HeroChangeStateMpRatchet *)g)->unk_153A = 0x5A;
+            g->fall_delay_frames = 0x5A;
             ((HeroChangeStateMpRatchet *)g)->unk_1536 = 0x46;
         } else if (DecEq_0064EA40(&g->state, 0x10)) {
             g->jump_push_frames = 5;
@@ -1021,12 +1021,12 @@ s32 hero_change_state_mp_us(struct MpHero *g, u32 cmd, s32 a2, s32 a3, s32 a4) {
                 moby_trail_add(g->hero_trail, 0x14, 4, 0.0f);
                 moby_trail_add(g->hero_trail, 0xA, 6, 0.0f);
             }
-            ((u8 *)g)[0x153E] = 1;
+            g->can_chain_flip = 1;
             g->speed_target2 = 0.19166668f;
             if (1.4f < g->ground_distance) {
                 g->speed_target2 = 0.095f;
             }
-            g->gravity_1530.x = 0.002361111f;
+            g->air_gravity = 0.002361111f;
             g->jump_air_accel = 0.012222223f;
             g->jump_air_decel = 0.013888889f;
         } else if (DecEq_0064EA40(&g->state, 0x1B)) {
@@ -1038,13 +1038,13 @@ s32 hero_change_state_mp_us(struct MpHero *g, u32 cmd, s32 a2, s32 a3, s32 a4) {
             g->jump_max_height = 2.05f;
             g->jump_min_height = g->jump_height = 2.0f;
             g->jump_anim_retime_scale = 1.0f;
-            g->gravity_1530.x = 0.0069444445f;
+            g->air_gravity = 0.0069444445f;
             g->jump_up_frames = 1;
             g->jump_forward_step = 0;
             g->unk_14AF = 1;
             g->no_firing = 1;
             g->tilt_disabled = 1;
-            ((u8 *)g)[0x153E] = 1;
+            g->can_chain_flip = 1;
         } else if (DecEq_0064EA40(&g->state, 0x11)) {
             g->jump_push_frames = 9;
             g->jump_capsule_bottom = 0.6f;
@@ -1064,12 +1064,12 @@ s32 hero_change_state_mp_us(struct MpHero *g, u32 cmd, s32 a2, s32 a3, s32 a4) {
             g->jump_height = g->jump_min_height;
             g->unk_14AF = 1;
             rumble_start_id(0x1B, (s32)g->pad);
-            ((HeroChangeStateMpRatchet *)g)->unk_153A = 0x50;
-            g->gravity_1530.x = 0.008055556f;
+            g->fall_delay_frames = 0x50;
+            g->air_gravity = 0.008055556f;
             g->wall_jump_normal = g->wall_normal;
             g->unk_2492 = 1;
             g->no_hold = 1;
-            *(u8 *)&g->gravity_1530.w = 1;
+            g->jump_allows_items = 1;
         } else if (DecEq_0064EA40(&g->state, 0xD)) {
             g->jump_push_frames = 9;
             g->jump_capsule_bottom = 0.6f;
@@ -1089,7 +1089,7 @@ s32 hero_change_state_mp_us(struct MpHero *g, u32 cmd, s32 a2, s32 a3, s32 a4) {
                 moby_trail_add(g->hero_trail, 0x28, 3, 0.0f);
                 moby_trail_add(g->hero_trail, 0x14, 5, 0.0f);
             }
-            ((u8 *)g)[0x153E] = 1;
+            g->can_chain_flip = 1;
         } else if (DecEq_0064EA40(&g->state, 0xE)) {
             f32 f;
             f = 0.7f;
@@ -1117,7 +1117,7 @@ s32 hero_change_state_mp_us(struct MpHero *g, u32 cmd, s32 a2, s32 a3, s32 a4) {
             g->jump_push_frames = 1;
             g->jump_up_frames = 0xE;
             g->fall_start_distance = 4.5f;
-            ((HeroChangeStateMpRatchet *)g)->unk_153A = 0x32;
+            g->fall_delay_frames = 0x32;
             g->jump_anim_retime_scale = 1.0f;
             g->unk_14AF = 1;
             g->flip_yaw = hero_yaw_history_get_mp(g, 10);
@@ -1130,23 +1130,23 @@ s32 hero_change_state_mp_us(struct MpHero *g, u32 cmd, s32 a2, s32 a3, s32 a4) {
             } else {
                 *(s32 *)&g->flip_target_speed = 0;
             }
-            *(u8 *)&g->gravity_1530.w = 1;
+            g->jump_allows_items = 1;
             g->flip_drift_speed = 0;
             if ((g->lockon_strafing == 0 &&
                  (g->look_cam_mode != 1 || pad_pressed_within(0x28, 2, 0, (s32)g->pad) == 0 ||
                   hero_held_item_mp(g) == 10)) ||
                 DecEq_0064EA40(&g->state, 0x10)) {
-                ((u8 *)g)[0x153D] = 0;
+                g->is_strafe_flip = 0;
             } else if (0.3f < g->stick_mag) {
                 hero_stick_move_mp(g, 0, g->target_speed);
                 g->flip_drift_yaw = g->move_yaw;
                 g->flip_move_dir = g->flip_move_dir2;
                 *(f32 *)&g->flip_drift_speed = 0.083333336f;
-                ((u8 *)g)[0x153D] = 1;
+                g->is_strafe_flip = 1;
             } else {
-                ((u8 *)g)[0x153D] = 0;
+                g->is_strafe_flip = 0;
             }
-            ((u8 *)g)[0x153E] = 1;
+            g->can_chain_flip = 1;
         }
         if (g->fall_start_distance == 0.0f) {
             g->fall_start_distance = g->jump_height * 1.5f;
@@ -1210,7 +1210,7 @@ s32 hero_change_state_mp_us(struct MpHero *g, u32 cmd, s32 a2, s32 a3, s32 a4) {
         }
         g->attack_speed_scale = 1.0f;
         g->heading_locked = 0;
-        g->unk_1064 = 0;
+        g->melee_target = 0;
         g->wrench_hit_latch = 0;
         switch ((s32)Dec_0064EA40(&g->state)) {
         case 0x14:
@@ -1373,7 +1373,7 @@ s32 hero_change_state_mp_us(struct MpHero *g, u32 cmd, s32 a2, s32 a3, s32 a4) {
         g->camera_request = 0;
         hero_take_damage_mp_us(g, 0xF);
         g->unk_13E4 = g->outside_push.z * 0.2f;
-        g->unk_13EC = g->ground_z_2C0 - 0.37f;
+        g->unk_13EC = g->water_height - 0.37f;
         if (g->unk_13E4 < -0.116666675f) {
             g->unk_13E4 = -0.116666675f;
         }
@@ -1409,7 +1409,7 @@ s32 hero_change_state_mp_us(struct MpHero *g, u32 cmd, s32 a2, s32 a3, s32 a4) {
         break;
     case 0x16: {
         s32 prev = g->camera_request;
-        struct HeroChangeRecord *p;
+        struct MobyHit *p;
 
         Set_0064EA40(g->state_type, 7);
         g->camera_request = 0;
@@ -1574,7 +1574,7 @@ s32 hero_change_state_mp_us(struct MpHero *g, u32 cmd, s32 a2, s32 a3, s32 a4) {
             g->tilt_disabled = 1;
         } while (0);
     }
-    if (g->camera_pos.z > g->ground_z_2C0 || Dec_0064EA40(g->state_type) == 0) {
+    if (g->camera_pos.z > g->water_height || Dec_0064EA40(g->state_type) == 0) {
         ((struct HeroCameraRecord *)g->own_camera)->unk_450 = 0;
     }
     if (!DecEq_0064EA40(g->state_type, Dec_0064EA40(g->prev_state_type))) {

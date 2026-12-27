@@ -5,6 +5,7 @@
 #include "pvars/shared_particles.h"
 #include "structs/moby.h"
 #include "structs/pad.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L24_003494A8 */
 typedef struct {
@@ -66,14 +67,14 @@ extern void message_slot_release(s32, s32);
 extern s32 moby_state_entered(void *);
 extern u8 *tweak_menu_create(void *);
 extern void MuseumTweakMenuAddItem(void *, void *, void *, s32, s32, s32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 
 /* Update of a tweakable flame exhibit. State 1 waits for the hero to stand on its trigger moby or
    in its cuboid and press triangle, state 2 shows a tweak menu for the flame's values; in every
    state it emits a flame particle after a random delay. */
 void museum_flame_exhibit_update_us(struct Moby *obj) {
     struct MuseumFlameExhibitVars *s = obj->pvar;
-    u8 *p;
+    struct Particle *p;
 
     switch (obj->state) {
     case 0:
@@ -161,8 +162,8 @@ void museum_flame_exhibit_update_us(struct Moby *obj) {
                               s->spin, s->alpha, s->end_alpha,
                               s->unk_2C * 210000.0f, s->unk_30 * 210000.0f, s->end_size, s->gravity);
         if (p != 0) {
-            p[9] = 0xFF;
-            p[2] = D_L24_0021EFD8_003494A8[s->texture_set][s->texture_index];
+            p->draw_range = 0xFF;
+            p->texture = D_L24_0021EFD8_003494A8[s->texture_set][s->texture_index];
         }
     }
 }

@@ -113,7 +113,7 @@ typedef struct {
 } VidcomicBossHeroView;
 extern struct Hero hero;
 extern u8 player_bolts[];
-extern void *damage_queue_get(void *, u32, s32);
+extern struct MobyHit *damage_queue_get(void *, u32, s32);
 extern void vidcomic4_boss_sense_hero(void *);
 extern s32 timer_tick(void *);
 extern void moby_colour_pulse_update(void *, void *);
@@ -135,7 +135,7 @@ void vidcomic4_boss_update_common(void *moby_ptr) {
     struct Moby *moby = moby_ptr;
     struct Vidcomic4BossUpdateCommonVars *pvars = moby->pvar;
 
-    struct Vidcomic4BossUpdateCommonHit *hit;
+    struct MobyHit *hit;
     VidcomicBossHeroView *h0;
     VidcomicBossHeroView *h1;
     VidcomicBossHeroView *h2;
@@ -166,21 +166,21 @@ void vidcomic4_boss_update_common(void *moby_ptr) {
         }
     }
     moby_colour_pulse_update(moby, &pvars->unk_34[60]);
-    if (hit != 0 && 0.0f < hit->unk_2C && moby->state != 3 && moby->state != 0x42 &&
-        pvars->unk_A4 == 0 && hit->unk_20 != 0) {
+    if (hit != 0 && 0.0f < hit->damage && moby->state != 3 && moby->state != 0x42 &&
+        pvars->unk_A4 == 0 && hit->attacker != 0) {
         h0 = (VidcomicBossHeroView *)(&hero);
-        id = ((struct Moby *)hit->unk_20)->oclass;
+        id = hit->attacker->oclass;
         if (id == ((struct Moby *)h0->moby)->oclass || id == 0x1678 || id == 0x1E9B) {
             if (id == 0x1678) {
                 moby_play_sound(0xD, 0, moby);
             }
-            if (((struct Moby *)hit->unk_20)->oclass == 0x1E9B) {
-                hit->unk_2C /= 3.0f;
+            if (hit->attacker->oclass == 0x1E9B) {
+                hit->damage /= 3.0f;
             }
-            if (((struct Moby *)hit->unk_20)->oclass == 0x1678) {
-                hit->unk_2C = 2.0f;
+            if (hit->attacker->oclass == 0x1678) {
+                hit->damage = 2.0f;
             }
-            *(f32 *)&pvars->unk_30 -= hit->unk_2C;
+            *(f32 *)&pvars->unk_30 -= hit->damage;
 
             D_L32_001E1AF0 = pvars->unk_30 - (f32)vidcomic4_boss_middle_section_health - (f32)vidcomic4_boss_bottom_section_health;
             if (D_L32_001E1AF0 > (f32)vidcomic4_boss_top_section_health) {
@@ -223,20 +223,20 @@ void vidcomic4_boss_update_common(void *moby_ptr) {
             state = moby->state;
             flinch = 0;
             if (state != 1 && state != 0x42 && state != 3 && state != 4 &&
-                (state != 7 || (((struct Moby *)hit->unk_20)->oclass == 0x1678 && pvars->unk_98 <= 0.0f)) &&
+                (state != 7 || (hit->attacker->oclass == 0x1678 && pvars->unk_98 <= 0.0f)) &&
                 state != 8 && state != 9 && state != 10 && state != 11 && state != 12 && state != 0x14 && state != 0x15 && state != 0x16 &&
                 pvars->unk_F4 != -1 && pvars->unk_F4 != 0 && pvars->unk_F4 != 2) {
                 flinch = 1;
             }
             if (pvars->unk_30 <= 0.0f) {
-                moby->rotation.z = hit->unk_10 < 0.0f ? vidcomic4_boss_yaw_facing_pos_x : vidcomic4_boss_yaw_facing_neg_x;
+                moby->rotation.z = hit->momentum.x < 0.0f ? vidcomic4_boss_yaw_facing_pos_x : vidcomic4_boss_yaw_facing_neg_x;
                 vidcomic4_boss_set_state(moby, 3);
             } else if (new_phase) {
-                moby->rotation.z = hit->unk_10 < 0.0f ? vidcomic4_boss_yaw_facing_pos_x : vidcomic4_boss_yaw_facing_neg_x;
+                moby->rotation.z = hit->momentum.x < 0.0f ? vidcomic4_boss_yaw_facing_pos_x : vidcomic4_boss_yaw_facing_neg_x;
                 vidcomic4_boss_set_state(moby, 4);
             } else if ((flinch && pvars->unk_128 == 0) ||
-                       ((struct Moby *)hit->unk_20)->oclass == 0x1E9B) {
-                moby->rotation.z = hit->unk_10 < 0.0f ? vidcomic4_boss_yaw_facing_pos_x : vidcomic4_boss_yaw_facing_neg_x;
+                       hit->attacker->oclass == 0x1E9B) {
+                moby->rotation.z = hit->momentum.x < 0.0f ? vidcomic4_boss_yaw_facing_pos_x : vidcomic4_boss_yaw_facing_neg_x;
                 vidcomic4_boss_set_state(moby, 5);
             } else {
                 pvars->unk_128 = vidcomic4_boss_flinch_cooldown;

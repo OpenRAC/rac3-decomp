@@ -15,33 +15,35 @@ typedef struct {
 } JumpingBossDamageBlock;
 
 typedef struct {
-    u8 pad00[0x30];
-    f32 unk_30;
-    s16 unk_34;
-    u8 pad36[0x47 - 0x36];
-    u8 unk_47;
-    u8 pad48[0x5E - 0x48];
-    u8 unk_5E;
-    u8 pad5F;
-    u8 unk_60;
-    u8 pad61[0x70 - 0x61];
-    JumpingBossDamageBlock col;
-    u8 pad80[0x190 - 0x80];
-    s32 controller;
-    u8 pad194[0x300 - 0x194];
-    s32 unk_300;
-    u8 pad304[4];
-    u8 *unk_308;
-    u8 pad30C[0x321 - 0x30C];
-    u8 unk_321;
-    u8 pad322[2];
-    u8 unk_324;
-    u8 pad325;
-    u8 unk_326;
-    u8 pad327[0x330 - 0x327];
-    s16 unk_330;
-    u8 pad332[0x33C - 0x332];
-    s32 colour;
+    /* 0x00 */ u8 pad00[0x30];
+    /* 0x30 */ f32 unk_30;
+    /* 0x34 */ s16 unk_34;
+    /* 0x36 */ u8 pad36[0x47 - 0x36];
+    /* 0x47 */ u8 unk_47;
+    /* 0x48 */ u8 pad48[0x5E - 0x48];
+    /* 0x5E */ u8 unk_5E;
+    /* 0x5F */ u8 pad5F;
+    /* 0x60 */ u8 unk_60;
+    /* 0x61 */ u8 pad61[0x70 - 0x61];
+    /* 0x70 */ JumpingBossDamageBlock col;
+    /* 0x80 */ u8 pad80[0x190 - 0x80];
+    /* 0x190 */ s32 controller;
+    /* 0x194 */ u8 unk_194[0x11C];
+    /* 0x2B0 */ u8 unk_2B0[0x50];
+    /* 0x300 */ s32 unk_300;
+    /* 0x304 */ u8 pad304[4];
+    /* 0x308 */ u8 *unk_308;
+    /* 0x30C */ u8 pad30C[0x321 - 0x30C];
+    /* 0x321 */ u8 unk_321;
+    /* 0x322 */ u8 pad322[2];
+    /* 0x324 */ u8 unk_324;
+    /* 0x325 */ u8 pad325;
+    /* 0x326 */ u8 unk_326;
+    /* 0x327 */ u8 unk_327[0x1];
+    /* 0x328 */ u8 unk_328[0x8];
+    /* 0x330 */ s16 unk_330;
+    /* 0x332 */ u8 pad332[0x33C - 0x332];
+    /* 0x33C */ s32 colour;
 } JumpingBossChildMoby;
 
 typedef struct {
@@ -191,8 +193,8 @@ void jumping_boss_update_common_us(struct Moby *obj) {
     enemy_roster_add(obj, 3);
     enemy_find_target(obj, arena_controller_target_zone(p->controller), 0, 0, 0, 0, 1, 0, 0, 0, 0.0f, 0.0f, 1.0f);
     jumping_boss_update_joint_layers_us(obj);
-    timer_tick_short_us((u8 *)p + 0x328);
-    joint_layer_scale_by_flag(obj, 0x11, (u8 *)p + 0x2B0, 2.5f);
+    timer_tick_short_us(p->unk_328);
+    joint_layer_scale_by_flag(obj, 0x11, p->unk_2B0, 2.5f);
     if (vec_distance_squared(&D_L07_001E1EC0_003B4518, &obj->position) < 5625.0f) {
         moby_ground_probe(obj);
         obj->shadow_range = 0x46;

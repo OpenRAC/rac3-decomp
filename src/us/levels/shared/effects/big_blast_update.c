@@ -6,6 +6,7 @@
 #include "structs/shared_effects_records.h"
 #include "common.h"
 #include "structs/effects_types.h"
+#include "structs/particle.h"
 
 
 /* localdecomp:start func_L01_003492A8 */
@@ -31,13 +32,13 @@ void big_blast_update_us(struct Moby *m) {
     extern void quat_rotate_vec_us(void *, void *, void *);
     extern s32 func_L01_00440878_003492A8(s32, s32);
     extern void func_L01_004C6F70_003492A8(void *, void *, void *);
-    extern void *particle_spawn_glare_us(void *, void *, s32, f32);
+    extern struct Particle *particle_spawn_glare_us(void *, void *, s32, f32);
     extern f32 func_L01_00440978_003492A8(void);
     extern void dir_from_angles_us(void *, f32, f32, f32);
     extern void vec3_cross_us(void *, void *, void *);
     extern void vec_set_length_us(void *, void *, f32);
     extern u8 *func_L01_0046D1D0_003492A8(void *, void *, s32, s32, f32, s32, s32, f32, s32, s32, s32);
-    extern u8 *particle_spawn_smoke_us(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+    extern struct Particle *particle_spawn_smoke_us(void *, f32, f32, f32, f32, s32, void *, u32, s32);
     extern s32 func_L01_00440848_003492A8(s32);
     struct BlastFogFlashVars *v = m->pvar;
     SpawnExplosionEffectsView q10, q20, q30, q40, q50, q60;
@@ -145,21 +146,21 @@ void big_blast_update_us(struct Moby *m) {
         for (k = 0; k < c; k++) {
             s32 r = func_L01_00440848_003492A8(0x10);
             s32 neg = func_L01_00440848_003492A8(2);
-            struct BigBlastRecord3 *o;
+            struct Particle *o;
             if (neg != 0) r = -r;
             f = func_L01_004408C0_003492A8(0.20000000298023224f, 1.5f);
             o = particle_spawn_smoke_us(&q40, 0.30000001192092896f, 1.0f, 0.8999999761581421f, f * 210000.0f, r, zero_vector_us_l01, 0x7F204080, 1);
             vec_add_ab(&q40, &q40, &q60);
             if (o != 0) {
                 s32 rr;
-                struct BigBlastRecord *data;
+                SmokeData *data;
                 rr = func_L01_00440878_003492A8(8, 0x19);
-                o->unk_0A = rr;
-                o->unk_09 = 0x44;
-                data = (u8 *)o + 0x20;
-                data->unk_04 = 2;
-                data->unk_0A = func_L01_00440878_003492A8(0x50, 0x7F);
-                data->unk_0B = o->unk_0A;
+                o->timer = rr;
+                o->draw_range = 0x44;
+                data = &o->data.smoke;
+                data->state = 2;
+                data->alpha = func_L01_00440878_003492A8(0x50, 0x7F);
+                data->fade_frames = o->timer;
             }
         }
     }

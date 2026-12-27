@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/mp_widgets.h"
 
 extern s32 mp_profiles_start_state_us;
 extern void gui_slot_release(s32);
@@ -9,13 +10,11 @@ extern void mp_menu_elements_free(void);
 extern s32 D_001DDA34_sda;
 
 /* localdecomp:start func_L39_006B49F8 */
-typedef struct ProfileEditorWidgetMethods3 {
-    char _p0[0xF0];
-    void (*unk_F0)(void *);
-} ProfileEditorWidgetMethods3;
+
+
 typedef struct ProfileEditorWidget4 {
     char _p0[0x60];
-    ProfileEditorWidgetMethods3 *unk_60;
+    struct MpMenuMethods *vtable;
 } ProfileEditorWidget4;
 
 extern s32 mp_first_card_type_us __attribute__((section(".data")));
@@ -31,7 +30,7 @@ void mp_profile_editor_request_load_us(ProfileEditorWidget4 *screen) {
         gui_slot_release(0xA);
         game_mode_push_mp(0x12, 1, 3, 0, 0);
         mp_profiles_start_state_us = 7;
-        screen->unk_60->unk_F0(screen);
+        screen->vtable->close(screen);
         mp_menu_elements_free();
     }
     D_001DDA34_sda = 2;

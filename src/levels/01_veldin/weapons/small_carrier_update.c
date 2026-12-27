@@ -20,8 +20,8 @@ extern Snd80 sound_slots_base[];
 extern u8 *map_path_table_003BCDF8[];
 __asm__(".extern D_L01_001DEA20, 8");
 extern s32 small_carrier_smoke_joints[2];
-extern int small_carrier_pre_update(SmallCarrierUpdateView *);
-extern void small_carrier_remove(SmallCarrierUpdateView *, int);
+extern int small_carrier_pre_update(struct Moby *);
+extern void small_carrier_remove(struct Moby *, int);
 extern void small_carrier_break_apart();
 extern void small_carrier_update_visuals();
 extern void small_carrier_fire_shot();
@@ -294,18 +294,18 @@ extern void enemy_find_target(SmallCarrierUpdateView *, int, int, int, int, int,
 /* Per-frame upkeep of the smaller carrier: initializes it, takes hits, seats passengers while it
    has health, follows its path's height, joins the enemy roster and searches for a target.
    Returns 1 only when initialisation asks the update to stop. */
-int small_carrier_pre_update(SmallCarrierUpdateView *moby) {
-    S *pvars = (S *)moby->pvars;
-    if (moby->unk_20 == 0 && small_carrier_init(moby)) return 1;
+int small_carrier_pre_update(struct Moby *moby) {
+    S *pvars = (S *)moby->pvar;
+    if (moby->state == 0 && small_carrier_init(moby)) return 1;
     if (enemy_take_hit(moby, pvars->unk_160, 0, 0, 0)) {
         if (pvars->counter < 3) pvars->counter++;
     }
     if (0.0f < pvars->unk_30) small_carrier_seat_riders(moby, pvars);
     if (pvars->b3e == 2) small_carrier_remove(moby, 1);
     if (pvars->b5f) enemy_roster_add(moby, 5); else enemy_roster_add(moby, 3);
-    if (pvars->map_path_index != -1) moby->unk_18 = map_path_table[pvars->map_path_index]->pts[0].z;
+    if (pvars->map_path_index != -1) moby->position.z = map_path_table[pvars->map_path_index]->pts[0].z;
     if (pvars->b5f) {
-        if (moby->unk_95 == 0) enemy_find_target(moby, pvars->w2f0, 0, 0, 0, 0, 3, 0, 0, 0, pvars->f2f4, 10.0f, 1.0f);
+        if (moby->behavior == 0) enemy_find_target(moby, pvars->w2f0, 0, 0, 0, 0, 3, 0, 0, 0, pvars->f2f4, 10.0f, 1.0f);
         else enemy_find_target(moby, pvars->w2f8, 0, 0, 0, 0, 3, 0, 0, 0, pvars->f2fc, 10.0f, 1.0f);
     } else {
         enemy_find_target(moby, pvars->w2f8, 0, 0, 0, 0, 1, 0, 0, 0, pvars->f2fc, 10.0f, 1.0f);
@@ -323,11 +323,11 @@ extern void *class_vtable_get_kind0(s32, s32);
 /* Initializes the smaller carrier: walker settings from its pvars, hit reaction and health, and,
    if it has a path, places it on the first point turned across the path. Returns 0. */
 int small_carrier_init(void *arg) {
-    SmallCarrierInitMoby *moby = arg;
-    SmallCarrierInitVars *pvars = (SmallCarrierInitVars *)moby->pvars;
-    moby->unk_2C = moby->unk_24->unk_24;
+    struct Moby *moby = arg;
+    SmallCarrierInitVars *pvars = (SmallCarrierInitVars *)moby->pvar;
+    moby->scale = moby->pclass->scale;
     pvars->angle = rand_angle();
-    moby->unk_7C = 0x1F;
+    moby->bangles = 0x1F;
     pvars->unk_190 = 0.5f;
     pvars->unk_1D7 = 1;
     pvars->unk_171 = 2;
@@ -367,14 +367,14 @@ int small_carrier_init(void *arg) {
         vu0_v4 up;
         vu0_v4 along;
         vu0_v4 across;
-        moby->pos = path[1];
+        moby->position = path[1];
         *(vu0_q *)&up = 0;
         up.z = 1.0f;
         if (pvars->unk_32E == 0) vec_sub_ba(&along, &path[*(s32 *)path], &path[1]);
         else vec_sub_ab(&along, &path[1], &path[*(s32 *)path]);
         vec3_cross(&across, &along, &up);
-        moby->rot.z = fast_atan2(across.x, across.y);
-        pvars->rot = moby->rot;
+        moby->rotation.z = fast_atan2(across.x, across.y);
+        pvars->rot = moby->rotation;
     }
     pvars->unk_5E = 0;
     pvars->unk_5F = 0;
@@ -383,7 +383,7 @@ int small_carrier_init(void *arg) {
     if (pvars->unk_240 > 0) {
         SmallCarrierInitIface *iface = class_vtable_get_kind0(0x19E1, 0x6C);
         pvars->unk_240 = -1;
-        if (moby->unk_43 != 1) moby_anim_blend(moby, 1, 0, 0);
+        if (moby->cur_seq != 1) moby_anim_blend(moby, 1, 0, 0);
         pvars->unk_24E = 7;
         pvars->unk_24F = 2;
         iface->unk_00(moby);
@@ -420,8 +420,8 @@ extern void moby_remove(void *);
 /* Releases the carrier with its pilot and group: through the class 0x19E1 interface when pvars
    +0x240 is set, otherwise by removing each moby. SmallCarrierUpdateView non-zero flag calls the interface's second
    hook for the carrier. */
-void small_carrier_remove(SmallCarrierUpdateView *moby, int flag) {
-    SmallCarrierRemoveVars *pvars = (SmallCarrierRemoveVars *)moby->pvars;
+void small_carrier_remove(struct Moby *moby, int flag) {
+    SmallCarrierRemoveVars *pvars = (SmallCarrierRemoveVars *)moby->pvar;
     SmallCarrierRemoveIface *iface;
     s16 *member;
     if (pvars->unk_240) {

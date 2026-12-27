@@ -16,70 +16,6 @@ void mpeg_skip_header_bits_boot(void *s, int n);
 int mpeg_read_mb_address_increment(void *s);
 void mpeg_error_format(void *s, char *fmt, int x);
 int mpeg_get_bits_001345A8(void *s, int n);
-typedef struct {
-    u8 pad0[0x828];
-    s32 unk_828;           
-    u32 unk_82C;           
-    u8 pad830[0x850 - 0x830];
-    u32 unk_850;           
-    u32 unk_854;           
-} MpegAddStreamCallbackMpegQuantizers;
-typedef struct {
-    /* 0x000 */ u8 pad[0x878];
-    /* 0x878 */ s32 unk_878;
-} MpegAddStreamCallbackMpegExtensionState;
-typedef struct {
-    /* 0x00 */ u8 pad[0xC4];
-    /* 0xC4 */ s32 unk_C4;
-    /* 0xC8 */ u8 pad2[0x24];
-    /* 0xEC */ s32 unk_EC;
-    /* 0xF0 */ s32 unk_F0;
-    /* 0xF4 */ s32 unk_F4;
-    /* 0xF8 */ s32 unk_F8;
-} MpegAddStreamCallbackMpegPictureRequestLocal;
-typedef struct {
-    /* 0x00 */ u8 pad[0x40];
-    /* 0x40 */ MpegAddStreamCallbackMpegPictureRequestLocal *unk_40;
-} MpegAddStreamCallbackMpegPictureRequestHandle;
-typedef struct {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    u8 unk_0C[0x98 - 0xC];
-    s32 unk_98;
-    u8 unk_9C[0xC0 - 0x9C];
-    s32 unk_C0;
-    u8 unk_C4[0x128 - 0xC4];
-    s32 unk_128;
-    u8 unk_12C[0x858 - 0x12C];
-    s32 unk_858;
-    u8 unk_85C[0x878 - 0x85C];
-    s32 unk_878;
-} MpegAddStreamCallbackMpegPlayback;
-typedef struct {
-    /* 0x000 */ u8 pad[0x184];
-    /* 0x184 */ s32 unk_184;
-} MpegAddStreamCallbackMpegPictureMode;
-typedef struct {
-    /* 0x00 */ u8 pad[0x40];
-    /* 0x40 */ MpegAddStreamCallbackMpegPictureMode *unk_40;
-} MpegAddStreamCallbackMpegProcessHandle;
-typedef struct {
-    u8 pad[0x28];
-    s32 unk_28;
-} MpegPicture;
-typedef struct {
-    u8 pad[0x130];
-    s32 unk_130;
-    u8 pad134[0x50];
-    s32 unk_184;
-    u8 pad188[0x48];
-    MpegPicture *unk_1D0;
-    u8 pad1D4[0xC];
-    MpegPicture *unk_1E0;
-    u8 pad1E4[0xC];
-    MpegPicture *unk_1F0;
-} MpegAddStreamCallbackMpegPictureDecoder;
 int DIntr(void);
 int EIntr(void);
 typedef struct {
@@ -155,41 +91,7 @@ typedef struct {
 int ksnprintf(char *buf, int n, const char *fmt, ...);
 void mpeg_convert_picture_boot();
 void _cpr8();
-typedef struct {
-    u8 pad0[4];
-    int unk_04;
-    int unk_08;
-    u8 padC[0xC0 - 0xC];
-    int unk_C0;
-    u8 padC4[0x128 - 0xC4];
-    int unk_128;
-    u8 pad12C[0x130 - 0x12C];
-    int unk_130;
-    u8 pad134[0x184 - 0x134];
-    int unk_184;
-    u8 pad188[0x1CC - 0x188];
-    int unk_1CC;
-    u8 pad1D0[0x1DC - 0x1D0];
-    MpegField *unk_1DC;
-    u8 pad1E0[0x1EC - 0x1E0];
-    MpegField *unk_1EC;
-} MpegFlushState;
 void mpeg_output_field_pair(MpegAddStreamCallbackMpegFieldState *s, MpegField *a1, MpegField *a2, int n);
-typedef struct {
-    u64 buf;
-    u64 pos;
-    u32 unk_10;
-    u8 *ptr;
-    s32 bits;
-    u8 *start;
-    u8 *end;
-} MpegAddStreamCallbackMpegPackBits;
-typedef struct {
-    u32 ext;
-    u32 scr;
-    u32 scr_hi;
-    u32 sys;
-} MpegAddStreamCallbackMpegPackHeader;
 
 #include "cpu.h"
 #include "structs/mpeg_types.h"

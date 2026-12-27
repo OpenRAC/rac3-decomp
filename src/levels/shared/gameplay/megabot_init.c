@@ -14,7 +14,7 @@ extern void megabot_init(struct Moby *, void *);
 /* localdecomp:start func_L06_00350788 */
 extern void *map_path_table[];
 extern void megabot_path_marks(struct Moby *, void *);
-extern void *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern void megabot_double_scale(void *, void *);
 extern void moby_update_bounds(void *);
 extern void walker_set_params(void *, f32, f32, f32, f32);
@@ -43,7 +43,7 @@ void megabot_init(struct Moby *m, void *pvars_arg) {
     moby_bytes->draw_dist = 0x40;
     moby_bytes->pclass->kind = 5;
     {
-        u8 *turret = moby_spawn(0x169B, 0x80);
+        struct Moby *turret = moby_spawn(0x169B, 0x80);
         pvars->unk_260 = turret;
         pvars->unk_240 = turret;
     }

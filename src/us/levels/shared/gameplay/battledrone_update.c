@@ -2,6 +2,7 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
 #include "structs/moby.h"
+#include "structs/enemy.h"
 
 typedef struct {
     u8 unk_00[0x30];
@@ -71,7 +72,7 @@ extern s32 rand_below_us(s32);
 extern void moby_sounds_stop(void *, s32);
 extern void teleport_fade_start(void *, void *, void *, s32, s32, s32, s32, s32, s32, s32);
 extern f32 raycast_down_height_us(void *, s32, void *, f32);
-extern f32 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern void walker_step_facing_point(void *, void *);
 extern f32 fast_atan2_us(f32, f32);
 extern s32 walker_turn_towards(void *, f32);
@@ -247,8 +248,8 @@ void battledrone_update_us(struct Moby *m) {
     case 10:
         if (D_L14_001DF240_0035D120 >= 3) {
             u8 *e = D_L14_001DF71C_0035D120 + (v->unk_320 << 8);
-            f32 *q = moby_damage_record_us(e);
-            if (e == 0 || e[0x20] == 0xFE || e[0x20] == 0xFD || *q <= 0.0f) {
+            struct DamageRecord *q = moby_damage_record_us(e);
+            if (e == 0 || e[0x20] == 0xFE || e[0x20] == 0xFD || q->health <= 0.0f) {
                 moby_set_state(m, 1, 0);
                 teleport_fade_start(m, &m->position.x, &m->rotation, 0, 2, 3, 0x2D, 0x2D, 0xFF8040, 0x8F1010);
             }

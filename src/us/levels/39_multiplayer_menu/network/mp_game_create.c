@@ -45,12 +45,14 @@ typedef struct {
 } CreateLobby;
 
 typedef struct {
-    u8 pad0;
-    u8 unk_01;
-    u8 unk_02;
-    u8 unk_03;
-    u8 pad4[0xD];
-    u8 unk_11;
+    /* 0x00 */ u8 pad0;
+    /* 0x01 */ u8 unk_01;
+    /* 0x02 */ u8 unk_02;
+    /* 0x03 */ u8 unk_03;
+    /* 0x04 */ u8 pad4[0xD];
+    /* 0x11 */ u8 unk_11;
+    /* 0x12 */ u8 unk_12[0xD2];
+    /* 0xE4 */ u8 unk_E4[0x10];
 } CreateState;
 
 typedef struct {
@@ -271,7 +273,7 @@ s32 mp_game_create_us(CreateState *game, CreateSettings *request, s32 local_play
     if (ok == 0) {
         goto fail;
     }
-    ent = game->unk_02 ? (CreateGameInfo *)((u8 *)game + 0xE4) : 0;
+    ent = game->unk_02 ? (CreateGameInfo *)(game->unk_E4) : 0;
     i = 0;
     text_to_utf8_n((s32)&buf, (s32)request, mp_strlen_us(request));
     while (ent == 0 || mp_strcmp_us(ent->unk_134, &buf) != 0) {
@@ -292,7 +294,7 @@ s32 mp_game_create_us(CreateState *game, CreateSettings *request, s32 local_play
             }
         }
         h->unk_01 = 0;
-        ent = game->unk_02 ? (CreateGameInfo *)((u8 *)game + 0xE4) : 0;
+        ent = game->unk_02 ? (CreateGameInfo *)(game->unk_E4) : 0;
         if (ent != 0 && (ent->unk_180 != request->unk_180 || ent->unk_17C != request->unk_17C
                 || ent->unk_178 != request->unk_178 || ent->unk_2C != request->unk_170
                 || ent->unk_174 != request->unk_174 || ent->unk_28 != request->unk_16C

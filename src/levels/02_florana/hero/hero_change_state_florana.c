@@ -133,7 +133,7 @@ extern u8 player_bolts[];
 s32 hero_change_state_florana(s32 action, s32 animate) {
     f32 dir[4];
     f32 pos[4];
-    u8 *ratchet_moby;
+    struct Moby *ratchet_moby;
     struct Moby *damage_hurt, *damage_knock, *damage_launch, *damage_state_91; u8 *hit_52;
     s32 old_state_step;
     u8 was_gliding;
@@ -406,7 +406,7 @@ s32 hero_change_state_florana(s32 action, s32 animate) {
             return 0;
         }
         if (!animate) goto finish;
-        previous_sequence = ratchet_moby[0x42];
+        previous_sequence = ratchet_moby->prev_seq;
         {
             anim_frame = hero.anim_frame; walk_sequence = 6;
             if (hero_sequence_passthrough(previous_sequence) == 4 && anim_frame > 3.0f && anim_frame < 16.0f) walk_sequence = 5;
@@ -417,7 +417,7 @@ s32 hero_change_state_florana(s32 action, s32 animate) {
         hero.state_type = 1; hero.camera_request = 0;
         hero.speed = hero_frame_length_xy((char *)&hero.resolved_velocity); (*(vu0_q *)&hero.momentum = *(vu0_q *)&hero.resolved_velocity);
         if (!animate) goto finish;
-        goal_previous_sequence = ratchet_moby[0x42]; {
+        goal_previous_sequence = ratchet_moby->prev_seq; {
             goal_anim_frame = hero.anim_frame; goal_sequence = 6;
             if (hero_sequence_passthrough(goal_previous_sequence) == 4 && goal_anim_frame > 3.0f && goal_anim_frame < 16.0f) goal_sequence = 5;
             hero_anim_set(goal_sequence, 4, 7.0f);
@@ -782,7 +782,7 @@ s32 hero_change_state_florana(s32 action, s32 animate) {
         else if (hero.state == 0x9) {
             frame_index = (s32)hero.anim_frame;
             jump_sequence = 8;
-            if (hero_sequence_passthrough(ratchet_moby[0x42]) == 4) jump_sequence = hero_jump_sequence_by_frame[frame_index];
+            if (hero_sequence_passthrough(ratchet_moby->prev_seq) == 4) jump_sequence = hero_jump_sequence_by_frame[frame_index];
             hero_anim_set(jump_sequence, 0, 4.0f);
         }
         else if (hero.state == 0x54) hero_anim_set(3, 5, 2.0f);

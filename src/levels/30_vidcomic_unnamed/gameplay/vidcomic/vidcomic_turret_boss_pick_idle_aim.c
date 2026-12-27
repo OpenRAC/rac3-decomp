@@ -184,7 +184,7 @@ __asm__(".extern D_001DD370_sda, 4");
 extern u8 *moby_array_sda;
 extern s32 D_001DD370_sda;
 extern void moby_colour_pulse_update(void *, void *);
-extern u8 *damage_queue_get(struct Moby *, s32, s32);
+extern struct MobyHit *damage_queue_get(struct Moby *, s32, s32);
 extern s32 timer_tick(void *);
 extern void moby_hit_flash_start_front(void *, void *);
 
@@ -193,11 +193,11 @@ extern void moby_hit_flash_start_front(void *, void *);
    flashes. */
 void vidcomic_turret_boss_take_hits(struct Moby *moby) {
     struct VidcomicTurretBossVars *pvars = moby->pvar;
-    struct VidcomicTurretBossTakeHitsHit *hit;
+    struct MobyHit *hit;
     struct Moby *attacker;
 
     moby_colour_pulse_update(moby, &pvars->pulse);
-    hit = (struct VidcomicTurretBossTakeHitsHit *)damage_queue_get(moby, 0x10000, 0);
+    hit = damage_queue_get(moby, 0x10000, 0);
     moby->hit = 0xFF;
     if (pvars->unk_A8 != 0 || timer_tick(&pvars->timer_AC) == 0) {
         hit = 0;
@@ -921,12 +921,12 @@ extern f32 vidcomic_leaping_boss_hit_flag;
    flinch state (7), or the death state (8) when none is left. Hits from class 0x9DE are ignored. */
 void vidcomic_leaping_boss_take_hits(struct Moby *moby) {
     struct VidcomicLeapingBossVars *pvars = moby->pvar;
-    struct VidcomicLeapingBossTakeHitsHit *hit;
+    struct MobyHit *hit;
     struct Moby *attacker;
     s32 damage;
 
     vidcomic_leaping_boss_hit_flag = 0.0f;
-    hit = (struct VidcomicLeapingBossTakeHitsHit *)damage_queue_get(moby, 0x10000, 0);
+    hit = damage_queue_get(moby, 0x10000, 0);
     moby->hit = 0xFF;
     if (pvars->invulnerable != 0) {
         return;
@@ -1164,16 +1164,16 @@ extern s32 moby_play_sound(s32, s32, void *);
    explosion, plays a sound and returns 1; otherwise it flashes on a hit and returns 0. */
 s32 vidcomic_shooter_take_hits(struct Moby *moby) {
     struct VidcomicShooterVars *pvars = moby->pvar;
-    struct Moby *hit;
+    struct MobyHit *hit;
     f32 damage;
     vu0_v4 position;
 
-    hit = (struct Moby *)damage_queue_get(moby, 0x10000, 0);
+    hit = damage_queue_get(moby, 0x10000, 0);
     moby_colour_pulse_update(moby, &pvars->pulse);
     if (hit == 0) {
         return 0;
     }
-    damage = hit->scale;
+    damage = hit->damage;
     if (0.0f < damage && moby->state != 0x42) {
         pvars->unk_50 -= damage;
         moby->hit = 0xFF;
@@ -1453,7 +1453,7 @@ void vidcomic_turret_fire(struct Moby *moby) {
    4) when none is left. A knocked-out turret ignores damage. */
 void vidcomic_turret_take_hits(struct Moby *moby) {
     struct VidcomicTurretVars *pvars = moby->pvar;
-    struct Moby *hit = (struct Moby *)damage_queue_get(moby, 0x10000, 0);
+    struct MobyHit *hit = damage_queue_get(moby, 0x10000, 0);
     f32 damage;
 
     moby_colour_pulse_update(moby, &pvars->pulse);
@@ -1461,7 +1461,7 @@ void vidcomic_turret_take_hits(struct Moby *moby) {
         return;
     }
     moby->hit = 0xFF;
-    damage = hit->scale;
+    damage = hit->damage;
     if (0.0f < damage) {
         if (moby->state == 4) {
             return;

@@ -14,6 +14,8 @@
 #include "structs/gameplay_types.h"
 #include "structs/stream.h"
 #include "structs/globals_camera.h"
+#include "structs/particle.h"
+#include "structs/enemy.h"
 
 typedef union Pv_ {
     u8 b[0x400];
@@ -56,7 +58,7 @@ extern u8 *final_boss_spark_texture_list[];
 
 extern struct FinalBossParticleTextureLists final_boss_particle_texture_lists;
 __asm__(".extern D_L20_00220258, 16");
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern s32 rand_below(s32);
 extern s32 rand_int(s32, s32);
 extern f32 rand_range(f32, f32);
@@ -82,7 +84,7 @@ extern void moby_point_position(void *, s32, void *);
 extern void math_lerp_vec4(void *, void *, void *, f32);
 extern void update_moby_grids(void *, s32);
 extern s32 coll_line(void *, void *, s32, void *, s32);
-extern s32 explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32,
+extern struct Moby *explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32,
                               s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void moby_empty_update_10(void *);
 extern void moby_empty_update_11(void *);
@@ -99,8 +101,8 @@ extern s32 moby_state_entered(void *);
 extern s32 moby_substate_entered(void *);
 extern s32 moby_is_triggered(void *);
 extern s32 walker_turn_towards(void *, f32);
-extern u8 *particle_spawn_ember(void *, f32, void *, s32, s32, s32, s32, f32, f32, f32, f32);
-extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_ember(void *, f32, void *, s32, s32, s32, s32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void moby_sounds_stop(void *, s32);
 extern s32 game_mode_in_cutscene(void);
 extern s32 coll_line_damage(void *, void *, void *, s32, s32, s32, s32, f32, f32);
@@ -145,7 +147,7 @@ void final_l20_boss_update(struct Moby *moby) {
     AmoeboidUpdateView v110[4];
     AmoeboidUpdateView v150;
     s32 spin;
-    u8 *particle;
+    struct Particle *particle;
 
     if (final_boss_upkeep() != 0) {
         moby_remove(moby);
@@ -153,9 +155,9 @@ void final_l20_boss_update(struct Moby *moby) {
     }
     vehicle_hurt = 0;
     if (hero.vehicle_moby != 0) {
-        f32 *p = (f32 *)moby_damage_record((void *)hero.vehicle_moby);
+        struct DamageRecord *p = moby_damage_record((void *)hero.vehicle_moby);
         if (p != 0) {
-            f32 f = *p;
+            f32 f = p->health;
             if (pvars->unk_394 != f) {
                 if (f < pvars->unk_394) {
                     vehicle_hurt = 1;
@@ -363,7 +365,7 @@ void final_l20_boss_update(struct Moby *moby) {
        fire streams of shots, 13 charges the beam and 14 fires it. */
     switch (moby->state) {
     case 1: {
-        u8 *particle_ptr;
+        struct Particle *particle_ptr;
         s32 i;
         f32 particle_scale = 1680000.0f;
         moby_joint_matrix(pvars->cannon, 1, &v90);
@@ -374,7 +376,7 @@ void final_l20_boss_update(struct Moby *moby) {
             spin = (s32)rand_range_signed(1.0f, -1.0f);
             particle_ptr = particle_spawn_ember(particle_ptr, particle_scale * 6.0f, final_boss_zero_vector, 0xC, 6, 0x7C0030, spin, 500.0f, 1.0f, 0.0f, 0.0f);
             if (particle_ptr != 0) {
-                particle_ptr[2] = final_boss_spark_texture_list[0][1];
+                particle_ptr->texture = final_boss_spark_texture_list[0][1];
             }
         }
         u.s.f0.f[0] = u.s.d0.f[0] + rand_range_signed(0.0f, 0.04f);
@@ -385,8 +387,8 @@ void final_l20_boss_update(struct Moby *moby) {
             spin = (s32)rand_range_signed(1.0f, -1.0f);
             particle_ptr = particle_spawn_ember(particle_ptr, particle_scale * 2.4f, final_boss_zero_vector, 0xC, 0x7F, 0x7C0030, spin, 500.0f, 1.0f, 0.0f, 0.0f);
             if (particle_ptr != 0) {
-                particle_ptr[3] = rand_below(2) ? 0x48 : 0x44;
-                particle_ptr[2] = final_boss_spark_texture_list[0][0];
+                particle_ptr->blend = rand_below(2) ? 0x48 : 0x44;
+                particle_ptr->texture = final_boss_spark_texture_list[0][0];
             }
         }
         for (i = 0; i < 20; i++) {
@@ -397,14 +399,14 @@ void final_l20_boss_update(struct Moby *moby) {
             particle = particle_spawn_sprite(&v110[0], &u.s.x100, 0x19, 0, (s32)rand_range_signed(2.0f, 5.0f), 0x7F, 0x7F,
                                   rand_range(0.8f, 1.25f) * 210000.0f, 2100.0f, 0.00584f, 6);
             if (particle != 0) {
-                particle[3] = 0x44;
-                particle[2] = final_boss_particle_texture_lists.unk_D4[0];
+                particle->blend = 0x44;
+                particle->texture = final_boss_particle_texture_lists.unk_D4[0];
             }
             particle = particle_spawn_sprite(&v110[0], &u.s.x100, 0x19, 0, (s32)rand_range_signed(2.0f, 5.0f), 0x30, 0x30,
                                   rand_range(0.8f, 1.25f) * 210000.0f * 3.0f, 4200.0f, 0.00584f, 0);
             if (particle != 0) {
-                particle[3] = 0x44;
-                particle[2] = final_boss_particle_texture_lists.unk_D4[0];
+                particle->blend = 0x44;
+                particle->texture = final_boss_particle_texture_lists.unk_D4[0];
             }
         }
         break;
@@ -598,7 +600,7 @@ void final_l20_boss_update(struct Moby *moby) {
             *(vu0_q *)&pvars->unk_300 = vA0.q;
         } else {
             f32 particle_scale = pvars->unk_2F4 * 262500.0f;
-            u8 *particle_ptr;
+            struct Particle *particle_ptr;
             s32 i;
             moby_joint_matrix(pvars->cannon, 1, &u.s.b0);
             vec_set_length(&u.s.f0, &u.s.b0, 3.0f);
@@ -608,7 +610,7 @@ void final_l20_boss_update(struct Moby *moby) {
                 spin = (s32)rand_range_signed(1.0f, -1.0f);
                 particle_ptr = particle_spawn_ember(particle_ptr, particle_scale * 6.0f, final_boss_zero_vector, 0xC, 6, 0x7C0030, spin, 500.0f, 1.0f, 0.0f, 0.0f);
                 if (particle_ptr != 0) {
-                    particle_ptr[2] = final_boss_spark_texture_list[0][1];
+                    particle_ptr->texture = final_boss_spark_texture_list[0][1];
                 }
             }
             vA0.f[0] = v90.f[0] + rand_range_signed(0.0f, 0.04f);
@@ -619,8 +621,8 @@ void final_l20_boss_update(struct Moby *moby) {
                 spin = (s32)rand_range_signed(1.0f, -1.0f);
                 particle_ptr = particle_spawn_ember(particle_ptr, particle_scale * 2.4f, final_boss_zero_vector, 0xC, 0x7F, 0x7C0030, spin, 500.0f, 1.0f, 0.0f, 0.0f);
                 if (particle_ptr != 0) {
-                    particle_ptr[3] = rand_below(2) ? 0x48 : 0x44;
-                    particle_ptr[2] = final_boss_spark_texture_list[0][0];
+                    particle_ptr->blend = rand_below(2) ? 0x48 : 0x44;
+                    particle_ptr->texture = final_boss_spark_texture_list[0][0];
                 }
             }
             for (i = 0; i < 6; i++) {
@@ -629,21 +631,21 @@ void final_l20_boss_update(struct Moby *moby) {
                                       rand_range(0.8f, 1.25f) * 210000.0f * pvars->unk_2F4,
                                       pvars->unk_2F4 * 2100.0f, 0.00584f, 6);
                 if (particle != 0) {
-                    particle[3] = 0x44;
-                    particle[2] = final_boss_particle_texture_lists.unk_D4[0];
+                    particle->blend = 0x44;
+                    particle->texture = final_boss_particle_texture_lists.unk_D4[0];
                 }
                 particle = particle_spawn_sprite(&v90, &u.s.x100, 0xC, 0, (s32)rand_range_signed(2.0f, 5.0f), 0x30, 0x30,
                                       rand_range(0.8f, 1.25f) * 210000.0f * 3.0f * pvars->unk_2F4,
                                       pvars->unk_2F4 * 4200.0f, 0.00584f, 0);
                 if (particle != 0) {
-                    particle[3] = 0x44;
-                    particle[2] = final_boss_particle_texture_lists.unk_D4[0];
+                    particle->blend = 0x44;
+                    particle->texture = final_boss_particle_texture_lists.unk_D4[0];
                 }
             }
         }
         break;
     case 14: {
-        u8 *particle_ptr;
+        struct Particle *particle_ptr;
         s32 i, h, h2, h3;
         f32 particle_scale;
         draw_callback2_add(final_boss_beam_draw, moby);
@@ -673,14 +675,14 @@ void final_l20_boss_update(struct Moby *moby) {
         if (coll_line(&v90, &u.s.f0, 2, moby, 0) != 0) {
             if (final_boss_coll_hit_moby[0] == 0) {
                 h2 = pvars->unk_2EC;
-                if ((h2 == -1) || ((struct Moby *)SND(h2)->owner != moby) || (SND(h2)->state == 0)) {
+                if ((h2 == -1) || (SND(h2)->owner != moby) || (SND(h2)->state == 0)) {
                     pvars->unk_2EC = moby_play_sound(4, 4, moby);
                 }
                 moby_1d91_spawn((u8 *)&pvars->unk_310, 2.0f, 3.0f);
             }
         } else {
             h = pvars->unk_2EC;
-            if ((h != -1) && ((struct Moby *)SND(h)->owner == moby) && (SND(h)->state != 0)) {
+            if ((h != -1) && (SND(h)->owner == moby) && (SND(h)->state != 0)) {
                 sound_stop(h);
             }
             pvars->unk_2EC = -1;
@@ -690,7 +692,7 @@ void final_l20_boss_update(struct Moby *moby) {
             spin = (s32)rand_range_signed(1.0f, -1.0f);
             particle_ptr = particle_spawn_ember(&v90, particle_scale * 6.0f, final_boss_zero_vector, 0xC, 6, 0x7C0030, spin, 500.0f, 1.0f, 0.0f, 0.0f);
             if (particle_ptr != 0) {
-                particle_ptr[2] = final_boss_spark_texture_list[0][1];
+                particle_ptr->texture = final_boss_spark_texture_list[0][1];
             }
         }
         u.s.x100.f[0] = v90.f[0] + rand_range_signed(0.0f, 0.04f);
@@ -701,8 +703,8 @@ void final_l20_boss_update(struct Moby *moby) {
             spin = (s32)rand_range_signed(1.0f, -1.0f);
             particle_ptr = particle_spawn_ember(particle_ptr, particle_scale * 2.4f, final_boss_zero_vector, 0xC, 0x7F, 0x7C0030, spin, 500.0f, 1.0f, 0.0f, 0.0f);
             if (particle_ptr != 0) {
-                particle_ptr[3] = rand_below(2) ? 0x48 : 0x44;
-                particle_ptr[2] = final_boss_spark_texture_list[0][0];
+                particle_ptr->blend = rand_below(2) ? 0x48 : 0x44;
+                particle_ptr->texture = final_boss_spark_texture_list[0][0];
             }
         }
         for (i = 0; i < 6; i++) {
@@ -711,29 +713,29 @@ void final_l20_boss_update(struct Moby *moby) {
                                   rand_range(0.8f, 1.25f) * 210000.0f * pvars->unk_2F4,
                                   pvars->unk_2F4 * 2100.0f, 0.00584f, 6);
             if (particle != 0) {
-                particle[3] = 0x44;
-                particle[2] = final_boss_particle_texture_lists.unk_D4[0];
+                particle->blend = 0x44;
+                particle->texture = final_boss_particle_texture_lists.unk_D4[0];
             }
             particle = particle_spawn_sprite(&v90, &v110[0], 0xC, 0, (s32)rand_range_signed(2.0f, 5.0f), 0x30, 0x30,
                                   rand_range(0.8f, 1.25f) * 210000.0f * 3.0f * pvars->unk_2F4,
                                   pvars->unk_2F4 * 4200.0f, 0.00584f, 0);
             if (particle != 0) {
-                particle[3] = 0x44;
-                particle[2] = final_boss_particle_texture_lists.unk_D4[0];
+                particle->blend = 0x44;
+                particle->texture = final_boss_particle_texture_lists.unk_D4[0];
             }
         }
         h3 = pvars->unk_2E8;
-        if ((h3 == -1) || ((struct Moby *)SND(h3)->owner != moby) || (SND(h3)->state == 0)) {
+        if ((h3 == -1) || (SND(h3)->owner != moby) || (SND(h3)->state == 0)) {
             pvars->unk_2E8 = moby_play_sound(1, 4, moby);
         }
         if (moby->state_time > 0x96) {
             h = pvars->unk_2EC;
-            if ((h != -1) && ((struct Moby *)SND(h)->owner == moby) && (SND(h)->state != 0)) {
+            if ((h != -1) && (SND(h)->owner == moby) && (SND(h)->state != 0)) {
                 sound_stop(h);
             }
             pvars->unk_2EC = -1;
             h = pvars->unk_2E8;
-            if ((h != -1) && ((struct Moby *)SND(h)->owner == moby) && (SND(h)->state != 0)) {
+            if ((h != -1) && (SND(h)->owner == moby) && (SND(h)->state != 0)) {
                 sound_stop(h);
             }
             *(s32 *)&pvars->unk_2F8 = 0;
@@ -842,7 +844,7 @@ s32 final_boss_upkeep(struct Moby *moby) {
 /* localdecomp:end func_L20_003B1E58 */
 
 /* localdecomp:start func_L20_003B2200 */
-extern u8 *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern void moby_follow_parent(u8 *, struct Moby *);
 extern void walker_set_params(struct Moby *, f32, f32, f32, f32);
 extern s32 challenge_mode_active(void);
@@ -852,7 +854,7 @@ extern s32 challenge_mode_active(void);
    state. Returns 0. */
 s32 final_l20_boss_init(struct Moby *moby) {
     struct FinalL20BossVars *pvars;
-    u8 *part;
+    struct Moby *part;
 
     moby->update_dist = 0xFF;
     moby->draw_dist = 0xFF;

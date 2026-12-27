@@ -45,7 +45,7 @@ extern u8 *moby_array;
 extern struct LightSlots light_slots[];
 extern s32 timer_tick(s32 *);
 extern s32 timer_tick_short(void *);
-extern s32 fast_subtract_rotations_cf(void *);
+extern s32 timer_tick_byte(void *);
 extern f32 rand_range(f32, f32);
 extern s32 sphere_frustum_classify(GatlingVec4 *, f32);
 extern void vec_scale(void *, void *, f32);
@@ -196,7 +196,7 @@ void light_moby_update(struct Moby *self) {
                 }
             }
         } else {
-            if (pvars->radius_pause != 0 && fast_subtract_rotations_cf(&pvars->radius_pause_timer)) {
+            if (pvars->radius_pause != 0 && timer_tick_byte(&pvars->radius_pause_timer)) {
                 pvars->u.s.w4C ^= 2;
             }
         }
@@ -242,7 +242,7 @@ void light_moby_update(struct Moby *self) {
                 }
             }
         } else {
-            if (pvars->red_pause != 0 && fast_subtract_rotations_cf(&pvars->red_pause_timer)) {
+            if (pvars->red_pause != 0 && timer_tick_byte(&pvars->red_pause_timer)) {
                 pvars->u.s.w4C ^= 0x20;
             }
         }
@@ -286,7 +286,7 @@ void light_moby_update(struct Moby *self) {
                 }
             }
         } else {
-            if (pvars->green_pause != 0 && fast_subtract_rotations_cf(&pvars->green_pause_timer)) {
+            if (pvars->green_pause != 0 && timer_tick_byte(&pvars->green_pause_timer)) {
                 pvars->u.s.w4C ^= 0x200;
             }
         }
@@ -330,7 +330,7 @@ void light_moby_update(struct Moby *self) {
                 }
             }
         } else {
-            if (pvars->blue_pause != 0 && fast_subtract_rotations_cf(&pvars->blue_pause_timer)) {
+            if (pvars->blue_pause != 0 && timer_tick_byte(&pvars->blue_pause_timer)) {
                 pvars->u.s.w4C ^= 0x2000;
             }
         }

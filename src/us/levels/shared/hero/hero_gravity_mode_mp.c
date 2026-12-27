@@ -27,7 +27,7 @@ s32 hero_gravity_mode_mp_us(struct HeroGravityModeRecord *s) {
     if (D_001D72B0_sda) goto force_one;
     else {
     {
-        u8 *q = (u8 *)s + 0x19E4;
+        u8 *q = s->unk_19E4;
         if (*q == 0) {
             dec = 0;
         } else {
@@ -52,7 +52,7 @@ s32 hero_gravity_mode_mp_us(struct HeroGravityModeRecord *s) {
     if ((dec ^ 0x3B) == 0) goto force_one;
     else {
     {
-        u8 *q = (u8 *)s + 0x19E4;
+        u8 *q = s->unk_19E4;
         if (*q == 0) {
             dec = 0;
         } else {
@@ -77,7 +77,7 @@ s32 hero_gravity_mode_mp_us(struct HeroGravityModeRecord *s) {
     if ((dec ^ 0x70) == 0 && !s->unk_378) goto force_one;
     else {
     {
-        u8 *q = (u8 *)s + 0x19E4;
+        u8 *q = s->unk_19E4;
         if (*q == 0) {
             dec = 0;
         } else {
@@ -104,7 +104,7 @@ s32 hero_gravity_mode_mp_us(struct HeroGravityModeRecord *s) {
     else if (s->unk_377) {
     u16 short_dec;
     {
-        u8 *q = (u8 *)s + 0x1A40;
+        u8 *q = s->unk_1A40;
         if (*q == 0) {
             short_dec = 0;
         } else {
@@ -129,7 +129,7 @@ s32 hero_gravity_mode_mp_us(struct HeroGravityModeRecord *s) {
     }
     if ((short_dec >> 14) & 1) {
     {
-        u8 *q = (u8 *)s + 0x19E4;
+        u8 *q = s->unk_19E4;
         if (*q == 0) {
             dec = 0;
         } else {

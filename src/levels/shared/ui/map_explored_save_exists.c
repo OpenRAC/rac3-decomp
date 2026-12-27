@@ -119,7 +119,7 @@ void map_init(void) {
         map_state.loaded = 1;
         map_bytes = (item_owned[5] != 0 ? disc_toc.b[map_state.idx].size : disc_toc.a[map_state.idx].size) << 7;
         unpacked = D_L01_001EA950[0];
-        load_buffer = (s32 *)((u8 *)unpacked + 0x9A800);
+        load_buffer = (s32 *)(unpacked->unk_9A800);
         if (item_owned[5] != 0) {
             disc_read(load_buffer, disc_toc.b[map_state.idx].off + disc_toc.base, disc_toc.b[map_state.idx].size);
             map_state.w1052 = 1;

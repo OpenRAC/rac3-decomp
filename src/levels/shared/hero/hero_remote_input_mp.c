@@ -74,7 +74,7 @@ void hero_remote_input_mp(struct MpHero *ratchet) {
             *(s32 *)&ratchet->received_rotation.w = 0;
             c = packet->unk_6C;
             ratchet->unk_4D8C = c;
-            copy_memory_aligned(&ratchet->received_position, (u8 *)packet + 0x6D, 12);
+            copy_memory_aligned(&ratchet->received_position, packet->unk_6D, 12);
             if (ratchet->recorded_state != c) {
                 hero_remote_force_state_mp(ratchet, c);
             }

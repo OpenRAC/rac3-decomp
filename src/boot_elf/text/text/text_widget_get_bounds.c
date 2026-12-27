@@ -182,7 +182,7 @@ void text_widget_get_bounds(struct GuiTextElement *text, TextWidgetGetBoundsGuiR
 /* localdecomp:start func_003F0A10 */
 /* Calls the function stored of the element, if there is one, with arg. Returns 0. */
 s32 text_widget_update(void *element, s32 arg) {
-    void (*callback_fn)(s32) = *(void (**)(s32))((u8 *)element + 0x34);
+    void (*callback_fn)(s32) = ((struct GuiSpriteElement *) element)->on_update;
     if (callback_fn != 0) {
         callback_fn(arg);
     }

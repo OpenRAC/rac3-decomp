@@ -27,7 +27,7 @@ void patroller_carry_passenger_us(void *arg) {
     PatrollerCarryPassengerView *a = arg;
     PatrollerInitView *p = a->pvars;
     moby_point_position_us(a, 0, (u8 *)&moby_array_us[p->idx].bsphere + 0x10);
-    angle_approach((u8 *)&moby_array_us[p->idx].bsphere + 0xF8, (u8 *)p + 0x144, 0, a->slew, 0.00174532935f, 0.00174532935f, 0.104719765f);
+    angle_approach((u8 *)&moby_array_us[p->idx].bsphere + 0xF8, p->unk_144, 0, a->slew, 0.00174532935f, 0.00174532935f, 0.104719765f);
     if (a->on) {
         if (vec_distance_squared(game_camera_position_us, a->pos) < 576.0f) {
             moby_ground_probe(a);

@@ -4,6 +4,7 @@
 #include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_staging_open.h"
 #include "structs/globals_network.h"
+#include "structs/mp_widgets.h"
 
 /* declared by functions of L39_006BA5C0.c, which this file was cut from */
 void mp_menu_destroy(void *, s32);
@@ -11,40 +12,23 @@ void mp_menu_slot_pop(void);
 void mp_menu_close(void *);
 
 /* localdecomp:start func_L39_006C0F38 */
-typedef struct StagingWidgetMethods StagingWidgetMethods;
-typedef struct StagingWidget {
-    u8 pad[0x60];
-    StagingWidgetMethods *methods;
-} StagingWidget;
-struct StagingWidgetMethods {
-    u8 pad0[0x1C];
-    void (*setState)(StagingWidget *, s32, s32);
-    u8 pad20[0x24 - 0x20];
-    void (*setText)(StagingWidget *, void *);
-    u8 pad28[0x40 - 0x28];
-    void (*setFont)(StagingWidget *, s32);
-    void (*setTextOffset)(StagingWidget *, s32, f32, f32);
-    void (*setAlignment)(StagingWidget *, s32, s32);
-    u8 pad4C[0x50 - 0x4C];
-    void (*setColor)(StagingWidget *, s32);
-};
 typedef struct StagingScreen {
     u8 pad0[0x110];
-    StagingWidget *firstItem;
-    StagingWidget *map;
-    StagingWidget *mode;
+    struct MpWidget *firstItem;
+    struct MpWidget *map;
+    struct MpWidget *mode;
     u8 pad11C[0x120 - 0x11C];
-    StagingWidget *start;
+    struct MpWidget *start;
     u8 pad124[0x12C - 0x124];
-    StagingWidget *playerCountItem;
-    StagingWidget *columnTitle;
+    struct MpWidget *playerCountItem;
+    struct MpWidget *columnTitle;
     u8 pad134[0x138 - 0x134];
-    StagingWidget *headerLeft;
-    StagingWidget *headerRight;
-    StagingWidget *headerEnd;
-    StagingWidget *upArrow;
-    StagingWidget *downArrow;
-    StagingWidget *grid[10][8];
+    struct MpWidget *headerLeft;
+    struct MpWidget *headerRight;
+    struct MpWidget *headerEnd;
+    struct MpWidget *upArrow;
+    struct MpWidget *downArrow;
+    struct MpWidget *grid[10][8];
     u8 pad28C[0x2A8 - 0x28C];
     u8 canStart;
     u8 pad2A9[0x2B5 - 0x2A9];
@@ -100,7 +84,7 @@ void mp_staging_open(StagingScreen *screen)
     s32 i;
     s32 j;
     s32 label;
-    StagingWidget **manager;
+    struct MpWidget **manager;
 
     net_reset_player_slots();
     mp_menu_slot_push(0x410000);
@@ -119,53 +103,53 @@ void mp_staging_open(StagingScreen *screen)
 
     manager = screen->grid[9];
     for (i = 0; i < 8; i++) {
-        manager[-72]->methods->setState(manager[-72], 0, 0);
-        manager[-64]->methods->setState(manager[-64], 0, 0);
-        manager[-56]->methods->setState(manager[-56], 0, 0);
-        manager[-48]->methods->setState(manager[-48], 0, 0);
-        manager[-40]->methods->setState(manager[-40], 0, 0);
-        manager[-32]->methods->setState(manager[-32], 0, 0);
-        manager[-16]->methods->setState(manager[-16], 0, 0);
-        manager[-24]->methods->setState(manager[-24], 0, 0);
-        manager[-8]->methods->setState(manager[-8], 0, 0);
-        manager[0]->methods->setState(manager[0], 0, 0);
-        manager[-72]->methods->setAlignment(manager[-72], 1, 3);
-        manager[-8]->methods->setAlignment(manager[-8], 3, 3);
-        manager[-72]->methods->setTextOffset(manager[-72], 1, mp_staging_name_text_offset, 0.0f);
-        manager[-8]->methods->setTextOffset(manager[-8], 1, mp_staging_header_right_offset, 0.0f);
-        manager[-72]->methods->setFont(manager[-72], 1);
-        manager[-8]->methods->setFont(manager[-8], 1);
-        manager[0]->methods->setColor(manager[0], colour_lerp(0x8066CCFF, 0x8000FF00, 0.5f));
+        manager[-72]->vtable->on_state_change(manager[-72], 0, 0);
+        manager[-64]->vtable->on_state_change(manager[-64], 0, 0);
+        manager[-56]->vtable->on_state_change(manager[-56], 0, 0);
+        manager[-48]->vtable->on_state_change(manager[-48], 0, 0);
+        manager[-40]->vtable->on_state_change(manager[-40], 0, 0);
+        manager[-32]->vtable->on_state_change(manager[-32], 0, 0);
+        manager[-16]->vtable->on_state_change(manager[-16], 0, 0);
+        manager[-24]->vtable->on_state_change(manager[-24], 0, 0);
+        manager[-8]->vtable->on_state_change(manager[-8], 0, 0);
+        manager[0]->vtable->on_state_change(manager[0], 0, 0);
+        manager[-72]->vtable->set_anchor(manager[-72], 1, 3);
+        manager[-8]->vtable->set_anchor(manager[-8], 3, 3);
+        manager[-72]->vtable->set_shrink_to_fit(manager[-72], 1, mp_staging_name_text_offset, 0.0f);
+        manager[-8]->vtable->set_shrink_to_fit(manager[-8], 1, mp_staging_header_right_offset, 0.0f);
+        manager[-72]->vtable->set_font_mode(manager[-72], 1);
+        manager[-8]->vtable->set_font_mode(manager[-8], 1);
+        manager[0]->vtable->set_colour(manager[0], colour_lerp(0x8066CCFF, 0x8000FF00, 0.5f));
         manager++;
     }
-    screen->upArrow->methods->setState(screen->upArrow, 0, 0);
-    screen->downArrow->methods->setState(screen->downArrow, 0, 0);
-    screen->firstItem->methods->setState(screen->firstItem, 1, 0);
-    screen->map->methods->setState(screen->map, 1, 0);
-    screen->map->methods->setFont(screen->map, 1);
-    screen->mode->methods->setState(screen->mode, 1, 0);
-    screen->mode->methods->setFont(screen->mode, 1);
-    screen->mode->methods->setText(screen->mode, mp_staging_mode_initial_text);
-    screen->start->methods->setText(screen->start, (void *)text_get(0xFF9));
-    screen->start->methods->setFont(screen->start, 0);
+    screen->upArrow->vtable->on_state_change(screen->upArrow, 0, 0);
+    screen->downArrow->vtable->on_state_change(screen->downArrow, 0, 0);
+    screen->firstItem->vtable->on_state_change(screen->firstItem, 1, 0);
+    screen->map->vtable->on_state_change(screen->map, 1, 0);
+    screen->map->vtable->set_font_mode(screen->map, 1);
+    screen->mode->vtable->on_state_change(screen->mode, 1, 0);
+    screen->mode->vtable->set_font_mode(screen->mode, 1);
+    screen->mode->vtable->set_name(screen->mode, mp_staging_mode_initial_text);
+    screen->start->vtable->set_name(screen->start, (void *)text_get(0xFF9));
+    screen->start->vtable->set_font_mode(screen->start, 0);
     mp_panel_set_float(screen->upArrow, -1.5707964f);
     mp_panel_set_float(screen->downArrow, -1.5707964f);
-    screen->playerCountItem->methods->setAlignment(screen->playerCountItem, 1, 3);
-    screen->playerCountItem->methods->setState(screen->playerCountItem, 1, 0);
-    screen->playerCountItem->methods->setFont(screen->playerCountItem, 1);
-    screen->playerCountItem->methods->setTextOffset(screen->playerCountItem, 1, mp_staging_name_text_offset, 0.0f);
-    screen->columnTitle->methods->setState(screen->columnTitle, 1, 0);
-    screen->columnTitle->methods->setFont(screen->columnTitle, 1);
-    screen->columnTitle->methods->setTextOffset(screen->columnTitle, 1, mp_staging_column_title_offset * 5.0f, 0.0f);
-    screen->headerLeft->methods->setState(screen->headerLeft, 1, 0);
-    screen->headerLeft->methods->setFont(screen->headerLeft, 1);
-    screen->headerLeft->methods->setTextOffset(screen->headerLeft, 1, mp_staging_header_left_offset, 0.0f);
-    screen->headerRight->methods->setState(screen->headerRight, 1, 0);
-    screen->headerRight->methods->setFont(screen->headerRight, 1);
-    screen->headerRight->methods->setTextOffset(screen->headerRight, 1, mp_staging_header_right_offset, 0.0f);
-    screen->headerEnd->methods->setState(screen->headerEnd, 1, 0);
-    screen->headerEnd->methods->setFont(screen->headerEnd, 1);
-    screen->headerEnd->methods->setTextOffset(screen->headerEnd, 1, mp_staging_header_end_offset, 0.0f);
+    screen->playerCountItem->vtable->set_anchor(screen->playerCountItem, 1, 3);
+    screen->playerCountItem->vtable->on_state_change(screen->playerCountItem, 1, 0);
+    screen->playerCountItem->vtable->set_font_mode(screen->playerCountItem, 1);
+    screen->playerCountItem->vtable->set_shrink_to_fit(screen->playerCountItem, 1, mp_staging_name_text_offset, 0.0f);
+    screen->columnTitle->vtable->on_state_change(screen->columnTitle, 1, 0);
+    screen->columnTitle->vtable->set_font_mode(screen->columnTitle, 1);
+    screen->columnTitle->vtable->set_shrink_to_fit(screen->columnTitle, 1, mp_staging_column_title_offset * 5.0f, 0.0f);
+    screen->headerLeft->vtable->on_state_change(screen->headerLeft, 1, 0);
+    screen->headerLeft->vtable->set_font_mode(screen->headerLeft, 1);
+    screen->headerLeft->vtable->set_shrink_to_fit(screen->headerLeft, 1, mp_staging_header_left_offset, 0.0f);
+    screen->headerRight->vtable->on_state_change(screen->headerRight, 1, 0);
+    screen->headerRight->vtable->set_font_mode(screen->headerRight, 1);
+    screen->headerRight->vtable->set_shrink_to_fit(screen->headerRight, 1, mp_staging_header_right_offset, 0.0f);
+    screen->headerEnd->vtable->on_state_change(screen->headerEnd, 1, 0);
+    screen->headerEnd->vtable->set_font_mode(screen->headerEnd, 1);
+    screen->headerEnd->vtable->set_shrink_to_fit(screen->headerEnd, 1, mp_staging_header_end_offset, 0.0f);
 
     screen->firstUpdate = 1;
     screen->refreshInfo = 1;

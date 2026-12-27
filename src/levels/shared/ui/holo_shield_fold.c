@@ -405,8 +405,8 @@ static inline u32 holo_shield_fade_colour(u32 color, f32 fade, f32 scale) {
 }
 
 /* The wall as a hit shakes it, from V3. */
-void holo_hit_draw_v3(HoloShieldMoby *shield) {
-    HoloShieldHitPvars *vars = (HoloShieldHitPvars *)shield->state;
+void holo_hit_draw_v3(struct Moby *shield) {
+    HoloShieldHitPvars *vars = (HoloShieldHitPvars *)shield->pvar;
     f32 dist;
     f32 t;
     f32 fade_a;
@@ -424,7 +424,7 @@ void holo_hit_draw_v3(HoloShieldMoby *shield) {
     vars->roll38 = angle_add(vars->roll38, rand_range(-1.5f, -2.5f) * 0.017453292f);
     vars->roll4c = angle_add(vars->roll4c, rand_range(-0.5f, -1.5f) * 0.017453292f);
     vars->roll3c = angle_add(vars->roll3c, rand_range(-0.5f, -1.5f) * 0.017453292f);
-    dist = dist2_xy(shield->pos, camera_position);
+    dist = dist2_xy(&shield->position.x, camera_position);
     if (dist < holo_shield_fade_a_end) {
         t = (dist - holo_shield_fade_a_start) / (holo_shield_fade_a_end - holo_shield_fade_a_start);
     } else {
@@ -437,7 +437,7 @@ void holo_hit_draw_v3(HoloShieldMoby *shield) {
         t = 1.0f;
     }
     fade_b = t < 0.0f ? 0.0f : t;
-    centre = shield->pos;
+    centre = &shield->position.x;
     if (0.25f < fade_b && holo_shield_billboard_on != 0) {
         {
             rgba_a = 0x4FFF4020;
@@ -522,8 +522,8 @@ static inline u32 fade_0037A880(u32 color, f32 fade) {
 
 /* Draws the Holo Shield wall while it reacts to a hit, for the V1 and V2 glove, in its own color
    set; some layers fade out as the camera comes close. */
-void holo_hit_draw_v1(HoloShieldMoby *shield) {
-    W_37A880 *vars = (W_37A880 *)shield->state;
+void holo_hit_draw_v1(struct Moby *shield) {
+    W_37A880 *vars = (W_37A880 *)shield->pvar;
     f32 dist;
     f32 t;
     f32 fade_a;
@@ -536,7 +536,7 @@ void holo_hit_draw_v1(HoloShieldMoby *shield) {
     vars->roll38 = angle_add(vars->roll38, rand_range(1.5f, 2.5f) * 0.017453292f);
     vars->roll4c = angle_add(vars->roll4c, rand_range(-0.5f, -1.5f) * 0.017453292f);
     vars->roll3c = angle_add(vars->roll3c, rand_range(0.5f, 1.5f) * 0.017453292f);
-    dist = dist2_xy(shield->pos, camera_position);
+    dist = dist2_xy(&shield->position.x, camera_position);
     if (dist < holo_shield_fade_a_end) {
         t = (dist - holo_shield_fade_a_start) / (holo_shield_fade_a_end - holo_shield_fade_a_start);
     } else {
@@ -549,7 +549,7 @@ void holo_hit_draw_v1(HoloShieldMoby *shield) {
         t = 1.0f;
     }
     fade_b = t < 0.0f ? 0.0f : t;
-    centre = shield->pos;
+    centre = &shield->position.x;
     if (holo_shield_v1_flat_strip_on != 0) {
         holo_masked_strip(shield, centre, 71, 72, 0x8F800032, 1.0f, 1.0f, 1.7f, vars->roll44, vars->roll34, 0.0f, 0);
     }

@@ -709,7 +709,7 @@ Each was confirmed by a function that now matches in the full build.
 - **Ps2EeAs fingerprint:** it expands the constant `1 << 63` as `addiu -1; dsll32 31` (`func_003B82C0`).
 - **`plzcw`** has no C form: use `d = 30 - plzcw_asm(d);` from `include/vu0.h` (section "Leading-sign count (`plzcw`)"; a bare asm statement here until 2026-11-19) (`func_003D1650`, `func_003D1E68`).
 - **A dead 16-byte stack copy** is an aligned 4-float struct local, not a volatile `u128` (`func_003CB748`).
-- **Open question:** `func_003CB5B0` declares `D_001D9350` as `s32[2]` with `.extern D_001D9350, 8` to get the `$gp` form, but retail reads 16 bytes from it with `lq`. The 8 steers codegen and is probably not the real size.
+- **A size hint is not always the size:** `func_003CB5B0` (`glow_init.c`) gives `D_001D9350` a small `.extern` size to get the `$gp` form, but reads 16 bytes from it with `lq`. They are the four words of the bloom tint (red, green, blue and alpha, `D_001D9350` to `D_001D935C`).
 - **Fixed (batch 29):** the sq-`$ra` rewrite in `asm_filter.py` used to treat `ld $16/$17` stack-argument loads as restores. It now counts only loads of a saved (register, slot) pair, and `func_00386D98` matched.
 
 ## VU0 j-form: one asm statement per instruction
@@ -949,7 +949,10 @@ Found while matching 20 functions of `src/levels/01_veldin/` and 20 shared level
 - **Float constants:** declare them without an initialiser and assign them in the retail order; the `li.s` order follows the assignments while the registers follow the declarations (`func_L01_002FC910`).
 - **`@ps2as` is per file** and also moves every `INCLUDE_ASM` block of that file to GNU as; check the neighbours (`L01_00356588.c` breaks). It was needed for `L01_003E32F8.c` and `L01_0035B710.c`.
 
-### Open problems (drafts in `nonmatching/levels/`)
+### Notes on the last near misses
+
+These were open when this section was written. All of them match now, as plain C: read the function in `src/` for the form
+that worked.
 
 - A `LINKER_REMNANT` right after `jr` can be the function's own delay slot, so the catalogue size and the C disagree by one insn (`func_L01_00350040`, 1 diff).
 - gcc coalesces `n = i + 1` into `i` where retail keeps two registers (`func_L01_0049CD08`, `func_L01_0049BBD8`).
@@ -1000,7 +1003,10 @@ Found while matching 23 functions of `src/levels/02_florana/`. Names are catalog
 - **Quadword zero:** `*(u128_t *)&w = 0;` gives `por` + `sq` to the stack slot (not a bare `sq $zero`, which stays out of reach). A 64-bit field read is `unsigned long`; `long long` fails with "wide integer operation".
 - **Big switches are matchable:** `func_L02_0039EF28` (555 instructions, six cases) matched once the cases were written in retail's block order (3, 4, 5, 6, 1, 2) and the repeated tail was written out in full in each case so gcc cross-jumps it. `func_L02_004DA1D0` (5650 instructions, a 0xB2-entry switch, about 390 calls) was judged too large for one pass and not attempted.
 
-### Open problems (drafts in `nonmatching/levels/`)
+### Notes on the last near misses
+
+These were open when this section was written. All of them match now, as plain C: read the function in `src/` for the form
+that worked.
 
 - **Saved-register layout (`sq_ra` class):** retail's 16-byte `sq` slots with a 0xD0 frame against our 8-byte `sd` slots (`func_L02_004BE7A8`, 22 diff, everything else matches). Levels have no `sq_ra_funcs` table.
 - **In-place `i++`:** gcc emits `addiu $s4,$s2,1; move $s2,$s4` where retail has `addiu $s2,$s2,1` (`func_L02_00473410`, 13 diff). Level 11 matched its twin `func_L11_00472AD8` with the gcse PRE recipe ("Loops and scheduling (round 3)" there); not yet tried here.
@@ -1031,7 +1037,10 @@ Found while matching 69 functions of `src/levels/03_starship_phoenix/`. Only wha
 - **Shared tails in a switch:** write each tail once and `goto` it from the other cases (`func_L03_00397CF8`); an `if`/`else` chain of the same logic was 66 diff against the `switch` that matched at once (`func_L03_00399278`). Case bodies with an identical `return` written out separately give retail's binary tree (`func_L03_0032F6A8`).
 - **Twins:** `func_L03_003A02B0` and `func_L03_003A13E8`, `func_L03_0039F2C8` and `func_L03_003A16D8`, `func_L03_003B28A8` and `func_L03_003B2C08` are one source with other offsets. Copy the matched sibling first.
 
-### Open problems (drafts in `nonmatching/levels/`)
+### Notes on the last near misses
+
+These were open when this section was written. All of them match now, as plain C: read the function in `src/` for the form
+that worked.
 
 - **Two retail `nop`s before `div.s`**: a row in `config/levels/divs_nops.txt` gives them, as `config/frontbin/divs_nops.txt` does in frontbin. `func_L03_003A04D0`, `func_L03_003A16D8` and `func_L03_0039D038` match with one; `func_L03_00395CA8` is still 11 diff with its row (prologue scheduling).
 - **Float argument load order:** retail loads `$f13`/`$f14` through `lui $at` first and the `$gp` `$f12` in the `jal` delay slot; the C loads the `$gp` one first (`func_L03_003AF7F0`, `func_L03_003B27D0`, `func_L03_003B2B30`, 6 diff each).
@@ -1061,7 +1070,10 @@ Found while matching 18 functions of `src/levels/04_marcadia/`. Only what is new
 - **Load a quadword source before an intervening narrow store.** `position = *(u128_3CE348 *)(a0 + 0x10); s1->f198 = 0; s1->f2D0 = position;` gives retail's `lq`/`sh`/`sq` order in `func_L04_003CE348`. A direct aggregate copy after the halfword store changes the initial scheduling and register allocation. Together with grouping repeated constants in the initializer, the full level matches.
 - **Load a GP float before preparing the other call arguments.** In `func_L04_00366AC8`, `f32 turn = D_001DD7F4_sda; turn *= 0.020000001f;` before the flag update gives retail's early GP load and leaves the flag store in the call's delay slot. Copying both vectors before writing the final state flag also fixes the preceding call's argument move. The configuration stores use source order `0x34, 0x38, 0x30, 0x3C, 0x40, 0x60, 0x64`; store order changes float registers even when constant-load order stays the same.
 
-### Open problems (drafts in `nonmatching/levels/`)
+### Notes on the last near misses
+
+These were open when this section was written. All of them match now, as plain C: read the function in `src/` for the form
+that worked.
 
 - **Stack-argument store order** (`func_L04_003ECE58`, 7 diff): with the prototype above, `sw $v0,8($sp)` and `sw $zero,0($sp)` are scheduled earlier than in retail. Its sibling `func_L04_003ED190`, with other float values, matches.
 - **Register and scheduling differences:** counter copies and an inner boolean in `func_L04_004AC5A0` (28), and the base/saved-register order in `func_L04_00434098` (37).
@@ -1102,7 +1114,10 @@ Found while matching 17 functions of `src/levels/05_daxx/` (one function per age
 - **Argument moves follow parameter order:** gcc emits a call's argument moves in prototype order, so where retail has `mov.s $f12` before `move $a2`, declare the first float before the third pointer (`func_L02_003E2E38(void *, void *, f32, void *, s32, ...)`, `func_L05_003DC320`, `func_L05_003DB9F8`). The int and float registers do not change.
 - **A store in the assembler's `lui $at` form, kept out of a delay slot:** declare the global as part of a struct that starts at an earlier symbol (`struct { s16 f0; s16 f2; s32 f4; } D_L05_001DF8B4;` with `.extern X, 16`) and store to `.f4`. The base stays small data (gcc does not split it) and the access counts as two instructions, so reorg leaves it before the `jal` (`func_L05_003DD3C8`).
 
-### Open problems (drafts in `nonmatching/levels/`)
+### Notes on the last near misses
+
+These were open when this section was written. All of them match now, as plain C: read the function in `src/` for the form
+that worked.
 
 - **The catalogue cuts the function's own delay slot:** `func_L05_0047FF20` matches every instruction, but the catalogue gives it 0x11C bytes and a `LINKER_REMNANT` on its `jr` delay slot, so the 0x120-byte C shifts the next function (same class as `func_L01_00350040`).
 - **Scheduler ties** that no wording or prototype order moved: `func_L05_003AFC08` (2: `abs.s` against `addiu $a1,$zero,2`), `func_L05_003DC5B8` (2: a stack-argument `sw` against a `lui`, 512 prototype orders tried).
@@ -1305,7 +1320,10 @@ and was not attempted). Only what is new compared with the level 1 to 5 sections
   of saved registers (`func_L11_003798E8`). `V4 *pp = &pos;` at the top with every access through
   `pp` keeps `&pos` in `$s3`, where direct `pos.x` rematerialises it.
 
-### Open problems (drafts in `nonmatching/levels/`)
+### Notes on the last near misses
+
+These were open when this section was written. All of them match now, as plain C: read the function in `src/` for the form
+that worked.
 
 - **Resolved: the incoming callee-saved register** (`func_L11_003C7B60`). It reads `$s3` before
   writing it (the player index at `0x94` of a camera pointer not yet set). That is the
@@ -1467,7 +1485,10 @@ section). Only what is new compared with the sections above.
   would let the file take the same line for `func_L07_003CD7E0`, `003CDB30` and `003CDC80`
   (drafts; not yet built).
 
-### Open problems (drafts in `nonmatching/levels/`)
+### Notes on the last near misses
+
+These were open when this section was written. All of them match now, as plain C: read the function in `src/` for the form
+that worked.
 
 - **`@ps2as` blocked by a neighbour:** `func_L07_003C1360` (31 differences with the owning
   file's plain flags: inline float constants load from `.lit4` through `$gp`). It matches under
@@ -1660,7 +1681,10 @@ new compared with the level 1 to 6 sections above.
   across the blocks; each state with its own block-scoped `i` gets `$v1`/`$a0`/`$a1` per block,
   which is retail's allocation (`func_L27_003A1B30`).
 
-### Open problems (drafts in `nonmatching/levels/`)
+### Notes on the last near misses
+
+These were open when this section was written. All of them match now, as plain C: read the function in `src/` for the form
+that worked.
 
 - **Prologue allocation and scheduler ties:** `func_L27_00375CD0` is 194 diff of 437 words
   (down from 389). The prologue's 0.5f is scheduled above the callee-saves, GPR temporaries
@@ -1688,7 +1712,10 @@ what is new compared with the sections above.
   block-local float load before the byte store, the draft went from 26 differences
   to `MATCH`, confirmed by the complete level build. The existing file flags suffice.
 
-### Open problems (drafts in `nonmatching/levels/`)
+### Notes on the last near misses
+
+These were open when this section was written. All of them match now, as plain C: read the function in `src/` for the form
+that worked.
 
 - **Independent VU0 stores and epilogue restores:** `func_L30_003427F8` is five
   differences of 98 words with the owning file's flags plus `-mvu0-use-vf0-vf2`

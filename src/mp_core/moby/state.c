@@ -6,72 +6,32 @@
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start mp_set_moby_animation_frame */
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x24];
-    /* 0x24 */ MobyModel *model;
-    /* 0x28 */ u8 unk_28[0x18];
-    /* 0x40 */ u8 sourceFrame;
-    /* 0x41 */ u8 targetFrame;
-    /* 0x42 */ u8 sourceSequence;
-    /* 0x43 */ u8 targetSequence;
-    /* 0x44 */ s32 blend;
-    /* 0x48 */ f32 speed;
-    /* 0x4C */ f32 blendStep;
-    /* 0x50 */ u8 unk_50[8];
-    /* 0x58 */ f32 *sourceData;
-    /* 0x5C */ u8 p5c[4];
-    /* 0x60 */ u8 animFlags;
-    /* 0x61 */ u8 unk_61[0xB];
-    /* 0x6C */ u8 sequenceFlags;
-} AnimatedMoby;
 extern void mp_resolve_animation_frames();
 /*
  * Select a sequence and starting frame on the moby without a blend. Clamp both frame indices to
  * the sequence end and reload the frame pointers.
  */
-void mp_set_moby_animation_frame(AnimatedMoby *moby, s32 sequence, s32 startFrame) {
+void mp_set_moby_animation_frame(struct Moby *moby, s32 sequence, s32 startFrame) {
     s32 frame;
     s32 lastFrame;
     frame = startFrame;
-    if (!(startFrame < moby->model->sequences[sequence]->frameCount)) frame = moby->model->sequences[sequence]->frameCount - 1;
-    moby->sourceSequence = sequence;
-    moby->sourceFrame = frame;
-    moby->targetFrame = frame + 1;
-    lastFrame = moby->model->sequences[sequence]->frameCount - 1;
-    if (lastFrame < moby->targetFrame) moby->targetFrame = lastFrame;
-    moby->targetSequence = sequence;
-    moby->blend = 0;
-    if (!(moby->targetFrame < moby->model->sequences[sequence]->frameCount)) moby->targetFrame = 0;
+    if (!(startFrame < moby->pclass->sequences[sequence]->frame_count)) frame = moby->pclass->sequences[sequence]->frame_count - 1;
+    moby->prev_seq = sequence;
+    moby->prev_key = frame;
+    moby->cur_key = frame + 1;
+    lastFrame = moby->pclass->sequences[sequence]->frame_count - 1;
+    if (lastFrame < moby->cur_key) moby->cur_key = lastFrame;
+    moby->cur_seq = sequence;
+    *(s32 *)&moby->anim_time = 0;
+    if (!(moby->cur_key < moby->pclass->sequences[sequence]->frame_count)) moby->cur_key = 0;
     mp_resolve_animation_frames(moby);
-    moby->blendStep = *moby->sourceData;
-    moby->animFlags &= 0xFD;
-    moby->sequenceFlags = moby->model->sequences[sequence]->flags;
+    moby->anim_step = *(f32 *)moby->prev_keyframe;
+    moby->anim_flags &= 0xFD;
+    moby->loop_sound = moby->pclass->sequences[sequence]->sound;
 }
 /* localdecomp:end mp_set_moby_animation_frame */
 
 /* localdecomp:start mp_blend_moby_animation */
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x24];
-    /* 0x24 */ MobyModel *model;
-    /* 0x28 */ u8 unk_28[0x18];
-    /* 0x40 */ u8 sourceFrame;
-    /* 0x41 */ u8 targetFrame;
-    /* 0x42 */ u8 sourceSequence;
-    /* 0x43 */ u8 targetSequence;
-    /* 0x44 */ f32 blend;
-    /* 0x48 */ f32 speed;
-    /* 0x4C */ f32 blendStep;
-    /* 0x50 */ void *sourceOverride;
-    /* 0x54 */ void *targetOverride;
-    /* 0x58 */ u8 unk_58[8];
-    /* 0x60 */ u8 animFlags;
-    /* 0x61 */ u8 unk_61[0xB];
-    /* 0x6C */ u8 sequenceFlags;
-    /* 0x6D */ u8 unk_6D[0x13];
-    /* 0x80 */ vu0_q poseVector;
-    /* 0x90 */ u8 unk_90[0x19];
-    /* 0xA9 */ u8 previousSequence;
-} MobyAnimationState;
 extern vu0_q mp_saved_pose_vectors[];
 extern void mp_set_moby_animation_frame();
 extern void mp_play_skipped_animation_sounds_0029A8B8(void *, s32, u16);
@@ -83,37 +43,37 @@ extern void func_0029C6F0();
  * Blend the moby into a target sequence and frame over the specified number of frames. A
  * nonpositive duration selects the frame immediately.
  */
-void mp_blend_moby_animation(MobyAnimationState *moby, s32 sequence, s32 startFrame, s32 blendFrames) {
+void mp_blend_moby_animation(struct Moby *moby, s32 sequence, s32 startFrame, s32 blendFrames) {
     s32 slot;
-    if (startFrame >= moby->model->sequences[sequence]->frameCount) startFrame = moby->model->sequences[sequence]->frameCount - 1;
+    if (startFrame >= moby->pclass->sequences[sequence]->frame_count) startFrame = moby->pclass->sequences[sequence]->frame_count - 1;
     if (blendFrames <= 0) {
         mp_set_moby_animation_frame(moby, sequence, startFrame);
         return;
     }
-    if (moby->sourceSequence == moby->targetSequence) {
-        if (moby->animFlags & 2) moby->blend = 0.0f;
+    if (moby->prev_seq == moby->cur_seq) {
+        if (moby->anim_flags & 2) moby->anim_time = 0.0f;
     }
     /* Play sound cues skipped by starting partway into the sequence. */
     if (startFrame >= 1 && startFrame <= 11) mp_play_skipped_animation_sounds_0029A8B8(moby, sequence, startFrame);
-    if (moby->blend > 0.025f || moby->sourceOverride != 0 || moby->targetOverride != 0) {
+    if (moby->anim_time > 0.025f || moby->anim_layer != 0 || moby->first_joint_layer != 0) {
         slot = mp_reserve_blend_pose(moby);
         if (slot >= 0) {
             func_0029C6F0(moby, slot | 0x300);
-            mp_saved_pose_vectors[slot] = moby->poseVector;
-            if (moby->sourceSequence != 0xFF) moby->previousSequence = moby->sourceSequence;
+            mp_saved_pose_vectors[slot] = *(vu0_q *)&moby->bsphere_class;
+            if (moby->prev_seq != 0xFF) moby->prev_seq2 = moby->prev_seq;
             /* Sequence 0xFF makes the source frame index refer to a saved pose. */
-            moby->sourceSequence = 0xFF;
-            moby->sourceFrame = slot;
+            moby->prev_seq = 0xFF;
+            moby->prev_key = slot;
         }
     }
-    moby->targetFrame = startFrame;
-    moby->targetSequence = sequence;
+    moby->cur_key = startFrame;
+    moby->cur_seq = sequence;
     mp_resolve_animation_frames(moby);
-    moby->speed = 1.0f;
-    moby->blend = 0.0f;
-    moby->blendStep = 1.0f / (f32)blendFrames;
-    moby->animFlags &= 0xFD;
-    moby->sequenceFlags = moby->model->sequences[sequence]->flags;
+    moby->anim_speed = 1.0f;
+    moby->anim_time = 0.0f;
+    moby->anim_step = 1.0f / (f32)blendFrames;
+    moby->anim_flags &= 0xFD;
+    moby->loop_sound = moby->pclass->sequences[sequence]->sound;
 }
 /* localdecomp:end mp_blend_moby_animation */
 TEXT_PADDING(4);

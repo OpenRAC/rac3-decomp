@@ -130,10 +130,10 @@ extern void draw_callback2_add(void *, void *);
 /* Update for a moving platform that travels between its start and a destination cuboid. It
    leaves when the hero rides it for 8 frames, triggers it or is nearer the other end, pauses if
    the hero is just underneath, and stays put for good after one trip if it is one-way. */
-void moving_platform_update(MovingPlatformMoby *self) {
-    MovingPlatformVars *pvars = self->pvars;
-    vu0_v4 prev_pos = self->pos;
-    vu0_v4 prev_rot = self->rot;
+void moving_platform_update(struct Moby *self) {
+    MovingPlatformVars *pvars = self->pvar;
+    vu0_v4 prev_pos = self->position;
+    vu0_v4 prev_rot = self->rotation;
     vu0_v4 movement;
     s32 anim_ready;
     s32 hero_underneath;
@@ -150,20 +150,20 @@ void moving_platform_update(MovingPlatformMoby *self) {
     switch (self->state) {
     case 0:
         if (pvars->end_cuboid == -1 && pvars->anim_at_start == -1) {
-            self->flags |= 2;
+            self->mode_flags |= 2;
             moby_set_state(self, 6, -1);
             return;
         }
         pvars->progress = 0.0f;
         pvars->unk_6C |= 1;
-        pvars->start_pos = self->pos;
-        pvars->start_rot = self->rot;
+        pvars->start_pos = self->position;
+        pvars->start_rot = self->rotation;
         moby_change_class(self, pvars->moby_class);
         pvars->triggered = 0;
         if (pvars->starts_at_end != 0) {
             if (pvars->end_cuboid != -1) {
-                *(vu0_q *)&self->pos = *(vu0_q *)&((Cuboid *)cuboids_00360AE0)[pvars->end_cuboid].position;
-                *(vu0_q *)&self->rot = *(vu0_q *)&((Cuboid *)cuboids)[pvars->end_cuboid].angles;
+                *(vu0_q *)&self->position = *(vu0_q *)&((Cuboid *)cuboids_00360AE0)[pvars->end_cuboid].position;
+                *(vu0_q *)&self->rotation = *(vu0_q *)&((Cuboid *)cuboids)[pvars->end_cuboid].angles;
             }
             if (pvars->anim_at_end != -1) {
                 moby_anim_cut(self, pvars->anim_at_end, 0);
@@ -179,24 +179,24 @@ void moving_platform_update(MovingPlatformMoby *self) {
             }
             moby_set_state(self, 1, -1);
         }
-        pvars->last_z = self->pos.z;
+        pvars->last_z = self->position.z;
         break;
     case 1:
         anim_ready = 1;
-        if (self->unk_60 & 2) {
-            if (pvars->anim_at_start != -1 && self->unk_43 != pvars->anim_at_start) {
+        if (self->anim_flags & 2) {
+            if (pvars->anim_at_start != -1 && self->cur_seq != pvars->anim_at_start) {
                 moby_anim_blend(self, pvars->anim_at_start, 0, 5);
             } else {
-                self->unk_48 = 0;
+                *(s32 *)&self->anim_speed = 0;
             }
         }
-        if (pvars->anim_at_start != -1 && self->unk_42 != pvars->anim_at_start) {
+        if (pvars->anim_at_start != -1 && self->prev_seq != pvars->anim_at_start) {
             anim_ready = 0;
         }
         hero_at_other_end = platform_hero_side(self) == 0;
         if (anim_ready && pvars->triggered == 0 && (moby_is_triggered(self) != 0 || hero_at_other_end || pvars->rider_frames >= 8)) {
             pvars->triggered = 1;
-            if (pvars->anim_leave_start != -1 && self->unk_43 != pvars->anim_leave_start) {
+            if (pvars->anim_leave_start != -1 && self->cur_seq != pvars->anim_leave_start) {
                 moby_anim_blend(self, pvars->anim_leave_start, 0, 5);
             }
             moby_set_state(self, 2, -1);
@@ -214,10 +214,10 @@ void moving_platform_update(MovingPlatformMoby *self) {
             }
         }
         hero_underneath = 0;
-        if (((Cuboid *)(cuboids + (pvars->end_cuboid << 7)))->position.z <= self->pos.z) {
-            if (vec_distance_xy(&self->pos, hero_position) < 3.5f) {
-                if (((struct RingGrabberVars *)hero_position)->unk_00.z < self->pos.z) {
-                    if (self->pos.z < ((struct RingGrabberVars *)hero_position)->unk_00.z + 3.0f) {
+        if (((Cuboid *)(cuboids + (pvars->end_cuboid << 7)))->position.z <= self->position.z) {
+            if (vec_distance_xy(&self->position, hero_position) < 3.5f) {
+                if (((struct RingGrabberVars *)hero_position)->unk_00.z < self->position.z) {
+                    if (self->position.z < ((struct RingGrabberVars *)hero_position)->unk_00.z + 3.0f) {
                         hero_underneath = 1;
                     }
                 }
@@ -230,15 +230,15 @@ void moving_platform_update(MovingPlatformMoby *self) {
                 pvars->progress = 1.0f;
             }
             moby_lerp_to_cuboid(self, &pvars->start_pos, &pvars->start_rot, pvars->end_cuboid, (1.0f - fast_cos(pvars->progress * 3.14159274f)) * 0.5f);
-            if (self->unk_60 & 2) {
-                if (pvars->anim_at_end != -1 && self->unk_43 != pvars->anim_at_end) {
+            if (self->anim_flags & 2) {
+                if (pvars->anim_at_end != -1 && self->cur_seq != pvars->anim_at_end) {
                     moby_anim_blend(self, pvars->anim_at_end, 0, 5);
                 } else {
-                    self->unk_48 = 0;
+                    *(s32 *)&self->anim_speed = 0;
                 }
             }
         }
-        pvars->last_z = self->pos.z;
+        pvars->last_z = self->position.z;
         if (pvars->progress >= 1.0f) {
             if (pvars->sound_looped != 0) {
                 if (pvars->sound_handle != -1) {
@@ -258,20 +258,20 @@ void moving_platform_update(MovingPlatformMoby *self) {
         break;
     case 3:
         anim_ready = 1;
-        if (self->unk_60 & 2) {
-            if (pvars->anim_at_end != -1 && self->unk_43 != pvars->anim_at_end) {
+        if (self->anim_flags & 2) {
+            if (pvars->anim_at_end != -1 && self->cur_seq != pvars->anim_at_end) {
                 moby_anim_blend(self, pvars->anim_at_end, 0, 5);
             } else {
-                self->unk_48 = 0;
+                *(s32 *)&self->anim_speed = 0;
             }
         }
-        if (pvars->anim_at_end != -1 && self->unk_42 != pvars->anim_at_end) {
+        if (pvars->anim_at_end != -1 && self->prev_seq != pvars->anim_at_end) {
             anim_ready = 0;
         }
         hero_at_other_end = platform_hero_side(self) == 1;
         if (anim_ready && pvars->triggered == 0 && (moby_is_triggered(self) != 0 || hero_at_other_end || pvars->rider_frames >= 8)) {
             pvars->triggered = 1;
-            if (pvars->anim_leave_end != -1 && self->unk_43 != pvars->anim_leave_end) {
+            if (pvars->anim_leave_end != -1 && self->cur_seq != pvars->anim_leave_end) {
                 moby_anim_blend(self, pvars->anim_leave_end, 0, 5);
             }
             moby_set_state(self, 4, -1);
@@ -289,7 +289,7 @@ void moving_platform_update(MovingPlatformMoby *self) {
         }
         hero_underneath = 0;
         if (pvars->last_z >= pvars->start_pos.z) {
-            if (vec_distance_xy(&self->pos, hero_position) < 3.5f) {
+            if (vec_distance_xy(&self->position, hero_position) < 3.5f) {
                 if (((struct RingGrabberVars *)hero_position)->unk_00.z < pvars->last_z) {
                     if (pvars->last_z < ((struct RingGrabberVars *)hero_position)->unk_00.z + 3.0f) {
                         hero_underneath = 1;
@@ -303,12 +303,12 @@ void moving_platform_update(MovingPlatformMoby *self) {
                 pvars->progress = 0.0f;
             }
             moby_lerp_to_cuboid(self, &pvars->start_pos, &pvars->start_rot, pvars->end_cuboid, (1.0f - fast_cos(pvars->progress * 3.14159274f)) * 0.5f);
-            pvars->last_z = self->pos.z;
-            if (self->unk_60 & 2) {
-                if (pvars->anim_at_start != -1 && self->unk_43 != pvars->anim_at_start) {
+            pvars->last_z = self->position.z;
+            if (self->anim_flags & 2) {
+                if (pvars->anim_at_start != -1 && self->cur_seq != pvars->anim_at_start) {
                     moby_anim_blend(self, pvars->anim_at_start, 0, 5);
                 } else {
-                    self->unk_48 = 0;
+                    *(s32 *)&self->anim_speed = 0;
                 }
             }
         }
@@ -329,19 +329,19 @@ void moving_platform_update(MovingPlatformMoby *self) {
         }
         break;
     case 5:
-        self->flags |= 2;
+        self->mode_flags |= 2;
         break;
     }
     moby_bob(self, &pvars->unk_B0, &pvars->offset_x, 0.1f, 0.05f, pvars->last_z);
     moby_wobble(self, &pvars->unk_B8, &pvars->unk_BC, 0.05f, 0.02f, 0.02f);
     if (self->state < 5) {
-        vec_sub_ba(&movement, &self->pos, &prev_pos);
-        moby_record_motion(&pvars->unk_30, &movement, &prev_rot, &self->rot);
+        vec_sub_ba(&movement, &self->position, &prev_pos);
+        moby_record_motion(&pvars->unk_30, &movement, &prev_rot, &self->rotation);
     }
     if (timer_tick(&pvars->pulse_timer) != 0) {
         pvars->pulse_timer = 50;
     }
-    self->color = colour_lerp(0x80B0B000, 0x80303000, fast_sin((f32)pvars->pulse_timer * 6.2831855f / 50.0f) * 0.5f + 0.5f);
+    self->glow_color = colour_lerp(0x80B0B000, 0x80303000, fast_sin((f32)pvars->pulse_timer * 6.2831855f / 50.0f) * 0.5f + 0.5f);
     moving_platform_move_puffs(self);
     draw_callback2_add(moving_platform_glow_draw, self);
 }

@@ -22595,9 +22595,9 @@ func_003DF1D8	shrub_patch_packet_textures	descriptive	matched C	Patches texture 
 func_003DF2E0	front_shrubs_draw	descriptive	matched C	Calls the shrub processing function and then the shrub texture DMA builder. Read in src/boot_elf/text/render/shrub_build_texture_dma.c.	shrubs_draw	boot_elf
 func_003DF348	shrub_proc	descriptive	matched C	Boot copy of the routine named ShrubProc in frontbin. Read in src/boot_elf/text/system/shrub_proc.c	shrub_proc_boot	boot_elf
 func_003E0868	BuildTieTextureDma	candidate	rac1-decomp config/names.tsv func_002383D8	rac1 PAL v2.00 func_002383D8 BuildTieTextureDma (recovered in rac1, from NTSC config/symbols.txt): opcode ratio 0.997, registers 0.997; 680 B here, 684 B there; not unique: 2 rac1 functions as close; next best 0.997.		frontbin
-func_003E0B10	moby_lights_apply	descriptive	open-rac-engine docs/research/effects.md	NTSC-U 0x004A3D80: Lights each moby from each light in its mask: the light's colour times (1 - d / r), summed into a colour and a direction on VU0.		frontbin
+func_003E0B10	shrub_lights_apply	descriptive	matched C	NTSC-U 0x004A3D80: draw_shrubs passes it the list of visible shrubs. RAC2 calls the same code shrub_process_render_data. Lights each shrub from each light in its mask: the light's colour times (1 - d / r), summed into a colour and a direction on VU0.		frontbin
 func_003E0C20	build_tie_texture_dma	descriptive	matched C	Boot copy of the routine named BuildTieTextureDma in frontbin. Read in src/boot_elf/text/system/shrub_proc.c	build_tie_texture_dma_boot	boot_elf
-func_003E0EC8	moby_lights_apply	descriptive	matched C	Boot copy of the frontbin routine moby_lights_apply. Read in src/boot_elf/text/system/shrub_proc.c	moby_lights_apply_boot	boot_elf
+func_003E0EC8	shrub_lights_apply	descriptive	matched C	Boot copy of the frontbin routine shrub_lights_apply. Read in src/boot_elf/text/system/shrub_proc.c	shrub_lights_apply_boot	boot_elf
 func_003E1370	video_mode_apply	descriptive	matched C	Reinitialises the frame buffers from the flag the video mode dialog toggles. Read in src/frontbin/movie/video_mode_apply.c.		frontbin
 func_003E13F0	overlay_state_get	descriptive	matched C	Reads the field overlay_update switches on. Read in src/frontbin/movie/video_mode_apply.c.		frontbin
 func_003E1418	overlay_draw	descriptive	matched C	Switches on the same state as overlay_update and only draws. Read in src/frontbin/render/overlay_draw.c.		frontbin
@@ -24978,7 +24978,7 @@ func_L01_0040DF68	scale_by_frame_time_inverse	descriptive	matched C	multiplies b
 func_L01_0040DF78	scale_int_by_frame_time_inverse	descriptive	matched C	multiplies an int by frame_time_scale_inverse and rounds. Read in src/levels/shared/render/sky_build_gif_gouraud.c
 func_L01_0040DFA0	scale_by_frame_seconds	descriptive	matched C	multiplies by frame_seconds. Read in src/levels/shared/render/sky_build_gif_gouraud.c
 func_L01_0040DFB0	scale_by_frame_seconds_squared	descriptive	matched C	multiplies by frame_seconds_squared. Read in src/levels/shared/render/sky_build_gif_gouraud.c
-func_L01_0040E020	fast_subtract_rotations_cf	descriptive	rac1-decomp config/names.tsv func_L00_001FEF78	rac1 PAL v2.00 func_L00_001FEF78 fast_subtract_rotations_cf (descriptive in rac1, from the NTSC decomp): opcode sequence identical, registers identical; 48 B here, 48 B there; unique both ways.	
+func_L01_0040E020	timer_tick_byte	descriptive	matched C	timer_tick for a byte: its callers pass timers such as LightMobyVars.blue_pause_timer. RAC2 has the same code as fast_dec_byte_timer. Read in src/levels/shared/gameplay/timer_tick_byte.c.	
 func_L01_0040E050	timer_tick_seconds	descriptive	open-rac-engine symbols.toml	NTSC-U Veldin 0x0040BB20: (float *): takes the frame time (0x1D5324) off a timer in seconds, stopping at 0.	
 func_L01_0040E2B0	memory_copy_quads_backward	descriptive	matched C	asm copies 16-byte quads from the end of src to the end of dst. Read in src/levels/shared/L01_0040E2B0.c
 func_L01_0040E388	vec4_set_ones	descriptive	matched C	writes (1,1,1,1) to the quadword at a0. Read in src/levels/shared/math/vec4_set_ones.c

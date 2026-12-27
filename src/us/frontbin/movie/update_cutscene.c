@@ -116,7 +116,7 @@ s32 update_cutscene(void) {
                     if (D_U_001DA088 == 0 || D_U_001DA088->oclass == aa) front_draw_callback2_add(draw_ship_glass_us, o);
                 }
             }
-            o->bounds_frame = 0xFF;
+            o->bounds_seq = 0xFF;
             moby_update_bounds(o);
             if (o->oclass == 0) {
                 hero_us.body_moby = o;

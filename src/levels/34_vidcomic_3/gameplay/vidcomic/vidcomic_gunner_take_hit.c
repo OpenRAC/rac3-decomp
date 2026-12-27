@@ -20,7 +20,7 @@ __asm__(".extern D_001DD71C, 4");
 extern u8 *hero_moby[];
 extern f32 hero_position[];
 extern void enemy_select_aim_target(struct Moby *, s32, s32, s32, f32, f32);
-extern s32 damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern void moby_colour_pulse_update(void *, void *);
 extern void class_sounds_stop(s32, void *);
 extern s32 moby_play_sound(s32, s32, void *);
@@ -37,7 +37,7 @@ extern void moby_set_state(struct Moby *, s32, s32);
    and is knocked back (state 8). */
 void vidcomic_gunner_take_hit(struct Moby *moby) {
     struct VidcomicGunnerVars *pvars;
-    struct VidcomicGunnerTakeRecord *hit;
+    struct MobyHit *hit;
     struct Moby *attacker;
     f32 health;
     vu0_v4 tmp_vec;
@@ -50,14 +50,14 @@ void vidcomic_gunner_take_hit(struct Moby *moby) {
 
     enemy_select_aim_target(moby, -1, 0, 0, vidcomic_gunner_target_range, vidcomic_gunner_target_height);
     pvars = moby->pvar;
-    hit = (struct VidcomicGunnerTakeRecord *)damage_queue_get(moby, 0x10000, 0);
+    hit = damage_queue_get(moby, 0x10000, 0);
     timer_tick(&pvars->timer);
     flash = &pvars->unk_C4[188];
     moby_colour_pulse_update(moby, flash);
     if (hit == 0) {
         return;
     }
-    if (0.0f < hit->unk_2C) {
+    if (0.0f < hit->damage) {
         attacker = hit->attacker;
         if (pvars->timer != 0) {
             if (attacker == 0 || (u8 *)attacker == hero_moby[0]) {
@@ -76,7 +76,7 @@ void vidcomic_gunner_take_hit(struct Moby *moby) {
         class_sounds_stop(0, moby);
         class_sounds_stop(4, moby);
         class_sounds_stop(5, moby);
-        health = pvars->health - hit->unk_2C;
+        health = pvars->health - hit->damage;
         pvars->health = health;
         if (health <= 0.0f) {
             moby_play_sound(3, 0, moby);
@@ -88,7 +88,7 @@ void vidcomic_gunner_take_hit(struct Moby *moby) {
             explosion_spawn(position, 1, 25, 20, 20, 20, 45, 2, 0.57f, 0.0f, 0.0f, 2.0f,
                 1, 1, 1, 0, 1, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
             debris_velocity = &debris_vec;
-            vec_set_length(debris_velocity, &hit->unk_10, 0.0800000057f);
+            vec_set_length(debris_velocity, &hit->momentum, 0.0800000057f);
             moby_debris_throw((s32)moby, 0xFF, (u8 *)debris_velocity, 3, 3, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 1.0f);
             moby_play_sound(1, 0, moby);
             moby_set_state(moby, 0x42, -1);

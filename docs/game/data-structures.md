@@ -22,6 +22,21 @@ Where the layouts of the game's records are. A header says in its top comment wh
 | [`guber.h`](../../include/structs/guber.h) | the network side of mobys, and units |
 | [`include/pvars/`](../../include/pvars) | the private data of each moby class ([pvars.md](pvars.md)) |
 
+## Which function gives which record
+
+| Function | Gives |
+|---|---|
+| `moby_spawn` | `struct Moby` |
+| `damage_queue_get` | `struct MobyHit` |
+| `moby_damage_record` | `struct DamageRecord` |
+| `moby_reaction_vars` | `struct HitReaction` |
+| `moby_get_walker` | `struct WalkerRecord` |
+| `challenge_enemy_record` | `ChallengeEnemyRecord` |
+| `hero_local_get`, `guber_find_player` | `struct MpHero` |
+| `particle_spawn_*` | `struct Particle`. Each spawner makes one type, so only one member of its `data` counts |
+
+Use these instead of a new struct in the file.
+
 ## Globals
 
 `globals_<system>.h` has one struct for each global that several files use, such as

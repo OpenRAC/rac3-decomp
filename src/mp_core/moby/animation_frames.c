@@ -52,50 +52,30 @@ TEXT_PADDING(2);
 LINKER_REMNANT("asm/mp_core/remnants", func_0029C428);
 
 /* localdecomp:start mp_resolve_animation_frames */
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x48];
-    /* 0x48 */ u8 *sequences[1];
-} AnimationModel;
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x24];
-    /* 0x24 */ AnimationModel *model;
-    /* 0x28 */ u8 unk_28[0x18];
-    /* 0x40 */ u8 sourceFrame;
-    /* 0x41 */ u8 targetFrame;
-    /* 0x42 */ u8 sourceSequence;
-    /* 0x43 */ u8 targetSequence;
-    /* 0x44 */ u8 unk_44[0x14];
-    /* 0x58 */ s32 sourceData;
-    /* 0x5C */ s32 targetData;
-    /* 0x60 */ u8 unk_60[0xC];
-    /* 0x6C */ u8 sequenceFlags;
-    /* 0x6D */ u8 unk_6D;
-    /* 0x6E */ u8 cueCount;
-} AnimationState;
 extern u8 mp_scene_scratch[];
 /*
  * Set the moby's source and target frame pointers and copy the source sequence flags and sound
  * count. A source sequence of 0xFF selects a saved blend pose.
  */
-void mp_resolve_animation_frames(AnimationState *moby)
+void mp_resolve_animation_frames(struct Moby *moby)
 {
   u8 *sourceEntry;
   int targetOffset;
-  if (moby->sourceSequence != 0xFF)
+  if (moby->prev_seq != 0xFF)
   {
-    sourceEntry = moby->model->sequences[moby->sourceSequence] + (moby->sourceFrame * 4);
-    moby->sourceData = *((s32 *) (sourceEntry + 0x1C));
-    moby->cueCount = moby->model->sequences[moby->sourceSequence][0x12];
-    moby->sequenceFlags = moby->model->sequences[moby->sourceSequence][0x11];
+    sourceEntry = ((u8 *)moby->pclass->sequences[moby->prev_seq]) + (moby->prev_key * 4);
+    moby->prev_keyframe = (s32) ((struct MobySequence *) sourceEntry)->frames[0];
+    moby->anim_trigger_count = moby->pclass->sequences[moby->prev_seq]->trigger_count;
+    moby->loop_sound = moby->pclass->sequences[moby->prev_seq]->sound;
   }
   else
   {
-    moby->sequenceFlags = moby->sourceSequence;
-    moby->cueCount = 0;
+    moby->loop_sound = moby->prev_seq;
+    moby->anim_trigger_count = 0;
     /* Each saved pose occupies 2048 bytes. */
-    moby->sourceData = (s32) (mp_scene_scratch + (moby->sourceFrame << 11));
+    moby->prev_keyframe = (s32) (mp_scene_scratch + (moby->prev_key << 11));
   }
-  moby->targetData = *((s32 *) ((moby->model->sequences[moby->targetSequence] + (targetOffset = moby->targetFrame * 4)) + 0x1C));
+  moby->cur_keyframe = (s32) ((struct MobySequence *) (((u8 *)moby->pclass->sequences[moby->cur_seq]) + (targetOffset = moby->cur_key * 4)))->frames[0];
 }
 /* localdecomp:end mp_resolve_animation_frames */
 

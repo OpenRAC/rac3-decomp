@@ -122,7 +122,7 @@ extern void tfrag_lights_apply(void *);
 extern void patch_tfrag_gifs(void);
 extern void tie_proc(void);
 extern void patch_tie_gifs(void);
-extern void moby_lights_apply(void *);
+extern void shrub_lights_apply(void *);
 extern void shrub_patch_packet_textures(void);
 extern void patch_moby_gifs(void);
 extern void fog_apply(s32);
@@ -292,7 +292,7 @@ void render_frame_mp(s32 view) {
     }
     packet_wait_flags(8);
     if ((render_part_mask_mp & 8)) {
-        moby_lights_apply(D_L39_002B85A0);
+        shrub_lights_apply(D_L39_002B85A0);
         shrub_patch_packet_textures();
     }
     packet_wait_flags(0x10);

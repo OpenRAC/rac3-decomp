@@ -17,6 +17,7 @@
 #include "structs/gameplay_types.h"
 #include "structs/hero_types.h"
 #include "structs/globals_gameplay.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L01_003589B0 */
 
@@ -112,9 +113,9 @@ extern void rumble_stop(s32, void *);
 extern void draw_callback2_add(void *, void *);
 extern void moby_attach_to_joint(void *, void *, s32, s32);
 extern void gravity_up(void *, void *);
-extern u8 *particle_spawn_smoke(f32, f32, f32, f32, void *, s32, void *, u32, s32);
+extern struct Particle *particle_spawn_smoke(f32, f32, f32, f32, void *, s32, void *, u32, s32);
 extern void particle_spawn_spark(void *, void *, s32, f32, f32);
-extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void particle_spawn_cold_splash(void *, void *, s32, f32, s32, s16, s32);
 extern void whip_rope_draw(struct Moby *);
 
@@ -126,7 +127,7 @@ void whip_rope_hit(struct Moby *moby) {
     s32 i = 1, t, ta, tb, col, n;
     struct WhipRopeVars *pvars = moby->pvar;
     s32 level = weapon_table_l01_00358B00[arcing_shot_weapon_row[0]].level;
-    u8 *particle;
+    struct Particle *particle;
     s32 particle_col;
     u8 **p;
     s32 nin = 19;
@@ -227,22 +228,22 @@ void whip_rope_hit(struct Moby *moby) {
                         }
                     }
                     if (particle != 0) {
-                        particle[2] = particle_type_textures[91][sprite_variant];
+                        particle->texture = particle_type_textures[91][sprite_variant];
                         if (level >= 2) {
-                            particle[3] = rand_below(4) ? 0x48 : 0x44;
+                            particle->blend = rand_below(4) ? 0x48 : 0x44;
                         }
                     }
                     if (!below_top_level) {
                         vec3_lerp(&v10, &whip_link_start_points[j3], &whip_link_end_points_00358B00[j3], rand_range(0.0f, 1.0f));
                         particle = particle_spawn_sprite(&v10, zero_vector, (rand_int(2, 3) * 5 + 2) / 6, 0, (s32)rand_range_signed(2.0f, 3.0f), 0x7F, 0x7F, rand_range(0.4f, 0.7f) * 210000.0f, 6300.0f, 0.0f, 6);
                         if (particle != 0) {
-                            particle[3] = 0x44;
-                            particle[2] = *particle_type_textures[53];
+                            particle->blend = 0x44;
+                            particle->texture = *particle_type_textures[53];
                         }
                         particle = particle_spawn_sprite(&v10, zero_vector, (rand_int(2, 3) * 5 + 2) / 6, 0x7C0030, (s32)rand_range_signed(2.0f, 3.0f), 0x30, 0x30, rand_range(0.4f, 0.7f) * 210000.0f * 1.3f, 12600.0f, 0.0f, 0);
                         if (particle != 0) {
-                            particle[3] = 0x44;
-                            particle[2] = *particle_type_textures[53];
+                            particle->blend = 0x44;
+                            particle->texture = *particle_type_textures[53];
                         }
                     }
                 }
@@ -282,26 +283,26 @@ void whip_rope_hit(struct Moby *moby) {
                         vec3_lerp(&v10, &whip_link_start_points[j3], &whip_link_end_points_00358B00[j3], rand_range(0.0f, 1.0f));
                         particle = particle_spawn_sprite(&v10, zero_vector, (rand_int(6, 12) * 5 + 2) / 6, particle_col, 1, 0x3F, 0, fa * 210000.0f, fb * 210000.0f, 0.0f, 1);
                         if (particle != 0) {
-                            particle[2] = particle_type_textures[104][rand_int(0, 3)];
+                            particle->texture = particle_type_textures[104][rand_int(0, 3)];
                         }
                     } else {
                         vec3_lerp(&v10, &whip_link_start_points[j3], &whip_link_end_points_00358B00[j3], rand_range(0.0f, 1.0f));
                         particle = particle_spawn_sprite(&v10, zero_vector, (rand_int(6, 12) * 5 + 2) / 6, particle_col, 1, 0x3F, 0, fa * 210000.0f, fb * 210000.0f, 0.0f, 1);
                         if (particle != 0) {
-                            particle[2] = particle_type_textures[91][sprite_variant];
+                            particle->texture = particle_type_textures[91][sprite_variant];
                         }
                     }
                     if (!below_top_level) {
                         vec3_lerp(&v10, &whip_link_start_points[j3], &whip_link_end_points_00358B00[j3], rand_range(0.0f, 1.0f));
                         particle = particle_spawn_sprite(&v10, zero_vector, 7, 0, (s32)rand_range_signed(2.0f, 3.0f), 0x7F, 0x7F, rand_range(0.25f, 0.35f) * 210000.0f, 2100.0f, 0.0f, 6);
                         if (particle != 0) {
-                            particle[3] = 0x44;
-                            particle[2] = particle_type_textures[whip_particle_texture_type][whip_particle_texture_entry];
+                            particle->blend = 0x44;
+                            particle->texture = particle_type_textures[whip_particle_texture_type][whip_particle_texture_entry];
                         }
                         particle = particle_spawn_sprite(&v10, zero_vector, 7, 0x7C0030, (s32)rand_range_signed(2.0f, 3.0f), 0x30, 0, rand_range(0.25f, 0.35f) * 210000.0f * 1.1f, 4200.0f, 0.0f, 0);
                         if (particle != 0) {
-                            particle[3] = 0x44;
-                            particle[2] = particle_type_textures[whip_particle_texture_type][whip_particle_texture_entry];
+                            particle->blend = 0x44;
+                            particle->texture = particle_type_textures[whip_particle_texture_type][whip_particle_texture_entry];
                         }
                     }
                     if (tb == 0 && level != 4) {
@@ -313,17 +314,17 @@ void whip_rope_hit(struct Moby *moby) {
                             n = rand_below(5) + 1;
                             particle = particle_spawn_smoke(0.0f, 0.99f, 0.995f, rand_range(0.1f, 0.2f) * 210000.0f, &v10, n, &v0, 0x606060, 2);
                             if (particle != 0) {
-                                particle[2] = particle_type_textures[91][sprite_variant];
+                                particle->texture = particle_type_textures[91][sprite_variant];
                             }
                         } else if (!below_top_level) {
                             n = rand_below(5) + 1;
                             particle = particle_spawn_smoke(0.0f, 0.99f, 0.995f, rand_range(0.1f, 0.2f) * 210000.0f, &v10, n, &v0, 0x606060, 2);
                             if (particle != 0) {
-                                particle[2] = particle_type_textures[91][sprite_variant];
+                                particle->texture = particle_type_textures[91][sprite_variant];
                             }
                         }
                         if (particle != 0) {
-                            particle[3] = rand_below(3) ? 0x48 : 0x44;
+                            particle->blend = rand_below(3) ? 0x48 : 0x44;
                         }
                     }
                     vec_set_length(&v0, &v0, rand_range(0.0025f, 0.01f));

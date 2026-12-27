@@ -29,8 +29,8 @@ void vidcomic_arc_hazard_trail(struct Moby *moby) {
     f32 *history;
 
     if (vidcomic_arc_trail_count > 0) {
-        history = (f32 *)((u8 *)vars + 0x50);
-        segment = (u8 **)((u8 *)vars + 0x90);
+        history = (f32 *)(vars->unk_50);
+        segment = (u8 **)(vars->unk_90);
         do {
             vidcomic_arc_point((struct Moby *)moby, (f32 *)(*segment + 0x10), (f32 *)(*segment + 0xF0), *(f32 *)((u8 *)history + ((i * vidcomic_arc_trail_spacing + vidcomic_arc_trail_spacing) << 2)));
             mat3_from_euler_vu0(*segment + 0xC0, *segment + 0xF0);

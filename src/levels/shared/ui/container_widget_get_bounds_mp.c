@@ -56,6 +56,8 @@ void container_widget_get_bounds_mp(ContainerWidgetBoundsMp *widget, f32 *parent
     ax = (parent_rect[2] - parent_rect[0]) * ax + parent_rect[0];
     ay = widget->y;
     ay = (parent_rect[3] - parent_rect[1]) * ay + parent_rect[1];
+    /* BUG: the sign of the horizontal anchor is wrong, so 1 puts the right edge at the position and 2 the left one. All other
+       widgets, and the vertical direction here, do it the other way round. */
     x = ax - widget->width * ((anchor_x + 1.0f) / divisor_x);
     bounds->v[0] = x;
     y = (ay - widget->height / divisor_y) + anchor_y * widget->height / divisor_y;

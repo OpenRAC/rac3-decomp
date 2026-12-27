@@ -1,6 +1,7 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/enemy.h"
 /*
  * NTSC-U version of `rocket_update_mp` in src/levels/shared/weapons/rocket_spawn_mp.c: PAL's C
  * with NTSC-U names and the 60 Hz limit 0x127 (PAL 0x128).
@@ -242,15 +243,15 @@ void rocket_update_mp_us(struct Moby *m) {
     gravity_up_at_mp(&m->position, &v10, 1);
     track = 1;
     if (tgt != 0) {
-        f32 *hp = moby_damage_record_us(tgt);
+        struct DamageRecord *hp = moby_damage_record_us(tgt);
 
-        if (tgt->state == 0xFE || (tgt->state == 0xFD || (hp != 0 && hp[0] <= 0.0f))) {
+        if (tgt->state == 0xFE || (tgt->state == 0xFD || (hp != 0 && hp->health <= 0.0f))) {
             vars->target = 0;
             tgt = 0;
         } else {
             v20 = tgt->position;
             if (hp != 0) {
-                vec_scale_us((vu0_q *)&v30, (vu0_q *)&tgt->matrix[2], hp[4]);
+                vec_scale_us((vu0_q *)&v30, (vu0_q *)&tgt->matrix[2], hp->aim_height);
                 vec_add_ab(&v20, &v20, &v30);
             }
         }

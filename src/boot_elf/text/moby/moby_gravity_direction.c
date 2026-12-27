@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/moby/moby_gravity_direction.h"
 #include "structs/hero.h"
@@ -23,7 +24,7 @@ extern void gravity_direction(void *);
  
 /* Gets the gravity direction at the position of the moby p. */
 void moby_gravity_direction(void *moby) {
-    gravity_direction((u8 *)moby + 0x10);
+    gravity_direction(&((struct Moby *)moby)->position);
 }
 /* localdecomp:end func_003C5608 */
 
@@ -60,7 +61,7 @@ extern void offset_down_gravity_003C56B0(void *);
  * direction is taken.
  */
 void moby_offset_down_gravity(void *moby) {
-    offset_down_gravity_003C56B0((u8 *)moby + 0x10);
+    offset_down_gravity_003C56B0(&((struct Moby *)moby)->position);
 }
 /* localdecomp:end func_003C56B0 */
 

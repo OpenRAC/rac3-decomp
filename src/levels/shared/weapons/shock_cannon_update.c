@@ -26,6 +26,8 @@
 #include "structs/weapons_types.h"
 #include "structs/globals_network.h"
 #include "structs/gameplay_types.h"
+#include "structs/particle.h"
+#include "structs/enemy.h"
 
 typedef struct {
     u8 pad_0[0x80];
@@ -664,10 +666,10 @@ struct Moby *shock_cannon_ray_test(void *gun, vu0_v4 *start, vu0_v4 *end, vu0_v4
         if (((s32 *)hit_pos)[-2]) {
             damage = ((struct WeaponRow *)weapon_table_l01_003882A0)[shock_cannon_weapon_row[0]].damage;
             dist = vec_distance(hit_pos, start);
-            if (dist < 10.0f) ((f32 *)shot)[7] = damage;
-            else if (dist < 14.0f) ((f32 *)shot)[7] = damage * 0.75f;
-            else if (dist < 20.0f) ((f32 *)shot)[7] = damage * 0.5f;
-            else ((f32 *)shot)[7] = damage * 0.125f;
+            if (dist < 10.0f) ((vu0_v4 *) shot)[1].w = damage;
+            else if (dist < 14.0f) ((vu0_v4 *) shot)[1].w = damage * 0.75f;
+            else if (dist < 20.0f) ((vu0_v4 *) shot)[1].w = damage * 0.5f;
+            else ((vu0_v4 *) shot)[1].w = damage * 0.125f;
             damage_queue(coll_result.moby, shot);
             weapon_shock_mod(coll_result.moby, 39, gun);
             moby = coll_result.moby;
@@ -865,7 +867,7 @@ void shock_cannon_muzzle_burst(void *unused, vu0_q *position) {
             struct ShockCannonMuzzleRecord *p;
             particle->unk_03 = 72;
             particle->unk_0A = 50;
-            p = (u8 *)particle + 0x20;
+            p = particle->unk_20;
             particle->unk_09 = 68;
             p->unk_1C = 4.0f;
             p->unk_04 = 3;
@@ -962,7 +964,7 @@ void shock_cannon_shot_draw(struct Moby *moby) {
     Vars *vars = moby->pvar;
     s32 i, j, life, spin, colour;
     f32 k, core_fade, angle, ribbon_width;
-    u8 *p;
+    struct Particle *p;
 
     pos = vars->pos;
     gravity_direction(&pos, &hit, 1);
@@ -1013,7 +1015,7 @@ void shock_cannon_shot_draw(struct Moby *moby) {
                 spin = rand_int(-2, -4);
                 p = particle_spawn_sprite(&f, &h100, life, 0x707070, spin, 0x40, 0, 63000.004f, 168000.0f, 0.0f, 0);
                 if (p != 0) {
-                    p[2] = particle_type_textures[23][0];
+                    p->texture = particle_type_textures[23][0];
                 }
             }
         }
@@ -1422,7 +1424,7 @@ void shock_cannon_hit_sparks(void *p) {
     f32 angle, speed, tilt, yaw;
     f32 life;
     s32 kind, i;
-    u8 *particle;
+    struct Particle *particle;
 
     vec_sub_ab(&to_camera, &camera_position, origin);
     angle = fast_atan2(to_camera.x, to_camera.y);
@@ -1439,7 +1441,7 @@ void shock_cannon_hit_sparks(void *p) {
         position.z = origin->z + rand_range_signed(0.0f, 0.1f);
         particle = particle_spawn_ember(&position, &velocity, 25, 127, 0x7F7F7F, kind,
             rand_range(0.05f, 0.2f) * life, 500.0f, 1.0f, 0.0f, 2.0f);
-        if (particle) particle[2] = particle_type_textures[0x5B][1];
+        if (particle) particle->texture = particle_type_textures[0x5B][1];
     }
 }
 /* localdecomp:end func_L01_0038A4B8 */
@@ -1484,7 +1486,7 @@ extern Skip2 D_L01_001DDED0_0038A708;
 extern u8 D_L01_002B3C60_0038A708[];
 extern struct WeaponRow weapon_table_l01_0038A708[];
 extern void moby_anim_blend_flags_0038A708(u8 *, s32, s32, s32, s32);
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern struct Moby *gun_aim_target_0038A708(void *, void *, f32, f32, f32, f32, void *, s32, s32, s32, f32, s32, void *, s32, s32, s32);
 extern void nitro_v5_arc_0038A708(void *, void *, void *, s32, f32, f32, f32, f32);
 extern s32 throw_landing_find_0038A708(f32, void *, void *, void *, void *, void *, s32, s32);
@@ -1521,8 +1523,8 @@ void nitro_v5_update(struct Moby *moby)
     target = 0;
     if (hero_0038A708.lockon_target != 0 && ((u8 *)hero_0038A708.lockon_target)[0x20] != 0xFE &&
         ((u8 *)hero_0038A708.lockon_target)[0x20] != 0xFD) {
-        f32 *health = (f32 *)moby_damage_record(hero_0038A708.lockon_target);
-        if (health != 0 && 0.0f < *health)
+        struct DamageRecord *health = moby_damage_record(hero_0038A708.lockon_target);
+        if (health != 0 && 0.0f < health->health)
             target = hero_0038A708.lockon_target;
     }
     can_fire = 1;
@@ -1652,7 +1654,7 @@ void nitro_v5_arc(vu0_v4 *out, vu0_v4 *start, struct Moby *target_moby, struct M
     extern f32 vec_length(void *);
     extern f32 quad_ease_out(f32);
     extern void vec_rotate_by_matrix(void *, void *, void *);
-    extern u8 *moby_damage_record(void *);
+    extern struct DamageRecord *moby_damage_record(void *);
     vu0_v4 flat, temp, down, target_pos, to_target, vertical;
     vu0_v4 from, to, fall, drop;
     vu0_v4 basis[4];
@@ -1789,13 +1791,13 @@ void infector_v5_update(InfectorGunMoby *moby)
     vu0_v4 aim_point;
     s32 can_fire;
     s32 life;
-    u8 *p;
+    struct Particle *p;
 
     moby_point_position(moby, 0, &muzzle);
     if (hero.lockon_target != 0 && ((u8 *)hero.lockon_target)[0x20] != 0xFE &&
         ((u8 *)hero.lockon_target)[0x20] != 0xFD) {
-        f32 *health = (f32 *)moby_damage_record(hero.lockon_target);
-        if (health != 0 && 0.0f < *health)
+        struct DamageRecord *health = moby_damage_record(hero.lockon_target);
+        if (health != 0 && 0.0f < health->health)
             target = hero.lockon_target;
     }
     can_fire = 1;
@@ -1870,8 +1872,8 @@ void infector_v5_update(InfectorGunMoby *moby)
         p = particle_spawn_sprite_0038B280(&trail_pos, zero_vector_0038B280, life, 0x5A182, rand_int(1, 4), 0x30, 0, 52500.0f,
                               157500.0f, 0.00020000000949949026f, 0);
         if (p != 0) {
-            p[3] = rand_below(2) ? 0x48 : 0x44;
-            p[2] = particle_glob_textures[0][0];
+            p->blend = rand_below(2) ? 0x48 : 0x44;
+            p->texture = particle_glob_textures[0][0];
         }
         gravity_up(&hero.pos, &up);
         vec_set_length(&up, &up, rand_range(0.004999999888241291f, 0.014999999664723873f));

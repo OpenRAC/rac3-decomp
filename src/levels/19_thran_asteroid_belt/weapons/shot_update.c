@@ -9,6 +9,7 @@
 #include "vu0.h"
 #include "structs/globals_gameplay.h"
 #include "structs/weapons_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L19_003D26C0 */
 extern void shot_hit_test(struct Moby *, void *);
@@ -66,10 +67,10 @@ extern void vec_set_length(void *, void *, f32);
 extern void vec3_cross(void *, void *, void *);
 extern void rand_direction(void *, f32, f32);
 extern s32 rand_int(s32, s32);
-extern void particle_spawn_moving_ray(void *, void *, s32, f32, f32, f32, f32, s32, s32, s32, s32);
-extern u8 *particle_spawn_sparkle(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 roll_kind,
+extern struct Particle *particle_spawn_moving_ray(void *, void *, s32, f32, f32, f32, f32, s32, s32, s32, s32);
+extern struct Particle *particle_spawn_sparkle(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 roll_kind,
                              s32 spin, void *velocity, f32 unk, s32 delay);
-extern u8 *particle_spawn_burst(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 a3, s32 spin,
+extern struct Particle *particle_spawn_burst(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 a3, s32 spin,
                              void *velocity, s32 t2, s32 t3, s16 arg8, s32 arg9);
 
 /* Spawns a shot (class 0x1DE0) at pos flying along dir, with its muzzle particles. Stores the
@@ -271,8 +272,8 @@ extern f32 rand_range(f32, f32);
 extern void vec_rotate_axis(void *, f32, void *, void *);
 extern void vec_scale(void *, void *, f32);
 extern void dir_from_angles(void *, f32, f32, f32);
-extern struct ImpactBurstSmoke *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
-extern u8 *particle_spawn_glow(void *, void *, s32, s32, f32, f32, s32, s32, s32, s32, s32);
+extern struct Particle *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+extern struct Particle *particle_spawn_glow(void *, void *, s32, s32, f32, f32, s32, s32, s32, s32, s32);
 
 /* Impact effect at a point: sparks thrown within 60 degrees of the direction to the camera,
    puffs of dark smoke and two glows. The glows move the caller's point towards the camera as
@@ -294,9 +295,9 @@ void impact_burst_spawn(void *position, s32 smoke_count, s32 spark_count, s32 fl
     f32 size;
     f32 yaw;
     f32 pitch;
-    struct ImpactBurstSmoke *smoke;
-    struct ImpactBurstSmokeData *smoke_data;
-    u8 *glow;
+    struct Particle *smoke;
+    SmokeData *smoke_data;
+    struct Particle *glow;
 
     *(vu0_q *)&axis = 0;
     axis.z = 1.0f;
@@ -328,14 +329,14 @@ void impact_burst_spawn(void *position, s32 smoke_count, s32 spark_count, s32 fl
             offset.z = point->z + rand_range_signed(0.0f, 0.1f);
             smoke = particle_spawn_smoke(&offset, 0.0f, 1.0f, 1.01f, size, k, &spawn, 0x7F202020, 0);
             if (smoke != 0) {
-                smoke->unk_0A = 0x4B;
-                smoke_data = (u8 *)smoke + 0x20;
-                smoke->unk_03 = 0x44;
-                smoke->unk_09 = 0x44;
-                smoke_data->unk_1C = 4.0f;
-                smoke_data->unk_04 = 3;
-                smoke_data->unk_0A = 0x30;
-                smoke_data->unk_0B = smoke->unk_0A;
+                smoke->timer = 0x4B;
+                smoke_data = &smoke->data.smoke;
+                smoke->blend = 0x44;
+                smoke->draw_range = 0x44;
+                smoke_data->drift.w = 4.0f;
+                smoke_data->state = 3;
+                smoke_data->alpha = 0x30;
+                smoke_data->fade_frames = smoke->timer;
             }
         }
     }
@@ -356,7 +357,7 @@ void impact_burst_spawn(void *position, s32 smoke_count, s32 spark_count, s32 fl
         else
             glow = particle_spawn_glow(&glow_pos, &spawn, thran_impact_colour, thran_impact_glow_end_colour, size, 0.1f, rand_int(0x15, 0x32), 1, 1, -1, one);
         if (glow != 0)
-            glow[2] = thran_particle_texture_table[0x16C / 4][1];
+            glow->texture = thran_particle_texture_table[0x16C / 4][1];
     }
 }
 /* localdecomp:end func_L19_003D2DD8 */

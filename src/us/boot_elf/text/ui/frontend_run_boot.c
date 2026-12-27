@@ -139,7 +139,7 @@ void frontend_run_boot_us(void) {
 
     img = D_U_00227600.texts + 0x400000;
     disc_read_start((s32)img, D_00160C40_00381280.unk_688 + D_00160C40_00381280.unk_64C, D_00160C40_00381280.count);
-    dst = (u8 *)img + 0x200000;
+    dst = img->unk_200000;
     gfx_set_fill_color(0, 0, 0);
     gfx_put_draw_env();
     queue_clear_packet(0);

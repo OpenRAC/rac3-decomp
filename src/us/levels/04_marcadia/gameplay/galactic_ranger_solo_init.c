@@ -79,7 +79,7 @@ typedef struct GalacticRangerSoloVarsLocal {
     s16 unk_30E;
 } GalacticRangerSoloVars;
 
-extern void *moby_spawn_us(s32 a0, s32 a1);
+extern struct Moby *moby_spawn_us(s32 a0, s32 a1);
 extern s32 moby_follow_parent(void *a0, u8 *a1);
 extern void (**class_vtable_get_kind0(s32 a0, s32 a1))(u8 *);
 extern void moby_remove_us(u8 *a0);
@@ -93,7 +93,7 @@ s32 galactic_ranger_solo_init_us(struct Moby *a0) {
     struct GalacticRangerSoloVars *s1 = a0->pvar;
     s16 h34;
     vu0_q position;
-    void *p;
+    struct Moby *p;
     void (**t)(u8 *);
 
     position = *(vu0_q *)&a0->position;

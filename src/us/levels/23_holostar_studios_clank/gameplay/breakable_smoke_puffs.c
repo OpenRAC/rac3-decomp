@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/moby.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_23.h"
 #include "names/us/levels/shared.h"
@@ -31,7 +32,7 @@ void breakable_smoke_puffs_us(void *self, f32 spread, f32 height, f32 base) {
         qzero(&pos);
         vec_jitter_us(&pos.x, spread);
         pos.z = rand_range_us(-height, height) + base;
-        vec_add_ab(&pos, (u8 *)self + 0x10, &pos);
+        vec_add_ab(&pos, &((struct Moby *)self)->position, &pos);
         qzero(&vel);
         vec_jitter_us(&vel.x, 0.00500000035f);
         vel.z += rand_range_us(0.0f, 0.00833333377f);

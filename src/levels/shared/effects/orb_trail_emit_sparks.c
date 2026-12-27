@@ -6,6 +6,7 @@
 #include "structs/moby.h"
 #include "vu0.h"
 #include "structs/effects_types.h"
+#include "structs/particle.h"
 
 
 /* localdecomp:start func_L40_003D9D28 */
@@ -46,7 +47,7 @@ extern u8 particle_texture_table[];
 extern void vec_set_length(void *, void *, f32);
 extern s32 timer_tick_short(void *);
 extern s32 colour_lerp(s32, s32, f32);
-extern u8 *particle_spawn_still_mp(void *, s32, u8, s32, s32, s32, s32, f32, s32);
+extern struct Particle *particle_spawn_still_mp(void *, s32, u8, s32, s32, s32, s32, f32, s32);
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0xF8];
@@ -70,7 +71,7 @@ s32 orb_trail_flares_update(struct Moby *orb, OrbTrailOwner *owner) {
     f32 size;
     s32 color;
     s32 alpha;
-    u8 *sprite;
+    struct Particle *sprite;
 
     vec_sub_ab(&v, &camera_position, &orb->position);
     vec_set_length(&v, &v, -0.3f);
@@ -101,11 +102,11 @@ s32 orb_trail_flares_update(struct Moby *orb, OrbTrailOwner *owner) {
         color = (alpha << 24) | (color & 0xFFFFFF);
         sprite = particle_spawn_still_mp(&v, color, (s32)flares->angle[k], 0x35, 0, 2, 1, size * progress, owner->vt->get(owner));
         if (sprite != 0) {
-            sprite[2] = *tbl->unk_F8;
+            sprite->texture = *tbl->unk_F8;
         }
         sprite = particle_spawn_still_mp(&v, (alpha << 24) | 0xFFFFFF, (s32)flares->angle[k], 0x35, 0, 2, 1, size * (progress * 0.7f), owner->vt->get(owner));
         if (sprite != 0) {
-            sprite[2] = *tbl->unk_F8;
+            sprite->texture = *tbl->unk_F8;
         }
         vec_add_ab(&v, &v, &step);
     }

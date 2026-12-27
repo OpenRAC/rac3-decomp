@@ -55,7 +55,7 @@ s32 camera_arm_sweep_mp_us(struct CameraArmSweepRecord3 *a0) {
     sub = m->unk_60;
     cam = &m->dir;
     dir0 = m->dir;
-    st = (u8 *)m + 0x210;
+    st = m->unk_210;
     pl = mp_game_cameras_us + a0->unk_94 * 0x460;
     dist = 0.0f;
     pos = m->pos;

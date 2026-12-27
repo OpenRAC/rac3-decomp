@@ -123,11 +123,11 @@ typedef struct {
    strips (once), spawns the trap's second half (class 0x1D2D) and resets the trap. */
 void shock_trap_init(struct Moby *moby)
 {
-    extern struct ShockTrapChild *moby_spawn(s32, s32);
+    extern struct Moby *moby_spawn(s32, s32);
     extern void moby_update_bounds(void *);
     extern void shock_trap_reset(struct Moby *);
     struct ShockTrapVars *pvars;
-    struct ShockTrapChild *child;
+    struct Moby *child;
     s32 i;
     if (moby->state == 0) {
         pvars = moby->pvar;
@@ -142,12 +142,12 @@ void shock_trap_init(struct Moby *moby)
         }
         child = moby_spawn(0x1D2D, 0x80);
         if (child) {
-            ShockTrapUpdateModel *model = child->model;
-            child->unk_31 = 1;
+            ShockTrapUpdateModel *model = child->pclass;
+            child->in_view = 1;
             child->draw_dist = moby->draw_dist;
             child->update_dist = moby->update_dist;
             child->light = moby->light;
-            child->unk_2C = model->unk_24 * 1.6f;
+            child->scale = model->unk_24 * 1.6f;
             child->position = moby->position;
             child->rotation = moby->rotation;
             moby_update_bounds(child);

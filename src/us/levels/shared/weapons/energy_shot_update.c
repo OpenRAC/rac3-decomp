@@ -20,15 +20,6 @@ typedef struct {
     /* 0x24 */ f32 damage;
     /* 0x28 */ s32 flags;
 } EnergyShotVars;
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 pos;
-    /* 0x20 */ u8 unk_20;
-    /* 0x21 */ u8 unk_21[0x47];
-    /* 0x68 */ EnergyShotVars *unk_68;
-    /* 0x6C */ u8 unk_6C[0x3E];
-    /* 0xAA */ u16 unk_AA;
-} EnergyShotMoby;
 extern struct CollLineResult coll_line_result_us;
 extern struct LightSlots light_slots_l07_us[];
 extern void explosion_spawn_us(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -49,9 +40,9 @@ extern void energy_shot_trail_us(void *, vu0_v4 *, vu0_v4 *);
 
 /* Update of an energy shot: flies, damaging what it hits, keeps a light on itself, and ends in an
    explosion after a hit or when it leaves the world or gets too old. */
-void energy_shot_update_us(EnergyShotMoby *m) {
-    s32 st = m->unk_20;
-    EnergyShotVars *p = m->unk_68;
+void energy_shot_update_us(struct Moby *m) {
+    s32 st = m->state;
+    EnergyShotVars *p = m->pvar;
     vu0_v4 v90;
     vu0_v4 vA0;
     EnergyShotDamage sB0;
@@ -59,10 +50,10 @@ void energy_shot_update_us(EnergyShotMoby *m) {
     case 0: {
         s32 hit;
         vu0_v4 *pv = &v90;
-        *pv = m->pos;
-        vec_add_ba(&m->pos, &p->vel, &m->pos);
-        if (m->pos.x < 2.0f || 1021.0f < m->pos.x || m->pos.y < 2.0f || 1021.0f < m->pos.y ||
-            m->pos.z < 2.0f || 1021.0f < m->pos.z) {
+        *pv = m->position;
+        vec_add_ba(&m->position, &p->vel, &m->position);
+        if (m->position.x < 2.0f || 1021.0f < m->position.x || m->position.y < 2.0f || 1021.0f < m->position.y ||
+            m->position.z < 2.0f || 1021.0f < m->position.z) {
             if (p->light != -1) light_remove(p->light);
             p->light = -1;
             moby_remove_us(m);
@@ -70,7 +61,7 @@ void energy_shot_update_us(EnergyShotMoby *m) {
         }
         p->counter++;
         moby_list_coll_on();
-        hit = coll_line_us(pv, &m->pos, 0, m, 0);
+        hit = coll_line_us(pv, &m->position, 0, m, 0);
         if (hit) {
             struct Moby *h = coll_line_result_us.moby;
             if (h != 0 && h->oclass == 0x186D && h->state != 2 && h->state != 5) h->state = 4;
@@ -81,14 +72,14 @@ void energy_shot_update_us(EnergyShotMoby *m) {
             if (t->moby == 0 || t->moby != p->unk_1C) {
                 vu0_v4 *tv;
                 tv = &t->position;
-                m->pos = *tv;
-                m->unk_20 = 1;
+                m->position = *tv;
+                m->state = 1;
                 vA0 = p->vel;
                 vec_scale_us(&vA0, &vA0, 2.0f);
                 vA0.w = 5627.925f;
                 damage_info_fill(&sB0, m, p->flags, p->damage, &vA0);
                 sB0.unk_19 = 1;
-                sB0.unk_1A = m->unk_AA;
+                sB0.unk_1A = m->oclass;
                 sB0.unk_18 = 0;
                 if (t->moby != 0) {
                     if (t->moby != p->unk_1C) ball_damage_us(tv, 0, m, &sB0, 4.0f);
@@ -98,10 +89,10 @@ void energy_shot_update_us(EnergyShotMoby *m) {
             }
         }
         if (p->light == -1) {
-            p->light = light_add_floats(&m->pos, 5.0f, 0.0f, 0.45f, 0.2f, 1.0f);
+            p->light = light_add_floats(&m->position, 5.0f, 0.0f, 0.45f, 0.2f, 1.0f);
         } else {
             struct LightSlots *l = &light_slots_l07_us[p->light];
-            *(vu0_v4 *)&l->pos = m->pos;
+            *(vu0_v4 *)&l->pos = m->position;
             l->z = l->z + 1.0f;
             l->w = 5.0f;
             l->red = 0.45f;
@@ -117,7 +108,7 @@ void energy_shot_update_us(EnergyShotMoby *m) {
     }
     case 1:
         vec_set_length_us(&vA0, p, -0.5f);
-        vec_add_ba(&vA0, &m->pos, &vA0);
+        vec_add_ba(&vA0, &m->position, &vA0);
         explosion_spawn_us(&vA0, 0, 15, 12, 12, 12, 12, 1, 1.0f, 0.0f, 0.0f, 0.0f, 1, 1, 1, 1, 0, 1,
                           0x210000, 0, 0xF78E38, 0xF76300, 0xFF7F40, 0xFF2000, 0xFF8F00, 0xFF6430,
                           0x7FFFA060, 0x28FF0000, 0xFF6430, 0);
@@ -126,11 +117,11 @@ void energy_shot_update_us(EnergyShotMoby *m) {
         moby_remove_us(m);
         return;
     }
-    vA0 = m->pos;
+    vA0 = m->position;
     vA0.w = 0.5f;
     if (sphere_frustum_classify_us(&vA0, 96.0f) > 0) {
         func_L01_004026A0_0035D0F0(energy_shot_draw, m);
-        sB0.pos = m->pos;
+        sB0.pos = m->position;
         energy_shot_trail_us(m, &sB0.pos, &v90);
     }
 }

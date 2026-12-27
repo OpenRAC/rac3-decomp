@@ -161,7 +161,7 @@ s32 tyhrranoid_three_eyed_init_us(struct Moby *m) {
     if(m->oclass==0x1BA2) {
         p->unk_364=0x1BA2;moby_class_change(m,0x1BA2,0x16E5);
     } else p->unk_364=0x16E5;
-    for(q=(struct TyhrranoidThreeEyedRecord3 *)moby_array_base_marcadia_us;(u8 *)q<moby_array_end_marcadia_us;q = (struct TyhrranoidThreeEyedRecord3 *)((u8 *)q + 256)) {
+    for(q=(struct TyhrranoidThreeEyedRecord3 *)moby_array_base_marcadia_us;(u8 *)q<moby_array_end_marcadia_us;q = (struct TyhrranoidThreeEyedRecord3 *)(q->unk_100)) {
         if(q->unk_AA==0x1BAF) {
             objects[count]=(u8 *)q;
             q->unk_98=0;

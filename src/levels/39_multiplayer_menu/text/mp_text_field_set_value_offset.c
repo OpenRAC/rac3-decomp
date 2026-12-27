@@ -112,7 +112,7 @@ void mp_text_field_allow_chars(struct MpTextField *self, u8 *chars) {
     if (chars != 0 && *chars != 0) {
         next_char = chars;
         do {
-            (*(void (**)(u8 *, s32))((u8 *)self->vtable + 0xC8))(self, *next_char);
+            self->vtable->allow_char(self, *next_char);
             next_char++;
         } while (chars != 0 && *next_char != 0);
     }
@@ -130,7 +130,7 @@ void mp_text_field_forbid_chars(struct MpTextField *self, u8 *chars) {
     if (chars != 0 && *chars != 0) {
         next_char = chars;
         do {
-            (*(void (**)(u8 *, s32))((u8 *)self->vtable + 0xCC))(self, *next_char);
+            self->vtable->forbid_char(self, *next_char);
             next_char++;
         } while (chars != 0 && *next_char != 0);
     }

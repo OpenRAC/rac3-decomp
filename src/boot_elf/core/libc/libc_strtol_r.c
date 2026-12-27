@@ -12,82 +12,17 @@ extern void *libc_impure_ptr[];
 extern long libc_strtol(s32, s32, s32);
 
 
-typedef struct Bigint {
-    struct Bigint *next;
-    s32 k;
-    s32 maxwds;
-    s32 sign;
-    s32 wds;
-    u32 x[1];
-} Bigint;
 
 /* `get_reent`: returns the global pointer stored at `libc_impure_ptr`.
    Retail reaches `libc_impure_ptr` through lui/%lo, so the global is declared as an
    unsized array (never small data) and read at offset 0. */
 
 
-typedef struct CleanupReent {
-    u8 pad0[0x38];
-    void *cleanup;
-} CleanupReent;
-typedef struct FflushFile {
-    u8 *p;
-    s32 r;
-    s32 w;
-    s16 flags;
-    s16 file;
-    u8 *base;
-    s32 size;
-    s32 lbfsize;
-    void *cookie;
-    void *read;
-    s32 (*write)(void *, u8 *, s32);
-    void *seek;
-    void *close;
-    u8 pad30[0x24];
-    CleanupReent *data;
-} FflushFile;
-
-typedef struct {
-    /* 0x00 */ u8 *p;
-    /* 0x04 */ s32 r;
-    /* 0x08 */ s32 w;
-    /* 0x0C */ s16 flags;
-    /* 0x0E */ s16 file;
-    /* 0x10 */ u8 *base;
-    /* 0x14 */ s32 size;
-    /* 0x18 */ s32 lbfsize;
-    /* 0x1C */ void *cookie;
-    /* 0x20 */ void *read;
-    /* 0x24 */ void *write;
-    /* 0x28 */ void *seek;
-    /* 0x2C */ void *close;
-    /* 0x30 */ u8 pad[0x24];
-    /* 0x54 */ void *data;
-} StdStream;
 
 
-typedef struct MallocChunk {
-    u32 prev_size;
-    u32 size;
-    struct MallocChunk *fd;
-    struct MallocChunk *bk;
-} MallocChunk;
 
 
-typedef struct {
-    u8 *p;
-    s32 r;
-    s32 w;
-    s16 flags;
-    s16 file;
-    u8 *base;
-    s32 size;
-    s32 lbfsize;
-    void *cookie;
-    void *read;
-    s32 (*write)(void *, u8 *, s32);
-} SfvwriteFile;
+
 
 
 typedef char *va_list_11AF48;

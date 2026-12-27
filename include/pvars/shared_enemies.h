@@ -29,12 +29,6 @@ struct EnemyDeath8c4Vars {
     /* 0x2F8 */ s32 unk_2F8;
 };
 
-/* Used by enemy_find_target. */
-struct EnemyFindTargetVars {
-    /* 0x00 */ u8 unk_00[0xc];
-    /* 0x0C */ void *unk_0C;
-};
-
 /* Used by enemy_reset_to_start. */
 struct EnemyResetVars {
     /* 0x000 */ u8 unk_00[0x260];
@@ -231,6 +225,12 @@ struct FlyingEnemyEndFrameVars {
     /* 0x000 */ u8 unk_00[0x110];
     /* 0x110 */ u8 velocity[0x14];
     /* 0x124 */ f32 turn_rate;
+    /* 0x128 */ u8 unk_128[0x118];
+    /* 0x240 */ u8 unk_240[0x90];
+    /* 0x2D0 */ u8 unk_2D0[0x4];
+    /* 0x2D4 */ u8 unk_2D4[0x34];
+    /* 0x308 */ u8 unk_308[0x4];
+    /* 0x30C */ u8 unk_30C[0x10];
 };
 
 /* Used by func_L01_003A6168, func_L01_003A78E8 and n60_update. */
@@ -267,12 +267,6 @@ struct MechaBeamVars {
     /* 0x10 */ vu0_v4 pos;
     /* 0x20 */ vu0_v4 unk_20;
     /* 0x30 */ f32 damage;
-};
-
-/* Used by mecha_tyhrranoid_clear_launcher. */
-struct MechaTyhrranoidClearLauncherVars {
-    /* 0x000 */ u8 unk_00[0x3b8];
-    /* 0x3B8 */ s32 unk_3B8;
 };
 
 /* Used by mecha_tyhrranoid_copy_spawn_settings and mecha_tyhrranoid_upkeep. */
@@ -626,6 +620,9 @@ struct TyhrranoidHoverVars {
     /* 0x1F0 */ vu0_v4 unk_1F0;
     /* 0x200 */ u8 unk_200[4];
     /* 0x204 */ s32 unk_204;
+    /* 0x208 */ u8 unk_208[0x1A8];
+    /* 0x3B0 */ u8 unk_3B0[0x4];
+    /* 0x3B4 */ u8 unk_3B4[0x10];
 };
 
 /* Used by tyhrranoid_missile_trail_draw and tyhrranoid_missile_update. */
@@ -636,6 +633,8 @@ struct TyhrranoidMissileVars {
     /* 0x24 */ s32 unk_24;
     /* 0x28 */ u8 unk_28[8];
     /* 0x30 */ vu0_v4 pts;
+    /* 0x40 */ u8 unk_40[0x10];
+    /* 0x50 */ u8 unk_50[0x10];
 };
 
 /* Used by tyhrranoid_path_or_attack and tyhrranoid_start_attack. */
@@ -932,6 +931,31 @@ struct TyhrranoidThreeEyedStepBackVars {
     /* 0x324 */ f32 unk_324;
     /* 0x328 */ u8 unk_328[0x44];
     /* 0x36C */ f32 yaw;
+};
+
+/* The settings that tyhrranoid_three_eyed_copy_settings reads from the moby that made the Tyhrranoid. */
+struct TyhrranoidSourceVars {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ f32 unk_0C;
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 unk_18;
+    /* 0x1C */ s32 unk_1C;
+    /* 0x20 */ s32 unk_20;
+    /* 0x24 */ s32 unk_24;
+    /* 0x28 */ s32 unk_28;
+    /* 0x2C */ s32 unk_2C;
+    /* 0x30 */ u8 pad_30[0x38];
+    /* 0x68 */ s32 unk_68;
+    /* 0x6C */ u8 pad_6C[0x8];
+    /* 0x74 */ s32 unk_74;
+    /* 0x78 */ s32 unk_78;
+    /* 0x7C */ u8 pad_7C[0x4];
+    /* 0x80 */ u8 unk_80;
+    /* 0x81 */ u8 pad_81[0x7];
+    /* 0x88 */ s32 unk_88;
 };
 
 #endif

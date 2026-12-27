@@ -44,7 +44,7 @@ void walker_frame_steer_us(u8 *a, struct WalkerRecord *o, struct GoalRecord *b, 
     if (!(o->flags & 0x10)) {
         d = func_L01_0044E4B8_0045A480(a, (void *)c, mp);
     }
-    if (o->unk_30 < d) {
+    if (o->turn_limit < d) {
         qzero(&t);
         o->unk_9C |= 2;
     } else {

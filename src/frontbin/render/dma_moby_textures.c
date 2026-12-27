@@ -79,7 +79,7 @@ void shrub_patch_packet_textures(void) {
                 mesh = *(u8 **)(meshes + off);
                 e = mesh + 0x10;
                 entry = (struct ShrubPatchPacketTexturesPacket *)(e + ((DmaMobyTexturesData *)e)->unk_04 * 16 + 0x10);
-                for (k = 0; k < *(s32 *)e; k++, entry = (struct ShrubPatchPacketTexturesPacket *)((u8 *)entry + 0x40)) {
+                for (k = 0; k < *(s32 *)e; k++, entry = (struct ShrubPatchPacketTexturesPacket *)(entry->unk_40)) {
                     addresses = &shrub_texture_addresses[entry->unk_13];
                     if (addresses->unk_00 != 0) entry->unk_30 = (entry->unk_30 & 0xFFFFC000) | addresses->unk_00;
                     if (addresses->unk_02 != 0) entry->unk_20 = (entry->unk_20 & 0xFFFFC000) | addresses->unk_02;

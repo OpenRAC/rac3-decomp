@@ -27,7 +27,7 @@ void mp_draw_shaded_box(long *vertices, s32 *colours) {
     mp_packet_cursor = (s32)tag + 0x10;
     *(vu0_q *)&tag->mp_font_print_tag = *(vu0_q *)mp_shaded_box_tag;
     header = (struct MpPacketCursor *)mp_packet_cursor;
-    packet = (u8 *)header + 0x10;
+    packet = &header->mp_font_print_tag;
     mp_packet_cursor = (s32)packet;
     *(long *)&header->mp_font_print_tag = 0x4C;
     packet->unk_08 = colours[0];

@@ -8,6 +8,7 @@
 #include "structs/mp_hero.h"
 #include "structs/globals_gameplay.h"
 #include "structs/weapons_types.h"
+#include "structs/particle.h"
 
 /* declared by functions of L39_00528D28.c, which this file was cut from */
 extern f32 rand_range_mp(f32, f32);
@@ -18,7 +19,7 @@ extern f32 rand_range_signed_mp(f32, f32);
 extern s32 rand_int_mp(s32, s32);
 extern void vec_set_length(void *, void *, f32);
 extern s32 mp_rand(void);
-extern u8 *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern u8 *trail_ember_texture_mp[];
 typedef struct {
     /* 0x00 */ u8 pad0[0x10];
@@ -40,7 +41,7 @@ void projectile_trail_ember(void *moby, void *arg2) {
     s32 a;
     s32 color;
     s32 cnt;
-    u8 *particle;
+    struct Particle *particle;
 
     speed = rand_range_mp(200.0f, 1000.0f);
     n = (s32)rand_range_signed_mp(1.0f, 3.0f);
@@ -65,30 +66,13 @@ void projectile_trail_ember(void *moby, void *arg2) {
     cnt = rand_int_mp(0x1C, 0x28);
     particle = particle_spawn_ember(point, velocity, (cnt * 5 + 2) / 6, a, color, n, 273000.0f, speed, 1.0f, 0.0f, 0.0f);
     if (particle != 0) {
-        particle[2] = *trail_ember_texture_mp[0];
-        particle[3] = (a == 0x7F) ? 0x48 : 0x44;
+        particle->texture = *trail_ember_texture_mp[0];
+        particle->blend = (a == 0x7F) ? 0x48 : 0x44;
     }
 }
 /* localdecomp:end func_L39_00528EE8 */
 
 /* localdecomp:start func_L39_00529130 */
-typedef struct {
-    /* 0x00 */ u8 pad0[0x10];
-    /* 0x10 */ vu0_q pos;
-    /* 0x20 */ u8 pad20[4];
-    /* 0x24 */ ProjectileTrailEmberView *pclass;
-    /* 0x28 */ u8 pad28[4];
-    /* 0x2C */ f32 scale;
-    /* 0x30 */ u8 pad30;
-    /* 0x31 */ u8 in_view;
-    /* 0x32 */ u8 pad32[0x68 - 0x32];
-    /* 0x68 */ VehicleShotUpdateVars *pvars;
-    /* 0x6C */ u8 pad6C[0xAA - 0x6C];
-    /* 0xAA */ u16 oclass;
-    /* 0xAC */ u8 padAC[0xF4 - 0xAC];
-    /* 0xF4 */ f32 unk_F4;
-    /* 0xF8 */ f32 unk_F8;
-} HomingShotMoby;
 __asm__(".extern D_L39_0024CE1C, 16");
 __asm__(".extern D_L39_0024112C, 16");
 extern struct MpHero *mp_local_player;
@@ -122,7 +106,7 @@ extern s32 timer_tick(void *);
 /* Update of the homing projectile: grows it, eases its speed and turns it toward its target
    point, moves it and tests the path for a hit, exploding on a moby or a flagged surface. It is
    removed on impact, when a coordinate goes negative or when its timer runs out. */
-void homing_l39_projectile_update(HomingShotMoby *moby) {
+void homing_l39_projectile_update(struct Moby *moby) {
     VehicleShotUpdateVars *pvars;
     vu0_q path[2];
     vu0_v4 v;
@@ -138,16 +122,16 @@ void homing_l39_projectile_update(HomingShotMoby *moby) {
     vu0_q *pos;
     f32 k;
 
-    if (moby == 0 || (pvars = moby->pvars) == 0) {
+    if (moby == 0 || (pvars = moby->pvar) == 0) {
         return;
     }
-    moby->scale += (moby->pclass->unk_24 - moby->scale) * 0.0600000024f;
+    moby->scale += (moby->pclass->scale - moby->scale) * 0.0600000024f;
     pvars->length += (1.2f - pvars->length) * 0.120000005f * 1.44f;
     draw_callback_add(vehicle_shot_l18_draw_glow, moby);
-    vec_sub_ba(&v, &pvars->unk_10, &moby->pos);
-    moby->unk_F8 = angle_spring_step(moby->unk_F8, fast_atan2(v.x, v.y),
+    vec_sub_ba(&v, &pvars->unk_10, &moby->position);
+    moby->rotation.z = angle_spring_step(moby->rotation.z, fast_atan2(v.x, v.y),
                                homing_l39_turn_accel, homing_l39_turn_damping, homing_l39_turn_max_speed, &pvars->unk_3C);
-    moby->unk_F4 = angle_spring_step(moby->unk_F4, -fast_atan2(vec_length_xy(&v), v.z),
+    moby->rotation.y = angle_spring_step(moby->rotation.y, -fast_atan2(vec_length_xy(&v), v.z),
                                homing_l39_turn_accel, homing_l39_turn_damping, homing_l39_turn_max_speed, &pvars->unk_40);
     vec_sub_ab(&v, &pvars->unk_10, &pvars->pos);
     if (vec_length(&v) < 6.0f) {
@@ -155,15 +139,15 @@ void homing_l39_projectile_update(HomingShotMoby *moby) {
     } else {
         pvars->unk_44 += 0.120000005f;
     }
-    dir_from_angles(&path[1], pvars->length, moby->unk_F8, -moby->unk_F4);
+    dir_from_angles(&path[1], pvars->length, moby->rotation.z, -moby->rotation.y);
     if (moby->in_view != 0 && (*D_001D5A10_sda < 3 || (frame_count_mp & 1))) {
         projectile_trail_ember(moby, &path[1]);
     }
-    pos = &moby->pos;
-    path[0] = moby->pos;
+    pos = &moby->position;
+    path[0] = *(vu0_q *)&moby->position;
     vec_add_ab(&pvars->pos, &pvars->pos, &path[1]);
-    moby->pos = pvars->pos;
-    if (((f32 *)&moby->pos)[0] < 0.0f || ((f32 *)&moby->pos)[1] < 0.0f || ((f32 *)&moby->pos)[2] < 0.0f) {
+    *(vu0_q *)&moby->position = pvars->pos;
+    if (((vu0_v4 *) &moby->position)->x < 0.0f || ((vu0_v4 *) &moby->position)->y < 0.0f || ((vu0_v4 *) &moby->position)->z < 0.0f) {
         moby_remove(moby);
         return;
     }
@@ -173,8 +157,8 @@ void homing_l39_projectile_update(HomingShotMoby *moby) {
     hit_record.unk_20 = 1;
     hit_record.unk_00 = path[1];
     set_vector_length_xy(&hit_record, &hit_record, 1.0f);
-    ((f32 *)&hit_record.unk_00)[2] = 1.0f;
-    ((f32 *)&hit_record.unk_00)[3] = 5627.9248f;
+    ((vu0_v4 *) &hit_record.unk_00)->z = 1.0f;
+    ((vu0_v4 *) &hit_record.unk_00)->w = 5627.9248f;
     hit_record.unk_18 = 3;
     hit_record.unk_19 = 3;
     hit_record.oclass = moby->oclass;
@@ -191,8 +175,8 @@ void homing_l39_projectile_update(HomingShotMoby *moby) {
         t = coll_result.moby;
         if ((t != 0 && t != pvars->moby && t->oclass != 0x15A5) || coll_result.count > 0) {
             src = &*(vu0_q *)&coll_result.pos;
-            moby->pos = *src;
-            dir_from_angles(&path[1], pvars->length, moby->unk_F8, -moby->unk_F4);
+            *(vu0_q *)&moby->position = *src;
+            dir_from_angles(&path[1], pvars->length, moby->rotation.z, -moby->rotation.y);
             pw = &w;
             vec_reflect((f32 *)pw, (f32 *)&path[1], (f32 *)&*(vu0_q *)&coll_result.normal);
             vec_set_length(pw, pw, 0.0400000028f);

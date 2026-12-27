@@ -289,8 +289,8 @@ void hero_transitions_aquatos_base(void) {
             }
         }
         if (hero.state_timer >= 9) {
-            struct Hero *back_clank = (struct Hero *)hero.item_slots[3].moby2;
-            if ((back_clank != NULL) && (back_clank->unk_10[51] == 1) && (timer_tick(&hero.clank_fidget_delay) != 0) && (D_L27_002F6CC0[3].angles.z < 0.55850536f) && (D_L27_002F6CC0[3].angles.y < 0.34906584f) && (hero.item_slots[3].state == 2)) {
+            struct Moby *back_clank = hero.item_slots[3].moby2;
+            if ((back_clank != NULL) && (back_clank->cur_seq == 1) && (timer_tick(&hero.clank_fidget_delay) != 0) && (D_L27_002F6CC0[3].angles.z < 0.55850536f) && (D_L27_002F6CC0[3].angles.y < 0.34906584f) && (hero.item_slots[3].state == 2)) {
                 hero.clank_fidget_delay = rand_int(0x5C, 0xE1);
                 clank_fidget();
             }

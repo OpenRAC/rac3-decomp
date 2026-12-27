@@ -3,6 +3,7 @@
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 #include "structs/shared_hero_records.h"
+#include "structs/enemy.h"
 
 /*
  * NTSC-U version of `hero_look_at_target_mp` in
@@ -23,7 +24,7 @@ extern void hero_waist_spring_set_gains_mp(struct HeroLookAtRecord *, f32, f32);
 extern u8 *mp_target_mobys_us[];
 __asm__(".extern D_L39_002412AC, 16");
 extern s32 frame_count_mp_us;
-extern u8 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern f32 vec_distance_xy_us(void *, void *);
 extern f32 fast_atan2_us(f32, f32);
 extern f32 angle_sub_us(f32, f32);
@@ -105,11 +106,11 @@ static __inline__ s32 Gt16_0063C840(u8 *q, s16 v) {
 void hero_look_at_target_mp_us(struct HeroLookAtRecord *o) {
     s32 v;
     struct Moby *m;
-    struct HeroLookAtRecord2 *r;
+    struct DamageRecord *r;
     u8 *best;
     s32 i;
     struct Moby *p;
-    struct HeroLookAtTargetRecord *q;
+    struct DamageRecord *q;
     f32 bestPri;
     f32 bestScore;
     f32 d;
@@ -165,7 +166,7 @@ void hero_look_at_target_mp_us(struct HeroLookAtRecord *o) {
                         score = 0.0f;
                     }
                 }
-                pri = (f32)r->priority;
+                pri = (f32)r->unk_29;
                 if (pri > bestPri || score < bestScore) {
                     if (bestPri < pri) {
                         bestPri = pri;
@@ -191,7 +192,7 @@ void hero_look_at_target_mp_us(struct HeroLookAtRecord *o) {
     q = moby_damage_record_us(p);
     if (q != 0) {
         if (v) {
-            pos.z += q->unk_10;
+            pos.z += q->aim_height;
         } else {
             pos.z += (f32)q->unk_2A * 0.125f;
         }

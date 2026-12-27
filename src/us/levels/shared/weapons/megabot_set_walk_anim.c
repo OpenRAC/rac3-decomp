@@ -1,5 +1,6 @@
 #include "common.h"
 #include "names/us/levels/shared.h"
+#include "structs/moby.h"
 
 #include "vu0.h"
 
@@ -10,8 +11,8 @@ extern void megabot_set_body_anim(u8 *, u8 *, s32, s32, s32);
 /* Switches to animation 5, 0x14 or 0x15 if it is not already playing, setting the matching
    walking speed; 0x15 has a negative one (probably walking backwards). Other values do nothing.
    */
-void megabot_set_walk_anim_us(u8 *a0, u8 *a1, s32 st) {
-    if (a0[0x43] == st) {
+void megabot_set_walk_anim_us(struct Moby *a0, u8 *a1, s32 st) {
+    if (a0->cur_seq == st) {
         return;
     }
     switch (st) {

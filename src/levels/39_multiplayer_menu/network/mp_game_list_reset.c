@@ -79,11 +79,12 @@ typedef struct {
     s32 connection;
 } AddFilterLobby;
 typedef struct {
-    u16 messageId;
-    u8 pad2[0x26];
-    s32 field;
-    s32 comparison;
-    s32 value;
+    /* 0x00 */ u16 messageId;
+    /* 0x02 */ u8 unk_02[0x13];
+    /* 0x15 */ u8 unk_15[0x13];
+    /* 0x28 */ s32 field;
+    /* 0x2C */ s32 comparison;
+    /* 0x30 */ s32 value;
 } AddFilterRequest;
 __asm__(".extern D_L39_0024D760, 16");
 extern struct MpLobbyContext *mp_lobby_context;
@@ -111,7 +112,7 @@ s32 mp_game_list_add_filter(AddFilterState *list, s32 field, s32 comparison, s32
 
     lobby = mp_lobby_context;
     request.messageId = mp_browser_message_id[0];
-    mp_strcpy((u8 *)&request + 0x15, lobby->connection);
+    mp_strcpy(request.unk_15, lobby->connection);
     request.field = field;
     request.comparison = comparison;
     request.value = value;
@@ -182,9 +183,10 @@ typedef struct {
     s32 removeStatus;
 } RemoveFilterState;
 typedef struct {
-    u16 messageId;
-    u8 pad2[0x26];
-    s32 field;
+    /* 0x00 */ u16 messageId;
+    /* 0x02 */ u8 unk_02[0x13];
+    /* 0x15 */ u8 unk_15[0x13];
+    /* 0x28 */ s32 field;
 } RemoveFilterRequest;
 __asm__(".extern D_L39_0024D760, 16");
 extern u8 net_forward_game_list_filter_remove_callback[];
@@ -206,7 +208,7 @@ s32 mp_game_list_remove_filter(RemoveFilterState *list, s32 field) {
 
     lobby = mp_lobby_context;
     request.messageId = mp_browser_message_id[0];
-    mp_strcpy((u8 *)&request + 0x15, lobby->connection);
+    mp_strcpy(request.unk_15, lobby->connection);
     request.field = field;
     list->removePending = 1;
     lobby->pending = 1;
@@ -795,9 +797,10 @@ void mp_ignore_receive(struct MpIgnoreReceiveReply *reply) {
 
 /* localdecomp:start func_L39_006D6210 */
 typedef struct {
-    u16 messageId;
-    u8 pad2[0x26];
-    s32 accountId;
+    /* 0x00 */ u16 messageId;
+    /* 0x02 */ u8 unk_02[0x13];
+    /* 0x15 */ u8 unk_15[0x13];
+    /* 0x28 */ s32 accountId;
 } AddRequest;
 __asm__(".extern D_L39_0024D760, 16");
 extern u8 net_forward_ignore_add_callback[];
@@ -824,7 +827,7 @@ s32 mp_ignore_add(AddState *list, s32 accountId) {
     lobby = mp_lobby_context;
     sessionKey = lobby->connection;
     request.messageId = mp_ignore_message_id[0];
-    mp_strcpy((u8 *)&request + 0x15, sessionKey);
+    mp_strcpy(request.unk_15, sessionKey);
     request.accountId = accountId;
     list->addPending = 1;
     lobby->pending = 1;
@@ -904,7 +907,7 @@ s32 mp_ignore_remove(RemoveState *list, s32 accountId) {
     lobby = mp_lobby_context;
     sessionKey = lobby->connection;
     request.messageId = mp_ignore_message_id[0];
-    mp_strcpy((u8 *)&request + 0x15, sessionKey);
+    mp_strcpy(request.unk_15, sessionKey);
     request.accountId = accountId;
     list->removePending = 1;
     lobby->pending = 1;

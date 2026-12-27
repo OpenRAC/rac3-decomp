@@ -33,10 +33,11 @@ s32 mp_clan_request_messages_us(u8 *);
 
 /* localdecomp:start func_L39_006CCE20 */
 typedef struct {
-    u16 unk_00;
-    char _p02[0x28 - 0x02];
-    s32 message_id;
-    char _p2C[0xF4 - 0x2C];
+    /* 0x00 */ u16 unk_00;
+    /* 0x02 */ u8 unk_02[0x13];
+    /* 0x15 */ u8 unk_15[0x13];
+    /* 0x28 */ s32 message_id;
+    /* 0x2C */ char _p2C[0xF4 - 0x2C];
 } EditMessageRequest;
 typedef struct {
     char _p0[0x84];
@@ -69,9 +70,9 @@ s32 mp_clan_edit_message_us(EditMessageState *clan, s32 message_id, void *messag
     g = mp_lobby_context_us;
     name = (void *)g->unk_50;
     loc.unk_00 = mp_clan_message_id_us[0];
-    mp_strcpy_us((u8 *)&loc + 0x15, name);
+    mp_strcpy_us(loc.unk_15, name);
     loc.message_id = message_id;
-    text_to_utf8_n((s32)((u8 *)&loc + 0x2C), (s32)message, 0xC8);
+    text_to_utf8_n((s32)(loc._p2C), (s32)message, 0xC8);
     clan->unk_84 = 1;
     g->unk_01 = 1;
     r = 1;

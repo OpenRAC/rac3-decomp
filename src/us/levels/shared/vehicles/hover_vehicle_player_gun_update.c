@@ -6,6 +6,7 @@
 #include "structs/shared_vehicles_records.h"
 #include "structs/moby.h"
 #include "structs/pad.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L09_003C53D8 */
 #include "vu0.h"
@@ -48,7 +49,7 @@ void hover_vehicle_driver_fire_us(struct Moby *obj) {
     struct HoverVehicleVars *p;
     struct HoverVehicleMotion2 *q;
     u8 *t;
-    f32 *r;
+    struct DamageRecord *r;
     f32 d;
     f32 k;
     f32 f;
@@ -66,7 +67,7 @@ void hover_vehicle_driver_fire_us(struct Moby *obj) {
     if (t != 0) {
         d = vec_distance_us(camera_transform_tyhrranosis_us, t + 0x10) / 150.0f;
         r = moby_damage_record_us(t);
-        k = r ? r[4] : 0.1f;
+        k = r ? r->aim_height : 0.1f;
         vec_scale_us(&end, t + 0xE0, k);
         vec_add_ba(&end, t + 0x10, &end);
         reticle_marker_add(0, obj, 0xFF0FFF0F, &end, 0x26, -1, 4, fabs_asm(0.9f - d * 0.65f), 0.0f, 90.0f,

@@ -5,12 +5,14 @@
 /* localdecomp:start func_L01_003C91E8 */
 typedef struct M_3C91E8 M_3C91E8;
 typedef struct {
-    u8 pad0[0x36];
-    s16 unk_36;
-    u8 pad38[0x94 - 0x38];
-    u8 unk_94;
-    u8 pad95[0x550 - 0x95];
-    M_3C91E8 *child;
+    /* 0x00 */ u8 pad0[0x36];
+    /* 0x36 */ s16 unk_36;
+    /* 0x38 */ u8 pad38[0x94 - 0x38];
+    /* 0x94 */ u8 unk_94;
+    /* 0x95 */ u8 unk_95[0x3B];
+    /* 0xD0 */ u8 unk_D0[0x400];
+    /* 0x4D0 */ u8 unk_4D0[0x80];
+    /* 0x550 */ M_3C91E8 *child;
 } V_3C91E8;
 struct M_3C91E8 {
     u8 pad0[0x10];
@@ -51,7 +53,7 @@ void galactic_ranger_take_damage_us(M_3C91E8 *o) {
             own = l->own;
         }
         if (own == 0 || own->unk_94 == 0) {
-            if (enemy_take_hit_us(o, (u8 *)v + 0xD0, 0, 1, 0) != 0) {
+            if (enemy_take_hit_us(o, v->unk_D0, 0, 1, 0) != 0) {
                 v->unk_36 = 0x5A;
             }
         } else {
@@ -73,7 +75,7 @@ void galactic_ranger_take_damage_us(M_3C91E8 *o) {
                 o->shadow_range = 0x16;
             }
         }
-        joint_layer_drive(o, (u8 *)v + 0x4D0, 0, 0.03f, 0.3f);
+        joint_layer_drive(o, v->unk_4D0, 0, 0.03f, 0.3f);
     }
 }
 /* localdecomp:end func_L01_003C91E8 */

@@ -121,13 +121,13 @@ void mortar_shell_update(DropMissileMobyUs *moby) {
     case 4:
         draw_callback2_add(mortar_shell_draw_marker, moby);
         if (timer_tick(pvars)) {
-            struct Moby *moby_class;
+            struct MobyClass *moby_class;
             u8 *velocity = &pvars->unk_10;
             moby_set_state(moby, 5, -1);
             moby->flags &= ~0x41;
-            moby_class = (struct Moby *)moby->cls;
-            moby->flags |= *(u16 *)&moby_class->anim_time & 0x1000;
-            moby->unk_98 = *(s32 *)&moby_class->position.x;
+            moby_class = (struct MobyClass *)moby->cls;
+            moby->flags |= moby_class->mode_flags & 0x1000;
+            moby->unk_98 = moby_class->collision;
             qzero(velocity);
             pvars->unk_10.z = -pvars->length;
             moby->rot[2] = fast_atan2(pvars->unk_10.x, pvars->unk_10.y);

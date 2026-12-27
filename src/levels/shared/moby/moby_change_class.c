@@ -26,7 +26,7 @@ void moby_change_class(struct Moby *moby, s32 moby_class) {
         moby->class_slot = moby_class_slots_daxx[(s16)moby_class];
         moby->pclass = moby_class_table[moby->class_slot];
         moby->scale = moby->scale * moby->pclass->scale;
-        moby->bounds_frame = 0xFF;
+        moby->bounds_seq = 0xFF;
         moby->collision = moby->pclass->collision;
         moby_anim_cut(moby, 0, 0);
         moby_anim_keys(moby);

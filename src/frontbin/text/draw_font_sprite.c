@@ -547,7 +547,7 @@ void fx_strip_vu1_setup(void) {
     *(s32 *)&packet->unk_D8 = 0;
     *(s32 *)&packet->unk_DC = 0;
     packet->unk_EC = 0;
-    q = (struct FloranaEnemyProjectileVars *)((u8 *)packet + 0xF0);
+    q = (struct FloranaEnemyProjectileVars *)(packet->unk_F0);
     tag = (u8 *)front_dma_cursor;
     *(s32 *)tag |= (((u8 *)q - tag) >> 4) - 1;
     front_dma_cursor = (s32)q;

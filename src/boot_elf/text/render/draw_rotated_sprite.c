@@ -10,6 +10,7 @@
 #include "structs/render_types.h"
 #include "structs/ui_types.h"
 #include "structs/network_types.h"
+#include "structs/gs_packets.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern void fx_screen_rect_textured(s32, s32, s32, s32, s32, s32, s32, s32, long, long);
@@ -127,7 +128,7 @@ void fx_screen_rect_textured(s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 tex_w
 {
   u8 *dma_tag;
   u8 *data_tag;
-  struct FxScreenRectRecord *data;
+  struct TexturedRectPacket *data;
   s32 origin_x;
   s32 origin_y;
   long left;
@@ -139,15 +140,16 @@ void fx_screen_rect_textured(s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 tex_w
   s32 u_right;
   s32 v_top;
   s32 v_bottom;
+  /* KEPT: the fields are written through pointers, plain field writes change the order of the code. */
   origin_x = screen_offset_x_0038B8B0;
   origin_y = screen_offset_y_0038B8B0;
-  *((s32 *) (packet_write_ptr + 0)) = 0x10000007;
+  *(s32 *) &((struct DmaPacketStart *) packet_write_ptr)->tag = 0x10000007;
   u_right = (u + tex_width) << 4;
   right = (((x + w) << 4) + origin_x) - 8;
   top = ((long) (((y << 4) + origin_y) - 8)) << 16;
-  *((s32 *) (packet_write_ptr + 4)) = 0;
-  *((s32 *) (packet_write_ptr + 8)) = 0;
-  *((s32 *) (packet_write_ptr + 0xC)) = 0x50000007;
+  *(s32 *) &((struct DmaPacketStart *) packet_write_ptr)->address = 0;
+  *(s32 *) &((struct DmaPacketStart *) packet_write_ptr)->vif_code_0 = 0;
+  *(s32 *) &((struct DmaPacketStart *) packet_write_ptr)->vif_code_1 = 0x50000007;
   dma_tag = (u8 *) packet_write_ptr;
   depth_bits = 0xFFFFF000000000UL;
   packet_write_ptr = ((s32) dma_tag) + 0x10;
@@ -160,17 +162,17 @@ void fx_screen_rect_textured(s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 tex_w
   data_tag = (u8 *) packet_write_ptr;
   data = data_tag + 0x10;
   packet_write_ptr = (s32) data;
-  *((long *) (data_tag + 0x10)) = tex0;
-  *((long *) (&data->unk_08)) = 0x154;
-  *((long *) (&data->unk_18)) = v_top + u_left;
-  *((long *) (&data->unk_20)) = (left | top) | depth_bits;
-  *((long *) (&data->unk_28)) = v_top + u_right;
-  *((long *) (&data->unk_30)) = (right | top) | depth_bits;
-  *((long *) (&data->unk_38)) = v_bottom + u_left;
-  *((long *) (&data->unk_40)) = (left | bottom) | depth_bits;
-  *((long *) (&data->unk_48)) = v_bottom + u_right;
-  *((long *) (&data->color)) = color;
-  *((long *) (&data->unk_50)) = (right | bottom) | depth_bits;
+  *(long *) &data->tex0 = tex0;
+  *(long *) &data->prim = 0x154;
+  *(long *) &data->uv_top_left = v_top + u_left;
+  *(long *) &data->xyz_top_left = (left | top) | depth_bits;
+  *(long *) &data->uv_top_right = v_top + u_right;
+  *(long *) &data->xyz_top_right = (right | top) | depth_bits;
+  *(long *) &data->uv_bottom_left = v_bottom + u_left;
+  *(long *) &data->xyz_bottom_left = (left | bottom) | depth_bits;
+  *(long *) &data->uv_bottom_right = v_bottom + u_right;
+  *(long *) &data->colour = color;
+  *(long *) &data->xyz_bottom_right = (right | bottom) | depth_bits;
   data->unk_58 = 0;
   packet_write_ptr = packet_write_ptr + 0x60;
 }

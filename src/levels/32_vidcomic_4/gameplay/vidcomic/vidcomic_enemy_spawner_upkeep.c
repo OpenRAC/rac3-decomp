@@ -12,16 +12,12 @@ void moby_set_state(void *, s32, s32);
 
 /* localdecomp:start func_L32_003B7AB0 */
 
-typedef struct {
-    u8 pad0[0x2C];
-    f32 unk_2C;
-} VidcomicSpawnerHit;
 
 extern s32 timer_tick(void *);
 extern void moby_colour_pulse_update(void *, void *);
 extern s32 vidcomic_point_in_view(void *, f32);
 extern void bomb_target_note(void *);
-extern VidcomicSpawnerHit *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern void moby_hit_flash_start_front(void *, void *);
 extern s32 moby_play_sound(s32, s32, void *);
 
@@ -30,7 +26,7 @@ extern s32 moby_play_sound(s32, s32, void *);
    out. */
 void vidcomic_enemy_spawner_upkeep(struct Moby *moby) {
     struct VidcomicEnemySpawnerVars *pvars = moby->pvar;
-    VidcomicSpawnerHit *hit;
+    struct MobyHit *hit;
 
     timer_tick(&pvars->timer);
     moby_colour_pulse_update(moby, &pvars->unk_04[60]);
@@ -40,10 +36,10 @@ void vidcomic_enemy_spawner_upkeep(struct Moby *moby) {
     hit = damage_queue_get(moby, 0x10000, 0);
     if (hit != 0) {
         moby->hit = 0xFF;
-        if (hit->unk_2C > 0.0f && moby->state != 0x42 && pvars->timer == 0) {
+        if (hit->damage > 0.0f && moby->state != 0x42 && pvars->timer == 0) {
             pvars->unk_47 = 0xFF;
             moby_hit_flash_start_front(moby, &pvars->unk_04[60]);
-            pvars->unk_00 -= hit->unk_2C;
+            pvars->unk_00 -= hit->damage;
             pvars->timer = 12;
             if (pvars->unk_00 <= 0.0f) {
                 moby_play_sound(2, 0, moby);

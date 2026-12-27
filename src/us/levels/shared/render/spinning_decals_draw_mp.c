@@ -41,9 +41,9 @@ void spinning_decals_draw_mp_us(u8 *a0, u8 *a1, void *a2, s32 a3, f32 scale) {
         return;
     }
     for (i = 0; i < 2; i++) {
-        len = sqrt_asm(((f32 *)a1)[0] * ((f32 *)a1)[0] + ((f32 *)a1)[2] * ((f32 *)a1)[2]);
-        e1[0] = angle_add_us(-fast_atan2_us(len, ((f32 *)a1)[1]), 1.5707964f);
-        e1[1] = fast_atan2_us(((f32 *)a1)[2], ((f32 *)a1)[0]);
+        len = sqrt_asm(((vu0_v4 *) a1)->x * ((vu0_v4 *) a1)->x + ((vu0_v4 *) a1)->z * ((vu0_v4 *) a1)->z);
+        e1[0] = angle_add_us(-fast_atan2_us(len, ((vu0_v4 *) a1)->y), 1.5707964f);
+        e1[1] = fast_atan2_us(((vu0_v4 *) a1)->z, ((vu0_v4 *) a1)->x);
         e1[2] = 0.0f;
         e1[3] = 0.0f;
         r = (f32)(frame_count_mp_us % 180) * 6.2831855f / 180.0f;

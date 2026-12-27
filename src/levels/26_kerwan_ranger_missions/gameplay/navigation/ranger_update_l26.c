@@ -97,8 +97,10 @@ s32 ranger_init_l26(s32 moby_addr, s32 pvars_addr) {
 
 /* localdecomp:start func_L26_003E5330 */
 typedef struct {
-    char _p0[0x44];
-    u8 damage;
+    /* 0x00 */ char _p0[0x44];
+    /* 0x44 */ u8 damage;
+    /* 0x45 */ u8 unk_45[0x2B];
+    /* 0x70 */ u8 unk_70[0x10];
 } RangerHitVars;
 
 extern s32 enemy_take_hit(void *, void *, s32, s32, s32);
@@ -119,7 +121,7 @@ s32 ranger_handle_hit_l26(void *moby, s32 pvars_addr) {
     vu0_v4 pos;
     s32 reaction;
 
-    reaction = enemy_take_hit(moby, (u8 *)pvars + 0x70, 0, 0, 0);
+    reaction = enemy_take_hit(moby, pvars->unk_70, 0, 0, 0);
     if ((u32)(reaction - 4) < 2) {
         moby_point_position(moby, 0, &pos);
         crate_debris_spawn(moby, 0x3FFF, D_L26_001D6700, 0xFF, 0xB4, 0, 0, 0x23, 3.0f, 6.0f, 3.0f, 6.0f, -1.0f, -1.0f, 1.0f, 1.0f, 0, 3);

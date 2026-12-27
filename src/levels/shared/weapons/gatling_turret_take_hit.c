@@ -23,7 +23,7 @@ typedef struct {
 extern s32 net_local_uid __attribute__((section(".data")));
 extern struct MpMatchSettings *mp_match_settings_l40;
 extern s32 moby_get_guber(void *);
-extern void *damage_queue_get(void *, u32, s32);
+extern struct MobyHit *damage_queue_get(void *, u32, s32);
 extern f32 moby_hit_damage(void *, void *);
 extern s32 moby_owner_guber(void *);
 extern void moby_hit_flash_start_front(void *, void *);
@@ -43,7 +43,7 @@ typedef struct {
 void gatling_turret_take_hit(struct Moby *moby) {
     struct GatlingTurretTakeHitVars *pvar;
     GatlingTurretTakeHitGuber *guber;
-    struct SmallBlastPos *hit;
+    struct MobyHit *hit;
     GatlingShooterGuber *shooter;
     u8 ok;
 
@@ -57,8 +57,8 @@ void gatling_turret_take_hit(struct Moby *moby) {
     }
     hit = damage_queue_get(moby, 0x10000, 0);
     moby_hit_damage(moby, hit);
-    if (hit != 0 && hit->moby != 0 && mp_match_settings_l40->options.unk_06 == 0) {
-        shooter = moby_owner_guber(hit->moby);
+    if (hit != 0 && hit->attacker != 0 && mp_match_settings_l40->options.unk_06 == 0) {
+        shooter = moby_owner_guber(hit->attacker);
         ok = pvar->unk_230 != 0 && pvar->unk_2A0 == 0;
         if (ok) {
             if (shooter != 0) {

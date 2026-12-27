@@ -4,6 +4,7 @@
 #include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_gui_element_call_f32x2.h"
 #include "structs/ui_types.h"
+#include "structs/gui.h"
 
 /* localdecomp:start func_L39_00610CA8 */
 extern CardScreenRecheckGuiManager mp_gui_manager;
@@ -42,13 +43,13 @@ s32 mp_gui_element_call_f32x2(s32 element_id, f32 arg_a, f32 arg_b)
   }
   element = (void *) gui_page_find_element(gui_manager_current_page(pages), element_id);
   is_missing = element == 0;
-  if (is_missing || ((*((s32 (**)(void *, s32)) (((u8 *) (*((void **) (((u8 *) element) + 8)))) + 0x10)))(element, mp_gui_element_type_word_s32x2) == 0))
+  if (is_missing || ((((struct GuiElement *) element)->methods->is_kind)(element, mp_gui_element_type_word_s32x2) == 0))
   {
     element = 0;
   }
   if (element != 0)
   {
-    type_id = (*((s32 (**)(void *)) (((u8 *) (*((void **) (((u8 *) element) + 8)))) + 0xC)))(element);
+    type_id = (((struct GuiElement *) element)->methods->get_kind)(element);
     handler = gui_l01_handlers_find_small_f32x2(&mp_gui_f32x2_handlers, type_id);
     if (handler != 0)
     {

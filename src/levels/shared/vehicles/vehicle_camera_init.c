@@ -11,6 +11,7 @@
 #include "structs/camera_types.h"
 #include "structs/vehicles_types.h"
 #include "structs/globals_gameplay.h"
+#include "structs/enemy.h"
 
 
 /* localdecomp:start func_L09_00407208 */
@@ -30,7 +31,7 @@ extern f32 vec_length(void *);
 extern void vec_scale(void *, void *, f32);
 extern void vec4_transform(void *, void *, void *);
 extern void vec_rotate_by_matrix(void *, void *, void *);
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern s32 coll_line(void *, void *, s32, void *, s32);
 extern void vec_set_length(void *, void *, f32);
 extern s32 coll_sphere_push(void *, s32, u8 *, f32);
@@ -52,7 +53,7 @@ void vehicle_camera_init(struct VehicleCameraRecord *camera) {
     VehicleCameraShared *cam_table;
     struct VehicleCameraOffset *offset;
     struct Moby *target;
-    struct Moby *record;
+    struct DamageRecord *record;
     struct CollResult *hit;
     u8 *target_up;
     u8 *vehicle;
@@ -119,7 +120,7 @@ void vehicle_camera_init(struct VehicleCameraRecord *camera) {
     qzero(&eye);
     record = moby_damage_record(target);
     if (record != 0) {
-        vec_scale(&eye, target_up, record->position.x);
+        vec_scale(&eye, target_up, record->aim_height);
     }
     vec_add_ab(&eye, &eye, &target->position);
     if (coll_line(&eye, &camera->prev_pos, 4, 0, 0) != 0) {

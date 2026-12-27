@@ -7,6 +7,7 @@
 #include "structs/moby.h"
 #include "structs/mylon_records.h"
 #include "vu0.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L22_00343800 */
 extern vu0_v4 guise_talk_camera_points;
@@ -56,7 +57,7 @@ void projectile_l22_impact_burst(vu0_v4 *pos, s32 unused, s32 big) {
             particle->unk_03 = 0x44;
             particle->unk_0A = 0x4B;
             particle->unk_09 = 0x44;
-            particle_data = (u8 *)particle + 0x20;
+            particle_data = particle->unk_20;
             particle_data->unk_1C = 4.0f;
             particle_data->unk_04 = 3;
             particle_data->unk_0A = 0x30;
@@ -90,7 +91,7 @@ void projectile_l22_impact_burst(vu0_v4 *pos, s32 unused, s32 big) {
 extern u8 *coll_hit_moby[];
 extern vu0_v4 coll_hit_point_mylon[];
 extern void projectile_l22_impact_burst(vu0_v4 *, s32, s32);
-extern u8 *moby_damage_record(s32);
+extern struct DamageRecord *moby_damage_record(s32);
 extern void vec_set_length(void *, void *, f32);
 extern f32 vec3_dot(void *, void *);
 extern f32 fast_asin(f32);
@@ -121,7 +122,7 @@ void homing_projectile_update(struct Moby *moby) {
     struct Moby *target;
     struct Moby *hit_moby;
     void *owner;
-    u8 *damage_record;
+    struct DamageRecord *damage_record;
     f32 angle;
     f32 blend;
     f32 sz;
@@ -218,7 +219,7 @@ __asm__(".extern D_L22_001DD0BC, 4");
 struct Moby *homing_projectile_spawn(s32 parent, vu0_q *position, f32 *velocity, s32 damage, s32 color, s32 target, f32 scale, f32 turn_rate) {
     struct Moby *moby = moby_spawn(0xA72, 0x80);
     struct HomingProjectileVars *pvars;
-    struct HomingProjectileSpawnDamageRecord *damage_record;
+    struct DamageRecord *damage_record;
     if (moby != 0) {
         pvars = moby->pvar;
         moby_follow_parent(moby, parent);
@@ -237,7 +238,7 @@ struct Moby *homing_projectile_spawn(s32 parent, vu0_q *position, f32 *velocity,
             damage_record = moby_damage_record(target);
             if (damage_record != 0) {
                 damage_record->unk_1E = damage_record->unk_1E | 0x80;
-                if (damage_record->unk_0B != 0) {
+                if (damage_record->unk_0B[0] != 0) {
                     pvars->target = 0;
                 } else {
                     *(s32 *)&pvars->target = target;

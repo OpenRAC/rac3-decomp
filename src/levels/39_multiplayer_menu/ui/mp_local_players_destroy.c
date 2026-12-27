@@ -6,6 +6,7 @@
 #include "structs/multiplayer_menu_records.h"
 #include "structs/globals_ui.h"
 #include "structs/mp_match.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006AD978 */
 extern u8 mp_local_players_methods[];
@@ -21,34 +22,17 @@ void mp_local_players_destroy(struct MpErrorDialogScreen2 *screen, s32 flags)
 /* localdecomp:end func_L39_006AD978 */
 
 /* localdecomp:start func_L39_006AD9A0 */
-typedef struct LocalPlayersWidget LocalPlayersWidget;
-typedef struct LocalPlayersWidgetMethods {
-    u8 pad0[0x1C];
-    void (*setState)(LocalPlayersWidget *, s32, s32);
-    u8 pad20[4];
-    void (*setText)(LocalPlayersWidget *, s32);
-    u8 pad28[0x18];
-    void (*setFont)(LocalPlayersWidget *, s32);
-    void (*setTextOffset)(LocalPlayersWidget *, s32, f32, f32);
-    void (*setAlignment)(LocalPlayersWidget *, s32, s32);
-    u8 pad4C[0x90];
-    s32 (*setImage)(LocalPlayersWidget *, s32);
-} LocalPlayersWidgetMethods;
-struct LocalPlayersWidget {
-    u8 pad[0x60];
-    LocalPlayersWidgetMethods *methods;
-};
 typedef struct LocalPlayersScreen {
     u8 pad0[0x110];
-    LocalPlayersWidget *firstItem;
-    LocalPlayersWidget *item1;
-    LocalPlayersWidget *item2;
+    struct MpWidget *firstItem;
+    struct MpWidget *item1;
+    struct MpWidget *item2;
     u8 pad11C[4];
-    LocalPlayersWidget *item4;
-    LocalPlayersWidget *item5;
-    LocalPlayersWidget *item6;
-    LocalPlayersWidget *item7;
-    LocalPlayersWidget *grid[4][4];
+    struct MpWidget *item4;
+    struct MpWidget *item5;
+    struct MpWidget *item6;
+    struct MpWidget *item7;
+    struct MpWidget *grid[4][4];
     u8 pad170[0x138];
     s32 padPorts[4];
     s32 playersByPort[8];
@@ -120,10 +104,10 @@ extern void mp_local_players_enable_start(u8 *);
 extern void music_play_random_mp(s32, s32, s32);
 
 /* Format a localized label in the buffer and install it on the widget. */
-static __inline__ void label_006AD9A0(LocalPlayersWidget **slot, char *fmt, s32 id) {
+static __inline__ void label_006AD9A0(struct MpWidget **slot, char *fmt, s32 id) {
     char buffer[0x50];
     mp_sprintf(buffer, fmt, text_get(id));
-    (*slot)->methods->setText(*slot, (s32)buffer);
+    (*slot)->vtable->set_name(*slot, (s32)buffer);
 }
 
 /*
@@ -136,7 +120,7 @@ void mp_local_players_open(LocalPlayersScreen *screen) {
     s32 i;
     s32 j;
     s32 slot;
-    LocalPlayersWidget **column;
+    struct MpWidget **column;
 
     mp_menu_slot_push(0x410000);
     mp_menu_frame_reset(0);
@@ -161,34 +145,34 @@ void mp_local_players_open(LocalPlayersScreen *screen) {
     label_006AD9A0(&screen->item7, D_L39_00248BA8, 0x1632);
 
     for (column = screen->grid[3], j = 0; j < 4; j++, column++) {
-        column[-12]->methods->setState(column[-12], 0, 0);
-        column[-4]->methods->setState(column[-4], 0, 0);
-        column[-8]->methods->setState(column[-8], 0, 0);
-        column[0]->methods->setState(column[0], 0, 0);
-        column[-12]->methods->setAlignment(column[-12], 1, 3);
-        column[0]->methods->setAlignment(column[0], 3, 3);
-        column[-12]->methods->setTextOffset(column[-12], 1, D_001DD460_sda, 0.0f);
-        column[0]->methods->setTextOffset(column[0], 1, D_L39_00248B78[0], 0.0f);
-        column[-12]->methods->setFont(column[-12], 1);
-        column[0]->methods->setFont(column[0], 1);
+        column[-12]->vtable->on_state_change(column[-12], 0, 0);
+        column[-4]->vtable->on_state_change(column[-4], 0, 0);
+        column[-8]->vtable->on_state_change(column[-8], 0, 0);
+        column[0]->vtable->on_state_change(column[0], 0, 0);
+        column[-12]->vtable->set_anchor(column[-12], 1, 3);
+        column[0]->vtable->set_anchor(column[0], 3, 3);
+        column[-12]->vtable->set_shrink_to_fit(column[-12], 1, D_001DD460_sda, 0.0f);
+        column[0]->vtable->set_shrink_to_fit(column[0], 1, D_L39_00248B78[0], 0.0f);
+        column[-12]->vtable->set_font_mode(column[-12], 1);
+        column[0]->vtable->set_font_mode(column[0], 1);
     }
 
-    screen->item4->methods->setImage(screen->item4, mp_match_settings_ptr->level % 10 + 0x25);
-    screen->firstItem->methods->setState(screen->firstItem, 1, 0);
-    screen->item1->methods->setState(screen->item1, 1, 0);
-    screen->item1->methods->setFont(screen->item1, 1);
-    screen->item2->methods->setState(screen->item2, 1, 0);
-    screen->item2->methods->setFont(screen->item2, 1);
-    screen->item5->methods->setAlignment(screen->item5, 1, 3);
-    screen->item5->methods->setState(screen->item5, 1, 0);
-    screen->item5->methods->setFont(screen->item5, 1);
-    screen->item5->methods->setTextOffset(screen->item5, 1, D_001DD460_sda, 0.0f);
-    screen->item6->methods->setState(screen->item6, 1, 0);
-    screen->item6->methods->setFont(screen->item6, 1);
-    screen->item6->methods->setTextOffset(screen->item6, 1, D_L39_00248B74[0], 0.0f);
-    screen->item7->methods->setState(screen->item7, 1, 0);
-    screen->item7->methods->setFont(screen->item7, 1);
-    screen->item7->methods->setTextOffset(screen->item7, 1, D_L39_00248B78[0], 0.0f);
+    screen->item4->vtable->set_image(screen->item4, mp_match_settings_ptr->level % 10 + 0x25);
+    screen->firstItem->vtable->on_state_change(screen->firstItem, 1, 0);
+    screen->item1->vtable->on_state_change(screen->item1, 1, 0);
+    screen->item1->vtable->set_font_mode(screen->item1, 1);
+    screen->item2->vtable->on_state_change(screen->item2, 1, 0);
+    screen->item2->vtable->set_font_mode(screen->item2, 1);
+    screen->item5->vtable->set_anchor(screen->item5, 1, 3);
+    screen->item5->vtable->on_state_change(screen->item5, 1, 0);
+    screen->item5->vtable->set_font_mode(screen->item5, 1);
+    screen->item5->vtable->set_shrink_to_fit(screen->item5, 1, D_001DD460_sda, 0.0f);
+    screen->item6->vtable->on_state_change(screen->item6, 1, 0);
+    screen->item6->vtable->set_font_mode(screen->item6, 1);
+    screen->item6->vtable->set_shrink_to_fit(screen->item6, 1, D_L39_00248B74[0], 0.0f);
+    screen->item7->vtable->on_state_change(screen->item7, 1, 0);
+    screen->item7->vtable->set_font_mode(screen->item7, 1);
+    screen->item7->vtable->set_shrink_to_fit(screen->item7, 1, D_L39_00248B78[0], 0.0f);
 
     {
     LocalPlayersLabelsRef names = {{
@@ -198,7 +182,7 @@ void mp_local_players_open(LocalPlayersScreen *screen) {
         text_get(0x18C7)
     }};
     caption = names.labels[mp_match_settings_ptr->level % 10];
-    screen->item1->methods->setText(screen->item1, caption);
+    screen->item1->vtable->set_name(screen->item1, caption);
     }
 
     caption = text_get(0x1328);
@@ -207,8 +191,8 @@ void mp_local_players_open(LocalPlayersScreen *screen) {
     case 1: caption = text_get(0x10E2); break;
     case 2: caption = text_get(0x1026); break;
     }
-    screen->item2->methods->setText(screen->item2, caption);
-    screen->firstItem->methods->setText(screen->firstItem, text_get(0xF58));
+    screen->item2->vtable->set_name(screen->item2, caption);
+    screen->firstItem->vtable->set_name(screen->firstItem, text_get(0xF58));
     fast_mem_zero(mp_current_game_name, 0x40);
     mp_strncpy(mp_current_game_name, text_get(0xF58), 0x10);
 
@@ -255,21 +239,13 @@ void mp_local_players_close(void *screen) {
 /* localdecomp:end func_L39_006AE208 */
 
 /* localdecomp:start func_L39_006AE238 */
-typedef struct LocalPlayersWidgetMethods8 {
-    u8 pad[0x30];
-    void (*getPosition)(void *, s32 *, f32 *);
-} LocalPlayersWidgetMethods8;
 typedef struct LocalPlayersKindData {
     s32 kind;
     s32 type;
 } LocalPlayersKindData;
-typedef struct LocalPlayersWidget10 {
-    u8 pad[0x60];
-    LocalPlayersWidgetMethods8 *methods;
-} LocalPlayersWidget10;
 typedef struct LocalPlayersScreen11 {
     u8 pad[0x110];
-    LocalPlayersWidget10 *items[4];
+    struct MpWidget *items[4];
     u8 pad120[0x170];
     s32 focus;
 } LocalPlayersScreen11;
@@ -295,7 +271,7 @@ s32 mp_local_players_input(LocalPlayersScreen11 *screen, s32 event) {
     s32 i;
     s32 type;
     s32 arrows;
-    LocalPlayersWidget10 *focus;
+    struct MpWidget *focus;
 
     mp_local_players_enable_start((u8 *)screen);
     mp_local_players_refresh_rows(screen);
@@ -313,7 +289,7 @@ s32 mp_local_players_input(LocalPlayersScreen11 *screen, s32 event) {
     }
     mp_local_players_poll_pads(screen);
     focus = screen->items[screen->focus];
-    focus->methods->getPosition(focus, &x, &y);
+    focus->vtable->get_position(focus, &x, &y);
     first = -1;
     last = -1;
     for (i = 3; i < 4; i++) {

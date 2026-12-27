@@ -24,7 +24,7 @@ extern u8 item_weapon_rows_us[];
 extern struct WeaponRow weapon_table_museum_us[];
 extern u8 hero_position_us[];
 extern void moby_colour_pulse_update_us(void *, void *);
-extern struct SideFighterTakeDamage *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern s32 timer_tick_short_us(void *);
 extern f32 moby_hit_damage_us(void *, void *);
 extern void moby_bangles_break_by_health_us(void *, void *, void *);
@@ -41,7 +41,7 @@ s32 side_fighter_take_hit_us(struct Moby *obj, struct SideFighterTakeRecord *r, 
     struct SideFighterVars *s;
     struct SideFighterTakeHealth *h;
     u8 *t21;
-    struct SideFighterTakeDamage *hit;
+    struct MobyHit *hit;
     f32 dmg;
     f32 base;
     f32 hp;
@@ -67,13 +67,13 @@ s32 side_fighter_take_hit_us(struct Moby *obj, struct SideFighterTakeRecord *r, 
         hit = 0;
     }
     if (hit != 0) {
-        base = hit->raw_amount;
-        if (r->unk_A8 != 0.0f && hit->unk_20 != 0
-            && obj->oclass == ((struct Moby *)hit->unk_20)->oclass) {
-            hit->raw_amount = base * r->unk_A8;
+        base = hit->damage;
+        if (r->unk_A8 != 0.0f && hit->attacker != 0
+            && obj->oclass == hit->attacker->oclass) {
+            hit->damage = base * r->unk_A8;
         }
         if (flag != 0) {
-            hit->raw_amount = hit->raw_amount * r->unk_AC;
+            hit->damage = hit->damage * r->unk_AC;
         }
     }
     dmg = moby_hit_damage_us(obj, hit);
@@ -86,8 +86,8 @@ s32 side_fighter_take_hit_us(struct Moby *obj, struct SideFighterTakeRecord *r, 
         return 0;
     }
     r->unk_70 = -1;
-    if (hit != 0 && hit->unk_20 != 0) {
-        r->unk_70 = ((u8 *)hit->unk_20 - D_L24_001DF51C_00357828) >> 8;
+    if (hit != 0 && hit->attacker != 0) {
+        r->unk_70 = ((u8 *)hit->attacker - D_L24_001DF51C_00357828) >> 8;
     }
     {
         s32 ix = h->unk_17;
@@ -107,8 +107,8 @@ s32 side_fighter_take_hit_us(struct Moby *obj, struct SideFighterTakeRecord *r, 
         lvl = 3;
     } else if ((f32)(s16)h->unk_04 * r->unk_58 <= dmg) {
         lvl = 2;
-    } else if (dmg != 0.0f && r->unk_77 == 0 && hit != 0 && hit->unk_20 != 0
-               && ((struct Moby *)hit->unk_20)->oclass == 0x47) {
+    } else if (dmg != 0.0f && r->unk_77 == 0 && hit != 0 && hit->attacker != 0
+               && hit->attacker->oclass == 0x47) {
         lvl = 2;
     } else if (base != 0.0f) {
         lvl = 1;
@@ -117,9 +117,9 @@ s32 side_fighter_take_hit_us(struct Moby *obj, struct SideFighterTakeRecord *r, 
         lvl = 6;
     }
     if (lvl >= 2 && hit != 0 && h->unk_17 == 9) {
-        f32 f = moby_vec_horizontal_length(obj, &hit->length, 0);
-        vec_sub_ab(&hit->length, &obj->position, hero_position_us);
-        moby_vec_set_horizontal_length(obj, &hit->length, &hit->length, 0, f);
+        f32 f = moby_vec_horizontal_length(obj, &hit->momentum, 0);
+        vec_sub_ab(&hit->momentum, &obj->position, hero_position_us);
+        moby_vec_set_horizontal_length(obj, &hit->momentum, &hit->momentum, 0, f);
     }
     if (lvl == 0) {
         return 0;
@@ -135,8 +135,8 @@ s32 side_fighter_take_hit_us(struct Moby *obj, struct SideFighterTakeRecord *r, 
             return 0;
         }
     }
-    if (hit != 0 && (hit->unk_30 & 1)) {
-        *(vu0_q *)dir = *(vu0_q *)&hit->length;
+    if (hit != 0 && (hit->pushed & 1)) {
+        *(vu0_q *)dir = *(vu0_q *)&hit->momentum;
     } else {
         vec_scale_us(dir, obj->matrix, -1.0f);
         dir[2] = 1.0f;

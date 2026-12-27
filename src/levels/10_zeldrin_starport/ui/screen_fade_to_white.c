@@ -216,7 +216,7 @@ extern void countdown_timer_draw(void);
    terminal prompts and teleports, music and voice lines, and the countdown with its beeps,
    restoring nearby enemies when it starts. When the countdown runs out the screen goes white and
    the hero dies. */
-void starport_countdown_controller_update(StarportMoby *moby) {
+void starport_countdown_controller_update(struct Moby *moby) {
     StarportCountdownVars *pvars = (StarportCountdownVars *)moby->pvar;
     StarportMoby *other;
     s32 voice_line;

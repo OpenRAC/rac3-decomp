@@ -123,7 +123,7 @@ extern f32 flutter_piece_drag;
 __asm__(".extern D_L01_001DC45C, 4");
 extern f32 angle_add(f32, f32);
 extern s32 timer_tick(void *);
-extern s32 fast_subtract_rotations_cf(void *);
+extern s32 timer_tick_byte(void *);
 extern void moby_remove(u8 *);
 
 /* Update of a fluttering piece: moves it with drag and gravity up to a top fall speed, spins it
@@ -150,7 +150,7 @@ void flutter_piece_update(struct Moby *moby) {
         moby_remove((u8 *)moby);
         return;
     }
-    if (pvars->life_frames < 25 && fast_subtract_rotations_cf(&moby->opacity) != 0) {
+    if (pvars->life_frames < 25 && timer_tick_byte(&moby->opacity) != 0) {
         moby_remove((u8 *)moby);
     }
 }

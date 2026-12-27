@@ -10,6 +10,7 @@
 #include "structs/pad.h"
 #include "structs/globals_gameplay.h"
 #include "structs/cuboid.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L11_00350EE0 */
 #include "vu0.h"
@@ -85,8 +86,8 @@ extern void moby_joint_matrix(void *, s32, void *);
 extern void vec_set_length(void *, void *, f32);
 extern void hero_teleport(void *, void *, s32, s32);
 extern struct Moby *redirected_beam_spawn();
-extern u8 *particle_spawn_darkening_smoke(void *, void *, s32, f32);
-extern u8 *particle_spawn_ranged_ember_smoke(void *, void *, s32, s32, f32);
+extern struct Particle *particle_spawn_darkening_smoke(void *, void *, s32, f32);
+extern struct Particle *particle_spawn_ranged_ember_smoke(void *, void *, s32, s32, f32);
 extern void particle_spawn_ash_flake(void *, void *, s32);
 
 typedef struct {
@@ -109,7 +110,7 @@ void obani_laser_beam_draw(struct Moby *emitter)
     s32 color = 0x3F2020FF;
     s32 segment_count = 0;
     struct Moby *hit_moby;
-    u8 *particle;
+    struct Particle *particle;
     vu0_v4 *pp;
     s16 class_id;
 
@@ -175,11 +176,11 @@ sparks:
             hit.z = 0.015000001f;
             particle = particle_spawn_darkening_smoke(pp, &hit, 0x44, 0.1f);
             if (particle != 0) {
-                particle[2] = *particle_texture_lists_obani[0x170 / 4];
+                particle->texture = *particle_texture_lists_obani[0x170 / 4];
             }
             particle = particle_spawn_ranged_ember_smoke(pp, zero_vector, 0x44, 0x2A, 0.3f);
             if (particle != 0) {
-                particle[2] = *particle_texture_lists_obani[0x170 / 4];
+                particle->texture = *particle_texture_lists_obani[0x170 / 4];
             }
             hit = *(vu0_v4 *)zero_vector;
             hit.z = -0.030000001f;

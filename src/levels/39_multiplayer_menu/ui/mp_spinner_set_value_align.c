@@ -12,7 +12,7 @@ typedef void (*Fn_00686768)(void *);
 s32 gui_l01_element_set_alignment(s32, s32, s32);
 
 /*
- * Aligns the value: -1 left, 0 centre, 1 right (assumed). Maps arg1 (-1, 1 or 0, otherwise
+ * Aligns the value: -1 left, 0 centre, 1 right. Maps arg1 (-1, 1 or 0, otherwise
  * unchanged) to the alignment code 1, 2 or 3 and passes it to the value text element
  * (`gui_l01_element_set_alignment`).
  */

@@ -42,7 +42,7 @@ extern s32 enemy_knockback_update(u8 *, void *);
 extern void crate_debris_spawn(void *m, s32 a, void *b, f32 x1, f32 x2, f32 x3, f32 x4, s32 e,
                               f32 x5, f32 x6, s32 f, s32 g, s32 c, s32 d, f32 x0, f32 one,
                               s32 h, s32 k);
-extern void explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
+extern struct Moby *explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                               s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void walker_step(u8 *, void *, f32);
 extern f32 moby_anim_frame_number(u8 *);
@@ -395,7 +395,7 @@ s32 galactic_ranger_solo_prelude(struct Moby *moby) {
             distance = vec_distance_squared(camera_transform_marcadia, &torso->unk_10);
             if (distance < 576.0f) {
                 moby_ground_probe(pvars->torso);
-                ((u8 *)pvars->torso)[0x6F] = 0x16;
+                ((struct Moby *) pvars->torso)->shadow_range = 0x16;
             }
         }
     }
@@ -484,7 +484,7 @@ typedef struct GalacticRangerSoloVarsLocal {
     s16 unk_30E;
 } GalacticRangerSoloVars;
 
-extern void *moby_spawn(s32 a0, s32 a1);
+extern struct Moby *moby_spawn(s32 a0, s32 a1);
 extern s32 moby_follow_parent(void *a0, u8 *a1);
 extern void (**class_vtable_get_kind0(s32 a0, s32 a1))(u8 *);
 extern void moby_remove(void *a0);
@@ -498,7 +498,7 @@ s32 galactic_ranger_solo_init(struct Moby *moby) {
     struct GalacticRangerSoloVars *pvars = moby->pvar;
     s16 health;
     vu0_q position;
-    void *torso;
+    struct Moby *torso;
     void (**handlers)(u8 *);
 
     position = *(vu0_q *)&moby->position;

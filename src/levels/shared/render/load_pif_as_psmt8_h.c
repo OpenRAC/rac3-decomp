@@ -23,11 +23,13 @@ typedef struct {
     s32 th;
 } PifTextureUpload;
 typedef struct {
-    char unk_00[8];
-    s32 w;
-    s32 h;
-    s32 unk_10;
-    s32 psm;
+    /* 0x00 */ char unk_00[8];
+    /* 0x08 */ s32 w;
+    /* 0x0C */ s32 h;
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ s32 psm;
+    /* 0x18 */ u8 unk_18[0x8];
+    /* 0x20 */ u8 unk_20[0x10];
 } PifHeader;
 extern void fill_words(void *, s32, s32);
 extern s32 sce_gs_set_def_load_image(GsLoadImage *, s16, s16, s16, s16, s16, s16, s16);
@@ -49,7 +51,7 @@ void load_pif_as_psmt8_h(char *pif_data, long *out, int tbp, int cbp) {
     s32 palette_block;
 
     fill_words(&texture, 0, sizeof(texture));
-    texture.clut = (char *)pif + 0x20;
+    texture.clut = pif->unk_20;
     if (pif->psm == 0) {
         texture.clutSize = 0x400;
     } else {

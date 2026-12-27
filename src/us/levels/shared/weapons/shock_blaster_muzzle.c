@@ -4,6 +4,7 @@
 #include "structs/shared_weapons_records.h"
 #include "common.h"
 #include "vu0.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L01_0036BB68 */
 #include "vu0.h"
@@ -14,15 +15,15 @@ extern void vec_scale_us(void *, void *, f32);
 extern f32 rand_range_us(f32, f32);
 extern f32 angle_add_us(f32, f32);
 extern f32 rand_range_signed_us(f32, f32);
-extern struct ShockBlasterMuzzleSmoke *particle_spawn_smoke_us(void *, f32, f32, f32, s32, void *, f32, u32, s32);
-extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_smoke_us(void *, f32, f32, f32, s32, void *, f32, u32, s32);
+extern struct Particle *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern void quaternion_from_axis_angle_us(void *, void *, f32);
 extern void quat_rotate_vec_us(void *, void *, void *);
 extern f32 rand_angle_us(void);
 extern void dir_from_angles_us(void *, f32, f32, f32);
 extern s32 colour_swap_channels(u32, s32);
 extern s32 rand_int_us(s32, s32);
-extern u8 *particle_spawn_fire_puff_us(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
+extern struct Particle *particle_spawn_fire_puff_us(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
 
 extern struct Hero hero_us;
 /* Muzzle effects of one Shock Blaster shot: a fan of smoke puffs and embers around the aim
@@ -44,8 +45,8 @@ void shock_blaster_muzzle_us(u8 *self, vu0_v4 *pos) {
     s32 i;
     s32 j;
     s32 n;
-    struct ShockBlasterMuzzleSmoke *e;
-    struct ShockBlasterMuzzleSmokeData *sub;
+    struct Particle *e;
+    SmokeData *sub;
 
     up.w = 1.0f;
     ang = 0.0f;
@@ -69,14 +70,14 @@ void shock_blaster_muzzle_us(u8 *self, vu0_v4 *pos) {
         e = particle_spawn_smoke_us(&p60, 0.0f, 1.0f, 1.01f, n, &hero_us.vel,
                               rand_range_us(0.2f, 0.75f) * 210000.0f, 0x7FFFFFFF, 0);
         if (e != 0) {
-            e->unk_03 = 0x48;
-            e->unk_0A = 60;
-            e->unk_09 = 0x44;
-            sub = (u8 *)e + 0x20;
-            sub->unk_1C = 5.0f;
-            sub->unk_04 = 3;
-            sub->unk_0A = 0x30;
-            sub->unk_0B = e->unk_0A;
+            e->blend = 0x48;
+            e->timer = 60;
+            e->draw_range = 0x44;
+            sub = &e->data.smoke;
+            sub->drift.w = 5.0f;
+            sub->state = 3;
+            sub->alpha = 0x30;
+            sub->fade_frames = e->timer;
         }
         p60.x = center.x + rand_range_signed_us(0.0f, 0.6f);
         p60.y = center.y + rand_range_signed_us(0.0f, 0.6f);

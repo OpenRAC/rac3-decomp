@@ -8,6 +8,7 @@
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/vidcomic_5_records.h"
+#include "structs/particle.h"
 
 /* declared by functions of L35_003A29A8.c, which this file was cut from */
 extern struct Hero hero;
@@ -53,7 +54,7 @@ extern void particle_emitter_update(void *, void *);
 extern void rand_direction(void *, f32, f32);
 extern s32 rand_int(s32, s32);
 extern s32 rand_below(s32);
-extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 timer_tick(void *);
 extern s32 colour_lerp(s32, s32, f32);
 extern void moby_set_colour_packed(void *, s32);
@@ -68,7 +69,7 @@ void vidcomic_breakable_block_update(struct Moby *moby) {
     vu0_v4 movement;
     vu0_v4 spark_pos;
     vu0_v4 spark_velocity;
-    u8 *particle;
+    struct Particle *particle;
     s32 i;
     f32 fraction;
     struct Hero *ratchet;
@@ -121,8 +122,8 @@ void vidcomic_breakable_block_update(struct Moby *moby) {
             vec_add_ab(&spark_pos, &spark_pos, &moby->position);
             particle = particle_spawn_spinning_sprite(&spark_pos, &spark_velocity, 0x19, rand_int(-3, 3), 0x7FFFF38F, 0x10FFF38F, 63000.004f, 42000.0f, 20.0f, 0);
             if (particle != 0) {
-                particle[2] = rand_below(3) != 0 ? (((u8 *)textures->unk_1FC))[rand_int(1, 3)] : *(u8 *)textures->unk_D4;
-                particle[3] = rand_below(2) != 0 ? 0x44 : 0x48;
+                particle->texture = rand_below(3) != 0 ? (((u8 *)textures->unk_1FC))[rand_int(1, 3)] : *(u8 *)textures->unk_D4;
+                particle->blend = rand_below(2) != 0 ? 0x44 : 0x48;
             }
         }
         if (pvars->unk_98 == 0 && pvars->unk_B0 < vidcomic_block_break_frames - vidcomic_block_chain_delay_frames) {

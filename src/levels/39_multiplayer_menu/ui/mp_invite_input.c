@@ -26,10 +26,6 @@ extern void mp_invite_find_player(void *);
 extern s32 mp_menu_input(void *, s32);
 void mp_menu_highlight_move(void *, s32, s32, s32, f32, f32);
 
-typedef struct InviteWidgetMethods {
-    u8 pad[0x30];
-    void (*getPosition)(void *, f32 *, f32 *);
-} InviteWidgetMethods;
 
 /*
  * Check for removal from the game and refresh the three lists before routing Cross to the selected
@@ -92,7 +88,7 @@ s32 mp_invite_input(struct MpTitledListScreen *screen, s32 event)
     }
     items = (u8 **)(&screen->unk_64[172]);
     item = (struct MpWidget *)*(u8 **)((u8 *)items + (selection << 2));
-    (*(InviteWidgetMethods **)&item->vtable)->getPosition(item, &position[0], &position[1]);
+    (*(struct MpWidgetMethods **)&item->vtable)->get_position(item, &position[0], &position[1]);
     first = -1;
     last = -1;
     for (j = 0; j < 5; j++) {

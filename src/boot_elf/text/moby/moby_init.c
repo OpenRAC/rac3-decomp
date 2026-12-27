@@ -32,84 +32,80 @@ extern void vec_scale(f32 *, void *, f32);
 extern void fill_words();
 
 /* localdecomp:start func_003C2990 */
-typedef struct {
-    u8 unk_00[0x21]; u8 unk_21; u8 unk_22; u8 unk_23; struct MobyClassDefs *unk_24; u8 unk_28[4]; f32 unk_2C; u8 unk_30[4]; u16 unk_34; s16 unk_36; long unk_38; u8 unk_40[8]; f32 unk_48; f32 unk_4C; u8 unk_50[0x11]; u8 unk_61; u8 unk_62; u8 unk_63; s32 unk_64; u8 unk_68[4]; u8 unk_6C; u8 unk_6D; u8 unk_6E; u8 unk_6F; s32 unk_70; s32 unk_74; s32 unk_78; u8 unk_7C[2]; u8 unk_7E; u8 unk_7F[0x19]; s32 unk_98; u8 unk_9C[8]; u8 unk_A4; u8 unk_A5; u8 unk_A6; u8 unk_A7; u8 unk_A8; u8 unk_A9; s16 oclass; s32 unk_AC; u8 unk_B0[0xD]; u8 unk_BD;
-} MobyInstance;
 extern u8 moby_class_slots[];
 extern s16 moby_class_ids[];
 extern s32 moby_unloaded_class_update_funcs[];
 extern s32 moby_class_update_funcs[];
-extern struct MobyClassDefs *moby_class_defs[];
+extern struct MobyClass *moby_class_defs[];
 
 /* Clears a moby and initializes it as class id: default opacity, tint, scale and light values,
    plus the class's update function, model data, animation and collision. A class that is not
    loaded gets only its update function and is flagged as such. */
-void moby_init(struct Moby *moby_ptr, s32 oclass)
+void moby_init(struct Moby *moby, s32 oclass)
 {
-    MobyInstance *moby = (MobyInstance *)moby_ptr;
     u8 class_slot;
     s32 w;
     fill_words(moby, 0, 0x100);
     class_slot = moby_class_slots[oclass];
-    moby->unk_23 = 128;
-    moby->unk_22 = class_slot;
-    moby->unk_A8 = 255;
-    moby->unk_21 = 255;
-    moby->unk_61 = 255;
-    moby->unk_62 = 255;
+    moby->opacity = 128;
+    moby->class_slot = class_slot;
+    moby->hit = 255;
+    moby->group = 255;
+    moby->bounds_seq = 255;
+    moby->lod_dist = 255;
     w = (((s32)moby - (s32)moby_table_start) >> 8) << 16;
-    moby->unk_38 = 0x0040404000000000L;
-    moby->unk_36 = 0x7F80;
+    moby->light = 0x0040404000000000L;
+    moby->occlusion = 0x7F80;
     moby->oclass = oclass;
-    moby->unk_6E = 0;
-    moby->unk_6C = 255;
-    moby->unk_A4 = 127;
-    moby->unk_A6 = 128;
-    moby->unk_6D = 255;
-    moby->unk_A5 = 127;
-    moby->unk_AC = w;
-    moby->unk_A7 = 128;
-    if (moby_class_ids[moby->unk_22] != oclass) {
-        moby->unk_34 |= 5;
-        moby->unk_24 = 0;
-        moby->unk_98 = 0;
-        moby->unk_64 = moby_unloaded_class_update_funcs[moby->unk_22];
-        if (!moby->unk_64) moby->unk_34 |= 2;
+    moby->anim_trigger_count = 0;
+    moby->loop_sound = 255;
+    moby->grid_bounds[0] = 127;
+    moby->grid_bounds[2] = 128;
+    moby->sound_slot = 255;
+    moby->grid_bounds[1] = 127;
+    moby->pose_key = w;
+    moby->grid_bounds[3] = 128;
+    if (moby_class_ids[moby->class_slot] != oclass) {
+        moby->mode_flags |= 5;
+        moby->pclass = 0;
+        moby->collision = 0;
+        moby->update = moby_unloaded_class_update_funcs[moby->class_slot];
+        if (!(s32)moby->update) moby->mode_flags |= 2;
     } else {
-        moby->unk_64 = moby_class_update_funcs[moby->unk_22];
-        if (!moby->unk_64) moby->unk_34 |= 2;
-        moby->unk_24 = moby_class_defs[moby->unk_22];
-        moby->unk_62 = moby->unk_24->unk_0E;
-        moby->unk_34 |= moby->unk_24->unk_44;
-        moby->unk_98 = moby->unk_24->unk_10;
-        moby->unk_2C = moby->unk_24->unk_24;
-        moby->unk_48 = 1.0f;
-        moby->unk_4C = 1.0f;
-        if (moby->unk_24->unk_40) {
-            moby->unk_34 |= 0x10;
-            moby->unk_78 = moby->unk_24->unk_40;
+        moby->update = moby_class_update_funcs[moby->class_slot];
+        if (!(s32)moby->update) moby->mode_flags |= 2;
+        moby->pclass = moby_class_defs[moby->class_slot];
+        moby->lod_dist = moby->pclass->lod_dist;
+        moby->mode_flags |= moby->pclass->mode_flags;
+        moby->collision = moby->pclass->collision;
+        moby->scale = moby->pclass->scale;
+        moby->anim_speed = 1.0f;
+        moby->anim_step = 1.0f;
+        if (moby->pclass->glow_color) {
+            moby->mode_flags |= 0x10;
+            moby->glow_color = moby->pclass->glow_color;
         }
-        if (moby->unk_24->unk_0F) {
-            moby->unk_6F = 24;
-            moby->unk_34 |= 0x400;
-            moby->unk_70 = 0;
-            moby->unk_74 = 0;
-            moby->unk_BD = 0;
+        if (moby->pclass->shadow_qw) {
+            moby->shadow_range = 24;
+            moby->mode_flags |= 0x400;
+            *(s32 *)&moby->ground_offset = 0;
+            *(s32 *)&moby->shadow_depth = 0;
+            moby->shadow_dir = 0;
         }
-        if (moby->unk_24->unk_06) moby->unk_63 = 24;
-        if (moby->unk_24->unk_48) {
+        if (moby->pclass->metal_count) moby->metal_dist = 24;
+        if (((void *)moby->pclass->sequences[0])) {
             moby_anim_keys(moby);
-            if (((MobyAnimSeqHead *)moby->unk_24->unk_48)->unk_10 >= 2) moby->unk_34 &= ~2;
-            if (moby->unk_24->unk_0C == 1) {
-                if (((MobyAnimSeqHead *)moby->unk_24->unk_48)->unk_10 < 2) {
-                    moby->unk_48 = 0.0f;
-                    if (((MobyAnimSeqHead *)moby->unk_24->unk_48)->unk_11 < 0) moby->unk_34 |= 0x40;
-                } else if (!moby->unk_64) {
-                    moby->unk_48 = 0.8333333f;
+            if (((MobyAnimSeqHead *)((void *)moby->pclass->sequences[0]))->unk_10 >= 2) moby->mode_flags &= ~2;
+            if (moby->pclass->seq_count == 1) {
+                if (((MobyAnimSeqHead *)((void *)moby->pclass->sequences[0]))->unk_10 < 2) {
+                    moby->anim_speed = 0.0f;
+                    if (((MobyAnimSeqHead *)((void *)moby->pclass->sequences[0]))->unk_11 < 0) moby->mode_flags |= 0x40;
+                } else if (!(s32)moby->update) {
+                    moby->anim_speed = 0.8333333f;
                 }
             }
         }
-        moby->unk_7E |= moby->unk_24->unk_47;
+        moby->armor_tint |= moby->pclass->armor_tint;
     }
 }
 /* localdecomp:end func_003C2990 */
@@ -181,24 +177,24 @@ u32 moby_pvar_table_init(s32 count, s32 base) {
 extern u8 level_toc_buffer[];
 /* Points the moby's previous and current keyframe pointers at the frames chosen by its sequence
    and keyframe numbers. Previous sequence 0xFF means it blends from a saved pose slot instead. */
-void moby_anim_keys(MobyKeyframeState *moby)
+void moby_anim_keys(struct Moby *moby)
 {
   u8 *frame_slot;
   int key_offset;
-  if (moby->unk_42 != 0xFF)
+  if (moby->prev_seq != 0xFF)
   {
-    frame_slot = moby->unk_24->tbl[moby->unk_42] + (moby->unk_40 * 4);
-    moby->unk_58 = *((s32 *) (frame_slot + 0x1C));
-    moby->unk_6E = moby->unk_24->tbl[moby->unk_42][0x12];
-    moby->unk_6C = moby->unk_24->tbl[moby->unk_42][0x11];
+    frame_slot = ((u8 *)moby->pclass->sequences[moby->prev_seq]) + (moby->prev_key * 4);
+    moby->prev_keyframe = (s32) ((struct MobySequence *) frame_slot)->frames[0];
+    moby->anim_trigger_count = moby->pclass->sequences[moby->prev_seq]->trigger_count;
+    moby->loop_sound = moby->pclass->sequences[moby->prev_seq]->sound;
   }
   else
   {
-    moby->unk_6C = moby->unk_42;
-    moby->unk_6E = 0;
-    moby->unk_58 = (s32) (level_toc_buffer + (moby->unk_40 << 11));
+    moby->loop_sound = moby->prev_seq;
+    moby->anim_trigger_count = 0;
+    moby->prev_keyframe = (s32) (level_toc_buffer + (moby->prev_key << 11));
   }
-  moby->unk_5C = *((s32 *) ((moby->unk_24->tbl[moby->unk_43] + (key_offset = moby->unk_41 * 4)) + 0x1C));
+  moby->cur_keyframe = (s32) ((struct MobySequence *) (((u8 *)moby->pclass->sequences[moby->cur_seq]) + (key_offset = moby->cur_key * 4)))->frames[0];
 }
 /* localdecomp:end func_003C2D68 */
 
@@ -209,23 +205,23 @@ extern s32 moby_play_sound();
 /* Keeps the moby's looping sound in step with it: drops the sound slot if it was taken over,
    stops it when the sound id changes or the moby's flags forbid it, and starts it when none is
    playing. */
-void moby_update_sound(MobyLoopSound *moby) {
+void moby_update_sound(struct Moby *moby) {
     struct MobyUpdateSoundSlot *slot;
-    if (moby->unk_6D != 0xFF) {
-        slot = sound_slots_base + moby->unk_6D * 128;
+    if (moby->sound_slot != 0xFF) {
+        slot = sound_slots_base + moby->sound_slot * 128;
         if (slot->unk_DC != moby) {
-            moby->unk_6D = 0xFF;
+            moby->sound_slot = 0xFF;
             return;
         }
-        if (slot->unk_CA != moby->unk_6C || (moby->unk_34 & 0x40) || (moby->unk_7C & 0x8000)) {
-            sound_stop(moby->unk_6D);
-            moby->unk_6D = 0xFF;
+        if (slot->unk_CA != moby->loop_sound || (moby->mode_flags & 0x40) || (moby->bangles & 0x8000)) {
+            sound_stop(moby->sound_slot);
+            moby->sound_slot = 0xFF;
         }
     } else {
-        if (moby->unk_6C == 0xFF) return;
-        if (moby->unk_34 & 0x40) return;
-        if (*(unsigned long *)&moby->unk_6E[10] & 0x4800000000000UL) return;
-        moby->unk_6D = moby_play_sound(moby->unk_6C, 4, moby);
+        if (moby->loop_sound == 0xFF) return;
+        if (moby->mode_flags & 0x40) return;
+        if (*(unsigned long *)&moby->glow_color & 0x4800000000000UL) return;
+        moby->sound_slot = moby_play_sound(moby->loop_sound, 4, moby);
     }
 }
 /* localdecomp:end func_003C2E28 */
@@ -288,13 +284,13 @@ extern void fill_words(void *, s32, s32);
  * Unlinks a joint layer from the moby's list and clears its 0x40 bytes. Does nothing for a null
  * layer.
  */
-void moby_remove_joint_layer(MobyJointLayerList *moby, MobyJointLayer *layer) {
+void moby_remove_joint_layer(struct Moby *moby, MobyJointLayer *layer) {
     MobyJointLayer *prev;
     MobyJointLayer *head;
     if (layer != 0) {
-        head = moby->head;
+        head = moby->first_joint_layer;
         if (head == layer) {
-            moby->head = layer->next;
+            moby->first_joint_layer = layer->next;
         } else if (head != 0) {
             prev = head;
             while (prev->next != 0 && prev->next != layer) {
@@ -366,15 +362,15 @@ extern void moby_anim_advance();
    stepped. */
 void anim_pose_slots_update(void) {
     s32 i = 0;
-    S_BDa *moby;
+    struct Moby *moby;
     do {
         moby = anim_pose_slot_owners_003C3178[i];
         if (moby != 0) {
-            if (moby->unk_20 & 0x80) { anim_pose_slot_owners_003C3178[i] = 0; goto z; }
-            if (moby->unk_42 != 0xFF) { anim_pose_slot_owners_003C3178[i] = 0; goto z; }
-            if (moby->unk_31 == 0 && anim_pose_slot_ages_003C3178[i] >= 20) {
-                if (moby->unk_24->arr[moby->arr_index]->unk_13 == moby->unk_42) {
-                    moby->unk_44 = 1.0f - moby->unk_4C;
+            if (moby->state & 0x80) { anim_pose_slot_owners_003C3178[i] = 0; goto z; }
+            if (moby->prev_seq != 0xFF) { anim_pose_slot_owners_003C3178[i] = 0; goto z; }
+            if (moby->in_view == 0 && anim_pose_slot_ages_003C3178[i] >= 20) {
+                if (moby->pclass->sequences[moby->cur_seq]->format == moby->prev_seq) {
+                    moby->anim_time = 1.0f - moby->anim_step;
                     moby_anim_advance(anim_pose_slot_owners_003C3178[i]);
                 }
             } else {

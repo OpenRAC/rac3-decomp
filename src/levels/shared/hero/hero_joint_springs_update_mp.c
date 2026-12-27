@@ -23,17 +23,18 @@ void hero_joint_springs_update_mp(struct MpHero *hero) {
 #include "vu0.h"
 
 typedef struct JointSpringResetCursor {
-    u8 pad0[0x760];
-    u8 unk_760;
-    u8 unk_761;
-    u8 pad762[0x7A0 - 0x762];
-    vu0_q unk_7A0;
-    u8 pad7B0[0x10];
-    vu0_q unk_7C0;
-    u8 pad7D0[0x802 - 0x7D0];
-    s16 unk_802;
-    u8 pad804[0x80C - 0x804];
-    f32 unk_80C;
+    /* 0x00 */ u8 unk_00[0xB0];
+    /* 0xB0 */ u8 unk_B0[0x6B0];
+    /* 0x760 */ u8 unk_760;
+    /* 0x761 */ u8 unk_761;
+    /* 0x762 */ u8 pad762[0x7A0 - 0x762];
+    /* 0x7A0 */ vu0_q unk_7A0;
+    /* 0x7B0 */ u8 pad7B0[0x10];
+    /* 0x7C0 */ vu0_q unk_7C0;
+    /* 0x7D0 */ u8 pad7D0[0x802 - 0x7D0];
+    /* 0x802 */ s16 unk_802;
+    /* 0x804 */ u8 pad804[0x80C - 0x804];
+    /* 0x80C */ f32 unk_80C;
 } JointSpringResetCursor;
 
 
@@ -60,7 +61,7 @@ void hero_joint_springs_reset_mp(struct MpHero *hero) {
             qzero(&spring->unk_7A0);
             qzero(&spring->unk_7C0);
             spring->unk_80C = 1.0f;
-            spring = (JointSpringResetCursor *)((u8 *)spring + 0xB0);
+            spring = (JointSpringResetCursor *)(spring->unk_B0);
             manip += 0xB0;
         } while ((s32)spring < (s32)end);
         hero->unk_24A2 = 1;

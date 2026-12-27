@@ -124,7 +124,7 @@ void font_draw_string(f32 x, f32 y, f32 scale_x, f32 scale_y, unsigned long colo
     /* Leave room for the headers; they are filled in once the number of sprites is known. */
     packet = front_dma_cursor_0038E7E8;
     sprites = 0;
-    front_dma_cursor = (u8 *)packet + 0x20;
+    front_dma_cursor = packet->unk_20;
     for (i = 0; more && i != len; i++) {
         if (str[i] == 0) {
             more = 0;
@@ -339,7 +339,7 @@ void font_draw_string_gradient(unsigned long *colors, u8 *str, s32 len, s32 alig
     }
     packet = front_dma_cursor_0038F078;
     sprites = 0;
-    front_dma_cursor = (u8 *)packet + 0x20;
+    front_dma_cursor = packet->unk_20;
     for (i = 0; more && i != len; i++) {
 
         if (str[i] == 0) {

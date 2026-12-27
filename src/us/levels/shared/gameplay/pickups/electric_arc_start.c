@@ -4,6 +4,7 @@
 #include "vu0.h"
 #include "structs/moby.h"
 #include "structs/gameplay_types.h"
+#include "structs/enemy.h"
 
 /*
  * NTSC-U version of `electric_arc_start` in
@@ -14,7 +15,7 @@ extern Effect D_L01_0026EB30_002FD258[];
 extern vu0_q D_L01_001E1740_002FD258[1] __attribute__((section(".sdata")));
 extern f32 rand_range_us(f32, f32);
 extern f32 rand_range_signed_us(f32, f32);
-extern u8 *moby_damage_record_us(u8 *);
+extern struct DamageRecord *moby_damage_record_us(u8 *);
 extern void moby_gravity_up(u8 *, f32 *, s32);
 extern void vec_scale_us(f32 *, f32 *, f32);
 
@@ -26,7 +27,7 @@ void electric_arc_start_us(s32 kind, struct Moby *owner, s32 duration) {
     s32 i = 0;
     vu0_q *origin = D_L01_001E1740_002FD258;
     Effect *p;
-    struct Moby *attachment;
+    struct DamageRecord *attachment;
     for (; i < 3; i++) {
         p = &base[i];
         if (p->kind != 0) continue;
@@ -60,7 +61,7 @@ void electric_arc_start_us(s32 kind, struct Moby *owner, s32 duration) {
         attachment = moby_damage_record_us(owner);
         if (attachment != 0) {
             moby_gravity_up(owner, offset, 1);
-            vec_scale_us(offset, offset, attachment->position.x);
+            vec_scale_us(offset, offset, attachment->aim_height);
             vec_add_ba(p->attached, offset, &owner->position);
         } else {
             *(vu0_q *)p->attached = *(vu0_q *)&owner->position;

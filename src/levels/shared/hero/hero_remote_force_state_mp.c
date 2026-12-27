@@ -29,6 +29,7 @@ void hero_hand_slot_update_held_mp(struct MpHero *ratchet, s32 slot) {
 
 /* localdecomp:start func_L39_00665C50 */
 #include "vu0.h"
+#include "structs/guber.h"
 
 extern void hero_stop_motion_mp(void *);
 
@@ -405,6 +406,6 @@ void hero_remote_apply_events_mp(struct MpHero *ratchet) {
         ((struct HeroRemoteApplyEventsNetData2 *)ratchet->net_data)->unk_164 = ((struct HeroRemoteApplyEventsNetData2 *)ratchet->net_data)->unk_16C - 0xF5;
         ((struct HeroRemoteApplyEventsNetData2 *)ratchet->net_data)->unk_16C = -1;
     }
-    (*(void (**)(u8 *))((u8 *)ratchet->vtable + 0xC))(ratchet);
+    ((void (*)(u8 *)) ((struct GuberVtable *) ratchet->vtable)->fn_C)(ratchet);
 }
 /* localdecomp:end func_L39_00666160 */

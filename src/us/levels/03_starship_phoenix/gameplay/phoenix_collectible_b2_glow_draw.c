@@ -2,6 +2,7 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_03.h"
 #include "names/us/levels/shared.h"
+#include "structs/particle.h"
 
 #include "vu0.h"
 #include "structs/vector.h"
@@ -13,7 +14,7 @@ extern void vec_rotate_axis_us(void *, void *, void *, f32);
 extern f32 rand_range_us(f32, f32);
 extern s32 rand_below_us(s32);
 extern f32 rand_range_signed_us(f32, f32);
-extern u8 *particle_spawn_sparkle(f32 *, f32, s32, f32, f32, s32, s32, s32, f32 *, s32);
+extern struct Particle *particle_spawn_sparkle(f32 *, f32, s32, f32, f32, s32, s32, s32, f32 *, s32);
 
 /* Throws count pairs of yellow sparkles from a point, each pair flying within 60 degrees of the
    horizontal direction towards the camera with some upward speed, the two spinning opposite ways.
@@ -26,7 +27,7 @@ void phoenix_collectible_b1_sparkle_burst_us(f32 *pos, s32 count) {
     f32 size, zero, angle, k;
     s32 sign;
     s32 i;
-    u8 *p;
+    struct Particle *p;
     vec_sub_ab(&direction, D_L03_001E24C0_003BF490, pos);
     vec_set_length_us(offset, &direction, 0.3f);
     direction.z = 0;
@@ -51,9 +52,9 @@ void phoenix_collectible_b1_sparkle_burst_us(f32 *pos, s32 count) {
         pos[1] += rand_range_signed_us(zero, 0.15f);
         pos[2] += rand_range_signed_us(zero, 0.15f);
         p = particle_spawn_sparkle(origin, size * 0.1f, 0x3C, size, 0.002f, 0xDD10FFFF, 0, sign, velocity, 0);
-        if (p) p[9] = 0x74;
+        if (p) p->draw_range = 0x74;
         p = particle_spawn_sparkle(origin, size * 0.07f, 0x3C, size * 0.7f, 0.002f, 0xDD10FFFF, 1, -sign, velocity, 0);
-        if (p) p[9] = 0x74;
+        if (p) p->draw_range = 0x74;
     }
     }
 }

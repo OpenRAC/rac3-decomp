@@ -119,7 +119,7 @@ typedef struct {
 } Q16;
 
 /* localdecomp:start func_L01_003AF290 */
-extern s32 carrier_pre_update(O *);
+extern s32 carrier_pre_update(struct Moby *);
 extern s32 moby_substate_entered(void *);
 extern s32 moby_state_entered(void *);
 extern void moby_set_state(void *, s32, s32);
@@ -435,7 +435,7 @@ void carrier_update(struct Moby *moby) {
     case 9:
         if (moby_state_entered(moby) != 0) pvars->unk_332 = 60;
         if (timer_tick_short(&pvars->unk_332) != 0) {
-            moby->collision = *(s32 *)&((struct Moby *)moby->pclass)->position.x;
+            moby->collision = moby->pclass->collision;
             pvars->unk_2F4 = 1;
             moby_set_state(moby, 10, -1);
         } else {
@@ -444,7 +444,7 @@ void carrier_update(struct Moby *moby) {
         break;
     case 13:
         if (moby_state_entered(moby) != 0) moby_play_sound(3, 0, moby);
-        r = enemy_knockback_update(moby, (u8 *)pvars + 0x160);
+        r = enemy_knockback_update(moby, &pvars->unk_160);
         death_sound = pvars->unk_338;
         if (death_sound != -1) {
             if (((struct SoundSlot *)(sound_slot = sound_slots_base + (death_sound << 7)))->owner == moby && sound_slot[0xD0] != 0)
@@ -491,15 +491,15 @@ extern void enemy_roster_add(void *, s32);
    set, takes hits, follows its path's height, keeps the attached riders in place, joins the
    enemy roster and searches for a target. Returns 1 only if initialisation asks the update to
    stop. */
-s32 carrier_pre_update(O *moby) {
-    P *pvars = moby->pvars;
+s32 carrier_pre_update(struct Moby *moby) {
+    P *pvars = moby->pvar;
     s32 active;
-    if (moby->unk_20 == 0 && carrier_init(moby) != 0) return 1;
+    if (moby->state == 0 && carrier_init(moby) != 0) return 1;
     if (game_mode_current_0498 == 2) D_L01_001A4DBC_0498[0] = 0x3C;
-    if (moby->unk_31 != 0) {
-        if (vec_distance_squared(camera_transform, (u8 *)moby + 0x10) < 576.0f) {
+    if (moby->in_view != 0) {
+        if (vec_distance_squared(camera_transform, &((struct Moby *)moby)->position) < 576.0f) {
             moby_ground_probe(moby);
-            moby->unk_6F = 0x16;
+            moby->shadow_range = 0x16;
         }
     }
     active = 1;
@@ -525,12 +525,12 @@ s32 carrier_pre_update(O *moby) {
         }
         if (pvars->unk_3E == 2) carrier_destroy(moby);
     } else {
-        moby->unk_A8 = 0xFF;
+        moby->hit = 0xFF;
         pvars->unk_198 = 0;
     }
     {
         s32 path_index = pvars->path_index;
-        if (path_index != -1) moby->unk_18 = map_path_table[path_index]->pts[0].z;
+        if (path_index != -1) moby->position.z = map_path_table[path_index]->pts[0].z;
     }
     if (pvars->unk_2E0 != -1) {
         R *rider = (R *)(moby_array + (pvars->unk_2E0 << 8));
@@ -554,10 +554,10 @@ s32 carrier_pre_update(O *moby) {
     if (pvars->unk_5F != 0) enemy_roster_add(moby, 5);
     else enemy_roster_add(moby, 3);
     if (pvars->unk_5F != 0) {
-        if (moby->unk_95 == 0) enemy_find_target(moby, pvars->zone, 0, 0, 0, 0, 3, 0, 0, 0, pvars->scale, 10.0f, 1.0f);
+        if (moby->behavior == 0) enemy_find_target(moby, pvars->zone, 0, 0, 0, 0, 3, 0, 0, 0, pvars->scale, 10.0f, 1.0f);
         else enemy_find_target(moby, pvars->zone2, 0, 0, 0, 0, 3, 0, 0, 0, pvars->scale2, 10.0f, 1.0f);
     } else {
-        if (moby->unk_95 == 0) enemy_find_target(moby, pvars->zone, 0, 0, 0, 0, 1, 0, 0, 0, pvars->scale, 10.0f, 1.0f);
+        if (moby->behavior == 0) enemy_find_target(moby, pvars->zone, 0, 0, 0, 0, 1, 0, 0, 0, pvars->scale, 10.0f, 1.0f);
         else enemy_find_target(moby, pvars->zone2, 0, 0, 0, 0, 1, 0, 0, 0, pvars->scale2, 10.0f, 1.0f);
     }
     return 0;
@@ -571,11 +571,11 @@ extern void vec3_cross(void *, void *, void *);
    halfway between the path's first and last points, turned across it, and one with a trigger
    shape starts 5 units lower. Returns 0. */
 s32 carrier_init(void *arg) {
-    CarrierMoby *moby = arg;
-    CarrierInitVars *pvars = (CarrierInitVars *)moby->pvars;
+    struct Moby *moby = arg;
+    CarrierInitVars *pvars = (CarrierInitVars *)moby->pvar;
     pvars->angle = rand_angle();
-    moby->unk_30 = 0x32;
-    moby->unk_7C = 0x1F;
+    moby->update_dist = 0x32;
+    moby->bangles = 0x1F;
     pvars->unk_1A8 = 0xFF;
     pvars->unk_17C = 0;
     pvars->unk_180 = 0;
@@ -615,31 +615,31 @@ s32 carrier_init(void *arg) {
     pvars->unk_66 = 0;
     if (pvars->unk_2F0 != -1) {
         pvars->unk_2F4 = 0;
-        moby->unk_98 = 0;
-        moby->pos.z -= 5.0f;
+        moby->collision = 0;
+        moby->position.z -= 5.0f;
     }
     if (pvars->map_path_index != -1) {
         vu0_v4 *path = (vu0_v4 *)map_path_table[pvars->map_path_index];
         vu0_v4 up;
         vu0_v4 along;
         vu0_v4 across;
-        moby->pos = path[1];
+        moby->position = path[1];
         *(vu0_q *)&up = 0;
         up.z = 1.0f;
         if (pvars->unk_34C == 0) vec_sub_ba(&along, &path[*(s32 *)path], &path[1]);
         else vec_sub_ab(&along, &path[1], &path[*(s32 *)path]);
         vec3_cross(&across, &along, &up);
-        moby->rot.z = fast_atan2(across.x, across.y);
-        pvars->rot = moby->rot;
+        moby->rotation.z = fast_atan2(across.x, across.y);
+        pvars->rot = moby->rotation;
         vec_sub_ab(&along, &path[1], &path[*(s32 *)path]);
         vec_set_length(&along, &along, vec_length(&along) * 0.5f);
         vec_add_ba(&along, &path[*(s32 *)path], &along);
-        moby->pos = along;
+        moby->position = along;
     }
-    pvars->pos = moby->pos;
+    pvars->pos = moby->position;
     moby_set_state(moby, 1, 0);
     if (pvars->unk_344 != -1) moby_set_state(moby, 0xB, -1);
-    if (pvars->unk_350 == 0) moby->unk_9C |= 0x80;
+    if (pvars->unk_350 == 0) moby->ray_coll |= 0x80;
     return 0;
 }
 /* localdecomp:end func_L01_003B08A0 */

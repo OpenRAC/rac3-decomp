@@ -136,17 +136,17 @@ s32 gui_create_model(s32 id) {
             if (p->unk_04) q = p;
             else q = gui_manager_init(p);
             pool = gui_manager_pool(q, 1);
-            block = (*(s32 (**)(s32, s32))(*(s32 *)pool + 8))(pool, size);
+            block = ((*(struct GuiHeapMethods **) pool)->alloc)(pool, size);
             if (block != 0) {
                 element = (s32)model_widget_construct(operator_new_placement(0x48, block));
                 ok = ((s32 (*)())gui_page_add_element)(page, element, id) != 0;
                 if (ok == 0) {
-                    (*(void (**)(s32, s32))((s32)((struct GuiElement *)element)->methods + 8))(element, 2);
+                    (((struct GuiElement *) element)->methods->destroy)(element, 2);
                     p = gui_manager;
                     if (p->unk_04) q = p;
                     else q = gui_manager_init(p);
                     free_pool = gui_manager_pool(q, 1);
-                    (*(s32 (**)(s32, s32))(*(s32 *)free_pool + 0xC))(free_pool, block);
+                    ((*(struct GuiHeapMethods **) free_pool)->free)(free_pool, block);
                 }
             }
         }
@@ -181,17 +181,17 @@ s32 gui_create_sprite(s32 id) {
             if (p->unk_04) q = p;
             else q = gui_manager_init(p);
             pool = gui_manager_pool(q, 1);
-            block = (*(s32 (**)(s32, s32))(*(s32 *)pool + 8))(pool, size);
+            block = ((*(struct GuiHeapMethods **) pool)->alloc)(pool, size);
             if (block != 0) {
                 element = (s32)image_widget_construct(operator_new_placement(0x54, block));
                 ok = ((s32 (*)())gui_page_add_element)(page, element, id) != 0;
                 if (ok == 0) {
-                    (*(void (**)(s32, s32))((s32)((struct GuiElement *)element)->methods + 8))(element, 2);
+                    (((struct GuiElement *) element)->methods->destroy)(element, 2);
                     p = gui_manager;
                     if (p->unk_04) q = p;
                     else q = gui_manager_init(p);
                     free_pool = gui_manager_pool(q, 1);
-                    (*(s32 (**)(s32, s32))(*(s32 *)free_pool + 0xC))(free_pool, block);
+                    ((*(struct GuiHeapMethods **) free_pool)->free)(free_pool, block);
                 }
             }
         }

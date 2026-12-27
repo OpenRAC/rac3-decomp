@@ -17,6 +17,7 @@
 #include "structs/enemies_types.h"
 #include "structs/effects_types.h"
 #include "structs/globals_camera.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L01_00330820 */
 #include "vu0.h"
@@ -37,7 +38,7 @@ extern f32 fast_atan2(f32, f32);
 extern void moby_carry_delta(struct Moby *, s32, u8 *, void *);
 extern void rand_direction(void *, f32, f32);
 extern s32 rand_int(s32, s32);
-extern void *particle_spawn_glare(void *, void *, s32, f32);
+extern struct Particle *particle_spawn_glare(void *, void *, s32, f32);
 extern f32 rand_range(f32, f32);
 extern f32 rand_range_signed(f32, f32);
 extern f32 angle_add(f32, f32);
@@ -48,7 +49,7 @@ extern void *debris_piece_spawn(void *, void *, s32, s32, s32, s32);
 extern void vec3_cross(void *, void *, void *);
 extern void vec_set_length(void *, void *, f32);
 extern void vec_rotate_axis(void *, void *, void *, f32);
-extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 coll_sphere_push(void *, f32, s32, u8 *);
 extern void draw_callback_add(void *, void *);
 extern void explosion_flash_draw(struct Moby *);
@@ -150,7 +151,7 @@ void explosion_update(struct Moby *moby) {
             g = particle_type_textures;
             for (i = 0; i < 100; i++) {
                 s32 n;
-                u8 *e;
+                struct Particle *e;
                 n = rand_range_signed(2.0f, 5.0f);
                 vec_rotate_axis(&v4, &v3, &v1, a);
                 vec_set_length(&v4, &v4, vars->unk_0C * 0.3f);
@@ -158,7 +159,7 @@ void explosion_update(struct Moby *moby) {
                                       vars->color, n, 0x4F, 0, vars->unk_0C * 231000.0f,
                                               vars->unk_0C * 252000.02f, 0.0f, 1);
                 if (e != 0) {
-                    e[2] = *((ExplosionUpdateData *)g)->unk_170;
+                    e->texture = *((ExplosionUpdateData *)g)->unk_170;
                 }
                 a = angle_add(a, 0.06346652f);
             }
@@ -183,7 +184,7 @@ void explosion_update(struct Moby *moby) {
                 s32 i;
                 for (i = 0; i < 100; i++) {
                     s32 n;
-                    u8 *e;
+                    struct Particle *e;
                     n = rand_range_signed(2.0f, 5.0f);
                     vec_rotate_axis(&v5, &v4, &v1, a);
                     vec_set_length(&v5, &v5, rand_range(5.0f, 9.0f) * 0.020000001f * vars->unk_0C);
@@ -192,7 +193,7 @@ void explosion_update(struct Moby *moby) {
                                               vars->color, n, 0x4F, 0, vars->unk_0C * 231000.0f,
                                               vars->unk_0C * 252000.02f, 0.0f, 1);
                         if (e != 0) {
-                            e[2] = *((ExplosionUpdateData *)g)->unk_170;
+                            e->texture = *((ExplosionUpdateData *)g)->unk_170;
                         }
                     }
                     a = angle_add(a, 0.06346652f);
@@ -202,7 +203,7 @@ void explosion_update(struct Moby *moby) {
                 s32 i;
                 for (i = 0; i < 100; i++) {
                     s32 n;
-                    u8 *e;
+                    struct Particle *e;
                     n = rand_range_signed(2.0f, 5.0f);
                     vec_rotate_axis(&v5, &v4, &v1, a);
                     vec_set_length(&v5, &v5, vars->unk_0C * 0.3f);
@@ -210,7 +211,7 @@ void explosion_update(struct Moby *moby) {
                                           vars->color, n, 0x4F, 0, vars->unk_0C * 231000.0f,
                                               vars->unk_0C * 252000.02f, 0.0f, 1);
                     if (e != 0) {
-                        e[2] = *((ExplosionUpdateData *)g)->unk_170;
+                        e->texture = *((ExplosionUpdateData *)g)->unk_170;
                     }
                     a = angle_add(a, 0.06346652f);
                 }
@@ -227,7 +228,7 @@ void explosion_update(struct Moby *moby) {
 /* localdecomp:start func_L01_00331230 */
 __asm__(".extern D_L01_001DCF00, 4");
 
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, s32, f32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, s32, f32);
 extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
 extern s32 sphere_in_view(void *, s32, f32);
@@ -244,7 +245,7 @@ void explosion_burst_spawn(struct Moby *moby, void *up, vu0_v4 *drift, f32 light
     vu0_v4 spark_pos;
     vu0_v4 spark_velocity;
     struct ExplosionBurstVars *vars = moby->pvar;
-    u8 *particle;
+    struct Particle *particle;
     s32 i;
     s32 j;
     s32 k;
@@ -262,19 +263,19 @@ void explosion_burst_spawn(struct Moby *moby, void *up, vu0_v4 *drift, f32 light
     particle = particle_spawn_flame(&moby->position, drift, 0x19, vars->color_40, 0, 0x64, 0,
                           size_small, size_large, 0, 0.0f);
     if (particle != 0) {
-        particle[2] = *((ParticleTypeTexturesData *)particle_type_textures)->unk_170;
+        particle->texture = *((ParticleTypeTexturesData *)particle_type_textures)->unk_170;
     }
     particle = particle_spawn_flame(&moby->position, drift, 0x19, vars->color_44, 0, 0x64, 0,
                           size_small, size_large, 0, 0.0f);
     if (particle != 0) {
-        particle[2] = **(u8 **)&((ParticleTypeTexturesData *)particle_type_textures)->unk_170;
+        particle->texture = **(u8 **)&((ParticleTypeTexturesData *)particle_type_textures)->unk_170;
     }
     for (i = 0; i < 2; i++) {
         struct ExplosionBurstSpawnParticleTypeTextures *g = (struct ExplosionBurstSpawnParticleTypeTextures *)particle_type_textures;
         particle = particle_spawn_flame(&moby->position, drift, 0x19, vars->color_40, 0, 0x7F, 0,
                               size_small, size_large, 0, 0.0f);
         if (particle != 0) {
-            particle[2] = (((u8 *)g->unk_170))[5];
+            particle->texture = (((u8 *)g->unk_170))[5];
         }
     }
     for (j = 0; j < 2; j++) {
@@ -282,14 +283,14 @@ void explosion_burst_spawn(struct Moby *moby, void *up, vu0_v4 *drift, f32 light
         particle = particle_spawn_flame(&moby->position, drift, 0x19, vars->color_40, 0, 0x7F, 0,
                               size_small, size_large, 0, 0.0f);
         if (particle != 0) {
-            particle[2] = (((u8 *)g->unk_170))[6];
+            particle->texture = (((u8 *)g->unk_170))[6];
         }
     }
     view_yaw = fast_atan2(camera_transform_00330820[camera_active_index].pos - moby->position.x,
                         camera_transform_00330820[camera_active_index].y - moby->position.y);
     for (k = 0; k < vars->unk_20; k++) {
         s32 n;
-        u8 *q;
+        struct Particle *q;
         struct ExplosionBurstSpawnParticleTypeTextures *g;
 
         n = rand_range_signed(2.0f, 5.0f);
@@ -316,7 +317,7 @@ void explosion_burst_spawn(struct Moby *moby, void *up, vu0_v4 *drift, f32 light
         q = particle_spawn_sprite(&spark_pos, &spark_velocity, (rand_int(30, 50) * 5 + 2) / 6, vars->color_4C, n, 0x30,
                               0x30, (a *= 6.0f) * 210000.0f, vars->scale * 0.02f * 210000.0f, 0.00584f, 0);
         if (q != 0) {
-            q[2] = *(u8 *)g->unk_D4;
+            q->texture = *(u8 *)g->unk_D4;
         }
     }
     for (m = 0; m < vars->unk_24; m++) {
@@ -414,20 +415,13 @@ typedef struct {
     /* 0x64 */ s32 unk_64;
     /* 0x68 */ f32 unk_68;
 } ExplosionDamageVars;
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ u8 unk_10[0x58];
-    /* 0x68 */ ExplosionDamageVars *unk_68;
-    /* 0x6C */ u8 unk_6C[0xAA - 0x6C];
-    /* 0xAA */ u16 unk_AA;
-} ExplosionDamageMoby;
 extern u8 zero_vector;
 extern void ball_damage(void *, s32, s32, void *, f32);
 /* Damages the mobys within the explosion's radius (pvars +0x68) by the given amount. */
-void explosion_damage(ExplosionDamageMoby *moby, f32 damage) {
+void explosion_damage(struct Moby *moby, f32 damage) {
     ExplosionUpdateExplosionDamageRecord info;
     ExplosionDamageVars *vars;
-    vars = moby->unk_68;
+    vars = moby->pvar;
     info.moby = moby;
     info.unk_14 = vars->unk_64;
     info.damage = damage;
@@ -436,8 +430,8 @@ void explosion_damage(ExplosionDamageMoby *moby, f32 damage) {
     vec_set_length(&info, &info, 1.0f);
     info.v.w = 5627.9248046875f;
     { u8 b = 2; info.unk_18 = 3; info.unk_19 = b; }
-    info.unk_1A = moby->unk_AA;
-    ball_damage(moby->unk_10, 0, 0, &info, vars->unk_68);
+    info.unk_1A = moby->oclass;
+    ball_damage(&moby->position, 0, 0, &info, vars->unk_68);
 }
 
 /* localdecomp:end func_L01_00331D28 */

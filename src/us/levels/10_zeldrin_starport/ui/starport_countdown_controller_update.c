@@ -9,6 +9,7 @@
 #include "structs/globals_ui.h"
 #include "structs/ui_types.h"
 #include "structs/stream.h"
+#include "structs/moby.h"
 extern void fade_to_black_us(s32);
 extern void level_chunk_load(s32, s32);
 extern f32 screen_fade_level_starport_us;
@@ -91,7 +92,7 @@ extern void countdown_timer_draw_us(void);
    terminal prompts and teleports, music and voice lines, and the countdown with its beeps,
    restoring nearby enemies when it starts. When the countdown runs out the screen goes white and
    the hero dies. */
-void starport_countdown_controller_update_us(StarportMoby *m) {
+void starport_countdown_controller_update_us(struct Moby *m) {
     StarportCountdownVars *v = (StarportCountdownVars *)m->pvar;
     StarportMoby *q;
     s32 snd;

@@ -464,7 +464,7 @@ void vendor_preview(void) {
             preview_moby->collision = 0;
             vendor_screen.ff94 = 3.5f;
             *(vu0_q *)&vendor_screen.ffC0 = *(vu0_q *)vendor_ammo_preview_position;
-            if (((u8 *)display_is_50hz)[0xAD] != 0) {
+            if (((struct DisplayIs50hz *) display_is_50hz)->unk_AD != 0) {
                 vendor_screen.ffC8 = vendor_screen.ffC8 - 0.55f;
             }
             *(s32 *)&preview_moby->rotation.x = 0;

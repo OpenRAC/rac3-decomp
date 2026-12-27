@@ -5,6 +5,7 @@
 #include "structs/globals_gameplay.h"
 #include "structs/weapons_types.h"
 #include "structs/moby.h"
+#include "structs/enemy.h"
 
 
 /* localdecomp:start func_L39_00560CF8 */
@@ -20,7 +21,7 @@ extern s32 zero_vector_mp_us;
 
 extern s32 sound_slot_is_playing_mp(s32, s32);
 extern s32 moby_play_sound_mp(s32, s32, void *);
-extern u8 *moby_damage_record_us(s32);
+extern struct DamageRecord *moby_damage_record_us(s32);
 extern void vec_set_length_us(void *, void *, f32);
 extern f32 vec3_dot_us(void *, void *);
 extern f32 fast_asin_us(f32);
@@ -82,8 +83,8 @@ void mp_homing_shot_update_us(MpHomingShotMoby *self) {
         }
         p = v->target;
         if (p != 0) {
-            f32 *q = (f32 *)moby_damage_record_us((s32)p);
-            if (p->state == 0xFE || (p->state == 0xFD || (q != 0 && *q <= 0.0f))) {
+            struct DamageRecord *q = moby_damage_record_us((s32)p);
+            if (p->state == 0xFE || (p->state == 0xFD || (q != 0 && q->health <= 0.0f))) {
                 v->target = 0;
             } else if (self->counter >= 6) {
                 f32 a;

@@ -21,18 +21,19 @@ typedef struct {
     /* 0x4C */ u32 unk_4C;
 } PropClassData;
 typedef struct {
-    u8 pad0[0x10];
-    vu0_q pos;
-    u8 pad20[0xC];
-    f32 scale;
-    u8 pad30[4];
-    u16 mode_flags;
-    u8 pad36[0x32];
-    BreakablePropVars *vars;
-    u8 pad_6C[0x3e];
-    s16 class_id;
-    u8 pad_AC[0x14];
-    vu0_v4 m[3];
+    /* 0x00 */ u8 pad0[0x10];
+    /* 0x10 */ vu0_q pos;
+    /* 0x20 */ u8 pad20[0xC];
+    /* 0x2C */ f32 scale;
+    /* 0x30 */ u8 pad30[4];
+    /* 0x34 */ u16 mode_flags;
+    /* 0x36 */ u8 pad36[0x32];
+    /* 0x68 */ BreakablePropVars *vars;
+    /* 0x6C */ u8 pad_6C[0x3e];
+    /* 0xAA */ s16 class_id;
+    /* 0xAC */ u8 pad_AC[0x14];
+    /* 0xC0 */ vu0_v4 m[3];
+    /* 0xF0 */ vu0_v4 unk_F0;
 } BreakablePropMoby;
 
 /* localdecomp:start func_L23_003B94C8 */
@@ -51,7 +52,7 @@ extern s16 scenery_class_ids_holostar[];
 extern s32 frame_counter;
 extern s32 breakable_prop_debris_colour;
 __asm__(".extern D_L23_001DE530, 4");
-extern s32 damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern void moby_set_state(void *, s32, s32);
 extern void draw_callback2_add(void *, void *);
 extern void breakable_prop_draw_glow();
@@ -70,23 +71,23 @@ extern void moby_remove(void *);
    9 or for its class 0x1D51 marker to differ in height, blinking the marker and queuing a
    billboard meanwhile; in state 2 it throws out debris pieces, sets bit 2 of the marker's flags
    and removes itself. */
-void breakable_l23_prop_update(BreakablePropMoby *self)
+void breakable_l23_prop_update(struct Moby *self)
 {
-    BreakablePropVars *vars = self->vars;
-    struct Moby *damage;
+    BreakablePropVars *vars = self->pvar;
+    struct MobyHit *damage;
     f32 angle;
     vu0_v4 velocity;
     u16 id;
     s32 pieces_left;
     struct Moby *debris;
 
-    if (self->pad20[0] == 1) {
+    if (self->state == 1) {
         u16 *member;
         struct SceneryMatrices *cuboid;
         u8 *entry;
 
         damage = damage_queue_get(self, -1, 0);
-        if (damage != 0 && damage->scale > 9.0f) {
+        if (damage != 0 && damage->damage > 9.0f) {
             moby_set_state(self, 2, -1);
         }
         member = scenery_groups_holostar[vars->tie_group];
@@ -96,7 +97,7 @@ void breakable_l23_prop_update(BreakablePropMoby *self)
                 break;
             entry = scenery_instances_holostar_3B9940 + ((*member & 0x7FFF) << 5);
             if (scenery_class_ids_holostar[entry[0x1D]] == 0x1D51) {
-                if (fabs_asm(((vu0_v4 *)&cuboid->pos)->z - ((vu0_v4 *)&self->pos)->z) > 0.01f) {
+                if (fabs_asm(((vu0_v4 *)&cuboid->pos)->z - ((vu0_v4 *)&self->position)->z) > 0.01f) {
                     moby_set_state(self, 2, -1);
                 }
                 if (((frame_counter >> 3) & 3) == 0) {
@@ -109,20 +110,20 @@ void breakable_l23_prop_update(BreakablePropMoby *self)
             member++;
         }
     }
-    if (self->pad20[0] == 2) {
+    if (self->state == 2) {
         u16 *member;
         u8 *entry;
 
         moby_class_bangles(self, &id, &pieces_left);
         while (pieces_left > 0) {
             pieces_left--;
-            angle = fast_atan2(((vu0_v4 *)&self->pos)->x - hero.pos.x, ((vu0_v4 *)&self->pos)->y - hero.pos.y);
+            angle = fast_atan2(((vu0_v4 *)&self->position)->x - hero.pos.x, ((vu0_v4 *)&self->position)->y - hero.pos.y);
             angle_add(angle, rand_range(-0.5235988f, 0.5235988f));
             velocity.x = fast_cos(angle) * rand_range(0.3f, 0.50000006f);
             velocity.y = fast_sin(angle) * rand_range(0.3f, 0.50000006f);
             velocity.z = 0.0f;
             velocity.w = 1.0f;
-            debris = debris_moby_spawn(self, 2, self->class_id, pieces_left, &self->pos, (u8 *)self + 0xF0, &velocity, 0xFF, 30.0f, 15.0f, 0xB4, 0, 0x80);
+            debris = debris_moby_spawn(self, 2, self->oclass, pieces_left, &self->position, &self->rotation, &velocity, 0xFF, 30.0f, 15.0f, 0xB4, 0, 0x80);
             debris->update = drop_piece_update;
             moby_set_colour_packed(debris, breakable_prop_debris_colour);
             debris->light = hero.body_moby->light;
@@ -277,7 +278,7 @@ extern Fx_003B9B88 *D_L23_001FB440[];
 extern struct CameraTransform camera_transform_holostar;
 __asm__(".extern D_L23_001D6764, 16");
 __asm__(".extern D_L23_001E0014, 16");
-extern void falling_prop_init(BreakablePropMoby *);
+extern void falling_prop_init(struct Moby *);
 extern s32 sound_start(u8 *, s32, s32, s32, s32);
 extern void vec_set_length(void *, void *, f32);
 extern s32 moby_state_entered(void *);
@@ -313,7 +314,7 @@ void falling_prop_update(struct Moby *self)
     vu0_v4 *pos_ptr;
     vu0_v4 *drop_pos;
     BreakablePropVars *vars = *(BreakablePropVars **)&self->pvar;
-    struct Moby *damage;
+    struct MobyHit *damage;
     s32 i;
     s32 j;
     f32 half_length;
@@ -329,7 +330,7 @@ void falling_prop_update(struct Moby *self)
     case 1:
         damage = damage_queue_get(self, -1, 0);
         if (damage != 0) {
-            if (frame_counter >= falling_scenery_next_hit_frame && damage->scale > 3.0f) {
+            if (frame_counter >= falling_scenery_next_hit_frame && damage->damage > 3.0f) {
                 sound_start(D_L23_001FB440[D_L23_001FDA3C[0]]->unk_28 + 0x20, 0x10, (s32)self, 0, 0x400);
                 falling_scenery_next_hit_frame = frame_counter + 0x19;
                 self->mode_flags &= ~0x10;
@@ -442,9 +443,9 @@ extern void moby_build_attachment_transforms(void *, void *, s32, s32, s32, s32,
 /* Initializes the falling prop from the cuboid of its group's class 0x1CCE member: copies its
    position and rotation, scales the moby by the cuboid's larger side, sets the surface height to
    400.11 and enters state 1. */
-void falling_prop_init(BreakablePropMoby *self)
+void falling_prop_init(struct Moby *self)
 {
-    BreakablePropVars *vars = self->vars;
+    BreakablePropVars *vars = self->pvar;
     struct SceneryMatrices *cuboid = 0;
     struct SceneryMatrices *candidate_cuboid;
     u16 *member;
@@ -467,10 +468,10 @@ void falling_prop_init(BreakablePropMoby *self)
         size = vec_length(cuboid->unk_00 + 0x10);
     vars->size = size;
     self->scale *= size;
-    self->pos = cuboid->pos;
-    vec_set_length(&self->m[0], cuboid->unk_00, 1.0f);
-    vec_set_length(&self->m[1], cuboid->unk_00 + 0x10, 1.0f);
-    vec_set_length(&self->m[2], cuboid->unk_20, 1.0f);
+    *(vu0_q *)&self->position = cuboid->pos;
+    vec_set_length(&self->matrix[0], cuboid->unk_00, 1.0f);
+    vec_set_length(&self->matrix[1], cuboid->unk_00 + 0x10, 1.0f);
+    vec_set_length(&self->matrix[2], cuboid->unk_20, 1.0f);
     vars->unk_08 = -1;
     vars->pos_z = 400.11f;
     self->mode_flags |= 0x110;
@@ -544,7 +545,7 @@ void falling_prop_b_update(struct Moby *self)
     vu0_v4 *pos_ptr;
     vu0_v4 *drop_pos;
     struct FallingPropBVars *vars = self->pvar;
-    struct Moby *damage;
+    struct MobyHit *damage;
     s32 i;
     s32 j;
     f32 half_length;
@@ -560,7 +561,7 @@ void falling_prop_b_update(struct Moby *self)
     case 1:
         damage = damage_queue_get(self, -1, 0);
         if (damage != 0) {
-            if (frame_counter_003BA670 >= falling_scenery_next_hit_frame && damage->scale > 3.0f) {
+            if (frame_counter_003BA670 >= falling_scenery_next_hit_frame && damage->damage > 3.0f) {
                 sound_start(D_L23_001FB440[D_L23_001FDA3C[0]]->unk_28 + 0x20, 0x10, (s32)self, 0, 0x400);
                 {
                     u16 flags = self->mode_flags;
@@ -671,9 +672,9 @@ void falling_prop_b_update(struct Moby *self)
 /* localdecomp:start func_L23_003BAEC8 */
 /* Initializes the second kind of falling prop from the cuboid of its group's class 0x1CCF
    member: position, rotation, size, surface height 400.11, then state 1. */
-void falling_prop_b_init(BreakablePropMoby *self)
+void falling_prop_b_init(struct Moby *self)
 {
-    BreakablePropVars *vars = self->vars;
+    BreakablePropVars *vars = self->pvar;
     struct SceneryMatrices *cuboid = 0;
     struct SceneryMatrices *candidate_cuboid;
     u16 *member;
@@ -696,10 +697,10 @@ void falling_prop_b_init(BreakablePropMoby *self)
         size = vec_length(cuboid->unk_00 + 0x10);
     vars->size = size;
     self->scale *= size;
-    self->pos = cuboid->pos;
-    vec_set_length(&self->m[0], cuboid->unk_00, 1.0f);
-    vec_set_length(&self->m[1], cuboid->unk_00 + 0x10, 1.0f);
-    vec_set_length(&self->m[2], cuboid->unk_20, 1.0f);
+    *(vu0_q *)&self->position = cuboid->pos;
+    vec_set_length(&self->matrix[0], cuboid->unk_00, 1.0f);
+    vec_set_length(&self->matrix[1], cuboid->unk_00 + 0x10, 1.0f);
+    vec_set_length(&self->matrix[2], cuboid->unk_20, 1.0f);
     vars->unk_08 = -1;
     vars->pos_z = 400.11f;
     self->mode_flags |= 0x110;
@@ -752,10 +753,10 @@ extern void moby_particle_spray(void *, void *, f32, void *, s32, s32, s32, f32,
    for damage above 9 or for the member's height to differ, queuing its glow draw; in state 2 it
    bursts into debris and two particle sprays, sets bit 2 of the member's flags and removes
    itself. */
-void breakable_prop_b_update(BreakablePropMoby *self)
+void breakable_prop_b_update(struct Moby *self)
 {
-    BreakablePropVars *vars = self->vars;
-    struct Moby *damage;
+    BreakablePropVars *vars = self->pvar;
+    struct MobyHit *damage;
     u16 *member;
     u16 *flag_member;
     struct SceneryMatrices *cuboid;
@@ -766,9 +767,9 @@ void breakable_prop_b_update(BreakablePropMoby *self)
     vu0_v4 spray_pos;
     s32 i;
 
-    if (self->pad20[0] == 1) {
+    if (self->state == 1) {
         damage = damage_queue_get(self, -1, 0);
-        if (damage != 0 && damage->scale > 9.0f) {
+        if (damage != 0 && damage->damage > 9.0f) {
             moby_set_state(self, 2, -1);
         }
         member = scenery_groups_holostar[vars->tie_group];
@@ -777,15 +778,15 @@ void breakable_prop_b_update(BreakablePropMoby *self)
             if (cuboid == 0)
                 break;
             if (scenery_class_ids_holostar[(scenery_instances_holostar_3B9940 + ((*member & 0x7FFF) << 5))[0x1D]] == 0x1CF8 &&
-                fabs_asm(((vu0_v4 *)&cuboid->pos)->z - ((vu0_v4 *)&self->pos)->z) > 0.01f) {
+                fabs_asm(((vu0_v4 *)&cuboid->pos)->z - ((vu0_v4 *)&self->position)->z) > 0.01f) {
                 moby_set_state(self, 2, -1);
             }
             member++;
         }
         draw_callback2_add(breakable_prop_b_draw_glows, self);
     }
-    if (self->pad20[0] == 2) {
-        angle = fast_atan2(((vu0_v4 *)&self->pos)->x - hero.pos.x, ((vu0_v4 *)&self->pos)->y - hero.pos.y);
+    if (self->state == 2) {
+        angle = fast_atan2(((vu0_v4 *)&self->position)->x - hero.pos.x, ((vu0_v4 *)&self->position)->y - hero.pos.y);
         velocity.x = fast_cos(angle) * 0.3f;
         velocity.y = fast_sin(angle) * 0.3f;
         velocity.z = 0.0f;
@@ -804,7 +805,7 @@ void breakable_prop_b_update(BreakablePropMoby *self)
         }
         for (i = 0; i < 2; i++) {
             qzero(&zero);
-            vec_rotate_by_matrix(&spray_pos, &breakable_prop_b_spray_offsets[i], self->m);
+            vec_rotate_by_matrix(&spray_pos, &breakable_prop_b_spray_offsets[i], self->matrix);
             vec_scale(&spray_pos, &spray_pos, vars->pos_z);
             moby_particle_spray(self, &spray_pos, 5.0f, &zero, 0x28, 0, 0, 0.40000004f, 2.0f, 10.0f, 1.0f);
         }

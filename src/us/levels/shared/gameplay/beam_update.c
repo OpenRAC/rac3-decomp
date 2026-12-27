@@ -7,6 +7,7 @@
 #include "structs/shared_effects_records.h"
 #include "structs/globals_gameplay.h"
 #include "structs/gameplay_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L13_003B21D8 */
 #include "vu0.h"
@@ -29,7 +30,7 @@ __asm__(".extern D_L13_001D66B0, 16");
 
 extern void vec_set_length_us(void *, void *, f32);
 extern f32 vec_distance_xy_us(void *, void *);
-extern s32 fast_subtract_rotations_cf(void *);
+extern s32 timer_tick_byte(void *);
 extern void moby_remove_us(void *);
 extern void damage_info_fill(void *, void *, s32, f32, void *);
 extern void moby_list_coll_on(void);
@@ -38,7 +39,7 @@ extern s32 coll_line_us(void *, void *, s32, void *, void *);
 extern f32 vec_length_us(void *);
 extern void beam_l13_hit_sparks_us(struct Moby *);
 extern s32 rand_int_us(s32, s32);
-extern u8 *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern f32 rand_range_us(f32, f32);
 extern void draw_callback2_add(void *, void *);
 extern void beam_draw_us(void *);
@@ -71,7 +72,7 @@ void beam_update_us(struct Moby *self) {
             vec_add_ab(&v->unk_10, &v->unk_10, &b);
         }
     }
-    if (fast_subtract_rotations_cf(&v->unk_25) != 0) {
+    if (timer_tick_byte(&v->unk_25) != 0) {
         moby_remove_us(self);
         return;
     }
@@ -133,29 +134,29 @@ void beam_update_us(struct Moby *self) {
         lo = 3;
     }
     if (v->unk_25 >= 12) {
-        u8 *p;
+        struct Particle *p;
         s32 n;
 
         p = ((u8 * (*)(f32 *, s32, s32, s32, s32, f32 *, f32, f32, f32, s32))particle_spawn_sparkle)(
             &v->unk_10.x, 10, 0xAF076007, 0, 2, zero_vector_holostar_us, 2.0f, 0.0f, 0.0f, 0);
         if (p != 0) {
-            p[3] = 0x44;
+            p->blend = 0x44;
         }
     }
     for (i = 0; i < 2; i++) {
-        u8 *p;
+        struct Particle *p;
         s32 n;
 
         n = rand_int_us(lo, hi);
         p = particle_spawn_sprite_us(&a, zero_vector_holostar_us, n, 0x96309, rand_int_us(-5, 5), 0x4F, 0, 262500.0f, 0.0f, -0.000277777785f,
                               0);
         if (p != 0) {
-            p[2] = particle_texture_lists_holostar_ratchet_us.unk_1A0[rand_int_us(0, 3)];
+            p->texture = particle_texture_lists_holostar_ratchet_us.unk_1A0[rand_int_us(0, 3)];
         }
     }
     d = a;
     for (i = 0; i < 2; i++) {
-        u8 *p;
+        struct Particle *p;
         s32 n;
 
         d.x += rand_range_us(-0.2f, 0.2f);
@@ -165,7 +166,7 @@ void beam_update_us(struct Moby *self) {
         p = particle_spawn_sprite_us(&d, zero_vector_holostar_us, n, 0x509650, rand_int_us(-5, 5), 0x4F, 0, 262500.0f, 0.0f, -0.000277777785f,
                               0);
         if (p != 0) {
-            p[2] = particle_texture_lists_holostar_ratchet_us.unk_184[5];
+            p->texture = particle_texture_lists_holostar_ratchet_us.unk_184[5];
         }
     }
     draw_callback2_add(beam_draw_us, self);

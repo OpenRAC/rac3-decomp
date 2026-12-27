@@ -5,6 +5,7 @@
 #include "pvars/shared_gameplay.h"
 #include "structs/moby.h"
 #include "structs/gameplay_types.h"
+#include "structs/particle.h"
 
 /* declared by functions of L30_0034EB98.c, which this file was cut from */
 extern void moby_set_state(void *, s32, s32);
@@ -88,7 +89,7 @@ extern void vec_set_length(void *, void *, f32);
 extern void vec_scale(void *, void *, f32);
 extern s32 rand_int(s32, s32);
 extern s32 colour_lerp(s32, s32, f32);
-extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
 extern f32 fast_cos(f32);
 extern f32 vec_length(void *);
 extern f32 fast_sin(f32);
@@ -111,7 +112,7 @@ void vidcomic_missile_trail(struct Moby *moby) {
             s32 c2;
             s32 c3;
             f32 t;
-            u8 *r;
+            struct Particle *r;
 
             vars->first_accumulator -= 1.0f;
             vec_set_length(a, vars->velocity, rand_range(vidcomic_missile_trail_offset_min, vidcomic_missile_trail_offset_max));
@@ -125,8 +126,8 @@ void vidcomic_missile_trail(struct Moby *moby) {
             r = particle_spawn_spinning_sprite(a, b, c0, c1, c2, c3,
                                   vidcomic_missile_trail_size, vidcomic_missile_trail_size * rand_range(vidcomic_missile_trail_end_scale_min, vidcomic_missile_trail_end_scale_max), 0.0f, 0);
             if (r != 0) {
-                r[2] = crawler_particle_texture_table[117][vidcomic_missile_trail_texture];
-                r[3] = 0x48;
+                r->texture = crawler_particle_texture_table[117][vidcomic_missile_trail_texture];
+                r->blend = 0x48;
             }
         } while (vars->first_accumulator > 1.0f);
     }
@@ -140,7 +141,7 @@ void vidcomic_missile_trail(struct Moby *moby) {
             s32 c2;
             f32 ang;
             f32 scale;
-            u8 *r;
+            struct Particle *r;
 
             vars->second_accumulator -= 1.0f;
             ang = angle_add(vars->angle, rand_range(-vidcomic_missile_swirl_angle_jitter, vidcomic_missile_swirl_angle_jitter));
@@ -155,8 +156,8 @@ void vidcomic_missile_trail(struct Moby *moby) {
             scale = rand_range(vidcomic_missile_swirl_end_scale_min, vidcomic_missile_swirl_end_scale_max);
             r = particle_spawn_spinning_sprite(a, b, c0, c1, c2, vidcomic_missile_swirl_end_color, vidcomic_missile_swirl_size, vidcomic_missile_swirl_size * scale, 0.0f, 0);
             if (r != 0) {
-                r[2] = crawler_particle_texture_table[117][vidcomic_missile_swirl_texture];
-                r[3] = vidcomic_missile_swirl_blend;
+                r->texture = crawler_particle_texture_table[117][vidcomic_missile_swirl_texture];
+                r->blend = vidcomic_missile_swirl_blend;
             }
         } while (vars->second_accumulator > 1.0f);
     }

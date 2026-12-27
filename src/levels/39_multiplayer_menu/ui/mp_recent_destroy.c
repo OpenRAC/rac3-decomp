@@ -6,6 +6,7 @@
 #include "structs/globals_ui.h"
 #include "structs/ui_types.h"
 #include "structs/globals_camera.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006B9F58 */
 extern u8 mp_recent_methods[];
@@ -135,19 +136,11 @@ void mp_recent_close(void *screen) {
 /* localdecomp:end func_L39_006BA468 */
 
 /* localdecomp:start func_L39_006BA498 */
-typedef struct RecentWidget5 RecentWidget5;
-typedef struct {
-    u8 pad[0x30];
-    void (*getPosition)(RecentWidget5 *, f32 *, f32 *);
-} RecentWidgetMethods;
-struct RecentWidget5 {
-    u8 pad[0x60];
-    RecentWidgetMethods *methods;
-};
+
 
 typedef struct {
     u8 pad[0x110];
-    RecentWidget5 *items[11];
+    struct MpWidget *items[11];
 } RecentScreen7;
 extern struct MpRecentPlayers mp_recent_players[];
 __asm__(".extern D_L39_00247914, 16");
@@ -184,8 +177,8 @@ s32 mp_recent_input(struct MpRecentInputScreen *screen, s32 event)
     if (screen->unk_2A8 > 0) {
         i = screen->focus;
         if (i >= 0) {
-            RecentWidget5 *item = ((RecentScreen7 *)screen)->items[i];
-            item->methods->getPosition(item, &position[0], &position[1]);
+            struct MpWidget *item = ((RecentScreen7 *)screen)->items[i];
+            item->vtable->get_position(item, &position[0], &position[1]);
             arrows = screen->focus >= 2;
             if (screen->focus < screen->unk_2A8) {
                 arrows |= 2;

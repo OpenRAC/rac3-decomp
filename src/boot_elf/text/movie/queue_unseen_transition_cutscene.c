@@ -25,13 +25,6 @@ s32 play_movie_003BD338(s32);
 extern u8 transition_loader_done;
 extern s32 pending_cutscene_id;
 extern u8 transition_alt_copy;
-typedef struct {
-    /* 0x00 */ u8 pad0[0x34];
-    /* 0x34 */ s32 unk_34;
-    /* 0x38 */ s32 unk_38;
-    /* 0x3C */ s32 unk_3C;
-    /* 0x40 */ s16 unk_40;
-} S_003B8700;
 
 /* localdecomp:start func_003BE3C8 */
 extern u32 popup_seen_bits[];

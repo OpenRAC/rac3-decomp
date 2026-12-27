@@ -4,6 +4,7 @@
 #include "structs/shared_vehicles_records.h"
 #include "common.h"
 #include "vu0.h"
+#include "structs/particle.h"
 extern int func_L09_00459DD0_003C6408(int, int);
 #include "vu0.h"
 extern f32 fast_cos_us(f32);
@@ -31,7 +32,7 @@ extern void fx_ring_spawn_level(void *, s32, f32, f32);
 extern void func_L09_00480F38_003C6408(void *, void *, s32, f32, f32);
 extern f32 func_L09_00459ED0_003C6408(void);
 extern s32 func_L09_00459DD0_003C6408(s32, s32);
-extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32);
+extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32);
 
 /* If the vehicle is near the view, spawns n1 rings, n2 ripples and n3 flying droplets around the
    point offset by a1, probably a splash while it sinks. */
@@ -42,7 +43,7 @@ void hover_vehicle_splash_spawn_us(struct HoverVehicleSplashRecord *a0, f32 *a1,
     vu0_v4 pos;
     f32 r, ang, spd;
     s32 i, j;
-    u8 *e;
+    struct Particle *e;
     vu0_v4 *pv;
 
     q = a0->unk_10;
@@ -73,8 +74,8 @@ void hover_vehicle_splash_spawn_us(struct HoverVehicleSplashRecord *a0, f32 *a1,
                                   hover_vehicle_droplet_size_us * 210000.0f,
                                   func_L09_00459E18_003C6408(hover_vehicle_droplet_size_us * 0.5f, hover_vehicle_droplet_size_us) * 210000.0f, 10.0f);
             if (e != 0) {
-                e[3] = 0x44;
-                e[2] = *particle_texture_lists_tyhrranosis_us.unk_8C;
+                e->blend = 0x44;
+                e->texture = *particle_texture_lists_tyhrranosis_us.unk_8C;
             }
         }
     }

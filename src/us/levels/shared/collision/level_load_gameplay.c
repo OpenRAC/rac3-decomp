@@ -181,7 +181,7 @@ extern float vec_length_us(void *);
 extern void vec4_scale_us(void *, void *, float);
 #include "vu0.h"
 extern void restore_draw_environment_us(void *, void *, int);
-extern void moby_lights_apply_us(void *);
+extern void shrub_lights_apply_us(void *);
 extern void resolve_lookup_record(void *);
 extern void moby_init_us(void *, int);
 extern float raycast_down_height_us(void *, int, int, float);
@@ -343,7 +343,7 @@ char *level_load_gameplay_us(int reload)
         D_L01_001DFCDC_004252F0 = 1.0f;
     }
     ship_pos = (float *)&p->ship_pos_x;
-    p = (struct LevelLoadGameplayRecord5 *)((u8 *)p + 0x20);
+    p = (struct LevelLoadGameplayRecord5 *)(p->unk_20);
     D_0016C580.unk_40 = *(int *)p;
     D_0016C580.unk_44 = *(int *)&p->unk_04;
     D_0016C580.unk_48 = *(int *)&p->unk_08;
@@ -362,10 +362,10 @@ char *level_load_gameplay_us(int reload)
             e[16] = p->ship_pos_x;
             e[17] = p->unk_14;
             e[18] = p->unk_18;
-            p = (struct LevelLoadGameplayRecord5 *)((u8 *)p + 0x20);
+            p = (struct LevelLoadGameplayRecord5 *)(p->unk_20);
         }
     } else {
-        p = (struct LevelLoadGameplayRecord5 *)((u8 *)p + 0x20);
+        p = (struct LevelLoadGameplayRecord5 *)(p->unk_20);
     }
     D_L01_001D669C_004252F0 = *(int *)p;
     D_L01_001D60EC_004252F0 = *(int *)&p->unk_04;
@@ -718,7 +718,7 @@ char *level_load_gameplay_us(int reload)
                 j++;
             }
             *q = 0xFFFF;
-            moby_lights_apply_us((void *)0x70000000);
+            shrub_lights_apply_us((void *)0x70000000);
         }
 
         for (c = 0; c < D_L01_001E0E44_004252F0; c++) {
@@ -795,13 +795,13 @@ char *level_load_gameplay_us(int reload)
 
                 e->unk_0C = *(int *)s;
                 s += 4;
-                e->unk_00 = ((float *)s)[0];
-                e->unk_04 = ((float *)s)[1];
-                e->unk_08 = ((float *)s)[2];
+                e->unk_00 = ((vu0_v4 *) s)->x;
+                e->unk_04 = ((vu0_v4 *) s)->y;
+                e->unk_08 = ((vu0_v4 *) s)->z;
                 s += 0xC;
-                e->unk_10 = ((float *)s)[0];
-                e->unk_14 = ((float *)s)[1];
-                e->unk_18 = ((float *)s)[2];
+                e->unk_10 = ((vu0_v4 *) s)->x;
+                e->unk_14 = ((vu0_v4 *) s)->y;
+                e->unk_18 = ((vu0_v4 *) s)->z;
                 s += 0xC;
                 e->heap = *(int *)s;
                 s += 4;
@@ -984,13 +984,13 @@ char *level_load_gameplay_us(int reload)
                 p += 4;
                 m->unk_30 = *(unsigned char *)p;
                 p += 0xC;
-                m->pos.f[0] = ((float *)p)[0];
-                m->pos.f[1] = ((float *)p)[1];
-                m->pos.f[2] = ((float *)p)[2];
+                m->pos.f[0] = ((vu0_v4 *) p)->x;
+                m->pos.f[1] = ((vu0_v4 *) p)->y;
+                m->pos.f[2] = ((vu0_v4 *) p)->z;
                 p += 0xC;
-                m->rot[0] = ((float *)p)[0];
-                m->rot[1] = ((float *)p)[1];
-                m->rot[2] = ((float *)p)[2];
+                m->rot[0] = ((vu0_v4 *) p)->x;
+                m->rot[1] = ((vu0_v4 *) p)->y;
+                m->rot[2] = ((vu0_v4 *) p)->z;
                 p += 0xC;
                 m->unk_21 = *(unsigned char *)p;
                 p += 4;
@@ -1039,7 +1039,7 @@ char *level_load_gameplay_us(int reload)
         }
         {
             int total = (count + n2) << 8;
-            LoadedMoby *dummy = D_L01_001E009C_004252F0 + count;
+            struct Moby *dummy = D_L01_001E009C_004252F0 + count;
 
             D_L01_001DF9CC_004252F0 = dummy;
             moby_init_us(dummy, 0);
@@ -1047,10 +1047,10 @@ char *level_load_gameplay_us(int reload)
             heap += total;
             D_L01_001E00A0_004252F0 = D_L01_001DF9CC_004252F0 + 1;
             D_L01_001E00A0_004252F0->state = 0xFF;
-            D_L01_001E00B0_004252F0 = (LoadedMoby *)heap;
+            D_L01_001E00B0_004252F0 = (struct Moby *)heap;
             heap += n2 << 8;
             D_L01_001E00B4_004252F0 = n2 << 2;
-            D_L01_001E00A4_004252F0 = (LoadedMoby *)((char *)D_L01_001E009C_004252F0 + total - 0x100);
+            D_L01_001E00A4_004252F0 = (struct Moby *)((char *)D_L01_001E009C_004252F0 + total - 0x100);
             heap = (char *)moby_pvar_table_init_us(n2, (char *)(((int)(heap) + 0x3F) & 0xFFFFFFC0u));
             D_L01_001EA9C0_004252F0.mark5C = heap;
         }

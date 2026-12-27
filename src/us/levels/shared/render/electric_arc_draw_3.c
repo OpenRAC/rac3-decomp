@@ -3,6 +3,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/shared_render_records.h"
 #include "common.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L01_0033E828 */
 #include "vu0.h"
@@ -27,7 +28,7 @@ extern f32 rand_angle_us(void);
 extern void vec_rotate_axis_us(void *, void *, void *, f32);
 extern s32 rand_below_us(s32);
 extern void vec_set_length_us(void *, void *, f32);
-extern u8 *particle_spawn_smoke_us(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+extern struct Particle *particle_spawn_smoke_us(void *, f32, f32, f32, f32, s32, void *, u32, s32);
 
 /* Spawns a smoke particle at a random point on a camera-facing circle around the moby, moving
    inward, and one time in three a second still particle just behind the moby from the camera. */
@@ -39,9 +40,9 @@ void charge_orb_spawn_gather_smoke_us(u8 *m) {
     vu0_v4 velocity;
     s32 spin;
     s32 life;
-    struct ChargeOrbSpawnGatherSmokeRecord *p;
-    struct ChargeOrbSpawnStillVars *q;
-    struct ChargeOrbSpawnStillVars *q2;
+    struct Particle *p;
+    SmokeData *q;
+    SmokeData *q2;
 
     *(vu0_q *)&axis = 0;
     axis.z = charge_orb_smoke_radius_us;
@@ -56,23 +57,23 @@ void charge_orb_spawn_gather_smoke_us(u8 *m) {
     vec_set_length_us(&velocity, &rotated, -(charge_orb_smoke_radius_us / (f32)life));
     p = particle_spawn_smoke_us(&at, 0.5f, 1.0f, 0.99f, charge_orb_gather_smoke_size_us * 210000.0f, spin, &velocity, charge_orb_gather_smoke_color_us, 0);
     if (p != 0) {
-        p->life = life;
-        q2 = (u8 *)p + 0x20;
-        q2->unk_04 = 3;
-        q2->unk_0A = 0x7F;
-        q2->life = p->life;
+        p->timer = life;
+        q2 = &p->data.smoke;
+        q2->state = 3;
+        q2->alpha = 0x7F;
+        q2->fade_frames = p->timer;
     }
     if (rand_below_us(3) == 0) {
         vec_set_length_us(&delta, &delta, -0.5f);
         vec_add_ab(&at, m + 0x10, &delta);
         p = particle_spawn_smoke_us(&at, 0.1f, 1.0f, 0.8f, charge_orb_still_smoke_size_us * 210000.0f, spin, D_L01_001D66B0_0033E828, (charge_orb_still_smoke_color_us & 0xFFFFFF) | (charge_orb_still_smoke_alpha_us << 24), 0);
         if (p != 0) {
-            p->life = 60;
-            p->unk_03 = 0x44;
-            q = (u8 *)p + 0x20;
-            q->unk_04 = 3;
-            q->unk_0A = charge_orb_still_smoke_alpha_us;
-            q->life = p->life;
+            p->timer = 60;
+            p->blend = 0x44;
+            q = &p->data.smoke;
+            q->state = 3;
+            q->alpha = charge_orb_still_smoke_alpha_us;
+            q->fade_frames = p->timer;
         }
     }
 }

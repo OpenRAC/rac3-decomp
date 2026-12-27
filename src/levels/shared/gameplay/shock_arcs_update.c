@@ -18,6 +18,8 @@
 #include "structs/weapon.h"
 #include "structs/effects_types.h"
 #include "structs/gameplay_types.h"
+#include "structs/particle.h"
+#include "structs/enemy.h"
 
 
 /* declared by earlier blocks of L01_00348620.c, which this file was cut from */
@@ -34,7 +36,7 @@ extern struct ShockArcs shock_arcs[];
    and, on arrival, queues the damage hit and throws sparks. An arc is freed once its linger time
    ends. */
 void shock_arcs_update(struct Moby *shock_moby) {
-    extern u8 *moby_damage_record(void *);
+    extern struct DamageRecord *moby_damage_record(void *);
     extern void gravity_direction(void *, f32 *, s32);
     extern void vec_scale(f32 *, f32 *, f32);
     extern f32 angle_add(f32, f32);
@@ -52,14 +54,14 @@ void shock_arcs_update(struct Moby *shock_moby) {
     s32 i;
     for (i = 0; i < 48; i++) {
         struct ShockArcsArc *arc = (u8 *)&shock_arcs[i];
-        struct Moby *damage_record;
+        struct DamageRecord *damage_record;
         if (arc->unk_AC != shock_moby) continue;
         *(vu0_q *)&arc->unk_20 = *(vu0_q *)&arc->unk_40;
         if (arc->moby2) {
             damage_record = moby_damage_record(arc->moby2);
             if (damage_record) {
-                gravity_direction(((u8 *)arc->moby2) + 0x10, (f32 *)&delta, 1);
-                vec_scale((f32 *)&delta, (f32 *)&delta, damage_record->position.x);
+                gravity_direction(&((struct Moby *) arc->moby2)->position, (f32 *)&delta, 1);
+                vec_scale((f32 *)&delta, (f32 *)&delta, damage_record->aim_height);
                 vec_copy(&temporary, &delta);
                 __asm__(
                     "lqc2 $vf2, %3\n\t"
@@ -104,8 +106,8 @@ void shock_arcs_update(struct Moby *shock_moby) {
         if (arc->moby) {
             damage_record = moby_damage_record(arc->moby);
             if (damage_record) {
-                gravity_direction(((u8 *)arc->moby) + 0x10, (f32 *)&delta, 1);
-                vec_scale((f32 *)&delta, (f32 *)&delta, damage_record->position.x);
+                gravity_direction(&((struct Moby *) arc->moby)->position, (f32 *)&delta, 1);
+                vec_scale((f32 *)&delta, (f32 *)&delta, damage_record->aim_height);
                 vec_copy(&temporary, &delta);
                 __asm__(
                     "lqc2 $vf2, %3\n\t"
@@ -135,8 +137,8 @@ void shock_arcs_update(struct Moby *shock_moby) {
                     shock_moby->parent = ((ShockArcsArcUnkCC *)arc->unk_CC)->unk_20;
                     damage_info_fill(damage, shock_moby, 0x410000, arc_damage, &delta);
                 }
-                ((u8 *)damage)[0x18] = 5;
-                ((u8 *)damage)[0x19] = 3;
+                ((struct FireballDamage *) damage)->unk_18[0] = 5;
+                ((struct FireballDamage *) damage)->unk_18[1] = 3;
                 ((struct FireballDamage *)damage)->oclass = (u16)shock_moby->oclass;
                 damage_queue(arc->moby, damage);
                 arc->unk_C0 = 1;
@@ -458,7 +460,7 @@ void shock_arc_sparks(vu0_v4 *center, s32 spark_count, s32 style) {
     extern f32 vec3_dot(void *, void *);
     extern void vec_scale(f32 *, f32 *, f32);
     extern void vec_rotate_axis(void *, void *, void *, f32);
-    extern u8 *particle_spawn_sparkle(void *, s32, u32, f32, f32, f32, s32, s32, void *, s32);
+    extern struct Particle *particle_spawn_sparkle(void *, s32, u32, f32, f32, f32, s32, s32, void *, s32);
     vu0_v4 velocity;
     vu0_v4 position;
     vu0_v4 to_camera;
@@ -470,7 +472,7 @@ void shock_arc_sparks(vu0_v4 *center, s32 spark_count, s32 style) {
     f32 size;
     f32 speed;
     f32 angle;
-    u8 *p;
+    struct Particle *p;
 
     vec_sub_ab(&to_camera, camera_position, center);
     if (level_custom_gravity == 0) {
@@ -511,11 +513,11 @@ void shock_arc_sparks(vu0_v4 *center, s32 spark_count, s32 style) {
                 vec_scale((f32 *)&velocity, (f32 *)&velocity, 1.5f);
                 p = particle_spawn_sparkle(&position, 50, color, size * 0.1f * scale, size, D_L01_001DD3EC * 1.44f, 0, spin, &velocity, 0);
                 if (p != 0) {
-                    p[9] = 0x74;
+                    p->draw_range = 0x74;
                 }
                 p = particle_spawn_sparkle(&position, 50, 0x7F7F7F7F, size * 0.07f * scale, size * 0.7f, D_L01_001DD3EC * 1.44f, 1, -spin, &velocity, 0);
                 if (p != 0) {
-                    p[9] = 0x74;
+                    p->draw_range = 0x74;
                 }
             } else {
                 f32 scale;
@@ -526,11 +528,11 @@ void shock_arc_sparks(vu0_v4 *center, s32 spark_count, s32 style) {
                 vec_add_ab(&velocity, &velocity, &toward);
                 p = particle_spawn_sparkle(&position, 33, color, size * 0.1f * scale, size, D_L01_001DD3EC * 1.44f, 0, spin, &velocity, 0);
                 if (p != 0) {
-                    p[9] = 0x74;
+                    p->draw_range = 0x74;
                 }
                 p = particle_spawn_sparkle(&position, 33, 0x7F7F7F7F, size * 0.07f * scale, size * 0.7f, D_L01_001DD3EC * 1.44f, 1, -spin, &velocity, 0);
                 if (p != 0) {
-                    p[9] = 0x74;
+                    p->draw_range = 0x74;
                 }
             }
         } else {
@@ -540,11 +542,11 @@ void shock_arc_sparks(vu0_v4 *center, s32 spark_count, s32 style) {
                 vec_scale((f32 *)&velocity, (f32 *)&velocity, 1.5f);
                 p = particle_spawn_sparkle(&position, 50, color, size * 0.1f * scale, size, D_L01_001DD3EC * 1.44f, 0, spin, &velocity, 0);
                 if (p != 0) {
-                    p[9] = 0x74;
+                    p->draw_range = 0x74;
                 }
                 p = particle_spawn_sparkle(&position, 50, 0x7F7F7F7F, size * 0.07f * scale, size * 0.7f, D_L01_001DD3EC * 1.44f, 1, -spin, &velocity, 0);
                 if (p != 0) {
-                    p[9] = 0x74;
+                    p->draw_range = 0x74;
                 }
             } else {
                 f32 scale;
@@ -555,11 +557,11 @@ void shock_arc_sparks(vu0_v4 *center, s32 spark_count, s32 style) {
                 vec_add_ab(&velocity, &velocity, &toward);
                 p = particle_spawn_sparkle(&position, 33, color, size * 0.1f * scale, size, D_L01_001DD3EC * 1.44f, 0, spin, &velocity, 0);
                 if (p != 0) {
-                    p[9] = 0x74;
+                    p->draw_range = 0x74;
                 }
                 p = particle_spawn_sparkle(&position, 33, 0x7F7F7F7F, size * 0.07f * scale, size * 0.7f, D_L01_001DD3EC * 1.44f, 1, -spin, &velocity, 0);
                 if (p != 0) {
-                    p[9] = 0x74;
+                    p->draw_range = 0x74;
                 }
             }
         }
@@ -675,7 +677,7 @@ typedef struct {
 void lightning_bolt_update(struct Moby *moby) {
     extern void moby_remove(struct Moby *);
     extern void moby_point_position(struct Moby *,s32,vu0_q *);
-    extern void *moby_damage_record(struct Moby *);
+    extern struct DamageRecord *moby_damage_record(struct Moby *);
     extern void moby_empty_update_7_0034E808(struct Moby *);
     extern void lightning_bolt_step(struct Moby *);
     extern void sound_stop(s32);
@@ -834,7 +836,7 @@ void lightning_bolt_step(struct Moby *moby) {
     extern s32 rand_int(s32, s32);
     extern s32 rand_below(s32);
     extern void dir_from_angles(void *, f32, f32, f32);
-    extern u8 *particle_spawn_sparkle(void *, s32, f32, f32, u32, s32, s32, void *, f32, s32);
+    extern struct Particle *particle_spawn_sparkle(void *, s32, f32, f32, u32, s32, s32, void *, f32, s32);
     LightningBoltHit hit;
     struct LightningBoltStepVars *pvars = moby->pvar;
     f32 length = vec_distance(&moby->position, &pvars->end_point);

@@ -197,16 +197,6 @@ struct PopupMenuRecord {
 };
 
 /* Used by side_fighter_take_hit. */
-struct SideFighterTakeDamage {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 length;
-    /* 0x20 */ void *unk_20;
-    /* 0x24 */ u8 unk_24[8];
-    /* 0x2C */ f32 raw_amount;
-    /* 0x30 */ s32 unk_30;
-};
-
-/* Used by side_fighter_take_hit. */
 struct SideFighterTakeHealth {
     /* 0x00 */ f32 health;
     /* 0x04 */ u16 unk_04;
@@ -301,30 +291,6 @@ struct MuseumTeleporterVars2 {
     /* 0x30 */ vu0_v4 rotation;
 };
 
-/* Used by vehicle_flamethrower_fire. */
-struct VehicleFlamethrowerFireParticle {
-    /* 0x00 */ u8 unk_00[0xa];
-    /* 0x0A */ s16 unk_0A;
-    /* 0x0C */ u8 unk_0C[0x31];
-    /* 0x3D */ u8 unk_3D;
-};
-
-/* Used by vehicle_flamethrower_fire. */
-struct VehicleFlamethrowerFireRecord {
-    /* 0x00 */ u8 unk_00[0xa];
-    /* 0x0A */ s16 unk_0A;
-    /* 0x0C */ u8 unk_0C[0x31];
-    /* 0x3D */ u8 unk_3D;
-};
-
-/* Used by vehicle_l24_damage_update. */
-struct VehicleL24DamageHit {
-    /* 0x00 */ u8 unk_00[0x20];
-    /* 0x20 */ void *attacker;
-    /* 0x24 */ u8 unk_24[0x8];
-    /* 0x2C */ f32 unk_2C;
-};
-
 /* Used by walker_find_throwable. */
 struct WalkerFindThrowableAreaEntry {
     /* 0x00 */ u8 unk_00[0x30];
@@ -338,6 +304,10 @@ struct WalkerThrowerPostRecord {
     /* 0x00 */ u8 unk_00[0xf0];
     /* 0xF0 */ s32 unk_F0;
     /* 0xF4 */ void *unk_F4;
+    /* 0xF8 */ u8 unk_F8[0x148];
+    /* 0x240 */ u8 unk_240[0x90];
+    /* 0x2D0 */ u8 unk_2D0[0x4];
+    /* 0x2D4 */ u8 unk_2D4[0x10];
 };
 
 /* Used by bomb_game_player1_init. */

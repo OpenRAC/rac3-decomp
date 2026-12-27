@@ -25,13 +25,13 @@ typedef struct {
 /* Turns the held pad buttons into a conversation button code (1 triangle, 2 circle, 3 cross, 4
    square, 5 up, 7 down, 6 and 8 left and right, swapped by `mirror_mode_active`; 0 for none) and,
    when it differs from the last one, plays the matching hero animation. Returns the code. */
-s32 guise_talk_read_button_us(struct Moby *obj, u8 *other) {
+s32 guise_talk_read_button_us(struct Moby *obj, struct Moby *other) {
     GuiseTalkReadButtonSub *sub = obj->pvar;
     s32 r = 0;
     s32 b;
 
     if (sub->unk_480 != 0) {
-        if (other[0x60] & 2) {
+        if (other->anim_flags & 2) {
             sub->unk_480 = 0;
         }
     }

@@ -5,17 +5,6 @@
 
 /* localdecomp:start func_L30_0034AF80 */
 #include "vu0.h"
-typedef struct VidcomicShotProbe {
-    u8 pad0[0x10];
-    vu0_q pos;
-    u8 state;
-    u8 pad21[0x68 - 0x21];
-    u8 *vars;
-    u8 pad6C[0xAA - 0x6C];
-    u16 unk_AA;
-    u8 padAC[0xF0 - 0xAC];
-    f32 angle;
-} VidcomicShotProbe;
 typedef struct Vars_34BE60 {
     vu0_q unk_00;
     u8 pad10[4];
@@ -46,8 +35,8 @@ extern void vidcomic_shot_emit_particles_us(void *);
 /* Steps a projectile moby: in state 1 it spins and moves along its velocity, hitting things with
  * coll_line and coll_sphere_push (applying ball_damage_pushed), and in state 2 it is removed; also
  * updates its particles. */
-void vidcomic_shot_update_us(VidcomicShotProbe *obj) {
-    Vars_34BE60 *vars = (Vars_34BE60 *)obj->vars;
+void vidcomic_shot_update_us(struct Moby *obj) {
+    Vars_34BE60 *vars = (Vars_34BE60 *)obj->pvar;
     vu0_q npos[1];
     Hit_34BE60 hit;
 
@@ -57,24 +46,24 @@ void vidcomic_shot_update_us(VidcomicShotProbe *obj) {
         moby_set_state(obj, 1, -1);
         break;
     case 1:
-        obj->angle = angle_add_us(obj->angle, 0.104719765f);
-        vec_add_ba(npos, &obj->pos, &vars->unk_00);
+        obj->rotation.x = angle_add_us(obj->rotation.x, 0.104719765f);
+        vec_add_ba(npos, &obj->position, &vars->unk_00);
         damage_info_fill(&hit, obj, 1, vars->damage, vars);
-        hit.unk_1A = obj->unk_AA;
-        if (coll_line_us((u8 *)obj + 0x10, npos, 0, obj, &hit) != 0
-            || coll_sphere_push((u8 *)obj + 0x10, 0, obj, 0.3f) != 0
-            || timer_tick_us((u8 *)vars + 0x10) != 0) {
+        hit.unk_1A = obj->oclass;
+        if (coll_line_us(&obj->position, npos, 0, obj, &hit) != 0
+            || coll_sphere_push(&obj->position, 0, obj, 0.3f) != 0
+            || timer_tick_us(vars->pad10) != 0) {
             if (D_L30_001E9018_0034AF80[0] != 0) {
                 if (D_L30_001E9018_0034AF80[0] == vars->unk_14 || ((struct Moby *)D_L30_001E9018_0034AF80[0])->oclass == 0x15F9) {
                     goto commit;
                 }
-                ball_damage_pushed(obj, 0.5f, (u8 *)obj + 0x10, 1, vars->damage, 1.0f, 0, 1, 0);
+                ball_damage_pushed(obj, 0.5f, &obj->position, 1, vars->damage, 1.0f, 0, 1, 0);
             }
             moby_set_state(obj, 2, -1);
             return;
         }
     commit:
-        obj->pos = npos[0];
+        *(vu0_q *)&obj->position = npos[0];
         break;
     case 2:
         light_release(&vars->light_handle);

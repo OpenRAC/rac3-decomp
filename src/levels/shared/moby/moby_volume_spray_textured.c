@@ -5,6 +5,7 @@
 #include "structs/moby.h"
 #include "vu0.h"
 #include "structs/moby_types.h"
+#include "structs/particle.h"
 
 extern s32 moby_shadow_shapes_build_to(void *, s32);
 extern f32 rand_angle(void);
@@ -14,7 +15,7 @@ extern s32 rand_int(s32, s32);
 extern s32 rand_below(s32);
 extern f32 rand_range(f32, f32);
 extern void vec3_lerp(void *, void *, void *, f32);
-extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 moby_random_volume_points(void *, s32, void *, void *, f32);
 
 /* localdecomp:start func_L01_0044A030 */
@@ -29,7 +30,7 @@ void moby_volume_spray_textured(struct Moby *moby, vu0_v4 *drift, void *mask, s3
     s32 count;
     s32 n, i;
     f32 r1, r2;
-    u8 *particle;
+    struct Particle *particle;
     TexturedSprayVolume *volume;
 
     count = moby_shadow_shapes_build_to(moby, 0);
@@ -48,8 +49,8 @@ void moby_volume_spray_textured(struct Moby *moby, vu0_v4 *drift, void *mask, s3
                 c.z += 0.004f;
                 particle = particle_spawn_sprite(&a, &c, (rand_int(min_life, max_life) * 5 + 2) / 6, colour, 1, 0x2F, 0, 84000.0f, 168000.0f, 0.0f, 1);
                 if (particle) {
-                    particle[3] = type ? type : (rand_below(2) ? 0x48 : 0x44);
-                    particle[2] = particle_type_textures[texture_list][texture_slot];
+                    particle->blend = type ? type : (rand_below(2) ? 0x48 : 0x44);
+                    particle->texture = particle_type_textures[texture_list][texture_slot];
                 }
             } else {
                 a = volume->a;
@@ -67,8 +68,8 @@ void moby_volume_spray_textured(struct Moby *moby, vu0_v4 *drift, void *mask, s3
                 d.z += 0.004f;
                 particle = particle_spawn_sprite(&c, &d, (rand_int(min_life, max_life) * 5 + 2) / 6, colour, 1, 0x2F, 0, 63000.00390625f, 126000.0078125f, 0.0f, 1);
                 if (particle) {
-                    particle[3] = type ? type : (rand_below(3) ? 0x48 : 0x44);
-                    particle[2] = particle_type_textures[texture_list][texture_slot];
+                    particle->blend = type ? type : (rand_below(3) ? 0x48 : 0x44);
+                    particle->texture = particle_type_textures[texture_list][texture_slot];
                 }
             }
         }
@@ -83,8 +84,8 @@ void moby_volume_spray_textured(struct Moby *moby, vu0_v4 *drift, void *mask, s3
                 a.z += 0.008f;
                 particle = particle_spawn_sprite(&points[i], &a, (rand_int(12, 18) * 5 + 2) / 6, colour, 1, 0x2F, 0, 84000.0f, 168000.0f, 0.0f, 1);
                 if (particle) {
-                    particle[3] = type ? type : (rand_below(2) ? 0x48 : 0x44);
-                    particle[2] = particle_type_textures[texture_list][texture_slot];
+                    particle->blend = type ? type : (rand_below(2) ? 0x48 : 0x44);
+                    particle->texture = particle_type_textures[texture_list][texture_slot];
                 }
             }
         }

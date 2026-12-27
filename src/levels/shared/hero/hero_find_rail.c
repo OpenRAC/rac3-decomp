@@ -19,6 +19,7 @@
 #include "structs/effects_types.h"
 #include "structs/hero_types.h"
 #include "structs/globals_camera.h"
+#include "structs/enemy.h"
 
 typedef struct HeroFindRailTargetClassInfo {
     u8 pad0[0x46];
@@ -178,7 +179,7 @@ go:
         return;
     }
     e = (struct Hero *)hero;
-    height_above_rail = e->pos.z - ((f32 *)&points[0])[2];
+    height_above_rail = e->pos.z - ((vu0_v4 *) &points[0])->z;
     if (!(-0.5f < height_above_rail)) {
         return;
     }
@@ -515,7 +516,7 @@ f32 target_score_first_person(struct Moby *moby, struct HeroRotation *forward, f
 extern u8 camera_matrix[];
 extern struct Moby *target_mobys[];
 extern void matrix_transpose_rotation(void *a0, void *a1);
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern f32 target_score_first_person(struct Moby *moby, struct HeroRotation *forward, f32 range, f32 cone, f32 rise, s32 *out, void *view_matrix);
 extern f32 target_score(struct Moby *m, f32 a, f32 b, f32 c, f32 d, s32 *out);
 extern void vec_set_length(void *, s32, float);
@@ -539,7 +540,7 @@ struct Moby *target_search(void *aim, f32 range, f32 yaw, f32 cone, f32 rise, s3
     while ((m = target_mobys[i]) != 0) {
         if (cls != -1 && ((struct HeroFindRailTargetClassInfo *)m->pclass)->unk_46 != cls) goto next;
         if (cls == 5) {
-            u8 *data = moby_damage_record(m);
+            struct DamageRecord *data = moby_damage_record(m);
             if (!data || *(f32 *)data == 0.0f) goto next;
         }
         if (m->mode_flags & 0x1000) {
@@ -644,7 +645,7 @@ void hero_extra_layer_update(void)
     s32 sequence = 0;
     s32 item;
     f32 weight = 1.0f;
-    u8 *damage_record;
+    struct DamageRecord *damage_record;
     u8 *layer;
 
     if ((*(HeroExtraLayerState *)&hero).obj27FC) {
@@ -652,8 +653,8 @@ void hero_extra_layer_update(void)
         if (damage_record) {
             wanted = 1;
             sequence = 0x60;
-            if (damage_record[0x2C]) {
-                sequence = hero_hurt_layer_sequence(damage_record[0x2C]);
+            if (damage_record->unk_2B[1]) {
+                sequence = hero_hurt_layer_sequence(damage_record->unk_2B[1]);
                 if ((*(HeroExtraLayerState *)&hero).state_type == 1) {
                     weight = 0.7f;
                 }
@@ -1040,12 +1041,12 @@ void hero_gun_update(void) {
             f32 x = ratchet->x;
             f32 y = ratchet->y;
             ratchet->gun_rot = ratchet->rot;
-            ((f32 *)&ratchet->gun_rot)[2] = fast_atan2(target->position.x - x, target->position.y - y);
-            ((f32 *)&ratchet->gun_rot)[1] = -ratchet->pitch;
+            ((vu0_v4 *) &ratchet->gun_rot)->z = fast_atan2(target->position.x - x, target->position.y - y);
+            ((vu0_v4 *) &ratchet->gun_rot)->y = -ratchet->pitch;
         } else {
             ratchet->gun_rot = ratchet->rot;
-            ((f32 *)&ratchet->gun_rot)[2] = angle_add(ratchet->yaw, ratchet->target_yaw);
-            ((f32 *)&ratchet->gun_rot)[1] = -ratchet->pitch;
+            ((vu0_v4 *) &ratchet->gun_rot)->z = angle_add(ratchet->yaw, ratchet->target_yaw);
+            ((vu0_v4 *) &ratchet->gun_rot)->y = -ratchet->pitch;
         }
         m = ((HeroGunState *)hero)->gun_matrix;
         mat3_from_euler_vu0(m, m + 4);
@@ -1712,7 +1713,7 @@ void hero_place_item_mobys(s32 moby_arg)
                     moby_update_bounds((u8 *)moby);
                     moby->unk_34 &= ~4;
                 } else {
-                    qcopy_4EBDA8((u8 *)moby + 0x10, &(*(HeroFindRailView *)&hero).joint[joint].unk_30);
+                    qcopy_4EBDA8(&moby->pos, &(*(HeroFindRailView *)&hero).joint[joint].unk_30);
                     if (D_L01_001DBD30 == 0 || ((H_4EBDA8_row *)&weapon_table_l01[item_weapon_rows[(*(HeroFindRailView *)&hero).slot[k].item]])->hold == 0) {
                         if (k == 0) {
                             hero_hand_smooth((u8 *)moby, (struct HeroAttachMats *)(joint * 0x40 + (s32)joint_mtx), 0);
@@ -1724,14 +1725,14 @@ void hero_place_item_mobys(s32 moby_arg)
                             moby_anim_advance((u8 *)moby);
                         }
                         moby_update_bounds((u8 *)moby);
-                        copy_matrix_rows3((u8 *)moby + 0xC0, (struct HeroAttachMats *)(joint * 0x40 + (s32)joint_mtx));
+                        copy_matrix_rows3(moby->pad_C0, (struct HeroAttachMats *)(joint * 0x40 + (s32)joint_mtx));
                         if (!has_item_30 && !has_item_23 && !has_item_13_14_28_29) {
-                            mat3_normalize_columns((u8 *)moby + 0xC0);
+                            mat3_normalize_columns(moby->pad_C0);
                         }
                         axis[0] = 1.0f;
                         axis[1] = 0.0f;
                         axis[2] = 0.0f;
-                        vec_rotate_by_matrix(axis, axis, (u8 *)moby + 0xC0);
+                        vec_rotate_by_matrix(axis, axis, moby->pad_C0);
                         f = vec_length_xy(axis);
                         moby->rot_y = -fast_atan2(f, axis[2]);
                         moby->rot_z = fast_atan2(axis[0], axis[1]);
@@ -1765,7 +1766,7 @@ void hero_place_item_mobys(s32 moby_arg)
                     } else {
                         moby_anim_advance((u8 *)moby);
                         if (D_L01_001DBD30 == 0 || k != 0) {
-                            matrix_to_angles((struct HeroRotation *)(struct HeroAttachMats *)(joint * 0x40 + (s32)joint_mtx), (struct HeroRotation *)((u8 *)moby + 0xF0));
+                            matrix_to_angles((struct HeroRotation *)(struct HeroAttachMats *)(joint * 0x40 + (s32)joint_mtx), (struct HeroRotation *)&((struct Moby *) moby)->rotation);
                         } else {
                             hero_hand_smooth((u8 *)moby, (struct HeroAttachMats *)(joint * 0x40 + (s32)joint_mtx), 1);
                         }
@@ -1800,7 +1801,7 @@ void hero_place_item_mobys(s32 moby_arg)
                     qcopy_4EBDA8(&(*(HeroFindRailView *)&hero).unk_22C0, &scratch[3]);
                     hero_queue_glow_draw();
                     qcopy_4EBDA8(pack->unk_10, &scratch[3]);
-                    copy_matrix_rows3((u8 *)pack + 0xC0, scratch);
+                    copy_matrix_rows3(&pack->unk_C0, scratch);
                     moby_update_bounds((u8 *)pack);
                     {
                         f32 s;
@@ -1913,7 +1914,7 @@ extern s32 hero_hand_blocks_firing(void);
 extern s32 hero_camera_allowed(void);
 extern s32 hero_can_enable_item_30(void);
 extern void hero_item_layer_trigger(s32 a0);
-extern s32 fast_subtract_rotations_cf(void *);
+extern s32 timer_tick_byte(void *);
 extern s32 gadget_is_ready(s32);
 extern void gadget_prefetch(s32);
 extern void shield_charger_fire(s32);
@@ -2228,7 +2229,7 @@ void hero_item_switch(s32 slot)
         if (((HS_4EC600 *)(hero + slot * 0x50))->b1C == 1 && ((HS_4EC600 *)(hero + slot * 0x50))->b19 == 0) {
             ((HS_4EC600 *)(hero + slot * 0x50))->b19 = ((HS_4EC600 *)(hero + slot * 0x50))->b1D;
         }
-        if (fast_subtract_rotations_cf(&((HS_4EC600 *)(hero + slot * 0x50))->b19) == 0) {
+        if (timer_tick_byte(&((HS_4EC600 *)(hero + slot * 0x50))->b19) == 0) {
             changed = 0;
         }
         /* A gadget waits until its class has streamed in */
@@ -2757,7 +2758,7 @@ s32 hero_take_hit(s32 apply) {
             if ((hero_004ED8A8.state == 1 || hero_004ED8A8.state == 0x1D || hero_004ED8A8.look_cam_mode == 2) && !(contact->flags & 8)) {
                 moby = damage_queue_get(hero_004ED8A8.body_moby, 1, 0);
                 if (moby) {
-                    hero_damage(moby->scale);
+                    hero_damage(((struct MobyHit *)moby)->damage);
                 }
                 if (hero_004ED8A8.health == 0) {
                     hero_change_state_004ED8A8(0x16, 1);
@@ -2807,7 +2808,7 @@ s32 hero_take_hit(s32 apply) {
     } else if (hero_004ED8A8.invulnerable_frames == 0) {
         moby = damage_queue_get(hero_004ED8A8.body_moby, 1, 0);
         if (moby) {
-            hero_damage(moby->scale);
+            hero_damage(((struct MobyHit *)moby)->damage);
         } else {
             hero_damage(1);
         }

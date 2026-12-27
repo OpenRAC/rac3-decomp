@@ -83,21 +83,6 @@ struct BattledroneHasClearShotVars {
     /* 0x230 */ s32 unk_230;
 };
 
-/* Used by beam_effect_draw. */
-struct BeamEffectVars {
-    /* 0x00 */ s32 colour0;
-    /* 0x04 */ s32 colour1;
-    /* 0x08 */ u8 unk_08[8];
-    /* 0x10 */ f32 width0;
-    /* 0x14 */ f32 width1;
-    /* 0x18 */ f32 overlap;
-    /* 0x1C */ u8 unk_1C[0xc];
-    /* 0x28 */ u8 alpha0;
-    /* 0x29 */ u8 alpha1;
-    /* 0x2A */ u8 unk_2A;
-    /* 0x2B */ u8 unk_2B;
-};
-
 /* Used by beam_l01_effect_draw, beam_l30_effect_update and jittery_beam_update. */
 struct BeamEffect2Vars {
     /* 0x00 */ s32 ticks;
@@ -392,6 +377,10 @@ struct GalacticRangerShotVars {
     /* 0x4C */ s32 color;
     /* 0x50 */ s32 rgb;
     /* 0x54 */ f32 width;
+    /* 0x58 */ u8 unk_58[0x328];
+    /* 0x380 */ vu0_v4 unk_380;
+    /* 0x390 */ u8 unk_390[0x10];
+    /* 0x3A0 */ vu0_v4 unk_3A0;
 };
 
 /* Used by galactic_ranger_shot_spawn. */
@@ -721,12 +710,6 @@ struct MineEventApplyVars {
     /* 0x5C */ s32 unk_5C;
 };
 
-/* Used by mine_find_surface. */
-struct MineFindSurfaceVars {
-    /* 0x00 */ u8 unk_00[0x20];
-    /* 0x20 */ vu0_v4 gravity;
-};
-
 /* Used by mine_fire_message_fill. */
 struct MineFireMessageFillVars {
     /* 0x00 */ u8 unk_00[0x5c];
@@ -734,12 +717,6 @@ struct MineFireMessageFillVars {
     /* 0x60 */ u8 unk_60[0x1c];
     /* 0x7C */ s16 unk_7C;
     /* 0x7E */ s16 unk_7E;
-};
-
-/* Used by mine_fire_message_fill. */
-struct MineFireMessageFill2Vars {
-    /* 0x00 */ u8 unk_00[0x2c];
-    /* 0x2C */ void *player;
 };
 
 /* Used by mine_flatten_velocity and mine_offset_up. */
@@ -846,6 +823,7 @@ struct Miniturret2Vars {
     /* 0x20 */ s32 timer;
     /* 0x24 */ s32 unk_24;
     /* 0x28 */ s32 unk_28;
+    /* 0x2C */ u8 unk_2C[0x10];
 };
 
 /* Used by mp_blast_dome_inner_draw and mp_blast_dome_outer_draw. */
@@ -860,12 +838,6 @@ struct MpBlastDomeVars {
 struct MpBlastVars {
     /* 0x00 */ u8 unk_00[0x28];
     /* 0x28 */ s32 slot;
-};
-
-/* Used by mp_blast_effects. */
-struct MpBlastEffectsVars {
-    /* 0x00 */ u8 unk_00[0x30];
-    /* 0x30 */ void *owner;
 };
 
 /* Used by mp_dome_blast_effects, mp_dome_blast_spawn and mp_dome_blast_update. */
@@ -1045,12 +1017,6 @@ struct RocketLauncherVars {
     /* 0x48 */ s32 unk_48;
 };
 
-/* Used by rift_update. */
-struct Rift2Vars {
-    /* 0x000 */ u8 unk_00[0x12c];
-    /* 0x12C */ s32 unk_12C;
-};
-
 /* Used by shock_blaster_ray_ribbon. */
 struct ShockBlasterRayRibbonVars {
     /* 0x00 */ u8 unk_00[0x30];
@@ -1089,12 +1055,6 @@ struct ShockBlasterShotVars {
     /* 0x44 */ f32 unk_44;
     /* 0x48 */ u8 unk_48[0xc];
     /* 0x54 */ s32 unk_54;
-};
-
-/* Used by shock_cannon_flash_draw. */
-struct ShockCannonFlashVars {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 unk_10;
 };
 
 /* Used by shock_cannon_ray_draw. */
@@ -1215,12 +1175,6 @@ struct SuckCannonReel2Vars {
     /* 0x12C */ s32 unk_12C;
 };
 
-/* Used by switch_target_apply. */
-struct SwitchTargetApplyVars {
-    /* 0x000 */ u8 unk_00[0x3ec];
-    /* 0x3EC */ struct Moby *target;
-};
-
 /* Used by thrower_projectile_trail_draw. */
 struct ThrowerProjectileTrailVars {
     /* 0x00 */ u8 unk_00[0x30];
@@ -1297,12 +1251,6 @@ struct WeaponMuzzleBeamVars {
     /* 0x44 */ f32 glow_step;
     /* 0x48 */ u8 unk_48[8];
     /* 0x50 */ void *ratchet;
-};
-
-/* Used by weapon_upgrade_fx_draw. */
-struct WeaponUpgradeFx2Vars {
-    /* 0x00 */ u8 unk_00[4];
-    /* 0x04 */ s32 frames_left;
 };
 
 /* Used by whip_shock_wave_update. */

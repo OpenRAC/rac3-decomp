@@ -7,7 +7,7 @@
 #include "vu0.h"
 
 /* localdecomp:start func_L10_003C64B0 */
-extern struct MobySpawnRemainsCopy *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern void matrix_from_angles(void *, void *);
 extern s32 rand_int(s32, s32);
 extern void vec_rotate_axis(void *, void *, void *, f32);
@@ -20,23 +20,23 @@ extern void moby_update_bounds(struct MobySpawnRemainsCopy *);
 struct MobySpawnRemainsCopy *moby_spawn_remains_random_turn(struct Moby *src, s32 class_id, s32 a2) {
     vu0_v4 basis[2];
     vu0_v4 up_axis[2];
-    struct MobySpawnRemainsCopy *copy;
+    struct Moby *copy;
     f32 angle;
 
     copy = moby_spawn(class_id, 0x80);
     if (copy != 0) {
-        copy->unk_32 = 0xFF;
-        copy->unk_31 = 1;
-        copy->unk_2C = copy->unk_2C * (src->scale / src->pclass->scale);
-        *(vu0_v4 *)&copy->unk_10 = *(vu0_v4 *)&src->position;
+        copy->draw_dist = 0xFF;
+        copy->in_view = 1;
+        copy->scale = copy->scale * (src->scale / src->pclass->scale);
+        copy->position = *(vu0_v4 *)&src->position;
         matrix_from_angles(basis, &src->rotation);
         angle = (f32)rand_int(0, 7) * 3.1415927f * 0.25f;
         vec_rotate_axis(&basis[0], &basis[0], up_axis, angle);
         vec_rotate_axis(&basis[1], &basis[1], up_axis, angle);
-        matrix_to_angles(basis, (u8 *)copy + 0xF0);
+        matrix_to_angles(basis, &copy->rotation);
         copy->light = src->light;
-        copy->unk_30 = a2;
-        copy->unk_34 = 0;
+        copy->update_dist = a2;
+        copy->mode_flags = 0;
         moby_update_bounds(copy);
         return copy;
     }
@@ -55,7 +55,7 @@ extern void crate_debris_spawn(void *, s32, void *, s32, s32, s32, s32, s32, s32
 extern void bolts_drop_level(void *, s32, f32);
 extern void moby_remove(void *);
 extern void vec_rotate_by_matrix(void *, void *, void *);
-extern s32 explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
+extern struct Moby *explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                               s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
 /* Update for a breakable prop: on damage it throws debris, leaves a class 0x1EB2 moby turned at

@@ -19,6 +19,8 @@
 #include "structs/sound.h"
 #include "structs/weapon.h"
 #include "structs/render_types.h"
+#include "structs/particle.h"
+#include "structs/enemy.h"
 
 
 /* Declared earlier in L01_00340670.c, used by the functions below. */
@@ -148,15 +150,6 @@ void shield_shell_draw(struct Moby *moby) {
 /* localdecomp:start func_L01_00342D18 */
 #include "vu0.h"
 typedef struct {
-    /* 0x00 */ u8 unk_00;
-    /* 0x01 */ u8 unk_01;
-    /* 0x02 */ u8 unk_02;
-    /* 0x03 */ u8 unk_03;
-    /* 0x04 */ u32 color;
-    /* 0x08 */ u32 pad8;
-    /* 0x0C */ f32 size;
-} ShieldTrailSparkle;
-typedef struct {
     /* 0x00 */ u8 pad[0xF8];
     /* 0xF8 */ u8 *data;
 } ParticleTextureTableView;
@@ -187,7 +180,7 @@ void shield_trails_draw(struct Moby *moby) {
     extern void vec_jitter(void *, f32);
     extern f32 vec_length(void *);
     extern void vec_scale(void *, void *, f32);
-    extern ShieldTrailSparkle *particle_spawn_follow_sparkle(void *, s32, s32, s32);
+    extern struct Particle *particle_spawn_follow_sparkle(void *, s32, s32, s32);
     extern void shield_trail_strip(void *, s32, s32, s32, u32, u32, u32, u32, s32, s32, s32, f32, f32, f32);
     vu0_v4 points[20];
     vu0_v4 center;
@@ -199,7 +192,7 @@ void shield_trails_draw(struct Moby *moby) {
     s32 i, j, newest, next;
     f32 radius;
     vu0_v4 *head;
-    ShieldTrailSparkle *particle;
+    struct Particle *particle;
     center = pvars->center;
     if (level >= 4) turn_degrees = 10.0f;
     if (level == 2 || level == 3) texture = 15;
@@ -233,7 +226,7 @@ void shield_trails_draw(struct Moby *moby) {
         if (particle) {
             particle->color = shield_trail_head_sparkle_alpha_bits | pvars->color;
             particle->size = shield_trail_head_sparkle_size * 210000.0f;
-            particle->unk_02 = particle_type_textures.data[1];
+            particle->texture = particle_type_textures.data[1];
         }
         }
         particle = particle_spawn_follow_sparkle(head, 2, 0, 1);
@@ -265,7 +258,7 @@ extern f32 rand_range_signed(f32, f32);
 /* The floats are declared among the ints (the registers are the same under EABI: ints and floats
    count separately) because gcc emits the argument moves in prototype order, and retail sets $f13
    before $a2 and $f14 before $t2. */
-extern u8 *particle_spawn_sparkle(f32 *pos, s32 life, f32 size_end, f32 size, s32 colour, s32 roll,
+extern struct Particle *particle_spawn_sparkle(f32 *pos, s32 life, f32 size_end, f32 size, s32 colour, s32 roll,
                              s32 spin, f32 *velocity, f32 z, s32 n);
 
 /*
@@ -283,7 +276,7 @@ void shield_zap_sparkles(vu0_q *at, s32 colour)
     f32 f;
     f32 speed;
     f32 a;
-    u8 *sparkle;
+    struct Particle *sparkle;
 
     for (i = 0; i < 8; i++) {
         f = rand_range(1.0f, 6.0f);
@@ -301,11 +294,11 @@ void shield_zap_sparkles(vu0_q *at, s32 colour)
         pos[2] += rand_range_signed(0.0f, 0.1f);
         sparkle = particle_spawn_sparkle(pos, 17, f * 0.1f, f, colour | 0x7F000000, 0, spin, velocity, 0.0f, 1);
         if (sparkle != 0) {
-            sparkle[9] = 0x74;
+            sparkle->draw_range = 0x74;
         }
         sparkle = particle_spawn_sparkle(pos, 17, f * 0.04f, f * 0.4f, 0x7F7F7F7F, 1, -spin, velocity, 0.0f, 1);
         if (sparkle != 0) {
-            sparkle[9] = 0x74;
+            sparkle->draw_range = 0x74;
         }
     }
 }
@@ -511,11 +504,11 @@ extern s32 explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, 
 extern void small_blast_spawn(void *, void *, s32, f32, f32);
 extern void moby_gravity_up(void *, void *, s32);
 extern void moby_level_up(void *, void *);
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern void missile_spring_turn(void *, void *, void *, void *, void *, s32, f32, f32, f32, f32);
 extern f32 vec_distance_squared(void *, void *);
 extern s32 hero_ground_carry_check(void);
-extern u8 *particle_spawn_rising_smoke(struct Moby *, u8 *, s32, s32, s32, f32);
+extern struct Particle *particle_spawn_rising_smoke(struct Moby *, u8 *, s32, s32, s32, f32);
 extern void projectile_curve_release(s32);
 extern void target_claims_release(s32);
 extern void projectile_curve_update(s32, void *, s32);
@@ -731,7 +724,7 @@ void small_missile_flight(struct Moby *moby) {
     }
     pvars->speed = pvars->speed + pvars->accel * 1.44f;
     if (pvars->target != 0) {
-        u8 *r = moby_damage_record(pvars->target);
+        struct DamageRecord *r = moby_damage_record(pvars->target);
         moby_gravity_up(pvars->target, &info.v.a, 1);
         /* FAKEMATCH: extra temporary; the snapshot of `level_custom_gravity` only changes gcse's table size */
         flag = level_custom_gravity;

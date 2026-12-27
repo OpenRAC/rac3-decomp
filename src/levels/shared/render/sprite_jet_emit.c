@@ -6,6 +6,7 @@
 #include "pvars/shared_render.h"
 #include "structs/moby.h"
 #include "structs/globals_weapons.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L08_003C73B8 */
 #include "vu0.h"
@@ -37,7 +38,7 @@ extern f32 rand_range(f32, f32);
 extern void vec_set_length(void *, void *, f32);
 extern s32 rand_below(s32);
 extern s32 rand_int(s32, s32);
-extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void particle_spawn_glare(void *, void *, s32, f32);
 
 /* Emits one frame of spinning sprites around a point, thrown in random directions on top of a
@@ -51,7 +52,7 @@ void sprite_jet_emit(struct Moby *moby, vu0_v4 *origin, vu0_v4 *base_velocity) {
     s32 color;
     u8 alpha;
     f32 spread;
-    u8 *particle;
+    struct Particle *particle;
 
     pvars = moby->pvar;
     pos = *origin;
@@ -75,8 +76,8 @@ void sprite_jet_emit(struct Moby *moby, vu0_v4 *origin, vu0_v4 *base_velocity) {
                               sprite_jet_sprite_start_size * 210000.0f, sprite_jet_sprite_end_size * 210000.0f,
                               rand_range(sprite_jet_sprite_gravity * 0.3f, sprite_jet_sprite_gravity), 0);
         if (particle != 0) {
-            particle[2] = *particle_type_textures.unk_10;
-            particle[3] = rand_below(2) ? 0x48 : 0x44;
+            particle->texture = *particle_type_textures.unk_10;
+            particle->blend = rand_below(2) ? 0x48 : 0x44;
         }
     }
     if (rand_below(6) == 0) {

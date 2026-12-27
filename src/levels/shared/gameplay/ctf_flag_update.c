@@ -8,6 +8,7 @@
 #include "structs/globals_gameplay.h"
 #include "structs/globals_network.h"
 #include "structs/mp_match.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L40_00430928 */
 typedef int u128_00430928 __attribute__((mode(TI)));
@@ -192,7 +193,7 @@ extern s32 rand_int_mp(s32, s32);
 extern f32 rand_range_mp(f32, f32);
 extern void vec_scale(void *, void *, f32);
 extern void fire_burst_spawn(void *, void *, f32, s32, f32, s32, f32, s32, s32, s32, s32);
-extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void explosion_spawn(void *, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32,
     s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern u8 particle_texture_table[];
@@ -237,7 +238,7 @@ __asm__(".extern D_L40_00247A00, 4");
  */
 void explosion_burst_effect(f32 scale, u8 *pos, s32 n, s32 flash_arg, s32 explosion_chance) {
     u8 velocity[0x10];
-    u8 *sprite;
+    struct Particle *sprite;
 
     rand_direction(velocity, explosion_burst_flame_speed * 0.5f * 0.020000001f, explosion_burst_flame_speed * 0.020000001f);
     fire_burst_spawn(pos, velocity, -1e+05f, explosion_burst_flame_life, scale * explosion_burst_flame_radius, 7, -5.0f, 5, explosion_burst_flame_count, flash_arg, 0);
@@ -259,9 +260,9 @@ void explosion_burst_effect(f32 scale, u8 *pos, s32 n, s32 flash_arg, s32 explos
                 f32 t = rand_range_mp(explosion_burst_spark_gravity * 0.6f, explosion_burst_spark_gravity);
                 sprite = particle_spawn_spinning_sprite(pos, velocity, k, m, 0x7F407FFF, 0x407FFF, f20, f20, t, 0);
                 if (sprite != 0) {
-                    sprite[9] = 0xF2;
-                    sprite[3] = rand_below_mp(explosion_burst_blend_odds) ? 0x44 : 0x48;
-                    sprite[2] = ((u8 *)tb->unk_184)[3];
+                    sprite->draw_range = 0xF2;
+                    sprite->blend = rand_below_mp(explosion_burst_blend_odds) ? 0x44 : 0x48;
+                    sprite->texture = ((u8 *)tb->unk_184)[3];
                 }
             }
             if (rand_below_mp(4)) {
@@ -269,7 +270,7 @@ void explosion_burst_effect(f32 scale, u8 *pos, s32 n, s32 flash_arg, s32 explos
                 s32 m;
                 f32 s, f20, f21, t;
                 vec_scale(velocity, velocity, explosion_burst_trail_speed_scale);
-                ((struct Moby *)velocity)->bsphere.z = fabs_asm(((struct Moby *)velocity)->bsphere.z);
+                ((vu0_v4 *)velocity)->z = fabs_asm(((vu0_v4 *)velocity)->z);
                 k = (explosion_burst_trail_life * 5 + 2) / 6;
                 m = rand_int_mp(-2, 2);
                 s = explosion_burst_spark_size * scale;
@@ -278,9 +279,9 @@ void explosion_burst_effect(f32 scale, u8 *pos, s32 n, s32 flash_arg, s32 explos
                 t = rand_range_mp(explosion_burst_trail_gravity * 0.6f, explosion_burst_trail_gravity);
                 sprite = particle_spawn_spinning_sprite(pos, velocity, k, m, 0x7F0048FF, 0x48FF, f20, f21, t, 0);
                 if (sprite != 0) {
-                    sprite[9] = 0xF2;
-                    sprite[3] = rand_below_mp(explosion_burst_blend_odds) ? 0x44 : 0x48;
-                    sprite[2] = ((u8 *)tb->unk_184)[3];
+                    sprite->draw_range = 0xF2;
+                    sprite->blend = rand_below_mp(explosion_burst_blend_odds) ? 0x44 : 0x48;
+                    sprite->texture = ((u8 *)tb->unk_184)[3];
                 }
             }
             n--;

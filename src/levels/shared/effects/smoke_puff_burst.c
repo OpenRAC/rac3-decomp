@@ -6,6 +6,7 @@
 #include "names/levels/shared.h"
 #include "structs/moby.h"
 #include "vu0.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L41_0041B350 */
 __asm__(".extern D_00241120, 16");
@@ -16,7 +17,7 @@ __asm__(".extern D_L41_002476FC, 4");
 extern s32 smoke_burst_colour;
 extern s32 smoke_burst_alt_colour;
 extern u8 *particle_texture_table[];
-extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void vec_random_direction_length(f32 *, f32, f32);
 extern f32 rand_range_mp(f32, f32);
 extern s32 rand_below_mp(s32);
@@ -31,7 +32,7 @@ extern s32 rand_int_mp(s32, s32);
 void smoke_puff_burst(struct Moby *moby, s32 count, f32 size_gain, f32 size_min, f32 size_max, f32 speed_min, f32 speed_max, f32 rise_min, f32 rise_max) {
     f32 velocity[4];
     s32 i;
-    u8 *particle;
+    struct Particle *particle;
     s32 colour;
     f32 size;
     f32 k;
@@ -64,8 +65,8 @@ void smoke_puff_burst(struct Moby *moby, s32 count, f32 size_gain, f32 size_min,
         particle = particle_spawn_sprite(moby, velocity, (rand_int_mp(0x5A, 0x96) * 5 + 2) / 6, colour, -2, 0x7F, 0x7F, size * 210000.0f, size * 210000.0f, size_gain * 0.00040000002f, 0);
         if (particle != 0) {
             u8 b = particle_texture_table[0][rand_below_mp(3) + 0xA];
-            particle[3] = 0x44;
-            particle[2] = b;
+            particle->blend = 0x44;
+            particle->texture = b;
         }
         i++;
     } while (i < count);

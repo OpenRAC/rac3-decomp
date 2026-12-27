@@ -4,10 +4,6 @@
 #include "structs/hero.h"
 #include "common.h"
 
-typedef struct {
-    u8 pad[148];
-    u8 *(*fn)(u8 *);
-} ActorClassTable;
 typedef void (*Fn_335C70)(u8 *);
 
 typedef void (*Callback_00335AD0)(u8 *, s32, s32);

@@ -4,11 +4,13 @@
 #include "names/levels/level_24.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l24_001df51c.h"
+#include "structs/spline.h"
 #include "structs/moby.h"
 #include "structs/globals_gameplay.h"
 #include "structs/render_types.h"
 #include "structs/hero.h"
 #include "structs/cuboid.h"
+#include "structs/enemy.h"
 
 /* declared by functions of L24_003519E8.c, which this file was cut from */
 extern s32 coll_hit_moby[];
@@ -56,7 +58,7 @@ extern f32 D_L24_001DD564;
 __asm__(".extern D_L24_001DD564, 4");
 extern f32 D_L24_001DD568;
 __asm__(".extern D_L24_001DD568, 4");
-extern f32 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern s32 rand_below(s32);
 extern s32 rand_int(s32, s32);
 extern f32 rand_range(f32, f32);
@@ -136,7 +138,7 @@ void walker_thrower_update(struct Moby *moby) {
     s32 var_f13;
     s32 var_f14;
     s32 var_f15;
-    f32 *temp_4_8;
+    struct DamageRecord *temp_4_8;
     f32 temp_4_2;
     f32 temp_f0;
     f32 temp_f0_2;
@@ -317,7 +319,7 @@ void walker_thrower_update(struct Moby *moby) {
                         if (path_index != -1) {
                             temp_16 = &moby->position;
                             path = map_path_table[path_index];
-                            start_distance = vec_distance_xy(temp_16, (u8 *)path + 0x10);
+                            start_distance = vec_distance_xy(temp_16, ((SplinePath *) path)->points);
                             if (vec_distance_xy(temp_16, (u8 *)path + (*path * 0x10)) < start_distance) {
                                 walker_set_path(moby, map_path_table[pvars->unk_2F4], 0, *path - 1);
                             } else {
@@ -885,7 +887,7 @@ void walker_thrower_update(struct Moby *moby) {
                     }
                     break;
                 case 7:                             /* switch 2 */
-                    if (((s32) frame_counter >= 3) && ((temp_16_8 = moby_array + (pvars->unk_2EC << 8), temp_4_8 = moby_damage_record(temp_16_8), (temp_16_8 == 0)) || (temp_3_5 = *(u8 *)&((struct Hero *)temp_16_8)->unk_20, (temp_3_5 == 0xFE)) || (temp_3_5 == 0xFD) || (*temp_4_8 <= 0.0f)) && (pvars->unk_234 == 1)) {
+                    if (((s32) frame_counter >= 3) && ((temp_16_8 = moby_array + (pvars->unk_2EC << 8), temp_4_8 = moby_damage_record(temp_16_8), (temp_16_8 == 0)) || (temp_3_5 = *(u8 *)&((struct Hero *)temp_16_8)->unk_20, (temp_3_5 == 0xFE)) || (temp_3_5 == 0xFD) || (temp_4_8->health <= 0.0f)) && (pvars->unk_234 == 1)) {
                         moby_set_state(moby, 0x14, 2);
                         if (moby->cur_seq != 3) {
                             moby_anim_blend(moby, 3, 0, 8);

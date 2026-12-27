@@ -18,13 +18,15 @@
 #include "structs/globals_gameplay.h"
 #include "structs/weapon.h"
 #include "structs/gameplay_types.h"
+#include "structs/particle.h"
 
 typedef struct {
-    u8 pad0[0xB0];
-    u8 velocity[0xC4 - 0xB0];
-    struct Moby *owner;
-    u8 padC8[0xD4 - 0xC8];
-    f32 damage;
+    /* 0x00 */ u8 pad0[0xB0];
+    /* 0xB0 */ u8 velocity[0xC4 - 0xB0];
+    /* 0xC4 */ struct Moby *owner;
+    /* 0xC8 */ u8 unk_C8[0x8];
+    /* 0xD0 */ u8 unk_D0[0x4];
+    /* 0xD4 */ f32 damage;
 } V_3CC220;
 typedef struct {
     u8 pad0[0x18];
@@ -103,10 +105,10 @@ extern void vec_set_length(f32 *, void *, f32);
 extern void vec3_cross(void *, void *, void *);
 extern void rand_direction(void *, f32, f32);
 extern s32 rand_int(s32, s32);
-extern void particle_spawn_moving_ray(void *, void *, s32, f32, f32, f32, f32, s32, s32, s32, s32);
-extern u8 *particle_spawn_sparkle(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 roll_kind,
+extern struct Particle *particle_spawn_moving_ray(void *, void *, s32, f32, f32, f32, f32, s32, s32, s32, s32);
+extern struct Particle *particle_spawn_sparkle(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 roll_kind,
                              s32 spin, void *velocity, f32 unk, s32 delay);
-extern u8 *particle_spawn_burst(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 a3, s32 spin,
+extern struct Particle *particle_spawn_burst(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 a3, s32 spin,
                              void *velocity, s32 t2, s32 t3, s16 arg8, s32 arg9);
 
 /* Spawns a projectile (moby class 0x1B33) at pos with velocity dir, oriented along it with the
@@ -311,8 +313,8 @@ extern f32 rand_range(f32, f32);
 extern void vec_rotate_axis(void *, f32, void *, void *);
 extern void vec_scale(void *, void *, f32);
 extern void dir_from_angles(void *, f32, f32, f32);
-extern u8 *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
-extern u8 *particle_spawn_glow(void *, void *, s32, s32, f32, f32, s32, s32, s32, s32, s32);
+extern struct Particle *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+extern struct Particle *particle_spawn_glow(void *, void *, s32, s32, f32, f32, s32, s32, s32, s32, s32);
 
 /* Impact effect at a point: spark_count sparkle particles thrown towards `camera_position`
    (probably the camera), smoke_count puffs of dark smoke and two glows. short_glow gives the
@@ -334,9 +336,9 @@ void bolt_shot_impact_effect(void *point, s32 smoke_count, s32 spark_count, s32 
     f32 size;
     f32 yaw;
     f32 pitch;
-    struct BoltShotImpactSmoke *smoke;
-    struct BoltShotImpactSmokeData *smoke_data;
-    u8 *glow;
+    struct Particle *smoke;
+    SmokeData *smoke_data;
+    struct Particle *glow;
 
     *(vu0_q *)&up_axis = 0;
     up_axis.z = 1.0f;
@@ -368,14 +370,14 @@ void bolt_shot_impact_effect(void *point, s32 smoke_count, s32 spark_count, s32 
             c.z = pos->z + rand_range_signed(0.0f, 0.1f);
             smoke = particle_spawn_smoke(&c, 0.0f, 1.0f, 1.01f, size, k, &a, 0x7F202020, 0);
             if (smoke != 0) {
-                smoke->unk_0A = 0x4B;
-                smoke_data = (u8 *)smoke + 0x20;
-                smoke->unk_03 = 0x44;
-                smoke->unk_09 = 0x44;
-                smoke_data->unk_1C = 4.0f;
-                smoke_data->unk_04 = 3;
-                smoke_data->unk_0A = 0x30;
-                smoke_data->unk_0B = (u8)smoke->unk_0A;
+                smoke->timer = 0x4B;
+                smoke_data = &smoke->data.smoke;
+                smoke->blend = 0x44;
+                smoke->draw_range = 0x44;
+                smoke_data->drift.w = 4.0f;
+                smoke_data->state = 3;
+                smoke_data->alpha = 0x30;
+                smoke_data->fade_frames = (u8)smoke->timer;
             }
         }
     }
@@ -396,7 +398,7 @@ void bolt_shot_impact_effect(void *point, s32 smoke_count, s32 spark_count, s32 
         else
             glow = particle_spawn_glow(&glow_pos, &a, bolt_shot_impact_color, bolt_shot_impact_glow_color, size, 0.1f, rand_int(0x15, 0x32), 1, 1, -1, one);
         if (glow != 0)
-            glow[2] = particle_type_textures[0x16C / 4][1];
+            glow->texture = particle_type_textures[0x16C / 4][1];
     }
 }
 /* localdecomp:end func_L01_003CD248 */
@@ -423,7 +425,7 @@ void arc_shot_update(struct Moby *moby) {
         vec_add_ba(pos, pvars->velocity, pos);
         arc_shot_collide(moby, (int)&old_pos);
         arc_shot_update_curve((u8 *)moby);
-        if (timer_tick((u8 *)pvars + 0xD0)) {
+        if (timer_tick(pvars->unk_D0)) {
             moby->state = 2;
             arc_shot_impact_effect(pos, 20, 5, 0, moby, pvars->owner != 0);
         }
@@ -661,9 +663,9 @@ void arc_shot_impact_effect(void *point, s32 smoke_count, s32 spark_count, s32 s
     f32 size;
     f32 yaw;
     f32 pitch;
-    struct ArcShotImpactSmoke *smoke;
-    struct ArcShotImpactSmokeData *smoke_data;
-    u8 *glow;
+    struct Particle *smoke;
+    SmokeData *smoke_data;
+    struct Particle *glow;
 
     *(vu0_q *)&up_axis = 0;
     up_axis.z = 1.0f;
@@ -695,14 +697,14 @@ void arc_shot_impact_effect(void *point, s32 smoke_count, s32 spark_count, s32 s
             c.z = pos->z + rand_range_signed(0.0f, 0.1f);
             smoke = particle_spawn_smoke(&c, 0.0f, 1.0f, 1.01f, size, k, &a, 0x7F202020, 0);
             if (smoke != 0) {
-                smoke->unk_0A = 0x4B;
-                smoke_data = (u8 *)smoke + 0x20;
-                smoke->unk_03 = 0x44;
-                smoke->unk_09 = 0x44;
-                smoke_data->unk_1C = 4.0f;
-                smoke_data->unk_04 = 3;
-                smoke_data->unk_0A = 0x30;
-                smoke_data->unk_0B = (u8)smoke->unk_0A;
+                smoke->timer = 0x4B;
+                smoke_data = &smoke->data.smoke;
+                smoke->blend = 0x44;
+                smoke->draw_range = 0x44;
+                smoke_data->drift.w = 4.0f;
+                smoke_data->state = 3;
+                smoke_data->alpha = 0x30;
+                smoke_data->fade_frames = (u8)smoke->timer;
             }
         }
     }
@@ -724,7 +726,7 @@ void arc_shot_impact_effect(void *point, s32 smoke_count, s32 spark_count, s32 s
             else
                 glow = particle_spawn_glow(&glow_pos, &a, arc_shot_impact_color, arc_shot_impact_glow_color, size, 0.1f, rand_int(0x15, 0x32), 1, 1, -1, one);
             if (glow != 0)
-                glow[2] = particle_type_textures[0x16C / 4][1];
+                glow->texture = particle_type_textures[0x16C / 4][1];
         }
     }
 }
@@ -841,7 +843,7 @@ void strip_shot_update(StripShotMoby *moby) {
     f32 length;
     int hit;
     u8 *pos;
-    StripShotMoby *owner;
+    struct Moby *owner;
     ShotDamageRecord *damage_ptr;
 
     if (moby->state == 2) {
@@ -975,14 +977,6 @@ typedef struct {
     s32 color1;     /* 0x2C */
 } V_003CE8A8;
 
-typedef struct {
-    u8 pad0[0x10];
-    vu0_v4 pos;     /* 0x10 */
-    u8 pad20[0x48];
-    V_003CE8A8 *vars; /* 0x68 */
-    u8 pad6C[0x54];
-    vu0_v4 rot[3];  /* 0xC0 */
-} M_003CE8A8;
 
 extern vu0_v4 camera_position_003CE8A8 __attribute__((section(".sdata")));
 extern s32 D_L01_001DBCA0;
@@ -1014,7 +1008,7 @@ extern f32 strip_shot_shape_table[];
    moby's frame, one four-vertex strip and then five more from a table, each drawn textured and
    again tinted with a scrolling texture. It shrinks as it nears `camera_position` (probably the
    camera). */
-void strip_shot_draw(M_003CE8A8 *self) {
+void strip_shot_draw(struct Moby *self) {
     extern void packet_set_gs_register(s32, unsigned long);
     extern void fx_strip_vu1_setup(void);
     extern f32 vec_distance(void *, void *);
@@ -1036,7 +1030,7 @@ void strip_shot_draw(M_003CE8A8 *self) {
     f32 length;
     f32 c, cy;
 
-    pvars = self->vars;
+    pvars = self->pvar;
     color0 = strip_shot_color_0;
     color1 = strip_shot_color_1;
     pvars->color0 = color0;
@@ -1050,7 +1044,7 @@ void strip_shot_draw(M_003CE8A8 *self) {
     packet_set_gs_register(0x14, 0xFF9000000260);
     packet_set_gs_register(0x47, 0x513F1);
     fx_strip_vu1_setup();
-    camera_distance = vec_distance(&self->pos, &camera_position_003CE8A8);
+    camera_distance = vec_distance(&self->position, &camera_position_003CE8A8);
     if (camera_distance < D_L01_001DF1FC_003CE8A8) {
         near_scale = D_L01_001DF200_003CE8A8 + camera_distance / D_L01_001DF1FC_003CE8A8 * (1.0f - D_L01_001DF200_003CE8A8);
     } else {
@@ -1059,10 +1053,10 @@ void strip_shot_draw(M_003CE8A8 *self) {
     width = pvars->size_share * near_scale;
     length = width * pvars->intensity;
     for (i = 0; i < 4; i++) {
-        vec_scale(&corner, &self->rot[0], D_L01_001DF210_003CE8A8[i + i] * length);
-        vec_scale(&offset, &self->rot[1], D_L01_001DF214_003CE8A8[i + i] * width);
+        vec_scale(&corner, &self->matrix[0], D_L01_001DF210_003CE8A8[i + i] * length);
+        vec_scale(&offset, &self->matrix[1], D_L01_001DF214_003CE8A8[i + i] * width);
         vec_add_ab(&corner, &offset, &corner);
-        vec_add_ab(&corner, &corner, &self->pos);
+        vec_add_ab(&corner, &corner, &self->position);
         cy = corner.y;
         c = corner.x;
         strip_shot_strip_positions[i * 3] = c;
@@ -1086,12 +1080,12 @@ void strip_shot_draw(M_003CE8A8 *self) {
         for (i = 0; i < 4; i++) {
             row = &strip_shot_shape_table[j * 12];
             row2 = &strip_shot_shape_table[j * 12 + 2];
-            vec_scale(&corner, &self->rot[0], row[i * 3] * length);
-            vec_scale(&offset, &self->rot[1], row[i * 3 + 1] * width);
+            vec_scale(&corner, &self->matrix[0], row[i * 3] * length);
+            vec_scale(&offset, &self->matrix[1], row[i * 3 + 1] * width);
             vec_add_ab(&corner, &offset, &corner);
-            vec_scale(&offset, &self->rot[2], row2[i * 3] * width);
+            vec_scale(&offset, &self->matrix[2], row2[i * 3] * width);
             vec_add_ab(&corner, &offset, &corner);
-            vec_add_ab(&corner, &corner, &self->pos);
+            vec_add_ab(&corner, &corner, &self->position);
             cy = corner.y;
             c = corner.x;
             strip_shot_strip_positions[i * 3] = c;

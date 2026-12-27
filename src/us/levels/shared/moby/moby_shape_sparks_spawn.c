@@ -4,6 +4,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/globals_weapons.h"
 #include "structs/moby_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L01_00406CA0 */
 #include "vu0.h"
@@ -14,7 +15,7 @@ extern void rand_direction_us(void *, f32, f32);
 extern f32 rand_range_signed_us(f32, f32);
 extern f32 rand_range_us(f32, f32);
 extern s32 rand_int_us(s32, s32);
-extern u8 *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void vec3_lerp_us(void *, void *, void *, f32);
 /* Gets points from `moby_shadow_shapes_build_to` in the scratchpad and spawns two sprite
    particles at each, a small one in core_colour and one six times larger in glow_colour. An entry
@@ -27,7 +28,7 @@ s32 moby_shape_sparks_spawn_us(void *moby, s32 arg1, s32 arg2) {
     s32 i;
     s32 t;
     s32 n;
-    u8 *out;
+    struct Particle *out;
     if (count == 0) return 0;
     p = (MobyShapePoint *)0x70000000;
     for (i = 0; i < count; i++, p++) {
@@ -44,7 +45,7 @@ s32 moby_shape_sparks_spawn_us(void *moby, s32 arg1, s32 arg2) {
             n = rand_int_us(10, 15);
             g = f * 6.0f;
             out = particle_spawn_sprite_us(&a, zero_vector_us_l01, (n), arg2, t, 0x30, 0x30, g * 210000.0f, 4200.0f, -0.000833333354f, 0);
-            if (out) out[2] = *particle_type_textures_us[0].texture;
+            if (out) out->texture = *particle_type_textures_us[0].texture;
         } else {
             f32 f, g;
             a = p->a;
@@ -62,7 +63,7 @@ s32 moby_shape_sparks_spawn_us(void *moby, s32 arg1, s32 arg2) {
             n = rand_int_us(10, 15);
             g = f * 6.0f;
             out = particle_spawn_sprite_us(&c, zero_vector_us_l01, (n), arg2, t, 0x30, 0x30, g * 210000.0f, 4200.0f, -0.000833333354f, 0);
-            if (out) out[2] = *particle_type_textures_us[0].texture;
+            if (out) out->texture = *particle_type_textures_us[0].texture;
         }
     }
     return 1;

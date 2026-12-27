@@ -6,6 +6,7 @@
 #include "structs/sound.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "structs/particle.h"
 
 typedef struct FlameEnemyVars {
     u8 pad00[0x44];
@@ -92,7 +93,7 @@ extern f32 rand_range_us(f32, f32);
 extern s32 ball_damage_pushed(void *, void *, f32, f32, s32, f32, s32, s32, s32);
 extern void vec_jitter_us(void *, f32);
 extern f32 rand_range_signed_us(f32, f32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 extern s32 anim_frame_reached_us(void *, f32);
 extern s32 glow_shot_spawn(void *, void *, void *, s32, s32, s32, f32, f32, f32);
 extern void flame_enemy_aim_update(void *);
@@ -120,7 +121,7 @@ void flame_enemy_update_us(struct Moby *self) {
     s32 k4;
     struct MapPathTable *p;
     struct SoundSlot *e;
-    u8 *q;
+    struct Particle *q;
 
     d = self->pvar;
     flame_enemy_upkeep_us(self);
@@ -263,7 +264,7 @@ void flame_enemy_update_us(struct Moby *self) {
                                       rand_range_us(1.0f, 1.5f) * 210000.0f,
                                       rand_range_signed_us(0.0f, 0.002f));
                 if (q != 0) {
-                    q[2] = *D_L07_0021EC98_0034EFD8.unk_5C;
+                    q->texture = *D_L07_0021EC98_0034EFD8.unk_5C;
                 }
             }
         } else {
@@ -358,7 +359,7 @@ void flame_enemy_update_us(struct Moby *self) {
                                       rand_range_us(1.0f, 1.5f) * 210000.0f,
                                       rand_range_signed_us(0.0f, 0.002f));
                 if (q != 0) {
-                    q[2] = *D_L07_0021EC98_0034EFD8.unk_5C;
+                    q->texture = *D_L07_0021EC98_0034EFD8.unk_5C;
                 }
             }
         } else {

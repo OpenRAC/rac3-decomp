@@ -5,6 +5,7 @@
 #include "structs/moby.h"
 #include "structs/shared_vehicles_records.h"
 #include "vu0.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L39_0052CF88 */
 
@@ -13,7 +14,7 @@ extern void vec_scale_us(void *, void *, f32);
 extern void *hero_aim_target_mp(void *, s32, s32, f32, f32, f32, f32, f32, s32);
 extern void vec_rotate_by_matrix_us(void *, void *, void *);
 extern f32 vec_distance_us(void *, void *);
-extern u8 *moby_damage_record_us(u8 *);
+extern struct DamageRecord *moby_damage_record_us(u8 *);
 extern void reticle_marker_add(s32, void *, u32, void *, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
 extern f32 vec_length_us(void *);
 extern s32 moby_get_guber(void *);
@@ -57,7 +58,7 @@ void vehicle_type0_driver_fire_us(struct Moby *a0)
     struct Moby *r;
     VehicleType0DriverFireDataView *t;
     struct Moby *hit;
-    struct Moby *h;
+    struct DamageRecord *h;
     u8 *e;
     s32 st;
     s32 id;
@@ -107,7 +108,7 @@ void vehicle_type0_driver_fire_us(struct Moby *a0)
         d = vec_distance_us(pl->camera, &r->position) / 150.0f;
         h = moby_damage_record_us(r);
         if (h != 0) {
-            sc = h->position.x;
+            sc = h->aim_height;
         }
         vec_scale_us(&v30, &r->matrix[2], sc);
         vec_add_ab(&v30, &r->position, &v30);

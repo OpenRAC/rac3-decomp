@@ -44,13 +44,13 @@ s32 mp_gui_element_call_f32(s32 element_id, f32 arg_a)
   }
   element = (void *) gui_page_find_element(gui_manager_current_page(pages), element_id);
   is_missing = element == 0;
-  if (is_missing || ((*((s32 (**)(void *, s32)) (((u8 *) (*((void **) (((u8 *) element) + 8)))) + 0x10)))(element, mp_gui_element_type_word_s32x2) == 0))
+  if (is_missing || ((((struct GuiElement *) element)->methods->is_kind)(element, mp_gui_element_type_word_s32x2) == 0))
   {
     element = 0;
   }
   if (element != 0)
   {
-    type_id = (*((s32 (**)(void *)) (((u8 *) (*((void **) (((u8 *) element) + 8)))) + 0xC)))(element);
+    type_id = (((struct GuiElement *) element)->methods->get_kind)(element);
  do { } while (0);
     handler = (void *) func_L39_00613990(mp_gui_f32_handlers, type_id);
     if (handler != 0)

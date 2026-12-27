@@ -29,7 +29,7 @@ s32 sniper_trail_update_mp(struct Moby *moby) {
         do {
             rec->angle = angle_add(rec->angle, rec->angle2);
             sniper_trail_place_point_mp((u8 *)trail, i);
-            rec = (struct SniperTrailRec *)((u8 *)rec + 0x30);
+            rec = (struct SniperTrailRec *)(rec->unk_30);
             i++;
         } while (i < count);
     }

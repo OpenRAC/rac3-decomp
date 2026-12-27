@@ -4,6 +4,7 @@
 #include "names/levels/mp_core.h"
 #include "structs/multiplayer_menu_records.h"
 #include "structs/globals_network.h"
+#include "structs/mp_widgets.h"
 
 /* declared by functions of L39_0068F810.c, which this file was cut from */
 extern struct MpLobbyContext *mp_lobby_context;
@@ -39,37 +40,22 @@ typedef struct {
     s32 rest[5];
 } S_0068FA80_Ranges;
 
-typedef struct S_0068FA80_Obj S_0068FA80_Obj;
-typedef struct {
-    u8 pad0[0x1C];
-    void (*setVisible)(S_0068FA80_Obj *, s32, s32);
-    u8 pad20[0x24];
-    void (*setScale)(S_0068FA80_Obj *, s32, f32, f32);
-    u8 pad48[0x44];
-    s32 (*getSelected)(S_0068FA80_Obj *);
-    u8 pad90[0x28];
-    void (*setText)(S_0068FA80_Obj *, void *);
-} S_0068FA80_Vt;
-struct S_0068FA80_Obj {
-    u8 pad0[0x60];
-    S_0068FA80_Vt *vt;
-};
 typedef struct {
     u8 pad0[0x110];
-    S_0068FA80_Obj *list;
+    struct MpWidget *list;
     u8 pad114[0x10];
-    S_0068FA80_Obj *title;
-    S_0068FA80_Obj *desc;
-    S_0068FA80_Obj *clan_name;
-    S_0068FA80_Obj *unk_130;
+    struct MpWidget *title;
+    struct MpWidget *desc;
+    struct MpWidget *clan_name;
+    struct MpWidget *unk_130;
     u8 pad134[4];
-    S_0068FA80_Obj *unk_138;
-    S_0068FA80_Obj *unk_13C;
-    S_0068FA80_Obj *unk_140;
-    S_0068FA80_Obj *unk_144;
-    S_0068FA80_Obj *unk_148;
-    S_0068FA80_Obj *unk_14C;
-    S_0068FA80_Obj *skill_icons[4];
+    struct MpWidget *unk_138;
+    struct MpWidget *unk_13C;
+    struct MpWidget *unk_140;
+    struct MpWidget *unk_144;
+    struct MpWidget *unk_148;
+    struct MpWidget *unk_14C;
+    struct MpWidget *skill_icons[4];
     u8 pad160[0x150];
     s32 player_count;
     s32 ids[0x40];
@@ -96,9 +82,6 @@ typedef struct {
     /* 0x00 */ u8 pad_00[0x48];
     /* 0x48 */ s32 unk_48;
 } MpPlayerPanelUpdateAccountInfoView;
-
-
-
 
 
 /*
@@ -133,7 +116,7 @@ void mp_player_panel_update(char *menu) {
     if (state->player_count == 0) {
         return;
     }
-    row = state->list->vt->getSelected(state->list);
+    row = state->list->vtable->get_cursor(state->list);
     if (row == -1) {
         return;
     }
@@ -153,11 +136,11 @@ void mp_player_panel_update(char *menu) {
         clan = mp_clan_find_by_id((s32)mp_state->clan, state->highlighted_id, info.clan_id);
     }
     if (clan != 0) {
-        state->clan_name->vt->setText(state->clan_name, (void *)(clan + 0x20));
+        state->clan_name->vtable->set_text(state->clan_name, (void *)(clan + 0x20));
     } else {
-        state->clan_name->vt->setText(state->clan_name, text_get(0x12C6));
+        state->clan_name->vtable->set_text(state->clan_name, text_get(0x12C6));
     }
-    state->clan_name->vt->setScale(state->clan_name, 1, 1.0f, 0.0f);
+    state->clan_name->vtable->set_shrink_to_fit(state->clan_name, 1, 1.0f, 0.0f);
 
     rank_record = mp_ladder_get_position(ladder, state->highlighted_id, 1, 0);
     if (rank_record != 0) {
@@ -166,19 +149,19 @@ void mp_player_panel_update(char *menu) {
         text[0] = 0;
     }
     mode = 0;
-    state->unk_130->vt->setText(state->unk_130, text);
+    state->unk_130->vtable->set_text(state->unk_130, text);
     mp_sprintf(text, mp_ignore_panel_number_format, info.unk_08);
-    state->unk_13C->vt->setText(state->unk_13C, text);
+    state->unk_13C->vtable->set_text(state->unk_13C, text);
     mp_sprintf(text, mp_ignore_panel_number_format, info.unk_0C);
-    state->unk_140->vt->setText(state->unk_140, text);
+    state->unk_140->vtable->set_text(state->unk_140, text);
     mp_sprintf(text, mp_ignore_panel_number_format, info.unk_14);
-    state->unk_144->vt->setText(state->unk_144, text);
+    state->unk_144->vtable->set_text(state->unk_144, text);
     mp_sprintf(text, mp_ignore_panel_number_format, info.unk_18);
-    state->unk_148->vt->setText(state->unk_148, text);
+    state->unk_148->vtable->set_text(state->unk_148, text);
     mp_sprintf(text, mp_ignore_panel_number_format, info.unk_28);
-    state->unk_14C->vt->setText(state->unk_14C, text);
+    state->unk_14C->vtable->set_text(state->unk_14C, text);
     mp_sprintf(text, mp_ignore_panel_number_format, info.unk_2C);
-    state->unk_138->vt->setText(state->unk_138, text);
+    state->unk_138->vtable->set_text(state->unk_138, text);
 
     lookup_service = (s32)mp_state->accounts;
     location = mp_player_lookup_find_by_id(lookup_service, state->highlighted_id);
@@ -204,27 +187,27 @@ void mp_player_panel_update(char *menu) {
             deviation++;
             rating++;
         }
-        state->skill_icons[0]->vt->setVisible(state->skill_icons[0], icon_count > 0, 0);
-        state->skill_icons[1]->vt->setVisible(state->skill_icons[1], icon_count >= 2, 0);
-        state->skill_icons[2]->vt->setVisible(state->skill_icons[2], icon_count >= 3, 0);
-        state->skill_icons[3]->vt->setVisible(state->skill_icons[3], icon_count >= 4, 0);
+        state->skill_icons[0]->vtable->on_state_change(state->skill_icons[0], icon_count > 0, 0);
+        state->skill_icons[1]->vtable->on_state_change(state->skill_icons[1], icon_count >= 2, 0);
+        state->skill_icons[2]->vtable->on_state_change(state->skill_icons[2], icon_count >= 3, 0);
+        state->skill_icons[3]->vtable->on_state_change(state->skill_icons[3], icon_count >= 4, 0);
     }
 
     if (*(s32 *)mp_lobby_context->account == state->highlighted_id) {
-        state->title->vt->setText(state->title, text_get(0xFAE));
-        state->desc->vt->setText(state->desc, text_get(0xFAC));
+        state->title->vtable->set_text(state->title, text_get(0xFAE));
+        state->desc->vtable->set_text(state->desc, text_get(0xFAC));
     } else if (mode == 0) {
-        state->title->vt->setText(state->title, text_get(0xFAD));
-        state->desc->vt->setText(state->desc, text_get(0xFAD));
+        state->title->vtable->set_text(state->title, text_get(0xFAD));
+        state->desc->vtable->set_text(state->desc, text_get(0xFAD));
     } else if (mode == 1) {
-        state->title->vt->setText(state->title, text_get(0xFAE));
-        state->desc->vt->setText(state->desc, text_get(0xF76));
+        state->title->vtable->set_text(state->title, text_get(0xFAE));
+        state->desc->vtable->set_text(state->desc, text_get(0xF76));
     } else if (mode == 2) {
-        state->title->vt->setText(state->title, text_get(0xFAE));
-        state->desc->vt->setText(state->desc, text_get(0xFAF));
+        state->title->vtable->set_text(state->title, text_get(0xFAE));
+        state->desc->vtable->set_text(state->desc, text_get(0xFAF));
     } else if (mode == 3) {
-        state->title->vt->setText(state->title, text_get(0xFAE));
-        state->desc->vt->setText(state->desc, text_get(0xFB1));
+        state->title->vtable->set_text(state->title, text_get(0xFAE));
+        state->desc->vtable->set_text(state->desc, text_get(0xFB1));
     }
 }
 /* localdecomp:end func_L39_0068FA80 */
@@ -392,7 +375,7 @@ void *mp_buddies_screen_init(const s32 menu_address) {
 
     mp_menu_init(menu);
     menu->unk_60 = mp_buddies_screen_vtable;
-    menu->unk_2A4 = (u8 *)menu + 0x27C8;
+    menu->unk_2A4 = menu->unk_27C8;
     B_init_0068FFD8(&list_item, (s32)mp_buddies_empty_string, text_get(0x101A), 0.275f, 0.535f, 0.345f, 0.618f, 0xB, -1);
     label_y = mp_buddies_label_top_y;
     A_init_0068FFD8(&label0, (s32)text_get(0xF8E), 0.687f, label_y, 1.0f, 1.0f);

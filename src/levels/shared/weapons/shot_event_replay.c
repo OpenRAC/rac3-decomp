@@ -6,6 +6,7 @@
 #include "structs/shared_weapons_records.h"
 #include "structs/weapons_types.h"
 #include "structs/globals_weapons.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L39_0066E378 */
 #include "vu0.h"
@@ -25,7 +26,7 @@ typedef struct {
 extern void vec_rotate_by_matrix(void *, void *, void *);
 extern void moby_joint_matrix(void *, s32, void *);
 extern void moby_point_position(void *, s32, void *);
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern void vec_scale(void *, void *, f32);
 extern f32 vec_length(void *);
 extern void dir_from_angles(void *, f32, f32, f32);
@@ -111,14 +112,14 @@ void shot_event_replay(void *unused, struct ShotEventReplayRecord2 *shot, struct
         vec_rotate_by_matrix(&muzzle, &vehicle_type0_muzzle_offsets[g->unk_2FE], (u8 *)g->moby + 0xC0);
         vec_add_ab(&muzzle, &muzzle, ((struct ShotEventReplayRecord4 *)shooter->unk_2528)->moby + 0x10);
         if (target != 0) {
-            struct Moby *sz;
+            struct DamageRecord *sz;
             u8 *t;
             u8 *x;
 
             distance = 0.1f;
-            sz = (struct Moby *)moby_damage_record(target);
+            sz = moby_damage_record(target);
             if (sz != 0) {
-                distance = sz->position.x;
+                distance = sz->aim_height;
             }
             vec_scale(&aim_at, &target->matrix[2], distance);
             vec_add_ba(&aim_at, &target->position, &aim_at);
@@ -177,14 +178,14 @@ void shot_event_replay(void *unused, struct ShotEventReplayRecord2 *shot, struct
         }
         moby_point_position(g->moby, g->unk_2FF ? 0x12 : 0x11, &muzzle);
         if (target != 0) {
-            struct Moby *sz;
+            struct DamageRecord *sz;
             u8 *t;
             u8 *x;
 
             distance = 0.1f;
-            sz = (struct Moby *)moby_damage_record(target);
+            sz = moby_damage_record(target);
             if (sz != 0) {
-                distance = sz->position.x;
+                distance = sz->aim_height;
             }
             vec_scale(&aim_at, &target->matrix[2], distance);
             vec_add_ba(&aim_at, &target->position, &aim_at);

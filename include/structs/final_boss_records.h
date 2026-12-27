@@ -75,16 +75,6 @@ struct FinalBossOrbRecord {
     /* 0xD40 */ f32 unk_D40;
 };
 
-/* Used by final_boss_orb_update. */
-struct FinalBossOrbRecord2 {
-    /* 0x00 */ u8 unk_00[2];
-    /* 0x02 */ u8 unk_02;
-    /* 0x03 */ u8 unk_03;
-    /* 0x04 */ u32 unk_04;
-    /* 0x08 */ u8 unk_08[0xe8];
-    /* 0xF0 */ vu0_v4 rotation;
-};
-
 /* Used by final_boss_tick_common_us. */
 struct FinalBossTickRecord {
     /* 0x00 */ u8 unk_00[0x10];

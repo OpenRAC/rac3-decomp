@@ -10,6 +10,7 @@
 #include "structs/moby.h"
 #include "structs/globals_save.h"
 #include "structs/gameplay_types.h"
+#include "structs/shared_moby_records.h"
 
 typedef struct {
     u8 pad0[0x79A4];
@@ -87,9 +88,9 @@ s32 chunk_at_position(s32 position)
 /* localdecomp:end func_L01_0042AEC0 */
 
 /* localdecomp:start func_L01_0042AF50 */
-extern struct Moby *tie_bounds;
+extern struct TieRecord *tie_bounds;
 extern unsigned char *tie_bounds_end;
-extern struct Moby *shrub_bounds;
+extern struct ShrubRecord *shrub_bounds;
 extern unsigned char *shrub_bounds_end;
 extern struct Moby *moby_array;
 extern unsigned char *moby_array_end;
@@ -99,18 +100,20 @@ extern unsigned char *moby_array_end;
    by setting or clearing a flag on each. */
 void chunk_visibility_apply(int chunk)
 {
+    struct TieRecord *tie;
+    struct ShrubRecord *shrub;
     struct Moby *entry;
-    for (entry = tie_bounds; (u8 *)entry != tie_bounds_end; entry = (struct Moby *)&entry->state) {
-        if (chunk_at_position((s32)entry) != chunk)
-            ((u8 *)entry)[0x1E] |= 4;
+    for (tie = tie_bounds; (u8 *)tie != tie_bounds_end; tie++) {
+        if (chunk_at_position((s32)tie) != chunk)
+            tie->flags |= 4;
         else
-            ((u8 *)entry)[0x1E] &= 0xFB;
+            tie->flags &= 0xFB;
     }
-    for (entry = shrub_bounds; (u8 *)entry != shrub_bounds_end; entry = (struct Moby *)&entry->state) {
-        if (chunk_at_position((s32)entry) != chunk)
-            ((u8 *)entry)[0x16] |= 1;
+    for (shrub = shrub_bounds; (u8 *)shrub != shrub_bounds_end; shrub++) {
+        if (chunk_at_position((s32)shrub) != chunk)
+            shrub->flags |= 1;
         else
-            ((u8 *)entry)[0x16] &= 0xFE;
+            shrub->flags &= 0xFE;
     }
     for (entry = moby_array; (u8 *)entry != moby_array_end; entry++) {
         if (entry->oclass != 0) {

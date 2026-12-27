@@ -14,12 +14,6 @@ extern void moby_remove_us(void *);
 #include "structs/moby.h"
 #include "structs/globals_vehicles.h"
 #include "structs/vehicles_types.h"
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 pos;
-    /* 0x20 */ u8 unk_20[0x48];
-    /* 0x68 */ VehicleShotL18UpdateView *vars;
-} M_00323518;
 
 /* localdecomp:start func_L18_003230E8 */
 #include "vu0.h"
@@ -139,7 +133,7 @@ void vehicle_shot_l18_update_us(VehicleShotUpdateMoby *o) {
     ray[0] = o->pos;
     vec_add_ab(&m->pos, &m->pos, &ray[1]);
     o->pos = m->pos;
-    if (((f32 *)&o->pos)[0] < 0.0f || ((f32 *)&o->pos)[1] < 0.0f || ((f32 *)&o->pos)[2] < 0.0f) {
+    if (((vu0_v4 *) &o->pos)->x < 0.0f || ((vu0_v4 *) &o->pos)->y < 0.0f || ((vu0_v4 *) &o->pos)->z < 0.0f) {
         moby_remove_us(o);
         return;
     }
@@ -149,8 +143,8 @@ void vehicle_shot_l18_update_us(VehicleShotUpdateMoby *o) {
     s.unk_20 = 1;
     s.unk_00 = ray[1];
     set_vector_length_xy_us(&s, &s, 1.0f);
-    ((f32 *)&s.unk_00)[2] = 1.0f;
-    ((f32 *)&s.unk_00)[3] = 5627.9248f;
+    ((vu0_v4 *) &s.unk_00)->z = 1.0f;
+    ((vu0_v4 *) &s.unk_00)->w = 5627.9248f;
     s.unk_18 = 3;
     s.unk_19 = 3;
     s.oclass = o->oclass;

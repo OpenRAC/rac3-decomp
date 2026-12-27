@@ -6,6 +6,7 @@
 #include "structs/moby.h"
 #include "structs/shared_vehicles_records.h"
 #include "vu0.h"
+#include "structs/guber.h"
 
 /* localdecomp:start func_L39_00533250 */
 
@@ -118,7 +119,7 @@ void vehicle_type3_update(struct Moby *moby) {
                 if (driver != 0) {
                     vehicle->position2 = moby->position;
                     vehicle->rotation2 = moby->rotation;
-                    (*(void (**)(u8 *, s32, s32, s32, s32))(driver->unk_14 + 0x34))(driver, 0, 1, 0, 1);
+                    (((struct GuberVtable *) driver->unk_14)->set_state)(driver, 0, 1, 0, 1);
                     moby_set_state(moby, 3, -1);
                 }
             }

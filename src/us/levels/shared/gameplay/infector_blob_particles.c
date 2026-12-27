@@ -3,6 +3,7 @@
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
 #include "vu0.h"
+#include "structs/particle.h"
 
 
 /* localdecomp:start func_L01_003DF888 */
@@ -11,7 +12,7 @@ extern s32 rand_int_us(s32, s32);
 extern f32 rand_range_us(f32, f32);
 extern void rand_direction_us(void *, f32, f32);
 extern void vec_scale_us(f32 *, f32 *, f32);
-extern u8 *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern void gravity_up(void *, void *);
 extern void vec_set_length_us(f32 *, f32 *, f32);
 extern void particle_spawn_spark_us(void *, void *, s32, f32, f32);
@@ -22,7 +23,7 @@ void infector_blob_particles_us(u8 *self) {
     vu0_v4 position, velocity, offset, direction;
     if (rand_below_us(3) == 0) {
         s32 life, spin;
-        u8 *p;
+        struct Particle *p;
         rand_direction_us(&velocity, 0.035f, 0.05f);
         vec_scale_us((f32 *)&offset, (f32 *)&velocity, 10.0f);
         vec_add_ab(&position, &offset, self + 0x10);
@@ -32,13 +33,13 @@ void infector_blob_particles_us(u8 *self) {
         spin = rand_int_us(-1, -3);
         p = particle_spawn_sprite_us(&position, &velocity, life, 0x5A182, spin, 64, 0, 126000.0078125f, 231000.0f, 0.00666666683f, 0);
         if (p) {
-            p[3] = rand_below_us(2) ? 0x48 : 0x44;
-            p[2] = *D_L01_00221174_003DF888[0];
+            p->blend = rand_below_us(2) ? 0x48 : 0x44;
+            p->texture = *D_L01_00221174_003DF888[0];
         }
     }
     if (rand_below_us(3) == 0) {
         s32 life, spin;
-        u8 *p;
+        struct Particle *p;
         rand_direction_us(&velocity, 0.01f, 0.04f);
         vec_scale_us((f32 *)&offset, (f32 *)&velocity, 10.0f);
         vec_add_ab(&position, &offset, self + 0x10);
@@ -46,13 +47,13 @@ void infector_blob_particles_us(u8 *self) {
         spin = rand_int_us(-1, -3);
         p = particle_spawn_sprite_us(&position, &velocity, life, 0x5A182, spin, 64, 0, 105000.0f, 84000.0f, 0.00666666683f, 0);
         if (p) {
-            p[3] = rand_below_us(2) ? 0x48 : 0x44;
-            p[2] = *particle_glob_textures_us[0];
+            p->blend = rand_below_us(2) ? 0x48 : 0x44;
+            p->texture = *particle_glob_textures_us[0];
         }
     }
     if (rand_below_us(3) == 0) {
         s32 life, spin;
-        u8 *p;
+        struct Particle *p;
         rand_direction_us(&velocity, 0.01f, 0.03f);
         vec_scale_us((f32 *)&offset, (f32 *)&velocity, 10.0f);
         vec_add_ab(&position, &offset, self + 0x10);
@@ -60,8 +61,8 @@ void infector_blob_particles_us(u8 *self) {
         spin = rand_int_us(-1, -3);
         p = particle_spawn_sprite_us(&position, &velocity, life, 0x5A182, spin, 64, 0, 84000.0f, 42000.0f, 0.00666666683f, 0);
         if (p) {
-            p[3] = rand_below_us(2) ? 0x48 : 0x44;
-            p[2] = *D_L01_002211A0_003DF888[0];
+            p->blend = rand_below_us(2) ? 0x48 : 0x44;
+            p->texture = *D_L01_002211A0_003DF888[0];
         }
     }
     if (rand_below_us(3) == 0) {

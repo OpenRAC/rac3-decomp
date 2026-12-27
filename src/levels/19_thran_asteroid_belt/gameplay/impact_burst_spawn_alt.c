@@ -6,6 +6,7 @@
 #include "structs/moby.h"
 #include "structs/thran_asteroid_belt_records.h"
 #include "vu0.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L19_003C41F0 */
 __asm__(".extern D_L19_001DE908, 4");
@@ -37,10 +38,10 @@ extern void vec_scale(void *, void *, f32);
 extern f32 rand_angle(void);
 extern void dir_from_angles(void *, f32, f32, f32);
 extern s32 rand_int(s32, s32);
-extern u8 *particle_spawn_sparkle(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 roll_kind,
+extern struct Particle *particle_spawn_sparkle(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 roll_kind,
                              s32 spin, void *velocity, f32 unk, s32 delay);
-extern struct ImpactBurstSpawnSmoke *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
-extern u8 *particle_spawn_glow(void *, void *, s32, s32, f32, f32, s32, s32, s32, s32, s32);
+extern struct Particle *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+extern struct Particle *particle_spawn_glow(void *, void *, s32, s32, f32, f32, s32, s32, s32, s32, s32);
 
 /* Impact effect at a point: sparks thrown within 60 degrees of the direction to the camera,
    puffs of dark smoke and two glows. The glows move the caller's point towards the camera as
@@ -62,9 +63,9 @@ void impact_burst_spawn_alt(void *position, s32 smoke_count, s32 spark_count, s3
     f32 size;
     f32 yaw;
     f32 pitch;
-    struct ImpactBurstSpawnSmoke *smoke;
-    struct ImpactBurstSpawnSmokeData *smoke_data;
-    u8 *glow;
+    struct Particle *smoke;
+    SmokeData *smoke_data;
+    struct Particle *glow;
 
     *(vu0_q *)&axis = 0;
     axis.z = 1.0f;
@@ -96,14 +97,14 @@ void impact_burst_spawn_alt(void *position, s32 smoke_count, s32 spark_count, s3
             offset.z = point->z + rand_range_signed(0.0f, 0.1f);
             smoke = particle_spawn_smoke(&offset, 0.0f, 1.0f, 1.01f, size, k, &spawn, 0x7F202020, 0);
             if (smoke != 0) {
-                smoke->unk_0A = 0x4B;
-                smoke_data = (u8 *)smoke + 0x20;
-                smoke->unk_03 = 0x44;
-                smoke->unk_09 = 0x44;
-                smoke_data->unk_1C = 4.0f;
-                smoke_data->unk_04 = 3;
-                smoke_data->unk_0A = 0x30;
-                smoke_data->unk_0B = smoke->unk_0A;
+                smoke->timer = 0x4B;
+                smoke_data = &smoke->data.smoke;
+                smoke->blend = 0x44;
+                smoke->draw_range = 0x44;
+                smoke_data->drift.w = 4.0f;
+                smoke_data->state = 3;
+                smoke_data->alpha = 0x30;
+                smoke_data->fade_frames = smoke->timer;
             }
         }
     }
@@ -124,7 +125,7 @@ void impact_burst_spawn_alt(void *position, s32 smoke_count, s32 spark_count, s3
         else
             glow = particle_spawn_glow(&glow_pos, &spawn, thran_impact_alt_colour, thran_impact_alt_glow_end_colour, size, 0.1f, rand_int(0x15, 0x32), 1, 1, -1, one);
         if (glow != 0)
-            glow[2] = thran_particle_texture_table[0x16C / 4][1];
+            glow->texture = thran_particle_texture_table[0x16C / 4][1];
     }
 }
 /* localdecomp:end func_L19_003C41F0 */

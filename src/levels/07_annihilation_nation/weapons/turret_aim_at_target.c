@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_07.h"
 #include "names/levels/frontbin.h"
@@ -120,11 +121,11 @@ void turret_aim_at_target(struct Moby *moby) {
     struct ArenaTurretVars *pvars = moby->pvar;
     f32 yaw, pitch;
     target = *(vu0_q *)&pvars->target;
-    ((f32 *)&target)[2] += -0.75f;
-    yaw = angle_sub(fast_atan2(((f32 *)&target)[0] - moby->position.x,
-                                  ((f32 *)&target)[1] - moby->position.y), 1.57079637f);
+    ((vu0_v4 *) &target)->z += -0.75f;
+    yaw = angle_sub(fast_atan2(((vu0_v4 *) &target)->x - moby->position.x,
+                                  ((vu0_v4 *) &target)->y - moby->position.y), 1.57079637f);
     pitch = fast_atan2(vec_distance_xy(&moby->position, &target),
-                         ((f32 *)&target)[2] - moby->position.z);
+                         ((vu0_v4 *) &target)->z - moby->position.z);
     angle_spring((s32)&moby->rotation.z, yaw, (s32)(pvars->direction2), 0.000720000069f, 0.0144000007f, 0.0f, 0);
     angle_spring((s32)&moby->rotation, pitch, (s32)(pvars->direction), 0.000720000069f, 0.0144000007f, 0.0f, 0);
 }
@@ -667,35 +668,35 @@ void enemy_l07_spawner_update(struct Moby *moby)
    0x1D6D) at joint 0, stores them and the reset and activate callbacks in pvars, then resets. */
 void enemy_l07_spawner_init(struct Moby *moby) {
     extern void moby_point_position(void *, s32, void *);
-    extern struct EnemySpawnerAttached *moby_spawn(s32, s32);
+    extern struct Moby *moby_spawn(s32, s32);
     extern void moby_update_bounds(void *);
     extern void enemy_spawner_reset(void *);
     extern void enemy_l07_spawner_activate(void *);
     vu0_q joint_position;
-    struct EnemySpawnerAttached *attached;
+    struct Moby *attached;
     struct EnemySpawnerVars *pvars;
     if (moby->state == 0) {
         pvars = moby->pvar;
         moby_point_position(moby, 0, &joint_position);
         attached = moby_spawn(0x1172, 0x80);
         if (attached) {
-            attached->unk_34 |= 7;
+            attached->mode_flags |= 7;
             attached->update_dist = moby->update_dist;
             attached->draw_dist = 0;
-            *(vu0_q *)&attached->joint_position = joint_position;
-            attached->rotation_z = moby->rotation.z;
+            *(vu0_q *)&attached->position = joint_position;
+            attached->rotation.z = moby->rotation.z;
             moby_update_bounds(attached);
         }
         pvars->attached_40 = attached;
         attached = moby_spawn(0x1D6D, 0x80);
         if (attached) {
-            attached->unk_34 |= 6;
+            attached->mode_flags |= 6;
             attached->update_dist = moby->update_dist;
             attached->draw_dist = moby->draw_dist;
-            attached->unk_31 = 1;
+            attached->in_view = 1;
             attached->light = moby->light;
-            *(vu0_q *)&attached->joint_position = joint_position;
-            attached->rotation_z = moby->rotation.z;
+            *(vu0_q *)&attached->position = joint_position;
+            attached->rotation.z = moby->rotation.z;
             moby_update_bounds(attached);
         }
         pvars->attached_44 = attached;
@@ -906,10 +907,6 @@ s32 enemy_spawner_is_clear(struct Moby *moby) {
 
 /* localdecomp:start func_L07_003B13E8 */
 #include "vu0.h"
-typedef struct {
-    /* 0x00 */ u8 pad[4];
-    /* 0x04 */ s16 damage;
-} SpawnerCrushDamage;
 extern u8 *sphere_hit_mobys_l07[];
 /* Damages every enemy still inside the spawner: those within 3.5 units of joint 1 along the
    spawner's axis and 4.4 units across it take their own damage-record amount. */
@@ -920,7 +917,7 @@ void enemy_spawner_crush(u8 *spawner) {
     extern f32 vec3_dot(void *, void *);
     extern void vec_scale(void *, void *, f32);
     extern f32 lensq_cc2e8(void *);
-    extern SpawnerCrushDamage *moby_damage_record(struct Moby *);
+    extern struct DamageRecord *moby_damage_record(struct Moby *);
     extern void damage_queue_add(void *, u8 *, s32, void *, void *, f32);
     vu0_v4 center, offset, along_axis;
     s32 found;
@@ -941,8 +938,8 @@ void enemy_spawner_crush(u8 *spawner) {
                 vec_scale(&along_axis, spawner + 0xC0, axial_distance);
                 vec_sub_ab(&offset, &offset, &along_axis);
                 if (lensq_cc2e8(&offset) < 19.36000061f) {
-                    SpawnerCrushDamage *damage = moby_damage_record(enemy);
-                    damage_queue_add(enemy, spawner, 0x10000, &enemy->position, zero_vector, (f32)damage->damage);
+                    struct DamageRecord *damage = moby_damage_record(enemy);
+                    damage_queue_add(enemy, spawner, 0x10000, &enemy->position, zero_vector, (f32)damage->max_health);
                 }
             }
         }
@@ -1073,7 +1070,7 @@ void beam_shot_update(struct Moby *moby) {
 /* Spawns a beam shot (class 0x19F3) at position with the given yaw and pitch, owned by parent;
    kind is stored as the damage of the beam. Returns the new moby or 0. */
 struct Moby *beam_shot_spawn(void *parent, vu0_q *position, f32 yaw, f32 pitch, u8 damage) {
-    extern struct EnemySpawnerAttached *moby_spawn(s32, s32);
+    extern struct Moby *moby_spawn(s32, s32);
     extern void mat3_from_euler_vu0(void *, void *);
     extern f32 rand_angle(void);
     extern f32 rand_range(f32, f32);

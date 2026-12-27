@@ -5,28 +5,14 @@
 #include "names/levels/shared.h"
 #include "structs/globals_ui.h"
 #include "structs/globals_network.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006B09C0 */
-typedef struct MainMenuWidget MainMenuWidget;
-typedef struct MainMenuWidgetMethods {
-    u8 pad0[0x1C];
-    void (*setState)(MainMenuWidget *, s32, s32);
-    u8 pad20[0x44 - 0x20];
-    void (*setTextOffset)(MainMenuWidget *, s32, f32, f32);
-    void (*setAlignment)(MainMenuWidget *, s32, s32);
-    void (*setFlags)(MainMenuWidget *, s32, s32);
-    u8 pad50[0xB8 - 0x50];
-    void (*setEditText)(MainMenuWidget *, s32);
-} MainMenuWidgetMethods;
-struct MainMenuWidget {
-    u8 pad[0x60];
-    MainMenuWidgetMethods *methods;
-};
 
 typedef struct MainMenuScreen {
     u8 pad0[0x110];
-    MainMenuWidget *items[4];
-    MainMenuWidget *description;
+    struct MpWidget *items[4];
+    struct MpWidget *description;
     u8 pad124[0x2A8 - 0x124];
     u8 savedFlag;
     u8 pad2A9[3];
@@ -71,18 +57,18 @@ void mp_main_menu_open(MainMenuScreen *screen)
     gui_model_set_frame(mp_menu_frame_elements[2], 0.5f);
     gui_model_set_frame(mp_menu_frame_elements[3], 0.5f);
     for (i = 0; i < 4; i++) {
-        screen->items[i]->methods->setFlags(screen->items[i], 0x40, 1);
-        screen->items[i]->methods->setTextOffset(screen->items[i], 1, 0.432f, 0.0f);
+        screen->items[i]->vtable->set_flags(screen->items[i], 0x40, 1);
+        screen->items[i]->vtable->set_shrink_to_fit(screen->items[i], 1, 0.432f, 0.0f);
     }
     if (mp_network_state.network_flag != 0) {
-        screen->description->methods->setState(screen->description, 0, 0);
+        screen->description->vtable->on_state_change(screen->description, 0, 0);
     } else {
-        screen->description->methods->setState(screen->description, 1, 0);
-        screen->description->methods->setEditText(screen->description, text_get(0x1A5F));
-        screen->description->methods->setAlignment(screen->description, 3, 3);
+        screen->description->vtable->on_state_change(screen->description, 1, 0);
+        screen->description->vtable->set_text(screen->description, text_get(0x1A5F));
+        screen->description->vtable->set_anchor(screen->description, 3, 3);
     }
     if (mp_network_state.network_flag == 0) {
-        screen->items[0]->methods->setState(screen->items[0], 2, 0);
+        screen->items[0]->vtable->on_state_change(screen->items[0], 2, 0);
         mp_menu_select_item(screen, 1, 0);
     } else {
         mp_menu_select_item(screen, 0, 0);

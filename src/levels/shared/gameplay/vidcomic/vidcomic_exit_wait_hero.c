@@ -32,18 +32,18 @@ extern void moby_remove(void *);
 /* State 4, the child moby: fades out and changes scale over its life while moving along y, then
    removes itself. */
 void vidcomic_exit_child_fade(struct Moby *moby) {
-    VidcomicExitChildMoby *self = (VidcomicExitChildMoby *)moby;
-    struct VidcomicExitChildVars *pvars = self->pvars;
+    struct Moby *self = (struct Moby *)moby;
+    struct VidcomicExitChildVars *pvars = self->pvar;
     f32 one, phase;
     if (((s32 (*)(u8 *))moby_state_entered)(moby)) {
-        self->unk_48 = 0;
-        self->flags |= 8;
+        *(s32 *)&self->anim_speed = 0;
+        self->mode_flags |= 8;
     }
     one = 1.0f;
     phase = cycle_phase_curve(1, 0, 0, (f32)pvars->unk_14, (f32)pvars->duration, one);
-    self->alpha = (s32)((one - phase) * 128.0f);
-    self->scale = lerp(vidcomic_exit_start_scale, vidcomic_exit_child_end_scale, phase) * ((struct MobyClass *)self->cls)->scale;
-    self->y += vidcomic_exit_child_rise;
+    self->opacity = (s32)((one - phase) * 128.0f);
+    self->scale = lerp(vidcomic_exit_start_scale, vidcomic_exit_child_end_scale, phase) * ((struct MobyClass *)self->pclass)->scale;
+    self->position.y += vidcomic_exit_child_rise;
     if (timer_tick(&pvars->unk_14)) {
         moby_remove(moby);
     }

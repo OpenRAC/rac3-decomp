@@ -29,10 +29,11 @@ extern void mp_net_pump_us(void);
 
 /* localdecomp:start func_L39_006D8BF8 */
 typedef struct {
-    u16 unk_00;
-    u8 pad02[0x26];
-    s32 world_id;
-    u8 pad2C[4];
+    /* 0x00 */ u16 unk_00;
+    /* 0x02 */ u8 unk_02[0x13];
+    /* 0x15 */ u8 unk_15[0x13];
+    /* 0x28 */ s32 world_id;
+    /* 0x2C */ u8 pad2C[4];
 } GetInfoRequest;
 typedef struct {
     u8 pad00[0xF4];
@@ -61,7 +62,7 @@ void *mp_channel_get_info_us(GetInfoState *channels, s32 world_id) {
 
     x = *(s32 *)&p->connection;
     loc.unk_00 = mp_channel_message_id_us[0];
-    mp_strcpy_us((u8 *)&loc + 0x15, x);
+    mp_strcpy_us(loc.unk_15, x);
     loc.world_id = world_id;
     channels->unk_F4 = 1;
     p->pending = 1;

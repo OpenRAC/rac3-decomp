@@ -65,7 +65,7 @@ int hud_widgets_update(int run_update)
                 update(widget);
             }
         }
-        widget = (struct GuiElementSetCornerColoursElement *)((u8 *)widget + 0x90);
+        widget = (struct GuiElementSetCornerColoursElement *)(widget->unk_90);
     } while ((int)widget < (int)widgets_end);
     return shown_count;
 }

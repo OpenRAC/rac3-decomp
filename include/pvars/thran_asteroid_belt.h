@@ -15,11 +15,8 @@ struct AimL19Vars {
     /* 0x000 */ u8 unk_00[0x220];
     /* 0x220 */ f32 unk_220;
     /* 0x224 */ f32 unk_224;
-};
-
-/* Used by bolt_purchase_point_update. */
-struct BoltPurchasePointVars {
-    /* 0x00 */ s32 pvar;
+    /* 0x228 */ u8 unk_228[0x168];
+    /* 0x390 */ vu0_v4 unk_390;
 };
 
 /* Used by breakable_wreck_swap_update_thran. */
@@ -111,25 +108,11 @@ struct FloorButtonPressedVars {
     /* 0x30 */ s32 level_visited_index;
 };
 
-/* Used by func_L19_00302998. */
-struct ClassL19_00302998Vars {
-    /* 0x00 */ s32 path;
-    /* 0x04 */ f32 radius;
-    /* 0x08 */ u8 unk_08[0x76];
-    /* 0x7E */ s8 switches;
-};
-
 /* Used by gadget_pickup_start. */
 struct GadgetPickupVars {
     /* 0x00 */ vu0_v4 unk_00;
     /* 0x10 */ f32 angle;
     /* 0x14 */ s16 unk_14;
-};
-
-/* Used by hero_update_state_thran. */
-struct HeroUpdateStateThranVars {
-    /* 0x00 */ u8 unk_00[0x34];
-    /* 0x34 */ s32 unk_34;
 };
 
 /* Used by laser_l19_beam_trace. */
@@ -387,22 +370,6 @@ struct PlatformDebrisVars {
     /* 0x30 */ u8 unk_30[4];
     /* 0x34 */ u8 unk_34[0x20];
     /* 0x54 */ void *unk_54;
-};
-
-/* Used by rotating_laser_cast_beams, rotating_laser_draw and rotating_laser_update. */
-struct RotatingLaserVars {
-    /* 0x000 */ f32 unk_00;
-    /* 0x004 */ s32 spin;
-    /* 0x008 */ s32 unk_08;
-    /* 0x00C */ f32 unk_0C;
-    /* 0x010 */ s32 unk_10;
-    /* 0x014 */ s32 unk_14;
-    /* 0x018 */ s32 unk_18;
-    /* 0x01C */ s32 unk_1C;
-    /* 0x020 */ s32 unk_20;
-    /* 0x024 */ s32 unk_24;
-    /* 0x028 */ u8 unk_28[0x2d8];
-    /* 0x300 */ s32 params;
 };
 
 /* Used by scripted_sequence_controller_update. */

@@ -12,7 +12,7 @@
 /* localdecomp:start func_L33_00352A08 */
 extern s32 timer_tick(void *);
 extern void moby_colour_pulse_update(void *, void *);
-extern s32 damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern void moby_hit_flash_start_front(void *, void *);
 extern void vec_set_length(void *, void *, f32);
 extern f32 rand_range(f32, f32);
@@ -52,7 +52,7 @@ void vidcomic_blob_common_update(struct Moby *moby) {
     vu0_v4 knockback;
     struct VidcomicBlobVars *pvars = moby->pvar;
     s32 size_index = 0x1761 - moby->oclass;
-    struct VidcomicBlobHit *hit;
+    struct MobyHit *hit;
     struct Moby *source;
     u8 state;
 
@@ -63,13 +63,13 @@ void vidcomic_blob_common_update(struct Moby *moby) {
         timer_tick(&pvars->timer_A8);
     }
     moby_colour_pulse_update(moby, &pvars->pulse);
-    hit = (struct VidcomicBlobHit *)damage_queue_get(moby, 0x10000, 0);
+    hit = damage_queue_get(moby, 0x10000, 0);
     if (hit != 0) {
         f32 damage;
         moby->hit = 0xFF;
         damage = hit->damage;
         if (0.0f < damage) {
-            source = hit->source;
+            source = hit->attacker;
             if (source == 0 || source->oclass != 0x174B) {
                 state = moby->state;
                 if (state != 0x42 && state != 2 && pvars->timer_74 <= 0) {
@@ -80,18 +80,18 @@ void vidcomic_blob_common_update(struct Moby *moby) {
                     pvars->unk_00 = pvars->unk_00 - damage;
                     moby_hit_flash_start_front(moby, &pvars->pulse);
                     if (pvars->unk_00 <= 0.0f) {
-                        source = hit->source;
+                        source = hit->attacker;
                         if (source != 0 && source->oclass == 0x173F) {
-                            vec_set_length(&knockback, &hit->unk_10, vidcomic_blob_class_173f_knockback);
+                            vec_set_length(&knockback, &hit->momentum, vidcomic_blob_class_173f_knockback);
                             pvars->timer_A8 = 1;
                         } else {
-                            vec_set_length(&knockback, &hit->unk_10, rand_range(vidcomic_blob_death_knockback_min[size_index], vidcomic_blob_death_knockback_max[size_index]));
+                            vec_set_length(&knockback, &hit->momentum, rand_range(vidcomic_blob_death_knockback_min[size_index], vidcomic_blob_death_knockback_max[size_index]));
                         }
                         knockback.z += fabs_asm(knockback.x) / vidcomic_blob_death_lift_divisor[size_index];
                         vec_add_ab(&pvars->unk_60, &pvars->unk_60, &knockback);
                         vidcomic_blob_set_state(moby, 2);
                     } else {
-                        vec_set_length(&knockback, &hit->unk_10, rand_range(vidcomic_blob_hurt_knockback_min[size_index], vidcomic_blob_hurt_knockback_max[size_index]));
+                        vec_set_length(&knockback, &hit->momentum, rand_range(vidcomic_blob_hurt_knockback_min[size_index], vidcomic_blob_hurt_knockback_max[size_index]));
                         knockback.z += fabs_asm(knockback.x) / vidcomic_blob_hurt_lift_divisor[size_index];
                         vec_add_ab(&pvars->unk_60, &pvars->unk_60, &knockback);
                         vidcomic_blob_set_state(moby, 4);

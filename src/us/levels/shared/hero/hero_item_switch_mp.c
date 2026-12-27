@@ -95,7 +95,7 @@ extern struct MpWeaponTable mp_weapon_table_us[];
 extern s32 pad_pressed_within(s32, s32, s32, s32);
 extern s32 hero_camera_option_active_mp_us(void *);
 extern s32 hero_weapon_upgraded_mp_us(void *, s32);
-extern s32 fast_subtract_rotations_cf(void *);
+extern s32 timer_tick_byte(void *);
 extern void hero_fire_anim_pairs_clear_mp(void *);
 extern s32 rand_int_mp_us(s32, s32);
 extern void hero_fire_anim_stop_mp(void *);
@@ -673,7 +673,7 @@ L2E78:
             s->pl[b].unk_19 = s->pl[b].unk_1D;
         }
     }
-    if (fast_subtract_rotations_cf(&s->pl[b].unk_19) == 0) {
+    if (timer_tick_byte(&s->pl[b].unk_19) == 0) {
         if (s->unk_1A13 != 0 && s->unk_1A07 != 0 && IsMode_0063DEC8(Mode_0063DEC8(s))) {
             if (s->unk_748 != 0) {
                 s->unk_754 = 1;

@@ -5,6 +5,7 @@
 #include "pvars/insomniac_museum.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "structs/enemy.h"
 
 /*
  * NTSC-U version of `homing_l24_missile_spawn` in
@@ -19,7 +20,7 @@ extern void vec_set_length_us(void *, void *, f32);
 extern s32 coll_line_us(void *, void *, s32, void *, void *);
 #include "vu0.h"
 #include "vu0.h"
-extern u8 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 #include "vu0.h"
 #include "vu0.h"
 extern void dir_from_angles_us(void *, f32, f32, f32);
@@ -36,10 +37,6 @@ extern void moby_update_bounds_us(void *);
 extern void moby_play_sound_us(s32, s32, void *);
 extern void vec_reflect(f32 *, f32 *, f32 *);
 
-typedef struct {
-    /* 0x00 */ u8 pad_00[0x1E];
-    /* 0x1E */ u16 unk_1E;
-} HomingL24MissileSpawnData;
 
 
 /* Spawns a projectile moby (class 0x15DB) from owner at pos, optionally aimed at the target tgt,
@@ -48,7 +45,7 @@ typedef struct {
 s32 homing_l24_missile_spawn_us(u8 *owner, void *pos, s32 tgt, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f, f32 g) {
     struct Moby *m;
     struct HomingMissileVars *s;
-    HomingL24MissileSpawnData *r;
+    struct DamageRecord *r;
     f32 v20[4];
     f32 v30[4];
     f32 v40[4];
@@ -88,7 +85,7 @@ s32 homing_l24_missile_spawn_us(u8 *owner, void *pos, s32 tgt, f32 a, f32 b, f32
         *(vu0_q *)v40 = 0;
         v40[2] = 0.13333334f;
         *(vu0_q *)v30 = *(vu0_q *)&hero_us.body_moby->position;
-        v30[2] = ((f32 *)pos)[2];
+        v30[2] = ((vu0_v4 *) pos)->z;
         if (coll_line_us(v30, pos, 0, s->owner, 0) != 0) {
             m->class_byte = 2;
             *(vu0_q *)&m->position = D_L24_001E8F60_0034FA20;

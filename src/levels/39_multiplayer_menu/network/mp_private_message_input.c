@@ -2,20 +2,14 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "structs/globals_ui.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006B6890 */
-typedef struct PrivateMessageWidget PrivateMessageWidget;
-typedef struct {
-    u8 pad0[0x30];
-    void (*getPosition)(PrivateMessageWidget *, f32 *, f32 *);
-} PrivateMessageWidgetMethods;
-struct PrivateMessageWidget {
-    u8 pad0[0x60];
-    PrivateMessageWidgetMethods *methods;
-};
+
+
 typedef struct {
     u8 pad0[0x110];
-    PrivateMessageWidget *items[(0x290 - 0x110) / 4];
+    struct MpWidget *items[(0x290 - 0x110) / 4];
     s32 focus;
     u8 pad294[0x14];
     char message[0x70];
@@ -43,8 +37,8 @@ s32 mp_private_message_input(PrivateMessageScreen *screen, s32 event) {
     s32 accepted;
 
     if (screen->focus >= 0) {
-        PrivateMessageWidget *focus = screen->items[screen->focus];
-        focus->methods->getPosition(focus, &x, &y);
+        struct MpWidget *focus = screen->items[screen->focus];
+        focus->vtable->get_position(focus, &x, &y);
         mp_menu_highlight_set(screen, 0, x, y, 0.2f, 0.07f, 0.0f, 0.0f, 3, 3);
     }
     if (event >= 1 && event <= 4) {

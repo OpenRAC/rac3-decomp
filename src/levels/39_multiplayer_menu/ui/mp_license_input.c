@@ -4,20 +4,13 @@
 #include "structs/multiplayer_menu_records.h"
 #include "structs/globals_network.h"
 #include "structs/globals_ui.h"
+#include "structs/mp_widgets.h"
 
 
 /* declared by functions of L39_006AF570.c, which this file was cut from */
 extern struct MpLobbyContext *mp_lobby_context;
 
 /* localdecomp:start func_L39_006AF5D8 */
-typedef struct {
-    u8 pad0[0xD8];
-    void (*setScroll)(void *, f32, f32);
-} LicenseWidgetMethods;
-typedef struct {
-    u8 pad0[0x60];
-    LicenseWidgetMethods *methods;
-} LicenseWidget;
 extern s32 mp_menu_input(void *, s32);
 extern s32 level_sound_play_now(s32, s32, s32);
 extern void mp_license_clear_account(void *);
@@ -31,7 +24,7 @@ extern f32 D_001DD524_sda;
 /* mp_license_input: (screen, event) Scroll the agreement, record acceptance and continue to
  * announcements, or decline and end the session. Return 1 for a handled event, 0 otherwise. */
 s32 mp_license_input(struct MpMainMenuInputItem *screen, s32 event) {
-    LicenseWidget *widget;
+    struct MpWidget *widget;
     f32 scrollLimit;
 
     if (mp_menu_input(screen, event) != 0) {
@@ -55,7 +48,7 @@ s32 mp_license_input(struct MpMainMenuInputItem *screen, s32 event) {
             screen->unk_2A8 = 0.0f;
         }
         widget = screen->widget;
-        widget->methods->setScroll(widget, 0.0f, screen->unk_2A8);
+        widget->vtable->set_text_offset(widget, 0.0f, screen->unk_2A8);
         return 1;
     } else if (event == 2 || event == 15) {
         if (screen->unk_2A8 < -50.0f) {
@@ -67,7 +60,7 @@ s32 mp_license_input(struct MpMainMenuInputItem *screen, s32 event) {
                 screen->unk_2A8 = scrollLimit;
             }
             widget = screen->widget;
-            widget->methods->setScroll(widget, 0.0f, screen->unk_2A8);
+            widget->vtable->set_text_offset(widget, 0.0f, screen->unk_2A8);
         }
         return 1;
     } else {

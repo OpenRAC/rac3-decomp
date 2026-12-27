@@ -7,6 +7,7 @@
 #include "structs/moby.h"
 #include "structs/shared_enemies_records.h"
 #include "structs/enemies_types.h"
+#include "structs/particle.h"
 
 /* declared by functions of L13_003C5E20.c, which this file was cut from */
 extern void moby_point_position(struct Moby *a0, s32 a1, u8 *a2);
@@ -21,7 +22,7 @@ extern u8 *coll_result[];
 extern void moby_point_position(struct Moby *, s32, u8 *);
 extern s32 rand_below(s32);
 extern f32 rand_range(f32, f32);
-extern u8 *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern void math_lerp_vec4(void *, void *, void *, f32);
 extern f32 vec_length(void *);
 extern void vec_set_length(void *, void *, f32);
@@ -59,7 +60,7 @@ static __inline__ void steer_003C5EA8(struct SteerRecord *s) {
 void tyhrranoid_missile_update(struct Moby *moby) {
     vu0_v4 tip_pos;
     struct TyhrranoidMissileVars *pvars;
-    u8 *ember;
+    struct Particle *ember;
     s32 ember_arg;
     s32 hit_something;
     s32 owner_moby;
@@ -80,8 +81,8 @@ void tyhrranoid_missile_update(struct Moby *moby) {
     ember_size = rand_range(500.0f, 1500.0f);
     ember = particle_spawn_ember(&tip_pos, zero_vector, 0x11, 0x60, 0x101010, ember_arg, 252000.016f, ember_size, 1.0f, 0.0f, 0.0f);
     if (ember != 0) {
-        ember[2] = *D_L13_0021EF74[0];
-        ember[3] = 0x44;
+        ember->texture = *D_L13_0021EF74[0];
+        ember->blend = 0x44;
     }
     if (moby->state_time >= 0x3D) {
         if (pvars->unk_20 != 0) {
@@ -124,7 +125,7 @@ void tyhrranoid_missile_update(struct Moby *moby) {
         b = tip_pos;
         /* Shift the trail history along and put the newest point first. */
         i = 3;
-        trail_point = (u8 *)pvars + 0x50;
+        trail_point = pvars->unk_50;
         for (; i > 0; i--) {
             ((TyhrranoidMissileUpdateTrailPoint *)trail_point)->unk_10 = *(vu0_q *)trail_point;
             trail_point -= 0x10;

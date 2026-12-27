@@ -78,7 +78,7 @@ struct MpTeamSkinScreen *mp_team_skin_init(s32 storage)
 
     mp_menu_init(screen);
     screen->unk_60 = mp_team_skin_methods;
-    screen->unk_2A4 = (u8 *)screen + 0x2C4;
+    screen->unk_2A4 = screen->unk_2C4;
     {
         TeamSkinColorsRef skins = { {
             text_get(0xF22), text_get(0xF23), text_get(0xF24), text_get(0xF25),

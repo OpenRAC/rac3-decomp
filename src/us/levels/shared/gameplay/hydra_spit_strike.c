@@ -8,6 +8,7 @@
 #include "structs/globals_gameplay.h"
 #include "structs/weapon.h"
 #include "structs/gameplay_types.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L01_00321580 */
 #include "vu0.h"
@@ -30,7 +31,7 @@ extern vu0_v4 coll_hit_point_us_l01;
 __asm__(".extern D_L01_001DC980, 4");
 /* Strike of the Spitting Hydra's spit arcs: for each arc end within 60 units whose line from the
    gun hits something, it deals the weapon's damage and throws smoke and embers there. */
-void hydra_spit_strike_us(struct SoldierLink *self) {
+void hydra_spit_strike_us(struct Moby *self) {
     extern f32 vec_distance_squared(void *, void *);
     extern struct HydraSpitStrikeParticle *particle_spawn_smoke_us(void *, f32, f32, f32, f32, s32, void *, u32, s32);
     extern s32 ball_damage_pushed(u8 *, f32 *, s32, s32, s32, s32, f32, f32, f32);
@@ -63,14 +64,14 @@ void hydra_spit_strike_us(struct SoldierLink *self) {
         hit.flags = 0x410000;
         hit.damage = weapon_table_l01_us[item_weapon_rows_us[0x47]].damage;
         hit.enabled = 1;
-        vec_sub_ba(hit.vector, end, &self->home);
+        vec_sub_ba(hit.vector, end, &self->position);
         vec_set_length_us(hit.vector, (s32)hit.vector, 0.7f);
-        hit.class_id = self->class_id;
+        hit.class_id = self->oclass;
         hit.vector[3] = 5627.9248046875f;
         hit.kind = 1;
         hit.subtype = 1;
-        if (vec_distance_squared(&self->home, end) < 3600.0f &&
-            coll_line_us(&self->home, end, 0, mob = (u8 *)hero_us.body_moby, (s32)&hit) != 0) {
+        if (vec_distance_squared(&self->position, end) < 3600.0f &&
+            coll_line_us(&self->position, end, 0, mob = (u8 *)hero_us.body_moby, (s32)&hit) != 0) {
             weapon = &weapon_table_l01_us[item_weapon_rows_us[0x47]];
             if (((struct WeaponRow *)weapon)->level >= 4) {
                 ball_damage_pushed(self, end->radius, 0x410000, 0, 1, 0, 2.0f, weapon->damage, 0.0f);
@@ -91,7 +92,7 @@ void hydra_spit_strike_us(struct SoldierLink *self) {
                 if (particle != 0) {
                     particle->unk_03 = 0x44;
                     particle->unk_0A = 90;
-                    vars = (u8 *)particle + 0x20;
+                    vars = particle->unk_20;
                     particle->unk_09 = 0x44;
                     vars->unk_1C = 5.0f;
                     vars->unk_04 = 3;

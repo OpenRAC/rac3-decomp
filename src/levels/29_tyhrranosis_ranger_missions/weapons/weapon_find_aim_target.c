@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_29.h"
 #include "names/levels/frontbin.h"
@@ -103,10 +104,10 @@ u8 *weapon_find_aim_target(struct Moby *shooter, vu0_v4 *origin, f32 *yaw, f32 *
         }
         target_pos = *(vu0_v4 *)&target->position;
         record = moby_damage_record(target);
-        if (record == 0 || ((u8 *)record)[0xE] == 3) {
+        if (record == 0 || ((struct DamageRecord *)record)->life_state == 3) {
             continue;
         }
-        vec_scale(&o, &target->matrix[2], record->position.x);
+        vec_scale(&o, &target->matrix[2], ((struct DamageRecord *)record)->aim_height);
         vec_add_ab(&target_pos, &target_pos, &o);
         if (target == 0 || target->pclass == 0 || target->pclass->kind != 5) {
             continue;
@@ -159,7 +160,7 @@ u8 *weapon_find_aim_target(struct Moby *shooter, vu0_v4 *origin, f32 *yaw, f32 *
         if (aim_cone_search_angle * 0.017453292f < angle) {
             record = moby_damage_record(target);
             if (record != 0) {
-                f = (f32)((u8 *)record)[0xA];
+                f = (f32)((struct DamageRecord *)record)->radius;
                 f = f * 0.125f;
                 g = fast_asin(f / dist);
                 if (f < dist) {

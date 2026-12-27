@@ -262,13 +262,6 @@ typedef struct {
 } SlotMachineBlastDamage;
 
 typedef struct {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ f32 scale;
-    /* 0x14 */ u8 unk_14[0x1b];
-    /* 0x2F */ u8 b47;
-} TargetDamageRecord;
-
-typedef struct {
     /* 0x000 */ u8 pad0[0xC8];
     /* 0x0C8 */ f32 unk_C8;
     /* 0x0CC */ u8 unk_CC[0x38];

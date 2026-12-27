@@ -3,6 +3,7 @@
 #include "names/us/levels/level_07.h"
 #include "names/us/levels/shared.h"
 #include "structs/annihilation_nation_records.h"
+#include "structs/particle.h"
 
 #include "vu0.h"
 #include "structs/moby.h"
@@ -21,7 +22,7 @@ void laser_bot_beam_sparks_us(struct Moby *object) {
     extern f32 rand_angle_us(void);
     extern void vec_jitter_us(void *, f32);
     extern void dir_from_angles_us(void *, f32, f32, f32);
-    extern u8 *particle_spawn_flame(void *, void *, s32, u32, s32, s32, s32, f32, f32, s32, f32);
+    extern struct Particle *particle_spawn_flame(void *, void *, s32, u32, s32, s32, s32, f32, f32, s32, f32);
     vu0_v4 origin;
     vu0_v4 position;
     vu0_v4 velocity;
@@ -34,7 +35,7 @@ void laser_bot_beam_sparks_us(struct Moby *object) {
     s32 duration;
     u8 kind;
     u8 frame;
-    u8 *effect;
+    struct Particle *effect;
 
     if (state->unk_488 == 1.0f) {
         origin = state->unk_470;
@@ -60,14 +61,14 @@ void laser_bot_beam_sparks_us(struct Moby *object) {
         size = rand_range_us(0.25f, 0.75f) * 210000.0f;
         effect = particle_spawn_flame(&position, &velocity, duration, 0x806020, kind, 127, 0, size, size, 0, 0.0027222224f);
         if (effect) {
-            effect[2] = *particle_texture_lists_l07_us.texture;
-            frame = effect[8] + 32;
+            effect->texture = *particle_texture_lists_l07_us.texture;
+            frame = effect->spin + 32;
         }
         size *= 0.3f;
         effect = particle_spawn_flame(&position, &velocity, duration, 0xFFFFFF, kind, 127, 64, size, size, 0, 0.0027222224f);
         if (effect) {
-            effect[8] = frame;
-            effect[2] = *particle_texture_lists_l07_us.texture;
+            effect->spin = frame;
+            effect->texture = *particle_texture_lists_l07_us.texture;
         }
     }
 }

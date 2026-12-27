@@ -79,7 +79,7 @@ struct MpErrorDialogScreen *mp_error_dialog_init(s32 storage) {
     ErrorDialogPage page;
 
     mp_menu_init(screen);
-    screen->unk_2A4 = (u8 *)screen + 0x2D0;
+    screen->unk_2A4 = screen->unk_2D0;
     screen->unk_60 = mp_error_dialog_methods;
 
     A_init_006A05F8(&title, text_get(0xFDE), 0.5f, 0.41f, 1.0f, 1.0f);

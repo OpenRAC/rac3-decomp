@@ -58,6 +58,7 @@ struct Class0015d7d8Context {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ u32 unk_10;
     /* 0x14 */ u32 counter;
+    /* 0x18 */ u32 unk_18;
 };
 
 /* Used by func_0027BE90. */
@@ -351,22 +352,6 @@ struct MpDrawFlatVertices {
     /* 0x18 */ long unk_18;
 };
 
-/* Used by mp_draw_glyph_quad. */
-struct MpDrawGlyphPacket {
-    /* 0x00 */ u8 unk_00[8];
-    /* 0x08 */ long unk_08;
-    /* 0x10 */ long colour;
-    /* 0x18 */ long unk_18;
-    /* 0x20 */ long unk_20;
-    /* 0x28 */ long unk_28;
-    /* 0x30 */ long unk_30;
-    /* 0x38 */ long unk_38;
-    /* 0x40 */ long unk_40;
-    /* 0x48 */ long unk_48;
-    /* 0x50 */ long unk_50;
-    /* 0x58 */ long unk_58;
-};
-
 /* Used by mp_draw_shaded_box. */
 struct MpDrawShadedPacket {
     /* 0x00 */ u8 unk_00[8];
@@ -414,7 +399,8 @@ struct MpSoundState2 {
     /* 0x18 */ u8 unk_18[0x30];
     /* 0x48 */ s32 unk_48;
     /* 0x4C */ s32 unk_4C;
-    /* 0x50 */ u8 unk_50[0x70];
+    /* 0x50 */ u8 unk_50[0x30];
+    /* 0x80 */ u8 unk_80[0x40];
     /* 0xC0 */ s32 unk_C0;
     /* 0xC4 */ u8 unk_C4[0xc];
     /* 0xD0 */ u8 unk_D0;
@@ -723,6 +709,9 @@ struct MpPictureTex0Picture {
     /* 0x00 */ u8 unk_00[0x8];
     /* 0x08 */ s32 width_leading_bits;
     /* 0x0C */ s32 height_leading_bits;
+    /* 0x10 */ u8 unk_10[0x10];
+    /* 0x20 */ u8 unk_20[0x400];
+    /* 0x420 */ u8 unk_420[0x10];
 };
 
 /* Used by mp_reset_packet_buffers. */
@@ -736,7 +725,8 @@ struct MpResetPacketBuffersMemorySlots {
 struct MpResetSoundsSlot {
     /* 0x00 */ u8 unk_00[0x48];
     /* 0x48 */ s32 unk_48;
-    /* 0x4C */ u8 unk_4C[0x74];
+    /* 0x4C */ u8 unk_4C[0x34];
+    /* 0x80 */ u8 unk_80[0x40];
     /* 0xC0 */ s32 unk_C0;
     /* 0xC4 */ u8 unk_C4[0xc];
     /* 0xD0 */ u8 unk_D0;

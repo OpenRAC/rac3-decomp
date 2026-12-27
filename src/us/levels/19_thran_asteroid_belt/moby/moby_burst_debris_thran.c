@@ -4,13 +4,8 @@
 #include "names/us/levels/shared.h"
 #include "structs/thran_asteroid_belt_records.h"
 #include "structs/moby_types.h"
+#include "structs/moby.h"
 
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x7C];
-    /* 0x7C */ s16 unk_7C;
-    /* 0x7E */ u8 unk_7E[0x1A];
-    /* 0x98 */ s32 unk_98;
-} S_44BFC8_O;
 extern void bolts_drop_level(void *, s32, f32);
 extern void moby_class_bangles(void *, u16 *, s32 *);
 extern void moby_play_sound_us(s32, s32, void *);
@@ -40,7 +35,7 @@ __asm__(".extern D_L19_001DF918_004485D0, 16");
    taken from the given ranges. It first drops the level's bolts unless flags bit 0 is set (more
    of them with 0x10 or 0x20), plays sound_id unless it is -1, and counts its calls in the current
    frame. */
-void moby_burst_debris_thran_us(S_44BFC8_O *obj, struct MobyBurstDebrisVelocityRange *a1, f32 *a2, f32 *a3, s32 mask1, s32 t1, s32 skip, s32 flags, s32 mask2, u8 b, s32 extra) {
+void moby_burst_debris_thran_us(struct Moby *obj, struct MobyBurstDebrisVelocityRange *a1, f32 *a2, f32 *a3, s32 mask1, s32 t1, s32 skip, s32 flags, s32 mask2, u8 b, s32 extra) {
     f32 vec[4];
     u16 n0;
     s32 count;
@@ -57,8 +52,8 @@ void moby_burst_debris_thran_us(S_44BFC8_O *obj, struct MobyBurstDebrisVelocityR
     if (obj == 0) {
         return;
     }
-    obj->unk_7C = 0;
-    obj->unk_98 = 0;
+    obj->bangles = 0;
+    obj->collision = 0;
     if ((flags ^ 1) & 1) {
         bolts_drop_level(obj, 1, 0.0f);
     }
@@ -92,12 +87,12 @@ void moby_burst_debris_thran_us(S_44BFC8_O *obj, struct MobyBurstDebrisVelocityR
         }
         vec[2] = rand_range_us(a1->unk_08, a1->unk_18) * 0.0166666675f;
         if (!(flags & 8)) {
-            vec_rotate_by_matrix_us(vec, vec, (u8 *)obj + 0xC0);
+            vec_rotate_by_matrix_us(vec, vec, &obj->matrix[0]);
         }
         if ((mask1 >> i) & 1) {
-            r = debris_moby_spawn_us(obj, 2, ((MobyBurstDebrisThranObj *)obj)->unk_AA, i, (u8 *)obj + 0x10, (u8 *)obj + 0xF0, vec, b, sb, sa, 0xB4, 0, 0x80);
+            r = debris_moby_spawn_us(obj, 2, ((MobyBurstDebrisThranObj *)obj)->unk_AA, i, &obj->position, &obj->rotation, vec, b, sb, sa, 0xB4, 0, 0x80);
         } else {
-            r = debris_moby_spawn_us(obj, 1, ((MobyBurstDebrisThranObj *)obj)->unk_AA, i, (u8 *)obj + 0x10, (u8 *)obj + 0xF0, vec, b, sb, sa, 0xB4, 0, 0x80);
+            r = debris_moby_spawn_us(obj, 1, ((MobyBurstDebrisThranObj *)obj)->unk_AA, i, &obj->position, &obj->rotation, vec, b, sb, sa, 0xB4, 0, 0x80);
         }
         if (r != 0) {
             if (extra != 0) {

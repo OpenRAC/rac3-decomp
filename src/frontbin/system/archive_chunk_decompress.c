@@ -17,44 +17,12 @@ extern unsigned long preset_texture_table[3];
 extern void moby_class_relocate(s32, s32, void *, s32);
 extern void archive_chunk_decompress();
 /* --- end of declarations from other files --- */
-
 /* localdecomp:start func_003990F0 */
-/* declarations of 398040.c's earlier functions (tools/port_from_us.py) */
-typedef struct {
-    /* 0x00 */ s32 a, b;
-} P_3936A8_ff;
-typedef struct {
-    /* 0x00 */ s32 a, b, c, d;
-} E_00393A18_ff;
-typedef struct {
-    /* 0x0000 */ u8 unk_00[0x1EB4];
-    /* 0x1EB4 */ s32 unk_1EB4;
-    /* 0x1EB8 */ E_00393A18_ff e[1];
-} S_160C40_00393A18_ff;
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ u8 unk_14[0x10];
-    /* 0x24 */ s32 unk_24;
-} S_1A1ED0_00393A18_ff;
-typedef struct {
-    /* 0x00 */ s32 a;
-    /* 0x04 */ s32 b;
-} E_393C98_ff;
+
 typedef struct { u8 unk_00[0x18]; s32 unk_18; u8 p1c[0x1C]; unsigned long unk_38; } S_16C580_00393DC8_f;
 typedef struct { u8 unk_00[0x1284]; s32 unk_1284; u8 p1[0xAD8]; struct { s32 a; s32 b; } e[1]; } S_160C40_00393DC8_f;
 typedef struct { u8 unk_00[0x30]; s32 unk_30; u8 unk_34[4]; unsigned long unk_38; } S_16C580_00393E90_ff;
 typedef struct { u8 unk_00[0x1284]; s32 unk_1284; u8 p1[0xAF0]; struct { s32 a; s32 b; } e[1]; } S_160C40_00393E90_ff;
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x18];
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ u8 p1c[0x10];
-    /* 0x2C */ s32 unk_2C;
-} S_1A1ED0_00393E90_ff;
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ s32 unk_10;
-} Q_94060_f;
 
 typedef struct {
     /* 0x00 */ s32 off;
@@ -800,7 +768,7 @@ void front_scene_load(void) {
     flush_cache_syscall(0);
     scene = cutscene_playback_0039A438.chunk_data;
     cutscene_playback_0039A438.chunk_frame = 0;
-    actor_offsets = (s32 *)((u8 *)scene + 0x14);
+    actor_offsets = (s32 *)(scene->unk_14);
     cutscene_playback_0039A438.length = scene->unk_00;
     x = scene->unk_04;
     cutscene_playback_0039A438.voice_frame = scene->unk_08;

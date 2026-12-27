@@ -5,6 +5,7 @@
 #include "names/levels/single/d_l01_001d66b0.h"
 #include "names/variants/levels/shared/weapons/fire_burst_spark_spawn.h"
 #include "structs/moby.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L01_003D8DA0 */
 #include "vu0.h"
@@ -49,8 +50,8 @@ __asm__(".extern D_L01_001DF4F0_003D8E60, 4");
 extern u8 *particle_type_textures[];
 extern s32 sphere_in_view(void *, s32, f32);
 extern s32 rand_below(s32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
-extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void fire_burst_spark_spawn_003D8E60(void *);
 extern void fire_smoke_puff_spawn(void *);
 
@@ -60,7 +61,7 @@ void fire_burst_spawn(void *centre, void *velocity, s32 life, s32 spark_odds, s3
     vu0_v4 sphere;
     vu0_v4 position;
     vu0_v4 particle_velocity;
-    u8 *particle;
+    struct Particle *particle;
     vu0_q qv;
     s32 tag;
     s32 i;
@@ -92,30 +93,30 @@ void fire_burst_spawn(void *centre, void *velocity, s32 life, s32 spark_odds, s3
                                       D_L01_001DF4E0_003D8E60 * radius * 210000.0f, D_L01_001DF4E4_003D8E60 * radius * 210000.0f,
                                       rand_range(spin * 0.00040000002f, -0.00080000004f));
                 if (particle != 0) {
-                    particle[9] = tag;
+                    particle->draw_range = tag;
                     if (sprite_odds == 0 && rand_below(D_L01_001DF4F0_003D8E60)) {
-                        particle[2] = particle_type_textures[91][0];
-                        particle[3] = 0x48;
+                        particle->texture = particle_type_textures[91][0];
+                        particle->blend = 0x48;
                     } else {
-                        particle[2] = particle_type_textures[91][4];
-                        particle[3] = rand_below(4) ? 0x44 : 0x48;
+                        particle->texture = particle_type_textures[91][4];
+                        particle->blend = rand_below(4) ? 0x44 : 0x48;
                     }
                 }
             } else {
-                u8 *e2;
+                struct Particle *e2;
 
                 radius *= 0.8f;
                 e2 = particle_spawn_spinning_sprite(&position, &particle_velocity, (life * 5 + 2) / 6, rand_int(-1, 2), 0x7F407FFF, 0x407FFF,
                                       D_L01_001DF4E4_003D8E60 * radius * 210000.0f, D_L01_001DF4E4_003D8E60 * radius * 210000.0f,
                                       rand_range(spin * 1.5f, spin), 0);
                 if (e2 != 0) {
-                    e2[9] = tag;
-                    e2[2] = particle_type_textures[97][3];
+                    e2->draw_range = tag;
+                    e2->texture = particle_type_textures[97][3];
                 }
             }
         }
     }
-    if (floor_z == -100000.0f || floor_z + 2.0f < ((f32 *)centre)[2]) {
+    if (floor_z == -100000.0f || floor_z + 2.0f < ((vu0_v4 *) centre)->z) {
         /* The chance is 1 in (10 - spark_odds); the puff's is 1 in (20 - puff_odds). */
         if (spark_odds != 0 && !rand_below(10 - spark_odds)) {
             fire_burst_spark_spawn_003D8E60(centre);

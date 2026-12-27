@@ -8,6 +8,7 @@
 #include "structs/shared_gameplay_records.h"
 #include "vu0.h"
 #include "structs/globals_gameplay.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L03_003A1D48 */
 extern u8 *cuboids;
@@ -72,7 +73,7 @@ extern s32 rand_int(s32, s32);
 extern f32 rand_angle(void);
 extern void dir_from_angles(void *, f32, f32, f32);
 extern void vec_jitter(void *, f32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 
 /* Spawns one to three pairs of flame particles near a point, shot in a random upward direction:
    a tinted one and a white one on top. */
@@ -89,7 +90,7 @@ void flame_burst_spawn(void *point) {
     f32 heading;
     f32 elevation;
     f32 size;
-    u8 *p;
+    struct Particle *p;
 
     n = rand_int(1, 3);
     for (i = 0; i < n; i++) {
@@ -105,14 +106,14 @@ void flame_burst_spawn(void *point) {
         size = rand_range(0.25f, 0.75f) * 210000.0f;
         p = particle_spawn_flame(&pos, &vel, life, 0x808020, roll, 0x7F, 0, size, size, 0.00392f, 0);
         if (p != 0) {
-            p[2] = phoenix_particle_textures.sounds[0];
-            roll_angle = p[8] + 0x20;
+            p->texture = phoenix_particle_textures.sounds[0];
+            roll_angle = p->spin + 0x20;
         }
         size *= 0.3f;
         p = particle_spawn_flame(&pos, &vel, life, 0xFFFFFF, roll, 0x7F, 0x40, size, size, 0.00392f, 0);
         if (p != 0) {
-            p[8] = roll_angle;
-            p[2] = phoenix_particle_textures.sounds[0];
+            p->spin = roll_angle;
+            p->texture = phoenix_particle_textures.sounds[0];
         }
     }
 }

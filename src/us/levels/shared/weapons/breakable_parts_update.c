@@ -18,7 +18,7 @@ typedef struct {
     /* 0x090 */ BreakablePart e[8];
 } BreakablePartsVars;
 extern void moby_set_state(void *, s32, s32);
-extern struct SmallBlastPos *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern f32 moby_hit_damage_us(void *, void *);
 extern s32 coll_sphere_push(void *, f32, s32, void *);
 extern s32 func_L05_003F6048(void);
@@ -38,7 +38,7 @@ void breakable_parts_update_us(struct Moby *a0)
 {
     struct BreakablePartsVars *q = a0->pvar;
     BreakablePartsVars *s = (BreakablePartsVars *)q;
-    struct SmallBlastPos *t;
+    struct MobyHit *t;
     f32 f;
     s32 sh;
     s32 i;
@@ -63,7 +63,7 @@ void breakable_parts_update_us(struct Moby *a0)
         f = moby_hit_damage_us(a0, t);
         if (t != 0 && f != 0.0f) {
             sh = -1;
-            if (coll_sphere_push(t, 0.1f, 1, t->moby))
+            if (coll_sphere_push(t, 0.1f, 1, t->attacker))
                 sh = func_L05_003F6048();
             for (j = 0; j < q->reaction.state; j++) {
                 if (!((s->e[j].mask >> sh) & 1))
@@ -71,14 +71,14 @@ void breakable_parts_update_us(struct Moby *a0)
                 if (s->e[j].hit & a0->bangles)
                     continue;
                 func_003BF4F8(a0, &q->reaction);
-                s->e[j].time -= t->hit_damage;
+                s->e[j].time -= t->damage;
                 if (s->e[j].time <= 0.0f) {
                     s->e[j].time = 0.0f;
                     a0->ray_coll |= s->e[j].bits;
                     small_blast_spawn_us(a0, t, -1, 0.5f, 13.0f);
                     if ((s8)q->reaction.unk_12 != -1)
                         moby_play_sound_us((s8)q->reaction.unk_12, 0, a0);
-                    vec_set_length_us(&v, &t->unk_10, 0.0666666701f);
+                    vec_set_length_us(&v, &t->momentum, 0.0666666701f);
                     bit = 1 << j;
                     crate_debris_spawn_us(a0, bit, &v, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
                     a0->bangles &= ~bit;

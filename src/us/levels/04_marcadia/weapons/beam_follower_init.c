@@ -41,7 +41,7 @@ extern void moby_anim_blend_us(void *, s32, s32, s32);
 /* Initialises a moby that owns a list of child mobys: sets their flags, links two of them by class
  * (0x1860, 0x11C1) to this moby and places them at its joints, then calls `moby_build_attachment_transforms` and
  * sets walker tuning. */
-void beam_follower_init_us(struct BeamFollowerRecord2 *a0, struct BeamFollowerRecord *a1) {
+void beam_follower_init_us(struct Moby *a0, struct BeamFollowerRecord *a1) {
     u16 *p;
     struct Moby *e;
     vu0_v4 t;
@@ -52,9 +52,9 @@ void beam_follower_init_us(struct BeamFollowerRecord2 *a0, struct BeamFollowerRe
     f32 turn;
     BeamFollowerWalkParams *state = (BeamFollowerWalkParams *)a1;
 
-    a0->unk_30 = 0x20;
-    a0->unk_32 = 0x20;
-    *(vu0_v4 *)&a1->unk_2C0 = *(vu0_v4 *)&a0->unk_10;
+    a0->update_dist = 0x20;
+    a0->draw_dist = 0x20;
+    *(vu0_v4 *)&a1->unk_2C0 = *(vu0_v4 *)&a0->position;
     p = moby_group_table_marcadia_us[a1->moby_group];
 
     for (;;) {
@@ -79,7 +79,7 @@ void beam_follower_init_us(struct BeamFollowerRecord2 *a0, struct BeamFollowerRe
         p++;
     }
 
-    pos = &a0->pos;
+    pos = &a0->rotation;
     moby_build_attachment_transforms(a0, a1->links, 4, a1->moby_group, -1, -1, 7, 0);
 
     state->unk_34 = 0.1f;
@@ -93,24 +93,24 @@ void beam_follower_init_us(struct BeamFollowerRecord2 *a0, struct BeamFollowerRe
     state->unk_5C = 0;
     turn = D_001DD834_sda;
     turn *= 0.0166666675f;
-    a0->unk_34 |= 0x100;
+    a0->mode_flags |= 0x100;
     walker_set_params(a0, 0.00222222228f, turn, 0.00130899693f, 0.0349065885f);
     a1->unk_300 = 0;
-    *(vu0_v4 *)&a1->unk_2E0 = *(vu0_v4 *)&a0->unk_10;
-    *(vu0_v4 *)&a1->unk_2F0 = *(vu0_v4 *)&a0->pos;
+    *(vu0_v4 *)&a1->unk_2E0 = *(vu0_v4 *)&a0->position;
+    *(vu0_v4 *)&a1->unk_2F0 = *(vu0_v4 *)&a0->rotation;
     refractor_spinner_init(a0, a1->speed, a1->angle, a1->joint_mod, 0);
     a1->unk_130 = 0x5A;
-    if (a0->unk_B0 != 0xFF) {
-        if ((progress_flags_us[a0->unk_B0 + (D_001D545C_sda_00365950 << 4)] & 0x80) != 0) {
+    if (a0->mission != 0xFF) {
+        if ((progress_flags_us[a0->mission + (D_001D545C_sda_00365950 << 4)] & 0x80) != 0) {
             q = cuboid_table_us + (a1->unk_13C << 7);
             v = *(vu0_q *)&q->position;
-            *(vu0_q *)&a0->unk_10 = v;
+            *(vu0_q *)&a0->position = v;
             *(vu0_q *)&a1->unk_2C0 = v;
-            *(vu0_v4 *)&a0->pos = q->angles;
-            mat3_from_euler_vu0_us(a0->unk_C0, pos);
+            *(vu0_v4 *)&a0->rotation = q->angles;
+            mat3_from_euler_vu0_us(&a0->matrix[0], pos);
             moby_attachments_place(a0, a1->links);
-            *(vu0_v4 *)&a1->unk_2E0 = *(vu0_v4 *)&a0->unk_10;
-            *(vu0_v4 *)&a1->unk_2F0 = *(vu0_v4 *)&a0->pos;
+            *(vu0_v4 *)&a1->unk_2E0 = *(vu0_v4 *)&a0->position;
+            *(vu0_v4 *)&a1->unk_2F0 = *(vu0_v4 *)&a0->rotation;
             a1->unk_300 = 1;
         }
     }

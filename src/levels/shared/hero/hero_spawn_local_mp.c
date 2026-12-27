@@ -10,6 +10,7 @@
 #include "structs/globals_ui.h"
 #include "structs/hero_types.h"
 #include "structs/mp_match.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L39_00661A40 */
 #include "vu0.h"
@@ -132,7 +133,7 @@ extern HeroSpawnLocalView mp_hero_net_smooth_params[] __attribute__((section(".s
 __asm__(".extern D_001DAAA0_sda, 8");
 
 extern void *hero_construct_base_mp(u8 *p);
-extern u8 *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern void moby_follow_parent(u8 *, u8 *);
 extern void autoaim_table_add(void *, s32);
 extern void pad_set_input_delay_mp(void *, s32);
@@ -229,7 +230,7 @@ void hero_spawn_local_mp(s32 local_index) {
     s32 player = 0;
     s32 local_count;
     s32 i;
-    struct MpLocalHeroesUnk2524 *moby;
+    struct Moby *moby;
     vu0_v4 scale;
     vu0_v4 v1;
 
@@ -244,9 +245,9 @@ void hero_spawn_local_mp(s32 local_index) {
         }
     }
     mp_player_settings.unk_A4[player] = mp_player_profiles[mp_local_profile_indices[local_index] * 0x1F0 + 0x1C];
-    moby = (struct MpLocalHeroesUnk2524 *)moby_spawn(mp_player_moby_classes[mp_match_settings_ptr->skins[player]], 0x80);
+    moby = moby_spawn(mp_player_moby_classes[mp_match_settings_ptr->skins[player]], 0x80);
     moby_follow_parent((u8 *)moby, 0);
-    moby->unk_7E = (moby->unk_7E | 0x80) & 0x8F | mp_match_settings_ptr->teams[player] * 16;
+    moby->armor_tint = (moby->armor_tint | 0x80) & 0x8F | mp_match_settings_ptr->teams[player] * 16;
     *(vu0_q *)&scale = 0;
     qzero(&v1);
     scale.x = 25.0f;

@@ -20,7 +20,7 @@ typedef struct {
 
 
 extern struct MpLocalPlayerCount *mp_local_player_count;
-extern S_00667908 *hero_local_get(s32);
+extern struct MpHero *hero_local_get(s32);
 
 /* Clears the seat state of every local hero who is in the given state and whose requested
    vehicle has the given UID. */
@@ -146,7 +146,7 @@ __asm__(".extern D_L39_002461F8, 4");
 extern s32 net_time[];
 extern s32 net_host_client_index[];
 extern void guber_event_read(void *, void *, s32);
-extern VehicleEventHero *guber_find_player(u32);
+extern struct MpHero *guber_find_player(u32);
 extern MpVehicle *vehicle_find(s32);
 extern void vehicle_remove_gunner(void *, void *, s32);
 extern void vehicle_set_driver(void *, void *);
@@ -221,7 +221,7 @@ static __inline__ u8 isAlive_00667B68(VehicleEventHero *ratchet) {
    UID (9) and lowering health (15). */
 void vehicle_handle_event(s32 a0, VehicleGuberEvent *event) {
     u32 value;
-    VehicleEventHero *player;
+    struct MpHero *player;
     s32 uid;
     MpVehicle *vehicle;
     VehicleHandleEventHeroCamera *q;
@@ -293,14 +293,14 @@ void vehicle_handle_event(s32 a0, VehicleGuberEvent *event) {
             vehicle = vehicle_find(uid);
             if (vehicle->driver_grant_timer <= 0 && vehicle->driver == 0) {
                 vehicle->driver_grant_timer = 250;
-                vehicle_guber_event_new(vehicle, value, 10, player->unk_2558->target);
+                vehicle_guber_event_new(vehicle, value, 10, ((HeroNetRecord *)player->net_data)->target);
             }
         }
         break;
     case 10:
         vehicle = vehicle_find(uid);
-        if (!isDead_00667B68(player) && isAlive_00667B68(player) && !(in_vehicle_state = (q = player->unk_2530) != 0 ? (q->unk_27B != 0 && (decU_00667B68(&player->unk_19E4) ^ 0x31) == 0) : 0)
-            && (player->seat_state == 1 || player->seat_state == 4) && vehicle->driver == 0) {
+        if (!isDead_00667B68(player) && isAlive_00667B68(player) && !(in_vehicle_state = (q = player->own_camera) != 0 ? (q->unk_27B != 0 && (decU_00667B68(&player->state) ^ 0x31) == 0) : 0)
+            && (player->vehicle_mode == 1 || player->vehicle_mode == 4) && vehicle->driver == 0) {
             vehicle_guber_event_new(vehicle, value, 2, -1);
         } else {
             vehicle_guber_event_new(vehicle, value, 12, net_host_client_index[0]);
@@ -311,7 +311,7 @@ void vehicle_handle_event(s32 a0, VehicleGuberEvent *event) {
             vehicle = vehicle_find(uid);
             if (vehicle->gunner_grant_timer <= 0 && vehicle->gunner == 0) {
                 vehicle->gunner_grant_timer = 250;
-                vehicle_guber_event_new(vehicle, value, 11, player->unk_2558->target);
+                vehicle_guber_event_new(vehicle, value, 11, ((HeroNetRecord *)player->net_data)->target);
             }
         }
         break;
@@ -319,7 +319,7 @@ void vehicle_handle_event(s32 a0, VehicleGuberEvent *event) {
         if (player != 0) {
             vehicle = vehicle_find(uid);
             if (!isDead_00667B68(player) && isAlive_00667B68(player)
-                && (player->seat_state == 2 || player->seat_state == 3) && !(in_vehicle_state = (q = player->unk_2530) != 0 ? (q->unk_27B != 0 && (decU_00667B68(&player->unk_19E4) ^ 0x31) == 0) : 0) && vehicle->gunner == 0) {
+                && (player->vehicle_mode == 2 || player->vehicle_mode == 3) && !(in_vehicle_state = (q = player->own_camera) != 0 ? (q->unk_27B != 0 && (decU_00667B68(&player->state) ^ 0x31) == 0) : 0) && vehicle->gunner == 0) {
                 vehicle_guber_event_new(vehicle, value, 3, -1);
             } else {
                 vehicle_guber_event_new(vehicle, value, 13, net_host_client_index[0]);
@@ -346,8 +346,8 @@ void vehicle_handle_event(s32 a0, VehicleGuberEvent *event) {
             vehicle->gunner_grant_timer = 0;
             if (vehicle != 0 && vehicle->gunner == 0) {
                 if (vehicle->driver == (u8 *)player) {
-                    if (player->unk_1A14 != 0) {
-                        camera_fov_set(player->unk_24C9, 30, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
+                    if (player->is_local != 0) {
+                        camera_fov_set(player->local_player, 30, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
                         vehicle->unk_2F8 |= 2;
                     }
                     vehicle_remove_driver(vehicle, player, 0);

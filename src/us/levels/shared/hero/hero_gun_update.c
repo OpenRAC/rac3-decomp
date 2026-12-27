@@ -94,12 +94,12 @@ void hero_gun_update_us(void) {
             f32 x = hero->x;
             f32 y = hero->y;
             hero->gun_rot = hero->rot;
-            ((f32 *)&hero->gun_rot)[2] = fast_atan2_us(target->position.x - x, target->position.y - y);
-            ((f32 *)&hero->gun_rot)[1] = -hero->pitch;
+            ((vu0_v4 *) &hero->gun_rot)->z = fast_atan2_us(target->position.x - x, target->position.y - y);
+            ((vu0_v4 *) &hero->gun_rot)->y = -hero->pitch;
         } else {
             hero->gun_rot = hero->rot;
-            ((f32 *)&hero->gun_rot)[2] = angle_add_us(hero->yaw, hero->target_yaw);
-            ((f32 *)&hero->gun_rot)[1] = -hero->pitch;
+            ((vu0_v4 *) &hero->gun_rot)->z = angle_add_us(hero->yaw, hero->target_yaw);
+            ((vu0_v4 *) &hero->gun_rot)->y = -hero->pitch;
         }
         m = ((HeroGunState *)((u8 *)&hero_us))->gun_matrix;
         mat3_from_euler_vu0_us(m, m + 4);

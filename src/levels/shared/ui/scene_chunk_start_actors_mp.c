@@ -5,15 +5,8 @@
 #include "names/levels/shared.h"
 #include "structs/shared_ui_records.h"
 #include "structs/ui_types.h"
+#include "structs/moby.h"
 
-typedef struct {
-    /* 0x00 */ u8 unk_00[6];
-    /* 0x06 */ u8 unk_06;
-    /* 0x07 */ u8 unk_07[5];
-    /* 0x0C */ u8 unk_0C;
-    /* 0x0D */ u8 unk_0D[0x3B];
-    /* 0x48 */ s32 unk_48[1];
-} SceneActorClassMp;
 typedef struct {
     /* 0x000 */ u8 unk_00[0x30];
     /* 0x030 */ s32 scene;
@@ -99,13 +92,13 @@ void scene_chunk_start_actors_mp(void) {
     s32 *entry;
     s32 i, k, moby_class, b, x;
     s32 pvar_addr;
-    SceneActorMobyMp *actor;
+    struct Moby *actor;
     mp_flush_cache(0);
     wad_decompress((u8 *)scene_player_mp.unk_6C, (u32)scene_player_mp.unk_68);
     mp_flush_cache(0);
     chunk = scene_player_mp.unk_68;
     scene_player_mp.unk_38 = 0;
-    entry_offsets = (s32 *)((u8 *)chunk + 0x14);
+    entry_offsets = (s32 *)(chunk->unk_14);
     scene_player_mp.unk_40 = chunk->unk_00;
     x = chunk->unk_04;
     scene_player_mp.unk_48 = chunk->unk_08;
@@ -129,22 +122,22 @@ void scene_chunk_start_actors_mp(void) {
             } else {
                 actor = moby_spawn(moby_class, 0);
             }
-            actor->unk_32 = 0x1FF;
-            actor->unk_62 = 0xFF;
-            actor->unk_34 |= 6;
-            actor->unk_98 = 0;
-            actor->unk_B4 = 0;
+            actor->draw_dist = 0x1FF;
+            actor->lod_dist = 0xFF;
+            actor->mode_flags |= 6;
+            actor->collision = 0;
+            actor->bolts = 0;
             actor->light = 0x0038383800000000L;
-            if (actor->unk_24->unk_06 != 0) actor->unk_63 = 0x18;
-            b = actor->unk_24->unk_0C;
-            actor->unk_24->unk_0C = b + 1;
-            actor->unk_42 = b;
-            actor->unk_43 = b;
+            if (actor->pclass->metal_count != 0) actor->metal_dist = 0x18;
+            b = actor->pclass->seq_count;
+            actor->pclass->seq_count = b + 1;
+            actor->prev_seq = b;
+            actor->cur_seq = b;
             scene_player_mp.arr[i] = actor;
-            if (actor->unk_AA == 0xD54) scene_player_mp.actor = (s32)actor;
+            if (actor->oclass == 0xD54) scene_player_mp.actor = (s32)actor;
         }
-        actor->unk_68 = pvar_addr;
-        actor->unk_24->unk_48[actor->unk_42] = (s32)entry;
+        actor->pvar = pvar_addr;
+        actor->pclass->sequences[actor->prev_seq] = (s32)entry;
         for (k = 0; k < ((u8 *)entry)[0x10]; k++) {
             s32 *q = (s32 *)((u8 *)entry + 0x1C);
             q[k] = (s32)entry + q[k];

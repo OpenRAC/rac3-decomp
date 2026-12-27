@@ -8,6 +8,7 @@
 #include "structs/final_boss_records.h"
 #include "structs/globals_enemies.h"
 #include "structs/vehicles_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L20_003F53A8 */
 #include "vu0.h"
@@ -24,7 +25,7 @@ extern f32 rand_range(f32, f32);
 extern void vec_set_length(void *, void *, f32);
 extern void math_lerp_vec4(void *, void *, void *, f32);
 extern s32 rand_int(s32, s32);
-extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void draw_callback2_add(void *, void *);
 extern void scene_moby_exhaust_glow_draw(void);
 
@@ -41,7 +42,7 @@ void jet_trail_emit(struct Moby *moby, s32 add_draw, f32 scale) {
     vu0_v4 emit_pos;
     vu0_v4 g;
     vu0_v4 joint_mtx[4];
-    u8 *particle;
+    struct Particle *particle;
     s32 i;
 
     if (moby == 0) {
@@ -70,8 +71,8 @@ void jet_trail_emit(struct Moby *moby, s32 add_draw, f32 scale) {
                               (s32)(scale * (params.f34 + rand_range(0.0f, 0.1f)) * 210000.0f),
                               (s32)(scale * params.f38 * 210000.0f), 0.0f, 1);
         if (particle != 0) {
-            particle[9] = 0xF2;
-            particle[2] = final_boss_particle_texture_lists.unk_188[4];
+            particle->draw_range = 0xF2;
+            particle->texture = final_boss_particle_texture_lists.unk_188[4];
         }
     }
     jet_trail_prev_position = *(vu0_q *)&emit_pos;

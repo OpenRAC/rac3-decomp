@@ -1719,7 +1719,7 @@
 #define curve_handles_wobble func_L01_0040A3D0
 #define jagged_curve_draw func_L01_0040A478
 #define scale_by_frame_time_inverse func_L01_0040BA38
-#define fast_subtract_rotations_cf func_L01_0040BAF0
+#define timer_tick_byte func_L01_0040BAF0
 #define timer_tick_seconds func_L01_0040BB20
 #define divide_vector_xyz func_L01_0040BED8
 #define lensq_cc2e8 func_L01_0040BF90

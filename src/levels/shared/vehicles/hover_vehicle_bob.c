@@ -77,7 +77,7 @@ void hover_vehicle_drop_bomb(struct Moby *moby, u8 *target, u32 shooter_id) {
     pvars = moby->pvar;
     if ((s32)((struct HoverVehicleDropBombRecord2 *)pvars->unk_384)->unk_2DC != 0) {
         moby_point_position(moby, pvars->unk_381 + 0xD, muzzle);
-        f = muzzle[2] - ((f32 *)target)[2];
+        f = muzzle[2] - ((vu0_v4 *) target)->z;
         vec_sub_ba(velocity, target, muzzle);
         velocity[2] = 0.0f;
         fall_time = sqrt_asm((f + f) / hover_bomb_gravity);

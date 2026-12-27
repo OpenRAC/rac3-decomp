@@ -123,25 +123,6 @@ typedef struct {
     s32 unk_1D4;
 } VidcomicSideEnemyVars;
 
-typedef struct {
-    u8 pad0[0x10];
-    f32 pos[4];
-    u8 state;
-    u8 pad21[0x43 - 0x21];
-    u8 cur_seq;
-    u8 pad44[4];
-    f32 anim_speed;
-    u8 pad4C[0x60 - 0x4C];
-    u8 anim_flags;
-    u8 pad61[0x68 - 0x61];
-    VidcomicSideEnemyVars *vars;
-    u8 pad6C[0x98 - 0x6C];
-    s32 collision;
-    u8 pad9C[0xAA - 0x9C];
-    u16 oclass;
-    u8 padAC[0xF8 - 0xAC];
-    f32 unk_F8;
-} VidcomicSideEnemy;
 
 
 typedef struct {
@@ -264,8 +245,8 @@ typedef void (*Fn5818_003A4410)(void *, void *, s32, f32, f32, f32, f32);
  * along x, attacking, idling, turning, being hit and dying. It finishes by driving two joint
  * layers. The vidcomic enemy's state machine (switch on the moby's state byte).
  */
-void vidcomic_l31_enemy_update(VidcomicSideEnemy *moby) {
-    VidcomicSideEnemyVars *vars = moby->vars;
+void vidcomic_l31_enemy_update(struct Moby *moby) {
+    VidcomicSideEnemyVars *vars = moby->pvar;
 
     if (moby->state == 0) {
         vidcomic_enemy_init_patrol(moby);
@@ -280,12 +261,12 @@ void vidcomic_l31_enemy_update(VidcomicSideEnemy *moby) {
     switch (moby->state) {
     case 1:
         moby_state_entered(moby);
-        if (fabs_asm(moby->pos[0] - hero.pos.x) < vidcomic_enemy_sight_range &&
-            fabs_asm(moby->pos[2] - hero.pos.z) < vidcomic_enemy_sight_range &&
+        if (fabs_asm(moby->position.x - hero.pos.x) < vidcomic_enemy_sight_range &&
+            fabs_asm(moby->position.z - hero.pos.z) < vidcomic_enemy_sight_range &&
             vidcomic_enemy_is_facing(moby, &hero.pos.x) != 0) {
             vidcomic_enemy_enter_state((u8 *)moby, 4);
         }
-        vidcomic_move_with_gravity(moby, moby->pos, vars->velocity, vidcomic_enemy_gravity_l31, vidcomic_enemy_body_radius, 0.0f, 0.0f, 1000.0f, 1.0f, 0.0f, 0);
+        vidcomic_move_with_gravity(moby, &moby->position.x, vars->velocity, vidcomic_enemy_gravity_l31, vidcomic_enemy_body_radius, 0.0f, 0.0f, 1000.0f, 1.0f, 0.0f, 0);
         if (vidcomic_enemy_has_ground_ahead(moby) != 0) {
             vidcomic_enemy_enter_state((u8 *)moby, 2);
         }
@@ -305,14 +286,14 @@ void vidcomic_l31_enemy_update(VidcomicSideEnemy *moby) {
         }
         moby->anim_speed = vidcomic_enemy_gait_anim_speed * vec_length(vars->velocity) / vidcomic_enemy_run_speed;
         ((Fn5818_003A4410)vidcomic_enemy_run_to_target)(moby, vars->pos, 0, vidcomic_enemy_sight_range, vidcomic_enemy_run_speed, vidcomic_enemy_run_accel, vidcomic_enemy_run_decel);
-        vidcomic_move_with_gravity(moby, moby->pos, vars->velocity, vidcomic_enemy_gravity_l31, vidcomic_enemy_body_radius, vidcomic_enemy_run_speed, vidcomic_enemy_run_speed, 1000.0f, 0.0f, vidcomic_enemy_run_braking, 0);
+        vidcomic_move_with_gravity(moby, &moby->position.x, vars->velocity, vidcomic_enemy_gravity_l31, vidcomic_enemy_body_radius, vidcomic_enemy_run_speed, vidcomic_enemy_run_speed, 1000.0f, 0.0f, vidcomic_enemy_run_braking, 0);
         if (vidcomic_enemy_sees_hero(moby) != 0) {
             vidcomic_enemy_enter_state((u8 *)moby, 4);
         }
         break;
     case 3:
         moby_state_entered(moby);
-        vidcomic_move_with_gravity(moby, moby->pos, vars->velocity, vidcomic_enemy_gravity_l31, vidcomic_enemy_body_radius, 0.0f, 0.0f, 1000.0f, 1.0f, 0.0f, 0);
+        vidcomic_move_with_gravity(moby, &moby->position.x, vars->velocity, vidcomic_enemy_gravity_l31, vidcomic_enemy_body_radius, 0.0f, 0.0f, 1000.0f, 1.0f, 0.0f, 0);
         if (anim_frame_reached(moby, vidcomic_enemy_windup_end_frame) != 0) {
             vidcomic_enemy_enter_state((u8 *)moby, 4);
         }
@@ -324,7 +305,7 @@ void vidcomic_l31_enemy_update(VidcomicSideEnemy *moby) {
         VidcomicStrikeQuery query __attribute__((aligned(16)));
 
         moby_state_entered(moby);
-        vidcomic_move_with_gravity(moby, moby->pos, vars->velocity, vidcomic_enemy_gravity_l31, vidcomic_enemy_body_radius, 0.0f, 0.0f, 1000.0f, 1.0f, 0.0f, 0);
+        vidcomic_move_with_gravity(moby, &moby->position.x, vars->velocity, vidcomic_enemy_gravity_l31, vidcomic_enemy_body_radius, 0.0f, 0.0f, 1000.0f, 1.0f, 0.0f, 0);
         query.mask = 0x1010001;
         query.moby = moby;
         query.unk_1C = vars->unk_14;
@@ -353,7 +334,7 @@ void vidcomic_l31_enemy_update(VidcomicSideEnemy *moby) {
         if (moby_state_entered(moby) == 0) {
             break;
         }
-        if (vidcomic_point_in_view(moby->pos, 1.0f) != 0) {
+        if (vidcomic_point_in_view(&moby->position.x, 1.0f) != 0) {
             moby_spawn_death_copy((u8 *)moby, -1);
         }
         moby_remove(moby);
@@ -361,9 +342,9 @@ void vidcomic_l31_enemy_update(VidcomicSideEnemy *moby) {
     case 5:
         if (moby_state_entered(moby) != 0) {
             moby->collision = 0;
-            vidcomic_move_with_gravity(moby, moby->pos, vars->velocity, vidcomic_enemy_gravity_l31, vidcomic_enemy_body_radius, 0.0f, 0.0f, 1000.0f, 0.0f, vidcomic_enemy_death_braking_l31, 0);
+            vidcomic_move_with_gravity(moby, &moby->position.x, vars->velocity, vidcomic_enemy_gravity_l31, vidcomic_enemy_body_radius, 0.0f, 0.0f, 1000.0f, 0.0f, vidcomic_enemy_death_braking_l31, 0);
         }
-        vidcomic_move_with_gravity(moby, moby->pos, vars->velocity, vidcomic_enemy_gravity_l31, vidcomic_enemy_body_radius, 0.0f, 0.0f, 1000.0f, 0.0f, vidcomic_enemy_death_braking_l31, 0);
+        vidcomic_move_with_gravity(moby, &moby->position.x, vars->velocity, vidcomic_enemy_gravity_l31, vidcomic_enemy_body_radius, 0.0f, 0.0f, 1000.0f, 0.0f, vidcomic_enemy_death_braking_l31, 0);
         if (moby->anim_flags & 2) {
             vidcomic_enemy_enter_state((u8 *)moby, 66);
         }
@@ -371,7 +352,7 @@ void vidcomic_l31_enemy_update(VidcomicSideEnemy *moby) {
     case 6:
         if (moby_state_entered(moby) != 0) {
             vidcomic_enemy_reset_turn_rate(moby);
-            if (vec_distance(moby->pos, vars->pos) < vidcomic_enemy_goal_reach_distance) {
+            if (vec_distance(&moby->position.x, vars->pos) < vidcomic_enemy_goal_reach_distance) {
                 vidcomic_enemy_switch_patrol_end((u8 *)moby);
             }
         }
@@ -381,7 +362,7 @@ void vidcomic_l31_enemy_update(VidcomicSideEnemy *moby) {
         }
         moby->anim_speed = vidcomic_enemy_gait_anim_speed * vec_length(vars->velocity) / vidcomic_enemy_run_speed;
         ((Fn5818_003A4410)vidcomic_enemy_run_to_target)(moby, vars->pos, 0, vidcomic_enemy_sight_range, vidcomic_enemy_run_speed, vidcomic_enemy_run_accel, vidcomic_enemy_run_decel);
-        vidcomic_move_with_gravity(moby, moby->pos, vars->velocity, vidcomic_enemy_gravity_l31, vidcomic_enemy_body_radius, vidcomic_enemy_run_speed, vidcomic_enemy_run_speed, 1000.0f, 0.0f, vidcomic_enemy_run_braking, 0);
+        vidcomic_move_with_gravity(moby, &moby->position.x, vars->velocity, vidcomic_enemy_gravity_l31, vidcomic_enemy_body_radius, vidcomic_enemy_run_speed, vidcomic_enemy_run_speed, 1000.0f, 0.0f, vidcomic_enemy_run_braking, 0);
         if (vidcomic_enemy_sees_hero(moby) != 0) {
             vidcomic_enemy_enter_state((u8 *)moby, 4);
         }
@@ -391,13 +372,13 @@ void vidcomic_l31_enemy_update(VidcomicSideEnemy *moby) {
         if (vidcomic_enemy_left_area((u8 *)moby, vidcomic_enemy_sight_range) != 0) {
             vidcomic_enemy_enter_state((u8 *)moby, 5);
         }
-        if (vec_distance(moby->pos, vars->pos) < vidcomic_enemy_goal_reach_distance) {
+        if (vec_distance(&moby->position.x, vars->pos) < vidcomic_enemy_goal_reach_distance) {
             vidcomic_enemy_enter_state((u8 *)moby, 8);
         }
         break;
     case 7:
         moby_state_entered(moby);
-        vidcomic_move_with_gravity(moby, moby->pos, vars->velocity, vidcomic_enemy_gravity_l31, vidcomic_enemy_body_radius, 0.0f, 0.0f, 1000.0f, 1.0f, 0.0f, 0);
+        vidcomic_move_with_gravity(moby, &moby->position.x, vars->velocity, vidcomic_enemy_gravity_l31, vidcomic_enemy_body_radius, 0.0f, 0.0f, 1000.0f, 1.0f, 0.0f, 0);
         if (moby->anim_flags & 2) {
             vidcomic_enemy_resume_behavior((u8 *)moby);
         }
@@ -405,7 +386,7 @@ void vidcomic_l31_enemy_update(VidcomicSideEnemy *moby) {
     case 8:
         if (moby_state_entered(moby) != 0) {
             vidcomic_enemy_reset_turn_rate(moby);
-            if (vec_distance(moby->pos, vars->pos) < vidcomic_enemy_goal_reach_distance) {
+            if (vec_distance(&moby->position.x, vars->pos) < vidcomic_enemy_goal_reach_distance) {
                 vidcomic_enemy_switch_patrol_end((u8 *)moby);
             }
             vars->counter = 0;
@@ -417,7 +398,7 @@ void vidcomic_l31_enemy_update(VidcomicSideEnemy *moby) {
         }
         moby->anim_speed = vidcomic_enemy_gait_anim_speed * vec_length(vars->velocity) / vidcomic_enemy_walk_speed;
         ((Fn5818_003A4410)vidcomic_enemy_run_to_target)(moby, vars->pos, 0, vidcomic_enemy_goal_reach_distance, vidcomic_enemy_walk_speed, vidcomic_enemy_walk_accel_l31, vidcomic_enemy_walk_decel_l31);
-        vidcomic_move_with_gravity(moby, moby->pos, vars->velocity, vidcomic_enemy_gravity_l31, vidcomic_enemy_body_radius, vidcomic_enemy_walk_speed, vidcomic_enemy_walk_speed, 1000.0f, 0.0f, vidcomic_enemy_walk_braking_l31, 0);
+        vidcomic_move_with_gravity(moby, &moby->position.x, vars->velocity, vidcomic_enemy_gravity_l31, vidcomic_enemy_body_radius, vidcomic_enemy_walk_speed, vidcomic_enemy_walk_speed, 1000.0f, 0.0f, vidcomic_enemy_walk_braking_l31, 0);
         if (vidcomic_enemy_sees_hero(moby) != 0) {
             vidcomic_enemy_enter_state((u8 *)moby, 3);
         }
@@ -428,7 +409,7 @@ void vidcomic_l31_enemy_update(VidcomicSideEnemy *moby) {
         if (vidcomic_enemy_left_area((u8 *)moby, vidcomic_enemy_sight_range) != 0) {
             vidcomic_enemy_enter_state((u8 *)moby, 5);
         }
-        if (vec_distance(moby->pos, vars->pos) < vidcomic_enemy_goal_reach_distance) {
+        if (vec_distance(&moby->position.x, vars->pos) < vidcomic_enemy_goal_reach_distance) {
             vidcomic_enemy_enter_state((u8 *)moby, 8);
         }
         break;
@@ -437,7 +418,7 @@ void vidcomic_l31_enemy_update(VidcomicSideEnemy *moby) {
         if (vidcomic_enemy_sees_hero(moby) != 0) {
             vidcomic_enemy_enter_state((u8 *)moby, 3);
         }
-        vidcomic_move_with_gravity(moby, moby->pos, vars->velocity, vidcomic_enemy_gravity_l31, vidcomic_enemy_body_radius, 0.0f, 0.0f, 1000.0f, 1.0f, 0.0f, 0);
+        vidcomic_move_with_gravity(moby, &moby->position.x, vars->velocity, vidcomic_enemy_gravity_l31, vidcomic_enemy_body_radius, 0.0f, 0.0f, 1000.0f, 1.0f, 0.0f, 0);
         if (!(moby->anim_flags & 2)) {
             break;
         }
@@ -455,16 +436,16 @@ void vidcomic_l31_enemy_update(VidcomicSideEnemy *moby) {
         break;
     case 10:
         if (moby_state_entered(moby) != 0) {
-            vidcomic_move_with_gravity(moby, moby->pos, vars->velocity, vidcomic_enemy_gravity_l31, vidcomic_enemy_body_radius, 0.0f, 0.0f, 1000.0f, 0.0f, vidcomic_enemy_hit_braking, 0);
+            vidcomic_move_with_gravity(moby, &moby->position.x, vars->velocity, vidcomic_enemy_gravity_l31, vidcomic_enemy_body_radius, 0.0f, 0.0f, 1000.0f, 0.0f, vidcomic_enemy_hit_braking, 0);
         }
-        vidcomic_move_with_gravity(moby, moby->pos, vars->velocity, vidcomic_enemy_gravity_l31, vidcomic_enemy_body_radius, 0.0f, 0.0f, 1000.0f, 0.0f, vidcomic_enemy_hit_braking, 0);
+        vidcomic_move_with_gravity(moby, &moby->position.x, vars->velocity, vidcomic_enemy_gravity_l31, vidcomic_enemy_body_radius, 0.0f, 0.0f, 1000.0f, 0.0f, vidcomic_enemy_hit_braking, 0);
         if (moby->anim_flags & 2) {
             vidcomic_enemy_resume_behavior((u8 *)moby);
         }
         break;
     case 11:
         moby_state_entered(moby);
-        vidcomic_move_with_gravity(moby, moby->pos, vars->velocity, vidcomic_enemy_gravity_l31, vidcomic_enemy_body_radius, 0.0f, 0.0f, 1000.0f, 1.0f, 0.0f, 0);
+        vidcomic_move_with_gravity(moby, &moby->position.x, vars->velocity, vidcomic_enemy_gravity_l31, vidcomic_enemy_body_radius, 0.0f, 0.0f, 1000.0f, 1.0f, 0.0f, 0);
         if (!(moby->anim_flags & 2)) {
             break;
         }
@@ -485,9 +466,9 @@ void vidcomic_l31_enemy_update(VidcomicSideEnemy *moby) {
             vars->unk_1D0 = side_heading_to(moby, vars->pos);
             vars->velocity[0] = 0.0f;
         }
-        turn_left = angle_sub(vars->unk_1D0, moby->unk_F8);
+        turn_left = angle_sub(vars->unk_1D0, moby->rotation.z);
         if (vidcomic_enemy_facing_tolerance_l31 < fabs_asm(turn_left)) {
-            angle_approach(&moby->unk_F8, vars->rate, vars->unk_1D0 == 0.0f ? 1 : -1, vars->unk_1D0, vidcomic_enemy_turn_accel, vidcomic_enemy_turn_decel, vidcomic_enemy_turn_rate_max);
+            angle_approach(&moby->rotation.z, vars->rate, vars->unk_1D0 == 0.0f ? 1 : -1, vars->unk_1D0, vidcomic_enemy_turn_accel, vidcomic_enemy_turn_decel, vidcomic_enemy_turn_rate_max);
             if (turn_left > 2.0943952f) {
                 turn_left = 2.0943952f;
             } else if (turn_left < -2.0943952f) {
@@ -516,7 +497,7 @@ void vidcomic_l31_enemy_update(VidcomicSideEnemy *moby) {
         } else if (vars->velocity[0] < -max_speed) {
             vars->velocity[0] = -max_speed;
         }
-        vidcomic_move_with_gravity(moby, moby->pos, vars->velocity, vidcomic_enemy_gravity_l31, vidcomic_enemy_body_radius, max_speed, 0.0f, 1000.0f, 1.0f, 0.0f, 0);
+        vidcomic_move_with_gravity(moby, &moby->position.x, vars->velocity, vidcomic_enemy_gravity_l31, vidcomic_enemy_body_radius, max_speed, 0.0f, 1000.0f, 1.0f, 0.0f, 0);
         break;
     }
     case 13:
@@ -524,7 +505,7 @@ void vidcomic_l31_enemy_update(VidcomicSideEnemy *moby) {
         if (moby_is_triggered(moby) != 0 || point_in_cuboid(hero_position, vars->cuboid_index2, 0) != 0) {
             vidcomic_enemy_resume_behavior((u8 *)moby);
         }
-        vidcomic_move_with_gravity(moby, moby->pos, vars->velocity, vidcomic_enemy_gravity_l31, vidcomic_enemy_body_radius, 0.0f, 0.0f, 1000.0f, 1.0f, 0.0f, 0);
+        vidcomic_move_with_gravity(moby, &moby->position.x, vars->velocity, vidcomic_enemy_gravity_l31, vidcomic_enemy_body_radius, 0.0f, 0.0f, 1000.0f, 1.0f, 0.0f, 0);
         break;
     }
     joint_layer_drive(moby, vars->layer, 1, vidcomic_enemy_joint1_gain, vidcomic_enemy_joint1_damping);

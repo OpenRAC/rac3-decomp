@@ -69,9 +69,9 @@ struct Moby *shield_charger_fire_us(s32 kind) {
         for (i = 3; i >= 0; i--) shield_trail_point_counts_us[i] = 0;
         vectors = &shield_trail_offsets_us[0][0];
         sum = vectors + 60;
-        small = (s16 *)((u8 *)p + 0x18);
+        small = (s16 *)(p->unk_18);
         vec_set_length_us(vectors, obj->matrix, shield_trail_radius_us);
-        counts = (s32 *)((u8 *)p + 0x20);
+        counts = (s32 *)(p->unk_20);
         shield_trail_axes_us[0] = obj->matrix[2];
         vec_set_length_us(vectors + 20, y, shield_trail_radius_us);
         *(vu0_q *)dst = *(vu0_q *)&obj->matrix[0];

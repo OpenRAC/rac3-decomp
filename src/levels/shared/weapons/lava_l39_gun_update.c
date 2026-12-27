@@ -16,6 +16,7 @@ extern void vec_set_length(void *, void *, f32);
 
 /* localdecomp:start func_L39_00522328 */
 #include "vu0.h"
+#include "structs/guber.h"
 
 
 extern u8 lava_splat_buffers_mp[];
@@ -265,7 +266,7 @@ void lava_l39_gun_update(struct Moby *moby)
             hero_fire_anim_stop_mp(player);
         }
     if (player != 0 && DecEq_00522328(&player->state, &tmp.buf, 1)) {
-        (*(void (**)(void *, s32, s32, s32, s32))((u8 *)player->vtable + 0x34))(player, 0x1D, 1, 0, 1);
+        (((struct GuberVtable *) player->vtable)->set_state)(player, 0x1D, 1, 0, 1);
     }
     moby_point_position(moby, 0, data);
     qzero(&shot_vel);
@@ -281,7 +282,7 @@ void lava_l39_gun_update(struct Moby *moby)
                 player->look_cam_weight = 0.95f;
             }
         } else if (player->wading == 0 && player->look_cam_mode != 0 && player->look_cam_weight > 0.9f) {
-            player->hand_gun_target = player->unk_122C;
+            player->hand_gun_target = player->look_cam_target;
         }
         if (player != 0 && (u8 *)player->hand_gun_target != 0) {
             f32 r;

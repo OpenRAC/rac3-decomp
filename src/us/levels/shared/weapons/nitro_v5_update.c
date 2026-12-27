@@ -6,6 +6,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0.h"
+#include "structs/enemy.h"
 extern struct Pad *hero_pad_us;
 extern s32 level_current_us;
 extern s32 timer_tick_us(void *);
@@ -43,7 +44,7 @@ extern Skip2 D_L01_001DDF10;
 extern u8 D_L01_002B3CE0[];
 extern struct WeaponRow weapon_table_l01_us[];
 extern void moby_anim_blend_flags(u8 *, s32, s32, s32, s32);
-extern u8 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern struct Moby *gun_aim_target(void *, void *, f32, f32, f32, f32, void *, s32, s32, s32, f32, s32, void *, s32, s32, s32);
 extern void nitro_v5_arc(void *, void *, void *, s32, f32, f32, f32, f32);
 extern s32 throw_landing_find_us(f32, void *, void *, void *, void *, void *, s32, s32);
@@ -80,8 +81,8 @@ void nitro_v5_update_us(struct Moby *m)
     target = 0;
     if (hero_us.lockon_target != 0 && ((u8 *)hero_us.lockon_target)[0x20] != 0xFE &&
         ((u8 *)hero_us.lockon_target)[0x20] != 0xFD) {
-        f32 *health = (f32 *)moby_damage_record_us(hero_us.lockon_target);
-        if (health != 0 && 0.0f < *health)
+        struct DamageRecord *health = moby_damage_record_us(hero_us.lockon_target);
+        if (health != 0 && 0.0f < health->health)
             target = hero_us.lockon_target;
     }
     can_fire = 1;

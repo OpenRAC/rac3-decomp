@@ -10,6 +10,7 @@
 #include "structs/moby.h"
 #include "structs/shared_vehicles_records.h"
 #include "structs/camera_types.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L39_005720D8 */
 #include "vu0.h"
@@ -23,7 +24,7 @@ extern struct MpHero *hero_local_get(s32);
 extern f32 vec_length(void *);
 extern void vec_scale(void *, void *, f32);
 extern void vec4_transform(void *, void *, void *);
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern s32 coll_line(void *, void *, s32, void *, s32);
 extern void vec_set_length(void *, void *, f32);
 extern s32 coll_sphere_push(void *, s32, u8 *, f32);
@@ -46,7 +47,7 @@ void camera_vehicle_init_mp(struct CameraVehicleCameraObject *camera_object) {
     VehicleCameraShared *pvars;
     struct VehicleCameraOffset *offset;
     struct CameraVehicleRecord *target;
-    struct Moby *damage_record;
+    struct DamageRecord *damage_record;
     struct CameraVehicleCollResult *coll_result;
     u8 *target_up;
     f32 *height;
@@ -81,7 +82,7 @@ void camera_vehicle_init_mp(struct CameraVehicleCameraObject *camera_object) {
     }
     vec_scale(&basis[0], &target->unk_C0, -1.0f);
     vec_scale(&basis[1], &target->unk_D0, -1.0f);
-    target_up = (u8 *)target + 0xE0;
+    target_up = target->unk_E0;
     basis[2] = *(vu0_v4 *)target_up;
     basis[3] = target->delta;
     pvars->unk_E0[player] = target->delta.z;
@@ -90,7 +91,7 @@ void camera_vehicle_init_mp(struct CameraVehicleCameraObject *camera_object) {
     qzero(&focus);
     damage_record = moby_damage_record(target);
     if (damage_record != 0) {
-        vec_scale(&focus, target_up, damage_record->position.x);
+        vec_scale(&focus, target_up, damage_record->aim_height);
     }
     vec_add_ab(&focus, &focus, &target->delta);
     if (coll_line(&focus, &camera_object->prev_position, 4, 0, 0) != 0) {

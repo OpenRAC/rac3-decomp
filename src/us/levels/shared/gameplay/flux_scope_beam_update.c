@@ -15,15 +15,6 @@
  */
 /* localdecomp:start func_L01_0037CB68 */
 typedef struct {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 pos;
-    /* 0x20 */ u8 unk_20;
-    /* 0x21 */ u8 unk_21[0x47];
-    /* 0x68 */ u8 *unk_68;
-    /* 0x6C */ u8 unk_6C[0x3E];
-    /* 0xAA */ u16 unk_AA;
-} FluxBeamMoby;
-typedef struct {
     /* 0x00 */ vu0_v4 v;
     /* 0x10 */ u8 unk_10[8];
     /* 0x18 */ u8 unk_18;
@@ -58,33 +49,33 @@ extern void flux_scope_beam_sparks_us();
    touches, queues its draw callbacks and removes it after 26 frames. At V1 it stops testing after
    the first hit; from V2 it makes up to six line tests a frame, each skipping the last moby hit,
    so it pierces. */
-void flux_scope_beam_update_us(FluxBeamMoby *m) {
+void flux_scope_beam_update_us(struct Moby *m) {
     struct FluxScopeBeamRecord *p;
     vu0_v4 old;
     vu0_v4 v10;
     vu0_v4 vA0;
     FluxDamageRecord sB0;
     vu0_v4 v60;
-    FluxBeamMoby *hit;
+    struct Moby *hit;
     s32 i;
     s32 off;
 
-    p = (struct FluxScopeBeamRecord *)m->unk_68;
-    if (m->unk_20 != 0) {
+    p = (struct FluxScopeBeamRecord *)m->pvar;
+    if (m->state != 0) {
         return;
     }
-    old = m->pos;
+    old = m->position;
     if (p->unk_48 != 0) {
-        vec_add_ab(&m->pos, &m->pos, (&p->unk_10));
+        vec_add_ab(&m->position, &m->position, (&p->unk_10));
     } else {
-        vec_add_ab(&m->pos, &m->pos, p);
+        vec_add_ab(&m->position, &m->position, p);
     }
     p->counter++;
     if (((struct WeaponRow *)((u8 *)weapon_table_l01_us + item_weapon_rows_us[0x6F] * 0xF0))->level == 0) {
         if (p->unk_4C == 0) {
-            if (!(m->pos.x < 2.0f || 1021.0f < m->pos.x || m->pos.y < 2.0f || 1021.0f < m->pos.y ||
-                  m->pos.z < 2.0f || 1021.0f < m->pos.z)) {
-                if (coll_line_us(&old, &m->pos, 0, m, 0)) {
+            if (!(m->position.x < 2.0f || 1021.0f < m->position.x || m->position.y < 2.0f || 1021.0f < m->position.y ||
+                  m->position.z < 2.0f || 1021.0f < m->position.z)) {
+                if (coll_line_us(&old, &m->position, 0, m, 0)) {
                     p->unk_4C = 1;
                     v10 = coll_hit_point_us_l01;
                     vA0 = hero_aim_dir_us;
@@ -92,7 +83,7 @@ void flux_scope_beam_update_us(FluxBeamMoby *m) {
                     vA0.w = 5627.925f;
                     damage_info_fill(&sB0, m, p->flags, p->damage, &vA0);
                     sB0.unk_19 = 1;
-                    sB0.unk_1A = m->unk_AA;
+                    sB0.unk_1A = m->oclass;
                     sB0.unk_18 = 0;
                     func_003D4D00_0037DC70(&v10, 0, m, &sB0, 0.6f);
                     if (p->unk_48 != 0) {
@@ -108,23 +99,23 @@ void flux_scope_beam_update_us(FluxBeamMoby *m) {
     } else {
         hit = 0;
         for (i = 0; i < 6; i++) {
-            if (m->pos.x < 2.0f || 1021.0f < m->pos.x || m->pos.y < 2.0f || 1021.0f < m->pos.y ||
-                m->pos.z < 2.0f || 1021.0f < m->pos.z) {
+            if (m->position.x < 2.0f || 1021.0f < m->position.x || m->position.y < 2.0f || 1021.0f < m->position.y ||
+                m->position.z < 2.0f || 1021.0f < m->position.z) {
                 continue;
             }
-            if (coll_line_us(&old, &m->pos, 0, hit, 0)) {
+            if (coll_line_us(&old, &m->position, 0, hit, 0)) {
                 struct CollResult *t = &coll_result_us;
                 if (t->moby != 0 && t->moby->oclass == 0x1CF7) {
                     break;
                 }
                 v10 = t->pos;
-                hit = (FluxBeamMoby *)t->moby;
+                hit = (struct Moby *)t->moby;
                 vA0 = hero_aim_dir_us;
                 func_0038CE20(&vA0, &vA0, 1.75f);
                 vA0.w = 5627.925f;
                 damage_info_fill(&sB0, m, p->flags, p->damage, &vA0);
                 sB0.unk_18 = 0;
-                sB0.unk_1A = m->unk_AA;
+                sB0.unk_1A = m->oclass;
                 sB0.unk_19 = 1;
                 off = item_weapon_rows_us[0x6F] * 0xF0;
                 if (((struct WeaponRow *)((u8 *)weapon_table_l01_us + off))->level >= 3) {

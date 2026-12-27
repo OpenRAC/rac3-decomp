@@ -189,7 +189,7 @@ src/us/levels/shared/vehicles/hover_vehicle_ai_turret_update.c	func_L09_003C4A30
 src/us/levels/shared/vehicles/hover_vehicle_ai_turret_update.c	func_L09_003C4A30	register pins and an empty asm barrier; plain C ties a0/a2 in sched1 and moves a0 first (retail a2 first, a0 in the jal slot)
 src/us/levels/shared/vehicles/hover_vehicle_physics_update.c	func_L09_003C78E0	a0, &v10 and the raw c->f138 pinned to $4/$7/$f12 and tied in one empty asm, so the fourth
 src/us/levels/shared/vehicles/hover_vehicle_physics_update.c	func_L09_003C78E0	barrier, sq after the m load
-src/us/levels/shared/vehicles/hover_vehicle_physics_update.c	func_L09_003C78E0	c/o->mtx pinned to $4/$5 and the vel copy through a $3 temp, with a volatile barrier before the
+src/us/levels/shared/vehicles/hover_vehicle_physics_update.c	func_L09_003C78E0	c/o->matrix pinned to $4/$5 and the vel copy through a $3 temp, with a volatile barrier before the
 src/us/levels/shared/vehicles/hover_vehicle_physics_update.c	func_L09_003C78E0	g declared after s and only o's dead initialiser kept (c/yaw0's dropped): the gcse hash order of the
 src/us/levels/shared/weapons/mp_twin_barrel_gun_update.c	func_L39_00520C08	20 (PAL 17) pinned to $a0 (statement-expression pin), as in retail
 src/us/levels/shared/weapons/mp_twin_barrel_gun_update.c	func_L39_00520C08	barrier keeps sh 0x52 before sw 0x6c, so the 0x6c store goes into the bne delay slot

@@ -3,6 +3,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/hero.h"
 #include "structs/effects_types.h"
+#include "structs/particle.h"
 
 
 /* localdecomp:start func_L03_003A1370 */
@@ -22,7 +23,7 @@ extern void func_U_003F9310(void *, void *, f32);
 extern f32 rand_range_signed_us(f32, f32);
 extern f32 func_U_0042DBF0(f32, f32);
 extern s32 func_U_0042DBA8(s32, s32);
-extern u8 *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 
 /* one burst at angle `ang` on the ring of radius s->r; NEWV recomputes the velocity */
 #define BB8_BURST(ang, r, lo, hi, NEWV) \
@@ -39,7 +40,7 @@ extern u8 *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32
         a = -(a * 2); \
         p = particle_spawn_sprite_us(&pos, &v, func_U_0042DBA8(lo, hi), D_L03_001DE430[1], a, 0x30, 0x30, f * 2.0f * 210000.0f, 4200.0f, -0.0008333333535119891f, 0); \
         if (p != 0) { \
-            p[2] = *((struct PhoenixParticleTextures *)particle_texture_lists_l03_us)->unk_D4; \
+            p->texture = *((struct PhoenixParticleTextures *)particle_texture_lists_l03_us)->unk_D4; \
         } \
     }
 #define BB8_NEWV v = m->unk_E0; func_U_003F9310(&v, &v, 0.03333333507180214f);
@@ -55,7 +56,7 @@ void teleport_ring_effect_us(TeleportPadMoby *m) {
     f32 b;
     s32 a;
     f32 f;
-    u8 *p;
+    struct Particle *p;
 
     s = m->s;
     b = func_U_003FA0E8(s->angle2, 0.7853982f);

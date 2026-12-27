@@ -6,6 +6,7 @@
 #include "structs/multiplayer_menu_records.h"
 #include "structs/globals_network.h"
 #include "structs/globals_ui.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_00695B28 */
 __asm__(".extern D_L39_0024D760, 16");
@@ -40,21 +41,9 @@ void mp_clan_join_screen_leave(void *menu)
 /* localdecomp:end func_L39_00695B28 */
 
 /* localdecomp:start func_L39_00695BA0 */
-typedef struct MpClanJoinInputWidget MpClanJoinInputWidget;
-typedef struct MpClanJoinInputWidgetVtbl {
-    char pad0[0x8C];
-    s32 (*unk_8C)(MpClanJoinInputWidget *);
-    char pad90[0x8];
-    s32 (*unk_98)(MpClanJoinInputWidget *);
-    s32 (*unk_9C)(MpClanJoinInputWidget *, f32 *, f32 *);
-} MpClanJoinInputWidgetVtbl;
-struct MpClanJoinInputWidget {
-    char pad0[0x60];
-    MpClanJoinInputWidgetVtbl *unk_60;
-};
 typedef struct MpClanJoinInputScreen {
     char pad0[0x110];
-    MpClanJoinInputWidget *widget_slot[4];
+    struct MpWidget *widget_slot[4];
     char pad120[0x290 - 0x120];
     s32 focus;
     char pad294[0x2AC - 0x294];
@@ -129,7 +118,7 @@ s32 mp_clan_join_screen_input(MpClanJoinInputScreen *menu, s32 event)
         if (focus != 2) {
             goto idle;
         }
-        row = menu->widget_slot[2]->unk_60->unk_8C(menu->widget_slot[2]);
+        row = menu->widget_slot[2]->vtable->get_cursor(menu->widget_slot[2]);
         if (row < 0) {
             goto handled;
         }
@@ -138,7 +127,7 @@ s32 mp_clan_join_screen_input(MpClanJoinInputScreen *menu, s32 event)
             goto handled;
         }
         format = text_get(0x149E);
-        mp_sprintf(question, format, menu->widget_slot[2]->unk_60->unk_98(menu->widget_slot[2]));
+        mp_sprintf(question, format, menu->widget_slot[2]->vtable->get_selected_text(menu->widget_slot[2]));
         manager = mp_menu_manager;
         response = mp_menu_message_box(manager, question, text_get(0x1031), 3, 0.6f, 0);
         if (response == 1) {
@@ -155,7 +144,7 @@ s32 mp_clan_join_screen_input(MpClanJoinInputScreen *menu, s32 event)
         if (menu->focus != 2) {
             goto idle;
         }
-        row = menu->widget_slot[2]->unk_60->unk_8C(menu->widget_slot[2]);
+        row = menu->widget_slot[2]->vtable->get_cursor(menu->widget_slot[2]);
         if (row < 0) {
             goto handled;
         }
@@ -164,7 +153,7 @@ s32 mp_clan_join_screen_input(MpClanJoinInputScreen *menu, s32 event)
             goto handled;
         }
         format = text_get(0x1039);
-        mp_sprintf(question, format, menu->widget_slot[2]->unk_60->unk_98(menu->widget_slot[2]));
+        mp_sprintf(question, format, menu->widget_slot[2]->vtable->get_selected_text(menu->widget_slot[2]));
         manager = mp_menu_manager;
         r = mp_menu_message_box(manager, question, text_get(0x1031), 3, 0.6f, 0);
         if (r == 1) {
@@ -181,12 +170,12 @@ other:
         s32 r;
         s32 last_row;
         s32 arrow_flags;
-        MpClanJoinInputWidget **widget_slot;
+        struct MpWidget **widget_slot;
 
         widget_slot = menu->widget_slot;
-        menu->widget_slot[2]->unk_60->unk_9C(menu->widget_slot[2], &list_x, &list_y);
+        menu->widget_slot[2]->vtable->set_text_position(menu->widget_slot[2], &list_x, &list_y);
         widget_slot += menu->focus;
-        r = (*widget_slot)->unk_60->unk_8C(*widget_slot);
+        r = (*widget_slot)->vtable->get_cursor(*widget_slot);
         last_row = menu->invitation_count - 1;
         arrow_flags = 0 < r;
         if (r < last_row) {

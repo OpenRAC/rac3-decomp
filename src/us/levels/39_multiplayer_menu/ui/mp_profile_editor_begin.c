@@ -1,18 +1,17 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/mp_widgets.h"
 
 extern u8 mp_profile_working_copy_us[];
 extern s32 mp_profiles_start_state_us;
 
 /* localdecomp:start func_L39_006B4928 */
-typedef struct ProfileEditorWidgetMethods {
-    char _p0[0xF0];
-    void (*unk_F0)(void *);
-} ProfileEditorWidgetMethods;
+
+
 typedef struct ProfileEditorWidget {
     char _p0[0x60];
-    ProfileEditorWidgetMethods *unk_60;
+    struct MpMenuMethods *vtable;
     char _p1[0x259];
     u8 unk_2BD;
 } ProfileEditorWidget;
@@ -43,7 +42,7 @@ void mp_profile_editor_begin_us(ProfileEditorWidget *screen) {
             gui_slot_release(0xA);
             game_mode_push_mp(0x12, 1, 3, 0, 0);
             mp_profiles_start_state_us = 7;
-            screen->unk_60->unk_F0(screen);
+            screen->vtable->close(screen);
             mp_menu_elements_free();
         }
         D_001DDA34_sda = v;

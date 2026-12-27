@@ -50,8 +50,8 @@ void glow_emitter_flicker_update_us(struct GlowEmitterFlickerRecord *a0, s32 a1,
     }
     moby_set_colour(a0, r, g, b);
     if (glow_emitter_burst_frames_us > 0) {
-        vec_set_length_us((u8 *)a0 + 0xC0, (u8 *)a0 + 0xC0, rand_range_us(0.96f, 1.04f));
-        vec_set_length_us((u8 *)a0 + 0xD0, (u8 *)a0 + 0xD0, rand_range_us(0.96f, 1.04f));
+        vec_set_length_us(&a0->unk_C0, &a0->unk_C0, rand_range_us(0.96f, 1.04f));
+        vec_set_length_us(&a0->unk_D0, &a0->unk_D0, rand_range_us(0.96f, 1.04f));
         glow_emitter_burst_frames_us = glow_emitter_burst_frames_us - 1;
     } else if (rand_below_us(glow_emitter_burst_odds_us) == 0) {
         glow_emitter_burst_frames_us = rand_below_us(0x1E) + 0x14;

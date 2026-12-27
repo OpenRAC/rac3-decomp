@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_02.h"
 #include "names/levels/frontbin.h"
@@ -92,10 +93,10 @@ u8 *florana_aim_assist_find_target(struct Moby *shooter, vu0_v4 *from, f32 *yaw,
         }
         aim_point = *(vu0_v4 *)&candidate->position;
         record = moby_damage_record(candidate);
-        if (record == 0 || ((u8 *)record)[0xE] == 3) {
+        if (record == 0 || ((struct DamageRecord *)record)->life_state == 3) {
             continue;
         }
-        vec_scale(&o, &candidate->matrix[2], record->position.x);
+        vec_scale(&o, &candidate->matrix[2], ((struct DamageRecord *)record)->aim_height);
         vec_add_ab(&aim_point, &aim_point, &o);
         if (candidate == 0 || candidate->pclass == 0 || candidate->pclass->kind != 5) {
             continue;
@@ -148,7 +149,7 @@ u8 *florana_aim_assist_find_target(struct Moby *shooter, vu0_v4 *from, f32 *yaw,
         if (aim_assist_cone_degrees * 0.017453292f < a) {
             record = moby_damage_record(candidate);
             if (record != 0) {
-                f = (f32)((u8 *)record)[0xA];
+                f = (f32)((struct DamageRecord *)record)->radius;
                 f = f * 0.125f;
                 g = fast_asin(f / distance);
                 if (f < distance) {

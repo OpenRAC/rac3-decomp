@@ -3,43 +3,27 @@
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 #include "structs/globals_network.h"
+#include "structs/mp_widgets.h"
 
 /* NTSC-U version of `mp_staging_open`. Constants changed from PAL to NTSC-U: 500 -> 600. */
 /* localdecomp:start func_L39_006BE420 */
-typedef struct StagingWidgetMethods StagingWidgetMethods;
-typedef struct StagingWidget {
-    u8 pad[0x60];
-    StagingWidgetMethods *vt;
-} StagingWidget;
-struct StagingWidgetMethods {
-    u8 pad0[0x1C];
-    void (*unk_1C)(StagingWidget *, s32, s32);
-    u8 pad20[0x24 - 0x20];
-    void (*unk_24)(StagingWidget *, void *);
-    u8 pad28[0x40 - 0x28];
-    void (*unk_40)(StagingWidget *, s32);
-    void (*unk_44)(StagingWidget *, s32, f32, f32);
-    void (*unk_48)(StagingWidget *, s32, s32);
-    u8 pad4C[0x50 - 0x4C];
-    void (*unk_50)(StagingWidget *, s32);
-};
 typedef struct StagingScreen {
     u8 pad0[0x110];
-    StagingWidget *unk_110;
-    StagingWidget *unk_114;
-    StagingWidget *unk_118;
+    struct MpWidget *unk_110;
+    struct MpWidget *unk_114;
+    struct MpWidget *unk_118;
     u8 pad11C[0x120 - 0x11C];
-    StagingWidget *unk_120;
+    struct MpWidget *unk_120;
     u8 pad124[0x12C - 0x124];
-    StagingWidget *unk_12C;
-    StagingWidget *unk_130;
+    struct MpWidget *unk_12C;
+    struct MpWidget *unk_130;
     u8 pad134[0x138 - 0x134];
-    StagingWidget *unk_138;
-    StagingWidget *unk_13C;
-    StagingWidget *unk_140;
-    StagingWidget *unk_144;
-    StagingWidget *unk_148;
-    StagingWidget *grid[10][8];
+    struct MpWidget *unk_138;
+    struct MpWidget *unk_13C;
+    struct MpWidget *unk_140;
+    struct MpWidget *unk_144;
+    struct MpWidget *unk_148;
+    struct MpWidget *grid[10][8];
     u8 pad28C[0x2A8 - 0x28C];
     u8 unk_2A8;
     u8 pad2A9[0x2B5 - 0x2A9];
@@ -94,7 +78,7 @@ void mp_staging_open_us(StagingScreen *self)
     s32 i;
     s32 j;
     s32 tmp;
-    StagingWidget **g;
+    struct MpWidget **g;
 
     net_reset_player_slots_us();
     mp_menu_slot_push(0x410000);
@@ -113,53 +97,53 @@ void mp_staging_open_us(StagingScreen *self)
 
     g = self->grid[9];
     for (i = 0; i < 8; i++) {
-        g[-72]->vt->unk_1C(g[-72], 0, 0);
-        g[-64]->vt->unk_1C(g[-64], 0, 0);
-        g[-56]->vt->unk_1C(g[-56], 0, 0);
-        g[-48]->vt->unk_1C(g[-48], 0, 0);
-        g[-40]->vt->unk_1C(g[-40], 0, 0);
-        g[-32]->vt->unk_1C(g[-32], 0, 0);
-        g[-16]->vt->unk_1C(g[-16], 0, 0);
-        g[-24]->vt->unk_1C(g[-24], 0, 0);
-        g[-8]->vt->unk_1C(g[-8], 0, 0);
-        g[0]->vt->unk_1C(g[0], 0, 0);
-        g[-72]->vt->unk_48(g[-72], 1, 3);
-        g[-8]->vt->unk_48(g[-8], 3, 3);
-        g[-72]->vt->unk_44(g[-72], 1, mp_staging_name_text_offset_us, 0.0f);
-        g[-8]->vt->unk_44(g[-8], 1, mp_staging_header_right_offset_us, 0.0f);
-        g[-72]->vt->unk_40(g[-72], 1);
-        g[-8]->vt->unk_40(g[-8], 1);
-        g[0]->vt->unk_50(g[0], colour_lerp_us(0x8066CCFF, 0x8000FF00, 0.5f));
+        g[-72]->vtable->on_state_change(g[-72], 0, 0);
+        g[-64]->vtable->on_state_change(g[-64], 0, 0);
+        g[-56]->vtable->on_state_change(g[-56], 0, 0);
+        g[-48]->vtable->on_state_change(g[-48], 0, 0);
+        g[-40]->vtable->on_state_change(g[-40], 0, 0);
+        g[-32]->vtable->on_state_change(g[-32], 0, 0);
+        g[-16]->vtable->on_state_change(g[-16], 0, 0);
+        g[-24]->vtable->on_state_change(g[-24], 0, 0);
+        g[-8]->vtable->on_state_change(g[-8], 0, 0);
+        g[0]->vtable->on_state_change(g[0], 0, 0);
+        g[-72]->vtable->set_anchor(g[-72], 1, 3);
+        g[-8]->vtable->set_anchor(g[-8], 3, 3);
+        g[-72]->vtable->set_shrink_to_fit(g[-72], 1, mp_staging_name_text_offset_us, 0.0f);
+        g[-8]->vtable->set_shrink_to_fit(g[-8], 1, mp_staging_header_right_offset_us, 0.0f);
+        g[-72]->vtable->set_font_mode(g[-72], 1);
+        g[-8]->vtable->set_font_mode(g[-8], 1);
+        g[0]->vtable->set_colour(g[0], colour_lerp_us(0x8066CCFF, 0x8000FF00, 0.5f));
         g++;
     }
-    self->unk_144->vt->unk_1C(self->unk_144, 0, 0);
-    self->unk_148->vt->unk_1C(self->unk_148, 0, 0);
-    self->unk_110->vt->unk_1C(self->unk_110, 1, 0);
-    self->unk_114->vt->unk_1C(self->unk_114, 1, 0);
-    self->unk_114->vt->unk_40(self->unk_114, 1);
-    self->unk_118->vt->unk_1C(self->unk_118, 1, 0);
-    self->unk_118->vt->unk_40(self->unk_118, 1);
-    self->unk_118->vt->unk_24(self->unk_118, mp_staging_mode_initial_text_us);
-    self->unk_120->vt->unk_24(self->unk_120, (void *)text_get_us(0xFF9));
-    self->unk_120->vt->unk_40(self->unk_120, 0);
+    self->unk_144->vtable->on_state_change(self->unk_144, 0, 0);
+    self->unk_148->vtable->on_state_change(self->unk_148, 0, 0);
+    self->unk_110->vtable->on_state_change(self->unk_110, 1, 0);
+    self->unk_114->vtable->on_state_change(self->unk_114, 1, 0);
+    self->unk_114->vtable->set_font_mode(self->unk_114, 1);
+    self->unk_118->vtable->on_state_change(self->unk_118, 1, 0);
+    self->unk_118->vtable->set_font_mode(self->unk_118, 1);
+    self->unk_118->vtable->set_name(self->unk_118, mp_staging_mode_initial_text_us);
+    self->unk_120->vtable->set_name(self->unk_120, (void *)text_get_us(0xFF9));
+    self->unk_120->vtable->set_font_mode(self->unk_120, 0);
     mp_panel_set_float(self->unk_144, -1.5707964f);
     mp_panel_set_float(self->unk_148, -1.5707964f);
-    self->unk_12C->vt->unk_48(self->unk_12C, 1, 3);
-    self->unk_12C->vt->unk_1C(self->unk_12C, 1, 0);
-    self->unk_12C->vt->unk_40(self->unk_12C, 1);
-    self->unk_12C->vt->unk_44(self->unk_12C, 1, mp_staging_name_text_offset_us, 0.0f);
-    self->unk_130->vt->unk_1C(self->unk_130, 1, 0);
-    self->unk_130->vt->unk_40(self->unk_130, 1);
-    self->unk_130->vt->unk_44(self->unk_130, 1, mp_staging_column_title_offset_us * 5.0f, 0.0f);
-    self->unk_138->vt->unk_1C(self->unk_138, 1, 0);
-    self->unk_138->vt->unk_40(self->unk_138, 1);
-    self->unk_138->vt->unk_44(self->unk_138, 1, mp_staging_header_left_offset_us, 0.0f);
-    self->unk_13C->vt->unk_1C(self->unk_13C, 1, 0);
-    self->unk_13C->vt->unk_40(self->unk_13C, 1);
-    self->unk_13C->vt->unk_44(self->unk_13C, 1, mp_staging_header_right_offset_us, 0.0f);
-    self->unk_140->vt->unk_1C(self->unk_140, 1, 0);
-    self->unk_140->vt->unk_40(self->unk_140, 1);
-    self->unk_140->vt->unk_44(self->unk_140, 1, mp_staging_header_end_offset_us, 0.0f);
+    self->unk_12C->vtable->set_anchor(self->unk_12C, 1, 3);
+    self->unk_12C->vtable->on_state_change(self->unk_12C, 1, 0);
+    self->unk_12C->vtable->set_font_mode(self->unk_12C, 1);
+    self->unk_12C->vtable->set_shrink_to_fit(self->unk_12C, 1, mp_staging_name_text_offset_us, 0.0f);
+    self->unk_130->vtable->on_state_change(self->unk_130, 1, 0);
+    self->unk_130->vtable->set_font_mode(self->unk_130, 1);
+    self->unk_130->vtable->set_shrink_to_fit(self->unk_130, 1, mp_staging_column_title_offset_us * 5.0f, 0.0f);
+    self->unk_138->vtable->on_state_change(self->unk_138, 1, 0);
+    self->unk_138->vtable->set_font_mode(self->unk_138, 1);
+    self->unk_138->vtable->set_shrink_to_fit(self->unk_138, 1, mp_staging_header_left_offset_us, 0.0f);
+    self->unk_13C->vtable->on_state_change(self->unk_13C, 1, 0);
+    self->unk_13C->vtable->set_font_mode(self->unk_13C, 1);
+    self->unk_13C->vtable->set_shrink_to_fit(self->unk_13C, 1, mp_staging_header_right_offset_us, 0.0f);
+    self->unk_140->vtable->on_state_change(self->unk_140, 1, 0);
+    self->unk_140->vtable->set_font_mode(self->unk_140, 1);
+    self->unk_140->vtable->set_shrink_to_fit(self->unk_140, 1, mp_staging_header_end_offset_us, 0.0f);
 
     self->unk_2B6 = 1;
     self->unk_2B5 = 1;

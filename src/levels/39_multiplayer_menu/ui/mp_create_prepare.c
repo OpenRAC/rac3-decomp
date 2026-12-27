@@ -5,23 +5,12 @@
 #include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_create_prepare.h"
 #include "structs/globals_network.h"
+#include "structs/mp_widgets.h"
 
-typedef struct CreateWidgetMethods CreateWidgetMethods;
-typedef struct CreateWidget CreateWidget;
 typedef struct CreateScreen CreateScreen;
-struct CreateWidgetMethods {
-    u8 pad0[0x78];
-    s32 (*choiceCount)(void *);
-    u8 pad1[0x10];
-    s32 (*getSelection)(void *);
-};
-struct CreateWidget {
-    u8 pad0[0x60];
-    CreateWidgetMethods *methods;
-};
 struct CreateScreen {
     u8 pad0[0x118];
-    CreateWidget *item2;
+    struct MpWidget *item2;
     u8 pad1[0x2A8 - 0x11C];
     s32 source;
     s32 mode;
@@ -124,36 +113,18 @@ extern s8 D_0024165B;
 extern s8 D_0024165C;
 extern s8 net_game_option_team_play;
 
-typedef struct CreateWidgetMethods6 {
-    u8 pad0[0x1C];
-    void (*setState)(void *, s32, s32);
-    u8 pad1[0x24 - 0x20];
-    void (*setText)(void *, char *);
-    u8 pad2[0x60 - 0x28];
-    void (*setChecked)(void *, s32);
-    u8 pad3[0x88 - 0x64];
-    void (*setSelection)(void *, s32);
-    u8 pad4[0xA8 - 0x8C];
-    void (*setNumber)(void *, s32);
-    u8 pad5[0xB8 - 0xAC];
-    void (*setEditText)(void *, char *);
-} CreateWidgetMethods6;
-typedef struct CreateWidget7 {
-    u8 pad0[0x60];
-    CreateWidgetMethods6 *methods;
-} CreateWidget7;
 typedef struct CreateScreen8 {
     u8 pad0[0x110];
-    CreateWidget7 *firstItem;
-    CreateWidget7 *item1;
-    CreateWidget7 *item2;
-    CreateWidget7 *item3;
-    CreateWidget7 *item4;
-    CreateWidget7 *item5;
-    CreateWidget7 *item6;
-    CreateWidget7 *item7;
-    CreateWidget7 *item8;
-    CreateWidget7 *item9;
+    struct MpWidget *firstItem;
+    struct MpWidget *item1;
+    struct MpWidget *item2;
+    struct MpWidget *item3;
+    struct MpWidget *item4;
+    struct MpWidget *item5;
+    struct MpWidget *item6;
+    struct MpWidget *item7;
+    struct MpWidget *item8;
+    struct MpWidget *item9;
     u8 pad1[0x2A8 - 0x138];
     s32 source;
     s32 mode;
@@ -192,27 +163,27 @@ void mp_create_restore(void *page)
 
     mode = self->source;
     if (mode < 2) {
-        self->item8->methods->setState(self->item8, 3, 0);
-        self->item9->methods->setState(self->item9, 0, 0);
-        self->item4->methods->setState(self->item4, 3, 0);
-        self->item5->methods->setState(self->item5, 3, 0);
+        self->item8->vtable->on_state_change(self->item8, 3, 0);
+        self->item9->vtable->on_state_change(self->item9, 0, 0);
+        self->item4->vtable->on_state_change(self->item4, 3, 0);
+        self->item5->vtable->on_state_change(self->item5, 3, 0);
         net_set_mode_defaults(self->mode);
     } else {
         if (mode == 2) {
-            self->item8->methods->setState(self->item8, 2, 0);
-            self->item9->methods->setState(self->item9, 0, 0);
-            self->item4->methods->setState(self->item4, 2, 0);
-            self->item5->methods->setState(self->item5, 2, 0);
-            self->item4->methods->setNumber(self->item4, 0);
-            self->item5->methods->setNumber(self->item5, 0);
+            self->item8->vtable->on_state_change(self->item8, 2, 0);
+            self->item9->vtable->on_state_change(self->item9, 0, 0);
+            self->item4->vtable->on_state_change(self->item4, 2, 0);
+            self->item5->vtable->on_state_change(self->item5, 2, 0);
+            self->item4->vtable->set_value(self->item4, 0);
+            self->item5->vtable->set_value(self->item5, 0);
             net_set_mode_defaults(self->mode);
         } else if (mode == 3) {
-            self->item8->methods->setState(self->item8, 2, 0);
-            self->item9->methods->setState(self->item9, 0, 0);
-            self->item4->methods->setState(self->item4, 2, 0);
-            self->item5->methods->setState(self->item5, 2, 0);
-            self->item4->methods->setNumber(self->item4, 0);
-            self->item5->methods->setNumber(self->item5, 0);
+            self->item8->vtable->on_state_change(self->item8, 2, 0);
+            self->item9->vtable->on_state_change(self->item9, 0, 0);
+            self->item4->vtable->on_state_change(self->item4, 2, 0);
+            self->item5->vtable->on_state_change(self->item5, 2, 0);
+            self->item4->vtable->set_value(self->item4, 0);
+            self->item5->vtable->set_value(self->item5, 0);
             net_set_mode_defaults(self->mode);
         } else if (mode == 4) {
             self->noVehicles = net_game_options == 0;
@@ -228,40 +199,40 @@ void mp_create_restore(void *page)
                 self->weapons[i] = (net_game_option_weapon_mask & (1 << i)) > 0;
         }
             self->mode = mp_game_settings_get(self->settings, 0x11);
-            self->item2->methods->setSelection(self->item2, self->mode);
+            self->item2->vtable->set_cursor(self->item2, self->mode);
             mp_create_update_mode((CreateScreen *)self);
             self->playerNames = mp_game_settings_get(self->settings, 0x16);
             optionValue = mp_game_settings_get(self->settings, 1);
-            self->item3->methods->setNumber(self->item3, optionValue);
+            self->item3->vtable->set_value(self->item3, optionValue);
             self->timeLimit = mp_game_settings_get(self->settings, 0xF) * 5;
-            self->item7->methods->setNumber(self->item7, self->timeLimit);
+            self->item7->vtable->set_value(self->item7, self->timeLimit);
             optionValue = mp_game_settings_get(self->settings, 0x10) - 1;
-            self->item1->methods->setSelection(self->item1, optionValue);
+            self->item1->vtable->set_cursor(self->item1, optionValue);
             mp_create_update_map(self);
             len = mp_strlen(self->previousName);
             end = &self->previousName[len];
             for (letter = end - 1; (u8 *)self->previousName < letter && *letter == ' '; letter--) {
                 *letter = 0;
         }
-            self->firstItem->methods->setEditText(self->firstItem, self->previousName);
+            self->firstItem->vtable->set_text(self->firstItem, self->previousName);
             mp_sprintf(self->gameName, self->previousName);
             if (mp_game_settings_get(self->settings, 0xC) == 0) {
-                self->item4->methods->setNumber(self->item4, ((struct MpNetworkState *)mp_network_state)->initial_a);
-                self->item5->methods->setNumber(self->item5, ((struct MpNetworkState *)mp_network_state)->initial_b);
+                self->item4->vtable->set_value(self->item4, ((struct MpNetworkState *)mp_network_state)->initial_a);
+                self->item5->vtable->set_value(self->item5, ((struct MpNetworkState *)mp_network_state)->initial_b);
         } else {
-                self->item4->methods->setNumber(self->item4, 0);
-                self->item5->methods->setNumber(self->item5, 0);
+                self->item4->vtable->set_value(self->item4, 0);
+                self->item5->vtable->set_value(self->item5, 0);
         }
             if (((struct MpNetworkState *)mp_network_state)->password[0] != 0) {
-                self->item8->methods->setChecked(self->item8, 1);
-                self->item9->methods->setText(self->item9, ((struct MpNetworkState *)mp_network_state)->password);
+                self->item8->vtable->set_on(self->item8, 1);
+                self->item9->vtable->set_name(self->item9, ((struct MpNetworkState *)mp_network_state)->password);
         } else {
-                self->item8->methods->setChecked(self->item8, 0);
-                self->item9->methods->setText(self->item9, D_00248138);
+                self->item8->vtable->set_on(self->item8, 0);
+                self->item9->vtable->set_name(self->item9, D_00248138);
         }
-            self->item6->methods->setNumber(self->item6, ((struct MpNetworkState *)mp_network_state)->local_count);
-            self->item8->methods->setState(self->item8, 2, 0);
-            self->item9->methods->setState(self->item9, 2, 0);
+            self->item6->vtable->set_value(self->item6, ((struct MpNetworkState *)mp_network_state)->local_count);
+            self->item8->vtable->on_state_change(self->item8, 2, 0);
+            self->item9->vtable->on_state_change(self->item9, 2, 0);
         }
     }
 }
@@ -271,26 +242,13 @@ void mp_create_restore(void *page)
 extern s32 mp_create_last_map;
 extern s32 text_get(s32);
 
-typedef struct CreateWidgetMethods9 {
-    u8 pad0[0x6C];
-    s32 (*setChoices)(void *, s32, s32 *);
-    u8 pad1[0x88 - 0x70];
-    void (*setSelection)(void *, s32);
-    s32 (*getSelection)(void *);
-    u8 pad2[0xDC - 0x90];
-    void (*setImage)(void *, s32);
-} CreateWidgetMethods9;
-typedef struct CreateWidget10 {
-    u8 pad0[0x60];
-    CreateWidgetMethods9 *methods;
-} CreateWidget10;
 typedef struct CreateScreen11 {
     u8 pad0[0x114];
-    CreateWidget10 *item1;
-    CreateWidget10 *item2;
+    struct MpWidget *item1;
+    struct MpWidget *item2;
     u8 pad1[0x140 - 0x11C];
-    CreateWidget10 *reservedA;
-    CreateWidget10 *reservedB;
+    struct MpWidget *reservedA;
+    struct MpWidget *reservedB;
     u8 pad2[0x2AC - 0x148];
     s32 mode;
     s32 savedMode;
@@ -304,13 +262,13 @@ typedef struct CreateScreen11 {
 void mp_create_update_map(void *page)
 {
     CreateScreen11 *self = page;
-    CreateWidget10 *modeItem;
+    struct MpWidget *modeItem;
     s32 changed = 0;
-    s32 mapIndex = self->item1->methods->getSelection(self->item1);
+    s32 mapIndex = self->item1->vtable->get_cursor(self->item1);
 
     if ((u32)mapIndex < 10) {
-        self->reservedA->methods->setImage(self->reservedA, mapIndex + 7);
-        self->reservedB->methods->setImage(self->reservedB, mapIndex + 17);
+        self->reservedA->vtable->set_image(self->reservedA, mapIndex + 7);
+        self->reservedB->vtable->set_image(self->reservedB, mapIndex + 17);
     }
     /* The last four maps have no Siege entry. Their mode indices start at CTF. */
     if (mapIndex >= 6 && mp_create_last_map < 6) {
@@ -318,11 +276,11 @@ void mp_create_update_map(void *page)
         {
             s32 modeNames[2] = { text_get(0x10E2), text_get(0x1026) };
             modeItem = self->item2;
-            modeItem->methods->setChoices(modeItem, 2, modeNames);
+            modeItem->vtable->set_entries(modeItem, 2, modeNames);
             if (self->savedMode == 0) {
-                self->item2->methods->setSelection(self->item2, 2);
+                self->item2->vtable->set_cursor(self->item2, 2);
             } else {
-                self->item2->methods->setSelection(self->item2, self->savedMode - 1);
+                self->item2->vtable->set_cursor(self->item2, self->savedMode - 1);
             }
             changed = 1;
         }
@@ -330,8 +288,8 @@ void mp_create_update_map(void *page)
         s32 modeNames[3] = { text_get(0x1024), text_get(0x10E2), text_get(0x1026) };
         changed = 1;
         modeItem = self->item2;
-        modeItem->methods->setChoices(modeItem, 3, modeNames);
-        self->item2->methods->setSelection(self->item2, self->savedMode);
+        modeItem->vtable->set_entries(modeItem, 3, modeNames);
+        self->item2->vtable->set_cursor(self->item2, self->savedMode);
     }
     if (changed) {
         mp_create_update_mode((CreateScreen *)self);
@@ -346,14 +304,14 @@ extern void net_set_mode_defaults_short(s32);
 /* Translate the shortened mode list to the full mode number and reset the team and map rules. */
 void mp_create_update_mode(CreateScreen *screen)
 {
-    CreateWidget *modeItem;
+    struct MpWidget *modeItem;
     s32 countOrDefault;
     s32 gameMode;
 
     modeItem = screen->item2;
-    screen->mode = modeItem->methods->getSelection(modeItem);
+    screen->mode = modeItem->vtable->get_cursor(modeItem);
     modeItem = screen->item2;
-    countOrDefault = modeItem->methods->choiceCount(modeItem);
+    countOrDefault = modeItem->vtable->get_count(modeItem);
     if (countOrDefault - 1 != 2) {
         screen->mode++;
     }

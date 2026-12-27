@@ -31,9 +31,9 @@ extern void moby_remove(void *);
  * Removes the live mobys of classes 0x1699, 0x1619 and 0x1BDC whose group byte matches the pvars
  * word; for class 0x1699 the moby stored in its pvars +0x260 is removed too.
  */
-void phoenix_attack_group_remove(S_0032E168_A *moby) {
+void phoenix_attack_group_remove(struct Moby *moby) {
     struct Moby *other = moby_array;
-    S_0032E168_A *pvars = (S_0032E168_A *)moby->pvars;
+    S_0032E168_A *pvars = (S_0032E168_A *)moby->pvar;
     if (other < moby_array_end) {
         do {
             if (other->mission == pvars->unk_10 && other != 0 && other->state != 0xFE && other->state != 0xFD) {

@@ -328,21 +328,6 @@ typedef struct {
 } HoverVehiclePhysicsVars;
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x10];
-    /* 0x10 */ vu0_v4 pos;
-    /* 0x20 */ u8 state;
-    /* 0x21 */ u8 unk_21[0x47];
-    /* 0x68 */ HoverVehiclePhysicsVars *g;
-    /* 0x6C */ u8 unk_6C[0x50];
-    /* 0xBC */ u8 unk_BC;
-    /* 0xBD */ u8 unk_BD[0x3];
-    /* 0xC0 */ vu0_v4 mtx[3];
-    /* 0xF0 */ f32 angle;
-    /* 0xF4 */ f32 angle2;
-    /* 0xF8 */ f32 angle3;
-} HoverVehicleMoby09;
-
-typedef struct {
     /* 0x000 */ u8 pad0[0xC0];
     /* 0x0C0 */ vu0_v4 f270;
     /* 0x0D0 */ u8 unk_D0[0x40];
@@ -794,11 +779,6 @@ typedef struct {
 } VehicleHandleEventView;
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x10];
-    /* 0x10 */ f32 height;
-} VehicleMissileAimInfo;
-
-typedef struct {
     /* 0x00 */ u8 pad0[4];
     /* 0x04 */ f32 pitch_rate;
     /* 0x08 */ f32 yaw_rate;
@@ -1061,13 +1041,6 @@ typedef struct {
     /* 0x00 */ u8 pad[0x28];
 } VehicleTypeRecord;
 
-typedef struct {
-    /* 0x00 */ u8 pad0[0x20];
-    /* 0x20 */ VehicleDamageMoby *o20;
-    /* 0x24 */ u8 unk_24[5];
-    /* 0x29 */ u8 unk_29;
-} VehicleUpdateDamageMobyHit;
-
 typedef union {
     u8 b[8];
     u32 w[2];
@@ -1244,11 +1217,6 @@ typedef struct {
     /* 0x00 */ u8 unk_00[0x60];
     /* 0x60 */ s32 unk_60;
 } HoverVehicleFireMissileVars;
-
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ s32 collision;
-} HoverVehicleLinkedMobyUnk24;
 
 typedef struct {
     /* 0x000 */ u8 unk_00[0x1AC];

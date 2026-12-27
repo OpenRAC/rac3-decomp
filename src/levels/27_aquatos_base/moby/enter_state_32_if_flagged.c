@@ -30,27 +30,27 @@ extern f32 fast_atan2(f32, f32);
 extern s32 rand_int(s32, s32);
 extern void moby_set_state(void *, s32, s32);
 
-extern void start_bump_reaction(EnterStateIfFlaggedView *, EnterStateIfFlaggedView *);
+extern void start_bump_reaction(struct Moby *, EnterStateIfFlaggedView *);
 /* Pairs two mobys that bumped into each other: the one with the larger +0x96 goes to state 6,
    facing the other and recording it, with a random speed. Does nothing if either is dead or
    already in state 6, or their sub-states differ or are not 1. */
-void start_bump_reaction(EnterStateIfFlaggedView *moby, EnterStateIfFlaggedView *other) {
-    StartBumpReactionView *pvars = moby->pvars;
+void start_bump_reaction(struct Moby *moby, EnterStateIfFlaggedView *other) {
+    StartBumpReactionView *pvars = moby->pvar;
     if (moby == 0) return;
-    if (moby->unk_20 == 0xFE) return;
-    if (moby->unk_20 == 0xFD) return;
+    if (moby->state == 0xFE) return;
+    if (moby->state == 0xFD) return;
     if (other == 0) return;
     if (other->unk_20 == 0xFE) return;
     if (other->unk_20 == 0xFD) return;
-    if (moby->unk_20 == 6) return;
-    if (moby->unk_95 != 1) return;
+    if (moby->state == 6) return;
+    if (moby->behavior != 1) return;
     if (other->unk_20 == 6) return;
-    if (other->unk_95 != moby->unk_95) return;
-    if (moby->unk_96 < other->unk_96) {
+    if (other->unk_95 != moby->behavior) return;
+    if (moby->state_time < other->unk_96) {
         start_bump_reaction(other, moby);
         return;
     }
-    pvars->unk_528 = fast_atan2(other->unk_10 - moby->unk_10, other->unk_14 - moby->unk_14);
+    pvars->unk_528 = fast_atan2(other->unk_10 - moby->position.x, other->unk_14 - moby->position.y);
     {
         s32 speed = rand_int(0x15, 0x18);
         pvars->unk_47C = other;

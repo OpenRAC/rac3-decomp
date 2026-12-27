@@ -9,6 +9,7 @@
 #include "pvars/shared_weapons.h"
 #include "structs/moby.h"
 #include "structs/weapons_types.h"
+#include "structs/particle.h"
 
 /* declarations of src/levels/shared/render/suck_vortex_refract_draw.c that these functions use (the file was cut here) */
 extern void fx_quad_setup(void *, s32, s32, s32);
@@ -25,25 +26,25 @@ extern s32 timer_tick(void *);
    `muzzle` and creeping along `direction`; it lasts 12 frames. Bursts embers at the far end and
    returns the moby, or 0 if none was free. */
 ShockRayMoby *shock_blaster_ray_spawn(vu0_q *muzzle, vu0_q *direction, vu0_q *end, s32 arg, f32 angle) {
-    extern ShockRayMoby *moby_spawn(s32, s32);
+    extern struct Moby *moby_spawn(s32, s32);
     extern void vec_set_length(void *, void *, f32);
     extern void shock_blaster_ray_end(void *);
     vu0_q tail_offset;
     vu0_q *end_pos;
-    ShockRayMoby *ray;
+    struct Moby *ray;
     ShockRayVars *ray_vars;
     ray = moby_spawn(0x1862, 0x80);
     if (ray) {
-        ray_vars = ray->data;
-        end_pos = &ray->pos;
-        ray->opacity = 255;
+        ray_vars = ray->pvar;
+        end_pos = &ray->position;
+        ray->update_dist = 255;
         ray->state = 0;
-        ray->distance = 255;
-        ray->mode = 1;
-        ray->flags |= 0x41;
+        ray->draw_dist = 255;
+        ray->in_view = 1;
+        ray->mode_flags |= 0x41;
         vec_set_length(&ray_vars->velocity, direction, 0.16000001f);
         ray_vars->pos = *muzzle;
-        ray->pos = *end;
+        *(vu0_q *)&ray->position = *end;
         vec_set_length(&tail_offset, &ray_vars->velocity, -1.5f);
         vec_add_ab(&ray_vars->target, muzzle, &tail_offset);
         ray_vars->value = angle;
@@ -73,7 +74,7 @@ void shock_blaster_ray_update(struct Moby *ray) {
     extern void moby_remove(void *);
     extern void vec_set_length(void *, void *, f32);
     extern s32 rand_below(s32);
-    extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     extern void shock_blaster_ray_ribbon(struct Moby *);
     extern void draw_callback_add(void (*)(u8 *), struct Moby *);
     extern f32 rand_range(f32, f32);
@@ -82,7 +83,7 @@ void shock_blaster_ray_update(struct Moby *ray) {
     vu0_v4 samples[3];
     vu0_v4 near_end, point;
     struct ShockBlasterRayVars *ray_vars = ray->pvar;
-    u8 *particle;
+    struct Particle *particle;
     s32 rotation, count, i;
     f32 t, angle, size;
     samples[0] = ray->position;
@@ -103,10 +104,10 @@ void shock_blaster_ray_update(struct Moby *ray) {
         vec_add_ba(&near_end, &ray->position, &near_end);
         rotation = rand_below(255);
         particle = particle_spawn_flame(&near_end, zero_vector, 2, 0x202080, rotation, 32, 16, 420000.0f, 420000.0f, 0.0f, 2);
-        if (particle) particle[2] = *sparkle_textures[0];
+        if (particle) particle->texture = *sparkle_textures[0];
         rotation = (rotation + 128) % 255;
         particle = particle_spawn_flame(&near_end, zero_vector, 2, 0x204080, rotation, 32, 16, 420000.0f, 420000.0f, 0.0f, 2);
-        if (particle) particle[2] = *sparkle_textures[0];
+        if (particle) particle->texture = *sparkle_textures[0];
         draw_callback_add(shock_blaster_ray_ribbon, ray);
         for (i = 1; i >= 0; i--) {
             s32 spin;

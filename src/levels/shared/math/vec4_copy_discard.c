@@ -144,7 +144,7 @@ s32 unit_take_damage_common(struct Moby *unit, NetUnitClass *cls, void *uid, s32
     } else {
         hit = damage_queue_get(unit, 0x10000, 0);
     }
-    if (timer_tick_short((u8 *)health + 6) == 0) {
+    if (timer_tick_short(health->pad6) == 0) {
         hit = 0;
     }
     if (hit != 0) {

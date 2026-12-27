@@ -2,6 +2,7 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_40.h"
 #include "names/us/levels/shared.h"
+#include "structs/spline.h"
 #include "structs/shared_gameplay_records.h"
 
 #include "vu0.h"
@@ -76,7 +77,7 @@ void ranger_net_think_us(struct Moby *m) {
             return;
         }
         path = D_L40_0028FF00[v->unk_2C8];
-        if (v->old2 != -1 && !(vec_distance_xy_us(&m->position, (u8 *)path + 0x10 + v->old2 * 16) < 1.0f)) {
+        if (v->old2 != -1 && !(vec_distance_xy_us(&m->position, &((SplinePath *) path)->points[v->old2]) < 1.0f)) {
             return;
         }
         if (rand_below_mp_us(0x63)) {
@@ -153,13 +154,13 @@ void ranger_net_think_us(struct Moby *m) {
             return;
         }
         idx = v->old;
-        if (v->unk_2C8 != -1 && path != 0 && vec_distance_xy_us(&m->position, (u8 *)path + 0x10 + idx * 16) < 0.5f && !rand_below_mp_us(0x63)) {
+        if (v->unk_2C8 != -1 && path != 0 && vec_distance_xy_us(&m->position, &((SplinePath *) path)->points[idx]) < 0.5f && !rand_below_mp_us(0x63)) {
             best = 99999.0f;
             if (!target_resolve(v->uid, &pos, -1, 1)) {
                 return;
             }
             for (i = 0; i < path[0]; i++) {
-                d = vec_distance_xy_us(&pos, (u8 *)path + 0x10 + i * 16);
+                d = vec_distance_xy_us(&pos, &((SplinePath *) path)->points[i]);
                 if (d < best) {
                     best = d;
                     idx = i;

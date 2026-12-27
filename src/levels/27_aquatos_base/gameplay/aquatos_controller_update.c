@@ -636,12 +636,6 @@ typedef struct {
     /* 0x48 */ s32 cuboid_index2;
     /* 0x4C */ s32 unk_4C;
 } S_2B98_D;
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x20];
-    /* 0x20 */ u8 unk_20;
-    /* 0x21 */ u8 unk_21[0x47];
-    /* 0x68 */ S_2B98_D *pvars;
-} S_2B98_O;
 typedef struct AquatosCuboid {
     /* 0x00 */ u8 pad[0x30];
     /* 0x30 */ vu0_v4 position;
@@ -659,19 +653,19 @@ extern S_2B98_E *cuboid_table;
 /* Entry into a new sub-state during the second part: ends the current camera and turns the hero
    into Clank at moby f0, then for state 4 or 6 teleports him to a cuboid and walks him forward.
    State 6 also places and shows moby f4 just behind f0. */
-void aquatos_controller_part2_enter(S_2B98_O *self) {
-    S_2B98_D *pvars = self->pvars;
+void aquatos_controller_part2_enter(struct Moby *self) {
+    S_2B98_D *pvars = self->pvar;
     vu0_v4 goal;
     camera_end_current(0, 2);
     hero_set_character(1, 0x3F, moby_array + (pvars->unk_00 << 8));
-    if (self->unk_20 == 4) {
+    if (self->state == 4) {
         hero_teleport(&cuboid_table[pvars->cuboid_index].position, &cuboid_table[pvars->cuboid_index].angles_x, -1, 1);
         goal.x = fast_cos(cuboid_table[pvars->cuboid_index].angle);
         goal.y = fast_sin(cuboid_table[pvars->cuboid_index].angle);
         goal.z = 0;
         vec_add_ab(&goal, &goal, &cuboid_table[pvars->cuboid_index].position);
         hero_move_to(&goal, 1, cuboid_table[pvars->cuboid_index].angle);
-    } else if (self->unk_20 == 6) {
+    } else if (self->state == 6) {
         S_2B98_E1 *lead_moby;
         S_2B98_E1 *partner_moby;
         hero_teleport(&cuboid_table[pvars->cuboid_index2].position, &cuboid_table[pvars->cuboid_index2].angles_x, -1, 0);
@@ -703,12 +697,6 @@ typedef struct {
     /* 0x48 */ s32 unk_48;
     /* 0x4C */ s32 cuboid_index2;
 } S_2E08_D;
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x20];
-    /* 0x20 */ u8 unk_20;
-    /* 0x21 */ u8 unk_21[0x47];
-    /* 0x68 */ S_2E08_D *pvars;
-} S_2E08_O;
 typedef struct AquatosCuboid S_2E08_E;
 extern void hero_restore_character(s32);
 extern void hero_guise_spawn(void);
@@ -718,17 +706,17 @@ extern S_2E08_E *cuboid_table;
 /* Entry into a new sub-state during the first part: ends the current camera, restores Ratchet
    and spawns his disguise, then for state 5 teleports him to a cuboid and sets him idle, or for
    state 7 teleports him and walks him one unit forward. */
-void aquatos_controller_part1_enter(S_2E08_O *self) {
-    S_2E08_D *pvars = self->pvars;
+void aquatos_controller_part1_enter(struct Moby *self) {
+    S_2E08_D *pvars = self->pvar;
     vu0_v4 goal;
     camera_end_current(0, 2);
     D_001A7464[0] = 1;
     hero_restore_character(0);
     hero_guise_spawn();
-    if (self->unk_20 == 5) {
+    if (self->state == 5) {
         hero_teleport(&cuboid_table[pvars->cuboid_index].position, &cuboid_table[pvars->cuboid_index].angles_x, -1, 1);
         hero_change_to_idle(0);
-    } else if (self->unk_20 == 7) {
+    } else if (self->state == 7) {
         hero_teleport(&cuboid_table[pvars->cuboid_index2].position, &cuboid_table[pvars->cuboid_index2].angles_x, -1, 1);
         goal.x = fast_cos(cuboid_table[pvars->cuboid_index2].angle);
         goal.y = fast_sin(cuboid_table[pvars->cuboid_index2].angle);
@@ -760,12 +748,6 @@ typedef struct {
     /* 0xCC */ s32 unk_CC;
     /* 0xD0 */ s32 unk_D0;
 } S_2F58_P;
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x68];
-    /* 0x68 */ S_2F58_P *pvars;
-    /* 0x6C */ u8 unk_6C[0x29];
-    /* 0x95 */ u8 unk_95;
-} S_2F58_O;
 __asm__(".extern D_001DED1C_sda, 4");
 extern u8 *moby_array_003A2F58;
 __asm__(".extern D_L27_001DED1C_003A2F58, 16");
@@ -773,12 +755,12 @@ extern void start_bump_reaction(void *, void *);
 
 /* While the sub-state is not 0, checks three watched mobys and, for each one that is missing,
    destroyed or out of health, calls `start_bump_reaction` with it and its partner moby. */
-void aquatos_controller_start_reactions(S_2F58_O *self) {
+void aquatos_controller_start_reactions(struct Moby *self) {
     S_2F58_P *pvars;
     s32 i;
     s32 j;
-    pvars = self->pvars;
-    if (self->unk_95 == 0) return;
+    pvars = self->pvar;
+    if (self->behavior == 0) return;
     i = pvars->unk_C4;
     if (i == -1 || ((S_2F58_E *)((i << 8) + (s32)moby_array_sda))->unk_20 == 0xFE || ((S_2F58_E *)((i << 8) + (s32)moby_array_sda))->unk_20 == 0xFD || ((S_2F58_E *)((i << 8) + (s32)moby_array_sda))->unk_68->unk_4A0 <= 0) {
         start_bump_reaction(moby_array_003A2F58 + (i << 8), moby_array_003A2F58 + (pvars->unk_C8 << 8));
@@ -808,12 +790,6 @@ typedef struct {
     /* 0x6C */ s32 alert_state;
 } S_3098_D;
 typedef struct {
-    /* 0x00 */ u8 unk_00[0x68];
-    /* 0x68 */ S_3098_D *pvars;
-    /* 0x6C */ u8 unk_6C[0x29];
-    /* 0x95 */ u8 unk_95;
-} S_3098_O;
-typedef struct {
     /* 0x00 */ u8 pad[0x34];
     /* 0x34 */ u16 unk_34;
     /* 0x36 */ u8 pad36[0x42];
@@ -828,14 +804,14 @@ extern void aquatos_security_markers_draw(u8 *);
 /* Updates the security alarm: it is armed while the hero is outside the safe zone and not
    disguised, counts down before raising the alert, plays the alarm sound while armed, and tints
    and flags every member of the moby group. */
-void aquatos_security_update(S_3098_O *self) {
-    S_3098_D *pvars = self->pvars;
+void aquatos_security_update(struct Moby *self) {
+    S_3098_D *pvars = self->pvar;
     s16 *group_entry;
     u32 color;
     s32 changed;
     if (pvars->alert_state != 0) {
         pvars->armed = 1;
-    } else if (self->unk_95 == 2) {
+    } else if (self->behavior == 2) {
         pvars->armed = 0;
     } else {
         s32 armed = 0;

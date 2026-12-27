@@ -34,15 +34,6 @@ typedef struct VehicleType2AnimPvars {
 } VehicleType2AnimPvars;
 
 
-typedef struct VehicleType2AnimMoby {
-    u8 pad0[0x10];
-    vu0_q unk_10;
-    u8 pad20[0x68 - 0x20];
-    VehicleType2AnimPvars *pvars;
-    u8 pad6C[0xF0 - 0x6C];
-    vu0_q rot;
-    f32 fF8_;
-} VehicleType2AnimMoby;
 
 extern u8 mp_sound_state[];
 extern u8 zero_vector[8];
@@ -55,7 +46,7 @@ extern void moby_record_motion(void *, void *, void *, void *);
 /* Applies the driven vehicle's yaw and animation values to the moby and its two joint layers,
    keeps a looping sound running while either of the pvars values at 0x1D0 and 0x1D4 is non-zero,
    and updates the state at pvars+0x30 from the old and new rotation. */
-void vehicle_type2_animate(VehicleType2AnimMoby *moby) {
+void vehicle_type2_animate(struct Moby *moby) {
     VehicleType2AnimPvars *pvars;
     struct {
         vu0_q a;
@@ -63,9 +54,9 @@ void vehicle_type2_animate(VehicleType2AnimMoby *moby) {
         vu0_q c;
     } prev;
 
-    prev.b = moby->rot;
-    prev.a = moby->unk_10;
-    pvars = moby->pvars;
+    prev.b = *(vu0_q *)&moby->rotation;
+    prev.a = *(vu0_q *)&moby->position;
+    pvars = moby->pvar;
     ((struct Moby *)moby)->rotation.z = pvars->rotation_z;
     pvars->unk_1E0 = pvars->unk_260;
     pvars->unk_138 = pvars->unk_260;
@@ -84,7 +75,7 @@ void vehicle_type2_animate(VehicleType2AnimMoby *moby) {
         }
         pvars->sound_slot = -1;
     }
-    vec_sub_ba(&prev.c, &moby->unk_10, &prev.a);
-    moby_record_motion(pvars->unk_30, zero_vector, &prev.b, &moby->rot);
+    vec_sub_ba(&prev.c, &moby->position, &prev.a);
+    moby_record_motion(pvars->unk_30, zero_vector, &prev.b, &moby->rotation);
 }
 /* localdecomp:end func_L39_0052D1C0 */

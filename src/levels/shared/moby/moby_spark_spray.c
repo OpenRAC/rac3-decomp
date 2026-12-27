@@ -5,6 +5,7 @@
 #include "structs/moby.h"
 #include "structs/globals_gameplay.h"
 #include "structs/moby_types.h"
+#include "structs/particle.h"
 
 
 /* declared by functions of L10_00407268.c, which this file was cut from */
@@ -19,7 +20,7 @@ extern f32 rand_range(f32, f32);
 extern void vec_set_length(void *, void *, f32);
 extern s32 rand_int(s32, s32);
 extern s32 rand_below(s32);
-extern SparkRayParticle *particle_spawn_moving_ray(void *, void *, s32, f32, f32, f32, f32, s32, s32, s32, s32);
+extern struct Particle *particle_spawn_moving_ray(void *, void *, s32, f32, f32, f32, f32, s32, s32, s32, s32);
 extern struct ParticleTextureLists particle_texture_lists_zeldrin;
 extern SparkSpraySettings spark_spray_settings_zeldrin __attribute__((section(".sdata")));
 
@@ -30,7 +31,7 @@ void moby_spark_spray(struct Moby *moby) {
     vu0_v4 start;
     vu0_v4 velocity;
     vu0_v4 direction;
-    SparkRayParticle *particle;
+    struct Particle *particle;
     s32 i;
     s32 life;
     f32 speed;
@@ -53,12 +54,12 @@ void moby_spark_spray(struct Moby *moby) {
         particle = particle_spawn_moving_ray(&start, &velocity, life, spark_spray_settings_zeldrin.alpha, 1.0f, spark_spray_settings_zeldrin.size, 1.0f,
                               spark_spray_settings_zeldrin.color0, spark_spray_settings_zeldrin.color1, life, 0);
         if (particle != 0) {
-            particle->unk_02 = particle_texture_lists_zeldrin.unk_168[rand_below(2)];
-            particle->org = start;
+            particle->texture = particle_texture_lists_zeldrin.unk_168[rand_below(2)];
+            particle->data.moving_ray.tail = start;
             vec_set_length(&velocity, &velocity, spark_spray_settings_zeldrin.size);
-            vec_add_ab(&particle->pos, &start, &velocity);
-            particle->pos.w = spark_spray_settings_zeldrin.alpha;
-            particle->org.w = 1.0f;
+            vec_add_ab(&particle->position, &start, &velocity);
+            particle->position.w = spark_spray_settings_zeldrin.alpha;
+            particle->data.moving_ray.tail.w = 1.0f;
         }
     }
 }

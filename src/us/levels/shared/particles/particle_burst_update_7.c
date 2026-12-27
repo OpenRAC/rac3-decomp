@@ -12,28 +12,6 @@ extern s32 timer_tick_short_us(s16 *);
 extern void particle_free_us(Particle *);
 
 extern int timer_tick_short_us(s16 *);
-typedef struct {
-    f32 x, y, z;
-    f32 unk_0C;
-    f32 unk_10;
-    u8 unk_14;
-    u8 unk_15;
-    u8 pad16[6];
-    void (*fn)(void);
-} GeSub;
-typedef struct {
-    u8 unk_00;
-    u8 unk_01;
-    u8 unk_02;
-    u8 unk_03;
-    s32 unk_04;
-    u8 unk_08;
-    u8 unk_09;
-    s16 unk_0A;
-    f32 unk_0C;
-    vu0_q unk_10;
-    GeSub sub;
-} GeSpr;
 extern s32 colour_lerp_us(s32, s32, f32);
 extern f32 float_squared(f32);
 

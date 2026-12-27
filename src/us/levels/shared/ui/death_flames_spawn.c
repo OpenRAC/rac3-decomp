@@ -6,6 +6,8 @@
 #include "structs/shared_ui_records.h"
 #include "structs/globals_camera.h"
 #include "structs/ui_types.h"
+#include "structs/particle.h"
+#include "structs/enemy.h"
 
 
 /*
@@ -16,10 +18,6 @@
 typedef struct {
     /* 0x00 */ vu0_v4 a, b;
 } DeathFlamesSpawnScratch;
-typedef struct {
-    u8 pad0[0x19];
-    u8 points;
-} R_00314C90;
 extern u8 zero_vector_us_l01[8];
 extern u8 particle_type_textures_us[];
 extern s32 current_view_index_us;
@@ -35,13 +33,13 @@ __asm__(".extern D_L01_001DC7C8, 4");
    sparks, with dark smoke particles on capsules. Does nothing when the moby has no record at
    pvars+0x10; `colors` and `t` are not used. */
 void death_flames_spawn_us(u8 *obj, DeathColorPair *colors, f32 t) {
-    extern R_00314C90 *moby_reaction_vars(void *);
+    extern struct HitReaction *moby_reaction_vars(void *);
     extern s32 moby_shadow_shapes_build_to_us(void *, s32);
     extern void rand_direction_us(void *, f32, f32);
     extern f32 rand_range_signed_us(f32, f32);
     extern f32 rand_range_us(f32, f32);
     extern s32 rand_int_us(s32, s32);
-    extern u8 *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     extern void vec3_lerp_us(void *, void *, void *, f32);
     extern s32 moby_random_volume_points(void *, s32, void *, s32, f32);
     extern f32 fast_atan2_us(f32, f32);
@@ -52,7 +50,7 @@ void death_flames_spawn_us(u8 *obj, DeathColorPair *colors, f32 t) {
     vu0_v4 b;
     vu0_v4 c;
     vu0_v4 pts[16];
-    R_00314C90 *r;
+    struct HitReaction *r;
     s32 count;
     s32 num;
     s32 k;
@@ -72,7 +70,7 @@ void death_flames_spawn_us(u8 *obj, DeathColorPair *colors, f32 t) {
 
             g = particle_type_textures_us;
             if (e->b.w == 0.0f) {
-                u8 *p;
+                struct Particle *p;
 
                 a = e->a;
                 a.w = 1.0f;
@@ -86,10 +84,10 @@ void death_flames_spawn_us(u8 *obj, DeathColorPair *colors, f32 t) {
                 p = particle_spawn_sprite_us(&a, zero_vector_us_l01, rand_int_us(10, 15), 0x20FF, n, 0x30,
                                       0x30, (size *= 6.0f) * 210000.0f, 0.02f * 210000.0f, -0.00083333335f, 0);
                 if (p != 0) {
-                    p[2] = *(u8 *)g->unk_198;
+                    p->texture = *(u8 *)g->unk_198;
                 }
             } else {
-                u8 *p;
+                struct Particle *p;
 
                 a = e->a;
                 b = e->b;
@@ -105,19 +103,19 @@ void death_flames_spawn_us(u8 *obj, DeathColorPair *colors, f32 t) {
                                       0x4F, size * 210000.0f, 0.01f * 210000.0f, -0.00083333335f, 1);
                 n *= -2;
                 if (p != 0) {
-                    p[2] = *((u8 **)g)[death_flames_smoke_texture_type_us];
-                    p[3] = 0x44;
+                    p->texture = *((u8 **)g)[death_flames_smoke_texture_type_us];
+                    p->blend = 0x44;
                 }
                 p = particle_spawn_sprite_us(&c, zero_vector_us_l01, rand_int_us(10, 15), death_flames_smoke_color_us, n, 0x20,
                                       0x10, size * 4.0f * 210000.0f, 0.02f * 210000.0f, -0.00083333335f, 0);
                 if (p != 0) {
-                    p[2] = *(u8 *)g->unk_D4;
+                    p->texture = *(u8 *)g->unk_D4;
                 }
             }
         }
         return;
     }
-    num = moby_random_volume_points(obj, 0x10, pts, r->points, D_L01_001DC7C0);
+    num = moby_random_volume_points(obj, 0x10, pts, r->effect_amount, D_L01_001DC7C0);
     {
         f32 ang;
         f32 speed;
@@ -129,7 +127,7 @@ void death_flames_spawn_us(u8 *obj, DeathColorPair *colors, f32 t) {
                             camera_transform_us[current_view_index_us].y - ((vu0_v4 *)(obj + 0x10))->y);
         for (j = 0; j < num; j++) {
             f32 size;
-            u8 *p;
+            struct Particle *p;
             n = rand_range_signed_us(2.0f, 5.0f);
             size = rand_range_us(0.6f, 1.0f) * 0.1f;
             speed = rand_range_us(9.0f, 12.0f);
@@ -146,7 +144,7 @@ void death_flames_spawn_us(u8 *obj, DeathColorPair *colors, f32 t) {
             p = particle_spawn_sprite_us(&pts[j], zero_vector_us_l01, rand_int_us(30, 50), 0x20FF, n, 0x30,
                                   0x30, (size *= 6.0f) * 210000.0f, 0.02f * 210000.0f, 0.00083333335f, 0);
             if (p != 0) {
-                p[2] = *(u8 *)g2->unk_D4;
+                p->texture = *(u8 *)g2->unk_D4;
             }
         }
     }

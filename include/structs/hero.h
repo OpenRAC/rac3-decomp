@@ -36,7 +36,7 @@ struct MobyAnimLayer;
 struct HeroAnimLayerSlot {
     /* 0x00 */ struct MobyAnimLayer *layer; /* 0 for none */
     /* 0x04 */ s32 owner;            /* who asked for it */
-    /* 0x08 */ f32 weight;           /* set to 1 when it starts (assumed) */
+    /* 0x08 */ f32 weight;           /* set to 1 when it starts; the layer has its own */
     /* 0x0C */ f32 anim_frame;       /* the frame it is at, as Hero.anim_frame */
 };
 /* size 0x10 */
@@ -131,7 +131,7 @@ struct Hero {
     /* 0x01E6 */ s16 unk_1E6;
     /* 0x01E8 */ s32 idle_time;
     /* 0x01EC */ s16 idle_anim_delay; /* Frames before the idle animation starts again */
-    /* 0x01EE */ s16 walk_jump_window; /* Set in the first 10 frames of a walk (assumed) */
+    /* 0x01EE */ s16 walk_jump_window; /* Counts down from the start of a walk. Until 0 only a press of this frame jumps, not one of the last 6 */
     /* 0x01F0 */ s16 no_cap_timer; /* While this timer runs the 0.43 u/frame move cap is off */
     /* 0x01F2 */ s16 unk_1F2;
     /* 0x01F4 */ s16 unk_1F4;
@@ -510,7 +510,7 @@ struct Hero {
     /* 0x0BFC */ struct Moby *guise_moby; /* The moby of the disguise */
     /* 0x0C00 */ f32 anim_rate; /* Animation speed */
     /* 0x0C04 */ f32 anim_key_rate; /* 1 / current keyframe's ticks (0.5); 1 / blend ticks during a blend */
-    /* 0x0C08 */ s32 anim_flags; /* Animation flags: & 2 probably the sequence's end */
+    /* 0x0C08 */ s32 anim_flags; /* Animation flags: & 2 on the frame the sequence wraps */
     /* 0x0C0C */ s32 anim_changing; /* The old animation still blends into the new one */
     /* 0x0C10 */ s32 anim_blend_curve; /* Row of hero_anim_blend_curves */
     /* 0x0C14 */ s32 anim_blend_step; /* Next entry of that row */
@@ -927,8 +927,8 @@ struct HeroJointSpring {
     /* 0x050 */ Vec4f rates; /* The angles' rates (spring_angle) */
     /* 0x060 */ Vec4f targets; /* Target angles x, y, z; set afresh each frame, zeroed after the step */
     /* 0x070 */ u8 unk_70[0x30];
-    /* 0x0A0 */ s16 point; /* The moby's point (class point list) whose joint it turns (size assumed) */
-    /* 0x0A2 */ s16 which_moby; /* Which moby: 0, 2, 3, 4, 6 the hero; 1 Clank on his back; 7 another (size assumed) */
+    /* 0x0A0 */ s16 point; /* The moby's point (class point list) whose joint it turns (size not proven) */
+    /* 0x0A2 */ s16 which_moby; /* Which moby: 0, 2, 3, 4, 6 the hero; 1 Clank on his back; 7 another (size not proven) */
     /* 0x0A4 */ f32 gain; /* Spring gain; stays as last set */
     /* 0x0A8 */ f32 damping; /* Spring damping */
     /* 0x0AC */ f32 one; /* 1.0 */

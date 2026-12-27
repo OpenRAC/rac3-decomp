@@ -3,6 +3,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/moby.h"
 #include "vu0.h"
+#include "structs/particle.h"
 
 /* NTSC-U counterpart of PAL func_L07_003BF480. */
 /* localdecomp:start func_L07_003BDB38 */
@@ -29,8 +30,8 @@ void arena_homing_shot_emit_effects_us(struct Moby *m) {
     extern void vec_scale_us(void *, void *, f32);
     extern void vec_rotate_by_matrix_us(void *, void *, void *);
     extern void vec_jitter_us(void *, f32);
-    extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
-    extern u8 *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     f32 q[4];
     f32 matrix[3][4];
     vu0_v4 pos, at, velocity, scratch;
@@ -53,7 +54,7 @@ void arena_homing_shot_emit_effects_us(struct Moby *m) {
         s32 life;
         s32 rotation;
         f32 size;
-        u8 *particle;
+        struct Particle *particle;
 
         at = pos;
         vec_jitter_us(&at, 1.5f);
@@ -71,8 +72,8 @@ void arena_homing_shot_emit_effects_us(struct Moby *m) {
         size = rand_range_us(126000.0078125f, 189000.0f);
         particle = particle_spawn_spinning_sprite(&at, &velocity, life, rotation, 0x7F5786AE, 0x2E475C, size, size * 1.5f, 0.013888889f, 0);
         if (particle != 0) {
-            particle[2] = *base->unk_10;
-            particle[3] = 0x44;
+            particle->texture = *base->unk_10;
+            particle->blend = 0x44;
         }
     }
     if (rand_below_us(6) == 0) {
@@ -80,7 +81,7 @@ void arena_homing_shot_emit_effects_us(struct Moby *m) {
         s32 color;
         s32 rotation;
         f32 size;
-        u8 *particle;
+        struct Particle *particle;
 
         at = pos;
         vec_jitter_us(&at, 0.15f);
@@ -102,7 +103,7 @@ void arena_homing_shot_emit_effects_us(struct Moby *m) {
         size = rand_range_us(42000.0f, 63000.00390625f);
         particle = particle_spawn_sprite_us(&at, &velocity, life, color, rotation, 127, 127, size, size, 0.0069444445f, rand_below_us(3) + 10);
         if (particle != 0) {
-            particle[3] = 0x44;
+            particle->blend = 0x44;
         }
     }
 }

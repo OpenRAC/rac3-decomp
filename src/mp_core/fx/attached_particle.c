@@ -67,7 +67,7 @@ void mp_update_attached_particle(AttachedParticle *particle)
             mp_moby_joint_world_matrix((u8 *)owner, attachment->joint, (u8 *)transform);
             mp_transform_direction(&particle->pos, &attachment->offset, transform);
             vec_add_ab(&particle->pos, &particle->pos, &transform[3]);
-            ((f32 *)&particle->pos)[3] = 0.0f;
+            ((vu0_v4 *) &particle->pos)->w = 0.0f;
         } else {
             particle->pos = *(vu0_q *)&owner->position;
             mp_transform_direction(transform, &attachment->offset, &*(vu0_q *)&owner->matrix);
@@ -128,7 +128,7 @@ void mp_update_attached_particle(AttachedParticle *particle)
     } else {
         particle->pos = attachment->offset;
     }
-    particle->size *= ((f32 *)&attachment->offset)[3];
+    particle->size *= ((vu0_v4 *) &attachment->offset)->w;
     particle->rotation += attachment->spin;
 }
 /* localdecomp:end mp_update_attached_particle */

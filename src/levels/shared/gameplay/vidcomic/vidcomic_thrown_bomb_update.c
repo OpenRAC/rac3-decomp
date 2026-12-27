@@ -21,7 +21,7 @@ extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
 extern s32 timer_tick(void *);
 extern s32 moby_play_sound(s32, s32, void *);
-extern u8 *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern s32 coll_sphere_push(void *, s32, u8 *, f32);
 extern s32 ball_damage(void *, s32, void *, s32, f32);
 extern f32 raycast_down_height_front(void *, s32, s32, f32);
@@ -36,8 +36,8 @@ extern void moby_remove(void *);
 void vidcomic_thrown_bomb_update(struct Moby *moby) {
     struct VidcomicThrownBombVars *pvars = moby->pvar;
     vu0_v4 step;
-    struct Moby *hit;
-    VidcomicThrownBombUpdateAirHit *air_hit;
+    struct MobyHit *hit;
+    struct MobyHit *air_hit;
     struct Moby *attacker;
     struct Moby *other;
     struct SoundSlot *sound;
@@ -65,8 +65,8 @@ void vidcomic_thrown_bomb_update(struct Moby *moby) {
         if (moby->position.z < pvars->unk_0C) {
             goto die;
         }
-        hit = (struct Moby *)damage_queue_get(moby, 0x10000, 0);
-        if (hit != 0 && (attacker = (struct Moby *)*(u8 **)&hit->state) != 0 &&
+        hit = damage_queue_get(moby, 0x10000, 0);
+        if (hit != 0 && (attacker = (struct Moby *)hit->attacker) != 0 &&
             ((u8 *)attacker == hero_moby[0] || attacker->oclass == 0x13A1 || attacker->oclass == 0x18F5)) {
             if (attacker == 0) {
                 goto die;
@@ -75,7 +75,7 @@ void vidcomic_thrown_bomb_update(struct Moby *moby) {
                 pvars->unk_14 = 1;
                 moby_play_sound(3, 0, moby);
             }
-            other = *(u8 **)&hit->state;
+            other = hit->attacker;
             if (other == 0 || other->oclass != 0x13A1) {
                 goto die;
             }
@@ -116,7 +116,7 @@ void vidcomic_thrown_bomb_update(struct Moby *moby) {
         moby->position.z += pvars->unk_04;
         air_hit = damage_queue_get(moby, 0x10000, 0);
         if (air_hit != 0) {
-            other = air_hit->unk_20;
+            other = air_hit->attacker;
             if (other != 0 && other->oclass == 0x18F5 && pvars->unk_14 == 0) {
                 pvars->unk_14 = 1;
                 moby_play_sound(3, 0, moby);

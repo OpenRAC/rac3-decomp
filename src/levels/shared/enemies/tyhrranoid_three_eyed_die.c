@@ -232,7 +232,7 @@ void tyhrranoid_three_eyed_deploy(struct Moby *moby, vu0_v4 *position, s32 a2, f
     pvars->unk_118 = tyhrranoid_three_eyed_leap_rise_speed * 0.020000001f;
     pvars->unk_F8 = 0;
     pvars->unk_FC = 0;
-    qzero((char *)pvars + 0xC0);
+    qzero(&pvars->unk_C0);
     fade = (s32)(tyhrranoid_three_eyed_air_fade_in_rate * 0.020000001f * 127.0f);
     moby->mode_flags |= 0x2800;
     moby->opacity = fade;
@@ -274,32 +274,32 @@ typedef struct {
 void tyhrranoid_three_eyed_copy_settings(struct Moby *moby, struct Moby *source) {
     struct TyhrranoidThreeEyedVars *pvars = moby->pvar;
     TyhrranoidThreeEyedDieLink *link = moby_pool_link(moby, source);
-    struct Moby *source_pvars = source->pvar;
+    struct TyhrranoidSourceVars *source_pvars = source->pvar;
     TyhrranoidThreeEyedDieLinkPvars *link_pvars = ((struct Moby *)link->unk_08)->pvar;
     f32 f;
-    pvars->unk_25D = *(u8 *)&source_pvars->bsphere_class;
-    pvars->unk_2E0 = *(s32 *)&source_pvars->bsphere.x;
-    f = source_pvars->bsphere.y;
+    pvars->unk_25D = source_pvars->unk_80;
+    pvars->unk_2E0 = source_pvars->unk_00;
+    f = source_pvars->unk_04;
     if (f > 0.0f) {
         pvars->unk_2E4 = f;
     }
-    pvars->unk_2E8 = *(s32 *)&source_pvars->bsphere.z;
-    f = source_pvars->bsphere.w;
+    pvars->unk_2E8 = source_pvars->unk_08;
+    f = source_pvars->unk_0C;
     if (f > 0.0f) {
         pvars->unk_2EC = f;
     }
-    pvars->unk_300 = *(s32 *)&source_pvars->position.y;
-    pvars->unk_304 = *(s32 *)&source_pvars->state;
-    pvars->area_index_38C = (s32)source_pvars->pvar;
-    pvars->unk_308 = (s32)source_pvars->pclass;
-    pvars->unk_30C = *(s32 *)&source_pvars->position.x;
-    pvars->blocker_index = (s32)source_pvars->next;
-    pvars->group = *(s32 *)&source_pvars->scale;
-    pvars->unk_318 = *(s32 *)&source_pvars->position.w;
-    pvars->zone = *(s32 *)&source_pvars->position.z;
-    pvars->unk_4D0 = *(s32 *)&source_pvars->height_max;
-    pvars->area_index_4D4 = source_pvars->glow_color;
-    pvars->unk_500 = *(s32 *)&source_pvars->bsphere_class.z;
+    pvars->unk_300 = source_pvars->unk_14;
+    pvars->unk_304 = source_pvars->unk_20;
+    pvars->area_index_38C = source_pvars->unk_68;
+    pvars->unk_308 = source_pvars->unk_24;
+    pvars->unk_30C = source_pvars->unk_10;
+    pvars->blocker_index = source_pvars->unk_28;
+    pvars->group = source_pvars->unk_2C;
+    pvars->unk_318 = source_pvars->unk_1C;
+    pvars->zone = source_pvars->unk_18;
+    pvars->unk_4D0 = source_pvars->unk_74;
+    pvars->area_index_4D4 = source_pvars->unk_78;
+    pvars->unk_500 = source_pvars->unk_88;
     pvars->unk_374 = link_pvars->unk_78;
     if (moby->cur_seq != 0) {
         moby_anim_blend(moby, 0, 0, 0);

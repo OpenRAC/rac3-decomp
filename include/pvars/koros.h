@@ -10,14 +10,6 @@
 
 struct Moby;
 
-/* Used by battledrone_dismiss_signal_koros and megabot_dismiss_signal_koros. */
-struct BattledroneDismissSignalKorosVars {
-    /* 0x000 */ u8 unk_00[0x26c];
-    /* 0x26C */ s32 unk_26C;
-    /* 0x270 */ u8 unk_270[0x60];
-    /* 0x2D0 */ s32 unk_2D0;
-};
-
 /* Used by beam_cannon_beam_draw and beam_cannon_get_muzzle. */
 struct BeamCannonBeamVars {
     /* 0x000 */ u8 unk_00[0x14];
@@ -32,11 +24,6 @@ struct BeamCannonBeamVars {
     /* 0x200 */ f32 unk_200;
     /* 0x204 */ u8 unk_204[0x2c];
     /* 0x230 */ vu0_v4 unk_230;
-};
-
-/* Used by cuboid_flag_trigger_update_koros. */
-struct CuboidFlagTriggerUpdateKorosVars {
-    /* 0x00 */ s32 unk_00;
 };
 
 /* Used by koros_carrier_dismiss_group, koros_carrier_hero_in_trigger and 3 more. */

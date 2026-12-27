@@ -17,6 +17,7 @@
 #include "structs/camera_types.h"
 #include "structs/gameplay_types.h"
 #include "structs/vehicles_types.h"
+#include "structs/enemy.h"
 
 typedef struct {
     u8 pad[1120];
@@ -30,11 +31,12 @@ typedef struct {
     /* 0x70 */ V_3E3730 *unk_70;
 } O_3E3730;
 typedef struct {
-    u8 pad[80];
-    u8 *camera_obj;
-    u8 pad_54[0x3c];
-    vu0_v4 unk_90;
-    u8 pad_A0[0x3c0];
+    /* 0x00 */ u8 pad[80];
+    /* 0x50 */ u8 *camera_obj;
+    /* 0x54 */ u8 pad_54[0x3c];
+    /* 0x90 */ vu0_v4 unk_90;
+    /* 0xA0 */ u8 unk_A0[0xB0];
+    /* 0x150 */ u8 unk_150[0x310];
 } Entry;
 typedef struct {
     u8 pad[80];
@@ -181,7 +183,7 @@ extern void camera_follow_vertical(Cam *, vu0_v4 *);
 extern f32 vec3_dot_003E5828(void *, void *);
 extern void vec_scale_003E5828(void *, void *, f32);
 extern f32 vec_distance_003E5828(void *, void *);
-extern s32 fast_subtract_rotations_cf(void *);
+extern s32 timer_tick_byte(void *);
 extern void vec3_lerp_003E5828(f32 *, f32 *, f32 *, f32);
 extern void camera_aim2_spring(struct Camera *, s32);
 extern s32 coll_line(void *, void *, s32, void *, s32);
@@ -256,7 +258,7 @@ void camera_follow_motion(Cam *camera_obj) {
         vec3_lerp_003E5828((f32 *)&head, (f32 *)point, (f32 *)look_point, (f32)point->counter / (f32)point->counter2);
         vec_add_ab(follow + 0xA0, &offset, &head);
     } else {
-        fast_subtract_rotations_cf(follow + 0x158);
+        timer_tick_byte(follow + 0x158);
         vec3_lerp_003E5828((f32 *)&head, (f32 *)point, (f32 *)look_point, (f32)point->counter / (f32)point->counter2);
         vec_add_ab(follow + 0xA0, &offset, &head);
     }
@@ -438,12 +440,14 @@ void camera_end_of_frame(Update *update) {
 
 
 typedef struct {
-    u8 pad0[0x12];
-    s16 unk_12;
-    s16 unk_14;
-    s16 unk_16;
-    u8 pad18[0x130 - 0x18];
-    f32 unk_130;
+    /* 0x00 */ u8 pad0[0x12];
+    /* 0x12 */ s16 unk_12;
+    /* 0x14 */ s16 unk_14;
+    /* 0x16 */ s16 unk_16;
+    /* 0x18 */ u8 pad18[0x130 - 0x18];
+    /* 0x130 */ f32 unk_130;
+    /* 0x134 */ u8 unk_134[0xDC];
+    /* 0x210 */ u8 unk_210[0x10];
 } Cam_003E6120;
 
 typedef struct {
@@ -516,7 +520,7 @@ extern f32 angle_add_003E6120(f32, f32);
 extern f32 angle_between(f32, f32);
 extern f32 fast_cos_003E6120(f32);
 extern f32 fast_sin_003E6120(f32);
-extern u8 *moby_damage_record(s32);
+extern struct DamageRecord *moby_damage_record(s32);
 
 typedef struct {
     /* 0x000 */ u8 pad_00[0x230];
@@ -553,8 +557,8 @@ void camera_follow_params(Obj *camera_obj)
     CameraHeroData *ratchet = &camera->ratchet;
     struct CameraFollowParamsRecord *follow = (struct CameraFollowParamsRecord *)camera_obj->cam;
     CameraFollowSettingsView *point = (CameraFollowSettingsView *)&follow->point;
-    P210 *sweep = (P210 *)((u8 *)follow + 0x210);
-    P260 *approach = (P260 *)((u8 *)follow + 0x260);
+    P210 *sweep = (P210 *)(follow->unk_210);
+    P260 *approach = (P260 *)(follow->unk_260);
     s32 height_overridden = 0;
     s32 volume;
     s32 i;
@@ -592,7 +596,7 @@ void camera_follow_params(Obj *camera_obj)
                 c20 = (C20 *)(c2 + 0x20);
                 s210 = c2 + 0x210;
                 vec_add_ab(&follow->unk_B0, (u8 *)camera + 0x190, v);
-                vec_sub_ab(&c1->unk_180, (u8 *)camera_obj + 0x30, &follow->unk_B0);
+                vec_sub_ab(&c1->unk_180, &camera_obj->unk_30, &follow->unk_B0);
                 c1->unk_190 = c1->unk_180;
                 vec_scale_003E6120(v, e1D0, -point->unk_D0);
                 vec_add_ab(&follow->unk_A0, (u8 *)camera + 0x190, v);
@@ -612,7 +616,7 @@ void camera_follow_params(Obj *camera_obj)
         }
         camera_no_push_back(player);
         {
-            Q210 *q = (Q210 *)((u8 *)camera_obj->cam + 0x210);
+            Q210 *q = (Q210 *)(camera_obj->cam->unk_210);
             q->unk_3C = D_L01_001DF6B0_003E6120 * 0.75f;
             q->unk_44 = D_L01_001DF6AC_003E6120 * 0.75f;
         }
@@ -656,7 +660,7 @@ void camera_follow_params(Obj *camera_obj)
     if (ratchet->unk_104 == 5 && level_custom_gravity_003E6120 == 0) {
         CameraFollowSettingsView *q60;
         height_overridden = 1;
-        q60 = (CameraFollowSettingsView *)((u8 *)camera_obj->cam + 0x60);
+        q60 = (CameraFollowSettingsView *)&((struct CameraFollowParamsRecord *) camera_obj->cam)->point;
         if (ratchet->unk_12B == 1 && volume == -1) {
             q60->unk_D0 = 0.25f;
             camera_set_height(player, 1.5f, 0.003f);
@@ -804,8 +808,8 @@ void camera_follow_params(Obj *camera_obj)
     moby_count = ball_damage_003E6120(ratchet_position, 15.0f, 1, ratchet->unk_F0, 0);
     if (moby_count > 0) {
         for (k = 0; k < moby_count; k++) {
-            u8 *o = moby_damage_record(ball_touched_mobys_003E6120[k]);
-            if (o != 0 && (f32)o[0xD] != 0.0f) {
+            struct DamageRecord *o = moby_damage_record(ball_touched_mobys_003E6120[k]);
+            if (o != 0 && (f32)o->unk_0B[2] != 0.0f) {
                 approach->unk_10 = 1;
                 break;
             }
@@ -836,7 +840,7 @@ void camera_follow_snap(s32 player, s32 collision) {
     Entry *camera = &camera_transform[player];
     struct CameraFollowSnapCameraObj *camera_obj = camera->camera_obj;
     u8 *follow = camera_obj->follow;
-    struct CameraFollowRatchet *ratchet = (struct CameraFollowRatchet *)((u8 *)camera + 0x150);
+    struct CameraFollowRatchet *ratchet = (struct CameraFollowRatchet *)(camera->unk_150);
     struct CameraFollowSnapArm *arm = follow + 0x180;
     struct LevelUpEffectHeroPickupPoint *point = follow + 0x60;
     f32 distance;
@@ -2308,7 +2312,7 @@ void camera_manual_input(struct CameraObj *camera_obj, f32 stick_x, f32 b)
     arm = &follow->arm;
     view = camera_view_blocks + camera_obj->player * 1120;
     x = stick->unk_14;
-    follow->unk_1E0 = camera_spring((f32 *)((u8 *)follow + 484), follow->unk_1E0, stick_x, 2.0f, 4.0f, none);
+    follow->unk_1E0 = camera_spring((f32 *)(follow->unk_1E4), follow->unk_1E0, stick_x, 2.0f, 4.0f, none);
     x = x * follow->unk_1E0;
     arm->unk_34 = x;
     if (b < -0.3f) {
@@ -2376,7 +2380,7 @@ void camera_arm_drag(struct CameraObj *camera_obj) {
     extern void vec_set_length(f32 *, f32 *, f32);
     vu0_v4 last_offset;
     struct Follow *follow = camera_obj->follow;
-    struct CameraSetPullSweep *sweep = (struct CameraSetPullSweep *)((u8 *)follow + 0x210);
+    struct CameraSetPullSweep *sweep = (struct CameraSetPullSweep *)(follow->unk_210);
     f32 *arm = &follow->arm.x;
     f32 length;
     if (follow->unk_10 > 0) {
@@ -2546,7 +2550,7 @@ typedef struct {
  */
 void camera_approach_distance(struct CameraObj *camera_obj, f32 *gain, f32 *damping) {
     struct Follow *follow = camera_obj->follow;
-    struct CameraApproachDistanceRecord *approach = (u8 *)follow + 0x260;
+    struct CameraApproachDistanceRecord *approach = follow->unk_260;
     CameraAim2SpringSprings *springs = &follow->arm;
     s32 player = camera_obj->player;
     u8 *motion = ((Camera *)camera_transform)[player].motion;
@@ -3328,7 +3332,7 @@ void camera_scripted_set(s32 player, vu0_q *position, vu0_q *facing, s32 mode, s
         sub->unk_48 = 0;
         *(vu0_q *)&obj->position = *(vu0_q *)oldpos;
         *(vu0_q *)&obj->from = *(vu0_q *)oldrot;
-        copy_003EB438((u8 *)data + 0x110, &((struct GameCamera *)camera_transform)[player].hero_pos);
+        copy_003EB438(&data->unk_110, &((struct GameCamera *)camera_transform)[player].hero_pos);
         position_to_spherical((u8 *)data+0xFC, (vu0_q *)oldpos, hero_pos_003EB438(&((struct GameCamera *)camera_transform)[player]));
 set_value:
         sub->unk_04 = value;

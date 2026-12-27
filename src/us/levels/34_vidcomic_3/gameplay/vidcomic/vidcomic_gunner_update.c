@@ -6,6 +6,7 @@
 #include "structs/hero.h"
 #include "vu0.h"
 #include "structs/moby.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L34_0034EA20 */
 
@@ -57,7 +58,7 @@ extern void walker_step_facing_point(void *, void *);
 extern void moby_play_sound_us(s32, s32, void *);
 extern void moby_point_position_us(void *, s32, void *);
 extern s32 colour_lerp_us(s32, s32, f32);
-extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 rand_below_us(s32);
 extern s32 rand_int_us(s32, s32);
 extern f32 rand_range_us(f32, f32);
@@ -81,7 +82,7 @@ void vidcomic_gunner_update_us(struct Moby *a0) {
     s32 c;
     s32 c2;
     s32 i;
-    u8 *e;
+    struct Particle *e;
     vu0_v4 tmp;
     vu0_v4 v;
     vu0_v4 w;
@@ -205,21 +206,21 @@ void vidcomic_gunner_update_us(struct Moby *a0) {
         c = colour_lerp_us(0x95227E, 0xFF45DA, (f32)a / 127.0f) | (a << 24);
         e = particle_spawn_spinning_sprite(&v, &D_L34_001D66B0_0034EA20, 2, 1, c, c, 315000.0f, 315000.0f, 0.0f, 0);
         if (e != 0) {
-            e[2] = *D_L34_0021F36C[0];
-            e[3] = rand_below_us(2) ? 0x44 : 0x48;
+            e->texture = *D_L34_0021F36C[0];
+            e->blend = rand_below_us(2) ? 0x44 : 0x48;
         }
         v = tmp;
         v.x += a0->matrix[0].x * 0.2f;
         vec_scale_us(&w, &a0->matrix[0], 0.0500000045f);
         e = particle_spawn_spinning_sprite(&v, &w, 0xE, 1, 0x7F00B4FF, 0xB4FF, 147000.0f, 42000.0f, -5.0f, 0);
         if (e != 0) {
-            e[2] = *D_L34_0021F2A8[0];
-            e[3] = rand_below_us(2) ? 0x44 : 0x48;
+            e->texture = *D_L34_0021F2A8[0];
+            e->blend = rand_below_us(2) ? 0x44 : 0x48;
         }
         e = particle_spawn_spinning_sprite(&v, &w, 7, 1, 0x50007EFF, 0x7EFF, 63000.004f, 21000.0f, 0.0f, 0);
         if (e != 0) {
-            e[2] = *D_L34_0021F404[0];
-            e[3] = 0x48;
+            e->texture = *D_L34_0021F404[0];
+            e->blend = 0x48;
         }
         for (i = 0; i < 2; i++) {
             c = rand_below_us(4) ? 0x504A5053 : 0x40111111;
@@ -228,8 +229,8 @@ void vidcomic_gunner_update_us(struct Moby *a0) {
             s = rand_int_us(0x19, 0x23);
             e = particle_spawn_spinning_sprite(&v, &w, s, 1, c, c2, 105000.0f, 262500.0f, rand_range_us(-5.0f, -10.0f), 0);
             if (e != 0) {
-                e[2] = *vidcomic_particle_type_textures_l34_us[4];
-                e[3] = rand_below_us(2) ? 0x44 : 0x48;
+                e->texture = *vidcomic_particle_type_textures_l34_us[4];
+                e->blend = rand_below_us(2) ? 0x44 : 0x48;
             }
         }
         if (timer_tick_us(&p->unk_250)) {

@@ -5,18 +5,11 @@
 #include "structs/multiplayer_menu_records.h"
 #include "structs/globals_network.h"
 #include "structs/hero.h"
+#include "structs/mp_widgets.h"
 
 extern struct MpLobbyContext *mp_lobby_context_us;
 
 /* localdecomp:start func_L39_006ACC88 */
-typedef struct {
-    u8 pad0[0xD8];
-    void (*unk_D8)(void *, f32, f32);
-} LicenseWidgetMethods;
-typedef struct {
-    u8 pad0[0x60];
-    LicenseWidgetMethods *vt;
-} LicenseWidget;
 extern s32 mp_menu_input(void *, s32);
 extern s32 level_sound_play_now(s32, s32, s32);
 extern void mp_license_clear_account(void *);
@@ -30,7 +23,7 @@ extern f32 D_001DD4EC_sda;
 /* Scroll the agreement, record acceptance and continue to announcements, or decline and end the
    session. Return 1 for a handled event, 0 otherwise. */
 s32 mp_license_input_us(struct MpMainMenuInputItem *self, s32 msg) {
-    LicenseWidget *obj;
+    struct MpWidget *obj;
     f32 lim;
 
     if (mp_menu_input(self, msg) != 0) {
@@ -54,7 +47,7 @@ s32 mp_license_input_us(struct MpMainMenuInputItem *self, s32 msg) {
             self->unk_2A8 = 0.0f;
         }
         obj = self->widget;
-        obj->vt->unk_D8(obj, 0.0f, self->unk_2A8);
+        obj->vtable->set_text_offset(obj, 0.0f, self->unk_2A8);
         return 1;
     } else if (msg == 2 || msg == 15) {
         if (self->unk_2A8 < -50.0f) {
@@ -66,7 +59,7 @@ s32 mp_license_input_us(struct MpMainMenuInputItem *self, s32 msg) {
                 self->unk_2A8 = lim;
             }
             obj = self->widget;
-            obj->vt->unk_D8(obj, 0.0f, self->unk_2A8);
+            obj->vtable->set_text_offset(obj, 0.0f, self->unk_2A8);
         }
         return 1;
     } else {

@@ -6,6 +6,7 @@
 #include "pvars/shared_gameplay.h"
 #include "structs/moby.h"
 #include "structs/shared_gameplay_records.h"
+#include "structs/enemy.h"
 
 /* declared by functions of L40_00424920.c, which this file was cut from */
 extern u8 *moby_guber_event_find(s32, s32, s32);
@@ -80,7 +81,7 @@ extern u8 *moby_array;
 extern void guber_event_read(void *, void *, s32);
 extern s32 guber_moby_by_uid(s32);
 extern void moby_set_state(void *, s32, s32);
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern void vec_scale(void *, void *, f32);
 extern s32 sphere_in_view_mp(void *, s32, f32);
 extern void moby_play_sound_mp(s32, s32, void *);
@@ -105,7 +106,7 @@ void gatling_turret_event(struct Moby *turret, u32 *event) {
     struct ClassL40_004250a0Vars *pvars = turret->pvar;
     struct ClassL40_004250a0NetVars *net_vars = &pvars->unk_220;
     struct Moby *target_moby;
-    struct Moby *x;
+    struct DamageRecord *x;
     u8 *turret_pos;
     struct Moby *part1;
     struct Moby *part2;
@@ -137,7 +138,7 @@ void gatling_turret_event(struct Moby *turret, u32 *event) {
                 pvars->position = target_moby->position;
                 x = moby_damage_record(target_moby);
                 if (x != 0) {
-                    vec_scale(&v, (u8 *)pvars->target_moby + 0xE0, x->position.x * -0.5f);
+                    vec_scale(&v, (u8 *)pvars->target_moby + 0xE0, x->aim_height * -0.5f);
                     vec_add_ab(&pvars->position, &pvars->position, &v);
                 }
                 pvars->position2 = pvars->position;

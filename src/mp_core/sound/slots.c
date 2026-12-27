@@ -89,7 +89,7 @@ void mp_init_sound_slots(void) {
     for (index = 0x33; index >= 0; index--) {
         slot->unk_C0 = 0;
         slot->unk_D0 = 0;
-        slot = (struct MpSoundState2 *)((u8 *)slot + 0x80);
+        slot = (struct MpSoundState2 *)(slot->unk_80);
     }
     sound_initialize(2);
     sound_set_playback_mode(mp_player_settings_00293DB0.outputMode == 0);

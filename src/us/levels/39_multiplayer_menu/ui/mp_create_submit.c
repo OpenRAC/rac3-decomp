@@ -7,6 +7,7 @@
 #include "structs/globals_ui.h"
 #include "structs/hero.h"
 #include "structs/ui_types.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006986E0 */
 typedef struct {
@@ -23,30 +24,16 @@ typedef struct {
 } CreateListing;
 
 
-typedef struct CreateWidget CreateWidget;
-typedef struct {
-    u8 pad0[0x64];
-    s32 (*unk_64)(CreateWidget *);
-    u8 pad68[0x8C - 0x68];
-    s32 (*unk_8C)(CreateWidget *);
-    u8 pad90[0xAC - 0x90];
-    s32 (*unk_AC)(CreateWidget *);
-} CreateWidgetMethods;
-struct CreateWidget {
-    u8 pad[0x60];
-    CreateWidgetMethods *vt;
-};
-
 typedef struct {
     u8 pad0[0x114];
-    CreateWidget *unk_114;
+    struct MpWidget *unk_114;
     u8 pad118[4];
-    CreateWidget *unk_11C;
-    CreateWidget *unk_120;
-    CreateWidget *unk_124;
-    CreateWidget *unk_128;
+    struct MpWidget *unk_11C;
+    struct MpWidget *unk_120;
+    struct MpWidget *unk_124;
+    struct MpWidget *unk_128;
     u8 pad12C[4];
-    CreateWidget *unk_130;
+    struct MpWidget *unk_130;
     u8 *unk_134;
     u8 pad138[0x2A8 - 0x138];
     u32 unk_2A8;
@@ -163,9 +150,9 @@ s32 mp_create_submit_us(CreateScreen *p) {
     info.name[0] = 0;
     info.team[0] = 0;
     mp_game_settings_create(&obj);
-    sel = p->unk_11C->vt->unk_AC(p->unk_11C);
-    players = p->unk_114->vt->unk_8C(p->unk_114) + 1;
-    count = p->unk_128->vt->unk_AC(p->unk_128);
+    sel = p->unk_11C->vtable->get_value(p->unk_11C);
+    players = p->unk_114->vtable->get_cursor(p->unk_114) + 1;
+    count = p->unk_128->vtable->get_value(p->unk_128);
     limit = mp_lobby_context_us->account->location;
     list = (s32 *)mp_lobby_context_us->channels;
     first = *list;
@@ -210,8 +197,8 @@ s32 mp_create_submit_us(CreateScreen *p) {
         }
     }
     mp_network_state_us.game_flag = 0;
-    info.unk_184 = p->unk_120->vt->unk_AC(p->unk_120);
-    info.unk_188 = p->unk_124->vt->unk_AC(p->unk_124);
+    info.unk_184 = p->unk_120->vtable->get_value(p->unk_120);
+    info.unk_188 = p->unk_124->vtable->get_value(p->unk_124);
     if (mode == 2) {
         mp_sprintf_us(info.name, mp_string_pair_format_us, mp_clan_game_name_prefix_us, p->unk_304);
     } else {
@@ -225,7 +212,7 @@ s32 mp_create_submit_us(CreateScreen *p) {
     }
     mp_sprintf_us(info.score, mp_hex8_format_us, limit);
     mp_sprintf_us(info.extra, D_L39_002483B8, p->unk_300);
-    if (p->unk_130->vt->unk_64(p->unk_130)) {
+    if (p->unk_130->vtable->is_on(p->unk_130)) {
         mp_strcpy_us(info.team, (char *)p->unk_134 + 0x14);
     } else {
         info.team[0] = 0;

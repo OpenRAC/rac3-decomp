@@ -10,7 +10,7 @@
 /* localdecomp:start func_L07_003ACDC0 */
 extern u8 D_L07_001D66B0_003ACDC0[] __attribute__((section(".sdata")));
 extern u8 D_L07_001E1EC0_003ACDC0[];
-extern s32 damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern s32 enemy_take_hit_us(void *, void *, s32, s32, s32);
 extern void arena_record_damage(s32, f32, f32);
 extern void crate_debris_spawn_us(void *, s32, void *, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32);
@@ -33,7 +33,7 @@ void arena_hover_enemy_set_state_us(s32, s32);
    controller. */
 void arena_hover_enemy_common_us(struct Moby *obj) {
     struct ArenaHoverEnemyL07Vars *p;
-    struct ArenaHoverEnemyHit *t;
+    struct MobyHit *t;
     f32 f;
     f32 g;
     f32 yaw;
@@ -44,7 +44,7 @@ void arena_hover_enemy_common_us(struct Moby *obj) {
         return;
     }
     f = p->health_before;
-    t = (struct ArenaHoverEnemyHit *)damage_queue_get(obj, 0x10000, 0);
+    t = damage_queue_get(obj, 0x10000, 0);
     if (enemy_take_hit_us(obj, &p->reaction, 0, 0, 0) != 0) {
         arena_record_damage(p->controller, f, p->health_before);
     }
@@ -54,15 +54,15 @@ void arena_hover_enemy_common_us(struct Moby *obj) {
         enemy_group_kill(obj);
     } else {
         if (p->health_before <= 0.0f) {
-            if (t != 0 && 0.0f < vec3_dot_us(&t->unk_10, &t->unk_10)) {
-                g = -fast_atan2_us(vec_length_xy_us(&t->unk_10), t->unk_10.z);
+            if (t != 0 && 0.0f < vec3_dot_us(&t->momentum, &t->momentum)) {
+                g = -fast_atan2_us(vec_length_xy_us(&t->momentum), t->momentum.z);
                 lim = 0.34906584f;
                 if (lim < g) {
                     g = lim;
                 } else if (g < 0.0f) {
                     g = 0.0f;
                 }
-                yaw = fast_atan2_us(t->unk_10.x, t->unk_10.y);
+                yaw = fast_atan2_us(t->momentum.x, t->momentum.y);
                 dir_from_angles_us(&p->velocity, 1.0f, yaw, g);
                 arena_hover_enemy_set_state_us((s32)obj, 0xE);
                 return;

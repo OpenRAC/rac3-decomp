@@ -28,24 +28,26 @@ typedef struct {
     u8 rot[1];
 } HeroJointMoby;
 typedef struct {
-    u8 pad0[0x474];
-    s32 unk_474;
-    s32 item_in_hand;
-    u8 pad47C[0x4C4 - 0x47C];
-    s32 unk_4C4;
-    u8 pad4C8[0x640 - 0x4C8];
-    u8 unk_640[0xA40 - 0x640];
-    vu0_q unk_A40;
-    u8 padA50[0xAF0 - 0xA50];
-    vu0_q unk_AF0;
-    u8 padB00[0xF10 - 0xB00];
-    vu0_q unk_F10;
-    u8 padF20[0x18F0 - 0xF20];
-    vu0_q unk_18F0;
-    u8 pad1900[0x1A1F - 0x1900];
-    u8 unk_1A1F;
-    u8 pad1A20[0x2524 - 0x1A20];
-    HeroJointMoby *sub;
+    /* 0x00 */ u8 pad0[0x474];
+    /* 0x474 */ s32 unk_474;
+    /* 0x478 */ s32 item_in_hand;
+    /* 0x47C */ u8 pad47C[0x4C4 - 0x47C];
+    /* 0x4C4 */ s32 unk_4C4;
+    /* 0x4C8 */ u8 pad4C8[0x640 - 0x4C8];
+    /* 0x640 */ u8 unk_640[0xC0];
+    /* 0x700 */ vu0_v4 unk_700;
+    /* 0x710 */ u8 unk_710[0x330];
+    /* 0xA40 */ vu0_q unk_A40;
+    /* 0xA50 */ u8 padA50[0xAF0 - 0xA50];
+    /* 0xAF0 */ vu0_q unk_AF0;
+    /* 0xB00 */ u8 padB00[0xF10 - 0xB00];
+    /* 0xF10 */ vu0_q unk_F10;
+    /* 0xF20 */ u8 padF20[0x18F0 - 0xF20];
+    /* 0x18F0 */ vu0_q unk_18F0;
+    /* 0x1900 */ u8 pad1900[0x1A1F - 0x1900];
+    /* 0x1A1F */ u8 unk_1A1F;
+    /* 0x1A20 */ u8 pad1A20[0x2524 - 0x1A20];
+    /* 0x2524 */ HeroJointMoby *sub;
 } HeroJointsOwner;
 extern struct MpWeaponTable mp_weapon_table[];
 __asm__(".extern D_001DA928_sda, 4");
@@ -125,7 +127,7 @@ static __inline__ s32 isSpecial_0062B838(s32 item) {
  * Builds the hero moby's joint matrices in world space and keeps three of them (the joints depend
  * on the item held); for items 6 and 12 it also keeps a fourth.
  */
-void hero_update_joints_mp(HeroJointsOwner *ratchet, HeroJointMoby *moby) {
+void hero_update_joints_mp(HeroJointsOwner *ratchet, struct Moby *moby) {
     s32 item;
     vu0_q saved_bones[3];
     if (moby == 0) {
@@ -149,12 +151,12 @@ void hero_update_joints_mp(HeroJointsOwner *ratchet, HeroJointMoby *moby) {
     }
     if (D_L39_00246040[1] == -1) {
         s32 joint = 0x1D;
-        u8 *chain = moby->cls->jl->joints[joint];
+        u8 *chain = ((HeroJointList *)moby->pclass->points)->joints[joint];
         (&hero_joint_matrix_numbers_mp)[3] = chain[chain[0] + 4];
         D_L39_00246040[1] = joint;
     }
     if (hero_joint_matrix_numbers_mp == 0) {
-        u8 **chains = moby->cls->jl->joints;
+        u8 **chains = ((HeroJointList *)moby->pclass->points)->joints;
         s32 joint;
         for (joint = 0; joint < 3; joint++) {
             u8 *chain = chains[D_001DA928_sda[joint]];
@@ -178,9 +180,9 @@ void hero_update_joints_mp(HeroJointsOwner *ratchet, HeroJointMoby *moby) {
     {
     u8 world_matrix[0x40] __attribute__((aligned(16)));
     s32 i;
-    mat4_from_mat3(world_matrix, moby->rot);
-    ((HeroUpdateJointsMpWorldMatrix *)world_matrix)->pos = moby->pos;
-    anim_joint_poses_to_matrices(moby->cls->jointCount, world_matrix, moby->scale * 0.0009765625f);
+    mat4_from_mat3(world_matrix, &moby->matrix[0]);
+    ((HeroUpdateJointsMpWorldMatrix *)world_matrix)->pos = *(vu0_q *)&moby->position;
+    anim_joint_poses_to_matrices(moby->pclass->joint_count, world_matrix, moby->scale * 0.0009765625f);
     for (i = 0; i < 3; i++) {
         if ((&hero_joint_matrix_numbers_mp)[i] == 0) {
             ratchet->unk_18F0 = ((HeroUpdateJointsMpUnk640Entry *)ratchet->unk_640)[i].unk_30;
@@ -191,7 +193,7 @@ void hero_update_joints_mp(HeroJointsOwner *ratchet, HeroJointMoby *moby) {
     {
         if (isSpecial_0062B838(teamId_0062B838(ratchet))) {
             ratchet->unk_18F0 = *(vu0_q *)&ratchet->unk_640[240];
-            copy_qwords((u8 *)ratchet + 0x700, (u8 *)0x70000000 + ((&hero_joint_matrix_numbers_mp)[3] << 6), 0x40);
+            copy_qwords(&ratchet->unk_700, (u8 *)0x70000000 + ((&hero_joint_matrix_numbers_mp)[3] << 6), 0x40);
         } else {
             qzero(&ratchet->unk_18F0);
         }

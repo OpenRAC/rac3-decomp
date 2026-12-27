@@ -12,10 +12,6 @@
 
 extern void level_frame_count_update(void);
 
-typedef struct {
-    /* 0x00 */ u8 pad[0x20];
-    /* 0x20 */ u8 unk_20;
-} LevelFrameCountHudHealthItemFlags;
 extern u8 *D_001D52FC_003E55B8;
 extern s32 D_U_001D9608_003E55B8;
 extern s32 D_001D4C38_gp_003E55B8;

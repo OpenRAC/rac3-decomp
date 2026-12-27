@@ -4,6 +4,7 @@
 #include "names/us/levels/shared.h"
 #include "pvars/shared_gameplay.h"
 #include "structs/shared_gameplay_records.h"
+#include "structs/enemy.h"
 
 #include "vu0.h"
 extern f32 vec_distance_xy_us(void *a, void *b);
@@ -71,7 +72,7 @@ extern f32 dist2_xy(void *, void *);
 extern s32 walker_step_facing_point(u8 *, void *);
 extern f32 angle_spring(void *, f32, void *, f32, f32, f32, s32);
 extern s32 anim_frame_reached_us(u8 *, f32);
-extern u8 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern void vec_set_length_us(void *, void *, f32);
 extern void bolt_spawn_mp(u8 *, void *, void *, s32, s32, f32, f32, f32);
 extern void ranger_state_age_tick(void *);
@@ -185,9 +186,9 @@ void ranger_net_update_us(struct Moby *m) {
                 moby_point_position_us(v->torso, ranger_muzzle_point_us, &A);
                 B = v->target_pos;
                 if (v->moby != 0) {
-                    struct RangerNetRecord *r = (struct RangerNetRecord *)moby_damage_record_us((void *)v->moby);
+                    struct DamageRecord *r = moby_damage_record_us((void *)v->moby);
                     if (r != 0) {
-                        vec_set_length_us(&C, ranger_aim_offset_axis_us, r->unk_10);
+                        vec_set_length_us(&C, ranger_aim_offset_axis_us, r->aim_height);
                         vec_add_ab(&B, &B, &C);
                     }
                 }
@@ -227,15 +228,15 @@ void ranger_net_update_us(struct Moby *m) {
         break;
     case 3:
         {
-            struct RangerNetTorso *t = v->torso;
-            if ((t->unk_60 & 2) != 0) {
-                if (t->unk_43 == 4) {
+            struct Moby *t = v->torso;
+            if ((t->anim_flags & 2) != 0) {
+                if (t->cur_seq == 4) {
                     if (v->in_sight == 1) {
                         moby_anim_blend_us(t, 5, 0, 10);
                     } else {
                         moby_anim_blend_us(t, 0, 0, 10);
                     }
-                } else if (t->unk_43 == 5) {
+                } else if (t->cur_seq == 5) {
                     moby_set_state(m, 2, -1);
                 }
             }

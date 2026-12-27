@@ -12,6 +12,7 @@
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
+#include "structs/enemy.h"
 extern s32 ammo_get(s32);
 #include "vu0.h"
 #include "structs/moby.h"
@@ -58,17 +59,17 @@ void disc_blade_update_us(struct Moby *moby) {
     extern void moby_anim_blend_us(void *, s32, s32, s32);
     extern s32 ammo_use(s32, s32);
     extern void hero_fire_anim_us(s32);
-    extern f32 *moby_damage_record_us(void *);
+    extern struct DamageRecord *moby_damage_record_us(void *);
     extern void vec_rotate_axis_us(void *, void *, void *, f32);
     extern s32 moby_play_sound_us(s32, s32, void *);
     extern void *blade_disc_spawn(void *, void *, void *, s32, void *, s32, s32, f32);
     vu0_v4 A, B, C;
     DiscGunVars *vars = moby->pvar;
-    struct DiscBladeTarget *target;
+    struct Moby *target;
     u8 *camera;
     s32 k, lowk, mask;
     f32 reach, d, ang;
-    f32 *r;
+    struct DamageRecord *r;
     u8 st;
 
     if (moby->state == 0) {
@@ -147,8 +148,8 @@ void disc_blade_update_us(struct Moby *moby) {
     hero_fire_anim_us(-1);
         if (target) {
         r = moby_damage_record_us(target);
-        if (((st = target->unk_20) != 0xFE && st != 0xFD) || (r && *r >= 0.0f) || target->unk_31 != 0 || hero_us.gun_points_up == 0) {
-            vec_sub_ab(&B, &target->unk_10, &A);
+        if (((st = target->state) != 0xFE && st != 0xFD) || (r && r->health >= 0.0f) || target->in_view != 0 || hero_us.gun_points_up == 0) {
+            vec_sub_ab(&B, &target->position, &A);
         }
     }
     lowk = k < 4;

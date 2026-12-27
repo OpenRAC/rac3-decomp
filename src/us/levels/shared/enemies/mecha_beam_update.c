@@ -8,6 +8,8 @@
 #include "structs/shared_enemies_records.h"
 #include "structs/enemies_types.h"
 #include "structs/globals_gameplay.h"
+#include "structs/particle.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L01_003A81F0 */
 extern u8 zero_vector_us_l01[] __attribute__((section(".sdata")));
@@ -58,7 +60,7 @@ void mecha_beam_update_us(struct Moby *obj)
     extern void approach_float_us(f32 *, f32, f32);
     extern void rand_direction_us(void *, f32, f32);
     extern f32 rand_range_signed_us(f32, f32);
-    extern u8 *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     extern void draw_callback_add(void (*)(u8 *), struct Moby *);
     extern void mecha_beam_draw(u8 *);
     vu0_v4 pos;
@@ -67,7 +69,7 @@ void mecha_beam_update_us(struct Moby *obj)
     vu0_v4 scratch;
     MechaBeamDamageInfo hit;
     struct MechaBeamVars *p;
-    u8 *o;
+    struct DamageRecord *o;
     struct Moby *hero;
     s32 limit;
     s32 flags;
@@ -77,7 +79,7 @@ void mecha_beam_update_us(struct Moby *obj)
     s32 c1, c2;
     f32 w;
     f32 alpha;
-    u8 *eff;
+    struct Particle *eff;
     struct CollResult *e;
 
     obj->state_time = obj->state_time + 1;
@@ -110,14 +112,14 @@ void mecha_beam_update_us(struct Moby *obj)
         if (refractor_clip_segment(&p->unk_20, &pos, &dir, &scratch) != 0) {
             pos = dir;
             refractor_set_incoming_beam(obj, 0, 1, &p->unk_20, &dir, 0x2F2020FF);
-            o = (u8 *)moby_damage_record_us((u8 *)obj->parent);
-            refractor_power_beam_us(obj, (f32)o[0x16]);
+            o = moby_damage_record_us((u8 *)obj->parent);
+            refractor_power_beam_us(obj, (f32)o->unk_16);
         } else {
             refractor_set_incoming_beam(obj, 0, 0, zero_vector_us_l01, zero_vector_us_l01, 0x2F2020FF);
         }
         flags = 1;
-        o = (u8 *)moby_damage_record_us(obj->parent);
-        if (o != 0 && o[0x2F] != 0) {
+        o = moby_damage_record_us(obj->parent);
+        if (o != 0 && o->infected != 0) {
             flags = 0x10000;
         }
         damage_info_fill(&hit, obj, flags, p->damage, p);
@@ -132,8 +134,8 @@ void mecha_beam_update_us(struct Moby *obj)
             got = trace_003A9978(&p->unk_20, &p->pos, 0x12, (u8 *)obj->parent, 0);
         }
         if ((u8 *)obj->parent != 0) {
-            o = (u8 *)moby_damage_record_us((u8 *)obj->parent);
-            if (o != 0 && o[0x2F] == 0) {
+            o = moby_damage_record_us((u8 *)obj->parent);
+            if (o != 0 && o->infected == 0) {
                 damage_info_fill(&hit, obj, 0x10000, p->damage * 0.25f, p);
                 hit.oclass = (u16)obj->oclass;
                 trace_003A9978(&p->unk_20, &p->pos, 0x10, (u8 *)obj->parent, &hit);
@@ -171,12 +173,12 @@ void mecha_beam_update_us(struct Moby *obj)
         r = (s32)rand_range_signed_us(2.0f, 5.0f);
         eff = particle_spawn_sprite_us(&pos, &dir, 10, c1, r, 0x7F, 0x7F, rand_range_us(0.6f, 1.0f) * 210000.0f, 2100.0f, 0.004055556f, 6);
         if (eff != 0) {
-            eff[2] = *particle_type_textures_us[0xD4 / 4];
+            eff->texture = *particle_type_textures_us[0xD4 / 4];
         }
         r = (s32)rand_range_signed_us(2.0f, 5.0f);
         eff = particle_spawn_sprite_us(&pos, &dir, 10, c2, r, 0x30, 0x30, rand_range_us(0.6f, 1.0f) * 210000.0f * 3.0f, 4200.0f, 0.004055556f, 0);
         if (eff != 0) {
-            eff[2] = *particle_type_textures_us[0xD4 / 4];
+            eff->texture = *particle_type_textures_us[0xD4 / 4];
         }
     }
     draw_callback_add(mecha_beam_draw, obj);

@@ -9,6 +9,7 @@
 #include "structs/shared_gameplay_records.h"
 #include "vu0.h"
 #include "structs/gameplay_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L05_003BD448 */
 
@@ -78,7 +79,7 @@ extern s32 ball_damage(void *, s32, void *, void *, f32);
 extern void zap_impact_smoke();
 extern s32 timer_tick(void *);
 extern void moby_remove(void *);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void draw_callback_add(void *, void *);
 extern void zap_draw();
 
@@ -101,7 +102,7 @@ void zap_update(struct Moby *zap) {
     struct ZapVars *pvars = zap->pvar;
     f32 angle;
     s32 i;
-    u8 *particle;
+    struct Particle *particle;
     struct ZapTbl *tbl;
 
     moby_point_position(zap->parent, pvars->joint, &joint_pos);
@@ -189,11 +190,11 @@ void zap_update(struct Moby *zap) {
             }
             particle = particle_spawn_flame(&zap->position, triple_beam_aim_offset_from, 2, col, 2, 127, 16, size, size, 0.0f, 0);
             if (particle) {
-                particle[2] = *(u8 *)tbl->unk_64;
+                particle->texture = *(u8 *)tbl->unk_64;
             }
             particle = particle_spawn_flame(&zap->position, triple_beam_aim_offset_from, 2, col, -1, 127, 16, size, size, 0.0f, 0);
             if (particle) {
-                particle[2] = *(u8 *)tbl->unk_1A0;
+                particle->texture = *(u8 *)tbl->unk_1A0;
             }
         }
         if (pvars->unk_10 >= 6) {
@@ -261,7 +262,7 @@ void zap_draw(struct Moby *zap) {
 
 /* localdecomp:start func_L05_003BDFA8 */
 extern f32 rand_range_signed(f32, f32);
-extern struct ZapImpactSmokeParticle *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+extern struct Particle *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
 extern vu0_v4 hero_gravity_down;
 extern vu0_v4 view_position;
 
@@ -270,8 +271,8 @@ void zap_impact_smoke(vu0_v4 *pos) {
     vu0_v4 d;
     vu0_v4 velocity;
     vu0_v4 spawn_pos;
-    struct ZapImpactSmokeParticle *particle;
-    struct ZapImpactSmokeParticleData *particle_data;
+    struct Particle *particle;
+    SmokeData *particle_data;
     s32 i;
     s32 k;
     f32 size;
@@ -286,14 +287,14 @@ void zap_impact_smoke(vu0_v4 *pos) {
         spawn_pos.z = pos->z + rand_range_signed(0.0f, 0.2f);
         particle = particle_spawn_smoke(&spawn_pos, 0.0f, 1.0f, 1.01f, size, k, &velocity, 0x7F202020, 0);
         if (particle != 0) {
-            particle->unk_0A = 0x4B;
-            particle_data = (u8 *)particle + 0x20;
-            particle->unk_03 = 0x44;
-            particle->unk_09 = 0x44;
-            particle_data->unk_1C = 4.0f;
-            particle_data->unk_04 = 3;
-            particle_data->unk_0A = 0x30;
-            particle_data->unk_0B = particle->unk_0A;
+            particle->timer = 0x4B;
+            particle_data = &particle->data.smoke;
+            particle->blend = 0x44;
+            particle->draw_range = 0x44;
+            particle_data->drift.w = 4.0f;
+            particle_data->state = 3;
+            particle_data->alpha = 0x30;
+            particle_data->fade_frames = particle->timer;
         }
     }
 }

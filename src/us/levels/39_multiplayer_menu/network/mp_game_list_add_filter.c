@@ -12,11 +12,12 @@ typedef struct {
     s32 unk_04;
 } AddFilterState;
 typedef struct {
-    u16 unk_00;
-    u8 pad2[0x26];
-    s32 state;
-    s32 comparison;
-    s32 packed;
+    /* 0x00 */ u16 unk_00;
+    /* 0x02 */ u8 unk_02[0x13];
+    /* 0x15 */ u8 unk_15[0x13];
+    /* 0x28 */ s32 state;
+    /* 0x2C */ s32 comparison;
+    /* 0x30 */ s32 packed;
 } AddFilterRequest;
 __asm__(".extern D_L39_0024D860, 16");
 extern void *mp_lobby_context_us;
@@ -42,7 +43,7 @@ s32 mp_game_list_add_filter_us(AddFilterState *filters, s32 state, s32 compariso
 
     g = mp_lobby_context_us;
     loc.unk_00 = mp_browser_message_id_us[0];
-    mp_strcpy_us((u8 *)&loc + 0x15, g->unk_50);
+    mp_strcpy_us(loc.unk_15, g->unk_50);
     loc.state = state;
     loc.comparison = comparison;
     loc.packed = packed;

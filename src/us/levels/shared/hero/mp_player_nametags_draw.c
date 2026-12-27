@@ -248,8 +248,8 @@ void mp_player_nametags_draw_us(void *a0) {
                                 vis = 0;
                                 if (hit != 0) {
                                     struct MpHero *t = ((struct HeroCountWeaponKillMpPlayerObjects *)mp_player_objects_us[i])->unk_2528;
-                                    if (t != 0 && t->unk_2D0 != 0) {
-                                        vis = hit == t->unk_2D0;
+                                    if (t != 0 && t->ground_frames != 0) {
+                                        vis = hit == t->ground_frames;
                                     }
                                 }
                             }

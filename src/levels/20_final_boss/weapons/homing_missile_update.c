@@ -12,6 +12,7 @@
 #include "structs/aquatos_records.h"
 #include "structs/sound.h"
 #include "structs/weapons_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L20_003F1A78 */
 #include "vu0.h"
@@ -27,12 +28,12 @@ extern void tyhrranoid_missile_trail_draw(void *);
 
 extern void sound_stop(s32);
 extern s32 moby_play_sound(s32, s32, void *);
-extern s32 explosion_spawn(void *, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32,
+extern struct Moby *explosion_spawn(void *, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32,
                               s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void moby_point_position(void *, s32, void *);
 extern s32 rand_below(s32);
 extern f32 rand_range(f32, f32);
-extern u8 *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern s32 rand_int(s32, s32);
 extern void vec_set_length(void *, void *, f32);
 extern void math_lerp_vec4(void *, void *, void *, f32);
@@ -85,7 +86,7 @@ void homing_missile_update(struct Moby *moby) {
     struct SoundSlot *sound_slot;
     u8 *target;
     struct Moby *held_gadget;
-    u8 *ember;
+    struct Particle *ember;
     s32 n;
     s32 i;
     s32 hit;
@@ -114,8 +115,8 @@ void homing_missile_update(struct Moby *moby) {
     ember = particle_spawn_ember(joint_pos, &final_boss_zero_vector, 0x11, 0x60, 0x101010, n,
                            252000.02f, rand_range(500.0f, 1500.0f), 1.0f, 0.0f, 0.0f);
     if (ember != 0) {
-        ember[2] = *ember_texture_list_final_boss;
-        ember[3] = 0x44;
+        ember->texture = *ember_texture_list_final_boss;
+        ember->blend = 0x44;
     }
     if (moby->state_time >= 0x3D) {
         target = pvars->target;
@@ -264,7 +265,7 @@ __asm__(".extern D_L20_001DF404, 4");
 void energy_orb_update(struct Moby *moby) {
     extern s32 rand_below(s32);
     extern f32 rand_range(f32, f32);
-    extern u8 *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+    extern struct Particle *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
     extern s32 moby_play_sound(s32, s32, void *);
     extern s32 coll_line(void *, void *, s32, s32, s32);
     extern void moby_set_state(void *, s32, s32);
@@ -289,7 +290,7 @@ void energy_orb_update(struct Moby *moby) {
     EnergyOrbVars *pvars = moby->pvar;
     vu0_v4 old, delta;
     vu0_v4 *position = &moby->position;
-    u8 *ember;
+    struct Particle *ember;
     s32 random;
     f32 ember_size;
     s32 i;
@@ -300,8 +301,8 @@ void energy_orb_update(struct Moby *moby) {
         672000.0f, ember_size, 1.0f, 0.0f, 0.0f);
     if (ember) {
         u8 color = ember_texture_list_final_boss[0];
-        ember[3] = 0x44;
-        ember[2] = color;
+        ember->blend = 0x44;
+        ember->texture = color;
     }
     if (pvars->id == -1 || (sound_slot = (struct SoundSlot *)(sound_slots_base + (pvars->id << 7)))->owner != moby || !sound_slot->state) {
         pvars->id = moby_play_sound(0, 4, moby);
@@ -416,22 +417,22 @@ extern void moby_set_state(void *, s32, s32);
 /* Spawns an energy orb (class 0x1D8D) at position a1 with velocity a2, gravity x and damage
    radius y, following parent a0. Returns the moby, or 0 if none was free. */
 EnergyOrbSpawnMoby *energy_orb_spawn(u8 *parent, vu0_q *position, vu0_q *velocity, f32 gravity, f32 radius) {
-    EnergyOrbSpawnMoby *orb = (EnergyOrbSpawnMoby *)moby_spawn(0x1D8D, 0xD90);
+    struct Moby *orb = moby_spawn(0x1D8D, 0xD90);
     EnergyOrbSpawnVars *pvars;
     if (orb != 0) {
         moby_follow_parent(orb, parent);
-        orb->position = *position;
-        vec_random_direction_length(orb->rotation, -3.1415927f, 3.1415927f);
-        mat3_from_euler_vu0(orb->matrix, orb->rotation);
+        *(vu0_q *)&orb->position = *position;
+        vec_random_direction_length(&orb->rotation, -3.1415927f, 3.1415927f);
+        mat3_from_euler_vu0(&orb->matrix[0], &orb->rotation);
         orb->collision = 0;
         orb->mode_flags = (orb->mode_flags | 0x41) & ~0x1000;
         moby_sounds_stop(orb, 1);
         orb->mode_flags |= 0x100;
-        pvars = orb->pvars;
+        pvars = orb->pvar;
         pvars->unk_00 = *velocity;
         pvars->gravity = gravity;
         pvars->radius = radius;
-        orb->scale = *(f32 *)&((struct Moby *)orb->pclass)->pclass * 0.6f;
+        orb->scale = orb->pclass->scale * 0.6f;
         moby_set_colour_packed(orb, 0x800000C0);
         moby_set_state(orb, 0, -1);
     }

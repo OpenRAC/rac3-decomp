@@ -12,6 +12,7 @@
 #include "vu0.h"
 #include "structs/globals_gameplay.h"
 #include "structs/globals_network.h"
+#include "structs/guber.h"
 
 
 typedef struct {
@@ -663,7 +664,7 @@ typedef struct {
  */
 s32 ball_bot_update_prelude(void *unit, struct Moby *moby) {
     struct BallBotVars *pvars = moby->pvar;
-    struct Moby *hit;
+    struct MobyHit *hit;
     GuberUnitUidOfMobyAttacker *attacker;
     s32 take_damage;
     if (moby->state == 0) {
@@ -679,11 +680,11 @@ s32 ball_bot_update_prelude(void *unit, struct Moby *moby) {
         }
     }
     take_damage = 1;
-    hit = (struct Moby *)damage_queue_get(moby, 0x10000, 1);
-    if (hit != 0 && *(s32 *)&hit->state != 0) {
-        attacker = moby_owner_guber(*(void **)&hit->state);
+    hit = damage_queue_get(moby, 0x10000, 1);
+    if (hit != 0 && hit->attacker != 0) {
+        attacker = moby_owner_guber(hit->attacker);
         if (attacker != 0) {
-            if ((*(s32 (**)(void *, s32))(attacker->unk_14 + 0x1C))(attacker, pvars->team_code) != 0) {
+            if ((((struct GuberVtable *) attacker->unk_14)->same_team)(attacker, pvars->team_code) != 0) {
                 take_damage = 0;
                 moby->hit = 0xFF;
             }

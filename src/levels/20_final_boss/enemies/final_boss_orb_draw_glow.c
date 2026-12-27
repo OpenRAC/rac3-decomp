@@ -16,6 +16,7 @@
 #include "structs/globals_enemies.h"
 #include "structs/stream.h"
 #include "structs/globals_camera.h"
+#include "structs/particle.h"
 
 /* types of `final_boss_orb_draw_glow`, from upstream's L20_003CE2D0.c */
 
@@ -191,16 +192,16 @@ __asm__(".extern D_L20_001DEB7C, 4");
 extern s32 class_sound_play(s32, s32, struct Moby *, s32);
 extern void sound_stop(s32);
 extern void moby_remove(void *);
-extern struct FinalBossOrbRecord2 *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern f32 fast_cos(f32);
 extern void vec3_cross(void *, void *, void *);
 extern f32 rand_angle(void);
 extern s32 timer_tick_short(void *);
 extern void rand_direction(void *, f32, f32);
 extern f32 rand_range_signed(f32, f32);
-extern struct FinalBossOrbRecord2 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 coll_line_damage(void *, void *, void *, s32, s32, s32, s32, f32, f32);
-extern struct FinalBossOrbRecord2 *particle_spawn_ray(void *, void *, s32, f32);
+extern struct Particle *particle_spawn_ray(void *, void *, s32, f32);
 extern void draw_callback_add(void *, void *);
 extern f32 vec_length_xy(void *);
 extern f32 fast_atan2(f32, f32);
@@ -261,7 +262,7 @@ void final_boss_orb_update(struct Moby *moby)
 
     switch (moby->state) {
     case 0: {
-        struct FinalBossOrbRecord2 *p;
+        struct Moby *p;
         vu0_v4 *beam_dir;
         s32 j;
 
@@ -334,7 +335,7 @@ void final_boss_orb_update(struct Moby *moby)
     case 2: {
         s32 k;
         s32 n;
-        struct FinalBossOrbRecord2 *p;
+        struct Particle *p;
 
         draw_callback2_add(final_boss_orb_draw_beam, moby);
         pvars->unk_D4C += 0.200000018f;
@@ -356,14 +357,14 @@ void final_boss_orb_update(struct Moby *moby)
             n = rand_range_signed(2.0f, 3.0f);
             p = particle_spawn_sprite(&pvars->start_pos, &a, 0x11, 0, n, 0x7F, 0x7F, rand_range(0.8f, 1.25f) * 210000.0f, 2100.0f, 0.0f, 6);
             if (p != 0) {
-                p->unk_03 = 0x44;
-                p->unk_02 = *g->unk_D4;
+                p->blend = 0x44;
+                p->texture = *g->unk_D4;
             }
             n = rand_range_signed(2.0f, 3.0f);
             p = particle_spawn_sprite(&pvars->start_pos, &a, 0x11, 0x7C0030, n, 0x30, 0x30, rand_range(0.8f, 1.25f) * 210000.0f * 1.25f, 4200.0f, 0.0f, 0);
             if (p != 0) {
-                p->unk_03 = 0x44;
-                p->unk_02 = *g->unk_D4;
+                p->blend = 0x44;
+                p->texture = *g->unk_D4;
             }
         }
         coll_line_damage(moby, &moby->position, &pvars->start_pos, 1, 0, 1, 0, 45.0f, 1.0f);
@@ -372,7 +373,7 @@ void final_boss_orb_update(struct Moby *moby)
     }
 
     for (i = 0; i < 1; i++) {
-        struct FinalBossOrbRecord2 *p;
+        struct Particle *p;
 
         rand_direction(&a, 0.025f, 0.15f);
         vec_add_ba(&a, &a, &moby->position);
@@ -380,11 +381,11 @@ void final_boss_orb_update(struct Moby *moby)
         vec_set_length(&b, &b, 0.0150000006f);
         p = particle_spawn_ray(&a, &b, 0xC, 3.0f);
         if (p != 0) {
-            p->unk_04 = 0xFFFF2020;
+            p->color = 0xFFFF2020;
         }
     }
     for (i2 = 0; i2 < 1; i2++) {
-        struct FinalBossOrbRecord2 *p;
+        struct Particle *p;
 
         rand_direction(&a, 0.025f, 0.15f);
         vec_add_ba(&a, &a, &moby->position);
@@ -392,7 +393,7 @@ void final_boss_orb_update(struct Moby *moby)
         vec_set_length(&b, &b, 0.0150000006f);
         p = particle_spawn_ray(&a, &b, 0xC, 1.5f);
         if (p != 0) {
-            p->unk_04 = 0x7FFFFFFF;
+            p->color = 0x7FFFFFFF;
         }
     }
 
@@ -480,9 +481,9 @@ extern s32 walker_move_by(struct Moby *, vu0_q *);
 extern s32 walker_turn_towards(struct Moby *, f32);
 extern void walker_set_params(struct Moby *, f32, f32, f32, f32);
 extern s32 walker_follow_path_by_index(struct Moby *, s32);
-extern u8 *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
-extern u8 *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
-extern u8 *particle_spawn_sprite_003D0910(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+extern struct Particle *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_sprite_003D0910(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void moby_sounds_stop(struct Moby *, s32);
 extern void sound_stop_front(s32);
 extern s32 moby_play_sound(s32, s32, struct Moby *);
@@ -799,7 +800,7 @@ void final_boss_update(struct Moby *moby) {
         f = moby_anim_frame_number(moby);
         *(vu0_q *)position = *(vu0_q *)&moby->position;
         if ((f > 115.0f) && (f < 124.0f)) {
-            approach_eased(position + 2, &pvars->unk_5C0, ((f32 *)pvars)[0x176] + 10.0f, 0.032f, 0.036000002f, 0.20000002f);
+            approach_eased(position + 2, &pvars->unk_5C0, ((vu0_v4 *) pvars)[93].z + 10.0f, 0.032f, 0.036000002f, 0.20000002f);
         } else if ((f > 124.0f) && (f < 135.0f)) {
             t5 = raycast_down_height_front((u8 *)&moby->position, 0, 0, 0.5f);
             approach_eased(position + 2, &pvars->unk_5C0, t5, 0.060000002f, 0.060000002f, 0.40000004f);
@@ -854,7 +855,7 @@ void final_boss_update(struct Moby *moby) {
         f = moby_anim_frame_number(moby);
         *(vu0_q *)position = *(vu0_q *)&moby->position;
         if ((f > 115.0f) && (f < 124.0f)) {
-            approach_eased(position + 2, &pvars->unk_5C0, ((f32 *)pvars)[0x176] + 10.0f, 0.032f, 0.036000002f, 0.20000002f);
+            approach_eased(position + 2, &pvars->unk_5C0, ((vu0_v4 *) pvars)[93].z + 10.0f, 0.032f, 0.036000002f, 0.20000002f);
         } else if ((f > 124.0f) && (f < 135.0f)) {
             t5 = raycast_down_height_front((u8 *)&moby->position, 0, 0, 0.5f);
             approach_eased(position + 2, &pvars->unk_5C0, t5, 0.040000003f, 0.060000002f, 0.3f);
@@ -916,7 +917,7 @@ void final_boss_update(struct Moby *moby) {
         f = moby_anim_frame_number(moby);
         *(vu0_q *)position = *(vu0_q *)&moby->position;
         if ((f > 115.0f) && (f < 124.0f)) {
-            approach_eased(position + 2, &pvars->unk_5C0, ((f32 *)pvars)[0x176] + 10.0f, 0.032f, 0.036000002f, 0.20000002f);
+            approach_eased(position + 2, &pvars->unk_5C0, ((vu0_v4 *) pvars)[93].z + 10.0f, 0.032f, 0.036000002f, 0.20000002f);
         } else if ((f > 124.0f) && (f < 135.0f)) {
             t5 = raycast_down_height_front((u8 *)&moby->position, 0, 0, 0.5f);
             approach_eased(position + 2, &pvars->unk_5C0, t5, 0.040000003f, 0.060000002f, 0.3f);

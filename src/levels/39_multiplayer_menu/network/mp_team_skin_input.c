@@ -6,24 +6,12 @@
 #include "structs/globals_network.h"
 #include "structs/globals_ui.h"
 #include "structs/mp_match.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006CBC70 */
-typedef struct TeamSkinWidgetMethods {
-    u8 pad[0x30];
-    void (*getPosition)(void *, f32 *, f32 *);
-    u8 pad2[0x88 - 0x34];
-    void (*setSelection)(void *, s32);
-    s32 (*getSelection)(void *);
-} TeamSkinWidgetMethods;
-typedef struct TeamSkinWidget {
-    /* 0x00 */ u8 pad[4];
-    /* 0x04 */ s32 state;
-    /* 0x08 */ u8 pad2[0x60 - 8];
-    /* 0x60 */ TeamSkinWidgetMethods *methods;
-} TeamSkinWidget;
 typedef struct TeamSkinScreen {
     u8 pad[0x110];
-    TeamSkinWidget *items[2];
+    struct MpWidget *items[2];
     u8 pad2[0x290 - 0x118];
     s32 focus;
     u8 pad3[0x2A8 - 0x294];
@@ -74,7 +62,7 @@ s32 mp_team_skin_input(TeamSkinScreen *screen, s32 event)
     }
     mp_team_skin_flush_updates(screen);
     if (screen->focus == 1) {
-        skin = screen->items[1]->methods->getSelection(screen->items[1]);
+        skin = screen->items[1]->vtable->get_cursor(screen->items[1]);
         if (event == 3 || event == 4) {
             level_sound_play_now(3, 0, 0);
             if (event == 3) {
@@ -98,17 +86,17 @@ s32 mp_team_skin_input(TeamSkinScreen *screen, s32 event)
                     skin = 0;
                 }
             }
-            screen->items[1]->methods->setSelection(screen->items[1], skin);
+            screen->items[1]->vtable->set_cursor(screen->items[1], skin);
             *screen->skinOut = skin;
             mp_team_skin_preview = skin;
             return 1;
         }
     }
     if (screen->teamOut != 0) {
-        *screen->teamOut = screen->items[0]->methods->getSelection(screen->items[0]);
+        *screen->teamOut = screen->items[0]->vtable->get_cursor(screen->items[0]);
     }
     if (screen->skinOut != 0) {
-        *screen->skinOut = screen->items[1]->methods->getSelection(screen->items[1]);
+        *screen->skinOut = screen->items[1]->vtable->get_cursor(screen->items[1]);
     }
     mp_team_skin_preview_006CBC70 = *screen->skinOut;
     /* The preview uses the team number for its color bits. */
@@ -149,7 +137,7 @@ rest:
     if (mp_menu_input(screen, event) != 0) {
         return 1;
     }
-    screen->items[screen->focus]->methods->getPosition(screen->items[screen->focus], &position[0], &position[1]);
+    screen->items[screen->focus]->vtable->get_position(screen->items[screen->focus], &position[0], &position[1]);
     first = -1;
     last = -1;
     for (j = 0; j < 2; j++) {

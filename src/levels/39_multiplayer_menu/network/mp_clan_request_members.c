@@ -1238,7 +1238,7 @@ s32 mp_clan_request_challenges(RequestChallengesState *clan, s32 filter, s32 sta
         clan->challengeStatus = status;
         clan->challengeFilter = filter;
         request.messageId = mp_clan_message_id[0];
-        mp_strcpy((u8 *)&request + 0x15, (void *)sessionKey);
+        mp_strcpy(request.sessionKey, (void *)sessionKey);
         request.clanId = *(s32 *)clan;
         request.limit = clan->challengesCapacity;
         request.status = clan->challengeStatus;

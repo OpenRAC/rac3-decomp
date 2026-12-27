@@ -18,7 +18,7 @@ extern u8 hero_position[];
 extern void phoenix_hinged_cover_init(void *);
 extern int phoenix_hinged_cover_flags_complete();
 extern void moby_set_state(void *, s32, s32);
-extern PhoenixHingedCoverHit *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern void help_show(s32, s32);
 extern s32 point_in_cuboid(void *, s32, s32);
 extern f32 cosine_ease(f32, f32, f32);
@@ -28,7 +28,7 @@ extern f32 cosine_ease(f32, f32, f32);
    open, and closes again when he leaves. */
 void phoenix_hinged_cover_update(struct Moby *moby) {
     PhoenixHingedCoverVars *pvars;
-    PhoenixHingedCoverHit *hit;
+    struct MobyHit *hit;
     phoenix_hinged_cover_init(moby);
     pvars = moby->pvar;
     switch (moby->state) {
@@ -39,8 +39,8 @@ void phoenix_hinged_cover_update(struct Moby *moby) {
             hit = damage_queue_get(moby, 0x30000, 0);
             if (hit != 0) {
                 moby->hit = 0xFF;
-                if (hit->q != 0) {
-                    if (hit->q->oclass == 0x47) {
+                if (hit->attacker != 0) {
+                    if (hit->attacker->oclass == 0x47) {
                         help_show(0xA18, 5);
                     }
                 }

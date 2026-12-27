@@ -172,12 +172,6 @@ struct InfectorVars {
     /* 0x18 */ s32 unk_18;
 };
 
-/* Used by light_beam_draw. */
-struct LightBeamVars {
-    /* 0x00 */ u8 unk_00[0x44];
-    /* 0x44 */ s32 colour_index;
-};
-
 /* Used by light_moby_spawn. */
 struct LightMobyVars {
     /* 0x00 */ vu0_v4 unk_00;
@@ -376,42 +370,6 @@ struct ShieldSoundStopVars {
     /* 0x0C */ s32 sound_slot;
 };
 
-/* Used by small_missile_flight. */
-struct SmallMissileFlightVars {
-    /* 0x00 */ vu0_v4 damage;
-    /* 0x10 */ vu0_v4 trail;
-    /* 0x20 */ u8 unk_20[0x30];
-    /* 0x50 */ struct Moby *target;
-    /* 0x54 */ u8 unk_54[4];
-    /* 0x58 */ f32 wander_a;
-    /* 0x5C */ f32 wander_b;
-    /* 0x60 */ f32 unk_60;
-    /* 0x64 */ f32 phase64;
-    /* 0x68 */ f32 max_speed;
-    /* 0x6C */ s16 light;
-    /* 0x6E */ s16 light_h;
-    /* 0x70 */ f32 accel;
-    /* 0x74 */ f32 hit_damage;
-    /* 0x78 */ u8 rgba_78;
-    /* 0x79 */ u8 rgba_79;
-    /* 0x7A */ u8 rgba_7A;
-    /* 0x7B */ u8 rgba_7B;
-    /* 0x7C */ u8 search;
-    /* 0x7D */ u8 trail_timer;
-    /* 0x7E */ u16 life;
-    /* 0x80 */ u8 weave;
-    /* 0x81 */ u8 unk_81;
-    /* 0x82 */ u8 unk_82[2];
-    /* 0x84 */ f32 weave_phase;
-    /* 0x88 */ f32 weave_rate;
-};
-
-/* Used by soldier_bot_draw_thruster_glows. */
-struct SoldierBotDrawThrusterGlowsVars {
-    /* 0x000 */ u8 unk_00[0x3ec];
-    /* 0x3EC */ s32 moby;
-};
-
 /* Used by spinning_decals_draw_mp. */
 struct SpinningDecalsVars {
     /* 0x00 */ vu0_v4 unk_00;
@@ -422,18 +380,6 @@ struct SpriteJetEmitVars {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ s32 unk_10;
     /* 0x14 */ f32 unk_14;
-};
-
-/* Used by swingshot_cable_draw. */
-struct SwingshotCableVars {
-    /* 0x00 */ u8 unk_00[0x18];
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ f32 unk_1C;
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ void *player;
-    /* 0x28 */ f32 unk_28;
-    /* 0x2C */ s32 unk_2C;
-    /* 0x30 */ u32 unk_30;
 };
 
 #endif

@@ -19,7 +19,7 @@ void particle_fireball_update_us(Particle *particle) {
     extern void func_L01_00461128_004613A8(void *, void *, u32, u32, s32, s32, s32, f32, s32, f32);
     extern f32 vec_distance_us(void *, void *);
     extern u32 colour_lerp_us(u32, u32, f32);
-    extern void fast_subtract_rotations_cf(void *);
+    extern void timer_tick_byte(void *);
     extern void vec_set_length_us(void *, void *, f32);
     Particle *p = particle;
     FireballData *data = &p->data.fireball;
@@ -71,7 +71,7 @@ void particle_fireball_update_us(Particle *particle) {
         } else {
             p->color = colour_lerp_us(data->end_color, data->start_color, (f32)p->timer / (f32)data->total_life);
         }
-        fast_subtract_rotations_cf(spin_pointer);
+        timer_tick_byte(spin_pointer);
         if (timer_tick_short_us(life_pointer)) {
             if (data->flags & 2) {
                 s32 duration = data->total_life * 3;

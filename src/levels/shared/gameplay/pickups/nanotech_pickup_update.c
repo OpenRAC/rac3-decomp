@@ -19,6 +19,8 @@
 #include "structs/globals_gameplay.h"
 #include "structs/globals_network.h"
 #include "structs/weapon.h"
+#include "structs/enemy.h"
+#include "structs/particle.h"
 
 typedef void (*fn_3A2780)(u8 *);
 
@@ -120,7 +122,7 @@ void nanotech_pickup_update(struct Moby *moby) {
     struct LaserRecord *source_init;
     NanotechPickupFlight *flight;
     NanotechOrbParticle *particle;
-    u8 *spark;
+    struct Particle *spark;
     s32 i0, i2b, i3, i4, i5, i6, i7, i8, i9;
     struct LaserRecord *source_follow;
     struct Hero *ratchet;
@@ -202,7 +204,7 @@ void nanotech_pickup_update(struct Moby *moby) {
             for (i3 = 0; i3 < pvars->unk_0A; i3++) {
                 flight = (NanotechPickupFlight *)pvars->ptr[i3];
                 if (flight != 0) {
-                    flight = (NanotechPickupFlight *)((u8 *)flight + 0x20);
+                    flight = (NanotechPickupFlight *)(&flight->unk_20);
                     f = fast_sin(flight->angle);
                     flight->y8 = nanotech_pickup_radius_pulse * f + nanotech_pickup_orbit_radius;
                     flight->angle = angle_add(flight->angle, nanotech_pickup_pulse_speeds[i3]);
@@ -224,7 +226,7 @@ void nanotech_pickup_update(struct Moby *moby) {
             w = (struct HeroShadowHERO0063F0C8 *)&hero.pos;
             if (mirror_mode_enabled[1] != 0) w->unk_15C = 500;
             pvars->boost_ticks = (nanotech_pickup_collect_frames * 5 + 2) / 6;
-            w = (struct HeroShadowHERO0063F0C8 *)((u8 *)w + 0x260);
+            w = (struct HeroShadowHERO0063F0C8 *)(w->unk_260);
             vec_scale(&L.d, w, -nanotech_pickup_target_height);
             vec_add_ba(&L.d, &hero.pos, &L.d);
             vec_scale(&L.a, w, -nanotech_pickup_arc_size);
@@ -408,7 +410,7 @@ void nanotech_pickup_update(struct Moby *moby) {
                         particle_free(particle);
                         pvars->ptr[i9] = 0;
                     } else {
-                        NanotechOrbParticle *trail;
+                        struct Particle *trail;
                         *(vu0_q *)&L.e = *(vu0_q *)&particle->unk_10;
                         f = 1.0f - (f32)flight->flight_ticks2 / (f32)flight->flight_ticks;
                         sp = &particle->s.orb_position_x;
@@ -430,9 +432,9 @@ void nanotech_pickup_update(struct Moby *moby) {
                         L.f.z = rand_range_signed(0.0f, 0.00999999978f) + particle->unk_18;
                         trail = particle_spawn_follow_sparkle(&L.f, 0x11, 0, 0);
                         if (trail != 0) {
-                            if (pvars->unk_47) trail->unk_04 = nanotech_pickup_alt_color;
-                            else trail->unk_04 = nanotech_pickup_color;
-                            trail->unk_0C = nanotech_pickup_glow_size;
+                            if (pvars->unk_47) trail->color = nanotech_pickup_alt_color;
+                            else trail->color = nanotech_pickup_color;
+                            trail->size = nanotech_pickup_glow_size;
                         }
                         vec_add_ba(&L.e, &particle->unk_10, &L.e);
                         vec_scale(&L.e, &L.e, 0.5f);
@@ -441,9 +443,9 @@ void nanotech_pickup_update(struct Moby *moby) {
                         L.f.z = rand_range_signed(0.0f, 0.00999999978f) + L.e.z;
                         trail = particle_spawn_follow_sparkle(&L.f, 0x11, 0, 0);
                         if (trail != 0) {
-                            if (pvars->unk_47) trail->unk_04 = nanotech_pickup_alt_color;
-                            else trail->unk_04 = nanotech_pickup_color;
-                            trail->unk_0C = nanotech_pickup_glow_size;
+                            if (pvars->unk_47) trail->color = nanotech_pickup_alt_color;
+                            else trail->color = nanotech_pickup_color;
+                            trail->size = nanotech_pickup_glow_size;
                         }
                     }
                 }
@@ -479,7 +481,7 @@ extern void mat4_from_mat3(void *, void *);
 extern void matrix_to_angles(void *, void *);
 extern void moby_carry_pose(struct Moby *, s32, void *, void *, void *, void *);
 extern void mat3_from_euler_vu0(void *, void *);
-extern void *damage_queue_get(struct Moby *, s32, s32);
+extern struct MobyHit *damage_queue_get(struct Moby *, s32, s32);
 extern s32 timer_tick(void *);
 extern void qwack_duck_v4_explode(struct Moby *);
 extern void blob_shadow_add(struct Moby *, f32);
@@ -519,7 +521,7 @@ void qwack_duck_v4_update(struct Moby *moby) {
     f32 angle;
     f32 f;
     s32 material;
-    void *hit;
+    struct MobyHit *hit;
 
     if (moby->state != 0 && carry_platform_0039F0F8 != 0) {
         mat4_from_mat3(&L.c, moby->matrix);
@@ -688,10 +690,10 @@ extern struct Hero hero_0039FBD0;
 extern s32 level_current;
 __asm__(".extern D_001D545C_0039FBD0, 16");
 
-extern u8 *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern void moby_set_colour(u8 *, s32, s32, s32);
 extern void duck_list_add(void *);
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern void skill_point_award(s32);
 extern void moby_killed(void *, s32, s32);
 extern void moby_remove(void *);
@@ -703,7 +705,7 @@ extern void moby_update_bounds(void *);
 u8 *qwack_duck_v4_spawn(struct Moby *enemy) {
     struct Moby *duck;
     struct QwackDuckV4Vars *pvars;
-    u8 *damage_record;
+    struct DamageRecord *damage_record;
     f32 matrix[16] __attribute__((aligned(16)));
     f32 f;
 
@@ -754,7 +756,7 @@ u8 *qwack_duck_v4_spawn(struct Moby *enemy) {
         pvars->unk_80 = -1;
         damage_record = moby_damage_record(enemy);
         if (damage_record != 0) {
-            damage_record[0x17] = 0x8F;
+            damage_record->weapon = 0x8F;
         }
         if (level_current == 5 && enemy->oclass == 0x19DB) {
             D_L01_001D67B0_sda_0039FBD0 = qwack_duck_skill_count_0039FBD0 + 1;
@@ -765,8 +767,8 @@ u8 *qwack_duck_v4_spawn(struct Moby *enemy) {
         if ((duck->mode_flags & 0x1000) != 0) {
             moby_killed(enemy, 0, 3);
         }
-        if (damage_record != 0 && damage_record[0xE] == 1) {
-            damage_record[0xE] = 2;
+        if (damage_record != 0 && damage_record->life_state == 1) {
+            damage_record->life_state = 2;
         } else {
             moby_remove(enemy);
         }
@@ -793,17 +795,13 @@ extern f32 fast_sin(f32);
 extern void particle_spawn_fluttering_scrap(void *, void *, s32);
 extern void flutter_burst_spawn(void *, s32, s32, s32, s32, f32, f32);
 extern void flutter_piece_spawn(void *, void *, void *);
-extern u8 *explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
+extern struct Moby *explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                              s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern s32 ball_damage(void *, s32, void *, s32, f32);
 extern void damage_info_fill(void *, void *, s32, f32, void *);
 extern void damage_queue(void *, void *);
 extern void duck_list_remove(void *);
 
-typedef struct {
-    /* 0x00 */ u8 pad_00[0xB8];
-    /* 0xB8 */ s32 parent;
-} NanotechPickupUpdateExplosion;
 
 /* Blows up a Qwack-O-Ray V4 duck: throws particles and debris, spawns an explosion, damages the
    enemies within 3 units and removes the duck. */
@@ -811,7 +809,7 @@ void qwack_duck_v4_explode(struct Moby *duck) {
     vu0_v4 velocity, position;
     struct { vu0_v4 v; u8 pad10[8]; u8 b18, b19; u16 h1a; u8 pad1c[4]; s32 w20; } damage;
     s32 i, j, k, l, victim_count;
-    NanotechPickupUpdateExplosion *explosion;
+    struct Moby *explosion;
     f32 a, b, angle, speed, dir;
     if (duck) moby_play_sound(1, 0, duck);
     for (i = 0; i < 25 - qwack_duck_v4_count; i++) {

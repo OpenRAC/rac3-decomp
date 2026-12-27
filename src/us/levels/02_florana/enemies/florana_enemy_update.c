@@ -5,6 +5,8 @@
 #include "structs/globals_gameplay.h"
 #include "structs/enemies_types.h"
 #include "structs/cuboid.h"
+#include "structs/enemy.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L02_00347610 */
 /*
@@ -177,7 +179,7 @@ __asm__(".extern D_L02_001DCFB0, 4");
 extern f32 florana_enemy_walk_speed_us;
 __asm__(".extern D_L02_001DCFB4, 4");
 
-extern f32 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern s32 rand_below_us(s32);
 extern s32 rand_int_us(s32, s32);
 extern f32 rand_range_us(f32, f32);
@@ -294,15 +296,15 @@ void florana_enemy_update_us(FloranaEnemyMoby *s) {
 
     switch (s->state2) {
     case 0: {
-        FloranaEnemyMoby *m;
-        f32 *hp;
+        struct Moby *m;
+        struct DamageRecord *hp;
         s32 flag;
         if (moby_substate_entered(s) && v->unk_2D6 == 0) {
             v->unk_2D6 = rand_int_us(0, 30);
         }
         flag = 0;
         if (v->unk_A50 == -1 || (m = &moby_array_base_l02_us[v->unk_A50], hp = moby_damage_record_us(m), m == 0) ||
-            m->state == 0xFE || m->state == 0xFD || (hp != 0 && *hp <= 0.0f) ||
+            m->state == 0xFE || m->state == 0xFD || (hp != 0 && hp->health <= 0.0f) ||
             point_in_shape_group(hero_position_us, v->unk_A48)) {
             flag = 1;
         }
@@ -925,11 +927,11 @@ void florana_enemy_update_us(FloranaEnemyMoby *s) {
         break;
     }
     case 17: {
-        FloranaEnemyMoby *m;
+        struct Moby *m;
         f32 t;
         walker_set_params(s, 0.0044444446f, 0.016666668f, 0.0012605157f, 0.104719765f);
         m = v->unk_2E0;
-        t = angle_sub_us(fast_atan2_us(m->pos.x - s->pos.x, m->pos.y - s->pos.y), s->angle) * 0.5f;
+        t = angle_sub_us(fast_atan2_us(m->position.x - s->pos.x, m->position.y - s->pos.y), s->angle) * 0.5f;
         v->unk_958 = v->unk_9D8 = t;
         a = s->unk_D0;
         vec_set_length_us(&a, &a, 5.0f);
@@ -945,11 +947,11 @@ void florana_enemy_update_us(FloranaEnemyMoby *s) {
         break;
     }
     case 18: {
-        FloranaEnemyMoby *m;
+        struct Moby *m;
         f32 t;
         walker_set_params(s, 0.0044444446f, 0.016666668f, 0.0012605157f, 0.104719765f);
         m = v->unk_2E0;
-        t = angle_sub_us(fast_atan2_us(m->pos.x - s->pos.x, m->pos.y - s->pos.y), s->angle) * 0.5f;
+        t = angle_sub_us(fast_atan2_us(m->position.x - s->pos.x, m->position.y - s->pos.y), s->angle) * 0.5f;
         v->unk_958 = v->unk_9D8 = t;
         a = s->unk_D0;
         vec_set_length_us(&a, &a, -5.0f);
@@ -984,9 +986,9 @@ void florana_enemy_update_us(FloranaEnemyMoby *s) {
         break;
     }
     case 15: {
-        FloranaEnemyMoby *m;
+        struct Moby *m;
         m = v->unk_2E0;
-        walker_turn_towards(s, fast_atan2_us(m->pos.x - s->pos.x, m->pos.y - s->pos.y));
+        walker_turn_towards(s, fast_atan2_us(m->position.x - s->pos.x, m->position.y - s->pos.y));
         if (angle_between_us(s->angle, fast_atan2_us(v->unk_2E0->pos.x - s->pos.x, v->unk_2E0->pos.y - s->pos.y)) < 0.61086524f) {
             moby_set_state(s, 0x10, -1);
             if (s->unk_43 != 0x12) {
@@ -996,10 +998,10 @@ void florana_enemy_update_us(FloranaEnemyMoby *s) {
         break;
     }
     case 16: {
-        FloranaEnemyMoby *m;
+        struct Moby *m;
         f32 t;
         m = v->unk_2E0;
-        t = angle_sub_us(fast_atan2_us(m->pos.x - s->pos.x, m->pos.y - s->pos.y), s->angle) * 0.5f;
+        t = angle_sub_us(fast_atan2_us(m->position.x - s->pos.x, m->position.y - s->pos.y), s->angle) * 0.5f;
         v->unk_958 = v->unk_9D8 = t;
         if (s->unk_BC == 0) {
             moby_set_state(s, 0x13, -1);

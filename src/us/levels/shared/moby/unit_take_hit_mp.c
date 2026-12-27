@@ -7,6 +7,7 @@
 #include "structs/shared_collision_records.h"
 #include "structs/shared_moby_records.h"
 #include "vu0.h"
+#include "structs/guber.h"
 
 /* localdecomp:start func_L40_0053CFA0 */
 __asm__(".extern D_L40_002485DC, 4");
@@ -19,7 +20,7 @@ extern u8 *unit_damage_stat_mobys_us;
 extern s32 unit_damage_stat_table_us[][0x9C];
 extern void moby_colour_pulse_update_us(void *, void *);
 extern void enemy_record_ground_material(void *, void *);
-extern struct UnitTakeHitRecord *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern s32 timer_tick_short_us(void *);
 extern void *moby_class_interface(void *);
 extern f32 moby_hit_damage_us(void *, void *);
@@ -49,7 +50,7 @@ s32 unit_take_hit_mp_us(struct Moby *obj, struct UnitTakeHitParams *r, s32 flag)
     struct UnitTakeHitVars *s;
     struct UnitTakeHitHealthBlock *h;
     u8 *t21;
-    struct UnitTakeHitRecord *hit;
+    struct MobyHit *hit;
     f32 dmg;
     f32 base;
     f32 hp;
@@ -85,20 +86,20 @@ s32 unit_take_hit_mp_us(struct Moby *obj, struct UnitTakeHitParams *r, s32 flag)
                 q = q->parent;
             }
             x = (*(u8 *(**)(void *))((u8 *)moby_class_interface(q) + 4))(q);
-            if (x != 0 && (*(s32 (**)(void *, s32))(x->unk_14 + 0x1C))(x, a->team_code) != 0) {
+            if (x != 0 && (((struct GuberVtable *) x->unk_14)->same_team)(x, a->team_code) != 0) {
                 hit = 0;
                 obj->hit = 0xFF;
             }
         }
     }
     if (hit != 0) {
-        base = hit->raw_damage;
+        base = hit->damage;
         if (r->unk_A8 != 0.0f && hit->attacker != 0
-            && obj->oclass == ((struct Moby *)hit->attacker)->oclass) {
-            hit->raw_damage = base * r->unk_A8;
+            && obj->oclass == hit->attacker->oclass) {
+            hit->damage = base * r->unk_A8;
         }
         if (flag != 0) {
-            hit->raw_damage = hit->raw_damage * r->unk_AC;
+            hit->damage = hit->damage * r->unk_AC;
         }
     }
     if (h->unk_1C == 8) {
@@ -141,7 +142,7 @@ s32 unit_take_hit_mp_us(struct Moby *obj, struct UnitTakeHitParams *r, s32 flag)
     } else if ((f32)(s16)h->unk_04 * r->unk_58 <= dmg) {
         lvl = 2;
     } else if (dmg != 0.0f && r->unk_77 == 0 && hit != 0 && hit->attacker != 0
-               && ((struct Moby *)hit->attacker)->oclass == 0x47) {
+               && hit->attacker->oclass == 0x47) {
         lvl = 2;
     } else if (base != 0.0f) {
         lvl = 1;
@@ -163,8 +164,8 @@ s32 unit_take_hit_mp_us(struct Moby *obj, struct UnitTakeHitParams *r, s32 flag)
             return 0;
         }
     }
-    if (hit != 0 && (hit->unk_30 & 1)) {
-        *(vu0_q *)dir = *(vu0_q *)&hit->unk_10;
+    if (hit != 0 && (hit->pushed & 1)) {
+        *(vu0_q *)dir = *(vu0_q *)&hit->momentum;
     } else {
         vec_scale_us(dir, obj->matrix, -1.0f);
         dir[2] = 1.0f;

@@ -4,6 +4,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/moby.h"
 #include "structs/effects_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L09_003CA428 */
 #include "vu0.h"
@@ -13,7 +14,7 @@ extern s32 rand_int_us(s32, s32);
 extern f32 rand_range_us(f32, f32);
 extern void vec_scale_us(void *, void *, f32);
 extern void fire_burst_spawn_us(void *, void *, s32, s32, s32, s32, void *, s32, f32, f32, f32);
-extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void explosion_spawn_us(void *, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32,
     s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern u8 particle_texture_lists_tyhrranosis_us[];
@@ -25,7 +26,7 @@ __asm__(".extern D_L09_00220098, 16");
  * chance of 1 in cnt, and n pairs of random-direction debris particles in two sizes. */
 void explosion_l09_burst_spawn_us(f32 x, u8 *p, s32 n, u8 *a, s32 cnt) {
     u8 loc[0x10];
-    u8 *r;
+    struct Particle *r;
     s32 k;
     f32 f22, f21, f20, f23, t;
     s32 v;
@@ -51,19 +52,19 @@ void explosion_l09_burst_spawn_us(f32 x, u8 *p, s32 n, u8 *a, s32 cnt) {
             f23 = f22 * 2.1e+05f;
             r = particle_spawn_spinning_sprite(p, loc, 60, k, 0x7F407FFF, 0x407FFF, f23, f23, t, 0);
             if (r != 0) {
-                r[9] = v;
-                r[2] = ((u8 *)tb->unk_184)[3];
+                r->draw_range = v;
+                r->texture = ((u8 *)tb->unk_184)[3];
             }
             vec_scale_us(loc, loc, 2.0f);
-            ((struct Moby *)loc)->bsphere.z = fabs_asm(((struct Moby *)loc)->bsphere.z);
+            ((vu0_v4 *)loc)->z = fabs_asm(((vu0_v4 *)loc)->z);
             k = rand_int_us(-2, 2);
             f21 = (f22 * 0.4f) * 2.1e+05f;
             f20 = (f22 * 0.04f) * 2.1e+05f;
             t = rand_range_us(24.0f, 4e+01f);
             r = particle_spawn_spinning_sprite(p, loc, 60, k, 0x7F0048FF, 0x48FF, f21, f20, t, 0);
             if (r != 0) {
-                r[9] = v;
-                r[2] = ((u8 *)tb->unk_184)[3];
+                r->draw_range = v;
+                r->texture = ((u8 *)tb->unk_184)[3];
             }
             cnt--;
         } while (cnt != 0);

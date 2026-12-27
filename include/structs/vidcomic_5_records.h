@@ -23,16 +23,6 @@ struct VidcomicHazardRecord {
     /* 0x6C */ s32 vidcomic_moby_base_index;
 };
 
-/* Used by vidcomic_hazard_init_us. */
-struct VidcomicHazardRecord2 {
-    /* 0x00 */ u8 unk_00[0x30];
-    /* 0x30 */ u8 unk_30;
-    /* 0x31 */ u8 unk_31[1];
-    /* 0x32 */ s16 unk_32;
-    /* 0x34 */ u8 unk_34[0x34];
-    /* 0x68 */ void *unk_68;
-};
-
 /* Used by vidcomic_shooter_attack_level. */
 struct VidcomicShooterAttackVars2 {
     /* 0x000 */ u8 unk_00[0xe0];
@@ -87,6 +77,8 @@ struct VidcomicHazardRaiseEntriesEntry {
     /* 0x08 */ f32 unk_08;
     /* 0x0C */ u8 unk_0C[0x8];
     /* 0x14 */ s32 unk_14;
+    /* 0x18 */ u8 unk_18[0x8];
+    /* 0x20 */ u8 unk_20[0x10];
 };
 
 /* Used by vidcomic_shooter_attack_aimed. */

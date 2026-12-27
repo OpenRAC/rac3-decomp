@@ -1,22 +1,14 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_local_create_input.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006AC468 */
-typedef struct LocalCreateWidgetMethods {
-    char _p0[0x30];
-    void (*getPosition)(void *, f32 *, f32 *);
-    char _p34[0x8C - 0x34];
-    s32 (*getSelection)(void *);
-    char _p90[0xA8 - 0x90];
-    void (*setNumber)(void *, s32);
-    s32 (*getNumber)(void *);
-} LocalCreateWidgetMethods;
 typedef struct LocalCreateWidget {
     char _p0[4];
     s32 state;
     char _p8[0x60 - 8];
-    LocalCreateWidgetMethods *methods;
+    struct MpWidgetMethods *vtable;
 } LocalCreateWidget;
 typedef struct LocalCreateScreen {
     char _p0[0x110];
@@ -97,7 +89,7 @@ s32 mp_local_create_input(LocalCreateScreen *screen, s32 event) {
             break;
         }
         case 2:
-            screen->timeLimit = screen->items[2]->methods->getNumber(screen->items[2]);
+            screen->timeLimit = screen->items[2]->vtable->get_value(screen->items[2]);
             if (((screen->mode == 1 && screen->captureLimit == 0) || (screen->mode == 2 && screen->killLimit == 0)) && screen->timeLimit == 0) {
                 /* Skip zero when both the time and score limits would be off. */
                 if (event == 3) {
@@ -105,14 +97,14 @@ s32 mp_local_create_input(LocalCreateScreen *screen, s32 event) {
                 } else {
                     screen->timeLimit = 5;
                 }
-                screen->items[2]->methods->setNumber(screen->items[2], screen->timeLimit);
+                screen->items[2]->vtable->set_value(screen->items[2], screen->timeLimit);
             }
             break;
         }
     }
     if (((screen->mode == 1 && screen->captureLimit == 0) || (screen->mode == 2 && screen->killLimit == 0)) && screen->timeLimit == 0) {
         screen->timeLimit = 5;
-        screen->items[2]->methods->setNumber(screen->items[2], 5);
+        screen->items[2]->vtable->set_value(screen->items[2], 5);
     }
     if (result) {
         return 1;
@@ -130,7 +122,7 @@ s32 mp_local_create_input(LocalCreateScreen *screen, s32 event) {
         }
         if (screen->focus == 4) {
             LocalCreateScreen *manager = mp_menu_manager_sda;
-            result = screen->items[0]->methods->getSelection(screen->items[0]);
+            result = screen->items[0]->vtable->get_cursor(screen->items[0]);
             mp_menu_run_game_options(manager, D_L39_00248AA8, 0, result, screen->mode, &screen->noVehicles, &screen->nodes, &screen->killLimit, &screen->teams, &screen->playerNames, &screen->style, &screen->captureLimit, &screen->baseDefenses, &screen->unlimitedAmmo, &screen->spawnWithWeapons, &screen->chargeBoots);
             return 1;
         }
@@ -142,7 +134,7 @@ s32 mp_local_create_input(LocalCreateScreen *screen, s32 event) {
         }
     }
     items = screen->items;
-    screen->items[screen->focus]->methods->getPosition(screen->items[screen->focus], &x, &y);
+    screen->items[screen->focus]->vtable->get_position(screen->items[screen->focus], &x, &y);
     first = -1;
     last = -1;
     for (i = 0; i < 5; i++) {

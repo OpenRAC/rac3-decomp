@@ -4,6 +4,7 @@
 #include "names/us/levels/shared.h"
 #include "pvars/final_boss.h"
 #include "structs/moby.h"
+#include "structs/enemy.h"
 
 #include "vu0.h"
 
@@ -18,7 +19,7 @@ extern void shockwave_ring_draw(void *);
 extern void moby_sounds_stop(void *, s32);
 extern void moby_remove_us(void *);
 extern void draw_callback2_add(void (*)(void *), void *);
-extern u8 *moby_damage_record_us(s32);
+extern struct DamageRecord *moby_damage_record_us(s32);
 extern void damage_info_fill(void *, void *, s32, f32, void *);
 extern f32 fast_cos_us(f32);
 extern f32 fast_sin_us(f32);
@@ -33,7 +34,7 @@ void shockwave_ring_update_us(struct Moby *obj) {
     vu0_v4 q;
     vu0_v4 r;
     struct ShockwaveRingVars *vars;
-    u8 *e;
+    struct DamageRecord *e;
     f32 ang;
     f32 k;
     f32 sc;
@@ -62,7 +63,7 @@ void shockwave_ring_update_us(struct Moby *obj) {
         if (obj->parent != 0) {
             e = moby_damage_record_us((s32)obj->parent);
             if (e != 0) {
-                sc = (f32)e[0x16];
+                sc = (f32)e->unk_16;
             }
         }
         damage_info_fill(buf, obj, 0x08000001, sc, &final_boss_zero_vector);

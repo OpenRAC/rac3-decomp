@@ -5,6 +5,7 @@
 #include "pvars/insomniac_museum.h"
 #include "structs/moby.h"
 #include "structs/weapons_types.h"
+#include "structs/particle.h"
 
 
 /* declared by functions of L24_003B7820.c, which this file was cut from */
@@ -31,7 +32,7 @@ extern void coll_line_damage_skip_hero(void *, void *, void *, s32, s32, s32, s3
 extern f32 rand_range(f32, f32);
 extern void vec3_lerp(void *, void *, void *, f32);
 extern s32 rand_int(s32, s32);
-extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 
 /*
  * Bomb update. In state 2 it becomes solid once the owner has moved away, flashes while its fuse
@@ -111,7 +112,7 @@ void bomb_game_bomb_update(struct Moby *moby) {
             vu0_v4 spark_pos;
             f32 sign;
             s32 j;
-            u8 *particle;
+            struct Particle *particle;
 
             i = 0;
             do {
@@ -135,7 +136,7 @@ void bomb_game_bomb_update(struct Moby *moby) {
                         m = rand_int(-1, -3);
                         particle = particle_spawn_sprite(&spark_pos, &zero_vector_phoenix_attack, n, 0x204080, m, 0x50, 0, 168000.0f,
                             rand_range(1.4f, 1.6f) * 210000.0f, -0.00040000002f, 0);
-                        if (particle != 0) particle[2] = particle_texture_sets_museum[0x68][rand_int(0, 3)];
+                        if (particle != 0) particle->texture = particle_texture_sets_museum[0x68][rand_int(0, 3)];
                     }
                 }
                 i = n2;

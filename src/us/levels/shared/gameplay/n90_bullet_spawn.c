@@ -5,6 +5,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "structs/weapon.h"
+#include "structs/enemy.h"
 extern struct WeaponRow weapon_table_l01_us[];
 extern u8 item_weapon_rows_us[];
 #include "vu0.h"
@@ -57,7 +58,7 @@ __asm__(".extern D_L01_001DDDD4, 4");
 __asm__(".extern D_L01_001DDDD8, 4");
 extern void vec_set_length_us(void *, void *, f32);
 extern void aim_bend_to_point(void *, void *, f32, f32, f32);
-extern u8 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern s32 entity_slot_is_held(s32, s32);
 extern void moby_remove_us(void *);
 extern s32 projectile_curve_acquire(void *, f32, f32, f32, s32);
@@ -65,10 +66,6 @@ extern void n90_bullet_tail_record_us(void *);
 extern void draw_callback_add(void *, void *);
 extern void moby_update_bounds_us(void *);
 
-typedef struct {
-    /* 0x00 */ u8 pad_00[0x1E];
-    /* 0x1E */ u16 unk_1E;
-} N90BulletSpawnHit;
 
 /* Spawns an N90 bullet (class 0x1881) from position, aimed along the owner, at the target or
    along the hero's aim, and gives it a slot for its tail. Returns the bullet, or 0 if none could
@@ -81,7 +78,7 @@ struct Moby *n90_bullet_spawn_us(vu0_q *position, struct Moby *owner, struct Mob
     f32 speed;
     s32 ticks;
     GsBufferAddresses *h;
-    N90BulletSpawnHit *hit;
+    struct DamageRecord *hit;
     if (moby) {
         vars = (Vars *)*(u8 **)&moby->pvar;
         moby->update_dist = 255;

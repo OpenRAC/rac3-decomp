@@ -2,6 +2,7 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
 #include "structs/mp_hero.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L39_0062B670 */
 typedef struct {
@@ -30,32 +31,26 @@ extern void moby_anim_keys(MpHeroAnimMoby *);
 /* Puts the hero's moby on a keyframe of a sequence at once, with no blend; the next keyframe is
    clamped to the sequence's length. */
 void hero_anim_snap_mp(Obj *ratchet, s32 sequence, s32 keyframe) {
-    MpHeroAnimMoby *moby = ratchet->sub;
+    struct Moby *moby = ratchet->sub;
     s32 last_keyframe;
-    moby->last_keyframe = keyframe + 1;
-    moby->keyframe = keyframe;
-    last_keyframe = moby->tbl->info[sequence]->b16 - 1;
-    if (last_keyframe < moby->last_keyframe) moby->last_keyframe = last_keyframe;
-    moby->sequence = sequence;
-    moby->sequence2 = sequence;
-    moby->w68 = 0;
+    moby->cur_key = keyframe + 1;
+    moby->prev_key = keyframe;
+    last_keyframe = moby->pclass->sequences[sequence]->frame_count - 1;
+    if (last_keyframe < moby->cur_key) moby->cur_key = last_keyframe;
+    moby->prev_seq = sequence;
+    moby->cur_seq = sequence;
+    *(s32 *)&moby->anim_time = 0;
     moby_anim_keys(moby);
 }
 /* localdecomp:end func_L39_0062B670 */
 
 /* localdecomp:start func_L39_0062B6D8 */
-typedef struct {
-    /* 0x00 */ u8 pad0[36];
-    /* 0x24 */ MpHeroAnimClassTable *tbl;
-    /* 0x28 */ u8 pad1[27];
-    /* 0x43 */ u8 info_index;
-} Sub;
 /* Sets a pending animation event on the hero (+0x630, at keyframe +0x634) when its id is not
    negative and the current sequence has that keyframe. */
 void hero_anim_set_loop_mp(struct MpHero *ratchet, s32 event, s32 keyframe) {
     if (event >= 0) {
-        Sub *moby = ratchet->body_moby;
-        if (keyframe < moby->tbl->info[moby->info_index]->b16) {
+        struct Moby *moby = ratchet->body_moby;
+        if (keyframe < moby->pclass->sequences[moby->cur_seq]->frame_count) {
             ratchet->anim_loop_frame = event;
             ratchet->queued_anim_frame = keyframe;
         }

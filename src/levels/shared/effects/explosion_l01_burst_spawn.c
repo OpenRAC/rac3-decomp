@@ -15,6 +15,7 @@
 #include "structs/shared_effects_records.h"
 #include "structs/globals_camera.h"
 #include "structs/effects_types.h"
+#include "structs/particle.h"
 
 typedef struct {
     u8 pad0[0x1C];
@@ -86,30 +87,11 @@ typedef struct {
 } S_3BAAD8m;
 
 typedef struct {
-    u8 pad[0x24];
-    f32 unk_24;
-} RailMobyClass;
-typedef struct {
     u8 pad[0xC];
     s32 unk_0C;
     u8 pad2[0xAC - 0x10];
     s16 unk_AC;
 } RailGroupVars;
-typedef struct {
-    u8 pad[0x20];
-    u8 state;
-    u8 moby_group_index;
-    u8 pad2[0x24 - 0x22];
-    RailMobyClass *pclass;
-    u8 pad3[0x2C - 0x28];
-    f32 scale;
-    u8 pad4[0x34 - 0x30];
-    u16 mode_flags;
-    u8 pad5[0x68 - 0x36];
-    RailGroupVars *v;
-    u8 pad6[0xAA - 0x6C];
-    s16 oclass;
-} RailGroupMoby;
 
 typedef struct {
     u8 pad0[0x84];
@@ -149,7 +131,7 @@ extern s32 rand_int(s32, s32);
 extern f32 rand_range(f32, f32);
 extern void vec_scale(void *, void *, f32);
 extern void fire_burst_spawn(void *, void *, f32, s32, f32, s32, f32, s32, s32, s32, s32);
-extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 explosion_spawn_003B84F0(void *, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
 
@@ -158,7 +140,7 @@ extern s32 explosion_spawn_003B84F0(void *, f32, s32, s32, s32, s32, s32, s32, s
    scales the sizes. */
 void explosion_l01_burst_spawn(void *position, s32 sprite_count, s32 a, s32 explosion_odds, s32 base_life, f32 scale) {
     u8 velocity[0x10];
-    u8 *particle;
+    struct Particle *particle;
     s32 spin;
     f32 start_size, end_size, size;
     s32 life;
@@ -183,20 +165,20 @@ void explosion_l01_burst_spawn(void *position, s32 sprite_count, s32 a, s32 expl
             particle = particle_spawn_spinning_sprite(position, velocity, life, spin, 0x7F407FFF, 0x407FFF, size, size,
                 rand_range(D_L01_001DE7E8_003B84F0 * 0.6f, D_L01_001DE7E8_003B84F0), 0);
             if (particle != 0) {
-                particle[9] = 0xF2;
-                particle[2] = (textures->unk_184)[3];
+                particle->draw_range = 0xF2;
+                particle->texture = (textures->unk_184)[3];
             }
             if (rand_below(5) == 0) {
                 vec_scale(velocity, velocity, D_L01_001DE7DC_003B84F0);
-                ((struct Moby *)velocity)->bsphere.z = fabs_asm(((struct Moby *)velocity)->bsphere.z);
+                ((vu0_v4 *)velocity)->z = fabs_asm(((vu0_v4 *)velocity)->z);
                 spin = rand_int(-2, 2);
                 start_size = D_L01_001DE7E0_003B84F0 * scale * 0.4f * 210000.0f;
                 end_size = D_L01_001DE7E0_003B84F0 * scale * 0.04f * 210000.0f;
                 particle = particle_spawn_spinning_sprite(position, velocity, life, spin, 0x7F0048FF, 0x48FF, start_size, end_size,
                     rand_range(D_L01_001DE7EC_003B84F0 * 0.6f, D_L01_001DE7EC_003B84F0), 0);
                 if (particle != 0) {
-                    particle[9] = 0xF2;
-                    particle[2] = (textures->unk_184)[3];
+                    particle->draw_range = 0xF2;
+                    particle->texture = (textures->unk_184)[3];
                 }
             }
             sprite_count--;
@@ -309,15 +291,15 @@ extern void draw_callback2_add(void (*)(void *), void *);
  * Update of a rail group controller: sets up its members, then each frame moves them and queues
  * their exhaust drawing. A shape group can switch the whole group off (state 2) and back on.
  */
-void rail_group_update(RailGroupMoby *self) {
-    RailGroupVars *vars = self->v;
+void rail_group_update(struct Moby *self) {
+    RailGroupVars *vars = self->pvar;
 
     if (self->mode_flags & 2) {
         return;
     }
     if (self->oclass != 0x1D3E && *(u8 *)0x1D5476 != 0) {
         moby_set_class(self, 0x1D3E);
-        self->scale = self->pclass->unk_24 * 1.5f;
+        self->scale = self->pclass->scale * 1.5f;
         moby_anim_blend(self, 5, 0, 0);
         moby_update_bounds(self);
     }
@@ -332,7 +314,7 @@ void rail_group_update(RailGroupMoby *self) {
     rail_group_hide_in_cutscene(self, 0x16, 0);
     switch (self->state) {
     case 0:
-        rail_group_init(self, self->moby_group_index);
+        rail_group_init(self, self->group);
         vars->unk_AC = 0;
         break;
     case 1:
@@ -340,9 +322,9 @@ void rail_group_update(RailGroupMoby *self) {
             s16 *entry;
             struct Moby *member;
 
-            entry = moby_groups[self->moby_group_index];
-            while (self->moby_group_index != 0xFF && self->moby_group_index <= moby_group_total && entry != 0 &&
-                   ((entry != 0 && entry[-1] >= 0) || entry == moby_groups[self->moby_group_index])) {
+            entry = moby_groups[self->group];
+            while (self->group != 0xFF && self->group <= moby_group_total && entry != 0 &&
+                   ((entry != 0 && entry[-1] >= 0) || entry == moby_groups[self->group])) {
                 member = (struct Moby *)(moby_array + ((*entry & 0x7FFF) << 8));
                 if (member == 0)
                     break;
@@ -361,9 +343,9 @@ void rail_group_update(RailGroupMoby *self) {
             s16 *entry;
             struct Moby *member;
 
-            entry = moby_groups[self->moby_group_index];
-            while (self->moby_group_index != 0xFF && self->moby_group_index <= moby_group_total && entry != 0 &&
-                   ((entry != 0 && entry[-1] >= 0) || entry == moby_groups[self->moby_group_index])) {
+            entry = moby_groups[self->group];
+            while (self->group != 0xFF && self->group <= moby_group_total && entry != 0 &&
+                   ((entry != 0 && entry[-1] >= 0) || entry == moby_groups[self->group])) {
                 member = (struct Moby *)(moby_array + ((*entry & 0x7FFF) << 8));
                 if (member == 0)
                     break;
@@ -944,7 +926,7 @@ extern u8 camera_position_003BA358[];
 extern s32 level_current_003BA358;
 __asm__(".extern D_001D545C_003BA358, 16");
 extern s32 colour_lerp(s32, s32, f32);
-extern u8 *particle_spawn_on_moby(void *, void *, s32, s32, s32, f32, f32, s32, s32, s32, f32, s32, s32);
+extern struct Particle *particle_spawn_on_moby(void *, void *, s32, s32, s32, f32, f32, s32, s32, s32, f32, s32, s32);
 
 /* Spawns a rail group member's engine glow sprites at its class's offsets while the camera is
    within the member's glow distances. Class 0xD2C also blinks a tint. */
@@ -1101,15 +1083,15 @@ void rail_group_member_blink(struct Moby *moby) {
 /* localdecomp:end func_L01_003BB258 */
 
 /* localdecomp:start func_L01_003BB2E0 */
-extern void rail_group_draw_exhaust_1340(S_3BAAD8m *o);
+extern void rail_group_draw_exhaust_1340(struct Moby *o);
 extern void rail_group_draw_exhaust_1290(struct Moby *self);
 extern void rail_group_draw_exhaust_1c4d(struct Moby *a0);
 extern void rail_group_draw_exhaust_127d(struct Moby *a0);
 extern void rail_group_draw_exhaust_1c46(struct Moby *a0);
 extern void rail_group_draw_exhaust_9b0(struct Moby *a0);
 extern void rail_group_draw_exhaust_1d94(struct Moby *a0);
-extern void rail_group_draw_exhaust_1c87(RailMemberMoby1C87 *o);
-extern void rail_group_draw_exhaust_1a78(RailMemberMoby1C87 *o);
+extern void rail_group_draw_exhaust_1c87(struct Moby *o);
+extern void rail_group_draw_exhaust_1a78(struct Moby *o);
 
 /* Draw callback of a rail group: runs the exhaust drawing pass of every member class. */
 void rail_group_draw_exhaust(void *self)
@@ -1240,19 +1222,19 @@ extern s32 moby_group_total;
 extern s32 game_mode_is_normal(void);
 
 /* Draws the scrolling exhaust quads of the visible class 0x1C87 members of a rail group. */
-void rail_group_draw_exhaust_1c87(RailMemberMoby1C87 *self) {
+void rail_group_draw_exhaust_1c87(struct Moby *self) {
     f32 sphere[4];
     s32 animate;
     s16 *entry;
     RailMemberMoby1C87 *member;
     RailMemberVars1C87 *vars;
 
-    if (self->moby_group_index == 255) {
+    if (self->group == 255) {
         return;
     }
     animate = game_mode_is_normal();
-    entry = moby_groups[self->moby_group_index];
-    while (self->moby_group_index != 255 && self->moby_group_index <= moby_group_total && entry != 0 && (entry[-1] >= 0 || entry == moby_groups[self->moby_group_index])) {
+    entry = moby_groups[self->group];
+    while (self->group != 255 && self->group <= moby_group_total && entry != 0 && (entry[-1] >= 0 || entry == moby_groups[self->group])) {
         member = &(*(RailMemberMoby1C87 * *)&moby_array)[*entry & 0x7FFF];
         if (member == 0) {
             return;
@@ -1280,19 +1262,19 @@ void rail_group_draw_exhaust_1c87(RailMemberMoby1C87 *self) {
 
 
 /* Draws the scrolling exhaust quads of the visible class 0x1A78 members of a rail group. */
-void rail_group_draw_exhaust_1a78(RailMemberMoby1C87 *self) {
+void rail_group_draw_exhaust_1a78(struct Moby *self) {
     f32 sphere[4];
     s32 animate;
     s16 *entry;
     RailMemberMoby1C87 *member;
     RailMemberVars1C87 *vars;
 
-    if (self->moby_group_index == 255) {
+    if (self->group == 255) {
         return;
     }
     animate = game_mode_is_normal();
-    entry = moby_groups[self->moby_group_index];
-    while (self->moby_group_index != 255 && self->moby_group_index <= moby_group_total && entry != 0 && (entry[-1] >= 0 || entry == moby_groups[self->moby_group_index])) {
+    entry = moby_groups[self->group];
+    while (self->group != 255 && self->group <= moby_group_total && entry != 0 && (entry[-1] >= 0 || entry == moby_groups[self->group])) {
         member = &((*(RailMemberMoby1C87 * *)&moby_array))[*entry & 0x7FFF];
         if (member == 0) {
             return;
@@ -1509,20 +1491,20 @@ void rail_group_draw_exhaust_1290(struct Moby *self) {
 
 
 /* Draws the scrolling exhaust quads of the visible class 0x1340 members of a rail group. */
-void rail_group_draw_exhaust_1340(S_3BAAD8m *self) {
+void rail_group_draw_exhaust_1340(struct Moby *self) {
     u16 *entry;
     int animate;
     S_3BAAD8m *member;
     S_3BAAD8v *vars;
     f32 sphere[4];
 
-    if (self->moby_group_index == 255) {
+    if (self->group == 255) {
         return;
     }
     animate = game_mode_is_normal();
-    entry = ((u16 * *)&moby_groups)[self->moby_group_index];
-    while (self->moby_group_index != 255 && self->moby_group_index <= moby_group_total && entry != 0
-           && (((s16 *)entry)[-1] >= 0 || entry == ((u16 * *)&moby_groups)[self->moby_group_index])) {
+    entry = ((u16 * *)&moby_groups)[self->group];
+    while (self->group != 255 && self->group <= moby_group_total && entry != 0
+           && (((s16 *)entry)[-1] >= 0 || entry == ((u16 * *)&moby_groups)[self->group])) {
         member = (S_3BAAD8m *)((moby_array) + (*entry & 0x7FFF) * 256);
         if (member == 0) {
             return;

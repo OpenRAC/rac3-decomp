@@ -193,7 +193,7 @@ extern void vec_rotate_by_matrix_us(void *, void *, void *);
 extern float vec_length_us(void *);
 extern void vec4_scale_us(void *, void *, float);
 extern void restore_draw_environment_us(void *, void *, int);
-extern void moby_lights_apply_us(void *);
+extern void shrub_lights_apply_us(void *);
 extern void resolve_lookup_record(void *);
 extern void moby_init_us(void *, int);
 extern float raycast_down_height_us(void *, int, int, float);
@@ -280,7 +280,7 @@ char *level_data_load_us(int reload)
         D_L39_0024BD58 = *(float *)&p->unk_0C;
         D_L39_0024BD5C = 1.0f;
     }
-    p = (struct LevelDataLoadRecord5 *)((u8 *)p + 0x20);
+    p = (struct LevelDataLoadRecord5 *)(p->unk_20);
     mp_transition_state_us.unk_40 = *(int *)p;
     mp_transition_state_us.unk_44 = *(int *)&p->unk_04;
     mp_transition_state_us.unk_48 = *(int *)&p->unk_08;
@@ -299,10 +299,10 @@ char *level_data_load_us(int reload)
             e[16] = p->unk_10;
             e[17] = p->unk_14;
             e[18] = p->unk_18;
-            p = (struct LevelDataLoadRecord5 *)((u8 *)p + 0x20);
+            p = (struct LevelDataLoadRecord5 *)(p->unk_20);
         }
     } else {
-        p = (struct LevelDataLoadRecord5 *)((u8 *)p + 0x20);
+        p = (struct LevelDataLoadRecord5 *)(p->unk_20);
     }
     D_001D7208_sda = *(int *)p;
     fog_apply_us(0);
@@ -680,7 +680,7 @@ char *level_data_load_us(int reload)
                 j++;
             }
             *q = 0xFFFF;
-            moby_lights_apply_us((void *)0x70000000);
+            shrub_lights_apply_us((void *)0x70000000);
         }
 
         for (c = 0; c < D_L39_0024C9F4_0059F650; c++) {
@@ -756,13 +756,13 @@ char *level_data_load_us(int reload)
 
                 e->unk_0C = *(int *)s;
                 s += 4;
-                e->unk_00 = ((float *)s)[0];
-                e->unk_04 = ((float *)s)[1];
-                e->unk_08 = ((float *)s)[2];
+                e->unk_00 = ((vu0_v4 *) s)->x;
+                e->unk_04 = ((vu0_v4 *) s)->y;
+                e->unk_08 = ((vu0_v4 *) s)->z;
                 s += 0xC;
-                e->unk_10 = ((float *)s)[0];
-                e->unk_14 = ((float *)s)[1];
-                e->unk_18 = ((float *)s)[2];
+                e->unk_10 = ((vu0_v4 *) s)->x;
+                e->unk_14 = ((vu0_v4 *) s)->y;
+                e->unk_18 = ((vu0_v4 *) s)->z;
                 s += 0xC;
                 e->heap = *(int *)s;
                 s += 4;
@@ -892,13 +892,13 @@ char *level_data_load_us(int reload)
                 p += 4;
                 m->unk_30 = *(unsigned char *)p;
                 p += 0xC;
-                m->pos.f[0] = ((float *)p)[0];
-                m->pos.f[1] = ((float *)p)[1];
-                m->pos.f[2] = ((float *)p)[2];
+                m->pos.f[0] = ((vu0_v4 *) p)->x;
+                m->pos.f[1] = ((vu0_v4 *) p)->y;
+                m->pos.f[2] = ((vu0_v4 *) p)->z;
                 p += 0xC;
-                m->rot[0] = ((float *)p)[0];
-                m->rot[1] = ((float *)p)[1];
-                m->rot[2] = ((float *)p)[2];
+                m->rot[0] = ((vu0_v4 *) p)->x;
+                m->rot[1] = ((vu0_v4 *) p)->y;
+                m->rot[2] = ((vu0_v4 *) p)->z;
                 p += 0xC;
                 m->unk_21 = *(unsigned char *)p;
                 p += 4;

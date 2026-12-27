@@ -11,6 +11,9 @@ for "where am I", "draw" and "destroy", and for the type test that each access m
 - `gui_create_from_table` builds many elements from a table of numbers, places and colours.
 - `gui_page_update` runs the screens and then the elements; `gui_page_draw` draws them.
 
+A sprite can have an **image loader**, which reads its picture from the disc: `image_loader_request` asks for one,
+`image_loader_update` waits until the disc is free, `image_loader_disable` stops it.
+
 A **screen** is a record with functions: start, update, before drawing, after drawing, stop. A page runs one screen in each
 place and can have the next one waiting. The pause menu, the weapon menu, the map, the help log, the save slots and the
 small HUD boxes are all screens. Names in the code follow this: `weapon_menu_start`, `weapon_menu_update`.
@@ -36,7 +39,8 @@ There are 26 widgets for a player.
 | camera options | `camera_options_*` |
 | cheats and codes | `cheats_menu_*`, `code_entry_screen_update` |
 
-The pause menu goes to a screen saver after 1,500 frames without a button (`pause_menu_idle_timed_out`, assumed).
+The play time stands still when the pause menu had no button for 1,500 frames: `pause_menu_idle_timed_out` is set, and
+`play_time_tick` counts no more until a button is pressed or the menu closes.
 
 ## Help and messages
 
@@ -57,6 +61,15 @@ button picture.
 
 The title screen and the main menu are in `frontbin`, and a copy in `boot_elf` for the first start: language, video mode,
 loading a save, starting a game.
+
+## The multiplayer menus
+
+Level 39 has its own menus, with classes on top of the elements above: labels, buttons, lists, sliders, text fields. Each
+widget has a table of functions at 0x60. All classes use the same order (`struct MpWidgetMethods` in
+`include/structs/mp_widgets.h`), and a class that has no use for a function keeps the empty one of `mp_widget_vtable`.
+
+A menu screen is a widget too. Its table starts the same and then has its own functions (`struct MpMenuMethods`):
+`build_items` makes the widgets, `enter` runs when the screen opens, `close` when it goes away.
 
 ## Code
 

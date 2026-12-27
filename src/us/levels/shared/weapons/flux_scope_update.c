@@ -11,6 +11,7 @@
 #include "structs/shared_weapons_records.h"
 #include "structs/sound.h"
 #include "structs/weapons_types.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L01_003444B0 */
 extern u8 item_weapon_rows_us[];
@@ -48,7 +49,7 @@ extern u8 D_L01_001E76B0_003444B0[];
 extern struct WeaponRow D_L01_002C5640_003444B0[];
 extern void *D_L01_001EAA98_003444B0[];
 
-extern f32 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern void camera_fov_set_us(s32, s32, s32, f32, f32, f32, f32);
 extern s32 timer_tick_us(void *);
 extern int timer_tick_short_us(char *);
@@ -111,7 +112,7 @@ void flux_scope_update_us(struct Moby *moby) {
     s32 sp30;
     u8 *temp_v0_4;
     u8 *cursor;
-    f32 *temp_s1;
+    struct DamageRecord *temp_s1;
     f32 temp_f0;
     f32 temp_f0_2;
     f32 temp_f1;
@@ -235,7 +236,7 @@ void flux_scope_update_us(struct Moby *moby) {
                         if ((target != 0) && ((target->in_view) != 0)) {
                             temp_s1 = moby_damage_record_us(target);
                             if (moby_is_class_500_to_540_us(target) == 0) {
-                                if ((temp_s1 != 0) && (*temp_s1 > 0.0f)) {
+                                if ((temp_s1 != 0) && (temp_s1->health > 0.0f)) {
                                     pclass = (target->pclass);
                                     if (pclass != 0) {
                                         if ((pclass->kind) == 5) {

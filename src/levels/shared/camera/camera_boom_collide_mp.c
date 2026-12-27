@@ -9,6 +9,7 @@
 #include "structs/moby.h"
 #include "structs/globals_gameplay.h"
 #include "structs/camera.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L39_00596630 */
 #include "vu0.h"
@@ -152,7 +153,7 @@ typedef struct {
 } MpFpsAimCamera;
 extern s32 moby_is_class_type_9_mp(void *);
 extern f32 fast_cos(f32);
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern void vec_scale(void *, void *, f32);
 extern struct CollResult coll_result;
 extern struct GameCamera mp_game_cameras[];
@@ -170,9 +171,9 @@ void fps_cam_find_target_mp(MpFpsAimCamera *cam) {
     f32 weights[16];
     vu0_v4 aim_point;
     vu0_v4 delta;
-    MpAimAssistMoby *last_target;
-    MpAimAssistMoby *moby;
-    struct Moby *damage_record;
+    struct Moby *last_target;
+    struct Moby *moby;
+    struct DamageRecord *damage_record;
     f32 min_dot;
     f32 best;
     f32 dist;
@@ -192,8 +193,8 @@ void fps_cam_find_target_mp(MpFpsAimCamera *cam) {
     vec_set_length(&ray_end, &cam->forward, cam->range);
     vec_add_ab(&ray_end, &ray_end, &cam->pos);
     if (coll_line(&cam->pos, &ray_end, 0, cam->owner, 0) != 0) {
-        MpAimAssistMoby *t = (struct MpAimAssistMoby *)coll_result.moby;
-        if (t != 0 && t->unk_24 != 0 && t->unk_24->unk_46 == 5 && t->unk_AA != 0x19C0 && t->unk_AA != 0x1AE6) {
+        struct Moby *t = (struct MpAimAssistMoby *)coll_result.moby;
+        if (t != 0 && t->pclass != 0 && t->pclass->kind == 5 && t->oclass != 0x19C0 && t->oclass != 0x1AE6) {
             cam->target = t;
             cam->target_weight = 1.0f;
         }
@@ -210,20 +211,20 @@ void fps_cam_find_target_mp(MpFpsAimCamera *cam) {
         best = 37000000.0f;
         min_dot = fast_cos(cam->assist_angle * (((struct GameCamera *)(cam->player * 0x460 + (s32)mp_game_cameras))->fov / 1.1100293f));
         for (i = 0; (moby = mp_target_mobys[i]) != 0; i++) {
-            if (moby->unk_31 == 0) continue;
-            if (moby->unk_24 == 0) continue;
-            if (moby->unk_24->unk_46 != 5) continue;
-            if (moby->unk_98 == 0) continue;
+            if (moby->in_view == 0) continue;
+            if (moby->pclass == 0) continue;
+            if (moby->pclass->kind != 5) continue;
+            if (moby->collision == 0) continue;
             if (moby == cam->owner) continue;
-            if (moby->unk_AA == 0x19C0) continue;
-            if (moby->unk_AA == 0x1AE6) continue;
+            if (moby->oclass == 0x19C0) continue;
+            if (moby->oclass == 0x1AE6) continue;
             damage_record = moby_damage_record(moby);
             if (damage_record == 0) continue;
             *(vu0_q *)&delta = 0;
-            delta.z = damage_record->position.x;
+            delta.z = damage_record->aim_height;
             aim_point = delta;
-            vec_rotate_by_matrix(&aim_point, &aim_point, moby->unk_C0);
-            vec_add_ab(&aim_point, &aim_point, &moby->pos);
+            vec_rotate_by_matrix(&aim_point, &aim_point, &moby->matrix[0]);
+            vec_add_ab(&aim_point, &aim_point, &moby->position);
             vec_sub_ab(&delta, &aim_point, &cam->pos);
             dist = vec_length(&delta);
             if (cam->range < dist) continue;

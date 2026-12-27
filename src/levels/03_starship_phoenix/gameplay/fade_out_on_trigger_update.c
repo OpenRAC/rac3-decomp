@@ -247,7 +247,7 @@ void challenge_spawner_release(void *moby_arg) {
                 }
                 vec_add_ab(&enemy->position, &moby->position, offset);
                 in_ring++;
-                challenge_run_enemy_callback(record->unk_04, enemy);
+                challenge_run_enemy_callback(record->spawn_callback, enemy);
                 enemy->rotation.z = moby->rotation.z;
                 if (in_ring >= ring_size) {
                     ring_size += 3;

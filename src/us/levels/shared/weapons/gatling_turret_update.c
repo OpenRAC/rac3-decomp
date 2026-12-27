@@ -200,8 +200,8 @@ __asm__(".extern D_L40_00247948_004252F8, 4");
    firing (spawns tracer particles and, every few frames, a beam shot with damage to the target in
    range), 5 destroyed. The aim angles are driven by gatling_aim_step. @param turret the turret
    moby */
-void gatling_turret_update_us(M_004252F8 *m) {
-    V_004252F8 *v = m->vars;
+void gatling_turret_update_us(struct Moby *m) {
+    V_004252F8 *v = m->pvar;
     s32 s;
     struct Moby *o;
     O_004252F8 *p;
@@ -213,8 +213,8 @@ void gatling_turret_update_us(M_004252F8 *m) {
     GatlingVec4 tmp;
     GatlingVec4 at;
 
-    if (m->counter < 0xFFFF) {
-        m->counter++;
+    if (m->state_time < 0xFFFF) {
+        m->state_time++;
     }
     s = gatling_team_from_light(v);
     if (m->state != 0) {
@@ -443,7 +443,7 @@ void gatling_turret_update_us(M_004252F8 *m) {
             v->unk_1E4 = t;
         }
         joint_layer_drive(m, v->layer, 2, 0.03f, 0.3f);
-        m->counter++;
+        m->state_time++;
         if (v->unk_270 > 0) {
             draw_callback_add(gatling_turret_muzzle_step, m);
         }
@@ -460,9 +460,9 @@ void gatling_turret_update_us(M_004252F8 *m) {
                               (D_L40_0024790C << 16) | (D_L40_00247908 << 8) | D_L40_00247904,
                               D_L40_00247914, D_L40_00247918, D_L40_0024791C, D_L40_00247928);
         }
-        if (D_L40_002478D0 < m->counter) {
+        if (D_L40_002478D0 < m->state_time) {
             v->unk_270 = 5;
-            m->counter = 0;
+            m->state_time = 0;
             moby_joint_matrix_us(m, 3, &info);
             ray.dir = info.dir;
             ray.start = info.pos;

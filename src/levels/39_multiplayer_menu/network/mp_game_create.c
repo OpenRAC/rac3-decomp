@@ -55,12 +55,14 @@ typedef struct {
 } CreateLobby;
 
 typedef struct {
-    u8 pad0;
-    u8 createPending;
-    u8 infoValid;
-    u8 infoPending;
-    u8 pad4[0xD];
-    u8 playersValid;
+    /* 0x00 */ u8 pad0;
+    /* 0x01 */ u8 createPending;
+    /* 0x02 */ u8 infoValid;
+    /* 0x03 */ u8 infoPending;
+    /* 0x04 */ u8 pad4[0xD];
+    /* 0x11 */ u8 playersValid;
+    /* 0x12 */ u8 unk_12[0xD2];
+    /* 0xE4 */ u8 unk_E4[0x10];
 } CreateState;
 
 typedef struct {
@@ -283,7 +285,7 @@ s32 mp_game_create(CreateState *game, CreateSettings *settings, s32 localPlayers
     if (ok == 0) {
         goto fail;
     }
-    details = game->infoValid ? (CreateGameInfo *)((u8 *)game + 0xE4) : 0;
+    details = game->infoValid ? (CreateGameInfo *)(game->unk_E4) : 0;
     attempt = 0;
     text_to_utf8_n((s32)&packet, (s32)settings, mp_strlen(settings));
     while (details == 0 || mp_strcmp(details->gameName, &packet) != 0) {
@@ -304,7 +306,7 @@ s32 mp_game_create(CreateState *game, CreateSettings *settings, s32 localPlayers
             }
         }
         services->pending = 0;
-        details = game->infoValid ? (CreateGameInfo *)((u8 *)game + 0xE4) : 0;
+        details = game->infoValid ? (CreateGameInfo *)(game->unk_E4) : 0;
         if (details != 0 && (details->generic3 != settings->generic3 || details->generic2 != settings->generic2
                 || details->generic1 != settings->generic1 || details->skill != settings->skill
                 || details->rulesSet != settings->rulesSet || details->gameLevel != settings->gameLevel

@@ -6,21 +6,10 @@
 #include "structs/multiplayer_menu_records.h"
 #include "structs/globals_network.h"
 #include "structs/globals_ui.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006B48C8 */
-typedef struct PlayerDetailsWidgetMethods {
-    u8 pad0[0x20];
-    void (*changeState)(void *, s32, s32);
-    u8 pad24[0xC];
-    void (*getPosition)(void *, f32 *, f32 *);
-} PlayerDetailsWidgetMethods;
 
-typedef struct PlayerDetailsWidget {
-    u8 pad0[4];
-    s32 state;
-    u8 pad8[0x58];
-    PlayerDetailsWidgetMethods *methods;
-} PlayerDetailsWidget;
 
 typedef struct PlayerDetailsListPage {
     s32 header;
@@ -34,7 +23,6 @@ typedef struct PlayerDetailsList {
     u8 pad8[0x20];
     PlayerDetailsListPage entries[1];
 } PlayerDetailsList;
-
 
 
 typedef struct PlayerDetailsScreen {
@@ -58,7 +46,7 @@ typedef struct PlayerDetailsActiveRef {
 
 typedef struct PlayerDetailsScreen11 {
     u8 pad0[0x110];
-    PlayerDetailsWidget *items[11];
+    struct MpWidget *items[11];
     u8 pad13C[0x290 - 0x13C];
     s32 focus;
     u8 pad294[0x2A8 - 0x294];
@@ -139,7 +127,7 @@ s32 mp_player_details_input(PlayerDetailsScreen11 *screen, s32 event)
 {
     struct MpLobbyContext *lobby = mp_lobby_context;
     struct MpLobbyContextClan *clan = lobby->clan;
-    PlayerDetailsWidget *widget;
+    struct MpWidget *widget;
     PlayerDetailsList *buddies;
     struct MpLobbyContextClan *clanService;
     PlayerDetailsListPage *entry;
@@ -169,26 +157,26 @@ s32 mp_player_details_input(PlayerDetailsScreen11 *screen, s32 event)
 
     if (screen->clanPending == 0) {
         if (clan->clan_id < 0 || clan->is_leader == 0 || *(s32 *)lobby->account == screen->accountId) {
-            screen->items[8]->methods->changeState(screen->items[8], 2, 0);
-            screen->items[9]->methods->changeState(screen->items[9], 0, 0);
-            screen->items[10]->methods->changeState(screen->items[10], 0, 0);
+            screen->items[8]->vtable->notify_state(screen->items[8], 2, 0);
+            screen->items[9]->vtable->notify_state(screen->items[9], 0, 0);
+            screen->items[10]->vtable->notify_state(screen->items[10], 0, 0);
         } else {
             if (screen->isMember) {
-                screen->items[8]->methods->changeState(screen->items[8], 0, 0);
-                screen->items[9]->methods->changeState(screen->items[9], 0, 0);
-                screen->items[10]->methods->changeState(screen->items[10], 3, 0);
+                screen->items[8]->vtable->notify_state(screen->items[8], 0, 0);
+                screen->items[9]->vtable->notify_state(screen->items[9], 0, 0);
+                screen->items[10]->vtable->notify_state(screen->items[10], 3, 0);
             } else if (screen->clanFlag) {
-                screen->items[8]->methods->changeState(screen->items[8], 2, 0);
-                screen->items[9]->methods->changeState(screen->items[9], 0, 0);
-                screen->items[10]->methods->changeState(screen->items[10], 0, 0);
+                screen->items[8]->vtable->notify_state(screen->items[8], 2, 0);
+                screen->items[9]->vtable->notify_state(screen->items[9], 0, 0);
+                screen->items[10]->vtable->notify_state(screen->items[10], 0, 0);
             } else if (screen->invited) {
-                screen->items[8]->methods->changeState(screen->items[8], 0, 0);
-                screen->items[9]->methods->changeState(screen->items[9], 3, 0);
-                screen->items[10]->methods->changeState(screen->items[10], 0, 0);
+                screen->items[8]->vtable->notify_state(screen->items[8], 0, 0);
+                screen->items[9]->vtable->notify_state(screen->items[9], 3, 0);
+                screen->items[10]->vtable->notify_state(screen->items[10], 0, 0);
             } else {
-                screen->items[8]->methods->changeState(screen->items[8], 3, 0);
-                screen->items[9]->methods->changeState(screen->items[9], 0, 0);
-                screen->items[10]->methods->changeState(screen->items[10], 0, 0);
+                screen->items[8]->vtable->notify_state(screen->items[8], 3, 0);
+                screen->items[9]->vtable->notify_state(screen->items[9], 0, 0);
+                screen->items[10]->vtable->notify_state(screen->items[10], 0, 0);
             }
         }
     }
@@ -278,8 +266,8 @@ s32 mp_player_details_input(PlayerDetailsScreen11 *screen, s32 event)
                 entry = &buddies->entries[buddies->currentGroup];
             }
             if (entry->count < 0x40) {
-                screen->items[4]->methods->changeState(screen->items[4], 2, 0);
-                screen->items[6]->methods->changeState(screen->items[6], 2, 0);
+                screen->items[4]->vtable->notify_state(screen->items[4], 2, 0);
+                screen->items[6]->vtable->notify_state(screen->items[6], 2, 0);
                 mp_buddies_add(buddies, screen->accountId);
                 screen->requestIgnore = 1;
                 screen->requestBuddies = 1;
@@ -291,7 +279,7 @@ s32 mp_player_details_input(PlayerDetailsScreen11 *screen, s32 event)
             return 0;
         }
         case 5:
-            screen->items[5]->methods->changeState(screen->items[5], 2, 0);
+            screen->items[5]->vtable->notify_state(screen->items[5], 2, 0);
             mp_buddies_remove(buddies, screen->accountId);
             screen->requestIgnore = 1;
             screen->requestBuddies = 1;
@@ -302,8 +290,8 @@ s32 mp_player_details_input(PlayerDetailsScreen11 *screen, s32 event)
                 entry = &ignored->entries[ignored->currentGroup];
             }
             if (entry->count < 0x1A) {
-                screen->items[6]->methods->changeState(screen->items[6], 2, 0);
-                screen->items[4]->methods->changeState(screen->items[4], 2, 0);
+                screen->items[6]->vtable->notify_state(screen->items[6], 2, 0);
+                screen->items[4]->vtable->notify_state(screen->items[4], 2, 0);
                 mp_ignore_add(ignored, screen->accountId);
             } else {
                 struct MpMenuManager *target = mp_menu_manager;
@@ -313,7 +301,7 @@ s32 mp_player_details_input(PlayerDetailsScreen11 *screen, s32 event)
             screen->requestBuddies = 1;
             return 1;
         case 7:
-            screen->items[7]->methods->changeState(screen->items[7], 2, 0);
+            screen->items[7]->vtable->notify_state(screen->items[7], 2, 0);
             mp_ignore_remove(ignored, screen->accountId);
             screen->requestIgnore = 1;
             screen->requestBuddies = 1;
@@ -322,8 +310,8 @@ s32 mp_player_details_input(PlayerDetailsScreen11 *screen, s32 event)
             if (clanService->clan_id < 0 || clanService->is_leader == 0) {
                 return 1;
             }
-            screen->items[8]->methods->changeState(screen->items[8], 0, 0);
-            screen->items[9]->methods->changeState(screen->items[9], 2, 0);
+            screen->items[8]->vtable->notify_state(screen->items[8], 0, 0);
+            screen->items[9]->vtable->notify_state(screen->items[9], 2, 0);
             mp_sprintf(settings, mp_details_clan_invite_format, clanService->clan_name);
             mp_clan_invite(clanService, screen->accountId, settings);
             screen->clanPending = 1;
@@ -334,8 +322,8 @@ s32 mp_player_details_input(PlayerDetailsScreen11 *screen, s32 event)
             if (clanService->clan_id < 0 || clanService->is_leader == 0) {
                 return 1;
             }
-            screen->items[8]->methods->changeState(screen->items[8], 2, 0);
-            screen->items[9]->methods->changeState(screen->items[9], 0, 0);
+            screen->items[8]->vtable->notify_state(screen->items[8], 2, 0);
+            screen->items[9]->vtable->notify_state(screen->items[9], 0, 0);
             mp_clan_revoke_invite(clanService, screen->accountId);
             screen->clanPending = 1;
             screen->requestClan = 1;
@@ -353,8 +341,8 @@ s32 mp_player_details_input(PlayerDetailsScreen11 *screen, s32 event)
             if (game == 1) {
                 mp_sprintf(message, mp_details_clan_notice_format, 0x4D, text_get(0x1732));
                 mp_player_lookup_send_private(mp_lobby_context->accounts, screen->accountId, message, 1);
-                screen->items[10]->methods->changeState(screen->items[10], 0, 0);
-                screen->items[8]->methods->changeState(screen->items[8], 2, 0);
+                screen->items[10]->vtable->notify_state(screen->items[10], 0, 0);
+                screen->items[8]->vtable->notify_state(screen->items[8], 2, 0);
                 mp_clan_remove_member(clanService, screen->accountId);
                 screen->clanPending = game;
                 screen->requestClan = game;
@@ -368,7 +356,7 @@ s32 mp_player_details_input(PlayerDetailsScreen11 *screen, s32 event)
     }
     if (screen->focus != -1) {
         widget = screen->items[screen->focus];
-        widget->methods->getPosition(widget, &fx, &fy);
+        widget->vtable->get_position(widget, &fx, &fy);
         first = -1;
         last = -1;
         for (i = 2; i < 11; i++) {

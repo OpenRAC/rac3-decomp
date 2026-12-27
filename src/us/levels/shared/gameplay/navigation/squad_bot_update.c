@@ -8,6 +8,7 @@
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/gameplay_types.h"
+#include "structs/enemy.h"
 
 
 /* localdecomp:start func_L40_003EF938 */
@@ -60,7 +61,7 @@ extern f32 fast_atan2_us(f32, f32);
 extern f32 angle_spring(void *, f32, void *, f32, f32, f32, s32);
 extern s32 anim_frame_reached_us(void *, f32);
 extern void moby_point_position_us(void *, s32, void *);
-extern u8 *moby_damage_record_us(s32);
+extern struct DamageRecord *moby_damage_record_us(s32);
 extern void vec_set_length_us(void *, void *, f32);
 extern void bolt_spawn_mp(struct Moby *, vu0_v4 *, vu0_v4 *, s32, s32, f32, f32, f32);
 extern f32 vec_distance_xy_us(void *, void *);
@@ -102,7 +103,7 @@ typedef struct {
  */
 void squad_bot_update_us(struct Moby *self) {
     struct SquadVars *v;
-    SquadBotUpdateDamageRecord *m;
+    struct DamageRecord *m;
     void *x;
     SquadBotUpdateView *p90;
     u8 st;
@@ -188,7 +189,7 @@ void squad_bot_update_us(struct Moby *self) {
                     if ((void *)v->moby != 0) {
                         m = moby_damage_record_us((s32)(void *)v->moby);
                         if (m != 0) {
-                            vec_set_length_us(&d, &ranger_aim_offset_axis_us, m->unk_10);
+                            vec_set_length_us(&d, &ranger_aim_offset_axis_us, m->aim_height);
                             vec_add_ab(&c, &c, &d);
                         }
                     }

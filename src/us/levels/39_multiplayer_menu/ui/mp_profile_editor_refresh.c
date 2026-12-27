@@ -4,6 +4,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/multiplayer_menu_records.h"
 #include "structs/moby.h"
+#include "structs/mp_widgets.h"
 
 extern s32 text_get_us(s32);
 extern void mp_profile_editor_transfer_us(void *, s32);
@@ -24,11 +25,11 @@ extern s32 mp_first_card_type_us[];
 /* Synchronize edits, preview the chosen skin and update the save prompt and password control. */
 void mp_profile_editor_refresh_us(struct MpProfileEditorScreen *p) {
     u8 buf[32];
-    struct Moby *obj;
+    struct MpWidget *obj;
     s32 s;
 
     obj = p->selector;
-    D_001DDA10_sda = (*(s32 (**)(void *))(*(u8 **)&obj->anim_flags + 0x8C))(obj);
+    D_001DDA10_sda = obj->vtable->get_cursor(obj);
     mp_profile_editor_transfer_us(p, 1);
     if (mp_memcmp_us(mp_profile_working_copy_us + D_001DDA04_sda * 0x1F0, mp_player_profiles_us_l39 + D_001DDA04_sda * 0x1F0, 0x1F0)) {
         mp_sprintf_us(buf, D_L39_00249450_006B5AE0, text_get_us(0x1256));
@@ -45,17 +46,17 @@ void mp_profile_editor_refresh_us(struct MpProfileEditorScreen *p) {
     }
     mp_menu_set_footer_right(p, text_get_us(0x100));
     obj = p->item_110;
-    (*(void (**)(void *, s32, s32))(*(u8 **)&obj->anim_flags + 0x1C))(obj, 3, 0);
+    obj->vtable->on_state_change(obj, 3, 0);
     obj = p->item_118;
-    if ((*(s32 (**)(void *))(*(u8 **)&obj->anim_flags + 0x64))(obj) != 0) {
+    if (obj->vtable->is_on(obj) != 0) {
         obj = p->item_11C;
-        (*(void (**)(void *, s32, s32))(*(u8 **)&obj->anim_flags + 0x1C))(obj, 3, 0);
+        obj->vtable->on_state_change(obj, 3, 0);
     } else {
         obj = p->item_11C;
-        (*(void (**)(void *, s32, s32))(*(u8 **)&obj->anim_flags + 0x1C))(obj, 2, 0);
+        obj->vtable->on_state_change(obj, 2, 0);
     }
     mp_profile_editor_set_preview_clip(1, 0x123, 0x1CC, 0, 0x1A0);
     obj = p->item_130;
-    (*(void (**)(void *, u32))(*(u8 **)&obj->anim_flags + 0x50))(obj, 0x80CCCCCC);
+    obj->vtable->set_colour(obj, 0x80CCCCCC);
 }
 /* localdecomp:end func_L39_006B5AE0 */

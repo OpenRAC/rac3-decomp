@@ -92,16 +92,16 @@ void tweak_menu_update(struct Moby *moby) {
 extern s32 tweak_menu_item_labels[];
 extern u8 tweak_menu_item_types_00348B88;
 __asm__(".extern D_L03_001E13C8_00348B88, 64");
-extern struct TweakMenuCreateRecord *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 /* Spawns the tweak menu moby at the owner's position and empties its 64 entries. Returns it, or
    0 if no moby is free. */
 struct TweakMenuCreateRecord *tweak_menu_create(struct Moby *owner) {
-    struct TweakMenuCreateRecord *menu = moby_spawn(0x118A, 0x80);
+    struct Moby *menu = moby_spawn(0x118A, 0x80);
     s32 i;
     if (menu != 0) {
         menu->position = owner->position;
-        menu->owner = owner;
-        menu->unk_30 = 0xFF;
+        menu->parent = owner;
+        menu->update_dist = 0xFF;
         for (i = 0; i < 64; i++) {
             tweak_menu_item_values[i] = 0;
             tweak_menu_item_labels[i] = 0;

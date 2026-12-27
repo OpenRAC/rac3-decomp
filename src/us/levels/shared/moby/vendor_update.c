@@ -121,7 +121,7 @@ void vendor_update_us(struct Moby *m)
             ((struct Moby *)p->child)->position.z -= 30.0f;
             m->mode_flags |= 0x80;
         }
-        ((u8 *)p->child)[0x63] = 0x20;
+        ((struct Moby *) p->child)->metal_dist = 0x20;
         p->unk_90 = 0.3f;
         for (i = 0; i < 2; i++) {
             joint_layer_hook(p->child, i, (u8 *)p->unk_10 + i * 0x40);
@@ -168,7 +168,7 @@ void vendor_update_us(struct Moby *m)
         dz = fabs_asm(m->position.z - hero_position_us[2]);
         if (f2v < 1.0f) p->unk_90 = f2v + 0.1f;
         ((struct Moby *)p->child)->mode_flags &= 0xFFFE;
-        ((u8 *)p->child)[0x31] = 1;
+        ((struct Moby *) p->child)->in_view = 1;
         if (D_001D545C_sda == 2 && vendor_help_record_level2_us[0] == 0 && challenge_mode_active() != 0) {
             help_show(0x1041, 0xB0);
         } else if (D_001D545C_sda == 0xE && vendor_help_record_level14_us[0] == 0 && D_00142CB0[0] == 0) {

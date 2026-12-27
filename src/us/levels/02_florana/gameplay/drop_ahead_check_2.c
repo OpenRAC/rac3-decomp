@@ -15,7 +15,7 @@
 extern s32 florana_thrower_init_us(void *);
 extern void moby_attach_to_joint(void *, s32, s32, s32);
 extern void florana_thrower_die(void *);
-extern s32 *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern s32 enemy_take_hit_us(void *, void *, s32, s32, s32);
 extern s32 func_00382468(s32);
 extern void enemy_group_alert_same_class(void *);
@@ -30,7 +30,7 @@ __asm__(".extern D_001CCFD0, 16");
 s32 florana_thrower_pre_update_us(struct Moby *a0)
 {
     struct FloranaThrowerVars *p;
-    s32 *q;
+    struct MobyHit *q;
     s32 v;
 
     p = a0->pvar;

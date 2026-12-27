@@ -43,9 +43,9 @@ void walker_move_to_us(struct Moby *self, struct WalkerRecord *d, f32 *tgt, f32 
         angle_approach(&self->rotation.z, ang, d->goal, d->slew, d->accel, &d->top, 0);
     }
     gap = angle_between_us(self->rotation.z, ang);
-    if ((d->flags & 0x10) == 0 && d->unk_30 < gap) {
+    if ((d->flags & 0x10) == 0 && d->turn_limit < gap) {
         qzero(v0);
-        if (d->top * 30.0f < gap - d->unk_30) {
+        if (d->top * 30.0f < gap - d->turn_limit) {
             d->unk_9C |= 2;
         }
     } else {

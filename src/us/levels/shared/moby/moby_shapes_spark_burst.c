@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L08_004038A8 */
 #include "vu0.h"
@@ -20,7 +21,7 @@ extern f32 rand_range_signed_us(f32, f32);
 extern f32 rand_range_us(f32, f32);
 extern s32 rand_int_us(s32, s32);
 extern void vec3_lerp_us(void *, void *, void *, f32);
-extern u8 *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 
 /* Scatters two sprites of the two colors, count times in each of the moby's shapes (spheres, or
    segments when the second point's w is set; probably its collision volume). low and high bound
@@ -30,7 +31,7 @@ s32 moby_shapes_spark_burst_us(void *source, s32 color1, s32 color2, s32 count, 
     s32 total = moby_shadow_shapes_build_to_us(source, 0);
     s32 lo, hi, i, j;
     f32 inv;
-    u8 *out;
+    struct Particle *out;
     MobyShape *p;
 
     if (total != 0) {
@@ -55,7 +56,7 @@ s32 moby_shapes_spark_burst_us(void *source, s32 color1, s32 color2, s32 count, 
                     k = rand_int_us(lo, hi);
                     out = particle_spawn_sprite_us(&a, &D_L08_001D66B0_004038A8, k, color2, n, 48, 48, size * 6.0f * 210000.0f, 4200.0f, inv * -3.0f * 0.00027777778f, 0);
                     if (out) {
-                        out[2] = D_L08_0021EB18_004038A8.bytes[0];
+                        out->texture = D_L08_0021EB18_004038A8.bytes[0];
                     }
                 } else {
                     s32 n, k;
@@ -76,7 +77,7 @@ s32 moby_shapes_spark_burst_us(void *source, s32 color1, s32 color2, s32 count, 
                     k = rand_int_us(lo, hi);
                     out = particle_spawn_sprite_us(&c, &D_L08_001D66B0_004038A8, k, color2, n, 48, 48, size * 6.0f * 210000.0f, 4200.0f, inv * -3.0f * 0.00027777778f, 0);
                     if (out) {
-                        out[2] = D_L08_0021EB18_004038A8.bytes[0];
+                        out->texture = D_L08_0021EB18_004038A8.bytes[0];
                     }
                 }
             }

@@ -105,7 +105,7 @@ s32 gui_textbox_set_scroll_timing(s32 element_id, s32 delay_a, s32 delay_b, f32 
         ready_manager = ((void * (*)())gui_manager_init)();
     }
     element = (void *)((s32 (*)())gui_page_find_element)(((s32 (*)(void *))gui_manager_current_page)(ready_manager), element_id);
-    if (element == 0 || (*(s32 (**)(void *, s32))(((u8 *)element->methods) + 0x10))(element, gui_textbox_type_id) == 0) {
+    if (element == 0 || (((struct GuiElementMethods *) element->methods)->is_kind)(element, gui_textbox_type_id) == 0) {
         element = 0;
     }
     if (element != 0) {

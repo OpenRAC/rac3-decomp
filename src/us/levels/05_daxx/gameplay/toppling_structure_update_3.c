@@ -2,6 +2,7 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_05.h"
 #include "names/us/levels/shared.h"
+#include "structs/particle.h"
 
 #include "vu0.h"
 #include "structs/globals_gameplay.h"
@@ -18,7 +19,7 @@ typedef struct {
     vu0_v4 pos;
 } TopplingSegmentPosView;
 extern struct ParticleTextureLists particle_texture_lists_l05_us;
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 
 /* Spawns 12 to 15 flame particles around the given object with random lifetimes, sizes and a random
  * sign, each with a small outward velocity from a jittered position at height 20.85. */
@@ -29,7 +30,7 @@ void toppling_structure_segment_burst_us(TopplingSegmentPosView *p) {
     s32 cnt;
     f32 s;
     s32 r;
-    u8 *q;
+    struct Particle *q;
     n = rand_int_us(12, 15);
     if (n > 0) {
         cnt = n;
@@ -44,8 +45,8 @@ void toppling_structure_segment_burst_us(TopplingSegmentPosView *p) {
             r = rand_int_us(35, 60);
             q = particle_spawn_flame(&a, &b, r, 0x40B4B4B4, rand_below_us(2) != 0 ? 1 : -1, 12, 0, 0, s, s * 0.5f, 0.003f);
             if (q != 0) {
-                q[2] = *particle_texture_lists_l05_us.unk_5C;
-                q[3] = 0x44;
+                q->texture = *particle_texture_lists_l05_us.unk_5C;
+                q->blend = 0x44;
             }
             cnt--;
         } while (cnt != 0);

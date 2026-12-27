@@ -8,12 +8,6 @@
 #include "structs/moby.h"
 #include "structs/moby_types.h"
 
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x7C];
-    /* 0x7C */ s16 bangle_mask;
-    /* 0x7E */ u8 unk_7E[0x1A];
-    /* 0x98 */ s32 unk_98;
-} S_44BFC8_O;
 
 extern void bolts_drop_level(void *, s32, f32);
 extern void moby_class_bangles(void *, u16 *, s32 *);
@@ -38,7 +32,7 @@ __asm__(".extern D_L19_001DF918, 16");
    taken from the given ranges. It first drops the level's bolts unless flags bit 0 is set (more
    of them with 0x10 or 0x20), plays sound_id unless it is -1, and counts its calls in the
    current frame. */
-void moby_burst_debris_thran(S_44BFC8_O *moby, struct MobyBurstDebrisVelocityRange *velocity_range, f32 *spin_range, f32 *gravity_range, s32 second_kind_mask, s32 sound_id, s32 skip_piece, s32 flags, s32 piece_mask, u8 sound, s32 extra) {
+void moby_burst_debris_thran(struct Moby *moby, struct MobyBurstDebrisVelocityRange *velocity_range, f32 *spin_range, f32 *gravity_range, s32 second_kind_mask, s32 sound_id, s32 skip_piece, s32 flags, s32 piece_mask, u8 sound, s32 extra) {
     f32 velocity[4];
     u16 bangle_info;
     s32 piece_count;
@@ -55,8 +49,8 @@ void moby_burst_debris_thran(S_44BFC8_O *moby, struct MobyBurstDebrisVelocityRan
     if (moby == 0) {
         return;
     }
-    moby->bangle_mask = 0;
-    moby->unk_98 = 0;
+    moby->bangles = 0;
+    moby->collision = 0;
     if ((flags ^ 1) & 1) {
         bolts_drop_level(moby, 1, 0.0f);
     }
@@ -92,12 +86,12 @@ void moby_burst_debris_thran(S_44BFC8_O *moby, struct MobyBurstDebrisVelocityRan
         }
         velocity[2] = rand_range(velocity_range->unk_08, velocity_range->unk_18) * 0.020000001f;
         if (!(flags & 8)) {
-            vec_rotate_by_matrix(velocity, velocity, (u8 *)moby + 0xC0);
+            vec_rotate_by_matrix(velocity, velocity, &moby->matrix[0]);
         }
         if ((second_kind_mask >> i) & 1) {
-            drop = debris_moby_spawn(moby, 2, ((struct Moby *)moby)->oclass, i, (u8 *)moby + 0x10, (u8 *)moby + 0xF0, velocity, sound, spin, gravity, 0xB4, 0, 0x80);
+            drop = debris_moby_spawn(moby, 2, ((struct Moby *)moby)->oclass, i, &moby->position, &moby->rotation, velocity, sound, spin, gravity, 0xB4, 0, 0x80);
         } else {
-            drop = debris_moby_spawn(moby, 1, ((struct Moby *)moby)->oclass, i, (u8 *)moby + 0x10, (u8 *)moby + 0xF0, velocity, sound, spin, gravity, 0xB4, 0, 0x80);
+            drop = debris_moby_spawn(moby, 1, ((struct Moby *)moby)->oclass, i, &moby->position, &moby->rotation, velocity, sound, spin, gravity, 0xB4, 0, 0x80);
         }
         if (drop != 0) {
             if (extra != 0) {

@@ -43,7 +43,7 @@ extern u8 *scenery_instances_holostar;
 void arc_prop_arc_update_us(void);
 void arc_prop_init(struct Moby *o);
 void arc_prop_diamond_draw(u8 *obj);
-extern s32 damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern f32 rand_range_us(f32, f32);
 extern void moby_attachments_place(void *, void *);
 extern void particle_spawn_three_phase_us(void *, void *, void *, u32, u32, s32, s32, s32, s32);
@@ -63,7 +63,7 @@ void arc_prop_update_us(struct Moby *self)
     V4 a;
     V4 b;
     V4 c;
-    struct Moby *h;
+    struct MobyHit *h;
     f32 f;
     f32 ang;
     f32 t;
@@ -82,7 +82,7 @@ void arc_prop_update_us(struct Moby *self)
     case 1:
         h = damage_queue_get(self, -1, 0);
         if (h != 0) {
-            f = h->scale;
+            f = h->damage;
             if (3.0f < f) {
                 if (40.0f < f)
                     moby_set_state(self, 3, -1);

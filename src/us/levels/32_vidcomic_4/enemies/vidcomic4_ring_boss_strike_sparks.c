@@ -2,6 +2,7 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_32.h"
 #include "names/us/levels/shared.h"
+#include "structs/particle.h"
 
 #include "vu0.h"
 #include "structs/moby.h"
@@ -20,7 +21,7 @@ __asm__(".extern D_L32_001DE8DC_003A2428, 4");
 extern s32 D_L32_001DE8E0_003A2428;
 __asm__(".extern D_L32_001DE8E0_003A2428, 4");
 extern f32 rand_angle_us(void);
-extern u8 *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 
 /* Spawns sprite particles at the beam's strike point (pvars +0x1C0), scattered over a half disc
    and thrown upwards, faster nearer the middle. */
@@ -31,7 +32,7 @@ void vidcomic4_ring_boss_strike_sparks_us(struct Moby *moby) {
     f32 r;
     f32 k;
     s32 n;
-    u8 *p;
+    struct Particle *p;
     vu0_v4 v;
     vu0_v4 w;
 
@@ -50,7 +51,7 @@ void vidcomic4_ring_boss_strike_sparks_us(struct Moby *moby) {
         p = particle_spawn_sprite_us(&v, &w, n, 0x804020, rand_int_us(-2, -4), 0x7F, 0, 210000.0f,
                               84000.0f, 0.0f, 0);
         if (p != 0) {
-            p[2] = D_L32_0021F918_003A2428[23][0];
+            p->texture = D_L32_0021F918_003A2428[23][0];
         }
     }
 }

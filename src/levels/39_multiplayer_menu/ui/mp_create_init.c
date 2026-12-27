@@ -141,8 +141,8 @@ static __inline__ void D_init_00699838(CreatePage *page) {
 struct MpCreateScreen *mp_create_init(struct MpCreateScreen *screen) {
     ((void (*)(void *))mp_menu_init)(screen);
     screen->unk_60 = mp_create_methods;
-    mp_game_settings_create((u8 *)screen + 0x384);
-    screen->unk_2A4 = (u8 *)screen + 0x62C;
+    mp_game_settings_create(screen->unk_384);
+    screen->unk_2A4 = screen->unk_62C;
     {
         s32 mapNames[10] = { text_get(0xBB1), text_get(0xBB2), text_get(0xDA), text_get(0xBB4), text_get(0xD8), text_get(0xD4), text_get(0x18C4), text_get(0x18C5), text_get(0x18C6), text_get(0x18C7) };
         s32 modeNames[3] = { text_get(0x1024), text_get(0x10E2), text_get(0x1026) };

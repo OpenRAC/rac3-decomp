@@ -11,24 +11,26 @@
 
 /* localdecomp:start func_L01_003619C8 */
 typedef struct {
-    u8 pad0[0x1210];
-    s32 unk_1210;
-    u8 pad1214[0xC];
-    s32 unk_1220;
-    u8 pad1224[0x3A8];
-    s32 w15cc;
-    u8 pad15d0[0x20];
-    f32 f15f0;
-    u8 pad15f4[0xBC];
-    s32 w16b0;
-    u8 pad16b4[0x20];
-    s32 w16d4;
-    s32 w16d8;
-    u8 pad16dc[0xEE4];
-    u8 *moby;
-    s32 st;
-    u8 pad25c8[0x20];
-    unsigned long fl;
+    /* 0x00 */ u8 unk_00[0x90];
+    /* 0x90 */ vu0_v4 unk_90;
+    /* 0xA0 */ u8 unk_A0[0x1170];
+    /* 0x1210 */ s32 unk_1210;
+    /* 0x1214 */ u8 pad1214[0xC];
+    /* 0x1220 */ s32 unk_1220;
+    /* 0x1224 */ u8 pad1224[0x3A8];
+    /* 0x15CC */ s32 w15cc;
+    /* 0x15D0 */ u8 pad15d0[0x20];
+    /* 0x15F0 */ f32 f15f0;
+    /* 0x15F4 */ u8 pad15f4[0xBC];
+    /* 0x16B0 */ s32 w16b0;
+    /* 0x16B4 */ u8 pad16b4[0x20];
+    /* 0x16D4 */ s32 w16d4;
+    /* 0x16D8 */ s32 w16d8;
+    /* 0x16DC */ u8 pad16dc[0xEE4];
+    /* 0x25C0 */ u8 *moby;
+    /* 0x25C4 */ s32 st;
+    /* 0x25C8 */ u8 pad25c8[0x20];
+    /* 0x25E8 */ unsigned long fl;
 } H_00362758;
 typedef struct {
     /* 0x00 */ u8 unk_00;
@@ -311,7 +313,7 @@ l4cc:
                     agent_comet_spawn(o, s->slot, &v20, &v00, 0, D_L01_001E1BA4_003619C8);
                     D_L01_001E1BA4_003619C8 = 0;
                 } else {
-                    suck_shot_spawn(o, &v00, &v20, (u8 *)&D_001A4BE0_003619C8 + 0x90, h, D_L01_001E1BA4_003619C8, row->kind);
+                    suck_shot_spawn(o, &v00, &v20, &D_001A4BE0_003619C8.unk_90, h, D_L01_001E1BA4_003619C8, row->kind);
                     D_L01_001E1BA4_003619C8 = 0;
                 }
             }

@@ -4,6 +4,7 @@
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
 
 extern struct Hero hero_us;
 extern u8 hero_position_us[];
@@ -22,25 +23,6 @@ typedef struct {
     u8 unk_184[4];
     s32 unk_188;
 } QwackDuckVars;
-typedef struct {
-    u8 unk_00[0x10];
-    vu0_v4 pos;
-    u8 state;
-    u8 unk_21[0x21];
-    u8 unk_42;
-    u8 unk_43[5];
-    f32 unk_48;
-    u8 unk_4C[0x14];
-    u8 unk_60;
-    u8 unk_61[7];
-    QwackDuckVars *unk_68;
-    u8 unk_6C[0x10];
-    s16 unk_7C;
-    u8 unk_7E[0x42];
-    vu0_v4 unk_C0;
-    u8 unk_D0[0x20];
-    vu0_v4 unk_F0;
-} QwackDuckMoby;
 extern struct CollResult coll_result_us;
 extern struct WeaponRow weapon_table_l01_us[];
 extern u8 item_weapon_rows_us[];
@@ -79,9 +61,9 @@ extern f32 raycast_down_height_us(void *, s32, s32, f32);
 /* Updates a duck: rides moving platforms and reacts to hits, then by state waddles, idles, turns
    away from the hero, lays eggs (gun level 1 to 3) and checks the ground, ending in a puff of
    feathers when its timer runs out, the hero hurts it or it touches bad ground. */
-void qwack_duck_update_us(QwackDuckMoby *obj)
+void qwack_duck_update_us(struct Moby *obj)
 {
-    QwackDuckVars *p = obj->unk_68;
+    QwackDuckVars *p = obj->pvar;
     vu0_v4 a, b;
     f32 angle, r;
     s32 m;
@@ -89,11 +71,11 @@ void qwack_duck_update_us(QwackDuckMoby *obj)
     if (obj->state != 0 && carry_platform_us != 0) {
         f32 mtx[16];
         {
-        mat4_from_mat3_us(mtx, &obj->unk_C0);
+        mat4_from_mat3_us(mtx, &obj->matrix[0]);
         matrix_to_angles_us(mtx, &a);
-        moby_carry_pose(obj, (s32)carry_platform_us, &obj->pos, &a, &obj->pos, &b);
-        mat3_from_euler_vu0_us(&obj->unk_C0, &b);
-        obj->unk_F0 = b;
+        moby_carry_pose(obj, (s32)carry_platform_us, &obj->position, &a, &obj->position, &b);
+        mat3_from_euler_vu0_us(&obj->matrix[0], &b);
+        obj->rotation = b;
         }
     }
     m = damage_queue_get(obj, 0x8010000, 0);
@@ -101,9 +83,9 @@ void qwack_duck_update_us(QwackDuckMoby *obj)
         qwack_duck_end_us(obj);
     }
     if (((struct WeaponRow *)((u8 *)weapon_table_l01_us + item_weapon_rows_us[0x8F] * 0xF0))->level >= 2) {
-        obj->unk_7C = 3;
+        obj->bangles = 3;
     }
-    angle = fast_atan2_us(obj->pos.x - hero_us.pos.x, obj->pos.y - hero_us.pos.y);
+    angle = fast_atan2_us(obj->position.x - hero_us.pos.x, obj->position.y - hero_us.pos.y);
     if (hero_us.gravity_boots_on == 0 && level_custom_gravity_us == 0) {
         blob_shadow_add(obj, 0.4f);
     }
@@ -112,13 +94,13 @@ void qwack_duck_update_us(QwackDuckMoby *obj)
         moby_set_state((u8 *)obj, 1, -1);
         break;
     case 1:
-        if (obj->unk_60 & 2) {
+        if (obj->anim_flags & 2) {
             r = rand_range_us(0.0f, 100.0f);
             if (0.0f <= r && r < 20.0f) moby_anim_blend_us(obj, 0, 0, 10);
             if (20.0f <= r && r < 40.0f) moby_anim_blend_us(obj, 1, 0, 10);
             if (40.0f <= r && r < 100.0f) moby_anim_blend_us(obj, 2, 0, 10);
         }
-        if (anim_frame_reached_us(obj, 15.0f) && obj->unk_42 == 2) {
+        if (anim_frame_reached_us(obj, 15.0f) && obj->prev_seq == 2) {
             u8 n = ((struct WeaponRow *)((u8 *)weapon_table_l01_us + item_weapon_rows_us[0x8F] * 0xF0))->level;
             if (n != 0) {
                 if (n < 4) {
@@ -127,20 +109,20 @@ void qwack_duck_update_us(QwackDuckMoby *obj)
                 }
             }
         }
-        if (obj->unk_42 == 2) {
-            moby_yaw_turn_towards(obj, angle_add_us(obj->unk_F0.z, 3.1415927f), 0.000339369581f, p->accel, 0.000436332339f, 0.0261799414f);
+        if (obj->prev_seq == 2) {
+            moby_yaw_turn_towards(obj, angle_add_us(obj->rotation.z, 3.1415927f), 0.000339369581f, p->accel, 0.000436332339f, 0.0261799414f);
         }
-        if (vec_distance_xy_us(&obj->pos, hero_position_us) < 2.0f && gravity_cylinder_mode == 0 && level_custom_gravity_us == 0) {
+        if (vec_distance_xy_us(&obj->position, hero_position_us) < 2.0f && gravity_cylinder_mode == 0 && level_custom_gravity_us == 0) {
             moby_set_state((u8 *)obj, 2, -1);
             moby_anim_blend_us(obj, 3, 0, 10);
-            obj->unk_48 = 0.75f;
+            obj->anim_speed = 0.75f;
         }
         if (timer_tick_us(&p->unk_180) && gravity_cylinder_mode == 0 && level_custom_gravity_us == 0) {
             if (rand_below_us(2)) {
                 moby_set_state((u8 *)obj, 5, -1);
                 p->unk_180 = rand_int_us(400, 600);
                 moby_anim_blend_us(obj, 3, 0, 10);
-                obj->unk_48 = 0.75f;
+                obj->anim_speed = 0.75f;
             } else {
                 moby_set_state((u8 *)obj, 6, -1);
                 p->unk_180 = rand_int_us(180, 360);
@@ -149,7 +131,7 @@ void qwack_duck_update_us(QwackDuckMoby *obj)
         }
         break;
     case 6:
-        if (obj->unk_60 & 2) {
+        if (obj->anim_flags & 2) {
             moby_anim_blend_us(obj, 4, 0, 10);
         }
         if (timer_tick_us(&p->unk_180)) {
@@ -159,13 +141,13 @@ void qwack_duck_update_us(QwackDuckMoby *obj)
         }
         break;
     case 5:
-        if (obj->unk_60 & 2) {
+        if (obj->anim_flags & 2) {
             moby_anim_blend_us(obj, 3, 0, 10);
-            obj->unk_48 = 0.75f;
+            obj->anim_speed = 0.75f;
         }
-        if (vec_distance_xy_us(&obj->pos, hero_position_us) < 2.0f) {
+        if (vec_distance_xy_us(&obj->position, hero_position_us) < 2.0f) {
             moby_set_state((u8 *)obj, 2, -1);
-            obj->unk_48 = 0.1f;
+            obj->anim_speed = 0.1f;
             moby_anim_blend_us(obj, 3, 0, 10);
         }
         if (timer_tick_us(&p->unk_180)) {
@@ -174,36 +156,36 @@ void qwack_duck_update_us(QwackDuckMoby *obj)
         }
         {
             vu0_v4 c;
-            moby_yaw_turn_towards(obj, angle_add_us(obj->unk_F0.z, rand_range_us(-45.0f, 45.0f) * 0.017453292f), 0.000145444108f, p->accel, 0.000436332339f, 0.0130899707f);
-            vec_set_length_us(&b, &obj->unk_C0, 10.0f);
-            vec_add_ba(&a, &obj->pos, &b);
-            c = obj->pos;
-            walker_step(obj, &a, obj->unk_F0.z);
+            moby_yaw_turn_towards(obj, angle_add_us(obj->rotation.z, rand_range_us(-45.0f, 45.0f) * 0.017453292f), 0.000145444108f, p->accel, 0.000436332339f, 0.0130899707f);
+            vec_set_length_us(&b, &obj->matrix[0], 10.0f);
+            vec_add_ba(&a, &obj->position, &b);
+            c = obj->position;
+            walker_step(obj, &a, obj->rotation.z);
             if (p->unk_B0 >= 10) {
-                moby_yaw_turn_towards(obj, angle_add_us(obj->unk_F0.z, 3.1415927f), 0.000387850945f, p->accel, 0.000436332339f, 0.0130899707f);
+                moby_yaw_turn_towards(obj, angle_add_us(obj->rotation.z, 3.1415927f), 0.000387850945f, p->accel, 0.000436332339f, 0.0130899707f);
             }
         }
         break;
     case 2:
-        if (vec_distance_xy_us(&obj->pos, hero_position_us) < 2.0f) {
+        if (vec_distance_xy_us(&obj->position, hero_position_us) < 2.0f) {
             vu0_v4 c;
-            moby_yaw_turn_towards(obj, angle_add_us(obj->unk_F0.z, rand_range_us(-30.0f, 30.0f) * 0.017453292f), 0.000145444108f, p->accel, 0.000436332339f, 0.0130899707f);
-            vec_set_length_us(&b, &obj->unk_C0, 10.0f);
-            vec_add_ba(&a, &obj->pos, &b);
-            c = obj->pos;
-            walker_step(obj, &a, obj->unk_F0.z);
+            moby_yaw_turn_towards(obj, angle_add_us(obj->rotation.z, rand_range_us(-30.0f, 30.0f) * 0.017453292f), 0.000145444108f, p->accel, 0.000436332339f, 0.0130899707f);
+            vec_set_length_us(&b, &obj->matrix[0], 10.0f);
+            vec_add_ba(&a, &obj->position, &b);
+            c = obj->position;
+            walker_step(obj, &a, obj->rotation.z);
             if (p->unk_B0 >= 10) {
-                moby_yaw_turn_towards(obj, angle_add_us(obj->unk_F0.z, 3.1415927f), 5.8177644e-05f, p->accel, 0.000436332339f, 0.0130899707f);
-            } else if (angle_between_us(angle, obj->unk_F0.z) > 0.5235988f) {
+                moby_yaw_turn_towards(obj, angle_add_us(obj->rotation.z, 3.1415927f), 5.8177644e-05f, p->accel, 0.000436332339f, 0.0130899707f);
+            } else if (angle_between_us(angle, obj->rotation.z) > 0.5235988f) {
                 moby_yaw_turn_towards(obj, angle, 0.000387850945f, p->accel, 0.000436332339f, 0.0130899707f);
             }
         } else {
-            obj->unk_48 = 1.0f;
+            obj->anim_speed = 1.0f;
             moby_set_state((u8 *)obj, 1, -1);
         }
         break;
     case 9:
-        raycast_to_gravity_center_us(&obj->pos, &obj->pos, 0, 0, 0.5f);
+        raycast_to_gravity_center_us(&obj->position, &obj->position, 0, 0, 0.5f);
         {
             s32 mode = collision_hit_material_us();
             if (mode > 0 && mode != 10 && mode != 7 && gravity_cylinder_mode == 0) {
@@ -218,11 +200,11 @@ void qwack_duck_update_us(QwackDuckMoby *obj)
             vu0_v4 d, e, f;
             moby_gravity_up(obj, &d, 0);
             vec_set_length_us(&d, &d, 4.0f);
-            vec_add_ba(&e, &obj->pos, &d);
+            vec_add_ba(&e, &obj->position, &d);
             vec_set_length_us(&d, &d, -1.0f);
-            vec_add_ba(&f, &obj->pos, &d);
+            vec_add_ba(&f, &obj->position, &d);
             if (coll_line_us(&f, &e, 0, obj, 0) && (void *)coll_result_us.moby != hero_us.body_moby) {
-                obj->pos = coll_result_us.pos;
+                obj->position = coll_result_us.pos;
             }
         }
         {
@@ -237,13 +219,13 @@ void qwack_duck_update_us(QwackDuckMoby *obj)
         } else {
             moby_set_state((u8 *)obj, 0, -1);
         }
-        if (obj->unk_60 & 2) {
+        if (obj->anim_flags & 2) {
             r = rand_range_us(0.0f, 100.0f);
             if (0.0f <= r && r < 20.0f) moby_anim_blend_us(obj, 0, 0, 10);
             if (20.0f <= r && r < 40.0f) moby_anim_blend_us(obj, 1, 0, 10);
             if (40.0f <= r && r < 100.0f) moby_anim_blend_us(obj, 2, 0, 10);
         }
-        if (anim_frame_reached_us(obj, 15.0f) && obj->unk_42 == 2) {
+        if (anim_frame_reached_us(obj, 15.0f) && obj->prev_seq == 2) {
             u8 n = ((struct WeaponRow *)((u8 *)weapon_table_l01_us + item_weapon_rows_us[0x8F] * 0xF0))->level;
             if (n != 0) {
                 if (n < 4) {
@@ -259,13 +241,13 @@ void qwack_duck_update_us(QwackDuckMoby *obj)
         break;
     case 7:
     case 8:
-        if (obj->unk_60 & 2) {
+        if (obj->anim_flags & 2) {
             r = rand_range_us(0.0f, 100.0f);
             if (0.0f <= r && r < 20.0f) moby_anim_blend_us(obj, 0, 0, 10);
             if (20.0f <= r && r < 40.0f) moby_anim_blend_us(obj, 1, 0, 10);
             if (40.0f <= r && r < 100.0f) moby_anim_blend_us(obj, 2, 0, 10);
         }
-        if (anim_frame_reached_us(obj, 15.0f) && obj->unk_42 == 2) {
+        if (anim_frame_reached_us(obj, 15.0f) && obj->prev_seq == 2) {
             u8 n = ((struct WeaponRow *)((u8 *)weapon_table_l01_us + item_weapon_rows_us[0x8F] * 0xF0))->level;
             if (n != 0) {
                 if (n < 4) {
@@ -283,9 +265,9 @@ void qwack_duck_update_us(QwackDuckMoby *obj)
     if (gravity_cylinder_mode == 0 && level_custom_gravity_us == 0) {
         vu0_v4 t;
         s32 mode;
-        t = obj->pos;
+        t = obj->position;
         t.z += 0.5f;
-        obj->pos.z = raycast_down_height_us(&t, 0, 0, 0.5f);
+        obj->position.z = raycast_down_height_us(&t, 0, 0, 0.5f);
         mode = collision_hit_material_us();
         if (mode > 0 && mode != 10 && mode != 7 && mode != 2 && gravity_cylinder_mode == 0) {
             qwack_duck_end_us(obj);

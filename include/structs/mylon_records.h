@@ -16,6 +16,9 @@ struct MobyTimedSmokeRecord {
     /* 0x20 */ u8 unk_20;
     /* 0x21 */ u8 unk_21[0x75];
     /* 0x96 */ u16 unk_96;
+    /* 0x98 */ u8 unk_98[0x28];
+    /* 0xC0 */ u8 unk_C0[0x30];
+    /* 0xF0 */ vu0_v4 unk_F0;
 };
 
 /* Used by projectile_l22_impact_burst. */
@@ -26,6 +29,8 @@ struct ProjectileImpactBurstParticle {
     /* 0x04 */ u8 unk_04[5];
     /* 0x09 */ u8 unk_09;
     /* 0x0A */ s16 unk_0A;
+    /* 0x0C */ u8 unk_0C[0x14];
+    /* 0x20 */ u8 unk_20[0x10];
 };
 
 /* Used by projectile_l22_impact_burst. */
@@ -37,14 +42,6 @@ struct ProjectileImpactBurstParticleData {
     /* 0x0B */ u8 unk_0B;
     /* 0x0C */ u8 unk_0C[0x10];
     /* 0x1C */ f32 unk_1C;
-};
-
-/* Used by homing_projectile_spawn. */
-struct HomingProjectileSpawnDamageRecord {
-    /* 0x00 */ u8 unk_00[0xb];
-    /* 0x0B */ u8 unk_0B;
-    /* 0x0C */ u8 unk_0C[0x12];
-    /* 0x1E */ u16 unk_1E;
 };
 
 /* Used by laser_l22_beam_trace. */

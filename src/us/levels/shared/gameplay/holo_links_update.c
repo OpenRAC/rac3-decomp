@@ -5,6 +5,7 @@
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/gameplay_types.h"
+#include "structs/enemy.h"
 /* localdecomp:start func_L01_0037BB28 */
 #include "vu0.h"
 typedef struct {
@@ -36,7 +37,7 @@ extern f32 fast_cos_us(f32);
 extern f32 fast_sin_us(f32);
 extern void gravity_up(void *, void *);
 extern void vec_scale_us(void *, void *, f32);
-extern u8 *moby_damage_record_us(u8 *);
+extern struct DamageRecord *moby_damage_record_us(u8 *);
 extern s32 timer_tick_us(void *);
 
 /* Updates the Holo Shield's links: links each moby that its 6 u ball_damage touches for 3000
@@ -47,7 +48,7 @@ void holo_links_update_us(struct Moby *a) {
     vu0_q q0;
     vu0_q tmp;
     S_Slot *p;
-    struct Moby *v;
+    struct DamageRecord *v;
     s32 n;
     s32 i;
     s32 k;
@@ -87,7 +88,7 @@ void holo_links_update_us(struct Moby *a) {
             v = moby_damage_record_us(s5->slots[k].target);
             if (v != 0) {
                 gravity_up(&a->position, &tmp);
-                vec_scale_us(&tmp, &tmp, v->position.x);
+                vec_scale_us(&tmp, &tmp, v->aim_height);
                 vec_add_ba(&p->unk_30, s5->slots[k].target + 0x10, &tmp);
             }
         }

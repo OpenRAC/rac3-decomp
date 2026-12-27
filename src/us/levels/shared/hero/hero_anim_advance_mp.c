@@ -3,6 +3,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/shared_hero_records.h"
 #include "structs/hero_types.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L39_0061FCB0 */
 
@@ -17,7 +18,7 @@ extern void sound_stop_mp(s32);
 
 /* from rac1-decomp's advance_hero_animation */
 void hero_anim_advance_mp_us(MpHeroAnimAdvanceState *s) {
-    MpAnimatedHeroMoby *a = s->body_moby;
+    struct Moby *a = s->body_moby;
     u8 oldIdx;
     f32 old;
     s32 same;
@@ -28,10 +29,10 @@ void hero_anim_advance_mp_us(MpHeroAnimAdvanceState *s) {
     f32 prev;
 
     s->anim_flags &= ~3;
-    oldIdx = a->keyframe;
+    oldIdx = a->prev_key;
     old = a->anim_time;
-    same = (a->anim_index == a->anim_index2);
-    if (a->anim_index == a->anim_index2) {
+    same = (a->prev_seq == a->cur_seq);
+    if (a->prev_seq == a->cur_seq) {
         a->anim_time = old + s->anim_speed * s->anim_key_rate;
     } else if (s->anim_blend_curve >= 0) {
         a->anim_time = hero_anim_blend_curves_l39_us[s->anim_blend_curve][s->anim_blend_step++];
@@ -46,50 +47,50 @@ void hero_anim_advance_mp_us(MpHeroAnimAdvanceState *s) {
     }
     delta = a->anim_time - old;
     while (a->anim_time >= 1.0f) {
-        if (a->anim_index != a->anim_index2) {
-            a->anim_index = a->anim_index2;
-            a->anim_trigger_count = a->pclass->anim[a->anim_index]->anim_trigger_count;
+        if (a->prev_seq != a->cur_seq) {
+            a->prev_seq = a->cur_seq;
+            a->anim_trigger_count = a->pclass->sequences[a->prev_seq]->trigger_count;
         }
         s->anim_blend_curve = -1;
         s->anim_flags |= 1;
-        a->keyframe = a->counter;
+        a->prev_key = a->cur_key;
         a->prev_keyframe = a->cur_keyframe;
-        a->counter++;
+        a->cur_key++;
         if (s->queued_frame_request != 0) {
             s->queued_frame_request = 0;
             s->anim_key_rate = hero_anim_loop_exit_rate_mp_us;
             a->anim_time = s->queued_frame_request;
-            a->counter = s->queued_anim_frame;
-            a->cur_keyframe = a->pclass->anim[a->anim_index2]->unk_1C[a->counter];
+            a->cur_key = s->queued_anim_frame;
+            a->cur_keyframe = a->pclass->sequences[a->cur_seq]->frames[a->cur_key];
             hero_anim_clear_loop_mp(s);
         } else {
-            if (s->anim_loop_frame != -1 && s->queued_anim_frame < a->counter) {
+            if (s->anim_loop_frame != -1 && s->queued_anim_frame < a->cur_key) {
                 s->anim_key_rate = 0.33333334f;
                 a->anim_time = 0.0f;
-                a->counter = s->anim_loop_frame;
-                a->cur_keyframe = a->pclass->anim[a->anim_index2]->unk_1C[a->counter];
+                a->cur_key = s->anim_loop_frame;
+                a->cur_keyframe = a->pclass->sequences[a->cur_seq]->frames[a->cur_key];
             } else {
-                if (a->counter >= a->pclass->anim[a->anim_index2]->unk_10) {
-                    a->counter = 0;
+                if (a->cur_key >= a->pclass->sequences[a->cur_seq]->frame_count) {
+                    a->cur_key = 0;
                     s->anim_flags |= 2;
                 }
-                a->cur_keyframe = a->pclass->anim[a->anim_index2]->unk_1C[a->counter];
+                a->cur_keyframe = a->pclass->sequences[a->cur_seq]->frames[a->cur_key];
                 a->anim_time -= 1.0f;
                 a->anim_time /= s->anim_key_rate;
-                s->anim_key_rate = *a->prev_keyframe;
+                s->anim_key_rate = *(f32 *)a->prev_keyframe;
                 a->anim_time *= s->anim_key_rate;
             }
         }
     }
     if (same && a->anim_trigger_count != 0) {
-        MpAnimSequence *q = a->pclass->anim[a->anim_index];
+        MpAnimSequence *q = ((MpAnimSequence *)a->pclass->sequences[a->prev_seq]);
         s32 *ep = (s32 *)&q->unk_1C[q->unk_10];
-        pNew = (a->keyframe << 4) + (s32)(a->anim_time * 16.0f);
+        pNew = (a->prev_key << 4) + (s32)(a->anim_time * 16.0f);
         pOld = (oldIdx << 4) + (s32)(old * 16.0f);
         for (i = 0; i < q->anim_trigger_count; i++, ep++) {
             ev = *ep;
             if (pOld < (ev >> 16) && !(pNew < (ev >> 16))) {
-                if (a->anim_index != a->anim_index2 || a->anim_index != 0x28) {
+                if (a->prev_seq != a->cur_seq || a->prev_seq != 0x28) {
                     u16 id = ev;
                     if (id - 0x25 < 3U && a->oclass != 0x171C) id = 0;
                     moby_play_sound_mp(id, 0, a);
@@ -119,6 +120,6 @@ void hero_anim_advance_mp_us(MpHeroAnimAdvanceState *s) {
             s->anim_step = delta;
         }
     }
-    s->anim_changing = (a->anim_index != a->anim_index2);
+    s->anim_changing = (a->prev_seq != a->cur_seq);
 }
 /* localdecomp:end func_L39_0061FCB0 */

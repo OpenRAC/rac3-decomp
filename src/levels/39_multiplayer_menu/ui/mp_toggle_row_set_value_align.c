@@ -10,7 +10,7 @@ s32 gui_l01_element_set_alignment(s32, s32, s32);
 /* localdecomp:start func_L39_00680330 */
 s32 gui_l01_element_set_alignment(s32, s32, s32);
 
-/* Aligns the value: -1 left, 0 centre, 1 right (assumed). */
+/* Aligns the value: -1 left, 0 centre, 1 right. */
 void mp_toggle_row_set_value_align(struct MpToggleRow *self, s32 alignment) {
     s32 anchor;
 

@@ -220,8 +220,10 @@ void volume_sphere_random_point(void *pa, void *pb, f32 inner, void *pout) {
 /* localdecomp:start func_L02_003BB1D0 */
 #include "vu0.h"
 typedef struct {
-    u8 pad0[0x28];
-    f32 max_length;
+    /* 0x00 */ u8 unk_00[0x10];
+    /* 0x10 */ vu0_v4 unk_10;
+    /* 0x20 */ u8 unk_20[0x8];
+    /* 0x28 */ f32 max_length;
 } VolumeCapEntry;
 extern void vec_split_along_003BB1D0(void *, void *, void *, void *);
 
@@ -231,7 +233,7 @@ void volume_cap_random_point(void *entry, void *point, f32 inner, void *depth) {
     VolumeCapEntry *cap = entry;
     vu0_v4 d[3];
 
-    vec_sub_ab(&d[0], (u8 *)cap + 0x10, cap);
+    vec_sub_ab(&d[0], &cap->unk_10, cap);
     rand_direction(point, inner * cap->max_length, cap->max_length);
     if (depth != 0) {
         if (0.0f < cap->max_length) {

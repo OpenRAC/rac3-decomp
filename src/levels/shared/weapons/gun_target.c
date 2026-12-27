@@ -8,6 +8,7 @@
 #include "structs/moby.h"
 #include "vu0.h"
 #include "structs/vector.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L01_00450BB0 */
 typedef struct {
@@ -16,7 +17,7 @@ typedef struct {
 
 extern struct Hero hero_00450BB0;
 extern GunSkipClasses gun_target_skip_classes;
-extern f32 *moby_damage_record(u8 *moby);
+extern struct DamageRecord *moby_damage_record(u8 *moby);
 extern u8 *gun_aim_target(void *from, void *aim, f32 far_yaw, f32 far_pitch, f32 range, f32 near_pitch,
                              f32 near_yaw, Vec4f *at, s32 a3, s32 t0, s32 t1, s32 kind,
                              GunSkipClasses *skip, s32 s0, s32 s8, s32 s10);
@@ -33,8 +34,8 @@ u8 *gun_target(void *from, void *aim, f32 far_yaw, f32 far_pitch, f32 range, f32
     Vec4f at;
 
     if (target != 0 && target[0x20] != 0xFE && target[0x20] != 0xFD) {
-        f32 *health = moby_damage_record(target);
-        if (health != 0 && 0.0f < *health) return ratchet->lockon_target;
+        struct DamageRecord *health = moby_damage_record(target);
+        if (health != 0 && 0.0f < health->health) return ratchet->lockon_target;
     }
     skip = gun_target_skip_classes;
     if (hero_00450BB0.look_cam_mode == 1) return 0;

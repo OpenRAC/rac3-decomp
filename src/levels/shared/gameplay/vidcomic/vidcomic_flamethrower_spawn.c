@@ -2,6 +2,7 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
 #include "vu0.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L30_00351CB0 */
 typedef struct {
@@ -16,16 +17,16 @@ typedef struct {
     /* 0x31 */ u8 pad31[0x68 - 0x31];
     /* 0x68 */ V_350DA0 *unk_68;
 } O_350DA0;
-extern O_350DA0 *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern void vidcomic_flamethrower_update(O_350DA0 *);
 /* Spawns the flamethrower moby at the given moby's position, runs its first update and returns
    it (0 if no moby slot is free). */
 O_350DA0 *vidcomic_flamethrower_spawn(O_350DA0 *source) {
-    O_350DA0 *moby = moby_spawn(5951, 128);
+    struct Moby *moby = moby_spawn(5951, 128);
     if (moby != 0) {
-        moby->unk_30 = 255;
-        moby->unk_68->unk_18 = 0;
-        moby->pos = source->pos;
+        moby->update_dist = 255;
+        ((V_350DA0 *)moby->pvar)->unk_18 = 0;
+        *(vu0_q *)&moby->position = source->pos;
         vidcomic_flamethrower_update(moby);
     }
     return moby;

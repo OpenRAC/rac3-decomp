@@ -171,55 +171,6 @@ struct KerwanBossTimersVars {
     /* 0x2F0 */ struct SpringJointLayer layer_2F0;
 };
 
-/* Used by kerwan_boss_upkeep_us. */
-struct KerwanBossUpkeepVars {
-    /* 0x000 */ u8 unk_00[0x30];
-    /* 0x030 */ s16 unk_30;
-    /* 0x032 */ u8 unk_32[5];
-    /* 0x037 */ u8 unk_37;
-    /* 0x038 */ u8 unk_38[8];
-    /* 0x040 */ f32 unk_40;
-    /* 0x044 */ s16 unk_44;
-    /* 0x046 */ u8 unk_46[0x11];
-    /* 0x057 */ u8 unk_57;
-    /* 0x058 */ u8 unk_58[0xb0];
-    /* 0x108 */ void *unk_108;
-    /* 0x10C */ u8 unk_10C[0x74];
-    /* 0x180 */ s32 unk_180;
-    /* 0x184 */ s16 unk_184;
-    /* 0x186 */ u8 unk_186[0xa];
-    /* 0x190 */ s32 unk_190;
-    /* 0x194 */ u8 unk_194[8];
-    /* 0x19C */ s32 unk_19C;
-    /* 0x1A0 */ f32 unk_1A0;
-    /* 0x1A4 */ void *unk_1A4;
-    /* 0x1A8 */ void *unk_1A8;
-    /* 0x1AC */ s32 unk_1AC;
-    /* 0x1B0 */ u8 unk_1B0[0xc];
-    /* 0x1BC */ s32 unk_1BC;
-    /* 0x1C0 */ u8 unk_1C0[0x24];
-    /* 0x1E4 */ s32 unk_1E4;
-    /* 0x1E8 */ u8 unk_1E8[0x24];
-    /* 0x20C */ s32 unk_20C;
-    /* 0x210 */ s16 unk_210;
-    /* 0x212 */ s16 unk_212;
-    /* 0x214 */ s16 unk_214;
-    /* 0x216 */ s16 unk_216;
-    /* 0x218 */ s16 unk_218;
-    /* 0x21A */ s16 unk_21A;
-    /* 0x21C */ u8 unk_21C[4];
-    /* 0x220 */ s32 unk_220;
-    /* 0x224 */ s32 unk_224;
-    /* 0x228 */ u8 unk_228[0x18];
-    /* 0x240 */ vu0_v4 unk_240;
-    /* 0x250 */ u8 unk_250[0x10];
-    /* 0x260 */ vu0_v4 unk_260;
-    /* 0x270 */ u8 unk_270[0x60];
-    /* 0x2D0 */ vu0_v4 unk_2D0;
-    /* 0x2E0 */ u8 unk_2E0[0x70];
-    /* 0x350 */ vu0_v4 unk_350;
-};
-
 /* Used by kerwan_breakable_beam_alt_update, kerwan_breakable_beam_small_update and
    kerwan_breakable_beam_update. */
 struct KerwanBreakableBeamVars {

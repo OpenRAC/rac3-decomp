@@ -11,6 +11,7 @@
  */
 /* localdecomp:start func_L39_00661E88 */
 #include "vu0.h"
+#include "structs/guber.h"
 
 typedef union HeroRemoteSyncDecodeBuf {
     u8 b[8];
@@ -131,7 +132,7 @@ void hero_remote_sync_mp_us(struct FlagRecord *o) {
             if (r->unk_14 & 0x1000000) {
                 u8 id = r->next_state;
 
-                copy_memory_aligned_us(&v, (u8 *)r + 0x6D, 12);
+                copy_memory_aligned_us(&v, r->unk_6D, 12);
                 if (decode_00661E88(o->unk_19E4) == id) {
                     goto copy;
                 }
@@ -185,7 +186,7 @@ void hero_remote_sync_mp_us(struct FlagRecord *o) {
                 if ((decode_00661E88(o->unk_19E6) ^ 0x14) == 0 && o->unk_2F0 < 211) {
                     goto copy;
                 }
-                (*(void (**)(void *, s32, s32, s32, s32))(o->unk_14 + 0x34))(o, id, 1, 1, 1);
+                (((struct GuberVtable *) o->unk_14)->set_state)(o, id, 1, 1, 1);
 copy:
                 {
                 vu0_v4 w __attribute__((aligned(16)));
@@ -195,19 +196,19 @@ copy:
                 unpack_angles_mp(&w, &b4);
                 ((s32 *)&w)[3] = 0;
                 if ((decode_00661E88(o->unk_19E6) ^ 0xE) != 0 &&
-                    angle_between_us(o->unk_B0.z, ((f32 *)&w)[2]) > 229.18311f) {
+                    angle_between_us(o->unk_B0.z, w.z) > 229.18311f) {
                     vu0_v4 n[3];
 
-                    o->unk_FD0 = ((f32 *)&w)[2];
+                    o->unk_FD0 = w.z;
                     mat3_from_euler_vu0_us((f32 *)n, (f32 *)&w);
                     o->unk_FC0 = n[0];
                     hero_turn_towards_mp_us(o, 0, 0.2f, 0.45f, 0.40724349f);
                 }
                 }
             } else {
-                ((f32 *)&v)[0] = r->unk_10 * 0.015625f;
-                ((f32 *)&v)[1] = r->unk_12 * 0.015625f;
-                ((f32 *)&v)[2] = (u16)r->unk_14 * 0.015625f;
+                v.x = r->unk_10 * 0.015625f;
+                v.y = r->unk_12 * 0.015625f;
+                v.z = (u16)r->unk_14 * 0.015625f;
             }
             f = 0.3f;
             if (r->unk_14 & 0x1000000) {

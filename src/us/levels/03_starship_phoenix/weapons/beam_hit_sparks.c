@@ -2,6 +2,7 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_03.h"
 #include "names/us/levels/shared.h"
+#include "structs/particle.h"
 
 /*
  * NTSC-U version of `beam_hit_sparks` in
@@ -17,7 +18,7 @@ extern void beam_hit_sparks_us(void *);
 extern f32 rand_range_us(f32, f32);
 
 /* localdecomp:start func_L03_00394CA8 */
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern f32 rand_angle_us(void);
 extern void dir_from_angles_us(void *, f32, f32, f32);
 extern s32 rand_int_us(s32, s32);
@@ -35,16 +36,16 @@ void beam_hit_sparks_us(void *arg) {
     f32 t;
     s32 c = 0;
     s32 i;
-    BeamHitParticle *s;
-    s = (BeamHitParticle *)particle_spawn_flame(arg, &D_L03_001D66B0_00394CA8, 15, 0xFFFFFF, 1, 127, 127, size_00396320(4.0f), size_00396320(2.0f), 0.0f, 0);
+    struct Particle *s;
+    s = particle_spawn_flame(arg, &D_L03_001D66B0_00394CA8, 15, 0xFFFFFF, 1, 127, 127, size_00396320(4.0f), size_00396320(2.0f), 0.0f, 0);
     if (s) {
-        s->unk_02 = *particle_texture_lists_l03_us.texture;
-        c = s->frame + 0x20;
+        s->texture = *particle_texture_lists_l03_us.texture;
+        c = s->spin + 0x20;
     }
-    s = (BeamHitParticle *)particle_spawn_flame(arg, &D_L03_001D66B0_00394CA8, 15, 0x40FF40, 1, 64, 32, size_00396320(6.0f), size_00396320(6.0f), 0.0f, 0);
+    s = particle_spawn_flame(arg, &D_L03_001D66B0_00394CA8, 15, 0x40FF40, 1, 64, 32, size_00396320(6.0f), size_00396320(6.0f), 0.0f, 0);
     if (s) {
-        s->unk_02 = *particle_texture_lists_l03_us.texture;
-        s->frame = c;
+        s->texture = *particle_texture_lists_l03_us.texture;
+        s->spin = c;
     }
     for (i = 0; i < 20; i++) {
         s32 n;
@@ -55,15 +56,15 @@ void beam_hit_sparks_us(void *arg) {
         dir_from_angles_us(v, u, a, b);
         n = rand_int_us(-10, 10) + 30;
         t = rand_range_us(-0.4f, 0.4f) + 0.8f;
-        s = (BeamHitParticle *)particle_spawn_flame(arg, v, n, 0x40FF40, rand_below_us(2) ? -1 : 1, 64, 32, size_00396320(t), size_00396320(t), 0.00272222236f, 0);
+        s = particle_spawn_flame(arg, v, n, 0x40FF40, rand_below_us(2) ? -1 : 1, 64, 32, size_00396320(t), size_00396320(t), 0.00272222236f, 0);
         if (s) {
-            s->unk_02 = *particle_texture_lists_l03_us.texture;
-            c = s->frame + 0x20;
+            s->texture = *particle_texture_lists_l03_us.texture;
+            c = s->spin + 0x20;
         }
-        s = (BeamHitParticle *)particle_spawn_flame(arg, v, n, 0xF7F7F7, rand_below_us(2) ? -1 : 1, 48, 48, size_00396320(t * 0.6f), size_00396320(t * 0.6f), 0.00272222236f, 0);
+        s = particle_spawn_flame(arg, v, n, 0xF7F7F7, rand_below_us(2) ? -1 : 1, 48, 48, size_00396320(t * 0.6f), size_00396320(t * 0.6f), 0.00272222236f, 0);
         if (s) {
-            s->unk_02 = *particle_texture_lists_l03_us.texture;
-            s->frame = c;
+            s->texture = *particle_texture_lists_l03_us.texture;
+            s->spin = c;
         }
     }
 }

@@ -4,6 +4,7 @@
 #include "structs/moby.h"
 #include "common.h"
 #include "structs/effects_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L01_0039C798 */
 #include "vu0.h"
@@ -34,7 +35,7 @@ s32 nanotech_heal_glow_draw_us(struct Moby *obj) {
     extern void vec_set_length_us(void *, void *, f32);
     extern s32 timer_tick_short_us(void *);
     extern s32 colour_lerp_us(s32, s32, f32);
-    extern u8 *particle_spawn_still_us(void *, s32, s32, s32, s32, s32, s32, s32, f32);
+    extern struct Particle *particle_spawn_still_us(void *, s32, s32, s32, s32, s32, s32, s32, f32);
     Vec4 va;
     Vec4 vb;
     s32 found;
@@ -49,7 +50,7 @@ s32 nanotech_heal_glow_draw_us(struct Moby *obj) {
     f32 d;
     f32 t;
     f32 keep;
-    u8 *r;
+    struct Particle *r;
 
     st = obj->pvar;
     vec_sub_ab(&va, &D_L01_001E2A40_0039C798, &obj->position);
@@ -89,13 +90,13 @@ s32 nanotech_heal_glow_draw_us(struct Moby *obj) {
                               (u8)(s32)st->angle[i], x, 0, 2, 1, 0,
                               nanotech_glow_ring_sizes_us[i] * d);
         if (r != 0) {
-            r[2] = *D_L01_00221118_0039C798[0xF8 / 4];
+            r->texture = *D_L01_00221118_0039C798[0xF8 / 4];
         }
         r = particle_spawn_still_us(&va, ah | 0xFFFFFF,
                               (u8)(s32)st->angle[i], D_L01_001DE210, D_L01_001DE20C, 2, 1, 0,
                               nanotech_glow_ring_sizes_us[i] * (d * 0.7f));
         if (r != 0) {
-            r[2] = *D_L01_00221118_0039C798[0xF8 / 4];
+            r->texture = *D_L01_00221118_0039C798[0xF8 / 4];
         }
         vec_add_ab(&va, &va, &vb);
     }

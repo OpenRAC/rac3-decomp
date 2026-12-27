@@ -49,7 +49,7 @@ extern s32 class_sound_play(s32, s32, s32, s32);
 extern f32 lerp(f32, f32, f32);
 extern void particle_emitter_update(void *, void *);
 extern void moby_colour_pulse_update(void *, void *);
-extern s32 damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern void moby_hit_flash_start_front(void *, void *);
 extern void moby_set_class(void *, s32);
 extern void vidcomic_block_hit_sparks(struct Moby *, u8 *);
@@ -75,7 +75,7 @@ __asm__(".extern D_L35_001DE9A0, 4");
    hit takes health and changes the model to a more damaged class, breaking it (state 2) at zero. */
 void vidcomic_block_intact_update(struct Moby *moby) {
     struct VidcomicBlockVars *pvars = moby->pvar;
-    struct VidcomicBlockHitSparksHit *hit;
+    struct MobyHit *hit;
     struct Moby *attacker;
     struct Hero *ratchet;
 
@@ -100,7 +100,7 @@ void vidcomic_block_intact_update(struct Moby *moby) {
         return;
     }
     moby->hit = 0xFF;
-    if (!(0.0f < hit->unk_2C)) {
+    if (!(0.0f < hit->damage)) {
         return;
     }
     if (pvars->timer > 0) {
@@ -123,7 +123,7 @@ void vidcomic_block_intact_update(struct Moby *moby) {
     ((VidcomicBlockEmitterData *)vidcomic_block_emitter)->unk_04 = vidcomic_block_hit_emitter_rate;
     vidcomic_block_hit_sparks(moby, hit);
     pvars->timer = 12;
-    pvars->unk_94 -= hit->unk_2C;
+    pvars->unk_94 -= hit->damage;
     if (pvars->unk_94 <= 0.0f) {
         moby_set_state(moby, 2, -1);
         return;

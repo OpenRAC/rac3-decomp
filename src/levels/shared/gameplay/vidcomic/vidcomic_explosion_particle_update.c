@@ -4,6 +4,7 @@
 #include "names/levels/level_30.h"
 #include "names/levels/shared.h"
 #include "structs/moby.h"
+#include "structs/particle.h"
 
 /* declared by functions of L30_0034EB98.c, which this file was cut from */
 
@@ -201,7 +202,7 @@ extern u8 zero_vector[] __attribute__((section(".sdata")));
 extern void particle_emitter_update(void *, void *);
 extern void vec_jitter_disc_xz(void *, f32);
 extern s32 rand_int(s32, s32);
-extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void vidcomic_light_update(void *, void *, s32, f32, f32);
 extern void light_release(u8 *p);
 
@@ -225,7 +226,7 @@ void vidcomic_missile_explosion_draw(void *moby_ptr) {
     s32 red;
     s32 green;
     s32 blue;
-    u8 *spark;
+    struct Particle *spark;
     f32 size;
     s32 t;
 
@@ -257,8 +258,8 @@ void vidcomic_missile_explosion_draw(void *moby_ptr) {
                         size = rand_range(vidcomic_explosion_spark_size_min, vidcomic_explosion_spark_size_max);
                         spark = particle_spawn_spinning_sprite(&pos, zero_vector, life, spin, color, end_color, size, size * vidcomic_explosion_spark_end_scale, 0.0f, 0);
                         if (spark != 0) {
-                            spark[2] = (tb->unk_1D4)[vidcomic_explosion_spark_texture];
-                            spark[3] = vidcomic_explosion_spark_blend;
+                            spark->texture = (tb->unk_1D4)[vidcomic_explosion_spark_texture];
+                            spark->blend = vidcomic_explosion_spark_blend;
                         }
                     }
                 }

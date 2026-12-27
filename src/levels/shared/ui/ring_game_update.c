@@ -880,28 +880,28 @@ struct Moby *ring_game_spawn_ring(struct Moby *owner, f32 distance) {
 /* Spawns the ring's pointer moby (class 0x1C40), places it three quarters of the way from the
    ring joint 32 below the given one to the given joint, and returns it. */
 struct RingGameSpawnRecord *ring_game_spawn_pointer(struct Moby *owner, void *ring, s32 joint) {
-    struct RingGameSpawnRecord *pointer = moby_spawn(0x1C40, 0x80);
+    struct Moby *pointer = moby_spawn(0x1C40, 0x80);
     vu0_v4 inner;
     vu0_v4 outer;
     vu0_v4 offset;
     if (pointer != 0) {
         if (ring != 0) {
-            moby_point_position(ring, 0x20, &pointer->unk_10);
+            moby_point_position(ring, 0x20, &pointer->position);
         }
-        *(vu0_q *)&pointer->unk_F0 = *(vu0_q *)&((GameCameraPositionData *)game_camera_position)->unk_10;
-        mat3_from_euler_vu0(pointer->unk_C0, &pointer->unk_F0);
-        pointer->unk_30 = 0xFF;
-        pointer->unk_32 = 0xFF;
-        pointer->unk_31 = 1;
-        pointer->owner = owner;
+        *(vu0_q *)&pointer->rotation = *(vu0_q *)&((GameCameraPositionData *)game_camera_position)->unk_10;
+        mat3_from_euler_vu0(&pointer->matrix[0], &pointer->rotation);
+        pointer->update_dist = 0xFF;
+        pointer->draw_dist = 0xFF;
+        pointer->in_view = 1;
+        pointer->parent = owner;
         pointer->light = owner->light;
-        pointer->unk_34 &= 0xFF7F;
+        pointer->mode_flags &= 0xFF7F;
         moby_pack_render_fields(pointer, 0x505050, 0xE, 0xE, 0xE);
         moby_point_position(ring, joint - 0x20, &inner);
         moby_point_position(ring, joint, &outer);
         vec_sub_ba(&offset, &outer, &inner);
         vec_set_length(&offset, &offset, 0.75f);
-        vec_add_ab(&pointer->unk_10, &pointer->unk_10, &offset);
+        vec_add_ab(&pointer->position, &pointer->position, &offset);
         moby_update_bounds(pointer);
     }
     return pointer;
@@ -919,18 +919,18 @@ typedef struct {
 /* Spawns the cover moby (class 0x1C4F) on top of the ring, with the ring's position and
    rotation, and remembers the ring in its pvars. */
 struct RingGameSpawnRecord *ring_game_spawn_cover(u8 *owner, struct RingGameSpawnRecord3 *ring) {
-    struct RingGameSpawnRecord *cover = moby_spawn(0x1C4F, 0x80);
+    struct Moby *cover = moby_spawn(0x1C4F, 0x80);
     if (cover != 0) {
-        cover->owner = owner;
-        cover->unk_30 = 0xFF;
-        cover->unk_32 = 0xFF;
-        cover->unk_31 = 1;
-        cover->unk_20 = 0;
+        cover->parent = owner;
+        cover->update_dist = 0xFF;
+        cover->draw_dist = 0xFF;
+        cover->in_view = 1;
+        cover->state = 0;
         cover->light = ring->light;
-        ((RingGameSpawnRecordUnk68 *)cover->unk_68)->ring = ring;
-        *(vu0_q *)&cover->unk_10 = *(vu0_q *)&ring->unk_10;
-        *(vu0_q *)&cover->unk_F0 = *(vu0_q *)&ring->unk_F0;
-        mat3_from_euler_vu0(cover->unk_C0, &cover->unk_F0);
+        ((RingGameSpawnRecordUnk68 *)cover->pvar)->ring = ring;
+        *(vu0_q *)&cover->position = *(vu0_q *)&ring->unk_10;
+        *(vu0_q *)&cover->rotation = *(vu0_q *)&ring->unk_F0;
+        mat3_from_euler_vu0(&cover->matrix[0], &cover->rotation);
     }
     return cover;
 }
@@ -1052,16 +1052,18 @@ f32 angle_add_degrees(f32 angle, f32 step) {
 /* localdecomp:start func_L03_003AD098 */
 
 typedef struct A_003AD098 {
-    struct Moby *unk_00;
-    u8 pad4[0x14];
-    s32 sound;
-    void *unk_1C;
-    u8 pad20[0x48 - 0x20];
-    f32 angle;
-    u8 pad4C[0x150 - 0x4C];
-    f32 angle2;
-    u8 pad154[0x1D0 - 0x154];
-    f32 angle3;
+    /* 0x00 */ struct Moby *unk_00;
+    /* 0x04 */ u8 pad4[0x14];
+    /* 0x18 */ s32 sound;
+    /* 0x1C */ void *unk_1C;
+    /* 0x20 */ u8 pad20[0x48 - 0x20];
+    /* 0x48 */ f32 angle;
+    /* 0x4C */ u8 unk_4C[0xA4];
+    /* 0xF0 */ u8 unk_F0[0x60];
+    /* 0x150 */ f32 angle2;
+    /* 0x154 */ u8 unk_154[0x1C];
+    /* 0x170 */ u8 unk_170[0x60];
+    /* 0x1D0 */ f32 angle3;
 } A_003AD098;
 
 
@@ -1085,9 +1087,9 @@ s32 ring_game_step_turn(struct Moby *moby) {
         }
         vars->angle = angle_add_degrees_003AD098(vars->angle, 10.0f) ;
         vars->angle2 = angle_add(0.0f, vars->angle * 0.017453292f);
-        joint_layer_drive_003AD098(vars->unk_1C, (u8 *)vars + 0xF0, 0, 2.88f, 2.88f);
+        joint_layer_drive_003AD098(vars->unk_1C, vars->unk_F0, 0, 2.88f, 2.88f);
         vars->angle3 = angle_add(0.0f, vars->angle * 0.017453292f);
-        joint_layer_drive_003AD098(vars->unk_1C, (u8 *)vars + 0x170, 1, 2.88f, 2.88f);
+        joint_layer_drive_003AD098(vars->unk_1C, vars->unk_170, 1, 2.88f, 2.88f);
         ring_vars->angle = angle_add_degrees_003AD098(ring_vars->angle, -D_L03_001DE5C8_003AD098);
         break;
     case 1:
@@ -1096,9 +1098,9 @@ s32 ring_game_step_turn(struct Moby *moby) {
         }
         vars->angle = angle_add_degrees_003AD098(vars->angle, -10.0f) ;
         vars->angle2 = angle_add(0.0f, vars->angle * 0.017453292f);
-        joint_layer_drive_003AD098(vars->unk_1C, (u8 *)vars + 0xF0, 0, 2.88f, 2.88f);
+        joint_layer_drive_003AD098(vars->unk_1C, vars->unk_F0, 0, 2.88f, 2.88f);
         vars->angle3 = angle_add(0.0f, vars->angle * 0.017453292f);
-        joint_layer_drive_003AD098(vars->unk_1C, (u8 *)vars + 0x170, 1, 2.88f, 2.88f);
+        joint_layer_drive_003AD098(vars->unk_1C, vars->unk_170, 1, 2.88f, 2.88f);
         ring_vars->angle = angle_add_degrees_003AD098(ring_vars->angle, D_L03_001DE5C8_003AD098);
         break;
     case 2:
@@ -1107,9 +1109,9 @@ s32 ring_game_step_turn(struct Moby *moby) {
         }
         vars->angle = angle_add_degrees_003AD098(vars->angle, 20.0f) ;
         vars->angle2 = angle_add(0.0f, vars->angle * 0.017453292f);
-        joint_layer_drive_003AD098(vars->unk_1C, (u8 *)vars + 0xF0, 0, 2.88f, 2.88f);
+        joint_layer_drive_003AD098(vars->unk_1C, vars->unk_F0, 0, 2.88f, 2.88f);
         vars->angle3 = angle_add(0.0f, vars->angle * 0.017453292f);
-        joint_layer_drive_003AD098(vars->unk_1C, (u8 *)vars + 0x170, 1, 2.88f, 2.88f);
+        joint_layer_drive_003AD098(vars->unk_1C, vars->unk_170, 1, 2.88f, 2.88f);
         ring_vars->angle = angle_add_degrees_003AD098(ring_vars->angle, -D_L03_001DE5C8_003AD098 * 2.0f);
         break;
     case 3:
@@ -1118,16 +1120,16 @@ s32 ring_game_step_turn(struct Moby *moby) {
         }
         vars->angle = angle_add_degrees_003AD098(vars->angle, -20.0f) ;
         vars->angle2 = angle_add(0.0f, vars->angle * 0.017453292f);
-        joint_layer_drive_003AD098(vars->unk_1C, (u8 *)vars + 0xF0, 0, 2.88f, 2.88f);
+        joint_layer_drive_003AD098(vars->unk_1C, vars->unk_F0, 0, 2.88f, 2.88f);
         vars->angle3 = angle_add(0.0f, vars->angle * 0.017453292f);
-        joint_layer_drive_003AD098(vars->unk_1C, (u8 *)vars + 0x170, 1, 2.88f, 2.88f);
+        joint_layer_drive_003AD098(vars->unk_1C, vars->unk_170, 1, 2.88f, 2.88f);
         ring_vars->angle = angle_add_degrees_003AD098(ring_vars->angle, D_L03_001DE5C8_003AD098 * 2.0f);
         break;
     default:
         break;
     }
     vars->unk_00->rotation.x = angle_add(0.0f, ring_vars->angle * 0.017453292f);
-    mat3_from_euler_vu0((u8 *)vars->unk_00 + 0xC0, (u8 *)vars->unk_00 + 0xF0);
+    mat3_from_euler_vu0(vars->unk_00->matrix, &vars->unk_00->rotation);
     if (ring_vars->angle == ring_vars->unk_00) {
         ring_vars->state = 4;
         moby_play_sound(2, 0, moby);

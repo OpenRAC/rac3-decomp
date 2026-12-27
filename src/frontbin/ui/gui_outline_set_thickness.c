@@ -232,13 +232,13 @@ s32 gui_text_box_set_scale_by_id(s32 element_id, f32 value)
   }
   element = (void *) gui_page_find_element(gui_manager_current_page(ready_manager), element_id);
   element_missing = element == 0;
-  if (element_missing || ((*((s32 (**)(void *, s32)) (((u8 *) (*((void **) (((u8 *) element) + 8)))) + 0x10)))(element, D_001D9668) == 0))
+  if (element_missing || ((((struct GuiElement *) element)->methods->is_kind)(element, D_001D9668) == 0))
   {
     element = 0;
   }
   if (element != 0)
   {
-    type_id = (*((s32 (**)(void *)) (((u8 *) (*((void **) (((u8 *) element) + 8)))) + 0xC)))(element);
+    type_id = (((struct GuiElement *) element)->methods->get_kind)(element);
  do { } while (0);
     handler = (void *) gui_small_handlers_find_f32(gui_text_scale_handlers, type_id);
     if (handler != 0)
@@ -595,13 +595,13 @@ s32 gui_element_set_font(s32 element_id, s32 font)
     ready_manager = gui_manager_init(manager);
   }
   element = (void *) gui_page_find_element(gui_manager_current_page(ready_manager), element_id);
-  if ((element == 0) || ((*((s32 (**)(void *, s32)) (((u8 *) (*((void **) (((u8 *) element) + 8)))) + 0x10)))(element, D_001D9668) == 0))
+  if ((element == 0) || ((((struct GuiElement *) element)->methods->is_kind)(element, D_001D9668) == 0))
   {
     element = 0;
   }
   if (element != 0)
   {
- do { type_id = (*((s32 (**)(void *)) (((u8 *) (*((void **) (((u8 *) element) + 8)))) + 0xC)))(element); } while (0);
+ do { type_id = (((struct GuiElement *) element)->methods->get_kind)(element); } while (0);
     handler = gui_small_handlers_find_value(gui_font_handlers, type_id);
     if (handler != 0)
     {
@@ -964,7 +964,7 @@ s32 gui_sprite_set_fade_frames_by_id(s32 element_id, s32 on, s32 value) {
         manager = gui_manager_init_003E87B8(gui_manager_003E87B8);
     }
     element = gui_page_find_element_003E87B8(gui_manager_current_page_003E87B8(manager), element_id);
-    if ((element == 0) || ((*(s32 (**)(void *, s32))((u8 *)((element->methods)) + 0x10))(element, gui_sprite_class_id) == 0)) {
+    if ((element == 0) || ((((struct GuiElement *) element)->methods->is_kind)(element, gui_sprite_class_id) == 0)) {
         element = 0;
     }
     if (element != 0) {
@@ -1885,17 +1885,17 @@ s32 gui_outline_add(s32 element_id) {
             if (manager->unk_04) ready_manager = manager;
             else ready_manager = gui_manager_init(manager);
             heap = gui_manager_pool(ready_manager, 1);
-            memory = (*(s32 (**)(s32, s32))(*(s32 *)heap + 8))(heap, size);
+            memory = ((*(struct GuiHeapMethods **) heap)->alloc)(heap, size);
             if (memory != 0) {
                 element = (s32)frame_widget_construct(operator_new_placement(0x3C, memory));
                 result = gui_page_add_element(page, element, element_id) != 0;
                 if (result == 0) {
-                    (*(void (**)(s32, s32))((s32)((struct GuiElementSetCornerColoursElement *)element)->methods + 8))(element, 2);
+                    (((struct GuiElement *) element)->methods->destroy)(element, 2);
                     manager = gui_manager_003EA610;
                     if (manager->unk_04) ready_manager = manager;
                     else ready_manager = gui_manager_init(manager);
                     free_heap = gui_manager_pool(ready_manager, 1);
-                    (*(s32 (**)(s32, s32))(*(s32 *)free_heap + 0xC))(free_heap, memory);
+                    ((*(struct GuiHeapMethods **) free_heap)->free)(free_heap, memory);
                 }
             }
         }
@@ -1930,17 +1930,17 @@ s32 gui_text_box_add(s32 element_id) {
             if (manager->unk_04) ready_manager = manager;
             else ready_manager = gui_manager_init(manager);
             heap = gui_manager_pool(ready_manager, 1);
-            memory = (*(s32 (**)(s32, s32))(*(s32 *)heap + 8))(heap, size);
+            memory = ((*(struct GuiHeapMethods **) heap)->alloc)(heap, size);
             if (memory != 0) {
                 element = (s32)text_box_widget_construct(operator_new_placement(0x38, memory));
                 result = gui_page_add_element(page, element, element_id) != 0;
                 if (result == 0) {
-                    (*(void (**)(s32, s32))((s32)((struct GuiElementSetCornerColoursElement *)element)->methods + 8))(element, 2);
+                    (((struct GuiElement *) element)->methods->destroy)(element, 2);
                     manager = gui_manager_003EA778;
                     if (manager->unk_04) ready_manager = manager;
                     else ready_manager = gui_manager_init(manager);
                     free_heap = gui_manager_pool(ready_manager, 1);
-                    (*(s32 (**)(s32, s32))(*(s32 *)free_heap + 0xC))(free_heap, memory);
+                    ((*(struct GuiHeapMethods **) free_heap)->free)(free_heap, memory);
                 }
             }
         }

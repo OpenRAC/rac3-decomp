@@ -131,36 +131,36 @@ void mp_cutscene_update_us(void) {
         }
         r = cutscene_camera_update_mp();
         for (i = 0; i < scene_player_mp_us.count; i++) {
-            CutsceneActor *o = scene_player_mp_us.arr_1A0[i];
+            struct Moby *o = scene_player_mp_us.arr_1A0[i];
             u8 *base;
             s32 h = scene_player_mp_us.chunk_frame >> 1;
-            o->unk_41 = h + 1;
-            o->unk_40 = h;
+            o->cur_key = h + 1;
+            o->prev_key = h;
             moby_anim_keys_us(o);
-            o->scale = (f32)(scene_player_mp_us.chunk_frame & 1) * 0.5f;
-            if (r != 0 && (scene_player_mp_us.chunk_frame & 1) && o->unk_B4 == 0) {
-                o->scale = 1.0f;
+            o->anim_time = (f32)(scene_player_mp_us.chunk_frame & 1) * 0.5f;
+            if (r != 0 && (scene_player_mp_us.chunk_frame & 1) && o->bolts == 0) {
+                o->anim_time = 1.0f;
             }
-            base = o->positions;
-            vec_scale_us(&a, base + o->unk_40 * 16, 1.0f - o->scale);
-            vec_scale_us(&b, base + o->unk_41 * 16, o->scale);
-            vec_add_ab(o->unk_10, &a, &b);
-            o->unk_61 = 0xFF;
+            base = o->pvar;
+            vec_scale_us(&a, base + o->prev_key * 16, 1.0f - o->anim_time);
+            vec_scale_us(&b, base + o->cur_key * 16, o->anim_time);
+            vec_add_ab(&o->position, &a, &b);
+            o->bounds_seq = 0xFF;
             moby_update_bounds_us(o);
-            if (o->unk_63) {
+            if (o->metal_dist) {
                 if (scene_player_mp_us.chunk != 0 && scene_player_mp_us.chunk_frame < 16) {
-                    f32 d = vec_distance_us(o, (u8 *)o + 0xF0);
+                    f32 d = vec_distance_us(o, &o->rotation);
                     if (d < 20.0f) {
                         f32 s = (f32)scene_player_mp_us.chunk_frame * 0.0625f;
-                        vec3_lerp_us(o, (u8 *)o + 0xF0, o, s);
-                        o->unk_0C += d * (1.0f - s);
+                        vec3_lerp_us(o, &o->rotation, o, s);
+                        o->bsphere.w += d * (1.0f - s);
                     }
                 } else {
                     *(vu0_q *)&((struct Moby *)o)->rotation.x = *(vu0_q *)o;
-                    o->unk_34 |= 0x100;
+                    o->mode_flags |= 0x100;
                 }
             }
-            if (o->unk_6F) {
+            if (o->shadow_range) {
                 moby_ground_probe(o);
             }
         }

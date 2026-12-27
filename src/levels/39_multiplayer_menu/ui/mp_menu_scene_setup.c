@@ -91,7 +91,7 @@ void mp_menu_scene_setup(void) {
         pages = gui_manager_init(&mp_gui_manager);
     }
     element = (MpMenuSpriteElement *)gui_page_find_element(gui_manager_current_page(pages), 0x460008);
-    if (element != 0 && (*(s32 (**)(void *, s32))((u8 *)(element->unk_08) + 0x10))(element, mp_sprite_type_id) != 0) {
+    if (element != 0 && (((struct GuiElementMethods *) element->unk_08)->is_kind)(element, mp_sprite_type_id) != 0) {
         sprite = element;
     } else {
         sprite = 0;

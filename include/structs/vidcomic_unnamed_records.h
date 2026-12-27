@@ -34,22 +34,6 @@ struct VidcomicCameraZonePositionCam {
     /* 0xB4 */ f32 unk_B4;
 };
 
-/* Used by vidcomic_leaping_boss_take_hits. */
-struct VidcomicLeapingBossTakeHitsHit {
-    /* 0x00 */ u8 unk_00[0x20];
-    /* 0x20 */ void *attacker;
-    /* 0x24 */ u8 unk_24[0x8];
-    /* 0x2C */ f32 damage;
-};
-
-/* Used by vidcomic_turret_boss_take_hits. */
-struct VidcomicTurretBossTakeHitsHit {
-    /* 0x00 */ u8 unk_00[0x20];
-    /* 0x20 */ void *attacker;
-    /* 0x24 */ u8 unk_24[0x8];
-    /* 0x2C */ f32 damage;
-};
-
 /* Used by vidcomic_turret_boss_update. */
 struct VidcomicTurretBossData {
     /* 0x00 */ u8 unk_00[0x10];

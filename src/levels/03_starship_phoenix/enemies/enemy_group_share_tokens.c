@@ -3,6 +3,7 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_03.h"
 #include "names/levels/single/d_l03_001df99c.h"
+#include "structs/gameplay_types.h"
 #include "structs/moby.h"
 
 
@@ -38,25 +39,25 @@ s32 enemy_group_share_tokens(struct Moby *controller, s32 group) {
     while ((vars->idx[group] & 0xFF) != 0xFF && moby_group_last_index >= vars->idx[group] && member != 0 &&
            ((s16)member[-1] >= 0 || member == moby_group_member_lists[vars->idx[group]])) {
         u8 *member_moby = moby_array + ((*member & 0x7FFF) << 8);
-        u8 *block;
+        ChallengeEnemyRecord *block;
         f32 distance;
         if (member_moby == 0) break;
         if (member_moby[0x20] >= 4) {
             block = challenge_enemy_record(member_moby);
-            if (block[0x1D] == group) {
+            if (block->type == group) {
                 any_left = 1;
-                if (block[0x1C] != 3) {
+                if (block->token_state != 3) {
                     distance = vec_distance_xy(member_moby + 0x10, hero_position_phoenix);
                     if (distance < nearest_distance) { nearest = member_moby; nearest_distance = distance; }
-                    if (none_free && block[0x1C] == any_left && farthest_distance < distance) { farthest_holder = member_moby; farthest_distance = distance; }
+                    if (none_free && block->token_state == any_left && farthest_distance < distance) { farthest_holder = member_moby; farthest_distance = distance; }
                 }
             }
         }
         member++;
     }
     if (nearest != 0) {
-        u8 *block = challenge_enemy_record(nearest);
-        if (block[0x1C] != 1) {
+        ChallengeEnemyRecord *block = challenge_enemy_record(nearest);
+        if (block->token_state != 1) {
             if (farthest_holder != 0) enemy_group_token_give_back(controller, farthest_holder);
             enemy_l03_group_token_take(controller, nearest);
         }

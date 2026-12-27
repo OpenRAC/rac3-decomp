@@ -9,12 +9,6 @@
 #include "structs/hero.h"
 
 typedef struct {
-    void (*unk_00)(void *);
-    void (*unk_04)(void *);
-    u8 pad8[8];
-    void (*unk_10)(u8 *);
-} RiderCarrierUpdateSaucerHandlerVtable;
-typedef struct {
     u8 pad[0x30];
     u8 unk_30;
     u8 pad2[3];
@@ -60,12 +54,8 @@ extern void rig_update_lean_and_jets_us(struct Moby *, struct RiderCarrierVars *
 extern void rig_pulse_update_us(struct Moby *, struct RiderCarrierVars *);
 extern void rig_aim_joints_us(struct Moby *, struct RiderCarrierVars *);
 extern void rider_carrier_place_rider(struct Moby *, CarrierRiderVars *);
-extern u8 *moby_get_walker(u8 *);
+extern struct WalkerRecord *moby_get_walker(u8 *);
 
-typedef struct {
-    /* 0x00 */ u8 pad_00[0xA0];
-    /* 0xA0 */ vu0_q unk_A0;
-} RiderCarrierUpdateOut;
 
 /* Update of a carrier that flies between cuboid waypoints with a rider moby on it: handles
    triggers, waits, attacks and path movement, applies the hover motion and keeps the rider in
@@ -76,7 +66,7 @@ void rider_carrier_update_us(struct Moby *m) {
     struct RiderCarrierVars *v = m->pvar;
     CarrierWaypointTimers *w = (CarrierWaypointTimers *)v;
     struct RigSettings *cfg2;
-    RiderCarrierUpdateOut *out;
+    struct WalkerRecord *out;
     u8 *rot;
     s32 r;
     if (m->state == 0) { rider_carrier_init_us(m, v); return; }
@@ -181,7 +171,7 @@ void rider_carrier_update_us(struct Moby *m) {
         if (m->state != 1) rider_carrier_place_rider(m, (CarrierRiderVars *)v);
         out = moby_get_walker(&v->owner->bsphere);
         __asm__("lqc2 $vf1,%1\n\tlqc2 $vf2,%2\n\tvsub.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0"
-          : "=m"(*(struct BillboardQuadCorners *)&out->unk_A0)
+          : "=m"(*(struct BillboardQuadCorners *)&out->height)
           : "m"(*(struct BillboardQuadCorners *)&m->position), "m"(*(struct BillboardQuadCorners *)&saved[0]) : "vf1", "vf2");
     }
 }

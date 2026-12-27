@@ -6,6 +6,7 @@
 #include "structs/final_boss_records.h"
 #include "structs/moby.h"
 #include "structs/sound.h"
+#include "structs/particle.h"
 
 #include "vu0.h"
 extern u8 D_L20_001E2E00_003CE638[];
@@ -30,16 +31,16 @@ __asm__(".extern D_L20_001DEBBC, 4");
 extern s32 class_sound_play(s32, s32, struct Moby *, s32);
 extern void sound_stop_us(s32);
 extern void moby_remove_us(void *);
-extern struct FinalBossOrbRecord2 *moby_spawn_us(s32, s32);
+extern struct Moby *moby_spawn_us(s32, s32);
 extern f32 fast_cos_us(f32);
 extern void vec3_cross_us(void *, void *, void *);
 extern f32 rand_angle_us(void);
 extern s32 timer_tick_short_us(void *);
 extern void rand_direction_us(void *, f32, f32);
 extern f32 rand_range_signed_us(f32, f32);
-extern struct FinalBossOrbRecord2 *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 coll_line_damage(void *, void *, void *, s32, s32, s32, s32, f32, f32);
-extern struct FinalBossOrbRecord2 *particle_spawn_ray_us(void *, void *, s32, f32);
+extern struct Particle *particle_spawn_ray_us(void *, void *, s32, f32);
 extern void draw_callback_add(void *, void *);
 extern f32 vec_length_xy_us(void *);
 extern f32 fast_atan2_us(f32, f32);
@@ -100,7 +101,7 @@ void final_boss_orb_update_us(struct Moby *obj)
 
     switch (obj->state) {
     case 0: {
-        struct FinalBossOrbRecord2 *p;
+        struct Moby *p;
         vu0_v4 *pv;
         s32 j;
 
@@ -173,7 +174,7 @@ void final_boss_orb_update_us(struct Moby *obj)
     case 2: {
         s32 k;
         s32 n;
-        struct FinalBossOrbRecord2 *p;
+        struct Particle *p;
 
         draw_callback2_add(final_boss_orb_draw_beam, obj);
         v->unk_D4C += 0.166666672f;
@@ -195,14 +196,14 @@ void final_boss_orb_update_us(struct Moby *obj)
             n = rand_range_signed_us(2.0f, 3.0f);
             p = particle_spawn_sprite_us(&v->start_pos, &a, 0x14, 0, n, 0x7F, 0x7F, rand_range_us(0.8f, 1.25f) * 210000.0f, 2100.0f, 0.0f, 6);
             if (p != 0) {
-                p->unk_03 = 0x44;
-                p->unk_02 = *g->unk_D4;
+                p->blend = 0x44;
+                p->texture = *g->unk_D4;
             }
             n = rand_range_signed_us(2.0f, 3.0f);
             p = particle_spawn_sprite_us(&v->start_pos, &a, 0x14, 0x7C0030, n, 0x30, 0x30, rand_range_us(0.8f, 1.25f) * 210000.0f * 1.25f, 4200.0f, 0.0f, 0);
             if (p != 0) {
-                p->unk_03 = 0x44;
-                p->unk_02 = *g->unk_D4;
+                p->blend = 0x44;
+                p->texture = *g->unk_D4;
             }
         }
         coll_line_damage(obj, &obj->position, &v->start_pos, 1, 0, 1, 0, 45.0f, 1.0f);
@@ -211,7 +212,7 @@ void final_boss_orb_update_us(struct Moby *obj)
     }
 
     for (i = 0; i < 1; i++) {
-        struct FinalBossOrbRecord2 *p;
+        struct Particle *p;
 
         rand_direction_us(&a, 0.025f, 0.15f);
         vec_add_ba(&a, &a, &obj->position);
@@ -219,11 +220,11 @@ void final_boss_orb_update_us(struct Moby *obj)
         vec_set_length_us(&b, &b, 0.0125000011f);
         p = particle_spawn_ray_us(&a, &b, 0xF, 3.0f);
         if (p != 0) {
-            p->unk_04 = 0xFFFF2020;
+            p->color = 0xFFFF2020;
         }
     }
     for (i2 = 0; i2 < 1; i2++) {
-        struct FinalBossOrbRecord2 *p;
+        struct Particle *p;
 
         rand_direction_us(&a, 0.025f, 0.15f);
         vec_add_ba(&a, &a, &obj->position);
@@ -231,7 +232,7 @@ void final_boss_orb_update_us(struct Moby *obj)
         vec_set_length_us(&b, &b, 0.0125000011f);
         p = particle_spawn_ray_us(&a, &b, 0xF, 1.5f);
         if (p != 0) {
-            p->unk_04 = 0x7FFFFFFF;
+            p->color = 0x7FFFFFFF;
         }
     }
 

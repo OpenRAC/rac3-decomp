@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/globals_vehicles.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
@@ -8,6 +9,8 @@
 #include "structs/globals_ui.h"
 #include "structs/globals_movie.h"
 #include "structs/mp_match.h"
+#include "structs/enemy.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L39_00646980 */
 extern u8 hero_value_decode_table[];
@@ -229,7 +232,7 @@ void hero_eye_update_mp(struct MpHero *ratchet) {
     }
     Move_00646B98(ratchet, target_height);
     if (DecEq_00646B98(ratchet->state_type, 0x19) || DecEq_00646B98(&ratchet->state, 0x68)) {
-        f32 f = ratchet->ground_z_2C4 + 0.75f;
+        f32 f = ratchet->quicksand_height + 0.75f;
         if (ratchet->look_eye.z < f) {
             ratchet->look_eye.z = f;
         }
@@ -309,23 +312,23 @@ typedef struct {
 } HeroAimTargetState;
 
 extern s32 frame_count_mp;
-extern f32 *moby_damage_record(M_00644AA0 *);
+extern struct DamageRecord *moby_damage_record(M_00644AA0 *);
 extern void *find_aim_target_in_list_mp(s32, s32, s32, void *, s32, s32, s32, f32, f32, f32, f32, f32, s32, s32, s32);
 
 /* Returns the hero's aim target. The search runs only on frames matching the player's parity;
    otherwise the last result is returned, and a live target at +0x3E0 with health left is kept. */
 void *hero_aim_target_mp(HeroAimTargetState *ratchet, s32 origin, s32 direction, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, s32 flag) {
     u8 buf[16];
-    M_00644AA0 *current;
-    f32 *health;
+    struct Moby *current;
+    struct DamageRecord *health;
 
     if (ratchet->unk_2544 % 2 != frame_count_mp % 2) {
         return ratchet->unk_24E8;
     }
     current = ratchet->unk_3E0;
-    if (current != 0 && current->unk_20 != 254 && current->unk_20 != 253) {
+    if (current != 0 && current->state != 254 && current->state != 253) {
         health = moby_damage_record(current);
-        if (health != 0 && *health > 0.0f) {
+        if (health != 0 && health->health > 0.0f) {
             return ratchet->unk_3E0;
         }
     }
@@ -362,7 +365,7 @@ void **hero_team_mobys_mp(struct MpHero *ratchet) {
         struct MpHero *p = mp_player_objects[i];
         if (p != 0 && p->team == team) {
             if (p->vehicle != 0) {
-                mp_hero_team_moby_list[count++] = ((struct MpHero *)p->vehicle)->unk_2D0;
+                mp_hero_team_moby_list[count++] = ((struct MpVehicles *)p->vehicle)->moby;
             } else {
                 mp_hero_team_moby_list[count++] = p->body_moby;
             }
@@ -381,7 +384,7 @@ void **hero_team_mobys_mp(struct MpHero *ratchet) {
     }
     mp_hero_team_moby_list[count++] = ratchet->body_moby;
     if (ratchet->vehicle != 0) {
-        mp_hero_team_moby_list[count++] = ((struct MpHero *)ratchet->vehicle)->unk_2D0;
+        mp_hero_team_moby_list[count++] = ((struct MpVehicles *)ratchet->vehicle)->moby;
         mp_hero_team_moby_list[count++] = 0;
     } else {
         mp_hero_team_moby_list[count++] = 0;

@@ -276,11 +276,6 @@ struct MorphCreatureAttacker {
 };
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x20];
-    /* 0x20 */ struct Moby *moby;
-} MorphCreatureHit;
-
-typedef struct {
     /* 0x00 */ u8 pad0[0x7C];
     /* 0x7C */ f32 unk_7C;
     /* 0x80 */ s32 unk_80;
@@ -326,11 +321,6 @@ typedef struct {
 } MorphCreatureOwner;
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x10];
-    /* 0x10 */ vu0_v4 pos;
-} MorphCreaturePosView;
-
-typedef struct {
     /* 0x00 */ u8 pad0[0x74];
     /* 0x74 */ s16 unk_74;
     /* 0x76 */ s16 unk_76;
@@ -362,15 +352,6 @@ typedef struct {
 typedef struct {
     /* 0x00 */ s32 c[5];
 } MorphSparkColors;
-
-typedef struct {
-    /* 0x00 */ f32 unk_00;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ u8 unk_06[0x8];
-    /* 0x0E */ u8 unk_0E;
-    /* 0x0F */ u8 unk_0F[0x8];
-    /* 0x17 */ u8 unk_17;
-} MorphTargetRecord;
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x24];

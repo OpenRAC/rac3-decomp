@@ -5,6 +5,7 @@
 #include "structs/moby.h"
 #include "vu0.h"
 #include "structs/shared_gameplay_records.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L39_00561248 */
 /* from `homing_projectile_spawn` (rac3, level 22), the same object spawner */
@@ -12,7 +13,7 @@ extern struct Moby *moby_spawn_us(s32, s32);
 extern void moby_follow_parent(void *, s32);
 extern void vec_set_length_us(void *, void *, f32);
 extern void vec3_cross_us(void *, void *, void *);
-extern u8 *moby_damage_record_us(s32);
+extern struct DamageRecord *moby_damage_record_us(s32);
 
 /* Spawns a moby (class 0x1B1E) following parent a0 at position a1 with the direction a2 normalised
  * into its matrix, storing the extra parameters in its vars and optionally linking a damage record
@@ -20,7 +21,7 @@ extern u8 *moby_damage_record_us(s32);
 struct Moby *node_turret_missile_spawn_us(s32 a0, vu0_q *a1, vu0_q *a2, s32 a3, s32 a4, f32 fa, s32 a5, f32 fb, s32 a6, f32 fc) {
     struct Moby *o = moby_spawn_us(0x1B1E, 0x80);
     struct NodeTurretMissileVars *st;
-    struct NodeTurretMissileSpawnTargetRecord *q;
+    struct DamageRecord *q;
     vu0_q tmp;
     vu0_q value;
     u8 *c0;
@@ -53,7 +54,7 @@ struct Moby *node_turret_missile_spawn_us(s32 a0, vu0_q *a1, vu0_q *a2, s32 a3, 
             o->mode_flags = o->mode_flags | 0x100;
             if (q != 0) {
                 q->unk_1E = q->unk_1E | 0x80;
-                if (q->unk_0B != 0) {
+                if (q->unk_0B[0] != 0) {
                     st->target = 0;
                 } else {
                     st->target = a5;

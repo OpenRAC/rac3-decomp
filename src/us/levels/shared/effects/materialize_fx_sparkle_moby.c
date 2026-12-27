@@ -6,6 +6,7 @@
 #include "vu0.h"
 #include "structs/shared_ui_records.h"
 #include "structs/effects_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L01_003E0870 */
 extern vu0_v4 camera_transform_us;
@@ -29,7 +30,7 @@ s32 materialize_fx_sparkle_moby_us(struct DeathListRecord *self, struct Material
     extern f32 rand_range_signed_us(f32, f32);
     extern f32 rand_range_us(f32, f32);
     extern s32 rand_int_us(s32, s32);
-    extern u8 *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
     extern f32 dist2_xy(void *, void *);
     extern void vec3_lerp_us(void *, void *, void *, f32);
     vu0_v4 first, second, position, offset, delta, center;
@@ -37,7 +38,7 @@ s32 materialize_fx_sparkle_moby_us(struct DeathListRecord *self, struct Material
     MaterializeFxSparkleMobyParticleTextures *pg;
     f32 max_radius, max_height, radius, pull, size, d, r;
     s32 count, left, special, spin, life;
-    u8 *particle;
+    struct Particle *particle;
     count = moby_shadow_shapes_build_to_us(self, 0);
     if (count) {
     /* The collision query writes its bound records into the EE scratchpad. */
@@ -72,14 +73,14 @@ s32 materialize_fx_sparkle_moby_us(struct DeathListRecord *self, struct Material
                 particle = particle_spawn_sprite_us(&position, velocity, (rand_int_us(10, 15)), color1, spin, 0x30, 0x30, size * 6.0f * 210000.0f,
                     2100.0f, -0.000833333354f, 0);
                 if (particle) {
-                    particle[3] = 0x41;
-                    particle[2] = *pg->unk_D4;
+                    particle->blend = 0x41;
+                    particle->texture = *pg->unk_D4;
                 }
             } else {
                 spin *= -2;
                 particle = particle_spawn_sprite_us(&position, velocity, (rand_int_us(10, 15)), color2, spin, 0x30, 0x30, size * 5.0f * 210000.0f,
                     4200.0f, 0.000833333354f, 0);
-                if (particle) particle[2] = *pg->unk_D4;
+                if (particle) particle->texture = *pg->unk_D4;
             }
             d = dist2_xy(bound, &center);
             r = bound->radius;
@@ -104,14 +105,14 @@ s32 materialize_fx_sparkle_moby_us(struct DeathListRecord *self, struct Material
                 particle = particle_spawn_sprite_us(&position, velocity, (rand_int_us(10, 15)), color1, spin, 0x30, 0x30, size * 6.0f * 210000.0f,
                     2100.0f, -0.000833333354f, 0);
                 if (particle) {
-                    particle[3] = 0x41;
-                    particle[2] = *pg->unk_D4;
+                    particle->blend = 0x41;
+                    particle->texture = *pg->unk_D4;
                 }
             } else {
                 spin *= -2;
                 particle = particle_spawn_sprite_us(&position, velocity, (rand_int_us(10, 15)), color2, spin, 0x30, 0x30, size * 5.0f * 210000.0f,
                     4200.0f, 0.000833333354f, 0);
-                if (particle) particle[2] = *pg->unk_D4;
+                if (particle) particle->texture = *pg->unk_D4;
             }
             d = dist2_xy(bound, &center);
             r = bound->radius;

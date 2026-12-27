@@ -18,6 +18,7 @@
 #include "structs/globals_gameplay.h"
 #include "structs/hero.h"
 #include "structs/cuboid.h"
+#include "structs/enemy.h"
 
 typedef int s128 __attribute__((mode(TI)));
 typedef int u128_t __attribute__((mode(TI)));
@@ -124,7 +125,7 @@ extern vu0_v4 coll_hit_point_l01;
  * the far hit point of a blocked line.
  */
 void actor_pick_waypoint(ControllerWaypointActor *actor, ControllerWaypointActorData *actor_data, f32 min_length) {
-    extern void *moby_damage_record(s32);
+    extern struct DamageRecord *moby_damage_record(s32);
     extern s32 coll_line(void *, void *, s32, void *, void *);
     extern f32 fast_atan2(f32, f32);
     extern f32 vec_length_xy(void *);
@@ -134,7 +135,7 @@ void actor_pick_waypoint(ControllerWaypointActor *actor, ControllerWaypointActor
     extern f32 vec_distance_xy(void *, void *);
 
     vu0_v4 from, to, test, delta, hitdelta;
-    struct Moby *goal_record;
+    struct DamageRecord *goal_record;
     f32 swing_deg, heading, length, swing_rad, distance, hit_to_goal;
     actor_data->waypoint = actor_data->goal;
     from = actor->pos;
@@ -145,7 +146,7 @@ void actor_pick_waypoint(ControllerWaypointActor *actor, ControllerWaypointActor
     if (actor_data->goal_moby == (s32)hero.body_moby) {
         to = hero.body_center;
     } else if (goal_record) {
-        to.z += goal_record->position.x;
+        to.z += goal_record->aim_height;
     }
     if (!coll_line(&from, &to, 0x10, actor, 0)) return;
     if (coll_result.moby && (s32)coll_result.moby == actor_data->goal_moby) return;
@@ -391,7 +392,7 @@ s32 controller_check_conditions(u8 *controller, u8 *vars, u8 *actor, u8 *actor_d
         }
     }
     if (conds[3] != 0) {
-        s32 (*fn)(u8 *) = *(s32 (**)(u8 *))(actor_vtable + 0x6C);
+        s32 (*fn)(u8 *) = (s32 (*)(u8 *)) ((struct OrderActorVtable *) actor_vtable)->unk_6C;
         if (fn != 0 && fn(actor) != 0) {
             script_node_run_met_link(orders_moby, controller, 3);
         } else {

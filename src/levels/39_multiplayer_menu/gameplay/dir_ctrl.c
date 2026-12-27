@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/variants/levels/39_multiplayer_menu/gameplay/dir_ctrl.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L39_00500A90 */
 extern s32 add_cert_dir(void *, s32, s32);
@@ -14,7 +15,7 @@ extern void ERR_put_error(s32, s32, s32, s32, s32);
  * adds the directory given. Parameters: self the lookup, a1 the command, a2 the string argument,
  * a3 the type. Returns 1 on success, 0 on failure.
  */
-s32 dir_ctrl(void *self, s32 cmd, s32 argp, long argl) {
+s32 dir_ctrl(struct Moby *self, s32 cmd, s32 argp, long argl) {
     void *ctx = ((void **)self)[3];
     s32 ret = 0;
     if (cmd == 2) {
@@ -74,7 +75,7 @@ extern void buf_mem_free(struct BufMem *);
  * Frees the directory lookup state: every directory name, the name and flag arrays, the text
  * buffer and the record. Parameter self is the lookup.
  */
-void free_dir(void *self) {
+void free_dir(struct Moby *self) {
     L_00500BC8 *ctx = ((L_00500BC8 **)self)[3];
     s32 i;
 

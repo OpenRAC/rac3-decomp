@@ -26,6 +26,8 @@
 #include "structs/globals_system.h"
 #include "structs/weapon.h"
 #include "structs/collision_types.h"
+#include "structs/particle.h"
+#include "structs/enemy.h"
 
 typedef struct {
     u8 pad[0x38];
@@ -112,7 +114,7 @@ void loose_object_update(struct Moby *moby) {
     case 0:
         position = &moby->position;
         probe_top.q = *(vu0_q *)position;
-        velocity = (f32 *)((u8 *)vars + 0x20);
+        velocity = (f32 *)(vars->unk_20);
         moby->rotation.z = angle_add(moby->rotation.z, vars->angle);
         vec_add_ab(position, position, velocity);
         offset_down_gravity(position, velocity, velocity, loose_object_gravity_scale * 0.00040000002f);
@@ -350,7 +352,7 @@ extern void mat4_from_mat3(void *, void *);
 extern f32 angle_add(f32, f32);
 extern s32 sphere_frustum_classify(void *, f32);
 extern f32 moby_anim_frame_number(void *);
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern s32 rand_below(s32);
 extern s32 rand_int(s32, s32);
 extern f32 rand_range(f32, f32);
@@ -370,7 +372,7 @@ extern void walker_move_by(void *, void *);
 extern void walker_set_params(void *, f32, f32, f32, f32);
 extern void walker_gravity_move_to(void *, void *);
 extern s32 walker_frame_move_to(void *, void *);
-extern struct AgentRecord *particle_spawn_sparkle(void *, s32, f32, f32, s32, s32, s32, void *, f32, s32);
+extern struct Particle *particle_spawn_sparkle(void *, s32, f32, f32, s32, s32, s32, void *, f32, s32);
 extern void gravity_up(u8 *, u8 *);
 extern void vec_copy_unless_flag(void *, void *);
 extern void target_mark_draw(void *, void *, s32);
@@ -575,7 +577,7 @@ void agent_update(AgentMoby *moby) {
         }
         case 9: {
             f32 d;
-            u8 *s;
+            struct DamageRecord *s;
             vu0_q *pp;
             agent_jets_emit((AgentSpawnView *)moby);
             pp = &moby->pos.q;
@@ -650,7 +652,7 @@ void agent_update(AgentMoby *moby) {
         }
         case 10: {
             f32 d;
-            u8 *s;
+            struct DamageRecord *s;
             vu0_q *pp;
             agent_jets_emit((AgentSpawnView *)moby);
             pp = &moby->pos.q;
@@ -845,7 +847,7 @@ void agent_update(AgentMoby *moby) {
             f32 *yp;
             AgentProbeVector *vp;
             vu0_q *pp;
-            u8 *s;
+            struct DamageRecord *s;
             if (vars->shot_target && vars->shot_target->state != 0xFE && vars->shot_target->state != 0xFD) {
                 yp = &moby->rot.f[2];
                 ang = fast_atan2(vars->shot_target->pos.f[0] - moby->pos.f[0], vars->shot_target->pos.f[1] - moby->pos.f[1]);
@@ -957,7 +959,7 @@ void agent_update(AgentMoby *moby) {
                 u32 c;
                 s32 r;
                 s32 n;
-                struct AgentRecord *e;
+                struct Particle *e;
                 point.q = moby->pos.q;
                 offset.q = 0;
                 vec_jitter(&point.q, 0.300000012f);
@@ -969,8 +971,8 @@ void agent_update(AgentMoby *moby) {
                 n = rand_int(20, 40);
                 e = particle_spawn_sparkle(&point, n, rand_range(0.349999994f, 0.600000024f), 0.00100000005f, c, 2, r, &offset, -0.00180000009f, 0);
                 if (e) {
-                    e->unk_03 = 0x48;
-                    e->unk_02 = D_L01_002210B4[0x61][rand_below(4)];
+                    e->blend = 0x48;
+                    e->texture = D_L01_002210B4[0x61][rand_below(4)];
                 }
                 moby->flags |= 0x200;
                 moby->unk_23 += 4;
@@ -1100,7 +1102,7 @@ void agent_update(AgentMoby *moby) {
         u32 c;
         s32 r;
         s32 n;
-        struct AgentRecord *e;
+        struct Particle *e;
         point.q = moby->pos.q;
         offset.q = 0;
         vec_jitter(&point.q, 0.300000012f);
@@ -1112,8 +1114,8 @@ void agent_update(AgentMoby *moby) {
         n = rand_int(20, 40);
         e = particle_spawn_sparkle(&point, n, rand_range(0.5f, 0.75f), 0.00100000005f, c, 2, r, &offset, -0.00180000009f, 0);
         if (e) {
-            e->unk_03 = rand_below(4) ? 0x48 : 0x44;
-            e->unk_02 = D_L01_002210B4[0x61][rand_below(4)];
+            e->blend = rand_below(4) ? 0x48 : 0x44;
+            e->texture = D_L01_002210B4[0x61][rand_below(4)];
         }
         moby->flags |= 0x200;
         moby->unk_23 -= 4;
@@ -1198,7 +1200,7 @@ extern s32 target_claimed_free(void *, void *);
 extern void target_claim(void *, void *, s32);
 extern void sound_stop(s32);
 extern void draw_callback2_add(void *, void *);
-extern void agent_glows_draw(AgentSpawnView *);
+extern void agent_glows_draw(struct Moby *);
 extern void moby_point_position(AgentSpawnView *, s32, vu0_q *);
 extern s32 moby_play_sound_003C1978(s32, s32, u8 *);
 extern void *enemy_bullet_spawn(void *, void *, void *, s32, f32);
@@ -1605,7 +1607,7 @@ u8 *agent_spawn(s32 unused, vu0_q *position) {
             basis[0]=moby->position;
             target=(struct Moby *)target_search_level(&basis[0],0,0.3490658402442932f,25.0f,-1.0f,0.0872664600610733f);
             vars->target=target;
-            if(target && vars->mode==0 && !(target->mode_flags&2) && target->state!=254 && target->state!=253 && ((u8 *)moby)[0x20]!=11 && target->oclass!=0x18AD) {
+            if(target && vars->mode==0 && !(target->mode_flags&2) && target->state!=254 && target->state!=253 && moby->state!=11 && target->oclass!=0x18AD) {
                 vars->attacked=target;
                 moby_set_state(moby,5,-1);
                 vars->unk_344=350;
@@ -1624,16 +1626,16 @@ u8 *agent_spawn(s32 unused, vu0_q *position) {
         vars->unk_144=0x683;
         moby->collision=((struct MobyClass *)moby->pclass)->collision;
         if(vars->mode==1) {
-            if(((u8 *)moby)[0x43]!=9) moby_anim_blend(moby,9,0,0);
+            if(moby->cur_seq!=9) moby_anim_blend(moby,9,0,0);
             moby->anim_speed=rand_range(0.75f,1.25f);
             vars->hero_side_point_index=agent_slot_claim((s32)moby);
             moby_set_state(moby,16,-1);
             vars->unk_33C=25;
-            ((u8 *)moby)[0x23]=0;
+            moby->opacity=0;
             *(vu0_q *)&moby->position=hero_side_points[vars->hero_side_point_index];
         } else {
             moby_set_state(moby,3,-1);
-            if(((u8 *)moby)[0x43]!=3) moby_anim_blend(moby,3,0,0);
+            if(moby->cur_seq!=3) moby_anim_blend(moby,3,0,0);
         }
         moby_update_bounds(moby);
     }
@@ -1694,7 +1696,7 @@ extern struct CollResult coll_result;
    fanned out in 10 degree steps to either side and takes the first clear one, falling back to
    the best blocked point seen. */
 void agent_path_find(struct Moby *moby, f32 min_distance) {
-    extern u8 *moby_damage_record(void *);
+    extern struct DamageRecord *moby_damage_record(void *);
     extern f32 vec_distance_squared(void *, void *);
     extern s32 coll_line(void *, void *, s32, struct Moby *, s32);
     extern f32 fast_atan2(f32, f32);
@@ -1709,7 +1711,7 @@ void agent_path_find(struct Moby *moby, f32 min_distance) {
     vu0_v4 direction;
     vu0_v4 displacement;
     AgentPathVars *path = (AgentPathVars *)*(AgentGoalVars **)&moby->pvar;
-    struct Moby *target_record;
+    struct DamageRecord *target_record;
     f32 angle;
     f32 distance;
     f32 spread_degrees;
@@ -1725,7 +1727,7 @@ void agent_path_find(struct Moby *moby, f32 min_distance) {
     if (path->target == (void *)hero.body_moby) {
         end = hero.body_center;
     } else if (target_record != 0) {
-        end.z += target_record->position.x;
+        end.z += target_record->aim_height;
     }
     if (vec_distance_squared(&start, &end) >= 3600.0f) return;
     if (!coll_line(&start, &end, 16, moby, 0)) return;
@@ -1868,7 +1870,7 @@ __asm__(".extern D_L01_001DEBD8, 8");
 extern s32 D_L01_001DEBE8;
 __asm__(".extern D_L01_001DEBE8, 8");
 extern f32 rand_range(f32 a, f32 b);
-extern void particle_spawn_jet(AgentSpawnView *, vu0_q *, vu0_q *, s32 *, s32);
+extern struct Particle *particle_spawn_jet(AgentSpawnView *, vu0_q *, vu0_q *, s32 *, s32);
 
 /*
  * An agent's jets (V4 and up) while it hovers and lands: three type 0x4A particles a frame at its
@@ -1882,7 +1884,7 @@ void agent_jets_emit(AgentSpawnView *agent)
         return;
     q[0] = 0;
     moby_point_position(agent, 0, &q[1]);
-    ((f32 *)&q[1])[3] = 0.0f;
+    ((vu0_v4 *) &q[1])->w = 0.0f;
     q[2] = q[1];
     q[3] = q[1];
     q[4] = q[1];
@@ -1890,11 +1892,11 @@ void agent_jets_emit(AgentSpawnView *agent)
     vec_jitter(&q[2], 0.025f);
     vec_jitter(&q[3], 0.025f);
     vec_jitter(&q[4], 0.025f);
-    ((f32 *)&q[0])[2] = -(rand_range(30.0f, 40.0f) * 0.02000000141561031f) * 0.1f;
+    ((vu0_v4 *) &q[0])->z = -(rand_range(30.0f, 40.0f) * 0.02000000141561031f) * 0.1f;
     particle_spawn_jet(agent, &q[2], &q[0], &D_L01_001DEBC8, 1);
-    ((f32 *)&q[0])[2] = -(rand_range(30.0f, 40.0f) * 0.02000000141561031f) * 0.1f;
+    ((vu0_v4 *) &q[0])->z = -(rand_range(30.0f, 40.0f) * 0.02000000141561031f) * 0.1f;
     particle_spawn_jet(agent, &q[3], &q[0], &D_L01_001DEBD8, 1);
-    ((f32 *)&q[0])[2] = -(rand_range(30.0f, 40.0f) * 0.02000000141561031f) * 0.1f;
+    ((vu0_v4 *) &q[0])->z = -(rand_range(30.0f, 40.0f) * 0.02000000141561031f) * 0.1f;
     particle_spawn_jet(agent, &q[4], &q[0], &D_L01_001DEBE8, 1);
 }
 /* localdecomp:end func_L01_003C35A0 */
@@ -1903,19 +1905,19 @@ void agent_jets_emit(AgentSpawnView *agent)
 extern void fx_billboard(void *, s32, u32, s32, f32, f32, f32);
 /* Draw callback for an agent: a small glow at its points 2 and 3, red while it is chasing (state
    5) and blue otherwise. Does nothing for a dead moby. */
-void agent_glows_draw(AgentSpawnView *moby) {
+void agent_glows_draw(struct Moby *moby) {
     vu0_q point;
     u32 colour;
     if (moby == 0) {
         return;
     }
-    if (moby->unk_20 == 254) {
+    if (moby->state == 254) {
         return;
     }
-    if (moby->unk_20 == 253) {
+    if (moby->state == 253) {
         return;
     }
-    colour = (moby->unk_20 == 5) ? 0x40202080 : 0x40802020;
+    colour = (moby->state == 5) ? 0x40202080 : 0x40802020;
     moby_point_position(moby, 2, &point);
     fx_billboard(&point, 11, colour, 1, 0.1f, 0.08f, 0.0f);
     moby_point_position(moby, 3, &point);
@@ -2768,12 +2770,12 @@ void transport_parts_save_pose(void *moby, struct TransportRecord *vars) {
     s32 i;
     u8 **parts = (u8 **)&vars->unk_00[64];
     for (i = 4; i >= 0; i--) {
-        struct TransportPartsSavePart *part = *parts++;
+        struct Moby *part = *parts++;
         if (part != 0) {
-            struct TransportPartsSavePosePartVars *part_vars = part->part_vars;
+            struct TransportPartsSavePosePartVars *part_vars = part->pvar;
             moby_update_bounds(part);
-            part_vars->unk_70 = part->unk_10;
-            part_vars->unk_80 = part->unk_F0;
+            part_vars->unk_70 = part->position;
+            part_vars->unk_80 = part->rotation;
         }
     }
 }
@@ -2844,7 +2846,7 @@ __asm__(".extern D_L01_001DED1C, 4");
 __asm__(".extern D_L01_001DED20, 4");
 __asm__(".extern D_L01_001DEDB8, 4");
 extern void attachments_show(void *, s32, s32);
-extern u8 *particle_spawn_on_moby(void *, struct Moby *, s32, s32, s32, s32, s32, s32, f32, f32, f32, s32, s32);
+extern struct Particle *particle_spawn_on_moby(void *, struct Moby *, s32, s32, s32, s32, s32, s32, f32, f32, f32, s32, s32);
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0x34];
@@ -2873,9 +2875,9 @@ void transport_show(struct Moby *moby, struct TransportShowVars *vars)
 {
     TransportParticleVars *parts_vars = (TransportParticleVars *)vars;
     s32 i;
-    u8 *particle;
+    struct Particle *particle;
 
-    attachments_show((u8 *)vars + 0x170, 128, 1);
+    attachments_show(vars->unk_170, 128, 1);
     ((TransportShowVarsUnk40 *)vars->unk_40)->unk_34 |= 0x41;
     ((TransportShowVarsUnk44 *)vars->unk_44)->unk_34 |= 0x41;
     ((TransportShowVarsUnk48 *)vars->unk_48)->unk_34 |= 0x41;
@@ -2889,7 +2891,7 @@ void transport_show(struct Moby *moby, struct TransportShowVars *vars)
             particle = particle_spawn_on_moby(&transport_engine_offsets[i], moby, D_L01_001DECFC, -1, 1, -1, 0, -1,
                                   D_L01_001DED00 * 210000.0f, D_L01_001DED04, 1.0f, 0, 0);
             parts_vars->a[i] = (s32)particle;
-            if (particle) particle[3] = 0x44;
+            if (particle) particle->blend = 0x44;
         }
     }
     for (i = 0; i < 4; i++) {
@@ -2897,13 +2899,13 @@ void transport_show(struct Moby *moby, struct TransportShowVars *vars)
             particle = particle_spawn_on_moby(&transport_jet_offsets[i], moby, D_L01_001DED10, -1, 1, -1, 3, -1,
                                   D_L01_001DEDB8[i] * 210000.0f, D_L01_001DED18, 1.0f, 0, 0);
             parts_vars->b[i] = (s32)particle;
-            if (particle) particle[3] = 0x44;
+            if (particle) particle->blend = 0x44;
         }
         if (parts_vars->c[i] == 0) {
             particle = particle_spawn_on_moby(&transport_jet_offsets[i], moby, D_L01_001DED14, -1, 1, -1, 0, -1,
                                   D_L01_001DEDB8[i] * 210000.0f, D_L01_001DED1C, 1.0f, 0, 0);
             parts_vars->c[i] = (s32)particle;
-            if (particle) particle[3] = 0x44;
+            if (particle) particle->blend = 0x44;
         }
     }
 }
@@ -3037,7 +3039,7 @@ void transport_teleport(struct Moby *moby, struct TransportRecord *vars, vu0_q *
     *(vu0_q *)&moby->position = *position;
     *(vu0_q *)&moby->rotation = *angles;
     mat3_from_euler_vu0(moby->matrix, &moby->rotation);
-    moby_attachments_place(moby, (u8 *)vars + 368);
+    moby_attachments_place(moby, vars->unk_170);
     ((void (*)(u8 *, u8 *))transport_parts_save_pose)(moby, vars);
 }
 /* localdecomp:end func_L01_003C5728 */
@@ -3413,9 +3415,9 @@ extern void moby_sounds_stop(TransportSquadMoby *m, s32 a1);
    attachment without collision, and stops their sounds. */
 void transport_squad_hide(void *moby, TransportSquadOwnerVars *vars) {
     s16 *members;
-    TransportSquadMoby *member;
-    TransportSquadMoby *body;
-    TransportSquadMoby *attachment;
+    struct Moby *member;
+    struct Moby *body;
+    struct Moby *attachment;
     s32 group;
 
     members = ((s16 * *)&moby_groups)[vars->group];
@@ -3431,21 +3433,21 @@ void transport_squad_hide(void *moby, TransportSquadOwnerVars *vars) {
         if (member->state == 253) {
             goto next;
         }
-        if (member->flags & 2) {
+        if (member->mode_flags & 2) {
             goto next;
         }
-        if (member->vars->link == -1) {
+        if (((TransportSquadVars *)member->pvar)->link == -1) {
             goto next;
         }
-        body = &(*(TransportSquadMoby * *)&moby_array)[member->vars->link];
-        attachment = body->vars->child;
-        member->flags |= 2;
+        body = &(*(TransportSquadMoby * *)&moby_array)[((TransportSquadVars *)member->pvar)->link];
+        attachment = ((TransportSquadVars *)body->pvar)->child;
+        member->mode_flags |= 2;
         body->collision = 0;
-        body->flags = (body->flags | 0x43) & ~0x1000;
+        body->mode_flags = (body->mode_flags | 0x43) & ~0x1000;
         moby_sounds_stop(body, 1);
         if (attachment != 0) {
             attachment->collision = 0;
-            attachment->flags = (attachment->flags | 0x41) & ~0x1000;
+            attachment->mode_flags = (attachment->mode_flags | 0x41) & ~0x1000;
             moby_sounds_stop(attachment, 1);
         }
 next:

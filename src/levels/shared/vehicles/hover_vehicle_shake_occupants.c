@@ -11,6 +11,7 @@
 #include "structs/globals_vehicles.h"
 #include "structs/vehicles_types.h"
 #include "structs/mp_match.h"
+#include "structs/mp_hero.h"
 
 /* localdecomp:start func_L39_00546278 */
 
@@ -264,26 +265,27 @@ void hover_vehicle_sound_update(struct Moby *vehicle_moby) {
 
 /* localdecomp:start func_L39_00546B38 */
 typedef struct HoverVehiclePvars {
-    void *unk_00;
-    u8 pad0[0x62 - 0x4];
-    u8 unk_62;
-    u8 pad1[0x308 - 0x63];
-    s32 unk_308[18];
-    u8 pad2[0x382 - 0x350];
-    u8 unk_382;
-    u8 pad3;
-    HoverVehicleRecord *vehicle;
-    u8 pad4[0x3AC - 0x388];
-    s32 player;
-    u8 pad5[0x3D0 - 0x3B0];
-    s32 unk_3D0;
-    u8 pad6[0x430 - 0x3D4];
-    s8 unk_430;
-    s8 unk_431;
-    s8 unk_432;
-    s8 unk_433;
-    s32 unk_434;
-    s32 unk_438;
+    /* 0x00 */ void *unk_00;
+    /* 0x04 */ u8 unk_04[0x2C];
+    /* 0x30 */ u8 unk_30[0x32];
+    /* 0x62 */ u8 unk_62;
+    /* 0x63 */ u8 pad1[0x308 - 0x63];
+    /* 0x308 */ s32 unk_308[18];
+    /* 0x350 */ u8 pad2[0x382 - 0x350];
+    /* 0x382 */ u8 unk_382;
+    /* 0x383 */ u8 pad3;
+    /* 0x384 */ HoverVehicleRecord *vehicle;
+    /* 0x388 */ u8 pad4[0x3AC - 0x388];
+    /* 0x3AC */ s32 player;
+    /* 0x3B0 */ u8 pad5[0x3D0 - 0x3B0];
+    /* 0x3D0 */ s32 unk_3D0;
+    /* 0x3D4 */ u8 pad6[0x430 - 0x3D4];
+    /* 0x430 */ s8 unk_430;
+    /* 0x431 */ s8 unk_431;
+    /* 0x432 */ s8 unk_432;
+    /* 0x433 */ s8 unk_433;
+    /* 0x434 */ s32 unk_434;
+    /* 0x438 */ s32 unk_438;
 } HoverVehiclePvars;
 
 extern u8 *mp_moby_instances;
@@ -305,7 +307,7 @@ extern void camera_end_current(s32, s32);
 extern void hover_vehicle_sound_update(struct Moby *);
 extern f32 vec_distance_squared(void *, void *);
 extern void moby_ground_probe(void *);
-extern HoverPlayer *hero_local_get(s32);
+extern struct MpHero *hero_local_get(s32);
 extern void mp_hover_vehicle_reset();
 extern void hover_vehicle_move();
 extern void hover_vehicle_sync();
@@ -317,9 +319,9 @@ extern void hover_vehicle_shake_occupants();
 /* Main update of a vehicle moby: on the first frame creates its vehicle record, registers the
    class callbacks and initializes the pvars; afterwards releases the gunner camera when the seat
    empties, updates the sounds and tracks its occupants. */
-void hover_l39_vehicle_update(struct MpHoverVehicleMobys *moby)
+void hover_l39_vehicle_update(struct Moby *moby)
 {
-    HoverVehiclePvars *pvars = (struct HoverVehiclePvars *)moby->pvars;
+    HoverVehiclePvars *pvars = (struct HoverVehiclePvars *)moby->pvar;
     HoverVehicleRecord *vehicle;
     s32 v;
 
@@ -328,32 +330,32 @@ void hover_l39_vehicle_update(struct MpHoverVehicleMobys *moby)
         return;
     }
     vehicle = pvars->vehicle;
-    switch (moby->state) {
+    switch (moby->behavior) {
     case 0: {
         u8 *mobys = mp_moby_instances;
         s32 i;
         for (i = 0; i < 18; i++) {
             v = pvars->unk_308[i];
             if (v != -1) {
-                struct MpHoverVehicleMobys *m = (struct MpHoverVehicleMobys *)(mobys + (v << 8));
-                m->unk_98 = 0;
-                m->flags |= 0x41;
+                struct Moby *m = (struct Moby *)(mobys + (v << 8));
+                m->collision = 0;
+                m->mode_flags |= 0x41;
             }
         }
-        moby->unk_32 = 0x1FF;
-        moby->unk_30 = 0xFF;
+        moby->draw_dist = 0x1FF;
+        moby->update_dist = 0xFF;
         if (mp_hover_vehicle_mobys[0] == 0)
             mp_hover_vehicle_mobys[0] = moby;
         else if (mp_hover_vehicle_mobys_00546B38[1] == 0)
             mp_hover_vehicle_mobys_00546B38[1] = moby;
-        position_snap_to_ground(moby, moby->pos, 2.5f);
-        moby->unk_18 += 1.0f;
-        pvars->unk_00 = (u8 *)pvars + 0x30;
-        moby->flags |= 0x5820;
-        moby->pclass->unk_46 = 5;
+        position_snap_to_ground(moby, &moby->position, 2.5f);
+        moby->position.z += 1.0f;
+        pvars->unk_00 = pvars->unk_30;
+        moby->mode_flags |= 0x5820;
+        moby->pclass->kind = 5;
         vehicle_class_register(1, mp_hover_vehicle_reset, hover_vehicle_move, hover_vehicle_sync, text_screen_update_callback, hover_vehicle_animate, hover_vehicle_gunner_update, hover_vehicle_shake_occupants);
-        *(HoverVehicleRecord **)&moby->unk_90 = pvars->vehicle = vehicle_create(1, moby, 0xFFFFFFFF, 3000, 0x8000000, 2.5f);
-        moby->unk_BE &= 0xE7;
+        *(HoverVehicleRecord **)&moby->guber = pvars->vehicle = vehicle_create(1, moby, 0xFFFFFFFF, 3000, 0x8000000, 2.5f);
+        moby->pending_flags &= 0xE7;
         autoaim_table_add(moby, -1);
         hover_vehicle_init_pvars(moby);
         if (pvars->unk_3D0 != 0) {
@@ -361,7 +363,7 @@ void hover_l39_vehicle_update(struct MpHoverVehicleMobys *moby)
                 pvars->unk_3D0 = 0;
         }
         if (pvars->unk_3D0 == 0)
-            moby->unk_BC = 8;
+            moby->class_byte = 8;
         pvars->unk_431 = pvars->unk_430 = pvars->unk_432 = -1;
         pvars->unk_433 = -1;
         pvars->unk_434 = 2;
@@ -373,8 +375,8 @@ void hover_l39_vehicle_update(struct MpHoverVehicleMobys *moby)
         if (vehicle->unk_2DC == 0 && pvars->player >= 0) {
             local_hero_vehicle_view_mode = 0;
             camera_end_current(pvars->player, 0);
-            moby->unk_23 = 0x80;
-            moby->flags &= 0xF7FF;
+            moby->opacity = 0x80;
+            moby->mode_flags &= 0xF7FF;
             pvars->player = -1;
         }
         break;
@@ -388,10 +390,10 @@ void hover_l39_vehicle_update(struct MpHoverVehicleMobys *moby)
         break;
     }
     hover_vehicle_sound_update(moby);
-    if (moby->unk_BC != 10 && moby->unk_31 != 0) {
-        if (vec_distance_squared(mp_game_cameras, moby->pos) < 484.0f) {
+    if (moby->class_byte != 10 && moby->in_view != 0) {
+        if (vec_distance_squared(mp_game_cameras, &moby->position) < 484.0f) {
             moby_ground_probe(moby);
-            moby->unk_6F = 20;
+            moby->shadow_range = 20;
         }
     }
     if (vehicle != 0) {
@@ -409,15 +411,15 @@ void hover_l39_vehicle_update(struct MpHoverVehicleMobys *moby)
         }
     }
     if (pvars->unk_382 != 0) {
-        HoverPlayer *pl = hero_local_get(pvars->unk_382 - 1);
-        if (pl != 0 && pl->unk_2D0 != 0) {
+        struct MpHero *pl = hero_local_get(pvars->unk_382 - 1);
+        if (pl != 0 && pl->ground_frames != 0) {
             u32 w[2];
             u32 c;
-            u8 *pp = &pl->unk_19E6;
-            if (pl->unk_19E6 == 0) {
+            u8 *pp = &pl->state_type[0];
+            if (pl->state_type[0] == 0) {
                 c = 0;
             } else {
-                s32 n = pl->unk_19E6;
+                s32 n = pl->state_type[0];
                 s32 k = ((u32)pp - n) & 7;
                 s32 i;
                 u8 *b = (u8 *)w;

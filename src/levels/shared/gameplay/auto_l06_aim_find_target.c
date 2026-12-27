@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_06.h"
 #include "names/levels/frontbin.h"
@@ -25,7 +26,7 @@ extern struct Moby *coll_hit_moby[];
 extern vu0_v4 coll_hit_point_phoenix_attack[];
 extern void vec_scale(void *, void *, f32);
 extern s32 coll_line(void *, void *, s32, void *, s32);
-extern AimL05ConeTargetSearchView *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern f32 fast_atan2(f32, f32);
 extern f32 vec_distance_xy(void *, void *);
 extern f32 angle_between(f32, f32);
@@ -52,7 +53,7 @@ struct Moby *auto_l06_aim_find_target(struct Moby *self, vu0_v4 *from, f32 *yaw,
     struct Moby *target;
     struct Moby *moby;
     struct Moby *blocker;
-    AimL05ConeTargetSearchView *damage_record;
+    struct DamageRecord *damage_record;
     s32 skipped_count;
     s32 i;
     s32 j;
@@ -101,10 +102,10 @@ struct Moby *auto_l06_aim_find_target(struct Moby *self, vu0_v4 *from, f32 *yaw,
         }
         moby_pos = moby->position;
         damage_record = moby_damage_record(moby);
-        if (damage_record == 0 || damage_record->unk_0E == 3) {
+        if (damage_record == 0 || damage_record->life_state == 3) {
             continue;
         }
-        vec_scale(&v240, &moby->matrix[2], damage_record->scale);
+        vec_scale(&v240, &moby->matrix[2], damage_record->aim_height);
         vec_add_ab(&moby_pos, &moby_pos, &v240);
         if (moby == 0 || moby->pclass == 0 || ((AutoAimMobyClass *)moby->pclass)->unk_46 != 5) {
             continue;
@@ -162,7 +163,7 @@ struct Moby *auto_l06_aim_find_target(struct Moby *self, vu0_v4 *from, f32 *yaw,
         if (auto_aim_max_angle_degrees * 0.017453292f < aim_error) {
             damage_record = moby_damage_record(moby);
             if (damage_record != 0) {
-                w = damage_record->unk_0A;
+                w = damage_record->radius;
                 w *= 0.125f;
                 c = fast_asin(w / dist);
                 if (w < dist) {

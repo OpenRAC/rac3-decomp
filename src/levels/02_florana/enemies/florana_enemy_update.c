@@ -12,6 +12,7 @@
 #include "structs/globals_gameplay.h"
 #include "structs/enemies_types.h"
 #include "structs/cuboid.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L02_003484D8 */
 /*
@@ -61,7 +62,7 @@ struct FloranaEnemyMoby {
     /* 0x0AC */ u8 padAC[0xBC - 0xAC];
     /* 0x0BC */ u8 unk_BC;
     /* 0x0BD */ u8 padBD[3];
-    /* 0x0C0 */ vu0_v4 unk_C0;
+    /* 0x0C0 */ vu0_v4 matrix;
     /* 0x0D0 */ vu0_v4 unk_D0;
     /* 0x0E0 */ vu0_v4 unk_E0;
     /* 0x0F0 */ s32 unk_F0;
@@ -184,7 +185,7 @@ __asm__(".extern D_L02_001DCF70, 4");
 extern f32 florana_enemy_walk_speed;
 __asm__(".extern D_L02_001DCF74, 4");
 
-extern f32 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern s32 rand_below(s32);
 extern s32 rand_int(s32, s32);
 extern f32 rand_range(f32, f32);
@@ -302,15 +303,15 @@ void florana_enemy_update(FloranaEnemyMoby *moby) {
        switch, on the state (+0x20), then runs that behavior. */
     switch (moby->substate) {
     case 0: {
-        FloranaEnemyMoby *m;
-        f32 *health;
+        struct Moby *m;
+        struct DamageRecord *health;
         s32 wake;
         if (moby_substate_entered(moby) && pvars->unk_2D6 == 0) {
             pvars->unk_2D6 = (rand_int(0, 30) * 5 + 2) / 6;
         }
         wake = 0;
         if (pvars->unk_A50 == -1 || (m = &moby_array[pvars->unk_A50], health = moby_damage_record(m), m == 0) ||
-            m->state == 0xFE || m->state == 0xFD || (health != 0 && *health <= 0.0f) ||
+            m->state == 0xFE || m->state == 0xFD || (health != 0 && health->health <= 0.0f) ||
             point_in_shape_group(hero_position, pvars->unk_A48)) {
             wake = 1;
         }
@@ -746,7 +747,7 @@ void florana_enemy_update(FloranaEnemyMoby *moby) {
             pvars->unk_80 = 12.566371f;
             pvars->unk_A8 |= 1;
         }
-        vec_set_length(&a, &moby->unk_C0, 4.0f);
+        vec_set_length(&a, &moby->matrix, 4.0f);
         vec_add_ab(&a, &a, &moby->pos);
         walker_frame_move_to(moby, &a);
         b = moby->pos;
@@ -933,11 +934,11 @@ void florana_enemy_update(FloranaEnemyMoby *moby) {
         break;
     }
     case 17: {
-        FloranaEnemyMoby *m;
+        struct Moby *m;
         f32 t;
         walker_set_params(moby, 0.0064000003f, 0.020000001f, 0.0018151426f, 0.12566371f);
         m = pvars->held_moby;
-        t = angle_sub(fast_atan2(m->pos.x - moby->pos.x, m->pos.y - moby->pos.y), moby->yaw) * 0.5f;
+        t = angle_sub(fast_atan2(m->position.x - moby->pos.x, m->position.y - moby->pos.y), moby->yaw) * 0.5f;
         pvars->unk_958 = pvars->unk_9D8 = t;
         a = moby->unk_D0;
         vec_set_length(&a, &a, 5.0f);
@@ -953,11 +954,11 @@ void florana_enemy_update(FloranaEnemyMoby *moby) {
         break;
     }
     case 18: {
-        FloranaEnemyMoby *m;
+        struct Moby *m;
         f32 t;
         walker_set_params(moby, 0.0064000003f, 0.020000001f, 0.0018151426f, 0.12566371f);
         m = pvars->held_moby;
-        t = angle_sub(fast_atan2(m->pos.x - moby->pos.x, m->pos.y - moby->pos.y), moby->yaw) * 0.5f;
+        t = angle_sub(fast_atan2(m->position.x - moby->pos.x, m->position.y - moby->pos.y), moby->yaw) * 0.5f;
         pvars->unk_958 = pvars->unk_9D8 = t;
         a = moby->unk_D0;
         vec_set_length(&a, &a, -5.0f);
@@ -992,9 +993,9 @@ void florana_enemy_update(FloranaEnemyMoby *moby) {
         break;
     }
     case 15: {
-        FloranaEnemyMoby *m;
+        struct Moby *m;
         m = pvars->held_moby;
-        walker_turn_towards(moby, fast_atan2(m->pos.x - moby->pos.x, m->pos.y - moby->pos.y));
+        walker_turn_towards(moby, fast_atan2(m->position.x - moby->pos.x, m->position.y - moby->pos.y));
         if (angle_between(moby->yaw, fast_atan2(pvars->held_moby->pos.x - moby->pos.x, pvars->held_moby->pos.y - moby->pos.y)) < 0.61086524f) {
             moby_set_state(moby, 0x10, -1);
             if (moby->unk_43 != 0x12) {
@@ -1004,10 +1005,10 @@ void florana_enemy_update(FloranaEnemyMoby *moby) {
         break;
     }
     case 16: {
-        FloranaEnemyMoby *m;
+        struct Moby *m;
         f32 t;
         m = pvars->held_moby;
-        t = angle_sub(fast_atan2(m->pos.x - moby->pos.x, m->pos.y - moby->pos.y), moby->yaw) * 0.5f;
+        t = angle_sub(fast_atan2(m->position.x - moby->pos.x, m->position.y - moby->pos.y), moby->yaw) * 0.5f;
         pvars->unk_958 = pvars->unk_9D8 = t;
         if (moby->unk_BC == 0) {
             moby_set_state(moby, 0x13, -1);
@@ -1052,7 +1053,7 @@ void florana_enemy_update(FloranaEnemyMoby *moby) {
         }
         if (moby_anim_frame_number(moby) > 15.0f) {
             moby_point_position(pvars->held_moby, 0, &a);
-            vec_set_length(&b, &moby->unk_C0, 0.5f);
+            vec_set_length(&b, &moby->matrix, 0.5f);
             vec_scale(&b, &b, 2.0f);
             b.w = 5627.925f;
             if (pvars->unk_5F == 0) {
@@ -1082,7 +1083,7 @@ void florana_enemy_update(FloranaEnemyMoby *moby) {
         if (moby->unk_42 == 0xC) {
             t = moby_anim_frame_number(moby);
             if (t > 8.0f && t < 24.0f) {
-                vec_set_length(&c, &moby->unk_C0, 0.21875f);
+                vec_set_length(&c, &moby->matrix, 0.21875f);
                 vec_add_ba(&a, &moby->pos, &c);
             }
             if (t > 8.0f && t < 16.0f) {
@@ -1127,7 +1128,7 @@ void florana_enemy_update(FloranaEnemyMoby *moby) {
         if (moby->unk_42 == 0xC) {
             t = moby_anim_frame_number(moby);
             if (t > 8.0f && t < 24.0f) {
-                vec_set_length(&c, &moby->unk_C0, 0.21875f);
+                vec_set_length(&c, &moby->matrix, 0.21875f);
                 vec_add_ba(&a, &moby->pos, &c);
             }
             if (t > 8.0f && t < 16.0f) {
@@ -1166,7 +1167,7 @@ void florana_enemy_update(FloranaEnemyMoby *moby) {
         if (moby->unk_42 == 0xC) {
             t = moby_anim_frame_number(moby);
             if (t > 8.0f && t < 24.0f) {
-                vec_set_length(&c, &moby->unk_C0, 0.21875f);
+                vec_set_length(&c, &moby->matrix, 0.21875f);
                 vec_add_ba(&a, &moby->pos, &c);
             }
             if (t > 8.0f && t < 16.0f) {

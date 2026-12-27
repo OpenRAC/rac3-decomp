@@ -11,6 +11,7 @@
 #include "structs/moby.h"
 #include "vu0.h"
 #include "structs/globals_gameplay.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L01_004453B8 */
 extern f32 angle_sub(f32 a, f32 b);
@@ -184,7 +185,7 @@ LINKER_REMNANT("asm/levels", func_L01_00445AA8);
 /* localdecomp:start func_L01_00445AD0 */
 extern s16 *moby_groups[];
 extern u8 *moby_array;
-extern f32 *moby_damage_record(struct Moby *moby);
+extern struct DamageRecord *moby_damage_record(struct Moby *moby);
 
 /*
  * Counts a moby group's members (lists at 0x21DE20, the last entry's top bit set) whose state is
@@ -205,8 +206,8 @@ s32 moby_group_count(s32 group, s32 state, s32 alive) {
         struct Moby *moby = (struct Moby *)(((*(u16 *)entry & 0x7FFF) << 8) + (s32)moby_array);
         if ((s8)moby->state >= 0 && (state == -1 || moby->state != state)) {
             if (alive) {
-                f32 *health = moby_damage_record(moby);
-                if (health == 0 || 0.0f < *health) count++;
+                struct DamageRecord *health = moby_damage_record(moby);
+                if (health == 0 || 0.0f < health->health) count++;
             } else {
                 count++;
             }
@@ -392,7 +393,7 @@ s32 moby_set_class(struct Moby *moby, s32 oclass) {
     if (moby->collision != 0) {
         moby->collision = class_data->collision;
     }
-    moby->bounds_frame = 255;
+    moby->bounds_seq = 255;
     new_class_data = (struct MobyClass *)moby->pclass;
     if (new_class_data != 0) {
         if (new_class_data->glow_color != 0) {
@@ -402,9 +403,9 @@ s32 moby_set_class(struct Moby *moby, s32 oclass) {
         if (moby->pclass->shadow_qw != 0) {
             moby->shadow_range = 24;
             moby->mode_flags |= 0x400;
-            *(s32 *)&moby->height_min = 0;
-            *(s32 *)&moby->height_max = 0;
-            moby->shadow_light = 0;
+            *(s32 *)&moby->ground_offset = 0;
+            *(s32 *)&moby->shadow_depth = 0;
+            moby->shadow_dir = 0;
         }
         if (moby->pclass->metal_count != 0) {
             moby->metal_dist = 24;
@@ -453,45 +454,45 @@ extern void moby_class_bangles(ClassChangeMoby *, u16 *, s32 *);
 
 /* Changes a moby's class and resets everything that follows from the class: model, collision,
    mode flags, joint layers and bounds. Returns 0 if it already has that class, else 1. */
-s32 moby_class_change(ClassChangeMoby *moby, s32 oclass, s32 mode) {
+s32 moby_class_change(struct Moby *moby, s32 oclass, s32 mode) {
     struct { u16 h; u16 pad; s32 w; } tmp;
     if (moby->oclass == oclass) {
         return 0;
     }
     moby->oclass = oclass;
-    moby->moby_class_index = moby_class_slots_l01[(s16)oclass];
-    moby->unk_24 = ((MobyClassDef * *)&moby_class_table)[moby->moby_class_index];
-    moby->unk_61 = 0xFF;
+    moby->class_slot = moby_class_slots_l01[(s16)oclass];
+    moby->pclass = ((MobyClassDef * *)&moby_class_table)[moby->class_slot];
+    moby->bounds_seq = 0xFF;
     moby_class_copy_anims(oclass, mode);
     ((void (*)(ClassChangeMoby *))moby_anim_keys)(moby);
-    moby->unk_62 = moby->unk_24->unk_0E;
-    if (moby->unk_98 != 0) {
-        moby->unk_98 = moby->unk_24->unk_10;
+    moby->lod_dist = moby->pclass->lod_dist;
+    if (moby->collision != 0) {
+        moby->collision = moby->pclass->collision;
     }
-    if (moby->unk_24 != 0) {
-        if (moby->unk_24->unk_40 != 0) {
-            moby->unk_34 |= 0x10;
-            moby->unk_78 = moby->unk_24->unk_40;
+    if (moby->pclass != 0) {
+        if (moby->pclass->glow_color != 0) {
+            moby->mode_flags |= 0x10;
+            moby->glow_color = moby->pclass->glow_color;
         } else {
-            moby->unk_78 = 0;
-            moby->unk_34 &= ~0x10;
+            moby->glow_color = 0;
+            moby->mode_flags &= ~0x10;
         }
-        if (moby->unk_24->unk_0F != 0) {
-            moby->unk_6F = 0x18;
-            moby->unk_34 |= 0x400;
+        if (moby->pclass->shadow_qw != 0) {
+            moby->shadow_range = 0x18;
+            moby->mode_flags |= 0x400;
         } else {
-            moby->unk_6F = 0;
-            moby->unk_34 &= ~0x400;
-            moby->unk_74 = 0;
+            moby->shadow_range = 0;
+            moby->mode_flags &= ~0x400;
+            *(s32 *)&moby->shadow_depth = 0;
         }
-        if (moby->unk_24->unk_06 != 0) {
-            moby->unk_63 = 0x18;
+        if (moby->pclass->metal_count != 0) {
+            moby->metal_dist = 0x18;
         } else {
-            moby->unk_63 = 0;
+            moby->metal_dist = 0;
         }
-        if (moby->unk_7C != 0) {
+        if (moby->bangles != 0) {
             moby_class_bangles(moby, &tmp.h, &tmp.w);
-            moby->unk_7C = tmp.h;
+            moby->bangles = tmp.h;
         }
     }
     ((void (*)(ClassChangeMoby *))moby_update_bounds)(moby);

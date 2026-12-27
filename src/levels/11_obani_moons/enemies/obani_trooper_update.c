@@ -10,6 +10,7 @@
 #include "structs/obani_moons_records.h"
 #include "structs/enemies_types.h"
 #include "structs/globals_gameplay.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L11_003A9E60 */
 #include "vu0.h"
@@ -59,7 +60,7 @@ extern void rand_direction(void *, f32, f32);
 extern void particle_spawn_ray(void *, void *, s32, f32);
 extern s32 rand_below(s32);
 extern f32 rand_range_signed(f32, f32);
-extern u8 *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern f32 moby_anim_frame_number(struct Moby *);
 extern void moby_point_position(struct Moby *, s32, void *);
 extern s32 anim_frame_reached(struct Moby *, f32);
@@ -82,7 +83,7 @@ void obani_trooper_update(struct Moby *moby)
     f32 f20;
     f32 f21;
     f32 f22;
-    u8 *ret;
+    struct Particle *ret;
 
     if (obani_trooper_common_update(moby) != 0) {
         moby_remove(moby);
@@ -388,7 +389,7 @@ void obani_trooper_update(struct Moby *moby)
                                     (s32)rand_range_signed(1.0f, -1.0f),
                                     f22 * 3.0f, 500.0f, 1.0f, 0.0f, 0.0f);
             if (ret != 0) {
-                ret[2] = *((u8 *)D_L11_0021E6C8[0] + 1);
+                ret->texture = *((u8 *)D_L11_0021E6C8[0] + 1);
             }
         }
         f21 = 0.0f;
@@ -402,8 +403,8 @@ void obani_trooper_update(struct Moby *moby)
                                     (s32)rand_range_signed(1.0f, -1.0f),
                                     f22 * 2.4000001f, 500.0f, 1.0f, 0.0f, 0.0f);
             if (ret != 0) {
-                ret[3] = rand_below(2) != 0 ? 0x48 : 0x44;
-                ret[2] = *(u8 *)D_L11_0021E6C8[0];
+                ret->blend = rand_below(2) != 0 ? 0x48 : 0x44;
+                ret->texture = *(u8 *)D_L11_0021E6C8[0];
             }
         }
         pvars->unk_330 = pvars->unk_330 + 0.020000001f;
@@ -426,7 +427,7 @@ void obani_trooper_update(struct Moby *moby)
                                         (s32)rand_range_signed(1.0f, -1.0f),
                                         f22 * 3.0f, 500.0f, 1.0f, 0.0f, 0.0f);
                 if (ret != 0) {
-                    ret[2] = *((u8 *)D_L11_0021E6C8[0] + 1);
+                    ret->texture = *((u8 *)D_L11_0021E6C8[0] + 1);
                 }
             }
             f21 = 0.0f;
@@ -440,8 +441,8 @@ void obani_trooper_update(struct Moby *moby)
                                         (s32)rand_range_signed(1.0f, -1.0f),
                                         f22 * 2.4000001f, 500.0f, 1.0f, 0.0f, 0.0f);
                 if (ret != 0) {
-                    ret[3] = rand_below(2) != 0 ? 0x48 : 0x44;
-                    ret[2] = *(u8 *)D_L11_0021E6C8[0];
+                    ret->blend = rand_below(2) != 0 ? 0x48 : 0x44;
+                    ret->texture = *(u8 *)D_L11_0021E6C8[0];
                 }
             }
         }

@@ -12,6 +12,7 @@
 #include "vu0.h"
 #include "structs/final_boss_records.h"
 #include "structs/render_types.h"
+#include "structs/particle.h"
 
 
 /* localdecomp:start func_L20_003E7988 */
@@ -122,7 +123,7 @@ extern s32 timer_tick_short(void *);
 extern void vec3_cross(void *, void *, void *);
 extern f32 rand_angle(void);
 extern void rand_direction(void *, f32, f32);
-extern u8 *particle_spawn_ray(void *, void *, s32, f32);
+extern struct Particle *particle_spawn_ray(void *, void *, s32, f32);
 extern void draw_callback_add(void *, void *);
 extern void red_orb_lightning_update(struct Moby *m);
 extern void red_orb_lightning_draw(u8 *);
@@ -142,7 +143,7 @@ void red_orb_update(struct Moby *moby) {
     vu0_v4 pos;
     vu0_v4 dir;
     vu0_v4 aim;
-    struct FinalBossOrbRecord2 *particle;
+    struct Particle *particle;
     s32 i;
     s32 j;
     s32 k;
@@ -220,7 +221,7 @@ void red_orb_update(struct Moby *moby) {
         vec_set_length(&dir, &dir, 0.015000001f);
         particle = particle_spawn_ray(&pos, &dir, 0xC, 3.0f);
         if (particle != 0) {
-            particle->unk_04 = 0xFF2020FF;
+            particle->color = 0xFF2020FF;
         }
     }
     for (k = 0; k < 1; k++) {
@@ -235,7 +236,7 @@ void red_orb_update(struct Moby *moby) {
         vec_set_length(&dir, &dir, 0.015000001f);
         particle = particle_spawn_ray(&pos, &dir, 0xC, 1.5f);
         if (particle != 0) {
-            particle->unk_04 = 0x7FFFFFFF;
+            particle->color = 0x7FFFFFFF;
         }
     }
     draw_callback_add(red_orb_warp_draw, moby);
@@ -339,7 +340,7 @@ extern s32 rand_int(s32, s32);
 extern void vec_random_direction_length(void *, f32, f32);
 extern void matrix_from_angles(void *, void *);
 extern s32 rand_below(s32);
-extern s32 particle_spawn_three_phase(void *, void *, void *, s32, s32, s32, s32, s32, s32);
+extern struct Particle *particle_spawn_three_phase(void *, void *, void *, s32, s32, s32, s32, s32, s32);
 
 /* Copies one quadword vector. */
 static __inline__ void vcopy_003E84B0(vu0_v4 *dst, vu0_v4 *src)

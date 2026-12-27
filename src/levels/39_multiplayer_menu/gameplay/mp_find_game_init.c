@@ -155,7 +155,7 @@ struct MpFindGameScreen *mp_find_game_init(struct MpFindGameScreen *screen) {
     mp_game_settings_create(screen->unk_10C4);
     mp_game_settings_create(screen->unk_1298);
     mp_game_settings_create(screen->unk_146C);
-    screen->unk_2A4 = (u8 *)screen + 0x1644;
+    screen->unk_2A4 = screen->unk_1644;
     {
         char *mapNames[11] = { text_get(0xFBF), text_get(0xBB1), text_get(0xBB2), text_get(0xDA),
                         text_get(0xBB4), text_get(0xD8), text_get(0xD4), text_get(0x18C4),
@@ -228,9 +228,9 @@ void mp_game_settings_dispose(void *, s32);
 /* Release all three filter sets in reverse order and forward the destruction flags. */
 void mp_find_game_destroy(struct MpErrorDialogScreen2 *screen, s32 flags) {
     screen->unk_60 = mp_find_game_methods;
-    mp_game_settings_dispose((u8 *)screen + 0x146C, 2);
-    mp_game_settings_dispose((u8 *)screen + 0x1298, 2);
-    mp_game_settings_dispose((u8 *)screen + 0x10C4, 2);
+    mp_game_settings_dispose(screen->unk_146C, 2);
+    mp_game_settings_dispose(screen->unk_1298, 2);
+    mp_game_settings_dispose(screen->unk_10C4, 2);
     mp_menu_destroy(screen, flags);
 }
 /* localdecomp:end func_L39_006A1730 */

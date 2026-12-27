@@ -50,7 +50,7 @@ s32 two_post_enemy_init_us(struct Moby *arg) {
     p->unk_1D9 = 0;
     p->unk_1DA = 0;
     p->unk_218 = 1;
-    m->scale = *(f32 *)&((struct Moby *)m->pclass)->pclass * 1.25f;
+    m->scale = m->pclass->scale * 1.25f;
     p->unk_70 = 2.6f;
     p->unk_74 = 0.5f;
     p->unk_78 = 0.5f;

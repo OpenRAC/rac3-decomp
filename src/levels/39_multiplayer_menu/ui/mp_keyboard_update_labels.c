@@ -3,28 +3,19 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "structs/multiplayer_menu_records.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006AB098 */
-typedef struct KeyboardWidget KeyboardWidget;
-typedef struct KeyboardWidgetMethods {
-    u8 pad0[0x20];
-    void (*changeState)(KeyboardWidget *, s32, s32);
-    void (*setText)(KeyboardWidget *, u8 *);
-} KeyboardWidgetMethods;
-struct KeyboardWidget {
-    u8 pad0[0x60];
-    KeyboardWidgetMethods *methods;
-};
 typedef struct KeyboardShiftKeyData {
     u8 pad0[0x118];
-    KeyboardWidget *keys[45];
-    KeyboardWidget *shiftKey;
-    KeyboardWidget *capsKey;
-    KeyboardWidget *spaceKey;
-    KeyboardWidget *deleteKey;
-    KeyboardWidget *actionKey;
-    KeyboardWidget *doneKey;
-    KeyboardWidget *lastKey;
+    struct MpWidget *keys[45];
+    struct MpWidget *shiftKey;
+    struct MpWidget *capsKey;
+    struct MpWidget *spaceKey;
+    struct MpWidget *deleteKey;
+    struct MpWidget *actionKey;
+    struct MpWidget *doneKey;
+    struct MpWidget *lastKey;
     u8 pad1E8[0x2B0 - 0x1E8];
     s32 activePage;
 } KeyboardShiftKeyData;
@@ -46,7 +37,7 @@ void mp_keyboard_update_labels(struct MpKeyboardScreen *page) {
     KeyboardShiftKeyData *screen = page;
     u8 caption[0x20];
     s32 i;
-    KeyboardWidget *key;
+    struct MpWidget *key;
 
     ((void *(*)(void *, s32, s32))mp_memset)(caption, 0, 0x20);
     for (i = 0; i < 45; i++) {
@@ -60,32 +51,32 @@ void mp_keyboard_update_labels(struct MpKeyboardScreen *page) {
             caption[1] = 0;
         }
         key = screen->keys[i];
-        key->methods->setText(key, caption);
+        key->vtable->set_name(key, caption);
     }
     mp_sprintf(caption, mp_keyboard_space_format, text_get(0x11C2));
     key = screen->spaceKey;
-    key->methods->setText(key, caption);
+    key->vtable->set_name(key, caption);
     mp_sprintf(caption, mp_keyboard_action_format, text_get(0x1396));
     key = screen->actionKey;
-    key->methods->setText(key, caption);
+    key->vtable->set_name(key, caption);
     mp_sprintf(caption, mp_keyboard_caps_format, text_get(0x11C3));
     key = screen->capsKey;
-    key->methods->setText(key, caption);
+    key->vtable->set_name(key, caption);
     mp_sprintf(caption, mp_keyboard_shift_format, text_get(0x11C4));
     key = screen->shiftKey;
-    key->methods->setText(key, caption);
+    key->vtable->set_name(key, caption);
     mp_sprintf(caption, mp_keyboard_delete_format, text_get(0x1397));
     key = screen->deleteKey;
-    key->methods->setText(key, caption);
+    key->vtable->set_name(key, caption);
     mp_sprintf(caption, mp_keyboard_done_format, text_get(0x1398));
     key = screen->doneKey;
-    key->methods->setText(key, caption);
+    key->vtable->set_name(key, caption);
     key = screen->doneKey;
-    key->methods->changeState(key, 0, 0);
+    key->vtable->notify_state(key, 0, 0);
     mp_sprintf(caption, mp_keyboard_shift_format, mp_keyboard_alt_label);
     key = screen->lastKey;
-    key->methods->setText(key, caption);
+    key->vtable->set_name(key, caption);
     key = screen->lastKey;
-    key->methods->changeState(key, 0, 0);
+    key->vtable->notify_state(key, 0, 0);
 }
 /* localdecomp:end func_L39_006AB098 */

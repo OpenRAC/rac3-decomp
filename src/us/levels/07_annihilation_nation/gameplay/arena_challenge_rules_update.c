@@ -69,7 +69,7 @@ extern f32 angle_add_us(f32, f32);
 extern f32 fast_cos_us(f32);
 extern s32 colour_lerp_us(s32, s32, f32);
 extern void gui_element_set_colour(s32, s32);
-extern s32 fast_subtract_rotations_cf(void *);
+extern s32 timer_tick_byte(void *);
 extern void message_slot_show(s32, s32, s32, s32, s32, s32, s32);
 extern void arena_roulette_hud_update_us(void *);
 extern s32 hero_item_request(s32);
@@ -153,7 +153,7 @@ void arena_challenge_rules_update_us(struct Moby *a) {
                 }
             }
             if (s->unk_DC != 0) {
-                if (fast_subtract_rotations_cf(&s->unk_DD) != 0) {
+                if (timer_tick_byte(&s->unk_DD) != 0) {
                     if (hero_us.health < hero_max_health_us[0]) {
                         hero_us.health = hero_us.health + 1;
                     }

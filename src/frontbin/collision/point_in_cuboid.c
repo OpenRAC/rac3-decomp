@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/collision/point_in_cuboid.h"
 #include "structs/frontbin_records.h"
@@ -630,7 +631,7 @@ s32 camera_select(s32 view_index) {
             current = candidate;
             changed = 1;
         }
-        candidate = (struct CameraModeEligibleRecord *)((u8 *)candidate + 0xB0);
+        candidate = (struct CameraModeEligibleRecord *)(candidate->unk_B0);
         slot_in_use++;
     }
     if (changed != 0) {
@@ -989,12 +990,12 @@ s32 camera_blend_orbit(struct CameraBlendCam2 *cam, S_00383C48 *blend) {
     if (dot >= 0.0f) sign = 1.0f;
     angle *= sign;
     vec_rotate_axis(&ta, &ta, &tb, angle * step_fraction);
-    vec_set_length((s32)((u8 *)camera + 0x380), (s32)&ta, 1.0f);
-    vec3_cross((u8 *)camera + 0x390, (u8 *)camera + 0x380, hero_info->unk_80);
-    vec_set_length((s32)((u8 *)camera + 0x390), (s32)((u8 *)camera + 0x390), -1.0f);
-    vec3_cross((u8 *)camera + 0x3A0, (u8 *)camera + 0x390, (u8 *)camera + 0x380);
-    matrix_rotation_to_quaternion(blend->quat2, (u8 *)camera + 0x380);
-    matrix_rotation_to_quaternion(blend->quat, (u8 *)camera + 0x380);
+    vec_set_length((s32)(&camera->unk_380), (s32)&ta, 1.0f);
+    vec3_cross(&camera->unk_390, &camera->unk_380, hero_info->unk_80);
+    vec_set_length((s32)(&camera->unk_390), (s32)(&camera->unk_390), -1.0f);
+    vec3_cross(&camera->unk_3A0, &camera->unk_390, &camera->unk_380);
+    matrix_rotation_to_quaternion(blend->quat2, &camera->unk_380);
+    matrix_rotation_to_quaternion(blend->quat, &camera->unk_380);
     timer_tick(&blend->unk_0C);
     return 0;
 }
@@ -1054,12 +1055,12 @@ void camera_shake_apply(s32 player, CameraShake *shake, s32 mode) {
         switch (mode) {
         case 0:
             shake->value = shake->strength * fast_cos(angle_wrap_front((f32)shake->timer * 2.0f)) * ratio * ratio;
-            vec_set_length((s32)&offset, (s32)((u8 *)camera + 0x3A0), shake->value);
+            vec_set_length((s32)&offset, (s32)(&camera->unk_3A0), shake->value);
             vec_add_ab(camera, camera, &offset);
             break;
         case 1:
             shake->value = shake->strength * fast_cos(angle_wrap_front((f32)shake->timer * 2.0f)) * ratio * ratio;
-            vec_set_length((s32)&offset, (s32)((u8 *)camera + 0x380), shake->value);
+            vec_set_length((s32)&offset, (s32)(&camera->unk_380), shake->value);
             vec_add_ab(camera, camera, &offset);
             break;
         case 2:
@@ -1069,9 +1070,9 @@ void camera_shake_apply(s32 player, CameraShake *shake, s32 mode) {
             angle = D_001D57B4 * 0.01745329238474369f;
             if (fade > 1.0f) fade = 1.0f;
             shake->value = shake->strength * fast_sin(angle_wrap_front(elapsed * angle - angle * 8.0f)) * cube * fade;
-            quaternion_from_axis_sine(&offset, (u8 *)camera + 0x380, shake->value);
+            quaternion_from_axis_sine(&offset, &camera->unk_380, shake->value);
             front_mat3_from_quat(&offset, matrix);
-            matrix_multiply((u8 *)camera + 0x380, matrix, (u8 *)camera + 0x380);
+            matrix_multiply(&camera->unk_380, matrix, &camera->unk_380);
             break;
         }
     } else {
@@ -1617,19 +1618,13 @@ void reticle_marker_draw(PointInCuboidHudSprite *sprite, f32 x, f32 y) {
 }
 /* localdecomp:end func_00385398 */
 
-typedef struct {
-    /* 0x00 */ f32 health;
-    /* 0x04 */ s16 max_health;
-    /* 0x06 */ u8 unk_06[0xA];
-    /* 0x10 */ f32 radius;
-} PointInCuboidTargetHealth;
 extern struct Hero hero;
 extern f32 D_001D57C8, D_001D57CC, D_001D57D0, D_001D57D4, D_001D5804, D_001D5808, D_001D5830, D_001D5834;
 extern s32 D_001D57D8, D_001D57E8;
 extern f32 D_001D57F8;
 extern s32 D_001D580C, D_001D5810, D_001D5814, D_001D5818, D_001D581C, D_001D5820, D_001D5824, D_001D5828, D_001D582C;
 extern s32 front_screen_offset_x_003856B8, front_screen_offset_y_003856B8;
-extern PointInCuboidTargetHealth *moby_damage_record(u8 *);
+extern struct DamageRecord *moby_damage_record(u8 *);
 extern f32 fast_atan2(f32, f32);
 extern void hud_arc(s32, s32, s32, s32, s32 *, s32 *, s32, s32, f32, f32);
 /* localdecomp:start func_003856B8 */
@@ -1663,7 +1658,7 @@ void lock_reticle(void) {
     s32 rgb4[4];
     s32 clr2[4];
     struct Moby *target;
-    PointInCuboidTargetHealth *target_info;
+    struct DamageRecord *target_info;
     f32 max_health, health, radius, size;
     s32 i;
     if ((s32)hero.lockon_target == 0 && hero.reticle_fade == 0.0f) return;
@@ -1682,7 +1677,7 @@ void lock_reticle(void) {
     target_info = moby_damage_record((u8 *)target);
     max_health = health;
     if (target_info != 0) {
-        vec_set_length((s32)&v, (s32)&target->matrix[2], target_info->radius);
+        vec_set_length((s32)&v, (s32)&target->matrix[2], target_info->aim_height);
         vec_add_ab(&v, &v, &target->position);
         max_health = (f32)target_info->max_health;
         health = target_info->health;
@@ -1693,7 +1688,7 @@ void lock_reticle(void) {
     world_to_screen(scr, &v);
     pos[0] = (scr[0] - (f32)front_screen_offset_x_003856B8) * 0.0625f;
     pos[1] = (scr[1] - (f32)front_screen_offset_y_003856B8) * 0.0625f;
-    if (target_info != 0) radius = target_info->radius;
+    if (target_info != 0) radius = target_info->aim_height;
     if (radius > 2.0f) radius = 2.0f;
     size = fast_atan2(vec_distance(front_camera_views, &target->position), radius) * D_001D57C8;
     if (size > D_001D57CC) size = D_001D57CC;
@@ -3233,7 +3228,7 @@ extern void tfrag_lights_apply(void *);
 extern void patch_tfrag_gifs(void);
 extern void tie_proc(void);
 extern void patch_tie_gifs(void);
-extern void moby_lights_apply(void *);
+extern void shrub_lights_apply(void *);
 extern void shrub_patch_packet_textures(void);
 extern void patch_moby_gifs(void);
 extern void fog_apply(s32);
@@ -3410,7 +3405,7 @@ void draw_frame(s32 view) {
     }
     packet_wait_flags(8);
     if (front_draw_layer_mask & 8) {
-        moby_lights_apply(shrub_draw_buffer);
+        shrub_lights_apply(shrub_draw_buffer);
         shrub_patch_packet_textures();
     }
     packet_wait_flags(0x10);

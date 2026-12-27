@@ -225,6 +225,8 @@ struct HeroAimPitchRecord {
     /* 0x1A08 */ u8 unk_1A08;
     /* 0x1A09 */ u8 unk_1A09[2];
     /* 0x1A0B */ u8 unk_1A0B;
+    /* 0x1A0C */ u8 unk_1A0C[0xB];
+    /* 0x1A17 */ u8 unk_1A17[0x10];
 };
 
 /* Used by hero_align_up_mp. */
@@ -535,6 +537,9 @@ struct HeroFootstepsRecord {
     /* 0x37B */ u8 unk_37B;
     /* 0x37C */ u8 unk_37C[0x2a0];
     /* 0x61C */ s32 unk_61C;
+    /* 0x620 */ u8 unk_620[0x13C4];
+    /* 0x19E4 */ u8 unk_19E4[0x2];
+    /* 0x19E6 */ u8 unk_19E6[0x10];
 };
 
 /* Used by hero_gravity_mode_mp. */
@@ -548,6 +553,9 @@ struct HeroGravityModeRecord {
     /* 0x340 */ u8 unk_340[0x37];
     /* 0x377 */ u8 unk_377;
     /* 0x378 */ u8 unk_378;
+    /* 0x379 */ u8 unk_379[0x166B];
+    /* 0x19E4 */ u8 unk_19E4[0x5C];
+    /* 0x1A40 */ u8 unk_1A40[0x10];
 };
 
 /* Used by hero_ground_settle_mp. */
@@ -750,15 +758,6 @@ struct HeroLookAtRecord {
     /* 0x2548 */ s32 unk_2548;
 };
 
-/* Used by hero_look_at_target_mp. */
-struct HeroLookAtRecord2 {
-    /* 0x00 */ u8 unk_00[8];
-    /* 0x08 */ u8 unk_08;
-    /* 0x09 */ u8 unk_09[0x1f];
-    /* 0x28 */ u8 unk_28;
-    /* 0x29 */ u8 priority;
-};
-
 /* Used by hero_move_to. */
 struct HeroMoveToRatchet {
     /* 0x0000 */ u8 unk_00[0x1b4c];
@@ -780,6 +779,8 @@ struct HeroPlaceAttachedFirst {
     /* 0x48 */ u8 unk_48[0x10];
     /* 0x58 */ void *unk_58;
     /* 0x5C */ void *unk_5C;
+    /* 0x60 */ u8 unk_60[0x60];
+    /* 0xC0 */ vu0_v4 unk_C0;
 };
 
 /* Used by hero_place_item_mobys. */
@@ -791,6 +792,8 @@ struct HeroPlaceItemPack {
     /* 0x38 */ s32 unk_38;
     /* 0x3C */ u8 unk_3C[0x3c];
     /* 0x78 */ s32 unk_78;
+    /* 0x7C */ u8 unk_7C[0x44];
+    /* 0xC0 */ vu0_v4 unk_C0;
 };
 
 /* Used by hero_position_message_send_mp_us. */
@@ -822,6 +825,7 @@ struct HeroRemoteInputPacket {
     /* 0x18 */ u8 unk_18[0x50];
     /* 0x68 */ u8 unk_68[4];
     /* 0x6C */ u8 unk_6C;
+    /* 0x6D */ u8 unk_6D[0x10];
 };
 
 /* Used by hero_remote_input_mp and mp_quick_select_open. */
@@ -842,6 +846,7 @@ struct HeroRemoteSyncNextPacket {
     /* 0x18 */ u8 unk_18[0x50];
     /* 0x68 */ u8 unk_68[4];
     /* 0x6C */ u8 next_state;
+    /* 0x6D */ u8 unk_6D[0x10];
 };
 
 /* Used by hero_remove_items_mp. */
@@ -1020,6 +1025,8 @@ struct PlayerStartVehicleRecord {
     /* 0x13D4 */ s32 unk_13D4;
     /* 0x13D8 */ s32 board_kind;
     /* 0x13DC */ s32 vehicle;
+    /* 0x13E0 */ u8 unk_13E0[0x604];
+    /* 0x19E4 */ u8 unk_19E4[0x10];
 };
 
 /* Used by sync_hero_mapped_moby_animation_frames. */
@@ -1164,14 +1171,6 @@ struct HeroL04GroundProbeRecord {
     /* 0x3C */ s32 unk_3C;
 };
 
-/* Used by hero_look_at_target. */
-struct HeroLookAtTargetRecord {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ u8 unk_14[0x16];
-    /* 0x2A */ u8 unk_2A;
-};
-
 /* Used by hero_marker_spawn. */
 struct HeroMarkerSpawnHero {
     /* 0x0000 */ u8 unk_00[0x1a14];
@@ -1220,6 +1219,8 @@ struct HeroShadowHERO0063F0C8 {
     /* 0x0E8 */ f32 unk_E8;
     /* 0x0EC */ u8 unk_EC[0x70];
     /* 0x15C */ s16 unk_15C;
+    /* 0x15E */ u8 unk_15E[0x102];
+    /* 0x260 */ u8 unk_260[0x10];
 };
 
 /* Used by hero_shadow_update. */
@@ -1405,6 +1406,8 @@ struct HeroPlaceItemMobysPack {
     /* 0x10 */ u8 unk_10[0x22];
     /* 0x32 */ u16 unk_32;
     /* 0x34 */ u16 unk_34;
+    /* 0x36 */ u8 unk_36[0x8A];
+    /* 0xC0 */ vu0_v4 unk_C0;
 };
 
 /* Used by hero_remote_apply_events. */

@@ -2111,6 +2111,8 @@ struct MpStreamState {
     /* 0x14 */ s32 destination;
     /* 0x18 */ void *read_callback;
     /* 0x1C */ s32 callback_arg;
+    /* 0x20 */ u8 unk_20[0x20];
+    /* 0x40 */ u8 unk_40[0x10];
 };
 
 /* `mp_string_table_info`. */

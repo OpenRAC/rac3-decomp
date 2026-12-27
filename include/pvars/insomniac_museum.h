@@ -223,12 +223,6 @@ struct GuidedRocketVars {
     /* 0x3C */ u8 unk_3C;
 };
 
-/* Used by hit_reaction_start. */
-struct HitReactionVars {
-    /* 0x00 */ u8 unk_00[0x1c];
-    /* 0x1C */ void *unk_1C;
-};
-
 /* Used by homing_l24_missile_spawn and homing_l24_missile_update. */
 struct HomingMissileVars {
     /* 0x00 */ vu0_v4 position;
@@ -456,19 +450,6 @@ struct MuseumInfoVars {
     /* 0x14 */ s32 colour;
     /* 0x18 */ s32 half_colour;
     /* 0x1C */ s32 unk_1C;
-};
-
-/* Used by museum_teleporter_update. */
-struct MuseumTeleporterVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ struct Moby *linked_moby;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ u8 unk_18[8];
-    /* 0x20 */ vu0_v4 unk_20;
-    /* 0x30 */ vu0_v4 unk_30;
 };
 
 /* Used by museum_walker_init_us. */
@@ -788,6 +769,10 @@ struct WalkerThrowerL24Vars {
     /* 0x00 */ u8 unk_00[0xf0];
     /* 0xF0 */ s32 unk_F0;
     /* 0xF4 */ struct Moby *crate;
+    /* 0xF8 */ u8 unk_F8[0x148];
+    /* 0x240 */ u8 unk_240[0x90];
+    /* 0x2D0 */ u8 unk_2D0[0x4];
+    /* 0x2D4 */ u8 unk_2D4[0x10];
 };
 
 #endif

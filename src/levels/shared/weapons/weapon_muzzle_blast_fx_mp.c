@@ -9,6 +9,7 @@
 #include "structs/shared_weapons_records.h"
 #include "structs/globals_weapons.h"
 #include "structs/weapons_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L39_00548130 */
 #include "vu0.h"
@@ -19,15 +20,15 @@ extern void vec_scale(void *, void *, f32);
 extern f32 rand_range_mp(f32, f32);
 extern f32 angle_add(f32, f32);
 extern f32 rand_range_signed_mp(f32, f32);
-extern struct WeaponMuzzleBlastSmoke *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
-extern void *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+extern struct Particle *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern void quaternion_from_axis_angle(void *, void *, f32);
 extern void quat_rotate_vec(void *, void *, void *);
 extern f32 rand_angle_mp(void);
 extern void dir_from_angles(void *, f32, f32, f32);
 extern s32 colour_swap_channels(u32, s32);
 extern s32 rand_int_mp(s32, s32);
-extern void *particle_spawn_with_velocity_mp(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
+extern struct Particle *particle_spawn_with_velocity_mp(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
 
 
 /* Spawns the muzzle blast of a multiplayer weapon fired by the hero in pvars+0x50: a fan of 20
@@ -50,8 +51,8 @@ void weapon_muzzle_blast_fx_mp(struct Moby *weapon, vu0_v4 *pos) {
     s32 i;
     s32 j;
     s32 spin_dir;
-    struct WeaponMuzzleBlastSmoke *smoke;
-    struct WeaponMuzzleBlastRecord *sub;
+    struct Particle *smoke;
+    SmokeData *sub;
 
     aim_dir.w = 1.0f;
     spread_angle = 0.0f;
@@ -63,7 +64,7 @@ void weapon_muzzle_blast_fx_mp(struct Moby *weapon, vu0_v4 *pos) {
     vec_rotate_axis(&aim_dir, &ratchet->unk_380, &ratchet->unk_390, 0.34906584f);
     dir = aim_dir;
     qzero(&hero_drift);
-    if (ratchet->unk_2D0 != 0) {
+    if (ratchet->ground_frames != 0) {
         vec_scale(&hero_drift, &ratchet->outside_push, 1.7f);
     }
     vec_scale(&muzzle_offset, &ratchet->unk_380, 0.4f);
@@ -79,14 +80,14 @@ void weapon_muzzle_blast_fx_mp(struct Moby *weapon, vu0_v4 *pos) {
         smoke = particle_spawn_smoke(&spawn_pos, 0.0f, 1.0f, 1.01f, rand_range_mp(0.2f, 0.75f) * 210000.0f,
                               spin_dir, &ratchet->outside_push, 0x7F202020, 0);
         if (smoke != 0) {
-            smoke->unk_03 = 0x44;
-            smoke->unk_0A = 50;
-            smoke->unk_09 = 0x44;
-            sub = (u8 *)smoke + 0x20;
-            sub->unk_1C = 4.0f;
-            sub->unk_04 = 3;
-            sub->unk_0A = 0x30;
-            sub->unk_0B = smoke->unk_0A;
+            smoke->blend = 0x44;
+            smoke->timer = 50;
+            smoke->draw_range = 0x44;
+            sub = &smoke->data.smoke;
+            sub->drift.w = 4.0f;
+            sub->state = 3;
+            sub->alpha = 0x30;
+            sub->fade_frames = smoke->timer;
         }
         spawn_pos.x = center.x + rand_range_signed_mp(0.0f, 0.6f);
         spawn_pos.y = center.y + rand_range_signed_mp(0.0f, 0.6f);
@@ -128,20 +129,6 @@ typedef struct {
     u8 pad70[0x20];
 } MuzzleBeamQuad;
 
-typedef struct {
-    u8 pad0[8];
-    s16 count;      /* 0x08 */
-    s16 fade;       /* 0x0A */
-    f32 angle;      /* 0x0C */
-    vu0_v4 pos;     /* 0x10 */
-    f32 alpha;      /* 0x20 */
-    f32 fade_step;  /* 0x24 */
-    f32 spin0;      /* 0x28 */
-    f32 spin1;      /* 0x2C */
-    vu0_v4 dir;     /* 0x30 */
-    s32 glow;       /* 0x40 */
-    f32 glow_step;  /* 0x44 */
-} MuzzleBeamVars;
 
 
 extern struct MpVideoState mp_video_state;

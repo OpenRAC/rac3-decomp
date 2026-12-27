@@ -41,7 +41,7 @@ void walker_gravity_steer(struct Moby *moby, struct WalkerRecord *walker, void *
     if ((walker->flags & 0x10) == 0) {
         facing_error = moby_relative_yaw_abs(moby, direction, frame);
     }
-    if (walker->unk_30 < facing_error) {
+    if (walker->turn_limit < facing_error) {
         qzero(wanted_velocity);
     } else {
         distance = vec_distance(&moby->position, goal);

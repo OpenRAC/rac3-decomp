@@ -35,6 +35,6 @@ void bangle_break_off_us(struct Moby *obj, s32 idx) {
     vec[2] = rand_range_us(5.0f, 8.0f) * 0.016666668f;
     r = debris_moby_spawn_us(obj, 1, obj->oclass, idx, &obj->position, &obj->rotation, vec, 0xFF, 10.0f, 15.0f, 0x50, 0, 0x80);
     if (r != 0)
-        *(void (**)(void))(r + 0x64) = drop_piece_update;
+        ((struct Moby *) r)->update = drop_piece_update;
 }
 /* localdecomp:end func_U_L14_0035C9C0 */

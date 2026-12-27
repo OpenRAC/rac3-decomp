@@ -174,7 +174,7 @@ void vr_course_pad_update(struct Moby *moby) {
         && point_in_cuboid(hero_position, pvars->cuboid_index, 0) != 0) {
         linked_moby = moby_array + (pvars->unk_08 << 8);
         moby_set_triggered(linked_moby, 1);
-        (*(void (**)(void *))(linked_moby + 0x64))(linked_moby);
+        (((void (*)(void *)) ((struct Moby *) linked_moby)->update))(linked_moby);
     }
     switch (moby->state) {
     case 1:
@@ -314,22 +314,16 @@ void teleport_hero_to(struct Moby *exit_moby, int mode) {
 
 /* localdecomp:start func_L03_003A1C60 */
 #include "vu0.h"
-typedef struct {
-    /* 0x00 */ u8 pad0[0x10];
-    /* 0x10 */ vu0_q v;
-    /* 0x20 */ u8 pad20[0xD8];
-    /* 0xF8 */ f32 angle;
-} S_003A1C60;
 extern f32 angle_add(f32, f32);
 /* Writes where the hero should appear at moby 'a': position 'b' is the moby's position raised
    0.2, rotation 'c' is zero but for a yaw facing opposite to the moby's. */
 void teleport_exit_transform(void *moby_ptr, void *out_pos, void *out_rot) {
-    S_003A1C60 *moby = moby_ptr;
+    struct Moby *moby = moby_ptr;
     Vec4f *pos = out_pos;
     Vec4f *rot = out_rot;
     qzero(rot);
-    rot->z = angle_add(moby->angle, 3.14159274f);
-    *(vu0_q *)pos = moby->v;
+    rot->z = angle_add(moby->rotation.z, 3.14159274f);
+    *(vu0_q *)pos = *(vu0_q *)&moby->position;
     pos->z += 0.2f;
 }
 /* localdecomp:end func_L03_003A1C60 */

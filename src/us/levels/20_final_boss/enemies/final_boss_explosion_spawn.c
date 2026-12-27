@@ -4,6 +4,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/moby.h"
 #include "structs/enemies_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L20_004002F8 */
 #include "vu0.h"
@@ -14,10 +15,10 @@ extern s32 rand_int_us(s32, s32);
 extern f32 rand_range_us(f32, f32);
 extern void vec_add_dir_from_angles(s32, s32, f32, f32, f32);
 extern void vec_set_length_us(void *, void *, f32);
-extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32);
+extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32);
 extern s32 rand_below_us(s32);
 extern f32 rand_range_signed_us(f32, f32);
-extern u8 *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern void final_boss_explosion_damage(void *, void *);
 extern void moby_set_state(void *, s32, s32);
 
@@ -35,7 +36,7 @@ void *final_boss_explosion_spawn_us(void *arg) {
         s32 n;
         s32 i;
         s32 j;
-        u8 *p;
+        struct Particle *p;
         final_boss_explosion_chunk_init(m, a);
         n = rand_int_us(a->n1min, a->n1max);
         spd = a->scale * rand_range_us(0.0f, 0.015f);
@@ -55,10 +56,10 @@ void *final_boss_explosion_spawn_us(void *arg) {
             p = particle_spawn_spinning_sprite(&pos, &dir, k, rand_int_us(-1, 1), a->start_color, 0, 0, s * 210000.0f, s2 * 210000.0f, 0.0f);
             if (p != 0) {
                 FinalBossExplosionSpawnData *g = D_L20_00220258_004002F8;
-                p[9] = 0xF2;
-                p[2] = (g->unk_184)[3];
+                p->draw_range = 0xF2;
+                p->texture = (g->unk_184)[3];
                 if (a->chance > 0 && rand_below_us(a->chance) == 0) {
-                    p[3] = 0x44;
+                    p->blend = 0x44;
                 }
             }
         }
@@ -78,7 +79,7 @@ void *final_boss_explosion_spawn_us(void *arg) {
             k = rand_int_us(0x1E, 0x28);
             p = particle_spawn_sprite_us(&pos, &dir, k, a->color, life, 0x7F, 0x7F, a->scale * (rand_range_us(0.1f, 0.2f) * 210000.0f), 0.0f, 0.0f, 1);
             if (p != 0) {
-                p[9] = 0xF2;
+                p->draw_range = 0xF2;
             }
         }
         if (a->unk_34 > 0.0f) {

@@ -5,6 +5,7 @@
 #include "structs/multiplayer_menu_records.h"
 #include "structs/shared_gameplay_records.h"
 #include "structs/globals_network.h"
+#include "structs/mp_widgets.h"
 
 extern s32 text_get_us();
 
@@ -18,18 +19,9 @@ typedef struct {
     /* 0x00 */ char *s;
     /* 0x04 */ s32 n;
 } StatsTextData;
-typedef struct StatsWidget10 StatsWidget10;
-typedef struct {
-    /* 0x00 */ u8 pad[0x50];
-    /* 0x50 */ void (*unk_50)(StatsWidget10 *, s32);
-} StatsWidgetMethods9;
-struct StatsWidget10 {
-    /* 0x00 */ u8 pad[0x60];
-    /* 0x60 */ StatsWidgetMethods9 *vt;
-};
 typedef struct {
     /* 0x000 */ u8 pad[0x110];
-    /* 0x110 */ StatsWidget10 *objs[0x296];
+    /* 0x110 */ struct MpWidget *objs[0x296];
 } StatsTable;
 extern void *mp_lobby_context_us[] __attribute__((section(".sdata")));
 extern struct MpNetworkState mp_network_state_us[];
@@ -60,7 +52,6 @@ typedef struct {
     /* 0x2C0 */ u8 pad_2C0[0x38];
     /* 0x2F8 */ s32 unk_2F8;
 } MpStatsRefreshPlayersDataView;
-
 
 
 __asm__(".extern D_001E1BD0_sda, 8");
@@ -130,8 +121,8 @@ void mp_stats_refresh_players_us(struct MpStatsScreen *p) {
         mp_stats_format_value_us(p, buf, *(s32 *)((u8 *)vals + (p->stat_id << 2)), p->rank);
         mp_sprintf_us(mp_stats_own_score_text_us, mp_stats_own_score_format_us, text_get_us(0x1940), buf);
         mp_sprintf_us(mp_stats_own_rank_text_us, mp_stats_own_rank_format_us, text_get_us(0x1941), p->rank);
-        ((FnP_006C7128)((void **)((struct StatsWidget10 *)p->unk_144)->vt)[0xB8 / 4])(p->unk_144, mp_stats_own_score_text_us);
-        ((FnP_006C7128)((void **)((struct StatsWidget10 *)p->unk_148)->vt)[0xB8 / 4])(p->unk_148, mp_stats_own_rank_text_us);
+        ((FnP_006C7128)((void **)((struct MpWidget *)p->unk_144)->vtable)[0xB8 / 4])(p->unk_144, mp_stats_own_score_text_us);
+        ((FnP_006C7128)((void **)((struct MpWidget *)p->unk_148)->vtable)[0xB8 / 4])(p->unk_148, mp_stats_own_rank_text_us);
     }
     if (!entry || g->unk_10 == p->unk_2B0) {
         return;
@@ -164,12 +155,12 @@ void mp_stats_refresh_players_us(struct MpStatsScreen *p) {
         s32 found;
         s32 res;
         struct MpNetworkState *gs;
-        names[i] = (char *)((u8 *)e + 0x28);
+        names[i] = (char *)(e->unk_28);
         ((MpStatsRefreshPlayersDataView *)((u8 *)p + (i << 2)))->account_id = e->account_id;
         *(StatsWordsRef *)&((MpStatsRefreshPlayersDataView *)((u8 *)p + i * 0x8C))->unk_2F8 = *(StatsWordsRef *)&((MpStatsRefreshPlayersData *)e)->unk_148;
         mp_stats_format_value_us(p, mp_stats_score_text_us + i * 30, e->unk_20, p->first_rank + i);
-        ((StatsTable *)p)->objs[i + 15]->vt->unk_50(((StatsTable *)p)->objs[i + 15], 0x8066CCFF);
-        ((StatsTable *)p)->objs[i + 25]->vt->unk_50(((StatsTable *)p)->objs[i + 25], 0x8066CCFF);
+        ((StatsTable *)p)->objs[i + 15]->vtable->set_colour(((StatsTable *)p)->objs[i + 15], 0x8066CCFF);
+        ((StatsTable *)p)->objs[i + 25]->vtable->set_colour(((StatsTable *)p)->objs[i + 25], 0x8066CCFF);
         gs = mp_network_state_us;
         id = e->account_id;
         res = id == gs->account;
@@ -194,8 +185,8 @@ void mp_stats_refresh_players_us(struct MpStatsScreen *p) {
                 continue;
             }
         }
-        ((StatsTable *)p)->objs[i + 15]->vt->unk_50(((StatsTable *)p)->objs[i + 15], D_001DDEDC_sda);
-        ((StatsTable *)p)->objs[i + 25]->vt->unk_50(((StatsTable *)p)->objs[i + 25], D_001DDEDC_sda);
+        ((StatsTable *)p)->objs[i + 15]->vtable->set_colour(((StatsTable *)p)->objs[i + 15], D_001DDEDC_sda);
+        ((StatsTable *)p)->objs[i + 25]->vtable->set_colour(((StatsTable *)p)->objs[i + 25], D_001DDEDC_sda);
     }
     mp_stats_fill_column(p, 0, p->count, names);
     mp_stats_select_row(p, sel);
@@ -215,6 +206,6 @@ void mp_stats_refresh_players_us(struct MpStatsScreen *p) {
     } else {
         mp_sprintf_us(D_L39_0024D4E0_006C4638, mp_stats_range_format_us, text_get_us(0x190B), p->first_rank, p->first_rank + p->count - 1);
     }
-    ((FnP_006C7128)((void **)((struct StatsWidget10 *)p->unk_140)->vt)[0xB8 / 4])(p->unk_140, D_L39_0024D4E0_006C4638);
+    ((FnP_006C7128)((void **)((struct MpWidget *)p->unk_140)->vtable)[0xB8 / 4])(p->unk_140, D_L39_0024D4E0_006C4638);
 }
 /* localdecomp:end func_L39_006C4638 */

@@ -144,14 +144,14 @@ void mp_cutscene_update(void) {
             vec_scale(&a, positions + moby->prev_key * 16, 1.0f - moby->anim_time);
             vec_scale(&b, positions + moby->cur_key * 16, moby->anim_time);
             vec_add_ab((u8 *)&moby->position, &a, &b);
-            moby->bounds_frame = 0xFF;
+            moby->bounds_seq = 0xFF;
             moby_update_bounds(moby);
             if (moby->metal_dist) {
                 if (scene_player_mp.chunk != 0 && scene_player_mp.chunk_frame < 16) {
-                    f32 d = vec_distance(moby, (u8 *)moby + 0xF0);
+                    f32 d = vec_distance(moby, &moby->rotation);
                     if (d < 20.0f) {
                         f32 s = (f32)scene_player_mp.chunk_frame * 0.0625f;
-                        vec3_lerp(moby, (u8 *)moby + 0xF0, moby, s);
+                        vec3_lerp(moby, &moby->rotation, moby, s);
                         moby->bsphere.w += d * (1.0f - s);
                     }
                 } else {

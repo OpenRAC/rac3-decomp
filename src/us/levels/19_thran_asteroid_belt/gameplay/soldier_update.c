@@ -8,6 +8,7 @@
 #include "structs/crash_site_records.h"
 #include "structs/gameplay_types.h"
 #include "structs/hero.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L19_003AE060 */
 #include "vu0.h"
@@ -86,13 +87,13 @@ typedef struct {
  * damping.
  */
 static __inline__ void aim_L19(struct Moby *a0, struct AimL19Vars *p, f32 c1, f32 c2) {
-    angle_spring(&a0->rotation.z, fast_atan2_us(p->unk_220 - a0->position.x, p->unk_224 - a0->position.y), (u8 *)p + 0x390, 0, c1, c2, 0.418879062f);
+    angle_spring(&a0->rotation.z, fast_atan2_us(p->unk_220 - a0->position.x, p->unk_224 - a0->position.y), &p->unk_390, 0, c1, c2, 0.418879062f);
 }
 
 /* Main update of an enemy soldier: after damage handling, reacts to being triggered and runs its
    state machine (waiting, following paths and patrol points, jumping, chasing, shooting and
    melee). */
-void soldier_update_us(struct SoldierLink *moby) {
+void soldier_update_us(struct Moby *moby) {
     vu0_v4 v10;
     vu0_v4 v20;
     s32 var_5_4;
@@ -100,7 +101,7 @@ void soldier_update_us(struct SoldierLink *moby) {
     s32 var_6;
     s32 var_7;
     f32 var_f0;
-    f32 *temp_4;
+    struct DamageRecord *temp_4;
     f32 home_z;
     f32 point_w;
     f32 point_z;
@@ -152,14 +153,14 @@ void soldier_update_us(struct SoldierLink *moby) {
     struct SoldierPclass *temp_4_2;
     u8 *aim;
 
-    pvars = *(void* *)(&moby->unk_68);
+    pvars = *(void* *)(&moby->pvar);
     child = pvars->child;
     if (child != 0) {
         child->collision = 0;
         moby_update_bounds_us(pvars->child);
     }
     if (soldier_damage_update_us(moby) == 0) {
-        temp_16 = moby->unk_95;
+        temp_16 = moby->behavior;
         switch (temp_16) {                          /* switch 1; irregular */
         case 0:
             pvars->state = 1;
@@ -202,7 +203,7 @@ void soldier_update_us(struct SoldierLink *moby) {
                     moby_set_substate(moby, 1);
                     pvars->state = 6;
                 }
-            } else if (((temp_3_3 = moby->state) != 0x13) && (temp_3_3 != 0x19) && (vec_distance_xy_us(&moby->home, &pvars->aim) <= 4.0f) && (fabs_asm((moby->home.z + 1.0f) - pvars->aim.z) <= 1.5f)) {
+            } else if (((temp_3_3 = moby->state) != 0x13) && (temp_3_3 != 0x19) && (vec_distance_xy_us(&moby->position, &pvars->aim) <= 4.0f) && (fabs_asm((moby->position.z + 1.0f) - pvars->aim.z) <= 1.5f)) {
                 soldier_bot_release_fire_turn(moby);
                 moby_set_state(moby, 0x13, -1);
             }
@@ -218,13 +219,13 @@ void soldier_update_us(struct SoldierLink *moby) {
                 if (temp_5_2 < moby_group_total_thran_us && moby_groups_thran_us[temp_5_2] != 0) {
                     moby_group_set_triggered(temp_5_2, 1);
                 }
-                moby->unk_48 = 1.0f;
+                moby->anim_speed = 1.0f;
             }
             if (enemy_knockback_update(moby, &pvars->reaction) & 2) {
                 if (pvars->unk_234 == 0) {
                     moby_set_state(moby, 6, 1);
                 } else {
-                    temp_3_2 = moby->unk_94;
+                    temp_3_2 = moby->prev_state;
                     if (temp_3_2 == 5) {
                         moby_set_state(moby, 9, 2);
                     } else if (temp_3_2 == 1 || temp_3_2 == 4) {
@@ -247,12 +248,12 @@ void soldier_update_us(struct SoldierLink *moby) {
                 if (moby_state_entered(moby) != 0) {
                     if (pvars->unk_3A6 != 0) {
                         moby->collision = 0;
-                        moby->unk_34 = (u16) ((moby->unk_34 | 0x41) & 0xEFFF);
+                        moby->mode_flags = (u16) ((moby->mode_flags | 0x41) & 0xEFFF);
                         moby_sounds_stop(moby, 1);
                     }
                     moby_anim_blend_us(moby, 0, 0, 10);
                 }
-                if (moby->unk_60 & 2) {
+                if (moby->anim_flags & 2) {
                     if (rand_below_us(300) == 0) {
                         moby_anim_blend_us(moby, 1, 0, 0);
                     } else {
@@ -264,7 +265,7 @@ void soldier_update_us(struct SoldierLink *moby) {
                 temp_16_2 = moby_array_base_thran_us + (pvars->moby_index << 8);
                 pvars->unk_3AE = 0;
                 temp_4 = moby_damage_record_us(temp_16_2);
-                if ((temp_16_2 == 0) || (temp_3_4 = temp_16_2->state, (temp_3_4 == 0xFE)) || (temp_3_4 == 0xFD) || ((temp_4 != 0) && (*temp_4 <= 0.0f)) || ((temp_16_2->oclass == 0x1AB8) && (temp_16_2->behavior == 5))) {
+                if ((temp_16_2 == 0) || (temp_3_4 = temp_16_2->state, (temp_3_4 == 0xFE)) || (temp_3_4 == 0xFD) || ((temp_4 != 0) && (temp_4->health <= 0.0f)) || ((temp_16_2->oclass == 0x1AB8) && (temp_16_2->behavior == 5))) {
                     *(vu0_q *)&pvars->point = ((MobyArrayEntry *)moby_array_base_thran_us)[pvars->moby_index].pos;
                     temp_3_5 = pvars->hold_frames - 1;
                     pvars->hold_frames = temp_3_5;
@@ -272,7 +273,7 @@ void soldier_update_us(struct SoldierLink *moby) {
                         pvars->moby_index = -1;
                         moby_set_state(moby, 1, 0);
                         moby_set_triggered(moby, 1);
-                        teleport_fade_start(moby, &moby->home, &moby->homerot, 0, 2, 3, 45, 45, 0xFF8040, 0x8F1010);
+                        teleport_fade_start(moby, &moby->position, &moby->rotation, 0, 2, 3, 45, 45, 0xFF8040, 0x8F1010);
                     }
                 }
                 break;
@@ -287,7 +288,7 @@ void soldier_update_us(struct SoldierLink *moby) {
                         moby_set_state(moby, 6, 1);
                     }
                     moby_set_triggered(moby, 1);
-                    teleport_fade_start(moby, &moby->home, &moby->homerot, 0, 2, 3, 45, 45, 0xFF8040, 0x8F1010);
+                    teleport_fade_start(moby, &moby->position, &moby->rotation, 0, 2, 3, 45, 45, 0xFF8040, 0x8F1010);
                     pvars->unk_3A6 = 0;
                 }
                 break;
@@ -296,10 +297,10 @@ void soldier_update_us(struct SoldierLink *moby) {
                 if (moby_state_entered(moby) != 0) {
                     moby_anim_blend_us(moby, 2, 0, 30);
                 }
-                if (moby->unk_60 & 2) {
-                    if (pvars->unk_37A != 0 && moby->unk_96 >= 481U && (rand_below_us(10) == 0 || moby->unk_96 >= 1201U)) {
+                if (moby->anim_flags & 2) {
+                    if (pvars->unk_37A != 0 && moby->state_time >= 481U && (rand_below_us(10) == 0 || moby->state_time >= 1201U)) {
                         moby_anim_blend_us(moby, 1, 0, 20);
-                        moby->unk_96 = 0U;
+                        moby->state_time = 0U;
                     } else {
                         moby_anim_blend_us(moby, 2, 0, 30);
                     }
@@ -309,13 +310,13 @@ void soldier_update_us(struct SoldierLink *moby) {
                 pvars->unk_3AE = 0;
                 pvars->reaction.light_hit_share = 2.0f;
                 moby->collision = 0;
-                moby->unk_34 = (u16) (moby->unk_34 & 0xEFFF);
+                moby->mode_flags = (u16) (moby->mode_flags & 0xEFFF);
                 if (moby_state_entered(moby) != 0) {
                     moby_anim_blend_us(moby, 3, 0, 0);
-                    pvars->point = moby->home;
+                    pvars->point = moby->position;
                     pvars->point.w = 0.0f;
-                    *(s32 *)&moby->unk_48 = 0;
-                    moby->home.z = (f32) (moby->home.z - 4.0f);
+                    *(s32 *)&moby->anim_speed = 0;
+                    moby->position.z = (f32) (moby->position.z - 4.0f);
                 }
                 break;
             case 6:                                 /* switch 4 */
@@ -336,30 +337,30 @@ void soldier_update_us(struct SoldierLink *moby) {
                 break;
             case 8:                                 /* switch 4 */
                 pvars->unk_3AE = 0;
-                if ((moby_state_entered(moby) != 0) && (moby->unk_42 == 2)) {
+                if ((moby_state_entered(moby) != 0) && (moby->prev_seq == 2)) {
                     moby_anim_blend_us(moby, 3, 0, 0);
-                    moby->unk_48 = 0.75f;
+                    moby->anim_speed = 0.75f;
                 }
-                if (moby->unk_60 & 2) {
+                if (moby->anim_flags & 2) {
                     moby_set_state(moby, 0xC, 2);
-                    moby->unk_48 = 1.0f;
+                    moby->anim_speed = 1.0f;
                 }
                 break;
             case 9:                                 /* switch 4 */
                 pvars->unk_3AE = 0;
                 if (moby_state_entered(moby) != 0) {
-                    temp_4_2 = *(void* *)(&moby->unk_24);
-                    temp_3_6 = moby->unk_34 & 0xFFBE;
-                    moby->unk_34 = temp_3_6;
-                    moby->unk_34 = (u16) (temp_3_6 | (temp_4_2->unk_44 & 0x1000));
+                    temp_4_2 = *(void* *)(&moby->pclass);
+                    temp_3_6 = moby->mode_flags & 0xFFBE;
+                    moby->mode_flags = temp_3_6;
+                    moby->mode_flags = (u16) (temp_3_6 | (temp_4_2->unk_44 & 0x1000));
                     moby->collision = temp_4_2->collision;
-                    moby->unk_48 = 1.0f;
+                    moby->anim_speed = 1.0f;
                     pvars->point.w = 0.0f;
                 }
                 point_w = pvars->point.w + 0.016666668f;
                 pvars->point.w = point_w;
-                moby->home.z = (f32) ((pvars->point.z - 4.0f) + (point_w * point_w * 18.3f));
-                if (moby->unk_96 >= 27U) {
+                moby->position.z = (f32) ((pvars->point.z - 4.0f) + (point_w * point_w * 18.3f));
+                if (moby->state_time >= 27U) {
                     moby_set_state(moby, 0xA, -1);
                     pvars->point.w = 0.0f;
                 }
@@ -367,19 +368,19 @@ void soldier_update_us(struct SoldierLink *moby) {
             case 10:                                /* switch 4 */
                 pvars->unk_3AE = 0;
                 if (moby_state_entered(moby) != 0) {
-                    moby->collision = ((struct MovingL17PlatformRecord2 *)moby->unk_24)->collision;
-                    moby->unk_34 = (u16) (moby->unk_34 | 0x1000);
+                    moby->collision = moby->pclass->collision;
+                    moby->mode_flags = (u16) (moby->mode_flags | 0x1000);
                     moby_anim_blend_us(moby, 4, 0, 10);
                 }
                 temp_f20 = pvars->point.w + 0.016666668f;
                 pvars->point.w = temp_f20;
-                vec_scale_us(&v10.x, &moby->unk_C0, temp_f20 * 0.0f);
-                vec_add_ba(&moby->home, &v10, &pvars->point);
-                home_z = moby->home.z + ((15.0f - (temp_f20 * 25.0f)) * temp_f20);
-                moby->home.z = home_z;
+                vec_scale_us(&v10.x, &moby->matrix[0], temp_f20 * 0.0f);
+                vec_add_ba(&moby->position, &v10, &pvars->point);
+                home_z = moby->position.z + ((15.0f - (temp_f20 * 25.0f)) * temp_f20);
+                moby->position.z = home_z;
                 point_z = pvars->point.z;
                 if (home_z <= point_z) {
-                    moby->home.z = point_z;
+                    moby->position.z = point_z;
                     moby_set_state(moby, 0xB, -1);
                 }
                 break;
@@ -389,7 +390,7 @@ void soldier_update_us(struct SoldierLink *moby) {
                     pvars->reaction.light_hit_share = 1.0f;
                     moby_anim_blend_us(moby, 5, 0, 0);
                 }
-                if (moby->unk_60 & 2) {
+                if (moby->anim_flags & 2) {
                     moby_set_state(moby, 0xC, 2);
                 }
                 break;
@@ -423,7 +424,7 @@ void soldier_update_us(struct SoldierLink *moby) {
                     pvars->state = 0x10;
                     moby_anim_blend_us(moby, 0, 0, 15);
                     if (pvars->unk_378 != 0) {
-                        temp_16_3 = &moby->home;
+                        temp_16_3 = &moby->position;
                         path = map_path_table_thran_us[pvars->map_path_index];
                         distance = vec_distance_xy_us(temp_16_3, path + 4);
                         if (vec_distance_xy_us(temp_16_3, path + (*path << 2)) < distance) {
@@ -456,7 +457,7 @@ void soldier_update_us(struct SoldierLink *moby) {
                     pvars->state = 0xE;
                     moby_anim_blend_us(moby, 0, 0, 15);
                     if (pvars->unk_378 != 0) {
-                        temp_16_4 = &moby->home;
+                        temp_16_4 = &moby->position;
                         temp_17_2 = map_path_table_thran_us[pvars->map_path_index];
                         temp_f20_3 = vec_distance_xy_us(temp_16_4, temp_17_2 + 4);
                         if (vec_distance_xy_us(temp_16_4, temp_17_2 + (*temp_17_2 << 2)) < temp_f20_3) {
@@ -483,7 +484,7 @@ void soldier_update_us(struct SoldierLink *moby) {
                 }
                 pvars->unk_3AE = 0;
                 point = &pvars->point;
-                if (vec_distance_xy_us(&moby->home, point) < 1.0f) {
+                if (vec_distance_xy_us(&moby->position, point) < 1.0f) {
                     moby_set_state(moby, 0x14, -1);
                 } else {
                     walker_step_facing_point(moby, point);
@@ -493,7 +494,7 @@ void soldier_update_us(struct SoldierLink *moby) {
                 if (moby_state_entered(moby) != 0) {
                     pvars->state = 0x12;
                     moby_anim_blend_us(moby, 0, 0, 15);
-                    if (moby->unk_94 != 0x1D) {
+                    if (moby->prev_state != 0x1D) {
                         var_17 = 0;
                         *(vu0_q *)&pvars->point = *(vu0_q *)&pvars->aim;
                         current_point = pvars->current_point;
@@ -511,7 +512,7 @@ void soldier_update_us(struct SoldierLink *moby) {
                     }
                 }
                 pvars->unk_3AE = 1;
-                if (vec_distance_xy_us((&moby->home), (&pvars->point)) < 1.0f) {
+                if (vec_distance_xy_us((&moby->position), (&pvars->point)) < 1.0f) {
                     moby_set_state(moby, 0x14, -1);
                 } else {
                     walker_step_facing_point(moby, (&pvars->point));
@@ -523,13 +524,13 @@ void soldier_update_us(struct SoldierLink *moby) {
                     pvars->shot_count = 0;
                     moby_anim_blend_us(moby, 8, 0, 10);
                 }
-                if ((moby->unk_43 == 8) && (soldier_bot_path_clear_low(moby) == 0)) {
+                if ((moby->cur_seq == 8) && (soldier_bot_path_clear_low(moby) == 0)) {
                     moby_anim_blend_us(moby, 6, 0, 10);
                 }
                 aim_L19(moby, pvars, 0.0139626348f, 0.00426636031f);
-                if ((soldier_may_fire(moby, pvars) != 0) && (moby->unk_60 & 2)) {
+                if ((soldier_may_fire(moby, pvars) != 0) && (moby->anim_flags & 2)) {
                     soldier_take_fire_turn(moby);
-                    if (moby->unk_43 == 6) {
+                    if (moby->cur_seq == 6) {
                         moby_set_state(moby, 0x16, -1);
                     } else {
                         moby_set_state(moby, 0x17, -1);
@@ -540,12 +541,12 @@ void soldier_update_us(struct SoldierLink *moby) {
                 pvars->unk_3AE = 0;
                 if (moby_state_entered(moby) != 0) {
                     moby_anim_blend_us(moby, 8, 0, 10);
-                    moby->unk_48 = 10.0f;
+                    moby->anim_speed = 10.0f;
                 }
                 aim_L19(moby, pvars, 0.0139626348f, 0.00426636031f);
-                if (moby->unk_60 & 2) {
+                if (moby->anim_flags & 2) {
                     moby_set_state(moby, 0x17, -1);
-                    moby->unk_48 = 1.0f;
+                    moby->anim_speed = 1.0f;
                 }
                 break;
             case 26:                                /* switch 4 */
@@ -553,9 +554,9 @@ void soldier_update_us(struct SoldierLink *moby) {
                 if (moby_state_entered(moby) != 0) {
                     pvars->timer_38C = pvars->timer_38_c;
                     moby_anim_blend_us(moby, 0xA, 0, 0);
-                    moby->unk_48 = 1.0f;
+                    moby->anim_speed = 1.0f;
                 }
-                if (moby->unk_60 & 2) {
+                if (moby->anim_flags & 2) {
                     moby_set_state(moby, 0x18, -1);
                 }
                 break;
@@ -574,10 +575,10 @@ void soldier_update_us(struct SoldierLink *moby) {
                     pvars->shot_count = shot_count;
                     if ((s16)shot_count >= 4) {
                         moby_anim_blend_us(moby, 8, 0, 10);
-                        moby->unk_48 = 2.0f;
+                        moby->anim_speed = 2.0f;
                     } else {
                         moby_anim_blend_us(moby, 9, 0, 0);
-                        moby->unk_48 = 2.0f;
+                        moby->anim_speed = 2.0f;
                     }
                 }
                 temp_2_6 = D_001A73E8[0];
@@ -602,7 +603,7 @@ void soldier_update_us(struct SoldierLink *moby) {
                     if (pvars->shot_count < 4 && soldier_fire_shot_us(moby) == 0) {
                         pvars->shot_count = 4;
                         moby_set_state(moby, 0x17, -1);
-                    } else if (moby->unk_60 & 2) {
+                    } else if (moby->anim_flags & 2) {
                         if (pvars->shot_count >= 4) {
                             moby_set_state(moby, 0x1A, -1);
                         } else {
@@ -615,18 +616,18 @@ void soldier_update_us(struct SoldierLink *moby) {
                 pvars->unk_3AE = 0;
                 if (moby_state_entered(moby) != 0) {
                     pvars->timer_38C = pvars->timer_38_c;
-                    moby->unk_48 = 1.0f;
+                    moby->anim_speed = 1.0f;
                     moby_anim_blend_us(moby, 0xB, 0, 0);
                     soldier_voice_line_us(moby, 2);
                 }
-                if (moby->unk_60 & 2) {
+                if (moby->anim_flags & 2) {
                     moby_set_state(moby, 0x18, -1);
                 }
                 break;
             case 24:                                /* switch 4 */
                 pvars->unk_3AE = 0;
                 soldier_bot_release_fire_turn(moby);
-                moby->unk_48 = 1.0f;
+                moby->anim_speed = 1.0f;
                 moby_set_state(moby, pvars->state, -1);
                 break;
             case 19:                                /* switch 4 */
@@ -637,7 +638,7 @@ void soldier_update_us(struct SoldierLink *moby) {
                 pvars->unk_3AE = 1;
                 nav_goal_update_us(moby, pvars->goal, 0, 0);
                 walker_step_facing_point(moby, pvars->goal);
-                if ((vec_distance_xy_us(&moby->home, &pvars->aim) <= 4.0f) && (fabs_asm((moby->home.z + 1.0f) - pvars->aim.z) <= 1.5f)) {
+                if ((vec_distance_xy_us(&moby->position, &pvars->aim) <= 4.0f) && (fabs_asm((moby->position.z + 1.0f) - pvars->aim.z) <= 1.5f)) {
                     moby_set_state(moby, 0x19, -1);
                 }
                 break;
@@ -651,16 +652,16 @@ void soldier_update_us(struct SoldierLink *moby) {
                 temp_f1_3 = (f32) (s32) moby_anim_frame_number(moby);
                 if (temp_f1_3 >= 13.0f && temp_f1_3 <= 15.0f) {
                     moby_point_position_us(moby, 3, &v10);
-                    vec_sub_ba(&v10, &v10, &moby->home);
+                    vec_sub_ba(&v10, &v10, &moby->position);
                     vec_scale_us(&v10.x, &v10, 0.6f);
-                    vec_add_ab(&v10, &v10, &moby->home);
+                    vec_add_ab(&v10, &v10, &moby->position);
                     v10.z += 0.3f;
                     ball_damage_pushed(moby, &v10, (pvars->damage.infected != 0) ? 0x10001 : 1, 0, 1, 0, 1.4f, (f32) pvars->damage.damage2, 2.4f);
                 }
                 if (D_001A73E8[0] == moby) {
                     soldier_voice_line_us(moby, 2);
                 }
-                if (moby->unk_60 & 2) {
+                if (moby->anim_flags & 2) {
                     moby_set_state(moby, pvars->state, -1);
                 }
                 break;
@@ -669,24 +670,24 @@ void soldier_update_us(struct SoldierLink *moby) {
                     walker_set_params(moby, 0.00833333377f, 0.0250000022f, 9.69627363e-05f, 0.0837758109f);
                     moby_anim_blend_us(moby, 0xE, 0, 10);
                 }
-                if (moby->unk_60 & 2) {
+                if (moby->anim_flags & 2) {
                     moby_anim_blend_us(moby, 0xF, 0, 200);
-                    moby->unk_48 = 100.0f;
+                    moby->anim_speed = 100.0f;
                     moby_set_state(moby, 0x1F, -1);
                 }
                 break;
             case 31:                                /* switch 4 */
-                if ((moby_state_entered(moby) != 0) && ((u32) (moby->unk_42 - 0xE) >= 2U)) {
-                    temp_3_7 = moby->unk_43;
+                if ((moby_state_entered(moby) != 0) && ((u32) (moby->prev_seq - 0xE) >= 2U)) {
+                    temp_3_7 = moby->cur_seq;
                     if (temp_3_7 != 0xF) {
                         if (temp_3_7 != 0xE) {
                         moby_anim_blend_us(moby, 0xF, 0, 10);
-                        moby->unk_48 = 2.0f;
+                        moby->anim_speed = 2.0f;
                         }
                     }
                 }
-                if ((moby->unk_60 & 2) && (pvars->unk_234 == 1)) {
-                    moby->unk_48 = 1.0f;
+                if ((moby->anim_flags & 2) && (pvars->unk_234 == 1)) {
+                    moby->anim_speed = 1.0f;
                     moby_set_state(moby, 0x20, -1);
                 }
                 break;
@@ -702,19 +703,19 @@ void soldier_update_us(struct SoldierLink *moby) {
                 {
                 vu0_v4 *a = &v10;
                 vu0_v4 *b = &v20;
-                *(vu0_q *)a = *(vu0_q *)&moby->home;
+                *(vu0_q *)a = *(vu0_q *)&moby->position;
                 v10.z += 0.1f;
-                vec_scale_us(&b->x, &moby->unk_C0, 1.0f);
+                vec_scale_us(&b->x, &moby->matrix[0], 1.0f);
                 vec_add_ab(b, b, a);
                 if (coll_line_us(a, b, 16, moby, 0) != 0) {
                     if (coll_hit_moby_thran_us[0] != 0 && ((struct Moby *)coll_hit_moby_thran_us[0])->oclass == 0x1D61) {
-                        moby->home.z += 0.016666668f;
+                        moby->position.z += 0.016666668f;
                     }
                 }
                 }
                 aim = &pvars->aim;
                 walker_step_facing_point(moby, aim);
-                if (vec_distance_xy_us(&moby->home, aim) <= 2.8f && fabs_asm((moby->home.z + 1.0f) - pvars->aim.z) <= 1.5f && soldier_path_to_target_clear(moby, 0.2f) != 0) {
+                if (vec_distance_xy_us(&moby->position, aim) <= 2.8f && fabs_asm((moby->position.z + 1.0f) - pvars->aim.z) <= 1.5f && soldier_path_to_target_clear(moby, 0.2f) != 0) {
                     moby_set_state(moby, 0x21, -1);
                 }
                 break;
@@ -727,15 +728,15 @@ void soldier_update_us(struct SoldierLink *moby) {
                 temp_f1_4 = (f32) (s32) moby_anim_frame_number(moby);
                 if (temp_f1_4 >= 9.0f && temp_f1_4 <= 13.0f) {
                     moby_point_position_us(moby, 2, &v10);
-                    vec_sub_ba(&v20, &v10, &moby->home);
+                    vec_sub_ba(&v20, &v10, &moby->position);
                     vec_scale_us(&v20.x, &v20, 0.7f);
-                    vec_add_ab(&v10, &v20, &moby->home);
+                    vec_add_ab(&v10, &v20, &moby->position);
                     ball_damage_pushed(moby, &v10, 1, 0, 1, 0, 0.8f, (f32) pvars->damage.damage2, 2.4f);
                 }
                 if (D_001A73E8[0] == moby) {
                     soldier_voice_line_us(moby, 2);
                 }
-                if (moby->unk_60 & 2) {
+                if (moby->anim_flags & 2) {
                     moby_set_state(moby, 0x1F, -1);
                 }
                 break;

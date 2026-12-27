@@ -25,10 +25,11 @@ void net_set_request_status_us(s32);
 
 /* localdecomp:start func_L39_006DAAA8 */
 typedef struct {
-    u16 unk_00;
-    char _p02[0x28 - 0x02];
-    s32 unk_28;
-    u8 unk_2C[0x70 - 0x2C];
+    /* 0x00 */ u16 unk_00;
+    /* 0x02 */ u8 unk_02[0x13];
+    /* 0x15 */ u8 unk_15[0x13];
+    /* 0x28 */ s32 unk_28;
+    /* 0x2C */ u8 unk_2C[0x70 - 0x2C];
 } CheckTextRequest;
 typedef struct {
     u8 unk_00;
@@ -60,7 +61,7 @@ s32 mp_news_check_text_us(s32 news, void *name, s32 arg2) {
 
     loc.unk_00 = mp_news_message_id_us[0];
     g = mp_lobby_context_us;
-    mp_strcpy_us((u8 *)&loc + 0x15, g->unk_50);
+    mp_strcpy_us(loc.unk_15, g->unk_50);
     dst = loc.unk_2C;
     loc.unk_28 = arg2;
     text_to_utf8_n(dst, name, mp_strlen_us(name));

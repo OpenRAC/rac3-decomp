@@ -19,10 +19,6 @@ extern struct Moby *moby_spawn(s32, s32);
 extern void hero_anim_set(s32, s32, f32);
 extern void hero_change_state_vidcomic(s32, s32);
 
-typedef struct {
-    u8 pad0[0x43];
-    u8 unk_43;
-} VidcomicRecoilBody;
 
 /* declared by functions of L30_004E5158.c, which this file was cut from */
 extern void vidcomic_swap_hero_costume(s32);

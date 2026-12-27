@@ -74,7 +74,7 @@ void hero_init_mp(struct MpHero *ratchet, struct Moby *moby, void *position, voi
     *(vu0_q *)&ratchet->position = *(vu0_q *)position;
     *(vu0_q *)&ratchet->rotation = *(vu0_q *)rotation;
     m = (struct CameraVehicleRecord *)ratchet->body_moby;
-    mat3_from_euler_vu0(&m->unk_C0, (u8 *)m + 0xF0);
+    mat3_from_euler_vu0(&m->unk_C0, &m->unk_F0);
     vec_set_length(bottom_ptr, &ratchet->body_moby->matrix[2], -3.0f);
     vec_set_length(top_ptr, &ratchet->body_moby->matrix[2], 1.0f);
     __asm__("lqc2 %0, %1" : "=j"(vc) : "m"(*(vu0_v4 *)&ratchet->position));

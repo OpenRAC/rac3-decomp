@@ -43,7 +43,7 @@ void front_screen_bottom_line_draw(void) {
     *(unsigned long *)&q->unk_10 = 0x8FE86FF8UL;
     *(unsigned long *)&q->unk_18 = 0x8FE88FF8UL;
     }
-    packet_write_ptr = (u8 *)packet_write_ptr_short + 32;
+    packet_write_ptr = packet_write_ptr_short->unk_20;
 }
 /* localdecomp:end func_00381080 */
 

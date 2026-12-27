@@ -71,7 +71,7 @@ extern s32 annihilation_frame_counter;
 __asm__(".extern D_L07_001DEF40, 16");
 extern f32 vec_distance_squared(void *, void *);
 extern void moby_ground_probe(void *);
-extern struct ArenaHoverEnemyHit2 *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern s32 enemy_take_hit(void *, void *, s32, s32, s32);
 extern f32 vec3_dot(void *, void *);
 extern f32 vec_length_xy(void *);
@@ -89,7 +89,7 @@ extern void enemy_find_target(void *, s32, s32, s32, s32, s32, s32, s32, s32, s3
    hit with a knockback direction sends it flying (state 14); otherwise it explodes at once. */
 void arena_hover_enemy_common_update(struct Moby *moby) {
     struct ArenaHoverEnemyVars *vars = moby->pvar;
-    struct ArenaHoverEnemyHit2 *hit;
+    struct MobyHit *hit;
     u8 *push;
     f32 pitch;
     f32 yaw;
@@ -105,15 +105,15 @@ void arena_hover_enemy_common_update(struct Moby *moby) {
     hit = damage_queue_get(moby, 0x10000, 0);
     if (enemy_take_hit(moby, &vars->reaction, 0, 0, 0) != 0) {
         if (hit != 0) {
-            push = &hit->push_x;
+            push = &hit->momentum.x;
             if (0.0f < vec3_dot(push, push)) {
-                pitch = -fast_atan2(vec_length_xy(push), hit->unk_18);
+                pitch = -fast_atan2(vec_length_xy(push), hit->momentum.z);
                 if (pitch > 0.34906584f) {
                     pitch = 0.34906584f;
                 } else if (pitch < 0.0f) {
                     pitch = 0.0f;
                 }
-                yaw = fast_atan2(hit->push_x, hit->unk_14);
+                yaw = fast_atan2(hit->momentum.x, hit->momentum.y);
                 dir_from_angles(&vars->velocity, 1.2f, yaw, pitch);
                 arena_l07_hover_enemy_set_state(moby, 0xE);
                 return;
@@ -166,16 +166,16 @@ void arena_l07_hover_enemy_set_state(void *moby, s32 state) {
     switch (state) {
     case 1: case 2: case 3: case 4: case 5:
     case 6: case 7: case 8: case 9: case 10:
-        if (((u8 *)moby)[0x43] != 0) moby_anim_blend(moby, 0, 0, 7);
+        if (((struct Moby *) moby)->cur_seq != 0) moby_anim_blend(moby, 0, 0, 7);
         break;
     case 11:
-        if (((u8 *)moby)[0x43] != 1) moby_anim_blend(moby, 1, 0, 7);
+        if (((struct Moby *) moby)->cur_seq != 1) moby_anim_blend(moby, 1, 0, 7);
         break;
     case 12:
-        if (((u8 *)moby)[0x43] != 3) moby_anim_blend(moby, 3, 0, 7);
+        if (((struct Moby *) moby)->cur_seq != 3) moby_anim_blend(moby, 3, 0, 7);
         break;
     case 13: case 14:
-        if (((u8 *)moby)[0x43] != 3) moby_anim_blend(moby, 3, 0, 7);
+        if (((struct Moby *) moby)->cur_seq != 3) moby_anim_blend(moby, 3, 0, 7);
         break;
     }
     moby_set_state(moby, state, -1);

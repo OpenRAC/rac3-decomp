@@ -32,6 +32,6 @@ void bangle_break_off(struct Moby *moby, s32 part_index) {
     velocity[2] = rand_range(5.0f, 8.0f) * 0.020000001f;
     drop = debris_moby_spawn(moby, 1, moby->oclass, part_index, &moby->position, &moby->rotation, velocity, 0xFF, 10.0f, 15.0f, 0x50, 0, 0x80);
     if (drop != 0)
-        *(void (**)(void))(drop + 0x64) = drop_piece_update;
+        ((struct Moby *) drop)->update = drop_piece_update;
 }
 /* localdecomp:end func_L14_0035DA48 */

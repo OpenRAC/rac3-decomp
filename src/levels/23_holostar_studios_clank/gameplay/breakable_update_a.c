@@ -67,7 +67,7 @@ void breakable_smoke_puffs(void *moby, f32 spread, f32 height, f32 base) {
         qzero(&pos);
         vec_jitter(&pos.x, spread);
         pos.z = rand_range(-height, height) + base;
-        vec_add_ab(&pos, (u8 *)moby + 0x10, &pos);
+        vec_add_ab(&pos, &((struct Moby *)moby)->position, &pos);
         qzero(&vel);
         vec_jitter(&vel.x, 0.0060000005f);
         vel.z += rand_range(0.0f, 0.010000001f);

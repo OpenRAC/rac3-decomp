@@ -553,11 +553,6 @@ struct PhoenixPathWalkerVars {
     /* 0x2D8 */ s32 unk_2D8;
 };
 
-/* Used by phoenix_trigger_relay_update. */
-struct PhoenixTriggerRelayVars {
-    /* 0x00 */ s32 unk_00;
-};
-
 /* Used by sprayer_enemy_activate. */
 struct SprayerEnemyActivateVars {
     /* 0x000 */ u8 unk_00[0x240];

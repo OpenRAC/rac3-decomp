@@ -7,6 +7,7 @@
 #include "structs/globals_network.h"
 #include "structs/globals_ui.h"
 #include "structs/ui_types.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_0069AEF0 */
 typedef struct {
@@ -23,30 +24,16 @@ typedef struct {
 } CreateListing;
 
 
-typedef struct CreateWidget CreateWidget;
-typedef struct {
-    u8 pad0[0x64];
-    s32 (*isChecked)(CreateWidget *);
-    u8 pad68[0x8C - 0x68];
-    s32 (*getSelection)(CreateWidget *);
-    u8 pad90[0xAC - 0x90];
-    s32 (*getNumber)(CreateWidget *);
-} CreateWidgetMethods;
-struct CreateWidget {
-    u8 pad[0x60];
-    CreateWidgetMethods *methods;
-};
-
 typedef struct {
     u8 pad0[0x114];
-    CreateWidget *map;
+    struct MpWidget *map;
     u8 pad118[4];
-    CreateWidget *capacity;
-    CreateWidget *reservedA;
-    CreateWidget *reservedB;
-    CreateWidget *localPlayers;
+    struct MpWidget *capacity;
+    struct MpWidget *reservedA;
+    struct MpWidget *reservedB;
+    struct MpWidget *localPlayers;
     u8 pad12C[4];
-    CreateWidget *usePassword;
+    struct MpWidget *usePassword;
     u8 *password;
     u8 pad138[0x2A8 - 0x138];
     u32 source;
@@ -164,9 +151,9 @@ s32 mp_create_submit(CreateScreen *screen) {
     listing.name[0] = 0;
     listing.password[0] = 0;
     mp_game_settings_create(&settings);
-    maxPlayers = screen->capacity->methods->getNumber(screen->capacity);
-    mapNumber = screen->map->methods->getSelection(screen->map) + 1;
-    localPlayers = screen->localPlayers->methods->getNumber(screen->localPlayers);
+    maxPlayers = screen->capacity->vtable->get_value(screen->capacity);
+    mapNumber = screen->map->vtable->get_cursor(screen->map) + 1;
+    localPlayers = screen->localPlayers->vtable->get_value(screen->localPlayers);
     cityCode = mp_lobby_context->account->location;
     channels = (s32 *)mp_lobby_context->channels;
     worldId = *channels;
@@ -212,8 +199,8 @@ s32 mp_create_submit(CreateScreen *screen) {
         }
     }
     mp_network_state.game_flag = 0;
-    listing.reservedA = screen->reservedA->methods->getNumber(screen->reservedA);
-    listing.reservedB = screen->reservedB->methods->getNumber(screen->reservedB);
+    listing.reservedA = screen->reservedA->vtable->get_value(screen->reservedA);
+    listing.reservedB = screen->reservedB->vtable->get_value(screen->reservedB);
     if (mode == 2) {
         mp_sprintf(listing.name, mp_string_pair_format, mp_clan_game_name_prefix, screen->gameName);
     } else {
@@ -227,7 +214,7 @@ s32 mp_create_submit(CreateScreen *screen) {
     }
     mp_sprintf(listing.cityText, mp_hex8_format, cityCode);
     mp_sprintf(listing.rematchText, mp_rematch_count_format, screen->rematch);
-    if (screen->usePassword->methods->isChecked(screen->usePassword)) {
+    if (screen->usePassword->vtable->is_on(screen->usePassword)) {
         mp_strcpy(listing.password, (char *)screen->password + 0x14);
     } else {
         listing.password[0] = 0;

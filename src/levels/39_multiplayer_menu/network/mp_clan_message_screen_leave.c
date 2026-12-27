@@ -2,6 +2,7 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "structs/globals_network.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_00695198 */
 extern void mp_menu_close(void *);
@@ -16,18 +17,9 @@ void mp_clan_message_screen_leave(void *menu) {
 /* localdecomp:end func_L39_00695198 */
 
 /* localdecomp:start func_L39_006951C8 */
-typedef struct MpClanEditTextWidgetVtbl MpClanEditTextWidgetVtbl;
-typedef struct {
-    /* 0x00 */ u8 pad[0x60];
-    /* 0x60 */ MpClanEditTextWidgetVtbl *vt;
-} MpClanEditTextWidget;
-struct MpClanEditTextWidgetVtbl {
-    u8 pad[0xC4];
-    s32 (*text)(MpClanEditTextWidget *);
-};
 typedef struct {
     u8 pad0[0x114];
-    MpClanEditTextWidget *unk_114;
+    struct MpWidget *unk_114;
     u8 pad1[0x2AC - 0x118];
     u8 refresh_pending;
     u8 pad2[0x2B4 - 0x2AD];
@@ -73,7 +65,7 @@ s32 mp_clan_message_screen_input(MpClanEditScreen *menu, s32 event)
         return 0;
     }
     level_sound_play_now(4, 0, 0);
-    mp_strncpy((s32)message, menu->unk_114->vt->text(menu->unk_114), 200);
+    mp_strncpy((s32)message, menu->unk_114->vtable->get_text(menu->unk_114), 200);
     message[199] = 0;
     x = menu->message_id;
     if (x == 0) {

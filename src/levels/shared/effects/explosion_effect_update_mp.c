@@ -8,6 +8,7 @@
 #include "structs/effects_types.h"
 #include "structs/camera.h"
 #include "structs/gameplay_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L39_00535028 */
 #include "vu0.h"
@@ -27,7 +28,7 @@ extern f32 fast_atan2(f32, f32);
 extern void moby_carry_delta(struct Moby *, s32, u8 *, void *);
 extern void rand_direction(void *, f32, f32);
 extern s32 rand_int_mp(s32, s32);
-extern void *particle_spawn_glare(void *, void *, s32, f32);
+extern struct Particle *particle_spawn_glare(void *, void *, s32, f32);
 extern f32 rand_range_mp(f32, f32);
 extern f32 rand_range_signed_mp(f32, f32);
 extern f32 angle_add(f32, f32);
@@ -38,7 +39,7 @@ extern void *debris_piece_spawn(void *, void *, s32, s32, s32, s32);
 extern void vec3_cross(void *, void *, void *);
 extern void vec_set_length(void *, void *, f32);
 extern void vec_rotate_axis(void *, void *, void *, f32);
-extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 coll_sphere_push(void *, f32, s32, u8 *);
 extern void draw_callback_add(void *, void *);
 extern void explosion_flash_draw(void);
@@ -134,7 +135,7 @@ void explosion_effect_update_mp(struct Moby *moby) {
             g = particle_texture_table;
             for (i = 0; i < 100; i++) {
                 s32 n;
-                u8 *e;
+                struct Particle *e;
                 n = rand_range_signed_mp(2.0f, 5.0f);
                 vec_rotate_axis(&v4, &v3, &v1, a);
                 vec_set_length(&v4, &v4, pvars->unk_0C * 0.3f);
@@ -142,7 +143,7 @@ void explosion_effect_update_mp(struct Moby *moby) {
                                       pvars->color, n, 0x4F, 0, pvars->unk_0C * 231000.0f,
                                               pvars->unk_0C * 252000.02f, 0.0f, 1);
                 if (e != 0) {
-                    e[2] = *((ExplosionEffectUpdateMpData *)g)->unk_170;
+                    e->texture = *((ExplosionEffectUpdateMpData *)g)->unk_170;
                 }
                 a = angle_add(a, 0.06346652f);
             }
@@ -167,7 +168,7 @@ void explosion_effect_update_mp(struct Moby *moby) {
                 s32 i;
                 for (i = 0; i < 100; i++) {
                     s32 n;
-                    u8 *e;
+                    struct Particle *e;
                     n = rand_range_signed_mp(2.0f, 5.0f);
                     vec_rotate_axis(&v5, &v4, &v1, a);
                     vec_set_length(&v5, &v5, rand_range_mp(5.0f, 9.0f) * 0.020000001f * pvars->unk_0C);
@@ -176,7 +177,7 @@ void explosion_effect_update_mp(struct Moby *moby) {
                                               pvars->color, n, 0x4F, 0, pvars->unk_0C * 231000.0f,
                                               pvars->unk_0C * 252000.02f, 0.0f, 1);
                         if (e != 0) {
-                            e[2] = *((ExplosionEffectUpdateMpData *)g)->unk_170;
+                            e->texture = *((ExplosionEffectUpdateMpData *)g)->unk_170;
                         }
                     }
                     a = angle_add(a, 0.06346652f);
@@ -186,7 +187,7 @@ void explosion_effect_update_mp(struct Moby *moby) {
                 s32 i;
                 for (i = 0; i < 100; i++) {
                     s32 n;
-                    u8 *e;
+                    struct Particle *e;
                     n = rand_range_signed_mp(2.0f, 5.0f);
                     vec_rotate_axis(&v5, &v4, &v1, a);
                     vec_set_length(&v5, &v5, pvars->unk_0C * 0.3f);
@@ -194,7 +195,7 @@ void explosion_effect_update_mp(struct Moby *moby) {
                                           pvars->color, n, 0x4F, 0, pvars->unk_0C * 231000.0f,
                                               pvars->unk_0C * 252000.02f, 0.0f, 1);
                     if (e != 0) {
-                        e[2] = *((ExplosionEffectUpdateMpData *)g)->unk_170;
+                        e->texture = *((ExplosionEffectUpdateMpData *)g)->unk_170;
                     }
                     a = angle_add(a, 0.06346652f);
                 }

@@ -236,15 +236,6 @@ typedef struct {
 } HolostarBossMoveVars;
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x10];
-    /* 0x10 */ vu0_v4 pos;
-    /* 0x20 */ u8 pad20[0x48];
-    /* 0x68 */ HolostarBossMoveVars *vars;
-    /* 0x6C */ u8 unk_6C[0x88];
-    /* 0xF4 */ s32 angle;
-} HolostarBossMoby;
-
-typedef struct {
     /* 0x00 */ u8 pad0[4];
     /* 0x04 */ f32 *size;
     /* 0x08 */ u8 pad8[0x18];

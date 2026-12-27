@@ -73,7 +73,7 @@ void muzzle_l39_flash_fire_data_reply(struct Moby *moby, struct MuzzleL39FlashFi
         pvars = moby->pvar;
         if (pvars->unk_64 != 0) {
             {
-                Vec3f *a = (Vec3f *)((u8 *)msg + 0xC);
+                Vec3f *a = (Vec3f *)(msg->unk_0C);
                 Vec3f *b = (Vec3f *)&pvars->unk_00[16];
                 a->x = b->x;
                 a->y = b->y;
@@ -81,7 +81,7 @@ void muzzle_l39_flash_fire_data_reply(struct Moby *moby, struct MuzzleL39FlashFi
             }
         } else {
             {
-                Vec3f *a = (Vec3f *)((u8 *)msg + 0xC);
+                Vec3f *a = (Vec3f *)(msg->unk_0C);
                 Vec3f *b = (Vec3f *)pvars;
                 a->x = b->x;
                 a->y = b->y;
@@ -89,7 +89,7 @@ void muzzle_l39_flash_fire_data_reply(struct Moby *moby, struct MuzzleL39FlashFi
             }
         }
         {
-            Vec3f *a = (Vec3f *)((u8 *)msg + 0x18);
+            Vec3f *a = (Vec3f *)(msg->unk_18);
             Vec3f *b = (Vec3f *)&pvars->unk_00[32];
             a->x = b->x;
             a->y = b->y;
@@ -105,7 +105,7 @@ void muzzle_l39_flash_fire_data_reply(struct Moby *moby, struct MuzzleL39FlashFi
                 "sqc2 $vf1, 0(%0)\n"
                 : : "r"(&offset), "r"(pvars), "r"(linked_moby) : "memory");
             {
-                Vec3f *a = (Vec3f *)((u8 *)msg + 0xC);
+                Vec3f *a = (Vec3f *)(msg->unk_0C);
                 Vec3f *b = (Vec3f *)&offset;
                 a->x = b->x;
                 a->y = b->y;

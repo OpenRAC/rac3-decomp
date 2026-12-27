@@ -11,6 +11,7 @@
 #include "structs/shared_moby_records.h"
 #include "vu0.h"
 #include "structs/globals_network.h"
+#include "structs/guber.h"
 
 /* localdecomp:start func_L40_0053F7F0 */
 
@@ -49,7 +50,7 @@ extern u8 *unit_damage_stat_mobys;
 extern s32 unit_damage_stat_table[][0x9C];
 extern void moby_colour_pulse_update(void *, void *);
 extern void enemy_record_ground_material(void *, void *);
-extern struct UnitTakeHitRecord *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern s32 timer_tick_short(void *);
 extern void *moby_class_interface(void *);
 extern f32 moby_hit_damage(void *, void *);
@@ -84,7 +85,7 @@ s32 unit_take_hit_mp(struct Moby *moby, struct UnitTakeHitParams *params, s32 st
     struct UnitTakeHitVars *pvars;
     struct UnitTakeHitHealthBlock *health_block;
     u8 *bangle_block;
-    struct UnitTakeHitRecord *hit;
+    struct MobyHit *hit;
     f32 damage;
     f32 raw_damage;
     f32 stagger_damage;
@@ -120,20 +121,20 @@ s32 unit_take_hit_mp(struct Moby *moby, struct UnitTakeHitParams *params, s32 st
                 root_attacker = root_attacker->parent;
             }
             attacker_guber = (*(u8 *(**)(void *))((u8 *)moby_class_interface(root_attacker) + 4))(root_attacker);
-            if (attacker_guber != 0 && (*(s32 (**)(void *, s32))(attacker_guber->unk_14 + 0x1C))(attacker_guber, guber->team_code) != 0) {
+            if (attacker_guber != 0 && (((struct GuberVtable *) attacker_guber->unk_14)->same_team)(attacker_guber, guber->team_code) != 0) {
                 hit = 0;
                 moby->hit = 0xFF;
             }
         }
     }
     if (hit != 0) {
-        raw_damage = hit->raw_damage;
+        raw_damage = hit->damage;
         if (params->unk_A8 != 0.0f && hit->attacker != 0
-            && moby->oclass == ((struct Moby *)hit->attacker)->oclass) {
-            hit->raw_damage = raw_damage * params->unk_A8;
+            && moby->oclass == hit->attacker->oclass) {
+            hit->damage = raw_damage * params->unk_A8;
         }
         if (strong != 0) {
-            hit->raw_damage = hit->raw_damage * params->unk_AC;
+            hit->damage = hit->damage * params->unk_AC;
         }
     }
     if (health_block->unk_1C == 8) {
@@ -176,7 +177,7 @@ s32 unit_take_hit_mp(struct Moby *moby, struct UnitTakeHitParams *params, s32 st
     } else if ((f32)(s16)health_block->unk_04 * params->unk_58 <= damage) {
         hit_level = 2;
     } else if (damage != 0.0f && params->unk_77 == 0 && hit != 0 && hit->attacker != 0
-               && ((struct Moby *)hit->attacker)->oclass == 0x47) {
+               && hit->attacker->oclass == 0x47) {
         hit_level = 2;
     } else if (raw_damage != 0.0f) {
         hit_level = 1;
@@ -198,8 +199,8 @@ s32 unit_take_hit_mp(struct Moby *moby, struct UnitTakeHitParams *params, s32 st
             return 0;
         }
     }
-    if (hit != 0 && (hit->unk_30 & 1)) {
-        *(vu0_q *)knock_dir = *(vu0_q *)&hit->unk_10;
+    if (hit != 0 && (hit->pushed & 1)) {
+        *(vu0_q *)knock_dir = *(vu0_q *)&hit->momentum;
     } else {
         vec_scale(knock_dir, moby->matrix, -1.0f);
         knock_dir[2] = 1.0f;

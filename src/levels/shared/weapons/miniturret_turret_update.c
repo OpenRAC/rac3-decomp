@@ -15,6 +15,7 @@
 #include "structs/globals_gameplay.h"
 #include "structs/globals_weapons.h"
 #include "structs/weapons_types.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L01_0032B408 */
 typedef struct {
@@ -522,7 +523,7 @@ void miniturret_target_find(struct Moby *moby) {
 /* localdecomp:end func_L01_0032BF70 */
 
 /* localdecomp:start func_L01_0032C220 */
-extern void *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern void matrix_invert_rotation(void *, void *);
 
 typedef struct {
@@ -541,7 +542,7 @@ typedef struct {
    gone or no longer targetable. */
 void miniturret_target_aim(struct Moby *moby) {
     struct AmmoPickupVars *vars = (struct AmmoPickupVars *)moby->pvar;
-    struct Moby *damage_record;
+    struct DamageRecord *damage_record;
     struct MiniturretTargetAimVars *target;
     vu0_v4 aim_point;
     vu0_v4 world_up;
@@ -555,7 +556,7 @@ void miniturret_target_aim(struct Moby *moby) {
     gravity_up(&moby->position, &world_up);
     *(vu0_q *)&aim_point = ((AmmoPickupVarsItem *)vars->item)->unk_10;
     if (damage_record != 0) {
-        vec_scale(&offset, vars->item + 0xE0, damage_record->position.x);
+        vec_scale(&offset, vars->item + 0xE0, damage_record->aim_height);
         __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(aim_point));
         __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(offset));
     } else {
@@ -607,7 +608,7 @@ extern s32 moby_is_class_500_to_540(void *);
 void miniturret_turret_fire(struct Moby *moby) {
     vu0_v4 world_up, aim_point, shot_velocity, muzzle, offset;
     struct MiniturretTurretFireVars *vars = moby->pvar;
-    struct Moby *damage_record;
+    struct DamageRecord *damage_record;
     f32 sphere_scale;
     moby_point_position(moby, 1, &muzzle);
     gravity_up(&moby->position, &world_up);
@@ -615,7 +616,7 @@ void miniturret_turret_fire(struct Moby *moby) {
         damage_record = moby_damage_record(&vars->unk_68->bsphere);
         aim_point = vars->unk_68->position;
         if (damage_record) {
-            vec_scale(&offset, &vars->unk_68->matrix[2], damage_record->position.x);
+            vec_scale(&offset, &vars->unk_68->matrix[2], damage_record->aim_height);
             vec_add_ab(&aim_point, &aim_point, &offset);
         } else {
             aim_point = *(vu0_v4 *)vars->unk_68->pclass->unk_30;

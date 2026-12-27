@@ -15,6 +15,8 @@
 #include "structs/weapons_types.h"
 #include "structs/mp_hero.h"
 #include "structs/globals_network.h"
+#include "structs/particle.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L39_00524E00 */
 typedef struct {
@@ -36,7 +38,7 @@ typedef struct {
 
 extern u8 hero_value_decode_table[];
 extern void *moby_get_guber(void *);
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 
 /* the 5-step byte decode of an obfuscated u32, as in matched `weapon_pickup_player_can_collect` */
 static __inline__ u32 dec5_00524E00(u8 *scrambled) {
@@ -74,7 +76,7 @@ s32 mp_is_valid_target(void *moby_ptr, s32 team) {
     struct Moby *moby = moby_ptr;
     TargetGuberView *guber;
     struct MobyClass *pclass;
-    u8 *record;
+    struct DamageRecord *record;
     s16 oclass;
     u8 host;
     u8 st;
@@ -100,7 +102,7 @@ s32 mp_is_valid_target(void *moby_ptr, s32 team) {
     if (oclass == 0x10AA) return 0;
     if (oclass == 0x1080) return 0;
     record = moby_damage_record(moby);
-    if (record == 0 || record[0xE] == 3) return 0;
+    if (record == 0 || record->life_state == 3) return 0;
     return 1;
 }
 /* localdecomp:end func_L39_00524E00 */
@@ -150,7 +152,7 @@ struct Moby *mp_aim_target_search(struct Moby *moby, vu0_v4 *origin, f32 *yawOut
     struct Moby *result;
     struct Moby *candidate;
     struct Moby *hit;
-    struct MpAimTargetSearchRecord *record;
+    struct DamageRecord *record;
     s32 idx;
     s32 skipped_count;
     s32 i;
@@ -178,7 +180,7 @@ struct Moby *mp_aim_target_search(struct Moby *moby, vu0_v4 *origin, f32 *yawOut
         mpos = candidate->position;
         record = moby_damage_record(candidate);
         if (record == 0) continue;
-        vec_scale(&off, &candidate->matrix[2], record->scale);
+        vec_scale(&off, &candidate->matrix[2], record->aim_height);
         found = 0;
         vec_add_ab(&mpos, &mpos, &off);
         yaw = fast_atan2(mpos.x - pp->x, mpos.y - pp->y);
@@ -228,7 +230,7 @@ struct Moby *mp_aim_target_search(struct Moby *moby, vu0_v4 *origin, f32 *yawOut
         if (0.2617994f < ang) {
             record = moby_damage_record(candidate);
             if (record != 0) {
-                rad = record->unk_0A * 0.125f;
+                rad = record->radius * 0.125f;
                 sub = fast_asin(rad / dist);
                 if (rad < dist) {
                     ang -= sub;
@@ -436,7 +438,7 @@ void morph_ray_update(struct Moby *moby) {
     MorphRayVars *data = moby->pvar;
     MorphRayPlayer *player = data->g;
     void *target = 0;
-    MorphTargetRecord *record = 0;
+    struct DamageRecord *record = 0;
     MorphRayPlayer *held_player;
     s32 one;
     MorphRayPlayer *victim_hud;
@@ -547,11 +549,11 @@ void morph_ray_update(struct Moby *moby) {
         if (target != 0 || data->unk_44 != 0) {
             struct MpWeaponTable *e;
             if (target != 0) {
-                record = (MorphTargetRecord *)moby_damage_record(target);
+                record = moby_damage_record(target);
                 if (target != data->moby && data->unk_44 == 0) {
                     data->moby = target;
-                    data->unk_14 = record->unk_04;
-                    data->unk_18 = record->unk_00;
+                    data->unk_14 = record->max_health;
+                    data->unk_18 = record->health;
                     data->unk_44 = 0x13;
                     if (data->unk_14 <= 1.0f) data->unk_18 = 0.0f;
                 }
@@ -582,7 +584,7 @@ void morph_ray_update(struct Moby *moby) {
                 if (((victim->vehicle == 0 && victim->vehicle_mode == 0) || (victim->vehicle != 0 && (victim->vehicle->unk_2F8 & 0x4000000))) && record != 0) {
                     u8 *q;
                     u16 bits;
-                    record->unk_17 = 9;
+                    record->weapon = 9;
                     q = &player->unk_1A41;
                     if (*q == 0) {
                         bits = 0;
@@ -606,14 +608,14 @@ void morph_ray_update(struct Moby *moby) {
                     }
                     victim->unk_2460 = player;
                     victim->unk_2464 = (bits >> 9) & 1;
-                    if (record->unk_0E == 1) {
-                        if (rand_int_mp(1, 2) == 1) record->unk_0E = 4;
-                        else record->unk_0E = 2;
+                    if (record->life_state == 1) {
+                        if (rand_int_mp(1, 2) == 1) record->life_state = 4;
+                        else record->life_state = 2;
                     }
                 }
             } else {
                 s32 ok = 1;
-                if (record != 0 && record->unk_0E == 2) ok = 0;
+                if (record != 0 && record->life_state == 2) ok = 0;
                 if (ok) {
                     if (rand_int_mp(1, 2) == 1) morphed_critter_spawn_mp(data->moby, player);
                     else morph_creature_spawn(data->moby, (s32)player);
@@ -730,9 +732,9 @@ extern void draw_callback_add(void *, void *);
 extern f32 rand_range_mp(f32, f32);
 extern s32 rand_below_mp(s32);
 extern f32 rand_range_signed_mp(f32, f32);
-extern u8 *particle_spawn_sparkle(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 roll_kind,
+extern struct Particle *particle_spawn_sparkle(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 roll_kind,
                              s32 spin, void *velocity, f32 unk, s32 delay);
-extern u8 *particle_spawn_homing_spark(void *, s32, f32, f32, s32, s32, s32, f32 *, s32);
+extern struct Particle *particle_spawn_homing_spark(void *, s32, f32, f32, s32, s32, s32, f32 *, s32);
 extern V_00526340 morph_beam_strand_a_mp_00526340[][12];
 extern V_00526340 morph_beam_strand_b_mp_00526340[][12];
 extern V_00526340 morph_beam_rings_mp[][12][20];
@@ -776,8 +778,8 @@ void morph_beam_update(void *moby_ptr) {
     MorphBeamVars *data;
     struct MpHero *player;
     struct Moby *hit = 0;
-    struct Moby *r = 0;
-    u8 *p = 0;
+    struct DamageRecord *r = 0;
+    struct Particle *p = 0;
     s32 idx;
     s32 skipped_count;
     s32 i;
@@ -808,7 +810,7 @@ void morph_beam_update(void *moby_ptr) {
     data->angle = angle_wrap(data->angle + 0.20071286f);
     vec_set_length(&bend, &moby->matrix[1], -data->unk_30);
     if (data->target != 0 && (r = moby_damage_record(data->target)) != 0) {
-        vec_scale(&v40, &data->target->matrix[2], r->position.x);
+        vec_scale(&v40, &data->target->matrix[2], r->aim_height);
         vec_add_ab(&end_point, &data->target->position, &v40);
     } else {
         dir_from_angles(&end_point, 12.0f, data->yaw, data->pitch);
@@ -914,24 +916,24 @@ void morph_beam_update(void *moby_ptr) {
         qcopy_00526340(&v250, &morph_beam_strand_a_mp_00526340[idx][11]);
         p = particle_spawn_sparkle((u8 *)&v250, 0x19, spark_size * 0.1f, spark_size, 0x7F10107F, 0, spin, zero_vector, 0.003f, 1);
         if (p != 0) {
-            p[2] = particle_type_97_textures_mp[7];
+            p->texture = particle_type_97_textures_mp[7];
         }
         spin = -spin;
         p = particle_spawn_sparkle((u8 *)&v250, 0x19, spark_size * 0.07f, spark_size * 0.7f, 0x7F7F7F7F, 1, spin, zero_vector, 0.003f, 1);
         if (p != 0) {
-            p[2] = particle_type_97_textures_mp[7];
+            p->texture = particle_type_97_textures_mp[7];
         }
     }
     if (rand_below_mp(spark_rarity) == 0) {
         qcopy_00526340(&v250, &morph_beam_strand_b_mp_00526340[idx][11]);
         p = particle_spawn_sparkle((u8 *)&v250, 0x19, spark_size * 0.1f, spark_size, 0x7F104FFF, 0, spin, zero_vector, 0.003f, 1);
         if (p != 0) {
-            p[2] = particle_type_97_textures_mp[7];
+            p->texture = particle_type_97_textures_mp[7];
         }
         spin = -spin;
         p = particle_spawn_sparkle((u8 *)&v250, 0x19, spark_size * 0.07f, spark_size * 0.7f, 0x7F7F7F7F, 1, spin, zero_vector, 0.003f, 1);
         if (p != 0) {
-            p[2] = particle_type_97_textures_mp[7];
+            p->texture = particle_type_97_textures_mp[7];
         }
     }
     vec_sub_ab(&v260, &morph_beam_points_mp[idx].pos[1], &morph_beam_points_mp[idx].pos[0]);
@@ -952,11 +954,11 @@ void morph_beam_update(void *moby_ptr) {
         }
         p = particle_spawn_homing_spark(&v250, spark_life, spark_size * 0.1f, spark_size, color, 0, spin, (f32 *)&u.tr.axis, (s32)data->target);
         if (p != 0) {
-            p[2] = particle_type_97_textures_mp[6];
+            p->texture = particle_type_97_textures_mp[6];
         }
         p = particle_spawn_homing_spark(&v250, spark_life, spark_size * 0.07f, spark_size * 0.7f, 0x7F7F7F7F, 1, -spin, (f32 *)&u.tr.axis, (s32)data->target);
         if (p != 0) {
-            p[2] = particle_type_97_textures_mp[6];
+            p->texture = particle_type_97_textures_mp[6];
         }
     }
 }
@@ -1490,7 +1492,7 @@ u8 *morph_creature_spawn(struct Moby *victim, s32 player) {
     struct MorphCreatureVars *pvars;
     u8 kind;
     vu0_q buf[4];
-    u8 *record;
+    struct DamageRecord *record;
     if (creature != 0) {
         pvars = creature->pvar;
         kind = creature->class_slot;
@@ -1525,12 +1527,12 @@ u8 *morph_creature_spawn(struct Moby *victim, s32 player) {
         pvars->unk_88 = 1.0f;
         pvars->unk_80 = -1;
         record = moby_damage_record(victim);
-        record[0x17] = 9;
+        record->weapon = 9;
         if (creature->mode_flags & 0x1000) {
             func_L39_005B49A8(victim, 0, 3);
         }
-        if (record != 0 && record[0xE] == 1) {
-            record[0xE] = 2;
+        if (record != 0 && record->life_state == 1) {
+            record->life_state = 2;
         } else {
             moby_remove(victim);
         }
@@ -1554,7 +1556,7 @@ extern void particle_spawn_pulled_puff_mp(void *, void *, s32);
 extern void morph_creature_list_remove(s32);
 /* Bursts a morphed creature into two sprays of particles, fewer the more creatures are alive,
    takes it off the creature list and removes its moby. */
-void morph_creature_burst(MorphCreaturePosView *creature) {
+void morph_creature_burst(struct Moby *creature) {
     vu0_v4 v0;
     vu0_v4 v1;
     s32 i;
@@ -1567,7 +1569,7 @@ void morph_creature_burst(MorphCreaturePosView *creature) {
         c = rand_angle_mp();
         dir_from_angles(&v1, a, b, c);
         v1.z += rand_range_mp(0.35f, 0.6f);
-        vec_add_ba(&v1, &v1, &creature->pos);
+        vec_add_ba(&v1, &v1, &creature->position);
         a = rand_range_mp(0.002f, 0.020000001f);
         b = rand_angle_mp();
         c = rand_angle_mp();
@@ -1575,11 +1577,11 @@ void morph_creature_burst(MorphCreaturePosView *creature) {
         particle_spawn_growing_mp(&v1, &v0, 0x4F20507F, 0x102F, rand_int_mp(0x19, 0x2F), 150000.0f);
     }
     for (i = 0; i < 0x32 - morph_creature_count; i++) {
-        ang = fast_atan2(game_camera.x - creature->pos.x, game_camera.y - creature->pos.y);
+        ang = fast_atan2(game_camera.x - creature->position.x, game_camera.y - creature->position.y);
         rand_range_signed_mp(1.0f, 2.0f);
-        v0.x = creature->pos.x + rand_range_signed_mp(0.0f, 0.15f);
-        v0.y = creature->pos.y + rand_range_signed_mp(0.0f, 0.15f);
-        v0.z = creature->pos.z + rand_range_signed_mp(0.0f, 0.15f);
+        v0.x = creature->position.x + rand_range_signed_mp(0.0f, 0.15f);
+        v0.y = creature->position.y + rand_range_signed_mp(0.0f, 0.15f);
+        v0.z = creature->position.z + rand_range_signed_mp(0.0f, 0.15f);
         s = morph_burst_debris_speed;
         spd = s * 0.020000001f;
         dir = angle_add(ang, rand_range_signed_mp(0.0f, -1.5707964f));

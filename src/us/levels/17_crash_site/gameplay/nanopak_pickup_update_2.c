@@ -151,7 +151,7 @@ void nanopak_pickup_update_us(void *m) {
         }
         break;
     case 3:
-        if (timer_tick_short_us((u8 *)p + 0x14) != 0) {
+        if (timer_tick_short_us(&p->unk_14) != 0) {
             message_show(0xAF7, -1, 0);
             hero_has_nanopak_us[0] = 1;
             nanopak_is_new_us[0] = 1;
@@ -170,7 +170,7 @@ void nanopak_pickup_update_us(void *m) {
         if (moby_state_entered(s)) {
             message_show(0xAF7, 0x78, 0);
         }
-        if (timer_tick_short_us((u8 *)p + 0x14)) {
+        if (timer_tick_short_us(&p->unk_14)) {
             if (help_show(0x1627, 0x138)) {
                 moby_remove_us(s);
             }

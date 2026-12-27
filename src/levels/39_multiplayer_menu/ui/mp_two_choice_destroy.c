@@ -3,6 +3,7 @@
 #include "names/levels/mp_core.h"
 #include "structs/multiplayer_menu_records.h"
 #include "structs/globals_ui.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_0069E740 */
 extern u8 mp_two_choice_methods[];
@@ -51,27 +52,13 @@ void mp_menu_row_bars_set(void *, s32, s32, s32, f32, f32, f32, f32);
 void mp_menu_highlight_set(void *, s32, s32, f32, f32, f32, f32, f32, f32, s32);
 void mp_menu_select_item(void *, s32, s32);
 
-typedef struct TwoChoiceWidgetMethods TwoChoiceWidgetMethods;
-typedef struct TwoChoiceWidget {
-    u8 pad[0x60];
-    TwoChoiceWidgetMethods *methods;
-} TwoChoiceWidget;
-struct TwoChoiceWidgetMethods {
-    u8 pad[0x1C];
-    void (*setState)(TwoChoiceWidget *, s32, s32);
-    u8 pad20[0x20];
-    void (*setFont)(TwoChoiceWidget *, s32);
-    void (*setTextOffset)(TwoChoiceWidget *, s32, f32, f32);
-    u8 pad48[4];
-    void (*setFlags)(TwoChoiceWidget *, s32, s32);
-};
 
 /*
  * Screen 41 (two-choice popup). Focus the first action and leave the result at -1 until a choice
  * is made.
  */
 void mp_two_choice_open(struct MpMainMenuInputItem *screen) {
-    TwoChoiceWidget **items;
+    struct MpWidget **items;
     s32 i;
     f32 width;
     f32 left;
@@ -79,7 +66,7 @@ void mp_two_choice_open(struct MpMainMenuInputItem *screen) {
 
     i = 1;
     mp_menu_slot_push(0x2E0000);
-    items = (TwoChoiceWidget **)(&screen->unk_64[172]);
+    items = (struct MpWidget **)(&screen->unk_64[172]);
     mp_menu_enter(screen);
     width = D_001DCCC4_sda - D_001DCCC8_sda;
     left = D_001DCCBC_sda + width * 0.0f * 0.5f;
@@ -87,10 +74,10 @@ void mp_two_choice_open(struct MpMainMenuInputItem *screen) {
     mp_menu_row_bars_set(screen, 0, 1, 0x332299DE, D_001DCCB8_sda, left + D_001DCCCC_sda, right - left, D_001DCCC0_sda - D_001DCCC8_sda);
     mp_menu_highlight_set(screen, 0, 3, 1.5f, 1.5f, D_001DCCC0_sda - D_001DCCC8_sda, D_001DCCD0_sda, D_001DCCD4_sda, D_001DCCD8_sda, 3);
     do {
-        (*items)->methods->setFont(*items, 0);
-        (*items)->methods->setFlags(*items, 0x40, 1);
-        (*items)->methods->setTextOffset(*items, 1, D_001DCCC0_sda - (D_001DCCC8_sda + D_001DCCC8_sda), 0.0f);
-        (*items)->methods->setState(*items, 3, 0);
+        (*items)->vtable->set_font_mode(*items, 0);
+        (*items)->vtable->set_flags(*items, 0x40, 1);
+        (*items)->vtable->set_shrink_to_fit(*items, 1, D_001DCCC0_sda - (D_001DCCC8_sda + D_001DCCC8_sda), 0.0f);
+        (*items)->vtable->on_state_change(*items, 3, 0);
         items++;
     } while (--i >= 0);
     *(s32 *)&screen->unk_2A8 = -1;
@@ -120,19 +107,10 @@ s32 level_sound_play_now(s32, s32, s32);
 s32 mp_menu_input(void *, s32);
 void mp_menu_highlight_move(void *, s32, s32, s32, f32, f32);
 
-typedef struct TwoChoiceWidgetMethods4 TwoChoiceWidgetMethods4;
-typedef struct TwoChoiceWidget3 {
-    u8 pad[0x60];
-    TwoChoiceWidgetMethods4 *methods;
-} TwoChoiceWidget3;
-struct TwoChoiceWidgetMethods4 {
-    u8 pad[0x30];
-    void (*getPosition)(TwoChoiceWidget3 *, s32 *, f32 *);
-};
 
 typedef struct TwoChoiceScreen {
     u8 pad0[0x110];
-    TwoChoiceWidget3 *items[0x60];
+    struct MpWidget *items[0x60];
     s32 focus;
     u8 pad294[0x14];
     s32 result;
@@ -168,8 +146,8 @@ s32 mp_two_choice_input(TwoChoiceScreen *screen, s32 event) {
     }
     index = screen->focus;
     if (index >= 0) {
-        TwoChoiceWidget3 *widget = screen->items[index];
-        widget->methods->getPosition(widget, &x, &y);
+        struct MpWidget *widget = screen->items[index];
+        widget->vtable->get_position(widget, &x, &y);
         arrowMask = screen->focus == 0 ? 2 : 0;
         if (screen->focus == 1) {
             arrowMask |= 1;

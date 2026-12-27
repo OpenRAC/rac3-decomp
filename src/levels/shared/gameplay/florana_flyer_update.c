@@ -401,7 +401,7 @@ void florana_flyer_update(FloranaFlyerUpdateView *self) {
 
 /* localdecomp:start func_L02_003A49F0 */
 extern s32 florana_flyer_init(void *);
-extern u8 *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern s32 enemy_take_hit(void *, void *, s32, s32, s32);
 extern void moby_group_flag_same_class(void *);
 extern void skill_point_award(s32);
@@ -433,9 +433,9 @@ s32 flying_enemy_damage_step(void *arg)
     }
     attacker = 0;
     if (level_current == 5) {
-        struct Moby *hit = (struct Moby *)damage_queue_get(a0, 0x10000, 1);
+        struct MobyHit *hit = damage_queue_get(a0, 0x10000, 1);
         if (hit != 0) {
-            attacker = (struct Moby *)*(u8 **)&hit->state;
+            attacker = (struct Moby *)hit->attacker;
         }
     }
     if (enemy_take_hit(a0, &vars->reaction, 0, 0, 0) != 0) {

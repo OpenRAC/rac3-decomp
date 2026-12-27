@@ -4,6 +4,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/sound.h"
 #include "structs/gameplay_types.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L02_0039B580 */
 extern s32 level_current_us;
@@ -30,8 +31,8 @@ extern s32 point_in_cuboid_us(void *, s32, s32);
 /* Steps a door-like moby's state machine: opens or closes it when the level flag or group condition
  * changes, animates its rotation and height with cosine_ease, plays its sound, and returns to rest
  * (states 5 and 6). */
-void swinging_structure_update_us(SwingingStructure *self) {
-    SwingingStructureVars *p = self->pvars;
+void swinging_structure_update_us(struct Moby *self) {
+    SwingingStructureVars *p = self->pvar;
     float one, t, a;
     struct SoundSlot *e;
     s32 i;
@@ -40,7 +41,7 @@ void swinging_structure_update_us(SwingingStructure *self) {
     case 1:
         if (p->zone == -1) break;
         if (point_in_shape_group(hero_position_us, p->zone) == 0) break;
-        if (p->unk_A4 != 0 && (progress_flags_us[D_001D545C_sda_0039B580][self->unk_B0] & 0x80)) break;
+        if (p->unk_A4 != 0 && (progress_flags_us[D_001D545C_sda_0039B580][self->mission] & 0x80)) break;
         if (p->record_index != -1) camera_flythrough_start(p->record_index);
         self->state = 3;
         p->damping = 0;
@@ -67,7 +68,7 @@ void swinging_structure_update_us(SwingingStructure *self) {
                 t = p->damping;
                 joint_layer_drive(self, p->layer, 0, one, t);
             } else {
-                if (progress_flags_us[D_001D545C_sda_0039B580][self->unk_B0] & 0x80) {
+                if (progress_flags_us[D_001D545C_sda_0039B580][self->mission] & 0x80) {
                     self->state = 4;
                     p->damping = 0;
                     p->unk_04 = 120;
@@ -78,7 +79,7 @@ void swinging_structure_update_us(SwingingStructure *self) {
                 break;
             }
         }
-        if (progress_flags_us[level_current_us][self->unk_B0] & 0x80) {
+        if (progress_flags_us[level_current_us][self->mission] & 0x80) {
             self->state = 4;
             p->damping = 0;
             p->unk_04 = 120;
@@ -96,10 +97,10 @@ void swinging_structure_update_us(SwingingStructure *self) {
         if (p->unk_90 != 0) {
             p->damping = cosine_ease_us(6.2831855f, 0.0f, a);
             joint_layer_drive(self, p->layer, 0, 1.0f, 0.0f);
-            self->unk_F4 = cosine_ease_us(-1.5707964f, 0.0f, a);
-            self->unk_18 = cosine_ease_us(p->unk_0C + 10.0f, p->unk_0C, a);
+            self->rotation.y = cosine_ease_us(-1.5707964f, 0.0f, a);
+            self->position.z = cosine_ease_us(p->unk_0C + 10.0f, p->unk_0C, a);
         } else {
-            self->unk_F4 = cosine_ease_us(1.5707964f, 0.0f, a);
+            self->rotation.y = cosine_ease_us(1.5707964f, 0.0f, a);
         }
         goto tail;
     case 4:
@@ -111,10 +112,10 @@ void swinging_structure_update_us(SwingingStructure *self) {
         if (p->unk_90 != 0) {
             p->damping = cosine_ease_us(0.0f, 6.2831855f, a);
             joint_layer_drive(self, p->layer, 0, 1.0f, 0.0f);
-            self->unk_F4 = cosine_ease_us(0.0f, -1.5707964f, a);
-            self->unk_18 = cosine_ease_us(p->unk_0C, p->unk_0C + 10.0f, a);
+            self->rotation.y = cosine_ease_us(0.0f, -1.5707964f, a);
+            self->position.z = cosine_ease_us(p->unk_0C, p->unk_0C + 10.0f, a);
         } else {
-            self->unk_F4 = cosine_ease_us(0.0f, 1.5707964f, a);
+            self->rotation.y = cosine_ease_us(0.0f, 1.5707964f, a);
         }
     tail:
         if (sound_slot_active_for_moby(self, p->unk_94) == 0) {

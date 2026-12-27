@@ -18,6 +18,7 @@
 #include "structs/weapon.h"
 #include "structs/effects_types.h"
 #include "structs/globals_gameplay.h"
+#include "structs/enemy.h"
 
 typedef union {
     vu0_q q;
@@ -570,9 +571,9 @@ struct Moby *shield_charger_fire(s32 level) {
         for (i = 3; i >= 0; i--) shield_trail_point_counts[i] = 0;
         vectors = &shield_trail_offsets[0][0];
         sum = vectors + 60;
-        short_timers = (s16 *)((u8 *)vars + 0x18);
+        short_timers = (s16 *)(vars->unk_18);
         vec_set_length(vectors, shield->matrix, shield_trail_radius);
-        counts = (s32 *)((u8 *)vars + 0x20);
+        counts = (s32 *)(vars->unk_20);
         shield_trail_axes[0] = shield->matrix[2];
         vec_set_length(vectors + 20, y, shield_trail_radius);
         *(vu0_q *)dst = *(vu0_q *)&shield->matrix[0];
@@ -685,7 +686,7 @@ void shield_update(struct Moby *self) {
     extern ShieldSparkle *particle_spawn_follow_sparkle(void *, s32, s32, s32);
     extern s32 timer_tick_seconds(void *);
     extern s32 ball_damage(f32, void *, s32, void *, s32);
-    extern f32 *moby_damage_record(void *);
+    extern struct DamageRecord *moby_damage_record(void *);
     extern void vec_set_length(void *out, void *in, f32 s);
     extern void damage_queue(void *, void *);
     extern void shield_zap_sparkles(vu0_q *at, s32 colour);
@@ -813,7 +814,7 @@ void shield_update(struct Moby *self) {
         vu0_v4 tmp2, hit_pos;
         s32 i, n;
         struct Moby *target;
-        f32 *damage_record;
+        struct DamageRecord *damage_record;
         struct Hero *cam = &hero;
         n = ball_damage(shield_shell_scale * 0.3f, &self->position, 1, cam->body_moby, 0);
         if (n) {
@@ -832,8 +833,8 @@ void shield_update(struct Moby *self) {
                     continue;
                 damage_record = moby_damage_record(target);
                 if (damage_record != 0) {
-                    if (*damage_record <= 0.0f) continue;
-                    vec_scale(&tmp2, &self->matrix[2], damage_record[4]);
+                    if (damage_record->health <= 0.0f) continue;
+                    vec_scale(&tmp2, &self->matrix[2], damage_record->aim_height);
                     vec_add_ab(&p, &target->position, &tmp2);
                 } else {
                     p = target->position;
@@ -853,7 +854,7 @@ void shield_update(struct Moby *self) {
       if (hero_base->no_firing == 0 && hero_base->item_slots[0].ticks >= 0x13) {
         s32 i, n;
         struct Moby *target;
-        f32 *damage_record;
+        struct DamageRecord *damage_record;
         n = ball_damage(shield_bolt_range, &self->position, 1, hero_base->body_moby, 0);
         if (n)
         for (i = 0; i < n; i++) {
@@ -864,7 +865,7 @@ void shield_update(struct Moby *self) {
                 || target->pclass == 0 || target->pclass->kind != 5)
                 continue;
             damage_record = moby_damage_record(target);
-            if (damage_record != 0 && *damage_record <= 0.0f) continue;
+            if (damage_record != 0 && damage_record->health <= 0.0f) continue;
             free_index = -1;
             /* v->targets[k] through the byte offset k << 2, as rac2's func_PAL_L00_003C7B10 (retail forms v + (k << 2) first). */
             for (k = 0; k < 4 && ball_touched_mobys[i] != ((u8 **)((char *)vars + (k << 2)))[8]; k++) {
@@ -961,7 +962,7 @@ void shield_update_l13(struct Moby *self) {
     extern ShieldSparkle *particle_spawn_follow_sparkle(void *, s32, s32, s32);
     extern s32 timer_tick_seconds(void *);
     extern s32 ball_damage(f32, void *, s32, void *, s32);
-    extern f32 *moby_damage_record(void *);
+    extern struct DamageRecord *moby_damage_record(void *);
     extern void vec_set_length(void *out, void *in, f32 s);
     extern void damage_queue(void *, void *);
     extern void shield_zap_sparkles(vu0_q *at, s32 colour);
@@ -1089,7 +1090,7 @@ void shield_update_l13(struct Moby *self) {
         vu0_v4 tmp2, hit_pos;
         s32 i, n;
         struct Moby *target;
-        f32 *damage_record;
+        struct DamageRecord *damage_record;
         struct Hero *cam = &hero;
         n = ball_damage(shield_shell_scale * 0.3f, &self->position, 1, cam->body_moby, 0);
         if (n) {
@@ -1108,8 +1109,8 @@ void shield_update_l13(struct Moby *self) {
                     continue;
                 damage_record = moby_damage_record(target);
                 if (damage_record != 0) {
-                    if (*damage_record <= 0.0f) continue;
-                    vec_scale(&tmp2, &self->matrix[2], damage_record[4]);
+                    if (damage_record->health <= 0.0f) continue;
+                    vec_scale(&tmp2, &self->matrix[2], damage_record->aim_height);
                     vec_add_ab(&p, &target->position, &tmp2);
                 } else {
                     p = target->position;
@@ -1129,7 +1130,7 @@ void shield_update_l13(struct Moby *self) {
       if (hero_base->no_firing == 0 && hero_base->item_slots[0].ticks >= 0x13) {
         s32 i, n;
         struct Moby *target;
-        f32 *damage_record;
+        struct DamageRecord *damage_record;
         n = ball_damage(shield_bolt_range, &self->position, 1, hero_base->body_moby, 0);
         if (n)
         for (i = 0; i < n; i++) {
@@ -1140,7 +1141,7 @@ void shield_update_l13(struct Moby *self) {
                 || target->pclass == 0 || target->pclass->kind != 5)
                 continue;
             damage_record = moby_damage_record(target);
-            if (damage_record != 0 && *damage_record <= 0.0f) continue;
+            if (damage_record != 0 && damage_record->health <= 0.0f) continue;
             free_index = -1;
             /* v->targets[k] through the byte offset k << 2, as rac2's func_PAL_L00_003C7B10 (retail forms v + (k << 2) first). */
             for (k = 0; k < 4 && ball_touched_mobys[i] != ((u8 **)((char *)vars + (k << 2)))[8]; k++) {

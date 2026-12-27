@@ -15,6 +15,7 @@
 #include "structs/globals_gameplay.h"
 #include "structs/enemies_types.h"
 #include "structs/cuboid.h"
+#include "structs/enemy.h"
 
 typedef struct {
     /* 0x00 */ char p[0x10];
@@ -65,7 +66,7 @@ extern void launched_enemy_hits_and_target(void *);
 extern void moby_set_state(void *, s32, s32);
 extern void launched_enemy_wake_group(struct Moby *);
 extern s32 moby_substate_entered(void *);
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern s32 moby_state_entered(void *);
 extern void moby_sounds_stop(void *, s32);
 extern void moby_anim_blend(void *, s32, s32, s32);
@@ -94,7 +95,7 @@ extern void launched_enemy_stand(char *);
 extern s32 enemy_knockback_update(void *, void *);
 extern void launched_enemy_die(struct Moby *);
 extern void launched_enemy_end_frame(struct Moby *);
-extern void launched_enemy_remove(A *);
+extern void launched_enemy_remove(struct Moby *);
 
 /* Main update of the class 0x1C13 enemy: waits dormant, is launched and lands, idles or patrols,
    approaches the target, strikes and leaps, and dies or returns home when its health is gone. */
@@ -141,9 +142,9 @@ void launched_enemy_update(struct Moby *obj) {
             if (pvars->has_target == 0)
                 moby_set_state(obj, 8, 5);
             if (&pvars->target->bsphere != 0) {
-                struct LaunchedEnemyRecord2 *q = (struct LaunchedEnemyRecord2 *)moby_damage_record(&pvars->target->bsphere);
+                struct DamageRecord *q = moby_damage_record(&pvars->target->bsphere);
                 if (q != 0)
-                    q->unk_31 = 0xFF;
+                    q->unk_31[0] = 0xFF;
             }
             break;
         case 7:
@@ -895,10 +896,10 @@ void launched_enemy_end_frame(struct Moby *moby) {
 extern void moby_set_state(void *, int, int);
 /* Ends a dead enemy: one flagged to respawn goes back to its home position in state 1, any other
    is removed. */
-void launched_enemy_remove(A *moby) {
-    EnemyAwaitsLaunchView *pvars = moby->b;
+void launched_enemy_remove(struct Moby *moby) {
+    EnemyAwaitsLaunchView *pvars = moby->pvar;
     if (pvars->unk_444 != 0) {
-        moby->v = pvars->v;
+        *(vu0_q *)&moby->position = pvars->v;
         moby_set_state(moby, 1, 1);
     } else {
         moby_remove(moby);
@@ -1037,7 +1038,7 @@ extern u8 sound_slots_base[];
 
 extern void draw_callback2_add(void (*)(u8 *), u8 *);
 extern void launcher_aim_debug_draw(struct Moby *);
-extern void *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern s32 moby_play_sound(s32, s32, void *);
 extern void moby_hit_flash_start_front(void *, void *);
 extern void moby_colour_pulse_update(void *, void *);
@@ -1064,7 +1065,7 @@ extern void crate_debris_spawn(void *, s32, void *, f32, f32, f32, f32, s32, s32
    explodes. */
 void launcher_update(struct Moby *obj) {
     struct LauncherVars *pvars;
-    struct Moby *hit;
+    struct MobyHit *hit;
     u8 *enemy;
     s32 z, y, x;
     vu0_v4 velocity;
@@ -1090,7 +1091,7 @@ void launcher_update(struct Moby *obj) {
         if (hit != 0) {
             if (frame_counter_003C2CC8 >= pvars->unk_A4) {
                 moby_play_sound(2, 0, obj);
-                pvars->unk_30 = pvars->unk_30 - hit->scale;
+                pvars->unk_30 = pvars->unk_30 - hit->damage;
                 if (pvars->unk_30 <= 0.0f)
                     moby_set_state(obj, 5, -1);
                 pvars->pulse.to[0] = 0xFF;

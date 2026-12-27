@@ -5,16 +5,20 @@
 #include "pvars/shared_weapons.h"
 #include "structs/moby.h"
 #include "structs/shared_hero_records.h"
+#include "structs/enemy.h"
 
 #include "vu0.h"
+#include "structs/guber.h"
 extern void vec_scale_us(void *, void *, f32);
 #include "vu0.h"
+#include "structs/guber.h"
 #include "structs/globals_gameplay.h"
 #include "structs/globals_weapons.h"
 #include "structs/weapons_types.h"
 
 /* localdecomp:start func_L39_00548BE0 */
 #include "vu0.h"
+#include "structs/guber.h"
 
 extern u8 hero_value_decode_table_us[];
 extern u8 *coll_query_moby_list_us[];
@@ -30,7 +34,7 @@ extern void mp_hero_target_apply(struct GetStateRecord *);
 extern s32 pulse_color_step_us(f32, f32 *, s32 *, s32);
 extern void reticle_marker_add(s32, void *, u32, void *, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
 extern void *hero_aim_target_mp(void *, s32, s32, f32, f32, f32, f32, f32, s32);
-extern u8 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern s32 hero_camera_option_active_mp_us(void *);
 extern s32 timer_tick_us(void *);
 extern f32 vec_distance_us(void *, void *);
@@ -50,10 +54,6 @@ extern s32 point_light_add_mp(void *, f32, f32, f32, f32, f32);
 extern s32 timer_tick_short_us(void *);
 extern void light_remove(s32);
 
-typedef struct {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 scale;
-} RocketLauncherUpdateMpInfo;
 
 
 static __inline__ s32 decode_00549510(u8 *p) {
@@ -79,11 +79,11 @@ static __inline__ s32 decode_00549510(u8 *p) {
 /* Stores the target's height offset (+0x10 of its damage record, 0.1 without one) at pvars+0x28.
    */
 static __inline__ void radius_00549510(struct RocketLauncherVars *v, u8 *m) {
-    RocketLauncherUpdateMpInfo *info = moby_damage_record_us(m);
+    struct DamageRecord *info = moby_damage_record_us(m);
     if (info == 0) {
         v->scale = 0.1f;
     } else {
-        v->scale = info->scale;
+        v->scale = info->aim_height;
     }
 }
 
@@ -123,7 +123,7 @@ void rocket_launcher_update_mp_us(struct Moby *self) {
     struct GetStateRecord *g;
     u8 *target;
     u8 *cur;
-    u8 *info;
+    struct DamageRecord *info;
     u8 *c;
     s32 x;
     s32 i;
@@ -157,7 +157,7 @@ void rocket_launcher_update_mp_us(struct Moby *self) {
     timer_tick_seconds(&v->timer_10);
     x = decode_00549510(g->unk_19E4);
     if ((x ^ 1) == 0) {
-        (*(void (**)(void *, s32, s32, s32, s32))(g->unk_14 + 0x34))(g, 0x1D, 0, 0, 1);
+        (((struct GuberVtable *) g->unk_14)->set_state)(g, 0x1D, 0, 0, 1);
     }
     {
     vu0_v4 w;
@@ -266,7 +266,7 @@ void rocket_launcher_update_mp_us(struct Moby *self) {
             if (n != 0) {
                 for (i = 0; i < n; i++) {
                     struct Moby *m = coll_query_moby_list_us[i];
-                    u8 *mi = moby_damage_record_us(m);
+                    struct DamageRecord *mi = moby_damage_record_us(m);
                     u8 *t;
                     if (m->in_view != 0 && m->draw_dist > 0 && m != 0 && m->state != 0xFE && m->state != 0xFD &&
                         m->oclass != 0xC87 && m->oclass != 0xECC && mi != 0 &&

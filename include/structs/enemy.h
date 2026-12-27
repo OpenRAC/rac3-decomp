@@ -18,17 +18,19 @@ struct DamageRecord {
     /* 0x06 */ s16 hit_delay; /* frames before a hit is accepted */
     /* 0x08 */ u8 unk_08;
     /* 0x09 */ u8 unk_09;
-    /* 0x0A */ u8 unk_0A[4];
+    /* 0x0A */ u8 radius; /* in eighths of a world unit */
+    /* 0x0B */ u8 unk_0B[3];
     /* 0x0E */ u8 life_state;
     /* 0x0F */ u8 unk_0F;
-    /* 0x10 */ f32 aim_height;
+    /* 0x10 */ f32 aim_height; /* the place to aim at, this far along the moby's up axis */
     /* 0x14 */ u8 damage;
     /* 0x15 */ u8 damage2;
     /* 0x16 */ u8 unk_16;
     /* 0x17 */ u8 weapon; /* item whose weapon row scales the damage */
     /* 0x18 */ void *attacker;
     /* 0x1C */ s16 unk_1C;
-    /* 0x1E */ u8 unk_1E[0xA];
+    /* 0x1E */ u16 unk_1E; /* flags; 0x80 is set when a homing shot is aimed at it */
+    /* 0x20 */ u8 unk_20[8];
     /* 0x28 */ u8 unk_28;
     /* 0x29 */ u8 unk_29;
     /* 0x2A */ u8 unk_2A;

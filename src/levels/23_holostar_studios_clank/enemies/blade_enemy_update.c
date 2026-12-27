@@ -850,7 +850,7 @@ extern vu0_v4 coll_hit_point_holostar;
 #include "structs/hero.h"
 extern void blade_enemy_init(struct Moby *self);
 extern void joint_layer_target_scale_by_flag(u8 *, void *, s32, s32, f32);
-extern void *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern void moby_hit_flash_start_front(void *, void *);
 extern f32 vec_length(void *);
 extern s32 coll_line(void *, void *, s32, void *, void *);
@@ -864,7 +864,7 @@ extern void enemy_roster_add(void *, s32);
 void blade_enemy_sense(struct Moby *moby)
 {
     struct BladeEnemySenseVars *pvars = moby->pvar;
-    struct BladeEnemySenseHit *hit;
+    struct MobyHit *hit;
     vu0_v4 knockback;
     vu0_v4 from;
     vu0_v4 to;
@@ -877,12 +877,12 @@ void blade_enemy_sense(struct Moby *moby)
     hit = damage_queue_get(moby, 0x1170000, 0);
     if (hit != 0) {
         if (moby->state != 20) {
-            pvars->unk_30 -= hit->unk_2C;
+            pvars->unk_30 -= hit->damage;
             pvars->unk_167 = 0xFF;
             moby_hit_flash_start_front(moby, pvars->pulse);
-            if ((pvars->unk_30 <= 0.0f || 10.0f <= hit->unk_2C) && moby->behavior != 1 && moby->behavior != 0) {
-                if (40.0f <= hit->unk_2C && hit->unk_20 != 0) {
-                    vec_sub_ba(&knockback, &moby->position, ((u8 *)hit->unk_20) + 0x10);
+            if ((pvars->unk_30 <= 0.0f || 10.0f <= hit->damage) && moby->behavior != 1 && moby->behavior != 0) {
+                if (40.0f <= hit->damage && hit->attacker != 0) {
+                    vec_sub_ba(&knockback, &moby->position, ((u8 *)hit->attacker) + 0x10);
                     knockback.z = 0.0f;
                     vec_set_length(&knockback, &knockback, blade_enemy_knockback_distance + blade_enemy_radius);
                     from = moby->position;

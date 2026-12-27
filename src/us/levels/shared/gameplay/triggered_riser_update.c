@@ -5,6 +5,7 @@
 #include "structs/shared_gameplay_records.h"
 #include "structs/sound.h"
 #include "structs/gameplay_types.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L23_00332138 */
 #include "vu0.h"
@@ -28,7 +29,7 @@ extern void moby_record_motion_us(void *, void *, void *, void *);
 /* Update function of a triggered riser: it moves between its placed position and a lowered one
    near the ground, rising while its trigger is set and sinking otherwise, with a looping sound
    while it travels. Riders are carried by the movement. */
-void triggered_riser_update_us(TriggeredRiserMoby *a) {
+void triggered_riser_update_us(struct Moby *a) {
     TriggeredRiserUpdateView *s;
     vu0_q old[1];
     vu0_q delta[1];
@@ -37,7 +38,7 @@ void triggered_riser_update_us(TriggeredRiserMoby *a) {
     f32 k;
 
     pos = &a->position;
-    s = a->pvars;
+    s = a->pvar;
     old[0] = *pos;
     if (a->group != 0xFF) {
         s->unk_98 = moby_is_triggered(a);
@@ -45,20 +46,20 @@ void triggered_riser_update_us(TriggeredRiserMoby *a) {
     switch (a->state) {
     case 0:
         s->sound = -1;
-        s->position = a->position;
-        s->unk_80.q = a->position;
+        s->position = *(vu0_q *)&a->position;
+        s->unk_80.q = *(vu0_q *)&a->position;
         r = raycast_down_height_us(pos, 0, 0, 0.5f);
-        s->unk_80.f[2] = r + triggered_riser_ground_offset_us * a->scale / a->pclass->unk_24;
+        s->unk_80.f[2] = r + triggered_riser_ground_offset_us * a->scale / a->pclass->scale;
         if (level_current_us == 0x17) {
             s->unk_80.f[2] = s->unk_80.f[2] + triggered_riser_extra_ground_offset_us;
         }
         s->unk_98 = s->unk_90;
         s->unk_94 = (s32)((f32)s->unk_94 * 60.0f);
         if (s->unk_98 != 0) {
-            a->position = s->position;
+            *(vu0_q *)&a->position = s->position;
             s->unk_A0 = s->unk_94;
         } else {
-            a->position = s->unk_80.q;
+            *(vu0_q *)&a->position = s->unk_80.q;
             s->unk_A0 = 0;
         }
         moby_set_state(a, 1, -1);
@@ -132,6 +133,6 @@ void triggered_riser_update_us(TriggeredRiserMoby *a) {
     }
     }
     vec_sub_ba(delta, &a->position, old);
-    moby_record_motion_us(s->unk_30, delta, a->rot, a->rot);
+    moby_record_motion_us(s->unk_30, delta, &a->rotation, &a->rotation);
 }
 /* localdecomp:end func_L23_00332138 */

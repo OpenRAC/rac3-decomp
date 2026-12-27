@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "names/levels/shared.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006CB8D8 */
 extern void mp_menu_elements_create(void *, void *, void *, void *, void *, void *, f32, f32, f32, f32, f32);
@@ -15,30 +16,12 @@ void mp_team_skin_frame(void *screen)
 /* localdecomp:end func_L39_006CB8D8 */
 
 /* localdecomp:start func_L39_006CB930 */
-typedef struct TeamSkinWidgetMethods {
-    u8 pad[0x1C];
-    void (*setState)(void *, s32, s32);
-    void (*changeState)(void *, s32, s32);
-    u8 pad2[0x40 - 0x24];
-    void (*setFont)(void *, s32);
-    void (*setTextOffset)(void *, s32, f32, f32);
-    u8 pad3[0x4C - 0x48];
-    void (*setFlags)(void *, s32, s32);
-    u8 pad4[0x6C - 0x50];
-    s32 (*setChoices)(void *, u32, void *);
-    u8 pad5[0x88 - 0x70];
-    void (*setSelection)(void *, s32);
-} TeamSkinWidgetMethods;
-typedef struct TeamSkinWidget {
-    /* 0x00 */ u8 pad[0x60];
-    /* 0x60 */ TeamSkinWidgetMethods *methods;
-} TeamSkinWidget;
 typedef struct TeamSkinLabelsRef {
     /* 0x00 */ s32 labels[8];
 } TeamSkinLabelsRef;
 typedef struct TeamSkinScreen {
     u8 pad[0x110];
-    TeamSkinWidget *items[2];
+    struct MpWidget *items[2];
     u8 pad2[0x2A8 - 0x118];
     s32 *teamOut;
     s32 *skinOut;
@@ -66,7 +49,7 @@ void mp_team_skin_open(TeamSkinScreen *screen)
 {
     TeamSkinLabelsRef colors;
     TeamSkinLabelsRef teamLabels;
-    TeamSkinWidget **item;
+    struct MpWidget **item;
     s32 i;
 
     teamLabels.labels[0] = mp_team_name_get(0);
@@ -86,25 +69,25 @@ void mp_team_skin_open(TeamSkinScreen *screen)
 
     item = screen->items;
     for (i = 1; i >= 0; i--) {
-        (*item)->methods->setFlags(*item, 0x40, 1);
-        (*item)->methods->setFont(*item, 1);
-        (*item)->methods->setTextOffset(*item, 1, 0.41500002f, 0.0f);
+        (*item)->vtable->set_flags(*item, 0x40, 1);
+        (*item)->vtable->set_font_mode(*item, 1);
+        (*item)->vtable->set_shrink_to_fit(*item, 1, 0.41500002f, 0.0f);
         item++;
     }
 
     if (screen->allowTeam != 0) {
-        screen->items[0]->methods->setState(screen->items[0], 3, 0);
+        screen->items[0]->vtable->on_state_change(screen->items[0], 3, 0);
         mp_menu_select_item(screen, 0, 0);
     } else {
-        screen->items[0]->methods->setState(screen->items[0], 2, 0);
+        screen->items[0]->vtable->on_state_change(screen->items[0], 2, 0);
         mp_menu_select_item(screen, 1, 0);
     }
-    screen->items[0]->methods->setChoices(screen->items[0], (screen->teamCount > 8) ? 8 : screen->teamCount, &colors);
+    screen->items[0]->vtable->set_entries(screen->items[0], (screen->teamCount > 8) ? 8 : screen->teamCount, &colors);
     if (screen->teamOut != 0) {
-        screen->items[0]->methods->setSelection(screen->items[0], *screen->teamOut);
+        screen->items[0]->vtable->set_cursor(screen->items[0], *screen->teamOut);
     }
     if (screen->skinOut != 0) {
-        screen->items[1]->methods->setSelection(screen->items[1], *screen->skinOut);
+        screen->items[1]->vtable->set_cursor(screen->items[1], *screen->skinOut);
     }
     mp_profile_editor_set_preview_position(&D_001DE380_sda);
 }

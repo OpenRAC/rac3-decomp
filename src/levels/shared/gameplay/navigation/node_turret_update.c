@@ -22,13 +22,18 @@ typedef struct NodeTurretMobyClass {
 } NodeTurretMobyClass;
 
 typedef struct TurretGuber {
-    u8 pad0[3];
-    u8 unk_03;
-    u8 pad4[0x24];
-    s32 team;
-    u8 pad2C[0x2D8 - 0x2C];
-    void *unk_2D8;
-    void *unk_2DC;
+    /* 0x00 */ u8 pad0[3];
+    /* 0x03 */ u8 unk_03;
+    /* 0x04 */ u8 unk_04[0x1C];
+    /* 0x20 */ u8 unk_20[0x8];
+    /* 0x28 */ s32 team;
+    /* 0x2C */ u8 unk_2C[0x74];
+    /* 0xA0 */ vu0_v4 unk_A0;
+    /* 0xB0 */ u8 unk_B0[0x228];
+    /* 0x2D8 */ void *unk_2D8;
+    /* 0x2DC */ void *unk_2DC;
+    /* 0x2E0 */ u8 unk_2E0[0x1704];
+    /* 0x19E4 */ u8 unk_19E4[0x10];
 } TurretGuber;
 
 typedef struct NodeTurretJointLayer {
@@ -606,7 +611,7 @@ void node_turret_fire(NodeTurretMoby *turret) {
             }
         }
         if (hero_target != 0) {
-            u8 *c = (u8 *)hero_target + 0x19E4;
+            u8 *c = hero_target->unk_19E4;
             u32 w1;
             if (*c == 0) {
                 w1 = 0;
@@ -624,8 +629,8 @@ void node_turret_fire(NodeTurretMoby *turret) {
                 w1 = ((u32 *)&t70)[1];
             }
             if ((w1 ^ 0x37) == 0) {
-                f32 fd = vec_distance(&near_point, (u8 *)hero_target + 0xA0);
-                vec_scale(&t70, (u8 *)hero_target + 0x20, fd / (vars->unk_23C * 0.020000001f) * 0.060000002f);
+                f32 fd = vec_distance(&near_point, &hero_target->unk_A0);
+                vec_scale(&t70, hero_target->unk_20, fd / (vars->unk_23C * 0.020000001f) * 0.060000002f);
                 vec_add_ba(&t70, &coll_hit_point_mp, &t70);
                 vec_sub_ab(&direction, &t70, &joint[3]);
             }
@@ -666,15 +671,18 @@ void node_turret_fire(NodeTurretMoby *turret) {
 
 /* localdecomp:start func_L39_0055F808 */
 typedef struct O_0055F808 {
-    u8 pad0[0xE8];
-    f32 angle;
-    u8 padEC[0x160 - 0xEC];
-    f32 unk_160;
-    u8 pad164[0x1E0 - 0x164];
-    f32 unk_1E0;
-    u8 pad1E4[0x210 - 0x1E4];
-    f32 angle2;
-    f32 unk_214;
+    /* 0x00 */ u8 unk_00[0x80];
+    /* 0x80 */ u8 unk_80[0x68];
+    /* 0xE8 */ f32 angle;
+    /* 0xEC */ u8 unk_EC[0x14];
+    /* 0x100 */ u8 unk_100[0x60];
+    /* 0x160 */ f32 unk_160;
+    /* 0x164 */ u8 unk_164[0x1C];
+    /* 0x180 */ u8 unk_180[0x60];
+    /* 0x1E0 */ f32 unk_1E0;
+    /* 0x1E4 */ u8 pad1E4[0x210 - 0x1E4];
+    /* 0x210 */ f32 angle2;
+    /* 0x214 */ f32 unk_214;
 } O_0055F808;
 typedef struct A_0055F808 {
     u8 pad0[0xF8];
@@ -696,10 +704,10 @@ extern void joint_layer_drive(void *, void *, s32, f32, f32);
 void node_turret_drive_joints(A_0055F808 *turret, O_0055F808 *vars)
 {
     vars->angle = angle_sub(vars->angle2, turret->angle);
-    joint_layer_drive(turret, (u8 *)vars + 0x80, 0, node_turret_yaw_joint_gain * 1.44f, node_turret_yaw_joint_damping * 1.44f);
+    joint_layer_drive(turret, vars->unk_80, 0, node_turret_yaw_joint_gain * 1.44f, node_turret_yaw_joint_damping * 1.44f);
     vars->unk_160 = vars->unk_214;
-    joint_layer_drive(turret, (u8 *)vars + 0x100, 2, node_turret_pitch_joint_gain * 1.44f, node_turret_pitch_joint_damping * 1.44f);
+    joint_layer_drive(turret, vars->unk_100, 2, node_turret_pitch_joint_gain * 1.44f, node_turret_pitch_joint_damping * 1.44f);
     vars->unk_1E0 = vars->unk_214 * 0.35f;
-    joint_layer_drive(turret, (u8 *)vars + 0x180, 3, node_turret_pitch_joint_gain * 1.44f, node_turret_pitch_joint_damping * 1.44f);
+    joint_layer_drive(turret, vars->unk_180, 3, node_turret_pitch_joint_gain * 1.44f, node_turret_pitch_joint_damping * 1.44f);
 }
 /* localdecomp:end func_L39_0055F808 */

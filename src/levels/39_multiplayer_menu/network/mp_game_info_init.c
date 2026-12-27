@@ -201,7 +201,7 @@ struct MpGameInfoScreen *mp_game_info_init(struct MpGameInfoScreen *screen) {
     void *data;
 
     mp_menu_init(screen);
-    screen->unk_2A4 = (u8 *)screen + 0x340;
+    screen->unk_2A4 = screen->unk_340;
     screen->unk_60 = mp_game_info_methods;
 
     p4_006A2F50(&box, mp_game_info_empty_text, 0.50025f, 0.2175f, 0.815f, 0.15f, -1);

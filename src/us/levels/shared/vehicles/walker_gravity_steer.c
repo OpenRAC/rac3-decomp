@@ -44,7 +44,7 @@ void walker_gravity_steer_us(u8 *self, struct WalkerRecord *p, void *tgt, s32 a3
     if ((p->flags & 0x10) == 0) {
         lo = moby_relative_yaw_abs(self, a3, t2);
     }
-    if (p->unk_30 < lo) {
+    if (p->turn_limit < lo) {
         qzero(v0);
     } else {
         d = vec_distance_us(self + 0x10, tgt);

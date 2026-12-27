@@ -212,7 +212,7 @@ void tyhrranoid_four_eyed_update(TyhrranoidFourEyedMoby *moby) {
     case 2:
         if (moby_state_entered(moby) != 0) {
             s32 *path;
-            walker_set_speed_params((u8 *)pvars + 0x150, tyhrranoid_path_max_speed * 0.020000001f, tyhrranoid_path_acceleration * 0.00040000002f, tyhrranoid_path_deceleration * 0.00040000002f);
+            walker_set_speed_params(pvars->unk_150, tyhrranoid_path_max_speed * 0.020000001f, tyhrranoid_path_acceleration * 0.00040000002f, tyhrranoid_path_deceleration * 0.00040000002f);
             path = path_table[pvars->path_index2];
             pvars->path = path;
             scratch[0] = moby->pos;
@@ -238,7 +238,7 @@ void tyhrranoid_four_eyed_update(TyhrranoidFourEyedMoby *moby) {
     case 3:
         if (moby_state_entered(moby) != 0) {
             s32 *path;
-            walker_set_speed_params((u8 *)pvars + 0x150, pvars->unk_3A0 * 0.020000001f, pvars->unk_3A0 * 0.00040000002f, pvars->unk_3A0 * 0.00040000002f);
+            walker_set_speed_params(pvars->unk_150, pvars->unk_3A0 * 0.020000001f, pvars->unk_3A0 * 0.00040000002f, pvars->unk_3A0 * 0.00040000002f);
             path = path_table[pvars->path_index];
             pvars->path = path;
             scratch[0] = moby->pos;
@@ -328,7 +328,7 @@ void tyhrranoid_four_eyed_update(TyhrranoidFourEyedMoby *moby) {
     case 8:
         if (moby_state_entered(moby) != 0) {
             s32 *path;
-            walker_set_speed_params((u8 *)pvars + 0x150, pvars->unk_3A0 * 0.020000001f, pvars->unk_3A0 * 0.00040000002f, pvars->unk_3A0 * 0.00040000002f);
+            walker_set_speed_params(pvars->unk_150, pvars->unk_3A0 * 0.020000001f, pvars->unk_3A0 * 0.00040000002f, pvars->unk_3A0 * 0.00040000002f);
             path = path_table[pvars->path_index];
             pvars->path = path;
             scratch[0] = moby->pos;
@@ -367,7 +367,7 @@ void tyhrranoid_four_eyed_update(TyhrranoidFourEyedMoby *moby) {
         break;
     case 10:
         if (moby_state_entered(moby) != 0) {
-            walker_set_speed_params((u8 *)pvars + 0x150, pvars->unk_3A4 * 0.020000001f, pvars->unk_3A4 * 0.00040000002f, pvars->unk_3A4 * 0.00040000002f);
+            walker_set_speed_params(pvars->unk_150, pvars->unk_3A4 * 0.020000001f, pvars->unk_3A4 * 0.00040000002f, pvars->unk_3A4 * 0.00040000002f);
             pvars->tgt = tyhrranoid_pick_spot(moby, pvars->area_index2, 1);
         }
         if (tyhrranoid_can_engage((u8 *)moby) == 0) {
@@ -476,25 +476,25 @@ void tyhrranoid_four_eyed_update(TyhrranoidFourEyedMoby *moby) {
                     moby_anim_blend((u8 *)moby, 0x19, 0, 3);
                 }
             }
-        } else if (enemy_knockback_update(moby, (u8 *)pvars + 0x70) & 2) {
+        } else if (enemy_knockback_update(moby, pvars->unk_70) & 2) {
             pvars->unk_17C = 0.00392f;
             moby_gravity_up(moby, scratch, 1);
             matrix_align_to_down(&moby->vel, scratch, 0);
             moby->unk_F0 = 0.0f;
             moby->unk_F4 = 0.0f;
-            walker_set_turn_params((u8 *)pvars + 0x150, tyhrranoid_landed_turn_rate * DEG * 0.020000001f, tyhrranoid_landed_turn_acceleration * DEG * 0.00040000002f, tyhrranoid_landed_turn_deceleration * DEG * 0.00040000002f);
+            walker_set_turn_params(pvars->unk_150, tyhrranoid_landed_turn_rate * DEG * 0.020000001f, tyhrranoid_landed_turn_acceleration * DEG * 0.00040000002f, tyhrranoid_landed_turn_deceleration * DEG * 0.00040000002f);
             tyhrranoid_start_engage((u8 *)moby);
         }
         break;
     case 17:
         walker_step_in_place(moby);
         if (anim_frame_reached(20.0f, moby) != 0) {
-            walker_set_turn_params((u8 *)pvars + 0x150, tyhrranoid_landed_turn_rate * DEG * 0.020000001f, tyhrranoid_landed_turn_acceleration * DEG * 0.00040000002f, tyhrranoid_landed_turn_deceleration * DEG * 0.00040000002f);
+            walker_set_turn_params(pvars->unk_150, tyhrranoid_landed_turn_rate * DEG * 0.020000001f, tyhrranoid_landed_turn_acceleration * DEG * 0.00040000002f, tyhrranoid_landed_turn_deceleration * DEG * 0.00040000002f);
             tyhrranoid_start_engage((u8 *)moby);
         }
     case 18:
         if (moby->anim_flags & 2) {
-            walker_set_turn_params((u8 *)pvars + 0x150, tyhrranoid_landed_turn_rate * DEG * 0.020000001f, tyhrranoid_landed_turn_acceleration * DEG * 0.00040000002f, tyhrranoid_landed_turn_deceleration * DEG * 0.00040000002f);
+            walker_set_turn_params(pvars->unk_150, tyhrranoid_landed_turn_rate * DEG * 0.020000001f, tyhrranoid_landed_turn_acceleration * DEG * 0.00040000002f, tyhrranoid_landed_turn_deceleration * DEG * 0.00040000002f);
             tyhrranoid_start_engage((u8 *)moby);
         }
         break;
@@ -593,7 +593,7 @@ void tyhrranoid_four_eyed_update(TyhrranoidFourEyedMoby *moby) {
     case 24:
         {
             f32 deg = DEG;
-            TyhrranoidFourEyedUpdateData *q = (u8 *)pvars + 0x150;
+            TyhrranoidFourEyedUpdateData *q = pvars->unk_150;
             f32 a = fast_atan2(pvars->tx - moby->pos.x, pvars->ty - moby->pos.y);
             walker_step_in_place_yaw(a, moby);
             moby->anim_speed = q->unk_B4 * tyhrranoid_turn_anim_speed;
@@ -742,7 +742,7 @@ void tyhrranoid_four_eyed_update(TyhrranoidFourEyedMoby *moby) {
         {
             s32 r;
             walker_step_in_place(moby);
-            r = enemy_knockback_update(moby, (u8 *)pvars + 0x70);
+            r = enemy_knockback_update(moby, pvars->unk_70);
             if (r & 1) {
                 tyhrranoid_die(moby);
                 death_list_add(moby, 0, tyhrranoid_remove_full);
@@ -761,7 +761,7 @@ void tyhrranoid_four_eyed_update(TyhrranoidFourEyedMoby *moby) {
     case 38:
         {
             if (moby_state_entered(moby) != 0) {
-                walker_set_speed_params((u8 *)pvars + 0x150, tyhrranoid_path_max_speed * 0.020000001f, tyhrranoid_path_acceleration * 0.00040000002f, tyhrranoid_path_deceleration * 0.00040000002f);
+                walker_set_speed_params(pvars->unk_150, tyhrranoid_path_max_speed * 0.020000001f, tyhrranoid_path_acceleration * 0.00040000002f, tyhrranoid_path_deceleration * 0.00040000002f);
             }
             if (pvars->unk_3DC < 1.0f) {
                 pvars->unk_3DC += tyhrranoid_appear_scale_rate * 0.020000001f;

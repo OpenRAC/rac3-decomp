@@ -4,6 +4,7 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "structs/shared_effects_records.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L41_0041B9C8 */
 #include "vu0.h"
@@ -68,7 +69,7 @@ extern f32 camera_shake_record_l41[];
 extern f32 fast_atan2(f32, f32);
 extern f32 angle_add(f32, f32);
 extern void dir_from_angles(void *, f32, f32, f32);
-extern struct SmokePlumeEmitPuff *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+extern struct Particle *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
 extern s32 rand_int_mp(s32, s32);
 extern f32 rand_range_mp(f32, f32);
 extern f32 rand_range_signed_mp(f32, f32);
@@ -89,8 +90,8 @@ void smoke_plume_emit(f32 *pos, s32 count, u32 color, f32 scale) {
     f32 speed;
     f32 pitch;
     f32 yaw;
-    struct SmokePlumeEmitPuff *puff;
-    struct SmokePlumeEmitPuffData *puff_data;
+    struct Particle *puff;
+    SmokeData *puff_data;
     *(vu0_q *)&probe = *(vu0_q *)pos;
     probe.w = 5.0f;
     if (sphere_in_view_mp(&probe, 0, 128.0f) != -1) {
@@ -109,14 +110,14 @@ void smoke_plume_emit(f32 *pos, s32 count, u32 color, f32 scale) {
             dir_from_angles(&velocity, speed, yaw, pitch);
             puff = particle_spawn_smoke(&spawn_pos, 0.0f, 1.0f, 1.05f, scale * 1.5f * 210000.0f, sign, &velocity, color, 0);
             if (puff != 0) {
-                puff_data = (u8 *)puff + 0x20;
-                puff->unk_0A = (rand_int_mp(40, 70) * 5 + 2) / 6;
-                puff->unk_09 = 0x44;
-                puff_data->unk_04 = 3;
-                puff_data->unk_1C = (f32)((rand_int_mp(1, 10) * 5 + 2) / 6);
-                puff_data->unk_0A = 0x40;
-                puff->unk_03 = 0x44;
-                puff_data->unk_0B = puff->unk_0A;
+                puff_data = &puff->data.smoke;
+                puff->timer = (rand_int_mp(40, 70) * 5 + 2) / 6;
+                puff->draw_range = 0x44;
+                puff_data->state = 3;
+                puff_data->drift.w = (f32)((rand_int_mp(1, 10) * 5 + 2) / 6);
+                puff_data->alpha = 0x40;
+                puff->blend = 0x44;
+                puff_data->fade_frames = puff->timer;
             }
         }
     }

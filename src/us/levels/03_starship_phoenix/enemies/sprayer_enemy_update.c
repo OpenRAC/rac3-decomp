@@ -5,13 +5,15 @@
 #include "structs/moby.h"
 
 typedef struct {
-    /* 0x000 */ u8 pad0[0x144];
+    /* 0x00 */ u8 unk_00[0x70];
+    /* 0x70 */ u8 unk_70[0xD4];
     /* 0x144 */ s16 unk_144;
     /* 0x146 */ u8 pad146[0x250 - 0x146];
     /* 0x250 */ void *controller;
     /* 0x254 */ u8 pad254[0x268 - 0x254];
     /* 0x268 */ s16 unk_268;
-    /* 0x26A */ u8 pad26A[0x300 - 0x26A];
+    /* 0x26A */ u8 unk_26A[0x6];
+    /* 0x270 */ u8 unk_270[0x90];
     /* 0x300 */ struct Moby *unk_300;
     /* 0x304 */ u8 pad304[0x309 - 0x304];
     /* 0x309 */ u8 counter;
@@ -60,7 +62,7 @@ void sprayer_enemy_update_us(struct Moby *s) {
         walker_step_in_place(s);
         sprayer_enemy_set_state_us(s, 5);
     case 4:
-        if (enemy_knockback_update(s, (u8 *)p + 0x70) & 2) {
+        if (enemy_knockback_update(s, p->unk_70) & 2) {
             sprayer_enemy_set_state_us(s, 5);
         }
         break;
@@ -111,6 +113,6 @@ void sprayer_enemy_update_us(struct Moby *s) {
     default:
         break;
     }
-    joint_layer_target_scale_by_flag_us(s, (u8 *)p + 0x270, 2, 1, 1.5f);
+    joint_layer_target_scale_by_flag_us(s, p->unk_270, 2, 1, 1.5f);
 }
 /* localdecomp:end func_L03_0039CC98 */

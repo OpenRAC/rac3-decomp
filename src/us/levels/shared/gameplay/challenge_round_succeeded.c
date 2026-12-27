@@ -133,14 +133,14 @@ s32 challenge_round_succeeded_us(u8 *a0, struct Challenge2Vars *a1) {
              (st->moby_group_index2 & 0xFF) != 0xFF && st->moby_group_index2 <= moby_group_total_us && q != 0 &&
              ((s16)q[-1] >= 0 || q == moby_groups_us[st->moby_group_index2]);
              q++) {
-            u8 *e = D_L01_001E009C_003B1EB0[0] + ((*q & 0x7FFF) << 8);
+            struct Moby *e = D_L01_001E009C_003B1EB0[0] + ((*q & 0x7FFF) << 8);
             if (e == 0) break;
             if (!moby_is_triggered(e)) return 0;
         }
     }
     if (st->unk_50 != -1) {
-        u8 *e = moby_array_base_veldin_us + (st->unk_50 << 8);
-        if (e && e[0x20] != 0xFE && e[0x20] != 0xFD) return 0;
+        struct Moby *e = moby_array_base_veldin_us + (st->unk_50 << 8);
+        if (e && e->state != 0xFE && e->state != 0xFD) return 0;
     }
     if (st->group != -1 && moby_group_count(st->group, -1, 0)) return 0;
     return 1;

@@ -188,7 +188,7 @@ void image_widget_draw(struct GuiSpriteElement *element, s32 parent_rect)
             }
             goto fade;
         case 2:
-            element->loader->methods->fade(element->loader, element->image - 1);
+            element->loader->methods->request(element->loader, element->image - 1);
             element->fade_state = 3;
         case 3:
             element->fade_step = element->fade_frames;
@@ -343,7 +343,7 @@ s32 image_widget_update(struct GuiSpriteElement *element, s32 arg) {
     if ((element->image) != 0) {
         loader = (element->loader);
         if ((loader != 0) && ((loader_state = (loader->loader_state), ((loader_state ^ 1) == 0)) || ((loader_state ^ 8) == 0))) {
-            (*(s32 (**)(void *, s32))((u8 *)((loader->methods)) + 8))(loader, (element->image) - 1);
+            (loader->methods->request)(loader, (element->image) - 1);
         }
     }
     callback_fn = ((*(s32 (**)(s32))&element->on_update));

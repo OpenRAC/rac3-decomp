@@ -43,7 +43,7 @@ void hero_aim_pitch_update_mp_us(struct HeroAimPitchRecord *g) {
     g->unk_1A08 = 0;
     {
         AimPitchScrambleBuf buf;
-        u8 *p = (u8 *)g + 0x1A17;
+        u8 *p = g->unk_1A17;
         if (*p == 0) {
             x1 = 0;
         } else {
@@ -148,7 +148,7 @@ void hero_aim_pitch_update_mp_us(struct HeroAimPitchRecord *g) {
     {
         s32 x3;
         AimPitchScrambleBuf buf;
-        u8 *p = (u8 *)g + 0x1A17;
+        u8 *p = g->unk_1A17;
         if (*p == 0) {
             x3 = 0;
         } else {

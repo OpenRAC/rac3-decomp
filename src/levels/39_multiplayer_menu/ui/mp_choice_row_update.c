@@ -52,7 +52,7 @@ void mp_choice_row_update(void *widget) {
     } else {
         colour = 0x8066CCFF;
     }
-    (*(void (**)(void *, f32 *, f32 *))(*(u8 **)&self->vtable + 0x30))(self, &x, &y);
+    self->vtable->get_position(self, &x, &y);
     label_box[2] = x;
     if (self->name[0] != 0) {
         gui_element_set_colour(self->label_id, colour);
@@ -64,7 +64,7 @@ void mp_choice_row_update(void *widget) {
         label_box[2] = label_box[2] + 0.015f;
     }
     if (self->value_offset_set != 0) {
-        (*(void (**)(void *, f32 *, f32 *))(*(u8 **)&self->vtable + 0x30))(self, &value_x, &value_y);
+        self->vtable->get_position(self, &value_x, &value_y);
         gui_element_set_position(self->value_id, value_x + self->width, value_y);
     } else {
         gui_l01_element_set_alignment(self->value_id, 2, 3);

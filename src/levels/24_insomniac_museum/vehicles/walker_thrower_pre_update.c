@@ -60,7 +60,7 @@ extern void refresh_moby_spatial_bounds_from_basis(void *);
 extern void crate_debris_spawn(void *, s32, void *, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32);
 extern void moby_remove(void *);
 extern void moby_killed(void *, s32, s32);
-extern void *damage_queue_get(void *, u32, s32);
+extern struct MobyHit *damage_queue_get(void *, u32, s32);
 extern s32 enemy_take_hit(void *, void *, s32, s32, s32);
 extern void vec_scale(void *, void *, f32);
 extern s32 moby_start_hit_reaction(void *, void *, void *, s32, s32);
@@ -76,7 +76,7 @@ extern void enemy_find_target(void *, s32, s32, s32, s32, s32, s32, s32, s32, s3
    update must be skipped. */
 s32 walker_thrower_pre_update(struct Moby *moby) {
     P_00354948 *pvars = (P_00354948 *)moby->pvar;
-    struct Moby *damage;
+    struct MobyHit *damage;
     s32 hit_result;
     vu0_q joint_matrix[4];
 
@@ -119,11 +119,11 @@ s32 walker_thrower_pre_update(struct Moby *moby) {
         if (pvars->unk_130 == 0 && hit_result >= 2) {
             pvars->unk_30 = 0.0f;
             if (damage != 0) {
-                joint_matrix[0] = *(vu0_q *)&damage->position;
+                joint_matrix[0] = *(vu0_q *)&damage->momentum;
             } else {
                 vec_scale(joint_matrix, moby->matrix, -1.0f);
-                ((f32 *)joint_matrix)[2] = 1.0f;
-                ((f32 *)joint_matrix)[3] = 5627.925f;
+                ((vu0_v4 *) joint_matrix)->z = 1.0f;
+                ((vu0_v4 *) joint_matrix)->w = 5627.925f;
             }
             if (moby_start_hit_reaction(moby, pvars->knock, joint_matrix, 4, -1) != 0) {
                 pvars->unk_1A4 = frame_counter;

@@ -15,6 +15,8 @@
 #include "structs/enemies_types.h"
 #include "structs/hero_types.h"
 #include "structs/cuboid.h"
+#include "structs/particle.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L01_003A0778 */
 #include "vu0.h"
@@ -49,7 +51,7 @@ extern f32 rand_range(f32, f32);
 extern s32 rand_int(s32, s32);
 extern s32 rand_below(s32);
 extern f32 rand_angle(void);
-extern MechaTyhrranoidUpdateView *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern s32 point_in_cuboid(void *, s32, s32);
 extern void rand_direction(void *, f32, f32);
 extern s32 timer_tick(void *);
@@ -98,7 +100,7 @@ extern void walker_set_params(MechaTyhrranoidUpdateView *, f32, f32, f32, f32);
 extern s32 walker_follow_path_by_index(MechaTyhrranoidUpdateView *, s32);
 extern void walker_set_path(MechaTyhrranoidUpdateView *, void *, s32, s32);
 extern s32 walker_jump_step(MechaTyhrranoidUpdateView *, f32, f32, f32);
-extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern void moby_sounds_stop(MechaTyhrranoidUpdateView *, s32);
 
 
@@ -177,12 +179,12 @@ void mecha_tyhrranoid_update(MechaTyhrranoidUpdateView *moby) {
         target_dead = 0;
         if (pvars->unk_3C8 != -1) {
             struct Moby *watched_moby = moby_array + (pvars->unk_3C8 << 8);
-            f32 *q = (f32 *)moby_damage_record(watched_moby);
+            struct DamageRecord *q = moby_damage_record(watched_moby);
             if (watched_moby == 0 || watched_moby->state == 0xFE) {
                 target_dead = 1;
             } else if (watched_moby->state == 0xFD) {
                 target_dead = 1;
-            } else if (q != 0 && *q <= 0.0f) {
+            } else if (q != 0 && q->health <= 0.0f) {
                 target_dead = 1;
             }
         }
@@ -398,7 +400,7 @@ void mecha_tyhrranoid_update(MechaTyhrranoidUpdateView *moby) {
             walker_set_params(moby, 0.0112000005f, 0.120000005f, 0.0201061945f, 0.50265485f);
         }
         walker_step(moby, &pvars->unk_390, moby->unk_F8);
-        angle_approach(&moby->unk_F8, fast_atan2(*(f32 *)&pvars->unk_390 - *(f32 *)&moby->unk_10, pvars->unk_394 - ((f32 *)moby)[0x5]), 0.00418879045f, 0.00251327432f, 0.125663713f, &pvars->unk_3A0, 0);
+        angle_approach(&moby->unk_F8, fast_atan2(*(f32 *)&pvars->unk_390 - *(f32 *)&moby->unk_10, pvars->unk_394 - ((struct Moby *) moby)->position.y), 0.00418879045f, 0.00251327432f, 0.125663713f, &pvars->unk_3A0, 0);
         if (vec_distance_xy(&moby->unk_10, &pvars->unk_390) < 0.75f) {
             f32 a = rand_angle();
             f32 r = rand_range(6.0f, 9.0f);
@@ -501,8 +503,8 @@ void mecha_tyhrranoid_update(MechaTyhrranoidUpdateView *moby) {
         }
     }
     face:
-        walker_turn_towards(moby, fast_atan2(*(f32 *)&pvars->unk_220 - *(f32 *)&moby->unk_10, pvars->unk_224 - ((f32 *)moby)[0x5]));
-        if (angle_between(moby->unk_F8, fast_atan2(*(f32 *)&pvars->unk_220 - *(f32 *)&moby->unk_10, pvars->unk_224 - ((f32 *)moby)[0x5])) < 0.279252678f) {
+        walker_turn_towards(moby, fast_atan2(*(f32 *)&pvars->unk_220 - *(f32 *)&moby->unk_10, pvars->unk_224 - ((struct Moby *) moby)->position.y));
+        if (angle_between(moby->unk_F8, fast_atan2(*(f32 *)&pvars->unk_220 - *(f32 *)&moby->unk_10, pvars->unk_224 - ((struct Moby *) moby)->position.y)) < 0.279252678f) {
             moby_set_state(moby, 0xC, -1);
             if (moby->unk_43 != 3) {
                 moby_anim_blend(moby, 3, 0, (rand_int(0xA, 0xF) * 5 + 2) / 6);
@@ -535,7 +537,7 @@ void mecha_tyhrranoid_update(MechaTyhrranoidUpdateView *moby) {
             ball_damage_pushed_at_joint(moby, 0.5f, 1.0f, 1.0f, 1, damage_flags, 0, 1, 0);
         }
         if (vec_distance_xy(&moby->unk_10, &pvars->unk_220) < 10.0f
-            && angle_between(moby->unk_F8, fast_atan2(*(f32 *)&pvars->unk_220 - *(f32 *)&moby->unk_10, pvars->unk_224 - ((f32 *)moby)[0x5])) < 0.279252678f) {
+            && angle_between(moby->unk_F8, fast_atan2(*(f32 *)&pvars->unk_220 - *(f32 *)&moby->unk_10, pvars->unk_224 - ((struct Moby *) moby)->position.y)) < 0.279252678f) {
             moby_set_state(moby, 0xC, -1);
             if (moby->unk_43 != 3) {
                 moby_anim_blend(moby, 3, 0, 0xC);
@@ -581,7 +583,7 @@ void mecha_tyhrranoid_update(MechaTyhrranoidUpdateView *moby) {
             ball_damage_pushed_at_joint(moby, 0.5f, 1.0f, 1.0f, 1, damage_flags, 0, 1, 0);
         }
         if (vec_distance_xy(&moby->unk_10, &pvars->unk_220) < 10.0f
-            && angle_between(moby->unk_F8, fast_atan2(*(f32 *)&pvars->unk_220 - *(f32 *)&moby->unk_10, pvars->unk_224 - ((f32 *)moby)[0x5])) < 0.279252678f) {
+            && angle_between(moby->unk_F8, fast_atan2(*(f32 *)&pvars->unk_220 - *(f32 *)&moby->unk_10, pvars->unk_224 - ((struct Moby *) moby)->position.y)) < 0.279252678f) {
             moby_set_state(moby, 0xC, -1);
             if (moby->unk_43 != 3) {
                 moby_anim_blend(moby, 3, 0, 8);
@@ -628,7 +630,7 @@ void mecha_tyhrranoid_update(MechaTyhrranoidUpdateView *moby) {
                 }
                 moby_point_position(moby, 2, &point);
                 for (k = 0; k < 2; k++) {
-                    u8 *r;
+                    struct Particle *r;
                     rand_direction(&direction, 0.100000009f, 0.140000015f);
                     if (direction.z < 0.0f) {
                         direction.z = -direction.z;
@@ -636,17 +638,17 @@ void mecha_tyhrranoid_update(MechaTyhrranoidUpdateView *moby) {
                     r = particle_spawn_sprite(&point, &direction, 8, colour_1, (s32)rand_range_signed(2.0f, 5.0f), 0x7F, 0x7F, rand_range(0.8f, 1.25f) * 210000.0f,
                                           2100.0f, 0.00584000023f, 6);
                     if (r != 0) {
-                        r[2] = *particle_type_textures[0xD4 / 4];
+                        r->texture = *particle_type_textures[0xD4 / 4];
                     }
                     r = particle_spawn_sprite(&point, &direction, 8, colour_2, (s32)rand_range_signed(2.0f, 5.0f), 0x30, 0x30, rand_range(0.8f, 1.25f) * 210000.0f * 3.0f,
                                           4200.0f, 0.00584000023f, 0);
                     if (r != 0) {
-                        r[2] = *particle_type_textures[0xD4 / 4];
+                        r->texture = *particle_type_textures[0xD4 / 4];
                     }
                 }
                 moby_point_position(moby, 3, &point);
                 for (k = 0; k < 2; k++) {
-                    u8 *r;
+                    struct Particle *r;
                     rand_direction(&direction, 0.100000009f, 0.140000015f);
                     if (direction.z < 0.0f) {
                         direction.z = -direction.z;
@@ -654,12 +656,12 @@ void mecha_tyhrranoid_update(MechaTyhrranoidUpdateView *moby) {
                     r = particle_spawn_sprite(&point, &direction, 8, colour_1, (s32)rand_range_signed(2.0f, 5.0f), 0x7F, 0x7F, rand_range(0.8f, 1.25f) * 210000.0f,
                                           2100.0f, 0.00584000023f, 6);
                     if (r != 0) {
-                        r[2] = *particle_type_textures[0xD4 / 4];
+                        r->texture = *particle_type_textures[0xD4 / 4];
                     }
                     r = particle_spawn_sprite(&point, &direction, 8, colour_2, (s32)rand_range_signed(2.0f, 5.0f), 0x30, 0x30, rand_range(0.8f, 1.25f) * 210000.0f * 3.0f,
                                           4200.0f, 0.00584000023f, 0);
                     if (r != 0) {
-                        r[2] = *particle_type_textures[0xD4 / 4];
+                        r->texture = *particle_type_textures[0xD4 / 4];
                     }
                 }
             }
@@ -694,7 +696,7 @@ void mecha_tyhrranoid_update(MechaTyhrranoidUpdateView *moby) {
     case 14:
         if (moby->unk_42 == 4) {
             MechaTyhrranoidUpdateView *target = (MechaTyhrranoidUpdateView *)pvars->unk_3DC;
-            f32 a = angle_sub(fast_atan2(*(f32 *)&target->unk_10 - *(f32 *)&moby->unk_10, ((f32 *)target)[0x5] - ((f32 *)moby)[0x5]), moby->unk_F8);
+            f32 a = angle_sub(fast_atan2(*(f32 *)&target->unk_10 - *(f32 *)&moby->unk_10, ((vu0_v4 *) target)[1].y - ((struct Moby *) moby)->position.y), moby->unk_F8);
             u32 colour_1;
             u32 colour_2;
             if (moby->unk_34 & 0x8000) {
@@ -712,11 +714,11 @@ void mecha_tyhrranoid_update(MechaTyhrranoidUpdateView *moby) {
                         direction.z -= 4.0f;
                     }
                 } else {
-                    MechaTyhrranoidUpdateView *o;
+                    struct DamageRecord *o;
                     *(vu0_q *)&target_point = ((MechaTyhrranoidUpdateView *)pvars->unk_3DC)->unk_10;
                     o = moby_damage_record(pvars->unk_3DC);
                     if (o != 0) {
-                        target_point.z += *(f32 *)&o->unk_10;
+                        target_point.z += o->aim_height;
                     } else {
                         target_point.z += 0.5f;
                     }
@@ -742,7 +744,7 @@ void mecha_tyhrranoid_update(MechaTyhrranoidUpdateView *moby) {
                 s32 k;
                 moby_point_position(moby, 2, &point);
                 for (k = 0; k < 2; k++) {
-                    u8 *r;
+                    struct Particle *r;
                     rand_direction(&direction, 0.100000009f, 0.140000015f);
                     if (direction.z < 0.0f) {
                         direction.z = -direction.z;
@@ -750,12 +752,12 @@ void mecha_tyhrranoid_update(MechaTyhrranoidUpdateView *moby) {
                     r = particle_spawn_sprite(&point, &direction, 8, colour_1, (s32)rand_range_signed(2.0f, 5.0f), 0x7F, 0x7F, rand_range(0.8f, 1.25f) * 210000.0f,
                                           2100.0f, 0.00584000023f, 6);
                     if (r != 0) {
-                        r[2] = *particle_type_textures[0xD4 / 4];
+                        r->texture = *particle_type_textures[0xD4 / 4];
                     }
                     r = particle_spawn_sprite(&point, &direction, 8, colour_2, (s32)rand_range_signed(2.0f, 5.0f), 0x30, 0x30, rand_range(0.8f, 1.25f) * 210000.0f * 3.0f,
                                           4200.0f, 0.00584000023f, 0);
                     if (r != 0) {
-                        r[2] = *particle_type_textures[0xD4 / 4];
+                        r->texture = *particle_type_textures[0xD4 / 4];
                     }
                 }
             }
@@ -767,11 +769,11 @@ void mecha_tyhrranoid_update(MechaTyhrranoidUpdateView *moby) {
                         direction.z -= 4.0f;
                     }
                 } else {
-                    MechaTyhrranoidUpdateView *o;
+                    struct DamageRecord *o;
                     *(vu0_q *)&target_point = ((MechaTyhrranoidUpdateView *)pvars->unk_3DC)->unk_10;
                     o = moby_damage_record(pvars->unk_3DC);
                     if (o != 0) {
-                        target_point.z += *(f32 *)&o->unk_10;
+                        target_point.z += o->aim_height;
                     } else {
                         target_point.z += 0.5f;
                     }
@@ -788,7 +790,7 @@ void mecha_tyhrranoid_update(MechaTyhrranoidUpdateView *moby) {
                 s32 k;
                 moby_point_position(moby, 3, &point);
                 for (k = 0; k < 2; k++) {
-                    u8 *r;
+                    struct Particle *r;
                     rand_direction(&direction, 0.100000009f, 0.140000015f);
                     if (direction.z < 0.0f) {
                         direction.z = -direction.z;
@@ -796,12 +798,12 @@ void mecha_tyhrranoid_update(MechaTyhrranoidUpdateView *moby) {
                     r = particle_spawn_sprite(&point, &direction, 8, 0x202080, (s32)rand_range_signed(2.0f, 5.0f), 0x7F, 0x7F, rand_range(0.8f, 1.25f) * 210000.0f,
                                           2100.0f, 0.00584000023f, 6);
                     if (r != 0) {
-                        r[2] = *particle_type_textures[0xD4 / 4];
+                        r->texture = *particle_type_textures[0xD4 / 4];
                     }
                     r = particle_spawn_sprite(&point, &direction, 8, 0x2040DD, (s32)rand_range_signed(2.0f, 5.0f), 0x30, 0x30, rand_range(0.8f, 1.25f) * 210000.0f * 3.0f,
                                           4200.0f, 0.00584000023f, 0);
                     if (r != 0) {
-                        r[2] = *particle_type_textures[0xD4 / 4];
+                        r->texture = *particle_type_textures[0xD4 / 4];
                     }
                 }
             }
@@ -812,8 +814,8 @@ void mecha_tyhrranoid_update(MechaTyhrranoidUpdateView *moby) {
                         moby_anim_blend(moby, 8, 0, 8);
                     }
                 } else if (vec_distance_xy(&moby->unk_10, level_cuboids_l01 + (pvars->unk_3B0 << 7) + 0x30) < 0.5f) {
-                    walker_turn_towards(moby, fast_atan2(*(f32 *)&pvars->unk_220 - *(f32 *)&moby->unk_10, pvars->unk_224 - ((f32 *)moby)[0x5]));
-                    if (angle_between(moby->unk_F8, fast_atan2(*(f32 *)&pvars->unk_220 - *(f32 *)&moby->unk_10, pvars->unk_224 - ((f32 *)moby)[0x5])) < 0.279252678f) {
+                    walker_turn_towards(moby, fast_atan2(*(f32 *)&pvars->unk_220 - *(f32 *)&moby->unk_10, pvars->unk_224 - ((struct Moby *) moby)->position.y));
+                    if (angle_between(moby->unk_F8, fast_atan2(*(f32 *)&pvars->unk_220 - *(f32 *)&moby->unk_10, pvars->unk_224 - ((struct Moby *) moby)->position.y)) < 0.279252678f) {
                         moby_set_state(moby, 0xC, -1);
                         if (moby->unk_43 != 3) {
                             moby_anim_blend(moby, 3, 0, (rand_int(0x12, 0x17) * 5 + 2) / 6);

@@ -5,6 +5,7 @@
 #include "pvars/shared_enemies.h"
 #include "structs/moby.h"
 #include "vu0.h"
+#include "structs/enemy.h"
 
 typedef void (*fn_3A2780)(u8 *);
 
@@ -61,19 +62,9 @@ void mecha_tyhrranoid_respawn(struct Moby *moby) {
 /* localdecomp:end func_L01_003A4740 */
 
 /* localdecomp:start func_L01_003A4810 */
-typedef struct {
-    f32 unk_00;
-    s16 unk_04;
-    u8 pad6[0x1];
-    u8 unk_07;
-    u8 unk_08;
-    u8 unk_09;
-    u8 pad_a[0x2E];
-    s16 unk_38;
-} S_003A4810;
 
-extern S_003A4810 *moby_damage_record(struct Moby *);
-extern S_003A4810 *moby_reaction_vars(struct Moby *);
+extern struct DamageRecord *moby_damage_record(struct Moby *);
+extern struct HitReaction *moby_reaction_vars(struct Moby *);
 extern s32 enemy_find_target(struct Moby *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, s32, s32);
 extern void moby_sounds_stop(struct Moby *, s32);
 extern s32 sound_slot_active_for_moby(struct Moby *, s32);
@@ -82,17 +73,17 @@ extern void sound_stop(s32);
 /* Puts a Mecha-Tyhrranoid into hiding: hides it, turns its collision off, stops its sounds and
    sets state 0x10. */
 void mecha_tyhrranoid_hide(struct Moby *moby) {
-    S_003A4810 *p;
-    S_003A4810 *q;
+    struct DamageRecord *p;
+    struct HitReaction *q;
     s32 i = 0;
     moby->unk_7F = 0;
     p = moby_damage_record(moby);
-    p->unk_00 = p->unk_04;
+    p->health = p->max_health;
     q = moby_reaction_vars(moby);
-    q->unk_38 = 0;
-    q->unk_07 = 0;
-    q->unk_09 = 0;
-    q->unk_08 = 0;
+    q->flags = 0;
+    q->pulse.to[0] = 0;
+    q->pulse.to[2] = 0;
+    q->pulse.to[1] = 0;
     enemy_find_target(moby, -1, 0, 0, 0, 0, 3, 0, 0.0f, 0.0f, 1.0f, 0, 0);
     moby->collision = 0;
     moby->hit = 0xFF;

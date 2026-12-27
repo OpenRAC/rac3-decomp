@@ -81,7 +81,7 @@ void shrub_patch_packet_textures(void) {
                 mesh_header = *(u8 **)(mesh_table + off);
                 mesh = mesh_header + 0x10;
                 packet = (struct ShrubPatchPacketTexturesPacket *)(mesh + ((ShrubBuildTextureDmaMesh *)mesh)->unk_04 * 16 + 0x10);
-                for (k = 0; k < *(s32 *)mesh; k++, packet = (struct ShrubPatchPacketTexturesPacket *)((u8 *)packet + 0x40)) {
+                for (k = 0; k < *(s32 *)mesh; k++, packet = (struct ShrubPatchPacketTexturesPacket *)(packet->unk_40)) {
                     tex_addresses = &shrub_texture_addresses[packet->unk_13];
                     if (tex_addresses->unk_00 != 0) packet->unk_30 = (packet->unk_30 & 0xFFFFC000) | tex_addresses->unk_00;
                     if (tex_addresses->unk_02 != 0) packet->unk_20 = (packet->unk_20 & 0xFFFFC000) | tex_addresses->unk_02;

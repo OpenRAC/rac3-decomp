@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -31,7 +32,7 @@ extern void gravity_up_mp(void *, void *, void *);
 extern void vec_scale_us(void *, void *, f32);
 extern void vec_set_length_us(void *, void *, f32);
 extern s32 projectile_collide_step_mp(void *, s32);
-extern struct BombVars *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern s32 moby_get_guber(void *a0);
 extern void player_moby_lists_coll_on(s32 a0);
 extern s32 coll_line_us(void *, void *, s32, void *, s32);
@@ -66,7 +67,7 @@ void bomb_update_mp_us(struct Moby *o) {
     s32 restore;
     s32 r;
     struct Moby *hit;
-    struct BombVars *pv;
+    struct DamageRecord *pv;
     u8 *p;
     u8 *q;
     vu0_v4 *d;
@@ -156,7 +157,7 @@ void bomb_update_mp_us(struct Moby *o) {
         }
         pos[0] = o->position;
         if (pv != 0) {
-            vec_scale_us(off, d, *(f32 *)&pv->bounces);
+            vec_scale_us(off, d, *(f32 *)&pv->aim_height);
             __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(pos[0]));
             __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(off[0]));
             __asm__("vadd.xyz %0, %1, %2" : "=j"(qa) : "j"(qa), "j"(qb));

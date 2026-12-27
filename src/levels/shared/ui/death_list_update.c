@@ -31,6 +31,8 @@
 #include "structs/gameplay_types.h"
 #include "structs/ui_types.h"
 #include "structs/camera.h"
+#include "structs/particle.h"
+#include "structs/enemy.h"
 
 
 typedef struct {
@@ -209,10 +211,10 @@ void death_sparks_spawn(struct Moby *obj, DeathColorPair *colors, s32 joint_mask
     extern f32 rand_range_signed(f32, f32);
     extern f32 rand_range(f32, f32);
     extern s32 rand_int(s32, s32);
-    extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     extern void vec3_lerp(void *, void *, void *, f32);
     extern s32 rand_below(s32);
-    extern DeathShapeInfo *moby_reaction_vars(void *);
+    extern struct HitReaction *moby_reaction_vars(void *);
     extern s32 moby_random_volume_points(void *, s32, void *, s32, f32);
     extern f32 fast_atan2(f32, f32);
     extern f32 angle_add(f32, f32);
@@ -222,7 +224,7 @@ void death_sparks_spawn(struct Moby *obj, DeathColorPair *colors, s32 joint_mask
     vu0_v4 b;
     vu0_v4 d;
     vu0_v4 points[16];
-    DeathShapeInfo *r;
+    struct HitReaction *r;
     s32 shape_count;
     s32 point_count;
     s32 k;
@@ -239,7 +241,7 @@ void death_sparks_spawn(struct Moby *obj, DeathColorPair *colors, s32 joint_mask
         for (k = 0; k < shape_count; k++, shape++) {
             g = particle_type_textures;
             if (shape->b.w == 0.0f) {
-                u8 *particle;
+                struct Particle *particle;
                 f32 size;
 
                 a = shape->a;
@@ -254,11 +256,11 @@ void death_sparks_spawn(struct Moby *obj, DeathColorPair *colors, s32 joint_mask
                 particle = particle_spawn_sprite(&a, zero_vector, (rand_int(10, 15) * 5 + 2) / 6, colors->second, n, 0x30, 0x30, size * 6.0f * 210000.0f,
                                   0.02f * 210000.0f, -0.0012f, 0);
                 if (particle != 0) {
-                    particle[2] = *g->unk_D4;
-                    if (kind == 7) particle[3] = rand_below(5) ? 0x44 : 0x48;
+                    particle->texture = *g->unk_D4;
+                    if (kind == 7) particle->blend = rand_below(5) ? 0x44 : 0x48;
                 }
             } else {
-                u8 *particle;
+                struct Particle *particle;
                 f32 size;
 
                 a = shape->a;
@@ -277,8 +279,8 @@ void death_sparks_spawn(struct Moby *obj, DeathColorPair *colors, s32 joint_mask
                 particle = particle_spawn_sprite(&d, zero_vector, (rand_int(10, 15) * 5 + 2) / 6, colors->second, n, 0x30, 0x30, size * 6.0f * 210000.0f,
                                   0.02f * 210000.0f, -0.0012f, 0);
                 if (particle != 0) {
-                    particle[2] = *g->unk_D4;
-                    if (kind == 7) particle[3] = rand_below(5) ? 0x44 : 0x48;
+                    particle->texture = *g->unk_D4;
+                    if (kind == 7) particle->blend = rand_below(5) ? 0x44 : 0x48;
                 }
             }
         }
@@ -286,7 +288,7 @@ void death_sparks_spawn(struct Moby *obj, DeathColorPair *colors, s32 joint_mask
     }
     r = moby_reaction_vars(obj);
     mask = joint_mask;
-    if (r != 0 && mask == 0) mask = r->unk_19;
+    if (r != 0 && mask == 0) mask = r->effect_amount;
     point_count = moby_random_volume_points(obj, 0x10, points, mask, D_L01_001DC780);
     {
         f32 ang;
@@ -299,7 +301,7 @@ void death_sparks_spawn(struct Moby *obj, DeathColorPair *colors, s32 joint_mask
                             camera_transform[current_view_index].y - obj->position.y);
         for (j = 0; j < point_count; j++) {
             f32 size;
-            u8 *particle;
+            struct Particle *particle;
             n = rand_range_signed(2.0f, 5.0f);
             size = rand_range(0.6f, 1.0f) * 0.1f;
             speed = rand_range(9.0f, 12.0f);
@@ -316,7 +318,7 @@ void death_sparks_spawn(struct Moby *obj, DeathColorPair *colors, s32 joint_mask
             particle = particle_spawn_sprite(&points[j], zero_vector, (rand_int(30, 50) * 5 + 2) / 6, colors->second, n, 0x30, 0x30, (size *= 6.0f) * 210000.0f,
                                   0.02f * 210000.0f, 0.0012f, 0);
             if (particle != 0) {
-                particle[2] = *g2->unk_D4;
+                particle->texture = *g2->unk_D4;
             }
         }
     }
@@ -335,13 +337,13 @@ __asm__(".extern D_L01_001DC788, 4");
    sparks, with dark smoke particles on capsules. Does nothing when the moby has no record at
    pvars+0x10; `colors` and `t` are not used. */
 void death_flames_spawn(struct Moby *obj, DeathColorPair *colors, f32 t) {
-    extern DeathShapeInfo *moby_reaction_vars(void *);
+    extern struct HitReaction *moby_reaction_vars(void *);
     extern s32 moby_shadow_shapes_build_to(void *, s32);
     extern void rand_direction(void *, f32, f32);
     extern f32 rand_range_signed(f32, f32);
     extern f32 rand_range(f32, f32);
     extern s32 rand_int(s32, s32);
-    extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     extern void vec3_lerp(void *, void *, void *, f32);
     extern s32 moby_random_volume_points(void *, s32, void *, s32, f32);
     extern f32 fast_atan2(f32, f32);
@@ -352,7 +354,7 @@ void death_flames_spawn(struct Moby *obj, DeathColorPair *colors, f32 t) {
     vu0_v4 b;
     vu0_v4 c;
     vu0_v4 points[16];
-    DeathShapeInfo *r;
+    struct HitReaction *r;
     s32 shape_count;
     s32 point_count;
     s32 k;
@@ -372,7 +374,7 @@ void death_flames_spawn(struct Moby *obj, DeathColorPair *colors, f32 t) {
 
             g = (struct DeathFlamesSpawnRecord *)particle_type_textures;
             if (shape->b.w == 0.0f) {
-                u8 *particle;
+                struct Particle *particle;
 
                 a = shape->a;
                 a.w = 1.0f;
@@ -386,10 +388,10 @@ void death_flames_spawn(struct Moby *obj, DeathColorPair *colors, f32 t) {
                 particle = particle_spawn_sprite(&a, zero_vector, (rand_int(10, 15) * 5 + 2) / 6, 0x20FF, n, 0x30,
                                       0x30, (size *= 6.0f) * 210000.0f, 0.02f * 210000.0f, -0.0012f, 0);
                 if (particle != 0) {
-                    particle[2] = *(u8 *)g->unk_198;
+                    particle->texture = *(u8 *)g->unk_198;
                 }
             } else {
-                u8 *particle;
+                struct Particle *particle;
 
                 a = shape->a;
                 b = shape->b;
@@ -405,19 +407,19 @@ void death_flames_spawn(struct Moby *obj, DeathColorPair *colors, f32 t) {
                                       0x4F, size * 210000.0f, 0.01f * 210000.0f, -0.0012f, 1);
                 n *= -2;
                 if (particle != 0) {
-                    particle[2] = *((u8 **)g)[death_flames_smoke_texture_type];
-                    particle[3] = 0x44;
+                    particle->texture = *((u8 **)g)[death_flames_smoke_texture_type];
+                    particle->blend = 0x44;
                 }
                 particle = particle_spawn_sprite(&c, zero_vector, (rand_int(10, 15) * 5 + 2) / 6, death_flames_smoke_color, n, 0x20,
                                       0x10, size * 4.0f * 210000.0f, 0.02f * 210000.0f, -0.0012f, 0);
                 if (particle != 0) {
-                    particle[2] = *(u8 *)g->unk_D4;
+                    particle->texture = *(u8 *)g->unk_D4;
                 }
             }
         }
         return;
     }
-    point_count = moby_random_volume_points(obj, 0x10, points, r->unk_19, D_L01_001DC780);
+    point_count = moby_random_volume_points(obj, 0x10, points, r->effect_amount, D_L01_001DC780);
     {
         f32 ang;
         f32 speed;
@@ -429,7 +431,7 @@ void death_flames_spawn(struct Moby *obj, DeathColorPair *colors, f32 t) {
                             camera_transform[current_view_index].y - obj->position.y);
         for (j = 0; j < point_count; j++) {
             f32 size;
-            u8 *particle;
+            struct Particle *particle;
             n = rand_range_signed(2.0f, 5.0f);
             size = rand_range(0.6f, 1.0f) * 0.1f;
             speed = rand_range(9.0f, 12.0f);
@@ -446,7 +448,7 @@ void death_flames_spawn(struct Moby *obj, DeathColorPair *colors, f32 t) {
             particle = particle_spawn_sprite(&points[j], zero_vector, (rand_int(30, 50) * 5 + 2) / 6, 0x20FF, n, 0x30,
                                   0x30, (size *= 6.0f) * 210000.0f, 0.02f * 210000.0f, 0.0012f, 0);
             if (particle != 0) {
-                particle[2] = *(u8 *)g2->unk_D4;
+                particle->texture = *(u8 *)g2->unk_D4;
             }
         }
     }
@@ -466,7 +468,7 @@ void freeze_puffs_spawn_l01(struct Moby *moby) {
     extern f32 rand_range(f32, f32);
     extern s32 rand_below(s32);
     extern void vec3_lerp(f32 *, f32 *, f32 *, f32);
-    extern void particle_spawn_debris(f32 *, u8 *, s32, u8, f32, f32);
+    extern struct Particle *particle_spawn_debris(f32 *, u8 *, s32, u8, f32, f32);
     ShapeQuadWord a, b, c;
     f32 light = raycast_down_height_front(&moby->position, 0, 0, 0.5f);
     s32 shape_count = moby_shadow_shapes_build_to(moby, 0);
@@ -513,7 +515,7 @@ void freeze_puffs_spawn(struct Moby *moby) {
     extern f32 rand_range(f32, f32);
     extern s32 rand_below(s32);
     extern void vec3_lerp(void *, void *, void *, f32);
-    extern void particle_spawn_tinted_debris(void *, void *, s32, u8, f32, f32);
+    extern struct Particle *particle_spawn_tinted_debris(void *, void *, s32, u8, f32, f32);
     vu0_v4 a,b,c;
     f32 light=raycast_down_height_front(&moby->position,0,0,0.5f);
     s32 shape_count=moby_shadow_shapes_build_to(moby,0);
@@ -679,7 +681,7 @@ extern void aim_at_target(u8 *, void *, void *, f32);
 extern u8 *gun_target_from_hero(void *, s32, f32, f32, f32, f32, f32);
 extern s32 ammo_get(s32);
 extern f32 vec_distance(void *, void *);
-extern f32 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern void gravity_direction(void *, void *, s32);
 extern void vec_scale(f32 *, f32 *, f32);
 extern void vec_set_length(f32 *, f32 *, f32);
@@ -786,14 +788,14 @@ void plasma_coil_update(struct Moby *obj) {
             target = gun_target_from_hero(&hero_00315A60.aim_matrix[3], 0, 0.17453292f, 0.17453292f, 20.0f, 0.7853982f, 0.7853982f);
         }
         if (state->timer == 0.0f && target != 0 && ammo_get(-1) != 0) {
-            f32 *damage_record;
+            struct DamageRecord *damage_record;
             u8 *target_pos = target + 0x10;
             f32 distance;
             aim = *(vu0_v4 *)target_pos;
             damage_record = moby_damage_record(target);
             if (damage_record != 0) {
                 gravity_direction(target_pos, &tmp, 1);
-                vec_scale(&tmp.x, &tmp.x, damage_record[4]);
+                vec_scale(&tmp.x, &tmp.x, damage_record->aim_height);
                 vec_add_ab(&aim, &tmp, target_pos);
             }
             distance = vec_distance(&camera_position, &aim);
@@ -851,7 +853,7 @@ void plasma_coil_update(struct Moby *obj) {
                 hit_count = ball_damage(&aim, 0, obj, 0, 1.0f);
                 for (i = 0; i < hit_count; i++) {
                     struct Moby *candidate_moby = ball_touched_mobys[i];
-                    f32 *damage_record = moby_damage_record(candidate_moby);
+                    struct DamageRecord *damage_record = moby_damage_record(candidate_moby);
                     if (candidate_moby == (u8 *)hero_00315A60.body_moby) {
                         continue;
                     }
@@ -864,7 +866,7 @@ void plasma_coil_update(struct Moby *obj) {
                     pos = *(vu0_v4 *)&candidate_moby->position;
                     if (damage_record != 0) {
                         moby_gravity_up(candidate_moby, &tmp, 1);
-                        vec_scale(&tmp.x, &tmp.x, damage_record[4]);
+                        vec_scale(&tmp.x, &tmp.x, damage_record->aim_height);
                         vec_add_ab(&pos, &tmp, &pos);
                     }
                     vec_sub_ab(&velocity, &pos, &aim);
@@ -872,13 +874,13 @@ void plasma_coil_update(struct Moby *obj) {
                     break;
                 }
                 if (target != 0) {
-                    f32 *damage_record;
+                    struct DamageRecord *damage_record;
                     u8 *target_pos = target + 0x10;
                     tmp = *(vu0_v4 *)target_pos;
                     damage_record = moby_damage_record(target);
                     if (damage_record != 0) {
                         gravity_direction(target_pos, &pos, 1);
-                        vec_scale(&pos.x, &pos.x, damage_record[4]);
+                        vec_scale(&pos.x, &pos.x, damage_record->aim_height);
                         vec_add_ba(&tmp, &pos, target_pos);
                     }
                     vec_sub_ab(&velocity, &tmp, &aim);
@@ -1405,7 +1407,7 @@ void plasma_coil_sparkles(vu0_v4 *position, s32 count, f32 scale) {
     extern f32 rand_range(f32,f32);
     extern s32 rand_below(s32);
     extern void vec_rotate_axis(void *,void *,void *,f32);
-    extern u8 *particle_spawn_sparkle(void *,s32,f32,f32,u32,s32,s32,void *,f32,s32);
+    extern struct Particle *particle_spawn_sparkle(void *,s32,f32,f32,u32,s32,s32,void *,f32,s32);
     vu0_v4 velocity, direction, axis, temp;
     f32 size, angle, brightness;
     s32 sign;
@@ -1578,7 +1580,7 @@ void level_up_effect_update(struct Moby *obj)
                         damage_info_fill(&hit, obj, 0x1030000, 30.0f, &point);
                         hit.vector = *(vu0_q *)&point;
                         hit.flags = 1;
-                        ((f32 *)&hit.vector)[3] = 5627.9248046875f;
+                        ((vu0_v4 *) &hit.vector)->w = 5627.9248046875f;
                         hit.type = 5;
                         hit.mode = 3;
                         hit.class_id = ((struct Moby *)ball_touched_mobys[j])->oclass;
@@ -1639,7 +1641,7 @@ void level_up_effect_update(struct Moby *obj)
         vec_sub_ab(&point, &camera_position, &*(vu0_q *)&light->pos);
         vec_set_length((f32 *)&point, (f32 *)&point, 0.15f);
         vec_add_ab(&*(vu0_q *)&light->pos, &*(vu0_q *)&light->pos, &point);
-        ((f32 *)&*(vu0_q *)&light->pos)[3] = 5.0f;
+        ((vu0_v4 *) &*(vu0_q *)&light->pos)->w = 5.0f;
         light->blue = pulse;
         light->x = 0;
     }
@@ -1748,7 +1750,7 @@ __asm__(".extern D_L01_001DC7E4, 4");
    point sink against the level's up; blue for a milestone increase, orange for a minor one. */
 void level_up_falling_sparks(struct Moby *object) {
     extern s32 rand_int(s32, s32);
-    extern u8 *particle_spawn_sparkle_003186A8(void *, s32, u32, s32, s32, void *, s32, f32, f32, f32);
+    extern struct Particle *particle_spawn_sparkle_003186A8(void *, s32, u32, s32, s32, void *, s32, f32, f32, f32);
     extern void gravity_up_003186A8(s32, void *);
     extern void vec_set_length(f32 *, f32 *, f32);
     vu0_v4 zero;
@@ -2429,9 +2431,9 @@ void scenery_color_pulse_update(struct Moby *obj) {
         }
         pvars->angle2 = angle_wrap_front(pvars->angle2 * 0.017453292f);
         pvars->angle = pvars->angle * 0.017453292f * 0.020000001f;
-        pvars->selected_14 = (pvars->class_slot << 16) | (pvars->group_21 << 8) | pvars->unk_20;
-        pvars->selected_18 = (pvars->unk_25 << 16) | (pvars->unk_24 << 8) | pvars->opacity;
-        if ((s32)(void *)(void *)pvars->pvar) obj->update_dist = *(u8 *)&pvars->pvar;
+        pvars->selected_14 = (pvars->blue << 16) | (pvars->green << 8) | pvars->red;
+        pvars->selected_18 = (pvars->blue2 << 16) | (pvars->green2 << 8) | pvars->red2;
+        if (pvars->update_dist) obj->update_dist = (u8)pvars->update_dist;
         else obj->update_dist = 255;
         if (pvars->unk_1C) {
             if (pvars->direction.w == 0.0f) obj->state = 1;
@@ -2440,7 +2442,7 @@ void scenery_color_pulse_update(struct Moby *obj) {
         }
         pvars->unk_30 = (pvars->unk_29 << 24) | (pvars->unk_28 << 16) | (pvars->unk_27 << 8) | pvars->unk_26;
         pvars->unk_34 = (pvars->unk_2D << 24) | (pvars->unk_2C << 16) | (pvars->unk_2B << 8) | pvars->unk_2A;
-        if (pvars->unk_40 == 0.0f && pvars->anim_time == 0.0f && pvars->anim_speed == 0.0f) {
+        if (pvars->unk_40 == 0.0f && pvars->unk_44 == 0.0f && pvars->unk_48 == 0.0f) {
             pvars->unk_6C = 1;
         }
         draw_callback_add(scenery_glows_draw, obj);
@@ -2451,7 +2453,7 @@ void scenery_color_pulse_update(struct Moby *obj) {
         s32 old, red, green, blue;
         PulseTieBounds *instance;
         f32 phase;
-        if ((s32)(void *)(void *)pvars->update != -1 && !point_in_cuboid(&camera_position, (s32)(void *)(void *)pvars->update, 0)) break;
+        if (pvars->cuboid_index != -1 && !point_in_cuboid(&camera_position, pvars->cuboid_index, 0)) break;
         phase = angle_add(pvars->phase, pvars->angle);
         pvars->phase = phase;
         old = pvars->color;
@@ -2481,7 +2483,7 @@ void scenery_color_pulse_update(struct Moby *obj) {
         struct TieInstances *matrix;
         u16 index;
         f32 angle, blend;
-        if ((s32)(void *)(void *)pvars->update != -1 && !point_in_cuboid(&camera_position, (s32)(void *)(void *)pvars->update, 0)) break;
+        if (pvars->cuboid_index != -1 && !point_in_cuboid(&camera_position, pvars->cuboid_index, 0)) break;
         direction = pvars->direction;
         vec_set_length(&direction.x, &direction.x, 1.0f / direction.w);
         angle = angle_add(pvars->phase, pvars->angle);
@@ -2520,7 +2522,7 @@ void scenery_color_pulse_update(struct Moby *obj) {
         }
     }
     case 3:
-        if ((s32)(void *)(void *)pvars->update != -1 && !point_in_cuboid(&camera_position, (s32)(void *)(void *)pvars->update, 0)) break;
+        if (pvars->cuboid_index != -1 && !point_in_cuboid(&camera_position, pvars->cuboid_index, 0)) break;
         draw_callback_add(scenery_glows_draw, obj);
         return;
     }
@@ -2801,7 +2803,7 @@ void acid_mod_tick(struct AcidModTickManager *manager) {
     s32 i;
     AcidSlot *slot;
     struct AcidModTickTarget *target;
-    f32 *health;
+    struct DamageRecord *health;
     s32 done, color;
     *(vu0_q *)&manager->unk_10 = *(vu0_q *)&hero.facing_dir;
     for (i = 0; i < 30; i++) {
@@ -2814,8 +2816,8 @@ void acid_mod_tick(struct AcidModTickManager *manager) {
         if (target->unk_98 == 0) done = 1;
         health = moby_damage_record(target);
         if (health) {
-            *health -= slot->damage_per_frame;
-            if (*health <= 0.0f) {
+            health->health -= slot->damage_per_frame;
+            if (health->health <= 0.0f) {
                 vec_scale(direction, (f32 *)(slot->target + 0xC0), -1.0f);
                 vec_set_length(damage.pos, damage.pos, 0.002f);
                 {
@@ -2927,7 +2929,7 @@ s32 weapon_acid_mod(struct Moby *target, s32 weapon, s32 source) {
     s32 strong;
     s32 base_item = ((struct WeaponRow *)(weapon * 240 + (u8 *)weapon_table_l01))->prev_row;
     unsigned long unlock_flags;
-    f32 *health;
+    struct DamageRecord *health;
     s32 i;
     s32 r, g, b;
     AcidSlotRecord *slot;
@@ -2942,7 +2944,7 @@ s32 weapon_acid_mod(struct Moby *target, s32 weapon, s32 source) {
     if (target->collision == 0) return 1;
     health = moby_damage_record(target);
     if (health == 0) return 1;
-    if (*health <= 0.0f) return 1;
+    if (health->health <= 0.0f) return 1;
     if (acid_mod_find_slot((s32)target) != -1) return 1;
     for (i = 0; i < 30; i++) {
         if (acid_mod_slots[i].id == 0) {
@@ -3084,7 +3086,7 @@ extern f32 rand_range_l01(f32, f32);
 extern f32 rand_angle_l01(void);
 extern void dir_from_angles_l01(void *, f32, f32, f32);
 extern s32 rand_int_l01(s32, s32);
-extern struct AcidModFxParticle *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+extern struct Particle *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
 extern int random_next_short(void);
 
 /* Draw callback of the acid mod: for each active slot, three times spawns a rising drip particle
@@ -3108,7 +3110,7 @@ void acid_mod_fx(void) {
             for (j = 0; j < 3; j++) {
                 f32 s, a, b;
                 s32 n;
-                struct AcidModFxParticle *particle;
+                struct Particle *particle;
                 AcidDripColors colors;
                 qzero(&velocity);
                 velocity.z = rand_range_l01(0.0200000014f, 0.030000001f);
@@ -3124,16 +3126,16 @@ void acid_mod_fx(void) {
                 particle = particle_spawn_smoke(&point, 0.0f, 1.0f, 1.01f, rand_range_l01(0.25f, 1.0f) * 210000.0f, n, &velocity, 0x802040, 1);
                 colors = *(AcidDripColors *)acid_drip_colors;
                 if (particle != 0) {
-                    struct AcidModFxRecord *q = (u8 *)particle + 0x20;
+                    SmokeData *q = &particle->data.smoke;
                     s32 k = random_next_short() % 2;
                     u8 c = colors.c[k * 4];
-                    particle->unk_0A = 0x1D;
-                    particle->unk_03 = c;
-                    particle->unk_09 = 0x44;
-                    q->unk_1C = 4.0f;
-                    q->unk_04 = 3;
-                    q->unk_0A = rand_int_l01(0x40, 0x80);
-                    q->unk_0B = (u8)particle->unk_0A;
+                    particle->timer = 0x1D;
+                    particle->blend = c;
+                    particle->draw_range = 0x44;
+                    q->drift.w = 4.0f;
+                    q->state = 3;
+                    q->alpha = rand_int_l01(0x40, 0x80);
+                    q->fade_frames = (u8)particle->timer;
                 }
             }
         }
@@ -3151,7 +3153,7 @@ extern struct CollResult coll_result;
    beam trail. On hitting anything other than its shooter it explodes once and is removed. */
 void straight_shot_update(struct Moby *moby) {
     extern f32 rand_angle(void);
-    extern void particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+    extern struct Particle *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
     extern void vec_set_length(f32 *, f32 *, f32);
     extern f32 vec_distance_xy(void *, void *);
     extern void damage_info_fill(void *, void *, s32, f32, void *);

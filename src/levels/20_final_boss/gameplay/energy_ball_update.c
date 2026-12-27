@@ -7,6 +7,7 @@
 #include "structs/moby.h"
 #include "structs/gameplay_types.h"
 #include "structs/render_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L20_003F9568 */
 #include "vu0.h"
@@ -20,8 +21,8 @@ extern void rand_direction(void *, f32, f32);
 extern f32 rand_range_signed(f32, f32);
 extern f32 rand_range(f32, f32);
 extern s32 rand_below(s32);
-extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
-extern u8 *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern void shockwave_ring_spawn(void *, void *, void *);
 extern void moby_remove(void *);
 extern void moby_sounds_stop(struct Moby *, s32);
@@ -35,8 +36,8 @@ void energy_ball_update(struct Moby *moby) {
     vu0_v4 velocity;
     vu0_v4 spark_velocity;
     struct EnergyBallVars *pvars;
-    u8 *particle;
-    u8 *sprite;
+    struct Particle *particle;
+    struct Particle *sprite;
     s32 n;
     s32 i;
     f32 size;
@@ -72,14 +73,14 @@ void energy_ball_update(struct Moby *moby) {
             sprite = particle_spawn_sprite(&pos, &velocity, 0x32, 0, rand_range_signed(2.0f, 3.0f), 0x7F, 0x7F, rand_range(0.8f, 1.25f) * 210000.0f * pvars->unk_00,
                                   pvars->unk_00 * 2100.0f, 0.0f, 6);
             if (sprite != 0) {
-                sprite[3] = 0x44;
-                sprite[2] = (((EnergyBallUpdateEffects *)effects)->unk_D4)[0];
+                sprite->blend = 0x44;
+                sprite->texture = (((EnergyBallUpdateEffects *)effects)->unk_D4)[0];
             }
             sprite = particle_spawn_sprite(&pos, &velocity, 0x32, 0x7C0030, rand_range_signed(2.0f, 3.0f), 0x30, 0x30, rand_range(0.8f, 1.25f) * 210000.0f * 1.25f * pvars->unk_00,
                                   pvars->unk_00 * 4200.0f, 0.0f, 0);
             if (sprite != 0) {
-                sprite[3] = 0x44;
-                sprite[2] = (((EnergyBallUpdateEffects *)effects)->unk_D4)[0];
+                sprite->blend = 0x44;
+                sprite->texture = (((EnergyBallUpdateEffects *)effects)->unk_D4)[0];
             }
         }
         shockwave_ring_spawn(moby->parent, &zero_vector_phoenix_attack, &moby->position);
@@ -96,7 +97,7 @@ void energy_ball_update(struct Moby *moby) {
         n = rand_range_signed(1.0f, -1.0f);
         particle = particle_spawn_ember(&pos, &zero_vector_phoenix_attack, 0xC, 6, 0x7C0030, n, size * 6.0f, 500.0f, 1.0f, 0.0f, 0.0f);
         if (particle != 0) {
-            particle[2] = (((ParticleTextureListsData *)particle_texture_lists)->unk_170)[1];
+            particle->texture = (((ParticleTextureListsData *)particle_texture_lists)->unk_170)[1];
         }
     }
     velocity.x = pos.x + rand_range_signed(0.0f, 0.04f);
@@ -107,8 +108,8 @@ void energy_ball_update(struct Moby *moby) {
         n = rand_range_signed(1.0f, -1.0f);
         particle = particle_spawn_ember(pos_ptr, &zero_vector_phoenix_attack, 0xC, 0x7F, 0x7C0030, n, size * 2.4f, 500.0f, 1.0f, 0.0f, 0.0f);
         if (particle != 0) {
-            particle[3] = rand_below(2) ? 0x48 : 0x44;
-            particle[2] = (*(u8 **)&((ParticleTextureListsData *)particle_texture_lists)->unk_170)[0];
+            particle->blend = rand_below(2) ? 0x48 : 0x44;
+            particle->texture = (*(u8 **)&((ParticleTextureListsData *)particle_texture_lists)->unk_170)[0];
         }
     }
     for (i = 0; i < 6; i++) {
@@ -117,14 +118,14 @@ void energy_ball_update(struct Moby *moby) {
         sprite = particle_spawn_sprite(&pos, &spark_velocity, 0xC, 0, rand_range_signed(2.0f, 5.0f), 0x7F, 0x7F, rand_range(0.8f, 1.25f) * 210000.0f * pvars->unk_00,
                               pvars->unk_00 * 2100.0f, 0.00584f, 6);
         if (sprite != 0) {
-            sprite[3] = 0x44;
-            sprite[2] = (((EnergyBallUpdateEffects *)effects)->unk_D4)[0];
+            sprite->blend = 0x44;
+            sprite->texture = (((EnergyBallUpdateEffects *)effects)->unk_D4)[0];
         }
         sprite = particle_spawn_sprite(&pos, &spark_velocity, 0xC, 0, rand_range_signed(2.0f, 5.0f), 0x30, 0x30, rand_range(0.8f, 1.25f) * 210000.0f * 3.0f * pvars->unk_00,
                               pvars->unk_00 * 4200.0f, 0.00584f, 0);
         if (sprite != 0) {
-            sprite[3] = 0x44;
-            sprite[2] = (((EnergyBallUpdateEffects *)effects)->unk_D4)[0];
+            sprite->blend = 0x44;
+            sprite->texture = (((EnergyBallUpdateEffects *)effects)->unk_D4)[0];
         }
     }
 }

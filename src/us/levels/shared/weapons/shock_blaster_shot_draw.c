@@ -10,6 +10,7 @@
 #include "structs/globals_render.h"
 #include "structs/globals_weapons.h"
 #include "structs/weapons_types.h"
+#include "structs/particle.h"
 extern void vec_scale_us(void *, void *, f32);
 extern f32 angle_add_us(f32, f32);
 extern f32 rand_range_signed_us(f32, f32);
@@ -54,7 +55,7 @@ void shock_blaster_shot_draw_us(struct Moby *moby) {
     extern f32 fast_atan2_us(f32, f32);
     extern f32 fast_cos_us(f32);
     extern f32 fast_sin_us(f32);
-    extern u8 *particle_spawn_sprite_us(void *a, void *b, s32 life, s32 colour, s32 c, s32 d, s32 e, f32 g, f32 h, f32 i, s32 f);
+    extern struct Particle *particle_spawn_sprite_us(void *a, void *b, s32 life, s32 colour, s32 c, s32 d, s32 e, f32 g, f32 h, f32 i, s32 f);
     extern void random_point_near_us(s32 code, long value);
     extern void fx_screen_rect_us(s32, s32, s32, s32, s32);
     SpriteQuad q;
@@ -62,7 +63,7 @@ void shock_blaster_shot_draw_us(struct Moby *moby) {
     struct ShockBlasterShotVars *vars = moby->pvar;
     f32 a, yaw, t, scale;
     s32 i, j, col, life;
-    u8 *spark;
+    struct Particle *spark;
 
     V90 = *(vu0_v4 *)&vars->muzzle_pos;
     gravity_direction_us(&V90, &VA0, 1);
@@ -112,7 +113,7 @@ void shock_blaster_shot_draw_us(struct Moby *moby) {
                 spark = particle_spawn_sprite_us(&VF0, &V100, life, 0x707070, rand_int_us(-2, -4), 0x30, 0,
                                           63000.00390625f, 168000.0f, 0.0f, 0);
                 if (spark)
-                    spark[2] = *particle_type_textures_us.id;
+                    spark->texture = *particle_type_textures_us.id;
             }
         }
     }

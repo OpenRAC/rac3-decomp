@@ -52,7 +52,7 @@ extern struct ShipDistanceFadeOn ship_distance_fade_on;
    applies the distance fade to its alpha when that is on. */
 void update_attached_glow_particle(P_3BA748 *particle) {
     vu0_q matrix[4];
-    B_3BA748 *attach = (B_3BA748 *)((u8 *)particle + 0x20);
+    B_3BA748 *attach = (B_3BA748 *)(&particle->b);
     if (particle->lifetime >= 0 && timer_tick_short(&particle->lifetime)) {
         particle_free((s32)particle);
         return;

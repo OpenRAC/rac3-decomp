@@ -34,19 +34,13 @@ typedef struct {
     u8 unk_15E;
 } DestructibleVars;
 
-typedef struct {
-    u8 pad0[0x20];
-    struct Moby *owner;
-    u8 pad24[0x2C - 0x24];
-    f32 dmg;
-} DestructibleHit;
 
 
 extern void moby_class_list_add(void *);
 extern DestructibleHandlers *class_vtable_get_kind0(s32, s32);
 extern void moby_set_state(void *, s32, s32);
 extern void moby_colour_pulse_update(void *, void *);
-extern DestructibleHit *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern s32 timer_tick_short(void *);
 extern f32 moby_hit_damage(void *, void *);
 extern s32 moby_bangles_break_by_health(void *, void *, void *);
@@ -59,7 +53,7 @@ extern void destructible_l04_remove(u8 *, s32);
    scaling those from mobys of its own class. With no health left it explodes and is removed. */
 void destructible_l04_update(struct Moby *moby) {
     DestructibleVars *pvars = moby->pvar;
-    DestructibleHit *hit;
+    struct MobyHit *hit;
     f32 damage;
     vu0_v4 pos;
     vu0_v4 offset_forward;
@@ -92,17 +86,17 @@ void destructible_l04_update(struct Moby *moby) {
         hit = 0;
     }
     if (hit != 0) {
-        damage = hit->dmg;
-        if (pvars->unk_118 != 0.0f && hit->owner != 0 && moby->oclass == hit->owner->oclass) {
-            hit->dmg = damage * pvars->unk_118;
+        damage = hit->damage;
+        if (pvars->unk_118 != 0.0f && hit->attacker != 0 && moby->oclass == hit->attacker->oclass) {
+            hit->damage = damage * pvars->unk_118;
         }
     } else {
         hit = damage_queue_get(moby, -1, 0);
         if (hit != 0) {
-            damage = hit->dmg;
-            hit->dmg = damage * 0.5f;
-            if (pvars->unk_118 != 0.0f && hit->owner != 0 && moby->oclass == hit->owner->oclass) {
-                hit->dmg *= pvars->unk_118;
+            damage = hit->damage;
+            hit->damage = damage * 0.5f;
+            if (pvars->unk_118 != 0.0f && hit->attacker != 0 && moby->oclass == hit->attacker->oclass) {
+                hit->damage *= pvars->unk_118;
             }
         }
     }

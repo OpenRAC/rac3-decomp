@@ -200,6 +200,9 @@ struct Follow {
     /* 0x1A0 */ u8 unk_1A0[8];
     /* 0x1A8 */ u8 unk_1A8[0x38];
     /* 0x1E0 */ f32 unk_1E0;
+    /* 0x1E4 */ u8 unk_1E4[0x2C];
+    /* 0x210 */ u8 unk_210[0x50];
+    /* 0x260 */ u8 unk_260[0x10];
 };
 
 /* Used by camera_arm_length_limit_mp. */
@@ -436,6 +439,9 @@ struct CameraFollowParamsRecord {
     /* 0x0C0 */ vu0_v4 unk_C0;
     /* 0x0D0 */ u8 unk_D0[0x40];
     /* 0x110 */ vu0_v4 unk_110;
+    /* 0x120 */ u8 unk_120[0xF0];
+    /* 0x210 */ u8 unk_210[0x50];
+    /* 0x260 */ u8 unk_260[0x10];
 };
 
 /* Used by camera_follow_release. */
@@ -718,6 +724,9 @@ struct CameraPositionCam {
     /* 0x0C0 */ u8 unk_C0[0xc0];
     /* 0x180 */ vu0_v4 springs;
     /* 0x190 */ vu0_v4 unk_190;
+    /* 0x1A0 */ u8 unk_1A0[0x8];
+    /* 0x1A8 */ u8 unk_1A8[0xB8];
+    /* 0x260 */ u8 unk_260[0x10];
 };
 
 /* Used by camera_position_update_mp. */
@@ -806,6 +815,10 @@ struct CameraScriptedRecord2 {
     /* 0x38 */ u8 unk_38[0x48];
     /* 0x80 */ vu0_v4 position;
     /* 0x90 */ vu0_v4 unk_90;
+    /* 0xA0 */ u8 unk_A0[0x40];
+    /* 0xE0 */ u8 unk_E0[0x8];
+    /* 0xE8 */ u8 unk_E8[0x68];
+    /* 0x150 */ u8 unk_150[0x10];
 };
 
 /* Used by camera_scripted_move. */
@@ -842,6 +855,8 @@ struct CameraScriptedRecord7 {
     /* 0x90 */ vu0_v4 unk_90;
     /* 0xA0 */ u8 unk_A0[0x40];
     /* 0xE0 */ s32 unk_E0;
+    /* 0xE4 */ u8 unk_E4[0x2C];
+    /* 0x110 */ vu0_v4 unk_110;
 };
 
 /* Used by camera_scripted_set_mp. */
@@ -861,6 +876,8 @@ struct CameraScriptedCameraData {
     /* 0x90 */ vu0_v4 unk_90;
     /* 0xA0 */ u8 unk_A0[0x40];
     /* 0xE0 */ s32 unk_E0;
+    /* 0xE4 */ u8 unk_E4[0x2C];
+    /* 0x110 */ vu0_v4 unk_110;
 };
 
 /* Used by camera_scripted_set_tuning. */
@@ -1562,15 +1579,6 @@ struct MusicBoxTriggerRecord {
     /* 0x50 */ vu0_v4 unk_50;
 };
 
-/* Used by qwack_duck_egg_update. */
-struct QwackDuckEggRecord {
-    /* 0x00 */ f32 unk_00;
-    /* 0x04 */ u8 unk_04[2];
-    /* 0x06 */ s16 unk_06;
-    /* 0x08 */ u8 unk_08[8];
-    /* 0x10 */ f32 scale;
-};
-
 /* Used by qwack_duck_spawn. */
 struct QwackDuckEnemy {
     /* 0x00 */ u8 unk_00[0x10];
@@ -1715,6 +1723,8 @@ struct CameraArmSweepFollow {
     /* 0x0B0 */ vu0_v4 pos;
     /* 0x0C0 */ u8 unk_C0[0xc0];
     /* 0x180 */ vu0_v4 dir;
+    /* 0x190 */ u8 unk_190[0x80];
+    /* 0x210 */ u8 unk_210[0x10];
 };
 
 /* Used by camera_arm_sweep. */
@@ -1966,6 +1976,8 @@ struct CameraSystemCameraObject2 {
     /* 0x8E */ s16 unk_8E;
     /* 0x90 */ u8 unk_90[0x4];
     /* 0x94 */ s32 player;
+    /* 0x98 */ u8 unk_98[0x18];
+    /* 0xB0 */ u8 unk_B0[0x10];
 };
 
 /* Used by camera_system_init. */
@@ -2075,6 +2087,9 @@ struct RideHeldMobyPlaceVars {
     /* 0x00 */ u8 unk_00[0x60];
     /* 0x60 */ s32 unk_60;
     /* 0x64 */ s32 unk_64;
+    /* 0x68 */ u8 unk_68[0x8];
+    /* 0x70 */ u8 unk_70[0x10];
+    /* 0x80 */ vu0_v4 unk_80;
 };
 
 /* Used by rumble_clear_all. */
@@ -2108,6 +2123,8 @@ struct CameraFixedInsidePlayerCamera {
     /* 0x00 */ u8 unk_00[0x50];
     /* 0x50 */ void *follow_camera;
     /* 0x54 */ void *unk_54;
+    /* 0x58 */ u8 unk_58[0xF8];
+    /* 0x150 */ u8 unk_150[0x10];
 };
 
 /* Used by camera_flythrough_update. */
@@ -2275,7 +2292,7 @@ struct RideFireShotVars {
     /* 0x3C */ f32 unk_3C;
     /* 0x40 */ s32 unk_40;
     /* 0x44 */ u8 unk_44[0x4];
-    /* 0x48 */ s32 shot_damage; /* Goes to the shot (assumed) */
+    /* 0x48 */ s32 shot_damage; /* the damage of its homing shot */
     /* 0x4C */ u8 unk_4C[0x10];
     /* 0x5C */ s32 unk_5C;
     /* 0x60 */ u8 unk_60[0x80];

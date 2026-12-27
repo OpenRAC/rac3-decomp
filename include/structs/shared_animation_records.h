@@ -117,6 +117,10 @@ struct MobyAttachmentsPlaceRecord {
     /* 0x2C */ s32 unk_2C;
     /* 0x30 */ u8 unk_30[0xc];
     /* 0x3C */ f32 unk_3C;
+    /* 0x40 */ u8 unk_40[0x80];
+    /* 0xC0 */ vu0_v4 unk_C0;
+    /* 0xD0 */ u8 unk_D0[0x20];
+    /* 0xF0 */ vu0_v4 unk_F0;
 };
 
 #endif

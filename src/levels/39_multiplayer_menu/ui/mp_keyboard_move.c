@@ -1,18 +1,11 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006AB300 */
-typedef struct KeyboardWidgetMethods {
-    char _p0[0x30];
-    void (*getPosition)(void *, f32 *, f32 *);
-} KeyboardWidgetMethods;
-typedef struct KeyboardWidget {
-    char _p0[0x60];
-    KeyboardWidgetMethods *methods;
-} KeyboardWidget;
 typedef struct KeyboardScreen {
     char _p0[0x110];
-    KeyboardWidget *items[52];
+    struct MpWidget *items[52];
     char _p1e0[0x290 - 0x1E0];
     s32 focus;
 } KeyboardScreen;
@@ -38,14 +31,14 @@ void mp_keyboard_move(KeyboardScreen *screen, s32 dx, s32 dy)
     }
     nearest = screen->focus;
 
-    screen->items[nearest]->methods->getPosition(screen->items[nearest], &focus_x, &focus_y);
+    screen->items[nearest]->vtable->get_position(screen->items[nearest], &focus_x, &focus_y);
     best_y = 1.0f;
     best_x = 1.0f;
     for (i = 2; i < 52; i++) {
         if (i == screen->focus) {
             continue;
         }
-        screen->items[i]->methods->getPosition(screen->items[i], &x, &y);
+        screen->items[i]->vtable->get_position(screen->items[i], &x, &y);
         ddx = x - focus_x;
         ddy = y - focus_y;
         if (dx < 0) {
@@ -85,7 +78,7 @@ void mp_keyboard_move(KeyboardScreen *screen, s32 dx, s32 dy)
             if (j == screen->focus) {
                 continue;
             }
-            screen->items[j]->methods->getPosition(screen->items[j], &x2, &y2);
+            screen->items[j]->vtable->get_position(screen->items[j], &x2, &y2);
             ddx2 = x2 - focus_x;
             ddy2 = y2;
             ddy2 -= focus_y;

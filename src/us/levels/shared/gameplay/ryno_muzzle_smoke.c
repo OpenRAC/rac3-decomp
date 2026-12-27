@@ -7,6 +7,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "structs/weapon.h"
+#include "structs/particle.h"
 extern struct WeaponRow weapon_table_l01_us[];
 extern u8 item_weapon_rows_us[];
 #include "vu0.h"
@@ -49,10 +50,10 @@ void ryno_muzzle_smoke_us(struct Moby *a0) {
     extern void vec_rotate_axis_us(void *, void *, void *, f32);
     extern f32 angle_add_us(f32, f32);
     extern void vec_scale_us(vu0_q *, vu0_q *, f32);
-    extern struct RynoMuzzleSmokeStreak *particle_spawn_fire_streak(void *, void *);
+    extern struct Particle *particle_spawn_fire_streak(void *, void *);
     extern void quaternion_from_axis_angle_us(void *, void *, f32);
     extern void quat_rotate_vec_us(void *, void *, void *);
-    extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+    extern struct Particle *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
     vu0_v4 q;
     vu0_v4 v10;
     vu0_v4 v20;
@@ -60,8 +61,8 @@ void ryno_muzzle_smoke_us(struct Moby *a0) {
     vu0_v4 v40;
     vu0_v4 v50;
     vu0_v4 v60;
-    struct RynoMuzzleSmokeStreak *p;
-    u8 *r;
+    struct Particle *p;
+    struct Particle *r;
     s32 i;
     f32 ang;
     s32 life;
@@ -86,15 +87,15 @@ void ryno_muzzle_smoke_us(struct Moby *a0) {
         vec_scale_us((vu0_q *)&v40, (vu0_q *)&v10, rand_range_us(0.100000009f, 0.300000012f));
         p = particle_spawn_fire_streak(&v30, &v40);
         if (p != 0) {
-            c = (vu0_v4 *)((u8 *)p + 0x30);
+            c = (vu0_v4 *)(&p->data.fire_streak.velocity);
             vec_scale_us((vu0_q *)&v40, (vu0_q *)&v10, 0.75f);
-            vec_add_ab(&p->unk_10, &v30, &v40);
-            p->muzzle = v30;
+            vec_add_ab(&p->position, &v30, &v40);
+            p->data.fire_streak.tail = v30;
             c->w = 2.0f;
-            p->unk_10.w = 0.05f;
-            p->muzzle.w = 0.5f;
-            p->unk_04 = j;
-            p->unk_0C = j;
+            p->position.w = 0.05f;
+            p->data.fire_streak.tail.w = 0.5f;
+            p->color = j;
+            *(s32 *)&p->size = j;
         }
         if (fabs_asm(ang) > 1e-5f) {
             quaternion_from_axis_angle_us(&q, hero_us.aim_matrix, ang);
@@ -121,7 +122,7 @@ void ryno_muzzle_smoke_us(struct Moby *a0) {
         r = particle_spawn_ember_us(&v50, &v40, 12, ryno_smoke_alpha_us, 0x505070, spin,
                           f * 210000.0f, ryno_smoke_growth_us, ryno_smoke_velocity_keep_us, 0.0f, 0.0f);
         if (r != 0) {
-            { s32 none = (weapon_table_l01_us + item_weapon_rows_us[0x97])->level == 0; r[2] = none ? particle_type_textures_us[0x5B][1] : particle_type_textures_us[0x5B][0]; }
+            { s32 none = (weapon_table_l01_us + item_weapon_rows_us[0x97])->level == 0; r->texture = none ? particle_type_textures_us[0x5B][1] : particle_type_textures_us[0x5B][0]; }
         }
         if (fabs_asm(ang) > 1e-5f) {
             quaternion_from_axis_angle_us(&q, hero_us.aim_matrix, ang);

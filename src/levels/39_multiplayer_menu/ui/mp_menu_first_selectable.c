@@ -1,5 +1,6 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/mp_widgets.h"
 
 /* declared by functions of L39_0068A8F8.c, which this file was cut from */
 s32 mp_menu_fix_highlight();
@@ -95,20 +96,11 @@ s32 mp_menu_prev_selectable(MpMenu *menu, s32 start) {
 /* localdecomp:end func_L39_0068B260 */
 
 /* localdecomp:start func_L39_0068B2F8 */
-typedef struct MpMenuWidget MpMenuWidget;
-typedef struct {
-    /* 0x00 */ u8 pad0[0x1C];
-    /* 0x1C */ void (*message)(MpMenuWidget *, s32, s32);
-} MpMenuWidgetVtable;
-struct MpMenuWidget {
-    /* 0x00 */ u8 pad0[4];
-    /* 0x04 */ s32 state;
-    /* 0x08 */ u8 pad8[0x58];
-    /* 0x60 */ MpMenuWidgetVtable *vt;
-};
+
+
 typedef struct {
     /* 0x000 */ u8 pad0[0x110];
-    /* 0x110 */ MpMenuWidget *items[1];
+    /* 0x110 */ struct MpWidget *items[1];
 } L_0068B2F8;
 extern void func_L01_0041BE20(s32);
 
@@ -118,19 +110,19 @@ extern void func_L01_0041BE20(s32);
  */
 s32 mp_menu_select_item(L_0068B2F8 *menu, s32 index, s32 message_arg) {
     s32 old_index = menu->items[96];
-    MpMenuWidget *widget;
+    struct MpWidget *widget;
 
     if (old_index >= 0) {
         widget = menu->items[old_index];
         if (widget->state >= 3) {
-            widget->vt->message(widget, 3, 0);
+            widget->vtable->on_state_change(widget, 3, 0);
         }
     }
     menu->items[96] = index;
     if (index >= 0) {
         widget = menu->items[index];
         if (widget->state >= 3) {
-            widget->vt->message(widget, 4, message_arg);
+            widget->vtable->on_state_change(widget, 4, message_arg);
         } else {
             *(s32 *)&menu->items[96] = -1;
         }

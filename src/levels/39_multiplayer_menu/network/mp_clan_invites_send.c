@@ -80,7 +80,7 @@ s32 mp_clan_invites_send(struct MpClanInvitesSendScreen *screen, s32 accountId)
         inviteCount = screen->invite_count;
         duplicate = 0;
         for (j = 0; j < inviteCount; j++) {
-            duplicate |= ((s32 *)((u8 *)screen + 0x2B4))[j] == accountId;
+            duplicate |= ((s32 *)(screen->unk_2B4))[j] == accountId;
         }
         if (duplicate) {
             return 1;

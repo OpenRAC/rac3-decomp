@@ -16,7 +16,7 @@ s32 disc_read_start_mp(s32 buffer, s32 lba, s32 sectors)
     if (state->unk_04 == 0 && sectors != 0) {
         state->unk_18 = 0;
         state->unk_1C = 0;
-        if (sound_disc_read(lba, sectors, buffer, (u8 *)state + 0x40)) {
+        if (sound_disc_read(lba, sectors, buffer, state->unk_40)) {
             state->buffer = buffer;
             state->unk_04 = 1;
             state->second = lba;

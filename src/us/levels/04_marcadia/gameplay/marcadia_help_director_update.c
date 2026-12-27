@@ -10,6 +10,7 @@
 #include "structs/gameplay_types.h"
 #include "structs/stream.h"
 #include "structs/globals_gameplay.h"
+#include "structs/shared_gameplay_records.h"
 
 /* localdecomp:start func_L04_00317198 */
 
@@ -77,7 +78,7 @@ void marcadia_help_director_update_us(struct Moby *a0) {
             }
         }
         if (hero_camera_allowed() == 0) {
-            if ((*(s32 (**)(void))((u8 *)class_vtable_get_kind0(0x19E1, 0x6C) + 0x4C))()) {
+            if (((s32 (*)(void)) ((struct OrderActorVtable *) class_vtable_get_kind0(0x19E1, 0x6C))->unk_4C)()) {
                 if (usage_records_us.counter == 0 || (u32)(play_time_ticks_us - usage_records_us.unk_1C0) > 0x11940) {
                     if (help_slots_us.s[0xCD6].unk_00 == 0) {
                         a = 0xCD6;

@@ -41,6 +41,7 @@ s32 ber_node_read_header(BerNodeHeader *node, u8 *data, unsigned long len) {
             }
             tag_byte = data[i++];
             tag |= tag_byte & 0x7F;
+            /* BUG: the test is the wrong way round. In BER bit 7 means that another byte follows. */
             if (tag_byte & 0x80) {
                 break;
             }

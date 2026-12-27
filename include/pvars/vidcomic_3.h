@@ -44,10 +44,11 @@ struct VidcomicGunshipStrafeVars {
     /* 0x178 */ f32 speed;
 };
 
-/* Used by vidcomic_bolt_spawn. */
+/* Used by vidcomic_bolt_spawn and vidcomic_launcher_update. */
 struct VidcomicBoltVars {
     /* 0x00 */ s32 unk_00;
-    /* 0x04 */ u8 unk_04[0xc];
+    /* 0x04 */ u8 unk_04[8];
+    /* 0x0C */ f32 speed;
     /* 0x10 */ s32 unk_10;
     /* 0x14 */ s32 unk_14;
 };

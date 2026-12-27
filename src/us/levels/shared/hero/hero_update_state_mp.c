@@ -302,7 +302,7 @@ void hero_update_state_mp_us(void *arg) {
         o->move_yaw = o->move_yaw2;
         o->target_speed = 0.09166667f;
         hero_steer_velocity_mp_us(o, 0.0069444445f);
-        hero_apply_gravity_mp(o, &o->velocity, &o->unk_160, 0.005f);
+        hero_apply_gravity_mp(o, &o->velocity, &o->vertical_velocity, 0.005f);
         break;
     case 6: case 0x2C: {
         f32 fa;
@@ -509,7 +509,7 @@ void hero_update_state_mp_us(void *arg) {
             hit = 1;
         }
         if (hit == 0) {
-            if (o->heading_locked != 0 || o->unk_1064 != 0) {
+            if (o->heading_locked != 0 || o->melee_target != 0) {
                 flag = 0;
                 if (o->gravity_mode != 0) {
                     f20 = hero_local_heading_mp(o, &o->attack_dir, 0);
@@ -562,7 +562,7 @@ void hero_update_state_mp_us(void *arg) {
         hero_approach_speed_mp(o, 0.010277778f, 0.007777778f);
         hero_set_velocity_mp(o, 99999.0f);
         if (o->air_frames != 0) {
-            hero_apply_gravity_mp(o, &o->velocity, &o->unk_160, 0.0069444445f);
+            hero_apply_gravity_mp(o, &o->velocity, &o->vertical_velocity, 0.0069444445f);
         } else {
             hero_apply_gravity_mp(o, &o->velocity, &o->velocity, 0.015000001f);
         }

@@ -7,6 +7,7 @@
 #include "names/variants/levels/shared/gameplay/sharpshooter_bolt_update.h"
 #include "pvars/shared_gameplay.h"
 #include "structs/moby.h"
+#include "structs/particle.h"
 
 
 #include "vu0.h"
@@ -40,7 +41,7 @@ extern void moby_set_triggered(void *, int);
 extern void moby_remove(void *);
 extern int rand_below(int);
 extern float rand_range(float, float);
-extern u8 *particle_spawn_ripple(void *, void *, int, float, float);
+extern struct Particle *particle_spawn_ripple(void *, void *, int, float, float);
 extern void draw_callback_add(void *, void *);
 
 /* Update for the Sharpshooter's bolt. The head flies out for a while, then the tail catches up,
@@ -57,7 +58,7 @@ void sharpshooter_bolt_update(struct Moby *bolt) {
     struct CollResult *g;
     vu0_v4 *point;
     vu0_v4 *dst;
-    u8 *particle;
+    struct Particle *particle;
     float damage;
     pvars->age += 1.0f;
     if (pvars->age > 2.0f) trace_from = pvars->pos;
@@ -119,7 +120,7 @@ impact:
     if (!rand_below(sharpshooter_bolt_ripple_chance)) {
         float f = rand_range(sharpshooter_bolt_ripple_size_min, sharpshooter_bolt_ripple_size_max);
         particle = particle_spawn_ripple(&pvars->pos, 0, sharpshooter_bolt_ripple_color, f, sharpshooter_bolt_ripple_growth * 210000.0f);
-        if (particle) particle[1] = 0;
+        if (particle) particle->shape = 0;
     }
     draw_callback_add(sharpshooter_bolt_draw, bolt);
     return;

@@ -259,7 +259,7 @@ extern void tfrag_lights_apply(void *);
 extern void patch_tfrag_gifs(void);
 extern void tie_proc(void);
 extern void patch_tie_gifs(void);
-extern void moby_lights_apply(void *);
+extern void shrub_lights_apply(void *);
 extern void shrub_patch_packet_textures(void);
 extern void patch_moby_gifs(void);
 extern void fog_apply(s32);
@@ -435,7 +435,7 @@ void draw_frame(s32 view) {
     }
     packet_wait_flags(8);
     if (draw_layer_flags & 8) {
-        moby_lights_apply(shrub_visible_list);
+        shrub_lights_apply(shrub_visible_list);
         shrub_patch_packet_textures();
     }
     packet_wait_flags(0x10);

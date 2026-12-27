@@ -139,9 +139,9 @@ extern void walker_set_params(void *, f32, f32, f32, f32);
 /* Sets up the first player: health, walker settings, spawns the attached moby of class 0x1B5C,
    copies the bomb size and limit, and goes to state 1. Returns 0. */
 s32 bomb_game_player1_init(struct Moby *moby_ptr) {
-    BombGamePlayer1Moby *moby = (BombGamePlayer1Moby *)moby_ptr;
+    struct Moby *moby = (struct Moby *)moby_ptr;
     BombGamePlayer1InitBombGamePlayer1Vars *pvars = moby_ptr->pvar;
-    BombGamePlayer1Moby *part;
+    struct Moby *part;
     pvars->unk_70 = 0.5f;
     pvars->unk_74 = 0.1f;
     pvars->unk_78 = 0.5f;
@@ -158,23 +158,23 @@ s32 bomb_game_player1_init(struct Moby *moby_ptr) {
     pvars->unk_58 = 0x14;
     pvars->unk_5A = 0xE;
     moby_follow_parent(pvars->unk_8DC = moby_spawn(0x1B5C, 0x80), moby);
-    moby->scale = ((struct BombGamePlayer1Record *)moby->pclass)->unk_24 * bomb_game_player1_scale;
+    moby->scale = moby->pclass->scale * bomb_game_player1_scale;
     pvars->unk_8F0 = 0x4096006B;
     pvars->unk_8F4 = 0x450030;
     pvars->unk_8E4 = 2.0f;
     pvars->unk_8E8 = 2.0f;
     part = pvars->unk_8DC;
-    part->scale = ((struct BombGamePlayer1Record *)part->pclass)->unk_24 * 0.300000012f * bomb_game_player1_scale;
+    part->scale = part->pclass->scale * 0.300000012f * bomb_game_player1_scale;
     moby->mode_flags &= 0xFFBE;
-    moby->mode_flags |= ((struct BombGamePlayer1Record *)moby->pclass)->unk_44 & 0x1000;
-    moby->collision = ((struct BombGamePlayer1Record *)moby->pclass)->collision;
+    moby->mode_flags |= moby->pclass->mode_flags & 0x1000;
+    moby->collision = moby->pclass->collision;
     pvars->unk_8DC->mode_flags &= 0xFFBE;
     pvars->unk_8DC->mode_flags |= ((struct BombGamePlayer1Record *)pvars->unk_8DC->pclass)->unk_44 & 0x1000;
     pvars->unk_8DC->collision = ((struct BombGamePlayer1Record *)pvars->unk_8DC->pclass)->collision;
     pvars->unk_90C = bomb_game_bomb_limit;
     pvars->unk_930 = bomb_game_blast_size;
     walker_set_params(moby, bomb_game_walk_speed, bomb_game_walk_speed, 0.50265485f, 0.50265485f);
-    pvars->unk_940 = moby->position;
+    pvars->unk_940 = *(vu0_q *)&moby->position;
     moby_set_state(moby, 1, -1);
     return 0;
 }

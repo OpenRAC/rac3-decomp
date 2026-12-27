@@ -16,17 +16,20 @@ A moby is any object that is not scenery. Each one is a `struct Moby` of 0x100 b
 `Moby.state` also says whether a slot is used: 0xFF is the end of the array, 0xFE is a free slot and 0xFD a placed moby
 that was removed. So a value of 0x80 or more means "not there".
 
-`moby_update_all` takes the mobys that are near enough (`moby_update_list_build`), and mode flags of the moby can leave
-out each step:
+`moby_update_all` takes the mobys that are in view, nearer to the camera than `update_dist`, or have 0xFF there
+(`moby_update_list_build`), and mode flags of the moby can leave out each step:
 
 | Bit of `mode_flags` | Meaning |
 |---|---|
-| 0x01 | hidden |
+| 0x01, 0x80 | not drawn |
 | 0x02 | no call of the update function |
 | 0x04 | no new bounds |
+| 0x10 | has a glow colour |
 | 0x20 | its pvars start with pointers to the shared blocks ([pvars.md](pvars.md)) |
-| 0x40 | no animation |
+| 0x40 | no animation and no looped sound |
 | 0x100 | drawn with its matrix as it is, not from its angles |
+| 0x400 | has a shadow |
+| 0x1000 | in the list of mobys that weapons can aim at |
 
 ## Classes
 
@@ -52,6 +55,35 @@ On top of the animation, **joint layers** turn single joints: a head that looks 
 target. `joint_layer_drive` springs a layer to the target angles that the owner sets each frame. **Animation layers** play
 a second sequence on some joints, for example the hero's arms while he runs.
 
+A keyframe that is unpacked (`struct MobyKeyframe`) has one rotation per joint, and then a list of joints that are scaled
+and a list of joints that are moved. A packed one is a stream of bits.
+
+## Distances
+
+Four distances of a moby work from the camera, in world units:
+
+| Field | Up to there |
+|---|---|
+| `update_dist` | it is updated, even when it is out of view |
+| `lod_dist` | the full model is drawn. Behind it comes the simple one, if the class has one |
+| `metal_dist` | its metal parts shine, weaker over the last 16 units |
+| `shadow_range` | it has a shadow |
+
+`draw_dist` is where the moby itself ends.
+
+## Shadow
+
+A class can have simple shapes, spheres and the like on its joints, only for the shadow (`shadow_qw`).
+`build_moby_shadow_shapes` places them with the pose of the moby, and `draw_shadows` throws them on the ground:
+
+- `moby_ground_probe` finds the ground and stores it in `ground_offset`, and `shadow_depth` is how far above and below that
+  ground the shadow falls. A depth of 0 means no shadow.
+- `shadow_dir` picks a light direction of the level. With 0xFF the shadow falls straight along the moby's own z axis, which
+  mobys need where gravity is not down.
+- `shadow_hide` leaves out one of the first eight shapes for each bit.
+
+This was read in the code and tried on Ratchet in the running PAL game.
+
 ## Damage
 
 Damage goes through a queue, so the order in which mobys run does not matter much:
@@ -67,6 +99,8 @@ Breakable objects do less: any hit makes them throw their parts (`moby_break_apa
 
 ## Near things
 
+- The moby grid has 64 by 64 cells of 16 units. `update_moby_grids` keeps in `grid_bounds` which cells a moby is in, so a
+  search looks only at the cells around it.
 - `hero_enemy_roster_swap`: enemies sign up each frame, and the list of the frame before is what aim assist and helpers
   search.
 - `moby_find_by_uid`, `moby_find_class`: search the array. Placed mobys have a number of their own in the level (`uid`).

@@ -16,17 +16,7 @@ extern s32 isceSifSendCmd(s32, s32, s32, s32, s32, s32);
 s32 sif_rpc_get_fpacket(FsCallSemaWaitView *p);
 s32 sif_rpc_get_fpacket_by_index(SceReadView *p, s32 i);
 s32 isceSifSendCmd(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
-typedef struct {
-    /* 0x00 */ u8 pad[0x28];
-    /* 0x28 */ SifRpcQueue *unk_28;
-} S_1224D0;
 extern s32 sif_rpc_get_fpacket(FsCallSemaWaitView *);
-typedef struct {
-    void *src;
-    u32 dest;
-    s32 size;
-    s32 attr;
-} M_124138;
 extern void run_callbacks(s32, s32);
 extern u32 sif_get_reg_syscall(s32);
 

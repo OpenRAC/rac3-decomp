@@ -10,6 +10,7 @@
 #include "structs/globals_weapons.h"
 #include "structs/weapon.h"
 #include "structs/audio_types.h"
+#include "structs/enemy.h"
 
 /*
  * NTSC-U version of `lava_stream_update`: 60 Hz values (no (n * 5 + 2) / 6 rescale of the two
@@ -40,7 +41,7 @@ extern f32 challenge_mode_bolt_scale_by_level_us[];
 extern s32 random_next_us(void);
 extern s32 func_00382498(s32, s32);
 extern f32 rand_range_us(f32, f32);
-extern u8 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern s32 moby_is_class_500_to_540_us(void *);
 extern s32 coll_line_us(void *, void *, s32, void *, s32);
 extern s32 ball_damage_us(void *, s32, void *, void *, f32);
@@ -118,7 +119,7 @@ void lava_stream_update_us(struct Moby *self) {
     vu0_v4 v30;
     vu0_v4 m40[4];
     struct Moby *t;
-    u8 *st;
+    struct DamageRecord *st;
     struct LavaStreamRecord *m;
     s32 n;
     s32 k;
@@ -167,7 +168,7 @@ void lava_stream_update_us(struct Moby *self) {
                 if (t != 0 && t != hero_us.body_moby && ((t->mode_flags & 0x1000) != 0 || (((u8 *)t->pclass))[0x46] == 5)) {
                     st = moby_damage_record_us(t);
                     if (st != 0 && *(f32 *)st <= row_00304C48(0x11)->damage && row_00304C48(0x11)->level >= 4 && moby_is_class_500_to_540_us(coll_result_us.moby) == 0) {
-                        if (st[0xE] == 3) {
+                        if (st->life_state == 3) {
                             LavaDamageRecord hit;
                             damage_info_fill_unpushed(&hit, coll_result_us.moby, 0x10010000, row_00304C48(0x11)->damage);
                             hit.unk_18 = 9;
@@ -202,10 +203,11 @@ void lava_stream_update_us(struct Moby *self) {
                         LavaDamageRecord hit;
                         vec_sub_ba(&dir, &coll_result_us.moby->position, &self->position);
                         vec_set_length_us(&dir, &dir, 1.0f);
+                        /* BUG: hit has no value yet. No effect, its first vector is written below. */
                         vec_set_length_us(&hit, &hit, 1.0f);
                         hitdesc_00304C48(&hit, self, &dir, row_00304C48(0x11)->damage);
                         hit.unk_00 = *(vu0_q *)&dir;
-                        ((f32 *)&hit.unk_00)[3] = 5627.925f;
+                        ((vu0_v4 *) &hit.unk_00)->w = 5627.925f;
                         hit.unk_20 = 1;
                         hit.unk_18 = 9;
                         hit.unk_19 = 1;
@@ -235,10 +237,11 @@ void lava_stream_update_us(struct Moby *self) {
                             if (ball_touched_mobys_us[k] != (u8 *)hero_us.body_moby) {
                                 vec_sub_ab(&dir, ball_touched_mobys_us[k] + 0x10, &self->position);
                                 vec_set_length_us(&dir, &dir, 1.0f);
+                                /* BUG: hit has no value yet. No effect, its first vector is written below. */
                                 vec_set_length_us(&hit, &hit, 1.0f);
                                 hitdesc_00304C48(&hit, self, &dir, row_00304C48(0x11)->damage_more[0]);
                                 hit.unk_00 = *(vu0_q *)&dir;
-                                ((f32 *)&hit.unk_00)[3] = 5627.925f;
+                                ((vu0_v4 *) &hit.unk_00)->w = 5627.925f;
                                 hit.unk_20 = 1;
                                 hit.unk_18 = 9;
                                 hit.unk_19 = 1;

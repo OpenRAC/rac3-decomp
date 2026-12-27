@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packets.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/movie/movie_build_frame_upload.h"
 
@@ -47,11 +48,11 @@ void movie_build_frame_upload(unsigned long *packet, s32 pixels, s32 list_index,
     {
     s32 slot_offset = list_index << 2;
     u32 *list_slot;
-    ((u32 *)packet)[0] = 0x20000000;
+    ((struct DmaPacketStart *) packet)->tag = 0x20000000;
     list_slot = (u32 *)((u8 *)movie_display_list_buffers + slot_offset);
-    ((u32 *)packet)[1] = *list_slot;
-    ((u32 *)packet)[2] = 0;
-    ((u32 *)packet)[3] = 0;
+    ((struct DmaPacketStart *) packet)->address = *list_slot;
+    ((struct DmaPacketStart *) packet)->vif_code_0 = 0;
+    ((struct DmaPacketStart *) packet)->vif_code_1 = 0;
     frame_dma_chain_build((*list_slot & 0xFFFFFFF) | 0x20000000, 1);
     }
 }

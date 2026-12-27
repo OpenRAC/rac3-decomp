@@ -2,8 +2,10 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/particle.h"
+#include "structs/enemy.h"
 
-extern u8 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 #include "vu0.h"
 extern void vec_scale_us(void *, void *, f32);
 extern s32 coll_line_us(void *, void *, s32, void *, s32);
@@ -52,9 +54,9 @@ extern void draw_callback_add(void *, void *);
 extern f32 rand_range_mp_us(f32, f32);
 extern s32 rand_below_mp_us(s32);
 extern f32 rand_range_signed_mp_us(f32, f32);
-extern u8 *particle_spawn_sparkle(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 roll_kind,
+extern struct Particle *particle_spawn_sparkle(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 roll_kind,
                              s32 spin, void *velocity, f32 unk, s32 delay);
-extern u8 *particle_spawn_homing_spark(void *, s32, f32, f32, s32, s32, s32, f32 *, s32);
+extern struct Particle *particle_spawn_homing_spark(void *, s32, f32, f32, s32, s32, s32, f32 *, s32);
 extern V_00526340 D_L39_003B5840_00525E98[][12];
 extern V_00526340 D_L39_003B5E40_00525E98[][12];
 extern V_00526340 morph_beam_rings_mp_us[][12][20];
@@ -63,10 +65,6 @@ __asm__(".extern D_L39_00242AB0, 16");
 extern u8 zero_vector_mp_us[] __attribute__((section(".sdata")));
 extern u8 *particle_type_97_textures_mp_us __attribute__((section(".data")));
 
-typedef struct {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10;
-} MorphBeamUpdateData;
 
 /* Copies one quadword from src to dst. */
 static __inline__ void qcopy_00526340(void *d, void *s) { *(vu0_q *)d = *(vu0_q *)s; }
@@ -98,8 +96,8 @@ void morph_beam_update_us(void *obj) {
     MorphBeamVars *t;
     struct Hero *g;
     struct Moby *hit = 0;
-    MorphBeamUpdateData *r = 0;
-    u8 *p = 0;
+    struct DamageRecord *r = 0;
+    struct Particle *p = 0;
     s32 idx;
     s32 n;
     s32 i;
@@ -130,7 +128,7 @@ void morph_beam_update_us(void *obj) {
     t->angle = angle_wrap(t->angle + 0.20071286f);
     vec_set_length_us(&v0, &self->matrix[1], -t->unk_30);
     if (t->target != 0 && (r = moby_damage_record_us(t->target)) != 0) {
-        vec_scale_us(&v40, &t->target->matrix[2], r->unk_10);
+        vec_scale_us(&v40, &t->target->matrix[2], r->aim_height);
         vec_add_ab(&v30, &t->target->position, &v40);
     } else {
         dir_from_angles_us(&v30, 12.0f, t->unk_48, t->unk_4C);
@@ -236,24 +234,24 @@ void morph_beam_update_us(void *obj) {
         qcopy_00526340(&v250, &D_L39_003B5840_00525E98[idx][11]);
         p = particle_spawn_sparkle((u8 *)&v250, 0x1E, a * 0.1f, a, 0x7F10107F, 0, s, zero_vector_mp_us, 0.003f, 1);
         if (p != 0) {
-            p[2] = particle_type_97_textures_mp_us[7];
+            p->texture = particle_type_97_textures_mp_us[7];
         }
         s = -s;
         p = particle_spawn_sparkle((u8 *)&v250, 0x1E, a * 0.07f, a * 0.7f, 0x7F7F7F7F, 1, s, zero_vector_mp_us, 0.003f, 1);
         if (p != 0) {
-            p[2] = particle_type_97_textures_mp_us[7];
+            p->texture = particle_type_97_textures_mp_us[7];
         }
     }
     if (rand_below_mp_us(cnt) == 0) {
         qcopy_00526340(&v250, &D_L39_003B5E40_00525E98[idx][11]);
         p = particle_spawn_sparkle((u8 *)&v250, 0x1E, a * 0.1f, a, 0x7F104FFF, 0, s, zero_vector_mp_us, 0.003f, 1);
         if (p != 0) {
-            p[2] = particle_type_97_textures_mp_us[7];
+            p->texture = particle_type_97_textures_mp_us[7];
         }
         s = -s;
         p = particle_spawn_sparkle((u8 *)&v250, 0x1E, a * 0.07f, a * 0.7f, 0x7F7F7F7F, 1, s, zero_vector_mp_us, 0.003f, 1);
         if (p != 0) {
-            p[2] = particle_type_97_textures_mp_us[7];
+            p->texture = particle_type_97_textures_mp_us[7];
         }
     }
     vec_sub_ab(&v260, &morph_beam_points_mp_us[idx].unk_10, &morph_beam_points_mp_us[idx].pos);
@@ -274,11 +272,11 @@ void morph_beam_update_us(void *obj) {
         }
         p = particle_spawn_homing_spark(&v250, num, a * 0.1f, a, col, 0, s, (f32 *)&u.tr.axis, (s32)t->target);
         if (p != 0) {
-            p[2] = particle_type_97_textures_mp_us[6];
+            p->texture = particle_type_97_textures_mp_us[6];
         }
         p = particle_spawn_homing_spark(&v250, num, a * 0.07f, a * 0.7f, 0x7F7F7F7F, 1, -s, (f32 *)&u.tr.axis, (s32)t->target);
         if (p != 0) {
-            p[2] = particle_type_97_textures_mp_us[6];
+            p->texture = particle_type_97_textures_mp_us[6];
         }
     }
 }

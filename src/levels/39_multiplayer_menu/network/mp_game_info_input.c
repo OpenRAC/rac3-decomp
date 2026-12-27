@@ -8,43 +8,19 @@
 #include "structs/globals_network.h"
 #include "structs/globals_ui.h"
 #include "structs/network_types.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006A3AB0 */
-typedef struct GameInfoWidget GameInfoWidget;
-typedef struct GameInfoWidgetMethods {
-    u8 pad0[0x20];
-    void (*changeState)(GameInfoWidget *, s32, s32);
-    void (*setText)(GameInfoWidget *, void *);
-    u8 pad28[0x18];
-    void (*setFont)(GameInfoWidget *, s32);
-    u8 pad44[0x34];
-    s32 (*choiceCount)(GameInfoWidget *);
-    u8 pad7C[4];
-    void (*listAction)(GameInfoWidget *, s32);
-    void (*setListMode)(GameInfoWidget *, s32);
-    void (*setSelection)(GameInfoWidget *, s32);
-    s32 (*getSelection)(GameInfoWidget *);
-    u8 pad90[0xC];
-    s32 (*getRowPosition)(GameInfoWidget *, f32 *, f32 *);
-    void (*getRowSize)(GameInfoWidget *, f32 *, f32 *);
-    u8 padA4[4];
-    void (*setNumber)(GameInfoWidget *, s32);
-    s32 (*getNumber)(GameInfoWidget *);
-} GameInfoWidgetMethods;
-struct GameInfoWidget {
-    /* 0x00 */ u8 pad[0x60];
-    /* 0x60 */ GameInfoWidgetMethods *methods;
-};
 typedef struct GameInfoValidData {
     /* 0x00 */ u8 pad[0x30];
     /* 0x30 */ s32 valid;
 } GameInfoValidData;
 typedef struct GameInfoScreen {
     u8 pad0[0x110];
-    GameInfoWidget *items[21];
-    GameInfoWidget *roster;
-    GameInfoWidget *localPlayers;
-    GameInfoWidget *item23;
+    struct MpWidget *items[21];
+    struct MpWidget *roster;
+    struct MpWidget *localPlayers;
+    struct MpWidget *item23;
     u8 pad170[0x290 - 0x170];
     s32 focus;
     u8 pad294[0x2A8 - 0x294];
@@ -177,11 +153,11 @@ s32 mp_game_info_input(GameInfoScreen *screen, s32 event) {
         sound_update_mp();
         focus = screen->focus;
         if (focus == 0x14 && screen->playerCount != 0) {
-            screen->roster->methods->listAction(screen->roster, 1);
-            screen->roster->methods->changeState(screen->roster, 3, 0);
+            screen->roster->vtable->set_active(screen->roster, 1);
+            screen->roster->vtable->notify_state(screen->roster, 3, 0);
             mp_menu_select_item(screen, 0x15, 0);
-            screen->roster->methods->setListMode(screen->roster, 1);
-            screen->roster->methods->setSelection(screen->roster, 0);
+            screen->roster->vtable->set_always_active(screen->roster, 1);
+            screen->roster->vtable->set_cursor(screen->roster, 0);
             return 1;
         }
         if (focus == 0x17) {
@@ -192,11 +168,11 @@ s32 mp_game_info_input(GameInfoScreen *screen, s32 event) {
             s32 otherClan;
             struct MpMenuManager *manager;
 
-            screen->item23->methods->setText(screen->item23, text_get(0x1184));
-            screen->item23->methods->setFont(screen->item23, 1);
+            screen->item23->vtable->set_name(screen->item23, text_get(0x1184));
+            screen->item23->vtable->set_font_mode(screen->item23, 1);
             if (~screen->channelId == 0 || isPlayer_006A3AB0(channels, screen->channelId)) {
             otherClan = 0;
-            localPlayers = screen->localPlayers->methods->getNumber(screen->localPlayers);
+            localPlayers = screen->localPlayers->vtable->get_value(screen->localPlayers);
             prompt[0] = 0;
             password[0] = 0;
             if (screen->listing != 0) {
@@ -228,18 +204,18 @@ s32 mp_game_info_input(GameInfoScreen *screen, s32 event) {
                 manager = mp_menu_manager_sda;
                 mp_menu_message_box(manager, text_get(0x1FCF), mp_game_info_message_empty_line, 4, 0, 0.6f);
             }
-            screen->item23->methods->setText(screen->item23, text_get(0xF8C));
-            screen->item23->methods->setFont(screen->item23, 0);
+            screen->item23->vtable->set_name(screen->item23, text_get(0xF8C));
+            screen->item23->vtable->set_font_mode(screen->item23, 0);
             }
             } else {
                 manager = mp_menu_manager_sda;
                 mp_menu_message_box(manager, text_get(0x1326), mp_game_info_message_empty_line, 4, 0, 0.6f);
-                screen->item23->methods->setText(screen->item23, text_get(0xF8C));
-                screen->item23->methods->setFont(screen->item23, 0);
+                screen->item23->vtable->set_name(screen->item23, text_get(0xF8C));
+                screen->item23->vtable->set_font_mode(screen->item23, 0);
             }
             return 1;
         } else if (focus == 0x15) {
-            u32 selection = screen->roster->methods->getSelection(screen->roster);
+            u32 selection = screen->roster->vtable->get_cursor(screen->roster);
             if (selection < 8 && mp_menu_manager_sda->screens[27] != 0) {
                 mp_player_details_select(mp_menu_manager_sda->screens[27], screen->accounts[selection], 0);
                 mp_menu_manager->goto_id = 0x1B;
@@ -253,8 +229,8 @@ s32 mp_game_info_input(GameInfoScreen *screen, s32 event) {
         }
     }
     if (event == 5 && screen->focus == 0x15) {
-        screen->roster->methods->listAction(screen->roster, 0);
-        screen->roster->methods->changeState(screen->roster, 2, 0);
+        screen->roster->vtable->set_active(screen->roster, 0);
+        screen->roster->vtable->notify_state(screen->roster, 2, 0);
         mp_menu_select_item(screen, 0x14, 0);
         return 1;
     }
@@ -263,14 +239,14 @@ s32 mp_game_info_input(GameInfoScreen *screen, s32 event) {
         s32 playerIndex;
         s32 last;
 
-        screen->roster->methods->getRowPosition(screen->roster, &value[0], &value[1]);
-        screen->items[screen->focus]->methods->getRowSize(screen->items[screen->focus], &value[2], &value[3]);
+        screen->roster->vtable->set_text_position(screen->roster, &value[0], &value[1]);
+        screen->items[screen->focus]->vtable->set_text_style(screen->items[screen->focus], &value[2], &value[3]);
         mp_menu_highlight_set(screen, 0, 3, 3, value[0] + value[2] * 0.5f, value[1], value[2] * 1.228f, value[3], 0.004f, 1.225f);
-        playerIndex = screen->items[screen->focus]->methods->getSelection(screen->items[screen->focus]);
-        last = screen->items[screen->focus]->methods->choiceCount(screen->items[screen->focus]) - 1;
+        playerIndex = screen->items[screen->focus]->vtable->get_cursor(screen->items[screen->focus]);
+        last = screen->items[screen->focus]->vtable->get_count(screen->items[screen->focus]) - 1;
         if (playerIndex == 0) {
             arrows = last ? 2 : 0;
-        } else if (playerIndex == screen->items[screen->focus]->methods->choiceCount(screen->items[screen->focus]) - 1) {
+        } else if (playerIndex == screen->items[screen->focus]->vtable->get_count(screen->items[screen->focus]) - 1) {
             arrows = 1;
         }
         mp_menu_highlight_move(screen, arrows, 3, 3, value[0] + value[2] * 0.5f + 0.033f, value[1]);
@@ -288,8 +264,8 @@ s32 mp_game_info_input(GameInfoScreen *screen, s32 event) {
         mp_menu_highlight_set(screen, 0, 3, 3, value[0], value[1], value[2], value[3], 0.1f, 0.1f);
         mp_menu_highlight_move(screen, 0, 1, 3, value[0] + 0.033f, value[1]);
     }
-    if (screen->localPlayers->methods->getNumber(screen->localPlayers) == 2 && mp_active_player_count() == 1) {
-        screen->localPlayers->methods->setNumber(screen->localPlayers, 1);
+    if (screen->localPlayers->vtable->get_value(screen->localPlayers) == 2 && mp_active_player_count() == 1) {
+        screen->localPlayers->vtable->set_value(screen->localPlayers, 1);
     }
     mp_game_info_update_focus(screen);
     return 0;

@@ -3,6 +3,7 @@
 #include "names/us/levels/shared.h"
 #include "vu0.h"
 #include "structs/enemies_types.h"
+#include "structs/moby.h"
 
 extern void mat3_from_euler_vu0_us(void *, void *);
 extern void moby_attach_to_joint(void *, void *, s32, s32);
@@ -35,9 +36,12 @@ typedef struct TyhrranoidDeployMoby {
     /* 0x68 */ struct TyhrranoidDeployVars *unk_68;
     /* 0x6C */ char p6c[0x2c];
     /* 0x98 */ s32 collision;
+    /* 0x9C */ u8 unk_9C[0x24];
+    /* 0xC0 */ vu0_v4 unk_C0;
 } TyhrranoidDeployMoby;
 typedef struct TyhrranoidDeployVars {
-    /* 0x000 */ char unk_00[0xF8];
+    /* 0x00 */ u8 unk_00[0xC0];
+    /* 0xC0 */ u8 unk_C0[0x38];
     /* 0x0F8 */ s32 unk_F8;
     /* 0x0FC */ s32 unk_FC;
     /* 0x100 */ s32 unk_100;
@@ -63,21 +67,21 @@ extern s32 D_001DD778_sda; __asm__(".extern D_001DD778_sda, 4");
 /* Initialises a moby at a given position and z rotation: copies class fields and flags from its
  * definition, sets scale and vars, handles an optional child moby, then sets state 0x1B and cuts
  * its animation. */
-void tyhrranoid_three_eyed_deploy_us(TyhrranoidDeployMoby *a0, vu0_v4 *a1, f32 f, s32 a2) {
+void tyhrranoid_three_eyed_deploy_us(struct Moby *a0, vu0_v4 *a1, f32 f, s32 a2) {
     vu0_v4 v;
     TyhrranoidDeployVars *p;
     s32 c;
     qzero(&v);
-    p = a0->unk_68;
+    p = a0->pvar;
     v.z = f;
     ((TyhrranoidDeployTransform *)a0)->unk_10 = *a1;
     ((TyhrranoidDeployTransform *)a0)->angles = v;
-    mat3_from_euler_vu0_us((char *)a0 + 0xC0, &v);
-    a0->unk_34 = (a0->unk_34 & 0xFFBE);
-    a0->unk_34 |= a0->unk_24->unk_44 & 0x1000;
-    a0->collision = a0->unk_24->collision;
+    mat3_from_euler_vu0_us(&a0->matrix[0], &v);
+    a0->mode_flags = (a0->mode_flags & 0xFFBE);
+    a0->mode_flags |= a0->pclass->mode_flags & 0x1000;
+    a0->collision = a0->pclass->collision;
     p->unk_37C = D_001DD790_sda;
-    a0->f2c = a0->unk_24->unk_24 * p->unk_37C;
+    a0->scale = a0->pclass->scale * p->unk_37C;
     if (p->part) {
         moby_attach_to_joint(a0, p->part, 0, 0);
         p->part->unk_34 &= 0xFFBE;
@@ -86,17 +90,17 @@ void tyhrranoid_three_eyed_deploy_us(TyhrranoidDeployMoby *a0, vu0_v4 *a1, f32 f
         p->part->f2c = p->part->unk_24->unk_24 * p->unk_37C;
     }
     p->unk_378 = a2;
-    vec_scale_us((char *)p + 0x110, (char *)a0 + 0xC0, D_001DD788_sda * 0.016666668f);
+    vec_scale_us((char *)p + 0x110, &a0->matrix[0], D_001DD788_sda * 0.016666668f);
     p->unk_120 = D_001DD788_sda * 0.016666668f;
     p->unk_118 = D_001DD78C_sda * 0.016666668f;
     p->unk_148 = -1;
     p->unk_100 = 0;
     p->unk_F8 = 0;
     p->unk_FC = 0;
-    qzero((char *)p + 0xC0);
+    qzero(p->unk_C0);
     c = (s32)(D_001DD7A0_sda * 0.016666668f * 127.0f);
     ((TyhrranoidThreeEyedDeployData *)a0)->unk_23 = c;
-    a0->unk_34 |= 0x2800;
+    a0->mode_flags |= 0x2800;
     if (p->part) {
         ((TyhrranoidDeployVarsPart *)p->part)->unk_23 = c;
         p->part->unk_34 |= 0x2800;

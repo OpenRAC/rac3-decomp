@@ -5,6 +5,7 @@
 #include "structs/globals_network.h"
 #include "structs/globals_vehicles.h"
 #include "structs/vehicles_types.h"
+#include "structs/moby.h"
 
 extern s32 mp_vehicle_count_us;
 extern struct MpVehicles mp_vehicles_us[];
@@ -110,7 +111,7 @@ void vehicle_update_all_us(void) {
     s32 t;
     VehicleUpdateRecord *e;
     VehicleUpdateRider *pl;
-    VehicleUpdateMoby *o;
+    struct Moby *o;
     u8 b;
     s32 v;
 
@@ -201,7 +202,7 @@ void vehicle_update_all_us(void) {
                 }
             }
             o = e->o2D0;
-            if (o->unk_BC == 7) {
+            if (o->class_byte == 7) {
                 o->collision = 0;
                 e->o2D0->mode_flags |= 0x41;
                 timer_tick_us(&e->unk_2F0);
@@ -229,18 +230,18 @@ void vehicle_update_all_us(void) {
                         e->o2D0->unk_BC = 0;
                     }
                 }
-            } else if (o->unk_BC == 8) {
+            } else if (o->class_byte == 8) {
                 o->collision = 0;
                 e->o2D0->mode_flags |= 0x41;
-            } else if (o->unk_BC != 10) {
+            } else if (o->class_byte != 10) {
                 vehicle_update_damage_us(e);
                 vehicle_update_motion(e, t);
                 vehicle_update_seats_us(e, &flag);
                 if (vehicle_type_callbacks_us[e->unk_2FC].unk_10 != 0) {
                     (vehicle_type_callbacks_us + e->unk_2FC)->unk_10(e->o2D0);
                 }
-            } else if (o->counter > 180) {
-                o->unk_BC = 7;
+            } else if (o->state_time > 180) {
+                o->class_byte = 7;
                 e->unk_2F0 = e->unk_2F4;
                 e->o2D0->counter = 0;
                 if (e->unk_2D8 != 0) {

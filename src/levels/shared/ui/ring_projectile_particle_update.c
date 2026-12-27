@@ -2,6 +2,7 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
 #include "structs/ui_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L03_003B6370 */
 typedef struct {
@@ -129,7 +130,7 @@ void ring_projectile_particle_update(RingProjectileParticleUs *particle, RingPro
 
 extern s32 rand_below(s32);
 extern void vec_random_direction_length(void *, f32, f32);
-extern u8 *particle_spawn_sparkle(void *, s32, f32, f32, s32, s32, s32, void *, f32, s32);
+extern struct Particle *particle_spawn_sparkle(void *, s32, f32, f32, s32, s32, s32, void *, f32, s32);
 
 /* Spawns a burst of count pairs of sparkle particles in two colors, flying out from a point in
    random directions and spinning opposite ways. */
@@ -140,7 +141,7 @@ void ring_projectile_burst(vu0_v4 *center, s32 count, s32 color1, s32 color2) {
     f32 size;
     s32 spin;
     s32 i;
-    u8 *particle;
+    struct Particle *particle;
 
     origin = *center;
     for (i = 0; i < count; i++) {
@@ -149,9 +150,9 @@ void ring_projectile_burst(vu0_v4 *center, s32 count, s32 color1, s32 color2) {
         if (spin == 0) spin--;
         vec_random_direction_length(&velocity, 0.05f, 0.25f);
         particle = particle_spawn_sparkle(origin_ptr, 0x11, size * 0.1f, size, color1, 0, spin, &velocity, 0.0028800003f, 0);
-        if (particle) particle[9] = 0x74;
+        if (particle) particle->draw_range = 0x74;
         particle = particle_spawn_sparkle(origin_ptr, 0x11, size * 0.07f, size * 0.7f, color2, 1, -spin, &velocity, 0.0028800003f, 0);
-        if (particle) particle[9] = 0x74;
+        if (particle) particle->draw_range = 0x74;
     }
 }
 /* localdecomp:end func_L03_003B6740 */

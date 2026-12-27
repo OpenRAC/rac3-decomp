@@ -124,7 +124,7 @@ extern void fps_cam_reset(void *, vu0_v4 *, f32, f32);
  * order; the head's zero stores before f[0x135]; 0x11's 7.0 limit as a local).
  */
 s32 hero_change_state_marcadia(s32 action, s32 animate) {
-    u8 *ratchet_moby;
+    struct Moby *ratchet_moby;
     struct Moby *damage_hurt, *damage_knock, *hit_44, *hit_45, *damage_launch;
     s32 old_state_type;
     u8 wasGliding;
@@ -364,7 +364,7 @@ s32 hero_change_state_marcadia(s32 action, s32 animate) {
             return 0;
         }
         if (!animate) goto finish;
-        old_sequence = ratchet_moby[0x42];
+        old_sequence = ratchet_moby->prev_seq;
         {
             anim_frame = hero.anim_frame; next_sequence = 6;
             if (hero_sequence_passthrough(old_sequence) == 4 && anim_frame > 3.0f && anim_frame < 16.0f) next_sequence = 5;
@@ -375,7 +375,7 @@ s32 hero_change_state_marcadia(s32 action, s32 animate) {
         hero.state_type = 1; hero.camera_request = 0;
         hero.speed = hero_frame_length_xy((char *)&hero.resolved_velocity); (*(vu0_q *)&hero.momentum = *(vu0_q *)&hero.resolved_velocity);
         if (!animate) goto finish;
-        old_sequence_67 = ratchet_moby[0x42]; {
+        old_sequence_67 = ratchet_moby->prev_seq; {
             anim_frame_67 = hero.anim_frame; next_sequence_67 = 6;
             if (hero_sequence_passthrough(old_sequence_67) == 4 && anim_frame_67 > 3.0f && anim_frame_67 < 16.0f) next_sequence_67 = 5;
             hero_anim_set(next_sequence_67, 4, 7.0f);
@@ -722,7 +722,7 @@ s32 hero_change_state_marcadia(s32 action, s32 animate) {
         else if (hero.state == 0x9) {
             anim_frame_index = (s32)hero.anim_frame;
             jump_sequence = 8;
-            if (hero_sequence_passthrough(ratchet_moby[0x42]) == 4) jump_sequence = hero_jump_sequence_by_frame[anim_frame_index];
+            if (hero_sequence_passthrough(ratchet_moby->prev_seq) == 4) jump_sequence = hero_jump_sequence_by_frame[anim_frame_index];
             hero_anim_set(jump_sequence, 0, 4.0f);
         }
         else if (hero.state == 0x45) hero_anim_set(0x16, 5, 4.0f);

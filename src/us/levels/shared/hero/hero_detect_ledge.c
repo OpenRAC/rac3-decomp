@@ -7,6 +7,7 @@
 #include "vu0.h"
 #include "structs/globals_gameplay.h"
 #include "structs/hero_types.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L01_004E4550 */
 /* `hero_ledge_search` with the second hero mode (0x25E4 == 1) */
@@ -25,13 +26,9 @@ extern s32 collision_hit_material_us(void);
 extern s32 coll_sphere_push(void *, s32, void *, f32);
 extern void hero_set_up_component(void *, void *, f32);
 extern f32 hero_frame_angle_from_up(void *);
-extern u8 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern u8 *moby_moving_collision_us(void *);
 
-typedef struct {
-    /* 0x00 */ u8 pad_00[0x1E];
-    /* 0x1E */ u16 unk_1E;
-} HeroDetectLedgeDataView;
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0x3C];
@@ -76,7 +73,7 @@ s32 hero_detect_ledge_us(vu0_v4 *pos, void *rot, HeroLedgeGrab *out) {
     s32 r;
     s32 ok;
     void *obj;
-    HeroDetectLedgeDataView *m;
+    struct DamageRecord *m;
     HeroDetectLedgeData *c;
     f32 lo;
     f32 up;

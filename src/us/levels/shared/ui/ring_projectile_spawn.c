@@ -28,7 +28,7 @@ extern void moby_point_position_us(void *, s32, void *);
 extern void vec_set_length_us(void *, void *, f32);
 extern void damage_info_fill_unpushed(void *, void *, s32, f32);
 extern s32 coll_line_us(void *, void *, s32, void *, void *);
-extern u8 *moby_spawn_us(s32, s32);
+extern struct Moby *moby_spawn_us(s32, s32);
 extern void particle_emitter_init(u8 *, s32, s32, f32, s32, void *);
 
 typedef struct {
@@ -44,7 +44,7 @@ u8 *ring_projectile_spawn_us(struct Moby *self, s32 joint, s32 kind, f32 speed) 
     vu0_v4 start, end, delta, point;
     u8 collision[0x30];
     struct RingProjectileVars *owner = self->pvar;
-    RingProjectileSpawnMoby *object;
+    struct Moby *object;
     RingProjectileSpawnVars *state;
 
     moby_point_position_us(owner->moby, joint, &start);
@@ -65,14 +65,14 @@ u8 *ring_projectile_spawn_us(struct Moby *self, s32 joint, s32 kind, f32 speed) 
             }
         }
     }
-    object = (RingProjectileSpawnMoby *)moby_spawn_us(0x1C04, 0x80);
+    object = moby_spawn_us(0x1C04, 0x80);
     if (object) {
         object->update_dist = 0xFF;
         object->in_view = 1;
         object->draw_dist = 0x40;
         object->scale *= D_L03_001DEA4C_003B4310;
-        object->owner = self;
-        state = object->state;
+        object->parent = self;
+        state = object->pvar;
         if (kind == 0 || kind == 3 || kind == 6) {
             object->in_view = 0;
             object->mode_flags |= 1;
@@ -91,7 +91,7 @@ u8 *ring_projectile_spawn_us(struct Moby *self, s32 joint, s32 kind, f32 speed) 
         state->start = start;
         state->end = end;
         state->moby = owner->moby;
-        object->pos = state->start;
+        object->position = state->start;
     }
     if (ring_projectile_emitter_ready_us == 0) {
         ring_projectile_emitter_ready_us = 1;

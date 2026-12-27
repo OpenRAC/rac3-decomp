@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/gs_packets.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/moby/moby_get_joint_matrices.h"
 #include "structs/frontbin_records.h"
@@ -143,7 +144,7 @@ void configure_graphics_setup_dma_chain(void) {
         ((u32 *)moby_shadow_tag_slot)[0] = 0x10000000;
         ((u32 *)moby_shadow_tag_slot)[1] = 0;
         ((u32 *)moby_shadow_tag_slot)[2] = 0;
-        ((u32 *)moby_shadow_tag_slot)[3] = 0;
+        ((struct DmaPacketStart *) moby_shadow_tag_slot)->vif_code_1 = 0;
     } else {
         next_tag = 0x20000000;
         cursor = ((u32 *)front_dma_cursor);

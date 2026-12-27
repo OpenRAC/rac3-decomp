@@ -4,6 +4,7 @@
 #include "names/variants/levels/shared/moby/moby_volume_spray.h"
 #include "structs/moby.h"
 #include "structs/moby_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L01_00449BA8 */
 #include "vu0.h"
@@ -17,7 +18,7 @@ extern s32 rand_int(s32, s32);
 extern s32 rand_below(s32);
 extern f32 rand_range(f32, f32);
 extern void vec3_lerp(void *, void *, void *, f32);
-extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 moby_random_volume_points(void *, s32, void *, void *, f32);
 
 /* Sprays sprite particles from a moby's volumes: one per volume record, or else from up to 8
@@ -30,7 +31,7 @@ void moby_volume_spray(struct Moby *moby, vu0_v4 *drift, void *mask, s32 colour,
     s32 n;
     s32 i;
     f32 r1, r2;
-    u8 *particle;
+    struct Particle *particle;
     SprayVolume *volume;
 
     count = moby_shadow_shapes_build_to(moby, 0);
@@ -65,8 +66,8 @@ void moby_volume_spray(struct Moby *moby, vu0_v4 *drift, void *mask, s32 colour,
                 particle = particle_spawn_sprite(&c, &d, (rand_int(min_life, max_life) * 5 + 2) / 6, colour, rand_below(10), 0x2F, 0, 63000.00390625f, 105000.0f, 0.0f, 1);
             }
             if (particle) {
-                particle[3] = 0x48;
-                particle[2] = particle_type_textures.tex[rand_below(4)];
+                particle->blend = 0x48;
+                particle->texture = particle_type_textures.tex[rand_below(4)];
             }
         }
     } else {
@@ -80,8 +81,8 @@ void moby_volume_spray(struct Moby *moby, vu0_v4 *drift, void *mask, s32 colour,
                 a.z += 0.008f;
                 particle = particle_spawn_sprite(&points[i], &a, (rand_int(min_life, max_life) * 5 + 2) / 6, colour, rand_below(10), 0x2F, 0, 42000.0f, 84000.0f, 0.0f, 1);
                 if (particle) {
-                    particle[3] = 0x48;
-                    particle[2] = particle_type_textures.tex[rand_below(4)];
+                    particle->blend = 0x48;
+                    particle->texture = particle_type_textures.tex[rand_below(4)];
                 }
             }
         }

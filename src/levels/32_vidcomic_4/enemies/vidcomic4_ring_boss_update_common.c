@@ -26,7 +26,7 @@ extern void vidcomic_view_bounds(f32 *, f32 *, f32 *, f32 *, f32);
 extern void vidcomic4_ring_boss_set_camera_weights(void *, s32);
 extern void moby_set_triggered(void *, s32);
 extern void vidcomic4_ring_boss_set_state(void *, s32);
-extern void *damage_queue_get(void *, u32, s32);
+extern struct MobyHit *damage_queue_get(void *, u32, s32);
 extern void moby_hit_flash_start_front(void *, void *);
 extern void vec_set_length(void *, void *, f32);
 extern s32 moby_play_sound(s32, s32, void *);
@@ -45,7 +45,7 @@ void vidcomic4_ring_boss_update_common(struct Moby *moby) {
     u8 **orbiters;
     s32 *p;
     s32 i;
-    struct Moby *hit;
+    struct MobyHit *hit;
     f32 damage;
     struct Hero *h;
 
@@ -97,13 +97,13 @@ void vidcomic4_ring_boss_update_common(struct Moby *moby) {
             hit = damage_queue_get(*q, 0x10000, 0);
             if (hit != 0) {
                 (*q)[0xA8] = 0xFF;
-                damage = hit->scale;
+                damage = hit->damage;
                 if (damage > 0.0f && moby->state != 0x42 &&
                     pvars->unk_74 <= 0) {
                     pvars->unk_74 = vidcomic4_ring_boss_hit_cooldown_frames;
                     pvars->unk_00 -= damage;
                     moby_hit_flash_start_front(moby, &pvars->pulse);
-                    vec_set_length(&knockback, &hit->position, vidcomic4_ring_boss_knockback_speed);
+                    vec_set_length(&knockback, &hit->momentum, vidcomic4_ring_boss_knockback_speed);
                     vec_add_ab(&pvars->velocity, &pvars->velocity, &knockback);
                     if (pvars->unk_00 <= 0.0f) {
                         vidcomic4_ring_boss_set_state(moby, 0x42);

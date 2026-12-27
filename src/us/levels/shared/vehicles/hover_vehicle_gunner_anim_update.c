@@ -42,8 +42,8 @@ void hover_vehicle_gunner_anim_update_us(struct Moby *m) {
     }
     moby_joint_matrix_us(m, 14, joints);
     front_mat3_from_quat_us(v->unk_570, matrix);
-    matrix_multiply_us((u8 *)a + 0xC0, m->matrix, matrix);
-    vec_rotate_by_matrix_us(&point, &hover_vehicle_rider_seat_offset_us, (u8 *)a + 0xC0);
+    matrix_multiply_us(&a->unk_C0, m->matrix, matrix);
+    vec_rotate_by_matrix_us(&point, &hover_vehicle_rider_seat_offset_us, &a->unk_C0);
     vec_add_ab(&a->unk_10, &joints[3], &point);
     active = (a->state == 7 || a->state == 8);
     if (a->state != 6 && a->counter > 20 && v->unk_78E >= 2) {

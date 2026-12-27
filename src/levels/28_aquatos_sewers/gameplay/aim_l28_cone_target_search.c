@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_28.h"
 #include "names/levels/frontbin.h"
@@ -9,15 +10,6 @@
 
 /* localdecomp:start func_L28_0036CF48 */
 #include "vu0.h"
-typedef struct {
-    u8 pad0[0xA];
-    u8 unk_0A;
-    u8 padB[0xE - 0xB];
-    u8 unk_0E;
-    u8 padF;
-    f32 aim_height;
-} S_372D20r;
-
 typedef struct {
     u8 pad0[0x10];
     void *collision;
@@ -38,7 +30,7 @@ extern struct Moby *coll_hit_moby[];
 extern vu0_v4 coll_hit_point_l28[];
 extern void vec_scale(void *, void *, f32);
 extern s32 coll_line(void *, void *, s32, void *, s32);
-extern S_372D20r *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern f32 fast_atan2(f32, f32);
 extern f32 vec_distance_xy(void *, void *);
 extern f32 angle_between(f32, f32);
@@ -66,7 +58,7 @@ struct Moby *aim_l28_cone_target_search(struct Moby *self, vu0_v4 *origin, f32 *
     struct Moby *found;
     struct Moby *moby;
     struct Moby *blocker;
-    S_372D20r *record;
+    struct DamageRecord *record;
     s32 see_through_count;
     s32 i;
     s32 j;
@@ -115,7 +107,7 @@ struct Moby *aim_l28_cone_target_search(struct Moby *self, vu0_v4 *origin, f32 *
         }
         target_pos = moby->position;
         record = moby_damage_record(moby);
-        if (record == 0 || record->unk_0E == 3) {
+        if (record == 0 || record->life_state == 3) {
             continue;
         }
         vec_scale(&v240, &moby->matrix[2], record->aim_height);
@@ -176,7 +168,7 @@ struct Moby *aim_l28_cone_target_search(struct Moby *self, vu0_v4 *origin, f32 *
         if (aim_cone_search_angle * 0.017453292f < angle) {
             record = moby_damage_record(moby);
             if (record != 0) {
-                w = record->unk_0A;
+                w = record->radius;
                 w *= 0.125f;
                 angular_radius = fast_asin(w / distance);
                 if (w < distance) {

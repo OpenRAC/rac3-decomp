@@ -7,10 +7,6 @@
 #include "vu0.h"
 #include "structs/render_types.h"
 
-typedef struct {
-    /* 0x00 */ u8 pad_0[0x70];
-    /* 0x70 */ s32 index;
-} LightBridgeSwitchPvars;
 extern u8 *moby_array_base_marcadia_us;
 extern s32 moby_is_triggered(u8 *);
 

@@ -185,7 +185,7 @@ extern float vec_length(void *);
 extern void vec4_scale(void *, void *, float);
 #include "vu0.h"
 extern void copy_qwords(void *, void *, int);
-extern void moby_lights_apply(void *);
+extern void shrub_lights_apply(void *);
 extern void resolve_lookup_record(void *);
 extern void moby_init(void *, int);
 extern float raycast_down_height_front(void *, int, int, float);
@@ -265,7 +265,7 @@ char *level_data_load(int reload)
         overlay_camera_focus_z_mp = *(float *)&p->unk_0C;
         D_L39_0024BC5C = 1.0f;
     }
-    p = (struct LevelDataLoadRecord5 *)((u8 *)p + 0x20);
+    p = (struct LevelDataLoadRecord5 *)(p->unk_20);
     D_L39_001FC340.unk_40 = *(int *)p;
     D_L39_001FC340.unk_44 = *(int *)&p->unk_04;
     D_L39_001FC340.unk_48 = *(int *)&p->unk_08;
@@ -284,10 +284,10 @@ char *level_data_load(int reload)
             e[16] = p->unk_10;
             e[17] = p->unk_14;
             e[18] = p->unk_18;
-            p = (struct LevelDataLoadRecord5 *)((u8 *)p + 0x20);
+            p = (struct LevelDataLoadRecord5 *)(p->unk_20);
         }
     } else {
-        p = (struct LevelDataLoadRecord5 *)((u8 *)p + 0x20);
+        p = (struct LevelDataLoadRecord5 *)(p->unk_20);
     }
     mp_level_sound_count = *(int *)p;
     fog_apply(0);
@@ -666,7 +666,7 @@ char *level_data_load(int reload)
                 j++;
             }
             *q = 0xFFFF;
-            moby_lights_apply((void *)0x70000000);
+            shrub_lights_apply((void *)0x70000000);
         }
 
         for (c = 0; c < shrub_total; c++) {
@@ -742,13 +742,13 @@ char *level_data_load(int reload)
 
                 e->unk_0C = *(int *)s;
                 s += 4;
-                e->unk_00 = ((float *)s)[0];
-                e->unk_04 = ((float *)s)[1];
-                e->unk_08 = ((float *)s)[2];
+                e->unk_00 = ((vu0_v4 *) s)->x;
+                e->unk_04 = ((vu0_v4 *) s)->y;
+                e->unk_08 = ((vu0_v4 *) s)->z;
                 s += 0xC;
-                e->unk_10 = ((float *)s)[0];
-                e->unk_14 = ((float *)s)[1];
-                e->unk_18 = ((float *)s)[2];
+                e->unk_10 = ((vu0_v4 *) s)->x;
+                e->unk_14 = ((vu0_v4 *) s)->y;
+                e->unk_18 = ((vu0_v4 *) s)->z;
                 s += 0xC;
                 e->heap = *(int *)s;
                 s += 4;
@@ -878,13 +878,13 @@ char *level_data_load(int reload)
                 p += 4;
                 m->update_dist = *(unsigned char *)p;
                 p += 0xC;
-                m->position.x = ((float *)p)[0];
-                m->position.y = ((float *)p)[1];
-                m->position.z = ((float *)p)[2];
+                m->position.x = ((vu0_v4 *) p)->x;
+                m->position.y = ((vu0_v4 *) p)->y;
+                m->position.z = ((vu0_v4 *) p)->z;
                 p += 0xC;
-                m->rotation.x = ((float *)p)[0];
-                m->rotation.y = ((float *)p)[1];
-                m->rotation.z = ((float *)p)[2];
+                m->rotation.x = ((vu0_v4 *) p)->x;
+                m->rotation.y = ((vu0_v4 *) p)->y;
+                m->rotation.z = ((vu0_v4 *) p)->z;
                 p += 0xC;
                 m->group = *(unsigned char *)p;
                 p += 4;

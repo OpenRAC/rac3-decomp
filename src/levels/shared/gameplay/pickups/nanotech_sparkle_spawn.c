@@ -7,6 +7,7 @@
 #include "pvars/shared_gameplay.h"
 #include "structs/moby.h"
 #include "vu0.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L01_00301B10 */
 extern vu0_v4 camera_position;
@@ -84,7 +85,7 @@ __asm__(".extern D_L01_001DC4CC, 4");
 extern void vec_set_length(void *, void *, f32);
 extern s32 timer_tick_short(void *);
 extern s32 colour_lerp(s32, s32, f32);
-extern u8 *particle_spawn_still(void *, s32, s32, s32, s32, s32, s32, s32, f32);
+extern struct Particle *particle_spawn_still(void *, s32, s32, s32, s32, s32, s32, s32, f32);
 
 typedef struct {
     u8 pad[0x57];
@@ -110,7 +111,7 @@ s32 nanotech_collect_glows(struct Moby *moby) {
     f32 age;
     f32 remaining;
     f32 blend;
-    u8 *particle;
+    struct Particle *particle;
 
     pvars = moby->pvar;
     vec_sub_ab(&glow_position, &camera_position, &moby->position);
@@ -150,13 +151,13 @@ s32 nanotech_collect_glows(struct Moby *moby) {
                               (u8)(s32)pvars->spins[i], x, 0, 2, 1, 0,
                               nanotech_glow_sizes[i] * age);
         if (particle != 0) {
-            particle[2] = *particle_type_textures[0xF8 / 4];
+            particle->texture = *particle_type_textures[0xF8 / 4];
         }
         particle = particle_spawn_still(&glow_position, alpha_bits | 0xFFFFFF,
                               (u8)(s32)pvars->spins[i], nanotech_glow_texture_entry, nanotech_glow_core_blend_flag, 2, 1, 0,
                               nanotech_glow_sizes[i] * (age * 0.7f));
         if (particle != 0) {
-            particle[2] = *particle_type_textures[0xF8 / 4];
+            particle->texture = *particle_type_textures[0xF8 / 4];
         }
         vec_add_ab(&glow_position, &glow_position, &step);
     }

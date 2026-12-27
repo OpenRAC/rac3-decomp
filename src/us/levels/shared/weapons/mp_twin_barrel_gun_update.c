@@ -1,6 +1,7 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/enemy.h"
 /*
  * NTSC-U version of `mp_twin_barrel_gun_update` in
  * src/levels/shared/weapons/mp_blast_dome_outer_draw.c: PAL's C with NTSC-U names and 60 Hz values
@@ -39,7 +40,7 @@ extern s32 pulse_color_step_us(void *,void *,s32,f32);
 extern void reticle_marker_add(s32,void *,u32,void *,s32,s32,s32,f32,f32,f32,f32,f32,f32,f32);
 extern f32 vec3_dot_us(void *,void *);
 extern struct Moby *hero_aim_target_mp(void *,void *,void *,f32,f32,f32,f32,f32,s32);
-extern u8 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern s32 hero_camera_option_active_mp_us(void *);
 extern u32 colour_lerp_us(u32,u32,f32);
 extern f32 vec_distance_us(void *,void *);
@@ -98,7 +99,7 @@ void mp_twin_barrel_gun_update_us(struct Moby *o) {
     vu0_v4 previous, aim;
     struct Moby *target;
     struct Moby *other;
-    struct Moby *target_data;
+    struct DamageRecord *target_data;
     struct MpHero *handle;
     s32 colour;
     s32 charged;
@@ -161,10 +162,10 @@ void mp_twin_barrel_gun_update_us(struct Moby *o) {
     }
     if (target) {
         p->target_pos = *(vu0_v4 *)&target->position;
-        target_data = (struct Moby *)moby_damage_record_us(target);
+        target_data = moby_damage_record_us(target);
         cb = c.b; /* FAKEMATCH: decode destination taken before the target_data test (permuter) */
         if (target_data) {
-            vec_scale_us(&c.v, &target->matrix[2], target_data->position.x);
+            vec_scale_us(&c.v, &target->matrix[2], target_data->aim_height);
             vec_add_ab(&p->target_pos, &p->target_pos, &c.v);
         }
         DECODE_TO_005210A0(decoded, &player->key, c, cb);

@@ -42,9 +42,9 @@ void node_turret_aim_us(void *a0, struct NodeTurretAimRecord *a1) {
     s32 i;
 
     m = 0;
-    q.x = ((f32 *)a1->moby)[0] * 0.0009765625f;
-    q.y = ((f32 *)a1->moby)[1] * 0.0009765625f;
-    q.z = ((f32 *)a1->moby)[2] * 0.0009765625f;
+    q.x = ((vu0_v4 *) a1->moby)->x * 0.0009765625f;
+    q.y = ((vu0_v4 *) a1->moby)->y * 0.0009765625f;
+    q.z = ((vu0_v4 *) a1->moby)->z * 0.0009765625f;
     q.w = 0;
     moby_point_position_us(a0, 2, &v.x);
     pos = q;

@@ -59,14 +59,14 @@ static __inline__ s32 get_state_00637CF8(u8 *q) {
 void hero_footsteps_update_mp_us(struct HeroFootstepsRecord *o) {
     s32 id;
 
-    if ((get_state_00637CF8((u8 *)o + 0x19E6) ^ 1) != 0) {
+    if ((get_state_00637CF8(o->unk_19E6) ^ 1) != 0) {
         return;
     }
-    if ((get_state_00637CF8((u8 *)o + 0x19E4) ^ 2) == 0 && o->unk_2F0 < 15) {
+    if ((get_state_00637CF8(o->unk_19E4) ^ 2) == 0 && o->unk_2F0 < 15) {
         return;
     }
     id = o->unk_37B;
-    if ((get_state_00637CF8((u8 *)o + 0x19E4) ^ 2) == 0 && o->unk_2F0 == 22) {
+    if ((get_state_00637CF8(o->unk_19E4) ^ 2) == 0 && o->unk_2F0 == 22) {
         hero_footstep_sound_mp(o, id, 0, 1, 30);
     }
     switch (((HeroFootstepsUpdateMpDataUnk2524 *)((HeroFootstepsUpdateMpData *)o)->unk_2524)->state) {

@@ -3,6 +3,7 @@
 #include "names/us/levels/level_03.h"
 #include "names/us/levels/shared.h"
 #include "vu0.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L03_003C3FA8 */
 extern vu0_v4 D_L03_001E24C0_003C3FA8;
@@ -11,7 +12,7 @@ extern f32 rand_range_us(f32, f32);
 extern s32 rand_below_us(s32);
 extern void vec_rotate_axis_us(void *, f32, void *, void *);
 extern f32 rand_range_signed_us(f32, f32);
-extern u8 *particle_spawn_sparkle(void *, s32, f32, f32, s32, s32, s32, void *, f32, s32);
+extern struct Particle *particle_spawn_sparkle(void *, s32, f32, f32, s32, s32, s32, void *, f32, s32);
 
 /* Spawns count pairs of sparkle particles around position, flying with randomized speed, spin and
  * size in a spread toward a fixed point. */
@@ -24,7 +25,7 @@ void phoenix_collectible_b6_sparkle_burst_us(vu0_v4 *position, s32 count) {
     f32 size;
     s32 spin;
     s32 remaining;
-    u8 *particle;
+    struct Particle *particle;
     vec_sub_ab(&direction, &D_L03_001E24C0_003C3FA8, position);
     vec_set_length_us(&offset, &direction, 0.3f);
     direction.z = 0.0f;
@@ -43,9 +44,9 @@ void phoenix_collectible_b6_sparkle_burst_us(vu0_v4 *position, s32 count) {
         position->y += rand_range_signed_us(0.0f, 0.15f);
         position->z += rand_range_signed_us(0.0f, 0.15f);
         particle = particle_spawn_sparkle(&point, 60, size * 0.1f, size, 0xDD10FFFF, 0, spin, &velocity, 0.002f, 0);
-        if (particle) particle[9] = 0x74;
+        if (particle) particle->draw_range = 0x74;
         particle = particle_spawn_sparkle(&point, 60, size * 0.07f, size * 0.7f, 0xDD10FFFF, 1, -spin, &velocity, 0.002f, 0);
-        if (particle) particle[9] = 0x74;
+        if (particle) particle->draw_range = 0x74;
     }
 }
 /* localdecomp:end func_L03_003C3FA8 */

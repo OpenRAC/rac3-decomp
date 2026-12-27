@@ -49,16 +49,10 @@ extern void vec_set_length_us(void *, void *, f32);
 extern s32 colour_lerp_us(s32, s32, f32);
 extern void particle_spawn_still_us(void *, s32, s32, s32, s32, s32, s32, s32, f32);
 
-typedef struct {
-    /* 0x00 */ u8 pad0[0x24];
-    /* 0x24 */ u8 *unk_24;
-    /* 0x28 */ u8 pad28[4];
-    /* 0x2C */ f32 unk_2C;
-} S_003BF738;
 
 /* Per-frame effect for a moby: spawns bursts of particles with random velocities at a rotated
  * position offset, then draws four colour-lerped trail sprites scaled by the moby's size ratio. */
-void phoenix_collectible_b2_glow_draw_us(S_003BF738 *self) {
+void phoenix_collectible_b2_glow_draw_us(struct Moby *self) {
     vu0_v4 pos;
     vu0_v4 vel;
     vu0_v4 w;
@@ -68,8 +62,8 @@ void phoenix_collectible_b2_glow_draw_us(S_003BF738 *self) {
     s32 j;
     s32 v;
 
-    vec_rotate_by_matrix_us(&pos, &D_001DECF0_sda, (u8 *)self + 0xC0);
-    vec_add_ab(&pos, &pos, (u8 *)self + 0x10);
+    vec_rotate_by_matrix_us(&pos, &D_001DECF0_sda, &self->matrix[0]);
+    vec_add_ab(&pos, &pos, &self->position);
     if (rand_below_us(4) == 0) {
         vec_random_direction_length(&vel, D_001DECB4_sda * 0.0166666675f, D_001DECB8_sda * 0.0166666675f);
         particle_spawn_drift(&pos, &vel, D_001DECC8_sda, D_001DECD0_sda, D_001DECC4_sda, rand_below_us(0xFF) & 0xFF, 0, 0x40, 0);
@@ -90,7 +84,7 @@ void phoenix_collectible_b2_glow_draw_us(S_003BF738 *self) {
         if (j & 2) v = v << 1;
         if (j & 1) v = 0xFF - v;
         particle_spawn_still_us(&q, col, v & 0xFF, D_001DECEC_sda, D_001DECE8_sda, 2, 0, 0,
-                          (D_001DECE0_sda + (f32)j * D_001DECE4_sda) * (self->unk_2C / *(f32 *)&((struct Moby *)self->unk_24)->pclass));
+                          (D_001DECE0_sda + (f32)j * D_001DECE4_sda) * (self->scale / *(f32 *)&*(struct MobyClass **)&self->pclass->scale));
         vec_add_ab(&q, &q, &r);
     }
 }

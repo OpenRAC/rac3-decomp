@@ -119,9 +119,9 @@ void rail_camera_setup(struct RailCameraRecord2 *camera) {
     g30->unk_2C = 0;
     qzero(g30);
     g100 = camera->unk_70;
-    qzero((u8 *)g100 + 0x120);
-    qzero((u8 *)g100 + 0x100);
-    g100 = (struct RailCameraSetupG100 *)((u8 *)g100 + 0x100);
+    qzero(g100->unk_120);
+    qzero(g100->unk_100);
+    g100 = (struct RailCameraSetupG100 *)(g100->unk_100);
     g100->unk_40 = 3.0f;
     g100->unk_30 = 0.003f;
     g100->unk_34 = 0.1f;
@@ -278,7 +278,7 @@ void rail_camera_update(u8 *camera_ptr) {
     struct CameraScriptedRecord2 *cam_data = camera->cam_data;
     u8 *turn = cam_data->unk_30;
     RailCameraUpdateMotion *motion = &cam_data->position;
-    struct RailCameraFollow *follow = (u8 *)cam_data + 0x150;
+    struct RailCameraFollow *follow = cam_data->unk_150;
     RailCameraParams *params;
     RailCameraPath *hero_path;
     s32 hero_index;

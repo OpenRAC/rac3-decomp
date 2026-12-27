@@ -19,8 +19,8 @@ extern void mission_result_show(struct Moby *m, s32 value);
 
 /* localdecomp:start func_L01_003B5498 */
 /* Sets up the mission result controller: sets its byte to 255 and enters the idle state 1. */
-void mission_result_init(u8 *self) {
-    self[48] = 255;
+void mission_result_init(struct Moby *self) {
+    self->update_dist = 255;
     ((void (*)(u8 *, s32, s32))moby_set_state)(self, 1, -1);
 }
 /* localdecomp:end func_L01_003B5498 */

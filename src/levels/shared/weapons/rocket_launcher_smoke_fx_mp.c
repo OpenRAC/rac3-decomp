@@ -11,13 +11,16 @@
 #include "structs/globals_gameplay.h"
 #include "structs/globals_weapons.h"
 #include "structs/weapons_types.h"
+#include "structs/enemy.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L39_00548E60 */
 #include "vu0.h"
-extern void fast_subtract_rotations_cf(void *);
+#include "structs/guber.h"
+extern void timer_tick_byte(void *);
 extern void vec_scale(void *, void *, f32);
 extern s32 rand_below_mp(s32);
-extern struct RocketLauncherSmokeParticle *particle_spawn_smoke(void *, f32, f32, f32, s32, void *, f32, u32, s32);
+extern struct Particle *particle_spawn_smoke(void *, f32, f32, f32, s32, void *, f32, u32, s32);
 
 /*
  * While the launcher's counter is running, counts it down and puffs smoke and flashes out of the
@@ -36,42 +39,42 @@ void rocket_launcher_smoke_fx_mp(struct Moby *launcher) {
     if (launcher->class_byte == 0) {
         return;
     }
-    fast_subtract_rotations_cf(&launcher->class_byte);
+    timer_tick_byte(&launcher->class_byte);
     vec_scale(&pos, &launcher->matrix[1], 0.1f);
     vec_add_ba(&pos, &pos, &launcher->position);
     vec_scale(&muzzle_offset, launcher->matrix, 0.275f);
     vec_add_ab(&pos, &pos, &muzzle_offset);
     vec_scale(&smoke_velocity, &launcher->matrix[1], 0.120000005f);
     for (i = 0; i < 4; i++) {
-        struct RocketLauncherSmokeParticle *particle;
+        struct Particle *particle;
         spin = rand_below_mp(0x10);
         if (rand_below_mp(2) != 0) {
             spin = -spin;
         }
         particle = particle_spawn_smoke(&pos, 0.04f, 1.0f, 0.9f, spin, &smoke_velocity, 52500.0f, 0x7F204080, 0);
         if (particle != 0) {
-            struct RocketLauncherSmokeParticleData *particle_data = (u8 *)particle + 0x20;
-            particle->life = 7;
-            particle->unk_09 = ((launcher->draw_dist >> 5) << 4) + 4;
-            particle_data->unk_04 = 2;
-            particle_data->unk_0A = 0x7F;
-            particle_data->life = particle->life;
+            SmokeData *particle_data = &particle->data.smoke;
+            particle->timer = 7;
+            particle->draw_range = ((launcher->draw_dist >> 5) << 4) + 4;
+            particle_data->state = 2;
+            particle_data->alpha = 0x7F;
+            particle_data->fade_frames = particle->timer;
         }
     }
     spin = 0x10;
     size = 15750.001f;
     life = 2;
     for (j = 0; j < 3; j++) {
-        struct RocketLauncherSmokeParticle *particle;
+        struct Particle *particle;
         particle = particle_spawn_smoke(&pos, 0.02f, 1.0f, 1.0f, spin, &smoke_velocity, size, 0x7FFFFFFF, 0);
         if (particle != 0) {
-            struct RocketLauncherSmokeParticleData *particle_data = (u8 *)particle + 0x20;
-            particle->unk_09 = ((launcher->draw_dist >> 5) << 4) + 4;
-            particle->life = life;
-            particle->unk_08 = rand_below_mp(0xFF);
-            particle_data->unk_04 = 2;
-            particle_data->unk_0A = 0x7F;
-            particle_data->life = particle->life;
+            SmokeData *particle_data = &particle->data.smoke;
+            particle->draw_range = ((launcher->draw_dist >> 5) << 4) + 4;
+            particle->timer = life;
+            particle->spin = rand_below_mp(0xFF);
+            particle_data->state = 2;
+            particle_data->alpha = 0x7F;
+            particle_data->fade_frames = particle->timer;
         }
         spin = -spin;
         life <<= 1;
@@ -82,6 +85,7 @@ void rocket_launcher_smoke_fx_mp(struct Moby *launcher) {
 
 /* localdecomp:start func_L39_005490D0 */
 #include "vu0.h"
+#include "structs/guber.h"
 
 extern f32 rocket_ember_cone_angle;
 __asm__(".extern D_L39_0024AFE0, 4");
@@ -111,10 +115,10 @@ extern void vec_rotate_axis(void *, void *, void *, f32);
 extern f32 rand_range_mp(f32, f32);
 extern f32 rand_range_signed_mp(f32, f32);
 extern f32 angle_add(f32, f32);
-extern struct RocketLauncherFireParticle *particle_spawn_fire_streak(void *, void *);
+extern struct Particle *particle_spawn_fire_streak(void *, void *);
 extern void quaternion_from_axis_angle(void *, void *, f32);
 extern void quat_rotate_vec(void *, void *, void *);
-extern u8 *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0x40];
@@ -135,7 +139,7 @@ void rocket_launcher_fire_fx_mp(struct Moby *launcher) {
     vu0_v4 spawn_pos;
     vu0_v4 hero_drift;
     struct MpHero *ratchet;
-    struct RocketLauncherFireParticle *particle;
+    struct Particle *particle;
     s32 i;
     f32 spread_angle;
     s32 life;
@@ -164,15 +168,15 @@ void rocket_launcher_fire_fx_mp(struct Moby *launcher) {
         vec_scale(&velocity, &dir, rand_range_mp(0.120000005f, 0.36f));
         particle = particle_spawn_fire_streak(&muzzle_pos, &velocity);
         if (particle != 0) {
-            c = (vu0_v4 *)((u8 *)particle + 0x30);
+            c = (vu0_v4 *)(&particle->data.fire_streak.velocity);
             vec_scale(&velocity, &dir, 0.75f);
-            vec_add_ab(&particle->unk_10, &muzzle_pos, &velocity);
-            particle->muzzle_pos = muzzle_pos;
+            vec_add_ab(&particle->position, &muzzle_pos, &velocity);
+            particle->data.fire_streak.tail = muzzle_pos;
             c->w = 2.0f;
-            particle->unk_10.w = 0.05f;
-            particle->muzzle_pos.w = 0.5f;
-            particle->colour_4 = colour;
-            particle->colour_C = colour;
+            particle->position.w = 0.05f;
+            particle->data.fire_streak.tail.w = 0.5f;
+            particle->color = colour;
+            *(s32 *)&particle->size = colour;
         }
         if (fabs_asm(spread_angle) > 1e-5f) {
             quaternion_from_axis_angle(&spin_quat, &ratchet->unk_380, spread_angle);
@@ -183,7 +187,7 @@ void rocket_launcher_fire_fx_mp(struct Moby *launcher) {
     spread_angle = 0.0f;
     dir = aim_dir;
     qzero(&hero_drift);
-    if (ratchet->unk_2D0 != 0) {
+    if (ratchet->ground_frames != 0) {
         vec_scale(&hero_drift, &ratchet->outside_push, 1.7f);
     }
     for (i = 0; i < 20; i++) {
@@ -209,6 +213,7 @@ void rocket_launcher_fire_fx_mp(struct Moby *launcher) {
 
 /* localdecomp:start func_L39_00549510 */
 #include "vu0.h"
+#include "structs/guber.h"
 
 extern u8 hero_value_decode_table[];
 extern u8 *coll_query_moby_list[];
@@ -224,7 +229,7 @@ extern void mp_hero_target_apply(struct MpHero *);
 extern s32 pulse_color_step(f32, f32 *, s32 *, s32);
 extern void reticle_marker_add(s32, void *, u32, void *, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
 extern void *hero_aim_target_mp(void *, s32, s32, f32, f32, f32, f32, f32, s32);
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern s32 hero_camera_option_active_mp(void *);
 extern s32 timer_tick(void *);
 extern f32 vec_distance(void *, void *);
@@ -244,10 +249,6 @@ extern s32 point_light_add_mp(void *, f32, f32, f32, f32, f32);
 extern s32 timer_tick_short(void *);
 extern void light_remove(s32);
 
-typedef struct {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 scale;
-} RocketLauncherSmokeFxMpDamageRecord;
 
 
 /* Decodes the scrambled byte at field through the key table `hero_value_decode_table`; here it reads the
@@ -274,11 +275,11 @@ static __inline__ s32 decode_00549510(u8 *field) {
 
 /* Stores the target's height offset (+0x10 of its damage record, 0.1 without one) at pvars+0x28. */
 static __inline__ void radius_00549510(struct RocketLauncherVars *pvars, u8 *target) {
-    RocketLauncherSmokeFxMpDamageRecord *damage_record = moby_damage_record(target);
+    struct DamageRecord *damage_record = moby_damage_record(target);
     if (damage_record == 0) {
         pvars->scale = 0.1f;
     } else {
-        pvars->scale = damage_record->scale;
+        pvars->scale = damage_record->aim_height;
     }
 }
 
@@ -318,7 +319,7 @@ void rocket_launcher_update_mp(struct Moby *launcher) {
     struct MpHero *ratchet;
     u8 *target;
     u8 *locked_target;
-    u8 *damage_record;
+    struct DamageRecord *damage_record;
     struct Moby *locked_moby;
     s32 ratchet_state;
     s32 i;
@@ -353,7 +354,7 @@ void rocket_launcher_update_mp(struct Moby *launcher) {
     ratchet_state = decode_00549510(&ratchet->state);
     /* State 1 (probably the first-person look) switches the hero to state 0x1D. */
     if ((ratchet_state ^ 1) == 0) {
-        (*(void (**)(void *, s32, s32, s32, s32))((u8 *)ratchet->vtable + 0x34))(ratchet, 0x1D, 0, 0, 1);
+        (((struct GuberVtable *) ratchet->vtable)->set_state)(ratchet, 0x1D, 0, 0, 1);
     }
     {
     vu0_v4 reticle_pos;
@@ -392,7 +393,7 @@ void rocket_launcher_update_mp(struct Moby *launcher) {
             pvars->lock_strength = lock_strength;
             if (lock_strength != 0.0f) {
                 sprite_00549510(ratchet, launcher, pulse_color_step(150.0f, (f32 *)ratchet->unk_1338, (s32 *)ratchet->unk_133C, 1), 0, 0x27, 0.7f);
-                target = (u8 *)ratchet->unk_122C;
+                target = (u8 *)ratchet->look_cam_target;
             } else {
                 sprite_00549510(ratchet, launcher, pulse_color_step(150.0f, (f32 *)ratchet->unk_1338, (s32 *)ratchet->unk_133C, 0), 0, 0x27, 0.7f);
                 target = 0;
@@ -462,7 +463,7 @@ void rocket_launcher_update_mp(struct Moby *launcher) {
             if (n != 0) {
                 for (i = 0; i < n; i++) {
                     struct Moby *m = coll_query_moby_list[i];
-                    u8 *mi = moby_damage_record(m);
+                    struct DamageRecord *mi = moby_damage_record(m);
                     u8 *t;
                     if (m->in_view != 0 && m->draw_dist > 0 && m != 0 && m->state != 0xFE && m->state != 0xFD &&
                         m->oclass != 0xC87 && m->oclass != 0xECC && mi != 0 &&

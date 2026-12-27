@@ -5,6 +5,7 @@
 #include "structs/moby.h"
 #include "structs/shared_vehicles_records.h"
 #include "vu0.h"
+#include "structs/shared_gameplay_records.h"
 
 /* localdecomp:start func_L05_00454940 */
 extern s32 walker_turn_towards_direction(struct Moby *a0, f32 *a1);
@@ -21,7 +22,7 @@ s32 walker_turn_towards_point(struct Moby *moby, u8 *point) {
 extern s32 has_varying_gravity;
 extern f32 fast_atan2(f32, f32);
 extern s32 walker_turn_towards(struct Moby *, f32);
-extern struct WalkerRecord2 *moby_get_walker(struct Moby *);
+extern struct WalkerRecord *moby_get_walker(struct Moby *);
 extern f32 walker_gravity_turn(struct Moby *, struct WalkerRecord2 *, f32 *, s32);
 /*
  * Turns a walking moby towards a direction, by yaw, or in levels with varying gravity about its
@@ -29,7 +30,7 @@ extern f32 walker_gravity_turn(struct Moby *, struct WalkerRecord2 *, f32 *, s32
  * tolerance.
  */
 s32 walker_turn_towards_direction(struct Moby *moby, f32 *direction) {
-    struct WalkerRecord2 *walker;
+    struct WalkerRecord *walker;
     if (has_varying_gravity == 0) {
         return walker_turn_towards(moby, fast_atan2(direction[0], direction[1]));
     }
@@ -37,7 +38,7 @@ s32 walker_turn_towards_direction(struct Moby *moby, f32 *direction) {
     if (walker == 0) {
         return 0;
     }
-    if (walker->unk_30 < walker_gravity_turn(moby, walker, direction, 0)) {
+    if (walker->turn_limit < walker_gravity_turn(moby, walker, direction, 0)) {
         return 0;
     }
     return 1;

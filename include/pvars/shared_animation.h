@@ -21,10 +21,4 @@ struct MobyBobVars {
     /* 0x04 */ s32 unk_04;
 };
 
-/* Used by soldier_bot_draw_joint_glows. */
-struct SoldierBotDrawJointGlowsVars {
-    /* 0x000 */ u8 unk_00[0x3ec];
-    /* 0x3EC */ s32 moby;
-};
-
 #endif

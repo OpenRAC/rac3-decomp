@@ -1085,12 +1085,8 @@ void mp_hero_target_store(HeroTargetRefs *ratchet) {
 /* localdecomp:end func_L39_00674190 */
 
 /* localdecomp:start func_L39_00674320 */
-extern u8 *guber_find_player(u32);
+extern struct MpHero *guber_find_player(u32);
 
-typedef struct {
-    /* 0x0000 */ u8 pad_00[0x2524];
-    /* 0x2524 */ s32 unk_2524;
-} WeaponOverrideIntTarget;
 
 /* For a hero of another console, unscrambles the targeted player's object ID and points the
    hero's target moby at that player. */
@@ -1098,9 +1094,9 @@ void mp_hero_target_apply(struct MpHero *ratchet) {
     if (ratchet->is_local == 0) {
         u32 target_uid = ((struct SquadBotHandleMessagesRecord *)((struct NetRecord *)ratchet->net_data)->unk_04)->unk_50 ^ mp_target_uid_mask;
         if (target_uid != 0xFFFFFFFF) {
-            WeaponOverrideIntTarget *target = guber_find_player(target_uid);
+            struct MpHero *target = guber_find_player(target_uid);
             if (target != 0) {
-                ratchet->hand_gun_target = target->unk_2524;
+                ratchet->hand_gun_target = (s32)target->body_moby;
             }
         }
     }

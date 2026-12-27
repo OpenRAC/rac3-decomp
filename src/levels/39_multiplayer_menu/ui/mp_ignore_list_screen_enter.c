@@ -5,6 +5,7 @@
 #include "structs/multiplayer_menu_records.h"
 #include "structs/moby.h"
 #include "structs/globals_ui.h"
+#include "structs/mp_widgets.h"
 
 /* declared by functions of L39_0068DDC8.c, which this file was cut from */
 extern u8 *text_get(s32);
@@ -66,98 +67,98 @@ void mp_ignore_list_screen_enter(struct MpMenu *menu) {
     field_ptr = (u8 **)&menu->widget_124;
     for (i = 0; i < 11; i++, field_ptr++) {
         {
-            struct Moby *o = (struct Moby *)*field_ptr;
-            (*(void (**)(void *, f32, f32))(*(u8 **)&o->anim_flags + 0x38))(o, scale, scale);
+            struct MpWidget *o = (struct MpWidget *)*field_ptr;
+            o->vtable->set_size(o, scale, scale);
         }
         {
-            struct Moby *o = (struct Moby *)*field_ptr;
-            (*(void (**)(void *, s32))(*(u8 **)&o->anim_flags + 0x40))(o, 1);
+            struct MpWidget *o = (struct MpWidget *)*field_ptr;
+            o->vtable->set_font_mode(o, 1);
         }
         {
-            struct Moby *o = (struct Moby *)*field_ptr;
-            (*(void (**)(void *, s32, s32))(*(u8 **)&o->anim_flags + 0x4C))(o, 0x40, 1);
+            struct MpWidget *o = (struct MpWidget *)*field_ptr;
+            o->vtable->set_flags(o, 0x40, 1);
         }
         {
-            struct Moby *o = (struct Moby *)*field_ptr;
-            (*(void (**)(void *))(*(u8 **)&o->anim_flags + 0xB4))(o);
+            struct MpWidget *o = (struct MpWidget *)*field_ptr;
+            o->vtable->clear_text(o);
         }
     }
     {
-        struct Moby *o = menu->widget_150;
-        (*(void (**)(void *, s32, s32))(*(u8 **)&o->anim_flags + 0x1C))(o, 0, 0);
+        struct MpWidget *o = menu->widget_150;
+        o->vtable->on_state_change(o, 0, 0);
     }
     {
-        struct Moby *o = menu->widget_154;
-        (*(void (**)(void *, s32, s32))(*(u8 **)&o->anim_flags + 0x1C))(o, 0, 0);
+        struct MpWidget *o = menu->widget_154;
+        o->vtable->on_state_change(o, 0, 0);
     }
     {
-        struct Moby *o = menu->widget_158;
-        (*(void (**)(void *, s32, s32))(*(u8 **)&o->anim_flags + 0x1C))(o, 0, 0);
+        struct MpWidget *o = menu->widget_158;
+        o->vtable->on_state_change(o, 0, 0);
     }
     {
-        struct Moby *o = menu->widget_15C;
-        (*(void (**)(void *, s32, s32))(*(u8 **)&o->anim_flags + 0x1C))(o, 0, 0);
+        struct MpWidget *o = menu->widget_15C;
+        o->vtable->on_state_change(o, 0, 0);
     }
     {
-        struct Moby *o = menu->widget_120;
-        (*(void (**)(void *, s32, s32))(*(u8 **)&o->anim_flags + 0x4C))(o, 0x40, 1);
+        struct MpWidget *o = menu->widget_120;
+        o->vtable->set_flags(o, 0x40, 1);
     }
     {
-        struct Moby *o = menu->list;
-        (*(void (**)(void *, s32, s32))(*(u8 **)&o->anim_flags + 0x4C))(o, 0x40, 1);
+        struct MpWidget *o = menu->list;
+        o->vtable->set_flags(o, 0x40, 1);
     }
     {
-        struct Moby *o = menu->widget_118;
-        (*(void (**)(void *, s32, s32))(*(u8 **)&o->anim_flags + 0x4C))(o, 0x40, 1);
+        struct MpWidget *o = menu->widget_118;
+        o->vtable->set_flags(o, 0x40, 1);
     }
     {
-        struct Moby *o = menu->widget_11C;
-        (*(void (**)(void *, s32, s32))(*(u8 **)&o->anim_flags + 0x4C))(o, 0x40, 1);
+        struct MpWidget *o = menu->widget_11C;
+        o->vtable->set_flags(o, 0x40, 1);
     }
     {
-        struct Moby *o = menu->widget_120;
-        (*(void (**)(void *, s32, s32))(*(u8 **)&o->anim_flags + 0x1C))(o, 1, 0);
+        struct MpWidget *o = menu->widget_120;
+        o->vtable->on_state_change(o, 1, 0);
     }
     {
-        struct Moby *o = menu->widget_120;
-        (*(void (**)(void *, f32, f32))(*(u8 **)&o->anim_flags + 0x38))(o, 0.8f, scale);
+        struct MpWidget *o = menu->widget_120;
+        o->vtable->set_size(o, 0.8f, scale);
     }
     {
-        struct Moby *o = menu->widget_110;
-        (*(s32 (**)(void *, s32, u8 **))(*(u8 **)&o->anim_flags + 0x6C))(o, 1, help_lines);
+        struct MpWidget *o = menu->widget_110;
+        o->vtable->set_entries(o, 1, help_lines);
     }
     {
-        struct Moby *o = menu->widget_110;
-        (*(void (**)(void *, s32, s32))(*(u8 **)&o->anim_flags + 0x1C))(o, 2, 0);
+        struct MpWidget *o = menu->widget_110;
+        o->vtable->on_state_change(o, 2, 0);
     }
     {
-        struct Moby *o = menu->widget_110;
-        (*(void (**)(void *, s32))(*(u8 **)&o->anim_flags + 0x84))(o, 1);
+        struct MpWidget *o = menu->widget_110;
+        o->vtable->set_always_active(o, 1);
     }
     {
-        struct Moby *o = menu->widget_110;
-        (*(void (**)(void *, f32))(*(u8 **)&o->anim_flags + 0x90))(o, 0.059f);
+        struct MpWidget *o = menu->widget_110;
+        o->vtable->set_row_pitch(o, 0.059f);
     }
     {
-        struct Moby *o = menu->widget_110;
-        (*(void (**)(void *, f32))(*(u8 **)&o->anim_flags + 0x94))(o, 0.8f);
+        struct MpWidget *o = menu->widget_110;
+        o->vtable->set_text_scale(o, 0.8f);
     }
     {
-        struct Moby *o = menu->widget_110;
-        (*(void (**)(void *, f32))(*(u8 **)&o->anim_flags + 0xE4))(o, 0.34f);
+        struct MpWidget *o = menu->widget_110;
+        o->vtable->set_clip_width(o, 0.34f);
     }
     {
-        struct Moby *o = menu->widget_110;
-        (*(void (**)(void *, s32, s32))(*(u8 **)&o->anim_flags + 0x4C))(o, 0x40, 1);
+        struct MpWidget *o = menu->widget_110;
+        o->vtable->set_flags(o, 0x40, 1);
     }
     {
         u8 *args[2] = { mp_ignore_list_empty_string, text_get(0x100D) };
-        struct Moby *o = menu->widget_110;
-        (*(s32 (**)(void *, s32, u8 **))(*(u8 **)&o->anim_flags + 0x6C))(o, 2, args);
+        struct MpWidget *o = menu->widget_110;
+        o->vtable->set_entries(o, 2, args);
     }
     {
-        struct Moby *o = menu->widget_110;
-        (*(void (**)(void *, s32, s32))(*(u8 **)&o->anim_flags + 0x1C))(o, 2, 0);
+        struct MpWidget *o = menu->widget_110;
+        o->vtable->on_state_change(o, 2, 0);
     }
     has_entry = 0;
     for (j = 0; !has_entry && j < 11; j++) {
@@ -166,21 +167,21 @@ void mp_ignore_list_screen_enter(struct MpMenu *menu) {
     }
     if (has_entry) {
         {
-            struct Moby *o = menu->widget_118;
-            (*(void (**)(void *, s32, s32))(*(u8 **)&o->anim_flags + 0x1C))(o, 3, 0);
+            struct MpWidget *o = menu->widget_118;
+            o->vtable->on_state_change(o, 3, 0);
         }
         {
-            struct Moby *o = menu->widget_118;
-            (*(void (**)(void *, s32, s32))(*(u8 **)&o->anim_flags + 0x4C))(o, 0x40, 1);
+            struct MpWidget *o = menu->widget_118;
+            o->vtable->set_flags(o, 0x40, 1);
         }
     } else {
         {
-            struct Moby *o = menu->widget_118;
-            (*(void (**)(void *, s32, s32))(*(u8 **)&o->anim_flags + 0x1C))(o, 2, 0);
+            struct MpWidget *o = menu->widget_118;
+            o->vtable->on_state_change(o, 2, 0);
         }
         {
-            struct Moby *o = menu->widget_118;
-            (*(void (**)(void *, s32, s32))(*(u8 **)&o->anim_flags + 0x4C))(o, 0x40, 0);
+            struct MpWidget *o = menu->widget_118;
+            o->vtable->set_flags(o, 0x40, 0);
         }
     }
     mp_player_panel_clear(menu);

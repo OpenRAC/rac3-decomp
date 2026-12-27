@@ -5,11 +5,8 @@
 #include "pvars/annihilation_nation.h"
 #include "structs/moby.h"
 #include "vu0.h"
+#include "structs/particle.h"
 
-typedef struct {
-    /* 0x00 */ u8 pad_00[0x18];
-    /* 0x18 */ f32 unk_18;
-} FireHazardActivateSprite;
 
 /* localdecomp:start func_L07_003A6C90 */
 /* Arms an idle fire hazard at a position with its delay, burn and period times in frames, its
@@ -17,7 +14,7 @@ typedef struct {
    0 if it is already in use. */
 s32 fire_hazard_activate(struct Moby *moby, void *position, s16 arg_80, s16 delay, s16 burn, s16 period, s32 controller, s32 key) {
     extern void particle_free(void *);
-    extern u8 *particle_spawn_on_moby(void *, u8 *, s32, s32, s32, s32, s32, s32, f32, f32, f32, s32, s32);
+    extern struct Particle *particle_spawn_on_moby(void *, u8 *, s32, s32, s32, s32, s32, s32, f32, f32, f32, s32, s32);
     f32 centre[4] __attribute__((aligned(16)));
     f32 point[4] __attribute__((aligned(16)));
     struct FireHazardVars *vars = moby->pvar;
@@ -27,7 +24,7 @@ s32 fire_hazard_activate(struct Moby *moby, void *position, s16 arg_80, s16 dela
     s32 j;
     s32 three;
     s32 one;
-    FireHazardActivateSprite *sprite;
+    struct Particle *sprite;
     if (vars->key != -1) return 0;
     moby->update_dist = 0x40;
     moby->draw_dist = 0x40;
@@ -60,7 +57,7 @@ s32 fire_hazard_activate(struct Moby *moby, void *position, s16 arg_80, s16 dela
         if (sprites[i]) particle_free(sprites[i]);
         sprite = particle_spawn_on_moby((u8 *)vars->grid + i * 16, 0, 0x18204080, -1, 1, -1, 0, -1, 0.0f, 0.5f, 1.0f, 0, 0);
         sprites[i] = sprite;
-        if (sprite) sprite->unk_18 -= 0.75f;
+        if (sprite) sprite->position.z -= 0.75f;
     }
     return 1;
 }

@@ -7,6 +7,7 @@
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "pvars/shared_gameplay.h"
+#include "structs/enemy.h"
 
 
 /* declared by functions of L12_003D4B18.c, which this file was cut from */
@@ -122,7 +123,7 @@ __asm__(".extern D_L12_001DEFA0, 4");
 extern f32 homing_rocket_hover_step;
 extern f32 vec_distance(void *, void *);
 extern f32 vec3_dot(void *, void *);
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern void vec_set_length(void *, void *, f32);
 extern void moby_set_state(void *, s32, s32);
 extern void homing_rocket_turn(void *, void *, void *, f32);
@@ -143,7 +144,7 @@ void homing_rocket_home(struct Moby *moby, struct HomingRocketVars *pvars) {
     vu0_v4 aim_point;
     u8 *target;
     struct Moby *vehicle;
-    struct Moby *health_record;
+    struct DamageRecord *health_record;
     struct Moby *target_moby;
     s32 in_hover_vehicle;
     s32 in_other_vehicle;
@@ -209,7 +210,7 @@ void homing_rocket_home(struct Moby *moby, struct HomingRocketVars *pvars) {
             }
             goal = target_moby->position;
             if (health_record != 0) {
-                goal.z = goal.z + health_record->position.x;
+                goal.z = goal.z + health_record->aim_height;
             }
         }
         pvars->goal = goal;

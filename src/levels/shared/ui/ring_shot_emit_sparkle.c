@@ -14,11 +14,12 @@
 #include "structs/globals_ui.h"
 #include "structs/ui_types.h"
 #include "structs/weapons_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L03_003B8F10 */
 extern f32 rand_range(f32, f32);
 extern s32 rand_below(s32);
-extern u8 *particle_spawn_sparkle(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 roll_kind,
+extern struct Particle *particle_spawn_sparkle(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 roll_kind,
                              s32 spin, void *velocity, s32 delay, f32 unk);
 extern u8 zero_vector[8];
 
@@ -43,7 +44,7 @@ void ring_shot_burst(vu0_v4 *center, s32 count, s32 color_a, s32 color_b) {
     vu0_v4 vel;
     f32 size;
     s32 spin;
-    u8 *p;
+    struct Particle *p;
     u8 *origin_ptr = (u8 *)&pos;
     s32 i;
 
@@ -57,11 +58,11 @@ void ring_shot_burst(vu0_v4 *center, s32 count, s32 color_a, s32 color_b) {
         vec_random_direction_length((f32 *)&vel, 0.05f, 0.25f);
         p = particle_spawn_sparkle(origin_ptr, 0x11, size * 0.1f, size, color_a, 0, spin, &vel, 0, 0.0028800003f);
         if (p != 0) {
-            p[9] = 0x74;
+            p->draw_range = 0x74;
         }
         p = particle_spawn_sparkle(origin_ptr, 0x11, size * 0.07f, size * 0.7f, color_b, 1, -spin, &vel, 0, 0.0028800003f);
         if (p != 0) {
-            p[9] = 0x74;
+            p->draw_range = 0x74;
         }
     }
 }
@@ -328,15 +329,15 @@ extern struct Moby *moby_spawn(s32 a, s32 b);
 
 /* Spawns a cover segment (class 0x1C3E) with the parent's position and rotation and returns it. */
 struct RingCoverSegmentRecord *ring_cover_segment_spawn(struct RingCoverSegmentSpawnParent *parent) {
-    struct RingCoverSegmentRecord *segment = moby_spawn(7230, 128);
+    struct Moby *segment = moby_spawn(7230, 128);
     if (segment != 0) {
-        segment->unk_30 = 255;
-        segment->unk_34 &= ~0x80;
-        segment->unk_32 = 64;
-        segment->unk_31 = 1;
+        segment->update_dist = 255;
+        segment->mode_flags &= ~0x80;
+        segment->draw_dist = 64;
+        segment->in_view = 1;
         segment->parent = parent;
-        *(vu0_q *)&segment->unk_10 = *(vu0_q *)&parent->unk_10;
-        *(vu0_q *)&segment->unk_F0 = *(vu0_q *)&parent->unk_F0;
+        *(vu0_q *)&segment->position = *(vu0_q *)&parent->unk_10;
+        *(vu0_q *)&segment->rotation = *(vu0_q *)&parent->unk_F0;
     }
     return segment;
 }

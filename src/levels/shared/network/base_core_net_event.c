@@ -92,7 +92,7 @@ void base_core_net_event(struct Moby *moby, BaseCoreNetEventEvent *event) {
 /* localdecomp:end func_L40_00431568 */
 
 /* localdecomp:start func_L40_00431768 */
-extern void *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern f32 moby_hit_damage(void *, void *);
 extern u8 *moby_owner_guber(void *);
 extern void moby_play_sound_mp(s32, s32, void *);
@@ -117,7 +117,7 @@ typedef u8 (*VFn_00431768)(void *, s32);
  */
 s32 base_core_think(struct Moby *moby, s32 skip) {
     struct BaseCoreThinkVars *vars = moby->pvar;
-    struct SmallBlastPos *hit;
+    struct MobyHit *hit;
     struct BaseCoreThinkAttackerGuber *attacker_guber;
     struct BaseCoreThinkAttackerGuber *attacker_player;
     f32 amount;
@@ -131,9 +131,9 @@ s32 base_core_think(struct Moby *moby, s32 skip) {
     if (vars->unk_80 == 0) {
     hit = damage_queue_get(moby, 0x10000, 0);
     amount = moby_hit_damage(moby, hit);
-    if (hit != 0 && hit->moby != 0) {
+    if (hit != 0 && hit->attacker != 0) {
         attacker_player = 0;
-        attacker_guber = moby_owner_guber(hit->moby);
+        attacker_guber = moby_owner_guber(hit->attacker);
         ok = 1;
         if (attacker_guber != 0) {
             ok = (u8)(((VFn_00431768 *)(attacker_guber->unk_14))[7](attacker_guber, vars->unk_88) ^ 1);
@@ -150,7 +150,7 @@ s32 base_core_think(struct Moby *moby, s32 skip) {
                 buf[attacker_player->unk_2544] += (s32)amount;
             }
             amount += extra;
-            if (hit->moby != 0) {
+            if (hit->attacker != 0) {
                 f32 left = vars->unk_30 - amount;
                 f32 clamped = left > 0.0f ? left : 0.0f;
                 if (clamped == 0.0f) {

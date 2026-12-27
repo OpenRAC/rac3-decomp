@@ -186,7 +186,7 @@ void arena_hover_enemy_init(struct Moby *moby) {
 /* localdecomp:start func_L07_003AE618 */
 extern u8 zero_vector[] __attribute__((section(".sdata")));
 extern u8 annihilation_camera[];
-extern s32 damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern s32 enemy_take_hit(void *, void *, s32, s32, s32);
 extern void arena_record_damage(s32, f32, f32);
 extern void crate_debris_spawn(void *, s32, void *, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32);
@@ -207,7 +207,7 @@ void arena_hover_enemy_set_state(s32, s32);
    above the controller. */
 void arena_hover_enemy_common(struct Moby *moby) {
     struct ArenaHoverEnemyL07Vars *pvars;
-    struct ArenaHoverEnemyHit *hit;
+    struct MobyHit *hit;
     f32 health_before;
     f32 pitch;
     f32 yaw;
@@ -218,7 +218,7 @@ void arena_hover_enemy_common(struct Moby *moby) {
         return;
     }
     health_before = pvars->health_before;
-    hit = (struct ArenaHoverEnemyHit *)damage_queue_get(moby, 0x10000, 0);
+    hit = damage_queue_get(moby, 0x10000, 0);
     if (enemy_take_hit(moby, &pvars->reaction, 0, 0, 0) != 0) {
         arena_record_damage(pvars->controller, health_before, pvars->health_before);
     }
@@ -228,15 +228,15 @@ void arena_hover_enemy_common(struct Moby *moby) {
         enemy_group_kill(moby);
     } else {
         if (pvars->health_before <= 0.0f) {
-            if (hit != 0 && 0.0f < vec3_dot(&hit->unk_10, &hit->unk_10)) {
-                pitch = -fast_atan2(vec_length_xy(&hit->unk_10), hit->unk_10.z);
+            if (hit != 0 && 0.0f < vec3_dot(&hit->momentum, &hit->momentum)) {
+                pitch = -fast_atan2(vec_length_xy(&hit->momentum), hit->momentum.z);
                 max_pitch = 0.34906584f;
                 if (max_pitch < pitch) {
                     pitch = max_pitch;
                 } else if (pitch < 0.0f) {
                     pitch = 0.0f;
                 }
-                yaw = fast_atan2(hit->unk_10.x, hit->unk_10.y);
+                yaw = fast_atan2(hit->momentum.x, hit->momentum.y);
                 dir_from_angles(&pvars->velocity, 1.2f, yaw, pitch);
                 arena_hover_enemy_set_state((s32)moby, 0xE);
                 return;

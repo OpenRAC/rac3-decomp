@@ -21,7 +21,7 @@ __asm__(".extern D_L01_001E20B4, 4");
 extern s32 D_L01_001E20B8;
 __asm__(".extern D_L01_001E20B8, 4");
 extern struct Hero hero_us;
-extern void *moby_spawn_us(s32 class_id, s32 flags);
+extern struct Moby *moby_spawn_us(s32 class_id, s32 flags);
 extern f32 rand_angle_us(void);
 extern f32 rand_range_us(f32 a, f32 b);
 extern f32 vec_length_us(vu0_v4 *v);
@@ -39,7 +39,7 @@ typedef struct {
 /* from rac2-decomp's func_L00_003DBF50 */
 /* The agents' comet (class 0x1893), scale 0.025. */
 WeaponUpgradeFxDrawView *agent_comet_spawn_us(WeaponUpgradeFxDrawView *owner, s32 a1, vu0_q *pos, vu0_v4 *dir, s32 a4, s32 a5) {
-    WeaponUpgradeFxDrawView *m;
+    struct Moby *m;
     struct ClassU_l01_00395480Record *pv;
     vu0_v4 v;
     f32 len;
@@ -56,11 +56,11 @@ WeaponUpgradeFxDrawView *agent_comet_spawn_us(WeaponUpgradeFxDrawView *owner, s3
         pv->oclass = ((struct Moby *)owner)->oclass;
         pv->unk_6C = 0;
         pv->unk_74 = a5;
-        *(vu0_q *)&m->pos = *pos;
+        *(vu0_q *)&m->position = *pos;
         m->opacity = 0x50;
-        m->flags |= 0x100;
+        m->mode_flags |= 0x100;
         m->scale = 0.0250000003725f;
-        m->colour = 0x7F4080FF;
+        m->glow_color = 0x7F4080FF;
         pv->unk_70 = a4;
         pv->unk_60 = a1;
         {

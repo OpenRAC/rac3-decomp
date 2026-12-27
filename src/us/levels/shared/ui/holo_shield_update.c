@@ -11,6 +11,8 @@
 #include "structs/globals_gameplay.h"
 #include "structs/ui_types.h"
 #include "structs/globals_network.h"
+#include "structs/particle.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L01_00376B88 */
 #include "vu0.h"
@@ -68,7 +70,7 @@ void holo_shield_update_us(struct Moby *obj) {
     extern f32 fast_cos_us(f32);
     extern f32 fast_sin_us(f32);
     extern s32 rand_int_us(s32, s32);
-    extern u8 *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     extern s32 rand_below_us(s32);
     extern f32 rand_range_us(f32, f32);
     extern void vec3_lerp_us(void *, void *, void *, f32);
@@ -98,7 +100,7 @@ void holo_shield_update_us(struct Moby *obj) {
     s32 wt;
     Vec4f old_pos, p10, p20, p30, p40, hit[3];
     struct Moby *o;
-    f32 *hp;
+    struct DamageRecord *hp;
     struct HoloVars *v;
     u8 *hero;
     struct Moby *ht1;
@@ -111,7 +113,7 @@ void holo_shield_update_us(struct Moby *obj) {
     struct ItemXpRecord *pd;
     struct Moby *tgt;
     u8 *cls;
-    u8 *prt;
+    struct Particle *prt;
     f32 x, y, z, a, rr, rr2;
     s32 n, i, j, k, idx, life, rint, r1, r2, count, skip_8598;
     s32 col;
@@ -123,7 +125,7 @@ void holo_shield_update_us(struct Moby *obj) {
     u32 col_c4;
     struct HoloShieldNearby *o_b11;
     s32 i_b1;
-    f32 *hp_b29;
+    struct DamageRecord *hp_b29;
     s32 count_b18;
     s32 r1_b15;
     s32 n_b9;
@@ -140,7 +142,7 @@ void holo_shield_update_us(struct Moby *obj) {
     f32 rr_c3, rr2_c3;
     s32 i_c2;
     s32 n_c5;
-    u8 *prt_c2;
+    struct Particle *prt_c2;
 
     v = obj->pvar;
     idx = item_weapon_rows_us[0x67];
@@ -268,8 +270,8 @@ void holo_shield_update_us(struct Moby *obj) {
             rint = rand_int_us(-2, -4);
             prt_c2 = particle_spawn_sprite_us(&p10, &p20, life_c2, 0x804020, rint, 0x7F, 0, 210000.0f, 84000.0f, 0.00166666671f, 0);
             if (prt_c2 != 0) {
-                prt_c2[2] = *particle_type_textures_us[23];
-                prt_c2[3] = rand_below_us(8) != 0 ? 0x48 : 0x44;
+                prt_c2->texture = *particle_type_textures_us[23];
+                prt_c2->blend = rand_below_us(8) != 0 ? 0x48 : 0x44;
             }
         }
         if (obj->position.x < 2.0f || obj->position.x > 1021.0f || obj->position.y < 2.0f || obj->position.y > 1021.0f || obj->position.z < 2.0f || obj->position.z > 1021.0f) {
@@ -349,7 +351,7 @@ void holo_shield_update_us(struct Moby *obj) {
             life_c3a = rand_int_us(10, 30);
             rint_c3 = rand_int_us(-2, -4);
             prt = particle_spawn_sprite_us(&p20, &p30, life_c3a, 0x804020, rint_c3, 0x5F, 0, 210000.0f, 84000.0f, 0.0f, 0);
-            if (prt != 0) prt[2] = *particle_type_textures_us[23];
+            if (prt != 0) prt->texture = *particle_type_textures_us[23];
         }
         if (wt > 0) {
             n = (s16)v->unk_24;
@@ -417,10 +419,10 @@ void holo_shield_update_us(struct Moby *obj) {
                 if (!(o_b11->unk_34 & 0x1000)) continue;
                 if (target_claimed_free(obj, o_b11) == 0) continue;
                 if (hp_b29 == 0) continue;
-                if (!(0.0f < *hp_b29)) continue;
+                if (!(0.0f < hp_b29->health)) continue;
                 if (o_b11->unk_34 & 2) continue;
                 gravity_up(&obj->position, &p10);
-                vec_set_length_us(hp_b29[4], &p10, &p10);
+                vec_set_length_us(hp_b29->aim_height, &p10, &p10);
                 vec_add_ab(&p10, &o_b11->unk_10, &p10);
                 vec_sub_ab(&p20, &p10, &obj->position);
                 vec_set_length_us(1.25f, &p20, &p20);
@@ -448,10 +450,10 @@ void holo_shield_update_us(struct Moby *obj) {
                 if (cls[0x46] != 5) continue;
                 if (!(o->mode_flags & 0x1000)) continue;
                 if (hp == 0) continue;
-                if (!(0.0f < *hp)) continue;
+                if (!(0.0f < hp->health)) continue;
                 if (o->mode_flags & 2) continue;
                 gravity_up(&obj->position, &p10);
-                vec_set_length_us(hp[4], &p10, &p10);
+                vec_set_length_us(hp->aim_height, &p10, &p10);
                 vec_add_ab(&p10, &o->position, &p10);
                 vec_sub_ab(&p20, &p10, &obj->position);
                 vec_set_length_us(1.0f, &p20, &p20);

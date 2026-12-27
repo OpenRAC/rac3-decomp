@@ -6,6 +6,7 @@
 #include "vu0.h"
 #include "structs/moby.h"
 #include "structs/gameplay_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L02_00318578 */
 extern struct Hero hero_us;
@@ -16,7 +17,7 @@ extern void vec_set_length_us(void *, void *, f32);
 extern f32 rand_range_signed_us(f32, f32);
 extern f32 rand_range_us(f32, f32);
 extern s32 rand_int_us(s32, s32);
-extern u8 *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 
 
 /* Spawns 24 pairs of sprite particles at points taken from the hero's moby, moving along the
@@ -28,7 +29,7 @@ void teleporter_pad_hero_sparks_us(struct Moby *self, s32 *col) {
     s32 i;
     s32 a;
     f32 f;
-    u8 *p;
+    struct Particle *p;
     struct Hero *h;
     TeleporterShowPromptFxTable *g;
 
@@ -45,7 +46,7 @@ void teleporter_pad_hero_sparks_us(struct Moby *self, s32 *col) {
         p = particle_spawn_sprite_us(&v[0], &v[1], (s32)((f32)rand_int_us(20, 25) * st->unk_14), col[1], a, 0x30, 0x30, f * 4.0f * 210000.0f, 4200.0f, -0.00083333335f, 0);
         if (p != 0) {
             g = particle_type_textures_florana_us;
-            p[2] = *g->unk_D4;
+            p->texture = *g->unk_D4;
         }
     }
     st->unk_14 = st->unk_14 + 0.029166669f;

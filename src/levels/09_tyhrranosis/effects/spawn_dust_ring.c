@@ -4,6 +4,7 @@
 #include "names/levels/shared.h"
 #include "structs/moby.h"
 #include "structs/globals_gameplay.h"
+#include "structs/particle.h"
 
 
 /* localdecomp:start func_L09_003F1600 */
@@ -19,7 +20,7 @@ extern f32 rand_range(f32, f32);
 extern void rand_direction(void *, f32, f32);
 extern s32 rand_below(s32);
 extern s32 rand_int(s32, s32);
-extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
 
 /* Spawns ten spinning grey-brown sprites (probably dust or smoke) in a ring around the moby,
    offset along its third matrix axis and scaled with its size. */
@@ -39,7 +40,7 @@ void spawn_dust_ring(void *target) {
         f32 size = scale * 210000.0f;
         f32 hi, lo, t, sn, len;
         s32 spin;
-        u8 *particle;
+        struct Particle *particle;
 
         sn = fast_cos(angle);
         hi = scale * 4.0f;
@@ -59,8 +60,8 @@ void spawn_dust_ring(void *target) {
         t = rand_range(-0.3f, -1.0f);
         particle = particle_spawn_spinning_sprite(&position, &velocity, 0x3A, spin, color, 0x426066, size, len, t, 0);
         if (particle != 0) {
-            particle[2] = *particle_texture_lists_tyhrranosis.unk_10;
-            particle[3] = rand_below(2) ? 0x48 : 0x44;
+            particle->texture = *particle_texture_lists_tyhrranosis.unk_10;
+            particle->blend = rand_below(2) ? 0x48 : 0x44;
         }
     }
 }

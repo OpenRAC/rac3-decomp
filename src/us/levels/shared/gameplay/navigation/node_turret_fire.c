@@ -15,6 +15,12 @@ typedef struct {
 typedef struct {
     /* 0x00 */ u8 pad0[3];
     /* 0x03 */ u8 unk_03;
+    /* 0x04 */ u8 unk_04[0x1C];
+    /* 0x20 */ vu0_v4 unk_20;
+    /* 0x30 */ u8 unk_30[0x70];
+    /* 0xA0 */ vu0_v4 unk_A0;
+    /* 0xB0 */ u8 unk_B0[0x1934];
+    /* 0x19E4 */ u8 unk_19E4[0x10];
 } TurretGuber;
 
 extern void moby_set_state(u8 *, s32, s32);
@@ -94,7 +100,7 @@ void node_turret_fire_us(struct Moby *self) {
             }
         }
         if (q != 0) {
-            u8 *c = (u8 *)q + 0x19E4;
+            u8 *c = q->unk_19E4;
             u32 w1;
             if (*c == 0) {
                 w1 = 0;
@@ -112,8 +118,8 @@ void node_turret_fire_us(struct Moby *self) {
                 w1 = ((u32 *)&t70)[1];
             }
             if ((w1 ^ 0x37) == 0) {
-                f32 fd = vec_distance_us(&a50, (u8 *)q + 0xA0);
-                vec_scale_us(&t70.x, (u8 *)q + 0x20, fd / (g->unk_23C * 0.016666668f) * 0.050000004f);
+                f32 fd = vec_distance_us(&a50, &q->unk_A0);
+                vec_scale_us(&t70.x, &q->unk_20, fd / (g->unk_23C * 0.016666668f) * 0.050000004f);
                 vec_add_ba(&t70, &coll_hit_point_mp_us, &t70);
                 vec_sub_ab(&dir, &t70, &m[3]);
             }

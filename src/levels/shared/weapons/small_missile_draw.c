@@ -23,6 +23,7 @@
 #include "structs/sound.h"
 #include "structs/effects_types.h"
 #include "structs/weapons_types.h"
+#include "structs/enemy.h"
 
 extern void moby_remove(RibbonGlowDrawView *);
 typedef struct {
@@ -104,7 +105,7 @@ extern u8 camera_half_fov_tangent[];
 extern struct WeaponRow weapon_table_l01_00344D68[];
 extern void *coll_hit_moby[];
 
-extern f32 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern void camera_fov_set(s32, s32, s32, f32, f32, f32, f32);
 extern s32 timer_tick(void *);
 extern int timer_tick_short(char *);
@@ -167,7 +168,7 @@ void flux_scope_update(struct Moby *moby) {
     s32 slot_existed;
     u8 *slot_data;
     u8 *cursor;
-    f32 *target_health;
+    struct DamageRecord *target_health;
     f32 default_fov;
     f32 light_fade;
     f32 fov;
@@ -291,7 +292,7 @@ void flux_scope_update(struct Moby *moby) {
                         if ((target != 0) && ((target->in_view) != 0)) {
                             target_health = moby_damage_record(target);
                             if (moby_is_class_500_to_540(target) == 0) {
-                                if ((target_health != 0) && (*target_health > 0.0f)) {
+                                if ((target_health != 0) && (target_health->health > 0.0f)) {
                                     target_class = (target->pclass);
                                     if (target_class != 0) {
                                         if ((target_class->kind) == 5) {
@@ -563,7 +564,7 @@ extern s32 carry_platform;
    spawns the light, the damage ball, the shot moby and the level's muzzle flash; from the scope
    it spawns the hitscan beam instead of the flash. */
 void flux_rifle_shot(void *moby_ptr) {
-    struct FluxOwner *self = moby_ptr;
+    struct Moby *self = moby_ptr;
     extern void vec_set_length(void *, void *, f32);
     extern void vec_scale(void *, void *, f32);
     extern f32 vec3_dot(void *, void *);
@@ -579,7 +580,7 @@ void flux_rifle_shot(void *moby_ptr) {
     extern u8 *particle_spawn_sparkle(void *position, s32 life, f32 size, f32 start_size, s32 colour, s32 roll_kind, s32 spin, void *velocity, f32 unk, s32 delay);
     extern u8 *particle_spawn_burst(u8 *, s32, f32, f32, s32, s32, s32, void *, s32, s32, s32, s32);
     SpawnExplosionEffectsView muzzle, shot_velocity, aim_point, to_target, scratch;
-    struct FluxRifleShotVars *pvars = self->pvars;
+    struct FluxRifleShotVars *pvars = self->pvar;
     u8 *velocity_ptr;
     struct Moby *target; struct Moby *shot;
     f32 speed, along_distance;
@@ -589,7 +590,7 @@ void flux_rifle_shot(void *moby_ptr) {
     speed = ROW_345C08.shot_speed * 0.020000001415610313f;
     if (hero.gun_points_up == 1) {
         moby_point_position((s32)self, 1, &muzzle);
-        vec_set_length(&shot_velocity, &self->unk_D0, -speed);
+        vec_set_length(&shot_velocity, &self->matrix[1], -speed);
     } else if (hero.look_cam_mode != 0) {
         moby_point_position((s32)self, 1, &muzzle);
         vec_set_length(&shot_velocity, camera_matrix, speed);
@@ -624,9 +625,9 @@ have_flag:
             mode = 2;
         }
     }
-    vec_scale(&aim_point, &self->unk_D0, -1.5f);
-    vec_add_ab(&aim_point, &aim_point, &self->unk_10);
-    vec_scale(&to_target, &self->unk_C0, 0.2750000059604645f);
+    vec_scale(&aim_point, &self->matrix[1], -1.5f);
+    vec_add_ab(&aim_point, &aim_point, &self->position);
+    vec_scale(&to_target, &self->matrix[0], 0.2750000059604645f);
     vec_add_ab(&aim_point, &aim_point, &to_target);
     ball_damage_pushed(self, &muzzle, 0x10000, 0, 1, 0, 1.5f, ROW_345C08.damage, 1.0f);
     shot = flux_shot_spawn((u8 *)&muzzle, velocity_ptr, pvars->unk_18, mode);
@@ -842,7 +843,7 @@ void miniturret_update(struct Moby *self) {
 
     moby_point_position((s32)self, 0, origin);
     lob_velocity(velocity, origin, 0, 0, 1.5f, 11.0f, 0.3f, 0.0044f);
-    pvars->unk_24 = throw_landing_find(0.0044f, origin, velocity, pvars, pvars->unk_10, self, 0, (s32)((u8 *)(struct Miniturret2Vars *)pvars + 0x2C));
+    pvars->unk_24 = throw_landing_find(0.0044f, origin, velocity, pvars, pvars->unk_10, self, 0, (s32)(pvars->unk_2C));
     ready = 1;
     if (hero.state == 29) {
         if (!timer_tick(&hero.aim_fire_delay)) ready = 0;
@@ -1387,13 +1388,13 @@ extern void draw_callback_add_00348168(void (*)(void), RibbonGlowDrawView *);
 
 /* Steps the shot's three trail effects. While any is still alive it registers their draw
    callback; once all are gone and the shot is spent (state 2), it removes the moby. */
-void flux_shot_effects_update(RibbonGlowDrawView *moby) {
+void flux_shot_effects_update(struct Moby *moby) {
     int trail_alive = flux_trail_step(moby);
     int sprites_alive = flux_trail_tube_update(moby);
     int extra_alive = flux_trail_sprites_update(moby);
 
     if (trail_alive == 0 && sprites_alive == 0 && extra_alive == 0) {
-        if (moby->b32 == 2) {
+        if (moby->state == 2) {
             moby_remove(moby);
         }
     } else {
@@ -1542,7 +1543,7 @@ int flux_trail_step(RibbonGlowDrawView *shot)
         do {
             point->angle = angle_add(point->angle, point->angle2);
             flux_trail_point_offset((FluxTrailPoint *)points, i);
-            point = (struct FluxTrailStepPoint *)((u8 *)point + 0x30);
+            point = (struct FluxTrailStepPoint *)(point->unk_30);
             i++;
         } while (i < count);
     }

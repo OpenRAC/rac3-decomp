@@ -6,13 +6,14 @@
 #include "vu0.h"
 #include "structs/globals_weapons.h"
 #include "structs/weapons_types.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L39_00549930 */
 
 
 extern void moby_point_position_us(void *, s32, void *);
 extern void moby_anim_blend_flags(void *, s32, s32, s32, s32);
-extern f32 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern s32 hero_team_mobys_mp(void *);
 extern void *gun_aim_target_mp(void *, void *, void *, s32, s32, f32, f32, f32, f32, f32, s32, s32, void *, s32, s32, s32);
 extern void throw_velocity_solve_mp(f32, f32, f32, f32, void *, void *, void *, void *, s32);
@@ -105,8 +106,8 @@ void bomb_launcher_update_mp_us(struct Moby *obj) {
     if (e != 0) {
         struct Moby *p = e->speed;
         if (p != 0 && p->state != 254 && p->state != 253) {
-            f32 *q = moby_damage_record_us(p);
-            if (q != 0 && 0.0f < *q) {
+            struct DamageRecord *q = moby_damage_record_us(p);
+            if (q != 0 && 0.0f < q->health) {
                 m->speed = e->speed;
             }
         }

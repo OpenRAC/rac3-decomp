@@ -2,6 +2,7 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_02.h"
 #include "names/us/levels/shared.h"
+#include "structs/particle.h"
 
 #include "vu0.h"
 extern f32 fast_sin_us(f32);
@@ -11,7 +12,7 @@ extern f32 fast_cos_us(f32);
 extern f32 rand_range_us(f32, f32);
 extern s32 rand_int_us(s32, s32);
 extern s32 rand_below_us(s32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 
 /* localdecomp:start func_L02_0039EE78 */
 #include "vu0.h"
@@ -58,7 +59,7 @@ void item_machine_spawn_ring_burst_us(struct Moby *o) {
     s32 keep;
     ItemMachineDrawHelixRibbon2Data *tb;
     s32 d1;
-    u8 *p;
+    struct Particle *p;
 
     e = m->unk_18 != 0 ? moby_003A0C18(m->unk_04) : moby_003A0C18(m->unk_00);
     ang = 0.0f;
@@ -82,14 +83,14 @@ void item_machine_spawn_ring_burst_us(struct Moby *o) {
         p = particle_spawn_flame(&v10, &v0, c1, col, d1 != 0 ? -1 : 1, 0x40, 0x20, a * 210000.0f,
                               a * 210000.0f, b, 0);
         if (p != 0) {
-            keep = p[8] + 0x20;
-            p[2] = *tb->unk_164;
+            keep = p->spin + 0x20;
+            p->texture = *tb->unk_164;
         }
         p = particle_spawn_flame(&v10, &v0, c1, 0xF7F7F7, rand_below_us(2) != 0 ? -1 : 1, 0x30, 0x30,
                               a * 0.4f * 210000.0f, a * 0.4f * 210000.0f, b, 0);
         if (p != 0) {
-            p[2] = *tb->unk_164;
-            p[8] = keep;
+            p->texture = *tb->unk_164;
+            p->spin = keep;
         }
         ang = angle_add_us(ang, 0.15707964f);
     }

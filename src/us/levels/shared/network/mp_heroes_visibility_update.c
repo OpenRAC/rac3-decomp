@@ -147,7 +147,7 @@ void mp_heroes_visibility_update_us(void) {
                         ((MpHeroUnk454 *)p->unk_454)->unk_34 |= 1;
                     }
                 }
-                if ((p->unk_1A10 != 0 && p->item_in_hand == 10) || p->no_firing != 0) {
+                if ((p->fall_fade_pending != 0 && p->item_in_hand == 10) || p->no_firing != 0) {
                     if ((u8 *)p->item_moby != 0) {
                         p->item_moby->mode_flags |= 0x41;
                     }

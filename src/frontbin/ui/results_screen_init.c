@@ -43,14 +43,14 @@ extern void font_draw_string(f32, f32, s32, u8 *, s32, f32, f32, s32, s32, unsig
 void message_screen_text_draw(void) {
     s32 alpha;
     u8 *screen;
-    struct Moby *scene;
+    CutscenePlayback *scene;
     screen_render_default();
     screen = message_screen_state;
     if (screen[0x51] != 0) {
         font_select(1);
         begin_dma_section(1);
         scene = &cutscene_playback;
-        alpha = 0xE0 - (*(s16 *)&scene->prev_key - *(s32 *)&scene->mode_flags) * 3;
+        alpha = 0xE0 - (scene->length - scene->frame) * 3;
         if (alpha < 0) alpha = 0;
         if (alpha > 0xC0) alpha = 0xC0;
         if (alpha > 0) {

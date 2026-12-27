@@ -121,7 +121,7 @@ extern void fps_cam_reset(void *, vu0_v4 *, f32, f32);
  * order; the head's zero stores before f[0x135]; 0x11's 7.0 limit as a local).
  */
 s32 hero_change_state_tyhrranosis_us(s32 action, s32 animate) {
-    u8 *objectSnapshot;
+    struct Moby *objectSnapshot;
     struct Moby *hit_10, *hit_29, *hit_44, *hit_45; u8 *hit_52;
     s32 oldStep;
     u8 wasGliding;
@@ -390,7 +390,7 @@ s32 hero_change_state_tyhrranosis_us(s32 action, s32 animate) {
             return 0;
         }
         if (!animate) goto finish;
-        animation_21 = objectSnapshot[0x42];
+        animation_21 = objectSnapshot->prev_seq;
         {
             value_21 = hero_us.anim_frame; selected_21 = 6;
             if (hero_sequence_passthrough(animation_21) == 4 && value_21 > 3.0f && value_21 < 16.0f) selected_21 = 5;
@@ -401,7 +401,7 @@ s32 hero_change_state_tyhrranosis_us(s32 action, s32 animate) {
         hero_us.state_type = 1; hero_us.camera_request = 0;
         hero_us.speed = hero_frame_length_xy((char *)&hero_us.resolved_velocity); (*(vu0_q *)&hero_us.momentum = *(vu0_q *)&hero_us.resolved_velocity);
         if (!animate) goto finish;
-        animation_22 = objectSnapshot[0x42]; {
+        animation_22 = objectSnapshot->prev_seq; {
             value_22 = hero_us.anim_frame; selected_22 = 6;
             if (hero_sequence_passthrough(animation_22) == 4 && value_22 > 3.0f && value_22 < 16.0f) selected_22 = 5;
             hero_anim_set(selected_22, 4, 9.0f);
@@ -731,7 +731,7 @@ s32 hero_change_state_tyhrranosis_us(s32 action, s32 animate) {
         else if (hero_us.state == 0x9) {
             index = (s32)hero_us.anim_frame;
             animation_41 = 8;
-            if (hero_sequence_passthrough(objectSnapshot[0x42]) == 4) animation_41 = hero_jump_sequence_by_frame_tyhrranosis_us[index];
+            if (hero_sequence_passthrough(objectSnapshot->prev_seq) == 4) animation_41 = hero_jump_sequence_by_frame_tyhrranosis_us[index];
             hero_anim_set(animation_41, 0, 5.0f);
         }
         else if (hero_us.state == 0x54) hero_anim_set(3, 5, 3.0f);

@@ -2,6 +2,7 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
+#include "structs/particle.h"
 
 #include "vu0.h"
 #include "vu0.h"
@@ -34,7 +35,7 @@ extern s32 rand_below_us(s32);
 extern void vec_rotate_axis_us(void *, void *, void *, f32);
 extern f32 rand_range_signed_us(f32, f32);
 extern s32 random_next_us(void);
-extern u8 *particle_spawn_sparkle(void *, s32, f32, f32, u32, s32, s32, void *, f32, s32);
+extern struct Particle *particle_spawn_sparkle(void *, s32, f32, f32, u32, s32, s32, void *, f32, s32);
 
 /* Spawns the given number of pairs of sparkle particles at a shot's impact point, thrown out
    around the surface's up direction. */
@@ -43,7 +44,7 @@ void miniturret_hit_sparkles_us(u8 *pos, s32 count) {
     f32 size, speed;
     s32 spin, i;
     u32 colour;
-    u8 *p;
+    struct Particle *p;
     u8 *r;
 
     vec_sub_ab(&delta, &D_L01_001E2A40_0032DA38, pos);
@@ -69,17 +70,17 @@ void miniturret_hit_sparkles_us(u8 *pos, s32 count) {
             if ((random_next_us() & 1) == 0) {
                 vec_scale_us(&velocity, &velocity, 1.5f);
                 p = particle_spawn_sparkle(&at, 0x3c, size * 0.1f * 3.5f, size, colour, 0, spin, &velocity, D_L01_001DCEE0, 1);
-                if (p) p[9] = 0x74;
+                if (p) p->draw_range = 0x74;
                 p = particle_spawn_sparkle(&at, 0x3c, size * 0.07f * 3.5f, size * 0.7f, 0x7F7F7F7F, 1, -spin, &velocity, D_L01_001DCEE0, 1);
-                if (p) p[9] = 0x74;
+                if (p) p->draw_range = 0x74;
             } else {
                 vec_sub_ba(&t50, &D_L01_001E2A40_0032DA38, &at);
                 vec_set_length_us(&t50, &t50, speed);
                 vec_add_ab(&velocity, &velocity, &t50);
                 p = particle_spawn_sparkle(&at, 0x28, size * 0.1f * 20.5f, size, colour, 0, spin, &velocity, D_L01_001DCEE0, 1);
-                if (p) p[9] = 0x74;
+                if (p) p->draw_range = 0x74;
                 p = particle_spawn_sparkle(&at, 0x28, size * 0.07f * 20.5f, size * 0.7f, 0x7F7F7F7F, 1, -spin, &velocity, D_L01_001DCEE0, 1);
-                if (p) p[9] = 0x74;
+                if (p) p->draw_range = 0x74;
             }
         }
 }

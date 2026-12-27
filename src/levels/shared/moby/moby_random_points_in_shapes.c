@@ -171,7 +171,7 @@ s32 moby_random_points_in_shapes(f32 density, struct Moby *moby, s32 limit, vu0_
         }
         case 4: {
             f32 radius, negative;
-            struct MobyRandomPointsInShapesData *data = (struct MobyRandomPointsInShapesData *)((u8 *)shape + 4);
+            struct MobyRandomPointsInShapesData *data = (struct MobyRandomPointsInShapesData *)&shape->unk_04;
             func_0013D590(&center, (void *)(0x70000000 + (*(s16 *)(data) << 4)), moby->scale);
             func_0013D590(&random, (void *)(0x70000000 + (data->unk_02 << 4)), moby->scale);
             vec_sub_ab(&delta, &random, &center);

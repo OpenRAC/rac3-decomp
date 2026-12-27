@@ -85,7 +85,7 @@ extern f32 blade_enemy_knockback_distance;
 __asm__(".extern D_L23_001DE220, 4");
 extern vu0_v4 coll_hit_point_holostar;
 #include "structs/hero.h"
-extern void *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern void moby_hit_flash_start_front(void *, void *);
 extern f32 vec_length(void *);
 extern s32 coll_line(void *, void *, s32, void *, void *);
@@ -314,7 +314,7 @@ void breakable_scenery_glow_draw(struct Moby *arg0);
 void breakable_scenery_update(struct Moby *moby)
 {
     struct BreakableSceneryVars *pvars = moby->pvar;
-    struct Moby *hit;
+    struct MobyHit *hit;
     u16 *entry;
     u16 *entry2;
     HolostarProjectileSpawnMatrixView *matrix;
@@ -328,7 +328,7 @@ void breakable_scenery_update(struct Moby *moby)
     if (moby->state == 1) {
         hit = damage_queue_get(moby, -1, 0);
         if (hit != 0) {
-            pvars->unk_08 -= hit->scale;
+            pvars->unk_08 -= hit->damage;
             if (pvars->unk_08 <= 0.0f)
                 moby_set_state(moby, 2, -1);
         }
@@ -1175,7 +1175,7 @@ void holostar_boss_debug_lines_draw(void *self);
 void holostar_boss_upkeep(struct Moby *moby)
 {
     struct HolostarBossL23Vars *pvars = moby->pvar;
-    struct HolostarBossUpkeepHit *hit;
+    struct MobyHit *hit;
     s32 immune_frames;
     f32 damage_since_mark;
     f32 knockback_length;
@@ -1187,20 +1187,20 @@ void holostar_boss_upkeep(struct Moby *moby)
         holostar_boss_init(moby);
     hit = damage_queue_get(moby, -1, 0);
     if (hit != 0) {
-        if (frame_counter >= pvars->unk_33C && hit->unk_2C > 2.0f) {
-            immune_frames = (s32)hit->unk_2C >> 1;
+        if (frame_counter >= pvars->unk_33C && hit->damage > 2.0f) {
+            immune_frames = (s32)hit->damage >> 1;
             if (immune_frames > 20)
                 immune_frames = 20;
             pvars->unk_33C = frame_counter + immune_frames;
-            pvars->unk_30 -= hit->unk_2C;
+            pvars->unk_30 -= hit->damage;
             pvars->pulse.to[0] = 0xFF;
             moby_hit_flash_start_front(moby, &pvars->pulse);
             damage_since_mark = pvars->unk_338 - pvars->unk_30;
             if (pvars->unk_398 != 0 ? damage_since_mark >= 50.0f : damage_since_mark >= 35.0f) {
                 if (moby->state != 3) {
                     if (moby->state != 4) {
-                    if (hit->unk_2C >= 35.0f && hit->unk_20 != 0) {
-                        vec_sub_ba(&dir, &moby->position, ((u8 *)hit->unk_20) + 0x10);
+                    if (hit->damage >= 35.0f && hit->attacker != 0) {
+                        vec_sub_ba(&dir, &moby->position, ((u8 *)hit->attacker) + 0x10);
                         dir.z = 0.0f;
                         vec_set_length(&dir, &dir, holostar_boss_knockback_distance + holostar_boss_radius);
                         a = *(vu0_v4 *)&moby->position;

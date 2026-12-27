@@ -4,6 +4,7 @@
 #include "names/levels/level_09.h"
 #include "names/levels/shared.h"
 #include "structs/moby.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L09_00317890 */
 #include "vu0.h"
@@ -14,7 +15,7 @@ extern f32 gui_screen_height_tyhrranosis;
 __asm__(".extern D_001DC718, 8");
 extern s32 radar_blip_colors_tyhrranosis[] __attribute__((section(".sdata")));
 
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern f32 vec3_dot(void *, void *);
 extern void vec_scale(void *, void *, f32);
 extern f32 vec_length(void *);
@@ -33,14 +34,14 @@ void radar_l09_draw_blip(struct Moby *moby, s32 kind, void *up_vector, void *rad
     f32 half_size;
     f32 distance;
     f32 s;
-    u8 *damage_record;
+    struct DamageRecord *damage_record;
 
     half_size = 0.009f;
     if (kind != 1) {
         half_size = 0.0065f;
         damage_record = moby_damage_record(moby);
         if (damage_record != 0) {
-            switch (damage_record[8]) {
+            switch (damage_record->unk_08) {
             case 0:
                 half_size = 0.004f;
                 break;

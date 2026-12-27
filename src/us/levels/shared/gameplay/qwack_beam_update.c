@@ -9,6 +9,8 @@
 #include "structs/hero.h"
 #include "structs/gameplay_types.h"
 #include "structs/globals_gameplay.h"
+#include "structs/particle.h"
+#include "structs/enemy.h"
 
 /*
  * NTSC-U version of `qwack_beam_update` in src/levels/shared/gameplay/qwack_update.c: the
@@ -160,8 +162,8 @@ void qwack_beam_update_us(void *obj) {
     extern f32 rand_range_us(f32, f32);
     extern s32 fe_func_00382468(s32);
     extern f32 rand_range_signed_us(f32, f32);
-    extern u8 *particle_spawn_sparkle(void *, s32, f32, f32, u32, s32, s32, void *, f32, s32);
-    extern u8 *particle_spawn_homing_spark(void *, s32, f32, f32, s32, s32, s32, void *, u8 *);
+    extern struct Particle *particle_spawn_sparkle(void *, s32, f32, f32, u32, s32, s32, void *, f32, s32);
+    extern struct Particle *particle_spawn_homing_spark(void *, s32, f32, f32, s32, s32, s32, void *, u8 *);
     extern s32 fe_func_0038CAD0(void *);
     vu0_v4 bend;
     vu0_v4 seg;
@@ -173,7 +175,7 @@ void qwack_beam_update_us(void *obj) {
     vu0_v4 a;
     struct Moby *self = obj;
     Vars *vars = self->pvar;
-    f32 *rec;
+    struct DamageRecord *rec;
     f32 dist;
     f32 size;
     s32 n;
@@ -185,7 +187,7 @@ void qwack_beam_update_us(void *obj) {
     s32 sgn;
     s32 c0;
     s32 c1;
-    u8 *p;
+    struct Particle *p;
 
     up.x = 0.0f;
     up.w = 1.0f;
@@ -193,7 +195,7 @@ void qwack_beam_update_us(void *obj) {
     D_L01_001E1E54_0037E830 = angle_wrap(D_L01_001E1E54_0037E830 + qwack_beam_spiral_turn_speed_us);
     vec_set_length_us(&bend, &self->matrix[1], -D_L01_001E1E50_0037E830);
     if (vars->target != 0 && (rec = moby_damage_record_us(vars->target)) != 0) {
-        fe_func_0038CE20(&tmp, vars->target + 0xE0, rec[4]);
+        fe_func_0038CE20(&tmp, vars->target + 0xE0, rec->aim_height);
         vadd_ba_0037F948(&end, vars->target + 0x10, &tmp);
     } else {
         fe_func_00382760(&end, D_L01_001DDBC4_0037E830, vars->yaw, vars->pitch);
@@ -307,24 +309,24 @@ void qwack_beam_update_us(void *obj) {
         *(vu0_q *)&tmp = *(qwack_beam_spiral_path_a_us + 11);
         p = particle_spawn_sparkle(&tmp, 30, size * 0.1f, size, c0, 0, sgn, zero_vector_us_l01, 0.003f, 1);
         if (p != 0) {
-            p[2] = particle_type_textures_us[97][7];
+            p->texture = particle_type_textures_us[97][7];
         }
         sgn = -sgn;
         p = particle_spawn_sparkle(&tmp, 30, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, sgn, zero_vector_us_l01, 0.003f, 1);
         if (p != 0) {
-            p[2] = particle_type_textures_us[97][7];
+            p->texture = particle_type_textures_us[97][7];
         }
     }
     if (fe_func_00382468(2) == 0) {
         *(vu0_q *)&tmp = *(qwack_beam_spiral_path_b_us + 11);
         p = particle_spawn_sparkle(&tmp, 30, size * 0.1f, size, c1, 0, sgn, zero_vector_us_l01, 0.003f, 1);
         if (p != 0) {
-            p[2] = particle_type_textures_us[97][7];
+            p->texture = particle_type_textures_us[97][7];
         }
         sgn = -sgn;
         p = particle_spawn_sparkle(&tmp, 30, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, sgn, zero_vector_us_l01, 0.003f, 1);
         if (p != 0) {
-            p[2] = particle_type_textures_us[97][7];
+            p->texture = particle_type_textures_us[97][7];
         }
     }
     vec_sub_ab(&dir, &qwack_beam_points_us[1], &qwack_beam_points_us[0]);
@@ -369,11 +371,11 @@ void qwack_beam_update_us(void *obj) {
             }
             p = particle_spawn_homing_spark(&tmp, cnt, size * 0.1f, size, sel, 0, sgn, &d, vars->target);
             if (p != 0) {
-                p[2] = particle_type_textures_us[97][6];
+                p->texture = particle_type_textures_us[97][6];
             }
             p = particle_spawn_homing_spark(&tmp, cnt, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, -sgn, &d, vars->target);
             if (p != 0) {
-                p[2] = particle_type_textures_us[97][6];
+                p->texture = particle_type_textures_us[97][6];
             }
         }
     }

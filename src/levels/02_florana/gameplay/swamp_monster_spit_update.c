@@ -13,6 +13,7 @@
 #include "structs/sound.h"
 #include "structs/globals_weapons.h"
 #include "structs/gameplay_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L02_0039C730 */
 #include "vu0.h"
@@ -40,14 +41,14 @@ void swamp_monster_spit_update(struct Moby *moby) {
     extern f32 fast_cos(f32);
     extern f32 fast_sin(f32);
     extern s32 colour_lerp(s32, s32, f32);
-    extern u8 *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+    extern struct Particle *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
     extern void particle_spawn_three_phase(void *, void *, void *, s32, s32, s32, s32, s32, s32);
     struct SwampMonsterSpitVars *pvars = moby->pvar;
     vu0_v4 next_pos;
     SwampMonsterSpitUpdateView hit;
     vu0_v4 dir;
     SwampMonsterSpitUpdateView info;
-    u8 *particle;
+    struct Particle *particle;
     struct Moby *hit_moby;
     s32 i, j;
     f32 angle, spread, lift;
@@ -62,11 +63,11 @@ void swamp_monster_spit_update(struct Moby *moby) {
     case 0:
         particle = particle_spawn_ember(&moby->position, zero_vector, 5, 0x4F, 0xFF90, (s32)rand_angle(), 472500.0f, -1000.0f, 0.95f, 0.0f, 0.0f);
         if (particle != 0) {
-            particle[2] = *D_L02_0021E27C[0];
+            particle->texture = *D_L02_0021E27C[0];
         }
         particle = particle_spawn_ember(&moby->position, zero_vector, 5, 0x4F, 0x10A182, (s32)rand_angle(), 168000.0f, -1000.0f, 0.95f, 0.0f, 0.0f);
         if (particle != 0) {
-            particle[2] = *D_L02_0021E27C[0];
+            particle->texture = *D_L02_0021E27C[0];
         }
         vec_add_ba(&next_pos, &moby->position, pvars);
         damage_info_fill(&hit, moby, 1, pvars->damage, pvars);
@@ -177,32 +178,32 @@ typedef struct SwampMonsterSpit {
     char padD0[0x20];
     vu0_v4 unk_F0;
 } SwampMonsterSpit;
-extern SwampMonsterSpit *moby_spawn(int a, int b);
+extern struct Moby *moby_spawn(int a, int b);
 extern void mat3_from_euler_vu0(vu0_v4 *a, vu0_v4 *b);
 /* Spawns the Swamp Monster's spit (class 0x18A5) at `position` with the given velocity and
    damage, owned by the monster. Returns the new moby, or 0 if no slot was free. */
 SwampMonsterSpit *swamp_monster_spit(SwampMonsterSpit *owner, vu0_v4 *velocity, vu0_v4 *position, float damage) {
-    SwampMonsterSpit *shot = moby_spawn(0x18A5, 0x80);
+    struct Moby *shot = moby_spawn(0x18A5, 0x80);
     SwampMonsterSpitVars *pvars;
     vu0_v4 tmp;
     if (shot != 0) {
-        shot->unk_30 = 255;
-        shot->unk_32 = 255;
-        shot->unk_31 = 1;
-        shot->unk_20 = 0;
-        pvars = shot->pvars;
-        shot->unk_38 = owner->unk_38;
-        shot->unk_10 = *position;
+        shot->update_dist = 255;
+        shot->draw_dist = 255;
+        shot->in_view = 1;
+        shot->state = 0;
+        pvars = shot->pvar;
+        shot->light = owner->unk_38;
+        shot->position = *position;
         pvars->v = *velocity;
         pvars->damage = damage;
         pvars->unk_20 = 0.15f;
         pvars->owner = owner;
-        shot->flags |= 0x208;
-        shot->unk_F0 = owner->unk_F0;
-        mat3_from_euler_vu0(&shot->unk_C0, &shot->unk_F0);
-        shot->flags |= 0x100;
-        shot->unk_23 = 0x80;
-        shot->unk_2C = 1.0f;
+        shot->mode_flags |= 0x208;
+        shot->rotation = owner->unk_F0;
+        mat3_from_euler_vu0(&shot->matrix[0], &shot->rotation);
+        shot->mode_flags |= 0x100;
+        shot->opacity = 0x80;
+        shot->scale = 1.0f;
         pvars->unk_24 = 0;
         tmp = *position;
     }
@@ -222,8 +223,8 @@ extern float cosine_ease(float a, float b, float c);
 
 /* Update of a tipping platform. Once the hero has stood on it (probably) it shakes, swings down
    to 75 degrees, stays there for 250 frames and swings back more slowly. */
-void tipping_platform_update(TippingPlatform *self) {
-    SwampMonsterSpitUpdateTippingPlatformVars *pvars = self->pvars;
+void tipping_platform_update(struct Moby *self) {
+    SwampMonsterSpitUpdateTippingPlatformVars *pvars = self->pvar;
     vu0_v4 jitter;
     tipping_platform_init(self);
     if (self->state != 0) {
@@ -246,25 +247,25 @@ void tipping_platform_update(TippingPlatform *self) {
             self->state = 3;
             pvars->unk_78 = (pvars->unk_7E * 5 + 2) / 6;
             pvars->unk_70 = 1.0f / pvars->unk_78;
-            self->unk_10 = pvars->unk_80;
-            self->unk_14 = pvars->unk_84;
-            self->unk_18 = pvars->unk_88;
-            self->unk_1C = pvars->unk_8C;
+            self->position.x = pvars->unk_80;
+            self->position.y = pvars->unk_84;
+            self->position.z = pvars->unk_88;
+            self->position.w = pvars->unk_8C;
             pvars->unk_7A = 1;
             moby_play_sound(3, 0, self);
         } else if (pvars->unk_7A != 0) {
-            pvars->unk_80 = self->unk_10;
-            pvars->unk_84 = self->unk_14;
-            pvars->unk_88 = self->unk_18;
-            pvars->unk_8C = self->unk_1C;
+            pvars->unk_80 = self->position.x;
+            pvars->unk_84 = self->position.y;
+            pvars->unk_88 = self->position.z;
+            pvars->unk_8C = self->position.w;
             vec_random_direction_length(&jitter, 0.0f, 0.1f);
-            vec_add_ab(&self->unk_10, &self->unk_10, &jitter);
+            vec_add_ab(&self->position.x, &self->position.x, &jitter);
             pvars->unk_7A = 0;
         } else {
-            self->unk_10 = pvars->unk_80;
-            self->unk_14 = pvars->unk_84;
-            self->unk_18 = pvars->unk_88;
-            self->unk_1C = pvars->unk_8C;
+            self->position.x = pvars->unk_80;
+            self->position.y = pvars->unk_84;
+            self->position.z = pvars->unk_88;
+            self->position.w = pvars->unk_8C;
             pvars->unk_7A = 1;
         }
         break;
@@ -273,7 +274,7 @@ void tipping_platform_update(TippingPlatform *self) {
             pvars->unk_78 = 250;
             self->state = 4;
         } else {
-            self->unk_F0 = cosine_ease(1.3089969f, 0.0f, pvars->unk_78 * pvars->unk_70);
+            self->rotation.x = cosine_ease(1.3089969f, 0.0f, pvars->unk_78 * pvars->unk_70);
         }
         break;
     case 4:
@@ -288,7 +289,7 @@ void tipping_platform_update(TippingPlatform *self) {
         if (timer_tick_short(&pvars->unk_78)) {
             self->state = 1;
         } else {
-            self->unk_F0 = cosine_ease(0.0f, 1.3089969f, pvars->unk_78 * pvars->unk_70);
+            self->rotation.x = cosine_ease(0.0f, 1.3089969f, pvars->unk_78 * pvars->unk_70);
         }
         break;
     case 6:
@@ -305,14 +306,6 @@ typedef struct {
     s16 unk_7A;
     u16 unk_7C;
 } B_39D160;
-typedef struct {
-    u8 pad0[0x20];
-    u8 unk_20;
-    u8 pad21[0x47];
-    B_39D160 *pvars;
-    u8 pad6C[0x44];
-    u8 unk_B0;
-} S_39D160;
 extern s32 area_deaths[][16];
 __asm__(".extern D_001C5290, 16");
 extern s32 level_current;
@@ -320,15 +313,15 @@ __asm__(".extern D_001D545C, 16");
 
 /* First-frame setup of the tipping platform: moves to state 1 and scales the shake time by the
    hero's deaths in this area (capped at 3). */
-void tipping_platform_init(S_39D160 *self) {
+void tipping_platform_init(struct Moby *self) {
     B_39D160 *pvars;
     s32 deaths;
-    if (self->unk_20 == 0) {
-        pvars = self->pvars;
+    if (self->state == 0) {
+        pvars = self->pvar;
         pvars->unk_7A = 1;
         pvars->flags6C |= 1;
-        self->unk_20 = 1;
-        deaths = area_deaths[level_current][self->unk_B0];
+        self->state = 1;
+        deaths = area_deaths[level_current][self->mission];
         if (deaths >= 4) deaths = 3;
         /* The factor truncates to 1 for every count from 0 to 3, so the shake time does not
            change. */
@@ -357,8 +350,8 @@ extern s32 point_in_cuboid(void *, s32, s32);
 /* Update of a two-pose moving structure: waits for the hero to enter a shape group (or for a
    moby group to be cleared, or a saved progress flag), then over 100 frames swings 90 degrees,
    optionally dropping or rising 10 units. One variant swings back when the hero enters a cuboid. */
-void swinging_structure_update(SwingingStructure *self) {
-    SwingingStructureVars *pvars = self->pvars;
+void swinging_structure_update(struct Moby *self) {
+    SwingingStructureVars *pvars = self->pvar;
     float gain, damping, time_left;
     struct SoundSlot *slot;
     s32 sound_slot;
@@ -367,7 +360,7 @@ void swinging_structure_update(SwingingStructure *self) {
     case 1:
         if (pvars->zone == -1) break;
         if (point_in_shape_group(hero_position, pvars->zone) == 0) break;
-        if (pvars->unk_A4 != 0 && (progress_flags[level_current_sda][self->unk_B0] & 0x80)) break;
+        if (pvars->unk_A4 != 0 && (progress_flags[level_current_sda][self->mission] & 0x80)) break;
         if (pvars->record_index != -1) func_003C5D60(pvars->record_index);
         self->state = 3;
         pvars->damping = 0;
@@ -394,7 +387,7 @@ void swinging_structure_update(SwingingStructure *self) {
                 damping = pvars->damping;
                 joint_layer_drive(self, pvars->layer, 0, gain, damping);
             } else {
-                if (progress_flags[level_current_sda][self->unk_B0] & 0x80) {
+                if (progress_flags[level_current_sda][self->mission] & 0x80) {
                     self->state = 4;
                     pvars->damping = 0;
                     pvars->unk_04 = 100;
@@ -405,7 +398,7 @@ void swinging_structure_update(SwingingStructure *self) {
                 break;
             }
         }
-        if (progress_flags[level_current][self->unk_B0] & 0x80) {
+        if (progress_flags[level_current][self->mission] & 0x80) {
             self->state = 4;
             pvars->damping = 0;
             pvars->unk_04 = 100;
@@ -423,10 +416,10 @@ void swinging_structure_update(SwingingStructure *self) {
         if (pvars->unk_90 != 0) {
             pvars->damping = cosine_ease(6.2831855f, 0.0f, time_left);
             joint_layer_drive(self, pvars->layer, 0, 1.0f, 0.0f);
-            self->unk_F4 = cosine_ease(-1.5707964f, 0.0f, time_left);
-            self->unk_18 = cosine_ease(pvars->unk_0C + 10.0f, pvars->unk_0C, time_left);
+            self->rotation.y = cosine_ease(-1.5707964f, 0.0f, time_left);
+            self->position.z = cosine_ease(pvars->unk_0C + 10.0f, pvars->unk_0C, time_left);
         } else {
-            self->unk_F4 = cosine_ease(1.5707964f, 0.0f, time_left);
+            self->rotation.y = cosine_ease(1.5707964f, 0.0f, time_left);
         }
         goto tail;
     case 4:
@@ -438,10 +431,10 @@ void swinging_structure_update(SwingingStructure *self) {
         if (pvars->unk_90 != 0) {
             pvars->damping = cosine_ease(0.0f, 6.2831855f, time_left);
             joint_layer_drive(self, pvars->layer, 0, 1.0f, 0.0f);
-            self->unk_F4 = cosine_ease(0.0f, -1.5707964f, time_left);
-            self->unk_18 = cosine_ease(pvars->unk_0C, pvars->unk_0C + 10.0f, time_left);
+            self->rotation.y = cosine_ease(0.0f, -1.5707964f, time_left);
+            self->position.z = cosine_ease(pvars->unk_0C, pvars->unk_0C + 10.0f, time_left);
         } else {
-            self->unk_F4 = cosine_ease(0.0f, 1.5707964f, time_left);
+            self->rotation.y = cosine_ease(0.0f, 1.5707964f, time_left);
         }
     tail:
         if (sound_slot_active_for_moby(self, pvars->unk_94) == 0) {
@@ -490,32 +483,20 @@ typedef struct {
     u8 pad94[0x10];
     s32 unk_A4;
 } B_39D680;
-typedef struct {
-    u8 pad0[0x18];
-    float unk_18;
-    u8 pad1C[4];
-    u8 state;
-    u8 pad21[0x47];
-    B_39D680 *pvars;
-    u8 pad6C[0x44];
-    u8 unk_B0;
-    u8 padB1[0x43];
-    float unk_F4;
-} S_39D680;
 __asm__(".extern D_001D545C_sda, 4");
 __asm__(".extern D_001BBC40, 16");
 
 /* First-frame setup of the two-pose structure: remembers its height and resets its joint spring.
    One that starts deployed is placed in the swung pose, unless its saved progress flag says it
    already moved back. */
-void swinging_structure_init(S_39D680 *self) {
+void swinging_structure_init(struct Moby *self) {
     B_39D680 *pvars;
     float damping;
     u8 state;
     float gain;
     if (self->state == 0) {
-        pvars = self->pvars;
-        pvars->unk_0C = self->unk_18;
+        pvars = self->pvar;
+        pvars->unk_0C = self->position.z;
         pvars->damping = 0;
         pvars->unk_08 = 0.01f;
         gain = 1.0f;
@@ -524,12 +505,12 @@ void swinging_structure_init(S_39D680 *self) {
         pvars->damping = damping;
         joint_layer_drive(self, pvars->layer, 0, gain, damping);
         if (pvars->unk_06 != 0) {
-            if (pvars->unk_A4 == 0 || (progress_flags[level_current_sda][self->unk_B0] & 0x80) == 0) {
+            if (pvars->unk_A4 == 0 || (progress_flags[level_current_sda][self->mission] & 0x80) == 0) {
                 if (pvars->unk_90 != 0) {
-                    self->unk_F4 = -1.5707964f;
-                    self->unk_18 = pvars->unk_0C + 10.0f;
+                    self->rotation.y = -1.5707964f;
+                    self->position.z = pvars->unk_0C + 10.0f;
                 } else {
-                    self->unk_F4 = 1.5707964f;
+                    self->rotation.y = 1.5707964f;
                 }
             }
             state = 2;
@@ -580,10 +561,6 @@ typedef struct {
     /* 0x1C */ f32 unk_1C;
     /* 0x20 */ s32 unk_20;
 } SwampMonsterSpitUpdateDamageInfo;
-typedef struct {
-    /* 0x00 */ u8 pad[0x9C];
-    /* 0x9C */ s32 unk_9C;
-} C_39D7D0;
 
 extern struct Hero hero;
 extern f32 lunging_head_trap_hit_radius;
@@ -618,7 +595,7 @@ extern void quat_rotate_vec(void *, void *, void *);
 extern void vec_scale(void *, void *, f32);
 extern s32 rand_below(s32);
 extern s32 rand_int(s32, s32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void vec_jitter(void *, f32);
 extern void particle_spawn_glare(void *, void *, s32, f32);
 extern s32 sound_slot_active_for_moby(void *, s32);
@@ -626,7 +603,7 @@ extern s32 sound_slot_active_for_moby(void *, s32);
 /* Update of a trap that waits to be triggered, shoots a head out 4.6 units along its facing,
    damages what is in front of it, holds, and draws back. A hero caught by it is forced into
    another state and carried until it has mostly retracted. */
-void lunging_head_trap_update(LungingHeadTrap *self) {
+void lunging_head_trap_update(struct Moby *self) {
     LungingHeadTrapVars *pvars;
     s32 i;
     s32 j;
@@ -636,7 +613,7 @@ void lunging_head_trap_update(LungingHeadTrap *self) {
     struct SoundSlot *slot_record;
 
     lunging_head_trap_init(self);
-    pvars = self->pvars;
+    pvars = self->pvar;
 
     if ((LungingHeadTrap *)hero.ground_moby == self && hero.ground_frames >= 2) {
         SwampMonsterSpitUpdateDamageInfo s;
@@ -644,7 +621,7 @@ void lunging_head_trap_update(LungingHeadTrap *self) {
         damage_info_fill_unpushed(&s, self, 0x10001, challenge_mode_active() != 0 ? challenge_mode_damage_by_level[level_current_sda] : 1.0f);
         s.unk_18 = 0;
         s.unk_19 = 1;
-        s.unk_1A = self->unk_AA;
+        s.unk_1A = self->oclass;
         damage_queue(hero.body_moby, &s);
         }
     }
@@ -676,16 +653,16 @@ void lunging_head_trap_update(LungingHeadTrap *self) {
             *(vu0_q *)&v = 0;
             v.x = lerp(4.6f, 0.0f, (f32)pvars->timer * pvars->unk_08);
             w = v;
-            vec_rotate_by_matrix(&w, &w, &self->axis);
-            vec_add_ab(&self->pos, &pvars->home, &w);
+            vec_rotate_by_matrix(&w, &w, &self->matrix[0]);
+            vec_add_ab(&self->position, &pvars->home, &w);
             }
             if (pvars->unk_24 != 0 && pvars->caught_hero != 0) {
                 hero_change_state_florana(0x31, 1);
                 hero.body_moby->ray_coll = -1;
-                if (vec3_dot(&self->rot, &hero.rot) > 0.0f) {
-                    hero.rot.z = angle_add(self->rot.z, 1.5707964f);
+                if (vec3_dot(&self->rotation, &hero.rot) > 0.0f) {
+                    hero.rot.z = angle_add(self->rotation.z, 1.5707964f);
                 } else {
-                    hero.rot.z = angle_add(self->rot.z, -1.5707964f);
+                    hero.rot.z = angle_add(self->rotation.z, -1.5707964f);
                 }
                 hero.unk_2888 = 1;
                 hero.unk_22D0 = hero.unk_22D8 = 1.3f;
@@ -701,11 +678,11 @@ void lunging_head_trap_update(LungingHeadTrap *self) {
             *(vu0_q *)&v = 0;
             v.x = 7.5f;
             v.z = 1.5f;
-            vec_rotate_by_matrix(&v, &v, &self->axis);
+            vec_rotate_by_matrix(&v, &v, &self->matrix[0]);
             hit_something = 0;
             vec_add_ab(&u, &pvars->home, &v);
             if (pvars->caught_hero == 0 && pvars->timer < 2 && pvars->zone != -1) {
-                hit_count = ball_damage(&u, lunging_head_trap_hit_radius, 0, self->unk_B8, 0);
+                hit_count = ball_damage(&u, lunging_head_trap_hit_radius, 0, self->parent, 0);
                 if (hit_count != 0) {
                     *(vu0_q *)&d = 0;
                     d.x = -1.0f;
@@ -718,7 +695,7 @@ void lunging_head_trap_update(LungingHeadTrap *self) {
                         damage_info_fill(&s, self, 0x10001, challenge_mode_active() != 0 ? challenge_mode_damage_by_level[level_current_sda] : 1.0f, &d);
                         s.unk_18 = 0;
                         s.unk_19 = 1;
-                        s.unk_1A = self->unk_AA;
+                        s.unk_1A = self->oclass;
                         damage_queue(collision_sphere_hits[j], &s);
                         hit_something = 1;
                     }
@@ -740,7 +717,7 @@ void lunging_head_trap_update(LungingHeadTrap *self) {
             vu0_v4 w;
             vu0_v4 q;
             f32 size;
-            u8 *particle;
+            struct Particle *particle;
             s32 count;
             s32 r;
             {
@@ -748,20 +725,20 @@ void lunging_head_trap_update(LungingHeadTrap *self) {
             v.x = 3.2f;
             v.z = 1.5f;
             count = 75;
-            vec_rotate_by_matrix(&v, &v, &self->axis);
-            vec_add_ba(&v, &self->pos, &v);
-            if (vec_distance_xy(&self->pos, camera_transform_florana) > 20.0f) count = 25;
+            vec_rotate_by_matrix(&v, &v, &self->matrix[0]);
+            vec_add_ba(&v, &self->position, &v);
+            if (vec_distance_xy(&self->position, camera_transform_florana) > 20.0f) count = 25;
             for (i = 0; i < count; i++) {
                 size = rand_range(0.25f, 1.5f) * 210000.0f;
-                quaternion_from_axis_angle(&q, &self->axis, angle_wrap((f32)i * 0.41887903f + rand_range_signed(0.0f, 0.06981317f)));
-                quat_rotate_vec(&w, &self->unk_E0, &q);
+                quaternion_from_axis_angle(&q, &self->matrix[0], angle_wrap((f32)i * 0.41887903f + rand_range_signed(0.0f, 0.06981317f)));
+                quat_rotate_vec(&w, &self->matrix[2], &q);
                 vec_add_ab(&u, &v, &w);
                 vec_scale(&w, &w, rand_range(3.0f, 5.0f) * 0.020000001f);
                 r = rand_below(3) - 1;
                 particle = particle_spawn_flame(&u, &w, (rand_int(40, 70) * 5 + 2) / 6, 0x7F7F7F, r, 0x40, 0, size, size, 0.0f, 0);
                 if (particle != 0) {
-                    particle[2] = particle_type_textures.id[0];
-                    particle[3] = 0x44;
+                    particle->texture = particle_type_textures.id[0];
+                    particle->blend = 0x44;
                 }
                 if (rand_below(3) == 0) {
                     vec_scale(&w, &w, 4.0f);
@@ -806,8 +783,8 @@ void lunging_head_trap_update(LungingHeadTrap *self) {
             *(vu0_q *)&v = 0;
             v.x = cosine_ease(0.0f, 4.6f, (f32)pvars->timer * pvars->unk_08);
             w = v;
-            vec_rotate_by_matrix(&w, &w, &self->axis);
-            vec_add_ab(&self->pos, &pvars->home, &w);
+            vec_rotate_by_matrix(&w, &w, &self->matrix[0]);
+            vec_add_ab(&self->position, &pvars->home, &w);
         }
         if (pvars->unk_24 != 0 && pvars->caught_hero != 0) {
             if (pvars->timer < 50) {
@@ -828,10 +805,10 @@ void lunging_head_trap_update(LungingHeadTrap *self) {
             } else {
                 hero_change_state_florana(0x31, 1);
                 hero.body_moby->ray_coll = -1;
-                if (vec3_dot(&self->rot, &hero.rot) > 0.0f) {
-                    hero.rot.z = angle_add(self->rot.z, 1.5707964f);
+                if (vec3_dot(&self->rotation, &hero.rot) > 0.0f) {
+                    hero.rot.z = angle_add(self->rotation.z, 1.5707964f);
                 } else {
-                    hero.rot.z = angle_add(self->rot.z, -1.5707964f);
+                    hero.rot.z = angle_add(self->rotation.z, -1.5707964f);
                 }
                 hero.unk_2888 = 1;
                 hero.unk_22D0 = hero.unk_22D8 = 1.3f;

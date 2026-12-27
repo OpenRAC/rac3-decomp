@@ -8,6 +8,7 @@
 #include "structs/shared_effects_records.h"
 #include "structs/effects_types.h"
 #include "structs/render_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L39_0053FC50 */
 #include "vu0.h"
@@ -26,11 +27,11 @@ extern f32 rand_range_signed_mp(f32, f32);
 extern f32 rand_range_mp(f32, f32);
 extern f32 angle_add(f32, f32);
 extern void dir_from_angles(void *, f32, f32, f32);
-extern struct ExplosionEffectsRecord2 *particle_spawn_smoke(void *, f32, f32, f32, s32, f32, void *, u32, s32);
+extern struct Particle *particle_spawn_smoke(void *, f32, f32, f32, s32, f32, void *, u32, s32);
 extern s32 rand_int_mp(s32, s32);
 extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
-extern struct ExplosionEffectsRecord2 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void gravity_up_at_mp(void *, void *, s32);
 extern void vec_scale(void *, void *, f32);
 
@@ -86,7 +87,7 @@ void explosion_effects_spawn(struct Moby *moby, s32 unused, s32 detail) {
     for (i = 0; i < count; i++) {
         f32 a;
         f32 b;
-        struct ExplosionEffectsRecord2 *q;
+        struct Particle *q;
         p50.x = burst_center.x + rand_range_signed_mp(0.0f, 1.0f);
         spin = -spin;
         p50.y = burst_center.y + rand_range_signed_mp(0.0f, 1.0f);
@@ -97,16 +98,16 @@ void explosion_effects_spawn(struct Moby *moby, s32 unused, s32 detail) {
         q = particle_spawn_smoke(&p50, 0.0f, 1.0f, 1.01f, spin, 315000.0f, &v60, 0x7F60A0FF, 1);
         if (q != 0) {
             s32 r;
-            struct ExplosionEffectsRecord *data;
+            SmokeData *data;
             r = rand_int_mp(0x28, 0x46);
-            q->unk_09 = 0x44;
-            q->unk_0A = (r * 5 + 2) / 6;
-            data = (u8 *)q + 0x20;
-            data->unk_04 = 3;
+            q->draw_range = 0x44;
+            q->timer = (r * 5 + 2) / 6;
+            data = &q->data.smoke;
+            data->state = 3;
             r = rand_int_mp(1, 10);
-            data->unk_0A = 0x40;
-            data->unk_1C = (r * 5 + 2) / 6;
-            data->unk_0B = q->unk_0A;
+            data->alpha = 0x40;
+            data->drift.w = (r * 5 + 2) / 6;
+            data->fade_frames = q->timer;
         }
     }
 
@@ -130,7 +131,7 @@ void explosion_effects_spawn(struct Moby *moby, s32 unused, s32 detail) {
         f32 big;
         f32 sp;
         f32 yaw;
-        struct ExplosionEffectsRecord2 *q;
+        struct Particle *q;
         k = rand_range_signed_mp(2.0f, 5.0f);
         r = rand_int_mp(0x32, 0x50);
         p50.x = burst_center.x + rand_range_signed_mp(0.0f, 0.1f);
@@ -155,7 +156,7 @@ void explosion_effects_spawn(struct Moby *moby, s32 unused, s32 detail) {
         sz *= 6.0f;
         q = particle_spawn_flame(&p50, &v60, col, 0x202080, -k, 0x30, 0x30, sz * 210000.0f, 4200.0f, 0.00584f, 1);
         if (q != 0) {
-            q->unk_02 = *particle_texture_table[0x35];
+            q->texture = *particle_texture_table[0x35];
         }
     }
 
@@ -179,7 +180,7 @@ void explosion_effects_spawn(struct Moby *moby, s32 unused, s32 detail) {
         s32 k;
         s32 r;
         f32 sz;
-        struct ExplosionEffectsRecord2 *q;
+        struct Particle *q;
         gravity_up_at_mp(&p70, &p70, 0);
         vec_scale(&v60, &p70, -(rand_range_mp(0.2f, 3.0f) * 0.020000001f));
         r = (rand_int_mp(0x5A, 0xB4) * 5 + 2) / 6;
@@ -190,16 +191,16 @@ void explosion_effects_spawn(struct Moby *moby, s32 unused, s32 detail) {
         p80.z = burst_center.z + rand_range_signed_mp(0.0f, 0.75f);
         q = particle_spawn_smoke(&p80, 0.0f, 1.0f, 1.01f, k, sz, &v60, 0x7F202020, 1);
         if (q != 0) {
-            struct ExplosionEffectsRecord *data;
-            q->unk_0A = r;
-            q->unk_03 = 0x44;
-            q->unk_09 = 0x44;
-            data = (u8 *)q + 0x20;
+            SmokeData *data;
+            q->timer = r;
+            q->blend = 0x44;
+            q->draw_range = 0x44;
+            data = &q->data.smoke;
             k = rand_int_mp(7, 0xF);
-            data->unk_04 = 3;
-            data->unk_0A = 0x7F;
-            data->unk_1C = (k * 5 + 2) / 6;
-            data->unk_0B = q->unk_0A;
+            data->state = 3;
+            data->alpha = 0x7F;
+            data->drift.w = (k * 5 + 2) / 6;
+            data->fade_frames = q->timer;
         }
     }
 }

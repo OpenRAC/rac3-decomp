@@ -103,7 +103,7 @@ void level_up_effect_update_us(struct Moby *obj)
                         damage_info_fill(&hit, obj, 0x1030000, 30.0f, &v);
                         hit.vector = *(vu0_q *)&v;
                         hit.flags = 1;
-                        ((f32 *)&hit.vector)[3] = 5627.9248046875f;
+                        ((vu0_v4 *) &hit.vector)->w = 5627.9248046875f;
                         hit.type = 5;
                         hit.mode = 3;
                         hit.class_id = ((struct Moby *)ball_touched_mobys_us[j])->oclass;
@@ -164,7 +164,7 @@ void level_up_effect_update_us(struct Moby *obj)
         vec_sub_ab(&v, &D_L01_001E2A40_003179A0, &*(vu0_q *)&particle->pos);
         vec_set_length_us((f32 *)&v, (f32 *)&v, 0.15f);
         vec_add_ab(&*(vu0_q *)&particle->pos, &*(vu0_q *)&particle->pos, &v);
-        ((f32 *)&*(vu0_q *)&particle->pos)[3] = 5.0f;
+        ((vu0_v4 *) &*(vu0_q *)&particle->pos)->w = 5.0f;
         particle->blue = t;
         particle->x = 0;
     }

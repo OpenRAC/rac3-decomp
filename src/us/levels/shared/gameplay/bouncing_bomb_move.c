@@ -7,13 +7,6 @@
 #include "structs/shared_gameplay_records.h"
 #include "common.h"
 
-typedef struct {
-    u8 pad0[0x18];
-    u8 unk_18;
-    u8 unk_19;
-    s16 unk_1A;
-    u8 pad1C[0x14];
-} BouncingBombMoveShotDamageHeaderView;
 extern s32 timer_tick_us(s32);
 extern void moby_remove_us(struct Moby *);
 #include "vu0.h"
@@ -38,12 +31,6 @@ extern s32 coll_line_us(void *, void *, s32, struct Moby *, s32);
 #include "structs/weapon.h"
 #include "structs/gameplay_types.h"
 #include "structs/globals_gameplay.h"
-typedef struct {
-    /* 0x000 */ vu0_v4 pos;
-    /* 0x010 */ u8 unk_10[0x1C0];
-    /* 0x1D0 */ vu0_v4 up;
-    /* 0x1E0 */ u8 unk_1E0[0x460 - 0x1E0];
-} CameraTransformView;
 extern void vec_scale_us(void *, void *, f32);
 extern void bouncing_bomb_move_us(struct Moby *a0);
 

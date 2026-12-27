@@ -248,7 +248,7 @@ void amoeboid_small_update(struct Moby *self) {
     vu0_v4 c;
     vu0_v4 n;
     struct HeroTransitionsAquatosRec *pvars = self->pvar;
-    u8 *linked;
+    struct Moby *linked;
     s32 linked_index;
     s32 i, j, k, step, n8;
     f32 heading, lifetime, facing_dot, splash_size, saved_a4;
@@ -270,7 +270,7 @@ void amoeboid_small_update(struct Moby *self) {
         linked_index = FLD(pvars, s32, 0x1B0);
         if (linked_index != -1) {
             linked = moby_table_base_aquatos_sewers + (linked_index << 8);
-            if (linked == 0 || linked[0x20] == 0xFE || linked[0x20] == 0xFD) {
+            if (linked == 0 || linked->state == 0xFE || linked->state == 0xFD) {
                 if (rand_below(0x32) == 0) {
                     moby_set_state(self, 2, -1);
                     break;
@@ -278,7 +278,7 @@ void amoeboid_small_update(struct Moby *self) {
             }
         } else if (pvars->unk_1B8 != linked_index) {
             linked = moby_table_base_aquatos_sewers + (pvars->unk_1B8 << 8);
-            if (linked == 0 || linked[0x20] == 0xFE || linked[0x20] == 0xFD) {
+            if (linked == 0 || linked->state == 0xFE || linked->state == 0xFD) {
                 if (rand_below(0x32) == 0) {
                     moby_set_state(self, 2, -1);
                     break;
@@ -556,7 +556,7 @@ void amoeboid_small_update(struct Moby *self) {
 
 /* localdecomp:start func_L28_0039CCD8 */
 extern s32 amoeboid_small_init(void *);
-extern u8 *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern s32 timer_tick_short(void *);
 extern u8 moby_weapon_item(void *);
 extern void moby_group_alert_class(void *);
@@ -569,7 +569,7 @@ extern void enemy_find_target(void *, s32, s32, s32, s32, s32, s32, s32, s32, s3
    or died here, or pvars +0x3E is 2. */
 s32 amoeboid_small_take_hit(struct Moby *moby) {
     struct AmoeboidSmallTakeHitVars *pvars = moby->pvar;
-    struct Moby *hit;
+    struct MobyHit *hit;
     s32 state;
     vu0_v4 knock_dir;
     if (moby->state == 0) {
@@ -579,15 +579,15 @@ s32 amoeboid_small_take_hit(struct Moby *moby) {
         moby_remove(moby);
         return 1;
     }
-    hit = (struct Moby *)damage_queue_get(moby, 0x10000, 0);
+    hit = damage_queue_get(moby, 0x10000, 0);
     if (timer_tick_short(&pvars->unk_36) == 0) hit = 0;
     /* With no health left and no hit, the next line reads through a null pointer. */
     if (hit != 0 || pvars->unk_30 <= 0.0f) {
-        if (*(u8 **)&hit->state == moby) {
+        if (hit->attacker == moby) {
             moby_set_state(moby, 9, -1);
         } else {
-            pvars->unk_47 = moby_weapon_item(*(u8 **)&hit->state);
-            vec_set_length(&knock_dir, &hit->position, -1.0f);
+            pvars->unk_47 = moby_weapon_item(hit->attacker);
+            vec_set_length(&knock_dir, &hit->momentum, -1.0f);
             if (abs_asm(vec3_dot(&knock_dir, &moby->matrix[2]) < 0.9f)) moby->matrix[0] = knock_dir;
             vec3_cross(&moby->matrix[1], &moby->matrix[2], moby->matrix);
             vec_set_length(&moby->matrix[1], &moby->matrix[1], 1.0f);

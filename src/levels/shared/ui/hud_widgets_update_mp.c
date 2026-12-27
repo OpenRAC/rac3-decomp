@@ -42,7 +42,7 @@ s32 hud_widgets_update_mp(s32 draw) {
         if (draw != 0 && widget->unk_14 != 0) {
             ((void (*)(void *))widget->unk_14)(widget);
         }
-        widget = (struct GuiElementSetCornerColoursElement *)((u8 *)widget + 0x90);
+        widget = (struct GuiElementSetCornerColoursElement *)(widget->unk_90);
     } while ((s32)widget < (s32)mp_hud_item_table + 0x750);
     return shown;
 }

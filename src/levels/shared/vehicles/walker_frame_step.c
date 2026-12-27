@@ -13,6 +13,7 @@
 #include "structs/shared_vehicles_records.h"
 #include "structs/vehicles_types.h"
 #include "structs/globals_gameplay.h"
+#include "structs/enemy.h"
 
 
 /* localdecomp:start func_L01_0045D248 */
@@ -204,7 +205,7 @@ void walker_frame_steer(struct Moby *moby, struct WalkerRecord *walker, struct H
     if (!(walker->flags & 0x10)) {
         facing_error = moby_relative_yaw_abs(moby, (void *)direction, frame);
     }
-    if (walker->unk_30 < facing_error) {
+    if (walker->turn_limit < facing_error) {
         qzero(&wanted_velocity);
         walker->unk_9C |= 2;
     } else {
@@ -308,7 +309,7 @@ void walker_frame_apply_velocity(struct Moby *moby, struct WalkerRecord *walker,
 
 /* localdecomp:start func_L01_0045DBF0 */
 extern f32 moby_slope_of_normal(struct Moby *, void *);
-extern u8 *moby_reaction_vars(struct Moby *);
+extern struct HitReaction *moby_reaction_vars(struct Moby *);
 extern void walker_restore_position(struct Moby *, struct WalkerRecord *);
 extern u8 coll_hit_point_l01[];
 extern s32 level_current;
@@ -323,7 +324,7 @@ void walker_frame_check_ground(struct Moby *moby, struct WalkerRecord *walker, s
     f32 unit_up[4];
     s32 blocked;
     s32 same_ground;
-    struct WalkerFrameCheckGroundZone *zone;
+    struct HitReaction *zone;
     u8 *position;
     f32 value;
 
@@ -350,8 +351,8 @@ void walker_frame_check_ground(struct Moby *moby, struct WalkerRecord *walker, s
     }
     if (walker->unk_D8 != -1 && walker->counter != 0) {
         zone = moby_reaction_vars(moby);
-        if (zone != 0 && zone->unk_49 != 0 && zone->unk_4A != 0 &&
-            ((zone->unk_4A >> walker->unk_D8) & 1)) {
+        if (zone != 0 && zone->checks_ground != 0 && zone->lethal_materials != 0 &&
+            ((zone->lethal_materials >> walker->unk_D8) & 1)) {
             blocked = 1;
             walker->unk_94 |= 0x200;
         }

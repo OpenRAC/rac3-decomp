@@ -397,11 +397,11 @@ void arena_l07_challenge_start(struct Moby *moby, s32 challenge) {
         floor_switch_reset(other, vars->challenge);
         entry++;
     }
-    { s16 *second_entry = annihilation_group_members[vars->unk_44];
-    while ((vars->unk_44 & 0xFF) != 0xFF &&
-           vars->unk_44 <= annihilation_last_group_id &&
+    { s16 *second_entry = annihilation_group_members[vars->second_group];
+    while ((vars->second_group & 0xFF) != 0xFF &&
+           vars->second_group <= annihilation_last_group_id &&
            second_entry != 0 &&
-           (second_entry[-1] >= 0 || second_entry == annihilation_group_members[vars->unk_44])) {
+           (second_entry[-1] >= 0 || second_entry == annihilation_group_members[vars->second_group])) {
         other = annihilation_moby_base + ((second_entry[0] & 0x7FFF) << 8);
         if (other == 0) break;
         extending_platform_reset(other);
@@ -409,7 +409,7 @@ void arena_l07_challenge_start(struct Moby *moby, s32 challenge) {
     }
     }
     for (other = annihilation_moby_base; other < annihilation_moby_end; other++) {
-        if (other->mission == vars->unk_4C) continue;
+        if (other->mission == vars->mission) continue;
         switch (other->oclass) {
         case 0x1982: arena_sliding_block_attach(other, vars->challenge, moby); break;
         case 0x1A4A: arena_object_placer_start(other, vars->challenge, moby); break;
@@ -432,15 +432,15 @@ void arena_l07_challenge_start(struct Moby *moby, s32 challenge) {
         case 0x1E26: hover_drone_activate(other, vars->challenge); break;
         }
     }
-    vars->free_until = 0;
+    vars->unk_A0 = 0;
     vars->unk_A2 = 0;
     vars->unk_A4 = 0;
     vars->unk_94 = 0;
-    vars->collision = 0;
+    vars->unk_98 = 0;
     vars->unk_A6 = 0;
-    vars->oclass = 0;
+    vars->unk_AA = 0;
     vars->unk_A8 = rand_below(50) + 100;
-    vars->pose_key = 0;
+    vars->unk_AC = 0;
     hero.health = player_bolts[2];
     arena_announcer_random_line(moby);
     moby_set_state(moby, 2, -1);

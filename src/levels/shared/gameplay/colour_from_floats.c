@@ -118,23 +118,17 @@ typedef struct {
     /* 0x00 */ u8 pad[0x10];
     /* 0x10 */ s32 v;
 } Info;
-typedef struct {
-    /* 0x00 */ u8 pad[0x34];
-    /* 0x34 */ u16 flags;
-    /* 0x36 */ u8 pad36[0x68 - 0x36];
-    /* 0x68 */ Info *info;
-} Obj;
 
 /*
  * Returns the word of the moby's pvar header when mode flag 0x20 is set, else 0 (also for no
  * moby). From rac4-decomp's func_00476660.
  */
-s32 moby_reaction_vars(Obj *moby) {
+s32 moby_reaction_vars(struct Moby *moby) {
     if (moby == 0) {
         return 0;
     }
-    if (moby->flags & 0x20) {
-        return moby->info->v;
+    if (moby->mode_flags & 0x20) {
+        return ((Info *)moby->pvar)->v;
     }
     return 0;
 }

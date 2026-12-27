@@ -38,12 +38,6 @@ extern void vec_set_length(s32 a, s32 b, f32 x);
 extern f32 camera_track_damping, camera_track_stiffness, camera_track_state32_stiffness;
 extern void copy_qwords();
 extern s32 screen_center_x_00385400, screen_center_y_00385400, screen_offset_x_00385400, screen_offset_y_00385400;
-typedef struct {
-    /* 0x00 */ f32 unk_00;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ u8 unk_06[0xA];
-    /* 0x10 */ f32 unk_10;
-} P_3813E0;
 extern f32 reticle_size_scale, reticle_size_max, reticle_size_min, reticle_fade_speed, reticle_outer_ring_angle, reticle_spin_speed, reticle_gauge_ref_health, reticle_gauge_arc_scale;
 extern s32 reticle_ring_colours, reticle_ring_faded_colours;
 extern s32 reticle_gauge_texture, reticle_gauge_outer_colour_0, reticle_gauge_outer_colour_1, reticle_gauge_outer_colour_2, reticle_gauge_outer_colour_3, reticle_gauge_inner_scale, reticle_gauge_outer_scale, reticle_gauge_back_colour, reticle_gauge_fill_colour;

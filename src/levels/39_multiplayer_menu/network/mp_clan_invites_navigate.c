@@ -6,31 +6,16 @@
 #include "structs/globals_ui.h"
 #include "structs/network_types.h"
 #include "structs/globals_network.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006C99F0 */
 s32 level_sound_play_now(s32, s32, s32);
 void mp_menu_select_item(void *, s32, s32);
 
-typedef struct ClanInvitesWidgetMethods {
-    u8 pad[0x20];
-    void (*changeState)(void *, s32, s32);
-    u8 pad24[0x78 - 0x24];
-    s32 (*choiceCount)(void *);
-    u8 pad7C[0x80 - 0x7C];
-    void (*setListFocus)(void *, s32);
-    u8 pad84[0x88 - 0x84];
-    void (*setSelection)(void *, s32);
-    s32 (*getSelection)(void *);
-} ClanInvitesWidgetMethods;
-
-typedef struct ClanInvitesWidget {
-    u8 pad[0x60];
-    ClanInvitesWidgetMethods *methods;
-} ClanInvitesWidget;
 
 typedef struct ClanInvitesScreen {
     u8 pad[0x110];
-    ClanInvitesWidget *items[0x60];
+    struct MpWidget *items[0x60];
     u32 focus;
 } ClanInvitesScreen;
 
@@ -41,22 +26,22 @@ typedef struct ClanInvitesScreen {
 s32 mp_clan_invites_navigate(ClanInvitesScreen *screen, s32 event)
 {
     if (screen->focus < 2) {
-        if (event == 1 && screen->items[screen->focus]->methods->getSelection(screen->items[screen->focus]) <= 0) {
+        if (event == 1 && screen->items[screen->focus]->vtable->get_cursor(screen->items[screen->focus]) <= 0) {
             level_sound_play_now(3, 0, 0);
-            screen->items[screen->focus]->methods->setSelection(screen->items[screen->focus],
-                screen->items[screen->focus]->methods->choiceCount(screen->items[screen->focus]) - 1);
+            screen->items[screen->focus]->vtable->set_cursor(screen->items[screen->focus],
+                screen->items[screen->focus]->vtable->get_count(screen->items[screen->focus]) - 1);
             return 1;
         }
-        if (event == 2 && screen->items[screen->focus]->methods->getSelection(screen->items[screen->focus]) ==
-                screen->items[screen->focus]->methods->choiceCount(screen->items[screen->focus]) - 1) {
+        if (event == 2 && screen->items[screen->focus]->vtable->get_cursor(screen->items[screen->focus]) ==
+                screen->items[screen->focus]->vtable->get_count(screen->items[screen->focus]) - 1) {
             level_sound_play_now(3, 0, 0);
-            screen->items[screen->focus]->methods->setSelection(screen->items[screen->focus], 0);
+            screen->items[screen->focus]->vtable->set_cursor(screen->items[screen->focus], 0);
             return 1;
         }
         if (event == 5) {
             level_sound_play_now(0x17, 0, 0);
-            screen->items[screen->focus]->methods->setListFocus(screen->items[screen->focus], 0);
-            screen->items[screen->focus]->methods->changeState(screen->items[screen->focus], 2, 0);
+            screen->items[screen->focus]->vtable->set_active(screen->items[screen->focus], 0);
+            screen->items[screen->focus]->vtable->notify_state(screen->items[screen->focus], 2, 0);
             if (screen->focus == 1) {
                 mp_menu_select_item(screen, 3, 0);
             } else if (screen->focus == 0) {
@@ -78,7 +63,6 @@ typedef struct {
     char pad[0x30];
     u8 isLeader;
 } ClanInvitesClanIdData;
-
 
 
 extern s32 *mp_lobby_context;
@@ -114,24 +98,9 @@ void mp_clan_request_sent_invites(void *);
 void mp_menu_select_item(void *, s32, s32);
 
 
-typedef struct ClanInvitesWidgetMethods8 {
-    u8 pad[0x1C];
-    void (*setState)(void *, s32, s32);
-    u8 pad20[0x6C - 0x20];
-    void (*setChoices)(void *, s32, u8 **);
-    u8 pad70[0x88 - 0x70];
-    void (*setSelection)(void *, s32);
-    s32 (*getSelection)(void *);
-} ClanInvitesWidgetMethods8;
-
-typedef struct ClanInvitesWidget9 {
-    u8 pad[0x60];
-    ClanInvitesWidgetMethods8 *methods;
-} ClanInvitesWidget9;
-
 typedef struct ClanInvitesScreen10 {
     u8 pad[0x110];
-    ClanInvitesWidget9 *items[0x60];
+    struct MpWidget *items[0x60];
     s32 focus;
     u8 pad294[0x2A8 - 0x294];
     u8 dirty;
@@ -177,7 +146,7 @@ void mp_clan_invites_refresh_outgoing(ClanInvitesScreen10 *screen)
         }
         screen->count = visibleCount;
         selectedId = -1;
-        selection = screen->items[0]->methods->getSelection(screen->items[0]);
+        selection = screen->items[0]->vtable->get_cursor(screen->items[0]);
         if (selection != -1) {
             selectedId = screen->ids[selection];
         }
@@ -193,31 +162,18 @@ void mp_clan_invites_refresh_outgoing(ClanInvitesScreen10 *screen)
             text_from_utf8_n(mp_clan_invite_display_names[i], names[i], mp_strlen(names[i]));
             names[i] = mp_clan_invite_display_names[i];
         }
-        screen->items[0]->methods->setChoices(screen->items[0], screen->count, names);
-        screen->items[0]->methods->setSelection(screen->items[0], selection);
+        screen->items[0]->vtable->set_entries(screen->items[0], screen->count, names);
+        screen->items[0]->vtable->set_cursor(screen->items[0], selection);
     }
     if (screen->focus == 0 && screen->count <= 0) {
         mp_menu_select_item(screen, 2, 0);
-        screen->items[0]->methods->setState(screen->items[0], 2, 0);
+        screen->items[0]->vtable->on_state_change(screen->items[0], 2, 0);
     }
 }
 /* localdecomp:end func_L39_006C9C48 */
 
 /* localdecomp:start func_L39_006C9E50 */
-typedef struct ClanInvitesWidgetMethods11 {
-    u8 pad0[0x1C];
-    void (*setState)(void *, s32, s32);
-    u8 pad20[0x6C - 0x20];
-    void (*setChoices)(void *, s32, u8 **);
-    u8 pad70[0x88 - 0x70];
-    void (*setSelection)(void *, s32);
-    s32 (*getSelection)(void *);
-} ClanInvitesWidgetMethods11;
 
-typedef struct ClanInvitesWidget12 {
-    u8 pad0[0x60];
-    ClanInvitesWidgetMethods11 *methods;
-} ClanInvitesWidget12;
 
 typedef struct ClanInvitesItem {
     u8 pad0[0x1C];
@@ -244,7 +200,7 @@ typedef struct ClanInvitesList {
 
 typedef struct ClanInvitesScreen16 {
     u8 pad0[0x114];
-    ClanInvitesWidget12 *buddyList;
+    struct MpWidget *buddyList;
     u8 pad118[0x290 - 0x118];
     s32 focus;
     u8 pad294[0x3B4 - 0x294];
@@ -276,7 +232,7 @@ void mp_clan_invites_refresh_buddies(ClanInvitesScreen16 *screen)
     s32 j;
     s32 available;
     s32 lastIndex;
-    ClanInvitesWidget12 *menu;
+    struct MpWidget *menu;
 
     if (list->active && list->index >= 0) {
         entry = &list->entries[list->index];
@@ -294,7 +250,7 @@ void mp_clan_invites_refresh_buddies(ClanInvitesScreen16 *screen)
         screen->count = lastIndex < available ? 64 : available;
         selection = 0;
         selectedId = -1;
-        oldRow = menu->methods->getSelection(menu);
+        oldRow = menu->vtable->get_cursor(menu);
         if (oldRow != -1) {
             selectedId = screen->ids[oldRow];
         }
@@ -310,12 +266,12 @@ void mp_clan_invites_refresh_buddies(ClanInvitesScreen16 *screen)
             text_from_utf8_n(mp_clan_buddy_display_names[j], names[j], mp_strlen(names[j]));
             names[j] = mp_clan_buddy_display_names[j];
         }
-        screen->buddyList->methods->setChoices(screen->buddyList, screen->count, names);
-        screen->buddyList->methods->setSelection(screen->buddyList, selection);
+        screen->buddyList->vtable->set_entries(screen->buddyList, screen->count, names);
+        screen->buddyList->vtable->set_cursor(screen->buddyList, selection);
     }
     if (screen->focus == 1 && screen->count <= 0) {
         mp_menu_select_item(screen, 3, 0);
-        screen->buddyList->methods->setState(screen->buddyList, 2, 0);
+        screen->buddyList->vtable->on_state_change(screen->buddyList, 2, 0);
     }
 }
 /* localdecomp:end func_L39_006C9E50 */

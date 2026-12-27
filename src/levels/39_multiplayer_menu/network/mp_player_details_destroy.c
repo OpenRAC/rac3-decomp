@@ -4,6 +4,7 @@
 #include "names/levels/shared.h"
 #include "structs/multiplayer_menu_records.h"
 #include "structs/globals_camera.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006B41E8 */
 extern u8 mp_player_details_methods[];
@@ -19,29 +20,9 @@ void mp_player_details_destroy(struct MpErrorDialogScreen2 *screen, s32 flags)
 /* localdecomp:end func_L39_006B41E8 */
 
 /* localdecomp:start func_L39_006B4210 */
-typedef struct PlayerDetailsWidget PlayerDetailsWidget;
-typedef struct PlayerDetailsWidgetMethods {
-    u8 pad0[0x1C];
-    s32 (*setState)(PlayerDetailsWidget *, s32, s32);
-    u8 pad20[0x40 - 0x20];
-    s32 (*setFont)(PlayerDetailsWidget *, s32);
-    s32 (*setTextOffset)(PlayerDetailsWidget *, s32, f32, f32);
-    u8 pad48[0x4C - 0x48];
-    s32 (*setFlags)(PlayerDetailsWidget *, s32, s32);
-    u8 pad50[0x54 - 0x50];
-    void (*fn54)(PlayerDetailsWidget *, s32);
-    u8 pad58[0x5C - 0x58];
-    void (*fn5C)(PlayerDetailsWidget *, f32);
-    u8 pad60[0xB4 - 0x60];
-    void (*fnB4)(PlayerDetailsWidget *);
-} PlayerDetailsWidgetMethods;
-struct PlayerDetailsWidget {
-    u8 pad0[0x60];
-    PlayerDetailsWidgetMethods *methods;
-};
 typedef struct PlayerDetailsScreen {
     u8 pad0[0x110];
-    PlayerDetailsWidget *items[26];
+    struct MpWidget *items[26];
     u8 pad178[0x2B5 - 0x178];
     u8 requestStats;
     u8 requestAccount;
@@ -103,7 +84,7 @@ extern s32 mp_clan_refresh(void *, s32);
  */
 void mp_player_details_open(PlayerDetailsScreen *screen)
 {
-    PlayerDetailsWidget *widget;
+    struct MpWidget *widget;
     s32 i;
 
     mp_menu_slot_push(0x3B0000);
@@ -134,74 +115,74 @@ void mp_player_details_open(PlayerDetailsScreen *screen)
     mp_menu_enter(screen);
 
     widget = screen->items[1];
-    widget->methods->setState(widget, 1, 0);
+    widget->vtable->on_state_change(widget, 1, 0);
     widget = screen->items[1];
-    widget->methods->fnB4(widget);
+    widget->vtable->clear_text(widget);
     widget = screen->items[1];
-    widget->methods->fn54(widget, 0);
+    widget->vtable->set_value_align(widget, 0);
     for (i = 0; i < 9; i++) {
-        screen->items[i + 2]->methods->setFlags(screen->items[i + 2], 0x40, 1);
-        screen->items[i + 2]->methods->setTextOffset(screen->items[i + 2], 1, D_001DD89C_sda - D_001DD8A4_sda, 0.0f);
+        screen->items[i + 2]->vtable->set_flags(screen->items[i + 2], 0x40, 1);
+        screen->items[i + 2]->vtable->set_shrink_to_fit(screen->items[i + 2], 1, D_001DD89C_sda - D_001DD8A4_sda, 0.0f);
     }
     widget = screen->items[13];
-    widget->methods->fnB4(widget);
+    widget->vtable->clear_text(widget);
     widget = screen->items[14];
-    widget->methods->fnB4(widget);
+    widget->vtable->clear_text(widget);
     widget = screen->items[15];
-    widget->methods->fnB4(widget);
+    widget->vtable->clear_text(widget);
     widget = screen->items[16];
-    widget->methods->fnB4(widget);
+    widget->vtable->clear_text(widget);
     widget = screen->items[17];
-    widget->methods->fnB4(widget);
+    widget->vtable->clear_text(widget);
     widget = screen->items[18];
-    widget->methods->fnB4(widget);
+    widget->vtable->clear_text(widget);
     widget = screen->items[19];
-    widget->methods->fnB4(widget);
+    widget->vtable->clear_text(widget);
     widget = screen->items[20];
-    widget->methods->fnB4(widget);
+    widget->vtable->clear_text(widget);
     widget = screen->items[21];
-    widget->methods->fnB4(widget);
+    widget->vtable->clear_text(widget);
     widget = screen->items[2];
-    widget->methods->setState(widget, 2, 0);
+    widget->vtable->on_state_change(widget, 2, 0);
     widget = screen->items[3];
-    widget->methods->setState(widget, 2, 0);
+    widget->vtable->on_state_change(widget, 2, 0);
     widget = screen->items[4];
-    widget->methods->setState(widget, 2, 0);
+    widget->vtable->on_state_change(widget, 2, 0);
     widget = screen->items[5];
-    widget->methods->setState(widget, 0, 0);
+    widget->vtable->on_state_change(widget, 0, 0);
     widget = screen->items[6];
-    widget->methods->setState(widget, 2, 0);
+    widget->vtable->on_state_change(widget, 2, 0);
     widget = screen->items[7];
-    widget->methods->setState(widget, 0, 0);
+    widget->vtable->on_state_change(widget, 0, 0);
     widget = screen->items[8];
-    widget->methods->setState(widget, 2, 0);
+    widget->vtable->on_state_change(widget, 2, 0);
     widget = screen->items[9];
-    widget->methods->setState(widget, 0, 0);
+    widget->vtable->on_state_change(widget, 0, 0);
     widget = screen->items[10];
-    widget->methods->setState(widget, 0, 0);
+    widget->vtable->on_state_change(widget, 0, 0);
     widget = screen->items[20];
-    widget->methods->setTextOffset(widget, 1, 1.0f, 0.0f);
+    widget->vtable->set_shrink_to_fit(widget, 1, 1.0f, 0.0f);
     for (i = 0; i < 10; i++) {
-        PlayerDetailsWidget *item = screen->items[i + 11];
-        item->methods->setFont(item, 1);
-        item->methods->fn5C(item, 0.375f);
-        item->methods->fn54(item, 1);
-        item->methods->setState(item, 1, 0);
-        item->methods->fnB4(item);
+        struct MpWidget *item = screen->items[i + 11];
+        item->vtable->set_font_mode(item, 1);
+        item->vtable->set_value_offset(item, 0.375f);
+        item->vtable->set_value_align(item, 1);
+        item->vtable->on_state_change(item, 1, 0);
+        item->vtable->clear_text(item);
     }
     {
-        PlayerDetailsWidget *item = screen->items[21];
-        item->methods->setFont(item, 1);
-        item->methods->setState(item, 1, 0);
+        struct MpWidget *item = screen->items[21];
+        item->vtable->set_font_mode(item, 1);
+        item->vtable->on_state_change(item, 1, 0);
     }
     widget = screen->items[22];
-    widget->methods->setState(widget, 0, 0);
+    widget->vtable->on_state_change(widget, 0, 0);
     widget = screen->items[23];
-    widget->methods->setState(widget, 0, 0);
+    widget->vtable->on_state_change(widget, 0, 0);
     widget = screen->items[24];
-    widget->methods->setState(widget, 0, 0);
+    widget->vtable->on_state_change(widget, 0, 0);
     widget = screen->items[25];
-    widget->methods->setState(widget, 0, 0);
+    widget->vtable->on_state_change(widget, 0, 0);
     screen->clanFlag = 1;
     screen->clanPending = 1;
     screen->isMember = 0;

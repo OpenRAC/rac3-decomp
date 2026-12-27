@@ -142,7 +142,7 @@ void scripted_scene_update_us(void) {
             vec_scale_us(&a, base + o->prev_key * 16, 1.0f - o->anim_time);
             vec_scale_us(&b, base + o->cur_key * 16, o->anim_time);
             vec_add_ab(&o->position, &a, &b);
-            o->bounds_frame = 0xFF;
+            o->bounds_seq = 0xFF;
             moby_update_bounds_us(o);
             if (o->metal_dist) {
                 if (playing_scene_us.chunk != 0 && playing_scene_us.chunk_frame < 16) {

@@ -7,6 +7,7 @@
 #include "structs/globals_camera.h"
 #include "structs/globals_gameplay.h"
 #include "structs/enemies_types.h"
+#include "structs/particle.h"
 
 
 /* declared by functions of L09_003BF2F8.c, which this file was cut from */
@@ -17,7 +18,7 @@ extern f32 rand_range(f32, f32);
 extern f32 rand_range_signed(f32, f32);
 extern s32 rand_int(s32, s32);
 extern s32 rand_below(s32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern struct ParticleTextureLists particle_texture_lists_tyhrranosis;
 extern struct CameraTransform camera_transform_tyhrranosis;
 
@@ -28,7 +29,7 @@ void boss_landing_dust(struct Moby *boss) {
     f32 position[4];
     s32 i, n;
     f32 size;
-    BossLandingDustParticle *s;
+    struct Particle *s;
 
     if (anim_frame_reached(boss, 13.666667f)) {
         camera_transform_tyhrranosis.shake = 0.2f;
@@ -46,10 +47,10 @@ void boss_landing_dust(struct Moby *boss) {
             position[1] += rand_range_signed(0.0f, 0.6f);
             position[2] += rand_range_signed(0.0f, 0.2f);
             n = (rand_int(0x23, 0x78) * 5 + 2) / 6;
-            s = (BossLandingDustParticle *)particle_spawn_flame(position, velocity, n, 0x10909090, rand_below(2) ? 1 : -1, 50, 0, size, size, 0.0f, 0);
+            s = particle_spawn_flame(position, velocity, n, 0x10909090, rand_below(2) ? 1 : -1, 50, 0, size, size, 0.0f, 0);
             if (s) {
-                s->unk_02 = *particle_texture_lists_tyhrranosis.unk_5C;
-                s->unk_03 = 0x44;
+                s->texture = *particle_texture_lists_tyhrranosis.unk_5C;
+                s->blend = 0x44;
             }
         }
     }

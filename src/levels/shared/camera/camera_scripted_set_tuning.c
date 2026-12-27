@@ -16,12 +16,12 @@ extern struct GameCamera game_camera[];
 void camera_scripted_set_tuning(s32 i, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) {
     struct GameCamera *entry = &game_camera[i];
     struct Moby *cam_moby = entry->update_cur;
-    struct CameraScriptedSetRecord2 *v = (struct CameraScriptedSetRecord2 *)(*(u8 **)&cam_moby->height_min + 48);
+    struct CameraScriptedSetRecord2 *v = (struct CameraScriptedSetRecord2 *)(*(u8 **)&cam_moby->ground_offset + 48);
     struct CameraScriptedSetRecord *w;
     v->unk_20 = e;
     v->unk_24 = d;
     v->unk_28 = f;
-    w = (struct CameraScriptedSetRecord *)*(u8 **)&cam_moby->height_min;
+    w = (struct CameraScriptedSetRecord *)*(u8 **)&cam_moby->ground_offset;
     w->unk_10 = b;
     w->unk_14 = a;
     w->unk_18 = c;

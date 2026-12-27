@@ -6,6 +6,7 @@
 #include "structs/moby.h"
 #include "vu0.h"
 #include "structs/globals_weapons.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L04_003E1B88 */
 
@@ -16,7 +17,7 @@ extern f32 rand_angle(void);
 extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
 extern s32 rand_below(s32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 
 /* If the ground is less than 12 units below the position, spawns count smoke particles on it,
    fainter from 6 up: probably dust kicked up by a jet. */
@@ -30,7 +31,7 @@ void galactic_ranger_ground_smoke_spawn(s32 unused_moby, s32 unused_vars, vu0_v4
     f32 fade;
     f32 ground_z;
     s32 strength;
-    u8 *particle;
+    struct Particle *particle;
 
     probe = *position;
     ground_point = *position;
@@ -54,8 +55,8 @@ void galactic_ranger_ground_smoke_spawn(s32 unused_moby, s32 unused_vars, vu0_v4
                 velocity.z = 0.0060000005f;
                 particle = particle_spawn_flame(pp, qq, 0x32, 0x303234, rand_below(3), strength, 7, 0, 63000.004f, 105000.0f, 0.0f);
                 if (particle != 0) {
-                    particle[2] = *particle_type_textures.id;
-                    particle[3] = 0x48;
+                    particle->texture = *particle_type_textures.id;
+                    particle->blend = 0x48;
                 }
                 count--;
             } while (count != 0);

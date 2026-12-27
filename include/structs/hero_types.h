@@ -2709,19 +2709,9 @@ typedef union {
 } SurfaceBobScrambleBuf;
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x2C];
-    /* 0x2C */ f32 unk_2C;
-} TakeHitAmountView;
-
-typedef struct {
     /* 0x00 */ u8 pad0[0x39];
     /* 0x39 */ u8 unk_39;
 } TakeHitAttackerVars;
-
-typedef struct {
-    /* 0x00 */ u8 pad0[0xE];
-    /* 0x0E */ u8 unk_0E;
-} TakeHitDamageRecord;
 
 typedef union {
     u8 b[8];
@@ -2912,11 +2902,6 @@ typedef struct {
     /* 0x00 */ u8 unk_00[0x3C];
     /* 0x3C */ s32 unk_3C;
 } HeroLedgeSearchData;
-
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x1E];
-    /* 0x1E */ u16 unk_1E;
-} HeroLedgeSearchDataView;
 
 typedef struct {
     /* 0x000 */ u8 unk_00[0x2B0];

@@ -108,9 +108,9 @@ void mp_city_refresh_players(CityHeadingData *screen) {
         screen->requestPlayers = 0;
     }
     widget = (struct MpWidget *)screen->playerList;
-    (*(void (**)(void *, f32, f32))(*(u8 **)&widget->vtable + 0x28))(widget, 0.725f, 0.685f);
+    widget->vtable->set_position(widget, 0.725f, 0.685f);
     widget = (struct MpWidget *)screen->playerList;
-    (*(void (**)(void *, f32))(*(u8 **)&widget->vtable + 0x90))(widget, 0.049f);
+    widget->vtable->set_row_pitch(widget, 0.049f);
 
     if (group == 0 || channels->revision == screen->revision) {
         return;
@@ -123,7 +123,7 @@ void mp_city_refresh_players(CityHeadingData *screen) {
         screen->count = 0xE0;
     }
     widget = (struct MpWidget *)screen->playerList;
-    selection = (*(s32 (**)(void *))(*(u8 **)&widget->vtable + 0x8C))(widget);
+    selection = widget->vtable->get_cursor(widget);
     selectedId = -1;
     if (selection != -1) {
         selectedId = screen->ids[selection];
@@ -168,10 +168,10 @@ void mp_city_refresh_players(CityHeadingData *screen) {
         names[entryIndex] = mp_city_player_names[entryIndex];
     }
     widget = (struct MpWidget *)screen->playerList;
-    (*(void (**)(void *, s32, char **))(*(u8 **)&widget->vtable + 0x6C))(widget, screen->count, names);
+    widget->vtable->set_entries(widget, screen->count, names);
     widget = (struct MpWidget *)screen->playerList;
-    (*(void (**)(void *, s32))(*(u8 **)&widget->vtable + 0x88))(widget, selectedRow);
+    widget->vtable->set_cursor(widget, selectedRow);
     widget = (struct MpWidget *)screen->playerList;
-    (*(void (**)(void *, f32))(*(u8 **)&widget->vtable + 0xE4))(widget, 0.31f);
+    widget->vtable->set_clip_width(widget, 0.31f);
 }
 /* localdecomp:end func_L39_006BDE00 */

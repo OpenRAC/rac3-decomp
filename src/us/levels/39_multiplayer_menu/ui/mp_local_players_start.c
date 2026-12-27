@@ -5,6 +5,7 @@
 #include "structs/globals_ui.h"
 #include "structs/mp_match.h"
 #include "structs/globals_network.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006AC720 */
 extern u8 mp_network_state_us[];
@@ -14,13 +15,11 @@ extern s32 D_L39_00240640_006AC720;
 __asm__(".extern D_L39_00240640_006AC720, 16");
 extern struct MpMatchSettings *mp_match_settings_ptr_us;
 __asm__(".extern D_L39_002417C0, 16");
-typedef struct LocalPlayersWidgetMethods {
-    u8 pad0[0xF0];
-    void (*unk_F0)(void *);
-} LocalPlayersWidgetMethods;
+
+
 typedef struct LocalPlayersWidget {
     u8 pad0[0x60];
-    LocalPlayersWidgetMethods *unk_60;
+    struct MpMenuMethods *vtable;
 } LocalPlayersWidget;
 extern s32 mp_game_settings_extract_option(s32, s32);
 extern void mp_game_settings_insert_option(s32, void *, s32);
@@ -45,7 +44,7 @@ void mp_local_players_start_us(LocalPlayersWidget *self)
     mp_match_settings_ptr_us->slot_states[0] = 7;
     mp_match_settings_ptr_us->start_time = g->time + 600;
     net_destroy_game_settings_us();
-    self->unk_60->unk_F0(self);
+    self->vtable->close(self);
     mp_menu_elements_free();
     g->player_count = *mp_local_player_count_us;
     mp_match_settings_ptr_us->player_count = *mp_local_player_count_us;

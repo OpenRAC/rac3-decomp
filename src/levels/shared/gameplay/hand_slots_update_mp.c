@@ -341,7 +341,7 @@ void hero_place_item_mobys_mp(struct MpHero *ratchet, u8 *target)
             if (posing == 0 && two_handed_pose == 0) {
                 moby_anim_advance(item);
             }
-            copy_matrix_rows3((u8 *)item + 0xC0, &((HeroItemPlaceView *)ratchet)->mats[matrix_index]);
+            copy_matrix_rows3(&item->unk_C0, &((HeroItemPlaceView *)ratchet)->mats[matrix_index]);
             moby_update_bounds(item);
             if ((u32)(ratchet->body_moby->prev_seq - 0x40) < 2) {
                 item->unk_0C += 1800.0f;
@@ -369,7 +369,7 @@ void hero_place_item_mobys_mp(struct MpHero *ratchet, u8 *target)
         special:
             moby_anim_advance(item);
             if (ratchet->unk_24AC == 0 || i != 0) {
-                matrix_to_angles(&((HeroItemPlaceView *)ratchet)->mats[matrix_index], (u8 *)item + 0xF0);
+                matrix_to_angles(&((HeroItemPlaceView *)ratchet)->mats[matrix_index], &item->unk_F0);
             } else {
                 hero_hand_smooth_mp(ratchet, item, &((HeroItemPlaceView *)ratchet)->mats[matrix_index], 1);
             }
@@ -409,7 +409,7 @@ void hero_place_item_mobys_mp(struct MpHero *ratchet, u8 *target)
             }
         tail:
             if (i == 0) {
-                mat4_from_mat3(ratchet->unk_1380, (u8 *)item + 0xC0);
+                mat4_from_mat3(ratchet->unk_1380, &item->unk_C0);
                 ratchet->unk_13B0 = item->unk_10;
             }
         next:;

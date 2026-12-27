@@ -50,9 +50,10 @@ typedef struct {
     s32 unk_20;
 } MpIgnoreRemoveRemoveState;
 typedef struct {
-    u16 unk_00;
-    u8 pad2[0x26];
-    s32 account_id;
+    /* 0x00 */ u16 unk_00;
+    /* 0x02 */ u8 unk_02[0x13];
+    /* 0x15 */ u8 unk_15[0x13];
+    /* 0x28 */ s32 account_id;
 } RemoveRequest;
 __asm__(".extern D_L39_0024D860, 16");
 extern u8 net_forward_ignore_remove_callback_us[];
@@ -78,7 +79,7 @@ s32 mp_ignore_remove_us(MpIgnoreRemoveRemoveState *ignore_list, s32 account_id) 
     g = mp_lobby_context_us;
     n = g->unk_50;
     loc.unk_00 = mp_ignore_message_id_us[0];
-    mp_strcpy_us((u8 *)&loc + 0x15, n);
+    mp_strcpy_us(loc.unk_15, n);
     loc.account_id = account_id;
     ignore_list->unk_1C = 1;
     g->unk_01 = 1;

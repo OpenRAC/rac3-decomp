@@ -27,6 +27,8 @@ struct CameraVehicleRecord {
     /* 0x9C */ u8 unk_9C[0x24];
     /* 0xC0 */ vu0_v4 unk_C0;
     /* 0xD0 */ vu0_v4 unk_D0;
+    /* 0xE0 */ u8 unk_E0[0x10];
+    /* 0xF0 */ vu0_v4 unk_F0;
 };
 
 /* Used by func_L01_00303C18. */
@@ -61,20 +63,6 @@ struct ClassL01_0046ba78Record2 {
     /* 0x18 */ u8 kind;
     /* 0x19 */ u8 unk_19[3];
     /* 0x1C */ s32 unk_1C;
-};
-
-/* Used by func_L08_003B1F50 and func_L08_003B3E60. */
-struct ClassL08_003b1f50Record {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 unk_10;
-    /* 0x20 */ u8 unk_20[0x4];
-    /* 0x24 */ void *unk_24;
-    /* 0x28 */ u8 unk_28[0x4];
-    /* 0x2C */ f32 unk_2C;
-    /* 0x30 */ u8 unk_30[0x90];
-    /* 0xC0 */ u8 unk_C0[0x30];
-    /* 0xF0 */ u8 unk_F0[8];
-    /* 0xF8 */ f32 angle;
 };
 
 #endif

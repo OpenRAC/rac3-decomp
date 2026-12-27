@@ -2,6 +2,7 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
+#include "structs/moby.h"
 
 /*
  * NTSC-U version of `carrier_init` in src/levels/01_veldin/enemies/carrier_update.c. Constants
@@ -27,11 +28,11 @@ extern void moby_set_state(void *, s32, s32);
  * places and orients it from a path of points (lowering z by 5 if flagged), then sets state 1 with
  * moby_set_state. */
 s32 carrier_init_us(void *arg) {
-    CarrierMoby *m = arg;
-    CarrierInitVars *p = (CarrierInitVars *)m->pvars;
+    struct Moby *m = arg;
+    CarrierInitVars *p = (CarrierInitVars *)m->pvar;
     p->angle = rand_angle_us();
-    m->unk_30 = 0x32;
-    m->unk_7C = 0x1F;
+    m->update_dist = 0x32;
+    m->bangles = 0x1F;
     p->unk_1A8 = 0xFF;
     p->unk_17C = 0;
     p->unk_180 = 0;
@@ -71,31 +72,31 @@ s32 carrier_init_us(void *arg) {
     p->unk_66 = 0;
     if (p->unk_2F0 != -1) {
         p->unk_2F4 = 0;
-        m->unk_98 = 0;
-        m->pos.z -= 5.0f;
+        m->collision = 0;
+        m->position.z -= 5.0f;
     }
     if (p->map_path_index != -1) {
         vu0_v4 *b = (vu0_v4 *)map_path_table_veldin_us[p->map_path_index];
         vu0_v4 up;
         vu0_v4 d;
         vu0_v4 out;
-        m->pos = b[1];
+        m->position = b[1];
         *(vu0_q *)&up = 0;
         up.z = 1.0f;
         if (p->unk_34C == 0) vec_sub_ba(&d, &b[*(s32 *)b], &b[1]);
         else vec_sub_ab(&d, &b[1], &b[*(s32 *)b]);
         vec3_cross_us(&out, &d, &up);
-        m->rot.z = fast_atan2_us(out.x, out.y);
-        p->rot = m->rot;
+        m->rotation.z = fast_atan2_us(out.x, out.y);
+        p->rot = m->rotation;
         vec_sub_ab(&d, &b[1], &b[*(s32 *)b]);
         vec_set_length_us(&d, &d, vec_length_us(&d) * 0.5f);
         vec_add_ba(&d, &b[*(s32 *)b], &d);
-        m->pos = d;
+        m->position = d;
     }
-    p->pos = m->pos;
+    p->pos = m->position;
     moby_set_state(m, 1, 0);
     if (p->unk_344 != -1) moby_set_state(m, 0xB, -1);
-    if (p->unk_350 == 0) m->unk_9C |= 0x80;
+    if (p->unk_350 == 0) m->ray_coll |= 0x80;
     return 0;
 }
 /* localdecomp:end func_L01_003AF0D0 */

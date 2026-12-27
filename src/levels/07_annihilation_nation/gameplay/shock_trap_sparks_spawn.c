@@ -5,6 +5,7 @@
 #include "names/levels/shared.h"
 #include "vu0.h"
 #include "structs/globals_gameplay.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L07_003D7AD0 */
 
@@ -15,7 +16,7 @@ extern f32 rand_range(f32, f32);
 extern f32 rand_angle(void);
 extern void dir_from_angles(void *, f32, f32, f32);
 extern void vec_jitter(void *, f32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 
 /* Throws one or two short-lived spark particles from a point in random upward directions, each
    drawn as a colored particle with a smaller white one over it. */
@@ -32,7 +33,7 @@ void shock_trap_sparks_spawn(void *point) {
     f32 heading;
     f32 elevation;
     f32 size;
-    u8 *particle;
+    struct Particle *particle;
 
     count = rand_int(1, 3);
     for (i = 0; i < count; i++) {
@@ -48,14 +49,14 @@ void shock_trap_sparks_spawn(void *point) {
         size = rand_range(0.25f, 0.75f) * 210000.0f;
         particle = particle_spawn_flame(&pos, &velocity, life, 0xFF8020, spin, 0x7F, 0, size, size, 0.00392f, 0);
         if (particle != 0) {
-            particle[2] = phoenix_particle_textures.sounds[0];
-            tint = particle[8] + 0x20;
+            particle->texture = phoenix_particle_textures.sounds[0];
+            tint = particle->spin + 0x20;
         }
         size *= 0.3f;
         particle = particle_spawn_flame(&pos, &velocity, life, 0xFFFFFF, spin, 0x7F, 0x40, size, size, 0.00392f, 0);
         if (particle != 0) {
-            particle[8] = tint;
-            particle[2] = phoenix_particle_textures.sounds[0];
+            particle->spin = tint;
+            particle->texture = phoenix_particle_textures.sounds[0];
         }
     }
 }

@@ -471,8 +471,9 @@ s32 mp_session_open_session(u8 *service, s32 useKey, char *address, s32 port) {
 
 /* localdecomp:start func_L39_006DCAD0 */
 typedef struct {
-    u16 messageId;
-    char _p02[0x30 - 0x02];
+    /* 0x00 */ u16 messageId;
+    /* 0x02 */ u8 unk_02[0x13];
+    /* 0x15 */ u8 unk_15[0x1B];
 } CloseSessionRequest;
 typedef struct {
     char _p0[0x9A];
@@ -517,7 +518,7 @@ s32 mp_session_close_session(CloseSessionState *connection, s32 resetLobby) {
         return 0;
     }
     request.messageId = mp_session_message_id[0];
-    mp_strcpy((u8 *)&request + 0x15, *(s32 *)&lobby->connection);
+    mp_strcpy(request.unk_15, *(s32 *)&lobby->connection);
     connection->closePending = 1;
     lobby->pending = 1;
     success = 1;
@@ -664,13 +665,14 @@ typedef struct {
     s32 callback2;
 } ConnectServerRecord;
 typedef struct {
-    char _p0[0x94];
-    s32 port;
-    u8 useKey;
-    char _p99[0x9B - 0x99];
-    u8 connecting;
-    char _p9C[0x9D - 0x9C];
-    u8 connected;
+    /* 0x00 */ u8 unk_00[0x11];
+    /* 0x11 */ u8 unk_11[0x83];
+    /* 0x94 */ s32 port;
+    /* 0x98 */ u8 useKey;
+    /* 0x99 */ char _p99[0x9B - 0x99];
+    /* 0x9B */ u8 connecting;
+    /* 0x9C */ char _p9C[0x9D - 0x9C];
+    /* 0x9D */ u8 connected;
 } ConnectServerRecord24;
 
 void medius_init_connect_config(void *, s32, void *, s32, s32);
@@ -700,7 +702,7 @@ s32 mp_session_connect_server(ConnectServerRecord24 *connection) {
     s32 attempt;
 
     lobby = mp_lobby_context;
-    medius_init_connect_config(&options, 0, (u8 *)connection + 0x11, connection->port, 1);
+    medius_init_connect_config(&options, 0, connection->unk_11, connection->port, 1);
     options.flags = 0xFF;
     options.onConnect = mp_session_connected;
     options.callback1 = 0;
@@ -1140,10 +1142,11 @@ LINKER_REMNANT("asm/levels", func_L39_006DD600);
 
 /* localdecomp:start func_L39_006DD608 */
 typedef struct {
-    u16 messageId;
-    char _p02[0x28 - 0x02];
-    s32 mode;
-    u8 text[0x70 - 0x2C];
+    /* 0x00 */ u16 messageId;
+    /* 0x02 */ u8 unk_02[0x13];
+    /* 0x15 */ u8 unk_15[0x13];
+    /* 0x28 */ s32 mode;
+    /* 0x2C */ u8 text[0x70 - 0x2C];
 } CheckTextRequest;
 typedef struct {
     u8 pending;
@@ -1177,7 +1180,7 @@ s32 mp_news_check_text(s32 service, void *text, s32 mode) {
 
     request.messageId = mp_news_message_id[0];
     lobby = mp_lobby_context;
-    mp_strcpy((u8 *)&request + 0x15, *(s32 *)&lobby->connection);
+    mp_strcpy(request.unk_15, *(s32 *)&lobby->connection);
     encoded = request.text;
     request.mode = mode;
     text_to_utf8_n(encoded, text, mp_strlen(text));
@@ -1249,10 +1252,13 @@ void mp_news_text_reply(TextReplyBlock *reply) {
 
 /* localdecomp:start func_L39_006DD860 */
 typedef struct {
-    u16 messageId;
-    char _p02[0x28 - 0x02];
-    s32 appId;
-    char _p2C[0x40 - 0x2C];
+    /* 0x00 */ u16 messageId;
+    /* 0x02 */ u8 unk_02[0x13];
+    /* 0x15 */ u8 unk_15[0x13];
+    /* 0x28 */ s32 appId;
+    /* 0x2C */ u8 unk_2C[0x4];
+    /* 0x30 */ u8 unk_30[0x4];
+    /* 0x34 */ u8 unk_34[0xC];
 } Request;
 typedef struct {
     char _p0[0x10];
@@ -1296,17 +1302,17 @@ s32 mp_news_request(void *service, s32 all) {
     success = 1;
     if (all != 0) {
         request.messageId = mp_news_message_id[0];
-        mp_strcpy((u8 *)&request + 0x15, sessionKey);
+        mp_strcpy(request.unk_15, sessionKey);
         request.appId = medius_get_application_id();
         news->startedAt = divide_u64(timer_ticks(), 0x24000);
-        dme_get_time((u8 *)&request + 0x30);
+        dme_get_time(request.unk_30);
         net_set_request_status(medius_send_all_news(&request, net_forward_news, 0));
     } else {
         request.messageId = mp_news_message_id[0];
-        mp_strcpy((u8 *)&request + 0x15, sessionKey);
+        mp_strcpy(request.unk_15, sessionKey);
         request.appId = medius_get_application_id();
         news->startedAt = divide_u64(timer_ticks(), 0x24000);
-        dme_get_time((u8 *)&request + 0x34);
+        dme_get_time(request.unk_34);
         net_set_request_status(medius_send_news(&request, net_forward_news, 0));
     }
     if (net_get_request_status() != 0) {
@@ -1505,10 +1511,11 @@ void mp_news_clear_licence(void) {
 
 /* localdecomp:start func_L39_006DDE00 */
 typedef struct {
-    u16 messageId;
-    char _p02[0x28 - 0x02];
-    s32 policyType;
-    char _p2C[0x30 - 0x2C];
+    /* 0x00 */ u16 messageId;
+    /* 0x02 */ u8 unk_02[0x13];
+    /* 0x15 */ u8 unk_15[0x13];
+    /* 0x28 */ s32 policyType;
+    /* 0x2C */ char _p2C[0x30 - 0x2C];
 } GetLicenceRequest;
 typedef struct {
     char _p0[0x60];
@@ -1543,7 +1550,7 @@ void *mp_news_get_licence(GetLicenceState *service, s32 policyType) {
     lobby = mp_lobby_context;
     sessionKey = *(s32 *)&lobby->connection;
     request.messageId = mp_news_message_id[0];
-    mp_strcpy((u8 *)&request + 0x15, sessionKey);
+    mp_strcpy(request.unk_15, sessionKey);
     request.policyType = policyType;
     service->licencePending = 1;
     service->length = 0;
@@ -1649,10 +1656,11 @@ void mp_news_receive_slot_72(MpChannelJoinChallengeReply *reply) {
 
 /* localdecomp:start func_L39_006DE030 */
 typedef struct {
-    u16 messageId;
-    char _p02[0x28 - 0x02];
-    s32 mode;
-    char _p2C[0x30 - 0x2C];
+    /* 0x00 */ u16 messageId;
+    /* 0x02 */ u8 unk_02[0x13];
+    /* 0x15 */ u8 unk_15[0x13];
+    /* 0x28 */ s32 mode;
+    /* 0x2C */ char _p2C[0x30 - 0x2C];
 } ChatModeZeroRequest;
 typedef struct {
     char _p0[0x2F54];
@@ -1679,7 +1687,7 @@ s32 mp_news_chat_mode_zero(ChatModeZeroState *service) {
     lobby = mp_lobby_context;
     sessionKey = *(s32 *)&lobby->connection;
     request.messageId = mp_news_message_id[0];
-    mp_strcpy((u8 *)&request + 0x15, sessionKey);
+    mp_strcpy(request.unk_15, sessionKey);
     request.mode = 0;
     service->chatPending = 1;
     lobby->pending = 1;
@@ -1739,7 +1747,7 @@ s32 mp_news_chat_mode_one(ChatModeZeroState *service) {
     lobby = mp_lobby_context;
     sessionKey = *(s32 *)&lobby->connection;
     request.messageId = mp_news_message_id[0];
-    mp_strcpy((u8 *)&request + 0x15, sessionKey);
+    mp_strcpy(request.unk_15, sessionKey);
     request.mode = 1;
     service->chatPending = 1;
     lobby->pending = 1;
@@ -1823,10 +1831,11 @@ s32 mp_news_retry(struct MpNewsService *service) {
 
 /* localdecomp:start func_L39_006DE380 */
 typedef struct {
-    u16 messageId;
-    char _p02[0x28 - 0x02];
-    s32 worldId;
-    s32 appType;
+    /* 0x00 */ u16 messageId;
+    /* 0x02 */ u8 unk_02[0x13];
+    /* 0x15 */ u8 unk_15[0x13];
+    /* 0x28 */ s32 worldId;
+    /* 0x2C */ s32 appType;
 } WorldSecurityRequest;
 typedef struct {
     char _p0[0x2F5C];
@@ -1867,7 +1876,7 @@ void *mp_news_world_security(WorldSecurityState *service, s32 appType, s32 world
     lobby = (struct MpLobbyContext *)mp_lobby_context;
     sessionKey = *(s32 *)&lobby->connection;
     request.messageId = mp_news_message_id[0];
-    mp_strcpy((u8 *)&request + 0x15, sessionKey);
+    mp_strcpy(request.unk_15, sessionKey);
     request.worldId = worldId;
     request.appType = appType;
     service->securityPending = 1;

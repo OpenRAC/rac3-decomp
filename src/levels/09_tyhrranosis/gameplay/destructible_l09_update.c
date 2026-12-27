@@ -134,14 +134,14 @@ void destructible_l09_update(struct Moby *moby) {
 extern f32 hero_position[];
 extern void moby_colour_pulse_update(void *, void *);
 extern s32 timer_tick_short(void *);
-extern s32 damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern void moby_hit_flash_start_front(void *, void *);
 /* Takes a pending hit on the destructible: ignores attackers of class 0xABC and 0x1A17 and hits
    while the object is 10 units or more above the hero, subtracts the damage, flashes it and
    moves it to state 2 when health runs out. */
 void destructible_take_damage(struct Moby *moby) {
     struct DestructibleVars *pvars;
-    struct DestructibleTakeDamageHit *hit;
+    struct MobyHit *hit;
     struct Moby *attacker;
     if (moby->state == 0) {
         return;
@@ -151,7 +151,7 @@ void destructible_take_damage(struct Moby *moby) {
     if (timer_tick_short(&pvars->timer) != 0 && moby->position.z - hero_position[2] < 10.0f) {
         hit = damage_queue_get(moby, 0x30000, 0);
         if (hit != 0 && (attacker = hit->attacker) != 0 && attacker->oclass != 0xABC && attacker->oclass != 0x1A17) {
-            f32 damage = hit->unk_2C;
+            f32 damage = hit->damage;
             pvars->timer = 10;
             pvars->pulse.to[0] = 0xFF;
             pvars->health_8A -= (s32)damage;

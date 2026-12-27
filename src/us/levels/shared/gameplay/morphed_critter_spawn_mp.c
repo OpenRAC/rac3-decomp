@@ -4,6 +4,7 @@
 #include "names/us/levels/shared.h"
 #include "pvars/shared_gameplay.h"
 #include "structs/moby.h"
+#include "structs/enemy.h"
 
 /*
  * NTSC-U version of `morphed_critter_spawn_mp`. Constants changed from PAL to NTSC-U: 250 -> 300;
@@ -23,7 +24,7 @@ extern f32 func_L39_005B25C8_00556B80(void);
 extern s32 rand_int_mp_us(s32, s32);
 extern void walker_set_params(void *, f32, f32, f32, f32);
 extern void morphed_critter_list_add(s32);
-extern u8 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern void func_L39_005B2A90(void *, s32, s32);
 extern void moby_remove_us(void *);
 extern void moby_update_bounds_us(u8 *);
@@ -34,7 +35,7 @@ extern void moby_update_bounds_us(u8 *);
 u8 *morphed_critter_spawn_mp_us(struct Moby *a0, s32 a1) {
     struct Moby *m;
     struct MorphedCritterVars *state;
-    u8 *q;
+    struct DamageRecord *q;
     u8 old;
     m = moby_spawn_us(0x10AE, 0x200);
     if (m != 0) {
@@ -77,12 +78,12 @@ u8 *morphed_critter_spawn_mp_us(struct Moby *a0, s32 a1) {
         state->unk_178 = 4.0f;
         state->unk_170 = -1;
         q = moby_damage_record_us(a0);
-        q[0x17] = 0x8F;
+        q->weapon = 0x8F;
         if (m->mode_flags & 0x1000) {
             func_L39_005B2A90(a0, 0, 3);
         }
-        if (q != 0 && q[0xE] == 1) {
-            q[0xE] = 2;
+        if (q != 0 && q->life_state == 1) {
+            q->life_state = 2;
         } else {
             moby_remove_us(a0);
         }

@@ -147,12 +147,12 @@ typedef struct {
     s32 count;
 } O_44B0B8;
 
-extern M_44B0B8 *moby_spawn(s32 oClass, s32 flags);
+extern struct Moby *moby_spawn(s32 oClass, s32 flags);
 
 /* Adds a trailing copy of the trail's moby with the given opacity, delay in frames and stretch.
    Does nothing with 4 copies already or a delay of 9 or more. */
 void moby_trail_add(O_44B0B8 *trail, s32 opacity, s32 delay, f32 stretch) {
-    M_44B0B8 *copy;
+    struct Moby *copy;
 
     if (trail->count == 4 || delay >= 9) {
         return;
@@ -161,16 +161,16 @@ void moby_trail_add(O_44B0B8 *trail, s32 opacity, s32 delay, f32 stretch) {
     if (copy == 0) {
         return;
     }
-    copy->h124 = trail->parent->h124;
-    copy->h50 = trail->parent->h50;
-    copy->d56 = trail->parent->d56;
+    copy->bangles = trail->parent->h124;
+    copy->draw_dist = trail->parent->h50;
+    copy->light = trail->parent->d56;
     ((F_44B0B8 *)copy)->f44 = ((F_44B0B8 *)trail->parent)->f44;
-    copy->w120 = trail->parent->w120;
-    copy->b49 = 1;
-    copy->h52 = 0x80A;
-    copy->b48 = 0;
-    copy->h52 = (trail->parent->h52 & 0x8000) | 0x80A;
-    copy->w152 = 0;
+    copy->glow_color = trail->parent->w120;
+    copy->in_view = 1;
+    copy->mode_flags = 0x80A;
+    copy->update_dist = 0;
+    copy->mode_flags = (trail->parent->h52 & 0x8000) | 0x80A;
+    copy->collision = 0;
     copy->opacity = opacity;
     trail->delays[trail->count] = delay;
     trail->opacities[trail->count] = opacity;
@@ -510,7 +510,7 @@ __asm__(".extern D_L01_001E0DD0, 16");
 /* Builds the list of attachments for a moby: the members of a moby group, a tie group and a
    shrub group, each stored as a position and rotation relative to the source moby or, with a
    parent, to its nearest joint. The last entry is marked. */
-void moby_build_attachment_transforms(u8 *source, Entry *links, s32 max_links, s32 moby_group, s32 tie_group, s32 shrub_group, s32 stagger, struct MobyBuildAttachmentParent *parent)
+void moby_build_attachment_transforms(u8 *source, Entry *links, s32 max_links, s32 moby_group, s32 tie_group, s32 shrub_group, s32 stagger, struct Moby *parent)
 {
     extern void moby_joint_matrix(struct MobyBuildAttachmentParent *, int, vu0_q *);
     extern void mat3_from_euler_vu0(void *, void *);
@@ -531,13 +531,13 @@ void moby_build_attachment_transforms(u8 *source, Entry *links, s32 max_links, s
     if (moby_group==-1 && tie_group==moby_group && shrub_group==tie_group) { links->last=0; return; }
     joint_count=0;
     if (parent!=0) {
-        AnimFrameReachedData *data=parent->unk_24;
+        AnimFrameReachedData *data=parent->pclass;
         s32 *n=data->unk_1C;
         if(n!=0) joint_count=*n;
         if(joint_count==0 || joint_count>40) return;
         for(i=0;i<joint_count;i++) moby_joint_matrix(parent,i,joints[i]);
-        parent->unk_34|=1;
-        parent->unk_31=0;
+        parent->mode_flags|=1;
+        parent->in_view=0;
     }
     count=0;
     mat3_from_euler_vu0(pos,source+0xF0);
@@ -753,11 +753,11 @@ void moby_attachments_place(struct Moby *source, MobyAttachment *links) {
         switch (p->flags & 3) {
         case 0: {
             struct MobyAttachmentsPlaceRecord *m = (struct MobyAttachmentsPlaceRecord *)(moby_array + (p->shrub_instance_index << 8));
-            if (m->unk_24 == 0) mat3_from_euler_vu0((u8 *)m + 0xC0, (u8 *)m + 0xF0);
-            attachment_matrix((M_44C0E8 *)p, matrix, (u8 *)m + 0xC0);
+            if (m->unk_24 == 0) mat3_from_euler_vu0(&m->unk_C0, &m->unk_F0);
+            attachment_matrix((M_44C0E8 *)p, matrix, &m->unk_C0);
             if (m->unk_24 == 0) {
-                mat4_from_mat3(temp, (u8 *)m + 0xC0);
-                matrix_to_angles((f32 *)temp, (f32 *)((u8 *)m + 0xF0));
+                mat4_from_mat3(temp, &m->unk_C0);
+                matrix_to_angles((f32 *)temp, (f32 *)(&m->unk_F0));
             }
             break; }
         case 1: {
@@ -773,7 +773,7 @@ void moby_attachments_place(struct Moby *source, MobyAttachment *links) {
         switch (p->flags & 3) {
         case 0: {
             struct MobyAttachmentsPlaceRecord *m = (struct MobyAttachmentsPlaceRecord *)(moby_array + (p->shrub_instance_index << 8));
-            attachment_position(&m->unk_00[16], (u8 *)p, &matrix[3], matrix, (u8 *)m + 0xC0);
+            attachment_position(&m->unk_00[16], (u8 *)p, &matrix[3], matrix, &m->unk_C0);
             break; }
         case 1: {
             struct MobyAttachmentsPlaceRecord *m = (struct MobyAttachmentsPlaceRecord *)(tie_instances + (p->shrub_instance_index << 6));

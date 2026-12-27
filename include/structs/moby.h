@@ -33,13 +33,17 @@ struct Moby {
     /* 0x22 */ u8 class_slot;             /* its class's place in the level's class table */
     /* 0x23 */ u8 opacity;                /* 0x80 from moby_init; rings fade it */
     /* 0x24 */ struct MobyClass *pclass;  /* class data, a struct MobyClass; func_L01_004ED188 reads its sequence count (+0x0C) */
-    /* 0x28 */ struct Moby *next;         /* (rac1-decomp's meaning, assumed) */
+    /* 0x28 */ struct Moby *next;         /* the next moby of the list that moby_update_all walks (moby_update_list_head) */
     /* 0x2C */ f32 scale;                 /* starts as the class's (class +0x24, moby_init) */
-    /* 0x30 */ u8 update_dist;            /* how far away it is updated, 0xFF: always (rac1-decomp's meaning, assumed) */
-    /* 0x31 */ u8 in_view;                /* not 0 when it was in view (assumed; live: 1 for the hero) */
+    /* 0x30 */ u8 update_dist;            /* farther from the camera than this and out of view it is not updated; 0xFF: always is */
+    /* 0x31 */ u8 in_view;                /* not 0 when it is in view: much code makes effects only then */
     /* 0x32 */ s16 draw_dist;             /* draw distance: guiseSpawn (func_L01_004F5DC8) sets 64; live, a moby left at 0 isn't drawn */
-    /* 0x34 */ u16 mode_flags;            /* 0x20: has a damage record; 0x100: draw with matrix as it is, not from rotation */
-    /* 0x36 */ u16 occlusion;             /* live: 0x7F80 on every moby of Veldin */
+    /* 0x34 */ u16 mode_flags;            /* 1 and 0x80: not drawn, 2: update not called, 4: bounds not updated, 0x10: has
+                                             glow_color, 0x20: has a damage record, 0x40: not animated and no looped
+                                             sound, 0x100: draw with matrix as it is, not from rotation, 0x400: has a
+                                             shadow, 0x1000: in the list of mobys that weapons can aim at */
+    /* 0x36 */ u16 occlusion;             /* drawn while this bit (low byte) of that byte (high byte) of the view's table is
+                                             set (live: 0x7F80 on every moby of Veldin) */
     union {
         /* 0x38 */ long light;            /* the light on it, its tint included */
         struct {
@@ -60,18 +64,18 @@ struct Moby {
     /* 0x58 */ void *prev_keyframe;       /* pointing into the sequence's frames (moby_anim_keys) */
     /* 0x5C */ void *cur_keyframe;
     /* 0x60 */ u8 anim_flags;             /* 1: on a keyframe step, 2: on the frame the sequence wraps (func_L01_004ED188) */
-    /* 0x61 */ u8 bounds_frame;           /* (rac1-decomp's meaning, assumed) */
-    /* 0x62 */ u8 lod_dist;               /* from this distance on the simple model is drawn (rac1-decomp's meaning, assumed) */
-    /* 0x63 */ u8 metal_dist;             /* nearer than this its metal parts are drawn (rac1-decomp's meaning, assumed) */
+    /* 0x61 */ u8 bounds_seq;             /* the sequence that bsphere_class is from; 0xFF makes moby_update_bounds take it again */
+    /* 0x62 */ u8 lod_dist;               /* from this distance on the simple model is drawn; from the class */
+    /* 0x63 */ u8 metal_dist;             /* its metal parts shine up to this distance, weaker over the last 16 units; 0: none */
     /* 0x64 */ void *update;              /* update function (the heli-pack moby's is heli_pack_update) */
     /* 0x68 */ void *pvar;                /* class variables (pvars); the first word points at the damage record when mode_flags has 0x20 */
-    /* 0x6C */ u8 loop_sound;             /* 0xFF: none (rac1-decomp's meaning, assumed) */
-    /* 0x6D */ u8 sound_slot;             /* 0xFF: none (rac1-decomp's meaning, assumed) */
-    /* 0x6E */ u8 anim_trigger_count;     /* (rac1-decomp's meaning, assumed) */
-    /* 0x6F */ u8 shadow_range;           /* (rac1-decomp's meaning, assumed) */
-    /* 0x70 */ f32 height_min;            /* its shadow falls between these two heights (rac1-decomp's meaning, assumed) */
-    /* 0x74 */ f32 height_max;
-    /* 0x78 */ s32 glow_color;            /* (rac1-decomp's meaning, assumed) */
+    /* 0x6C */ u8 loop_sound;             /* looped sound entry of the class, from the sequence; 0xFF: none */
+    /* 0x6D */ u8 sound_slot;             /* the slot that plays it (moby_update_sound); 0xFF: none */
+    /* 0x6E */ u8 anim_trigger_count;     /* MobySequence.trigger_count of the sequence it is in */
+    /* 0x6F */ u8 shadow_range;           /* its shadow is drawn up to this distance; 0: none */
+    /* 0x70 */ f32 ground_offset;         /* the ground under it, from position along its own z axis (moby_ground_probe) */
+    /* 0x74 */ f32 shadow_depth;          /* the shadow falls on what is this far above and below that ground; 0: no shadow */
+    /* 0x78 */ s32 glow_color;            /* red in the lowest byte; tie_follow_moby gives it to the tie */
     /* 0x7C */ u16 bangles;               /* bit n shows part n of the model; gun updates set it by level */
     /* 0x7E */ u8 armor_tint;             /* armor_change tints the hero moby by the armor kept when it is 1-3 */
     /* 0x7F */ u8 unk_7F;
@@ -82,12 +86,12 @@ struct Moby {
     /* 0x96 */ u16 state_time;            /* frames in this state (live: goes up by one a frame) */
     /* 0x98 */ s32 collision;             /* collision data; its +8 set means the object can take damage (0x4435E8) */
     /* 0x9C */ s32 ray_coll;               /* live: rays test its collision while this is >= 0; -1 leaves it out */
-    /* 0xA0 */ u32 free_until;            /* of a deleted moby: the frame from which its slot is used again (rac2-decomp's meaning, assumed) */
-    /* 0xA4 */ u8 grid_bounds[4];         /* the cells of the moby grid it is in (rac2-decomp's meaning, assumed) */
+    /* 0xA0 */ u32 free_until;            /* of a deleted moby: moby_spawn leaves the slot free until this frame, two after the deletion */
+    /* 0xA4 */ u8 grid_bounds[4];         /* first x and y, last x and y of the cells of the moby grid it is in; 16 units each */
     /* 0xA8 */ u8 hit;                    /* pending hit: its struct MobyHit's index in the hit table, 0xFF for none */
     /* 0xA9 */ u8 prev_seq2;
     /* 0xAA */ s16 oclass;                /* class id; func_L01_004566F8 compares it to 0x19C6 and 0x1967-0x1969 */
-    /* 0xAC */ s32 pose_key;              /* (rac2-decomp's meaning, assumed) */
+    /* 0xAC */ s32 pose_key;              /* low half: one more each time its bounds are updated; high half: its place in the moby array */
     /* 0xB0 */ u8 mission;                /* 0xFF: belongs to none; the area of a checkpoint moby (to 0x1A71D7) */
     /* 0xB1 */ u8 bolt_source;            /* with mission, picks a bank-reward trigger's progress bit (0x1BBC40) */
     /* 0xB2 */ u16 uid;                   /* its id in the level (record_find_by_id; live: differs on every moby) */
@@ -95,9 +99,10 @@ struct Moby {
     /* 0xB6 */ u16 xp;                 /* XP the hero gets for it */
     /* 0xB8 */ struct Moby *parent;       /* its owner: func_L23_00309798 and func_L16_003E8580 set it; live, the wrench's is Ratchet */
     /* 0xBC */ u8 class_byte;          /* its use depends on the class */
-    /* 0xBD */ u8 shadow_light;           /* (rac1-decomp's meaning, assumed; live: 1 for the hero, 0 for others) */
+    /* 0xBD */ u8 shadow_dir;             /* the shadow's direction: a row of the level's light directions, or 0xFF to fall
+                                             along its own z axis (live: 1 for the hero, 0 for others) */
     /* 0xBE */ u8 pending_flags;          /* flag_set_second_pending */
-    /* 0xBF */ u8 unk_BF;
+    /* 0xBF */ u8 shadow_hide;            /* bit n leaves shape n out of its shadow; for the first eight */
     /* 0xC0 */ vu0_v4 matrix[3];          /* rows x, y and z; a gun's barrel runs along -y */
     /* 0xF0 */ vu0_v4 rotation;           /* angles x, y, z; matrix is made from it unless mode_flags has 0x100 */
 };
@@ -106,8 +111,8 @@ struct Moby {
 /* A hit on a moby: one of the 64 records in the level's hit table. damage_queue_add writes it, the
  * victim's Moby.hit names it, and the victim's own update reads it with a mask of flag bits. */
 struct MobyHit {
-    /* 0x00 */ Vec4f point;               /* where it hit */
-    /* 0x10 */ Vec4f momentum;            /* the push */
+    /* 0x00 */ vu0_v4 point;               /* where it hit */
+    /* 0x10 */ vu0_v4 momentum;            /* the push */
     /* 0x20 */ struct Moby *attacker;     /* who made it; splash damage credits the shooter */
     /* 0x24 */ s32 flags;                 /* a weaker hit on a moby that has one only adds its flags */
     /* 0x28 */ u8 unk_28;                 /* set to 0 */
@@ -138,7 +143,8 @@ struct MobyClassSound {
     /* 0x04 */ f32 far;                   /* from this distance on it has far_volume */
     /* 0x08 */ s32 far_volume;            /* 0x400 is the largest */
     /* 0x0C */ s32 near_volume;
-    /* 0x10 */ s32 pitch_bend_min;        /* the pitch is a random value between the two, in 128ths of a semitone (assumed) */
+    /* 0x10 */ s32 pitch_bend_min;        /* the bend is a random value between the two; 127 is a semitone
+                                             (live: every value on Veldin is a multiple) */
     /* 0x14 */ s32 pitch_bend_max;
     /* 0x18 */ u8 loops;                  /* a loop only starts when the call has flag 4 */
     /* 0x19 */ u8 flags;                  /* bit 0: the volume falls with the square of the distance left */
@@ -155,18 +161,19 @@ struct MobyClass {
     /* 0x06 */ u8 metal_count;            /* packets that shine like metal; not 0: Moby.metal_dist starts at 24 */
     /* 0x07 */ u8 metal_start;            /* the first metal packet's place in the table */
     /* 0x08 */ u8 joint_count;
-    /* 0x09 */ u8 far_joint_count;        /* of the simple model (rac1-decomp's meaning, assumed) */
+    /* 0x09 */ u8 far_joint_count;        /* of the simple model */
     /* 0x0A */ u8 unk_0A[2];
     /* 0x0C */ u8 seq_count;              /* number of entries in sequences */
     /* 0x0D */ u8 sound_count;            /* number of entries in sounds */
     /* 0x0E */ u8 lod_dist;               /* goes to Moby.lod_dist */
-    /* 0x0F */ u8 shadow_qw;              /* quadwords of the block before the class, its shadow (assumed); not 0: the
-                                             moby gets mode flag 0x400 and a shadow range of 24 */
+    /* 0x0F */ u8 shadow_qw;              /* quadwords of its shadow shapes, which end where the skeleton starts; not 0:
+                                             the moby gets mode flag 0x400 and a shadow range of 24 */
     /* 0x10 */ s32 collision;             /* collision data; goes to Moby.collision */
     /* 0x14 */ void *skeleton;            /* one 0x40-byte inverse bind matrix per joint */
     /* 0x18 */ void *joint_offsets;       /* 0x10 bytes per joint: x, y, z from its parent, then the parent */
     /* 0x1C */ void *points;              /* joint lists: a count, then a pointer per list */
-    /* 0x20 */ void *gifs;                /* its textures (rac1-decomp's meaning, assumed) */
+    /* 0x20 */ void *gifs;                /* its texture packets: twelve texture numbers (0xFF ends them), then a pointer;
+                                             the last one's pointer has the top bit set */
     /* 0x24 */ f32 scale;                 /* goes to Moby.scale; one class unit is scale / 1024 world units */
     /* 0x28 */ struct MobyClassSound *sounds;
     /* 0x2C */ u8 bangle_qw;              /* where the bangle table is, in quadwords from the class start; 0 for none */
@@ -175,7 +182,7 @@ struct MobyClass {
     /* 0x30 */ u8 unk_30[0x10];
     /* 0x40 */ s32 glow_color;            /* not 0: goes to Moby.glow_color and sets mode flag 0x10 */
     /* 0x44 */ u16 mode_flags;            /* goes into Moby.mode_flags; 0x1000: weapons can aim at it */
-    /* 0x46 */ u8 kind;                   /* 5 is a creature that weapons aim at (assumed) */
+    /* 0x46 */ u8 kind;                   /* what it is; the weapons aim at kind 5, the creatures */
     /* 0x47 */ u8 armor_tint;             /* goes into Moby.armor_tint */
     /* 0x48 */ struct MobySequence *sequences[1]; /* seq_count of them, by Moby.cur_seq; 0 when the class has not got it */
 };
@@ -213,11 +220,11 @@ struct MobyAnimLayer {
 struct MobyKeyframe {
     /* 0x00 */ f32 inv_ticks;             /* 1 / the frames that the keyframe lasts */
     /* 0x04 */ u16 time_stamp;            /* in sixteenths of an animation frame */
-    /* 0x06 */ u16 size_qw;               /* size in quadwords, minus one (size of this field assumed) */
-    /* 0x08 */ u16 joints_x8;             /* joint count x 8 (size of this field assumed) */
-    /* 0x0A */ u16 scale_count;           /* scale entries (size of this field assumed) */
-    /* 0x0C */ u8 unk_0C[2];
-    /* 0x0E */ u16 trans_count;           /* translation entries (size of this field assumed) */
+    /* 0x06 */ u16 size_qw;               /* quadwords after this header */
+    /* 0x08 */ u16 joints_x8;             /* joint count x 8: where the scale entries start */
+    /* 0x0A */ u16 scale_count;           /* entries of 8 bytes: x, y, z, the joint */
+    /* 0x0C */ u16 trans_offset;          /* where the translation entries start */
+    /* 0x0E */ u16 trans_count;           /* entries of 8 bytes: x, y, z, the joint */
 };
 /* size 0x10 */
 

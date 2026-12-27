@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -56,12 +57,6 @@ typedef struct O_00528090 {
     u8 pad9C[0x54];
     vu0_q unk_F0;
 } O_00528090;
-typedef struct {
-    /* 0x00 */ u8 pad0[0xE];
-    /* 0x0E */ u8 unk_0E;
-    /* 0x0F */ u8 pad0F[8];
-    /* 0x17 */ u8 unk_17;
-} R_00528090;
 extern u8 morph_creature_class_slot_mp_us[];
 extern s32 mp_moby_class_headers_us[];
 extern s32 mp_moby_class_update_functions_us[];
@@ -77,7 +72,7 @@ extern void matrix_to_angles_us(void *, void *);
 extern f32 func_L39_005B25C8_00528090(void);
 extern s16 rand_int_mp_us(s32, s32);
 extern void morph_creature_list_add(void *);
-extern R_00528090 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern void func_L39_005B2A90(void *, s32, s32);
 extern void moby_remove_us(void *);
 extern void moby_update_bounds_us(void *);
@@ -88,7 +83,7 @@ extern void moby_update_bounds_us(void *);
 u8 *morph_creature_spawn_us(struct Moby *a0, s32 a1) {
     struct Moby *o = (struct Moby *)moby_spawn_us(0x10AA, 0xA0);
     struct MorphCreatureVars *p;
-    R_00528090 *r;
+    struct DamageRecord *r;
     s32 old;
     f32 m[16] __attribute__((aligned(16)));
 
@@ -126,12 +121,12 @@ u8 *morph_creature_spawn_us(struct Moby *a0, s32 a1) {
         p->unk_88 = 1.0f;
         p->unk_80 = -1;
         r = moby_damage_record_us(a0);
-        r->unk_17 = 9;
+        r->weapon = 9;
         if (o->mode_flags & 0x1000) {
             func_L39_005B2A90(a0, 0, 3);
         }
-        if (r != 0 && r->unk_0E == 1) {
-            r->unk_0E = 2;
+        if (r != 0 && r->life_state == 1) {
+            r->life_state = 2;
         } else {
             moby_remove_us(a0);
         }

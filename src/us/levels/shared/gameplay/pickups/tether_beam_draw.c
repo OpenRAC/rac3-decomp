@@ -7,6 +7,7 @@
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
+#include "structs/particle.h"
 extern vu0_v4 D_L01_001E2A40_002FE250;
 extern f32 rand_range_us(f32, f32);
 extern f32 angle_add_us(f32, f32);
@@ -57,7 +58,7 @@ extern f32 rand_range_signed_us(f32, f32);
 extern f32 fast_cos_us(f32);
 extern f32 fast_sin_us(f32);
 extern s32 rand_int_us(s32, s32);
-extern u8 *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern void vec3_cross_us(void *, void *, void *);
 extern f32 angle_wrap_us(f32);
 extern void fx_quad_draw_us(void *, s32, s32);
@@ -100,7 +101,7 @@ void tether_beam_draw_us(struct Moby *a0) {
     f32 a;
     f32 amp;
     f32 sc;
-    u8 *r;
+    struct Particle *r;
     s32 k;
     unsigned long tex;
     unsigned long t2 = 0xFF9000000260;
@@ -169,7 +170,7 @@ void tether_beam_draw_us(struct Moby *a0) {
         r = particle_spawn_sprite_us(&start, &vel, (k), 0xFF20, n, 0x30, 0x30,
                               s * 210000.0f, 4200.0f, 0.00444444455f, 0);
         if (r != 0) {
-            r[2] = sparkle_textures_us[0][0];
+            r->texture = sparkle_textures_us[0][0];
         }
         fx_billboard_us((vu0_q *)&start, 0x31, 0x2F208040, 1, 0.25f, 0.125f, 0.0f);
         fx_billboard_us((vu0_q *)&start, 0x31, 0x2F208040, 1, 0.4f, 0.124f, 0.0f);

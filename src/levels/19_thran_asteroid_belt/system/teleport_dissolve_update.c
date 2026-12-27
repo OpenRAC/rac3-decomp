@@ -10,6 +10,7 @@
 #include "vu0.h"
 #include "structs/thran_asteroid_belt_records.h"
 #include "structs/system_types.h"
+#include "structs/particle.h"
 
 
 /* localdecomp:start func_L19_0035D238 */
@@ -55,7 +56,7 @@ void teleport_dissolve_update(struct Moby *object, s32 *colors)
     extern f32 rand_range_signed(f32, f32);
     extern f32 rand_range(f32, f32);
     extern s32 rand_int(s32, s32);
-    extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
     extern void vec3_lerp(void *, void *, void *, f32);
     extern s32 ball_damage(void *, s32, void *, void *, f32);
     extern s32 moby_damage_record(void *);
@@ -67,7 +68,7 @@ void teleport_dissolve_update(struct Moby *object, s32 *colors)
     vu0_v4 point, other, sample_point;
     TeleportImpactRecord hit;
     vu0_v4 *sample;
-    u8 *effect;
+    struct Particle *effect;
     struct TeleportDissolveVars *vars;
     u8 **targets;
     s32 count, index, remaining, hit_count, spin, lifetime;
@@ -93,7 +94,7 @@ void teleport_dissolve_update(struct Moby *object, s32 *colors)
                 effect = particle_spawn_sprite(&point, zero_vector, (lifetime * 5 + 2) / 6, colors[1], spin, 48, 48,
                                   scale * 6.0f * 210000.0f, 4200.0f, -0.0012f, 0);
                 if (effect) {
-                    effect[2] = thran_particle_texture_table[0xD4 / 4][0];
+                    effect->texture = thran_particle_texture_table[0xD4 / 4][0];
                 }
             } else {
                 f32 scale;
@@ -116,7 +117,7 @@ void teleport_dissolve_update(struct Moby *object, s32 *colors)
                 effect = particle_spawn_sprite(&sample_point, zero_vector, (lifetime * 5 + 2) / 6, colors[1], spin, 48, 48,
                                   scale * 6.0f * 210000.0f, 4200.0f, -0.0012f, 0);
                 if (effect) {
-                    effect[2] = thran_particle_texture_table[0xD4 / 4][0];
+                    effect->texture = thran_particle_texture_table[0xD4 / 4][0];
                 }
             }
         }

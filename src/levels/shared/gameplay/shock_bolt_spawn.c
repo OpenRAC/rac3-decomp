@@ -6,6 +6,7 @@
 #include "structs/collision_types.h"
 #include "pvars/shared_gameplay.h"
 #include "structs/moby.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L40_0042CE98 */
 
@@ -111,7 +112,7 @@ extern s32 point_light_add_mp(void *, f32, f32, f32, f32, f32);
 extern s32 timer_tick(void *);
 extern void light_remove(s32);
 extern void moby_remove(void *);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, s32, f32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, s32, f32);
 extern void lightning_bolt_strands_update(void *);
 extern void draw_callback_add(void *, void *);
 extern void shock_bolt_draw_callback(void *);
@@ -140,7 +141,7 @@ void shock_bolt_update(struct Moby *bolt)
     struct ShockBoltVars *bolt_vars = bolt->pvar;
     f32 angle;
     f32 size;
-    u8 *particle;
+    struct Particle *particle;
     s32 i;
 
     vec_rotate_by_matrix(&delta, &shock_bolt_muzzle_offset, bolt->parent->matrix);
@@ -196,11 +197,11 @@ void shock_bolt_update(struct Moby *bolt)
             size = rand_range_mp(0.25f, 0.4f) * 210000.0f;
             particle = particle_spawn_flame(&bolt->position, ranger_debris_pieces, 2, 0x804020, 2, 0x7F, 0x10, size, size, 0, 0.0f);
             if (particle != 0) {
-                particle[2] = particle_texture_table[25][0];
+                particle->texture = particle_texture_table[25][0];
             }
             particle = particle_spawn_flame(&bolt->position, ranger_debris_pieces, 2, 0xFF8040, -1, 0x7F, 0x10, size, size, 0, 0.0f);
             if (particle != 0) {
-                particle[2] = particle_texture_table[25][0];
+                particle->texture = particle_texture_table[25][0];
             }
         }
         lightning_bolt_strands_update(bolt);

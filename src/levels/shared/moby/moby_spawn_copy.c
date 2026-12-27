@@ -24,7 +24,7 @@ void jet_emitter_update(struct Moby *moby) {
 
 /* localdecomp:start func_L05_003DC520 */
 
-extern struct MobySpawnCopyRecord2 *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern void moby_update_bounds(struct MobySpawnCopyRecord2 *);
 
 /*
@@ -33,16 +33,16 @@ extern void moby_update_bounds(struct MobySpawnCopyRecord2 *);
  */
 struct MobySpawnCopyRecord2 *moby_spawn_copy(struct Moby *source, s32 oclass)
 {
-    struct MobySpawnCopyRecord2 *copy = moby_spawn(oclass, 128);
+    struct Moby *copy = moby_spawn(oclass, 128);
 
     if (copy != 0) {
-        copy->unk_32 = 255;
-        copy->unk_31 = 1;
-        copy->unk_2C *= source->scale / source->pclass->scale;
+        copy->draw_dist = 255;
+        copy->in_view = 1;
+        copy->scale *= source->scale / source->pclass->scale;
         copy->position = source->position;
         copy->rotation = source->rotation;
         copy->light = source->light;
-        copy->unk_34 = 0;
+        copy->mode_flags = 0;
         moby_update_bounds(copy);
         return copy;
     }

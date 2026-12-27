@@ -317,8 +317,8 @@ struct MpCityScreen *mp_city_init(struct MpCityScreen *screen)
 
     mp_menu_init(screen);
     screen->unk_60 = mp_city_methods;
-    mp_game_settings_create((u8 *)screen + 0x8590);
-    screen->unk_2A4 = (u8 *)screen + 0x8768;
+    mp_game_settings_create(screen->unk_8590);
+    screen->unk_2A4 = screen->unk_8768;
 
     plain_006BAB00(&cityName, (s32)mp_city_empty_text, 0.31f, 0.18f, 0.42f, 0.04f);
     plain_006BAB00(&previous, (s32)mp_city_previous_text, 0.11f, 0.18f, 0.42f, 0.04f);

@@ -56,11 +56,11 @@ void hud_gui_create_mp(void) {
     ui = gui_memory_map_construct_mp(placement_new(0x24EE0, memory_slots_mp->memory), 0x40000);
     mp_hud_gui = ui;
     if (current_level_mp == 0x1F5) {
-        *(void (**)(void))(ui + 0x24D9C) = func_L01_003F1F08_005A9338;
-        *(void (**)(void))(ui + 0x24DA0) = func_L01_003F1F10_005A9338;
+        ((struct MpHudGui *) ui)->unk_24D9C = (s32) func_L01_003F1F08_005A9338;
+        ((struct MpHudGui *) ui)->unk_24DA0 = (s32) func_L01_003F1F10_005A9338;
     } else {
-        *(void (**)(void))(ui + 0x24D9C) = hud_panel_draw;
-        *(void (**)(void))(ui + 0x24DA0) = hud_panel_update;
+        ((struct MpHudGui *) ui)->unk_24D9C = (s32) hud_panel_draw;
+        ((struct MpHudGui *) ui)->unk_24DA0 = (s32) hud_panel_update;
     }
 }
 /* localdecomp:end func_L39_005A9338 */

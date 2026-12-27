@@ -24,9 +24,10 @@ typedef struct {
     s32 unk_0C;
 } RemoveFilterState;
 typedef struct {
-    u16 unk_00;
-    u8 pad2[0x26];
-    s32 state;
+    /* 0x00 */ u16 unk_00;
+    /* 0x02 */ u8 unk_02[0x13];
+    /* 0x15 */ u8 unk_15[0x13];
+    /* 0x28 */ s32 state;
 } RemoveFilterRequest;
 __asm__(".extern D_L39_0024D860, 16");
 extern u8 net_forward_game_list_filter_remove_callback_us[];
@@ -49,7 +50,7 @@ s32 mp_game_list_remove_filter_us(RemoveFilterState *filters, s32 state) {
 
     g = mp_lobby_context_us;
     loc.unk_00 = mp_browser_message_id_us[0];
-    mp_strcpy_us((u8 *)&loc + 0x15, g->unk_50);
+    mp_strcpy_us(loc.unk_15, g->unk_50);
     loc.state = state;
     filters->unk_08 = 1;
     g->unk_01 = 1;

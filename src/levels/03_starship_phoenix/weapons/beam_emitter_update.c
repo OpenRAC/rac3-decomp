@@ -12,6 +12,7 @@
 #include "structs/sound.h"
 #include "structs/globals_gameplay.h"
 #include "structs/weapons_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L03_00395808 */
 #include "vu0.h"
@@ -343,7 +344,7 @@ void beam_draw_core(void *moby_arg, f32 half_width) {
 /* localdecomp:end func_L03_00396190 */
 
 /* localdecomp:start func_L03_00396320 */
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern f32 rand_angle(void);
 extern void dir_from_angles(void *, f32, f32, f32);
 extern s32 rand_int(s32, s32);
@@ -361,16 +362,16 @@ void beam_hit_sparks(void *position) {
     f32 t;
     s32 frame = 0;
     s32 i;
-    BeamHitParticle *particle;
-    particle = (BeamHitParticle *)particle_spawn_flame(position, &zero_vector, 15, 0xFFFFFF, 1, 127, 127, size_00396320(4.0f), size_00396320(2.0f), 0.0f, 0);
+    struct Particle *particle;
+    particle = particle_spawn_flame(position, &zero_vector, 15, 0xFFFFFF, 1, 127, 127, size_00396320(4.0f), size_00396320(2.0f), 0.0f, 0);
     if (particle) {
-        particle->unk_02 = *phoenix_particle_textures.sounds;
-        frame = particle->frame + 0x20;
+        particle->texture = *phoenix_particle_textures.sounds;
+        frame = particle->spin + 0x20;
     }
-    particle = (BeamHitParticle *)particle_spawn_flame(position, &zero_vector, 15, 0x40FF40, 1, 64, 32, size_00396320(6.0f), size_00396320(6.0f), 0.0f, 0);
+    particle = particle_spawn_flame(position, &zero_vector, 15, 0x40FF40, 1, 64, 32, size_00396320(6.0f), size_00396320(6.0f), 0.0f, 0);
     if (particle) {
-        particle->unk_02 = *phoenix_particle_textures.sounds;
-        particle->frame = frame;
+        particle->texture = *phoenix_particle_textures.sounds;
+        particle->spin = frame;
     }
     for (i = 0; i < 20; i++) {
         s32 n;
@@ -381,15 +382,15 @@ void beam_hit_sparks(void *position) {
         dir_from_angles(velocity, u, a, b);
         n = rand_int(-10, 10) + 30;
         t = rand_range(-0.4f, 0.4f) + 0.8f;
-        particle = (BeamHitParticle *)particle_spawn_flame(position, velocity, n, 0x40FF40, rand_below(2) ? -1 : 1, 64, 32, size_00396320(t), size_00396320(t), 0.00392f, 0);
+        particle = particle_spawn_flame(position, velocity, n, 0x40FF40, rand_below(2) ? -1 : 1, 64, 32, size_00396320(t), size_00396320(t), 0.00392f, 0);
         if (particle) {
-            particle->unk_02 = *phoenix_particle_textures.sounds;
-            frame = particle->frame + 0x20;
+            particle->texture = *phoenix_particle_textures.sounds;
+            frame = particle->spin + 0x20;
         }
-        particle = (BeamHitParticle *)particle_spawn_flame(position, velocity, n, 0xF7F7F7, rand_below(2) ? -1 : 1, 48, 48, size_00396320(t * 0.6f), size_00396320(t * 0.6f), 0.00392f, 0);
+        particle = particle_spawn_flame(position, velocity, n, 0xF7F7F7, rand_below(2) ? -1 : 1, 48, 48, size_00396320(t * 0.6f), size_00396320(t * 0.6f), 0.00392f, 0);
         if (particle) {
-            particle->unk_02 = *phoenix_particle_textures.sounds;
-            particle->frame = frame;
+            particle->texture = *phoenix_particle_textures.sounds;
+            particle->spin = frame;
         }
     }
 }

@@ -12,6 +12,7 @@
 #include "structs/gameplay_types.h"
 #include "structs/stream.h"
 #include "structs/hero.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L19_003AFB40 */
 extern StreamState sound_stream_state;
@@ -135,7 +136,7 @@ typedef struct {
  * damping.
  */
 static __inline__ void aim_L19(struct Moby *moby, struct AimL19Vars *pvars, f32 gain, f32 damping) {
-    angle_spring(&moby->rotation.z, fast_atan2(pvars->unk_220 - moby->position.x, pvars->unk_224 - moby->position.y), (u8 *)pvars + 0x390, 0, gain, damping, 0.50265485f);
+    angle_spring(&moby->rotation.z, fast_atan2(pvars->unk_220 - moby->position.x, pvars->unk_224 - moby->position.y), &pvars->unk_390, 0, gain, damping, 0.50265485f);
 }
 
 /* Main update of an enemy soldier: after damage handling, reacts to being triggered and runs its
@@ -149,7 +150,7 @@ void soldier_update(struct Moby *moby) {
     s32 var_6;
     s32 var_7;
     f32 var_f0;
-    f32 *victim_health;
+    struct DamageRecord *victim_health;
     f32 height;
     f32 fall_time;
     f32 floor_height;
@@ -313,7 +314,7 @@ void soldier_update(struct Moby *moby) {
                 victim = moby_array + (pvars->moby_index << 8);
                 pvars->unk_3AE = 0;
                 victim_health = moby_damage_record(victim);
-                if ((victim == 0) || (victim_state = victim->state, (victim_state == 0xFE)) || (victim_state == 0xFD) || ((victim_health != 0) && (*victim_health <= 0.0f)) || ((victim->oclass == 0x1AB8) && (victim->behavior == 5))) {
+                if ((victim == 0) || (victim_state = victim->state, (victim_state == 0xFE)) || (victim_state == 0xFD) || ((victim_health != 0) && (victim_health->health <= 0.0f)) || ((victim->oclass == 0x1AB8) && (victim->behavior == 5))) {
                     *(vu0_q *)&pvars->point = ((MobyArrayEntry *)moby_array)[pvars->moby_index].pos;
                     hold_frames = pvars->hold_frames - 1;
                     pvars->hold_frames = hold_frames;

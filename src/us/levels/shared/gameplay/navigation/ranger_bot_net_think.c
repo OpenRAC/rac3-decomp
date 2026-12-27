@@ -2,12 +2,14 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_40.h"
 #include "names/us/levels/shared.h"
+#include "structs/spline.h"
 #include "pvars/shared_gameplay.h"
 #include "structs/moby.h"
 #include "structs/shared_gameplay_records.h"
 #include "vu0.h"
 #include "structs/globals_gameplay.h"
 #include "structs/gameplay_types.h"
+#include "structs/mp_hero.h"
 
 /* NTSC-U version of `ranger_bot_net_think`. Constants changed from PAL to NTSC-U: 26 -> 31. */
 extern s32 net_time_us[];
@@ -23,7 +25,7 @@ extern s32 frame_counter_l40_us;
 extern s32 *D_L40_0028FF00[];
 extern u8 scramble_table_us[];
 
-extern struct RangerBotNetPlayer *guber_find_player(u32);
+extern struct MpHero *guber_find_player(u32);
 extern f32 dist2_xy(void *, void *);
 extern f32 vec_distance_xy_us(void *, void *);
 extern s32 target_find(void *, s32, s32, s32, f32, f32, f32);
@@ -70,7 +72,7 @@ void ranger_bot_net_think_us(struct Moby *a0) {
             u8 *q;
             for (i = 0; i < 8; i++) {
                 struct RangerBotNetThinkEnt *ent = (struct RangerBotNetThinkEnt *)net_player_slots_us[i].ent;
-                struct RangerBotNetPlayer *pl;
+                struct MpHero *pl;
                 u8 *m;
                 f32 d;
                 if (ent == 0) {
@@ -80,11 +82,11 @@ void ranger_bot_net_think_us(struct Moby *a0) {
                 if (pl == 0) {
                     continue;
                 }
-                m = pl->unk_2558;
+                m = pl->net_data;
                 if (m != 0) {
                     out = ((RangerBotNetThinkDataView *)m)->scratch_pos;
                 } else {
-                    out = ((struct Moby *)pl->ratchet_moby)->position;
+                    out = ((struct Moby *)pl->body_moby)->position;
                 }
                 d = dist2_xy(&a0->position, &out);
                 if (d <= best) {
@@ -127,7 +129,7 @@ void ranger_bot_net_think_us(struct Moby *a0) {
             break;
         }
         case 23: {
-            struct RangerBotNetPlayer *pl;
+            struct MpHero *pl;
             u8 *m;
             struct MsgRecord *p;
             u8 *q;
@@ -136,8 +138,8 @@ void ranger_bot_net_think_us(struct Moby *a0) {
             }
             target = -1;
             pl = guber_find_player(v->unk_304);
-            if (pl != 0 && pl->unk_2558 != 0) {
-                target = target_find(a0, ((RangerBotNetPlayerUnk2558Unk04 *)((RangerBotNetPlayerUnk2558 *)pl->unk_2558)->unk_04)->team, 1, 0,
+            if (pl != 0 && pl->net_data != 0) {
+                target = target_find(a0, ((RangerBotNetPlayerUnk2558Unk04 *)((RangerBotNetPlayerUnk2558 *)pl->net_data)->unk_04)->team, 1, 0,
                                            43.0f, -1.0f, 30.0f);
             }
             if (++v->counter2 >= 61) {
@@ -176,7 +178,7 @@ void ranger_bot_net_think_us(struct Moby *a0) {
                 return;
             }
             {
-                u8 *g = pl->ride;
+                u8 *g = pl->vehicle;
                 if (g == 0) {
                     return;
                 }
@@ -193,7 +195,7 @@ void ranger_bot_net_think_us(struct Moby *a0) {
             break;
         }
         case 12: {
-            struct RangerBotNetPlayer *pl;
+            struct MpHero *pl;
             u8 *m;
             struct MsgRecord *p;
             u8 *q;
@@ -201,8 +203,8 @@ void ranger_bot_net_think_us(struct Moby *a0) {
                 v->counter = 0;
                 target = -1;
                 pl = guber_find_player(v->unk_304);
-                if (pl != 0 && (u8 *)pl->unk_2558 != 0) {
-                    target = target_find(a0, ((RangerBotNetPlayerUnk2558Unk04 *)((RangerBotNetPlayerUnk2558 *)pl->unk_2558)->unk_04)->team, 1, 0,
+                if (pl != 0 && (u8 *)pl->net_data != 0) {
+                    target = target_find(a0, ((RangerBotNetPlayerUnk2558Unk04 *)((RangerBotNetPlayerUnk2558 *)pl->net_data)->unk_04)->team, 1, 0,
                                                48.0f, -1.0f, 30.0f);
                 }
                 if (++v->counter2 >= 61) {
@@ -262,7 +264,7 @@ void ranger_bot_net_think_us(struct Moby *a0) {
                 return;
             }
             {
-                u8 *g = pl->ride;
+                u8 *g = pl->vehicle;
                 if (g == 0) {
                     return;
                 }
@@ -279,7 +281,7 @@ void ranger_bot_net_think_us(struct Moby *a0) {
             break;
         }
         case 27: {
-            struct RangerBotNetPlayer *pl;
+            struct MpHero *pl;
             struct MsgRecord *p;
             u8 *q;
             s32 x;
@@ -294,12 +296,12 @@ void ranger_bot_net_think_us(struct Moby *a0) {
             if (pl == 0) {
                 return;
             }
-            if ((u8 *)pl->ride != 0) {
+            if ((u8 *)pl->vehicle != 0) {
                 return;
             }
             {
                 u8 *b;
-                u8 *pp = &pl->unk_00[6628];
+                u8 *pp = &pl->state;
                 long t;
                 x = 0;
                 t = *pp;
@@ -322,7 +324,7 @@ void ranger_bot_net_think_us(struct Moby *a0) {
             }
             {
                 u8 *b;
-                u8 *pp = &pl->unk_00[9334];
+                u8 *pp = &pl->health[0];
                 long t;
                 t = *pp;
                 zero = 0.0f;
@@ -353,7 +355,7 @@ void ranger_bot_net_think_us(struct Moby *a0) {
             q = (u8 *)p + net_msg_header_us(1, (void *)uid, net_time_us[0] + 0x1F4, (void *)5, p);
             fr = rand_int_mp_us(3, 7);
             r = rand_int_mp_us(3, 7);
-            src = pl->ratchet_moby;
+            src = pl->body_moby;
             {
                 f32 px = fr + src->unk_10;
                 f32 py = (f32)r + src->unk_14;
@@ -462,7 +464,7 @@ void ranger_bot_net_think_us(struct Moby *a0) {
                     return;
                 }
                 for (j = 0; j < path[0]; j++) {
-                    f32 d = vec_distance_xy_us(&out, (u8 *)path + j * 16 + 16);
+                    f32 d = vec_distance_xy_us(&out, &((SplinePath *) path)->points[j]);
                     if (d < best) {
                         best = d;
                         idx = j;

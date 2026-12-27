@@ -31,10 +31,13 @@ s32 net_get_request_status_us();
 
 /* localdecomp:start func_L39_006DAD00 */
 typedef struct {
-    u16 unk_00;
-    char _p02[0x28 - 0x02];
-    s32 unk_28;
-    char _p2C[0x40 - 0x2C];
+    /* 0x00 */ u16 unk_00;
+    /* 0x02 */ u8 unk_02[0x13];
+    /* 0x15 */ u8 unk_15[0x13];
+    /* 0x28 */ s32 unk_28;
+    /* 0x2C */ u8 unk_2C[0x4];
+    /* 0x30 */ u8 unk_30[0x4];
+    /* 0x34 */ u8 unk_34[0xC];
 } Request;
 typedef struct {
     char _p0[0x10];
@@ -76,17 +79,17 @@ s32 mp_news_request_us(struct MpNewsService *service, s32 arg1) {
     r = 1;
     if (arg1 != 0) {
         loc.unk_00 = mp_news_message_id_us[0];
-        mp_strcpy_us((u8 *)&loc + 0x15, t);
+        mp_strcpy_us(loc.unk_15, t);
         loc.unk_28 = medius_get_application_id_us();
         a->unk_2F8C = divide_u64_us(timer_ticks_us(), 0x24000);
-        dme_get_time_us((u8 *)&loc + 0x30);
+        dme_get_time_us(loc.unk_30);
         net_set_request_status_us(medius_send_all_news_us(&loc, net_forward_news_us, 0));
     } else {
         loc.unk_00 = mp_news_message_id_us[0];
-        mp_strcpy_us((u8 *)&loc + 0x15, t);
+        mp_strcpy_us(loc.unk_15, t);
         loc.unk_28 = medius_get_application_id_us();
         a->unk_2F8C = divide_u64_us(timer_ticks_us(), 0x24000);
-        dme_get_time_us((u8 *)&loc + 0x34);
+        dme_get_time_us(loc.unk_34);
         net_set_request_status_us(medius_send_news_us(&loc, net_forward_news_us, 0));
     }
     if (net_get_request_status_us() != 0) {

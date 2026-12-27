@@ -26,7 +26,7 @@ extern void mat4_from_mat3_us(void *, void *);
 extern void matrix_to_angles_us(void *, void *);
 extern void moby_carry_pose(struct Moby *, s32, void *, void *, void *, void *);
 extern void mat3_from_euler_vu0_us(void *, void *);
-extern void *damage_queue_get(struct Moby *, s32, s32);
+extern struct MobyHit *damage_queue_get(struct Moby *, s32, s32);
 extern s32 timer_tick_us(void *);
 extern void qwack_duck_v4_explode_us(struct Moby *);
 extern void blob_shadow_add(struct Moby *, f32);
@@ -64,7 +64,7 @@ void qwack_duck_v4_update_us(struct Moby *self) {
     f32 ang;
     f32 f;
     s32 r;
-    void *p;
+    struct MobyHit *p;
 
     if (self->state != 0 && D_L01_001DB02C_0039DB60 != 0) {
         mat4_from_mat3_us(&L.c, self->matrix);

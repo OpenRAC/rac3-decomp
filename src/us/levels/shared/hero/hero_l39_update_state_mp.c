@@ -566,7 +566,7 @@ void hero_l39_update_state_mp_us(struct MpHero *s) {
                             break;
                         }
                         if ((((struct MenuReadButtonsRepeatRecord *)s->pad)->unk_1A0 & hero_pad_button_for_mp_us(8, s->player_index)) &&
-                            !(pad_buttons_latest_mp(s->pad) & 0x10) && s->unk_2D0 != 0 &&
+                            !(pad_buttons_latest_mp(s->pad) & 0x10) && s->ground_frames != 0 &&
                             (((u8 *)s->body_moby)[0x43] != 0x1A || !(s->anim_frame < 108.0f))) {
                             SetState_00656F28(s, 4);
                             break;
@@ -589,10 +589,10 @@ void hero_l39_update_state_mp_us(struct MpHero *s) {
                 case 0x69:
                 case 0x7F:
                 case 0x81:
-                    if ((s->anim_flags & 2) || s->unk_1A0F != 0) {
+                    if ((s->anim_flags & 2) || s->anim_done != 0) {
                         if (s->timer_344 != 0) {
                             s->anim_speed = 0.0f;
-                            s->unk_1A0F = 1;
+                            s->anim_done = 1;
                             timer_tick_short_us(&s->timer_344);
                         } else {
                             hero_die_mp_us(s, 0);
@@ -769,8 +769,8 @@ void hero_l39_update_state_mp_us(struct MpHero *s) {
                 case 0x2E:
                 case 0x72: {
                     s32 t;
-                    if (s->unk_142E != 0 && (s23->unk_44 > 0.9f || s23->unk_42 != 0xFF)) {
-                        s->unk_142E = 0;
+                    if (s->run_start_blending != 0 && (s23->unk_44 > 0.9f || s23->unk_42 != 0xFF)) {
+                        s->run_start_blending = 0;
                     }
                     if (s->unk_378 != 0 && s->frames_off_ground == 0) {
                         SetState_00656F28(s, 0x78);
@@ -931,7 +931,7 @@ void hero_l39_update_state_mp_us(struct MpHero *s) {
                     }
                     break;
                 case 0x7A:
-                    if (s->position.z < s->ground_z_2C4 - 1.2f || s->state_timer >= 0x97) {
+                    if (s->position.z < s->quicksand_height - 1.2f || s->state_timer >= 0x97) {
                         hero_die_mp_us(s, 1);
                         return;
                     }
@@ -1218,10 +1218,10 @@ void hero_l39_update_state_mp_us(struct MpHero *s) {
                     s32 c;
                     s32 e;
                     s32 w;
-                    if (((u8 *)s)[0x153E] != 0) {
+                    if (s->can_chain_flip != 0) {
                         s32 n = hero_flip_window_us(s);
 
-                        if (n > 0 && (s->state_timer < n || s->landed_frames != 0) && s->unk_2D0 != 0) {
+                        if (n > 0 && (s->state_timer < n || s->landed_frames != 0) && s->ground_frames != 0) {
                             if (!DecEq_00656F28(&s->state, 0xB) ||
                                 pad_pressed_within(hero_pad_button_for_mp_us(0x40, s->player_index), 7, 0,
                                                   s->pad) != 0) {
@@ -1278,14 +1278,14 @@ void hero_l39_update_state_mp_us(struct MpHero *s) {
                     t = s->state_timer;
                     if (h < t) {
                         if (t == h + 1) {
-                            if (s->unk_14AD != 0) {
+                            if (s->velocity_keys_active != 0) {
                                 f32 x = (f32)(s->velocity_keys_start_frame - t);
 
                                 if (x > 0.0f) {
                                     hero_anim_speed_to_frame_mp(s, s->keyed_move_target_frame, x, s->jump_anim_retime_scale, -1.0f);
                                 }
                             } else if (!DecEq_00656F28(&s->state, 0xE)) {
-                                hero_jump_apex_mp(s, &s->position, &s->velocity, &n30, s->gravity_1530.x);
+                                hero_jump_apex_mp(s, &s->position, &s->velocity, &n30, s->air_gravity);
                                 hero_anim_speed_to_frame_mp(s, s->jump_peak_frame, (f32)n30, s->jump_anim_retime_scale, -1.0f);
                                 if (s->anim_speed > 1.5f) {
                                     s->anim_speed = 1.5f;
@@ -1293,14 +1293,14 @@ void hero_l39_update_state_mp_us(struct MpHero *s) {
                             }
                             break;
                         }
-                        if (s->unk_14AD != 0 && t >= s->velocity_keys_start_frame && t < s->velocity_keys_end_frame) {
+                        if (s->velocity_keys_active != 0 && t >= s->velocity_keys_start_frame && t < s->velocity_keys_end_frame) {
                             f32 x = (f32)(s->keyed_anim_target_frame - s->velocity_keys_start_frame);
                             if (x > 0.0f) {
                                 hero_anim_speed_to_frame_mp(s, s->jump_peak_frame, x, s->jump_anim_retime_scale, -1.0f);
                             }
                             break;
                         }
-                        if (s->unk_2C8 == 1) {
+                        if (s->in_water_frames == 1) {
                             hero_water_splash_mp_us(s, 3, 0x18, 1);
                         }
                         if (s->landed_frames != 0) {
@@ -1327,7 +1327,7 @@ void hero_l39_update_state_mp_us(struct MpHero *s) {
                                 if (DecEq_00656F28(&s->state, 0xE) && s->anim_frame < 37.0f) {
                                     approach_float_us(&s->anim_speed, 1.0f, 0.15f);
                                 } else {
-                                    s->frames_to_land = hero_ticks_to_land_mp(s, 60.0f, s->gravity_1530.x, -1.0f);
+                                    s->frames_to_land = hero_ticks_to_land_mp(s, 60.0f, s->air_gravity, -1.0f);
                                     hero_anim_speed_to_frame_mp(s, s->jump_land_frame, (f32)s->frames_to_land,
                                                       s->jump_anim_retime_scale, 0.2f);
                                 }
@@ -1421,7 +1421,7 @@ void hero_l39_update_state_mp_us(struct MpHero *s) {
                                 }
                             }
                             if (DecEq_00656F28(&s->state, 0xA) || DecEq_00656F28(&s->state, 0x10)) {
-                                if (s->state_timer >= 0x1A && s->unk_2DA != 0) {
+                                if (s->state_timer >= 0x1A && s->on_no_walk_moby != 0) {
                                     ((HeroL39UpdateStateMpRatchet *)s)->unk_1536 = 0x14;
                                 }
                             }
@@ -1448,7 +1448,7 @@ void hero_l39_update_state_mp_us(struct MpHero *s) {
                                     DecEq_00656F28(&s->state, 0xE) || DecEq_00656F28(&s->state, 0xF) ||
                                     DecEq_00656F28(&s->state, 0xD)) {
                                     if (!DecEq_00656F28(&s->state, 0xE) && s->firing == 0 &&
-                                        (s->unk_378 == 0 || !(s->ground_distance < 0.4f)) && ((u8 *)s)[0x153F] != 0 &&
+                                        (s->unk_378 == 0 || !(s->ground_distance < 0.4f)) && s->can_double_jump != 0 &&
                                         s->state_timer >= 0xF &&
                                         (s->past_jump_apex == 0 ||
                                          (s->ground_distance > 0.7f &&

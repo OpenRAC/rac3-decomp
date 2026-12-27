@@ -10,6 +10,7 @@
 #include "structs/sound.h"
 #include "structs/globals_gameplay.h"
 #include "structs/gameplay_types.h"
+#include "structs/particle.h"
 
 /*
  * NTSC-U version of `ninjabot_projectile_update` in
@@ -20,7 +21,7 @@
 extern void ball_damage_pushed(f32, f32, f32, struct Moby *, u8 *, s32, s32, s32, s32);
 extern void moby_set_state(struct Moby *, s32, s32);
 extern void vec_set_length_us(void *, void *, f32);
-extern u8 *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern f32 angle_add_us(f32, f32);
 extern void damage_info_fill(void *, void *, s32, f32, void *);
 extern void moby_list_coll_on(void);
@@ -44,7 +45,7 @@ void ninjabot_projectile_update_us(struct Moby *a0) {
     MegabotShotDamage dd;
     vu0_v4 q;
     MegabotShotDamage ee;
-    u8 *p;
+    struct Particle *p;
     struct Moby *m;
     struct LaserRecord *owner;
     s32 hit;
@@ -60,8 +61,8 @@ void ninjabot_projectile_update_us(struct Moby *a0) {
         vec_set_length_us(&d, v, 0.016666668f);
         p = particle_spawn_sprite_us(&a0->position, &d, 0x14, 0x406080, 0, 0x30, 0, 105000.0f, 5250.0f, 0.0f, 0);
         if (p != 0) {
-            p[2] = *D_L06_0021E63C[0];
-            p[3] = 0x48;
+            p->texture = *D_L06_0021E63C[0];
+            p->blend = 0x48;
         }
         vec_set_length_us(&d, &d, -1.0f);
         vec_set_length_us(&d, &d, 0.25f);
@@ -69,8 +70,8 @@ void ninjabot_projectile_update_us(struct Moby *a0) {
         vec_set_length_us(&d, v, 0.016666668f);
         p = particle_spawn_sprite_us(&e, &d, 0x14, 0x406080, 0, 0x30, 0, 105000.0f, 5250.0f, 0.0f, 0);
         if (p != 0) {
-            p[2] = *D_L06_0021E63C[0];
-            p[3] = 0x48;
+            p->texture = *D_L06_0021E63C[0];
+            p->blend = 0x48;
         }
         a0->rotation.z = angle_add_us(a0->rotation.z, 0.93084234f);
         vec_add_ba(&np, &a0->position, v);

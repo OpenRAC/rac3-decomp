@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_26.h"
 #include "names/levels/frontbin.h"
@@ -94,10 +95,10 @@ u8 *aim_cone_target_search_l26(struct Moby *shooter, vu0_v4 *from, f32 *yaw, f32
         }
         target_pos = *(vu0_v4 *)&moby->position;
         info = moby_damage_record(moby);
-        if (info == 0 || ((u8 *)info)[0xE] == 3) {
+        if (info == 0 || ((struct DamageRecord *)info)->life_state == 3) {
             continue;
         }
-        vec_scale(&o, &moby->matrix[2], info->position.x);
+        vec_scale(&o, &moby->matrix[2], ((struct DamageRecord *)info)->aim_height);
         vec_add_ab(&target_pos, &target_pos, &o);
         if (moby == 0 || moby->pclass == 0 || moby->pclass->kind != 5) {
             continue;
@@ -150,7 +151,7 @@ u8 *aim_cone_target_search_l26(struct Moby *shooter, vu0_v4 *from, f32 *yaw, f32
         if (aim_cone_search_angle * 0.017453292f < a) {
             info = moby_damage_record(moby);
             if (info != 0) {
-                f = (f32)((u8 *)info)[0xA];
+                f = (f32)((struct DamageRecord *)info)->radius;
                 f = f * 0.125f;
                 g = fast_asin(f / dist);
                 if (f < dist) {

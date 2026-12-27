@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L40_00423CB0 */
 #include "vu0.h"
@@ -49,7 +50,7 @@ extern u8 *moby_spawn_linked_effect(u8 *, s32);
 extern s32 moby_has_attachment(void *);
 extern s32 moby_is_class_1b0b(void *);
 extern s32 moby_is_class_1f1e(void *);
-extern u8 *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern s32 moby_class_in_range_1aba(void *);
 extern void moby_anim_blend(void *, s32, s32, s32);
 extern void moby_update_bounds(void *);
@@ -64,48 +65,48 @@ extern void moby_update_bounds(void *);
  * @param parent_arg the parent moby.
  */
 void moby_spawn_attached_child(void *parent_arg) {
-    PickupAttachMoby *parent = parent_arg;
-    PickupAttachVars *parent_vars = parent->parent_vars;
+    struct Moby *parent = parent_arg;
+    PickupAttachVars *parent_vars = parent->pvar;
     s32 child_class;
-    PickupAttachMoby *child;
+    struct Moby *child;
     vu0_v4 tmp;
 
     if (parent_vars->child != 0) {
         return;
     }
     child_class = pickup_class_to_held_class(parent);
-    tmp = parent->unk_E0;
+    tmp = parent->matrix[2];
     vec_set_length(&tmp, &tmp, 0.75f);
     if (moby_is_class_1af2(parent) != 0) {
-        PickupAttachMoby *n = (PickupAttachMoby *)moby_spawn_linked_effect((u8 *)parent, 0);
-        vec_add_ba(&n->pos, &n->pos, &tmp);
+        struct Moby *n = (struct Moby *)moby_spawn_linked_effect((u8 *)parent, 0);
+        vec_add_ba(&n->position, &n->position, &tmp);
         parent_vars->child = n;
         return;
     }
     if (moby_has_attachment(parent) == 0 && moby_is_class_1b0b(parent) == 0 && moby_is_class_1f1e(parent) == 0) {
         return;
     }
-    child = (PickupAttachMoby *)moby_spawn(child_class, 0);
-    child->unk_64 = 0;
-    child->unk_34 &= 0xFFFD;
-    child->unk_30 = parent->unk_30;
-    child->f32 = parent->f32;
-    child->pos = parent->pos;
-    vec_add_ab(&child->pos, &child->pos, &tmp);
-    child->unk_F0 = 0.0f;
-    child->unk_F8 = 0.0f;
+    child = moby_spawn(child_class, 0);
+    child->update = 0;
+    child->mode_flags &= 0xFFFD;
+    child->update_dist = parent->update_dist;
+    child->draw_dist = parent->draw_dist;
+    child->position = parent->position;
+    vec_add_ab(&child->position, &child->position, &tmp);
+    child->rotation.x = 0.0f;
+    child->rotation.z = 0.0f;
     if (moby_class_in_range_1aba(parent) != 0 || moby_is_class_1f1e(parent) != 0) {
-        child->unk_F4 = -1.57f;
+        child->rotation.y = -1.57f;
     }
-    if (parent->unk_F0 != 0.0f) {
-        child->unk_F4 += parent->unk_F0;
-    } else if (parent->unk_F4 != 0.0f) {
-        child->unk_F4 += parent->unk_F4;
+    if (parent->rotation.x != 0.0f) {
+        child->rotation.y += parent->rotation.x;
+    } else if (parent->rotation.y != 0.0f) {
+        child->rotation.y += parent->rotation.y;
     }
-    child->unk_34 &= 0xFFBE;
-    child->unk_34 |= child->unk_24->unk_44 & 0x1000;
-    child->unk_98 = child->unk_24->unk_10;
-    if (child->unk_24->unk_0C >= 2) {
+    child->mode_flags &= 0xFFBE;
+    child->mode_flags |= ((PickupChildClassData *)child->pclass)->unk_44 & 0x1000;
+    child->collision = ((PickupChildClassData *)child->pclass)->unk_10;
+    if (((PickupChildClassData *)child->pclass)->unk_0C >= 2) {
         moby_anim_blend(child, 1, 0, 0);
     }
     moby_update_bounds(child);

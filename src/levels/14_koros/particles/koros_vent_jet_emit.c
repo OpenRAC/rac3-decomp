@@ -5,6 +5,7 @@
 #include "pvars/shared_gameplay.h"
 #include "structs/moby.h"
 #include "structs/particles_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L14_0035D670 */
 #include "vu0.h"
@@ -44,7 +45,7 @@ extern f32 rand_range(f32, f32);
 extern void vec_set_length(void *, void *, f32);
 extern s32 rand_below(s32);
 extern s32 rand_int(s32, s32);
-extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32);
+extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32);
 extern void particle_spawn_glare(void *, void *, s32, f32);
 /* Emits one frame of the jet venting from one of the moby's four sides: spinning sprites that
    fade as the vent timer (pvar +0x44) runs out, with an occasional glare. */
@@ -59,7 +60,7 @@ void koros_vent_jet_emit(struct Moby *moby, s32 side) {
     vu0_v4 d;
     vu0_q qp1, qp2, qv, qw;
     struct KorosVentVars *pvars = moby->pvar;
-    u8 *particle;
+    struct Particle *particle;
     f32 scale;
     f32 x;
     s32 i;
@@ -115,8 +116,8 @@ void koros_vent_jet_emit(struct Moby *moby, s32 side) {
         particle = particle_spawn_spinning_sprite(&nozzle, &velocity, life, spin, color, koros_vent_jet_end_color, 0, koros_vent_jet_start_size * 210000.0f, koros_vent_jet_end_size * 210000.0f,
                               rand_range(koros_vent_jet_gravity * 0.3f, koros_vent_jet_gravity));
         if (particle != 0) {
-            particle[2] = koros_particle_texture_lists.unk_10[0];
-            particle[3] = rand_below(2) ? 0x48 : 0x44;
+            particle->texture = koros_particle_texture_lists.unk_10[0];
+            particle->blend = rand_below(2) ? 0x48 : 0x44;
         }
     }
     if (rand_below(6) == 0) {

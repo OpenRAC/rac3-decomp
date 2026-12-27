@@ -127,6 +127,9 @@ struct RailCameraSetupG100 {
     /* 0x38 */ f32 unk_38;
     /* 0x3C */ s32 unk_3C;
     /* 0x40 */ f32 unk_40;
+    /* 0x44 */ u8 unk_44[0xBC];
+    /* 0x100 */ u8 unk_100[0x20];
+    /* 0x120 */ u8 unk_120[0x10];
 };
 
 /* Used by aim_l17_cone_target_search. */
@@ -135,14 +138,6 @@ struct AimL17ConeTargetSearchSeeThrough {
     /* 0x24 */ void *unk_24;
     /* 0x28 */ u8 unk_28[0x70];
     /* 0x98 */ s32 unk_98;
-};
-
-/* Used by bomb_game_bomb_update, moving_l17_platform_update and 1 more. */
-struct MovingL17PlatformRecord2 {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ s32 collision;
-    /* 0x14 */ u8 unk_14[0x30];
-    /* 0x44 */ u16 unk_44;
 };
 
 #endif

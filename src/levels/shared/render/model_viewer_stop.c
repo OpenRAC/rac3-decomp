@@ -5,6 +5,7 @@
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/render/model_viewer_stop.h"
 #include "structs/ui_types.h"
+#include "structs/gui.h"
 
 
 /* declared by functions of L01_00499C80.c, which this file was cut from */
@@ -32,7 +33,7 @@ void model_viewer_stop(void) {
     ((s32 (*)(s32 a0))gui_slot_release)(17);
     level_occlusion_mode = 2;
     loader = ((u8 * (*)(s32 a0))image_loader_get)(0);
-    (*(void (**)(u8 *))(loader->unk_04 + 12))(loader);
+    (((struct ImageLoaderMethods *) loader->unk_04)->disable)(loader);
     disc_read_update(1);
     buffer_pool_release(model_viewer_picture_buffer);
     disc_read_update(1);

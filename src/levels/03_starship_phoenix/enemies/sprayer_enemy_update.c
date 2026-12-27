@@ -8,15 +8,18 @@
 #include "structs/starship_phoenix_records.h"
 #include "structs/globals_gameplay.h"
 #include "structs/enemies_types.h"
+#include "structs/particle.h"
 
 typedef struct {
-    /* 0x000 */ u8 pad0[0x144];
+    /* 0x00 */ u8 unk_00[0x70];
+    /* 0x70 */ u8 unk_70[0xD4];
     /* 0x144 */ s16 target_status;
     /* 0x146 */ u8 pad146[0x250 - 0x146];
     /* 0x250 */ void *squad_moby;
     /* 0x254 */ u8 pad254[0x268 - 0x254];
     /* 0x268 */ s16 fade_frames;
-    /* 0x26A */ u8 pad26A[0x300 - 0x26A];
+    /* 0x26A */ u8 unk_26A[0x6];
+    /* 0x270 */ u8 unk_270[0x90];
     /* 0x300 */ struct Moby *weapon;
     /* 0x304 */ u8 pad304[0x309 - 0x304];
     /* 0x309 */ u8 spray_frames;
@@ -95,7 +98,7 @@ void sprayer_enemy_update(struct Moby *moby) {
         walker_step_in_place(moby);
         sprayer_enemy_set_state(moby, 5);
     case 4:
-        if (enemy_knockback_update(moby, (u8 *)pvars + 0x70) & 2) {
+        if (enemy_knockback_update(moby, pvars->unk_70) & 2) {
             sprayer_enemy_set_state(moby, 5);
         }
         break;
@@ -146,7 +149,7 @@ void sprayer_enemy_update(struct Moby *moby) {
     default:
         break;
     }
-    joint_layer_target_scale_by_flag(moby, (u8 *)pvars + 0x270, 2, 1, 1.5f);
+    joint_layer_target_scale_by_flag(moby, pvars->unk_270, 2, 1, 1.5f);
 }
 /* localdecomp:end func_L03_0039E470 */
 
@@ -464,7 +467,7 @@ __asm__(".extern D_L03_0021F298, 16");
 extern f32 rand_range(f32, f32);
 extern void vec_jitter(f32 *v, f32 r);
 extern s32 rand_int(s32, s32);
-extern u8 *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern void particle_spawn_cold_splash(void *, void *, f32, s32, s32, s16, s32);
 
 /* Emits the spray particles from 'src' along 'dir'; 'reach' (0 to 1) sets how many and how far.
@@ -487,7 +490,7 @@ void sprayer_enemy_spray_particles(void *moby, void *origin, void *direction, f3
             f32 dist = rand_range(0.0f, reach);
             s32 lifetime;
             f32 size;
-            u8 *particle;
+            struct Particle *particle;
             vec_scale(&offset, aim_ptr, dist);
             vec_add_ba(&pos, start_ptr, &offset);
             vec_jitter(&pos.x, dist * 0.19f + 0.01f);
@@ -497,7 +500,7 @@ void sprayer_enemy_spray_particles(void *moby, void *origin, void *direction, f3
             size = dist * 294000.0f + 126000.01f;
             particle = particle_spawn_ember(&pos, &velocity, lifetime, 0x7F, 0xFF4040, rand_below(2) != 0 ? 3 : -3, size, -size / (f32)lifetime, 1.0f, 0.0f, 0.0f);
             if (particle != 0) {
-                particle[2] = phoenix_particle_textures.unk_16C[1];
+                particle->texture = phoenix_particle_textures.unk_16C[1];
             }
         }
     }

@@ -61,7 +61,7 @@ void veldin_explosive_breakable_update(struct Moby *moby) {
         camera_transform.timer_2C = 0;
         vec_set_length(launch_velocity, hit + 0x10, veldin_explosive_piece_launch_speed * 0.020000001f);
         speed = rand_range(8.0f, 12.0f);
-        piece = debris_moby_spawn(moby, 2, 0x1A53, 0, (u8 *)moby + 0x10, (u8 *)moby + 0xF0, launch_velocity, 0xFF, speed, veldin_explosive_piece_gravity, rand_int(0x78, 0xB4), 0, 0x80);
+        piece = debris_moby_spawn(moby, 2, 0x1A53, 0, &moby->position, &moby->rotation, launch_velocity, 0xFF, speed, veldin_explosive_piece_gravity, rand_int(0x78, 0xB4), 0, 0x80);
         piece->unk_64 = burst_l01_effect_update;
         moby->bangles &= ~1;
         piece->unk_68->unk_5F = 8;
@@ -71,7 +71,7 @@ void veldin_explosive_breakable_update(struct Moby *moby) {
         damage.a = moby;
         damage.d = 2.0f;
         damage.e = 0;
-        vec_set_length(&blast_pos.x, (u8 *)moby + 0xE0, 0.5f);
+        vec_set_length(&blast_pos.x, &moby->matrix[2], 0.5f);
         blast_pos = moby->position;
         damage.b = 0x8000000;
         blast_pos.z += veldin_explosive_blast_height;
@@ -97,7 +97,7 @@ void veldin_piece_breakable_update(struct Moby *moby) {
         camera_transform.timer_2C = 0;
         vec_set_length(launch_velocity, hit + 0x10, veldin_piece_breakable_launch_speed * 0.020000001f);
         speed = rand_range(12.0f, 16.0f);
-        piece = debris_moby_spawn(moby, 2, 0x1A54, 0, (u8 *)moby + 0x10, (u8 *)moby + 0xF0, launch_velocity, 0xFF, speed, veldin_piece_breakable_gravity, rand_int(0x78, 0xB4), 0, 0x80);
+        piece = debris_moby_spawn(moby, 2, 0x1A54, 0, &moby->position, &moby->rotation, launch_velocity, 0xFF, speed, veldin_piece_breakable_gravity, rand_int(0x78, 0xB4), 0, 0x80);
         piece->unk_64 = burst_l01_effect_update;
         moby->bangles &= ~1;
         piece->unk_68->unk_5F = 5;

@@ -92,8 +92,8 @@ void infector_update_us(struct Moby *moby) {
     if (row->level >= 3) moby->bangles = 7;
     if ((&weapon_table_l01_us[item_weapon_rows_us[0x37]])->level == 2) moby->bangles = 3;
     else if ((&weapon_table_l01_us[item_weapon_rows_us[0x37]])->level == 1) moby->bangles = 1;
-    if ((&weapon_table_l01_us[item_weapon_rows_us[0x37]])->level != 0) ((f32 *)infector_muzzle_offset_us)[1] = -0.8199999928474426f;
-    else ((f32 *)infector_muzzle_offset_us)[1] = -0.75f;
+    if ((&weapon_table_l01_us[item_weapon_rows_us[0x37]])->level != 0) ((vu0_v4 *) infector_muzzle_offset_us)->y = -0.8199999928474426f;
+    else ((vu0_v4 *) infector_muzzle_offset_us)->y = -0.75f;
     timer_tick_us(vars);
     if (moby->prev_seq == moby->cur_seq && (moby->anim_flags & 2)) moby_anim_blend_flags(moby, 1, 0, 2, 0);
     if (game_mode_current_us == 0 && hero_us.no_firing == 0 &&
@@ -130,9 +130,9 @@ void infector_update_us(struct Moby *moby) {
         }
         gravity_up(&*(vu0_q *)&hero_us.pos, &direction);
         vec_set_length_us(&direction, &direction, rand_range_us(0.004999999888241291f, 0.014999999664723873f));
-        ((f32 *)&pos)[0] += rand_range_us(-0.07500000298023224f, 0.07500000298023224f);
-        ((f32 *)&pos)[1] += rand_range_us(-0.07500000298023224f, 0.07500000298023224f);
-        ((f32 *)&pos)[2] += rand_range_us(-0.07500000298023224f, 0.07500000298023224f);
+        ((vu0_v4 *) &pos)->x += rand_range_us(-0.07500000298023224f, 0.07500000298023224f);
+        ((vu0_v4 *) &pos)->y += rand_range_us(-0.07500000298023224f, 0.07500000298023224f);
+        ((vu0_v4 *) &pos)->z += rand_range_us(-0.07500000298023224f, 0.07500000298023224f);
         if (random_next_us() % 12 == 0) particle_spawn_spark_us(&pos, &direction, 0x4005A182, -1.0f, 0.0f);
     }
 }

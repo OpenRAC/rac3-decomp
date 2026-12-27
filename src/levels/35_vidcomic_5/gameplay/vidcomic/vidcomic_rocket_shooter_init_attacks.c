@@ -10,7 +10,7 @@
 /* declared by functions of L35_003A29A8.c, which this file was cut from */
 extern s32 timer_tick(void *);
 extern void moby_colour_pulse_update(void *, void *);
-extern s32 damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern void moby_hit_flash_start_front(void *, void *);
 extern s32 rand_int(s32, s32);
 extern void moby_point_position(void *, s32, void *);
@@ -80,7 +80,7 @@ __asm__(".extern D_L35_001DEA54, 4");
    hero from overlapping it. */
 void vidcomic_rocket_shooter_upkeep(struct Moby *moby) {
     struct VidcomicL35Vars *pvars;
-    struct Moby *hit;
+    struct MobyHit *hit;
     f32 damage;
     f32 push[4] __attribute__((aligned(16)));
 
@@ -90,7 +90,7 @@ void vidcomic_rocket_shooter_upkeep(struct Moby *moby) {
     hit = damage_queue_get(moby, 0x10000, 0);
     if (hit != 0) {
         moby->hit = 0xFF;
-        damage = hit->scale;
+        damage = hit->damage;
         if (0.0f < damage) {
             if (moby->state != 0x42 && pvars->timer_F4 == 0) {
                 pvars->timer_F4 = 0xC;
@@ -98,10 +98,10 @@ void vidcomic_rocket_shooter_upkeep(struct Moby *moby) {
                 moby_hit_flash_start_front(moby, &pvars->pulse);
                 if (pvars->unk_00 <= 0.0f) {
                     vidcomic_shooter_set_state(moby, 0x42);
-                    vec_set_length(&pvars->velocity, &hit->position, vidcomic_rocket_shooter_death_knockback);
+                    vec_set_length(&pvars->velocity, &hit->momentum, vidcomic_rocket_shooter_death_knockback);
                 } else {
                     vidcomic_shooter_set_state(moby, 1);
-                    vec_set_length(push, &hit->position, vidcomic_rocket_shooter_hit_knockback);
+                    vec_set_length(push, &hit->momentum, vidcomic_rocket_shooter_hit_knockback);
                     vec_add_ab(&pvars->velocity, &pvars->velocity, push);
                 }
             }

@@ -2,6 +2,7 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_10.h"
 #include "names/us/levels/shared.h"
+#include "structs/particle.h"
 
 /*
  * NTSC-U version of `breakable_prop_green_burst_update` in
@@ -37,7 +38,7 @@ extern f32 rand_range_us(f32, f32);
 extern void vec_scale_us(void *, void *, f32);
 extern s32 rand_below_us(s32);
 extern s32 rand_int_us(s32, s32);
-extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32);
+extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32);
 
 /* When the moby is hit (`damage_queue_get`), plays a sound, spawns crate-style debris and ten pairs
  * of coloured particles around it with random speeds, some of a second colour. */
@@ -47,7 +48,7 @@ void breakable_prop_green_burst_update_starport_us(u8 *m) {
     vu0_v4 up;
     s32 i;
     s32 col;
-    u8 *e;
+    struct Particle *e;
 
     if (damage_queue_get(m, -1, 0) != 0) {
         moby_play_sound_us(0, 0, m);
@@ -65,15 +66,15 @@ void breakable_prop_green_burst_update_starport_us(u8 *m) {
             e = particle_spawn_spinning_sprite(&p, &z, 0x2D, rand_int_us(-2, 2), col, 0xCF88, 0,
                                   D_L10_001DE938_003C5200 * 0.5f * 210000.0f, D_L10_001DE938_003C5200 * 210000.0f, D_L10_001DE940_003C5200);
             if (e != 0) {
-                e[2] = *particle_texture_lists_zeldrin_us.unk_10;
-                e[3] = rand_below_us(2) ? 0x48 : 0x44;
+                e->texture = *particle_texture_lists_zeldrin_us.unk_10;
+                e->blend = rand_below_us(2) ? 0x48 : 0x44;
             }
             if (rand_below_us(3) == 0) {
                 e = particle_spawn_spinning_sprite(&p, &z, 0x2D, rand_int_us(-2, 2), 0x7F4DBE8A, 0x4DBE8A, 0,
                                       D_L10_001DE93C_003C5200 * 0.7f * 210000.0f, D_L10_001DE93C_003C5200 * 210000.0f, D_L10_001DE944_003C5200);
                 if (e != 0) {
-                    e[2] = *particle_texture_lists_zeldrin_us.unk_D4;
-                    e[3] = rand_below_us(2) ? 0x48 : 0x44;
+                    e->texture = *particle_texture_lists_zeldrin_us.unk_D4;
+                    e->blend = rand_below_us(2) ? 0x48 : 0x44;
                 }
             }
         }

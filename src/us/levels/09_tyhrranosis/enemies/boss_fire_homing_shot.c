@@ -30,15 +30,15 @@ extern void moby_anim_blend_us(void *, s32, s32, s32);
    the shot, and strong_homing also skips the wait between shots. */
 void boss_fire_homing_shot_us(struct Moby *a0, s32 a1, s32 a2, s32 a3, s32 a4) {
     struct BossFireHomingShotVars *p = a0->pvar;
-    u8 *m = moby_array_base_tyhrranosis_us + p->unk_CD0 * 0x100;
+    struct Moby *m = moby_array_base_tyhrranosis_us + p->unk_CD0 * 0x100;
     f32 a[4] __attribute__((aligned(16)));
     f32 b[4] __attribute__((aligned(16)));
     f32 c[4] __attribute__((aligned(16)));
 
-    if ((u32)(m[0x43] - 3) < 2) {
+    if ((u32)(m->cur_seq - 3) < 2) {
         if (anim_frame_reached_us(m, 1.0f) != 0) {
-            moby_point_position_us(m, m[0x43] == 3 ? 7 : 11, a);
-            moby_point_position_us(m, m[0x43] == 3 ? 8 : 12, b);
+            moby_point_position_us(m, m->cur_seq == 3 ? 7 : 11, a);
+            moby_point_position_us(m, m->cur_seq == 3 ? 8 : 12, b);
             if (a4 != 0 && a0->state == 7) {
                 c[0] = fast_cos_us(2.9670596f) * 0.4666667f;
                 c[1] = fast_sin_us(2.9670596f) * 0.4666667f;
@@ -63,7 +63,7 @@ void boss_fire_homing_shot_us(struct Moby *a0, s32 a1, s32 a2, s32 a3, s32 a4) {
             }
             moby_play_sound_us(1, 0, m);
             homing_l09_shot_spawn(a0, b, c, a4 != 0 ? 0 : hero_moby[0], p->damage, a1, a2, a3);
-        } else if (m[0x60] & 2) {
+        } else if (m->anim_flags & 2) {
             moby_anim_blend_us(m, 0, 0, 5);
         }
     } else if (timer_tick_short_us(&p->timer) != 0 || a3 != 0) {

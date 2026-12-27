@@ -258,7 +258,7 @@ void front_end_run(void) {
 
     data = memory_regions_00381250.texts + 0x400000;
     disc_read_start((s32)data, disc_toc_00381250.unk_688 + disc_toc_00381250.base_64C, disc_toc_00381250.unk_68C);
-    work = (u8 *)data + 0x200000;
+    work = data->unk_200000;
     gfx_set_fill_color(0, 0, 0);
     gfx_put_draw_env();
     queue_clear_packet(0);
@@ -815,6 +815,8 @@ typedef struct {
     /* 0x0C */ s16 unk_0C;
     /* 0x0E */ u8 unk_0E[6];
     /* 0x14 */ s32 dpsm;
+    /* 0x18 */ u8 unk_18[0x8];
+    /* 0x20 */ u8 unk_20[0x10];
 } PifImage;
 extern void fill_words(void *, s32, s32);
 extern void sceGsSetDefLoadImage(void *, s16, s16, s16, s32, s32, s16, s16);
@@ -831,7 +833,7 @@ void load_pif_as_psmt8h(PifImage *img, unsigned long *tex_regs, s32 texture_addr
     u8 packet[0x60];
     s32 width, height, width_zeros, height_zeros, palette_block;
     fill_words(&tex, 0, sizeof(tex));
-    tex.image = (u8 *)img + 0x20;
+    tex.image = img->unk_20;
     if (img->dpsm == 0) tex.unk_14 = 0x400; else tex.unk_14 = 0x200;
     width = *(s32 *)&img->unk_08;
     height = *(s32 *)&img->unk_0C;

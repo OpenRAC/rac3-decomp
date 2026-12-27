@@ -45,7 +45,7 @@ extern f32 D_L39_0024A988_0051CB88;
 __asm__(".extern D_L39_0024A988_0051CB88, 4");
 
 extern void mp_morph_creature_remove_us(void *, s32, s32);
-extern void *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern MorphCreatureAttacker *moby_owner_guber(void *);
 extern void blob_shadow_add(void *, f32);
 extern s32 timer_tick_us(void *);
@@ -81,7 +81,7 @@ void mp_morph_creature_update_us(struct Moby *a0) {
     MpMorphCreatureUpdateMorphCreatureVars *pv = *(MpMorphCreatureUpdateMorphCreatureVars **)&a0->pvar;
     struct MpHero *pl = mp_player_objects_us[pv->mp_player_object_index];
     MorphCreatureAttacker *o;
-    MorphCreatureHit *h;
+    struct MobyHit *h;
     MorphCreatureVehicleGuber *r;
     struct Moby *t;
     s32 bits;
@@ -99,13 +99,13 @@ void mp_morph_creature_update_us(struct Moby *a0) {
     if (pl->is_local != 0) {
         h = damage_queue_get(a0, 0xB030001, 0);
         if (h != 0) {
-            if (h->moby != 0) {
-                o = moby_owner_guber(h->moby);
+            if (h->attacker != 0) {
+                o = moby_owner_guber(h->attacker);
             } else {
                 o = 0;
             }
             if (o == 0 || o->vt->unk_1C(o, pl->team) == 0
-                || (h->moby != 0 && h->moby->oclass == 0x18AB)) {
+                || (h->attacker != 0 && h->attacker->oclass == 0x18AB)) {
                 *(u32 *)&pl->killer_uid = o != 0 ? o->unk_00 : 0xFFFFFFFF;
                 pl->unk_24D0 = -1;
                 hero_morph_end_send_mp(pl, 0, 0, 0);

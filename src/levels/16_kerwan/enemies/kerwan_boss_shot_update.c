@@ -10,6 +10,7 @@
 #include "structs/shared_particles_records.h"
 #include "structs/globals_gameplay.h"
 #include "structs/enemies_types.h"
+#include "structs/particle.h"
 
 
 /* declared by functions of L16_003E8580.c, which this file was cut from */
@@ -47,7 +48,7 @@ extern void vec_set_length(void *, void *, f32);
 extern f32 fast_atan2(f32, f32);
 extern f32 vec_length_xy(void *);
 extern f32 rand_range(f32, f32);
-extern u8 *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern void vec_rotate_by_matrix(void *, void *, void *);
 extern f32 rand_angle(void);
 extern void particle_spawn_trailing_spark(void *, void *, s32, s32, s32, s32, f32);
@@ -78,7 +79,7 @@ void kerwan_boss_shot_update(struct Moby *moby) {
     s32 hit_target;
     s32 hit;
     struct Moby *o;
-    u8 *particle;
+    struct Particle *particle;
     struct Moby *ratchet_moby;
     u8 **pp;
     vu0_q qpos, qvel;
@@ -130,8 +131,8 @@ void kerwan_boss_shot_update(struct Moby *moby) {
     particle = particle_spawn_ember(&particle_pos, &velocity, 0x32, 0x7F, 0x606060, 3, 40000.0f, 1000.0f, 1.0f, -0.0002f, 0.0f);
     if (particle != 0) {
         u8 c = kerwan_ember_particle_textures[0][0];
-        particle[3] = 0x44;
-        particle[2] = c;
+        particle->blend = 0x44;
+        particle->texture = c;
     }
     particle_spawn_ember(&moby->position, &velocity, 5, 0x7F, 0xB0B0B0, 3, 40000.0f, 1000.0f, 1.0f, -0.0004f, 0.0f);
     *(vu0_q *)&streak_axis = 0;

@@ -6,11 +6,12 @@
 #include "structs/shared_gameplay_records.h"
 #include "structs/shared_vehicles_records.h"
 #include "structs/globals_gameplay.h"
+#include "structs/enemy.h"
 
 
 /* declared by functions of L01_0045B538.c, which this file was cut from */
 extern void walker_probe_ground(struct Moby *, struct WalkerRecord *, f32);
-extern u8 *moby_reaction_vars(struct Moby *);
+extern struct HitReaction *moby_reaction_vars(struct Moby *);
 
 /* localdecomp:start func_L01_0045B6C8 */
 #include "vu0.h"
@@ -33,7 +34,7 @@ void walker_probe_ground(struct Moby *moby, struct WalkerRecord *walker, f32 dep
     WalkerProbePoint top;
     WalkerProbePoint bottom;
     s32 flags;
-    struct WalkerProbeGroundZone *zone;
+    struct HitReaction *zone;
 
     top.q = *(vu0_q *)&moby->position;
     top.f[2] += walker->unk_08 + 0.1f;
@@ -53,8 +54,8 @@ void walker_probe_ground(struct Moby *moby, struct WalkerRecord *walker, f32 dep
         walker->unk_D8 = collision_hit_material();
         if (walker->unk_D8 != -1) {
             zone = moby_reaction_vars(moby);
-            if (zone != 0 && zone->unk_49 != 0 && zone->unk_4A != 0 &&
-                ((zone->unk_4A >> walker->unk_D8) & 1)) {
+            if (zone != 0 && zone->checks_ground != 0 && zone->lethal_materials != 0 &&
+                ((zone->lethal_materials >> walker->unk_D8) & 1)) {
                 if (0.3f < moby->position.z - walker->ground_z) {
                     walker->unk_D8 = -1;
                     walker->ground_z = 0.0f;

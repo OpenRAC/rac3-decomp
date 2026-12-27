@@ -7,6 +7,7 @@
 #include "structs/globals_network.h"
 #include "structs/globals_vehicles.h"
 #include "structs/vehicles_types.h"
+#include "structs/moby.h"
 
 /* declared by functions of L39_00668620.c, which this file was cut from */
 extern s32 mp_vehicle_count;
@@ -115,7 +116,7 @@ void vehicle_update_all(void) {
     s32 now;
     VehicleUpdateRecord *vehicle;
     VehicleUpdateRider *ratchet;
-    VehicleUpdateMoby *moby;
+    struct Moby *moby;
     u8 b;
     s32 v;
 
@@ -206,7 +207,7 @@ void vehicle_update_all(void) {
                 }
             }
             moby = vehicle->moby;
-            if (moby->unk_BC == 7) {
+            if (moby->class_byte == 7) {
                 moby->collision = 0;
                 vehicle->moby->mode_flags |= 0x41;
                 timer_tick(&vehicle->respawn_timer);
@@ -234,18 +235,18 @@ void vehicle_update_all(void) {
                         vehicle->moby->unk_BC = 0;
                     }
                 }
-            } else if (moby->unk_BC == 8) {
+            } else if (moby->class_byte == 8) {
                 moby->collision = 0;
                 vehicle->moby->mode_flags |= 0x41;
-            } else if (moby->unk_BC != 10) {
+            } else if (moby->class_byte != 10) {
                 vehicle_update_damage(vehicle);
                 vehicle_update_motion(vehicle, now);
                 vehicle_update_seats(vehicle, &seat_done);
                 if (vehicle_type_callbacks[vehicle->type].unk_10 != 0) {
                     (vehicle_type_callbacks + vehicle->type)->unk_10(vehicle->moby);
                 }
-            } else if (moby->counter > 0x96) {
-                moby->unk_BC = 7;
+            } else if (moby->state_time > 0x96) {
+                moby->class_byte = 7;
                 vehicle->respawn_timer = vehicle->respawn_frames;
                 vehicle->moby->counter = 0;
                 if (vehicle->driver != 0) {

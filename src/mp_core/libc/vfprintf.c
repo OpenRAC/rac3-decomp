@@ -359,6 +359,7 @@ reswitch:
                         size += precision + 1;
                     }
                 } else {
+                    /* BUG: with a precision of 0 only "0" is written, so the size and the returned count are one too high. */
                     size = precision + 2;
                 }
             } else if (exponent >= digitCount) {

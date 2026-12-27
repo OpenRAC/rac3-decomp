@@ -23,7 +23,7 @@ extern s32 timer_tick_short(void *);
    (degrees) over a set time. */
 void triggered_rotator_update(struct Moby *moby) {
     struct TriggeredRotatorVars *pvars = moby->pvar;
-    struct TriggeredRotatorTarget *target;
+    struct Moby *target;
     f32 progress;
     if (moby->state == 0) {
         moby->state = 1;
@@ -42,13 +42,13 @@ void triggered_rotator_update(struct Moby *moby) {
         target = moby_array + (pvars->unk_20 << 8);
         progress = 1.0f - (f32)pvars->timer / (f32)((pvars->timer2 * 5 + 2) / 6);
         if (pvars->unk_04 != 0.0f) {
-            target->unk_F0 = pvars->rotation_x + cosine_ease(0.0f, pvars->unk_04 * 0.017453292f, progress);
+            target->rotation.x = pvars->rotation_x + cosine_ease(0.0f, pvars->unk_04 * 0.017453292f, progress);
         }
         if (pvars->unk_08 != 0.0f) {
-            target->unk_F4 = pvars->rotation_y + cosine_ease(0.0f, pvars->unk_08 * 0.017453292f, progress);
+            target->rotation.y = pvars->rotation_y + cosine_ease(0.0f, pvars->unk_08 * 0.017453292f, progress);
         }
         if (pvars->unk_0C != 0.0f) {
-            target->unk_F8 = pvars->rotation_z + cosine_ease(0.0f, pvars->unk_0C * 0.017453292f, progress);
+            target->rotation.z = pvars->rotation_z + cosine_ease(0.0f, pvars->unk_0C * 0.017453292f, progress);
         }
         moby_update_bounds(target);
         if (timer_tick_short(&pvars->timer) != 0) {
@@ -242,7 +242,7 @@ extern void vec_scale(f32 *, void *, f32);
 void beam_cannon_get_muzzle(struct Moby *moby, struct BeamCannonBeamVars *pvars, void *out_muzzle, void *out_dir) {
     vu0_v4 offset;
     struct BeamCannonGetMuzzleLink *link;
-    for (link = (struct BeamCannonGetMuzzleLink *)&pvars->unk_48[24];; link = (struct BeamCannonGetMuzzleLink *)((u8 *)link + 0x50)) {
+    for (link = (struct BeamCannonGetMuzzleLink *)&pvars->unk_48[24];; link = (struct BeamCannonGetMuzzleLink *)(link->unk_50)) {
         if (link->unk_40 == (s32)&pvars->unk_48[424]) {
             vec_set_length(out_dir, D_L14_001E05DC + (link->unk_48 << 6), 1.0f);
             vec_scale((f32 *)&offset, out_dir, beam_cannon_muzzle_distance + pvars->unk_200);

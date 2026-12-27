@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_01.h"
 #include "names/levels/frontbin.h"
@@ -16,6 +17,8 @@
 #include "structs/gameplay_types.h"
 #include "structs/hero_types.h"
 #include "structs/moby.h"
+#include "pvars/shared_hero.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L01_003386E0 */
 /*
@@ -47,7 +50,7 @@ extern void wrench_trail_draw(void);
 extern f32 rand_range(f32, f32);
 extern s32 rand_int(s32, s32);
 extern s32 rand_below(s32);
-extern struct Moby *moby_damage_record(struct Moby *);
+extern struct DamageRecord *moby_damage_record(struct Moby *);
 extern void vec_scale(void *, void *, f32);
 extern void vec_set_length(void *, void *, f32);
 extern void set_vector_length_xy(void *, void *, f32);
@@ -90,8 +93,8 @@ extern void clear_moby_transform_history(void *);
 extern void moby_attach_to_joint(void *, struct Moby *, s32, s32);
 extern void moby_add_local_offset(void *, void *, f32, f32, f32);
 extern void moby_follow_parent(struct Moby *, struct Moby *);
-extern struct WrenchRecord *particle_spawn_smoke(void *, s32, void *, u32, s32, f32, f32, f32, f32);
-extern struct WrenchRecord *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_smoke(void *, s32, void *, u32, s32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern void gravity_up(void *, void *);
 extern s32 anim_frame_crossed(f32);
 extern s32 hero_play_sound(s32, s32);
@@ -105,10 +108,10 @@ extern void hero_raise_along_up(void *, void *, f32);
  */
 void wrench_update(struct Moby *wrench) {
     vu0_v4 s0, s1, s2, s3, s4, s5, s6, s7;
-    struct Moby *pv;
+    struct WrenchVars *pv;
     s32 i1, i2, i3, i4, i5, i6;
 
-    pv = (struct Moby *)*(u8 **)&wrench->pvar;
+    pv = wrench->pvar;
     hero.item_slots[0].unk_3C = 0;
     if (hero.item_slots[0].state == 3) {
         return;
@@ -228,7 +231,7 @@ void wrench_update(struct Moby *wrench) {
                     f32 s;
                     for (i3 = 0; i3 < 8; i3++) {
                         u32 c;
-                        struct WrenchRecord *r;
+                        struct Particle *r;
                         moby_point_position(wrench, rand_int(2, 9), &s0);
                         s0.x += rand_range(-0.02f, 0.02f);
                         s0.y += rand_range(-0.02f, 0.02f);
@@ -244,7 +247,7 @@ void wrench_update(struct Moby *wrench) {
                         }
                         r = particle_spawn_sprite(&s0, &s1, (rand_int(0xA, 0xF) * 5 + 2) / 6, c, 1, 0x4F, 0, 58800.0f, 27299.998f, 0.0f, 0);
                         if (r != 0) {
-                            r->unk_02 = *particle_type_textures[0x16C / 4];
+                            r->texture = *particle_type_textures[0x16C / 4];
                         }
                     }
                     gravity_up(&*(vu0_q *)&wrench->position, &s1);
@@ -267,7 +270,7 @@ void wrench_update(struct Moby *wrench) {
                         f32 s;
                         for (i4 = 0; i4 < 8; i4++) {
                             u32 c;
-                            struct WrenchRecord *r;
+                            struct Particle *r;
                             moby_point_position(hero.unk_28CC, rand_int(2, 9), &s2);
                             s2.x += rand_range(-0.02f, 0.02f);
                             s2.y += rand_range(-0.02f, 0.02f);
@@ -281,7 +284,7 @@ void wrench_update(struct Moby *wrench) {
                             }
                             r = particle_spawn_sprite(&s2, &s3, (rand_int(0xA, 0xF) * 5 + 2) / 6, c, 1, 0x4F, 0, 58800.0f, 27299.998f, 0.0f, 0);
                             if (r != 0) {
-                                r->unk_02 = *particle_type_textures[0x16C / 4];
+                                r->texture = *particle_type_textures[0x16C / 4];
                             }
                         }
                         gravity_up(&*(vu0_q *)&wrench->position, &s3);
@@ -300,7 +303,7 @@ void wrench_update(struct Moby *wrench) {
                 }
             }
         }
-        if (pv != 0 && pv->height_min != 0.0f) {
+        if (pv != 0 && pv->trail_age != 0.0f) {
             draw_callback_add(wrench_trail_draw, wrench);
         }
         *(u32 *)&wrench->glow_color = 0x80909090;
@@ -347,7 +350,7 @@ void wrench_update(struct Moby *wrench) {
         {
             struct Moby *o = (struct Moby *)hero.body_moby;
             if (o->cur_seq != o->prev_seq || o->cur_key - o->prev_key >= 3) {
-                ((u16 *)pv)[0x3A]++;
+                (*(u16 *)&pv->swing)++;
             }
         }
         wrench->anim_speed = hero.anim_rate;
@@ -361,7 +364,7 @@ void wrench_update(struct Moby *wrench) {
             can_hit = 0;
         }
         hit = 0;
-        if (*(s16 *)&pv->bangles != *(s16 *)&pv->height_max) {
+        if (pv->swing_done != pv->swing) {
             u8 a = ((struct Moby *)hero.body_moby)->prev_seq;
             if (a == ((struct Moby *)hero.body_moby)->cur_seq) {
                 if (a == 0x17) {
@@ -380,8 +383,8 @@ void wrench_update(struct Moby *wrench) {
             }
         }
         if (hit) {
-            pv->height_min = 1.0f;
-            *(s16 *)&pv->bangles = *(s16 *)&pv->height_max;
+            pv->trail_age = 1.0f;
+            pv->swing_done = pv->swing;
         }
         d = 0.0f;
         ((HeroChangeStateHolostarClankHero *)&(*(struct Hero *)&hero))->q[0xB70 / 16] = *(vu0_q *)&hero.wrench_line_tip;
@@ -497,8 +500,8 @@ void wrench_update(struct Moby *wrench) {
             }
             if (wrench_sweep_test(&hero.wrench_line_hand, &hero.wrench_line_tip, &hero.wrench_line_hand_old, &hero.wrench_line_tip_old, hero.body_moby, &s0, 5) != 0
                 && coll_result[0x18 / 4] != 0 && wrench_hit_blocked() == 0 && hero.wrench_hit_latch == 0) {
-                if (coll_result[0x18 / 4] == 0 || (struct Moby *)*(u8 **)&coll_result[0x18 / 4]->pclass == 0
-                    || ((u8 *)((struct Moby *)*(u8 **)&coll_result[0x18 / 4]->pclass))[0x46] != 0x14) {
+                if (coll_result[0x18 / 4] == 0 || coll_result[0x18 / 4]->pclass == 0
+                    || coll_result[0x18 / 4]->pclass->kind != 0x14) {
                     hero.wrench_hit_latch = 1;
                     if (hero.item_slots[0].item != 0x7F) {
                         moby_play_sound(wrench_hit_sound(), 0, wrench);
@@ -517,8 +520,8 @@ void wrench_update(struct Moby *wrench) {
                 radius = 0.47f;
             }
             if (ball_damage(&s4, 0, radius, hero.body_moby, &s0) != 0) {
-                if ((ball_touched_mobys[0] == 0 || *(u8 **)&ball_touched_mobys[0]->pclass == 0
-                     || ((u8 *)((struct Moby *)*(u8 **)&ball_touched_mobys[0]->pclass))[0x46] != 0x12)
+                if ((ball_touched_mobys[0] == 0 || ball_touched_mobys[0]->pclass == 0
+                     || ball_touched_mobys[0]->pclass->kind != 0x12)
                     && wrench_hit_blocked() == 0 && hero.wrench_hit_latch == 0) {
                     hero.wrench_hit_latch = 1;
                     moby_play_sound(wrench_hit_sound(), 0, wrench);
@@ -545,7 +548,7 @@ void wrench_update(struct Moby *wrench) {
                 f32 s;
                 for (i5 = 0; i5 < 8; i5++) {
                     u32 c;
-                    struct WrenchRecord *r;
+                    struct Particle *r;
                     moby_point_position(wrench, rand_int(2, 9), &s0);
                     s0.x += rand_range(-0.02f, 0.02f);
                     s0.y += rand_range(-0.02f, 0.02f);
@@ -559,7 +562,7 @@ void wrench_update(struct Moby *wrench) {
                     }
                     r = particle_spawn_sprite(&s0, &s1, (rand_int(0xA, 0xF) * 5 + 2) / 6, c, 1, 0x4F, 0, 58800.0f, 27299.998f, 0.0f, 0);
                     if (r != 0) {
-                        r->unk_02 = *particle_type_textures[0x16C / 4];
+                        r->texture = *particle_type_textures[0x16C / 4];
                     }
                 }
                 gravity_up(&*(vu0_q *)&wrench->position, &s1);
@@ -582,7 +585,7 @@ void wrench_update(struct Moby *wrench) {
                     f32 s;
                     for (i6 = 0; i6 < 8; i6++) {
                         u32 c;
-                        struct WrenchRecord *r;
+                        struct Particle *r;
                         moby_point_position(hero.unk_28CC, rand_int(2, 9), &s2);
                         s2.x += rand_range(-0.02f, 0.02f);
                         s2.y += rand_range(-0.02f, 0.02f);
@@ -596,7 +599,7 @@ void wrench_update(struct Moby *wrench) {
                         }
                         r = particle_spawn_sprite(&s2, &s3, (rand_int(0xA, 0xF) * 5 + 2) / 6, c, 1, 0x4F, 0, 58800.0f, 27299.998f, 0.0f, 0);
                         if (r != 0) {
-                            r->unk_02 = *particle_type_textures[0x16C / 4];
+                            r->texture = *particle_type_textures[0x16C / 4];
                         }
                     }
                     gravity_up(&*(vu0_q *)&wrench->position, &s3);
@@ -624,7 +627,7 @@ void wrench_update(struct Moby *wrench) {
             }
         }
         moby_rotate_angles(wrench, 0.0f, 0.0f, 0.48869219f);
-        if (hero.wrench_hit_latch != 0 && timer_tick(&pv->loop_sound) != 0) {
+        if (hero.wrench_hit_latch != 0 && timer_tick(&pv->timer) != 0) {
             hero.wrench_hit_latch = 0;
         }
         if (hero.gravity_mode == 0) {
@@ -644,11 +647,11 @@ void wrench_update(struct Moby *wrench) {
             *(vu0_q *)&s1 = hero_carried[0];
             vec_scale(&s1, &s1, 0.98f);
             vec_add_ba(&*(vu0_q *)&wrench->position, &*(vu0_q *)&wrench->position, &s1);
-            vec_set_length(&s1, &*(vu0_q *)&pv->prev_key, *(f32 *)&pv->anim_flags);
+            vec_set_length(&s1, &*(vu0_q *)&pv->throw_direction, pv->throw_speed);
             vec_add_ab(&*(vu0_q *)&wrench->position, &*(vu0_q *)&wrench->position, &s1);
-            *(f32 *)&pv->update += 0.00136f;
-            approach_float(&*(f32 *)&pv->anim_flags, 0.0f, *(f32 *)&pv->update);
-            if (*(f32 *)&pv->anim_flags == 0.0f) {
+            pv->throw_pull += 0.00136f;
+            approach_float(&pv->throw_speed, 0.0f, pv->throw_pull);
+            if (pv->throw_speed == 0.0f) {
                 wrench->state = 11;
             }
         } else {
@@ -658,19 +661,19 @@ void wrench_update(struct Moby *wrench) {
             vec_add_ba(&*(vu0_q *)&wrench->position, &*(vu0_q *)&wrench->position, &s1);
             wrench_pickup_sweep(wrench);
             vec_sub_ab(&s1, (u8 *)hero_carried + 0x1090, &*(vu0_q *)&wrench->position);
-            *(f32 *)&pv->update += 0.00036f;
-            *(f32 *)&pv->anim_flags += *(f32 *)&pv->update;
+            pv->throw_pull += 0.00036f;
+            pv->throw_speed += pv->throw_pull;
             dist = vec_length(&s1);
-            if (dist / *(f32 *)&pv->anim_flags < 4.0f && wrench->cur_seq != 1) {
+            if (dist / pv->throw_speed < 4.0f && wrench->cur_seq != 1) {
                 moby_anim_blend(wrench, 1, 0, 4);
             }
-            if (dist <= *(f32 *)&pv->anim_flags) {
-                *(f32 *)&pv->anim_flags = dist;
+            if (dist <= pv->throw_speed) {
+                pv->throw_speed = dist;
                 reached = 1;
             }
-            vec_set_length(&s1, &s1, *(f32 *)&pv->anim_flags);
+            vec_set_length(&s1, &s1, pv->throw_speed);
             vec_add_ab(&*(vu0_q *)&wrench->position, &*(vu0_q *)&wrench->position, &s1);
-            if (dist / *(f32 *)&pv->anim_flags < 3.0f && hero.anim_loop_frame != -1) {
+            if (dist / pv->throw_speed < 3.0f && hero.anim_loop_frame != -1) {
                 s32 id;
                 Snd80 *e;
                 hero_anim_jump_next_step(2);
@@ -707,16 +710,16 @@ void wrench_update(struct Moby *wrench) {
                 hit = ((s32 *)coll_result)[0x1C / 4] != 0;
             }
         }
-        if (hit || ((s16 *)pv)[0x3B] != 0) {
-            ((s16 *)pv)[0x3B] = 0;
+        if (hit || pv->throw_hit != 0) {
+            pv->throw_hit = 0;
             if (hero.wrench_hit_latch == 0) {
-                *(s32 *)&pv->loop_sound = 0x19;
+                pv->timer = 0x19;
                 hero.wrench_hit_latch = 1;
                 moby_play_sound(2, 0, wrench);
             }
             if (wrench->state == 10) {
                 wrench_sparks(wrench);
-                *(f32 *)&pv->anim_flags *= 0.5f;
+                pv->throw_speed *= 0.5f;
                 wrench->state = 11;
             }
         }
@@ -724,7 +727,7 @@ void wrench_update(struct Moby *wrench) {
         if (wrench->state == 11) {
             k = -0.37f;
         }
-        vec_set_length(&s4, &*(vu0_q *)&pv->prev_key, k);
+        vec_set_length(&s4, &*(vu0_q *)&pv->throw_direction, k);
         weapon_row = &weapon_table_l01[item_weapon_rows[9]];
         {
             f32 damage = *(f32 *)&*(u8 *)&weapon_row->damage;
@@ -747,13 +750,13 @@ void wrench_update(struct Moby *wrench) {
         if (ball_damage(&s5, 0, 0.4f, hero.body_moby, &s1) != 0
             || (moby_point_position(wrench, 0, &s5), ball_damage(&s5, 0, 0.4f, hero.body_moby, &s1) != 0)) {
             if (hero.wrench_hit_latch == 0 && coll_result[0x18 / 4] != 0
-                && (*(u8 **)&coll_result[0x18 / 4]->pclass == 0 || ((u8 *)((struct Moby *)*(u8 **)&coll_result[0x18 / 4]->pclass))[0x46] != 0x14)) {
-                struct Moby *q = moby_damage_record(coll_result[0x18 / 4]);
-                if (q == 0 || *(s16 *)&q->position.w == 0 || (struct Moby *)*(u8 **)&q->position.z != wrench) {
+                && (coll_result[0x18 / 4]->pclass == 0 || coll_result[0x18 / 4]->pclass->kind != 0x14)) {
+                struct DamageRecord *q = moby_damage_record(coll_result[0x18 / 4]);
+                if (q == 0 || q->unk_1C == 0 || q->attacker != wrench) {
                     *(vu0_q *)&s7 = *(vu0_q *)&coll_result[0x18 / 4]->position.x;
                     math_lerp_vec4(&s6, &s5, &s7, 0.5f);
                     wrench_spark_burst(&s6, 5);
-                    *(s32 *)&pv->loop_sound = 0x19;
+                    pv->timer = 0x19;
                     hero.wrench_hit_latch = 1;
                     moby_play_sound(wrench_hit_sound(), 0, wrench);
                 }

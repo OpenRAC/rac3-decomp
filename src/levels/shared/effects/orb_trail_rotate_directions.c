@@ -7,6 +7,7 @@
 #include "structs/shared_effects_records.h"
 #include "structs/shared_collision_records.h"
 #include "structs/effects_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L40_003DA2D0 */
 extern void vec_rotate_axis(void *, void *, void *, f32);
@@ -66,7 +67,7 @@ extern void glow_destroy(struct Moby *);
 extern void particle_free(struct OrbTrailParticle *);
 extern f32 scalar_cubic(f32, f32, f32, f32, f32);
 extern f32 rand_range_signed_mp(f32, f32);
-extern u8 *particle_spawn_follow_sparkle(void *, s32, s32, s32);
+extern struct Particle *particle_spawn_follow_sparkle(void *, s32, s32, s32);
 extern void orb_trail_rotate_directions(void);
 extern s32 sphere_visible_mp(ViewTestPoint *a0, f32 radius);
 
@@ -84,7 +85,7 @@ void orb_trail_update(struct Moby *orb) {
     struct OrbTrailParticle *particle;
     struct OrbTrailParticleVars *particle_vars;
     u8 **slot;
-    struct ShieldTrailsParticle *spark;
+    struct Particle *spark;
     s32 i;
     f32 ratio;
     f32 *src;
@@ -120,7 +121,7 @@ void orb_trail_update(struct Moby *orb) {
         if (particle == 0) {
             continue;
         }
-        particle_vars = (u8 *)particle + 0x20;
+        particle_vars = particle->unk_20;
         if (timer_tick_short(&particle_vars->timer) != 0) {
             if (pvar->unk_42 == 0 && orb_direction_owner != 0) {
                 pvar->unk_42 = 1;
@@ -130,7 +131,7 @@ void orb_trail_update(struct Moby *orb) {
             continue;
         }
         ratio = 1.0f - (f32)particle_vars->timer / (f32)particle_vars->unk_1C;
-        src = (f32 *)((u8 *)particle + 0x30);
+        src = (f32 *)(particle->unk_30);
         vA.x = src[0];
         vA.y = src[1];
         vA.z = src[2];
@@ -149,8 +150,8 @@ void orb_trail_update(struct Moby *orb) {
         spark_pos.z = rand_range_signed_mp(0.0f, 0.01f) + particle->unk_18;
         spark = particle_spawn_follow_sparkle(&spark_pos, 0x11, 0, 0);
         if (spark != 0) {
-            spark->unk_04 = 0x7F7F4040;
-            spark->unk_0C = 10000.0f;
+            spark->color = 0x7F7F4040;
+            spark->size = 10000.0f;
         }
     }
 }

@@ -4,6 +4,7 @@
 #include "names/levels/shared.h"
 #include "structs/moby.h"
 #include "structs/effects_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L07_003D8618 */
 #include "vu0.h"
@@ -14,7 +15,7 @@ extern s32 rand_int(s32, s32);
 extern f32 rand_range(f32, f32);
 extern void vec_scale(void *, void *, f32);
 extern void fire_burst_spawn(f32, f32, void *, void *, s32, s32, s32, s32, s32, s32, f32);
-extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void explosion_spawn(void *, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32,
     s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern f32 explosion_l07_flame_speed;
@@ -40,7 +41,7 @@ extern u8 particle_texture_lists_l07[];
    spinning sparks. x scales the sizes. */
 void explosion_l07_burst_spawn(f32 scale, void *pos, s32 count, s32 a, s32 explosion_odds) {
     u8 velocity[0x10];
-    u8 *particle;
+    struct Particle *particle;
 
     rand_direction(velocity, explosion_l07_flame_speed * 0.5f * 0.020000001f, explosion_l07_flame_speed * 0.020000001f);
     fire_burst_spawn(-1e+05f, scale * 3.5f, pos, velocity, explosion_l07_flame_life, 7, 5, count, a, 0, -5.0f);
@@ -63,11 +64,11 @@ void explosion_l07_burst_spawn(f32 scale, void *pos, s32 count, s32 a, s32 explo
                 particle = particle_spawn_spinning_sprite(pos, velocity, k, j, 0x7F407FFF, 0x407FFF, s, s, t, 0);
             }
             if (particle != 0) {
-                particle[9] = 0xF2;
-                particle[2] = (textures->unk_184)[3];
+                particle->draw_range = 0xF2;
+                particle->texture = (textures->unk_184)[3];
             }
             vec_scale(velocity, velocity, explosion_l07_red_spark_speed_scale);
-            ((struct Moby *)velocity)->bsphere.z = fabs_asm(((struct Moby *)velocity)->bsphere.z);
+            ((vu0_v4 *)velocity)->z = fabs_asm(((vu0_v4 *)velocity)->z);
             {
                 s32 k = (explosion_l07_spark_life * 5 + 2) / 6;
                 s32 j = rand_int(-2, 2);
@@ -78,8 +79,8 @@ void explosion_l07_burst_spawn(f32 scale, void *pos, s32 count, s32 a, s32 explo
                 particle = particle_spawn_spinning_sprite(pos, velocity, k, j, 0x7F0048FF, 0x48FF, s0, s1, t, 0);
             }
             if (particle != 0) {
-                particle[9] = 0xF2;
-                particle[2] = (textures->unk_184)[3];
+                particle->draw_range = 0xF2;
+                particle->texture = (textures->unk_184)[3];
             }
             count--;
         } while (count != 0);

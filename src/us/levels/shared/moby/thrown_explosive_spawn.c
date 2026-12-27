@@ -38,7 +38,7 @@ typedef struct ThrownExplosiveVars {
     f32 unk_28;
 } ThrownExplosiveVars;
 
-extern ThrownExplosiveSpawnMoby *moby_spawn_us(s32, s32);
+extern struct Moby *moby_spawn_us(s32, s32);
 extern f32 rand_range_us(f32, f32);
 extern void moby_update_bounds_us(ThrownExplosiveSpawnMoby *);
 extern s32 D_L08_001DE2F0_003A81D8;
@@ -50,23 +50,23 @@ __asm__(".extern D_L08_001DE2E8_003A81D8, 4");
    and the given owner, which its collision ignores. f12 is probably its damage and f13 its
    gravity. Returns the moby, or 0 if none was free. */
 ThrownExplosiveSpawnMoby *thrown_explosive_spawn_us(u8 *a0, u8 *a1, u8 *a2, f32 f12, f32 f13) {
-    ThrownExplosiveSpawnMoby *m = moby_spawn_us(0x1A98, 0x80);
+    struct Moby *m = moby_spawn_us(0x1A98, 0x80);
     ThrownExplosiveVars *d;
     s32 t;
 
     if (m != 0) {
-        m->unk_30 = 0xFF;
-        m->unk_32 = 0x1FF;
-        m->unk_23 = 0x70;
-        m->unk_34 |= 0x2000;
-        m->unk_31 = 1;
-        m->unk_20 = 0;
-        d = (ThrownExplosiveVars *)m->unk_68;
-        m->unk_2C = *(f32 *)&((struct Moby *)m->unk_24)->pclass * 0.35f;
+        m->update_dist = 0xFF;
+        m->draw_dist = 0x1FF;
+        m->opacity = 0x70;
+        m->mode_flags |= 0x2000;
+        m->in_view = 1;
+        m->state = 0;
+        d = (ThrownExplosiveVars *)m->pvar;
+        m->scale = m->pclass->scale * 0.35f;
         if (a2 != 0) {
-            m->unk_B8 = a2;
+            m->parent = a2;
         }
-        m->pos = *(vu0_q *)a0;
+        *(vu0_q *)&m->position = *(vu0_q *)a0;
         *(vu0_q *)d = *(vu0_q *)a1;
         t = D_L08_001DE2F0_003A81D8;
         d->unk_28 = f13;
@@ -74,10 +74,10 @@ ThrownExplosiveSpawnMoby *thrown_explosive_spawn_us(u8 *a0, u8 *a1, u8 *a2, f32 
         d->unk_18 = D_L08_001DE2E8_003A81D8;
         d->unk_20 = f12;
         d->unk_14 = 0;
-        m->rot[0] = rand_range_us(-3.14159274f, 3.14159274f);
-        m->rot[1] = rand_range_us(-3.14159274f, 3.14159274f);
-        m->rot[2] = rand_range_us(-3.14159274f, 3.14159274f);
-        m->unk_FC = 0;
+        m->rotation.x = rand_range_us(-3.14159274f, 3.14159274f);
+        m->rotation.y = rand_range_us(-3.14159274f, 3.14159274f);
+        m->rotation.z = rand_range_us(-3.14159274f, 3.14159274f);
+        *(s32 *)&m->rotation.w = 0;
         moby_update_bounds_us(m);
     }
     return m;

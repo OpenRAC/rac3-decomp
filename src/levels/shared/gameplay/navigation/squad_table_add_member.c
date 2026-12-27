@@ -8,14 +8,17 @@
 
 typedef struct MobyLocal Moby;
 typedef struct {
-    u8 pad0[0x29C];
-    s32 unk_29C;
-    u8 pad2A0[0x5C];
-    s32 count;
-    s32 unk_300;
-    s32 unk_304;
-    u8 pad308[8];
-    Moby *items[1];
+    /* 0x00 */ u8 pad0[0x29C];
+    /* 0x29C */ s32 unk_29C;
+    /* 0x2A0 */ u8 pad2A0[0x5C];
+    /* 0x2FC */ s32 count;
+    /* 0x300 */ s32 unk_300;
+    /* 0x304 */ s32 unk_304;
+    /* 0x308 */ u8 pad308[8];
+    /* 0x310 */ Moby *items[1];
+    /* 0x314 */ u8 unk_314[0x28];
+    /* 0x33C */ u8 unk_33C;
+    /* 0x33D */ u8 unk_33D;
 } Vars;
 typedef struct {
     u8 pad0[0x354];
@@ -185,11 +188,11 @@ void squad_leader_release_followers(Moby *self) {
     for (i = 0; i < pvar->count; i++) {
         Vars *follower_pvar = pvar->items[i]->pVar;
         squad_table_remove_member(pvar->items[i], follower_pvar->unk_304);
-        ((u8 *)follower_pvar)[829] = 1;
+        follower_pvar->unk_33D = 1;
         follower_pvar->unk_304 = 0;
         follower_pvar->unk_29C = 0;
         follower_pvar->unk_300 = 1;
-        ((u8 *)follower_pvar)[828] = 0;
+        follower_pvar->unk_33C = 0;
         pvar->items[i]->state = 1;
         ((VarsB *)follower_pvar)->pos = pvar->items[i]->pos;
         ((VarsB *)follower_pvar)->unk_354 = 0;

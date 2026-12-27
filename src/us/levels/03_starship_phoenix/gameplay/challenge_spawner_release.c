@@ -51,7 +51,7 @@ void challenge_spawner_release_us(void *arg) {
                 }
                 vec_add_ab(&e->unk_10, &a->pos, off);
                 n++;
-                challenge_run_enemy_callback(t->unk_04, e);
+                challenge_run_enemy_callback(t->spawn_callback, e);
                 e->rotation_z = a->rotation_z;
                 if (n >= k) {
                     k += 3;

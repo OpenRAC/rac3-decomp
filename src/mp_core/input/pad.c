@@ -16,10 +16,6 @@ extern int func_0012CD60();
 
 /* localdecomp:start pad_init */
 extern s32 sce_sif_bind_rpc(void *, s32, s32);
-typedef struct {
-    u8 pad[0x24];
-    s32 server;
-} PadBindClient_12B1A8;
 extern int func_00128BF0();
 typedef struct {
     u8 pad[0x24];

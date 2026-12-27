@@ -48,7 +48,7 @@ extern s32 level_chunk_is_current_at(void *);
 extern f32 vec_distance_xy_us(void *, void *);
 extern void draw_callback2_add(void (*)(u8 *), struct Moby *);
 extern void launcher_aim_debug_draw(u8 *);
-extern void *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern s32 moby_play_sound_us(s32, s32, void *);
 extern void func_003BF4F8(void *, void *);
 extern void moby_colour_pulse_update_us(void *, void *);
@@ -87,7 +87,7 @@ extern void crate_debris_spawn_us(void *, s32, void *, f32, f32, f32, f32, s32, 
    explodes. */
 void launcher_update_us(struct Moby *obj) {
     struct LauncherVars *p;
-    struct Moby *e;
+    struct MobyHit *e;
     u8 *s;
     s32 z, y, x;
     vu0_v4 v90;
@@ -113,7 +113,7 @@ void launcher_update_us(struct Moby *obj) {
         if (e != 0) {
             if (D_L19_001DF240_003C0E40 >= p->unk_A4) {
                 moby_play_sound_us(2, 0, obj);
-                p->unk_30 = p->unk_30 - e->scale;
+                p->unk_30 = p->unk_30 - e->damage;
                 if (p->unk_30 <= 0.0f)
                     moby_set_state(obj, 5, -1);
                 p->pulse.to[0] = 0xFF;

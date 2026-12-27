@@ -57,7 +57,7 @@ void mp_label_update_us(void *arg0) {
         color = base;
     }
     gui_element_set_colour(p->text_id, color);
-    (*(void (**)(void *, f32 *, f32 *))(*(u8 **)&p->vtable + 0x30))(p, &x, &y);
+    p->vtable->get_position(p, &x, &y);
     gui_element_set_position(p->text_id, x, y);
 }
 /* localdecomp:end func_L39_0067D218 */

@@ -9,6 +9,7 @@
 #include "vu0.h"
 #include "structs/hero.h"
 #include "structs/weapons_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L23_003099D0 */
 /* vec_add_ab/vec_add_ba that also return the sum in its VU0 register, so that the caller stores it a
@@ -155,7 +156,7 @@ void charge_shot_update(struct Moby *moby) {
             v90 = moby->position;
             for (j = 3; j >= 0; j--) {
                 s32 g;
-                ChargeShotLight *e;
+                struct Particle *e;
                 angle = fast_atan2(hero.pos.x - camera_state.x140, hero.pos.y - camera_state.x144);
                 rand_range_signed(1.0f, 2.0f);
                 vA0.lane[0] = v90.x + rand_range(-0.45f, 0.45f);
@@ -167,7 +168,7 @@ void charge_shot_update(struct Moby *moby) {
                 vB0[2] = 0.0f;
                 g = (rand_int(10, 30) * 5 + 2) / 6;
                 /* BUG: the limits are the wrong way round, so this is always -2. */
-                e = (ChargeShotLight *)particle_spawn_sprite(&vA0.bits, vB0, g, 0x804020, rand_int(-2, -4), 0x7F, 0, 168000.0f, 105000.0f, 0.00080000004f, 0);
+                e = particle_spawn_sprite(&vA0.bits, vB0, g, 0x804020, rand_int(-2, -4), 0x7F, 0, 168000.0f, 105000.0f, 0.00080000004f, 0);
                 if (e) {
                     ((u8 *)e)[2] = *particle_type_textures[23];
                 }
@@ -242,7 +243,7 @@ void charge_shot_update(struct Moby *moby) {
     {
         f32 radius, size, trail_size;
         s32 n;
-        ChargeShotLight *e;
+        struct Particle *e;
         radius = vars->flight_frames * 1.0000001f * 0.5f + 1.3f;
         vars->flight_frames = vars->flight_frames + 1;
         size = radius + 3.5f;
@@ -294,7 +295,7 @@ void charge_shot_update(struct Moby *moby) {
                         vec_jitter(&vA0, 0.3f);
                         vA0.lane[2] += 0.120000005f;
                         c = rand_below(2) ? 0x7FFF7F40 : 0x7FFFDF80;
-                        e = (ChargeShotLight *)particle_spawn_fire_puff((&moby->position), &vA0, c, 0xFF0000, rand_int(8, 17), 0, -1, -1, 0, 315000.0f);
+                        e = particle_spawn_fire_puff((&moby->position), &vA0, c, 0xFF0000, rand_int(8, 17), 0, -1, -1, 0, 315000.0f);
                         if (e) {
                             ((ChargeShotUpdateData *)e)->unk_2C = 0.0024000001f;
                             ((u8 *)e)[2] = *particle_type_textures[53];

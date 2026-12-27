@@ -7,6 +7,7 @@
 #include "vu0.h"
 #include "structs/moby.h"
 #include "structs/globals_gameplay.h"
+#include "structs/particle.h"
 
 extern void moby_point_position(struct Moby *, s32, f32 *);
 
@@ -176,7 +177,7 @@ void laser_bot_beam_sparks(struct Moby *moby) {
     extern f32 rand_angle(void);
     extern void vec_jitter(void *, f32);
     extern void dir_from_angles(void *, f32, f32, f32);
-    extern u8 *particle_spawn_flame(void *, void *, s32, u32, s32, s32, s32, f32, f32, s32, f32);
+    extern struct Particle *particle_spawn_flame(void *, void *, s32, u32, s32, s32, s32, f32, f32, s32, f32);
     vu0_v4 tip;
     vu0_v4 position;
     vu0_v4 velocity;
@@ -189,7 +190,7 @@ void laser_bot_beam_sparks(struct Moby *moby) {
     s32 duration;
     u8 kind;
     u8 frame;
-    u8 *effect;
+    struct Particle *effect;
 
     if (vars->hit_distance == 1.0f) {
         tip = vars->unk_470;
@@ -215,14 +216,14 @@ void laser_bot_beam_sparks(struct Moby *moby) {
         size = rand_range(0.25f, 0.75f) * 210000.0f;
         effect = particle_spawn_flame(&position, &velocity, duration, 0x806020, kind, 127, 0, size, size, 0, 0.00392f);
         if (effect) {
-            effect[2] = *particle_texture_lists_l07.texture;
-            frame = effect[8] + 32;
+            effect->texture = *particle_texture_lists_l07.texture;
+            frame = effect->spin + 32;
         }
         size *= 0.3f;
         effect = particle_spawn_flame(&position, &velocity, duration, 0xFFFFFF, kind, 127, 64, size, size, 0, 0.00392f);
         if (effect) {
-            effect[8] = frame;
-            effect[2] = *particle_texture_lists_l07.texture;
+            effect->spin = frame;
+            effect->texture = *particle_texture_lists_l07.texture;
         }
     }
 }

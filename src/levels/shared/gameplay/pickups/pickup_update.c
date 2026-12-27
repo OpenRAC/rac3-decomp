@@ -47,7 +47,7 @@ extern s32 moby_is_class_1af2(struct Moby *);
 extern void moby_spawn_attached_child(struct Moby *);
 extern void moby_sounds_stop_mp(void *, s32);
 extern s32 guber_type7_owned_here(struct Moby *);
-extern struct PickupRecord *damage_queue_get(struct Moby *, s32, s32);
+extern struct MobyHit *damage_queue_get(struct Moby *, s32, s32);
 extern void pickup_collect_effects(struct Moby *, s32, void *);
 extern u8 *moby_owner_player(s32);
 extern s32 moby_event_pending_kind0_copy(struct Moby *);
@@ -82,7 +82,7 @@ static __inline__ void setf_00423528(Eff_00423528 *e) {
  */
 void pickup_update(struct Moby *moby) {
     struct PickupVars *pvar;
-    struct PickupRecord *hit;
+    struct MobyHit *hit;
     u8 *attacker;
     s32 i;
     s32 a;
@@ -151,18 +151,18 @@ void pickup_update(struct Moby *moby) {
         if (guber_type7_owned_here(moby) == 0) {
             hit = damage_queue_get(moby, 0x0B030001, 0);
             if (hit != 0) {
-                if (hit->unk_24 == 0x2000000) {
+                if (hit->flags == 0x2000000) {
                     hit = 0;
                 }
             }
             moby->hit = 0xFF;
             send_use = 0;
             attacker = 0;
-            if (hit != 0 && hit->unk_2C > 0.0f) {
+            if (hit != 0 && hit->damage > 0.0f) {
                 pickup_collect_effects(moby, 0, hit);
                 moby_set_state(moby, 2, -1);
-                if (hit->unk_20 != 0) {
-                    attacker = moby_owner_player(hit->unk_20);
+                if ((s32)hit->attacker != 0) {
+                    attacker = moby_owner_player((s32)hit->attacker);
                     if (attacker != 0) {
                         send_use = attacker[0x1A14] != 0;
                     }

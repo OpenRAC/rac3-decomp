@@ -5,6 +5,7 @@
 #include "pvars/shared_weapons.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L30_00340BA8 */
 
@@ -14,7 +15,7 @@ extern void vec3_lerp(void *, void *, void *, f32);
 extern f32 rand_range_signed(f32, f32);
 extern void vec_cubic(f32, void *, void *, void *, void *, void *);
 extern s32 rand_below(s32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 
 /* Animates a beam from the moby to the point held in its pvars: jitters two control points at
    one and two thirds of the way, stores five points of the curve through them, and spawns two
@@ -26,7 +27,7 @@ void jittery_beam_update(struct Moby *moby) {
     Vec4f *points;
     s32 i;
     s32 c;
-    u8 *r;
+    struct Particle *r;
 
     pvars = moby->pvar;
     points = (Vec4f *)pvars->unk_30;
@@ -45,12 +46,12 @@ void jittery_beam_update(struct Moby *moby) {
     c = rand_below(0xFF);
     r = particle_spawn_flame(pvars->colors_20, &zero_vector, 2, 0x802020, c, 0x60, 0x10, 420000.0f, 420000.0f, 0.0f, 1);
     if (r != 0) {
-        r[2] = *glow_particle_textures;
+        r->texture = *glow_particle_textures;
     }
     c = (c + 0x80) % 0xFF;
     r = particle_spawn_flame(pvars->colors_20, &zero_vector, 2, 0x802020, c, 0x40, 0x60, 420000.0f, 420000.0f, 0.0f, 1);
     if (r != 0) {
-        r[2] = *glow_particle_textures;
+        r->texture = *glow_particle_textures;
     }
 }
 /* localdecomp:end func_L30_00340BA8 */

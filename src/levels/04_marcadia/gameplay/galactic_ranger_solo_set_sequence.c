@@ -36,7 +36,7 @@ extern u8 item_weapon_rows[];
 extern struct WeaponRow weapon_table_marcadia[];
 extern u8 hero_position[];
 extern void moby_colour_pulse_update(void *, void *);
-extern struct GalacticRangerSoloQueuedHit *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern s32 timer_tick_short(void *);
 extern f32 moby_hit_damage(void *, void *);
 extern void moby_bangles_break_by_health(void *, void *, void *);
@@ -55,7 +55,7 @@ s32 galactic_ranger_solo_take_damage(struct Moby *moby, struct GalacticRangerSol
     struct GalacticRangerSoloVars *pvars;
     struct GalacticRangerSoloDamageRecord *damage_record;
     u8 *bangles;
-    struct GalacticRangerSoloQueuedHit *queued_hit;
+    struct MobyHit *queued_hit;
     f32 damage;
     f32 raw_damage;
     f32 heavy_damage;
@@ -81,13 +81,13 @@ s32 galactic_ranger_solo_take_damage(struct Moby *moby, struct GalacticRangerSol
         queued_hit = 0;
     }
     if (queued_hit != 0) {
-        raw_damage = queued_hit->raw_damage;
-        if (react->unk_A8 != 0.0f && queued_hit->unk_20 != 0
-            && moby->oclass == ((struct Moby *)queued_hit->unk_20)->oclass) {
-            queued_hit->raw_damage = raw_damage * react->unk_A8;
+        raw_damage = queued_hit->damage;
+        if (react->unk_A8 != 0.0f && queued_hit->attacker != 0
+            && moby->oclass == queued_hit->attacker->oclass) {
+            queued_hit->damage = raw_damage * react->unk_A8;
         }
         if (force_heavy != 0) {
-            queued_hit->raw_damage = queued_hit->raw_damage * react->unk_AC;
+            queued_hit->damage = queued_hit->damage * react->unk_AC;
         }
     }
     damage = moby_hit_damage(moby, queued_hit);
@@ -100,8 +100,8 @@ s32 galactic_ranger_solo_take_damage(struct Moby *moby, struct GalacticRangerSol
         return 0;
     }
     react->unk_70 = -1;
-    if (queued_hit != 0 && queued_hit->unk_20 != 0) {
-        react->unk_70 = ((u8 *)queued_hit->unk_20 - moby_array) >> 8;
+    if (queued_hit != 0 && queued_hit->attacker != 0) {
+        react->unk_70 = ((u8 *)queued_hit->attacker - moby_array) >> 8;
     }
     {
         s32 ix = damage_record->unk_17;
@@ -121,8 +121,8 @@ s32 galactic_ranger_solo_take_damage(struct Moby *moby, struct GalacticRangerSol
         level = 3;
     } else if ((f32)(s16)damage_record->unk_04 * react->unk_58 <= damage) {
         level = 2;
-    } else if (damage != 0.0f && react->unk_77 == 0 && queued_hit != 0 && queued_hit->unk_20 != 0
-               && ((struct Moby *)queued_hit->unk_20)->oclass == 0x47) {
+    } else if (damage != 0.0f && react->unk_77 == 0 && queued_hit != 0 && queued_hit->attacker != 0
+               && queued_hit->attacker->oclass == 0x47) {
         level = 2;
     } else if (raw_damage != 0.0f) {
         level = 1;
@@ -131,9 +131,9 @@ s32 galactic_ranger_solo_take_damage(struct Moby *moby, struct GalacticRangerSol
         level = 6;
     }
     if (level >= 2 && queued_hit != 0 && damage_record->unk_17 == 9) {
-        f32 f = moby_vec_horizontal_length(moby, &queued_hit->length, 0);
-        vec_sub_ab(&queued_hit->length, &moby->position, hero_position);
-        moby_vec_set_horizontal_length(moby, &queued_hit->length, &queued_hit->length, 0, f);
+        f32 f = moby_vec_horizontal_length(moby, &queued_hit->momentum, 0);
+        vec_sub_ab(&queued_hit->momentum, &moby->position, hero_position);
+        moby_vec_set_horizontal_length(moby, &queued_hit->momentum, &queued_hit->momentum, 0, f);
     }
     if (level == 0) {
         return 0;
@@ -149,8 +149,8 @@ s32 galactic_ranger_solo_take_damage(struct Moby *moby, struct GalacticRangerSol
             return 0;
         }
     }
-    if (queued_hit != 0 && (queued_hit->unk_30 & 1)) {
-        *(vu0_q *)push = *(vu0_q *)&queued_hit->length;
+    if (queued_hit != 0 && (queued_hit->pushed & 1)) {
+        *(vu0_q *)push = *(vu0_q *)&queued_hit->momentum;
     } else {
         vec_scale(push, moby->matrix, -1.0f);
         push[2] = 1.0f;

@@ -57,7 +57,7 @@ void koros_cutscene_sparks_draw_us(void) {
             p->scale += t * D_L14_001D6BD0_0040BBC0;
             p->timer -= 1;
         }
-        p = (struct KorosCutsceneSparksSpark *)((u8 *)p + 0x20);
+        p = (struct KorosCutsceneSparksSpark *)(p->unk_20);
     }
     if (D_L14_001E6480_0040BBC0.unk_34 < 0x547) {
         for (i = 0; i < 14; i++) {

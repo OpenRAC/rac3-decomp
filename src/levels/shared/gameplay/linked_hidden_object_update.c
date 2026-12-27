@@ -42,7 +42,7 @@ void linked_hidden_object_update(struct Moby *moby) {
     struct LinkedHiddenObjectVars *pvars = moby->pvar;
     vu0_v4 tmp;
     vu0_v4 rotation[3];
-    u8 *linked;
+    struct Moby *linked;
     s32 flag_index;
     s32 linked_index;
     u16 flags;
@@ -59,7 +59,7 @@ void linked_hidden_object_update(struct Moby *moby) {
             s32 c = pvars->linked_index;
             if (c == flag_index) goto init;
             linked = moby_array + (c << 8);
-            if (linked == 0 || linked[0x20] == 0xFE || linked[0x20] == 0xFD) goto init;
+            if (linked == 0 || linked->state == 0xFE || linked->state == 0xFD) goto init;
         }
         moby->update_dist = 0xFF;
         moby->mode_flags = flags | 0x41;
@@ -96,7 +96,7 @@ void linked_hidden_object_update(struct Moby *moby) {
             linked_index = pvars->linked_index;
             if (linked_index == -1) break;
             linked = moby_array + (linked_index << 8);
-            if (linked != 0 && linked[0x20] != 0xFE && linked[0x20] != 0xFD) break;
+            if (linked != 0 && linked->state != 0xFE && linked->state != 0xFD) break;
         }
         moby->mode_flags = (moby->mode_flags | 0x1000) & 0xFFBE;
         class_9bb_call_first_handler(moby, &moby->position, &moby->rotation, 0, 0);

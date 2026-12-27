@@ -11,6 +11,7 @@
 #include "structs/globals_camera.h"
 #include "structs/globals_render.h"
 #include "structs/weapons_types.h"
+#include "structs/particle.h"
 
 
 /* declared by functions of L12_003D4B18.c, which this file was cut from */
@@ -43,7 +44,7 @@ extern f32 angle_add(f32, f32);
 extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
 extern s32 rand_int(s32, s32);
-extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 
 
 /* Spawns the three bursts of explosion sprites around the rocket, thrown in a fan toward the
@@ -61,7 +62,7 @@ void homing_rocket_blast_particles(void *moby_ptr, void *unused) {
     s32 i;
     s32 j;
     s32 life;
-    u8 *particle;
+    struct Particle *particle;
 
     camera = &camera_transform_rilgar[current_view_index];
     camera_yaw = fast_atan2(camera->pos - moby->position.x, camera->y - moby->position.y);
@@ -88,7 +89,7 @@ void homing_rocket_blast_particles(void *moby_ptr, void *unused) {
         particle = particle_spawn_sprite(&pos, &vel, life, homing_rocket_blast_first_halo_colour, spin, 0x30, 0x30,
                               size * 210000.0f, 7350.0f, 0.00584f, 0);
         if (particle != 0) {
-            particle[2] = (g->unk_D4)[0];
+            particle->texture = (g->unk_D4)[0];
         }
     }
     for (j = 0; j < homing_rocket_blast_second_count; j++) {
@@ -152,9 +153,9 @@ __asm__(".extern D_L12_001DEFFC, 4");
 extern s32 timer_tick(void *);
 extern void moby_remove(void *);
 extern void rand_direction(void *, f32, f32);
-extern void *particle_spawn_glare(void *, void *, s32, f32);
+extern struct Particle *particle_spawn_glare(void *, void *, s32, f32);
 extern void dir_from_angles(void *, f32, f32, f32);
-extern u8 *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+extern struct Particle *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
 extern f32 rand_angle(void);
 extern void vec3_cross(void *, void *, void *);
 extern void vec_set_length(void *, void *, f32);
@@ -205,7 +206,7 @@ void homing_rocket_explosion_update(struct Moby *moby, struct HomingRocketVars *
             p1 = (struct HomingRocketExplosionRecord2 *)particle_spawn_smoke(&a, 0.0f, 1.0f, 1.01f, 551250.0f, sign, &b, homing_rocket_smoke_colour, 0);
             if (p1 != 0) {
                 s32 n = rand_int(0x28, 0x46);
-                struct HomingRocketExplosionRecord *q = (u8 *)p1 + 0x20;
+                struct HomingRocketExplosionRecord *q = p1->unk_20;
                 p1->unk_09 = 0x44;
                 p1->unk_0A = (n * 5 + 2) / 6;
                 q->unk_04 = 3;

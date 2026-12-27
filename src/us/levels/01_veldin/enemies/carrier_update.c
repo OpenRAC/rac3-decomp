@@ -424,7 +424,7 @@ void carrier_update_us(AO *o) {
         break;
     case 13:
         if (moby_state_entered(o) != 0) moby_play_sound_us(3, 0, o);
-        r = enemy_knockback_update(o, (u8 *)p + 0x160);
+        r = enemy_knockback_update(o, &p->unk_160);
         t5 = p->sound2;
         if (t5 != -1) {
             if (((struct SoundSlot *)(m = sound_slots_base_us + (t5 << 7)))->owner == o && m[0xD0] != 0)

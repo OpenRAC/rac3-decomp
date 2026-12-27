@@ -27,20 +27,20 @@ void flying_enemy_end_frame(struct Moby *moby)
     struct FlyingEnemyEndFrameVars *vars = moby->pvar;
     u16 state_frames;
 
-    timer_tick((u8 *)vars + 0x2D0);
-    timer_tick_short((u8 *)vars + 0x2D4);
+    timer_tick(vars->unk_2D0);
+    timer_tick_short(vars->unk_2D4);
     state_frames = moby->state_time;
     if (state_frames <= 0xFFFEu) {
         moby->state_time = state_frames + 1;
     }
-    joint_layer_target_scale_by_flag(moby, (u8 *)vars + 0x240, 1, 1, 2.5f);
+    joint_layer_target_scale_by_flag(moby, vars->unk_240, 1, 1, 2.5f);
     if (moby->in_view != 0) {
         if (vec_distance_squared(camera_transform_florana, &moby->position) < 576.0f) {
             moby_ground_probe(moby);
             moby->shadow_range = 0x16;
         }
     }
-    moby_bob(moby, (u8 *)vars + 0x308, (u8 *)vars + 0x30C, flying_enemy_bob_amplitude, flying_enemy_bob_step_degrees * 0.017453292f * 0.020000001f, -1.0f);
+    moby_bob(moby, vars->unk_308, vars->unk_30C, flying_enemy_bob_amplitude, flying_enemy_bob_step_degrees * 0.017453292f * 0.020000001f, -1.0f);
     moby_bank_to_velocity(moby, vars->velocity, vars->turn_rate);
 }
 /* localdecomp:end func_L02_003A5030 */

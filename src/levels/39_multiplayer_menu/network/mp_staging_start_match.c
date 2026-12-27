@@ -6,16 +6,12 @@
 #include "structs/multiplayer_menu_records.h"
 #include "structs/globals_ui.h"
 #include "structs/mp_match.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006C4448 */
 __asm__(".extern D_L39_00241640, 16");
 __asm__(".extern D_L39_00241120, 16");
 
-
-typedef struct {
-    u8 pad[0xF0];
-    void (*close)(void *);
-} StagingWidgetMethods;
 
 extern struct MpMatchSettings *mp_match_settings_ptr;
 extern s32 *mp_local_player_count;
@@ -53,7 +49,7 @@ void mp_staging_start_match(MpStagingStartMatchScreen *screen) {
             mp_local_profile_reapply(names);
         }
     }
-    (((StagingWidgetMethods *)screen->unk_60))->close(screen);
+    (((struct MpMenuMethods *)screen->unk_60))->close(screen);
     mp_menu_elements_free();
     mp_staging_remember_players(screen);
     localPlayers = *(s16 *)&mp_match_settings_ptr->level;

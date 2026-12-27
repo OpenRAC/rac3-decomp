@@ -8,6 +8,7 @@
 #include "pvars/shared_effects.h"
 #include "structs/moby.h"
 #include "structs/shared_effects_records.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L01_003773C0 */
 #include "vu0.h"
@@ -36,9 +37,9 @@ extern s32 rand_below(s32);
 extern s32 rand_int(s32, s32);
 extern s32 random_next(void);
 extern void vec_jitter(void *, f32);
-extern struct RiftFlightTrailRecord *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
-extern struct RiftFlightTrailRecord *particle_spawn_fire_puff(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
-extern struct RiftFlightTrailRecord *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_fire_puff(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 /* Leaves the rift's trail while it flies: embers every 0.1 units between its old and new
    positions, an occasional fire puff in its first 50 frames, and three particles around it from
    points that rotate over time. */
@@ -70,7 +71,7 @@ void rift_flight_trail(struct Moby *rift, vu0_v4 *new_position, vu0_v4 *old_posi
         s32 life;
         s32 alpha;
         s32 rgb;
-        struct RiftFlightTrailRecord *p;
+        struct Particle *p;
         f32 drift_speed = rand_range(0.1f, 0.2f);
         vec_scale(&vel, &hero_gravity_down, -(drift_speed * 0.020000001f));
         life = rand_int(3, 6);
@@ -84,13 +85,13 @@ void rift_flight_trail(struct Moby *rift, vu0_v4 *new_position, vu0_v4 *old_posi
         p = particle_spawn_ember(&pos, &vel, (life * 5 + 2) / 6, alpha, rgb, spin, 63000.004f, 10000.0f, 1.0f, 0.0f, 0.0f);
         vec_add_ab(&pos, &pos, &step);
         if (p != 0) {
-            p->unk_02 = *particle_type_textures[0x5C / 4];
-            p->unk_03 = (alpha == 0x40) ? 0x48 : 0x44;
+            p->texture = *particle_type_textures[0x5C / 4];
+            p->blend = (alpha == 0x40) ? 0x48 : 0x44;
         }
     }
     if (pvars->timer < 0x32 && rand_below(2)) {
         s32 puff_colour;
-        struct RiftFlightTrailRecord *p;
+        struct Particle *p;
         vec_scale(&spark_velocity, pvars, -0.040000003f);
         puff_colour = 0x7F80DFFF;
         vec_jitter(&spark_velocity, 0.120000005f);
@@ -100,8 +101,8 @@ void rift_flight_trail(struct Moby *rift, vu0_v4 *new_position, vu0_v4 *old_posi
         }
         p = particle_spawn_fire_puff(&rift->position, &spark_velocity, puff_colour, 0xFF, rand_int(8, 0x11), 0, -1, -1, 0, 94500.0f);
         if (p != 0) {
-            p->unk_2C = 0.0024f;
-            p->unk_02 = *particle_type_textures[0xD4 / 4];
+            p->data.fire_puff.velocity.w = 0.0024f;
+            p->texture = *particle_type_textures[0xD4 / 4];
         }
     }
     rift_trail_spin_angles[0] = angle_add(rift_trail_spin_angles[0], rift_trail_spin_rate_x * 0.017453292f * 0.020000001f);
@@ -109,7 +110,7 @@ void rift_flight_trail(struct Moby *rift, vu0_v4 *new_position, vu0_v4 *old_posi
     rift_trail_spin_angles[2] = angle_add(rift_trail_spin_angles[2], rift_trail_spin_rate_z * 0.017453292f * 0.020000001f);
     mat3_from_euler_vu0(spin_matrix, rift_trail_spin_angles);
     for (spark = 0; spark < 3; spark++) {
-        struct RiftFlightTrailRecord *p;
+        struct Particle *p;
         vec_rotate_by_matrix(&spark_position, &rift_trail_spark_offsets[spark], spin_matrix);
         if (pvars->timer >= 6) {
             vec_set_length(&spark_position, &spark_position, rift_trail_spark_radius);
@@ -122,7 +123,7 @@ void rift_flight_trail(struct Moby *rift, vu0_v4 *new_position, vu0_v4 *old_posi
         p = particle_spawn_sprite(&spark_position, &spark_velocity, 0xC, 0x801020, (s32)rand_range_signed(2.0f, 5.0f), 0x6F,
                               0, 63000.004f, rand_range(0.119999997f, 0.180000007f) * 210000.0f, 0.0f, 6);
         if (p != 0) {
-            p->unk_03 = rand_below(4) ? 0x48 : 0x44;
+            p->blend = rand_below(4) ? 0x48 : 0x44;
         }
     }
 }

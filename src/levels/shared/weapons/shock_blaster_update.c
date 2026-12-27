@@ -27,6 +27,8 @@
 #include "structs/globals_render.h"
 #include "structs/globals_weapons.h"
 #include "structs/weapons_types.h"
+#include "structs/particle.h"
+#include "structs/enemy.h"
 
 typedef struct {
     u8 b[8];
@@ -122,7 +124,7 @@ void shock_blaster_update(struct Moby *moby) {
     extern void moby_point_position(s32, s32, void *);
     extern s32 sound_slot_active_for_moby(void *, s32);
     extern s32 rand_int(s32, s32);
-    extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+    extern struct Particle *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
     extern s32 ammo_use(s32, s32);
     extern void hero_fire_anim(s32);
     extern s32 rumble_start(void *, s32);
@@ -556,15 +558,15 @@ extern void vec_scale(void *, void *, f32);
 extern f32 rand_range(f32, f32);
 extern f32 angle_add(f32, f32);
 extern f32 rand_range_signed(f32, f32);
-extern u8 *particle_spawn_smoke(void *, f32, f32, f32, s32, void *, f32, u32, s32);
-extern u8 *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_smoke(void *, f32, f32, f32, s32, void *, f32, u32, s32);
+extern struct Particle *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern void quaternion_from_axis_angle(void *, void *, f32);
 extern void quat_rotate_vec(void *, void *, void *);
 extern f32 rand_angle(void);
 extern void dir_from_angles(void *, f32, f32, f32);
 extern s32 colour_swap_channels(u32, s32);
 extern s32 rand_int(s32, s32);
-extern struct DiscBladeSmokeParticle *particle_spawn_fire_puff(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
+extern struct Particle *particle_spawn_fire_puff(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
 
 extern struct Hero hero_0036CB08;
 /* Muzzle effects of one Shock Blaster shot: a fan of smoke puffs and embers around the aim
@@ -586,8 +588,8 @@ void shock_blaster_muzzle(u8 *self, vu0_v4 *pos) {
     s32 i;
     s32 j;
     s32 spin;
-    struct ShockBlasterMuzzleSmoke *smoke;
-    struct ShockBlasterMuzzleSmokeData *smoke_data;
+    struct Particle *smoke;
+    SmokeData *smoke_data;
 
     tilted_aim.w = 1.0f;
     angle = 0.0f;
@@ -611,14 +613,14 @@ void shock_blaster_muzzle(u8 *self, vu0_v4 *pos) {
         smoke = particle_spawn_smoke(&spawn_pos, 0.0f, 1.0f, 1.01f, spin, &hero_0036CB08.vel,
                               rand_range(0.2f, 0.75f) * 210000.0f, 0x7FFFFFFF, 0);
         if (smoke != 0) {
-            smoke->unk_03 = 0x48;
-            smoke->unk_0A = 50;
-            smoke->unk_09 = 0x44;
-            smoke_data = (u8 *)smoke + 0x20;
-            smoke_data->unk_1C = 4.0f;
-            smoke_data->unk_04 = 3;
-            smoke_data->unk_0A = 0x30;
-            smoke_data->unk_0B = (u8)smoke->unk_0A;
+            smoke->blend = 0x48;
+            smoke->timer = 50;
+            smoke->draw_range = 0x44;
+            smoke_data = &smoke->data.smoke;
+            smoke_data->drift.w = 4.0f;
+            smoke_data->state = 3;
+            smoke_data->alpha = 0x30;
+            smoke_data->fade_frames = (u8)smoke->timer;
         }
         spawn_pos.x = center.x + rand_range_signed(0.0f, 0.6f);
         spawn_pos.y = center.y + rand_range_signed(0.0f, 0.6f);
@@ -687,7 +689,7 @@ void shock_blaster_shot_draw(struct Moby *moby) {
     extern f32 fast_atan2(f32, f32);
     extern f32 fast_cos(f32);
     extern f32 fast_sin(f32);
-    extern u8 *particle_spawn_sprite(void *a, void *b, s32 life, s32 colour, s32 c, s32 d, s32 e, f32 g, f32 h, f32 i, s32 f);
+    extern struct Particle *particle_spawn_sprite(void *a, void *b, s32 life, s32 colour, s32 c, s32 d, s32 e, f32 g, f32 h, f32 i, s32 f);
     extern void packet_set_gs_register(s32 code, long value);
     extern void fx_screen_rect(s32, s32, s32, s32, s32);
     SpriteQuad quad;
@@ -695,7 +697,7 @@ void shock_blaster_shot_draw(struct Moby *moby) {
     struct ShockBlasterShotVars *vars = moby->pvar;
     f32 a, bearing, t, fade;
     s32 i, j, col, life;
-    u8 *spark;
+    struct Particle *spark;
 
     muzzle_pos = *(vu0_v4 *)&vars->muzzle_pos;
     gravity_direction(&muzzle_pos, &up_dir, 1);
@@ -745,7 +747,7 @@ void shock_blaster_shot_draw(struct Moby *moby) {
                 spark = particle_spawn_sprite(&VF0, &V100, life, 0x707070, rand_int(-2, -4), 0x30, 0,
                                           63000.00390625f, 168000.0f, 0.0f, 0);
                 if (spark)
-                    spark[2] = *particle_type_textures_0036D018.id;
+                    spark->texture = *particle_type_textures_0036D018.id;
             }
         }
     }
@@ -957,7 +959,7 @@ void screen_warp_draw(void *buf, s32 tex, s32 alpha, f32 unused_a, f32 unused_b,
 
 /* localdecomp:start func_L01_0036DEB0 */
 #include "vu0.h"
-extern void fast_subtract_rotations_cf(void *);
+extern void timer_tick_byte(void *);
 extern s32 rand_below_0036DEB0(s32);
 
 /*
@@ -977,42 +979,42 @@ void annihilator_muzzle_smoke(struct Moby *moby) {
     if (moby->class_byte == 0) {
         return;
     }
-    fast_subtract_rotations_cf(&moby->class_byte);
+    timer_tick_byte(&moby->class_byte);
     vec_scale(&pos, &moby->matrix[1], 0.1f);
     vec_add_ba(&pos, &pos, &moby->position);
     vec_scale(&offset, moby->matrix, 0.275f);
     vec_add_ab(&pos, &pos, &offset);
     vec_scale(&velocity, &moby->matrix[1], 0.120000005f);
     for (i = 0; i < 4; i++) {
-        struct AnnihilatorMuzzleSmokeRecord *smoke;
+        struct Particle *smoke;
         spin = rand_below_0036DEB0(0x10);
         if (rand_below_0036DEB0(2) != 0) {
             spin = -spin;
         }
         smoke = particle_spawn_smoke(&pos, 0.04f, 1.0f, 0.9f, spin, &velocity, 84000.0f, 0x7F204080, 0);
         if (smoke != 0) {
-            struct AnnihilatorMuzzleSmokeSmokeData *smoke_data = (u8 *)smoke + 0x20;
-            smoke->life = 7;
-            smoke->unk_09 = ((moby->draw_dist >> 5) << 4) + 4;
-            smoke_data->unk_04 = 2;
-            smoke_data->unk_0A = 0x7F;
-            smoke_data->life = (u8)smoke->life;
+            SmokeData *smoke_data = &smoke->data.smoke;
+            smoke->timer = 7;
+            smoke->draw_range = ((moby->draw_dist >> 5) << 4) + 4;
+            smoke_data->state = 2;
+            smoke_data->alpha = 0x7F;
+            smoke_data->fade_frames = (u8)smoke->timer;
         }
     }
     spin = 0x10;
     size = 15750.001f;
     life = 2;
     for (j = 0; j < 3; j++) {
-        struct AnnihilatorMuzzleSmokeRecord *smoke;
+        struct Particle *smoke;
         smoke = particle_spawn_smoke(&pos, 0.02f, 1.0f, 1.0f, spin, &velocity, size, 0x7FFFFFFF, 0);
         if (smoke != 0) {
-            struct AnnihilatorMuzzleSmokeSmokeData *smoke_data = (u8 *)smoke + 0x20;
-            smoke->unk_09 = ((moby->draw_dist >> 5) << 4) + 4;
-            smoke->life = life;
-            smoke->unk_08 = rand_below_0036DEB0(0xFF);
-            smoke_data->unk_04 = 2;
-            smoke_data->unk_0A = 0x7F;
-            smoke_data->life = (u8)smoke->life;
+            SmokeData *smoke_data = &smoke->data.smoke;
+            smoke->draw_range = ((moby->draw_dist >> 5) << 4) + 4;
+            smoke->timer = life;
+            smoke->spin = rand_below_0036DEB0(0xFF);
+            smoke_data->state = 2;
+            smoke_data->alpha = 0x7F;
+            smoke_data->fade_frames = (u8)smoke->timer;
         }
         spin = -spin;
         life <<= 1;
@@ -1048,7 +1050,7 @@ extern f32 D_L01_001DD8F8;
 __asm__(".extern D_L01_001DD8F8, 4");
 
 extern void vec_rotate_by_matrix(void *, void *, void *);
-extern struct ClassL01_0036d168Streak *particle_spawn_fire_streak(void *, void *);
+extern struct Particle *particle_spawn_fire_streak(void *, void *);
 extern struct Hero hero_0036E120;
 extern u8 *particle_type_textures_0036E120[];
 
@@ -1062,8 +1064,8 @@ void annihilator_muzzle(struct Moby *moby) {
     vu0_v4 velocity;
     vu0_v4 spawn_pos;
     vu0_v4 hero_drift;
-    struct ClassL01_0036d168Streak *streak;
-    u8 *ember;
+    struct Particle *streak;
+    struct Particle *ember;
     s32 i;
     f32 angle;
     s32 life;
@@ -1088,15 +1090,15 @@ void annihilator_muzzle(struct Moby *moby) {
         vec_scale(&velocity, &spray_dir, rand_range(0.120000005f, 0.36f));
         streak = particle_spawn_fire_streak(&muzzle_pos, &velocity);
         if (streak != 0) {
-            streak_data = (vu0_v4 *)((u8 *)streak + 0x30);
+            streak_data = (vu0_v4 *)(&streak->data.fire_streak.velocity);
             vec_scale(&velocity, &spray_dir, 0.75f);
-            vec_add_ab(&streak->unk_10, &muzzle_pos, &velocity);
-            streak->muzzle_pos = muzzle_pos;
+            vec_add_ab(&streak->position, &muzzle_pos, &velocity);
+            streak->data.fire_streak.tail = muzzle_pos;
             streak_data->w = 2.0f;
-            streak->unk_10.w = 0.05f;
-            streak->muzzle_pos.w = 0.5f;
-            streak->color_4 = color;
-            streak->color_C = color;
+            streak->position.w = 0.05f;
+            streak->data.fire_streak.tail.w = 0.5f;
+            streak->color = color;
+            *(s32 *)&streak->size = color;
         }
         if (fabs_asm(angle) > 1e-5f) {
             quaternion_from_axis_angle(&spin_quat, hero_0036E120.aim_matrix, angle);
@@ -1124,7 +1126,7 @@ void annihilator_muzzle(struct Moby *moby) {
         ember = particle_spawn_ember(&spawn_pos, &velocity, life, annihilator_ember_alpha, annihilator_ember_colour, spin,
                           size_scale * 210000.0f, D_L01_001DD8F8, D_L01_001DD8E4, 0.0f, 0.0f);
         if (ember != 0) {
-            ember[2] = particle_type_textures_0036E120[0x5B][0];
+            ember->texture = particle_type_textures_0036E120[0x5B][0];
         }
         if (fabs_asm(angle) > 1e-5f) {
             quaternion_from_axis_angle(&spin_quat, hero_0036E120.aim_matrix, angle);
@@ -1145,10 +1147,6 @@ extern struct WeaponRow weapon_table_l01_0036E578[];
 extern struct LightSlots light_slots[];
 extern vu0_v4 camera_position_0036E578;
 
-typedef struct {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 radius;
-} ShockBlasterUpdateRecord;
 
 
 /* Update for the Annihilator. Finds a target with the aim assist and locks on once it has stayed
@@ -1162,7 +1160,7 @@ void annihilator_update(struct Moby *self)
     extern u32 crosshair_colour(f32, f32);
     extern void reticle_marker_add(s32, void *, u32, void *, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
     extern struct AnnihilatorTarget *gun_target(void *, void *, f32, f32, f32, f32, f32, s32);
-    extern u8 *moby_damage_record(void *);
+    extern struct DamageRecord *moby_damage_record(void *);
     extern s32 timer_tick(void *);
     extern f32 vec_distance(void *, void *);
     extern void target_mark_draw(void *, void *, s32);
@@ -1180,8 +1178,8 @@ void annihilator_update(struct Moby *self)
     extern void light_remove(s32);
     extern void annihilator_fire(struct Moby *);
     struct AnnihilatorVars *vars;
-    struct AnnihilatorTarget *target;
-    u8 *info;
+    struct Moby *target;
+    struct DamageRecord *info;
     struct AnnihilatorTarget *locked;
     s32 i;
     s32 count;
@@ -1269,7 +1267,7 @@ void annihilator_update(struct Moby *self)
         info = moby_damage_record(vars->target);
         locked = vars->target;
         if (locked == 0 || locked->unk_20 == 0xFE || locked->unk_20 == 0xFD || (u8 *)locked->unk_24 == 0 ||
-            ((u8 *)locked->unk_24)[0x46] != 5 || (info != 0 && *(f32 *)info <= 0.0f) || locked->unk_31 == 0 ||
+            ((struct MobyClass *)locked->unk_24)->kind != 5 || (info != 0 && *(f32 *)info <= 0.0f) || locked->unk_31 == 0 ||
             hero_0036E578.gun_points_up != 0) {
             vars->target = 0;
             vars->lock_wait = 4;
@@ -1281,7 +1279,7 @@ void annihilator_update(struct Moby *self)
         } else {
             vars->lose_wait = 4;
             if (hero_0036E578.look_cam_mode == 0) {
-                distance_fraction = vec_distance(&camera_position_0036E578, &target->unk_10) / 150.0f;
+                distance_fraction = vec_distance(&camera_position_0036E578, &target->position) / 150.0f;
                 target_mark_draw(&mark_pos, target, 0);
                 vars->spin = angle_add(vars->spin, 0.034906585f);
                 reticle_marker_add(0, self, 0xFF0FFF0F, &mark_pos, 0x26, -1, 4, fabs_asm(0.9f - distance_fraction * 0.65f), -vars->spin, 90.0f,
@@ -1294,11 +1292,11 @@ void annihilator_update(struct Moby *self)
             vars->target = target;
             vars->lose_wait = 4;
             {
-                ShockBlasterUpdateRecord *record = moby_damage_record(target);
+                struct DamageRecord *record = moby_damage_record(target);
                 if (record == 0)
                     vars->radius = 0.1f;
                 else
-                    vars->radius = record->radius;
+                    vars->radius = record->aim_height;
             }
         }
     } else {
@@ -1331,7 +1329,7 @@ void annihilator_update(struct Moby *self)
                 if (count != 0) {
                     for (i = 0; i < count; i++) {
                         struct Moby *nearby = ball_touched_mobys[i];
-                        u8 *nearby_damage = moby_damage_record(nearby);
+                        struct DamageRecord *nearby_damage = moby_damage_record(nearby);
                         u8 *t;
                         if (nearby->in_view != 0 && nearby->draw_dist > 0 && nearby != 0 && nearby->state != 0xFE &&
                             nearby->state != 0xFD && nearby->oclass != 0xC87 && nearby->oclass != 0xECC &&
@@ -1520,7 +1518,7 @@ void nitro_update(struct Moby *moby)
 {
     extern void moby_point_position(s32, s32, void *);
     extern void moby_anim_blend_flags(void *, s32, s32, s32, s32);
-    extern f32 *moby_damage_record(void *);
+    extern struct DamageRecord *moby_damage_record(void *);
     extern f32 vec_distance(void *, void *);
     extern s32 timer_tick(void *);
     extern struct Moby *gun_aim_target(void *, void *, f32, f32, f32, f32, void *, s32, s32, s32, f32, s32, void *, s32, s32, s32);
@@ -1557,8 +1555,8 @@ void nitro_update(struct Moby *moby)
         item_flags[0x77] |= 0x20;
     if ((u8 *)hero_0036F330.lockon_target != 0 && ((u8 *)hero_0036F330.lockon_target)[0x20] != 0xFE &&
         ((u8 *)hero_0036F330.lockon_target)[0x20] != 0xFD) {
-        f32 *health = moby_damage_record(hero_0036F330.lockon_target);
-        if (health != 0 && 0.0f < *health &&
+        struct DamageRecord *health = moby_damage_record(hero_0036F330.lockon_target);
+        if (health != 0 && 0.0f < health->health &&
             vec_distance((u8 *)hero_0036F330.lockon_target + 0x10, &moby->position) < nitro_max_range)
             target = hero_0036F330.lockon_target;
     }
@@ -1686,7 +1684,7 @@ void nitro_arc(vu0_v4 *out_velocity, vu0_v4 *muzzle, struct Moby *target_moby, s
     extern f32 vec_length(vu0_v4 *);
     extern f32 quad_ease_out(f32);
     extern void vec_rotate_by_matrix(void *, void *, void *);
-    extern f32 *moby_damage_record(void *);
+    extern struct DamageRecord *moby_damage_record(void *);
     vu0_v4 horizontal, temp, up_dir, aim_point, to_aim, vertical_velocity;
     vu0_v4 muzzle_height, target_height, gravity_drop, height_error;
     vu0_v4 aim_matrix[4];
@@ -1804,7 +1802,7 @@ void disc_blade_update(struct Moby *moby) {
     extern void moby_anim_blend(void *, s32, s32, s32);
     extern s32 ammo_use(s32, s32);
     extern void hero_fire_anim(s32);
-    extern f32 *moby_damage_record(void *);
+    extern struct DamageRecord *moby_damage_record(void *);
     extern void vec_rotate_axis(void *, void *, void *, f32);
     extern s32 moby_play_sound(s32, s32, void *);
     extern struct Moby *blade_disc_spawn(void *, void *, void *, s32, void *, s32, s32, f32);
@@ -1814,7 +1812,7 @@ void disc_blade_update(struct Moby *moby) {
     u8 *camera;
     s32 level, single_barrel, buttons;
     f32 range, distance_fraction, angle;
-    f32 *record;
+    struct DamageRecord *record;
     u8 target_state;
 
     if (moby->state == 0) {
@@ -1893,7 +1891,7 @@ void disc_blade_update(struct Moby *moby) {
     hero_fire_anim(-1);
         if (target) {
         record = moby_damage_record(target);
-        if (((target_state = target->state) != 0xFE && target_state != 0xFD) || (record && *record >= 0.0f) || target->in_view != 0 || hero_0036FF90.gun_points_up == 0) {
+        if (((target_state = target->state) != 0xFE && target_state != 0xFD) || (record && record->health >= 0.0f) || target->in_view != 0 || hero_0036FF90.gun_points_up == 0) {
             vec_sub_ab(&shot_dir, &target->position, &muzzle_pos);
         }
     }
@@ -2074,7 +2072,7 @@ void blade_disc_update(struct Moby *disc) {
     extern void mat4_from_mat3(void *, void *);
     extern void matrix_to_angles(void *, void *);
     extern void update_moby_transform_history(void *, s32);
-    extern u8 *moby_damage_record(void *);
+    extern struct DamageRecord *moby_damage_record(void *);
     extern s32 sound_slot_active_for_moby(u8 *, s32);
     extern s32 moby_play_sound(s32, s32, void *);
     extern void projectile_curve_update(s32, void *, s32);
@@ -2097,7 +2095,7 @@ void blade_disc_update(struct Moby *disc) {
     extern void disc_blade_sprites_draw_00370A48(void);
     extern void disc_blade_ribbon_draw_00370A48(void);
     extern void clear_moby_transform_history(void *);
-    extern void explosion_spawn(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
+    extern struct Moby *explosion_spawn(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                                   s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
                                   s32, s32, s32, s32, s32);
     extern void target_claims_release(s32);
@@ -2112,7 +2110,7 @@ void blade_disc_update(struct Moby *disc) {
     vu0_v4 point;
     vu0_v4 work_vec;
     DiscFlightVars *vars = *(DiscFlightVars **)&disc->pvar;
-    u8 *r;
+    struct DamageRecord *r;
     struct SoundSlot *sound_slot;
     s32 n;
     s32 count;
@@ -2154,11 +2152,11 @@ void blade_disc_update(struct Moby *disc) {
         matrix_to_angles(&L.b, &disc->rotation);
         update_moby_transform_history(vars->trail, 0);
         if (vars->target != 0) {
-            u8 *info = moby_damage_record(vars->target);
+            struct DamageRecord *info = moby_damage_record(vars->target);
             struct BladeDiscTgt *tgt = vars->target;
             if (tgt == 0 || tgt->unk_20 == 0xFE || tgt->unk_20 == 0xFD) {
                 vars->target = 0;
-            } else if ((u8 *)tgt->unk_24 == 0 || ((u8 *)tgt->unk_24)[0x46] != 5 ||
+            } else if ((u8 *)tgt->unk_24 == 0 || ((struct MobyClass *)tgt->unk_24)->kind != 5 ||
                 ((u64)tgt->unk_30 & ((unsigned long)0x8010 << 29)) != ((unsigned long)0x8000 << 29)) {
                 vars->target = 0;
             } else if (info == 0 || *(f32 *)info <= 0.0f) {
@@ -2227,7 +2225,7 @@ void blade_disc_update(struct Moby *disc) {
                     n = ball_damage(&disc->position, 1, 10.0f, (u8 *)hero_00370A48.body_moby, 0);
                     for (i = 0; i < n; i++) {
                         struct Moby *t = ball_touched_mobys[i];
-                        u8 *r = moby_damage_record(t);
+                        struct DamageRecord *r = moby_damage_record(t);
                         if (t != (u8 *)hero_00370A48.body_moby && t != 0 && t->state != 0xFE && t->state != 0xFD &&
                             (u8 *)t->pclass != 0 && t->pclass->kind == 5 &&
                             (t->mode_flags & 0x1000) && r != 0 && 0.0f < *(f32 *)r &&
@@ -2247,9 +2245,9 @@ void blade_disc_update(struct Moby *disc) {
                     } else {
                         r = moby_damage_record((u8 *)h->moby);
                         if (r != 0) {
-                            if (r[9] == 0) {
+                            if (r->unk_09 == 0) {
                                 moby_play_sound(3, 0, disc);
-                            } else if (r[9] == 1) {
+                            } else if (r->unk_09 == 1) {
                                 moby_play_sound(2, 0, disc);
                             }
                         } else {
@@ -2278,7 +2276,7 @@ void blade_disc_update(struct Moby *disc) {
                     count = ball_damage(&disc->position, 1, 10.0f, (u8 *)hero_00370A48.body_moby, 0);
                     for (j = 0; j < count; j++) {
                         struct Moby *t = ball_touched_mobys[j];
-                        u8 *r = moby_damage_record(t);
+                        struct DamageRecord *r = moby_damage_record(t);
                         if (t != (u8 *)hero_00370A48.body_moby && t != 0 && t->state != 0xFE && t->state != 0xFD &&
                             (u8 *)t->pclass != 0 && t->pclass->kind == 5 &&
                             (t->mode_flags & 0x1000) &&
@@ -2448,11 +2446,11 @@ void disc_blade_glance_sparks(struct Moby *disc, vu0_v4 *hit_pos)
     extern f32 rand_range(f32, f32);
     extern void vec_set_length(void *, void *, f32);
     extern s32 rand_int(s32, s32);
-    extern void particle_spawn_glare(void *, void *, s32, f32);
+    extern struct Particle *particle_spawn_glare(void *, void *, s32, f32);
     extern void rand_direction(void *, f32, f32);
-    extern void particle_spawn_moving_ray(void *, void *, s32, u32, u32, s32, s32, f32, f32, f32, f32);
-    extern u8 *particle_spawn_sparkle(void *, s32, f32, f32, s32, s32, s32, void *, f32, s32);
-    extern void particle_spawn_burst(void *, s32, f32, f32, s32, s32, s32, void *, s32, s32, s32, s32);
+    extern struct Particle *particle_spawn_moving_ray(void *, void *, s32, u32, u32, s32, s32, f32, f32, f32, f32);
+    extern struct Particle *particle_spawn_sparkle(void *, s32, f32, f32, s32, s32, s32, void *, f32, s32);
+    extern struct Particle *particle_spawn_burst(void *, s32, f32, f32, s32, s32, s32, void *, s32, s32, s32, s32);
     vu0_v4 velocity, to_camera;
     s32 i, j;
 
@@ -2634,10 +2632,10 @@ void disc_blade_smoke_trail(struct Moby *disc, vu0_v4 *new_pos, vu0_v4 *old_pos)
     extern void vec_scale(void *, void *, f32);
     extern s32 rand_int(s32, s32);
     extern u8 random_next(void);
-    extern u8 *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+    extern struct Particle *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
     extern s32 rand_below(s32);
     extern void vec_jitter(void *, f32);
-    extern struct DiscBladeSmokeParticle *particle_spawn_fire_puff(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
+    extern struct Particle *particle_spawn_fire_puff(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
     s32 roll;
     s32 color_a=0x407FFF, color_b=0x4040FF;
     vu0_v4 end=*new_pos;
@@ -2690,7 +2688,8 @@ void disc_blade_smoke_trail(struct Moby *disc, vu0_v4 *new_pos, vu0_v4 *old_pos)
 
 /* localdecomp:start func_L01_003727B8 */
 typedef struct {
-    u8 pad_0[0x20];
+    /* 0x00 */ u8 unk_00[0x10];
+    /* 0x10 */ u8 unk_10[0x10];
     s32 timer;                 /* 0x20: frames to the next phase */
     s32 has_landing;           /* 0x24 */
     s32 unk_28;                   /* 0x28: 1 once the glove is ready */
@@ -2714,7 +2713,7 @@ extern s32 throw_landing_find(f32 h, void *a, void *b, void *c, void *d, void *e
 extern f32 fast_atan2(f32, f32);
 extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
-extern u8 *particle_spawn_sprite(void *a, void *b, s32 life, s32 colour, s32 c, s32 d, s32 e, f32 g, f32 h, f32 i, s32 f);
+extern struct Particle *particle_spawn_sprite(void *a, void *b, s32 life, s32 colour, s32 c, s32 d, s32 e, f32 g, f32 h, f32 i, s32 f);
 extern void holo_glove_marker_draw(struct Moby *moby);
 extern void draw_callback_add_003727B8(void *, u8 *);
 
@@ -2798,7 +2797,7 @@ void holo_glove_update(struct Moby *glove)
         return;
     if (holo_shield_slots_full())
         return;
-    vars->has_landing = throw_landing_find(0.004399999976158142f, &points[0], throw_velocity, vars, (u8 *)vars + 0x10, 0, 0, 0);
+    vars->has_landing = throw_landing_find(0.004399999976158142f, &points[0], throw_velocity, vars, vars->unk_10, 0, 0, 0);
     moby_point_position((s32)glove, 1, &points[8]);
     for (i = 3; i >= 0; i--) {
         bearing = fast_atan2(hero.pos.x - game_camera[0x50], hero.pos.y - game_camera[0x51]);
@@ -2875,13 +2874,13 @@ typedef struct {
 } ShockBlasterUpdateDamageRecord;
 
 struct HoloPulseMoby;
-void holo_pulse_draw(struct HoloPulseMoby *);
+void holo_pulse_draw(struct Moby *);
 /* Update for the Ultrashield's pulse. Its head speeds up every frame and stops at the first
    thing it meets; from frame 15 the tail catches up, the damage fades from frame 32, and at
    frame 38 it is removed. */
 void holo_pulse_update(struct Moby *pulse) {
     extern f32 rand_angle(void);
-    extern u8 *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+    extern struct Particle *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
     extern void vec_set_length(void *, void *, f32);
     extern f32 vec_distance_xy(void *, void *);
     extern void damage_info_fill(void *, void *, s32, f32, void *);
@@ -3004,10 +3003,10 @@ extern struct Moby *moby_spawn(s32 class_id, s32 flags);
  * Spawns the Ultrashield's pulse (class 0x1869) from shield, for damage, leaving from start toward
  * target.
  */
-HoloPulseMoby *holo_pulse_spawn(HoloPulseMoby *shield, vu0_v4 *from, vu0_v4 *to, f32 damage) {
+HoloPulseMoby *holo_pulse_spawn(struct Moby *shield, vu0_v4 *from, vu0_v4 *to, f32 damage) {
     vu0_v4 start = *from;
     vu0_v4 target = *to;
-    HoloPulseMoby *pulse = moby_spawn(0x1869, 0x80);
+    struct Moby *pulse = moby_spawn(0x1869, 0x80);
 
     if (pulse != 0) {
         HoloPulseVars *vars;
@@ -3016,8 +3015,8 @@ HoloPulseMoby *holo_pulse_spawn(HoloPulseMoby *shield, vu0_v4 *from, vu0_v4 *to,
         pulse->draw_dist = 0xFF;
         pulse->in_view = 1;
         pulse->state = 0;
-        pulse->owner = shield;
-        vars = pulse->vars;
+        pulse->parent = shield;
+        vars = pulse->pvar;
         pulse->light = shield->light;
         pulse->position = vars->start;
         vars->start = start;
@@ -3032,9 +3031,9 @@ HoloPulseMoby *holo_pulse_spawn(HoloPulseMoby *shield, vu0_v4 *from, vu0_v4 *to,
 
 /* localdecomp:start func_L01_00373410 */
 /* Draw callback for the Ultrashield's pulse: draws its beam from a copy of the tail position. */
-void holo_pulse_draw(HoloPulseMoby *pulse) {
+void holo_pulse_draw(struct Moby *pulse) {
     extern void holo_pulse_beam_draw(HoloPulseMoby *, vu0_v4 *);
-    vu0_v4 tail=pulse->vars->start;
+    vu0_v4 tail=((HoloPulseVars *)pulse->pvar)->start;
     holo_pulse_beam_draw(pulse,&tail);
 }
 /* localdecomp:end func_L01_00373410 */

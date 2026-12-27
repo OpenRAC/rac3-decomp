@@ -6,27 +6,6 @@
 #include "common.h"
 #include "vu0.h"
 
-typedef struct {
-    float a[4];
-    float b[4];
-} BoltCoinSpinPair;
-typedef struct {
-    float scale;
-    float unk_04;
-    float unk_08;
-    float pitch;
-    float f;
-    float speed;
-    s32 bolts;
-} BoltCoinKind;
-typedef struct {
-    /* 0x00 */ f32 scale;
-    /* 0x04 */ u8 pad4[8];
-    /* 0x0C */ f32 pitch;
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ f32 speed;
-    /* 0x18 */ s32 bolts;
-} Kind;
 extern u8 D_L01_001DFE80[] __attribute__((section(".sdata")));
 #include "vu0.h"
 #include "vu0.h"

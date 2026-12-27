@@ -11,6 +11,7 @@
 #include "structs/obani_moons_records.h"
 #include "structs/globals_gameplay.h"
 #include "structs/weapons_types.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L11_0034C8A0 */
 #include "vu0.h"
@@ -53,7 +54,7 @@ extern f32 vec_distance_squared(void *, void *);
 extern void laser_relay_shut_off(u8 *);
 extern f32 shield_charger_points_get(void);
 extern s32 moby_is_class_500_to_540(void *);
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern s32 class_sound_play(s32, s32, void *, s32);
 extern s32 coll_line(void *, void *, s32, void *, void *);
 extern f32 vec3_dot(void *, void *);
@@ -384,13 +385,13 @@ void laser_beam_trace(struct Moby *emitter, LaserBeamTraceLaserEmitterVars *emit
                 continue;
             }
         } else {
-            struct LaserBeamTraceRecord *y = moby_damage_record(coll_hit_result.moby);
+            struct DamageRecord *y = moby_damage_record(coll_hit_result.moby);
 
             if (y == 0) {
                 if ((u8 *)coll_hit_result.moby == slot->moby && frame_counter - slot->time < 50) {
                     continue;
                 }
-            } else if (y->unk_18 == emitter && y->unk_1C < 49) {
+            } else if (y->attacker == emitter && y->unk_1C < 49) {
                 continue;
             }
         }

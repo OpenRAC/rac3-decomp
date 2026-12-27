@@ -11,6 +11,7 @@
 #include "structs/florana_records.h"
 #include "structs/sound.h"
 #include "structs/gameplay_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L02_0039EF28 */
 
@@ -23,7 +24,7 @@ extern f32 rand_range(f32, f32);
 extern f32 vec_distance_xy(void *, void *);
 extern s32 rand_int(s32, s32);
 extern s32 rand_below(s32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, s32, f32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, s32, f32);
 extern void particle_spawn_spark(void *, void *, s32, f32, f32);
 extern s32 challenge_mode_active(void);
 extern void damage_info_fill_unpushed(void *, void *, s32, f32);
@@ -48,7 +49,7 @@ void florana_vent_update(struct Moby *self) {
     vu0_v4 velocity;
     vu0_v4 w;
     FloranaVentDamage damage;
-    u8 *particle;
+    struct Particle *particle;
     f32 size;
     int i, j;
     s32 is_far;
@@ -74,8 +75,8 @@ void florana_vent_update(struct Moby *self) {
                 j = rand_below(4);
                 particle = particle_spawn_flame(&pvars->v[j], &velocity, (rand_int(20, 30) * 5 + 2) / 6, 0x10101, 1, 0x30, 0, size, size, 0, -0.0002f);
                 if (particle != 0) {
-                    particle[2] = splash_emitter_flame_textures[0][0];
-                    particle[3] = 0x44;
+                    particle->texture = splash_emitter_flame_textures[0][0];
+                    particle->blend = 0x44;
                 }
             }
             break;
@@ -100,8 +101,8 @@ void florana_vent_update(struct Moby *self) {
                 j = rand_below(4);
                 particle = particle_spawn_flame(&pvars->v[j], &velocity, (rand_int(20, 30) * 5 + 2) / 6, 0x10101, 1, 0x30, 0, size, size, 0, -0.0002f);
                 if (particle != 0) {
-                    particle[2] = splash_emitter_flame_textures[0][0];
-                    particle[3] = 0x44;
+                    particle->texture = splash_emitter_flame_textures[0][0];
+                    particle->blend = 0x44;
                 }
             }
             break;
@@ -178,8 +179,8 @@ void florana_vent_update(struct Moby *self) {
                 j = rand_below(4);
                 particle = particle_spawn_flame(&pvars->v[j], &velocity, (rand_int(20, 30) * 5 + 2) / 6, 0x10101, 1, 0x30, 0, size, size, 0, -0.0002f);
                 if (particle != 0) {
-                    particle[2] = splash_emitter_flame_textures[0][0];
-                    particle[3] = 0x44;
+                    particle->texture = splash_emitter_flame_textures[0][0];
+                    particle->blend = 0x44;
                 }
             }
             break;
@@ -218,7 +219,7 @@ void florana_vent_init(void *moby_arg) {
     pvars = moby->pvar;
     *(vu0_q *)&axis = 0;
     for (i = 0; i < 4; i++) {
-        nozzle = (vu0_v4 *)((u8 *)pvars + 0x10) + i;
+        nozzle = (vu0_v4 *)(pvars->unk_10) + i;
         nozzle->y = 0.0f;
         nozzle->w = 0.0f;
         nozzle->x = 1.0f;

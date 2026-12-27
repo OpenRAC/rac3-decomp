@@ -722,7 +722,7 @@ extern void gadgebot_init(u8 *);
 extern f32 vec_distance_squared(void *, void *);
 extern void moby_ground_probe(u8 *);
 extern void gadgebot_list_add(u8 *);
-extern s32 damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern void explosion_l04_spawn(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32);
 extern void crate_debris_spawn(void *, s32, void *, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32);
 extern void moby_sounds_stop(void *, s32);
@@ -733,7 +733,7 @@ extern void gadgebot_apply_command(struct Moby *);
 void gadgebot_status_update(void *moby_arg) {
     struct Moby *moby = (u8 *)moby_arg;
     struct GadgebotStatusVars *pvars = moby->pvar;
-    struct Moby *hit;
+    struct MobyHit *hit;
     s32 frames_since_last;
 
     if (moby->state == 0) {
@@ -755,7 +755,7 @@ void gadgebot_status_update(void *moby_arg) {
     if (moby->state >= 2 && moby->behavior != 4 && moby->state != 1) {
         gadgebot_list_add(moby);
     }
-    hit = (struct Moby *)damage_queue_get(moby, 1, 0);
+    hit = damage_queue_get(moby, 1, 0);
     if (hit == 0 && !(moby->position.z <= pvars->unk_3BC)) {
         goto after;
     }
@@ -764,7 +764,7 @@ void gadgebot_status_update(void *moby_arg) {
     }
     if (!(moby->position.z <= pvars->unk_3BC)) {
         struct Moby *other;
-        if (hit == 0 || (other = *(u8 **)&hit->state) == 0 || other->oclass != 0x1A8E) {
+        if (hit == 0 || (other = hit->attacker) == 0 || other->oclass != 0x1A8E) {
             frames_since_last = abs_asm(gadgebot_last_destroy_frame - frame_counter_00332948);
             if (!(gadgebot_destroy_interval < frames_since_last)) {
                 moby->hit = 0xFF;
@@ -857,7 +857,7 @@ void gadgebot_apply_command(struct Moby *moby) {
         if (command != 1) {
             return;
         }
-        dist_sq = dist2_xy(&hero.pos, (u8 *)moby + 0x10);
+        dist_sq = dist2_xy(&hero.pos, &moby->position);
         if (dist_sq < 144.0f) {
             from = moby->position;
             to = *(vu0_v4 *)&hero.pos;
@@ -1177,7 +1177,7 @@ void gadgebot_walk(void *moby_arg) {
     f32 heading;
 
     target = *(vu0_q *)&pvars->unk_3C0;
-    waypoint_steer(moby, *(s32 *)&pvars->unk_3AC, (vu0_v4 *)&target, (vu0_v4 *)((u8 *)pvars + 0x3D0), (s32 *)(&pvars->unk_35C[76]), *(s32 *)&pvars->unk_358, 0);
+    waypoint_steer(moby, *(s32 *)&pvars->unk_3AC, (vu0_v4 *)&target, (vu0_v4 *)(pvars->unk_3D0), (s32 *)(&pvars->unk_35C[76]), *(s32 *)&pvars->unk_358, 0);
     walker_step_facing_point(moby, &target);
     if (pvars->bumped == 0) {
         return;

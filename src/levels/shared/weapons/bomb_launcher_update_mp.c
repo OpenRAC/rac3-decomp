@@ -11,13 +11,14 @@
 #include "structs/globals_network.h"
 #include "structs/globals_weapons.h"
 #include "structs/weapons_types.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L39_0054A250 */
 
 
 extern void moby_point_position(void *, s32, void *);
 extern void moby_anim_blend_flags(void *, s32, s32, s32, s32);
-extern f32 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern s32 hero_team_mobys_mp(void *);
 extern void *gun_aim_target_mp(f32 *, f32 *, f32, f32, f32, s32 *, void **, s32, f32, f32, void **, s32, s32 *, s16, s16, s16);
 extern void throw_velocity_solve_mp(f32, f32, f32, f32, void *, void *, void *, void *, s32);
@@ -115,8 +116,8 @@ void bomb_launcher_update_mp(struct Moby *launcher) {
     if (ratchet != 0) {
         struct Moby *p = ratchet->speed;
         if (p != 0 && p->state != 254 && p->state != 253) {
-            f32 *q = moby_damage_record(p);
-            if (q != 0 && 0.0f < *q) {
+            struct DamageRecord *q = moby_damage_record(p);
+            if (q != 0 && 0.0f < q->health) {
                 pvars->speed = ratchet->speed;
             }
         }

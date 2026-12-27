@@ -129,7 +129,7 @@ extern s32 moby_play_sound(s32, s32, struct Moby *);
 extern void soldier_voice_line(u8 *obj, s32 mode);
 extern void moby_set_triggered(void *, s32);
 extern void moby_group_set_triggered(s32, s32);
-extern s32 soldier_break_parts_by_health(u8 *self, f32 a, f32 b, f32 c);
+extern s32 soldier_break_parts_by_health(struct Moby *self, f32 a, f32 b, f32 c);
 extern s32 soldier_wreck(struct Moby *obj);
 extern void moby_remove(void *);
 extern void moby_killed(struct Moby *, s32, s32);
@@ -471,7 +471,7 @@ void soldier_break_off_part(struct Moby *obj, s32 part) {
         velocity[2] = rand_range(5.0f, 8.0f) * 0.020000001f;
         piece = debris_moby_spawn(obj, 1, obj->oclass, part, &obj->position, &obj->rotation, velocity, 0xFF, 90.0f, 15.0f, 0xB4, 0, 0x80);
         if (piece != 0)
-            *(void (**)(void))(piece + 0x64) = drop_piece_update;
+            ((struct Moby *) piece)->update = drop_piece_update;
     }
 }
 /* localdecomp:end func_L19_003B2968 */
@@ -555,13 +555,13 @@ extern void soldier_throw_off_random_part(struct Moby *, s32);
 
 /* Breaks off one random part for each of six health thresholds, spaced 13.3% of full health
    apart, that the drop from old to new health crosses. Returns 0 in animation state 5, else 1. */
-s32 soldier_break_parts_by_health(u8 *moby, f32 old_health, f32 new_health, f32 max_health)
+s32 soldier_break_parts_by_health(struct Moby *moby, f32 old_health, f32 new_health, f32 max_health)
 {
     s32 i;
     f32 step;
     f32 threshold;
 
-    if (moby[0x95] == 5) {
+    if (moby->behavior == 5) {
         return 0;
     }
     step = max_health * 0.13333300f;
@@ -601,7 +601,7 @@ s32 soldier_wreck(struct Moby *obj) {
     pvars->damage.health = (f32)pvars->damage.max_health * 0.1f;
     moby_set_state(obj, 0x1E, 5);
     pvars->unk_A8 |= 1;
-    obj->unk_BF = 15;
+    obj->shadow_hide = 15;
     pvars->unk_70 = 1.5f;
     return 1;
 }

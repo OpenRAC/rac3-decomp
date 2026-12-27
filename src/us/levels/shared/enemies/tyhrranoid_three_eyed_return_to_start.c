@@ -3,6 +3,7 @@
 #include "names/us/levels/shared.h"
 #include "pvars/shared_enemies.h"
 #include "structs/shared_gameplay_records.h"
+#include "structs/moby.h"
 
 /*
  * NTSC-U version of `tyhrranoid_three_eyed_return_to_start` in
@@ -24,11 +25,11 @@ extern void nav_goal_set_point(void *, void *, void *);
 
 /* Moves a walker moby toward its target point (state block +0x490): sets walker params, steers and
  * steps, and when within 0.5 of the target sets state 8 and returns 1, else 0. */
-s32 tyhrranoid_three_eyed_return_to_start_us(struct OrderActor *a0) {
-    struct TyhrranoidThreeEyedVars *pv = a0->unk_68;
+s32 tyhrranoid_three_eyed_return_to_start_us(struct Moby *a0) {
+    struct TyhrranoidThreeEyedVars *pv = a0->pvar;
     vu0_v4 p;
     if (moby_state_entered(a0) != 0) {
-        if (a0->unk_43 != 2) {
+        if (a0->cur_seq != 2) {
             moby_anim_blend_us(a0, 2, 0, 10);
         }
         walker_set_params(a0, 0.00166666671f, 0.0333333351f, 0.00698131742f, 0.209439531f);

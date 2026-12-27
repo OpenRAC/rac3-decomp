@@ -3,6 +3,7 @@
 #include "names/variants/frontbin/moby/moby_anim_cut.h"
 #include "vu0.h"
 #include "structs/moby_types.h"
+#include "structs/moby.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern f32 cosine_ease(f32, f32, f32);
@@ -12,44 +13,26 @@ LINKER_REMNANT("asm/remnants", func_003C3920);
 
 /* localdecomp:start func_003C3938 */
 extern void vec_scale(f32 *, void *, f32);
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x24];
-    /* 0x24 */ MobyAnimClass *moby_class;
-    /* 0x28 */ u8 unk_28[0x18];
-    /* 0x40 */ u8 prev_frame;
-    /* 0x41 */ u8 next_frame;
-    /* 0x42 */ u8 prev_sequence;
-    /* 0x43 */ u8 next_sequence;
-    /* 0x44 */ s32 anim_time;
-    /* 0x48 */ f32 anim_speed;
-    /* 0x4C */ f32 unk_4C;
-    /* 0x50 */ u8 unk_50[8];
-    /* 0x58 */ f32 *unk_58;
-    /* 0x5C */ u8 p5c[4];
-    /* 0x60 */ u8 unk_60;
-    /* 0x61 */ u8 unk_61[0xB];
-    /* 0x6C */ u8 unk_6C;
-} MobyAnimCutMobyAnimState;
 extern void moby_anim_keys();
 /* Switches a moby to a keyframe of an animation sequence at once, without blending. The keyframe
    is clamped to the last one and the following keyframe wraps to 0. */
-void moby_anim_cut(MobyAnimCutMobyAnimState *moby, s32 sequence, s32 keyframe) {
+void moby_anim_cut(struct Moby *moby, s32 sequence, s32 keyframe) {
     s32 frame;
     s32 last_frame;
     frame = keyframe;
-    if (!(keyframe < moby->moby_class->e[sequence]->n)) frame = moby->moby_class->e[sequence]->n - 1;
-    moby->prev_sequence = sequence;
-    moby->prev_frame = frame;
-    moby->next_frame = frame + 1;
-    last_frame = moby->moby_class->e[sequence]->n - 1;
-    if (last_frame < moby->next_frame) moby->next_frame = last_frame;
-    moby->next_sequence = sequence;
-    moby->anim_time = 0;
-    if (!(moby->next_frame < moby->moby_class->e[sequence]->n)) moby->next_frame = 0;
+    if (!(keyframe < moby->pclass->sequences[sequence]->frame_count)) frame = moby->pclass->sequences[sequence]->frame_count - 1;
+    moby->prev_seq = sequence;
+    moby->prev_key = frame;
+    moby->cur_key = frame + 1;
+    last_frame = moby->pclass->sequences[sequence]->frame_count - 1;
+    if (last_frame < moby->cur_key) moby->cur_key = last_frame;
+    moby->cur_seq = sequence;
+    *(s32 *)&*(s32 *)&moby->anim_time = 0;
+    if (!(moby->cur_key < moby->pclass->sequences[sequence]->frame_count)) moby->cur_key = 0;
     moby_anim_keys(moby);
-    moby->unk_4C = *moby->unk_58;
-    moby->unk_60 &= 0xFD;
-    moby->unk_6C = moby->moby_class->e[sequence]->unk_11;
+    moby->anim_step = *(f32 *)moby->prev_keyframe;
+    moby->anim_flags &= 0xFD;
+    moby->loop_sound = moby->pclass->sequences[sequence]->sound;
 }
 /* localdecomp:end func_003C3938 */
 
@@ -61,36 +44,36 @@ extern void capture_moby_blend_pose();
 /* Blends a moby from its current pose to a keyframe of a sequence over the given number of ticks
    and resets its animation speed to 1. With no ticks it switches at once. If a blend is already
    under way, the current pose is captured first and blended from. */
-void moby_anim_blend(MobyBlendState *moby, s32 sequence, s32 keyframe, s32 ticks) {
+void moby_anim_blend(struct Moby *moby, s32 sequence, s32 keyframe, s32 ticks) {
     s32 pose_slot;
-    if (keyframe >= moby->unk_24->e[sequence]->n) keyframe = moby->unk_24->e[sequence]->n - 1;
+    if (keyframe >= moby->pclass->sequences[sequence]->frame_count) keyframe = moby->pclass->sequences[sequence]->frame_count - 1;
     if (ticks <= 0) {
-        moby_anim_cut((MobyAnimCutMobyAnimState *)moby, sequence, keyframe);
+        moby_anim_cut(moby, sequence, keyframe);
         return;
     }
-    if (moby->unk_42 == moby->sequence) {
-        if (moby->unk_60 & 2) moby->unk_44 = 0.0f;
+    if (moby->prev_seq == moby->cur_seq) {
+        if (moby->anim_flags & 2) moby->anim_time = 0.0f;
     }
     /* Starting a little way in: play the trigger sounds that lie before this keyframe. */
     if (keyframe >= 1 && keyframe <= 11) moby_play_triggers_until(moby, sequence, keyframe);
-    if (moby->unk_44 > 0.025f || moby->unk_50 != 0 || moby->unk_54 != 0) {
+    if (moby->anim_time > 0.025f || moby->anim_layer != 0 || moby->first_joint_layer != 0) {
         pose_slot = anim_pose_slot_claim(moby);
         if (pose_slot >= 0) {
             capture_moby_blend_pose(moby, pose_slot | 0x300);
-            anim_pose_slot_data[pose_slot] = moby->unk_80;
-            if (moby->unk_42 != 0xFF) moby->unk_A9 = moby->unk_42;
-            moby->unk_42 = 0xFF;
-            moby->pose_slot = pose_slot;
+            anim_pose_slot_data[pose_slot] = *(vu0_q *)&moby->bsphere_class;
+            if (moby->prev_seq != 0xFF) moby->prev_seq2 = moby->prev_seq;
+            moby->prev_seq = 0xFF;
+            moby->prev_key = pose_slot;
         }
     }
-    moby->keyframe = keyframe;
-    moby->sequence = sequence;
+    moby->cur_key = keyframe;
+    moby->cur_seq = sequence;
     moby_anim_keys(moby);
-    moby->unk_48 = 1.0f;
-    moby->unk_44 = 0.0f;
-    moby->unk_4C = 1.0f / (f32)ticks;
-    moby->unk_60 &= 0xFD;
-    moby->unk_6C = moby->unk_24->e[sequence]->unk_11;
+    moby->anim_speed = 1.0f;
+    moby->anim_time = 0.0f;
+    moby->anim_step = 1.0f / (f32)ticks;
+    moby->anim_flags &= 0xFD;
+    moby->loop_sound = moby->pclass->sequences[sequence]->sound;
 }
 /* localdecomp:end func_003C3A10 */
 TEXT_PADDING(4);

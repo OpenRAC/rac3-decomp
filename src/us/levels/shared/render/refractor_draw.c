@@ -5,6 +5,7 @@
 #include "vu0.h"
 #include "structs/globals_render.h"
 #include "structs/render_types.h"
+#include "structs/moby.h"
 
 
 extern vu0_q refractor_sphere_center_us[1] __attribute__((section(".sdata")));
@@ -28,7 +29,7 @@ extern vu0_v4 D_L01_001E2AC0_00367D38;
 /* Draw callback of the gadget: the pulsing sphere, a second inner shape while unfolded, the glows
    at the end of the outgoing beam, the incoming beams, a screen flash and a flare quad at the
    muzzle while a countdown runs. */
-void refractor_draw_us(u8 *obj) {
+void refractor_draw_us(struct Moby *obj) {
     extern void gravity_up(void *, void *);
     extern f32 fast_fmod(f32, f32);
     extern f32 fast_sin_us(f32);
@@ -82,7 +83,7 @@ void refractor_draw_us(u8 *obj) {
     vec_scale_us(&pts[1], &pts[1], D_L01_001E1CA8_00367D38);
     vec_scale_us(&pts[2], &pts[2], D_L01_001E1CA8_00367D38);
     fx_ring_fan_us(&pts[0], 0x30, phase, color, n, 1);
-    if (obj[0x20] != 4) {
+    if (obj->state != 4) {
         c0 = 0xB43264;
         c1 = 0x801028;
         if (refractor_blend_us > 0.0f) {

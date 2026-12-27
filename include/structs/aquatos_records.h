@@ -9,26 +9,6 @@
 
 struct Moby;
 
-/* Used by aquatos_path_lift_update_us. */
-struct AquatosPathLiftRecord {
-    /* 0x00 */ u8 unk_00[0x88];
-    /* 0x88 */ void *unk_88;
-    /* 0x8C */ u8 unk_8C[0x24];
-    /* 0xB0 */ f32 unk_B0;
-    /* 0xB4 */ u8 unk_B4[0xc];
-    /* 0xC0 */ s16 unk_C0;
-};
-
-/* Used by aquatos_path_lift_update_us. */
-struct AquatosPathLiftRecord2 {
-    /* 0x00 */ u8 unk_00[0x88];
-    /* 0x88 */ void *unk_88;
-    /* 0x8C */ u8 unk_8C[0x24];
-    /* 0xB0 */ f32 unk_B0;
-    /* 0xB4 */ u8 unk_B4[0xc];
-    /* 0xC0 */ s16 unk_C0;
-};
-
 /* Used by aquatos_pod_update. */
 struct AquatosPodRecord {
     /* 0x00 */ u8 unk_00[0x88];
@@ -171,15 +151,6 @@ struct RestoreFlagsRecord {
     /* 0x98 */ s32 collision;
 };
 
-/* Used by splitter_medium_upkeep. */
-struct SplitterMediumUpkeepHit {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 unk_10;
-    /* 0x20 */ struct Moby *moby;
-    /* 0x24 */ u8 unk_24[8];
-    /* 0x2C */ f32 unk_2C;
-};
-
 /* Used by aquatos_scripted_actor_update. */
 struct AquatosScriptedActorVars2 {
     /* 0x000 */ u8 unk_00[0xc4];
@@ -225,6 +196,7 @@ struct AquatosScriptedActorVars2 {
     /* 0x5E0 */ s32 unk_5E0;
     /* 0x5E4 */ s32 unk_5E4;
     /* 0x5E8 */ s32 unk_5E8;
+    /* 0x5EC */ u8 unk_5EC[0x10];
 };
 
 /* Used by battledrone_shot_update, bolt_projectile_update and 20 more. */
@@ -322,14 +294,6 @@ struct RestoreFlagsRecord5 {
     /* 0x44 */ u16 unk_44;
 };
 
-/* Used by splitter_small_upkeep. */
-struct SplitterSmallUpkeepHit {
-    /* 0x00 */ u8 unk_00[0x20];
-    /* 0x20 */ void *moby;
-    /* 0x24 */ u8 unk_24[0x8];
-    /* 0x2C */ f32 unk_2C;
-};
-
 /* Used by billboard_l01_draw, boss_explosion_draw and 4 more. */
 struct FxL08BillboardQuad {
     /* 0x00 */ u8 unk_00[0x40];
@@ -374,6 +338,12 @@ struct HeroUpdateStateAquatosSideVec {
     /* 0x08 */ u8 unk_08;
     /* 0x09 */ u8 unk_09;
     /* 0x0A */ u16 unk_0A;
+};
+
+/* Used by aquatos_scripted_actor_update: the pvars of its controller's parent. */
+struct AquatosSquadVars {
+    /* 0x00 */ u8 unk_00[0x60];
+    /* 0x60 */ s32 moby_index;         /* the moby it waits for, -1 for none */
 };
 
 #endif

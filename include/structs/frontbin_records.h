@@ -192,6 +192,10 @@ struct CameraBlendOrbitRecord3 {
     /* 0x190 */ vu0_v4 centre;
     /* 0x1A0 */ u8 unk_1A0[0x102];
     /* 0x2A2 */ u8 unk_2A2;
+    /* 0x2A3 */ u8 unk_2A3[0xDD];
+    /* 0x380 */ vu0_v4 unk_380;
+    /* 0x390 */ vu0_v4 unk_390;
+    /* 0x3A0 */ vu0_v4 unk_3A0;
 };
 
 /* Used by camera_blend_pose_to_world. */
@@ -220,6 +224,9 @@ struct CameraView2 {
     /* 0x350 */ vu0_v4 quat_350;
     /* 0x360 */ vu0_v4 centre2;
     /* 0x370 */ vu0_v4 quat_370;
+    /* 0x380 */ vu0_v4 unk_380;
+    /* 0x390 */ u8 unk_390[0x10];
+    /* 0x3A0 */ vu0_v4 unk_3A0;
 };
 
 /* Used by camera_blend_step. */
@@ -407,6 +414,7 @@ struct FontDrawStringPacket {
     /* 0x08 */ u32 unk_08;
     /* 0x0C */ u32 unk_0C;
     /* 0x10 */ vu0_v4 unk_10;
+    /* 0x20 */ u8 unk_20[0x10];
 };
 
 /* Used by font_set_window_forward and text_box_init. */
@@ -440,6 +448,8 @@ struct FrontEndRunRecord {
     /* 0x58 */ s32 unk_58;
     /* 0x5C */ u8 unk_5C[4];
     /* 0x60 */ s32 unk_60;
+    /* 0x64 */ u8 unk_64[0x1FFF9C];
+    /* 0x200000 */ u8 unk_200000[0x10];
 };
 
 /* Used by front_scene_load. */
@@ -452,6 +462,7 @@ struct FrontSceneLoadRecord2 {
     /* 0x0C */ u16 unk_0C;
     /* 0x0E */ u8 unk_0E[2];
     /* 0x10 */ s32 unk_10;
+    /* 0x14 */ u8 unk_14[0x10];
 };
 
 /* Used by fx_quad_build and fx_quad_setup. */
@@ -461,22 +472,6 @@ struct FxQuadRecord4 {
     /* 0x78 */ long tex0;
     /* 0x80 */ long unk_80;
     /* 0x88 */ long unk_88;
-};
-
-/* Used by fx_screen_rect_textured. */
-struct FxScreenRectRecord2 {
-    /* 0x00 */ u8 unk_00[8];
-    /* 0x08 */ long unk_08;
-    /* 0x10 */ long color;
-    /* 0x18 */ long unk_18;
-    /* 0x20 */ long unk_20;
-    /* 0x28 */ long unk_28;
-    /* 0x30 */ long unk_30;
-    /* 0x38 */ long unk_38;
-    /* 0x40 */ long unk_40;
-    /* 0x48 */ long unk_48;
-    /* 0x50 */ long unk_50;
-    /* 0x58 */ long unk_58;
 };
 
 /* Used by fx_strip_vu1_setup. */
@@ -501,6 +496,7 @@ struct FxStripVu1Packet2 {
     /* 0xE4 */ s32 unk_E4;
     /* 0xE8 */ s32 unk_E8;
     /* 0xEC */ s32 unk_EC;
+    /* 0xF0 */ u8 unk_F0[0x10];
 };
 
 /* Used by game_reset_to_new, memcard_read_slot_summary and 3 more. */
@@ -587,6 +583,12 @@ struct SpriteWidgetRecord2 {
     /* 0x24 */ u8 unk_24[4];
     /* 0x28 */ s32 sprite;
     /* 0x2C */ s8 unk_2C;
+};
+
+/* One entry of an image table: where the picture is, from the start of the table's data, and its size. */
+struct ImageTableEntry2 {
+    /* 0x00 */ s32 offset;
+    /* 0x04 */ s32 size;
 };
 
 /* Used by image_loader_request. */
@@ -756,6 +758,7 @@ struct LoadCutsceneChunkRecord4 {
     /* 0x0C */ u16 unk_0C;
     /* 0x0E */ u8 unk_0E[2];
     /* 0x10 */ s32 unk_10;
+    /* 0x14 */ u8 unk_14[0x10];
 };
 
 /* Used by matrix_to_angles and moby_record_motion. */
@@ -860,6 +863,7 @@ struct MobyUploadPalettesSkipTag {
     /* 0x04 */ u32 unk_04;
     /* 0x08 */ u32 unk_08;
     /* 0x0C */ u32 unk_0C;
+    /* 0x10 */ u8 unk_10[0x10];
 };
 
 /* Used by moby_upload_palettes. */
@@ -868,6 +872,7 @@ struct MobyUploadPalettesTag {
     /* 0x04 */ u32 unk_04;
     /* 0x08 */ u8 unk_08[4];
     /* 0x0C */ u32 unk_0C;
+    /* 0x10 */ u8 unk_10[0x10];
 };
 
 /* Used by options_reload_language. */
@@ -889,6 +894,7 @@ struct ParticleTexturesHeader2 {
     /* 0x04 */ u8 unk_04[4];
     /* 0x08 */ s32 data_offset;
     /* 0x0C */ s32 data_size;
+    /* 0x10 */ u8 unk_10[0x10];
 };
 
 /* Used by scene_apply_camera_key. */

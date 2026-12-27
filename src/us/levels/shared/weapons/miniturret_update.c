@@ -43,7 +43,7 @@ void miniturret_update_us(struct Moby *self) {
 
     moby_point_position_us((s32)self, 0, a);
     lob_velocity(b, a, 0, 0, 1.5f, 11.0f, 0.25f, 0.0030555557f);
-    st->unk_24 = throw_landing_find_us(0.0030555557f, a, b, st, st->unk_10, self, 0, (s32)((u8 *)st + 0x2C));
+    st->unk_24 = throw_landing_find_us(0.0030555557f, a, b, st, st->unk_10, self, 0, (s32)(st->unk_2C));
     ready = 1;
     if (hero_us.state == 29) {
         if (!timer_tick_us(&hero_us.aim_fire_delay)) ready = 0;

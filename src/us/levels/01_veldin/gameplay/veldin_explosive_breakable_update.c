@@ -5,6 +5,7 @@
 #include "vu0.h"
 #include "structs/globals_camera.h"
 #include "structs/gameplay_types.h"
+#include "structs/moby.h"
 
 /*
  * NTSC-U version of `veldin_explosive_breakable_update`. Constants changed from PAL to NTSC-U:
@@ -16,12 +17,6 @@ typedef struct {
     /* 0x64 */ void *unk_64;
     /* 0x68 */ VeldinExplosiveBreakableUpdateView *unk_68;
 } S_83C0_R;
-typedef struct {
-    u8 pad_00[0x10];
-    vu0_v4 unk_10;
-    u8 pad_20[0x5c];
-    u16 unk_7C;
-} S_83C0_O;
 extern struct CameraTransform camera_transform_us;
 extern s32 damage_queue_get(void *, s32, s32);
 extern void moby_play_sound_us(s32, s32, void *);
@@ -59,7 +54,7 @@ typedef struct {
 /* Fires a projectile moby (class 0x1A53) with a random speed, plus a debris burst and a spark
  * effect at the moby, then clears the moby's flag bit 1 and calls the moby end function; only when
  * the lookup of the target object succeeds. */
-void veldin_explosive_breakable_update_us(S_83C0_O *a0) {
+void veldin_explosive_breakable_update_us(struct Moby *a0) {
     f32 vec[4];
     S_8190_X x;
     vu0_v4 vec2;
@@ -74,9 +69,9 @@ void veldin_explosive_breakable_update_us(S_83C0_O *a0) {
         camera_transform_us.timer_2C = 0;
         vec_set_length_us(vec, o + 0x10, veldin_explosive_piece_launch_speed_us * 0.0166666675f);
         s = rand_range_us(8.0f, 12.0f);
-        r = debris_moby_spawn_us(a0, 2, 0x1A53, 0, (u8 *)a0 + 0x10, (u8 *)a0 + 0xF0, vec, 0xFF, s, veldin_explosive_piece_gravity_us, func_00382498(0x78, 0xB4), 0, 0x80);
+        r = debris_moby_spawn_us(a0, 2, 0x1A53, 0, &a0->position, &a0->rotation, vec, 0xFF, s, veldin_explosive_piece_gravity_us, func_00382498(0x78, 0xB4), 0, 0x80);
         r->unk_64 = burst_l01_effect_update;
-        a0->unk_7C &= ~1;
+        a0->bangles &= ~1;
         r->unk_68->unk_5F = 8;
         s = rand_range_us(10.0f, 20.0f);
         crate_debris_spawn_us(a0, 0x1FE, &D_L01_001D66B0_003B6990, 0xFF, 0xB4, 0, 0, 0x23, 0, 3, veldin_explosive_debris_speed_us * 0.6f, veldin_explosive_debris_speed_us, veldin_explosive_debris_rise_us * 0.5f, veldin_explosive_debris_rise_us, s, -1.0f, 1.0f, 1.0f);
@@ -84,8 +79,8 @@ void veldin_explosive_breakable_update_us(S_83C0_O *a0) {
         x.a = a0;
         x.d = 2.0f;
         x.e = 0;
-        vec_set_length_us(&vec2.x, (u8 *)a0 + 0xE0, 0.5f);
-        vec2 = a0->unk_10;
+        vec_set_length_us(&vec2.x, &a0->matrix[2], 0.5f);
+        vec2 = a0->position;
         x.b = 0x8000000;
         vec2.z += veldin_explosive_blast_height_us;
         ball_damage_us(&vec2.x, 0x10, 10.0f, a0, &x);

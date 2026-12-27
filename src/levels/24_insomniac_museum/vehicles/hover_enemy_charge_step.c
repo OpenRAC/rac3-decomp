@@ -4,6 +4,7 @@
 #include "names/levels/shared.h"
 #include "structs/moby.h"
 #include "structs/vehicles_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L24_0035A580 */
 #include "vu0.h"
@@ -17,7 +18,7 @@ extern void vec_jitter(void *, f32);
 extern f32 rand_range(f32, f32);
 extern s32 rand_int(s32, s32);
 extern s32 rand_below(s32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, s32, f32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, s32, f32);
 extern void quaternion_from_axis_angle(void *, void *, f32);
 extern void quat_rotate_vec(void *, void *, void *);
 extern void vec_rotate_by_matrix(void *, void *, void *);
@@ -48,7 +49,7 @@ s32 hover_enemy_charge_step(struct Moby *moby) {
     f32 size;
     s32 hit_count;
     s32 i;
-    u8 *flame;
+    struct Particle *flame;
 
     pvars = moby->pvar;
     keep_flying = 1;
@@ -69,8 +70,8 @@ s32 hover_enemy_charge_step(struct Moby *moby) {
             size = rand_range(0.3f, 1.0f) * 210000.0f;
             flame = particle_spawn_flame(&v, &w, (rand_int(0x23, 0x3C) * 5 + 2) / 6, 0x128090A0, rand_below(2) == 0 ? -1 : 1, 8, 0, size, size, 0, 0.0f);
             if (flame != 0) {
-                flame[2] = charge_flame_texture_museum[0][0];
-                flame[3] = 0x44;
+                flame->texture = charge_flame_texture_museum[0][0];
+                flame->blend = 0x44;
             }
         }
     } else {

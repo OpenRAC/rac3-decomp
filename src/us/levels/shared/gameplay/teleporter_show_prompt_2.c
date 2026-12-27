@@ -3,6 +3,7 @@
 #include "names/us/levels/level_02.h"
 #include "names/us/levels/shared.h"
 #include "structs/hero.h"
+#include "structs/particle.h"
 
 extern struct Hero hero_us;
 extern u8 particle_type_textures_florana_us[];
@@ -10,7 +11,7 @@ extern void vec_set_length_us(void *, void *, f32);
 extern f32 rand_range_signed_us(f32, f32);
 extern f32 rand_range_us(f32, f32);
 extern s32 rand_int_us(s32, s32);
-extern u8 *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 
 /* localdecomp:start func_L02_003189C0 */
 #include "vu0.h"
@@ -57,7 +58,7 @@ extern f32 fast_sin_us(f32);
         a = -(a * 2); \
         p = particle_spawn_sprite_us(&pos, &v, rand_int_us(lo, hi), teleporter_pad_spark_colors_us[1], a, 0x30, 0x30, f * 2.0f * 210000.0f, 4200.0f, -0.00083333335f, 0); \
         if (p != 0) { \
-            p[2] = *((struct ParticleTypeTextures *)particle_type_textures_florana_us)->texture; \
+            p->texture = *((struct ParticleTypeTextures *)particle_type_textures_florana_us)->texture; \
         } \
     }
 #define F28_NEWV v = m->unk_E0; vec_set_length_us(&v, &v, 0.033333335f);
@@ -76,7 +77,7 @@ void teleporter_pad_departure_effect_us(TeleporterPadDepartureMoby *m) {
     f32 b;
     s32 a;
     f32 f;
-    u8 *p;
+    struct Particle *p;
 
     s = m->s;
     if (m->unk_34 & 1) return;

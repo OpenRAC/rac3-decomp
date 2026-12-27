@@ -12,6 +12,8 @@
 #include "structs/globals_weapons.h"
 #include "structs/gameplay_types.h"
 #include "structs/weapons_types.h"
+#include "structs/particle.h"
+#include "structs/enemy.h"
 
 
 /* declared by functions of L39_0051F740.c, which this file was cut from */
@@ -189,7 +191,7 @@ extern f32 vec_length(void *);
 extern void dir_from_angles(void *, f32, f32, f32);
 extern f32 rand_range_mp(f32, f32);
 extern s32 rand_int_mp(s32, s32);
-extern void *particle_spawn_smoke_puff_mp(void *, void *, s32, s32, s32, s32, s32, s32);
+extern struct Particle *particle_spawn_smoke_puff_mp(void *, void *, s32, s32, s32, s32, s32, s32);
 extern f32 angle_add(f32, f32);
 extern f32 fast_sin(f32);
 extern f32 fast_cos(f32);
@@ -394,7 +396,7 @@ extern s32 pulse_color_step(void *,void *,s32,f32);
 extern void reticle_marker_add(s32,void *,u32,void *,s32,s32,s32,f32,f32,f32,f32,f32,f32,f32);
 extern f32 vec3_dot(void *,void *);
 extern struct Moby *hero_aim_target_mp(void *,void *,void *,f32,f32,f32,f32,f32,s32);
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern s32 hero_camera_option_active_mp(void *);
 extern u32 colour_lerp(u32,u32,f32);
 extern f32 vec_distance(void *,void *);
@@ -449,7 +451,7 @@ void mp_twin_barrel_gun_update(struct Moby *moby) {
     vu0_v4 muzzle_pos, aim;
     struct Moby *target;
     struct Moby *hit_moby;
-    struct Moby *target_data;
+    struct DamageRecord *target_data;
     struct MpHero *handle;
     s32 fire_state;
     s32 locked;
@@ -512,10 +514,10 @@ void mp_twin_barrel_gun_update(struct Moby *moby) {
     }
     if (target) {
         pvars->target_pos = *(vu0_v4 *)&target->position;
-        target_data = (struct Moby *)moby_damage_record(target);
+        target_data = moby_damage_record(target);
         cb = c.b; /* FAKEMATCH: decode destination taken before the target_data test (permuter) */
         if (target_data) {
-            vec_scale(&c.v, &target->matrix[2], target_data->position.x);
+            vec_scale(&c.v, &target->matrix[2], target_data->aim_height);
             vec_add_ab(&pvars->target_pos, &pvars->target_pos, &c.v);
         }
         DECODE_TO_005210A0(decoded, &player->key, c, cb);
@@ -648,7 +650,7 @@ typedef struct {
 } TwinGunFlashVars;
 extern f32 rand_range_signed_mp(f32, f32);
 extern s32 rand_below_mp(s32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern struct ParticleTextureTable particle_texture_table;
 extern u8 zero_vector[] __attribute__((section(".sdata")));
 
@@ -673,7 +675,7 @@ void mp_twin_gun_muzzle_flash(struct Moby *moby) {
     f32 zero;
     s32 i;
     s32 c;
-    u8 *particle;
+    struct Particle *particle;
 
     if (pvars->unk_64 != 0) {
         pos = pvars->pos;
@@ -695,7 +697,7 @@ void mp_twin_gun_muzzle_flash(struct Moby *moby) {
         particle_spawn_flame(&pt, zero_vector, 3, 0x808080, c, 0x7F, 0x7F, size * big, size * big, zero, 1);
         particle = particle_spawn_flame(&pos, zero_vector, 3, 0x203080, c, 0x10, 0x10, glow, glow, zero, 1);
         if (particle != 0) {
-            particle[2] = *particle_texture_table.unk_D4;
+            particle->texture = *particle_texture_table.unk_D4;
         }
         vec_add_ab(&pos, &pos, &step);
     }

@@ -10,6 +10,7 @@
 #include "structs/sound.h"
 #include "structs/globals_gameplay.h"
 #include "structs/gameplay_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L33_0034D190 */
 #include "vu0.h"
@@ -21,7 +22,7 @@ extern void vec_rotate_axis(void *, void *, void *, f32);
 extern void vec_set_length(void *, void *, f32);
 extern s32 rand_int(s32, s32);
 extern s32 rand_below(s32);
-extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern void particle_spawn_spark(void *, void *, s32, f32, f32);
 extern struct Hero hero;
 extern vu0_v4 vidcomic_blob_coll_hit_point;
@@ -41,7 +42,7 @@ void vidcomic_spitter_splatter(struct Moby *moby, vu0_v4 *position, vu0_v4 *velo
     s32 amount = 2;
     s32 i;
     s32 j, k;
-    u8 *particle;
+    struct Particle *particle;
     f32 speed;
 
     *(vu0_q *)&ray = 0;
@@ -65,8 +66,8 @@ void vidcomic_spitter_splatter(struct Moby *moby, vu0_v4 *position, vu0_v4 *velo
         vec_set_length(velocity, velocity, rand_range(vidcomic_spitter_splatter_speed * 0.25f, vidcomic_spitter_splatter_speed));
         particle = particle_spawn_sprite(position, velocity, (rand_int(30, 50) * 5 + 2) / 6, 0x5A182, rand_int(1, 4), 0x30, 0, 63000.004f, 42000.0f, 0.002f, 0);
         if (particle != 0) {
-            particle[3] = rand_below(2) ? 0x48 : 0x44;
-            particle[2] = *D_L33_0021F598[0x1A4 / 4];
+            particle->blend = rand_below(2) ? 0x48 : 0x44;
+            particle->texture = *D_L33_0021F598[0x1A4 / 4];
         }
     }
 
@@ -78,8 +79,8 @@ void vidcomic_spitter_splatter(struct Moby *moby, vu0_v4 *position, vu0_v4 *velo
         /* BUG: the limits are the wrong way round, so this is always -1. */
         particle = particle_spawn_sprite(position, velocity, (rand_int(30, 50) * 5 + 2) / 6, 0x5A182, rand_int(-1, -3), 0x20, 0, 84000.0f, 168000.0f, 0.002f, 0);
         if (particle != 0) {
-            particle[3] = rand_below(2) ? 0x48 : 0x44;
-            particle[2] = *D_L33_0021F598[0x5C / 4];
+            particle->blend = rand_below(2) ? 0x48 : 0x44;
+            particle->texture = *D_L33_0021F598[0x5C / 4];
         }
     }
 
@@ -89,8 +90,8 @@ void vidcomic_spitter_splatter(struct Moby *moby, vu0_v4 *position, vu0_v4 *velo
         vec_set_length(velocity, velocity, rand_range(vidcomic_spitter_splatter_speed * 0.25f, vidcomic_spitter_splatter_speed));
         particle = particle_spawn_sprite(position, velocity, (rand_int(30, 50) * 5 + 2) / 6, 0x5A182, -1, 0x30, 0, 63000.004f, 21000.0f, 0.00160000008f, 0);
         if (particle != 0) {
-            particle[3] = rand_below(2) ? 0x48 : 0x44;
-            particle[2] = *D_L33_0021F598[0x88 / 4];
+            particle->blend = rand_below(2) ? 0x48 : 0x44;
+            particle->texture = *D_L33_0021F598[0x88 / 4];
         }
         speed = vidcomic_spitter_splatter_speed;
         vec_set_length(velocity, velocity, rand_range(speed * 0.25f, speed - 0.1f));
@@ -152,7 +153,7 @@ extern s32 anim_frame_reached(void *, f32);
 extern s32 moby_is_triggered(void *);
 extern void moby_sounds_stop(void *, s32);
 extern void crate_debris_spawn(void *, s32, void *, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32);
-extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32);
+extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32);
 extern f32 angle_sub(f32, f32);
 extern f32 angle_wrap_front(f32);
 extern f32 fast_cos(f32);
@@ -295,7 +296,7 @@ void vidcomic_spitter_update(struct Moby *moby) {
     s32 old_sound;
     s32 index;
     s32 i;
-    u8 *particle;
+    struct Particle *particle;
     f32 facing_yaw;
     f32 speed;
     f32 angle;
@@ -368,8 +369,8 @@ void vidcomic_spitter_update(struct Moby *moby) {
             particle = particle_spawn_spinning_sprite(&drop_position, &drop_velocity, 0x19, rand_int(-3, 3), 0x7F05A182, 0x1005A182, 0,
                                   252000.02f, 42000.0f, 20.0f);
             if (particle != 0) {
-                particle[3] = rand_below(2) ? 0x48 : 0x44;
-                particle[2] = rand_below(2) ? *D_0021F598.unk_1A4 : *D_0021F598.unk_88;
+                particle->blend = rand_below(2) ? 0x48 : 0x44;
+                particle->texture = rand_below(2) ? *D_0021F598.unk_1A4 : *D_0021F598.unk_88;
             }
         }
         crate_debris_spawn(moby, 0xFF, vidcomic_breakable_glint_velocity, 2.5f, 5.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23,

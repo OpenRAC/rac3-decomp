@@ -7,6 +7,7 @@
 #include "structs/moby.h"
 #include "structs/shared_effects_records.h"
 #include "structs/hero.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L01_003DAB88 */
 extern s32 hero_moby[];
@@ -45,11 +46,11 @@ void homing_shot_steer_us(void *object, struct HomingShotVars *data) {
     extern void vec_scale_us(void *, void *, f32);
     extern f32 vec_distance_us(void *, void *);
     extern f32 vec3_dot_us(void *, void *);
-    extern s32 moby_damage_record_us(u8 *);
+    extern struct DamageRecord *moby_damage_record_us(u8 *);
     extern s32 rand_int_us(s32, s32);
     vu0_v4 gravity, delta, target, copy, half;
     vu0_v4 origin, origin_copy, aim_direction, hero_direction;
-    struct Moby *state;
+    struct DamageRecord *state;
     f32 rate;
     u8 *tracked = vars->target;
 
@@ -123,7 +124,7 @@ void homing_shot_steer_us(void *object, struct HomingShotVars *data) {
         }
         *(vu0_q *)&target = ((VarsTarget *)vars->target)->unk_10;
         if (state) {
-            target.z += state->position.x;
+            target.z += state->aim_height;
         }
         qzero(&gravity);
         gravity.z = -0.10000001f;

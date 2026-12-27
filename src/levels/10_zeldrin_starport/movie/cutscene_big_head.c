@@ -25,7 +25,7 @@ extern f32 big_head_joint_scale_starport[] __attribute__((section(".sdata")));
 extern void joint_layer_hook(u8 *, u32, u8 *);
 
 /* from rac2-decomp's func_L19_0042AF70 */
-void cutscene_big_head(L19Thing *moby)
+void cutscene_big_head(struct Moby *moby)
 {
     L19Thing *actor;
     s32 i;
@@ -37,7 +37,7 @@ void cutscene_big_head(L19Thing *moby)
         return;
     for (i = 0; i < cutscene_scene.actor_count; i++) {
         actor = ((struct L19Thing **)&cutscene_scene.actors[0])[i];
-        if (actor->moby_class != moby->moby_class)
+        if (actor->moby_class != moby->oclass)
             continue;
         if (big_head_joint_layer[1] != 0)
             continue;

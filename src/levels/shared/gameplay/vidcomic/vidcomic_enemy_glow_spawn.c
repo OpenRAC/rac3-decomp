@@ -5,6 +5,7 @@
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/gameplay/vidcomic/vidcomic_enemy_glow_spawn.h"
 #include "structs/moby.h"
+#include "structs/particle.h"
 
 
 /* localdecomp:start func_L30_003A2DE8 */
@@ -33,9 +34,9 @@ extern u8 *glow_particle_textures __attribute__((section(".data")));
 extern u8 *vidcomic_burst_particle_textures __attribute__((section(".data")));
 extern void vec_rotate_by_matrix(void *, void *, void *);
 extern f32 vec_length(void *);
-extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 colour_lerp(s32, s32, f32);
-extern u8 *particle_spawn_fading_sprite(void *, s32, s32, s32, f32, f32);
+extern struct Particle *particle_spawn_fading_sprite(void *, s32, s32, s32, f32, f32);
 
 /* Draws the glow at an offset point of the moby: two particles whose size, opacity and color
    grow as the offset points towards negative y (probably towards the camera). */
@@ -44,7 +45,7 @@ void vidcomic_enemy_glow_spawn(struct Moby *moby) {
     vu0_v4 position;
     f32 facing;
     s32 alpha;
-    u8 *particle;
+    struct Particle *particle;
 
     vec_rotate_by_matrix(&offset, &vidcomic_enemy_glow_offset, &moby->matrix[0]);
     vec_add_ba(&position, &offset, &moby->position);
@@ -58,7 +59,7 @@ void vidcomic_enemy_glow_spawn(struct Moby *moby) {
                               (facing * (vidcomic_enemy_glow_size * 0.5f) + vidcomic_enemy_glow_size * 0.5f) * 210000.0f,
                               0.0f, 0);
         if (particle != 0) {
-            particle[2] = glow_particle_textures[0];
+            particle->texture = glow_particle_textures[0];
         }
     }
     {
@@ -66,7 +67,7 @@ void vidcomic_enemy_glow_spawn(struct Moby *moby) {
         particle = particle_spawn_fading_sprite(&position, color, color & 0xFFFFFF, (vidcomic_enemy_halo_life * 5 + 2) / 6,
                               vidcomic_enemy_halo_size * (facing * 0.35f + 0.35f + 0.3f), vidcomic_enemy_halo_end_size);
         if (particle != 0) {
-            particle[2] = vidcomic_burst_particle_textures[1];
+            particle->texture = vidcomic_burst_particle_textures[1];
         }
     }
 }

@@ -5,6 +5,7 @@
 #include "names/levels/single/d_l01_001e29c0.h"
 #include "names/levels/single/d_l01_00221098.h"
 #include "structs/gameplay_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L01_003586F8 */
 #include "vu0.h"
@@ -20,7 +21,7 @@ extern s32 rand_int(s32, s32);
 extern f32 rand_range_signed(f32, f32);
 extern f32 angle_add(f32, f32);
 extern void dir_from_angles(void *, f32, f32, f32);
-extern u8 *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 
 /* Throws three embers from position, fanned around the bearing towards the camera, with a
    texture picked by the Plasma Whip's level. */
@@ -39,7 +40,7 @@ void whip_link_hit_sparks(f32 *position) {
     s32 level;
     u8 *weapon_row;
     f32 size;
-    u8 *ember;
+    struct Particle *ember;
 
     vec_sub_ab(to_camera, camera_position, position);
     view_yaw = fast_atan2(to_camera[0], to_camera[1]);
@@ -66,7 +67,7 @@ void whip_link_hit_sparks(f32 *position) {
         pos[2] = position[2] + rand_range_signed(0.0f, 0.3f);
         ember = particle_spawn_ember(pos, velocity, life, 0x7F, 0x7F7F7F, n, size, 500.0f, 1.0f, 0.0f, 2.0f);
         if (ember != 0) {
-            ember[2] = particle_type_textures.tbl[color_index];
+            ember->texture = particle_type_textures.tbl[color_index];
         }
     }
 }

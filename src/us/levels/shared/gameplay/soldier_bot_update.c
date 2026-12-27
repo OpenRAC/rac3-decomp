@@ -10,6 +10,7 @@
 #include "structs/cuboid.h"
 #include "pvars/soldier_bot.h"
 #include "structs/moby.h"
+#include "structs/enemy.h"
 
 
 /* localdecomp:start func_L05_00355090 */
@@ -54,7 +55,7 @@ extern s32 walker_follow_path_by_index(struct Moby *, s32);
 extern s32 walker_turn_towards_point(struct Moby *, void *);
 extern void walker_turn_towards_direction(struct Moby *, void *);
 extern s32 rand_below_us(s32);
-extern f32 *moby_damage_record_us(struct Moby *);
+extern struct DamageRecord *moby_damage_record_us(struct Moby *);
 extern s32 moby_group_count(s32, s32, s32);
 extern s32 walker_jump_step_us(struct Moby *, f32, f32, f32);
 extern f32 moby_anim_frame_number(struct Moby *);
@@ -284,7 +285,7 @@ void soldier_bot_update_us(struct Moby *m) {
                 if (pv->flying != 0) {
                     a = 0x13;
                     b = 2;
-                    pv->walk_flags |= 0x414;
+                    pv->walker.flags |= 0x414;
                 } else {
                     a = 4;
                     b = 4;
@@ -324,7 +325,7 @@ void soldier_bot_update_us(struct Moby *m) {
                     a = m->prev_seq;
                 }
                 if (pv->flying != 0) {
-                    pv->walk_flags |= 0x414;
+                    pv->walker.flags |= 0x414;
                     a = 0x13;
                 }
             }
@@ -348,7 +349,7 @@ void soldier_bot_update_us(struct Moby *m) {
             if (r != 0) {
                 moby_set_state(m, 1, -1);
             } else if (soldier_bot_is_flying((u8 *)m) != 0) {
-                walker_turn_towards_point(m, &D_L05_0021EE00_00355090[pv->patrol_path]->points[pv->path_point]);
+                walker_turn_towards_point(m, &D_L05_0021EE00_00355090[pv->patrol_path]->points[pv->walker.path_point]);
             }
         } else if (rand_below_us(0x12C) == 0) {
             moby_set_state(m, 2, -1);
@@ -384,8 +385,8 @@ void soldier_bot_update_us(struct Moby *m) {
         pv->torso->state = 0x10;
         if (D_L05_001DF740_00355090 >= 3) {
             struct Moby *t = (struct Moby *)(D_L05_001DFC1C_00355090 + pv->wait_moby * 0x100);
-            f32 *hp = moby_damage_record_us(t);
-            if ((t == 0) || (t->state == 0xFE) || (t->state == 0xFD) || ((hp != 0) && (*hp <= 0.0f))) {
+            struct DamageRecord *hp = moby_damage_record_us(t);
+            if ((t == 0) || (t->state == 0xFE) || (t->state == 0xFD) || ((hp != 0) && (hp->health <= 0.0f))) {
                 *(vu0_q *)&pv->goal = *(vu0_q *)&((struct Moby *)(D_L05_001DFC1C_00355090 + pv->wait_moby * 0x100))->position;
                 if (func_00388398_00355090((u8 *)&pv->appear_timer) != 0) {
                     pv->waiting = 0;
@@ -500,8 +501,8 @@ void soldier_bot_update_us(struct Moby *m) {
         }
         if (pv->target_seen == 1) {
             moby_set_state(m, 0xA, 2);
-        } else if (vec_distance_xy_us((u8 *)&m->position, (u8 *)&pv->start_point) <= pv->arrive_distance) {
-            if (pv->turn_limit < fabs_asm(angle_between_us(m->rotation.z, pv->start_yaw))) {
+        } else if (vec_distance_xy_us((u8 *)&m->position, (u8 *)&pv->start_point) <= pv->walker.stop_distance) {
+            if (pv->walker.turn_limit < fabs_asm(angle_between_us(m->rotation.z, pv->start_yaw))) {
                 walker_turn_towards(m, pv->start_yaw);
             } else {
                 walker_set_params(m, 0.008333333768f, 0.125f, 0.01454441063f, 0.14544411f);
@@ -614,9 +615,9 @@ void soldier_bot_update_us(struct Moby *m) {
                     }
                 }
                 if (r & 3) {
-                    pv->stuck_frames++;
+                    pv->walker.timer++;
                 }
-                if (pv->stuck_frames > 0x3C) {
+                if (pv->walker.timer > 0x3C) {
                     *(vu0_q *)&pv->goal = *(vu0_q *)&m->position;
                 }
             }
@@ -653,7 +654,7 @@ void soldier_bot_update_us(struct Moby *m) {
                     r = walker_follow_path_by_index(m, pv->attack_path);
                 }
                 if (soldier_bot_is_flying((u8 *)m) != 0) {
-                    struct SoldierBotRecord3 *pf = (struct SoldierBotRecord3 *)((u8 *)&pv->unk_70);
+                    struct SoldierBotRecord3 *pf = (struct SoldierBotRecord3 *)((u8 *)&pv->walker.walker);
                     if (pv->step != 0) {
                         walker_turn_towards_point(m, (u8 *)&pv->aim_point);
                     } else if (dist2_xy((u8 *)&m->position, &D_L05_0021EE00_00355090[pv->attack_path]->points[pf->unk_C8]) < 25.0f) {
@@ -723,7 +724,7 @@ void soldier_bot_update_us(struct Moby *m) {
                     r = walker_follow_path_by_index(m, pv->enter_path);
                 }
                 if (soldier_bot_is_flying((u8 *)m) != 0) {
-                    struct SoldierBotRecord3 *pf = (struct SoldierBotRecord3 *)((u8 *)&pv->unk_70);
+                    struct SoldierBotRecord3 *pf = (struct SoldierBotRecord3 *)((u8 *)&pv->walker.walker);
                     if (pv->step != 0) {
                         walker_turn_towards_point(m, (u8 *)&pv->aim_point);
                     } else if (dist2_xy((u8 *)&m->position, &D_L05_0021EE00_00355090[pv->enter_path]->points[pf->unk_C8]) < 25.0f) {
@@ -1197,7 +1198,7 @@ void soldier_bot_update_us(struct Moby *m) {
             pv->torso->state = 4;
             moby_anim_blend_us(m, 0x12, 0, 10);
             moby_anim_blend_us(pv->torso, 2, 0, 10);
-            pv->walk_flags |= 0x414;
+            pv->walker.flags |= 0x414;
         }
         camera_scripted_cond(m);
         if (m->anim_flags & 2) {
@@ -1209,11 +1210,11 @@ void soldier_bot_update_us(struct Moby *m) {
         if (moby_state_entered(m) != 0) {
             pv->torso->state = 4;
             moby_anim_blend_us(pv->torso, 2, 0, 10);
-            pv->walk_flags &= ~0x414;
+            pv->walker.flags &= ~0x414;
         }
         walker_step_in_place(m);
         if ((m->prev_seq != 0x14) && (m->cur_seq != 0x14)) {
-            if ((m->position.z - pv->unk_100) < 0.05f) {
+            if ((m->position.z - pv->walker.ground_z) < 0.05f) {
                 moby_anim_blend_us(m, 0x14, 0, 10);
             }
         } else if (m->anim_flags & 2) {

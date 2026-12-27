@@ -53,7 +53,7 @@ s32 camera_arm_sweep_mp(struct CameraUpdate *camera) {
     look_state = m->unk_60;
     arm = &m->dir;
     dir0 = m->dir;
-    st = (u8 *)m + 0x210;
+    st = m->unk_210;
     pl = mp_game_cameras + camera->player * 0x460;
     travelled = 0.0f;
     pos = m->pos;

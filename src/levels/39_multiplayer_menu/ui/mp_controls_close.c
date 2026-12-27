@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/levels/level_39.h"
 #include "structs/globals_camera.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_0069DE00 */
 extern void mp_menu_close(void *);
@@ -15,27 +16,6 @@ void mp_controls_close(void *screen) {
 /* localdecomp:end func_L39_0069DE00 */
 
 /* localdecomp:start func_L39_0069DE30 */
-typedef struct ControlsWidget ControlsWidget;
-typedef struct {
-    u8 pad0[0x30];
-    void (*getPosition)(ControlsWidget *, f32 *, f32 *);
-    u8 pad34[0x50 - 0x34];
-    void (*setColor)(ControlsWidget *, s32);
-    u8 pad54[0x64 - 0x54];
-    s32 (*isChecked)(ControlsWidget *);
-    u8 pad68[0x88 - 0x68];
-    void (*setSelection)(ControlsWidget *, s32);
-    s32 (*getSelection)(ControlsWidget *);
-    u8 pad90[0xA8 - 0x90];
-    void (*setNumber)(ControlsWidget *, s32);
-    s32 (*getNumber)(ControlsWidget *);
-} ControlsWidgetMethods;
-struct ControlsWidget {
-    u8 pad0[4];
-    s32 state;
-    u8 pad8[0x60 - 8];
-    ControlsWidgetMethods *methods;
-};
 typedef struct {
     u8 axisTwo;
     u8 axisOne;
@@ -50,9 +30,9 @@ typedef struct {
 } ControlsProfile;
 typedef struct {
     u8 pad0[0x110];
-    ControlsWidget *items[6];
+    struct MpWidget *items[6];
     u8 pad128[0];
-    ControlsWidget *item6;
+    struct MpWidget *item6;
     u8 pad12C[0x290 - 0x12C];
     s32 focus;
     u8 pad294[0x2A8 - 0x294];
@@ -76,7 +56,7 @@ void mp_menu_highlight_move(void *, s32, s32, s32, f32, f32);
  * profile. Return 1 for a handled event, 0 otherwise.
  */
 s32 mp_controls_input(ControlsScreen *screen, s32 event) {
-    screen->item6->methods->setColor(screen->item6, D_001DCC24_sda);
+    screen->item6->vtable->set_colour(screen->item6, D_001DCC24_sda);
     /* Back commits all three layouts before popping the overlay. */
     if (event == 5) {
         level_sound_play_now(0x17, 0, 0);
@@ -95,31 +75,31 @@ s32 mp_controls_input(ControlsScreen *screen, s32 event) {
     }
     if (mp_menu_input(screen, event) != 0) {
         if (screen->focus == 0) {
-            screen->layout = screen->items[0]->methods->getSelection(screen->items[0]);
-            screen->items[1]->methods->setSelection(screen->items[1], screen->presets[screen->layout].axisOne);
+            screen->layout = screen->items[0]->vtable->get_cursor(screen->items[0]);
+            screen->items[1]->vtable->set_cursor(screen->items[1], screen->presets[screen->layout].axisOne);
             if (screen->layout == 0) {
-                screen->items[2]->methods->setSelection(screen->items[2], screen->presets[0].axisTwo ^ 1);
+                screen->items[2]->vtable->set_cursor(screen->items[2], screen->presets[0].axisTwo ^ 1);
             } else {
-                screen->items[2]->methods->setSelection(screen->items[2], screen->presets[screen->layout].axisTwo);
+                screen->items[2]->vtable->set_cursor(screen->items[2], screen->presets[screen->layout].axisTwo);
             }
-            screen->items[3]->methods->setNumber(screen->items[3], screen->presets[screen->layout].sensitivity);
+            screen->items[3]->vtable->set_value(screen->items[3], screen->presets[screen->layout].sensitivity);
             mp_controls_refresh_diagram(screen);
         }
         if (screen->focus == 1) {
-            screen->presets[screen->layout].axisOne = screen->items[1]->methods->getSelection(screen->items[1]) != 0;
+            screen->presets[screen->layout].axisOne = screen->items[1]->vtable->get_cursor(screen->items[1]) != 0;
         }
         if (screen->focus == 2) {
             if (screen->layout == 0) {
-                screen->presets[screen->layout].axisTwo = (screen->items[2]->methods->getSelection(screen->items[2]) ^ 1) != 0;
+                screen->presets[screen->layout].axisTwo = (screen->items[2]->vtable->get_cursor(screen->items[2]) ^ 1) != 0;
             } else {
-                screen->presets[screen->layout].axisTwo = screen->items[2]->methods->getSelection(screen->items[2]) != 0;
+                screen->presets[screen->layout].axisTwo = screen->items[2]->vtable->get_cursor(screen->items[2]) != 0;
             }
         }
         if (screen->focus == 3) {
-            screen->presets[screen->layout].sensitivity = screen->items[3]->methods->getNumber(screen->items[3]);
+            screen->presets[screen->layout].sensitivity = screen->items[3]->vtable->get_value(screen->items[3]);
         }
         if (screen->focus == 5) {
-            screen->toggle = screen->items[5]->methods->isChecked(screen->items[5]);
+            screen->toggle = screen->items[5]->vtable->is_on(screen->items[5]);
         }
         return 1;
     }
@@ -130,7 +110,7 @@ s32 mp_controls_input(ControlsScreen *screen, s32 event) {
         s32 last;
         s32 i;
         s32 state;
-        screen->items[screen->focus]->methods->getPosition(screen->items[screen->focus], &x, &y);
+        screen->items[screen->focus]->vtable->get_position(screen->items[screen->focus], &x, &y);
         first = -1;
         last = -1;
         for (i = 0; i < 6; i++) {

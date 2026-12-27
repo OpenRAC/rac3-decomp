@@ -2,13 +2,14 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_35.h"
 #include "names/us/levels/shared.h"
+#include "structs/particle.h"
 
 extern s32 rand_int_us(s32, s32);
 extern f32 rand_range_us(f32, f32);
 #include "vu0.h"
 extern void rand_direction_us(void *, f32, f32);
 extern s32 rand_below_us(s32);
-extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
 
 /* localdecomp:start func_L35_003A37E8 */
 #include "vu0.h"
@@ -21,7 +22,7 @@ void vidcomic_rocket_sparks_us(s32 moby) {
     vu0_v4 vel;
     s32 color;
     f32 r;
-    u8 *p;
+    struct Particle *p;
 
     rand_direction_us(&pos, 0.0f, 0.25f);
     vec_add_ba(&pos, &pos, o + 0x10);
@@ -31,8 +32,8 @@ void vidcomic_rocket_sparks_us(s32 moby) {
     p = particle_spawn_spinning_sprite(&pos, &vel, 0x46, rand_int_us(-2, 2), color | 0x50000000, color,
                           r * 210000.0f, 105000.0f, -1.0f, 0);
     if (p != 0) {
-        p[2] = particle_type_91_textures_vidcomic_l35_us[0][2];
-        p[3] = rand_below_us(2) ? 0x44 : 0x48;
+        p->texture = particle_type_91_textures_vidcomic_l35_us[0][2];
+        p->blend = rand_below_us(2) ? 0x44 : 0x48;
     }
 }
 /* localdecomp:end func_L35_003A37E8 */

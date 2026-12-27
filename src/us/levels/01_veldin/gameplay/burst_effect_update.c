@@ -6,6 +6,7 @@
 #include "structs/globals_camera.h"
 #include "structs/gameplay_types.h"
 #include "structs/moby.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L01_003DDC58 */
 
@@ -52,7 +53,7 @@ extern void vec_set_length_us(void *, void *, f32);
 extern f32 rand_range_signed_us(f32, f32);
 extern void vec_rotate_axis_us(void *, void *, void *, f32);
 extern f32 angle_add_us(f32, f32);
-extern u8 *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void draw_callback_add(void *, void *);
 extern void moby_remove_us(void *);
 
@@ -80,7 +81,7 @@ void burst_effect_update_us(struct Moby *obj) {
     s32 n;
     s32 n2;
     s32 n3;
-    u8 *o;
+    struct Particle *o;
 
     if (p->platform != 0) {
         moby_carry_pose(obj, p->platform, (u8 *)&obj->position, (u8 *)&obj->rotation, (u8 *)&obj->position, (u8 *)&obj->rotation);
@@ -120,7 +121,7 @@ void burst_effect_update_us(struct Moby *obj) {
                 o = particle_spawn_sprite_us((u8 *)&obj->position, v40, rand_int_us(20, 27), p->unk_60, n, 0x4F, 0, p->unk_0C * 231000.0f,
                                       p->unk_0C * 252000.016f, 0.0f, 1);
                 if (o != 0) {
-                    o[2] = *particle_type_textures_us.unk_170;
+                    o->texture = *particle_type_textures_us.unk_170;
                 }
                 a = angle_add_us(a, 0.0634665191f);
             }
@@ -149,7 +150,7 @@ void burst_effect_update_us(struct Moby *obj) {
                         o = particle_spawn_sprite_us(v20, v50, rand_int_us(20, 27), p->unk_60, n2, 0x4F, 0, p->unk_0C * 231000.0f,
                                               p->unk_0C * 252000.016f, 0.0f, 1);
                         if (o != 0) {
-                            o[2] = *particle_type_textures_us.unk_170;
+                            o->texture = *particle_type_textures_us.unk_170;
                         }
                     }
                     a = angle_add_us(a, 0.0634665191f);
@@ -162,7 +163,7 @@ void burst_effect_update_us(struct Moby *obj) {
                     o = particle_spawn_sprite_us(v20, v50, rand_int_us(20, 27), p->unk_60, n3, 0x4F, 0, p->unk_0C * 231000.0f,
                                           p->unk_0C * 252000.016f, 0.0f, 1);
                     if (o != 0) {
-                        o[2] = *particle_type_textures_us.unk_170;
+                        o->texture = *particle_type_textures_us.unk_170;
                     }
                     a = angle_add_us(a, 0.0634665191f);
                 }

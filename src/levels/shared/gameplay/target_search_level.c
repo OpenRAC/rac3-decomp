@@ -4,11 +4,12 @@
 #include "names/levels/shared.h"
 #include "structs/moby.h"
 #include "structs/effects_types.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L01_00450010 */
 
 extern struct Moby *target_mobys[];
-extern f32 *moby_damage_record(struct Moby *);
+extern struct DamageRecord *moby_damage_record(struct Moby *);
 extern f32 target_l01_score(f32 *, f32 *, f32, f32, f32, f32, s32 *);
 
 /*
@@ -26,8 +27,8 @@ struct Moby *target_search_level(Vec4 *pos, s32 enemies_only, f32 ref_yaw, f32 r
     s32 out;
 
     for (; moby != 0; moby = target_mobys[++i]) {
-        f32 *scale = moby_damage_record(moby);
-        if (scale == 0 || *scale == 0.0f) {
+        struct DamageRecord *scale = moby_damage_record(moby);
+        if (scale == 0 || scale->health == 0.0f) {
             continue;
         }
         if (enemies_only != 0) {

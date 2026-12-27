@@ -3,6 +3,7 @@
 #include "names/us/levels/level_34.h"
 #include "names/us/levels/shared.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
 
 /* NTSC-U counterpart of the L34_003515A0.c function at the same place (src/levels/34_vidcomic_3/gameplay/vidcomic/vidcomic_bolt_spawn.c).
  * Case 2 stores f154 BEFORE w14C (then cross-jumping shares the `moby_set_state` call of the three states); the path test
@@ -76,8 +77,8 @@ extern s32 rand_int_us(s32, s32);
 
 /* Steps a path-following moby: keeps its sound playing, then switches on its state to set angles
  * and speeds, follow its path points, use moby_anim_blend and moby_set_state. */
-void vidcomic_gunship_update_us(O_00350928 *self) {
-    S_00350928 *s = self->unk_68;
+void vidcomic_gunship_update_us(struct Moby *self) {
+    S_00350928 *s = self->pvar;
     s32 id;
     VidcomicGunshipSplinePoint *e;
     Path *P;
@@ -95,31 +96,31 @@ void vidcomic_gunship_update_us(O_00350928 *self) {
         break;
     case 1:
         s->unk_64 = 0.2617994f;
-        angle_approach(&self->angle_x, &s->unk_168, 0, -1.5707964f, 0.004848137f, 0.0024240685f, 0.14544411f);
-        approach_eased_us(&self->unk_18, &s->unk_170, s->unk_16C, 0.004166667f, 0.0019444445f, 0.116666675f);
+        angle_approach(&self->rotation.z, &s->unk_168, 0, -1.5707964f, 0.004848137f, 0.0024240685f, 0.14544411f);
+        approach_eased_us(&self->position.z, &s->unk_170, s->unk_16C, 0.004166667f, 0.0019444445f, 0.116666675f);
         vidcomic_gunship_spin_joints_us(self);
-        if (fabs_asm(self->unk_18 - s->unk_16C) < 2.5f) {
+        if (fabs_asm(self->position.z - s->unk_16C) < 2.5f) {
             moby_set_state(self, 2, -1);
         }
         break;
     case 2:
         s->unk_64 = 0.7853982f;
-        angle_approach(&self->angle_x, &s->unk_168, 0, -1.5707964f, 0.004848137f, 0.0024240685f, 0.14544411f);
-        approach_eased_us(&self->unk_18, &s->unk_170, s->unk_16C, 0.004166667f, 0.0019444445f, 0.083333336f);
-        approach_eased_us(&self->unk_14, &s->unk_174, hero_us.pos.y, 0.0019444445f, 0.0013888889f, 0.083333336f);
+        angle_approach(&self->rotation.z, &s->unk_168, 0, -1.5707964f, 0.004848137f, 0.0024240685f, 0.14544411f);
+        approach_eased_us(&self->position.z, &s->unk_170, s->unk_16C, 0.004166667f, 0.0019444445f, 0.083333336f);
+        approach_eased_us(&self->position.y, &s->unk_174, hero_us.pos.y, 0.0019444445f, 0.0013888889f, 0.083333336f);
         vidcomic_gunship_spin_joints_us(self);
-        if (fabs_asm(self->unk_14 - hero_us.pos.y) < 1.5f) {
-            s->unk_154 = self->unk_18;
+        if (fabs_asm(self->position.y - hero_us.pos.y) < 1.5f) {
+            s->unk_154 = self->position.z;
             s->unk_14C = 0;
             moby_set_state(self, 3, -1);
         }
         break;
     case 3:
-        approach_eased_us(&self->unk_14, &s->unk_174, hero_us.pos.y, 0.0019444445f, 0.0013888889f, 0.083333336f);
+        approach_eased_us(&self->position.y, &s->unk_174, hero_us.pos.y, 0.0019444445f, 0.0013888889f, 0.083333336f);
         if (s->unk_17C == 0) {
             if (timer_tick_us(&s->unk_188) != 0) {
-                if (angle_between_us(self->angle_x, fast_atan2_us(hero_us.pos.x - self->unk_10, hero_us.pos.y - self->unk_14)) < 1.5707964f) {
-                    if (fabs_asm(hero_us.pos.x - self->unk_10) < 3.0f) {
+                if (angle_between_us(self->rotation.z, fast_atan2_us(hero_us.pos.x - self->position.x, hero_us.pos.y - self->position.y)) < 1.5707964f) {
+                    if (fabs_asm(hero_us.pos.x - self->position.x) < 3.0f) {
                         s->unk_17C = 1;
                         s->unk_180 = 3;
                     }
@@ -127,9 +128,9 @@ void vidcomic_gunship_update_us(O_00350928 *self) {
             }
         }
         if (s->unk_17C != 0) {
-            if (self->unk_43 == 0) {
+            if (self->cur_seq == 0) {
                 moby_anim_blend_us(self, 1, 0, 3);
-            } else if ((self->unk_60 & 2) != 0 && self->unk_43 != 2) {
+            } else if ((self->anim_flags & 2) != 0 && self->cur_seq != 2) {
                 moby_anim_blend_us(self, 2, 0, 3);
             }
             if (timer_tick_us(&s->unk_184) != 0) {
@@ -142,19 +143,19 @@ void vidcomic_gunship_update_us(O_00350928 *self) {
                 }
             }
         } else {
-            if (self->unk_43 == 2) {
+            if (self->cur_seq == 2) {
                 moby_anim_blend_us(self, 3, 0, 3);
-            } else if ((self->unk_60 & 2) != 0) {
-                if (self->unk_43 != 0) {
+            } else if ((self->anim_flags & 2) != 0) {
+                if (self->cur_seq != 0) {
                     moby_anim_blend_us(self, 0, 0, 3);
                 }
             }
         }
         if (s->vidcomic_splines_index != -1) {
             P = vidcomic_splines_l34_us[s->vidcomic_splines_index];
-            if (self->unk_10 < P->pts[0].x && self->unk_10 < P->pts[P->count - 1].x) {
+            if (self->position.x < P->pts[0].x && self->position.x < P->pts[P->count - 1].x) {
                 s->unk_144 = 1;
-            } else if (P->pts[0].x < self->unk_10 && P->pts[P->count - 1].x < self->unk_10) {
+            } else if (P->pts[0].x < self->position.x && P->pts[P->count - 1].x < self->position.x) {
                 s->unk_144 = -1;
             }
             vidcomic_gunship_strafe_us(self);

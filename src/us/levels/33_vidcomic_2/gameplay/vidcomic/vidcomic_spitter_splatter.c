@@ -3,6 +3,7 @@
 #include "names/us/levels/level_33.h"
 #include "names/us/levels/shared.h"
 #include "structs/hero.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L33_0034C5D0 */
 #include "vu0.h"
@@ -14,7 +15,7 @@ extern void vec_rotate_axis_us(void *, void *, void *, f32);
 extern void vec_set_length_us(void *, void *, f32);
 extern s32 rand_int_us(s32, s32);
 extern s32 rand_below_us(s32);
-extern u8 *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern void particle_spawn_spark_us(void *, void *, s32, f32, f32);
 extern struct Hero hero_us;
 extern vu0_v4 vidcomic_blob_coll_hit_point_us;
@@ -40,7 +41,7 @@ void vidcomic_spitter_splatter_us(VidcomicSpitterSplatterData *p, vu0_v4 *pos, v
     s32 count = 2;
     s32 i;
     s32 j, k;
-    u8 *r;
+    struct Particle *r;
     f32 f;
 
     *(vu0_q *)&dir = 0;
@@ -64,8 +65,8 @@ void vidcomic_spitter_splatter_us(VidcomicSpitterSplatterData *p, vu0_v4 *pos, v
         vec_set_length_us(vel, vel, rand_range_us(D_L33_001DD7F8_0034C5D0 * 0.25f, D_L33_001DD7F8_0034C5D0));
         r = particle_spawn_sprite_us(pos, vel, rand_int_us(30, 50), 0x5A182, rand_int_us(1, 4), 0x30, 0, 63000.004f, 42000.0f, 0.0013888889225199819f, 0);
         if (r != 0) {
-            r[3] = rand_below_us(2) ? 0x48 : 0x44;
-            r[2] = *D_L33_0021F618[0x1A4 / 4];
+            r->blend = rand_below_us(2) ? 0x48 : 0x44;
+            r->texture = *D_L33_0021F618[0x1A4 / 4];
         }
     }
 
@@ -77,8 +78,8 @@ void vidcomic_spitter_splatter_us(VidcomicSpitterSplatterData *p, vu0_v4 *pos, v
         /* BUG: the limits are the wrong way round, so this is always -1. */
         r = particle_spawn_sprite_us(pos, vel, rand_int_us(30, 50), 0x5A182, rand_int_us(-1, -3), 0x20, 0, 84000.0f, 168000.0f, 0.0013888889225199819f, 0);
         if (r != 0) {
-            r[3] = rand_below_us(2) ? 0x48 : 0x44;
-            r[2] = *D_L33_0021F618[0x5C / 4];
+            r->blend = rand_below_us(2) ? 0x48 : 0x44;
+            r->texture = *D_L33_0021F618[0x5C / 4];
         }
     }
 
@@ -88,8 +89,8 @@ void vidcomic_spitter_splatter_us(VidcomicSpitterSplatterData *p, vu0_v4 *pos, v
         vec_set_length_us(vel, vel, rand_range_us(D_L33_001DD7F8_0034C5D0 * 0.25f, D_L33_001DD7F8_0034C5D0));
         r = particle_spawn_sprite_us(pos, vel, rand_int_us(30, 50), 0x5A182, -1, 0x30, 0, 63000.004f, 21000.0f, 0.0011111111380159855f, 0);
         if (r != 0) {
-            r[3] = rand_below_us(2) ? 0x48 : 0x44;
-            r[2] = *D_L33_0021F618[0x88 / 4];
+            r->blend = rand_below_us(2) ? 0x48 : 0x44;
+            r->texture = *D_L33_0021F618[0x88 / 4];
         }
         f = D_L33_001DD7F8_0034C5D0;
         vec_set_length_us(vel, vel, rand_range_us(f * 0.25f, f - 0.1f));

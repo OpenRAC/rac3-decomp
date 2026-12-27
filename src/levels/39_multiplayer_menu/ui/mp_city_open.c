@@ -3,40 +3,14 @@
 #include "names/levels/level_39.h"
 #include "structs/multiplayer_menu_records.h"
 #include "structs/ui_types.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006BB1A0 */
-typedef struct CityWidgetMethods {
-    u8 pad0[0x1C];
-    void (*setState)(void *, s32, s32);
-    void (*changeState)(void *, s32, s32);
-    u8 pad24[0x4];
-    void (*setPosition)(void *, f32, f32);
-    void (*setSize)(void *, f32, f32);
-    u8 pad30[0x8];
-    void (*setBounds)(void *, f32, f32);
-    u8 pad3C[0x4];
-    void (*setFont)(void *, s32);
-    void (*setTextOffset)(void *, s32, f32, f32);
-    void (*setAlignment)(void *, s32, s32);
-    void (*setFlags)(void *, s32, s32);
-    u8 pad50[0x40];
-    void (*setPitch)(void *, f32);
-    void (*setScale)(void *, f32);
-    u8 pad98[0x44];
-    void (*setImage)(void *, s32);
-    u8 padE0[0x4];
-    void (*setListWidth)(void *, f32);
-    void (*setExtent)(void *, s32);
-} CityWidgetMethods;
 
-typedef struct CityWidget {
-    u8 pad0[0x60];
-    CityWidgetMethods *methods;
-} CityWidget;
 
 typedef struct CityScreen {
     u8 pad0[0x110];
-    CityWidget *items[28];
+    struct MpWidget *items[28];
 } CityScreen;
 
 
@@ -92,8 +66,8 @@ s32 mp_menu_select_item(void *, s32, s32);
  */
 void mp_city_open(struct MpMenu *page) {
     CityScreen *screen = (CityScreen *)page;
-    CityWidget **items = screen->items;
-    CityWidget **item;
+    struct MpWidget **items = screen->items;
+    struct MpWidget **item;
     s32 i;
 
     mp_menu_slot_push(0x3F0000);
@@ -113,53 +87,53 @@ void mp_city_open(struct MpMenu *page) {
     mp_menu_row_bars_set(page, 3, 6, mp_city_row_bars3_x, mp_city_row_bars3_y, mp_city_row_bars3_step, mp_city_row_bars3_width, 0x192299DE);
     mp_menu_enter(page);
 
-    screen->items[10]->methods->setExtent(screen->items[10], 1);
-    screen->items[10]->methods->setPitch(screen->items[10], 0.045f);
-    screen->items[10]->methods->setScale(screen->items[10], 0.85f);
-    screen->items[10]->methods->setListWidth(screen->items[10], 0.31f);
-    screen->items[8]->methods->setExtent(screen->items[8], 1);
-    screen->items[8]->methods->setPitch(screen->items[8], 0.045f);
-    screen->items[8]->methods->setScale(screen->items[8], 1.0f);
-    screen->items[3]->methods->setExtent(screen->items[3], 1);
-    screen->items[3]->methods->setBounds(screen->items[3], 0.4f, 0.44f);
-    screen->items[3]->methods->setScale(screen->items[3], 1.0f);
-    screen->items[11]->methods->setFont(screen->items[11], 1);
-    screen->items[11]->methods->setAlignment(screen->items[11], 2, 3);
-    screen->items[11]->methods->setFlags(screen->items[11], 0x40, 1);
-    screen->items[11]->methods->setPosition(screen->items[11], 0.885f, 0.173f);
-    screen->items[11]->methods->setSize(screen->items[11], 0.3f, 0.05f);
-    screen->items[11]->methods->setTextOffset(screen->items[11], 1, 0.12000000476837158f, 0.0f);
-    screen->items[11]->methods->setState(screen->items[11], 1, 0);
-    screen->items[7]->methods->setAlignment(screen->items[7], 1, 3);
-    screen->items[7]->methods->setFlags(screen->items[7], 0x40, 1);
-    screen->items[7]->methods->setPosition(screen->items[7], 0.5595f, 0.173f);
-    screen->items[7]->methods->setFont(screen->items[7], 1);
-    screen->items[9]->methods->setAlignment(screen->items[9], 1, 3);
-    screen->items[9]->methods->setFlags(screen->items[9], 0x40, 1);
-    screen->items[9]->methods->setPosition(screen->items[9], 0.5595f, 0.48f);
-    screen->items[9]->methods->setFont(screen->items[9], 1);
-    screen->items[5]->methods->changeState(screen->items[5], 0, 0);
-    screen->items[5]->methods->setFlags(screen->items[5], 0x40, 1);
-    screen->items[5]->methods->setPosition(screen->items[5], 0.31f, 0.772f);
-    screen->items[4]->methods->setFlags(screen->items[4], 0x40, 1);
-    screen->items[4]->methods->setPosition(screen->items[4], 0.31f, 0.71f);
-    screen->items[6]->methods->setFlags(screen->items[6], 0x40, 1);
-    screen->items[6]->methods->setPosition(screen->items[6], 0.31f, 0.83f);
-    screen->items[1]->methods->setAlignment(screen->items[1], 1, 3);
-    screen->items[2]->methods->setAlignment(screen->items[2], 2, 3);
-    screen->items[0]->methods->setFlags(screen->items[0], 0x40, 1);
-    screen->items[0]->methods->setTextOffset(screen->items[0], 1, 0.4f, 0.0f);
-    screen->items[1]->methods->changeState(screen->items[1], 0, 0);
-    screen->items[2]->methods->changeState(screen->items[2], 0, 0);
-    screen->items[0]->methods->setBounds(screen->items[0], mp_city_title_width, mp_city_title_height);
-    screen->items[1]->methods->setBounds(screen->items[1], mp_city_channel_arrow_width, mp_city_channel_arrow_height);
-    screen->items[2]->methods->setBounds(screen->items[2], mp_city_channel_arrow_width, mp_city_channel_arrow_height);
-    screen->items[1]->methods->setPosition(screen->items[1], mp_city_prev_arrow_x, mp_city_channel_arrow_y);
-    screen->items[2]->methods->setPosition(screen->items[2], mp_city_next_arrow_x, mp_city_channel_arrow_y);
+    screen->items[10]->vtable->set_list_font_mode(screen->items[10], 1);
+    screen->items[10]->vtable->set_row_pitch(screen->items[10], 0.045f);
+    screen->items[10]->vtable->set_text_scale(screen->items[10], 0.85f);
+    screen->items[10]->vtable->set_clip_width(screen->items[10], 0.31f);
+    screen->items[8]->vtable->set_list_font_mode(screen->items[8], 1);
+    screen->items[8]->vtable->set_row_pitch(screen->items[8], 0.045f);
+    screen->items[8]->vtable->set_text_scale(screen->items[8], 1.0f);
+    screen->items[3]->vtable->set_list_font_mode(screen->items[3], 1);
+    screen->items[3]->vtable->set_size(screen->items[3], 0.4f, 0.44f);
+    screen->items[3]->vtable->set_text_scale(screen->items[3], 1.0f);
+    screen->items[11]->vtable->set_font_mode(screen->items[11], 1);
+    screen->items[11]->vtable->set_anchor(screen->items[11], 2, 3);
+    screen->items[11]->vtable->set_flags(screen->items[11], 0x40, 1);
+    screen->items[11]->vtable->set_position(screen->items[11], 0.885f, 0.173f);
+    screen->items[11]->vtable->set_scale(screen->items[11], 0.3f, 0.05f);
+    screen->items[11]->vtable->set_shrink_to_fit(screen->items[11], 1, 0.12000000476837158f, 0.0f);
+    screen->items[11]->vtable->on_state_change(screen->items[11], 1, 0);
+    screen->items[7]->vtable->set_anchor(screen->items[7], 1, 3);
+    screen->items[7]->vtable->set_flags(screen->items[7], 0x40, 1);
+    screen->items[7]->vtable->set_position(screen->items[7], 0.5595f, 0.173f);
+    screen->items[7]->vtable->set_font_mode(screen->items[7], 1);
+    screen->items[9]->vtable->set_anchor(screen->items[9], 1, 3);
+    screen->items[9]->vtable->set_flags(screen->items[9], 0x40, 1);
+    screen->items[9]->vtable->set_position(screen->items[9], 0.5595f, 0.48f);
+    screen->items[9]->vtable->set_font_mode(screen->items[9], 1);
+    screen->items[5]->vtable->notify_state(screen->items[5], 0, 0);
+    screen->items[5]->vtable->set_flags(screen->items[5], 0x40, 1);
+    screen->items[5]->vtable->set_position(screen->items[5], 0.31f, 0.772f);
+    screen->items[4]->vtable->set_flags(screen->items[4], 0x40, 1);
+    screen->items[4]->vtable->set_position(screen->items[4], 0.31f, 0.71f);
+    screen->items[6]->vtable->set_flags(screen->items[6], 0x40, 1);
+    screen->items[6]->vtable->set_position(screen->items[6], 0.31f, 0.83f);
+    screen->items[1]->vtable->set_anchor(screen->items[1], 1, 3);
+    screen->items[2]->vtable->set_anchor(screen->items[2], 2, 3);
+    screen->items[0]->vtable->set_flags(screen->items[0], 0x40, 1);
+    screen->items[0]->vtable->set_shrink_to_fit(screen->items[0], 1, 0.4f, 0.0f);
+    screen->items[1]->vtable->notify_state(screen->items[1], 0, 0);
+    screen->items[2]->vtable->notify_state(screen->items[2], 0, 0);
+    screen->items[0]->vtable->set_size(screen->items[0], mp_city_title_width, mp_city_title_height);
+    screen->items[1]->vtable->set_size(screen->items[1], mp_city_channel_arrow_width, mp_city_channel_arrow_height);
+    screen->items[2]->vtable->set_size(screen->items[2], mp_city_channel_arrow_width, mp_city_channel_arrow_height);
+    screen->items[1]->vtable->set_position(screen->items[1], mp_city_prev_arrow_x, mp_city_channel_arrow_y);
+    screen->items[2]->vtable->set_position(screen->items[2], mp_city_next_arrow_x, mp_city_channel_arrow_y);
 
     item = &screen->items[4];
     for (i = 2; i >= 0; i--) {
-        (*item)->methods->setTextOffset(*item, 1, 0.4229999780654907f, 0.0f);
+        (*item)->vtable->set_shrink_to_fit(*item, 1, 0.4229999780654907f, 0.0f);
         item++;
     }
 
@@ -167,9 +141,9 @@ void mp_city_open(struct MpMenu *page) {
     for (i = 0; i < 16; i++) {
         f32 x = i % 4;
         f32 y = i / 4;
-        (*item)->methods->setSize(*item, 0.0275f, 0.035f);
-        (*item)->methods->setPosition(*item, 0.875f - x * 0.032f, y * 0.0575f + 0.223f);
-        (*item)->methods->setImage(*item, 0xED26);
+        (*item)->vtable->set_scale(*item, 0.0275f, 0.035f);
+        (*item)->vtable->set_position(*item, 0.875f - x * 0.032f, y * 0.0575f + 0.223f);
+        (*item)->vtable->set_image(*item, 0xED26);
         item++;
     }
 
@@ -178,13 +152,13 @@ void mp_city_open(struct MpMenu *page) {
     mp_menu_element_set_flags(page, 0x40, 1);
     mp_city_reset_lists(page);
     if (page->unk_2F0 == 2) {
-        screen->items[0]->methods->setState(screen->items[0], 3, 0);
+        screen->items[0]->vtable->on_state_change(screen->items[0], 3, 0);
         mp_menu_select_item(page, 4, 0);
     } else if (page->unk_2F0 == 3) {
-        screen->items[0]->methods->setState(screen->items[0], 1, 0);
+        screen->items[0]->vtable->on_state_change(screen->items[0], 1, 0);
         mp_menu_select_item(page, 4, 0);
     } else {
-        screen->items[0]->methods->setState(screen->items[0], 3, 0);
+        screen->items[0]->vtable->on_state_change(screen->items[0], 3, 0);
         mp_menu_select_item(page, 0, 0);
     }
     page->unk_310 = 250;

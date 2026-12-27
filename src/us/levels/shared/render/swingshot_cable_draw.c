@@ -5,6 +5,7 @@
 #include "structs/moby.h"
 #include "structs/shared_render_records.h"
 #include "structs/render_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L39_00529D78 */
 #include "vu0.h"
@@ -21,7 +22,7 @@ extern f32 angle_add_us(f32, f32);
 extern f32 fast_cos_us(f32);
 extern f32 fast_sin_us(f32);
 extern s32 rand_int_mp_us(s32, s32);
-extern u8 *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern void fx_billboard_us(void *, s32, u32, s32, f32, f32, f32);
 extern void vec3_cross_us(void *, void *, void *);
 extern f32 angle_wrap_us(f32);
@@ -59,7 +60,7 @@ void swingshot_cable_draw_us(struct Self_0052AA00 *self) {
     f32 a;
     f32 amp;
     f32 sc;
-    u8 *r;
+    struct Particle *r;
     s32 k;
     unsigned long tex;
     unsigned long t2 = 0xFF9000000260;
@@ -132,7 +133,7 @@ void swingshot_cable_draw_us(struct Self_0052AA00 *self) {
         r = particle_spawn_sprite_us(&start, &vel, k, 0xFF20, n, 0x30, 0x30,
                               s * 210000.0f, 4200.0f, 0.0044444446f, 0);
         if (r != 0) {
-            r[2] = *sparkle_textures_mp_us;
+            r->texture = *sparkle_textures_mp_us;
         }
         fx_billboard_us(&start, 0x31, 0x2F208040, 1, 0.25f, 0.125f, 0.0f);
         fx_billboard_us(&start, 0x31, 0x2F208040, 1, 0.4f, 0.124f, 0.0f);

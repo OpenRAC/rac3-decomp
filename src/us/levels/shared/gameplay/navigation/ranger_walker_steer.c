@@ -31,9 +31,9 @@ void ranger_walker_steer_us(struct Moby *m, struct WalkerRecord *w, void *target
         angle_approach(&m->rotation.z, yaw, w->goal, w->slew, w->accel, &w->top, 0);
     }
     diff = angle_between_us(m->rotation.z, yaw);
-    if (!(w->flags & 0x10) && diff > w->unk_30) {
+    if (!(w->flags & 0x10) && diff > w->turn_limit) {
         qzero(&z);
-        if (diff - w->unk_30 > w->top * 30.0f) {
+        if (diff - w->turn_limit > w->top * 30.0f) {
             w->unk_9C |= 2;
         }
     }

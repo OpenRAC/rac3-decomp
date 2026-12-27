@@ -23,13 +23,6 @@ s32 sif_rpc_get_fpacket(SifRpcData *p);
 s32 sif_rpc_get_fpacket_by_index(SceReadView *p, s32 i);
 s32 isceSifSendCmd(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern s32 sif_rpc_get_fpacket(SifRpcData *);
-typedef struct {
-    u8 pad[0x14];
-    void *paddr;
-    s32 rpc_id;
-    void *client;
-    s32 rno;
-} SifRpcBindPacket;
 extern u8 sif_rpc_data[];
 extern s32 delete_sema_syscall(s32);
 extern void wait_sema_syscall(s32);

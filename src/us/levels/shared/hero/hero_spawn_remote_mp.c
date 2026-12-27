@@ -141,7 +141,7 @@ extern u8 D_L39_00246330_00663C40[] __attribute__((section(".sdata")));
 extern void mp_class_interfaces_copy(void);
 extern void *hero_construct_base_mp(u8 *p);
 extern void copy_memory_aligned_us(void *, void *, s32);
-extern Mdl_00666518 *moby_spawn_us(s32, s32);
+extern struct Moby *moby_spawn_us(s32, s32);
 extern void moby_follow_parent(void *, s32);
 extern void *mp_strcpy_us(void *, void *);
 extern void hero_marker_spawn_mp(u8 *);
@@ -291,7 +291,7 @@ void hero_spawn_remote_mp_us(struct MpRemoteHeroRecordsUnk2558 *o) {
     V_00666518 v;
     s32 idx;
     MpHeroRecord *g;
-    Mdl_00666518 *m;
+    struct Moby *m;
     s32 i;
     f32 f;
     u8 team;
@@ -302,7 +302,7 @@ void hero_spawn_remote_mp_us(struct MpRemoteHeroRecordsUnk2558 *o) {
     g = Ctor_00666518(&mp_remote_hero_records_us[idx]);
     m = moby_spawn_us(mp_player_moby_classes_us[mp_match_settings_ptr_us->skins[idx]], 0x80);
     moby_follow_parent(m, 0);
-    m->unk_7E = (m->unk_7E | 0x80) & 0x8F | mp_match_settings_ptr_us->teams[idx] * 16;
+    m->armor_tint = (m->armor_tint | 0x80) & 0x8F | mp_match_settings_ptr_us->teams[idx] * 16;
     v.x = o->unk_04->unk_10;
     v.y = o->unk_04->unk_14;
     v.z = o->unk_04->unk_18;

@@ -32,7 +32,7 @@ void message_box_init_mp(struct MessageBoxRecord *box, void *pool) {
     box->unk_1B4 = 0x28;
     box->unk_1A4 = 1;
     box->unk_190 = 1;
-    mp_memset((s8 *)box + 0x1B8, 0, 0x78);
+    mp_memset(box->unk_1B8, 0, 0x78);
     if (pool != 0) {
         struct MessageBoxBgColor *position;
         struct MessageBoxBgColor *bg_color;

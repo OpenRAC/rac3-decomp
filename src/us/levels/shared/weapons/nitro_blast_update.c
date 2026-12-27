@@ -7,6 +7,7 @@
 #include "structs/moby.h"
 #include "structs/weapons_types.h"
 #include "structs/globals_network.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L01_0035E718 */
 
@@ -66,13 +67,13 @@ void nitro_blast_update_us(struct Moby *m) {
     extern f32 fast_cos_us(f32);
     extern f32 fast_sin_us(f32);
     extern s32 rand_int_us(s32, s32);
-    extern u8 *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
     extern f32 vec_length_us(void *);
     extern void nitro_acid_cloud_spawn_us(void *, void *, s32);
     extern void rand_direction_us(void *, f32, f32);
     extern void particle_spawn_slowing_ray(void *, void *, f32, s32, s32, s32, s32, s32, f32, f32, f32);
-    extern u8 *particle_spawn_sparkle(void *, s32, f32, f32, s32, s32, s32, void *, f32, s32);
-    extern u8 *particle_spawn_burst(void *, s32, f32, f32, s32, s32, s32, void *, s32, s32, s16, s32);
+    extern struct Particle *particle_spawn_sparkle(void *, s32, f32, f32, s32, s32, s32, void *, f32, s32);
+    extern struct Particle *particle_spawn_burst(void *, s32, f32, f32, s32, s32, s32, void *, s32, s32, s16, s32);
     extern s32 sphere_frustum_classify_us(void *, f32);
     extern void vec_set_length_us(void *, void *, f32);
     extern s32 ball_damage_us(void *, s32, void *, void *, f32);
@@ -91,7 +92,7 @@ void nitro_blast_update_us(struct Moby *m) {
     s32 i,j,k, n, life;
     u32 kind;
     f32 ang, len, dmg;
-    u8 *p;
+    struct Particle *p;
 
 
     if (hero_ground_carry_check()) {
@@ -131,7 +132,7 @@ void nitro_blast_update_us(struct Moby *m) {
                 p = particle_spawn_sprite_us(&pos, &vel, life, colour, rand_int_us(-2, -4), 0x40, 0,
                                       126000.01f, 231000.0f, 0.0f, 0);
                 if (p != 0) {
-                    p[2] = *particle_type_textures_us[0x17];
+                    p->texture = *particle_type_textures_us[0x17];
                 }
             }
         } else {

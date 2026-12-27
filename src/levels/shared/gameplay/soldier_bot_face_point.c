@@ -17,6 +17,7 @@
 #include "structs/cuboid.h"
 #include "pvars/soldier_bot.h"
 #include "pvars/shared_render.h"
+#include "structs/enemy.h"
 
 typedef struct {
     /* 0x000 */ u8 unk_00[0x220];
@@ -200,7 +201,7 @@ extern s32 walker_follow_path_by_index(struct Moby *, s32);
 extern s32 walker_turn_towards_point(struct Moby *, void *);
 extern void walker_turn_towards_direction(struct Moby *, void *);
 extern s32 rand_below(s32);
-extern f32 *moby_damage_record(struct Moby *);
+extern struct DamageRecord *moby_damage_record(struct Moby *);
 extern s32 moby_group_count(s32, s32, s32);
 extern s32 walker_jump_step(struct Moby *, f32, f32, f32);
 extern f32 moby_anim_frame_number(struct Moby *);
@@ -425,7 +426,7 @@ void soldier_bot_update(struct Moby *moby) {
                 if (pvars->flying != 0) {
                     a = 0x13;
                     b = 2;
-                    pvars->walk_flags |= 0x414;
+                    pvars->walker.flags |= 0x414;
                 } else {
                     a = 4;
                     b = 4;
@@ -465,7 +466,7 @@ void soldier_bot_update(struct Moby *moby) {
                     a = moby->prev_seq;
                 }
                 if (pvars->flying != 0) {
-                    pvars->walk_flags |= 0x414;
+                    pvars->walker.flags |= 0x414;
                     a = 0x13;
                 }
             }
@@ -489,7 +490,7 @@ void soldier_bot_update(struct Moby *moby) {
             if (r != 0) {
                 moby_set_state(moby, 1, -1);
             } else if (soldier_bot_is_flying((u8 *)moby) != 0) {
-                walker_turn_towards_point(moby, &((vu0_q *)&map_path_table[pvars->patrol_path]->pts)[pvars->path_point]);
+                walker_turn_towards_point(moby, &((vu0_q *)&map_path_table[pvars->patrol_path]->pts)[pvars->walker.path_point]);
             }
         } else if (rand_below(0xFA) == 0) {
             moby_set_state(moby, 2, -1);
@@ -525,8 +526,8 @@ void soldier_bot_update(struct Moby *moby) {
         pvars->torso->state = 0x10;
         if (frame_counter >= 3) {
             struct Moby *t = (struct Moby *)(moby_array + pvars->wait_moby * 0x100);
-            f32 *hp = moby_damage_record(t);
-            if ((t == 0) || (t->state == 0xFE) || (t->state == 0xFD) || ((hp != 0) && (*hp <= 0.0f))) {
+            struct DamageRecord *hp = moby_damage_record(t);
+            if ((t == 0) || (t->state == 0xFE) || (t->state == 0xFD) || ((hp != 0) && (hp->health <= 0.0f))) {
                 *(vu0_q *)&pvars->goal = *(vu0_q *)&((struct Moby *)(moby_array + pvars->wait_moby * 0x100))->position;
                 if (timer_tick_003560C8((u8 *)&pvars->appear_timer) != 0) {
                     pvars->waiting = 0;
@@ -641,8 +642,8 @@ void soldier_bot_update(struct Moby *moby) {
         }
         if (pvars->target_seen == 1) {
             moby_set_state(moby, 0xA, 2);
-        } else if (vec_distance_xy((u8 *)&moby->position, (u8 *)&pvars->start_point) <= pvars->arrive_distance) {
-            if (pvars->turn_limit < fabs_asm(angle_between(moby->rotation.z, pvars->start_yaw))) {
+        } else if (vec_distance_xy((u8 *)&moby->position, (u8 *)&pvars->start_point) <= pvars->walker.stop_distance) {
+            if (pvars->walker.turn_limit < fabs_asm(angle_between(moby->rotation.z, pvars->start_yaw))) {
                 walker_turn_towards(moby, pvars->start_yaw);
             } else {
                 walker_set_params(moby, 0.012f, 0.15f, 0.020943953f, 0.17453294f);
@@ -756,9 +757,9 @@ void soldier_bot_update(struct Moby *moby) {
                     }
                 }
                 if (r & 3) {
-                    pvars->stuck_frames++;
+                    pvars->walker.timer++;
                 }
-                if (pvars->stuck_frames > 0x32) {
+                if (pvars->walker.timer > 0x32) {
                     *(vu0_q *)&pvars->goal = *(vu0_q *)&moby->position;
                 }
             }
@@ -795,7 +796,7 @@ void soldier_bot_update(struct Moby *moby) {
                     r = walker_follow_path_by_index(moby, pvars->attack_path);
                 }
                 if (soldier_bot_is_flying((u8 *)moby) != 0) {
-                    struct SoldierBotRecord3 *pf = (struct SoldierBotRecord3 *)((u8 *)&pvars->unk_70);
+                    struct SoldierBotRecord3 *pf = (struct SoldierBotRecord3 *)((u8 *)&pvars->walker.walker);
                     if (pvars->step != 0) {
                         walker_turn_towards_point(moby, (u8 *)&pvars->aim_point);
                     } else if (dist2_xy((u8 *)&moby->position, &((vu0_q *)&map_path_table[pvars->attack_path]->pts)[pf->unk_C8]) < 25.0f) {
@@ -865,7 +866,7 @@ void soldier_bot_update(struct Moby *moby) {
                     r = walker_follow_path_by_index(moby, pvars->enter_path);
                 }
                 if (soldier_bot_is_flying((u8 *)moby) != 0) {
-                    struct SoldierBotRecord3 *pf = (struct SoldierBotRecord3 *)((u8 *)&pvars->unk_70);
+                    struct SoldierBotRecord3 *pf = (struct SoldierBotRecord3 *)((u8 *)&pvars->walker.walker);
                     if (pvars->step != 0) {
                         walker_turn_towards_point(moby, (u8 *)&pvars->aim_point);
                     } else if (dist2_xy((u8 *)&moby->position, &((vu0_q *)&map_path_table[pvars->enter_path]->pts)[pf->unk_C8]) < 25.0f) {
@@ -1339,7 +1340,7 @@ void soldier_bot_update(struct Moby *moby) {
             pvars->torso->state = 4;
             moby_anim_blend(moby, 0x12, 0, 8);
             moby_anim_blend(pvars->torso, 2, 0, 8);
-            pvars->walk_flags |= 0x414;
+            pvars->walker.flags |= 0x414;
         }
         camera_scripted_cond(moby);
         if (moby->anim_flags & 2) {
@@ -1351,11 +1352,11 @@ void soldier_bot_update(struct Moby *moby) {
         if (moby_state_entered(moby) != 0) {
             pvars->torso->state = 4;
             moby_anim_blend(pvars->torso, 2, 0, 8);
-            pvars->walk_flags &= ~0x414;
+            pvars->walker.flags &= ~0x414;
         }
         walker_step_in_place(moby);
         if ((moby->prev_seq != 0x14) && (moby->cur_seq != 0x14)) {
-            if ((moby->position.z - pvars->unk_100) < 0.05f) {
+            if ((moby->position.z - pvars->walker.ground_z) < 0.05f) {
                 moby_anim_blend(moby, 0x14, 0, 8);
             }
         } else if (moby->anim_flags & 2) {
@@ -1742,25 +1743,25 @@ s32 soldier_bot_init(u8 *moby_bytes) {
  pvars->reaction.repel=0.150000006f;
  pvars->reaction.unk_6C[0]=6;
  pvars->reaction.unk_6C[1]=12;
- pvars->unk_AC=pvars->unk_404;
+ pvars->walker.spline_index=pvars->unk_404;
  pvars->reaction.finish_frame=27;
  pvars->reaction.unk_6C[2]=6;
  pvars->reaction.unk_6C[3]=12;
  pvars->reaction.heavy_hit_share=0.5f;
  pvars->reaction.light_hit_share=0.200000003f;
  pvars->reaction.collision_id=pvars->unk_404;
- pvars->unk_70=0.6875f;
- pvars->unk_74=0.3125f;
+ pvars->walker.walker=0.6875f;
+ pvars->walker.unk_04=0.3125f;
  pvars->reaction.unk_77=1;
  pvars->reaction.unk_78=0;
  pvars->reaction.unk_79=0;
  *(s16 *)&pvars->reaction.flags=0;
  pvars->reaction.checks_ground=1;
- pvars->unk_78=1.25f;
- pvars->unk_7C=2.1875f;
- pvars->unk_80=1.658062816f;
- pvars->turn_limit=0.8726646304f;
- pvars->unk_9C=0.003920000046491623f;
+ pvars->walker.unk_08=1.25f;
+ pvars->walker.unk_0C=2.1875f;
+ pvars->walker.unk_10=1.658062816f;
+ pvars->walker.turn_limit=0.8726646304f;
+ pvars->walker.unk_2C=0.003920000046491623f;
 
  walker_set_params((struct Moby *)moby,0.012000000104308128f,0.15000000596046448f,0.020943952724337578f,0.1745329350233078f);
  pvars->damage.unk_28=20;
@@ -1844,12 +1845,12 @@ configured:
   pvars->torso->mode_flags|=4;
  }
  if(pvars->delayed) {
-  pvars->walk_flags|=4;
-  pvars->unk_78=0.7f;
-  pvars->unk_7C=0.7f;
+  pvars->walker.flags|=4;
+  pvars->walker.unk_08=0.7f;
+  pvars->walker.unk_0C=0.7f;
   moby->mode_flags|=0x100;
-  pvars->unk_80=12.566371f;
-  pvars->walk_flags|=1;
+  pvars->walker.unk_10=12.566371f;
+  pvars->walker.flags|=1;
  }
  if(pvars->flying) {
   pvars->fires_on_the_move=1;
@@ -1859,7 +1860,7 @@ configured:
   moby_anim_blend(pvars->torso,2,0,0);
   moby_anim_blend(moby,19,0,1);
   moby_anim_blend(pvars->torso,2,0,1);
-  pvars->walk_flags|=0x414;
+  pvars->walker.flags|=0x414;
  }
  return 0;
 }

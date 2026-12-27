@@ -23,11 +23,6 @@ typedef struct {
 } CutsceneActorClass;
 
 typedef struct {
-    /* 0x00 */ u8 pad[0x10];
-    /* 0x10 */ f32 unk_10;
-} FlameDamageRecord;
-
-typedef struct {
     /* 0x00 */ vu0_v4 a;
     /* 0x10 */ vu0_v4 b;
 } FlameVolume;
@@ -532,7 +527,9 @@ typedef struct {
 } KnockbackMotion;
 
 typedef struct {
-    /* 0x00 */ u8 pad[0x20];
+    /* 0x00 */ u8 pad[0xC];
+    /* 0x0C */ s32 (*unk_0C)(void);
+    /* 0x10 */ u8 unk_10[0x10];
     /* 0x20 */ u8 *unk_20;
     /* 0x24 */ void (*unk_24)(void);
     /* 0x28 */ s32 unk_28;
@@ -560,51 +557,9 @@ typedef struct {
 } MobyAnimSeqHead;
 
 typedef struct {
-    /* 0x00 */ u8 unk_00[0x24];
-    /* 0x24 */ MobyAnimClass *unk_24;
-    /* 0x28 */ u8 unk_28[0x18];
-    /* 0x40 */ u8 clamped_key;
-    /* 0x41 */ u8 last_key;
-    /* 0x42 */ u8 unk_42;
-    /* 0x43 */ u8 unk_43;
-    /* 0x44 */ s32 unk_44;
-    /* 0x48 */ f32 unk_48;
-    /* 0x4C */ f32 unk_4C;
-    /* 0x50 */ u8 unk_50[8];
-    /* 0x58 */ f32 *unk_58;
-    /* 0x5C */ u8 p5c[4];
-    /* 0x60 */ u8 unk_60;
-    /* 0x61 */ u8 unk_61[0xB];
-    /* 0x6C */ u8 unk_6C;
-} MobyAnimState;
-
-typedef struct {
     /* 0x00 */ u8 thresholds[16];
     /* 0x10 */ f32 previous;
 } MobyBangleBreakState;
-
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x24];
-    /* 0x24 */ MobyAnimClass *unk_24;
-    /* 0x28 */ u8 unk_28[0x18];
-    /* 0x40 */ u8 pose_slot;
-    /* 0x41 */ u8 keyframe;
-    /* 0x42 */ u8 unk_42;
-    /* 0x43 */ u8 sequence;
-    /* 0x44 */ f32 unk_44;
-    /* 0x48 */ f32 unk_48;
-    /* 0x4C */ f32 unk_4C;
-    /* 0x50 */ void *unk_50;
-    /* 0x54 */ void *unk_54;
-    /* 0x58 */ u8 unk_58[8];
-    /* 0x60 */ u8 unk_60;
-    /* 0x61 */ u8 unk_61[0xB];
-    /* 0x6C */ u8 unk_6C;
-    /* 0x6D */ u8 unk_6D[0x13];
-    /* 0x80 */ vu0_q unk_80;
-    /* 0x90 */ u8 unk_90[0x19];
-    /* 0xA9 */ u8 unk_A9;
-} MobyBlendState;
 
 typedef union {
     u8 b[0x1B0];
@@ -615,11 +570,6 @@ typedef struct {
     /* 0x00 */ u8 unk_00[0x64];
     /* 0x64 */ s32 unk_64;
 } MobyBurstDebrisThranView;
-
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x48];
-    /* 0x48 */ u8 *tbl[1];
-} MobyClassSeqTable;
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x10];
@@ -646,28 +596,6 @@ typedef struct MobyJointLayer {
     /* 0x00 */ u8 unk_00[8];
     /* 0x08 */ struct MobyJointLayer *next;
 } MobyJointLayer;
-
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x54];
-    /* 0x54 */ MobyJointLayer *head;
-} MobyJointLayerList;
-
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x24];
-    /* 0x24 */ MobyClassSeqTable *unk_24;
-    /* 0x28 */ u8 unk_28[0x18];
-    /* 0x40 */ u8 unk_40;
-    /* 0x41 */ u8 unk_41;
-    /* 0x42 */ u8 unk_42;
-    /* 0x43 */ u8 unk_43;
-    /* 0x44 */ u8 unk_44[0x14];
-    /* 0x58 */ s32 unk_58;
-    /* 0x5C */ s32 unk_5C;
-    /* 0x60 */ u8 unk_60[0xC];
-    /* 0x6C */ u8 unk_6C;
-    /* 0x6D */ u8 unk_6D;
-    /* 0x6E */ u8 unk_6E;
-} MobyKeyframeState;
 
 typedef struct {
     /* 0x00 */ s16 unk_00;
@@ -710,18 +638,6 @@ typedef struct {
 } MobyKnockbackStepKnockbackMotion;
 
 typedef struct {
-    /* 0x00 */ u8 unk_00[0x24];
-    /* 0x24 */ void *unk_24;
-    /* 0x28 */ u8 unk_28[0xC];
-    /* 0x34 */ u16 unk_34;
-    /* 0x36 */ u8 unk_36[0x36];
-    /* 0x6C */ u8 unk_6C;
-    /* 0x6D */ u8 unk_6D;
-    /* 0x6E */ u8 unk_6E[0xE];
-    /* 0x7C */ u16 unk_7C;
-} MobyLoopSound;
-
-typedef struct {
     /* 0x00 */ vu0_v4 a;
     /* 0x10 */ vu0_v4 b;
 } MobyShapePoint;
@@ -734,11 +650,6 @@ typedef struct MorphedPlayerAttackerGuber {
         s32 (*f1C)(struct MorphedPlayerAttackerGuber *, s32);
     } *vt14;
 } MorphedPlayerAttackerGuber;
-
-typedef struct {
-    /* 0x00 */ u8 pad0[0x20];
-    /* 0x20 */ struct Moby *moby;
-} MorphedPlayerHit;
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x7C];
@@ -832,14 +743,6 @@ typedef struct {
     /* 0x10 */ SceneMobySetupView unk_10;
     /* 0x30 */ ExhaustParticleMotion s20;
 } SceneMobySetupModeBitsView;
-
-typedef struct {
-    /* 0x00 */ u8 pad0[2];
-    /* 0x02 */ u8 unk_02;
-    /* 0x03 */ u8 pad3[0xD];
-    /* 0x10 */ vu0_v4 pos;
-    /* 0x20 */ vu0_v4 org;
-} SparkRayParticle;
 
 typedef struct {
     /* 0x00 */ s16 lifeMax;

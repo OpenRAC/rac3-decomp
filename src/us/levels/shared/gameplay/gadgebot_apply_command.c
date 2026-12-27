@@ -73,7 +73,7 @@ void gadgebot_apply_command_us(struct Moby *a) {
         if (mode != 1) {
             return;
         }
-        d = dist2_xy(&hero_us.pos, (u8 *)a + 0x10);
+        d = dist2_xy(&hero_us.pos, &a->position);
         if (d < 144.0f) {
             va = a->position;
             vb = *(vu0_v4 *)&hero_us.pos;

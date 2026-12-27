@@ -24,7 +24,7 @@ extern void moby_set_state(struct Moby *m, s32 a1, s32 a2);
 __asm__(".extern D_L40_002485DC, 4");
 extern u8 *moby_array_base_us; /* the moby array */
 extern void moby_colour_pulse_update_us(struct Moby *m);
-extern u8 *damage_queue_get(void *m, s32 kind, s32 a2);
+extern struct MobyHit *damage_queue_get(void *m, s32 kind, s32 a2);
 extern u8 *moby_get_guber(u8 *m);
 extern void timer_tick_short_us(void *p);
 extern void func_003BF4F8(struct Moby *m, void *mb);
@@ -48,7 +48,7 @@ s32 ranger_take_damage_us(struct Moby *m, struct RangerTakeTargetVars *mb, s32 u
     struct RangerVars *v = m->pvar;
     struct ClassL01_0044fcd0Health *tv;
     u8 *x;
-    struct UnitTakeHitRecord *hit;
+    struct MobyHit *hit;
     struct Moby *src;
     RangerTakeDamageData *g;
     f32 dmg;
@@ -81,8 +81,8 @@ s32 ranger_take_damage_us(struct Moby *m, struct RangerTakeTargetVars *mb, s32 u
         }
         ((struct Moby *)v->torso)->hit = 0xFF;
     }
-    if (hit->attacker != 0 && ((struct Moby *)hit->attacker)->oclass == 0x1849 && ((struct Moby *)hit->attacker)->pvar != 0) {
-        if (((RangerTakeDamageVars *)((struct Moby *)hit->attacker)->pvar)->unk_2C == v->team_code) {
+    if (hit->attacker != 0 && hit->attacker->oclass == 0x1849 && hit->attacker->pvar != 0) {
+        if (((RangerTakeDamageVars *)hit->attacker->pvar)->unk_2C == v->team_code) {
             hit = 0;
         }
     }
@@ -110,12 +110,12 @@ done:
         if (hit != 0) {
             v->pulse.to[0] = 0xC8;
             func_003BF4F8(m, &v->pulse);
-            hv = hit->raw_damage;
-            if (mb->unk_A8 != 0.0f && hit->attacker != 0 && m->oclass == ((struct Moby *)hit->attacker)->oclass) {
-                hit->raw_damage = hv * mb->unk_A8;
+            hv = hit->damage;
+            if (mb->unk_A8 != 0.0f && hit->attacker != 0 && m->oclass == hit->attacker->oclass) {
+                hit->damage = hv * mb->unk_A8;
             }
             v->damage.hit_delay = 10;
-            if (hit->attacker != 0 && ((struct Moby *)hit->attacker)->oclass == 0x108F) {
+            if (hit->attacker != 0 && hit->attacker->oclass == 0x108F) {
                 v->damage.hit_delay = 0x3C;
             }
         }

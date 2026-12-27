@@ -3,12 +3,13 @@
 #include "structs/shared_gameplay_records.h"
 #include "common.h"
 #include "vu0.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L05_003BC008 */
 extern void vec_scale_us(void *, void *, f32);
 extern f32 rand_range_us(f32, f32);
 extern f32 rand_range_signed_us(f32, f32);
-extern struct ZapImpactSmokeParticle *particle_spawn_smoke_us(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+extern struct Particle *particle_spawn_smoke_us(void *, f32, f32, f32, f32, s32, void *, u32, s32);
 extern vu0_v4 hero_gravity_down_us;
 extern vu0_v4 D_L05_001E2700_003BC008;
 
@@ -17,8 +18,8 @@ void zap_impact_smoke_us(vu0_v4 *pos) {
     vu0_v4 d;
     vu0_v4 a;
     vu0_v4 c;
-    struct ZapImpactSmokeParticle *r;
-    struct ZapImpactSmokeParticleData *t;
+    struct Particle *r;
+    SmokeData *t;
     s32 i;
     s32 k;
     f32 sz;
@@ -33,14 +34,14 @@ void zap_impact_smoke_us(vu0_v4 *pos) {
         c.z = pos->z + rand_range_signed_us(0.0f, 0.2f);
         r = particle_spawn_smoke_us(&c, 0.0f, 1.0f, 1.01f, sz, k, &a, 0x7F202020, 0);
         if (r != 0) {
-            r->unk_0A = 0x5a;
-            t = (u8 *)r + 0x20;
-            r->unk_03 = 0x44;
-            r->unk_09 = 0x44;
-            t->unk_1C = 5.0f;
-            t->unk_04 = 3;
-            t->unk_0A = 0x30;
-            t->unk_0B = r->unk_0A;
+            r->timer = 0x5a;
+            t = &r->data.smoke;
+            r->blend = 0x44;
+            r->draw_range = 0x44;
+            t->drift.w = 5.0f;
+            t->state = 3;
+            t->alpha = 0x30;
+            t->fade_frames = r->timer;
         }
     }
 }

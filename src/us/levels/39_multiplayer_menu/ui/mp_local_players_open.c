@@ -4,36 +4,20 @@
 #include "names/us/levels/shared.h"
 #include "structs/globals_ui.h"
 #include "structs/mp_match.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006AB050 */
-typedef struct LocalPlayersWidget LocalPlayersWidget;
-typedef struct LocalPlayersWidgetMethods {
-    u8 pad0[0x1C];
-    void (*unk_1C)(LocalPlayersWidget *, s32, s32);
-    u8 pad20[4];
-    void (*unk_24)(LocalPlayersWidget *, s32);
-    u8 pad28[0x18];
-    void (*unk_40)(LocalPlayersWidget *, s32);
-    void (*unk_44)(LocalPlayersWidget *, s32, f32, f32);
-    void (*unk_48)(LocalPlayersWidget *, s32, s32);
-    u8 pad4C[0x90];
-    s32 (*unk_DC)(LocalPlayersWidget *, s32);
-} LocalPlayersWidgetMethods;
-struct LocalPlayersWidget {
-    u8 pad[0x60];
-    LocalPlayersWidgetMethods *vt;
-};
 typedef struct LocalPlayersScreen {
     u8 pad0[0x110];
-    LocalPlayersWidget *unk_110;
-    LocalPlayersWidget *unk_114;
-    LocalPlayersWidget *unk_118;
+    struct MpWidget *unk_110;
+    struct MpWidget *unk_114;
+    struct MpWidget *unk_118;
     u8 pad11C[4];
-    LocalPlayersWidget *unk_120;
-    LocalPlayersWidget *slot;
-    LocalPlayersWidget *slot2;
-    LocalPlayersWidget *slot3;
-    LocalPlayersWidget *grid[4][4];
+    struct MpWidget *unk_120;
+    struct MpWidget *slot;
+    struct MpWidget *slot2;
+    struct MpWidget *slot3;
+    struct MpWidget *grid[4][4];
     u8 pad170[0x138];
     s32 unk_2A8[4];
     s32 unk_2B8[8];
@@ -105,10 +89,10 @@ extern void mp_local_players_enable_start(u8 *);
 extern void music_play_random_mp(s32, s32, s32);
 
 /* Format a localized label in the buffer and install it on the widget. */
-static __inline__ void label_006AD9A0(LocalPlayersWidget **slot, char *fmt, s32 id) {
+static __inline__ void label_006AD9A0(struct MpWidget **slot, char *fmt, s32 id) {
     char buf[0x50];
     mp_sprintf_us(buf, fmt, text_get_us(id));
-    (*slot)->vt->unk_24(*slot, (s32)buf);
+    (*slot)->vtable->set_name(*slot, (s32)buf);
 }
 
 /* Screen 23 (local staging). Show the map and mode and prepare the four local slots. Allow eight
@@ -119,7 +103,7 @@ void mp_local_players_open_us(LocalPlayersScreen *this) {
     s32 i;
     s32 j;
     s32 k;
-    LocalPlayersWidget **p;
+    struct MpWidget **p;
 
     mp_menu_slot_push(0x410000);
     mp_menu_frame_reset(0);
@@ -144,34 +128,34 @@ void mp_local_players_open_us(LocalPlayersScreen *this) {
     label_006AD9A0(&this->slot3, D_L39_00248CF0, 0x1632);
 
     for (p = this->grid[3], j = 0; j < 4; j++, p++) {
-        p[-12]->vt->unk_1C(p[-12], 0, 0);
-        p[-4]->vt->unk_1C(p[-4], 0, 0);
-        p[-8]->vt->unk_1C(p[-8], 0, 0);
-        p[0]->vt->unk_1C(p[0], 0, 0);
-        p[-12]->vt->unk_48(p[-12], 1, 3);
-        p[0]->vt->unk_48(p[0], 3, 3);
-        p[-12]->vt->unk_44(p[-12], 1, D_001DD428_sda_006AB050, 0.0f);
-        p[0]->vt->unk_44(p[0], 1, D_L39_00248CC0[0], 0.0f);
-        p[-12]->vt->unk_40(p[-12], 1);
-        p[0]->vt->unk_40(p[0], 1);
+        p[-12]->vtable->on_state_change(p[-12], 0, 0);
+        p[-4]->vtable->on_state_change(p[-4], 0, 0);
+        p[-8]->vtable->on_state_change(p[-8], 0, 0);
+        p[0]->vtable->on_state_change(p[0], 0, 0);
+        p[-12]->vtable->set_anchor(p[-12], 1, 3);
+        p[0]->vtable->set_anchor(p[0], 3, 3);
+        p[-12]->vtable->set_shrink_to_fit(p[-12], 1, D_001DD428_sda_006AB050, 0.0f);
+        p[0]->vtable->set_shrink_to_fit(p[0], 1, D_L39_00248CC0[0], 0.0f);
+        p[-12]->vtable->set_font_mode(p[-12], 1);
+        p[0]->vtable->set_font_mode(p[0], 1);
     }
 
-    this->unk_120->vt->unk_DC(this->unk_120, mp_match_settings_ptr_us->level % 10 + 0x25);
-    this->unk_110->vt->unk_1C(this->unk_110, 1, 0);
-    this->unk_114->vt->unk_1C(this->unk_114, 1, 0);
-    this->unk_114->vt->unk_40(this->unk_114, 1);
-    this->unk_118->vt->unk_1C(this->unk_118, 1, 0);
-    this->unk_118->vt->unk_40(this->unk_118, 1);
-    this->slot->vt->unk_48(this->slot, 1, 3);
-    this->slot->vt->unk_1C(this->slot, 1, 0);
-    this->slot->vt->unk_40(this->slot, 1);
-    this->slot->vt->unk_44(this->slot, 1, D_001DD428_sda_006AB050, 0.0f);
-    this->slot2->vt->unk_1C(this->slot2, 1, 0);
-    this->slot2->vt->unk_40(this->slot2, 1);
-    this->slot2->vt->unk_44(this->slot2, 1, D_L39_00248CBC[0], 0.0f);
-    this->slot3->vt->unk_1C(this->slot3, 1, 0);
-    this->slot3->vt->unk_40(this->slot3, 1);
-    this->slot3->vt->unk_44(this->slot3, 1, D_L39_00248CC0[0], 0.0f);
+    this->unk_120->vtable->set_image(this->unk_120, mp_match_settings_ptr_us->level % 10 + 0x25);
+    this->unk_110->vtable->on_state_change(this->unk_110, 1, 0);
+    this->unk_114->vtable->on_state_change(this->unk_114, 1, 0);
+    this->unk_114->vtable->set_font_mode(this->unk_114, 1);
+    this->unk_118->vtable->on_state_change(this->unk_118, 1, 0);
+    this->unk_118->vtable->set_font_mode(this->unk_118, 1);
+    this->slot->vtable->set_anchor(this->slot, 1, 3);
+    this->slot->vtable->on_state_change(this->slot, 1, 0);
+    this->slot->vtable->set_font_mode(this->slot, 1);
+    this->slot->vtable->set_shrink_to_fit(this->slot, 1, D_001DD428_sda_006AB050, 0.0f);
+    this->slot2->vtable->on_state_change(this->slot2, 1, 0);
+    this->slot2->vtable->set_font_mode(this->slot2, 1);
+    this->slot2->vtable->set_shrink_to_fit(this->slot2, 1, D_L39_00248CBC[0], 0.0f);
+    this->slot3->vtable->on_state_change(this->slot3, 1, 0);
+    this->slot3->vtable->set_font_mode(this->slot3, 1);
+    this->slot3->vtable->set_shrink_to_fit(this->slot3, 1, D_L39_00248CC0[0], 0.0f);
 
     {
     LocalPlayersLabelsRef names = {{
@@ -181,7 +165,7 @@ void mp_local_players_open_us(LocalPlayersScreen *this) {
         text_get_us(0x18C7)
     }};
     s = names.s[mp_match_settings_ptr_us->level % 10];
-    this->unk_114->vt->unk_24(this->unk_114, s);
+    this->unk_114->vtable->set_name(this->unk_114, s);
     }
 
     s = text_get_us(0x1328);
@@ -190,8 +174,8 @@ void mp_local_players_open_us(LocalPlayersScreen *this) {
     case 1: s = text_get_us(0x10E2); break;
     case 2: s = text_get_us(0x1026); break;
     }
-    this->unk_118->vt->unk_24(this->unk_118, s);
-    this->unk_110->vt->unk_24(this->unk_110, text_get_us(0xF58));
+    this->unk_118->vtable->set_name(this->unk_118, s);
+    this->unk_110->vtable->set_name(this->unk_110, text_get_us(0xF58));
     fast_mem_zero_us(D_001A5F0E, 0x40);
     mp_strncpy_us(D_001A5F0E, text_get_us(0xF58), 0x10);
 

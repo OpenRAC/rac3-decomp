@@ -24,7 +24,7 @@ extern s32 D_L01_001DFBC0_0044FCD0;
 __asm__(".extern D_L01_001DFBC0_0044FCD0, 16");
 extern u8 *moby_array_base_veldin_us __attribute__((section(".sdata")));
 extern void moby_colour_pulse_update_us(void *, void *);
-extern struct ClassL01_0044fcd0Hit *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern s32 timer_tick_short_us(void *);
 extern s32 timer_tick_us(void *);
 extern f32 moby_hit_damage_us(void *, void *);
@@ -52,7 +52,7 @@ s32 enemy_take_hit_us(struct Moby *object, struct ClassL01_0044fcd0Record *state
     f32 vector[4] __attribute__((aligned(16)));
     struct ClassL01_0044fcd0Health *health;
  u8 *callback;
- struct ClassL01_0044fcd0Hit *hit;
+ struct MobyHit *hit;
     f32 original, damage;
     s32 result = 0;
     s32 timeout;
@@ -71,12 +71,12 @@ s32 enemy_take_hit_us(struct Moby *object, struct ClassL01_0044fcd0Record *state
     timer_tick_us(&state->unk_BC);
     fatal = 0;
     if (hit) {
-        original = hit->original;
+        original = hit->damage;
         if (hit->unk_28 == 0xA) fatal = 1;
         if (fatal && object->oclass == 0x1B39 && health->damage <= 0.0f) fatal = 0;
         if (state->unk_A8 != 0.0f && (u8 *)hit->attacker && object->oclass == hit->attacker->oclass)
-            hit->original *= state->unk_A8;
-        if (special) hit->original *= state->unk_AC;
+            hit->damage *= state->unk_A8;
+        if (special) hit->damage *= state->unk_AC;
     }
     damage = moby_hit_damage_us(object, hit);
     object->hit = 255;
@@ -120,17 +120,17 @@ s32 enemy_take_hit_us(struct Moby *object, struct ClassL01_0044fcd0Record *state
         if (special && (u32)(result - 1) <= 2) result = 6;
     }
     if (result >= 2 && hit && health->unk_17 == 9) {
-        damage = moby_vec_horizontal_length(object, &hit->length, 0);
-        vec_sub_ab(&hit->length, &object->position, hero_position_us);
-        moby_vec_set_horizontal_length(object, &hit->length, &hit->length, 0, damage);
+        damage = moby_vec_horizontal_length(object, &hit->momentum, 0);
+        vec_sub_ab(&hit->momentum, &object->position, hero_position_us);
+        moby_vec_set_horizontal_length(object, &hit->momentum, &hit->momentum, 0, damage);
     }
     if (!result || (state->unk_38 & 3)) return 0;
     if (object->behavior == state->substate && result < 4) {
         if (state->unk_75) return 0;
         if (state->unk_1A < 2) return 0;
     }
-    if (hit && (hit->unk_30 & 1)) {
-        *(vu0_q *)vector = *(vu0_q *)&hit->length;
+    if (hit && (hit->pushed & 1)) {
+        *(vu0_q *)vector = *(vu0_q *)&hit->momentum;
     } else {
         vec_scale_us(vector, object->matrix, -1.0f);
         vector[2] = 1.0f;

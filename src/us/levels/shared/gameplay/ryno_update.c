@@ -7,6 +7,7 @@
 #include "structs/shared_effects_records.h"
 #include "structs/gameplay_types.h"
 #include "structs/globals_gameplay.h"
+#include "structs/enemy.h"
 
 /*
  * NTSC-U version of `ryno_update` in src/levels/shared/gameplay/qwack_update.c, the RY3NO's update
@@ -99,8 +100,8 @@ void ryno_update_us(struct Moby *m) {
     u8 *tgt;
     struct Moby *o;
     struct Moby *r;
-    f32 *rec;
-    f32 *stats;
+    struct DamageRecord *rec;
+    struct DamageRecord *stats;
     struct LightSlots *slot;
     s32 ok;
     s32 max;
@@ -246,10 +247,10 @@ void ryno_update_us(struct Moby *m) {
                     if (o->in_view == 0 || o->draw_dist <= 0 || o == 0 || o->state == 0xFE || o->state == 0xFD || rec == 0) {
                         continue;
                     }
-                    if (!(0.0f < rec[0]) && moby_is_class_500_to_540_us(o) == 0) {
+                    if (!(0.0f < rec->health) && moby_is_class_500_to_540_us(o) == 0) {
                         continue;
                     }
-                    if (o->pclass == 0 || ((u8 *)o->pclass)[0x46] != 5) {
+                    if (o->pclass == 0 || o->pclass->kind != 5) {
                         tgt = D_L01_001EAA80_003805B0.moby;
                         v->target = tgt;
                         break;
@@ -299,7 +300,7 @@ void ryno_update_us(struct Moby *m) {
                 if (tgt != 0) {
                     stats = moby_damage_record_us(tgt);
                     if (stats != 0) {
-                        hp = stats[4];
+                        hp = stats->aim_height;
                     }
                 }
                 if (row_00381720()->level >= 4) {

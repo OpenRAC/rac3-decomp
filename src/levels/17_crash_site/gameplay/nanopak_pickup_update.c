@@ -239,7 +239,7 @@ void nanopak_pickup_update(void *moby_ptr) {
     case 1:
         moby_emit_smoke_puff(moby);
         moby->angle = angle_add(moby->angle, nanopak_pickup_spin_degrees * 0.017453292f * 0.020000001f);
-        if (vec_distance_squared((u8 *)moby + 0x10, hero_position) < 9.0f) {
+        if (vec_distance_squared(&((struct Moby *)moby)->position, hero_position) < 9.0f) {
             moby_hero_scene_start(moby);
         }
         break;
@@ -274,7 +274,7 @@ void nanopak_pickup_update(void *moby_ptr) {
         }
         break;
     case 3:
-        if (timer_tick_short((u8 *)pvars + 0x14) != 0) {
+        if (timer_tick_short(&pvars->timer) != 0) {
             message_show(0xAF7, -1, 0);
             hero_has_nanopak[0] = 1;
             nanopak_is_new[0] = 1;
@@ -293,7 +293,7 @@ void nanopak_pickup_update(void *moby_ptr) {
         if (moby_state_entered(moby)) {
             message_show(0xAF7, 0x64, 0);
         }
-        if (timer_tick_short((u8 *)pvars + 0x14)) {
+        if (timer_tick_short(&pvars->timer)) {
             if (help_show(0x1627, 0x138)) {
                 moby_remove(moby);
             }

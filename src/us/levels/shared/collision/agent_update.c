@@ -8,6 +8,8 @@
 #include "structs/hero.h"
 #include "structs/weapon.h"
 #include "structs/collision_types.h"
+#include "structs/enemy.h"
+#include "structs/particle.h"
 
 
 /* localdecomp:start func_L01_003BD298 */
@@ -133,7 +135,7 @@ extern void mat4_from_mat3_us(void *, void *);
 extern f32 angle_add_us(f32, f32);
 extern s32 sphere_frustum_classify_us(void *, f32);
 extern f32 moby_anim_frame_number(void *);
-extern u8 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern s32 rand_below_us(s32);
 extern s32 rand_int_us(s32, s32);
 extern f32 rand_range_us(f32, f32);
@@ -153,7 +155,7 @@ extern void walker_move_by(void *, void *);
 extern void walker_set_params(void *, f32, f32, f32, f32);
 extern void walker_gravity_move_to(void *, void *);
 extern s32 walker_frame_move_to(void *, void *);
-extern struct AgentRecord *particle_spawn_sparkle(void *, s32, f32, f32, s32, s32, s32, void *, f32, s32);
+extern struct Particle *particle_spawn_sparkle(void *, s32, f32, f32, s32, s32, s32, void *, f32, s32);
 extern void gravity_up(u8 *, u8 *);
 extern void vec_copy_unless_flag(void *, void *);
 extern void target_mark_draw(void *, void *, s32);
@@ -358,7 +360,7 @@ void agent_update_us(AgentMoby *m) {
         }
         case 9: {
             f32 d;
-            u8 *s;
+            struct DamageRecord *s;
             vu0_q *pp;
             agent_jets_emit_us((AgentSpawnView *)m);
             pp = &m->pos.q;
@@ -433,7 +435,7 @@ void agent_update_us(AgentMoby *m) {
         }
         case 10: {
             f32 d;
-            u8 *s;
+            struct DamageRecord *s;
             vu0_q *pp;
             agent_jets_emit_us((AgentSpawnView *)m);
             pp = &m->pos.q;
@@ -628,7 +630,7 @@ void agent_update_us(AgentMoby *m) {
             f32 *yp;
             AgentQuad *vp;
             vu0_q *pp;
-            u8 *s;
+            struct DamageRecord *s;
             if (v->unk_300 && v->unk_300->state != 0xFE && v->unk_300->state != 0xFD) {
                 yp = &m->rot.f[2];
                 ang = fast_atan2_us(v->unk_300->pos.f[0] - m->pos.f[0], v->unk_300->pos.f[1] - m->pos.f[1]);
@@ -740,7 +742,7 @@ void agent_update_us(AgentMoby *m) {
                 u32 c;
                 s32 r;
                 s32 n;
-                struct AgentRecord *e;
+                struct Particle *e;
                 pos0.q = m->pos.q;
                 t.q = 0;
                 vec_jitter_us(&pos0.q, 0.300000012f);
@@ -752,8 +754,8 @@ void agent_update_us(AgentMoby *m) {
                 n = rand_int_us(20, 40);
                 e = particle_spawn_sparkle(&pos0, n, rand_range_us(0.349999994f, 0.600000024f), 0.00100000005f, c, 2, r, &t, -0.00124999997f, 0);
                 if (e) {
-                    e->unk_03 = 0x48;
-                    e->unk_02 = D_L01_00221134_003BD298[0x61][rand_below_us(4)];
+                    e->blend = 0x48;
+                    e->texture = D_L01_00221134_003BD298[0x61][rand_below_us(4)];
                 }
                 m->flags |= 0x200;
                 m->unk_23 += 4;
@@ -882,7 +884,7 @@ void agent_update_us(AgentMoby *m) {
         u32 c;
         s32 r;
         s32 n;
-        struct AgentRecord *e;
+        struct Particle *e;
         pos0.q = m->pos.q;
         t.q = 0;
         vec_jitter_us(&pos0.q, 0.300000012f);
@@ -894,8 +896,8 @@ void agent_update_us(AgentMoby *m) {
         n = rand_int_us(20, 40);
         e = particle_spawn_sparkle(&pos0, n, rand_range_us(0.5f, 0.75f), 0.00100000005f, c, 2, r, &t, -0.00124999997f, 0);
         if (e) {
-            e->unk_03 = rand_below_us(4) ? 0x48 : 0x44;
-            e->unk_02 = D_L01_00221134_003BD298[0x61][rand_below_us(4)];
+            e->blend = rand_below_us(4) ? 0x48 : 0x44;
+            e->texture = D_L01_00221134_003BD298[0x61][rand_below_us(4)];
         }
         m->flags |= 0x200;
         m->unk_23 -= 4;

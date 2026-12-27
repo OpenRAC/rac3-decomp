@@ -15,7 +15,7 @@
 
 extern u8 D_001D558C;
 __asm__(".extern D_001D558C, 16");
-extern struct ClassL08_003b1f50Record *moby_spawn_us(s32, s32);
+extern struct Moby *moby_spawn_us(s32, s32);
 extern void moby_colour_pulse(void *, void *, s32, s32, f32);
 extern void vec_set_length_us(void *, void *, f32);
 extern void moby_follow_parent(void *, void *);
@@ -28,7 +28,7 @@ extern void moby_anim_blend_us(void *, s32, s32, s32);
    non-zero, spawns a class 0x1BBE moby 3 units behind itself and switches to animation 3. */
 void aquatos_pulsing_prop_update_us(struct Moby *o) {
     struct ClassL08_003b1f50Vars *st;
-    struct ClassL08_003b1f50Record *m;
+    struct Moby *m;
     vu0_v4 v;
 
     st = o->pvar;
@@ -42,10 +42,10 @@ void aquatos_pulsing_prop_update_us(struct Moby *o) {
                 m = moby_spawn_us(0x1BBE, 0x80);
                 vec_set_length_us(&v, o->matrix, -3.0f);
                 moby_follow_parent(m, o);
-                vec_add_ba(&m->unk_10, &m->unk_10, &v);
-                angle_add_us(m->angle, 3.1415927f);
-                mat3_from_euler_vu0_us(m->unk_C0, m->unk_F0);
-                m->unk_2C = ((ClassL08_003b1f50RecordUnk24 *)m->unk_24)->unk_24 * 4.0f;
+                vec_add_ba(&m->position, &m->position, &v);
+                angle_add_us(m->rotation.z, 3.1415927f);
+                mat3_from_euler_vu0_us(&m->matrix[0], &m->rotation);
+                m->scale = ((ClassL08_003b1f50RecordUnk24 *)m->pclass)->unk_24 * 4.0f;
                 if (o->cur_seq != 3) {
                     moby_anim_blend_us(o, 3, 0, 0);
                 }

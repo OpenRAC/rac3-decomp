@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/frontbin.h"
 #include "names/variants/frontbin/ui/hud_health_draw.h"
 #include "structs/hero.h"
@@ -17,7 +18,7 @@ extern struct ItemOwned item_owned[];
 extern s32 hero_max_health[];
 extern s32 hud_health_max_text[2];
 extern char hud_health_max_format[];
-extern VehicleHealthRecord *moby_damage_record(struct Moby *);
+extern struct DamageRecord *moby_damage_record(struct Moby *);
 extern s32 colour_lerp(s32, s32, f32);
 extern f32 fast_cos(f32);
 extern s32 gui_element_set_position_by_id(s32, f32, f32);
@@ -49,9 +50,9 @@ void hud_health_draw(void) {
     maximum = initial;
     if (hero_short[0].state == 0x31 && hero_short[0].vehicle_moby &&
         (hero_short[0].vehicle_moby->oclass == 0x1A17 || hero_short[0].vehicle_moby->oclass == 0x107E)) {
-        VehicleHealthRecord *damage = moby_damage_record(hero_short[0].vehicle_moby);
+        struct DamageRecord *damage = moby_damage_record(hero_short[0].vehicle_moby);
         if (damage) {
-            health_points = (s32)(damage->unk_00 * 100.0f / damage->unk_04);
+            health_points = (s32)(damage->health * 100.0f / damage->max_health);
             maximum = 100;
         }
     }

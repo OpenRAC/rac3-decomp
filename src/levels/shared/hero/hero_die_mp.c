@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/levels/data_39.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
@@ -339,11 +340,6 @@ typedef struct Lnk_00628428 {
     MpPlayerHealthSync *unk_04;
 } Lnk_00628428;
 
-typedef struct Ret_00628428 {
-    u8 pad0[0xE];
-    u8 unk_0E;
-} Ret_00628428;
-
 extern struct MpMatchSettings *mp_match_settings_ptr;
 extern void hero_drop_weapons_mp();
 extern void hero_clear_weapons_mp(void *);
@@ -352,7 +348,7 @@ extern s32 first_allowed_weapon_mp(void *);
 extern void mp_weapon_give(void *, s32, s32);
 extern void mp_weapon_request_if_owned(void *, s32);
 extern void hero_reset_collision_mp(struct MpHero *);
-extern Ret_00628428 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern void mp_spawn_point_choose(void *, void *, void *, s32);
 extern void hero_place_mp(void *, void *, void *, s32, s32, s32, s32);
 extern void hero_teleport_particles_mp(void *, void *);
@@ -364,7 +360,7 @@ void hero_respawn_mp(struct MpHero *ratchet) {
     u8 spawn_pos[16];
     u8 spawn_rot[16];
     s32 weapon;
-    Ret_00628428 *damage_record;
+    struct DamageRecord *damage_record;
 
     if (ratchet->is_local != 0 && ratchet->unk_2501 == 0) {
         hero_drop_weapons_mp();
@@ -393,7 +389,7 @@ void hero_respawn_mp(struct MpHero *ratchet) {
     }
     damage_record = moby_damage_record((void *)ratchet->body_moby);
     if (damage_record != 0) {
-        damage_record->unk_0E = 1;
+        damage_record->life_state = 1;
     }
     if (ratchet->is_local != 0) {
         mp_spawn_point_choose(ratchet, spawn_pos, spawn_rot, 0);

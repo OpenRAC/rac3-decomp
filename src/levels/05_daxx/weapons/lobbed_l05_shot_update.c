@@ -437,7 +437,7 @@ typedef struct P_362810 {
 
 
 struct S_362968;
-void moby_rise_init(struct S_362968 *a0);
+void moby_rise_init(struct Moby *a0);
 s32 moby_play_sound(void *, s32, void *);
 void sound_stop(s32);
 void approach_eased(f32 *, void *, f32, f32, f32, f32);
@@ -517,16 +517,16 @@ s32 moby_set_state_00362968(void *, s32, s32);
 
 /* First-frame setup of the rising moby: the goal height is the current height plus the rise in
    its pvars, with no speed and no sound yet; moves to state 1. */
-void moby_rise_init(S_362968 *moby) {
+void moby_rise_init(struct Moby *moby) {
     MobyRiseVars *pvars;
     f32 goal;
     f32 rise;
 
-    pvars = moby->pvars;
+    pvars = moby->pvar;
     if (moby->state == 0) {
         rise = pvars->rise_height;
         pvars->sound_slot = -1;
-        goal = moby->z + rise;
+        goal = moby->position.z + rise;
         pvars->z_speed = 0;
         pvars->goal_z = goal;
         moby_set_state_00362968(moby, 1, -1);

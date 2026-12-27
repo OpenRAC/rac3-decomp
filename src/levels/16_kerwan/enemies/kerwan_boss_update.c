@@ -102,9 +102,9 @@ __asm__(".extern D_L16_001DE960, 4");
 #define HX D_001A4BE0.pos.x
 #define HY D_001A4BE0.pos.y
 /* The pvars viewed as words, shifted by the destination anchor slot. */
-static inline s32 *path_of(struct Hero *pvars) { return (s32 *)pvars + pvars->unk_21A; }
+static inline s32 *path_of(struct KerwanBossVars *pvars) { return (s32 *)pvars + pvars->best_index; }
 /* The pvars viewed as words, shifted by two minus the boss's current anchor slot. */
-static inline s32 *path2_of(struct Hero *pvars) { return (s32 *)pvars + (2 - pvars->unk_212); }
+static inline s32 *path2_of(struct KerwanBossVars *pvars) { return (s32 *)pvars + (2 - pvars->unk_212); }
 /* Address of word i from p. */
 static inline s32 *ent(u8 *words, s32 index) { return (s32 *)words + index; }
 #define NODE(st, s, i) (FLD(st, s16, s) != 0 ? D_L16_001E015C + (*ent((st) + 0x1FC, FLD(st, s16, i)) << 8) \

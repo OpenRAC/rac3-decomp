@@ -106,7 +106,7 @@ s32 sniper_shot_collide_mp(struct Moby *moby, u8 *previous_pos) {
         }
     }
     if (coll_result_00550D48.unk_18 != 0 && coll_result_00550D48.unk_18 != shot->target &&
-        ((u8 *)shot->ratchet)[0x1A14] == 0 && moby_damageable(coll_result_00550D48.unk_18) == 0) {
+        ((struct MpHero *) shot->ratchet)->is_local == 0 && moby_damageable(coll_result_00550D48.unk_18) == 0) {
         if ((void *)shot->target != 0) {
             goto fail;
         }
@@ -120,10 +120,10 @@ s32 sniper_shot_collide_mp(struct Moby *moby, u8 *previous_pos) {
     vec_set_length(&back_step, &back_step, -0.5f);
     vec_add_ba(&moby->position, &back_step, &coll_result_00550D48.unk_20);
     hit_player = live_00550D48(coll_result_00550D48.unk_18) != 0;
-    if ((u8 *)(void *)shot->ratchet != 0 && ((u8 *)shot->ratchet)[0x1A14] != 0 && shot->unk_39 != 0 && shot->unk_3B == 0) {
+    if ((u8 *)(void *)shot->ratchet != 0 && ((struct MpHero *) shot->ratchet)->is_local != 0 && shot->unk_39 != 0 && shot->unk_3B == 0) {
         sniper_shot_send_hit_mp(moby, coll_result_00550D48.unk_18);
     }
-    if ((u8 *)(void *)shot->target == 0 && ((u8 *)shot->ratchet)[0x1A14] == 0) {
+    if ((u8 *)(void *)shot->target == 0 && ((struct MpHero *) shot->ratchet)->is_local == 0) {
         CollResult *collision = &coll_result_00550D48;
 
         if (collision->unk_18 != 0) {

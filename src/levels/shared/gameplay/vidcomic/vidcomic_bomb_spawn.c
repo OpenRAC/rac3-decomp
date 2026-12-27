@@ -61,7 +61,7 @@ extern s32 vidcomic_bomb_fuse_frames;
 extern f32 vidcomic_bomb_throw_speed;
 extern f32 vidcomic_bomb_throw_lift;
 extern vu0_q crawler_coll_hit_point;
-extern void *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
 extern s32 vidcomic_moby_behind_wall(VidcomicBomb *);
@@ -73,15 +73,15 @@ extern void moby_set_state(void *, s32, s32);
    and the hero's side it starts at the hit point with one bounce already used and its x speed
    reversed. */
 VidcomicBomb *vidcomic_bomb_spawn(vu0_q *pos, f32 angle) {
-    VidcomicBomb *moby = moby_spawn(0x1678, 0x80);
+    struct Moby *moby = moby_spawn(0x1678, 0x80);
     VidcomicBombVars *pvars;
 
     if (moby == 0) {
         return 0;
     }
-    moby->pos = *pos;
-    moby->unk_30 = 255;
-    pvars = moby->pvars;
+    *(vu0_q *)&moby->position = *pos;
+    moby->update_dist = 255;
+    pvars = moby->pvar;
     qzero(pvars);
     pvars->vel_x = fast_cos(angle) * vidcomic_bomb_throw_speed;
     pvars->vel_z = (fast_sin(angle) + vidcomic_bomb_throw_lift) * vidcomic_bomb_throw_speed;
@@ -90,13 +90,13 @@ VidcomicBomb *vidcomic_bomb_spawn(vu0_q *pos, f32 angle) {
     pvars->fuse = vidcomic_bomb_fuse_frames;
     pvars->unk_1C = angle;
     if (vidcomic_moby_behind_wall(moby) != 0) {
-        moby->pos = crawler_coll_hit_point;
+        *(vu0_q *)&moby->position = crawler_coll_hit_point;
         pvars->bounces++;
         moby_play_sound(0, 0, moby);
         pvars->vel_x *= -vidcomic_bomb_bounce_restitution;
     }
-    moby->unk_98 = 0;
-    moby->unk_34 = (moby->unk_34 | 0x41) & ~0x1000;
+    moby->collision = 0;
+    moby->mode_flags = (moby->mode_flags | 0x41) & ~0x1000;
     moby_sounds_stop(moby, 1);
     moby_set_state(moby, 0, -1);
     return moby;

@@ -76,11 +76,6 @@ struct FourAttachmentMobyUpdateDaxxVars {
     /* 0x140 */ s32 shrub_group;
 };
 
-/* Used by help_zone_update. */
-struct HelpZoneVars {
-    /* 0x00 */ s32 pvar;
-};
-
 /* Used by jet_emitter_spray. */
 struct JetEmitterSprayVars {
     /* 0x00 */ s32 unk_00;
@@ -280,6 +275,7 @@ struct TeleportingShooterIsPreferredTargetVars {
 struct TopplingPieceBurstVars {
     /* 0x00 */ u8 unk_00[0x19];
     /* 0x19 */ u8 unk_19;
+    /* 0x1A */ u8 unk_1A[0x10];
 };
 
 /* Used by toppling_structure_init. */

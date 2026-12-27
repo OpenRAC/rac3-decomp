@@ -5,6 +5,7 @@
 #include "names/levels/shared.h"
 #include "structs/multiplayer_menu_records.h"
 #include "structs/moby.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_0068DDC8 */
 __asm__(".extern D_L39_0024D760, 16");
@@ -130,12 +131,12 @@ void mp_announcements_refresh(struct MpAnnouncementsRefreshMenu *menu) {
                 }
             }
             {
-                struct Moby *o = menu->unk_114;
-                (*(void (**)(void *, s32, void **))(*(u8 **)&o->anim_flags + 0x6C))(o, line_count, lines);
+                struct MpWidget *o = menu->unk_114;
+                o->vtable->set_entries(o, line_count, lines);
             }
             {
-                struct Moby *o = menu->unk_114;
-                (*(void (**)(void *, s32, s32))(*(u8 **)&o->anim_flags + 0x20))(o, 2, 0);
+                struct MpWidget *o = menu->unk_114;
+                o->vtable->notify_state(o, 2, 0);
             }
         }
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/us/levels/data_01.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
@@ -10,6 +11,7 @@
 #include "structs/weapon.h"
 #include "structs/veldin_records.h"
 #include "structs/camera_types.h"
+#include "structs/particle.h"
 extern struct WeaponRow weapon_table_l01_us[];
 extern u8 item_weapon_rows_us[];
 extern s32 hero_moby __attribute__((section(".data")));
@@ -59,7 +61,7 @@ void qwack_duck_egg_update_us(struct Moby *self) {
     extern s32 shot_bounce_resolve(EggSweepQuery *, s32);
     extern s32 material_class(s32);
     extern void quat_rotate_vec_us(void *, void *, void *);
-    extern struct QwackDuckEggRecord *moby_damage_record_us(void *);
+    extern struct DamageRecord *moby_damage_record_us(void *);
     extern s32 moby_is_class_500_to_540_us(void *);
     extern f32 vec_distance_us(void *, void *);
     extern f32 vec3_dot_us(void *, void *);
@@ -71,8 +73,8 @@ void qwack_duck_egg_update_us(struct Moby *self) {
     extern void projectile_curve_release(s32);
     extern void gravity_up(void *, void *);
     extern s32 ball_damage_us(void *, s32, void *, s32, f32);
-    extern u8 *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
-    extern u8 *particle_spawn_smoke_us(void *, s32, void *, u32, s32, f32, f32, f32, f32);
+    extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_smoke_us(void *, s32, void *, u32, s32, f32, f32, f32, f32);
     extern void *explosion_spawn_us(vu0_q *pos, s32 notify, s32 w20, s32 w24, s32 w28, s32 w2C, s16 h32, s16 h30,
                         f32 scale, f32 last, f32 f6C, f32 f68,
                         s16 h18, s16 h1C, s16 h1A, s16 h1E, s16 h16, s16 h3C, s32 w64, s32 owner,
@@ -129,9 +131,9 @@ void qwack_duck_egg_update_us(struct Moby *self) {
                         s32 i;
                         for (i = 0; i < n; i++) {
                             struct Moby *t = ball_touched_mobys_us[i];
-                            struct QwackDuckEggRecord *h;
+                            struct DamageRecord *h;
                             if (t->in_view != 0 && !moby_is_class_500_to_540_us(t) && (h = moby_damage_record_us(t)) != 0 &&
-                                !(h->unk_00 <= 0.0f) && t != 0 && t->pclass != 0 &&
+                                !(h->health <= 0.0f) && t != 0 && t->pclass != 0 &&
                                 t->pclass->kind == 5) {
                                 f32 d = vec_distance_us(&t->position, &self->position);
                                 if (d < nearest) {
@@ -142,15 +144,15 @@ void qwack_duck_egg_update_us(struct Moby *self) {
                         }
                         if (best >= 0) {
                             struct Moby *t = ball_touched_mobys_us[best];
-                            struct QwackDuckEggRecord *h = moby_damage_record_us(t);
+                            struct DamageRecord *h = moby_damage_record_us(t);
                             vu0_v4 axis, turn, side, to, part, aim;
                             f32 len;
                             axis = t->position;
                             if (level_custom_gravity_us) {
-                                vec_scale_us(&turn, &t->matrix[2], h->scale);
+                                vec_scale_us(&turn, &t->matrix[2], h->aim_height);
                                 vec_add_ab(&axis, &axis, &turn);
                             } else {
-                                axis.z += h->scale;
+                                axis.z += h->aim_height;
                             }
                             vec_scale_us(&turn, &dir, vec3_dot_us(&dir, &vars->velocity));
                             vec_sub_ab(&side, &vars->velocity, &turn);
@@ -214,8 +216,8 @@ void qwack_duck_egg_update_us(struct Moby *self) {
                     s32 i;
                     for (i = 0; i < n; i++) {
                         struct Moby *t = ball_touched_mobys_us[i];
-                        struct QwackDuckEggRecord *h = moby_damage_record_us(t);
-                        if (moby_is_class_500_to_540_us(t) || (h != 0 && 0.0f < h->unk_00 && h->unk_06 == 0)) {
+                        struct DamageRecord *h = moby_damage_record_us(t);
+                        if (moby_is_class_500_to_540_us(t) || (h != 0 && 0.0f < h->health && h->hit_delay == 0)) {
                             s16 c = t->oclass;
                             if (c != 0x189B && c != 0x1BC3) {
                                 damage_queue(t, &hit);
@@ -252,11 +254,11 @@ void qwack_duck_egg_update_us(struct Moby *self) {
     }
     if ((weapon_table_l01_us + item_weapon_rows_us[0x8F])->level >= 2) {
         vu0_v4 vel;
-        struct MobyPointLightParticle *p;
+        struct Particle *p;
         s32 i;
         for (i = 0; i < 1; i++) {
             u32 color;
-            u8 *q;
+            struct Particle *q;
             pos = self->position;
             pos.x += rand_range_us(-0.02f, 0.02f);
             pos.y += rand_range_us(-0.02f, 0.02f);
@@ -272,7 +274,7 @@ void qwack_duck_egg_update_us(struct Moby *self) {
             q = particle_spawn_sprite_us(&pos, &vel, rand_int_us(10, 15), color, 1, 0x4F, 0,
                                   58800.0f, 27299.998f, 0.0f, 0);
             if (q != 0) {
-                q[2] = *particle_type_textures_us[0x5B];
+                q->texture = *particle_type_textures_us[0x5B];
             }
         }
         gravity_up(&self->position, &vel);
@@ -286,8 +288,8 @@ void qwack_duck_egg_update_us(struct Moby *self) {
             p = particle_spawn_smoke_us(&pos, count, &vel, rand_int_us(0x40, 0x50) | 0x404000, 0, 0.0f, 0.99f, 0.995f, size);
         }
         if (p != 0) {
-            p->unk_03 = rand_below_us(2) ? 0x44 : 0x48;
-            p->unk_0A = 3;
+            p->blend = rand_below_us(2) ? 0x44 : 0x48;
+            p->timer = 3;
         }
     }
 }

@@ -10,13 +10,6 @@
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 /* --- end of declarations from other files --- */
 
-/* declarations of 39A9A8.c's earlier functions (tools/port_from_us.py) */
-typedef struct {
-    /* 0x000 */ u8 pad0[0x16C];
-    /* 0x16C */ s32 unk_16C;
-    /* 0x170 */ u8 pad170[0xC];
-    /* 0x17C */ s32 unk_17C;
-} S_00142430;
 extern s32 memory_card_type[];
 extern void save_card_clear_answers(void);
 typedef struct { u32 unk_00:11; u32 f11:1; u32 rest:20; } S_396538;

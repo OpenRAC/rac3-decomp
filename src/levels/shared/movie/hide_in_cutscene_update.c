@@ -20,6 +20,7 @@
 #include "structs/gameplay_types.h"
 #include "structs/movie_types.h"
 #include "structs/cuboid.h"
+#include "structs/particle.h"
 
 typedef struct {
     /* 0x00 */ u8 pad[0x60];
@@ -138,7 +139,7 @@ extern void moby_joint_matrix(void *, s32, void *);
 extern f32 ballistic_launch_vz(void *, void *, s32, f32, f32);
 extern void nitro_charge_spawn(void *, void *, s32, s32, s32);
 extern s32 random_next(void);
-extern s32 explosion_spawn(void *, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+extern struct Moby *explosion_spawn(void *, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void crate_debris_spawn(void *, s32, void *, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32);
 extern void moby_play_sound(s32, s32, u8 *);
 extern s32 enemy_knockback_update(void *, void *);
@@ -641,7 +642,7 @@ void galactic_ranger_update(u8 *moby) {
 
 /* localdecomp:start func_L01_003CA630 */
 extern s32 controller_spawn_actor(s32);
-extern s32 galactic_ranger_init(u8 *, u8 *);
+extern s32 galactic_ranger_init(struct Moby *, u8 *);
 
 /* Gets a Galactic Ranger moby for a spawner (`controller_spawn_actor`), sets it up and returns it. */
 s32 galactic_ranger_spawn(s32 spawner) {
@@ -677,14 +678,14 @@ extern f32 challenge_health_scales[];
 extern s32 challenge_mode_active(void);
 extern void fill_words(void *, s32, s32);
 extern void moby_follow_parent(void *, void *);
-extern u8 *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern void moby_update_bounds(void *);
 
 /* Sets up a Galactic Ranger from its spawner: collision, tuning values, health (from the
    spawner's +0x7A, scaled in challenge mode, or 30), home position and angles, and the torso
    moby (class 0x19C1) if it has none, then sets state 2. Returns 0 without doing anything when
    the moby's state is already 2 or more. */
-s32 galactic_ranger_init(u8 *moby, u8 *spawner) {
+s32 galactic_ranger_init(struct Moby *moby, u8 *spawner) {
     struct GalacticRangerOrderVars *vars;
     GalacticRangerClassData *class_data;
     GalacticRangerSpawnerVars *spawner_vars;
@@ -697,7 +698,7 @@ s32 galactic_ranger_init(u8 *moby, u8 *spawner) {
     f32 k02;
 
 
-    if (moby[0x20] >= 2 || moby == 0) {
+    if (moby->state >= 2 || moby == 0) {
         return 0;
     }
     spawner_vars = ((struct Moby *)spawner)->pvar;
@@ -771,7 +772,7 @@ s32 galactic_ranger_init(u8 *moby, u8 *spawner) {
     vars->home_rot = ((struct Moby *)moby)->rotation;
     fill_words(&vars->layer, 0, 0x80);
     if ((s32)vars->torso == 0) {
-        u8 *p = moby_spawn(0x19C1, 0x80);
+        struct Moby *p = moby_spawn(0x19C1, 0x80);
         *(s32 *)&vars->torso = (s32)p;
         moby_follow_parent(p, moby);
     }
@@ -913,14 +914,14 @@ extern void moby_change_state(u8 *, s32, s32);
  * Orders state 4: sequence 0 at a random speed. Stores report (pvars +0x490) and blend_ticks and
  * returns 1 if the state changed; does nothing and returns 0 once the ranger is locked.
  */
-s32 galactic_ranger_order_idle(u8 *moby, s32 report, s32 blend_ticks) {
+s32 galactic_ranger_order_idle(struct Moby *moby, s32 report, s32 blend_ticks) {
     struct GalacticRangerOrderVars *vars = ((struct Moby *)moby)->pvar;
-    u8 old_state = moby[32];
+    u8 old_state = moby->state;
     if (vars->unk_491 != 0) return 0;
     vars->report = report;
     vars->blend_ticks = blend_ticks;
     moby_change_state(moby, 4, -1);
-    return moby[32] != old_state;
+    return moby->state != old_state;
 }
 /* localdecomp:end func_L01_003CB000 */
 
@@ -931,14 +932,14 @@ s32 galactic_ranger_order_idle(u8 *moby, s32 report, s32 blend_ticks) {
  * +0x490) and blend_ticks and returns 1 if the state changed; does nothing and returns 0 once the
  * ranger is locked.
  */
-s32 galactic_ranger_order_idle_variant(u8 *moby, s32 report, s32 blend_ticks) {
+s32 galactic_ranger_order_idle_variant(struct Moby *moby, s32 report, s32 blend_ticks) {
     struct GalacticRangerOrderVars *vars = ((struct Moby *)moby)->pvar;
-    u8 old_state = moby[32];
+    u8 old_state = moby->state;
     if (vars->unk_491 != 0) return 0;
     vars->report = report;
     vars->blend_ticks = blend_ticks;
     moby_change_state(moby, 5, -1);
-    return moby[32] != old_state;
+    return moby->state != old_state;
 }
 /* localdecomp:end func_L01_003CB060 */
 
@@ -948,14 +949,14 @@ s32 galactic_ranger_order_idle_variant(u8 *moby, s32 report, s32 blend_ticks) {
  * Orders state 6: plays sequence 5. Stores report (pvars +0x490) and blend_ticks and returns 1 if
  * the state changed; does nothing and returns 0 once the ranger is locked.
  */
-s32 galactic_ranger_order_play_seq_5(u8 *moby, s32 report, s32 blend_ticks) {
+s32 galactic_ranger_order_play_seq_5(struct Moby *moby, s32 report, s32 blend_ticks) {
     struct GalacticRangerOrderVars *vars = ((struct Moby *)moby)->pvar;
-    u8 old_state = moby[32];
+    u8 old_state = moby->state;
     if (vars->unk_491 != 0) return 0;
     vars->report = report;
     vars->blend_ticks = blend_ticks;
     moby_change_state(moby, 6, -1);
-    return moby[32] != old_state;
+    return moby->state != old_state;
 }
 /* localdecomp:end func_L01_003CB0C0 */
 
@@ -965,14 +966,14 @@ s32 galactic_ranger_order_play_seq_5(u8 *moby, s32 report, s32 blend_ticks) {
  * Orders state 7: plays sequence 10. Stores report (pvars +0x490) and blend_ticks and returns 1 if
  * the state changed; does nothing and returns 0 once the ranger is locked.
  */
-s32 galactic_ranger_order_play_seq_10(u8 *moby, s32 report, s32 blend_ticks) {
+s32 galactic_ranger_order_play_seq_10(struct Moby *moby, s32 report, s32 blend_ticks) {
     struct GalacticRangerOrderVars *vars = ((struct Moby *)moby)->pvar;
-    u8 old_state = moby[32];
+    u8 old_state = moby->state;
     if (vars->unk_491 != 0) return 0;
     vars->report = report;
     vars->blend_ticks = blend_ticks;
     moby_change_state(moby, 7, -1);
-    return moby[32] != old_state;
+    return moby->state != old_state;
 }
 /* localdecomp:end func_L01_003CB120 */
 
@@ -982,14 +983,14 @@ s32 galactic_ranger_order_play_seq_10(u8 *moby, s32 report, s32 blend_ticks) {
  * Orders state 8: plays sequence 4. Stores report (pvars +0x490) and blend_ticks and returns 1 if
  * the state changed; does nothing and returns 0 once the ranger is locked.
  */
-s32 galactic_ranger_order_play_seq_4(u8 *moby, s32 report, s32 blend_ticks) {
+s32 galactic_ranger_order_play_seq_4(struct Moby *moby, s32 report, s32 blend_ticks) {
     struct GalacticRangerOrderVars *vars = ((struct Moby *)moby)->pvar;
-    u8 old_state = moby[32];
+    u8 old_state = moby->state;
     if (vars->unk_491 != 0) return 0;
     vars->report = report;
     vars->blend_ticks = blend_ticks;
     moby_change_state(moby, 8, -1);
-    return moby[32] != old_state;
+    return moby->state != old_state;
 }
 /* localdecomp:end func_L01_003CB180 */
 
@@ -1000,14 +1001,14 @@ s32 galactic_ranger_order_play_seq_4(u8 *moby, s32 report, s32 blend_ticks) {
  * and blend_ticks and returns 1 if the state changed; does nothing and returns 0 once the ranger
  * is locked.
  */
-s32 galactic_ranger_order_walk(u8 *moby, s32 report, s32 blend_ticks) {
+s32 galactic_ranger_order_walk(struct Moby *moby, s32 report, s32 blend_ticks) {
     struct GalacticRangerOrderVars *vars = ((struct Moby *)moby)->pvar;
-    u8 old_state = moby[32];
+    u8 old_state = moby->state;
     if (vars->unk_491 != 0) return 0;
     vars->report = report;
     vars->blend_ticks = blend_ticks;
     moby_change_state(moby, 9, -1);
-    return moby[32] != old_state;
+    return moby->state != old_state;
 }
 /* localdecomp:end func_L01_003CB1E0 */
 
@@ -1018,14 +1019,14 @@ s32 galactic_ranger_order_walk(u8 *moby, s32 report, s32 blend_ticks) {
  * and blend_ticks and returns 1 if the state changed; does nothing and returns 0 once the ranger
  * is locked.
  */
-s32 galactic_ranger_order_run(u8 *moby, s32 report, s32 blend_ticks) {
+s32 galactic_ranger_order_run(struct Moby *moby, s32 report, s32 blend_ticks) {
     struct GalacticRangerOrderVars *vars = ((struct Moby *)moby)->pvar;
-    u8 old_state = moby[32];
+    u8 old_state = moby->state;
     if (vars->unk_491 != 0) return 0;
     vars->report = report;
     vars->blend_ticks = blend_ticks;
     moby_change_state(moby, 10, -1);
-    return moby[32] != old_state;
+    return moby->state != old_state;
 }
 /* localdecomp:end func_L01_003CB240 */
 
@@ -1036,14 +1037,14 @@ s32 galactic_ranger_order_run(u8 *moby, s32 report, s32 blend_ticks) {
  * blend_ticks and returns 1 if the state changed; does nothing and returns 0 once the ranger is
  * locked.
  */
-s32 galactic_ranger_order_turn(u8 *moby, s32 report, s32 blend_ticks) {
+s32 galactic_ranger_order_turn(struct Moby *moby, s32 report, s32 blend_ticks) {
     struct GalacticRangerOrderVars *vars = ((struct Moby *)moby)->pvar;
-    u8 old_state = moby[32];
+    u8 old_state = moby->state;
     if (vars->unk_491 != 0) return 0;
     vars->report = report;
     vars->blend_ticks = blend_ticks;
     moby_change_state(moby, 11, -1);
-    return moby[32] != old_state;
+    return moby->state != old_state;
 }
 /* localdecomp:end func_L01_003CB2A0 */
 
@@ -1053,14 +1054,14 @@ s32 galactic_ranger_order_turn(u8 *moby, s32 report, s32 blend_ticks) {
  * Orders state 12: shoots in place (sequence 2). Stores report (pvars +0x490) and blend_ticks and
  * returns 1 if the state changed; does nothing and returns 0 once the ranger is locked.
  */
-s32 galactic_ranger_order_shoot(u8 *moby, s32 report, s32 blend_ticks) {
+s32 galactic_ranger_order_shoot(struct Moby *moby, s32 report, s32 blend_ticks) {
     struct GalacticRangerOrderVars *vars = ((struct Moby *)moby)->pvar;
-    u8 old_state = moby[32];
+    u8 old_state = moby->state;
     if (vars->unk_491 != 0) return 0;
     vars->report = report;
     vars->blend_ticks = blend_ticks;
     moby_change_state(moby, 12, -1);
-    return moby[32] != old_state;
+    return moby->state != old_state;
 }
 /* localdecomp:end func_L01_003CB300 */
 
@@ -1071,14 +1072,14 @@ s32 galactic_ranger_order_shoot(u8 *moby, s32 report, s32 blend_ticks) {
  * blend_ticks and returns 1 if the state changed; does nothing and returns 0 once the ranger is
  * locked.
  */
-s32 galactic_ranger_order_aim_and_shoot(u8 *moby, s32 report, s32 blend_ticks) {
+s32 galactic_ranger_order_aim_and_shoot(struct Moby *moby, s32 report, s32 blend_ticks) {
     struct GalacticRangerOrderVars *vars = ((struct Moby *)moby)->pvar;
-    u8 old_state = moby[32];
+    u8 old_state = moby->state;
     if (vars->unk_491 != 0) return 0;
     vars->report = report;
     vars->blend_ticks = blend_ticks;
     moby_change_state(moby, 14, -1);
-    return moby[32] != old_state;
+    return moby->state != old_state;
 }
 /* localdecomp:end func_L01_003CB360 */
 
@@ -1089,14 +1090,14 @@ s32 galactic_ranger_order_aim_and_shoot(u8 *moby, s32 report, s32 blend_ticks) {
  * the height its owner gives. Stores report (pvars +0x490) and blend_ticks and returns 1 if the
  * state changed; does nothing and returns 0 once the ranger is locked.
  */
-s32 galactic_ranger_order_fall(u8 *moby, s32 report, s32 blend_ticks) {
+s32 galactic_ranger_order_fall(struct Moby *moby, s32 report, s32 blend_ticks) {
     struct GalacticRangerOrderVars *vars = ((struct Moby *)moby)->pvar;
-    u8 old_state = moby[32];
+    u8 old_state = moby->state;
     if (vars->unk_491 != 0) return 0;
     vars->report = report;
     vars->blend_ticks = blend_ticks;
     moby_change_state(moby, 15, -1);
-    return moby[32] != old_state;
+    return moby->state != old_state;
 }
 /* localdecomp:end func_L01_003CB3C0 */
 
@@ -1107,14 +1108,14 @@ s32 galactic_ranger_order_fall(u8 *moby, s32 report, s32 blend_ticks) {
  * and blend_ticks and returns 1 if the state changed; does nothing and returns 0 once the ranger
  * is locked.
  */
-s32 galactic_ranger_order_take_off(u8 *moby, s32 report, s32 blend_ticks) {
+s32 galactic_ranger_order_take_off(struct Moby *moby, s32 report, s32 blend_ticks) {
     struct GalacticRangerOrderVars *vars = ((struct Moby *)moby)->pvar;
-    u8 old_state = moby[32];
+    u8 old_state = moby->state;
     if (vars->unk_491 != 0) return 0;
     vars->report = report;
     vars->blend_ticks = blend_ticks;
     moby_change_state(moby, 16, -1);
-    return moby[32] != old_state;
+    return moby->state != old_state;
 }
 /* localdecomp:end func_L01_003CB420 */
 
@@ -1124,14 +1125,14 @@ s32 galactic_ranger_order_take_off(u8 *moby, s32 report, s32 blend_ticks) {
  * Orders state 17: hover flight with sequence 15. Stores report (pvars +0x490) and blend_ticks and
  * returns 1 if the state changed; does nothing and returns 0 once the ranger is locked.
  */
-s32 galactic_ranger_order_hover(u8 *moby, s32 report, s32 blend_ticks) {
+s32 galactic_ranger_order_hover(struct Moby *moby, s32 report, s32 blend_ticks) {
     struct GalacticRangerOrderVars *vars = ((struct Moby *)moby)->pvar;
-    u8 old_state = moby[32];
+    u8 old_state = moby->state;
     if (vars->unk_491 != 0) return 0;
     vars->report = report;
     vars->blend_ticks = blend_ticks;
     moby_change_state(moby, 17, -1);
-    return moby[32] != old_state;
+    return moby->state != old_state;
 }
 /* localdecomp:end func_L01_003CB480 */
 
@@ -1142,14 +1143,14 @@ s32 galactic_ranger_order_hover(u8 *moby, s32 report, s32 blend_ticks) {
  * blend_ticks and returns 1 if the state changed; does nothing and returns 0 once the ranger is
  * locked.
  */
-s32 galactic_ranger_order_ignite_jets(u8 *moby, s32 report, s32 blend_ticks) {
+s32 galactic_ranger_order_ignite_jets(struct Moby *moby, s32 report, s32 blend_ticks) {
     struct GalacticRangerOrderVars *vars = ((struct Moby *)moby)->pvar;
-    u8 old_state = moby[32];
+    u8 old_state = moby->state;
     if (vars->unk_491 != 0) return 0;
     vars->report = report;
     vars->blend_ticks = blend_ticks;
     moby_change_state(moby, 18, -1);
-    return moby[32] != old_state;
+    return moby->state != old_state;
 }
 /* localdecomp:end func_L01_003CB4E0 */
 
@@ -1160,14 +1161,14 @@ s32 galactic_ranger_order_ignite_jets(u8 *moby, s32 report, s32 blend_ticks) {
  * blend_ticks and returns 1 if the state changed; does nothing and returns 0 once the ranger is
  * locked.
  */
-s32 galactic_ranger_order_jet_fly(u8 *moby, s32 report, s32 blend_ticks) {
+s32 galactic_ranger_order_jet_fly(struct Moby *moby, s32 report, s32 blend_ticks) {
     struct GalacticRangerOrderVars *vars = ((struct Moby *)moby)->pvar;
-    u8 old_state = moby[32];
+    u8 old_state = moby->state;
     if (vars->unk_491 != 0) return 0;
     vars->report = report;
     vars->blend_ticks = blend_ticks;
     moby_change_state(moby, 19, -1);
-    return moby[32] != old_state;
+    return moby->state != old_state;
 }
 /* localdecomp:end func_L01_003CB540 */
 
@@ -1177,14 +1178,14 @@ s32 galactic_ranger_order_jet_fly(u8 *moby, s32 report, s32 blend_ticks) {
  * Orders state 20: jet flames with sequence 18. Stores report (pvars +0x490) and blend_ticks and
  * returns 1 if the state changed; does nothing and returns 0 once the ranger is locked.
  */
-s32 galactic_ranger_order_shut_down_jets(u8 *moby, s32 report, s32 blend_ticks) {
+s32 galactic_ranger_order_shut_down_jets(struct Moby *moby, s32 report, s32 blend_ticks) {
     struct GalacticRangerOrderVars *vars = ((struct Moby *)moby)->pvar;
-    u8 old_state = moby[32];
+    u8 old_state = moby->state;
     if (vars->unk_491 != 0) return 0;
     vars->report = report;
     vars->blend_ticks = blend_ticks;
     moby_change_state(moby, 20, -1);
-    return moby[32] != old_state;
+    return moby->state != old_state;
 }
 /* localdecomp:end func_L01_003CB5A0 */
 
@@ -1194,14 +1195,14 @@ s32 galactic_ranger_order_shut_down_jets(u8 *moby, s32 report, s32 blend_ticks) 
  * Orders state 21: plays sequence 11. Stores report (pvars +0x490) and blend_ticks and returns 1
  * if the state changed; does nothing and returns 0 once the ranger is locked.
  */
-s32 galactic_ranger_order_play_seq_11(u8 *moby, s32 report, s32 blend_ticks) {
+s32 galactic_ranger_order_play_seq_11(struct Moby *moby, s32 report, s32 blend_ticks) {
     struct GalacticRangerOrderVars *vars = ((struct Moby *)moby)->pvar;
-    u8 old_state = moby[32];
+    u8 old_state = moby->state;
     if (vars->unk_491 != 0) return 0;
     vars->report = report;
     vars->blend_ticks = blend_ticks;
     moby_change_state(moby, 21, -1);
-    return moby[32] != old_state;
+    return moby->state != old_state;
 }
 /* localdecomp:end func_L01_003CB600 */
 
@@ -1211,14 +1212,14 @@ s32 galactic_ranger_order_play_seq_11(u8 *moby, s32 report, s32 blend_ticks) {
  * Orders state 22: plays sequence 12. Stores report (pvars +0x490) and blend_ticks and returns 1
  * if the state changed; does nothing and returns 0 once the ranger is locked.
  */
-s32 galactic_ranger_order_play_seq_12(u8 *moby, s32 report, s32 blend_ticks) {
+s32 galactic_ranger_order_play_seq_12(struct Moby *moby, s32 report, s32 blend_ticks) {
     struct GalacticRangerOrderVars *vars = ((struct Moby *)moby)->pvar;
-    u8 old_state = moby[32];
+    u8 old_state = moby->state;
     if (vars->unk_491 != 0) return 0;
     vars->report = report;
     vars->blend_ticks = blend_ticks;
     moby_change_state(moby, 22, -1);
-    return moby[32] != old_state;
+    return moby->state != old_state;
 }
 /* localdecomp:end func_L01_003CB660 */
 
@@ -1228,14 +1229,14 @@ s32 galactic_ranger_order_play_seq_12(u8 *moby, s32 report, s32 blend_ticks) {
  * Orders state 23: plays sequence 13. Stores report (pvars +0x490) and blend_ticks and returns 1
  * if the state changed; does nothing and returns 0 once the ranger is locked.
  */
-s32 galactic_ranger_order_play_seq_13(u8 *moby, s32 report, s32 blend_ticks) {
+s32 galactic_ranger_order_play_seq_13(struct Moby *moby, s32 report, s32 blend_ticks) {
     struct GalacticRangerOrderVars *vars = ((struct Moby *)moby)->pvar;
-    u8 old_state = moby[32];
+    u8 old_state = moby->state;
     if (vars->unk_491 != 0) return 0;
     vars->report = report;
     vars->blend_ticks = blend_ticks;
     moby_change_state(moby, 23, -1);
-    return moby[32] != old_state;
+    return moby->state != old_state;
 }
 /* localdecomp:end func_L01_003CB6C0 */
 
@@ -1278,14 +1279,14 @@ s32 galactic_ranger_order_throw(struct Moby *moby, s32 report, s32 blend_ticks) 
  * +0x490) and blend_ticks and returns 1 if the state changed; does nothing and returns 0 once the
  * ranger is locked.
  */
-s32 galactic_ranger_order_spark_explosions(u8 *moby, s32 report, s32 blend_ticks) {
+s32 galactic_ranger_order_spark_explosions(struct Moby *moby, s32 report, s32 blend_ticks) {
     struct GalacticRangerOrderVars *vars = ((struct Moby *)moby)->pvar;
-    u8 old_state = moby[32];
+    u8 old_state = moby->state;
     if (vars->unk_491 != 0) return 0;
     vars->report = report;
     vars->blend_ticks = blend_ticks;
     ((void (*)(u8 *, s32, s32))moby_set_state)(moby, 25, -1);
-    return moby[32] != old_state;
+    return moby->state != old_state;
 }
 /* localdecomp:end func_L01_003CB7E0 */
 
@@ -1295,30 +1296,30 @@ s32 galactic_ranger_order_spark_explosions(u8 *moby, s32 report, s32 blend_ticks
  * +0x490) and blend_ticks and returns 1 if the state changed; does nothing and returns 0 once the
  * ranger is locked.
  */
-s32 galactic_ranger_order_follow_owner(u8 *moby, s32 report, s32 blend_ticks) {
+s32 galactic_ranger_order_follow_owner(struct Moby *moby, s32 report, s32 blend_ticks) {
     struct GalacticRangerOrderVars *vars = ((struct Moby *)moby)->pvar;
-    u8 old_state = moby[32];
+    u8 old_state = moby->state;
     if (vars->unk_491 != 0) {
         return 0;
     }
     vars->report = report;
     vars->blend_ticks = blend_ticks;
     ((void (*)(u8 *moby, s32 report, s32 blend_ticks))moby_set_state)(moby, 26, -1);
-    return moby[32] != old_state;
+    return moby->state != old_state;
 }
 /* localdecomp:end func_L01_003CB840 */
 
 /* localdecomp:start func_L01_003CB8A0 */
 /* Returns whether the ranger is in state 27, the knockback state. */
-s32 galactic_ranger_is_knocked_back(u8 *moby) {
-    return moby[32] == 27;
+s32 galactic_ranger_is_knocked_back(struct Moby *moby) {
+    return moby->state == 27;
 }
 /* localdecomp:end func_L01_003CB8A0 */
 
 /* localdecomp:start func_L01_003CB8B0 */
 /* Returns 1 if the ranger is dead (state 28) or gone (null, or state 253 or 254). */
-s32 galactic_ranger_is_dead(u8 *moby) {
-    u8 state = moby[32];
+s32 galactic_ranger_is_dead(struct Moby *moby) {
+    u8 state = moby->state;
     s32 dead = 0;
     if (state == 28 || moby == 0 || state == 254 || state == 253) {
         dead = 1;
@@ -1586,7 +1587,7 @@ void galactic_ranger_jets_draw(u8 *moby) {
 extern struct ParticleTypeTextures particle_type_textures;
 __asm__(".extern D_L01_00221098, 16");
 extern s32 rand_below(s32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 
 /* If the ground is less than 12 below the position, spawns count smoke particles on it, fainter
    from 6 up: probably dust kicked up by a jet. */
@@ -1600,7 +1601,7 @@ void jet_ground_smoke_spawn(s32 a0, s32 a1, vu0_v4 *position, s32 count) {
     f32 r;
     f32 t;
     s32 strength;
-    u8 *b;
+    struct Particle *b;
 
     probe = *position;
     ground_point = *position;
@@ -1624,8 +1625,8 @@ void jet_ground_smoke_spawn(s32 a0, s32 a1, vu0_v4 *position, s32 count) {
                 velocity.z = 0.0060000005f;
                 b = particle_spawn_flame(pp, qq, 0x32, 0x303234, rand_below(3), strength, 7, 0, 63000.004f, 105000.0f, 0.0f);
                 if (b != 0) {
-                    b[2] = *particle_type_textures.id;
-                    b[3] = 0x48;
+                    b->texture = *particle_type_textures.id;
+                    b->blend = 0x48;
                 }
                 count--;
             } while (count != 0);

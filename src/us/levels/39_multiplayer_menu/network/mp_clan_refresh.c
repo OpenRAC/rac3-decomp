@@ -13,10 +13,11 @@ extern s32 net_get_request_status_us(void);
 
 /* localdecomp:start func_L39_006CC290 */
 typedef struct {
-    u16 unk_00;
-    char _p02[0x28 - 0x02];
-    s32 unk_28;
-    s32 unk_2C;
+    /* 0x00 */ u16 unk_00;
+    /* 0x02 */ u8 unk_02[0x13];
+    /* 0x15 */ u8 unk_15[0x13];
+    /* 0x28 */ s32 unk_28;
+    /* 0x2C */ s32 unk_2C;
 } RefreshRequest;
 typedef struct {
     char _p0[0x30];
@@ -81,7 +82,7 @@ s32 mp_clan_refresh_us(RefreshMembership *a, s32 arg1) {
     g = mp_lobby_context_us;
     name = (void *)g->unk_50;
     loc.unk_00 = mp_clan_message_id_us[0];
-    mp_strcpy_us((u8 *)&loc + 0x15, name);
+    mp_strcpy_us(loc.unk_15, name);
     loc.unk_28 = 1;
     loc.unk_2C = 1;
     a->unk_5C = 1;

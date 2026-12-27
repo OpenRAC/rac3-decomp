@@ -4,6 +4,7 @@
 #include "names/levels/shared.h"
 #include "pvars/shared_gameplay.h"
 #include "structs/moby.h"
+#include "structs/particle.h"
 
 /* declared by functions of L31_003A06D0.c, which this file was cut from */
 extern s32 colour_lerp(f32, s32, s32);
@@ -63,7 +64,7 @@ extern f32 rand_range(f32, f32);
 extern void vec_scale(void *, void *, f32);
 extern s32 rand_color_between(s32, s32);
 extern s32 rand_int(s32, s32);
-extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 
 /* Emits the shot's two particle streams while it is in view: sparks scattered along and across
    its path, and a second puff around it that drifts with its velocity. Secondary shots emit
@@ -80,7 +81,7 @@ void vidcomic_shot_particles(struct Moby *moby) {
     f32 side_random;
     s32 life;
     s32 color;
-    u8 *particle;
+    struct Particle *particle;
 
     if (vars->is_primary == 0) {
         scale = vars->scale;
@@ -131,7 +132,7 @@ void vidcomic_shot_particles(struct Moby *moby) {
         size = rand_range(vidcomic_l31_shot_spark_size_min * scale, vidcomic_l31_shot_spark_size_max * scale);
         particle = particle_spawn_sprite(&spawn_pos, &velocity, life, color, rand_int(-4, 4), opacity < 64.0f ? 64 : (s32)opacity, 0, size, 0.0f, D_L31_001DE718, vidcomic_l31_shot_spark_texture);
         if (particle != 0) {
-            particle[3] = vidcomic_l31_shot_spark_blend;
+            particle->blend = vidcomic_l31_shot_spark_blend;
         }
     }
     vars->unk_5C += vidcomic_l31_shot_puff_rate;
@@ -155,7 +156,7 @@ void vidcomic_shot_particles(struct Moby *moby) {
         size = rand_range(vidcomic_l31_shot_puff_size_min * scale, vidcomic_l31_shot_puff_size_max * scale);
         particle = particle_spawn_sprite(&spawn_pos, &velocity, vidcomic_l31_shot_puff_life, color, rand_int(-4, 4), (s32)opacity, 0, size, 0.0f, D_L31_001DE6F4, vidcomic_l31_shot_puff_texture);
         if (particle != 0) {
-            particle[3] = vidcomic_l31_shot_puff_blend;
+            particle->blend = vidcomic_l31_shot_puff_blend;
         }
     }
 }

@@ -9,14 +9,15 @@
 #include "structs/vector.h"
 
 typedef struct {
-    u8 pad0[48];
-    Vec4f out;
-    Vec4f pad40;
-    Vec4f ang;
-    Vec4f pad60;
-    Vec4f tgt;
-    Vec4f pad80;
-    Vec4f scale;
+    /* 0x00 */ u8 unk_00[0x10];
+    /* 0x10 */ u8 unk_10[0x20];
+    /* 0x30 */ Vec4f out;
+    /* 0x40 */ Vec4f pad40;
+    /* 0x50 */ Vec4f ang;
+    /* 0x60 */ Vec4f pad60;
+    /* 0x70 */ Vec4f tgt;
+    /* 0x80 */ Vec4f pad80;
+    /* 0x90 */ Vec4f scale;
 } JaggedCurveHandles;
 typedef struct {
     s32 n;
@@ -198,7 +199,7 @@ void curve_handles_wobble(JaggedCurveHandles *curve) {
         curve->out.x = fast_cos(curve->ang.x) * curve->scale.x;
         curve->out.y = fast_sin(curve->ang.y) * curve->scale.y;
         curve->out.z = -fast_sin(curve->ang.z) * curve->scale.z;
-        curve = (JaggedCurveHandles *)((u8 *)curve + 16);
+        curve = (JaggedCurveHandles *)(curve->unk_10);
     }
 }
 /* localdecomp:end func_L01_0040C8A0 */

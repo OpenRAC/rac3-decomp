@@ -4,6 +4,7 @@
 #include "names/levels/mp_core.h"
 #include "structs/multiplayer_menu_records.h"
 #include "structs/globals_network.h"
+#include "structs/mp_widgets.h"
 
 /* declared by functions of L39_006BA5C0.c, which this file was cut from */
 extern struct MpLobbyContext *mp_lobby_context;
@@ -35,30 +36,11 @@ typedef struct CityCurrentGroupData {
     CityHeaderData groups[1];
 } CityCurrentGroupData;
 
-typedef struct CityWidget CityWidget;
-
-typedef struct CityWidgetMethods {
-    char pad0[0x28];
-    void (*setPosition)(CityWidget *, f32, f32);
-    char pad2C[0x40];
-    void (*setChoices)(CityWidget *, s32, char **);
-    char pad70[0x18];
-    void (*setSelection)(CityWidget *, s32);
-    s32 (*getSelection)(CityWidget *);
-    void (*setRowHeight)(CityWidget *, f32);
-    char pad94[0x50];
-    void (*setListWidth)(CityWidget *, f32);
-} CityWidgetMethods;
-
-struct CityWidget {
-    char pad0[0x60];
-    CityWidgetMethods *methods;
-};
 
 typedef struct CityScreen {
     char pad0[0x12C];
     char *heading;
-    CityWidget *gameList;
+    struct MpWidget *gameList;
     char pad134[0x15C];
     s32 focus;
     char pad294[0x84];
@@ -108,8 +90,8 @@ void mp_city_refresh_games(CityScreen *screen)
         screen->requestGames = 0;
         screen->gameRevision = revision;
     }
-    screen->gameList->methods->setPosition(screen->gameList, 0.725f, 0.315f);
-    screen->gameList->methods->setRowHeight(screen->gameList, 0.0575f);
+    screen->gameList->vtable->set_position(screen->gameList, 0.725f, 0.315f);
+    screen->gameList->vtable->set_row_pitch(screen->gameList, 0.0575f);
     if (group && browser->revision != screen->gameRevision) {
         selectedWorld = -1;
         selectedRow = 0;
@@ -118,7 +100,7 @@ void mp_city_refresh_games(CityScreen *screen)
         screen->gameCount = 0;
         screen->gameRevision = currentRevision;
         count = group->count;
-        oldRow = screen->gameList->methods->getSelection(screen->gameList);
+        oldRow = screen->gameList->vtable->get_cursor(screen->gameList);
         if (oldRow != -1) {
             CityWorldIdData *previous = screen->games[oldRow];
             if (previous) {
@@ -141,9 +123,9 @@ void mp_city_refresh_games(CityScreen *screen)
             text_from_utf8_n(mp_city_game_names[j], names[j], mp_strlen(names[j]));
             names[j] = mp_city_game_names[j];
         }
-        screen->gameList->methods->setChoices(screen->gameList, screen->gameCount, names);
-        screen->gameList->methods->setSelection(screen->gameList, selectedRow);
-        screen->gameList->methods->setListWidth(screen->gameList, 0.23f);
+        screen->gameList->vtable->set_entries(screen->gameList, screen->gameCount, names);
+        screen->gameList->vtable->set_cursor(screen->gameList, selectedRow);
+        screen->gameList->vtable->set_clip_width(screen->gameList, 0.23f);
         if (screen->focus == 8 && screen->gameCount == 0) {
             screen->focus = 7;
         }

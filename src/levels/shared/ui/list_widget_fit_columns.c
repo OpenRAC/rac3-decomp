@@ -20,8 +20,8 @@ typedef struct {
 
 /* Fits the list's text into total_width: finds for each row the scale at which its cells
    together fill the width, takes the smallest and returns it, adjusted. widths gets each row's
-   widest cell, of which only the first column_count entries are cleared, summed and rescaled
-   (probably meant to be one per column). */
+   widest cell, of which only the first column_count entries are cleared, summed and rescaled. The
+   callers read them as one width for each column. */
 void list_widget_fit_columns(s32 row_count, s32 column_count, f32 *scale_out, f32 *widths, f32 total_width) {
     ListRowFit row_fit[32];
     s32 context = 0;
@@ -35,7 +35,8 @@ void list_widget_fit_columns(s32 row_count, s32 column_count, f32 *scale_out, f3
     case 2: context = 2; break;
     case 3: context = 3; break;
     }
-    /* BUG: widths is filled for each row, but cleared and added up for each column (assumed). */
+    /* BUG: widths has one entry for each column, but the loop over the cells fills one for each row. With more rows than
+       columns it writes past the end of the caller's array. */
     for (i = 0; i < column_count; i++) widths[i] = 0;
     for (i = 0; i < row_count; i++) {
         s32 j;

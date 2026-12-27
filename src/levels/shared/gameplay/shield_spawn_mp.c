@@ -9,6 +9,7 @@
 #include "structs/mp_hero.h"
 #include "structs/sound.h"
 #include "structs/gameplay_types.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L39_00563370 */
 #include "vu0.h"
@@ -169,7 +170,7 @@ extern void dir_from_angles(void *, f32, f32, f32);
 extern u8 *particle_spawn_follow_sparkle(u8 *a0, s32 a1, s32 a2, s32 a3);
 extern s32 timer_tick_seconds(void *);
 extern s32 ball_damage(void *, s32, void *, s32, f32);
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern void damage_queue(void *, void *);
 extern void shield_zap_sparkles(void *, s32);
 extern void rand_direction(void *, f32, f32);
@@ -317,7 +318,7 @@ void shield_update_mp(struct Moby *moby)
             hit.unk_1C = 0;
             for (k = 0; k < count; k++) {
                 struct Moby *m = coll_query_moby_list[k];
-                f32 *bs;
+                struct DamageRecord *bs;
 
                 if (m->in_view == 0 || m == 0 || m->state == 0xFE || m->state == 0xFD) {
                     continue;
@@ -325,12 +326,12 @@ void shield_update_mp(struct Moby *moby)
                 if (m->pclass == 0 || ((ShieldTargetClassMp *)m->pclass)->kind != 5) {
                     continue;
                 }
-                bs = (f32 *)moby_damage_record(m);
+                bs = moby_damage_record(m);
                 if (bs != 0) {
-                    if (bs[0] <= 0.0f) {
+                    if (bs->health <= 0.0f) {
                         continue;
                     }
-                    vec_scale(&a, (&self->matrix[2]), bs[4]);
+                    vec_scale(&a, (&self->matrix[2]), bs->aim_height);
                     vec_add_ab(&pos, &m->position, &a);
                 } else {
                     vcopy_005635D0(&pos, &m->position);

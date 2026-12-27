@@ -9,6 +9,7 @@
 #include "structs/kerwan_records.h"
 #include "structs/globals_gameplay.h"
 #include "structs/weapons_types.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L16_00361998 */
 #include "vu0.h"
@@ -73,12 +74,12 @@ extern s32 coll_line(void *, void *, void *, void *, void *);
 extern f32 vec_distance_squared(void *, void *);
 extern f32 shield_charger_points_get_alt(void);
 extern s32 moby_is_class_500_to_540(void *);
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern void class_sound_play(s32, s32, void *, s32);
 extern s32 laser_redirect_ready(void *, void *, s32);
 extern void refractor_power_beam(void *, f32);
 extern void moby_set_triggered(void *, s32);
-extern void laser_l16_beam_trace(LaserL16BeamTraceLaserHitMoby *, LaserEmitterVars *, s32, s32);
+extern void laser_l16_beam_trace(struct Moby *, LaserEmitterVars *, s32, s32);
 
 
 static __inline__ void vcopy_00361998(void *d, void *s) {
@@ -88,7 +89,7 @@ static __inline__ void vcopy_00361998(void *d, void *s) {
 /* Traces one of a laser emitter's four beam segments for this frame. The beam can be bent by the
    Refractor, passes through or around some mobys, lights receivers and damages others; bent or
    continued parts are traced by recursing into the next segment. */
-void laser_l16_beam_trace(LaserL16BeamTraceLaserHitMoby *emitter, LaserEmitterVars *pvars, s32 segment, s32 refracted)
+void laser_l16_beam_trace(struct Moby *emitter, LaserEmitterVars *pvars, s32 segment, s32 refracted)
 {
     vu0_v4 old_end, dir, v20, push, from, to, hit_point, exit_point, receiver_point;
     LaserDamageRecord damage;
@@ -98,7 +99,7 @@ void laser_l16_beam_trace(LaserL16BeamTraceLaserHitMoby *emitter, LaserEmitterVa
     s32 col;
     struct CollResult *hit;
     LaserL16BeamTraceLaserHitMoby *hit_moby, *receiver, *o2;
-    LaserL16BeamTraceLaserMobyDamageRecord *r2;
+    struct DamageRecord *r2;
     struct LaserL16BeamTraceB68 *b68;
     s32 i2, f2;
 
@@ -195,8 +196,8 @@ void laser_l16_beam_trace(LaserL16BeamTraceLaserHitMoby *emitter, LaserEmitterVa
             end->end_type = 1;
             if (pvars->relay != 0 && d4) {
                 if (pvars->unk_1C != 0) {
-                    if (emitter->unk_B0 != 0xFF) {
-                        if (progress_flags[emitter->unk_B0 + (level_current << 4)] & 0x80) break;
+                    if (emitter->mission != 0xFF) {
+                        if (progress_flags[emitter->mission + (level_current << 4)] & 0x80) break;
                     }
                     if (pvars->unk_34 != -1) {
                         if (D_001BBB18[pvars->unk_34 + (level_current << 3)] != 0) break;
@@ -239,11 +240,11 @@ void laser_l16_beam_trace(LaserL16BeamTraceLaserHitMoby *emitter, LaserEmitterVa
         if (hit_moby->oclass == 0x1860 || hit_moby->oclass == 0x1751) {
             receiver = 0;
             if (hit_moby->oclass == 0x1860) {
-                LaserL16BeamTraceLaserHitMoby *o = emitter->unk_B8;
+                struct Moby *o = emitter->parent;
                 if (o != 0) {
-                    s32 j = ((LaserL16BeamTraceLaserHitMobyUnk68 *)o->unk_68)->unk_13C;
+                    s32 j = ((LaserL16BeamTraceLaserHitMobyUnk68 *)o->pvar)->unk_13C;
                     if (j != -1) {
-                        if (vec_distance_squared(&o->pos, cuboids + (j << 7) + 0x30) > 1.6899998f) {
+                        if (vec_distance_squared(&o->position, cuboids + (j << 7) + 0x30) > 1.6899998f) {
                             vcopy_00361998(&from, &hit->pos);
                             if (coll_ignore_list_add(laser_ignore_list, &laser_ignore_count, hit->moby) == 0) break;
                             continue;
@@ -254,7 +255,7 @@ void laser_l16_beam_trace(LaserL16BeamTraceLaserHitMoby *emitter, LaserEmitterVa
                     receiver = pvars->receiver;
                 } else if ((pvars->unk_24 != -1 && (u8 *)coll_hit_result.moby == moby_array + (pvars->unk_24 << 8)) ||
                            (pvars->unk_28 != -1 && (u8 *)coll_hit_result.moby == moby_array + (pvars->unk_28 << 8))) {
-                    receiver = (LaserL16BeamTraceLaserHitMoby *)coll_hit_result.moby;
+                    receiver = (struct Moby *)coll_hit_result.moby;
                 }
             } else {
                 s32 j;
@@ -312,8 +313,8 @@ void laser_l16_beam_trace(LaserL16BeamTraceLaserHitMoby *emitter, LaserEmitterVa
             end->end_type = 1;
             if (pvars->relay != 0 && d4) {
                 if (pvars->unk_1C != 0) {
-                    if (emitter->unk_B0 != 0xFF) {
-                        if (progress_flags[emitter->unk_B0 + (level_current << 4)] & 0x80) break;
+                    if (emitter->mission != 0xFF) {
+                        if (progress_flags[emitter->mission + (level_current << 4)] & 0x80) break;
                     }
                     if (pvars->unk_34 != -1) {
                         if (D_001BBB18[pvars->unk_34 + (level_current << 3)] != 0) break;
@@ -353,11 +354,11 @@ void laser_l16_beam_trace(LaserL16BeamTraceLaserHitMoby *emitter, LaserEmitterVa
                    ((o2 = ((LaserL16BeamTraceLaserHitMoby *)coll_hit_result.moby)->unk_24) != 0 && o2->unk_46 == 0x16)) {
             if (coll_hit_result.moby == end->moby && frame_counter - end->unk_0C < 50) continue;
         } else {
-            r2 = (LaserL16BeamTraceLaserMobyDamageRecord *)moby_damage_record(coll_hit_result.moby);
+            r2 = moby_damage_record(coll_hit_result.moby);
             if (r2 == 0) {
                 if (coll_hit_result.moby == end->moby && frame_counter - end->unk_0C < 50) continue;
             } else {
-                if (r2->unk_18 == emitter && r2->unk_1C < 0x31) continue;
+                if (r2->attacker == emitter && r2->unk_1C < 0x31) continue;
             }
         }
         end->moby = coll_hit_result.moby;
@@ -393,8 +394,8 @@ void laser_l16_beam_trace(LaserL16BeamTraceLaserHitMoby *emitter, LaserEmitterVa
             if (segment == 0) segment = 1; else segment = 3;
             vec_scale(&pvars->ent[segment], &dir, -0.01f);
             if (pass_on != 0 || coll_line(&beam->b, &exit_point, 0, hero_moby[0], 0) != 0) {
-                LaserL16BeamTraceLaserHitMoby *t = (LaserL16BeamTraceLaserHitMoby *)coll_hit_result.moby;
-                if (t == 0 || !((t->unk_34 & 0x4000) || t->oclass == 0x1BA8 || t->oclass == 0x1860 || t->oclass == 0x185F)) {
+                struct Moby *t = (struct Moby *)coll_hit_result.moby;
+                if (t == 0 || !((t->mode_flags & 0x4000) || t->oclass == 0x1BA8 || t->oclass == 0x1860 || t->oclass == 0x185F)) {
                     f2 = 0;
                 } else {
                     vec_add_ba(&pvars->ent[segment].a, &pvars->ent[segment].a, &beam->b);

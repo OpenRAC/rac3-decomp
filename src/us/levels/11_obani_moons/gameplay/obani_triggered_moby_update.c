@@ -9,7 +9,7 @@
 /* localdecomp:start func_L11_0033C080 */
 extern s32 obani_triggered_moby_idle_color_us;
 extern s32 obani_triggered_moby_blink_color_us;
-extern u8 *damage_queue_get(struct Moby *, s32, s32);
+extern struct MobyHit *damage_queue_get(struct Moby *, s32, s32);
 extern void alert_group_e81e0(s32, s32);
 extern void moby_group_set_triggered(s32, s32);
 extern void moby_anim_blend_us(struct Moby *, s32, s32, s32);
@@ -25,12 +25,12 @@ extern s32 timer_tick_us(void *);
 void obani_triggered_moby_update_us(struct Moby *a0)
 {
     struct ObaniTriggeredMobyVars *s1;
-    ObaniTriggeredMobyUpdateDamage *p;
+    struct MobyHit *p;
 
     s1 = a0->pvar;
     p = damage_queue_get(a0, 0x10000, 0);
-    if (p != 0 && p->unk_20 != 0) {
-        s32 h = ((struct Moby *)p->unk_20)->oclass;
+    if (p != 0 && p->attacker != 0) {
+        s32 h = p->attacker->oclass;
         if (h == 0xD0 || h == 0x825) {
             if (a0->group != 0xFF) {
                 if (s1->unk_88 == 0) {

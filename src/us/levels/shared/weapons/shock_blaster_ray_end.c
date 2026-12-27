@@ -9,39 +9,11 @@
 extern vu0_v4 D_L01_001E1AC0_003649E8 __attribute__((section(".sdata")));
 extern vu0_v4 D_L01_001E1AD0_003649E8 __attribute__((section(".sdata")));
 extern s16 D_L01_001E1B10_003649E8[] __attribute__((section(".sdata")));
-typedef struct {
-    s16 ring;
-    s16 seg;
-    f32 dist;
-    u8 pad8[4];
-    s32 fast;
-    f32 t;
-    f32 rate;
-    f32 speed;
-    u8 *part;
-} SuckVortexBolt;
 extern f32 D_L01_001E1AE8[] __attribute__((section(".sdata")));
-typedef struct {
-    u8 pad0;
-    u8 level;
-    u8 pad2[0xEE];
-} WeaponUpgradeRow;
 void func_L01_00364180(void);
-typedef struct {
-    /* 0x00 */ f32 u, v;
-} SuckArcUv;
 extern void dir_from_angles_us(vu0_v4 *v, f32 a, f32 b, f32 c);
 extern void func_L01_00364180();
 #include "vu0.h"
-typedef struct {
-    s16 idx;
-    s16 pad2;
-    f32 len;
-    u8 pad8[4];
-    s32 flag;
-    u8 pad10[12];
-    u8 *obj;
-} Rope;
 extern s32 D_L01_001E1CC0, D_L01_001E1CC8, D_L01_001E1CCC, D_L01_001E1CD0, D_L01_001E1CD4, D_L01_001E1D00;
 extern s32 D_L01_001E1B60[] __attribute__((section(".sdata")));
 extern s32 D_L01_001E1B70[] __attribute__((section(".sdata")));
@@ -77,19 +49,6 @@ extern s32 D_L01_001E1C10[] __attribute__((section(".sdata")));
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
-typedef struct {
-    void (*unk_00)(void *, void *);
-    void (*unk_04)(void *, void *, s32);
-} BeamReceiverOps;
-typedef struct {
-    struct Hero *(*unk_00)(void *, void *);
-    s32 (*unk_04)(void *, void *, void *);
-} BeamSourceOps;
-typedef struct {
-    u8 pad0[0x18];
-    struct Hero *unk_18;
-    s16 unk_1C;
-} BeamDamageRecord;
 extern vu0_v4 D_L01_001E1C40_00367780[1] __attribute__((section(".sdata")));
 extern struct Hero D_L01_001E1CE0_00367780 __attribute__((section(".sdata")));
 extern vu0_v4 D_L01_001E1C50_00367780[1] __attribute__((section(".sdata")));

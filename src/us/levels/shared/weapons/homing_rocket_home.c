@@ -6,6 +6,7 @@
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/shared_weapons_records.h"
+#include "structs/enemy.h"
 
 /*
  * NTSC-U version of `homing_rocket_home` in src/levels/shared/weapons/homing_rocket_trail.c: the
@@ -40,7 +41,7 @@ extern f32 homing_rocket_hover_step_us;
 extern void vec_scale_us(void *, void *, f32);
 extern f32 vec_distance_us(void *, void *);
 extern f32 vec3_dot_us(void *, void *);
-extern u8 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern s32 rand_int_us(s32, s32);
 extern f32 vec_length_xy_us(void *);
 extern void vec_set_length_us(void *, void *, f32);
@@ -63,7 +64,7 @@ void homing_rocket_home_us(struct Moby *o, struct HomingRocketVars *p) {
     vu0_v4 point;
     u8 *e;
     struct Moby *ride;
-    struct Moby *info;
+    struct DamageRecord *info;
     struct HomingRocketHomeTgt *tgt;
     s32 riding1A17;
     s32 riding;
@@ -129,7 +130,7 @@ void homing_rocket_home_us(struct Moby *o, struct HomingRocketVars *p) {
             }
             goal = tgt->goal;
             if (info != 0) {
-                goal.z = goal.z + info->position.x;
+                goal.z = goal.z + info->aim_height;
             }
         }
         p->goal = goal;

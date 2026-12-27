@@ -50,7 +50,7 @@ extern s32 D_L39_0024B390_00554BF0;
 
 extern void morphed_player_end_mp_us(void *, s32, s32);
 extern s32 moby_move_collide_mp_us(struct Moby *, vu0_v4 *, struct MpHero *, f32, f32, f32, f32);
-extern MorphedPlayerHit *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern MorphedPlayerAttackerGuber *moby_owner_guber(void *);
 extern void blob_shadow_add(void *, f32);
 extern s32 timer_tick_us(void *);
@@ -92,10 +92,10 @@ void morphed_player_update_mp_us(struct Moby *o) {
         return;
     }
     if (w->is_local != 0) {
-        MorphedPlayerHit *s18 = damage_queue_get(o, 0x0B030001, 0);
+        struct MobyHit *s18 = damage_queue_get(o, 0x0B030001, 0);
         if (s18 != 0) {
-            MorphedPlayerAttackerGuber *s17 = (s18->moby != 0) ? moby_owner_guber(s18->moby) : 0;
-            if (s17 == 0 || s17->vt14->f1C(s17, w->team) == 0 || (s18->moby != 0 && s18->moby->oclass == 0x18AB)) {
+            MorphedPlayerAttackerGuber *s17 = (s18->attacker != 0) ? moby_owner_guber(s18->attacker) : 0;
+            if (s17 == 0 || s17->vt14->f1C(s17, w->team) == 0 || (s18->attacker != 0 && s18->attacker->oclass == 0x18AB)) {
                 *(u32 *)&w->killer_uid = (s17 != 0) ? s17->unk_00 : 0xFFFFFFFF;
                 w->unk_24D0 = -1;
                 hero_morph_end_send_mp(w, 0, 1, 0);

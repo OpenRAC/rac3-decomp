@@ -58,7 +58,7 @@ s32 mp_widget_state_notify(struct MpWidget *widget, s32 state) {
     s32 old_state = widget->state;
 
     if ((old_state >= 3 && state < 3) || (old_state < 3 && state >= 3) || state == 0 || old_state <= 0 || old_state >= 6) {
-        widget->vtable->on_state_change(widget, state);
+        ((void (*)(void *, s32))widget->vtable->on_state_change)(widget, state);
     }
     return old_state;
 }

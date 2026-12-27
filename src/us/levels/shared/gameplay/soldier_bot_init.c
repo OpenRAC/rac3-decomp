@@ -61,25 +61,25 @@ s32 soldier_bot_init_us(u8 *a0) {
  s->reaction.damping=0.000555555569f;
  s->reaction.unk_6C[0]=6;
  s->reaction.unk_6C[1]=12;
- s->unk_AC=s->unk_404;
+ s->walker.spline_index=s->unk_404;
  s->reaction.finish_frame=27;
  s->reaction.unk_6C[2]=6;
  s->reaction.unk_6C[3]=12;
  s->reaction.heavy_hit_share=0.5f;
  s->reaction.light_hit_share=0.200000003f;
  s->reaction.collision_id=s->unk_404;
- s->unk_70=0.6875f;
- s->unk_74=0.3125f;
+ s->walker.walker=0.6875f;
+ s->walker.unk_04=0.3125f;
  s->reaction.unk_77=1;
  s->reaction.unk_78=0;
  s->reaction.unk_79=0;
  *(s16 *)&s->reaction.flags=0;
  s->reaction.checks_ground=1;
- s->unk_78=1.25f;
- s->unk_7C=2.1875f;
- s->unk_80=1.658062816f;
- s->turn_limit=0.8726646304f;
- s->unk_9C=0.002722222358f;
+ s->walker.unk_08=1.25f;
+ s->walker.unk_0C=2.1875f;
+ s->walker.unk_10=1.658062816f;
+ s->walker.turn_limit=0.8726646304f;
+ s->walker.unk_2C=0.002722222358f;
 
  walker_set_params(m,0.008333333768f,0.125f,0.01454441063f,0.14544411f);
  s->damage.unk_28=20;
@@ -162,12 +162,12 @@ configured:
   s->torso->mode_flags|=4;
  }
  if(s->delayed) {
-  s->walk_flags|=4;
-  s->unk_78=0.7f;
-  s->unk_7C=0.7f;
+  s->walker.flags|=4;
+  s->walker.unk_08=0.7f;
+  s->walker.unk_0C=0.7f;
   m->mode_flags|=0x100;
-  s->unk_80=12.566371f;
-  s->walk_flags|=1;
+  s->walker.unk_10=12.566371f;
+  s->walker.flags|=1;
  }
  if(s->flying) {
   s->fires_on_the_move=1;
@@ -177,7 +177,7 @@ configured:
   moby_anim_blend_us(s->torso,2,0,0);
   moby_anim_blend_us(m,19,0,1);
   moby_anim_blend_us(s->torso,2,0,1);
-  s->walk_flags|=0x414;
+  s->walker.flags|=0x414;
  }
  return 0;
 }

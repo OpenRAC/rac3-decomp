@@ -669,8 +669,8 @@ void sprite_widget_draw(GuiSpriteWidget *widget) {
 /* Sets the two values of the sprite widget's id block: the sprite number and a second lookup
    key. */
 void sprite_widget_set_sprite(struct SpriteWidgetRecord2 *widget, s32 sprite_id, s32 variant) {
-    ((f32 *)widget->sprite)[0] = sprite_id;
-    ((f32 *)widget->sprite)[1] = variant;
+    ((vu0_v4 *) widget->sprite)->x = sprite_id;
+    ((vu0_v4 *) widget->sprite)->y = variant;
 }
 /* localdecomp:end func_003AB988 */
 

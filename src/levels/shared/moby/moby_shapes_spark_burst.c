@@ -5,6 +5,7 @@
 #include "names/levels/shared.h"
 #include "structs/moby.h"
 #include "structs/globals_weapons.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L08_00406AB0 */
 #include "vu0.h"
@@ -21,7 +22,7 @@ extern f32 rand_range_signed(f32, f32);
 extern f32 rand_range(f32, f32);
 extern s32 rand_int(s32, s32);
 extern void vec3_lerp(void *, void *, void *, f32);
-extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 
 /* Scatters two sprites of the two colors, count times in each of the moby's shapes (spheres, or
    segments when the second point's w is set; probably its collision volume). low and high bound
@@ -31,7 +32,7 @@ s32 moby_shapes_spark_burst(struct Moby *moby, s32 inner_color, s32 outer_color,
     s32 shape_count = moby_shadow_shapes_build_to(moby, 0);
     s32 life_min, life_max, i, j;
     f32 inv_scale;
-    u8 *particle;
+    struct Particle *particle;
     MobyShape *shape;
 
     if (shape_count != 0) {
@@ -56,7 +57,7 @@ s32 moby_shapes_spark_burst(struct Moby *moby, s32 inner_color, s32 outer_color,
                     life = (rand_int(life_min, life_max) * 5 + 2) / 6;
                     particle = particle_spawn_sprite(&a, &spark_zero_velocity, life, outer_color, spin, 48, 48, size * 6.0f * 210000.0f, 4200.0f, inv_scale * -3.0f * 0.00040000002f, 0);
                     if (particle) {
-                        particle[2] = particle_type_textures.texture[0];
+                        particle->texture = particle_type_textures.texture[0];
                     }
                 } else {
                     s32 spin, life;
@@ -77,7 +78,7 @@ s32 moby_shapes_spark_burst(struct Moby *moby, s32 inner_color, s32 outer_color,
                     life = (rand_int(life_min, life_max) * 5 + 2) / 6;
                     particle = particle_spawn_sprite(&c, &spark_zero_velocity, life, outer_color, spin, 48, 48, size * 6.0f * 210000.0f, 4200.0f, inv_scale * -3.0f * 0.00040000002f, 0);
                     if (particle) {
-                        particle[2] = particle_type_textures.texture[0];
+                        particle->texture = particle_type_textures.texture[0];
                     }
                 }
             }

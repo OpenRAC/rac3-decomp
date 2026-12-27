@@ -7,6 +7,7 @@
 #include "structs/moby.h"
 #include "structs/gameplay_types.h"
 #include "structs/globals_gameplay.h"
+#include "structs/enemy.h"
 
 /* declared by functions of L40_00426B60.c, which this file was cut from */
 extern f32 vec_distance_squared(void *a, void *b);
@@ -40,7 +41,7 @@ void gatling_aim_step(struct Moby *turret) {
     vu0_v4 delta;
     u32 buf[2];
     struct GatlingAimStepVars *vars;
-    f32 *damage_record;
+    struct DamageRecord *damage_record;
     u8 *player;
     u8 *target_guber;
     f32 f;
@@ -58,7 +59,7 @@ void gatling_aim_step(struct Moby *turret) {
         }
         f = 0.0f;
         if (damage_record != 0 && player != 0) {
-            vec_scale(&delta, &vars->unk_230->matrix[2], damage_record[4] * -0.4f);
+            vec_scale(&delta, &vars->unk_230->matrix[2], damage_record->aim_height * -0.4f);
             vec_add_ab(&aim_point, &aim_point, &delta);
             {
                 u8 *state_byte = player + 0x19E4;
@@ -92,7 +93,7 @@ void gatling_aim_step(struct Moby *turret) {
         if (vec_distance_squared(&vars->unsmoothed_point, &aim_point) < 0.0001f) {
             if (damage_record != 0) {
                 aim_point = *(vu0_v4 *)&vars->unk_230->position;
-                vec_scale(&delta, &vars->unk_230->matrix[2], damage_record[4] + f);
+                vec_scale(&delta, &vars->unk_230->matrix[2], damage_record->aim_height + f);
             } else {
                 vars->aim_point.x = vars->unk_230->bsphere.x * 0.0009765625f;
                 vars->aim_point.y = vars->unk_230->bsphere.y * 0.0009765625f;

@@ -3,6 +3,7 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_0069FD38 */
 extern void mp_menu_elements_create(void *a0, void *p1, void *p2, void *p3, void *p4, void *p5, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5);
@@ -15,25 +16,9 @@ void mp_match_rules_frame(void *screen)
 /* localdecomp:end func_L39_0069FD38 */
 
 /* localdecomp:start func_L39_0069FD88 */
-typedef struct MatchRulesWidget MatchRulesWidget;
-typedef struct {
-    char _p0[0x1C];
-    void (*setState)(MatchRulesWidget *, s32, s32);
-    char _p20[4];
-    void (*setText)(MatchRulesWidget *, char *);
-    char _p28[0x18];
-    void (*setFont)(MatchRulesWidget *, s32);
-    void (*setTextOffset)(MatchRulesWidget *, s32, f32, f32);
-    char _p48[8];
-    void (*setColor)(MatchRulesWidget *, u32);
-} MatchRulesWidgetMethods;
-struct MatchRulesWidget {
-    char _p0[0x60];
-    MatchRulesWidgetMethods *methods;
-};
 typedef struct {
     char _p0[0x110];
-    MatchRulesWidget *items[16];
+    struct MpWidget *items[16];
     char _p150[0x2A8 - 0x150];
     s32 minutes;
     u8 *weapons;
@@ -68,86 +53,86 @@ void mp_match_rules_open(MatchRulesScreen *screen) {
     mp_menu_slot_push(0x320000);
     mp_menu_enter(screen);
     for (i = 0; i < 8; i++) {
-        screen->items[i]->methods->setFont(screen->items[i], 1);
-        screen->items[i]->methods->setTextOffset(screen->items[i], 1, 0.435f, 0.0f);
-        screen->items[i]->methods->setState(screen->items[i], 1, 0);
+        screen->items[i]->vtable->set_font_mode(screen->items[i], 1);
+        screen->items[i]->vtable->set_shrink_to_fit(screen->items[i], 1, 0.435f, 0.0f);
+        screen->items[i]->vtable->on_state_change(screen->items[i], 1, 0);
     }
     if (screen->mode == 1) {
-        screen->items[0]->methods->setText(screen->items[0], text_get(0x10E2));
+        screen->items[0]->vtable->set_name(screen->items[0], text_get(0x10E2));
         if (screen->captures == 0) {
-            screen->items[7]->methods->setText(screen->items[7], text_get(0x166C));
+            screen->items[7]->vtable->set_name(screen->items[7], text_get(0x166C));
         } else if (screen->captures == 1) {
-            screen->items[7]->methods->setText(screen->items[7], text_get(0x166E));
+            screen->items[7]->vtable->set_name(screen->items[7], text_get(0x166E));
         } else {
             mp_sprintf(limitText, text_get(0x166D), screen->captures);
-            screen->items[7]->methods->setText(screen->items[7], limitText);
+            screen->items[7]->vtable->set_name(screen->items[7], limitText);
         }
         if (screen->style == 0) {
-            screen->items[0]->methods->setText(screen->items[0], text_get(0x1670));
+            screen->items[0]->vtable->set_name(screen->items[0], text_get(0x1670));
         } else {
-            screen->items[0]->methods->setText(screen->items[0], text_get(0x166F));
+            screen->items[0]->vtable->set_name(screen->items[0], text_get(0x166F));
         }
         mp_menu_row_bars_set(screen, 0, 7, 0x332299DE, 0.502f, 0.2706f, 0.05859998f, 0.45499998f);
     } else if (screen->mode == 0) {
-        screen->items[0]->methods->setText(screen->items[0], text_get(0x1024));
-        screen->items[7]->methods->setState(screen->items[7], 0, 0);
+        screen->items[0]->vtable->set_name(screen->items[0], text_get(0x1024));
+        screen->items[7]->vtable->on_state_change(screen->items[7], 0, 0);
         if (screen->style == 0) {
-            screen->items[0]->methods->setText(screen->items[0], text_get(0x185A));
+            screen->items[0]->vtable->set_name(screen->items[0], text_get(0x185A));
         } else {
-            screen->items[0]->methods->setText(screen->items[0], text_get(0x185B));
+            screen->items[0]->vtable->set_name(screen->items[0], text_get(0x185B));
         }
         mp_menu_row_bars_set(screen, 0, 6, 0x332299DE, 0.502f, 0.2706f, 0.05859998f, 0.45499998f);
     } else {
         if (screen->teams != 0) {
-            screen->items[0]->methods->setText(screen->items[0], text_get(0x162A));
+            screen->items[0]->vtable->set_name(screen->items[0], text_get(0x162A));
         } else {
-            screen->items[0]->methods->setText(screen->items[0], text_get(0x1026));
+            screen->items[0]->vtable->set_name(screen->items[0], text_get(0x1026));
         }
-        screen->items[3]->methods->setState(screen->items[3], 0, 0);
+        screen->items[3]->vtable->on_state_change(screen->items[3], 0, 0);
         if (screen->killLimit == 0) {
-            screen->items[7]->methods->setText(screen->items[7], text_get(0x168C));
+            screen->items[7]->vtable->set_name(screen->items[7], text_get(0x168C));
         } else {
             mp_sprintf(limitText, text_get(0x168D), screen->killLimit);
-            screen->items[7]->methods->setText(screen->items[7], limitText);
+            screen->items[7]->vtable->set_name(screen->items[7], limitText);
         }
         mp_menu_row_bars_set(screen, 0, 7, 0x332299DE, 0.502f, 0.2706f, 0.05859998f, 0.45499998f);
     }
     if (screen->minutes == 0) {
-        screen->items[1]->methods->setText(screen->items[1], text_get(0x1672));
+        screen->items[1]->vtable->set_name(screen->items[1], text_get(0x1672));
     } else {
         mp_sprintf(limitText, text_get(0x1671), screen->minutes);
-        screen->items[1]->methods->setText(screen->items[1], limitText);
+        screen->items[1]->vtable->set_name(screen->items[1], limitText);
     }
     if (screen->nodes != 0) {
-        screen->items[5]->methods->setText(screen->items[5], text_get(0x1673));
+        screen->items[5]->vtable->set_name(screen->items[5], text_get(0x1673));
     } else {
-        screen->items[5]->methods->setText(screen->items[5], text_get(0x1674));
+        screen->items[5]->vtable->set_name(screen->items[5], text_get(0x1674));
     }
     if (screen->baseDefenses != 0) {
-        screen->items[3]->methods->setText(screen->items[3], text_get(0x1933));
+        screen->items[3]->vtable->set_name(screen->items[3], text_get(0x1933));
     } else {
-        screen->items[3]->methods->setText(screen->items[3], text_get(0x1934));
+        screen->items[3]->vtable->set_name(screen->items[3], text_get(0x1934));
     }
     if (screen->spawnWithWeapons != 0) {
-        screen->items[2]->methods->setText(screen->items[2], text_get(0x192F));
+        screen->items[2]->vtable->set_name(screen->items[2], text_get(0x192F));
     } else {
-        screen->items[2]->methods->setText(screen->items[2], text_get(0x1930));
+        screen->items[2]->vtable->set_name(screen->items[2], text_get(0x1930));
     }
     if (screen->chargeBoots != 0) {
-        screen->items[4]->methods->setText(screen->items[4], text_get(0x1931));
+        screen->items[4]->vtable->set_name(screen->items[4], text_get(0x1931));
     } else {
-        screen->items[4]->methods->setText(screen->items[4], text_get(0x1932));
+        screen->items[4]->vtable->set_name(screen->items[4], text_get(0x1932));
     }
     if (screen->unlimitedAmmo != 0) {
-        screen->items[6]->methods->setText(screen->items[6], text_get(0x1935));
+        screen->items[6]->vtable->set_name(screen->items[6], text_get(0x1935));
     } else {
-        screen->items[6]->methods->setText(screen->items[6], mp_match_rules_off_rule_text);
+        screen->items[6]->vtable->set_name(screen->items[6], mp_match_rules_off_rule_text);
     }
     for (i = 0; i < 8; i++) {
         if (screen->weapons[i] != 0) {
-            screen->items[i + 8]->methods->setColor(screen->items[i + 8], 0x706EC8FF);
+            screen->items[i + 8]->vtable->set_colour(screen->items[i + 8], 0x706EC8FF);
         } else {
-            screen->items[i + 8]->methods->setColor(screen->items[i + 8], 0x80404040);
+            screen->items[i + 8]->vtable->set_colour(screen->items[i + 8], 0x80404040);
         }
     }
 }

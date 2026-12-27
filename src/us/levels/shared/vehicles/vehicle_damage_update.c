@@ -26,7 +26,7 @@ extern s32 D_001DD400_sda;
 __asm__(".extern D_001DD400_sda, 4");
 extern u8 D_001DD348_sda[8];
 __asm__(".extern D_001DD348_sda, 8");
-extern u8 *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern void hud_health_show_us(s32);
 extern s32 timer_tick_short_us(void *);
 extern void vehicle_hit_feedback_us(void *);
@@ -43,14 +43,14 @@ extern void hero_change_state_us(s32, s32);
  * hero_death_done. */
 void vehicle_damage_update_us(struct Moby *obj) {
     VehiclePvars *vars = (VehiclePvars *)*(u8 **)&obj->pvar;
-    struct Moby *hit = (struct Moby *)damage_queue_get(obj, 1, 0);
+    struct MobyHit *hit = damage_queue_get(obj, 1, 0);
     hud_health_show_us(0x1E);
     timer_tick_short_us(&vars->hurt);
     if (hit != 0) {
         if (vars->hurt <= 0) {
             if (obj->class_byte != 9) {
                 if (obj->class_byte != 10) {
-                    f32 dmg = hit->scale;
+                    f32 dmg = hit->damage;
                     vars->hurt = 60;
                     vars->maxhp2 = vars->maxhp2 - dmg;
                     vehicle_hit_feedback_us(obj);

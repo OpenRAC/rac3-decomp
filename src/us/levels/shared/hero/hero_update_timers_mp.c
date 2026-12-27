@@ -16,6 +16,7 @@ extern u8 hero_value_decode_table_us[];
 
 /* localdecomp:start func_L39_00621E80 */
 #include "vu0.h"
+#include "structs/guber.h"
 
 
 extern u8 hero_value_spare_handle_us[];
@@ -268,7 +269,7 @@ void hero_update_timers_mp_us(void *ratchet) {
                 if (o->unk_2D8 != 0) {
                     t = ((HeroUpdateTimersGroundGuberUnk2D8 *)o->unk_2D8)->unk_2524;
                 }
-                if (g->unk_2D0 >= 11 &&
+                if (g->ground_frames >= 11 &&
                     ((u8 *)g->unk_2CC == 0 || ((struct Moby *)g->unk_2CC)->oclass != 0x107C) &&
                     0.283333361f < o->unk_310) {
                     Set16_00624658(g->unk_313, 1000);
@@ -286,7 +287,7 @@ void hero_update_timers_mp_us(void *ratchet) {
     if (g->gravity_mode == 1 && mp_profile_flag_test_us(g, 0xB) == 0) {
         help_show_mp_us(g, 0xB);
     }
-    if (g->gravity_mode != 0 && Dec32_00624658(g->state_type) == 0 && g->unk_2D0 != 0 &&
+    if (g->gravity_mode != 0 && Dec32_00624658(g->state_type) == 0 && g->ground_frames != 0 &&
         g->full_speed < 0.00166666682f && g->unk_1B4 < 0.00166666682f) {
         g->position = g->unk_100;
     }
@@ -299,7 +300,7 @@ void hero_update_timers_mp_us(void *ratchet) {
         (g->unk_324)++;
     }
     if (g->air_frames != 0 && hero_up_component_mp(g, &g->velocity.x) < 0.0f) {
-        if (g->unk_234C == 0x20) {
+        if (g->pos_history_count == 0x20) {
             f32 sum[4] __attribute__((aligned(16)));
             s32 i;
             s32 n = 8;
@@ -325,7 +326,7 @@ void hero_update_timers_mp_us(void *ratchet) {
     hero_push_off_point_mp_us(g);
     hero_point_local_mp(g, &g->body_center.x, 1, 0.0f, 0.0f, 0.7f);
     if (g->position.z < 1.0f) {
-        (*(void (**)(void *, s32, s32, s32, s32))((u8 *)g->vtable + 0x34))(g, 0x76, 1, 0, 1);
+        (((struct GuberVtable *) g->vtable)->set_state)(g, 0x76, 1, 0, 1);
         hero_die_mp_us(g, 0);
     }
 }

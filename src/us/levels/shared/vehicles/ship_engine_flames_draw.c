@@ -4,17 +4,6 @@
 #include "structs/shared_vehicles_records.h"
 #include "common.h"
 
-typedef struct {
-    /* 0x000 */ char unk_00[0xC8];
-    /* 0x0C8 */ f32 timer;
-    /* 0x0CC */ char p1[0x5F0];
-    /* 0x6BC */ s32 index;
-    /* 0x6C0 */ char p2[0x10];
-    /* 0x6D0 */ s32 a[8];
-    /* 0x6F0 */ s32 b[8];
-    /* 0x710 */ s32 c[4];
-    /* 0x720 */ s32 d[8];
-} ShipEngineFlamesDrawShipDestinationVars;
 #include "vu0.h"
 #include "structs/vector.h"
 #include "structs/hero.h"

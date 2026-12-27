@@ -4,6 +4,8 @@
 #include "names/us/levels/shared.h"
 #include "vu0.h"
 #include "structs/ui_types.h"
+#include "structs/particle.h"
+#include "structs/enemy.h"
 
 /*
  * NTSC-U version of `death_sparks_spawn` in src/levels/shared/ui/death_list_update.c: the particle
@@ -43,10 +45,10 @@ void death_sparks_spawn_us(u8 *obj, DeathColorPair *colors, s32 c, f32 t, s32 ki
     extern f32 rand_range_signed_us(f32, f32);
     extern f32 rand_range_us(f32, f32);
     extern s32 fe_func_00382498(s32, s32);
-    extern u8 *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     extern void fe_func_0038CDF8(void *, void *, void *, f32);
     extern s32 fe_func_00382468(s32);
-    extern DeathShapeInfo *moby_reaction_vars(void *);
+    extern struct HitReaction *moby_reaction_vars(void *);
     extern s32 moby_random_volume_points(void *, s32, void *, s32, f32);
     extern f32 fe_func_0038D160(f32, f32);
     extern f32 angle_add_us(f32, f32);
@@ -56,7 +58,7 @@ void death_sparks_spawn_us(u8 *obj, DeathColorPair *colors, s32 c, f32 t, s32 ki
     vu0_v4 b;
     vu0_v4 d;
     vu0_v4 pts[16];
-    DeathShapeInfo *r;
+    struct HitReaction *r;
     s32 count;
     s32 num;
     s32 k;
@@ -69,7 +71,7 @@ void death_sparks_spawn_us(u8 *obj, DeathColorPair *colors, s32 c, f32 t, s32 ki
 
         for (k = 0; k < count; k++, e++) {
             if (e->b.w == 0.0f) {
-                u8 *p;
+                struct Particle *p;
                 f32 size;
 
                 a = e->a;
@@ -86,11 +88,11 @@ void death_sparks_spawn_us(u8 *obj, DeathColorPair *colors, s32 c, f32 t, s32 ki
                 if (p != 0) {
                     u8 *g = particle_type_textures_us;
 
-                    p[2] = *((DeathSparksSpawnData *)g)->unk_D4;
-                    if (kind == 7) p[3] = fe_func_00382468(5) ? 0x44 : 0x48;
+                    p->texture = *((DeathSparksSpawnData *)g)->unk_D4;
+                    if (kind == 7) p->blend = fe_func_00382468(5) ? 0x44 : 0x48;
                 }
             } else {
-                u8 *p;
+                struct Particle *p;
                 f32 size;
 
                 a = e->a;
@@ -111,8 +113,8 @@ void death_sparks_spawn_us(u8 *obj, DeathColorPair *colors, s32 c, f32 t, s32 ki
                 if (p != 0) {
                     u8 *g = particle_type_textures_us;
 
-                    p[2] = *((DeathSparksSpawnData *)g)->unk_D4;
-                    if (kind == 7) p[3] = fe_func_00382468(5) ? 0x44 : 0x48;
+                    p->texture = *((DeathSparksSpawnData *)g)->unk_D4;
+                    if (kind == 7) p->blend = fe_func_00382468(5) ? 0x44 : 0x48;
                 }
             }
         }
@@ -120,7 +122,7 @@ void death_sparks_spawn_us(u8 *obj, DeathColorPair *colors, s32 c, f32 t, s32 ki
     }
     r = moby_reaction_vars(obj);
     v = c;
-    if (r != 0 && v == 0) v = r->unk_19;
+    if (r != 0 && v == 0) v = r->effect_amount;
     num = moby_random_volume_points(obj, 0x10, pts, v, D_L01_001DC7C0_003142F0);
     {
         f32 ang;
@@ -133,7 +135,7 @@ void death_sparks_spawn_us(u8 *obj, DeathColorPair *colors, s32 c, f32 t, s32 ki
                             D_L01_001E2AC0_003142F0[current_view_index_us].pos.y - ((vu0_v4 *)(obj + 0x10))->y);
         for (j = 0; j < num; j++) {
             f32 size;
-            u8 *p;
+            struct Particle *p;
             n = rand_range_signed_us(2.0f, 5.0f);
             size = rand_range_us(0.6f, 1.0f) * 0.1f;
             speed = rand_range_us(9.0f, 12.0f);
@@ -150,7 +152,7 @@ void death_sparks_spawn_us(u8 *obj, DeathColorPair *colors, s32 c, f32 t, s32 ki
             p = particle_spawn_sprite_us(&pts[j], zero_vector_us_l01, fe_func_00382498(30, 50), colors->second, n, 0x30, 0x30, (size *= 6.0f) * 210000.0f,
                                   0.02f * 210000.0f, 0.000833333354f, 0);
             if (p != 0) {
-                p[2] = *g2->unk_D4;
+                p->texture = *g2->unk_D4;
             }
         }
     }

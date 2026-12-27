@@ -2,6 +2,7 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
+#include "structs/particle.h"
 
 /*
  * NTSC-U version of `annihilator_missile_update` in src/levels/shared/effects/comet_end_fx.c: 1/60
@@ -73,11 +74,11 @@ extern f32 rand_range_us(f32, f32);
 extern u8 *small_missile_spawn_us(void *, void *, u8, u8, u8, u8, u16, f32, f32, f32, f32, void *, s32, s32);
 extern void fe_func_00382760(void *, f32, f32, f32);
 extern void debris_spawn_us(void *, void *, s32, s32, s32, u32, s32, s32, s32, s32, f32, f32);
-extern u8 *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 fe_func_00382468(s32);
 extern void raycast_down_height_us(void *, s32, s32, f32);
 extern void gravity_up(void *, void *);
-extern u8 *particle_spawn_sparkle(void *, s32, f32, f32, s32, s32, s32, void *, f32, s32);
+extern struct Particle *particle_spawn_sparkle(void *, s32, f32, f32, s32, s32, s32, void *, f32, s32);
 extern void particle_spawn_burst(void *, s32, f32, f32, s32, s32, s32, void *, s32, s32, s32, s32);
 extern void vec_rotate_by_matrix_us(void *, void *, void *);
 extern u8 *bouncer_bomblet_spawn_us(u8 *, float *, s32, s32, s32);
@@ -117,7 +118,7 @@ void annihilator_missile_update_us(struct Moby *m) {
     f32 len_aim, len_me, a, t;
     s32 i;
     s32 j, k;
-    u8 *p;
+    struct Particle *p;
     s32 n;
     f32 heading;
 
@@ -321,8 +322,8 @@ void annihilator_missile_update_us(struct Moby *m) {
             v160.z = rand_range_us(0.0f, 12.0f) * 0.016666668f;
             p = particle_spawn_sprite_us(&v150, &v160, fe_func_00382498(0x5A, 0x96), 0x273538, n, 0x7F, 0x7F, z * 210000.0f, z * 210000.0f, 0.0040555559f, 1);
             if (p != 0) {
-                p[2] = particle_type_textures_us[97][fe_func_00382468(3) + 10];
-                p[3] = 0x44;
+                p->texture = particle_type_textures_us[97][fe_func_00382468(3) + 10];
+                p->blend = 0x44;
             }
         }
     }

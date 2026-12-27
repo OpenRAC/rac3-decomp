@@ -5,6 +5,7 @@
 #include "structs/camera_types.h"
 #include "structs/hero.h"
 #include "structs/koros_records.h"
+#include "structs/particle.h"
 
 #include "vu0.h"
 extern void koros_blast_breakable_particles_us(struct KorosBlastBreakableRecord *, f32, f32);
@@ -25,7 +26,7 @@ extern f32 fast_cos_us(f32);
 extern f32 fast_sin_us(f32);
 extern s32 rand_below_us(s32);
 extern s32 rand_int_us(s32, s32);
-extern u8 *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 
 /* Spawns 15 dust sprites around the moby with particle_spawn_sprite, each drifting away from the
  * hero's direction at a random speed with a random life and colour. */
@@ -40,7 +41,7 @@ void koros_blast_breakable_particles_us(struct KorosBlastBreakableRecord *a0, f3
     u32 col;
     s32 life;
     s32 k;
-    u8 *e;
+    struct Particle *e;
     s32 i2;
     u32 col2;
     s32 life2;
@@ -65,8 +66,8 @@ void koros_blast_breakable_particles_us(struct KorosBlastBreakableRecord *a0, f3
         k = rand_int_us(-1, -3);
         e = particle_spawn_sprite_us(&p, &v, life, col, k, 0x3F, 0, 63000.004f, 336000.0f, rand_range_us(-0.5f, -3.0f) * 0.00027777778450399637f, 0);
         if (e != 0) {
-            e[3] = 0x44;
-            e[2] = D_L14_0021F958_0035C060.unk_5C[0];
+            e->blend = 0x44;
+            e->texture = D_L14_0021F958_0035C060.unk_5C[0];
         }
     }
     if (a0->unk_E8 == 1.0f) {
@@ -87,7 +88,7 @@ void koros_blast_breakable_particles_us(struct KorosBlastBreakableRecord *a0, f3
             k = rand_int_us(-2, -4);
             e = particle_spawn_sprite_us(&p, &v, life2, col2, k, 0x40, 0, 63000.004f, 168000.0f, 0.0f, 0);
             if (e != 0) {
-                e[2] = D_L14_0021F958_0035C060.unk_5C[0];
+                e->texture = D_L14_0021F958_0035C060.unk_5C[0];
             }
         }
     }

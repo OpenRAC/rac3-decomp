@@ -9,6 +9,7 @@
 #include "vu0.h"
 #include "structs/weapon.h"
 #include "structs/gameplay_types.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L01_0031E488 */
 extern s32 level_custom_gravity_us;
@@ -69,7 +70,7 @@ void bouncer_bomblet_update_us(struct Moby *obj) {
     extern void quat_rotate_vec_us(void *, void *, void *);
     extern s32 ball_damage_us(void *, s32, void *, void *, f32);
     extern s32 moby_is_class_500_to_540_us(void *);
-    extern f32 *moby_damage_record_us(void *);
+    extern struct DamageRecord *moby_damage_record_us(void *);
     extern f32 vec_distance_us(void *, void *);
     extern void vec_scale_us(void *, void *, f32);
     extern f32 vec3_dot_us(void *, void *);
@@ -147,13 +148,13 @@ void bouncer_bomblet_update_us(struct Moby *obj) {
                     f32 best = 10000.0f;
                     for (k = 0; k < count; k++) {
                         struct Moby *o = ball_touched_mobys_us[k];
-                        struct BouncerBombletRecord *hp;
+                        struct DamageRecord *hp;
                         f32 d;
                         if (o->in_view == 0) continue;
                         if (moby_is_class_500_to_540_us(o) != 0) continue;
                         hp = moby_damage_record_us(o);
                         if (hp == 0) continue;
-                        if (hp->unk_00 <= 0.0f) continue;
+                        if (hp->health <= 0.0f) continue;
                         if (o == 0) continue;
                         if (o->pclass == 0) continue;
                         if (o->pclass->kind != 5) continue;
@@ -165,14 +166,14 @@ void bouncer_bomblet_update_us(struct Moby *obj) {
                     }
                     if (idx >= 0) {
                         struct Moby *o = ball_touched_mobys_us[idx];
-                        struct BouncerBombletRecord *hp = moby_damage_record_us(o);
+                        struct DamageRecord *hp = moby_damage_record_us(o);
                         f32 speed;
                         *(vu0_q *)v = *(vu0_q *)&o->position;
                         if (level_custom_gravity_us != 0) {
-                            vec_scale_us(q, &o->matrix[2], hp->scale);
+                            vec_scale_us(q, &o->matrix[2], hp->aim_height);
                             vec_add_ab(v, v, q);
                         } else {
-                            v[2] += hp->scale;
+                            v[2] += hp->aim_height;
                         }
                         vec_scale_us(q, normal, vec3_dot_us(normal, &vars->velocity));
                         vec_sub_ab(a, &vars->velocity, q);
@@ -228,12 +229,12 @@ void bouncer_bomblet_update_us(struct Moby *obj) {
                 n = ball_damage_us(&obj->position, 1, hero_moby_l01[0], 0, range);
                 for (i = 0; i < n; i++) {
                     struct Moby *o = ball_touched_mobys_us[i];
-                    struct BouncerBombletRecord *hp = moby_damage_record_us(o);
+                    struct DamageRecord *hp = moby_damage_record_us(o);
                     s32 immune = moby_is_class_500_to_540_us(o);
                     if (immune == 0) {
                         if (hp == 0) continue;
-                        if (!(0.0f < hp->unk_00)) continue;
-                        if (hp->unk_06 != 0) continue;
+                        if (!(0.0f < hp->health)) continue;
+                        if (hp->hit_delay != 0) continue;
                     }
                     if (vars->annihilator == 0 && o != 0) {
                         s32 k = o->oclass;

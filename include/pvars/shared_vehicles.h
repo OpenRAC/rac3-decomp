@@ -452,18 +452,6 @@ struct VehicleVars {
     /* 0x448 */ s32 timer_448;
 };
 
-/* Used by vehicle_apply_settings. */
-struct VehicleApplySettingsVars {
-    /* 0x000 */ u8 unk_00[0x300];
-    /* 0x300 */ f32 unk_300;
-    /* 0x304 */ f32 unk_304;
-    /* 0x308 */ u8 unk_308[0x134];
-    /* 0x43C */ s32 unk_43C;
-    /* 0x440 */ u8 unk_440;
-    /* 0x441 */ u8 unk_441[3];
-    /* 0x444 */ f32 mount_distance;
-};
-
 /* Used by vehicle_bullet_spawn. */
 struct VehicleBulletVars {
     /* 0x00 */ vu0_v4 velocity;

@@ -6,6 +6,7 @@
 #include "names/variants/levels/39_multiplayer_menu/network/mp_player_details_select.h"
 #include "structs/multiplayer_menu_records.h"
 #include "structs/globals_network.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006B5288 */
 /* Set the target account and follow permission. Clear presence and request a new lookup. */
@@ -118,21 +119,7 @@ s32 mp_player_details_can_follow(PlayerDetailsScreen *screen) {
 /* localdecomp:end func_L39_006B52A0 */
 
 /* localdecomp:start func_L39_006B5498 */
-typedef struct PlayerDetailsWidget PlayerDetailsWidget;
 
-typedef struct PlayerDetailsWidgetMethods {
-    u8 pad0[0x1C];
-    void (*setState)(PlayerDetailsWidget *, s32, s32);
-    void (*changeState)(PlayerDetailsWidget *, s32, s32);
-    u8 pad24[0xB4 - 0x24];
-    void (*resetText)(PlayerDetailsWidget *);
-    void (*setEditText)(PlayerDetailsWidget *, char *);
-} PlayerDetailsWidgetMethods;
-
-struct PlayerDetailsWidget {
-    u8 pad0[0x60];
-    PlayerDetailsWidgetMethods *methods;
-};
 
 typedef struct PlayerDetailsPendingData {
     u8 pad0[8];
@@ -183,25 +170,25 @@ typedef struct PlayerDetailsRank {
 
 typedef struct PlayerDetailsScreen11 {
     u8 pad0[0x114];
-    PlayerDetailsWidget *playerName;
-    PlayerDetailsWidget *follow;
-    PlayerDetailsWidget *message;
+    struct MpWidget *playerName;
+    struct MpWidget *follow;
+    struct MpWidget *message;
     u8 pad120[0x13C - 0x120];
-    PlayerDetailsWidget *onlineStatus;
-    PlayerDetailsWidget *location;
-    PlayerDetailsWidget *statOne;
-    PlayerDetailsWidget *statTwo;
-    PlayerDetailsWidget *statThree;
-    PlayerDetailsWidget *statFour;
-    PlayerDetailsWidget *statFive;
-    PlayerDetailsWidget *statSix;
-    PlayerDetailsWidget *statSeven;
-    PlayerDetailsWidget *clanName;
+    struct MpWidget *onlineStatus;
+    struct MpWidget *location;
+    struct MpWidget *statOne;
+    struct MpWidget *statTwo;
+    struct MpWidget *statThree;
+    struct MpWidget *statFour;
+    struct MpWidget *statFive;
+    struct MpWidget *statSix;
+    struct MpWidget *statSeven;
+    struct MpWidget *clanName;
     u8 pad164[4];
-    PlayerDetailsWidget *skillOne;
-    PlayerDetailsWidget *skillTwo;
-    PlayerDetailsWidget *skillThree;
-    PlayerDetailsWidget *skillFour;
+    struct MpWidget *skillOne;
+    struct MpWidget *skillTwo;
+    struct MpWidget *skillThree;
+    struct MpWidget *skillFour;
     u8 pad178[0x2A8 - 0x178];
     s32 accountId;
     s32 presence;
@@ -301,10 +288,10 @@ void mp_player_details_refresh_account(PlayerDetailsScreen11 *screen) {
                 skill = (mp_skill_icon_count(stats.rating[i], stats.deviation[i]) < skill) ? skill : mp_skill_icon_count(stats.rating[i], stats.deviation[i]);
             }
         }
-        screen->skillOne->methods->setState(screen->skillOne, skill > 0, 0);
-        screen->skillTwo->methods->setState(screen->skillTwo, skill >= 2, 0);
-        screen->skillThree->methods->setState(screen->skillThree, skill >= 3, 0);
-        screen->skillFour->methods->setState(screen->skillFour, skill >= 4, 0);
+        screen->skillOne->vtable->on_state_change(screen->skillOne, skill > 0, 0);
+        screen->skillTwo->vtable->on_state_change(screen->skillTwo, skill >= 2, 0);
+        screen->skillThree->vtable->on_state_change(screen->skillThree, skill >= 3, 0);
+        screen->skillFour->vtable->on_state_change(screen->skillFour, skill >= 4, 0);
     }
 
     if (account != 0 && screen->requestStats != 0) {
@@ -317,24 +304,24 @@ void mp_player_details_refresh_account(PlayerDetailsScreen11 *screen) {
         if (mp_ladder_read_stats(rankings, screen->accountId, 0, career) != 0) {
             screen->requestStats = 0;
             mp_sprintf(settings, mp_player_details_number_format, career[2]);
-            screen->statOne->methods->setEditText(screen->statOne, settings);
+            screen->statOne->vtable->set_text(screen->statOne, settings);
             mp_sprintf(settings, mp_player_details_number_format, career[3]);
-            screen->statTwo->methods->setEditText(screen->statTwo, settings);
+            screen->statTwo->vtable->set_text(screen->statTwo, settings);
             mp_sprintf(settings, mp_player_details_number_format, career[5]);
-            screen->statThree->methods->setEditText(screen->statThree, settings);
+            screen->statThree->vtable->set_text(screen->statThree, settings);
             mp_sprintf(settings, mp_player_details_number_format, career[6]);
-            screen->statFour->methods->setEditText(screen->statFour, settings);
+            screen->statFour->vtable->set_text(screen->statFour, settings);
             mp_sprintf(settings, mp_player_details_number_format, career[10]);
-            screen->statFive->methods->setEditText(screen->statFive, settings);
+            screen->statFive->vtable->set_text(screen->statFive, settings);
             mp_sprintf(settings, mp_player_details_number_format, career[11]);
-            screen->statSix->methods->setEditText(screen->statSix, settings);
+            screen->statSix->vtable->set_text(screen->statSix, settings);
             record = mp_ladder_get_position(rankings, screen->accountId, 1, 0);
             if (record != 0) {
                 mp_sprintf(settings, mp_player_details_number_format, *(s32 *)record->name);
             } else {
                 settings[0] = 0;
             }
-            screen->statSeven->methods->setEditText(screen->statSeven, settings);
+            screen->statSeven->vtable->set_text(screen->statSeven, settings);
             clan = 0;
             if (clanId != -1) {
                 clan = mp_clan_find_by_id(lobby->clan, screen->accountId, clanId);
@@ -344,38 +331,38 @@ void mp_player_details_refresh_account(PlayerDetailsScreen11 *screen) {
 
                 screen->clanFlag = 1;
                 text_from_utf8_n(D_001E1B28_sda, text, mp_strlen(text));
-                screen->clanName->methods->setEditText(screen->clanName, D_001E1B28_sda);
+                screen->clanName->vtable->set_text(screen->clanName, D_001E1B28_sda);
             } else {
                 screen->clanFlag = 0;
-                screen->clanName->methods->resetText(screen->clanName);
+                screen->clanName->vtable->clear_text(screen->clanName);
             }
         }
     }
 
     text_from_utf8_n(D_001DD930_sda, name, mp_strlen(name));
-    screen->playerName->methods->setEditText(screen->playerName, D_001DD930_sda);
+    screen->playerName->vtable->set_text(screen->playerName, D_001DD930_sda);
 
     if (*((PlayerDetailsAccountData *)mp_lobby_context)->account == screen->accountId) {
-        screen->onlineStatus->methods->setEditText(screen->onlineStatus, text_get(0xFAE));
-        screen->location->methods->setEditText(screen->location, text_get(0xFAC));
-        screen->follow->methods->changeState(screen->follow, 2, 0);
+        screen->onlineStatus->vtable->set_text(screen->onlineStatus, text_get(0xFAE));
+        screen->location->vtable->set_text(screen->location, text_get(0xFAC));
+        screen->follow->vtable->notify_state(screen->follow, 2, 0);
     } else if (screen->presence == 0) {
-        screen->onlineStatus->methods->setEditText(screen->onlineStatus, text_get(0xFAD));
-        screen->location->methods->setEditText(screen->location, text_get(0xFAD));
-        screen->follow->methods->changeState(screen->follow, 2, 0);
-        screen->message->methods->changeState(screen->message, 2, 0);
+        screen->onlineStatus->vtable->set_text(screen->onlineStatus, text_get(0xFAD));
+        screen->location->vtable->set_text(screen->location, text_get(0xFAD));
+        screen->follow->vtable->notify_state(screen->follow, 2, 0);
+        screen->message->vtable->notify_state(screen->message, 2, 0);
     } else if (screen->presence == 1) {
-        screen->onlineStatus->methods->setEditText(screen->onlineStatus, text_get(0xFAE));
-        screen->location->methods->setEditText(screen->location, text_get(0xF76));
-        screen->follow->methods->changeState(screen->follow, 2, 0);
-        screen->message->methods->changeState(screen->message, 2, 0);
+        screen->onlineStatus->vtable->set_text(screen->onlineStatus, text_get(0xFAE));
+        screen->location->vtable->set_text(screen->location, text_get(0xF76));
+        screen->follow->vtable->notify_state(screen->follow, 2, 0);
+        screen->message->vtable->notify_state(screen->message, 2, 0);
     } else if (screen->presence == 2) {
         s32 avail = mp_player_details_can_follow((PlayerDetailsScreen *)screen);
-        screen->onlineStatus->methods->setEditText(screen->onlineStatus, text_get(0xFAE));
-        screen->location->methods->setEditText(screen->location, text_get(0xFAF));
-        screen->follow->methods->changeState(screen->follow, avail ? 3 : 2, 0);
+        screen->onlineStatus->vtable->set_text(screen->onlineStatus, text_get(0xFAE));
+        screen->location->vtable->set_text(screen->location, text_get(0xFAF));
+        screen->follow->vtable->notify_state(screen->follow, avail ? 3 : 2, 0);
         ok = screen->isIgnored;
-        screen->message->methods->changeState(screen->message, ok ? 2 : 3, 0);
+        screen->message->vtable->notify_state(screen->message, ok ? 2 : 3, 0);
     } else if (screen->presence == 3) {
         s32 avail = 0;
         u8 ready = 0;
@@ -412,15 +399,15 @@ void mp_player_details_refresh_account(PlayerDetailsScreen11 *screen) {
             }
         }
         if (ready) {
-            screen->onlineStatus->methods->setEditText(screen->onlineStatus, text_get(0xFAE));
-            screen->location->methods->setEditText(screen->location, text_get(0xFB0));
-            screen->follow->methods->changeState(screen->follow, 3, 0);
-            screen->message->methods->changeState(screen->message, 2, 0);
+            screen->onlineStatus->vtable->set_text(screen->onlineStatus, text_get(0xFAE));
+            screen->location->vtable->set_text(screen->location, text_get(0xFB0));
+            screen->follow->vtable->notify_state(screen->follow, 3, 0);
+            screen->message->vtable->notify_state(screen->message, 2, 0);
         } else {
-            screen->onlineStatus->methods->setEditText(screen->onlineStatus, text_get(0xFAE));
-            screen->location->methods->setEditText(screen->location, text_get(0xFB1));
-            screen->follow->methods->changeState(screen->follow, avail ? 3 : 2, 0);
-            screen->message->methods->changeState(screen->message, 2, 0);
+            screen->onlineStatus->vtable->set_text(screen->onlineStatus, text_get(0xFAE));
+            screen->location->vtable->set_text(screen->location, text_get(0xFB1));
+            screen->follow->vtable->notify_state(screen->follow, avail ? 3 : 2, 0);
+            screen->message->vtable->notify_state(screen->message, 2, 0);
         }
     }
 }
@@ -453,23 +440,12 @@ typedef struct PlayerDetailsActiveRef {
     u8 active;
 } PlayerDetailsActiveRef;
 
-typedef struct PlayerDetailsWidget17 PlayerDetailsWidget17;
-
-typedef struct PlayerDetailsWidgetMethods16 {
-    u8 pad0[0x20];
-    void (*changeState)(PlayerDetailsWidget17 *, s32, s32);
-} PlayerDetailsWidgetMethods16;
-
-struct PlayerDetailsWidget17 {
-    u8 pad0[0x60];
-    PlayerDetailsWidgetMethods16 *methods;
-};
 
 typedef struct PlayerDetailsAddBuddyData {
     u8 pad0[0x120];
-    PlayerDetailsWidget17 *addBuddy;
-    PlayerDetailsWidget17 *removeBuddy;
-    PlayerDetailsWidget17 *ignore;
+    struct MpWidget *addBuddy;
+    struct MpWidget *removeBuddy;
+    struct MpWidget *ignore;
     u8 pad12C[0x2A8 - 0x12C];
     s32 accountId;
     u8 pad2AC[0x2D9 - 0x2AC];
@@ -518,8 +494,8 @@ void mp_player_details_refresh_buddy(PlayerDetailsAddBuddyData *screen) {
             }
         }
         if (!ready.active || *lobby->account == screen->accountId) {
-            screen->addBuddy->methods->changeState(screen->addBuddy, 2, 0);
-            screen->removeBuddy->methods->changeState(screen->removeBuddy, 0, 0);
+            screen->addBuddy->vtable->notify_state(screen->addBuddy, 2, 0);
+            screen->removeBuddy->vtable->notify_state(screen->removeBuddy, 0, 0);
             return;
         }
         found = 0;
@@ -537,14 +513,14 @@ void mp_player_details_refresh_buddy(PlayerDetailsAddBuddyData *screen) {
         }
         screen->isBuddy = found;
         if (screen->isBuddy) {
-            screen->addBuddy->methods->changeState(screen->addBuddy, 0, 0);
-            screen->removeBuddy->methods->changeState(screen->removeBuddy, 3, 0);
+            screen->addBuddy->vtable->notify_state(screen->addBuddy, 0, 0);
+            screen->removeBuddy->vtable->notify_state(screen->removeBuddy, 3, 0);
         } else {
-            screen->addBuddy->methods->changeState(screen->addBuddy, screen->isIgnored ? 2 : 3, 0);
-            screen->removeBuddy->methods->changeState(screen->removeBuddy, 0, 0);
+            screen->addBuddy->vtable->notify_state(screen->addBuddy, screen->isIgnored ? 2 : 3, 0);
+            screen->removeBuddy->vtable->notify_state(screen->removeBuddy, 0, 0);
         }
         if (screen->isIgnored == 0) {
-            screen->ignore->methods->changeState(screen->ignore, screen->isBuddy ? 2 : 3, 0);
+            screen->ignore->vtable->notify_state(screen->ignore, screen->isBuddy ? 2 : 3, 0);
         }
     }
 }
@@ -556,25 +532,14 @@ void mp_player_details_refresh_buddy(PlayerDetailsAddBuddyData *screen) {
 /* The flag below lives in a byte-wide register in retail (it is zero-extended before its test and
  * set by a branch, not by sltiu); a plain u8 or s32 local is widened and folds to sltiu. */
 
-typedef struct PlayerDetailsWidget26 PlayerDetailsWidget26;
-
-typedef struct PlayerDetailsWidgetMethods25 {
-    u8 pad0[0x20];
-    void (*changeState)(PlayerDetailsWidget26 *, s32, s32);
-} PlayerDetailsWidgetMethods25;
-
-struct PlayerDetailsWidget26 {
-    u8 pad0[0x60];
-    PlayerDetailsWidgetMethods25 *methods;
-};
 
 typedef struct PlayerDetailsMessageData {
     u8 pad0[0x11C];
-    PlayerDetailsWidget26 *message;
-    PlayerDetailsWidget26 *addBuddy;
+    struct MpWidget *message;
+    struct MpWidget *addBuddy;
     u8 pad124[4];
-    PlayerDetailsWidget26 *ignore;
-    PlayerDetailsWidget26 *unignore;
+    struct MpWidget *ignore;
+    struct MpWidget *unignore;
     u8 pad130[0x2A8 - 0x130];
     s32 accountId;
     u8 pad2AC[0x2DA - 0x2AC];
@@ -617,8 +582,8 @@ void mp_player_details_refresh_ignore(PlayerDetailsMessageData *screen) {
             }
         }
         if (!ready.active || *(s32 *)lobby->account == screen->accountId) {
-            screen->ignore->methods->changeState(screen->ignore, 2, 0);
-            screen->unignore->methods->changeState(screen->unignore, 0, 0);
+            screen->ignore->vtable->notify_state(screen->ignore, 2, 0);
+            screen->unignore->vtable->notify_state(screen->unignore, 0, 0);
             return;
         }
         found = 0;
@@ -636,15 +601,15 @@ void mp_player_details_refresh_ignore(PlayerDetailsMessageData *screen) {
         }
         screen->isIgnored = found;
         if (screen->isIgnored) {
-            screen->ignore->methods->changeState(screen->ignore, 0, 0);
-            screen->unignore->methods->changeState(screen->unignore, 3, 0);
-            screen->message->methods->changeState(screen->message, 2, 0);
+            screen->ignore->vtable->notify_state(screen->ignore, 0, 0);
+            screen->unignore->vtable->notify_state(screen->unignore, 3, 0);
+            screen->message->vtable->notify_state(screen->message, 2, 0);
         } else {
-            screen->ignore->methods->changeState(screen->ignore, screen->isBuddy ? 2 : 3, 0);
-            screen->unignore->methods->changeState(screen->unignore, 0, 0);
+            screen->ignore->vtable->notify_state(screen->ignore, screen->isBuddy ? 2 : 3, 0);
+            screen->unignore->vtable->notify_state(screen->unignore, 0, 0);
         }
         if (screen->isBuddy == 0) {
-            screen->addBuddy->methods->changeState(screen->addBuddy, screen->isIgnored ? 2 : 3, 0);
+            screen->addBuddy->vtable->notify_state(screen->addBuddy, screen->isIgnored ? 2 : 3, 0);
         }
     }
 }
@@ -671,7 +636,6 @@ typedef struct PlayerDetailsClanIdData31 {
     u8 pad3D8[0x424 - 0x3D8];
     PlayerDetailsClanList invitations;
 } PlayerDetailsClanIdData31;
-
 
 
 typedef struct PlayerDetailsScreen34 {

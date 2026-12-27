@@ -121,8 +121,8 @@ void vidcomic_holo_shield_update_us(struct Moby *a0) {
             temp.x = m->position.x + rand_range_us(-0.5f, 0.5f);
             temp.y = m->position.y + rand_range_us(-0.5f, 0.5f);
             temp.z = m->position.z + rand_range_us(-0.5f, 0.5f);
-            ((vu0_v4 *)((u8 *)s + 0x60))[i] = temp;
-            ((f32 *)((u8 *)s + 0x220))[i] = rand_range_us(0.0872664675f, 0.159988523f);
+            ((vu0_v4 *)(s->unk_60))[i] = temp;
+            ((f32 *)(s->unk_220))[i] = rand_range_us(0.0872664675f, 0.159988523f);
         }
         if (!holo_shield_slots_full()) holo_shield_slot_add(a0);
         moby_set_state(a0, 2, -1);

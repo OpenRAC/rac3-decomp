@@ -269,7 +269,7 @@ void hero_state_stand_mp(struct MpHero *ratchet) {
     }
     hero_wall_collide_mp(ratchet, 0);
     if (ratchet->air_frames != 0) {
-        hero_apply_gravity_mp(ratchet, &ratchet->velocity, &ratchet->unk_160, 0.0100000007f);
+        hero_apply_gravity_mp(ratchet, &ratchet->velocity, &ratchet->vertical_velocity, 0.0100000007f);
         hero_slide_off_steep_mp(ratchet);
     } else {
         hero_apply_gravity_mp(ratchet, &ratchet->velocity, &ratchet->velocity, 0.0216000006f);

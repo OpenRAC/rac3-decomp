@@ -81,7 +81,7 @@ s32 mp_clan_invites_send_us(struct MpClanInvitesSendScreen *screen, s32 account_
         n = screen->invite_count;
         dup = 0;
         for (j = 0; j < n; j++) {
-            dup |= ((s32 *)((u8 *)screen + 0x2B4))[j] == account_id;
+            dup |= ((s32 *)(screen->unk_2B4))[j] == account_id;
         }
         if (dup) {
             return 1;

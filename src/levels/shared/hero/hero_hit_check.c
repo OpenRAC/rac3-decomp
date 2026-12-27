@@ -113,7 +113,7 @@ s32 hero_hit_check(s32 react) {
             if ((hero.state == 1 || hero.state == 0x1D || hero.look_cam_mode == 2) && !(contact->flags & 8)) {
                 source = damage_queue_get(hero.body_moby, 1, 0);
                 if (source) {
-                    hero_damage(source->scale);
+                    hero_damage(((struct MobyHit *)source)->damage);
                 }
                 if (hero.health == 0) {
                     hero_change_state_marcadia(0x16, 1);
@@ -163,7 +163,7 @@ s32 hero_hit_check(s32 react) {
     } else if (hero.invulnerable_frames == 0) {
         source = damage_queue_get(hero.body_moby, 1, 0);
         if (source) {
-            hero_damage(source->scale);
+            hero_damage(((struct MobyHit *)source)->damage);
         } else {
             hero_damage(1);
         }

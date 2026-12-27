@@ -5,6 +5,7 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/gameplay/navigation/ranger_legs_update.h"
+#include "structs/spline.h"
 #include "pvars/shared_gameplay.h"
 #include "structs/moby.h"
 #include "structs/shared_gameplay_records.h"
@@ -17,6 +18,7 @@
 #include "structs/globals_network.h"
 #include "structs/gameplay_types.h"
 #include "structs/mp_match.h"
+#include "structs/enemy.h"
 
 /* The Siege Ranger (Galactic Ranger), legs class 0x109F with its torso 0x109E: moby update,
    network create / think / update callbacks and its walking and fighting. A moby's pVar is at
@@ -39,7 +41,7 @@ extern s32 net_time[];
 
 extern void moby_remove(void *);
 extern f32 raycast_down_height_front(void *, s32, s32, f32);
-extern u8 *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern void moby_point_position(u8*m, s32 a1, void*pos);
 extern s32 ball_damage(void *, s32, void *, s32, f32);
 extern void moby_follow_parent(u8 *, u8 *);
@@ -104,7 +106,7 @@ void ranger_legs_update(struct Moby *moby) {
         }
         torso = pvar->torso;
         if (torso == 0 || torso[0x20] == 0xFE || torso[0x20] == 0xFD) {
-            u8 *new_torso = moby_spawn(0x109E, 0);
+            struct Moby *new_torso = moby_spawn(0x109E, 0);
             pvar->torso = new_torso;
             if (new_torso != 0) {
                 moby_follow_parent(new_torso, (u8 *)moby);
@@ -354,7 +356,7 @@ void ranger_net_think(u8 *moby) {
             return;
         }
         path = map_path_table[pvar->map_path_index];
-        if (pvar->old_point != -1 && !(vec_distance_xy(&((struct Moby *)moby)->position, (u8 *)path + 0x10 + pvar->old_point * 16) < 1.0f)) {
+        if (pvar->old_point != -1 && !(vec_distance_xy(&((struct Moby *)moby)->position, &((SplinePath *) path)->points[pvar->old_point]) < 1.0f)) {
             return;
         }
         if (rand_below_mp(0x63)) {
@@ -431,13 +433,13 @@ void ranger_net_think(u8 *moby) {
             return;
         }
         point = pvar->next_point;
-        if (pvar->map_path_index != -1 && path != 0 && vec_distance_xy(&((struct Moby *)moby)->position, (u8 *)path + 0x10 + point * 16) < 0.5f && !rand_below_mp(0x63)) {
+        if (pvar->map_path_index != -1 && path != 0 && vec_distance_xy(&((struct Moby *)moby)->position, &((SplinePath *) path)->points[point]) < 0.5f && !rand_below_mp(0x63)) {
             best_distance = 99999.0f;
             if (!target_resolve(pvar->target, &pos, -1, 1)) {
                 return;
             }
             for (next_point = 0; next_point < path[0]; next_point++) {
-                distance = vec_distance_xy(&pos, (u8 *)path + 0x10 + next_point * 16);
+                distance = vec_distance_xy(&pos, &((SplinePath *) path)->points[next_point]);
                 if (distance < best_distance) {
                     best_distance = distance;
                     point = next_point;
@@ -534,9 +536,9 @@ extern void moby_guber_destroy();
 extern void net_msg_send_destroy(s32 uid);
 extern void walker_set_params(u8 *m, f32 a, f32 b, f32 c, f32 d);
 extern void moby_set_state(struct Moby *m, s32 state, s32 a2);
-extern u8 *explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
+extern struct Moby *explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                              s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern u8 *guber_find_player(u32);
+extern struct MpHero *guber_find_player(u32);
 extern s32 moby_guber_kind(struct Moby *m);
 extern void moby_guber_take_ownership(u8 *m, s32 a1);
 extern void moby_guber_give_away(u8 *m, s32 a1, s32 a2);
@@ -545,15 +547,7 @@ extern f32 vec_distance_squared(void *a, void *b);
 extern void vec_set_length(void *d, void *s, f32 k);
 extern s32 coll_line(void *a, void *b, s32 a2, u8 *m, s32 a4);
 
-typedef struct {
-    /* 0x0000 */ u8 pad_00[0x1A11];
-    /* 0x1A11 */ u8 unk_1A11;
-} RangerLegsUpdateRatchet;
 
-typedef struct {
-    /* 0x00 */ u8 pad_00[0xB8];
-    /* 0xB8 */ u8 *moby;
-} RangerLegsUpdateExplosion;
 
 
 /* whether a message type belongs to an ownership hand-over (4 asks the owner, 5 names the new one) */
@@ -650,7 +644,7 @@ void ranger_net_messages(s32 uid, struct Moby *moby) {
             msg = (struct RangerNetMessagesMsg *)net_msg_recv_free((u8 *)msg, &guber->msg);
             continue;
         case 2: {
-            RangerLegsUpdateExplosion *explosion;
+            struct Moby *explosion;
             struct MpHero *player;
 
             ranger_die_effects(moby);
@@ -658,7 +652,7 @@ void ranger_net_messages(s32 uid, struct Moby *moby) {
             explosion = explosion_spawn(&moby->position, 0, 5, 5, 5, 10, 10, 3, 1.0f, 0.0f, 0.0f, 2.0f,
                                    0, 1, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
             if (explosion != 0) {
-                explosion->moby = (u8 *)moby;
+                explosion->parent = (u8 *)moby;
             }
             if ((u32)pvar->player_uid >> 28 == mp_network_state.client) {
                 player = (struct MpHero *)guber_find_player(pvar->player_uid);
@@ -713,10 +707,10 @@ void ranger_net_messages(s32 uid, struct Moby *moby) {
             return;
         }
         if ((u32)pvar->player_uid >> 28 == mp_network_state.client) {
-            RangerLegsUpdateRatchet *ratchet = guber_find_player(pvar->player_uid);
+            struct MpHero *ratchet = guber_find_player(pvar->player_uid);
 
             if (ratchet != 0) {
-                ratchet->unk_1A11 = 0;
+                ratchet->pickup_instant = 0;
             }
         }
         if (pvar->uid == -1) {
@@ -911,7 +905,7 @@ extern f32 dist2_xy(void *, void *);
 extern s32 walker_step_facing_point(u8 *, void *);
 extern f32 angle_spring(void *, f32, void *, f32, f32, f32, s32);
 extern s32 anim_frame_reached(u8 *, f32);
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern void vec_set_length(void *, void *, f32);
 extern void bolt_spawn_mp(u8 *, void *, void *, s32, s32, f32, f32, f32);
 extern void ranger_state_age_tick(struct Moby *);
@@ -1029,9 +1023,9 @@ void ranger_net_update(struct Moby *moby) {
                 moby_point_position(pvar->torso, ranger_muzzle_point, &muzzle_pos);
                 aim_pos = pvar->target_pos;
                 if (pvar->moby != 0) {
-                    struct RangerNetRecord *r = (struct RangerNetRecord *)moby_damage_record((void *)pvar->moby);
+                    struct DamageRecord *r = moby_damage_record((void *)pvar->moby);
                     if (r != 0) {
-                        vec_set_length(&aim_offset, ranger_aim_offset_axis, r->unk_10);
+                        vec_set_length(&aim_offset, ranger_aim_offset_axis, r->aim_height);
                         vec_add_ab(&aim_pos, &aim_pos, &aim_offset);
                     }
                 }
@@ -1071,15 +1065,15 @@ void ranger_net_update(struct Moby *moby) {
         break;
     case 3:
         {
-            struct RangerNetTorso *torso = pvar->torso;
-            if ((torso->unk_60 & 2) != 0) {
-                if (torso->unk_43 == 4) {
+            struct Moby *torso = pvar->torso;
+            if ((torso->anim_flags & 2) != 0) {
+                if (torso->cur_seq == 4) {
                     if (pvar->in_sight == 1) {
                         moby_anim_blend(torso, 5, 0, 8);
                     } else {
                         moby_anim_blend(torso, 0, 0, 8);
                     }
-                } else if (torso->unk_43 == 5) {
+                } else if (torso->cur_seq == 5) {
                     moby_set_state(moby, 2, -1);
                 }
             }
@@ -1148,16 +1142,16 @@ void ranger_net_update(struct Moby *moby) {
         break;
     case 4:
         if (pvar->damage.health <= 0.0f && moby_guber_kind(moby) != 0) {
-            struct RangerNetRecord *r;
+            struct Moby *r;
             struct MpHero *player;
             u32 player_uid;
             ranger_die_effects(moby);
             moby_guber_destroy(moby);
-            r = (struct RangerNetRecord *)explosion_spawn(&moby->position, 0, 5, 5, 5, 10, 10, 3, 1.0f, 0.0f, 0.0f, 2.0f,
+            r = explosion_spawn(&moby->position, 0, 5, 5, 5, 10, 10, 3, 1.0f, 0.0f, 0.0f, 2.0f,
                                   0, 1, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF,
                                   0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
             if (r != 0) {
-                r->moby = moby;
+                r->parent = moby;
             }
             player_uid = pvar->player_uid;
             if ((player_uid >> 28) == net_client_index[0]) {
@@ -1288,7 +1282,7 @@ __asm__(".extern D_L40_00241120, 16");
 extern s32 *mp_local_player_count;
 extern s32 moby_get_colour_packed(u8 *m);
 extern void walker_set_params(u8 *a0, f32 a, f32 b, f32 c, f32 d);
-extern u8 *moby_spawn(s32 cls, s32 a1);
+extern struct Moby *moby_spawn(s32 cls, s32 a1);
 extern void moby_follow_parent(u8 *torso, u8 *m);
 extern void moby_set_state(struct Moby *m, s32 a1, s32 a2);
 
@@ -1435,7 +1429,7 @@ void ranger_state_age_tick(struct Moby *moby) {
 __asm__(".extern D_L40_0024845C, 4");
 extern u8 *moby_array; /* the moby array */
 extern void moby_colour_pulse_update(struct Moby *m);
-extern u8 *damage_queue_get(void *m, s32 kind, s32 a2);
+extern struct MobyHit *damage_queue_get(void *m, s32 kind, s32 a2);
 extern u8 *moby_get_guber(struct Moby *m);
 extern void timer_tick_short(void *p);
 extern void moby_hit_flash_start_front(struct Moby *m, void *mb);
@@ -1469,7 +1463,7 @@ s32 ranger_take_damage(struct Moby *moby, struct RangerTakeTargetVars *target_va
     struct RangerVars *pvar = moby->pvar;
     struct ClassL01_00452fb0Health *health;
     u8 *hit_block;
-    struct SmallBlastPos *hit;
+    struct MobyHit *hit;
     struct Moby *attacker;
     RangerLegsUpdateGuber *guber;
     f32 damage;
@@ -1487,28 +1481,28 @@ s32 ranger_take_damage(struct Moby *moby, struct RangerTakeTargetVars *target_va
         net_msg_send_destroy(uid);
     }
     if (torso_hits) {
-        hit = (struct SmallBlastPos *)damage_queue_get(moby, 1, 0);
+        hit = damage_queue_get(moby, 1, 0);
     } else {
-        hit = (struct SmallBlastPos *)damage_queue_get(moby, 0x10000, 0);
+        hit = damage_queue_get(moby, 0x10000, 0);
     }
     if (hit == 0) {
         if (torso_hits) {
-            hit = (struct SmallBlastPos *)damage_queue_get(pvar->torso, 1, 0);
+            hit = damage_queue_get(pvar->torso, 1, 0);
         } else {
-            hit = (struct SmallBlastPos *)damage_queue_get(pvar->torso, 0x10000, 0);
+            hit = damage_queue_get(pvar->torso, 0x10000, 0);
         }
         if (hit == 0) {
             goto done;
         }
         ((struct Moby *)pvar->torso)->hit = 0xFF;
     }
-    if (hit->moby != 0 && ((struct ArenaBossTakeDamageRecord *)hit->moby)->unk_AA == 0x1849 && ((struct ArenaBossTakeDamageRecord *)hit->moby)->unk_68 != 0) {
-        if (((ArenaBossTakeDamageRecordUnk68 *)((struct ArenaBossTakeDamageRecord *)hit->moby)->unk_68)->unk_2C == pvar->team_code) {
+    if (hit->attacker != 0 && ((struct ArenaBossTakeDamageRecord *)hit->attacker)->unk_AA == 0x1849 && ((struct ArenaBossTakeDamageRecord *)hit->attacker)->unk_68 != 0) {
+        if (((ArenaBossTakeDamageRecordUnk68 *)((struct ArenaBossTakeDamageRecord *)hit->attacker)->unk_68)->unk_2C == pvar->team_code) {
             hit = 0;
         }
     }
-    if (hit != 0 && hit->moby != 0) {
-        attacker = hit->moby;
+    if (hit != 0 && hit->attacker != 0) {
+        attacker = hit->attacker;
         while ((u8 *)attacker->parent != 0) {
             attacker = (u8 *)attacker->parent;
         }
@@ -1531,12 +1525,12 @@ done:
         if (hit != 0) {
             pvar->pulse.to[0] = 0xC8;
             moby_hit_flash_start_front(moby, &pvar->pulse);
-            hit_damage = hit->hit_damage;
-            if (target_vars->unk_A8 != 0.0f && hit->moby != 0 && moby->oclass == ((struct ArenaBossTakeDamageRecord *)hit->moby)->unk_AA) {
-                hit->hit_damage = hit_damage * target_vars->unk_A8;
+            hit_damage = hit->damage;
+            if (target_vars->unk_A8 != 0.0f && hit->attacker != 0 && moby->oclass == ((struct ArenaBossTakeDamageRecord *)hit->attacker)->unk_AA) {
+                hit->damage = hit_damage * target_vars->unk_A8;
             }
             pvar->damage.hit_delay = 8;
-            if (hit->moby != 0 && ((struct ArenaBossTakeDamageRecord *)hit->moby)->unk_AA == 0x108F) {
+            if (hit->attacker != 0 && ((struct ArenaBossTakeDamageRecord *)hit->attacker)->unk_AA == 0x108F) {
                 pvar->damage.hit_delay = 0x32;
             }
         }
@@ -1554,8 +1548,8 @@ done:
         return 0;
     }
     target_vars->unk_70 = -1;
-    if (hit != 0 && hit->moby != 0) {
-        target_vars->unk_70 = (((u8 *)hit->moby) - moby_array) >> 8;
+    if (hit != 0 && hit->attacker != 0) {
+        target_vars->unk_70 = (((u8 *)hit->attacker) - moby_array) >> 8;
     }
     window_frames = health->unk_04 * target_vars->unk_58 <= 0.0f ? 90 : 300;
     if (target_vars->unk_77 == 0) {
@@ -1571,7 +1565,7 @@ done:
 
 /* localdecomp:start func_L40_0040D310 */
 extern s32 frame_counter_0040D310;
-extern u8 *moby_get_walker(u8 *m);
+extern struct WalkerRecord *moby_get_walker(u8 *m);
 extern void check_moby_ground_mover(u8 *m, u8 *w);
 extern void walker_probe_ground(u8 *m, u8 *w, f32 f);
 extern void walker_check_ground(u8 *m, u8 *w, void *target);
@@ -1592,15 +1586,15 @@ extern void ranger_walker_move_and_collide(struct Moby *m, struct WalkerRecord *
  * @return the walker's result word, or 8 when it has no walker.
  */
 s32 ranger_walk_step_stop_short(struct Moby *moby, void *target, s32 mode, f32 yaw) {
-    struct RangerWalkStepStopShortWalker *walker;
+    struct WalkerRecord *walker;
     s32 flags;
     s32 last_frame;
     vu0_v4 old;
     vu0_v4 scratch_a;
     vu0_v4 scratch_b;
 
-    walker = (struct RangerWalkStepStopShortWalker *)moby_get_walker((u8 *)moby);
-    if (vec_distance_xy(&moby->position, target) < walker->unk_34) {
+    walker = moby_get_walker((u8 *)moby);
+    if (vec_distance_xy(&moby->position, target) < walker->stop_distance) {
         return 0;
     }
     if (walker == 0) {
@@ -1611,7 +1605,7 @@ s32 ranger_walk_step_stop_short(struct Moby *moby, void *target, s32 mode, f32 y
     }
     flags = walker->flags;
     walker->flags = flags | 4;
-    walker->unk_A8 = 0;
+    *(s32 *)&walker->height.z = 0;
     walker->unk_98 = walker->unk_94;
     walker->unk_94 = 0;
     if (!((flags | 4) & 0x100)) {
@@ -1621,10 +1615,10 @@ s32 ranger_walk_step_stop_short(struct Moby *moby, void *target, s32 mode, f32 y
     last_frame = walker->last_frame;
     if (frame_counter_0040D310 - last_frame >= 2 || last_frame == 0) {
         walker_probe_ground((u8 *)moby, (u8 *)walker, 0.0f);
-        walker->unk_B4 = 0.0f;
+        walker->top = 0.0f;
         walker->unk_EA = 0xFF;
         walker->unk_9C &= ~2;
-        walker->unk_80 = 0;
+        walker->timer = 0;
     }
     walker->last_frame = frame_counter_0040D310;
     if (mode == 1) {
@@ -1790,9 +1784,9 @@ void ranger_walker_steer(struct Moby *moby, struct WalkerRecord *walker, void *t
         angle_approach(&moby->rotation.z, yaw, walker->goal, walker->slew, walker->accel, &walker->top, 0);
     }
     yaw_error = angle_between(moby->rotation.z, yaw);
-    if (!(walker->flags & 0x10) && yaw_error > walker->unk_30) {
+    if (!(walker->flags & 0x10) && yaw_error > walker->turn_limit) {
         qzero(&zero);
-        if (yaw_error - walker->unk_30 > walker->top * 25.0f) {
+        if (yaw_error - walker->turn_limit > walker->top * 25.0f) {
             walker->unk_9C |= 2;
         }
     }

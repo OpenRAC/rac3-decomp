@@ -68,7 +68,7 @@ void hero_ground_state_choose_mp(struct MpHero *ratchet) {
             }
             n = ratchet->landed_frames >= 5 ? 0xC : 7;
             hero_anim_set_mp(ratchet, 4, hero_walk_start_keyframe_mp, 0, n);
-            ratchet->unk_142E = 1;
+            ratchet->run_start_blending = 1;
         }
         return;
     }

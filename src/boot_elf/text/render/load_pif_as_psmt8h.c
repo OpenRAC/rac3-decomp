@@ -12,6 +12,8 @@ typedef struct {
     /* 0x0C */ s16 unk_0C;
     /* 0x0E */ u8 unk_0E[6];
     /* 0x14 */ s32 dpsm;
+    /* 0x18 */ u8 unk_18[0x8];
+    /* 0x20 */ u8 unk_20[0x10];
 } PifImageHeader;
 extern void fill_words(void *, s32, s32);
 /* localdecomp:start func_003824D0 */
@@ -30,7 +32,7 @@ void load_pif_as_psmt8h(PifImageHeader *img, unsigned long *tex_regs, s32 textur
     u8 packet[0x60];
     s32 width, height, width_zeros, height_zeros, palette_block;
     fill_words(&tex, 0, sizeof(tex));
-    tex.image = (u8 *)img + 0x20;
+    tex.image = img->unk_20;
     if (img->dpsm == 0) tex.unk_14 = 0x400; else tex.unk_14 = 0x200;
     width = *(s32 *)&img->unk_08;
     height = *(s32 *)&img->unk_0C;

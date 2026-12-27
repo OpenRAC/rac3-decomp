@@ -364,7 +364,7 @@ void hero_fp_gun_place_mp(struct MpHero *ratchet) {
     pos.z += fast_sin(ratchet->unk_1320) * 0.02f;
     vec4_transform(&item->position, &pos, camera_matrix);
     if (hero_camera_option_active_mp(ratchet) == 0) {
-        vec_add_ab(&item->position, &item->position, &ratchet->unk_180);
+        vec_add_ab(&item->position, &item->position, &ratchet->carried);
     }
     matrix_from_angles(rot, weapon_offsets + 0x10);
     matrix_multiply(item->matrix, camera_matrix, rot);

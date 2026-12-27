@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_20.h"
 #include "names/levels/frontbin.h"
@@ -10,15 +11,6 @@
 
 /* localdecomp:start func_L20_00388080 */
 #include "vu0.h"
-typedef struct {
-    u8 pad0[0xA];
-    u8 radius;
-    u8 padB[0xE - 0xB];
-    u8 unk_0E;
-    u8 padF;
-    f32 aim_height;
-} S_388080r;
-
 
 
 __asm__(".extern D_L20_001DDAC4, 4");
@@ -33,7 +25,7 @@ extern struct Moby *final_boss_coll_hit_moby[];
 extern vu0_v4 final_boss_coll_hit_point[];
 extern void vec_scale(void *, void *, f32);
 extern s32 coll_line(void *, void *, s32, void *, s32);
-extern S_388080r *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern f32 fast_atan2(f32, f32);
 extern f32 vec_distance_xy(void *, void *);
 extern f32 angle_between(f32, f32);
@@ -62,7 +54,7 @@ struct Moby *auto_l20_aim_find_target(struct Moby *moby, vu0_v4 *origin, f32 *ya
     struct Moby *found;
     struct Moby *candidate;
     struct Moby *blocker;
-    S_388080r *record;
+    struct DamageRecord *record;
     s32 see_through_count;
     s32 i;
     s32 j;
@@ -111,7 +103,7 @@ struct Moby *auto_l20_aim_find_target(struct Moby *moby, vu0_v4 *origin, f32 *ya
         }
         target_pos = candidate->position;
         record = moby_damage_record(candidate);
-        if (record == 0 || record->unk_0E == 3) {
+        if (record == 0 || record->life_state == 3) {
             continue;
         }
         vec_scale(&aim_point, &candidate->matrix[2], record->aim_height);

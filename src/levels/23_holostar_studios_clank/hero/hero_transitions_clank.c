@@ -324,8 +324,8 @@ void hero_transitions_clank(void) {
             }
         }
         if (hero.state_timer >= 9) {
-            struct Hero *back_clank = (struct Hero *)hero.item_slots[3].moby2;
-            if ((back_clank != 0) && (back_clank->unk_10[51] == 1) && (timer_tick(&hero.clank_fidget_delay) != 0) && (hero_joint_springs[3].angles.z < 0.55850536f) && (hero_joint_springs[3].angles.y < 0.34906584f) && (hero.item_slots[3].state == 2)) {
+            struct Moby *back_clank = hero.item_slots[3].moby2;
+            if ((back_clank != 0) && (back_clank->cur_seq == 1) && (timer_tick(&hero.clank_fidget_delay) != 0) && (hero_joint_springs[3].angles.z < 0.55850536f) && (hero_joint_springs[3].angles.y < 0.34906584f) && (hero.item_slots[3].state == 2)) {
                 hero.clank_fidget_delay = rand_int(0x5C, 0xE1);
                 clank_fidget();
             }
@@ -2410,13 +2410,13 @@ void hero_transitions_clank(void) {
             break;
         }
         if ((hero.anim_changing == 0) && (hero.speed_own_a < 0.033000004f) && (((struct Moby *)(body_moby = hero.body_moby))->cur_seq != 0x19)) {
-            struct Moby *moby_class = (struct Moby *)((u8 *)body_moby->pclass);
-            s32 n = ((struct MobySequence *)moby_class->pose_key)->frame_count;
-            hero_anim_set(0x19, ((body_moby->cur_key) * n / ((struct MobySequence *)((struct MobyClass *)moby_class)->sequences[26])->frame_count + 1) % n, 7.0f);
+            struct MobyClass *moby_class = body_moby->pclass;
+            s32 n = moby_class->sequences[25]->frame_count;
+            hero_anim_set(0x19, ((body_moby->cur_key) * n / moby_class->sequences[26]->frame_count + 1) % n, 7.0f);
         } else if ((hero.anim_changing == 0) && (hero.speed_own_a > 0.039600007f) && (((struct Moby *)(body_moby = hero.body_moby))->cur_seq != 0x1A)) {
-            struct Moby *moby_class = (struct Moby *)((u8 *)body_moby->pclass);
-            s32 n = ((struct MobySequence *)((struct MobyClass *)moby_class)->sequences[26])->frame_count;
-            hero_anim_set(0x1A, ((body_moby->cur_key) * n / ((struct MobySequence *)moby_class->pose_key)->frame_count + 7) % n, 7.0f);
+            struct MobyClass *moby_class = body_moby->pclass;
+            s32 n = moby_class->sequences[26]->frame_count;
+            hero_anim_set(0x1A, ((body_moby->cur_key) * n / moby_class->sequences[25]->frame_count + 7) % n, 7.0f);
         }
         speed = hero.speed_own_a;
         if (hero.skid != 0) {

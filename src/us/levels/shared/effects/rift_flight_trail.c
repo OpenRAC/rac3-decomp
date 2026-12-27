@@ -5,6 +5,7 @@
 #include "structs/moby.h"
 #include "structs/shared_effects_records.h"
 #include "common.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L01_00376328 */
 #include "vu0.h"
@@ -33,9 +34,9 @@ extern s32 rand_below_us(s32);
 extern s32 rand_int_us(s32, s32);
 extern s32 random_next_us(void);
 extern void vec_jitter_us(void *, f32);
-extern struct RiftFlightTrailRecord *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
-extern struct RiftFlightTrailRecord *particle_spawn_fire_puff_us(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
-extern struct RiftFlightTrailRecord *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_fire_puff_us(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
+extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 /* Leaves the rift's trail while it flies: embers every 0.1 units between its old and new
    positions, an occasional fire puff in its first 60 frames, and three particles around it from
    points that rotate over time. */
@@ -67,7 +68,7 @@ void rift_flight_trail_us(struct Moby *a0, vu0_v4 *a1, vu0_v4 *a2) {
         s32 life;
         s32 alpha;
         s32 rgb;
-        struct RiftFlightTrailRecord *p;
+        struct Particle *p;
         f32 r = rand_range_us(0.1f, 0.2f);
         vec_scale_us(&vel, &hero_gravity_down_us, -(r * 0.0166666675f));
         life = rand_int_us(3, 6);
@@ -81,13 +82,13 @@ void rift_flight_trail_us(struct Moby *a0, vu0_v4 *a1, vu0_v4 *a2) {
         p = particle_spawn_ember_us(&pos, &vel, (life), alpha, rgb, spin, 63000.004f, 10000.0f, 1.0f, 0.0f, 0.0f);
         vec_add_ab(&pos, &pos, &step);
         if (p != 0) {
-            p->unk_02 = *particle_type_textures_us[0x5C / 4];
-            p->unk_03 = (alpha == 0x40) ? 0x48 : 0x44;
+            p->texture = *particle_type_textures_us[0x5C / 4];
+            p->blend = (alpha == 0x40) ? 0x48 : 0x44;
         }
     }
     if (s->timer < 0x3c && rand_below_us(2)) {
         s32 c;
-        struct RiftFlightTrailRecord *p;
+        struct Particle *p;
         vec_scale_us(&d, s, -0.0333333351f);
         c = 0x7F80DFFF;
         vec_jitter_us(&d, 0.100000009f);
@@ -97,8 +98,8 @@ void rift_flight_trail_us(struct Moby *a0, vu0_v4 *a1, vu0_v4 *a2) {
         }
         p = particle_spawn_fire_puff_us(&a0->position, &d, c, 0xFF, rand_int_us(10, 0x14), 0, -1, -1, 0, 94500.0f);
         if (p != 0) {
-            p->unk_2C = 0.00166666671f;
-            p->unk_02 = *particle_type_textures_us[0xD4 / 4];
+            p->data.fire_puff.velocity.w = 0.00166666671f;
+            p->texture = *particle_type_textures_us[0xD4 / 4];
         }
     }
     D_L01_001E1DE0_00376328[0] = angle_add_us(D_L01_001E1DE0_00376328[0], D_L01_001DDAF0_00376328 * 0.017453292f * 0.0166666675f);
@@ -106,7 +107,7 @@ void rift_flight_trail_us(struct Moby *a0, vu0_v4 *a1, vu0_v4 *a2) {
     D_L01_001E1DE0_00376328[2] = angle_add_us(D_L01_001E1DE0_00376328[2], D_L01_001DDAF8_00376328 * 0.017453292f * 0.0166666675f);
     mat3_from_euler_vu0_us(m, D_L01_001E1DE0_00376328);
     for (k = 0; k < 3; k++) {
-        struct RiftFlightTrailRecord *p;
+        struct Particle *p;
         vec_rotate_by_matrix_us(&q, &rift_trail_spark_offsets_us[k], m);
         if (s->timer >= 6) {
             vec_set_length_us(&q, &q, D_L01_001DDAE0_00376328);
@@ -119,7 +120,7 @@ void rift_flight_trail_us(struct Moby *a0, vu0_v4 *a1, vu0_v4 *a2) {
         p = particle_spawn_sprite_us(&q, &d, 0xf, 0x801020, (s32)rand_range_signed_us(2.0f, 5.0f), 0x6F,
                               0, 63000.004f, rand_range_us(0.119999997f, 0.180000007f) * 210000.0f, 0.0f, 6);
         if (p != 0) {
-            p->unk_03 = rand_below_us(4) ? 0x48 : 0x44;
+            p->blend = rand_below_us(4) ? 0x48 : 0x44;
         }
     }
 }

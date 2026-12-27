@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_11.h"
 #include "names/levels/frontbin.h"
@@ -25,7 +26,7 @@ __asm__(".extern D_001DD8C0_sda, 4");
 __asm__(".extern D_001D6740_sda, 4");
 extern void vec_scale(void *, void *, f32);
 extern s32 coll_line(void *, void *, s32, void *, s32);
-extern struct AutoAimTargetRecord *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern f32 fast_atan2(f32, f32);
 extern f32 vec_distance_xy(void *, void *);
 extern f32 angle_between(f32, f32);
@@ -58,7 +59,7 @@ u8 *auto_aim_target_search(struct Moby *shooter, vu0_v4 *origin, f32 *yaw, f32 *
     u8 *ret;
     struct Moby *e;
     struct Moby *o;
-    struct AutoAimTargetRecord *r;
+    struct DamageRecord *r;
     s32 idx;
     s32 skipped_count;
     s32 hit;
@@ -90,8 +91,8 @@ u8 *auto_aim_target_search(struct Moby *shooter, vu0_v4 *origin, f32 *yaw, f32 *
             t230 = *(vu0_v4 *)&e->position;
             r = moby_damage_record(e);
             if (r == 0) goto next;
-            if (r->unk_0E == 3) goto next;
-            vec_scale(&t240, &e->matrix[2], r->scale);
+            if (r->life_state == 3) goto next;
+            vec_scale(&t240, &e->matrix[2], r->aim_height);
             vec_add_ab(&t230, &t230, &t240);
             if (e != 0 && e->pclass != 0 && e->pclass->kind == 5) {
                 hit = 0;
@@ -138,7 +139,7 @@ u8 *auto_aim_target_search(struct Moby *shooter, vu0_v4 *origin, f32 *yaw, f32 *
                 if (D_001DD8C0_sda * 0.017453292f < f21) {
                     r = moby_damage_record(e);
                     if (r != 0) {
-                        f20 = r->unk_0A;
+                        f20 = r->radius;
                         f20 = f20 * 0.125f;
                         acs = fast_asin(f20 / dist);
                         if (f20 < dist) {

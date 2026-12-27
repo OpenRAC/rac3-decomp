@@ -21,8 +21,8 @@ void walker_thrower_post_update(struct Moby *moby) {
     struct WalkerThrowerL24Vars *pvars = moby->pvar;
     struct Moby *crate;
 
-    timer_tick((u8 *)pvars + 0x2D0);
-    timer_tick_short((u8 *)pvars + 0x2D4);
+    timer_tick(pvars->unk_2D0);
+    timer_tick_short(pvars->unk_2D4);
     if (moby->state_time <= 0xFFFE) {
         moby->state_time = moby->state_time + 1;
     }
@@ -34,7 +34,7 @@ void walker_thrower_post_update(struct Moby *moby) {
             }
         }
     }
-    joint_layer_target_scale_by_flag(moby, (u8 *)pvars + 0x240, 2, 1, 2.5f);
+    joint_layer_target_scale_by_flag(moby, pvars->unk_240, 2, 1, 2.5f);
     if (moby->in_view != 0) {
         if (vec_distance_squared(camera_transform_museum, &moby->position) < 576.0f) {
             moby_ground_probe(moby);

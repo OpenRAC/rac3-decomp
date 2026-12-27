@@ -4,30 +4,12 @@
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
 #include "structs/globals_ui.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_0069A170 */
-typedef struct CreateWidgetMethods {
-    u8 pad0[0x24];
-    void (*setText)(void *, s32);
-    u8 pad28[0x40 - 0x28];
-    void (*setFont)(void *, s32);
-    void (*setTextOffset)(void *, s32, f32, f32);
-    u8 pad48[0x4C - 0x48];
-    void (*setFlags)(void *, s32, s32);
-    u8 pad50[0x60 - 0x50];
-    void (*setChecked)(void *, s32);
-    u8 pad64[0xA8 - 0x64];
-    void (*setNumber)(void *, s32);
-    u8 padAC[0xB8 - 0xAC];
-    void (*setEditText)(void *, void *);
-} CreateWidgetMethods;
-typedef struct CreateWidget {
-    u8 pad0[0x60];
-    CreateWidgetMethods *methods;
-} CreateWidget;
 typedef struct CreateScreen {
     u8 pad0[0x110];
-    CreateWidget *items[14];
+    struct MpWidget *items[14];
     u8 pad148[0x2A8 - 0x148];
     s32 source;
     u8 pad2AC[0x2DC - 0x2AC];
@@ -59,7 +41,7 @@ extern void mp_create_update_map(void *);
 void mp_create_open(CreateScreen *screen)
 {
     struct MpDefaultPasswords passwordTable;
-    CreateWidget *item;
+    struct MpWidget *item;
     s32 defaultPassword;
     s32 i;
 
@@ -78,34 +60,34 @@ void mp_create_open(CreateScreen *screen)
     mp_menu_enter(screen);
     mp_menu_select_item(screen, 0, 0);
     item = screen->items[7];
-    item->methods->setNumber(item, screen->timeLimit);
+    item->vtable->set_value(item, screen->timeLimit);
     item = screen->items[8];
-    item->methods->setChecked(item, 0);
+    item->vtable->set_on(item, 0);
     text_get(0x1423);
     mp_sprintf(screen->gameName, mp_default_game_name_format, 14, mp_account_name);
     item = screen->items[0];
-    item->methods->setEditText(item, screen->gameName);
+    item->vtable->set_text(item, screen->gameName);
     passwordTable = mp_default_passwords;
     defaultPassword = passwordTable.entries[color_pulse_blend(0, 15, 16, 1, 0, 0)];
     if (screen->source != 4) {
         item = screen->items[9];
-        item->methods->setText(item, defaultPassword);
+        item->vtable->set_name(item, defaultPassword);
     }
     item = screen->items[9];
-    item->methods->setTextOffset(item, 1, 0.358900011f, 0.0f);
+    item->vtable->set_shrink_to_fit(item, 1, 0.358900011f, 0.0f);
     item = screen->items[0];
-    item->methods->setTextOffset(item, 1, 1.0f, 0.0f);
+    item->vtable->set_shrink_to_fit(item, 1, 1.0f, 0.0f);
     item = screen->items[1];
-    item->methods->setTextOffset(item, 1, 0.25f, 0.0f);
+    item->vtable->set_shrink_to_fit(item, 1, 0.25f, 0.0f);
     item = screen->items[12];
-    item->methods->setFlags(item, 0x8000, 1);
+    item->vtable->set_flags(item, 0x8000, 1);
     item = screen->items[13];
-    item->methods->setFlags(item, 0x8000, 1);
+    item->vtable->set_flags(item, 0x8000, 1);
     for (i = 0; i < 12; i++) {
         item = screen->items[i];
-        item->methods->setFont(item, 1);
+        item->vtable->set_font_mode(item, 1);
         item = screen->items[i];
-        item->methods->setFlags(item, 0x40, 1);
+        item->vtable->set_flags(item, 0x40, 1);
     }
     mp_create_restore(screen);
     mp_create_update_map(screen);

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006B4B08 */
 typedef struct ProfileEditorWidthData {
@@ -11,17 +12,9 @@ typedef struct ProfileEditorWidthData {
     f32 unk_18;
     f32 unk_1C;
 } ProfileEditorWidthData;
-typedef struct ProfileEditorWidgetMethods6 {
-    char _p0[0x30];
-    void (*unk_30)(void *, f32 *, f32 *);
-} ProfileEditorWidgetMethods6;
-typedef struct ProfileEditorWidget7 {
-    char _p0[0x60];
-    ProfileEditorWidgetMethods6 *unk_60;
-} ProfileEditorWidget7;
 typedef struct ProfileEditorScreen {
     char _p0[0x110];
-    ProfileEditorWidget7 *unk_110[0x60];
+    struct MpWidget *unk_110[0x60];
     s32 state;
 } ProfileEditorScreen;
 
@@ -38,7 +31,7 @@ s32 mp_profile_editor_highlight_us(void *screen) {
     f32 y = 0.0f;
     f32 a = 0.0f, b = 0.0f, f = 0.0f, e = 0.0f, c = 0.0f, d = 0.0f;
     ProfileEditorWidthData *p;
-    ProfileEditorWidget7 *o;
+    struct MpWidget *o;
 
     switch (menu->state) {
     case 0:
@@ -67,7 +60,7 @@ s32 mp_profile_editor_highlight_us(void *screen) {
         break;
     }
     o = menu->unk_110[menu->state];
-    o->unk_60->unk_30(o, &x, &y);
+    o->vtable->get_position(o, &x, &y);
     mp_menu_highlight_set(menu, 3, 3, 3, x + c, y + d, a, b, e, f);
     return 0;
 }

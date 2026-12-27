@@ -237,7 +237,7 @@ void cutscene_trigger_update_us(struct Moby *o) {
                 if (v->unk_04 != -1) {
                     checkpoint_save(level_cuboids_l01_us + (v->unk_04 << 7) + 0x30, level_cuboids_l01_us + (v->unk_04 << 7) + 0x70);
                 } else {
-                    checkpoint_save((u8 *)&o->position, (u8 *)o + 0xF0);
+                    checkpoint_save((u8 *)&o->position, &o->rotation);
                 }
             }
         }

@@ -35,9 +35,9 @@ Particle *particle_spawn_drift_mp(vu0_v4 *position, f32 *velocity, s32 color, s3
             if (data->target != 0) {
                 target_pos = *(vu0_q *)&data->target->position;
             }
-            data->offset[0] = particle->position.x - ((f32 *)&target_pos)[0];
-            data->offset[1] = particle->position.y - ((f32 *)&target_pos)[1];
-            data->offset[2] = particle->position.z - ((f32 *)&target_pos)[2];
+            data->offset[0] = particle->position.x - ((vu0_v4 *) &target_pos)->x;
+            data->offset[1] = particle->position.y - ((vu0_v4 *) &target_pos)->y;
+            data->offset[2] = particle->position.z - ((vu0_v4 *) &target_pos)->z;
         }
         particle->color = color;
         particle->draw_range = ((t2 >> 5) << 4) + 1;

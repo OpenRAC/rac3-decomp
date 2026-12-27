@@ -8,6 +8,7 @@
 #include "structs/globals_gameplay.h"
 #include "structs/weapons_types.h"
 #include "structs/globals_network.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L01_0038A7B8 */
 #include "vu0.h"
@@ -74,14 +75,14 @@ extern f32 rand_range_us(f32, f32);
 extern s32 rand_int_us(s32, s32);
 extern s32 rand_below_us(s32);
 extern void particle_spawn_streak(void *, void *, s32, u32, u32, f32, f32, s32, s32, f32, f32);
-extern u8 *particle_spawn_sparkle(void *, s32, f32, f32, u32, s32, s32, void *, f32, s32);
+extern struct Particle *particle_spawn_sparkle(void *, s32, f32, f32, u32, s32, s32, void *, f32, s32);
 extern void particle_spawn_burst(void *, s32, f32, f32, u32, s32, s32, void *, s32, s32, s32, s32);
 extern void eruptor_light(struct Moby *);
 extern f32 vec_length_us(void *);
 extern s32 rumble_start(void *, s32);
 extern void dir_from_angles_us(void *, f32, f32, f32);
 extern void debris_spawn_us(void *, void *, s32, s32, s32, u32, s32, s32, s32, s32, f32, f32);
-extern u8 *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 ball_damage_us(void *, s32, struct Moby *, s32, f32);
 extern f32 vec_distance_us(void *, void *);
 extern s32 moby_damage_record_us(u8 *);
@@ -188,7 +189,7 @@ void eruptor_blast_update_us(struct Moby *self) {
             s32 ri = (s32)rand_range_signed_us(2.0f, 6.0f);
             f32 sz, sp, ang;
             s32 k;
-            u8 *p;
+            struct Particle *p;
             b.f[0] = self->position.x + rand_range_us(-0.2f, 0.2f);
             b.f[1] = self->position.y + rand_range_us(-0.2f, 0.2f);
             b.f[2] = self->position.z + rand_range_us(-0.2f, 0.2f);
@@ -204,8 +205,8 @@ void eruptor_blast_update_us(struct Moby *self) {
             p = particle_spawn_sprite_us(&b, &c, k, 0x273538, ri, 0x7F, 0x7F, sz, sz, 0.00405555591f, 1);
             if (p != 0) {
                 k = rand_below_us(3);
-                p[2] = ((EruptorBlastUpdateUnk184 *)(k + particle_type_textures_us.unk_184))->unk_0A;
-                p[3] = 0x44;
+                p->texture = ((EruptorBlastUpdateUnk184 *)(k + particle_type_textures_us.unk_184))->unk_0A;
+                p->blend = 0x44;
             }
         }
         n = ball_damage_us(pos, 0, self, 0, 13.0f);
@@ -245,7 +246,7 @@ void eruptor_blast_update_us(struct Moby *self) {
             for (i = 0; i < 100; i++) {
                 f32 ang;
                 s32 k;
-                u8 *p;
+                struct Particle *p;
                 heading = fast_atan2_us(D_001A4BE0_0038A7B8.pos.x - game_camera_us.x,
                                         D_001A4BE0_0038A7B8.pos.y - game_camera_us.y);
                 rand_range_signed_us(1.0f, 2.0f);
@@ -260,7 +261,7 @@ void eruptor_blast_update_us(struct Moby *self) {
                 /* BUG: the limits are the wrong way round, so this is always -2. */
                 p = particle_spawn_sprite_us(&a, &c, k, 0x4080FF, rand_int_us(-2, -4), 0x70, 0,
                                       168000.0f, 252000.02f, 0.0f, 0);
-                if (p != 0) p[2] = *particle_type_textures_us.unk_5C;
+                if (p != 0) p->texture = *particle_type_textures_us.unk_5C;
             }
         } else {
             self->state = 2;

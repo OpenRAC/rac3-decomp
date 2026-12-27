@@ -105,7 +105,7 @@ void armor_load(s32 requested_armor) {
         {
             s32 tex_block = tex_addr >> 8;
             struct ArmorLoadImage *image = buffer + *texture_offset;
-            u8 *q20 = (u8 *)image + 0x20;
+            u8 *q20 = image->unk_20;
             s32 clut_block, width, buffer_width, width_log2, lz;
             sceGsSetDefLoadImage(buf, tex_block, 1, 0, 0, 0, 0x10, 0x10);
             clut_block = clut_addr >> 8;
@@ -121,7 +121,7 @@ void armor_load(s32 requested_armor) {
             if (buffer_width <= 0) buffer_width = 1;
             sceGsSetDefLoadImage(buf, clut_block, buffer_width, 0x1B, 0, 0, ((ArmorImageHeader *)image)->unk_08, ((ArmorImageHeader *)image)->unk_0C);
             flush_cache_syscall(0);
-            sceGsExecLoadImage(buf, (u8 *)image + 0x420);
+            sceGsExecLoadImage(buf, image->unk_420);
             WaitGsPathsIdle(0, 0);
             armor_texture_registers_short[tex_index] = (unsigned long)clut_block | ((unsigned long)buffer_width << 14) | ((unsigned long)0x1B << 20)
                 | ((unsigned long)width_log2 << 26) | ((unsigned long)width_log2 << 30) | ((unsigned long)1 << 34)

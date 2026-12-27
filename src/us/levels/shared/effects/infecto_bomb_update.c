@@ -6,6 +6,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "structs/effects_types.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L01_0038E3A0 */
 
@@ -20,10 +21,6 @@ __asm__(".extern D_L01_001DE024, 4");
 extern f32 D_L01_001DE020 __attribute__((section(".sdata")));
 extern f32 D_L01_001DE024 __attribute__((section(".sdata")));
 
-typedef struct {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10;
-} InfectoBombUpdateInfo;
 
 /* Update of the Infecto-Bomb's blob: it falls under gravity, leaves a particle trail and collides
    along its path, snapping onto a mobile target it hits. In state 2 it releases gas and the burst
@@ -43,7 +40,7 @@ void infecto_bomb_update_us(struct Moby *obj) {
     extern void projectile_curve_update(s32, void *, s32);
     extern void projectile_gravity(void *, void *, f32);
     extern s32 shot_bounce_resolve(CollSweepMove *, s32);
-    extern u8 *moby_damage_record_us(void *);
+    extern struct DamageRecord *moby_damage_record_us(void *);
     extern void vec_scale_us(f32 *, f32 *, f32);
     extern s32 moby_play_sound_us(s32, s32, void *);
     extern f32 rand_angle_us(void);
@@ -102,11 +99,11 @@ void infecto_bomb_update_us(struct Moby *obj) {
         *(vu0_q *)&vars->unk_20 = move.start;
         if (move.hit && ((*(u8 **)&((struct Moby *)move.hit)->pclass)[0x46] == 5 ||
             (*(u8 **)&((struct Moby *)move.hit)->pclass)[0x46] == 9 || (((struct Moby *)move.hit)->mode_flags & 0x4000))) {
-            InfectoBombUpdateInfo *info = moby_damage_record_us(move.hit);
+            struct DamageRecord *info = moby_damage_record_us(move.hit);
             gravity_up(move.hit + 0x10, &normal);
             point = obj->position;
             if (info) {
-                vec_scale_us((f32 *)&offset, (f32 *)&normal, info->unk_10);
+                vec_scale_us((f32 *)&offset, (f32 *)&normal, info->aim_height);
                 vec_add_ab(&point, &point, &offset);
             }
             vec_scale_us((f32 *)&normal, (f32 *)&normal, -3.0f);

@@ -1006,6 +1006,12 @@ void vidcomic4_boss_state_turn(struct Moby *moby) {
 }
 /* localdecomp:end func_L32_003A7948 */
 
+/* The pvars of the camera moby: 0x20 bytes for each of its cameras. */
+struct Vidcomic4CameraVars {
+    /* 0x00 */ u8 unk_00[0x4C];
+    /* 0x4C */ f32 weights[1];         /* every eighth one */
+};
+
 /* localdecomp:start func_L32_003A7C88 */
 __asm__(".extern D_L32_001DEC54, 4");
 __asm__(".extern D_L32_001DE980, 4");
@@ -1042,7 +1048,7 @@ void vidcomic4_boss_state_intro(struct Moby *moby) {
             camera = camera->pvar;
             if (camera != 0 && pvars->unk_D4 != 0 && pvars->unk_C0 != -1 && pvars->unk_D0 != -1
                 && pvars->unk_120 == -1) {
-                weights = &camera->anim_step;
+                weights = (u8 *)((struct Vidcomic4CameraVars *)camera)->weights;
                 *(f32 *)(weights + (pvars->unk_C0 << 5)) = 1.0f;
                 *(s32 *)(weights + (pvars->unk_D0 << 5)) = 0;
                 D_L32_001DEC54 = 0;

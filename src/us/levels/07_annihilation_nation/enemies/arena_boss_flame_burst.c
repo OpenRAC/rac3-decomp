@@ -4,6 +4,7 @@
 #include "names/us/levels/shared.h"
 #include "vu0.h"
 #include "structs/moby.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L07_003B7490 */
 extern u8 *particle_texture_lists_l07_us[];
@@ -16,12 +17,12 @@ void arena_boss_flame_burst_us(struct Moby *obj) {
     extern s32 rand_int_us(s32, s32);
     extern s32 colour_lerp_us(s32, s32, f32);
     extern s32 rand_below_us(s32);
-    extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     vu0_q pos, vel;
     f32 speed, angle, pitch, x, y, z;
     s32 time, color;
     s32 i;
-    u8 *particle;
+    struct Particle *particle;
     i = 119;
     do {
         pos = *(vu0_q *)&obj->position;
@@ -39,8 +40,8 @@ void arena_boss_flame_burst_us(struct Moby *obj) {
         particle = particle_spawn_flame(&pos, &vel, time, color, rand_below_us(2) ? 3 : -3, 96, 0, x, y, z, 0);
         if (particle) {
             u8 value = particle_texture_lists_l07_us[0x7C][1];
-            particle[3] = 68;
-            particle[2] = value;
+            particle->blend = 68;
+            particle->texture = value;
         }
     } while (--i >= 0);
 }

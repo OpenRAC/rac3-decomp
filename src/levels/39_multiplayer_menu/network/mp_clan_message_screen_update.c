@@ -2,19 +2,10 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "structs/multiplayer_menu_records.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_00695368 */
-/* ptr is passed to vt->fnB8 as its 2nd arg: retail leaves it live in $a1 for the jalr */
-typedef struct MpClanTextWidgetVtbl {
-    u8 pad0[0x1C];
-    void (*fn1C)(void *, s32, s32);
-    u8 pad20[0xB8 - 0x20];
-    void (*fnB8)(void *, s32);
-} MpClanTextWidgetVtbl;
-typedef struct MpClanTextWidget {
-    u8 pad0[0x60];
-    MpClanTextWidgetVtbl *vt;
-} MpClanTextWidget;
+/* ptr is passed to vt->set_text as its 2nd arg: retail leaves it live in $a1 for the jalr */
 typedef struct MpClanTextMessageList {
     u8 pad0[4];
     s32 message_count;
@@ -44,9 +35,9 @@ void mp_clan_message_screen_update(struct MpClanMessageMenu *menu)
     MpClanTextMessageList *message_list;
     s32 change_count;
     s32 message_count;
-    MpClanTextWidgetVtbl *methods;
+    struct MpWidgetMethods *methods;
     MpClanTextMessage *message;
-    MpClanTextWidget *widget;
+    struct MpWidget *widget;
 
     message_list = 0;
     clan = (struct MpClanRecord *)mp_lobby_context[0x38 / 4];
@@ -74,10 +65,10 @@ void mp_clan_message_screen_update(struct MpClanMessageMenu *menu)
     message_count = message_list->message_count;
     menu->message_count = message_count;
     if (message_count == 0) {
-        methods = ((struct MpClanTextWidget *)menu->widget)->vt;
-        methods->fnB8(menu->widget, text_get(0x101E));
+        methods = ((struct MpWidget *)menu->widget)->vtable;
+        methods->set_text(menu->widget, text_get(0x101E));
         widget = menu->widget;
-        widget->vt->fn1C(widget, 2, 0);
+        widget->vtable->on_state_change(widget, 2, 0);
         if (clan->unk_34 != 0) {
             mp_menu_footer_centre_set(menu, text_get(0xFD5), 0x706EC8FF, 1.0f, 1.0f);
         }
@@ -90,9 +81,9 @@ void mp_clan_message_screen_update(struct MpClanMessageMenu *menu)
             menu->unk_2B4 = -1;
         }
         widget = menu->widget;
-        widget->vt->fnB8(widget, (s32)message);
+        widget->vtable->set_text(widget, (s32)message);
         widget = menu->widget;
-        widget->vt->fn1C(widget, 1, 0);
+        widget->vtable->on_state_change(widget, 1, 0);
         if (clan->unk_34 != 0) {
             mp_menu_footer_centre_set(menu, text_get(0xFD6), 0x706EC8FF, 1.0f, 1.0f);
         }

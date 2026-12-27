@@ -5,6 +5,7 @@
 #include "pvars/shared_effects.h"
 #include "structs/moby.h"
 #include "structs/shared_weapons_records.h"
+#include "structs/particle.h"
 
 /*
  * NTSC-U version of `glow_strand_update` in src/levels/shared/weapons/eruptor_blast_update.c.
@@ -29,11 +30,11 @@ void glow_strand_update_us(struct Moby *obj) {
     extern void glow_strands_init_us(struct Moby *);
     extern s32 timer_tick_us(s32 *);
     extern f32 rand_range_us(f32, f32);
-    extern struct GlowStrandParticle *particle_spawn_fire_streak(void *, void *);
+    extern struct Particle *particle_spawn_fire_streak(void *, void *);
     extern void vec_set_length_us(void *, void *, f32);
     extern void func_L01_004026A0_0038D640(void *, void *);
     vu0_v4 v;
-    struct GlowStrandParticle *p;
+    struct Particle *p;
     struct GlowVars *vars = obj->pvar;
     s32 i;
     if (!obj->state) {
@@ -51,15 +52,15 @@ void glow_strand_update_us(struct Moby *obj) {
             v.w = 0.0f;
             p = particle_spawn_fire_streak(pos, &v);
             if (p) {
-                GlowStrandUpdateData *q = (u8 *)p + 0x30;
+                GlowStrandUpdateData *q = &p->data.fire_streak.velocity;
                 vec_set_length_us(&v, &v, 1.0f);
                 __asm__("lqc2 $vf1, %1\n\tlqc2 $vf2, %2\n\tvadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0"
-                    : "=m"(p->unk_10)
+                    : "=m"(p->position)
                     : "m"(obj->position), "m"(v) : "vf1", "vf2");
-                p->position = obj->position;
+                p->data.fire_streak.tail = obj->position;
                 q->unk_0C = 1.0f;
-                p->unk_10.w = 0.05f;
-                p->position.w = 0.25f;
+                p->position.w = 0.05f;
+                p->data.fire_streak.tail.w = 0.25f;
             }
         }
     }

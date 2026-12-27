@@ -7,6 +7,7 @@
 #include "pvars/shared_weapons.h"
 #include "structs/weapon.h"
 #include "structs/weapons_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L01_0031DF08 */
 
@@ -35,7 +36,7 @@ void arcing_shot_impact_burst_us(struct HoloPulseVars *position, s32 unused, s32
     extern void dir_from_angles_us(f32 *, f32, f32, f32);
     extern void vec_set_length_us(void *, void *, f32);
     extern s32 rand_int_us(s32, s32);
-    extern u8 *particle_spawn_glow_us(void *, void *, s32, s32, f32, f32, s32, s32, s32, s32, s32);
+    extern struct Particle *particle_spawn_glow_us(void *, void *, s32, s32, f32, f32, s32, s32, s32, s32, s32);
     f32 velocity[4], at[4], smoke[4];
     s32 i;
     s32 j;
@@ -43,7 +44,7 @@ void arcing_shot_impact_burst_us(struct HoloPulseVars *position, s32 unused, s32
     s32 color;
     f32 size, heading, angle;
     struct ArcingShotImpactParticle *particle;
-    u8 *smk;
+    struct Particle *smk;
     for (i = 0;i < 5; i++) {
         vec_scale_us(velocity, hero_gravity_down_us, -(rand_range_us(0.1f, 1.5f) * (1.0f / 60.0f)));
         life = rand_range_signed_us(1.0f, 2.0f);
@@ -53,7 +54,7 @@ void arcing_shot_impact_burst_us(struct HoloPulseVars *position, s32 unused, s32
         at[2] = position->previous_pos_0.z + rand_range_signed_us(0.0f, 0.1f);
         particle = func_L01_004633E8_0031DF08(&at, 0.0f, 1.0f, 1.01f, size, life, velocity, 0x7F101010, 0);
         if (particle) {
-            struct ArcingShotImpactRecord *v = (u8 *)particle + 0x20;
+            struct ArcingShotImpactRecord *v = particle->unk_20;
             particle->unk_0A = 90;
             particle->unk_03 = 0x44;
             particle->unk_09 = 0x44;
@@ -81,12 +82,12 @@ void arcing_shot_impact_burst_us(struct HoloPulseVars *position, s32 unused, s32
         if (flag) {
             smk = particle_spawn_glow_us(smoke, velocity, 0x78FFFFFF, 0x101E1E1E, size, 0.1f, rand_int_us(10, 20), 1, 1, -1, 1);
             if (smk) {
-                smk[2] = particle_type_textures_us[0].colors[color];
+                smk->texture = particle_type_textures_us[0].colors[color];
             }
         } else {
             smk = particle_spawn_glow_us(smoke, velocity, 0x78FFFFFF, 0x101E1E1E, size, 0.1f, rand_int_us(25, 60), 1, 1, -1, 1);
             if (smk) {
-                smk[2] = particle_type_textures_us[0].colors[color];
+                smk->texture = particle_type_textures_us[0].colors[color];
             }
         }
     }

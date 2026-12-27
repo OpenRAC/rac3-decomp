@@ -5,36 +5,16 @@
 #include "structs/globals_ui.h"
 #include "structs/globals_network.h"
 #include "structs/hero.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006AF078 */
-typedef struct OnlineWidget OnlineWidget;
-typedef struct {
-    u8 pad0[0x1C];
-    void (*unk_1C)(OnlineWidget *, s32, s32);
-    u8 pad20[0x30 - 0x20];
-    void (*unk_30)(OnlineWidget *, f32 *, f32 *);
-    u8 pad34[0x8C - 0x34];
-    s32 (*unk_8C)(OnlineWidget *);
-    u8 pad90[0x9C - 0x90];
-    s32 (*unk_9C)(OnlineWidget *, f32 *, f32 *);
-    u8 padA0[0xB8 - 0xA0];
-    void (*unk_B8)(OnlineWidget *, char *);
-    u8 padBC[0xDC - 0xBC];
-    void (*unk_DC)(OnlineWidget *, s32);
-} OnlineWidgetMethods;
-struct OnlineWidget {
-    u8 pad0[0x4];
-    s32 unk_04;
-    u8 pad8[0x60 - 0x8];
-    OnlineWidgetMethods *vt;
-};
 typedef struct {
     u8 pad0[0x110];
-    OnlineWidget *arr[8];
-    OnlineWidget *unk_130;
+    struct MpWidget *arr[8];
+    struct MpWidget *unk_130;
     u8 pad134[0x138 - 0x134];
-    OnlineWidget *unk_138;
-    OnlineWidget *unk_13C;
+    struct MpWidget *unk_138;
+    struct MpWidget *unk_13C;
     u8 pad140[0x290 - 0x140];
     s32 state;
     u8 pad294[0x2A8 - 0x294];
@@ -77,23 +57,23 @@ void mp_player_details_select(void *, s32, s32);
 extern void mp_menu_highlight_set(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
 
 /* Return the current widget state. */
-static __inline__ s32 getType_006B19E0(OnlineWidget *o) {
-    return o->unk_04;
+static __inline__ s32 getType_006B19E0(struct MpWidget *o) {
+    return o->state;
 }
 
 /* Route commands from the hub and its buddy list. Process quick play while a search is active and
    confirm logout on Back. Return 1 for a handled event, 0 otherwise. */
 s32 mp_online_input_us(OnlineScreen *this, s32 event) {
     s32 sel;
-    OnlineWidget **pp;
-    OnlineWidget *o;
+    struct MpWidget **pp;
+    struct MpWidget *o;
     s32 i;
     s32 first;
     s32 last;
     s32 mode;
     s32 text;
     struct MpMenuManager *g;
-    OnlineWidget **arr;
+    struct MpWidget **arr;
     struct MpLobbyContextClan *n;
     s32 channel;
     s32 sp4;
@@ -117,7 +97,7 @@ s32 mp_online_input_us(OnlineScreen *this, s32 event) {
         case 6:
         case 7: sel = 6; break;
         }
-        this->unk_130->vt->unk_DC(this->unk_130, sel);
+        this->unk_130->vtable->set_image(this->unk_130, sel);
     }
     if (mp_online_navigate(this, event)) {
         level_sound_play_now(3, 0, 0);
@@ -229,7 +209,7 @@ s32 mp_online_input_us(OnlineScreen *this, s32 event) {
             D_L39_00247A74_006AF078->goto_id = 0x26;
             return 1;
         case 10: {
-            s32 sel2 = this->unk_138->vt->unk_8C(this->unk_138);
+            s32 sel2 = this->unk_138->vtable->get_cursor(this->unk_138);
             if (sel2 != -1) {
                 mp_player_details_select(D_L39_00247A74_006AF078->screens[27], this->unk_498[sel2], 1);
                 D_L39_00247A74_006AF078->goto_id = 0x1B;
@@ -240,10 +220,10 @@ s32 mp_online_input_us(OnlineScreen *this, s32 event) {
     }
     if (this->state == 10) {
         arr = this->arr;
-        this->unk_138->vt->unk_9C(this->unk_138, &a, &b);
+        this->unk_138->vtable->set_text_position(this->unk_138, &a, &b);
         arr += this->state;
         {
-            s32 cur = (*arr)->vt->unk_8C(*arr);
+            s32 cur = (*arr)->vtable->get_cursor(*arr);
             s32 arrows = cur > 0;
             if (cur < this->unk_494 - 1) {
                 arrows |= 2;
@@ -253,7 +233,7 @@ s32 mp_online_input_us(OnlineScreen *this, s32 event) {
     } else {
         arr = this->arr;
         pp = &arr[this->state]; o = *pp;
-        o->vt->unk_30(o, &x, &y);
+        o->vtable->get_position(o, &x, &y);
         first = -1;
         last = -1;
         for (i = 0; i < 8; i++, arr++) {
@@ -281,10 +261,10 @@ s32 mp_online_input_us(OnlineScreen *this, s32 event) {
     case 1: text = 0x11F0; break;
     }
     if (text >= 0) {
-        this->unk_13C->vt->unk_B8(this->unk_13C, text_get_us(text));
-        this->unk_13C->vt->unk_1C(this->unk_13C, 1, 0);
+        this->unk_13C->vtable->set_text(this->unk_13C, text_get_us(text));
+        this->unk_13C->vtable->on_state_change(this->unk_13C, 1, 0);
     } else {
-        this->unk_13C->vt->unk_1C(this->unk_13C, 0, 0);
+        this->unk_13C->vtable->on_state_change(this->unk_13C, 0, 0);
     }
     return 0;
 }

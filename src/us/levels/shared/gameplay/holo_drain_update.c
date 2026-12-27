@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "structs/enemy.h"
 
 /*
  * NTSC-U version of `holo_drain_update` in src/levels/shared/gameplay/points_extend_last.c.
@@ -25,7 +26,7 @@ extern s32 D_L01_001D6694_0037BDC0;
  * a point of health up to his maximum, which costs the shield a hit.
  */
 void holo_drain_update_us(struct Moby *shield) {
-    extern f32 *moby_damage_record_us(struct Moby *);
+    extern struct DamageRecord *moby_damage_record_us(struct Moby *);
     extern s32 timer_tick_us(s32 *);
     extern void damage_info_fill_unpushed(void *, struct Moby *, s32, f32);
     extern void damage_queue(struct Moby *, void *);
@@ -43,7 +44,7 @@ void holo_drain_update_us(struct Moby *shield) {
     Vec4f *position;
     struct Moby **linked;
     struct Moby *target;
-    f32 *health;
+    struct DamageRecord *health;
     s32 enemy_linked = 0;
     s32 i;
     link = vars->links;
@@ -58,7 +59,7 @@ void holo_drain_update_us(struct Moby *shield) {
         if (health == 0 || target == hero_us.body_moby ||
             target == 0 || target->pclass == 0 ||
             target->pclass->kind != 5 ||  /* the class's category, 5 an enemy */
-            target->state == 0xFE || target->state == 0xFD || !(*health > 0.0f) ||
+            target->state == 0xFE || target->state == 0xFD || !(health->health > 0.0f) ||
             (target->mode_flags & 2) ||
             target->oclass == 0x1AE6 || target->oclass == 0x1A17 ||
             target->oclass == 0x1B27) goto next_link;

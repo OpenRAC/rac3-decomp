@@ -6,6 +6,7 @@
 #include "structs/moby.h"
 #include "structs/enemies_types.h"
 #include "structs/globals_camera.h"
+#include "structs/particle.h"
 
 extern void moby_remove_us(void *);
 
@@ -28,7 +29,7 @@ extern f32 fast_atan2_us(f32, f32);
 extern void moby_carry_delta(struct Moby *, s32, u8 *, void *);
 extern void rand_direction_us(void *, f32, f32);
 extern s32 rand_int_us(s32, s32);
-extern void *particle_spawn_glare_us(void *, void *, s32, f32);
+extern struct Particle *particle_spawn_glare_us(void *, void *, s32, f32);
 extern f32 rand_range_us(f32, f32);
 extern f32 rand_range_signed_us(f32, f32);
 extern f32 angle_add_us(f32, f32);
@@ -39,7 +40,7 @@ extern void *debris_piece_spawn_us(void *, void *, s32, s32, s32, s32);
 extern void vec3_cross_us(void *, void *, void *);
 extern void vec_set_length_us(void *, void *, f32);
 extern void vec_rotate_axis_us(void *, void *, void *, f32);
-extern u8 *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 coll_sphere_push(void *, f32, s32, u8 *);
 extern void draw_callback_add(void *, void *);
 extern void boss_explosion_draw(void);
@@ -133,7 +134,7 @@ void boss_explosion_update_us(struct Moby *a0) {
             g = D_L20_00220258_003ECBE0;
             for (i = 0; i < 100; i++) {
                 s32 n;
-                u8 *e;
+                struct Particle *e;
                 n = rand_range_signed_us(2.0f, 5.0f);
                 vec_rotate_axis_us(&v4, &v3, &v1, a);
                 vec_set_length_us(&v4, &v4, s->unk_0C * 0.25f);
@@ -141,7 +142,7 @@ void boss_explosion_update_us(struct Moby *a0) {
                                       s->color, n, 0x4F, 0, s->unk_0C * 231000.0f,
                                               s->unk_0C * 252000.02f, 0.0f, 1);
                 if (e != 0) {
-                    e[2] = *((BossExplosionUpdateData *)g)->unk_170;
+                    e->texture = *((BossExplosionUpdateData *)g)->unk_170;
                 }
                 a = angle_add_us(a, 0.06346652f);
             }
@@ -166,7 +167,7 @@ void boss_explosion_update_us(struct Moby *a0) {
                 s32 i;
                 for (i = 0; i < 100; i++) {
                     s32 n;
-                    u8 *e;
+                    struct Particle *e;
                     n = rand_range_signed_us(2.0f, 5.0f);
                     vec_rotate_axis_us(&v5, &v4, &v1, a);
                     vec_set_length_us(&v5, &v5, rand_range_us(5.0f, 9.0f) * 0.016666668f * s->unk_0C);
@@ -175,7 +176,7 @@ void boss_explosion_update_us(struct Moby *a0) {
                                               s->color, n, 0x4F, 0, s->unk_0C * 231000.0f,
                                               s->unk_0C * 252000.02f, 0.0f, 1);
                         if (e != 0) {
-                            e[2] = *((BossExplosionUpdateData *)g)->unk_170;
+                            e->texture = *((BossExplosionUpdateData *)g)->unk_170;
                         }
                     }
                     a = angle_add_us(a, 0.06346652f);
@@ -185,7 +186,7 @@ void boss_explosion_update_us(struct Moby *a0) {
                 s32 i;
                 for (i = 0; i < 100; i++) {
                     s32 n;
-                    u8 *e;
+                    struct Particle *e;
                     n = rand_range_signed_us(2.0f, 5.0f);
                     vec_rotate_axis_us(&v5, &v4, &v1, a);
                     vec_set_length_us(&v5, &v5, s->unk_0C * 0.25f);
@@ -193,7 +194,7 @@ void boss_explosion_update_us(struct Moby *a0) {
                                           s->color, n, 0x4F, 0, s->unk_0C * 231000.0f,
                                               s->unk_0C * 252000.02f, 0.0f, 1);
                     if (e != 0) {
-                        e[2] = *((BossExplosionUpdateData *)g)->unk_170;
+                        e->texture = *((BossExplosionUpdateData *)g)->unk_170;
                     }
                     a = angle_add_us(a, 0.06346652f);
                 }

@@ -231,20 +231,23 @@ void camera_volume_trigger_update(struct Moby *moby) {
 
 /* localdecomp:start func_L07_003B96F8 */
 typedef struct {
-    u8 pad_00[0x4];
-    f32 unk_04;
-    f32 unk_08;
-    f32 unk_0C;
-    f32 unk_10;
-    f32 unk_14;
-    f32 unk_18;
-    s16 unk_1C;
-    s16 unk_1E;
-    u8 pad_20[0x4];
-    s16 unk_24;
-    s16 unk_26;
-    u8 pad_28[0x18];
-    u8 *targets[1];
+    /* 0x00 */ u8 pad_00[0x4];
+    /* 0x04 */ f32 unk_04;
+    /* 0x08 */ f32 unk_08;
+    /* 0x0C */ f32 unk_0C;
+    /* 0x10 */ f32 unk_10;
+    /* 0x14 */ f32 unk_14;
+    /* 0x18 */ f32 unk_18;
+    /* 0x1C */ s16 unk_1C;
+    /* 0x1E */ s16 unk_1E;
+    /* 0x20 */ u8 unk_20;
+    /* 0x21 */ u8 unk_21;
+    /* 0x22 */ u8 unk_22;
+    /* 0x23 */ u8 unk_23;
+    /* 0x24 */ s16 unk_24;
+    /* 0x26 */ s16 unk_26;
+    /* 0x28 */ u8 pad_28[0x18];
+    /* 0x40 */ u8 *targets[1];
 } CameraVolumeSettings;
 
 typedef struct {
@@ -272,14 +275,14 @@ void camera_volume_trigger_apply_settings(struct Moby *moby, s32 index) {
         ((struct CameraVolumeTarget *)vars->targets[index])->unk_18 = vars->unk_1C;
     if (vars->unk_1E != -1)
         ((struct CameraVolumeTarget *)vars->targets[index])->unk_1A = vars->unk_1E;
-    if (((u8 *)vars)[32] != 0)
-        (vars->targets[index])[28] = ((u8 *)vars)[32];
-    if (((u8 *)vars)[33] != 0)
-        (vars->targets[index])[29] = ((u8 *)vars)[33];
-    if (((u8 *)vars)[34] != 0)
-        (vars->targets[index])[30] = ((u8 *)vars)[34];
-    if (((u8 *)vars)[35] != 0)
-        (vars->targets[index])[31] = ((u8 *)vars)[35];
+    if (vars->unk_20 != 0)
+        (vars->targets[index])[28] = vars->unk_20;
+    if (vars->unk_21 != 0)
+        (vars->targets[index])[29] = vars->unk_21;
+    if (vars->unk_22 != 0)
+        (vars->targets[index])[30] = vars->unk_22;
+    if (vars->unk_23 != 0)
+        (vars->targets[index])[31] = vars->unk_23;
     if (vars->unk_24 != -1)
         ((struct CameraVolumeTarget *)vars->targets[index])->unk_30 = vars->unk_24;
     if (vars->unk_26 != -1)

@@ -29,7 +29,7 @@ typedef struct MpVehicleDamageView {
     s32 unk_328;
 } MpVehicleDamageView;
 
-extern VehicleUpdateDamageMobyHit *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern f32 moby_hit_damage(void *, void *);
 extern s32 hero_record_attacker_mp(void *, void *, s32);
 extern s32 func_00132100(f32);
@@ -55,7 +55,7 @@ __asm__(".extern D_001DAAF0_sda, 4");
    the destruction timer expires it throws the riders out (or kills them), spawns the explosion
    and marks the moby wrecked (state 10). */
 void vehicle_update_damage(MpVehicleDamageView *vehicle) {
-    VehicleUpdateDamageMobyHit *hit;
+    struct MobyHit *hit;
     f32 damage;
     f32 new_health;
     f32 vec[4];
@@ -63,9 +63,9 @@ void vehicle_update_damage(MpVehicleDamageView *vehicle) {
     s32 local_index;
 
     hit = damage_queue_get(vehicle->moby, -1, 0);
-    if (hit != 0 && hit->o20 != 0) {
-        if ((vehicle->driver != 0 && hero_record_attacker_mp(vehicle->driver, hit->o20, 0) == 0) ||
-            (vehicle->gunner != 0 && hero_record_attacker_mp(vehicle->gunner, hit->o20, 0) == 0)) {
+    if (hit != 0 && hit->attacker != 0) {
+        if ((vehicle->driver != 0 && hero_record_attacker_mp(vehicle->driver, hit->attacker, 0) == 0) ||
+            (vehicle->gunner != 0 && hero_record_attacker_mp(vehicle->gunner, hit->attacker, 0) == 0)) {
             vehicle->moby->unk_A8 = 0xFF;
             return;
         }
@@ -74,15 +74,15 @@ void vehicle_update_damage(MpVehicleDamageView *vehicle) {
     if (damage != 0.0f) {
         if ((vehicle->driver == 0 && vehicle->gunner == 0 && net_is_host[0] != 0) || (vehicle->driver != 0 && vehicle->driver->unk_1A14 != 0) ||
             (vehicle->gunner != 0 && vehicle->gunner->unk_1A14 != 0)) {
-            if (hit->unk_29 >= 3 && (hit->o20 == 0 || hit->o20->unk_AA != 0x15A5)) {
+            if (hit->unk_29[0] >= 3 && (hit->attacker == 0 || ((VehicleDamageMoby *)hit->attacker)->unk_AA != 0x15A5)) {
                 damage *= 2.2f;
             }
             new_health = vehicle->health - damage;
             if (vehicle->driver != 0) {
-                hero_record_attacker_mp(vehicle->driver, hit->o20, 0);
+                hero_record_attacker_mp(vehicle->driver, hit->attacker, 0);
             }
             if (vehicle->gunner != 0) {
-                hero_record_attacker_mp(vehicle->gunner, hit->o20, 0);
+                hero_record_attacker_mp(vehicle->gunner, hit->attacker, 0);
             }
             vehicle_guber_event_new(vehicle, func_00132100(new_health), 0xF, -1);
         }

@@ -136,7 +136,7 @@ void camera_position_update_mp(struct CameraPositionSpringRecord *camera)
     arm_length = vec_length(c180);
     view_length = vec_length(&cam->unk_190);
     camera_position_spring_rates_mp(camera, &fa, &fb);
-    view_length = spring_step_mp(view_length, (f32 *)((u8 *)cam + 0x1A8), arm_length, fa, fb, ang1);
+    view_length = spring_step_mp(view_length, (f32 *)(cam->unk_1A8), arm_length, fa, fb, ang1);
     dot1 = vec3_dot(c180, (ent + 0x20));
     if (!(fabs_asm(arm_length) < 0.0001f)) {
         t = dot1 / arm_length;

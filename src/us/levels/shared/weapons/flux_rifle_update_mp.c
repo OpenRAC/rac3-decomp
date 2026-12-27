@@ -2,6 +2,7 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/enemy.h"
 
 #include "vu0.h"
 extern void vec_set_length_us(void *, void *, f32);
@@ -71,7 +72,7 @@ extern u8 *guber_find(s32);
 extern void moby_point_position_us(void *, s32, void *);
 extern f32 vec_distance_us(void *, void *);
 extern s32 point_near_local_hero_in_view_mp(u8 *, f32 *);
-extern u8 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern void hero_raise_along_up(void *, void *, void *, f32);
 extern s32 coll_line_us(void *, void *, s32, void *, s32);
 extern f32 hero_up_component_mp(u8 *, f32 *);
@@ -166,7 +167,7 @@ void flux_rifle_update_mp_us(u8 *moby) {
     struct FluxRifleTargetGuber *ent;
     struct Moby *obj;
     SniperRifleHero *hero;
-    struct Moby *q;
+    struct DamageRecord *q;
     f32 dist;
     f32 f;
     f32 k;
@@ -443,10 +444,10 @@ void flux_rifle_update_mp_us(u8 *moby) {
                         vset_0054E010(&v, &s.unk_3C);
                         vec_add_ab(&v, &v, &obj->position);
                     } else {
-                        q = (struct Moby *)moby_damage_record_us(obj);
+                        q = moby_damage_record_us(obj);
                         if (q != 0) {
                             if (hero != 0) {
-                                f = q->position.x;
+                                f = q->aim_height;
                                 if ((decode_0054E010(&hero->unk_19E6) ^ 0xC) == 0) {
                                     f -= 0.1f;
                                 } else {
@@ -455,7 +456,7 @@ void flux_rifle_update_mp_us(u8 *moby) {
                                 hero_raise_along_up(hero, &v, &obj->position, f);
                             } else {
                                 v = obj->position;
-                                v.z += q->position.x;
+                                v.z += q->aim_height;
                             }
                         }
                     }

@@ -185,8 +185,8 @@ void vidcomic_turret_boss_beam(struct Moby *moby) {
     damage.oclass = moby->oclass;
     vec_set_length(&end, &end, vidcomic_turret_boss_beam_length);
     vec_add_ab(&end, &end, &start);
-    start.y = ((f32 *)hero_position)[1];
-    end.y = ((f32 *)hero_position)[1];
+    start.y = ((vu0_v4 *) hero_position)->y;
+    end.y = ((vu0_v4 *) hero_position)->y;
     if (coll_line(&start, &end, 0, moby, &damage)) {
         for (i = 0; i < 2; i++) {
             hit = crawler_coll_hit_point;

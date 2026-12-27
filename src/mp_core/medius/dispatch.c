@@ -69,6 +69,7 @@ extern char *func_00120D28(char *, const char *, u32);
 typedef struct {
     /* 0x00 */ u8 pad_00[0x18];
     /* 0x18 */ s32 unk_18;
+    /* 0x1C */ u8 unk_1C[0x10];
 } DispatchReply;
 
 
@@ -79,7 +80,7 @@ typedef struct {
 s32 medius_dispatch_session_open_answer(void *connection, s32 index, s32 client, void *data) {
     DispatchReply *reply = data;
     if (reply->unk_18 == 0) {
-        func_00120D28(medius_session_key, (char *)reply + 0x1C, 17);
+        func_00120D28(medius_session_key, reply->unk_1C, 17);
     }
     if (medius_reply_callbacks[1]) {
         medius_reply_callbacks[1](reply, medius_reply_contexts[1]);

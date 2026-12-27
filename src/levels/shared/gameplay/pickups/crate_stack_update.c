@@ -7,6 +7,7 @@
 #include "structs/hero.h"
 #include "vu0.h"
 #include "structs/gameplay_types.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L01_0033CBC0 */
 typedef struct CrateStackMoby CrateStackMoby;
@@ -67,7 +68,7 @@ extern f32 vec_length(void *);
    the hero, moves crates riding a platform, and lets the others fall until they rest on the
    floor or the crate below. A falling explosive crate (class 0x1F9) is set off when it lands
    hard. */
-void crate_stack_update(CrateStackMoby *crate) {
+void crate_stack_update(struct Moby *crate) {
     f32 line_start[4];
     f32 line_end[4];
     f32 floor_pos[4];
@@ -76,8 +77,8 @@ void crate_stack_update(CrateStackMoby *crate) {
     f32 old_pos[4];
     f32 old_rot[4];
     f32 delta[4];
-    CrateStackMoby *next_crate;
-    CrateStackMoby *bottom;
+    struct Moby *next_crate;
+    struct Moby *bottom;
     CrateStackVars *vars;
     u8 *hit_point;
     s32 hit;
@@ -88,19 +89,19 @@ void crate_stack_update(CrateStackMoby *crate) {
     if (crate->state == 0) {
         return;
     }
-    vars = crate->aux;
+    vars = crate->pvar;
     if (vars->last_frame == frame_counter) {
         return;
     }
     next_crate = crate;
     do {
         bottom = next_crate;
-        next_crate = bottom->aux->below;
+        next_crate = ((CrateStackVars *)bottom->pvar)->below;
     } while (next_crate != 0);
     next_crate = bottom;
     do {
         crate = next_crate;
-        vars = crate->aux;
+        vars = crate->pvar;
         hit_point = coll_hit_point_l01;
         next_crate = vars->above;
         if (!(vars->flags & 4)) {
@@ -115,8 +116,8 @@ void crate_stack_update(CrateStackMoby *crate) {
         }
         vars->last_frame = frame_counter;
         if (crate->state != 0) {
-            vec_sub_ab(to_hero, hero_position, crate->pos);
-            vec_rotate_by_matrix(to_hero, to_hero, crate->mat);
+            vec_sub_ab(to_hero, hero_position, &crate->position.x);
+            vec_rotate_by_matrix(to_hero, to_hero, &crate->matrix[0].x);
             if (fabs_asm(to_hero[0]) < 0.55f && fabs_asm(to_hero[1]) < 0.55f && to_hero[2] < 0.0f) {
                 if (-(((struct Hero *)((u8 *)hero_position - 0x80))->capsule_top + ((struct Hero *)((u8 *)hero_position - 0x80))->radius) < to_hero[2]) {
                     if (crate->state == 1 || crate->state == 5) {
@@ -147,23 +148,23 @@ void crate_stack_update(CrateStackMoby *crate) {
                 if (crate != 0) {
                     crate->occlusion = 0x7F80;
                 }
-                *(vu0_q *)old_pos = *(vu0_q *)crate->pos;
-                *(vu0_q *)old_rot = *(vu0_q *)crate->vf0;
-                moby_pin_apply(crate, (void *)vars->platform, pin_pos, vars->pin_rot, crate->pos, crate->vf0);
+                *(vu0_q *)old_pos = *(vu0_q *)&crate->position.x;
+                *(vu0_q *)old_rot = *(vu0_q *)&crate->rotation.x;
+                moby_pin_apply(crate, (void *)vars->platform, pin_pos, vars->pin_rot, &crate->position.x, &crate->rotation.x);
                 if (((CrateStackUpdatePlatform *)moby_moving_collision((void *)vars->platform))->unk_3C & 4) {
                     *(vu0_q *)vars->pin_pos = *(vu0_q *)pin_pos;
                     vars->pin_pos[2] -= vars->pin_height;
                 }
-                vec_sub_ab(delta, crate->pos, old_pos);
+                vec_sub_ab(delta, &crate->position.x, old_pos);
                 delta[3] = vars->velocity[3];
                 *(vu0_q *)vars->velocity = *(vu0_q *)delta;
-                moby_record_motion(vars->carry_pose, vars->velocity, old_rot, crate->vf0);
+                moby_record_motion(vars->carry_pose, vars->velocity, old_rot, &crate->rotation.x);
                 if (vars->follower != 0) {
-                    *(vu0_q *)vars->follower->pos = *(vu0_q *)crate->pos;
+                    *(vu0_q *)vars->follower->pos = *(vu0_q *)&crate->position.x;
                 }
             } else {
                 if (vars->below != 0) {
-                    remaining = vec_distance_xy(crate->pos, vars->below->pos);
+                    remaining = vec_distance_xy(&crate->position.x, vars->below->pos);
                     if (remaining > 0.707f) {
                         hit = 0;
                         vars->below = 0;
@@ -171,14 +172,14 @@ void crate_stack_update(CrateStackMoby *crate) {
                         hit = 0;
                         *(vu0_q *)floor_pos = *(vu0_q *)vars->below->pos;
                         floor_pos[2] += 1.0f;
-                        if (crate->pos[2] + vars->velocity[2] < floor_pos[2]) {
+                        if (crate->position.z + vars->velocity[2] < floor_pos[2]) {
                             hit = 1;
                         }
                     }
                 }
                 if (vars->below == 0) {
-                    *(vu0_q *)line_start = *(vu0_q *)crate->pos;
-                    *(vu0_q *)line_end = *(vu0_q *)crate->pos;
+                    *(vu0_q *)line_start = *(vu0_q *)&crate->position.x;
+                    *(vu0_q *)line_end = *(vu0_q *)&crate->position.x;
                     line_start[2] += vars->fe0 * 0.75f;
                     line_end[2] += vars->velocity[2];
                     hit = coll_line(line_start, line_end, 2, 0, 0);
@@ -191,7 +192,7 @@ void crate_stack_update(CrateStackMoby *crate) {
                                 k1 = 5;
                                 crate->state = k1;
                                 k1 = 0;
-                                crate->bbc = k1;
+                                crate->class_byte = k1;
                             } else if (vars->below != 0) {
                                 if (vars->below->oclass == 0x1F9) {
                                     if (vars->below->state == 1) {
@@ -204,11 +205,11 @@ void crate_stack_update(CrateStackMoby *crate) {
                             }
                         }
                     }
-                    crate->pos[2] = floor_pos[2];
+                    crate->position.z = floor_pos[2];
                     vars->velocity[2] = 0;
                 } else {
                     vars->flags |= 4;
-                    vec_add_ab(crate->pos, crate->pos, vars->velocity);
+                    vec_add_ab(&crate->position.x, &crate->position.x, vars->velocity);
                 }
             }
         }

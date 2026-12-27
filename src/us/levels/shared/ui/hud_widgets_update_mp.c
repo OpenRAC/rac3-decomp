@@ -39,7 +39,7 @@ s32 hud_widgets_update_mp_us(s32 a0) {
         if (a0 != 0 && e->unk_14 != 0) {
             ((void (*)(void *))e->unk_14)(e);
         }
-        e = (struct GuiElementSetCornerColoursElement *)((u8 *)e + 0x90);
+        e = (struct GuiElementSetCornerColoursElement *)(e->unk_90);
     } while ((s32)e < (s32)mp_hud_item_table_us + 0x750);
     return n;
 }

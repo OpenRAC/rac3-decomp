@@ -21,6 +21,7 @@
 #include "structs/weapon.h"
 #include "structs/effects_types.h"
 #include "structs/globals_gameplay.h"
+#include "structs/particle.h"
 
 
 /* localdecomp:start func_L01_0030E630 */
@@ -49,7 +50,7 @@ extern void vec_rotate_axis(void *, void *, void *, f32);
 extern void vec_set_length(void *, void *, f32);
 extern f32 rand_range_signed(f32, f32);
 extern s32 random_next(void);
-extern u8 *particle_spawn_sparkle(void *, s32, f32, f32, u32, s32, s32, void *, f32, s32);
+extern struct Particle *particle_spawn_sparkle(void *, s32, f32, f32, u32, s32, s32, void *, f32, s32);
 
 /* Bursts `count` pairs of blue and gray sparkles at `pos`, thrown mostly toward the camera
    within 60 degrees of it about the up axis. Each pair is randomly one of two sparkle types, and
@@ -58,7 +59,7 @@ void coil_ball_burst(u8 *pos, s32 count, s32 small) {
     vu0_v4 velocity, at, to_camera, up, temp;
     f32 sparkle_size, speed, yaw;
     s32 spin, i;
-    u8 *sparkle;
+    struct Particle *sparkle;
 
     vec_sub_ab(&to_camera, &camera_position, pos);
     if (level_custom_gravity_0030E630 == 0) {
@@ -90,33 +91,33 @@ void coil_ball_burst(u8 *pos, s32 count, s32 small) {
             if ((random_next() & 1) == 0) {
                 vec_scale(&velocity, &velocity, 1.5f);
                 sparkle = particle_spawn_sparkle(&at, 0x32, sparkle_size * 0.1f * 3.5f, sparkle_size, 0x7F800000, 0, spin, &velocity, D_L01_001DC674 * 1.44f, 1);
-                if (sparkle) sparkle[9] = 0x74;
+                if (sparkle) sparkle->draw_range = 0x74;
                 sparkle = particle_spawn_sparkle(&at, 0x32, sparkle_size * 0.07f * 3.5f, sparkle_size * 0.7f, 0x7F7F7F7F, 1, -spin, &velocity, D_L01_001DC674 * 1.44f, 1);
-                if (sparkle) sparkle[9] = 0x74;
+                if (sparkle) sparkle->draw_range = 0x74;
             } else {
                 vec_sub_ba(&temp, &camera_position, &at);
                 vec_set_length(&temp, &temp, speed);
                 vec_add_ab(&velocity, &velocity, &temp);
                 sparkle = particle_spawn_sparkle(&at, 0x21, sparkle_size * 0.1f * 20.5f, sparkle_size, 0x7F800000, 0, spin, &velocity, D_L01_001DC674 * 1.44f, 1);
-                if (sparkle) sparkle[9] = 0x74;
+                if (sparkle) sparkle->draw_range = 0x74;
                 sparkle = particle_spawn_sparkle(&at, 0x21, sparkle_size * 0.07f * 20.5f, sparkle_size * 0.7f, 0x7F7F7F7F, 1, -spin, &velocity, D_L01_001DC674 * 1.44f, 1);
-                if (sparkle) sparkle[9] = 0x74;
+                if (sparkle) sparkle->draw_range = 0x74;
             }
         } else {
             if ((random_next() & 1) == 0) {
                 vec_scale(&velocity, &velocity, 1.5f);
                 sparkle = particle_spawn_sparkle(&at, 0x32, sparkle_size * 0.1f * 3.0f, sparkle_size, 0x7F800000, 0, spin, &velocity, D_L01_001DC674 * 1.44f, 1);
-                if (sparkle) sparkle[9] = 0x74;
+                if (sparkle) sparkle->draw_range = 0x74;
                 sparkle = particle_spawn_sparkle(&at, 0x32, sparkle_size * 0.07f * 3.0f, sparkle_size * 0.7f, 0x7F7F7F7F, 1, -spin, &velocity, D_L01_001DC674 * 1.44f, 1);
-                if (sparkle) sparkle[9] = 0x74;
+                if (sparkle) sparkle->draw_range = 0x74;
             } else {
                 vec_sub_ba(&temp, &camera_position, &at);
                 vec_set_length(&temp, &temp, speed);
                 vec_add_ab(&velocity, &velocity, &temp);
                 sparkle = particle_spawn_sparkle(&at, 0x21, sparkle_size * 0.1f * 2.5f, sparkle_size, 0x7F800000, 0, spin, &velocity, D_L01_001DC674 * 1.44f, 1);
-                if (sparkle) sparkle[9] = 0x74;
+                if (sparkle) sparkle->draw_range = 0x74;
                 sparkle = particle_spawn_sparkle(&at, 0x21, sparkle_size * 0.07f * 2.5f, sparkle_size * 0.7f, 0x7F7F7F7F, 1, -spin, &velocity, D_L01_001DC674 * 1.44f, 1);
-                if (sparkle) sparkle[9] = 0x74;
+                if (sparkle) sparkle->draw_range = 0x74;
             }
         }
     }
@@ -351,7 +352,7 @@ extern s32 level_custom_gravity;
 
 extern struct WeaponRow weapon_table_l01[];
 extern f32 gravity_height_at(void *);
-extern s32 fast_subtract_rotations_cf(void *);
+extern s32 timer_tick_byte(void *);
 extern f32 dist2_xy(void *, void *);
 
 /* Returns 1 when the hero should take this ammo pickup now: at once if it has fallen 2 units
@@ -382,7 +383,7 @@ s32 ammo_pickup_collect_test(struct Moby *moby, s32 bounced) {
         return 0;
     }
     if (pvars->contact != 0 || bounced != 0) {
-        if (fast_subtract_rotations_cf(&pvars->touch_timer) != 0) {
+        if (timer_tick_byte(&pvars->touch_timer) != 0) {
             AmmoPickupHero *h = &hero;
 
             if (h->grab_height < fabs_asm(moby->position.z - h->pos[2])) {
@@ -555,8 +556,8 @@ extern void vec_scale_l01(void *, void *, f32);
 extern void vec_set_length_l01(void *, void *, f32);
 extern void vec3_cross_l01(void *, void *, void *);
 extern void vec_rotate_axis_l01(void *, void *, void *, f32);
-extern void particle_spawn_spark(void *, void *, s32, f32, f32);
-extern u8 *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+extern struct Particle *particle_spawn_spark(void *, void *, s32, f32, f32);
+extern struct Particle *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
 extern s32 timer_tick(void *);
 extern s32 coll_line(void *, void *, s32, void *, s32);
 extern s32 coll_sphere_push(void *, s32, void *, f32);
@@ -570,7 +571,7 @@ extern s32 entity_slot_is_held(s32, s32);
 extern void draw_callback_add(void *, void *);
 extern void moby_remove_l01(void *);
 extern void lobbed_item11_shot_draw(void);
-extern u8 *particle_spawn_packed_frames(void *, void *, void *, s32, s32, u8, u8, u8, f32, s32, s32);
+extern struct Particle *particle_spawn_packed_frames(void *, void *, void *, s32, s32, u8, u8, u8, f32, s32, s32);
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0x1A];
@@ -588,7 +589,7 @@ void lobbed_item11_shot_update(struct Moby *moby)
     u8 *q0;
     s32 *kp;
     u8 *pp;
-    struct LobbedItem11ShotRecord *q2;
+    SmokeData *q2;
     u8 *c0;
     struct CollResult *hit;
     u8 *la;
@@ -598,7 +599,7 @@ void lobbed_item11_shot_update(struct Moby *moby)
     struct LobbedItem11ShotVars *pvars;
     u8 *q;
     struct Moby *hit_moby;
-    struct LobbedItem11ShotSmoke *smoke;
+    struct Particle *smoke;
     s32 i;
     s32 j;
     s32 n;
@@ -698,9 +699,9 @@ void lobbed_item11_shot_update(struct Moby *moby)
                                       (weapon_table_l01_0030F6C0 + lava_gun_weapon_row[0])->damage, &v40);
                     *(vu0_q *)v60 = *(vu0_q *)&v40;
                     ((struct FireballDamage *)v60)->unk_0C = 5627.925f;
-                    ((u8 *)v60)[0x18] = 5;
+                    ((struct FireballDamage *) v60)->unk_18[0] = 5;
                     ((struct FireballDamage *)v60)->unk_20 = 1;
-                    ((u8 *)v60)[0x19] = 1;
+                    ((struct FireballDamage *) v60)->unk_18[1] = 1;
                     ((CoilBallBurstV60 *)v60)->oclass = hit->moby->oclass;
                     damage_queue(hit->moby, v60);
                     weapon_acid_mod(hit->moby, 0xA1, moby->parent);
@@ -807,12 +808,12 @@ void lobbed_item11_shot_update(struct Moby *moby)
             negate_spin = rand_below_l01(2);
             smoke = particle_spawn_smoke(pos, 0.2f, 1.0f, 0.9f, 210000.0f, negate_spin ? -n : n, &zero_vector, 0x7F204080, 1);
             if (smoke != 0) {
-                smoke->unk_0A = 4;
-                smoke->unk_09 = 0x44;
-                q2 = (u8 *)smoke + 0x20;
-                q2->unk_04 = 2;
-                q2->unk_0A = 0x30;
-                q2->unk_0B = smoke->unk_0A;
+                smoke->timer = 4;
+                smoke->draw_range = 0x44;
+                q2 = &smoke->data.smoke;
+                q2->state = 2;
+                q2->alpha = 0x30;
+                q2->fade_frames = smoke->timer;
             }
         }
         for (j = 0; j < 3; j++) {
@@ -820,12 +821,12 @@ void lobbed_item11_shot_update(struct Moby *moby)
             negate_spin = rand_below_l01(2);
             smoke = particle_spawn_smoke(pos, 0.05f, 1.0f, 0.9f, 157500.0f, negate_spin ? -n : n, &zero_vector, 0x7F4080FF, 1);
             if (smoke != 0) {
-                smoke->unk_0A = 2;
-                smoke->unk_09 = 0x44;
-                q2 = (u8 *)smoke + 0x20;
-                q2->unk_04 = 2;
-                q2->unk_0A = 0x40;
-                q2->unk_0B = smoke->unk_0A;
+                smoke->timer = 2;
+                smoke->draw_range = 0x44;
+                q2 = &smoke->data.smoke;
+                q2->state = 2;
+                q2->alpha = 0x40;
+                q2->fade_frames = smoke->timer;
             }
         }
         } while (0);
@@ -834,12 +835,12 @@ void lobbed_item11_shot_update(struct Moby *moby)
             negate_spin = rand_below_l01(2);
             smoke = particle_spawn_smoke(pos, 0.05f, 1.0f, 0.9f, 105000.0f, negate_spin ? -n : n, &zero_vector, 0x7FFFFFFF, 1);
             if (smoke != 0) {
-                smoke->unk_0A = 2;
-                smoke->unk_09 = 0x44;
-                q2 = (u8 *)smoke + 0x20;
-                q2->unk_04 = 2;
-                q2->unk_0A = 0x60;
-                q2->unk_0B = smoke->unk_0A;
+                smoke->timer = 2;
+                smoke->draw_range = 0x44;
+                q2 = &smoke->data.smoke;
+                q2->state = 2;
+                q2->alpha = 0x60;
+                q2->fade_frames = smoke->timer;
             }
         }
     }

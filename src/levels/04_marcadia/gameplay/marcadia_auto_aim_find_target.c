@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_04.h"
 #include "names/levels/frontbin.h"
@@ -103,10 +104,10 @@ u8 *marcadia_auto_aim_find_target(struct Moby *shooter, vu0_v4 *from, f32 *yaw, 
         }
         target = *(vu0_v4 *)&other->position;
         record = moby_damage_record(other);
-        if (record == 0 || ((u8 *)record)[0xE] == 3) {
+        if (record == 0 || ((struct DamageRecord *)record)->life_state == 3) {
             continue;
         }
-        vec_scale(&offset, &other->matrix[2], record->position.x);
+        vec_scale(&offset, &other->matrix[2], ((struct DamageRecord *)record)->aim_height);
         vec_add_ab(&target, &target, &offset);
         if (other == 0 || other->pclass == 0 || other->pclass->kind != 5) {
             continue;
@@ -159,7 +160,7 @@ u8 *marcadia_auto_aim_find_target(struct Moby *shooter, vu0_v4 *from, f32 *yaw, 
         if (auto_aim_cone_degrees * 0.017453292f < angle) {
             record = moby_damage_record(other);
             if (record != 0) {
-                f = (f32)((u8 *)record)[0xA];
+                f = (f32)((struct DamageRecord *)record)->radius;
                 f = f * 0.125f;
                 g = fast_asin(f / distance);
                 if (f < distance) {

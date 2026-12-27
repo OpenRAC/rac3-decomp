@@ -4,6 +4,7 @@
 #include "names/us/levels/shared.h"
 #include "pvars/shared_weapons.h"
 #include "structs/moby.h"
+#include "structs/particle.h"
 
 #include "vu0.h"
 extern f32 rand_range_mp_us(f32, f32);
@@ -24,13 +25,13 @@ extern s32 mp_rand_us(void);
 extern f32 rand_range_signed_mp_us(f32, f32);
 extern s32 rand_int_mp_us(s32, s32);
 extern s32 rand_below_mp_us(s32);
-extern u8 *particle_spawn_fire_smoke_us(void *, void *, u32, s32, s32, s32, s32, s32, f32, s32);
+extern struct Particle *particle_spawn_fire_smoke_us(void *, void *, u32, s32, s32, s32, s32, s32, f32, s32);
 extern u8 particle_texture_table_mp_us[];
 extern u8 *sparkle_textures_mp_us[];
 
 /* localdecomp:start func_L39_005341F0 */
 #include "vu0.h"
-extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 
 typedef struct {
     /* 0x000 */ u8 pad_00[0x184];
@@ -53,8 +54,8 @@ void projectile_ember_trail_us(void *moby, void *damage_info, void *prev_pos) {
     struct ProjectileEmberTrailVars *m;
     u8 *p;
     ProjectileEmberTrailData *g;
-    u8 *r;
-    struct ProjectileSparkTrailRecord *q;
+    struct Particle *r;
+    struct Particle *q;
     f32 len;
     f32 speed;
     s32 n;
@@ -92,11 +93,11 @@ void projectile_ember_trail_us(void *moby, void *damage_info, void *prev_pos) {
         vec_add_ab(&pos, &pos, &step);
         if (r != 0) {
             if (rand_below_mp_us(2)) {
-                r[2] = (g->unk_184)[4];
+                r->texture = (g->unk_184)[4];
             } else {
-                r[2] = (g->unk_184)[5];
+                r->texture = (g->unk_184)[5];
             }
-            r[3] = alpha == 0x40 ? 0x48 : 0x44;
+            r->blend = alpha == 0x40 ? 0x48 : 0x44;
         }
     }
     vec_scale_us(&v, m, -0.033333335f);
@@ -105,8 +106,8 @@ void projectile_ember_trail_us(void *moby, void *damage_info, void *prev_pos) {
     col = rand_below_mp_us(2) ? 0x7F407FFF : 0x7F80DFFF;
     q = particle_spawn_fire_smoke_us(&o->position, &v, col, 0xFF, rand_int_mp_us(10, 0x14), 0, -1, -1, 94500.0f, 0);
     if (q != 0) {
-        q->unk_2C = 0.0016666667070239782f;
-        q->unk_02 = *sparkle_textures_mp_us[0];
+        q->data.fire_puff.velocity.w = 0.0016666667070239782f;
+        q->texture = *sparkle_textures_mp_us[0];
     }
 }
 /* localdecomp:end func_L39_005341F0 */

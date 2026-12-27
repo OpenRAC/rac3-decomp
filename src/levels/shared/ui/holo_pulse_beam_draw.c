@@ -14,6 +14,7 @@
 #include "structs/shared_ui_records.h"
 #include "structs/pad.h"
 #include "structs/ui_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L01_00373438 */
 #include "vu0.h"
@@ -318,11 +319,11 @@ void rift_fire_sparkles(struct Moby *moby) {
     extern f32 rand_range_signed(f32, f32);
     extern s32 rand_below(s32);
     extern s32 rand_int(s32, s32);
-    extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     extern void vec_rotate_axis(void *, void *, void *, f32);
     extern f32 rand_range(f32, f32);
     extern f32 angle_add(f32, f32);
-    extern struct RiftFireSparklesStreak *particle_spawn_fire_streak(void *, void *);
+    extern struct Particle *particle_spawn_fire_streak(void *, void *);
     extern void quaternion_from_axis_angle(void *, void *, f32);
     extern void quat_rotate_vec(void *, void *, void *);
     vu0_v4 pos;
@@ -335,7 +336,7 @@ void rift_fire_sparkles(struct Moby *moby) {
     vu0_v4 streak_velocity;
     f32 spread, size, angle;
     s32 i = 0, j = 0, roll;
-    struct RiftFireSparklesStreak *streak;
+    struct Particle *streak;
     u8 *flame_a, *flame_b;
 
     pos = ((RiftFireSparklesVars *)moby->pvar)->pos;
@@ -377,15 +378,15 @@ void rift_fire_sparkles(struct Moby *moby) {
         vec_scale(&streak_velocity, &spray_dir, rand_range(0.120000005f, 0.36f));
         streak = particle_spawn_fire_streak(&point, &streak_velocity);
         if (streak) {
-            HoloPulseBeamDrawData *p = (u8 *)streak + 0x30;
+            HoloPulseBeamDrawData *p = &streak->data.fire_streak.velocity;
             vec_scale(&streak_velocity, &spray_dir, 0.75f);
-            vec_add_ab(&streak->unk_10, &point, &streak_velocity);
-            streak->work = point;
+            vec_add_ab(&streak->position, &point, &streak_velocity);
+            streak->data.fire_streak.tail = point;
             p->unk_0C = 2.0f;
-            streak->unk_10.w = 0.05f;
-            streak->work.w = 0.5f;
-            streak->unk_04 = 0x507F7F7F;
-            streak->unk_0C = 0x507F7FFF;
+            streak->position.w = 0.05f;
+            streak->data.fire_streak.tail.w = 0.5f;
+            streak->color = 0x507F7F7F;
+            *(u32 *)&streak->size = 0x507F7FFF;
         }
         if (fabs_asm(angle) > 0.00001f) {
             quaternion_from_axis_angle(&spin_quat, hero_fire_dir, angle);

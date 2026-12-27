@@ -34,12 +34,12 @@ void hero_ground_settle_mp(struct MpHero *ratchet) {
                     *(vu0_q *)position = *(vu0_q *)&ratchet->ground_point;
                     return;
                 }
-                vec_spring(position, &ratchet->ground_point, &ratchet->unk_2D4, 0.072000004f, 0.3024f, 0.10000001f);
+                vec_spring(position, &ratchet->ground_point, &ratchet->ground_spring_velocity, 0.072000004f, 0.3024f, 0.10000001f);
             } else {
-                vec_spring(&ratchet->position, &ratchet->ground_point, &ratchet->unk_2D4, 0.072000004f, 0.3024f, 0.10000001f);
+                vec_spring(&ratchet->position, &ratchet->ground_point, &ratchet->ground_spring_velocity, 0.072000004f, 0.3024f, 0.10000001f);
             }
         } else {
-            ratchet->unk_2D4 = 0;
+            ratchet->ground_spring_velocity = 0;
         }
         return;
     }
@@ -50,7 +50,7 @@ void hero_ground_settle_mp(struct MpHero *ratchet) {
             if (ratchet->wall_hit == 0 || vec_distance_xy(&ratchet->wall_contact_point, &ratchet->position) > ratchet->radius * 0.5f) {
                 ratchet->position.z = ratchet->ground_z;
             } else {
-                game_spring(&ratchet->position.z, &ratchet->unk_2D4, ratchet->ground_z, 0.072000004f, 0.24480002f, 0.10000001f);
+                game_spring(&ratchet->position.z, &ratchet->ground_spring_velocity, ratchet->ground_z, 0.072000004f, 0.24480002f, 0.10000001f);
             }
         } else {
             if (ratchet->resolved_velocity.z < 0.0f) {
@@ -59,10 +59,10 @@ void hero_ground_settle_mp(struct MpHero *ratchet) {
                     ratchet->position.z = ground_z;
                 }
             }
-            game_spring(&ratchet->position.z, &ratchet->unk_2D4, ratchet->ground_z, 0.072000004f, 0.24480002f, 0.10000001f);
+            game_spring(&ratchet->position.z, &ratchet->ground_spring_velocity, ratchet->ground_z, 0.072000004f, 0.24480002f, 0.10000001f);
         }
     } else {
-        ratchet->unk_2D4 = 0;
+        ratchet->ground_spring_velocity = 0;
     }
     {
     u8 *type_handle = ratchet->state_type;

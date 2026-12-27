@@ -7,6 +7,7 @@
 #include "structs/shared_vehicles_records.h"
 #include "structs/vector.h"
 #include "structs/vehicles_types.h"
+#include "structs/shared_gameplay_records.h"
 
 
 /* localdecomp:start func_L01_0045BD10 */
@@ -17,11 +18,11 @@ extern void angle_approach(char *a0, char *a1, int a2, float f12, float f13,
 /* Turns the moby's yaw towards yaw at its walker's turn rate and limits. Returns 0 without a
    walker. */
 int walker_turn_towards(int moby, float yaw) {
-    struct WalkerTurnTowardsRecord *walker = moby_get_walker(moby);
+    struct WalkerRecord *walker = moby_get_walker(moby);
     if (walker == 0)
         return 0;
-    angle_approach((char *)moby + 0xF8, (s8 *)walker + 0xB4, 0, yaw, walker->accel,
-                  walker->top, walker->mode);
+    angle_approach((char *)moby + 0xF8, &walker->top, 0, yaw, walker->goal,
+                  walker->slew, walker->accel);
     return 1;
 }
 /* localdecomp:end func_L01_0045BD10 */
@@ -29,7 +30,7 @@ int walker_turn_towards(int moby, float yaw) {
 LINKER_REMNANT("asm/levels", func_L01_0045BD70);
 
 /* localdecomp:start func_L01_0045BD78 */
-extern MobyWalker *moby_get_walker(struct Moby *);
+extern struct WalkerRecord *moby_get_walker(struct Moby *);
 /* Sets the walker's acceleration (also used for braking), top speed, turn acceleration (also
    used for turn braking) and top turn rate. */
 void walker_set_params(struct Moby *moby, f32 acceleration, f32 max_speed, f32 turn_acceleration, f32 max_turn)
@@ -64,23 +65,6 @@ s32 walker_follow_path_by_index(struct Moby *moby, s32 index) {
 
 /* localdecomp:start func_L01_0045BE38 */
 #include "vu0.h"
-typedef struct {
-    /* 0x00 */ s32 n;
-    /* 0x04 */ s32 pad[3];
-    /* 0x10 */ Vec4f p[1];
-} PathT;
-typedef struct {
-    /* 0x00 */ u8 pad[0x34];
-    /* 0x34 */ f32 radius;
-    /* 0x38 */ u32 flags;
-    /* 0x3C */ u8 pad2[0x9C - 0x3C];
-    /* 0x9C */ s32 state_flags;
-    /* 0xA0 */ u8 pad3[0xC4 - 0xA0];
-    /* 0xC4 */ PathT *path;
-    /* 0xC8 */ s16 current;
-    /* 0xCA */ s16 destination;
-    /* 0xCC */ f32 goal_distance;
-} NavT;
 extern f32 vec3_dot(void *, void *);
 extern f32 vec_distance(void *, void *);
 extern f32 vec_distance_xy(void *, void *);
@@ -97,18 +81,18 @@ s32 walker_follow_path(struct Moby *moby, s32 path_address) {
     Vec4f *previous;
     f32 lookahead, end_distance, pass_mark, progress;
     s32 current, destination;
-    NavT *walker = (NavT *)moby_get_walker(moby_bytes);
+    struct WalkerRecord *walker = moby_get_walker(moby_bytes);
     if (walker == 0) {
         return 0;
     }
-    if (points != walker->path || (walker->state_flags & 4) != 0) {
+    if (points != walker->path || (walker->unk_9C & 4) != 0) {
         walker_set_path_0045BE38(moby_bytes, points, -1, 0);
     }
-    current = walker->current;
-    destination = walker->destination;
+    current = walker->path_point;
+    destination = walker->path_end_point;
     if (current == destination) {
         walker_step_facing_point(moby_bytes, &points[current + 1]);
-        if (walker->goal_distance <= walker->radius) {
+        if (walker->goal_distance <= walker->stop_distance) {
             return 1;
         }
     } else {
@@ -127,20 +111,20 @@ s32 walker_follow_path(struct Moby *moby, s32 path_address) {
         }
         if (walker->flags & 0x400) {
             vec_set_length(&segment.x, &segment.x, 1.0f);
-            pass_mark = vec3_dot(&segment, &points[walker->current + 1]) - walker->radius;
-            end_distance = vec_distance(&moby_bytes->position, &points[walker->destination + 1]);
+            pass_mark = vec3_dot(&segment, &points[walker->path_point + 1]) - walker->stop_distance;
+            end_distance = vec_distance(&moby_bytes->position, &points[walker->path_end_point + 1]);
         } else {
             segment.z = 0.0f;
             vec_set_length(&segment.x, &segment.x, 1.0f);
-            previous = &points[walker->current];
-            pass_mark = (segment.x * previous[1].x + segment.y * previous[1].y) - walker->radius;
-            end_distance = vec_distance_xy(&moby_bytes->position, &points[walker->destination + 1]);
+            previous = &points[walker->path_point];
+            pass_mark = (segment.x * previous[1].x + segment.y * previous[1].y) - walker->stop_distance;
+            end_distance = vec_distance_xy(&moby_bytes->position, &points[walker->path_end_point + 1]);
         }
-        lookahead = walker->radius * 10.0f + 1.0f;
+        lookahead = walker->stop_distance * 10.0f + 1.0f;
         if (end_distance < lookahead) {
             lookahead = end_distance;
         }
-        vec_sub_ba(&aim_point, &points[walker->current + 1], &moby_bytes->position);
+        vec_sub_ba(&aim_point, &points[walker->path_point + 1], &moby_bytes->position);
         if ((walker->flags & 0x400) == 0) {
             aim_point.z = 0.0f;
         }
@@ -153,10 +137,10 @@ s32 walker_follow_path(struct Moby *moby, s32 path_address) {
             progress = segment.x * moby_bytes->position.x + segment.y * moby_bytes->position.y;
         }
         if (pass_mark <= progress) {
-            if (walker->current > walker->destination) {
-                walker->current--;
+            if (walker->path_point > walker->path_end_point) {
+                walker->path_point--;
             } else {
-                walker->current++;
+                walker->path_point++;
             }
         }
     }

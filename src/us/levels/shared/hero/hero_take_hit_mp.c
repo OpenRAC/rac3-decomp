@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -6,6 +7,7 @@
 #include "structs/shared_gameplay_records.h"
 #include "structs/shared_camera_records.h"
 #include "structs/hero_types.h"
+#include "structs/moby.h"
 
 extern u8 hero_value_decode_table_us[];
 extern void hero_scale_up_component_mp(void *, void *, void *, f32);
@@ -34,7 +36,7 @@ extern s32 D_001D5A18_sda_00624560;
 extern s32 D_001DA8E0_sda_00624560;
 extern Rec_00626D38 D_L39_00263AC0[];
 extern void hero_clear_attacker_mp(struct MpHero *);
-extern TakeHitAmountView *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern s32 guber_event_find(void *, s32, s32);
 extern void *guber_event_new_us(void *, s32, s32, s32);
 extern void guber_event_write(void *, void *, s32);
@@ -48,7 +50,7 @@ extern void hero_play_sound_mp(void *, s32, s32);
 extern void hero_shape_knockback_mp(void *, void *, s32, f32, f32);
 extern void func_003BF4F8(s32, void *);
 struct Ret_00628428;
-extern struct Ret_00628428 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 
 /* An unused handle reads as 0. */
 static __inline__ u32 DecU_00626D38(u8 *q) {
@@ -196,7 +198,7 @@ s32 hero_take_hit_mp_us(struct MpHero *g, s32 a1) {
     TakeHitMoby *m;
     s32 bit;
     s32 wait;
-    TakeHitDamageRecord *r;
+    struct DamageRecord *r;
     s32 flag;
     s32 open;
     TakeHitMoby *o;
@@ -236,8 +238,8 @@ s32 hero_take_hit_mp_us(struct MpHero *g, s32 a1) {
     if (bit == 0) {
         if (m == 0 || (m->oclass != 0x1099 && (m->oclass != 0x18AB || g->unk_24D0 != 10))) {
             if ((DecU_00626D38(g->state_type) ^ 7) == 0 || Dec16_00626D38(g->unk_311) != 0) {
-                TakeHitAmountView *h = damage_queue_get((void *)g->body_moby, 1, 1);
-                if (h != 0 && g->unk_24D4 < (s32)h->unk_2C) {
+                struct MobyHit *h = damage_queue_get((void *)g->body_moby, 1, 1);
+                if (h != 0 && g->unk_24D4 < (s32)h->damage) {
                     wait = g->unk_24D4;
                 }
                 if (wait == 0) {
@@ -251,13 +253,13 @@ s32 hero_take_hit_mp_us(struct MpHero *g, s32 a1) {
         return 0;
     }
 
-    r = (TakeHitDamageRecord *)moby_damage_record_us((void *)g->body_moby);
-    if (r != 0 && (r->unk_0E == 2 || r->unk_0E == 4)) {
+    r = moby_damage_record_us((void *)g->body_moby);
+    if (r != 0 && (r->life_state == 2 || r->life_state == 4)) {
         if (IsLocal_00626D38(g) &&
             (g->vehicle_mode == 0 ||
              (g->vehicle_mode == 5 && (u8 *)g->vehicle != 0 &&
               ((struct CameraVehicle *)g->vehicle)->unk_2FC == 2))) {
-            if (r->unk_0E == 2) {
+            if (r->life_state == 2) {
                 if (guber_event_find(g, 5, 0) == 0) {
                     void *x = guber_event_new_us(g, 5, 0, 0);
                     if ((u8 *)g->unk_2460 != 0) {
@@ -289,7 +291,7 @@ s32 hero_take_hit_mp_us(struct MpHero *g, s32 a1) {
                 }
             }
         }
-        r->unk_0E = 1;
+        r->life_state = 1;
         return 0;
     }
 
@@ -366,9 +368,9 @@ s32 hero_take_hit_mp_us(struct MpHero *g, s32 a1) {
             ((TakeHitMoby *)g->body_moby)->mode_flags &= 0x7FFF;
         }
         if ((DecU_00626D38(&g->state) ^ 0x8F) == 0 && !(rec->unk_24 & 8)) {
-            TakeHitAmountView *h = damage_queue_get((void *)g->body_moby, 1, 0);
+            struct MobyHit *h = damage_queue_get((void *)g->body_moby, 1, 0);
             if (h != 0) {
-                hero_take_damage_mp_us(g, (s32)h->unk_2C);
+                hero_take_damage_mp_us(g, (s32)h->damage);
                 rumble_start_id(0x12, (s32)g->pad);
             }
             if ((u8)EqF_00626D38(g->health, 0.0f)) {
@@ -385,12 +387,12 @@ s32 hero_take_hit_mp_us(struct MpHero *g, s32 a1) {
             ((TakeHitHeroVtable *)g->vtable)->unk_34(g, 0x8E, 1, 0, 1);
             g->timer_320 = 0xC8;
         } else {
-            TakeHitAmountView *h = damage_queue_get((void *)g->body_moby, 1, 1);
-            if (!((g->unk_24D0 == 2 && (h == 0 || (s32)h->unk_2C < 2)) ||
+            struct MobyHit *h = damage_queue_get((void *)g->body_moby, 1, 1);
+            if (!((g->unk_24D0 == 2 && (h == 0 || (s32)h->damage < 2)) ||
                   (!IsLocal_00626D38(g) && open != 0 && (DecU_00626D38(&g->state) ^ 0x7D) == 0))) {
                 ((TakeHitHeroVtable *)g->vtable)->unk_34(g, 0x16, 1, 0, 1);
             } else {
-                hero_take_damage_mp_us(g, (s32)h->unk_2C);
+                hero_take_damage_mp_us(g, (s32)h->damage);
                 zero = 1;
                 rumble_start_id(0x12, (s32)g->pad);
                 ((TakeHitMoby *)g->body_moby)->hit = 0xFF;

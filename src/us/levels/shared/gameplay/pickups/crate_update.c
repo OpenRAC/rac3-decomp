@@ -35,7 +35,7 @@ extern void moby_sounds_stop(void *, s32);
 extern s32 rand_int_us(s32, s32);
 extern void crate_remove(void *, s32);
 extern s32 sphere_frustum_classify_us(void *, f32);
-extern s32 fast_subtract_rotations_cf(void *);
+extern s32 timer_tick_byte(void *);
 extern void moby_set_state(void *, s32, s32);
 extern s32 GetFirstMobyInGroup(void *, s32, s32, s32);
 extern f32 vec_distance_xy_us(void *, void *);
@@ -168,7 +168,7 @@ void crate_update_us(struct Moby *m) {
         hit.v = *(vu0_q *)&m->position;
         ((CrateUpdateHit *)(&hit))->unk_08 += 0.5f;
         ((CrateUpdateHit *)(&hit))->unk_0C = 1.0f;
-        if (sphere_frustum_classify_us(&hit, (f32)m->draw_dist) != -1 || !fast_subtract_rotations_cf(&p->unk_F9)) break;
+        if (sphere_frustum_classify_us(&hit, (f32)m->draw_dist) != -1 || !timer_tick_byte(&p->unk_F9)) break;
         m->unk_7F = 0;
         if (m->group == 255) {
             moby_set_state(m, 1, -1);
@@ -224,7 +224,7 @@ void crate_update_us(struct Moby *m) {
         --m->class_byte;
         return;
     case 4:
-        if (fast_subtract_rotations_cf(&m->class_byte)) {
+        if (timer_tick_byte(&m->class_byte)) {
             m->state = 1;
             m->mode_flags &= 0xFFFE;
         }

@@ -6,6 +6,7 @@
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
+#include "structs/moby.h"
 extern vu0_v4 D_L01_001E2A40_00399F98;
 extern struct WeaponRow weapon_table_l01_us[];
 #include "vu0.h"
@@ -27,21 +28,21 @@ extern f32 acid_cloud_radius_us;
    returns it or 0. The weapon's upgrade level sets the number of arcs, points per arc, color and
    radius. */
 AcidCloud *nitro_acid_cloud_spawn_us(vu0_q *pos, s32 blast, s32 arg2) {
-    extern AcidCloud *moby_spawn_us(s32, s32);
+    extern struct Moby *moby_spawn_us(s32, s32);
     extern void vec_set_length_us(void *, void *, f32);
     extern void gravity_direction_us(void *, void *, s32);
     extern void vec3_cross_us(void *, void *, void *);
     extern s32 rand_int_us(s32, s32);
     vu0_v4 v, q;
-    AcidCloud *obj = moby_spawn_us(6296, 128);
+    struct Moby *obj = moby_spawn_us(6296, 128);
     struct NitroAcidCloudRecord *vars;
     s32 kind;
     u8 *entry;
     f32 zero;
     if (obj) {
-        vars = obj->vars;
-        obj->alpha = 255;
-        obj->flags = 255;
+        vars = obj->pvar;
+        obj->update_dist = 255;
+        obj->draw_dist = 255;
         obj->state = 0;
         vars->owner = blast;
         vars->unk_08 = arg2;
@@ -50,14 +51,14 @@ AcidCloud *nitro_acid_cloud_spawn_us(vu0_q *pos, s32 blast, s32 arg2) {
         vec_sub_ab(&v, &D_L01_001E2A40_00399F98, &obj->position);
         vec_set_length_us(&v, &v, 1.0f);
         gravity_direction_us(&obj->position, &q, 1);
-        obj->c0 = v;
-        vec3_cross_us(&obj->d0, &obj->c0, &q);
-        vec_set_length_us((&obj->d0), (&obj->d0), 1.0f);
-        vec3_cross_us(&obj->e0, &obj->d0, &obj->c0);
+        obj->matrix[0] = v;
+        vec3_cross_us(&obj->matrix[1], &obj->matrix[0], &q);
+        vec_set_length_us((&obj->matrix[1]), (&obj->matrix[1]), 1.0f);
+        vec3_cross_us(&obj->matrix[2], &obj->matrix[1], &obj->matrix[0]);
         zero = 0.0f;
-        obj->e0.w = zero;
-        obj->d0.w = zero;
-        obj->c0.w = zero;
+        obj->matrix[2].w = zero;
+        obj->matrix[1].w = zero;
+        obj->matrix[0].w = zero;
         vars->unk_00 = 30;
         acid_cloud_flash_alpha_us = 96;
         acid_cloud_flash_size_us = 0.005f;

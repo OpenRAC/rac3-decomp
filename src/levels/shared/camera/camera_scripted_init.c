@@ -65,10 +65,6 @@ typedef struct {
     s32 sound_index;
     s32 unk_04;
 } H_003ED620;
-typedef struct {
-    u8 pad[8];
-    H_003ED620 *pvars;
-} Obj_003ED620;
 extern vu0_q camera_position[];
 extern Snd80 sound_slots_base[];
 
@@ -171,7 +167,7 @@ void camera_scripted_move(struct CameraScriptedRecord *camera) {
     u8 *record = ((CameraScriptedInitCameraInstanceTableView *)(camera_instance_table_003EBA68 + camera->unk_84 * 32))->unk_1C;
     struct CameraScriptedSwingSpring *swing_spring = &vars->unk_1E[18];
     struct CameraScriptedPoint *goal = &vars->position.x;
-    s32 *timer = (s32 *)((u8 *)vars + 0xE0);
+    s32 *timer = (s32 *)(vars->unk_E0);
     u8 kind = camera->mode;
 
     if (kind == 1 || kind == 4) {
@@ -198,7 +194,7 @@ void camera_scripted_move(struct CameraScriptedRecord *camera) {
             n = timer[1];
             t = (f32)(timer[1] - timer[0]) / n;
             hero_data = camera_hero_copies + camera->player * 0x460;
-            position_to_spherical((u8 *)vars + 0xE8, goal, hero_data + 0x40);
+            position_to_spherical(vars->unk_E8, goal, hero_data + 0x40);
             goal_turn = angle_sub_003EBA68(orbit->unk_08, orbit->spherical);
             hero_turn = angle_sub_003EBA68(goal->angle, *(f32 *)(camera_hero_copies + camera->player * 0x460 - 0x138));
             /* When the two turns go opposite ways by more than 20 degrees, probably to avoid
@@ -430,7 +426,7 @@ void camera_swing_follow(struct CameraSwingRecord *camera)
     vars = camera->unk_70;
     player_camera = (struct CameraFixedInsidePlayerCamera *)(camera_transform_003EC1A0 + camera->player * 0x460);
     swing = vars + 0x40;
-    hero_data = (u8 *)player_camera + 0x150;
+    hero_data = player_camera->unk_150;
     follow = (f32 *)(vars + 0xA0);
     yaw = (f32 *)(vars + 0xB8);
     t0 = hero_data->anchor;
@@ -613,7 +609,7 @@ void camera_swing_update(struct CameraSwingRecord *camera) {
     CameraScriptedInitSwingState *swing_state;
     s32 ratchet_state;
     player_camera = (struct CameraFixedInsidePlayerCamera *)(camera_transform_003EC8A0 + camera->player * 1120);
-    hero_data = (u8 *)player_camera + 336;
+    hero_data = player_camera->unk_150;
     swing_state = (u8 *)camera->unk_70 + 184;
     ratchet_state = hero_data->ratchet_state;
     if (ratchet_state == 43 || (u32)(ratchet_state - 35) < 3) {
@@ -1314,7 +1310,7 @@ typedef struct {
  */
 s32 camera_fixed_inside(struct Moby *camera) {
     struct CameraFixedInsidePlayerCamera *player_camera = (struct CameraFixedInsidePlayerCamera *)&camera_transform[*(s32 *)&camera->prev_state];
-    struct CameraFixedInsideHeroData *hero_data = (u8 *)player_camera + 0x150;
+    struct CameraFixedInsideHeroData *hero_data = player_camera->unk_150;
     struct CameraUpdate *follow_camera = player_camera->follow_camera;
     u8 *follow_vars = follow_camera->follow_block;
     CameraScriptedInitMove *move = follow_vars + 0x180;
@@ -1401,7 +1397,7 @@ void camera_fixed_track(struct Moby *camera)
 {
     struct CameraFixedInsidePlayerCamera *player_camera = (struct CameraFixedInsidePlayerCamera *)((s32)camera_transform_003EDFF0 + *(s32 *)&camera->prev_state * 0x460);
     CameraFixedRecord *record = (CameraFixedRecord *)camera_instance_table_003EDFF0[*(s16 *)&camera->bsphere_class.y].params;
-    struct ClassL01_003edff0HeroData *hero_data = (u8 *)player_camera + 0x150;
+    struct ClassL01_003edff0HeroData *hero_data = player_camera->unk_150;
     s32 frames_held;
     vu0_v4 v0;
     vu0_v4 to_point;
@@ -2130,8 +2126,8 @@ extern s32 underwater_loop_sound_on[];
 
 /* Keeps a looping sound at the listener's position while the flag at `underwater_loop_sound_on` is set, and
    stops it when the flag clears. */
-void listener_loop_update(Obj_003ED620 *self) {
-    H_003ED620 *pvars = self->pvars;
+void listener_loop_update(struct Moby *self) {
+    H_003ED620 *pvars = *(H_003ED620 **)&self->bsphere.z;
     struct SoundSlot *slot;
     s32 playing;
 

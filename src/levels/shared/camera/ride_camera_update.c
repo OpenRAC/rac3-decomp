@@ -24,6 +24,8 @@
 #include "structs/camera_types.h"
 #include "structs/cuboid.h"
 #include "structs/vehicles_types.h"
+#include "structs/particle.h"
+#include "structs/enemy.h"
 
 typedef struct {
     u8 unk_00[0x3C4];
@@ -700,9 +702,9 @@ void ride_held_moby_place(s32 unused, struct RideHeldMobyPlaceVars *vars) {
     ((ShipSetPoseTyhrranosisData *)D_0016C580[0])->unk_F0 = *(vu0_q *)&cuboid->angles;
     mat3_from_euler_vu0((u8 *)D_0016C580[0] + 0xC0, (u8 *)D_0016C580[0] + 0xF0);
     if (vars->unk_60) {
-        fill_words((s32)((u8 *)vars + 0x70), 0, 0x40);
-        joint_layer_hook((void *)D_0016C580[0], 0, (s32)((u8 *)vars + 0x70));
-        quat_from_axis_rotation((u8 *)vars + 0x80, 1, -1.3962634f);
+        fill_words((s32)(vars->unk_70), 0, 0x40);
+        joint_layer_hook((void *)D_0016C580[0], 0, (s32)(vars->unk_70));
+        quat_from_axis_rotation(&vars->unk_80, 1, -1.3962634f);
     }
     D_L01_001D9920 = ((struct ShipSetPoseTyhrranosisRecord *)D_0016C580[0])->unk_10.z;
     front_moby_wobble_init((void *)D_0016C580[0], D_L01_0023ACC0, 0, 0,
@@ -720,7 +722,7 @@ extern void moby_remove_joint_layer(s32, void *);
  */
 void ride_held_moby_layer_remove(s32 unused, struct RideHeldMobyPlaceVars *vars) {
     if (vars->unk_60) {
-        moby_remove_joint_layer(D_0016C580[0], (u8 *)vars + 112);
+        moby_remove_joint_layer(D_0016C580[0], vars->unk_70);
     }
 }
 /* localdecomp:end func_L01_003D2278 */
@@ -975,7 +977,7 @@ typedef struct {
 
 __asm__(".extern D_L01_001E0058, 4");
 __asm__(".extern D_L01_001E001C_003D2B50, 4");
-static inline s32 state_003D2B50(u8 *m) { return m[0x20]; }
+static inline s32 state_003D2B50(struct Moby *m) { return m->state; }
 /*
  * Counts the group members still alive. When there are more than the number, at progress set by
  * the keys it either fires a shot at the first eligible member or, once late, deals a member's
@@ -1139,25 +1141,6 @@ typedef struct {
     s32 life_timer;
 } QwackDuckVars;
 typedef struct {
-    u8 unk_00[0x10];
-    vu0_v4 pos;
-    u8 state;
-    u8 unk_21[0x21];
-    u8 unk_42;
-    u8 unk_43[5];
-    f32 anim_speed;
-    u8 unk_4C[0x14];
-    u8 unk_60;
-    u8 unk_61[7];
-    QwackDuckVars *vars;
-    u8 unk_6C[0x10];
-    s16 unk_7C;
-    u8 unk_7E[0x42];
-    vu0_v4 unk_C0;
-    u8 unk_D0[0x20];
-    vu0_v4 unk_F0;
-} QwackDuckMoby;
-typedef struct {
     u8 unk_00[1];
     u8 gun_level;
     u8 pad_02[0x44];
@@ -1202,9 +1185,9 @@ extern f32 raycast_down_height_front(void *, s32, s32, f32);
 /* Updates a duck: rides moving platforms and reacts to hits, then by state waddles, idles, turns
    away from the hero, lays eggs (gun level 1 to 3) and checks the ground, ending in a puff of
    feathers when its timer runs out, the hero hurts it or it touches bad ground. */
-void qwack_duck_update(QwackDuckMoby *duck)
+void qwack_duck_update(struct Moby *duck)
 {
-    QwackDuckVars *vars = duck->vars;
+    QwackDuckVars *vars = duck->pvar;
     vu0_v4 a, b;
     f32 angle_to_hero, roll;
     s32 hit;
@@ -1212,11 +1195,11 @@ void qwack_duck_update(QwackDuckMoby *duck)
     if (duck->state != 0 && carry_platform != 0) {
         f32 mtx[16];
         {
-        mat4_from_mat3(mtx, &duck->unk_C0);
+        mat4_from_mat3(mtx, &duck->matrix[0]);
         matrix_to_angles(mtx, &a);
-        moby_carry_pose(duck, (s32)carry_platform, &duck->pos, &a, &duck->pos, &b);
-        mat3_from_euler_vu0(&duck->unk_C0, &b);
-        duck->unk_F0 = b;
+        moby_carry_pose(duck, (s32)carry_platform, &duck->position, &a, &duck->position, &b);
+        mat3_from_euler_vu0(&duck->matrix[0], &b);
+        duck->rotation = b;
         }
     }
     hit = damage_queue_get(duck, 0x8010000, 0);
@@ -1224,9 +1207,9 @@ void qwack_duck_update(QwackDuckMoby *duck)
         qwack_duck_end(duck);
     }
     if (((R_003D3100 *)((u8 *)weapon_table_l01 + item_weapon_rows[0x8F] * 0xF0))->gun_level >= 2) {
-        duck->unk_7C = 3;
+        duck->bangles = 3;
     }
-    angle_to_hero = fast_atan2(duck->pos.x - hero.pos.x, duck->pos.y - hero.pos.y);
+    angle_to_hero = fast_atan2(duck->position.x - hero.pos.x, duck->position.y - hero.pos.y);
     if (hero.gravity_boots_on == 0 && level_custom_gravity == 0) {
         blob_shadow_add(duck, 0.4f);
     }
@@ -1235,13 +1218,13 @@ void qwack_duck_update(QwackDuckMoby *duck)
         moby_set_state((u8 *)duck, 1, -1);
         break;
     case 1:
-        if (duck->unk_60 & 2) {
+        if (duck->anim_flags & 2) {
             roll = rand_range(0.0f, 100.0f);
             if (0.0f <= roll && roll < 20.0f) moby_anim_blend(duck, 0, 0, 8);
             if (20.0f <= roll && roll < 40.0f) moby_anim_blend(duck, 1, 0, 8);
             if (40.0f <= roll && roll < 100.0f) moby_anim_blend(duck, 2, 0, 8);
         }
-        if (anim_frame_reached(duck, 15.0f) && duck->unk_42 == 2) {
+        if (anim_frame_reached(duck, 15.0f) && duck->prev_seq == 2) {
             u8 gun_level = ((R_003D3100 *)((u8 *)weapon_table_l01 + item_weapon_rows[0x8F] * 0xF0))->gun_level;
             if (gun_level != 0) {
                 if (gun_level < 4) {
@@ -1250,10 +1233,10 @@ void qwack_duck_update(QwackDuckMoby *duck)
                 }
             }
         }
-        if (duck->unk_42 == 2) {
-            moby_yaw_turn_towards(duck, angle_add(duck->unk_F0.z, 3.1415927f), 0.0004886922f, vars->unk_168, 0.0006283186f, 0.03141593f);
+        if (duck->prev_seq == 2) {
+            moby_yaw_turn_towards(duck, angle_add(duck->rotation.z, 3.1415927f), 0.0004886922f, vars->unk_168, 0.0006283186f, 0.03141593f);
         }
-        if (vec_distance_xy(&duck->pos, hero_position) < 2.0f && gravity_cylinder_mode == 0 && level_custom_gravity == 0) {
+        if (vec_distance_xy(&duck->position, hero_position) < 2.0f && gravity_cylinder_mode == 0 && level_custom_gravity == 0) {
             moby_set_state((u8 *)duck, 2, -1);
             moby_anim_blend(duck, 3, 0, 8);
             duck->anim_speed = 0.75f;
@@ -1272,7 +1255,7 @@ void qwack_duck_update(QwackDuckMoby *duck)
         }
         break;
     case 6:
-        if (duck->unk_60 & 2) {
+        if (duck->anim_flags & 2) {
             moby_anim_blend(duck, 4, 0, 8);
         }
         if (timer_tick(&vars->idle_timer)) {
@@ -1282,11 +1265,11 @@ void qwack_duck_update(QwackDuckMoby *duck)
         }
         break;
     case 5:
-        if (duck->unk_60 & 2) {
+        if (duck->anim_flags & 2) {
             moby_anim_blend(duck, 3, 0, 8);
             duck->anim_speed = 0.75f;
         }
-        if (vec_distance_xy(&duck->pos, hero_position) < 2.0f) {
+        if (vec_distance_xy(&duck->position, hero_position) < 2.0f) {
             moby_set_state((u8 *)duck, 2, -1);
             duck->anim_speed = 0.1f;
             moby_anim_blend(duck, 3, 0, 8);
@@ -1297,27 +1280,27 @@ void qwack_duck_update(QwackDuckMoby *duck)
         }
         {
             vu0_v4 c;
-            moby_yaw_turn_towards(duck, angle_add(duck->unk_F0.z, rand_range(-45.0f, 45.0f) * 0.017453292f), 0.00020943953f, vars->unk_168, 0.0006283186f, 0.015707964f);
-            vec_set_length_003D3100(&b, &duck->unk_C0, 10.0f);
-            vec_add_ba(&a, &duck->pos, &b);
-            c = duck->pos;
-            walker_step(duck, &a, duck->unk_F0.z);
+            moby_yaw_turn_towards(duck, angle_add(duck->rotation.z, rand_range(-45.0f, 45.0f) * 0.017453292f), 0.00020943953f, vars->unk_168, 0.0006283186f, 0.015707964f);
+            vec_set_length_003D3100(&b, &duck->matrix[0], 10.0f);
+            vec_add_ba(&a, &duck->position, &b);
+            c = duck->position;
+            walker_step(duck, &a, duck->rotation.z);
             if (vars->unk_B0 >= 10) {
-                moby_yaw_turn_towards(duck, angle_add(duck->unk_F0.z, 3.1415927f), 0.00055850536f, vars->unk_168, 0.0006283186f, 0.015707964f);
+                moby_yaw_turn_towards(duck, angle_add(duck->rotation.z, 3.1415927f), 0.00055850536f, vars->unk_168, 0.0006283186f, 0.015707964f);
             }
         }
         break;
     case 2:
-        if (vec_distance_xy(&duck->pos, hero_position) < 2.0f) {
+        if (vec_distance_xy(&duck->position, hero_position) < 2.0f) {
             vu0_v4 c;
-            moby_yaw_turn_towards(duck, angle_add(duck->unk_F0.z, rand_range(-30.0f, 30.0f) * 0.017453292f), 0.00020943953f, vars->unk_168, 0.0006283186f, 0.015707964f);
-            vec_set_length_003D3100(&b, &duck->unk_C0, 10.0f);
-            vec_add_ba(&a, &duck->pos, &b);
-            c = duck->pos;
-            walker_step(duck, &a, duck->unk_F0.z);
+            moby_yaw_turn_towards(duck, angle_add(duck->rotation.z, rand_range(-30.0f, 30.0f) * 0.017453292f), 0.00020943953f, vars->unk_168, 0.0006283186f, 0.015707964f);
+            vec_set_length_003D3100(&b, &duck->matrix[0], 10.0f);
+            vec_add_ba(&a, &duck->position, &b);
+            c = duck->position;
+            walker_step(duck, &a, duck->rotation.z);
             if (vars->unk_B0 >= 10) {
-                moby_yaw_turn_towards(duck, angle_add(duck->unk_F0.z, 3.1415927f), 8.377581e-05f, vars->unk_168, 0.0006283186f, 0.015707964f);
-            } else if (angle_between(angle_to_hero, duck->unk_F0.z) > 0.5235988f) {
+                moby_yaw_turn_towards(duck, angle_add(duck->rotation.z, 3.1415927f), 8.377581e-05f, vars->unk_168, 0.0006283186f, 0.015707964f);
+            } else if (angle_between(angle_to_hero, duck->rotation.z) > 0.5235988f) {
                 moby_yaw_turn_towards(duck, angle_to_hero, 0.00055850536f, vars->unk_168, 0.0006283186f, 0.015707964f);
             }
         } else {
@@ -1326,7 +1309,7 @@ void qwack_duck_update(QwackDuckMoby *duck)
         }
         break;
     case 9:
-        raycast_to_gravity_center_front(&duck->pos, &duck->pos, 0, 0, 0.5f);
+        raycast_to_gravity_center_front(&duck->position, &duck->position, 0, 0, 0.5f);
         {
             s32 material = collision_hit_material();
             if (material > 0 && material != 10 && material != 7 && gravity_cylinder_mode == 0) {
@@ -1341,11 +1324,11 @@ void qwack_duck_update(QwackDuckMoby *duck)
             vu0_v4 d, e, f;
             moby_gravity_up(duck, &d, 0);
             vec_set_length_003D3100(&d, &d, 4.0f);
-            vec_add_ba(&e, &duck->pos, &d);
+            vec_add_ba(&e, &duck->position, &d);
             vec_set_length_003D3100(&d, &d, -1.0f);
-            vec_add_ba(&f, &duck->pos, &d);
+            vec_add_ba(&f, &duck->position, &d);
             if (coll_line(&f, &e, 0, duck, 0) && (void *)coll_result.moby != hero.body_moby) {
-                duck->pos = coll_result.pos;
+                duck->position = coll_result.pos;
             }
         }
         {
@@ -1360,13 +1343,13 @@ void qwack_duck_update(QwackDuckMoby *duck)
         } else {
             moby_set_state((u8 *)duck, 0, -1);
         }
-        if (duck->unk_60 & 2) {
+        if (duck->anim_flags & 2) {
             roll = rand_range(0.0f, 100.0f);
             if (0.0f <= roll && roll < 20.0f) moby_anim_blend(duck, 0, 0, 8);
             if (20.0f <= roll && roll < 40.0f) moby_anim_blend(duck, 1, 0, 8);
             if (40.0f <= roll && roll < 100.0f) moby_anim_blend(duck, 2, 0, 8);
         }
-        if (anim_frame_reached(duck, 15.0f) && duck->unk_42 == 2) {
+        if (anim_frame_reached(duck, 15.0f) && duck->prev_seq == 2) {
             u8 gun_level = ((R_003D3100 *)((u8 *)weapon_table_l01 + item_weapon_rows[0x8F] * 0xF0))->gun_level;
             if (gun_level != 0) {
                 if (gun_level < 4) {
@@ -1382,13 +1365,13 @@ void qwack_duck_update(QwackDuckMoby *duck)
         break;
     case 7:
     case 8:
-        if (duck->unk_60 & 2) {
+        if (duck->anim_flags & 2) {
             roll = rand_range(0.0f, 100.0f);
             if (0.0f <= roll && roll < 20.0f) moby_anim_blend(duck, 0, 0, 8);
             if (20.0f <= roll && roll < 40.0f) moby_anim_blend(duck, 1, 0, 8);
             if (40.0f <= roll && roll < 100.0f) moby_anim_blend(duck, 2, 0, 8);
         }
-        if (anim_frame_reached(duck, 15.0f) && duck->unk_42 == 2) {
+        if (anim_frame_reached(duck, 15.0f) && duck->prev_seq == 2) {
             u8 gun_level = ((R_003D3100 *)((u8 *)weapon_table_l01 + item_weapon_rows[0x8F] * 0xF0))->gun_level;
             if (gun_level != 0) {
                 if (gun_level < 4) {
@@ -1406,9 +1389,9 @@ void qwack_duck_update(QwackDuckMoby *duck)
     if (gravity_cylinder_mode == 0 && level_custom_gravity == 0) {
         vu0_v4 t;
         s32 material;
-        t = duck->pos;
+        t = duck->position;
         t.z += 0.5f;
-        duck->pos.z = raycast_down_height_front(&t, 0, 0, 0.5f);
+        duck->position.z = raycast_down_height_front(&t, 0, 0, 0.5f);
         material = collision_hit_material();
         if (material > 0 && material != 10 && material != 7 && material != 2 && gravity_cylinder_mode == 0) {
             qwack_duck_end(duck);
@@ -1477,7 +1460,7 @@ extern s32 qwack_duck_skill_count;
 /* Turns an enemy into a duck: spawns class 0x1BC3 at its place, sets up the duck's walker and
    timers, registers it in the duck list, gives the kill credit and removes the enemy. Returns
    the duck, or 0 when no moby is free. */
-u8 *qwack_duck_spawn(struct QwackDuckEnemy *enemy) {
+u8 *qwack_duck_spawn(struct Moby *enemy) {
     extern struct Moby *moby_spawn(s32,s32);
     extern f32 rand_range(f32,f32);
     extern s32 rand_int(s32,s32);
@@ -1489,7 +1472,7 @@ u8 *qwack_duck_spawn(struct QwackDuckEnemy *enemy) {
     extern void vec3_cross(void *,void *,void *);
     extern void walker_set_params(void *,f32,f32,f32,f32);
     extern void duck_list_add(s32 *);
-    extern u8 *moby_damage_record(void *);
+    extern struct DamageRecord *moby_damage_record(void *);
     extern void skill_point_award(s32);
     extern void moby_killed(void *,s32,s32);
     extern void moby_remove(struct Moby *);
@@ -1507,22 +1490,22 @@ u8 *qwack_duck_spawn(struct QwackDuckEnemy *enemy) {
         duck->anim_speed=rand_range(0.85f,1.15f);
         duck->scale=((struct QwackDuckSpawnRecord *)duck->pclass)->unk_24*0.9f;
         duck->mode_flags|=0x20;
-        *(vu0_q *)&duck->position=*(vu0_q *)&enemy->rotation;
+        *(vu0_q *)&duck->position=*(vu0_q *)&enemy->position;
         if(gravity_cylinder_mode_003D3EE0 || level_custom_gravity_003D3EE0) {
-            mat4_from_mat3(work.matrix,enemy->unk_C0);
+            mat4_from_mat3(work.matrix,&enemy->matrix[0]);
             matrix_to_angles(work.matrix,(u8 *)duck+0xF0);
         } else if(collision_hit_material()==2 || hero.gravity_boots_on) {
             u8 *rot=(u8 *)duck+0xF0;
-            work.row[0]=enemy->unk_E0;
+            work.row[0]=enemy->matrix[2];
             vec_set_length(&work.row[0],&work.row[0],-1.0f);
-            vec_sub_ba(&work.row[1],&camera_position,&enemy->rotation);
+            vec_sub_ba(&work.row[1],&camera_position,&enemy->position);
             vec_set_length(&work.row[1],&work.row[1],1.0f);
             vec3_cross(&work.row[1],&work.row[1],&work.row[0]);
             vec3_cross(&work.row[2],&work.row[1],&work.row[0]);
             duck->matrix[0]=work.row[2];
             duck->matrix[1]=work.row[1];
             duck->matrix[2]=work.row[0];
-            duck->rotation=enemy->rotation;
+            duck->rotation=enemy->position;
             mat4_from_mat3(matrix2,(u8 *)duck+0xC0);
             matrix_to_angles(matrix2,rot);
         } else {
@@ -1561,7 +1544,7 @@ u8 *qwack_duck_spawn(struct QwackDuckEnemy *enemy) {
         vars->unk_170=-1;
         enemy_record=moby_damage_record(enemy);
         if(enemy_record)enemy_record[0x17]=143;
-        if(level_current==5 && enemy->unk_AA==0x19DB) {
+        if(level_current==5 && enemy->oclass==0x19DB) {
             s32 n=qwack_duck_skill_count_003D3EE0+1;
             qwack_duck_skill_count=n;
             if(n>=15)skill_point_award(7);
@@ -1718,10 +1701,10 @@ void level_up_sparkle_update(struct Moby *moby) {
     extern u8 zero_vector_003D4828;
     extern s32 rand_below(s32);
     extern f32 rand_range_signed(f32, f32);
-    extern u8 *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+    extern struct Particle *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
     extern void rand_direction(void *, f32, f32);
     extern void vec_set_length_003D4828(vu0_v4 *, vu0_v4 *, f32);
-    extern u8 *particle_spawn_ray(void *, void *, s32, f32);
+    extern struct Particle *particle_spawn_ray(void *, void *, s32, f32);
     extern f32 vec_distance_xy(void *, void *);
     extern s32 weapon_max_level(s32);
     extern void weapon_upgrade_start(s32, s32);
@@ -1730,7 +1713,7 @@ void level_up_sparkle_update(struct Moby *moby) {
     extern void weapon_upgrade_fx_spawn(void);
     extern void moby_remove(struct Moby *);
     vu0_v4 position, jitter, origin, delta;
-    u8 *particle;
+    struct Particle *particle;
     s32 item, max_level;
     R_003D3100 *rows;
     f32 duration = 105000.0f;
@@ -1741,7 +1724,7 @@ void level_up_sparkle_update(struct Moby *moby) {
     if (rand_below(2)) {
         particle = particle_spawn_ember(&position, &zero_vector_003D4828, 12, 6, 0x409020,
             (s32)rand_range_signed(1.0f,-1.0f),420000.0f,500.0f,1.0f,0.0f,0.0f);
-        if (particle) particle[2] = hydra_glow_textures[1];
+        if (particle) particle->texture = hydra_glow_textures[1];
     }
     jitter.x = position.x + rand_range_signed(0.0f,0.04f);
     jitter.y = position.y + rand_range_signed(0.0f,0.04f);
@@ -1749,8 +1732,8 @@ void level_up_sparkle_update(struct Moby *moby) {
     particle = particle_spawn_ember(&jitter,&zero_vector_003D4828,12,127,0x408020,
         (s32)rand_range_signed(1.0f,-1.0f),duration*2.4f,500.0f,1.0f,0.0f,0.0f);
     if (particle) {
-        particle[3] = rand_below(2) ? 72 : 68;
-        particle[2] = hydra_glow_textures[0];
+        particle->blend = rand_below(2) ? 72 : 68;
+        particle->texture = hydra_glow_textures[0];
     }
     rand_direction(&origin,0.025f,0.15f);
     vec_add_ab(&origin,&origin,&position);
@@ -2201,7 +2184,7 @@ typedef struct {
 } FlutterPiece;
 /* Initializes piece `index`: a random launch velocity and start position (by kind: a sideways
    burst, or scattered within `radius`), and its random swing rate, fall speed and swing size. */
-void flutter_piece_init(FlutterPiecesMoby *moby, s32 index, void *position, void *matrix,
+void flutter_piece_init(struct Moby *moby, s32 index, void *position, void *matrix,
                        f32 launch_speed, f32 radius, f32 swing_rate, f32 swing_size, f32 fall_speed) {
     extern f32 rand_range(f32, f32);
     extern s32 rand_below(s32);
@@ -2209,7 +2192,7 @@ void flutter_piece_init(FlutterPiecesMoby *moby, s32 index, void *position, void
     extern void vec_rotate_by_matrix(void *, void *, void *);
     extern void vec_set_length(vu0_v4 *, vu0_v4 *, f32);
     vu0_v4 velocity, point;
-    V_3D41E8 *vars = moby->unk_68;
+    V_3D41E8 *vars = moby->pvar;
     FlutterPiece *record;
     f32 f;
     switch (vars->kind) {
@@ -2250,21 +2233,21 @@ void flutter_piece_init(FlutterPiecesMoby *moby, s32 index, void *position, void
 /* localdecomp:end func_L01_003D59C0 */
 
 /* localdecomp:start func_L01_003D5C98 */
-extern void flutter_piece_init(FlutterPiecesMoby *, s32, void *, void *, f32, f32, f32, f32, f32);
+extern void flutter_piece_init(struct Moby *, s32, void *, void *, f32, f32, f32, f32, f32);
 
 /* Spawns up to 10 fluttering pieces at `pos`, oriented by the source moby. Kind 0 shows the
    moby's own model; other kinds are drawn as quads with one of two textures. Returns the new
    moby, or 0. */
-FlutterPiecesMoby *flutter_pieces_spawn(FlutterPiecesMoby *source, vu0_q *pos, s32 count, s32 kind, s32 texture_a, s32 texture_b, u8 hero_pushes,
+FlutterPiecesMoby *flutter_pieces_spawn(struct Moby *source, vu0_q *pos, s32 count, s32 kind, s32 texture_a, s32 texture_b, u8 hero_pushes,
                         f32 swing_rate, f32 swing_size, f32 fall_speed, f32 launch_speed, f32 radius) {
-    FlutterPiecesMoby *moby = ((FlutterPiecesMoby * (*)(s32, s32))moby_spawn)(7181, 1008);
+    struct Moby *moby = ((FlutterPiecesMoby * (*)(s32, s32))moby_spawn)(7181, 1008);
     if (moby) {
         V_3D41E8 *vars;
         s32 i;
-        vars = moby->unk_68;
-        moby->unk_30 = source->unk_30;
-        moby->unk_32 = source->unk_30;
-        moby->unk_10 = *pos;
+        vars = moby->pvar;
+        moby->update_dist = source->update_dist;
+        moby->draw_dist = source->update_dist;
+        *(vu0_q *)&moby->position = *pos;
         ((void (*)(FlutterPiecesMoby *, s32, s32))moby_set_state)(moby, 0, -1);
         vars->hero_pushes = hero_pushes;
         vars->kind = kind;
@@ -2274,16 +2257,16 @@ FlutterPiecesMoby *flutter_pieces_spawn(FlutterPiecesMoby *source, vu0_q *pos, s
             vars->colour = rand_below(2) ? 0x7F205050 : 0x7F50A0A0;
         }
         for (i = 0; i < count && i < 10; i++) {
-            flutter_piece_init(moby, i, pos, source->unk_C0, launch_speed, radius, swing_rate, swing_size, fall_speed);
+            flutter_piece_init(moby, i, pos, &source->matrix[0], launch_speed, radius, swing_rate, swing_size, fall_speed);
         }
         if (kind == 0) {
-            moby->unk_23 = 127;
-            moby->unk_31 = 1;
-            moby->unk_34 &= ~1;
-            moby->unk_7C = (1 << rand_below(4)) - 0x8000;
+            moby->opacity = 127;
+            moby->in_view = 1;
+            moby->mode_flags &= ~1;
+            moby->bangles = (1 << rand_below(4)) - 0x8000;
         } else {
-            moby->unk_31 = 0;
-            moby->unk_34 |= 1;
+            moby->in_view = 0;
+            moby->mode_flags |= 1;
             vars->texture_a = texture_a;
             vars->texture_b = texture_b;
             vars->half_width = rand_range(0.06f, 0.1f) * launch_speed;
@@ -2372,10 +2355,10 @@ void flutter_pieces_draw(struct Moby *moby) {
 
 /* localdecomp:start func_L01_003D6158 */
 extern void moby_point_local(void *, void *, f32, f32, f32);
-extern FlutterPiecesMoby *flutter_pieces_spawn(FlutterPiecesMoby *o, vu0_q *pos, s32 n, s32 mode, s32 a, s32 b, u8 c, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4);
+extern FlutterPiecesMoby *flutter_pieces_spawn(struct Moby *o, vu0_q *pos, s32 n, s32 mode, s32 a, s32 b, u8 c, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4);
 /* Bursts `count` quad pieces with textures `texture_a` and `texture_b` from a point 0.35 ahead
    of the moby at height `height`, launched at speed `launch_speed`. */
-void flutter_burst_spawn(FlutterPiecesMoby *source, s32 texture_a, s32 texture_b, s32 count, s32 unused, f32 launch_speed, f32 height) {
+void flutter_burst_spawn(struct Moby *source, s32 texture_a, s32 texture_b, s32 count, s32 unused, f32 launch_speed, f32 height) {
     vu0_q position;
 
     moby_point_local(source, &position, 0.35f, 0.0f, height);
@@ -2483,7 +2466,7 @@ void qwack_duck_egg_update(struct Moby *moby) {
     extern s32 shot_bounce_resolve(EggSweepQuery *, s32);
     extern s32 material_class(s32);
     extern void quat_rotate_vec(void *, void *, void *);
-    extern u8 *moby_damage_record(void *);
+    extern struct DamageRecord *moby_damage_record(void *);
     extern s32 moby_is_class_500_to_540(void *);
     extern f32 vec_distance(void *, void *);
     extern f32 vec3_dot(void *, void *);
@@ -2495,8 +2478,8 @@ void qwack_duck_egg_update(struct Moby *moby) {
     extern void projectile_curve_release(s32);
     extern void gravity_up(void *, void *);
     extern s32 ball_damage(void *, s32, void *, s32, f32);
-    extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
-    extern u8 *particle_spawn_smoke(void *, s32, void *, u32, s32, f32, f32, f32, f32);
+    extern struct Particle *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_smoke(void *, s32, void *, u32, s32, f32, f32, f32, f32);
     extern s32 explosion_spawn(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32,
                                  s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
                                  s32, s32);
@@ -2551,9 +2534,9 @@ void qwack_duck_egg_update(struct Moby *moby) {
                         s32 i;
                         for (i = 0; i < n; i++) {
                             struct Moby *t = ball_touched_mobys[i];
-                            struct QwackDuckEggRecord *h;
+                            struct DamageRecord *h;
                             if (t->in_view != 0 && !moby_is_class_500_to_540(t) && (h = moby_damage_record(t)) != 0 &&
-                                !(h->unk_00 <= 0.0f) && t != 0 && (u8 *)t->pclass != 0 &&
+                                !(h->health <= 0.0f) && t != 0 && (u8 *)t->pclass != 0 &&
                                 t->pclass->kind == 5) {
                                 f32 d = vec_distance(&t->position, &moby->position);
                                 if (d < nearest) {
@@ -2564,15 +2547,15 @@ void qwack_duck_egg_update(struct Moby *moby) {
                         }
                         if (best >= 0) {
                             struct Moby *t = ball_touched_mobys[best];
-                            struct QwackDuckEggRecord *h = moby_damage_record(t);
+                            struct DamageRecord *h = moby_damage_record(t);
                             vu0_v4 axis, turn, side, to, part, aim;
                             f32 len;
                             axis = t->position;
                             if (level_custom_gravity) {
-                                vec_scale(&turn, &t->matrix[2], h->scale);
+                                vec_scale(&turn, &t->matrix[2], h->aim_height);
                                 vec_add_ab(&axis, &axis, &turn);
                             } else {
-                                axis.z += h->scale;
+                                axis.z += h->aim_height;
                             }
                             vec_scale(&turn, &up, vec3_dot(&up, &vars->velocity));
                             vec_sub_ab(&side, &vars->velocity, &turn);
@@ -2636,8 +2619,8 @@ void qwack_duck_egg_update(struct Moby *moby) {
                     s32 i;
                     for (i = 0; i < n; i++) {
                         struct Moby *t = ball_touched_mobys[i];
-                        struct QwackDuckEggRecord *h = moby_damage_record(t);
-                        if (moby_is_class_500_to_540(t) || (h != 0 && 0.0f < h->unk_00 && h->unk_06 == 0)) {
+                        struct DamageRecord *h = moby_damage_record(t);
+                        if (moby_is_class_500_to_540(t) || (h != 0 && 0.0f < h->health && h->hit_delay == 0)) {
                             s16 c = t->oclass;
                             if (c != 0x189B && c != 0x1BC3) {
                                 damage_queue(t, &hit);
@@ -2674,11 +2657,11 @@ void qwack_duck_egg_update(struct Moby *moby) {
     }
     if ((weapon_table_l01 + item_weapon_rows[0x8F])->gun_level >= 2) {
         vu0_v4 vel;
-        struct ExplosionEffectsRecord2 *p;
+        struct Particle *p;
         s32 i;
         for (i = 0; i < 1; i++) {
             u32 color;
-            u8 *q;
+            struct Particle *q;
             previous_pos = moby->position;
             previous_pos.x += rand_range(-0.02f, 0.02f);
             previous_pos.y += rand_range(-0.02f, 0.02f);
@@ -2694,7 +2677,7 @@ void qwack_duck_egg_update(struct Moby *moby) {
             q = particle_spawn_sprite(&previous_pos, &vel, (rand_int(10, 15) * 5 + 2) / 6, color, 1, 0x4F, 0,
                                   58800.0f, 27299.998f, 0.0f, 0);
             if (q != 0) {
-                q[2] = *particle_type_textures[0x5B];
+                q->texture = *particle_type_textures[0x5B];
             }
         }
         gravity_up(&moby->position, &vel);
@@ -2708,8 +2691,8 @@ void qwack_duck_egg_update(struct Moby *moby) {
             p = particle_spawn_smoke(&previous_pos, count, &vel, rand_int(0x40, 0x50) | 0x404000, 0, 0.0f, 0.99f, 0.995f, size);
         }
         if (p != 0) {
-            p->unk_03 = rand_below(2) ? 0x44 : 0x48;
-            p->unk_0A = 2;
+            p->blend = rand_below(2) ? 0x44 : 0x48;
+            p->timer = 2;
         }
     }
 }

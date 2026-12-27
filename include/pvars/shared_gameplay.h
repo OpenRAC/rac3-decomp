@@ -460,27 +460,6 @@ struct BouncingBombTintVars {
     /* 0x10 */ s32 unk_10;
 };
 
-/* Used by camera_volume_fill. */
-struct CameraVolumeFillVars {
-    /* 0x00 */ u8 unk_00[4];
-    /* 0x04 */ f32 distance;
-    /* 0x08 */ f32 height;
-    /* 0x0C */ f32 look_height;
-    /* 0x10 */ f32 tilt;
-    /* 0x14 */ f32 fov;
-    /* 0x18 */ f32 drag;
-    /* 0x1C */ s16 stiff_look;
-    /* 0x1E */ s16 stick_lock;
-    /* 0x20 */ u8 priority;
-    /* 0x21 */ u8 in_use;
-    /* 0x22 */ u8 steer;
-    /* 0x23 */ u8 steer_idle;
-    /* 0x24 */ s16 rest_timer;
-    /* 0x26 */ s16 rest_frames;
-    /* 0x28 */ u8 unk_28[8];
-    /* 0x30 */ vu0_v4 unk_30;
-};
-
 /* Used by camera_volume_update. */
 struct CameraVolumeVars {
     /* 0x00 */ s32 cuboid_index;
@@ -519,20 +498,6 @@ struct ChallengeRoundFailedVars {
     /* 0x58 */ struct Moby *next;
 };
 
-/* Used by challenge_terminal_reset. */
-struct ChallengeTerminalResetVars {
-    /* 0x00 */ u8 unk_00[0x60];
-    /* 0x60 */ s32 unk_60;
-};
-
-/* Used by check_event_handler. */
-struct CheckEventHandlerVars {
-    /* 0x00 */ u8 unk_00[4];
-    /* 0x04 */ s32 stamp;
-    /* 0x08 */ s32 last;
-    /* 0x0C */ s32 player;
-};
-
 /* Used by check_moby_update. */
 struct CheckMobyVars {
     /* 0x00 */ u8 unk_00[0x1c];
@@ -545,13 +510,6 @@ struct CheckSendRequestVars {
     /* 0x00 */ u8 unk_00[4];
     /* 0x04 */ s32 unk_04;
     /* 0x08 */ u8 unk_08[8];
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 unk_14;
-};
-
-/* Used by check_update. */
-struct CheckVars {
-    /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ s32 unk_10;
     /* 0x14 */ s32 unk_14;
 };
@@ -612,6 +570,8 @@ struct CoilBall2Vars {
     /* 0x14 */ f32 angle;
     /* 0x18 */ u8 unk_18[8];
     /* 0x20 */ struct SpringJointLayer layer;
+    /* 0xA0 */ u8 unk_A0[0xB60];
+    /* 0xC00 */ u8 unk_C00[0x10];
 };
 
 /* Used by collectable_update. */
@@ -809,12 +769,6 @@ struct Deployable10a93Vars {
     /* 0x34 */ u8 unk_34[0x2c];
     /* 0x60 */ vu0_v4 unk_60;
     /* 0x70 */ u8 unk_70;
-};
-
-/* Used by destructible_l04_remove. */
-struct Destructible2Vars {
-    /* 0x000 */ u8 unk_00[0x150];
-    /* 0x150 */ s32 unk_150;
 };
 
 /* Used by droid_spawner_handle_messages, droid_spawner_net_update and 2 more. */
@@ -1184,18 +1138,6 @@ struct ClassL01_003de4f0Vars {
     /* 0x2C */ s32 unk_2C;
 };
 
-/* Used by func_L01_003F5830. */
-struct ClassL01_003f5830Vars {
-    /* 0x00 */ u8 unk_00[0x54];
-    /* 0x54 */ void *parent;
-};
-
-/* Used by func_L01_003F79D8. */
-struct ClassL01_003f79d8Vars {
-    /* 0x00 */ u8 unk_00[0x54];
-    /* 0x54 */ void *parent;
-};
-
 /* Used by func_L02_00426140. */
 struct ClassL02_00426140Vars {
     /* 0x00 */ u8 unk_00[0x50];
@@ -1362,19 +1304,6 @@ struct ClassL40_004250a0Vars {
     /* 0x2A0 */ s32 unk_2A0;
 };
 
-/* Used by func_U_L06_003582D8. */
-struct ClassU_l06_003582d8Vars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ u8 unk_0C[4];
-    /* 0x10 */ vu0_v4 unk_10;
-    /* 0x20 */ vu0_v4 unk_20;
-    /* 0x30 */ u8 unk_30[8];
-    /* 0x38 */ s16 unk_38;
-    /* 0x3A */ s16 unk_3A;
-};
-
 /* Used by func_U_L19_00334958 and gadgebot_dismount. */
 struct GadgebotDismountVars {
     /* 0x000 */ u8 unk_00[0x140];
@@ -1392,12 +1321,6 @@ struct MobyLinkPositionVars {
     /* 0x04 */ s32 path;
     /* 0x08 */ u8 unk_08[4];
     /* 0x0C */ s32 sound;
-};
-
-/* Used by gadgebot_find_device, gadgebot_find_enemy and 4 more. */
-struct GadgebotFindVars {
-    /* 0x000 */ u8 unk_00[0x354];
-    /* 0x354 */ void *target;
 };
 
 /* Used by gadgebot_frame_end. */
@@ -1474,12 +1397,6 @@ struct GadgebotSetMoveTargetVars {
     /* 0x3C0 */ vu0_v4 point;
 };
 
-/* Used by gadgebot_set_target_height. */
-struct GadgebotSetTargetHeightVars {
-    /* 0x00 */ u8 unk_00[0xb0];
-    /* 0xB0 */ f32 height;
-};
-
 /* Used by gadgebot_socket_bots_needed. */
 struct GadgebotSocketBotsNeededVars {
     /* 0x00 */ u8 unk_00[0x10];
@@ -1505,21 +1422,6 @@ struct GadgebotStatusVars {
 struct GadgebotTargetOccupiedVars {
     /* 0x000 */ u8 unk_00[0x358];
     /* 0x358 */ s32 unk_358;
-};
-
-/* Used by gadgebot_walk. */
-struct GadgebotWalkVars {
-    /* 0x000 */ u8 unk_00[0x1c4];
-    /* 0x1C4 */ struct Moby *bumped_1C4;
-    /* 0x1C8 */ struct Moby *bumped_1C8;
-    /* 0x1CC */ u8 unk_1CC[0x18c];
-    /* 0x358 */ s32 ignore_moby;
-    /* 0x35C */ u8 unk_35C[0x4c];
-    /* 0x3A8 */ u8 unk_3A8[4];
-    /* 0x3AC */ s32 set_index;
-    /* 0x3B0 */ u8 unk_3B0[0x10];
-    /* 0x3C0 */ vu0_v4 target;
-    /* 0x3D0 */ u8 unk_3D0[1];
 };
 
 /* Used by game_mode_6_quarter_turn_update. */
@@ -1707,18 +1609,6 @@ struct HingeFlapTriggerOccupiedVars {
     /* 0x04 */ s32 moby_group;
     /* 0x08 */ u8 unk_08[4];
     /* 0x0C */ u8 check_side;
-};
-
-/* Used by holo_drain_update. */
-struct HoloDrainVars {
-    /* 0x00 */ u8 unk_00[0x20];
-    /* 0x20 */ s32 heal_timer;
-    /* 0x24 */ u8 unk_24[2];
-    /* 0x26 */ s16 hits;
-    /* 0x28 */ u8 unk_28[0x2c];
-    /* 0x54 */ s32 heal;
-    /* 0x58 */ u8 unk_58[0xc];
-    /* 0x64 */ s32 drain_timer;
 };
 
 /* Used by holo_link_add, holo_links_update and 2 more. */
@@ -2343,7 +2233,7 @@ struct MegaturretTurnStepVars {
 
 /* Used by megaturret_turret_spawn. */
 struct MegaturretTurretVars {
-    /* 0x00 */ vu0_v4 bsphere;
+    /* 0x00 */ vu0_v4 velocity;
     /* 0x10 */ vu0_v4 position;
     /* 0x20 */ vu0_v4 position2;
     /* 0x30 */ vu0_v4 position22;
@@ -2353,13 +2243,13 @@ struct MegaturretTurretVars {
     /* 0x4C */ s16 unk_4C;
     /* 0x4E */ s8 unk_4E;
     /* 0x4F */ s8 curve;
-    /* 0x50 */ void *anim_layer;
+    /* 0x50 */ void *unk_50;
     /* 0x54 */ u8 unk_54[4];
     /* 0x58 */ f32 unk_58;
     /* 0x5C */ u8 unk_5C[4];
     /* 0x60 */ s32 unk_60;
-    /* 0x64 */ void *update;
-    /* 0x68 */ void *pvar;
+    /* 0x64 */ void *unk_64;
+    /* 0x68 */ void *owner;
     /* 0x6C */ u8 unk_6C[4];
     /* 0x70 */ s32 unk_70;
     /* 0x74 */ u8 unk_74[0x1e];
@@ -2407,7 +2297,7 @@ struct MiniturretTurnStepVars {
 
 /* Used by miniturret_turret_spawn. */
 struct MiniturretTurretVars {
-    /* 0x00 */ vu0_v4 bsphere;
+    /* 0x00 */ vu0_v4 velocity;
     /* 0x10 */ vu0_v4 position;
     /* 0x20 */ vu0_v4 position2;
     /* 0x30 */ vu0_v4 position22;
@@ -2417,13 +2307,13 @@ struct MiniturretTurretVars {
     /* 0x4C */ s16 unk_4C;
     /* 0x4E */ s8 unk_4E;
     /* 0x4F */ s8 curve;
-    /* 0x50 */ void *anim_layer;
+    /* 0x50 */ void *unk_50;
     /* 0x54 */ u8 unk_54[4];
     /* 0x58 */ f32 unk_58;
     /* 0x5C */ u8 unk_5C[8];
     /* 0x64 */ u16 ammo;
     /* 0x66 */ s16 unk_66;
-    /* 0x68 */ void *pvar;
+    /* 0x68 */ void *owner;
     /* 0x6C */ u8 unk_6C[4];
     /* 0x70 */ s32 unk_70;
 };
@@ -2488,6 +2378,10 @@ struct Mission2Vars {
 struct MissionMenuVars {
     /* 0x00 */ u8 unk_00[0x14];
     /* 0x14 */ s32 unk_14;
+    /* 0x18 */ u8 unk_18[0x2C];
+    /* 0x44 */ u8 unk_44[0x4];
+    /* 0x48 */ u8 unk_48[0x4];
+    /* 0x4C */ u8 unk_4C[0x10];
 };
 
 /* Used by mission_request_consume. */
@@ -2511,12 +2405,6 @@ struct MissionResultVars {
     /* 0x24 */ s32 all_missions_done;
 };
 
-/* Used by moby_cuboid_has_point. */
-struct MobyCuboidHasPointVars {
-    /* 0x00 */ u8 unk_00[0x70];
-    /* 0x70 */ s32 unk_70;
-};
-
 /* Used by moby_has_attachment. */
 struct MobyHasAttachmentVars {
     /* 0x00 */ u8 unk_00[0x7c];
@@ -2527,12 +2415,6 @@ struct MobyHasAttachmentVars {
 struct MobyLinkedMobyRefVars {
     /* 0x00 */ u8 unk_00[0x14];
     /* 0x14 */ s32 unk_14;
-};
-
-/* Used by moby_pool_link. */
-struct MobyPoolLinkVars {
-    /* 0x00 */ u8 unk_00[0x2c];
-    /* 0x2C */ s32 unk_2C;
 };
 
 /* Used by moby_remove_attached. */
@@ -2559,12 +2441,6 @@ struct TippingPlatformVars {
     /* 0x0C */ u8 unk_0C[4];
     /* 0x10 */ vu0_v4 unk_10;
     /* 0x20 */ vu0_v4 unk_20;
-};
-
-/* Used by moby_target_info. */
-struct MobyTargetInfoVars {
-    /* 0x00 */ u8 unk_00[0xc];
-    /* 0x0C */ s32 unk_0C;
 };
 
 /* Used by morphed_critter_spawn_mp. */
@@ -2638,7 +2514,7 @@ struct VidcomicVars {
     /* 0x1B8 */ u8 unk_1B8;
 };
 
-/* Used by mp_node_handle_event. */
+/* Used by mp_node_handle_event and node_turret_event. */
 struct MpNodeHandleEventVars {
     /* 0x00 */ u8 unk_00[0x1c];
     /* 0x1C */ s32 node_index;
@@ -2673,19 +2549,6 @@ struct NanotechHolderVars {
     /* 0x10 */ vu0_v4 position;
     /* 0x20 */ u8 unk_20[0x37];
     /* 0x57 */ u8 unk_57;
-};
-
-/* Used by nav_find_waypoint. */
-struct NavFindWaypointVars {
-    /* 0x00 */ u8 unk_00[0x1c];
-    /* 0x1C */ void *profile;
-};
-
-/* Used by nav_network_setup_update. */
-struct NavNetworkSetupVars {
-    /* 0x00 */ s32 path_set;
-    /* 0x04 */ s32 spawn_set;
-    /* 0x08 */ s32 zone_set;
 };
 
 /* Used by ninjabot_projectile_update. */
@@ -2728,27 +2591,6 @@ struct NodeCrankPollVars {
 /* Used by node_find_linked_unit. */
 struct NodeFindLinkedUnitVars {
     /* 0x00 */ s32 moby_group_index;
-};
-
-/* Used by node_find_linked_unit. */
-struct NodeFindLinkedUnit2Vars {
-    /* 0x000 */ u8 unk_00[0x2b8];
-    /* 0x2B8 */ s32 unk_2B8;
-};
-
-/* Used by node_net_event_capture. */
-struct NodeNetEventCaptureVars {
-    /* 0x00 */ u8 unk_00[0x2c];
-    /* 0x2C */ s32 unk_2C;
-    /* 0x30 */ u8 unk_30[4];
-    /* 0x34 */ s32 group;
-    /* 0x38 */ s32 unk_38;
-    /* 0x3C */ s32 unk_3C;
-};
-
-/* Used by node_notify_linked_mobys. */
-struct NodeNotifyLinkedMobysVars {
-    /* 0x00 */ s32 unk_00;
 };
 
 /* Used by node_owner_arm_update. */
@@ -2880,12 +2722,6 @@ struct WeaponPickupVars {
     /* 0x08 */ u16 payload_8;
     /* 0x0A */ u16 payload_A;
     /* 0x0C */ s32 unk_0C;
-};
-
-/* Used by pickup_spawn_allowed_l46. */
-struct PickupSpawnAllowedVars {
-    /* 0x00 */ u8 unk_00[0x8c];
-    /* 0x8C */ s32 unk_8C;
 };
 
 /* Used by plasma_storm_update. */
@@ -3188,54 +3024,11 @@ struct ThrowerProjectileVars {
     /* 0x30 */ vu0_v4 position;
 };
 
-/* Used by rig_copy_vars. */
-struct RigCopyVars {
-    /* 0x000 */ u8 unk_00[0x60];
-    /* 0x060 */ s32 unk_60;
-    /* 0x064 */ u8 unk_64[8];
-    /* 0x06C */ s32 unk_6C;
-    /* 0x070 */ u8 unk_70[0xbb0];
-    /* 0xC20 */ s32 unk_C20;
-    /* 0xC24 */ s32 unk_C24;
-    /* 0xC28 */ s32 unk_C28;
-    /* 0xC2C */ s32 unk_C2C;
-    /* 0xC30 */ s32 unk_C30;
-    /* 0xC34 */ f32 unk_C34;
-    /* 0xC38 */ u8 unk_C38[0x14];
-    /* 0xC4C */ s32 unk_C4C;
-    /* 0xC50 */ s32 unk_C50;
-    /* 0xC54 */ s32 unk_C54;
-    /* 0xC58 */ s32 unk_C58;
-    /* 0xC5C */ s32 unk_C5C;
-    /* 0xC60 */ u8 unk_C60[4];
-    /* 0xC64 */ f32 unk_C64;
-    /* 0xC68 */ f32 unk_C68;
-    /* 0xC6C */ u8 unk_C6C[0x74];
-    /* 0xCE0 */ s32 unk_CE0;
-    /* 0xCE4 */ s32 unk_CE4;
-    /* 0xCE8 */ s32 unk_CE8;
-    /* 0xCEC */ u8 unk_CEC[4];
-    /* 0xCF0 */ f32 unk_CF0;
-    /* 0xCF4 */ u8 unk_CF4[0x3c];
-    /* 0xD30 */ vu0_v4 unk_D30;
-    /* 0xD40 */ vu0_v4 unk_D40;
-};
-
 /* Used by rig_reset_pose. */
 struct RigResetPoseVars {
     /* 0x000 */ u8 unk_00[0xd30];
     /* 0xD30 */ vu0_v4 unk_D30;
     /* 0xD40 */ vu0_v4 unk_D40;
-};
-
-/* Used by rig_setup. */
-struct RigSetupVars {
-    /* 0x000 */ u8 unk_00[0x50];
-    /* 0x050 */ s32 unk_50;
-    /* 0x054 */ u8 unk_54[0xcb8];
-    /* 0xD0C */ s32 cur;
-    /* 0xD10 */ u8 unk_D10[0x10];
-    /* 0xD20 */ s32 unk_D20;
 };
 
 /* Used by rising_block_update. */
@@ -3251,12 +3044,6 @@ struct RisingBlockVars {
     /* 0x20 */ vu0_v4 position;
     /* 0x30 */ s32 unk_30;
     /* 0x34 */ s32 unk_34;
-};
-
-/* Used by rising_glows_update. */
-struct RisingGlowsVars {
-    /* 0x00 */ f32 unk_00;
-    /* 0x04 */ f32 pulse;
 };
 
 /* Used by route_graph_build, route_network_init and route_node_set_enabled. */
@@ -3369,12 +3156,6 @@ struct SharpshooterFireVars {
     /* 0x3C */ f32 damage;
 };
 
-/* Used by shield_l12_remove. */
-struct Shield7Vars {
-    /* 0x00 */ u8 unk_00[0x30];
-    /* 0x30 */ s32 unk_30;
-};
-
 /* Used by shield_l12_update. */
 struct Shield2Vars {
     /* 0x00 */ u8 unk_00[0x54];
@@ -3384,28 +3165,6 @@ struct Shield2Vars {
     /* 0x60 */ u8 unk_60;
     /* 0x61 */ u8 unk_61;
     /* 0x62 */ u8 unk_62;
-};
-
-/* Used by shield_spawn_mp. */
-struct Shield4Vars {
-    /* 0x00 */ f32 unk_00;
-    /* 0x04 */ u8 unk_04[8];
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ u8 unk_18[0x28];
-    /* 0x40 */ void *player;
-};
-
-/* Used by shield_spawn_mp. */
-struct Shield6Vars {
-    /* 0x00 */ f32 unk_00;
-    /* 0x04 */ u8 unk_04[8];
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ u8 unk_18[0x28];
-    /* 0x40 */ void *unk_40;
 };
 
 /* Used by shiny_drop_piece_update. */
@@ -3453,12 +3212,6 @@ struct SlidingSegmentsVars {
     /* 0x50 */ vu0_v4 unk_50;
 };
 
-/* Used by soldier_bot_alert_group. */
-struct SoldierBotAlertGroupVars {
-    /* 0x000 */ u8 unk_00[0x3d8];
-    /* 0x3D8 */ s16 unk_3D8;
-};
-
 /* Used by soldier_bot_can_fire, soldier_bot_clear_deployer and 7 more. */
 struct SoldierBot2Vars {
     /* 0x000 */ u8 unk_00[0x44];
@@ -3504,18 +3257,6 @@ struct SoldierBotDestroyVars {
     /* 0x3F4 */ s16 legs_and_torso;
 };
 
-/* Used by soldier_bot_destroy. */
-struct SoldierBotDestroy2Vars {
-    /* 0x000 */ u8 unk_00[0x39c];
-    /* 0x39C */ s32 unk_39C;
-};
-
-/* Used by soldier_bot_face_point and soldier_bot_point_distance. */
-struct SoldierBot3Vars {
-    /* 0x000 */ u8 unk_00[0x3da];
-    /* 0x3DA */ s16 unk_3DA;
-};
-
 /* Used by squad_bot_hop_velocity. */
 struct SquadBotHopVelocityVars {
     /* 0x000 */ u8 unk_00[0x110];
@@ -3555,18 +3296,6 @@ struct SquadHideOverlappingMembersVars {
     /* 0x2AC */ s32 group_id;
 };
 
-/* Used by squad_leader_number_followers. */
-struct SquadLeaderNumberFollowersVars {
-    /* 0x000 */ u8 unk_00[0x330];
-    /* 0x330 */ s32 unk_330;
-};
-
-/* Used by squad_restore_members. */
-struct SquadRestoreMembersVars {
-    /* 0x000 */ u8 unk_00[0x2ac];
-    /* 0x2AC */ s32 group_id;
-};
-
 /* Used by storm_ball_spawn. */
 struct StormBallVars {
     /* 0x00 */ vu0_v4 velocity;
@@ -3591,29 +3320,6 @@ struct StormGunGlowVars {
     /* 0x0C */ f32 unk_0C;
 };
 
-/* Used by strand_obstacle_build_points. */
-struct StrandObstacleBuildPointsVars {
-    /* 0x00 */ u8 unk_00[0x38];
-    /* 0x38 */ s32 count;
-    /* 0x3C */ s32 flags;
-    /* 0x40 */ u8 unk_40[0x44];
-    /* 0x84 */ f32 unk_84;
-    /* 0x88 */ f32 unk_88;
-    /* 0x8C */ u8 unk_8C[4];
-    /* 0x90 */ f32 unk_90;
-    /* 0x94 */ f32 unk_94;
-    /* 0x98 */ f32 unk_98;
-    /* 0x9C */ u8 unk_9C[4];
-    /* 0xA0 */ f32 unk_A0;
-    /* 0xA4 */ f32 unk_A4;
-    /* 0xA8 */ f32 unk_A8;
-    /* 0xAC */ u8 unk_AC[0x28];
-    /* 0xD4 */ f32 unk_D4;
-    /* 0xD8 */ u8 unk_D8[4];
-    /* 0xDC */ s32 strand_row;
-    /* 0xE0 */ vu0_v4 unk_E0;
-};
-
 /* Used by strand_obstacle_init, strand_obstacle_update and strand_paths_recenter. */
 struct StrandObstacleVars {
     /* 0x00 */ vu0_v4 unk_00;
@@ -3628,15 +3334,15 @@ struct StrandObstacleVars {
     /* 0x3C */ s32 flags;
     /* 0x40 */ u8 unk_40[0x20];
     /* 0x60 */ s32 unk_60;
-    /* 0x64 */ s32 update;
-    /* 0x68 */ s32 pvar;
+    /* 0x64 */ s32 unk_64;
+    /* 0x68 */ s32 unk_68;
     /* 0x6C */ s32 unk_6C;
     /* 0x70 */ u8 unk_70[0x10];
     /* 0x80 */ s32 unk_80;
     /* 0x84 */ u8 unk_84[0x10];
     /* 0x94 */ s32 unk_94;
     /* 0x98 */ u8 unk_98[4];
-    /* 0x9C */ s32 ray_coll;
+    /* 0x9C */ s32 unk_9C;
     /* 0xA0 */ f32 unk_A0;
     /* 0xA4 */ f32 unk_A4;
     /* 0xA8 */ s32 unk_A8;
@@ -3826,12 +3532,9 @@ struct VidcomicArcHazardVars {
     /* 0x3C */ s32 wait_frames;
     /* 0x40 */ s32 light_handle;
     /* 0x44 */ s32 unk_44;
-};
-
-/* Used by vidcomic_body_move. */
-struct VidcomicBodyVars {
-    /* 0x00 */ u8 unk_00[8];
-    /* 0x08 */ void *unk_08;
+    /* 0x48 */ u8 unk_48[0x8];
+    /* 0x50 */ u8 unk_50[0x40];
+    /* 0x90 */ u8 unk_90[0x10];
 };
 
 /* Used by vidcomic_bomb_move and vidcomic_bomb_steer. */
@@ -3850,16 +3553,6 @@ struct VidcomicCameraMobyVars {
     /* 0x20 */ s32 unk_20;
     /* 0x24 */ s32 unk_24;
     /* 0x28 */ s32 unk_28;
-};
-
-/* Used by vidcomic_camera_position. */
-struct VidcomicCameraPositionVars {
-    /* 0x00 */ vu0_v4 pos;
-    /* 0x10 */ vu0_v4 target;
-    /* 0x20 */ f32 vel_20;
-    /* 0x24 */ f32 vel_24;
-    /* 0x28 */ f32 vel_28;
-    /* 0x2C */ f32 total_weight;
 };
 
 /* Used by vidcomic_collect_token and vidcomic_level_check_pickups. */
@@ -3958,24 +3651,6 @@ struct VidcomicEnemyInitPatrolVars {
     /* 0x1B8 */ s32 unk_1B8;
     /* 0x1BC */ void *unk_1BC;
     /* 0x1C0 */ u8 unk_1C0[4];
-    /* 0x1C4 */ s32 unk_1C4;
-};
-
-/* Used by vidcomic_enemy_left_area. */
-struct VidcomicEnemyLeftAreaVars {
-    /* 0x000 */ u8 unk_00[0x1b4];
-    /* 0x1B4 */ s32 cuboid;
-};
-
-/* Used by vidcomic_enemy_patrol_x. */
-struct VidcomicEnemyPatrolXVars {
-    /* 0x00 */ u8 unk_00[0xc0];
-    /* 0xC0 */ s32 cuboid;
-};
-
-/* Used by vidcomic_enemy_reset_turn_rate. */
-struct VidcomicEnemyResetTurnRateVars {
-    /* 0x000 */ u8 unk_00[0x1c4];
     /* 0x1C4 */ s32 unk_1C4;
 };
 
@@ -4119,17 +3794,6 @@ struct VidcomicMissileVars {
     /* 0x38 */ f32 velocity_z;
 };
 
-/* Used by vidcomic_path_nearest_point. */
-struct VidcomicPathNearestPointVars {
-    /* 0x000 */ u8 unk_00[0x20];
-    /* 0x020 */ vu0_v4 axis;
-    /* 0x030 */ vu0_v4 unk_30;
-    /* 0x040 */ u8 unk_40[0xc];
-    /* 0x04C */ s32 point_index;
-    /* 0x050 */ u8 unk_50[0x130];
-    /* 0x180 */ s32 same_point_frames;
-};
-
 /* Used by vidcomic_pickup_color, vidcomic_pickup_glow_point and 2 more. */
 struct VidcomicPickupVars {
     /* 0x00 */ u8 unk_00[0x14];
@@ -4235,20 +3899,6 @@ struct VidcomicTitaniumBoltVars {
     /* 0x08 */ s32 unk_08;
 };
 
-/* Used by vidcomic_token_collected. */
-struct VidcomicTokenCollectedVars {
-    /* 0x00 */ s32 pvar;
-    /* 0x04 */ u8 unk_04[0xc];
-    /* 0x10 */ s32 token_id;
-};
-
-/* Used by vidcomic_tokens_init. */
-struct VidcomicTokensVars {
-    /* 0x00 */ s32 pvar;
-    /* 0x04 */ u8 unk_04[0xc];
-    /* 0x10 */ s32 unk_10;
-};
-
 /* Used by vidcomic_trail_shot_clear_state. */
 struct VidcomicTrailShotClearVars {
     /* 0x00 */ u8 unk_00[0x1c];
@@ -4269,6 +3919,8 @@ struct VidcomicTrailShotStepVars {
     /* 0x00 */ f32 unk_00;
     /* 0x04 */ u8 unk_04[4];
     /* 0x08 */ f32 unk_08;
+    /* 0x0C */ u8 unk_0C[0x4];
+    /* 0x10 */ u8 unk_10[0x10];
 };
 
 /* Used by vidcomic_triggered_emitter_update. */
@@ -4356,6 +4008,53 @@ struct WrenchBladeVars {
     /* 0x618 */ f32 color0;
     /* 0x61C */ s32 steps;
     /* 0x620 */ s32 unk_620;
+};
+
+/* A mover, which moves and turns another moby. Used by moby_mover_init and moby_mover_run. */
+struct MoverVars {
+    /* 0x00 */ s32 unk_00;
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 target_index;
+    /* 0x0C */ s32 keep_done;
+    /* 0x10 */ f32 move_x;
+    /* 0x14 */ f32 move_y;
+    /* 0x18 */ f32 move_z;
+    /* 0x1C */ f32 max_speed;
+    /* 0x20 */ f32 speed_up;
+    /* 0x24 */ f32 slow_down;
+    /* 0x28 */ f32 turn_x;
+    /* 0x2C */ f32 turn_y;
+    /* 0x30 */ f32 turn_z;
+    /* 0x34 */ u8 pad_34[0xC];
+    /* 0x40 */ s32 unk_40;
+    /* 0x44 */ s32 unk_44;
+    /* 0x48 */ s32 unk_48;
+    /* 0x4C */ s32 unk_4C;
+    /* 0x50 */ s32 unk_50;
+    /* 0x54 */ s32 unk_54;
+    /* 0x58 */ s32 unk_58;
+    /* 0x5C */ s32 trigger_bit;
+    /* 0x60 */ f32 speed;
+    /* 0x64 */ s32 unk_64;
+    /* 0x68 */ s32 wanted;
+    /* 0x6C */ s32 unk_6C;
+    /* 0x70 */ vu0_v4 start_position;
+    /* 0x80 */ vu0_v4 start_rotation;
+    /* 0x90 */ vu0_v4 axis_x;
+    /* 0xA0 */ vu0_v4 axis_y;
+    /* 0xB0 */ vu0_v4 axis_z;
+    /* 0xC0 */ u8 pad_C0[0x10];
+    /* 0xD0 */ s32 sound_slot;
+    /* 0xD4 */ s32 unk_D4;
+};
+
+/* Used by whip_link_place. */
+struct WhipLinkVars {
+    /* 0x00 */ vu0_v4 unk_00;
+    /* 0x10 */ u8 pad_10[0x10];
+    /* 0x20 */ s32 unk_20;
+    /* 0x24 */ u8 pad_24[0xC];
+    /* 0x30 */ s32 hide_timer;
 };
 
 #endif

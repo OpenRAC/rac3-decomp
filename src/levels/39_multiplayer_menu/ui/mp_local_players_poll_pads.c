@@ -7,17 +7,8 @@
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_local_players_poll_pads.h"
 #include "structs/globals_ui.h"
 #include "structs/mp_match.h"
+#include "structs/mp_widgets.h"
 
-typedef struct {
-    u8 pad0[0x20];
-    void (*unk_20)(void *, s32, s32);
-    u8 pad24[0x4C - 0x24];
-    void (*unk_4C)(void *, s32, s32);
-} MpStartWidgetMethods;
-typedef struct {
-    u8 pad0[0x60];
-    MpStartWidgetMethods *vt;
-} MpStartWidget;
 
 /* localdecomp:start func_L39_006AE3D8 */
 typedef struct {
@@ -292,19 +283,8 @@ void mp_local_players_load_profiles(LocalPlayersScreen9 *screen, s32 all, s32 pl
 /* localdecomp:start func_L39_006AED18 */
 __asm__(".extern D_L39_00241640, 16");
 typedef struct {
-    u8 pad0[0x20];
-    void (*changeState)(void *, s32, s32);
-    void (*setText)(void *, void *);
-    u8 pad28[0x50 - 0x28];
-    void (*setColor)(void *, u32);
-} LocalPlayersWidgetMethods;
-typedef struct {
-    u8 pad0[0x60];
-    LocalPlayersWidgetMethods *methods;
-} LocalPlayersWidget;
-typedef struct {
     u8 pad0[0x130];
-    LocalPlayersWidget *objs[4][4];
+    struct MpWidget *objs[4][4];
     u8 pad170[0x2D8 - 0x170];
     u8 active[4];
     u8 names[4][0x20];
@@ -324,9 +304,9 @@ typedef struct {
 void mp_local_players_refresh_rows(void *page) {
     LocalPlayersActiveData *screen = page;
     s32 i;
-    LocalPlayersWidget **items;
+    struct MpWidget **items;
     u8 *enabled;
-    LocalPlayersWidget *widget;
+    struct MpWidget *widget;
 
     if (mp_match_settings_ptr == 0) {
         return;
@@ -336,23 +316,23 @@ void mp_local_players_refresh_rows(void *page) {
     items = screen->objs[0];
     for (; i < 4; i++) {
         if (enabled[i] != 0) {
-            items[0]->methods->setText(items[0], screen->names[i]);
-            items[0]->methods->changeState(items[0], 1, 0);
-            items[8]->methods->changeState(items[8], 1, 0);
-            items[4]->methods->changeState(items[4], 1, 0);
-            items[12]->methods->changeState(items[12], 1, 0);
+            items[0]->vtable->set_name(items[0], screen->names[i]);
+            items[0]->vtable->notify_state(items[0], 1, 0);
+            items[8]->vtable->notify_state(items[8], 1, 0);
+            items[4]->vtable->notify_state(items[4], 1, 0);
+            items[12]->vtable->notify_state(items[12], 1, 0);
             widget = items[8];
-            widget->methods->setColor(items[8], team_color_rgba(screen->teams[i]));
-            items[4]->methods->setColor(items[4], 0x8066CCFF);
+            widget->vtable->set_colour(items[8], team_color_rgba(screen->teams[i]));
+            items[4]->vtable->set_colour(items[4], 0x8066CCFF);
             widget = items[12];
-            widget->methods->setText(items[12], text_get(mp_skin_name_text_ids[screen->skins[i]]));
+            widget->vtable->set_name(items[12], text_get(mp_skin_name_text_ids[screen->skins[i]]));
         } else {
-            items[0]->methods->changeState(items[0], 1, 0);
+            items[0]->vtable->notify_state(items[0], 1, 0);
             widget = items[0];
-            widget->methods->setText(items[0], text_get(0xFF3));
-            items[8]->methods->changeState(items[8], 0, 0);
-            items[4]->methods->changeState(items[4], 0, 0);
-            items[12]->methods->changeState(items[12], 0, 0);
+            widget->vtable->set_name(items[0], text_get(0xFF3));
+            items[8]->vtable->notify_state(items[8], 0, 0);
+            items[4]->vtable->notify_state(items[4], 0, 0);
+            items[12]->vtable->notify_state(items[12], 0, 0);
         }
         items++;
     }
@@ -362,9 +342,9 @@ void mp_local_players_refresh_rows(void *page) {
 /* localdecomp:start func_L39_006AEF20 */
 /* Restore the Start widget to its normal selectable state. */
 void mp_local_players_enable_start(MpLocalPlayersPollPadsScreen *screen) {
-    MpStartWidget *widget = (screen->widget);
-    widget->vt->unk_20(widget, 3, 0);
+    struct MpWidget *widget = (screen->widget);
+    widget->vtable->notify_state(widget, 3, 0);
     widget = (screen->widget);
-    widget->vt->unk_4C(widget, 0x40, 1);
+    widget->vtable->set_flags(widget, 0x40, 1);
 }
 /* localdecomp:end func_L39_006AEF20 */

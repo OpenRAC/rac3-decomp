@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_09.h"
 #include "names/levels/frontbin.h"
@@ -28,7 +29,7 @@ extern f32 aim_cone_degrees_tyhrranosis;
 __asm__(".extern D_L09_001DDD20, 4");
 
 extern s32 coll_line(void *, void *, s32, void *, s32);
-extern struct FindAimTargetDamageRecord *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern void dir_from_angles(void *, f32, f32, f32);
 extern void vec_scale(void *, void *, f32);
 extern f32 vec3_dot(void *, void *);
@@ -38,6 +39,12 @@ extern f32 fast_atan2(f32, f32);
 extern f32 vec_distance_xy(void *, void *);
 extern f32 angle_between(f32, f32);
 extern f32 vec_distance(void *, void *);
+
+/* The start of a gun's pvars. */
+struct AimTargetGunVars {
+    /* 0x00 */ u8 unk_00[0x10];
+    /* 0x10 */ struct Moby *target;     /* what it aimed at before */
+};
 
 /* Picks a target to aim at from the level's target list: anything close in front of the hero,
    else the nearest visible one within a cone around the current aim, favoring the previous
@@ -51,10 +58,10 @@ struct Moby *find_aim_target(struct Moby *self, vu0_v4 origin, f32 *aim_yaw, f32
     vu0_v4 v;
     vu0_v4 t260;
     struct Moby *candidate;
-    struct Moby *gun_pvars;
+    struct AimTargetGunVars *gun_pvars;
     struct Moby *best;
     struct Moby *blocker;
-    struct FindAimTargetDamageRecord *damage_record;
+    struct DamageRecord *damage_record;
     s32 see_through_count;
     s32 i;
     s32 j;
@@ -81,8 +88,8 @@ struct Moby *find_aim_target(struct Moby *self, vu0_v4 origin, f32 *aim_yaw, f32
         if (candidate->oclass == 0x1BC3 || candidate->oclass == 0x189B || candidate->oclass == 0x1D3E || candidate->oclass == 0x1A90) continue;
         target_point = candidate->position;
         damage_record = moby_damage_record(candidate);
-        if (damage_record == 0 || damage_record->unk_0E == 3) continue;
-        vec_scale(&temp, &candidate->matrix[2], damage_record->scale);
+        if (damage_record == 0 || damage_record->life_state == 3) continue;
+        vec_scale(&temp, &candidate->matrix[2], damage_record->aim_height);
         vec_add_ab(&target_point, &target_point, &temp);
         if (candidate == 0 || candidate->pclass == 0 || candidate->pclass->kind != 5) continue;
         accept = 0;
@@ -120,7 +127,7 @@ struct Moby *find_aim_target(struct Moby *self, vu0_v4 origin, f32 *aim_yaw, f32
                 break;
             }
         }
-        if (best_distance < distance && candidate != *(struct Moby **)&gun_pvars->position.x) continue;
+        if (best_distance < distance && candidate != gun_pvars->target) continue;
         if (aim_max_distance < distance) continue;
         dir_from_angles(&temp, distance, *aim_yaw, *aim_pitch + hero.ground_pitch * 0.5f);
         vec_add_ab(&temp, &temp, &origin);
@@ -129,7 +136,7 @@ struct Moby *find_aim_target(struct Moby *self, vu0_v4 origin, f32 *aim_yaw, f32
         if (aim_cone_degrees_tyhrranosis * 0.017453292f < angle_off) {
             damage_record = moby_damage_record(candidate);
             if (damage_record != 0) {
-                f32 rad = (f32)damage_record->unk_0A * 0.125f;
+                f32 rad = (f32)damage_record->radius * 0.125f;
                 f32 t = fast_asin(rad / distance);
                 if (rad < distance) {
                     angle_off -= t;
@@ -161,7 +168,7 @@ struct Moby *find_aim_target(struct Moby *self, vu0_v4 origin, f32 *aim_yaw, f32
             best_distance = distance;
             if (yaw_change < 0.17453292f) *aim_yaw = yaw;
             best = candidate;
-            if (candidate == *(struct Moby **)&gun_pvars->position.x) return best;
+            if (candidate == gun_pvars->target) return best;
         }
     }
     /* Restores the collision of the mobys that were switched off so the line test could see past

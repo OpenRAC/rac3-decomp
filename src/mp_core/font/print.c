@@ -241,7 +241,7 @@ void mp_font_print(f32 x, f32 y, f32 scaleX, f32 scaleY, unsigned long color, u8
         packet->unk_00 = quadwords | 0x10000000;
         packet->unk_0C = quadwords | 0x50000000;
         *(vu0_q *)&packet->mp_font_print_tag = mp_font_print_tag;
-        ((u32 *)packet)[4] = glyphCount | 0x8000;
+        *(u32 *) &packet->mp_font_print_tag = glyphCount | 0x8000;
         mp_queue_gs_register(8, 5);
     } else {
         mp_packet_cursor_00281240 -= 0x20;

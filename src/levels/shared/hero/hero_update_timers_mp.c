@@ -15,6 +15,7 @@ extern u8 hero_value_decode_table[];
 
 /* localdecomp:start func_L39_00624658 */
 #include "vu0.h"
+#include "structs/guber.h"
 
 
 extern u8 hero_value_spare_handle[];
@@ -279,7 +280,7 @@ void hero_update_timers_mp(void *hero_arg) {
                 if (ground_guber->unk_2D8 != 0) {
                     attacker = ((HeroUpdateTimersGroundGuberUnk2D8 *)ground_guber->unk_2D8)->unk_2524;
                 }
-                if (ratchet->unk_2D0 >= 9 &&
+                if (ratchet->ground_frames >= 9 &&
                     ((u8 *)ratchet->unk_2CC == 0 || ((struct Moby *)ratchet->unk_2CC)->oclass != 0x107C) &&
                     0.340000033f < ground_guber->unk_310) {
                     Set16_00624658(ratchet->unk_313, 1000);
@@ -297,7 +298,7 @@ void hero_update_timers_mp(void *hero_arg) {
     if (ratchet->gravity_mode == 1 && mp_profile_flag_test(ratchet, 0xB) == 0) {
         help_show_mp(ratchet, 0xB);
     }
-    if (ratchet->gravity_mode != 0 && Dec32_00624658(ratchet->state_type) == 0 && ratchet->unk_2D0 != 0 &&
+    if (ratchet->gravity_mode != 0 && Dec32_00624658(ratchet->state_type) == 0 && ratchet->ground_frames != 0 &&
         ratchet->full_speed < 0.002f && ratchet->unk_1B4 < 0.002f) {
         ratchet->position = ratchet->unk_100;
     }
@@ -310,7 +311,7 @@ void hero_update_timers_mp(void *hero_arg) {
         (ratchet->unk_324)++;
     }
     if (ratchet->air_frames != 0 && hero_up_component_mp(ratchet, &ratchet->velocity.x) < 0.0f) {
-        if (ratchet->unk_234C == 0x20) {
+        if (ratchet->pos_history_count == 0x20) {
             f32 total_move[4] __attribute__((aligned(16)));
             s32 i;
             s32 n = 8;
@@ -336,7 +337,7 @@ void hero_update_timers_mp(void *hero_arg) {
     hero_push_off_point_mp(ratchet);
     hero_point_local_mp(ratchet, &ratchet->body_center.x, 1, 0.0f, 0.0f, 0.7f);
     if (ratchet->position.z < 1.0f) {
-        (*(void (**)(void *, s32, s32, s32, s32))((u8 *)ratchet->vtable + 0x34))(ratchet, 0x76, 1, 0, 1);
+        (((struct GuberVtable *) ratchet->vtable)->set_state)(ratchet, 0x76, 1, 0, 1);
         hero_die_mp(ratchet, 0);
     }
 }

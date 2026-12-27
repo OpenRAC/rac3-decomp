@@ -225,7 +225,7 @@ void vidcomic_l36_boss_body_update(struct Moby *moby) {
         if (moby_state_entered(moby)) {
             pvars->unk_78 = vidcomic_l36_boss_reassemble_frames;
         }
-        q = (u8 **)((u8 *)pvars + 0x8C);
+        q = (u8 **)(pvars->unk_8C);
         i = 0;
         w = &pvars->unk_78;
         step_ptr = (u8 *)&step;
@@ -686,7 +686,7 @@ void vidcomic_boss_body_burst(struct Moby *moby, u8 *knockback, struct VidcomicB
     s32 j;
     pvars = moby->pvar;
     pvars->unk_80 = 0;
-    pieces = (u8 **)((u8 *)pvars + 0x8C);
+    pieces = (u8 **)(pvars->unk_8C);
     for (i = 6; i < 12; i++) {
         vec_set_length(&velocity, knockback, vidcomic_l36_boss_burst_speed * 0.5f);
         j = 1;
@@ -878,8 +878,8 @@ void vidcomic_boss_body_damage_update(struct Moby *moby) {
     }
     if (moby->state != 5) {
         for (i = 0; i < 13; i++) {
-            if (((u8 **)((u8 *)pvars + 0x8C))[i] != 0) {
-                vidcomic_body_piece_update(((u8 **)((u8 *)pvars + 0x8C))[i]);
+            if (((u8 **)(pvars->unk_8C))[i] != 0) {
+                vidcomic_body_piece_update(((u8 **)(pvars->unk_8C))[i]);
             }
         }
     }
@@ -929,7 +929,7 @@ void vidcomic_boss_body_reset(struct Moby *moby) {
     f32 health = pvars->health;
     pvars->unk_80 = 0x3F;
     vidcomic_boss_body_shed_pieces(moby, D_L36_001D66B0, health, health);
-    for (i = 12, slot = (s32 *)((u8 *)pvars + 0xBC); i >= 0; i--) {
+    for (i = 12, slot = (s32 *)(pvars->unk_BC); i >= 0; i--) {
         *slot-- = 0;
     }
     pvars->unk_7C = 0;

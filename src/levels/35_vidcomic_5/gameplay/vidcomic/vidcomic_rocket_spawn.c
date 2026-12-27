@@ -70,7 +70,7 @@ void vidcomic_hazard_raise_entries(struct Moby *moby, f32 rise, f32 max_height) 
                         }
                     }
                     i += 1;
-                    entry = (struct VidcomicHazardRaiseEntriesEntry *)((u8 *)entry + 0x20);
+                    entry = (struct VidcomicHazardRaiseEntriesEntry *)(entry->unk_20);
                 } while (i < (pvars->unk_20));
             }
         }

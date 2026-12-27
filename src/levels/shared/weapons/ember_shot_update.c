@@ -9,19 +9,11 @@
 #include "structs/moby.h"
 #include "structs/shared_weapons_records.h"
 #include "structs/globals_gameplay.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L40_004179D0 */
 #include "vu0.h"
 
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 pos;
-    /* 0x20 */ u8 state;
-    /* 0x21 */ u8 unk_21[0x47];
-    /* 0x68 */ u8 *pvar;
-    /* 0x6C */ u8 unk_6C[0x3E];
-    /* 0xAA */ u16 unk_AA;
-} EmberShotMoby;
 typedef struct {
     /* 0x00 */ vu0_v4 vel;
     /* 0x10 */ u8 unk_10[0x1C];
@@ -58,7 +50,7 @@ void ember_shot_trail_emit(struct Moby *, vu0_v4 *, vu0_v4 *);
  * Each frame it also leaves the ember trail.
  * @param m the shot moby.
  */
-void ember_shot_update(EmberShotMoby *moby) {
+void ember_shot_update(struct Moby *moby) {
     s32 state = moby->state;
     EmberShotVars *pvar = (EmberShotVars *)moby->pvar;
     vu0_v4 previous_pos;
@@ -68,26 +60,26 @@ void ember_shot_update(EmberShotMoby *moby) {
     switch (state) {
     case 1: {
         vu0_v4 *old_pos = &previous_pos;
-        *old_pos = moby->pos;
-        vec_add_ba(&moby->pos, &pvar->vel, &moby->pos);
+        *old_pos = moby->position;
+        vec_add_ba(&moby->position, &pvar->vel, &moby->position);
         func_L19_003B1A70(pvar->curve_slot, pvar, 0);
-        if (moby->pos.x < 2.0f || 1021.0f < moby->pos.x || moby->pos.y < 2.0f || 1021.0f < moby->pos.y ||
-            moby->pos.z < 2.0f || 1021.0f < moby->pos.z) {
+        if (moby->position.x < 2.0f || 1021.0f < moby->position.x || moby->position.y < 2.0f || 1021.0f < moby->position.y ||
+            moby->position.z < 2.0f || 1021.0f < moby->position.z) {
             projectile_curve_release(pvar->curve_slot);
             moby_remove(moby);
             return;
         }
-        if (coll_line(old_pos, &moby->pos, 0, moby, 0)) {
+        if (coll_line(old_pos, &moby->position, 0, moby, 0)) {
             vu0_v4 *hit_point = &coll_result.pos;
 
-            moby->pos = *hit_point;
+            moby->position = *hit_point;
             moby->state = 2;
             scratch = pvar->vel;
             vec_scale(&scratch, &scratch, 0.5f);
             scratch.w = 5627.925f;
             damage_info_fill(&damage, moby, 0x10001, pvar->damage_amount, &scratch);
             damage.state = state;
-            damage.unk_1A = moby->unk_AA;
+            damage.unk_1A = moby->oclass;
             damage.unk_18 = 0;
             if (coll_result.moby != 0) {
                 if ((s32)coll_result.moby != pvar->shooter) ball_damage(hit_point, 0, moby, &damage, 0.3f);
@@ -98,14 +90,14 @@ void ember_shot_update(EmberShotMoby *moby) {
         break;
     }
     case 2:
-        explosion_spawn((u8 *)&moby->pos, 0, 0x19, 0x14, 0x14, 0x14, 0, 0, 0.25f, 0.0f, 0.0f, 0.0f,
+        explosion_spawn((u8 *)&moby->position, 0, 0x19, 0x14, 0x14, 0x14, 0, 0, 0.25f, 0.0f, 0.0f, 0.0f,
                           0, 1, 0, 0, 1, 0, 1, 0, 0xF78E38, 0xF76300, 0xFF7F40, 0xFF2000, 0x8FFF,
                           0xFF6430, 0x7FFFA060, 0x280000FF, 0xFF6430, 0);
         projectile_curve_release(pvar->curve_slot);
         moby_remove(moby);
         return;
     }
-    scratch = moby->pos;
+    scratch = moby->position;
     ember_shot_trail_emit(moby, &scratch, &previous_pos);
 }
 /* localdecomp:end func_L40_004179D0 */
@@ -122,8 +114,8 @@ extern f32 rand_range_signed_mp(f32, f32);
 extern s32 rand_below_mp(s32);
 extern s32 rand_int_mp(s32, s32);
 extern s32 mp_rand(void);
-extern u8 *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern u8 particle_texture_table[];
 extern u8 ranger_debris_pieces[1];
 
@@ -166,7 +158,7 @@ void ember_shot_trail_emit(struct Moby *moby, vu0_v4 *now, vu0_v4 *before) {
         s32 k;
         s32 alpha;
         s32 color;
-        u8 *p;
+        struct Particle *p;
         struct EmberShotTrailEmitParticleTable *particle_table = (struct EmberShotTrailEmitParticleTable *)particle_texture_table;
         {
             f32 sf = JITTER(1.0f, 3.0f);
@@ -187,14 +179,14 @@ void ember_shot_trail_emit(struct Moby *moby, vu0_v4 *now, vu0_v4 *before) {
         p = particle_spawn_ember(&emit_pos, &particle_velocity, (k * 5 + 2) / 6, alpha, color, spin, 1050.0f, 10000.0f, 1.0f, 0.0f, 0.0f);
         vec_add_ab(&emit_pos, &emit_pos, &step);
         if (p != 0) {
-            p[2] = (((u8 *)particle_table->unk_184))[7];
-            p[3] = (alpha == 0x60) ? 0x48 : 0x44;
+            p->texture = (((u8 *)particle_table->unk_184))[7];
+            p->blend = (alpha == 0x60) ? 0x48 : 0x44;
         }
     }
     for (j = 0; j < 50; j++) {
         f32 size;
         s32 k;
-        u8 *p;
+        struct Particle *p;
         struct EmberShotTrailEmitParticleTable *particle_table = (struct EmberShotTrailEmitParticleTable *)particle_texture_table;
         vu0_v4 *q = &flame_pos;
         vec3_lerp(q, pvar->unk_10, &moby->position, RANDF(0.0f, 1.0f));
@@ -205,12 +197,12 @@ void ember_shot_trail_emit(struct Moby *moby, vu0_v4 *now, vu0_v4 *before) {
         flame_pos.z += JITTER(0.0f, 0.02f);
         p = particle_spawn_flame(q, ranger_debris_pieces, 7, 0xFF1010, k, 0x30, 0, size * 210000.0f, size * 0.2f * 210000.0f, 0.0f, 0);
         if (p != 0) {
-            p[2] = *(u8 *)particle_table->unk_16C;
+            p->texture = *(u8 *)particle_table->unk_16C;
         }
         size *= 0.5f;
         p = particle_spawn_flame(&flame_pos, ranger_debris_pieces, 7, 0x808080, k, 0x30, 0, size * 210000.0f, size * 0.2f * 210000.0f, 0.0f, 0);
         if (p != 0) {
-            p[2] = *(u8 *)particle_table->unk_16C;
+            p->texture = *(u8 *)particle_table->unk_16C;
         }
     }
 }

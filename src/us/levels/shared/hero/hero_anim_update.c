@@ -33,7 +33,7 @@ extern f32 moby_anim_frame_number(void *);
    queued jumps and looping), plays the sounds triggered on the way and keeps the follower mobys
    and frame number up to date. */
 void hero_anim_update_us(void) {
-    HeroAnimMoby *m = (HeroAnimMoby *)hero_us.body_moby;
+    struct Moby *m = (struct Moby *)hero_us.body_moby;
     s32 prev_key;
     s32 same;
     f32 entry_time;
@@ -41,30 +41,30 @@ void hero_anim_update_us(void) {
 
     hero_follower_clear();
     hero_us.anim_flags &= ~3;
-    prev_key = m->key;
-    same = m->seq == m->seq_want;
-    entry_time = m->key_time;
+    prev_key = m->prev_key;
+    same = m->prev_seq == m->cur_seq;
+    entry_time = m->anim_time;
 
-    if (m->seq == m->seq_want) {
-        m->key_time = entry_time + hero_us.anim_rate * hero_us.anim_key_rate;
+    if (m->prev_seq == m->cur_seq) {
+        m->anim_time = entry_time + hero_us.anim_rate * hero_us.anim_key_rate;
     } else if (hero_us.anim_blend_curve >= 0) {
         s32 bi = hero_us.anim_blend_step;
 
-        m->key_time = hero_anim_blend_curves_us[hero_us.anim_blend_curve][bi];
+        m->anim_time = hero_anim_blend_curves_us[hero_us.anim_blend_curve][bi];
         hero_us.anim_blend_step = bi + 1;
     } else {
-        m->key_time = entry_time + hero_us.anim_key_rate;
+        m->anim_time = entry_time + hero_us.anim_key_rate;
     }
 
-    if (0.99f < m->key_time && m->key_time < 1.01f) {
-        m->key_time = 1.0f;
+    if (0.99f < m->anim_time && m->anim_time < 1.01f) {
+        m->anim_time = 1.0f;
     }
-    if (-0.01f < m->key_time && m->key_time < 0.01f) {
-        m->key_time = 0.0f;
+    if (-0.01f < m->anim_time && m->anim_time < 0.01f) {
+        m->anim_time = 0.0f;
     }
-    step = m->key_time - entry_time;
+    step = m->anim_time - entry_time;
 
-    if (1.0f <= m->key_time) {
+    if (1.0f <= m->anim_time) {
         f32 rate_kf = hero_anim_jump_key_rate_us[0];
         HeroGuiseAnimRemapView *b0 = &hero_pose_buffer_us[0];
         struct Hero *h;
@@ -76,50 +76,50 @@ void hero_anim_update_us(void) {
         } while (0);
 
         do {
-            if (m->seq != m->seq_want) {
-                m->seq = m->seq_want;
-                m->triggers = m->cls->anims[m->seq]->triggers;
+            if (m->prev_seq != m->cur_seq) {
+                m->prev_seq = m->cur_seq;
+                m->anim_trigger_count = m->pclass->sequences[m->prev_seq]->trigger_count;
             }
             hero_us.anim_blend_curve = -1;
             hero_us.anim_flags |= 1;
-            m->pose_cur = b0;
-            m->key = m->key_next;
+            m->prev_keyframe = b0;
+            m->prev_key = m->cur_key;
             copy_memory_aligned_us(b0, b0 + 1, 0x600);
-            m->key_next++;
+            m->cur_key++;
 
             if (hero_us.queued_frame_request != 0) {
                 hero_us.queued_frame_request = 0;
                 hero_us.anim_key_rate = rate_kf;
-                m->key_time = zero;
-                m->key_next = hero_us.queued_anim_frame;
-                m->pose_next = moby_anim_frame((Moby *)m, m->seq_want, m->key_next, b0 + 1);
+                m->anim_time = zero;
+                m->cur_key = hero_us.queued_anim_frame;
+                m->cur_keyframe = moby_anim_frame((Moby *)m, m->cur_seq, m->cur_key, b0 + 1);
                 hero_clear_queued_sequence();
                 sync_hero_mapped_moby_animation_frames();
-            } else if (hero_us.anim_loop_frame != -1 && hero_us.queued_anim_frame < m->key_next) {
+            } else if (hero_us.anim_loop_frame != -1 && hero_us.queued_anim_frame < m->cur_key) {
                 hero_us.anim_key_rate = 0.33333334f;
-                m->key_time = 0.0f;
-                m->key_next = hero_us.anim_loop_frame;
-                m->pose_next = moby_anim_frame((Moby *)m, m->seq_want, m->key_next, b0 + 1);
+                m->anim_time = 0.0f;
+                m->cur_key = hero_us.anim_loop_frame;
+                m->cur_keyframe = moby_anim_frame((Moby *)m, m->cur_seq, m->cur_key, b0 + 1);
                 sync_hero_mapped_moby_animation_frames();
             } else {
-                HeroAnimSequence *anim = m->cls->anims[m->seq_want];
+                HeroAnimSequence *anim = ((HeroAnimSequence *)m->pclass->sequences[m->cur_seq]);
 
-                if (m->key_next >= anim->frames) {
-                    m->key_next = 0;
+                if (m->cur_key >= anim->frames) {
+                    m->cur_key = 0;
                     h->anim_flags |= 2;
                 }
-                m->pose_next = moby_anim_frame((Moby *)m, m->seq_want, m->key_next, &hero_next_pose_buffer_us[0]);
-                m->key_time = m->key_time - 1.0f;
-                m->key_time = m->key_time / h->anim_key_rate;
-                h->anim_key_rate = ((f32 *)m->pose_cur)[0];
-                m->key_time = m->key_time * h->anim_key_rate;
+                m->cur_keyframe = moby_anim_frame((Moby *)m, m->cur_seq, m->cur_key, &hero_next_pose_buffer_us[0]);
+                m->anim_time = m->anim_time - 1.0f;
+                m->anim_time = m->anim_time / h->anim_key_rate;
+                h->anim_key_rate = ((vu0_v4 *) m->prev_keyframe)->x;
+                m->anim_time = m->anim_time * h->anim_key_rate;
             }
-        } while (1.0f <= m->key_time);
+        } while (1.0f <= m->anim_time);
     }
 
-    if (same && m->triggers != 0) {
-        HeroAnimSequence *anim = m->cls->anims[m->seq];
-        s32 new_frame = (m->key << 4) + (s32)(m->key_time * 16.0f);
+    if (same && m->anim_trigger_count != 0) {
+        HeroAnimSequence *anim = ((HeroAnimSequence *)m->pclass->sequences[m->prev_seq]);
+        s32 new_frame = (m->prev_key << 4) + (s32)(m->anim_time * 16.0f);
         s32 old_frame = (prev_key << 4) + (s32)(entry_time * 16.0f);
         s32 *trig = (s32 *)((u8 *)anim + 0x1C + anim->frames * 4);
         s32 i;
@@ -137,17 +137,17 @@ void hero_anim_update_us(void) {
         }
     }
 
-    if (m->slot != 0xFF) {
-        struct HeroAnimRow *row = sound_slots_base_us + (m->slot << 7);
+    if (m->sound_slot != 0xFF) {
+        struct HeroAnimRow *row = sound_slots_base_us + (m->sound_slot << 7);
 
         if (row->unk_DC != m) {
-            m->slot = 0xFF;
-        } else if (row->unk_CA != m->slot_last) {
-            sound_stop_us(m->slot);
-            m->slot = 0xFF;
+            m->sound_slot = 0xFF;
+        } else if (row->unk_CA != m->loop_sound) {
+            sound_stop_us(m->sound_slot);
+            m->sound_slot = 0xFF;
         }
-    } else if (m->slot_last != 0xFF) {
-        m->slot = moby_play_sound_us(m->slot_last, 4, m);
+    } else if (m->loop_sound != 0xFF) {
+        m->sound_slot = moby_play_sound_us(m->loop_sound, 4, m);
     }
 
     hero_back_follow_speed();
@@ -163,6 +163,6 @@ void hero_anim_update_us(void) {
             hero_us.anim_step = step;
         }
     }
-    hero_us.anim_changing = m->seq != m->seq_want;
+    hero_us.anim_changing = m->prev_seq != m->cur_seq;
 }
 /* localdecomp:end func_L01_0050BF58 */

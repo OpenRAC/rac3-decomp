@@ -2,29 +2,9 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "structs/globals_camera.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_0069DA60 */
-typedef struct ControlsWidgetMethods ControlsWidgetMethods;
-typedef struct ControlsWidget {
-    u8 pad[0x60];
-    ControlsWidgetMethods *methods;
-} ControlsWidget;
-struct ControlsWidgetMethods {
-    u8 pad0[0x1C];
-    void (*setState)(ControlsWidget *, s32, s32);
-    u8 pad20[0x40 - 0x20];
-    void (*setFont)(ControlsWidget *, s32);
-    u8 pad44[0x48 - 0x44];
-    void (*setAlignment)(ControlsWidget *, s32, s32);
-    void (*setFlags)(ControlsWidget *, s32, s32);
-    void (*setColor)(ControlsWidget *, s32);
-    u8 pad54[0x60 - 0x54];
-    void (*setChecked)(ControlsWidget *, s32);
-    u8 pad64[0x88 - 0x64];
-    void (*setSelection)(ControlsWidget *, s32);
-    u8 pad8C[0xA8 - 0x8C];
-    void (*setNumber)(ControlsWidget *, s32);
-};
 typedef struct ControlsPreset {
     u8 axisTwo;
     u8 axisOne;
@@ -45,7 +25,7 @@ typedef struct ControlsChanges {
 } ControlsChanges;
 typedef struct ControlsScreen {
     u8 pad0[0x110];
-    ControlsWidget *items[7];
+    struct MpWidget *items[7];
     u8 pad12C[0x2A8 - 0x12C];
     ControlsChanges controls;
     ControlsProfile *profile;
@@ -87,15 +67,15 @@ void mp_controls_open(ControlsScreen *screen)
 
     for (i = 0; i < 6; i++) {
         if (i != 3) {
-            screen->items[i]->methods->setFont(screen->items[i], 1);
-            screen->items[i]->methods->setFlags(screen->items[i], 0x40, 1);
-            screen->items[i]->methods->setState(screen->items[i], 3, 0);
+            screen->items[i]->vtable->set_font_mode(screen->items[i], 1);
+            screen->items[i]->vtable->set_flags(screen->items[i], 0x40, 1);
+            screen->items[i]->vtable->on_state_change(screen->items[i], 3, 0);
         }
     }
-    screen->items[6]->methods->setColor(screen->items[6], D_001DCC24_sda);
-    screen->items[4]->methods->setState(screen->items[4], 1, 0);
-    screen->items[3]->methods->setState(screen->items[3], 3, 0);
-    screen->items[4]->methods->setAlignment(screen->items[4], 1, 3);
+    screen->items[6]->vtable->set_colour(screen->items[6], D_001DCC24_sda);
+    screen->items[4]->vtable->on_state_change(screen->items[4], 1, 0);
+    screen->items[3]->vtable->on_state_change(screen->items[3], 3, 0);
+    screen->items[4]->vtable->set_anchor(screen->items[4], 1, 3);
 
     profile = screen->profile;
     if (profile != 0) {
@@ -106,15 +86,15 @@ void mp_controls_open(ControlsScreen *screen)
             screen->controls.presets[scheme].axisTwo = screen->profile->presets[scheme].axisTwo;
             screen->controls.presets[scheme].axisOne = screen->profile->presets[scheme].axisOne;
         }
-        screen->items[0]->methods->setSelection(screen->items[0], screen->profile->presets[3].axisTwo);
-        screen->items[1]->methods->setSelection(screen->items[1], screen->profile->presets[screen->profile->presets[3].axisTwo].axisOne);
+        screen->items[0]->vtable->set_cursor(screen->items[0], screen->profile->presets[3].axisTwo);
+        screen->items[1]->vtable->set_cursor(screen->items[1], screen->profile->presets[screen->profile->presets[3].axisTwo].axisOne);
         if (screen->profile->presets[3].axisTwo == 0) {
-            screen->items[2]->methods->setSelection(screen->items[2], screen->profile->presets[screen->profile->presets[3].axisTwo].axisTwo ^ 1);
+            screen->items[2]->vtable->set_cursor(screen->items[2], screen->profile->presets[screen->profile->presets[3].axisTwo].axisTwo ^ 1);
         } else {
-            screen->items[2]->methods->setSelection(screen->items[2], screen->profile->presets[screen->profile->presets[3].axisTwo].axisTwo);
+            screen->items[2]->vtable->set_cursor(screen->items[2], screen->profile->presets[screen->profile->presets[3].axisTwo].axisTwo);
         }
-        screen->items[3]->methods->setNumber(screen->items[3], screen->profile->presets[screen->profile->presets[3].axisTwo].sensitivity);
-        screen->items[5]->methods->setChecked(screen->items[5], screen->controls.toggle);
+        screen->items[3]->vtable->set_value(screen->items[3], screen->profile->presets[screen->profile->presets[3].axisTwo].sensitivity);
+        screen->items[5]->vtable->set_on(screen->items[5], screen->controls.toggle);
     }
     mp_controls_refresh_diagram(screen);
 }

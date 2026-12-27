@@ -2,6 +2,7 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
 #include "vu0.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L06_00353B28 */
 typedef struct {
@@ -16,7 +17,7 @@ extern f32 rand_angle_us(void);
 extern f32 fast_cos_us(f32);
 extern f32 fast_sin_us(f32);
 extern s32 rand_below_us(s32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 
 /* Spawns a_3 flame particles at a2 when it is within 20 units above the ground below it, with fewer
  * and fainter ones the higher it is; returns without spawning below a minimum count. */
@@ -30,7 +31,7 @@ void megabot_spawn_ground_dust_us(s32 a0, s32 a1, vu0_v4 *a2, s32 a3) {
     f32 r;
     f32 t;
     s32 n;
-    u8 *b;
+    struct Particle *b;
 
     s = *a2;
     p = *a2;
@@ -57,8 +58,8 @@ void megabot_spawn_ground_dust_us(s32 a0, s32 a1, vu0_v4 *a2, s32 a3) {
                 q.z = z;
                 b = particle_spawn_flame(pp, qq, 0x3C, 0x303234, rand_below_us(3), n, 0, 0, 157500.0f, 315000.0f, 0.0f);
                 if (b != 0) {
-                    b[2] = *D_L06_0021E4D8.unk_5C;
-                    b[3] = 0x48;
+                    b->texture = *D_L06_0021E4D8.unk_5C;
+                    b->blend = 0x48;
                 }
                 a3--;
             } while (a3 != 0);

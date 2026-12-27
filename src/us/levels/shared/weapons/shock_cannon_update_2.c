@@ -59,7 +59,7 @@ void shock_cannon_muzzle_burst_us(void *unused, vu0_q *position) {
             struct ShockCannonMuzzleRecord *p;
             particle->unk_03 = 72;
             particle->unk_0A = 60;
-            p = (u8 *)particle + 0x20;
+            p = particle->unk_20;
             particle->unk_09 = 68;
             p->unk_1C = 5.0f;
             p->unk_04 = 3;

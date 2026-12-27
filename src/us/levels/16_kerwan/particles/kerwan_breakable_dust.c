@@ -3,13 +3,14 @@
 #include "names/us/levels/level_16.h"
 #include "names/us/levels/shared.h"
 #include "vu0.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L16_003E0EB0 */
 extern void vec_random_direction_length(f32 *, f32, f32);
 extern f32 rand_range_us(f32, f32);
 extern s32 rand_int_us(s32, s32);
 extern s32 rand_below_us(s32);
-extern u8 *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern u8 *particle_type_records_kerwan[];
 
 typedef struct {
@@ -27,7 +28,7 @@ void kerwan_breakable_dust_us(KerwanBreakableDustObj *obj, vu0_q *vec)
     s32 i;
     f32 f20;
     s32 a2;
-    u8 *r;
+    struct Particle *r;
 
     *(vu0_q *)pos = *vec;
     pos[2] = obj->unk_18 + 1.179f;
@@ -39,8 +40,8 @@ void kerwan_breakable_dust_us(KerwanBreakableDustObj *obj, vu0_q *vec)
         a2 = rand_int_us(0x5A, 0x96);
         r = particle_spawn_sprite_us(pos, buf, a2, 0x827770, -1, 0x7F, 0x7F, f20 * 210000.0f, f20 * 210000.0f, 0.0026666669f, 0);
         if (r != 0) {
-            r[2] = particle_type_records_kerwan[0x61][rand_below_us(3) + 0xA];
-            r[3] = 0x44;
+            r->texture = particle_type_records_kerwan[0x61][rand_below_us(3) + 0xA];
+            r->blend = 0x44;
         }
     }
 }

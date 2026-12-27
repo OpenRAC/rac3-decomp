@@ -465,7 +465,7 @@ void green_gladiator_activate(struct Moby *moby) {
     struct Moby *item_in_hand;
     if (vars->unk_28D != 3) {
         offset = 0;
-        ((f32 *)&offset)[2] = 1.6f;
+        ((vu0_v4 *) &offset)->z = 1.6f;
         vars->unk_498 = rope_spawn(moby, 1, &offset,
             ((GreenGladiatorActivateVarsUnk270 *)vars->unk_270)->floor_z, (f32)vars->damage);
     }

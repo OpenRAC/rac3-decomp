@@ -5,19 +5,23 @@
 #include "structs/mp_hero.h"
 #include "structs/shared_gameplay_records.h"
 #include "structs/shared_network_records.h"
+#include "structs/enemy.h"
 
 #include "vu0.h"
+#include "structs/guber.h"
 extern struct MpHero *mp_player_objects_us[8] __attribute__((section(".sdata")));
 extern void mp_morph_creature_remove_us(void *, s32, s32);
 extern s32 rand_int_mp_us(s32, s32);
 extern f32 rand_range_mp_us(f32, f32);
 #include "vu0.h"
+#include "structs/guber.h"
 #include "structs/moby.h"
 #include "structs/globals_network.h"
 #include "structs/network_types.h"
 
 /* localdecomp:start func_L39_0051D918 */
 #include "vu0.h"
+#include "structs/guber.h"
 
 extern vu0_q coll_hit_position_mp_us;
 extern u8 hero_value_decode_table_us[];
@@ -25,7 +29,7 @@ extern s32 D_L39_0024D590_b;
 extern struct GameCameraMp game_camera_mp_us;
 extern f32 coll_sphere_cast(f32, void *, void *, s32, void *);
 extern void hero_clear_weapons_mp(void *);
-extern u8 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern void hero_place_mp_us(void *, void *, void *, s32, s32, s32, s32);
 extern void hero_die_mp_us(void *, s32);
 extern f32 func_L39_005B25C8_0051D918(void);
@@ -78,7 +82,7 @@ static __inline__ u32 dec5_0051DD30(u8 *p) {
 void mp_morph_creature_remove_us(void *m0, s32 a1, s32 a2) {
     struct MpMorphCreatureRecord *m = m0;
     struct MpHero *p;
-    u8 *q;
+    struct DamageRecord *q;
     s32 i;
     s32 j;
     f32 ra, rb, rc, p1, p2;
@@ -103,7 +107,7 @@ void mp_morph_creature_remove_us(void *m0, s32 a1, s32 a2) {
         if (a1) {
             hero_clear_weapons_mp(p);
             q = moby_damage_record_us(p->body_moby);
-            if (q) q[0xE] = 1;
+            if (q) q->life_state = 1;
             if (p->is_local) {
                 p->can_look = 1;
                 hero_place_mp_us(p, &m->position, &m->rotation, 0, 1, 1, 0);
@@ -115,7 +119,7 @@ void mp_morph_creature_remove_us(void *m0, s32 a1, s32 a2) {
                 p->position = m->position;
                 p->rotation = m->rotation;
                 hero_die_mp_us(p, 0);
-                (*(s32 (**)(void *, s32, s32, s32, s32))((u8 *)p->vtable + 0x34))(p, 0x76, 0, 1, 0);
+                (((s32 (*)(void *, s32, s32, s32, s32)) ((struct GuberVtable *) p->vtable)->set_state))(p, 0x76, 0, 1, 0);
                 if (p->is_local == 0) p->can_look = 2;
             }
         }

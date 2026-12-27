@@ -336,7 +336,7 @@ void arena_boss_init(struct Moby *moby) {
    below 65% and then 30%, enters the death state at zero, updates the health display and
    probably the camera focus. */
 void arena_boss_take_damage(struct Moby *moby) {
-    extern u8 *damage_queue_get(void *, s32, s32);
+    extern struct MobyHit *damage_queue_get(void *, s32, s32);
     extern f32 moby_hit_damage(void *, void *);
     extern void item_damage_tally_add(void *, s32, f32);
     extern void moby_hit_flash_start_front(void *, void *);
@@ -359,7 +359,7 @@ void arena_boss_take_damage(struct Moby *moby) {
     extern f32 vec_distance_squared(void *, void *);
     extern void moby_ground_probe(void *);
     struct ArenaBossVars *vars;
-    struct SmallBlastPos *hit;
+    struct MobyHit *hit;
     s32 animation;
     f32 damage;
     vars = moby->pvar;
@@ -368,7 +368,7 @@ void arena_boss_take_damage(struct Moby *moby) {
     damage = moby_hit_damage(moby, hit);
     moby->hit = 255;
     if ((moby->mode_flags & 0x4000) && damage > 0.0f) {
-        if (hit && hit->moby && ((struct ArenaBossTakeDamageRecord *)hit->moby)->unk_AA == 0x1A1C) damage = 1.0f;
+        if (hit && hit->attacker && ((struct ArenaBossTakeDamageRecord *)hit->attacker)->unk_AA == 0x1A1C) damage = 1.0f;
         vars->damage.health -= damage;
         item_damage_tally_add(moby, vars->damage.weapon, damage);
         vars->pulse.to[0] = 255;

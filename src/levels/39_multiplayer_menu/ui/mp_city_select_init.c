@@ -85,7 +85,7 @@ struct MpCitySelectScreen *mp_city_select_init(struct MpCitySelectScreen *screen
     CitySelectPage page;
 
     mp_menu_init(screen);
-    screen->unk_2A4 = (u8 *)screen + 0x3AC;
+    screen->unk_2A4 = screen->unk_3AC;
     screen->unk_60 = mp_city_select_methods;
 
     A_init_006C8050(&title, text_get(0xFB6), 0.5f, 0.32f, 1.0f, 1.0f);

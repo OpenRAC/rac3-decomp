@@ -6,6 +6,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0.h"
+#include "structs/particle.h"
 extern s32 rand_int_us(s32, s32);
 extern f32 rand_range_us(f32, f32);
 extern f32 rand_range_signed_us(f32, f32);
@@ -30,10 +31,10 @@ extern void blast_pieces_spawn_us(void *, void *, void *, s32, s32, s32, s32, s3
 extern void vec_set_length_us(void *, void *, f32);
 extern f32 fast_atan2_us(f32, f32);
 extern void dir_from_angles_us(void *, f32, f32, f32);
-extern struct BigBlastBurstRecord2 *particle_spawn_smoke_us(void *, f32, f32, f32, s32, f32, void *, u32, s32);
+extern struct Particle *particle_spawn_smoke_us(void *, f32, f32, f32, s32, f32, void *, u32, s32);
 extern f32 fast_cos_us(f32);
 extern f32 fast_sin_us(f32);
-extern struct BigBlastBurstRecord2 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern f32 hero_gravity_down_us[];
 extern void vec_scale_us(f32 *, f32 *, f32);
 
@@ -88,7 +89,7 @@ void big_blast_burst_us(struct Moby *a0, f32 *a1, s32 a2) {
     for (i = 0; i < n; i++) {
         f32 a;
         f32 b;
-        struct BigBlastBurstRecord2 *q;
+        struct Particle *q;
         p50.x = mid.x + rand_range_signed_us(0.0f, 1.0f);
         s = -s;
         p50.y = mid.y + rand_range_signed_us(0.0f, 1.0f);
@@ -99,16 +100,16 @@ void big_blast_burst_us(struct Moby *a0, f32 *a1, s32 a2) {
         q = particle_spawn_smoke_us(&p50, 0.0f, 1.0f, 1.01f, s, 315000.0f, &v60, 0x7F60A0FF, 1);
         if (q != 0) {
             s32 r;
-            struct BigBlastBurstRecord *data;
+            SmokeData *data;
             r = rand_int_us(0x28, 0x46);
-            q->unk_09 = 0x44;
-            q->unk_0A = (r);
-            data = (u8 *)q + 0x20;
-            data->unk_04 = 3;
+            q->draw_range = 0x44;
+            q->timer = (r);
+            data = &q->data.smoke;
+            data->state = 3;
             r = rand_int_us(1, 10);
-            data->unk_0A = 0x40;
-            data->unk_1C = (r);
-            data->unk_0B = q->unk_0A;
+            data->alpha = 0x40;
+            data->drift.w = (r);
+            data->fade_frames = q->timer;
         }
     }
 
@@ -132,7 +133,7 @@ void big_blast_burst_us(struct Moby *a0, f32 *a1, s32 a2) {
         f32 big;
         f32 sp;
         f32 yaw;
-        struct BigBlastBurstRecord2 *q;
+        struct Particle *q;
         k = rand_range_signed_us(2.0f, 5.0f);
         r = rand_int_us(0x32, 0x50);
         p50.x = mid.x + rand_range_signed_us(0.0f, 0.1f);
@@ -157,7 +158,7 @@ void big_blast_burst_us(struct Moby *a0, f32 *a1, s32 a2) {
         sz *= 6.0f;
         q = particle_spawn_flame(&p50, &v60, col, 0x202080, -k, 0x30, 0x30, sz * 210000.0f, 4200.0f, 0.00405555591f, 1);
         if (q != 0) {
-            q->unk_02 = *particle_type_textures_us[0x35];
+            q->texture = *particle_type_textures_us[0x35];
         }
     }
 
@@ -181,7 +182,7 @@ void big_blast_burst_us(struct Moby *a0, f32 *a1, s32 a2) {
         s32 k;
         s32 r;
         f32 sz;
-        struct BigBlastBurstRecord2 *q;
+        struct Particle *q;
         vec_scale_us(&v60.x, hero_gravity_down_us, -(rand_range_us(0.2f, 3.0f) * 0.0166666675f));
         r = (rand_int_us(0x5A, 0xB4));
         k = rand_range_signed_us(1.0f, 2.0f);
@@ -191,16 +192,16 @@ void big_blast_burst_us(struct Moby *a0, f32 *a1, s32 a2) {
         p70.z = mid.z + rand_range_signed_us(0.0f, 0.75f);
         q = particle_spawn_smoke_us(&p70, 0.0f, 1.0f, 1.01f, k, sz, &v60, 0x7F202020, 1);
         if (q != 0) {
-            struct BigBlastBurstRecord *data;
-            q->unk_0A = r;
-            q->unk_03 = 0x44;
-            q->unk_09 = 0x44;
-            data = (u8 *)q + 0x20;
+            SmokeData *data;
+            q->timer = r;
+            q->blend = 0x44;
+            q->draw_range = 0x44;
+            data = &q->data.smoke;
             k = rand_int_us(7, 0xF);
-            data->unk_04 = 3;
-            data->unk_0A = 0x7F;
-            data->unk_1C = (k);
-            data->unk_0B = q->unk_0A;
+            data->state = 3;
+            data->alpha = 0x7F;
+            data->drift.w = (k);
+            data->fade_frames = q->timer;
         }
     }
 }

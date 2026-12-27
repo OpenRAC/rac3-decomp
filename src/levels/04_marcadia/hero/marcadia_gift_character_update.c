@@ -7,6 +7,7 @@
 #include "vu0.h"
 #include "structs/hero_types.h"
 #include "structs/moby.h"
+#include "pvars/marcadia.h"
 
 /* localdecomp:start func_L04_003BFB80 */
 extern s32 D_00142C28[];
@@ -59,7 +60,7 @@ extern void joint_layer_drive(void *, void *, s32, f32, f32);
    and in front, or towards random points. */
 void marcadia_gift_character_update(struct Moby *moby) {
     VectorQuadUnion look_target, eyes, to_target;
-    struct Moby *pvars = moby->pvar;
+    struct MarcadiaGiftCharacterVars *pvars = moby->pvar;
     s32 look;
     f32 gain;
     f32 damping;
@@ -90,12 +91,12 @@ void marcadia_gift_character_update(struct Moby *moby) {
         }
         D_L04_001DFB30[2] = 1;
         if (!game_mode_in_cutscene()) {
-            progress_flag_set(((void **)pvars)[0x49]);
+            progress_flag_set(pvars->progress_flag);
             help_show(0xC9B, 0x5E);
             message_show_from_table(0x1F, 0);
             hero_item_grant(0x1F);
             objectives_refresh_all();
-            moby_set_triggered(D_L04_001DFD98[1] + (((s32 *)pvars)[0x4A] << 8), 1);
+            moby_set_triggered(D_L04_001DFD98[1] + (pvars->trigger_moby << 8), 1);
             ((s32 (*)(s32))((struct Moby *)class_vtable_get_kind0(0x19E1, 0x6C))->pvar)(10);
             checkpoint_save(hero_position, hero_position + 0x10);
             D_L04_001DFB30[2] = 0;
@@ -106,8 +107,8 @@ void marcadia_gift_character_update(struct Moby *moby) {
         break;
     }
     if (moby->state != 0) {
-        if (moby->cur_seq == 5 && timer_tick(&((s32 *)pvars)[0x47])) {
-            ((s32 *)pvars)[0x47] = (rand_range(1200.0f, 2400.0f) * 5.0f + 2.0f) / 6.0f;
+        if (moby->cur_seq == 5 && timer_tick(&pvars->idle_timer)) {
+            pvars->idle_timer = (rand_range(1200.0f, 2400.0f) * 5.0f + 2.0f) / 6.0f;
             if (moby->cur_seq != 5) moby_anim_blend(moby, 5, 0, 8);
         } else if ((moby->anim_flags & 2) && moby->cur_seq != 5) {
             moby_anim_blend(moby, 5, 0, 8);
@@ -120,25 +121,25 @@ void marcadia_gift_character_update(struct Moby *moby) {
         look = 1;
         if (vec_distance_xy(&*(vu0_q *)&moby->position, hero_position) < 8.0f &&
             angle_between(moby->rotation.z, fast_atan2(((struct Moby *)(hero_position - 0x80))->matrix[2].x - moby->position.x, ((struct Moby *)(hero_position - 0x80))->matrix[2].y - moby->position.y)) < 1.5707964f) {
-            if (vec_length(hero_position + 0x90) > 0.01f) ((s32 *)pvars)[0x45] = 100;
-            else timer_tick(&((s32 *)pvars)[0x45]);
-        } else if (((s32 *)pvars)[0x45]) {
-            ((s32 *)pvars)[0x45] = 0;
-            ((vu0_q *)pvars)[0x10] = hero_pickup_point[0];
+            if (vec_length(hero_position + 0x90) > 0.01f) pvars->hero_look_timer = 100;
+            else timer_tick(&pvars->hero_look_timer);
+        } else if (pvars->hero_look_timer) {
+            pvars->hero_look_timer = 0;
+            pvars->look_point = hero_pickup_point[0];
         }
-        if (timer_tick(&((s32 *)pvars)[0x46])) {
-            ((s32 *)pvars)[0x46] = (rand_range(180.0f, 300.0f) * 5.0f + 2.0f) / 6.0f;
+        if (timer_tick(&pvars->look_timer)) {
+            pvars->look_timer = (rand_range(180.0f, 300.0f) * 5.0f + 2.0f) / 6.0f;
             yaw = angle_add(moby->rotation.z, rand_range(-90.0f, 90.0f) * 0.017453292f);
             pitch = rand_range(0.0f, 30.0f);
-            dir_from_angles(&((vu0_q *)pvars)[0x10], 6.0f, yaw, pitch * 0.017453292f);
+            dir_from_angles(&pvars->look_point, 6.0f, yaw, pitch * 0.017453292f);
             __asm__("lqc2 $vf1, %1\n\tlqc2 $vf2, %2\n\tvadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0"
-                    : "=m"(((vu0_q *)pvars)[0x10]) : "m"(((vu0_q *)pvars)[0x10]), "m"(*(vu0_q *)&moby->position) : "vf1", "vf2");
+                    : "=m"(pvars->look_point) : "m"(pvars->look_point), "m"(*(vu0_q *)&moby->position) : "vf1", "vf2");
         }
-        if (((s32 *)pvars)[0x45]) {
+        if (pvars->hero_look_timer) {
             gain = 0.04f;
             damping = 0.3f;
             look_target.q = hero_pickup_point[0];
-        } else look_target.q = ((vu0_q *)pvars)[0x10];
+        } else look_target.q = pvars->look_point;
     }
     if (look) {
         eyes.q = *(vu0_q *)&moby->position;
@@ -151,16 +152,16 @@ void marcadia_gift_character_update(struct Moby *moby) {
         else if (look_yaw < -1.5707964f) look_yaw = -1.5707964f;
         if (pitch > 0.5235988f) pitch = 0.5235988f;
         else if (pitch < -0.5235988f) pitch = -0.5235988f;
-        *(f32 *)&pvars->update = pitch;
-        *(f32 *)&pvars->pvar = look_yaw * 0.6f;
-        pvars->matrix[2].z = look_yaw * 0.4f;
+        pvars->head.target.y = pitch;
+        pvars->head.target.z = look_yaw * 0.6f;
+        pvars->body.target.z = look_yaw * 0.4f;
     }
     if (moby->in_view && vec_distance_squared(camera_transform_marcadia, &*(vu0_q *)&moby->position) < 576.0f) {
         moby_ground_probe(moby);
         moby->shadow_range = 22;
     }
-    if (cheat_big_clank[1]) pvars->height_min = 2.75f;
-    joint_layer_drive(moby, pvars, 0, gain * 1.44f, damping * 1.44f);
-    joint_layer_drive(moby, &pvars->bsphere_class, 1, gain * 1.44f, damping * 1.44f);
+    if (cheat_big_clank[1]) pvars->head.factor = 2.75f;
+    joint_layer_drive(moby, &pvars->head, 0, gain * 1.44f, damping * 1.44f);
+    joint_layer_drive(moby, &pvars->body, 1, gain * 1.44f, damping * 1.44f);
 }
 /* localdecomp:end func_L04_003BFB80 */

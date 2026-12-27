@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/levels/data_39.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
@@ -10,12 +11,12 @@ LINKER_REMNANT("asm/levels", func_L39_005BE850);
 
 /* localdecomp:start func_L39_005BE878 */
 
-extern struct Moby *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern void vec_set_length(void *, void *, f32);
 
 /* Writes a moby's aim point: its position raised along its up axis by the height in its damage
    record, or the plain position when it has no record. */
-void moby_aim_point_mp(struct Moby *moby, u8 *out_point, struct Moby *damage_record) {
+void moby_aim_point_mp(struct Moby *moby, u8 *out_point, struct DamageRecord *damage_record) {
     if (damage_record == 0) {
         damage_record = moby_damage_record(moby);
         if (damage_record == 0) {
@@ -23,7 +24,7 @@ void moby_aim_point_mp(struct Moby *moby, u8 *out_point, struct Moby *damage_rec
             return;
         }
     }
-    vec_set_length(out_point, &moby->matrix[2], damage_record->position.x);
+    vec_set_length(out_point, &moby->matrix[2], damage_record->aim_height);
     __asm__ __volatile__(
         "lqc2 $vf2, 0x10(%0)\n"
         "lqc2 $vf1, 0x0(%1)\n"

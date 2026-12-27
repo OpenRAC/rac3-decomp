@@ -1,10 +1,12 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001d66b0.h"
 #include "names/levels/single/d_l01_00221098.h"
 #include "structs/moby.h"
 #include "structs/moby_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L01_004495F0 */
 #include "vu0.h"
@@ -12,7 +14,7 @@ extern u8 zero_vector;
 __asm__(".extern D_L01_001D66B0, 16");
 extern u8 *particle_type_textures[];
 extern s32 moby_shadow_shapes_build_to(void *, s32);
-extern FlameDamageRecord *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern s32 moby_random_volume_points(void *, s32, void *, void *, f32);
 extern void rand_direction(void *, f32, f32);
 extern s32 rand_int(s32, s32);
@@ -23,7 +25,7 @@ extern void vec_scale(void *, void *, f32);
 extern void vec_set_length(void *, void *, f32);
 extern f32 vec_length(void *);
 extern f32 vec3_dot(void *, void *);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 
 /* Like `moby_volume_flames`, spawning particles over a moby's volumes, but the ones on volume
    records are tinted 0xAF8080, rise more slowly and use a random one of three textures. */
@@ -41,7 +43,7 @@ void moby_burn_particles_tinted(struct Moby *moby, s32 unused, void *mask) {
         FlameVolume *volume = (FlameVolume *)scratch;
         s32 i;
         for (i = 0; i < volume_count; i++, volume++) {
-            u8 *particle;
+            struct Particle *particle;
             s32 pick;
             if (volume->b.w == 0.0f) {
                 position = volume->a;
@@ -58,11 +60,11 @@ void moby_burn_particles_tinted(struct Moby *moby, s32 unused, void *mask) {
                 if (particle != 0) {
                     pick = rand_int(0, 3);
                     if (pick == 0) {
-                        particle[2] = *particle_type_textures[0x198 / 4];
+                        particle->texture = *particle_type_textures[0x198 / 4];
                     } else if (pick == 1) {
-                        particle[2] = *particle_type_textures[0x5C / 4];
+                        particle->texture = *particle_type_textures[0x5C / 4];
                     } else if (pick > 1) {
-                        particle[2] = particle_type_textures[0x184 / 4][0xA];
+                        particle->texture = particle_type_textures[0x184 / 4][0xA];
                     }
                 }
             } else {
@@ -84,18 +86,18 @@ void moby_burn_particles_tinted(struct Moby *moby, s32 unused, void *mask) {
                 if (particle != 0) {
                     pick = rand_int(0, 3);
                     if (pick == 0) {
-                        particle[2] = *particle_type_textures[0x198 / 4];
+                        particle->texture = *particle_type_textures[0x198 / 4];
                     } else if (pick == 1) {
-                        particle[2] = *particle_type_textures[0x5C / 4];
+                        particle->texture = *particle_type_textures[0x5C / 4];
                     } else if (pick > 1) {
-                        particle[2] = particle_type_textures[0x184 / 4][0xA];
+                        particle->texture = particle_type_textures[0x184 / 4][0xA];
                     }
                 }
             }
         }
     } else {
-        FlameDamageRecord *record = moby_damage_record(moby);
-        if (record != 0 && record->unk_10 > 5.0f) {
+        struct DamageRecord *record = moby_damage_record(moby);
+        if (record != 0 && record->aim_height > 5.0f) {
             return;
         }
         point_count = moby_random_volume_points(moby, 8, points, mask, 6.0f);
@@ -114,7 +116,7 @@ void moby_burn_particles_tinted(struct Moby *moby, s32 unused, void *mask) {
                     extra_life = (s32)(d * d * d * d * d * d * 20.0f);
                 }
                 for (j = 0; j >= 0; j--) {
-                    u8 *particle;
+                    struct Particle *particle;
                     {
                 s32 life = ((rand_int(10, 20) + extra_life) * 5 + 2) / 6;
                     s32 spin = rand_int(-10, 10);
@@ -124,11 +126,11 @@ void moby_burn_particles_tinted(struct Moby *moby, s32 unused, void *mask) {
                 }
                     if (particle != 0) {
                         if (rand_below(3) != 0) {
-                            particle[2] = particle_type_textures[0x16C / 4][4];
-                            particle[3] = rand_below(4) != 0 ? 0x44 : 0x48;
+                            particle->texture = particle_type_textures[0x16C / 4][4];
+                            particle->blend = rand_below(4) != 0 ? 0x44 : 0x48;
                         } else {
-                            particle[2] = *particle_type_textures[0x16C / 4];
-                            particle[3] = 0x48;
+                            particle->texture = *particle_type_textures[0x16C / 4];
+                            particle->blend = 0x48;
                         }
                     }
                 }

@@ -3,6 +3,7 @@
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
 #include "structs/veldin_records.h"
+#include "structs/particle.h"
 
 #include "vu0.h"
 #include "structs/moby.h"
@@ -19,10 +20,10 @@ extern f32 rand_range_signed_us(f32, f32);
 extern f32 rand_range_us(f32, f32);
 extern s32 rand_int_us(s32, s32);
 extern s32 random_next_us(void);
-extern struct CampaignEmberShotParticle *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern s32 rand_below_us(s32);
 extern void vec_jitter_us(f32 *, f32);
-extern struct CampaignEmberShotParticle *particle_spawn_fire_puff_us(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
+extern struct Particle *particle_spawn_fire_puff_us(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
 
 /* Spawns a trail of ember particles along a moby's velocity between two points, plus an occasional
  * fire puff, with random life, size and a blue tint. */
@@ -52,7 +53,7 @@ void campaign_ember_shot_trail_emit_us(struct Moby *m, vu0_v4 *pa, vu0_v4 *pb) {
         s32 r;
         s32 size;
         s32 color;
-        struct CampaignEmberShotParticle *p;
+        struct Particle *p;
         f32 s = rand_range_us(0.1f, 0.2f) * 0.0166666675f;
         vec_scale_us(&v30, &v60, -s);
         r = rand_int_us(3, 6);
@@ -66,14 +67,14 @@ void campaign_ember_shot_trail_emit_us(struct Moby *m, vu0_v4 *pa, vu0_v4 *pb) {
         p = particle_spawn_ember_us(&c, &v30, r, size, color, life, 63000.004f, 10000.0f, 1.0f, 0.0f, 0.0f);
         vec_add_ab(&c, &c, &d);
         if (p != 0) {
-            p->unk_02 = *particle_type_textures_us[0x5C / 4];
-            p->unk_03 = (size == 0x40) ? 0x48 : 0x44;
+            p->texture = *particle_type_textures_us[0x5C / 4];
+            p->blend = (size == 0x40) ? 0x48 : 0x44;
         }
     }
     if (rand_below_us(2)) {
         s32 color;
         s32 x;
-        struct CampaignEmberShotParticle *p;
+        struct Particle *p;
         vec_scale_us(&v70, vel, -0.0333333351f);
         color = 0x7F80DFFF;
         vec_jitter_us(&v70.x, 0.10000000894f);
@@ -82,8 +83,8 @@ void campaign_ember_shot_trail_emit_us(struct Moby *m, vu0_v4 *pa, vu0_v4 *pb) {
         x = rand_int_us(10, 20);
         p = particle_spawn_fire_puff_us(&m->position, &v70, color, 0xFF, x, 0, -1, -1, 0, 94500.0f);
         if (p != 0) {
-            p->unk_2C = 0.00166666671f;
-            p->unk_02 = *particle_type_textures_us[0xD4 / 4];
+            p->data.fire_puff.velocity.w = 0.00166666671f;
+            p->texture = *particle_type_textures_us[0xD4 / 4];
         }
     }
 }

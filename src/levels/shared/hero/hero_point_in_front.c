@@ -250,7 +250,7 @@ f32 hero_frame_length_xy(V_0050D430 *vector) {
         return vec_length_xy(vector);
     case 1:
     case 2:
-        matrix_from_angles(&rotation, ((u8 *)ratchet->body_moby) + 240);
+        matrix_from_angles(&rotation, &((struct Moby *) ratchet->body_moby)->rotation);
         matrix_transpose_rotation(&inverse, &rotation);
         vec4_transform(&local, vector, &inverse);
         return vec_length_xy(&local);
@@ -1073,7 +1073,7 @@ void hero_place_attached_mobys(s32 ratchet_moby, struct HeroPlaceAttachedFirst *
     hero_attach_matrices(ratchet_moby);
     attach_position = hero_attach_position_4;
     *(vu0_q *)&first->unk_10 = *(vu0_q *)attach_position;
-    copy_matrix_rows3((u8 *)first + 192, attach_position - 48);
+    copy_matrix_rows3(&first->unk_C0, attach_position - 48);
     refresh_moby_spatial_bounds_from_basis(first);
     build_pose_frame(D_L01_001DBD60, hero_prop_pose_buffer_1, first->moby_class, 0, ratchet_moby);
     first->unk_58 = hero_prop_pose_buffer_1;
@@ -1082,7 +1082,7 @@ void hero_place_attached_mobys(s32 ratchet_moby, struct HeroPlaceAttachedFirst *
     first->unk_40 = 0;
     if (second != 0) {
         *(vu0_q *)&second->unk_10 = ((vu0_q *)attach_position)[-8];
-        copy_matrix_rows3((u8 *)second + 192, attach_position - 176);
+        copy_matrix_rows3(&second->unk_C0, attach_position - 176);
         refresh_moby_spatial_bounds_from_basis(second);
         build_pose_frame(D_L01_001DBD70, hero_prop_pose_buffer_2, second->moby_class, 0, ratchet_moby);
         second->unk_58 = hero_prop_pose_buffer_2;
@@ -1092,7 +1092,7 @@ void hero_place_attached_mobys(s32 ratchet_moby, struct HeroPlaceAttachedFirst *
     }
     if (third != 0) {
         *(vu0_q *)&third->unk_10 = ((vu0_q *)attach_position)[-4];
-        copy_matrix_rows3((u8 *)third + 192, attach_position - 112);
+        copy_matrix_rows3(&third->unk_C0, attach_position - 112);
         refresh_moby_spatial_bounds_from_basis(third);
         build_pose_frame(D_L01_001DBD88, hero_prop_pose_buffer_3, third->moby_class, 0, ratchet_moby);
         third->unk_58 = hero_prop_pose_buffer_3;

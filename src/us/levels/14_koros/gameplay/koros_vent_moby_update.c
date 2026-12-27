@@ -5,6 +5,7 @@
 #include "common.h"
 #include "structs/globals_gameplay.h"
 #include "structs/gameplay_types.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L14_0035CB20 */
 #include "vu0.h"
@@ -23,7 +24,7 @@ extern void moby_set_state(void *, s32, s32);
 /* Picks the side of the moby that was hit. If enough health is gone, breaks off the first bangle
    still attached in that quadrant's order, starts venting from it and enters state 2. */
 void koros_vent_break_side_bangle_us(void *moby, void *target) {
-    struct KorosVentBreakRecord2 *a0 = moby;
+    struct Moby *a0 = moby;
     struct KorosVentQuadrantAngleBounds thr = koros_vent_quadrant_angle_bounds_us;
     KorosVentMobyUpdateView l0 = koros_vent_bangle_order_quadrant0_us[0];
     KorosVentMobyUpdateView l1 = koros_vent_bangle_order_quadrant1_us[0];
@@ -39,12 +40,12 @@ void koros_vent_break_side_bangle_us(void *moby, void *target) {
     s32 d;
     s32 b;
     u16 mask;
-    s = a0->unk_68;
-    vec_sub_ba(&v, target, &a0->unk_10);
+    s = a0->pvar;
+    vec_sub_ba(&v, target, &a0->position);
     v.z = 0.0f;
     vec_set_length_us(&v, &v, 1.0f);
-    f = fabs_asm(fast_asin_us(vec3_dot_us(&v, (u8 *)a0 + 0xD0)) - 1.5707964f);
-    if (0.0f < vec3_dot_us(&v, (u8 *)a0 + 0xC0)) {
+    f = fabs_asm(fast_asin_us(vec3_dot_us(&v, &a0->matrix[1])) - 1.5707964f);
+    if (0.0f < vec3_dot_us(&v, &a0->matrix[0])) {
         f = 6.2831855f - f;
     }
     d = 4 - (s32)(s->unk_00 / (f32)s->unk_04 * 4.0f);
@@ -52,7 +53,7 @@ void koros_vent_break_side_bangle_us(void *moby, void *target) {
     sel = l1.b;
     i = 0;
     do {
-        mask = a0->mask;
+        mask = a0->bangles;
 loop:
         if (i < 4) {
             j = i++;

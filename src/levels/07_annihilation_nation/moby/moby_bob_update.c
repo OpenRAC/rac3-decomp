@@ -123,14 +123,14 @@ extern void moby_set_state(void *, s32, s32);
 
 /* Sets up the swivel head: optionally scales it to 0.65, records its rest yaw (facing plus pi)
    and enters state 1. */
-void swivel_lamp_init(QuickSelectOrbit *moby) {
+void swivel_lamp_init(struct Moby *moby) {
     SwivelLampVars *pvars;
 
-    pvars = moby->pvars;
+    pvars = moby->pvar;
     if (pvars->unk_1E != 0) {
-        moby->unk_2C = moby->unk_24->unk_24 * 0.65f;
+        moby->scale = moby->pclass->scale * 0.65f;
     }
-    pvars->angle = angle_add(moby->angle, 3.14159274f);
+    pvars->angle = angle_add(moby->rotation.z, 3.14159274f);
     moby_set_state(moby, 1, -1);
 }
 /* localdecomp:end func_L07_003E3AB0 */

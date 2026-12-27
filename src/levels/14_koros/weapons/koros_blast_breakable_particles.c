@@ -13,6 +13,7 @@
 #include "vu0.h"
 #include "structs/globals_render.h"
 #include "structs/globals_weapons.h"
+#include "structs/particle.h"
 
 /* declared by functions of L14_0035C810.c, which this file was cut from */
 extern s32 koros_carrier_raise_lift(s32, struct KorosCarrierRaiseLiftVars *);
@@ -208,7 +209,7 @@ extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
 extern s32 rand_below(s32);
 extern s32 rand_int(s32, s32);
-extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 /* Spawns the particles of the destruction: 15 sprites flying out in random horizontal
    directions, and 40 more when the moby stands upright. */
 void koros_blast_breakable_particles(struct Moby *moby, f32 unused_f12, f32 unused_f13) {
@@ -222,7 +223,7 @@ void koros_blast_breakable_particles(struct Moby *moby, f32 unused_f12, f32 unus
     u32 color;
     s32 life;
     s32 spin;
-    u8 *particle;
+    struct Particle *particle;
     s32 i2;
     u32 color2;
     s32 life2;
@@ -247,8 +248,8 @@ void koros_blast_breakable_particles(struct Moby *moby, f32 unused_f12, f32 unus
         spin = rand_int(-1, -3);
         particle = particle_spawn_sprite(&position, &velocity, life, color, spin, 0x3F, 0, 63000.004f, 336000.0f, rand_range(-0.5f, -3.0f) * 0.00040000002f, 0);
         if (particle != 0) {
-            particle[3] = 0x44;
-            particle[2] = koros_particle_texture_lists.unk_5C[0];
+            particle->blend = 0x44;
+            particle->texture = koros_particle_texture_lists.unk_5C[0];
         }
     }
     if (moby->matrix[2].z == 1.0f) {
@@ -269,7 +270,7 @@ void koros_blast_breakable_particles(struct Moby *moby, f32 unused_f12, f32 unus
             spin = rand_int(-2, -4);
             particle = particle_spawn_sprite(&position, &velocity, life2, color2, spin, 0x40, 0, 63000.004f, 168000.0f, 0.0f, 0);
             if (particle != 0) {
-                particle[2] = koros_particle_texture_lists.unk_5C[0];
+                particle->texture = koros_particle_texture_lists.unk_5C[0];
             }
         }
     }

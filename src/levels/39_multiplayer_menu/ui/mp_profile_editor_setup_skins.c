@@ -42,7 +42,7 @@ void mp_profile_editor_setup_skins(struct MpProfileEditorScreen *screen) {
     } while (i >= 0);
 
     selector = screen->selector;
-    setChoices = *(void (**)(void *, s32, void *))(selector->unk_60 + 0x6C);
+    setChoices = (void (*)(void *, s32, void *)) ((struct MpWidgetMethods *) selector->unk_60)->set_entries;
     setChoices(selector, 0x16, names);
     mp_profile_editor_transfer(screen, 0);
 }
@@ -68,7 +68,7 @@ void mp_profile_editor_refresh(struct MpProfileEditorScreen *screen) {
     s32 caption;
 
     item = screen->selector;
-    mp_team_skin_preview = (*(s32 (**)(void *))(*(u8 **)&item->vtable + 0x8C))(item);
+    mp_team_skin_preview = item->vtable->get_cursor(item);
     mp_profile_editor_transfer(screen, 1);
     if (mp_memcmp(mp_profile_working_copy + mp_edited_profile_index * 0x1F0, mp_player_profiles + mp_edited_profile_index * 0x1F0, 0x1F0)) {
         mp_sprintf(label, mp_string_format_s, text_get(0x1256));
@@ -85,18 +85,18 @@ void mp_profile_editor_refresh(struct MpProfileEditorScreen *screen) {
     }
     mp_menu_set_footer_right(screen, text_get(0x100));
     item = screen->item_110;
-    (*(void (**)(void *, s32, s32))(*(u8 **)&item->vtable + 0x1C))(item, 3, 0);
+    item->vtable->on_state_change(item, 3, 0);
     item = screen->item_118;
-    if ((*(s32 (**)(void *))(*(u8 **)&item->vtable + 0x64))(item) != 0) {
+    if (item->vtable->is_on(item) != 0) {
         item = screen->item_11C;
-        (*(void (**)(void *, s32, s32))(*(u8 **)&item->vtable + 0x1C))(item, 3, 0);
+        item->vtable->on_state_change(item, 3, 0);
     } else {
         item = screen->item_11C;
-        (*(void (**)(void *, s32, s32))(*(u8 **)&item->vtable + 0x1C))(item, 2, 0);
+        item->vtable->on_state_change(item, 2, 0);
     }
     mp_profile_editor_set_preview_clip(1, 0x123, 0x1CC, 0, 0x1A0);
     item = screen->item_134;
-    (*(void (**)(void *, u32))(*(u8 **)&item->vtable + 0x50))(item, 0x80CCCCCC);
+    item->vtable->set_colour(item, 0x80CCCCCC);
 }
 /* localdecomp:end func_L39_006B84E8 */
 
@@ -324,7 +324,7 @@ void mp_profile_editor_check_unlock(struct MpProfileEditorCheckUnlockScreen *scr
                 profile = mp_profile_working_copy + mp_edited_profile_index * 0x1F0;
                 profile[0x50] |= 0x80;
                 selector = screen->selector;
-                (*(void (**)(void *, s32))(selector->unk_60 + 0x88))(selector, 0x15);
+                ((struct MpWidget *)selector)->vtable->set_cursor(selector, 0x15);
                 screen->counter = -2;
             }
         } else if (pressed & 0xF000) {
@@ -343,7 +343,7 @@ void mp_profile_editor_check_unlock(struct MpProfileEditorCheckUnlockScreen *scr
                 profile = mp_profile_working_copy + mp_edited_profile_index * 0x1F0;
                 profile[0x50] |= 0x40;
                 selector = screen->selector;
-                (*(void (**)(void *, s32))(selector->unk_60 + 0x88))(selector, 0x12);
+                ((struct MpWidget *)selector)->vtable->set_cursor(selector, 0x12);
                 screen->counter2 = -2;
             }
         } else if (pressed & 0xF000) {

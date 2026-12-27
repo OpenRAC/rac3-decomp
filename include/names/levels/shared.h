@@ -2257,7 +2257,7 @@
 #define scale_int_by_frame_time_inverse func_L01_0040DF78
 #define scale_by_frame_seconds func_L01_0040DFA0
 #define scale_by_frame_seconds_squared func_L01_0040DFB0
-#define fast_subtract_rotations_cf func_L01_0040E020
+#define timer_tick_byte func_L01_0040E020
 #define timer_tick_seconds func_L01_0040E050
 #define memory_copy_quads_backward func_L01_0040E2B0
 #define vec4_set_ones func_L01_0040E388

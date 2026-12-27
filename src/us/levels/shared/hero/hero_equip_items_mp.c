@@ -4,6 +4,7 @@
 #include "structs/shared_gameplay_records.h"
 #include "structs/shared_hero_records.h"
 #include "common.h"
+#include "structs/moby.h"
 extern u8 hero_value_decode_table_us[];
 extern void hero_equip_items_mp_us(struct HeroEquipItemsRecord *);
 #include "vu0.h"
@@ -187,7 +188,7 @@ static __inline__ void SetB_0063FDA8(u8 *h, u8 v) {
    last weapon or the wrench) with its remaining fire delay and empty flag, and the second-slot
    item's two mobys. */
 void hero_equip_items_mp_us(struct HeroEquipItemsRecord *g) {
-    extern struct HeroEquipItemsRecord2 *moby_spawn_us(s32, s32);
+    extern struct Moby *moby_spawn_us(s32, s32);
     extern void moby_remove_us(void *);
     extern void moby_anim_blend_us(void *, s32, s32, s32);
     struct HeroEquipItemsRecord2 *o;
@@ -254,17 +255,17 @@ void hero_equip_items_mp_us(struct HeroEquipItemsRecord *g) {
     }
     if ((void *)g->item_moby_4A0 == 0) {
         s32 n = g->unk_18D4;
-        struct HeroEquipItemsRecord2 *o;
+        struct Moby *o;
         g->item_on_feet = n;
         if (n != 0) {
             o = moby_spawn_us(Item_0063FDA8f(g, n)->primary, 128);
             if (o != 0) {
-                o->unk_32 = 128;
-                o->unk_31 = 1;
-                o->unk_38 = ((HeroEquipItemsRecordUnk2524 *)g->body_moby)->unk_38;
-                o->unk_64 = 0;
-                if ((u8 *)o->unk_24 != 0 && ((u8 *)o->unk_24)[6] != 0) {
-                    o->unk_63 = 16;
+                o->draw_dist = 128;
+                o->in_view = 1;
+                o->light = ((HeroEquipItemsRecordUnk2524 *)g->body_moby)->unk_38;
+                o->update = 0;
+                if ((u8 *)o->pclass != 0 && ((u8 *)o->pclass)[6] != 0) {
+                    o->metal_dist = 16;
                 }
                 g->item_moby_4A0 = o;
                 g->unk_4C4 = 2;
@@ -272,12 +273,12 @@ void hero_equip_items_mp_us(struct HeroEquipItemsRecord *g) {
             n = g->item_on_feet;
             o = moby_spawn_us(Item_0063FDA8f(g, n)->secondary, 128);
             if (o != 0) {
-                o->unk_32 = 128;
-                o->unk_31 = 1;
-                o->unk_38 = ((HeroEquipItemsRecordUnk2524 *)g->body_moby)->unk_38;
-                o->unk_64 = 0;
-                if ((u8 *)o->unk_24 != 0 && ((u8 *)o->unk_24)[6] != 0) {
-                    o->unk_63 = 16;
+                o->draw_dist = 128;
+                o->in_view = 1;
+                o->light = ((HeroEquipItemsRecordUnk2524 *)g->body_moby)->unk_38;
+                o->update = 0;
+                if ((u8 *)o->pclass != 0 && ((u8 *)o->pclass)[6] != 0) {
+                    o->metal_dist = 16;
                 }
                 g->item_moby_4A4 = o;
                 g->unk_4C4 = 2;

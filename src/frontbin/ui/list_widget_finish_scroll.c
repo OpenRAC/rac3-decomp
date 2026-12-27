@@ -35,34 +35,34 @@ void list_widget_finish_scroll(void *list)
   s32 row_count;
   s32 clamped_top;
   s32 top;
-  offset = *((f32 *) (((u8 *) list) + 0x58));
-  row_height = *((f32 *) (((u8 *) list) + 0x54));
+  offset = ((struct ListWidgetRecord2 *) list)->offset;
+  row_height = ((struct ListWidgetRecord2 *) list)->row_height;
   if ((row_height < offset) || (offset < (-row_height)))
   {
-    scroll_state = *((s32 *) (((u8 *) list) + 0x1C));
+    scroll_state = ((struct ListWidgetRecord2 *) list)->scroll_state;
     switch (scroll_state)
     {
       case 3:
 
       case 1:
-        temp_2 = (*((s32 *) (((u8 *) list) + 4))) + 1;
-        *((s32 *) (((u8 *) list) + 4)) = temp_2;
+        temp_2 = (((struct ListWidgetRecord2 *) list)->unk_04) + 1;
+        ((struct ListWidgetRecord2 *) list)->unk_04 = temp_2;
         top = temp_2;
         break;
 
       default:
-        temp_2_2 = (*((s32 *) (((u8 *) list) + 4))) - 1;
-        *((s32 *) (((u8 *) list) + 4)) = temp_2_2;
+        temp_2_2 = (((struct ListWidgetRecord2 *) list)->unk_04) - 1;
+        ((struct ListWidgetRecord2 *) list)->unk_04 = temp_2_2;
         top = temp_2_2;
         break;
 
     }
 
-    row_count = *((s32 *) (((u8 *) list) + 0xC));
+    row_count = ((struct ListWidgetRecord2 *) list)->row_count;
     clamped_top = (top > (-1)) ? (top) : (0);
-    *((f32 *) (((u8 *) list) + 0x58)) = 0.0f;
-    *((s32 *) (((u8 *) list) + 0x1C)) = 0;
-    *((s32 *) (((u8 *) list) + 4)) = (s32) ((clamped_top < row_count) ? (clamped_top) : (row_count - 1));
+    ((struct ListWidgetRecord2 *) list)->offset = 0.0f;
+    ((struct ListWidgetRecord2 *) list)->scroll_state = 0;
+    ((struct ListWidgetRecord2 *) list)->unk_04 = (s32) ((clamped_top < row_count) ? (clamped_top) : (row_count - 1));
   }
 }
 /* localdecomp:end func_003BA6D0 */

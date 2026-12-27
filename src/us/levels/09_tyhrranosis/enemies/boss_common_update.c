@@ -25,7 +25,7 @@ extern s32 boss_init_us(struct Moby *);
 extern void camera_set_distance(s32, s32, f32, f32);
 extern void camera_set_tilt(s32, f32);
 extern void hud_l01_health_gauge_show(s32, s32, f32);
-extern s32 damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern s32 enemy_take_hit_us(void *, void *, s32, s32, s32);
 extern void boss_attach_weapon(struct Moby *);
 extern f32 vec_distance_squared(void *, void *);
@@ -56,15 +56,15 @@ s32 boss_common_update_us(struct Moby *a0) {
     if (((u8)a0->mode_flags ^ 1) & 1) {
         hud_l01_health_gauge_show(9, 0, p->damage.health / (f32)p->damage.max_health);
         if (((u8)a0->mode_flags ^ 1) & 1) {
-            struct Moby *m;
+            struct MobyHit *m;
             saved = a0->prev_state;
             m = damage_queue_get(a0, -1, 0);
             if (m != 0) {
                 f32 v = p->damage.health;
-                f32 d = v - m->scale;
+                f32 d = v - m->damage;
                 f32 lim = (f32)p->damage.max_health * p->unk_D4C;
                 if (d < lim) {
-                    m->scale = v - lim + 1.0f;
+                    m->damage = v - lim + 1.0f;
                 }
                 if (rand_below_us(5) == 0) {
                     moby_play_sound_us(7, 0, a0);

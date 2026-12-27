@@ -120,7 +120,7 @@ void phoenix_path_walker_update(struct Moby *moby) {
 /* localdecomp:end func_L03_003CF7B0 */
 
 /* localdecomp:start func_L03_003CFAE8 */
-extern void *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern void moby_colour_pulse_update(void *, void *);
 
 /* Takes a pending hit on the walking character once its hit cooldown at pvars+0x2D0 has run out,
@@ -128,14 +128,14 @@ extern void moby_colour_pulse_update(void *, void *);
    switches to state 2. Also runs its color pulse. */
 void phoenix_path_walker_take_hit(struct Moby *moby) {
     struct PhoenixPathWalkerVars *pvars = moby->pvar;
-    struct Moby *hit;
+    struct MobyHit *hit;
 
     if (timer_tick(&pvars->timer_2D0) != 0) {
         s32 from_class_47;
         hit = damage_queue_get(moby, 0x10000, 0);
         from_class_47 = 0;
         if (hit != 0) {
-            struct Moby *attacker = *(void **)&hit->state;
+            struct Moby *attacker = hit->attacker;
             if (attacker != 0 && attacker->oclass == 0x47) {
                 from_class_47 = hero_state[0] != 0x15;
             }

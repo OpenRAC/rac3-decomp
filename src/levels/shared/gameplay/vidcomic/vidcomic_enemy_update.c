@@ -315,13 +315,6 @@ typedef struct {
     s16 unk_AA;
 } C_00348BD8;
 
-typedef struct {
-    u8 pad0[0x10];
-    vu0_v4 unk_10;
-    C_00348BD8 *unk_20;
-    u8 pad24[0x2C - 0x24];
-    f32 unk_2C;
-} VidcomicEnemyHit;
 
 
 extern s32 timer_tick(void *);
@@ -331,7 +324,7 @@ extern f32 fast_cos(f32);
 extern s32 colour_lerp(s32, s32, f32);
 extern f32 lerp(f32, f32, f32);
 extern void vidcomic_light_update(void *, void *, s32, f32, f32);
-extern void *damage_queue_get(void *, u32, s32);
+extern struct MobyHit *damage_queue_get(void *, u32, s32);
 extern void moby_hit_flash_start_front(void *, void *);
 extern void vidcomic_push_hero_out(void *, f32, f32);
 
@@ -367,7 +360,7 @@ __asm__(".extern D_L31_001DD070, 4");
    the hero out of its body. */
 void vidcomic_enemy_upkeep(struct Moby *moby) {
     VidcomicEnemyUpkeepVars *vars = moby->pvar;
-    VidcomicEnemyHit *hit;
+    struct MobyHit *hit;
     vu0_v4 knockback;
     vu0_v4 light_pos;
     vu0_v4 body_pos;
@@ -388,15 +381,15 @@ void vidcomic_enemy_upkeep(struct Moby *moby) {
     hit = damage_queue_get(moby, 0x10000, 0);
     if (hit != 0) {
         moby->hit = 0xFF;
-        if (0.0f < hit->unk_2C && hit->unk_20->unk_AA != 0x1644 && moby->state != 0x42 && moby->state != 2 && vars->unk_A4 <= 0) {
+        if (0.0f < hit->damage && ((C_00348BD8 *)hit->attacker)->unk_AA != 0x1644 && moby->state != 0x42 && moby->state != 2 && vars->unk_A4 <= 0) {
             vars->unk_77 = 0xFF;
             vars->unk_30 = 0.0f;
             vars->unk_A4 = 0xC;
             moby_hit_flash_start_front(moby, vars->pulse);
             moby_play_sound(5, 0, moby);
             if (vars->unk_30 <= 0.0f) {
-                if (hit->unk_20 == (C_00348BD8 *)hero.body_moby) {
-                    vec_set_length(&knockback, &hit->unk_10, vidcomic_enemy_death_knockback);
+                if (hit->attacker == (C_00348BD8 *)hero.body_moby) {
+                    vec_set_length(&knockback, &hit->momentum, vidcomic_enemy_death_knockback);
                     __asm__ __volatile__(
                         "lqc2 $vf1, 0x90(%0)\n"
                         "lqc2 $vf2, 0(%1)\n"
@@ -406,8 +399,8 @@ void vidcomic_enemy_upkeep(struct Moby *moby) {
                 }
                 vidcomic_l31_enemy_set_state(moby, 2);
             } else {
-                if (hit->unk_20 == (C_00348BD8 *)hero.body_moby) {
-                    vec_set_length(&knockback, &hit->unk_10, vidcomic_enemy_hurt_knockback);
+                if (hit->attacker == (C_00348BD8 *)hero.body_moby) {
+                    vec_set_length(&knockback, &hit->momentum, vidcomic_enemy_hurt_knockback);
                     __asm__ __volatile__(
                         "lqc2 $vf1, 0x90(%0)\n"
                         "lqc2 $vf2, 0(%1)\n"

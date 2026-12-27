@@ -9,16 +9,6 @@
 
 struct Moby;
 
-/* Used by enemy_reset_to_start. */
-struct EnemyResetHitData {
-    /* 0x00 */ u8 unk_00[7];
-    /* 0x07 */ u8 unk_07;
-    /* 0x08 */ u8 unk_08;
-    /* 0x09 */ u8 unk_09;
-    /* 0x0A */ u8 unk_0A[0x2e];
-    /* 0x38 */ s16 unk_38;
-};
-
 /* Used by enemy_spawner_create_moby, enemy_spawner_spawn_class_1ab4 and 3 more. */
 struct EnemySpawnerRecord {
     /* 0x000 */ s32 spawner;
@@ -265,16 +255,6 @@ struct TyhrranoidSaucerCopySourceVars {
     /* 0x88 */ s32 unk_88;
 };
 
-/* Used by tyhrranoid_saucer_park. */
-struct TyhrranoidSaucerParkRecord {
-    /* 0x00 */ u8 unk_00[7];
-    /* 0x07 */ u8 unk_07;
-    /* 0x08 */ u8 unk_08;
-    /* 0x09 */ u8 unk_09;
-    /* 0x0A */ u8 unk_0A[0x2e];
-    /* 0x38 */ s16 unk_38;
-};
-
 /* Used by tyhrranoid_three_eyed_volley, tyhrranoid_three_eyed_check_knockback,
    tyhrranoid_three_eyed_melee and 4 more. */
 struct TyhrranoidThreeEyedRecord {
@@ -300,16 +280,6 @@ struct TyhrranoidThreeEyedRecord {
     /* 0x6C */ u8 unk_6C[0x29];
     /* 0x95 */ u8 unk_95;
     /* 0x96 */ u16 unk_96;
-};
-
-/* Used by tyhrranoid_three_eyed_go_dormant. */
-struct TyhrranoidThreeEyedTargetInfo {
-    /* 0x00 */ u8 unk_00[7];
-    /* 0x07 */ u8 unk_07;
-    /* 0x08 */ u8 unk_08;
-    /* 0x09 */ u8 unk_09;
-    /* 0x0A */ u8 unk_0A[0x2e];
-    /* 0x38 */ s16 unk_38;
 };
 
 /* Used by enemy_spawner_spawn_saucers. */
@@ -487,6 +457,8 @@ struct TyhrranoidThreeEyedRecord3 {
     /* 0x98 */ s32 unk_98;
     /* 0x9C */ u8 unk_9C[0xe];
     /* 0xAA */ s16 unk_AA;
+    /* 0xAC */ u8 unk_AC[0x54];
+    /* 0x100 */ u8 unk_100[0x10];
 };
 
 #endif

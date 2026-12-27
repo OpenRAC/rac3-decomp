@@ -55,7 +55,7 @@ struct Moby *miniturret_turret_spawn_us(vu0_q *pos, vu0_q *rot) {
         p = &m->position;
         v = m->pvar;
         *(vu0_q *)&m->position = *pos;
-        *(vu0_q *)&v->bsphere = *rot;
+        *(vu0_q *)&v->velocity = *rot;
         mat3_from_euler_vu0_us(m->matrix, hero_moby[0] + 0xF0);
         func_L01_004C41E8_0032C320(p, tmp);
         vec_set_length_us(a, &m->matrix[2], 1.0f);
@@ -65,13 +65,13 @@ struct Moby *miniturret_turret_spawn_us(vu0_q *pos, vu0_q *rot) {
         c[3] = fast_cos_us(h);
         front_mat3_from_quat_us(c, d);
         matrix_multiply_us(m->matrix, d, m->matrix);
-        v->pvar = 0;
+        v->owner = 0;
         n = (D_L01_002C5640_0032C320 + item_weapon_rows_us[0x15])->ammo;
         cnt = D_L01_001DCE88_0032C320;
         qzero(&v->position);
         v->unk_66 = 0;
         v->position.x = 1.0f;
-        v->anim_layer = 0;
+        v->unk_50 = 0;
         v->position22 = v->position;
         v->unk_44 = 0;
         v->ammo = n;

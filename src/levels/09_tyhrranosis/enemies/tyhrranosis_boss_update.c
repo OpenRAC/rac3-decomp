@@ -4,6 +4,7 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_09.h"
 #include "names/levels/shared.h"
+#include "structs/spline.h"
 #include "pvars/tyhrranosis.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
@@ -1540,7 +1541,7 @@ extern s32 boss_init(struct Moby *);
 extern void camera_set_distance(s32, s32, f32, f32);
 extern void camera_set_tilt(s32, f32);
 extern void hud_l01_health_gauge_show(s32, s32, f32);
-extern s32 damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern s32 enemy_take_hit(void *, void *, s32, s32, s32);
 extern void boss_attach_weapon(u8 *);
 extern f32 vec_distance_squared(void *, void *);
@@ -1571,15 +1572,15 @@ s32 boss_common_update(struct BossCommonBoss *boss) {
     if ((boss->unk_34 ^ 1) & 1) {
         hud_l01_health_gauge_show(9, 0, pvars->damage.health / (f32)pvars->damage.max_health);
         if ((boss->unk_34 ^ 1) & 1) {
-            struct Moby *hit;
+            struct MobyHit *hit;
             saved_previous_state = boss->saved_previous_state;
             hit = damage_queue_get(boss, -1, 0);
             if (hit != 0) {
                 f32 health = pvars->damage.health;
-                f32 health_after = health - hit->scale;
+                f32 health_after = health - hit->damage;
                 f32 threshold = (f32)pvars->damage.max_health * pvars->unk_D4C;
                 if (health_after < threshold) {
-                    hit->scale = health - threshold + 1.0f;
+                    hit->damage = health - threshold + 1.0f;
                 }
                 if (rand_below(5) == 0) {
                     moby_play_sound(7, 0, boss);
@@ -1793,7 +1794,7 @@ void route_seed_open_list(struct Moby *moby, PathSearchEntry *goal, PathSearchEn
         near_path = map_path_table[path_ids[i]];
         probe = moby->position;
         near_node = path_nearest_point(&probe, near_path, 0);
-        distance = vec_distance_xy(&moby->position, (u8 *)near_path + 0x10 + near_node * 16);
+        distance = vec_distance_xy(&moby->position, &((SplinePath *) near_path)->points[near_node]);
         if (distance < best) {
             goal->node = near_node;
             best = distance;
@@ -1805,7 +1806,7 @@ void route_seed_open_list(struct Moby *moby, PathSearchEntry *goal, PathSearchEn
         near_path = map_path_table[path_ids[i]];
         probe = *target;
         near_node = path_nearest_point(&probe, near_path, 0);
-        distance = vec_distance_xy(target, (u8 *)near_path + 0x10 + near_node * 16);
+        distance = vec_distance_xy(target, &((SplinePath *) near_path)->points[near_node]);
         if (distance < best) {
             goal->exit = near_node;
             best = distance;
@@ -1843,7 +1844,7 @@ void route_seed_open_list(struct Moby *moby, PathSearchEntry *goal, PathSearchEn
     }
 
     path = map_path_table[path_ids[goal->id.index]];
-    vec_sub_ab(&probe, &moby->position, (u8 *)path + 0x10 + goal->node * 16);
+    vec_sub_ab(&probe, &moby->position, &((SplinePath *) path)->points[goal->node]);
     probe.z = 0.0f;
     best = vec3_dot(moby->matrix, &probe);
     step = -1;
@@ -1851,7 +1852,7 @@ void route_seed_open_list(struct Moby *moby, PathSearchEntry *goal, PathSearchEn
         step = 1;
     }
     probe = zero_vector;
-    vec_sub_ab(&probe, &moby->position, (u8 *)path + 0x10 + (goal->node + step) * 16);
+    vec_sub_ab(&probe, &moby->position, &((SplinePath *) path)->points[(goal->node + step)]);
     dot = vec3_dot(moby->matrix, &probe);
     {
         PathSearchEntry *second = &open[1];

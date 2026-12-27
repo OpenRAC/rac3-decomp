@@ -10,6 +10,7 @@
 #include "structs/shared_gameplay_records.h"
 #include "structs/sound.h"
 #include "structs/globals_gameplay.h"
+#include "structs/particle.h"
 
 typedef struct FlameEnemyVars {
     u8 pad00[0x44];
@@ -81,7 +82,7 @@ extern f32 rand_range(f32, f32);
 extern s32 ball_damage_pushed(void *, void *, f32, f32, s32, f32, s32, s32, s32);
 extern void vec_jitter(void *, f32);
 extern f32 rand_range_signed(f32, f32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 extern s32 anim_frame_reached(void *, f32);
 extern s32 glow_shot_spawn(void *, void *, void *, s32, s32, s32, f32, f32, f32);
 extern void flame_enemy_aim_update(void *);
@@ -113,7 +114,7 @@ void flame_enemy_update(struct Moby *self) {
     s32 k4;
     struct MapPathTable *path;
     struct SoundSlot *sound_slot;
-    u8 *particle;
+    struct Particle *particle;
 
     vars = self->pvar;
     flame_enemy_upkeep(self);
@@ -256,7 +257,7 @@ void flame_enemy_update(struct Moby *self) {
                                       rand_range(1.0f, 1.5f) * 210000.0f,
                                       rand_range_signed(0.0f, 0.002f));
                 if (particle != 0) {
-                    particle[2] = *particle_texture_lists_l07.unk_5C;
+                    particle->texture = *particle_texture_lists_l07.unk_5C;
                 }
             }
         } else {
@@ -351,7 +352,7 @@ void flame_enemy_update(struct Moby *self) {
                                       rand_range(1.0f, 1.5f) * 210000.0f,
                                       rand_range_signed(0.0f, 0.002f));
                 if (particle != 0) {
-                    particle[2] = *particle_texture_lists_l07.unk_5C;
+                    particle->texture = *particle_texture_lists_l07.unk_5C;
                 }
             }
         } else {

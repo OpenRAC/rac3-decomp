@@ -46,7 +46,7 @@ void petal_lift_init(struct Moby *moby) {
             segment->rotation.z = angle;
             segment->bangles = 3;
             segment_pvars = segment->pvar;
-            segment_pvars->unk_08 = (u8 *)segment_pvars + 0x30;
+            segment_pvars->unk_08 = segment_pvars->unk_30;
             moby_update_bounds(segment);
         }
         ((u8 **)&pvars->unk_09[7])[i] = segment;

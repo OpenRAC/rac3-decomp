@@ -4,6 +4,7 @@
 #include "names/us/levels/shared.h"
 #include "pvars/obani_moons.h"
 #include "structs/moby.h"
+#include "structs/enemy.h"
 
 /*
  * NTSC-U version of `obani_trooper_shot_update` in
@@ -27,7 +28,7 @@ extern s32 timer_tick_us(void *);
 extern void projectile_curve_release(s32);
 extern s32 class_sound_play(s32, s32, void *, s32);
 extern s32 vec3_cross_us(void *, void *, void *);
-extern u8 *moby_damage_record_us(s32);
+extern struct DamageRecord *moby_damage_record_us(s32);
 extern s32 coll_line_damage(void *, void *, void *, s32, s32, s32, s32, f32, f32);
 extern void obani_trooper_shot_animate_arc(struct Moby *);
 extern void obani_trooper_shot_draw_arc(u8 *);
@@ -46,7 +47,7 @@ void obani_trooper_shot_update_us(struct Moby *m)
     vu0_v4 b;
     s32 idx;
     struct SoundSlot *e;
-    u8 *p;
+    struct DamageRecord *p;
     f32 s;
     f32 t;
 
@@ -83,7 +84,7 @@ spawn:
     vec_add_ab(&b, &b, &m->position);
     p = moby_damage_record_us((s32)m->parent);
     if (p != 0) {
-        s = (f32)p[0x14];
+        s = (f32)p->damage;
     }
     coll_line_damage(m, &a, &b, 1, 0, 1, 0, s, 0.0f);
     if (v->arc_frames_left == 0) {

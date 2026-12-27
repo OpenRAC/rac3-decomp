@@ -7,6 +7,7 @@
 #include "vu0.h"
 #include "structs/weapon.h"
 #include "structs/render_types.h"
+#include "structs/particle.h"
 /* localdecomp:start func_L01_003220F8 */
 extern struct Hero hero_us;
 extern struct WeaponRow weapon_table_l01_us[];
@@ -51,8 +52,8 @@ void hydra_arc_strip_draw_us(void *pts, s32 n, s32 half, u32 c0, f32 width, f32 
     extern f32 angle_add_us(f32, f32);
     extern void dir_from_angles_us(f32 *, f32, f32, f32);
     extern f32 rand_range_signed_us(f32, f32);
-    extern struct HydraArcStripSmoke *particle_spawn_smoke_us(void *, f32, f32, f32, f32, s32, void *, u32, s32);
-    extern u8 *particle_spawn_ember_us(f32 *, f32 *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+    extern struct Particle *particle_spawn_smoke_us(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+    extern struct Particle *particle_spawn_ember_us(f32 *, f32 *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
     extern s32 ball_damage_pushed(void *, f32 *, s32, s32, s32, s32, f32, f32, f32);
     f32 (*p)[4] = (f32 (*)[4])pts;
     ArcStripBasis m;
@@ -65,9 +66,9 @@ void hydra_arc_strip_draw_us(void *pts, s32 n, s32 half, u32 c0, f32 width, f32 
     s32 i, life;
     f32 u0, u1, ang, size, elev, spd, head;
     struct HydraArcStripWeapon *weapon;
-    struct HydraArcStripSmoke *pr;
-    u8 *pr2;
-    struct HydraArcStripSmokeVars *s;
+    struct Particle *pr;
+    struct Particle *pr2;
+    SmokeData *s;
     s32 flags = 0x44;
     f32 spread;
     q1.texture = fx_tex0_us(hydra_arc_texture_us);
@@ -146,14 +147,14 @@ void hydra_arc_strip_draw_us(void *pts, s32 n, s32 half, u32 c0, f32 width, f32 
             at[2] = p[i - 1][2] + rand_range_signed_us(0.0f, 0.2f);
             pr = particle_spawn_smoke_us(at, 0.0f, 1.0f, 1.01f, size, life, vel, 0x7F202020, 0);
             if (pr) {
-                pr->unk_0A = 90;
-                s = (u8 *)pr + 0x20;
-                pr->flags = flags;
-                pr->flags2 = flags;
-                s->unk_1C = 5.0f;
-                s->unk_04 = 3;
-                s->unk_0A = 0x30;
-                s->unk_0B = pr->unk_0A;
+                pr->timer = 90;
+                s = &pr->data.smoke;
+                pr->blend = flags;
+                pr->draw_range = flags;
+                s->drift.w = 5.0f;
+                s->state = 3;
+                s->alpha = 0x30;
+                s->fade_frames = pr->timer;
             }
             spread = 0.1f;
             spd = rand_range_us(1.0f, 2.0f);
@@ -166,7 +167,7 @@ void hydra_arc_strip_draw_us(void *pts, s32 n, s32 half, u32 c0, f32 width, f32 
             at[2] = p[i - 1][2] + rand_range_signed_us(0.0f, spread);
             pr2 = particle_spawn_ember_us(at, vel, 0x1e, 0x7F, 0x7F804020, life,
                                    rand_range_us(0.25f, 0.7f) * 210000.0f, 500.0f, 1.0f, 0.0f, 0.0f);
-            if (pr2) pr2[2] = particle_sprite_textures_us[0][6];
+            if (pr2) pr2->texture = particle_sprite_textures_us[0][6];
             return;
         }
         q1.texture = fx_tex0_us(D_L01_001DC994);

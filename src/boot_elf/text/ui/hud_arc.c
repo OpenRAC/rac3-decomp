@@ -148,7 +148,7 @@ void fx_strip_vu1_setup(void) {
     *(s32 *)&packet->unk_D8 = 0;
     *(s32 *)&packet->unk_DC = 0;
     packet->unk_EC = 0;
-    packet_matrix = (struct FloranaEnemyProjectileVars *)((u8 *)packet + 0xF0);
+    packet_matrix = (struct FloranaEnemyProjectileVars *)(&packet->unk_F0);
     dma_tag = (u8 *)packet_write_ptr;
     *(s32 *)dma_tag |= (((u8 *)packet_matrix - dma_tag) >> 4) - 1;
     packet_write_ptr = (s32)packet_matrix;

@@ -32,6 +32,7 @@ struct ClassL03_0034ac40Vars {
     /* 0x00 */ s32 unk_00;
     /* 0x04 */ u8 unk_04[8];
     /* 0x0C */ s32 unk_0C;
+    /* 0x10 */ u8 unk_10[0x10];
 };
 
 /* Used by func_L03_003AFF78, func_L03_003B19E0 and func_L03_003B1D38. */
@@ -65,17 +66,6 @@ struct ClassL08_003b1f50Vars {
     /* 0x04 */ s32 unk_04;
 };
 
-/* Used by func_L12_003CA478. */
-struct ClassL12_003ca478Vars {
-    /* 0x00 */ s32 unk_00;
-};
-
-/* Used by func_L12_003D90A8. */
-struct ClassL12_003d90a8Vars {
-    /* 0x000 */ u8 unk_00[0x174];
-    /* 0x174 */ s32 unk_174;
-};
-
 /* Used by func_L40_004314B0. */
 struct ClassL40_004314b0Vars {
     /* 0x00 */ u8 unk_00[0x20];
@@ -93,12 +83,6 @@ struct ClassL40_00434168Vars {
     /* 0x00 */ u8 unk_00[0x1c];
     /* 0x1C */ s16 unk_1C;
     /* 0x1E */ s16 unk_1E;
-};
-
-/* Used by func_U_L14_0035C9C0. */
-struct ClassU_l14_0035c9c0Vars {
-    /* 0x00 */ u8 unk_00[0x36];
-    /* 0x36 */ u16 unk_36;
 };
 
 #endif

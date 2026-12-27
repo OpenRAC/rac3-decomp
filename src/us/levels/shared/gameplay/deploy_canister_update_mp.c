@@ -4,6 +4,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/moby.h"
 #include "structs/gameplay_types.h"
+#include "structs/enemy.h"
 
 
 /* localdecomp:start func_L39_0054C760 */
@@ -20,7 +21,7 @@ extern void gravity_up_at_mp(void *, void *, s32);
 extern void func_L19_003AFE00(s32, void *, s32);
 extern void gravity_apply_mp(void *, void *, f32 *, f32);
 extern s32 projectile_collide_step_mp(CanisterSweep *, s32);
-extern s32 moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern void gravity_up_mp(void *, void *, void *);
 extern void vec_scale_us(void *, void *, f32);
 extern void vec_set_length_us(void *, void *, f32);
@@ -36,8 +37,8 @@ extern void blob_shadow_add(void *, f32);
 
 /* Per-frame update of a lobbed canister: moves it under gravity and tests for collisions; in
    state 2 it spawns the class 0x1091 moby where it landed and removes itself. */
-void deploy_canister_update_mp_us(CanisterMoby *obj) {
-    CanisterVars *st = obj->pvars;
+void deploy_canister_update_mp_us(struct Moby *obj) {
+    CanisterVars *st = obj->pvar;
     vu0_v4 start;
     CanisterSweepFilter filter;
     vu0_v4 out;
@@ -46,21 +47,21 @@ void deploy_canister_update_mp_us(CanisterMoby *obj) {
     vu0_v4 a;
     vu0_v4 b;
     s32 r;
-    struct Moby *t;
+    struct DamageRecord *t;
     CanisterMoby *m;
 
     switch (obj->state) {
     case 0:
         obj->state = 1;
     case 1:
-        *(vu0_q *)&start = obj->pos;
+        *(vu0_q *)&start = *(vu0_q *)&obj->position;
         gravity_up_at_mp(&start, &out, 1);
-        vec_add_ba(&obj->pos, &obj->pos, st);
+        vec_add_ba(&obj->position, &obj->position, st);
         func_L19_003AFE00(st->unk_34, st, 0);
-        gravity_apply_mp(st->ratchet, &obj->pos, (f32 *)st, 0.0055555557f);
+        gravity_apply_mp(st->ratchet, &obj->position, (f32 *)st, 0.0055555557f);
         filter.b = 0x107F;
         c.dir = *(vu0_q *)&start;
-        c.pos = obj->pos;
+        c.pos = *(vu0_q *)&obj->position;
         filter.a = 0;
         c.vel = st->vel;
         c.unk_40 = D_L39_0024B198;
@@ -75,7 +76,7 @@ void deploy_canister_update_mp_us(CanisterMoby *obj) {
         r = projectile_collide_step_mp(&c, st->ratchet->unk_2544);
         if (c.hit != 0 && c.hit == st->unk_3C) {
             c.dir = *(vu0_q *)&start;
-            c.pos = obj->pos;
+            c.pos = *(vu0_q *)&obj->position;
             c.vel = st->vel;
             c.filter = &filter;
             c.unk_38 = 2;
@@ -89,26 +90,26 @@ void deploy_canister_update_mp_us(CanisterMoby *obj) {
         } else if (r == 2) {
             obj->state = r;
         }
-        obj->pos = c.pos;
+        *(vu0_q *)&obj->position = c.pos;
         st->vel = c.vel;
         st->dir = c.dir;
         if (c.hit != 0 && c.hit != st->unk_3C) {
             if (c.hit->pclass->unk_46 == 5 || c.hit->pclass->unk_46 == 9 || (c.hit->mode_flags & 0x4000)) {
-                t = (void *)moby_damage_record_us(c.hit);
+                t = moby_damage_record_us(c.hit);
                 gravity_up_mp(st->ratchet, &c.hit->pos, &a);
-                *(vu0_q *)&d = obj->pos;
+                *(vu0_q *)&d = *(vu0_q *)&obj->position;
                 if (t != 0) {
-                    vec_scale_us(&b, &a, t->position.x);
+                    vec_scale_us(&b, &a, t->aim_height);
                     vec_add_ab(&d, &d, &b);
                 }
                 vec_scale_us(&a, &a, -3.0f);
                 obj->state = 2;
                 vec_add_ab(&a, &a, &d);
-                obj->pos = coll_hit_point_mp_us.pos;
+                *(vu0_q *)&obj->position = coll_hit_point_mp_us.pos;
                 st->dir = coll_hit_point_mp_us.dir;
                 vec_set_length_us(&st->dir, &st->dir, 1.0f);
                 if (coll_line_us(&d, &a, 6, c.hit, 0) != 0) {
-                    obj->pos = coll_hit_point_mp_us.pos;
+                    *(vu0_q *)&obj->position = coll_hit_point_mp_us.pos;
                     st->dir = coll_hit_point_mp_us.dir;
                     vec_set_length_us(&st->dir, &st->dir, 1.0f);
                 }
@@ -117,7 +118,7 @@ void deploy_canister_update_mp_us(CanisterMoby *obj) {
         break;
     case 2:
         moby_play_sound_mp(0, 0, obj);
-        m = mp_dome_blast_spawn(&obj->pos, &st->dir, st->damage, st->ratchet);
+        m = mp_dome_blast_spawn(&obj->position, &st->dir, st->damage, st->ratchet);
         if (mp_level_has_class_106a() != 0 && m != 0) {
             CanisterShotEvent *p = shot_event_find(st->damage);
             if (p != 0) {
@@ -129,12 +130,12 @@ void deploy_canister_update_mp_us(CanisterMoby *obj) {
         moby_remove_us((s32)obj);
         return;
     }
-    obj->angle = angle_add_us(obj->angle, st->angle);
-    obj->angle2 = angle_add_us(obj->angle2, st->angle2);
+    obj->rotation.x = angle_add_us(obj->rotation.x, st->angle);
+    obj->rotation.y = angle_add_us(obj->rotation.y, st->angle2);
     blob_shadow_add(obj, 0.2f);
-    if (((f32 *)&obj->pos)[0] < 2.0f || 1021.0f < ((f32 *)&obj->pos)[0] ||
-        ((f32 *)&obj->pos)[1] < 2.0f || 1021.0f < ((f32 *)&obj->pos)[1] ||
-        ((f32 *)&obj->pos)[2] < 2.0f || 1021.0f < ((f32 *)&obj->pos)[2]) {
+    if (((vu0_v4 *) &obj->position)->x < 2.0f || 1021.0f < ((vu0_v4 *) &obj->position)->x ||
+        ((vu0_v4 *) &obj->position)->y < 2.0f || 1021.0f < ((vu0_v4 *) &obj->position)->y ||
+        ((vu0_v4 *) &obj->position)->z < 2.0f || 1021.0f < ((vu0_v4 *) &obj->position)->z) {
         projectile_curve_release(st->unk_34);
         moby_remove_us((s32)obj);
     }

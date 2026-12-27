@@ -78,7 +78,7 @@ void hover_vehicle_suspension_update_us(struct HoverVehicleSuspensionRecord *h) 
     s32 offset;
     s32 was;
     struct HoverVehicleSuspensionMotion *params;
-    struct HoverVehicleSuspensionBody *body;
+    struct Moby *body;
     f32 total;
 
     total = 0.0f;
@@ -99,7 +99,7 @@ void hover_vehicle_suspension_update_us(struct HoverVehicleSuspensionRecord *h) 
         struct Moby *obj;
         u8 *coll;
         sample = *probe_003C6758(i);
-        vec_rotate_by_matrix_us(&start, &sample, body->unk_C0);
+        vec_rotate_by_matrix_us(&start, &sample, &body->matrix[0]);
         vec_add_ab(&start, &start, &body->position);
         end = start;
         start.z += 1.5f;
@@ -137,7 +137,7 @@ void hover_vehicle_suspension_update_us(struct HoverVehicleSuspensionRecord *h) 
                         hover_vehicle_reset(body);
                         body->position = params->position;
                         body->rotation = params->rotation;
-                        mat3_from_euler_vu0_us(body->unk_C0, &body->rotation);
+                        mat3_from_euler_vu0_us(&body->matrix[0], &body->rotation);
                         moby_set_state(body, 1, -1);
                         return;
                     }

@@ -42,10 +42,11 @@ void net_forward_chat_toggle_us(void);
 
 /* localdecomp:start func_L39_006DB620 */
 typedef struct {
-    u16 unk_00;
-    char _p02[0x28 - 0x02];
-    s32 unk_28;
-    char _p2C[0x30 - 0x2C];
+    /* 0x00 */ u16 unk_00;
+    /* 0x02 */ u8 unk_02[0x13];
+    /* 0x15 */ u8 unk_15[0x13];
+    /* 0x28 */ s32 unk_28;
+    /* 0x2C */ char _p2C[0x30 - 0x2C];
 } ChatModeOneRequest;
 typedef struct {
     char _p0[0x2F54];
@@ -70,7 +71,7 @@ s32 mp_news_chat_mode_one_us(ChatModeOneState *news) {
     g = mp_lobby_context_us;
     t = g->unk_50;
     loc.unk_00 = mp_news_message_id_us[0];
-    mp_strcpy_us((u8 *)&loc + 0x15, t);
+    mp_strcpy_us(loc.unk_15, t);
     loc.unk_28 = 1;
     news->unk_2F54 = 1;
     g->unk_01 = 1;

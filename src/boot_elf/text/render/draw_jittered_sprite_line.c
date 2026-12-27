@@ -10,10 +10,6 @@
 
 /* declarations of 3A56A8.c's earlier functions (tools/port_from_us.py) */
 #define QZERO(p) __asm__ __volatile__("sq $0,0x0(%0)" : : "r"(p))
-typedef struct {
-    /* 0x00 */ struct Moby *unk_00;
-    /* 0x04 */ u8 pad[0x40];
-} S_16C580;
 
 typedef struct {
     /* 0x00 */ u8 unk_00[0x20];

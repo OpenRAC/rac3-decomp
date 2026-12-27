@@ -4,6 +4,8 @@
 #include "common.h"
 #include "structs/pad.h"
 #include "structs/weapons_types.h"
+#include "structs/particle.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L01_00389F58 */
 #include "vu0.h"
@@ -63,7 +65,7 @@ extern u8 D_L01_001D66B0_00389F58[8];
 extern u8 *D_L01_002212BC_00389F58[];
 
 extern void moby_point_position_us(void *, s32, void *);
-extern u8 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern s32 timer_tick_us(void *);
 extern u8 *gun_aim_target(void *, void *, f32, f32, f32, f32, void *, s32, s32, s32, f32, s32, void *, s32, s32, s32);
 extern void lob_velocity(void *out, void *in, void *target, s32 b, f32 c, f32 d, f32 e, f32 f);
@@ -83,7 +85,7 @@ extern s32 ammo_get(s32);
 extern void rumble_stop(s32, void *);
 extern void vec_rotate_by_matrix_us(void *, void *, void *);
 extern s32 rand_int_us(s32, s32);
-extern u8 *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 rand_below_us(s32);
 extern void gravity_up(void *, void *);
 extern f32 rand_range_us(f32, f32);
@@ -105,13 +107,13 @@ void infector_v5_update_us(InfectorGunMoby *inf)
     vu0_v4 at;
     s32 can_fire;
     s32 life;
-    u8 *p;
+    struct Particle *p;
 
     moby_point_position_us(inf, 0, &from);
     if (hero_us.lockon_target != 0 && ((u8 *)hero_us.lockon_target)[0x20] != 0xFE &&
         ((u8 *)hero_us.lockon_target)[0x20] != 0xFD) {
-        f32 *health = (f32 *)moby_damage_record_us(hero_us.lockon_target);
-        if (health != 0 && 0.0f < *health)
+        struct DamageRecord *health = moby_damage_record_us(hero_us.lockon_target);
+        if (health != 0 && 0.0f < health->health)
             target = hero_us.lockon_target;
     }
     can_fire = 1;
@@ -186,8 +188,8 @@ void infector_v5_update_us(InfectorGunMoby *inf)
         p = particle_spawn_sprite_us(&spot, D_L01_001D66B0_00389F58, life, 0x5A182, rand_int_us(1, 4), 0x30, 0, 52500.0f,
                               157500.0f, 0.000138888892f, 0);
         if (p != 0) {
-            p[3] = rand_below_us(2) ? 0x48 : 0x44;
-            p[2] = D_L01_002212BC_00389F58[0][0];
+            p->blend = rand_below_us(2) ? 0x48 : 0x44;
+            p->texture = D_L01_002212BC_00389F58[0][0];
         }
         gravity_up(&hero_us.pos, &up);
         vec_set_length_us(&up, &up, rand_range_us(0.004999999888241291f, 0.014999999664723873f));

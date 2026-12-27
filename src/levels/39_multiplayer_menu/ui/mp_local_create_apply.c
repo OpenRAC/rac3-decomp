@@ -7,23 +7,14 @@
 #include "structs/mp_match.h"
 #include "structs/globals_ui.h"
 #include "structs/globals_network.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006AC860 */
-typedef struct LocalCreateWidgetMethods {
-    u8 pad[0x8C];
-    s32 (*getSelection)(void *);
-    u8 pad90[0x1C];
-    s32 (*getNumber)(void *);
-} LocalCreateWidgetMethods;
-typedef struct LocalCreateWidget {
-    u8 pad[0x60];
-    LocalCreateWidgetMethods *methods;
-} LocalCreateWidget;
 typedef struct LocalCreateScreen {
     u8 pad[0x110];
-    LocalCreateWidget *firstItem;
-    LocalCreateWidget *item1;
-    LocalCreateWidget *item2;
+    struct MpWidget *firstItem;
+    struct MpWidget *item1;
+    struct MpWidget *item2;
     u8 pad11C[0x18C];
     s32 mode;
     s32 savedMode;
@@ -65,7 +56,7 @@ s32 mp_local_create_apply(LocalCreateScreen *screen) {
     s32 enabled = 1;
     struct MpNetworkState *network;
 
-    mapNumber = screen->firstItem->methods->getSelection(screen->firstItem) + 1;
+    mapNumber = screen->firstItem->vtable->get_cursor(screen->firstItem) + 1;
     mp_game_settings_create(settings);
     mp_game_settings_set(settings, 1, 4);
     mp_game_settings_set(settings, 16, mapNumber);
@@ -132,8 +123,8 @@ s32 mp_local_create_apply(LocalCreateScreen *screen) {
     mp_match_option_bytes.weapon_mask = mask;
     *mp_local_player_count = 4;
     network = &mp_network_state;
-    network->level = screen->firstItem->methods->getSelection(screen->firstItem) + 40;
-    mp_match_rules.words[2] = screen->item2->methods->getNumber(screen->item2);
+    network->level = screen->firstItem->vtable->get_cursor(screen->firstItem) + 40;
+    mp_match_rules.words[2] = screen->item2->vtable->get_value(screen->item2);
     mp_match_rules.words[3] = screen->playerNames == 1;
     network->offline = 1;
     network->game_type = 1;
@@ -148,26 +139,13 @@ s32 mp_local_create_apply(LocalCreateScreen *screen) {
 /* localdecomp:end func_L39_006AC860 */
 
 /* localdecomp:start func_L39_006ACC60 */
-typedef struct LocalCreateWidgetMethods7 {
-    u8 pad[0x6C];
-    s32 (*setChoices)(void *, s32, s32 *);
-    u8 pad70[0x18];
-    void (*setSelection)(void *, s32);
-    s32 (*getSelection)(void *);
-    u8 pad90[0x4C];
-    void (*setImage)(void *, s32);
-} LocalCreateWidgetMethods7;
-typedef struct LocalCreateWidget8 {
-    u8 pad[0x60];
-    LocalCreateWidgetMethods7 *methods;
-} LocalCreateWidget8;
 typedef struct LocalCreateScreen9 {
     u8 pad[0x110];
-    LocalCreateWidget8 *firstItem;
-    LocalCreateWidget8 *item1;
+    struct MpWidget *firstItem;
+    struct MpWidget *item1;
     u8 pad118[0xC];
-    LocalCreateWidget8 *mapPreview;
-    LocalCreateWidget8 *mapDetail;
+    struct MpWidget *mapPreview;
+    struct MpWidget *mapDetail;
     u8 pad12C[0x17C];
     s32 mode;
     s32 savedMode;
@@ -182,24 +160,24 @@ extern s32 D_001DD39C_sda;
  * possible.
  */
 void mp_local_create_update_map(LocalCreateScreen9 *screen) {
-    LocalCreateWidget8 *modeItem;
+    struct MpWidget *modeItem;
     s32 changed = 0;
-    s32 mapIndex = screen->firstItem->methods->getSelection(screen->firstItem);
+    s32 mapIndex = screen->firstItem->vtable->get_cursor(screen->firstItem);
 
     if ((u32)mapIndex < 10) {
-        screen->mapPreview->methods->setImage(screen->mapPreview, mapIndex + 7);
-        screen->mapDetail->methods->setImage(screen->mapDetail, mapIndex + 17);
+        screen->mapPreview->vtable->set_image(screen->mapPreview, mapIndex + 7);
+        screen->mapDetail->vtable->set_image(screen->mapDetail, mapIndex + 17);
     }
     if (mapIndex >= 6 && D_001DD39C_sda < 6) {
         screen->savedMode = screen->mode;
         {
             s32 modeNames[2] = { text_get(0x10E2), text_get(0x1026) };
             modeItem = screen->item1;
-            modeItem->methods->setChoices(modeItem, 2, modeNames);
+            modeItem->vtable->set_entries(modeItem, 2, modeNames);
             if (screen->savedMode == 0) {
-                screen->item1->methods->setSelection(screen->item1, 2);
+                screen->item1->vtable->set_cursor(screen->item1, 2);
             } else {
-                screen->item1->methods->setSelection(screen->item1, screen->savedMode - 1);
+                screen->item1->vtable->set_cursor(screen->item1, screen->savedMode - 1);
             }
             changed = 1;
         }
@@ -207,8 +185,8 @@ void mp_local_create_update_map(LocalCreateScreen9 *screen) {
         s32 modeNames[3] = { text_get(0x1024), text_get(0x10E2), text_get(0x1026) };
         changed = 1;
         modeItem = screen->item1;
-        modeItem->methods->setChoices(modeItem, 3, modeNames);
-        screen->item1->methods->setSelection(screen->item1, screen->savedMode);
+        modeItem->vtable->set_entries(modeItem, 3, modeNames);
+        screen->item1->vtable->set_cursor(screen->item1, screen->savedMode);
     }
     if (changed) {
         mp_local_create_update_mode((struct LocalCreateModeData *)screen);
@@ -218,19 +196,9 @@ void mp_local_create_update_map(LocalCreateScreen9 *screen) {
 /* localdecomp:end func_L39_006ACC60 */
 
 /* localdecomp:start func_L39_006ACE10 */
-typedef struct LocalCreateWidgetMethods10 {
-    u8 pad[0x78];
-    s32 (*choiceCount)(void *);
-    u8 pad7C[0x10];
-    s32 (*getSelection)(void *);
-} LocalCreateWidgetMethods10;
-typedef struct LocalCreateWidget11 {
-    u8 pad[0x60];
-    LocalCreateWidgetMethods10 *methods;
-} LocalCreateWidget11;
 typedef struct LocalCreateModeData {
     u8 pad[0x114];
-    LocalCreateWidget11 *obj;
+    struct MpWidget *obj;
     u8 pad118[0x190];
     s32 mode;
     u8 pad2AC[8];
@@ -242,8 +210,8 @@ extern void net_set_mode_defaults(s32);
 
 /* Recover the mode from the available choices and reset dependent team and node options. */
 void mp_local_create_update_mode(LocalCreateModeData *screen) {
-    screen->mode = screen->obj->methods->getSelection(screen->obj);
-    if (screen->obj->methods->choiceCount(screen->obj) - 1 != 2) {
+    screen->mode = screen->obj->vtable->get_cursor(screen->obj);
+    if (screen->obj->vtable->get_count(screen->obj) - 1 != 2) {
         screen->mode++;
     }
     if (screen->mode == 2) {

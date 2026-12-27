@@ -12,6 +12,7 @@
 #include "structs/sound.h"
 #include "vu0.h"
 #include "structs/enemies_types.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L02_00352208 */
 extern void vec_set_length(void *, void *, f32);
@@ -213,9 +214,9 @@ void florana_enemy_projectile_update(struct Moby *moby) {
             if (pvars->moby == (s32)hero.body_moby) {
                 pvars->position = hero.body_center;
             } else {
-                FloranaEnemyProjectileUpdateData *o = moby_damage_record((u8 *)pvars->moby);
+                struct DamageRecord *o = moby_damage_record((u8 *)pvars->moby);
                 pvars->position = ((struct Moby *)pvars->moby)->position;
-                if (o != 0) pvars->position.z += o->unk_10;
+                if (o != 0) pvars->position.z += o->aim_height;
             }
         }
     } else if (moby->state == 1) {

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/mp_widgets.h"
 
 /*
  * NTSC-U version of `mp_keyboard_update_caret`. Constants changed from PAL to NTSC-U: 37 -> 45; 18
@@ -12,19 +13,10 @@ extern s32 gui_element_set_position(s32, f32, f32);
 extern s32 gui_element_set_size(s32, f32, f32);
 extern s32 gui_element_set_colour(s32, s32);
 
-typedef struct KeyboardWidgetMethods KeyboardWidgetMethods;
-typedef struct KeyboardWidget {
-    u8 pad[0x60];
-    KeyboardWidgetMethods *vt;
-} KeyboardWidget;
-struct KeyboardWidgetMethods {
-    u8 pad[0x58];
-    s32 (*unk_58)(KeyboardWidget *, f32 *);
-};
 
 typedef struct KeyboardLengthData {
     u8 pad0[0x114];
-    KeyboardWidget *obj;
+    struct MpWidget *obj;
     u8 pad118[0x1B0];
     u8 buf[0xC8];
     s32 idx;
@@ -49,7 +41,7 @@ void mp_keyboard_update_caret_us(KeyboardLengthData *p) {
             color = 0x66CCFF;
         }
         mp_memset_us(r, 0, 16);
-        if (p->obj->vt->unk_58(p->obj, r)) {
+        if (p->obj->vtable->get_value_rect(p->obj, r)) {
             x = r[2] + 0.01f;
             y = (r[1] + r[3]) * 0.5f;
             if (p->idx > 0 && p->buf[p->idx - 1] == ' ') {

@@ -7,6 +7,7 @@
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/shared_effects_records.h"
+#include "structs/particle.h"
 
 #include "vu0.h"
 
@@ -72,7 +73,7 @@ extern s32 moby_state_entered(void *);
 extern void music_restart_track_us(s32, s32, s32);
 extern void music_request_track(s32, s32);
 extern void stream_stop_all_us(void);
-extern u8 *particle_spawn_on_moby(void *, void *, s32, s32, s32, s32, f32, f32, s32, s32, f32, s32, s32);
+extern struct Particle *particle_spawn_on_moby(void *, void *, s32, s32, s32, s32, f32, f32, s32, s32, f32, s32, s32);
 extern void checkpoint_save(u8 *, u8 *);
 extern void class_sounds_stop(s32, void *);
 extern void moby_sounds_stop(void *, s32);
@@ -342,7 +343,7 @@ void orbit_boss_update_us(struct Moby *m)
         moby_pose_chain_us(m, 1, &t, mtx);
         vec_scale_us(&v90, &mtx[3], f);
         if (v->timer < 6) {
-            u8 *r;
+            struct Particle *r;
             vE0 = v90;
             f = 3 - v->timer / 2;
             f = f * 0.8f;
@@ -351,7 +352,7 @@ void orbit_boss_update_us(struct Moby *m)
             vec_jitter_us(&vE0, 0.3f);
             r = particle_spawn_on_moby(&vE0, m, 0x30204080, -1, 0, 10, f * 210000.0f, 0.0f, 0, -1, 0.92f, rand_below_us(2) ? 0xD0 : 0x30, 0);
             if (r != 0) {
-                r[2] = *teleporting_shooter_glow_texture_us[0];
+                r->texture = *teleporting_shooter_glow_texture_us[0];
             }
         }
         orbit_boss_move_us(m);

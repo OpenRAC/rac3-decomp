@@ -5,6 +5,7 @@
 #include "structs/sound.h"
 #include "structs/globals_gameplay.h"
 #include "structs/gameplay_types.h"
+#include "structs/moby.h"
 
 /*
  * NTSC-U version of `aquatos_security_update` in
@@ -24,12 +25,6 @@ typedef struct {
     /* 0x24 */ u8 unk_24[0x48];
     /* 0x6C */ s32 unk_6C;
 } S_3098_D;
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x68];
-    /* 0x68 */ S_3098_D *unk_68;
-    /* 0x6C */ u8 unk_6C[0x29];
-    /* 0x95 */ u8 unk_95;
-} S_3098_O;
 typedef struct {
     /* 0x00 */ u8 pad[0x34];
     /* 0x34 */ u16 unk_34;
@@ -53,14 +48,14 @@ extern void aquatos_security_markers_draw(void);
 /* Updates a switch-like moby: works out whether it is active from the hero's position or a
  * countdown, and on a change plays or stops a sound and sets the colour (and draw callback) of the
  * mobys listed for its index. */
-void aquatos_security_update_us(S_3098_O *self) {
-    S_3098_D *d = self->unk_68;
+void aquatos_security_update_us(struct Moby *self) {
+    S_3098_D *d = self->pvar;
     s16 *q;
     u32 c;
     s32 flag;
     if (d->unk_6C != 0) {
         d->flag2 = 1;
-    } else if (self->unk_95 == 2) {
+    } else if (self->behavior == 2) {
         d->flag2 = 0;
     } else {
         s32 v = 0;

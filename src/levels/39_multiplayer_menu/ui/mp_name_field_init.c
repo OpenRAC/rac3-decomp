@@ -12,7 +12,7 @@ void mp_memcpy(void *, void *, s32);
 
 /* Clears the name in a record and fills in the stored one, if there is one. */
 void mp_name_field_init(struct MpNameFieldRec *rec) {
-    u8 *name = (u8 *)rec + 0x2D;
+    u8 *name = rec->unk_2D;
     mp_memset(name, 0, 0x20);
     *(s32 *)&rec->unk_28 = 0;
     if (mp_name_field_source != 0) {

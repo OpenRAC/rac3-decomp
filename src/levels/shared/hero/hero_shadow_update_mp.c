@@ -107,9 +107,9 @@ void hero_items_update_mp(struct MpHero *ratchet) {
         }
         x;
     }) ^ 3) == 0)
-        ratchet->unk_1A10 = 1;
+        ratchet->fall_fade_pending = 1;
     else
-        ratchet->unk_1A10 = 0;
+        ratchet->fall_fade_pending = 0;
     hero_equip_items_mp(ratchet);
     if (ratchet->item_in_hand != 10) {
         if (mp_player_settings.time[ratchet->player_index] != 0) {
@@ -748,7 +748,7 @@ extern struct MpWeaponTable mp_weapon_table[];
 
 extern s32 pad_pressed_within(s32, s32, s32, s32);
 extern s32 hero_camera_option_active_mp(void *);
-extern s32 fast_subtract_rotations_cf(void *);
+extern s32 timer_tick_byte(void *);
 extern void hero_fire_anim_pairs_clear_mp(void *);
 extern void hero_fire_anim_stop_mp(void *);
 extern s32 func_L01_004944E8_00640738(s32);
@@ -1343,7 +1343,7 @@ L2E78:
             ratchet->pl[slot].unk_19 = ratchet->pl[slot].unk_1D;
         }
     }
-    if (fast_subtract_rotations_cf(&ratchet->pl[slot].unk_19) == 0) {
+    if (timer_tick_byte(&ratchet->pl[slot].unk_19) == 0) {
         if (ratchet->unk_1A13 != 0 && ratchet->unk_1A07 != 0 && IsMode_00640738(Mode_00640738(ratchet))) {
             if (ratchet->unk_748 != 0) {
                 ratchet->unk_754 = 1;

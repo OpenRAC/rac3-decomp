@@ -57,7 +57,7 @@ void text_box_widget_destroy(struct GuiTextBoxElement *widget, s32 flags) {
     }
     allocator = gui_manager_pool(gui, 1);
     if (allocator != 0) {
-        (*(s32 (**)(void **, s32))((u8 *)(*allocator) + 0xC))(allocator, ((s32)(widget)->content));
+        (((struct GuiHeapMethods *) (*allocator))->free)(allocator, ((s32)(widget)->content));
         (widget->content) = 0;
     }
     (widget->methods) = &gui_object_vtable;

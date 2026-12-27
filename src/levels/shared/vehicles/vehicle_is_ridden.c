@@ -476,14 +476,14 @@ extern void hero_change_state(s32, s32);
    100 frames comes back at its starting position with full health. */
 void vehicle_damage_update(struct Moby *moby) {
     VehiclePvars *pvars = (VehiclePvars *)*(u8 **)&moby->pvar;
-    struct Moby *hit = damage_queue_get(moby, 1, 0);
+    struct MobyHit *hit = damage_queue_get(moby, 1, 0);
     hud_health_show(25);
     timer_tick_short(&pvars->hurt_frames);
     if (hit != 0) {
         if (pvars->hurt_frames <= 0) {
             if (moby->class_byte != 9) {
                 if (moby->class_byte != 10) {
-                    f32 damage = hit->scale;
+                    f32 damage = hit->damage;
                     pvars->hurt_frames = 50;
                     pvars->health = pvars->health - damage;
                     vehicle_hit_feedback(moby);

@@ -6,6 +6,7 @@
 #include "structs/moby.h"
 #include "structs/moby_types.h"
 #include "structs/globals_network.h"
+#include "structs/particle.h"
 
 
 extern struct GameCameraMp game_camera_us;
@@ -15,7 +16,7 @@ extern f32 rand_range_signed_us(f32, f32);
 extern f32 rand_range_us(f32, f32);
 extern f32 angle_add_us(f32, f32);
 extern void dir_from_angles_us(void *, f32, f32, f32);
-extern struct MobyPointLightParticle *particle_spawn_smoke_us(f32, f32, f32, f32, void *, s32, void *, u32, s32);
+extern struct Particle *particle_spawn_smoke_us(f32, f32, f32, f32, void *, s32, void *, u32, s32);
 extern s32 rand_int_us(s32, s32);
 /* localdecomp:start func_L01_0040B290 */
 
@@ -24,8 +25,8 @@ extern s32 rand_int_us(s32, s32);
 void moby_point_light_smoke_us(struct Moby *object, s32 joint, f32 radius) {
     f32 initial[4], point[4], velocity[4];
     f32 heading, speed, tilt, yaw;
-    struct MobyPointLightParticle *particle;
-    struct MobyPointLightRecord *data;
+    struct Particle *particle;
+    SmokeData *data;
 
     moby_point_position_us(object, joint, initial);
     heading = fast_atan2_us(game_camera_us.x - object->position.x,
@@ -41,14 +42,14 @@ void moby_point_light_smoke_us(struct Moby *object, s32 joint, f32 radius) {
     particle = particle_spawn_smoke_us(0, 1.0f, 1.01f, radius * 210000.0f,
                                  point, -1, velocity, 0x3582B5BD, 0);
     if (particle != 0) {
-        particle->unk_03 = 0x48;
-        particle->unk_0A = rand_int_us(0x46, 0x82);
-        particle->unk_09 = 100;
-        data = (u8 *)particle + 0x20;
-        data->unk_1C = rand_int_us(1, 10);
-        data->unk_04 = 3;
-        data->unk_0A = 0x7F;
-        data->unk_0B = particle->unk_0A;
+        particle->blend = 0x48;
+        particle->timer = rand_int_us(0x46, 0x82);
+        particle->draw_range = 100;
+        data = &particle->data.smoke;
+        data->drift.w = rand_int_us(1, 10);
+        data->state = 3;
+        data->alpha = 0x7F;
+        data->fade_frames = particle->timer;
     }
 }
 /* localdecomp:end func_L01_0040B290 */

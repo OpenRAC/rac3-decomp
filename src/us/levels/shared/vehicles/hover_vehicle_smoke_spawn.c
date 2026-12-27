@@ -5,6 +5,7 @@
 #include "structs/shared_vehicles_records.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/particle.h"
 
 
 /* localdecomp:start func_L09_003C5730 */
@@ -15,7 +16,7 @@ extern float rand_range_signed_us(float, float);
 extern float rand_range_us(float, float);
 extern float angle_add_us(float, float);
 extern void dir_from_angles_us(void *, float, float, float);
-extern unsigned char *particle_spawn_smoke_us(float, float, float, float,
+extern struct Particle *particle_spawn_smoke_us(float, float, float, float,
                                     void *, int, void *, int, int);
 extern int rand_int_us(int, int);
 
@@ -24,8 +25,8 @@ extern int rand_int_us(int, int);
 void hover_vehicle_smoke_puff_us(struct Moby *object, int a1, int joint, float radius) {
     float initial[4], point[4], velocity[4];
     float heading, speed, tilt, yaw;
-    struct HoverVehicleSmokeParticle *particle;
-    struct HoverVehicleSmokeParticleData *data;
+    struct Particle *particle;
+    SmokeData *data;
     int one = 1;
     int r;
     moby_point_position_us(object, a1, initial);
@@ -46,15 +47,15 @@ void hover_vehicle_smoke_puff_us(struct Moby *object, int a1, int joint, float r
     particle = particle_spawn_smoke_us(0, 1.0f, 1.01f, radius * 210000.0f,
                              point, -one, velocity, 0x101010, 0);
     if (particle != 0) {
-        particle->unk_03 = 0x44;
-        particle->unk_0A = rand_int_us(40, 70);
-        particle->unk_09 = 0x64;
-        data = (u8 *)particle + 0x20;
+        particle->blend = 0x44;
+        particle->timer = rand_int_us(40, 70);
+        particle->draw_range = 0x64;
+        data = &particle->data.smoke;
         r = rand_int_us(1, 10);
-        data->unk_04 = 3;
-        data->unk_0A = 0x7F;
-        data->unk_1C = r;
-        data->unk_0B = particle->unk_0A;
+        data->state = 3;
+        data->alpha = 0x7F;
+        data->drift.w = r;
+        data->fade_frames = particle->timer;
     }
 }
 /* localdecomp:end func_L09_003C5730 */

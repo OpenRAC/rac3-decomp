@@ -114,7 +114,7 @@ void hero_eye_update_mp_us(struct MpHero *o) {
     }
     Move_00644368(o, t);
     if (DecEq_00644368(o->state_type, 0x19) || DecEq_00644368(&o->state, 0x68)) {
-        f32 f = o->ground_z_2C4 + 0.75f;
+        f32 f = o->quicksand_height + 0.75f;
         if (o->look_eye.z < f) {
             o->look_eye.z = f;
         }

@@ -131,7 +131,7 @@ typedef struct {
 } Type2VehiclePvars;
 typedef struct {
     u8 unk_00[0x10];
-    vu0_v4 unk_10;
+    vu0_v4 position;
     u8 state;
     u8 unk_21[0x3];
     u8 *unk_24;
@@ -151,7 +151,7 @@ typedef struct {
     u8 unk_BF[0x1];
     u8 unk_C0[16];
     u8 unk_D0[0x20];
-    vu0_v4 unk_F0;
+    vu0_v4 rotation;
 } Type2VehicleMoby;
 
 
@@ -265,7 +265,7 @@ void vehicle_type2_update(Type2VehicleMoby *moby) {
         t->unk_70 = 50.0f;
         t->unk_80 = 2.0f;
         moby->unk_24[0x46] = 5;
-        height_above_ground(&moby->unk_10, moby, &moby->unk_10);
+        height_above_ground(&moby->position, moby, &moby->position);
         moby->unk_BE &= 0xE7;
         autoaim_table_add(moby, -1);
         vehicle_class_register(2, vehicle_type2_reset, 0, 0, 0, 0, 0, 0);
@@ -283,13 +283,13 @@ void vehicle_type2_update(Type2VehicleMoby *moby) {
         if (moby->state == 1) {
             if (hero_local_index(vehicle->ratchet) >= 0) {
                 vec_rotate_by_matrix(&scratch.v, &vehicle_type2_driver_offset, moby->unk_C0);
-                vec_add_ab(&scratch.v, &scratch.v, &moby->unk_10);
+                vec_add_ab(&scratch.v, &scratch.v, &moby->position);
                 driver->unk_14->unk_34(driver, 0x8F, 1, 0, 1);
                 pvars->player = driver->player_index;
                 camera_scripted_set_mp(driver->player_index, driver->unk_2530, &driver->unk_2530->facing, 3, 0x3C, 0);
                 vec_rotate_by_matrix(&target_pos, vehicle_type2_camera_eye_offset, moby->unk_C0);
-                vec_add_ba(&target_pos, &target_pos, &moby->unk_10);
-                fps_cam_init(pvars->unk_200, &target_pos, moby, moby->unk_F0.z, 0.0f);
+                vec_add_ba(&target_pos, &target_pos, &moby->position);
+                fps_cam_init(pvars->unk_200, &target_pos, moby, moby->rotation.z, 0.0f);
                 pvars->unk_2E0 = 1;
                 if (mp_player_settings.time[vehicle->ratchet->unk_2544] == 0) {
                     pvars->unk_2E0 = 9;
@@ -309,17 +309,17 @@ void vehicle_type2_update(Type2VehicleMoby *moby) {
                 break;
             } else {
                 if (vehicle->ratchet != 0) {
-                    vehicle->unk_250 = moby->unk_10;
+                    vehicle->unk_250 = moby->position;
                     vec_rotate_by_matrix(&offset, &D_L39_0024AB00, moby->unk_C0);
                     vec_add_ab(&vehicle->unk_250, &vehicle->unk_250, &offset);
-                    vehicle->unk_260 = moby->unk_F0;
+                    vehicle->unk_260 = moby->rotation;
                     vehicle->ratchet->unk_14->unk_34(vehicle->ratchet, 0x8F, 1, 0, 1);
                     moby_set_state(moby, 3, -1);
                 }
             }
         }
-        if (fabs_asm(moby->unk_10.z - vehicle->target2 + 1.0f) > 0.01f) {
-            approach_eased(&moby->unk_10.z, &pvars->vel_x, vehicle->target2 - 1.0f, 0.00080000004f, 0.00080000004f, 0.040000003f);
+        if (fabs_asm(moby->position.z - vehicle->target2 + 1.0f) > 0.01f) {
+            approach_eased(&moby->position.z, &pvars->vel_x, vehicle->target2 - 1.0f, 0.00080000004f, 0.00080000004f, 0.040000003f);
         }
         break;
     case 2:
@@ -329,7 +329,7 @@ void vehicle_type2_update(Type2VehicleMoby *moby) {
             moby_play_sound_mp(3, 0, moby);
             pvars->unk_1E0 = 0;
         }
-        approach_eased(&moby->unk_10.z, &pvars->vel_x, vehicle->target2, 0.0024f, 0.0024f, 0.120000005f);
+        approach_eased(&moby->position.z, &pvars->vel_x, vehicle->target2, 0.0024f, 0.0024f, 0.120000005f);
         if (vehicle->ratchet == 0 || (u8)IsState_0052BDB8(vehicle->ratchet, 0x31, &scratch)) {
             if (vehicle->ratchet != 0 && (u8)IsState_0052BDB8(vehicle->ratchet, 0x31, &scratch) && vehicle->ratchet->unk_1A14 != 0) {
                 vehicle_guber_event_new(vehicle, vehicle->ratchet->unk_00, 4, -1);
@@ -348,24 +348,24 @@ void vehicle_type2_update(Type2VehicleMoby *moby) {
             vehicle_type2_animate(moby);
             vehicle_type2_fire(moby);
             vehicle_type2_seat_driver(moby);
-            if (fabs_asm(moby->unk_10.z - vehicle->target2) <= pvars->vel_x) {
+            if (fabs_asm(moby->position.z - vehicle->target2) <= pvars->vel_x) {
                 moby_set_state(moby, 4, -1);
             }
         }
         break;
     case 3:
         /* State 3: a remote player drives, so ease towards the received position and yaw. */
-        vec_move_towards(&moby->unk_10, &vehicle->pos, 0.040000003f);
-        angle_spring(&moby->unk_F0.z, vehicle->rate, 0, vehicle->target, 0.036000002f, 0.21600002f, 0.06283186f);
+        vec_move_towards(&moby->position, &vehicle->pos, 0.040000003f);
+        angle_spring(&moby->rotation.z, vehicle->rate, 0, vehicle->target, 0.036000002f, 0.21600002f, 0.06283186f);
         if (vehicle->ratchet == 0) {
             moby_set_state(moby, 1, -1);
         } else {
             vec_rotate_by_matrix(&scratch.v, &vehicle_type2_driver_offset, moby->unk_C0);
-            vec_add_ab(&scratch.v, &scratch.v, &moby->unk_10);
+            vec_add_ab(&scratch.v, &scratch.v, &moby->position);
             vehicle->unk_250 = scratch.v;
             vehicle->ratchet->unk_A0 = scratch.v;
-            vehicle->unk_260 = moby->unk_F0;
-            vehicle->ratchet->unk_B0 = moby->unk_F0;
+            vehicle->unk_260 = moby->rotation;
+            vehicle->ratchet->unk_B0 = moby->rotation;
         }
         pvars->unk_138 = vehicle->unk_204;
         pvars->unk_1B8 = vehicle->unk_204;
@@ -411,8 +411,8 @@ void vehicle_type2_update(Type2VehicleMoby *moby) {
             vehicle_type2_animate(moby);
             vehicle_type2_fire(moby);
             vehicle_type2_seat_driver(moby);
-            vehicle->unk_230 = moby->unk_10;
-            vehicle->unk_248 = moby->unk_F0.z;
+            vehicle->unk_230 = moby->position;
+            vehicle->unk_248 = moby->rotation.z;
             vehicle->unk_244 = pvars->unk_1E0;
             vehicle->unk_2F8 |= 0x800;
         }

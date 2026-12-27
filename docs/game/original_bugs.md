@@ -8,9 +8,9 @@ comment beside the code:
 grep -rnw "BUG" src include
 ```
 
-(assumed) means that it looks like a mistake, but what was meant is a guess. All of this was read in the code. Nothing was
-tried in a running game. The function to look at is in the second column. The NTSC-U version has the same bugs, in the
-function with `_us` behind its name, unless the table says otherwise.
+(assumed) means that it looks like a mistake, but what was meant is a guess. All of this was read in the code. (seen)
+means that the original instructions also did it when they ran in PCSX2. The function to look at is in the second column.
+The NTSC-U version has the same bugs, in the function with `_us` behind its name, unless the table says otherwise.
 
 ## Bolts, menus and saves
 
@@ -19,7 +19,10 @@ function with `_us` behind its name, unless the table says otherwise.
 | One of the small bolt models (class 0xE) never appears: its test asks for 50 bolts, which a test before it already took | `bolt_coin_spawn` |
 | A byte that should unlock an entry of the special features list has no effect: the next line writes over it with the test for challenge mode | `popup_unlock_list_refresh`, `crash_site_unlock_list_refresh` and the same function of other levels |
 | A test compares the address of an array with zero, so its branch never runs | `camera_options_refresh_values` |
-| The widths of a list are filled for each row, but cleared and added up for each column (assumed) | `list_widget_fit_columns` |
+| The widths of a list's columns are filled for each row. A list with more rows than columns also writes past the end of the array | `list_widget_fit_columns` |
+| The alignment of a container is mirrored: "left" puts its right edge at the position. Text, frames and text boxes do it right (seen) | `container_widget_get_bounds`, `container_widget_get_bounds_mp` |
+| A character of three or more bytes in UTF-8 text is read wrong: the middle bytes are shifted before the mask and add nothing. The euro sign, U+20AC, comes out as U+202C (seen) | `utf8_next_char` and its copy in `src/mp_core/ui/draw_text_box.c` |
+| `sprintf` with `%.0f` counts one character too many for a number between 0 and 1. So `%8.0f` comes out seven wide. `%#.0f` lacks its point and `%#.0o` of 0 writes no digit (seen) | `libc_vfprintf_r` |
 
 ## Movement and camera
 
@@ -41,6 +44,7 @@ function with `_us` behind its name, unless the table says otherwise.
 
 `rand_int(low, high)` is `rand() % (high - low + 1) + low`. With the limits the wrong way round it gives another range, or
 always the same number. `rand_below(1)` is always 0, and `rand_range` with two equal limits always gives that limit.
+The rows with `rand_int` and `rand_below` were (seen).
 
 | Call | Gives | Where, for example |
 |---|---|---|
@@ -77,7 +81,15 @@ On the PS2 these do no harm, or give the same odd result each time. On another m
 
 **Wrong bytes**
 
-- `ber_node_write_header` (multiplayer menu): writes 0x50 for a length that is not known. BER uses 0x80 (assumed).
+- `ber_node_write_header` (multiplayer menu): writes 0x50 for a length that is not known. BER uses 0x80, and the reader of
+  this game, `ber_node_read_header`, takes 0x50 as a length of 80.
+- Long tags of BER (0x80 and more) work in neither direction: `ber_node_write_header` leaves out the bit that says that more
+  bytes follow, and `ber_node_read_header` tests this bit the wrong way round.
+
+**Writes past an array**
+
+- `list_widget_fit_columns`: see the first table. `camera_options_list_layout` has room for 4 widths and 5 rows,
+  `mp_options_list_layout` room for 2 widths and 4 rows.
 
 ## Code without an effect
 

@@ -7,6 +7,7 @@
 #include "structs/shared_effects_records.h"
 #include "structs/sound.h"
 #include "structs/effects_types.h"
+#include "structs/enemy.h"
 
 /*
  * NTSC-U version of `shield_update` in src/levels/shared/effects/ribbon_glow_draw.c: particle
@@ -124,7 +125,7 @@ void shield_update_us(struct Moby *self)
     extern ShieldSparkle *particle_spawn_follow_sparkle(void *, s32, s32, s32);
     extern s32 timer_tick_seconds(void *);
     extern s32 ball_damage_us(f32, void *, s32, void *, s32);
-    extern f32 *moby_damage_record_us(void *);
+    extern struct DamageRecord *moby_damage_record_us(void *);
     extern void vec_set_length_us(void *out, void *in, f32 s);
     extern void damage_queue(void *, void *);
     extern void shield_zap_sparkles_us(vu0_q * at, s32 colour);
@@ -254,7 +255,7 @@ void shield_update_us(struct Moby *self)
         vu0_v4 tmp2, q;
         s32 i, n;
         struct Moby *obj;
-        f32 *r;
+        struct DamageRecord *r;
         struct Hero *cam = &hero_us;
         n = ball_damage_us(shield_shell_scale_us * 0.3f, &self->position, 1, cam->body_moby, 0);
         if (n) {
@@ -269,13 +270,13 @@ void shield_update_us(struct Moby *self)
             for (i = 0; i < n; i++) {
                 obj = ball_touched_mobys_us[i];
                 if (obj->in_view == 0 || obj == 0 || obj->state == 0xFE || obj->state == 0xFD ||
-                    (u8 *)obj->pclass == 0 || ((u8 *)obj->pclass)[0x46] != 5)
+                    (u8 *)obj->pclass == 0 || obj->pclass->kind != 5)
                     continue;
                 r = moby_damage_record_us(obj);
                 if (r != 0) {
-                    if (*r <= 0.0f)
+                    if (r->health <= 0.0f)
                         continue;
-                    fe_func_0038CE20(&tmp2, &self->matrix[2], r[4]);
+                    fe_func_0038CE20(&tmp2, &self->matrix[2], r->aim_height);
                     vec_add_ab(&p, &obj->position, &tmp2);
                 } else {
                     p = obj->position;
@@ -295,7 +296,7 @@ void shield_update_us(struct Moby *self)
         if (base->no_firing == 0 && base->item_slots[0].ticks >= 0x17) {
             s32 i, n;
             struct Moby *obj;
-            f32 *r;
+            struct DamageRecord *r;
             n = ball_damage_us(D_L01_001DD298_003410E8, &self->position, 1, (void *)base->body_moby, 0);
             if (n)
                 for (i = 0; i < n; i++) {
@@ -303,10 +304,10 @@ void shield_update_us(struct Moby *self)
                     s32 k;
                     obj = ball_touched_mobys_us[i];
                     if (obj->in_view == 0 || obj == 0 || obj->state == 0xFE || obj->state == 0xFD ||
-                        (u8 *)obj->pclass == 0 || ((u8 *)obj->pclass)[0x46] != 5)
+                        (u8 *)obj->pclass == 0 || obj->pclass->kind != 5)
                         continue;
                     r = moby_damage_record_us(obj);
-                    if (r != 0 && *r <= 0.0f)
+                    if (r != 0 && r->health <= 0.0f)
                         continue;
                     idx = -1;
                     /* v->targets[k] through the byte offset k << 2, as rac2's func_PAL_L00_003C7B10 (retail forms v + (k << 2) first). */

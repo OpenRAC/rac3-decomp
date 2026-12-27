@@ -18,6 +18,7 @@
 #include "structs/globals_gameplay.h"
 #include "structs/weapons_types.h"
 #include "structs/globals_network.h"
+#include "structs/particle.h"
 
 typedef struct {
     vu0_q q[5];
@@ -75,15 +76,15 @@ extern f32 fast_sin(f32);
 extern f32 rand_range(f32, f32);
 extern s32 rand_int(s32, s32);
 extern s32 rand_below(s32);
-extern void particle_spawn_streak(void *, void *, s32, u32, u32, s32, s32, f32, f32, f32, f32);
-extern u8 *particle_spawn_sparkle(void *, s32, f32, f32, u32, s32, s32, void *, f32, s32);
-extern void particle_spawn_burst(void *, s32, f32, f32, u32, s32, s32, void *, s32, s32, s32, s32);
+extern struct Particle *particle_spawn_streak(void *, void *, s32, u32, u32, s32, s32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_sparkle(void *, s32, f32, f32, u32, s32, s32, void *, f32, s32);
+extern struct Particle *particle_spawn_burst(void *, s32, f32, f32, u32, s32, s32, void *, s32, s32, s32, s32);
 extern void eruptor_light(struct Moby *);
 extern f32 vec_length(void *);
 extern s32 rumble_start(void *, s32);
 extern void dir_from_angles_0038BB10(void *, f32, f32, f32);
 extern void debris_spawn(void *, void *, s32, s32, s32, u32, s32, s32, s32, s32, f32, f32);
-extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 ball_damage(void *, s32, struct Moby *, s32, f32);
 extern f32 vec_distance(void *, void *);
 extern s32 moby_damage_record(u8 *);
@@ -192,7 +193,7 @@ void eruptor_blast_update(struct Moby *moby) {
             s32 ri = (s32)rand_range_signed(2.0f, 6.0f);
             f32 sz, sp, ang;
             s32 k;
-            u8 *p;
+            struct Particle *p;
             b.f[0] = moby->position.x + rand_range(-0.2f, 0.2f);
             b.f[1] = moby->position.y + rand_range(-0.2f, 0.2f);
             b.f[2] = moby->position.z + rand_range(-0.2f, 0.2f);
@@ -208,8 +209,8 @@ void eruptor_blast_update(struct Moby *moby) {
             p = particle_spawn_sprite(&b, &c, k, 0x273538, ri, 0x7F, 0x7F, sz, sz, 0.00584f, 1);
             if (p != 0) {
                 k = rand_below(3);
-                p[2] = ((EruptorBlastUpdateUnk184 *)(k + particle_type_textures.unk_184))->unk_0A;
-                p[3] = 0x44;
+                p->texture = ((EruptorBlastUpdateUnk184 *)(k + particle_type_textures.unk_184))->unk_0A;
+                p->blend = 0x44;
             }
         }
         n = ball_damage(pos, 0, moby, 0, 13.0f);
@@ -249,7 +250,7 @@ void eruptor_blast_update(struct Moby *moby) {
             for (i = 0; i < 100; i++) {
                 f32 ang;
                 s32 k;
-                u8 *p;
+                struct Particle *p;
                 heading = fast_atan2(hero_0038BB10.pos.x - game_camera.x,
                                         hero_0038BB10.pos.y - game_camera.y);
                 rand_range_signed(1.0f, 2.0f);
@@ -264,7 +265,7 @@ void eruptor_blast_update(struct Moby *moby) {
                 /* BUG: the limits are the wrong way round, so this is always -2. */
                 p = particle_spawn_sprite(&a, &c, k, 0x4080FF, rand_int(-2, -4), 0x70, 0,
                                       168000.0f, 252000.02f, 0.0f, 0);
-                if (p != 0) p[2] = *particle_type_textures.unk_5C;
+                if (p != 0) p->texture = *particle_type_textures.unk_5C;
             }
         } else {
             moby->state = 2;
@@ -1039,11 +1040,11 @@ void glow_strand_update(struct Moby *moby) {
     extern void glow_strands_init(struct Moby *);
     extern s32 timer_tick(s32 *);
     extern f32 rand_range(f32, f32);
-    extern struct GlowStrandParticle *particle_spawn_fire_streak(void *, void *);
+    extern struct Particle *particle_spawn_fire_streak(void *, void *);
     extern void vec_set_length(void *, void *, f32);
     extern void draw_callback_add_0038E9C8(void *, void *);
     vu0_v4 velocity;
-    struct GlowStrandParticle *particle;
+    struct Particle *particle;
     struct GlowVars *vars = moby->pvar;
     s32 i;
     if (!moby->state) {
@@ -1061,15 +1062,15 @@ void glow_strand_update(struct Moby *moby) {
             velocity.w = 0.0f;
             particle = particle_spawn_fire_streak(pos, &velocity);
             if (particle) {
-                EruptorBlastUpdateData *q = (u8 *)particle + 0x30;
+                EruptorBlastUpdateData *q = &particle->data.fire_streak.velocity;
                 vec_set_length(&velocity, &velocity, 1.0f);
                 __asm__("lqc2 $vf1, %1\n\tlqc2 $vf2, %2\n\tvadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0"
-                    : "=m"(particle->unk_10)
+                    : "=m"(particle->position)
                     : "m"(moby->position), "m"(velocity) : "vf1", "vf2");
-                particle->position = moby->position;
+                particle->data.fire_streak.tail = moby->position;
                 q->unk_0C = 1.0f;
-                particle->unk_10.w = 0.05f;
-                particle->position.w = 0.25f;
+                particle->position.w = 0.05f;
+                particle->data.fire_streak.tail.w = 0.25f;
             }
         }
     }

@@ -41,7 +41,7 @@ s32 gui_container_add_element_by_id_front(struct GuiContainerElement *element, s
     if (manager->unk_04) ready_manager = manager;
     else ready_manager = (CardScreenRecheckGuiManager *)gui_manager_init(manager);
     found = (void *)gui_page_find_element(gui_manager_current_page(ready_manager), child_id);
-    if (found == 0 || (*(s32 (**)(void *, s32))((u8 *)(found->unk_08) + 0x10))(found, gui_element_type_id) == 0) found = 0;
+    if (found == 0 || (((struct GuiElementMethods *) found->unk_08)->is_kind)(found, gui_element_type_id) == 0) found = 0;
     child = (s32)found;
     if (child == 0) return 0;
     matches = 0;

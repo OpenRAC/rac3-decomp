@@ -13,6 +13,8 @@
 #include "structs/aquatos_records.h"
 #include "structs/globals_gameplay.h"
 #include "structs/vehicles_types.h"
+#include "structs/enemy.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L24_0034F040 */
 #include "vu0.h"
@@ -269,7 +271,7 @@ void vehicle_bob(struct Moby *moby) {
 /* localdecomp:start func_L24_0034F5D8 */
 #include "vu0.h"
 extern u8 *targetable_moby_list[];
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern f32 vec_distance_xy(void *, void *);
 extern f32 angle_between(f32, f32);
 
@@ -279,7 +281,7 @@ extern f32 angle_between(f32, f32);
 u8 *lock_on_target_find(f32 *origin, f32 *aim, f32 yaw_max, f32 pitch_max, f32 range) {
     s32 i;
     struct Moby *moby;
-    struct Moby *record;
+    struct DamageRecord *record;
     u8 *best;
     f32 best_score;
     f32 distance;
@@ -301,7 +303,7 @@ u8 *lock_on_target_find(f32 *origin, f32 *aim, f32 yaw_max, f32 pitch_max, f32 r
         distance = vec_distance_xy(origin, &moby->position);
         if (!(distance < range)) continue;
         *(vu0_q *)aim_point = *(vu0_q *)&moby->position;
-        aim_point[2] = aim_point[2] + (record->position.x + 0.1f);
+        aim_point[2] = aim_point[2] + (record->aim_height + 0.1f);
         angle = angle_between(aim[2], fast_atan2(aim_point[0] - origin[0], aim_point[1] - origin[1]));
         score = angle * angle;
         if (score < yaw_max * yaw_max) {
@@ -351,7 +353,7 @@ void vehicle_lock_on_update(struct Moby *moby) {
     struct Vehicle2Vars *pvars;
     struct Moby *target;
     u8 *found;
-    struct Moby *record;
+    struct DamageRecord *record;
     u8 view_matrix[0x30];
     u8 view_matrix_inverse[0x40];
     f32 point[4];
@@ -379,7 +381,7 @@ void vehicle_lock_on_update(struct Moby *moby) {
             pvars->target = found;
             record = moby_damage_record(found);
             if (record != 0) {
-                pvars->target_height = record->position.x;
+                pvars->target_height = record->aim_height;
             }
         }
         if (pvars->target != 0 && timer_tick_short(&pvars->vehicle_shell_fire_delay) != 0) {
@@ -507,7 +509,7 @@ s32 damage_line_test(struct Moby *moby, void *from, void *to, void *damage_type,
 extern void moby_joint_matrix(void *, s32, void *);
 extern s32 ball_damage_pushed(void *, void *, f32, s32, f32, f32, s32, s32, s32);
 extern s32 damage_line_test(struct Moby *, void *, void *, void *, s32, s32, s32, f32, f32);
-extern u8 *particle_spawn_tuned_puff(void *, void *, f32, u8);
+extern struct Particle *particle_spawn_tuned_puff(void *, void *, f32, u8);
 extern void vec_jitter(f32 *, f32);
 extern f32 rand_range(f32, f32);
 extern u8 zero_vector_phoenix_attack;
@@ -521,10 +523,6 @@ extern f32 museum_hover_flame_speed;
 extern s32 museum_hover_flame_particle_count;
 extern f32 museum_hover_flame_reach;
 
-typedef struct {
-    /* 0x00 */ u8 pad_00[0xC];
-    /* 0x0C */ f32 unk_0C;
-} VehicleSeatHeroImpact;
 
 
 /* Fires the vehicle's short-range stream, probably a flamethrower: damages along the nozzle
@@ -543,8 +541,8 @@ void vehicle_flamethrower_fire(struct Moby *moby_arg) {
     f32 t[4];
     f32 length;
     f32 k;
-    struct VehicleFlamethrowerFireParticle *particle;
-    VehicleSeatHeroImpact *impact;
+    struct Particle *particle;
+    struct Particle *impact;
     s32 i;
     vu0_q acc;
 
@@ -563,7 +561,7 @@ void vehicle_flamethrower_fire(struct Moby *moby_arg) {
         length = vec_distance_xy(nozzle, reach);
         impact = particle_spawn_tuned_puff(reach, &zero_vector_phoenix_attack, 0.2f, 0);
         if (impact != 0) {
-            impact->unk_0C *= 4.0f;
+            impact->size *= 4.0f;
         }
     }
     vec_scale(step, particle_velocity, 1.0f / (f32)museum_hover_flame_particle_count);
@@ -571,8 +569,8 @@ void vehicle_flamethrower_fire(struct Moby *moby_arg) {
         vec_jitter(nozzle, (f32)i * 0.02f);
         particle = particle_spawn_tuned_puff(nozzle, particle_velocity, length, i);
         if (particle != 0) {
-            particle->unk_0A = (s32)(length / (museum_hover_flame_speed * 0.020000001f)) + 6;
-            particle->unk_3D = (u8)particle->unk_0A;
+            particle->timer = (s32)(length / (museum_hover_flame_speed * 0.020000001f)) + 6;
+            particle->data.tuned_puff.total_life = (u8)particle->timer;
         }
         {
             vu0_q tmp;
@@ -665,7 +663,7 @@ void vehicle_weapons_update(struct Moby *moby) {
 /* localdecomp:start func_L24_003503F0 */
 extern f32 vec_distance_squared(void *, void *);
 extern void moby_ground_probe(void *);
-extern s32 damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern void moby_colour_pulse_update(void *, void *);
 extern void moby_hit_flash_start_front(void *, void *);
 extern u8 camera_transform_museum[];
@@ -675,7 +673,7 @@ extern f32 vehicle_health_shown[];
    (destroyed) when health runs out. */
 void vehicle_l24_damage_update(struct Moby *moby) {
     struct VehicleL24Vars *pvars = moby->pvar;
-    struct VehicleL24DamageHit *hit;
+    struct MobyHit *hit;
     struct Moby *attacker;
     s32 attacker_class;
 
@@ -687,7 +685,7 @@ void vehicle_l24_damage_update(struct Moby *moby) {
     }
     if (moby->behavior != 0) {
         moby->position.z = pvars->last_z;
-        hit = (u8 *)damage_queue_get(moby, 1, 0);
+        hit = damage_queue_get(moby, 1, 0);
         if (hit != 0 && hit->attacker != 0) {
             attacker = hit->attacker;
             attacker_class = attacker->oclass;
@@ -697,7 +695,7 @@ void vehicle_l24_damage_update(struct Moby *moby) {
                     pvars->pulse.to[1] = 0xD2;
                     pvars->pulse.to[2] = 0xD2;
                     moby_hit_flash_start_front(moby, &pvars->pulse);
-                    pvars->damage.health = pvars->damage.health - hit->unk_2C;
+                    pvars->damage.health = pvars->damage.health - hit->damage;
                     vehicle_health_shown[0] = pvars->damage.health;
                     if (pvars->damage.health <= 0.0f) {
                         moby->behavior = 6;
@@ -845,10 +843,6 @@ extern void moby_update_bounds(void *);
 extern void moby_play_sound(s32, s32, void *);
 extern void vec_reflect(f32 *, f32 *, f32 *);
 
-typedef struct {
-    /* 0x00 */ u8 pad_00[0x1E];
-    /* 0x1E */ u16 unk_1E;
-} VehicleSeatHeroRecord;
 
 
 /* Spawns a homing missile for the owner at the given position, aimed at the target with the
@@ -857,7 +851,7 @@ typedef struct {
 s32 homing_l24_missile_spawn(u8 *owner, void *position, s32 target, f32 start_yaw, f32 start_pitch, f32 target_height, f32 yaw, f32 pitch, f32 speed, f32 damage) {
     struct Moby *missile;
     struct HomingMissileVars *pvars;
-    VehicleSeatHeroRecord *record;
+    struct DamageRecord *record;
     f32 direction[4];
     f32 from[4];
     f32 velocity[4];
@@ -897,7 +891,7 @@ s32 homing_l24_missile_spawn(u8 *owner, void *position, s32 target, f32 start_ya
         *(vu0_q *)velocity = 0;
         velocity[2] = 0.16000001f;
         *(vu0_q *)from = *(vu0_q *)&hero.body_moby->position;
-        from[2] = ((f32 *)position)[2];
+        from[2] = ((vu0_v4 *) position)->z;
         if (coll_line(from, position, 0, pvars->owner, 0) != 0) {
             missile->class_byte = 2;
             *(vu0_q *)&missile->position = collision_hit_point;
@@ -920,7 +914,7 @@ extern f32 angle_spring_step(f32, f32, f32 *, f32, f32, f32);
 extern f32 lensq_cc2e8(void *);
 extern f32 vec_length_xy(void *);
 extern s32 rand_int(s32, s32);
-extern u8 *particle_spawn_smoke_puff(void *, void *, s32, s32, s32, s32, s32, s32);
+extern struct Particle *particle_spawn_smoke_puff(void *, void *, s32, s32, s32, s32, s32, s32);
 extern void set_vector_length_xy(void *, void *, f32);
 extern s32 timer_tick(void *);
 extern u8 collision_result[];
@@ -942,7 +936,7 @@ typedef struct {
 void homing_l24_missile_update(struct Moby *moby) {
     struct HomingMissileVars *pvars;
     struct Moby *target;
-    u8 *record;
+    struct DamageRecord *record;
     struct HomingMissileHit *hit;
     struct Moby *hit_moby;
     f32 *previous;

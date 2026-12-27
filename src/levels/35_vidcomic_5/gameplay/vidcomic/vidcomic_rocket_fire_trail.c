@@ -4,6 +4,7 @@
 #include "names/levels/level_35.h"
 #include "names/levels/shared.h"
 #include "structs/moby.h"
+#include "structs/particle.h"
 
 /* declared by functions of L35_003A29A8.c, which this file was cut from */
 extern s32 rand_int(s32, s32);
@@ -17,7 +18,7 @@ extern f32 rand_range(f32, f32);
 extern u8 *particle_type_127_textures_vidcomic_l35[];
 extern void rand_direction(void *, f32, f32);
 extern s32 rand_below(s32);
-extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
 
 /* Emits the rocket's fire trail: one orange or pale yellow puff behind it each call and, one
    time in eight, a second larger one. */
@@ -28,7 +29,7 @@ void vidcomic_rocket_fire_trail(s32 moby_addr) {
     s32 color;
     s32 texture_index;
     f32 size;
-    u8 *particle;
+    struct Particle *particle;
 
     color = 0xFFE361;
     rand_direction(&pos, 0.0f, 0.25f);
@@ -42,8 +43,8 @@ void vidcomic_rocket_fire_trail(s32 moby_addr) {
                           42000.0f, rand_range(0.25f, 3.0f), 0);
     texture_index = rand_int(1, 3);
     if (particle != 0) {
-        particle[2] = particle_type_127_textures_vidcomic_l35[0][texture_index];
-        particle[3] = rand_below(2) ? 0x44 : 0x48;
+        particle->texture = particle_type_127_textures_vidcomic_l35[0][texture_index];
+        particle->blend = rand_below(2) ? 0x44 : 0x48;
     }
     if (rand_below(8) == 0) {
         color = 0xFFE361;
@@ -54,8 +55,8 @@ void vidcomic_rocket_fire_trail(s32 moby_addr) {
         particle = particle_spawn_spinning_sprite(&pos, &vel, 0x96, rand_int(0, 1), color | 0x20000000, color & 0xFFFFFF, size * 210000.0f,
                               (size - 0.1f) * 210000.0f, 0.0f, 0);
         if (particle != 0) {
-            particle[2] = particle_type_127_textures_vidcomic_l35[0][texture_index];
-            particle[3] = rand_below(2) ? 0x44 : 0x48;
+            particle->texture = particle_type_127_textures_vidcomic_l35[0][texture_index];
+            particle->blend = rand_below(2) ? 0x44 : 0x48;
         }
     }
 }
@@ -72,7 +73,7 @@ void vidcomic_rocket_sparks(s32 moby_addr) {
     vu0_v4 vel;
     s32 color;
     f32 size_scale;
-    u8 *particle;
+    struct Particle *particle;
 
     rand_direction(&pos, 0.0f, 0.25f);
     vec_add_ba(&pos, &pos, &moby->position);
@@ -82,8 +83,8 @@ void vidcomic_rocket_sparks(s32 moby_addr) {
     particle = particle_spawn_spinning_sprite(&pos, &vel, 0x46, rand_int(-2, 2), color | 0x50000000, color,
                           size_scale * 210000.0f, 105000.0f, -1.0f, 0);
     if (particle != 0) {
-        particle[2] = particle_type_91_textures_vidcomic_l35[0][2];
-        particle[3] = rand_below(2) ? 0x44 : 0x48;
+        particle->texture = particle_type_91_textures_vidcomic_l35[0][2];
+        particle->blend = rand_below(2) ? 0x44 : 0x48;
     }
 }
 /* localdecomp:end func_L35_003A5100 */
@@ -96,7 +97,7 @@ extern u8 *particle_type_53_textures_vidcomic_l35[];
 void vidcomic_rocket_glow(struct Moby *moby) {
     f32 pos[4] __attribute__((aligned(16)));
     f32 vel[4] __attribute__((aligned(16)));
-    u8 *particle;
+    struct Particle *particle;
     s32 color;
 
     rand_direction(pos, 0.0f, 0.25f);
@@ -108,13 +109,13 @@ void vidcomic_rocket_glow(struct Moby *moby) {
     }
     particle = particle_spawn_spinning_sprite(pos, vel, 0x19, rand_int(-2, 2), color | 0x7F000000, color, 210000.0f, 105000.0f, 0.0f, 0);
     if (particle != 0) {
-        particle[2] = particle_type_91_textures_vidcomic_l35[0][1];
-        particle[3] = (rand_below(2) != 0) ? 0x44 : 0x48;
+        particle->texture = particle_type_91_textures_vidcomic_l35[0][1];
+        particle->blend = (rand_below(2) != 0) ? 0x44 : 0x48;
     }
     particle = particle_spawn_spinning_sprite(&moby->position, vidcomic_zero_vector, 2, 1, 0x7FFFCD36, 0x7FFFCD36, 630000.0f, 630000.0f, 0.0f, 0);
     if (particle != 0) {
-        particle[2] = particle_type_53_textures_vidcomic_l35[0][0];
-        particle[3] = (rand_below(2) != 0) ? 0x44 : 0x48;
+        particle->texture = particle_type_53_textures_vidcomic_l35[0][0];
+        particle->blend = (rand_below(2) != 0) ? 0x44 : 0x48;
     }
 }
 /* localdecomp:end func_L35_003A5238 */

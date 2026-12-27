@@ -45,12 +45,12 @@ void camera_shake_apply_boot_us(s32 player, CameraShake *shake, s32 mode) {
         switch (mode) {
         case 0:
             shake->value = shake->strength * fast_cos(angle_wrap_front((f32)shake->timer * 2.0f)) * ratio * ratio;
-            vec_set_length((s32)&v, (s32)((u8 *)entry + 0x3A0), shake->value);
+            vec_set_length((s32)&v, (s32)(&entry->unk_3A0), shake->value);
             vec_add_ab(entry, entry, &v);
             break;
         case 1:
             shake->value = shake->strength * fast_cos(angle_wrap_front((f32)shake->timer * 2.0f)) * ratio * ratio;
-            vec_set_length((s32)&v, (s32)((u8 *)entry + 0x380), shake->value);
+            vec_set_length((s32)&v, (s32)(&entry->unk_380), shake->value);
             vec_add_ab(entry, entry, &v);
             break;
         case 2:
@@ -60,9 +60,9 @@ void camera_shake_apply_boot_us(s32 player, CameraShake *shake, s32 mode) {
             angle = camera_shake_roll_frequency_degrees_us * 0.01745329238474369f;
             if (fade > 1.0f) fade = 1.0f;
             shake->value = shake->strength * fast_sin(angle_wrap_front(elapsed * angle - angle * 10.0f)) * cube * fade;
-            func_U_003C4F38_00384620(&v, (u8 *)entry + 0x380, shake->value);
+            func_U_003C4F38_00384620(&v, &entry->unk_380, shake->value);
             func_U_0038DB38_00384620(&v, matrix);
-            func_U_0038D918_00384620((u8 *)entry + 0x380, matrix, (u8 *)entry + 0x380);
+            func_U_0038D918_00384620(&entry->unk_380, matrix, &entry->unk_380);
             break;
         }
     } else {

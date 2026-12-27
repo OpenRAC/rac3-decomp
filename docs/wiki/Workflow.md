@@ -5,6 +5,9 @@
 > examples are mostly the US ones, and flags here are per source file, never per function
 > (docs/build/build-fidelity.md). The level code and the self-hosted progress job are not part of this
 > repository yet.
+>
+> No function waits for C any more: `git grep INCLUDE_ASM -- src` finds none in use. This page is kept to show how it was
+> done, and it still helps when a clean-up changes the bytes and the function has to match again.
 
 The loop for one function: pick it, read its assembly, write C until it matches, put it into its source file, and prove the full build still matches.
 
@@ -23,7 +26,6 @@ Not for C:
 
 - **Already done, not C:** `ASM_FUNC(...)` lines in the source files are functions that were hand-written assembly in the original (their `.s` in `asm/handwritten/` is the source), `LINKER_REMNANT(...)` lines are the leftover words of functions the original linker stripped (`asm/remnants/`), and the two `DNAS_KEY_TABLE(...)` lines are level 39's DNAS key tables, data in `.text` ([docs/build/dnas.md](https://github.com/OpenRAC/rac3-uya-decomp-pal/blob/master/docs/build/dnas.md#the-key-tables)). All three count as finished, including in objdiff. See [Matching patterns](Matching-Patterns#not-everything-is-c).
 - **odd:** probably a bad split. Report it; don't write C for it yet.
-- Functions listed in [Matching patterns: known open problems](Matching-Patterns#known-open-problems).
 
 Tell others what you're working on (open a draft PR early) so two people don't match the same function.
 

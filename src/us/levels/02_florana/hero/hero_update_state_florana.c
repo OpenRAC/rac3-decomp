@@ -913,7 +913,7 @@ void hero_update_state_florana_us(void) {
         v20[1] = fast_sin_us(angle_add_us(hero_us.rot.z, -1.5707964f)) * -0.57f;
         *(s32 *)&v20[2] = 0;
         vec_add_ba((vu0_v4 *)v20, (vu0_v4 *)v20, (vu0_v4 *)&hero_us.pos);
-        vec_sub_ab((vu0_v4 *)v10, (vu0_v4 *)((u8 *)((void *)hero_us.grapple_target) + 0x10), (vu0_v4 *)v20);
+        vec_sub_ab((vu0_v4 *)v10, (vu0_v4 *)&hero_us.grapple_target->position, (vu0_v4 *)v20);
         vec_set_length_us((s32)&hero_us.intended_vel, (s32)v10, hero_us.grapple_pull_speed);
         if (hero_us.target_arrival_frames < 30.0f) {
             hero_us.intended_vel.z = hero_us.intended_vel.z - (30.0f - hero_us.target_arrival_frames) * 0.008055556f;
@@ -968,7 +968,7 @@ void hero_update_state_florana_us(void) {
         }
         hero_us.move_angle = hero_us.swing_yaw;
         hero_turn_towards(0, 0.02f, 0.3f, 0.07853982f);
-        vec_sub_ba((vu0_v4 *)v0, (vu0_v4 *)((u8 *)((void *)hero_us.swing_target_moby) + 0x10), (vu0_v4 *)&hero_us.pos);
+        vec_sub_ba((vu0_v4 *)v0, (vu0_v4 *)&hero_us.swing_target_moby->position, (vu0_v4 *)&hero_us.pos);
         vec_set_length_us((s32)v0, (s32)v0, 1.0f);
         if (v0[2] < 0.23f) {
             v0[2] = 0.23f;
@@ -996,10 +996,10 @@ void hero_update_state_florana_us(void) {
                 vec_add_ab((vu0_v4 *)&hero_us.intended_vel, (vu0_v4 *)&hero_us.intended_vel, (vu0_v4 *)v30);
             }
             if (hero_us.swing_hooked != 0) {
-                if ((vec_distance_xy_us((s32)&hero_us.pos, (s32)((u8 *)((void *)hero_us.swing_target_moby) + 0x10)) < (hero_us.swing_rest_length * 1.57f)) || (hero_us.ground_clearance > 1.5f)) {
+                if ((vec_distance_xy_us((s32)&hero_us.pos, (s32)&hero_us.swing_target_moby->position) < (hero_us.swing_rest_length * 1.57f)) || (hero_us.ground_clearance > 1.5f)) {
                     hero_lower_along_up((s32)&hero_us.intended_vel, (s32)&hero_us.vel, 0.011111111f);
                     if ((hero_us.swing_entry_push != 0) && (hero_up_component((s32)&hero_us.intended_vel) > 0.0f)) {
-                        vec_sub_ab((vu0_v4 *)v30, (vu0_v4 *)&hero_us.pos, (vu0_v4 *)((u8 *)((void *)hero_us.swing_target_moby) + 0x10));
+                        vec_sub_ab((vu0_v4 *)v30, (vu0_v4 *)&hero_us.pos, (vu0_v4 *)&hero_us.swing_target_moby->position);
                         hero_lower_along_up((s32)&hero_us.intended_vel, (s32)&hero_us.intended_vel, 0.015833333f);
                     }
                 }
@@ -1025,9 +1025,9 @@ void hero_update_state_florana_us(void) {
         *(s32 *)&vD0[2] = 0;
         vec_add_ba((vu0_v4 *)vD0, (vu0_v4 *)vD0, (vu0_v4 *)&hero_us.pos);
         vec_add_ba((vu0_v4 *)v30, (vu0_v4 *)vD0, (vu0_v4 *)&hero_us.intended_vel);
-        vec_sub_ba((vu0_v4 *)vC0, (vu0_v4 *)v30, (vu0_v4 *)((u8 *)((void *)hero_us.swing_target_moby) + 0x10));
+        vec_sub_ba((vu0_v4 *)vC0, (vu0_v4 *)v30, (vu0_v4 *)&hero_us.swing_target_moby->position);
         vec_set_length_us((s32)vC0, (s32)vC0, hero_us.swing_length);
-        vec_add_ba((vu0_v4 *)v30, (vu0_v4 *)((u8 *)((void *)hero_us.swing_target_moby) + 0x10), (vu0_v4 *)vC0);
+        vec_add_ba((vu0_v4 *)v30, (vu0_v4 *)&hero_us.swing_target_moby->position, (vu0_v4 *)vC0);
         vec_sub_ab((vu0_v4 *)&hero_us.intended_vel, (vu0_v4 *)v30, (vu0_v4 *)vD0);
         old2B = hero_us.swing_length;
         game_spring((s32)&hero_us.swing_length, (s32)&hero_us.swing_length_vel, hero_us.swing_rest_length, hero_us.swing_rope_spring_k, hero_us.swing_rope_damping, hero_us.swing_rope_max_speed);

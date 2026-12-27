@@ -5,6 +5,7 @@
 #include "vu0.h"
 #include "structs/weapon.h"
 #include "structs/weapons_types.h"
+#include "structs/particle.h"
 extern u8 flux_scope_beam_start_us[8];
 
 
@@ -17,7 +18,7 @@ extern u8 zero_vector_us_l01;
 extern f32 rand_range_us(f32, f32);
 extern s32 rand_int_us(s32, s32);
 extern void vec3_lerp_us(void *, void *, void *, f32);
-extern u8 *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 
 /* Draw callback that scatters 40 sparks at random places along the Flux Rifle beam's line. Their
    color and particle texture follow the rifle's level. */
@@ -28,7 +29,7 @@ void flux_scope_beam_sparks_us(void) {
     s32 life;
     s32 spin;
     f32 s1;
-    u8 *p;
+    struct Particle *p;
     struct WeaponRow *row;
     struct WeaponRow *r;
 
@@ -50,18 +51,18 @@ void flux_scope_beam_sparks_us(void) {
         p = particle_spawn_sprite_us(v, &zero_vector_us_l01, life, colour, spin, 0x2F, 0, s1,
                               rand_range_us(0.35f, 0.75f) * 210000.0f, 0.0f, 0);
         if (p) {
-            p[2] = particle_type_textures_us.unk_160[0];
+            p->texture = particle_type_textures_us.unk_160[0];
             row = &weapon_table_l01_us[item_weapon_rows_us[0x6F]];
             if (row->level == 1)
-                p[2] = particle_type_textures_us.unk_16C[1];
+                p->texture = particle_type_textures_us.unk_16C[1];
             row = &weapon_table_l01_us[item_weapon_rows_us[0x6F]];
             if (row->level == 2)
-                p[2] = particle_type_textures_us.unk_160[0];
+                p->texture = particle_type_textures_us.unk_160[0];
             row = &weapon_table_l01_us[item_weapon_rows_us[0x6F]];
             if (row->level == 3)
-                p[2] = particle_type_textures_us.unk_16C[3];
+                p->texture = particle_type_textures_us.unk_16C[3];
             if (weapon_table_l01_us[item_weapon_rows_us[0x6F]].level >= 4)
-                p[2] = particle_type_textures_us.unk_16C[3];
+                p->texture = particle_type_textures_us.unk_16C[3];
         }
     }
 }

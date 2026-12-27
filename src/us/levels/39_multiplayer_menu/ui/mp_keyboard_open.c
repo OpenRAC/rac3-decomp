@@ -3,25 +3,12 @@
 #include "names/us/levels/shared.h"
 #include "structs/multiplayer_menu_records.h"
 #include "structs/vector.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006A77A0 */
-typedef struct KeyboardWidgetMethods {
-    u8 pad0[0x28];
-    void (*unk_28)(void *, f32, f32);
-    void (*unk_2C)(void *, f32, f32);
-    u8 pad30[0x10];
-    void (*unk_40)(void *, s32);
-    void (*unk_44)(void *, s32, f32, f32);
-    u8 pad48[4];
-    void (*unk_4C)(void *, s32, s32);
-} KeyboardWidgetMethods;
-typedef struct {
-    /* 0x00 */ u8 pad0[0x60];
-    /* 0x60 */ KeyboardWidgetMethods *vt;
-} KeyboardWidget;
 typedef struct {
     u8 pad0[0x118];
-    KeyboardWidget *items[52];
+    struct MpWidget *items[52];
     u8 pad1E8[0x2AA - 0x1E8];
     u8 unk_2AA;
     u8 unk_2AB;
@@ -152,12 +139,12 @@ void mp_keyboard_open_us(struct MpKeyboardScreen *a0)
         f32 z = v[i - 2].z;
         f32 w = v[i - 2].w;
         s32 f;
-        p->items[i - 2]->vt->unk_28(p->items[i - 2], x, y);
-        p->items[i - 2]->vt->unk_2C(p->items[i - 2], z, w);
+        p->items[i - 2]->vtable->set_position(p->items[i - 2], x, y);
+        p->items[i - 2]->vtable->set_scale(p->items[i - 2], z, w);
         f = i >= 0x2F;
-        p->items[i - 2]->vt->unk_40(p->items[i - 2], f);
-        p->items[i - 2]->vt->unk_44(p->items[i - 2], f, z, 0.0f);
-        p->items[i - 2]->vt->unk_4C(p->items[i - 2], 0x40, 1);
+        p->items[i - 2]->vtable->set_font_mode(p->items[i - 2], f);
+        p->items[i - 2]->vtable->set_shrink_to_fit(p->items[i - 2], f, z, 0.0f);
+        p->items[i - 2]->vtable->set_flags(p->items[i - 2], 0x40, 1);
     }
     }
     mp_keyboard_set_modifiers(a0, 1, 0);

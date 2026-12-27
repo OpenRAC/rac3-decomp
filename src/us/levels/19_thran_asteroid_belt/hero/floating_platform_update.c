@@ -144,7 +144,7 @@ void floating_platform_update_us(struct Moby *m) {
                 for (i = 0; i < n; i++) {
                     if (s->timer - 1 == s->timer2 * i / n) {
                         r = debris_moby_spawn_us(m, 1, m->oclass, i, &m->position, &m->rotation, D_L19_001D66F0_003C5110, 0xFF, 0.0f, 10.0f, 0xB4, 0, 0x80);
-                        *(void (**)(u8 *))(r + 0x64) = platform_debris_update;
+                        ((struct Moby *) r)->update = platform_debris_update;
                         m->bangles = m->bangles & ~(1 << i);
                     }
                 }

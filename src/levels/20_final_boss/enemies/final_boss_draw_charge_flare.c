@@ -8,6 +8,7 @@
 #include "structs/moby.h"
 #include "structs/globals_enemies.h"
 #include "structs/globals_render.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L20_003D6F30 */
 #include "vu0.h"
@@ -310,15 +311,7 @@ extern void quaternion_from_axis_angle(void *, void *, f32);
 extern void quat_rotate_vec(void *, void *, void *);
 extern void vec_jitter(void *, f32);
 extern f32 vec_length(void *);
-typedef struct {
-    u8 pad0[2];
-    u8 unk_02;
-    u8 pad3;
-    s32 color;
-    u8 pad8[4];
-    f32 scale;
-} FinalBossSparkleParticle;
-extern FinalBossSparkleParticle *particle_spawn_follow_sparkle(void *, s32, s32, s32);
+extern struct Particle *particle_spawn_follow_sparkle(void *, s32, s32, s32);
 extern void fx_l20_ribbon_trail_draw(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 
 /* Draw callback for four spark trails circling the boss: rotates each trail head about its axis,
@@ -334,7 +327,7 @@ void final_boss_draw_orbit_trails(struct Moby *moby) {
     f32 angle = 6.0f;
     f32 length;
     f32 limit;
-    FinalBossSparkleParticle *particle;
+    struct Particle *particle;
     vu0_v4 *end;
     position = moby->position;
     position.z += 2.0f;
@@ -369,13 +362,13 @@ void final_boss_draw_orbit_trails(struct Moby *moby) {
         particle = particle_spawn_follow_sparkle(end, 2, 0, 1);
         if (particle != 0) {
             particle->color = final_boss_trail_spark_color | 0xA06565;
-            particle->scale = final_boss_trail_spark_scale * 210000.0f;
-            particle->unk_02 = final_boss_particle_texture_lists.unk_F8[1];
+            particle->size = final_boss_trail_spark_scale * 210000.0f;
+            particle->texture = final_boss_particle_texture_lists.unk_F8[1];
         }
         particle = particle_spawn_follow_sparkle(end, 2, 0, 1);
         if (particle != 0) {
             particle->color = 0x407F7F7F;
-            particle->scale = final_boss_trail_spark_scale * 0.15f * 210000.0f;
+            particle->size = final_boss_trail_spark_scale * 0.15f * 210000.0f;
         }
         fx_l20_ribbon_trail_draw(trail, 20, 15, 15, final_boss_trail_ribbon_color,
             final_boss_trail_ribbon_color & 0xFFFFFF, final_boss_trail_streak_color | 0xA06565, final_boss_trail_streak_color,

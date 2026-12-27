@@ -9,6 +9,7 @@
 #include "structs/globals_gameplay.h"
 #include "structs/vehicles_types.h"
 #include "structs/cutscene.h"
+#include "structs/particle.h"
 
 
 /* localdecomp:start func_L10_00407268 */
@@ -50,7 +51,7 @@ extern CutscenePlayback cutscene_scene;
 extern void vec4_transform(void *, void *, void *);
 extern void math_lerp_vec4(void *, void *, void *, f32);
 extern s32 rand_int(s32, s32);
-extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void draw_callback2_add(void *, void *);
 extern void scene_moby_exhaust_glow_draw_00407378(void);
 
@@ -69,7 +70,7 @@ void scene_moby_exhaust_emit(s32 moby_index, f32 scale, s32 draw_glow) {
     vu0_v4 world_offset;
     vu0_v4 joint[4];
     struct Moby *moby;
-    u8 *particle;
+    struct Particle *particle;
     s32 i;
 
     moby = cutscene_scene.actors[moby_index];
@@ -99,8 +100,8 @@ void scene_moby_exhaust_emit(s32 moby_index, f32 scale, s32 draw_glow) {
                               (s32)(scale * (config.f34 + rand_range(0.0f, 0.1f)) * 210000.0f),
                               (s32)(scale * config.f38 * 210000.0f), 0.0f, 1);
         if (particle != 0) {
-            particle[9] = 0xF2;
-            particle[2] = particle_texture_lists_zeldrin.unk_188[4];
+            particle->draw_range = 0xF2;
+            particle->texture = particle_texture_lists_zeldrin.unk_188[4];
         }
     }
     exhaust_trail_prev_position = *(vu0_q *)&nozzle;

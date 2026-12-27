@@ -5,6 +5,7 @@
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_keyboard_frame.h"
 #include "structs/multiplayer_menu_records.h"
 #include "structs/vector.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006A9E90 */
 __asm__(".extern D_001DBC5C_sda, 4");
@@ -75,23 +76,9 @@ void mp_keyboard_frame(void *screen)
 /* localdecomp:end func_L39_006A9E90 */
 
 /* localdecomp:start func_L39_006AA0F0 */
-typedef struct KeyboardWidgetMethods {
-    u8 pad0[0x28];
-    void (*setPosition)(void *, f32, f32);
-    void (*setScale)(void *, f32, f32);
-    u8 pad30[0x10];
-    void (*setFont)(void *, s32);
-    void (*setTextOffset)(void *, s32, f32, f32);
-    u8 pad48[4];
-    void (*setFlags)(void *, s32, s32);
-} KeyboardWidgetMethods;
-typedef struct {
-    /* 0x00 */ u8 pad0[0x60];
-    /* 0x60 */ KeyboardWidgetMethods *methods;
-} KeyboardWidget;
 typedef struct {
     u8 pad0[0x118];
-    KeyboardWidget *items[52];
+    struct MpWidget *items[52];
     u8 pad1E8[0x2AA - 0x1E8];
     u8 shift;
     u8 restricted;
@@ -224,12 +211,12 @@ void mp_keyboard_open(struct MpKeyboardScreen *page)
         f32 width = layout[i - 2].z;
         f32 height = layout[i - 2].w;
         s32 specialKey;
-        screen->items[i - 2]->methods->setPosition(screen->items[i - 2], x, y);
-        screen->items[i - 2]->methods->setScale(screen->items[i - 2], width, height);
+        screen->items[i - 2]->vtable->set_position(screen->items[i - 2], x, y);
+        screen->items[i - 2]->vtable->set_scale(screen->items[i - 2], width, height);
         specialKey = i >= 0x2F;
-        screen->items[i - 2]->methods->setFont(screen->items[i - 2], specialKey);
-        screen->items[i - 2]->methods->setTextOffset(screen->items[i - 2], specialKey, width, 0.0f);
-        screen->items[i - 2]->methods->setFlags(screen->items[i - 2], 0x40, 1);
+        screen->items[i - 2]->vtable->set_font_mode(screen->items[i - 2], specialKey);
+        screen->items[i - 2]->vtable->set_shrink_to_fit(screen->items[i - 2], specialKey, width, 0.0f);
+        screen->items[i - 2]->vtable->set_flags(screen->items[i - 2], 0x40, 1);
     }
     }
     mp_keyboard_set_modifiers(page, 1, 0);

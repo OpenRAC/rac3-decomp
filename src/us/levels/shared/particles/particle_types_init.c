@@ -44,7 +44,7 @@ kill:
         }
     }
     ((f32 *)vars)[2]-=0.00272222236f;
-    ((f32 *)vars)[3]=floor+D_L01_001E0328_0045FB90;
+    ((vu0_v4 *) vars)->w=floor+D_L01_001E0328_0045FB90;
     return;
 }
 /* localdecomp:end func_L01_0045FB90 */

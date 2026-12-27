@@ -6,6 +6,7 @@
 #include "structs/moby.h"
 #include "vu0.h"
 #include "structs/shared_gameplay_records.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L39_00561D28 */
 /* from `homing_projectile_spawn` (rac3, level 22), the same object spawner */
@@ -13,14 +14,14 @@ extern struct Moby *moby_spawn(s32, s32);
 extern void moby_follow_parent(void *, s32);
 extern void vec_set_length(void *, void *, f32);
 extern void vec3_cross(void *, void *, void *);
-extern u8 *moby_damage_record(s32);
+extern struct DamageRecord *moby_damage_record(s32);
 /* Spawns a homing projectile (class 0x1B1E) at pos with velocity vel and returns it. The
    lifetime is given in 60 Hz frames; a target moby with no special flag is remembered for
    homing. */
 struct Moby *node_turret_missile_spawn(s32 owner, vu0_q *pos, vu0_q *vel, s32 damage, s32 a4, f32 trail_scale, s32 target, f32 turn_limit, s32 lifetime, f32 blast_radius) {
     struct Moby *moby = moby_spawn(0x1B1E, 0x80);
     struct NodeTurretMissileVars *pvars;
-    struct NodeTurretMissileSpawnTargetRecord *target_record;
+    struct DamageRecord *target_record;
     vu0_q tmp;
     u8 *c0;
     u8 *d0;
@@ -51,7 +52,7 @@ struct Moby *node_turret_missile_spawn(s32 owner, vu0_q *pos, vu0_q *vel, s32 da
             moby->mode_flags = moby->mode_flags | 0x100;
             if (target_record != 0) {
                 target_record->unk_1E = target_record->unk_1E | 0x80;
-                if (target_record->unk_0B != 0) {
+                if (target_record->unk_0B[0] != 0) {
                     pvars->target = 0;
                 } else {
                     pvars->target = target;

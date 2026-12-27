@@ -4,6 +4,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/globals_gameplay.h"
 #include "structs/moby_types.h"
+#include "structs/particle.h"
 
 extern void moby_point_position_us(void *, s32, void *);
 extern void vec_jitter_us(void *, f32);
@@ -14,7 +15,7 @@ extern f32 rand_range_us(f32, f32);
 extern void vec_set_length_us(void *, void *, f32);
 extern s32 rand_int_us(s32, s32);
 extern s32 rand_below_us(s32);
-extern SparkRayParticle *particle_spawn_moving_ray(void *, void *, s32, f32, f32, f32, f32, s32, s32, s32, s32);
+extern struct Particle *particle_spawn_moving_ray(void *, void *, s32, f32, f32, f32, f32, s32, s32, s32, s32);
 extern struct ParticleTextureLists particle_texture_lists_zeldrin_us;
 extern SparkSpraySettings D_L10_001D6CE8_00404488 __attribute__((section(".sdata")));
 
@@ -25,7 +26,7 @@ void moby_spark_spray_us(void *obj) {
     vu0_v4 v1;
     vu0_v4 v2;
     vu0_v4 v3;
-    SparkRayParticle *r;
+    struct Particle *r;
     s32 i;
     s32 n;
     f32 sp;
@@ -48,12 +49,12 @@ void moby_spark_spray_us(void *obj) {
         r = particle_spawn_moving_ray(&v1, &v2, n, D_L10_001D6CE8_00404488.alpha, 1.0f, D_L10_001D6CE8_00404488.size, 1.0f,
                               D_L10_001D6CE8_00404488.color0, D_L10_001D6CE8_00404488.color1, n, 0);
         if (r != 0) {
-            r->unk_02 = particle_texture_lists_zeldrin_us.unk_168[rand_below_us(2)];
-            r->org = v1;
+            r->texture = particle_texture_lists_zeldrin_us.unk_168[rand_below_us(2)];
+            r->data.moving_ray.tail = v1;
             vec_set_length_us(&v2, &v2, D_L10_001D6CE8_00404488.size);
-            vec_add_ab(&r->pos, &v1, &v2);
-            r->pos.w = D_L10_001D6CE8_00404488.alpha;
-            r->org.w = 1.0f;
+            vec_add_ab(&r->position, &v1, &v2);
+            r->position.w = D_L10_001D6CE8_00404488.alpha;
+            r->data.moving_ray.tail.w = 1.0f;
         }
     }
 }

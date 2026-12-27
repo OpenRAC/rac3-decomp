@@ -10,6 +10,7 @@
 #include "structs/sound.h"
 #include "structs/globals_gameplay.h"
 #include "structs/gameplay_types.h"
+#include "structs/particle.h"
 
 
 /* localdecomp:start func_L13_003B3938 */
@@ -263,7 +264,7 @@ extern f32 zero_vector[2];
 __asm__(".extern D_L13_001D66B0, 16");
 
 extern f32 vec_distance_xy(void *, void *);
-extern s32 fast_subtract_rotations_cf(void *);
+extern s32 timer_tick_byte(void *);
 extern void moby_remove(void *);
 extern void damage_info_fill(void *, void *, s32, f32, void *);
 extern void moby_list_coll_on(void);
@@ -271,7 +272,7 @@ extern void moby_list_coll_off(void);
 extern s32 coll_line(void *, void *, s32, void *, void *);
 extern f32 vec_length(void *);
 extern void beam_l13_hit_sparks(struct Moby *);
-extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern void draw_callback2_add(void *, void *);
 extern void beam_draw(struct Moby *);
 
@@ -302,7 +303,7 @@ void beam_update(struct Moby *moby) {
             vec_add_ab(&pvars->unk_10, &pvars->unk_10, &step);
         }
     }
-    if (fast_subtract_rotations_cf(&pvars->unk_25) != 0) {
+    if (timer_tick_byte(&pvars->unk_25) != 0) {
         moby_remove(moby);
         return;
     }
@@ -364,29 +365,29 @@ void beam_update(struct Moby *moby) {
         min_life = 3;
     }
     if (pvars->unk_25 >= 0xA) {
-        u8 *p;
+        struct Particle *p;
         s32 n;
 
         p = ((u8 * (*)(f32 *, s32, s32, s32, s32, f32 *, f32, f32, f32, s32))particle_spawn_sparkle)(
             &pvars->unk_10.x, 8, 0xAF076007, 0, 2, zero_vector, 2.0f, 0.0f, 0.0f, 0);
         if (p != 0) {
-            p[3] = 0x44;
+            p->blend = 0x44;
         }
     }
     for (i = 0; i < 2; i++) {
-        u8 *p;
+        struct Particle *p;
         s32 n;
 
         n = (rand_int(min_life, max_life) * 5 + 2) / 6;
         p = particle_spawn_sprite(&end_pos, zero_vector, n, 0x96309, rand_int(-5, 5), 0x4F, 0, 262500.0f, 0.0f, -0.00040000002f,
                               0);
         if (p != 0) {
-            p[2] = particle_texture_lists_holostar_ratchet.unk_1A0[rand_int(0, 3)];
+            p->texture = particle_texture_lists_holostar_ratchet.unk_1A0[rand_int(0, 3)];
         }
     }
     span = end_pos;
     for (i = 0; i < 2; i++) {
-        u8 *p;
+        struct Particle *p;
         s32 n;
 
         span.x += rand_range(-0.2f, 0.2f);
@@ -396,7 +397,7 @@ void beam_update(struct Moby *moby) {
         p = particle_spawn_sprite(&span, zero_vector, n, 0x509650, rand_int(-5, 5), 0x4F, 0, 262500.0f, 0.0f, -0.00040000002f,
                               0);
         if (p != 0) {
-            p[2] = particle_texture_lists_holostar_ratchet.unk_184[5];
+            p->texture = particle_texture_lists_holostar_ratchet.unk_184[5];
         }
     }
     draw_callback2_add(beam_draw, moby);

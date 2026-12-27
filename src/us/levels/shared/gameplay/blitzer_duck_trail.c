@@ -2,6 +2,7 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
+#include "structs/particle.h"
 
 /*
  * NTSC-U version of `blitzer_duck_trail` in src/levels/shared/gameplay/gravity_turns_check.c.
@@ -31,7 +32,7 @@ void blitzer_duck_trail_us(u8 *obj, vu0_q *position) {
     extern void fe_func_0038CE20(void *, void *, f32);
     extern s32 fe_func_00382498(s32, s32);
     extern s32 random_next_us(void);
-    extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+    extern struct Particle *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
     vu0_v4 input;
     vu0_v4 velocity;
     vu0_v4 pos;
@@ -46,7 +47,7 @@ void blitzer_duck_trail_us(u8 *obj, vu0_q *position) {
     vec_set_length_us(&delta, &delta, 0.1f);
     i = 9;
     while (i >= 0) {
-        u8 *particle;
+        struct Particle *particle;
         {
             f32 n = rand_range_signed_us(1.0f, 3.0f);
             count = n;
@@ -69,8 +70,8 @@ void blitzer_duck_trail_us(u8 *obj, vu0_q *position) {
         vec_add_ab(&pos, &pos, &delta);
         if (particle) {
             u8 *tex = particle_type_textures_us[0x17];
-            particle[2] = tex[0];
-            particle[3] = intensity == 80 ? 0x48 : 0x44;
+            particle->texture = tex[0];
+            particle->blend = intensity == 80 ? 0x48 : 0x44;
         }
         i--;
     }

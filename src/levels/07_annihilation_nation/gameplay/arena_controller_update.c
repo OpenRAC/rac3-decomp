@@ -260,7 +260,7 @@ extern f32 angle_add(f32, f32);
 extern f32 fast_cos(f32);
 extern s32 colour_lerp(u32, u32, f32);
 extern s32 gui_element_set_colour(s32, u32);
-extern s32 fast_subtract_rotations_cf(u8 *);
+extern s32 timer_tick_byte(u8 *);
 extern void message_slot_show(s32, s32, s32, s32, s32, s32, s32);
 extern void arena_roulette_hud_update(u8 *);
 extern s32 arena_roulette_next_weapon(u8 *);
@@ -323,7 +323,7 @@ void arena_challenge_rules_update(struct Moby *controller) {
             }
             if (timer_tick_short(pvars->unk_BC)) pvars->new_rule_mask = 0;
         }
-        if (pvars->refund_left && fast_subtract_rotations_cf(&pvars->refund_timer)) {
+        if (pvars->refund_left && timer_tick_byte(&pvars->refund_timer)) {
             if (hero_0032FDC8.health < hero_max_health[0]) hero_0032FDC8.health++;
             pvars->refund_timer = 3;
             pvars->refund_left--;
@@ -915,7 +915,7 @@ void arena_group_token_give_back(struct Moby *controller, void *member) {
 
 /* localdecomp:start func_L07_00331158 */
 extern struct TargetInfo *moby_target_info(struct Moby *);
-extern u8 *moby_damage_record(struct Moby *);
+extern struct DamageRecord *moby_damage_record(struct Moby *);
 extern s32 enemy_infection_update(void *, void *, s32);
 extern void enemy_roster_add(void *, s32);
 extern void arena_enemy_retarget(void *, struct TargetInfo *, struct ArenaEnemyRecord *, s32, u8);
@@ -925,7 +925,7 @@ extern void arena_enemy_retarget(void *, struct TargetInfo *, struct ArenaEnemyR
    state 5 it gives up its token and target. */
 void arena_enemy_targeting_update(struct Moby *moby) {
     struct TargetInfo *target_info;
-    u8 *damage;
+    struct DamageRecord *damage;
     struct ArenaEnemyRecord *block;
 
     target_info = moby_target_info(moby);
@@ -939,7 +939,7 @@ void arena_enemy_targeting_update(struct Moby *moby) {
         block->unk_1C = 0;
         target_info->unk_14 = 0;
     } else {
-        if (damage[0x2F] != 0) {
+        if (damage->infected != 0) {
             u8 had_token = 0;
 
             if (block->unk_1C == 1) {

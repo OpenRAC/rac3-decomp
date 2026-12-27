@@ -83,7 +83,7 @@ struct Moby *coil_ball_spawn_us(struct Moby *gun, s32 level, vu0_q *pos, f32 *ve
         if (coil_ball_buffers_ready_us == 0) {
             buf = buf->buf;
             coil_lightning_rays_us = (struct CoilLightningRays *)buf;
-            coil_arcs_us = align_l01_up_16((u8 *)buf + 0xC00);
+            coil_arcs_us = align_l01_up_16(buf->unk_C00);
             align_l01_up_16(coil_arcs_us + 0x780);
             coil_ball_buffers_ready_us = 1;
             for (i = 63; i >= 0; i--) {

@@ -35,6 +35,20 @@ struct BeamFollowerVars {
     /* 0x304 */ s32 zone;
 };
 
+/* Used by marcadia_gift_character_update. */
+struct MarcadiaGiftCharacterVars {
+    /* 0x000 */ struct SpringJointLayer head;
+    /* 0x080 */ struct SpringJointLayer body;
+    /* 0x100 */ vu0_q look_point; /* what he looks at while the hero is not near */
+    /* 0x110 */ u8 unk_110[4];
+    /* 0x114 */ s32 hero_look_timer; /* he looks at the hero while it runs */
+    /* 0x118 */ s32 look_timer; /* frames until he looks somewhere else */
+    /* 0x11C */ s32 idle_timer; /* frames until sequence 5 is played */
+    /* 0x120 */ u8 unk_120[4];
+    /* 0x124 */ void *progress_flag; /* set when the gift was given */
+    /* 0x128 */ s32 trigger_moby; /* the index of the moby that is triggered then */
+};
+
 /* Used by energy_tube_draw and energy_tube_update. */
 struct EnergyTubeVars {
     /* 0x00 */ f32 unk_00;
@@ -147,12 +161,6 @@ struct GalacticRangerSoloVars {
     /* 0x314 */ f32 yaw;
     /* 0x318 */ f32 angle;
     /* 0x31C */ f32 unk_31C;
-};
-
-/* Used by hero_update_state_marcadia. */
-struct HeroUpdateStateMarcadiaVars {
-    /* 0x00 */ u8 unk_00[0x34];
-    /* 0x34 */ s32 unk_34;
 };
 
 /* Used by item_presentation_pickup_update and item_presentation_start. */

@@ -5,6 +5,7 @@
 #include "names/variants/levels/39_multiplayer_menu/gameplay/mp_find_game_input.h"
 #include "structs/globals_network.h"
 #include "structs/globals_ui.h"
+#include "structs/mp_widgets.h"
 
 
 /* declared by functions of L39_006A0E68.c, which this file was cut from */
@@ -12,49 +13,31 @@ extern struct MpLobbyContext *mp_lobby_context;
 extern s32 text_get(s32);
 
 /* localdecomp:start func_L39_006A21B8 */
-typedef struct FindGameWidget FindGameWidget;
-typedef struct {
-    u8 pad0[0x1C];
-    void (*setState)(FindGameWidget *, s32, s32);
-    void (*changeState)(FindGameWidget *, s32, s32);
-    u8 pad24[0x30 - 0x24];
-    void (*getPosition)(FindGameWidget *, f32 *, f32 *);
-    u8 pad34[0x6C - 0x34];
-    s32 (*setChoices)(FindGameWidget *, s32, void *);
-    u8 pad70[0x8C - 0x70];
-    s32 (*getSelection)(FindGameWidget *);
-    u8 pad90[0x9C - 0x90];
-    void (*getRowPosition)(FindGameWidget *, f32 *, f32 *);
-    void (*getRowSize)(FindGameWidget *, f32 *, f32 *);
-    s32 (*hasChanged)(FindGameWidget *);
-} FindGameWidgetMethods;
-struct FindGameWidget {
-    /* 0x00 */ u8 pad[0x60];
-    /* 0x60 */ FindGameWidgetMethods *methods;
-};
 typedef struct FindGameScreen FindGameScreen;
 struct FindGameScreen {
-    u8 pad0[0x110];
-    FindGameWidget *items[13];
-    u8 pad144[0x284 - 0x144];
-    s32 nextScreen;
-    u8 pad288[0x290 - 0x288];
-    s32 focus;
-    u8 pad294[0x2A8 - 0x294];
-    s32 initialized;
-    s32 location;
-    s32 cityId;
-    s32 skill;
-    u8 refresh;
-    u8 firstPass;
-    u8 secondPass;
-    u8 pad2BB[0x2C4 - 0x2BB];
-    s32 worldIds[224];
-    s32 rowFields[224];
-    s32 levels[224];
-    s32 gameFields[224];
-    u8 pad10C4[0x1640 - 0x10C4];
-    void *filters;
+    /* 0x00 */ u8 pad0[0x110];
+    /* 0x110 */ struct MpWidget *items[13];
+    /* 0x144 */ u8 pad144[0x284 - 0x144];
+    /* 0x284 */ s32 nextScreen;
+    /* 0x288 */ u8 pad288[0x290 - 0x288];
+    /* 0x290 */ s32 focus;
+    /* 0x294 */ u8 pad294[0x2A8 - 0x294];
+    /* 0x2A8 */ s32 initialized;
+    /* 0x2AC */ s32 location;
+    /* 0x2B0 */ s32 cityId;
+    /* 0x2B4 */ s32 skill;
+    /* 0x2B8 */ u8 refresh;
+    /* 0x2B9 */ u8 firstPass;
+    /* 0x2BA */ u8 secondPass;
+    /* 0x2BB */ u8 pad2BB[0x2C4 - 0x2BB];
+    /* 0x2C4 */ s32 worldIds[224];
+    /* 0x644 */ s32 rowFields[224];
+    /* 0x9C4 */ s32 levels[224];
+    /* 0xD44 */ s32 gameFields[224];
+    /* 0x10C4 */ u8 unk_10C4[0x1D4];
+    /* 0x1298 */ u8 unk_1298[0x1D4];
+    /* 0x146C */ u8 unk_146C[0x1D4];
+    /* 0x1640 */ void *filters;
 };
 __asm__(".extern D_L39_0024D760, 16");
 __asm__(".extern D_L39_00247914, 16");
@@ -94,8 +77,8 @@ s32 mp_find_game_input(FindGameScreen *screen, s32 event) {
     s32 cityLabel[1];
     void *searchRow[1];
     void *emptyRow[1];
-    FindGameWidget *widget;
-    FindGameWidget **itemPtr;
+    struct MpWidget *widget;
+    struct MpWidget **itemPtr;
     f32 focusX, focusY, width, height;
 
     mp_find_game_refresh(screen);
@@ -135,7 +118,7 @@ s32 mp_find_game_input(FindGameScreen *screen, s32 event) {
             /* The city picker uses 99 for the default location, stored as 40. */
             if (cityId == 99) screen->cityId = 40;
             cityLabel[0] = mp_find_game_city_name(screen, screen->cityId);
-            screen->items[5]->methods->setChoices(screen->items[5], 1, cityLabel);
+            screen->items[5]->vtable->set_entries(screen->items[5], 1, cityLabel);
             if (screen->cityId == 0) {
                 mp_game_settings_clear_filter(screen->filters, 0xD);
             } else {
@@ -146,15 +129,15 @@ s32 mp_find_game_input(FindGameScreen *screen, s32 event) {
     }
     mp_find_game_show_skill(screen);
     {
-        s32 choice = screen->items[0]->methods->getSelection(screen->items[0]);
+        s32 choice = screen->items[0]->vtable->get_cursor(screen->items[0]);
         if (choice == 0) {
-            screen->items[5]->methods->changeState(screen->items[5], 3, 0);
+            screen->items[5]->vtable->notify_state(screen->items[5], 3, 0);
         } else if (choice == 1) {
-            screen->items[5]->methods->changeState(screen->items[5], 0, 0);
+            screen->items[5]->vtable->notify_state(screen->items[5], 0, 0);
         }
     }
-    if (screen->items[4]->methods->hasChanged(screen->items[4])) {
-        s32 choice = screen->items[4]->methods->getSelection(screen->items[4]);
+    if (screen->items[4]->vtable->cursor_changed(screen->items[4])) {
+        s32 choice = screen->items[4]->vtable->get_cursor(screen->items[4]);
         if (choice > 0) {
             mp_game_settings_set_filter(screen->filters, 1, 2, choice + 1);
         } else {
@@ -162,16 +145,16 @@ s32 mp_find_game_input(FindGameScreen *screen, s32 event) {
         }
     }
     handled = mp_menu_input(screen, event);
-    if (screen->items[1]->methods->hasChanged(screen->items[1])) {
-        s32 choice = screen->items[1]->methods->getSelection(screen->items[1]);
+    if (screen->items[1]->vtable->cursor_changed(screen->items[1])) {
+        s32 choice = screen->items[1]->vtable->get_cursor(screen->items[1]);
         if (choice > 0) {
             mp_game_settings_set_filter(screen->filters, 0x10, 2, choice);
         } else {
             mp_game_settings_clear_filter(screen->filters, 0x10);
         }
     }
-    if (screen->items[2]->methods->hasChanged(screen->items[2])) {
-        s32 choice = screen->items[2]->methods->getSelection(screen->items[2]);
+    if (screen->items[2]->vtable->cursor_changed(screen->items[2])) {
+        s32 choice = screen->items[2]->vtable->get_cursor(screen->items[2]);
         if (choice == 1) {
             mp_game_settings_set_filter(screen->filters, 0x11, 2, 0);
         } else if (choice == 2) {
@@ -182,16 +165,16 @@ s32 mp_find_game_input(FindGameScreen *screen, s32 event) {
             mp_game_settings_clear_filter(screen->filters, 0x11);
         }
     }
-    if (screen->items[0]->methods->hasChanged(screen->items[0])) {
-        s32 choice = screen->items[0]->methods->getSelection(screen->items[0]);
+    if (screen->items[0]->vtable->cursor_changed(screen->items[0])) {
+        s32 choice = screen->items[0]->vtable->get_cursor(screen->items[0]);
         if (choice == 0) {
-            if (screen->filters != (u8 *)screen + 0x1298) {
+            if (screen->filters != screen->unk_1298) {
                 mp_find_game_select_filters(screen, 1, screen->cityId);
             }
             mp_game_settings_set_filter(screen->filters, 0xC, 2, 0);
         } else if (choice == 1) {
             if (mp_lobby_context->clan->clan_id != -1) {
-                if (screen->filters != (u8 *)screen + 0x146C) {
+                if (screen->filters != screen->unk_146C) {
                     mp_find_game_select_filters(screen, 2, mp_lobby_context->clan->clan_id);
                 }
                 mp_game_settings_set_filter(screen->filters, 0xC, 2, 1);
@@ -202,7 +185,7 @@ s32 mp_find_game_input(FindGameScreen *screen, s32 event) {
     if (handled == worldId) return 1;
     if (event == 7) {
         if (screen->focus == 8) {
-            s32 choice = screen->items[8]->methods->getSelection(screen->items[8]);
+            s32 choice = screen->items[8]->vtable->get_cursor(screen->items[8]);
             if (choice >= 0) {
                 worldId = screen->worldIds[choice];
                 if (worldId >= 0) {
@@ -230,9 +213,9 @@ s32 mp_find_game_input(FindGameScreen *screen, s32 event) {
                 text_to_utf8_n(D_001E1AA8_sda, waitingText, mp_strlen((void *)text_get(0x1008)));
             }
             searchRow[0] = D_001E1AA8_sda;
-            screen->items[8]->methods->setChoices(screen->items[8], 1, searchRow);
-            screen->items[8]->methods->setState(screen->items[8], 2, 0);
-            if (screen->items[0]->methods->getSelection(screen->items[0]) == 0) {
+            screen->items[8]->vtable->set_entries(screen->items[8], 1, searchRow);
+            screen->items[8]->vtable->on_state_change(screen->items[8], 2, 0);
+            if (screen->items[0]->vtable->get_cursor(screen->items[0]) == 0) {
                 if (screen->cityId == 0) {
                     mp_game_settings_clear_filter(screen->filters, 0xD);
                 } else {
@@ -255,19 +238,19 @@ s32 mp_find_game_input(FindGameScreen *screen, s32 event) {
                     text_to_utf8_n(D_001E1AE8_sda, waitingText, mp_strlen((void *)text_get(0x1008)));
                 }
                 emptyRow[0] = D_001E1AE8_sda;
-                screen->items[8]->methods->setChoices(screen->items[8], 1, emptyRow);
+                screen->items[8]->vtable->set_entries(screen->items[8], 1, emptyRow);
             }
         }
     }
     if (screen->focus == 8) {
         itemPtr = screen->items;
-        screen->items[8]->methods->getRowPosition(screen->items[8], &focusX, &focusY);
+        screen->items[8]->vtable->set_text_position(screen->items[8], &focusX, &focusY);
         itemPtr += screen->focus;
-        (*itemPtr)->methods->getRowSize(*itemPtr, &width, &height);
+        (*itemPtr)->vtable->set_text_style(*itemPtr, &width, &height);
         height = height * 0.54f;
         mp_menu_highlight_set(screen, 0, 3, 3, focusX + width * 0.5f, focusY, width, height, D_001DCEC4_sda, D_001DCEC8_sda);
     } else {
-        screen->items[screen->focus]->methods->getPosition(screen->items[screen->focus], &focusX, &focusY);
+        screen->items[screen->focus]->vtable->get_position(screen->items[screen->focus], &focusX, &focusY);
         mp_menu_highlight_set(screen, 0, 3, 3, 0.3f, focusY, 0.4f, 0.055f, 0.035f, 0.22f);
     }
     return 0;

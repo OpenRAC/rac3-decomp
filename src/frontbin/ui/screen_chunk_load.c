@@ -204,13 +204,13 @@ void screen_chunk_load(s32 load_ship, s32 unused) {
         }
     }
     stream_state[7] = saved_busy;
-    disc_read_blocking((u8 *)memory_regions.unk_18 + 0x400000,
+    disc_read_blocking(memory_regions.unk_18->unk_400000,
                   disc_toc.t[D_0016C580.unk_2E].a + disc_toc.unk_1284,
                   disc_toc.t[D_0016C580.unk_2E].b);
     fade_to_black(5);
     snd_CheckLoadInProgress(0);
     flush_cache_syscall(0);
-    size = ((s32 (*)(u8 *, u32))wad_decompress)((u8 *)memory_regions.unk_18 + 0x400000,
+    size = ((s32 (*)(u8 *, u32))wad_decompress)(memory_regions.unk_18->unk_400000,
                                                 (u32)memory_regions.unk_18);
     flush_cache_syscall(0);
     header = memory_regions.unk_18;

@@ -9,21 +9,11 @@
 
 
 #include "vu0.h"
-typedef struct {
-    /* 0x00 */ u8 pad;
-    /* 0x01 */ u8 kind;
-    /* 0x02 */ u8 rest[238];
-} Row;
 #include "vu0.h"
 #include "vu0.h"
 extern f32 fast_cos_us(f32);
 extern void vec_scale_us(vu0_q *, vu0_q *, f32);
 #include "vu0.h"
-typedef struct {
-    /* 0x00 */ u8 pad0;
-    /* 0x01 */ u8 active;
-    /* 0x02 */ u8 pad2[238];
-} Row_00361690;
 #include "vu0.h"
 extern s32 agent_bullet_glow_color, agent_bullet_spin_degrees, agent_bullet_spark_size, agent_bullet_glow_size, agent_bullet_tracer_distance, D_L01_001DD744;
 #include "vu0.h"

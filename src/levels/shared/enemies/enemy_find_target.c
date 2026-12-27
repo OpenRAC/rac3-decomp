@@ -9,6 +9,7 @@
 #include "names/variants/levels/shared/enemies/enemy_find_target.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "structs/enemy.h"
 
 extern struct Hero hero;
 extern s32 level_custom_gravity;
@@ -64,7 +65,7 @@ s32 enemy_find_target(struct Moby *seeker, s32 zone, void *position, s32 ignore_
     s32 best_kind;
     s32 i;
     f32 score, distance;
-    TargetDamageRecord *vars;
+    struct DamageRecord *vars;
     struct Hero *hb;
 
     if (!(seeker->mode_flags & 0x20)) return 0;
@@ -98,8 +99,8 @@ s32 enemy_find_target(struct Moby *seeker, s32 zone, void *position, s32 ignore_
                         if (vars) {
                             if (!level_custom_gravity) {
                             add:
-                                ((EnemyFindTargetOut *)out)->unk_08 += vars->scale;
-                            } else moby_add_local_offset(item, out, 0.0f, 0.0f, vars->scale);
+                                ((EnemyFindTargetOut *)out)->unk_08 += vars->aim_height;
+                            } else moby_add_local_offset(item, out, 0.0f, 0.0f, vars->aim_height);
                             best = item; /* dead store (flow1 deletes it): keeps the label after the call until flow1,
                                which then adds the call's USE that jump2 needs; rac3 `shock_blaster_update` (#254, L01_0036B670.c) */
                         }
@@ -132,7 +133,7 @@ s32 enemy_find_target(struct Moby *seeker, s32 zone, void *position, s32 ignore_
                         vars = moby_damage_record(item);
                         if (vars) {
                             if (!level_custom_gravity) goto add; /* shares the add above: jump2 order, see header */
-                            moby_add_local_offset(item, out, 0.0f, 0.0f, vars->scale);
+                            moby_add_local_offset(item, out, 0.0f, 0.0f, vars->aim_height);
                         }
                     }
                 }
@@ -196,8 +197,8 @@ s32 enemy_find_target(struct Moby *seeker, s32 zone, void *position, s32 ignore_
                 out->pos = *(vu0_q *)&best->position;
                 vars = moby_damage_record(best);
                 if (vars) {
-                    if (level_custom_gravity) moby_add_local_offset(best, out, 0.0f, 0.0f, vars->scale);
-                    else ((EnemyFindTargetOut *)out)->unk_08 += vars->scale;
+                    if (level_custom_gravity) moby_add_local_offset(best, out, 0.0f, 0.0f, vars->aim_height);
+                    else ((EnemyFindTargetOut *)out)->unk_08 += vars->aim_height;
                 }
             }
         }

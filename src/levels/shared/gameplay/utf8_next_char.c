@@ -28,8 +28,8 @@ s32 utf8_next_char(u8 *str, s32 *pos)
         code = ((str[*pos] & 0x1F) << 6) | (str[*pos + 1] & 0x3F);
         *pos += 2;
         break;
-    /* From three bytes up, the middle bytes are shifted before the 0x3F mask and so contribute
-       nothing. */
+    /* BUG: from three bytes up, the middle bytes are shifted before the mask, so they add nothing and the character is
+       wrong. */
     case 3:
         code = ((str[*pos] & 0x0F) << 12) | ((str[*pos + 1] << 6) & 0x3F) | (str[*pos + 2] & 0x3F);
         *pos += 3;

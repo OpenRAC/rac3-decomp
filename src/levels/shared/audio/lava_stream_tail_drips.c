@@ -12,6 +12,7 @@
 #include "structs/globals_weapons.h"
 #include "structs/audio_types.h"
 #include "structs/weapons_types.h"
+#include "structs/particle.h"
 
 
 /* declared by functions of L39_0051F740.c, which this file was cut from */
@@ -23,7 +24,7 @@ extern f32 rand_range_mp(f32, f32);
 /* localdecomp:start func_L39_00522EE8 */
 extern s32 mp_rand();
 extern void lava_stream_spawn_drip(struct Moby *object, char *entry);
-extern void particle_spawn_spark(char *a, char *b, s32 c, f32 d, f32 e);
+extern struct Particle *particle_spawn_spark(char *a, char *b, s32 c, f32 d, f32 e);
 
 /* Picks a stream point near the old end of the stream and, at random, spawns a particle there (1
    in 7) and a spark (1 in 22). */
@@ -310,7 +311,7 @@ void lava_stream_add_point(struct Moby *moby, vu0_q *position, vu0_q *velocity, 
 extern MpBlastDomeOuterDrawPair lava_spray_particle_types_mp[];
 extern s32 lava_drip_spawn_count_mp;
 __asm__(".extern D_L39_0024A9E8, 4");
-extern void *particle_spawn_ember_mp(void *, void *, s32, f32);
+extern struct Particle *particle_spawn_ember_mp(void *, void *, s32, f32);
 
 /* Spawns a motionless particle at a stream point, alternating between two types, sized by the
    spray strength. */
@@ -342,7 +343,7 @@ void *lava_stream_spawn_particle(struct Moby *moby, void *position, vu0_q *veloc
     struct { vu0_q local; MpBlastDomeOuterDrawPair choices; } args;
     struct LavaStreamVars *data = moby->pvar;
     f32 size;
-    void *particle;
+    struct Particle *particle;
     s32 *selected;
 
     args.local = *velocity;

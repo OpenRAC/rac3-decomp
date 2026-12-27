@@ -258,9 +258,9 @@ void hero_camera_publish_mp(void *hero_ptr) {
     camera->position = ratchet->position;
     camera->rotation = ratchet->rotation;
     camera->body_center = ratchet->body_center;
-    camera->unk_1C0 = ratchet->unk_180;
+    camera->unk_1C0 = ratchet->carried;
     camera->gravity_dir = ratchet->gravity_dir;
-    camera->unk_1E0 = ratchet->gravity_1530;
+    camera->unk_1E0 = *(vu0_v4 *) &ratchet->air_gravity;
     camera->unk_1F0 = ratchet->unk_D0;
     camera->unk_230 = ratchet->unk_11D0;
     copy_memory_aligned(camera->unk_200, &ratchet->look_cam_matrix, 0x30);
@@ -278,8 +278,8 @@ void hero_camera_publish_mp(void *hero_ptr) {
     snapshot->full_speed = ratchet->full_speed;
     snapshot->flat_speed = ratchet->flat_speed;
     snapshot->ground_distance = ratchet->ground_distance;
-    snapshot->unk_118 = ratchet->ground_z_2C0;
-    snapshot->unk_11C = ratchet->unk_2D0;
+    snapshot->unk_118 = ratchet->water_height;
+    snapshot->unk_11C = ratchet->ground_frames;
     snapshot->frames_off_ground = ratchet->frames_off_ground;
     snapshot->air_frames = ratchet->air_frames;
     snapshot->magnet_mode = ratchet->magnet_mode;

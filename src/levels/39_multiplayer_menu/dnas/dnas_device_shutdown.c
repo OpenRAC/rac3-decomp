@@ -1070,7 +1070,7 @@ s32 dnas_bind_driver(void) {
             ret = -1;
             goto cleanup;
         }
-        if (dnas_load_module((u8 *)image + 0x40,
+        if (dnas_load_module(image->unk_40,
                               ((image->unk_30 << 24 | image->unk_31 << 16 | image->unk_32 << 8 | image->unk_33) + 0x3F) & ~0x3F) < 0) {
             ret = -1;
             goto cleanup;

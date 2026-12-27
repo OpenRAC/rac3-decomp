@@ -44,7 +44,7 @@ extern s32 timer_tick(void *);
 extern void hero_death_done(void);
 extern void moby_set_triggered(void *, s32);
 extern void joint_layer_drive(void *, void *, s32, f32, f32);
-extern u8 *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern void moby_hit_flash_start_front(void *, void *);
 extern void turret_wreck_smoke(void *, void *);
 extern void turret_destroy(void *, void *);
@@ -55,7 +55,7 @@ extern void turret_destroy(void *, void *);
 s32 turret_damage_update(struct Moby *moby, struct TurretVars *pvars) {
     TurretDamageVars *st = (TurretDamageVars *)pvars;
     struct Moby *linked_moby;
-    struct Moby *hit;
+    struct MobyHit *hit;
     s32 anim_seq;
     s32 idx;
     f32 value;
@@ -108,9 +108,9 @@ s32 turret_damage_update(struct Moby *moby, struct TurretVars *pvars) {
     if (hit != 0) {
         if (timer_tick(pvars->unk_84) != 0) {
             if (moby->state == 3) {
-                hit->scale = hit->scale * turret_gunner_damage_scale;
+                hit->damage = hit->damage * turret_gunner_damage_scale;
             }
-            value = pvars->unk_30 - hit->scale;
+            value = pvars->unk_30 - hit->damage;
             pvars->unk_30 = value;
             if (value < 0.0f) {
                 pvars->unk_30 = 0.0f;

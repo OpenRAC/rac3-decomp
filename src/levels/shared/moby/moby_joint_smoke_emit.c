@@ -4,6 +4,7 @@
 #include "names/levels/shared.h"
 #include "structs/moby.h"
 #include "vu0.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L03_00411E60 */
 extern s32 phoenix_scene_frame[];
@@ -82,8 +83,8 @@ extern void vec4_transform(void *, void *, void *);
 extern f32 rand_range(f32, f32);
 extern s32 rand_below(s32);
 extern s32 rand_int(s32, s32);
-extern u8 *particle_spawn_smoke_puff(void *, void *, s32, s32, s32, s32, s32, s32);
-extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_smoke_puff(void *, void *, s32, s32, s32, s32, s32, s32);
+extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
 
 /* For a moby of class 0x1C86 only, emits a smoke puff and a spinning sprite moving down from one
    of its joints. */
@@ -91,7 +92,7 @@ void moby_joint_smoke_emit(struct Moby *moby, s32 joint) {
     f32 matrix[4][4];
     f32 pos[4];
     f32 velocity[4];
-    u8 *particle;
+    struct Particle *particle;
     if (moby->oclass != 0x1C86) {
         return;
     }
@@ -104,13 +105,13 @@ void moby_joint_smoke_emit(struct Moby *moby, s32 joint) {
     particle = particle_spawn_smoke_puff(pos, velocity, joint_smoke_color, joint_smoke_color_second, D_L03_001D6CB0 + rand_below(D_L03_001D6CB2),
                           (s32)D_L03_001D6CB8, (s32)D_L03_001D6CB4 + rand_below(2), 0);
     if (particle != 0) {
-        particle[9] = 0x40;
+        particle->draw_range = 0x40;
     }
     vec_set_length(velocity, velocity, rand_range(D_L03_001D6C9C_00411F50.b, D_L03_001D6C98_00411F50.b));
     particle = particle_spawn_spinning_sprite(pos, velocity, rand_int(joint_sprite_life_min, joint_sprite_life_max), 0, joint_sprite_color, joint_sprite_color_second,
                           (f32)(s32)(D_L03_001D6C94 * 210000.0f), (f32)(s32)(D_L03_001D6C98 * 210000.0f), 0.0f, 1);
     if (particle != 0) {
-        particle[9] = 0x40;
+        particle->draw_range = 0x40;
     }
 }
 /* localdecomp:end func_L03_00411F50 */

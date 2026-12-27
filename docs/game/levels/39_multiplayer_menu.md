@@ -700,7 +700,7 @@ The pvars of its classes are in [`include/pvars/multiplayer_menu.h`](../../../in
 | `mp_challenges_screen_input.c` | Input of the challenges: accepts, refuses or takes back a challenge. |
 | `mp_channel_initialize.c` | Clear channel membership, filters and both lists. |
 | `mp_choice_row_create_elements.c` | Makes the GUI elements of the widget that are not there yet. |
-| `mp_choice_row_set_value_align.c` | Aligns the value: -1 left, 0 centre, 1 right (assumed). |
+| `mp_choice_row_set_value_align.c` | Aligns the value: -1 left, 0 centre, 1 right. |
 | `mp_choice_row_set_value_offset.c` | Sets the value column offset to offset and marks it as set (+0x147C = 1). |
 | `mp_choice_row_update.c` | Per-frame update of a choice: shows or hides it and sets its name, option and color. |
 | `mp_city_check_membership.c` | Recheck clan or challenge eligibility when the timer expires. |
@@ -873,7 +873,7 @@ The pvars of its classes are in [`include/pvars/multiplayer_menu.h`](../../../in
 | `mp_slider_set_all_elements_s32.c` | Sets the font of both texts of the slider. |
 | `mp_slider_update.c` | Per-frame update of a slider: keeps the value within its limits and places the track and the thumb. |
 | `mp_spinner_create_elements.c` | Makes the GUI elements of the widget that are not there yet. |
-| `mp_spinner_set_value_align.c` | Aligns the value: -1 left, 0 centre, 1 right (assumed). |
+| `mp_spinner_set_value_align.c` | Aligns the value: -1 left, 0 centre, 1 right. |
 | `mp_spinner_set_value_offset.c` | Sets the offset of the value text from the label. |
 | `mp_spinner_update.c` | Per-frame update of a spinner: shows or hides it and sets its text, value and color. |
 | `mp_split_setup_destroy.c` | Restore the split screen staging method table and call the base destructor with the supplied flags. |
@@ -889,7 +889,7 @@ The pvars of its classes are in [`include/pvars/multiplayer_menu.h`](../../../in
 | `mp_titled_list_init.c` | Prepare the base item description. |
 | `mp_titled_list_set_title.c` | Invoke the title widget's text setter. |
 | `mp_toggle_row_create_elements.c` | Makes the GUI elements of the widget that are not there yet. |
-| `mp_toggle_row_set_value_align.c` | Aligns the value: -1 left, 0 centre, 1 right (assumed). |
+| `mp_toggle_row_set_value_align.c` | Aligns the value: -1 left, 0 centre, 1 right. |
 | `mp_toggle_row_set_value_offset.c` | Stores offset of the widget (its horizontal scale, which the toggle row uses as the value column offset). |
 | `mp_toggle_row_update.c` | Per-frame update of a toggle: shows or hides it and sets its name, state and color. |
 | `mp_two_choice_configure.c` | Install both labels and choose whether to close when the memory card stops being ready. |

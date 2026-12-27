@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/us/boot_elf.h"
 #include "structs/hero.h"
 
@@ -33,7 +34,7 @@ extern s32 reticle_ring_colours_us, reticle_ring_faded_colours_us;
 extern f32 reticle_ring_start_scales_us;
 extern s32 reticle_gauge_texture_us, reticle_gauge_outer_colour_0_us, reticle_gauge_outer_colour_1_us, reticle_gauge_outer_colour_2_us, reticle_gauge_outer_colour_3_us, reticle_gauge_inner_scale_us, reticle_gauge_outer_scale_us, reticle_gauge_back_colour_us, reticle_gauge_fill_colour_us;
 extern s32 D_001D4BD0_00385A98, D_001D4BD4_00385A98;
-extern TargetHealth *moby_damage_record(u8 *);
+extern struct DamageRecord *moby_damage_record(u8 *);
 extern f32 fast_atan2(f32, f32);
 extern void hud_arc(s32, s32, s32, s32, s32 *, s32 *, s32, s32, f32, f32);
 /* localdecomp:start func_U_00385A70 */
@@ -69,7 +70,7 @@ void target_reticle_draw_us(void) {
     s32 rgb4[4];
     s32 clr2[4];
     struct Moby *obj;
-    TargetHealth *info;
+    struct DamageRecord *info;
     f32 total, part, zoom, size;
     s32 i;
     if (hero_us.lockon_target == 0 && hero_us.reticle_fade == 0.0f) return;
@@ -89,13 +90,13 @@ void target_reticle_draw_us(void) {
     total = part;
     if (info != 0) {
         vu0_q qa, qb;
-        vec_set_length((s32)&v, (s32)(&obj->matrix[2]), info->zoom);
+        vec_set_length((s32)&v, (s32)(&obj->matrix[2]), info->aim_height);
         __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(v));
         __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(obj->position));
         __asm__("vadd.xyz %0, %0, %1" : "+j"(qa) : "j"(qb));
         __asm__("sqc2 %1, %0" : "=m"(v) : "j"(qa));
-        total = (f32)info->total;
-        part = info->part;
+        total = (f32)info->max_health;
+        part = info->health;
     } else {
         v = obj->position;
     }
@@ -103,7 +104,7 @@ void target_reticle_draw_us(void) {
     world_to_screen(scr, &v);
     pos[0] = (scr[0] - (f32)D_001D4BD0_00385A98) * 0.0625f;
     pos[1] = (scr[1] - (f32)D_001D4BD4_00385A98) * 0.0625f;
-    if (info != 0) zoom = info->zoom;
+    if (info != 0) zoom = info->aim_height;
     if (zoom > 2.0f) zoom = 2.0f;
     size = fast_atan2(vec_distance(camera_view_slots_us, &obj->position), zoom) * reticle_size_scale_us;
     if (size > reticle_size_max_us) size = reticle_size_max_us;

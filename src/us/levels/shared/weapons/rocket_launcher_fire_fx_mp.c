@@ -4,6 +4,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/moby.h"
 #include "structs/shared_weapons_records.h"
+#include "structs/particle.h"
 
 #include "vu0.h"
 extern void vec_scale_us(void *, void *, f32);
@@ -39,10 +40,10 @@ extern void vec_rotate_axis_us(void *, void *, void *, f32);
 extern f32 rand_range_mp_us(f32, f32);
 extern f32 rand_range_signed_mp_us(f32, f32);
 extern f32 angle_add_us(f32, f32);
-extern struct RocketLauncherFireParticle *particle_spawn_fire_streak(void *, void *);
+extern struct Particle *particle_spawn_fire_streak(void *, void *);
 extern void quaternion_from_axis_angle_us(void *, void *, f32);
 extern void quat_rotate_vec_us(void *, void *, void *);
-extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 
 typedef struct {
     /* 0x000 */ u8 pad_00[0x2D0];
@@ -66,7 +67,7 @@ void rocket_launcher_fire_fx_mp_us(struct Moby *a0) {
     vu0_v4 v50;
     vu0_v4 v60;
     u8 *s;
-    struct RocketLauncherFireParticle *p;
+    struct Particle *p;
     s32 i;
     f32 ang;
     s32 life;
@@ -95,15 +96,15 @@ void rocket_launcher_fire_fx_mp_us(struct Moby *a0) {
         vec_scale_us(&v40, &v10, rand_range_mp_us(0.10000001f, 0.3f));
         p = particle_spawn_fire_streak(&v30, &v40);
         if (p != 0) {
-            c = (vu0_v4 *)((u8 *)p + 0x30);
+            c = (vu0_v4 *)(&p->data.fire_streak.velocity);
             vec_scale_us(&v40, &v10, 0.75f);
-            vec_add_ab(&p->unk_10, &v30, &v40);
-            p->muzzle_pos = v30;
+            vec_add_ab(&p->position, &v30, &v40);
+            p->data.fire_streak.tail = v30;
             c->w = 2.0f;
-            p->unk_10.w = 0.05f;
-            p->muzzle_pos.w = 0.5f;
-            p->colour_4 = col;
-            p->colour_C = col;
+            p->position.w = 0.05f;
+            p->data.fire_streak.tail.w = 0.5f;
+            p->color = col;
+            *(s32 *)&p->size = col;
         }
         if (fabs_asm(ang) > 1e-5f) {
             quaternion_from_axis_angle_us(&q, s + 0x380, ang);

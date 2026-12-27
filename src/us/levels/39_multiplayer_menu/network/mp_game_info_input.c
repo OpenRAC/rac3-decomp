@@ -7,43 +7,19 @@
 #include "structs/globals_network.h"
 #include "structs/hero.h"
 #include "structs/network_types.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006A12A0 */
-typedef struct S_006A3AB0_Obj S_006A3AB0_Obj;
-typedef struct S_006A3AB0_Vt {
-    u8 pad0[0x20];
-    void (*unk_20)(S_006A3AB0_Obj *, s32, s32);
-    void (*unk_24)(S_006A3AB0_Obj *, void *);
-    u8 pad28[0x18];
-    void (*unk_40)(S_006A3AB0_Obj *, s32);
-    u8 pad44[0x34];
-    s32 (*unk_78)(S_006A3AB0_Obj *);
-    u8 pad7C[4];
-    void (*unk_80)(S_006A3AB0_Obj *, s32);
-    void (*unk_84)(S_006A3AB0_Obj *, s32);
-    void (*unk_88)(S_006A3AB0_Obj *, s32);
-    s32 (*unk_8C)(S_006A3AB0_Obj *);
-    u8 pad90[0xC];
-    s32 (*unk_9C)(S_006A3AB0_Obj *, f32 *, f32 *);
-    void (*unk_A0)(S_006A3AB0_Obj *, f32 *, f32 *);
-    u8 padA4[4];
-    void (*unk_A8)(S_006A3AB0_Obj *, s32);
-    s32 (*unk_AC)(S_006A3AB0_Obj *);
-} S_006A3AB0_Vt;
-struct S_006A3AB0_Obj {
-    /* 0x00 */ u8 pad[0x60];
-    /* 0x60 */ S_006A3AB0_Vt *vt;
-};
 typedef struct S_006A3AB0_Cfg {
     /* 0x00 */ u8 pad[0x30];
     /* 0x30 */ s32 unk_30;
 } S_006A3AB0_Cfg;
 typedef struct GameInfoScreen {
     u8 pad0[0x110];
-    S_006A3AB0_Obj *items[21];
-    S_006A3AB0_Obj *unk_164;
-    S_006A3AB0_Obj *unk_168;
-    S_006A3AB0_Obj *unk_16C;
+    struct MpWidget *items[21];
+    struct MpWidget *unk_164;
+    struct MpWidget *unk_168;
+    struct MpWidget *unk_16C;
     u8 pad170[0x290 - 0x170];
     s32 state;
     u8 pad294[0x2A8 - 0x294];
@@ -174,11 +150,11 @@ s32 mp_game_info_input_us(GameInfoScreen *self, s32 ev) {
         sound_update_mp_us();
         st = self->state;
         if (st == 0x14 && self->unk_2BC != 0) {
-            self->unk_164->vt->unk_80(self->unk_164, 1);
-            self->unk_164->vt->unk_20(self->unk_164, 3, 0);
+            self->unk_164->vtable->set_active(self->unk_164, 1);
+            self->unk_164->vtable->notify_state(self->unk_164, 3, 0);
             mp_menu_select_item_us(self, 0x15, 0);
-            self->unk_164->vt->unk_84(self->unk_164, 1);
-            self->unk_164->vt->unk_88(self->unk_164, 0);
+            self->unk_164->vtable->set_always_active(self->unk_164, 1);
+            self->unk_164->vtable->set_cursor(self->unk_164, 0);
             return 1;
         }
         if (st == 0x17) {
@@ -189,11 +165,11 @@ s32 mp_game_info_input_us(GameInfoScreen *self, s32 ev) {
             s32 x;
             struct MpMenuManager *g;
 
-            self->unk_16C->vt->unk_24(self->unk_16C, text_get_us(0x1184));
-            self->unk_16C->vt->unk_40(self->unk_16C, 1);
+            self->unk_16C->vtable->set_name(self->unk_16C, text_get_us(0x1184));
+            self->unk_16C->vtable->set_font_mode(self->unk_16C, 1);
             if (~self->unk_2B0 == 0 || isPlayer_006A3AB0(ply, self->unk_2B0)) {
             x = 0;
-            n = self->unk_168->vt->unk_AC(self->unk_168);
+            n = self->unk_168->vtable->get_value(self->unk_168);
             name[0] = 0;
             text[0] = 0;
             if (self->unk_2B8 != 0) {
@@ -225,18 +201,18 @@ s32 mp_game_info_input_us(GameInfoScreen *self, s32 ev) {
                 g = D_001DC1E4_sda;
                 mp_menu_message_box(g, text_get_us(0x1FCF), mp_game_info_message_empty_line_us, 4, 0, 0.6f);
             }
-            self->unk_16C->vt->unk_24(self->unk_16C, text_get_us(0xF8C));
-            self->unk_16C->vt->unk_40(self->unk_16C, 0);
+            self->unk_16C->vtable->set_name(self->unk_16C, text_get_us(0xF8C));
+            self->unk_16C->vtable->set_font_mode(self->unk_16C, 0);
             }
             } else {
                 g = D_001DC1E4_sda;
                 mp_menu_message_box(g, text_get_us(0x1326), mp_game_info_message_empty_line_us, 4, 0, 0.6f);
-                self->unk_16C->vt->unk_24(self->unk_16C, text_get_us(0xF8C));
-                self->unk_16C->vt->unk_40(self->unk_16C, 0);
+                self->unk_16C->vtable->set_name(self->unk_16C, text_get_us(0xF8C));
+                self->unk_16C->vtable->set_font_mode(self->unk_16C, 0);
             }
             return 1;
         } else if (st == 0x15) {
-            u32 i = self->unk_164->vt->unk_8C(self->unk_164);
+            u32 i = self->unk_164->vtable->get_cursor(self->unk_164);
             if (i < 8 && D_001DC1E4_sda->screens[27] != 0) {
                 mp_player_details_select(D_001DC1E4_sda->screens[27], self->unk_2D0[i], 0);
                 D_L39_00247A74_006A12A0->goto_id = 0x1B;
@@ -250,8 +226,8 @@ s32 mp_game_info_input_us(GameInfoScreen *self, s32 ev) {
         }
     }
     if (ev == 5 && self->state == 0x15) {
-        self->unk_164->vt->unk_80(self->unk_164, 0);
-        self->unk_164->vt->unk_20(self->unk_164, 2, 0);
+        self->unk_164->vtable->set_active(self->unk_164, 0);
+        self->unk_164->vtable->notify_state(self->unk_164, 2, 0);
         mp_menu_select_item_us(self, 0x14, 0);
         return 1;
     }
@@ -260,14 +236,14 @@ s32 mp_game_info_input_us(GameInfoScreen *self, s32 ev) {
         s32 k;
         s32 last;
 
-        self->unk_164->vt->unk_9C(self->unk_164, &v[0], &v[1]);
-        self->items[self->state]->vt->unk_A0(self->items[self->state], &v[2], &v[3]);
+        self->unk_164->vtable->set_text_position(self->unk_164, &v[0], &v[1]);
+        self->items[self->state]->vtable->set_text_style(self->items[self->state], &v[2], &v[3]);
         mp_menu_highlight_set(self, 0, 3, 3, v[0] + v[2] * 0.5f, v[1], v[2] * 1.228f, v[3], 0.004f, 1.225f);
-        k = self->items[self->state]->vt->unk_8C(self->items[self->state]);
-        last = self->items[self->state]->vt->unk_78(self->items[self->state]) - 1;
+        k = self->items[self->state]->vtable->get_cursor(self->items[self->state]);
+        last = self->items[self->state]->vtable->get_count(self->items[self->state]) - 1;
         if (k == 0) {
             sel = last ? 2 : 0;
-        } else if (k == self->items[self->state]->vt->unk_78(self->items[self->state]) - 1) {
+        } else if (k == self->items[self->state]->vtable->get_count(self->items[self->state]) - 1) {
             sel = 1;
         }
         mp_menu_highlight_move(self, sel, 3, 3, v[0] + v[2] * 0.5f + 0.033f, v[1]);
@@ -285,8 +261,8 @@ s32 mp_game_info_input_us(GameInfoScreen *self, s32 ev) {
         mp_menu_highlight_set(self, 0, 3, 3, v[0], v[1], v[2], v[3], 0.1f, 0.1f);
         mp_menu_highlight_move(self, 0, 1, 3, v[0] + 0.033f, v[1]);
     }
-    if (self->unk_168->vt->unk_AC(self->unk_168) == 2 && mp_active_player_count() == 1) {
-        self->unk_168->vt->unk_A8(self->unk_168, 1);
+    if (self->unk_168->vtable->get_value(self->unk_168) == 2 && mp_active_player_count() == 1) {
+        self->unk_168->vtable->set_value(self->unk_168, 1);
     }
     mp_game_info_update_focus(self);
     return 0;

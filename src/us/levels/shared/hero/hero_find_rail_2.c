@@ -6,6 +6,7 @@
 #include "structs/moby.h"
 #include "vu0.h"
 #include "structs/hero_types.h"
+#include "structs/enemy.h"
 
 
 extern struct Hero hero_us;
@@ -17,7 +18,7 @@ extern void moby_anim_layer_update(u8 *, u8 *);
 __asm__(".extern D_L01_001DBDE8, 4");
 extern s32 D_L01_001DBDE8;
 extern u8 hero_extra_layer_pose_buffers_us[];
-extern u8 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern s32 hero_hurt_layer_sequence(s32);
 extern s32 hero_low_health(void);
 extern u8 *moby_anim_layer_new(void *, s32, s32, s32);
@@ -32,7 +33,7 @@ void hero_extra_layer_update_us(void)
     s32 id = 0;
     s32 mode;
     f32 opacity = 1.0f;
-    u8 *data;
+    struct DamageRecord *data;
     u8 *overlay;
 
     if (hero_us.look_at_list) {
@@ -40,8 +41,8 @@ void hero_extra_layer_update_us(void)
         if (data) {
             enabled = 1;
             id = 0x60;
-            if (data[0x2C]) {
-                id = hero_hurt_layer_sequence(data[0x2C]);
+            if (data->unk_2B[1]) {
+                id = hero_hurt_layer_sequence(data->unk_2B[1]);
                 if (hero_us.state_type == 1) {
                     opacity = 0.7f;
                 }

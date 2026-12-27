@@ -24,14 +24,10 @@ typedef struct {
     MpKillMessage e[3];
 } G_00670968;
 
-typedef struct {
-    u8 pad0[0x2544];
-    s32 unk_2544;
-} R_00670968;
 
 extern G_00670968 mp_score_table;
 extern s32 *mp_local_player_count;
-extern R_00670968 *hero_local_get(s32);
+extern struct MpHero *hero_local_get(s32);
 
 /* Adds a kill message for killer arg0 and victim arg1 with verb arg2, replacing the entry with
    the least time left. It shows later and longer when player 0 of this console is the killer. */
@@ -40,7 +36,7 @@ void mp_kill_feed_add(s32 killer, s32 victim, s32 verb) {
     s32 min_time;
     s32 i;
     s32 local_index;
-    R_00670968 *ratchet;
+    struct MpHero *ratchet;
 
     mp_score_table.counter++;
     min_time = mp_score_table.e[0].min_time;
@@ -64,7 +60,7 @@ void mp_kill_feed_add(s32 killer, s32 victim, s32 verb) {
     local_index = -1;
     ratchet = hero_local_get(0);
     if (ratchet != 0) {
-        local_index = ratchet->unk_2544;
+        local_index = ratchet->player_index;
     }
     if (killer == local_index) {
         mp_score_table.e[slot].unk_10 = 0x2D;

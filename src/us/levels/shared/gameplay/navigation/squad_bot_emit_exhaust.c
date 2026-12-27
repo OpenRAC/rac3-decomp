@@ -2,6 +2,7 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
 #include "vu0.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L40_003ED570 */
 extern s32 D_001DB6A8_sda;
@@ -15,12 +16,12 @@ extern void particle_spawn_jet_mp_us(void *, void *, void *, void *, s32);
 
 /* While the moby is active, spawns a particle at one of its points (moby_point_position) with a
  * small downward velocity, using one of three pattern entries chosen at random. */
-void squad_bot_emit_exhaust_us(u8 *a0) {
+void squad_bot_emit_exhaust_us(struct Moby *a0) {
     f32 v0[4] __attribute__((aligned(16)));
     f32 v10[4] __attribute__((aligned(16)));
     f32 v20[4] __attribute__((aligned(16)));
 
-    if (a0[0x31] != 0) {
+    if (a0->in_view != 0) {
         *(vu0_q *)v20 = 0;
         v20[2] = -(rand_range_mp_us(1.0f, 2.0f) * 0.0166666675f);
         *(vu0_q *)v10 = *(vu0_q *)v20;

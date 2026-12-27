@@ -9,6 +9,7 @@
 #include "structs/shared_hero_records.h"
 #include "structs/globals_movie.h"
 #include "structs/hero_types.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L39_00639350 */
 
@@ -211,7 +212,7 @@ f32 hero_target_score_gravity_mp(struct MpHero *ratchet, u8 *target, void *direc
 
 extern u8 *mp_target_mobys[];
 extern void matrix_transpose_rotation(void *, void *);
-extern f32 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern void vec_set_length(void *, void *, f32);
 extern s32 coll_line(void *, void *, s32, void *, s32);
 extern f32 hero_target_score_gravity_mp(struct MpHero *, u8 *, void *, f32, f32, f32, s32 *, void *);
@@ -241,8 +242,8 @@ u8 *hero_find_target_mp(struct MpHero *ratchet, f32 range, f32 yaw, f32 max_angl
             continue;
         }
         if (category == 5) {
-            f32 *h = moby_damage_record(moby);
-            if (h == 0 || *h == 0.0f) {
+            struct DamageRecord *h = moby_damage_record(moby);
+            if (h == 0 || h->health == 0.0f) {
                 continue;
             }
         }

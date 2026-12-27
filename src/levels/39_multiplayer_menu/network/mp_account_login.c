@@ -17,8 +17,11 @@ typedef struct BuddyListFetch {
 
 /* localdecomp:start func_L39_006CCE90 */
 typedef struct {
-    u16 messageId;
-    char _p02[0x66 - 0x02];
+    /* 0x00 */ u16 messageId;
+    /* 0x02 */ u8 unk_02[0x13];
+    /* 0x15 */ u8 unk_15[0x11];
+    /* 0x26 */ u8 unk_26[0x20];
+    /* 0x46 */ u8 unk_46[0x20];
 } LoginRequest;
 typedef struct {
     char _p0[0x4];
@@ -62,9 +65,9 @@ s32 mp_account_login(LoginAccount *account, void *name, void *password) {
     account->nameEnd = 0;
     /* The message id starts at byte zero. The session key starts at 0x15. */
     request.messageId = mp_account_message_id[0];
-    mp_strcpy((u8 *)&request + 0x15, (void *)*(s32 *)&lobby->connection);
-    text_to_utf8_n((s32)((u8 *)&request + 0x26), (s32)account->name, mp_strlen(account->name));
-    text_to_utf8_n((s32)((u8 *)&request + 0x46), (s32)password, 0x20);
+    mp_strcpy(request.unk_15, (void *)*(s32 *)&lobby->connection);
+    text_to_utf8_n((s32)(request.unk_26), (s32)account->name, mp_strlen(account->name));
+    text_to_utf8_n((s32)(request.unk_46), (s32)password, 0x20);
     account->loginPending = 1;
     lobby->pending = 1;
     success = 1;
@@ -1573,10 +1576,11 @@ void *mp_clan_initialize(struct MpClanInitializeRecord *storage) {
 
 /* localdecomp:start func_L39_006CEA18 */
 typedef struct {
-    u16 messageId;
-    char _p02[0x28 - 0x02];
-    s32 first;
-    s32 count;
+    /* 0x00 */ u16 messageId;
+    /* 0x02 */ u8 unk_02[0x13];
+    /* 0x15 */ u8 unk_15[0x13];
+    /* 0x28 */ s32 first;
+    /* 0x2C */ s32 count;
 } RefreshRequest;
 typedef struct {
     char _p0[0x30];
@@ -1656,7 +1660,7 @@ s32 mp_clan_refresh(MpAccountLoginRefreshMembership *clan, s32 forceStats) {
     lobby = (RefreshLobby *)mp_lobby_context;
     sessionKey = (void *)lobby->connection;
     request.messageId = mp_clan_message_id[0];
-    mp_strcpy((u8 *)&request + 0x15, sessionKey);
+    mp_strcpy(request.unk_15, sessionKey);
     request.first = 1;
     request.count = 1;
     clan->pending = 1;
@@ -2261,10 +2265,11 @@ void mp_clan_post_message_reply(DisbandReply *reply) {
 
 /* localdecomp:start func_L39_006CF5A8 */
 typedef struct {
-    u16 messageId;
-    char _p02[0x28 - 0x02];
-    s32 messageIdToEdit;
-    char _p2C[0xF4 - 0x2C];
+    /* 0x00 */ u16 messageId;
+    /* 0x02 */ u8 unk_02[0x13];
+    /* 0x15 */ u8 unk_15[0x13];
+    /* 0x28 */ s32 messageIdToEdit;
+    /* 0x2C */ char _p2C[0xF4 - 0x2C];
 } EditMessageRequest;
 typedef struct {
     char _p0[0x84];
@@ -2295,9 +2300,9 @@ s32 mp_clan_edit_message(EditMessageState *clan, s32 messageId, void *text) {
     lobby = (struct MpLobbyContext *)mp_lobby_context;
     sessionKey = (void *)*(s32 *)&lobby->connection;
     request.messageId = mp_clan_message_id[0];
-    mp_strcpy((u8 *)&request + 0x15, sessionKey);
+    mp_strcpy(request.unk_15, sessionKey);
     request.messageIdToEdit = messageId;
-    text_to_utf8_n((s32)((u8 *)&request + 0x2C), (s32)text, 0xC8);
+    text_to_utf8_n((s32)(request._p2C), (s32)text, 0xC8);
     clan->editPending = 1;
     lobby->pending = 1;
     success = 1;

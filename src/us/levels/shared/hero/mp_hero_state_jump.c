@@ -66,7 +66,7 @@ void mp_hero_state_jump_us(struct MpHero *g) {
     if ((dec_51E8E0(&g->state) ^ 0x1B) == 0 && g->unk_2480 == 0 && g->unk_568 == 3 && hero_anim_passed_frame_mp(10.0f, g) != 0) {
         hero_play_sound_mp(g, 4, 0);
     }
-    if (*(s16 *)&g->gravity_1530.z != 0 && g->on_ice_ground != 0) {
+    if (g->strafe_flag_wade2 != 0 && g->on_ice_ground != 0) {
         g->target_speed = g->ground_speed;
     } else {
         if (g->landed_frames != 0) {
@@ -96,7 +96,7 @@ void mp_hero_state_jump_us(struct MpHero *g) {
             hero_approach_speed_mp(g->jump_air_accel, g->jump_air_decel, g);
         }
         if (g->landed_frames != 0) {
-            if (((struct MenuReadButtonsRepeatRecord *)g->pad)->unk_1D4 != 0 && g->unk_2DA != 0) {
+            if (((struct MenuReadButtonsRepeatRecord *)g->pad)->unk_1D4 != 0 && g->on_no_walk_moby != 0) {
                 g->ground_speed = 0.0f;
             }
             if (g->landed_frames != 0) {
@@ -123,7 +123,7 @@ void mp_hero_state_jump_us(struct MpHero *g) {
             hero_add_up_mp(0.5f, g, &a, &a);
             hero_add_forward_mp(0.95f, g, &b, &a);
             if (coll_line_us(&a, &b, 4, (s32)g->body_moby, 0) != 0) {
-                *(s16 *)&g->gravity_1530.y = 1;
+                g->jump_blocked_ahead = 1;
             }
         }
     } else {
@@ -138,11 +138,11 @@ void mp_hero_state_jump_us(struct MpHero *g) {
     if (g->position.z < g->smoothed_ground_z) {
         g->smoothed_ground_z = g->position.z;
     }
-    if (g->jump_push_frames < g->state_timer && hero_up_component_mp(g, &g->velocity) < 0.001f && (g->unk_14AD == 0 || g->state_timer > g->velocity_keys_end_frame)) {
+    if (g->jump_push_frames < g->state_timer && hero_up_component_mp(g, &g->velocity) < 0.001f && (g->velocity_keys_active == 0 || g->state_timer > g->velocity_keys_end_frame)) {
         if ((dec_51E8E0(&g->state) ^ 0xE) != 0 || g->state_timer >= 0x12) {
             g->past_jump_apex = 1;
             if (g->jump_apex_gravity != 0.0f) {
-                g->gravity_1530.x = g->jump_apex_gravity;
+                g->air_gravity = g->jump_apex_gravity;
             }
         }
     }

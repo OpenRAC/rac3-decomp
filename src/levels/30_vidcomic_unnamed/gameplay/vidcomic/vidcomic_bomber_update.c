@@ -242,7 +242,7 @@ __asm__(".extern D_L30_001DCE34, 4");
 extern s32 vidcomic_bomber_hit_cooldown_frames;
 extern s32 timer_tick(void *);
 extern void moby_colour_pulse_update(void *, void *);
-extern s32 damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern void moby_hit_flash_start_front(void *, void *);
 
 /* Damage handling for the exploding enemy: a hit takes its damage from the health at pvars +0
@@ -250,7 +250,7 @@ extern void moby_hit_flash_start_front(void *, void *);
    retires it once it leaves the view. */
 void vidcomic_bomber_take_hit(struct Moby *moby) {
     struct VidcomicBomberVars *pvars = moby->pvar;
-    struct Moby *hit;
+    struct MobyHit *hit;
     f32 damage;
 
     timer_tick(&pvars->unk_80);
@@ -258,7 +258,7 @@ void vidcomic_bomber_take_hit(struct Moby *moby) {
     hit = damage_queue_get(moby, 0x10000, 0);
     if (hit != 0) {
         moby->hit = 0xFF;
-        damage = hit->scale;
+        damage = hit->damage;
         if (damage > 0.0f && moby->state != 0x42 && pvars->unk_80 == 0) {
             pvars->pulse.to[0] = 0xFF;
             pvars->unk_00 -= damage;

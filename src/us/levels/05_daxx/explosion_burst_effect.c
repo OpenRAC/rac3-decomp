@@ -2,6 +2,7 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_40.h"
 #include "names/us/levels/shared.h"
+#include "structs/particle.h"
 
 #include "vu0.h"
 #include "structs/moby.h"
@@ -18,7 +19,7 @@ extern s32 rand_int_mp_us(s32, s32);
 extern f32 rand_range_mp_us(f32, f32);
 extern void vec_scale_us(void *, void *, f32);
 extern void fire_burst_spawn_us(void *, void *, f32, f32, s32, f32, s32, s32, s32, void *, s32);
-extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void explosion_spawn_us(void *, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32,
     s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern f32 D_001DC2C4_sda;
@@ -59,7 +60,7 @@ __asm__(".extern D_L40_0029B0D8, 16");
  * particles via `particle_spawn_spinning_sprite`. */
 void explosion_burst_effect_us(f32 x, u8 *p, s32 n, u8 *a, s32 cnt) {
     u8 loc[0x10];
-    u8 *r;
+    struct Particle *r;
     s32 k;
     f32 f22, f20, f21, f23, t;
     s32 v;
@@ -84,13 +85,13 @@ void explosion_burst_effect_us(f32 x, u8 *p, s32 n, u8 *a, s32 cnt) {
             t = rand_range_mp_us(D_001DC2E8_sda*0.6f, D_001DC2E8_sda);
             r = particle_spawn_spinning_sprite(p, loc, D_001DC2E0_sda, k, 0x7F407FFF, 0x407FFF, f23, f23, t, 0);
             if (r != 0) {
-                r[9] = v;
-                r[3] = rand_below_mp_us(D_001DC2F0_sda) ? 0x44 : 0x48;
-                r[2] = ((u8 *)tb->unk_184)[3];
+                r->draw_range = v;
+                r->blend = rand_below_mp_us(D_001DC2F0_sda) ? 0x44 : 0x48;
+                r->texture = ((u8 *)tb->unk_184)[3];
             }
             if(rand_below_mp_us(4)) {
             vec_scale_us(loc, loc, D_001DC2D8_sda);
-            ((struct Moby *)loc)->bsphere.z = fabs_asm(((struct Moby *)loc)->bsphere.z);
+            ((vu0_v4 *)loc)->z = fabs_asm(((vu0_v4 *)loc)->z);
             k = rand_int_mp_us(-2, 2);
             f22 = D_001DC2DC_sda * x;
             f21 = (f22 * 0.3f) * 2.1e+05f;
@@ -98,9 +99,9 @@ void explosion_burst_effect_us(f32 x, u8 *p, s32 n, u8 *a, s32 cnt) {
             t = rand_range_mp_us(D_001DC2EC_sda*0.6f, D_001DC2EC_sda);
             r = particle_spawn_spinning_sprite(p, loc, D_001DC2E4_sda, k, 0x7F0048FF, 0x48FF, f21, f20, t, 0);
             if (r != 0) {
-                r[9] = v;
-                r[3] = rand_below_mp_us(D_001DC2F0_sda) ? 0x44 : 0x48;
-                r[2] = ((u8 *)tb->unk_184)[3];
+                r->draw_range = v;
+                r->blend = rand_below_mp_us(D_001DC2F0_sda) ? 0x44 : 0x48;
+                r->texture = ((u8 *)tb->unk_184)[3];
             }
             }
             cnt--;

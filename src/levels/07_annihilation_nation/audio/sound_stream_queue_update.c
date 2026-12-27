@@ -75,7 +75,7 @@ void sound_stream_queue_update(struct Moby *moby) {
 
                 group = sound_stream_line_group(*line);
                 if (group != -1) {
-                    u8 *last = (u8 *)vars + 0x218;
+                    u8 *last = vars->unk_218;
                     u8 *prev = last + group;
                     if (*prev == *line) continue;
                     *prev = *line;

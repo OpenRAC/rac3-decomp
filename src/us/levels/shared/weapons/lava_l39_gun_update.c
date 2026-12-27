@@ -13,6 +13,7 @@ extern void vec_set_length_us(void *, void *, f32);
 
 /* localdecomp:start func_L39_00521E88 */
 #include "vu0.h"
+#include "structs/guber.h"
 
 
 extern u8 lava_splat_buffers_mp_us[];
@@ -260,7 +261,7 @@ void lava_l39_gun_update_us(struct Moby *obj)
             hero_fire_anim_stop_mp(g);
         }
     if (g != 0 && DecEq_00522328(g->unk_19E4, &tmp.buf, 1)) {
-        (*(void (**)(void *, s32, s32, s32, s32))(g->unk_14 + 0x34))(g, 0x1D, 1, 0, 1);
+        (((struct GuberVtable *) g->unk_14)->set_state)(g, 0x1D, 1, 0, 1);
     }
     moby_point_position_us(obj, 0, st);
     qzero(&v0);

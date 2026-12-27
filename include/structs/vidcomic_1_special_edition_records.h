@@ -38,15 +38,6 @@ struct VidcomicDestructibleEmitterRecord2 {
     /* 0x0E */ u8 unk_0E;
 };
 
-/* Used by vidcomic_holo_shield_particles. */
-struct VidcomicHoloShieldParticle {
-    /* 0x00 */ u8 unk_00[2];
-    /* 0x02 */ u8 unk_02;
-    /* 0x03 */ u8 unk_03;
-    /* 0x04 */ u8 unk_04[0x28];
-    /* 0x2C */ f32 unk_2C;
-};
-
 /* Used by vidcomic_body_grab_piece. */
 struct VidcomicBodyGrabPiecePiecePvars {
     /* 0x00 */ u8 unk_00[0x46];

@@ -9,18 +9,9 @@ typedef void (*FnVt_006C7F08)(void *, s32, s32);
 
 /* localdecomp:start func_L39_006C7C40 */
 void mp_menu_select_item(s32, s32, s32);
-typedef struct StatsWidget StatsWidget;
-typedef struct StatsWidgetMethods {
-    /* 0x00 */ u8 pad[0x1C];
-    /* 0x1C */ void (*setState)(StatsWidget *, s32, s32);
-} StatsWidgetMethods;
-struct StatsWidget {
-    /* 0x00 */ u8 pad[0x60];
-    /* 0x60 */ StatsWidgetMethods *methods;
-};
 typedef struct StatsScreen {
     /* 0x000 */ u8 pad[0x110];
-    /* 0x110 */ StatsWidget *items[0x296];
+    /* 0x110 */ struct MpWidget *items[0x296];
     /* 0xB68 */ s32 selectedRow;
 } StatsScreen;
 
@@ -30,10 +21,10 @@ void mp_stats_select_row(StatsScreen *screen, s32 row) {
 
     screen->selectedRow = row;
     mp_menu_select_item((s32)screen, row + 0xF, 0);
-    screen->items[row + 0x19]->methods->setState(screen->items[row + 0x19], 4, 0);
+    screen->items[row + 0x19]->vtable->on_state_change(screen->items[row + 0x19], 4, 0);
     for (i = 0; i < 10; i++) {
         if (i != row) {
-            screen->items[i + 0x19]->methods->setState(screen->items[i + 0x19], 1, 0);
+            screen->items[i + 0x19]->vtable->on_state_change(screen->items[i + 0x19], 1, 0);
         }
     }
 }
@@ -94,18 +85,9 @@ void mp_stats_fill_column(struct MpStatsScreen *screen, s32 column, s32 count, s
 /* localdecomp:end func_L39_006C7D28 */
 
 /* localdecomp:start func_L39_006C7E10 */
-typedef struct StatsWidget6 StatsWidget6;
-typedef struct StatsWidgetMethods5 {
-    /* 0x00 */ u8 pad[0x24];
-    /* 0x24 */ s32 (*setText)(StatsWidget6 *, u8 *);
-} StatsWidgetMethods5;
-struct StatsWidget6 {
-    /* 0x00 */ u8 pad[0x60];
-    /* 0x60 */ StatsWidgetMethods5 *methods;
-};
 typedef struct StatsTable {
     /* 0x000 */ u8 pad[0x110];
-    /* 0x110 */ StatsWidget6 *items[0x296];
+    /* 0x110 */ struct MpWidget *items[0x296];
 } StatsTable;
 
 /* Clear all ten names for column 0 or all ten scores otherwise. */
@@ -114,9 +96,9 @@ void mp_stats_clear_column(StatsTable *screen, s32 column) {
 
     for (i = 0; i < 10; i++) {
         if (column == 0) {
-            screen->items[i + 0xF]->methods->setText(screen->items[i + 0xF], mp_stats_blank_cell);
+            screen->items[i + 0xF]->vtable->set_name(screen->items[i + 0xF], mp_stats_blank_cell);
         } else {
-            screen->items[i + 0x19]->methods->setText(screen->items[i + 0x19], mp_stats_blank_cell);
+            screen->items[i + 0x19]->vtable->set_name(screen->items[i + 0x19], mp_stats_blank_cell);
         }
     }
 }

@@ -2,6 +2,7 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "names/levels/shared.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006ABA80 */
 extern void mp_memset(void *, s32, s32);
@@ -9,19 +10,10 @@ extern s32 gui_element_set_position(s32, f32, f32);
 extern s32 gui_element_set_size(s32, f32, f32);
 extern s32 gui_element_set_colour(s32, s32);
 
-typedef struct KeyboardWidgetMethods KeyboardWidgetMethods;
-typedef struct KeyboardWidget {
-    u8 pad[0x60];
-    KeyboardWidgetMethods *methods;
-} KeyboardWidget;
-struct KeyboardWidgetMethods {
-    u8 pad[0x58];
-    s32 (*measureText)(KeyboardWidget *, f32 *);
-};
 
 typedef struct KeyboardLengthData {
     u8 pad0[0x114];
-    KeyboardWidget *obj;
+    struct MpWidget *obj;
     u8 pad118[0x1B0];
     u8 buf[0xC8];
     s32 length;
@@ -44,7 +36,7 @@ void mp_keyboard_update_caret(KeyboardLengthData *screen) {
             color = 0x66CCFF;
         }
         mp_memset(bounds, 0, 16);
-        if (screen->obj->methods->measureText(screen->obj, bounds)) {
+        if (screen->obj->vtable->get_value_rect(screen->obj, bounds)) {
             x = bounds[2] + 0.01f;
             y = (bounds[1] + bounds[3]) * 0.5f;
             if (screen->length > 0 && screen->buf[screen->length - 1] == ' ') {

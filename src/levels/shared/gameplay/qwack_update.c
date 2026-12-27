@@ -23,6 +23,8 @@
 #include "structs/globals_gameplay.h"
 #include "structs/gameplay_types.h"
 #include "structs/globals_render.h"
+#include "structs/particle.h"
+#include "structs/enemy.h"
 
 typedef struct {
     u8 pad0[8];
@@ -123,7 +125,7 @@ void qwack_update(QwackMoby *weapon) {
     extern void target_mark_draw(void *, s32, s32);
     extern void reticle_marker_add(s32, void *, u32, void *, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
     extern void hero_fire_anim(s32);
-    extern f32 *moby_damage_record(s32);
+    extern struct DamageRecord *moby_damage_record(s32);
     extern f32 lerp(f32, f32, f32);
     extern s32 colour_pulse_step(void *, s32, s32, f32);
     extern void screen_gauge_show(s32, s32, s32, s32, f32);
@@ -147,7 +149,7 @@ void qwack_update(QwackMoby *weapon) {
     u32 level;
     u32 kill_level;
     f32 dist, ang, fade, x, y, z;
-    f32 *record;
+    struct DamageRecord *record;
 
     holding = 0;
     if (hero_0037EFC8.unk_1224 == 3) {
@@ -233,8 +235,8 @@ void qwack_update(QwackMoby *weapon) {
                 record = moby_damage_record(target);
                 if (target != (s32)vars->target && vars->timer == 0) {
                     vars->target = (void *)target;
-                    vars->max = (f32)((s16 *)record)[2];
-                    vars->left = record[0];
+                    vars->max = (f32)record->max_health;
+                    vars->left = record->health;
                     vars->timer = 25;
                     if (vars->max <= 1.0f) {
                         vars->left = 0.0f;
@@ -509,7 +511,7 @@ void qwack_beam_update(void *obj) {
     extern f32 angle_wrap(f32);
     extern void vec_set_length(void *, void *, f32);
     extern void vec_scale(void *, void *, f32);
-    extern f32 *moby_damage_record(void *);
+    extern struct DamageRecord *moby_damage_record(void *);
     extern void dir_from_angles(void *, f32, f32, f32);
     extern s32 coll_line(void *, void *, s32, void *, s32);
     extern f32 vec3_dot(void *, void *);
@@ -525,8 +527,8 @@ void qwack_beam_update(void *obj) {
     extern f32 rand_range(f32, f32);
     extern s32 rand_below(s32);
     extern f32 rand_range_signed(f32, f32);
-    extern u8 *particle_spawn_sparkle(void *, s32, f32, f32, u32, s32, s32, void *, f32, s32);
-    extern u8 *particle_spawn_homing_spark(void *, s32, f32, f32, s32, s32, s32, void *, u8 *);
+    extern struct Particle *particle_spawn_sparkle(void *, s32, f32, f32, u32, s32, s32, void *, f32, s32);
+    extern struct Particle *particle_spawn_homing_spark(void *, s32, f32, f32, s32, s32, s32, void *, u8 *);
     extern s32 timer_tick(void *);
     vu0_v4 bend;
     vu0_v4 seg;
@@ -538,7 +540,7 @@ void qwack_beam_update(void *obj) {
     vu0_v4 a;
     struct QwackBeamWeapon *weapon = obj;
     Vars_0037F948 *vars = weapon->unk_68;
-    f32 *record;
+    struct DamageRecord *record;
     f32 reach;
     f32 size;
     s32 pass_count;
@@ -550,7 +552,7 @@ void qwack_beam_update(void *obj) {
     s32 spin_dir;
     s32 color_a;
     s32 color_b;
-    u8 *particle;
+    struct Particle *particle;
 
     up.x = 0.0f;
     up.w = 1.0f;
@@ -558,7 +560,7 @@ void qwack_beam_update(void *obj) {
     qwack_beam_spiral_phase_0037F948 = angle_wrap(qwack_beam_spiral_phase_0037F948 + qwack_beam_spiral_turn_speed);
     vec_set_length(&bend, &weapon->unk_D0, -qwack_beam_segment_length_0037F948);
     if (vars->target != 0 && (record = moby_damage_record(vars->target)) != 0) {
-        vec_scale(&tmp, vars->target + 0xE0, record[4]);
+        vec_scale(&tmp, vars->target + 0xE0, record->aim_height);
         vadd_ba_0037F948(&end_point, vars->target + 0x10, &tmp);
     } else {
         dir_from_angles(&end_point, qwack_beam_range, vars->yaw, vars->pitch);
@@ -674,24 +676,24 @@ void qwack_beam_update(void *obj) {
         *(vu0_q *)&tmp = *(qwack_beam_spiral_path_a + 11);
         particle = particle_spawn_sparkle(&tmp, 25, size * 0.1f, size, color_a, 0, spin_dir, zero_vector, 0.003f, 1);
         if (particle != 0) {
-            particle[2] = particle_type_textures[97][7];
+            particle->texture = particle_type_textures[97][7];
         }
         spin_dir = -spin_dir;
         particle = particle_spawn_sparkle(&tmp, 25, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, spin_dir, zero_vector, 0.003f, 1);
         if (particle != 0) {
-            particle[2] = particle_type_textures[97][7];
+            particle->texture = particle_type_textures[97][7];
         }
     }
     if (rand_below(2) == 0) {
         *(vu0_q *)&tmp = *(qwack_beam_spiral_path_b + 11);
         particle = particle_spawn_sparkle(&tmp, 25, size * 0.1f, size, color_b, 0, spin_dir, zero_vector, 0.003f, 1);
         if (particle != 0) {
-            particle[2] = particle_type_textures[97][7];
+            particle->texture = particle_type_textures[97][7];
         }
         spin_dir = -spin_dir;
         particle = particle_spawn_sparkle(&tmp, 25, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, spin_dir, zero_vector, 0.003f, 1);
         if (particle != 0) {
-            particle[2] = particle_type_textures[97][7];
+            particle->texture = particle_type_textures[97][7];
         }
     }
     vec_sub_ab(&dir, &qwack_beam_points[1], &qwack_beam_points[0]);
@@ -736,11 +738,11 @@ void qwack_beam_update(void *obj) {
             }
             particle = particle_spawn_homing_spark(&tmp, cnt, size * 0.1f, size, sel, 0, spin_dir, &d, vars->target);
             if (particle != 0) {
-                particle[2] = particle_type_textures[97][6];
+                particle->texture = particle_type_textures[97][6];
             }
             particle = particle_spawn_homing_spark(&tmp, cnt, size * 0.07f, size * 0.7f, 0x7F7F7F7F, 1, -spin_dir, &d, vars->target);
             if (particle != 0) {
-                particle[2] = particle_type_textures[97][6];
+                particle->texture = particle_type_textures[97][6];
             }
         }
     }
@@ -1312,7 +1314,7 @@ void ryno_update(u8 *weapon) {
     extern s32 ammo_get(s32);
     extern void hero_fire_anim(s32);
     extern s32 ball_damage(void *centre, f32 radius, s32 kinds, void *skip, s32 extra);
-    extern f32 *moby_damage_record(void *);
+    extern struct DamageRecord *moby_damage_record(void *);
     extern s32 moby_is_class_500_to_540(void *);
     extern void ryno_muzzle_smoke(void *);
     extern void moby_anim_blend(void *, s32, s32, s32);
@@ -1344,8 +1346,8 @@ void ryno_update(u8 *weapon) {
     u8 *target;
     struct BallTouchedMoby *other;
     QwackUpdateMissile *missile;
-    f32 *rec;
-    f32 *damage_record;
+    struct DamageRecord *rec;
+    struct DamageRecord *damage_record;
     struct LightSlots *light_slot;
     s32 can_fire;
     s32 max_targets;
@@ -1491,7 +1493,7 @@ void ryno_update(u8 *weapon) {
                     if (other->unk_31 == 0 || other->unk_32 <= 0 || other == 0 || other->unk_20 == 0xFE || other->unk_20 == 0xFD || rec == 0) {
                         continue;
                     }
-                    if (!(0.0f < rec[0]) && moby_is_class_500_to_540(other) == 0) {
+                    if (!(0.0f < rec->health) && moby_is_class_500_to_540(other) == 0) {
                         continue;
                     }
                     if ((u8 *)other->cls == 0 || ((u8 *)other->cls)[0x46] != 5) {
@@ -1544,7 +1546,7 @@ void ryno_update(u8 *weapon) {
                 if (target != 0) {
                     damage_record = moby_damage_record(target);
                     if (damage_record != 0) {
-                        aim_height = damage_record[4];
+                        aim_height = damage_record->aim_height;
                     }
                 }
                 if (row_00381720()->level >= 4) {
@@ -1777,10 +1779,10 @@ void ryno_muzzle_smoke(u8 *weapon) {
     extern void vec_rotate_axis(void *, void *, void *, f32);
     extern f32 angle_add(f32, f32);
     extern void vec_scale(vu0_q *, vu0_q *, f32);
-    extern struct RynoMuzzleSmokeStreak *particle_spawn_fire_streak(void *, void *);
+    extern struct Particle *particle_spawn_fire_streak(void *, void *);
     extern void quaternion_from_axis_angle(void *, void *, f32);
     extern void quat_rotate_vec(void *, void *, void *);
-    extern u8 *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+    extern struct Particle *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
     vu0_v4 rotation;
     vu0_v4 dir;
     vu0_v4 base_dir;
@@ -1788,8 +1790,8 @@ void ryno_muzzle_smoke(u8 *weapon) {
     vu0_v4 velocity;
     vu0_v4 spawn_pos;
     vu0_v4 carry_velocity;
-    struct RynoMuzzleSmokeStreak *streak;
-    u8 *ember;
+    struct Particle *streak;
+    struct Particle *ember;
     s32 i;
     f32 spread;
     s32 life;
@@ -1814,15 +1816,15 @@ void ryno_muzzle_smoke(u8 *weapon) {
         vec_scale((vu0_q *)&velocity, (vu0_q *)&dir, rand_range(0.120000005f, 0.36f));
         streak = particle_spawn_fire_streak(&muzzle, &velocity);
         if (streak != 0) {
-            c = (vu0_v4 *)((u8 *)streak + 0x30);
+            c = (vu0_v4 *)(&streak->data.fire_streak.velocity);
             vec_scale((vu0_q *)&velocity, (vu0_q *)&dir, 0.75f);
-            vec_add_ab(&streak->unk_10, &muzzle, &velocity);
-            streak->muzzle = muzzle;
+            vec_add_ab(&streak->position, &muzzle, &velocity);
+            streak->data.fire_streak.tail = muzzle;
             c->w = 2.0f;
-            streak->unk_10.w = 0.05f;
-            streak->muzzle.w = 0.5f;
-            streak->unk_04 = j;
-            streak->unk_0C = j;
+            streak->position.w = 0.05f;
+            streak->data.fire_streak.tail.w = 0.5f;
+            streak->color = j;
+            *(s32 *)&streak->size = j;
         }
         if (fabs_asm(spread) > 1e-5f) {
             quaternion_from_axis_angle(&rotation, ((u8 *)&hero_00382890.aim_matrix), spread);
@@ -1849,7 +1851,7 @@ void ryno_muzzle_smoke(u8 *weapon) {
         ember = particle_spawn_ember(&spawn_pos, &velocity, 10, ryno_smoke_alpha, 0x505070, spin,
                           size * 210000.0f, ryno_smoke_growth, ryno_smoke_velocity_keep, 0.0f, 0.0f);
         if (ember != 0) {
-            { s32 none = (weapon_table_l01 + item_weapon_rows[0x97])->level == 0; ember[2] = none ? particle_type_textures[0x5B][1] : particle_type_textures[0x5B][0]; }
+            { s32 none = (weapon_table_l01 + item_weapon_rows[0x97])->level == 0; ember->texture = none ? particle_type_textures[0x5B][1] : particle_type_textures[0x5B][0]; }
         }
         if (fabs_asm(spread) > 1e-5f) {
             quaternion_from_axis_angle(&rotation, ((u8 *)&hero_00382890.aim_matrix), spread);
@@ -1908,14 +1910,14 @@ extern void crate_debris_spawn(void *, s32, void *, f32, f32, f32, f32, s32, f32
 extern s32 ammo_crate_pick(void *, s32 *);
 extern void ammo_pickup_spawn(void *, s32, s32, s32);
 extern s32 moby_play_sound(s32, s32, void *);
-extern s32 explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+extern struct Moby *explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void blast_pieces_spawn(void *, void *, s32, f32, f32, s32, s32, s32, f32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32);
 extern void vec_jitter(void *, f32);
 extern f32 rand_angle(void);
 extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
 extern s32 colour_lerp(s32, s32, f32);
-extern s32 particle_spawn_three_phase(void *, void *, void *, s32, s32, s32, s32, s32, s32);
+extern struct Particle *particle_spawn_three_phase(void *, void *, void *, s32, s32, s32, s32, s32, s32);
 extern void projectile_curve_release(s32);
 extern void moby_remove(void *);
 
@@ -2101,7 +2103,7 @@ void suck_shot_ricochet(f32 *position) {
     extern f32 rand_range_signed(f32,f32);
     extern f32 angle_add(f32,f32);
     extern void dir_from_angles_003837B8(void *,f32,f32,f32);
-    extern void particle_spawn_ember_003837B8(void *,void *,s32,s32,s32,s32,f32,f32,f32,f32,f32);
+    extern struct Particle *particle_spawn_ember_003837B8(void *,void *,s32,s32,s32,s32,f32,f32,f32,f32,f32);
     vu0_v4 to_camera,velocity,spawn;
     f32 view_yaw;
     s32 i;
@@ -2166,7 +2168,7 @@ typedef struct {
 } MobyQ;
 
 extern struct Hero hero;
-extern MobyQ *moby_spawn(s32 oclass, s32 a1);
+extern struct Moby *moby_spawn(s32 oclass, s32 a1);
 extern s32 moby_set_class(void *moby, s32 target);
 extern f32 vec_length(void *pvar);
 extern void aim_bend_to_point(void *out, void *from, f32 speed, f32 range, f32 max_angle);
@@ -2178,7 +2180,7 @@ extern void moby_update_bounds(void *moby);
  * class's scale.
  */
 MobyQ *suck_shot_spawn(f32 speed, void *owner, vu0_q *start, vu0_q *position, vu0_q *rotation, s32 target, s32 kind) {
-    MobyQ *m;
+    struct Moby *m;
     SuckShot *shot;
 
     m = moby_spawn(0x1872, 0x80);
@@ -2189,8 +2191,8 @@ MobyQ *suck_shot_spawn(f32 speed, void *owner, vu0_q *start, vu0_q *position, vu
         m->state = 0;
         shot = m->pvar;
         m->light = ((MobyQ *)(s32)hero.body_moby)->light;
-        m->position = *position;
-        m->rotation = *rotation;
+        *(vu0_q *)&m->position = *position;
+        *(vu0_q *)&m->rotation = *rotation;
         moby_set_class(m, target);
         shot->target = target;
         m->oclass = 0x1872;
@@ -2212,7 +2214,7 @@ MobyQ *suck_shot_spawn(f32 speed, void *owner, vu0_q *start, vu0_q *position, vu
         shot->unk_24 = 0;
         moby_update_bounds(m);
     }
-    m->coll_record = 0;
+    m->collision = 0;
     return m;
 }
 /* localdecomp:end func_L01_003839C8 */
@@ -2223,16 +2225,16 @@ extern u8 *sparkle_textures[];
 extern void vec_scale(vu0_q *, vu0_q *, f32);
 extern s32 rand_int(s32, s32);
 extern s32 random_next(void);
-extern u8 *particle_spawn_ember_00383BA0(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
-extern u8 *particle_spawn_fire_puff(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
+extern struct Particle *particle_spawn_ember_00383BA0(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_fire_puff(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
 
 /* Leaves the Suck Cannon shot's trail between its old and new positions: a line of puffs (fewer
    and smaller from V2) and now and then a fiery one. */
 void suck_shot_trail(struct Moby *shot, void *new_pos, void *old_pos) {
     vu0_v4 head, tail, velocity, point, step, smoke;
     struct Deployable10a9Vars *vars;
-    u8 *particle;
-    struct DiscBladeSmokeParticle *fire_puff;
+    struct Particle *particle;
+    struct Particle *fire_puff;
     s32 tint, count, i, level, life, spin, color, alpha;
     f32 size, distance, speed;
 
@@ -2271,9 +2273,9 @@ void suck_shot_trail(struct Moby *shot, void *new_pos, void *old_pos) {
         particle = particle_spawn_ember_00383BA0(&point, zero_vector, (life * 5 + 2) / 6, alpha, color, spin, size, 10000.0f, 1.0f, 0.0f, 0.0f);
         vec_add_ab(&point, &point, &step);
         if (particle) {
-            particle[2] = level >= 2 ? *particle_type_textures[0x5B] : *particle_type_textures[0x17];
+            particle->texture = level >= 2 ? *particle_type_textures[0x5B] : *particle_type_textures[0x17];
             if (alpha == 0x40) {
-                particle[3] = 0x48;
+                particle->blend = 0x48;
             }
         }
     }
@@ -2287,8 +2289,8 @@ void suck_shot_trail(struct Moby *shot, void *new_pos, void *old_pos) {
         }
         fire_puff = particle_spawn_fire_puff(&shot->position, &smoke, tint, 255, rand_int(8, 17), 0, -1, -1, 0, 94500.0f);
         if (fire_puff) {
-            fire_puff->unk_2C = 0.0024f;
-            fire_puff->unk_02 = *sparkle_textures[0];
+            fire_puff->data.fire_puff.velocity.w = 0.0024f;
+            fire_puff->texture = *sparkle_textures[0];
         }
     }
 }
@@ -2407,7 +2409,7 @@ struct Moby *ryno_missile_spawn(struct RynoMissileWeapon *weapon, vu0_q *positio
             vars->unk_08 = target_pos[2];
         }
         *(vu0_q *)&start = *(vu0_q *)&weapon->unk_10;
-        start.z = ((f32 *)position)[2];
+        start.z = ((vu0_v4 *) position)->z;
         if (coll_line(&start, position, 0, (u8 *)hero_00383FB8.body_moby, 0)) {
             missile->class_byte = 1;
             missile->position = coll_hit_point_l01;
@@ -2486,7 +2488,7 @@ void ryno_missile_update(struct Moby *missile) {
     extern void ryno_missile_tail_point();
     extern s32 hero_ground_carry_check(void);
     extern void vec_copy_unless_flag(void *, void *);
-    extern f32 *moby_damage_record(void *);
+    extern struct DamageRecord *moby_damage_record(void *);
     extern void projectile_curve_update(s32, void *, s32);
     extern void vec3_cross(void *, void *, void *);
     extern void vec_set_length(void *, void *, f32);
@@ -2496,7 +2498,7 @@ void ryno_missile_update(struct Moby *missile) {
     extern f32 vec_distance(void *, void *);
     extern void target_mark_draw(void *, void *, s32);
     extern void RemoveMobyFromIndexList(void *, s16 *);
-    extern s32 explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
+    extern struct Moby *explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
         s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
     extern void draw_callback_add(void *, void *);
     extern void ryno_missile_glow_draw(s32);
@@ -2523,7 +2525,7 @@ void ryno_missile_update(struct Moby *missile) {
     void *direct_hit;
     RynoMissileVars *vars;
     struct Moby *target;
-    f32 *record;
+    struct DamageRecord *record;
     s32 scorch;
     Snd_00384518 *sn;
 
@@ -2537,7 +2539,7 @@ void ryno_missile_update(struct Moby *missile) {
     }
     if (target != 0) {
         record = moby_damage_record(target);
-        if (target->state == 0xFE || (target->state == 0xFD || (record != 0 && *record <= 0.0f) || (target->mode_flags & 2) || target->in_view == 0)) {
+        if (target->state == 0xFE || (target->state == 0xFD || (record != 0 && record->health <= 0.0f) || (target->mode_flags & 2) || target->in_view == 0)) {
             vars->target = 0;
             target = 0;
         }
@@ -2581,8 +2583,8 @@ void ryno_missile_update(struct Moby *missile) {
         vec_scale((vu0_q *)&q, (vu0_q *)&missile->matrix[0], vars->speed);
         vec_add_ab(&*(vu0_q *)&missile->position, &*(vu0_q *)&missile->position, &q);
     }
-    if (((f32 *)&*(vu0_q *)&missile->position)[0] < 2.0f || ((f32 *)&*(vu0_q *)&missile->position)[0] > 1021.0f || ((f32 *)&*(vu0_q *)&missile->position)[1] < 2.0f
-        || ((f32 *)&*(vu0_q *)&missile->position)[1] > 1021.0f || ((f32 *)&*(vu0_q *)&missile->position)[2] < 2.0f || ((f32 *)&*(vu0_q *)&missile->position)[2] > 1021.0f) {
+    if (((vu0_v4 *) &*(vu0_q *)&missile->position)->x < 2.0f || ((vu0_v4 *) &*(vu0_q *)&missile->position)->x > 1021.0f || ((vu0_v4 *) &*(vu0_q *)&missile->position)->y < 2.0f
+        || ((vu0_v4 *) &*(vu0_q *)&missile->position)->y > 1021.0f || ((vu0_v4 *) &*(vu0_q *)&missile->position)->z < 2.0f || ((vu0_v4 *) &*(vu0_q *)&missile->position)->z > 1021.0f) {
         RemoveMobyFromIndexList(missile, projectile_moby_list);
         explosion_spawn(&*(vu0_q *)&missile->position, 0, 7, 0, 0, 3, 3, 0, 0.2f, 0.0f, 0.0f, 0.0f,
                           0, 1, 0, 0, 0, 0, 0, carry_platform, 0xF78E38, 0xF76300, 0xFF7F40, 0xFF2000, 0xFF8F00,
@@ -2716,7 +2718,7 @@ extern s32 ryno_missile_puff_texture_type;
 extern s32 ryno_missile_puff_texture_frame;
 __asm__(".extern D_L01_001DDD80, 4");
 __asm__(".extern D_L01_001DDD84, 4");
-extern u8 *particle_spawn_ember_00384F48(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_ember_00384F48(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 
 /* Spawns the RY3NO missile's smoke puffs, spaced evenly from its previous position to its
    present one. */
@@ -2725,7 +2727,7 @@ void ryno_missile_v1_puffs(struct Moby *missile, vu0_q *previous_pos) {
     f32 flight_speed;
     s32 count, i, spin, life, color, alpha;
     f32 size, speed;
-    u8 *particle;
+    struct Particle *particle;
 
     v[0] = *previous_pos;
     flight_speed = ((struct N90BulletSpawnVars *)missile->pvar)->flight_speed;
@@ -2749,8 +2751,8 @@ void ryno_missile_v1_puffs(struct Moby *missile, vu0_q *previous_pos) {
         particle = particle_spawn_ember_00384F48(&v[2], &v[1], (life * 5 + 2) / 6, alpha, color, spin, 21000.0f, size, 1.0f, 0.0f, 1.0f);
         vec_add_ab(&v[2], &v[2], &v[3]);
         if (particle) {
-            particle[2] = particle_type_textures[ryno_missile_puff_texture_type][ryno_missile_puff_texture_frame];
-            particle[3] = alpha == 0x40 ? 0x48 : 0x44;
+            particle->texture = particle_type_textures[ryno_missile_puff_texture_type][ryno_missile_puff_texture_frame];
+            particle->blend = alpha == 0x40 ? 0x48 : 0x44;
         }
     }
 }
@@ -2771,8 +2773,8 @@ void ryno_missile_tail_point(s32 moby, void *out) {
     local.x = ryno_missile_tail_offset;
     local.w = 1.0f;
     *(vu0_q *)&offset = *(vu0_q *)&local;
-    vec_rotate_by_matrix(&offset, &offset, (u8 *)moby + 0xC0);
-    vec_add_ba(out, &offset, (u8 *)moby + 0x10);
+    vec_rotate_by_matrix(&offset, &offset, ((struct Moby *)moby)->matrix);
+    vec_add_ba(out, &offset, &((struct Moby *)moby)->position);
 }
 /* localdecomp:end func_L01_00385188 */
 
@@ -2815,7 +2817,7 @@ __asm__(".extern D_L01_001DDD90, 4");
 __asm__(".extern D_L01_001DDD94_00385228, 4");
 __asm__(".extern D_L01_001DDD98, 4");
 extern void aim_bend_to_point(void *, void *, f32, f32, f32);
-extern u8 *moby_damage_record_00385228(void *);
+extern struct DamageRecord *moby_damage_record_00385228(void *);
 extern s32 entity_slot_is_held(s32, s32);
 extern s32 projectile_curve_acquire_00385228(void *, f32, f32, f32, s32);
 extern void n90_bullet_tail_record_00385228(void *);
@@ -2870,7 +2872,7 @@ struct Moby *n90_bullet_spawn(vu0_q *position, struct Moby *owner, struct Moby *
         vars->speed = speed;
         vars->ticks = ticks;
         vars->inv_ticks = 1.0f / ticks;
-        bullet->scale = ((struct MobyClass *)*(u8 **)&bullet->pclass)->scale * n90_bullet_scale;
+        bullet->scale = ((struct MobyClass *)bullet->pclass)->scale * n90_bullet_scale;
         bullet->state = 0;
         vars->target = target;
         if (target) {
@@ -2922,7 +2924,7 @@ void n90_bullet_update(struct Moby *bullet) {
     extern void vec_copy_unless_flag(void *, void *);
     extern void gravity_direction(void *, void *, s32);
     extern s32 moby_is_dead(s32);
-    extern f32 *moby_damage_record(s32);
+    extern struct DamageRecord *moby_damage_record(s32);
     extern void moby_point_position(void *, s32, void *);
     extern f32 vec_length(void *);
     extern void vec_scale(vu0_q *, vu0_q *, f32);
@@ -2932,15 +2934,15 @@ void n90_bullet_update(struct Moby *bullet) {
     extern void n90_bullet_impact(struct Moby *, void *, s32, s32);
     extern void weapon_shock_mod(void *, s32, void *);
     extern s32 ball_damage(void *, f32, s32, void *, s32);
-    extern s32 explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32,
+    extern struct Moby *explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32,
                                  s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
     extern f32 rand_range(f32, f32);
     extern s32 rand_int(s32, s32);
     extern s32 rand_below(s32);
-    extern void particle_spawn_glare(void *, void *, s32, f32);
+    extern struct Particle *particle_spawn_glare(void *, void *, s32, f32);
     extern s32 timer_tick(void *);
     extern void n90_bullet_fizzle();
-    extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     extern f32 rand_range_signed(f32, f32);
     extern void draw_callback_add(void *, void *);
     extern void n90_bullet_remove(struct Moby *);
@@ -2971,12 +2973,12 @@ void n90_bullet_update(struct Moby *bullet) {
             vu0_v4 dir;
             vu0_v4 centre_offset;
             vu0_v4 point;
-            f32 *record;
+            struct DamageRecord *record;
 
             vec_sub_ba(&dir, vars->target + 0x10, &bullet->position);
             record = moby_damage_record((s32)vars->target);
             if (record != 0) {
-                vec_scale((vu0_q *)&centre_offset, (vu0_q *)(vars->target + 0xE0), record[4]);
+                vec_scale((vu0_q *)&centre_offset, (vu0_q *)(vars->target + 0xE0), record->aim_height);
                 if (((struct Moby *)vars->target)->oclass == 0x1AB8) {
                     moby_point_position(vars->target, 4, &point);
                     vec_sub_ab(&centre_offset, &point, vars->target + 0x10);
@@ -3003,7 +3005,7 @@ void n90_bullet_update(struct Moby *bullet) {
         vu0_v4 trail_point;
         vu0_v4 spawn;
         struct Hero *ratchet;
-        u8 *flame;
+        struct Particle *flame;
         s32 n;
         s32 i;
         s32 j;
@@ -3018,7 +3020,7 @@ void n90_bullet_update(struct Moby *bullet) {
         damage_query.damage = (weapon_table_l01 + item_weapon_rows[0x2F])->damage;
         damage_query.dir = *(vu0_q *)&vars->vel;
         vec_set_length(&damage_query, &damage_query, 1.0f);
-        ((f32 *)&damage_query.dir)[3] = 5627.9248046875f;
+        ((vu0_v4 *) &damage_query.dir)->w = 5627.9248046875f;
         damage_query.oclass = bullet->oclass;
         damage_query.unk_18 = 1;
         damage_query.unk_19 = 1;
@@ -3077,23 +3079,23 @@ void n90_bullet_update(struct Moby *bullet) {
         spin = rand_below(0xFF);
         flame = particle_spawn_flame(pos, zero_vector_003854F8, 2, 0x1020FF, spin, 0x40, 0x10, size, size, 0.0f, 1);
         if (flame != 0) {
-            flame[2] = *sparkle_textures[0];
+            flame->texture = *sparkle_textures[0];
         }
         spin = (spin + 0x80) % 255;
         flame = particle_spawn_flame(pos, zero_vector_003854F8, 2, 0x1020FF, spin, 0x40, 0x10, size, size, 0.0f, 1);
         if (flame != 0) {
-            flame[2] = *sparkle_textures[0];
+            flame->texture = *sparkle_textures[0];
         }
         spin = (spin + 0x40) % 255;
         flame = particle_spawn_flame(pos, zero_vector_003854F8, 2, 0x4F4FFF, spin, 0x30, 0x10, 126000.0078125f, 126000.0078125f, 0.0f, 1);
         if (flame != 0) {
-            flame[2] = *sparkle_textures[0];
+            flame->texture = *sparkle_textures[0];
         }
         vec_sub_ba(&spark_dir, &bullet->position, &previous_pos);
         vec_scale((vu0_q *)&spark_dir, (vu0_q *)&spark_dir, 0.4f);
         *(vu0_q *)&trail_point = *(vu0_q *)&previous_pos;
         for (j = 0; j < 2; j++) {
-            u8 *trail_flame;
+            struct Particle *trail_flame;
             spin = rand_below(0xFF);
             size = rand_range(0.2f, 0.6f);
             spawn.x = trail_point.x + rand_range_signed(0.0f, 0.05f);
@@ -3103,7 +3105,7 @@ void n90_bullet_update(struct Moby *bullet) {
                                   size * 0.2f * 210000.0f, 0.0f, 1);
             vec_add_ab(&trail_point, &trail_point, &spark_dir);
             if (trail_flame != 0) {
-                trail_flame[2] = particle_type_textures[91][0];
+                trail_flame->texture = particle_type_textures[91][0];
             }
         }
         draw_callback_add(n90_bullet_tail_record, bullet);
@@ -3182,7 +3184,7 @@ void n90_bullet_tail_record(struct Moby *bullet) {
             table[slot][j] = table[slot][j - 1];
         }
         table[slot][0] = *(vu0_q *)&bullet->position;
-        ((f32 *)table[slot])[3] = 0.05f;
+        ((vu0_v4 *) table[slot])->w = 0.05f;
     }
     scroll = n90_tail_tex_scroll - 0.1f;
     n90_tail_tex_scroll = scroll;
@@ -3290,13 +3292,13 @@ void n90_bullet_impact(struct Moby *bullet, vu0_v4 *position, void *unused, s32 
     extern void vec_set_length(void *, void *, f32);
     extern f32 rand_range_signed(f32, f32);
     extern s32 rand_int(s32, s32);
-    extern u8 *particle_spawn_glow(void *, void *, s32, s32, f32, s32, s32, f32, s32, s32, s32);
-    extern u8 *particle_spawn_burst(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 a3, s32 spin,
+    extern struct Particle *particle_spawn_glow(void *, void *, s32, s32, f32, s32, s32, f32, s32, s32, s32);
+    extern struct Particle *particle_spawn_burst(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 a3, s32 spin,
                                  void *velocity, s32 t2, s32 t3, s16 arg8, s32 arg9);
     vu0_v4 velocity, to_camera, spawn;
     struct Deployable10a9Vars *vars = (struct Deployable10a9Vars *)bullet->pvar;
-    u8 *glow;
-    u8 *smoke;
+    struct Particle *glow;
+    struct Particle *smoke;
     f32 angle, random, size, speed;
     s32 life;
     if (vars->unk_3C < 2) {
@@ -3316,7 +3318,7 @@ void n90_bullet_impact(struct Moby *bullet, vu0_v4 *position, void *unused, s32 
         } else {
             glow = particle_spawn_glow(&spawn, &velocity, 0x4F5050FF, 0x102434EE, size, rand_int(21, 50), 1, 0.5f, -1, -1, 1);
         }
-        if (glow) glow[2] = *glow_particle_textures[0];
+        if (glow) glow->texture = *glow_particle_textures[0];
     }
     particle_spawn_burst((u8 *)position, 33, 0.1f, 1.05f, 0x64FFFFFF, 2, 4, zero_vector, 0, 1, 6, 1);
     particle_spawn_burst((u8 *)position, 25, 0.4f, 2.05f, 0x3C3882F7, 2, 0, zero_vector, 0, 0, 6, 1);
@@ -3325,11 +3327,11 @@ void n90_bullet_impact(struct Moby *bullet, vu0_v4 *position, void *unused, s32 
     particle_spawn_burst((u8 *)position, 22, 0.3f, 1.75f, 0x1E0045F7, 1, -2, zero_vector, 3, 4, 6, 1);
     if (vars->unk_3C < 2) {
         smoke = particle_spawn_burst((u8 *)position, 8, 0.9f, 0.7f, 0x80141414, 2, 2, zero_vector, 0, 2, 6, 1);
-        if (smoke) smoke[3] = 0x44;
+        if (smoke) smoke->blend = 0x44;
         smoke = particle_spawn_burst((u8 *)position, 8, 1.7f, 0.7f, 0x80141414, 2, -1, zero_vector, 1, 2, 6, 1);
-        if (smoke) smoke[3] = 0x44;
+        if (smoke) smoke->blend = 0x44;
         smoke = particle_spawn_burst((u8 *)position, 8, 2.0f, 1.5f, 0x64141414, 2, 1, zero_vector, 1, 2, 6, 1);
-        if (smoke) smoke[3] = 0x44;
+        if (smoke) smoke->blend = 0x44;
     }
 }
 /* localdecomp:end func_L01_00386410 */
@@ -3345,7 +3347,7 @@ void n90_bullet_fizzle(struct Moby *bullet, vu0_v4 *pos) {
     extern f32 rand_range_signed(f32, f32);
     extern f32 angle_add(f32, f32);
     extern void dir_from_angles(vu0_v4 *, f32, f32, f32);
-    extern void particle_spawn_ember(vu0_v4 *, vu0_v4 *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+    extern struct Particle *particle_spawn_ember(vu0_v4 *, vu0_v4 *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
     vu0_v4 to_camera, velocity, origin;
     struct Deployable10a9Vars *vars;
     f32 view_yaw;
@@ -3378,17 +3380,17 @@ void n90_bullet_fizzle(struct Moby *bullet, vu0_v4 *pos) {
 
 /* localdecomp:start func_L01_00386AD8 */
 extern s32 moby_is_class_500_to_540(s32);
-extern f32 *moby_damage_record(s32);
+extern struct DamageRecord *moby_damage_record(s32);
 
 /* Returns 1 if the moby has a damage record with no health left and `moby_is_class_500_to_540` does not
    report otherwise for it; else 0. */
 s32 moby_is_dead(s32 moby) {
-    f32 *record;
+    struct DamageRecord *record;
 
     if (moby_is_class_500_to_540(moby)) return 0;
     record = moby_damage_record(moby);
     if (record == 0) return 0;
-    if (*record > 0.0f) return 0;
+    if (record->health > 0.0f) return 0;
     return 1;
 }
 /* localdecomp:end func_L01_00386AD8 */

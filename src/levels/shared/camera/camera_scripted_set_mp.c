@@ -52,7 +52,7 @@ void camera_scripted_set_mp(s32 player, vu0_q *position, vu0_q *facing, s32 mode
         sub->unk_48 = 0;
         *(vu0_q *)&scripted_camera->position = *(vu0_q *)old_position;
         *(vu0_q *)&scripted_camera->from = *(vu0_q *)old_angles;
-        copy_003EB438((u8 *)camera_data + 0x110, &((struct GameCamera *)mp_game_cameras)[player].hero_pos);
+        copy_003EB438(&camera_data->unk_110, &((struct GameCamera *)mp_game_cameras)[player].hero_pos);
         position_to_spherical((u8 *)camera_data+0xFC, (vu0_q *)old_position, hero_pos_003EB438(&((struct GameCamera *)mp_game_cameras)[player]));
 set_value:
         sub->unk_04 = value;

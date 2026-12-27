@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
@@ -85,7 +86,7 @@ extern void draw_callback2_add(void *, void *);
 extern void moby_remove_us(void *);
 extern s32 moby_make_guber(void *, s32, s32);
 extern f32 func_L39_005B25C8_0053D4D8(void);
-extern NodeDamageRecord *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern void message_show(s32, s32, s32);
 extern s32 timer_tick_us(void *);
 extern struct MpHero *hero_local_get_us(s32);
@@ -148,7 +149,7 @@ void mp_node_update_us(struct Moby *a0) {
         s->unk_24 = 0;
     } else if (a0->state == 1) {
         s16 *p;
-        NodeDamageRecord *q;
+        struct DamageRecord *q;
         D_L39_00352A40.unk_20C->unk_108[s->unk_1C] = 0;
         if (((struct MpMatchSettings *)mp_match_settings_ptr_us)->options.base_defenses != 0) {
             for (p = moby_group_table_l39_us[s->moby_group_table_index];
@@ -158,14 +159,14 @@ void mp_node_update_us(struct Moby *a0) {
                 if (o == 0) break;
                 q = moby_damage_record_us(o);
                 if (q != 0) {
-                    D_L39_00352A40.unk_20C->unk_108[s->unk_1C] += q->unk_04;
+                    D_L39_00352A40.unk_20C->unk_108[s->unk_1C] += q->max_health;
                 }
             }
         }
         if (s->unk_B4 >= 0) {
             q = moby_damage_record_us(D_L39_0024C05C_0053D4D8 + (s->unk_B4 << 8));
             if (q != 0) {
-                D_L39_00352A40.unk_20C->unk_108[s->unk_1C] += q->unk_04;
+                D_L39_00352A40.unk_20C->unk_108[s->unk_1C] += q->max_health;
             }
         }
         D_L39_00352A40.unk_20C->unk_148[s->unk_1C] = D_L39_00352A40.unk_20C->unk_108[s->unk_1C];
@@ -173,8 +174,8 @@ void mp_node_update_us(struct Moby *a0) {
         a0->state = 2;
     } else if (a0->state == 2) {
         s16 *p;
-        NodeDamageRecord *q;
-        f32 *fp;
+        struct DamageRecord *q;
+        struct DamageRecord *fp;
         u8 *vec;
         s32 flag;
         D_L39_00352A40.unk_20C->unk_148[s->unk_1C] = 0;
@@ -185,16 +186,16 @@ void mp_node_update_us(struct Moby *a0) {
                  p++) {
                 u8 *o = (u8 *)mp_moby_instances_us + (p[0] & 0x7FFF) * 256;
                 if (o == 0) break;
-                fp = (f32 *)moby_damage_record_us(o);
+                fp = moby_damage_record_us(o);
                 if (fp != 0) {
-                    D_L39_00352A40.unk_20C->unk_148[s->unk_1C] += *fp;
+                    D_L39_00352A40.unk_20C->unk_148[s->unk_1C] += fp->health;
                 }
             }
         }
         if (s->unk_B4 >= 0) {
-            fp = (f32 *)moby_damage_record_us(D_L39_0024C05C_0053D4D8 + (s->unk_B4 << 8));
+            fp = moby_damage_record_us(D_L39_0024C05C_0053D4D8 + (s->unk_B4 << 8));
             if (fp != 0) {
-                D_L39_00352A40.unk_20C->unk_148[s->unk_1C] += *fp;
+                D_L39_00352A40.unk_20C->unk_148[s->unk_1C] += fp->health;
             }
         }
         timer_tick_us(vec);

@@ -8,6 +8,7 @@
 #include "structs/globals_network.h"
 #include "structs/weapons_types.h"
 #include "structs/gameplay_types.h"
+#include "structs/enemy.h"
 
 
 /* localdecomp:start func_L39_0054C7E8 */
@@ -90,7 +91,7 @@ extern void func_L19_003B1A70(s32, void *, s32);
 extern void gravity_up_mp(void *, void *, void *);
 extern void vec_set_length(void *, void *, f32);
 extern s32 projectile_collide_step_mp(void *, s32);
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern s32 moby_get_guber(void *a0);
 extern void player_moby_lists_coll_on(s32 a0);
 extern void player_moby_lists_coll_off(void);
@@ -124,7 +125,7 @@ void bomb_update_mp(struct Moby *bomb) {
     s32 restore;
     s32 r;
     struct Moby *hit_moby;
-    struct Moby *damage_record;
+    struct DamageRecord *damage_record;
     u8 *guber;
     u8 *hit_hero;
     vu0_v4 *d;
@@ -214,7 +215,7 @@ void bomb_update_mp(struct Moby *bomb) {
         }
         splash_from[0] = bomb->position;
         if (damage_record != 0) {
-            vec_scale(height_offset, d, damage_record->position.x);
+            vec_scale(height_offset, d, damage_record->aim_height);
             __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(splash_from[0]));
             __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(height_offset[0]));
             __asm__("vadd.xyz %0, %1, %2" : "=j"(qa) : "j"(qa), "j"(qb));

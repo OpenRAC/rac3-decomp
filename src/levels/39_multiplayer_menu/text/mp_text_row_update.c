@@ -56,7 +56,7 @@ void mp_text_row_update(struct MpTextRow *self) {
     } else {
         colour = self->colour;
     }
-    (*(void (**)(void *, f32 *, f32 *))(*(u8 **)&self->vtable + 0x30))(self, &x, &y);
+    self->vtable->get_position(self, &x, &y);
     if (self->name[0] != 0) {
         gui_element_set_text(self->label_id, (s32)(&self->name[0]));
         gui_element_set_position(self->label_id, x, y);
@@ -71,7 +71,7 @@ void mp_text_row_update(struct MpTextRow *self) {
         gui_element_set_flags(self->label_shadow_id, 1, 1);
     }
     if (self->value_offset_set != 0) {
-        (*(void (**)(void *, f32 *, f32 *))(*(u8 **)&self->vtable + 0x30))(self, &value_x, &value_y);
+        self->vtable->get_position(self, &value_x, &value_y);
         /* The byte at +0xCC turns on shrink-to-fit rather than a slide: `gui_text_set_fit` is given
            the width left for the value and the smallest scale. */
         if (self->shrink_to_fit != 0) {

@@ -11,6 +11,7 @@
 #include "structs/globals_vehicles.h"
 #include "structs/mp_hero.h"
 #include "structs/mp_match.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L39_00648258 */
 #include "vu0.h"
@@ -73,7 +74,7 @@ extern struct MpMatchSettings *mp_staging_match_settings;
 extern void vec_set_length(void *, void *, f32);
 extern f32 vec_distance_squared(void *, void *);
 extern s32 coll_line(void *, void *, s32, void *, s32);
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern void vec_rotate_by_matrix(void *, void *, void *);
 extern f32 vec_length(void *);
 extern void vec_scale(void *, void *, f32);
@@ -94,7 +95,7 @@ void mp_auto_aim_search(MpAutoAimState *self) {
     f32 candidate_alignments[16];
     vu0_v4 aim_target;
     vu0_v4 offset;
-    MpAutoAimMoby *previous_target;
+    struct Moby *previous_target;
     s32 team_mask;
     s32 aim_point_set;
     s32 i;
@@ -113,10 +114,10 @@ void mp_auto_aim_search(MpAutoAimState *self) {
     aim_point_set = 0;
     line_flags = 0;
     for (i = 0; coll_line(&self->pos, &line_end, line_flags, self->owner, 0) && i < 2; i++) {
-        MpAutoAimMoby *t = (struct MpAutoAimMoby *)coll_result.moby;
+        struct Moby *t = (struct MpAutoAimMoby *)coll_result.moby;
         s32 blocked = 0;
-        if (t != 0 && (t->unk_34 & 0x1000)) {
-            s32 hit = t->unk_BE & team_mask;
+        if (t != 0 && (t->mode_flags & 0x1000)) {
+            s32 hit = t->pending_flags & team_mask;
             blocked = hit != 0;
             if (!blocked) {
                 MpAutoAimObject *o = moby_get_guber(t);
@@ -152,23 +153,23 @@ void mp_auto_aim_search(MpAutoAimState *self) {
         best_score = 3.7e7f;
         entry = autoaim_targets;
         for (k = 0; k < 256; k++, entry++) {
-            MpAutoAimMoby *candidate = *entry;
-            struct Moby *damage_record;
+            struct Moby *candidate = *entry;
+            struct DamageRecord *damage_record;
             MpAutoAimObject *o;
             f32 distance, cos_angle, alignment, score;
 
             if (candidate == 0) continue;
-            if (candidate->unk_98 == 0) continue;
+            if (candidate->collision == 0) continue;
             if (candidate == self->owner) continue;
-            if (mp_staging_match_settings->mode != 2 && (candidate->unk_BE & team_mask)) continue;
-            if (candidate->unk_31 == 0) continue;
+            if (mp_staging_match_settings->mode != 2 && (candidate->pending_flags & team_mask)) continue;
+            if (candidate->in_view == 0) continue;
             damage_record = moby_damage_record(candidate);
             if (damage_record == 0) continue;
             *(vu0_q *)&offset = 0;
-            offset.z = damage_record->position.x;
+            offset.z = damage_record->aim_height;
             aim_target = offset;
-            vec_rotate_by_matrix(&aim_target, &aim_target, candidate->mtx);
-            vec_add_ab(&aim_target, &aim_target, &candidate->pos);
+            vec_rotate_by_matrix(&aim_target, &aim_target, &candidate->matrix[0]);
+            vec_add_ab(&aim_target, &aim_target, &candidate->position);
             vec_sub_ab(&offset, &aim_target, &self->pos);
             distance = vec_length(&offset);
             if (self->range < distance) continue;

@@ -16,7 +16,8 @@
  * some of it checked in the running game; R&C3 and UYA are one game, so the layouts hold for
  * PAL, but level data sits at other addresses in each release and level. Only the fields it
  * names: gaps are pad_*, and a field whose size it doesn't state, or that lies inside another,
- * is a comment at its offset. A field named like a names.h macro ends in _.
+ * is a comment at its offset. A field named like a names.h macro ends in _. (unread) marks a field whose
+ * offset was not found in any code, so its size is a guess.
  */
 
 #include "common.h"
@@ -52,21 +53,21 @@ struct GameCamera {
     /* 0x1D0 */ u8 unk_1D0[0x30];
     /* 0x200 */ s32 unk_200;
     /* 0x204 */ u8 unk_204[0x48];
-    /* 0x24C */ s32 req_class; /* Requested camera class, copied each frame from hero 0x1A73EC (size assumed) */
-    /* 0x250 */ s32 hero_state_; /* Hero state copy (old layouts' +0x2D0) (size assumed) */
-    /* 0x254 */ s32 hero_state_type_; /* Hero state type copy (size assumed) */
+    /* 0x24C */ s32 req_class; /* Requested camera class, copied each frame from hero 0x1A73EC */
+    /* 0x250 */ s32 hero_state_; /* Hero state copy (old layouts' +0x2D0) (unread) */
+    /* 0x254 */ s32 hero_state_type_; /* Hero state type copy (unread) */
     /* 0x258 */ u8 unk_258[0x8];
-    /* 0x260 */ s32 hero_motion; /* Read as the hero being almost still when at most 1/60 (size assumed) */
+    /* 0x260 */ f32 hero_motion; /* Read as the hero being almost still when at most 1/60 */
     /* 0x264 */ f32 hero_above_ground; /* Height above the ground (from hero 0x1A4F1C) */
     /* 0x268 */ u8 unk_268[0x4];
-    /* 0x26C */ s32 hero_good_ground; /* On good ground; enables the look-up (size assumed) */
-    /* 0x270 */ s32 hero_air_frames_; /* Frames off any ground (from hero 0x1A4F4C) (size assumed) */
+    /* 0x26C */ s32 hero_good_ground; /* On good ground; enables the look-up (unread) */
+    /* 0x270 */ s32 hero_air_frames_; /* Frames off any ground (from hero 0x1A4F4C) (unread) */
     /* 0x274 */ u8 unk_274[0x4];
-    /* 0x278 */ s16 hero_frames_to_land; /* Frames to land (from hero 0x1A505E) (size assumed) */
+    /* 0x278 */ s16 hero_frames_to_land; /* Frames to land (from hero 0x1A505E) (unread) */
     /* 0x27A */ u8 hero_past_apex; /* Past the apex (old layouts' +0x2FA; from hero 0x1A504E) */
     /* 0x27B */ u8 hero_critter; /* Critter mode (old layouts' +0x2FB; from hero 0x1A71C4) */
     /* 0x27C */ u8 unk_27C[0xC];
-    /* 0x288 */ s32 swing_target; /* Swing target; with the hero state 43 and a target set the swing distances apply (size assumed) */
+    /* 0x288 */ s32 swing_target; /* Swing target; with the hero state 43 and a target set the swing distances apply (unread) */
     /* 0x28C */ u8 unk_28C[0x4];
     /* 0x290 */ f32 swing_radius; /* Ideal swing radius */
     /* 0x294 */ u8 unk_294[0xC];
@@ -95,7 +96,7 @@ struct GameCamera {
     /* 0x3B8 */ f32 unk_3B8;
     /* 0x3BC */ u8 unk_3BC[0x54];
     /* 0x410 */ vu0_v4 unk_410;
-    /* 0x420 */ s32 fov_block; /* Field-of-view block; on PAL two of its fields hold 1.11 and the next 0.005 (size assumed) */
+    /* 0x420 */ s32 fov_block; /* Field-of-view block; on PAL two of its fields hold 1.11 and the next 0.005 (unread) */
     /* 0x424 */ f32 fov; /* Current field of view (1.11 default) */
     /* 0x428 */ f32 live_fov; /* The view angle this frame, on its way to fov */
     /* 0x42C */ f32 fov_spring_a; /* Spring values that go to camera_angle_spring */
@@ -109,7 +110,7 @@ struct GameCamera {
     /* 0x444 */ u8 unk_444[0xC];
     /* 0x450 */ s32 unk_450;
     /* 0x454 */ s32 frame_count;
-    /* 0x458 */ s32 reset_timer; /* Reset timer whose forced cut clears the blend state (size assumed) */
+    /* 0x458 */ s32 reset_timer; /* Reset timer whose forced cut clears the blend state (unread) */
     /* 0x45C */ u8 unk_45C[0x4];
 };
 /* size 0x460 */
@@ -121,19 +122,19 @@ struct CameraUpdate {
     /* 0x30 */ Vec4f position; /* Camera position (camera 0's follow camera: 0x1E31B0 +0x30) */
     /* 0x40 */ u8 unk_40[0x30];
     /* 0x70 */ void *follow_block; /* The follow block */
-    /* 0x74 */ s32 activation; /* Activation type (from pvar +0x1F) (size assumed) */
-    /* 0x78 */ s32 blend_rate; /* Blend rate (type 1) or frames (type 5); -1 from the loader (size assumed) */
+    /* 0x74 */ s32 activation; /* Activation type (from pvar +0x1F) */
+    /* 0x78 */ f32 blend_rate; /* Blend rate (type 1) or frames (type 5); -1 from the loader */
     /* 0x7C */ u8 priority; /* Priority */
     /* 0x7D */ u8 asked_for; /* Set while something asked for this camera (activation 1, 2) */
     /* 0x7E */ u8 ending; /* Nonzero while the camera ends; the path camera sets 4 (a cut back) */
     /* 0x7F */ u8 unk_7F[0x5];
-    /* 0x84 */ s16 record_index; /* Record index in the level's camera list (size assumed) */
-    /* 0x86 */ s16 class; /* Camera class (size assumed) */
+    /* 0x84 */ s16 record_index; /* Record index in the level's camera list */
+    /* 0x86 */ s16 class; /* Camera class */
     /* 0x88 */ u8 unk_88[0x4];
-    /* 0x8C */ s16 mode_row; /* Row in the camera mode table (size assumed) */
-    /* 0x8E */ s16 active; /* Active (size assumed) */
+    /* 0x8C */ s16 mode_row; /* Row in the camera mode table */
+    /* 0x8E */ s16 active; /* Active */
     /* 0x90 */ u8 unk_90[0x4];
-    /* 0x94 */ s32 player; /* Player. CONFLICT: camera0_update_object calls +0x94 the camera index (size assumed) */
+    /* 0x94 */ s32 player; /* The player, and with that the view, that the camera belongs to */
     /* 0x98 */ f32 platform_z; /* Slow copy of the platform carry's z, moving at most 0.01/60 u a frame */
     /* 0x9C */ u8 unk_9C[0x14];
 };
@@ -141,7 +142,7 @@ struct CameraUpdate {
 
 struct CameraFollow {
     /* 0x000 */ u8 unk_00[0x10];
-    /* 0x010 */ s32 flag10; /* Flag cleared by a volume's +0x18 and each frame by a class 0x17 camera (size assumed) */
+    /* 0x010 */ s32 flag10; /* Flag cleared by a volume's +0x18 and each frame by a class 0x17 camera */
     /* 0x014 */ u8 unk_14[0x10];
     /* 0x024 */ f32 view_look_h; /* l: chases the look height (+0x130) for the view's pitch, spring 0.004/0.2; ra... */
     /* 0x028 */ f32 view_h; /* h: chases the height (+0x1B0) for the view's pitch, spring 0.004/0.2; rate +0x30 */
@@ -170,8 +171,8 @@ struct CameraFollow {
     /* 0x13C */ u8 unk_13C[0x8];
     /* 0x144 */ u8 vmode; /* Vertical mode 0-11 of the follow point's height [type inferred] */
     /* 0x145 */ u8 vmode_old; /* Old mode, set by a blend [type inferred] */
-    /* 0x146 */ s16 vmode_timer; /* Blend timer (changes only +0x110's spring) (size assumed) */
-    /* 0x148 */ s32 vmode_rate; /* Blend rate (changes only +0x110's spring) (size assumed) */
+    /* 0x146 */ s16 vmode_timer; /* Blend timer (changes only +0x110's spring) */
+    /* 0x148 */ s32 vmode_rate; /* Blend rate (changes only +0x110's spring) (unread) */
     /* 0x14C */ u8 unk_14C[0xC];
     /* 0x158 */ u8 aim_blend_n; /* n: +1 a frame up to +0x16C while +0x159 is set, else -1 to 0; init clears it [type inferred] */
     /* 0x159 */ u8 aim_blend_on; /* Aim blend flag; strafing, lock-on, bosses, volumes set it; cleared at frame end */
@@ -181,9 +182,10 @@ struct CameraFollow {
     /* 0x160 */ f32 look_h_damping; /* Horizontal look-point spring damping, as the symbols have it */
     /* 0x164 */ f32 look_v_gain; /* Vertical look-point spring gain (default 0.0125) */
     /* 0x168 */ f32 look_v_damping; /* Vertical look-point spring damping (default 0.2) */
-    /* 0x16C */ s32 aim_blend_max; /* The 90: aim blend frames, set each frame end from 0x1DF6B0 (size assumed) */
+    /* 0x16C */ s16 aim_blend_max; /* The 90: aim blend frames, set each frame end from 0x1DF6B0 */
+    /* 0x16E */ u8 unk_16E[0x2];
     /* 0x170 */ f32 look_gap; /* Last frame's distance between the look point's height and the follow point's */
-    /* 0x174 */ s32 land_count; /* Counts down the 15 frames after landing (size assumed) */
+    /* 0x174 */ s32 land_count; /* Counts down the 15 frames after landing (unread) */
     /* 0x178 */ u8 unk_178[0x8];
     /* 0x180 */ Vec4f arm_desired; /* Desired (dragged) arm from the pivot: lerp(arm, last camera - pivot, 0.85) */
     /* 0x190 */ Vec4f arm_actual; /* Actual arm; its yaw and elevation spring 0.015/0.2 to the desired arm */
@@ -191,8 +193,8 @@ struct CameraFollow {
     /* 0x1AC */ f32 distance; /* Follow distance, springs to 4.64 (gain 0.003, damping 0.2) */
     /* 0x1B0 */ f32 height; /* Height, springs to 2.0 */
     /* 0x1B4 */ u8 unk_1B4[0x8];
-    /* 0x1BC */ s16 distance_set; /* Flag: a distance target is set this frame (size assumed) */
-    /* 0x1BE */ s16 height_set; /* Flag: a height target is set this frame (size assumed) */
+    /* 0x1BC */ s16 distance_set; /* Flag: a distance target is set this frame (unread) */
+    /* 0x1BE */ s16 height_set; /* Flag: a height target is set this frame (unread) */
     /* 0x1C0 */ f32 distance_target; /* This frame's follow-distance target (camera_set_distance) */
     /* 0x1C4 */ u8 unk_1C4[0x4];
     /* 0x1C8 */ f32 distance_gain; /* Distance spring gain; not reset at the end of the frame */
@@ -200,28 +202,28 @@ struct CameraFollow {
     /* 0x1D0 */ u8 unk_1D0[0x4];
     /* 0x1D4 */ f32 height_gain; /* Height spring gain; not reset at the end of the frame */
     /* 0x1D8 */ u8 unk_1D8[0x8];
-    /* 0x1E0 */ s32 stick_spring; /* Spring between the virtual and the real stick (gain 2, damping 4) (size assumed) */
+    /* 0x1E0 */ s32 stick_spring; /* Spring between the virtual and the real stick (gain 2, damping 4) (unread) */
     /* 0x1E4 */ u8 unk_1E4[0xC];
-    /* 0x1F0 */ s32 stick_lock_bits; /* Stick-lock bits (bit 0 x, bit 1 y) (size assumed) */
+    /* 0x1F0 */ s32 stick_lock_bits; /* Stick-lock bits (bit 0 x, bit 1 y) (unread) */
     /* 0x1F4 */ f32 lock_turn_speed; /* Lock-on turn speed (t/400) x pi/2 rad a frame. Doc says the camera's */
     /* 0x1F8 */ u8 unk_1F8[0x4];
-    /* 0x1FC */ s32 virtual_stick; /* Virtual right stick set from the lock-on target; cleared at frame end (size assumed) */
+    /* 0x1FC */ s32 virtual_stick; /* Virtual right stick set from the lock-on target; cleared at frame end (unread) */
     /* 0x200 */ u8 unk_200[0x4];
     /* 0x204 */ f32 tilt_target; /* Arm's tilt target while the right stick's y rests (volume slot +0x0C) */
     /* 0x208 */ u8 unk_208[0x38];
     /* 0x240 */ f32 pull_in; /* Pull-in: arm length = distance - pull-in */
-    /* 0x244 */ s32 pull_in_timer; /* Pull-in timer: 2000 at rest, 2180 on a wall turn; eases (1 - cos(pi t/2000))/2 (size assumed) */
-    /* 0x248 */ s16 end_contact; /* First contact of the camera-end sphere: ceiling, floor or wall (size assumed) */
-    /* 0x24A */ s16 pull_in_fast; /* Set when the camera starts beyond the distance; the timer counts twice as fast (size assumed) */
-    /* 0x24C */ s32 clearance_a; /* One of the clearance radius terms (r = 0.35 + growth x scale x (count-1)) (size assumed) */
-    /* 0x250 */ s32 clearance_b; /* One of the clearance radius terms; reset each frame by 0x3E4008 (size assumed) */
-    /* 0x254 */ s32 clearance_c; /* One of the clearance radius terms (listed first in the doc) (size assumed) */
-    /* 0x258 */ s32 end_mask; /* Collision mask of the camera-end sphere (size assumed) */
-    /* 0x25C */ s16 blocked_frames; /* Frames the pivot-to-camera line is blocked; at 30 the camera is re-made (size assumed) */
-    /* 0x25E */ s16 no_sweep; /* Set in states 80, 125-127, 129: no arm sweep and no blocked count (size assumed) */
-    /* 0x260 */ s32 claim; /* Claim by 0x17 and 0x11 cameras; the higher priority (pvar +0x1C) wins (size assumed) */
+    /* 0x244 */ s32 pull_in_timer; /* Pull-in timer: 2000 at rest, 2180 on a wall turn; eases (1 - cos(pi t/2000))/2 (unread) */
+    /* 0x248 */ s16 end_contact; /* First contact of the camera-end sphere: ceiling, floor or wall */
+    /* 0x24A */ s16 pull_in_fast; /* Set when the camera starts beyond the distance; the timer counts twice as fast (unread) */
+    /* 0x24C */ f32 clearance_a; /* One of the clearance radius terms (r = 0.35 + growth x scale x (count-1)) */
+    /* 0x250 */ f32 clearance_b; /* One of the clearance radius terms; reset each frame by 0x3E4008 */
+    /* 0x254 */ f32 clearance_c; /* One of the clearance radius terms (listed first in the doc) */
+    /* 0x258 */ s32 end_mask; /* Collision mask of the camera-end sphere */
+    /* 0x25C */ s16 blocked_frames; /* Frames the pivot-to-camera line is blocked; at 30 the camera is re-made (unread) */
+    /* 0x25E */ s16 no_sweep; /* Set in states 80, 125-127, 129: no arm sweep and no blocked count (unread) */
+    /* 0x260 */ s32 claim; /* Claim by 0x17 and 0x11 cameras; the higher priority (pvar +0x1C) wins */
     /* 0x264 */ u8 unk_264[0x2];
-    /* 0x266 */ s16 no_push_back; /* Turns off the run-at-camera push-back for this frame (size assumed) */
+    /* 0x266 */ s16 no_push_back; /* Turns off the run-at-camera push-back for this frame */
     /* 0x268 */ u8 unk_268[0x8];
     /* 0x270: zone_value (size not stated): A value class 0x11 subtypes 10 and 11 set */
 };
@@ -235,7 +237,7 @@ struct CameraVolumeSlot {
     /* 0x014 */ f32 drag; /* Replaces the arm drag's 0.85 (0x1D5FE8); -1 unset */
     /* 0x018 */ u8 look_blend; /* Look-point blend on, springs 0.03 / 0.01, push-back off, follow +0x10 cleared */
     /* 0x019 */ u8 look_blend2; /* Look-point blend on, springs 0.03 / 0.0075 (never set from data) */
-    /* 0x01A */ s16 stick_lock; /* 1 ignores both right-stick axes, 2 the yaw, 3 the pitch (size assumed) */
+    /* 0x01A */ s16 stick_lock; /* 1 ignores both right-stick axes, 2 the yaw, 3 the pitch (unread) */
     /* 0x01C */ u8 priority; /* Priority (default 5); the highest in-use slot wins, ties to the lowest slot */
     /* 0x01D */ u8 in_use; /* In use */
     /* 0x01E */ u8 steer; /* Steer the arm toward +0x20 at up to +0x34 deg a frame */
@@ -243,9 +245,9 @@ struct CameraVolumeSlot {
     /* 0x020 */ f32 direction[4]; /* Steer direction (horizontal) */
     /* 0x030 */ s16 rest_timer; /* Rest timer [type inferred] */
     /* 0x032 */ s16 rest_frames; /* Frames of rest before steering (default 120) [type inferred] */
-    /* 0x034 */ s32 steer_deg; /* Steer speed in degrees a frame (default 6) (size assumed) */
-    /* 0x038 */ s32 lifetime; /* Lifetime: positive counts down and frees the slot at 0; -1 forever (size assumed) */
-    /* 0x03C */ s32 no_look; /* Keeps the mode 4 camera from taking over (never set from data) (size assumed) */
+    /* 0x034 */ s32 steer_deg; /* Steer speed in degrees a frame (default 6) (unread) */
+    /* 0x038 */ s32 lifetime; /* Lifetime: positive counts down and frees the slot at 0; -1 forever (unread) */
+    /* 0x03C */ s32 no_look; /* Keeps the mode 4 camera from taking over (never set from data) (unread) */
 };
 /* size 0x40 */
 
@@ -276,8 +278,8 @@ struct CameraPvars11 {
     /* 0x01D */ u8 unk_1D[0x7];
     /* 0x024 */ f32 distance; /* Distance target (gain 0.003; 0.002 in subtypes 6, 8); 0 leaves it */
     /* 0x028 */ f32 height; /* Height target (gain 0.003) */
-    /* 0x02C */ s16 subtype; /* Subtype (1, 7, 9, 10: stick push restarts; 2, 4: hold; 10, 11: follow bits) (size assumed) */
-    /* 0x02E */ s16 frame_count; /* Its frame count for the steer ramp (size assumed) */
+    /* 0x02C */ s16 subtype; /* Subtype (1, 7, 9, 10: stick push restarts; 2, 4: hold; 10, 11: follow bits) (unread) */
+    /* 0x02E */ s16 frame_count; /* Its frame count for the steer ramp (unread) */
     /* 0x030 */ f32 look_height; /* Look height target (gain 0.005) */
     /* 0x034 */ u8 unk_34[0x4];
     /* 0x038 */ f32 look_gain_h; /* Look point's horizontal spring gain (to follow +0x15C over 120 frames) */

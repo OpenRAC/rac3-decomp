@@ -9,6 +9,7 @@
 #include "structs/shared_effects_records.h"
 #include "vu0.h"
 #include "structs/globals_camera.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L04_00325C08 */
 __asm__(".extern D_L04_001DC7B0, 4");
@@ -22,12 +23,12 @@ extern struct CameraTransform camera_transform_marcadia[];
 extern u8 zero_vector[2];
 extern u8 *burst_textures[];
 extern u8 *particle_type_textures[];
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
-extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
-extern u8 *particle_spawn_glare(void *, void *, s32, f32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_glare(void *, void *, s32, f32);
 extern void explosion_dome_spawn(void *, void *, void *, s32, s32, s32, s32, s32, f32);
 extern void blast_pieces_spawn(void *, void *, void *, f32, f32, s32, s32, s32, f32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32);
-extern u8 *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+extern struct Particle *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
 extern f32 fast_atan2(f32, f32);
 extern f32 rand_range_signed(f32, f32);
 extern f32 rand_range(f32, f32);
@@ -51,8 +52,8 @@ void explosion_emit_particles(struct Moby *moby, void *basis, f32 *carry, f32 bl
     f32 fa, fb, scale;
     f32 ang, spd, up, yaw;
     s32 i, j, k, n, rs, sgn;
-    u8 *p;
-    u8 *q;
+    struct Particle *p;
+    struct Particle *q;
     struct CameraTransform *pl;
 
     scale = pvars->scale;
@@ -61,23 +62,23 @@ void explosion_emit_particles(struct Moby *moby, void *basis, f32 *carry, f32 bl
     {
         q = particle_spawn_flame(&moby->position, carry, (explosion_flame_life_frames * 5 + 2) / 6, 0x388EF7, 0, 100, 0, fa, fb, 0.0f, 0);
         if (q) {
-            q[2] = *burst_textures[0];
-            q[9] = 0xF0;
+            q->texture = *burst_textures[0];
+            q->draw_range = 0xF0;
         }
     }
     {
         q = particle_spawn_flame(&moby->position, carry, (explosion_flame_life_frames * 5 + 2) / 6, 0x63F7, 0, 100, 0, fa, fb, 0.0f, 0);
         if (q) {
-            q[2] = *burst_textures[0];
-            q[9] = 0xF0;
+            q->texture = *burst_textures[0];
+            q->draw_range = 0xF0;
         }
     }
     for (j = 0; j < 2; j++) {
         {
             q = particle_spawn_flame(&moby->position, carry, (explosion_flame_life_frames * 5 + 2) / 6, 0x388EF7, 0, 0x7F, 0, fa, fb, 0.0f, 0);
             if (q) {
-                q[2] = particle_type_textures[0x170 / 4][5];
-                q[9] = 0xF0;
+                q->texture = particle_type_textures[0x170 / 4][5];
+                q->draw_range = 0xF0;
             }
         }
     }
@@ -85,8 +86,8 @@ void explosion_emit_particles(struct Moby *moby, void *basis, f32 *carry, f32 bl
         {
             q = particle_spawn_flame(&moby->position, carry, (explosion_flame_life_frames * 5 + 2) / 6, 0x388EF7, 0, 0x7F, 0, fa, fb, 0.0f, 0);
             if (q) {
-                q[2] = particle_type_textures[0x170 / 4][6];
-                q[9] = 0xF0;
+                q->texture = particle_type_textures[0x170 / 4][6];
+                q->draw_range = 0xF0;
             }
         }
     }
@@ -115,14 +116,14 @@ void explosion_emit_particles(struct Moby *moby, void *basis, f32 *carry, f32 bl
         {
             p = particle_spawn_sprite(pos, v, (n * 5 + 2) / 6, 0x407FFF, rs, 0x7F, 0x7F, up * 210000.0f, pvars->scale * 0.01f * 210000.0f, 0.00584f, 1);
             if (p) {
-                p[9] = 0xF4;
+                p->draw_range = 0xF4;
             }
         }
         {
             p = particle_spawn_sprite(pos, v, (n * 5 + 2) / 6, 0x20FF, -(rs * 2), 0x30, 0x30, up * 6.0f * 210000.0f, pvars->scale * 0.02f * 210000.0f, 0.00584f, 0);
             if (p) {
-                p[2] = *particle_type_textures[0xD4 / 4];
-                p[9] = 0xF4;
+                p->texture = *particle_type_textures[0xD4 / 4];
+                p->draw_range = 0xF4;
             }
         }
     }
@@ -227,17 +228,17 @@ void explosion_emit_particles(struct Moby *moby, void *basis, f32 *carry, f32 bl
         dir_from_angles(v, spd, angle_add(yaw, rand_range_signed(0.0f, 1.5707964f)), ang);
         vec_add_ab(v, v, carry);
         {
-            struct ExplosionEmitParticlesQ *q10 = particle_spawn_smoke(pos, 0.0f, 1.0f, 1.01f, pvars->scale * 1.5f * 210000.0f, sgn, v, 0x7F60A0FF, 0);
+            struct Particle *q10 = particle_spawn_smoke(pos, 0.0f, 1.0f, 1.01f, pvars->scale * 1.5f * 210000.0f, sgn, v, 0x7F60A0FF, 0);
             if (q10) {
-                struct ExplosionEmitParticlesRecord *sub = (u8 *)q10 + 0x20;
+                SmokeData *sub = &q10->data.smoke;
                 n = rand_int(40, 70);
-                q10->unk_09 = 0xF4;
-                q10->unk_0A = (n * 5 + 2) / 6;
-                sub->unk_04 = 3;
+                q10->draw_range = 0xF4;
+                q10->timer = (n * 5 + 2) / 6;
+                sub->state = 3;
                 n = rand_int(1, 10);
-                sub->unk_0A = 0x40;
-                sub->unk_1C = (f32)((n * 5 + 2) / 6);
-                sub->unk_0B = q10->unk_0A;
+                sub->alpha = 0x40;
+                sub->drift.w = (f32)((n * 5 + 2) / 6);
+                sub->fade_frames = q10->timer;
             }
         }
     }

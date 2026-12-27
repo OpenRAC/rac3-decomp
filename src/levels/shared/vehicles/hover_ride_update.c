@@ -380,7 +380,7 @@ void hover_ride_lights_spawn(s32 moby, struct HoverRideVars *pvars) {
             }
         }
         light++;
-        row = (struct HoverRideLightsSpawnRow *)((u8 *)row + 0x40);
+        row = (struct HoverRideLightsSpawnRow *)(row->unk_40);
     }
 }
 /* localdecomp:end func_L05_00329618 */
@@ -437,7 +437,7 @@ void hover_ride_lights_update(struct Moby *moby, struct HoverRideVars *pvars) {
                 particle->unk_0C = row->unk_24 * 210000.0f;
             }
             light++;
-            row = (struct HoverRideLightsRow *)((u8 *)row + 0x40);
+            row = (struct HoverRideLightsRow *)(row->unk_40);
         }
         break;
     case 2:
@@ -451,7 +451,7 @@ void hover_ride_lights_update(struct Moby *moby, struct HoverRideVars *pvars) {
                 particle->unk_0C = row->unk_24 * 210000.0f;
             }
             light++;
-            row = (struct HoverRideLightsRow *)((u8 *)row + 0x40);
+            row = (struct HoverRideLightsRow *)(row->unk_40);
         }
         break;
     case 3:
@@ -466,7 +466,7 @@ void hover_ride_lights_update(struct Moby *moby, struct HoverRideVars *pvars) {
                 particle->unk_0C = row->unk_24 * size_scale * 210000.0f;
             }
             light++;
-            row = (struct HoverRideLightsRow *)((u8 *)row + 0x40);
+            row = (struct HoverRideLightsRow *)(row->unk_40);
         }
         break;
     }

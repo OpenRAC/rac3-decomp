@@ -12,7 +12,7 @@
 /* localdecomp:start func_L08_0039E430 */
 extern s32 splitter_medium_init(struct Moby *self);
 extern void splitter_medium_split(struct Moby *);
-extern struct SplitterMediumUpkeepHit *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern s32 timer_tick_short(void *);
 extern u8 moby_weapon_item(void *);
 extern void moby_set_state(void *, s32, s32);
@@ -25,7 +25,7 @@ extern void enemy_find_target(void *, s32, s32, s32, s32, s32, s32, s32, s32, s3
    its group), infection and target search. Returns 1 when it has died and split. */
 s32 splitter_medium_upkeep(struct Moby *moby) {
     struct SplitterMediumVars *pvars = moby->pvar;
-    struct SplitterMediumUpkeepHit *hit;
+    struct MobyHit *hit;
 
     if (moby->state == 0) {
         if (splitter_medium_init(moby) != 0) return 1;
@@ -37,9 +37,9 @@ s32 splitter_medium_upkeep(struct Moby *moby) {
     hit = damage_queue_get(moby, 0x10000, 0);
     if (timer_tick_short(&pvars->damage.hit_delay) == 0) hit = 0;
     if (hit != 0) {
-        pvars->unk_1E0 = hit->unk_10;
-        pvars->damage.weapon = moby_weapon_item(hit->moby);
-        pvars->damage.health -= hit->unk_2C;
+        pvars->unk_1E0 = hit->momentum;
+        pvars->damage.weapon = moby_weapon_item(hit->attacker);
+        pvars->damage.health -= hit->damage;
         moby_set_state(moby, 0xC, 3);
         moby_group_alert(moby);
     }

@@ -13,6 +13,7 @@
 #include "structs/effects_types.h"
 #include "structs/math_types.h"
 #include "structs/cuboid.h"
+#include "structs/enemy.h"
 typedef struct {
     /* 0x00 */ s32 tie_group;
     /* 0x04 */ u8 pad4[0xC];
@@ -126,9 +127,9 @@ extern f32 angle_approach(u8 *a0, u8 *a1, f32 f12, f32 f13, f32 f14, f32 f15, s3
 /* Moves the boss towards target in one of four movement modes, facing yaw. Mode 3 flies with a
    slowly changing height and routes around obstacles along a path; the other modes walk on the
    ground. Mode 0 turns in place. */
-void holostar_boss_move(HolostarBossMoby *moby, vu0_v4 *target, s32 move_mode, f32 yaw)
+void holostar_boss_move(struct Moby *moby, vu0_v4 *target, s32 move_mode, f32 yaw)
 {
-    HolostarBossMoveVars *pvars = moby->vars;
+    HolostarBossMoveVars *pvars = moby->pvar;
     vu0_v4 goal;
     f32 speed_xy;
 
@@ -156,7 +157,7 @@ void holostar_boss_move(HolostarBossMoby *moby, vu0_v4 *target, s32 move_mode, f
         walker_step(moby, &goal, yaw);
         walker_turn_towards(moby, yaw);
     } else {
-        if (move_mode == 0 || dist2_xy(&moby->pos, target) < pvars->unk_A4 * pvars->unk_A4) {
+        if (move_mode == 0 || dist2_xy(&moby->position, target) < pvars->unk_A4 * pvars->unk_A4) {
             walker_step_in_place_yaw(moby, yaw);
         } else {
             walker_step_facing_point(moby, &goal);
@@ -164,7 +165,7 @@ void holostar_boss_move(HolostarBossMoby *moby, vu0_v4 *target, s32 move_mode, f
         if (0.0f < pvars->unk_118) {
             pvars->unk_118 = 0.0f;
         }
-        moby->pos.z = raycast_down_height_front(&moby->pos, 0, 0, 0.5f);
+        moby->position.z = raycast_down_height_front(&moby->position, 0, 0, 0.5f);
         speed_xy = vec_length(pvars->unk_110);
         if (holostar_boss_max_speeds[pvars->unk_300] < speed_xy) {
             vec_scale(pvars->unk_110, pvars->unk_110, holostar_boss_max_speeds[pvars->unk_300] / speed_xy);
@@ -172,13 +173,13 @@ void holostar_boss_move(HolostarBossMoby *moby, vu0_v4 *target, s32 move_mode, f
     }
     if (move_mode == 3) {
         if (pvars->unk_334 != 0) {
-            angle_approach((u8 *)&moby->angle, (u8 *)&pvars->rate, pvars->goal, 0.0050265486f, 0.0050265486f, 0.25132743f, 0);
+            angle_approach((u8 *)&*(s32 *)&moby->rotation.y, (u8 *)&pvars->rate, pvars->goal, 0.0050265486f, 0.0050265486f, 0.25132743f, 0);
         } else {
-            angle_approach((u8 *)&moby->angle, (u8 *)&pvars->rate, 0.0f, 0.0050265486f, 0.0050265486f, 0.25132743f, 0);
+            angle_approach((u8 *)&*(s32 *)&moby->rotation.y, (u8 *)&pvars->rate, 0.0f, 0.0050265486f, 0.0050265486f, 0.25132743f, 0);
         }
     } else {
         pvars->rate = 0;
-        moby->angle = 0;
+        *(s32 *)&moby->rotation.y = 0;
     }
 }
 /* localdecomp:end func_L23_003B3BB8 */
@@ -531,7 +532,7 @@ extern u8 *scenery_instances_holostar;
 void arc_prop_arc_update(void);
 void arc_prop_init(struct Moby *o);
 void arc_prop_diamond_draw(struct Moby *obj);
-extern s32 damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern f32 rand_range(f32, f32);
 extern void moby_attachments_place(void *, void *);
 extern void particle_spawn_three_phase(void *, void *, void *, u32, u32, s32, s32, s32, s32);
@@ -551,7 +552,7 @@ void arc_prop_update(struct Moby *self)
     vu0_v4 a;
     vu0_v4 b;
     vu0_v4 c;
-    struct Moby *hit;
+    struct MobyHit *hit;
     f32 damage;
     f32 shake_angle;
     f32 shake_amount;
@@ -568,9 +569,9 @@ void arc_prop_update(struct Moby *self)
         arc_prop_init(self);
         break;
     case 1:
-        hit = (struct Moby *)damage_queue_get(self, -1, 0);
+        hit = damage_queue_get(self, -1, 0);
         if (hit != 0) {
-            damage = hit->scale;
+            damage = hit->damage;
             if (3.0f < damage) {
                 if (40.0f < damage)
                     moby_set_state(self, 3, -1);
@@ -1170,7 +1171,7 @@ extern s32 enemy_take_hit_from_pvars(void *, s32, s32, s32);
 void enemy_1be3_group_alert(struct Moby *a0);
 extern void enemy_roster_add(void *, s32);
 extern void enemy_find_target(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32);
-extern u8 *moby_damage_record(s32);
+extern struct DamageRecord *moby_damage_record(s32);
 
 /* Per-frame senses and damage for the class 0x1BE3 enemy: initializes it in state 0, handles
    hits, alerts the group, and looks for a target, dropping it again if the first sight line to
@@ -1181,7 +1182,7 @@ void enemy_1be3_sense(struct Moby *moby)
     vu0_v4 eye;
     vu0_v4 target_eye;
     s32 had_target;
-    u8 *record;
+    struct DamageRecord *record;
 
     if (moby->state == 0) {
         enemy_1be3_init(moby);
@@ -1216,7 +1217,7 @@ void enemy_1be3_sense(struct Moby *moby)
     if (pvars->moby != 0) {
         record = moby_damage_record(pvars->moby);
         if (record != 0) {
-            record[0x31] = 0xFF;
+            record->unk_31[0] = 0xFF;
         }
     }
 }

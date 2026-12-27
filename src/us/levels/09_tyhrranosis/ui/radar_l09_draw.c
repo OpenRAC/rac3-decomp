@@ -108,14 +108,14 @@ void radar_l09_draw_us(void) {
          (st->moby_group_index & 0xFF) != 0xFF && st->moby_group_index <= moby_group_last_index_tyhrranosis_us && p != 0 &&
          ((s16)p[-1] >= 0 || p == moby_groups_tyhrranosis_us[st->moby_group_index]);
          p++) {
-        u8 *m = moby_array_base_tyhrranosis_us + ((*p & 0x7FFF) << 8);
+        struct Moby *m = moby_array_base_tyhrranosis_us + ((*p & 0x7FFF) << 8);
         if (m == 0) {
             break;
         }
-        if (m[0x20] == 0xFE) {
+        if (m->state == 0xFE) {
             continue;
         }
-        if (m[0x20] == 0xFD) {
+        if (m->state == 0xFD) {
             continue;
         }
         radar_l09_draw_blip(m, 3, &pos, &dir, t);

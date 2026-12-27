@@ -107,7 +107,7 @@ s32 vidcomic_trail_shot_step(void *moby_ptr) {
     end.f[2] += pvars->unk_08;
     end.f[0] += pvars->unk_00;
     step = D_L32_001DD040;
-    value = (f32 *)((u8 *)pvars + 0x10);
+    value = (f32 *)(pvars->unk_10);
     limit = D_L32_001DD098;
     for (i = 2; i >= 0; i--) {
         f32 t = *value + step;

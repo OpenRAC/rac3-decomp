@@ -1,5 +1,6 @@
 #include "common.h"
 #include "names/levels/level_39.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_0069CE50 */
 __asm__(".extern D_L39_00247914, 16");
@@ -9,29 +10,9 @@ s32 mp_menu_input(void *, s32);
 s32 level_sound_play_now(s32, s32, s32);
 void mp_menu_highlight_move(void *, s32, s32, s32, f32, f32);
 
-typedef struct RulesWidget RulesWidget;
-typedef struct {
-    u8 pad0[0x1C];
-    void (*setState)(RulesWidget *, s32, s32);
-    u8 pad20[0x10];
-    void (*getPosition)(RulesWidget *, f32 *, f32 *);
-    u8 pad34[0x2C];
-    void (*setChecked)(RulesWidget *, s32);
-    s32 (*isChecked)(RulesWidget *);
-    u8 pad68[0x24];
-    s32 (*getSelection)(RulesWidget *);
-    u8 pad90[0x1C];
-    s32 (*getNumber)(RulesWidget *);
-} RulesWidgetMethods;
-struct RulesWidget {
-    u8 pad0[4];
-    s32 state;
-    u8 pad8[0x58];
-    RulesWidgetMethods *methods;
-};
 typedef struct {
     u8 pad0[0x110];
-    RulesWidget *items[12];
+    struct MpWidget *items[12];
     u8 pad140[0x150];
     s32 focus;
     u8 pad294[0x18];
@@ -67,55 +48,55 @@ s32 mp_rules_input(RulesScreen *screen, s32 event) {
     if (mp_menu_input(screen, event)) {
         switch (screen->focus) {
         case 0:
-            screen->noVehicles = screen->items[0]->methods->isChecked(screen->items[0]) == 0;
+            screen->noVehicles = screen->items[0]->vtable->is_on(screen->items[0]) == 0;
             break;
         case 1:
-            screen->nodes = screen->items[1]->methods->isChecked(screen->items[1]);
+            screen->nodes = screen->items[1]->vtable->is_on(screen->items[1]);
             break;
         case 7:
-            screen->killLimit = screen->items[7]->methods->getNumber(screen->items[7]);
+            screen->killLimit = screen->items[7]->vtable->get_value(screen->items[7]);
             break;
         case 8:
-            screen->teams = screen->items[8]->methods->isChecked(screen->items[8]) != 0;
+            screen->teams = screen->items[8]->vtable->is_on(screen->items[8]) != 0;
             break;
         case 2:
-            screen->playerNames = screen->items[2]->methods->isChecked(screen->items[2]) != 0;
+            screen->playerNames = screen->items[2]->vtable->is_on(screen->items[2]) != 0;
             break;
         case 9:
-            screen->style = screen->items[9]->methods->getSelection(screen->items[9]);
+            screen->style = screen->items[9]->vtable->get_cursor(screen->items[9]);
             break;
         case 11:
-            value = screen->items[11]->methods->getSelection(screen->items[11]);
+            value = screen->items[11]->vtable->get_cursor(screen->items[11]);
             screen->style = value;
             if (screen->gameMode != 0) {
                 break;
             }
             if (value == 1) {
                 screen->nodes = value;
-                screen->items[1]->methods->setChecked(screen->items[1], 1);
-                screen->items[1]->methods->setState(screen->items[1], 2, 0);
+                screen->items[1]->vtable->set_on(screen->items[1], 1);
+                screen->items[1]->vtable->on_state_change(screen->items[1], 2, 0);
                 screen->baseDefenses = value;
-                screen->items[3]->methods->setChecked(screen->items[3], 1);
-                screen->items[3]->methods->setState(screen->items[3], 2, 0);
+                screen->items[3]->vtable->set_on(screen->items[3], 1);
+                screen->items[3]->vtable->on_state_change(screen->items[3], 2, 0);
             } else {
-                screen->items[1]->methods->setState(screen->items[1], 3, 0);
-                screen->items[3]->methods->setState(screen->items[3], 3, 0);
+                screen->items[1]->vtable->on_state_change(screen->items[1], 3, 0);
+                screen->items[3]->vtable->on_state_change(screen->items[3], 3, 0);
             }
             break;
         case 10:
-            screen->captureLimit = screen->items[10]->methods->getNumber(screen->items[10]);
+            screen->captureLimit = screen->items[10]->vtable->get_value(screen->items[10]);
             break;
         case 3:
-            screen->baseDefenses = screen->items[3]->methods->isChecked(screen->items[3]) != 0;
+            screen->baseDefenses = screen->items[3]->vtable->is_on(screen->items[3]) != 0;
             break;
         case 4:
-            screen->unlimitedAmmo = screen->items[4]->methods->isChecked(screen->items[4]) != 0;
+            screen->unlimitedAmmo = screen->items[4]->vtable->is_on(screen->items[4]) != 0;
             break;
         case 5:
-            screen->spawnWithWeapons = screen->items[5]->methods->isChecked(screen->items[5]) != 0;
+            screen->spawnWithWeapons = screen->items[5]->vtable->is_on(screen->items[5]) != 0;
             break;
         case 6:
-            screen->chargeBoots = screen->items[6]->methods->isChecked(screen->items[6]) != 0;
+            screen->chargeBoots = screen->items[6]->vtable->is_on(screen->items[6]) != 0;
             break;
         }
         return 1;
@@ -125,7 +106,7 @@ s32 mp_rules_input(RulesScreen *screen, s32 event) {
         mp_menu_manager[0x284 / 4] = 0x2C;
         return 1;
     }
-    screen->items[screen->focus]->methods->getPosition(screen->items[screen->focus], &x, &y);
+    screen->items[screen->focus]->vtable->get_position(screen->items[screen->focus], &x, &y);
     first = -1;
     last = -1;
     for (i = 0; i < 12; i++) {

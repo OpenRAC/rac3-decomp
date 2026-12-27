@@ -7,6 +7,7 @@
 #include "structs/globals_network.h"
 #include "structs/mp_match.h"
 #include "structs/globals_ui.h"
+#include "structs/mp_widgets.h"
 
 /* declared by functions of L39_006BA5C0.c, which this file was cut from */
 void mp_menu_destroy(void *, s32);
@@ -39,23 +40,9 @@ typedef struct StagingActiveData {
 } StagingActiveData;
 
 
-
-
-typedef struct StagingWidgetMethods {
-    u8 pad[0x30];
-    void (*getPosition)(void *, s32 *, f32 *);
-} StagingWidgetMethods;
-
-typedef struct StagingWidget {
-    u8 pad0[4];
-    s32 state;
-    u8 pad8[0x58];
-    StagingWidgetMethods *methods;
-} StagingWidget;
-
 typedef struct StagingScreen {
     u8 pad0[0x110];
-    StagingWidget *items[0x37];
+    struct MpWidget *items[0x37];
     u8 pad1EC[0xA4];
     s32 focus;
     u8 pad294[0x14];
@@ -343,7 +330,7 @@ s32 mp_staging_input(StagingScreen *screen, s32 event) {
         return 1;
     }
     if ((u32)(screen->focus - 15) < 0x28) {
-        screen->items[screen->focus]->methods->getPosition(screen->items[screen->focus], &offset, &highlightY);
+        screen->items[screen->focus]->vtable->get_position(screen->items[screen->focus], &offset, &highlightY);
         first = -1;
         last = -1;
         for (item = 15; item < 0x37; item++) {
@@ -360,7 +347,7 @@ s32 mp_staging_input(StagingScreen *screen, s32 event) {
         }
         mp_menu_highlight_set(screen, flags, 3, 3, 0.5f, highlightY, 0.805f, 0.035f, 0.041f, 1.0f);
     } else {
-        screen->items[screen->focus]->methods->getPosition(screen->items[screen->focus], &offset, &highlightY);
+        screen->items[screen->focus]->vtable->get_position(screen->items[screen->focus], &offset, &highlightY);
         first = -1;
         last = -1;
         for (item = 3; item < 5; item++) {

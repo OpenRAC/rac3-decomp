@@ -4,6 +4,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/moby.h"
 #include "structs/gameplay_types.h"
+#include "structs/particle.h"
 
 extern s32 rand_int_us(s32, s32);
 extern s32 splash_emitter_random_point(struct Moby *, SplashEmitterVars *, void *, f32);
@@ -41,7 +42,7 @@ extern u8 *splash_emitter_flame_textures_us[];
 __asm__(".extern D_L02_0021E1B4, 16");
 extern f32 vec_distance_us(void *, void *);
 extern s32 colour_lerp_us(s32, s32, f32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 
 /* Spawns one rising flame particle at a random spawn point, fading its color toward 0 beyond
    three quarters of the range. Returns 0 if no point qualified and 1 otherwise. */
@@ -56,7 +57,7 @@ s32 splash_emitter_flame_spawn_us(struct Moby *a0, SplashEmitterVars *b) {
     f32 d;
     f32 f20;
     f32 f22;
-    u8 *rr;
+    struct Particle *rr;
     vu0_v4 *pv;
 
     r = splash_emitter_random_point(a0, b, &v0, D_L02_001DD008_00352398);
@@ -86,7 +87,7 @@ s32 splash_emitter_flame_spawn_us(struct Moby *a0, SplashEmitterVars *b) {
     f20 = rand_range_us(splash_emitter_flame_size_min_us, splash_emitter_flame_size_max_us) * f22 * 210000.0f;
     rr = particle_spawn_flame(&v0, pv, s1, s3, s0, 0x7F, 0, 0, f20, rand_range_us(splash_emitter_flame_end_size_min_us, splash_emitter_flame_end_size_max_us) * f22 * 210000.0f, D_L02_001DD004_00352398);
     if (rr != 0) {
-        rr[2] = splash_emitter_flame_textures_us[0][0];
+        rr->texture = splash_emitter_flame_textures_us[0][0];
     }
     return 1;
 }

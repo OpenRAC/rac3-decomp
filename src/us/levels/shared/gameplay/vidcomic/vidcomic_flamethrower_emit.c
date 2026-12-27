@@ -3,6 +3,7 @@
 #include "names/us/levels/level_30.h"
 #include "names/us/levels/shared.h"
 #include "structs/hero.h"
+#include "structs/moby.h"
 
 extern s32 D_L30_001DF2C0_003512E0;
 #include "vu0.h"
@@ -20,12 +21,6 @@ typedef struct {
     /* 0x18 */ f32 angle;
     /* 0x1C */ s32 unk_1C;
 } VidcomicFlameEmitVars;
-typedef struct {
-    /* 0x00 */ u8 pad[0x10];
-    /* 0x10 */ vu0_v4 pos;
-    /* 0x20 */ u8 pad20[0x68 - 0x20];
-    /* 0x68 */ VidcomicFlameEmitVars *unk_68;
-} O_00352208;
 
 extern struct Hero hero_us;
 __asm__(".extern D_L30_001DD8A8_003512E0, 4");
@@ -150,8 +145,8 @@ extern void vidcomic_flamethrower_nozzle_effects_us(void *, void *, void *);
 /* Per-frame output of the vid-comic flamethrower while the hero holds its gadget: finds the
    nozzle and aim angle, launches flame particles and damage on a fixed interval, and spawns the
    streams of fire, glow and smoke. */
-void vidcomic_flamethrower_emit_us(O_00352208 *self) {
-    VidcomicFlameEmitVars *t = self->unk_68;
+void vidcomic_flamethrower_emit_us(struct Moby *self) {
+    VidcomicFlameEmitVars *t = self->pvar;
     f32 frac;
     f32 ang;
     f32 rad;
@@ -186,12 +181,12 @@ void vidcomic_flamethrower_emit_us(O_00352208 *self) {
         return;
     }
     t->angle = vidcomic_aim_angle();
-    moby_point_position_us(hero_us.vidcomic_weapon_moby, 1, &self->pos);
+    moby_point_position_us(hero_us.vidcomic_weapon_moby, 1, &self->position);
     ang = angle_add_us(angle_wrap_us(rand_range_us(-D_L30_001DD8A4_003512E0, D_L30_001DD8A4_003512E0)), t->angle);
     rad = rand_range_us(D_L30_001DD8E4_003512E0, D_L30_001DD8E0_003512E0);
     dir.x = fast_cos_us(ang) * rad;
     dir.z = fast_sin_us(ang) * rad;
-    pos = self->pos;
+    pos = self->position;
     pos.y = 100.0f;
     dir.y = 0.0f;
     if (hero_us.pos.z < D_L30_001E2240_003512E0[2] - 1.0f) {
@@ -205,7 +200,7 @@ void vidcomic_flamethrower_emit_us(O_00352208 *self) {
     v60.z = 0.0f;
     vec_add_ab(&v50, &v50, &v60);
     if (D_L30_001DF2C0_003512E0 % vidcomic_flame_damage_interval_us == 0 || t->unk_1C == 1) {
-        vidcomic_projectile_spawn(&self->pos, &v50);
+        vidcomic_projectile_spawn(&self->position, &v50);
         vidcomic_ball_damage((u8 *)self, &dir, 0, -1, (s32)&v40, 0, D_L30_001DD8A0_003512E0, 2.0f);
     }
     if (vidcomic_flame_hit_glow_enabled_us && coll_sphere_push(&v30, 0, hero_us.body_moby, 1.25f)) {

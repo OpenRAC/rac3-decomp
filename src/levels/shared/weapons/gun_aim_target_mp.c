@@ -5,6 +5,7 @@
 #include "names/variants/levels/shared/weapons/gun_aim_target_mp.h"
 #include "structs/moby.h"
 #include "structs/globals_weapons.h"
+#include "structs/enemy.h"
 
 LINKER_REMNANT("asm/levels", func_L39_005BAF38);
 
@@ -56,7 +57,7 @@ void *gun_aim_target_mp(f32 *pos, f32 *dir, f32 far_yaw, f32 far_pitch, f32 rang
     f32 aim_yaw, aim_pitch;
     f32 dist, score, thr, ratio;
     f32 f20, f21, f22, f23, zero, dot;
-    f32 *damage_record;
+    struct DamageRecord *damage_record;
     s32 nodes_used;
     s32 i, k, j, l, is_type_9, bangle_target, special;
 
@@ -88,7 +89,7 @@ void *gun_aim_target_mp(f32 *pos, f32 *dir, f32 far_yaw, f32 far_pitch, f32 rang
         if (is_type_9 != 0 && include_type_9 == 0) continue;
         if (bangle_target != 0 && include_bangled == 0) continue;
         damage_record = moby_damage_record(m);
-        if ((damage_record == 0 || (damage_record[0] <= 0.0f && is_type_9 == 0)) && bangle_target == 0) continue;
+        if ((damage_record == 0 || (damage_record->health <= 0.0f && is_type_9 == 0)) && bangle_target == 0) continue;
         if (!((m != 0 && m->pclass != 0 && m->pclass->kind == 5) || is_type_9 != 0 || bangle_target != 0)) continue;
 
         if (excluded_mobys != 0) {
@@ -108,10 +109,10 @@ void *gun_aim_target_mp(f32 *pos, f32 *dir, f32 far_yaw, f32 far_pitch, f32 rang
         v10 = m->position;
         if (damage_record != 0) {
             if (non_flat_gravity_mp != 0 || use_moby_up != 0) {
-                vec_scale(&v00, &m->matrix[2], damage_record[4]);
+                vec_scale(&v00, &m->matrix[2], damage_record->aim_height);
                 vec_add_ab(&v10, &v10, &v00);
             } else {
-                v10.z = v10.z + damage_record[4];
+                v10.z = v10.z + damage_record->aim_height;
             }
         } else {
             if (non_flat_gravity_mp != 0 || use_moby_up != 0) {
@@ -318,7 +319,7 @@ u8 *find_aim_target_in_list_mp(f32 *from, f32 *dir, s32 filter_mode, s32 *count,
     struct Moby *obj;
     u8 *m;
     T_005BB950 *guber;
-    f32 *damage_record;
+    struct DamageRecord *damage_record;
     f32 aim_yaw, aim_pitch, dist, w, yaw_error, pitch_error, score, best_score, lim;
     s32 nodes_used;
     s32 i, is_type_9, s19, extra;
@@ -400,7 +401,7 @@ u8 *find_aim_target_in_list_mp(f32 *from, f32 *dir, s32 filter_mode, s32 *count,
         if (damage_record == 0) {
             continue;
         }
-        if (damage_record[0] <= 0.0f) {
+        if (damage_record->health <= 0.0f) {
             if (is_type_9 == 0) {
                 continue;
             }
@@ -439,10 +440,10 @@ u8 *find_aim_target_in_list_mp(f32 *from, f32 *dir, s32 filter_mode, s32 *count,
             f32 d[4] __attribute__((aligned(16)));
             *(vu0_q *)pos = *(vu0_q *)&obj->position;
             if (obj->matrix[2].z < 0.95f) {
-                vec_scale(d, &obj->matrix[2], damage_record[4]);
+                vec_scale(d, &obj->matrix[2], damage_record->aim_height);
                 vec_add_ab(pos, pos, d);
             } else {
-                pos[2] += damage_record[4];
+                pos[2] += damage_record->aim_height;
             }
             vec_sub_ab(d, pos, from);
             dist = vec_length(d);

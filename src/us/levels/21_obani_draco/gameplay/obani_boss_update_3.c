@@ -7,12 +7,6 @@
 
 /* localdecomp:start func_L21_003A80D0 */
 
-typedef struct ObaniBossDamage {
-    u8 pad00[0x20];
-    s32 unk_20;
-    u8 pad24[8];
-    f32 unk_2C;
-} ObaniBossDamage;
 
 extern u8 story_flags_us[];
 extern u8 camera_position_obani_draco_us[];
@@ -22,7 +16,7 @@ extern f32 D_L21_001DCF80;
 extern void objectives_refresh_all_us(void);
 extern f32 vec_distance_squared(void *, void *);
 extern void moby_ground_probe(void *);
-extern ObaniBossDamage *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern s32 rand_below_us(s32);
 extern s32 rand_int_us(s32, s32);
 extern void moby_set_state(void *, s32, s32);
@@ -37,7 +31,7 @@ extern void joint_layer_target_scale_by_flag_us(void *, void *, s32, s32, f32);
  * `enemy_take_hit_us`, and adds it to the enemy roster while alive. */
 void obani_boss_upkeep_us(struct Moby *o) {
     struct ObaniBossUpkeepVars *s;
-    ObaniBossDamage *t;
+    struct MobyHit *t;
     s32 i;
     f32 d;
     f32 k;
@@ -67,10 +61,10 @@ void obani_boss_upkeep_us(struct Moby *o) {
     t = damage_queue_get(o, -1, 0);
     if (t != 0) {
         f32 f3 = s->health;
-        f32 diff = f3 - t->unk_2C;
+        f32 diff = f3 - t->damage;
         f32 scaled = (f32)(s->unk_34 * s->unk_304) * 0.01f;
         if (diff < scaled) {
-            t->unk_2C = (f3 - scaled) + 1.0f;
+            t->damage = (f3 - scaled) + 1.0f;
         }
     }
     if (o->state == 0xD && t != 0) {
@@ -95,7 +89,7 @@ void obani_boss_upkeep_us(struct Moby *o) {
     if (o->state != 0x17 || s->health <= 0.0f) {
         enemy_take_hit_us(o, &s->unk_36[154], 0, 0, 0);
     }
-    if (t != 0 && t->unk_20 != 0 && s->timer == 0) {
+    if (t != 0 && (s32)t->attacker != 0 && s->timer == 0) {
         s->timer = 0x5A;
     } else {
         timer_tick_short_us(&s->timer);

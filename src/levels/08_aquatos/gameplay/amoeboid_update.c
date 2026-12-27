@@ -9,6 +9,8 @@
 #include "vu0.h"
 #include "structs/gameplay_types.h"
 #include "structs/cuboid.h"
+#include "structs/particle.h"
+#include "structs/enemy.h"
 
 typedef struct {
     u8 unk_00[0x24];
@@ -86,7 +88,7 @@ extern s32 moby_substate_entered(struct Moby *);
 extern s32 moby_state_entered(struct Moby *);
 extern s32 rand_int(s32, s32);
 extern s32 moby_is_triggered();
-extern f32 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern s32 timer_tick_short(void *);
 extern s32 timer_tick(void *);
 extern void moby_anim_blend(void *, s32, s32, s32);
@@ -124,7 +126,7 @@ extern void vec_set_length(void *, void *, f32);
 extern s32 ball_damage_pushed(struct Moby *, void *, f32, s32, f32, f32, s32, s32, s32);
 extern void vec_jitter(void *, f32);
 extern f32 rand_range_signed(f32, f32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 extern f32 angle_add(f32, f32);
 extern s32 walker_turn_towards(struct Moby *, f32);
 extern void walker_step_with_params(struct Moby *, void *, s32, f32, f32, f32, f32);
@@ -186,7 +188,7 @@ void amoeboid_update(struct Moby *moby) {
     Cuboid *cuboid;
     Cuboid *first_cuboid;
     u8 *next_cuboid;
-    u8 *particle;
+    struct Particle *particle;
     u8 *yaw;
     f32 angle, r, r2, distance;
 
@@ -207,8 +209,8 @@ void amoeboid_update(struct Moby *moby) {
         }
         if (pvars->unk_320 != -1) {
             struct Moby *o = moby_array + (pvars->unk_320 << 8);
-            f32 *hp = moby_damage_record(o);
-            if (o == 0 || o->state == 0xFE || o->state == 0xFD || (hp != 0 && *hp <= 0.0f)) {
+            struct DamageRecord *hp = moby_damage_record(o);
+            if (o == 0 || o->state == 0xFE || o->state == 0xFD || (hp != 0 && hp->health <= 0.0f)) {
                 wait_over = 1;
             } else wait_over = 0;
         }
@@ -406,7 +408,7 @@ void amoeboid_update(struct Moby *moby) {
             r2 = rand_range(1.0f, 1.5f) * 210000.0f;
             particle = particle_spawn_flame(&vE0, &flame_velocity, 8, 0x800000, 0x1E, 0x7F, 0x60, 0, r, r2, rand_range_signed(0.0f, 0.002f));
             if (particle != 0) {
-                particle[2] = particle_type_textures[0x5C / 4][0];
+                particle->texture = particle_type_textures[0x5C / 4][0];
             }
         }
         if (vec_distance_xy((&moby->position), (&pvars->point)) > 7.0f) {
@@ -762,7 +764,8 @@ typedef struct {
     /* 0x03F */ u8 unk_3F[0x1F];
     /* 0x05E */ u8 unk_5E;
     /* 0x05F */ u8 unk_5F;
-    /* 0x060 */ u8 unk_60[0x234 - 0x60];
+    /* 0x60 */ u8 unk_60[0x100];
+    /* 0x160 */ u8 unk_160[0xD4];
     /* 0x234 */ s16 unk_234;
     /* 0x236 */ u8 unk_236[0x2C0 - 0x236];
     /* 0x2C0 */ s32 zone;
@@ -798,7 +801,7 @@ s32 amoeboid_tick(struct Moby *moby) {
         return 1;
     }
     old_health = pvars->health;
-    if (enemy_take_hit(moby, (u8 *)pvars + 0x160, 0, 0, 0) != 0) amoeboid_alert_group(moby);
+    if (enemy_take_hit(moby, pvars->unk_160, 0, 0, 0) != 0) amoeboid_alert_group(moby);
     if (pvars->health < old_health) {
         pvars->alerted = 1;
         amoeboid_alert_group(moby);

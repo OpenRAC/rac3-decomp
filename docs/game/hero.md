@@ -15,7 +15,7 @@ code and another record, `struct MpHero` ([`mp_hero.h`](../../include/structs/mp
 | 1 | Clank | throws (`clank_throw_update`), can call his helpers |
 | 2 | Giant Clank | |
 | 3 | Ratchet in the Tyhrra-Guise | talks with Tyhrranoids by buttons (`guise_talker_update`) |
-| 5 | Qwark in the vid-comics | side view: `hero_update_vidcomic` keeps him in one plane (assumed) |
+| 5 | Qwark in the vid-comics | side view: `hero_update_vidcomic` puts his y back to `Hero.pos_y` in each frame |
 
 All other bodies than Ratchet take a shorter path, `hero_tick_other_body`.
 

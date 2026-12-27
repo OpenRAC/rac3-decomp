@@ -12,7 +12,7 @@ extern struct SceneryMatrices *scenery_matrices_holostar;
 extern u8 *D_L23_001E0094_3B9940;
 extern u8 *scenery_instances_holostar;
 extern s16 scenery_class_ids_holostar[];
-extern s32 damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern void moby_set_state(void *, s32, s32);
 extern void draw_callback2_add(void *, void *);
 extern f32 fast_atan2_us(f32, f32);
@@ -50,7 +50,7 @@ extern s32 moby_play_sound_us(s32, s32, void *);
 void breakable_prop_b_update_us(struct Moby *self)
 {
     BreakablePropVars *v = self->pvar;
-    struct Moby *t;
+    struct MobyHit *t;
     u16 *p;
     u16 *p2;
     struct SceneryMatrices *m;
@@ -63,7 +63,7 @@ void breakable_prop_b_update_us(struct Moby *self)
 
     if (self->state == 1) {
         t = damage_queue_get(self, -1, 0);
-        if (t != 0 && t->scale > 9.0f) {
+        if (t != 0 && t->damage > 9.0f) {
             moby_set_state(self, 2, -1);
         }
         p = D_L23_001D6764_003B9678[v->tie_group];

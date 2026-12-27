@@ -23,6 +23,8 @@
 #include "structs/weapon.h"
 #include "structs/weapons_types.h"
 #include "structs/globals_network.h"
+#include "structs/particle.h"
+#include "structs/enemy.h"
 
 
 /* localdecomp:start func_L01_0035F480 */
@@ -83,17 +85,17 @@ void nitro_blast_update(struct Moby *blast) {
     extern f32 fast_cos(f32);
     extern f32 fast_sin(f32);
     extern s32 rand_int(s32, s32);
-    extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
     extern f32 vec_length(void *);
     extern void nitro_acid_cloud_spawn(void *, void *, s32);
     extern void rand_direction(void *, f32, f32);
     extern void particle_spawn_slowing_ray(void *, void *, f32, s32, s32, s32, s32, s32, f32, f32, f32);
-    extern u8 *particle_spawn_sparkle_0035F480(void *, s32, f32, f32, s32, s32, s32, void *, f32, s32);
-    extern u8 *particle_spawn_burst_0035F480(void *, s32, f32, f32, s32, s32, s32, void *, s32, s32, s16, s32);
+    extern struct Particle *particle_spawn_sparkle_0035F480(void *, s32, f32, f32, s32, s32, s32, void *, f32, s32);
+    extern struct Particle *particle_spawn_burst_0035F480(void *, s32, f32, f32, s32, s32, s32, void *, s32, s32, s16, s32);
     extern s32 sphere_frustum_classify(void *, f32);
     extern void vec_set_length(void *, void *, f32);
     extern s32 ball_damage(void *, s32, void *, void *, f32);
-    extern void *moby_damage_record(void *);
+    extern struct DamageRecord *moby_damage_record(void *);
     extern void damage_info_fill(NitroBlastDamageInfo *, void *, s32, f32, void *);
     extern void damage_queue(void *, NitroBlastDamageInfo *);
     extern void weapon_acid_mod(void *, s32, s32);
@@ -108,7 +110,7 @@ void nitro_blast_update(struct Moby *blast) {
     s32 i,j,k, hit_count, life;
     u32 gun_level;
     f32 angle, camera_distance, damage;
-    u8 *particle;
+    struct Particle *particle;
     
 
     if (hero_ground_carry_check()) {
@@ -148,7 +150,7 @@ void nitro_blast_update(struct Moby *blast) {
                 particle = particle_spawn_sprite(&pos, &vel, (life * 5 + 2) / 6, colour, rand_int(-2, -4), 0x40, 0,
                                       126000.01f, 231000.0f, 0.0f, 0);
                 if (particle != 0) {
-                    particle[2] = *particle_type_textures[0x17];
+                    particle->texture = *particle_type_textures[0x17];
                 }
             }
         } else {
@@ -292,10 +294,10 @@ void nitro_blast_smoke(struct NitroBlastSmokeRecord *blast) {
     extern void dir_from_angles(void *,f32,f32,f32);
     extern f32 rand_range_signed(f32,f32);
     extern s32 rand_int(s32,s32);
-    extern u8 *particle_spawn_glow(void *, void *, s32, s32, f32, f32, s32, s32, s32, s32, s32);
+    extern struct Particle *particle_spawn_glow(void *, void *, s32, s32, f32, f32, s32, s32, s32, s32, s32);
     extern void rand_direction(void *,f32,f32);
     extern void vec_set_length(void *,void *,f32);
-    extern void *particle_spawn_ray(void *,void *,s32,f32);
+    extern struct Particle *particle_spawn_ray(void *,void *,s32,f32);
     vu0_v4 scratch,vel,pos;
     s32 i,gun_level;
     f32 yaw,pitch,size;
@@ -1271,7 +1273,7 @@ typedef struct {
     f32 rotation[4];      /* 0xF0 */
 } NitroChargeMoby;
 
-extern NitroChargeMoby *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern void moby_update_bounds(u8 *);
 extern NitroChargeMoby *nitro_charge_latest;
 
@@ -1282,23 +1284,23 @@ extern NitroChargeMoby *nitro_charge_latest;
 NitroChargeMoby *nitro_charge_spawn(vu0_q *position, vu0_q *velocity, void *target,
                                     s32 eruptor, s32 flag_58)
 {
-    NitroChargeMoby *moby;
+    struct Moby *moby;
     NitroVars *vars;
 
     moby = moby_spawn(0x185A, 0x80);
     if (moby != 0) {
         moby->update_dist = 0xFF;
         moby->draw_dist = 0x1FF;
-        moby->drawn = 1;
+        moby->in_view = 1;
         moby->state = 0;
-        vars = moby->vars;
-        moby->position = *position;
+        vars = moby->pvar;
+        *(vu0_q *)&moby->position = *position;
         vars->velocity = *velocity;
         vars->ticks = 0;
-        moby->rotation[0] = rand_range(-3.1415927f, 3.1415927f);
-        moby->rotation[1] = rand_range(-3.1415927f, 3.1415927f);
-        moby->rotation[2] = rand_range(-3.1415927f, 3.1415927f);
-        moby->rotation[3] = 0.0f;
+        moby->rotation.x = rand_range(-3.1415927f, 3.1415927f);
+        moby->rotation.y = rand_range(-3.1415927f, 3.1415927f);
+        moby->rotation.z = rand_range(-3.1415927f, 3.1415927f);
+        moby->rotation.w = 0.0f;
         moby->scale = ((struct MobyClass *)moby->pclass)->scale * 1.25f;
         vars->flag_58 = flag_58;
         moby_update_bounds((u8 *)moby);
@@ -1661,12 +1663,6 @@ typedef struct {
     u8 pad_1C[0x30 - 0x1C];
 } SuckDamageInfo;
 
-typedef struct {
-    u8 pad_0[0x4];
-    s16 health;        /* 0x04 */
-    u8 pad_6[0xF - 0x6];
-    u8 takes_hits;     /* 0x0F */
-} NitroBlastUpdateMobyDamageRecord;
 
 
 typedef struct {
@@ -1678,7 +1674,7 @@ extern SuckVortexTestPoint suck_vortex_test_points[];
 extern struct CollResult coll_result;
 extern s32 coll_sphere_push(void *position, s32 mask, struct Moby *skip, f32 radius);
 extern s32 moby_is_class_500_to_540(struct Moby *moby);
-extern NitroBlastUpdateMobyDamageRecord *moby_damage_record(struct Moby *moby);
+extern struct DamageRecord *moby_damage_record(struct Moby *moby);
 extern void damage_info_fill(SuckDamageInfo *info, struct Moby *attacker, s32 flags, f32 damage, void *push);
 extern void damage_queue(struct Moby *moby, SuckDamageInfo *info);
 extern s32 suck_cannon_holds(s32 value);
@@ -1693,7 +1689,7 @@ void suck_crate_grab(struct Moby *moby)
 {
     SuckDamageInfo info;
     struct Moby *hit;
-    NitroBlastUpdateMobyDamageRecord *record;
+    struct DamageRecord *record;
     struct Hero *ratchet = hero;
     s32 class_id;
     s32 i;
@@ -1735,8 +1731,8 @@ void suck_crate_grab(struct Moby *moby)
                                 suck_held_mobys[i] = (s32)hit;
                                 suck_held_classes[i] = *(s16 *)&hit->oclass;
                             }
-                        } else if (record != 0 && record->takes_hits != 0) {
-                            if (record->health >= 2) { /* only if it outlives it */
+                        } else if (record != 0 && record->unk_0F != 0) {
+                            if (record->max_health >= 2) { /* only if it outlives it */
                                 damage_queue((struct Moby *)coll_result.moby, &info);
                             }
                             if (!suck_cannon_holds((s32)(struct Moby *)coll_result.moby)) {
@@ -1755,9 +1751,9 @@ void suck_crate_grab(struct Moby *moby)
 /* localdecomp:end func_L01_003631C8 */
 
 /* localdecomp:start func_L01_00363468 */
-extern u8 *particle_spawn_sparkle(u8 *position, s32 life, s32 colour, s32 roll_kind, s32 spin, void *velocity,
+extern struct Particle *particle_spawn_sparkle(u8 *position, s32 life, s32 colour, s32 roll_kind, s32 spin, void *velocity,
                              s32 delay, f32 size, f32 start_size, f32 unk);
-extern u8 *particle_spawn_burst(u8 *position, s32 life, s32 colour, s32 a3, s32 spin, void *velocity, s32 t2,
+extern struct Particle *particle_spawn_burst(u8 *position, s32 life, s32 colour, s32 a3, s32 spin, void *velocity, s32 t2,
                              s32 t3, s16 arg8, s32 arg9, f32 size, f32 start_size);
 
 /*
@@ -1810,7 +1806,7 @@ void suck_cannon_reel_in(struct Moby *cannon_arg)
     extern void mat3_from_euler_vu0(void *, void *);
     extern void moby_update_bounds(u8 *);
     extern f32 vec_distance(void *, void *);
-    extern NitroBlastUpdateMobyDamageRecord *moby_damage_record(struct Moby *);
+    extern struct DamageRecord *moby_damage_record(struct Moby *);
     extern s32 challenge_kill_bolts(void);
     extern s32 moby_bolt_pct(void *, u16, s16);
     extern s32 challenge_mode_active(void);
@@ -1856,12 +1852,12 @@ void suck_cannon_reel_in(struct Moby *cannon_arg)
             moby_update_bounds(((u8 *)suck_held_mobys[i]));
             if (((u8 *)suck_held_mobys[i]) && (vec_distance(((u8 *)suck_held_mobys[i]) + 0x10, (&vars->muzzle)) < 0.1f ||
                 ((struct Hero *)hero_00363690())->state == 0x35 || ((struct Hero *)hero_00363690())->state == 0x36)) {
-                u8 *record;
+                struct DamageRecord *record;
                 ((struct Moby *)suck_held_mobys[i])->mode_flags &= 0xFFFD;
-                record = (u8 *)moby_damage_record((struct Moby *)((u8 *)suck_held_mobys[i]));
+                record = moby_damage_record((struct Moby *)((u8 *)suck_held_mobys[i]));
                 if (record) {
-                    record[0x2E] = 1;
-                    record[0x30] = 1;
+                    record->unk_2E = 1;
+                    record->unk_30 = 1;
                     if ((u32)challenge_current_index.val < 41) {
                         if (challenge_current_index.val != 9) item_xp.total += challenge_kill_bolts();
                     } else if (challenge_current_index.val != 9) {

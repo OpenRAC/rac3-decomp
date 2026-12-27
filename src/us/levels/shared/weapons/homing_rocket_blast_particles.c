@@ -6,6 +6,7 @@
 #include "structs/vector.h"
 #include "structs/globals_camera.h"
 #include "structs/weapons_types.h"
+#include "structs/particle.h"
 
 /*
  * NTSC-U version of `homing_rocket_blast_particles`: 60 Hz values (1/60 step, gravity 0.00584 *
@@ -38,7 +39,7 @@ extern f32 angle_add_us(f32, f32);
 extern f32 fast_cos_us(f32);
 extern f32 fast_sin_us(f32);
 extern s32 rand_int_us(s32, s32);
-extern u8 *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 
 
 /* Spawns the three bursts of explosion sprites around the rocket, thrown in a fan toward the
@@ -56,7 +57,7 @@ void homing_rocket_blast_particles_us(void *o, void *unused) {
     s32 i;
     s32 j;
     s32 life;
-    u8 *q;
+    struct Particle *q;
 
     p = &camera_transform_rilgar_us[current_view_index_us];
     ang = fast_atan2_us(p->pos - self->unk_10, p->y - self->unk_14);
@@ -83,7 +84,7 @@ void homing_rocket_blast_particles_us(void *o, void *unused) {
         q = particle_spawn_sprite_us(&pos, &vel, life, D_L12_001DF028_003D4058, n, 0x30, 0x30,
                               s * 210000.0f, 7350.0f, 0.004055556f, 0);
         if (q != 0) {
-            q[2] = (g->unk_D4)[0];
+            q->texture = (g->unk_D4)[0];
         }
     }
     for (j = 0; j < homing_rocket_blast_second_count_us; j++) {

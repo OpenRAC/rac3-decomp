@@ -156,12 +156,12 @@ s32 camera_blend_orbit(struct CameraBlendCam *cam, struct CameraBlendOrbitRecord
     sign = vec3_dot(&full, &cam->unk_20) >= 0.0f ? 1.0f : -1.0f;
     angle *= sign;
     vec_rotate_axis(&turnedA, &turnedA, &turnedB, angle * step_fraction);
-    vec_set_length((s32)((u8 *)camera + 0x380), (s32)&turnedA, 1.0f);
-    vec3_cross((u8 *)camera + 0x390, (u8 *)camera + 0x380, hero_info->unk_80);
-    vec_set_length((s32)((u8 *)camera + 0x390), (s32)((u8 *)camera + 0x390), -1.0f);
-    vec3_cross((u8 *)camera + 0x3A0, (u8 *)camera + 0x390, (u8 *)camera + 0x380);
-    matrix_rotation_to_quaternion((u8 *)blend + 0x60, (u8 *)camera + 0x380);
-    matrix_rotation_to_quaternion(blend->quat, (u8 *)camera + 0x380);
+    vec_set_length((s32)(&camera->unk_380), (s32)&turnedA, 1.0f);
+    vec3_cross(&camera->unk_390, &camera->unk_380, hero_info->unk_80);
+    vec_set_length((s32)(&camera->unk_390), (s32)(&camera->unk_390), -1.0f);
+    vec3_cross(&camera->unk_3A0, &camera->unk_390, &camera->unk_380);
+    matrix_rotation_to_quaternion(&blend->unk_60, &camera->unk_380);
+    matrix_rotation_to_quaternion(blend->quat, &camera->unk_380);
     timer_tick(&blend->timer);
     return 0;
 }
@@ -233,12 +233,12 @@ void camera_shake_apply(s32 player, CameraShake *shake, s32 mode) {
         switch (mode) {
         case 0:
             shake->value = shake->strength * fast_cos(angle_wrap_front((f32)shake->timer * 2.0f)) * ratio * ratio;
-            vec_set_length((s32)&offset, (s32)((u8 *)camera + 0x3A0), shake->value);
+            vec_set_length((s32)&offset, (s32)(&camera->unk_3A0), shake->value);
             vec_add_ab(camera, camera, &offset);
             break;
         case 1:
             shake->value = shake->strength * fast_cos(angle_wrap_front((f32)shake->timer * 2.0f)) * ratio * ratio;
-            vec_set_length((s32)&offset, (s32)((u8 *)camera + 0x380), shake->value);
+            vec_set_length((s32)&offset, (s32)(&camera->unk_380), shake->value);
             vec_add_ab(camera, camera, &offset);
             break;
         case 2:
@@ -248,9 +248,9 @@ void camera_shake_apply(s32 player, CameraShake *shake, s32 mode) {
             angle = camera_shake_roll_frequency_degrees * 0.01745329238474369f;
             if (fade > 1.0f) fade = 1.0f;
             shake->value = shake->strength * fast_sin(angle_wrap_front(elapsed * angle - angle * 8.0f)) * cube * fade;
-            quaternion_from_axis_sine(&offset, (u8 *)camera + 0x380, shake->value);
+            quaternion_from_axis_sine(&offset, &camera->unk_380, shake->value);
             front_mat3_from_quat_00384640(&offset, matrix);
-            matrix_multiply((u8 *)camera + 0x380, matrix, (u8 *)camera + 0x380);
+            matrix_multiply(&camera->unk_380, matrix, &camera->unk_380);
             break;
         }
     } else {

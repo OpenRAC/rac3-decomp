@@ -2,6 +2,7 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "structs/multiplayer_menu_records.h"
+#include "structs/mp_widgets.h"
 
 /* declared by functions of L39_00695328.c, which this file was cut from */
 extern s32 *mp_lobby_context;
@@ -9,26 +10,6 @@ extern s32 text_get(s32);
 extern void mp_menu_footer_centre_set(void *, s32, u32, f32, f32);
 
 /* localdecomp:start func_L39_006957C0 */
-typedef struct MpClanJoinEnterWidgetVtbl {
-    u8 pad0[0x1C];
-    void (*fn1C)(void *, s32, s32);
-    u8 pad20[0x40 - 0x20];
-    void (*fn40)(void *, s32);
-    u8 pad44[0x4C - 0x44];
-    void (*fn4C)(void *, s32, s32);
-    u8 pad50[0x6C - 0x50];
-    void (*fn6C)(void *, s32, s32 *);
-    u8 pad70[0x84 - 0x70];
-    void (*fn84)(void *, s32);
-    u8 pad88[0x90 - 0x88];
-    void (*fn90)(void *, f32);
-    u8 pad94[0xB8 - 0x94];
-    void (*fnB8)(void *, s32);
-} MpClanJoinEnterWidgetVtbl;
-typedef struct MpClanJoinEnterWidget {
-    u8 pad0[0x60];
-    MpClanJoinEnterWidgetVtbl *vt;
-} MpClanJoinEnterWidget;
 extern void mp_menu_slot_push(s32);
 extern void mp_menu_frame_reset(s32);
 extern void mp_menu_set_title(void *, s32);
@@ -45,8 +26,8 @@ s32 mp_clan_join_screen_enter(struct MpMenu *menu)
 {
     s32 note_rows[1];
     s32 result;
-    MpClanJoinEnterWidget *widget;
-    MpClanJoinEnterWidgetVtbl *methods;
+    struct MpWidget *widget;
+    struct MpWidgetMethods *methods;
 
     mp_menu_slot_push(0x290000);
     mp_menu_frame_reset(0);
@@ -62,25 +43,25 @@ s32 mp_clan_join_screen_enter(struct MpMenu *menu)
     mp_menu_enter(menu);
     note_rows[0] = text_get(0x100F);
     widget = menu->widget_118;
-    widget->vt->fn6C(widget, 1, note_rows);
+    widget->vtable->set_entries(widget, 1, note_rows);
     widget = menu->widget_118;
-    widget->vt->fn1C(widget, 2, 0);
+    widget->vtable->on_state_change(widget, 2, 0);
     widget = menu->widget_118;
-    widget->vt->fn40(widget, 1);
+    widget->vtable->set_font_mode(widget, 1);
     widget = menu->widget_118;
-    widget->vt->fn90(widget, 0.053399995f);
+    widget->vtable->set_row_pitch(widget, 0.053399995f);
     widget = menu->widget_118;
-    widget->vt->fn84(widget, 1);
+    widget->vtable->set_always_active(widget, 1);
     widget = menu->list;
-    widget->vt->fn1C(widget, 1, 0);
+    widget->vtable->on_state_change(widget, 1, 0);
     widget = menu->list;
-    widget->vt->fn4C(widget, 0x40, 1);
+    widget->vtable->set_flags(widget, 0x40, 1);
     widget = menu->widget_11C;
-    widget->vt->fn1C(widget, 1, 0);
-    methods = ((struct MpClanJoinEnterWidget *)menu->widget_11C)->vt;
-    methods->fnB8(menu->widget_11C, text_get(0x1662));
+    widget->vtable->on_state_change(widget, 1, 0);
+    methods = ((struct MpWidget *)menu->widget_11C)->vtable;
+    methods->set_text(menu->widget_11C, text_get(0x1662));
     widget = menu->widget_11C;
-    widget->vt->fn40(widget, 1);
+    widget->vtable->set_font_mode(widget, 1);
     menu->unk_2B4 = 0;
     result = mp_clan_refresh((void *)mp_lobby_context[0x38 / 4], 0);
     menu->unk_2AC = 1;

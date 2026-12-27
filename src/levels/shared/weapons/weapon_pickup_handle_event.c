@@ -72,15 +72,6 @@ typedef struct WeaponPickupVarsLocal {
 } WeaponPickupVars;
 
 
-typedef struct WeaponPickupMoby {
-    u8 pad0[0x10];
-    Vec4f position;
-    u8 pad20[0x68 - 0x20];
-    WeaponPickupVars *pvars;
-    u8 pad6C[0xC0 - 0x6C];
-    u8 matrix[0x30];
-    u8 angles[0x10];
-} WeaponPickupMoby;
 
 typedef struct WeaponPickupEvent {
     u32 unk_00;
@@ -192,21 +183,21 @@ static __inline__ void set_00560868(Vec4f *dst, Vec3f *src) {
    orientation and weapon masks. Other events give the named player the weapons and upgrades in
    the masks and refill ammo for weapons already held (kind 0), replace the masks (kind 1), or
    remove it (kind 2). */
-void weapon_pickup_handle_event(WeaponPickupMoby *moby, WeaponPickupEvent *event) {
-    WeaponPickupVars *pvars = moby->pvars;
+void weapon_pickup_handle_event(struct Moby *moby, WeaponPickupEvent *event) {
+    WeaponPickupVars *pvars = moby->pvar;
     u8 ok;
     if ((ok = event != 0 && event->unk_08 == *guber_type7_channel)) {
         if ((event->unk_00 & 0xF) == 0) {
             Vec3f v;
             Vec3f w;
             Vec4f t;
-            u8 *e = moby->matrix;
+            u8 *e = &moby->matrix[0];
             guber_event_read(event, &v, 12);
             guber_event_read(event, &w, 12);
             set_00560868(&moby->position, &v);
             set_00560868(&t, &w);
             weapon_pickup_basis_from_dir(e, &t);
-            matrix_to_angles(e, moby->angles);
+            matrix_to_angles(e, &moby->rotation);
             guber_event_read(event, &pvars->unk_08, 2);
             guber_event_read(event, &pvars->unk_0A, 2);
         }

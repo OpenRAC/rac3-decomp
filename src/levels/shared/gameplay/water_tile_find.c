@@ -27,6 +27,8 @@
 #include "structs/gameplay_types.h"
 #include "structs/weapons_types.h"
 #include "structs/stream.h"
+#include "structs/particle.h"
+#include "structs/enemy.h"
 
 typedef struct {
     u8 pad[80];
@@ -415,7 +417,7 @@ void lob_velocity(vu0_v4 *velocity, vu0_v4 *pos, struct Moby *moby, struct LobVe
     extern f32 vec_length(vu0_v4 *);
     extern f32 quad_ease_out(f32);
     extern void vec_rotate_by_matrix(vu0_v4 *, vu0_v4 *, vu0_v4 *);
-    extern f32 *moby_damage_record(struct Moby *);
+    extern struct DamageRecord *moby_damage_record(struct Moby *);
     vu0_v4 horizontal, vertical_part, down, target_pos, to_target, vertical_velocity;
     vu0_v4 start_height, target_height, gravity_drop, height_error;
     vu0_v4 basis[4];
@@ -651,7 +653,7 @@ void gravity_up(void *position, void *out) {
             __asm__("vsub.xyz %0, %1, %2" : "=j"(qr) : "j"(qa), "j"(qb));
             __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)out) : "j"(qr));
         }
-        ((f32 *)out)[2] = 0.0f;
+        ((vu0_v4 *) out)->z = 0.0f;
         vec_set_length(out, out, 1.0f);
     } else if (level_custom_gravity_004C7D98 != 0) {
         sign = 1.0f;
@@ -1372,7 +1374,7 @@ void open_rifts_repel_merge(void) {
     extern f32 vec_distance_squared(void *, void *);
     extern void vec_set_length(vu0_v4 *, vu0_v4 *, f32);
     extern void vec_scale(vu0_v4 *, vu0_v4 *, f32);
-    extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     vu0_v4 delta;
     s32 i, j, k;
     struct OpenRiftsRepelRecord *pvars;
@@ -1972,14 +1974,14 @@ void upgrade_screen_darken(void)
 extern f32 upgrade_particle_scale;
 __asm__(".extern D_L01_001DB028, 4");
 extern u8 *sparkle_textures[];
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 /* Spawns the upgrade sequence's charging particles along a line in front of the camera, drawing
    closer to it as the timer runs out. */
 void upgrade_charge_particles(void *model) {
     extern void vec_scale(vu0_v4 *, vu0_v4 *, f32);
     extern void vec3_lerp(vu0_v4 *, vu0_v4 *, vu0_v4 *, f32);
     vu0_v4 temp, far, near, pos;
-    u8 *particle;
+    struct Particle *particle;
     s32 phase = weapon_upgrade_state.flag34;
     f32 scale;
     vec_scale(&temp, &camera_position[2], 9.0f);
@@ -1991,28 +1993,28 @@ void upgrade_charge_particles(void *model) {
     particle = particle_spawn_flame(&pos, zero_vector, 3, 0x804020, phase, 127, 127, scale, scale, 0.0f, 0);
     if (particle != 0) {
         u8 type;
-        particle[0] = 255;
+        particle->type = 255;
         type = *sparkle_textures[0];
-        particle[9] = 64;
-        particle[2] = type;
+        particle->draw_range = 64;
+        particle->texture = type;
     }
     phase = (phase + 128) % 255;
     particle = particle_spawn_flame(&pos, zero_vector, 3, 0x804020, phase, 127, 127, scale, scale, 0.0f, 0);
     if (particle != 0) {
         u8 type;
-        particle[0] = 255;
+        particle->type = 255;
         type = *sparkle_textures[0];
-        particle[9] = 64;
-        particle[2] = type;
+        particle->draw_range = 64;
+        particle->texture = type;
     }
     scale *= 0.5f;
     particle = particle_spawn_flame(&pos, zero_vector, 3, 0xBFBFBF, phase, 127, 127, scale, scale, 0.0f, 0);
     if (particle != 0) {
         u8 type;
-        particle[0] = 255;
+        particle->type = 255;
         type = *sparkle_textures[0];
-        particle[9] = 64;
-        particle[2] = type;
+        particle->draw_range = 64;
+        particle->texture = type;
     }
     weapon_upgrade_state.flag34++;
 }
@@ -2392,18 +2394,18 @@ LINKER_REMNANT("asm/levels", func_L01_004CB120);
    Returns 0 without a moby. */
 s32 target_mark_draw(vu0_v4 *out, struct Moby *moby, s32 joint) {
     extern void moby_point_position(void *, s32, void *);
-    extern u8 *moby_damage_record(struct Moby *moby);
+    extern struct DamageRecord *moby_damage_record(struct Moby *moby);
     extern void vec_scale(vu0_v4 *, vu0_v4 *, f32);
-    struct Moby *damage_record;
+    struct DamageRecord *damage_record;
     if (moby != 0) {
         if (joint != 0) {
             moby_point_position(moby, joint, out);
             return 1;
         }
         *(vu0_q *)out = *(vu0_q *)&moby->position;
-        damage_record = (struct Moby *)moby_damage_record(moby);
+        damage_record = moby_damage_record(moby);
         if (damage_record != 0) {
-            vec_scale(out, &moby->matrix[2], damage_record->position.x);
+            vec_scale(out, &moby->matrix[2], damage_record->aim_height);
             vec_add_ab(out, out, &moby->position);
             if (moby->oclass == 0x1AB8) {
                 moby_point_position(moby, 4, out);

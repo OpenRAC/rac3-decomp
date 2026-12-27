@@ -40,13 +40,13 @@ void front_scene_load(void) {
     s32 *actor;
     s32 i, k, class_id, b, x;
     s32 anim_data;
-    SceneActorMobyMp *moby;
+    struct Moby *moby;
     flush_cache_syscall(0);
     wad_decompress((u8 *)cutscene_playback_0039A818.chunk_packed, (u32)cutscene_playback_0039A818.chunk_data);
     flush_cache_syscall(0);
     scene = cutscene_playback_0039A818.chunk_data;
     cutscene_playback_0039A818.chunk_frame = 0;
-    actor_offsets = (s32 *)((u8 *)scene + 0x14);
+    actor_offsets = (s32 *)(scene->unk_14);
     cutscene_playback_0039A818.length = scene->unk_00;
     x = scene->unk_04;
     cutscene_playback_0039A818.voice_frame = scene->unk_08;
@@ -70,26 +70,26 @@ void front_scene_load(void) {
             } else {
                 moby = moby_spawn(class_id, 0);
             }
-            moby->unk_32 = 0x1FF;
-            moby->unk_62 = 0xFF;
-            moby->unk_34 |= 6;
-            moby->unk_98 = 0;
-            moby->unk_B4 = 0;
+            moby->draw_dist = 0x1FF;
+            moby->lod_dist = 0xFF;
+            moby->mode_flags |= 6;
+            moby->collision = 0;
+            moby->bolts = 0;
             if (hero.body_moby == 0) {
                 moby->light = 0x0038383800000000L;
             } else {
                 moby->light = hero.body_moby->light;
             }
-            if (moby->unk_24->unk_06 != 0) moby->unk_63 = 0x18;
-            b = moby->unk_24->unk_0C;
-            moby->unk_24->unk_0C = b + 1;
-            moby->unk_42 = b;
-            moby->unk_43 = b;
+            if (moby->pclass->metal_count != 0) moby->metal_dist = 0x18;
+            b = moby->pclass->seq_count;
+            moby->pclass->seq_count = b + 1;
+            moby->prev_seq = b;
+            moby->cur_seq = b;
             cutscene_playback_0039A818.actors[i] = moby;
-            if (moby->unk_AA == 0xD54) cutscene_playback_0039A818.ship = (s32)moby;
+            if (moby->oclass == 0xD54) cutscene_playback_0039A818.ship = (s32)moby;
         }
-        moby->unk_68 = anim_data;
-        moby->unk_24->unk_48[moby->unk_42] = (s32)actor;
+        moby->pvar = anim_data;
+        moby->pclass->sequences[moby->prev_seq] = (s32)actor;
         for (k = 0; k < ((u8 *)actor)[0x10]; k++) {
             s32 *q = (s32 *)((u8 *)actor + 0x1C);
             q[k] = (s32)actor + q[k];

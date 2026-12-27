@@ -8,6 +8,7 @@
 #include "structs/gameplay_types.h"
 #include "structs/cuboid.h"
 #include "pvars/soldier_bot.h"
+#include "structs/enemy.h"
 
 typedef struct {
     /* 0x00 */ u8 unk_00[0x30];
@@ -64,7 +65,7 @@ extern void walker_set_path(struct Moby *, struct Hero *, s32, s32);
 extern void moby_anim_blend_us(struct Moby *, s32, s32, s32);
 extern s32 map_path_start_by_index(struct Moby *, s32);
 extern s32 walker_follow_path_by_index(struct Moby *, s32);
-extern u8 *moby_damage_record_us(struct Moby *);
+extern struct DamageRecord *moby_damage_record_us(struct Moby *);
 extern s32 timer_tick_us(u8 *);
 extern s32 moby_group_count(s32, s32, s32);
 extern s32 walker_jump_step_us(struct Moby *, f32, f32, f32);
@@ -346,7 +347,7 @@ void soldier_bot_l20_update_us(struct Moby *m) {
             } else if (pv->flying != 0) {
                 moby_anim_blend_us(m, 0x13, 0, 0);
                 moby_anim_blend_us(pv->torso, 2, 0, 0);
-                pv->walk_flags |= 0x404;
+                pv->walker.flags |= 0x404;
             } else if (m->behavior == 1) {
                 soldier_bot_anim_blend(m, 0, 0, 10);
             } else {
@@ -388,8 +389,8 @@ void soldier_bot_l20_update_us(struct Moby *m) {
     case 3:
         if (D_L20_001DFD40_003F9418 >= 3) {
             struct Moby *t = &D_L20_001E029C_003F9418[pv->wait_moby];
-            f32 *hp = (f32 *)moby_damage_record_us(t);
-            if ((t == 0) || (t->state == 0xFE) || (t->state == 0xFD) || ((hp != 0) && (*hp <= 0.0f))) {
+            struct DamageRecord *hp = moby_damage_record_us(t);
+            if ((t == 0) || (t->state == 0xFE) || (t->state == 0xFD) || ((hp != 0) && (hp->health <= 0.0f))) {
                 *(vu0_q *)&pv->goal = *(vu0_q *)&((struct Moby *)&D_L20_001E029C_d[pv->wait_moby])->position;
                 if (timer_tick_us(&pv->appear_timer) != 0) {
                     pv->waiting = 0;
@@ -495,8 +496,8 @@ void soldier_bot_l20_update_us(struct Moby *m) {
         }
         if (pv->target_seen == 1) {
             moby_set_state(m, 0xA, 2);
-        } else if (vec_distance_xy_us(&m->position, &pv->start_point) <= pv->arrive_distance) {
-            if (pv->turn_limit < fabs_asm(angle_between_us(m->rotation.z, pv->start_yaw))) {
+        } else if (vec_distance_xy_us(&m->position, &pv->start_point) <= pv->walker.stop_distance) {
+            if (pv->walker.turn_limit < fabs_asm(angle_between_us(m->rotation.z, pv->start_yaw))) {
                 walker_turn_towards(m, pv->start_yaw);
             } else {
                 walker_set_params(m, soldier_bot_l20_combat_accel_us * 0.00027777778450399637f, soldier_bot_l20_combat_speed_us * 0.01666666753590107f,
@@ -1098,7 +1099,7 @@ void soldier_bot_l20_update_us(struct Moby *m) {
         if (moby_state_entered(m) != 0) {
             moby_anim_blend_us(m, 0x12, 0, 10);
             moby_anim_blend_us(*(struct Moby * *)&pv->torso, 2, 0, 10);
-            pv->walk_flags |= 0x404;
+            pv->walker.flags |= 0x404;
         }
         soldier_bot_l20_walker_move(m);
         if (m->anim_flags & 2) {
@@ -1109,12 +1110,12 @@ void soldier_bot_l20_update_us(struct Moby *m) {
     case 18:
         if (moby_state_entered(m) != 0) {
             moby_anim_blend_us(*(struct Moby * *)&pv->torso, 2, 0, 10);
-            pv->walk_flags &= ~4;
-            pv->walk_flags &= ~0x400;
+            pv->walker.flags &= ~4;
+            pv->walker.flags &= ~0x400;
         }
         soldier_bot_l20_walker_move(m);
         if ((m->prev_seq != 0x14) && (m->cur_seq != 0x14)) {
-            if (m->position.z - pv->unk_100 < soldier_bot_l20_land_anim_height_us) {
+            if (m->position.z - pv->walker.ground_z < soldier_bot_l20_land_anim_height_us) {
                 moby_anim_blend_us(m, 0x14, 0, 10);
             }
         } else if (m->anim_flags & 2) {

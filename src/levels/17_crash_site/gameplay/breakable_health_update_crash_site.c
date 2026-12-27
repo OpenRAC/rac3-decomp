@@ -7,17 +7,11 @@
 #include "vu0.h"
 
 /* localdecomp:start func_L17_003B4B88 */
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x20];
-    /* 0x20 */ s32 attacker;
-    /* 0x24 */ u8 unk_24[8];
-    /* 0x2C */ f32 damage;
-} CrashSiteBreakableHit;
 extern s32 hero_moby[];
 extern void moby_class_bangles(struct Moby *, u16 *, s32 *);
 extern void moby_set_state(struct Moby *, s32, s32);
 extern s32 timer_tick(void *);
-extern CrashSiteBreakableHit *damage_queue_get(struct Moby *, s32, s32);
+extern struct MobyHit *damage_queue_get(struct Moby *, s32, s32);
 extern s32 moby_bangles_break_by_health(struct Moby *, void *, void *);
 extern void vec_set_length(void *, void *, f32);
 extern void crate_debris_spawn(void *, s32, void *, s32, s32, s32, s32, s32, s32, s32,
@@ -29,7 +23,7 @@ extern void moby_remove(struct Moby *);
    at zero throws its pieces and is deleted. */
 void breakable_health_update_crash_site(struct Moby *moby) {
     struct BreakableHealthUpdateCrashSiteVars *pvars = moby->pvar;
-    CrashSiteBreakableHit *hit;
+    struct MobyHit *hit;
     f32 damage;
     u8 *bangle_state;
     u8 *health;

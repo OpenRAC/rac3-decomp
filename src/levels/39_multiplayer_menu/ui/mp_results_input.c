@@ -8,28 +8,15 @@
 #include "structs/globals_ui.h"
 #include "structs/ui_types.h"
 #include "structs/mp_match.h"
-
-
+#include "structs/mp_widgets.h"
 
 
 /* localdecomp:start func_L39_006A74F8 */
-typedef struct ResultsWidgetMethods {
-    u8 pad0[0x44];
-    void (*setTextOffset)(void *, s32, f32, f32);
-} ResultsWidgetMethods;
-
-typedef struct ResultsWidget {
-    u8 pad0[0x60];
-    ResultsWidgetMethods *methods;
-} ResultsWidget;
-
-
-
 
 
 typedef struct ResultsPromptData {
     u8 pad0[0x114];
-    ResultsWidget *prompt;
+    struct MpWidget *prompt;
     u8 pad1[0x470 - 0x118];
     s32 inviter;
     u8 canOfferRematch;
@@ -89,7 +76,7 @@ s32 mp_results_input(ResultsPromptData *screen, s32 event) {
     s32 joinCity;
 
     mp_results_rematch_prompt(screen, 0);
-    screen->prompt->methods->setTextOffset(screen->prompt, 1, mp_results_prompt_text_offset[0], 0.0f);
+    screen->prompt->vtable->set_shrink_to_fit(screen->prompt, 1, mp_results_prompt_text_offset[0], 0.0f);
     if (mp_menu_input(screen, event) != 1) {
         /* Give the invitation time to reach the other consoles before leaving. */
         if (screen->rematchDelay) {

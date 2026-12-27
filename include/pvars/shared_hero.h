@@ -58,18 +58,6 @@ struct HeroThrowItemVars {
     /* 0x76 */ s16 unk_76;
 };
 
-/* Used by hero_update_state. */
-struct HeroStateVars {
-    /* 0x00 */ u8 unk_00[0x34];
-    /* 0x34 */ s32 unk_34;
-};
-
-/* Used by hero_update_state_vidcomic. */
-struct HeroUpdateStateVidcomicVars {
-    /* 0x00 */ u8 unk_00[0x34];
-    /* 0x34 */ s32 unk_34;
-};
-
 /* Used by hook_gadget_hook_spawn. */
 struct HookGadgetHookVars {
     /* 0x00 */ void *owner;
@@ -152,6 +140,22 @@ struct WrenchThrowVars {
     /* 0x64 */ s32 unk_64;
     /* 0x68 */ u8 unk_68[0xe];
     /* 0x76 */ s16 unk_76;
+};
+
+/* Used by wrench_update and wrench_update_mp. */
+struct WrenchVars {
+    /* 0x00 */ u8 pad_00[0x40];
+    /* 0x40 */ vu0_v4 throw_direction;
+    /* 0x50 */ u8 pad_50[0x10];
+    /* 0x60 */ f32 throw_speed;
+    /* 0x64 */ f32 throw_pull;
+    /* 0x68 */ u8 pad_68[0x4];
+    /* 0x6C */ s32 timer;
+    /* 0x70 */ f32 trail_age;
+    /* 0x74 */ s16 swing;
+    /* 0x76 */ s16 throw_hit;
+    /* 0x78 */ u8 pad_78[0x4];
+    /* 0x7C */ s16 swing_done;
 };
 
 #endif

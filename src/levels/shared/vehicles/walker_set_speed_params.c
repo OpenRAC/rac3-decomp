@@ -11,7 +11,7 @@ extern void vec_set_length(void *, void *, f32);
 /* Sets the walker's top speed and its acceleration and braking, and cuts the current velocity
    down to the new top speed. */
 void walker_set_speed_params(struct WalkerSetSpeedRecord *walker, f32 max_speed, f32 acceleration, f32 deceleration) {
-    u8 *velocity = (u8 *)walker + 0xA0;
+    u8 *velocity = walker->unk_A0;
     f32 speed_squared;
 
     walker->acceleration = acceleration;

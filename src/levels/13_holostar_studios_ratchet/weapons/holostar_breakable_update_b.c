@@ -5,12 +5,9 @@
 #include "names/levels/shared.h"
 #include "vu0.h"
 #include "structs/weapons_types.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L13_003C5BA0 */
-typedef struct {
-    char _p0[0x24];
-    f32 unk_24;
-} C_3C5BA0;
 
 extern s32 damage_queue_get(void *, s32, s32);
 extern s32 moby_play_sound(s32, s32, void *);
@@ -31,7 +28,7 @@ extern f32 holostar_breakable_b_explosion_size;
 /* Update of a breakable object: once hit it plays its first sound, throws pieces (mask 0xF),
    sprays particles and sets off an explosion at a point in its own frame, drops the level's
    bolts and deletes itself. */
-void holostar_breakable_update_b(HolostarBreakableUpdateBView *moby) {
+void holostar_breakable_update_b(struct Moby *moby) {
     vu0_v4 point;
     vu0_v4 velocity;
     f32 inverse_scale;
@@ -41,7 +38,7 @@ void holostar_breakable_update_b(HolostarBreakableUpdateBView *moby) {
     }
     moby_play_sound(0, 0, moby);
     crate_debris_spawn(moby, 0xF, zero_vector, 0xFF, 0xB4, 0, 0, 0x23, 0, 3, 3.0f, 6.0f, 3.0f, 6.0f, -1.0f, -1.0f, 1.0f, 1.0f);
-    inverse_scale = 1.0f / moby->unk_24->unk_24;
+    inverse_scale = 1.0f / moby->pclass->scale;
     *(vu0_q *)&point = 0;
     point.x = -2.2f;
     point.y = -0.64f;
@@ -51,8 +48,8 @@ void holostar_breakable_update_b(HolostarBreakableUpdateBView *moby) {
     velocity.z = -0.14000002f;
     moby_particle_spray(moby, &point, 0.1f, &velocity, 0x14, 0, 0, 0.18f, holostar_breakable_b_spray_size * inverse_scale * moby->scale, 20.0f, 1.0f);
     vec_scale(&point, &point, moby->scale);
-    vec_rotate_by_matrix(&point, &point, &moby->unk_C0);
-    vec_add_ab(&point, &point, &moby->unk_10);
+    vec_rotate_by_matrix(&point, &point, &moby->matrix[0]);
+    vec_add_ab(&point, &point, &moby->position);
     explosion_spawn((u8 *)&point, 0, 0, 0, 0, 2, 5, 0, holostar_breakable_b_explosion_size * inverse_scale * moby->scale, 0.0f, 0.0f, 0.0f,
                       0, 1, 0, 0, 0, 0, 0x1000000, 0, 0xFFA939, 0xFFD092, 0, 0, 0, 0, 0x7FFFA939, 0x28FFD092, 0, 0);
     bolts_drop_level(moby, 1, 0.0f);

@@ -23,7 +23,7 @@ void fill_save_slot_info(struct SaveRecord *src, int slot, int entry)
     src = (struct SaveRecord *)(src->unk_0C);
     mp_memcard_block[slot].entries[entry].second = *(int *)src;
     mp_memcard_block[slot].entries[entry].third = src->unk_32;
-    src = (struct SaveRecord *)((u8 *)src + 0x88);
+    src = (struct SaveRecord *)(src->unk_88);
     mp_memcard_block[slot].entries[entry].fourth = *(int *)src;
     memcpy(mp_memcard_block[slot].entries[entry].stamp, &src->unk_08[4], 8);
 }

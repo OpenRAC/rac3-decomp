@@ -23,28 +23,13 @@ typedef struct {
 } MpBuddiesRefreshPlayer;
 
 
-
 __asm__(".extern D_L39_0024D760, 16");
 extern struct MpLobbyContext *mp_lobby_context;
 
-typedef struct MpBuddiesRefreshWidget MpBuddiesRefreshWidget;
-typedef struct {
-    u8 pad0[0x20];
-    void (*show)(MpBuddiesRefreshWidget *, s32, void *);
-    u8 pad24[0x6C - 0x24];
-    void (*set)(MpBuddiesRefreshWidget *, s32, void *);
-    u8 pad70[0x88 - 0x70];
-    void (*select)(MpBuddiesRefreshWidget *, s32);
-    s32 (*selected)(MpBuddiesRefreshWidget *);
-} MpBuddiesRefreshWidgetVtable;
-struct MpBuddiesRefreshWidget {
-    u8 pad[0x60];
-    MpBuddiesRefreshWidgetVtable *vt;
-};
 
 typedef struct {
     u8 pad0[0x110];
-    MpBuddiesRefreshWidget *list_widget;
+    struct MpWidget *list_widget;
     u8 pad114[0x2A8 - 0x114];
     u8 list_dirty;
     u8 pad2A9[3];
@@ -84,7 +69,7 @@ void mp_buddies_refresh(MpBuddiesRefreshScreen *menu) {
         menu->count = 64;
     }
     selected_id = -1;
-    selected_row = menu->list_widget->vt->selected(menu->list_widget);
+    selected_row = menu->list_widget->vtable->get_cursor(menu->list_widget);
     if (selected_row != -1) {
         selected_id = menu->player_ids[selected_row];
     }
@@ -99,12 +84,12 @@ void mp_buddies_refresh(MpBuddiesRefreshScreen *menu) {
             new_row = i;
         }
     }
-    menu->list_widget->vt->set(menu->list_widget, menu->count, names);
-    menu->list_widget->vt->select(menu->list_widget, new_row);
+    menu->list_widget->vtable->set_entries(menu->list_widget, menu->count, names);
+    menu->list_widget->vtable->set_cursor(menu->list_widget, new_row);
     if (menu->count > 0) {
-        menu->list_widget->vt->show(menu->list_widget, 3, 0);
+        menu->list_widget->vtable->notify_state(menu->list_widget, 3, 0);
     } else {
-        menu->list_widget->vt->show(menu->list_widget, 2, 0);
+        menu->list_widget->vtable->notify_state(menu->list_widget, 2, 0);
     }
 }
 /* localdecomp:end func_L39_006915C8 */
@@ -124,7 +109,7 @@ void mp_buddies_panel_clear(struct MpMenu *menu) {
     do {
         widget = (struct MpWidget *)*widgets;
         remaining--;
-        clear = *(void (**)(u8 *))(*(u8 **)&widget->vtable + 0xB4);
+        clear = (void (*)(u8 *)) widget->vtable->clear_text;
         clear(widget);
         widgets++;
     } while (remaining >= 0);

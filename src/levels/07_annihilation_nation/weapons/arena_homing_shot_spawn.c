@@ -5,6 +5,7 @@
 #include "pvars/annihilation_nation.h"
 #include "structs/moby.h"
 #include "structs/vector.h"
+#include "structs/particle.h"
 
 
 /* localdecomp:start func_L07_003BF158 */
@@ -139,8 +140,8 @@ void arena_homing_shot_emit_effects(struct Moby *moby) {
     extern void vec_scale(void *, void *, f32);
     extern void vec_rotate_by_matrix(void *, void *, void *);
     extern void vec_jitter(void *, f32);
-    extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
-    extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     f32 yaw_rotation[4];
     f32 matrix[3][4];
     vu0_v4 tail, position, velocity, scratch;
@@ -163,7 +164,7 @@ void arena_homing_shot_emit_effects(struct Moby *moby) {
         s32 life;
         s32 rotation;
         f32 size;
-        u8 *particle;
+        struct Particle *particle;
 
         *(vu0_q *)&position = *(vu0_q *)&tail;
         vec_jitter(&position, 1.5f);
@@ -181,8 +182,8 @@ void arena_homing_shot_emit_effects(struct Moby *moby) {
         size = rand_range(126000.0078125f, 189000.0f);
         particle = particle_spawn_spinning_sprite(&position, &velocity, life, rotation, 0x7F5786AE, 0x2E475C, size, size * 1.5f, 0.0200000014f, 0);
         if (particle != 0) {
-            particle[2] = *base->unk_10;
-            particle[3] = 0x44;
+            particle->texture = *base->unk_10;
+            particle->blend = 0x44;
         }
     }
     if (rand_below(6) == 0) {
@@ -190,7 +191,7 @@ void arena_homing_shot_emit_effects(struct Moby *moby) {
         s32 color;
         s32 rotation;
         f32 size;
-        u8 *particle;
+        struct Particle *particle;
 
         *(vu0_q *)&position = *(vu0_q *)&tail;
         vec_jitter(&position, 0.15f);
@@ -212,7 +213,7 @@ void arena_homing_shot_emit_effects(struct Moby *moby) {
         size = rand_range(42000.0f, 63000.00390625f);
         particle = particle_spawn_sprite(&position, &velocity, life, color, rotation, 127, 127, size, size, 0.0100000007f, rand_below(3) + 10);
         if (particle != 0) {
-            particle[3] = 0x44;
+            particle->blend = 0x44;
         }
     }
 }

@@ -47,7 +47,7 @@ extern f32 spline_flyer_ease;
 __asm__(".extern D_L23_001DE0BC, 4");
 extern void vec_set_length(void *, void *, f32);
 extern f32 fast_atan2(f32, f32);
-extern s32 damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern f32 rand_range(f32, f32);
 extern void moby_set_state(struct Moby *, s32, s32);
 extern s32 moby_state_entered(struct Moby *);
@@ -835,10 +835,6 @@ typedef struct {
     /* 0x24 */ f32 unk_24;
 } FallingSceneryMobyClass;
 typedef struct {
-    /* 0x00 */ u8 pad0[0x2C];
-    /* 0x2C */ f32 damage;
-} FallingSceneryHit;
-typedef struct {
     s32 tie_group;
     s32 shrub_group;
     f32 ground_z;
@@ -899,7 +895,7 @@ extern s32 random_next(void);
 void hanging_prop_update(struct Moby *moby)
 {
     FallingSceneryPvars *pvars = moby->pvar;
-    FallingSceneryHit *hit;
+    struct MobyHit *hit;
     vu0_v4 a, b, c, d, e, g, f, m, k;
     s32 i, alpha, bangle, j, k5, i2b, i3b;
     s32 bangle_mask, bangle_count;

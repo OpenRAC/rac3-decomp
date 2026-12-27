@@ -228,6 +228,8 @@ struct DnasBindDriverImage {
     /* 0x31 */ u8 unk_31;
     /* 0x32 */ u8 unk_32;
     /* 0x33 */ u8 unk_33;
+    /* 0x34 */ u8 unk_34[0xC];
+    /* 0x40 */ u8 unk_40[0x10];
 };
 
 /* Used by dnas_block_info. */
@@ -308,6 +310,7 @@ struct ClassL39_005c5c20Record {
     /* 0x0A */ s16 unk_0A;
     /* 0x0C */ f32 unk_0C;
     /* 0x10 */ vu0_v4 unk_10;
+    /* 0x20 */ u8 unk_20[0x10];
 };
 
 /* Used by func_L39_006BE7E0. */
@@ -322,6 +325,8 @@ struct ClassL39_006be7e0Screen {
     /* 0x2B4 */ u8 unk_2B4;
     /* 0x2B5 */ u8 unk_2B5[0xb];
     /* 0x2C0 */ u8 unk_2C0;
+    /* 0x2C1 */ u8 unk_2C1[0x43];
+    /* 0x304 */ u8 unk_304[0x10];
 };
 
 /* Used by func_U_L39_006A5AA0, mp_results_layout and 2 more. */
@@ -579,6 +584,9 @@ struct MpCityScreen {
     /* 0x2FC */ u8 has_previous[0x4];
     /* 0x300 */ u8 has_next[0x18];
     /* 0x318 */ s32 unk_318;
+    /* 0x31C */ u8 unk_31C[0x8274];
+    /* 0x8590 */ u8 unk_8590[0x1D8];
+    /* 0x8768 */ u8 unk_8768[0x10];
 };
 
 /* Used by mp_city_choose_channel. */
@@ -655,6 +663,7 @@ struct MpCitySelectScreen {
     /* 0x3A0 */ s32 unk_3A0;
     /* 0x3A4 */ s32 unk_3A4;
     /* 0x3A8 */ s32 unk_3A8;
+    /* 0x3AC */ u8 unk_3AC[0x10];
 };
 
 /* Used by mp_clan_initialize. */
@@ -919,6 +928,9 @@ struct MpCreateScreen {
     /* 0x2EC */ s32 unk_2EC;
     /* 0x2F0 */ s32 unk_2F0;
     /* 0x2F4 */ s32 unk_2F4;
+    /* 0x2F8 */ u8 unk_2F8[0x8C];
+    /* 0x384 */ u8 unk_384[0x2A8];
+    /* 0x62C */ u8 unk_62C[0x10];
 };
 
 /* Used by mp_dnas_error_text. */
@@ -943,6 +955,12 @@ struct MpErrorDialogScreen2 {
     /* 0x2C0 */ s32 unk_2C0;
     /* 0x2C4 */ s32 unk_2C4;
     /* 0x2C8 */ s32 unk_2C8;
+    /* 0x2CC */ u8 unk_2CC[0xB8];
+    /* 0x384 */ u8 unk_384[0xD40];
+    /* 0x10C4 */ u8 unk_10C4[0x1D4];
+    /* 0x1298 */ u8 unk_1298[0x1D4];
+    /* 0x146C */ u8 unk_146C[0x7124];
+    /* 0x8590 */ vu0_v4 unk_8590;
 };
 
 /* Used by mp_error_dialog_init. */
@@ -961,6 +979,8 @@ struct MpErrorDialogScreen {
     /* 0x2C4 */ s32 unk_2C4;
     /* 0x2C8 */ s32 unk_2C8;
     /* 0x2CC */ u8 unk_2CC;
+    /* 0x2CD */ u8 unk_2CD[0x3];
+    /* 0x2D0 */ u8 unk_2D0[0x10];
 };
 
 /* Used by mp_find_game_init. */
@@ -978,6 +998,7 @@ struct MpFindGameScreen {
     /* 0x1298 */ u8 unk_1298[0x1d4];
     /* 0x146C */ u8 unk_146C[0x1d4];
     /* 0x1640 */ s32 unk_1640;
+    /* 0x1644 */ u8 unk_1644[0x10];
 };
 
 /* Used by mp_game_info_init. */
@@ -990,6 +1011,8 @@ struct MpGameInfoScreen {
     /* 0x2C0 */ s32 unk_2C0;
     /* 0x2C4 */ u8 unk_2C4[0x4c];
     /* 0x310 */ s32 unk_310;
+    /* 0x314 */ u8 unk_314[0x2C];
+    /* 0x340 */ u8 unk_340[0x10];
 };
 
 /* Used by mp_game_info_input, mp_game_join and mp_game_request_players. */
@@ -1119,6 +1142,8 @@ struct MpKeyboardScreen {
     /* 0x3B4 */ s32 unk_3B4;
     /* 0x3B8 */ s32 unk_3B8;
     /* 0x3BC */ u8 unk_3BC;
+    /* 0x3BD */ u8 unk_3BD[0x3];
+    /* 0x3C0 */ u8 unk_3C0[0x10];
 };
 
 /* Used by mp_keyboard_close. */
@@ -1269,6 +1294,8 @@ struct MpMainMenuScreen {
     /* 0x064 */ u8 unk_64[0x240];
     /* 0x2A4 */ void *unk_2A4;
     /* 0x2A8 */ u8 unk_2A8;
+    /* 0x2A9 */ u8 unk_2A9[0x7];
+    /* 0x2B0 */ u8 unk_2B0[0x10];
 };
 
 /* Used by mp_match_rules_load and mp_menu_run_ctf_options. */
@@ -1315,6 +1342,7 @@ struct MpMenuRecord {
     /* 0x290 */ s32 unk_290;
     /* 0x294 */ u8 unk_294[0x10];
     /* 0x2A4 */ void *unk_2A4;
+    /* 0x2A8 */ u8 unk_2A8[0x10];
 };
 
 /* Used by mp_menu_manager_init. */
@@ -1374,6 +1402,7 @@ struct MpTeamSkinScreen {
     /* 0x2BB */ u8 unk_2BB;
     /* 0x2BC */ f32 unk_2BC;
     /* 0x2C0 */ f32 unk_2C0;
+    /* 0x2C4 */ u8 unk_2C4[0x10];
 };
 
 /* Used by mp_menu_two_choice_popup and mp_two_choice_configure. */
@@ -1396,6 +1425,8 @@ struct MpMessageBoxRecord {
     /* 0x2B0 */ f32 unk_2B0;
     /* 0x2B4 */ u8 unk_2B4;
     /* 0x2B5 */ u8 unk_2B5;
+    /* 0x2B6 */ u8 unk_2B6[0x2];
+    /* 0x2B8 */ u8 unk_2B8[0x10];
 };
 
 /* Used by mp_news_receive_transfer, mp_news_receive_slot_79 and mp_news_receive_slot_73. */
@@ -1515,6 +1546,7 @@ struct MpProfilesScreenMenu {
     /* 0x2BB */ u8 unk_2BB;
     /* 0x2BC */ u8 unk_2BC[0x7c];
     /* 0x338 */ s32 unk_338;
+    /* 0x33C */ u8 unk_33C[0x10];
 };
 
 /* Used by mp_recent_input. */
@@ -1742,6 +1774,10 @@ struct MpStatsScreen {
     /* 0xD48 */ s32 rank;
     /* 0xD4C */ s32 unk_D4C;
     /* 0xD50 */ s32 unk_D50;
+    /* 0xD54 */ u8 unk_D54[0x948];
+    /* 0x169C */ u8 unk_169C[0x112C];
+    /* 0x27C8 */ u8 unk_27C8[0xD0];
+    /* 0x2898 */ u8 unk_2898[0x10];
 };
 
 /* Used by mp_stats_refresh_players. */
@@ -1749,6 +1785,7 @@ struct MpStatsRefreshRecord {
     /* 0x00 */ u8 unk_00[0x20];
     /* 0x20 */ s32 unk_20;
     /* 0x24 */ s32 account_id;
+    /* 0x28 */ u8 unk_28[0x10];
 };
 
 /* Used by mp_stats_set_heading. */
@@ -1793,6 +1830,8 @@ struct MpTitledListScreen {
     /* 0x6AC */ s32 unk_6AC;
     /* 0x6B0 */ s32 unk_6B0;
     /* 0x6B4 */ u8 unk_6B4;
+    /* 0x6B5 */ u8 unk_6B5[0x3];
+    /* 0x6B8 */ u8 unk_6B8[0x10];
 };
 
 /* Used by net_request_check_timeout. */
@@ -2010,6 +2049,8 @@ struct MpCityResetListsScreen {
     /* 0x0314 */ u8 unk_314;
     /* 0x0315 */ u8 unk_315[0x7eef];
     /* 0x8204 */ u8 unk_8204;
+    /* 0x8205 */ u8 unk_8205[0xB];
+    /* 0x8210 */ u8 unk_8210[0x10];
 };
 
 /* Used by mp_city_select_filter. */
@@ -2018,6 +2059,8 @@ struct MpCitySelectFilterCities {
     /* 0x08 */ s32 revision;
     /* 0x0C */ u8 unk_0C;
     /* 0x0D */ u8 unk_0D;
+    /* 0x0E */ u8 unk_0E[0x6];
+    /* 0x14 */ u8 unk_14[0x10];
 };
 
 /* Used by mp_city_select_set_mode and mp_menu_run_city_select. */
@@ -2041,6 +2084,7 @@ struct MpClanInvitesSendScreen {
     /* 0x2A8 */ u8 unk_2A8;
     /* 0x2A9 */ u8 unk_2A9[0x7];
     /* 0x2B0 */ s32 invite_count;
+    /* 0x2B4 */ u8 unk_2B4[0x10];
 };
 
 /* Used by mp_clan_join_screen_tick_refresh. */
@@ -2183,6 +2227,7 @@ struct MpNameFieldRec {
     /* 0x00 */ u8 unk_00[0x28];
     /* 0x28 */ s32 unk_28;
     /* 0x2C */ u8 unk_2C;
+    /* 0x2D */ u8 unk_2D[0x10];
 };
 
 /* Used by mp_news_receive_slot_74. */
@@ -2559,6 +2604,7 @@ struct MpStatsRefreshPlayersRecord {
     /* 0x00 */ u8 unk_00[0x20];
     /* 0x20 */ s32 unk_20;
     /* 0x24 */ s32 account_id;
+    /* 0x28 */ u8 unk_28[0x10];
 };
 
 /* Used by script_vm_reset. */

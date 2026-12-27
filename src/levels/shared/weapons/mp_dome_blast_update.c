@@ -77,9 +77,9 @@ void mp_dome_blast_update(struct Moby *moby)
             tmp = center;
             tmp.w = 2.0f;
             if (sphere_in_view_mp(&tmp, 0, 100.0f) != -1) {
-                (mp_game_cameras + ((u8 *)pvars->owner)[0x24C9])->unk_20 = 0.45f;
-                (mp_game_cameras + ((u8 *)pvars->owner)[0x24C9])->unk_28 = 0x21;
-                (mp_game_cameras + ((u8 *)pvars->owner)[0x24C9])->unk_2C = 0;
+                (mp_game_cameras + ((struct MpDomeBlastOwner *) pvars->owner)->unk_00[9417])->unk_20 = 0.45f;
+                (mp_game_cameras + ((struct MpDomeBlastOwner *) pvars->owner)->unk_00[9417])->unk_28 = 0x21;
+                (mp_game_cameras + ((struct MpDomeBlastOwner *) pvars->owner)->unk_00[9417])->unk_2C = 0;
             }
         }
     case 1:

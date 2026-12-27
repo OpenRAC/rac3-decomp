@@ -4,6 +4,7 @@
 #include "names/us/levels/shared.h"
 #include "vu0.h"
 #include "structs/globals_weapons.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L01_003CAD78 */
 
@@ -14,7 +15,7 @@ extern f32 rand_angle_us(void);
 extern f32 fast_cos_us(f32);
 extern f32 fast_sin_us(f32);
 extern s32 rand_below_us(s32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 
 /* Spawns a few flame particles with random sideways speeds where a point lies 0 to 12 units above
  * the ground; their alpha grows as the point gets closer to the ground, and the count is given by
@@ -29,7 +30,7 @@ void jet_ground_smoke_spawn_us(s32 a0, s32 a1, vu0_v4 *a2, s32 a3) {
     f32 r;
     f32 t;
     s32 n;
-    u8 *b;
+    struct Particle *b;
 
     s = *a2;
     p = *a2;
@@ -53,8 +54,8 @@ void jet_ground_smoke_spawn_us(s32 a0, s32 a1, vu0_v4 *a2, s32 a3) {
                 q.z = 0.0050000004f;
                 b = particle_spawn_flame(pp, qq, 0x3C, 0x303234, rand_below_us(3), n, 7, 0, 63000.004f, 105000.0f, 0.0f);
                 if (b != 0) {
-                    b[2] = *particle_type_textures_us.id;
-                    b[3] = 0x48;
+                    b->texture = *particle_type_textures_us.id;
+                    b->blend = 0x48;
                 }
                 a3--;
             } while (a3 != 0);

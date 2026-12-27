@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_22.h"
 #include "names/levels/frontbin.h"
@@ -52,7 +53,7 @@ extern s32 coll_line(void *, void *, s32, void *, void *);
 extern f32 vec_distance_squared(void *, void *);
 extern f32 shield_charger_points_get_alt(void);
 extern s32 moby_is_class_500_to_540(void *);
-extern LaserMobyDamageRecord *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern s32 class_sound_play(s32, s32, void *, s32);
 extern s32 laser_redirect_ready(void *, void *, s32);
 extern void refractor_power_beam(void *, f32);
@@ -74,7 +75,7 @@ void laser_l22_beam_trace(struct Moby *emitter, LaserL22BeamTraceLaserEmitterVar
     s32 cnt, redirect, clip_result, blocked, d4;
     s32 hit_flags;
     struct Moby *hp, *o2;
-    LaserMobyDamageRecord *r2;
+    struct DamageRecord *r2;
     struct LaserL22BeamTraceB68 *b68;
     u8 *u2;
     s32 i2, f2;
@@ -331,7 +332,7 @@ void laser_l22_beam_trace(struct Moby *emitter, LaserL22BeamTraceLaserEmitterVar
             if (r2 == 0) {
                 if (coll_hit_result.moby == beam_info->unk_08 && level_frame_count - beam_info->unk_0C < 50) continue;
             } else {
-                if (r2->unk_18 == emitter && r2->unk_1C < 0x31) continue;
+                if (r2->attacker == emitter && r2->unk_1C < 0x31) continue;
             }
         }
         beam_info->unk_08 = coll_hit_result.moby;

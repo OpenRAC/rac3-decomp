@@ -427,7 +427,7 @@ s32 image_widget_update(struct GuiSpriteElement *widget, s32 arg) {
     if ((widget->image) != 0) {
         loader = (widget->loader);
         if ((loader != 0) && ((loader_state = (loader->loader_state), ((loader_state ^ 1) == 0)) || ((loader_state ^ 8) == 0))) {
-            (*(s32 (**)(void *, s32))((u8 *)((loader->methods)) + 8))(loader, (widget->image) - 1);
+            (loader->methods->request)(loader, (widget->image) - 1);
         }
     }
     callback = ((*(s32 (**)(s32))&widget->on_update));

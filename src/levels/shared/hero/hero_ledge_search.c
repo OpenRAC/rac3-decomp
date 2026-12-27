@@ -6,6 +6,7 @@
 #include "structs/hero.h"
 #include "structs/globals_hero.h"
 #include "structs/hero_types.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L02_004BDFD8 */
 /* follows `hero_ledge_search_mp`, the multiplayer version of the same function */
@@ -65,7 +66,7 @@ extern s32 collision_hit_material(void);
 extern s32 coll_sphere_push(void *, s32, void *, f32);
 extern void hero_set_up_component(void *, void *, f32);
 extern f32 hero_frame_angle_from_up(void *);
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern u8 *moby_moving_collision(void *);
 
 
@@ -103,7 +104,7 @@ s32 hero_ledge_search(vu0_v4 *pos, void *rot, HeroLedgeSearchHeroLedgeGrab *out)
     s32 r;
     s32 ok;
     void *ground_moby;
-    HeroLedgeSearchDataView *m;
+    struct DamageRecord *m;
     HeroLedgeSearchData *c;
     f32 lo;
     f32 up;

@@ -149,12 +149,6 @@ struct RideGroupAboveMinimumVars {
     /* 0xE8 */ s32 unk_E8;
 };
 
-/* Used by ride_particles_draw. */
-struct RideParticlesVars {
-    /* 0x000 */ u8 unk_00[0x13c];
-    /* 0x13C */ void *node;
-};
-
 /* Used by sparkle_vanish_moby_update. */
 struct SparkleVanishMobyVars {
     /* 0x00 */ vu0_v4 unk_00;

@@ -13,6 +13,7 @@
 #include "structs/aquatos_records.h"
 #include "structs/globals_enemies.h"
 #include "structs/enemies_types.h"
+#include "structs/particle.h"
 
 /* declared by functions of L20_003EE688.c, which this file was cut from */
 extern void moby_remove(void *);
@@ -36,7 +37,7 @@ extern f32 fast_atan2(f32, f32);
 extern void moby_carry_delta(struct Moby *, s32, u8 *, void *);
 extern void rand_direction(void *, f32, f32);
 extern s32 rand_int(s32, s32);
-extern void *particle_spawn_glare(void *, void *, s32, f32);
+extern struct Particle *particle_spawn_glare(void *, void *, s32, f32);
 extern f32 rand_range(f32, f32);
 extern f32 rand_range_signed(f32, f32);
 extern f32 angle_add(f32, f32);
@@ -47,7 +48,7 @@ extern void *debris_piece_spawn(void *, void *, s32, s32, s32, s32);
 extern void vec3_cross(void *, void *, void *);
 extern void vec_set_length(void *, void *, f32);
 extern void vec_rotate_axis(void *, void *, void *, f32);
-extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 coll_sphere_push(void *, f32, s32, u8 *);
 extern void draw_callback_add(void *, void *);
 extern void boss_explosion_draw(struct Moby *);
@@ -149,7 +150,7 @@ void boss_explosion_update(struct Moby *moby) {
             g = final_boss_particle_texture_lists;
             for (i = 0; i < 100; i++) {
                 s32 n;
-                u8 *e;
+                struct Particle *e;
                 n = rand_range_signed(2.0f, 5.0f);
                 vec_rotate_axis(&v4, &v3, &v1, a);
                 vec_set_length(&v4, &v4, pvars->unk_0C * 0.3f);
@@ -157,7 +158,7 @@ void boss_explosion_update(struct Moby *moby) {
                                       pvars->color, n, 0x4F, 0, pvars->unk_0C * 231000.0f,
                                               pvars->unk_0C * 252000.02f, 0.0f, 1);
                 if (e != 0) {
-                    e[2] = *((BossExplosionUpdateData *)g)->unk_170;
+                    e->texture = *((BossExplosionUpdateData *)g)->unk_170;
                 }
                 a = angle_add(a, 0.06346652f);
             }
@@ -182,7 +183,7 @@ void boss_explosion_update(struct Moby *moby) {
                 s32 i;
                 for (i = 0; i < 100; i++) {
                     s32 n;
-                    u8 *e;
+                    struct Particle *e;
                     n = rand_range_signed(2.0f, 5.0f);
                     vec_rotate_axis(&v5, &v4, &v1, a);
                     vec_set_length(&v5, &v5, rand_range(5.0f, 9.0f) * 0.020000001f * pvars->unk_0C);
@@ -191,7 +192,7 @@ void boss_explosion_update(struct Moby *moby) {
                                               pvars->color, n, 0x4F, 0, pvars->unk_0C * 231000.0f,
                                               pvars->unk_0C * 252000.02f, 0.0f, 1);
                         if (e != 0) {
-                            e[2] = *((BossExplosionUpdateData *)g)->unk_170;
+                            e->texture = *((BossExplosionUpdateData *)g)->unk_170;
                         }
                     }
                     a = angle_add(a, 0.06346652f);
@@ -201,7 +202,7 @@ void boss_explosion_update(struct Moby *moby) {
                 s32 i;
                 for (i = 0; i < 100; i++) {
                     s32 n;
-                    u8 *e;
+                    struct Particle *e;
                     n = rand_range_signed(2.0f, 5.0f);
                     vec_rotate_axis(&v5, &v4, &v1, a);
                     vec_set_length(&v5, &v5, pvars->unk_0C * 0.3f);
@@ -209,7 +210,7 @@ void boss_explosion_update(struct Moby *moby) {
                                           pvars->color, n, 0x4F, 0, pvars->unk_0C * 231000.0f,
                                               pvars->unk_0C * 252000.02f, 0.0f, 1);
                     if (e != 0) {
-                        e[2] = *((BossExplosionUpdateData *)g)->unk_170;
+                        e->texture = *((BossExplosionUpdateData *)g)->unk_170;
                     }
                     a = angle_add(a, 0.06346652f);
                 }
@@ -227,7 +228,7 @@ void boss_explosion_update(struct Moby *moby) {
 #include "vu0.h"
 
 __asm__(".extern D_L20_001DF338, 4");
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, s32, f32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, s32, f32);
 extern f32 fast_cos(f32);
 extern f32 fast_sin(f32);
 extern s32 sphere_in_view(void *, s32, f32);
@@ -254,7 +255,7 @@ void boss_explosion_burst(struct Moby *moby, void *up, vu0_v4 *base_velocity, f3
     vu0_v4 position;
     vu0_v4 velocity;
     struct BossExplosionBurstVars *pvars = moby->pvar;
-    u8 *particle;
+    struct Particle *particle;
     s32 i;
     s32 j;
     s32 k;
@@ -272,20 +273,20 @@ void boss_explosion_burst(struct Moby *moby, void *up, vu0_v4 *base_velocity, f3
     particle = particle_spawn_flame(&moby->position, base_velocity, 0x19, pvars->color_40, 0, 0x64, 0,
                           sx, sy, 0, 0.0f);
     if (particle != 0) {
-        particle[2] = *((FinalBossParticleTextureListsData *)final_boss_particle_texture_lists)->unk_170;
+        particle->texture = *((FinalBossParticleTextureListsData *)final_boss_particle_texture_lists)->unk_170;
     }
     particle = particle_spawn_flame(&moby->position, base_velocity, 0x19, pvars->color_44, 0, 0x64, 0,
                           sx, sy, 0, 0.0f);
     if (particle != 0) {
-        particle[3] = 0x44;
-        particle[2] = **(u8 **)&((FinalBossParticleTextureListsData *)final_boss_particle_texture_lists)->unk_170;
+        particle->blend = 0x44;
+        particle->texture = **(u8 **)&((FinalBossParticleTextureListsData *)final_boss_particle_texture_lists)->unk_170;
     }
     for (i = 0; i < 2; i++) {
         struct FinalBossParticleTextureLists *g = (struct FinalBossParticleTextureLists *)final_boss_particle_texture_lists;
         particle = particle_spawn_flame(&moby->position, base_velocity, 0x19, pvars->color_40, 0, 0x7F, 0,
                               sx, sy, 0, 0.0f);
         if (particle != 0) {
-            particle[2] = (((u8 *)g->unk_170))[5];
+            particle->texture = (((u8 *)g->unk_170))[5];
         }
     }
     for (j = 0; j < 2; j++) {
@@ -293,14 +294,14 @@ void boss_explosion_burst(struct Moby *moby, void *up, vu0_v4 *base_velocity, f3
         particle = particle_spawn_flame(&moby->position, base_velocity, 0x19, pvars->color_40, 0, 0x7F, 0,
                               sx, sy, 0, 0.0f);
         if (particle != 0) {
-            particle[2] = (((u8 *)g->unk_170))[6];
+            particle->texture = (((u8 *)g->unk_170))[6];
         }
     }
     view_yaw = fast_atan2(final_boss_game_camera[current_view_index].pos.x - moby->position.x,
                         final_boss_game_camera[current_view_index].pos.y - moby->position.y);
     for (k = 0; k < pvars->unk_20; k++) {
         s32 n;
-        u8 *q;
+        struct Particle *q;
 
         n = rand_range_signed(2.0f, 5.0f);
         random_offset_index_final_boss = (random_offset_index_final_boss + 1) % 44;
@@ -323,16 +324,16 @@ void boss_explosion_burst(struct Moby *moby, void *up, vu0_v4 *base_velocity, f3
                               0x7F, size * 210000.0f, pvars->scale * 0.01f * 210000.0f, 0.00584f, 1);
         if (q != 0) {
             struct FinalBossParticleTextureLists *g = (struct FinalBossParticleTextureLists *)final_boss_particle_texture_lists;
-            q[3] = 0x44;
-            q[2] = *(u8 *)g->unk_D4;
+            q->blend = 0x44;
+            q->texture = *(u8 *)g->unk_D4;
         }
         n *= -2;
         q = particle_spawn_sprite(&position, &velocity, (rand_int(30, 50) * 5 + 2) / 6, pvars->color_4C, n, 0x30,
                               0x30, size * 6.0f * 210000.0f, pvars->scale * 0.02f * 210000.0f, 0.00584f, 0);
         if (q != 0) {
             struct FinalBossParticleTextureLists *g = (struct FinalBossParticleTextureLists *)final_boss_particle_texture_lists;
-            q[3] = 0x44;
-            q[2] = *(u8 *)g->unk_D4;
+            q->blend = 0x44;
+            q->texture = *(u8 *)g->unk_D4;
         }
     }
     for (m = 0; m < pvars->unk_24; m++) {

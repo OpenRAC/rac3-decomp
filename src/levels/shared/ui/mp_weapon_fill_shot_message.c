@@ -44,7 +44,7 @@ void mp_weapon_fill_shot_message(struct Moby *weapon, struct MpWeaponFillShotMes
         }
     }
     aim = (f32 *)(ratchet + 944);
-    out_aim = (f32 *)((u8 *)msg + 24);
+    out_aim = (f32 *)(msg->unk_18);
     out_aim[0] = aim[0];
     out_aim[1] = aim[1];
     out_aim[2] = aim[2];

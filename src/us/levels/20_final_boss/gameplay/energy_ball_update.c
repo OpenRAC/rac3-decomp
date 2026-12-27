@@ -7,6 +7,7 @@
 #include "structs/moby.h"
 #include "structs/enemies_types.h"
 #include "structs/gameplay_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L20_003F7350 */
 #include "vu0.h"
@@ -20,8 +21,8 @@ extern void rand_direction_us(void *, f32, f32);
 extern f32 rand_range_signed_us(f32, f32);
 extern f32 rand_range_us(f32, f32);
 extern s32 rand_below_us(s32);
-extern u8 *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
-extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern void shockwave_ring_spawn_us(void *, void *, void *);
 extern void moby_remove_us(void *);
 extern void moby_sounds_stop(struct Moby *, s32);
@@ -35,8 +36,8 @@ void energy_ball_update_us(struct Moby *self) {
     vu0_v4 vel;
     vu0_v4 v3;
     struct EnergyBallVars *d;
-    u8 *e;
-    u8 *q;
+    struct Particle *e;
+    struct Particle *q;
     s32 n;
     s32 i;
     f32 sc;
@@ -72,14 +73,14 @@ void energy_ball_update_us(struct Moby *self) {
             q = particle_spawn_sprite_us(&pos, &vel, 0x3C, 0, rand_range_signed_us(2.0f, 3.0f), 0x7F, 0x7F, rand_range_us(0.8f, 1.25f) * 210000.0f * d->unk_00,
                                   d->unk_00 * 2100.0f, 0.0f, 6);
             if (q != 0) {
-                q[3] = 0x44;
-                q[2] = (((EnergyBallUpdateEffects *)g)->unk_D4)[0];
+                q->blend = 0x44;
+                q->texture = (((EnergyBallUpdateEffects *)g)->unk_D4)[0];
             }
             q = particle_spawn_sprite_us(&pos, &vel, 0x3C, 0x7C0030, rand_range_signed_us(2.0f, 3.0f), 0x30, 0x30, rand_range_us(0.8f, 1.25f) * 210000.0f * 1.25f * d->unk_00,
                                   d->unk_00 * 4200.0f, 0.0f, 0);
             if (q != 0) {
-                q[3] = 0x44;
-                q[2] = (((EnergyBallUpdateEffects *)g)->unk_D4)[0];
+                q->blend = 0x44;
+                q->texture = (((EnergyBallUpdateEffects *)g)->unk_D4)[0];
             }
         }
         shockwave_ring_spawn_us(self->parent, &D_L20_001D66B0_003F7350, &self->position);
@@ -96,7 +97,7 @@ void energy_ball_update_us(struct Moby *self) {
         n = rand_range_signed_us(1.0f, -1.0f);
         e = particle_spawn_ember_us(&pos, &D_L20_001D66B0_003F7350, 0xF, 6, 0x7C0030, n, sc * 6.0f, 500.0f, 1.0f, 0.0f, 0.0f);
         if (e != 0) {
-            e[2] = (((DataView2View2View2 *)D_L20_00220258_003F7350)->unk_170)[1];
+            e->texture = (((DataView2View2View2 *)D_L20_00220258_003F7350)->unk_170)[1];
         }
     }
     vel.x = pos.x + rand_range_signed_us(0.0f, 0.04f);
@@ -107,8 +108,8 @@ void energy_ball_update_us(struct Moby *self) {
         n = rand_range_signed_us(1.0f, -1.0f);
         e = particle_spawn_ember_us(pv, &D_L20_001D66B0_003F7350, 0xF, 0x7F, 0x7C0030, n, sc * 2.4f, 500.0f, 1.0f, 0.0f, 0.0f);
         if (e != 0) {
-            e[3] = rand_below_us(2) ? 0x48 : 0x44;
-            e[2] = (*(u8 **)&((DataView2View2View2 *)D_L20_00220258_003F7350)->unk_170)[0];
+            e->blend = rand_below_us(2) ? 0x48 : 0x44;
+            e->texture = (*(u8 **)&((DataView2View2View2 *)D_L20_00220258_003F7350)->unk_170)[0];
         }
     }
     for (i = 0; i < 6; i++) {
@@ -117,14 +118,14 @@ void energy_ball_update_us(struct Moby *self) {
         q = particle_spawn_sprite_us(&pos, &v3, 0xF, 0, rand_range_signed_us(2.0f, 5.0f), 0x7F, 0x7F, rand_range_us(0.8f, 1.25f) * 210000.0f * d->unk_00,
                               d->unk_00 * 2100.0f, 0.004055555909872055f, 6);
         if (q != 0) {
-            q[3] = 0x44;
-            q[2] = (((EnergyBallUpdateEffects *)g)->unk_D4)[0];
+            q->blend = 0x44;
+            q->texture = (((EnergyBallUpdateEffects *)g)->unk_D4)[0];
         }
         q = particle_spawn_sprite_us(&pos, &v3, 0xF, 0, rand_range_signed_us(2.0f, 5.0f), 0x30, 0x30, rand_range_us(0.8f, 1.25f) * 210000.0f * 3.0f * d->unk_00,
                               d->unk_00 * 4200.0f, 0.004055555909872055f, 0);
         if (q != 0) {
-            q[3] = 0x44;
-            q[2] = (((EnergyBallUpdateEffects *)g)->unk_D4)[0];
+            q->blend = 0x44;
+            q->texture = (((EnergyBallUpdateEffects *)g)->unk_D4)[0];
         }
     }
 }

@@ -236,7 +236,7 @@ typedef struct {
 
 /* Draw callback of the energy ball: the arcs and, in the shockwave state, three rotating quads;
    otherwise glows at the arc ends and a central glow. */
-void kerwan_energy_ball_draw(u8 *ball)
+void kerwan_energy_ball_draw(struct Moby *ball)
 {
     EnergyBallArcVars *pvars;
     EnergyBallQuad quad;
@@ -251,12 +251,12 @@ void kerwan_energy_ball_draw(u8 *ball)
     pvars = (EnergyBallArcVars *)((struct Moby *)ball)->pvar;
     if (pvars == 0)
         return;
-    if (ball[0x20] == 2) {
+    if (ball->state == 2) {
         for (i = 0; i < 32; i++)
             jagged_curve_draw(&energy_ball_arcs[pvars->first + i], &energy_ball_surface_arc_params);
         quad.tex0 = fx_tex0(energy_ball_shockwave_texture);
         c = energy_ball_shockwave_colour;
-        c = (c & 0xFFFFFF) | (ball[0x23] << 24);
+        c = (c & 0xFFFFFF) | (ball->opacity << 24);
         quad.unk_80 = 0xFF9000000260L;
         quad.unk_70 = 4;
         quad.unk_88 = ((long)0x80 << 32) | 0x48;

@@ -43,42 +43,8 @@ struct ControllerSpawnActorVars {
 struct DissolveStreaksVars {
     /* 0x00 */ u8 unk_00[0x40];
     /* 0x40 */ f32 progress;
-};
-
-/* Used by enemy_record_ground_material. */
-struct EnemyRecordGroundMaterialVars {
-    /* 0x00 */ u8 unk_00[0x1c];
-    /* 0x1C */ void *unk_1C;
-};
-
-/* Used by enemy_take_hit_from_pvars. */
-struct EnemyTakeHitFromVars {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ s32 unk_10;
-};
-
-/* Used by floating_attachment_moby_update. */
-struct FloatingAttachmentMobyVars {
-    /* 0x00 */ long tie_group;
-    /* 0x08 */ s32 flags;
-    /* 0x0C */ s16 level;
-    /* 0x0E */ s16 active;
-    /* 0x10 */ f32 angles_10;
-    /* 0x14 */ f32 angles_14;
-    /* 0x18 */ f32 angles_18;
-    /* 0x1C */ s32 mode;
-    /* 0x20 */ f32 first_angle;
-    /* 0x24 */ f32 first_velocity;
-    /* 0x28 */ u8 unk_28[4];
-    /* 0x2C */ u8 unk_2C[4];
-    /* 0x30 */ f32 first_speed;
-    /* 0x34 */ f32 first_step;
-    /* 0x38 */ f32 second_speed;
-    /* 0x3C */ f32 second_step;
-    /* 0x40 */ u8 unk_40[0x4a];
-    /* 0x8A */ u8 present;
-    /* 0x8B */ u8 unk_8B[2];
-    /* 0x8D */ u8 update;
+    /* 0x44 */ u8 unk_44[0xC];
+    /* 0x50 */ u8 unk_50[0x10];
 };
 
 /* Used by func_L01_0034F5F0 and moby_fade_effect_update. */
@@ -92,30 +58,6 @@ struct MobyFadeEffectVars {
     /* 0x0F */ u8 unk_0F;
 };
 
-/* Used by func_L01_0044FCD0. */
-struct ClassL01_0044fcd0Vars {
-    /* 0x00 */ void *health;
-    /* 0x04 */ u8 unk_04[0x1c];
-    /* 0x20 */ void *callback;
-};
-
-/* Used by func_L01_0044FCD0. */
-struct ClassL01_0044fcd02Vars {
-    /* 0x00 */ void *unk_00;
-};
-
-/* Used by func_L01_00452FB0. */
-struct ClassL01_00452fb0Vars {
-    /* 0x00 */ void *health;
-    /* 0x04 */ u8 unk_04[0x1c];
-    /* 0x20 */ void *callback;
-};
-
-/* Used by func_L01_00452FB0. */
-struct ClassL01_00452fb02Vars {
-    /* 0x00 */ void *unk_00;
-};
-
 /* Used by func_L03_003B03A8. */
 struct ClassL03_003b03a8Vars {
     /* 0x000 */ u8 unk_00[0x114];
@@ -124,12 +66,6 @@ struct ClassL03_003b03a8Vars {
     /* 0x120 */ s32 unk_120;
     /* 0x124 */ u8 unk_124[8];
     /* 0x12C */ s32 unk_12C;
-};
-
-/* Used by func_L13_003AF9E0. */
-struct ClassL13_003af9e0Vars {
-    /* 0x000 */ u8 unk_00[0x3d8];
-    /* 0x3D8 */ s32 unk_3D8;
 };
 
 /* Used by func_L17_003B8B18. */
@@ -234,43 +170,11 @@ struct MobyCopyVisibilityFromParentVars {
     /* 0x00 */ void *parent;
 };
 
-/* Used by moby_dissolve_ghosts_update, moby_dissolve_init and moby_dissolve_update. */
-struct MobyDissolveVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ u8 unk_04[0x30];
-    /* 0x34 */ s32 spawn_timer;
-    /* 0x38 */ s32 total;
-    /* 0x3C */ s32 frames_left;
-    /* 0x40 */ f32 progress;
-    /* 0x44 */ s32 active;
-    /* 0x48 */ u8 unk_48[4];
-    /* 0x4C */ s32 colour;
-    /* 0x50 */ f32 streak_pos;
-};
-
-/* Used by moby_enabled_in_game_mode. */
-struct MobyEnabledInGameModeVars {
-    /* 0x00 */ u8 unk_00[0x8c];
-    /* 0x8C */ s32 filter;
-};
-
-/* Used by moby_ghost_create. */
-struct MobyGhostCreateVars {
-    /* 0x00 */ u8 unk_00[0x44];
-    /* 0x44 */ s32 unk_44;
-};
-
 /* Used by moby_hero_scene_start. */
 struct MobyHeroSceneVars {
     /* 0x00 */ vu0_v4 unk_00;
     /* 0x10 */ f32 angle;
     /* 0x14 */ s16 unk_14;
-};
-
-/* Used by moby_knockback_step. */
-struct MobyKnockbackStepVars {
-    /* 0x00 */ u8 unk_00[0x1c];
-    /* 0x1C */ void *unk_1C;
 };
 
 /* Used by moby_look_at_hero. */
@@ -377,31 +281,6 @@ struct MpMobyDrawGatedVars {
     /* 0x50 */ s32 unk_50;
 };
 
-/* Used by mp_node_rebuilt_three_times. */
-struct MpNodeRebuiltThreeTimesVars {
-    /* 0x00 */ u8 unk_00[0xb8];
-    /* 0xB8 */ s32 unk_B8;
-};
-
-/* Used by mp_node_send_event_1. */
-struct MpNodeSendEventVars {
-    /* 0x00 */ u8 unk_00[0x1c];
-    /* 0x1C */ s32 unk_1C;
-};
-
-/* Used by node_update. */
-struct NodeVars {
-    /* 0x00 */ u8 unk_00[0x20];
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ u8 unk_28[4];
-    /* 0x2C */ s32 unk_2C;
-    /* 0x30 */ s32 unk_30;
-    /* 0x34 */ s32 unk_34;
-    /* 0x38 */ u8 unk_38[4];
-    /* 0x3C */ s32 unk_3C;
-};
-
 /* Used by target_arrow_draw, target_arrow_target_in_view and target_arrow_update. */
 struct TargetArrowVars {
     /* 0x00 */ vu0_v4 target;
@@ -424,12 +303,6 @@ struct ThrownExplosiveVars {
 struct ThrownExplosiveTintVars {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ s32 timer;
-};
-
-/* Used by tyhrranoid_one_eyed_clear_leap_source. */
-struct TyhrranoidOneEyedClearLeapSourceVars {
-    /* 0x000 */ u8 unk_00[0x348];
-    /* 0x348 */ s32 unk_348;
 };
 
 /* Used by tyhrranoid_one_eyed_copy_settings, tyhrranoid_one_eyed_end_frame and 2 more. */
@@ -559,12 +432,6 @@ struct VendorVars {
     /* 0x90 */ f32 unk_90;
     /* 0x94 */ s32 kind;
     /* 0x98 */ s32 unk_98;
-};
-
-/* Used by wrench_sparks. */
-struct WrenchSparksVars {
-    /* 0x00 */ u8 unk_00[0x78];
-    /* 0x78 */ s16 unk_78;
 };
 
 /* Used by wrench_trail_draw. */

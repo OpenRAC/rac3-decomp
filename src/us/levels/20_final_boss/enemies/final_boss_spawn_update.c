@@ -4,6 +4,8 @@
 #include "names/us/levels/shared.h"
 #include "structs/hero.h"
 #include "structs/enemies_types.h"
+#include "structs/enemy.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L20_003E21B8 */
 #include "vu0.h"
@@ -77,7 +79,7 @@ extern void moby_anim_blend_us(void *, s32, s32, s32);
 extern f32 moby_anim_frame_number(void *);
 extern void vec_set_length_us(void *, void *, f32);
 extern void walker_step_facing_point(void *, void *);
-extern u8 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern void ball_damage_pushed(void *, void *, f32, s32, f32, f32, s32, s32, s32);
 extern f32 fast_atan2_us(f32, f32);
 extern s32 walker_turn_towards(void *, f32);
@@ -90,7 +92,7 @@ extern s32 anim_frame_reached_us(void *, f32);
 extern void moby_remove_us(void *);
 
 /* Update for the class 0x1CAF moby the boss throws out. */
-void final_boss_spawn_update_us(FinalBossThrownMoby *moby) {
+void final_boss_spawn_update_us(struct Moby *moby) {
     struct FinalBossThrownPvars *pv = moby->pvar;
     vu0_v4 a;
     vu0_v4 pos;
@@ -101,7 +103,7 @@ void final_boss_spawn_update_us(FinalBossThrownMoby *moby) {
 
     if (moby->state == 0) {
         moby_set_state(moby, 1, -1);
-        moby->mode |= 0x20;
+        moby->mode_flags |= 0x20;
         pv->unk_30 = 0;
         pv->unk_6C = -1;
         pv->unk_34 = 0.5f;
@@ -121,16 +123,16 @@ void final_boss_spawn_update_us(FinalBossThrownMoby *moby) {
     c = moby_get_colour_packed(moby);
     moby_set_colour_packed(moby, (c >> 24 << 24) | 0xDF0000);
     moby->opacity = (s32)rand_range_signed_us(20.0f, 30.0f) + 0x46;
-    moby->mode |= 0x2000;
+    moby->mode_flags |= 0x2000;
 
     if (moby->prev_seq == 0 && (moby->anim_flags & 2) && moby->cur_seq != 1) {
         moby_anim_blend_us(moby, 1, 0, 1);
     }
-    if ((moby->bc != 0 || moby->timer >= 8) && moby->cur_seq != 2) {
+    if ((moby->class_byte != 0 || moby->state_time >= 8) && moby->cur_seq != 2) {
         moby_anim_blend_us(moby, 2, 1, 5);
     }
     if (moby->cur_seq == 1) {
-        moby->timer++;
+        moby->state_time++;
     }
 
     dist = moby_anim_frame_number(moby);
@@ -139,15 +141,15 @@ void final_boss_spawn_update_us(FinalBossThrownMoby *moby) {
             moby->anim_speed = 0.8f;
             vec_set_length_us(&a, moby->matrix, 40.0f);
             size = 15.0f;
-            vec_add_ab(&a, &a, &moby->pos);
+            vec_add_ab(&a, &a, &moby->position);
             walker_step_facing_point(moby, &a);
             if (moby->parent != 0) {
-                u8 *p = moby_damage_record_us(moby->parent);
+                struct DamageRecord *p = moby_damage_record_us(moby->parent);
                 if (p != 0) {
-                    size = p[0x14];
+                    size = p->damage;
                 }
             }
-            pos = moby->pos;
+            pos = moby->position;
             pos.z += 1.0f;
             vec_set_length_us(&b, moby->matrix, 1.0f);
             vec_add_ab(&pos, &b, &pos);
@@ -158,13 +160,13 @@ void final_boss_spawn_update_us(FinalBossThrownMoby *moby) {
     }
 
     if (moby->prev_seq == 0 && dist < 127.0f) {
-        walker_turn_towards(moby, fast_atan2_us(hero_us.pos.x - moby->pos.x, hero_us.pos.y - moby->pos.y));
+        walker_turn_towards(moby, fast_atan2_us(hero_us.pos.x - moby->position.x, hero_us.pos.y - moby->position.y));
     }
 
     if (pv->child != 0) {
         pv->angle = angle_add_us(pv->angle, 0.017453292f);
-        pv->child->pos = moby->pos;
-        pv->child->rot = moby->rot;
+        pv->child->pos = moby->position;
+        pv->child->rot = moby->rotation;
         pv->child->scale = pv->child->pclass->scale * 1.03f;
         if (moby->prev_seq == moby->cur_seq) {
             moby_anim_cut_us(pv->child, moby->prev_seq, moby->prev_key);

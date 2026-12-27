@@ -25,13 +25,6 @@ typedef struct {
     /* 0x47 */ u8 unk_47;
     /* 0x48 */ MobyInitMobyAnimSeqHead *unk_48;
 } MobyClassDef;
-typedef struct {
-    u8 unk_00[0x21]; u8 unk_21; u8 unk_22; u8 unk_23; MobyClassDef *unk_24; u8 unk_28[4]; f32 unk_2C; u8 unk_30[4]; u16 unk_34;
-    s16 unk_36; long unk_38; u8 unk_40[8]; f32 unk_48; f32 unk_4C; u8 unk_50[0x11]; u8 unk_61; u8 unk_62; u8 unk_63; s32 unk_64;
-    u8 unk_68[4]; u8 unk_6C; u8 unk_6D; u8 unk_6E; u8 unk_6F; s32 unk_70; s32 unk_74; s32 unk_78; u8 unk_7C[2]; u8 unk_7E;
-    u8 unk_7F[0x19]; s32 unk_98; u8 unk_9C[8]; u8 unk_A4; u8 unk_A5; u8 unk_A6; u8 unk_A7; u8 unk_A8; u8 unk_A9; s16 unk_AA;
-    s32 unk_AC; u8 unk_B0[0xD]; u8 unk_BD; u8 unk_BE[0x42];
-} MobyInstance;
 extern u8 moby_class_slots_us[];
 extern s16 moby_class_ids_us[];
 extern s32 moby_unloaded_class_update_funcs_us[];
@@ -43,68 +36,68 @@ __asm__(".extern D_U_001DA51C, 16");
    values, plus the class's update function, model data, animation and collision. A class that is
    not loaded gets only its update function and is flagged as such. */
 void moby_init(struct Moby *moby, s32 idx) {
-    MobyInstance *p = (MobyInstance *)moby;
+    struct Moby *p = (struct Moby *)moby;
     MobyClassDef *s;
     u8 c;
     fill_words(p, 0, 0x100);
-    p->unk_22 = moby_class_slots_us[idx];
-    c = p->unk_22;
-    p->unk_23 = 0x80;
-    p->unk_A8 = 0xFF;
-    p->unk_21 = 0xFF;
-    p->unk_61 = 0xFF;
-    p->unk_62 = 0xFF;
-    p->unk_38 = 0x40404000000000;
-    p->unk_36 = 0x7F80;
-    p->unk_AC = ((s32)((u32)p - D_U_001DA51C) >> 8) << 16;
-    p->unk_AA = idx;
-    p->unk_6E = 0;
-    p->unk_6C = 0xFF;
-    p->unk_A4 = 0x7F;
-    p->unk_A6 = 0x80;
-    p->unk_6D = 0xFF;
-    p->unk_A5 = 0x7F;
-    p->unk_A7 = 0x80;
+    p->class_slot = moby_class_slots_us[idx];
+    c = p->class_slot;
+    p->opacity = 0x80;
+    p->hit = 0xFF;
+    p->group = 0xFF;
+    p->bounds_seq = 0xFF;
+    p->lod_dist = 0xFF;
+    p->light = 0x40404000000000;
+    p->occlusion = 0x7F80;
+    p->pose_key = ((s32)((u32)p - D_U_001DA51C) >> 8) << 16;
+    p->oclass = idx;
+    p->anim_trigger_count = 0;
+    p->loop_sound = 0xFF;
+    p->grid_bounds[0] = 0x7F;
+    p->grid_bounds[2] = 0x80;
+    p->sound_slot = 0xFF;
+    p->grid_bounds[1] = 0x7F;
+    p->grid_bounds[3] = 0x80;
     if (moby_class_ids_us[c] != idx) {
-        p->unk_34 |= 5;
-        p->unk_24 = 0;
-        p->unk_98 = 0;
-        p->unk_64 = moby_unloaded_class_update_funcs_us[p->unk_22];
-        if (p->unk_64 == 0) p->unk_34 |= 2;
+        p->mode_flags |= 5;
+        p->pclass = 0;
+        p->collision = 0;
+        p->update = moby_unloaded_class_update_funcs_us[p->class_slot];
+        if ((s32)p->update == 0) p->mode_flags |= 2;
         return;
     }
-    p->unk_64 = moby_class_update_funcs_us[c];
-    if (p->unk_64 == 0) p->unk_34 |= 2;
-    s = D_U_002D67C0[p->unk_22];
-    p->unk_24 = s;
-    p->unk_62 = s->unk_0E;
-    p->unk_34 |= s->unk_44;
-    p->unk_98 = s->unk_10;
-    p->unk_2C = s->unk_24;
-    p->unk_48 = 1.0f;
-    p->unk_4C = 1.0f;
+    p->update = moby_class_update_funcs_us[c];
+    if ((s32)p->update == 0) p->mode_flags |= 2;
+    s = D_U_002D67C0[p->class_slot];
+    p->pclass = s;
+    p->lod_dist = s->unk_0E;
+    p->mode_flags |= s->unk_44;
+    p->collision = s->unk_10;
+    p->scale = s->unk_24;
+    p->anim_speed = 1.0f;
+    p->anim_step = 1.0f;
     if (s->unk_40) {
-        p->unk_34 |= 0x10;
-        p->unk_78 = s->unk_40;
+        p->mode_flags |= 0x10;
+        p->glow_color = s->unk_40;
     }
-    if (p->unk_24->unk_0F) {
-        p->unk_6F = 0x18;
-        p->unk_34 |= 0x400;
-        p->unk_70 = 0;
-        p->unk_74 = 0;
-        p->unk_BD = 0;
+    if (p->pclass->shadow_qw) {
+        p->shadow_range = 0x18;
+        p->mode_flags |= 0x400;
+        *(s32 *)&p->ground_offset = 0;
+        *(s32 *)&p->shadow_depth = 0;
+        p->shadow_dir = 0;
     }
-    if (p->unk_24->unk_06) p->unk_63 = 0x18;
-    if (p->unk_24->unk_48) {
+    if (p->pclass->metal_count) p->metal_dist = 0x18;
+    if (((MobyInitMobyAnimSeqHead *)p->pclass->sequences[0])) {
         moby_anim_keys(p);
-        if (p->unk_24->unk_48->unk_10 >= 2) p->unk_34 &= ~2;
-        if (p->unk_24->unk_0C == 1) {
-            if (p->unk_24->unk_48->unk_10 < 2) {
-                p->unk_48 = 0.0f;
-                if (p->unk_24->unk_48->unk_11 < 0) p->unk_34 |= 0x40;
+        if (p->pclass->sequences[0]->frame_count >= 2) p->mode_flags &= ~2;
+        if (p->pclass->seq_count == 1) {
+            if (p->pclass->sequences[0]->frame_count < 2) {
+                p->anim_speed = 0.0f;
+                if (p->pclass->sequences[0]->sound < 0) p->mode_flags |= 0x40;
             }
         }
     }
-    p->unk_7E |= p->unk_24->unk_47;
+    p->armor_tint |= p->pclass->armor_tint;
 }
 /* localdecomp:end func_U_003BD0D8 */

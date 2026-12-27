@@ -61,7 +61,7 @@ s32 mp_clan_request_challenges_us(RequestChallengesState *clan, s32 challenge_fi
         clan->unk_4D8 = status_filter;
         clan->unk_4D4 = challenge_filter;
         loc.unk_00 = mp_clan_message_id_us[0];
-        mp_strcpy_us((u8 *)&loc + 0x15, (void *)x);
+        mp_strcpy_us(loc.name, (void *)x);
         loc.unk_28 = *(s32 *)clan;
         loc.unk_30 = clan->unk_4F0;
         loc.unk_34 = clan->unk_4D8;

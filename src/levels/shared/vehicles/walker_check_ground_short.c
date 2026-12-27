@@ -4,11 +4,12 @@
 #include "structs/shared_gameplay_records.h"
 #include "vu0.h"
 #include "structs/shared_vehicles_records.h"
+#include "structs/enemy.h"
 
 
 /* localdecomp:start func_L01_0045B538 */
 extern void walker_probe_ground(struct Moby *, struct WalkerRecord *, f32);
-extern u8 *moby_reaction_vars(struct Moby *);
+extern struct HitReaction *moby_reaction_vars(struct Moby *);
 extern void walker_restore_position(struct Moby *, struct WalkerRecord *);
 extern s32 walker_inside_boundary(struct Moby *);
 extern s32 walker_below_zone_height(struct Moby *, struct WalkerRecord *);
@@ -20,15 +21,15 @@ extern void damage_queue_add_unpushed(struct Moby *, s32, s32, u8 *, f32);
    flags, and applies the water or death-zone kill. */
 void walker_check_ground_short(struct Moby *moby, struct WalkerRecord *walker) {
     s32 blocked = 0;
-    struct WalkerCheckGroundShortZone *zone;
+    struct HitReaction *zone;
     f32 moby_z;
     f32 ground_z;
 
     walker_probe_ground(moby, walker, 0.0f);
     if (walker->unk_D8 != -1 && walker->counter != 0) {
         zone = moby_reaction_vars(moby);
-        if (zone != 0 && zone->unk_49 != 0 && zone->unk_4A != 0 &&
-            ((zone->unk_4A >> walker->unk_D8) & 1)) {
+        if (zone != 0 && zone->checks_ground != 0 && zone->lethal_materials != 0 &&
+            ((zone->lethal_materials >> walker->unk_D8) & 1)) {
             blocked = 1;
             walker->unk_94 |= 0x200;
         }

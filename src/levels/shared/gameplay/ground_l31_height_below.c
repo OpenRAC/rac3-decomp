@@ -32,7 +32,7 @@ f32 ground_l31_height_below(vu0_v4 *point, s32 flags, void *ignore_moby, f32 ris
 /* localdecomp:start func_L31_003A5238 */
 #include "vu0.h"
 
-extern struct VidcomicEnemyTakeHit *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern s32 timer_tick(void *);
 extern void moby_colour_pulse_update(void *, void *);
 extern void moby_hit_flash_start_front(void *, void *);
@@ -53,18 +53,18 @@ __asm__(".extern D_L31_001DE9DC_003A5238, 4");
    `vidcomic_push_hero_out` on its position while it is alive. */
 void vidcomic_enemy_take_hits(struct Moby *moby) {
     struct VidcomicEnemyTakeHitsVars *vars = moby->pvar;
-    struct VidcomicEnemyTakeHit *hit = damage_queue_get(moby, 0x10000, 0);
+    struct MobyHit *hit = damage_queue_get(moby, 0x10000, 0);
     vu0_v4 push;
 
     timer_tick(&vars->timer);
     moby_colour_pulse_update(moby, &vars->reaction);
     if (hit != 0) {
-        if (hit->unk_2C > 0.0f && moby->state != 5 && moby->state != 0x42 && vars->timer == 0) {
-            struct Moby *source = hit->source;
+        if (hit->damage > 0.0f && moby->state != 5 && moby->state != 0x42 && vars->timer == 0) {
+            struct Moby *source = hit->attacker;
             if (source != 0 && source->oclass == 0x15C6) {
                 vars->unk_00 = 0.0f;
             } else {
-                vars->unk_00 -= hit->unk_2C;
+                vars->unk_00 -= hit->damage;
             }
             vars->timer = 0xC;
             vars->reaction.pulse.to[0] = 0xFF;
@@ -72,12 +72,12 @@ void vidcomic_enemy_take_hits(struct Moby *moby) {
             moby_play_sound(5, 0, moby);
             moby_play_sound(6, 0, moby);
             if (vars->unk_00 <= 0.0f) {
-                vec_set_length(&push, &hit->unk_10, D_L31_001DE990_003A5238);
+                vec_set_length(&push, &hit->momentum, D_L31_001DE990_003A5238);
                 vec_add_ab(&vars->unk_160, &vars->unk_160, &push);
                 vidcomic_enemy_enter_state(moby, 5);
             } else {
-                if (hit->source == hero_moby[0]) {
-                    vec_set_length(&push, &hit->unk_10, D_L31_001DE984_003A5238);
+                if (hit->attacker == hero_moby[0]) {
+                    vec_set_length(&push, &hit->momentum, D_L31_001DE984_003A5238);
                     vec_add_ab(&vars->unk_160, &vars->unk_160, &push);
                 }
                 vidcomic_enemy_enter_state(moby, 10);

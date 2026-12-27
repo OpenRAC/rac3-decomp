@@ -46,7 +46,7 @@ struct Moby *megaturret_turret_spawn_us(u8 *self, vu0_q *pos, vu0_q *rot) {
         p = &m->position;
         v = m->pvar;
         *(vu0_q *)&m->position = *pos;
-        *(vu0_q *)&v->bsphere = *rot;
+        *(vu0_q *)&v->velocity = *rot;
         mat3_from_euler_vu0_us(m->matrix, hero_moby[0] + 0xF0);
         gravity_up(p, tmp);
         vec_set_length_us(a, &m->matrix[2], 1.0f);
@@ -59,11 +59,11 @@ struct Moby *megaturret_turret_spawn_us(u8 *self, vu0_q *pos, vu0_q *rot) {
         cnt = (D_L01_001DCF08_0032F3D8);
         v->unk_60 = 0xD;
         v->unk_4C = 1;
-        v->pvar = self;
+        v->owner = self;
         qzero(&v->position);
-        v->update = 0;
+        v->unk_64 = 0;
         v->position.x = 1.0f;
-        v->anim_layer = 0;
+        v->unk_50 = 0;
         v->position22 = v->position;
         v->unk_44 = 0;
         v->unk_92 = 0;

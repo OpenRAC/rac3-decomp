@@ -6,13 +6,6 @@
 #include "structs/moby.h"
 #include "vu0.h"
 
-/* declared by functions of L19_003553A0.c, which this file was cut from */
-typedef struct {
-    char pad0[0x10];
-    int count;
-    char pad14[0x1C - 0x14];
-    int arg;
-} Vars;
 extern void moby_set_state(struct Moby *, int, int);
 
 /* localdecomp:start func_L19_00355ED0 */

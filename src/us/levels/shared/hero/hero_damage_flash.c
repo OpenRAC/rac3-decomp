@@ -76,9 +76,9 @@ void hero_moby_effects_us(struct Moby *obj) {
             joint_layer_hook(obj,cls==0x57 ? 5:2,lid);
         }
         { f32 angle = big_clank_scale_us;
-        ((f32 *)&lid->b)[0]=angle;
-        ((f32 *)&lid->b)[1]=angle;
-        ((f32 *)&lid->b)[2]=angle; }
+        ((vu0_v4 *) &lid->b)->x=angle;
+        ((vu0_v4 *) &lid->b)->y=angle;
+        ((vu0_v4 *) &lid->b)->z=angle; }
     }
 }
 /* localdecomp:end func_L01_004DEBC0 */

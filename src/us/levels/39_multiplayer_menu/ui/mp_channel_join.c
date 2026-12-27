@@ -39,10 +39,11 @@ void mp_net_pump_us(void);
 
 /* localdecomp:start func_L39_006D7B28 */
 typedef struct {
-    u16 unk_00;
-    u8 pad02[0x26];
-    s32 unk_28;
-    char unk_2C[0x20];
+    /* 0x00 */ u16 unk_00;
+    /* 0x02 */ u8 unk_02[0x13];
+    /* 0x15 */ u8 unk_15[0x13];
+    /* 0x28 */ s32 unk_28;
+    /* 0x2C */ char unk_2C[0x20];
 } Loc_006DA680;
 typedef struct {
     s32 unk_00;
@@ -69,7 +70,7 @@ s32 mp_channel_join_us(S_006DA680 *a0, s32 a1, void *a2) {
     s32 r;
 
     loc.unk_00 = mp_channel_message_id_us[0];
-    mp_strcpy_us((u8 *)&loc + 0x15, x);
+    mp_strcpy_us(loc.unk_15, x);
     loc.unk_28 = a1;
     if (a2) {
         text_to_utf8_n(loc.unk_2C, a2, 0x20);

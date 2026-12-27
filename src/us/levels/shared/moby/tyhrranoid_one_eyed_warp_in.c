@@ -28,6 +28,6 @@ void tyhrranoid_one_eyed_warp_in_us(struct TyhrranoidOneEyedRecord *m, vu0_v4 *p
     else moby_set_state(m, 2, 1);
     m->unk_31 = 0;
     m->unk_34 |= 1;
-    teleport_fade_start(m, m->unk_10, (u8 *)m + 0xF0, 0, 2, 3, 45, 45, 0x80FF40, 0x108F10);
+    teleport_fade_start(m, m->unk_10, m->unk_F0, 0, 2, 3, 45, 45, 0x80FF40, 0x108F10);
 }
 /* localdecomp:end func_L01_00353158 */

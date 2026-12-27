@@ -35,6 +35,7 @@ void vidcomic_launcher_update(struct Moby *moby) {
     f32 hero_distance;
     s32 hero_in_safe_area;
     struct Moby *shot;
+    struct VidcomicBoltVars *bolt;
     s32 shots_left;
     struct Hero *ratchet;
 
@@ -65,10 +66,10 @@ void vidcomic_launcher_update(struct Moby *moby) {
         if (timer_tick(&pvars->timer)) {
             shot = (struct Moby *)vidcomic_bolt_spawn((s32)moby, 0);
             if (shot != 0) {
-                shot = shot->pvar;
-                shot->bsphere.w = pvars->shot_speed;
+                bolt = shot->pvar;
+                bolt->speed = pvars->shot_speed;
                 if (pvars->unk_84 != 0) {
-                    *(s32 *)shot = pvars->unk_84;
+                    bolt->unk_00 = pvars->unk_84;
                 }
             }
             shots_left = pvars->shots_left - 1;
@@ -112,7 +113,7 @@ void vidcomic_launcher_update(struct Moby *moby) {
 
 /* localdecomp:start func_L34_00350D80 */
 extern u8 vidcomic_zero_vector;
-extern s32 damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern s32 explosion_spawn(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
     s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void crate_debris_spawn(void *, s32, u8 *, f32, f32, f32, f32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32);
@@ -121,18 +122,18 @@ extern void moby_remove(void *);
 /* Advances the launcher's frame counter and destroys it, with an explosion and debris, when it
    is hit by a moby of class 0x15C6, 0x1363 or 0x1EF9. */
 void vidcomic_launcher_upkeep(struct Moby *moby) {
-    struct Moby *hit;
+    struct MobyHit *hit;
     struct Moby *attacker;
     s16 attacker_class;
     if (moby->state_time < 0xFFFF) {
         moby->state_time += 1;
     }
-    hit = (struct Moby *)damage_queue_get(moby, 0x10000, 0);
+    hit = damage_queue_get(moby, 0x10000, 0);
     if (hit == 0) {
         return;
     }
     moby->hit = 0xFF;
-    attacker = (struct Moby *)*(u8 **)&hit->state;
+    attacker = (struct Moby *)hit->attacker;
     if (attacker == 0) {
         return;
     }

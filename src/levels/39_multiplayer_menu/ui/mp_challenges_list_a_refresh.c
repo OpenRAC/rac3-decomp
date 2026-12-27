@@ -5,6 +5,7 @@
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_challenges_list_a_refresh.h"
 #include "structs/globals_network.h"
 #include "structs/globals_ui.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006928D0 */
 __asm__(".extern D_L39_0024D760, 16");
@@ -66,28 +67,10 @@ typedef struct {
     /* 0x4F4 */ ClanChallengeList lists[1];
 } ClanChallengeState;
 
-typedef struct ChallengeListWidget ChallengeListWidget;
-
-typedef struct {
-    /* 0x00 */ u8 pad0[0x1C];
-    /* 0x1C */ void (*unk_1C)(ChallengeListWidget *, s32, s32);
-    /* 0x20 */ u8 pad20[0x4C];
-    /* 0x6C */ void (*unk_6C)(ChallengeListWidget *, s32, char **);
-    /* 0x70 */ u8 pad70[0x18];
-    /* 0x88 */ void (*unk_88)(ChallengeListWidget *, s32);
-    /* 0x8C */ s32 (*unk_8C)(ChallengeListWidget *);
-} ChallengeListWidgetVtbl;
-
-struct ChallengeListWidget {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u8 pad8[0x58];
-    /* 0x60 */ ChallengeListWidgetVtbl *vtbl;
-};
 
 typedef struct {
     /* 0x000 */ u8 pad0[0x110];
-    /* 0x110 */ ChallengeListWidget *sent_list;
+    /* 0x110 */ struct MpWidget *sent_list;
     /* 0x114 */ u8 pad114[0x2A8 - 0x114];
     /* 0x2A8 */ s32 sent_serial;
     /* 0x2AC */ u8 sent_dirty;
@@ -180,7 +163,7 @@ void mp_challenges_list_a_refresh(ChallengesSentPanel *menu) {
     count = list->count;
     menu->sent_count = 0;
     new_row = 0;
-    selected_row = menu->sent_list->vtbl->unk_8C(menu->sent_list);
+    selected_row = menu->sent_list->vtable->get_cursor(menu->sent_list);
     if (selected_row != -1) {
         selected_id = menu->sent_ids[selected_row];
     }
@@ -203,15 +186,15 @@ void mp_challenges_list_a_refresh(ChallengesSentPanel *menu) {
         text_from_utf8_n(font_names[j], names[j], mp_strlen(names[j]));
         names[j] = font_names[j];
     }
-    menu->sent_list->vtbl->unk_6C(menu->sent_list, menu->sent_count, names);
-    menu->sent_list->vtbl->unk_88(menu->sent_list, new_row);
+    menu->sent_list->vtable->set_entries(menu->sent_list, menu->sent_count, names);
+    menu->sent_list->vtable->set_cursor(menu->sent_list, new_row);
     if (menu->sent_count > 0) {
-        if (menu->sent_list->unk_04 < 3) {
-            menu->sent_list->vtbl->unk_1C(menu->sent_list, 3, 0);
+        if (menu->sent_list->state < 3) {
+            menu->sent_list->vtable->on_state_change(menu->sent_list, 3, 0);
         }
     } else {
-        if (menu->sent_list->unk_04 >= 3) {
-            menu->sent_list->vtbl->unk_1C(menu->sent_list, 2, 0);
+        if (menu->sent_list->state >= 3) {
+            menu->sent_list->vtable->on_state_change(menu->sent_list, 2, 0);
         }
     }
 }
@@ -221,28 +204,9 @@ void mp_challenges_list_a_refresh(ChallengesSentPanel *menu) {
 __asm__(".extern D_L39_0024D760, 16");
 
 
-typedef struct Widget_00692C38 Widget_00692C38;
-
-typedef struct {
-    /* 0x00 */ u8 pad0[0x1C];
-    /* 0x1C */ void (*unk_1C)(Widget_00692C38 *, s32, s32);
-    /* 0x20 */ u8 pad20[0x4C];
-    /* 0x6C */ void (*unk_6C)(Widget_00692C38 *, s32, char **);
-    /* 0x70 */ u8 pad70[0x18];
-    /* 0x88 */ void (*unk_88)(Widget_00692C38 *, s32);
-    /* 0x8C */ s32 (*unk_8C)(Widget_00692C38 *);
-} WidgetVtbl_00692C38;
-
-struct Widget_00692C38 {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u8 pad8[0x58];
-    /* 0x60 */ WidgetVtbl_00692C38 *vtbl;
-};
-
 typedef struct {
     /* 0x000 */ u8 pad0[0x114];
-    /* 0x114 */ Widget_00692C38 *received_list;
+    /* 0x114 */ struct MpWidget *received_list;
     /* 0x118 */ u8 pad118[0x195];
     /* 0x2AD */ u8 unk_2AD;
     /* 0x2AE */ u8 pad2AE[0x246];
@@ -308,7 +272,7 @@ void mp_challenges_list_b_refresh(ChallengesReceivedPanel *menu) {
     count = list->count;
     menu->received_count = 0;
     new_row = 0;
-    selected_row = menu->received_list->vtbl->unk_8C(menu->received_list);
+    selected_row = menu->received_list->vtable->get_cursor(menu->received_list);
     if (selected_row != -1) {
         selected_id = menu->received_ids[selected_row];
     }
@@ -331,15 +295,15 @@ void mp_challenges_list_b_refresh(ChallengesReceivedPanel *menu) {
         text_from_utf8_n(font_names[j], names[j], mp_strlen(names[j]));
         names[j] = font_names[j];
     }
-    menu->received_list->vtbl->unk_6C(menu->received_list, menu->received_count, names);
-    menu->received_list->vtbl->unk_88(menu->received_list, new_row);
+    menu->received_list->vtable->set_entries(menu->received_list, menu->received_count, names);
+    menu->received_list->vtable->set_cursor(menu->received_list, new_row);
     if (menu->received_count > 0) {
-        if (menu->received_list->unk_04 < 3) {
-            menu->received_list->vtbl->unk_1C(menu->received_list, 3, 0);
+        if (menu->received_list->state < 3) {
+            menu->received_list->vtable->on_state_change(menu->received_list, 3, 0);
         }
     } else {
-        if (menu->received_list->unk_04 >= 3) {
-            menu->received_list->vtbl->unk_1C(menu->received_list, 2, 0);
+        if (menu->received_list->state >= 3) {
+            menu->received_list->vtable->on_state_change(menu->received_list, 2, 0);
         }
     }
 }

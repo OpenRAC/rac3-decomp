@@ -1,42 +1,21 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
+#include "structs/mp_widgets.h"
 
 /* declared by functions of L39_006B0720.c, which this file was cut from */
 void mp_menu_destroy(void *, s32);
 
 /* localdecomp:start func_L39_006B15F8 */
-typedef struct OnlineWidget OnlineWidget;
 
-typedef struct {
-    char pad0[0x1C];
-    void (*setState)(OnlineWidget *, s32, s32);
-    char pad20[0x20];
-    void (*setFont)(OnlineWidget *, s32);
-    char pad44[0x0];
-    void (*setTextOffset)(OnlineWidget *, s32, f32, f32);
-    char pad48[0x4];
-    void (*setFlags)(OnlineWidget *, s32, s32);
-    char pad50[0x1C];
-    s32 (*setChoices)(OnlineWidget *, s32, char **);
-    char pad70[0x14];
-    void (*setListMode)(OnlineWidget *, s32);
-    char pad88[0x8];
-    void (*setRowHeight)(OnlineWidget *, f32);
-} OnlineWidgetMethods;
-
-struct OnlineWidget {
-    char pad[0x60];
-    OnlineWidgetMethods *methods;
-};
 
 typedef struct {
     char pad0[0x110];
-    OnlineWidget *items[8];
+    struct MpWidget *items[8];
     char pad130[0x4];
-    OnlineWidget *item9;
-    OnlineWidget *buddyList;
-    OnlineWidget *help;
+    struct MpWidget *item9;
+    struct MpWidget *buddyList;
+    struct MpWidget *help;
     char pad140[0x16C];
     s32 searchState;
     s32 lastAction;
@@ -62,7 +41,7 @@ s32 mp_menu_select_item(void *, s32, s32);
  */
 void mp_online_open(OnlineScreen *screen)
 {
-    OnlineWidget **items;
+    struct MpWidget **items;
     s32 i;
 
     items = screen->items;
@@ -79,24 +58,24 @@ void mp_online_open(OnlineScreen *screen)
     mp_menu_enter(screen);
     {
         char *second[2] = { mp_online_empty_text, text_get(0x100C) };
-        screen->buddyList->methods->setChoices(screen->buddyList, 2, second);
+        screen->buddyList->vtable->set_entries(screen->buddyList, 2, second);
     }
-    screen->buddyList->methods->setState(screen->buddyList, 2, 0);
-    screen->buddyList->methods->setListMode(screen->buddyList, 1);
-    screen->buddyList->methods->setFont(screen->buddyList, 1);
-    screen->buddyList->methods->setRowHeight(screen->buddyList, 0.048333347f);
-    screen->item9->methods->setState(screen->item9, 1, 0);
-    screen->item9->methods->setFlags(screen->item9, 0x40, 1);
-    screen->item9->methods->setTextOffset(screen->item9, 1, 0.32700002f, 0.0f);
+    screen->buddyList->vtable->on_state_change(screen->buddyList, 2, 0);
+    screen->buddyList->vtable->set_always_active(screen->buddyList, 1);
+    screen->buddyList->vtable->set_font_mode(screen->buddyList, 1);
+    screen->buddyList->vtable->set_row_pitch(screen->buddyList, 0.048333347f);
+    screen->item9->vtable->on_state_change(screen->item9, 1, 0);
+    screen->item9->vtable->set_flags(screen->item9, 0x40, 1);
+    screen->item9->vtable->set_shrink_to_fit(screen->item9, 1, 0.32700002f, 0.0f);
     for (i = 7; i >= 0; i--) {
-        (*items)->methods->setState(*items, 3, 0);
-        (*items)->methods->setFlags(*items, 0x40, 1);
-        (*items)->methods->setTextOffset(*items, 1, 0.33200002f, 0.0f);
+        (*items)->vtable->on_state_change(*items, 3, 0);
+        (*items)->vtable->set_flags(*items, 0x40, 1);
+        (*items)->vtable->set_shrink_to_fit(*items, 1, 0.33200002f, 0.0f);
         items++;
     }
-    screen->help->methods->setState(screen->help, 0, 0);
-    screen->help->methods->setFont(screen->help, 1);
-    screen->items[7]->methods->setState(screen->items[7], 0, 0);
+    screen->help->vtable->on_state_change(screen->help, 0, 0);
+    screen->help->vtable->set_font_mode(screen->help, 1);
+    screen->items[7]->vtable->on_state_change(screen->items[7], 0, 0);
     mp_menu_select_item(screen, 0, 0);
     screen->lastAction = 0;
     screen->requestBuddies = 1;

@@ -97,6 +97,8 @@ void container_widget_get_bounds(WidgetPlacement *widget, f32 *parent_rect, f32 
     x = (parent_rect[2] - parent_rect[0]) * x + parent_rect[0];
     y = widget->unk_14;
     y = (parent_rect[3] - parent_rect[1]) * y + parent_rect[1];
+    /* BUG: the sign of the horizontal anchor is wrong, so 1 puts the right edge at the position and 2 the left one. All other
+       widgets, and the vertical direction here, do it the other way round. */
     bounds[0] = x - widget->unk_18 * ((horizontal_anchor + 1.0f) / horizontal_scale);
     height = widget->height;
     bounds[1] = (y - height / vertical_scale) + (vertical_anchor * height) / vertical_scale;
@@ -468,7 +470,7 @@ void frame_widget_get_bounds(WidgetPlacement *widget, f32 *parent_rect, f32 *bou
 /* localdecomp:start func_003EF080 */
 /* Updates a frame widget: calls its callback, if it has one, with a. Returns 0. */
 s32 frame_widget_update(void *widget, s32 arg) {
-    void (*callback)(s32) = *(void (**)(s32))((u8 *)widget + 0x2C);
+    void (*callback)(s32) = (void (*)(s32)) ((struct GuiFrameElement *) widget)->unk_2C;
     if (callback != 0) {
         callback(arg);
     }
@@ -514,11 +516,11 @@ void *image_widget_construct(struct GuiSpriteElement *widget)
   widget->height = 0.5f;
   image_widget_set_image(widget, 0);
   widget_ref = &widget;
-  *((s8 *) (((u8 *) (*widget_ref)) + 0x4C)) = 0xA;
-  *((s16 *) (((u8 *) (*widget_ref)) + 0x4A)) = 0;
-  *((s32 *) (((u8 *) (*widget_ref)) + 0x34)) = 0;
-  *((s8 *) (((u8 *) (*widget_ref)) + 0x4E)) = 0;
-  *((s8 *) (((u8 *) (*widget_ref)) + 0x4D)) = 0;
+  ((struct GuiSpriteElement *) (*widget_ref))->fade_frames = 0xA;
+  ((struct GuiSpriteElement *) (*widget_ref))->unk_4A = 0;
+  ((struct GuiSpriteElement *) (*widget_ref))->on_update = 0;
+  ((struct GuiSpriteElement *) (*widget_ref))->fade_state = 0;
+  ((struct GuiSpriteElement *) (*widget_ref))->fade_step = 0;
   return *widget_ref;
 }
 /* localdecomp:end func_003EF110 */

@@ -21,10 +21,11 @@ typedef struct {
     u8 unk_7C;
 } AccountInfoState;
 typedef struct {
-    s16 unk_00;
-    u8 pad02[0x26];
-    s32 account_id;
-    s32 unk_2C;
+    /* 0x00 */ s16 unk_00;
+    /* 0x02 */ u8 unk_02[0x13];
+    /* 0x15 */ u8 unk_15[0x13];
+    /* 0x28 */ s32 account_id;
+    /* 0x2C */ s32 unk_2C;
 } AccountInfoRequest;
 typedef struct {
     u8 pad00;
@@ -119,7 +120,7 @@ void *mp_player_lookup_account_info_us(AccountInfoState *players, s32 account_id
     g = (AccountInfoLobby *)mp_lobby_context_us;
     x = g->unk_50;
     loc.unk_00 = mp_lookup_message_id_us[0];
-    mp_strcpy_us((u8 *)&loc + 0x15, x);
+    mp_strcpy_us(loc.unk_15, x);
     loc.account_id = account_id;
     players->unk_00 = 1;
     g->unk_01 = 1;

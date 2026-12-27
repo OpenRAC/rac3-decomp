@@ -70,7 +70,7 @@ void ring_projectile_update(struct Moby *moby) {
         moby->rotation.z = angle_add(moby->rotation.z, 0.034906585f);
         mat3_from_euler_vu0(&moby->matrix[0], &moby->rotation.x);
         if (vec_distance_xy(&moby->position, vars) <= vars->speed * 0.88f) {
-            if (vars->kind == 0 && moby->parent != 0 && ((struct Moby *)moby->parent)->oclass == 0x1AE0) {
+            if (vars->kind == 0 && moby->parent != 0 && moby->parent->oclass == 0x1AE0) {
                 ring_game_fail(moby->parent);
                 vars->kind += 3;
                 return;
@@ -96,7 +96,7 @@ void ring_projectile_update(struct Moby *moby) {
         moby_set_state(moby, 0, -1);
         break;
     case 2:
-        if (moby->parent != 0 && ((struct Moby *)moby->parent)->oclass == 0x1AE0) {
+        if (moby->parent != 0 && moby->parent->oclass == 0x1AE0) {
             ring_game_add_hit(moby->parent);
         }
         moby_remove(moby);
@@ -125,7 +125,7 @@ __asm__(".extern D_L03_001DE9F8, 4");
 extern void ring_projectile_particle_update(void);
 extern void damage_info_fill_unpushed(void *, void *, s32, f32);
 extern s32 coll_line(void *, void *, s32, void *, void *);
-extern u8 *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern void particle_emitter_init(u8 *, s32, s32, f32, s32, void *);
 
 typedef struct {
@@ -141,7 +141,7 @@ u8 *ring_projectile_spawn(struct Moby *source_moby, s32 joint, s32 kind, f32 spe
     vu0_v4 start, end, path, probe_end;
     u8 collision[0x30];
     struct RingProjectileVars *owner_vars = source_moby->pvar;
-    RingProjectileSpawnMoby *projectile;
+    struct Moby *projectile;
     RingProjectileSpawnVars *vars;
 
     moby_point_position(owner_vars->moby, joint, &start);
@@ -162,14 +162,14 @@ u8 *ring_projectile_spawn(struct Moby *source_moby, s32 joint, s32 kind, f32 spe
             }
         }
     }
-    projectile = (RingProjectileSpawnMoby *)moby_spawn(0x1C04, 0x80);
+    projectile = moby_spawn(0x1C04, 0x80);
     if (projectile) {
         projectile->update_dist = 0xFF;
         projectile->in_view = 1;
         projectile->draw_dist = 0x40;
         projectile->scale *= ring_projectile_model_scale;
-        projectile->owner = source_moby;
-        vars = projectile->state;
+        projectile->parent = source_moby;
+        vars = projectile->pvar;
         if (kind == 0 || kind == 3 || kind == 6) {
             projectile->in_view = 0;
             projectile->mode_flags |= 1;
@@ -188,7 +188,7 @@ u8 *ring_projectile_spawn(struct Moby *source_moby, s32 joint, s32 kind, f32 spe
         vars->start = start;
         vars->end = end;
         vars->moby = owner_vars->moby;
-        projectile->pos = vars->start;
+        projectile->position = vars->start;
     }
     if (ring_projectile_emitter_created == 0) {
         ring_projectile_emitter_created = 1;

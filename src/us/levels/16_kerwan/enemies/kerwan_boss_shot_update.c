@@ -7,6 +7,7 @@
 #include "structs/moby.h"
 #include "structs/shared_particles_records.h"
 #include "structs/enemies_types.h"
+#include "structs/particle.h"
 
 extern float rand_angle_us(void);
 
@@ -49,7 +50,7 @@ extern void vec_set_length_us(void *, void *, f32);
 extern f32 fast_atan2_us(f32, f32);
 extern f32 vec_length_xy_us(void *);
 extern f32 rand_range_us(f32, f32);
-extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern void vec_rotate_by_matrix_us(void *, void *, void *);
 extern f32 rand_angle_us(void);
 extern void particle_spawn_trailing_spark(void *, void *, s32, s32, s32, s32, f32);
@@ -80,7 +81,7 @@ void kerwan_boss_shot_update_us(struct Moby *self) {
     s32 target;
     s32 hit;
     struct Moby *o;
-    u8 *part;
+    struct Particle *part;
     struct HeroMobyRecord *cls;
     u8 **pp;
     vu0_q qpos, qvel;
@@ -132,8 +133,8 @@ void kerwan_boss_shot_update_us(struct Moby *self) {
     part = particle_spawn_ember_us(&pos, &vel, 0x3C, 0x7F, 0x606060, 3, 40000.0f, 1000.0f, 1.0f, -0.0002f, 0.0f);
     if (part != 0) {
         u8 c = D_L16_00220734_003E6748[0][0];
-        part[3] = 0x44;
-        part[2] = c;
+        part->blend = 0x44;
+        part->texture = c;
     }
     particle_spawn_ember_us(&self->position, &vel, 6, 0x7F, 0xB0B0B0, 3, 40000.0f, 1000.0f, 1.0f, -0.0004f, 0.0f);
     *(vu0_q *)&rot = 0;

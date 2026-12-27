@@ -8,6 +8,7 @@
 #include "structs/weapon.h"
 #include "vu0.h"
 #include "vu0.h"
+#include "structs/particle.h"
 extern f32 rand_range_us(f32, f32);
 extern f32 rand_range_signed_us(f32, f32);
 extern u8 *particle_type_textures_us[];
@@ -34,7 +35,7 @@ extern s32 ryno_missile_puff_texture_type_us;
 extern s32 ryno_missile_puff_texture_frame_us;
 __asm__(".extern D_L01_001DDDC0, 4");
 __asm__(".extern D_L01_001DDDC4, 4");
-extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0x18];
@@ -49,7 +50,7 @@ void ryno_missile_v1_puffs_us(struct Moby *m, vu0_q *input) {
     f32 distance;
     s32 count, i, spin, life, color, alpha;
     f32 size, speed;
-    u8 *particle;
+    struct Particle *particle;
 
     v[0] = *input;
     distance = ((RynoMissileV1PuffsVars *)m->pvar)->distance;
@@ -73,8 +74,8 @@ void ryno_missile_v1_puffs_us(struct Moby *m, vu0_q *input) {
         particle = particle_spawn_ember_us(&v[2], &v[1], (life), alpha, color, spin, 21000.0f, size, 1.0f, 0.0f, 1.0f);
         vec_add_ab(&v[2], &v[2], &v[3]);
         if (particle) {
-            particle[2] = particle_type_textures_us[ryno_missile_puff_texture_type_us][ryno_missile_puff_texture_frame_us];
-            particle[3] = alpha == 0x40 ? 0x48 : 0x44;
+            particle->texture = particle_type_textures_us[ryno_missile_puff_texture_type_us][ryno_missile_puff_texture_frame_us];
+            particle->blend = alpha == 0x40 ? 0x48 : 0x44;
         }
     }
 }

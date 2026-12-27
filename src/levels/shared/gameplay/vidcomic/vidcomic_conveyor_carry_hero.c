@@ -54,10 +54,11 @@ typedef struct S_003A1150t {
 
 
 typedef struct S_003A1150o {
-    u8 pad0[0x30];
-    f32 x;
-    f32 y;
-    f32 z;
+    /* 0x00 */ u8 unk_00[0x20];
+    /* 0x20 */ vu0_v4 unk_20;
+    /* 0x30 */ f32 x;
+    /* 0x34 */ f32 y;
+    /* 0x38 */ f32 z;
 } S_003A1150o;
 
 
@@ -131,7 +132,7 @@ void vidcomic_damage_volume_update(struct Moby *moby) {
                 for (i = 0; i < group->count; i++) {
                     cuboid = (cuboid_table + group->list[i] * 128);
                     half_width = vec_length(cuboid);
-                    half_depth = vec_length((u8 *)cuboid + 0x20);
+                    half_depth = vec_length(&cuboid->unk_20);
                     if (cuboid->x < target->position.x) {
                         gap = target_top.f[0] - (cuboid->x + half_width);
                         dx = 0.0f;

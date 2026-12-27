@@ -159,8 +159,8 @@ void final_boss_cutscene_fx(void) {
             }
         } else if (g->slot == 2) {
             if (g->frame >= 0x3BE) {
-                FinalBossCutsceneFxCutsceneMoby *t = g->actors[2];
-                moby_frame_rotation_matrix(t, (u8 *)t + 0xC0);
+                struct Moby *t = g->actors[2];
+                moby_frame_rotation_matrix(t, &t->matrix[0]);
                 draw_callback2_add(final_boss_draw_rings, t);
             }
         } else if (g->slot == 3) {
@@ -241,7 +241,7 @@ void final_boss_cutscene_fx(void) {
             {
             CutscenePlayback *h = &final_boss_playing_scene;
             if ((u32)(h->frame - 0x67A) < 0x5D && h->frame % 20 == 0) {
-                FinalBossCutsceneFxCutsceneMoby *t = h->actors[7];
+                struct Moby *t = h->actors[7];
                 if (t != 0) {
                     *(vu0_q *)&vC0 = *(vu0_q *)&vD0 = 0;
                     vC0.y = -8.00000095f;
@@ -249,7 +249,7 @@ void final_boss_cutscene_fx(void) {
                     vD0.z = 1.0f;
                     moby_frame_rotation_matrix(t, m100);
                     vec_rotate_by_matrix(&vD0, &vD0, m100);
-                    vec_add_ba(&vB0, &vD0, &t->pos);
+                    vec_add_ba(&vB0, &vD0, &t->position);
                     vec_rotate_by_matrix(&vC0, &vC0, m100);
                     glow_shot_spawn(0, &vB0, &vC0, 1, ((50 - (s32)((f32)(h->frame - 0x7C6) * 0.400000006f)) * 5 + 2) / 6, 0, 1.0f, 3.0f, 0.0f);
                 }
@@ -264,10 +264,10 @@ void final_boss_cutscene_fx(void) {
             if (final_boss_playing_scene.actors[7] != 0) draw_callback2_add(final_boss_scene_glow_draw, 0);
         } else if (g->slot == 4) {
             if ((u32)(g->frame - 0x2A) < 9 && !(g->frame & 1)) {
-                FinalBossCutsceneFxCutsceneMoby *t = g->actors[0];
+                struct Moby *t = g->actors[0];
                 if (t != 0) {
                     vu0_v4 *pv = &v;
-                    *(vu0_q *)pv = t->pos;
+                    *(vu0_q *)pv = *(vu0_q *)&t->position;
                     vec_jitter(pv, 5.0f);
                     v.z = v.z + 5.0f;
                     explosion_spawn(pv, 0, 0xF, 0xA, 0xF, 0, 0, 3, rand_range(1.5f, 2.5f), 0.0f, 0.0f, 2.0f,

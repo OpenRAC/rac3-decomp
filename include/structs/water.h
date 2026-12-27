@@ -27,7 +27,9 @@ typedef struct {
     /* 0x240 */ s32 reflection_colour[4];
     /* 0x250 */ s32 reflection_tag[4]; /* GIF tag of a strip of the reflection */
     /* 0x260 */ vu0_v4 fog;            /* z: near value, w: far value */
-    /* 0x270 */ s32 clip_flags[4];     /* depends on the corner of the screen that the grid starts from (assumed) */
+    /* 0x270 */ s32 clip_flags[4];     /* masks of VU clip flags (1: +x, 2: -x, 4: +y, 8: -y, 0x30: z), by
+                                       the edge of the screen that the grid starts from: the two sides
+                                       next to it, then the edge itself */
     /* 0x280 */ s32 texture_tag[4];    /* GIF tag for the two register writes below */
     /* 0x290 */ long texture;
     /* 0x298 */ s32 texture_register; /* 6: TEX0_1 */

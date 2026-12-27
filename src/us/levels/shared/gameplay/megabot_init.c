@@ -11,7 +11,7 @@ extern void megabot_init_us(struct Moby *, void *);
 /* localdecomp:start func_L06_0034FA90 */
 extern void *D_L06_0021CB00_0034FA90[];
 extern void func_L06_00350718_0034FA90(struct Moby *, void *);
-extern void *moby_spawn_us(s32, s32);
+extern struct Moby *moby_spawn_us(s32, s32);
 extern void megabot_double_scale(void *, void *);
 extern void moby_update_bounds_us(void *);
 extern void walker_set_params(void *, f32, f32, f32, f32);
@@ -40,7 +40,7 @@ void megabot_init_us(struct Moby *m, void *vars) {
     mb->draw_dist = 0x40;
     (((u8 *)mb->pclass))[0x46] = 5;
     {
-        u8 *ship = moby_spawn_us(0x169B, 0x80);
+        struct Moby *ship = moby_spawn_us(0x169B, 0x80);
         v->unk_260 = ship;
         v->unk_240 = ship;
     }

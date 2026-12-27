@@ -9,6 +9,7 @@
 #include "structs/pad.h"
 #include "structs/globals_camera.h"
 #include "structs/globals_gameplay.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L01_00412FE0 */
 #include "vu0.h"
@@ -542,10 +543,10 @@ void fps_cam_find_target(struct FpsCamCamState *cam_state) {
                 if (moby->in_view != 0 && moby->pclass != 0 && moby->pclass->kind == 5 &&
                     moby->collision != 0 && moby != cam_state->unk_BC && moby->oclass != 0x19C0 &&
                     moby->oclass != 0x1AE6) {
-                    f32 *r = moby_damage_record(moby);
+                    struct DamageRecord *r = moby_damage_record(moby);
                     if (r != 0) {
                         *(vu0_q *)&offset = 0;
-                        offset.z = r[4];
+                        offset.z = r->aim_height;
                         point = offset;
                         vec_rotate_by_matrix(pt, pt, moby->matrix);
                         vec_add_ab(&point, &point, &moby->position);

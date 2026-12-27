@@ -132,7 +132,7 @@ struct Moby *ryno_missile_spawn_us(struct RynoMissileWeapon *owner, vu0_q *posit
             d->unk_08 = p[2];
         }
         start = owner->unk_10;
-        start.z = ((f32 *)position)[2];
+        start.z = ((vu0_v4 *) position)->z;
         if (coll_line_us(&start, position, 0, (u8 *)D_001A4BE0_00382E18.body_moby, 0)) {
             obj->class_byte = 1;
             obj->position = coll_hit_point_us_l01;

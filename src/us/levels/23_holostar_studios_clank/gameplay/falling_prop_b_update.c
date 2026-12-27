@@ -44,7 +44,7 @@ __asm__(".extern D_L23_001D6764, 16");
 extern u8 *scenery_instances_holostar;
 __asm__(".extern D_L23_001E0094, 16");
 extern void falling_prop_b_init(void *);
-extern struct Moby *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern s32 sound_start_us(u8 *, s32, s32, s32, s32);
 extern void vec_set_length_us(void *, void *, f32);
 extern void moby_set_state(void *, s32, s32);
@@ -75,7 +75,7 @@ void falling_prop_b_update_us(struct Moby *self)
     vu0_v4 *pp;
     vu0_v4 *pq;
     struct FallingPropBVars *v = self->pvar;
-    struct Moby *t;
+    struct MobyHit *t;
     s32 i2;
     s32 i3;
     f32 r2;
@@ -91,7 +91,7 @@ void falling_prop_b_update_us(struct Moby *self)
     case 1:
         t = damage_queue_get(self, -1, 0);
         if (t != 0) {
-            if (D_L23_001DECC0_003B8BF8 >= prop_hit_sound_ready_frame_holostar_us && t->scale > 3.0f) {
+            if (D_L23_001DECC0_003B8BF8 >= prop_hit_sound_ready_frame_holostar_us && t->damage > 3.0f) {
                 sound_start_us((u8 *)moby_class_table_holostar_us[D_L23_001FDABC[0]]->sounds + 0x20,
                               0x10, (s32)self, 0, 0x400);
                 {

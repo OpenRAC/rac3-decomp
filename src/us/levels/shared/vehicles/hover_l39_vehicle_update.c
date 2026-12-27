@@ -2,6 +2,8 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
+#include "structs/mp_hero.h"
+#include "structs/moby.h"
 
 extern struct GameCamera mp_game_cameras_us[];
 #include "vu0.h"
@@ -58,7 +60,7 @@ extern void camera_end_current(s32, s32);
 extern void hover_vehicle_sound_update(void *);
 extern f32 vec_distance_squared(void *, void *);
 extern void moby_ground_probe(void *);
-extern HoverPlayer *hero_local_get_us(s32);
+extern struct MpHero *hero_local_get_us(s32);
 extern void mp_hover_vehicle_reset();
 extern void hover_vehicle_move();
 extern void hover_vehicle_sync_us();
@@ -70,9 +72,9 @@ extern void hover_vehicle_shake_occupants_us();
 /* Main update of a vehicle moby: on the first frame creates its vehicle record, registers the
    class callbacks and initializes the pvars; afterwards releases the gunner camera when the seat
    empties, updates the sounds and tracks its occupants. */
-void hover_l39_vehicle_update_us(HoverVehicleMoby *self)
+void hover_l39_vehicle_update_us(struct Moby *self)
 {
-    struct MpHoverVehicleMobysUnk68 *pv = self->pv;
+    struct MpHoverVehicleMobysUnk68 *pv = self->pvar;
     HoverVehicleRecord *obj;
     s32 v;
 
@@ -81,31 +83,31 @@ void hover_l39_vehicle_update_us(HoverVehicleMoby *self)
         return;
     }
     obj = (HoverVehicleRecord *)pv->unk_384;
-    switch (self->state) {
+    switch (self->behavior) {
     case 0: {
         u8 *mobys = mp_moby_instances_us;
         s32 i;
         for (i = 0; i < 18; i++) {
             v = pv->unk_308[i];
             if (v != -1) {
-                HoverVehicleMoby *m = (HoverVehicleMoby *)(mobys + (v << 8));
+                struct Moby *m = (struct Moby *)(mobys + (v << 8));
                 m->collision = 0;
-                m->flags |= 0x41;
+                m->mode_flags |= 0x41;
             }
         }
-        self->f32 = 0x1FF;
+        self->draw_dist = 0x1FF;
         self->update_dist = 0xFF;
         if (mp_hover_vehicle_mobys_us[0] == 0)
             mp_hover_vehicle_mobys_us[0] = self;
         else if (D_L39_0024AFD0_005462A8[1] == 0)
             D_L39_0024AFD0_005462A8[1] = self;
-        position_snap_to_ground(self, self->pos, 2.5f);
-        self->unk_18 += 1.0f;
+        position_snap_to_ground(self, &self->position, 2.5f);
+        self->position.z += 1.0f;
         pv->unk_00 = pv->unk_30;
-        self->flags |= 0x5820;
-        self->pclass->unk_46 = 5;
+        self->mode_flags |= 0x5820;
+        self->pclass->kind = 5;
         vehicle_class_register(1, mp_hover_vehicle_reset, hover_vehicle_move, hover_vehicle_sync_us, func_L01_00420360_005462A8, hover_vehicle_animate, hover_vehicle_gunner_update_us, hover_vehicle_shake_occupants_us);
-        self->unk_90 = *(HoverVehicleRecord **)&pv->unk_384 = vehicle_create_us(1, self, 0xFFFFFFFF, 3600, 0x8000000, 2.5f);
+        self->guber = *(HoverVehicleRecord **)&pv->unk_384 = vehicle_create_us(1, self, 0xFFFFFFFF, 3600, 0x8000000, 2.5f);
         self->pending_flags &= 0xE7;
         autoaim_table_add(self, -1);
         hover_vehicle_init_pvars_us(self);
@@ -114,7 +116,7 @@ void hover_l39_vehicle_update_us(HoverVehicleMoby *self)
                 pv->unk_3D0 = 0;
         }
         if (pv->unk_3D0 == 0)
-            self->unk_BC = 8;
+            self->class_byte = 8;
         pv->unk_431 = pv->unk_430 = pv->unk_432 = -1;
         pv->unk_433 = -1;
         pv->unk_434 = 2;
@@ -127,7 +129,7 @@ void hover_l39_vehicle_update_us(HoverVehicleMoby *self)
             local_hero_vehicle_view_mode_us = 0;
             camera_end_current(pv->player, 0);
             self->opacity = 0x80;
-            self->flags &= 0xF7FF;
+            self->mode_flags &= 0xF7FF;
             pv->player = -1;
         }
         break;
@@ -141,8 +143,8 @@ void hover_l39_vehicle_update_us(HoverVehicleMoby *self)
         break;
     }
     hover_vehicle_sound_update(self);
-    if (self->unk_BC != 10 && self->in_view != 0) {
-        if (vec_distance_squared(mp_game_cameras_us, self->pos) < 484.0f) {
+    if (self->class_byte != 10 && self->in_view != 0) {
+        if (vec_distance_squared(mp_game_cameras_us, &self->position) < 484.0f) {
             moby_ground_probe(self);
             self->shadow_range = 20;
         }
@@ -162,15 +164,15 @@ void hover_l39_vehicle_update_us(HoverVehicleMoby *self)
         }
     }
     if (pv->unk_382 != 0) {
-        HoverPlayer *pl = hero_local_get_us(pv->unk_382 - 1);
-        if (pl != 0 && pl->unk_2D0 != 0) {
+        struct MpHero *pl = hero_local_get_us(pv->unk_382 - 1);
+        if (pl != 0 && pl->ground_frames != 0) {
             u32 w[2];
             u32 c;
-            u8 *pp = &pl->unk_19E6;
-            if (pl->unk_19E6 == 0) {
+            u8 *pp = &pl->state_type[0];
+            if (pl->state_type[0] == 0) {
                 c = 0;
             } else {
-                s32 n = pl->unk_19E6;
+                s32 n = pl->state_type[0];
                 s32 k = ((u32)pp - n) & 7;
                 s32 i;
                 u8 *b = (u8 *)w;

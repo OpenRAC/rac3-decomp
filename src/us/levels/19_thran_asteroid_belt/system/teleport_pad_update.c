@@ -5,6 +5,7 @@
 #include "pvars/thran_asteroid_belt.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "structs/particle.h"
 
 #include "vu0.h"
 #include "structs/thran_asteroid_belt_records.h"
@@ -56,7 +57,7 @@ extern f32 rand_range_signed_us(f32, f32);
 extern f32 rand_range_us(f32, f32);
 extern void vec_set_length_us(void *, void *, f32);
 extern s32 rand_int_us(s32, s32);
-extern u8 *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern void draw_callback_add(void (*)(void *), void *);
 extern void teleport_pad_draw_beams(void *);
 extern void message_screen_moby_queue_draw(void *);
@@ -70,7 +71,7 @@ extern void sound_stop_us(s32);
    throws sparkles and loops a sound while active. */
 void teleport_pad_update_us(struct Moby *self) {
     struct TeleportDissolveVars *p;
-    u8 *q;
+    struct Particle *q;
     struct Moby *obj;
     s32 i;
     s32 n;
@@ -244,7 +245,7 @@ after:
                 rnd = -(rnd << 1);
                 q = particle_spawn_sprite_us(&pos, &dir, rand_int_us(10, 20), 0x505070, rnd, 0x30, 0x30, 218399.984375f, 6300.0f, -0.0008333333535119891f, 0);
                 if (q) {
-                    q[2] = *eed->unk_D4;
+                    q->texture = *eed->unk_D4;
                 }
             }
             draw_callback_add(teleport_pad_draw_beams, self);

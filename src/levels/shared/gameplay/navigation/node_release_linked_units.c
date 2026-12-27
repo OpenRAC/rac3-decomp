@@ -29,13 +29,13 @@ void node_release_linked_units(struct Moby *moby) {
         list = moby_group_table[vars->moby_group_index];
         while ((vars->moby_group_index & 0xFF) != 255 && vars->moby_group_index <= moby_group_last_index && list != 0
                && ((s16)list[-1] >= 0 || list == moby_group_table[vars->moby_group_index])) {
-            u8 *unit = moby_array + ((*list & 0x7FFF) << 8);
+            struct Moby *unit = moby_array + ((*list & 0x7FFF) << 8);
             if (unit == 0) {
                 break;
             }
             list++;
-            if (unit[0x20] == 37) {
-                unit[0x20] = 38;
+            if (unit->state == 37) {
+                unit->state = 38;
             }
         }
     }
@@ -43,9 +43,9 @@ void node_release_linked_units(struct Moby *moby) {
     for (i = 0; i < 8; i++) {
         s32 e = *direct++;
         if (e != -1) {
-            u8 *unit = (u8 *)((e << 8) + (s32)moby_array);
-            if (unit[0x20] == 37) {
-                unit[0x20] = 38;
+            struct Moby *unit = (u8 *)((e << 8) + (s32)moby_array);
+            if (unit->state == 37) {
+                unit->state = 38;
             }
         }
     }

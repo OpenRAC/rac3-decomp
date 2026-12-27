@@ -5,39 +5,19 @@
 #include "names/variants/levels/39_multiplayer_menu/network/mp_online_input.h"
 #include "structs/globals_network.h"
 #include "structs/globals_ui.h"
+#include "structs/mp_widgets.h"
 
 /* declared by functions of L39_006B0720.c, which this file was cut from */
 void mp_menu_destroy(void *, s32);
 
 /* localdecomp:start func_L39_006B19E0 */
-typedef struct OnlineWidget OnlineWidget;
-typedef struct {
-    u8 pad0[0x1C];
-    void (*setState)(OnlineWidget *, s32, s32);
-    u8 pad20[0x30 - 0x20];
-    void (*getPosition)(OnlineWidget *, f32 *, f32 *);
-    u8 pad34[0x8C - 0x34];
-    s32 (*getSelection)(OnlineWidget *);
-    u8 pad90[0x9C - 0x90];
-    s32 (*getRowPosition)(OnlineWidget *, f32 *, f32 *);
-    u8 padA0[0xB8 - 0xA0];
-    void (*setEditText)(OnlineWidget *, char *);
-    u8 padBC[0xDC - 0xBC];
-    void (*setImage)(OnlineWidget *, s32);
-} OnlineWidgetMethods;
-struct OnlineWidget {
-    u8 pad0[0x4];
-    s32 state;
-    u8 pad8[0x60 - 0x8];
-    OnlineWidgetMethods *methods;
-};
 typedef struct {
     u8 pad0[0x110];
-    OnlineWidget *items[8];
-    OnlineWidget *item8;
+    struct MpWidget *items[8];
+    struct MpWidget *item8;
     u8 pad134[0x138 - 0x134];
-    OnlineWidget *buddyList;
-    OnlineWidget *help;
+    struct MpWidget *buddyList;
+    struct MpWidget *help;
     u8 pad140[0x290 - 0x140];
     s32 focus;
     u8 pad294[0x2A8 - 0x294];
@@ -80,7 +60,7 @@ void mp_player_details_select(void *, s32, s32);
 extern void mp_menu_highlight_set(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
 
 /* Return the current widget state. */
-static __inline__ s32 getType_006B19E0(OnlineWidget *widget) {
+static __inline__ s32 getType_006B19E0(struct MpWidget *widget) {
     return widget->state;
 }
 
@@ -90,15 +70,15 @@ static __inline__ s32 getType_006B19E0(OnlineWidget *widget) {
  */
 s32 mp_online_input(OnlineScreen *screen, s32 event) {
     s32 selection;
-    OnlineWidget **itemPtr;
-    OnlineWidget *widget;
+    struct MpWidget **itemPtr;
+    struct MpWidget *widget;
     s32 i;
     s32 first;
     s32 last;
     s32 state;
     s32 text;
     struct MpMenuManager *manager;
-    OnlineWidget **rows;
+    struct MpWidget **rows;
     struct MpLobbyContextClan *lobby;
     s32 createChannel;
     s32 cityChannel;
@@ -122,7 +102,7 @@ s32 mp_online_input(OnlineScreen *screen, s32 event) {
         case 6:
         case 7: selection = 6; break;
         }
-        screen->item8->methods->setImage(screen->item8, selection);
+        screen->item8->vtable->set_image(screen->item8, selection);
     }
     if (mp_online_navigate(screen, event)) {
         level_sound_play_now(3, 0, 0);
@@ -234,7 +214,7 @@ s32 mp_online_input(OnlineScreen *screen, s32 event) {
             mp_menu_manager->goto_id = 0x26;
             return 1;
         case 10: {
-            s32 buddyIndex = screen->buddyList->methods->getSelection(screen->buddyList);
+            s32 buddyIndex = screen->buddyList->vtable->get_cursor(screen->buddyList);
             if (buddyIndex != -1) {
                 mp_player_details_select(mp_menu_manager->screens[27], screen->buddyIds[buddyIndex], 1);
                 mp_menu_manager->goto_id = 0x1B;
@@ -245,10 +225,10 @@ s32 mp_online_input(OnlineScreen *screen, s32 event) {
     }
     if (screen->focus == 10) {
         rows = screen->items;
-        screen->buddyList->methods->getRowPosition(screen->buddyList, &left, &right);
+        screen->buddyList->vtable->set_text_position(screen->buddyList, &left, &right);
         rows += screen->focus;
         {
-            s32 currentCity = (*rows)->methods->getSelection(*rows);
+            s32 currentCity = (*rows)->vtable->get_cursor(*rows);
             s32 arrows = currentCity > 0;
             if (currentCity < screen->buddyCount - 1) {
                 arrows |= 2;
@@ -258,7 +238,7 @@ s32 mp_online_input(OnlineScreen *screen, s32 event) {
     } else {
         rows = screen->items;
         itemPtr = &rows[screen->focus]; widget = *itemPtr;
-        widget->methods->getPosition(widget, &x, &y);
+        widget->vtable->get_position(widget, &x, &y);
         first = -1;
         last = -1;
         for (i = 0; i < 8; i++, rows++) {
@@ -286,10 +266,10 @@ s32 mp_online_input(OnlineScreen *screen, s32 event) {
     case 1: text = 0x11F0; break;
     }
     if (text >= 0) {
-        screen->help->methods->setEditText(screen->help, text_get(text));
-        screen->help->methods->setState(screen->help, 1, 0);
+        screen->help->vtable->set_text(screen->help, text_get(text));
+        screen->help->vtable->on_state_change(screen->help, 1, 0);
     } else {
-        screen->help->methods->setState(screen->help, 0, 0);
+        screen->help->vtable->on_state_change(screen->help, 0, 0);
     }
     return 0;
 }

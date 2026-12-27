@@ -12,6 +12,7 @@
 #include "structs/weapon.h"
 #include "structs/globals_render.h"
 #include "structs/render_types.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L01_0033D2B8 */
 extern f32 counter_spin_rate_degrees;
@@ -149,8 +150,8 @@ void arc_weapon_update(struct Moby *weapon) {
             damage.source = weapon;
             hero.anim_rate = 0.0f;
             set_vector_length_xy(&damage, &damage, 1.0f);
-            ((f32 *)&damage)[2] = 1.0f;
-            ((f32 *)&damage)[3] = 5627.9248f;
+            ((vu0_v4 *) &damage)->z = 1.0f;
+            ((vu0_v4 *) &damage)->w = 5627.9248f;
             damage.unk_19 = 2;
             damage.oclass = *(u16 *)&weapon->oclass;
             damage.unk_18 = 3;
@@ -245,7 +246,7 @@ void weapon_arc_start(void *weapon, struct Moby *target, s32 travel_frames) {
 
     for (i = 0; i < 3; i++) {
         struct WeaponArcs *arc = &arcs[i];
-        f32 *damage_record;
+        struct DamageRecord *damage_record;
         vu0_v4 *zero = (vu0_v4 *)&arc_weapon_muzzle_position;
 
         if (arc->weapon != 0) {
@@ -281,7 +282,7 @@ void weapon_arc_start(void *weapon, struct Moby *target, s32 travel_frames) {
         damage_record = moby_damage_record(target);
         if (damage_record != 0) {
             moby_gravity_up(target, &up, 1);
-            vec_scale(&up, &up, damage_record[4]);
+            vec_scale(&up, &up, damage_record->aim_height);
             __asm__("lqc2 $vf2, %2\n\tlqc2 $vf1, %1\n\tvadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0"
                     : "=m"(arc->pos) : "m"(up), "m"(target->position) : "vf1", "vf2");
         } else {
@@ -340,11 +341,11 @@ void weapon_arcs_update(void *weapon) {
         arc->unk_14 = fast_sin(arc->unk_68) * arc->unk_80;
         arc->unk_18 = -fast_sin(arc->unk_6C) * arc->unk_84;
         if (arc->target != 0) {
-            f32 *damage_record = moby_damage_record(arc->target);
+            struct DamageRecord *damage_record = moby_damage_record(arc->target);
 
             if (damage_record != 0) {
                 moby_gravity_up_0033DBE8(arc->target, &up, 1);
-                vec_scale(&up, &up, damage_record[4]);
+                vec_scale(&up, &up, damage_record->aim_height);
                 __asm__("lqc2 $vf1, %1\n\tlqc2 $vf2, %2\n\tvadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0"
                         : "=m"(arc->pos) : "m"(up), "m"(((struct Moby *)arc->target)->position) : "vf1", "vf2");
             } else {

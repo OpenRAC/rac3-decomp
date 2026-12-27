@@ -34,7 +34,7 @@ void splash_emitter_init(struct Moby *moby, SplashEmitterVars *pvars) {
     s32 i;
     Cuboid *cuboid;
 
-    mat3_from_euler_vu0((u8 *)o + 0xC0, (u8 *)o + 0xF0);
+    mat3_from_euler_vu0(&o->unk_C0, &o->unk_F0);
     if (pvars->cnt20 > 32) {
         pvars->cnt20 = 32;
     }
@@ -115,7 +115,7 @@ s32 splash_emitter_random_point(struct Moby *moby, SplashEmitterVars *pvars, str
     range = range_scale * params->range;
     if (params->cuboid_index != -1) {
         cuboid = (SplashCuboid *)(cuboids + (params->cuboid_index << 7));
-        height_diff = fabs_asm(((f32 *)&camera_position.pos)[2] - cuboid->unk_38);
+        height_diff = fabs_asm(camera_position.pos.z - cuboid->unk_38);
     } else {
         height_diff = fabs_asm(((f32 *)&camera_position.pos)[2] - moby->position.z);
     }

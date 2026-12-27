@@ -10,17 +10,6 @@
 
 struct Moby;
 
-/* Used by UpdateTimedChildEffects and materialize_mobys_update. */
-struct UpdateTimedChildEffectsVars {
-    /* 0x00 */ s32 colour;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ f32 scale;
-    /* 0x10 */ struct Moby *moby;
-    /* 0x14 */ u8 unk_14[0x1c];
-    /* 0x30 */ s32 color;
-};
-
 /* Used by actor_script_setup, actor_script_update and 15 more. */
 struct OrderVars {
     /* 0x00 */ u8 unk_00[0x2c];
@@ -177,23 +166,6 @@ struct Debris3Vars {
     /* 0x38 */ s32 additive;
     /* 0x3C */ s16 puff_size;
     /* 0x3E */ s16 puff_growth;
-};
-
-/* Used by debris_update. */
-struct Debris2Vars {
-    /* 0x00 */ vu0_v4 unk_00;
-    /* 0x10 */ f32 pitch;
-    /* 0x14 */ f32 yaw;
-    /* 0x18 */ s16 timer;
-    /* 0x1A */ s16 duration;
-    /* 0x1C */ s16 scale;
-    /* 0x1E */ s16 alpha;
-    /* 0x20 */ u8 unk_20[0x10];
-    /* 0x30 */ s32 kind;
-    /* 0x34 */ s32 collide;
-    /* 0x38 */ s32 texture;
-    /* 0x3C */ s16 base_size;
-    /* 0x3E */ s16 size_growth;
 };
 
 /* Used by deployable_10a9_trail_mp and deployable_10a9_update_mp. */
@@ -378,17 +350,6 @@ struct FluxTrailVars {
     /* 0x24 */ f32 unk_24;
 };
 
-/* Used by func_L13_0033A4A8. */
-struct ClassL13_0033a4a8Vars {
-    /* 0x00 */ f32 last_points;
-    /* 0x04 */ s16 flash_frames;
-    /* 0x06 */ u8 unk_06[2];
-    /* 0x08 */ s32 color;
-    /* 0x0C */ s32 sound_slot;
-    /* 0x10 */ f32 zap_cooldown;
-    /* 0x14 */ s32 bolt_cooldown;
-};
-
 /* Used by fx_ring_spawn and fx_ring_update. */
 struct FxRingVars {
     /* 0x00 */ f32 grow;
@@ -524,22 +485,6 @@ struct LightningBoltVars {
     /* 0x1C */ u8 unk_1C[0x14];
     /* 0x30 */ vu0_v4 unk_30;
     /* 0x40 */ vu0_v4 unk_40;
-};
-
-/* Used by materialize_effect_spawn. */
-struct MaterializeEffectVars {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ void *mobys;
-    /* 0x14 */ u8 unk_14[0xc];
-    /* 0x20 */ s32 flags;
-    /* 0x24 */ u8 unk_24[0xc];
-    /* 0x30 */ s32 colors;
-};
-
-/* Used by materialize_fx_emit_sparkles. */
-struct MaterializeFxEmitSparklesVars {
-    /* 0x00 */ u8 unk_00[0x1c];
-    /* 0x1C */ void *unk_1C;
 };
 
 /* Used by mounted_turret_update, turret_damage_update and 2 more. */
@@ -742,6 +687,8 @@ struct ShieldChargerFireVars {
     /* 0x0C */ s32 unk_0C;
     /* 0x10 */ s32 unk_10;
     /* 0x14 */ s32 unk_14;
+    /* 0x18 */ u8 unk_18[0x8];
+    /* 0x20 */ u8 unk_20[0x10];
 };
 
 /* Used by shield_draw, shield_shell_draw and 2 more. */

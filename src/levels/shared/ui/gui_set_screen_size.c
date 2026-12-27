@@ -231,13 +231,13 @@ s32 gui_element_set_text_scale(s32 element_id, f32 value)
   }
   element = (void *) gui_page_find_element(gui_manager_current_page(ready_manager), element_id);
   missing = element == 0;
-  if (missing || ((*((s32 (**)(void *, s32)) (((u8 *) (*((void **) (((u8 *) element) + 8)))) + 0x10)))(element, gui_element_type_id_l01) == 0))
+  if (missing || ((((struct GuiElement *) element)->methods->is_kind)(element, gui_element_type_id_l01) == 0))
   {
     element = 0;
   }
   if (element != 0)
   {
-    element_type = (*((s32 (**)(void *)) (((u8 *) (*((void **) (((u8 *) element) + 8)))) + 0xC)))(element);
+    element_type = (((struct GuiElement *) element)->methods->get_kind)(element);
  do { } while (0);
     handler = (void *) gui_l01_handlers_find_small_f32(gui_set_text_scale_handlers, element_type);
     if (handler != 0)

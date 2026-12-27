@@ -9,6 +9,7 @@
 #include "structs/obani_moons_records.h"
 #include "structs/globals_gameplay.h"
 #include "structs/weapons_types.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L11_0034B900 */
 #include "vu0.h"
@@ -51,7 +52,7 @@ extern f32 vec_distance_squared(void *, void *);
 extern void laser_relay_shut_off(u8 *);
 extern f32 shield_charger_points_get(void);
 extern s32 moby_is_class_500_to_540_us(void *);
-extern u8 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern s32 class_sound_play(s32, s32, void *, s32);
 extern s32 coll_line_us(void *, void *, s32, void *, void *);
 extern f32 vec3_dot_us(void *, void *);
@@ -381,13 +382,13 @@ void laser_beam_trace_us(struct Moby *mob, LaserBeamTraceLaserEmitterVars *s, s3
                 continue;
             }
         } else {
-            struct LaserBeamTraceRecord *y = moby_damage_record_us((u8 *)coll_hit_result_obani.moby);
+            struct DamageRecord *y = moby_damage_record_us((u8 *)coll_hit_result_obani.moby);
 
             if (y == 0) {
                 if ((u8 *)coll_hit_result_obani.moby == slot->moby && frame_counter_obani - slot->time < 60) {
                     continue;
                 }
-            } else if (y->unk_18 == mob && y->unk_1C < 59) {
+            } else if (y->attacker == mob && y->unk_1C < 59) {
                 continue;
             }
         }

@@ -36,7 +36,7 @@ void mp_draw_flat_box(s32 top, s32 bottom, s32 left, s32 right, unsigned long co
     *(vu0_q *)&tag->mp_font_print_tag = *(vu0_q *)mp_flat_box_setup_tag;
     *(s16 *)mp_packet_cursor = -0x7FFF;
     primitive = (struct MpPacketCursor *)mp_packet_cursor;
-    colourWord = (u8 *)primitive + 0x10;
+    colourWord = &primitive->mp_font_print_tag;
     mp_packet_cursor = (s32)colourWord;
     *(long *)&primitive->mp_font_print_tag = 0x144;
     colourWord->colour = colour;
@@ -45,7 +45,7 @@ void mp_draw_flat_box(s32 top, s32 bottom, s32 left, s32 right, unsigned long co
     *(vu0_q *)&vertexTag->mp_font_print_tag = *(vu0_q *)mp_flat_box_vertex_tag;
     *(s16 *)mp_packet_cursor = -0x7FFC;
     strip = (struct MpPacketCursor *)mp_packet_cursor;
-    vertices = (u8 *)strip + 0x10;
+    vertices = &strip->mp_font_print_tag;
     mp_packet_cursor = (s32)vertices;
     *(long *)&strip->mp_font_print_tag = ((left << 4) + mp_screen_left_fixed_0027EEB8 - 8) | ((long)((top << 4) + mp_screen_top_fixed_0027EEB8 - 8) << 16) | 0xFFFFF000000000UL;
     *(long *)&vertices->unk_08 = ((right << 4) + mp_screen_left_fixed_0027EEB8 - 8) | ((long)((top << 4) + mp_screen_top_fixed_0027EEB8 - 8) << 16) | 0xFFFFF000000000UL;

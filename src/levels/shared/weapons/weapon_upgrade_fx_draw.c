@@ -22,6 +22,7 @@
 #include "structs/effects_types.h"
 #include "structs/weapons_types.h"
 #include "structs/camera.h"
+#include "structs/particle.h"
 
 typedef struct {
     s32 unk_00;
@@ -386,7 +387,7 @@ typedef struct {
 __asm__(".extern D_L01_001DE000, 4");
 extern s32 dread_blast_active;
 extern u8 *hero_moby[];
-extern void *moby_spawn(s32 class_id, s32 flags);
+extern struct Moby *moby_spawn(s32 class_id, s32 flags);
 extern void mat3_from_euler_vu0(u8 *, u8 *);
 extern void gravity_direction(void *position, void *normal, s32 flags);
 extern void vec_set_length(void *out, void *in, f32 length);
@@ -1484,14 +1485,14 @@ extern void vec_random_direction_length(vu0_v4 *v, f32 a, f32 b);
 extern f32 rand_range(f32 a, f32 b);
 extern f32 rand_range_signed(f32 a, f32 b);
 extern s32 rand_below(s32 a);
-extern u8 *particle_spawn_sprite(void *pos, vu0_v4 *vel, s32 life, s32 col, s32 d, s32 e, s32 f, f32 a, f32 b, f32 c, s32 g);
+extern struct Particle *particle_spawn_sprite(void *pos, vu0_v4 *vel, s32 life, s32 col, s32 d, s32 e, s32 f, f32 a, f32 b, f32 c, s32 g);
 
 /* Four casts of black then violet puffs from the V5 shock wave. */
 void whip_wave_dark_puffs(void *pos) {
     vu0_v4 velocity;
     f32 up, size, scale;
     s32 i, d;
-    u8 *puff;
+    struct Particle *puff;
 
     for (i = 3; i >= 0; i--) {
         vec_random_direction_length(&velocity, 0.0300000012f, 0.0800000057f);
@@ -1510,15 +1511,15 @@ void whip_wave_dark_puffs(void *pos) {
         puff = particle_spawn_sprite(pos, &velocity, 0x32, 0, d, 0x7F, 0x7F,
                               rand_range(0.800000011921f, scale) * 210000.0f * size, size * 2100.0f, 0.00624000048f, 6);
         if (puff != 0) {
-            puff[3] = 0x44;
-            puff[2] = particle_type_textures_00395020.puff_tex[0];
+            puff->blend = 0x44;
+            puff->texture = particle_type_textures_00395020.puff_tex[0];
         }
         d = (s32)rand_range_signed(2.0f, 3.0f);
         puff = particle_spawn_sprite(pos, &velocity, 0x32, 0x7C0030, d, 0x30, 0x30,
                               rand_range(0.800000011921f, scale) * 210000.0f * scale * size, size * 4200.0f, 0.00624000048f, 0);
         if (puff != 0) {
-            puff[3] = 0x44;
-            puff[2] = particle_type_textures_00395020.puff_tex[0];
+            puff->blend = 0x44;
+            puff->texture = particle_type_textures_00395020.puff_tex[0];
         }
     }
 }
@@ -1541,7 +1542,7 @@ void whip_wave_rocks(void *pos, s32 high) {
     vu0_v4 velocity;
     f32 size;
     s32 i, col_a, col_b, pick;
-    u8 *rock;
+    struct Particle *rock;
 
     for (i = 0; i < whip_wave_rock_count; i++) {
         if (high == 0) {
@@ -1564,8 +1565,8 @@ void whip_wave_rocks(void *pos, s32 high) {
         rock = particle_spawn_sprite(pos, &velocity, (rand_int(90, 150) * 5 + 2) / 6, col_a, -2, 0x7F, 0x7F, size * 210000.0f, size * 210000.0f, 0.00624000048f, 0);
         if (rock != 0) {
             u8 tex = particle_type_textures_00395288.rock_tex[rand_below(3) + 10];
-            rock[3] = 0x44;
-            rock[2] = tex;
+            rock->blend = 0x44;
+            rock->texture = tex;
         }
     }
 }
@@ -1601,23 +1602,6 @@ typedef struct {
     s32 mode;                   /* 0x70 */
     void *target;               /* 0x74 */
 } AgentCometVars;
-typedef struct {
-    u8 pad0[0x10];
-    vu0_v4 pos;                 /* 0x10 */
-    u8 state;                   /* 0x20 */
-    u8 pad21[0x2C - 0x21];
-    f32 scale;                    /* 0x2C */
-    u8 pad30[4];
-    u16 flags;                  /* 0x34 */
-    u8 pad36[0x68 - 0x36];
-    AgentCometVars *vars;            /* 0x68 */
-    u8 pad6C[0x78 - 0x6C];
-    s32 color;                  /* 0x78 */
-    u8 pad7C[0xB8 - 0x7C];
-    s32 parent;                    /* 0xB8 */
-    u8 padBC[4];
-    u8 matrix[0x10];               /* 0xC0 */
-} AgentCometMoby;
 extern struct CollResult coll_result;
 extern struct WeaponRow weapon_table_l01[];
 extern u8 item_weapon_rows[];
@@ -1638,19 +1622,19 @@ extern struct Hero hero_003954E0;
 extern s32 coll_line(void *, void *, s32, void *, s32);
 extern s32 coll_sphere_push(void *, s32, void *, f32);
 extern void ball_damage_pushed(void *, void *, f32, f32, f32, s32, s32, s32, s32);
-extern void explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
+extern struct Moby *explosion_spawn(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
     s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void particle_spawn_spark(void *, void *, s32, f32, f32);
 extern void comet_end_fx(void *, s32, void *, void *, f32);
-extern u8 *particle_spawn_smoke(void *, s32, void *, u32, f32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_smoke(void *, s32, void *, u32, f32, f32, f32, f32, s32);
 extern void particle_spawn_packed_frames(void *, void *, void *, s32, s32, s32, s32, s32, f32, s32, s32);
 extern void agent_comet_glow_draw(void *, u32, f32, s32, f32, s32, s32, void *);
 
 /* Update of the agents' comet. In flight it falls, homes on its target and trails smoke and
    sparks; on hitting something or a moby it deals damage and explodes, then lingers as a glow
    for 12 frames before it is deleted. */
-void agent_comet_update(AgentCometMoby *self) {
-    AgentCometVars *vars = self->vars;
+void agent_comet_update(struct Moby *self) {
+    AgentCometVars *vars = self->pvar;
     struct Moby *hit_moby;
     vu0_v4 *position;
     vu0_v4 old_position;         /* 0x90 */
@@ -1666,7 +1650,7 @@ void agent_comet_update(AgentCometMoby *self) {
     struct AgentCometParticleData *particle_data;
 
     if (self->state != 0) {
-        vec_copy_unless_flag(&self->pos, &self->pos);
+        vec_copy_unless_flag(&self->position, &self->position);
         for (i = 0; i < 3; i++) {
             vec_copy_unless_flag(&vars->trail[i], &vars->trail[i]);
         }
@@ -1675,46 +1659,46 @@ void agent_comet_update(AgentCometMoby *self) {
     switch (self->state) {
     case 0:
         for (i = 0; i < 3; i++) {
-            vars->trail[i] = self->pos;
+            vars->trail[i] = self->position;
         }
         self->state = 1;
         if (hero_003954E0.look_cam_mode != 0) {
-            aim_bend_to_point(vars, &self->pos, vec_length(vars), 30.0f, 1.39626336f);
+            aim_bend_to_point(vars, &self->position, vec_length(vars), 30.0f, 1.39626336f);
         }
     case 1:
 
         {
-            vu0_v4 *pos = &self->pos;
+            vu0_v4 *pos = &self->position;
             old_position = *pos;
         }
         projectile_curve_update(vars->curve_slot, vars, 0);
-        vec_add_ab(&self->pos, &self->pos, &vars->vel);
+        vec_add_ab(&self->position, &self->position, &vars->vel);
         if (vars->target != 0) {
             target_mark_draw(&c0.v, vars->target, 0);
-            vec_sub_ba(&to_target, &c0.v, &self->pos);
+            vec_sub_ba(&to_target, &c0.v, &self->position);
             vec_set_length(&step, &to_target, 0.300000012f);
-            vec_add_ab(&self->pos, &self->pos, &step);
+            vec_add_ab(&self->position, &self->position, &step);
         }
-        vec_copy_unless_flag(&self->pos, &self->pos);
-        projectile_gravity(&self->pos, vars, agent_comet_gravity * 0.000400000019f);
+        vec_copy_unless_flag(&self->position, &self->position);
+        projectile_gravity(&self->position, vars, agent_comet_gravity * 0.000400000019f);
         for (i = 2; i > 0; i--) {
             vec3_lerp(&vars->trail[i], &vars->trail[i], &vars->trail[i - 1], 0.200000003f);
         }
-        vars->trail[0] = self->pos;
+        vars->trail[0] = self->position;
         vars->angle = angle_add(vars->angle, vars->angle_step);
         qzero(&to_target);
         to_target.y = vars->angle * 0.5f;
         to_target.x = vars->angle * 0.25f;
         to_target.z = vars->angle * 0.375f;
-        mat3_from_euler_vu0(self->matrix, (u8 *)&to_target);
+        mat3_from_euler_vu0(&self->matrix[0], (u8 *)&to_target);
         shade = rand_int(0x7F, 0xFF);
-        self->color = ((shade << 16) + (shade << 8) + shade) | 0x7F000000;
+        self->glow_color = ((shade << 16) + (shade << 8) + shade) | 0x7F000000;
         vec_scale((f32 *)&step, (f32 *)vars, -0.125f);
         if (random_next() % 10 == 0) {
             qzero(&d0);
-            c0.v.x = self->pos.x + rand_range(-0.150000006f, 0.150000006f);
-            c0.v.y = self->pos.y + rand_range(-0.150000006f, 0.150000006f);
-            c0.v.z = self->pos.z + rand_range(-0.150000006f, 0.150000006f);
+            c0.v.x = self->position.x + rand_range(-0.150000006f, 0.150000006f);
+            c0.v.y = self->position.y + rand_range(-0.150000006f, 0.150000006f);
+            c0.v.z = self->position.z + rand_range(-0.150000006f, 0.150000006f);
             d0.x = rand_range(-0.0250000004f, 0.0250000004f);
             d0.y = rand_range(-0.0250000004f, 0.0250000004f);
             d0.z = rand_range(0.0f, 0.0250000004f);
@@ -1724,10 +1708,10 @@ void agent_comet_update(AgentCometMoby *self) {
         if (timer_tick(&vars->timer) != 0) {
             goto destroy;
         }
-        if (coll_line(&old_position, &self->pos, 0, self, 0) != 0) {
+        if (coll_line(&old_position, &self->position, 0, self, 0) != 0) {
             hit = 1;
         } else {
-            hit = coll_sphere_push(&self->pos, 0, self, 0.0500000007f) != 0;
+            hit = coll_sphere_push(&self->position, 0, self, 0.0500000007f) != 0;
         }
         if (hit) {
             hit_moby = (u8 *)coll_result.moby;
@@ -1745,22 +1729,22 @@ void agent_comet_update(AgentCometMoby *self) {
                     info.one = 1;
                     info.type = ((struct Moby *)coll_result.moby)->oclass;
                     damage_queue((u8 *)coll_result.moby, &info);
-                    weapon_acid_mod((u8 *)coll_result.moby, 0x87, self->parent);
+                    weapon_acid_mod((u8 *)coll_result.moby, 0x87, (s32)self->parent);
                     d0 = ((struct Moby *)coll_result.moby)->position;
-                    self->pos = coll_result.pos;
+                    self->position = coll_result.pos;
                     self->state = 2;
                     d0.z += 5.0f;
                     c0.v = d0;
                     c0.v.z -= 10.0f;
                     if (vars->mode != 0) {
-                        ball_damage_pushed(self, &self->pos, 2.0f, (weapon_table_l01 + item_weapon_rows[0x57])->damage, 1.0f, 0x10000, 0, 1, 0);
-                        explosion_spawn(&self->pos, 0, 10, 10, 10, 10, 10, 1, 0.899999976f, 0.0f, 0.0f, 2.0f,
+                        ball_damage_pushed(self, &self->position, 2.0f, (weapon_table_l01 + item_weapon_rows[0x57])->damage, 1.0f, 0x10000, 0, 1, 0);
+                        explosion_spawn(&self->position, 0, 10, 10, 10, 10, 10, 1, 0.899999976f, 0.0f, 0.0f, 2.0f,
                             1, 1, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
                     } else {
-                        explosion_spawn(&self->pos, 0, 10, 10, 10, 10, 10, 1, 0.899999976f, 0.0f, (weapon_table_l01 + item_weapon_rows[0x87])->damage, 3.0f,
+                        explosion_spawn(&self->position, 0, 10, 10, 10, 10, 10, 1, 0.899999976f, 0.0f, (weapon_table_l01 + item_weapon_rows[0x87])->damage, 3.0f,
                             1, 1, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
                     }
-                    self->flags |= 0x41;
+                    self->mode_flags |= 0x41;
                     *(vu0_q *)&vars->normal = *(vu0_q *)&coll_result.normal;
                     vars->stuck = 1;
                     for (i = 0; i < 3; i++) {
@@ -1769,20 +1753,20 @@ void agent_comet_update(AgentCometMoby *self) {
                         v110.y += rand_range(-0.150000006f, 0.150000006f);
                         v110.z += rand_range(-0.150000006f, 0.150000006f);
                         vec_set_length(&v110, &v110, rand_range(0.0400000028f, 0.120000005f));
-                        particle_spawn_spark(&self->pos, &v110, 0, -1.0f, 0.0f);
+                        particle_spawn_spark(&self->position, &v110, 0, -1.0f, 0.0f);
                     }
                 } else {
-                    *(vu0_q *)&self->pos = *(vu0_q *)&coll_result.pos;
+                    *(vu0_q *)&self->position = *(vu0_q *)&coll_result.pos;
                     self->state = 2;
                     if (vars->mode != 0) {
-                        ball_damage_pushed(self, &self->pos, 2.0f, (weapon_table_l01 + item_weapon_rows[0x57])->damage, 1.0f, 0x10000, 0, 1, 0);
-                        explosion_spawn(&self->pos, 0, 10, 10, 10, 10, 10, 1, 0.899999976f, 0.0f, 0.0f, 2.0f,
+                        ball_damage_pushed(self, &self->position, 2.0f, (weapon_table_l01 + item_weapon_rows[0x57])->damage, 1.0f, 0x10000, 0, 1, 0);
+                        explosion_spawn(&self->position, 0, 10, 10, 10, 10, 10, 1, 0.899999976f, 0.0f, 0.0f, 2.0f,
                             1, 1, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
                     } else {
-                        explosion_spawn(&self->pos, 0, 10, 10, 10, 10, 10, 1, 0.899999976f, 0.0f, (weapon_table_l01 + item_weapon_rows[0x8B])->damage, 3.0f,
+                        explosion_spawn(&self->position, 0, 10, 10, 10, 10, 10, 1, 0.899999976f, 0.0f, (weapon_table_l01 + item_weapon_rows[0x8B])->damage, 3.0f,
                             1, 1, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
                     }
-                    self->flags |= 0x41;
+                    self->mode_flags |= 0x41;
                     *(vu0_q *)&vars->normal = *(vu0_q *)&coll_result.normal;
                     for (i = 0; i < 6; i++) {
                         vec_set_length(&c0.v, &coll_result.normal, rand_range(0.200000018f, 0.400000036f));
@@ -1790,21 +1774,21 @@ void agent_comet_update(AgentCometMoby *self) {
                         c0.v.y += rand_range(-0.150000006f, 0.150000006f);
                         c0.v.z += rand_range(-0.150000006f, 0.150000006f);
                         vec_set_length(&c0.v, &c0.v, rand_range(0.0400000028f, 0.120000005f));
-                        particle_spawn_spark(&self->pos, &c0.v, 0, -1.0f, 0.0f);
+                        particle_spawn_spark(&self->position, &c0.v, 0, -1.0f, 0.0f);
                     }
                 }
             } else {
-                *(vu0_q *)&self->pos = *(vu0_q *)&coll_result.pos;
+                *(vu0_q *)&self->position = *(vu0_q *)&coll_result.pos;
                 self->state = 2;
                 if (vars->mode != 0) {
-                    ball_damage_pushed(self, &self->pos, 2.0f, (weapon_table_l01 + item_weapon_rows[0x57])->damage, 1.0f, 0x10000, 0, 1, 0);
-                    explosion_spawn(&self->pos, 0, 10, 10, 10, 10, 10, 1, 0.899999976f, 0.0f, 0.0f, 2.0f,
+                    ball_damage_pushed(self, &self->position, 2.0f, (weapon_table_l01 + item_weapon_rows[0x57])->damage, 1.0f, 0x10000, 0, 1, 0);
+                    explosion_spawn(&self->position, 0, 10, 10, 10, 10, 10, 1, 0.899999976f, 0.0f, 0.0f, 2.0f,
                         1, 1, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
                 } else {
-                    explosion_spawn(&self->pos, 0, 10, 10, 10, 10, 10, 1, 0.899999976f, 0.0f, (weapon_table_l01 + item_weapon_rows[0x8B])->damage, 3.0f,
+                    explosion_spawn(&self->position, 0, 10, 10, 10, 10, 10, 1, 0.899999976f, 0.0f, (weapon_table_l01 + item_weapon_rows[0x8B])->damage, 3.0f,
                         1, 1, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
                 }
-                self->flags |= 0x41;
+                self->mode_flags |= 0x41;
                 *(vu0_q *)&vars->normal = *(vu0_q *)&coll_result.normal;
                 for (i = 0; i < 6; i++) {
                     vec_set_length(&c0.v, &coll_result.normal, rand_range(0.200000018f, 0.400000036f));
@@ -1812,11 +1796,11 @@ void agent_comet_update(AgentCometMoby *self) {
                     c0.v.y += rand_range(-0.150000006f, 0.150000006f);
                     c0.v.z += rand_range(-0.150000006f, 0.150000006f);
                     vec_set_length(&c0.v, &c0.v, rand_range(0.0400000028f, 0.120000005f));
-                    particle_spawn_spark(&self->pos, &c0.v, 0, -1.0f, 0.0f);
+                    particle_spawn_spark(&self->position, &c0.v, 0, -1.0f, 0.0f);
                 }
             }
             vars->timer = 12;
-            comet_end_fx(self, 12, &self->pos, &coll_result.normal, 0.100000009f);
+            comet_end_fx(self, 12, &self->position, &coll_result.normal, 0.100000009f);
         }
         break;
     case 2: {
@@ -1824,7 +1808,7 @@ void agent_comet_update(AgentCometMoby *self) {
         c0.i[0] = 0x44;
         c0.i[1] = 0x48;
         vec_set_length(&d0, vars, 3.0f);
-        position = &self->pos;
+        position = &self->position;
         vec_add_ab(&d0, &d0, position);
         vec3_cross((f32 *)&info, (f32 *)position, (f32 *)&d0);
         vec_set_length(&info, &info, 2.0f);
@@ -1849,7 +1833,7 @@ void agent_comet_update(AgentCometMoby *self) {
                 vec3_lerp(&vars->trail[i], &vars->trail[i], &vars->trail[i - 1], 0.5f);
             }
         }
-        *(vu0_q *)&vars->trail[0] = *(vu0_q *)&self->pos;
+        *(vu0_q *)&vars->trail[0] = *(vu0_q *)&self->position;
         self->scale += 0.000500000024f;
         }
         break;
@@ -1860,8 +1844,8 @@ void agent_comet_update(AgentCometMoby *self) {
     if (self->state == 1) {
         for (k = 0; k < 4; k++) {
             n = rand_below(5);
-            particle = (struct AgentCometParticle *)particle_spawn_smoke(&self->pos, rand_below(2) == 0 ? n : -n, &zero_vector, 0x7F204080, 0.200000003f, 1.0f, 0.899999976f, 210000.0f, 1);
-            particle_data = (u8 *)particle + 0x20;
+            particle = (struct AgentCometParticle *)particle_spawn_smoke(&self->position, rand_below(2) == 0 ? n : -n, &zero_vector, 0x7F204080, 0.200000003f, 1.0f, 0.899999976f, 210000.0f, 1);
+            particle_data = particle->unk_20;
             if (particle != 0) {
                 particle->unk_0A = 4;
                 particle->unk_09 = 0x44;
@@ -1872,8 +1856,8 @@ void agent_comet_update(AgentCometMoby *self) {
         }
         for (k = 0; k < 3; k++) {
             n = rand_below(3);
-            particle = (struct AgentCometParticle *)particle_spawn_smoke(&self->pos, rand_below(2) == 0 ? n : -n, &zero_vector, 0x7F4080FF, 0.0500000007f, 1.0f, 0.899999976f, 157500.0f, 1);
-            particle_data = (u8 *)particle + 0x20;
+            particle = (struct AgentCometParticle *)particle_spawn_smoke(&self->position, rand_below(2) == 0 ? n : -n, &zero_vector, 0x7F4080FF, 0.0500000007f, 1.0f, 0.899999976f, 157500.0f, 1);
+            particle_data = particle->unk_20;
             if (particle != 0) {
                 particle->unk_0A = 2;
                 particle->unk_09 = 0x44;
@@ -1884,8 +1868,8 @@ void agent_comet_update(AgentCometMoby *self) {
         }
         for (k = 0; k < 2; k++) {
             n = rand_below(3);
-            particle = (struct AgentCometParticle *)particle_spawn_smoke(&self->pos, rand_below(2) == 0 ? n : -n, &zero_vector, 0x7FFFFFFF, 0.0500000007f, 1.0f, 0.899999976f, 105000.0f, 1);
-            particle_data = (u8 *)particle + 0x20;
+            particle = (struct AgentCometParticle *)particle_spawn_smoke(&self->position, rand_below(2) == 0 ? n : -n, &zero_vector, 0x7FFFFFFF, 0.0500000007f, 1.0f, 0.899999976f, 105000.0f, 1);
+            particle_data = particle->unk_20;
             if (particle != 0) {
                 particle->unk_0A = 2;
                 particle->unk_09 = 0x44;
@@ -1939,13 +1923,13 @@ typedef struct {
 /* from rac2-decomp's func_L00_003DBF50 */
 /* The agents' comet (class 0x1893), scale 0.025. */
 WeaponUpgradeFxDrawView *agent_comet_spawn(WeaponUpgradeFxDrawView *owner, s32 slot, vu0_q *pos, vu0_v4 *dir, s32 variant, s32 target) {
-    WeaponUpgradeFxDrawView *comet;
+    struct Moby *comet;
     struct AgentCometRecord *vars;
     vu0_v4 v;
     f32 speed;
     s32 s, a, b;
 
-    comet = (WeaponUpgradeFxDrawView *)moby_spawn(0x1893, 0x80);
+    comet = moby_spawn(0x1893, 0x80);
     if (comet != 0) {
         comet->state = 0;
         vars = comet->pvar;
@@ -1956,11 +1940,11 @@ WeaponUpgradeFxDrawView *agent_comet_spawn(WeaponUpgradeFxDrawView *owner, s32 s
         vars->oclass = ((struct Moby *)owner)->oclass;
         vars->unk_6C = 0;
         vars->target = target;
-        *(vu0_q *)&comet->pos = *pos;
+        *(vu0_q *)&comet->position = *pos;
         comet->opacity = 0x50;
-        comet->flags |= 0x100;
+        comet->mode_flags |= 0x100;
         comet->scale = 0.0250000003725f;
-        comet->colour = 0x7F4080FF;
+        comet->glow_color = 0x7F4080FF;
         vars->variant = variant;
         vars->slot = slot;
         {

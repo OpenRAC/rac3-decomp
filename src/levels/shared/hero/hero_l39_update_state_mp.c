@@ -574,7 +574,7 @@ void hero_l39_update_state_mp(struct MpHero *ratchet) {
                             break;
                         }
                         if ((((struct MenuReadButtonsRepeatRecord *)ratchet->pad)->unk_1A0 & hero_pad_button_for_mp(8, ratchet->player_index)) &&
-                            !(pad_buttons_latest_mp(ratchet->pad) & 0x10) && ratchet->unk_2D0 != 0 &&
+                            !(pad_buttons_latest_mp(ratchet->pad) & 0x10) && ratchet->ground_frames != 0 &&
                             (ratchet->body_moby->cur_seq != 0x1A || !(ratchet->anim_frame < 108.0f))) {
                             SetState_00656F28(ratchet, 4);
                             break;
@@ -597,10 +597,10 @@ void hero_l39_update_state_mp(struct MpHero *ratchet) {
                 case 0x69:
                 case 0x7F:
                 case 0x81:
-                    if ((ratchet->anim_flags & 2) || ratchet->unk_1A0F != 0) {
+                    if ((ratchet->anim_flags & 2) || ratchet->anim_done != 0) {
                         if (ratchet->timer_344 != 0) {
                             ratchet->anim_speed = 0.0f;
-                            ratchet->unk_1A0F = 1;
+                            ratchet->anim_done = 1;
                             timer_tick_short(&ratchet->timer_344);
                         } else {
                             hero_die_mp(ratchet, 0);
@@ -778,8 +778,8 @@ void hero_l39_update_state_mp(struct MpHero *ratchet) {
                 case 0x2E:
                 case 0x72: {
                     s32 t;
-                    if (ratchet->unk_142E != 0 && (moby->anim_time > 0.9f || moby->prev_seq != 0xFF)) {
-                        ratchet->unk_142E = 0;
+                    if (ratchet->run_start_blending != 0 && (moby->anim_time > 0.9f || moby->prev_seq != 0xFF)) {
+                        ratchet->run_start_blending = 0;
                     }
                     if (ratchet->unk_378 != 0 && ratchet->frames_off_ground == 0) {
                         SetState_00656F28(ratchet, 0x78);
@@ -942,7 +942,7 @@ void hero_l39_update_state_mp(struct MpHero *ratchet) {
                     }
                     break;
                 case 0x7A:
-                    if (ratchet->position.z < ratchet->ground_z_2C4 - 1.2f || ratchet->state_timer >= 0x7E) {
+                    if (ratchet->position.z < ratchet->quicksand_height - 1.2f || ratchet->state_timer >= 0x7E) {
                         hero_die_mp(ratchet, 1);
                         return;
                     }
@@ -1229,10 +1229,10 @@ void hero_l39_update_state_mp(struct MpHero *ratchet) {
                     s32 c;
                     s32 e;
                     s32 w;
-                    if (((u8 *)ratchet)[0x153E] != 0) {
+                    if (ratchet->can_chain_flip != 0) {
                         s32 n = hero_flip_window(ratchet);
 
-                        if (n > 0 && (ratchet->state_timer < n || ratchet->landed_frames != 0) && ratchet->unk_2D0 != 0) {
+                        if (n > 0 && (ratchet->state_timer < n || ratchet->landed_frames != 0) && ratchet->ground_frames != 0) {
                             if (!DecEq_00656F28(&ratchet->state, 0xB) ||
                                 pad_pressed_within(hero_pad_button_for_mp(0x40, ratchet->player_index), 6, 0,
                                                   ratchet->pad) != 0) {
@@ -1289,14 +1289,14 @@ void hero_l39_update_state_mp(struct MpHero *ratchet) {
                     t = ratchet->state_timer;
                     if (h < t) {
                         if (t == h + 1) {
-                            if (ratchet->unk_14AD != 0) {
+                            if (ratchet->velocity_keys_active != 0) {
                                 f32 x = (f32)(ratchet->velocity_keys_start_frame - t);
 
                                 if (x > 0.0f) {
                                     hero_anim_speed_to_frame_mp(ratchet, ratchet->keyed_move_target_frame, x, ratchet->jump_anim_retime_scale, -1.0f);
                                 }
                             } else if (!DecEq_00656F28(&ratchet->state, 0xE)) {
-                                hero_jump_apex_mp(ratchet, &ratchet->position, &ratchet->velocity, &fall_ticks, ratchet->gravity_1530.x);
+                                hero_jump_apex_mp(ratchet, &ratchet->position, &ratchet->velocity, &fall_ticks, ratchet->air_gravity);
                                 hero_anim_speed_to_frame_mp(ratchet, ratchet->jump_peak_frame, (f32)fall_ticks, ratchet->jump_anim_retime_scale, -1.0f);
                                 if (ratchet->anim_speed > 1.5f) {
                                     ratchet->anim_speed = 1.5f;
@@ -1304,14 +1304,14 @@ void hero_l39_update_state_mp(struct MpHero *ratchet) {
                             }
                             break;
                         }
-                        if (ratchet->unk_14AD != 0 && t >= ratchet->velocity_keys_start_frame && t < ratchet->velocity_keys_end_frame) {
+                        if (ratchet->velocity_keys_active != 0 && t >= ratchet->velocity_keys_start_frame && t < ratchet->velocity_keys_end_frame) {
                             f32 x = (f32)(ratchet->keyed_anim_target_frame - ratchet->velocity_keys_start_frame);
                             if (x > 0.0f) {
                                 hero_anim_speed_to_frame_mp(ratchet, ratchet->jump_peak_frame, x, ratchet->jump_anim_retime_scale, -1.0f);
                             }
                             break;
                         }
-                        if (ratchet->unk_2C8 == 1) {
+                        if (ratchet->in_water_frames == 1) {
                             hero_water_splash_mp(ratchet, 3, 0x18, 1);
                         }
                         if (ratchet->landed_frames != 0) {
@@ -1338,7 +1338,7 @@ void hero_l39_update_state_mp(struct MpHero *ratchet) {
                                 if (DecEq_00656F28(&ratchet->state, 0xE) && ratchet->anim_frame < 37.0f) {
                                     approach_float(&ratchet->anim_speed, 1.0f, 0.21600002f);
                                 } else {
-                                    ratchet->frames_to_land = hero_ticks_to_land_mp(ratchet, 60.0f, ratchet->gravity_1530.x, -1.0f);
+                                    ratchet->frames_to_land = hero_ticks_to_land_mp(ratchet, 60.0f, ratchet->air_gravity, -1.0f);
                                     hero_anim_speed_to_frame_mp(ratchet, ratchet->jump_land_frame, (f32)ratchet->frames_to_land,
                                                       ratchet->jump_anim_retime_scale, 0.28800002f);
                                 }
@@ -1432,7 +1432,7 @@ void hero_l39_update_state_mp(struct MpHero *ratchet) {
                                 }
                             }
                             if (DecEq_00656F28(&ratchet->state, 0xA) || DecEq_00656F28(&ratchet->state, 0x10)) {
-                                if (ratchet->state_timer >= 0x16 && ratchet->unk_2DA != 0) {
+                                if (ratchet->state_timer >= 0x16 && ratchet->on_no_walk_moby != 0) {
                                     ((HeroL39UpdateStateMpRatchet *)ratchet)->unk_1536 = 0x11;
                                 }
                             }
@@ -1459,7 +1459,7 @@ void hero_l39_update_state_mp(struct MpHero *ratchet) {
                                     DecEq_00656F28(&ratchet->state, 0xE) || DecEq_00656F28(&ratchet->state, 0xF) ||
                                     DecEq_00656F28(&ratchet->state, 0xD)) {
                                     if (!DecEq_00656F28(&ratchet->state, 0xE) && ratchet->firing == 0 &&
-                                        (ratchet->unk_378 == 0 || !(ratchet->ground_distance < 0.4f)) && ((u8 *)ratchet)[0x153F] != 0 &&
+                                        (ratchet->unk_378 == 0 || !(ratchet->ground_distance < 0.4f)) && ratchet->can_double_jump != 0 &&
                                         ratchet->state_timer >= 0xD &&
                                         (ratchet->past_jump_apex == 0 ||
                                          (ratchet->ground_distance > 0.7f &&

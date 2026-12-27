@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "structs/moby.h"
 
 /*
  * NTSC-U version of `moby_emit_smoke_puff`. Constants changed from PAL to NTSC-U: 0.02 ->
@@ -18,13 +19,13 @@ extern void particle_spawn_drift(void *, void *, s32, s32, s32, s32, s32, s32, f
 /* Spawns a puff of four particles at the moby's point (joint 0 or its position scaled), the first
  * with a random velocity and the next three with small extra random velocity added, each with a
  * random frame. */
-void moby_emit_smoke_puff_us(u8 *a0) {
+void moby_emit_smoke_puff_us(struct Moby *a0) {
     vu0_v4 p;
     vu0_v4 v;
     vu0_v4 w;
     s32 i;
 
-    if (a0[0x42] == 1) {
+    if (a0->prev_seq == 1) {
         moby_point_position_us(a0, 0, &p);
     } else {
         vec_scale_us(&p, a0, 0.0009765625f);

@@ -8,6 +8,7 @@
 #include "vu0.h"
 #include "structs/shared_hero_records.h"
 #include "structs/gameplay_types.h"
+#include "structs/particle.h"
 
 /*
  * NTSC-U version of `nanotech_pickup_update`: the four timers are used as they are and the frame
@@ -94,7 +95,7 @@ void nanotech_pickup_update_us(struct Moby *self) {
     extern s32 sphere_frustum_classify_us(void *, f32);
     extern void nanotech_orbit_spin(struct Moby *);
     extern void nanotech_l01_orb_position(struct Moby *, f32 *, s32);
-    extern u8 *particle_spawn_follow_sparkle(void *, s32, s32, s32);
+    extern struct Particle *particle_spawn_follow_sparkle(void *, s32, s32, s32);
     extern void moby_carry_delta(struct Moby *, u8 *, u8 *, void *);
     extern s32 timer_tick_short_us(void *);
     extern s32 fe_func_0038CAD0(void *);
@@ -113,7 +114,7 @@ void nanotech_pickup_update_us(struct Moby *self) {
     struct LaserRecord *o0;
     NanotechPickupFlight *sq;
     NanotechOrbParticle *p;
-    u8 *q;
+    struct Particle *q;
     s32 i0, i2b, i3, i4, i5, i6, i7, i8, i9;
     struct LaserRecord *o1;
     struct Hero *hero2;
@@ -193,7 +194,7 @@ void nanotech_pickup_update_us(struct Moby *self) {
             for (i3 = 0; i3 < rec->unk_0A; i3++) {
                 sq = (NanotechPickupFlight *)rec->ptr[i3];
                 if (sq != 0) {
-                    sq = (NanotechPickupFlight *)((u8 *)sq + 0x20);
+                    sq = (NanotechPickupFlight *)(&sq->unk_20);
                     f = fast_sin_us(sq->angle);
                     sq->y8 = D_L01_001DE1B0_0039CC78 * f + D_L01_001DE168_0039CC78;
                     sq->angle = angle_add_us(sq->angle, D_L01_001DE1B8_0039CC78[i3]);
@@ -215,7 +216,7 @@ void nanotech_pickup_update_us(struct Moby *self) {
             w = (struct HeroShadowHERO0063F0C8 *)&hero_us.pos;
             if (mirror_mode_enabled_us[1] != 0) w->unk_15C = 600;
             rec->boost_ticks = nanotech_pickup_collect_frames_us;
-            w = (struct HeroShadowHERO0063F0C8 *)((u8 *)w + 0x260);
+            w = (struct HeroShadowHERO0063F0C8 *)(w->unk_260);
             fe_func_0038CE20(&L.d, w, -D_L01_001DE1A8_0039CC78);
             vec_add_ba(&L.d, &hero_us.pos, &L.d);
             fe_func_0038CE20(&L.a, w, -D_L01_001DE1A4_0039CC78);
@@ -398,7 +399,7 @@ void nanotech_pickup_update_us(struct Moby *self) {
                         fe_func_003CD250(p);
                         rec->ptr[i9] = 0;
                     } else {
-                        NanotechOrbParticle *n2;
+                        struct Particle *n2;
                         *(vu0_q *)&L.e = *(vu0_q *)&p->unk_10;
                         f = 1.0f - (f32)sq->flight_ticks2 / (f32)sq->flight_ticks;
                         sp = &p->s.orb_position_x;
@@ -418,22 +419,22 @@ void nanotech_pickup_update_us(struct Moby *self) {
                         L.f.x = rand_range_signed_us(0.0f, 0.00999999978f) + p->unk_10;
                         L.f.y = rand_range_signed_us(0.0f, 0.00999999978f) + p->y14;
                         L.f.z = rand_range_signed_us(0.0f, 0.00999999978f) + p->unk_18;
-                        n2 = (NanotechOrbParticle *)particle_spawn_follow_sparkle(&L.f, 0x14, 0, 0);
+                        n2 = particle_spawn_follow_sparkle(&L.f, 0x14, 0, 0);
                         if (n2 != 0) {
-                            if (rec->unk_47) n2->unk_04 = D_L01_001DE154_0039CC78;
-                            else n2->unk_04 = D_L01_001DE150_0039CC78;
-                            n2->unk_0C = nanotech_pickup_glow_size_us;
+                            if (rec->unk_47) n2->color = D_L01_001DE154_0039CC78;
+                            else n2->color = D_L01_001DE150_0039CC78;
+                            n2->size = nanotech_pickup_glow_size_us;
                         }
                         vec_add_ba(&L.e, &p->unk_10, &L.e);
                         fe_func_0038CE20(&L.e, &L.e, 0.5f);
                         L.f.x = rand_range_signed_us(0.0f, 0.00999999978f) + L.e.x;
                         L.f.y = rand_range_signed_us(0.0f, 0.00999999978f) + L.e.y;
                         L.f.z = rand_range_signed_us(0.0f, 0.00999999978f) + L.e.z;
-                        n2 = (NanotechOrbParticle *)particle_spawn_follow_sparkle(&L.f, 0x14, 0, 0);
+                        n2 = particle_spawn_follow_sparkle(&L.f, 0x14, 0, 0);
                         if (n2 != 0) {
-                            if (rec->unk_47) n2->unk_04 = D_L01_001DE154_0039CC78;
-                            else n2->unk_04 = D_L01_001DE150_0039CC78;
-                            n2->unk_0C = nanotech_pickup_glow_size_us;
+                            if (rec->unk_47) n2->color = D_L01_001DE154_0039CC78;
+                            else n2->color = D_L01_001DE150_0039CC78;
+                            n2->size = nanotech_pickup_glow_size_us;
                         }
                     }
                 }

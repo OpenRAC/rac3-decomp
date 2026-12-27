@@ -8,6 +8,7 @@
 #include "structs/sound.h"
 #include "structs/globals_weapons.h"
 #include "structs/moby.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L02_0039BB50 */
 typedef struct {
@@ -33,19 +34,6 @@ typedef struct {
     s32 slot;
     s32 unk_24;
 } S_39BB50;
-typedef struct {
-    u8 unk_00[0x10];
-    vu0_v4 pos;
-    u8 state;
-    u8 unk_21[0x68 - 0x21];
-    S_39BB50 *st;
-    u8 unk_6C[0xAA - 0x6C];
-    u16 unk_AA;
-    u8 unk_AC[0xB8 - 0xAC];
-    s32 unk_B8;
-    u8 unk_BC[0xF8 - 0xBC];
-    f32 angle;
-} O_39BB50;
 typedef struct {
     /* 0x00 */ vu0_v4 a, b, c;
 } VV_39BB50;
@@ -92,7 +80,7 @@ extern void quat_rotate_vec_us(void *, void *, void *);
 extern void vec_scale_us(void *, void *, f32);
 extern s32 rand_below_us(s32);
 extern s32 rand_int_us(s32, s32);
-extern u8 *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void vec_jitter_us(void *, f32);
 extern void particle_spawn_glare_us(void *, void *, s32, f32);
 extern s32 sound_slot_active_for_moby(void *, s32);
@@ -100,17 +88,17 @@ extern s32 sound_slot_active_for_moby(void *, s32);
 /* Updates a hero-damaging moby: damages the hero while it is held, steps its timed states with
  * sounds, beam and flame particles, and hits mobs in range with damage_queue, shaking the hero's
  * body when it connects. */
-void lunging_head_trap_update_us(O_39BB50 *o) {
+void lunging_head_trap_update_us(struct Moby *o) {
     SoundSlot u0;
     SoundSlot u1;
     S_39BB50 *st;
 
     lunging_head_trap_init(o);
-    st = o->st;
+    st = o->pvar;
     if ((void *)hero_us.ground_moby == o && hero_us.ground_frames >= 2) {
         damage_info_fill_unpushed(&u0.m, o, 0x10001, challenge_mode_active() != 0 ? challenge_mode_damage_by_level_us[D_001D545C_sda_0039BB50] : 1.0f);
         u0.m.unk_19 = 1;
-        u0.m.unk_1A = o->unk_AA;
+        u0.m.unk_1A = o->oclass;
         u0.m.unk_18 = 0;
         damage_queue(hero_us.body_moby, &u0.m);
     }
@@ -139,15 +127,15 @@ void lunging_head_trap_update_us(O_39BB50 *o) {
             *(vu0_q *)&u0.v.b = 0;
             u0.v.b.x = lerp_us(4.6f, 0.0f, (f32)st->unk_04 * st->unk_08);
             u0.v.a = u0.v.b;
-            vec_rotate_by_matrix_us(&u0.v.a, &u0.v.a, (u8 *)o + 0xC0);
-            vec_add_ab(&o->pos, &st->pos, &u0.v.a);
+            vec_rotate_by_matrix_us(&u0.v.a, &u0.v.a, &o->matrix[0]);
+            vec_add_ab(&o->position, &st->pos, &u0.v.a);
             if (st->unk_24 != 0 && st->unk_0C != 0) {
                 hero_change_state_florana_us(0x31, 1);
                 ((LungingHeadTrapVars *)hero_us.body_moby)->unk_9C = -1;
-                if (0.0f < vec3_dot_us((u8 *)o + 0xF0, &hero_us.rot.x)) {
-                    hero_us.rot.z = angle_add_us(o->angle, 1.5707964f);
+                if (0.0f < vec3_dot_us(&o->rotation, &hero_us.rot.x)) {
+                    hero_us.rot.z = angle_add_us(o->rotation.z, 1.5707964f);
                 } else {
-                    hero_us.rot.z = angle_add_us(o->angle, -1.5707964f);
+                    hero_us.rot.z = angle_add_us(o->rotation.z, -1.5707964f);
                 }
                 hero_us.hero_glow = 0.2f;
                 hero_us.unk_22D8 = 1.3f;
@@ -165,10 +153,10 @@ void lunging_head_trap_update_us(O_39BB50 *o) {
             u0.v.a.x = 7.5f;
             u0.v.a.z = 1.5f;
             found = 0;
-            vec_rotate_by_matrix_us(&u0.v.a, &u0.v.a, (u8 *)o + 0xC0);
+            vec_rotate_by_matrix_us(&u0.v.a, &u0.v.a, &o->matrix[0]);
             vec_add_ab(&u0.v.b, &st->pos, &u0.v.a);
             if (st->unk_0C == 0 && st->unk_04 < 3 && st->zone != -1) {
-                n = ball_damage_us(&u0.v.b, 0, D_001DDC38_sda, o->unk_B8, 0);
+                n = ball_damage_us(&u0.v.b, 0, D_001DDC38_sda, (s32)o->parent, 0);
                 if (n != 0) {
                     *(vu0_q *)&u0.v.c = 0;
                     u0.v.c.x = -1.0f;
@@ -187,7 +175,7 @@ void lunging_head_trap_update_us(O_39BB50 *o) {
                         mp = &u1.m;
                         w = challenge_mode_active() != 0 ? challenge_mode_damage_by_level_us[D_001D545C_sda_0039BB50] : 1.0f;
                         damage_info_fill(mp, o, 0x10001, w, &u0.v.c);
-                        u1.m.unk_1A = o->unk_AA;
+                        u1.m.unk_1A = o->oclass;
                         u1.m.unk_18 = 0;
                         u1.m.unk_19 = 1;
                         found = 1;
@@ -211,28 +199,28 @@ void lunging_head_trap_update_us(O_39BB50 *o) {
             u0.v.a.x = 3.2f;
             u0.v.a.z = 1.5f;
             cnt = 0x4B;
-            vec_rotate_by_matrix_us(&u0.v.a, &u0.v.a, (u8 *)o + 0xC0);
-            vec_add_ba(&u0.v.a, &o->pos, &u0.v.a);
-            if (20.0f < vec_distance_xy_us(&o->pos, &camera_transform_florana_us)) {
+            vec_rotate_by_matrix_us(&u0.v.a, &u0.v.a, &o->matrix[0]);
+            vec_add_ba(&u0.v.a, &o->position, &u0.v.a);
+            if (20.0f < vec_distance_xy_us(&o->position, &camera_transform_florana_us)) {
                 cnt = 0x19;
             }
             for (i = 0; i < cnt; i++) {
                 f32 spd;
                 f32 ang;
-                u8 *r;
+                struct Particle *r;
                 s32 k;
                 spd = rand_range_us(0.25f, 1.5f) * 210000.0f;
                 ang = rand_range_signed_us(0.0f, 0.06981317f);
-                quaternion_from_axis_angle_us(&u1, (u8 *)o + 0xC0, angle_wrap((f32)i * 0.41887903f + ang));
-                quat_rotate_vec_us(&u0.v.c, (u8 *)o + 0xE0, &u1);
+                quaternion_from_axis_angle_us(&u1, &o->matrix[0], angle_wrap((f32)i * 0.41887903f + ang));
+                quat_rotate_vec_us(&u0.v.c, &o->matrix[2], &u1);
                 vec_add_ab(&u0.v.b, &u0.v.a, &u0.v.c);
                 vec_scale_us(&u0.v.c, &u0.v.c, rand_range_us(3.0f, 5.0f) * 0.016666668f);
                 k = rand_below_us(3) - 1;
                 r = particle_spawn_flame(&u0.v.b, &u0.v.c, rand_int_us(40, 70), 0x7F7F7F, k, 0x40, 0, spd, spd, 0.0f, 0);
                 if (r != 0) {
                     u8 pv = *particle_type_textures_florana_us.id;
-                    r[3] = 0x44;
-                    r[2] = pv;
+                    r->blend = 0x44;
+                    r->texture = pv;
                 }
                 if (rand_below_us(3) == 0) {
                     vec_scale_us(&u0.v.c, &u0.v.c, 4.0f);
@@ -278,8 +266,8 @@ void lunging_head_trap_update_us(O_39BB50 *o) {
             *(vu0_q *)&u0.v.b = 0;
             u0.v.b.x = cosine_ease_us(0.0f, 4.6f, (f32)st->unk_04 * st->unk_08);
             u0.v.a = u0.v.b;
-            vec_rotate_by_matrix_us(&u0.v.a, &u0.v.a, (u8 *)o + 0xC0);
-            vec_add_ab(&o->pos, &st->pos, &u0.v.a);
+            vec_rotate_by_matrix_us(&u0.v.a, &u0.v.a, &o->matrix[0]);
+            vec_add_ab(&o->position, &st->pos, &u0.v.a);
         }
         if (st->unk_24 != 0 && st->unk_0C != 0) {
             if (st->unk_04 < 60) {
@@ -301,10 +289,10 @@ void lunging_head_trap_update_us(O_39BB50 *o) {
             } else {
                 hero_change_state_florana_us(0x31, 1);
                 ((LungingHeadTrapVars *)hero_us.body_moby)->unk_9C = -1;
-                if (0.0f < vec3_dot_us((u8 *)o + 0xF0, &hero_us.rot.x)) {
-                    hero_us.rot.z = angle_add_us(o->angle, 1.5707964f);
+                if (0.0f < vec3_dot_us(&o->rotation, &hero_us.rot.x)) {
+                    hero_us.rot.z = angle_add_us(o->rotation.z, 1.5707964f);
                 } else {
-                    hero_us.rot.z = angle_add_us(o->angle, -1.5707964f);
+                    hero_us.rot.z = angle_add_us(o->rotation.z, -1.5707964f);
                 }
                 hero_us.hero_glow = 0.2f;
                 hero_us.unk_22D8 = 1.3f;

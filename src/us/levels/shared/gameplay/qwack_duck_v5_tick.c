@@ -7,13 +7,9 @@
 #include "common.h"
 #include "vu0.h"
 #include "structs/globals_gameplay.h"
+#include "structs/enemy.h"
 
 
-typedef struct {
-    u8 pad0[0x6C];
-    f32 damage;
-    u8 pad70[0xF0 - 0x70];
-} Row;
 extern vu0_v4 cutting_wave_strand_points_tip6 __attribute__((section(".sdata")));
 extern u8 D_L01_001E2430[] __attribute__((section(".sdata")));
 extern s32 qwack_duck_v5_tick_us(void *);
@@ -28,10 +24,6 @@ extern f32 rand_range_us(f32, f32);
 /* localdecomp:start func_L01_003D8420 */
 extern struct LightSlots light_slots_us[];
 
-typedef struct {
-    /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10;
-} QwackDuckV5TickData;
 
 /* Per-frame upkeep of the Blitzer duck: moves and pulses its blue light, looks for a target when
    it is not already attacking or hovering at rest (switching to state 2 if the line to it is
@@ -44,7 +36,7 @@ s32 qwack_duck_v5_tick_us(void *self) {
     extern f32 angle_add_us(f32, f32);
     extern f32 fast_sin_us(f32);
     extern s32 colour_lerp_us(s32, s32, f32);
-    extern u8 *moby_damage_record_us(void *);
+    extern struct DamageRecord *moby_damage_record_us(void *);
     extern void moby_set_state(void *, s32, s32);
     extern void blitzer_duck_particles_us(void *);
     extern void qwack_duck_v5_explode_us(void *);
@@ -57,7 +49,7 @@ s32 qwack_duck_v5_tick_us(void *self) {
     if (!state) return 1;
     objpos = &obj->position;
     blob_shadow_add(obj, 0.6f);
-    timer_tick_us((u8 *)state + 0x4C);
+    timer_tick_us(state->unk_4C);
     if (state->light == -1)
         state->light = light_add(objpos, 5.5f, 0.0f, 0x4080FF);
     pos = obj->position;
@@ -82,11 +74,11 @@ s32 qwack_duck_v5_tick_us(void *self) {
         if (!target || (target->mode_flags&2) || target->state == 0xFE || target->state == 0xFD ||
             !(u8 *)target->pclass || target->pclass->kind != 5) goto clear_target;
         {
-            QwackDuckV5TickData *data;
+            struct DamageRecord *data;
             targetpos = target->position;
             data = moby_damage_record_us(state->target);
             if (data) {
-                vec_scale_us(&targetpos, (u8 *)state->target+0xE0, data->unk_10);
+                vec_scale_us(&targetpos, (u8 *)state->target+0xE0, data->aim_height);
                 vec_add_ab(&targetpos,&targetpos,(u8 *)state->target+0x10);
             }
             if (coll_line_us(objpos,&targetpos,2,obj,0)) {

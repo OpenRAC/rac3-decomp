@@ -21,7 +21,7 @@ typedef struct {
 
 __asm__(".extern D_L01_001E00D8, 4");
 __asm__(".extern D_L01_001E009C_003D1188, 4");
-static inline s32 state_003D2B50(u8 *m) { return m[0x20]; }
+static inline s32 state_003D2B50(struct Moby *m) { return m->state; }
 /*
  * Counts the group members still alive. When there are more than the number, at progress set by
  * the keys it either fires a shot at the first eligible member or, once late, deals a member's

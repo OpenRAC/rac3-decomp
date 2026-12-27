@@ -9,16 +9,6 @@
 
 struct Moby;
 
-/* Used by auto_aim_target_search. */
-struct AutoAimTargetRecord {
-    /* 0x00 */ u8 unk_00[0xa];
-    /* 0x0A */ u8 unk_0A;
-    /* 0x0B */ u8 unk_0B[3];
-    /* 0x0E */ u8 unk_0E;
-    /* 0x0F */ u8 unk_0F[1];
-    /* 0x10 */ f32 scale;
-};
-
 /* Used by blast_effect_burst. */
 struct BlastEffectBurstRecord {
     /* 0x000 */ u8 unk_00[0x2];
@@ -33,17 +23,6 @@ struct BlastEffectBurstRecord {
     /* 0x020 */ u8 unk_20[0x120];
     /* 0x140 */ f32 unk_140;
     /* 0x144 */ f32 unk_144;
-};
-
-/* Used by blast_effect_burst. */
-struct BlastEffectBurstRecord2 {
-    /* 0x00 */ u8 unk_00[4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u8 unk_08[2];
-    /* 0x0A */ u8 unk_0A;
-    /* 0x0B */ u8 unk_0B;
-    /* 0x0C */ u8 unk_0C[0x10];
-    /* 0x1C */ f32 unk_1C;
 };
 
 /* Used by obani_force_field_draw_us. */
@@ -124,13 +103,6 @@ struct FollowCameraSetLateralSpring {
     /* 0x00 */ u8 unk_00[0x1c];
     /* 0x1C */ f32 unk_1C;
     /* 0x20 */ f32 damping;
-};
-
-/* Used by laser_beam_trace. */
-struct LaserBeamTraceRecord {
-    /* 0x00 */ u8 unk_00[0x18];
-    /* 0x18 */ void *unk_18;
-    /* 0x1C */ s16 unk_1C;
 };
 
 #endif

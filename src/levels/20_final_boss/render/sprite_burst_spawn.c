@@ -7,6 +7,7 @@
 #include "structs/gameplay_types.h"
 #include "structs/render_types.h"
 #include "structs/globals_gameplay.h"
+#include "structs/particle.h"
 
 
 /* localdecomp:start func_L20_003F45B8 */
@@ -30,7 +31,7 @@ extern f32 rand_range(f32, f32);
 extern void sprite_burst_get_colors(s32 *, s32 *, s32 *, s32 *);
 extern void vec_set_length(void *, void *, f32);
 extern void vec_scale(void *, void *, f32);
-extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 /* Spawns count sprite particles at pos, flying along dir with a random sideways x jitter, in two
    colors chosen by sel. Now and then (one call in `sprite_burst_alt_odds`) it uses a larger alternative
    texture and color set instead. */
@@ -46,7 +47,7 @@ void sprite_burst_spawn(vu0_v4 *pos, s32 life, s32 count, s32 sel, void *dir, f3
     u8 end_alpha;
     s32 i;
     s32 color;
-    u8 *particle;
+    struct Particle *particle;
     start_alpha = sprite_burst_start_alpha;
     end_alpha = sprite_burst_end_alpha;
     is_alternate = rand_below(sprite_burst_alt_odds) == 0;
@@ -68,8 +69,8 @@ void sprite_burst_spawn(vu0_v4 *pos, s32 life, s32 count, s32 sel, void *dir, f3
         color = rand_below(2) ? color_b : color_a;
         particle = particle_spawn_sprite(pos, &velocity, life, color, rand_int(-2, 2), start_alpha, end_alpha, start_size * 210000.0f, end_size * 210000.0f, gravity * 0.00040000002f, 4);
         if (particle != 0) {
-            particle[2] = is_alternate ? (((u8 *)effects->unk_184))[4] : (((u8 *)effects->unk_10))[0];
-            particle[3] = 0x44;
+            particle->texture = is_alternate ? (((u8 *)effects->unk_184))[4] : (((u8 *)effects->unk_10))[0];
+            particle->blend = 0x44;
         }
     }
 }
@@ -107,7 +108,7 @@ void eruption_rock_spawn(void *position) {
     vu0_v4 velocity;
     f32 size;
     u32 color;
-    u8 *particle;
+    struct Particle *particle;
     vec_random_direction_length(&velocity.x, 0.020000001f, 0.050000004f);
     velocity.z = fabs_asm(velocity.z) + rand_range(7.0f, 10.5f) * 0.020000001f;
     size = rand_range(0.06f, 0.22f);
@@ -116,8 +117,8 @@ void eruption_rock_spawn(void *position) {
     particle = particle_spawn_sprite(
         position, &velocity, (rand_int(90, 150) * 5 + 2) / 6, color, -2, 0x7F, 0x7F, size * 210000.0f, size * 210000.0f, 0.0062400005f, 0);
     if (particle != 0) {
-        particle[2] = (((struct ParticleTextureLists *)particle_texture_lists)->unk_184)[rand_below(3) + 10];
-        particle[3] = 0x44;
+        particle->texture = (((struct ParticleTextureLists *)particle_texture_lists)->unk_184)[rand_below(3) + 10];
+        particle->blend = 0x44;
     }
 }
 /* localdecomp:end func_L20_003F4918 */

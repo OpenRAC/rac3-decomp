@@ -347,7 +347,7 @@ void dissolve_streaks_draw(struct Moby *moby) {
         if (window_end < progress || progress < window_start) {
             continue;
         }
-        offset = (f32 *)((u8 *)pvars + 0x50);
+        offset = (f32 *)(pvars->unk_50);
         offset += i;
         window_t = (progress - window_start) / (window_end - window_start);
         height = dissolve_streak_height_min + fast_sin(angle_wrap_front(*offset * 3.1415927f)) * (dissolve_streak_height_max - dissolve_streak_height_min);

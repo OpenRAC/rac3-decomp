@@ -5,13 +5,14 @@
 #include "structs/moby.h"
 #include "structs/shared_gameplay_records.h"
 #include "structs/shared_vehicles_records.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L01_0045C950 */
 extern void walker_gravity_probe_ground(struct Moby *, struct WalkerRecord *);
 extern u8 level_gravity_point[];
 extern f32 vec_distance(void *, void *);
 extern f32 vec_angle_from_up(struct Moby *, u8 *, s32);
-extern u8 *moby_reaction_vars(struct Moby *);
+extern struct HitReaction *moby_reaction_vars(struct Moby *);
 extern void walker_restore_position(struct Moby *, struct WalkerRecord *);
 extern void vec_moby_space_z(struct Moby *, u8 *, s32);
 extern void moby_add_local_offset(struct Moby *, f32 *, f32, f32, f32);
@@ -29,7 +30,7 @@ void walker_gravity_check_ground(struct Moby *moby, struct WalkerRecord *walker,
     s32 blocked = 0;
     f32 height;
     f32 goal_distance;
-    struct WalkerGravityCheckGroundZone *zone;
+    struct HitReaction *zone;
     u8 *position;
 
     walker_gravity_probe_ground(moby, walker);
@@ -52,8 +53,8 @@ void walker_gravity_check_ground(struct Moby *moby, struct WalkerRecord *walker,
     }
     if (walker->unk_D8 != -1 && walker->counter != 0) {
         zone = moby_reaction_vars(moby);
-        if (zone != 0 && zone->unk_49 != 0 && zone->unk_4A != 0 &&
-            ((zone->unk_4A >> walker->unk_D8) & 1)) {
+        if (zone != 0 && zone->checks_ground != 0 && zone->lethal_materials != 0 &&
+            ((zone->lethal_materials >> walker->unk_D8) & 1)) {
             blocked = 1;
             walker->unk_94 |= 0x200;
         }

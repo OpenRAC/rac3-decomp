@@ -27,7 +27,7 @@ void megaturret_barrel_point(struct Moby *moby, vu0_q *direction) {
     joint_layer = joint_layer_get((*(S_32F800m **)&moby->pvar)->unk_48);
     L.a = L.d = *direction;
     L.e = 0;
-    ((f32 *)&L.e)[2] = 1.0f;
+    ((vu0_v4 *) &L.e)->z = 1.0f;
     vec3_cross(&L.b, &L.a, &L.e);
     vec_set_length(&L.b, &L.b, 1.0f);
     vec3_cross(&L.c, &L.b, &L.a);
@@ -77,7 +77,7 @@ struct Moby *megaturret_turret_spawn(u8 *owner, vu0_q *pos, vu0_q *velocity) {
         position = &moby->position;
         vars = moby->pvar;
         *(vu0_q *)&moby->position = *pos;
-        *(vu0_q *)&vars->bsphere = *velocity;
+        *(vu0_q *)&vars->velocity = *velocity;
         mat3_from_euler_vu0(moby->matrix, hero_moby[0] + 0xF0);
         gravity_up(position, world_up);
         vec_set_length(barrel_axis, &moby->matrix[2], 1.0f);
@@ -90,11 +90,11 @@ struct Moby *megaturret_turret_spawn(u8 *owner, vu0_q *pos, vu0_q *velocity) {
         idle_frames = (megaturret_lifetime * 5 + 2) / 6;
         vars->unk_60 = 0xD;
         vars->unk_4C = 1;
-        vars->pvar = owner;
+        vars->owner = owner;
         qzero(&vars->position);
-        vars->update = 0;
+        vars->unk_64 = 0;
         vars->position.x = 1.0f;
-        vars->anim_layer = 0;
+        vars->unk_50 = 0;
         vars->position22 = vars->position;
         vars->unk_44 = 0;
         vars->unk_92 = 0;

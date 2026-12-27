@@ -11,6 +11,7 @@ LINKER_REMNANT("asm/levels", func_L39_005FE2E0);
 
 /* localdecomp:start func_L39_005FE358 */
 #include "vu0.h"
+#include "structs/guber.h"
 
 extern s32 mp_current_mode;
 __asm__(".extern D_L39_00241128, 16");
@@ -46,9 +47,9 @@ void spinning_decals_draw_mp(struct SpinningDecalsVars *pos, u8 *normal, void *c
         return;
     }
     for (i = 0; i < 2; i++) {
-        horizontal = sqrt_asm(((f32 *)normal)[0] * ((f32 *)normal)[0] + ((f32 *)normal)[2] * ((f32 *)normal)[2]);
-        angles[0] = angle_add(-fast_atan2(horizontal, ((f32 *)normal)[1]), 1.5707964f);
-        angles[1] = fast_atan2(((f32 *)normal)[2], ((f32 *)normal)[0]);
+        horizontal = sqrt_asm(((vu0_v4 *) normal)->x * ((vu0_v4 *) normal)->x + ((vu0_v4 *) normal)->z * ((vu0_v4 *) normal)->z);
+        angles[0] = angle_add(-fast_atan2(horizontal, ((vu0_v4 *) normal)->y), 1.5707964f);
+        angles[1] = fast_atan2(((vu0_v4 *) normal)->z, ((vu0_v4 *) normal)->x);
         angles[2] = 0.0f;
         angles[3] = 0.0f;
         spin_angle = (f32)(frame_count_mp % 150) * 6.2831855f / 150.33333f;
@@ -99,6 +100,7 @@ void spinning_decals_draw_mp(struct SpinningDecalsVars *pos, u8 *normal, void *c
 
 /* localdecomp:start func_L39_005FE6A0 */
 #include "vu0.h"
+#include "structs/guber.h"
 
 typedef struct {
     /* 0x00 */ vu0_v4 pos;
@@ -226,7 +228,7 @@ void throw_velocity_solve_mp(ThrowSolveHeroView *ratchet, vu0_v4 *velocity, vu0_
             x = ((u32 *)&quat)[1];
         }
         if ((x ^ 1) == 0) {
-            (*(void (**)(void *, s32, s32, s32, s32))(ratchet->vt + 0x34))(ratchet, 0x1D, 0, 0, 1);
+            (((struct GuberVtable *) ratchet->vt)->set_state)(ratchet, 0x1D, 0, 0, 1);
         }
         }
         if ((ratchet->unk_2534->unk_1A0 & hero_pad_button_for_mp(4, 0)) && ratchet->unk_1A0C == 0) {

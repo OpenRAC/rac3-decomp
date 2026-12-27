@@ -166,34 +166,8 @@ void vidcomic_boss_death_update(struct Moby *moby) {
 /* localdecomp:start func_L31_0034BF90 */
 #include "vu0.h"
 
-typedef struct {
-    f32 pos[4];
-    u8 pad10[0x10];
-    u8 state;
-    u8 pad21[0x3];
-    VidcomicBossClass *cls;
-    u8 pad28[0x4];
-    f32 scale;
-    u8 pad30[0x13];
-    u8 cur_seq;
-    u8 pad44[0x1C];
-    u8 flags;
-    u8 pad61[0x7];
-    struct VidcomicBossVars *vars;
-    u8 pad6C[0x3C];
-    u8 hit;
-    u8 padA9[0x17];
-    u8 c0[0x30];
-    u8 f0[0x10];
-} VidcomicBossMoby;
 
 
-typedef struct {
-    u8 pad0[0x20];
-    VidcomicBossMoby *moby;
-    u8 pad24[0x8];
-    f32 unk_2C;
-} VidcomicBossHit;
 
 
 typedef struct VidcomicBossVars {
@@ -234,7 +208,7 @@ extern f32 vidcomic_boss_meter_middle_max;
 extern f32 vidcomic_boss_meter_bottom_value;
 extern f32 vidcomic_boss_meter_bottom_max;
 
-extern VidcomicBossHit *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern void moby_colour_pulse_update(void *, void *);
 extern s32 class_sound_play(s32, s32, s32, s32);
 extern void moby_hit_flash_start_front(void *, void *);
@@ -253,9 +227,9 @@ extern s32 moby_set_state(void *, s32, s32);
    leaves view near the hero, switches to the dying state once health is gone and both ends are
    in view, makes every joint damaging, updates the animation and health meter, and sets the
    bounding sphere around the body. */
-void vidcomic_boss_body_update(VidcomicBossMoby *moby) {
-    VidcomicBossVars *vars = moby->vars;
-    VidcomicBossHit *hit;
+void vidcomic_boss_body_update(struct Moby *moby) {
+    VidcomicBossVars *vars = moby->pvar;
+    struct MobyHit *hit;
     vu0_v4 head_pos;
     vu0_v4 tail_pos;
     vu0_v4 away;
@@ -266,12 +240,12 @@ void vidcomic_boss_body_update(VidcomicBossMoby *moby) {
     hit = damage_queue_get(moby, 0x10000, 0);
     moby_colour_pulse_update(moby, vars->pulse);
     if (hit != 0) {
-        if (0.0f < hit->unk_2C && moby->state != 0x42 && hit->moby != 0) {
-            s16 source_class = ((struct Moby *)hit->moby)->oclass;
+        if (0.0f < hit->damage && moby->state != 0x42 && hit->attacker != 0) {
+            s16 source_class = hit->attacker->oclass;
             if ((source_class == 0x1363 || source_class == 0x1EF9 || source_class == 0x15C6) && vars->hit_cooldown == 0) {
-                vars->health -= hit->unk_2C;
+                vars->health -= hit->damage;
                 if (!(vars->health <= 0.0f)) {
-                    class_sound_play(2, 0, hit->moby ? (s32)hit->moby : (s32)moby, 0x165E);
+                    class_sound_play(2, 0, hit->attacker ? (s32)hit->attacker : (s32)moby, 0x165E);
                     vars->unk_77 = 0xFF;
                     moby_hit_flash_start_front(moby, vars->pulse);
                     vars->hit_cooldown = vidcomic_boss_hit_cooldown_frames;
@@ -312,7 +286,7 @@ void vidcomic_boss_body_update(VidcomicBossMoby *moby) {
             vec_sub_ba(&away, hero_position, &joint_pos);
             vec_set_length(&away, &away, 1.0f);
             vidcomic_ball_damage((s32)moby, (u8 *)&away, 1, -1, (s32)&joint_pos, 0, (f32)vars->damage,
-                              vidcomic_boss_contact_radius * moby->scale / moby->cls->unk_24);
+                              vidcomic_boss_contact_radius * moby->scale / moby->pclass->scale);
         }
     }
     if (vars->moby != 0) {
@@ -322,7 +296,7 @@ void vidcomic_boss_body_update(VidcomicBossMoby *moby) {
             vidcomic_move_with_gravity(vars->moby, (u8 *)vars->moby + 0x10, vars->velocity, -0.0095f, 0.5f, 0.07f, 0.05f, 0.05f, 0.08f, 0.0f, 0);
         }
     }
-    if (moby->flags & 2) {
+    if (moby->anim_flags & 2) {
         state = moby->state;
         if (state == 4 || state == 0x42) {
             if (moby->cur_seq != 1) {
@@ -357,11 +331,11 @@ void vidcomic_boss_body_update(VidcomicBossMoby *moby) {
     } else if (vars->unk_154 == 0) {
         vidcomic_boss_meter_top_max = 0.0f;
     }
-    moby->pos[0] = vidcomic_boss_center.x * 1024.0f;
-    moby->pos[1] = vidcomic_boss_center.y * 1024.0f;
-    moby->pos[2] = vidcomic_boss_center.z * 1024.0f;
-    moby->pos[3] = vidcomic_boss_bound_radius * 1024.0f;
-    mat3_from_euler_vu0(moby->c0, moby->f0);
+    moby->bsphere.x = vidcomic_boss_center.x * 1024.0f;
+    moby->bsphere.y = vidcomic_boss_center.y * 1024.0f;
+    moby->bsphere.z = vidcomic_boss_center.z * 1024.0f;
+    moby->bsphere.w = vidcomic_boss_bound_radius * 1024.0f;
+    mat3_from_euler_vu0(&moby->matrix[0], &moby->rotation);
     func_L31_00412DF0(moby);
 }
 /* localdecomp:end func_L31_0034BF90 */

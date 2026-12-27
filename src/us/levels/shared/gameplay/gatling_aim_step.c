@@ -6,6 +6,7 @@
 #include "structs/moby.h"
 #include "structs/gameplay_types.h"
 #include "structs/globals_gameplay.h"
+#include "structs/enemy.h"
 
 extern f32 vec_distance_squared(void *a, void *b);
 extern u8 *moby_get_guber(void *);
@@ -38,7 +39,7 @@ void gatling_aim_step_us(struct Moby *a0) {
     vu0_v4 d;
     u32 buf[2];
     struct GatlingAimStepVars *v;
-    f32 *dmg;
+    struct DamageRecord *dmg;
     u8 *g;
     u8 *r;
     f32 f;
@@ -56,7 +57,7 @@ void gatling_aim_step_us(struct Moby *a0) {
         }
         f = 0.0f;
         if (dmg != 0 && g != 0) {
-            vec_scale_us(&d, &v->unk_230->matrix[2], dmg[4] * -0.4f);
+            vec_scale_us(&d, &v->unk_230->matrix[2], dmg->aim_height * -0.4f);
             vec_add_ab(&pos, &pos, &d);
             {
                 u8 *p = g + 0x19E4;
@@ -90,7 +91,7 @@ void gatling_aim_step_us(struct Moby *a0) {
         if (vec_distance_squared(&v->unsmoothed_point, &pos) < 0.0001f) {
             if (dmg != 0) {
                 pos = *(vu0_v4 *)&v->unk_230->position;
-                vec_scale_us(&d, &v->unk_230->matrix[2], dmg[4] + f);
+                vec_scale_us(&d, &v->unk_230->matrix[2], dmg->aim_height + f);
             } else {
                 v->aim_point.x = v->unk_230->bsphere.x * 0.0009765625f;
                 v->aim_point.y = v->unk_230->bsphere.y * 0.0009765625f;

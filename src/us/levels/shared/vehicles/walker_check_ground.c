@@ -2,17 +2,13 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
 #include "structs/moby.h"
+#include "structs/enemy.h"
 
 /*
  * NTSC-U version of `walker_check_ground`: the `moby_anim_blend_us` calls pass 10 instead of 8 (60
  * Hz frames).
  */
 /* localdecomp:start func_L01_00457E08 */
-typedef struct WalkerGroundZone {
-    u8 pad0[0x49];
-    u8 unk_49;
-    u16 unk_4A;
-} WalkerGroundZone;
 typedef struct WalkerGroundVars {
     u8 pad0[8];
     f32 unk_08;
@@ -56,7 +52,7 @@ extern void walker_probe_ground(void *, void *, f32);
 extern void walker_restore_position(void *, void *);
 extern f32 vec_length_xy_us(void *);
 extern f32 fast_atan2_us(f32, f32);
-extern WalkerGroundZone *moby_reaction_vars(void *);
+extern struct HitReaction *moby_reaction_vars(void *);
 extern f32 vec_distance_us(void *, void *);
 extern f32 vec_distance_xy_us(void *, void *);
 extern s32 walker_inside_boundary(void *);
@@ -72,7 +68,7 @@ void walker_check_ground_us(struct Moby *obj, WalkerGroundVars *d, void *pos) {
     s32 hit;
     f32 f;
     f32 g;
-    WalkerGroundZone *r;
+    struct HitReaction *r;
 
     hit = 0;
     walker_probe_ground(obj, d, 0.0f);
@@ -93,7 +89,7 @@ void walker_check_ground_us(struct Moby *obj, WalkerGroundVars *d, void *pos) {
     }
     if (d->unk_D8 != -1 && d->unk_C0 != 0) {
         r = moby_reaction_vars(obj);
-        if (r != 0 && r->unk_49 != 0 && r->unk_4A != 0 && ((r->unk_4A >> d->unk_D8) & 1)) {
+        if (r != 0 && r->checks_ground != 0 && r->lethal_materials != 0 && ((r->lethal_materials >> d->unk_D8) & 1)) {
             hit = 1;
             d->unk_94 |= 0x200;
         }

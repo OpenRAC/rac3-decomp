@@ -16,7 +16,7 @@ __asm__(".extern D_L33_001DEB40, 4");
 
 extern void moby_set_class(void *, s32);
 extern void refresh_moby_spatial_bounds_from_basis_us(void *);
-extern u8 *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern s32 moby_is_triggered(void *);
 extern s32 class_sound_play(s32, s32, u8 *, s32);
 extern void moby_set_state(void *, s32, s32);
@@ -35,7 +35,7 @@ extern void moby_sounds_stop(void *, s32);
 void vidcomic_breakable_update_us(struct Moby *moby) {
     struct VidcomicBreakableVars *pv = moby->pvar;
     u8 v[16] __attribute__((aligned(16)));
-    struct VidcomicBreakableRecord *r;
+    struct MobyHit *r;
     s32 flag;
     s16 t;
     s32 n;
@@ -59,8 +59,8 @@ void vidcomic_breakable_update_us(struct Moby *moby) {
             r = damage_queue_get(moby, 0x10000, 0);
             if (r != 0) {
                 moby->hit = 0xFF;
-                if (0.0f < r->unk_2C) {
-                    t = ((struct Moby *)r->unk_20)->oclass;
+                if (0.0f < r->damage) {
+                    t = r->attacker->oclass;
                     if (t == ((struct Moby *)hero_moby[0])->oclass || t == 0x173F || t == 0x1F01) {
                         flag = 1;
                     }

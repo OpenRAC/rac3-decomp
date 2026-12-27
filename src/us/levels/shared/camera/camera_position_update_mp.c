@@ -29,7 +29,7 @@ typedef struct {
    distance target up to 6.0 by speed (full at 0.07 u/frame), and a stiffer arm spring. */
 void camera_position_spring_rates_mp_us(struct CameraPositionSpringRecord *update, f32 *gain, f32 *damping) {
     struct CameraPositionCam *follow = update->cam;
-    struct CameraPositionSpringApproach *approach = (u8 *)follow + 0x260;
+    struct CameraPositionSpringApproach *approach = follow->unk_260;
     CameraPositionUpdateMpSprings *springs = &follow->springs;
     s32 player = update->player;
     u8 *motion = D_L39_0024DFE0[player].motion;

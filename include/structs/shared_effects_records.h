@@ -241,27 +241,6 @@ struct PlayerBolt {
     /* 0x78 */ s32 unk_78;
 };
 
-/* Used by big_blast_burst. */
-struct BigBlastBurstRecord {
-    /* 0x00 */ u8 unk_00[4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u8 unk_08[2];
-    /* 0x0A */ u8 unk_0A;
-    /* 0x0B */ u8 unk_0B;
-    /* 0x0C */ u8 unk_0C[0x10];
-    /* 0x1C */ f32 unk_1C;
-};
-
-/* Used by big_blast_burst. */
-struct BigBlastBurstRecord2 {
-    /* 0x00 */ u8 unk_00[2];
-    /* 0x02 */ u8 unk_02;
-    /* 0x03 */ u8 unk_03;
-    /* 0x04 */ u8 unk_04[5];
-    /* 0x09 */ u8 unk_09;
-    /* 0x0A */ s16 unk_0A;
-};
-
 /* Used by big_blast_draw and big_blast_update. */
 struct BigBlastRecord {
     /* 0x00 */ u8 unk_00[0x4];
@@ -339,38 +318,6 @@ struct Deployable10a9TrailParticle {
     /* 0x2C */ f32 unk_2C;
 };
 
-/* Used by explosion_effects_spawn. */
-struct ExplosionEffectsRecord {
-    /* 0x00 */ u8 unk_00[4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u8 unk_08[2];
-    /* 0x0A */ u8 unk_0A;
-    /* 0x0B */ u8 unk_0B;
-    /* 0x0C */ u8 unk_0C[0x10];
-    /* 0x1C */ f32 unk_1C;
-};
-
-/* Used by explosion_effects_spawn. */
-struct ExplosionEffectsRecord2 {
-    /* 0x00 */ u8 unk_00[2];
-    /* 0x02 */ u8 unk_02;
-    /* 0x03 */ u8 unk_03;
-    /* 0x04 */ u8 unk_04[5];
-    /* 0x09 */ u8 unk_09;
-    /* 0x0A */ s16 unk_0A;
-};
-
-/* Used by explosion_emit_particles. */
-struct ExplosionEmitParticlesRecord {
-    /* 0x00 */ u8 unk_00[4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u8 unk_08[2];
-    /* 0x0A */ u8 unk_0A;
-    /* 0x0B */ u8 unk_0B;
-    /* 0x0C */ u8 unk_0C[0x10];
-    /* 0x1C */ f32 unk_1C;
-};
-
 /* Used by explosion_emitter_start. */
 struct ExplosionEmitterRecord {
     /* 0x00 */ vu0_v4 source;
@@ -385,23 +332,14 @@ struct ExplosionEmitterRecord {
 };
 
 /* Used by explosion_mini_burst. */
-struct ExplosionMiniBurstRecord {
-    /* 0x00 */ u8 unk_00[4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u8 unk_08[2];
-    /* 0x0A */ u8 unk_0A;
-    /* 0x0B */ u8 unk_0B;
-    /* 0x0C */ u8 unk_0C[0x10];
-    /* 0x1C */ f32 unk_1C;
-};
-
-/* Used by explosion_mini_burst. */
 struct ExplosionMiniBurstRecord2 {
     /* 0x00 */ u8 unk_00[2];
     /* 0x02 */ u8 unk_02;
     /* 0x03 */ u8 unk_03[6];
     /* 0x09 */ u8 unk_09;
     /* 0x0A */ s16 unk_0A;
+    /* 0x0C */ u8 unk_0C[0x14];
+    /* 0x20 */ u8 unk_20[0x10];
 };
 
 /* Used by explosion_quad_init. */
@@ -663,6 +601,9 @@ struct GlowEmitterFlickerRecord {
     /* 0x23 */ u8 unk_23;
     /* 0x24 */ u8 unk_24[0x10];
     /* 0x34 */ u16 unk_34;
+    /* 0x36 */ u8 unk_36[0x8A];
+    /* 0xC0 */ vu0_v4 unk_C0;
+    /* 0xD0 */ vu0_v4 unk_D0;
 };
 
 /* Used by glow_quad_init. */
@@ -697,17 +638,6 @@ struct GlowQuadRecord {
     /* 0x80 */ long unk_80;
 };
 
-/* Used by infecto_burst_update. */
-struct InfectoBurstDamageRecord {
-    /* 0x00 */ f32 unk_00;
-    /* 0x04 */ u8 unk_04[0x2b];
-    /* 0x2F */ u8 unk_2F;
-    /* 0x30 */ u8 unk_30[5];
-    /* 0x35 */ u8 unk_35;
-    /* 0x36 */ u8 unk_36[2];
-    /* 0x38 */ s32 unk_38;
-};
-
 /* Used by lava_pool_spawn. */
 struct LavaPoolFlame {
     /* 0x00 */ u8 unk_00[0x64];
@@ -730,6 +660,8 @@ struct LightningBoltHitParticle {
     /* 0x04 */ u8 unk_04[5];
     /* 0x09 */ u8 flags2;
     /* 0x0A */ u16 unk_0A;
+    /* 0x0C */ u8 unk_0C[0x14];
+    /* 0x20 */ u8 unk_20[0x10];
 };
 
 /* Used by lightning_bolt_hit_effects. */
@@ -849,6 +781,9 @@ struct OrbTrailParticle {
     /* 0x10 */ f32 unk_10;
     /* 0x14 */ f32 unk_14;
     /* 0x18 */ f32 unk_18;
+    /* 0x1C */ u8 unk_1C[0x4];
+    /* 0x20 */ u8 unk_20[0x10];
+    /* 0x30 */ u8 unk_30[0x10];
 };
 
 /* Used by particle_spawn_with_velocity_mp. */
@@ -878,15 +813,6 @@ struct RailGroupMoveRecord {
     /* 0x70 */ void *unk_70;
     /* 0x74 */ u8 unk_74[0xc];
     /* 0x80 */ s16 unk_80;
-};
-
-/* Used by rift_flight_trail. */
-struct RiftFlightTrailRecord {
-    /* 0x00 */ u8 unk_00[2];
-    /* 0x02 */ u8 unk_02;
-    /* 0x03 */ u8 unk_03;
-    /* 0x04 */ u8 unk_04[0x28];
-    /* 0x2C */ f32 unk_2C;
 };
 
 /* Used by scene_spark_timeline. */
@@ -922,26 +848,6 @@ struct ShockSlotRestoreRecord {
     /* 0x18 */ void *target;
 };
 
-/* Used by smoke_plume_emit. */
-struct SmokePlumeEmitPuff {
-    /* 0x00 */ u8 unk_00[3];
-    /* 0x03 */ u8 unk_03;
-    /* 0x04 */ u8 unk_04[5];
-    /* 0x09 */ u8 unk_09;
-    /* 0x0A */ s16 unk_0A;
-};
-
-/* Used by smoke_plume_emit. */
-struct SmokePlumeEmitPuffData {
-    /* 0x00 */ u8 unk_00[4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u8 unk_08[2];
-    /* 0x0A */ u8 unk_0A;
-    /* 0x0B */ u8 unk_0B;
-    /* 0x0C */ u8 unk_0C[0x10];
-    /* 0x1C */ f32 unk_1C;
-};
-
 /* Used by turret_chain_node_apply_settings. */
 struct TurretChainNodeRecord {
     /* 0x00 */ s32 unk_00;
@@ -952,21 +858,6 @@ struct TurretChainNodeRecord {
     /* 0x20 */ s32 unk_20;
     /* 0x24 */ u8 unk_24[0x34];
     /* 0x58 */ s32 unk_58;
-};
-
-/* Used by annihilator_missile_spawn. */
-struct AnnihilatorMissileSpawnTargetRecord {
-    /* 0x00 */ u8 unk_00[0xb];
-    /* 0x0B */ u8 unk_0B;
-    /* 0x0C */ u8 unk_0C[0x12];
-    /* 0x1E */ u16 unk_1E;
-};
-
-/* Used by big_blast_update. */
-struct BigBlastRecord3 {
-    /* 0x00 */ u8 unk_00[0x9];
-    /* 0x09 */ u8 unk_09;
-    /* 0x0A */ s16 unk_0A;
 };
 
 /* Used by destructible_burst_effects. */
@@ -1014,13 +905,6 @@ struct ExplosionBurstSpawnParticleTypeTextures {
     /* 0x0D4 */ void *unk_D4;
     /* 0x0D8 */ u8 unk_D8[0x98];
     /* 0x170 */ void *unk_170;
-};
-
-/* Used by explosion_emit_particles. */
-struct ExplosionEmitParticlesQ {
-    /* 0x00 */ u8 unk_00[0x9];
-    /* 0x09 */ u8 unk_09;
-    /* 0x0A */ s16 unk_0A;
 };
 
 /* Used by fx_sprite_draw_on_surface. */
@@ -1083,6 +967,8 @@ struct MuzzleL39FlashFireDataReplyMsg {
     /* 0x03 */ u8 unk_03;
     /* 0x04 */ u8 unk_04[0x4];
     /* 0x08 */ s32 unk_08;
+    /* 0x0C */ u8 unk_0C[0xC];
+    /* 0x18 */ u8 unk_18[0x10];
 };
 
 /* Used by nitro_acid_cloud_draw_callback. */

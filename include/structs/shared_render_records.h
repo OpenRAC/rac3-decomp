@@ -19,24 +19,6 @@ struct ChargeOrbDamageRecord {
     /* 0x28 */ void *entry;
 };
 
-/* Used by charge_orb_spawn_gather_smoke. */
-struct ChargeOrbSpawnStillVars {
-    /* 0x00 */ u8 unk_00[4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u8 unk_08[2];
-    /* 0x0A */ u8 unk_0A;
-    /* 0x0B */ u8 life;
-};
-
-/* Used by charge_orb_spawn_gather_smoke. */
-struct ChargeOrbSpawnSmokeVars {
-    /* 0x00 */ u8 unk_00[4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u8 unk_08[2];
-    /* 0x0A */ u8 unk_0A;
-    /* 0x0B */ u8 frames;
-};
-
 /* Used by func_L39_005FDE40 and func_L39_006005E8. */
 struct ClassL39_005fde40Matrix {
     /* 0x00 */ f32 unk_00;
@@ -66,26 +48,6 @@ struct Held10a5FirePlayer {
 /* Used by held_10a5_fire_message_fill. */
 struct Held10a5FireVelocity {
     /* 0x00 */ vu0_v4 unk_00;
-};
-
-/* Used by hydra_arc_strip_draw. */
-struct HydraArcStripSmoke {
-    /* 0x00 */ u8 unk_00[3];
-    /* 0x03 */ u8 flags;
-    /* 0x04 */ u8 unk_04[5];
-    /* 0x09 */ u8 flags2;
-    /* 0x0A */ s16 unk_0A;
-};
-
-/* Used by hydra_arc_strip_draw. */
-struct HydraArcStripSmokeVars {
-    /* 0x00 */ u8 unk_00[4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u8 unk_08[2];
-    /* 0x0A */ u8 unk_0A;
-    /* 0x0B */ u8 unk_0B;
-    /* 0x0C */ u8 unk_0C[0x10];
-    /* 0x1C */ f32 unk_1C;
 };
 
 /* Used by image_unpacker_set_source_mp. */
@@ -156,55 +118,14 @@ struct SuckVortexReleaseParticle {
     /* 0x30 */ vu0_v4 unk_30;
 };
 
-/* Used by suck_vortex_update. */
-struct SuckVortexParticle {
-    /* 0x00 */ u8 unk_00[2];
-    /* 0x02 */ u8 unk_02;
-    /* 0x03 */ u8 unk_03;
-    /* 0x04 */ u8 unk_04[6];
-    /* 0x0A */ s16 unk_0A;
-};
-
-/* Used by suck_vortex_update. */
-struct SuckVortexRecord {
-    /* 0x00 */ u8 unk_00[4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u8 unk_08[2];
-    /* 0x0A */ u8 unk_0A;
-    /* 0x0B */ u8 unk_0B;
-};
-
-/* Used by suck_vortex_update. */
-struct SuckVortexRecord2 {
-    /* 0x00 */ u8 unk_00[4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u8 unk_08[2];
-    /* 0x0A */ u8 unk_0A;
-    /* 0x0B */ u8 unk_0B;
-};
-
-/* Used by charge_orb_spawn_gather_smoke. */
-struct ChargeOrbSpawnGatherSmokeParticle {
-    /* 0x00 */ u8 unk_00[0x3];
-    /* 0x03 */ u8 unk_03;
-    /* 0x04 */ u8 unk_04[0x6];
-    /* 0x0A */ s16 frames;
-};
-
-/* Used by charge_orb_spawn_gather_smoke. */
-struct ChargeOrbSpawnGatherSmokeRecord {
-    /* 0x00 */ u8 unk_00[0x3];
-    /* 0x03 */ u8 unk_03;
-    /* 0x04 */ u8 unk_04[0x6];
-    /* 0x0A */ s16 life;
-};
-
 /* Used by held_10a5_fire_message_fill. */
 struct Held10a5FireMessageFillMessage {
     /* 0x00 */ u8 unk_00[0x3];
     /* 0x03 */ u8 unk_03;
     /* 0x04 */ u8 unk_04[0x4];
     /* 0x08 */ s32 unk_08;
+    /* 0x0C */ u8 unk_0C[0xC];
+    /* 0x18 */ u8 unk_18[0x10];
 };
 
 /* Used by held_10a5_fire_message_fill. */

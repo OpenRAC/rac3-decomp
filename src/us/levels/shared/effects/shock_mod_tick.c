@@ -10,6 +10,7 @@
 #include "vu0.h"
 #include "vu0.h"
 #include "structs/globals_effects.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L01_0034BA90 */
 extern vu0_q hero_us;
@@ -66,8 +67,8 @@ void shock_mod_tick_us(struct Moby *self) {
                 n = ball_damage_us(p->moby + 0x10, 0, 8.0f, p->moby, 0);
                 for (j = 0; j < n; j++) {
                     struct Moby *target = ball_touched_mobys_us[j];
-                    f32 *damage = moby_damage_record_us(target);
-                    if ((target->mode_flags & 0x1000) && target != 0 && target->state != 0xFE && target->state != 0xFD && target->in_view != 0 && !(target->mode_flags & 2) && target->pclass->kind == 5 && target->oclass != 0x1AE6 && damage && damage[0] > 0.0f) {
+                    struct DamageRecord *damage = moby_damage_record_us(target);
+                    if ((target->mode_flags & 0x1000) && target != 0 && target->state != 0xFE && target->state != 0xFD && target->in_view != 0 && !(target->mode_flags & 2) && target->pclass->kind == 5 && target->oclass != 0x1AE6 && damage && damage->health > 0.0f) {
                         pf = &first;
                         qzero(&first);
                         shock_arc_add(self, p->moby, target, pf, pf, 1, 10, 30, p, p->power);

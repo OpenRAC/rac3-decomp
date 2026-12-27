@@ -12,6 +12,7 @@
 #include "vu0.h"
 #include "structs/enemies_types.h"
 #include "structs/globals_gameplay.h"
+#include "structs/particle.h"
 
 /* declared by earlier blocks of L07_003AF600.c, which this file was cut from */
 extern u8 zero_vector[] __attribute__((section(".sdata")));
@@ -56,14 +57,14 @@ void wheeled_boss_exhaust(struct Moby *moby) {
     extern void vec_jitter(void *, f32);
     extern s32 rand_int(s32, s32);
     extern s32 rand_below(s32);
-    extern u8 *particle_spawn_flame(void *, void *, s32, u32, s32, s32, s32, s32, f32, f32, f32);
+    extern struct Particle *particle_spawn_flame(void *, void *, s32, u32, s32, s32, s32, s32, f32, f32, f32);
     f32 position[4];
     f32 velocity[4];
     s32 joint_or_life, j, next;
     s32 spin_speed = 3;
     ParticleTextureLists *effect_table = &particle_texture_lists_l07;
     f32 start_size, end_size, growth;
-    u8 *particle;
+    struct Particle *particle;
     joint_or_life = 0;
     do {
         moby_point_position(moby, joint_or_life + 14, position);
@@ -78,8 +79,8 @@ void wheeled_boss_exhaust(struct Moby *moby) {
             particle = particle_spawn_flame(position, velocity, joint_or_life, 0x202020, rand_below(2) ? spin_speed : -3, 96, 0, 0, start_size, end_size, growth);
             if (particle) {
                 u8 color = effect_table->p[1];
-                particle[3] = 0x44;
-                particle[2] = color;
+                particle->blend = 0x44;
+                particle->texture = color;
             }
         }
         joint_or_life = next;
@@ -93,7 +94,7 @@ extern s32 walker_step_facing_point(void *, void *);
 extern void jumping_boss_init(struct Moby *);
 extern void jumping_boss_update_common(struct Moby *);
 extern void jumping_boss_set_state(struct Moby *, s32);
-extern s32 fast_subtract_rotations_cf(void *);
+extern s32 timer_tick_byte(void *);
 extern f32 vec_distance_xy(void *, void *);
 extern f32 angle_between(f32, f32);
 extern f32 angle_sub(f32, f32);
@@ -228,7 +229,7 @@ void jumping_boss_update(struct Moby *moby) {
             }
         }
         timer_tick_short(&pvars->timer_31A);
-        if (fast_subtract_rotations_cf(&pvars->unk_31C)) {
+        if (timer_tick_byte(&pvars->unk_31C)) {
             jumping_boss_fire_beam(moby, pvars->shot);
             pvars->unk_31C = 5;
             pvars->shot = (pvars->shot + 1) % 4;

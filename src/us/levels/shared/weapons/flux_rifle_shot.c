@@ -31,7 +31,7 @@ typedef struct {
    the light, the damage ball, the shot moby and the level's muzzle flash; from the scope it
    spawns the hitscan beam instead of the flash. */
 void flux_rifle_shot_us(void *arg) {
-    struct FluxOwner *self = arg;
+    struct Moby *self = arg;
     extern void moby_point_position_us(s32, s32, void *);
     extern void vec_set_length_us(void *, void *, f32);
     extern void vec_scale_us(void *, void *, f32);
@@ -48,7 +48,7 @@ void flux_rifle_shot_us(void *arg) {
     extern u8 *particle_spawn_sparkle(void *position, s32 life, f32 size, f32 start_size, s32 colour, s32 roll_kind, s32 spin, void *velocity, f32 unk, s32 delay);
     extern u8 *particle_spawn_burst(u8 *, s32, f32, f32, s32, s32, s32, void *, s32, s32, s32, s32);
     SpawnExplosionEffectsView q10, q20, q30, q40, q50;
-    struct FluxRifleShotVars *v = self->pvars;
+    struct FluxRifleShotVars *v = self->pvar;
     u8 *fp;
     FluxRifleShotData *t; struct Moby *r;
     f32 f20, f;
@@ -58,7 +58,7 @@ void flux_rifle_shot_us(void *arg) {
     f20 = (((struct WeaponRow *)D_L01_002C5640_00345350)[item_weapon_rows_us[0x6F]]).shot_speed * 0.0166666675f;
     if (hero_us.gun_points_up == 1) {
         moby_point_position_us((s32)self, 1, &q10);
-        vec_set_length_us(&q20, &self->unk_D0, -f20);
+        vec_set_length_us(&q20, &self->matrix[1], -f20);
     } else if (hero_us.look_cam_mode != 0) {
         moby_point_position_us((s32)self, 1, &q10);
         vec_set_length_us(&q20, camera_matrix_us, f20);
@@ -93,9 +93,9 @@ have_flag:
             mode = 2;
         }
     }
-    vec_scale_us(&q30, &self->unk_D0, -1.5f);
-    vec_add_ab(&q30, &q30, &self->unk_10);
-    vec_scale_us(&q40, &self->unk_C0, 0.2750000059604645f);
+    vec_scale_us(&q30, &self->matrix[1], -1.5f);
+    vec_add_ab(&q30, &q30, &self->position);
+    vec_scale_us(&q40, &self->matrix[0], 0.2750000059604645f);
     vec_add_ab(&q30, &q30, &q40);
     ball_damage_pushed(self, &q10, 0x10000, 0, 1, 0, 1.5f, (((struct WeaponRow *)D_L01_002C5640_00345350)[item_weapon_rows_us[0x6F]]).damage, 1.0f);
     r = (struct Moby *)flux_shot_spawn_us((u8 *)&q10, fp, v->unk_18, mode);

@@ -109,15 +109,15 @@ void vidcomic_arc_hazard_init(struct Moby *moby) {
     history_length = vidcomic_arc_history_length;
     for (i = 0; i < history_length; i++) {
         if (vars->unk_28 != 0 && vars->unk_2C != 0) {
-            ((f32 *)((u8 *)vars + 0x50))[i] = 1.0f - vars->unk_30;
+            ((f32 *)(vars->unk_50))[i] = 1.0f - vars->unk_30;
         } else {
-            ((f32 *)((u8 *)vars + 0x50))[i] = vars->unk_30;
+            ((f32 *)(vars->unk_50))[i] = vars->unk_30;
         }
     }
     moby->prev_key = vidcomic_arc_trail_count;
     moby->cur_key = vidcomic_arc_trail_count + 1;
     for (i = 0; i < vidcomic_arc_trail_count; i++) {
-        u8 **pp = (u8 **)((u8 *)vars + 0x90);
+        u8 **pp = (u8 **)(vars->unk_90);
 
         pp[i] = moby_spawn(0x1649, 0xA0);
         if (pp[i] != 0) {

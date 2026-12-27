@@ -315,7 +315,7 @@ kill:
         }
     }
     ((f32 *)motion)[2]-=0.003920000046491623f;
-    ((f32 *)motion)[3]=floor_z+sinking_particle_floor_step;
+    ((vu0_v4 *) motion)->w=floor_z+sinking_particle_floor_step;
     return;
 }
 /* localdecomp:end func_L01_00463038 */
@@ -329,7 +329,7 @@ extern Particle *particle_alloc(s32);
 void particle_spawn_fading_anim(vu0_v4 *position, s32 alpha, s32 a2) {
     Particle *particle = particle_alloc(1);
     if (particle != 0) {
-        ((f32 *)position)[2] += 0.2f;
+        ((vu0_v4 *) position)->z += 0.2f;
         particle->position = *position;
         particle->color = (alpha << 24) | 0x907070;
         particle->draw_range = 0x42;

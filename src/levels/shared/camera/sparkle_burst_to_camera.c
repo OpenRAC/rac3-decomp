@@ -17,6 +17,7 @@
 #include "structs/veldin_records.h"
 #include "structs/sound.h"
 #include "structs/camera_types.h"
+#include "structs/particle.h"
 
 
 /* localdecomp:start func_L03_0034A2C0 */
@@ -97,7 +98,7 @@ extern f32 rand_range(f32, f32);
 extern s32 rand_below(s32);
 extern void vec_rotate_axis(void *, void *, void *, f32);
 extern f32 rand_range_signed(f32, f32);
-extern u8 *particle_spawn_sparkle(void *position, s32 life, f32 size, f32 start_size, s32 colour, s32 roll_kind, s32 spin, void *velocity, f32 unk, s32 delay);
+extern struct Particle *particle_spawn_sparkle(void *position, s32 life, f32 size, f32 start_size, s32 colour, s32 roll_kind, s32 spin, void *velocity, f32 unk, s32 delay);
 
 /* Throws count pairs of sparkle particles from a position, fanned out around the direction of
    the camera and tossed upward. */
@@ -106,7 +107,7 @@ void sparkle_burst_to_camera(void *origin, s32 count) {
     vu0_v4 velocity, spawn_at, to_camera, axis, offset;
     f32 size, angle, spread, dt;
     s32 spin, i;
-    u8 *p;
+    struct Particle *p;
     vec_sub_ab(&to_camera, &camera_position, position);
     vec_set_length(&offset, &to_camera, 0.3f);
     to_camera.z = 0.0f;
@@ -131,9 +132,9 @@ void sparkle_burst_to_camera(void *origin, s32 count) {
             position[1] += rand_range_signed(spread, 0.15f);
             position[2] += rand_range_signed(spread, 0.15f);
             p = particle_spawn_sparkle(&spawn_at, 50, size * 0.1f, size, 0xDD10FF10, 0, spin, &velocity, 0.0028800003f, 0);
-            if (p) p[9] = 0x74;
+            if (p) p->draw_range = 0x74;
             p = particle_spawn_sparkle(&spawn_at, 50, size * 0.07f, size * 0.7f, 0xDD10FF10, 1, -spin, &velocity, 0.0028800003f, 0);
-            if (p) p[9] = 0x74;
+            if (p) p->draw_range = 0x74;
             i++;
         }
     }
@@ -141,15 +142,15 @@ void sparkle_burst_to_camera(void *origin, s32 count) {
 /* localdecomp:end func_L03_0034A4B8 */
 
 /* localdecomp:start func_L03_0034A760 */
-extern u8 *damage_queue_get(struct Moby *, s32, s32);
+extern struct MobyHit *damage_queue_get(struct Moby *, s32, s32);
 /*
  * Takes the moby's pending hit: if it came from a moby of class 208 or 2085, sets the byte. The
  * hit slot is then cleared.
  */
 void timed_lowering_switch_take_hit(struct Moby *moby) {
-    struct Moby *hit = damage_queue_get(moby, 0x10000, 0);
+    struct MobyHit *hit = damage_queue_get(moby, 0x10000, 0);
     if (hit != 0) {
-        struct Moby *attacker = *(u8 **)&hit->state;
+        struct Moby *attacker = hit->attacker;
         if (attacker != 0) {
             s16 class_id = attacker->oclass;
             if (class_id == 208 || class_id == 2085) {
@@ -298,7 +299,7 @@ extern s32 autosave_request(s32, s32);
 extern void message_slot_show(s32, s32, s32, s32, s32, s32, s32);
 extern void request_level_change(s32, s32);
 extern s32 listed_mobys_count_unfinished(struct Moby *, s32);
-extern void listed_moby_reset_to_start(void *, SparkleBurstToCameraMoby *);
+extern void listed_moby_reset_to_start(void *, struct Moby *);
 extern u8 game_camera_position[];
 extern u8 *cuboids;
 extern s32 D_L03_001E1410[] __attribute__((section(".sdata")));
@@ -358,7 +359,7 @@ void phoenix_story_scene_show(struct Moby *moby) {
     }
     if (listed_mobys_count_unfinished(moby, 0) < 2) {
         for (i = 0; i < 4; i++) {
-            listed_moby_reset_to_start(moby, &moby_array_0034AC40[((s32 *)((u8 *)pvars + 0x10))[i]]);
+            listed_moby_reset_to_start(moby, &moby_array_0034AC40[((s32 *)(pvars->unk_10))[i]]);
         }
         D_L03_001DD63C = 0;
     }
@@ -389,24 +390,24 @@ s32 listed_mobys_count_unfinished(struct Moby *moby, s32 skip_state_2) {
 
 /* Puts a moby back at the start position saved in its pvars (the offset depends on its class),
    makes it visible again and returns it to state 0. Does nothing if either argument is 0. */
-void listed_moby_reset_to_start(void *owner, SparkleBurstToCameraMoby *moby) {
+void listed_moby_reset_to_start(void *owner, struct Moby *moby) {
     if (owner == 0 || moby == 0) {
         return;
     }
-    if (moby->oClass == 7003) {
-        moby->pos = moby->vars->unk_940;
+    if (moby->oclass == 7003) {
+        *(vu0_q *)&moby->position = ((SparkleBurstToCameraVars *)moby->pvar)->unk_940;
     }
-    if (moby->oClass == 7062) {
-        moby->pos = moby->vars->unk_150;
+    if (moby->oclass == 7062) {
+        *(vu0_q *)&moby->position = ((SparkleBurstToCameraVars *)moby->pvar)->unk_150;
     }
-    if (moby->oClass == 7063) {
-        moby->pos = moby->vars->unk_300;
+    if (moby->oclass == 7063) {
+        *(vu0_q *)&moby->position = ((SparkleBurstToCameraVars *)moby->pvar)->unk_300;
     }
-    if (moby->oClass == 7066) {
-        moby->pos = moby->vars->unk_190;
+    if (moby->oclass == 7066) {
+        *(vu0_q *)&moby->position = ((SparkleBurstToCameraVars *)moby->pvar)->unk_190;
     }
     moby->hit = 255;
-    moby->flags &= ~2;
+    moby->mode_flags &= ~2;
     moby_set_state(moby, 0, -1);
 }
 /* localdecomp:end func_L03_0034AED8 */

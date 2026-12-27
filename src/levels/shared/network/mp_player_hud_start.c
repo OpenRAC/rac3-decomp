@@ -103,21 +103,21 @@ void mp_player_hud_start(s32 screen) {
     q = &mp_gui_manager;
     if (q->unk_04 != 0) { base = (s32 *)q; } else { base = gui_manager_init(); }
     p = (void *)gui_page_find_element(gui_manager_current_page(base), 0x20006);
-    w = (p != 0 && (*(s32 (**)(void *, s32))((u8 *)(p->unk_08) + 0x10))(p, mp_sprite_type_id) != 0) ? p : 0;
+    w = (p != 0 && (((struct GuiElementMethods *) p->unk_08)->is_kind)(p, mp_sprite_type_id) != 0) ? p : 0;
     w->unk_4A = 0;
     gui_create_sprite(0x20007);
     gui_element_set_colour(0x20007, 0x506EC8FF);
     q = &mp_gui_manager;
     if (q->unk_04 != 0) { base = (s32 *)q; } else { base = gui_manager_init(); }
     p = (void *)gui_page_find_element(gui_manager_current_page(base), 0x20007);
-    w = (p != 0 && (*(s32 (**)(void *, s32))((u8 *)(p->unk_08) + 0x10))(p, mp_sprite_type_id) != 0) ? p : 0;
+    w = (p != 0 && (((struct GuiElementMethods *) p->unk_08)->is_kind)(p, mp_sprite_type_id) != 0) ? p : 0;
     w->unk_4A = 0;
     gui_create_sprite(0x20008);
     gui_element_set_colour(0x20008, 0x306EC8FF);
     q = &mp_gui_manager;
     if (q->unk_04 != 0) { base = (s32 *)q; } else { base = (s32 *)gui_manager_init(); }
     p = (void *)gui_page_find_element(gui_manager_current_page(base), 0x20008);
-    w = (p != 0 && (*(s32 (**)(void *, s32))((u8 *)(p->unk_08) + 0x10))(p, mp_sprite_type_id) != 0) ? p : 0;
+    w = (p != 0 && (((struct GuiElementMethods *) p->unk_08)->is_kind)(p, mp_sprite_type_id) != 0) ? p : 0;
     w->unk_4A = 0;
 
     a = 0.88f;

@@ -2,16 +2,9 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_07.h"
 #include "names/us/levels/shared.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L07_003ADB20 */
-typedef struct Obj_3AF398 {
-    u8 pad0[0x20];
-    u8 state;
-    u8 pad21[0x68 - 0x21];
-    u8 *vars;
-    u8 pad6C[0x96 - 0x6C];
-    u16 unk_96;
-} Obj_3AF398;
 typedef struct Vars_3AF398 {
     u8 pad0[0xD4];
     f32 unk_D4;
@@ -33,12 +26,12 @@ extern void class_sounds_stop(s32, void *);
 /* Steps a five-state turret-like moby: raises and lowers an angle (up to 0.209), plays
  * moby_play_sound and calls `turret_fire_bolt_us` every 7 ticks while firing, and uses timer_tick_short
  * and moby_set_state to move between states 1 to 5. */
-void arena_turret_update_us(Obj_3AF398 *obj) {
+void arena_turret_update_us(struct Moby *obj) {
     Vars_3AF398 *vars;
 
     arena_turret_init(obj);
     arena_turret_update_common(obj);
-    vars = (Vars_3AF398 *)obj->vars;
+    vars = (Vars_3AF398 *)obj->pvar;
     switch (obj->state) {
     case 1:
         if (arena_turret_should_fire(obj) != 0) {
@@ -62,11 +55,11 @@ void arena_turret_update_us(Obj_3AF398 *obj) {
         if (moby_state_entered(obj) != 0) {
             vars->unk_E8 = 0x12C;
         }
-        obj->unk_96 = obj->unk_96 + 1;
-        if (obj->unk_96 >= 7) {
+        obj->state_time = obj->state_time + 1;
+        if (obj->state_time >= 7) {
             moby_play_sound_us(0, 0, obj);
             turret_fire_bolt_us(obj);
-            obj->unk_96 = 0;
+            obj->state_time = 0;
         }
         turret_aim_at_target_us(obj);
         arena_turret_spin(obj, vars->unk_D4);

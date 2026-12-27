@@ -4,11 +4,13 @@
 #include "pvars/shared_enemies.h"
 #include "structs/moby.h"
 #include "common.h"
+#include "structs/spline.h"
 #include "structs/sound.h"
 #include "structs/globals_enemies.h"
 #include "structs/enemies_types.h"
 #include "structs/hero_types.h"
 #include "structs/cuboid.h"
+#include "structs/enemy.h"
 
 
 /* localdecomp:start func_L01_003A3228 */
@@ -40,7 +42,7 @@ extern f32 fast_atan2_us(f32, f32);
 extern f32 angle_between_us(f32, f32);
 extern void moby_point_position_us(void *, s32, void *);
 extern SaucerHandlerVtable *class_vtable_get_kind0(s32, s32);
-extern f32 *moby_damage_record_us(u8 *);
+extern struct DamageRecord *moby_damage_record_us(u8 *);
 extern s32 point_in_cuboid_us(void *, s32, s32);
 extern s32 rand_int_us(s32, s32);
 extern f32 rand_range_us(f32, f32);
@@ -82,7 +84,7 @@ void tyhrranoid_saucer_update_us(struct Moby *m) {
     s32 h;
     s32 flag;
     struct Moby *p;
-    f32 *r;
+    struct DamageRecord *r;
     s32 *path;
     f32 d;
     f32 a;
@@ -135,7 +137,7 @@ void tyhrranoid_saucer_update_us(struct Moby *m) {
         } else {
             p = moby_array_base_veldin_us + h * 0x100;
             r = moby_damage_record_us(p);
-            if (p == 0 || (p->state) == 0xFE || (p->state) == 0xFD || (r != 0 && *r <= 0.0f)) {
+            if (p == 0 || (p->state) == 0xFE || (p->state) == 0xFD || (r != 0 && r->health <= 0.0f)) {
                 flag = 1;
             }
         }
@@ -244,7 +246,7 @@ void tyhrranoid_saucer_update_us(struct Moby *m) {
             if ((m->cur_seq) != 0) moby_anim_blend_us(m, 0, 0, 10);
             if (pv->unk_300 != -1) {
                 path = (s32 *)map_path_table_veldin_us[pv->unk_300];
-                d = vec_distance_xy_us(&m->position, (u8 *)path + 0x10);
+                d = vec_distance_xy_us(&m->position, ((SplinePath *) path)->points);
                 if (vec_distance_xy_us(&m->position, (u8 *)path + *path * 0x10) < d) {
                     walker_set_path(m, path, 0, *path - 1);
                 } else {
@@ -317,7 +319,7 @@ void tyhrranoid_saucer_update_us(struct Moby *m) {
         if (moby_state_entered(m) != 0) {
             walker_set_params(m, 0.00499999989f, pv->unk_390 * 0.0166666675f, 0.00698131742f, 0.209439531f);
             path = (s32 *)map_path_table_veldin_us[pv->map_path_index];
-            d = vec_distance_xy_us(&m->position, (u8 *)path + 0x10);
+            d = vec_distance_xy_us(&m->position, ((SplinePath *) path)->points);
             if (vec_distance_xy_us(&m->position, (u8 *)path + *path * 0x10) < d) {
                 walker_set_path(m, path, 0, 0);
             } else {
@@ -370,7 +372,7 @@ void tyhrranoid_saucer_update_us(struct Moby *m) {
         if (moby_state_entered(m) != 0) {
             walker_set_params(m, 0.00499999989f, 0.13333334f, 0.00698131742f, 0.209439531f);
             path = (s32 *)map_path_table_veldin_us[id];
-            d = vec_distance_xy_us(&m->position, (u8 *)path + 0x10);
+            d = vec_distance_xy_us(&m->position, ((SplinePath *) path)->points);
             if (vec_distance_xy_us(&m->position, (u8 *)path + *path * 0x10) < d) {
                 walker_set_path(m, path, 0, 0);
             } else {

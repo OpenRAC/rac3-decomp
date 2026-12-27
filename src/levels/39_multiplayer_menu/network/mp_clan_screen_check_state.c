@@ -5,6 +5,7 @@
 #include "names/variants/levels/39_multiplayer_menu/network/mp_clan_screen_check_state.h"
 #include "structs/globals_network.h"
 #include "structs/globals_ui.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_00694418 */
 extern struct MpLobbyContext *mp_lobby_context_00694418;
@@ -35,24 +36,14 @@ s32 mp_clan_screen_check_state(void)
 /* localdecomp:end func_L39_00694418 */
 
 /* localdecomp:start func_L39_006944B0 */
-typedef struct MpClanMemberPanelWidget MpClanMemberPanelWidget;
-typedef struct {
-    u8 pad0[0x8C];
-    s32 (*get)(MpClanMemberPanelWidget *);
-    u8 pad1[0xB4 - 0x90];
-    void (*clear)(MpClanMemberPanelWidget *);
-    void (*text)(MpClanMemberPanelWidget *, char *);
-} MpClanMemberPanelWidgetVtbl;
-struct MpClanMemberPanelWidget {
-    u8 pad[0x60];
-    MpClanMemberPanelWidgetVtbl *vt;
-};
+
+
 typedef struct {
     u8 pad0[0x114];
-    MpClanMemberPanelWidget *unk_114;
+    struct MpWidget *unk_114;
     u8 pad1[4];
-    MpClanMemberPanelWidget *f11c;
-    MpClanMemberPanelWidget *unk_120;
+    struct MpWidget *f11c;
+    struct MpWidget *unk_120;
     u8 pad2[0x290 - 0x124];
     s32 focus;
     u8 pad3[0x2C8 - 0x294];
@@ -104,15 +95,15 @@ void mp_clan_screen_update_member_details(MpClanMemberPanelScreen *menu)
     char rank_text[16];
     MpClanMemberGameSettings settings;
 
-    if (menu->focus == 1 && menu->unk_114->vt->get(menu->unk_114) >= 0) {
-        menu->member_id = menu->f2c8[menu->unk_114->vt->get(menu->unk_114)];
+    if (menu->focus == 1 && menu->unk_114->vtable->get_cursor(menu->unk_114) >= 0) {
+        menu->member_id = menu->f2c8[menu->unk_114->vtable->get_cursor(menu->unk_114)];
     }
     if (lobby->clan->unk_3BC) {
         return;
     }
     if (menu->member_id < 0) {
-        menu->f11c->vt->clear(menu->f11c);
-        menu->unk_120->vt->clear(menu->unk_120);
+        menu->f11c->vtable->clear_text(menu->f11c);
+        menu->unk_120->vtable->clear_text(menu->unk_120);
         return;
     }
     if (menu->member_id == menu->shown_member_id) {
@@ -137,19 +128,19 @@ void mp_clan_screen_update_member_details(MpClanMemberPanelScreen *menu)
         MpClanMemberRank *rank = mp_ladder_get_position(lobby->ladder, menu->member_id, 1, 0);
         if (rank) {
             mp_sprintf(rank_text, mp_clan_member_rank_format, rank->f1c);
-            menu->unk_120->vt->text(menu->unk_120, rank_text);
+            menu->unk_120->vtable->set_text(menu->unk_120, rank_text);
         } else {
-            menu->unk_120->vt->clear(menu->unk_120);
+            menu->unk_120->vtable->clear_text(menu->unk_120);
         }
     }
     if (*(s32 *)mp_lobby_context->account == menu->member_id) {
-        menu->f11c->vt->text(menu->f11c, text_get(0xFAE));
+        menu->f11c->vtable->set_text(menu->f11c, text_get(0xFAE));
     } else if (member_status == 0) {
-        menu->f11c->vt->text(menu->f11c, text_get(0xFAD));
+        menu->f11c->vtable->set_text(menu->f11c, text_get(0xFAD));
     } else if (member_status == 1) {
-        menu->f11c->vt->text(menu->f11c, text_get(0xF76));
+        menu->f11c->vtable->set_text(menu->f11c, text_get(0xF76));
     } else if (member_status == 2) {
-        menu->f11c->vt->text(menu->f11c, text_get(0xFAF));
+        menu->f11c->vtable->set_text(menu->f11c, text_get(0xFAF));
     } else if (member_status == 3) {
         s32 ok = 1;
         if (world_id >= 0) {
@@ -163,9 +154,9 @@ void mp_clan_screen_update_member_details(MpClanMemberPanelScreen *menu)
             }
         }
         if (ok) {
-            menu->f11c->vt->text(menu->f11c, text_get(0xFB0));
+            menu->f11c->vtable->set_text(menu->f11c, text_get(0xFB0));
         } else {
-            menu->f11c->vt->text(menu->f11c, text_get(0xFB1));
+            menu->f11c->vtable->set_text(menu->f11c, text_get(0xFB1));
         }
     }
 }

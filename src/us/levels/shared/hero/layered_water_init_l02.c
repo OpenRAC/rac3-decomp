@@ -44,7 +44,7 @@ extern void moby_set_state(void *, s32, s32);
  * Initializes the water surface: makes it opaque, doubles the layer count (at most 4), caps the
  * cell size at 32, gives each layer a random scroll offset and builds the grid.
  */
-void layered_water_init_us(u8 *a0, void *arg) {
+void layered_water_init_us(struct Moby *a0, void *arg) {
     LayeredWaterSetupVars *s = arg;
     vu0_v4 mn;
     vu0_v4 mx;
@@ -52,7 +52,7 @@ void layered_water_init_us(u8 *a0, void *arg) {
     s32 i;
     s32 k;
 
-    a0[0x30] = 0xFF;
+    a0->update_dist = 0xFF;
     s->unk_14 = s->unk_14 << 1;
     if (s->unk_14 >= 5) {
         s->unk_14 = 4;

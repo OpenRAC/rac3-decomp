@@ -28,42 +28,12 @@ typedef struct {
     long unk_10;
 } MpegRecoverFromBdecErrorMpegCallbackEvent;
 extern s32 mpeg_dispatch_callback_boot(s32, s32 *);
-typedef struct {
-    /* 0x000 */ u8 pad[0x184];
-    /* 0x184 */ s32 unk_184;
-} T_135E40;
-typedef struct {
-    /* 0x00 */ u8 pad[0x40];
-    /* 0x40 */ T_135E40 *unk_40;
-} S_135E40;
-typedef struct {
-    /* 0x00 */ u8 pad[0x28];
-    /* 0x28 */ s32 unk_28;
-} C_135E88;
 int DIntr(void);
 int EIntr(void);
-typedef struct {
-    long a;
-    long b;
-    long c;
-} TS_136620;
-typedef struct {
-    u8 pad0[0x10];
-    TS_136620 ts[2];
-} Out;
 int ksnprintf(char *buf, int n, const char *fmt, ...);
 void mpeg_convert_picture_boot();
 void _cpr8();
 void mpeg_output_field_pair(MpegFieldState *s, MpegField *a1, MpegField *a2, int n);
-typedef struct {
-    u64 buf;
-    u64 pos;
-    u32 unk_10;
-    u8 *ptr;
-    s32 bits;
-    u8 *start;
-    u8 *end;
-} BS_137450;
 extern s32 EIntr(void);
 
 /* localdecomp:start func_0013A030 */

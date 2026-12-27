@@ -64,7 +64,7 @@ struct ClassL39_005c5c20Record *particle_spawn_thinned_us(vu0_q *a0, vu0_q *a1, 
         if (t1 == 3) {
             p = D_L39_00296958[0];
         }
-        e = (Sub *)((u8 *)o + 32);
+        e = (Sub *)(o->unk_20);
         o->unk_02 = *p;
         o->unk_0A = t0;
         e->h24 = t0;
@@ -73,7 +73,7 @@ struct ClassL39_005c5c20Record *particle_spawn_thinned_us(vu0_q *a0, vu0_q *a1, 
         e->w20 = a3;
         e->h26 = t1;
         e->v = *a1;
-        ((f32 *)e)[3] = ((f32 *)a0)[2] - 0.5f;
+        ((vu0_v4 *) e)->w = ((vu0_v4 *) a0)->z - 0.5f;
     }
     return o;
 }

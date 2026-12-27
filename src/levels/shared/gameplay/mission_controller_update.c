@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_01.h"
 #include "names/levels/frontbin.h"
@@ -557,7 +558,7 @@ extern void moby_set_state(void *, s32, s32);
 /* First-frame setup of the controller: builds the sorted mission list, picks the first
    selection, clears the run state and fills the enemy pools. If any moby of the pool group has a
    negative weight in its pvars, every member's weight is set to an equal share. */
-void mission_controller_init(u8 *moby, struct MissionVars *data_bytes) {
+void mission_controller_init(struct Moby *moby, struct MissionVars *data_bytes) {
     Vars_00324E50 *data = (Vars_00324E50 *)data_bytes;
     u16 *member;
     struct Moby *member_moby;   /* the group member, then its vars */
@@ -577,7 +578,7 @@ void mission_controller_init(u8 *moby, struct MissionVars *data_bytes) {
     data->unk_74 = 0;
     data->unk_54 = 0;
     data->unk_88 = 0;
-    moby[0x30] = 0xFF;
+    moby->update_dist = 0xFF;
     enemy_pools_init(moby, (S_324F38 *)data);
     mission_area_mobys_hide((s32)moby, data);
     if (data->unk_58) {
@@ -733,7 +734,7 @@ void mission_list_build(u8 *unused, struct MissionListBuildRecord *data) {
 
 extern s32 class_vtable_get(s32, s32, s32);
 extern s32 moby_pool_link(void *);
-extern struct EnemyPoolSlotDamage *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 
 /* Returns the enemy pool slot of the moby's class, setting up a new slot (class interface,
    health and three more bytes from its damage record) when the class has none. Returns -1 when
@@ -741,7 +742,7 @@ extern struct EnemyPoolSlotDamage *moby_damage_record(void *);
 s32 enemy_pool_slot_for(void *controller, S_324F38 *pools, struct Moby *moby) {
     s32 slot;
     s32 iface;
-    struct EnemyPoolSlotDamage *damage;
+    struct DamageRecord *damage;
 
     for (slot = 0; pools->unk_120[slot] != -1 && slot < 16; slot++) {
         if (moby->oclass == pools->unk_120[slot]) {
@@ -759,9 +760,9 @@ s32 enemy_pool_slot_for(void *controller, S_324F38 *pools, struct Moby *moby) {
     pools->unk_120[slot] = moby->oclass;
     damage = moby_damage_record(moby);
     if (damage != 0) {
-        pools->unk_2E0[slot] = damage->unk_04;
-        pools->unk_300[slot][0] = damage->unk_14;
-        pools->unk_300[slot][1] = damage->unk_15;
+        pools->unk_2E0[slot] = damage->max_health;
+        pools->unk_300[slot][0] = damage->damage;
+        pools->unk_300[slot][1] = damage->damage2;
         pools->unk_300[slot][2] = damage->unk_16;
     } else {
         pools->unk_2E0[slot] = 0;
@@ -1885,12 +1886,12 @@ extern void moby_sounds_stop(M_326F30 *, s32);
  * Hides a moby: state 253 and mode flag 2; if it has collision or class data, also clears +0x98,
  * changes more mode flags and stops its sounds.
  */
-void moby_hide(M_326F30 *moby) {
-    moby->unk_20 = 253;
-    moby->unk_34 |= 2;
-    if (moby->unk_24 != 0) {
-        moby->unk_98 = 0;
-        moby->unk_34 = (moby->unk_34 | 0x41) & ~0x1000;
+void moby_hide(struct Moby *moby) {
+    moby->state = 253;
+    moby->mode_flags |= 2;
+    if ((s32)moby->pclass != 0) {
+        moby->collision = 0;
+        moby->mode_flags = (moby->mode_flags | 0x41) & ~0x1000;
         moby_sounds_stop(moby, 1);
     }
 }

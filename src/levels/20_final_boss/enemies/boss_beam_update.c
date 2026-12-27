@@ -10,12 +10,13 @@
 #include "structs/sound.h"
 #include "structs/globals_enemies.h"
 #include "structs/enemies_types.h"
+#include "structs/particle.h"
 
 /* declared by functions of L20_003E5058.c, which this file was cut from */
 extern f32 rand_range(f32, f32);
 extern void vec_set_length(void *, void *, f32);
 extern s32 rand_int(s32, s32);
-extern u8 *particle_spawn_sparkle(void *, s32, f32, f32, s32, s32, s32, void *, f32, s32);
+extern struct Particle *particle_spawn_sparkle(void *, s32, f32, f32, s32, s32, s32, void *, f32, s32);
 
 /* localdecomp:start func_L20_003E5140 */
 #include "vu0.h"
@@ -30,7 +31,7 @@ extern f32 final_boss_zero_vector[2];
 __asm__(".extern D_L20_001D66B0_003E5140, 16");
 
 extern f32 vec_length(void *);
-extern s32 fast_subtract_rotations_cf(void *);
+extern s32 timer_tick_byte(void *);
 extern void moby_remove(void *);
 extern void sound_stop(s32);
 extern void damage_info_fill(void *, void *, s32, f32, void *);
@@ -38,7 +39,7 @@ extern void moby_list_coll_on(void);
 extern void moby_list_coll_off(void);
 extern s32 coll_line(void *, void *, s32, void *, void *);
 extern void boss_beam_end_sparks(struct Moby *);
-extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern void draw_callback2_add(void *, void *);
 extern void beam_draw(void *);
 
@@ -64,7 +65,7 @@ void boss_beam_update(struct Moby *moby) {
     pvars = moby->pvar;
     vec_set_length(&end_pos, pvars, pvars->length);
     vec_add_ab(&end_pos, &pvars->pos, &end_pos);
-    if (fast_subtract_rotations_cf(&pvars->unk_25) == 0) {
+    if (timer_tick_byte(&pvars->unk_25) == 0) {
         pvars->length = pvars->length + 1.2f;
         if (pvars->unk_25 < 0xD) {
             width = pvars->width - 0.15f;
@@ -139,15 +140,15 @@ void boss_beam_update(struct Moby *moby) {
         life_min = 3;
     }
     if (pvars->unk_25 >= 3) {
-        u8 *particle;
+        struct Particle *particle;
 
         particle = particle_spawn_sparkle(&pvars->pos, 4, 2.0f, 0.0f, 0xAF000000, 0, 2, final_boss_zero_vector, 0.0f, 0);
         if (particle != 0) {
-            particle[3] = 0x44;
+            particle->blend = 0x44;
         }
     }
     for (i = 0; i < 2; i++) {
-        u8 *particle;
+        struct Particle *particle;
         s32 life;
 
         vec_set_length(&e, pvars, -(rand_range(0.0f, 50.0f) * 0.020000001f));
@@ -156,13 +157,13 @@ void boss_beam_update(struct Moby *moby) {
         particle = particle_spawn_sprite(&point, final_boss_zero_vector, life, 0x7F000000, rand_int(-5, 5), 0x4F, 0, 210000.0f, 21000.0f,
                               -0.00040000002f, 0);
         if (particle != 0) {
-            particle[3] = 0x44;
-            particle[2] = final_boss_particle_texture_lists.unk_D4[0];
+            particle->blend = 0x44;
+            particle->texture = final_boss_particle_texture_lists.unk_D4[0];
         }
     }
     point = end_pos;
     for (i = 0; i < 1; i++) {
-        u8 *particle;
+        struct Particle *particle;
         s32 life;
 
         point.x += rand_range(-0.2f, 0.2f);
@@ -172,7 +173,7 @@ void boss_beam_update(struct Moby *moby) {
         particle = particle_spawn_sprite(&point, final_boss_zero_vector, life, 0xA0A96, rand_int(-5, 5), 0x4F, 0, 157500.0f, 0.0f, -0.00040000002f,
                               0);
         if (particle != 0) {
-            particle[2] = final_boss_particle_texture_lists.unk_D4[0];
+            particle->texture = final_boss_particle_texture_lists.unk_D4[0];
         }
     }
     draw_callback2_add(beam_draw, moby);

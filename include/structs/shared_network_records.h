@@ -108,6 +108,7 @@ struct MessageBoxRecord {
     /* 0x1AC */ s32 unk_1AC;
     /* 0x1B0 */ u8 unk_1B0[4];
     /* 0x1B4 */ s32 unk_1B4;
+    /* 0x1B8 */ u8 unk_1B8[0x10];
 };
 
 /* Used by message_box_init_mp. */
@@ -200,14 +201,6 @@ struct GuberEventReceiveNetState {
     /* 0x008 */ s32 unk_08;
     /* 0x00C */ u8 unk_0C[0x11c];
     /* 0x128 */ s32 unk_128;
-};
-
-/* Used by mp_aim_target_search. */
-struct MpAimTargetSearchRecord {
-    /* 0x00 */ u8 unk_00[0xa];
-    /* 0x0A */ u8 unk_0A;
-    /* 0x0B */ u8 unk_0B[0x5];
-    /* 0x10 */ f32 scale;
 };
 
 /* Used by mp_heroes_visibility_update. */

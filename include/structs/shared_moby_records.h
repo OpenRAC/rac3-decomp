@@ -183,18 +183,6 @@ struct ClassL01_0044fcd0Health {
     /* 0x2F */ u8 unk_2F;
 };
 
-/* Used by func_L01_0044FCD0. */
-struct ClassL01_0044fcd0Hit {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 length;
-    /* 0x20 */ struct Moby *attacker;
-    /* 0x24 */ u8 unk_24[4];
-    /* 0x28 */ u8 unk_28;
-    /* 0x29 */ u8 unk_29[3];
-    /* 0x2C */ f32 original;
-    /* 0x30 */ s32 unk_30;
-};
-
 /* Used by func_L01_00452FB0. */
 struct ClassL01_00452fb0Health {
     /* 0x00 */ f32 damage_0;
@@ -203,18 +191,6 @@ struct ClassL01_00452fb0Health {
     /* 0x17 */ u8 damage_17;
     /* 0x18 */ u8 unk_18[0x17];
     /* 0x2F */ u8 unk_2F;
-};
-
-/* Used by func_L01_00452FB0. */
-struct ClassL01_00452fb0Hit {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 length;
-    /* 0x20 */ struct Moby *attacker;
-    /* 0x24 */ u8 unk_24[4];
-    /* 0x28 */ u8 unk_28;
-    /* 0x29 */ u8 unk_29[3];
-    /* 0x2C */ f32 original;
-    /* 0x30 */ s32 unk_30;
 };
 
 /* Used by megabot_fire_mortar, megabot_thruster_effect and 3 more. */
@@ -413,6 +389,8 @@ struct TyhrranoidOneEyedRecord {
     /* 0x95 */ u8 unk_95;
     /* 0x96 */ u8 unk_96[2];
     /* 0x98 */ s32 unk_98;
+    /* 0x9C */ u8 unk_9C[0x54];
+    /* 0xF0 */ u8 unk_F0[0x10];
 };
 
 /* Used by unit_take_hit_mp. */
@@ -439,16 +417,6 @@ struct UnitTakeHitParams {
     /* 0x78 */ u8 unk_78[0x30];
     /* 0xA8 */ f32 unk_A8;
     /* 0xAC */ f32 unk_AC;
-};
-
-/* Used by unit_take_hit_mp. */
-struct UnitTakeHitRecord {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 unk_10;
-    /* 0x20 */ void *attacker;
-    /* 0x24 */ u8 unk_24[8];
-    /* 0x2C */ f32 raw_damage;
-    /* 0x30 */ s32 unk_30;
 };
 
 /* Used by unit_take_hit_mp. */
@@ -674,6 +642,22 @@ struct TyhrranoidOneEyedWarpInRecord {
     /* 0x10 */ s32 unk_10;
     /* 0x14 */ u8 unk_14[0x30];
     /* 0x44 */ u16 unk_44;
+};
+
+/* One tie of a level (tie_bounds to tie_bounds_end). */
+struct TieRecord {
+    /* 0x00 */ vu0_v4 sphere; /* centre and radius */
+    /* 0x10 */ u8 unk_10[0xE];
+    /* 0x1E */ u8 flags; /* 4: not in the chunk where the hero is, so it is hidden */
+    /* 0x1F */ u8 unk_1F;
+};
+
+/* One shrub of a level (shrub_bounds to shrub_bounds_end). */
+struct ShrubRecord {
+    /* 0x00 */ vu0_v4 sphere; /* centre and radius */
+    /* 0x10 */ u8 unk_10[6];
+    /* 0x16 */ u8 flags; /* 1: not in the chunk where the hero is, so it is hidden */
+    /* 0x17 */ u8 unk_17[9];
 };
 
 #endif

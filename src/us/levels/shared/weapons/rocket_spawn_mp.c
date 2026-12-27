@@ -5,8 +5,10 @@
 #include "structs/shared_weapons_records.h"
 #include "structs/globals_weapons.h"
 #include "structs/weapons_types.h"
+#include "structs/moby.h"
+#include "structs/enemy.h"
 
-extern f32 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern s32 hero_weapon_upgraded_mp_us(void *, s32);
 extern u8 hero_value_decode_table_us[];
 extern struct MpWeaponTable mp_weapon_table_us[];
@@ -67,7 +69,7 @@ typedef struct RocketSpawnRocketMoby {
     vu0_v4 mat[3];
 } RocketSpawnRocketMoby;
 
-extern u8 *moby_spawn_us(s32, s32);
+extern struct Moby *moby_spawn_us(s32, s32);
 extern struct RocketRecord *moby_get_guber(void *);
 extern f32 vec_distance_us(void *, void *);
 extern void vec_scale_us(vu0_q *, vu0_q *, f32);
@@ -164,8 +166,8 @@ static __inline__ s32 Los_0054AC10(void *from, void *to, u8 *ignore, s32 team) {
 /* Spawns a homing rocket at pos aimed at target (or along the given direction), registers it
    under the owner's rocket id and returns it. Speed comes from the weapon table; it is reduced to
    compensate for a remote target's ping. */
-RocketSpawnRocketMoby *rocket_spawn_mp_us(RocketSpawnRocketMoby *a0, vu0_v4 *a1, RocketSpawnRocketMoby *a2, vu0_v4 a3, RocketHero *a4, s32 a5, f32 f12, f32 f13) {
-    RocketSpawnRocketMoby *m;
+RocketSpawnRocketMoby *rocket_spawn_mp_us(struct Moby *a0, vu0_v4 *a1, struct Moby *a2, vu0_v4 a3, RocketHero *a4, s32 a5, f32 f12, f32 f13) {
+    struct Moby *m;
     RocketSpawnRocketVars *vars;
     RocketHero *t;
     f32 scale;
@@ -180,7 +182,7 @@ RocketSpawnRocketMoby *rocket_spawn_mp_us(RocketSpawnRocketMoby *a0, vu0_v4 *a1,
     if (a4 == 0) {
         return 0;
     }
-    m = (RocketSpawnRocketMoby *)moby_spawn_us(0x108C, 0x80);
+    m = moby_spawn_us(0x108C, 0x80);
     if (m != 0) {
     m->update_dist = 0xFF;
     m->in_view = 1;
@@ -188,7 +190,7 @@ RocketSpawnRocketMoby *rocket_spawn_mp_us(RocketSpawnRocketMoby *a0, vu0_v4 *a1,
     m->draw_dist = 0xFF;
     m->mode_flags |= 0x100;
     m->parent = a0;
-    vars = m->vars;
+    vars = m->pvar;
     if (D_L39_0024B188_0054A2F0 >= 0xC1) {
         D_L39_0024B188_0054A2F0 = 0;
     }
@@ -196,7 +198,7 @@ RocketSpawnRocketMoby *rocket_spawn_mp_us(RocketSpawnRocketMoby *a0, vu0_v4 *a1,
     vars->slot = cnt;
     D_L39_0024B188_0054A2F0 = (s32)(cnt + 1) % 192;
     vars->owner = (u8 *)a4;
-    m->collector_uid = a4->collector_uid;
+    m->guber = a4->collector_uid;
     if (hero_weapon_upgraded_mp_us((u8 *)a4, 4) != 0) {
         e = Entry_0054AC10(Entry_0054AC10(4)->weapon_id);
     } else {
@@ -208,9 +210,9 @@ RocketSpawnRocketMoby *rocket_spawn_mp_us(RocketSpawnRocketMoby *a0, vu0_v4 *a1,
     if (a4->is_local != 0) {
         rocket_id_unreserve_mp_us(a5);
     }
-    r0 = (u8 *)&m->mat[0];
-    r1 = (u8 *)&m->mat[1];
-    r2 = (u8 *)&m->mat[2];
+    r0 = (u8 *)&m->matrix[0];
+    r1 = (u8 *)&m->matrix[1];
+    r2 = (u8 *)&m->matrix[2];
     p30 = &vars->unk_30;
     sq = f13 * f13;
     if (a2 != 0) {
@@ -261,26 +263,26 @@ RocketSpawnRocketMoby *rocket_spawn_mp_us(RocketSpawnRocketMoby *a0, vu0_v4 *a1,
             }
         }
     }
-    m->pos = *a1;
+    m->position = *a1;
     {
         vu0_v4 v10;
         vu0_v4 v20;
         vu0_v4 v30;
 
         if (a2 != 0) {
-            vec_scale_us((vu0_q *)&v20, (vu0_q *)&a2->mat[2], f12);
-            vec_add_ba(&v10, &a2->pos, &v20);
+            vec_scale_us((vu0_q *)&v20, (vu0_q *)&a2->matrix[2], f12);
+            vec_add_ba(&v10, &a2->position, &v20);
         } else {
             qzero(&v10);
         }
         if (a2 != 0) {
-            vec_sub_ab(&m->mat[0], &v10, &m->pos);
+            vec_sub_ab(&m->matrix[0], &v10, &m->position);
             vec_set_length_us(r0, r0, 1.0f);
             vec3_cross_us(r1, r0, a4->body_moby + 0xE0);
             vec_set_length_us(r1, r1, 1.0f);
             vec3_cross_us(r2, r1, r0);
         } else {
-            m->mat[0] = a3;
+            m->matrix[0] = a3;
             if (a4->look_cam_mode != 0 && a4->wading == 0) {
                 direction_clamped_to_cone((u8 *)a4, (f32 *)(r0), a1, 1.0f, 75.0f, 0.52359879f);
             }
@@ -288,7 +290,7 @@ RocketSpawnRocketMoby *rocket_spawn_mp_us(RocketSpawnRocketMoby *a0, vu0_v4 *a1,
             vec_set_length_us(r1, r1, 1.0f);
             vec3_cross_us(r2, r1, r0);
         }
-    m->mat[0].w = m->mat[1].w = m->mat[2].w = 0.0f;
+    m->matrix[0].w = m->matrix[1].w = m->matrix[2].w = 0.0f;
     vars->unk_60 = sq;
     vars->unk_0C = a0;
     vars->unk_1C = rand_range_mp_us(2.0f, 5.0f);
@@ -305,30 +307,30 @@ RocketSpawnRocketMoby *rocket_spawn_mp_us(RocketSpawnRocketMoby *a0, vu0_v4 *a1,
     if (a4->is_local != 0) {
         vars->unk_5C = 1.0f;
     }
-    vcopy_0054AC10(&vars->unk_30, &m->mat[0]);
+    vcopy_0054AC10(&vars->unk_30, &m->matrix[0]);
     qzero(&vars->unk_40);
     if (non_flat_gravity_mp_us != 0) {
         f32 k;
 
-        gravity_up_at_mp(&m->pos, &v20, 1);
+        gravity_up_at_mp(&m->position, &v20, 1);
         k = vec3_dot_us(&v20, p30);
         vec_scale_us((vu0_q *)&v30, (vu0_q *)&v20, k);
         vec_sub_ab(&vars->unk_30, &vars->unk_30, &v30);
     }
     if (a2 != 0) {
-        struct RocketRecord *r = (struct RocketRecord *)moby_damage_record_us(a2);
+        struct DamageRecord *r = moby_damage_record_us(a2);
 
         if (r != 0) {
             r->unk_1E |= 0x80;
-            if (r->unk_0B != 0) {
+            if (r->unk_0B[0] != 0) {
                 vars->unk_26 = 0;
             }
         }
     }
     vars->unk_24 = 95.0f / scale;
     if (a2 != 0) {
-        vec_scale_us((vu0_q *)&v20, (vu0_q *)&a2->mat[2], f12);
-        vec_add_ab(&v20, &a2->pos, &v20);
+        vec_scale_us((vu0_q *)&v20, (vu0_q *)&a2->matrix[2], f12);
+        vec_add_ab(&v20, &a2->position, &v20);
         vars->x = v20.x;
         vars->y = v20.y;
         vars->z = v20.z;
@@ -339,7 +341,7 @@ RocketSpawnRocketMoby *rocket_spawn_mp_us(RocketSpawnRocketMoby *a0, vu0_v4 *a1,
         u8 *w;
         s32 k;
 
-        v20 = a0->pos;
+        v20 = a0->position;
         v20.z = a1->z;
         k = a4->player_index;
         s = D_L39_0024CF20_0054A2F0[k];
@@ -349,8 +351,8 @@ RocketSpawnRocketMoby *rocket_spawn_mp_us(RocketSpawnRocketMoby *a0, vu0_v4 *a1,
             k = s->team;
         }
         if (Los_0054AC10(&v20, a1, w, k) != 0) {
-            m->unk_BC = 1;
-            m->pos = coll_hit_point_mp_us;
+            m->class_byte = 1;
+            m->position = coll_hit_point_mp_us;
         }
     }
     annihilator_missile_tail_point((u8 *)m, rocket_trail_history_mp_us + vars->slot * 64);

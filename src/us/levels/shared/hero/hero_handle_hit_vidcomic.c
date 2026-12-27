@@ -130,7 +130,7 @@ s32 hero_handle_hit_vidcomic_us(s32 a0) {
                  hero_us.look_cam_mode == 2) && !(e->flags & 8)) {
                 p = damage_queue_get(hero_us.body_moby, 1, 0);
                 if (p != 0) {
-                    hero_damage_us(p->scale);
+                    hero_damage_us(((struct MobyHit *)p)->damage);
                 }
                 if (hero_us.health == 0) {
                     hero_change_state_vidcomic_us(0x16, 1);
@@ -170,7 +170,7 @@ s32 hero_handle_hit_vidcomic_us(s32 a0) {
             if (e->flags & 0x100000) {
                 p = damage_queue_get(hero_us.body_moby, 0x100001, 0);
                 if (p != 0) {
-                    hero_damage_us(p->scale);
+                    hero_damage_us(((struct MobyHit *)p)->damage);
                 } else {
                     hero_damage_us(1);
                 }
@@ -201,7 +201,7 @@ s32 hero_handle_hit_vidcomic_us(s32 a0) {
         }
         p = damage_queue_get(hero_us.body_moby, 1, 0);
         if (p != 0) {
-            hero_damage_us(p->scale);
+            hero_damage_us(((struct MobyHit *)p)->damage);
         } else {
             hero_damage_us(1);
         }

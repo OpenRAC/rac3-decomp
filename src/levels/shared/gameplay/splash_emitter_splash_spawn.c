@@ -14,30 +14,34 @@ typedef struct EmitterSplash {
     f32 time_step;
 } EmitterSplash;
 typedef struct O_L02_003532F0 {
-    u8 pad00[0x20];
-    s32 splash_max;
-    u8 pad24[0xC];
-    f32 drift_x;
-    f32 drift_y;
+    /* 0x00 */ u8 pad00[0x20];
+    /* 0x20 */ s32 splash_max;
+    /* 0x24 */ u8 pad24[0xC];
+    /* 0x30 */ f32 drift_x;
+    /* 0x34 */ f32 drift_y;
+    /* 0x38 */ u8 unk_38[0x28];
+    /* 0x60 */ u8 unk_60[0x10];
 } O_L02_003532F0;
 
 typedef struct SplashEmitterVars {
-    s32 id;
-    u8 pad04[0x1C];
-    s32 cnt20;
-    s32 unk_24;
-    s32 unk_28;
-    s32 unk_2C;
-    u8 pad_30[0x8];
-    f32 unk_38;
-    f32 unk_3C;
-    s32 cnt40;
-    s32 unk_44;
-    s32 unk_48;
-    s32 unk_4C;
-    s32 flag50;
-    f32 unk_54;
-    f32 unk_58;
+    /* 0x00 */ s32 id;
+    /* 0x04 */ u8 pad04[0x1C];
+    /* 0x20 */ s32 cnt20;
+    /* 0x24 */ s32 unk_24;
+    /* 0x28 */ s32 unk_28;
+    /* 0x2C */ s32 unk_2C;
+    /* 0x30 */ u8 pad_30[0x8];
+    /* 0x38 */ f32 unk_38;
+    /* 0x3C */ f32 unk_3C;
+    /* 0x40 */ s32 cnt40;
+    /* 0x44 */ s32 unk_44;
+    /* 0x48 */ s32 unk_48;
+    /* 0x4C */ s32 unk_4C;
+    /* 0x50 */ s32 flag50;
+    /* 0x54 */ f32 unk_54;
+    /* 0x58 */ f32 unk_58;
+    /* 0x5C */ u8 unk_5C[0x4];
+    /* 0x60 */ u8 unk_60[0x10];
 } SplashEmitterVars;
 
 /* declared by functions of L02_00352C80.c, which this file was cut from */
@@ -74,12 +78,12 @@ s32 splash_emitter_splash_spawn(struct Moby *moby, SplashEmitterVars *pvars) {
             return 1;
         }
         for (i = 0; i < pvars->cnt20; i++) {
-            if (((EmitterSplash *)((u8 *)pvars + 0x60))[i].stage == -1) {
+            if (((EmitterSplash *)(pvars->unk_60))[i].stage == -1) {
                 break;
             }
         }
         if (i < pvars->cnt20) {
-            splash = &((EmitterSplash *)((u8 *)pvars + 0x60))[i];
+            splash = &((EmitterSplash *)(pvars->unk_60))[i];
             *(V16 *)splash = point;
             ((EmitterSplashPad08 *)splash->pad08)->unk_08 = rand_range(pvars->unk_38, pvars->unk_3C);
             {
@@ -108,7 +112,7 @@ void splash_emitter_splashes_update(s32 unused, O_L02_003532F0 *pvars) {
     s32 next_stage;
     f32 overshoot;
 
-    splash = (EmitterSplash *)((u8 *)pvars + 0x60);
+    splash = (EmitterSplash *)(pvars->unk_60);
     for (i = 0; i < pvars->splash_max; i++) {
         stage = splash->stage;
         if (stage != -1) {

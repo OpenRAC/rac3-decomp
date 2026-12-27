@@ -5,53 +5,13 @@
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "common.h"
+#include "structs/enemy.h"
 #include "vu0.h"
 
-typedef struct {
-    u8 pad0[0x20];
-    vu0_q flame_pos[2];
-    u8 pad40[0x4F0 - 0x40];
-    f32 u_speed[4];
-    f32 u[4];
-    f32 strength;
-    s32 active;
-    s32 phase;
-    f32 rate;
-    s32 hold;
-    u8 pad524[0x530 - 0x524];
-} CoilBallUpdateLavaPool;
 extern void vec_copy_unless_flag(void *out, void *pos);
 extern s32 fe_func_0038CAD0(void *timer);
-typedef struct {
-    f32 m[4][4];
-    s32 unk_40, unk_44, unk_48, unk_4C;
-    s32 unk_50, unk_54, unk_58;
-    f32 unk_5C, unk_60;
-    s32 unk_64;
-    f32 unk_68, unk_6C;
-    long unk_70, unk_78, unk_80, unk_88;
-    f32 r[4][4];
-    f32 rot[4];
-} CoilBallUpdateFxQuadPacket;
 extern void fe_func_0038CE20(f32 *, f32 *, f32);
 #include "vu0.h"
-typedef struct {
-    f32 unk_00[3];
-    f32 unk_0C[3];
-    f32 unk_18[3];
-    f32 unk_24[3];
-    f32 unk_30[3];
-    f32 unk_3C[3];
-    u8 pad48[0x50 - 0x48];
-    vu0_q unk_50;
-    vu0_q unk_60;
-    u8 pad70[0x80 - 0x70];
-} CoilBallUpdateStormArcWobble;
-typedef struct {
-    u8 pad0[0x50];
-    f32 unk_50;
-    u8 pad54[0xF0 - 0x54];
-} PlasmaGunWeaponRow;
 extern u8 plasma_coil_weapon_row_us __attribute__((section(".data")));
 extern struct Hero D_L01_001E1700_003071C8 __attribute__((section(".sdata")));
 extern s32 moby_play_sound_us(s32, s32, void *);
@@ -69,47 +29,11 @@ extern s32 fe_func_00382498(s32, s32);
 extern f32 D_L01_001DC614,lava_point_smoke_count,lava_stream_smoke_count,D_L01_001DC620,D_L01_001DC624,storm_gun_spark_size_max;
 #include "vu0.h"
 extern vu0_q coll_hit_point_us_l01[];
-typedef struct {
-    /* 0x00 */ s32 a,b,c;
-} CoilBallUpdateStormTargetFilter;
-typedef struct {
-    /* 0x00 */ u8 pad0[0x6C];
-    /* 0x6C */ f32 unk_6C;
-    /* 0x70 */ u8 pad70[0xF0-0x70];
-} StormBallWeaponRow;
-typedef struct {
-    /* 0x00 */ vu0_v4 other;
-    /* 0x10 */ vu0_v4 position;
-    /* 0x20 */ vu0_v4 normal;
-} CoilBallUpdateStormCollisionContact;
-typedef struct {
-    /* 0x00 */ f32 r, g, b;
-    /* 0x0C */ s32 flags;
-    /* 0x10 */ vu0_v4 position;
-} CoilBallUpdateStormBallLight;
-typedef struct {
-    u8 pad0[140];
-    s32 a;
-    u8 pad1[16];
-} StormArcOwnerView;
 extern int fe_func_00382498(int, int);
 #include "vu0.h"
-typedef struct {
-    /* 0x00 */ u8 pad[0x70];
-    /* 0x70 */ f32 damage;
-    /* 0x74 */ u8 tail[0x7C];
-} StormArcWeaponRow;
 #include "vu0.h"
 #include "vu0.h"
 #include "vu0.h"
-typedef struct {
-    vu0_v4 a, b, start, end, rotation;
-    f32 phase0[3], step0[3], size0[3];
-    f32 phase1[3], step1[3], size1[3];
-    s32 timer, pad9c;
-    u8 *owner;
-    u8 pada4[12];
-} CoilBallUpdateStormBolt;
 #include "vu0.h"
 #include "structs/shared_gameplay_records.h"
 #include "structs/sound.h"
@@ -190,7 +114,7 @@ void coil_ball_update_us(struct Moby *obj) {
         }
         n = fe_func_003D4D00_0030C1B8(&obj->position, 0, obj, 0, 0.45f);
         for (i = 0; i < n; i++) {
-            struct Moby *info;
+            struct DamageRecord *info;
             cand = ball_touched_mobys_us[i];
             info = moby_damage_record_us(cand);
             if (cand->oclass == 0xC4A) continue;
@@ -200,7 +124,7 @@ void coil_ball_update_us(struct Moby *obj) {
                 if (info != 0) {
                     obj->position = cand->position;
                     moby_gravity_up(cand, &delta, 1);
-                    fe_func_0038CE20((f32 *)&delta, (f32 *)&delta, info->position.x);
+                    fe_func_0038CE20((f32 *)&delta, (f32 *)&delta, info->aim_height);
                     vec_add_ab(&obj->position, &obj->position, &delta);
                 }
                 vars->cand = cand;
@@ -244,10 +168,10 @@ void coil_ball_update_us(struct Moby *obj) {
     }
     case 2:
         if ((u8 *)&vars->cand->bsphere != 0) {
-            struct Moby *info = (struct Moby *)moby_damage_record_us(&vars->cand->bsphere);
+            struct DamageRecord *info = moby_damage_record_us(&vars->cand->bsphere);
             if (info != 0) {
                 moby_gravity_up(&vars->cand->bsphere, &delta, 1);
-                fe_func_0038CE20((f32 *)&delta, (f32 *)&delta, info->position.x);
+                fe_func_0038CE20((f32 *)&delta, (f32 *)&delta, info->aim_height);
                 vec_add_ab(&obj->position, &delta, &vars->cand->position);
             }
         }
@@ -274,15 +198,15 @@ void coil_ball_update_us(struct Moby *obj) {
         break;
     case 4:
         if ((u8 *)&vars->cand->bsphere != 0) {
-            struct Moby *info;
+            struct DamageRecord *info;
             if (coil_ball_burst_sound_played_us == 0) {
                 coil_ball_burst_sound_played_us = 1;
                 moby_play_sound_us(3, 0, obj);
             }
-            info = (struct Moby *)moby_damage_record_us(&vars->cand->bsphere);
+            info = moby_damage_record_us(&vars->cand->bsphere);
             if (info != 0) {
                 moby_gravity_up(&vars->cand->bsphere, &delta, 1);
-                fe_func_0038CE20((f32 *)&delta, (f32 *)&delta, info->position.x);
+                fe_func_0038CE20((f32 *)&delta, (f32 *)&delta, info->aim_height);
                 vec_add_ab(&obj->position, &delta, &vars->cand->position);
             }
         }

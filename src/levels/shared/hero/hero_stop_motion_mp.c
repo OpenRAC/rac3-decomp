@@ -20,7 +20,7 @@ void hero_stop_motion_mp(struct MpHero *ratchet) {
     qzero(&ratchet->velocity);
     qzero(&ratchet->outside_push);
     qzero(&ratchet->resolved_velocity);
-    qzero(&ratchet->unk_160);
+    qzero(&ratchet->vertical_velocity);
     qzero(&ratchet->momentum);
     qzero(&ratchet->direction_C0);
     qzero(&ratchet->push);

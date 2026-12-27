@@ -3,6 +3,7 @@
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
 #include "structs/hero.h"
+#include "structs/enemy.h"
 
 /*
  * NTSC-U version of `tyhrranoid_one_eyed_update` in
@@ -106,7 +107,7 @@ extern void func_L01_00353880_00350750(s32);
 
 extern s32 fe_func_00382498(s32, s32);
 extern f32 rand_angle_us(void);
-extern f32 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern s32 fe_func_0038CAD0_00350750(void *);
 extern s32 fe_func_0038CB00_00350750(void *);
 extern f32 vec_length_us(void *);
@@ -259,7 +260,7 @@ void tyhrranoid_one_eyed_update_us(struct Moby *m) {
 
     switch (m->behavior) {
     case 0: {
-        u8 *e = moby_array_base_veldin_us + (pv->unk_334 << 8);
+        struct Moby *e = moby_array_base_veldin_us + (pv->unk_334 << 8);
         if (pv->unk_346 == 0 && pv->unk_2E8 != 0) {
             m->collision = m->pclass->collision;
             func_L01_00353A88_00350750(m, &*(vu0_q *)&m->position, pv->unk_350);
@@ -281,13 +282,13 @@ void tyhrranoid_one_eyed_update_us(struct Moby *m) {
         if (pv->unk_3E0 == -1) {
             found = 1;
         } else {
-            u8 *e = moby_array_base_veldin_us + (pv->unk_3E0 << 8);
-            f32 *q = moby_damage_record_us(e);
-            if (e == 0 || e[0x20] == 0xFE) {
+            struct Moby *e = moby_array_base_veldin_us + (pv->unk_3E0 << 8);
+            struct DamageRecord *q = moby_damage_record_us(e);
+            if (e == 0 || e->state == 0xFE) {
                 found = 1;
-            } else if (e[0x20] == 0xFD) {
+            } else if (e->state == 0xFD) {
                 found = 1;
-            } else if (q != 0 && *q <= 0.0f) {
+            } else if (q != 0 && q->health <= 0.0f) {
                 found = 1;
             }
         }

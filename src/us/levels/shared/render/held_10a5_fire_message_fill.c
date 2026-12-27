@@ -38,7 +38,7 @@ void held_10a5_fire_message_fill_us(struct Moby *a0, struct Held10a5FireMessageF
             if (0.333333343f < func_0038CEA8_0053CA28(v)) {
                 func_0038CF68_0053CA28(v, v, 0.333333343f);
             }
-            dst = (f32 *)((u8 *)b + 24);
+            dst = (f32 *)(b->unk_18);
             dst[0] = p->unk_20;
             dst[1] = v[1];
             dst[2] = v[2];

@@ -19,7 +19,7 @@ extern f32 fast_cos_us(f32);
 extern f32 fast_sin_us(f32);
 extern s32 timer_tick_us(void *);
 extern s32 moby_play_sound_us(s32, s32, void *);
-extern u8 *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern s32 coll_sphere_push(void *, s32, u8 *, f32);
 extern s32 ball_damage_us(void *, s32, void *, s32, f32);
 extern f32 raycast_down_height_us(void *, s32, s32, f32);
@@ -33,8 +33,8 @@ extern void moby_remove_us(void *);
 void vidcomic_thrown_bomb_update_us(struct Moby *o) {
     struct VidcomicThrownBombVars *p = o->pvar;
     vu0_v4 v;
-    VidcomicThrownBombUpdateAirHit *r;
-    VidcomicThrownBombUpdateAirHit *q;
+    struct MobyHit *r;
+    struct MobyHit *q;
     struct Moby *t;
     struct Moby *u;
     struct SoundSlot *e;
@@ -63,7 +63,7 @@ void vidcomic_thrown_bomb_update_us(struct Moby *o) {
             goto die;
         }
         r = damage_queue_get(o, 0x10000, 0);
-        if (r != 0 && (t = (struct Moby *)r->unk_20) != 0 &&
+        if (r != 0 && (t = (struct Moby *)r->attacker) != 0 &&
             ((u8 *)t == hero_moby[0] || t->oclass == 0x13A1 || t->oclass == 0x18F5)) {
             if (t == 0) {
                 goto die;
@@ -72,7 +72,7 @@ void vidcomic_thrown_bomb_update_us(struct Moby *o) {
                 p->unk_14 = 1;
                 moby_play_sound_us(3, 0, o);
             }
-            u = (struct Moby *)r->unk_20;
+            u = (struct Moby *)r->attacker;
             if (u == 0 || u->oclass != 0x13A1) {
                 goto die;
             }
@@ -113,7 +113,7 @@ void vidcomic_thrown_bomb_update_us(struct Moby *o) {
         o->position.z += p->unk_04;
         q = damage_queue_get(o, 0x10000, 0);
         if (q != 0) {
-            u = (struct Moby *)q->unk_20;
+            u = (struct Moby *)q->attacker;
             if (u != 0 && u->oclass == 0x18F5 && p->unk_14 == 0) {
                 p->unk_14 = 1;
                 moby_play_sound_us(3, 0, o);

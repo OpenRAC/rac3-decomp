@@ -13,7 +13,7 @@ extern void final_boss_anim_blend(void *, s32, s32, s32);
 extern s32 final_l20_boss_init_us(struct Moby *);
 
 /* localdecomp:start func_L20_003B0A30 */
-extern u8 *moby_spawn_us(s32, s32);
+extern struct Moby *moby_spawn_us(s32, s32);
 extern void moby_follow_parent(u8 *, struct Moby *);
 extern void walker_set_params(struct Moby *, f32, f32, f32, f32);
 extern s32 challenge_mode_active(void);
@@ -23,7 +23,7 @@ extern s32 challenge_mode_active(void);
    state. Returns 0. */
 s32 final_l20_boss_init_us(struct Moby *a0) {
     struct FinalL20BossVars *p;
-    u8 *o;
+    struct Moby *o;
 
     a0->update_dist = 0xFF;
     a0->draw_dist = 0xFF;

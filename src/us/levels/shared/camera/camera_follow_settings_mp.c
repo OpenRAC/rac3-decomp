@@ -3,6 +3,8 @@
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 #include "structs/camera_types.h"
+#include "structs/moby.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L39_0056A3A8 */
 
@@ -37,11 +39,11 @@ extern f32 angle_add_us(f32, f32);
 extern f32 angle_between_us(f32, f32);
 extern f32 fast_cos_us(f32);
 extern f32 fast_sin_us(f32);
-extern u8 *moby_damage_record_us(s32);
+extern struct DamageRecord *moby_damage_record_us(s32);
 
-static __inline__ u8 state_0056B080(u8 *m)
+static __inline__ u8 state_0056B080(struct Moby *m)
 {
-    return m[0x20];
+    return m->state;
 }
 
 /* Adjusts the camera's height, distance, springs and steering each frame to suit the player's
@@ -218,8 +220,8 @@ void camera_follow_settings_mp_us(MpFollowCameraObject *a)
     n = ball_damage_us(pos, 15.0f, 1, st->unk_F0, 0);
     if (n > 0) {
         for (k = 0; k < n; k++) {
-            u8 *o = moby_damage_record_us(coll_query_moby_list_us[k]);
-            if (o != 0 && (f32)o[0xD] != 0.0f) {
+            struct DamageRecord *o = moby_damage_record_us(coll_query_moby_list_us[k]);
+            if (o != 0 && (f32)o->unk_0B[2] != 0.0f) {
                 p260->unk_10 = 1;
                 break;
             }

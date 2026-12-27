@@ -11,6 +11,7 @@
 #include "pvars/vidcomic_1_special_edition.h"
 #include "structs/globals_camera.h"
 #include "structs/effects_types.h"
+#include "structs/particle.h"
 
 typedef unsigned int DebrisQuad __attribute__((mode(TI)));
 typedef union {
@@ -26,7 +27,7 @@ extern s32 rand_int(s32, s32);
 extern f32 rand_range(f32, f32);
 extern void vec_scale(void *, void *, f32);
 extern void fire_burst_spawn(void *, void *, s32, s32, s32, s32, void *, s32, f32, f32, f32);
-extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void explosion_spawn(void *, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32,
     s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern u8 particle_texture_lists_tyhrranosis[];
@@ -38,7 +39,7 @@ __asm__(".extern D_L09_00220018, 16");
    and count pairs of spinning sprites, all scaled by size. */
 void explosion_l09_burst_spawn(f32 size, u8 *position, s32 count, u8 *flame_size, s32 explosion_odds) {
     u8 velocity[0x10];
-    u8 *particle;
+    struct Particle *particle;
     s32 spin;
     f32 f22, f21, f20, f23, t;
     s32 v;
@@ -64,19 +65,19 @@ void explosion_l09_burst_spawn(f32 size, u8 *position, s32 count, u8 *flame_size
             f23 = f22 * 2.1e+05f;
             particle = particle_spawn_spinning_sprite(position, velocity, 50, spin, 0x7F407FFF, 0x407FFF, f23, f23, t, 0);
             if (particle != 0) {
-                particle[9] = v;
-                particle[2] = ((u8 *)table->unk_184)[3];
+                particle->draw_range = v;
+                particle->texture = ((u8 *)table->unk_184)[3];
             }
             vec_scale(velocity, velocity, 2.0f);
-            ((struct Moby *)velocity)->bsphere.z = fabs_asm(((struct Moby *)velocity)->bsphere.z);
+            ((vu0_v4 *)velocity)->z = fabs_asm(((vu0_v4 *)velocity)->z);
             spin = rand_int(-2, 2);
             f21 = (f22 * 0.4f) * 2.1e+05f;
             f20 = (f22 * 0.04f) * 2.1e+05f;
             t = rand_range(24.0f, 4e+01f);
             particle = particle_spawn_spinning_sprite(position, velocity, 50, spin, 0x7F0048FF, 0x48FF, f21, f20, t, 0);
             if (particle != 0) {
-                particle[9] = v;
-                particle[2] = ((u8 *)table->unk_184)[3];
+                particle->draw_range = v;
+                particle->texture = ((u8 *)table->unk_184)[3];
             }
             explosion_odds--;
         } while (explosion_odds != 0);
@@ -277,8 +278,8 @@ void destructible_turret_update(struct Moby *moby) {
             *(f32 *)velocity = x;
             z = fast_sin(fast_atan2(*(f32 *)position - moby->position.x, ((struct VidcomicBodyPieceVars *)position)->pos.y - moby->position.y));
             z *= rand_range(62, 66) * 0.020000001f;
-            ((struct Moby *)velocity)->bsphere.y = z;
-            *(s32 *)&((struct Moby *)velocity)->bsphere.z = 0;
+            ((vu0_v4 *)velocity)->y = z;
+            *(s32 *)&((vu0_v4 *)velocity)->z = 0;
             moby_play_sound(1, 0, moby);
             enemy_streak_shot_spawn(moby, velocity, position, 0, 0);
         }
@@ -353,7 +354,7 @@ void moby_glint_burst_spawn(void *moby, s32 count, f32 min_height, f32 max_heigh
             position.f[2] = rand_range(0.0f, 1.0f);
             vec_set_length(&velocity, &position, rand_range(speed * 0.75f, speed * 1.25f));
             position.f[2] = rand_range(min_height, max_height);
-            vec_add_ab(&position, (u8 *)moby + 0x10, &position);
+            vec_add_ab(&position, &((struct Moby *)moby)->position, &position);
             glint_pieces_spawn(moby, &position, 0.0f, 1, 1, &velocity, 0.0f, 1.0f, 3.5f, 0x80402000, 0, 0xB4);
         } while (--remaining);
     }

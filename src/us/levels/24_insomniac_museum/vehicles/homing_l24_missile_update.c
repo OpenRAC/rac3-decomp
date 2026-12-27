@@ -6,6 +6,7 @@
 #include "structs/hero.h"
 #include "structs/insomniac_museum_records.h"
 #include "structs/moby.h"
+#include "structs/enemy.h"
 
 #include "vu0.h"
 extern struct Hero hero_us;
@@ -17,7 +18,7 @@ extern void vec_scale_us(f32 *, void *, f32);
 extern f32 fast_atan2_us(f32, f32);
 #include "vu0.h"
 #include "vu0.h"
-extern u8 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern f32 vec_distance_xy_us(void *, void *);
 #include "vu0.h"
 #include "vu0.h"
@@ -59,7 +60,7 @@ typedef struct {
 void homing_l24_missile_update_us(struct Moby *obj) {
     struct HomingMissileVars *s;
     struct Moby *t;
-    u8 *r;
+    struct DamageRecord *r;
     struct HomingMissileHit *g;
     struct Moby *h;
     f32 *from;

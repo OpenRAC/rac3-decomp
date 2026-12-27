@@ -2,6 +2,7 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
 #include "vu0.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L01_0030BC80 */
 /*
@@ -16,7 +17,7 @@ void coil_arc_sparks_us(f32 *position, f32 *direction, s32 count, u32 colour) {
     extern void vec_set_length_us(f32 *,f32 *,f32);
     extern f32 rand_range_signed_us(f32,f32);
     extern s32 random_next_us(void);
-    extern u8 *particle_spawn_sparkle(void *,s32,f32,f32,u32,s32,s32,void *,f32,s32);
+    extern struct Particle *particle_spawn_sparkle(void *,s32,f32,f32,u32,s32,s32,void *,f32,s32);
     vu0_v4 velocity;
     vu0_v4 original;
     vu0_v4 angles;
@@ -24,7 +25,7 @@ void coil_arc_sparks_us(f32 *position, f32 *direction, s32 count, u32 colour) {
     f32 size;
     s32 sign;
     s32 i;
-    u8 *particle;
+    struct Particle *particle;
 
     for (i = 0; i < count; i++) {
         size = rand_range_us(1.75f, 2.0f);
@@ -45,14 +46,14 @@ void coil_arc_sparks_us(f32 *position, f32 *direction, s32 count, u32 colour) {
         /* both halves of this coin toss spawn the same pair (retail keeps only the andi) */
         if (random_next_us() % 2) {
             particle = particle_spawn_sparkle(position, 60, size * 0.1f, size, colour | 0x4F000000, 0, sign, &velocity, 0.00200000009f, 1);
-            if (particle) particle[9] = 116;
+            if (particle) particle->draw_range = 116;
             particle = particle_spawn_sparkle(position, 60, size * 0.07f, size * 0.7f, 0x7FFFFFFF, 1, -sign, &velocity, 0.00200000009f, 1);
-            if (particle) particle[9] = 116;
+            if (particle) particle->draw_range = 116;
         } else {
             particle = particle_spawn_sparkle(position, 60, size * 0.1f, size, colour | 0x4F000000, 0, sign, &velocity, 0.00200000009f, 1);
-            if (particle) particle[9] = 116;
+            if (particle) particle->draw_range = 116;
             particle = particle_spawn_sparkle(position, 60, size * 0.07f, size * 0.7f, 0x7FFFFFFF, 1, -sign, &velocity, 0.00200000009f, 1);
-            if (particle) particle[9] = 116;
+            if (particle) particle->draw_range = 116;
         }
     }
 }

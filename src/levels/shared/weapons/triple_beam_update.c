@@ -586,7 +586,7 @@ typedef struct {
     /* 0x090 */ BreakablePart e[8];
 } BreakablePartsVars;
 extern void moby_set_state(void *, s32, s32);
-extern struct SmallBlastPos *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern f32 moby_hit_damage(void *, void *);
 extern s32 coll_sphere_push(void *, f32, s32, void *);
 extern s32 func_L05_003F88B0(void);
@@ -605,7 +605,7 @@ void breakable_parts_update(struct Moby *moby)
 {
     struct BreakablePartsVars *pvars = moby->pvar;
     BreakablePartsVars *parts = (BreakablePartsVars *)pvars;
-    struct SmallBlastPos *damage;
+    struct MobyHit *damage;
     f32 damage_amount;
     s32 sphere;
     s32 i;
@@ -630,7 +630,7 @@ void breakable_parts_update(struct Moby *moby)
         damage_amount = moby_hit_damage(moby, damage);
         if (damage != 0 && damage_amount != 0.0f) {
             sphere = -1;
-            if (coll_sphere_push(damage, 0.1f, 1, damage->moby))
+            if (coll_sphere_push(damage, 0.1f, 1, damage->attacker))
                 sphere = func_L05_003F88B0();
             for (j = 0; j < pvars->reaction.state; j++) {
                 if (!((parts->e[j].sphere_mask >> sphere) & 1))
@@ -638,14 +638,14 @@ void breakable_parts_update(struct Moby *moby)
                 if (parts->e[j].shield_mask & moby->bangles)
                     continue;
                 moby_hit_flash_start_front(moby, &pvars->reaction);
-                parts->e[j].health -= damage->hit_damage;
+                parts->e[j].health -= damage->damage;
                 if (parts->e[j].health <= 0.0f) {
                     parts->e[j].health = 0.0f;
                     moby->ray_coll |= parts->e[j].bits;
                     small_blast_spawn(moby, damage, -1, 0.5f, 13.0f);
                     if ((s8)pvars->reaction.unk_12 != -1)
                         moby_play_sound((s8)pvars->reaction.unk_12, 0, moby);
-                    vec_set_length(&debris_vel, &damage->unk_10, 0.080000006f);
+                    vec_set_length(&debris_vel, &damage->momentum, 0.080000006f);
                     bit = 1 << j;
                     crate_debris_spawn(moby, bit, &debris_vel, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
                     moby->bangles &= ~bit;

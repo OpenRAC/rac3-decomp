@@ -7,6 +7,7 @@
 #include "names/levels/single/d_l39_00241128.h"
 #include "structs/mp_hero.h"
 #include "structs/audio_types.h"
+#include "structs/moby.h"
 
 /* declared by functions of L39_005F1470.c, which this file was cut from */
 extern u8 mp_sound_state[];
@@ -147,7 +148,7 @@ s32 sound_update_mp(void) {
         base = 0.0f;
         p = hero_local_get(0);
         if (p != 0) {
-            base = vec_length(&p->unk_180);
+            base = vec_length(&p->carried);
         }
         j = ((SoundStateMp *)mp_sound_state)->ring_i;
         k = (j + 3) % 4;
@@ -248,14 +249,14 @@ s32 sound_update_mp(void) {
     fill_words(approach_speeds, 0, 0xD0);
 
     for (i = 0; i < 52; i++) {
-        SoundSourceMobyMp *m;
+        struct Moby *m;
         s32 moby_gone;
         if (slots[i].state != 7 && (slots[i].handle == 0 || slots[i].handle == 0xFFFFFFFF)) {
             continue;
         }
         m = slots[i].moby;
         moby_gone = 0;
-        if (m != 0 && (m->unk_20 == 0xFE || slots[i].moby->unk_20 == 0xFD)) {
+        if (m != 0 && (m->state == 0xFE || slots[i].moby->unk_20 == 0xFD)) {
             moby_gone = 1;
         }
         if (moby_gone) {
@@ -275,8 +276,8 @@ s32 sound_update_mp(void) {
             }
             if (slots[i].moby != 0 && !(slots[i].flags & 8)) {
                 if (slots[i].flags & 0x40) {
-                    vec_rotate_by_matrix(&temp, &slots[i].offs, m->mtx);
-                    vec_add_ba(&temp, &temp, &m->pos);
+                    vec_rotate_by_matrix(&temp, &slots[i].offs, &m->matrix[0]);
+                    vec_add_ba(&temp, &temp, &m->position);
                     vec_sub_ba(&delta, &temp, &slots[i].pos);
                     copy_005F1718(&slots[i].pos, &temp);
                 } else {

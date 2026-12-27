@@ -4,6 +4,7 @@
 #include "names/levels/shared.h"
 #include "structs/moby.h"
 #include "vu0.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L16_003E2B18 */
 
@@ -27,13 +28,13 @@ void kerwan_breakable_part_debris(void *moby, s32 index) {
     offsets[2].y = 0.009f;
     offsets[2].z = 1.185f;
     if (index == 1) {
-        vec_add_ba(&point, (u8 *)moby + 0x10, &offsets[0]);
+        vec_add_ba(&point, &((struct Moby *)moby)->position, &offsets[0]);
     }
     if (index == 2) {
-        vec_add_ba(&point, (u8 *)moby + 0x10, &offsets[1]);
+        vec_add_ba(&point, &((struct Moby *)moby)->position, &offsets[1]);
     }
     if (index == 3) {
-        vec_add_ba(&point, (u8 *)moby + 0x10, &offsets[2]);
+        vec_add_ba(&point, &((struct Moby *)moby)->position, &offsets[2]);
     }
     kerwan_breakable_pieces_throw(moby, (vu0_q *)&point, 7);
 }
@@ -63,7 +64,7 @@ extern void vec_random_direction_length(f32 *, f32, f32);
 extern f32 rand_range(f32, f32);
 extern s32 rand_int(s32, s32);
 extern s32 rand_below(s32);
-extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern u8 *kerwan_particle_texture_lists[];
 
 /* Spawns two dust or smoke sprites drifting upward from the point's x and y, at 1.179 above the
@@ -75,7 +76,7 @@ void kerwan_breakable_dust(struct Moby *moby, vu0_q *point)
     s32 i;
     f32 f20;
     s32 a2;
-    u8 *particle;
+    struct Particle *particle;
 
     *(vu0_q *)pos = *point;
     pos[2] = moby->position.z + 1.179f;
@@ -87,8 +88,8 @@ void kerwan_breakable_dust(struct Moby *moby, vu0_q *point)
         a2 = (rand_int(0x5A, 0x96) * 5 + 2) / 6;
         particle = particle_spawn_sprite(pos, velocity, a2, 0x827770, -1, 0x7F, 0x7F, f20 * 210000.0f, f20 * 210000.0f, 0.0038400004f, 0);
         if (particle != 0) {
-            particle[2] = kerwan_particle_texture_lists[0x61][rand_below(3) + 0xA];
-            particle[3] = 0x44;
+            particle->texture = kerwan_particle_texture_lists[0x61][rand_below(3) + 0xA];
+            particle->blend = 0x44;
         }
     }
 }
@@ -98,7 +99,7 @@ void kerwan_breakable_dust(struct Moby *moby, vu0_q *point)
 extern u8 particle_type_texture_lists[];
 extern s32 D_001DF3C0_sda;
 __asm__(".extern D_001DF3C0_sda, 4");
-extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0x10];
@@ -116,7 +117,7 @@ typedef struct {
 void kerwan_breakable_sparks(struct Moby *moby, vu0_q *point) {
     f32 velocity[4];
     vu0_v4 pos;
-    u8 *particle;
+    struct Particle *particle;
     s32 i;
 
     *(vu0_q *)&pos = *point;
@@ -126,11 +127,11 @@ void kerwan_breakable_sparks(struct Moby *moby, vu0_q *point) {
     particle = particle_spawn_spinning_sprite(&pos, velocity, (rand_int(0x5A, 0x96) * 5 + 2) / 6, -1, D_001DF3C0_sda,
                           D_001DF3C0_sda & 0xFFFFFF, 16800.0f, 16800.0f, 5.6f, 0);
     if (particle != 0) {
-        particle[2] = (((ParticleTypeTextureListsData *)particle_type_texture_lists)->unk_184)[rand_below(3) + 0xA];
-        particle[3] = 0x44;
+        particle->texture = (((ParticleTypeTextureListsData *)particle_type_texture_lists)->unk_184)[rand_below(3) + 0xA];
+        particle->blend = 0x44;
     }
     for (i = 0; i < 20; i++) {
-        u8 *spark;
+        struct Particle *spark;
 
         vec_random_direction_length(velocity, 0.004f, 0.007f);
         velocity[2] = fabs_asm(velocity[2]) + rand_range(0.3f, 1.1f) * 0.020000001f;
@@ -139,8 +140,8 @@ void kerwan_breakable_sparks(struct Moby *moby, vu0_q *point) {
         if (spark != 0) {
             KerwanBreakablePartDebrisData *g = particle_type_texture_lists;
 
-            spark[2] = *g->unk_10;
-            spark[3] = 0x44;
+            spark->texture = *g->unk_10;
+            spark->blend = 0x44;
         }
     }
 }

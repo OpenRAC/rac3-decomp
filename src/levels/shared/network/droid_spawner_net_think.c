@@ -4,6 +4,7 @@
 #include "names/levels/level_40.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/network/droid_spawner_net_think.h"
+#include "structs/spline.h"
 #include "pvars/shared_network.h"
 #include "structs/moby.h"
 #include "structs/shared_gameplay_records.h"
@@ -79,7 +80,7 @@ void droid_spawner_net_think(struct Moby *moby) {
             path = map_path_table[vars->unk_454];
             /* BUG: a random number below 1 is always 0. */
             if ((frame_counter & 0x3F) == (((s32)moby >> 8) & 0x3F) &&
-                vec_distance_xy(&moby->position, (u8 *)path + 0x10 + vars->unk_2C4 * 16) < 1.0f &&
+                vec_distance_xy(&moby->position, &((SplinePath *) path)->points[vars->unk_2C4]) < 1.0f &&
                 rand_below_mp(1) == 0) {
                 if (vars->unk_340 == 0) {
                     vars->unk_340 = 1;

@@ -13,6 +13,7 @@
 #include "structs/render_types.h"
 #include "structs/hero.h"
 #include "structs/cutscene.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L10_003B5B48 */
 #include "vu0.h"
@@ -43,8 +44,8 @@ void cutscene_burst_emitters_update(struct Moby *moby) {
     extern void vec_scale(void *, void *, f32);
     extern void vec_set_length(void *, void *, f32);
     extern void vec_add_dir_from_angles(void *, void *, f32, f32, f32);
-    extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
-    extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     extern void vec_jitter(void *, f32);
     extern s32 class_sound_play(s32, s32, void *, s32);
     s32 cutscene_frame;
@@ -110,7 +111,7 @@ void cutscene_burst_emitters_update(struct Moby *moby) {
     for (i = 0; i < 4; i++) {
                 vu0_v4 position;
         vu0_v4 velocity;
-        u8 *particle;
+        struct Particle *particle;
 
         if (cutscene_burst_emitters[i].life == 0 && cutscene_burst_emitters[i].delay == 0) {
             s32 spark_count;
@@ -149,10 +150,10 @@ void cutscene_burst_emitters_update(struct Moby *moby) {
                 particle = particle_spawn_spinning_sprite(&position, &velocity, lifetime, rand_int(-1, 1), 0x7F407FFF, 0x1020FF,
                                         start_size * 210000.0f, end_size * 210000.0f, 0.0f, 0);
                 if (particle != 0) {
-                    particle[9] = 0xF2;
-                    particle[2] = particle_texture_lists_zeldrin.unk_184[3];
+                    particle->draw_range = 0xF2;
+                    particle->texture = particle_texture_lists_zeldrin.unk_184[3];
                     if (rand_below(2) == 0) {
-                        particle[3] = 0x44;
+                        particle->blend = 0x44;
                     }
                 }
                 if (rand_below(2) == 0) {
@@ -164,9 +165,9 @@ void cutscene_burst_emitters_update(struct Moby *moby) {
                     particle = particle_spawn_sprite(&position, &velocity, sprite_lifetime, 0x7F407FFF, lt2, 0x7F, 0x7F,
                                             rand_range(2.0f, 5.0f) * 210000.0f, 0.0f, 0.0f, 1);
                     if (particle != 0) {
-                        particle[9] = 0xF2;
+                        particle->draw_range = 0xF2;
                         if (rand_below(2) == 0) {
-                            particle[3] = 0x44;
+                            particle->blend = 0x44;
                         }
                     }
                 }
@@ -191,10 +192,10 @@ void cutscene_burst_emitters_update(struct Moby *moby) {
                 particle = particle_spawn_spinning_sprite(&position, &velocity, lifetime, rand_int(-1, 1), 0x7F407FFF, 0x1020FF,
                                         start_size * 210000.0f, end_size * 210000.0f, 0.0f, 0);
                 if (particle != 0) {
-                    particle[9] = 0xF2;
-                    particle[2] = particle_texture_lists_zeldrin.unk_184[3];
+                    particle->draw_range = 0xF2;
+                    particle->texture = particle_texture_lists_zeldrin.unk_184[3];
                     if (rand_below(2) == 0) {
-                        particle[3] = 0x44;
+                        particle->blend = 0x44;
                     }
                 }
                 vec_add_ab(&cutscene_burst_emitters[i].pos, &cutscene_burst_emitters[i].vel, &cutscene_burst_emitters[i].pos);
@@ -876,7 +877,7 @@ void armed_walker_update(struct Moby *moby) {
                     }
                     hero_data = *(void **)&pvars->unk_2F4;
                     if (hero_data != 0) {
-                        *(s32 *)&hero_data->collision = (s32) *(s32 *)&((struct Hero *)(*(void* *)&hero_data->pclass))->unk_10;
+                        hero_data->collision = hero_data->pclass->collision;
                     }
                     break;
                 case 31:                            /* switch 2 */

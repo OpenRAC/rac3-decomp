@@ -11,6 +11,7 @@
 #include "structs/pad.h"
 #include "structs/weapon.h"
 #include "structs/ui_types.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L01_00315638 */
 extern u8 plasma_coil_weapon_row_us[];
@@ -58,7 +59,7 @@ extern void aim_at_target(u8 *, void *, void *, f32);
 extern u8 *gun_target_from_hero(void *, s32, f32, f32, f32, f32, f32);
 extern s32 ammo_get(s32);
 extern f32 vec_distance_us(void *, void *);
-extern f32 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern void gravity_direction_us(void *, void *, s32);
 extern void vec_scale_us(f32 *, f32 *, f32);
 extern void vec_set_length_us(f32 *, f32 *, f32);
@@ -165,14 +166,14 @@ void plasma_coil_update_us(struct Moby *obj) {
             target = gun_target_from_hero(&hero_us.aim_matrix[3], 0, 0.17453292f, 0.17453292f, 20.0f, 0.7853982f, 0.7853982f);
         }
         if (state->timer == 0.0f && target != 0 && ammo_get(-1) != 0) {
-            f32 *sub;
+            struct DamageRecord *sub;
             u8 *at = target + 0x10;
             f32 d;
             aim = *(vu0_v4 *)at;
             sub = moby_damage_record_us(target);
             if (sub != 0) {
                 gravity_direction_us(at, &tmp, 1);
-                vec_scale_us(&tmp.x, &tmp.x, sub[4]);
+                vec_scale_us(&tmp.x, &tmp.x, sub->aim_height);
                 vec_add_ab(&aim, &tmp, at);
             }
             d = vec_distance_us(&D_L01_001E2A40_00315638, &aim);
@@ -230,7 +231,7 @@ void plasma_coil_update_us(struct Moby *obj) {
                 n = ball_damage_us(&aim, 0, obj, 0, 1.0f);
                 for (i = 0; i < n; i++) {
                     struct Moby *m = ball_touched_mobys_us[i];
-                    f32 *sub = moby_damage_record_us(m);
+                    struct DamageRecord *sub = moby_damage_record_us(m);
                     if (m == hero_us.body_moby) {
                         continue;
                     }
@@ -243,7 +244,7 @@ void plasma_coil_update_us(struct Moby *obj) {
                     pos = *(vu0_v4 *)&m->position;
                     if (sub != 0) {
                         moby_gravity_up(m, &tmp, 1);
-                        vec_scale_us(&tmp.x, &tmp.x, sub[4]);
+                        vec_scale_us(&tmp.x, &tmp.x, sub->aim_height);
                         vec_add_ab(&pos, &tmp, &pos);
                     }
                     vec_sub_ab(&velocity, &pos, &aim);
@@ -251,13 +252,13 @@ void plasma_coil_update_us(struct Moby *obj) {
                     break;
                 }
                 if (target != 0) {
-                    f32 *sub;
+                    struct DamageRecord *sub;
                     u8 *at = target + 0x10;
                     tmp = *(vu0_v4 *)at;
                     sub = moby_damage_record_us(target);
                     if (sub != 0) {
                         gravity_direction_us(at, &pos, 1);
-                        vec_scale_us(&pos.x, &pos.x, sub[4]);
+                        vec_scale_us(&pos.x, &pos.x, sub->aim_height);
                         vec_add_ba(&tmp, &pos, at);
                     }
                     vec_sub_ab(&velocity, &tmp, &aim);

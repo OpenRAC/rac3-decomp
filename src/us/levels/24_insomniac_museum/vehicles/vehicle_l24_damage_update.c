@@ -13,7 +13,7 @@
 /* localdecomp:start func_L24_0034F4D0 */
 extern f32 vec_distance_squared(void *, void *);
 extern void moby_ground_probe(void *);
-extern s32 damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern void moby_colour_pulse_update_us(void *, void *);
 extern void func_003C4A40(void *, void *);
 extern u8 D_L24_001E2200_0034F4D0[];
@@ -24,7 +24,7 @@ extern f32 vehicle_health_shown_us[];
  * calls `moby_colour_pulse_update_us`. */
 void vehicle_l24_damage_update_us(struct Moby *obj) {
     struct VehicleL24Vars *s = obj->pvar;
-    struct VehicleL24DamageHit *r;
+    struct MobyHit *r;
     struct Moby *t;
     s32 h;
 
@@ -46,7 +46,7 @@ void vehicle_l24_damage_update_us(struct Moby *obj) {
                     s->pulse.to[1] = 0xD2;
                     s->pulse.to[2] = 0xD2;
                     func_003C4A40(obj, &s->pulse);
-                    s->damage.health = s->damage.health - r->unk_2C;
+                    s->damage.health = s->damage.health - r->damage;
                     vehicle_health_shown_us[0] = s->damage.health;
                     if (s->damage.health <= 0.0f) {
                         obj->behavior = 6;

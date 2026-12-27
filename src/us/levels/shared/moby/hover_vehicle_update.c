@@ -3,6 +3,7 @@
 #include "names/us/levels/level_09.h"
 #include "names/us/levels/shared.h"
 #include "structs/moby_types.h"
+#include "structs/moby.h"
 
 /*
  * NTSC-U version of `hover_vehicle_update` in src/levels/shared/moby/moby_align_to_ground.c: h12E
@@ -60,7 +61,7 @@ extern void hover_vehicle_sounds(void *);
 void hover_vehicle_update_us(HoverVehicleMoby *self) {
     HoverVehiclePvars *s;
     HoverVehicleMotion *o;
-    HoverVehicleMoby *m;
+    struct Moby *m;
     f32 k;
     s32 i;
     s32 j;
@@ -94,7 +95,7 @@ void hover_vehicle_update_us(HoverVehicleMoby *self) {
     case 0:
         for (i = 0; i < 7; i++) {
             if (s->unk_7B4[i] != -1) {
-                HoverVehicleMoby *q = &moby_array_base_tyhrranosis_us[s->unk_7B4[i]];
+                struct Moby *q = &moby_array_base_tyhrranosis_us[s->unk_7B4[i]];
                 q->collision = 0;
                 q->mode_flags |= 0x41;
             }
@@ -129,7 +130,7 @@ void hover_vehicle_update_us(HoverVehicleMoby *self) {
             m = &moby_array_base_tyhrranosis_us[s->unk_758];
             moby_set_state((u8 *)m, 1, -1);
             m->mode_flags |= 0x100;
-            m->scale = m->pclass->unk_24 * 0.78f;
+            m->scale = m->pclass->scale * 0.78f;
         }
         if (self->pos[2] < 600.0f) {
             fill_words_us(hover_vehicle_motion_low_us, 0, 0x140);
@@ -219,9 +220,9 @@ void hover_vehicle_update_us(HoverVehicleMoby *self) {
             }
             moby_set_state((u8 *)self, 1, -1);
             if (s->unk_758 != -1) {
-                HoverVehicleMoby *q = &moby_array_base_tyhrranosis_us[s->unk_758];
+                struct Moby *q = &moby_array_base_tyhrranosis_us[s->unk_758];
                 q->mode_flags &= ~0x41;
-                q->mode_flags |= q->pclass->unk_44 & 0x1000;
+                q->mode_flags |= q->pclass->mode_flags & 0x1000;
                 q->collision = q->pclass->collision;
             }
         }

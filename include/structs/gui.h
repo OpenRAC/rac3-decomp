@@ -63,7 +63,7 @@ struct GuiModelElement {
     /* 0x30 */ s32 unk_30;
     /* 0x34 */ s32 on_update; /* a function to call each frame, or 0 */
     /* 0x38 */ s32 unk_38;
-    /* 0x3C */ f32 frame; /* of the animation (assumed) */
+    /* 0x3C */ f32 frame; /* of the animation of the model */
     /* 0x40 */ s32 unk_40;
     /* 0x44 */ s32 unk_44;
 };
@@ -86,15 +86,35 @@ struct GuiFrameElement {
     /* 0x38 */ f32 bar_height;
 };
 
-/* The owner of a sprite's picture. */
-struct GuiSpriteLoaderMethods {
-    /* 0x00 */ u8 unk_00[0x8];
-    /* 0x08 */ void (*fade)(void *, s32);
+/* A screen of the menus. The functions may be 0. */
+struct GuiScreen {
+    /* 0x00 */ s32 state;
+    /* 0x04 */ void (*enter)();
+    /* 0x08 */ void (*leave)();
+    /* 0x0C */ void (*update)();
+    /* 0x10 */ void (*pre_draw)();
+    /* 0x14 */ void (*post_draw)();
 };
 
+/* The functions of a GUI heap. A heap starts with a pointer to its table. */
+struct GuiHeapMethods {
+    /* 0x00 */ u8 unk_00[0x8];
+    /* 0x08 */ s32 (*alloc)(s32 heap, s32 size);
+    /* 0x0C */ s32 (*free)(s32 heap, s32 block);
+};
+
+/* The functions of an image loader (image_loader_vtable). */
+struct ImageLoaderMethods {
+    /* 0x00 */ u8 unk_00[0x8];
+    /* 0x08 */ s32 (*request)(void *loader, s32 index);
+    /* 0x0C */ s32 (*disable)(void *loader);
+    /* 0x10 */ s32 (*update)(void *loader);
+};
+
+/* The image loader of a sprite: it reads the sprite's picture from the disc. */
 struct GuiSpriteLoader {
     /* 0x00 */ s32 loader_state;
-    /* 0x04 */ struct GuiSpriteLoaderMethods *methods;
+    /* 0x04 */ struct ImageLoaderMethods *methods;
 };
 
 /* A picture. */

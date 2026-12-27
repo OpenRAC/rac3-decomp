@@ -9,6 +9,7 @@
 #include "structs/shared_effects_records.h"
 #include "structs/camera.h"
 #include "structs/weapons_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L39_00534030 */
 #include "vu0.h"
@@ -145,8 +146,8 @@ extern s32 mp_rand(void);
 extern f32 rand_range_signed_mp(f32, f32);
 extern s32 rand_int_mp(s32, s32);
 extern s32 rand_below_mp(s32);
-extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
-extern u8 *particle_spawn_with_velocity_mp(void *, void *, u32, s32, s32, s32, s32, s32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_with_velocity_mp(void *, void *, u32, s32, s32, s32, s32, s32, f32, s32);
 extern u8 particle_texture_table[];
 extern u8 *sparkle_textures[];
 
@@ -200,7 +201,7 @@ void projectile_spark_trail(void *moby_ptr, void *cur_pos, void *prev_pos) {
         s32 n;
         s32 alpha;
         u32 c;
-        u8 *r;
+        struct Particle *r;
 
         life = rand_range_signed_mp(1.0f, 3.0f);
         vec_scale(&vel, player + 0x250, -(rand_range_mp(0.1f, 0.3f) * 0.020000001f));
@@ -222,14 +223,14 @@ void projectile_spark_trail(void *moby_ptr, void *cur_pos, void *prev_pos) {
         }
         if (r != 0) {
             if (rand_below_mp(2)) {
-                r[2] = (g->unk_184)[4];
+                r->texture = (g->unk_184)[4];
             } else {
-                r[2] = (g->unk_184)[5];
+                r->texture = (g->unk_184)[5];
             }
             if (alpha == 0x40) {
-                r[3] = 0x48;
+                r->blend = 0x48;
             } else {
-                r[3] = 0x44;
+                r->blend = 0x44;
             }
         }
     }
@@ -250,7 +251,7 @@ void projectile_spark_trail(void *moby_ptr, void *cur_pos, void *prev_pos) {
 
 /* localdecomp:start func_L39_00534880 */
 #include "vu0.h"
-extern u8 *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+extern struct Particle *particle_spawn_ember(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 
 /* The other spark trail of the same projectile, used when its pvars word +0x20 is set (probably
    the upgraded shot): ember particles spaced about 0.1 apart from the previous position
@@ -267,7 +268,7 @@ void projectile_ember_trail(void *moby_ptr, void *cur_pos, void *prev_pos) {
     struct ProjectileEmberTrailVars *pvars;
     u8 *player;
     ProjectileStreakDrawData *g;
-    u8 *r;
+    struct Particle *r;
     struct Deployable10a9TrailParticle *q;
     f32 speed_length;
     f32 speed;
@@ -306,11 +307,11 @@ void projectile_ember_trail(void *moby_ptr, void *cur_pos, void *prev_pos) {
         vec_add_ab(&pos, &pos, &step);
         if (r != 0) {
             if (rand_below_mp(2)) {
-                r[2] = (g->unk_184)[4];
+                r->texture = (g->unk_184)[4];
             } else {
-                r[2] = (g->unk_184)[5];
+                r->texture = (g->unk_184)[5];
             }
-            r[3] = alpha == 0x40 ? 0x48 : 0x44;
+            r->blend = alpha == 0x40 ? 0x48 : 0x44;
         }
     }
     vec_scale(&v, pvars, -0.0400000028f);

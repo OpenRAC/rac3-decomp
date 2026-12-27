@@ -11,7 +11,7 @@ typedef struct BerNode {
 
 /* Writes the BER header of a node: the tag byte (class bits plus the tag, or 0x1F followed by
    one to three 7-bit groups for tags of 0x1F and more) and the length (short form, long form
-   0x81 to 0x84, or one byte for indefinite length, written as 0x50, probably meant to be 0x80).
+   0x81 to 0x84, or one byte for indefinite length, written as 0x50 by mistake).
    Returns the header size. Parameters: out the output, node the node (length, tag and flags). */
 s32 ber_node_write_header(u8 *out, BerNode *node) {
     u32 tag = node->tag;
@@ -28,6 +28,7 @@ s32 ber_node_write_header(u8 *out, BerNode *node) {
         class_bits |= 0x1F;
         *out = class_bits;
         cursor = out + 1;
+        /* BUG: BER sets bit 7 in every byte of a long tag but the last. These bytes never have it. */
         if (tag >= 0x4000) {
             *cursor++ = (tag >> 14) & 0x7F;
         }
@@ -38,7 +39,7 @@ s32 ber_node_write_header(u8 *out, BerNode *node) {
     }
     length = node->length;
     if (node->flags & 2) {
-        /* BUG: the BER length byte for an unknown length is 0x80, not 0x50 (assumed). */
+        /* BUG: the byte for an unknown length is 0x80 in BER, not 0x50. `ber_node_read_header` reads 0x50 as the length 80. */
         *cursor = 0x50;
     } else if (length < 0x80) {
         *cursor = length;

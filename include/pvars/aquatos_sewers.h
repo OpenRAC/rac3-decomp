@@ -192,30 +192,6 @@ struct CrystalBuyerVars {
     /* 0x130 */ s32 unk_130;
 };
 
-/* Used by spawn. */
-struct SpawnVars {
-    /* 0x000 */ void *unk_00;
-    /* 0x004 */ u8 unk_04[8];
-    /* 0x00C */ void *unk_0C;
-    /* 0x010 */ u8 unk_10[0xc];
-    /* 0x01C */ void *unk_1C;
-    /* 0x020 */ u8 unk_20[0x16];
-    /* 0x036 */ s16 unk_36;
-    /* 0x038 */ u8 unk_38[0x148];
-    /* 0x180 */ s32 unk_180;
-    /* 0x184 */ f32 unk_184;
-    /* 0x188 */ s32 unk_188;
-    /* 0x18C */ f32 unk_18C;
-    /* 0x190 */ s32 unk_190;
-    /* 0x194 */ f32 unk_194;
-    /* 0x198 */ s32 unk_198;
-    /* 0x19C */ f32 unk_19C;
-    /* 0x1A0 */ u8 unk_1A0[0x1c];
-    /* 0x1BC */ s32 unk_1BC;
-    /* 0x1C0 */ u8 unk_1C0[0xc];
-    /* 0x1CC */ s32 unk_1CC;
-};
-
 /* Used by two_hit_breakable_update_aquatos_sewers. */
 struct TwoHitBreakableUpdateAquatosSewersVars {
     /* 0x00 */ s32 timer;

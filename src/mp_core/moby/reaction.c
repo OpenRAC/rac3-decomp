@@ -256,7 +256,7 @@ s32 mp_start_moby_reaction(struct Moby *moby, MobyReaction *reaction, f32 *direc
             if (mp_alternate_reaction_basis_0029B3A0 != 0) {
                 f32 verticalScale = mp_moby_direction_z(moby, direction, 0);
                 if (verticalScale < 1.0f) verticalScale = 1.0f;
-                mp_orient_reaction_axis((u8 *)moby + 0x10, axis, 0);
+                mp_orient_reaction_axis(&moby->position, axis, 0);
                 func_002803B0(reverseDirection, direction, -1.0f);
                 mp_pack_scaled_vector(reverseDirection, &reaction->directionCode);
                 {

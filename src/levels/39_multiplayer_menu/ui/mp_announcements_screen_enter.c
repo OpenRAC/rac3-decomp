@@ -51,23 +51,23 @@ void mp_announcements_screen_enter(struct MpMenu *menu) {
     }
     {
         struct MpWidget *list = menu->list;
-        (*(void (**)(void *, s32, void **))(*(u8 **)&list->vtable + 0x6C))(list, line_count, lines);
+        list->vtable->set_entries(list, line_count, lines);
     }
     {
         struct MpWidget *list = menu->list;
-        (*(void (**)(void *, s32, s32))(*(u8 **)&list->vtable + 0x20))(list, 2, 0);
+        list->vtable->notify_state(list, 2, 0);
     }
     {
         struct MpWidget *list = menu->list;
-        (*(void (**)(void *, s32, s32))(*(u8 **)&list->vtable + 0x1C))(list, 1, 0);
+        list->vtable->on_state_change(list, 1, 0);
     }
     {
         struct MpWidget *list = menu->list;
-        (*(void (**)(void *, s32))(*(u8 **)&list->vtable + 0x84))(list, 1);
+        list->vtable->set_always_active(list, 1);
     }
     {
         struct MpWidget *list = menu->list;
-        (*(void (**)(void *, s32))(*(u8 **)&list->vtable + 0x40))(list, 1);
+        list->vtable->set_font_mode(list, 1);
     }
     menu->unk_2A8 = 1;
     menu->unk_770 = 0;

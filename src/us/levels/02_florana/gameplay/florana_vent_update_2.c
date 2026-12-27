@@ -23,7 +23,7 @@ void florana_vent_init_us(void *arg) {
     d = self->pvar;
     *(vu0_q *)&axis = 0;
     for (i = 0; i < 4; i++) {
-        p = (vu0_v4 *)((u8 *)d + 0x10) + i;
+        p = (vu0_v4 *)(d->unk_10) + i;
         p->y = 0.0f;
         p->w = 0.0f;
         p->x = 1.0f;

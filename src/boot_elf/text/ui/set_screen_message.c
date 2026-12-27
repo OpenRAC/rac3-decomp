@@ -65,7 +65,8 @@ void set_screen_message(s32 text) {
 /* localdecomp:start func_003C10B0 */
 typedef struct {
     /* 0x00 */ s32 unk_00;
-    /* 0x04 */ u8 unk_04[0x4C];
+    /* 0x04 */ u8 unk_04[0xC];
+    /* 0x10 */ u8 unk_10[0x40];
     /* 0x50 */ u8 unk_50;
     /* 0x51 */ u8 unk_51;
 } S_BB7E8;
@@ -102,7 +103,7 @@ s32 message_screen_enter(void) {
     if (screen_message_preset) {
         screen_message_preset = 0;
     } else {
-        message = (u8 *)screen + 0x10;
+        message = screen->unk_10;
         if ((u32)(reason - 1) < 2 || reason == 4 || reason == 8 || reason == 0x1B || reason == 0x1C || reason == 9 || reason == 0x1D
             || reason == 5 || reason == 0xD || reason == 0x17 || reason == 0xA || reason == 0x12 || reason == 0xE) {
             if (reason > 0) message_id = message_screen_text_ids[reason % 60].unk_04;

@@ -72,7 +72,7 @@ void camera_flythrough_update_us(struct Moby *moby) {
     struct ClassL01_003eb2f0CamDef *cam_def;
     char *path;
 
-    vars = *(char **)&moby->height_min;
+    vars = *(char **)&moby->ground_offset;
     motion = vars + 0x40;
     k = (CamK *)(vars + 0x58);
     cam_def = ((CameraFlythroughUpdateDataEntry *)D_L01_001DF884)[*(s16 *)&moby->bsphere_class.y].cam_def;

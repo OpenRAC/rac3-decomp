@@ -4,27 +4,21 @@
 #include "names/levels/shared.h"
 #include "structs/multiplayer_menu_records.h"
 #include "structs/ui_types.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006CAA70 */
-typedef struct TitledListWidget TitledListWidget;
-typedef struct {
-    char _p0[0x24];
-    void (*setText)(TitledListWidget *arg0);
-} TitledListWidgetMethods;
-struct TitledListWidget {
-    char _p0[0x60];
-    TitledListWidgetMethods *methods;
-};
+
+
 typedef struct {
     char _p0[0x110];
-    TitledListWidget *title;
+    struct MpWidget *title;
 } TitledListTitleData;
 
 /* from rac4-decomp's func_L00_0071AB38 */
 /* Invoke the title widget's text setter. The caller supplies the text in an extra argument. */
-void mp_titled_list_set_title(TitledListTitleData *screen) {
-    TitledListWidget *title = screen->title;
-    title->methods->setText(title);
+void mp_titled_list_set_title(TitledListTitleData *screen, void *text) {
+    struct MpWidget *title = screen->title;
+    title->vtable->set_name(title, text);
 }
 /* localdecomp:end func_L39_006CAA70 */
 
@@ -54,19 +48,11 @@ void mp_titled_list_set_items(TitledListScreen *screen, const u32 *labels, s32 c
 /* localdecomp:end func_L39_006CAA98 */
 
 /* localdecomp:start func_L39_006CAAE8 */
-typedef struct TitledListWidget6 TitledListWidget6;
-typedef struct {
-    char _p0[0x20];
-    void (*changeState)(TitledListWidget6 *, s32, s32);
-    void (*setText)(TitledListWidget6 *, u32);
-} TitledListWidgetMethods5;
-struct TitledListWidget6 {
-    char _p0[0x60];
-    TitledListWidgetMethods5 *methods;
-};
+
+
 typedef struct {
     char _p0[0x110];
-    TitledListWidget6 *items[7];
+    struct MpWidget *items[7];
     char _p1[0x2a8 - 0x12c];
     u32 labels[256];
     s32 count;
@@ -99,10 +85,10 @@ void mp_titled_list_select(TitledListScreen7 *screen, s32 selection)
     }
     for (i = 0; i < 6; i++) {
         if (i + screen->top < screen->count) {
-            screen->items[i + 1]->methods->setText(screen->items[i + 1], screen->labels[i + screen->top]);
-            screen->items[i + 1]->methods->changeState(screen->items[i + 1], 3, 0);
+            screen->items[i + 1]->vtable->set_name(screen->items[i + 1], screen->labels[i + screen->top]);
+            screen->items[i + 1]->vtable->notify_state(screen->items[i + 1], 3, 0);
         } else {
-            screen->items[i + 1]->methods->changeState(screen->items[i + 1], 0, 0);
+            screen->items[i + 1]->vtable->notify_state(screen->items[i + 1], 0, 0);
         }
     }
     ((s32 (*)(void *, s32, s32))mp_menu_select_item)(screen, screen->selection - screen->top + 1, 0);
@@ -110,19 +96,11 @@ void mp_titled_list_select(TitledListScreen7 *screen, s32 selection)
 /* localdecomp:end func_L39_006CAAE8 */
 
 /* localdecomp:start func_L39_006CAC48 */
-typedef struct TitledListWidget9 TitledListWidget9;
-typedef struct {
-    char _p0[0x20];
-    void (*changeState)(TitledListWidget9 *, s32, s32);
-    void (*setText)(TitledListWidget9 *, u32);
-} TitledListWidgetMethods8;
-struct TitledListWidget9 {
-    char _p0[0x60];
-    TitledListWidgetMethods8 *methods;
-};
+
+
 typedef struct {
     char _p0[0x110];
-    TitledListWidget9 *items[7];
+    struct MpWidget *items[7];
     char _p1[0x2a8 - 0x12c];
     u32 labels[256];
     s32 count;
@@ -149,10 +127,10 @@ void mp_titled_list_down(TitledListScreen10 *screen)
         screen->top = screen->selection - 5;
         for (i = 0; i < 6; i++) {
             if (i + screen->top < screen->count) {
-                screen->items[i + 1]->methods->setText(screen->items[i + 1], screen->labels[i + screen->top]);
-                screen->items[i + 1]->methods->changeState(screen->items[i + 1], 3, 0);
+                screen->items[i + 1]->vtable->set_name(screen->items[i + 1], screen->labels[i + screen->top]);
+                screen->items[i + 1]->vtable->notify_state(screen->items[i + 1], 3, 0);
             } else {
-                screen->items[i + 1]->methods->changeState(screen->items[i + 1], 0, 0);
+                screen->items[i + 1]->vtable->notify_state(screen->items[i + 1], 0, 0);
             }
         }
     }
@@ -161,19 +139,11 @@ void mp_titled_list_down(TitledListScreen10 *screen)
 /* localdecomp:end func_L39_006CAC48 */
 
 /* localdecomp:start func_L39_006CAD88 */
-typedef struct TitledListWidget12 TitledListWidget12;
-typedef struct {
-    char _p0[0x20];
-    void (*changeState)(TitledListWidget12 *, s32, s32);
-    void (*setText)(TitledListWidget12 *, u32);
-} TitledListWidgetMethods11;
-struct TitledListWidget12 {
-    char _p0[0x60];
-    TitledListWidgetMethods11 *methods;
-};
+
+
 typedef struct {
     char _p0[0x110];
-    TitledListWidget12 *items[7];
+    struct MpWidget *items[7];
     char _p1[0x2a8 - 0x12c];
     u32 labels[256];
     s32 count;
@@ -200,10 +170,10 @@ void mp_titled_list_up(TitledListScreen13 *screen)
         screen->top = screen->selection;
         for (i = 0; i < 6; i++) {
             if (i + screen->top < screen->count) {
-                screen->items[i + 1]->methods->setText(screen->items[i + 1], screen->labels[i + screen->top]);
-                screen->items[i + 1]->methods->changeState(screen->items[i + 1], 3, 0);
+                screen->items[i + 1]->vtable->set_name(screen->items[i + 1], screen->labels[i + screen->top]);
+                screen->items[i + 1]->vtable->notify_state(screen->items[i + 1], 3, 0);
             } else {
-                screen->items[i + 1]->methods->changeState(screen->items[i + 1], 0, 0);
+                screen->items[i + 1]->vtable->notify_state(screen->items[i + 1], 0, 0);
             }
         }
     }
@@ -328,26 +298,11 @@ void mp_tips_destroy(struct MpErrorDialogScreen2 *screen, s32 flags)
 /* localdecomp:end func_L39_006CB080 */
 
 /* localdecomp:start func_L39_006CB0A8 */
-typedef struct TipsWidget TipsWidget;
+
 
 typedef struct {
-    char _p0[0x1C];
-    void (*setState)(TipsWidget *, s32, s32);
-    void (*changeState)(TipsWidget *, s32, s32);
-    char _p1[0x40 - 0x24];
-    void (*setFont)(TipsWidget *, s32);
-    char _p2[0x6C - 0x44];
-    s32 (*setChoices)(TipsWidget *, s32, char **);
-    char _p3[0x84 - 0x70];
-    void (*setListMode)(TipsWidget *, s32);
-} TipsWidgetMethods;
-struct TipsWidget {
-    char _p0[0x60];
-    TipsWidgetMethods *methods;
-};
-typedef struct {
     char _p0[0x114];
-    TipsWidget *list;
+    struct MpWidget *list;
     char _p1[0x2A8 - 0x118];
     u8 requestNews;
     char _p2[0x2B4 - 0x2A9];
@@ -383,11 +338,11 @@ void mp_tips_open(TipsListData *screen)
                       D_001DE2CC_sda - D_001DE2D4_sda * 2.0f);
     mp_menu_enter(screen);
     names[0] = mp_tips_initial_choice_text;
-    screen->list->methods->setChoices(screen->list, 1, names);
-    screen->list->methods->changeState(screen->list, 2, 0);
-    screen->list->methods->setState(screen->list, 1, 0);
-    screen->list->methods->setListMode(screen->list, 1);
-    screen->list->methods->setFont(screen->list, 1);
+    screen->list->vtable->set_entries(screen->list, 1, names);
+    screen->list->vtable->notify_state(screen->list, 2, 0);
+    screen->list->vtable->on_state_change(screen->list, 1, 0);
+    screen->list->vtable->set_always_active(screen->list, 1);
+    screen->list->vtable->set_font_mode(screen->list, 1);
     screen->requestNews = refresh;
     screen->scrollOffset = 0.0f;
 }

@@ -15,6 +15,8 @@
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/shared_gameplay_records.h"
+#include "structs/enemy.h"
+#include "structs/particle.h"
 
 typedef struct {
     /* 0x000 */ u8 b[320];
@@ -195,7 +197,7 @@ void bouncer_bomblet_update(struct Moby *bomblet) {
     extern void quat_rotate_vec(void *, void *, void *);
     extern s32 ball_damage(void *, s32, void *, void *, f32);
     extern s32 moby_is_class_500_to_540(void *);
-    extern f32 *moby_damage_record(void *);
+    extern struct DamageRecord *moby_damage_record(void *);
     extern f32 vec_distance(void *, void *);
     extern void vec_scale(void *, void *, f32);
     extern f32 vec3_dot(void *, void *);
@@ -273,13 +275,13 @@ void bouncer_bomblet_update(struct Moby *bomblet) {
                     f32 best = 10000.0f;
                     for (k = 0; k < count; k++) {
                         struct Moby *o = ball_touched_mobys[k];
-                        struct BouncerBombletRecord *hp;
+                        struct DamageRecord *hp;
                         f32 d;
                         if (o->in_view == 0) continue;
                         if (moby_is_class_500_to_540(o) != 0) continue;
                         hp = moby_damage_record(o);
                         if (hp == 0) continue;
-                        if (hp->unk_00 <= 0.0f) continue;
+                        if (hp->health <= 0.0f) continue;
                         if (o == 0) continue;
                         if (o->pclass == 0) continue;
                         if (o->pclass->kind != 5) continue;
@@ -291,14 +293,14 @@ void bouncer_bomblet_update(struct Moby *bomblet) {
                     }
                     if (idx >= 0) {
                         struct Moby *o = ball_touched_mobys[idx];
-                        struct BouncerBombletRecord *hp = moby_damage_record(o);
+                        struct DamageRecord *hp = moby_damage_record(o);
                         f32 speed;
                         *(vu0_q *)v = *(vu0_q *)&o->position;
                         if (level_custom_gravity[0] != 0) {
-                            vec_scale(q, &o->matrix[2], hp->scale);
+                            vec_scale(q, &o->matrix[2], hp->aim_height);
                             vec_add_ab(v, v, q);
                         } else {
-                            v[2] += hp->scale;
+                            v[2] += hp->aim_height;
                         }
                         vec_scale(q, normal, vec3_dot(normal, &vars->velocity));
                         vec_sub_ab(a, &vars->velocity, q);
@@ -354,12 +356,12 @@ void bouncer_bomblet_update(struct Moby *bomblet) {
                 n = ball_damage(&bomblet->position, 1, hero_moby[0], 0, range);
                 for (i = 0; i < n; i++) {
                     struct Moby *o = ball_touched_mobys[i];
-                    struct BouncerBombletRecord *hp = moby_damage_record(o);
+                    struct DamageRecord *hp = moby_damage_record(o);
                     s32 immune = moby_is_class_500_to_540(o);
                     if (immune == 0) {
                         if (hp == 0) continue;
-                        if (!(0.0f < hp->unk_00)) continue;
-                        if (hp->unk_06 != 0) continue;
+                        if (!(0.0f < hp->health)) continue;
+                        if (hp->hit_delay != 0) continue;
                     }
                     if (vars->annihilator == 0 && o != 0) {
                         s32 k = o->oclass;
@@ -668,20 +670,20 @@ void distortion_quad_draw(void *pos, s32 tex, f32 size, f32 lift, f32 roll, f32 
 
 /* localdecomp:start func_L01_0031FBC0 */
 extern void bouncing_bomb_move(struct Moby *a0);
-extern u8 *particle_spawn_follow_sparkle(u8 *a0, s32 a1, s32 a2, s32 a3);
+extern struct Particle *particle_spawn_follow_sparkle(u8 *a0, s32 a1, s32 a2, s32 a3);
 extern void bouncing_bomb_tint(struct Moby *a0);
 extern f32 angle_add(f32, f32);
 
 /* Update of a bouncing bomb in state 0: moves it, adds a sparkle that follows it, spins it and
    sets its tint. */
 void bouncing_bomb_update(struct Moby *moby) {
-    struct ShieldTrailsParticle *sparkle;
+    struct Particle *sparkle;
 
     if (moby->state == 0) {
         bouncing_bomb_move(moby);
         sparkle = particle_spawn_follow_sparkle(&moby->position, 12, 0, 0);
         if (sparkle != 0) {
-            sparkle->unk_0C = 157500.0f;
+            sparkle->size = 157500.0f;
         }
         moby->rotation.x = angle_add(moby->rotation.x, 0.041887905f);
         moby->rotation.y = angle_add(moby->rotation.y, 0.15707964f);
@@ -1435,13 +1437,13 @@ __asm__(".extern D_L01_001DC940, 4");
    gun hits something, it deals the weapon's damage and throws smoke and embers there. */
 void hydra_spit_strike(struct SoldierLink *gun) {
     extern f32 vec_distance_squared(void *, void *);
-    extern struct HydraSpitStrikeParticle *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
+    extern struct Particle *particle_spawn_smoke(void *, f32, f32, f32, f32, s32, void *, u32, s32);
     extern s32 ball_damage_pushed(u8 *, f32 *, s32, s32, s32, s32, f32, f32, f32);
     extern f32 fast_atan2(f32, f32);
     extern void vec_scale(void *, void *, f32);
     extern f32 rand_range_signed(f32, f32);
     extern f32 angle_add(f32, f32);
-    extern struct HydraSpitStrikeParticle *particle_spawn_ember(f32 *, f32 *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+    extern struct Particle *particle_spawn_ember(f32 *, f32 *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
     HydraSpitDamage hit;
     vu0_v4 delta;
     f32 velocity[4] __attribute__((aligned(16)));
@@ -1494,7 +1496,7 @@ void hydra_spit_strike(struct SoldierLink *gun) {
                 if (particle != 0) {
                     particle->unk_03 = 0x44;
                     particle->unk_0A = 75;
-                    vars = (u8 *)particle + 0x20;
+                    vars = particle->unk_20;
                     particle->unk_09 = 0x44;
                     vars->unk_1C = 4.0f;
                     vars->unk_04 = 3;
@@ -1520,20 +1522,20 @@ void hydra_spit_strike(struct SoldierLink *gun) {
 /* localdecomp:end func_L01_00321A80 */
 
 /* localdecomp:start func_L01_00321F88 */
-extern f32 *moby_damage_record(struct Moby *);
+extern struct DamageRecord *moby_damage_record(struct Moby *);
 /* Adds obj to the Spitting Hydra's list of seven targets if it is alive, visible and not already
    held. Returns 1 if it was added. */
 s32 hydra_target_add(struct HydraTargetAddRecord *target) {
     s32 i;
     s32 j;
     for (i = 0; i < 7; i++) {
-        f32 *health = moby_damage_record(target);
+        struct DamageRecord *health = moby_damage_record(target);
         if (hydra_target_list[i] == target) return 0;
         if (target == 0) return 0;
         if (target->unk_20 == 0xFE) return 0;
         if (target->unk_20 == 0xFD) return 0;
         if (health == 0) return 0;
-        if (*health <= 0.0f) return 0;
+        if (health->health <= 0.0f) return 0;
         if (target->unk_34 & 2) return 0;
         if (target->unk_31 == 0) return 0;
     }

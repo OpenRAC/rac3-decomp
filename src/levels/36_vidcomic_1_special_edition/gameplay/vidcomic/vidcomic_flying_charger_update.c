@@ -485,7 +485,7 @@ void vidcomic_destructible_emitter_particle_update(struct VidcomicDestructibleEm
 /* localdecomp:start func_L36_003A8CF8 */
 __asm__(".extern D_L36_001DEAEC, 4");
 extern f32 vidcomic_emitter_trigger_distance_l36;
-extern u8 *damage_queue_get(struct Moby *, s32, s32);
+extern struct MobyHit *damage_queue_get(struct Moby *, s32, s32);
 extern void moby_hit_flash_start_front(struct Moby *, u8 *);
 /*
  * Applies pending damage to the moby's health (with a hit flash and cooldown) and switches it to
@@ -495,11 +495,11 @@ extern void moby_hit_flash_start_front(struct Moby *, u8 *);
  */
 void vidcomic_destructible_emitter_take_damage(struct Moby *moby) {
     struct VidcomicDestructibleEmitterVars *pvars = moby->pvar;
-    struct Moby *hit = (struct Moby *)damage_queue_get(moby, 0x10000, 0);
+    struct MobyHit *hit = damage_queue_get(moby, 0x10000, 0);
     f32 damage;
     if (hit != 0) {
         moby->hit = 0xFF;
-        damage = hit->scale;
+        damage = hit->damage;
         if (0.0f < damage) {
             if (moby->state != 0x42) {
                 if (pvars->unk_50 <= 0) {

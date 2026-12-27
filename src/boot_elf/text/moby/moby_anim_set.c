@@ -5,6 +5,7 @@
 #include "vu0.h"
 #include "structs/globals_moby.h"
 #include "structs/moby_types.h"
+#include "structs/moby.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
 extern f32 cosine_ease(f32, f32, f32);
@@ -20,23 +21,23 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_003C3CD8);
 extern void moby_anim_keys();
 /* Cuts the moby straight to keyframe key of sequence seq, without blending. The key is clamped
    to the sequence's last one, and the following key wraps to 0. */
-void moby_anim_cut(MobyAnimState *moby, s32 seq, s32 key) {
+void moby_anim_cut(struct Moby *moby, s32 seq, s32 key) {
     s32 clamped_key;
     s32 last_key;
     clamped_key = key;
-    if (!(key < moby->unk_24->e[seq]->n)) clamped_key = moby->unk_24->e[seq]->n - 1;
-    moby->unk_42 = seq;
-    moby->clamped_key = clamped_key;
-    moby->last_key = clamped_key + 1;
-    last_key = moby->unk_24->e[seq]->n - 1;
-    if (last_key < moby->last_key) moby->last_key = last_key;
-    moby->unk_43 = seq;
-    moby->unk_44 = 0;
-    if (!(moby->last_key < moby->unk_24->e[seq]->n)) moby->last_key = 0;
+    if (!(key < moby->pclass->sequences[seq]->frame_count)) clamped_key = moby->pclass->sequences[seq]->frame_count - 1;
+    moby->prev_seq = seq;
+    moby->prev_key = clamped_key;
+    moby->cur_key = clamped_key + 1;
+    last_key = moby->pclass->sequences[seq]->frame_count - 1;
+    if (last_key < moby->cur_key) moby->cur_key = last_key;
+    moby->cur_seq = seq;
+    *(s32 *)&*(s32 *)&moby->anim_time = 0;
+    if (!(moby->cur_key < moby->pclass->sequences[seq]->frame_count)) moby->cur_key = 0;
     moby_anim_keys(moby);
-    moby->unk_4C = *moby->unk_58;
-    moby->unk_60 &= 0xFD;
-    moby->unk_6C = moby->unk_24->e[seq]->unk_11;
+    moby->anim_step = *(f32 *)moby->prev_keyframe;
+    moby->anim_flags &= 0xFD;
+    moby->loop_sound = moby->pclass->sequences[seq]->sound;
 }
 /* localdecomp:end func_003C3CF0 */
 
@@ -48,35 +49,35 @@ extern void capture_moby_blend_pose();
 /* Blends the moby from its current pose to keyframe key of sequence seq over the given ticks,
    saving the current pose in a slot if a blend or joint layer is in progress. With no ticks it
    cuts straight there. */
-void moby_anim_blend(MobyBlendState *moby, s32 seq, s32 key, s32 ticks) {
+void moby_anim_blend(struct Moby *moby, s32 seq, s32 key, s32 ticks) {
     s32 pose_slot;
-    if (key >= moby->unk_24->e[seq]->n) key = moby->unk_24->e[seq]->n - 1;
+    if (key >= moby->pclass->sequences[seq]->frame_count) key = moby->pclass->sequences[seq]->frame_count - 1;
     if (ticks <= 0) {
-        moby_anim_cut((MobyAnimState *)moby, seq, key);
+        moby_anim_cut(moby, seq, key);
         return;
     }
-    if (moby->unk_42 == moby->sequence) {
-        if (moby->unk_60 & 2) moby->unk_44 = 0.0f;
+    if (moby->prev_seq == moby->cur_seq) {
+        if (moby->anim_flags & 2) moby->anim_time = 0.0f;
     }
     if (key >= 1 && key <= 11) moby_play_triggers_until(moby, seq, key);
-    if (moby->unk_44 > 0.025f || moby->unk_50 != 0 || moby->unk_54 != 0) {
+    if (moby->anim_time > 0.025f || moby->anim_layer != 0 || moby->first_joint_layer != 0) {
         pose_slot = anim_pose_slot_claim(moby);
         if (pose_slot >= 0) {
             capture_moby_blend_pose(moby, pose_slot | 0x300);
-            anim_pose_slot_data[pose_slot] = moby->unk_80;
-            if (moby->unk_42 != 0xFF) moby->unk_A9 = moby->unk_42;
-            moby->unk_42 = 0xFF;
-            moby->pose_slot = pose_slot;
+            anim_pose_slot_data[pose_slot] = *(vu0_q *)&moby->bsphere_class;
+            if (moby->prev_seq != 0xFF) moby->prev_seq2 = moby->prev_seq;
+            moby->prev_seq = 0xFF;
+            moby->prev_key = pose_slot;
         }
     }
-    moby->keyframe = key;
-    moby->sequence = seq;
+    moby->cur_key = key;
+    moby->cur_seq = seq;
     moby_anim_keys(moby);
-    moby->unk_48 = 1.0f;
-    moby->unk_44 = 0.0f;
-    moby->unk_4C = 1.0f / (f32)ticks;
-    moby->unk_60 &= 0xFD;
-    moby->unk_6C = moby->unk_24->e[seq]->unk_11;
+    moby->anim_speed = 1.0f;
+    moby->anim_time = 0.0f;
+    moby->anim_step = 1.0f / (f32)ticks;
+    moby->anim_flags &= 0xFD;
+    moby->loop_sound = moby->pclass->sequences[seq]->sound;
 }
 /* localdecomp:end func_003C3DC8 */
 TEXT_PADDING(4);

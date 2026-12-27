@@ -6,6 +6,7 @@
 #include "names/levels/single/d_l01_001d673c.h"
 #include "vu0.h"
 #include "structs/moby.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L01_004501E8 */
 typedef struct GunAimCandidate {
@@ -54,7 +55,7 @@ struct Moby *gun_aim_target(vu0_v4 *from, f32 *aim, f32 far_yaw, f32 far_pitch, 
     f32 aim_yaw, aim_pitch;
     f32 dist, score, limit, ratio;
     f32 f20, f21, f22, f23, zero, dot;
-    f32 *health;
+    struct DamageRecord *health;
     s32 node_count;
     s32 i, k, j, l, isenemy, has_bangles, boosted;
 
@@ -90,7 +91,7 @@ struct Moby *gun_aim_target(vu0_v4 *from, f32 *aim, f32 far_yaw, f32 far_pitch, 
         if (isenemy != 0 && flag == 0) continue;
         if (has_bangles != 0 && include_bangle_targets == 0) continue;
         health = moby_damage_record(m);
-        if ((health == 0 || (health[0] <= 0.0f && isenemy == 0)) && has_bangles == 0) continue;
+        if ((health == 0 || (health->health <= 0.0f && isenemy == 0)) && has_bangles == 0) continue;
         if (!((m != 0 && m->pclass != 0 && m->pclass->kind == 5) || isenemy != 0 || has_bangles != 0)) continue;
 
         if (skip_mobys != 0) {
@@ -110,10 +111,10 @@ struct Moby *gun_aim_target(vu0_v4 *from, f32 *aim, f32 far_yaw, f32 far_pitch, 
         v10 = m->position;
         if (health != 0) {
             if (level_custom_gravity != 0 || use_up_axis != 0) {
-                vec_scale(&v00, &m->matrix[2], health[4]);
+                vec_scale(&v00, &m->matrix[2], health->aim_height);
                 vec_add_ab(&v10, &v10, &v00);
             } else {
-                v10.z = v10.z + health[4];
+                v10.z = v10.z + health->aim_height;
             }
         } else {
             if (level_custom_gravity != 0 || use_up_axis != 0) {

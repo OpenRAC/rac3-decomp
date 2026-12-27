@@ -52,12 +52,6 @@ typedef struct {
 } LaserDamageRecord;
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x18];
-    /* 0x18 */ struct Moby *unk_18;
-    /* 0x1C */ s16 unk_1C;
-} LaserMobyDamageRecord;
-
-typedef struct {
     /* 0x00 */ u32 *dst;
     /* 0x04 */ u32 size;
     /* 0x08 */ u32 pad8;
@@ -189,13 +183,6 @@ typedef struct {
     /* 0x64 */ f32 unk_64;
     /* 0x68 */ s32 unk_68;
 } BeamFollowerWalkParams;
-
-typedef struct {
-    /* 0x00 */ u8 pad0[2];
-    /* 0x02 */ u8 unk_02;
-    /* 0x03 */ u8 unk_03[5];
-    /* 0x08 */ u8 frame;
-} BeamHitParticle;
 
 typedef struct {
     /* 0x00 */ f32 value;
@@ -593,23 +580,6 @@ typedef struct {
     /* 0x00 */ u8 unk_00[0x98];
     /* 0x98 */ s32 unk_98;
 } CampaignEmberShooter;
-
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 pos;
-    /* 0x20 */ u8 state;
-    /* 0x21 */ u8 unk_21[0x10];
-    /* 0x31 */ u8 unk_31;
-    /* 0x32 */ u8 unk_32[2];
-    /* 0x34 */ u16 unk_34;
-    /* 0x36 */ u8 unk_36[0x32];
-    /* 0x68 */ u8 *pvars;
-    /* 0x6C */ u8 unk_6C[0x2A];
-    /* 0x96 */ u16 counter;
-    /* 0x98 */ s32 unk_98;
-    /* 0x9C */ u8 unk_9C[0xE];
-    /* 0xAA */ u16 unk_AA;
-} CampaignEmberShotMoby;
 
 typedef struct {
     /* 0x00 */ vu0_v4 vel;
@@ -1062,22 +1032,6 @@ typedef struct {
 } HolostarBossUpdateVars;
 
 typedef struct {
-    /* 0x00 */ char unk_00[0x24];
-    /* 0x24 */ f32 unk_24;
-} HolostarBreakableUpdateAView;
-
-typedef struct {
-    /* 0x00 */ char unk_00[0x10];
-    /* 0x10 */ vu0_v4 unk_10;
-    /* 0x20 */ char unk_20[4];
-    /* 0x24 */ HolostarBreakableUpdateAView *unk_24;
-    /* 0x28 */ char unk_28[4];
-    /* 0x2C */ f32 scale;
-    /* 0x30 */ char unk_30[0x90];
-    /* 0xC0 */ vu0_v4 unk_C0;
-} HolostarBreakableUpdateBView;
-
-typedef struct {
     /* 0x00 */ vu0_v4 dir;
     /* 0x10 */ vu0_v4 unk_10;
     /* 0x20 */ s32 unk_20;
@@ -1187,11 +1141,6 @@ typedef struct {
 } KerwanFightMoby;
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x17];
-    /* 0x17 */ u8 unk_17;
-} KillDamageRecord;
-
-typedef struct {
     /* 0x00 */ u8 pad0[0x10];
     /* 0x10 */ f32 pos[3];
     /* 0x1C */ u8 unk_1C[0x8];
@@ -1298,12 +1247,6 @@ typedef struct LaserL16BeamTraceLaserHitMoby {
     /* 0xB1 */ u8 unk_B1[7];
     /* 0xB8 */ struct LaserL16BeamTraceLaserHitMoby *unk_B8;
 } LaserL16BeamTraceLaserHitMoby;
-
-typedef struct {
-    /* 0x00 */ u8 pad0[0x18];
-    /* 0x18 */ LaserL16BeamTraceLaserHitMoby *unk_18;
-    /* 0x1C */ s16 unk_1C;
-} LaserL16BeamTraceLaserMobyDamageRecord;
 
 typedef struct {
     /* 0x00 */ s32 st;
@@ -2184,30 +2127,8 @@ typedef struct {
 } Skip2;
 
 typedef struct {
-    /* 0x00 */ u8 unk_00[0x24];
-    /* 0x24 */ f32 unk_24;
-} SmallCarrierClass;
-
-typedef struct {
     /* 0x00 */ void (*unk_00)(void *);
 } SmallCarrierInitIface;
-
-typedef struct {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 pos;
-    /* 0x20 */ u8 unk_20[4];
-    /* 0x24 */ SmallCarrierClass *unk_24;
-    /* 0x28 */ u8 unk_28[4];
-    /* 0x2C */ f32 unk_2C;
-    /* 0x30 */ u8 unk_30[0x13];
-    /* 0x43 */ u8 unk_43;
-    /* 0x44 */ u8 unk_44[0x24];
-    /* 0x68 */ u8 *pvars;
-    /* 0x6C */ u8 unk_6C[0x10];
-    /* 0x7C */ s16 unk_7C;
-    /* 0x7E */ u8 unk_7E[0x72];
-    /* 0xF0 */ vu0_v4 rot;
-} SmallCarrierInitMoby;
 
 typedef struct {
     /* 0x000 */ u8 unk_00[0x30];

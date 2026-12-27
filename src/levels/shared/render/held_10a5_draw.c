@@ -126,7 +126,7 @@ void held_10a5_fire_message_fill(struct Moby *moby, struct Held10a5FireMessageFi
             if (0.40000004f < vec_length(velocity)) {
                 vec_set_length(velocity, velocity, 0.40000004f);
             }
-            out_velocity = (f32 *)((u8 *)message + 24);
+            out_velocity = (f32 *)(message->unk_18);
             out_velocity[0] = pvars->velocity_x;
             out_velocity[1] = velocity->unk_00.y;
             out_velocity[2] = velocity->unk_00.z;

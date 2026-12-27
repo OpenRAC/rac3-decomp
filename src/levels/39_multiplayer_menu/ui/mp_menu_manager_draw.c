@@ -4,6 +4,7 @@
 #include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_menu_manager_draw.h"
 #include "structs/multiplayer_menu_records.h"
+#include "structs/mp_widgets.h"
 
 typedef s32 (*FnVcall_006826C0)(void *, s32, s32);
 
@@ -23,7 +24,6 @@ typedef struct {
     /* 0x00 */ u8 pad_00[0x18];
     /* 0x18 */ void *draw;
 } MpMenuManagerDrawData;
-
 
 
 /* declared by functions of L39_00681758.c, which this file was cut from */
@@ -350,7 +350,7 @@ void mp_menu_run_overlay(struct MpMenuRunOverlayManager *manager, s32 menu_id) {
     level_sound_play_now(0x15, 0, 0);
     do {
         mp_net_pump();
-        (*(void (**)(void *))(((u8 *)manager->unk_60) + 0xE8))(manager);
+        (((struct MpMenuMethods *) manager->unk_60)->build_items)(manager);
         mp_menu_apply_requests(manager);
     } while (manager->saved_popup != saved_popup);
     level_sound_play_now(0x14, 0, 0);

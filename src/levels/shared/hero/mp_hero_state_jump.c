@@ -69,7 +69,7 @@ void mp_hero_state_jump(struct MpHero *ratchet) {
     if ((dec_51E8E0(&ratchet->state) ^ 0x1B) == 0 && ratchet->unk_2480 == 0 && ratchet->unk_568 == 3 && hero_anim_passed_frame_mp(10.0f, ratchet) != 0) {
         hero_play_sound_mp(ratchet, 4, 0);
     }
-    if (*(s16 *)&ratchet->gravity_1530.z != 0 && ratchet->on_ice_ground != 0) {
+    if (ratchet->strafe_flag_wade2 != 0 && ratchet->on_ice_ground != 0) {
         ratchet->target_speed = ratchet->ground_speed;
     } else {
         if (ratchet->landed_frames != 0) {
@@ -99,7 +99,7 @@ void mp_hero_state_jump(struct MpHero *ratchet) {
             hero_approach_speed_mp(ratchet->jump_air_accel, ratchet->jump_air_decel, ratchet);
         }
         if (ratchet->landed_frames != 0) {
-            if (((struct MenuReadButtonsRepeatRecord *)ratchet->pad)->unk_1D4 != 0 && ratchet->unk_2DA != 0) {
+            if (((struct MenuReadButtonsRepeatRecord *)ratchet->pad)->unk_1D4 != 0 && ratchet->on_no_walk_moby != 0) {
                 ratchet->ground_speed = 0.0f;
             }
             if (ratchet->landed_frames != 0) {
@@ -126,7 +126,7 @@ void mp_hero_state_jump(struct MpHero *ratchet) {
             hero_add_up_mp(0.5f, ratchet, &a, &a);
             hero_add_forward_mp(0.95f, ratchet, &b, &a);
             if (coll_line(&a, &b, 4, (s32)ratchet->body_moby, 0) != 0) {
-                *(s16 *)&ratchet->gravity_1530.y = 1;
+                ratchet->jump_blocked_ahead = 1;
             }
         }
     } else {
@@ -141,11 +141,11 @@ void mp_hero_state_jump(struct MpHero *ratchet) {
     if (ratchet->position.z < ratchet->smoothed_ground_z) {
         ratchet->smoothed_ground_z = ratchet->position.z;
     }
-    if (ratchet->jump_push_frames < ratchet->state_timer && hero_up_component_mp(ratchet, &ratchet->velocity) < 0.001f && (ratchet->unk_14AD == 0 || ratchet->state_timer > ratchet->velocity_keys_end_frame)) {
+    if (ratchet->jump_push_frames < ratchet->state_timer && hero_up_component_mp(ratchet, &ratchet->velocity) < 0.001f && (ratchet->velocity_keys_active == 0 || ratchet->state_timer > ratchet->velocity_keys_end_frame)) {
         if ((dec_51E8E0(&ratchet->state) ^ 0xE) != 0 || ratchet->state_timer >= 0xF) {
             ratchet->past_jump_apex = 1;
             if (ratchet->jump_apex_gravity != 0.0f) {
-                ratchet->gravity_1530.x = ratchet->jump_apex_gravity;
+                ratchet->air_gravity = ratchet->jump_apex_gravity;
             }
         }
     }

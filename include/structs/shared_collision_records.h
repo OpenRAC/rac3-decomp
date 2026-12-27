@@ -137,16 +137,6 @@ struct LineSoundSetFound {
     /* 0x18 */ s32 unk_18;
 };
 
-/* Used by shield_trails_draw_mp. */
-struct ShieldTrailsParticle {
-    /* 0x00 */ u8 unk_00[2];
-    /* 0x02 */ u8 unk_02;
-    /* 0x03 */ u8 unk_03[1];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ u8 unk_08[4];
-    /* 0x0C */ f32 unk_0C;
-};
-
 /* Used by ship_flight_start, transport_flight_update and 3 more. */
 struct TransportRecord {
     /* 0x000 */ u8 unk_00[0xc0];
@@ -157,6 +147,7 @@ struct TransportRecord {
     /* 0x140 */ vu0_v4 unk_140;
     /* 0x150 */ vu0_v4 position;
     /* 0x160 */ vu0_v4 unk_160;
+    /* 0x170 */ u8 unk_170[0x10];
 };
 
 /* Used by transport_parts_save_pose. */
@@ -220,6 +211,8 @@ struct LevelLoadGameplayRecord5 {
     /* 0x10 */ f32 ship_pos_x;
     /* 0x14 */ f32 unk_14;
     /* 0x18 */ f32 unk_18;
+    /* 0x1C */ u8 unk_1C[0x4];
+    /* 0x20 */ u8 unk_20[0x10];
 };
 
 /* Used by camera_match_start_init, level_data_load and 1 more. */
@@ -284,6 +277,8 @@ struct TransportShowVars {
     /* 0x48 */ void *unk_48;
     /* 0x4C */ u8 unk_4C[0x8];
     /* 0x54 */ void *unk_54;
+    /* 0x58 */ u8 unk_58[0x118];
+    /* 0x170 */ u8 unk_170[0x10];
 };
 
 /* Used by agent_on_gravity_surface and transport_teleport_hero_beside. */

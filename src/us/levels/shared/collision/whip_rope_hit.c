@@ -7,6 +7,7 @@
 #include "structs/moby.h"
 #include "structs/collision_types.h"
 #include "structs/hero_types.h"
+#include "structs/particle.h"
 
 /*
  * NTSC-U version of `whip_rope_hit` in src/levels/shared/collision/whip_line_hit.c: the particle
@@ -25,8 +26,10 @@ typedef struct {
     u8 pad70[0x80];
 } WhipWeaponRowDamage;
 typedef struct {
-    u8 pad[0x18];
-    struct Moby *unk_18;
+    /* 0x00 */ u8 pad[0x18];
+    /* 0x18 */ struct Moby *unk_18;
+    /* 0x1C */ u8 unk_1C[0x4];
+    /* 0x20 */ u8 unk_20[0x10];
 } D_00357F10;
 
 extern u8 arcing_shot_weapon_row_us[];
@@ -75,9 +78,9 @@ extern void rumble_stop(s32, void *);
 extern void draw_callback2_add(void *, void *);
 extern void moby_attach_to_joint(void *, void *, s32, s32);
 extern void gravity_up(void *, void *);
-extern u8 *particle_spawn_smoke_us(f32, f32, f32, f32, void *, s32, void *, u32, s32);
+extern struct Particle *particle_spawn_smoke_us(f32, f32, f32, f32, void *, s32, void *, u32, s32);
 extern void particle_spawn_spark_us(void *, void *, s32, f32, f32);
-extern u8 *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void particle_spawn_cold_splash(void *, void *, s32, f32, s32, s16, s32);
 extern void whip_rope_draw(u8 *);
 
@@ -88,7 +91,7 @@ void whip_rope_hit_us(struct Moby *a0) {
     GatlingVec4 v0, v10, v20, v30, v40;
     s32 i = 1, t, ta, tb, col, n;
     struct WhipRopeHitRecord *q = a0->pvar;
-    u8 *obj;
+    struct Particle *obj;
     s32 particle_col;
     u8 **p;
     s32 C;
@@ -148,7 +151,7 @@ void whip_rope_hit_us(struct Moby *a0) {
                     v20.q = w[2].q;
                     e = v30.f;
                     for (n = 0; n < 10; n++) {
-                        fe_func_0038CDF8(v30.f, ((GatlingVec4 *)((u8 *)D_L01_001E1AA4_00357F10 + 0x3c)), (GatlingVec4 *)((u8 *)D_L01_001EAA80_00357F10 + 0x20), rand_range_us(0.0f, 1.0f));
+                        fe_func_0038CDF8(v30.f, ((GatlingVec4 *)((u8 *)D_L01_001E1AA4_00357F10 + 0x3c)), (GatlingVec4 *)(D_L01_001EAA80_00357F10->unk_20), rand_range_us(0.0f, 1.0f));
                         whip_link_hit_sparks_us(v30.f);
                     }
                     fe_func_0038CDF8(e, p60, w, rand_range_us(0.0f, 1.0f));
@@ -189,22 +192,22 @@ void whip_rope_hit_us(struct Moby *a0) {
                         }
                     }
                     if (obj != 0) {
-                        obj[2] = particle_type_textures_us[91][m];
+                        obj->texture = particle_type_textures_us[91][m];
                         if (k >= 2) {
-                            obj[3] = fe_func_00382468(4) ? 0x48 : 0x44;
+                            obj->blend = fe_func_00382468(4) ? 0x48 : 0x44;
                         }
                     }
                     if (!C) {
                         fe_func_0038CDF8(&v10, &whip_link_start_points_us[j3], &D_L01_002843A0_00357F10[j3], rand_range_us(0.0f, 1.0f));
                         obj = particle_spawn_sprite_us(&v10, zero_vector_us_l01, fe_func_00382498(2, 3), 0, (s32)rand_range_signed_us(2.0f, 3.0f), 0x7F, 0x7F, rand_range_us(0.4f, 0.7f) * 210000.0f, 6300.0f, 0.0f, 6);
                         if (obj != 0) {
-                            obj[3] = 0x44;
-                            obj[2] = *particle_type_textures_us[53];
+                            obj->blend = 0x44;
+                            obj->texture = *particle_type_textures_us[53];
                         }
                         obj = particle_spawn_sprite_us(&v10, zero_vector_us_l01, fe_func_00382498(2, 3), 0x7C0030, (s32)rand_range_signed_us(2.0f, 3.0f), 0x30, 0x30, rand_range_us(0.4f, 0.7f) * 210000.0f * 1.3f, 12600.0f, 0.0f, 0);
                         if (obj != 0) {
-                            obj[3] = 0x44;
-                            obj[2] = *particle_type_textures_us[53];
+                            obj->blend = 0x44;
+                            obj->texture = *particle_type_textures_us[53];
                         }
                     }
                 }
@@ -244,26 +247,26 @@ void whip_rope_hit_us(struct Moby *a0) {
                         fe_func_0038CDF8(&v10, &whip_link_start_points_us[j3], &D_L01_002843A0_00357F10[j3], rand_range_us(0.0f, 1.0f));
                         obj = particle_spawn_sprite_us(&v10, zero_vector_us_l01, fe_func_00382498(6, 12), particle_col, 1, 0x3F, 0, fa * 210000.0f, fb * 210000.0f, 0.0f, 1);
                         if (obj != 0) {
-                            obj[2] = particle_type_textures_us[104][fe_func_00382498(0, 3)];
+                            obj->texture = particle_type_textures_us[104][fe_func_00382498(0, 3)];
                         }
                     } else {
                         fe_func_0038CDF8(&v10, &whip_link_start_points_us[j3], &D_L01_002843A0_00357F10[j3], rand_range_us(0.0f, 1.0f));
                         obj = particle_spawn_sprite_us(&v10, zero_vector_us_l01, fe_func_00382498(6, 12), particle_col, 1, 0x3F, 0, fa * 210000.0f, fb * 210000.0f, 0.0f, 1);
                         if (obj != 0) {
-                            obj[2] = particle_type_textures_us[91][m];
+                            obj->texture = particle_type_textures_us[91][m];
                         }
                     }
                     if (!C) {
                         fe_func_0038CDF8(&v10, &whip_link_start_points_us[j3], &D_L01_002843A0_00357F10[j3], rand_range_us(0.0f, 1.0f));
                         obj = particle_spawn_sprite_us(&v10, zero_vector_us_l01, 8, 0, (s32)rand_range_signed_us(2.0f, 3.0f), 0x7F, 0x7F, rand_range_us(0.25f, 0.35f) * 210000.0f, 2100.0f, 0.0f, 6);
                         if (obj != 0) {
-                            obj[3] = 0x44;
-                            obj[2] = particle_type_textures_us[whip_particle_texture_type_us][whip_particle_texture_entry_us];
+                            obj->blend = 0x44;
+                            obj->texture = particle_type_textures_us[whip_particle_texture_type_us][whip_particle_texture_entry_us];
                         }
                         obj = particle_spawn_sprite_us(&v10, zero_vector_us_l01, 8, 0x7C0030, (s32)rand_range_signed_us(2.0f, 3.0f), 0x30, 0, rand_range_us(0.25f, 0.35f) * 210000.0f * 1.1f, 4200.0f, 0.0f, 0);
                         if (obj != 0) {
-                            obj[3] = 0x44;
-                            obj[2] = particle_type_textures_us[whip_particle_texture_type_us][whip_particle_texture_entry_us];
+                            obj->blend = 0x44;
+                            obj->texture = particle_type_textures_us[whip_particle_texture_type_us][whip_particle_texture_entry_us];
                         }
                     }
                     if (tb == 0 && k != 4) {
@@ -275,17 +278,17 @@ void whip_rope_hit_us(struct Moby *a0) {
                             n = fe_func_00382468(5) + 1;
                             obj = particle_spawn_smoke_us(0.0f, 0.99f, 0.995f, rand_range_us(0.1f, 0.2f) * 210000.0f, &v10, n, &v0, 0x606060, 2);
                             if (obj != 0) {
-                                obj[2] = particle_type_textures_us[91][m];
+                                obj->texture = particle_type_textures_us[91][m];
                             }
                         } else if (!C) {
                             n = fe_func_00382468(5) + 1;
                             obj = particle_spawn_smoke_us(0.0f, 0.99f, 0.995f, rand_range_us(0.1f, 0.2f) * 210000.0f, &v10, n, &v0, 0x606060, 2);
                             if (obj != 0) {
-                                obj[2] = particle_type_textures_us[91][m];
+                                obj->texture = particle_type_textures_us[91][m];
                             }
                         }
                         if (obj != 0) {
-                            obj[3] = fe_func_00382468(3) ? 0x48 : 0x44;
+                            obj->blend = fe_func_00382468(3) ? 0x48 : 0x44;
                         }
                     }
                     vec_set_length_us(&v0, &v0, rand_range_us(0.0025f, 0.01f));

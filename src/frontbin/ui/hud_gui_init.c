@@ -154,8 +154,8 @@ void *gui_memory_map_construct(struct GuiMemoryMapConstructGui *gui, s32 log_val
     gui->unk_24DE4 = 0;
     gui->unk_24DE8 = 0;
     gui->unk_24DEC = 0;
-    mem_set((u8 *)gui + 0x24DF0, 0, 0x20);
-    mem_set((u8 *)gui + 0x24E10, 0, 0x100);
+    mem_set(gui->unk_24DF0, 0, 0x20);
+    mem_set(gui->unk_24E10, 0, 0x100);
     flush_cache_syscall(0);
     z = 0;
     do {

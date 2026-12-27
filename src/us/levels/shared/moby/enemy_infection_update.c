@@ -6,6 +6,7 @@
 #include "vu0.h"
 #include "structs/moby_types.h"
 #include "structs/moby.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L01_0044F5E8 */
 extern MobyBreakApartParticleTypeTextures D_L01_00221118_0044F5E8;
@@ -19,7 +20,7 @@ extern s32 moby_shadow_shapes_build_to_us(void *, s32);
 extern s32 rand_below_us(s32);
 extern void rand_direction_us(void *, f32, f32);
 extern s32 rand_int_us(s32, s32);
-extern u8 *particle_spawn_smoke_puff(void *, void *, u32, u32, s32, s32, s32, s32);
+extern struct Particle *particle_spawn_smoke_puff(void *, void *, u32, u32, s32, s32, s32, s32);
 extern s32 moby_random_volume_points(void *, s32, void *, s32, f32);
 extern void gravity_up(void *, void *);
 extern void vec3_lerp_us(void *, void *, void *, f32);
@@ -33,7 +34,7 @@ s32 enemy_infection_update_us(u8 *self, struct DamageRecord *e, u8 *o) {
     vu0_v4 arr[10];
     struct TargetInfo *p;
     struct EnemyInfectionSpheres *sc;
-    u8 *r;
+    struct Particle *r;
     s32 n;
     s32 i;
     s32 j;
@@ -101,14 +102,14 @@ s32 enemy_infection_update_us(u8 *self, struct DamageRecord *e, u8 *o) {
                 vec_add_ab(&a, &a, &b);
                 r = particle_spawn_smoke_puff(&a, D_L01_001D66B0_0044F5E8, 0x3005A182, 0x5A182, rand_int_us(10, 0x12), 0x4B, 0x78, 1);
                 if (r != 0) {
-                    r[3] = 0x44;
+                    r->blend = 0x44;
                     k = rand_below_us(4);
                     if (k == 0) {
-                        r[2] = *D_L01_00221118_0044F5E8.ptr[0x5C / 4];
+                        r->texture = *D_L01_00221118_0044F5E8.ptr[0x5C / 4];
                     } else if (k == 1) {
-                        r[2] = *D_L01_00221118_0044F5E8.ptr[0x1A4 / 4];
+                        r->texture = *D_L01_00221118_0044F5E8.ptr[0x1A4 / 4];
                     } else {
-                        r[2] = *D_L01_00221118_0044F5E8.ptr[0x88 / 4];
+                        r->texture = *D_L01_00221118_0044F5E8.ptr[0x88 / 4];
                     }
                 }
             } else {
@@ -122,14 +123,14 @@ s32 enemy_infection_update_us(u8 *self, struct DamageRecord *e, u8 *o) {
                 c.z = c.z + rand_range_us(-sc->unk_0C * 0.4f, sc->unk_0C * 0.4f);
                 r = particle_spawn_smoke_puff(&c, D_L01_001D66B0_0044F5E8, 0x3005A182, 0x5A182, rand_int_us(10, 0x12), 0x4B, 0x78, 1);
                 if (r != 0) {
-                    r[3] = 0x44;
+                    r->blend = 0x44;
                     k = rand_below_us(4);
                     if (k == 0) {
-                        r[2] = *D_L01_00221118_0044F5E8.ptr[0x5C / 4];
+                        r->texture = *D_L01_00221118_0044F5E8.ptr[0x5C / 4];
                     } else if (k == 1) {
-                        r[2] = *D_L01_00221118_0044F5E8.ptr[0x1A4 / 4];
+                        r->texture = *D_L01_00221118_0044F5E8.ptr[0x1A4 / 4];
                     } else {
-                        r[2] = *D_L01_00221118_0044F5E8.ptr[0x88 / 4];
+                        r->texture = *D_L01_00221118_0044F5E8.ptr[0x88 / 4];
                     }
                 }
             }
@@ -143,14 +144,14 @@ s32 enemy_infection_update_us(u8 *self, struct DamageRecord *e, u8 *o) {
             vec_scale_us(&a, &a, rand_range_us(-0.05f, 0.05f));
             r = particle_spawn_smoke_puff(&arr[j], &a, 0x3005A182, 0x5A182, rand_int_us(10, 0x19), 0x2D, 0x5A, 1);
             if (r != 0) {
-                r[3] = 0x44;
+                r->blend = 0x44;
                 k = rand_below_us(4);
                 if (k == 0) {
-                    r[2] = *D_L01_00221118_0044F5E8.ptr[0x5C / 4];
+                    r->texture = *D_L01_00221118_0044F5E8.ptr[0x5C / 4];
                 } else if (k == 1) {
-                    r[2] = *D_L01_00221118_0044F5E8.ptr[0x1A4 / 4];
+                    r->texture = *D_L01_00221118_0044F5E8.ptr[0x1A4 / 4];
                 } else {
-                    r[2] = *D_L01_00221118_0044F5E8.ptr[0x88 / 4];
+                    r->texture = *D_L01_00221118_0044F5E8.ptr[0x88 / 4];
                 }
             }
         }

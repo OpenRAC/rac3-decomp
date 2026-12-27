@@ -14,16 +14,16 @@ extern void moby_set_state(void *, s32, s32);
 /* Initializes the rising hazard: scales its four rise speeds by 0.01667, sets the start height,
    activates the linked moby, resolves its linked cuboid and second table entry, and moves to
    state 1. */
-void vidcomic_hazard_init_us(struct VidcomicHazardRecord2 *a0) {
+void vidcomic_hazard_init_us(struct Moby *a0) {
     struct VidcomicHazardRecord *v;
     f32 *p;
     s32 i;
     struct Moby *m;
     f32 f;
 
-    a0->unk_30 = 0xFF;
-    v = a0->unk_68;
-    a0->unk_32 = 0;
+    a0->update_dist = 0xFF;
+    v = a0->pvar;
+    a0->draw_dist = 0;
     p = (f32 *)&v->unk_00[16];
     for (i = 3; i >= 0; i--) {
         *p = *p * 0.0166666675f;

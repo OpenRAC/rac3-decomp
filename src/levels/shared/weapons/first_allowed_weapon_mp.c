@@ -116,11 +116,11 @@ void hero_water_wake_mp(struct MpHero *ratchet, s32 period, s32 threshold) {
             vel[1] = fast_sin(angle) * 0.012000001f;
             pos[0] = ratchet->position.x + vel[0] * 18.0f;
             pos[1] = ratchet->position.y + vel[1] * 18.0f;
-            pos[2] = ratchet->ground_z_2C0;
+            pos[2] = ratchet->water_height;
             vel[2] = 0;
             vel[0] -= fast_cos(ratchet->rotation.z) * 0.030000001f;
             vel[1] -= fast_sin(ratchet->rotation.z) * 0.030000001f;
-            particle_spawn_spinning_puff(pos, vel, &ratchet->ground_z_2C0, rand_range_mp(0.4f, 0.5f), i == 0 ? 2.0f : -2.0f);
+            particle_spawn_spinning_puff(pos, vel, &ratchet->water_height, rand_range_mp(0.4f, 0.5f), i == 0 ? 2.0f : -2.0f);
             if (period != 0) {
                 ratchet->ticks_354 = rand_below_mp(period);
             } else {
@@ -155,14 +155,14 @@ void hero_water_drips_mp(struct MpHero *ratchet, s32 period, s32 threshold) {
     if (threshold < ticks) {
         position[0] = ratchet->position.x + rand_range_mp(-0.15f, 0.15f) + ratchet->outside_push.x * 8.0f;
         position[1] = ratchet->position.y + rand_range_mp(-0.15f, 0.15f) + ratchet->outside_push.y * 8.0f;
-        position[2] = ratchet->ground_z_2C0 + 0.1f;
+        position[2] = ratchet->water_height + 0.1f;
         angle = rand_angle_mp();
         radius = rand_range_mp(0.0f, 0.060000002f);
         velocity[0] = fast_cos(angle) * radius + ratchet->outside_push.x * 0.75f;
         velocity[1] = fast_sin(angle) * radius + ratchet->outside_push.y * 0.75f;
         velocity[2] = rand_range_mp(0.060000002f, 0.13000001f);
         lifetime = rand_int_mp(90, 120);
-        if (ratchet->ground_z_2C0 - ratchet->position.z < 0.25f) {
+        if (ratchet->water_height - ratchet->position.z < 0.25f) {
             particle_spawn_falling(position, velocity, 3, lifetime);
         } else {
             particle_spawn_falling(position, velocity, 1, lifetime);
@@ -186,15 +186,15 @@ void hero_water_splash_mp(struct MpHero *ratchet, s32 puffs, s32 drops, s32 ring
     s32 life;
     if (ring != 0) {
         *(vu0_q *)vel = *(vu0_q *)&ratchet->position;
-        vel[2] = ratchet->ground_z_2C0;
+        vel[2] = ratchet->water_height;
         fx_ring_spawn_level(vel, 3, 2.25f, 1.025f);
     }
     if (puffs > 0) do {
         puffs--;
         vel[0] = ratchet->position.x + rand_range_mp(-0.3f, 0.3f);
         vel[1] = ratchet->position.y + rand_range_mp(-0.3f, 0.3f);
-        vel[2] = ratchet->ground_z_2C0;
-        particle_spawn_ripple_mp(vel, (s32)(&ratchet->ground_z_2C0), -1, rand_range_mp(0.3f, 0.6f), 5250.0f);
+        vel[2] = ratchet->water_height;
+        particle_spawn_ripple_mp(vel, (s32)(&ratchet->water_height), -1, rand_range_mp(0.3f, 0.6f), 5250.0f);
     } while (puffs != 0);
     if (drops > 0) do {
         drops--;
@@ -205,7 +205,7 @@ void hero_water_splash_mp(struct MpHero *ratchet, s32 puffs, s32 drops, s32 ring
         vel[2] = rand_range_mp(0.060000002f, 0.16000001f);
         pos[0] = ratchet->position.x + vel[0] * 8.0f;
         pos[1] = ratchet->position.y + vel[0] * 8.0f;
-        pos[2] = ratchet->ground_z_2C0 - rand_range_mp(0.0f, 0.2f);
+        pos[2] = ratchet->water_height - rand_range_mp(0.0f, 0.2f);
         cnt = rand_below_mp(2);
         life = rand_int_mp(90, 120);
         particle_spawn_falling(pos, vel, cnt, life);

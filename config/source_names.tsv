@@ -9580,7 +9580,7 @@ us/levels	func_0039D668	disc_read_us	NTSC-U twin of PAL func_003A26F0 (disc_read
 us/levels	func_0039B760	wad_decompress_us	NTSC-U twin of PAL func_003A0760 (wad_decompress) by config/us/map.tsv.
 us/levels	func_003A3A40	vif0_send_chain_us	NTSC-U twin of PAL func_003A8F90 (vif0_send_chain) by config/us/map.tsv.
 us/levels	func_003CAC10	tfrag_lights_apply_us	NTSC-U twin of PAL func_003D0180 (tfrag_lights_apply) by config/us/map.tsv.
-us/levels	func_003DB5C0	moby_lights_apply_us	NTSC-U twin of PAL func_003E0B10 (moby_lights_apply) by config/us/map.tsv.
+us/levels	func_003DB5C0	shrub_lights_apply_us	NTSC-U twin of PAL func_003E0B10 (shrub_lights_apply) by config/us/map.tsv.
 us/levels	func_0039D510	disc_read_start_us	NTSC-U twin of PAL func_003A2598 (disc_read_start) by config/us/map.tsv.
 us/levels	func_0019D640	mp_srand_us	NTSC-U twin of PAL func_0019D500 (mp_srand) by config/us/map.tsv.
 us/levels	func_0037DC58	skin_get_us	NTSC-U twin of PAL func_00381CB0 (skin_get) by config/us/map.tsv.

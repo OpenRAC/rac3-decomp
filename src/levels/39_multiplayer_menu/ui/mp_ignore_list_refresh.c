@@ -5,20 +5,7 @@
 #include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_0068F810 */
-typedef struct MpIgnoreRefreshWidgetVtable {
-    u8 pad0[0x20];
-    void (*unk_20)(void *, s32, s32);
-    u8 pad24[0x6C - 0x24];
-    void (*unk_6C)(void *, s32, u8 **);
-    u8 pad70[0x88 - 0x70];
-    void (*unk_88)(void *, s32);
-    s32 (*unk_8C)(void *);
-} MpIgnoreRefreshWidgetVtable;
 
-typedef struct MpIgnoreRefreshWidget {
-    u8 pad0[0x60];
-    MpIgnoreRefreshWidgetVtable *vt;
-} MpIgnoreRefreshWidget;
 
 typedef struct MpIgnoreRefreshPlayer {
     u8 pad0[0x1C];
@@ -45,7 +32,7 @@ typedef struct MpIgnoreRefreshPlayerList {
 
 typedef struct MpIgnoreRefreshScreen {
     u8 pad0[0x110];
-    MpIgnoreRefreshWidget *list_widget;
+    struct MpWidget *list_widget;
     u8 pad114[0x2A8 - 0x114];
     u8 dirty;
     u8 pad2A9[3];
@@ -90,7 +77,7 @@ void mp_ignore_list_refresh(MpIgnoreRefreshScreen *menu)
         }
         selected_id = -1;
         new_row = 0;
-        selected_row = menu->list_widget->vt->unk_8C(menu->list_widget);
+        selected_row = menu->list_widget->vtable->get_cursor(menu->list_widget);
         if (selected_row != -1) {
             selected_id = menu->player_ids[selected_row];
         }
@@ -104,12 +91,12 @@ void mp_ignore_list_refresh(MpIgnoreRefreshScreen *menu)
                 new_row = i;
             }
         }
-        menu->list_widget->vt->unk_6C(menu->list_widget, menu->count, names);
-        menu->list_widget->vt->unk_88(menu->list_widget, new_row);
+        menu->list_widget->vtable->set_entries(menu->list_widget, menu->count, names);
+        menu->list_widget->vtable->set_cursor(menu->list_widget, new_row);
         if (menu->count > 0) {
-            menu->list_widget->vt->unk_20(menu->list_widget, 3, 0);
+            menu->list_widget->vtable->notify_state(menu->list_widget, 3, 0);
         } else {
-            menu->list_widget->vt->unk_20(menu->list_widget, 2, 0);
+            menu->list_widget->vtable->notify_state(menu->list_widget, 2, 0);
         }
     }
 }

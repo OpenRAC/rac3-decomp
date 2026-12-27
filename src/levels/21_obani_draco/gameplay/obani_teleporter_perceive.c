@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/levels/data_21.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_21.h"
@@ -64,8 +65,8 @@ void obani_teleporter_perceive(struct Moby *moby)
 /* localdecomp:end func_L21_003AF988 */
 
 /* localdecomp:start func_L21_003AFBA8 */
-extern struct ObaniTeleporterResetDamageRecord *moby_damage_record(void *);
-extern struct ObaniTeleporterResetTargetRecord *moby_reaction_vars(struct Moby *);
+extern struct DamageRecord *moby_damage_record(void *);
+extern struct HitReaction *moby_reaction_vars(struct Moby *);
 extern void moby_sounds_stop(void *, s32);
 extern s32 sound_slot_active_for_moby(void *, s32);
 extern void sound_stop(s32);
@@ -77,19 +78,19 @@ extern void obani_teleporter_set_wanted_status(void *, s8);
    stops its sounds, then puts it in state 1, substate 4. */
 void obani_teleporter_reset(void *moby_ptr) {
     struct Moby *moby = moby_ptr;
-    struct ObaniTeleporterResetDamageRecord *damage_record;
-    struct ObaniTeleporterResetTargetRecord *target_record;
+    struct DamageRecord *damage_record;
+    struct HitReaction *target_record;
     s32 i;
     moby->unk_7F = 0;
     damage_record = moby_damage_record(moby);
-    damage_record->unk_00 = (f32)damage_record->unk_04;
+    damage_record->health = (f32)damage_record->max_health;
     target_record = moby_reaction_vars(moby);
-    target_record->unk_38 = 0;
-    target_record->unk_07 = 0;
-    target_record->unk_09 = 0;
-    target_record->unk_08 = 0;
-    damage_record->unk_0E = 1;
-    damage_record->unk_2F = 0;
+    target_record->flags = 0;
+    target_record->pulse.to[0] = 0;
+    target_record->pulse.to[2] = 0;
+    target_record->pulse.to[1] = 0;
+    damage_record->life_state = 1;
+    damage_record->infected = 0;
     ((s32 (*)(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32))enemy_find_target)(moby, -1, 0, 0, 0, 0, 3, 0, 0, 0, 0.0f, 0.0f, 1.0f);
     moby->collision = 0;
     moby->hit = 0xFF;

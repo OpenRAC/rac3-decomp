@@ -5,6 +5,7 @@
 #include "structs/hero.h"
 #include "structs/globals_hero.h"
 #include "structs/hero_types.h"
+#include "structs/enemy.h"
 
 /*
  * NTSC-U version of `hero_ledge_search`. Constants changed from PAL to NTSC-U: 0.07 -> 0.0583333.
@@ -27,7 +28,7 @@ extern s32 collision_hit_material_us(void);
 extern s32 coll_sphere_push(void *, s32, void *, f32);
 extern void hero_set_up_component(void *, void *, f32);
 extern f32 hero_frame_angle_from_up(void *);
-extern u8 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern u8 *moby_moving_collision_us(void *);
 
 
@@ -65,7 +66,7 @@ s32 hero_ledge_search_us(vu0_v4 *pos, void *rot, HeroLedgeGrab *out) {
     s32 r;
     s32 ok;
     void *obj;
-    HeroLedgeSearchDataView *m;
+    struct DamageRecord *m;
     HeroLedgeSearchData *c;
     f32 lo;
     f32 up;

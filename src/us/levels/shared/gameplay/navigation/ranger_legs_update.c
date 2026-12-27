@@ -20,7 +20,7 @@ extern s32 net_time_us[];
 
 extern void moby_remove_us(void *);
 extern f32 raycast_down_height_us(void *, s32, s32, f32);
-extern u8 *moby_spawn_us(s32, s32);
+extern struct Moby *moby_spawn_us(s32, s32);
 extern void moby_point_position_us(u8*m, s32 a1, void*pos);
 extern s32 ball_damage_us(void *, s32, void *, s32, f32);
 extern void moby_follow_parent(u8 *, struct Moby *);
@@ -85,7 +85,7 @@ void ranger_legs_update_us(struct Moby *m) {
         }
         t = v->torso;
         if (t == 0 || t[0x20] == 0xFE || t[0x20] == 0xFD) {
-            u8 *n = moby_spawn_us(0x109E, 0);
+            struct Moby *n = moby_spawn_us(0x109E, 0);
             v->torso = n;
             if (n != 0) {
                 moby_follow_parent(n, m);

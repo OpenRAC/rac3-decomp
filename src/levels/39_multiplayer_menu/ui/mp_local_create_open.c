@@ -1,23 +1,14 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_006AC1A0 */
-typedef struct LocalCreateWidgetMethods {
-    char _p0[0x40];
-    void (*setFont)(void *, s32);
-    char _p44[0x8];
-    void (*setFlags)(void *, s32, s32);
-} LocalCreateWidgetMethods;
-typedef struct LocalCreateWidget {
-    char _p0[0x60];
-    LocalCreateWidgetMethods *methods;
-} LocalCreateWidget;
 typedef struct LocalCreateItemsData {
     char _p0[0x110];
-    LocalCreateWidget *items[5];
-    LocalCreateWidget *mapPreview;
-    LocalCreateWidget *mapDetail;
+    struct MpWidget *items[5];
+    struct MpWidget *mapPreview;
+    struct MpWidget *mapDetail;
 } LocalCreateItemsData;
 extern s32 mp_menu_slot_push(s32);
 extern void mp_menu_frame_reset(s32);
@@ -39,7 +30,7 @@ extern void mp_local_create_update_map(void *);
 void mp_local_create_open(LocalCreateItemsData *screen)
 {
     s32 i;
-    LocalCreateWidget *widget;
+    struct MpWidget *widget;
 
     f32 left_x, right_x, right_width, bar_width;
 
@@ -61,12 +52,12 @@ void mp_local_create_open(LocalCreateItemsData *screen)
     mp_menu_enter(screen);
     for (i = 0; i < 5; i++) {
         widget = screen->items[i];
-        widget->methods->setFont(widget, 1);
+        widget->vtable->set_font_mode(widget, 1);
         widget = screen->items[i];
-        widget->methods->setFlags(widget, 0x40, 1);
+        widget->vtable->set_flags(widget, 0x40, 1);
     }
-    screen->mapPreview->methods->setFlags(screen->mapPreview, 0x8000, 1);
-    screen->mapDetail->methods->setFlags(screen->mapDetail, 0x8000, 1);
+    screen->mapPreview->vtable->set_flags(screen->mapPreview, 0x8000, 1);
+    screen->mapDetail->vtable->set_flags(screen->mapDetail, 0x8000, 1);
     mp_local_create_update_map(screen);
 }
 /* localdecomp:end func_L39_006AC1A0 */

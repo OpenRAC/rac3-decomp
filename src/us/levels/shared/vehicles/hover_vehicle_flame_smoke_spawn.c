@@ -5,6 +5,7 @@
 #include "structs/shared_vehicles_records.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
+#include "structs/particle.h"
 
 
 /* localdecomp:start func_L09_003C5978 */
@@ -16,7 +17,7 @@ extern f32 rand_range_signed_us(f32, f32);
 extern f32 rand_range_us(f32, f32);
 extern f32 angle_add_us(f32, f32);
 extern void dir_from_angles_us(void *, f32, f32, f32);
-extern struct HoverVehicleFlameParticle *particle_spawn_smoke_us(f32, f32, f32, f32, void *, s32, void *, u32, s32);
+extern struct Particle *particle_spawn_smoke_us(f32, f32, f32, f32, void *, s32, void *, u32, s32);
 extern s32 rand_int_us(s32, s32);
 
 /* Spawns a smoke particle with particle_spawn_smoke near a moby joint, scattered by the radius,
@@ -24,8 +25,8 @@ extern s32 rand_int_us(s32, s32);
 void hover_vehicle_flame_puff_us(struct Moby *object, s32 joint, f32 radius) {
     f32 initial[4], point[4], velocity[4];
     f32 heading, speed, tilt, yaw;
-    struct HoverVehicleFlameParticle *particle;
-    struct HoverVehicleFlameParticleData *data;
+    struct Particle *particle;
+    SmokeData *data;
 
     moby_point_position_us(object, joint, initial);
     heading = fast_atan2_us(D_L09_001E2A40.position.x - object->position.x,
@@ -40,15 +41,15 @@ void hover_vehicle_flame_puff_us(struct Moby *object, s32 joint, f32 radius) {
     particle = particle_spawn_smoke_us(0, 1.0f, 1.01f, radius * 210000.0f,
                                  point, -1, velocity, 0x306F6FAF, 0);
     if (particle != 0) {
-        particle->unk_03 = 0x48;
-        particle->unk_0A = rand_int_us(0x28, 0x46);
-        particle->unk_09 = 100;
-        data = (u8 *)particle + 0x20;
-        data->unk_1C = rand_int_us(1, 10);
-        data->unk_04 = 3;
-        data->unk_0A = 0x7F;
-        data->unk_0B = particle->unk_0A;
-        particle->unk_02 = D_L09_00220204[0][0];
+        particle->blend = 0x48;
+        particle->timer = rand_int_us(0x28, 0x46);
+        particle->draw_range = 100;
+        data = &particle->data.smoke;
+        data->drift.w = rand_int_us(1, 10);
+        data->state = 3;
+        data->alpha = 0x7F;
+        data->fade_frames = particle->timer;
+        particle->texture = D_L09_00220204[0][0];
     }
 }
 /* localdecomp:end func_L09_003C5978 */

@@ -115,6 +115,8 @@ s32 func_00283220(u8 *text, s32 *cursor)
         value = ((text[*cursor] & 0x1F) << 6) | (text[*cursor + 1] & 0x3F);
         *cursor += 2;
         break;
+    /* BUG: from three bytes up, the middle bytes are shifted before the mask, so they add nothing and the character is
+       wrong. */
     case 3:
         value = ((text[*cursor] & 0x0F) << 12) | ((text[*cursor + 1] << 6) & 0x3F) | (text[*cursor + 2] & 0x3F);
         *cursor += 3;

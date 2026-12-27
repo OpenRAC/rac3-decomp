@@ -132,7 +132,7 @@ void camera_system_init(void) {
                 camera_object->unk_8E = 0;
                 camera_object->player = player;
                 *used_flags++ = 0;
-                camera_object = (struct CameraSystemCameraObject2 *)((u8 *)camera_object + 0xB0);
+                camera_object = (struct CameraSystemCameraObject2 *)(camera_object->unk_B0);
             }
         }
         camera_volumes_clear(player);
@@ -161,7 +161,7 @@ void camera_system_init(void) {
                     camera_object->unk_86 = id;
                     camera_object->unk_8C = camera_mode_index((s16)id);
                 }
-                camera_object = (struct CameraSystemCameraObject2 *)((u8 *)camera_object + 0xB0);
+                camera_object = (struct CameraSystemCameraObject2 *)(camera_object->unk_B0);
                 i++;
             } while (i < camera_instance_total);
         }

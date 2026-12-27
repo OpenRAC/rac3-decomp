@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_01.h"
 #include "names/us/levels/shared.h"
@@ -35,14 +36,8 @@ extern void fe_func_003C7C38(u8 *);
 #include "structs/gameplay_types.h"
 extern s32 D_L01_001DD7D0;
 extern s32 D_L01_0028F140[];
-typedef struct {
-    u8 pad_0[0x4];
-    s16 health;        
-    u8 pad_6[0xF - 0x6];
-    u8 takes_hits;     
-} SuckCannonReelInDamageRecord;
 extern s32 moby_is_class_500_to_540_us(struct Moby *moby);
-extern SuckCannonReelInDamageRecord *moby_damage_record_us(struct Moby *moby);
+extern struct DamageRecord *moby_damage_record_us(struct Moby *moby);
 
 /* localdecomp:start func_L01_00362908 */
 __asm__(".extern D_L01_001DD7D0, 4");
@@ -79,7 +74,7 @@ void suck_cannon_reel_in_us(struct Moby *self_arg)
     extern void mat3_from_euler_vu0_us(void *, void *);
     extern void fe_func_003C7C38(u8 *);
     extern f32 vec_distance_us(void *, void *);
-    extern SuckCannonReelInDamageRecord *moby_damage_record_us(struct Moby *);
+    extern struct DamageRecord *moby_damage_record_us(struct Moby *);
     extern s32 challenge_kill_bolts(void);
     extern s32 moby_bolt_pct(void *, u16, s16);
     extern s32 challenge_mode_active(void);
@@ -124,12 +119,12 @@ void suck_cannon_reel_in_us(struct Moby *self_arg)
             fe_func_003C7C38(((u8 *)D_L01_0028F140[i]));
             if (((u8 *)D_L01_0028F140[i]) && (vec_distance_us(((u8 *)D_L01_0028F140[i]) + 0x10, (&vars->muzzle)) < 0.1f ||
                 ((struct Hero *)hero_00363690())->state == 0x35 || ((struct Hero *)hero_00363690())->state == 0x36)) {
-                u8 *record;
+                struct DamageRecord *record;
                 ((struct SuckCannonReelInDL01 *)D_L01_0028F140[i])->unk_34 &= 0xFFFD;
-                record = (u8 *)moby_damage_record_us((struct Moby *)(D_L01_0028F140[i]));
+                record = moby_damage_record_us((struct Moby *)(D_L01_0028F140[i]));
                 if (record) {
-                    record[0x2E] = 1;
-                    record[0x30] = 1;
+                    record->unk_2E = 1;
+                    record->unk_30 = 1;
                     if ((u32)challenge_current_index_us.val < 41) {
                         if (challenge_current_index_us.val != 9) item_xp_us.total += challenge_kill_bolts();
                     } else if (challenge_current_index_us.val != 9) {

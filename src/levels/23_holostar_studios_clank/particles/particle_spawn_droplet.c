@@ -17,7 +17,7 @@ struct ParticleSpawnDropletRecord2 *particle_spawn_droplet(void *position, void 
     struct ParticleSpawnDropletRecord2 *particle = particle_alloc(0x32);
     struct ParticleSpawnDropletRecord3 *data;
     if (particle) {
-        data = (u8 *)particle + 0x20;
+        data = particle->unk_20;
         *(vu0_q *)&particle->unk_10 = *(vu0_q *)position;
         particle->unk_09 = 0x41;
         particle->unk_03 = 0x44;

@@ -8,6 +8,7 @@
 #include "structs/weapon.h"
 #include "vu0.h"
 #include "vu0.h"
+#include "structs/particle.h"
 extern f32 rand_range_signed_us(f32, f32);
 #include "vu0.h"
 #include "structs/weapon.h"
@@ -39,13 +40,13 @@ void n90_bullet_impact_us(struct Moby *self, vu0_v4 *position, void *unused, s32
     extern void vec_set_length_us(void *, void *, f32);
     extern f32 rand_range_signed_us(f32, f32);
     extern s32 rand_int_us(s32, s32);
-    extern u8 *particle_spawn_glow_us(void *, void *, s32, s32, f32, s32, s32, f32, s32, s32, s32);
-    extern u8 *particle_spawn_burst(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 a3, s32 spin,
+    extern struct Particle *particle_spawn_glow_us(void *, void *, s32, s32, f32, s32, s32, f32, s32, s32, s32);
+    extern struct Particle *particle_spawn_burst(u8 *position, s32 life, f32 size, f32 start_size, s32 colour, s32 a3, s32 spin,
                                  void *velocity, s32 t2, s32 t3, s16 arg8, s32 arg9);
     vu0_v4 velocity, delta, spawn;
     struct Deployable10a9Vars *vars = self->pvar;
-    u8 *p;
-    u8 *particle;
+    struct Particle *p;
+    struct Particle *particle;
     f32 angle, random, size, speed;
     s32 life;
     if (vars->unk_3C < 2) {
@@ -65,7 +66,7 @@ void n90_bullet_impact_us(struct Moby *self, vu0_v4 *position, void *unused, s32
         } else {
             p = particle_spawn_glow_us(&spawn, &velocity, 0x4F5050FF, 0x102434EE, size, rand_int_us(25, 60), 1, 0.5f, -1, -1, 1);
         }
-        if (p) p[2] = *glow_particle_textures_us[0];
+        if (p) p->texture = *glow_particle_textures_us[0];
     }
     particle_spawn_burst((u8 *)position, 40, 0.1f, 1.05f, 0x64FFFFFF, 2, 4, zero_vector_us_l01, 0, 1, 6, 1);
     particle_spawn_burst((u8 *)position, 30, 0.4f, 2.05f, 0x3C3882F7, 2, 0, zero_vector_us_l01, 0, 0, 6, 1);
@@ -74,11 +75,11 @@ void n90_bullet_impact_us(struct Moby *self, vu0_v4 *position, void *unused, s32
     particle_spawn_burst((u8 *)position, 27, 0.3f, 1.75f, 0x1E0045F7, 1, -2, zero_vector_us_l01, 3, 4, 6, 1);
     if (vars->unk_3C < 2) {
         particle = particle_spawn_burst((u8 *)position, 10, 0.9f, 0.7f, 0x80141414, 2, 2, zero_vector_us_l01, 0, 2, 6, 1);
-        if (particle) particle[3] = 0x44;
+        if (particle) particle->blend = 0x44;
         particle = particle_spawn_burst((u8 *)position, 10, 1.7f, 0.7f, 0x80141414, 2, -1, zero_vector_us_l01, 1, 2, 6, 1);
-        if (particle) particle[3] = 0x44;
+        if (particle) particle->blend = 0x44;
         particle = particle_spawn_burst((u8 *)position, 10, 2.0f, 1.5f, 0x64141414, 2, 1, zero_vector_us_l01, 1, 2, 6, 1);
-        if (particle) particle[3] = 0x44;
+        if (particle) particle->blend = 0x44;
     }
 }
 /* localdecomp:end func_L01_00385220 */

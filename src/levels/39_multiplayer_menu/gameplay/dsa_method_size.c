@@ -2,6 +2,7 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "structs/multiplayer_menu_records.h"
+#include "structs/moby_types.h"
 
 /* declared by functions of L39_004D7740.c, which this file was cut from */
 extern void ERR_put_error(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
@@ -12,7 +13,7 @@ void ERR_put_error(s32, s32, s32, s32, s32);
 void *crypto_get_globals(void);
 /* Return the registered signature size for dsa or -1 if unavailable. */
 s32 dsa_method_size(s32 dsa) {
-    s32 (*fn)(s32) = *(s32 (**)(s32))((u8 *)crypto_get_globals() + 0x28);
+    s32 (*fn)(s32) = ((s32 (*)(s32)) ((LibStateRecord *) crypto_get_globals())->unk_28);
     if (fn == 0) {
         ERR_put_error(0xA, 0x6B, 0xE, 0, 0);
         return -1;
@@ -27,7 +28,7 @@ s32 dsa_method_size(s32 dsa) {
  * or -1 if unavailable.
  */
 s32 dsa_method_sign_setup(s32 dsa, s32 ctx, s32 inverse, s32 r) {
-    s32 (*f)(s32, s32, s32, s32) = *(s32 (**)(s32, s32, s32, s32))((char *)crypto_get_globals() + 0x2C);
+    s32 (*f)(s32, s32, s32, s32) = ((s32 (*)(s32, s32, s32, s32)) ((LibStateRecord *) crypto_get_globals())->unk_2C);
 
     if (f == 0) {
         ERR_put_error(0xA, 0x6A, 0xE, 0, 0);
@@ -43,7 +44,7 @@ s32 dsa_method_sign_setup(s32 dsa, s32 ctx, s32 inverse, s32 r) {
  * status or -1 if unavailable.
  */
 s32 dsa_method_sign(s32 type, s32 digest, s32 length, s32 signature, s32 sig_len, s32 dsa) {
-    s32 (*f)(s32, s32, s32, s32, s32, s32) = *(s32 (**)(s32, s32, s32, s32, s32, s32))((char *)crypto_get_globals() + 0x30);
+    s32 (*f)(s32, s32, s32, s32, s32, s32) = ((s32 (*)(s32, s32, s32, s32, s32, s32)) ((LibStateRecord *) crypto_get_globals())->unk_30);
 
     if (f == 0) {
         ERR_put_error(0xA, 0x69, 0xE, 0, 0);
@@ -59,7 +60,7 @@ s32 dsa_method_sign(s32 type, s32 digest, s32 length, s32 signature, s32 sig_len
  * Return method status or -1 if unavailable.
  */
 s32 dsa_method_verify(s32 type, s32 digest, s32 length, s32 signature, s32 sig_len, s32 dsa) {
-    s32 (*f)(s32, s32, s32, s32, s32, s32) = *(s32 (**)(s32, s32, s32, s32, s32, s32))((char *)crypto_get_globals() + 0x34);
+    s32 (*f)(s32, s32, s32, s32, s32, s32) = ((s32 (*)(s32, s32, s32, s32, s32, s32)) ((LibStateRecord *) crypto_get_globals())->unk_34);
 
     if (f == 0) {
         ERR_put_error(0xA, 0x6C, 0xE, 0, 0);
@@ -72,7 +73,7 @@ s32 dsa_method_verify(s32 type, s32 digest, s32 length, s32 signature, s32 sig_l
 /* localdecomp:start func_L39_004DDA88 */
 /* Run the registered destructor on dsa if available. */
 void dsa_free(void *dsa) {
-    void (*fn)(void *) = *(void (**)(void *))((u8 *)crypto_get_globals() + 0x24);
+    void (*fn)(void *) = ((void (*)(void *)) ((LibStateRecord *) crypto_get_globals())->unk_24);
     if (fn == 0) {
         ERR_put_error(0xA, 0x67, 0xE, 0, 0);
         return;

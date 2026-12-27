@@ -291,7 +291,7 @@ void patch_tie_gifs(void) {
             TieTextureVram *t = &tie_texture_vram_table[entry->tie_texture_vram_index];
             if (t->a != 0) { *(u32 *)entry = (*(u32 *)entry & 0xFFFFC000) | t->a; }
             if (t->b != 0) { entry->unk_20 = (entry->unk_20 & 0xFFFFC000) | t->b; }
-            entry = (struct PatchTieGifsPacket2 *)((u8 *)entry + 0x50);
+            entry = (struct PatchTieGifsPacket2 *)(entry->unk_50);
         }
     }
 }

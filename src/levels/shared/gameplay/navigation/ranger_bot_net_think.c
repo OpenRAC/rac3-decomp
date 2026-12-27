@@ -3,12 +3,14 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_40.h"
 #include "names/levels/shared.h"
+#include "structs/spline.h"
 #include "pvars/shared_gameplay.h"
 #include "structs/moby.h"
 #include "structs/shared_gameplay_records.h"
 #include "vu0.h"
 #include "structs/globals_gameplay.h"
 #include "structs/gameplay_types.h"
+#include "structs/mp_hero.h"
 
 /* declared by functions of L40_003ED980.c, which this file was cut from */
 extern s32 net_time[];
@@ -24,7 +26,7 @@ extern s32 frame_counter;
 extern s32 *map_path_table[];
 extern u8 scramble_table[];
 
-extern struct RangerBotNetPlayer *guber_find_player(u32);
+extern struct MpHero *guber_find_player(u32);
 extern f32 dist2_xy(void *, void *);
 extern f32 vec_distance_xy(void *, void *);
 extern s32 target_find(void *, s32, s32, s32, f32, f32, f32);
@@ -85,7 +87,7 @@ void ranger_bot_net_think(struct Moby *moby) {
             u8 *cursor;
             for (i = 0; i < 8; i++) {
                 RangerBotNetThinkPlayerGuber *player_guber = net_player_slots[i].ent;
-                struct RangerBotNetPlayer *player;
+                struct MpHero *player;
                 u8 *m;
                 f32 distance;
                 if (player_guber == 0) {
@@ -95,11 +97,11 @@ void ranger_bot_net_think(struct Moby *moby) {
                 if (player == 0) {
                     continue;
                 }
-                m = player->unk_2558;
+                m = player->net_data;
                 if (m != 0) {
                     scratch_pos = ((RangerBotNetThinkDataView *)m)->scratch_pos;
                 } else {
-                    scratch_pos = ((struct Moby *)player->ratchet_moby)->position;
+                    scratch_pos = ((struct Moby *)player->body_moby)->position;
                 }
                 distance = dist2_xy(&moby->position, &scratch_pos);
                 if (distance <= best_distance) {
@@ -142,7 +144,7 @@ void ranger_bot_net_think(struct Moby *moby) {
             break;
         }
         case 23: {
-            struct RangerBotNetPlayer *player;
+            struct MpHero *player;
             u8 *m;
             struct MsgRecord *msg;
             u8 *cursor;
@@ -151,8 +153,8 @@ void ranger_bot_net_think(struct Moby *moby) {
             }
             target_uid = -1;
             player = guber_find_player(pvars->unk_304);
-            if (player != 0 && player->unk_2558 != 0) {
-                target_uid = target_find(moby, ((RangerBotNetPlayerUnk2558Unk04 *)((RangerBotNetPlayerUnk2558 *)player->unk_2558)->unk_04)->team, 1, 0,
+            if (player != 0 && player->net_data != 0) {
+                target_uid = target_find(moby, ((RangerBotNetPlayerUnk2558Unk04 *)((RangerBotNetPlayerUnk2558 *)player->net_data)->unk_04)->team, 1, 0,
                                            43.0f, -1.0f, 30.0f);
             }
             if (++pvars->counter2 >= 61) {
@@ -191,7 +193,7 @@ void ranger_bot_net_think(struct Moby *moby) {
                 return;
             }
             {
-                u8 *ride = player->ride;
+                u8 *ride = player->vehicle;
                 if (ride == 0) {
                     return;
                 }
@@ -208,7 +210,7 @@ void ranger_bot_net_think(struct Moby *moby) {
             break;
         }
         case 12: {
-            struct RangerBotNetPlayer *player;
+            struct MpHero *player;
             u8 *m;
             struct MsgRecord *msg;
             u8 *cursor;
@@ -216,8 +218,8 @@ void ranger_bot_net_think(struct Moby *moby) {
                 pvars->counter = 0;
                 target_uid = -1;
                 player = guber_find_player(pvars->unk_304);
-                if (player != 0 && player->unk_2558 != 0) {
-                    target_uid = target_find(moby, ((RangerBotNetPlayerUnk2558Unk04 *)((RangerBotNetPlayerUnk2558 *)player->unk_2558)->unk_04)->team, 1, 0,
+                if (player != 0 && player->net_data != 0) {
+                    target_uid = target_find(moby, ((RangerBotNetPlayerUnk2558Unk04 *)((RangerBotNetPlayerUnk2558 *)player->net_data)->unk_04)->team, 1, 0,
                                                48.0f, -1.0f, 30.0f);
                 }
                 if (++pvars->counter2 >= 61) {
@@ -277,7 +279,7 @@ void ranger_bot_net_think(struct Moby *moby) {
                 return;
             }
             {
-                u8 *ride = player->ride;
+                u8 *ride = player->vehicle;
                 if (ride == 0) {
                     return;
                 }
@@ -294,7 +296,7 @@ void ranger_bot_net_think(struct Moby *moby) {
             break;
         }
         case 27: {
-            struct RangerBotNetPlayer *player;
+            struct MpHero *player;
             struct MsgRecord *msg;
             u8 *cursor;
             s32 decoded;
@@ -309,14 +311,14 @@ void ranger_bot_net_think(struct Moby *moby) {
             if (player == 0) {
                 return;
             }
-            if (player->ride != 0) {
+            if (player->vehicle != 0) {
                 return;
             }
             {
                 u8 *b;
                 /* The game keeps this player byte scrambled; this is the inline decode through
                    the table `scramble_table`. */
-                u8 *scrambled = &player->unk_00[6628];
+                u8 *scrambled = &player->state;
                 long t;
                 decoded = 0;
                 t = *scrambled;
@@ -339,7 +341,7 @@ void ranger_bot_net_think(struct Moby *moby) {
             }
             {
                 u8 *b;
-                u8 *scrambled = &player->unk_00[9334];
+                u8 *scrambled = &player->health[0];
                 long t;
                 t = *scrambled;
                 zero = 0.0f;
@@ -370,7 +372,7 @@ void ranger_bot_net_think(struct Moby *moby) {
             cursor = (u8 *)msg + net_msg_header(1, (void *)uid, net_time[0] + 0x1F4, (void *)5, msg);
             offset_x = rand_int_mp(3, 7);
             offset_y = rand_int_mp(3, 7);
-            ratchet_moby = player->ratchet_moby;
+            ratchet_moby = player->body_moby;
             {
                 f32 px = offset_x + ratchet_moby->position.x;
                 f32 py = (f32)offset_y + ratchet_moby->position.y;
@@ -479,7 +481,7 @@ void ranger_bot_net_think(struct Moby *moby) {
                     return;
                 }
                 for (j = 0; j < path[0]; j++) {
-                    f32 distance = vec_distance_xy(&scratch_pos, (u8 *)path + j * 16 + 16);
+                    f32 distance = vec_distance_xy(&scratch_pos, &((SplinePath *) path)->points[j]);
                     if (distance < best_distance) {
                         best_distance = distance;
                         best_index = j;

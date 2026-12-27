@@ -33,7 +33,7 @@ extern struct TeamCodeTable *team_code_table[];
  */
 struct Moby *squad_bot_net_create(s32 uid, s32 a1, struct MsgRecord3 *msg) {
     s32 *hdr = (s32 *)msg->unk_08;
-    struct SquadBotNetBody *body = ((u8 *)msg + 0x28);
+    struct SquadBotNetBody *body = (msg->unk_28);
     f32 *start = (f32 *)&msg->unk_18;
     struct Moby *moby;
     struct SquadBotVars *pvar;

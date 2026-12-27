@@ -93,7 +93,7 @@ extern void moby_ground_probe(void *);
 void hover_vehicle_update(HoverVehicleMoby *vehicle) {
     HoverVehiclePvars *pvars;
     HoverVehicleMotion *motion;
-    HoverVehicleMoby *gunner;
+    struct Moby *gunner;
     f32 health_scale;
     s32 i;
     s32 j;
@@ -127,7 +127,7 @@ void hover_vehicle_update(HoverVehicleMoby *vehicle) {
     case 0:
         for (i = 0; i < 7; i++) {
             if (pvars->unk_7B4[i] != -1) {
-                HoverVehicleMoby *q = &moby_array[pvars->unk_7B4[i]];
+                struct Moby *q = &moby_array[pvars->unk_7B4[i]];
                 q->collision = 0;
                 q->mode_flags |= 0x41;
             }
@@ -162,7 +162,7 @@ void hover_vehicle_update(HoverVehicleMoby *vehicle) {
             gunner = &moby_array[pvars->unk_758];
             moby_set_state((u8 *)gunner, 1, -1);
             gunner->mode_flags |= 0x100;
-            gunner->scale = gunner->pclass->unk_24 * 0.78f;
+            gunner->scale = gunner->pclass->scale * 0.78f;
         }
         if (vehicle->pos[2] < 600.0f) {
             fill_words(hover_vehicle_motion_low, 0, 0x140);
@@ -252,9 +252,9 @@ void hover_vehicle_update(HoverVehicleMoby *vehicle) {
             }
             moby_set_state((u8 *)vehicle, 1, -1);
             if (pvars->unk_758 != -1) {
-                HoverVehicleMoby *q = &moby_array[pvars->unk_758];
+                struct Moby *q = &moby_array[pvars->unk_758];
                 q->mode_flags &= ~0x41;
-                q->mode_flags |= q->pclass->unk_44 & 0x1000;
+                q->mode_flags |= q->pclass->mode_flags & 0x1000;
                 q->collision = q->pclass->collision;
             }
         }

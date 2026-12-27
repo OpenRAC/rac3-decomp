@@ -2,6 +2,7 @@
 #include "names/us/levels/level_39.h"
 #include "names/us/levels/shared.h"
 #include "structs/ui_types.h"
+#include "structs/globals_ui.h"
 
 extern s32 mp_player_settings_us[];
 
@@ -48,11 +49,11 @@ void mp_hud_gui_init_us(void) {
     base = gui_memory_map_construct_mp(placement_new(0x24EE0, D_L39_0025F780_005A7520->memory), 0x40000);
     mp_hud_gui_us = base;
     if (current_level_mp_us == 0x1F5) {
-        *(void (**)(void))(base + 0x24D9C) = func_L01_003EFFC8_005A7520;
-        *(void (**)(void))(base + 0x24DA0) = func_L01_003EFFD0_005A7520;
+        ((struct MpHudGui *) base)->unk_24D9C = (s32) func_L01_003EFFC8_005A7520;
+        ((struct MpHudGui *) base)->unk_24DA0 = (s32) func_L01_003EFFD0_005A7520;
     } else {
-        *(void (**)(void))(base + 0x24D9C) = func_L01_00433568_005A7520;
-        *(void (**)(void))(base + 0x24DA0) = func_L01_00433538_005A7520;
+        ((struct MpHudGui *) base)->unk_24D9C = (s32) func_L01_00433568_005A7520;
+        ((struct MpHudGui *) base)->unk_24DA0 = (s32) func_L01_00433538_005A7520;
     }
 }
 /* localdecomp:end func_L39_005A7520 */

@@ -27,7 +27,7 @@ __asm__(".extern D_L07_001DE900, 4");
    a threshold; when hit points run out it throws debris, drops bolts, hides, keeps bursting for
    a while and is then removed. */
 void breakable_l07_update(struct Moby *moby) {
-    extern u8 *damage_queue_get(void *, s32, s32);
+    extern struct MobyHit *damage_queue_get(void *, s32, s32);
     extern void moby_explosions_l07_spawn(void *, s32, s32, f32, f32, f32, f32, s32);
     extern void moby_play_sound(s32, s32, void *);
     extern void vec_scale(void *, void *, f32);
@@ -40,14 +40,14 @@ void breakable_l07_update(struct Moby *moby) {
     extern s32 timer_tick(void *);
     extern void moby_remove(void *);
     struct BreakableVars *pvars = moby->pvar;
-    struct Moby *damage_entry;
+    struct MobyHit *damage_entry;
     f32 size_ratio, zero, size;
     s32 life;
     switch (moby->state) {
     case 0:
         damage_entry = damage_queue_get(moby, -1, 1);
         if (damage_entry == 0) break;
-        pvars->unk_08 += damage_entry->scale;
+        pvars->unk_08 += damage_entry->damage;
         if (pvars->unk_08 > pvars->unk_0C) {
             f32 radius = 4.0f;
             f32 speed = 1.5f;
@@ -169,7 +169,7 @@ void enemy_hatch_update(s32 moby) {
 /* localdecomp:end func_L07_003D8E28 */
 
 /* localdecomp:start func_L07_003D90A8 */
-extern struct EnemyHatchDoor *moby_spawn(s32, s32);
+extern struct Moby *moby_spawn(s32, s32);
 extern void moby_update_bounds(void *);
 extern void enemy_hatch_reset(s32);
 extern void enemy_hatch_trigger(s32);
@@ -179,9 +179,9 @@ extern void enemy_hatch_trigger(s32);
 void enemy_hatch_init(s32 moby_address) {
     struct Moby *moby = (struct Moby *)moby_address;
     struct EnemyHatch2Vars *pvars;
-    struct EnemyHatchDoor *door;
+    struct Moby *door;
     u8 **doors;
-    struct EnemyHatchLinkedMoby *linked_moby;
+    struct Moby *linked_moby;
     s32 i;
     if (moby->state == 0) {
         pvars = moby->pvar;
@@ -190,21 +190,21 @@ void enemy_hatch_init(s32 moby_address) {
         linked_moby->rotation = moby->rotation;
         linked_moby->update_dist = moby->update_dist;
         linked_moby->draw_dist = moby->draw_dist;
-        doors = (u8 **)((u8 *)pvars + 0x34);
+        doors = (u8 **)(pvars->unk_34);
         i = 0;
         do {
             door = moby_spawn(0x1CA1, 0x80);
             if (door != 0) {
-                door->unk_31 = 1;
+                door->in_view = 1;
                 door->draw_dist = moby->draw_dist;
                 door->update_dist = moby->update_dist;
                 door->light = moby->light;
                 if (i != 0) {
-                    door->unk_34 |= 0x8000;
+                    door->mode_flags |= 0x8000;
                 }
                 door->position = moby->position;
                 door->position.y -= 7.07f;
-                door->unk_F8 = (f32)i * 3.1415927f;
+                door->rotation.z = (f32)i * 3.1415927f;
                 moby_update_bounds(door);
             }
             doors[i] = door;

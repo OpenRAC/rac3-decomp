@@ -115,7 +115,8 @@ R_6748 *find_hidden_two_eyed_tyhrranoid(s32 group) {
 
 /* localdecomp:start func_L01_00356818 */
 typedef struct TwoEyedTyhrranoidVars {
-    /* 0x000 */ char unk_00[0xF8];
+    /* 0x00 */ u8 unk_00[0xC0];
+    /* 0xC0 */ u8 unk_C0[0x38];
     /* 0x0F8 */ s32 unk_F8;
     /* 0x0FC */ s32 unk_FC;
     /* 0x100 */ s32 unk_100;
@@ -181,7 +182,7 @@ void tyhrranoid_two_eyed_launch(struct Moby *moby, vu0_v4 *position, f32 yaw, s3
     pvars->unk_100 = 0;
     pvars->unk_F8 = 0;
     pvars->unk_FC = 0;
-    qzero((char *)pvars + 0xC0);
+    qzero(pvars->unk_C0);
     moby_set_state(moby, 0x19, 4);
     func_00444CB8(moby, D_001DD5B0_sda, (s32)tyhrranoid_two_eyed_jump_takeoff_frame);
 }
@@ -224,7 +225,7 @@ void tyhrranoid_two_eyed_drop_in(struct Moby *moby, vu0_v4 *position, f32 yaw) {
     pvars->unk_FC = 0;
     pvars->unk_148 = -1;
     pvars->unk_118 = D_001DD5CC_sda;
-    qzero((char *)pvars + 0xC0);
+    qzero(pvars->unk_C0);
     moby_set_state(moby, 0x19, 4);
     func_00444CB8(moby, D_001DD5B0_sda, (s32)tyhrranoid_two_eyed_jump_takeoff_frame);
 }

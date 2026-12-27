@@ -5,6 +5,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
+#include "structs/enemy.h"
 
 /*
  * NTSC-U version of `small_missile_flight` in src/levels/shared/render/shield_shell_draw.c: age
@@ -83,7 +84,7 @@ extern s32 explosion_spawn_us(void *, s32, s32, s32, s32, s32, s32, s32, f32, f3
 extern void small_blast_spawn_us(void *, void *, s32, f32, f32);
 extern void moby_gravity_up(void *, void *, s32);
 extern void moby_level_up(void *, void *);
-extern u8 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern void missile_spring_turn(void *, void *, void *, void *, void *, s32, f32, f32, f32, f32);
 extern f32 vec_distance_squared(void *, void *);
 extern s32 hero_ground_carry_check(void);
@@ -303,7 +304,7 @@ void small_missile_flight_us(struct Moby *self) {
     }
     v->speed = v->speed + v->accel;
     if (v->target != 0) {
-        u8 *r = moby_damage_record_us(v->target);
+        struct DamageRecord *r = moby_damage_record_us(v->target);
         moby_gravity_up(v->target, &info.v.a, 1);
         /* FAKEMATCH: extra temporary; the snapshot of `level_custom_gravity_us` only changes gcse's table size */
         flag = level_custom_gravity_us;

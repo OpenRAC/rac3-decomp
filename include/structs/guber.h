@@ -36,6 +36,8 @@ struct GuberVtable {
     /* 0x010 */ void *(*get_moby)(struct Guber *g); /* the guber's moby (node_turret_event) */
     /* 0x014 */ u8 unk_14[0x8];
     /* 0x01C */ s32 (*same_team)(struct Guber *g, s32 team); /* 1 when the guber is of the team code (ranger_take_damage) */
+    /* 0x020 */ u8 unk_20[0x14];
+    /* 0x034 */ void (*set_state)(struct Guber *g, s32 state, s32 a, s32 b, s32 c); /* players: enter a hero state (hero_update_timers_mp) */
 };
 
 /* A guber of a pooled type (guber_alloc; entry size per type): the 0x18-byte header every

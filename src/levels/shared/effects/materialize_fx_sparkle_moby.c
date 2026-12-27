@@ -8,6 +8,7 @@
 #include "structs/shared_effects_records.h"
 #include "vu0.h"
 #include "structs/effects_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L01_003E25B8 */
 extern vu0_v4 camera_transform;
@@ -31,7 +32,7 @@ s32 materialize_fx_sparkle_moby(struct Moby *moby, struct MaterializeFxRecord *v
     extern f32 rand_range_signed(f32, f32);
     extern f32 rand_range(f32, f32);
     extern s32 rand_int(s32, s32);
-    extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
     extern f32 dist2_xy(void *, void *);
     extern void vec3_lerp(void *, void *, void *, f32);
     vu0_v4 first, second, position, offset, delta, center;
@@ -39,7 +40,7 @@ s32 materialize_fx_sparkle_moby(struct Moby *moby, struct MaterializeFxRecord *v
     MaterializeFxSparkleMobyParticleTextures *particle_textures;
     f32 max_radius_sq, max_height, radius, camera_pull, particle_size, extent, shape_radius;
     s32 count, left, use_color1, spin, unused_life;
-    u8 *particle;
+    struct Particle *particle;
     count = moby_shadow_shapes_build_to(moby, 0);
     if (count) {
     /* The collision query writes its bound records into the EE scratchpad. */
@@ -74,14 +75,14 @@ s32 materialize_fx_sparkle_moby(struct Moby *moby, struct MaterializeFxRecord *v
                 particle = particle_spawn_sprite(&position, velocity, (rand_int(10, 15) * 5 + 2) / 6, color1, spin, 0x30, 0x30, particle_size * 6.0f * 210000.0f,
                     2100.0f, -0.0012000000569969416f, 0);
                 if (particle) {
-                    particle[3] = 0x41;
-                    particle[2] = *particle_textures->unk_D4;
+                    particle->blend = 0x41;
+                    particle->texture = *particle_textures->unk_D4;
                 }
             } else {
                 spin *= -2;
                 particle = particle_spawn_sprite(&position, velocity, (rand_int(10, 15) * 5 + 2) / 6, color2, spin, 0x30, 0x30, particle_size * 5.0f * 210000.0f,
                     4200.0f, 0.0012000000569969416f, 0);
-                if (particle) particle[2] = *particle_textures->unk_D4;
+                if (particle) particle->texture = *particle_textures->unk_D4;
             }
             extent = dist2_xy(shape, &center);
             shape_radius = shape->radius;
@@ -106,14 +107,14 @@ s32 materialize_fx_sparkle_moby(struct Moby *moby, struct MaterializeFxRecord *v
                 particle = particle_spawn_sprite(&position, velocity, (rand_int(10, 15) * 5 + 2) / 6, color1, spin, 0x30, 0x30, particle_size * 6.0f * 210000.0f,
                     2100.0f, -0.0012000000569969416f, 0);
                 if (particle) {
-                    particle[3] = 0x41;
-                    particle[2] = *particle_textures->unk_D4;
+                    particle->blend = 0x41;
+                    particle->texture = *particle_textures->unk_D4;
                 }
             } else {
                 spin *= -2;
                 particle = particle_spawn_sprite(&position, velocity, (rand_int(10, 15) * 5 + 2) / 6, color2, spin, 0x30, 0x30, particle_size * 5.0f * 210000.0f,
                     4200.0f, 0.0012000000569969416f, 0);
-                if (particle) particle[2] = *particle_textures->unk_D4;
+                if (particle) particle->texture = *particle_textures->unk_D4;
             }
             extent = dist2_xy(shape, &center);
             shape_radius = shape->radius;

@@ -187,7 +187,7 @@ extern s32 coll_sphere_push(void *a0, s32 a1, struct Moby *a2, f32 f12);
 s32 unit_position_is_clear(struct Moby *unit, vu0_q *pos) {
     vu0_q tmp = *pos;
     struct SquadVars *pvar = unit->pvar;
-    ((f32 *)&tmp)[2] += pvar->unk_74 + pvar->unk_70;
+    ((vu0_v4 *) &tmp)->z += pvar->unk_74 + pvar->unk_70;
     return coll_sphere_push(&tmp, 16, unit, pvar->unk_70) == 0;
 }
 /* localdecomp:end func_L40_003F1908 */

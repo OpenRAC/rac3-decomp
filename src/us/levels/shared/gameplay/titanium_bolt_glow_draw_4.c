@@ -2,37 +2,9 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_02.h"
 #include "names/us/levels/shared.h"
+#include "structs/moby.h"
 
-typedef struct {
-    u8 pad0[0x18];
-    f32 unk_18;
-    u8 pad1[0x60 - 0x1C];
-    f32 unk_60;
-    f32 unk_64;
-    f32 unk_68;
-} TitaniumBoltSpinVars;
-typedef struct {
-    u8 pad0[0x24];
-    f32 unk_24;
-} TitaniumBoltClass;
-typedef struct {
-    u8 pad0[0x18];
-    f32 unk_18;
-    u8 pad1[0x20 - 0x1C];
-    u8 state;
-    u8 pad2[0x24 - 0x21];
-    TitaniumBoltClass *cls;
-    u8 pad3[0x2C - 0x28];
-    f32 scale;
-    u8 pad4[0x68 - 0x30];
-    TitaniumBoltSpinVars *st;
-    u8 pad5[0xF0 - 0x6C];
-    f32 unk_F0;
-    f32 unk_F4;
-    f32 unk_F8;
-    f32 unk_FC;
-} TitaniumBoltMoby;
-extern void titanium_bolt_spawn_sparkles_us(TitaniumBoltMoby *a0);
+extern void titanium_bolt_spawn_sparkles_us(struct Moby *a0);
 extern int rand_below_us(int);
 #include "vu0.h"
 
@@ -64,7 +36,7 @@ __asm__(".extern D_L02_001DC984, 4");
 
 /* Spawns four sparkle particles at the bolt: one with a random velocity and three more that each
    add some jitter to it. Outside state 1 nothing spawns below the height in D_001A4CC8. */
-void titanium_bolt_spawn_sparkles_us(TitaniumBoltMoby *a0)
+void titanium_bolt_spawn_sparkles_us(struct Moby *a0)
 {
     vu0_v4 m, v1, v2;
     int i;

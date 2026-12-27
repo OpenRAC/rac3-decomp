@@ -4,23 +4,17 @@
 #include "names/levels/shared.h"
 #include "names/variants/levels/39_multiplayer_menu/ui/mp_keyboard_set_title.h"
 #include "structs/multiplayer_menu_records.h"
+#include "structs/mp_widgets.h"
 
 /* declared by functions of L39_006AB098.c, which this file was cut from */
 extern void mp_memset(void *, s32, s32);
 
 /* localdecomp:start func_L39_006AB6D0 */
-typedef struct KeyboardWidget KeyboardWidget;
-typedef struct KeyboardWidgetMethods {
-    char _p0[0x24];
-    void (*setText)(KeyboardWidget *arg0);
-} KeyboardWidgetMethods;
-struct KeyboardWidget {
-    char _p0[0x60];
-    KeyboardWidgetMethods *methods;
-};
+
+
 typedef struct KeyboardHeadingData {
     char _p0[0x110];
-    KeyboardWidget *heading;
+    struct MpWidget *heading;
 } KeyboardHeadingData;
 
 typedef struct {
@@ -36,9 +30,9 @@ typedef struct {
  * Call the heading's text setter. The caller passes the title as a second argument absent from
  * this definition.
  */
-void mp_keyboard_set_title(KeyboardHeadingData *screen) {
-    KeyboardWidget *heading = screen->heading;
-    heading->methods->setText(heading);
+void mp_keyboard_set_title(KeyboardHeadingData *screen, void *text) {
+    struct MpWidget *heading = screen->heading;
+    heading->vtable->set_name(heading, text);
 }
 /* localdecomp:end func_L39_006AB6D0 */
 
@@ -170,22 +164,12 @@ void mp_keyboard_delete(KeyboardScreen5 *screen) {
 /* localdecomp:end func_L39_006AB8A8 */
 
 /* localdecomp:start func_L39_006AB8F8 */
-typedef struct {
-    u8 pad0[0x48];
-    void (*setAlignment)(void *, s32, s32);
-    u8 pad4C[0x58 - 0x4C];
-    s32 (*measureText)(void *, void *);
-    u8 pad5C[0xB8 - 0x5C];
-    void (*setEditText)(void *, u8 *);
-} KeyboardWidgetMethods6;
-typedef struct {
-    u8 pad0[0x60];
-    KeyboardWidgetMethods6 *methods;
-} KeyboardWidget7;
+
+
 typedef struct {
     u8 pad0[0x110];
-    KeyboardWidget7 *firstItem;
-    KeyboardWidget7 *item1;
+    struct MpWidget *firstItem;
+    struct MpWidget *item1;
     u8 pad118[0x2C8 - 0x118];
     u8 name[0xC8];
     s32 length;
@@ -226,16 +210,16 @@ void mp_keyboard_refresh_text(void *page) {
             gui_element_set_flags(screen->borderId, 1, 0);
         }
     }
-    screen->item1->methods->setEditText(screen->item1, screen->name);
-    screen->firstItem->methods->setAlignment(screen->firstItem, 3, 3);
-    if (screen->length > 0 && screen->item1->methods->measureText(screen->item1, &rect) != 0) {
+    screen->item1->vtable->set_text(screen->item1, screen->name);
+    screen->firstItem->vtable->set_anchor(screen->firstItem, 3, 3);
+    if (screen->length > 0 && screen->item1->vtable->get_value_rect(screen->item1, &rect) != 0) {
         while (rect.w > D_001DD300_sda && mp_strlen(visibleText) != 0) {
             if (*visibleText == 0x80) {
                 visibleText++;
             }
             visibleText++;
-            screen->item1->methods->setEditText(screen->item1, visibleText);
-            screen->item1->methods->measureText(screen->item1, &rect);
+            screen->item1->vtable->set_text(screen->item1, visibleText);
+            screen->item1->vtable->get_value_rect(screen->item1, &rect);
         }
     }
     mp_keyboard_update_caret(screen);

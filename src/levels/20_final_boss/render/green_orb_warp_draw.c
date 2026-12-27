@@ -11,6 +11,8 @@
 #include "structs/shared_gameplay_records.h"
 #include "vu0.h"
 #include "structs/render_types.h"
+#include "structs/enemy.h"
+#include "structs/particle.h"
 
 
 typedef struct GreenOrbGlowVarsUs {
@@ -152,7 +154,7 @@ extern void vec3_cross(void *, void *, void *);
 extern f32 rand_angle(void);
 extern s32 timer_tick_short(void *);
 extern void rand_direction(void *, f32, f32);
-extern u8 *particle_spawn_ray(void *, void *, s32, f32);
+extern struct Particle *particle_spawn_ray(void *, void *, s32, f32);
 extern void draw_callback_add(void *, void *);
 extern void green_orb_lightning_build(struct Moby *);
 extern void green_orb_lightning_update(struct Moby *m);
@@ -181,7 +183,7 @@ void green_orb_update(struct Moby *moby) {
     s32 i;
     s32 j;
     s32 k;
-    struct FinalBossOrbRecord2 *particle;
+    struct Particle *particle;
     u8 state;
 
     pvars->roll_a = angle_add(pvars->roll_a, 0.03490659f);
@@ -236,9 +238,9 @@ void green_orb_update(struct Moby *moby) {
         __asm__("lqc2 %0, %1" : "=j"(qp) : "m"(moby->position));
         sub_003E9E38(&dir, qp, &point);
         vec_set_length(&dir, &dir, 0.015000001f);
-        particle = (struct FinalBossOrbRecord2 *)particle_spawn_ray(&point, &dir, 0xC, 3.0f);
+        particle = particle_spawn_ray(&point, &dir, 0xC, 3.0f);
         if (particle != 0) {
-            particle->unk_04 = 0xFF20FF20;
+            particle->color = 0xFF20FF20;
         }
     }
     for (k = 0; k < 1; k++) {
@@ -249,9 +251,9 @@ void green_orb_update(struct Moby *moby) {
         __asm__("lqc2 %0, %1" : "=j"(qp) : "m"(moby->position));
         sub_003E9E38(&dir, qp, &point);
         vec_set_length(&dir, &dir, 0.015000001f);
-        particle = (struct FinalBossOrbRecord2 *)particle_spawn_ray(&point, &dir, 0xC, 1.5f);
+        particle = particle_spawn_ray(&point, &dir, 0xC, 1.5f);
         if (particle != 0) {
-            particle->unk_04 = 0x7FFFFFFF;
+            particle->color = 0x7FFFFFFF;
         }
     }
     draw_callback_add(green_orb_warp_draw, moby);
@@ -274,7 +276,7 @@ __asm__(".extern D_L20_001D66B0, 16");
 extern void shockwave_ring_draw(void *);
 extern void moby_sounds_stop(void *, s32);
 extern void moby_remove(void *);
-extern u8 *moby_damage_record(s32);
+extern struct DamageRecord *moby_damage_record(s32);
 extern void damage_info_fill(void *, void *, s32, f32, void *);
 extern s32 coll_line(void *, void *, s32, void *, void *);
 
@@ -286,7 +288,7 @@ void shockwave_ring_update(struct Moby *moby) {
     vu0_v4 prev_point;
     vu0_v4 point;
     struct ShockwaveRingVars *pvars;
-    u8 *owner_record;
+    struct DamageRecord *owner_record;
     f32 angle;
     f32 step;
     f32 damage;
@@ -315,7 +317,7 @@ void shockwave_ring_update(struct Moby *moby) {
         if (moby->parent != 0) {
             owner_record = moby_damage_record((s32)moby->parent);
             if (owner_record != 0) {
-                damage = (f32)owner_record[0x16];
+                damage = (f32)owner_record->unk_16;
             }
         }
         damage_info_fill(damage_info, moby, 0x08000001, damage, &final_boss_zero_vector);
@@ -487,12 +489,12 @@ extern void ball_damage_pushed(void *, void *, f32, s32, f32, f32, s32, s32, s32
 
 /* Spawns a shockwave ring (class 0x1D26) at `pos` for `parent`, with radius 2, and hits what is
    within 2 units at once. Returns the moby, or 0 if none was free. */
-ShockwaveRingMobyUs *shockwave_ring_spawn(ShockwaveRingMobyUs *parent, f32 *dir, vu0_q *pos) {
-    ShockwaveRingMobyUs *moby = (ShockwaveRingMobyUs *)moby_spawn(0x1D26, 0x40);
+ShockwaveRingMobyUs *shockwave_ring_spawn(struct Moby *parent, f32 *dir, vu0_q *pos) {
+    struct Moby *moby = moby_spawn(0x1D26, 0x40);
 
     if (moby != 0) {
         ShockwaveRingVarsUs *pvars;
-        u8 *owner_record;
+        struct DamageRecord *owner_record;
         f32 damage;
 
         moby->update_dist = parent->update_dist;
@@ -504,20 +506,20 @@ ShockwaveRingMobyUs *shockwave_ring_spawn(ShockwaveRingMobyUs *parent, f32 *dir,
         moby->light = parent->light;
         damage = 2.0f;
         moby->scale = moby->scale * 0.5f;
-        moby->pos = *pos;
+        *(vu0_q *)&moby->position = *pos;
         pvars->dir = *(vu0_q *)dir;
-        moby->rotz = fast_atan2(dir[0], dir[1]);
-        pvars->pos = moby->pos;
+        moby->rotation.z = fast_atan2(dir[0], dir[1]);
+        pvars->pos = *(vu0_q *)&moby->position;
         moby->state = 3;
         pvars->unk_18 = 0x11;
         if (moby->parent != 0) {
             owner_record = moby_damage_record((s32)moby->parent);
             if (owner_record != 0) {
-                damage = owner_record[0x16];
+                damage = owner_record->unk_16;
             }
         }
         class_sound_play(0x12, 0, moby, 0x1AFD);
-        ball_damage_pushed(moby, &moby->pos, 2.0f, 1, damage, 1.0f, 0, 1, 0);
+        ball_damage_pushed(moby, &moby->position, 2.0f, 1, damage, 1.0f, 0, 1, 0);
         pvars->unk_1C = 2.0f;
     }
     return moby;
@@ -924,7 +926,7 @@ typedef struct {
 } Loc38;
 
 extern s32 frame_counter;
-extern void particle_spawn_jet(void *a0, void *a1, void *a2, void *a3, s32 a4);
+extern struct Particle *particle_spawn_jet(void *a0, void *a1, void *a2, void *a3, s32 a4);
 
 /* Every fourth frame, spawns an exhaust jet for the drop missile, thrown back against its
    velocity with a little random spread. */

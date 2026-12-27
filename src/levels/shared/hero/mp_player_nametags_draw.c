@@ -255,8 +255,8 @@ void mp_player_nametags_draw(struct Moby *moby) {
                                 visible = 0;
                                 if (hit != 0) {
                                     struct MpHero *t = ((struct HeroCountWeaponKillMpPlayerObjects *)mp_player_objects[i])->unk_2528;
-                                    if (t != 0 && t->unk_2D0 != 0) {
-                                        visible = hit == t->unk_2D0;
+                                    if (t != 0 && t->ground_frames != 0) {
+                                        visible = hit == t->ground_frames;
                                     }
                                 }
                             }

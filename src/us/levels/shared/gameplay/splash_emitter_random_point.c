@@ -34,7 +34,7 @@ void splash_emitter_init_us(struct Moby *a, SplashEmitterVars *b) {
     s32 i;
     Cuboid *p;
 
-    mat3_from_euler_vu0_us((u8 *)o + 0xC0, (u8 *)o + 0xF0);
+    mat3_from_euler_vu0_us(&o->unk_C0, &o->unk_F0);
     if (b->cnt20 > 32) {
         b->cnt20 = 32;
     }

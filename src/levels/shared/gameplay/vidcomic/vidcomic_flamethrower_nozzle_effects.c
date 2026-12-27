@@ -3,6 +3,7 @@
 #include "names/levels/level_30.h"
 #include "names/levels/shared.h"
 #include "structs/moby.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L30_00351D10 */
 #include "vu0.h"
@@ -12,7 +13,7 @@ extern void vec_jitter(void *, f32);
 extern s32 rand_int(s32, s32);
 extern void particle_spawn_ash_flake(void *, void *, s32);
 extern s32 rand_below(s32);
-extern u8 *particle_spawn_packed_frames(void *, void *, void *, s32, s32, u8, u8, u8, f32, s32, s32);
+extern struct Particle *particle_spawn_packed_frames(void *, void *, void *, s32, s32, u8, u8, u8, f32, s32, s32);
 extern vu0_v4 D_L30_001E2110[];
 extern f32 vidcomic_flame_trail_puff_rise_speed;
 extern f32 vidcomic_flame_trail_puff_y_offset;
@@ -49,7 +50,7 @@ void vidcomic_flamethrower_nozzle_effects(struct Moby *moby, void *position, voi
     vu0_v4 e;
     vu0_v4 d;
     f32 s;
-    u8 *p;
+    struct Particle *p;
     s32 blend;
     u8 alpha;
 
@@ -86,7 +87,7 @@ void vidcomic_flamethrower_nozzle_effects(struct Moby *moby, void *position, voi
                           (s32)(rand_range(0.7f, 1.3f) * 128.0f), (s32)s,
                           D_L30_001DDA04 * 0.0200000014f, D_L30_001DDA14, 1);
         if (p != 0) {
-            p[3] = rand_below(2) ? 0x44 : 0x48;
+            p->blend = rand_below(2) ? 0x44 : 0x48;
         }
     }
 }

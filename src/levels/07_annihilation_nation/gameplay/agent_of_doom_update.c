@@ -6,6 +6,7 @@
 #include "structs/moby.h"
 #include "vu0.h"
 #include "structs/gameplay_types.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L07_0035B3B8 */
 extern AgentOfDoomUpdateView hero_moby;
@@ -25,7 +26,7 @@ extern f32 fast_atan2(f32, f32);
 extern f32 angle_approach(void *, f32, void *, f32, f32, f32, s32);
 extern void moby_anim_blend(void *, s32, s32, s32);
 extern void moby_set_state(void *, s32, s32);
-extern f32 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern s32 coll_sphere_push(void *, s32, u8 *, f32);
 extern f32 moby_anim_frame_number(void *);
 extern f32 fast_cos(f32);
@@ -116,7 +117,7 @@ void agent_of_doom_update(AgentOfDoomMoby *moby) {
     }
     case 7: {
         f32 d;
-        f32 *s;
+        struct DamageRecord *s;
         vu0_q *pp;
         pp = &moby->pos;
         point.pos = moby->pos;
@@ -129,7 +130,7 @@ void agent_of_doom_update(AgentOfDoomMoby *moby) {
         if (vars->moby) {
             s = moby_damage_record(vars->moby);
             d = vec_distance_xy(pp, &vars->moby->pos);
-            if (d < 1.5f && vars->moby && vars->moby->state != 0xFE && vars->moby->state != 0xFD && s && *s > 0.0f) {
+            if (d < 1.5f && vars->moby && vars->moby->state != 0xFE && vars->moby->state != 0xFD && s && s->health > 0.0f) {
                 agent_of_doom_explode(moby);
                 break;
             }
@@ -187,7 +188,7 @@ void agent_of_doom_update(AgentOfDoomMoby *moby) {
     }
     case 8: {
         f32 d;
-        f32 *s;
+        struct DamageRecord *s;
         vu0_q *pp;
         pp = &moby->pos;
         point.pos = moby->pos;
@@ -200,7 +201,7 @@ void agent_of_doom_update(AgentOfDoomMoby *moby) {
         if (vars->moby) {
             s = moby_damage_record(vars->moby);
             d = vec_distance_xy(pp, &vars->moby->pos);
-            if (d < 1.5f && vars->moby && vars->moby->state != 0xFE && vars->moby->state != 0xFD && s && *s > 0.0f) {
+            if (d < 1.5f && vars->moby && vars->moby->state != 0xFE && vars->moby->state != 0xFD && s && s->health > 0.0f) {
                 agent_of_doom_explode(moby);
                 break;
             }
@@ -344,7 +345,7 @@ void agent_of_doom_update(AgentOfDoomMoby *moby) {
         f32 *yp;
         AgentOfDoomVector *vp;
         vu0_q *pp;
-        f32 *s;
+        struct DamageRecord *s;
         if (moby_state_entered(moby)) {
             AgentOfDoomMoby *p;
             walker_set_params(moby, 0.0052000005f, 0.050000004f, 0.0050265486f, 0.25132743f);
@@ -404,7 +405,7 @@ void agent_of_doom_update(AgentOfDoomMoby *moby) {
         }
         if (vars->moby) {
             s = moby_damage_record(vars->moby);
-            if (vars->moby == 0 || vars->moby->state == 0xFE || vars->moby->state == 0xFD || (s && *s <= 0.0f)) {
+            if (vars->moby == 0 || vars->moby->state == 0xFE || vars->moby->state == 0xFD || (s && s->health <= 0.0f)) {
                 moby_set_state(moby, 3, -1);
                 if (moby->cur_seq != 3) moby_anim_blend(moby, 3, 0, 8);
             }

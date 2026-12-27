@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_35.h"
 #include "names/us/levels/shared.h"
@@ -22,7 +23,7 @@ extern struct Moby *coll_hit_moby_l35_us[];
 extern vu0_v4 vidcomic_coll_hit_point_us[];
 extern void vec_scale_us(void *, void *, f32);
 extern s32 coll_line_us(void *, void *, s32, void *, s32);
-extern AimL35ConeTargetSearchView *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern f32 fast_atan2_us(f32, f32);
 extern f32 vec_distance_xy_us(void *, void *);
 extern f32 angle_between_us(f32, f32);
@@ -47,7 +48,7 @@ struct Moby *aim_l35_cone_target_search_us(struct Moby *self, vu0_v4 *from, f32 
     struct Moby *found;
     struct Moby *m;
     struct Moby *o;
-    AimL35ConeTargetSearchView *r;
+    struct DamageRecord *r;
     s32 n;
     s32 i;
     s32 j;
@@ -96,10 +97,10 @@ struct Moby *aim_l35_cone_target_search_us(struct Moby *self, vu0_v4 *from, f32 
         }
         mpos = m->position;
         r = moby_damage_record_us(m);
-        if (r == 0 || r->unk_0E == 3) {
+        if (r == 0 || r->life_state == 3) {
             continue;
         }
-        vec_scale_us(&v240, &m->matrix[2], r->scale);
+        vec_scale_us(&v240, &m->matrix[2], r->aim_height);
         vec_add_ab(&mpos, &mpos, &v240);
         if (m == 0 || m->pclass == 0 || ((AimMobyClass *)m->pclass)->unk_46 != 5) {
             continue;
@@ -157,7 +158,7 @@ struct Moby *aim_l35_cone_target_search_us(struct Moby *self, vu0_v4 *from, f32 
         if (aim_cone_search_angle_l35_us * 0.017453292f < a) {
             r = moby_damage_record_us(m);
             if (r != 0) {
-                w = r->unk_0A;
+                w = r->radius;
                 w *= 0.125f;
                 c = fast_asin_us(w / dist);
                 if (w < dist) {

@@ -158,18 +158,6 @@ void save_screen_build_rows(void) {
 
 extern s32 text_get();
 /* localdecomp:start func_003B7288 */
-/* declarations of 3B6CD8.c's earlier functions (tools/port_from_us.py) */
-typedef struct {
-    /* 0x00 */ u8 on;
-    /* 0x01 */ u8 pad[7];
-} F_003B7288;
-typedef struct {
-    /* 0x00 */ void (*fn)();
-    /* 0x04 */ s32 pad;
-} T_003B7288;
-typedef struct {
-    /* 0x00 */ s32 a[7];
-} R_003B7288;
 
 __asm__(".extern D_001D8A18_003B7288_003B7288, 4");
 extern s32 save_screen_mode;

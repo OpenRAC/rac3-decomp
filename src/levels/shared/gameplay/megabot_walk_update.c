@@ -14,6 +14,7 @@
 #include "structs/sound.h"
 #include "structs/globals_gameplay.h"
 #include "structs/gameplay_types.h"
+#include "structs/particle.h"
 
 
 /* localdecomp:start func_L06_00356C80 */
@@ -705,7 +706,7 @@ s32 megabot_death_update(struct Moby *moby) {
 
 /* localdecomp:start func_L06_00358098 */
 extern void ball_damage_pushed(f32, f32, f32, struct Moby *, u8 *, s32, s32, s32, s32);
-extern u8 *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern void damage_info_fill(void *, void *, s32, f32, void *);
 extern void moby_list_coll_on(void);
 extern void moby_list_coll_off(void);
@@ -728,7 +729,7 @@ void ninjabot_projectile_update(struct Moby *moby) {
     MegabotShotDamage damage;
     vu0_v4 knockback;
     MegabotShotDamage blast_damage;
-    u8 *particle;
+    struct Particle *particle;
     struct Moby *hit_moby;
     struct LaserRecord *owner;
     s32 hit;
@@ -744,8 +745,8 @@ void ninjabot_projectile_update(struct Moby *moby) {
         vec_set_length(&trail_vel, pvars, 0.020000001f);
         particle = particle_spawn_sprite(&moby->position, &trail_vel, 0x11, 0x406080, 0, 0x30, 0, 105000.0f, 5250.0f, 0.0f, 0);
         if (particle != 0) {
-            particle[2] = *D_L06_0021E63C[0];
-            particle[3] = 0x48;
+            particle->texture = *D_L06_0021E63C[0];
+            particle->blend = 0x48;
         }
         vec_set_length(&trail_vel, &trail_vel, -1.0f);
         vec_set_length(&trail_vel, &trail_vel, 0.25f);
@@ -753,8 +754,8 @@ void ninjabot_projectile_update(struct Moby *moby) {
         vec_set_length(&trail_vel, pvars, 0.020000001f);
         particle = particle_spawn_sprite(&trail_pos, &trail_vel, 0x11, 0x406080, 0, 0x30, 0, 105000.0f, 5250.0f, 0.0f, 0);
         if (particle != 0) {
-            particle[2] = *D_L06_0021E63C[0];
-            particle[3] = 0x48;
+            particle->texture = *D_L06_0021E63C[0];
+            particle->blend = 0x48;
         }
         moby->rotation.z = angle_add(moby->rotation.z, 1.1170108f);
         vec_add_ba(&next_pos, &moby->position, pvars);
@@ -1296,7 +1297,7 @@ s32 megabot_mortar_pick_landing(struct Moby *shell, struct MegabotMortarVars *pv
     f32 height;
     s32 i;
 
-    target = ((MegabotMortarPickLandingVars *)((struct Moby *)shell->parent)->pvar)->target;
+    target = ((MegabotMortarPickLandingVars *)shell->parent->pvar)->target;
     if (pvars->damage < 0.0f) {
         pvars->damage = -pvars->damage;
         spot = *target;
@@ -1381,8 +1382,8 @@ void quad_set_rotated_corners(struct Moby *a0, u8 *corners, f32 scale, f32 angle
         f32 x = quad_corner_offsets_x[i * 2];
         f32 y = quad_corner_offsets_y[i * 2];
         *(vu0_q *)corners = *(vu0_q *)&a0->state;
-        ((f32 *)corners)[0] += (x * s - y * c) * scale;
-        ((f32 *)corners)[1] += (y * s + x * c) * scale;
+        ((vu0_v4 *) corners)->x += (x * s - y * c) * scale;
+        ((vu0_v4 *) corners)->y += (y * s + x * c) * scale;
         corners += 0x10;
     }
 }

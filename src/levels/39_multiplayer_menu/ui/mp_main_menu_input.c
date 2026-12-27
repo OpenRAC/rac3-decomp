@@ -44,13 +44,6 @@ extern s32 level_sound_play_now(s32, s32, s32);
 extern s32 mp_menu_input(void *, s32);
 void mp_menu_highlight_move(void *, s32, s32, s32, f32, f32);
 
-typedef struct MainMenuWidgetMethods {
-    u8 pad[0x30];
-    void (*getPosition)(void *, f32 *, f32 *);
-    u8 pad34[0xF0 - 0x34];
-    void (*close)(void *);
-} MainMenuWidgetMethods;
-
 
 /*
  * Queue the selected play mode, profile editor or exit. Complete the transition once the fade
@@ -75,7 +68,7 @@ s32 mp_main_menu_input(struct MpMainMenuInputItem *screen, s32 event)
             selection = screen->unk_290;
             if (selection == 0) {
                 D_001A5E44[0] = 0;
-                (*(MainMenuWidgetMethods **)&screen->unk_60)->close(screen);
+                (*(struct MpMenuMethods **)&screen->unk_60)->close(screen);
                 mp_menu_elements_free();
                 game_mode_push_mp(0xB, 2, 0, 0, 0);
             } else if (selection == 1) {
@@ -136,7 +129,7 @@ s32 mp_main_menu_input(struct MpMainMenuInputItem *screen, s32 event)
     }
     items = (u8 **)(screen->unk_110);
     item = *(u8 **)((u8 *)items + (selection << 2));
-    (((MainMenuWidgetMethods *)item->unk_60))->getPosition(item, &position[0], &position[1]);
+    (((struct MpMenuMethods *)item->unk_60))->get_position(item, &position[0], &position[1]);
     first = -1;
     last = -1;
     for (j = 0; j < 4; j++) {

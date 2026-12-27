@@ -15,6 +15,7 @@
 #include "structs/weapon.h"
 #include "structs/globals_gameplay.h"
 #include "structs/gameplay_types.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L01_0037C798 */
 /* Overwrites the last of the first i points with a straight extension of the two before it:
@@ -280,7 +281,7 @@ extern s32 game_mode_current;
  * a point of health up to his maximum, which costs the shield a hit.
  */
 void holo_drain_update(struct Moby *shield) {
-    extern f32 *moby_damage_record(struct Moby *);
+    extern struct DamageRecord *moby_damage_record(struct Moby *);
     extern s32 timer_tick(s32 *);
     extern void damage_info_fill_unpushed(void *, struct Moby *, s32, f32);
     extern void damage_queue(struct Moby *, void *);
@@ -298,7 +299,7 @@ void holo_drain_update(struct Moby *shield) {
     Vec4f *position;
     struct Moby **linked;
     struct Moby *target;
-    f32 *health;
+    struct DamageRecord *health;
     s32 enemy_linked = 0;
     s32 i;
     link = vars->links;
@@ -313,7 +314,7 @@ void holo_drain_update(struct Moby *shield) {
         if (health == 0 || target == hero.body_moby ||
             target == 0 || target->pclass == 0 ||
             target->pclass->kind != 5 ||  /* the class's category, 5 an enemy */
-            (u8)target->state == 0xFE || (u8)target->state == 0xFD || !(*health > 0.0f) ||
+            (u8)target->state == 0xFE || (u8)target->state == 0xFD || !(health->health > 0.0f) ||
             (target->mode_flags & 2) ||
             target->oclass == 0x1AE6 || target->oclass == 0x1A17 ||
             target->oclass == 0x1B27) goto next_link;
@@ -666,15 +667,6 @@ struct Moby *flux_scope_beam_spawn(struct FluxOwner *owner, vu0_q *pos, vu0_q *d
 
 /* localdecomp:start func_L01_0037DC70 */
 typedef struct {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 pos;
-    /* 0x20 */ u8 state;
-    /* 0x21 */ u8 unk_21[0x47];
-    /* 0x68 */ u8 *pvars;
-    /* 0x6C */ u8 unk_6C[0x3E];
-    /* 0xAA */ u16 oclass;
-} FluxBeamMoby;
-typedef struct {
     /* 0x00 */ vu0_v4 v;
     /* 0x10 */ u8 unk_10[8];
     /* 0x18 */ u8 type;
@@ -703,35 +695,35 @@ extern void flux_scope_beam_sparks();
    touches, queues its draw callbacks and removes it after 22 frames. At V1 it stops testing
    after the first hit; from V2 it makes up to six line tests a frame, each skipping the last
    moby hit, so it pierces. */
-void flux_scope_beam_update(FluxBeamMoby *beam) {
+void flux_scope_beam_update(struct Moby *beam) {
     struct FluxScopeBeamVars *pvars;
     vu0_v4 last_position;
     vu0_v4 hit_point;
     vu0_v4 push;
     FluxDamageRecord damage;
     vu0_v4 bounce_point;
-    FluxBeamMoby *last_hit;
+    struct Moby *last_hit;
     s32 i;
     s32 row_offset;
 
-    pvars = (struct FluxScopeBeamVars *)beam->pvars;
+    pvars = (struct FluxScopeBeamVars *)beam->pvar;
     if (beam->state != 0) {
         return;
     }
-    last_position = beam->pos;
+    last_position = beam->position;
     if (pvars->scoped != 0) {
-        vec_add_ab(&beam->pos, &beam->pos, (&pvars->alt_velocity));
+        vec_add_ab(&beam->position, &beam->position, (&pvars->alt_velocity));
     } else {
-        vec_add_ab(&beam->pos, &beam->pos, pvars);
+        vec_add_ab(&beam->position, &beam->position, pvars);
     }
     /* pvars words: 0 velocity, 4 scoped velocity, 13 age in frames, 15 damage, 16 damage flags,
        18 scoped, 19 already hit. */
     pvars->age++;
     if (((struct WeaponRow *)((u8 *)weapon_table_l01 + item_weapon_rows[0x6F] * 0xF0))->level == 0) {
         if (pvars->unk_4C == 0) {
-            if (!(beam->pos.x < 2.0f || 1021.0f < beam->pos.x || beam->pos.y < 2.0f || 1021.0f < beam->pos.y ||
-                  beam->pos.z < 2.0f || 1021.0f < beam->pos.z)) {
-                if (coll_line(&last_position, &beam->pos, 0, beam, 0)) {
+            if (!(beam->position.x < 2.0f || 1021.0f < beam->position.x || beam->position.y < 2.0f || 1021.0f < beam->position.y ||
+                  beam->position.z < 2.0f || 1021.0f < beam->position.z)) {
+                if (coll_line(&last_position, &beam->position, 0, beam, 0)) {
                     pvars->unk_4C = 1;
                     hit_point = coll_hit_point_l01;
                     push = hero_aim_dir;
@@ -755,17 +747,17 @@ void flux_scope_beam_update(FluxBeamMoby *beam) {
     } else {
         last_hit = 0;
         for (i = 0; i < 6; i++) {
-            if (beam->pos.x < 2.0f || 1021.0f < beam->pos.x || beam->pos.y < 2.0f || 1021.0f < beam->pos.y ||
-                beam->pos.z < 2.0f || 1021.0f < beam->pos.z) {
+            if (beam->position.x < 2.0f || 1021.0f < beam->position.x || beam->position.y < 2.0f || 1021.0f < beam->position.y ||
+                beam->position.z < 2.0f || 1021.0f < beam->position.z) {
                 continue;
             }
-            if (coll_line(&last_position, &beam->pos, 0, last_hit, 0)) {
+            if (coll_line(&last_position, &beam->position, 0, last_hit, 0)) {
                 struct CollResult *t = &coll_result;
                 if (t->moby != 0 && t->moby->oclass == 0x1CF7) {
                     break;
                 }
                 hit_point = t->pos;
-                last_hit = (FluxBeamMoby *)t->moby;
+                last_hit = (struct Moby *)t->moby;
                 push = hero_aim_dir;
                 vec_scale(&push, &push, 1.75f);
                 push.w = 5627.925f;

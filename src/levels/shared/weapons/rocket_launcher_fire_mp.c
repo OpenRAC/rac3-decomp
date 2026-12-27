@@ -100,7 +100,7 @@ void rocket_launcher_shot_message_mp(struct Moby *launcher, struct RocketLaunche
     if (msg->unk_03 == 8) {
         pvars = launcher->pvar;
         vec_scale(&aim_dir.x, &launcher->matrix[1], -1.0f);
-        copy_0054A160((Vec3f *)((u8 *)msg + 0x18), &aim_dir);
+        copy_0054A160((Vec3f *)(msg->unk_18), &aim_dir);
         if ((s32)pvars->unk_20 != 0) {
             msg->unk_08 = moby_guber_uid((s32)pvars->unk_20);
             rocket_id = (f32)rocket_id_alloc_mp();
@@ -109,7 +109,7 @@ void rocket_launcher_shot_message_mp(struct Moby *launcher, struct RocketLaunche
             launch_values.y = rocket_id;
             launch_values.z = pvars->scale;
             launch_copy = launch_values;
-            copy_0054A160((Vec3f *)((u8 *)msg + 0xC), &launch_copy);
+            copy_0054A160((Vec3f *)(msg->unk_0C), &launch_copy);
         } else {
             msg->unk_08 = 0xFFFFFFFF;
         }

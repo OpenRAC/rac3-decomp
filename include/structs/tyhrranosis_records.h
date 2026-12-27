@@ -149,22 +149,6 @@ struct BossSweepAimRecord {
     /* 0x14 */ f32 unk_14;
 };
 
-/* Used by collapsing_platform_take_damage. */
-struct CollapsingPlatformTakeDamageHit {
-    /* 0x00 */ u8 unk_00[0x20];
-    /* 0x20 */ void *unk_20;
-    /* 0x24 */ u8 unk_24[0x8];
-    /* 0x2C */ f32 damage;
-};
-
-/* Used by destructible_take_damage. */
-struct DestructibleTakeDamageHit {
-    /* 0x00 */ u8 unk_00[0x20];
-    /* 0x20 */ void *attacker;
-    /* 0x24 */ u8 unk_24[0x8];
-    /* 0x2C */ f32 unk_2C;
-};
-
 /* Used by enemy_l09_hatch_update. */
 struct EnemyL09HatchRecord {
     /* 0x00 */ u8 unk_00[0x30];

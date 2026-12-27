@@ -18,6 +18,8 @@
 #include "structs/globals_gameplay.h"
 #include "structs/ui_types.h"
 #include "structs/globals_network.h"
+#include "structs/particle.h"
+#include "structs/enemy.h"
 
 
 /* localdecomp:start func_L01_00377C38 */
@@ -76,7 +78,7 @@ void holo_shield_update(struct Moby *obj) {
     extern f32 fast_cos(f32);
     extern f32 fast_sin(f32);
     extern s32 rand_int(s32, s32);
-    extern u8 *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     extern s32 rand_below(s32);
     extern f32 rand_range(f32, f32);
     extern void vec3_lerp(void *, void *, void *, f32);
@@ -106,7 +108,7 @@ void holo_shield_update(struct Moby *obj) {
     s32 level;
     Vec4f old_pos, p10, p20, p30, p40, hit[3];
     struct Moby *enemy;
-    f32 *enemy_record;
+    struct DamageRecord *enemy_record;
     struct HoloVars *pvars;
     u8 *ratchet;
     struct Moby *ht1;
@@ -119,7 +121,7 @@ void holo_shield_update(struct Moby *obj) {
     struct ItemXpRecord *xp;
     struct Moby *hit_moby;
     u8 *cls;
-    u8 *particle;
+    struct Particle *particle;
     f32 x, y, z, a, rr, rr2;
     s32 n, i, j, k, weapon_row, life, rint, r1, r2, count, skip_8598;
     s32 tint;
@@ -131,7 +133,7 @@ void holo_shield_update(struct Moby *obj) {
     u32 hit_spark_colour;
     struct HoloShieldNearby *nearby;
     s32 i_b1;
-    f32 *nearby_record;
+    struct DamageRecord *nearby_record;
     s32 nearby_count;
     s32 r1_b15;
     s32 n_b9;
@@ -148,7 +150,7 @@ void holo_shield_update(struct Moby *obj) {
     f32 rr_c3, rr2_c3;
     s32 i_c2;
     s32 n_c5;
-    u8 *prt_c2;
+    struct Particle *prt_c2;
 
     pvars = obj->pvar;
     weapon_row = item_weapon_rows[0x67];
@@ -279,8 +281,8 @@ void holo_shield_update(struct Moby *obj) {
             rint = rand_int(-2, -4);
             prt_c2 = particle_spawn_sprite(&p10, &p20, life_c2, 0x804020, rint, 0x7F, 0, 210000.0f, 84000.0f, 0.0024f, 0);
             if (prt_c2 != 0) {
-                prt_c2[2] = *particle_type_textures[23];
-                prt_c2[3] = rand_below(8) != 0 ? 0x48 : 0x44;
+                prt_c2->texture = *particle_type_textures[23];
+                prt_c2->blend = rand_below(8) != 0 ? 0x48 : 0x44;
             }
         }
         if (obj->position.x < 2.0f || obj->position.x > 1021.0f || obj->position.y < 2.0f || obj->position.y > 1021.0f || obj->position.z < 2.0f || obj->position.z > 1021.0f) {
@@ -364,7 +366,7 @@ void holo_shield_update(struct Moby *obj) {
             life_c3a = life_c3a / 6;
             rint_c3 = rand_int(-2, -4);
             particle = particle_spawn_sprite(&p20, &p30, life_c3a, 0x804020, rint_c3, 0x5F, 0, 210000.0f, 84000.0f, 0.0f, 0);
-            if (particle != 0) particle[2] = *particle_type_textures[23];
+            if (particle != 0) particle->texture = *particle_type_textures[23];
         }
         if (level > 0) {
             n = (s16)pvars->unk_24;
@@ -433,10 +435,10 @@ void holo_shield_update(struct Moby *obj) {
                 if (!(nearby->unk_34 & 0x1000)) continue;
                 if (target_claimed_free(obj, nearby) == 0) continue;
                 if (nearby_record == 0) continue;
-                if (!(0.0f < *nearby_record)) continue;
+                if (!(0.0f < nearby_record->health)) continue;
                 if (nearby->unk_34 & 2) continue;
                 gravity_up(&obj->position, &p10);
-                vec_set_length(nearby_record[4], &p10, &p10);
+                vec_set_length(nearby_record->aim_height, &p10, &p10);
                 vec_add_ab(&p10, &nearby->unk_10, &p10);
                 vec_sub_ab(&p20, &p10, &obj->position);
                 vec_set_length(1.25f, &p20, &p20);
@@ -464,10 +466,10 @@ void holo_shield_update(struct Moby *obj) {
                 if (cls[0x46] != 5) continue;
                 if (!(enemy->mode_flags & 0x1000)) continue;
                 if (enemy_record == 0) continue;
-                if (!(0.0f < *enemy_record)) continue;
+                if (!(0.0f < enemy_record->health)) continue;
                 if (enemy->mode_flags & 2) continue;
                 gravity_up(&obj->position, &p10);
-                vec_set_length(enemy_record[4], &p10, &p10);
+                vec_set_length(enemy_record->aim_height, &p10, &p10);
                 vec_add_ab(&p10, &enemy->position, &p10);
                 vec_sub_ab(&p20, &p10, &obj->position);
                 vec_set_length(1.0f, &p20, &p20);

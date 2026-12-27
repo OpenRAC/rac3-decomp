@@ -2,24 +2,12 @@
 #include "names/levels/frontbin.h"
 #include "names/levels/level_39.h"
 #include "structs/globals_network.h"
+#include "structs/mp_widgets.h"
 
 /* localdecomp:start func_L39_00695028 */
-typedef struct MpClanOpenWidgetVtbl MpClanOpenWidgetVtbl;
-typedef struct {
-    /* 0x00 */ u8 pad[0x60];
-    /* 0x60 */ MpClanOpenWidgetVtbl *vt;
-} MpClanOpenWidget;
-struct MpClanOpenWidgetVtbl {
-    u8 pad0[0x1C];
-    void (*show)(MpClanOpenWidget *, s32, s32);
-    u8 pad1[0x40 - 0x20];
-    void (*setSel)(MpClanOpenWidget *, s32);
-    u8 pad2[0xB8 - 0x44];
-    void (*setText)(MpClanOpenWidget *, s32);
-};
 typedef struct {
     u8 pad0[0x114];
-    MpClanOpenWidget *unk_114;
+    struct MpWidget *unk_114;
     u8 pad1[0x2A8 - 0x118];
     s32 shown_change_count;
     u8 refresh_pending;
@@ -49,9 +37,9 @@ void mp_clan_message_screen_enter(MpClanOpenScreen *menu)
     mp_menu_scroll_arrow_set(menu, 0, 0.5f, 0.27f, 0.82f, 0.27f, 0x332299DE);
     mp_menu_scroll_arrow_set(menu, 1, 0.5f, 0.635f, 0.82f, 0.45f, 0x332299DE);
     mp_menu_enter(menu);
-    menu->unk_114->vt->setText(menu->unk_114, text_get(0x1010));
-    menu->unk_114->vt->show(menu->unk_114, 2, 0);
-    menu->unk_114->vt->setSel(menu->unk_114, 1);
+    menu->unk_114->vtable->set_text(menu->unk_114, text_get(0x1010));
+    menu->unk_114->vtable->on_state_change(menu->unk_114, 2, 0);
+    menu->unk_114->vtable->set_font_mode(menu->unk_114, 1);
     menu->message_count = 0;
     menu->shown_change_count = 0;
     mp_clan_refresh(mp_lobby_context->clan, 0);

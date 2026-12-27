@@ -3,44 +3,16 @@
 #include "names/levels/level_39.h"
 #include "names/levels/mp_core.h"
 #include "structs/globals_network.h"
+#include "structs/mp_widgets.h"
 
 /* declared by functions of L39_006928D0.c, which this file was cut from */
 extern struct MpLobbyContext *mp_lobby_context;
 
 /* localdecomp:start func_L39_00693910 */
 __asm__(".extern D_L39_0024D760, 16");
-typedef struct MpClanMembersWidgetVtbl MpClanMembersWidgetVtbl;
-typedef struct MpClanMembersWidget {
-    u8 pad[0x60];
-    MpClanMembersWidgetVtbl *vt;
-} MpClanMembersWidget;
-struct MpClanMembersWidgetVtbl {
-    u8 pad0[0x1C];
-    void (*unk_1C)(MpClanMembersWidget *, s32, s32);
-    u8 pad20[0x24 - 0x20];
-    void (*unk_24)(MpClanMembersWidget *, char *);
-    u8 pad28[0x40 - 0x28];
-    void (*unk_40)(MpClanMembersWidget *, s32);
-    void (*unk_44)(MpClanMembersWidget *, s32, f32, f32);
-    u8 pad48[0x4C - 0x48];
-    void (*unk_4C)(MpClanMembersWidget *, s32, s32);
-    u8 pad50[0x54 - 0x50];
-    void (*unk_54)(MpClanMembersWidget *, s32);
-    u8 pad58[0x5C - 0x58];
-    void (*unk_5C)(MpClanMembersWidget *, f32);
-    u8 pad60[0x6C - 0x60];
-    s32 (*unk_6C)(MpClanMembersWidget *, s32, char **);
-    u8 pad70[0x84 - 0x70];
-    void (*unk_84)(MpClanMembersWidget *, s32);
-    u8 pad88[0x90 - 0x88];
-    void (*unk_90)(MpClanMembersWidget *, f32);
-    u8 pad94[0xB4 - 0x94];
-    void (*unk_B4)(MpClanMembersWidget *);
-    void (*unk_B8)(MpClanMembersWidget *, char *);
-};
 typedef struct MpClanMembersScreen {
     u8 pad0[0x110];
-    MpClanMembersWidget *widgets[12];
+    struct MpWidget *widgets[12];
     u8 pad140[0x2A8 - 0x140];
     s32 unk_2A8;
     u8 unk_2AC;
@@ -93,42 +65,42 @@ void mp_clan_screen_enter(MpClanMembersScreen *menu)
         char *lines[2] = { mp_clan_screen_blank_text, text_get(0x100E) };
         char heading[0x50];
 
-        menu->widgets[1]->vt->unk_6C(menu->widgets[1], 2, lines);
-        menu->widgets[1]->vt->unk_1C(menu->widgets[1], 2, 0);
-        menu->widgets[1]->vt->unk_84(menu->widgets[1], 1);
-        menu->widgets[1]->vt->unk_40(menu->widgets[1], 1);
-        menu->widgets[1]->vt->unk_90(menu->widgets[1], 0.049999982f);
+        menu->widgets[1]->vtable->set_entries(menu->widgets[1], 2, lines);
+        menu->widgets[1]->vtable->on_state_change(menu->widgets[1], 2, 0);
+        menu->widgets[1]->vtable->set_always_active(menu->widgets[1], 1);
+        menu->widgets[1]->vtable->set_font_mode(menu->widgets[1], 1);
+        menu->widgets[1]->vtable->set_row_pitch(menu->widgets[1], 0.049999982f);
 
         for (i = 8; i < 11; i++) {
-            menu->widgets[i]->vt->unk_1C(menu->widgets[i], 3, 0);
-            menu->widgets[i]->vt->unk_4C(menu->widgets[i], 0x40, 1);
-            menu->widgets[i]->vt->unk_44(menu->widgets[i], 1, 0.405f, 0.0f);
+            menu->widgets[i]->vtable->on_state_change(menu->widgets[i], 3, 0);
+            menu->widgets[i]->vtable->set_flags(menu->widgets[i], 0x40, 1);
+            menu->widgets[i]->vtable->set_shrink_to_fit(menu->widgets[i], 1, 0.405f, 0.0f);
         }
-        menu->widgets[9]->vt->unk_1C(menu->widgets[9], 2, 0);
-        menu->widgets[7]->vt->unk_B4(menu->widgets[7]);
+        menu->widgets[9]->vtable->on_state_change(menu->widgets[9], 2, 0);
+        menu->widgets[7]->vtable->clear_text(menu->widgets[7]);
         for (j = 3; j < 8; j++) {
-            menu->widgets[j]->vt->unk_1C(menu->widgets[j], 1, 0);
-            menu->widgets[j]->vt->unk_40(menu->widgets[j], 1);
-            menu->widgets[j]->vt->unk_54(menu->widgets[j], 1);
-            menu->widgets[j]->vt->unk_5C(menu->widgets[j], 0.405f);
-            menu->widgets[j]->vt->unk_4C(menu->widgets[j], 0x40, 1);
+            menu->widgets[j]->vtable->on_state_change(menu->widgets[j], 1, 0);
+            menu->widgets[j]->vtable->set_font_mode(menu->widgets[j], 1);
+            menu->widgets[j]->vtable->set_value_align(menu->widgets[j], 1);
+            menu->widgets[j]->vtable->set_value_offset(menu->widgets[j], 0.405f);
+            menu->widgets[j]->vtable->set_flags(menu->widgets[j], 0x40, 1);
         }
 
         mp_sprintf(heading, mp_clan_screen_heading_pair_format, text_get(0x1334), text_get(0x1335));
-        menu->widgets[5]->vt->unk_24(menu->widgets[5], heading);
+        menu->widgets[5]->vtable->set_name(menu->widgets[5], heading);
         mp_sprintf(heading, mp_clan_screen_heading_pair_format, text_get(0x1336), text_get(0x1337));
-        menu->widgets[6]->vt->unk_24(menu->widgets[6], heading);
+        menu->widgets[6]->vtable->set_name(menu->widgets[6], heading);
 
-        menu->widgets[2]->vt->unk_4C(menu->widgets[2], 0x40, 1);
-        menu->widgets[0]->vt->unk_4C(menu->widgets[0], 0x40, 1);
-        menu->widgets[2]->vt->unk_1C(menu->widgets[2], 1, 0);
-        menu->widgets[0]->vt->unk_1C(menu->widgets[0], 1, 0);
-        menu->widgets[2]->vt->unk_44(menu->widgets[2], 1, 0.405f, 0.0f);
-        menu->widgets[0]->vt->unk_44(menu->widgets[0], 1, 0.32500002f, 0.0f);
+        menu->widgets[2]->vtable->set_flags(menu->widgets[2], 0x40, 1);
+        menu->widgets[0]->vtable->set_flags(menu->widgets[0], 0x40, 1);
+        menu->widgets[2]->vtable->on_state_change(menu->widgets[2], 1, 0);
+        menu->widgets[0]->vtable->on_state_change(menu->widgets[0], 1, 0);
+        menu->widgets[2]->vtable->set_shrink_to_fit(menu->widgets[2], 1, 0.405f, 0.0f);
+        menu->widgets[0]->vtable->set_shrink_to_fit(menu->widgets[0], 1, 0.32500002f, 0.0f);
 
-        menu->widgets[11]->vt->unk_B8(menu->widgets[11], text_get(0x1010));
-        menu->widgets[11]->vt->unk_1C(menu->widgets[11], 2, 0);
-        menu->widgets[11]->vt->unk_40(menu->widgets[11], 1);
+        menu->widgets[11]->vtable->set_text(menu->widgets[11], text_get(0x1010));
+        menu->widgets[11]->vtable->on_state_change(menu->widgets[11], 2, 0);
+        menu->widgets[11]->vtable->set_font_mode(menu->widgets[11], 1);
 
         mp_menu_select_item(menu, 8, 0);
         menu->unk_3C8 = 8;

@@ -248,7 +248,7 @@ void gui_screen_stop(void *screen) {
 /* localdecomp:start func_003E73D0 */
 /* Calls the screen's enter callback if it has one. */
 void gui_screen_run_start(void *screen) {
-    void (*callback_fn)() = *(void (**)())((u8 *)screen + 0x4);
+    void (*callback_fn)() = ((struct GuiScreen *) screen)->enter;
     if (callback_fn != 0) {
         callback_fn();
     }
@@ -258,7 +258,7 @@ void gui_screen_run_start(void *screen) {
 /* localdecomp:start func_003E73F8 */
 /* Calls the screen's leave callback if it has one. */
 void gui_screen_run_stop(void *screen) {
-    void (*callback_fn)() = *(void (**)())((u8 *)screen + 0x8);
+    void (*callback_fn)() = ((struct GuiScreen *) screen)->leave;
     if (callback_fn != 0) {
         callback_fn();
     }
@@ -268,7 +268,7 @@ void gui_screen_run_stop(void *screen) {
 /* localdecomp:start func_003E7420 */
 /* Calls the screen's update callback if it has one. */
 void gui_screen_run_update(void *screen) {
-    void (*callback_fn)() = *(void (**)())((u8 *)screen + 0xC);
+    void (*callback_fn)() = ((struct GuiScreen *) screen)->update;
     if (callback_fn != 0) {
         callback_fn();
     }
@@ -278,7 +278,7 @@ void gui_screen_run_update(void *screen) {
 /* localdecomp:start func_003E7448 */
 /* Calls the screen's first draw callback if it has one. */
 void gui_screen_run_pre_draw(void *screen) {
-    void (*callback_fn)() = *(void (**)())((u8 *)screen + 0x10);
+    void (*callback_fn)() = ((struct GuiScreen *) screen)->pre_draw;
     if (callback_fn != 0) {
         callback_fn();
     }
@@ -288,7 +288,7 @@ void gui_screen_run_pre_draw(void *screen) {
 /* localdecomp:start func_003E7470 */
 /* Calls the screen's second draw callback if it has one. */
 void gui_screen_run_post_draw(void *screen) {
-    void (*callback_fn)() = *(void (**)())((u8 *)screen + 0x14);
+    void (*callback_fn)() = ((struct GuiScreen *) screen)->post_draw;
     if (callback_fn != 0) {
         callback_fn();
     }

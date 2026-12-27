@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_01.h"
 #include "names/levels/frontbin.h"
@@ -42,8 +43,8 @@ void moby_class_copy_anims(s32 dst_class, s32 src_class) {
         s32 *dst_words;
         s32 *src_words;
 
-        dst_words = (s32 *)((u8 *)dst + 0x48);
-        src_words = (s32 *)((u8 *)src + 0x48);
+        dst_words = (s32 *)(dst->unk_48);
+        src_words = (s32 *)(src->unk_48);
         do {
             *dst_words = *src_words;
             i++;
@@ -227,7 +228,7 @@ extern struct CheckpointSavedRecord checkpoint_saved_record;
 extern f32 challenge_mode_bolt_scale_by_level[];
 
 extern s32 moby_is_class_500_to_540(KillRewardMoby *);
-extern KillDamageRecord *moby_damage_record(KillRewardMoby *);
+extern struct DamageRecord *moby_damage_record(KillRewardMoby *);
 extern void hud_health_show(s32);
 extern s32 rand_int(s32, s32);
 extern f32 vec_distance(void *, void *);
@@ -253,7 +254,7 @@ void moby_killed(KillRewardMoby *moby, s32 hit_flags, s32 killer) {
     f32 xp;
     f32 hero_mult;
     s32 i;
-    KillDamageRecord *damage;
+    struct DamageRecord *damage;
 
     if (moby->uid < 0) {
         return;
@@ -304,8 +305,8 @@ void moby_killed(KillRewardMoby *moby, s32 hit_flags, s32 killer) {
                 bolts = v;
             }
             damage = moby_damage_record(moby);
-            if (damage != 0 && damage->unk_17 != 0xFF &&
-                (challenge_mode_active() != 0 || ((AmmoCrateGunAllowedView *)weapon_table_l01)[item_weapon_rows[damage->unk_17]].unk_01 != 4)) {
+            if (damage != 0 && damage->weapon != 0xFF &&
+                (challenge_mode_active() != 0 || ((AmmoCrateGunAllowedView *)weapon_table_l01)[item_weapon_rows[damage->weapon]].unk_01 != 4)) {
                 if (tracked >= 0) {
                     s32 total_damage = 0;
                     for (i = 0; i < 0x9C; i++) {
@@ -324,7 +325,7 @@ void moby_killed(KillRewardMoby *moby, s32 hit_flags, s32 killer) {
                     }
                     weapon_xp_tracked_mobys[tracked] = 0;
                 } else {
-                    item_xp[damage->unk_17] += bolts + banked_bolts;
+                    item_xp[damage->weapon] += bolts + banked_bolts;
                 }
             }
             bank_p = (struct PlayerBolts *)player_bolts;

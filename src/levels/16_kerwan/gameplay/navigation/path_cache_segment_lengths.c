@@ -51,7 +51,7 @@ typedef struct T_003457F8 {
 struct PathVehicleMoby;
 extern u8 *path_table[];
 __asm__(".extern D_L16_0021ED00, 16");
-void path_vehicle_init(struct PathVehicleMoby *);
+void path_vehicle_init(struct Moby *);
 void path_vehicle_move(void *, s32);
 void moby_update_bounds(void *);
 void moby_record_motion(void *, void *, void *, void *);
@@ -153,18 +153,18 @@ void moby_set_state(void *, s32, s32);
 
 /* Initializes the path vehicle: sets its starting speed, saves its start position and angles,
    spawns the class 0x1BB3 companion for class 0x1BB1, measures its path and enters state 2. */
-void path_vehicle_init(PathVehicleMoby *moby) {
+void path_vehicle_init(struct Moby *moby) {
     PathVehicleVars *pvars;
     moby->update_dist = 0xFF;
-    pvars = moby->pvars;
+    pvars = moby->pvar;
     pvars->unk_6C |= 3;
     moby->update_dist = 0xFF;
     moby->draw_dist = 0x80;
     pvars->unk_88 = 0;
     pvars->target_speed = path_vehicle_min_speed;
     pvars->unk_84 = 0;
-    pvars->start_pos = moby->start_pos;
-    pvars->start_rot = moby->rotation;
+    pvars->start_pos = *(vu0_q *)&moby->position;
+    pvars->start_rot = *(vu0_q *)&moby->rotation;
     if (moby->oclass == 0x1BB1) {
         moby->scale *= path_vehicle_scale;
         pvars->companion = moby_spawn(0x1BB3, 0);
@@ -174,8 +174,8 @@ void path_vehicle_init(PathVehicleMoby *moby) {
             pvars->companion->update_dist = 0;
             pvars->companion->light = moby->light;
             pvars->companion->scale *= path_vehicle_scale;
-            pvars->companion->start_pos = moby->start_pos;
-            pvars->companion->rotation = moby->rotation;
+            pvars->companion->start_pos = *(vu0_q *)&moby->position;
+            pvars->companion->rotation = *(vu0_q *)&moby->rotation;
             moby_update_bounds(pvars->companion);
         }
     }

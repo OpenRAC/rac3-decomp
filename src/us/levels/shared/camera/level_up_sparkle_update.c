@@ -6,6 +6,7 @@
 #include "vu0.h"
 #include "vu0.h"
 #include "structs/hero.h"
+#include "structs/particle.h"
 extern u8 hero_position_us[];
 #include "vu0.h"
 #include "vu0.h"
@@ -39,10 +40,10 @@ void level_up_sparkle_update_us(struct LevelUpSparkleRecord *m) {
     extern u8 zero_vector_us_l01;
     extern s32 rand_below_us(s32);
     extern f32 rand_range_signed_us(f32, f32);
-    extern u8 *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
+    extern struct Particle *particle_spawn_ember_us(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
     extern void rand_direction_us(void *, f32, f32);
     extern void vec_set_length_us(vu0_v4 *, vu0_v4 *, f32);
-    extern u8 *particle_spawn_ray_us(void *, void *, s32, f32);
+    extern struct Particle *particle_spawn_ray_us(void *, void *, s32, f32);
     extern f32 vec_distance_xy_us(void *, void *);
     extern s32 weapon_max_level(s32);
     extern void weapon_upgrade_start(s32, s32);
@@ -51,7 +52,7 @@ void level_up_sparkle_update_us(struct LevelUpSparkleRecord *m) {
     extern void weapon_upgrade_fx_spawn(void);
     extern void moby_remove_us(struct LevelUpSparkleRecord *);
     vu0_v4 pos, jitter, origin, delta;
-    u8 *effect;
+    struct Particle *effect;
     s32 state, n;
     struct WeaponRow *table;
     f32 duration = 105000.0f;
@@ -62,7 +63,7 @@ void level_up_sparkle_update_us(struct LevelUpSparkleRecord *m) {
     if (rand_below_us(2)) {
         effect = particle_spawn_ember_us(&pos, &zero_vector_us_l01, 15, 6, 0x409020,
             (s32)rand_range_signed_us(1.0f,-1.0f),420000.0f,500.0f,1.0f,0.0f,0.0f);
-        if (effect) effect[2] = hydra_glow_textures_us[1];
+        if (effect) effect->texture = hydra_glow_textures_us[1];
     }
     jitter.x = pos.x + rand_range_signed_us(0.0f,0.04f);
     jitter.y = pos.y + rand_range_signed_us(0.0f,0.04f);
@@ -70,8 +71,8 @@ void level_up_sparkle_update_us(struct LevelUpSparkleRecord *m) {
     effect = particle_spawn_ember_us(&jitter,&zero_vector_us_l01,15,127,0x408020,
         (s32)rand_range_signed_us(1.0f,-1.0f),duration*2.4f,500.0f,1.0f,0.0f,0.0f);
     if (effect) {
-        effect[3] = rand_below_us(2) ? 72 : 68;
-        effect[2] = hydra_glow_textures_us[0];
+        effect->blend = rand_below_us(2) ? 72 : 68;
+        effect->texture = hydra_glow_textures_us[0];
     }
     rand_direction_us(&origin,0.025f,0.15f);
     vec_add_ab(&origin,&origin,&pos);

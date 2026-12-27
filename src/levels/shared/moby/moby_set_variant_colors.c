@@ -13,16 +13,12 @@ typedef struct {
     s32 green;
     s32 blue;
 } S;
-typedef struct {
-    /* 0x00 */ u8 pad0[0x68];
-    /* 0x68 */ S *pvars;
-} O;
 /*
  * Sets the moby's four packed colors and an RGB triple at pvars +0x938 from the variant: 0 red, 1
  * green, 2 blue, 3 olive, 4 purple, 5 orange, anything else red.
  */
-void moby_set_variant_colors(O *moby) {
-    S *pvars = moby->pvars;
+void moby_set_variant_colors(struct Moby *moby) {
+    S *pvars = moby->pvar;
     s32 variant = pvars->unk_904;
     if (variant == 0) {
         pvars->colors[0] = 0x7F1010FF; pvars->colors[1] = 0x6FFFFFFF; pvars->colors[2] = 0x30101080; pvars->colors[3] = 0x101030;

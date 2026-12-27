@@ -70,13 +70,6 @@ struct BossFightLineVars {
     /* 0xCC */ s32 unk_CC;
 };
 
-/* Used by boss_fight_tally_fighters. */
-struct BossFightTallyFightersVars {
-    /* 0x00 */ u8 unk_00[0x30];
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ s16 unk_34;
-};
-
 /* Used by func_L21_003AA258. */
 struct ClassL21_003aa258Vars {
     /* 0x00 */ u8 unk_00[0xec];
@@ -88,30 +81,6 @@ struct ClassL21_003aa258Vars {
 struct ClassL21_003be250Vars {
     /* 0x00 */ u8 unk_00[0x6c];
     /* 0x6C */ u32 unk_6C;
-};
-
-/* Used by obani_boss_appear. */
-struct ObaniBossAppearVars {
-    /* 0x000 */ u8 unk_00[0x301];
-    /* 0x301 */ s8 order;
-};
-
-/* Used by obani_boss_get_order. */
-struct ObaniBossGetOrderVars {
-    /* 0x000 */ u8 unk_00[0x301];
-    /* 0x301 */ s8 unk_301;
-};
-
-/* Used by obani_boss_get_spot. */
-struct ObaniBossGetSpotVars {
-    /* 0x000 */ u8 unk_00[0x302];
-    /* 0x302 */ s8 unk_302;
-};
-
-/* Used by obani_boss_get_status. */
-struct ObaniBossGetStatusVars {
-    /* 0x000 */ u8 unk_00[0x300];
-    /* 0x300 */ s8 unk_300;
 };
 
 /* Used by obani_boss_init. */
@@ -165,36 +134,8 @@ struct ObaniBossVars {
     /* 0x1C4 */ f32 unk_1C4;
     /* 0x1C8 */ u8 unk_1C8[0x138];
     /* 0x300 */ u8 unk_300;
-};
-
-/* Used by obani_boss_is_defeated. */
-struct ObaniBossIsDefeatedVars {
-    /* 0x00 */ u8 unk_00[0x30];
-    /* 0x30 */ f32 unk_30;
-};
-
-/* Used by obani_boss_set_health_floor. */
-struct ObaniBossSetHealthFloorVars {
-    /* 0x000 */ u8 unk_00[0x304];
-    /* 0x304 */ s16 unk_304;
-};
-
-/* Used by obani_boss_set_order. */
-struct ObaniBossSetOrderVars {
-    /* 0x000 */ u8 unk_00[0x301];
-    /* 0x301 */ s8 order;
-};
-
-/* Used by obani_boss_set_spot. */
-struct ObaniBossSetSpotVars {
-    /* 0x000 */ u8 unk_00[0x302];
-    /* 0x302 */ s8 unk_302;
-};
-
-/* Used by obani_boss_set_status. */
-struct ObaniBossSetStatusVars {
-    /* 0x000 */ u8 unk_00[0x300];
-    /* 0x300 */ s8 unk_300;
+    /* 0x301 */ u8 unk_301[0xF];
+    /* 0x310 */ u8 unk_310[0x10];
 };
 
 /* Used by obani_boss_start_attack. */
@@ -215,12 +156,6 @@ struct ObaniBossUpkeepVars {
     /* 0x304 */ s16 unk_304;
     /* 0x306 */ u8 unk_306[8];
     /* 0x30E */ s16 timer;
-};
-
-/* Used by obani_boss_vanish. */
-struct ObaniBossVanishVars {
-    /* 0x000 */ u8 unk_00[0x301];
-    /* 0x301 */ s8 order;
 };
 
 /* Used by obani_breakable_emit_sparks and obani_sparking_breakable_update. */
@@ -255,17 +190,6 @@ struct ObaniHelpZoneTriggerVars {
     /* 0x08 */ s32 zone;
 };
 
-/* Used by obani_homing_shot_draw. */
-struct ObaniHomingShotL21Vars {
-    /* 0x00 */ u8 unk_00[0x24];
-    /* 0x24 */ f32 angle;
-    /* 0x28 */ u8 unk_28[0xc];
-    /* 0x34 */ s32 trail_count;
-    /* 0x38 */ u8 unk_38[8];
-    /* 0x40 */ u8 unk_40[0x40];
-    /* 0x80 */ f32 trail_angle;
-};
-
 /* Used by obani_homing_shot_spawn and obani_homing_shot_update. */
 struct ObaniHomingShotVars {
     /* 0x00 */ vu0_v4 pos;
@@ -285,12 +209,6 @@ struct ObaniShockwaveVars {
     /* 0x78 */ s16 fade_timer;
     /* 0x7A */ s16 age;
     /* 0x7C */ f32 damage;
-};
-
-/* Used by obani_teleporter_get_spot and obani_teleporter_set_spot. */
-struct ObaniTeleporterL21Vars {
-    /* 0x000 */ u8 unk_00[0x302];
-    /* 0x302 */ s8 unk_302;
 };
 
 /* Used by obani_teleporter_get_status, obani_teleporter_get_wanted_status and 7 more. */

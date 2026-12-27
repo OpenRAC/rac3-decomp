@@ -8,6 +8,7 @@
 #include "structs/shared_gameplay_records.h"
 #include "structs/sound.h"
 #include "structs/globals_gameplay.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L19_003AAEA0 */
 #include "vu0.h"
@@ -63,7 +64,7 @@ extern s32 moby_play_sound(s32, s32, void *);
 extern void moby_set_state(void *, s32, s32);
 extern f32 angle_approach(void *, f32, void *, f32, f32, f32, s32);
 extern void quat_from_axis_rotation(void *, s32, f32);
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern void walker_step_facing_point(void *, void *);
 extern f32 vec_length_xy(void *);
 extern void approach_eased(f32 *, f32, f32 *, f32, f32, f32);
@@ -159,9 +160,9 @@ void searchlight_drone_update(struct Moby *moby) {
             }
         }
         if (pvars->target != 0) {
-            u8 *p = moby_damage_record(pvars->target);
+            struct DamageRecord *p = moby_damage_record(pvars->target);
             if (p != 0) {
-                p[0x31] = 0xFF;
+                p->unk_31[0] = 0xFF;
             }
         }
         if (pvars->target_found == 0 || pvars->cooldown == 0) {

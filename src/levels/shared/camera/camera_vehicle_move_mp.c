@@ -14,6 +14,7 @@
 #include "structs/globals_camera.h"
 #include "structs/globals_movie.h"
 #include "structs/camera_types.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L39_00572490 */
 #include "vu0.h"
@@ -36,7 +37,7 @@ extern void vec_set_length(void *, void *, f32);
 extern void vec3_cross(void *, void *, void *);
 extern void vec4_transform(void *, void *, void *);
 extern void vec3_lerp(f32 *, f32 *, f32 *, f32);
-extern u8 *moby_damage_record(void *);
+extern struct DamageRecord *moby_damage_record(void *);
 extern s32 coll_line(void *, void *, s32, void *, s32);
 extern s32 coll_sphere_push(void *, s32, u8 *, f32);
 
@@ -71,7 +72,7 @@ void camera_vehicle_move_mp(struct CameraVehicleCameraObject *camera_object)
     struct CameraVehicleVehicleInfo *vehicle_info;
     u8 *camera_data;
     struct CameraVehicleMoveVehicleVars *vehicle_vars;
-    struct Moby *damage_record;
+    struct DamageRecord *damage_record;
     u8 *coll_result;
     u8 *eased_offset;
     f32 offset_pitch;
@@ -174,7 +175,7 @@ void camera_vehicle_move_mp(struct CameraVehicleCameraObject *camera_object)
     qzero(&focus);
     damage_record = moby_damage_record(target_moby);
     if (damage_record != 0) {
-        vec_scale(&focus, &target_moby->matrix[2], damage_record->position.x);
+        vec_scale(&focus, &target_moby->matrix[2], damage_record->aim_height);
     }
     vec_add_ab(&focus, &focus, &pos);
     hit = 0;

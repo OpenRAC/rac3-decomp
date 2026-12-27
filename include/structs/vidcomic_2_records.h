@@ -9,15 +9,6 @@
 
 struct Moby;
 
-/* Used by vidcomic_blob_common_update. */
-struct VidcomicBlobHit {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 unk_10;
-    /* 0x20 */ void *source;
-    /* 0x24 */ u8 unk_24[8];
-    /* 0x2C */ f32 damage;
-};
-
 /* Used by vidcomic_blob_goo_particle_update. */
 struct VidcomicBlobGooRecord {
     /* 0x00 */ struct Moby *owner;
@@ -91,38 +82,12 @@ struct VidcomicSpitterStreakRecord2 {
     /* 0x0C */ f32 unk_0C;
 };
 
-/* Used by vidcomic_spitter_take_hits. */
-struct VidcomicSpitterTakeHit {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ u8 unk_14[0xc];
-    /* 0x20 */ void *unk_20;
-    /* 0x24 */ u8 unk_24[8];
-    /* 0x2C */ f32 damage;
-};
-
 /* Used by vidcomic_blob_goal_x. */
 struct VidcomicBlobGoalXCollision {
     /* 0x00 */ u8 unk_00[0x18];
     /* 0x18 */ void *hit_moby;
     /* 0x1C */ u8 unk_1C[0x4];
     /* 0x20 */ f32 unk_20;
-};
-
-/* Used by vidcomic_breakable_update. */
-struct VidcomicBreakableRecord {
-    /* 0x00 */ u8 unk_00[0x20];
-    /* 0x20 */ void *unk_20;
-    /* 0x24 */ u8 unk_24[0x8];
-    /* 0x2C */ f32 unk_2C;
-};
-
-/* Used by vidcomic_breakable_update_l33. */
-struct VidcomicBreakableUpdateL33Damage {
-    /* 0x00 */ u8 unk_00[0x20];
-    /* 0x20 */ void *unk_20;
-    /* 0x24 */ u8 unk_24[0x8];
-    /* 0x2C */ f32 unk_2C;
 };
 
 /* Used by vidcomic_camera_update_l33. */

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/boot_elf.h"
 #include "names/variants/boot_elf/text/ui/hud_health_draw.h"
 #include "structs/hero.h"
@@ -21,7 +22,7 @@ extern struct ItemOwned item_owned[];
 extern s32 hero_max_health[];
 extern s32 hud_health_max_text[2];
 extern char hud_health_max_format[];
-extern VehicleHealthRecord *moby_damage_record(HudHealthDrawView *);
+extern struct DamageRecord *moby_damage_record(HudHealthDrawView *);
 extern f32 fast_cos(f32);
 extern s32 hud_digit_sprite_key(s32);
 extern void cap_f32_in_place(f32 *, f32);
@@ -40,7 +41,7 @@ __asm__(".extern D_001D9558, 4");
    hero drives one), sets the digit glyphs and the maximum text, lays them out, and makes them
    pulse red while health is under 15%. */
 void hud_health_draw(void) {
-    extern VehicleHealthRecord *moby_damage_record(HudHealthDrawView *);
+    extern struct DamageRecord *moby_damage_record(HudHealthDrawView *);
     extern void cap_f32_in_place(f32 *, f32);
     extern s32 gui_element_set_size_by_id(s32, f32, f32);
     extern s32 gui_element_set_position_by_id(s32, f32, f32);
@@ -64,9 +65,9 @@ void hud_health_draw(void) {
     max_health = initial;
     if (hero_short[0].state == 0x31 && hero_short[0].vehicle_moby &&
         (hero_short[0].vehicle_moby->unk_AA == 0x1A17 || hero_short[0].vehicle_moby->unk_AA == 0x107E)) {
-        VehicleHealthRecord *damage_record = moby_damage_record(hero_short[0].vehicle_moby);
+        struct DamageRecord *damage_record = moby_damage_record(hero_short[0].vehicle_moby);
         if (damage_record) {
-            health_points = (s32)(damage_record->unk_00 * 100.0f / damage_record->unk_04);
+            health_points = (s32)(damage_record->health * 100.0f / damage_record->max_health);
             max_health = 100;
         }
     }

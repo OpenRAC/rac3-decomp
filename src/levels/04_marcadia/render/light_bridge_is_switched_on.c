@@ -260,14 +260,14 @@ __asm__(".extern D_L04_001DFD9C, 16");
  */
 s32 moby_group_all_on_sequence(struct Moby *moby, s32 sequence) {
     u16 *member;
-    u8 *other;
+    struct Moby *other;
     member = moby_group_table[moby->group];
     while (moby->group != 0xFF && moby->group <= moby_group_last_index && member != 0 &&
            ((s16)member[-1] >= 0 || member == moby_group_table[moby->group])) {
         other = moby_array + ((*member & 0x7FFF) << 8);
         if (other == 0) break;
         member++;
-        if (other[0x43] != sequence) return 0;
+        if (other->cur_seq != sequence) return 0;
     }
     return 1;
 }
@@ -362,7 +362,7 @@ void light_bridge_draw(struct Moby *moby) {
             return;
         if (segment->unk_42 != 3)
             continue;
-        mat4_from_mat3(matrix, (u8 *)segment + 0xC0);
+        mat4_from_mat3(matrix, &segment->unk_C0);
         matrix[3] = segment->unk_10;
         matrix[3].w = 1.0f;
         pvars = segment->pvars;

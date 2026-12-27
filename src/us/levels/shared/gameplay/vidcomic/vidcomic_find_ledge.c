@@ -3,6 +3,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/hero.h"
 #include "structs/gameplay_types.h"
+#include "structs/enemy.h"
 
 extern struct Hero hero_us;
 extern f32 fast_atan2_us(f32, f32);
@@ -33,7 +34,7 @@ extern f32 vec3_dot_us(void *, void *);
 extern f32 fast_cos_us(f32);
 extern void vec_rotate_by_matrix_us(void *, void *, void *);
 extern s32 coll_sphere_push(void *, s32, f32, void *);
-extern u8 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern u8 *moby_moving_collision_us(u8 *);
 
 
@@ -123,7 +124,7 @@ s32 vidcomic_find_ledge_us(s8 *pos_, s8 *rot, s8 *out_) {
         if (hit) {
 
             if (D_L30_001E9000_004E2300.moby != 0) {
-                VidcomicFindLedgeData *m1;
+                struct DamageRecord *m1;
                 VidcomicFindLedgeDataView *m2;
                 hit = 0;
                 m1 = moby_damage_record_us(D_L30_001E9000_004E2300.moby);

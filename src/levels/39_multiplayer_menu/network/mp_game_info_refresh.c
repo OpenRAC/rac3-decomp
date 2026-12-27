@@ -46,7 +46,6 @@ typedef struct GameInfoPendingData {
 } GameInfoPendingData;
 
 
-
 typedef struct GameInfoNameItemData {
     u8 pad0[0x144];
     GameInfoWidget *nameItem;

@@ -12,6 +12,7 @@
 
 /* localdecomp:start func_L39_00667700 */
 #include "vu0.h"
+#include "structs/guber.h"
 typedef struct VehicleExitRecord {
     /* 0x000 */ u8 unk_00[0x2D0];
     /* 0x2D0 */ struct Moby *moby;
@@ -91,7 +92,7 @@ void vehicle_remove_driver(VehicleExitRecord *vehicle, struct MpHero *player, s3
         *(s32 *)&player->rotation.x = 0;
         *(s32 *)&player->rotation.y = 0;
         if (!(u8)IsState_00667700(player, 0x31)) {
-            (*(void (**)(void *, s32, s32, s32, s32))((u8 *)player->vtable + 0x34))(player, 0, 1, 0, 1);
+            (((struct GuberVtable *) player->vtable)->set_state)(player, 0, 1, 0, 1);
             if (clear_flag != 0) {
                 player->can_look = 0;
             } else {

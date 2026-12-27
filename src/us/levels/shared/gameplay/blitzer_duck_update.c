@@ -7,6 +7,7 @@
 #include "structs/moby.h"
 #include "structs/weapon.h"
 #include "structs/gameplay_types.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L01_003D7998 */
 
@@ -48,7 +49,7 @@ extern s32 timer_tick_us(void *);
 /* the file declares `moby_set_state` with void * and with u8 * (in other functions): an alias of its own */
 extern void moby_set_state(void *, s32, s32);
 extern void moby_anim_blend_us(void *, s32, s32, s32);
-extern u8 *moby_damage_record_us(void *);
+extern struct DamageRecord *moby_damage_record_us(void *);
 extern void vec_scale_us(void *, void *, f32);
 extern f32 vec_distance_squared(void *, void *);
 extern void func_L01_00445208_003D7998(void *, void *, void *, f32, f32, f32);
@@ -82,7 +83,7 @@ void blitzer_duck_update_us(struct Moby *m) {
     f32 d4;
     f32 saved;                      /* the distance in state 2, the old speed in state 4 */
     f32 saved2;
-    struct Moby *r;
+    struct DamageRecord *r;
     struct Moby *t;
     struct Moby *n;
     struct Moby *h;
@@ -118,7 +119,7 @@ void blitzer_duck_update_us(struct Moby *m) {
             a = t->position;
             r = moby_damage_record_us(v->target);
             if (r != 0) {
-                vec_scale_us(&a, v->target->matrix + 2, r->position.x);
+                vec_scale_us(&a, v->target->matrix + 2, r->aim_height);
                 vec_add_ab(&a, &a, &v->target->position);
             }
             f = vec_distance_squared(&a, &m->position);
@@ -143,7 +144,7 @@ void blitzer_duck_update_us(struct Moby *m) {
                     b = n->position;
                     r = moby_damage_record_us(v->target);
                     if (r != 0) {
-                        vec_scale_us(&b, v->target->matrix + 2, r->position.x);
+                        vec_scale_us(&b, v->target->matrix + 2, r->aim_height);
                         vec_add_ab(&b, &b, &v->target->position);
                     }
                     if (coll_line_us(&m->position, &b, 2, m, 0) != 0) {

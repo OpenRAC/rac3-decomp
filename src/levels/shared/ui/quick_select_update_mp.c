@@ -96,7 +96,7 @@ extern void quick_select_hold_start_mp(s32);
 extern s32 quick_select_hold_done_mp(s32);
 extern void quick_select_hold_reset_mp(s32);
 extern void quick_select_cancel_clear_mp(s32);
-extern s32 fast_subtract_rotations_cf(void *);
+extern s32 timer_tick_byte(void *);
 extern void quick_select_close_mp(u8 *, s32);
 extern s32 timer_tick_short(void *);
 extern f32 fast_atan2(f32, f32);
@@ -162,7 +162,7 @@ void quick_select_update_mp(MpQuickSelectRing *ring) {
             mp_quick_select_fill((u8 *)ratchet);
         }
     } else if (!blocked && (ratchet->unk_2534->buttons_held & 0x10)) {
-        if (fast_subtract_rotations_cf(&quick_select_second_page_timers_mp[player_index])) {
+        if (timer_tick_byte(&quick_select_second_page_timers_mp[player_index])) {
             mp_quick_select_fill((u8 *)ratchet);
         }
     }

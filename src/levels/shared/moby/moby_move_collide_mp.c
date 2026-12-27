@@ -10,9 +10,11 @@
 #include "structs/shared_moby_records.h"
 #include "structs/globals_gameplay.h"
 #include "structs/moby_types.h"
+#include "structs/enemy.h"
 
 /* localdecomp:start func_L39_00554E60 */
 #include "vu0.h"
+#include "structs/guber.h"
 
 
 extern struct CollResult coll_result;
@@ -218,6 +220,7 @@ retry:
 
 /* localdecomp:start func_L39_00555548 */
 #include "vu0.h"
+#include "structs/guber.h"
 
 
 __asm__(".extern D_L39_0024B294, 4");
@@ -255,7 +258,7 @@ extern s32 morphed_player_jump_gravity_delay;
 
 extern void morphed_player_end_mp(void *, s32, s32);
 extern s32 moby_move_collide_mp(struct Moby *, vu0_v4 *, struct MpHero *, f32, f32, f32, f32);
-extern MorphedPlayerHit *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern MorphedPlayerAttackerGuber *moby_owner_guber(void *);
 extern void blob_shadow_add(void *, f32);
 extern s32 timer_tick(void *);
@@ -297,10 +300,10 @@ void morphed_player_update_mp(struct Moby *moby) {
         return;
     }
     if (ratchet->is_local != 0) {
-        MorphedPlayerHit *s18 = damage_queue_get(moby, 0x0B030001, 0);
+        struct MobyHit *s18 = damage_queue_get(moby, 0x0B030001, 0);
         if (s18 != 0) {
-            MorphedPlayerAttackerGuber *s17 = (s18->moby != 0) ? moby_owner_guber(s18->moby) : 0;
-            if (s17 == 0 || s17->vt14->f1C(s17, ratchet->team) == 0 || (s18->moby != 0 && s18->moby->oclass == 0x18AB)) {
+            MorphedPlayerAttackerGuber *s17 = (s18->attacker != 0) ? moby_owner_guber(s18->attacker) : 0;
+            if (s17 == 0 || s17->vt14->f1C(s17, ratchet->team) == 0 || (s18->attacker != 0 && s18->attacker->oclass == 0x18AB)) {
                 *(u32 *)&ratchet->killer_uid = (s17 != 0) ? s17->unk_00 : 0xFFFFFFFF;
                 ratchet->unk_24D0 = -1;
                 hero_morph_end_send_mp(ratchet, 0, 1, 0);
@@ -607,6 +610,7 @@ void morphed_player_update_mp(struct Moby *moby) {
 
 /* localdecomp:start func_L39_00556448 */
 #include "vu0.h"
+#include "structs/guber.h"
 
 extern s32 net_time[];
 extern vu0_v4 coll_hit_point_mp[];
@@ -668,6 +672,7 @@ u8 *morphed_player_spawn_mp(struct MorphedPlayerSpawnBody *body, struct MpHero *
 
 /* localdecomp:start func_L39_00556638 */
 #include "vu0.h"
+#include "structs/guber.h"
 
 extern vu0_q coll_hit_position;
 extern u8 hero_value_decode_table[];
@@ -722,11 +727,11 @@ void morphed_player_end_mp(void *moby_arg, s32 place_hero, s32 a2) {
             ratchet->rotation = moby->rotation;
         }
         if (place_hero != 0) {
-            u8 *q;
+            struct DamageRecord *q;
             hero_clear_weapons_mp(ratchet);
-            q = (u8 *)moby_damage_record((u8 *)ratchet->body_moby);
+            q = moby_damage_record((u8 *)ratchet->body_moby);
             if (q != 0) {
-                q[0xE] = 1;
+                q->life_state = 1;
             }
             if (ratchet->is_local != 0) {
                 ratchet->can_look = 1;
@@ -766,7 +771,7 @@ void morphed_player_end_mp(void *moby_arg, s32 place_hero, s32 a2) {
             }
             if ((u8)flag) {
                 hero_die_mp(ratchet, 0);
-                (*(s32 (**)(void *, s32, s32, s32, s32))((u8 *)ratchet->vtable + 0x34))(ratchet, 0x76, 0, 1, 0);
+                (((s32 (*)(void *, s32, s32, s32, s32)) ((struct GuberVtable *) ratchet->vtable)->set_state))(ratchet, 0x76, 0, 1, 0);
                 if (ratchet->is_local == 0) {
                     ratchet->can_look = 2;
                 }

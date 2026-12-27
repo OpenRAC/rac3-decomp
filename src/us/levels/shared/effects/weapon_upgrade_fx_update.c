@@ -7,6 +7,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "structs/effects_types.h"
+#include "structs/particle.h"
 
 
 /* localdecomp:start func_L01_0038FEF0 */
@@ -33,7 +34,7 @@ void weapon_upgrade_fx_update_us(struct Moby *moby) {
     extern void weapon_upgrade_fx_strand_spawn_us(struct Moby *);
     extern void weapon_upgrade_fx_sparks_spawn_us(struct Moby *);
     extern s32 rand_int_us(s32, s32);
-    extern u8 *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     extern void light_remove(s32);
     extern void weapon_upgrade_fx_strands_update(struct Moby *);
     extern void weapon_upgrade_fx_glows_update(struct Moby *);
@@ -56,7 +57,7 @@ void weapon_upgrade_fx_update_us(struct Moby *moby) {
     case 3: {
         s32 colour, i;
         s32 kind;
-        u8 *particle;
+        struct Particle *particle;
         if ((vars->timer & 7) == 0) weapon_upgrade_fx_strand_spawn_us(moby);
         timer_tick_us(&vars->timer);
         weapon_upgrade_fx_sparks_spawn_us(moby);
@@ -74,7 +75,7 @@ void weapon_upgrade_fx_update_us(struct Moby *moby) {
             particle = particle_spawn_sprite_us(point, zero_vector_us_l01, life, colour, rand_int_us(-1, -3), 0x30, 0, 31500.001953125f, 157500.0f, -0.000277777785f, 0);
             if (particle) {
                 s32 index = rand_int_us(0, 3);
-                particle[2] = ((WeaponUpgradeFxUpdateParticleTypeTextures *)particle_type_textures_us)->table[index];
+                particle->texture = ((WeaponUpgradeFxUpdateParticleTypeTextures *)particle_type_textures_us)->table[index];
             }
             i--;
         } while (i >= 0);

@@ -158,48 +158,6 @@ struct EnergyBallVars {
     /* 0x10 */ vu0_v4 unk_10;
 };
 
-/* Used by energy_orb_glow_draw. */
-struct EnergyOrbGlowVars {
-    /* 0x000 */ u8 unk_00[0x20];
-    /* 0x020 */ f32 unk_20;
-    /* 0x024 */ f32 unk_24;
-    /* 0x028 */ u8 unk_28[0x24];
-    /* 0x04C */ f32 unk_4C;
-    /* 0x050 */ u8 unk_50[0xd10];
-    /* 0xD60 */ f32 scroll;
-};
-
-/* Used by energy_orb_ribbons_draw. */
-struct EnergyOrbRibbonsVars {
-    /* 0x00 */ u8 unk_00[0x44];
-    /* 0x44 */ s32 color;
-};
-
-/* Used by energy_orb_ribbons_reset. */
-struct EnergyOrbRibbonsResetVars {
-    /* 0x000 */ u8 unk_00[0x28];
-    /* 0x028 */ s32 total;
-    /* 0x02C */ u8 unk_2C[0x16];
-    /* 0x042 */ s16 timer;
-    /* 0x044 */ u8 unk_44[0x60c];
-    /* 0x650 */ f32 ang_650;
-    /* 0x654 */ f32 ang_654;
-    /* 0x658 */ f32 ang_658;
-    /* 0x65C */ u8 unk_65C[0x604];
-    /* 0xC60 */ f32 ang_C60;
-    /* 0xC64 */ f32 ang_C64;
-    /* 0xC68 */ f32 ang_C68;
-};
-
-/* Used by energy_orb_ribbons_step. */
-struct EnergyOrbRibbonsStepVars {
-    /* 0x00 */ u8 unk_00[0x28];
-    /* 0x28 */ s32 unk_28;
-    /* 0x2C */ u8 unk_2C[0x16];
-    /* 0x42 */ s16 frames_left;
-    /* 0x44 */ s32 unk_44;
-};
-
 /* Used by eruption_patch_init, eruption_patch_update and sprite_burst_spawn_scattered. */
 struct EruptionPatchVars {
     /* 0x00 */ vu0_v4 unk_00;
@@ -485,16 +443,6 @@ struct FinalBossL20Vars {
     /* 0x00 */ s32 unk_00;
 };
 
-/* Used by green_orb_glow_draw. */
-struct GreenOrbGlowVars {
-    /* 0x000 */ f32 roll_a;
-    /* 0x004 */ f32 roll_b;
-    /* 0x008 */ u8 unk_08[0x24];
-    /* 0x02C */ f32 beam_length;
-    /* 0x030 */ u8 unk_30[0xd10];
-    /* 0xD40 */ f32 beam_scroll;
-};
-
 /* Used by green_orb_lightning_build, green_orb_lightning_draw and 2 more. */
 struct GreenOrbLightningVars {
     /* 0x000 */ f32 roll_a;
@@ -571,12 +519,6 @@ struct LightningEmitterVars {
     /* 0x66C */ s32 unk_66C;
 };
 
-/* Used by lightning_l20_bolt_draw. */
-struct LightningBoltL20Vars {
-    /* 0x00 */ u8 unk_00[0x14];
-    /* 0x14 */ s32 color;
-};
-
 /* Used by moby_1d91_spawn. */
 struct Moby1d91Vars {
     /* 0x00 */ vu0_v4 unk_00;
@@ -622,28 +564,6 @@ struct RedOrbGlowVars {
     /* 0xD40 */ f32 unk_D40;
 };
 
-/* Used by red_orb_lightning_build. */
-struct RedOrbLightningBuildVars {
-    /* 0x000 */ u8 unk_00[8];
-    /* 0x008 */ s32 unk_08;
-    /* 0x00C */ u8 unk_0C[0x16];
-    /* 0x022 */ s16 count;
-    /* 0x024 */ u8 unk_24[0x60c];
-    /* 0x630 */ f32 unk_630;
-    /* 0x634 */ f32 unk_634;
-    /* 0x638 */ f32 unk_638;
-    /* 0x63C */ u8 unk_63C[0x604];
-    /* 0xC40 */ f32 unk_C40;
-    /* 0xC44 */ f32 unk_C44;
-    /* 0xC48 */ f32 unk_C48;
-};
-
-/* Used by red_orb_lightning_draw. */
-struct RedOrbLightningVars {
-    /* 0x00 */ u8 unk_00[0x24];
-    /* 0x24 */ s32 color;
-};
-
 /* Used by red_orb_lightning_update and red_orb_update. */
 struct RedOrbVars {
     /* 0x00 */ f32 roll_a;
@@ -670,14 +590,6 @@ struct ShockwaveRingVars {
     /* 0x18 */ s32 unk_18;
     /* 0x1C */ f32 unk_1C;
     /* 0x20 */ f32 unk_20;
-};
-
-/* Used by soldier_bot_l20_frame_end and soldier_bot_l20_thruster_particles. */
-struct SoldierBotL20Vars {
-    /* 0x000 */ u8 unk_00[0x220];
-    /* 0x220 */ vu0_v4 unk_220;
-    /* 0x230 */ u8 unk_230[0x1bc];
-    /* 0x3EC */ struct Moby *unk_3EC;
 };
 
 #endif

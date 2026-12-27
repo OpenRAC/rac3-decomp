@@ -281,7 +281,7 @@ void model_widget_get_bounds(ModelWidgetPlacement *widget, f32 *parent_rect, f32
 /* localdecomp:start func_003F2148 */
 /* Updates a model widget: calls its callback, if it has one, with a. Returns 0. */
 s32 model_widget_update(void *widget, s32 arg) {
-    void (*callback)(s32) = *(void (**)(s32))((u8 *)widget + 0x34);
+    void (*callback)(s32) = ((struct GuiSpriteElement *) widget)->on_update;
     if (callback != 0) {
         callback(arg);
     }

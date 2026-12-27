@@ -2,6 +2,7 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
 #include "structs/gameplay_types.h"
+#include "structs/moby.h"
 
 /* localdecomp:start func_L39_0051BFA8 */
 #include "vu0.h"
@@ -14,8 +15,8 @@ extern void vec_rotate_by_matrix_us(void *, void *, void *);
 /* Update of an effect attached to a class 0xA5D moby: it travels along the owner's local axis,
    keeps the owner's rotation, grows, fades past distance 8 and is removed at 8.8, on timeout or
    when the owner is gone. */
-void owner_axis_effect_update_mp_us(OwnerAxisEffectMoby *self) {
-    OwnerAxisEffectVars *v = self->pvars;
+void owner_axis_effect_update_mp_us(struct Moby *self) {
+    OwnerAxisEffectVars *v = self->pvar;
     OwnerAxisEffectOwner *o;
     void *b;
 
@@ -26,11 +27,11 @@ void owner_axis_effect_update_mp_us(OwnerAxisEffectMoby *self) {
         return;
     }
     b = o->owner_pvars;
-    qzero(self->position);
-    self->position[1] = -v->unk_04;
-    vec_rotate_by_matrix_us(self->position, self->position, &v->owner->_pAC[20]);
-    vec_add_ba(self->position, self->position, b);
-    self->rotation = v->owner->rotation;
+    qzero(&self->position.x);
+    self->position.y = -v->unk_04;
+    vec_rotate_by_matrix_us(&self->position.x, &self->position.x, &v->owner->_pAC[20]);
+    vec_add_ba(&self->position.x, &self->position.x, b);
+    *(vu0_q *)&self->rotation = v->owner->rotation;
     if (v->unk_04 > 8.0f) {
         self->opacity = (1.0f - (v->unk_04 - 8.0f) * 10.0f) * 127.0f;
     }

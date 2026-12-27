@@ -2,6 +2,7 @@
 #include "names/us/levels/shared.h"
 #include "structs/shared_vehicles_records.h"
 #include "structs/moby.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L39_00667FF0 */
 #include "vu0.h"
@@ -12,7 +13,7 @@ typedef union {
 extern s32 net_time_us[];
 extern f32 rand_range_mp_us(f32, f32);
 extern s32 rand_int_mp_us(s32, s32);
-extern struct VehicleSpawnSmokeParticle *particle_spawn_smoke_us(f32, f32, f32, f32, void *, s32, void *, u32, s32);
+extern struct Particle *particle_spawn_smoke_us(f32, f32, f32, f32, void *, s32, void *, u32, s32);
 
 /* from the shape of `moby_point_dark_smoke` */
 /* When a1's byte at 0xBC is 9 and a threshold on a0 is met, spawns one rising smoke particle with
@@ -20,8 +21,8 @@ extern struct VehicleSpawnSmokeParticle *particle_spawn_smoke_us(f32, f32, f32, 
 void vehicle_spawn_smoke_us(struct VehicleRecord2 *a0, struct Moby *a1) {
     VehicleSmokeQword vel;
     VehicleSmokeQword pt;
-    struct VehicleSpawnSmokeParticle *particle;
-    struct VehicleSpawnSmokeRecord *data;
+    struct Particle *particle;
+    SmokeData *data;
     s32 r;
 
     if (a1->class_byte == 9 && a0->unk_2E8 - 100 >= net_time_us[0]) {
@@ -31,15 +32,15 @@ void vehicle_spawn_smoke_us(struct VehicleRecord2 *a0, struct Moby *a1) {
         vel.f[2] += (rand_range_mp_us(0.0f, 1.25f) + 0.25f) * 0.0166666675f;
         particle = particle_spawn_smoke_us(0.0f, 1.0f, 1.01f, 210000.0f, &pt, 1, &vel, 0x101010, 0);
         if (particle != 0) {
-            particle->unk_03 = 0x44;
-            particle->unk_0A = rand_int_mp_us(0x3C, 0xA0);
-            particle->unk_09 = 100;
-            data = (u8 *)particle + 0x20;
+            particle->blend = 0x44;
+            particle->timer = rand_int_mp_us(0x3C, 0xA0);
+            particle->draw_range = 100;
+            data = &particle->data.smoke;
             r = rand_int_mp_us(1, 10);
-            data->unk_04 = 3;
-            data->unk_0A = 0x7F;
-            data->unk_1C = r;
-            data->unk_0B = particle->unk_0A;
+            data->state = 3;
+            data->alpha = 0x7F;
+            data->drift.w = r;
+            data->fade_frames = particle->timer;
         }
     }
 }

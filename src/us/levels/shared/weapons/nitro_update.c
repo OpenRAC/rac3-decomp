@@ -5,6 +5,7 @@
 #include "structs/moby.h"
 #include "common.h"
 #include "vu0.h"
+#include "structs/enemy.h"
 extern u8 item_weapon_rows_us[];
 #include "vu0.h"
 extern void vec_rotate_axis_us(void *, void *, void *, f32);
@@ -56,7 +57,7 @@ void nitro_update_us(struct Moby *m)
 {
     extern void moby_point_position_us(s32, s32, void *);
     extern void moby_anim_blend_flags(u8 *, s32, s32, s32, s32);
-    extern f32 *moby_damage_record_us(void *);
+    extern struct DamageRecord *moby_damage_record_us(void *);
     extern f32 vec_distance_us(void *, void *);
     extern s32 timer_tick_us(void *);
     extern struct Moby *gun_aim_target(void *, void *, f32, f32, f32, f32, void *, s32, s32, s32, f32, s32, void *, s32, s32, s32);
@@ -93,8 +94,8 @@ void nitro_update_us(struct Moby *m)
         item_flags_us[0x77] |= 0x20;
     if (hero_us.lockon_target != 0 && ((u8 *)hero_us.lockon_target)[0x20] != 0xFE &&
         ((u8 *)hero_us.lockon_target)[0x20] != 0xFD) {
-        f32 *health = moby_damage_record_us(hero_us.lockon_target);
-        if (health != 0 && 0.0f < *health &&
+        struct DamageRecord *health = moby_damage_record_us(hero_us.lockon_target);
+        if (health != 0 && 0.0f < health->health &&
             vec_distance_us((u8 *)hero_us.lockon_target + 0x10, &m->position) < nitro_max_range_us)
             target = hero_us.lockon_target;
     }

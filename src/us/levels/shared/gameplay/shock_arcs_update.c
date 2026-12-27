@@ -8,6 +8,7 @@
 #include "structs/aquatos_records.h"
 #include "structs/globals_gameplay.h"
 #include "structs/gameplay_types.h"
+#include "structs/enemy.h"
 /* localdecomp:start func_L01_0034C870 */
 #include "vu0.h"
 extern struct ShockArcs shock_arcs_us[];
@@ -18,7 +19,7 @@ extern struct ShockArcs shock_arcs_us[];
    and, on arrival, queues the damage hit and throws sparks. An arc is freed once its linger time
    ends. */
 void shock_arcs_update_us(struct SoldierLink *owner) {
-    extern u8 *moby_damage_record_us(void *);
+    extern struct DamageRecord *moby_damage_record_us(void *);
     extern void gravity_direction_us(void *, f32 *, s32);
     extern void vec_scale_us(f32 *, f32 *, f32);
     extern f32 angle_add_us(f32, f32);
@@ -36,14 +37,14 @@ void shock_arcs_update_us(struct SoldierLink *owner) {
     s32 i;
     for (i = 0; i < 48; i++) {
         struct ShockArcsArc *p = &shock_arcs_us[i];
-        struct Moby *info;
+        struct DamageRecord *info;
         if (p->unk_AC != owner) continue;
         p->unk_20 = p->unk_40;
         if (p->moby2) {
             info = moby_damage_record_us(p->moby2);
             if (info) {
-                gravity_direction_us(((u8 *)p->moby2) + 0x10, (f32 *)&delta, 1);
-                vec_scale_us((f32 *)&delta, (f32 *)&delta, info->position.x);
+                gravity_direction_us(&((struct Moby *) p->moby2)->position, (f32 *)&delta, 1);
+                vec_scale_us((f32 *)&delta, (f32 *)&delta, info->aim_height);
                 vec_copy(&temporary, &delta);
                 __asm__(
                     "lqc2 $vf2, %3\n\t"
@@ -88,8 +89,8 @@ void shock_arcs_update_us(struct SoldierLink *owner) {
         if (p->moby) {
             info = moby_damage_record_us(p->moby);
             if (info) {
-                gravity_direction_us(((u8 *)p->moby) + 0x10, (f32 *)&delta, 1);
-                vec_scale_us((f32 *)&delta, (f32 *)&delta, info->position.x);
+                gravity_direction_us(&((struct Moby *) p->moby)->position, (f32 *)&delta, 1);
+                vec_scale_us((f32 *)&delta, (f32 *)&delta, info->aim_height);
                 vec_copy(&temporary, &delta);
                 __asm__(
                     "lqc2 $vf2, %3\n\t"
@@ -119,8 +120,8 @@ void shock_arcs_update_us(struct SoldierLink *owner) {
                     owner->next = ((ShockArcsArcUnkCC *)p->unk_CC)->unk_20;
                     damage_info_fill(damage, owner, 0x410000, dmg, &delta);
                 }
-                ((u8 *)damage)[0x18] = 5;
-                ((u8 *)damage)[0x19] = 3;
+                ((struct FireballDamage *) damage)->unk_18[0] = 5;
+                ((struct FireballDamage *) damage)->unk_18[1] = 3;
                 ((struct FireballDamage *)damage)->oclass = owner->class_id;
                 damage_queue(p->moby, damage);
                 p->unk_C0 = 1;

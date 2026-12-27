@@ -21,7 +21,7 @@ extern void sound_stop_mp(s32);
    (or a blend curve), moves to the next keyframes, loops or jumps as asked, plays the sequence's
    sound events and updates the moby's voice sound and its frame position. */
 void hero_anim_advance_mp(MpHeroAnimAdvanceState *ratchet) {
-    MpAnimatedHeroMoby *moby = ratchet->body_moby;
+    struct Moby *moby = ratchet->body_moby;
     u8 old_keyframe;
     f32 old_time;
     s32 not_blending;
@@ -32,10 +32,10 @@ void hero_anim_advance_mp(MpHeroAnimAdvanceState *ratchet) {
     f32 old_frame;
 
     ratchet->anim_flags &= ~3;
-    old_keyframe = moby->keyframe;
+    old_keyframe = moby->prev_key;
     old_time = moby->anim_time;
-    not_blending = (moby->anim_index == moby->anim_index2);
-    if (moby->anim_index == moby->anim_index2) {
+    not_blending = (moby->prev_seq == moby->cur_seq);
+    if (moby->prev_seq == moby->cur_seq) {
         moby->anim_time = old_time + ratchet->anim_speed * (ratchet->anim_key_rate * 1.2f);
     } else if (ratchet->anim_blend_curve >= 0) {
         moby->anim_time = hero_anim_blend_curves[ratchet->anim_blend_curve][ratchet->anim_blend_step++];
@@ -50,50 +50,50 @@ void hero_anim_advance_mp(MpHeroAnimAdvanceState *ratchet) {
     }
     time_step = moby->anim_time - old_time;
     while (moby->anim_time >= 1.0f) {
-        if (moby->anim_index != moby->anim_index2) {
-            moby->anim_index = moby->anim_index2;
-            moby->anim_trigger_count = moby->pclass->anim[moby->anim_index]->anim_trigger_count;
+        if (moby->prev_seq != moby->cur_seq) {
+            moby->prev_seq = moby->cur_seq;
+            moby->anim_trigger_count = moby->pclass->sequences[moby->prev_seq]->trigger_count;
         }
         ratchet->anim_blend_curve = -1;
         ratchet->anim_flags |= 1;
-        moby->keyframe = moby->counter;
+        moby->prev_key = moby->cur_key;
         moby->prev_keyframe = moby->cur_keyframe;
-        moby->counter++;
+        moby->cur_key++;
         if (ratchet->queued_frame_request != 0) {
             ratchet->queued_frame_request = 0;
             ratchet->anim_key_rate = hero_anim_loop_exit_rate_mp;
             moby->anim_time = ratchet->queued_frame_request;
-            moby->counter = ratchet->queued_anim_frame;
-            moby->cur_keyframe = moby->pclass->anim[moby->anim_index2]->unk_1C[moby->counter];
+            moby->cur_key = ratchet->queued_anim_frame;
+            moby->cur_keyframe = moby->pclass->sequences[moby->cur_seq]->frames[moby->cur_key];
             hero_anim_clear_loop_mp(ratchet);
         } else {
-            if (ratchet->anim_loop_frame != -1 && ratchet->queued_anim_frame < moby->counter) {
+            if (ratchet->anim_loop_frame != -1 && ratchet->queued_anim_frame < moby->cur_key) {
                 ratchet->anim_key_rate = 0.33333334f;
                 moby->anim_time = 0.0f;
-                moby->counter = ratchet->anim_loop_frame;
-                moby->cur_keyframe = moby->pclass->anim[moby->anim_index2]->unk_1C[moby->counter];
+                moby->cur_key = ratchet->anim_loop_frame;
+                moby->cur_keyframe = moby->pclass->sequences[moby->cur_seq]->frames[moby->cur_key];
             } else {
-                if (moby->counter >= moby->pclass->anim[moby->anim_index2]->unk_10) {
-                    moby->counter = 0;
+                if (moby->cur_key >= moby->pclass->sequences[moby->cur_seq]->frame_count) {
+                    moby->cur_key = 0;
                     ratchet->anim_flags |= 2;
                 }
-                moby->cur_keyframe = moby->pclass->anim[moby->anim_index2]->unk_1C[moby->counter];
+                moby->cur_keyframe = moby->pclass->sequences[moby->cur_seq]->frames[moby->cur_key];
                 moby->anim_time -= 1.0f;
                 moby->anim_time /= ratchet->anim_key_rate;
-                ratchet->anim_key_rate = *moby->prev_keyframe;
+                ratchet->anim_key_rate = *(f32 *)moby->prev_keyframe;
                 moby->anim_time *= ratchet->anim_key_rate;
             }
         }
     }
     if (not_blending && moby->anim_trigger_count != 0) {
-        MpAnimSequence *sequence = moby->pclass->anim[moby->anim_index];
+        MpAnimSequence *sequence = ((MpAnimSequence *)moby->pclass->sequences[moby->prev_seq]);
         s32 *events = (s32 *)&sequence->unk_1C[sequence->unk_10];
-        new_position = (moby->keyframe << 4) + (s32)(moby->anim_time * 16.0f);
+        new_position = (moby->prev_key << 4) + (s32)(moby->anim_time * 16.0f);
         old_position = (old_keyframe << 4) + (s32)(old_time * 16.0f);
         for (i = 0; i < sequence->anim_trigger_count; i++, events++) {
             event = *events;
             if (old_position < (event >> 16) && !(new_position < (event >> 16))) {
-                if (moby->anim_index != moby->anim_index2 || moby->anim_index != 0x28) {
+                if (moby->prev_seq != moby->cur_seq || moby->prev_seq != 0x28) {
                     u16 id = event;
                     if (id - 0x25 < 3U && moby->oclass != 0x171C) id = 0;
                     moby_play_sound_mp(id, 0, moby);
@@ -123,6 +123,6 @@ void hero_anim_advance_mp(MpHeroAnimAdvanceState *ratchet) {
             ratchet->anim_step = time_step;
         }
     }
-    ratchet->anim_changing = (moby->anim_index != moby->anim_index2);
+    ratchet->anim_changing = (moby->prev_seq != moby->cur_seq);
 }
 /* localdecomp:end func_L39_00622450 */

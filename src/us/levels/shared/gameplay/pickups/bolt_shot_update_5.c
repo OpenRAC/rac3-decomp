@@ -19,23 +19,8 @@ typedef struct {
 
 extern void moby_remove_us(s32);
 extern void vec_set_length_us(f32 *, void *, f32);
-typedef struct {
-    u8 pad0[0x1C];
-    f32 unk_1C;
-    struct Hero *tgt;
-    s32 unk_24;
-} V_3CCED8;
 extern void damage_info_fill(ShotDamageRecord *, struct Hero *, int, f32, f32 *);
 extern int coll_line_us(int, void *, int, struct Hero *, ShotDamageRecord *);
-typedef struct {
-    f32 unk_00[4];
-    u8 pad10[4];
-    f32 unk_14;
-    s32 unk_18;
-    s32 unk_1C;
-    f32 unk_20;
-    f32 unk_24;
-} V_3CE3D0;
 
 
 /* localdecomp:start func_L01_003CD580 */

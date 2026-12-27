@@ -68,7 +68,7 @@ void hero_ground_state_choose_mp_us(struct MpHero *g) {
             }
             n = g->landed_frames >= 6 ? 0xe : 8;
             hero_anim_set_mp(g, 4, hero_walk_start_keyframe_mp_us, 0, n);
-            g->unk_142E = 1;
+            g->run_start_blending = 1;
         }
         return;
     }

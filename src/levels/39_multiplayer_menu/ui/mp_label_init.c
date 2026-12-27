@@ -213,7 +213,7 @@ void mp_label_update(void *widget) {
         colour = colour_override;
     }
     gui_element_set_colour(self->text_id, colour);
-    (*(void (**)(void *, f32 *, f32 *))(*(u8 **)&self->vtable + 0x30))(self, &x, &y);
+    self->vtable->get_position(self, &x, &y);
     gui_element_set_position(self->text_id, x, y);
 }
 /* localdecomp:end func_L39_0067FD38 */

@@ -195,7 +195,7 @@ typedef struct TyhrranoidThreeEyedVarsLocal {
     s32 unk_518;
 } TyhrranoidThreeEyedVars;
 
-extern s32 tyhrranoid_three_eyed_init(TyhrranoidThreeEyedMoby *);
+extern s32 tyhrranoid_three_eyed_init(struct Moby *);
 extern void moby_sounds_stop(TyhrranoidThreeEyedMoby *, s32);
 extern void moby_update_bounds(TyhrranoidThreeEyedMoby *);
 extern void damage_queue_add(TyhrranoidThreeEyedMoby *, TyhrranoidThreeEyedMoby *, s32, void *, void *, f32);
@@ -226,16 +226,16 @@ extern u8 annihilation_alt_scale_flag[];
    `game_mode_current` is 2 or (level 13) the point at `camera_position` is outside its shape group,
    swaps in a stronger or alternate model on some levels, then runs perception and the state
    table. */
-void tyhrranoid_three_eyed_update(TyhrranoidThreeEyedMoby *moby) {
-    TyhrranoidThreeEyedVars *pvars = moby->pvars;
+void tyhrranoid_three_eyed_update(struct Moby *moby) {
+    TyhrranoidThreeEyedVars *pvars = moby->pvar;
 
     if (moby->state == 0 && tyhrranoid_three_eyed_init(moby) == 0) {
         return;
     }
     if (game_mode_current == 2) {
-        if (((u8)moby->flags ^ 1) & 1) {
-            moby->unk_98 = 0;
-            moby->flags = (moby->flags | 0x41) & 0xEFFF;
+        if (((u8)moby->mode_flags ^ 1) & 1) {
+            moby->collision = 0;
+            moby->mode_flags = (moby->mode_flags | 0x41) & 0xEFFF;
             moby_sounds_stop(moby, 1);
             pvars->gun->flags |= 0x41;
             pvars->gun->flags &= 0xEFFF;
@@ -246,34 +246,34 @@ void tyhrranoid_three_eyed_update(TyhrranoidThreeEyedMoby *moby) {
         return;
     }
     if (pvars->unk_514 != 0) {
-        moby->flags &= 0xFFBE;
-        moby->flags |= moby->cls->unk_44 & 0x1000;
-        moby->unk_98 = moby->cls->unk_10;
+        moby->mode_flags &= 0xFFBE;
+        moby->mode_flags |= moby->pclass->mode_flags & 0x1000;
+        moby->collision = moby->pclass->collision;
         pvars->gun->flags &= 0xFFBE;
         pvars->gun->flags |= pvars->gun->cls->unk_44 & 0x1000;
         pvars->gun->unk_98 = pvars->gun->cls->unk_10;
         pvars->unk_514 = 0;
     }
-    if (moby->unk_95 != 5 && pvars->health <= 0.0f) {
+    if (moby->behavior != 5 && pvars->health <= 0.0f) {
         vu0_v4 push;
 
-        moby->unk_98 = moby->cls->unk_10;
+        moby->collision = moby->pclass->collision;
         moby_update_bounds(moby);
         push = zero_vector;
-        damage_queue_add(moby, moby, 0x10000, &moby->pos, &zero_vector, 100.0f);
+        damage_queue_add(moby, moby, 0x10000, &moby->position, &zero_vector, 100.0f);
     }
-    if (pvars->unk_4EC != -1 && moby->unk_95 != 7 && moby->state != 0 && level_current == 0xD) {
+    if (pvars->unk_4EC != -1 && moby->behavior != 7 && moby->state != 0 && level_current == 0xD) {
         if (point_in_shape_group(&camera_position, pvars->unk_4EC) == 0) {
-            moby->unk_98 = 0;
-            moby->flags = (moby->flags | 0x41) & 0xEFFF;
+            moby->collision = 0;
+            moby->mode_flags = (moby->mode_flags | 0x41) & 0xEFFF;
             moby_sounds_stop(moby, 1);
             return;
         }
-        moby->flags &= 0xFFBE;
-        moby->flags |= moby->cls->unk_44 & 0x1000;
-        moby->unk_98 = moby->cls->unk_10;
+        moby->mode_flags &= 0xFFBE;
+        moby->mode_flags |= moby->pclass->mode_flags & 0x1000;
+        moby->collision = moby->pclass->collision;
     }
-    if (moby->flags & 1) {
+    if (moby->mode_flags & 1) {
         if (pvars->gun != 0) {
             pvars->gun->flags |= 1;
         }
@@ -299,12 +299,12 @@ void tyhrranoid_three_eyed_update(TyhrranoidThreeEyedMoby *moby) {
         } else {
             moby_class_change(moby, 0x1F05, 0x16E5);
         }
-        moby->unk_AA = 0x16E5;
+        moby->oclass = 0x16E5;
         pvars->unk_4FC = 1;
     } else if (D_0014275C[0] == 0 && pvars->unk_518 == 0 && (level_current == 0xD || level_current == 0x10 || level_current == 0xC)) {
         pvars->unk_518 = 1;
         moby_class_change(moby, 0x1F04, 0x16E5);
-        moby->unk_AA = 0x16E5;
+        moby->oclass = 0x16E5;
     }
     if (tyhrranoid_three_eyed_perceive(moby) != 0) {
         tyhrranoid_three_eyed_remove_00360D80(moby, 1);
@@ -343,8 +343,8 @@ extern vu0_v4 coll_hit_position;
 /* Sets up a Three-Eyed Tyhrranoid: collects the class 0x1BAF mobys as attachments, sets its
    tunables, spawns its gun and picks the starting state. Returns 0 when it instead hands the
    moby to the class 0x19E1 routine, so the update must stop. */
-s32 tyhrranoid_three_eyed_init(TyhrranoidThreeEyedMoby *moby) {
-    TyhrranoidThreeEyedVars *pvars = moby->pvars;
+s32 tyhrranoid_three_eyed_init(struct Moby *moby) {
+    TyhrranoidThreeEyedVars *pvars = moby->pvar;
     TyhrranoidThreeEyedMoby **slots;
     void *bc;
     s32 part_count = 0;
@@ -367,8 +367,8 @@ s32 tyhrranoid_three_eyed_init(TyhrranoidThreeEyedMoby *moby) {
     for (i = 7; i >= 0; i--) {
         pvars->attached[i] = 0;
     }
-    if (moby->unk_AA == 0x1BA2) {
-        pvars->unk_364 = moby->unk_AA;
+    if (moby->oclass == 0x1BA2) {
+        pvars->unk_364 = moby->oclass;
         moby_class_change(moby, 0x1BA2, 0x16E5);
     } else {
         pvars->unk_364 = 0x16E5;
@@ -386,19 +386,19 @@ s32 tyhrranoid_three_eyed_init(TyhrranoidThreeEyedMoby *moby) {
         }
     }
     if ((rand_below(2) != 0 || pvars->unk_4F0 != 0) && pvars->unk_4F0 != -1) {
-        moby->flags |= 0x8000;
+        moby->mode_flags |= 0x8000;
     }
-    moby->unk_2C = moby->cls->unk_24;
-    pvars->unk_490 = moby->pos;
+    moby->scale = moby->pclass->scale;
+    pvars->unk_490 = moby->position;
     if (pvars->unk_304 != -1) {
         cuboid = &cuboid_table[pvars->unk_304];
         pvars->unk_320 = cuboid->position;
         vec_set_length(&pvars->unk_330, &cuboid->axes[1], 1.0f);
         pvars->unk_36C = cuboid->angles.z;
     } else {
-        pvars->unk_320 = moby->pos;
-        pvars->unk_330 = moby->unk_D0;
-        pvars->unk_36C = moby->unk_F8;
+        pvars->unk_320 = moby->position;
+        pvars->unk_330 = moby->matrix[1];
+        pvars->unk_36C = moby->rotation.z;
     }
     if (pvars->unk_30C != -1) {
         pvars->unk_318 = 1;
@@ -432,7 +432,7 @@ s32 tyhrranoid_three_eyed_init(TyhrranoidThreeEyedMoby *moby) {
     if (level_current == 0xC) {
         pvars->unk_1AA = 0x280B;
     }
-    pvars->unk_1A0 = moby->pos.z - 10.0f;
+    pvars->unk_1A0 = moby->position.z - 10.0f;
     if (pvars->unk_250 != 0) {
         pvars->unk_210 = 1.0f;
     }
@@ -441,7 +441,7 @@ s32 tyhrranoid_three_eyed_init(TyhrranoidThreeEyedMoby *moby) {
     }
     pvars->unk_1DC = pvars->unk_4DC;
     if (level_current == 0xD) {
-        pvars->unk_1A0 = moby->pos.z - 30.0f;
+        pvars->unk_1A0 = moby->position.z - 30.0f;
     }
     pvars->unk_BC = bc;
     pvars->unk_70 = 0.7f;
@@ -458,7 +458,7 @@ s32 tyhrranoid_three_eyed_init(TyhrranoidThreeEyedMoby *moby) {
         pvars->unk_78 = 0.7f;
         pvars->unk_7C = 0.7f;
         pvars->unk_A8 |= 4;
-        moby->flags |= 0x100;
+        moby->mode_flags |= 0x100;
         pvars->unk_80 = 12.566371f;
         pvars->unk_318 = 1;
         pvars->unk_A8 |= 1;
@@ -474,7 +474,7 @@ s32 tyhrranoid_three_eyed_init(TyhrranoidThreeEyedMoby *moby) {
         pvars->gun = moby_spawn(0x194E, 0x80);
         if (pvars->gun != 0) {
             moby_follow_parent(pvars->gun, moby);
-            pvars->gun->unk_32 = moby->unk_32;
+            pvars->gun->unk_32 = moby->draw_dist;
             pvars->unk_240 = pvars->gun;
         }
     }
@@ -488,7 +488,7 @@ s32 tyhrranoid_three_eyed_init(TyhrranoidThreeEyedMoby *moby) {
     if (pvars->unk_250 > 0) {
         iface = class_vtable_get_kind0_00361208(0x19E1, 0x6C);
         pvars->unk_250 = -1;
-        if (moby->unk_43 != 0) {
+        if (moby->cur_seq != 0) {
             moby_anim_blend(moby, 0, 0, 0);
         }
         pvars->unk_25E = 0x1C;
@@ -503,11 +503,11 @@ s32 tyhrranoid_three_eyed_init(TyhrranoidThreeEyedMoby *moby) {
     }
     if (pvars->unk_374 != 0) {
         if (pvars->unk_380 != 0) {
-            pvars->unk_320 = moby->pos;
+            pvars->unk_320 = moby->position;
         }
         moby_set_state(moby, 0x1A, 7);
-        moby->unk_98 = 0;
-        moby->flags = (moby->flags | 0x41) & 0xEFFF;
+        moby->collision = 0;
+        moby->mode_flags = (moby->mode_flags | 0x41) & 0xEFFF;
         moby_sounds_stop(moby, 1);
         if (pvars->gun != 0) {
             pvars->gun->flags |= 0x41;
@@ -519,10 +519,10 @@ s32 tyhrranoid_three_eyed_init(TyhrranoidThreeEyedMoby *moby) {
         tyhrranoid_three_eyed_go_dormant_00361208(moby);
     } else {
         moby_set_state(moby, 1, 1);
-        if (moby->unk_43 != 0) {
+        if (moby->cur_seq != 0) {
             moby_anim_blend(moby, 0, 0, 0);
         }
-        if (pvars->unk_4A0 != 0 && moby->unk_43 != 4) {
+        if (pvars->unk_4A0 != 0 && moby->cur_seq != 4) {
             moby_anim_blend(moby, 4, 0, 0);
         }
         if (pvars->unk_310 != -1) {
@@ -535,10 +535,10 @@ s32 tyhrranoid_three_eyed_init(TyhrranoidThreeEyedMoby *moby) {
         }
     }
     if (level_current == 0x10 && pvars->unk_4E4 != 0) {
-        vec_set_length(&from, &moby->unk_E0, 2.0f);
-        vec_set_length(&from, &moby->unk_E0, -1.0f);
+        vec_set_length(&from, &moby->matrix[2], 2.0f);
+        vec_set_length(&from, &moby->matrix[2], -1.0f);
         if (coll_line(&from, &to, 0, moby, 0) != 0) {
-            moby->pos = coll_hit_position;
+            moby->position = coll_hit_position;
         }
     }
     return 1;

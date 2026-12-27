@@ -21,7 +21,7 @@ s32 mp_start_disc_read(s32 destination, s32 sector, s32 sectors) {
     if ((mp_stream_state_0028D978->read_state == 0) && (sectors != 0)) {
         mp_stream_state_0028D978->read_callback = 0;
         mp_stream_state_0028D978->callback_arg = 0;
-        if (sound_disc_read(sector, sectors, destination, (u8 *)mp_stream_state_0028D978 + 0x40) != 0) {
+        if (sound_disc_read(sector, sectors, destination, mp_stream_state_0028D978->unk_40) != 0) {
             mp_stream_state_0028D978->destination = destination;
             mp_stream_state_0028D978->read_state = 1;
             mp_stream_state_0028D978->sector = sector;

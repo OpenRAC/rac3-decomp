@@ -17,6 +17,7 @@
 #include "structs/sound.h"
 #include "structs/globals_weapons.h"
 #include "structs/effects_types.h"
+#include "structs/particle.h"
 
 typedef struct {
     /* 0x00 */ u8 pad[80];
@@ -78,7 +79,7 @@ LINKER_REMNANT("asm/levels", func_L01_00323118);
 extern u8 *hydra_glow_textures[];
 extern s32 rand_below(s32);
 extern f32 rand_range_signed(f32, f32);
-extern u8 *particle_spawn_ember(f32 *pos, u8 *velocity, s32 life, s32 alpha, s32 rgb, s32 spin,
+extern struct Particle *particle_spawn_ember(f32 *pos, u8 *velocity, s32 life, s32 alpha, s32 rgb, s32 spin,
                              f32 size, f32 growth, f32 f14, f32 f15, f32 f16);
 
 /*
@@ -91,7 +92,7 @@ void hydra_muzzle_glows(f32 *muzzle, u8 *zero, f32 charge)
 {
     f32 size = charge * 210000.0f;
     f32 at[4];
-    u8 *glow;
+    struct Particle *glow;
 
     /* spun +-1, growing 500 (/ 210000) a frame */
     if (rand_below(2) != 0) {
@@ -99,7 +100,7 @@ void hydra_muzzle_glows(f32 *muzzle, u8 *zero, f32 charge)
                                  (s32)rand_range_signed(1.0f, -1.0f), size * 6.0f, 500.0f,
                                  1.0f, 0.0f, 2.0f);
         if (glow != 0) {
-            glow[2] = hydra_glow_textures[0][1];
+            glow->texture = hydra_glow_textures[0][1];
         }
     }
     /* the second jittered up to 0.04 either way */
@@ -111,8 +112,8 @@ void hydra_muzzle_glows(f32 *muzzle, u8 *zero, f32 charge)
                                  (s32)rand_range_signed(1.0f, -1.0f), size * 2.4f, 500.0f,
                                  1.0f, 0.0f, 2.0f);
         if (glow != 0) {
-            glow[3] = rand_below(2) != 0 ? 0x48 : 0x44;
-            glow[2] = hydra_glow_textures[0][0];
+            glow->blend = rand_below(2) != 0 ? 0x48 : 0x44;
+            glow->texture = hydra_glow_textures[0][0];
         }
     }
 }
@@ -317,12 +318,12 @@ void n90_muzzle_flames_spawn(struct Moby *gun) {
     extern void vec_scale(void *, void *, f32);
     extern f32 rand_range_signed(f32, f32);
     extern s32 rand_below(s32);
-    extern u8 *particle_spawn_flame(void *, u8 *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+    extern struct Particle *particle_spawn_flame(void *, u8 *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
     N90MuzzleFlamesSpawnView pos, delta, step, jitter;
     struct N90Vars *vars = gun->pvar;
     f32 size, spread;
     s32 i, spin;
-    u8 *flame;
+    struct Particle *flame;
     if (n90_barrel_side_00323A18) pos.q = *(vu0_q *)&vars->position;
     else pos.q = *(vu0_q *)&vars->muzzle_right;
     vec_scale(&delta, &gun->matrix[1], -0.1f);
@@ -341,7 +342,7 @@ void n90_muzzle_flames_spawn(struct Moby *gun) {
                           size * 210000.0f, size * 210000.0f, 0.0f, 1);
         flame = particle_spawn_flame(&pos, zero_vector, 3, 0x203080, spin, 16, 16,
                              262500.0f, 262500.0f, 0.0f, 1);
-        if (flame) flame[2] = *particle_type_textures[0].texture;
+        if (flame) flame->texture = *particle_type_textures[0].texture;
         vec_add_ab(&pos, &pos, &step);
     }
 }

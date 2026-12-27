@@ -122,7 +122,7 @@ void font_draw_string(f32 x, f32 y, f32 scale_x, f32 scale_y, unsigned long colo
     }
     packet_start = packet_write_ptr_0038EBC8;
     quad_count = 0;
-    packet_write_ptr = (u8 *)packet_start + 0x20;
+    packet_write_ptr = packet_start->unk_20;
     for (i = 0; more && i != len; i++) {
         if (str[i] == 0) {
             more = 0;
@@ -337,7 +337,7 @@ void font_draw_string_gradient(unsigned long *colors, u8 *str, s32 len, s32 alig
     }
     packet_start = packet_write_ptr_0038F458;
     quad_count = 0;
-    packet_write_ptr = (u8 *)packet_start + 0x20;
+    packet_write_ptr = packet_start->unk_20;
     for (i = 0; more && i != len; i++) {
 
         if (str[i] == 0) {

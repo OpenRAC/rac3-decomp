@@ -285,7 +285,7 @@ void hero_surface_update_mp(struct MpHero *ratchet) {
     if (Dec8_00622C28(ratchet->unk_1A18) != 0) {
         return;
     }
-    if (ratchet->unk_2D0 == 0) {
+    if (ratchet->ground_frames == 0) {
         state = Dec32_00622C28(&ratchet->state);
     }
     if (surface == -1) {
@@ -314,7 +314,7 @@ void hero_surface_update_mp(struct MpHero *ratchet) {
         state = Dec32_00622C28(&ratchet->state);
         if ((state ^ 0x7E) != 0) {
             f32 f3 = ratchet->position.z;
-            f32 f2 = ratchet->ground_z_2C0;
+            f32 f2 = ratchet->water_height;
             if (fabs_asm(f2 - (f3 + 0.25f)) < 1.0f && f2 - f3 > 0.0f) {
                 if (ratchet->outside_push.z < 0.0f || ((state = Dec32_00622C28(&ratchet->state)) ^ 0x7D) == 0) {
                     if (((HeroUpdateHeroVtable *)ratchet->vtable)->unk_4C(ratchet, 0x7E) != 0) {
@@ -340,7 +340,7 @@ void hero_surface_update_mp(struct MpHero *ratchet) {
         if (((state = Dec32_00622C28(&ratchet->state)) ^ 0x7A) != 0) {
             if (((state = Dec32_00622C28(&ratchet->state)) ^ 0x76) != 0) {
                 f32 f3 = ratchet->position.z;
-                f32 f2 = ratchet->ground_z_2C4;
+                f32 f2 = ratchet->quicksand_height;
                 if (fabs_asm(f2 - (f3 + 0.25f)) < 1.0f && f2 - f3 > 0.0f) {
                     if (ratchet->outside_push.z < 0.0f || ((state = Dec32_00622C28(&ratchet->state)) ^ 0x7D) == 0) {
                         ((HeroUpdateHeroVtable *)ratchet->vtable)->unk_34(ratchet, 0x7A, 1, 0, 1);

@@ -263,12 +263,12 @@ __asm__(".extern D_L03_001DF99C, 16");
 extern void hero_change_state(int, int);
 /* Plays the scene moby of the given index: marks it triggered, runs its update once, lets go of
    the hero and puts the console in state 3. */
-void vidcomic_play_reward_scene(S_00397C78 *console, int scene_index) {
+void vidcomic_play_reward_scene(struct Moby *console, int scene_index) {
     S_00397C78 *scene = (S_00397C78 *)(moby_array + (scene_index << 8));
     moby_set_triggered(scene, 1);
     scene->unk_30 = 0xFF;
     scene->unk_64(scene);
-    console->unk_30 = 0x40;
+    console->update_dist = 0x40;
     hero_change_state(0, 1);
     moby_set_state(console, 3, -1);
 }

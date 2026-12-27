@@ -245,7 +245,7 @@ void mp_text_line_update(struct MpTextLine *self) {
         return;
     }
     gui_element_set_flags(self->element_id, 1, 1);
-    (*(s32 (**)(void *, void *, void *))((u8 *)(self->vtable) + 0x30))(self, pos, &pos[1]);
+    self->vtable->get_position(self, pos, &pos[1]);
     if (self->other_text != 0) {
         gui_element_set_text(self->element_id, self->other_text);
     } else {
@@ -352,7 +352,7 @@ struct MpTextField *mp_text_field_init(void *self, void *item_raw) {
     if (chars != 0 && *chars != 0) {
         next_char = chars;
         do {
-            (*(void (**)(u8 *, s32))(*(u8 **)&widget->vtable + 0xC8))(widget, *next_char);
+            widget->vtable->allow_char(widget, *next_char);
             next_char++;
         } while (chars != 0 && *next_char != 0);
     }
@@ -360,7 +360,7 @@ struct MpTextField *mp_text_field_init(void *self, void *item_raw) {
     if (chars != 0 && *chars != 0) {
         next_char = chars;
         do {
-            (*(void (**)(u8 *, s32))(*(u8 **)&widget->vtable + 0xC8))(widget, *next_char);
+            widget->vtable->allow_char(widget, *next_char);
             next_char++;
         } while (chars != 0 && *next_char != 0);
     }
@@ -368,7 +368,7 @@ struct MpTextField *mp_text_field_init(void *self, void *item_raw) {
     if (chars != 0 && *chars != 0) {
         next_char = chars;
         do {
-            (*(void (**)(u8 *, s32))(*(u8 **)&widget->vtable + 0xC8))(widget, *next_char);
+            widget->vtable->allow_char(widget, *next_char);
             next_char++;
         } while (chars != 0 && *next_char != 0);
     }
@@ -376,7 +376,7 @@ struct MpTextField *mp_text_field_init(void *self, void *item_raw) {
     if (chars != 0 && *chars != 0) {
         next_char = chars;
         do {
-            (*(void (**)(u8 *, s32))(*(u8 **)&widget->vtable + 0xC8))(widget, *next_char);
+            widget->vtable->allow_char(widget, *next_char);
             next_char++;
         } while (chars != 0 && *next_char != 0);
     }

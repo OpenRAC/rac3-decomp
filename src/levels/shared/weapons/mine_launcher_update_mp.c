@@ -10,6 +10,7 @@
 
 /* localdecomp:start func_L39_00536EB0 */
 #include "vu0.h"
+#include "structs/guber.h"
 
 
 extern u8 hero_value_decode_table[];
@@ -27,7 +28,7 @@ extern void vec_rotate_by_matrix(void *, void *, void *);
 extern void vec4_transform(void *, void *, void *);
 extern s32 gadget_event_take(void *, s32, s32, void *);
 extern u8 *player_shot_find(s32, s32);
-extern s32 fast_subtract_rotations_cf(void *);
+extern s32 timer_tick_byte(void *);
 extern s32 timer_tick_short(void *);
 extern void hero_fire_anim_start_mp(void *, s32);
 extern void hero_play_sound_mp(void *, s32, s32);
@@ -126,12 +127,12 @@ void mine_launcher_update_mp(struct Moby *moby) {
             }
         }
     }
-    fast_subtract_rotations_cf(&pvars->unk_26);
-    if (fast_subtract_rotations_cf(&pvars->unk_27) != 0) {
+    timer_tick_byte(&pvars->unk_26);
+    if (timer_tick_byte(&pvars->unk_27) != 0) {
         player->unk_1A0D = 0;
     }
     if ((decode_00536EB0(&player->state) ^ 1) == 0) {
-        (*(void (**)(void *, s32, s32, s32, s32))((u8 *)player->vtable + 0x34))(player, 0x1D, 1, 0, 1);
+        (((struct GuberVtable *) player->vtable)->set_state)(player, 0x1D, 1, 0, 1);
     }
     if ((decode_00536EB0(&player->state) ^ 0x1D) == 0 && anim_event == 8) {
         hero_fire_anim_start_mp(player, -1);

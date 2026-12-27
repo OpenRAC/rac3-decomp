@@ -12,12 +12,6 @@
 #include "structs/gameplay_types.h"
 
 
-typedef struct ObaniBossDamage {
-    u8 pad00[0x20];
-    s32 unk_20;
-    u8 pad24[8];
-    f32 amount;
-} ObaniBossDamage;
 
 /* localdecomp:start func_L21_003A8050 */
 #include "vu0.h"
@@ -709,7 +703,7 @@ extern f32 D_L21_001DCF50;
 
 extern f32 vec_distance_squared(void *, void *);
 extern void moby_ground_probe(void *);
-extern ObaniBossDamage *damage_queue_get(void *, s32, s32);
+extern struct MobyHit *damage_queue_get(void *, s32, s32);
 extern s32 enemy_take_hit(void *, void *, s32, s32, s32);
 extern void enemy_roster_add(void *, s32);
 extern void enemy_find_target(void *, s32, void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32);
@@ -721,7 +715,7 @@ extern void joint_layer_target_scale_by_flag(void *, void *, s32, s32, f32);
 void obani_boss_upkeep(void *moby_arg) {
     struct Moby *moby = moby_arg;
     struct ObaniBossUpkeepVars *pvars;
-    ObaniBossDamage *damage;
+    struct MobyHit *damage;
     s32 i;
     f32 d;
     f32 k;
@@ -751,10 +745,10 @@ void obani_boss_upkeep(void *moby_arg) {
     damage = damage_queue_get(moby, -1, 0);
     if (damage != 0) {
         f32 health = pvars->health;
-        f32 health_left = health - damage->amount;
+        f32 health_left = health - damage->damage;
         f32 health_floor = (f32)(pvars->unk_34 * pvars->unk_304) * 0.01f;
         if (health_left < health_floor) {
-            damage->amount = (health - health_floor) + 1.0f;
+            damage->damage = (health - health_floor) + 1.0f;
         }
     }
     if (moby->state == 0xD && damage != 0) {
@@ -779,7 +773,7 @@ void obani_boss_upkeep(void *moby_arg) {
     if (moby->state != 0x17 || pvars->health <= 0.0f) {
         enemy_take_hit(moby, &pvars->unk_36[154], 0, 0, 0);
     }
-    if (damage != 0 && damage->unk_20 != 0 && pvars->timer == 0) {
+    if (damage != 0 && (s32)damage->attacker != 0 && pvars->timer == 0) {
         pvars->timer = 75;
     } else {
         timer_tick_short(&pvars->timer);

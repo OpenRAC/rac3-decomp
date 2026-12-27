@@ -178,7 +178,7 @@ s32 mp_start_moby_reaction_us(struct Moby *obj, KnockbackState *e, f32 *v, s32 m
             if (D_U_00241F3C_0029B3A0 != 0) {
                 f32 s = func_U_0029B1D8(obj, v, 0);
                 if (s < 1.0f) s = 1.0f;
-                func_U_0029B200((u8 *)obj + 0x10, m30, 0);
+                func_U_0029B200(&obj->position, m30, 0);
                 func_U_002803F0(m50, v, -1.0f);
                 func_U_0029AF58(m50, &e->angle);
                 {

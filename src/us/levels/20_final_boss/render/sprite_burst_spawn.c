@@ -3,6 +3,7 @@
 #include "names/us/levels/level_20.h"
 #include "names/us/levels/shared.h"
 #include "structs/final_boss_records.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L20_003F2480 */
 #include "vu0.h"
@@ -25,7 +26,7 @@ extern f32 rand_range_us(f32, f32);
 extern void sprite_burst_get_colors(s32 *, s32 *, s32 *, s32 *);
 extern void vec_set_length_us(void *, void *, f32);
 extern void vec_scale_us(void *, void *, f32);
-extern u8 *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
+extern struct Particle *particle_spawn_sprite_us(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 /* Spawns count sprite particles at pos, flying along dir with a random sideways x jitter, in two
    colors chosen by sel. Now and then (one call in `sprite_burst_alt_odds`) it uses a larger
    alternative texture and color set instead. */
@@ -41,7 +42,7 @@ void sprite_burst_spawn_us(vu0_v4 *pos, s32 life, s32 count, s32 sel, void *dir,
     u8 r1;
     s32 i;
     s32 col;
-    u8 *e;
+    struct Particle *e;
     r0 = D_L20_001DF498_003F2480;
     r1 = sprite_burst_end_alpha_us;
     alt = rand_below_us(D_L20_001DF4A0_003F2480) == 0;
@@ -63,8 +64,8 @@ void sprite_burst_spawn_us(vu0_v4 *pos, s32 life, s32 count, s32 sel, void *dir,
         col = rand_below_us(2) ? c1 : c0;
         e = particle_spawn_sprite_us(pos, &w, life, col, rand_int_us(-2, 2), r0, r1, sx * 210000.0f, sy * 210000.0f, sz * 0.00027777778450399637f, 4);
         if (e != 0) {
-            e[2] = alt ? (((u8 *)g->unk_184))[4] : (((u8 *)g->unk_10))[0];
-            e[3] = 0x44;
+            e->texture = alt ? (((u8 *)g->unk_184))[4] : (((u8 *)g->unk_10))[0];
+            e->blend = 0x44;
         }
     }
 }

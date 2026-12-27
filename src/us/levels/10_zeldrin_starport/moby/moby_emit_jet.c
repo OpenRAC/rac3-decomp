@@ -4,6 +4,7 @@
 #include "names/us/levels/shared.h"
 #include "pvars/zeldrin_starport.h"
 #include "structs/moby.h"
+#include "structs/particle.h"
 
 #include "vu0.h"
 #include "structs/globals_gameplay.h"
@@ -37,7 +38,7 @@ extern f32 rand_range_us(f32, f32);
 extern void vec_set_length_us(void *, void *, f32);
 extern s32 rand_below_us(s32);
 extern s32 rand_int_us(s32, s32);
-extern u8 *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32);
+extern struct Particle *particle_spawn_spinning_sprite(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32);
 extern void particle_spawn_glare_us(void *, void *, s32, f32);
 
 /* Emits one frame of a jet from pos along direction, sized and sped by scale: several spinning
@@ -54,7 +55,7 @@ void moby_emit_jet_us(struct Moby *m, void *pos, void *c, f32 s) {
     s32 r;
     f32 s0;
     f32 s1;
-    u8 *e;
+    struct Particle *e;
 
     {
         struct BreakableVentVars *tp = m->pvar;
@@ -82,8 +83,8 @@ void moby_emit_jet_us(struct Moby *m, void *pos, void *c, f32 s) {
         e = particle_spawn_spinning_sprite(&p, &q, vent_jet_particle_life_us, r, col, D_L10_001DD7A4, 0, s0, s1,
                               rand_range_us(D_L10_001DD7BC * 0.3f, D_L10_001DD7BC));
         if (e != 0) {
-            e[2] = *particle_texture_lists_zeldrin_us.unk_10;
-            e[3] = rand_below_us(2) ? 0x48 : 0x44;
+            e->texture = *particle_texture_lists_zeldrin_us.unk_10;
+            e->blend = rand_below_us(2) ? 0x48 : 0x44;
         }
     }
     if (rand_below_us(6) == 0) {

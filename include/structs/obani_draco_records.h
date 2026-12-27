@@ -58,26 +58,6 @@ struct ObaniShockwaveRecord2 {
     /* 0xF0 */ vu0_v4 rot;
 };
 
-/* Used by obani_teleporter_reset. */
-struct ObaniTeleporterResetDamageRecord {
-    /* 0x00 */ f32 unk_00;
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ u8 unk_06[8];
-    /* 0x0E */ u8 unk_0E;
-    /* 0x0F */ u8 unk_0F[0x20];
-    /* 0x2F */ u8 unk_2F;
-};
-
-/* Used by obani_teleporter_reset. */
-struct ObaniTeleporterResetTargetRecord {
-    /* 0x00 */ u8 unk_00[7];
-    /* 0x07 */ u8 unk_07;
-    /* 0x08 */ u8 unk_08;
-    /* 0x09 */ u8 unk_09;
-    /* 0x0A */ u8 unk_0A[0x2e];
-    /* 0x38 */ s16 unk_38;
-};
-
 /* Used by obani_timed_blast_hazard_update and obani_timed_blast_shot_spawn. */
 struct ObaniTimedBlastMember {
     /* 0x00 */ u8 unk_00[0x10];

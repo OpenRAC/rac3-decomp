@@ -9,6 +9,7 @@
 #include "vu0.h"
 #include "structs/shared_hero_records.h"
 #include "structs/gameplay_types.h"
+#include "structs/particle.h"
 
 /* localdecomp:start func_L01_00301F58 */
 
@@ -117,7 +118,7 @@ extern void vec_rotate_axis_us(void *, void *, void *, f32);
 extern s32 sphere_frustum_classify_us(void *, f32);
 extern void update_nanotech_ball_slot_offsets(void);
 extern void nanotech_orb_position(struct Moby *, void *, s32);
-extern u8 *particle_spawn_follow_sparkle(void *, s32, s32, s32);
+extern struct Particle *particle_spawn_follow_sparkle(void *, s32, s32, s32);
 extern void moby_carry_delta(struct Moby *, u8 *, u8 *, void *);
 extern s32 timer_tick_short_us(void *);
 extern void particle_free_us(void *);
@@ -146,7 +147,7 @@ void nanotech_holder_update_us(struct Moby *self) {
     NanotechOrbParticle **ppe;
     NanotechOrbParticle **ppc;
     NanotechOrbParticle **ppm;
-    u8 *q;
+    struct Particle *q;
     NanotechOrbParticle *p;
     s32 i0;
     s32 i3;
@@ -293,7 +294,7 @@ void nanotech_holder_update_us(struct Moby *self) {
             w = (struct HeroShadowHERO0063F0C8 *)&hero_us.pos;
             if (mirror_mode_enabled_us[1] != 0) w->unk_15C = 600;
             rec->unk_54 = nanotech_collect_frames_us;
-            w = (struct HeroShadowHERO0063F0C8 *)((u8 *)w + 0x260);
+            w = (struct HeroShadowHERO0063F0C8 *)(w->unk_260);
             vec_scale_us(&L.d, w, -nanotech_target_height_us);
             vec_add_ba(&L.d, &hero_us.pos, &L.d);
             vec_scale_us(&L.a, w, -nanotech_arc_size_us);
@@ -492,7 +493,7 @@ void nanotech_holder_update_us(struct Moby *self) {
                         particle_free_us(p);
                         *ppm = 0;
                     } else {
-                        NanotechOrbParticle *n2;
+                        struct Particle *n2;
                         *(vu0_q *)&L.e = *(vu0_q *)&p->unk_10;
                         f = 1.0f - (f32)sq->life2 / (f32)sq->life;
                         sp = &p->s.orb_position_x;
@@ -512,20 +513,20 @@ void nanotech_holder_update_us(struct Moby *self) {
                         L.f.x = rand_range_signed_us(0.0f, 0.00999999978f) + p->unk_10;
                         L.f.y = rand_range_signed_us(0.0f, 0.00999999978f) + p->y14;
                         L.f.z = rand_range_signed_us(0.0f, 0.00999999978f) + p->unk_18;
-                        n2 = (NanotechOrbParticle *)particle_spawn_follow_sparkle(&L.f, 20, 0, 0);
+                        n2 = particle_spawn_follow_sparkle(&L.f, 20, 0, 0);
                         if (n2 != 0) {
-                            n2->unk_04 = rec->unk_57 ? nanotech_alt_color_us : nanotech_color_us;
-                            n2->unk_0C = nanotech_glow_size_us[0];
+                            n2->color = rec->unk_57 ? nanotech_alt_color_us : nanotech_color_us;
+                            n2->size = nanotech_glow_size_us[0];
                         }
                         vec_add_ba(&L.e, &p->unk_10, &L.e);
                         vec_scale_us(&L.e, &L.e, 0.5f);
                         L.f.x = rand_range_signed_us(0.0f, 0.00999999978f) + L.e.x;
                         L.f.y = rand_range_signed_us(0.0f, 0.00999999978f) + L.e.y;
                         L.f.z = rand_range_signed_us(0.0f, 0.00999999978f) + L.e.z;
-                        n2 = (NanotechOrbParticle *)particle_spawn_follow_sparkle(&L.f, 20, 0, 0);
+                        n2 = particle_spawn_follow_sparkle(&L.f, 20, 0, 0);
                         if (n2 != 0) {
-                            n2->unk_04 = rec->unk_57 ? nanotech_alt_color_us : nanotech_color_us;
-                            n2->unk_0C = nanotech_glow_size_us[0];
+                            n2->color = rec->unk_57 ? nanotech_alt_color_us : nanotech_color_us;
+                            n2->size = nanotech_glow_size_us[0];
                         }
                     }
                 }

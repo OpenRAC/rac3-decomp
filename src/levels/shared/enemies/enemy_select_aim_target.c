@@ -1,4 +1,5 @@
 #include "common.h"
+#include "structs/enemy.h"
 #include "names/levels/boot_elf.h"
 #include "names/levels/data_24.h"
 #include "names/levels/frontbin.h"
@@ -33,7 +34,7 @@ extern struct Moby *enemy_roster_mobys[];
 extern struct Moby *enemy_find_target_in_zone(struct Moby *m, s32 a1, s32 *out, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, f32 scale);
 extern int enemy_target_in_range(u8 *p, u8 *q, f32 f12, f32 f13);
 extern f32 enemy_target_score(struct Moby *a, struct Moby *b, s32 c, s32 d, s32 e, s32 g, f32 scale);
-extern struct Moby *moby_damage_record(struct Moby *m);
+extern struct DamageRecord *moby_damage_record(struct Moby *m);
 extern void moby_add_local_offset(void *, void *, f32, f32, f32);
 
 typedef struct {
@@ -62,7 +63,7 @@ s32 enemy_select_aim_target(struct Moby *moby, f32 range, f32 height, s32 mode, 
     f32 best_dist;
     f32 score;
     s32 i;
-    struct Moby *dmg;
+    struct DamageRecord *dmg;
 
     if (!(moby->mode_flags & 0x20)) {
         return 0;
@@ -98,9 +99,9 @@ s32 enemy_select_aim_target(struct Moby *moby, f32 range, f32 height, s32 mode, 
             dmg = moby_damage_record(candidate);
             if (dmg != 0) {
                 if (level_custom_gravity == 0) {
-                    ((EnemySelectAimTargetAim *)aim)->unk_08 += dmg->position.x;
+                    ((EnemySelectAimTargetAim *)aim)->unk_08 += dmg->aim_height;
                 } else {
-                    moby_add_local_offset(candidate, aim, 0.0f, 0.0f, dmg->position.x);
+                    moby_add_local_offset(candidate, aim, 0.0f, 0.0f, dmg->aim_height);
                 }
             }
         }
@@ -169,9 +170,9 @@ s32 enemy_select_aim_target(struct Moby *moby, f32 range, f32 height, s32 mode, 
             dmg = moby_damage_record(best);
             if (dmg != 0) {
                 if (level_custom_gravity != 0) {
-                    moby_add_local_offset(best, aim, 0.0f, 0.0f, dmg->position.x);
+                    moby_add_local_offset(best, aim, 0.0f, 0.0f, dmg->aim_height);
                 } else {
-                    ((EnemySelectAimTargetAim *)aim)->unk_08 += dmg->position.x;
+                    ((EnemySelectAimTargetAim *)aim)->unk_08 += dmg->aim_height;
                 }
             }
         }

@@ -46,7 +46,7 @@ s32 megabot_turret_aim(struct Moby *moby, struct MegabotTurretVars *pvars, u8 *t
     angle_approach(&pvars->unk_370, goal_yaw, &pvars->goal, 0.010053097f,
                       0.010053097f, 0.12566371f, 0);
     megabot_place_turret(moby, pvars);
-    if ((u32)(((u8 *)pvars->moby)[0x43] - 10) < 2) {
+    if ((u32)(((struct Moby *) pvars->moby)->cur_seq - 10) < 2) {
         flat_direction = to_target;
         flat_direction.z = 0.0f;
         vec_set_length(&flat_direction, &flat_direction, 1.0f);

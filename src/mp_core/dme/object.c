@@ -1795,40 +1795,40 @@ s32 dme_field_value_changed(ObjectField *field, struct DmeShadow *data, struct D
     }
     /* Vector types compare squared distance against squared tolerance. */
     case 8: {
-        s32 dx = ((s16 *)data)[0] - ((s16 *)shadow)[0];
+        s32 dx = *(s16 *) &data->unk_00 - *(s16 *) &shadow->unk_00;
         s32 dy = ((s16 *)data)[1] - ((s16 *)shadow)[1];
 
         return !((f32)(dx * dx + dy * dy) <= comparison->tolerance * comparison->tolerance);
     }
     case 9: {
-        s32 dx = ((s16 *)data)[0] - ((s16 *)shadow)[0];
+        s32 dx = *(s16 *) &data->unk_00 - *(s16 *) &shadow->unk_00;
         s32 dy = ((s16 *)data)[1] - ((s16 *)shadow)[1];
         s32 dz = (s16)data->unk_04 - (s16)shadow->unk_04;
 
         return !((f32)(dx * dx + dy * dy + dz * dz) <= comparison->tolerance * comparison->tolerance);
     }
     case 10: {
-        s32 dx = ((s32 *)data)[0] - ((s32 *)shadow)[0];
+        s32 dx = *(s32 *) &data->unk_00 - *(s32 *) &shadow->unk_00;
         s32 dy = data->unk_04 - shadow->unk_04;
 
         return !((f32)(dx * dx + dy * dy) <= comparison->tolerance * comparison->tolerance);
     }
     case 11: {
-        s32 dx = ((s32 *)data)[0] - ((s32 *)shadow)[0];
+        s32 dx = *(s32 *) &data->unk_00 - *(s32 *) &shadow->unk_00;
         s32 dy = data->unk_04 - shadow->unk_04;
-        s32 dz = ((s32 *)data)[2] - ((s32 *)shadow)[2];
+        s32 dz = *(s32 *) &data->unk_08 - *(s32 *) &shadow->unk_08;
 
         return !((f32)(dx * dx + dy * dy + dz * dz) <= comparison->tolerance * comparison->tolerance);
     }
     case 12: {
         f32 dx = data->unk_00 - shadow->unk_00;
-        f32 dy = ((f32 *)data)[1] - ((f32 *)shadow)[1];
+        f32 dy = *(f32 *) &data->unk_04 - *(f32 *) &shadow->unk_04;
 
         return !(dx * dx + dy * dy <= comparison->tolerance * comparison->tolerance);
     }
     case 13: {
         f32 dx = data->unk_00 - shadow->unk_00;
-        f32 dy = ((f32 *)data)[1] - ((f32 *)shadow)[1];
+        f32 dy = *(f32 *) &data->unk_04 - *(f32 *) &shadow->unk_04;
         f32 dz = data->unk_08 - shadow->unk_08;
 
         return !(dx * dx + dy * dy + dz * dz <= comparison->tolerance * comparison->tolerance);

@@ -78,7 +78,7 @@ extern void hero_take_damage_mp(void *, s32);
 extern f32 angle_add(f32, f32);
 extern void vec_scale(void *, void *, f32);
 extern void hero_scale_velocity_mp(void *, f32);
-extern struct HeroChangeRecord *damage_queue_get(s32, s32, s32);
+extern struct MobyHit *damage_queue_get(s32, s32, s32);
 extern f32 raycast_down_height_front(void *, s32, s32, f32);
 extern f32 hero_anim_blend_curves[][25];
 extern f32 hero_local_heading_mp(void *, void *, s32);
@@ -471,7 +471,7 @@ s32 hero_change_state_mp(struct MpHero *ratchet, u32 new_state, s32 mode, s32 sk
     SetB_0064EA40(ratchet->unk_1A18, 0);
     ratchet->no_hold = 0;
     ratchet->no_firing = 0;
-    if (ratchet->unk_2D0 != 0) {
+    if (ratchet->ground_frames != 0) {
         ratchet->unk_1A13 = 0;
     }
     clear_moby_transform_history(ratchet->hero_trail);
@@ -591,8 +591,8 @@ s32 hero_change_state_mp(struct MpHero *ratchet, u32 new_state, s32 mode, s32 sk
             return 0;
         }
         ClrSet_0064EA40(ratchet->substate);
-        ratchet->unk_142C = 0;
-        ratchet->unk_142E = 0;
+        ratchet->run_turning = 0;
+        ratchet->run_start_blending = 0;
         if (mode != 0) {
             s32 n;
             s32 t;
@@ -753,7 +753,7 @@ s32 hero_change_state_mp(struct MpHero *ratchet, u32 new_state, s32 mode, s32 sk
         }
         ratchet->swing_gravity = 0.0108f;
         if (DecEq_0064EA40(ratchet->prev_state_type, 4)) {
-            ratchet->swing_gravity = ratchet->gravity_1530.x;
+            ratchet->swing_gravity = ratchet->air_gravity;
         } else if (DecEq_0064EA40(ratchet->prev_state_type, 2)) {
             ratchet->swing_gravity = ratchet->gravity_15C0;
         }
@@ -777,7 +777,7 @@ s32 hero_change_state_mp(struct MpHero *ratchet, u32 new_state, s32 mode, s32 sk
         ratchet->ledge_pull_gravity = 0.0088f;
         ratchet->ledge_smoothed_z = ratchet->position.z;
         if (DecEq_0064EA40(ratchet->prev_state_type, 4)) {
-            ratchet->ledge_pull_gravity = ratchet->gravity_1530.x;
+            ratchet->ledge_pull_gravity = ratchet->air_gravity;
             ratchet->ledge_smoothed_z = ratchet->smoothed_ground_z;
         }
         ratchet->no_firing = 1;
@@ -884,7 +884,7 @@ s32 hero_change_state_mp(struct MpHero *ratchet, u32 new_state, s32 mode, s32 sk
     case 0x68:
     case 0x70:
     case 0x83:
-        if (!DecEq_0064EA40(&ratchet->state, 0x83) && ratchet->unk_2CC != 0 && ratchet->unk_2D0 != 0 &&
+        if (!DecEq_0064EA40(&ratchet->state, 0x83) && ratchet->unk_2CC != 0 && ratchet->ground_frames != 0 &&
             ((struct Moby *)ratchet->unk_2CC)->oclass == 0x10C4) {
             SetState_0064EA40(ratchet, 0x83);
             return 0;
@@ -914,18 +914,18 @@ s32 hero_change_state_mp(struct MpHero *ratchet, u32 new_state, s32 mode, s32 sk
             hero_footstep_sound_mp(ratchet, n, 1, 0, 0x1E);
         }
         ratchet->velocity = ratchet->resolved_velocity;
-        if (ratchet->unk_2C8 != 0 && ratchet->position.z < ratchet->ground_z_2C0 + 0.5f) {
+        if (ratchet->in_water_frames != 0 && ratchet->position.z < ratchet->water_height + 0.5f) {
             hero_water_splash_mp(ratchet, 3, 0x10, 0);
         }
         ratchet->smoothed_ground_z = ratchet->position.z;
-        ratchet->gravity_1530.x = 0.011880001f;
+        ratchet->air_gravity = 0.011880001f;
         ratchet->velocity_key = -1;
         ratchet->jump_air_accel = 0.008f;
         ratchet->jump_air_decel = 0.0044f;
         ratchet->fall_start_distance = 2.5f;
-        *(s16 *)&ratchet->gravity_1530.z = ratchet->on_ice_ground;
+        ratchet->strafe_flag_wade2 = ratchet->on_ice_ground;
         ratchet->jump_max_frames = 0x43;
-        ((HeroChangeStateMpRatchet *)ratchet)->unk_153A = 0x3A;
+        ratchet->fall_delay_frames = 0x3A;
         ratchet->jump_anim_retime_scale = 0.5f;
         ratchet->jump_air_max = 0.14500001f;
         ratchet->jump_air_turn_cap = 0.30019665f;
@@ -934,11 +934,11 @@ s32 hero_change_state_mp(struct MpHero *ratchet, u32 new_state, s32 mode, s32 sk
         ratchet->landed_frames = 0;
         ratchet->jump_pending = 0;
         ratchet->jump_given = 0;
-        ratchet->unk_14AD = 0;
-        *(s16 *)&ratchet->gravity_1530.y = 0;
-        *(u8 *)&ratchet->gravity_1530.w = 0;
-        ((u8 *)ratchet)[0x153E] = 0;
-        ((u8 *)ratchet)[0x153F] = 0;
+        ratchet->velocity_keys_active = 0;
+        ratchet->jump_blocked_ahead = 0;
+        ratchet->jump_allows_items = 0;
+        ratchet->can_chain_flip = 0;
+        ratchet->can_double_jump = 0;
         ((HeroChangeStateMpRatchet *)ratchet)->unk_1536 = 0;
         *(s32 *)&ratchet->jump_apex_gravity = 0;
         ratchet->unk_14AF = 0;
@@ -951,12 +951,12 @@ s32 hero_change_state_mp(struct MpHero *ratchet, u32 new_state, s32 mode, s32 sk
             ratchet->jump_max_height = 2.7f;
             ratchet->jump_height = 1.42f;
             ratchet->jump_push_frames = 1;
-            *(u8 *)&ratchet->gravity_1530.w = 1;
-            ((u8 *)ratchet)[0x153E] = 1;
+            ratchet->jump_allows_items = 1;
+            ratchet->can_chain_flip = 1;
             ratchet->jump_min_height = 1.42f;
             ratchet->jump_up_frames = 0xE;
-            ((u8 *)ratchet)[0x153F] = 1;
-            ratchet->jump_apex_gravity = ratchet->gravity_1530.x * 1.17f;
+            ratchet->can_double_jump = 1;
+            ratchet->jump_apex_gravity = ratchet->air_gravity * 1.17f;
         } else if (DecEq_0064EA40(&ratchet->state, 0x83)) {
             ratchet->jump_push_frames = 1;
             ratchet->jump_capsule_bottom = 0.6f;
@@ -968,8 +968,8 @@ s32 hero_change_state_mp(struct MpHero *ratchet, u32 new_state, s32 mode, s32 sk
             ratchet->jump_up_frames = 0xE;
             ratchet->jump_max_frames = 0x14D;
             ratchet->fall_start_distance = 300.0f;
-            ratchet->gravity_1530.x = ratchet->pull_length * 0.00040000002f;
-            ((HeroChangeStateMpRatchet *)ratchet)->unk_153A = ((HeroChangeStateMpRatchet *)ratchet)->unk_1536 = 0x3E8;
+            ratchet->air_gravity = ratchet->pull_length * 0.00040000002f;
+            ratchet->fall_delay_frames = ((HeroChangeStateMpRatchet *)ratchet)->unk_1536 = 0x3E8;
             ratchet->jump_air_max = 0.14000002f;
             if (ratchet->is_local == 0 || ratchet->look_cam_mode != 2) {
                 initialize_moby_transform_history((s32)ratchet->body_moby, ratchet->hero_trail);
@@ -987,9 +987,9 @@ s32 hero_change_state_mp(struct MpHero *ratchet, u32 new_state, s32 mode, s32 sk
             ratchet->jump_up_frames = 0xE;
             ratchet->jump_air_max = 0.14500001f;
             ratchet->jump_push_frames = 1;
-            *(u8 *)&ratchet->gravity_1530.w = 1;
-            ((u8 *)ratchet)[0x153E] = 1;
-            ((u8 *)ratchet)[0x153F] = 1;
+            ratchet->jump_allows_items = 1;
+            ratchet->can_chain_flip = 1;
+            ratchet->can_double_jump = 1;
         } else if (DecEq_0064EA40(&ratchet->state, 0x70)) {
             ratchet->jump_capsule_bottom = 0.6f;
             ratchet->jump_peak_frame = 18.0f;
@@ -998,10 +998,10 @@ s32 hero_change_state_mp(struct MpHero *ratchet, u32 new_state, s32 mode, s32 sk
             ratchet->jump_max_height = 2.75f;
             ratchet->jump_min_height = ratchet->jump_height = 2.7f;
             ratchet->jump_up_frames = ratchet->jump_push_frames = 4;
-            ratchet->unk_14AF = *(u8 *)&ratchet->gravity_1530.w = 1;
+            ratchet->unk_14AF = ratchet->jump_allows_items = 1;
             ratchet->jump_air_max = ratchet->jump_air_max * 1.17f;
-            ((u8 *)ratchet)[0x153E] = 0;
-            ((u8 *)ratchet)[0x153F] = 0;
+            ratchet->can_chain_flip = 0;
+            ratchet->can_double_jump = 0;
         } else if (DecEq_0064EA40(&ratchet->state, 0xA)) {
             ratchet->jump_push_frames = 4;
             ratchet->jump_capsule_bottom = 0.6f;
@@ -1011,10 +1011,10 @@ s32 hero_change_state_mp(struct MpHero *ratchet, u32 new_state, s32 mode, s32 sk
             ratchet->jump_max_height = 1.95f;
             ratchet->jump_min_height = ratchet->jump_height = 1.9f;
             ratchet->jump_up_frames = 0xC;
-            ratchet->gravity_1530.x = 0.0044f;
-            ((u8 *)ratchet)[0x153E] = 1;
+            ratchet->air_gravity = 0.0044f;
+            ratchet->can_chain_flip = 1;
             ratchet->jump_max_frames = 0x64;
-            ((HeroChangeStateMpRatchet *)ratchet)->unk_153A = 0x4B;
+            ratchet->fall_delay_frames = 0x4B;
             ((HeroChangeStateMpRatchet *)ratchet)->unk_1536 = 0x3A;
         } else if (DecEq_0064EA40(&ratchet->state, 0x10)) {
             ratchet->jump_push_frames = 4;
@@ -1034,12 +1034,12 @@ s32 hero_change_state_mp(struct MpHero *ratchet, u32 new_state, s32 mode, s32 sk
                 moby_trail_add(ratchet->hero_trail, 0x14, 4, 0.0f);
                 moby_trail_add(ratchet->hero_trail, 0xA, 6, 0.0f);
             }
-            ((u8 *)ratchet)[0x153E] = 1;
+            ratchet->can_chain_flip = 1;
             ratchet->speed_target2 = 0.23000002f;
             if (1.4f < ratchet->ground_distance) {
                 ratchet->speed_target2 = 0.11400001f;
             }
-            ratchet->gravity_1530.x = 0.0034000003f;
+            ratchet->air_gravity = 0.0034000003f;
             ratchet->jump_air_accel = 0.0176f;
             ratchet->jump_air_decel = 0.020000001f;
         } else if (DecEq_0064EA40(&ratchet->state, 0x1B)) {
@@ -1051,13 +1051,13 @@ s32 hero_change_state_mp(struct MpHero *ratchet, u32 new_state, s32 mode, s32 sk
             ratchet->jump_max_height = 2.05f;
             ratchet->jump_min_height = ratchet->jump_height = 2.0f;
             ratchet->jump_anim_retime_scale = 1.0f;
-            ratchet->gravity_1530.x = 0.010000001f;
+            ratchet->air_gravity = 0.010000001f;
             ratchet->jump_up_frames = 1;
             ratchet->jump_forward_step = 0;
             ratchet->unk_14AF = 1;
             ratchet->no_firing = 1;
             ratchet->tilt_disabled = 1;
-            ((u8 *)ratchet)[0x153E] = 1;
+            ratchet->can_chain_flip = 1;
         } else if (DecEq_0064EA40(&ratchet->state, 0x11)) {
             ratchet->jump_push_frames = 7;
             ratchet->jump_capsule_bottom = 0.6f;
@@ -1077,12 +1077,12 @@ s32 hero_change_state_mp(struct MpHero *ratchet, u32 new_state, s32 mode, s32 sk
             ratchet->jump_height = ratchet->jump_min_height;
             ratchet->unk_14AF = 1;
             rumble_start_id(0x1B, (s32)ratchet->pad);
-            ((HeroChangeStateMpRatchet *)ratchet)->unk_153A = 0x43;
-            ratchet->gravity_1530.x = 0.011600001f;
+            ratchet->fall_delay_frames = 0x43;
+            ratchet->air_gravity = 0.011600001f;
             ratchet->wall_jump_normal = ratchet->wall_normal;
             ratchet->unk_2492 = 1;
             ratchet->no_hold = 1;
-            *(u8 *)&ratchet->gravity_1530.w = 1;
+            ratchet->jump_allows_items = 1;
         } else if (DecEq_0064EA40(&ratchet->state, 0xD)) {
             ratchet->jump_push_frames = 7;
             ratchet->jump_capsule_bottom = 0.6f;
@@ -1102,7 +1102,7 @@ s32 hero_change_state_mp(struct MpHero *ratchet, u32 new_state, s32 mode, s32 sk
                 moby_trail_add(ratchet->hero_trail, 0x28, 3, 0.0f);
                 moby_trail_add(ratchet->hero_trail, 0x14, 5, 0.0f);
             }
-            ((u8 *)ratchet)[0x153E] = 1;
+            ratchet->can_chain_flip = 1;
         } else if (DecEq_0064EA40(&ratchet->state, 0xE)) {
             f32 f;
             f = 0.7f;
@@ -1130,7 +1130,7 @@ s32 hero_change_state_mp(struct MpHero *ratchet, u32 new_state, s32 mode, s32 sk
             ratchet->jump_push_frames = 1;
             ratchet->jump_up_frames = 0xC;
             ratchet->fall_start_distance = 4.5f;
-            ((HeroChangeStateMpRatchet *)ratchet)->unk_153A = 0x2A;
+            ratchet->fall_delay_frames = 0x2A;
             ratchet->jump_anim_retime_scale = 1.0f;
             ratchet->unk_14AF = 1;
             ratchet->flip_yaw = hero_yaw_history_get_mp(ratchet, 8);
@@ -1143,23 +1143,23 @@ s32 hero_change_state_mp(struct MpHero *ratchet, u32 new_state, s32 mode, s32 sk
             } else {
                 *(s32 *)&ratchet->flip_target_speed = 0;
             }
-            *(u8 *)&ratchet->gravity_1530.w = 1;
+            ratchet->jump_allows_items = 1;
             ratchet->flip_drift_speed = 0;
             if ((ratchet->lockon_strafing == 0 &&
                  (ratchet->look_cam_mode != 1 || pad_pressed_within(0x28, 2, 0, (s32)ratchet->pad) == 0 ||
                   hero_held_item_mp(ratchet) == 10)) ||
                 DecEq_0064EA40(&ratchet->state, 0x10)) {
-                ((u8 *)ratchet)[0x153D] = 0;
+                ratchet->is_strafe_flip = 0;
             } else if (0.3f < ratchet->stick_mag) {
                 hero_stick_move_mp(ratchet, 0, ratchet->target_speed);
                 ratchet->flip_drift_yaw = ratchet->move_yaw;
                 ratchet->flip_move_dir = ratchet->flip_move_dir2;
                 *(f32 *)&ratchet->flip_drift_speed = 0.10000001f;
-                ((u8 *)ratchet)[0x153D] = 1;
+                ratchet->is_strafe_flip = 1;
             } else {
-                ((u8 *)ratchet)[0x153D] = 0;
+                ratchet->is_strafe_flip = 0;
             }
-            ((u8 *)ratchet)[0x153E] = 1;
+            ratchet->can_chain_flip = 1;
         }
         if (ratchet->fall_start_distance == 0.0f) {
             ratchet->fall_start_distance = ratchet->jump_height * 1.5f;
@@ -1223,7 +1223,7 @@ s32 hero_change_state_mp(struct MpHero *ratchet, u32 new_state, s32 mode, s32 sk
         }
         ratchet->attack_speed_scale = 1.0f;
         ratchet->heading_locked = 0;
-        ratchet->unk_1064 = 0;
+        ratchet->melee_target = 0;
         ratchet->wrench_hit_latch = 0;
         switch ((s32)Dec_0064EA40(&ratchet->state)) {
         case 0x14:
@@ -1386,7 +1386,7 @@ s32 hero_change_state_mp(struct MpHero *ratchet, u32 new_state, s32 mode, s32 sk
         ratchet->camera_request = 0;
         hero_take_damage_mp(ratchet, 0xF);
         ratchet->unk_13E4 = ratchet->outside_push.z * 0.2f;
-        ratchet->unk_13EC = ratchet->ground_z_2C0 - 0.37f;
+        ratchet->unk_13EC = ratchet->water_height - 0.37f;
         if (ratchet->unk_13E4 < -0.14000002f) {
             ratchet->unk_13E4 = -0.14000002f;
         }
@@ -1422,7 +1422,7 @@ s32 hero_change_state_mp(struct MpHero *ratchet, u32 new_state, s32 mode, s32 sk
         break;
     case 0x16: {
         s32 prev = ratchet->camera_request;
-        struct HeroChangeRecord *p;
+        struct MobyHit *p;
 
         Set_0064EA40(ratchet->state_type, 7);
         ratchet->camera_request = 0;
@@ -1587,7 +1587,7 @@ s32 hero_change_state_mp(struct MpHero *ratchet, u32 new_state, s32 mode, s32 sk
             ratchet->tilt_disabled = 1;
         } while (0);
     }
-    if (ratchet->camera_pos.z > ratchet->ground_z_2C0 || Dec_0064EA40(ratchet->state_type) == 0) {
+    if (ratchet->camera_pos.z > ratchet->water_height || Dec_0064EA40(ratchet->state_type) == 0) {
         ((struct HeroCameraRecord *)ratchet->own_camera)->unk_450 = 0;
     }
     if (!DecEq_0064EA40(ratchet->state_type, Dec_0064EA40(ratchet->prev_state_type))) {

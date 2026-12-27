@@ -60,7 +60,7 @@ extern s32 rand_int_mp_us(s32, s32);
 extern s32 enemy_knockback_update(void *, void *);
 extern s32 moby_guber_kind(void *);
 extern void ball_bot_explode_effects(void *);
-extern u8 *explosion_spawn_us(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
+extern struct Moby *explosion_spawn_us(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                              s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void moby_guber_destroy_us(void *);
 extern void net_msg_send_destroy_us(s32);
@@ -80,10 +80,6 @@ extern s32 walker_step_facing_point(void *, void *);
 extern f32 dist2_xy(void *, void *);
 extern void ball_bot_tick_timers(void *);
 
-typedef struct {
-    /* 0x00 */ u8 pad_00[0xB8];
-    /* 0xB8 */ s32 unk_B8;
-} BallBotNetUpdateData;
 
 
 /* Per-frame update of a networked moby with a state switch on its mode: sets its team bits, moves
@@ -97,7 +93,7 @@ void ball_bot_net_update_us(struct Moby *obj) {
     u8 *q;
     s32 st;
     s32 t;
-    BallBotNetUpdateData *r;
+    struct Moby *r;
     f32 f;
     vu0_v4 tmp;
     vu0_v4 tmp2;
@@ -172,7 +168,7 @@ void ball_bot_net_update_us(struct Moby *obj) {
                                       0, 1, 0, 0, 1, 0, 1, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
             }
             if (r != 0) {
-                r->unk_B8 = (s32)obj;
+                r->parent = (s32)obj;
             }
             moby_guber_destroy_us(obj);
             moby_set_state(obj, 0x25, -1);
@@ -236,7 +232,7 @@ sw2:
                 r = explosion_spawn_us(&obj->position, 0, 10, 4, 5, 5, 10, 0, 0.8f, 3.0f, 2.0f, 2.0f,
                                       0, 1, 0, 0, 1, 0, 1, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
                 if (r != 0) {
-                    r->unk_B8 = (s32)obj;
+                    r->parent = (s32)obj;
                 }
                 class_sound_play_mp(4, 0, obj, 0x109A);
                 crate_debris_spawn_us(obj, 0x3F, &ranger_debris_pieces_us, 3.0f, 7.0f, 4.0f, 7.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
@@ -261,7 +257,7 @@ sw2:
                 r = explosion_spawn_us(&obj->position, 0, 10, 4, 5, 5, 10, 0, 0.8f, 3.0f, 2.0f, 2.0f,
                                       0, 1, 0, 0, 1, 0, 1, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
                 if (r != 0) {
-                    r->unk_B8 = (s32)obj;
+                    r->parent = (s32)obj;
                 }
                 class_sound_play_mp(4, 0, obj, 0x109A);
                 crate_debris_spawn_us(obj, 0x3F, &ranger_debris_pieces_us, 3.0f, 7.0f, 4.0f, 7.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
@@ -279,7 +275,7 @@ sw2:
                 r = explosion_spawn_us(&obj->position, 0, 10, 4, 5, 5, 10, 0, 0.8f, 3.0f, 2.0f, 2.0f,
                                       0, 1, 0, 0, 1, 0, 1, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
                 if (r != 0) {
-                    r->unk_B8 = (s32)obj;
+                    r->parent = (s32)obj;
                 }
                 class_sound_play_mp(4, 0, obj, 0x109A);
                 crate_debris_spawn_us(obj, 0x3F, &ranger_debris_pieces_us, 3.0f, 7.0f, 4.0f, 7.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
