@@ -50,6 +50,7 @@ Start with the [overview](game/README.md) or the [tour](game/tour.md). There is 
 | Doc | What it covers |
 |---|---|
 | [raw-offsets.md](research/raw-offsets.md) | Raw offsets that are left in the source, and why |
+| [asian-discs.md](research/asian-discs.md) | The Japanese and Korean discs: how much of their code is the same, and what they fixed |
 | [shared-with-rac2.md](research/shared-with-rac2.md) | What is the same in RAC2, the particles most of all |
 
 ## research/us/: NTSC-U notes (US addresses)
