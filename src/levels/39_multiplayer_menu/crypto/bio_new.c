@@ -97,7 +97,7 @@ typedef struct {
 } BioFreeView2_004DAAB0;
 
 /*
- * struct CheckpointLiveRecord a reference to bio and run its destruction hooks on final release. Return 1 on success or a
+ * Drop a reference to bio and run its destruction hooks on final release. Return 1 on success or a
  * callback or failure status.
  */
 s32 bio_free(BioFreeView2_004DAAB0 *bio) {

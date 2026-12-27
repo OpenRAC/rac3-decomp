@@ -9,7 +9,7 @@ typedef struct {
 } StopRecord;
 typedef struct {
     u8 pad0[0x50];
-    StopRecord *unk_50;
+    StopRecord *connection;
 } StopLobby;
 extern u8 mp_lobby_online_us[];
 s32 net_world_shutdown_stub_us(void);
@@ -21,8 +21,8 @@ void mp_session_disconnect_us(void *);
 s32 mp_lobby_stop_us(StopLobby *arg0) {
     mp_lobby_online_us[0] = 0;
     net_world_shutdown_stub_us();
-    if (arg0->unk_50->unk_9D) {
-        mp_session_disconnect_us(arg0->unk_50);
+    if (arg0->connection->unk_9D) {
+        mp_session_disconnect_us(arg0->connection);
     }
     medius_shutdown_us();
     return 1;

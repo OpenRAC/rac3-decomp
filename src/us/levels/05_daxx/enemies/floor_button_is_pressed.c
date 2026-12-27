@@ -54,7 +54,7 @@ s32 floor_button_is_pressed_us(struct Moby *self) {
             g2 = &coll_result_daxx_us;
             if (((struct FloorButtonIsPressedRecord *)g2->moby)->unk_34 & 0x20) {
                 p = moby_get_walker(g2->moby);
-                if (p != 0 && (p->ground_moby == self || p->unk_84 == self)) {
+                if (p != 0 && (p->ground_moby == self || p->contact_moby == self)) {
                     id = ((struct FloorButtonIsPressedRecord *)g2->moby)->class_id;
                     if (id == 0x1A4E || id == 0x1AA0 || id == 0x1BD3 || id == 0x16BE || id == 0x1BA0) return 1;
                 }

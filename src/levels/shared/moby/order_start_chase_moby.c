@@ -86,7 +86,7 @@ s32 order_update_move(u8 *controller, struct OrderVars *vars, struct OrderActor 
             vars->unk_5E = 1;
         }
     } else if (orders->unk_10 != 2 && orders->unk_11 != 2) {
-        if (orders->unk_64 != -1 || orders->moby_index != -1) {
+        if (orders->cuboid_index != -1 || orders->moby_index != -1) {
             struct HeroPosition *position = &actor_data->goal;
             nav_goal_update(actor, position, 0, 0);
             walker_step_facing_point(actor, position);
@@ -214,8 +214,8 @@ s32 order_turn_to_face(struct Moby *actor, struct OrderActorData *actor_data, st
 {
     extern f32 fast_atan2(f32, f32);
     extern f32 angle_between(f32, f32);
-    if (!orders->unk_8F && orders->unk_64 != -1)
-        *(vu0_q *)&actor_data->unk_4A0 = *(vu0_q *)&((Cuboid *)(level_cuboids_l01 + (orders->unk_64 << 7)))->position;
+    if (!orders->unk_8F && orders->cuboid_index != -1)
+        *(vu0_q *)&actor_data->unk_4A0 = *(vu0_q *)&((Cuboid *)(level_cuboids_l01 + (orders->cuboid_index << 7)))->position;
     else if (!orders->unk_8F && orders->moby_index != -1)
         *(vu0_q *)&actor_data->unk_4A0 = *(vu0_q *)&((struct Moby *)(moby_array + (orders->moby_index << 8)))->position;
     else
@@ -515,7 +515,7 @@ void controller_set_entry_move(struct Moby *controller,f32 yaw,f32 offset,f32 di
  extern f32 rand_range(f32,f32);
  extern f32 angle_add(f32,f32);
  struct ControllerSetEntryRecord *vars=controller->pvar;
- struct ControllerSetEntryActorData *actor_data=class_vtable_get(vars->class_id,4,156)->fn(moby_array+(vars->unk_50<<8));
+ struct ControllerSetEntryActorData *actor_data=class_vtable_get(vars->class_id,4,156)->fn(moby_array+(vars->moby_index<<8));
  vars->unk_6C=rand_int(1,6);
  actor_data->distance=distance;
  actor_data->unk_484=angle_add(yaw,rand_range(-0.008726646f,0.008726646f));
@@ -539,7 +539,7 @@ void func_L01_00336500(struct Moby *controller, vu0_q *v)
     struct OrderStartChaseMobyVars *vars = controller->pvar;
     OrderStartChaseMobyActorData *actor_data;
 
-    actor_data = class_vtable_get(vars->class_id, 4, 156)->fn(moby_array + (vars->unk_50 << 8));
+    actor_data = class_vtable_get(vars->class_id, 4, 156)->fn(moby_array + (vars->moby_index << 8));
     actor_data->unk_4B0 = *v;
 }
 /* localdecomp:end func_L01_00336500 */
@@ -552,7 +552,7 @@ void func_L01_00336560(struct Moby *controller, vu0_q *out)
     struct OrderStartChaseMobyVars *vars = controller->pvar;
     OrderStartChaseMobyActorData *actor_data;
 
-    actor_data = class_vtable_get(vars->class_id, 4, 156)->fn(moby_array + (vars->unk_50 << 8));
+    actor_data = class_vtable_get(vars->class_id, 4, 156)->fn(moby_array + (vars->moby_index << 8));
     *out = actor_data->unk_4B0;
 }
 /* localdecomp:end func_L01_00336560 */
@@ -1206,7 +1206,7 @@ s32 wrench_hit_sound(void) {
         record = moby_damage_record(coll_hit_moby[0]);
     }
     if (record != 0) {
-        sound = record->unk_09 == 1;
+        sound = record->hit_sound == 1;
     }
     return sound;
 }
@@ -1252,7 +1252,7 @@ void wrench_spark_burst(f32 *position, s32 count)
 
     if (ratchet->giant_clank != 0) { /* Giant Clank */
         state = ratchet->state;
-        /* the combo, 0x20, the grind attack, 0x72 and the jump attack: an explosion at struct SoundSlot 0.5 */
+        /* the combo, 0x20, the grind attack, 0x72 and the jump attack: an explosion at S 0.5 */
         if (state == 0x13 || state == 0x20 || state == 0x2A || state == 0x72 || state == 0x14) {
             explosion_spawn(position, 0, 10, 10, 10, 20, 0, 1, 0.5f, 0.0f, 0.0f, 2.0f,
                               0, 1, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,

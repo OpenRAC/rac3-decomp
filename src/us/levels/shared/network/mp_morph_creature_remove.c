@@ -87,7 +87,7 @@ void mp_morph_creature_remove_us(void *m0, s32 a1, s32 a2) {
     s32 j;
     f32 ra, rb, rc, p1, p2;
 
-    p = mp_player_objects_us[((MpMorphCreatureRecordUnk68 *)m->unk_68)->mp_player_object_index];
+    p = mp_player_objects_us[((MpMorphCreatureRecordUnk68 *)m->pvar)->mp_player_object_index];
     if (p != 0) {
         p->unk_2458 = 0;
         if (p->is_local) {

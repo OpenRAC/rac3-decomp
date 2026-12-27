@@ -40,7 +40,7 @@ s32 aquatos_scripted_actor_init_us(struct Moby *a) {
     p->unk_E2 = 0xFF;
     p->unk_100 = 0.5f;
     p->unk_147 = 1;
-    p->damage.unk_08 = 1;
+    p->damage.team = 1;
     p->unk_E6 = 0xFF;
     p->unk_104 = 0.5f;
     p->unk_10C = 0.15f;
@@ -54,16 +54,16 @@ s32 aquatos_scripted_actor_init_us(struct Moby *a) {
     p->unk_1C4 = 1.0f;
     p->unk_1C8 |= 2;
     p->damage.aim_height = 1.5f;
-    p->damage.unk_09 = 1;
-    p->damage.unk_0F = 0;
+    p->damage.hit_sound = 1;
+    p->damage.suckable = 0;
     if (p->damage.max_health == 0 || p->damage.health <= 0.0f) {
         p->damage.max_health = 100;
         p->damage.health = 100.0f;
     }
-    p->damage.unk_28 = 20;
-    p->damage.unk_2A = 14;
+    p->damage.look_distance = 20;
+    p->damage.look_height = 14;
     p->unk_3AC = 0;
-    p->unk_4B0 = a->position;
+    p->start_position = a->position;
     p->rotation = a->rotation;
     fill_words_us(p->unk_4D0, 0, 0x80);
     if (p->child == 0) {

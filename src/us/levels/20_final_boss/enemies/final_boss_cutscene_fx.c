@@ -84,17 +84,17 @@ void final_boss_cutscene_fx_us(void) {
         o = D_L20_001E71C0_004403A8.list[i];
         if (o != 0 && o->id == 0xE29) o->flags |= 0x800;
         if (o->id == 0xD54) {
-            o->unk_63 = 0;
+            o->metal_dist = 0;
             for (j = 0; D_L20_00239E30_004403A8[j] != 0; j++) {
-                if (D_L20_00239E30_004403A8[j]->unk_63 != 0) D_L20_00239E30_004403A8[j]->unk_63 = 1;
+                if (D_L20_00239E30_004403A8[j]->metal_dist != 0) D_L20_00239E30_004403A8[j]->metal_dist = 1;
             }
             update_ship_moby_us(o, 0);
             draw_callback_add(func_003A26D0, o);
         }
         if (o != 0) {
             if (o->id == 0xFA0) {
-                if (o->unk_68 != 0)
-                    moby_colour_pulse(o, (void *)(o->unk_68 + 12), 0x80AAAAD2, 0x80396464, 0.061086528f);
+                if (o->pvar != 0)
+                    moby_colour_pulse(o, (void *)(o->pvar + 12), 0x80AAAAD2, 0x80396464, 0.061086528f);
             } else if (o->id == 0x1DEE || o->id == 0x19BC) {
                 moby_colour_pulse(o, D_L20_001D6AE0_004403A8, 0x80505080, 0x80404038, 0.031997703f);
             } else if (o->id == 0x1977) {
@@ -109,14 +109,14 @@ void final_boss_cutscene_fx_us(void) {
     if (level_current_us == 0x14) {
         FinalBossCutsceneFxPlayingScene *g = &D_L20_001E71C0_004403A8;
         vu0_v4 v;
-        if (g->unk_30 == 1) {
+        if (g->slot == 1) {
             SparkParams p;
             vu0_v4 c;
-            if (g->unk_34 >= 0x2A8) {
+            if (g->frame >= 0x2A8) {
                 int k;
                 FinalBossCutsceneFxCutsceneMoby *e;
                 for (k = 0; k < 6; k++) {
-                    if (D_L20_001E71C0_004403A8.unk_34 == k * 5 + 0x2A8) {
+                    if (D_L20_001E71C0_004403A8.frame == k * 5 + 0x2A8) {
                         e = moby_find_class(0x1D44);
                         if (e != 0) {
                             if (k == 0) {
@@ -135,7 +135,7 @@ void final_boss_cutscene_fx_us(void) {
                     }
                 }
             }
-            if ((u32)(D_L20_001E71C0_004403A8.unk_34 - 0x2B3) < 0x9F) {
+            if ((u32)(D_L20_001E71C0_004403A8.frame - 0x2B3) < 0x9F) {
                 int n;
                 p.color = 0x40505570;
                 p.end_rgba = 0x202020;
@@ -156,19 +156,19 @@ void final_boss_cutscene_fx_us(void) {
                     particle_spawn_smoke_puff(pv, &c, p.color, p.end_rgba, p.unk_00 + rand_below_us(p.unk_02), (s32)p.base_size, (s32)p.size_growth, 0);
                 }
             }
-            if ((u32)(D_L20_001E71C0_004403A8.unk_34 - 0x5DC) < 0x25B) {
+            if ((u32)(D_L20_001E71C0_004403A8.frame - 0x5DC) < 0x25B) {
                 FinalBossCutsceneFxPlayingScene *h = &D_L20_001E71C0_004403A8;
                 glow_emitter_flicker_update_us(h->moby, 0xFA, 0x40400000, 0x40404040);
                 final_boss_scene_moby_scale_in_us(h->moby, 0x5DC, 0x5E1);
                 cutscene_moby_squash_us(h->moby, 0x82E, 0x836);
             }
-        } else if (g->unk_30 == 2) {
-            if (g->unk_34 >= 0x47E) {
+        } else if (g->slot == 2) {
+            if (g->frame >= 0x47E) {
                 struct Moby *t = g->unk_1A8;
                 moby_frame_rotation_matrix(t, &t->matrix[0]);
                 draw_callback2_add(final_boss_draw_rings, t);
             }
-        } else if (g->unk_30 == 3) {
+        } else if (g->slot == 3) {
             vu0_v4 vA0;
             vu0_v4 vB0;
             vu0_v4 vC0;
@@ -182,22 +182,22 @@ void final_boss_cutscene_fx_us(void) {
             vA0.z = 1.0f;
             for (q = 0; q < 5; q++) {
                 FinalBossCutsceneFxCutsceneMoby *t = moby_find_class(D_L20_001D6C50_004403A8[q]);
-                if (t != 0 && t->unk_24 != 0) {
+                if (t != 0 && t->pclass != 0) {
                     t->flags &= ~0x41;
-                    t->flags |= t->unk_24->unk_44 & 0x1000;
-                    t->unk_98 = *(s32 *)&t->unk_24->pos;
+                    t->flags |= t->pclass->unk_44 & 0x1000;
+                    t->collision = *(s32 *)&t->pclass->pos;
                 }
             }
             {
             FinalBossCutsceneFxPlayingScene *h = &D_L20_001E71C0_004403A8;
-            if (h->unk_34 == 0x66) {
+            if (h->frame == 0x66) {
                 scene_moby_burst_spawn_us(3, &v, 0xF, 5, 0x64, 0x32, 0x20208000, 0x20408020, 0x50408020, 1.0f, 1.0f);
             }
-            if (h->unk_34 == 0x645) {
+            if (h->frame == 0x645) {
                 scene_moby_burst_spawn_us(3, &v, 0xF, 5, 0x64, 0x32, 0x20208000, 0x20408020, 0x50408020, 1.0f, 1.0f);
                 scene_moby_burst_spawn_us(2, &vA0, 0xF, 5, 0x64, 0x32, 0x20208000, 0x20408020, 0x50408020, 1.0f, 1.0f);
             }
-            if (h->unk_34 == 0x668) {
+            if (h->frame == 0x668) {
                 int r;
                 vec_rotate_by_matrix_us(&vB0, D_L20_001D6C70_004403A8, D_L20_001E2E00_004403A8 + 0x20);
                 vec_add_ba(&vB0, &vB0, D_L20_001E2E00_004403A8);
@@ -215,12 +215,12 @@ void final_boss_cutscene_fx_us(void) {
             }
             {
             FinalBossCutsceneFxPlayingScene *h = &D_L20_001E71C0_004403A8;
-            if (h->unk_34 == 1) D_L20_001D6C6C_004403A8 = 0x4EC;
-            if ((u32)(h->unk_34 - 0x4EC) < 0x10) {
+            if (h->frame == 1) D_L20_001D6C6C_004403A8 = 0x4EC;
+            if ((u32)(h->frame - 0x4EC) < 0x10) {
                 cutscene_ring_place(h->moby2);
                 draw_callback2_add(cutscene_ring_draw, 0);
             }
-            if ((u32)(h->unk_34 - 0x758) < 0x3D && h->unk_34 % 10 == 0) {
+            if ((u32)(h->frame - 0x758) < 0x3D && h->frame % 10 == 0) {
                 *(vu0_q *)&vE0 = *(vu0_q *)&vD0 = 0;
                 vD0.x = 30.0f;
                 vD0.y = 1.20000005f;
@@ -238,14 +238,14 @@ void final_boss_cutscene_fx_us(void) {
                 if (h->owner != 0) class_sound_play(6, 0, (s32)h->owner, 0x199A);
             }
             }
-            if ((u32)(D_L20_001E71C0_004403A8.unk_34 - 0x776) < 0x3D && D_L20_001E71C0_004403A8.unk_34 % 10 == 0) {
+            if ((u32)(D_L20_001E71C0_004403A8.frame - 0x776) < 0x3D && D_L20_001E71C0_004403A8.frame % 10 == 0) {
                 D_L20_001E2E80_004403A8.unk_40 = rand_range_us(0.100000001f, 0.200000003f);
                 D_L20_001E2E80_004403A8.unk_48 = 0x19;
                 D_L20_001E2E80_004403A8.unk_2C = 0;
             }
             {
             FinalBossCutsceneFxPlayingScene *h = &D_L20_001E71C0_004403A8;
-            if ((u32)(h->unk_34 - 0x7C6) < 0x6F && h->unk_34 % 20 == 0) {
+            if ((u32)(h->frame - 0x7C6) < 0x6F && h->frame % 20 == 0) {
                 struct Moby *t = h->unk_1BC;
                 if (t != 0) {
                     *(vu0_q *)&vC0 = *(vu0_q *)&vD0 = 0;
@@ -256,19 +256,19 @@ void final_boss_cutscene_fx_us(void) {
                     vec_rotate_by_matrix_us(&vD0, &vD0, m100);
                     vec_add_ba(&vB0, &vD0, &t->position);
                     vec_rotate_by_matrix_us(&vC0, &vC0, m100);
-                    glow_shot_spawn(0, &vB0, &vC0, 1, 50 - (s32)((f32)(h->unk_34 - 0x7C6) * 0.400000006f), 0, 1.0f, 3.0f, 0.0f);
+                    glow_shot_spawn(0, &vB0, &vC0, 1, 50 - (s32)((f32)(h->frame - 0x7C6) * 0.400000006f), 0, 1.0f, 3.0f, 0.0f);
                 }
             }
             }
-            if ((u32)(D_L20_001E71C0_004403A8.unk_34 - 0x7F8) < 0x6F && D_L20_001E71C0_004403A8.unk_34 % 20 == 0) {
+            if ((u32)(D_L20_001E71C0_004403A8.frame - 0x7F8) < 0x6F && D_L20_001E71C0_004403A8.frame % 20 == 0) {
                 D_L20_001E2E80_004403A8.unk_40 = rand_range_us(0.0500000007f, 0.100000001f);
                 D_L20_001E2E80_004403A8.unk_48 = 0x14;
                 D_L20_001E2E80_004403A8.unk_2C = 0;
             }
             scene_moby_exhaust_emit(7, 0, 1.0f);
             if (D_L20_001E71C0_004403A8.unk_1BC != 0) draw_callback2_add(final_boss_scene_glow_draw, 0);
-        } else if (g->unk_30 == 4) {
-            if ((u32)(g->unk_34 - 0x32) < 0xB && !(g->unk_34 & 1)) {
+        } else if (g->slot == 4) {
+            if ((u32)(g->frame - 0x32) < 0xB && !(g->frame & 1)) {
                 struct Moby *t = g->list[0];
                 if (t != 0) {
                     vu0_v4 *pv = &v;

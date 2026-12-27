@@ -11,7 +11,7 @@
 
 
 typedef struct {
-    f32 unk_00;
+    f32 pulse_offset;
     f32 angle;
     s16 unk_08;
     s16 pad_A;
@@ -77,9 +77,9 @@ void glow_update_us(struct Moby *m) {
         m->rotation = m->parent->rotation;
         vec_set_length_us(&d->pos, &m->matrix[2], 0.5f);
         vec_add_ab(&d->pos, &d->pos, &m->position);
-        *(s32 *)&d->unk_00 = 0;
+        *(s32 *)&d->pulse_offset = 0;
         d->unk_08 = 0;
-        f = d->unk_00;
+        f = d->pulse_offset;
         d->angle = rand_range_mp_us(f, 3.1415927f);
         d->unk_0C = f;
         d->unk_42 = 0;
@@ -124,7 +124,7 @@ void glow_update_us(struct Moby *m) {
                 p->angle = angle_add_us(p->angle, glow_sparkle_pulse_steps_us[k]);
             }
         }
-        d->unk_00 = fast_sin_us(d->angle) * 0.06f;
+        d->pulse_offset = fast_sin_us(d->angle) * 0.06f;
         d->angle = angle_add_us(d->angle, 0.034906585f);
         if (D_L40_002497C0_003DA778 == m) {
             orb_trail_rotate_directions();

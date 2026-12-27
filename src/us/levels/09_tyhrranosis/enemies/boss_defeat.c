@@ -32,7 +32,7 @@ extern void moby_killed_us(void *, s32, s32);
    9. */
 void boss_defeat_us(struct Moby *a0) {
     struct BossDefeatRecord *p = a0->pvar;
-    u8 *e = moby_array_base_tyhrranosis_us + (p->unk_CD0 << 8);
+    u8 *e = moby_array_base_tyhrranosis_us + (p->moby_index << 8);
     struct Hero *h;
     if (a0->unk_7F != 0) {
         return;
@@ -48,7 +48,7 @@ void boss_defeat_us(struct Moby *a0) {
         tyhrranosis_boss_defeated_flag_us[0] = 1;
         objectives_refresh_all_us();
         vendor_stock_add(0x67);
-        moby_set_triggered(moby_array_base_tyhrranosis_us + (p->unk_D24 << 8), 1);
+        moby_set_triggered(moby_array_base_tyhrranosis_us + (p->moby_index2 << 8), 1);
         progress_flag_set(p->unk_D5C);
         moby_killed_us(a0, 0, 3);
         moby_set_state(a0, 1, 9);

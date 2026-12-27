@@ -35,24 +35,24 @@ typedef struct {
  */
 void laser_emitter_model_update_us(struct LaserEmitterModelRecord *a0) {
     u8 *p;
-    if ((a0->unk_34 & 0x80) == 0) {
-        p = a0->unk_B8;
-        *(vu0_q *)&a0->unk_10 = ((LaserEmitterModelUpdateDataView *)p)->unk_10;
-        *(vu0_q *)&a0->unk_F0 = ((LaserEmitterModelUpdateDataView *)p)->unk_F0;
-        copy_memory_aligned_us(a0->unk_C0, p + 0xC0, 0x30);
-        if (((LaserEmitterModelUpdateVars *)((LaserEmitterModelRecordUnkB8 *)a0->unk_B8)->unk_68)->unk_18 != 0) {
-            if (a0->unk_43 != 1) {
+    if ((a0->mode_flags & 0x80) == 0) {
+        p = a0->parent;
+        *(vu0_q *)&a0->position = ((LaserEmitterModelUpdateDataView *)p)->unk_10;
+        *(vu0_q *)&a0->rotation = ((LaserEmitterModelUpdateDataView *)p)->unk_F0;
+        copy_memory_aligned_us(a0->matrix, p + 0xC0, 0x30);
+        if (((LaserEmitterModelUpdateVars *)((LaserEmitterModelRecordUnkB8 *)a0->parent)->unk_68)->unk_18 != 0) {
+            if (a0->cur_seq != 1) {
                 moby_anim_blend_us((struct Moby *)a0, 1, 0, 10);
             }
         } else {
-            if (a0->unk_43 != 0) {
+            if (a0->cur_seq != 0) {
                 moby_anim_blend_us((struct Moby *)a0, 0, 0, 10);
             }
         }
-        if (a0->unk_31 != 0) {
-            if (vec_distance_squared(camera_transform_marcadia_us, &a0->unk_10) < 576.0f) {
+        if (a0->in_view != 0) {
+            if (vec_distance_squared(camera_transform_marcadia_us, &a0->position) < 576.0f) {
                 moby_ground_probe(a0);
-                a0->unk_6F = 0x16;
+                a0->shadow_range = 0x16;
             }
         }
     }

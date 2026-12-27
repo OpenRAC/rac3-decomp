@@ -17,12 +17,12 @@ void phoenix_follower_walk_start_us(u8 *object, struct PhoenixFollowerVars *vars
     if (object[0x43] != 1) {
         func_L03_0042EEF8(object, 1, 0, 10);
     }
-    vars->unk_50 = 0.0013888889f;
-    vars->unk_54 = 0.0027777778f;
-    vars->unk_58 = 0.050000004f;
-    if (0.050000004f < vars->unk_E0) {
+    vars->accel = 0.0013888889f;
+    vars->brake = 0.0027777778f;
+    vars->max_speed = 0.050000004f;
+    if (0.050000004f < vars->walker_speed) {
         func_L03_003F9310(&vars->unk_68[104], &vars->unk_68[104], 0.050000004f);
-        vars->unk_E0 = vars->unk_58;
+        vars->walker_speed = vars->max_speed;
     }
     func_L03_00443538(object, hero_moby[0], vars->goal);
     func_L03_0042F238(object, 3, -1);

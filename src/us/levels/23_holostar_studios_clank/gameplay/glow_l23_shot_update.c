@@ -58,11 +58,11 @@ void glow_l23_shot_update_us(struct Moby *m)
     struct Moby *h;
 
     *(vu0_q *)&a = *(vu0_q *)&m->position;
-    vec_add_ab(&b, &a, &v->unk_40);
+    vec_add_ab(&b, &a, &v->hist);
     if (m->state_time < 5) {
         for (i = 0; i < glow_shot_trail_particle_count_us; i++) {
             rand_direction_us(&p, m->scale * 0.0833333358169f, m->scale * 0.333333343267f);
-            vec_add_ab(&p, &p, &v->unk_40);
+            vec_add_ab(&p, &p, &v->hist);
             vec_scale_us(&p, &p, 0.8f);
             particle_spawn_glare_us(&*(vu0_q *)&m->position, &p, rand_int_us(0x19, 0x28), 0.00405555590987f);
         }
@@ -72,7 +72,7 @@ void glow_l23_shot_update_us(struct Moby *m)
             p.x = fast_cos_us(rand_angle_us()) * rand_range_us(0.0f, 0.333333343267f);
             p.y = fast_sin_us(rand_angle_us()) * rand_range_us(0.0f, 0.333333343267f);
             p.z = 0.0f;
-            vec_add_ab(&p, &p, &v->unk_40);
+            vec_add_ab(&p, &p, &v->hist);
             vec_scale_us(&p, &p, 0.3f);
             qzero(&w);
             w.z = 0.166666671634f;

@@ -40,7 +40,7 @@ void exhibit_fighter_launch_shot_us(struct Moby *a0, struct ExhibitFighterVars *
     f32 f20 = 0.6f;
     u8 *tab = D_L24_001DF51C_003A5B78;
     s32 n;
-    *(vu0_q *)c = ((ExhibitFighterLaunchShotTab *)(tab + (a1->unk_988 << 8)))->unk_10;
+    *(vu0_q *)c = ((ExhibitFighterLaunchShotTab *)(tab + (a1->moby_index << 8)))->unk_10;
     *(vu0_q *)a = *(vu0_q *)&a0->position;
     a[2] += 3.5f;
     vec3_lerp_us(b, &a0->matrix[0], &a0->matrix[2], a1->unk_98C);

@@ -25,9 +25,9 @@ extern u16 mp_buddy_message_id_us[];
 /* localdecomp:start func_L39_006CB4A8 */
 typedef struct {
     u8 pad0[0x14];
-    u8 unk_14;
+    u8 add_pending;
     u8 pad15[3];
-    s32 unk_18;
+    s32 add_status;
 } S_006CDC30;
 extern u8 net_clan_all_messages_callback[];
 __asm__(".extern D_L39_0024D860, 16");
@@ -45,11 +45,11 @@ s32 mp_buddies_add_us(S_006CDC30 *buddies, s32 account_id) {
     l.x[0] = mp_buddy_message_id_us[0];
     mp_strcpy_us(l.buf, name);
     l.a = account_id;
-    g->pending = buddies->unk_14 = 1;
+    g->pending = buddies->add_pending = 1;
     g->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
     net_set_request_status_us(medius_send_buddy_add_us(&l, net_clan_all_messages_callback, 0));
     r = 1;
-    while (buddies->unk_14 != 0) {
+    while (buddies->add_pending != 0) {
         if (net_get_request_status_us() != 0 || mp_network_state_us->error != 0) {
             g->error = 0x12;
             if (g->first_error == 0) {
@@ -67,11 +67,11 @@ s32 mp_buddies_add_us(S_006CDC30 *buddies, s32 account_id) {
         }
     }
     g->pending = 0;
-    buddies->unk_14 = 0;
+    buddies->add_pending = 0;
     if (r != 0) {
-        if (buddies->unk_18 == -0x3DD) {
+        if (buddies->add_status == -0x3DD) {
             r = 0;
-        } else if (buddies->unk_18 == -0x3DC) {
+        } else if (buddies->add_status == -0x3DC) {
             g->error = 0x12;
             if (g->first_error == 0) {
                 g->first_error = 0x12;

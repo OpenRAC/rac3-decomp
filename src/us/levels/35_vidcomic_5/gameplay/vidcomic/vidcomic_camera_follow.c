@@ -68,11 +68,11 @@ void vidcomic_camera_follow_us(VidcomicCameraZoneL35 *a0, vu0_v4 *a1, vu0_v4 *a2
     } else {
         a1->z = a2->z;
     }
-    if (a0->unk_18 != -1) {
-        e = D_001DFA00_sda + a0->unk_18 * 128;
+    if (a0->cuboid_index != -1) {
+        e = D_001DFA00_sda + a0->cuboid_index * 128;
         cuboid_xz_bounds(e, &c.x, &c.y, &c.z, &c.w);
         if (a0->unk_10 == 0) {
-            a1->x = e->unk_30.x;
+            a1->x = e->pos.x;
         }
         cam = vidcomic_view_frustum_l35_us;
         if (cam->unk_B0 != 0.0f && a0->unk_14 != 4) {
@@ -84,7 +84,7 @@ void vidcomic_camera_follow_us(VidcomicCameraZoneL35 *a0, vu0_v4 *a1, vu0_v4 *a2
             h = d;
         }
         if (a0->unk_14 == 0) {
-            a1->z = e->unk_30.z;
+            a1->z = e->pos.z;
         }
         if (a0->unk_14 == 4) {
             struct Hero *hero = &hero_us;

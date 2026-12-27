@@ -67,8 +67,8 @@ void splitter_medium_split_us(struct Moby *a0) {
         ost->zone_188 = st->zone_188;
         ost->scale_18C = st->scale_18C;
         ost->scale_184 = st->scale_184;
-        ost->unk_1C = &ost->unk_70;
-        ost->goal2 = &ost->goal;
+        ost->unk_1C = &ost->walker.radius;
+        ost->goal2 = &ost->target_info.position;
         ost->damage2 = &ost->damage;
         ost->damage.hit_delay = 0x1E;
         ost->damage.damage = scale_0039E8C8(ost->damage.damage);
@@ -78,7 +78,7 @@ void splitter_medium_split_us(struct Moby *a0) {
         moby_set_state(o, 2, 1);
         moby_anim_cut_us(o, 6, 0);
         ost->unk_1E0 = st->unk_1E0;
-        ost->damage.unk_0F = 1;
+        ost->damage.suckable = 1;
         ost->timer_190 = 600;
         ost->unk_1DC = i;
         if (i == 0) {

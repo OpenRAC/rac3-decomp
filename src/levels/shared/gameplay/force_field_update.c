@@ -203,12 +203,12 @@ void force_field_update(struct Moby *moby) {
 /* localdecomp:start func_L03_003A4FC8 */
 typedef struct Vars_3A4FC8 {
     s32 cuboid_index;
-    f32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
+    f32 alpha;
+    s32 charge_frames;
+    s32 triggered;
     s32 unk_10;
-    s32 unk_14;
-    s32 unk_18;
+    s32 sound_slot;
+    s32 charge_time;
 } Vars_3A4FC8;
 extern s32 level_current;
 __asm__(".extern D_001D545C, 16");
@@ -230,14 +230,14 @@ void force_field_init(struct Moby *arg0) {
     u8 *rows;
     ForceFieldCuboid *cuboids;
 
-    pvars->unk_04 = 1.0f;
-    pvars->unk_14 = -1;
-    pvars->unk_08 = 0;
+    pvars->alpha = 1.0f;
+    pvars->sound_slot = -1;
+    pvars->charge_frames = 0;
     pvars->unk_10 = 0;
-    if (pvars->unk_18 < 10) {
-        pvars->unk_18 = (s32)((f32)pvars->unk_18 * 50.0f);
+    if (pvars->charge_time < 10) {
+        pvars->charge_time = (s32)((f32)pvars->charge_time * 50.0f);
     } else {
-        pvars->unk_18 = (pvars->unk_18 * 5 + 2) / 6;
+        pvars->charge_time = (pvars->charge_time * 5 + 2) / 6;
     }
     rows = moby->matrix;
     cuboids = (ForceFieldCuboid *)cuboids_starship_phoenix;
@@ -259,11 +259,11 @@ void force_field_init(struct Moby *arg0) {
         return;
     }
     camera_pointer_list_add(moby);
-    if (pvars->unk_0C != 0) {
-        pvars->unk_04 = 0.0f;
+    if (pvars->triggered != 0) {
+        pvars->alpha = 0.0f;
         moby_set_state(moby, 1, 1);
     } else {
-        pvars->unk_04 = 1.0f;
+        pvars->alpha = 1.0f;
         moby_set_state(moby, 2, 1);
     }
 }
@@ -331,7 +331,7 @@ typedef struct {
 } ForceFieldQuad;
 
 typedef struct {
-    s32 unk_00;
+    s32 cuboid_index;
     f32 strength;
     u8 pad8[0x8];
     f32 angle;
@@ -353,7 +353,7 @@ extern void fx_quad_draw(void *, void *, s32);
 void force_field_draw(void *arg) {
     struct Moby *moby = arg;
     S_003A5388 *pvars = *(S_003A5388 **)&moby->pvar;
-    Cuboid *cuboid = cuboids_starship_phoenix + (pvars->unk_00 << 7);
+    Cuboid *cuboid = cuboids_starship_phoenix + (pvars->cuboid_index << 7);
     ForceFieldQuad quad;
     vu0_v4 matrix[4];
     f32 strength;

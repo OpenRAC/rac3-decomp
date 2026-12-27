@@ -68,7 +68,7 @@ void arc_burst_update(struct Moby *moby) {
                 if (t == 0) {
                     continue;
                 }
-                if ((((struct ArcBurstHitList *)*hit_list)->unk_34 & 0x4000) == 0) {
+                if ((((struct ArcBurstHitList *)*hit_list)->mode_flags & 0x4000) == 0) {
                     continue;
                 }
                 if (*hit_list == (u8 *)hero.body_moby) {
@@ -100,7 +100,7 @@ void arc_burst_update(struct Moby *moby) {
                 damage_info.push.w = 5627.925f;
                 *(damage_info.unk_18) = 5;
                 *(damage_info.unk_19) = 3;
-                damage_info.unk_1A = ((struct ArcBurstHitList *)*hit_list)->unk_AA;
+                damage_info.unk_1A = ((struct ArcBurstHitList *)*hit_list)->oclass;
                 damage_queue(*hit_list, &damage_info);
             }
         }

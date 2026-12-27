@@ -45,7 +45,7 @@ typedef struct {
 /* Queues the radar drawing (`radar_l09_draw`) for this frame, if the interface of class 0x1ADD
    allows it for the linked moby and neither the game mode nor the flags it tests block it. */
 void radar_queue_draw(struct Moby *moby, struct RadarQueueVars *pvars) {
-    u8 *linked_moby = moby_array + (pvars->unk_60 << 8);
+    u8 *linked_moby = moby_array + (pvars->moby_index << 8);
     RadarClassInterface *iface = class_vtable_get(0x1ADD, 0, 0x68);
     if (iface->unk_48(linked_moby) == 0) return;
     if (iface->unk_40(linked_moby) == 0) return;

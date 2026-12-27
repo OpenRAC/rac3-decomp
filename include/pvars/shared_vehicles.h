@@ -12,12 +12,12 @@ struct Moby;
 
 /* Used by func_L09_003C7748, hover_vehicle_collide_move and 9 more. */
 struct HoverVehicleVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
     /* 0x070 */ u8 unk_70[0x160];
     /* 0x1D0 */ s32 unk_1D0;
     /* 0x1D4 */ u8 unk_1D4[0xbc];
-    /* 0x290 */ vu0_v4 unk_290;
+    /* 0x290 */ vu0_v4 drift_offset;
     /* 0x2A0 */ vu0_v4 unk_2A0;
     /* 0x2B0 */ vu0_v4 unk_2B0;
     /* 0x2C0 */ vu0_v4 unk_2C0;
@@ -25,7 +25,7 @@ struct HoverVehicleVars {
     /* 0x2E0 */ vu0_v4 unk_2E0;
     /* 0x2F0 */ vu0_v4 unk_2F0;
     /* 0x300 */ f32 position_z;
-    /* 0x304 */ f32 unk_304;
+    /* 0x304 */ f32 scale;
     /* 0x308 */ u8 part_slots[0x48];
     /* 0x350 */ s32 unk_350;
     /* 0x354 */ s32 unk_354;
@@ -55,7 +55,7 @@ struct HoverVehicleVars {
     /* 0x3B0 */ u8 unk_3B0[8];
     /* 0x3B8 */ s32 unk_3B8;
     /* 0x3BC */ s32 unk_3BC;
-    /* 0x3C0 */ vu0_v4 unk_3C0;
+    /* 0x3C0 */ vu0_v4 radial;
     /* 0x3D0 */ u8 unk_3D0[4];
     /* 0x3D4 */ s32 timer;
     /* 0x3D8 */ s32 timer2;
@@ -64,9 +64,9 @@ struct HoverVehicleVars {
     /* 0x3E4 */ s32 counter;
     /* 0x3E8 */ s32 unk_3E8;
     /* 0x3EC */ s32 cuboid_index;
-    /* 0x3F0 */ vu0_v4 unk_3F0;
+    /* 0x3F0 */ vu0_v4 drift_velocity;
     /* 0x400 */ u8 unk_400[0x20];
-    /* 0x420 */ vu0_v4 unk_420;
+    /* 0x420 */ vu0_v4 start_position;
     /* 0x430 */ u8 unk_430[0xc];
     /* 0x43C */ s32 zone;
     /* 0x440 */ u8 unk_440[0x290];
@@ -144,7 +144,7 @@ struct VehicleType0Vars {
     /* 0x718 */ u8 unk_718[8];
     /* 0x720 */ void *unk_720;
     /* 0x724 */ f32 rotation_z;
-    /* 0x728 */ f32 unk_728;
+    /* 0x728 */ f32 last_yaw;
     /* 0x72C */ s32 player;
     /* 0x730 */ s32 frames_left;
     /* 0x734 */ f32 unk_734;
@@ -155,10 +155,10 @@ struct VehicleType0Vars {
     /* 0x74C */ u8 unk_74C[0x10];
     /* 0x75C */ s32 unk_75C;
     /* 0x760 */ u8 unk_760[0x18];
-    /* 0x778 */ s32 unk_778;
-    /* 0x77C */ s32 unk_77C;
-    /* 0x780 */ s32 unk_780;
-    /* 0x784 */ s32 unk_784;
+    /* 0x778 */ s32 sound_slot;
+    /* 0x77C */ s32 sound_slot2;
+    /* 0x780 */ s32 sound_slot3;
+    /* 0x784 */ s32 sound_slot4;
     /* 0x788 */ s32 unk_788;
 };
 
@@ -183,7 +183,7 @@ struct HoverRideVars {
     /* 0x168 */ s32 unk_168;
     /* 0x16C */ u8 unk_16C[4];
     /* 0x170 */ vu0_v4 unk_170;
-    /* 0x180 */ vu0_v4 unk_180;
+    /* 0x180 */ vu0_v4 start_position;
     /* 0x190 */ vu0_v4 unk_190;
     /* 0x1A0 */ vu0_v4 unk_1A0;
     /* 0x1B0 */ vu0_v4 unk_1B0;
@@ -239,14 +239,14 @@ struct HoverVehicle3Vars {
 /* Used by hover_vehicle_auto_turret_update and hover_vehicle_gunner_anim_update. */
 struct HoverVehicle2Vars {
     /* 0x000 */ u8 unk_00[0x30];
-    /* 0x030 */ f32 unk_30;
+    /* 0x030 */ f32 health;
     /* 0x034 */ u8 unk_34[0x53c];
     /* 0x570 */ u8 unk_570[0x1a6];
     /* 0x716 */ s16 timer;
     /* 0x718 */ u8 unk_718[0xc];
     /* 0x724 */ f32 yaw;
     /* 0x728 */ u8 unk_728[0x30];
-    /* 0x758 */ s32 unk_758;
+    /* 0x758 */ s32 moby_index;
     /* 0x75C */ void *far_target;
     /* 0x760 */ s16 unk_760;
     /* 0x762 */ s16 unk_762;
@@ -361,20 +361,9 @@ struct VehicleAlignToUpVars {
 
 /* Used by vehicle_animate_parts, vehicle_drift_update and 5 more. */
 struct VehicleVars {
-    /* 0x000 */ u8 unk_00[0x30];
-    /* 0x030 */ f32 unk_30;
-    /* 0x034 */ s16 unk_34;
-    /* 0x036 */ u8 unk_36[2];
-    /* 0x038 */ u8 unk_38;
-    /* 0x039 */ u8 unk_39[5];
-    /* 0x03E */ u8 unk_3E;
-    /* 0x03F */ u8 unk_3F[0x19];
-    /* 0x058 */ u8 unk_58;
-    /* 0x059 */ u8 unk_59[1];
-    /* 0x05A */ u8 unk_5A;
-    /* 0x05B */ u8 unk_5B[7];
-    /* 0x062 */ u8 unk_62;
-    /* 0x063 */ u8 unk_63[0x1d];
+    /* 0x000 */ struct EnemyBlocks blocks;
+    /* 0x030 */ struct DamageRecord damage;
+    /* 0x070 */ u8 unk_70[0x10];
     /* 0x080 */ s32 unk_80;
     /* 0x084 */ u8 unk_84[0xa];
     /* 0x08E */ u8 unk_8E;
@@ -388,7 +377,7 @@ struct VehicleVars {
     /* 0x1B0 */ u8 unk_1B0[0x30];
     /* 0x1E0 */ vu0_v4 quat2;
     /* 0x1F0 */ u8 unk_1F0[0xa0];
-    /* 0x290 */ vu0_v4 unk_290;
+    /* 0x290 */ vu0_v4 drift_offset;
     /* 0x2A0 */ vu0_v4 unk_2A0;
     /* 0x2B0 */ vu0_v4 unk_2B0;
     /* 0x2C0 */ vu0_v4 angles;
@@ -413,9 +402,9 @@ struct VehicleVars {
     /* 0x382 */ u8 unk_382;
     /* 0x383 */ u8 unk_383[1];
     /* 0x384 */ s32 unk_384;
-    /* 0x388 */ f32 unk_388;
-    /* 0x38C */ f32 unk_38C;
-    /* 0x390 */ f32 unk_390;
+    /* 0x388 */ f32 rotor_angle;
+    /* 0x38C */ f32 rotor_angle2;
+    /* 0x390 */ f32 rotor_speed;
     /* 0x394 */ f32 unk_394;
     /* 0x398 */ f32 unk_398;
     /* 0x39C */ f32 unk_39C;
@@ -425,7 +414,7 @@ struct VehicleVars {
     /* 0x3AC */ s32 unk_3AC;
     /* 0x3B0 */ u8 unk_3B0[8];
     /* 0x3B8 */ s32 unk_3B8;
-    /* 0x3BC */ s32 unk_3BC;
+    /* 0x3BC */ s32 reversing;
     /* 0x3C0 */ vu0_v4 unk_3C0;
     /* 0x3D0 */ u8 unk_3D0[4];
     /* 0x3D4 */ s32 count;
@@ -438,7 +427,7 @@ struct VehicleVars {
     /* 0x3F0 */ vu0_v4 unk_3F0;
     /* 0x400 */ vu0_v4 unk_400;
     /* 0x410 */ vu0_v4 unk_410;
-    /* 0x420 */ vu0_v4 unk_420;
+    /* 0x420 */ vu0_v4 start_position;
     /* 0x430 */ s8 unk_430;
     /* 0x431 */ s8 unk_431;
     /* 0x432 */ s8 unk_432;
@@ -528,7 +517,7 @@ struct VehicleHoverBobVars {
 /* Used by vehicle_move_and_collide. */
 struct VehicleMoveAndCollideVars {
     /* 0x000 */ u8 unk_00[0x290];
-    /* 0x290 */ vu0_v4 unk_290;
+    /* 0x290 */ vu0_v4 drift_offset;
     /* 0x2A0 */ u8 unk_2A0[0x30];
     /* 0x2D0 */ vu0_v4 unk_2D0;
     /* 0x2E0 */ u8 unk_2E0[0x20];
@@ -541,16 +530,16 @@ struct VehicleMoveAndCollideVars {
     /* 0x3C0 */ vu0_v4 radial;
     /* 0x3D0 */ u8 unk_3D0[0x1c];
     /* 0x3EC */ s32 cuboid_index;
-    /* 0x3F0 */ vu0_v4 unk_3F0;
+    /* 0x3F0 */ vu0_v4 drift_velocity;
     /* 0x400 */ u8 unk_400[0x20];
-    /* 0x420 */ vu0_v4 unk_420;
+    /* 0x420 */ vu0_v4 start_position;
     /* 0x430 */ u8 unk_430[0xc];
     /* 0x43C */ s32 zone;
 };
 
 /* Used by vehicle_pad_update. */
 struct VehiclePadVars {
-    /* 0x00 */ s32 unk_00;
+    /* 0x00 */ s32 moby_index;
     /* 0x04 */ u8 unk_04[0x18];
     /* 0x1C */ s32 vehicle_index;
 };

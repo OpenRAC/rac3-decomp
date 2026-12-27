@@ -28,13 +28,13 @@ void tyhrranoid_three_eyed_reinstate(struct Moby *moby) {
     struct MobyClass *moby_class;
     struct Moby *gun;
     s32 collision;
-    pvars->damage.unk_2E = 0;
-    pvars->damage.unk_30 = 0;
+    pvars->damage.swallowed = 0;
+    pvars->damage.sucked_in = 0;
     pvars->damage.infected = 0;
     qzero(&moby->rotation);
     moby_class = moby->pclass;
     moby->scale = moby_class->scale;
-    moby->position = pvars->unk_320;
+    moby->position = pvars->start_position;
     moby->rotation.z = pvars->yaw;
     moby->mode_flags &= ~0x41;
     moby->mode_flags |= moby_class->mode_flags & 0x1000;
@@ -54,7 +54,7 @@ void tyhrranoid_three_eyed_reinstate(struct Moby *moby) {
     if (moby->cur_seq != 3) {
         moby_anim_blend(moby, 3, 0, 0);
     }
-    if (pvars->unk_30C != -1) {
+    if (pvars->path_index2 != -1) {
         moby_set_state(moby, 9, -1);
     }
 }
@@ -142,22 +142,22 @@ s32 tyhrranoid_three_eyed_check_combat_start(struct Moby *moby) {
         pvars->timer_2F6 = (rand_int(0, 40) * 5 + 2) / 6;
     }
     released = 1;
-    if (pvars->unk_4F4 != -1 && moby_is_triggered(moby_array + (pvars->unk_4F4 << 8)) == 0) {
+    if (pvars->moby_index != -1 && moby_is_triggered(moby_array + (pvars->moby_index << 8)) == 0) {
         released = 0;
     }
-    if (pvars->unk_234 == 1 && released != 0 && timer_tick_short(&pvars->timer_2F6) != 0) {
+    if (pvars->target_info.valid == 1 && released != 0 && timer_tick_short(&pvars->timer_2F6) != 0) {
         if (pvars->unk_504 != 0) {
             moby_play_sound(2, 0, moby);
         }
         moby_set_state(moby, 0xB, 3);
-        if (pvars->unk_30C != -1) {
+        if (pvars->path_index2 != -1) {
             moby_set_state(moby, 9, -1);
         } else if (pvars->unk_304 != -1) {
             moby_set_state(moby, 10, -1);
         } else if (pvars->area_index_38C != -1 && (area = (struct TyhrranoidThreeEyedMoveToPointArea *)(shape_group_table + pvars->area_index_38C * 0x30), area->unk_32 != 0)) {
             moby_set_state(moby, 10, -1);
         } else if (pvars->unk_308 != 0 && pvars->damage.infected == 0) {
-            if (0.5f < vec_distance_xy(&moby->position, &pvars->unk_320)) {
+            if (0.5f < vec_distance_xy(&moby->position, &pvars->start_position)) {
                 moby_set_state(moby, 10, -1);
             } else if (tyhrranoid_three_eyed_target_behind_post(moby, pvars) != 0) {
                 moby_set_state(moby, 0x12, -1);
@@ -201,22 +201,22 @@ s32 tyhrranoid_three_eyed_check_combat_start_no_alert(struct Moby *moby) {
     struct TyhrranoidThreeEyedMoveToPointArea *area;
     if (moby_substate_entered(moby) != 0 && pvars->unk_374 == 0 && pvars->timer_2F6 == 0) {
         if (level_current == 0x1D) {
-            pvars->unk_30C = -1;
+            pvars->path_index2 = -1;
         }
         pvars->timer_2F6 = (rand_int(0, 40) * 5 + 2) / 6;
     }
-    if (pvars->unk_234 != 1) {
+    if (pvars->target_info.valid != 1) {
         return 0;
     }
     if (timer_tick_short(&pvars->timer_2F6) != 0) {
         if (level_current != 0x1D || pvars->unk_4D8 == 0) {
             moby_set_state(moby, 0xB, 3);
-            if (pvars->unk_30C != -1) {
+            if (pvars->path_index2 != -1) {
                 moby_set_state(moby, 9, -1);
             } else if (pvars->unk_304 != -1 || (pvars->area_index_38C != -1 && (area = (struct TyhrranoidThreeEyedMoveToPointArea *)(shape_group_table + pvars->area_index_38C * 0x30), area->unk_32 != 0))) {
                 moby_set_state(moby, 10, -1);
             } else if (pvars->unk_308 != 0 && pvars->damage.infected == 0) {
-                if (0.5f < vec_distance_xy(&moby->position, &pvars->unk_320)) {
+                if (0.5f < vec_distance_xy(&moby->position, &pvars->start_position)) {
                     moby_set_state(moby, 10, -1);
                 } else if (tyhrranoid_three_eyed_target_behind_post(moby, pvars) != 0) {
                     moby_set_state(moby, 0x12, -1);
@@ -241,9 +241,9 @@ s32 tyhrranoid_three_eyed_check_combat_start_now(struct Moby *moby) {
     struct TyhrranoidThreeEyedVars *pvars = moby->pvar;
     struct TyhrranoidThreeEyedMoveToPointArea *area;
     TyhrranoidThreeEyedReinstateAlertArea *alert_area;
-    if (pvars->unk_234 == 1) {
+    if (pvars->target_info.valid == 1) {
         moby_set_state(moby, 0xB, 3);
-        if (pvars->unk_30C != -1) {
+        if (pvars->path_index2 != -1) {
             moby_set_state(moby, 9, -1);
         } else if (pvars->unk_304 != -1) {
             moby_set_state(moby, 0xA, -1);
@@ -251,7 +251,7 @@ s32 tyhrranoid_three_eyed_check_combat_start_now(struct Moby *moby) {
             && (area = (struct TyhrranoidThreeEyedMoveToPointArea *)(shape_group_table + pvars->area_index_38C * 0x30), area->unk_32 != 0)) {
             moby_set_state(moby, 0xA, -1);
         } else if (pvars->unk_308 != 0 && pvars->damage.infected == 0) {
-            if (0.5f < vec_distance_xy(&moby->position, &pvars->unk_320)) {
+            if (0.5f < vec_distance_xy(&moby->position, &pvars->start_position)) {
                 moby_set_state(moby, 0xA, -1);
             } else if (tyhrranoid_three_eyed_target_behind_post(moby, pvars) != 0) {
                 moby_set_state(moby, 0x12, -1);
@@ -284,11 +284,11 @@ extern void alert_group_e81e0(s32, s32);
 s32 tyhrranoid_three_eyed_check_lost_target(struct Moby *moby) {
     struct TyhrranoidThreeEyedVars *pvars = moby->pvar;
     TyhrranoidThreeEyedReinstateAlertArea *alert_area;
-    if (pvars->unk_234 != 1 && moby_substate_entered(moby) == 0) {
+    if (pvars->target_info.valid != 1 && moby_substate_entered(moby) == 0) {
         if (moby->group != 0xFF) {
             alert_group_e81e0(moby->group, 0);
         }
-        if (pvars->unk_30C == -1) {
+        if (pvars->path_index2 == -1) {
             if (moby->cur_seq != 2) {
                 moby_anim_blend(moby, 2, 0, 8);
             }
@@ -336,11 +336,11 @@ s32 tyhrranoid_three_eyed_check_knockback(struct Moby *moby) {
     struct TyhrranoidThreeEyedMoveToPointArea *area;
     s32 knockback;
     if (pvars->damage.health <= 0.0f) {
-        pvars->unk_194 = pvars->unk_190 = 1.25f;
+        pvars->probe_offset = pvars->probe_range = 1.25f;
     }
-    pvars->unk_80 = 0.785398185f;
+    pvars->walker.max_slope = 0.785398185f;
     knockback = enemy_knockback_update(moby, pvars->unk_160);
-    pvars->unk_80 = 1.48352981f;
+    pvars->walker.max_slope = 1.48352981f;
     if ((knockback & 1) || (moby->prev_seq == 0x15 && anim_frame_reached(moby, 23.0f) != 0)
         || (pvars->damage.health <= 0.0f && moby->state_time > 100)) {
         tyhrranoid_three_eyed_die(moby);
@@ -348,11 +348,11 @@ s32 tyhrranoid_three_eyed_check_knockback(struct Moby *moby) {
         return 5;
     }
     if (knockback & 2) {
-        if (pvars->unk_234 == 1) {
+        if (pvars->target_info.valid == 1) {
             if (pvars->unk_304 != -1) {
                 moby_set_state(moby, 0xA, 3);
             } else if (pvars->unk_308 != 0 && pvars->damage.infected == 0) {
-                if (0.5f < vec_distance_xy(&moby->position, &pvars->unk_320)) {
+                if (0.5f < vec_distance_xy(&moby->position, &pvars->start_position)) {
                     moby_set_state(moby, 0xA, 3);
                 } else if (tyhrranoid_three_eyed_target_behind_post(moby, pvars) != 0) {
                     moby_set_state(moby, 0x12, 3);
@@ -374,7 +374,7 @@ s32 tyhrranoid_three_eyed_check_knockback(struct Moby *moby) {
             if (*(long *)&pvars->blocker_index != -1) {
                 moby_set_state(moby, 5, 6);
             }
-            if (pvars->unk_300 != -1) {
+            if (pvars->path_index != -1) {
                 moby_set_state(moby, 2, -1);
             } else if (pvars->unk_318 == 0) {
                 moby_set_state(moby, 4, -1);
@@ -414,7 +414,7 @@ s32 tyhrranoid_three_eyed_wait_for_release(struct Moby *moby) {
     if (pvars->group != -1 && moby_group_count(pvars->group, -1, 1) != 0) {
         released = 0;
     }
-    if (released != 0 || pvars->unk_234 == 1) {
+    if (released != 0 || pvars->target_info.valid == 1) {
         pvars->blocker_index = -1;
         pvars->group = -1;
         pvars->unk_2E0 = pvars->unk_2E8;
@@ -439,7 +439,7 @@ s32 tyhrranoid_three_eyed_patrol_walk(struct Moby *moby) {
             moby_anim_blend(moby, 2, 0, 8);
         }
     }
-    if (walker_follow_path_by_index(moby, pvars->unk_300) != 0) {
+    if (walker_follow_path_by_index(moby, pvars->path_index) != 0) {
         moby_set_state(moby, 3, -1);
         return 1;
     }
@@ -465,14 +465,14 @@ s32 tyhrranoid_three_eyed_patrol_pause(struct Moby *moby) {
         }
     }
     if (moby->anim_flags & 2) {
-        if (pvars->unk_300 != -1) {
-            path = map_path_table[pvars->unk_300];
+        if (pvars->path_index != -1) {
+            path = map_path_table[pvars->path_index];
             moby_set_state(moby, 2, -1);
             distance_to_start = vec_distance_xy(&moby->position, path + 4);
             if (vec_distance_xy(&moby->position, path + path[0] * 4) < distance_to_start) {
-                map_path_start_by_index(moby, pvars->unk_300, 0, path[0] - 1);
+                map_path_start_by_index(moby, pvars->path_index, 0, path[0] - 1);
             } else {
-                map_path_start_by_index(moby, pvars->unk_300, path[0] - 1, 0);
+                map_path_start_by_index(moby, pvars->path_index, path[0] - 1, 0);
             }
         } else {
             moby_set_state(moby, 4, -1);
@@ -507,32 +507,32 @@ s32 tyhrranoid_three_eyed_wander(struct Moby *moby) {
         if (moby->cur_seq != 2) {
             moby_anim_blend(moby, 2, 0, 8);
         }
-        goal = &pvars->unk_340;
+        goal = &pvars->wander_point;
         angle = rand_angle();
         radius = rand_range(2.0f, 6.0f);
-        qzero(&pvars->unk_340);
-        pvars->unk_340.x = fast_cos(angle) * radius;
-        pvars->unk_340.y = fast_sin(angle) * radius;
-        vec_add_ab(&pvars->unk_340, &pvars->unk_340, &pvars->unk_320);
+        qzero(&pvars->wander_point);
+        pvars->wander_point.x = fast_cos(angle) * radius;
+        pvars->wander_point.y = fast_sin(angle) * radius;
+        vec_add_ab(&pvars->wander_point, &pvars->wander_point, &pvars->start_position);
         if (pvars->zone != -1 && point_in_shape_group(goal, pvars->zone) == 0) {
-            pvars->unk_340 = pvars->unk_320;
+            pvars->wander_point = pvars->start_position;
         }
         pvars->timer_360 = rand_int(0x12C, 0x212);
         walker_set_params(moby, 0.0024f, 0.040000003f, 0.010053097f, 0.25132743f);
     }
     if (pvars->unk_4E4 == 0) {
-        goal_again = &pvars->unk_340;
+        goal_again = &pvars->wander_point;
         walker_step(moby, goal_again, moby->rotation.z);
-        angle_approach(&moby->rotation.z, fast_atan2(pvars->unk_340.x - moby->position.x, pvars->unk_340.y - moby->position.y), pvars->unk_370, 0.0018151426f, 0.0018151426f, 0.034906588f, 0);
+        angle_approach(&moby->rotation.z, fast_atan2(pvars->wander_point.x - moby->position.x, pvars->wander_point.y - moby->position.y), pvars->unk_370, 0.0018151426f, 0.0018151426f, 0.034906588f, 0);
         if (vec_distance_xy(&moby->position, goal_again) < 0.75f) {
             angle = rand_angle();
             radius = rand_range(2.0f, 6.0f);
-            qzero(&pvars->unk_340);
-            pvars->unk_340.x = fast_cos(angle) * radius;
-            pvars->unk_340.y = fast_sin(angle) * radius;
-            vec_add_ab(&pvars->unk_340, &pvars->unk_340, &pvars->unk_320);
+            qzero(&pvars->wander_point);
+            pvars->wander_point.x = fast_cos(angle) * radius;
+            pvars->wander_point.y = fast_sin(angle) * radius;
+            vec_add_ab(&pvars->wander_point, &pvars->wander_point, &pvars->start_position);
             if (pvars->zone != -1 && point_in_shape_group(goal_again, pvars->zone) == 0) {
-                pvars->unk_340 = pvars->unk_320;
+                pvars->wander_point = pvars->start_position;
             }
         }
         if (timer_tick(&pvars->timer_360) == 0) {
@@ -564,8 +564,8 @@ s32 tyhrranoid_three_eyed_run_path(struct Moby *moby) {
         }
     }
     if (pvars->unk_4E4 != 0) {
-        if (walker_l04_follow_path(moby, map_path_table[pvars->unk_30C]) == 0
-            && (!(vec_distance_xy(&moby->position, &pvars->unk_220) < 6.0f) || pvars->unk_4A4 != 0)) {
+        if (walker_l04_follow_path(moby, map_path_table[pvars->path_index2]) == 0
+            && (!(vec_distance_xy(&moby->position, &pvars->target_info.position) < 6.0f) || pvars->unk_4A4 != 0)) {
             return 0;
         }
         if (pvars->unk_508 != 0) {
@@ -573,13 +573,13 @@ s32 tyhrranoid_three_eyed_run_path(struct Moby *moby) {
             matrix_to_angles(moby->matrix, &moby->rotation);
             pvars->unk_4E4 = 0;
         }
-        pvars->unk_30C = -1;
+        pvars->path_index2 = -1;
         if (pvars->unk_304 != -1) {
             moby_set_state(moby, 0xA, -1);
         } else if (pvars->area_index_38C != -1 && (area = (struct TyhrranoidThreeEyedMoveToPointArea *)(shape_group_table + pvars->area_index_38C * 0x30), area->unk_32 != 0)) {
             moby_set_state(moby, 0xA, -1);
         } else if (pvars->unk_308 != 0 && pvars->damage.infected == 0) {
-            if (0.5f < vec_distance_xy(&moby->position, &pvars->unk_320)) {
+            if (0.5f < vec_distance_xy(&moby->position, &pvars->start_position)) {
                 moby_set_state(moby, 0xA, -1);
             } else if (tyhrranoid_three_eyed_target_behind_post(moby, pvars) != 0) {
                 moby_set_state(moby, 0x12, -1);
@@ -594,20 +594,20 @@ s32 tyhrranoid_three_eyed_run_path(struct Moby *moby) {
         }
         return 1;
     }
-    if (walker_follow_path_by_index(moby, pvars->unk_30C) == 0
-        && (!(vec_distance_xy(&moby->position, &pvars->unk_220) < 6.0f) || pvars->unk_4A4 != 0)) {
+    if (walker_follow_path_by_index(moby, pvars->path_index2) == 0
+        && (!(vec_distance_xy(&moby->position, &pvars->target_info.position) < 6.0f) || pvars->unk_4A4 != 0)) {
         return 0;
     }
     if (pvars->unk_508 != 0) {
         pvars->unk_4E4 = 0;
     }
-    pvars->unk_30C = -1;
+    pvars->path_index2 = -1;
     if (pvars->unk_304 != -1) {
         moby_set_state(moby, 0xA, -1);
     } else if (pvars->area_index_38C != -1 && (patrol_area = shape_group_table + pvars->area_index_38C * 0x30, patrol_area->unk_32 != 0)) {
         moby_set_state(moby, 0xA, -1);
     } else if (pvars->unk_308 != 0 && pvars->damage.infected == 0) {
-        if (0.5f < vec_distance_xy(&moby->position, &pvars->unk_320)) {
+        if (0.5f < vec_distance_xy(&moby->position, &pvars->start_position)) {
             moby_set_state(moby, 0xA, -1);
         } else if (tyhrranoid_three_eyed_target_behind_post(moby, pvars) != 0) {
             moby_set_state(moby, 0x12, -1);
@@ -701,14 +701,14 @@ s32 tyhrranoid_three_eyed_move_to_point(struct Moby *moby) {
             if (area_index != -1) {
                 area = shape_group_table + area_index * 0x30;
                 if (area->unk_32 != 0) {
-                    *(vu0_q *)&pvars->unk_320 = *(vu0_q *)&((Cuboid *)(cuboid_table + (*area->unk_40 << 7)))->position;
+                    *(vu0_q *)&pvars->start_position = *(vu0_q *)&((Cuboid *)(cuboid_table + (*area->unk_40 << 7)))->position;
                     {
                         for (i1 = 0; i1 < ((TyhrranoidThreeEyedReinstateAlertArea *)(area_now = shape_group_table + pvars->area_index_4D4 * 0x30))->unk_32; i1++) {
                             point = cuboid_table + (((s32 *)(((TyhrranoidThreeEyedReinstateShapeGroupTable *)(shape_group_table + pvars->area_index_4D4 * 0x30))->unk_40))[i1] << 7);
-                            point_distance = vec_distance_xy(point + 0x30, &pvars->unk_220);
-                            if (vec_distance_xy(&pvars->unk_320, &pvars->unk_220) < point_distance || vec_distance_xy(&moby->position, &pvars->unk_320) < 2.0f) {
+                            point_distance = vec_distance_xy(point + 0x30, &pvars->target_info.position);
+                            if (vec_distance_xy(&pvars->start_position, &pvars->target_info.position) < point_distance || vec_distance_xy(&moby->position, &pvars->start_position) < 2.0f) {
                                 if (2.0f < vec_distance_xy(&moby->position, point + 0x30)) {
-                                    *(vu0_q *)&pvars->unk_320 = ((TyhrranoidThreeEyedReinstatePoint *)point)->unk_30;
+                                    *(vu0_q *)&pvars->start_position = ((TyhrranoidThreeEyedReinstatePoint *)point)->unk_30;
                                 }
                             }
                         }
@@ -720,14 +720,14 @@ s32 tyhrranoid_three_eyed_move_to_point(struct Moby *moby) {
             if (area_index != -1) {
                 area = shape_group_table + area_index * 0x30;
                 if (area->unk_32 != 0) {
-                    *(vu0_q *)&pvars->unk_320 = *(vu0_q *)&((Cuboid *)(cuboid_table + (*area->unk_40 << 7)))->position;
+                    *(vu0_q *)&pvars->start_position = *(vu0_q *)&((Cuboid *)(cuboid_table + (*area->unk_40 << 7)))->position;
                     {
                         for (i2 = 0; i2 < ((TyhrranoidThreeEyedReinstateAlertArea *)(area_now2 = shape_group_table + pvars->area_index_38C * 0x30))->unk_32; i2++) {
                             point2 = cuboid_table + (((s32 *)(((TyhrranoidThreeEyedReinstateShapeGroupTable *)(shape_group_table + pvars->area_index_38C * 0x30))->unk_40))[i2] << 7);
-                            point_distance = vec_distance_xy(point2 + 0x30, &pvars->unk_220);
-                            if (vec_distance_xy(&pvars->unk_320, &pvars->unk_220) < point_distance || vec_distance_xy(&moby->position, &pvars->unk_320) < 2.0f) {
+                            point_distance = vec_distance_xy(point2 + 0x30, &pvars->target_info.position);
+                            if (vec_distance_xy(&pvars->start_position, &pvars->target_info.position) < point_distance || vec_distance_xy(&moby->position, &pvars->start_position) < 2.0f) {
                                 if (2.0f < vec_distance_xy(&moby->position, point2 + 0x30)) {
-                                    *(vu0_q *)&pvars->unk_320 = ((TyhrranoidThreeEyedReinstatePoint2 *)point2)->unk_30;
+                                    *(vu0_q *)&pvars->start_position = ((TyhrranoidThreeEyedReinstatePoint2 *)point2)->unk_30;
                                 }
                             }
                         }
@@ -735,8 +735,8 @@ s32 tyhrranoid_three_eyed_move_to_point(struct Moby *moby) {
                 }
             }
         }
-        probe.position = pvars->unk_320;
-        nav_goal_set_point(moby, &probe, pvars->unk_410);
+        probe.position = pvars->start_position;
+        nav_goal_set_point(moby, &probe, &pvars->nav_goal.waypoint.x);
         walker_set_params(moby, 0.0064000003f, 0.120000005f, 0.010053097f, 0.25132743f);
         if (moby->cur_seq != 3) {
             moby_anim_blend(moby, 3, 0, (rand_int(4, 6) * 5 + 2) / 6);
@@ -753,7 +753,7 @@ s32 tyhrranoid_three_eyed_move_to_point(struct Moby *moby) {
     probe.b.z += 3.0f;
     ground_z = raycast_down_height_front(&probe, 0x22, 0, 0.5f);
     leap = 0;
-    if (ground_z < moby->position.z && pvars->unk_7C < fabs_asm(ground_z - moby->position.z)) {
+    if (ground_z < moby->position.z && pvars->walker.step_down < fabs_asm(ground_z - moby->position.z)) {
         probe.d.x = fast_cos(moby->rotation.z) * 3.0f;
         probe.d.y = fast_sin(moby->rotation.z) * 3.0f;
         probe.d.z = 0.0f;
@@ -769,24 +769,24 @@ s32 tyhrranoid_three_eyed_move_to_point(struct Moby *moby) {
     }
     if (leap != 0) {
         if (level_current_003642B8 != 0x16 && pvars->unk_4E4 == 0) {
-            vec_scale(&pvars->unk_110, moby->matrix, tyhrranoid_three_eyed_leap_forward_speed * 0.020000001f);
+            vec_scale(&pvars->walker.velocity, moby->matrix, tyhrranoid_three_eyed_leap_forward_speed * 0.020000001f);
             leap_speed = tyhrranoid_three_eyed_leap_forward_speed * 0.020000001f;
             leap_rise = tyhrranoid_three_eyed_leap_rise_speed * 0.020000001f;
             pvars->launcher = 0;
-            *(s32 *)&pvars->position_z = 0;
-            pvars->unk_F8 = 0;
-            pvars->unk_FC = 0;
-            qzero(&pvars->unk_C0);
-            pvars->unk_148 = -1;
-            pvars->leap_speed = leap_speed;
-            pvars->unk_37C = 1.0f;
-            pvars->unk_110.z = leap_rise;
+            *(s32 *)&pvars->walker.ground_z = 0;
+            pvars->walker.ground_moby = 0;
+            pvars->walker.ground_surface = 0;
+            qzero(&pvars->walker.ground_normal);
+            pvars->walker.ground_material = -1;
+            pvars->walker.speed = leap_speed;
+            pvars->appear_scale = 1.0f;
+            pvars->walker.velocity.z = leap_rise;
             moby_set_state(moby, 0x1B, 8);
             moby_anim_cut(moby, tyhrranoid_three_eyed_leap_sequence, (s32)tyhrranoid_three_eyed_leap_takeoff_frame);
             return 1;
         }
     }
-    goal = &pvars->unk_320;
+    goal = &pvars->start_position;
     if (vec_distance_xy(&moby->position, goal) <= 0.5f) {
         if (pvars->unk_308 != 0) {
             walker_turn_towards(moby, pvars->yaw);
@@ -799,11 +799,11 @@ s32 tyhrranoid_three_eyed_move_to_point(struct Moby *moby) {
         return 1;
     }
     if (pvars->unk_4E4 == 0) {
-        goal = pvars->unk_410;
+        goal = &pvars->nav_goal.waypoint.x;
         nav_goal_update(moby, goal, 0, 0);
         walker_step_facing_point(moby, goal);
-        if (pvars->leap_speed < pvars->unk_98 * 0.8f) {
-            pvars->unk_450 = pvars->unk_450 + 1;
+        if (pvars->walker.speed < pvars->walker.max_speed * 0.8f) {
+            pvars->nav_goal.stuck_frames = pvars->nav_goal.stuck_frames + 1;
         }
     } else {
         walker_frame_move_to(moby, goal);
@@ -825,18 +825,18 @@ s32 tyhrranoid_three_eyed_chase(struct Moby *moby) {
         if (moby->cur_seq != 3) {
             moby_anim_blend(moby, 3, 0, (rand_int(8, 14) * 5 + 2) / 6);
         }
-        nav_goal_set_moby(moby, pvars->target, pvars->goal2);
+        nav_goal_set_moby(moby, pvars->target, &pvars->nav_goal.waypoint.x);
     }
     if (pvars->unk_4E4 == 0) {
-        pvars->unk_460 = pvars->target;
-        nav_goal_update(moby, pvars->goal2, 0, 0);
-        walker_step_facing_point(moby, pvars->goal2);
+        pvars->nav_goal.goal_moby = pvars->target;
+        nav_goal_update(moby, &pvars->nav_goal.waypoint.x, 0, 0);
+        walker_step_facing_point(moby, &pvars->nav_goal.waypoint.x);
     }
     if (pvars->unk_120 < pvars->unk_98 * 0.8f) {
-        (pvars->unk_450)++;
+        (pvars->nav_goal.stuck_frames)++;
     }
-    if (pvars->target != pvars->unk_460) {
-        nav_goal_set_moby(moby, pvars->target, pvars->goal2);
+    if (pvars->target != pvars->nav_goal.goal_moby) {
+        nav_goal_set_moby(moby, pvars->target, &pvars->nav_goal.waypoint.x);
     }
     if (vec_distance_xy(&moby->position, &pvars->unk_220) < 15.0f
         && angle_between(moby->rotation.z, fast_atan2(pvars->unk_220.x - moby->position.x, pvars->unk_220.y - moby->position.y)) < 0.17453292f) {
@@ -1127,7 +1127,7 @@ s32 tyhrranoid_three_eyed_recover(struct Moby *moby) {
     if (anim_frame_reached(moby, 50.0f) != 0) {
         if (pvars->unk_304 != -1 || tyhrranoid_three_eyed_target_behind_post(moby, pvars) != 0) {
             moby_set_state(moby, 0xA, -1);
-            if (vec_distance_xy(&moby->position, &pvars->unk_320) != 0.0f) {
+            if (vec_distance_xy(&moby->position, &pvars->start_position) != 0.0f) {
                 if (moby->cur_seq != 4) {
                     moby_anim_blend(moby, 4, 0, 0xC);
                 }
@@ -1138,7 +1138,7 @@ s32 tyhrranoid_three_eyed_recover(struct Moby *moby) {
             moby_set_state(moby, 0xA, -1);
         } else {
             moby_set_state(moby, 0xB, -1);
-            if (vec_distance_xy(&moby->position, &pvars->unk_220) < 17.0f) {
+            if (vec_distance_xy(&moby->position, &pvars->target_info.position) < 17.0f) {
                 if (moby->cur_seq != 4) {
                     moby_anim_blend(moby, 4, 0, 8);
                 }
@@ -1173,7 +1173,7 @@ s32 tyhrranoid_three_eyed_face_post(struct Moby *moby) {
     if (moby->rotation.z == pvars->yaw) {
         side = pvars->unk_308;
         if (side == 2) {
-            vec_sub_ab(&to_target, &pvars->unk_220, &pvars->unk_320);
+            vec_sub_ab(&to_target, &pvars->target_info.position, &pvars->start_position);
             side = 0.0f < vec3_dot(&to_target, &pvars->unk_330) ? -1 : 1;
         }
         if (side == 1) {
@@ -1426,17 +1426,17 @@ s32 tyhrranoid_three_eyed_airborne(struct Moby *moby) {
     f32 rise_speed;
     f32 drag;
     if (moby_state_entered(moby) != 0) {
-        pvars->unk_1BC = pvars->unk_1B8 = 2.0f;
+        pvars->heavy_hit_share = pvars->light_hit_share = 2.0f;
     }
-    if (pvars->unk_37C < 1.0f) {
-        pvars->unk_37C += tyhrranoid_three_eyed_air_grow_rate * 0.0200000014f;
-        if (1.0f < pvars->unk_37C) {
-            pvars->unk_37C = 1.0f;
+    if (pvars->appear_scale < 1.0f) {
+        pvars->appear_scale += tyhrranoid_three_eyed_air_grow_rate * 0.0200000014f;
+        if (1.0f < pvars->appear_scale) {
+            pvars->appear_scale = 1.0f;
         }
-        moby->scale = moby->pclass->scale * pvars->unk_37C;
+        moby->scale = moby->pclass->scale * pvars->appear_scale;
         gun = pvars->gun;
         if (gun != 0) {
-            gun->unk_2C = ((TyhrranoidThreeEyedRecordUnk24 *)gun->unk_24)->unk_24 * pvars->unk_37C;
+            gun->scale = ((TyhrranoidThreeEyedRecordUnk24 *)gun->pclass)->unk_24 * pvars->appear_scale;
         }
     }
     alpha = moby->opacity;
@@ -1454,20 +1454,20 @@ s32 tyhrranoid_three_eyed_airborne(struct Moby *moby) {
             gun_fade->opacity = moby->opacity;
             gun_fade = pvars->gun;
             if (gun_fade->opacity == 0x7F) {
-                gun_fade->unk_34 &= 0xD7FF;
+                gun_fade->mode_flags &= 0xD7FF;
             }
         }
     }
     drag = (tyhrranoid_three_eyed_air_drag - 1.0f) * 1.20000005f + 1.0f;
-    rise_speed = pvars->unk_110.z;
-    pvars->unk_110.z = 0.0f;
-    pvars->leap_speed *= drag;
-    vec_set_length(&pvars->unk_110, &pvars->unk_110, pvars->leap_speed);
+    rise_speed = pvars->walker.velocity.z;
+    pvars->walker.velocity.z = 0.0f;
+    pvars->walker.speed *= drag;
+    vec_set_length(&pvars->walker.velocity, &pvars->walker.velocity, pvars->walker.speed);
     rise_limit = tyhrranoid_three_eyed_air_gravity_switch_speed * 0.0200000014f;
-    pvars->unk_110.z = rise_speed;
-    pvars->unk_9C = 0.0160000008f;
+    pvars->walker.velocity.z = rise_speed;
+    pvars->walker.gravity = 0.0160000008f;
     if (rise_limit < rise_speed) {
-        pvars->unk_9C = 0.00400000019f;
+        pvars->walker.gravity = 0.00400000019f;
     }
     if (pvars->launcher != 0) {
         ((struct Moby *)pvars->launcher)->collision = 0;
@@ -1475,9 +1475,9 @@ s32 tyhrranoid_three_eyed_airborne(struct Moby *moby) {
     if (walker_jump_step(moby, tyhrranoid_three_eyed_leap_takeoff_frame, tyhrranoid_three_eyed_leap_apex_frame, tyhrranoid_three_eyed_leap_land_frame) != 0) {
         moby->anim_speed = 1.0f;
         walker_step_in_place(moby);
-        pvars->unk_1BC = 0.75f;
-        pvars->unk_1B8 = 0.200000003f;
-        pvars->unk_9C = 0.00800000038f;
+        pvars->heavy_hit_share = 0.75f;
+        pvars->light_hit_share = 0.200000003f;
+        pvars->walker.gravity = 0.00800000038f;
         if (pvars->unk_380 != 0) {
             moby_set_state(moby, 0xA, -1);
         } else {
@@ -1487,13 +1487,13 @@ s32 tyhrranoid_three_eyed_airborne(struct Moby *moby) {
             }
             if (pvars->blocker_index != -1) {
                 moby_set_state(moby, 5, 6);
-            } else if (pvars->unk_300 != -1) {
+            } else if (pvars->path_index != -1) {
                 moby_set_state(moby, 2, -1);
             } else if (pvars->unk_318 == 0) {
                 moby_set_state(moby, 4, -1);
             }
         }
-        if (pvars->unk_30C != -1) {
+        if (pvars->path_index2 != -1) {
             moby_set_state(moby, 9, -1);
         }
         launcher = pvars->launcher;
@@ -1503,16 +1503,16 @@ s32 tyhrranoid_three_eyed_airborne(struct Moby *moby) {
         return 1;
     }
     if (tyhrranoid_three_eyed_leap_land_frame < moby_anim_frame_number(moby)) {
-        pvars->unk_1BC = 0.75f;
-        pvars->unk_1B8 = 0.200000003f;
+        pvars->heavy_hit_share = 0.75f;
+        pvars->light_hit_share = 0.200000003f;
     }
     launcher = pvars->launcher;
     if (launcher != 0) {
         launcher->collision = launcher->pclass->collision;
     }
     if (anim_frame_reached(moby, 18.0f) != 0 && moby->prev_seq == tyhrranoid_three_eyed_leap_sequence) {
-        moby->position.z = pvars->position_z;
-        qzero(&pvars->unk_110);
+        moby->position.z = pvars->walker.ground_z;
+        qzero(&pvars->walker.velocity);
     }
     return 0;
 }
@@ -1530,7 +1530,7 @@ s32 tyhrranoid_three_eyed_finish_reaction(struct Moby *moby) {
         }
         if (*(long *)&pvars->blocker_index != -1) {
             moby_set_state(moby, 5, 6);
-        } else if (pvars->unk_300 != -1) {
+        } else if (pvars->path_index != -1) {
             moby_set_state(moby, 2, -1);
         } else if (pvars->unk_318 == 0) {
             moby_set_state(moby, 4, -1);
@@ -1553,11 +1553,11 @@ s32 tyhrranoid_three_eyed_return_to_start(struct Moby *moby) {
         }
         walker_set_params(moby, 0.0024f, 0.040000003f, 0.010053097f, 0.25132743f);
         start = pvars->unk_490;
-        nav_goal_set_point(moby, &start, pvars->unk_410);
+        nav_goal_set_point(moby, &start, &pvars->nav_goal.waypoint.x);
     }
     if (pvars->unk_4E4 == 0) {
-        nav_goal_update(moby, pvars->unk_410, 0, 0);
-        walker_step_facing_point(moby, pvars->unk_410);
+        nav_goal_update(moby, &pvars->nav_goal.waypoint.x, 0, 0);
+        walker_step_facing_point(moby, &pvars->nav_goal.waypoint.x);
     }
     if (vec_distance_xy(&moby->position, &pvars->unk_490) < 0.5f) {
         moby_set_state(moby, 8, -1);

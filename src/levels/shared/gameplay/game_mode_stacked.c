@@ -5,15 +5,8 @@
 #include "names/levels/shared.h"
 #include "names/levels/single/d_l01_001d6694.h"
 #include "structs/moby.h"
+#include "structs/shared_gameplay_records.h"
 #include "vu0.h"
-
-typedef struct {
-    u8 pad[0xDC];
-    f32 weave_angle;
-    s16 weave_timer;
-    s16 weave_time_min;
-    s16 weave_time_max;
-} MobyWalker;
 
 /* localdecomp:start func_L01_0045A6F0 */
 extern s32 game_mode_stack_depth_l01;
@@ -61,7 +54,7 @@ void walker_step_facing_point(struct Moby *moby, f32 *point) {
 LINKER_REMNANT("asm/levels", func_L01_0045A7A0);
 
 /* localdecomp:start func_L01_0045A7A8 */
-extern MobyWalker *moby_get_walker(struct Moby *);
+extern struct WalkerRecord *moby_get_walker(struct Moby *);
 extern f32 angle_add(f32, f32);
 extern s32 timer_tick_short(s16 *);
 extern s32 rand_int(s32, s32);
@@ -69,7 +62,7 @@ extern s32 rand_int(s32, s32);
    weave angle, which flips sign whenever its random timer runs out. Returns 8 for a moby without
    a walker. */
 s32 walker_step_weaving(struct Moby *moby, f32 *goal, f32 yaw) {
-    MobyWalker *walker = moby_get_walker(moby);
+    struct WalkerRecord *walker = moby_get_walker(moby);
     if (walker == 0) {
         return 8;
     }

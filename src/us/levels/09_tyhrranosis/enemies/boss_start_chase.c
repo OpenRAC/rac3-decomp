@@ -18,7 +18,7 @@ extern s32 rand_int_us(s32, s32);
    no moby holds the camera focus, gives it to the boss. Always returns 1. */
 s32 boss_start_chase_us(struct Moby *a0, s32 a1, s32 a2, s32 a3, s32 a4) {
     struct BossStartChaseVars *p = a0->pvar;
-    u8 *e = moby_array_base_tyhrranosis_us + (p->unk_CD0 << 8);
+    u8 *e = moby_array_base_tyhrranosis_us + (p->moby_index << 8);
     struct CameraTransformTyhrranosi *g;
     p->unk_D42 &= ~1;
     boss_plan_route(a0, a1, a2, a3, 0);

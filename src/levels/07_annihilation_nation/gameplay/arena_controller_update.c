@@ -653,7 +653,7 @@ void arena_challenge_intro(struct Moby *controller) {
     u8 *cuboid;
     s32 *objective;
 
-    cuboid = annihilation_cuboids + (pvars->unk_A0 << 7);
+    cuboid = annihilation_cuboids + (pvars->cuboid_index << 7);
     hero_teleport(cuboid + 0x30, cuboid + 0x70, 0x74, 1);
     objective = (s32 *)arena_objective_get(pvars->mode, pvars->index);
     if (objective[2] != -1 && held_item[0] != objective[2]) {
@@ -937,7 +937,7 @@ void arena_enemy_targeting_update(struct Moby *moby) {
             arena_group_token_give_back(block->controller, moby);
         }
         block->unk_1C = 0;
-        target_info->unk_14 = 0;
+        target_info->valid = 0;
     } else {
         if (damage->infected != 0) {
             u8 had_token = 0;

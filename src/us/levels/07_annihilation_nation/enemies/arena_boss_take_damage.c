@@ -67,7 +67,7 @@ void arena_boss_take_damage_us(struct Moby *obj) {
         s->pulse.to[0] = 0xFF;
         func_003BF4F8(obj, &s->pulse);
         if ((f32)s->damage.max_health * 0.1f <= f20) {
-            hit = D_L07_001DF41C_003B6690 + (s->unk_280 << 8);
+            hit = D_L07_001DF41C_003B6690 + (s->moby_index << 8);
             if (hit[0xBC] == 0) {
                 hit[0xBC] = 2;
             }
@@ -83,14 +83,14 @@ void arena_boss_take_damage_us(struct Moby *obj) {
             arena_boss_set_state_us(obj, 0xD);
             s->unk_296 = 1;
             s->damage.health = (f32)s->damage.max_health * 0.65f;
-            D_L07_001DF41C_003B6690[(s->unk_280 << 8) + 0xBC] = 3;
+            D_L07_001DF41C_003B6690[(s->moby_index << 8) + 0xBC] = 3;
         }
     } else if (s->unk_296 == 1) {
         if (s->damage.health < (f32)s->damage.max_health * 0.3f) {
             func_L07_003A5CA8_003B6690(s->effect_moby, 0, 0xA);
             s->unk_296 = 2;
             s->damage.health = (f32)s->damage.max_health * 0.3f;
-            D_L07_001DF41C_003B6690[(s->unk_280 << 8) + 0xBC] = 4;
+            D_L07_001DF41C_003B6690[(s->moby_index << 8) + 0xBC] = 4;
             sound_stream_queue_add(0xA, obj, 0, 0x78);
         }
     }
@@ -100,14 +100,14 @@ void arena_boss_take_damage_us(struct Moby *obj) {
         arena_boss_set_state_us(obj, 0x11);
         return;
     }
-    if (s->damage.unk_2E != 0) {
+    if (s->damage.swallowed != 0) {
         enemy_group_kill(obj);
-        s->damage.unk_2E = 0;
+        s->damage.swallowed = 0;
         return;
     }
-    if (s->damage.unk_30 != 0) {
+    if (s->damage.sucked_in != 0) {
         enemy_group_kill(obj);
-        s->damage.unk_30 = 0;
+        s->damage.sucked_in = 0;
         return;
     }
     if (s->unk_299 != 0) {
@@ -127,7 +127,7 @@ void arena_boss_take_damage_us(struct Moby *obj) {
     arena_boss_drive_joints_us(obj);
     if (moby_is_triggered(obj) != 0) {
         if (s->unk_29E == 0) {
-            hit = D_L07_001DF41C_003B6690 + (s->unk_280 << 8);
+            hit = D_L07_001DF41C_003B6690 + (s->moby_index << 8);
             if (hit[0xBC] == 0) {
                 hit[0xBC] = 1;
             }

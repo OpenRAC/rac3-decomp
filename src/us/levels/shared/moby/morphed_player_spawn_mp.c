@@ -40,9 +40,9 @@ u8 *morphed_player_spawn_mp_us(struct MorphedPlayerSpawnBody *a0, struct Morphed
         m->rotation = a0->rotation;
         m->rotation.x = 0.0f;
         m->rotation.y = 0.0f;
-        if (a1->unk_2D8 != 0) {
+        if (a1->magnet_mode != 0) {
             vec_set_length_us(&m->position, a1->unk_40, 1.5f);
-            vec_add_ab(&m->position, &m->position, &a1->unk_A0);
+            vec_add_ab(&m->position, &m->position, &a1->position);
         }
         tmp = m->position;
         tmp.z += 1.0f;
@@ -57,7 +57,7 @@ u8 *morphed_player_spawn_mp_us(struct MorphedPlayerSpawnBody *a0, struct Morphed
         state->unk_94 = 30;
         state->unk_7C = 0;
         state->unk_98 = 0;
-        state->player_index = a1->unk_2544;
+        state->player_index = a1->player_index;
         morphed_player_list_add(m);
         m->collision = m->pclass->collision;
         state->unk_88 = 1.0f;

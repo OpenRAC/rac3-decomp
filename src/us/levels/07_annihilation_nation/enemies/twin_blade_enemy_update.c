@@ -138,8 +138,8 @@ void twin_blade_enemy_update_us(struct Moby *self) {
         break;
     case 13:
         walker_step_in_place_yaw(self,
-            vec3_scale_in_place_us(v->unk_130.x - self->position.x,
-                          v->unk_130.y - self->position.y));
+            vec3_scale_in_place_us(v->target_info.position.x - self->position.x,
+                          v->target_info.position.y - self->position.y));
         if (v->unk_466 == 0) {
             f32 t = moby_anim_frame_number(self);
             if (t >= 14.0f && t <= 24.0f) twin_blade_enemy_swing_hit_a(self);
@@ -169,16 +169,16 @@ void twin_blade_enemy_update_us(struct Moby *self) {
         }
         twin_blade_enemy_hop(self, 13, 0, 1, moby_anim_frame_number(self), 1.5f, 3.5f, 8.0f, 24.0f, 16.0f);
         angle_approach(&self->rotation.z,
-                          vec3_scale_in_place_us(v->unk_130.x - self->position.x,
-                                        v->unk_130.y - self->position.y),
-                          v->unk_204, v->slew, v->accel, v->top, 0);
+                          vec3_scale_in_place_us(v->target_info.position.x - self->position.x,
+                                        v->target_info.position.y - self->position.y),
+                          &v->walker.turn_speed, v->walker.turn_accel, v->walker.turn_brake, v->walker.max_turn_speed, 0);
         twin_blade_enemy_end_swing(self, 30.0f);
         break;
     case 17:
         walker_step_in_place(self);
         if (anim_frame_reached_us(self, 14.0f) && self->prev_seq == 14) {
             moby_point_position_us(self, 4, &b);
-            ang = angle_sub_us(vec3_scale_in_place_us(v->unk_130.x - b.x, v->unk_130.y - b.y),
+            ang = angle_sub_us(vec3_scale_in_place_us(v->target_info.position.x - b.x, v->target_info.position.y - b.y),
                                 self->rotation.z);
             if (ang > 0.7853982f) ang = 0.7853982f;
             else if (ang < -0.7853982f) ang = -0.7853982f;
@@ -211,7 +211,7 @@ void twin_blade_enemy_update_us(struct Moby *self) {
         twin_blade_enemy_walk_to_range(self, 5.5f);
         if (enemy_group_token_take(v->controller, (s32)self) != 0) {
             twin_blade_enemy_set_state_us((s32)self, 6);
-        } else if (dist2_xy(&self->position, &v->unk_130) < 36.0f) {
+        } else if (dist2_xy(&self->position, &v->target_info.position) < 36.0f) {
             twin_blade_enemy_try_hop((s32)self);
         }
         break;

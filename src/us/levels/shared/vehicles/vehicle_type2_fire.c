@@ -14,8 +14,8 @@ extern VehicleType2BoltSpawnResult *energy_bolt_spawn_us(f32, void *, s32, void 
 
 typedef struct VehicleType2FirePvars {
     u8 pad0[0x1D8];
-    s32 unk_1D8;
-    s32 unk_1DC;
+    s32 muzzle_index;
+    s32 fire_cooldown;
     u8 pad1E0[0x1F8 - 0x1E0];
     VehicleType2FireSeat *unk_1F8;
     u8 pad1FC[4];
@@ -24,9 +24,9 @@ typedef struct VehicleType2FirePvars {
     s32 moby;
     u8 pad290[0x2A0 - 0x290];
     f32 unk_2A0[4];
-    f32 unk_2B0;
+    f32 lock_progress;
     u8 pad2B4[0x310 - 0x2B4];
-    vu0_q unk_310;
+    vu0_q aim_point;
 } VehicleType2FirePvars;
 
 
@@ -66,8 +66,8 @@ void vehicle_type2_fire_us(struct Moby *self) {
     struct MpMatchSettings *g;
     s32 k;
 
-    timer_tick_us(&o->unk_1DC);
-    if (o->unk_1DC > 0) {
+    timer_tick_us(&o->fire_cooldown);
+    if (o->fire_cooldown > 0) {
         return;
     }
     if (m->unk_320 > 0) {
@@ -76,17 +76,17 @@ void vehicle_type2_fire_us(struct Moby *self) {
     if ((m->unk_2534->unk_1A0 & 0xA8) == 0) {
         return;
     }
-    moby_joint_matrix_us(self, o->unk_1D8, &L);
-    if (o->unk_2B0 >= 0.9f) {
+    moby_joint_matrix_us(self, o->muzzle_index, &L);
+    if (o->lock_progress >= 0.9f) {
         f32 f21;
 
-        f20 = (o->unk_2B0 - 0.9f) / 0.100000024f;
-        f21 = vec_distance_us(&L.v30, &o->unk_310) / 1.2500001192092896f;
+        f20 = (o->lock_progress - 0.9f) / 0.100000024f;
+        f21 = vec_distance_us(&L.v30, &o->aim_point) / 1.2500001192092896f;
         moby_aim_point_mp(o->moby, &L.v50, 0);
         vec_scale_us(&L.v60, o->unk_2A0, f21 * f20);
         vec_add_ab(&L.v50, &L.v50, &L.v60);
     } else {
-        L.v50 = o->unk_310;
+        L.v50 = o->aim_point;
     }
     vec_sub_ab(&L.v40, &L.v50, &L.v30);
     d = vec3_dot_us(&L.v40, &L);
@@ -104,9 +104,9 @@ void vehicle_type2_fire_us(struct Moby *self) {
     rumble_start_id(0x1B, m->unk_2534);
     if (r != 0) {
         r->guber = m->guber;
-        ((VehicleType2BoltPvars *)r->pvar)->unk_30 = shot_event_send_us(m, o->unk_1D8 == 0 ? 0xA : 0xB, r, 0, &L.v40);
+        ((VehicleType2BoltPvars *)r->pvar)->unk_30 = shot_event_send_us(m, o->muzzle_index == 0 ? 0xA : 0xB, r, 0, &L.v40);
     }
-    o->unk_1D8 = (o->unk_1D8 + 1) & 1;
-    o->unk_1DC = 8;
+    o->muzzle_index = (o->muzzle_index + 1) & 1;
+    o->fire_cooldown = 8;
 }
 /* localdecomp:end func_L39_0052CA10 */

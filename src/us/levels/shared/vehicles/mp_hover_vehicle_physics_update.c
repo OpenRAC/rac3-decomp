@@ -177,7 +177,7 @@ void vehicle_type0_drive_us(struct Moby *a0) {
     for (i = 0; i < 4; i++) {
         vzero_0052EE60(&g->unk_660[i]);
     }
-    accel = s->unk_0C;
+    accel = s->top_speed;
     if (t != 0) {
         yaw0 = *yawp;
         tmp = vel.x * a * s->unk_18;
@@ -191,15 +191,15 @@ void vehicle_type0_drive_us(struct Moby *a0) {
         }
         if ((m->held & 0x40) && !(g->unk_710 & 8)) {
             g->unk_78C += 1;
-            a = s->unk_30;
-            b = s->unk_34;
+            a = s->forward_gain;
+            b = s->forward_damping;
             if (current_level_mp_us == 0x15CC || current_level_mp_us == 0xBC2 || current_level_mp_us == 0x18) {
                 if ((m->held & 4) || (g->unk_710 & 2)) {
-                    if (timer_tick_short_us(&g->unk_71E) != 0) {
+                    if (timer_tick_short_us(&g->timer) != 0) {
                         g->unk_710 &= ~2;
                     }
                     a = a + a;
-                    accel = s->unk_10;
+                    accel = s->boost_top_speed;
                 }
             }
             if (m->held & 4) {
@@ -210,29 +210,29 @@ void vehicle_type0_drive_us(struct Moby *a0) {
                 b = 0.1f;
                 accel = 23.5f;
             }
-            game_spring(&c->speed, &g->unk_6D4, accel * 0.016666668f, a, b, s->unk_2C * 0.00027777778f);
+            game_spring(&c->speed, &g->speed_rate, accel * 0.016666668f, a, b, s->forward_cap * 0.00027777778f);
         } else {
             g->unk_78C -= 2;
         }
         if (!(g->unk_710 & 1) && (m->held & 4) && 0.05f < fabs_asm(vel.x)) {
             g->unk_710 |= 1;
             g->rotation_z = o->rotation.z;
-            g->unk_71C = 0;
+            g->slide_frames = 0;
         }
         if ((((m->held & 0x80) && !(g->unk_710 & 8)) || ((g->unk_710 & 8) && 0.0f < c->speed)) && c->unk_300 == 0) {
             if (c->speed <= 0.0f) {
-                game_spring(&c->speed, &g->unk_6D4, s->unk_14 * 0.016666668f, s->unk_3C, s->unk_40, s->unk_38 * 0.00027777778f);
+                game_spring(&c->speed, &g->speed_rate, s->reverse_top_speed * 0.016666668f, s->reverse_gain, s->reverse_damping, s->reverse_cap * 0.00027777778f);
             } else if ((m->held & 0x40) && !(g->unk_710 & 8)) {
-                game_spring(&c->speed, &g->unk_6D4, s->unk_0C * 0.6f * 0.016666668f, s->unk_30, s->unk_34, s->unk_2C * 0.00027777778f);
+                game_spring(&c->speed, &g->speed_rate, s->top_speed * 0.6f * 0.016666668f, s->forward_gain, s->forward_damping, s->forward_cap * 0.00027777778f);
             } else {
-                game_spring(&c->speed, &g->unk_6D4, 0.0f, s->unk_54, s->unk_58, s->unk_50 * 0.00027777778f);
+                game_spring(&c->speed, &g->speed_rate, 0.0f, s->brake_gain, s->brake_damping, s->brake_cap * 0.00027777778f);
             }
         }
         if (!(m->held & 0xC0)) {
-            game_spring(&c->speed, &g->unk_6D4, 0.0f, s->unk_48, s->unk_4C, s->unk_44 * 0.00027777778f);
+            game_spring(&c->speed, &g->speed_rate, 0.0f, s->coast_gain, s->coast_damping, s->coast_cap * 0.00027777778f);
         }
     } else if (c->unk_300 == 0) {
-        game_spring(&c->speed, &g->unk_6D4, 0.0f, s->unk_54, s->unk_58, s->unk_50 * 0.00027777778f);
+        game_spring(&c->speed, &g->speed_rate, 0.0f, s->brake_gain, s->brake_damping, s->brake_cap * 0.00027777778f);
     }
     if (c->speed < 0.0f) {
         neg = 1;
@@ -249,37 +249,37 @@ void vehicle_type0_drive_us(struct Moby *a0) {
         ratio = 1.0f;
     }
     if (t == 0) {
-        a = s->unk_70;
+        a = s->grip;
     } else if (c->unk_300) {
-        a = s->unk_74;
+        a = s->slide_grip;
     } else {
         tmp = quad_ease_out(fabs_asm(vel.x));
         if (g->unk_710 & 1) {
-            g->unk_71C += 1;
-            a = lerp_us(s->unk_70, s->unk_74, tmp);
-        } else if (g->unk_71A < 0x14 && g->unk_700 < s->target) {
+            g->slide_frames += 1;
+            a = lerp_us(s->grip, s->slide_grip, tmp);
+        } else if (g->air_frames < 0x14 && g->unk_700 < s->target) {
             a = s->unk_7C;
         } else if (0.5f < ratio) {
-            a = lerp_us(s->unk_70, s->unk_78, tmp);
+            a = lerp_us(s->grip, s->unk_78, tmp);
         } else {
-            a = s->unk_70;
+            a = s->grip;
         }
     }
     tmp = angle_between_us(o->rotation.z, fast_atan2_us(c->vel.x, c->vel.y));
-    if (a < g->unk_6D8) {
-        approach_float_us(&g->unk_6D8, a, g->unk_700 * 5.0f);
+    if (a < g->grip) {
+        approach_float_us(&g->grip, a, g->unk_700 * 5.0f);
     } else {
-        approach_float_us(&g->unk_6D8, a, g->unk_700);
+        approach_float_us(&g->grip, a, g->unk_700);
     }
     a = s->unk_1C;
     b = s->unk_20;
-    if ((g->unk_710 & 1) && 20.0f < (f32)g->unk_71C) {
-        if (c->counter >= 0x1A || ratio < 0.5f || s->unk_70 * 0.15f <= g->unk_6D8) {
+    if ((g->unk_710 & 1) && 20.0f < (f32)g->slide_frames) {
+        if (c->counter >= 0x1A || ratio < 0.5f || s->grip * 0.15f <= g->grip) {
             tmp = angle_between_us(o->rotation.z, g->rotation_z);
             g->unk_710 &= ~1;
-            if (g->unk_71C >= 0xB && 0.43633232f < tmp) {
+            if (g->slide_frames >= 0xB && 0.43633232f < tmp) {
                 g->unk_710 |= 2;
-                g->unk_71E = 0x1E;
+                g->timer = 0x1E;
             }
         }
     }
@@ -293,8 +293,8 @@ void vehicle_type0_drive_us(struct Moby *a0) {
         a = a * 0.5f;
         turn = turn * 0.5f;
     }
-    if (spd < s->unk_08 * 0.016666668f) {
-        tmp = spd / (s->unk_08 * 0.016666668f);
+    if (spd < s->full_turn_speed * 0.016666668f) {
+        tmp = spd / (s->full_turn_speed * 0.016666668f);
 
         if (g->unk_714) {
             if (tmp < 0.7f) {
@@ -341,7 +341,7 @@ void vehicle_type0_drive_us(struct Moby *a0) {
         }
         o->rotation.z = angle_add_us(o->rotation.z, c->angle);
     }
-    vec_sub_ab(&c->vel, &c->vel, &g->unk_6A0);
+    vec_sub_ab(&c->vel, &c->vel, &g->push_x);
     tmp = 0.0f;
     if (c->unk_300) {
         a = fast_atan2_us(c->vel.x, c->vel.y);
@@ -354,7 +354,7 @@ void vehicle_type0_drive_us(struct Moby *a0) {
         }
     }
     dir_from_angles_us(&v0, spd, a, tmp);
-    vec_scale_us(&v0, &v0, g->unk_6D8);
+    vec_scale_us(&v0, &v0, g->grip);
     vec_add_ab(&c->vel, &c->vel, &v0);
     if (c->unk_300) {
         a = 9.0f;
@@ -364,26 +364,26 @@ void vehicle_type0_drive_us(struct Moby *a0) {
         c->vel.z -= a * 0.00027777778f;
         func_L01_0040C1F8(&c->vel, &c->vel, spd);
     } else {
-        c->vel.z -= s->unk_28 * 0.00027777778f;
-        if (c->vel.z < s->unk_28 * -3.0f * 0.016666668f) {
-            c->vel.z = s->unk_28 * -3.0f * 0.016666668f;
+        c->vel.z -= s->gravity * 0.00027777778f;
+        if (c->vel.z < s->gravity * -3.0f * 0.016666668f) {
+            c->vel.z = s->gravity * -3.0f * 0.016666668f;
         }
         clamp_vector_length(&c->vel, &c->vel, spd);
     }
     g->vel = c->vel;
-    g->unk_6A0 -= g->unk_6A0 * 0.058333337f;
-    if (fabs_asm(g->unk_6A0) < 0.001f) {
-        g->unk_6A0 = 0.0f;
+    g->push_x -= g->push_x * 0.058333337f;
+    if (fabs_asm(g->push_x) < 0.001f) {
+        g->push_x = 0.0f;
     }
-    g->unk_6A4 -= g->unk_6A4 * 0.058333337f;
-    if (fabs_asm(g->unk_6A4) < 0.001f) {
-        g->unk_6A4 = 0.0f;
+    g->push_y -= g->push_y * 0.058333337f;
+    if (fabs_asm(g->push_y) < 0.001f) {
+        g->push_y = 0.0f;
     }
-    g->unk_6A8 -= g->unk_6A8 * 0.058333337f;
-    if (fabs_asm(g->unk_6A8) < 0.001f) {
-        g->unk_6A8 = 0.0f;
+    g->push_z -= g->push_z * 0.058333337f;
+    if (fabs_asm(g->push_z) < 0.001f) {
+        g->push_z = 0.0f;
     }
-    vec_add_ab(&c->vel, &c->vel, &g->unk_6A0);
+    vec_add_ab(&c->vel, &c->vel, &g->push_x);
     n = ball_damage_us(&o->position, 0, 4.0f, a0, 0);
     cnt = 0;
     for (i = 0; i < n; i++) {
@@ -459,12 +459,12 @@ void vehicle_type0_drive_us(struct Moby *a0) {
         }
         c->counter += 1;
         if (c->counter >= 0x15) {
-            g->unk_71A = 0;
+            g->air_frames = 0;
         }
     } else {
-        g->unk_71A += 1;
-        if (g->unk_71A > 1000) {
-            g->unk_71A = 1000;
+        g->air_frames += 1;
+        if (g->air_frames > 1000) {
+            g->air_frames = 1000;
         }
         if (c->counter >= 0x1F) {
             g->unk_700 = s->unk_84;
@@ -476,51 +476,51 @@ void vehicle_type0_drive_us(struct Moby *a0) {
     for (i = 0; i < 4; i++) {
         vec_sub_ba(&v0, &D_L39_0024AC50_0052E8D8[i], &D_L39_0024ACD0_0052E8D8);
         vec3_cross_us(&v30, &g->unk_660[i], &v0);
-        g->unk_650 = angle_add_us(g->unk_650, v30.x);
-        g->unk_654 = angle_add_us(g->unk_654, v30.y);
-        g->unk_658 = angle_add_us(g->unk_658, v30.z);
+        g->tilt_x = angle_add_us(g->tilt_x, v30.x);
+        g->tilt_y = angle_add_us(g->tilt_y, v30.y);
+        g->tilt_z = angle_add_us(g->tilt_z, v30.z);
     }
-    g->unk_650 -= g->unk_650 * 0.33333334f;
-    if (fabs_asm(g->unk_650) < 0.0005f) {
-        g->unk_650 = 0.0f;
+    g->tilt_x -= g->tilt_x * 0.33333334f;
+    if (fabs_asm(g->tilt_x) < 0.0005f) {
+        g->tilt_x = 0.0f;
     }
-    g->unk_654 -= g->unk_654 * 0.33333334f;
-    if (fabs_asm(g->unk_654) < 0.0005f) {
-        g->unk_654 = 0.0f;
+    g->tilt_y -= g->tilt_y * 0.33333334f;
+    if (fabs_asm(g->tilt_y) < 0.0005f) {
+        g->tilt_y = 0.0f;
     }
-    g->unk_658 -= g->unk_658 * 0.16666667f;
-    if (fabs_asm(g->unk_658) < 0.0005f) {
-        g->unk_658 = 0.0f;
+    g->tilt_z -= g->tilt_z * 0.16666667f;
+    if (fabs_asm(g->tilt_z) < 0.0005f) {
+        g->tilt_z = 0.0f;
     }
-    o->rotation.x = angle_add_us(o->rotation.x, g->unk_650);
+    o->rotation.x = angle_add_us(o->rotation.x, g->tilt_x);
     if (0.9f < fabs_asm(o->rotation.x)) {
         if (o->rotation.x < -0.9f) {
             o->rotation.x = -0.9f;
-            if (g->unk_650 < 0.0f) {
-                g->unk_650 = 0.0f;
+            if (g->tilt_x < 0.0f) {
+                g->tilt_x = 0.0f;
             }
         } else if (0.9f < o->rotation.x) {
             o->rotation.x = 0.9f;
-            if (0.0f < g->unk_650) {
-                g->unk_650 = 0.0f;
+            if (0.0f < g->tilt_x) {
+                g->tilt_x = 0.0f;
             }
         }
     }
-    o->rotation.y = angle_add_us(o->rotation.y, g->unk_654);
+    o->rotation.y = angle_add_us(o->rotation.y, g->tilt_y);
     if (0.9f < fabs_asm(o->rotation.y)) {
         if (o->rotation.y < -0.9f) {
             o->rotation.y = -0.9f;
-            if (g->unk_654 < 0.0f) {
-                g->unk_654 = 0.0f;
+            if (g->tilt_y < 0.0f) {
+                g->tilt_y = 0.0f;
             }
         } else if (0.9f < o->rotation.y) {
             o->rotation.y = 0.9f;
-            if (0.0f < g->unk_654) {
-                g->unk_654 = 0.0f;
+            if (0.0f < g->tilt_y) {
+                g->tilt_y = 0.0f;
             }
         }
     }
-    o->rotation.z = angle_add_us(o->rotation.z, g->unk_658);
+    o->rotation.z = angle_add_us(o->rotation.z, g->tilt_z);
     if (t != 0) {
         ((VehicleType0RiderUnk2524 *)t->unk_2524)->unk_10 = *(vu0_q *)&o->position;
         ((VehicleType0RiderUnk2524 *)t->unk_2524)->unk_F0 = *(vu0_q *)&o->rotation;

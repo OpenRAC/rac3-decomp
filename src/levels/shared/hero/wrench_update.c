@@ -359,8 +359,8 @@ void wrench_update(struct Moby *wrench) {
             return;
         }
         can_hit = 1;
-        if (hero.anim_changing != 0 || hero.anim_frame < (f32)row->unk_1C
-            || (f32)row->unk_20 < hero.anim_frame) {
+        if (hero.anim_changing != 0 || hero.anim_frame < (f32)row->hit_from
+            || (f32)row->hit_to < hero.anim_frame) {
             can_hit = 0;
         }
         hit = 0;
@@ -752,7 +752,7 @@ void wrench_update(struct Moby *wrench) {
             if (hero.wrench_hit_latch == 0 && coll_result[0x18 / 4] != 0
                 && (coll_result[0x18 / 4]->pclass == 0 || coll_result[0x18 / 4]->pclass->kind != 0x14)) {
                 struct DamageRecord *q = moby_damage_record(coll_result[0x18 / 4]);
-                if (q == 0 || q->unk_1C == 0 || q->attacker != wrench) {
+                if (q == 0 || q->attacker_frames == 0 || q->attacker != wrench) {
                     *(vu0_q *)&s7 = *(vu0_q *)&coll_result[0x18 / 4]->position.x;
                     math_lerp_vec4(&s6, &s5, &s7, 0.5f);
                     wrench_spark_burst(&s6, 5);

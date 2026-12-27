@@ -95,7 +95,7 @@ s32 camera_arm_sweep_mp(struct CameraUpdate *camera) {
                 {
                     vu0_q qa, qb;
                     __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(pos));
-                    __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(look_state->unk_50));
+                    __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(look_state->mid));
                     __asm__("vsub.xyz %0, %1, %2" : "=j"(qa) : "j"(qa), "j"(qb));
                     __asm__("sqc2 %1, %0" : "=m"(d) : "j"(qa));
                 }
@@ -217,13 +217,13 @@ void camera_arm_update_mp(FollowCameraObject *camera) {
     if (n > 0) {
         for (i = 0; i < n; i++) {
             CameraArmSweepView *m = coll_query_moby_list[i];
-            if (m->unk_AA == 0x191F || m->unk_AA == 0x1920) {
+            if (m->o_class == 0x191F || m->o_class == 0x1920) {
                 camera_set_arm_sweep(camera->idx, -1.0f, -1.0f, D_L39_0024B6A8);
             }
-            if (m->unk_98 != 0 && (!moby_damageable((char *)m) || m->unk_AA == 0xB6B)) {
-                if (m->unk_AA != 0x477 && m->unk_AA != 0xB && m->unk_AA != 0x1AD6 && m->unk_AA != 0x1ADA &&
-                    m->unk_AA != 0x1944 && m->unk_AA != 0x18DE && m->unk_AA != 0x1F89 && m->unk_AA != 0x1CAA &&
-                    m->unk_AA != 0x109E && m->unk_AA != 0x109F) {
+            if (m->unk_98 != 0 && (!moby_damageable((char *)m) || m->o_class == 0xB6B)) {
+                if (m->o_class != 0x477 && m->o_class != 0xB && m->o_class != 0x1AD6 && m->o_class != 0x1ADA &&
+                    m->o_class != 0x1944 && m->o_class != 0x18DE && m->o_class != 0x1F89 && m->o_class != 0x1CAA &&
+                    m->o_class != 0x109E && m->o_class != 0x109F) {
                     camera_arm_hidden_coll_mobys[saved_count++] = m;
                     m->unk_98 = 0;
                 } else {
@@ -258,30 +258,30 @@ void camera_arm_update_mp(FollowCameraObject *camera) {
     }
     x = d->unk_2C;
     if (x - e->unk_30 < 1.5f) {
-        e->unk_34 = 0x683;
+        e->timer = 0x683;
         e->unk_30 = x - 1.5f;
     }
     if (p->unk_54 != 0 && (p->unk_54->h86 == 4 || p->unk_54->h86 == 0x51)) {
         if (p->unk_454 < 8) {
-            e->unk_34 = 0x589;
+            e->timer = 0x589;
         }
     }
-    if (e->unk_3A != 0 || (!pushed && ((e->unk_34 > 0 && e->unk_34 < 0x683) ||
+    if (e->unk_3A != 0 || (!pushed && ((e->timer > 0 && e->timer < 0x683) ||
                                  (r->unk_134->f100 < 0.3f && r->unk_134->f104 < 0.3f)))) {
-        if (timer_tick_short(&e->unk_34)) {
+        if (timer_tick_short(&e->timer)) {
             e->unk_3A = 0;
         }
         if (e->unk_3A != 0) {
-            if (timer_tick_short(&e->unk_34)) {
+            if (timer_tick_short(&e->timer)) {
                 e->unk_3A = 0;
             }
         }
-        e->unk_30 = cosine_ease(0.0f, e->unk_30, (f32)e->unk_34 / 1667.0f);
+        e->unk_30 = cosine_ease(0.0f, e->unk_30, (f32)e->timer / 1667.0f);
     } else {
-        if (e->unk_34 >= 0x684) {
-            timer_tick_short(&e->unk_34);
+        if (e->timer >= 0x684) {
+            timer_tick_short(&e->timer);
         } else {
-            e->unk_34 = 0x683;
+            e->timer = 0x683;
         }
     }
     vec_set_length(d, d, d->unk_2C - e->unk_30);

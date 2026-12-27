@@ -25,12 +25,12 @@ typedef struct S_006CBC70O {
     u8 pad2[0x290 - 0x118];
     s32 dev_index;
     u8 pad3[0x2A8 - 0x294];
-    s32 *unk_2A8;
-    s32 *unk_2AC;
+    s32 *team_out;
+    s32 *skin_out;
     s32 unk_2B0;
     u8 pad4[0x2B9 - 0x2B4];
-    u8 unk_2B9;
-    u8 unk_2BA;
+    u8 unlock_skin21;
+    u8 unlock_skin18;
 } S_006CBC70O;
 
 extern s32 mp_menu_pad_event(void *, s32);
@@ -51,7 +51,7 @@ extern struct MpNetworkState mp_network_state_us;
 
 typedef struct {
     /* 0x000 */ u8 pad_00[0x284];
-    /* 0x284 */ s32 unk_284;
+    /* 0x284 */ s32 goto_id;
 } MpTeamSkinInputData;
 
 
@@ -82,17 +82,17 @@ s32 mp_team_skin_input_us(S_006CBC70O *object, s32 mode)
             if (mode == 3) {
                 sel--;
                 if (sel < 0) {
-                    sel = object->unk_2B9 ? 0x15 : 0x14;
+                    sel = object->unlock_skin21 ? 0x15 : 0x14;
                 }
-                if (sel == 0x12 && object->unk_2BA == 0) {
+                if (sel == 0x12 && object->unlock_skin18 == 0) {
                     sel = 0x11;
                 }
             } else if (mode == 4) {
                 sel++;
-                if (sel == 0x12 && object->unk_2BA == 0) {
+                if (sel == 0x12 && object->unlock_skin18 == 0) {
                     sel = 0x13;
                 }
-                if (sel == 0x15 && object->unk_2B9 == 0) {
+                if (sel == 0x15 && object->unlock_skin21 == 0) {
                     sel = 0x16;
                 }
                 if (sel >= 0x16) {
@@ -100,19 +100,19 @@ s32 mp_team_skin_input_us(S_006CBC70O *object, s32 mode)
                 }
             }
             object->dev[1]->vt->unk_88(object->dev[1], sel);
-            *object->unk_2AC = sel;
+            *object->skin_out = sel;
             D_001DDA10_sda = sel;
             return 1;
         }
     }
-    if (object->unk_2A8 != 0) {
-        *object->unk_2A8 = object->dev[0]->vt->unk_8C(object->dev[0]);
+    if (object->team_out != 0) {
+        *object->team_out = object->dev[0]->vt->unk_8C(object->dev[0]);
     }
-    if (object->unk_2AC != 0) {
-        *object->unk_2AC = object->dev[1]->vt->unk_8C(object->dev[1]);
+    if (object->skin_out != 0) {
+        *object->skin_out = object->dev[1]->vt->unk_8C(object->dev[1]);
     }
-    D_L39_002492A0_006C9180 = *object->unk_2AC;
-    D_001DDA14_sda = *object->unk_2A8;
+    D_L39_002492A0_006C9180 = *object->skin_out;
+    D_001DDA14_sda = *object->team_out;
 
     idx = -1;
     for (i = 0; i < 8; i++) {
@@ -143,7 +143,7 @@ s32 mp_team_skin_input_us(S_006CBC70O *object, s32 mode)
 use_sda:
     p = D_001DC1E4_sda;
 tail:
-    p->unk_284 = 0x2C;
+    p->goto_id = 0x2C;
     return 1;
 rest:
     if (mp_menu_input(object, mode) != 0) {

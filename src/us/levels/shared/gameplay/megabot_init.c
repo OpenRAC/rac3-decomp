@@ -33,7 +33,7 @@ void megabot_init_us(struct Moby *m, void *vars) {
         v->unk_358 = 0;
         v->unk_338 = 0;
     } else {
-        v->unk_358 = D_L06_0021CB00_0034FA90[v->unk_300];
+        v->unk_358 = D_L06_0021CB00_0034FA90[v->path_index];
         func_L06_00350718_0034FA90(m, v);
     }
     mb->update_dist = 0x80;
@@ -41,17 +41,17 @@ void megabot_init_us(struct Moby *m, void *vars) {
     (((u8 *)mb->pclass))[0x46] = 5;
     {
         struct Moby *ship = moby_spawn_us(0x169B, 0x80);
-        v->unk_260 = ship;
+        v->turret = ship;
         v->unk_240 = ship;
     }
     megabot_double_scale(m, v);
-    ((struct MegabotRecord3 *)v->unk_260)->unk_B8 = m;
-    ((struct MegabotRecord3 *)v->unk_260)->light = mb->light;
+    ((struct MegabotRecord3 *)v->turret)->unk_B8 = m;
+    ((struct MegabotRecord3 *)v->turret)->light = mb->light;
     megabot_place_turret(m, v);
-    moby_update_bounds_us(v->unk_260);
-    ((struct MegabotRecord3 *)v->unk_260)->unk_32 = 0x40;
-    *(((u8 *)v->unk_260) + 0x30) = 0x80;
-    ((struct MegabotRecord3 *)v->unk_260)->unk_34 |= 0x100;
+    moby_update_bounds_us(v->turret);
+    ((struct MegabotRecord3 *)v->turret)->unk_32 = 0x40;
+    *(((u8 *)v->turret) + 0x30) = 0x80;
+    ((struct MegabotRecord3 *)v->turret)->unk_34 |= 0x100;
     v->unk_370 = 0;
     v->unk_374 = 0;
     v->unk_58 = 0x28;
@@ -130,10 +130,10 @@ void megabot_init_us(struct Moby *m, void *vars) {
         m->mode_flags = (m->mode_flags | 0x41) & ~0x1000;
         mb->collision = 0;
         moby_sounds_stop(m, 1);
-        ((struct MegabotRecord3 *)v->unk_260)->unk_34 |= 0x41;
-        ((struct MegabotRecord3 *)v->unk_260)->unk_34 &= ~0x1000;
-        ((struct MegabotRecord3 *)v->unk_260)->unk_98 = 0;
-        moby_sounds_stop(v->unk_260, 1);
+        ((struct MegabotRecord3 *)v->turret)->unk_34 |= 0x41;
+        ((struct MegabotRecord3 *)v->turret)->unk_34 &= ~0x1000;
+        ((struct MegabotRecord3 *)v->turret)->unk_98 = 0;
+        moby_sounds_stop(v->turret, 1);
     } else if (v->unk_27C != 0) {
         moby_set_state(m, 1, 4);
         moby_anim_blend_with_part(mb, v, 2, 0, 0);

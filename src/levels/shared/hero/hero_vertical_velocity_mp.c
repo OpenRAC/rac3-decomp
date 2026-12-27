@@ -878,7 +878,7 @@ typedef struct {
     V4_0062FCF0 aim_vector;
     u8 unk_1050[0x14];
     AimTarget *aim_target;
-    s32 unk_1068;
+    s32 heading_locked;
     f32 aim_yaw;
     u8 unk_1070[8];
     AimTarget *locked_target;
@@ -901,12 +901,12 @@ void hero_auto_aim_mp(O_0062FCF0 *ratchet, f32 a, f32 b, f32 c) {
     AimTarget *locked;
     f32 yaw;
 
-    if (ratchet->unk_1068 == 0) {
+    if (ratchet->heading_locked == 0) {
         aim_dir = ratchet->aim_dir;
         yaw = ratchet->yaw;
         if (ratchet->stick_amount > 0.5f) {
             hero_stick_move_mp(ratchet, 0, 1.0f);
-            ratchet->unk_1068 = 1;
+            ratchet->heading_locked = 1;
             aim_dir = ratchet->stick_direction;
             ratchet->aim_target = 0;
             yaw = ratchet->stick_heading;
@@ -916,7 +916,7 @@ void hero_auto_aim_mp(O_0062FCF0 *ratchet, f32 a, f32 b, f32 c) {
         } else {
             target = locked;
         }
-        if (target != 0 && (ratchet->aim_target == 0 || ratchet->unk_1068 != 0)) {
+        if (target != 0 && (ratchet->aim_target == 0 || ratchet->heading_locked != 0)) {
             ratchet->aim_yaw = fast_atan2(target->pos.x - ratchet->position.x, target->pos.y - ratchet->position.y);
             vec_sub_ab(&ratchet->aim_vector, &target->pos, &ratchet->position);
             ratchet->aim_target = target;

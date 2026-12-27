@@ -33,6 +33,6 @@ void carrier_fire_shot_us(struct Moby *a0, void *a1) {
     vec_add_ba(&v20, &v20, &v10);
     vec_sub_ab(&v30, &v10, &v0);
     vec_set_length_us(&v30, &v30, 0.583333373f);
-    bolt_shot_spawn_us(a0, &v20, &v30, a1, p->unk_354 == -1 ? (f32)p->unk_44 : 0.0f);
+    bolt_shot_spawn_us(a0, &v20, &v30, a1, p->unk_354 == -1 ? (f32)p->damage.damage : 0.0f);
 }
 /* localdecomp:end func_L01_003AF630 */

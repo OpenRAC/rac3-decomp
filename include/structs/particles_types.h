@@ -45,7 +45,7 @@ typedef struct {
     /* 0x04 */ u32 unk_04;
     /* 0x08 */ u8 unk_08;
     /* 0x09 */ u8 pad9;
-    /* 0x0A */ s16 unk_0A;
+    /* 0x0A */ s16 timer;
     /* 0x0C */ f32 size;
     /* 0x10 */ vu0_v4 pos;
     /* 0x20 */ Motion e;

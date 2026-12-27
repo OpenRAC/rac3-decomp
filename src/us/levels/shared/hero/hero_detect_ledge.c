@@ -87,7 +87,7 @@ s32 hero_detect_ledge_us(vu0_v4 *pos, void *rot, HeroLedgeGrab *out) {
     f32 ang;
 
     if (out != 0) {
-        out->unk_28 = 0;
+        out->found = 0;
     }
     if (hero_us.no_grab_timer != 0) {
         return 0;
@@ -175,7 +175,7 @@ s32 hero_detect_ledge_us(vu0_v4 *pos, void *rot, HeroLedgeGrab *out) {
                     ok = 0;
                     m = moby_damage_record_us(coll_result_us.moby);
                     c = moby_moving_collision_us(coll_result_us.moby);
-                    if (m != 0 && (m->unk_1E & 1)) {
+                    if (m != 0 && (m->target_flags & 1)) {
                         ok = 1;
                     } else if (c != 0) {
                         ok = c->unk_3C & 1;
@@ -205,9 +205,9 @@ s32 hero_detect_ledge_us(vu0_v4 *pos, void *rot, HeroLedgeGrab *out) {
                     vec_set_length_us(&v90, &((struct Hero *)&hero_us)->unk_20, 0.6f);
                     addi_ab_004E8318(&v90, &v60);
                     if (coll_sphere_push(&v90, 4, hero_us.body_moby, 0.45f) != 0) {
-                        out->unk_34 |= 1;
+                        out->flags |= 1;
                     } else {
-                        out->unk_34 &= ~1;
+                        out->flags &= ~1;
                     }
                 }
                 d = hero_up_component(&d50);
@@ -268,11 +268,11 @@ s32 hero_detect_ledge_us(vu0_v4 *pos, void *rot, HeroLedgeGrab *out) {
                             if (out != 0) {
                                 vcopy_004E8318(&out->unk_10, &v120);
                                 vec_set_length_us(&v130, &vC0, half);
-                                vec_set_length_us(&out->unk_00, &hero_us.down, -z);
-                                vec_add_ba(&out->unk_00, &v130, &out->unk_00);
-                                vec_add_ab(&out->unk_00, &out->unk_10, &out->unk_00);
+                                vec_set_length_us(&out->hang_pos, &hero_us.down, -z);
+                                vec_add_ba(&out->hang_pos, &v130, &out->hang_pos);
+                                vec_add_ab(&out->hang_pos, &out->unk_10, &out->hang_pos);
                                 out->angle = fast_atan2_us(vC0.x, vC0.y);
-                                out->unk_28 = 1;
+                                out->found = 1;
                             }
                             return 1;
                         }

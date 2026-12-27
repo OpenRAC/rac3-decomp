@@ -31,7 +31,7 @@ s32 tyhrranoid_three_eyed_face_post_us(struct Moby *a0) {
     if (a0->rotation.z == pv->yaw) {
         t = pv->unk_308;
         if (t == 2) {
-            vec_sub_ab(&d, &pv->unk_220, &pv->unk_320);
+            vec_sub_ab(&d, &pv->target_info.position, &pv->start_position);
             t = 0.0f < vec3_dot_us(&d, &pv->unk_330) ? -1 : 1;
         }
         if (t == 1) {

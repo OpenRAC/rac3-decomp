@@ -119,11 +119,11 @@ void hero_walk_anim_update_mp_us(HeroWalkAnimView *s) {
     }
     if (s->body_moby->cur_seq == 0x14) {
         hero_anim_set_mp(s, Dec_0062DA30(p = &s->unk_19E5) + 3, 0, 0, 7.0f);
-    } else if (s->substate_frames >= 5 && s->unk_142E == 0) {
+    } else if (s->substate_frames >= 5 && s->run_start_blending == 0) {
         c = s->ground_speed < D_001DA8E8_sda_0062B258[Dec_0062DA30(&s->unk_19E5)][0] * 0.01666666753590107f;
         p = &s->unk_19E5;
         if (c || hero_gait_speeds_mp_us[Dec_0062DA30(&s->unk_19E5)][0] * 0.01666666753590107f < s->ground_speed) {
-            if (s->substate_frames >= 5 && s->unk_142E == 0) {
+            if (s->substate_frames >= 5 && s->run_start_blending == 0) {
                 cur = Dec_0062DA30(&s->unk_19E5);
                 if (c) {
                     while (s->ground_speed < D_001DA8E8_sda_0062B258[Dec_0062DA30(&s->unk_19E5)][0] * 0.01666666753590107f) {

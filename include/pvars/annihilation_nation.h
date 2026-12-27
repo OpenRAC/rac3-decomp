@@ -4,6 +4,7 @@
 /* Pvars, the own data behind Moby.pvars, of the moby classes in the annihilation nation code.
    Fields named unk_XX are read or written, but their meaning is not known. */
 
+#include "structs/shared_gameplay_records.h"
 #include "common.h"
 #include "vu0.h"
 #include "structs/enemy.h"
@@ -62,7 +63,7 @@ struct ArenaVars {
     /* 0x81 */ u8 unk_81[0x1d];
     /* 0x9E */ u8 mode;
     /* 0x9F */ u8 index;
-    /* 0xA0 */ s32 unk_A0;
+    /* 0xA0 */ s32 cuboid_index;
     /* 0xA4 */ s16 time;
     /* 0xA6 */ u8 unk_A6[2];
     /* 0xA8 */ u8 result;
@@ -98,29 +99,26 @@ struct ArenaVars {
 
 /* Used by arena_beam_enemy_aim_arm, arena_beam_enemy_approach and 5 more. */
 struct ArenaBeamEnemyVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
     /* 0x070 */ struct HitReaction reaction;
-    /* 0x130 */ vu0_v4 unk_130;
-    /* 0x140 */ void *target;
-    /* 0x144 */ s16 unk_144;
-    /* 0x146 */ u8 unk_146[0xa];
-    /* 0x150 */ f32 unk_150;
-    /* 0x154 */ f32 unk_154;
-    /* 0x158 */ f32 unk_158;
-    /* 0x15C */ f32 unk_15C;
-    /* 0x160 */ f32 unk_160;
+    /* 0x130 */ struct TargetInfo target_info;
+    /* 0x150 */ f32 walker_radius;
+    /* 0x154 */ f32 clearance;
+    /* 0x158 */ f32 step_up;
+    /* 0x15C */ f32 step_down;
+    /* 0x160 */ f32 max_slope;
     /* 0x164 */ f32 accel;
     /* 0x168 */ f32 top;
-    /* 0x16C */ f32 unk_16C;
+    /* 0x16C */ f32 max_turn_speed;
     /* 0x170 */ u8 unk_170[0xc];
-    /* 0x17C */ f32 unk_17C;
-    /* 0x180 */ f32 unk_180;
+    /* 0x17C */ f32 gravity;
+    /* 0x180 */ f32 turn_limit;
     /* 0x184 */ u8 unk_184[4];
-    /* 0x188 */ s32 unk_188;
+    /* 0x188 */ s32 walker_flags;
     /* 0x18C */ u8 unk_18C[0x78];
     /* 0x204 */ u8 unk_204[0x24];
-    /* 0x228 */ s32 unk_228;
+    /* 0x228 */ s32 ground_material;
     /* 0x22C */ u8 unk_22C[0x10];
     /* 0x23C */ s32 unk_23C;
     /* 0x240 */ void *controller;
@@ -146,17 +144,17 @@ struct ArenaBeamEnemyVars {
     /* 0x532 */ u8 unk_532;
     /* 0x533 */ u8 unk_533;
     /* 0x534 */ f32 unk_534;
-    /* 0x538 */ f32 unk_538;
+    /* 0x538 */ f32 fraction;
     /* 0x53C */ f32 target_y;
 };
 
 /* Used by arena_beam_enemy_beam_draw, arena_beam_enemy_beam_hit and 2 more. */
 struct ArenaBeamEnemy2Vars {
-    /* 0x000 */ u8 unk_00[0x44];
-    /* 0x044 */ u8 damage;
-    /* 0x045 */ u8 unk_45[0xeb];
-    /* 0x130 */ vu0_v4 unk_130;
-    /* 0x140 */ u8 unk_140[0x100];
+    /* 0x000 */ struct EnemyBlocks blocks;
+    /* 0x030 */ struct DamageRecord damage_record;
+    /* 0x070 */ u8 unk_70[0xC0];
+    /* 0x130 */ struct TargetInfo target_info;
+    /* 0x150 */ u8 unk_150[0xF0];
     /* 0x240 */ void *unk_240;
     /* 0x244 */ u8 unk_244[0x64];
     /* 0x2A8 */ f32 unk_2A8;
@@ -171,13 +169,9 @@ struct ArenaBeamEnemy2Vars {
 
 /* Used by arena_beam_enemy_reset and arena_beam_enemy_set_state. */
 struct ArenaBeamEnemyL07Vars {
-    /* 0x000 */ u8 unk_00[0x170];
-    /* 0x170 */ f32 accel;
-    /* 0x174 */ f32 decel;
-    /* 0x178 */ f32 top_speed;
-    /* 0x17C */ u8 unk_17C[0xc];
-    /* 0x188 */ s32 walk_flags;
-    /* 0x18C */ u8 unk_18C[0x3a4];
+    /* 0x000 */ u8 unk_00[0x150];
+    /* 0x150 */ struct WalkerRecord walker;
+    /* 0x240 */ u8 unk_240[0x2F0];
     /* 0x530 */ s16 attack_timer;
     /* 0x532 */ u8 beam_hit_hero;
     /* 0x533 */ u8 firing_arm;
@@ -188,31 +182,30 @@ struct ArenaBeamEnemyL07Vars {
 
 /* Used by arena_blade_enemy_attack_run, arena_blade_enemy_begin and 11 more. */
 struct ArenaBladeEnemyVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
     /* 0x070 */ struct HitReaction reaction;
-    /* 0x130 */ vu0_v4 point;
-    /* 0x140 */ u8 unk_140[0x10];
-    /* 0x150 */ f32 unk_150;
-    /* 0x154 */ f32 unk_154;
-    /* 0x158 */ f32 unk_158;
-    /* 0x15C */ f32 unk_15C;
-    /* 0x160 */ f32 unk_160;
+    /* 0x130 */ struct TargetInfo target_info;
+    /* 0x150 */ f32 walker_radius;
+    /* 0x154 */ f32 clearance;
+    /* 0x158 */ f32 step_up;
+    /* 0x15C */ f32 step_down;
+    /* 0x160 */ f32 max_slope;
     /* 0x164 */ f32 accel;
     /* 0x168 */ f32 top;
     /* 0x16C */ f32 mode;
     /* 0x170 */ u8 unk_170[0xc];
-    /* 0x17C */ f32 unk_17C;
-    /* 0x180 */ f32 unk_180;
-    /* 0x184 */ f32 unk_184;
-    /* 0x188 */ u32 unk_188;
+    /* 0x17C */ f32 gravity;
+    /* 0x180 */ f32 turn_limit;
+    /* 0x184 */ f32 stop_distance;
+    /* 0x188 */ u32 walker_flags;
     /* 0x18C */ u8 unk_18C[0x78];
     /* 0x204 */ u8 rate[0x10];
     /* 0x214 */ void *unk_214;
-    /* 0x218 */ s16 unk_218;
-    /* 0x21A */ s16 unk_21A;
+    /* 0x218 */ s16 path_point;
+    /* 0x21A */ s16 path_end_point;
     /* 0x21C */ u8 unk_21C[0xc];
-    /* 0x228 */ s32 unk_228;
+    /* 0x228 */ s32 ground_material;
     /* 0x22C */ u8 unk_22C[0x10];
     /* 0x23C */ s32 unk_23C;
     /* 0x240 */ struct SpringJointLayer layer;
@@ -228,12 +221,12 @@ struct ArenaBladeEnemyVars {
     /* 0x388 */ s32 unk_388;
     /* 0x38C */ f32 unk_38C;
     /* 0x390 */ u8 unk_390[8];
-    /* 0x398 */ s32 unk_398;
-    /* 0x39C */ s32 unk_39C;
+    /* 0x398 */ s32 path_index;
+    /* 0x39C */ s32 path_index2;
     /* 0x3A0 */ s32 path;
-    /* 0x3A4 */ s32 unk_3A4;
+    /* 0x3A4 */ s32 cuboid_index;
     /* 0x3A8 */ f32 unk_3A8;
-    /* 0x3AC */ s32 unk_3AC;
+    /* 0x3AC */ s32 moby_index;
     /* 0x3B0 */ u8 unk_3B0[0x144];
     /* 0x4F4 */ s16 unk_4F4;
     /* 0x4F6 */ u16 timer_4F6;
@@ -245,17 +238,17 @@ struct ArenaBladeEnemyVars {
 
 /* Used by arena_blade_enemy_may_engage. */
 struct ArenaBladeEnemyMayEngageVars {
-    /* 0x000 */ u8 unk_00[0x144];
-    /* 0x144 */ s16 unk_144;
-    /* 0x146 */ u8 unk_146[0x24a];
-    /* 0x390 */ s32 unk_390;
+    /* 0x000 */ u8 unk_00[0x130];
+    /* 0x130 */ struct TargetInfo target_info;
+    /* 0x150 */ u8 unk_150[0x240];
+    /* 0x390 */ s32 moby_index;
     /* 0x394 */ s32 group;
 };
 
 /* Used by arena_blade_enemy_start, arena_enemy_161e_revive and 12 more. */
 struct ArenaL07Vars {
     /* 0x000 */ s32 kind;
-    /* 0x004 */ s32 unk_04;
+    /* 0x004 */ s32 moby_index;
     /* 0x008 */ f32 extra;
     /* 0x00C */ u8 unk_0C;
     /* 0x00D */ u8 unk_0D[3];
@@ -275,10 +268,9 @@ struct ArenaL07Vars {
     /* 0x0C8 */ s32 controller;
     /* 0x0CC */ u8 unk_CC[4];
     /* 0x0D0 */ vu0_v4 unk_D0;
-    /* 0x0E0 */ u8 unk_E0[0x64];
-    /* 0x144 */ s16 unk_144;
-    /* 0x146 */ u8 unk_146[0xea];
-    /* 0x230 */ vu0_v4 unk_230;
+    /* 0x0E0 */ u8 unk_E0[0x50];
+    /* 0x130 */ struct TargetInfo target_info;
+    /* 0x150 */ struct WalkerRecord walker;
     /* 0x240 */ vu0_v4 unk_240;
     /* 0x250 */ vu0_v4 unk_250;
     /* 0x260 */ u8 unk_260[0x20];
@@ -315,27 +307,10 @@ struct ArenaL07Vars {
 
 /* Used by arena_boss_drive_joints, arena_boss_face_target and 9 more. */
 struct ArenaBossVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
-    /* 0x070 */ vu0_v4 look_point;
-    /* 0x080 */ u8 unk_80[0x10];
-    /* 0x090 */ f32 unk_90;
-    /* 0x094 */ f32 unk_94;
-    /* 0x098 */ f32 unk_98;
-    /* 0x09C */ f32 unk_9C;
-    /* 0x0A0 */ f32 unk_A0;
-    /* 0x0A4 */ f32 accel;
-    /* 0x0A8 */ f32 top;
-    /* 0x0AC */ f32 mode;
-    /* 0x0B0 */ u8 unk_B0[0xc];
-    /* 0x0BC */ f32 unk_BC;
-    /* 0x0C0 */ f32 unk_C0;
-    /* 0x0C4 */ f32 unk_C4;
-    /* 0x0C8 */ s32 unk_C8;
-    /* 0x0CC */ u8 unk_CC[0x6c];
-    /* 0x138 */ f32 unk_138;
-    /* 0x13C */ u8 unk_13C[8];
-    /* 0x144 */ u8 rate[0x3c];
+    /* 0x070 */ struct TargetInfo target_info;
+    /* 0x090 */ struct WalkerRecord walker;
     /* 0x180 */ struct ColourPulse pulse;
     /* 0x190 */ void *target;
     /* 0x194 */ void *unk_194;
@@ -348,7 +323,7 @@ struct ArenaBossVars {
     /* 0x1B0 */ struct SpringJointLayer layer;
     /* 0x230 */ u8 node[0x40];
     /* 0x270 */ vu0_v4 point;
-    /* 0x280 */ s32 unk_280;
+    /* 0x280 */ s32 moby_index;
     /* 0x284 */ s32 unk_284;
     /* 0x288 */ s32 effect_moby;
     /* 0x28C */ f32 distance;
@@ -432,13 +407,13 @@ struct ArenaControllerTargetZoneVars {
 
 /* Used by arena_entry_hints, arena_next_round and 3 more. */
 struct Arena2Vars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
+    /* 0x00 */ s32 moby_index;
+    /* 0x04 */ s32 moby_index2;
+    /* 0x08 */ s32 moby_index3;
     /* 0x0C */ s32 unk_0C;
     /* 0x10 */ u8 unk_10[4];
     /* 0x14 */ s32 cuboid_index;
-    /* 0x18 */ s32 unk_18;
+    /* 0x18 */ s32 cuboid_index2;
     /* 0x1C */ s32 track;
     /* 0x20 */ u8 unk_20[0xc];
     /* 0x2C */ void *unk_2C;
@@ -478,33 +453,25 @@ struct ArenaHomingShot2Vars {
 
 /* Used by arena_hover_enemy_apply_bob, arena_hover_enemy_bob and 9 more. */
 struct ArenaHoverEnemyVars {
-    /* 0x000 */ u8 unk_00[0x30];
-    /* 0x030 */ f32 unk_30;
-    /* 0x034 */ u8 unk_34[0x9c];
-    /* 0x0D0 */ vu0_v4 velocity;
-    /* 0x0E0 */ u8 unk_E0[4];
-    /* 0x0E4 */ f32 unk_E4;
-    /* 0x0E8 */ u8 unk_E8[0x38];
+    /* 0x000 */ struct EnemyBlocks blocks;
+    /* 0x030 */ struct WalkerRecord walker;
     /* 0x120 */ struct DamageRecord damage;
     /* 0x160 */ struct HitReaction reaction;
-    /* 0x220 */ vu0_v4 point;
-    /* 0x230 */ u8 unk_230[4];
-    /* 0x234 */ s16 unk_234;
-    /* 0x236 */ u8 unk_236[0xa];
+    /* 0x220 */ struct TargetInfo target_info;
     /* 0x240 */ vu0_v4 position;
     /* 0x250 */ vu0_v4 rotation;
     /* 0x260 */ s16 slot;
     /* 0x262 */ s16 unk_262;
     /* 0x264 */ u8 unk_264[0x14];
-    /* 0x278 */ s32 unk_278;
+    /* 0x278 */ s32 moby_index;
     /* 0x27C */ s32 group;
     /* 0x280 */ s32 unk_280;
     /* 0x284 */ f32 unk_284;
     /* 0x288 */ s32 unk_288;
     /* 0x28C */ f32 unk_28C;
     /* 0x290 */ s32 spline_index;
-    /* 0x294 */ s32 unk_294;
-    /* 0x298 */ s32 unk_298;
+    /* 0x294 */ s32 path_index;
+    /* 0x298 */ s32 moby_index2;
     /* 0x29C */ s16 timer2;
     /* 0x29E */ s16 timer;
     /* 0x2A0 */ f32 unk_2A0;
@@ -516,50 +483,37 @@ struct ArenaHoverEnemyVars {
 /* Used by arena_hover_enemy_ball_hit, arena_hover_enemy_check_token and 5 more. */
 struct ArenaHoverEnemyL07Vars {
     /* 0x000 */ u8 unk_00[0x30];
-    /* 0x030 */ f32 unk_30;
-    /* 0x034 */ f32 unk_34;
+    /* 0x030 */ f32 walker_radius;
+    /* 0x034 */ f32 clearance;
     /* 0x038 */ u8 unk_38[8];
-    /* 0x040 */ f32 unk_40;
+    /* 0x040 */ f32 max_slope;
     /* 0x044 */ f32 accel;
     /* 0x048 */ f32 top;
     /* 0x04C */ f32 mode;
     /* 0x050 */ u8 unk_50[0xc];
-    /* 0x05C */ f32 unk_5C;
-    /* 0x060 */ f32 unk_60;
+    /* 0x05C */ f32 gravity;
+    /* 0x060 */ f32 turn_limit;
     /* 0x064 */ u8 unk_64[0x6c];
     /* 0x0D0 */ vu0_v4 velocity;
     /* 0x0E0 */ u8 unk_E0[4];
     /* 0x0E4 */ f32 turn_speed;
     /* 0x0E8 */ u8 unk_E8[0x20];
-    /* 0x108 */ s32 unk_108;
+    /* 0x108 */ s32 ground_material;
     /* 0x10C */ u8 unk_10C[0x10];
     /* 0x11C */ s32 unk_11C;
-    /* 0x120 */ f32 health_before;
-    /* 0x124 */ s16 life;
-    /* 0x126 */ u8 unk_126[8];
-    /* 0x12E */ u8 unk_12E;
-    /* 0x12F */ u8 unk_12F[5];
-    /* 0x134 */ u8 unk_134;
-    /* 0x135 */ u8 damage;
-    /* 0x136 */ u8 unk_136;
-    /* 0x137 */ u8 unk_137[0x17];
-    /* 0x14E */ u8 unk_14E;
-    /* 0x14F */ u8 unk_14F;
-    /* 0x150 */ u8 unk_150;
-    /* 0x151 */ u8 unk_151[0xf];
+    /* 0x120 */ struct DamageRecord damage_record;
     /* 0x160 */ struct HitReaction reaction;
-    /* 0x220 */ vu0_v4 point;
-    /* 0x230 */ u8 unk_230[0x10];
+    /* 0x220 */ struct TargetInfo target_info;
     /* 0x240 */ s32 controller;
     /* 0x244 */ void *unk_244;
     /* 0x248 */ void *unk_248;
-    /* 0x24C */ s16 unk_24C;
+    /* 0x24C */ s16 h24c;
     /* 0x24E */ u8 unk_24E[6];
     /* 0x254 */ f32 angle;
     /* 0x258 */ u8 unk_258[5];
-    /* 0x25D */ u8 unk_25D;
+    /* 0x25D */ u8 b25d;
     /* 0x25E */ u8 unk_25E;
-    /* 0x25F */ u8 unk_25F;
+    /* 0x25F */ u8 b25f;
     /* 0x260 */ f32 goal;
     /* 0x264 */ f32 unk_264;
     /* 0x268 */ f32 unk_268;
@@ -602,7 +556,7 @@ struct ArenaChallengeVars {
     /* 0xA4 */ s16 unk_A4;
     /* 0xA6 */ s16 unk_A6;
     /* 0xA8 */ s16 unk_A8;
-    /* 0xAA */ s16 unk_AA;
+    /* 0xAA */ s16 boss_round;
     /* 0xAC */ s16 unk_AC;
     /* 0xAE */ u8 challenge;
 };
@@ -678,15 +632,8 @@ struct Arena3Vars {
 /* Used by arena_trail_enemy_approach. */
 struct ArenaTrailEnemyApproachVars {
     /* 0x000 */ u8 unk_00[0x130];
-    /* 0x130 */ vu0_v4 unk_130;
-    /* 0x140 */ u8 unk_140[0x24];
-    /* 0x164 */ f32 accel;
-    /* 0x168 */ f32 top;
-    /* 0x16C */ f32 unk_16C;
-    /* 0x170 */ u8 unk_170[0x18];
-    /* 0x188 */ s32 unk_188;
-    /* 0x18C */ u8 unk_18C[0x78];
-    /* 0x204 */ u8 unk_204[0x3c];
+    /* 0x130 */ struct TargetInfo target_info;
+    /* 0x150 */ struct WalkerRecord walker;
     /* 0x240 */ void *controller;
     /* 0x244 */ u8 unk_244[0xc];
     /* 0x250 */ f32 unk_250;
@@ -698,24 +645,23 @@ struct ArenaTrailEnemyApproachVars {
 
 /* Used by arena_trail_enemy_draw_trails, arena_trail_enemy_init and 5 more. */
 struct ArenaTrailEnemyVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
     /* 0x070 */ struct HitReaction reaction;
-    /* 0x130 */ vu0_v4 unk_130;
-    /* 0x140 */ u8 unk_140[0x10];
-    /* 0x150 */ f32 unk_150;
-    /* 0x154 */ f32 unk_154;
-    /* 0x158 */ f32 unk_158;
-    /* 0x15C */ f32 unk_15C;
-    /* 0x160 */ f32 unk_160;
+    /* 0x130 */ struct TargetInfo target_info;
+    /* 0x150 */ f32 walker_radius;
+    /* 0x154 */ f32 clearance;
+    /* 0x158 */ f32 step_up;
+    /* 0x15C */ f32 step_down;
+    /* 0x160 */ f32 max_slope;
     /* 0x164 */ u8 unk_164[0xc];
-    /* 0x170 */ f32 unk_170;
-    /* 0x174 */ f32 unk_174;
-    /* 0x178 */ f32 unk_178;
-    /* 0x17C */ f32 unk_17C;
-    /* 0x180 */ f32 unk_180;
+    /* 0x170 */ f32 accel;
+    /* 0x174 */ f32 brake;
+    /* 0x178 */ f32 max_speed;
+    /* 0x17C */ f32 gravity;
+    /* 0x180 */ f32 turn_limit;
     /* 0x184 */ u8 unk_184[4];
-    /* 0x188 */ s32 unk_188;
+    /* 0x188 */ s32 walker_flags;
     /* 0x18C */ u8 unk_18C[0xb0];
     /* 0x23C */ s32 unk_23C;
     /* 0x240 */ void *controller;
@@ -737,13 +683,10 @@ struct ArenaTrailEnemyVars {
 
 /* Used by arena_turret_should_fire, arena_turret_spin and 4 more. */
 struct ArenaTurretVars {
-    /* 0x00 */ u8 unk_00[0x30];
-    /* 0x30 */ vu0_v4 target;
-    /* 0x40 */ u8 unk_40[4];
-    /* 0x44 */ s16 unk_44;
-    /* 0x46 */ u8 unk_46[0x1e];
-    /* 0x64 */ u8 damage;
-    /* 0x65 */ u8 unk_65[0x3b];
+    /* 0x00 */ struct EnemyBlocks blocks;
+    /* 0x030 */ struct TargetInfo target_info;
+    /* 0x050 */ struct DamageRecord damage_record;
+    /* 0x090 */ u8 unk_90[0x10];
     /* 0xA0 */ u8 unk_A0[0x30];
     /* 0xD0 */ s32 exclude_hero;
     /* 0xD4 */ f32 unk_D4;
@@ -754,20 +697,11 @@ struct ArenaTurretVars {
 
 /* Used by attack_queue_is_first, attack_queue_join and 17 more. */
 struct BladeBotVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
     /* 0x070 */ struct HitReaction reaction;
-    /* 0x130 */ vu0_v4 centre;
-    /* 0x140 */ void *tgt;
-    /* 0x144 */ s16 unk_144;
-    /* 0x146 */ u8 unk_146[0x1e];
-    /* 0x164 */ f32 accel;
-    /* 0x168 */ f32 top;
-    /* 0x16C */ f32 unk_16C;
-    /* 0x170 */ u8 unk_170[0x94];
-    /* 0x204 */ u8 unk_204[0x24];
-    /* 0x228 */ s32 unk_228;
-    /* 0x22C */ u8 unk_22C[0x14];
+    /* 0x130 */ struct TargetInfo target_info;
+    /* 0x150 */ struct WalkerRecord walker;
     /* 0x240 */ u8 unk_240[0x40];
     /* 0x280 */ vu0_v4 unk_280;
     /* 0x290 */ vu0_v4 unk_290;
@@ -785,7 +719,7 @@ struct BladeBotVars {
     /* 0x408 */ u8 unk_408;
     /* 0x409 */ u8 unk_409;
     /* 0x40A */ u8 unk_40A[2];
-    /* 0x40C */ s32 unk_40C;
+    /* 0x40C */ s32 cuboid_index;
     /* 0x410 */ f32 unk_410;
     /* 0x414 */ f32 unk_414;
     /* 0x418 */ s32 unk_418;
@@ -793,7 +727,7 @@ struct BladeBotVars {
     /* 0x41D */ u8 unk_41D[3];
     /* 0x420 */ s32 link_420;
     /* 0x424 */ s32 link_424;
-    /* 0x428 */ s32 unk_428;
+    /* 0x428 */ s32 moby_index;
     /* 0x42C */ s16 unk_42C;
     /* 0x42E */ s16 timer;
     /* 0x430 */ u8 unk_430;
@@ -853,9 +787,9 @@ struct BeamTurretVars {
 /* Used by blade_bot_blades_draw, blade_bot_set_state and 2 more. */
 struct BladeVars {
     /* 0x000 */ u8 unk_00[0x170];
-    /* 0x170 */ f32 unk_170;
-    /* 0x174 */ f32 unk_174;
-    /* 0x178 */ f32 unk_178;
+    /* 0x170 */ f32 accel;
+    /* 0x174 */ f32 brake;
+    /* 0x178 */ f32 max_speed;
     /* 0x17C */ u8 unk_17C[0x144];
     /* 0x2C0 */ u8 edge_a[0xa0];
     /* 0x360 */ u8 edge_b[0xa0];
@@ -960,7 +894,7 @@ struct EnemyHatch2Vars {
     /* 0x04 */ void *unk_04;
     /* 0x08 */ void *unk_08;
     /* 0x0C */ u8 unk_0C[0x24];
-    /* 0x30 */ s32 unk_30;
+    /* 0x30 */ s32 moby_index;
     /* 0x34 */ u8 unk_34[0x10];
 };
 
@@ -994,9 +928,9 @@ struct EnemySpawnerResetVars {
 
 /* Used by extending_platform_place_parts. */
 struct ExtendingPlatformPlacePartsVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
+    /* 0x00 */ s32 moby_index;
+    /* 0x04 */ s32 moby_index2;
+    /* 0x08 */ s32 moby_index3;
     /* 0x0C */ u8 unk_0C[8];
     /* 0x14 */ f32 unk_14;
     /* 0x18 */ f32 unk_18;
@@ -1012,7 +946,7 @@ struct ExtendingPlatformResetVars {
 struct ExtendingPlatformVars {
     /* 0x00 */ u8 unk_00[0xc];
     /* 0x0C */ s32 cuboid_index;
-    /* 0x10 */ s32 unk_10;
+    /* 0x10 */ s32 moby_index;
     /* 0x14 */ f32 unk_14;
 };
 
@@ -1041,31 +975,30 @@ struct FloorSwitchVars {
     /* 0x04 */ s32 unk_04;
     /* 0x08 */ f32 position_z;
     /* 0x0C */ u8 unk_0C[4];
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 unk_14;
+    /* 0x10 */ s32 color;
+    /* 0x14 */ s32 timer;
 };
 
 /* Used by func_U_L07_003B1010, wheeled_boss_choose_attack and 12 more. */
 struct WheeledBossVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
     /* 0x070 */ struct ColourPulse pulse;
-    /* 0x080 */ vu0_v4 unk_80;
-    /* 0x090 */ u8 unk_90[0x10];
-    /* 0x0A0 */ f32 unk_A0;
-    /* 0x0A4 */ f32 unk_A4;
-    /* 0x0A8 */ f32 unk_A8;
-    /* 0x0AC */ f32 unk_AC;
-    /* 0x0B0 */ f32 unk_B0;
+    /* 0x080 */ struct TargetInfo target_info;
+    /* 0x0A0 */ f32 walker_radius;
+    /* 0x0A4 */ f32 clearance;
+    /* 0x0A8 */ f32 step_up;
+    /* 0x0AC */ f32 step_down;
+    /* 0x0B0 */ f32 max_slope;
     /* 0x0B4 */ f32 accel;
     /* 0x0B8 */ f32 top;
-    /* 0x0BC */ f32 unk_BC;
+    /* 0x0BC */ f32 max_turn_speed;
     /* 0x0C0 */ u8 unk_C0[8];
-    /* 0x0C8 */ f32 unk_C8;
-    /* 0x0CC */ f32 unk_CC;
-    /* 0x0D0 */ f32 unk_D0;
+    /* 0x0C8 */ f32 max_speed;
+    /* 0x0CC */ f32 gravity;
+    /* 0x0D0 */ f32 turn_limit;
     /* 0x0D4 */ s32 unk_D4;
-    /* 0x0D8 */ s32 unk_D8;
+    /* 0x0D8 */ s32 walker_flags;
     /* 0x0DC */ u8 unk_DC[0x78];
     /* 0x154 */ u8 unk_154[0x3c];
     /* 0x190 */ s32 controller;
@@ -1106,28 +1039,11 @@ struct WheeledBossVars {
 
 /* Used by func_U_L07_003B36E0, jumping_boss_aim_joints and 15 more. */
 struct JumpingBossVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
     /* 0x070 */ vu0_v4 damage_70;
-    /* 0x080 */ vu0_v4 unk_80;
-    /* 0x090 */ u8 unk_90[0x10];
-    /* 0x0A0 */ f32 unk_A0;
-    /* 0x0A4 */ f32 unk_A4;
-    /* 0x0A8 */ f32 unk_A8;
-    /* 0x0AC */ f32 unk_AC;
-    /* 0x0B0 */ f32 unk_B0;
-    /* 0x0B4 */ f32 accel;
-    /* 0x0B8 */ f32 top;
-    /* 0x0BC */ f32 mode;
-    /* 0x0C0 */ u8 unk_C0[0xc];
-    /* 0x0CC */ f32 unk_CC;
-    /* 0x0D0 */ f32 unk_D0;
-    /* 0x0D4 */ f32 unk_D4;
-    /* 0x0D8 */ s32 unk_D8;
-    /* 0x0DC */ u8 unk_DC[0x6c];
-    /* 0x148 */ f32 unk_148;
-    /* 0x14C */ u8 unk_14C[8];
-    /* 0x154 */ u8 rate[0x3c];
+    /* 0x080 */ struct TargetInfo target_info;
+    /* 0x0A0 */ struct WalkerRecord walker;
     /* 0x190 */ s32 anim;
     /* 0x194 */ void *unk_194;
     /* 0x198 */ void *unk_198;
@@ -1187,32 +1103,32 @@ struct GreenGladiatorActivateVars {
 
 /* Used by green_gladiator_choose_weapon, green_gladiator_hit and 13 more. */
 struct GreenGladiatorVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
     /* 0x070 */ struct HitReaction reaction;
     /* 0x130 */ vu0_v4 target;
-    /* 0x140 */ void *unk_140;
-    /* 0x144 */ s16 unk_144;
+    /* 0x140 */ void *target_moby;
+    /* 0x144 */ s16 target_valid;
     /* 0x146 */ u8 unk_146[0xa];
-    /* 0x150 */ f32 unk_150;
-    /* 0x154 */ f32 unk_154;
-    /* 0x158 */ f32 unk_158;
-    /* 0x15C */ f32 unk_15C;
-    /* 0x160 */ f32 unk_160;
+    /* 0x150 */ f32 walker_radius;
+    /* 0x154 */ f32 clearance;
+    /* 0x158 */ f32 step_up;
+    /* 0x15C */ f32 step_down;
+    /* 0x160 */ f32 max_slope;
     /* 0x164 */ f32 accel;
     /* 0x168 */ f32 top;
     /* 0x16C */ f32 mode;
     /* 0x170 */ f32 acceleration_170;
     /* 0x174 */ f32 acceleration_174;
     /* 0x178 */ f32 top_speed;
-    /* 0x17C */ f32 unk_17C;
-    /* 0x180 */ f32 unk_180;
-    /* 0x184 */ f32 unk_184;
-    /* 0x188 */ s32 unk_188;
+    /* 0x17C */ f32 gravity;
+    /* 0x180 */ f32 turn_limit;
+    /* 0x184 */ f32 stop_distance;
+    /* 0x188 */ s32 walker_flags;
     /* 0x18C */ u8 unk_18C[0x74];
     /* 0x200 */ f32 top_speed2;
     /* 0x204 */ u8 rate[0x24];
-    /* 0x228 */ s32 unk_228;
+    /* 0x228 */ s32 ground_material;
     /* 0x22C */ u8 unk_22C[0x14];
     /* 0x240 */ u8 unk_240;
     /* 0x241 */ u8 unk_241;
@@ -1263,18 +1179,14 @@ struct GreenGladiatorDrawTrailVars {
 /* Used by group_gate_disable and group_gate_enable. */
 struct GroupGateVars {
     /* 0x00 */ u8 unk_00[8];
-    /* 0x08 */ s32 unk_08;
+    /* 0x08 */ s32 moby_index;
     /* 0x0C */ s32 unk_0C;
 };
 
 /* Used by hover_drone_bank, hover_drone_check_damage and 4 more. */
 struct HoverDroneVars {
     /* 0x000 */ u8 unk_00[0x30];
-    /* 0x030 */ f32 unk_30;
-    /* 0x034 */ u8 unk_34[0x9c];
-    /* 0x0D0 */ u8 velocity[0x14];
-    /* 0x0E4 */ f32 turn_rate;
-    /* 0x0E8 */ u8 unk_E8[0x38];
+    /* 0x030 */ struct WalkerRecord walker;
     /* 0x120 */ struct SpringJointLayer layer_120;
     /* 0x1A0 */ struct SpringJointLayer layer_1A0;
     /* 0x220 */ vu0_v4 velocity2;
@@ -1299,8 +1211,8 @@ struct LaserBotVars {
     /* 0x000 */ u8 unk_00[0x44];
     /* 0x044 */ u8 damage;
     /* 0x045 */ u8 unk_45[0xeb];
-    /* 0x130 */ vu0_v4 unk_130;
-    /* 0x140 */ u8 unk_140[0x148];
+    /* 0x130 */ struct TargetInfo target_info;
+    /* 0x150 */ u8 unk_150[0x138];
     /* 0x288 */ f32 unk_288;
     /* 0x28C */ u8 unk_28C[0x1e4];
     /* 0x470 */ vu0_v4 unk_470;
@@ -1316,22 +1228,22 @@ struct LaserBotVars {
     /* 0x4C8 */ u8 unk_4C8[4];
     /* 0x4CC */ f32 distance_4CC;
     /* 0x4D0 */ f32 distance_4D0;
-    /* 0x4D4 */ s16 unk_4D4;
+    /* 0x4D4 */ s16 state;
     /* 0x4D6 */ u8 unk_4D6[1];
-    /* 0x4D7 */ u8 unk_4D7;
+    /* 0x4D7 */ u8 active;
     /* 0x4D8 */ u8 unk_4D8[4];
     /* 0x4DC */ u8 joint;
 };
 
 /* Used by laser_bot_animate_motion, laser_bot_common_update and laser_bot_init. */
 struct LaserBotL07Vars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
     /* 0x070 */ struct HitReaction reaction;
     /* 0x130 */ u8 unk_130[0x58];
-    /* 0x188 */ s32 unk_188;
+    /* 0x188 */ s32 walker_flags;
     /* 0x18C */ u8 unk_18C[0x9c];
-    /* 0x228 */ s32 unk_228;
+    /* 0x228 */ s32 ground_material;
     /* 0x22C */ u8 unk_22C[0x14];
     /* 0x240 */ struct SpringJointLayer layer_240;
     /* 0x2C0 */ struct SpringJointLayer layer_2C0;
@@ -1339,7 +1251,7 @@ struct LaserBotL07Vars {
     /* 0x3C0 */ u8 unk_3C0[0x10];
     /* 0x3D0 */ u8 unk_3D0[0x30];
     /* 0x400 */ u8 node[0x40];
-    /* 0x440 */ vu0_v4 unk_440;
+    /* 0x440 */ vu0_v4 start_position;
     /* 0x450 */ vu0_v4 unk_450;
     /* 0x460 */ u8 unk_460[0x30];
     /* 0x490 */ s32 unk_490;
@@ -1491,7 +1403,7 @@ struct SoundStreamQueueVars {
 
 /* Used by swivel_lamp_update. */
 struct SwivelLampVars {
-    /* 0x00 */ s32 unk_00;
+    /* 0x00 */ s32 cuboid_index;
     /* 0x04 */ f32 unk_04;
     /* 0x08 */ f32 unk_08;
     /* 0x0C */ f32 unk_0C;
@@ -1515,25 +1427,11 @@ struct TriggeredHazardVars {
 
 /* Used by twin_blade_enemy_approach, twin_blade_enemy_blade_hit and 10 more. */
 struct TwinBladeEnemyVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
     /* 0x070 */ struct HitReaction reaction;
-    /* 0x130 */ vu0_v4 unk_130;
-    /* 0x140 */ u8 unk_140[0x10];
-    /* 0x150 */ f32 unk_150;
-    /* 0x154 */ f32 unk_154;
-    /* 0x158 */ f32 unk_158;
-    /* 0x15C */ f32 unk_15C;
-    /* 0x160 */ f32 unk_160;
-    /* 0x164 */ f32 slew;
-    /* 0x168 */ f32 accel;
-    /* 0x16C */ f32 top;
-    /* 0x170 */ u8 unk_170[0xc];
-    /* 0x17C */ f32 unk_17C;
-    /* 0x180 */ f32 unk_180;
-    /* 0x184 */ f32 unk_184;
-    /* 0x188 */ u8 unk_188[0x7c];
-    /* 0x204 */ u8 unk_204[0x3c];
+    /* 0x130 */ struct TargetInfo target_info;
+    /* 0x150 */ struct WalkerRecord walker;
     /* 0x240 */ s32 controller;
     /* 0x244 */ void *on_reset;
     /* 0x248 */ void *on_spawn;
@@ -1558,14 +1456,13 @@ struct TwinBladeEnemyVars {
 
 /* Used by twin_blade_enemy_draw_blades, twin_blade_enemy_trail_push and twin_blade_enemy_upkeep. */
 struct TwinBladeEnemyL07Vars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
     /* 0x070 */ struct HitReaction reaction;
     /* 0x130 */ u8 unk_130[0x14];
-    /* 0x144 */ s16 unk_144;
-    /* 0x146 */ u8 unk_146[0xe2];
-    /* 0x228 */ s32 unk_228;
-    /* 0x22C */ u8 unk_22C[0x14];
+    /* 0x144 */ s16 target_valid;
+    /* 0x146 */ u8 unk_146[0xA];
+    /* 0x150 */ struct WalkerRecord walker;
     /* 0x240 */ s32 controller;
     /* 0x244 */ u8 unk_244[0x1c];
     /* 0x260 */ struct SpringJointLayer layer;
@@ -1595,7 +1492,7 @@ struct TwinBladeEnemy2Vars {
 
 /* Used by two_part_target_break and two_part_target_stage. */
 struct TwoPartTargetVars {
-    /* 0x00 */ s32 unk_00;
+    /* 0x00 */ s32 moby_index;
     /* 0x04 */ s32 second;
 };
 
@@ -1612,24 +1509,23 @@ struct WalkerFaceMovementVars {
 /* Used by walker_keep_distance. */
 struct WalkerKeepDistanceVars {
     /* 0x000 */ u8 unk_00[0x130];
-    /* 0x130 */ vu0_v4 unk_130;
+    /* 0x130 */ struct TargetInfo target_info;
 };
 
 /* Used by walker_l07_set_path. */
 struct WalkerSetPathVars {
-    /* 0x000 */ u8 unk_00[0x214];
-    /* 0x214 */ void *path;
-    /* 0x218 */ s16 point;
-    /* 0x21A */ s16 unk_21A;
+    /* 0x000 */ u8 unk_00[0x150];
+    /* 0x150 */ struct WalkerRecord walker;
 };
 
 /* Used by wheeled_boss_fire. */
 struct WheeledBossFireVars {
-    /* 0x000 */ u8 unk_00[0x45];
-    /* 0x045 */ u8 damage;
-    /* 0x046 */ u8 unk_46[0x4a];
-    /* 0x090 */ s32 target;
-    /* 0x094 */ u8 unk_94[0x57c];
+    /* 0x000 */ struct EnemyBlocks blocks;
+    /* 0x030 */ struct DamageRecord damage_record;
+    /* 0x070 */ u8 unk_70[0x10];
+    /* 0x080 */ struct TargetInfo target_info;
+    /* 0x0A0 */ struct WalkerRecord walker;
+    /* 0x190 */ u8 unk_190[0x480];
     /* 0x610 */ vu0_v4 unk_610;
 };
 

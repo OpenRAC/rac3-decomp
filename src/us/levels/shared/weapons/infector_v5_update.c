@@ -143,7 +143,7 @@ void infector_v5_update_us(InfectorGunMoby *inf)
                       D_L01_001DDF3C_00389F58 * 0.0166666675f, D_L01_001DDF38_00389F58 * 0.000277777785f);
     vars->unk_24 = throw_landing_find_us(D_L01_001DDF38_00389F58 * 0.000277777785f, &from, &u.pos, vars, vars->landing,
                                   inf, 0, 0);
-    if (inf->unk_42 == inf->unk_43 && (inf->unk_60 & 2))
+    if (inf->prev_seq == inf->cur_seq && (inf->anim_flags & 2))
         moby_anim_blend_flags((u8 *)inf, 1, 0, 2, 0);
     if (hero_us.gun_points_up != 0)
         vec_scale_us(&u.pos, inf->forward, -0.241666675f);

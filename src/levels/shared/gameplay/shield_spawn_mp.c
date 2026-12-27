@@ -293,7 +293,7 @@ void shield_update_mp(struct Moby *moby)
         }
     }
 
-    timer_tick(&pvars->unk_14);
+    timer_tick(&pvars->timer2);
     for (j = 0; j < 4; j++) {
         if (timer_tick_short(&pvars->unk_18[j]) != 0) {
             pvars->unk_20[j] = 0;

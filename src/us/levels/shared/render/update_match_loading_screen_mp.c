@@ -15,33 +15,33 @@ s32 update_match_loading_screen_mp_us(s32 a0) {
     s32 r = 0;
     switch (d->state) {
     case 0:
-        if (timer_tick_us(&d->unk_10)) {
+        if (timer_tick_us(&d->timer)) {
             d->state = 1;
-            d->unk_10 = 30;
+            d->timer = 30;
         }
         screen_fade_set_us(1.0f);
         break;
     case 1:
-        if (timer_tick_us(&d->unk_10)) {
+        if (timer_tick_us(&d->timer)) {
             d->state = 2;
-            d->unk_10 = 300;
+            d->timer = 300;
         }
-        screen_fade_set_us((f32)d->unk_10 / 30.0f);
+        screen_fade_set_us((f32)d->timer / 30.0f);
         break;
     case 2:
-        if (timer_tick_us(&d->unk_10)) {
+        if (timer_tick_us(&d->timer)) {
             d->state = 3;
-            d->unk_10 = 30;
+            d->timer = 30;
         }
         screen_fade_set_us(0.0f);
         break;
     case 3:
         if (a0 != 0) {
-            if (timer_tick_us(&d->unk_10)) {
+            if (timer_tick_us(&d->timer)) {
                 r = 1;
             }
         }
-        screen_fade_set_us(1.0f - (f32)d->unk_10 / 30.0f);
+        screen_fade_set_us(1.0f - (f32)d->timer / 30.0f);
         break;
     }
     return r;

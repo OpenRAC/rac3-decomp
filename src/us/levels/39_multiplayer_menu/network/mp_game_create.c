@@ -28,42 +28,42 @@ extern s32 net_request_check_timeout_us(u8 *);
 /* localdecomp:start func_L39_006D12A8 */
 typedef struct {
     u8 pad0;
-    u8 unk_01;
+    u8 pending;
     u8 pad2[6];
-    s32 unk_08;
+    s32 started_at;
     u8 padC[4];
-    s32 unk_10;
-    s32 unk_14;
+    s32 error;
+    s32 first_error;
     u8 pad18[4];
-    u8 unk_1C;
+    u8 pumping;
     u8 pad1D[0x13];
-    s32 *unk_30;
+    s32 *account;
     u8 pad34[4];
-    s32 *unk_38;
+    s32 *clans;
     u8 pad3C[0x14];
-    void *unk_50;
+    void *connection;
 } CreateLobby;
 
 typedef struct {
     /* 0x00 */ u8 pad0;
-    /* 0x01 */ u8 unk_01;
-    /* 0x02 */ u8 unk_02;
-    /* 0x03 */ u8 unk_03;
+    /* 0x01 */ u8 create_pending;
+    /* 0x02 */ u8 info_valid;
+    /* 0x03 */ u8 info_pending;
     /* 0x04 */ u8 pad4[0xD];
-    /* 0x11 */ u8 unk_11;
+    /* 0x11 */ u8 players_valid;
     /* 0x12 */ u8 unk_12[0xD2];
     /* 0xE4 */ u8 unk_E4[0x10];
 } CreateState;
 
 typedef struct {
     u8 name[0x20];
-    s32 unk_20;
-    s32 unk_24;
-    s32 unk_28;
-    s32 unk_2C;
+    s32 min_players;
+    s32 max_players;
+    s32 game_level;
+    s32 skill;
     u8 pad30[0x104];
-    u8 unk_134[0x40];
-    s32 unk_174;
+    u8 game_name[0x40];
+    s32 rules_set;
     s32 unk_178;
     s32 unk_17C;
     s32 unk_180;
@@ -72,16 +72,16 @@ typedef struct {
 typedef struct {
     u8 name[0x140];
     u8 password[0x24];
-    s32 unk_164;
-    s32 unk_168;
-    s32 unk_16C;
-    s32 unk_170;
-    s32 unk_174;
+    s32 max_players;
+    s32 min_players;
+    s32 game_level;
+    s32 skill;
+    s32 rules_set;
     s32 unk_178;
     s32 unk_17C;
     s32 unk_180;
-    s32 unk_184;
-    s32 unk_188;
+    s32 reserved_a;
+    s32 reserved_b;
 } CreateSettings;
 
 
@@ -168,58 +168,58 @@ s32 mp_game_create_us(CreateState *game, CreateSettings *request, s32 local_play
     if (ok == 0) {
         return 0;
     }
-    game->unk_02 = 0;
-    game->unk_11 = 0;
+    game->info_valid = 0;
+    game->players_valid = 0;
     h = mp_lobby_context_us;
     mp_match_rules_us.game_mode_ = mp_game_settings_extract_request(0x11, request);
     mp_match_rules_us.rules_set = mp_game_settings_extract_request(0xC, request);
     mp_match_rules_us.option22 = mp_game_settings_extract_request(0x16, request);
     if (mp_match_rules_us.rules_set == 2) {
-        arg3 = *h->unk_38 != mp_game_settings_extract_request(0xD, request);
+        arg3 = *h->clans != mp_game_settings_extract_request(0xD, request);
     }
     g = mp_lobby_context_us;
-    name = g->unk_50;
+    name = g->connection;
     mp_memset_us(&buf, 0, 0xD4);
     buf.a.f28 = medius_get_application_id_us();
-    buf.a.f34 = request->unk_16C;
+    buf.a.f34 = request->game_level;
     buf.a.fCC = ((struct MpNetworkState *)mp_network_state_us)->connect_mode ? 4 : 0;
     text_to_utf8_n((s32)buf.a.f38, (s32)request, mp_strlen_us(request));
     text_to_utf8_n((s32)buf.a.f78, (s32)request->password, mp_strlen_us(request->password));
     buf.a.fC0 = request->unk_178;
     buf.a.fC4 = request->unk_17C;
     buf.a.fC8 = request->unk_180;
-    buf.a.f30 = request->unk_164;
-    buf.a.f2C = request->unk_168;
-    buf.a.fB8 = request->unk_170;
-    buf.a.fBC = request->unk_174;
+    buf.a.f30 = request->max_players;
+    buf.a.f2C = request->min_players;
+    buf.a.fB8 = request->skill;
+    buf.a.fBC = request->rules_set;
     mp_strcpy_us(buf.a.f15, name);
     buf.a.f0 = mp_game_message_id_us[0];
-    game->unk_01 = 1;
-    g->unk_01 = 1;
-    g->unk_08 = (s32)divide_u64_us(timer_ticks_us(), 0x24000);
+    game->create_pending = 1;
+    g->pending = 1;
+    g->started_at = (s32)divide_u64_us(timer_ticks_us(), 0x24000);
     if (medius_send_game_create_us(&buf, mp_game_create_reply_us, 0) != 0) {
-        game->unk_01 = 0;
-        g->unk_10 = 0x29;
-        if (g->unk_14 == 0) {
-            g->unk_14 = 0x29;
+        game->create_pending = 0;
+        g->error = 0x29;
+        if (g->first_error == 0) {
+            g->first_error = 0x29;
         }
         return 0;
     }
-    while (game->unk_01 != 0) {
-        g->unk_1C = 1;
+    while (game->create_pending != 0) {
+        g->pumping = 1;
         mp_net_pump_us();
-        g->unk_1C = 0;
+        g->pumping = 0;
         if (net_request_check_timeout_us((u8 *)g) == 0) {
             ok = 0;
             break;
         }
     }
-    g->unk_01 = 0;
-    game->unk_01 = 0;
-    if (g->unk_10 != 0) {
+    g->pending = 0;
+    game->create_pending = 0;
+    if (g->error != 0) {
         ok = 0;
     }
-    g->unk_10 = 0;
+    g->error = 0;
     if (ok == 0) {
         goto fail;
     }
@@ -232,12 +232,12 @@ s32 mp_game_create_us(CreateState *game, CreateSettings *request, s32 local_play
     net_request_world_report_us();
     p->local_count = local_players;
     p->player_count = local_players;
-    p->max_players = request->unk_164;
+    p->max_players = request->max_players;
     p->team = arg3;
-    p->reserved_a = request->unk_184;
-    p->reserved_b = request->unk_188;
-    p->initial_a = request->unk_184;
-    p->initial_b = request->unk_188;
+    p->reserved_a = request->reserved_a;
+    p->reserved_b = request->reserved_b;
+    p->initial_a = request->reserved_a;
+    p->initial_b = request->reserved_b;
     p->level = mp_game_settings_extract_request(0x10, request) + 0x27;
     mp_strcpy_us(p->password, request->password);
     if (mp_match_settings_ptr_us != 0) {
@@ -252,7 +252,7 @@ s32 mp_game_create_us(CreateState *game, CreateSettings *request, s32 local_play
         goto fail;
     }
     q = p->name;
-    buf.b.f4 = *h->unk_30;
+    buf.b.f4 = *h->account;
     buf.b.f0 = p->local_count;
     y = p->skin;
     x = p->team;
@@ -267,44 +267,44 @@ s32 mp_game_create_us(CreateState *game, CreateSettings *request, s32 local_play
         mp_sprintf_us(buf.b.f40, mp_guest_long_name_format_us, q, 2);
     }
     dme_send_app_us(0x50, ((struct MpNetworkState *)mp_network_state_us)->connection, -1, mp_match_rules_us.join_message, 0x58, &buf);
-    net_prepare_world_report_us(request, request->unk_168, request->unk_164, request->unk_16C, request->unk_170, request->unk_174, request->unk_178, request->unk_17C, request->unk_180);
+    net_prepare_world_report_us(request, request->min_players, request->max_players, request->game_level, request->skill, request->rules_set, request->unk_178, request->unk_17C, request->unk_180);
     dme_get_time_us(&handle);
     ok = net_send_world_report_us(handle);
     if (ok == 0) {
         goto fail;
     }
-    ent = game->unk_02 ? (CreateGameInfo *)(game->unk_E4) : 0;
+    ent = game->info_valid ? (CreateGameInfo *)(game->unk_E4) : 0;
     i = 0;
     text_to_utf8_n((s32)&buf, (s32)request, mp_strlen_us(request));
-    while (ent == 0 || mp_strcmp_us(ent->unk_134, &buf) != 0) {
+    while (ent == 0 || mp_strcmp_us(ent->game_name, &buf) != 0) {
         i++;
-        if (game->unk_03 == 0) {
+        if (game->info_pending == 0) {
             ok = mp_game_request_info_us((u8 *)game);
         } else {
-            h->unk_01 = 1;
-            h->unk_08 = (s32)divide_u64_us(timer_ticks_us(), 0x24000);
+            h->pending = 1;
+            h->started_at = (s32)divide_u64_us(timer_ticks_us(), 0x24000);
         }
-        while (game->unk_03 != 0) {
-            h->unk_1C = 1;
+        while (game->info_pending != 0) {
+            h->pumping = 1;
             mp_net_pump_us();
-            h->unk_1C = 0;
+            h->pumping = 0;
             if (net_request_check_timeout_us((u8 *)h) == 0) {
                 ok = 0;
                 break;
             }
         }
-        h->unk_01 = 0;
-        ent = game->unk_02 ? (CreateGameInfo *)(game->unk_E4) : 0;
+        h->pending = 0;
+        ent = game->info_valid ? (CreateGameInfo *)(game->unk_E4) : 0;
         if (ent != 0 && (ent->unk_180 != request->unk_180 || ent->unk_17C != request->unk_17C
-                || ent->unk_178 != request->unk_178 || ent->unk_2C != request->unk_170
-                || ent->unk_174 != request->unk_174 || ent->unk_28 != request->unk_16C
-                || ent->unk_20 != request->unk_168 || ent->unk_24 != request->unk_164)) {
+                || ent->unk_178 != request->unk_178 || ent->skill != request->skill
+                || ent->rules_set != request->rules_set || ent->game_level != request->game_level
+                || ent->min_players != request->min_players || ent->max_players != request->max_players)) {
             ent = 0;
         }
         if (i >= 0x15) {
-            h->unk_10 = 2;
-            if (h->unk_14 == 0) {
-                h->unk_14 = 2;
+            h->error = 2;
+            if (h->first_error == 0) {
+                h->first_error = 2;
             }
             ok = 0;
             break;

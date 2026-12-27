@@ -47,7 +47,7 @@ int moby_take_hit_classify(struct Moby *moby, HitReactionRecord *react, int spec
  base_damage=0.0f;
  {int mask=0x10000;if(mode)mask=one;hit=damage_queue_get(moby,mask,0);}
  if (!timer_tick_short((char *)health_rec+6)) hit=0;
- timer_tick(&react->unk_BC);
+ timer_tick(&react->timer);
  is_kind_ten=0;
  if(hit){
   base_damage=hit->damage; is_kind_ten=(hit->kind==10)?one:0;
@@ -89,7 +89,7 @@ int moby_take_hit_classify(struct Moby *moby, HitReactionRecord *react, int spec
  {
  int allow_reaction=1;
  if((react->flagsB4&1) && (react->state==255 || moby->state==react->state) && (react->substate==255 || moby->behavior==react->substate)){if(result!=4)allow_reaction=0;}
- if((!react->unk_BC && !force) || health_rec->health<=0.0f){
+ if((!react->timer && !force) || health_rec->health<=0.0f){
  if(allow_reaction){
  if(moby_start_hit_reaction(moby,react,knockback,result,-1)){
  react->tick=frame_counter_sda;

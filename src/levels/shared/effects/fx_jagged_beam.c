@@ -319,18 +319,18 @@ void mounted_turret_update(struct Moby *moby) {
 
     if (moby->cur_seq == 1 || moby->cur_seq == 2 || moby->cur_seq == 5 || moby->cur_seq == 4) {
         pvars->angle = angle_add(pvars->angle, 0.136135697f);
-        pvars->unk_8C = pvars->unk_8C + 0.160000011f;
+        pvars->lift = pvars->lift + 0.160000011f;
     } else {
         pvars->angle = angle_add(pvars->angle, 0.0418879054f);
-        pvars->unk_8C = pvars->unk_8C - 0.0400000028f;
+        pvars->lift = pvars->lift - 0.0400000028f;
     }
-    if (0.5f < pvars->unk_8C) {
-        pvars->unk_8C = 0.5f;
-    } else if (pvars->unk_8C < 0.0f) {
-        pvars->unk_8C = 0.0f;
+    if (0.5f < pvars->lift) {
+        pvars->lift = 0.5f;
+    } else if (pvars->lift < 0.0f) {
+        pvars->lift = 0.0f;
     }
     moby->glow_color = colour_lerp(0x8F505050, 0x8F808080,
-                                          fast_sin(pvars->angle) * 0.5f + pvars->unk_8C);
+                                          fast_sin(pvars->angle) * 0.5f + pvars->lift);
     moby->mode_flags &= ~4;
     moby_point_position(moby, 4, &seat_pos);
     seat_pos.z += turret_seat_height;
@@ -425,16 +425,16 @@ void mounted_turret_update(struct Moby *moby) {
             }
             vec_rotate_by_matrix(&d, turret_light_offset, moby->matrix);
             vec_add_ab(&d, &d, &seat_pos);
-            if (pvars->unk_C8 == -1) {
+            if (pvars->light_slot == -1) {
                 pvars->count = 0;
-                pvars->unk_C8 = light_add_floats(&d, 0.400000006f, 0.0f, 4.0f, 4.0f, 4.0f);
+                pvars->light_slot = light_add_floats(&d, 0.400000006f, 0.0f, 4.0f, 4.0f, 4.0f);
                 moby_play_sound(2, 0, moby);
                 return;
             }
             dx = d.x;
             dy = d.y;
             dz = d.z;
-            light = light_slots + (pvars->unk_C8 << 5);
+            light = light_slots + (pvars->light_slot << 5);
             light->unk_10 = dx;
             light->unk_14 = dy;
             light->unk_18 = dz;
@@ -457,10 +457,10 @@ void mounted_turret_update(struct Moby *moby) {
         if (hero.ground_moby == moby) {
             return;
         }
-        if (pvars->unk_C8 != -1) {
+        if (pvars->light_slot != -1) {
             moby_play_sound(0, 0, moby);
-            light_remove(pvars->unk_C8);
-            pvars->unk_C8 = -1;
+            light_remove(pvars->light_slot);
+            pvars->light_slot = -1;
         }
         return;
 
@@ -557,20 +557,20 @@ void mounted_turret_update(struct Moby *moby) {
             pvars->rate_C4 = 0.0f;
         }
         moby->rotation.z = angle_add(moby->rotation.z, pvars->rate_C0);
-        r4 = angle_add(pvars->unk_A0, pvars->rate_C4);
-        pvars->unk_A0 = r4;
+        r4 = angle_add(pvars->pitch, pvars->rate_C4);
+        pvars->pitch = r4;
         if (r4 < -0.52359879f) {
-            pvars->unk_A0 = -0.52359879f;
+            pvars->pitch = -0.52359879f;
             pvars->rate_C4 = 0.0f;
         } else if (0.52359879f < r4) {
-            pvars->unk_A0 = 0.52359879f;
+            pvars->pitch = 0.52359879f;
             pvars->rate_C4 = 0.0f;
         }
         yaw_damping = (turret_yaw_damping - 1.0f) * 1.20000005f + 1.0f;
         pitch_damping = (turret_pitch_damping - 1.0f) * 1.20000005f + 1.0f;
         pvars->rate_C0 = pvars->rate_C0 * yaw_damping;
         pvars->rate_C4 = pvars->rate_C4 * pitch_damping;
-        pvars->layer_170.rotation.z = pvars->layer_F0.rotation.z = -pvars->unk_A0;
+        pvars->layer_170.rotation.z = pvars->layer_F0.rotation.z = -pvars->pitch;
         joint_layer_drive(moby, &pvars->layer_F0, 2, 0.0432000011f, 0.432000041f);
         joint_layer_drive(moby, &pvars->layer_170, 3, 0.0432000011f, 0.432000041f);
 
@@ -587,7 +587,7 @@ void mounted_turret_update(struct Moby *moby) {
                 }
             } else if (moby->prev_seq == 1) {
                 if (anim_frame_reached(moby, 1.0f)) {
-                    dir_from_angles(&d, 1.20000005f, moby->rotation.z, pvars->unk_A0);
+                    dir_from_angles(&d, 1.20000005f, moby->rotation.z, pvars->pitch);
                     moby_point_position(moby, 0, &e);
                     energy_l04_bolt_spawn(moby, (f32)pvars->velocity, &d, &e, 0x10000, 0xFFFFFFFF, 0, 0);
                     moby_play_sound(1, 0, moby);
@@ -615,7 +615,7 @@ void mounted_turret_update(struct Moby *moby) {
                 }
             } else if (moby->prev_seq == 2) {
                 if (anim_frame_reached(moby, 1.0f)) {
-                    dir_from_angles(&d, 1.20000005f, moby->rotation.z, pvars->unk_A0);
+                    dir_from_angles(&d, 1.20000005f, moby->rotation.z, pvars->pitch);
                     moby_point_position(moby, 1, &e);
                     energy_l04_bolt_spawn(moby, (f32)pvars->velocity, &d, &e, 0x10000, 0xFFFFFFFF, 0, 0);
                     moby_play_sound(1, 0, moby);
@@ -651,16 +651,16 @@ void mounted_turret_update(struct Moby *moby) {
             moby->mode_flags |= 4;
             func_L04_003FDF80(0);
             r5 = turret_camera_distance;
-            if (pvars->unk_A0 < 0.0f) {
-                r5 = r5 + pvars->unk_A0 * turret_camera_pitch_pull;
+            if (pvars->pitch < 0.0f) {
+                r5 = r5 + pvars->pitch * turret_camera_pitch_pull;
             }
             moby_point_position(moby, 5, &c);
-            dir_from_angles(&d, r5, moby->rotation.z, pvars->unk_A0);
+            dir_from_angles(&d, r5, moby->rotation.z, pvars->pitch);
             d.z += turret_camera_height;
             vec_add_ab(&e, &c, &d);
             camera_scripted_set_position(0, &e);
             f.x = 0.0f;
-            f.y = -pvars->unk_A0;
+            f.y = -pvars->pitch;
             f.z = moby->rotation.z;
             camera_scripted_set_angles(0, &f);
         }
@@ -692,7 +692,7 @@ void mounted_turret_update(struct Moby *moby) {
             if (target_info == 0) {
                 return;
             }
-            if (target_info->unk_1C == 0) {
+            if (target_info->kind == 0) {
                 if (timer_tick(&pvars->timer_E0)) {
                     pvars->slew_DC = rand_range(-0.52359879f, 0.52359879f);
                     pvars->slew_D8 = rand_angle();
@@ -702,7 +702,7 @@ void mounted_turret_update(struct Moby *moby) {
                                   turret_yaw_accel_degrees * 0.5f * 0.0174532924f * 0.000400000019f,
                                   turret_yaw_accel_degrees * 0.5f * 0.0174532924f * 0.000400000019f,
                                   turret_gunner_yaw_max_speed * 0.5f * 0.0174532924f * 0.0200000014f);
-                angle_approach(&pvars->unk_A0, &pvars->rate_C4, 0, pvars->slew_DC,
+                angle_approach(&pvars->pitch, &pvars->rate_C4, 0, pvars->slew_DC,
                                   turret_pitch_accel_degrees * 0.5f * 0.0174532924f * 0.000400000019f,
                                   turret_pitch_accel_degrees * 0.5f * 0.0174532924f * 0.000400000019f,
                                   turret_gunner_pitch_max_speed * 0.5f * 0.0174532924f * 0.0200000014f);
@@ -725,7 +725,7 @@ void mounted_turret_update(struct Moby *moby) {
                                   turret_yaw_accel_degrees * 0.5f * 0.0174532924f * 0.000400000019f,
                                   turret_yaw_accel_degrees * 0.5f * 0.0174532924f * 0.000400000019f,
                                   turret_gunner_yaw_max_speed * 0.699999988f * 0.0174532924f * 0.0200000014f);
-                angle_approach(&pvars->unk_A0, &pvars->rate_C4, 0, pvars->slew_DC,
+                angle_approach(&pvars->pitch, &pvars->rate_C4, 0, pvars->slew_DC,
                                   turret_pitch_accel_degrees * 0.5f * 0.0174532924f * 0.000400000019f,
                                   turret_pitch_accel_degrees * 0.5f * 0.0174532924f * 0.000400000019f,
                                   turret_gunner_pitch_max_speed * 0.699999988f * 0.0174532924f * 0.0200000014f);
@@ -737,12 +737,12 @@ void mounted_turret_update(struct Moby *moby) {
                     }
                 }
             }
-            pvars->layer_170.rotation.z = pvars->layer_F0.rotation.z = -pvars->unk_A0;
+            pvars->layer_170.rotation.z = pvars->layer_F0.rotation.z = -pvars->pitch;
             joint_layer_drive(moby, &pvars->layer_F0, 2, 0.0432000011f, 0.432000041f);
             joint_layer_drive(moby, &pvars->layer_170, 3, 0.0432000011f, 0.432000041f);
             if (moby->cur_seq == 5) {
                 if (anim_frame_reached(moby, 1.0f)) {
-                    dir_from_angles(&d, 1.20000005f, moby->rotation.z, pvars->unk_A0);
+                    dir_from_angles(&d, 1.20000005f, moby->rotation.z, pvars->pitch);
                     moby_point_position(moby, 0, &e);
                     energy_l04_bolt_spawn(moby, (f32)pvars->velocity * 0.100000001f, &d, &e, 0x10000, 0xFFFFFFFF, 0, 0);
                     moby_play_sound(1, 0, moby);
@@ -765,7 +765,7 @@ void mounted_turret_update(struct Moby *moby) {
                 }
             } else if (moby->cur_seq == 4) {
                 if (anim_frame_reached(moby, 1.0f)) {
-                    dir_from_angles(&d, 1.20000005f, moby->rotation.z, pvars->unk_A0);
+                    dir_from_angles(&d, 1.20000005f, moby->rotation.z, pvars->pitch);
                     moby_point_position(moby, 1, &e);
                     energy_l04_bolt_spawn(moby, (f32)pvars->velocity * 0.100000001f, &d, &e, 0x10000, 0xFFFFFFFF, 0, 0);
                     moby_play_sound(1, 0, moby);

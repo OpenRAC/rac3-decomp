@@ -23,23 +23,23 @@ typedef struct {
     /* 0x20 */ u8 state;
     /* 0x21 */ u8 group;
     /* 0x22 */ u8 unk_22[0xF];
-    /* 0x31 */ u8 unk_31;
+    /* 0x31 */ u8 in_view;
     /* 0x32 */ u8 unk_32[0x36];
     /* 0x68 */ struct MechaTyhrranoidVars * pvars;
     /* 0x6C */ u8 unk_6C[0x3];
-    /* 0x6F */ u8 unk_6F;
+    /* 0x6F */ u8 shadow_range;
     /* 0x70 */ u8 unk_70[0xC];
-    /* 0x7C */ s16 unk_7C;
+    /* 0x7C */ s16 bangles;
     /* 0x7E */ u8 unk_7E[0x17];
     /* 0x95 */ u8 sub_state;
     /* 0x96 */ u8 unk_96[0x2];
-    /* 0x98 */ s32 unk_98;
+    /* 0x98 */ s32 collision;
     /* 0x9C */ u8 unk_9C[0x16];
-    /* 0xB2 */ s16 unk_B2;
+    /* 0xB2 */ s16 uid;
     /* 0xB4 */ u8 unk_B4[0xC];
 } MechaTyhrranoidMoby;
 struct MechaTyhrranoidVars {
-    /* 0x00 */ u8 unk_00[0x30];
+    /* 0x00 */ struct EnemyBlocks blocks;
     /* 0x30 */ f32 health;
     /* 0x34 */ u8 unk_34[0xA];
     /* 0x3E */ u8 unk_3E;
@@ -60,14 +60,14 @@ struct MechaTyhrranoidVars {
     /* 0x2F0 */ struct Moby * beam_a;
     /* 0x2F4 */ struct Moby * beam_b;
     /* 0x2F8 */ u8 unk_2F8[0xB8];
-    /* 0x3B0 */ s32 unk_3B0;
+    /* 0x3B0 */ s32 cuboid_index;
     /* 0x3B4 */ u8 unk_3B4[0x4];
     /* 0x3B8 */ u8 * unk_3B8;
     /* 0x3BC */ u8 unk_3BC[0x4];
     /* 0x3C0 */ s32 unk_3C0;
     /* 0x3C4 */ u8 unk_3C4[0x2C];
     /* 0x3F0 */ struct Moby * unk_3F0[8];
-    /* 0x410 */ s32 unk_410;
+    /* 0x410 */ s32 area_index;
     /* 0x414 */ s32 unk_414;
     /* 0x418 */ s32 hero_in_area;
     /* 0x41C */ u8 unk_41C[0x8];
@@ -117,9 +117,9 @@ s32 mecha_tyhrranoid_perceive(MechaTyhrranoidMoby *moby) {
     if (moby->state == 0) {
         if (mecha_tyhrranoid_init(moby) != 0) return 1;
     }
-    if (pvars->unk_3B0 != -1) {
-        cuboid = level_cuboids_l01 + (pvars->unk_3B0 << 7);
-        if (moby->unk_18 < cuboid->position.z && 4.0f < fabs_asm(moby->unk_18 - cuboid->position.z)) pvars->unk_3B0 = -1;
+    if (pvars->cuboid_index != -1) {
+        cuboid = level_cuboids_l01 + (pvars->cuboid_index << 7);
+        if (moby->unk_18 < cuboid->position.z && 4.0f < fabs_asm(moby->unk_18 - cuboid->position.z)) pvars->cuboid_index = -1;
     }
     if (0.0f < pvars->health) {
         for (n = 0; n < 8; n++) {
@@ -130,16 +130,16 @@ s32 mecha_tyhrranoid_perceive(MechaTyhrranoidMoby *moby) {
         }
     }
     if (pvars->unk_3C0 != 0 || pvars->unk_42C != 0) {
-        if (level_current == 1) moby->unk_7C = 0;
+        if (level_current == 1) moby->bangles = 0;
     }
     if (pvars->unk_3B8 != 0) {
         if (pvars->unk_3B8[0x20] == 0xFE) pvars->unk_3B8 = 0;
         else if (pvars->unk_3B8[0x20] == 0xFD) pvars->unk_3B8 = 0;
     }
-    if (moby->unk_31 != 0) {
+    if (moby->in_view != 0) {
         if (vec_distance_squared(camera_transform, moby->unk_10) < 4096.0f) {
             moby_ground_probe(moby);
-            moby->unk_6F = 0x3C;
+            moby->shadow_range = 0x3C;
         }
     }
     if (pvars->unk_3E == 2) {
@@ -175,14 +175,14 @@ s32 mecha_tyhrranoid_perceive(MechaTyhrranoidMoby *moby) {
         return 1;
     }
     enemy_infection_update(moby, &pvars->health, 0);
-    if (!((*(unsigned long *)&moby->unk_22[14] & 0x104100000000UL) == 0x4100000000UL && moby->unk_98 == 0) && 0.0f < pvars->health) {
+    if (!((*(unsigned long *)&moby->unk_22[14] & 0x104100000000UL) == 0x4100000000UL && moby->collision == 0) && 0.0f < pvars->health) {
         if (pvars->unk_5F != 0) {
             enemy_roster_add(moby, 5);
-        } else if (level_current != 9 || moby->unk_B2 == 0xC8 || moby->sub_state == 2 || moby->sub_state == 4) {
+        } else if (level_current != 9 || moby->uid == 0xC8 || moby->sub_state == 2 || moby->sub_state == 4) {
             enemy_roster_add(moby, 3);
         }
     }
-    if ((moby->unk_B2 + 8) % 8 == frame_counter % 8) {
+    if ((moby->uid + 8) % 8 == frame_counter % 8) {
         if (pvars->unk_5F != 0) {
             if (moby->sub_state == 0) {
                 enemy_find_target(moby, pvars->unk_2D0, 0, 0, 0, pvars->unk_2D4, 10.0f, 0, 3, 1.0f, 0, 0, 0);
@@ -198,10 +198,10 @@ s32 mecha_tyhrranoid_perceive(MechaTyhrranoidMoby *moby) {
             enemy_find_target(moby, pvars->unk_2D8, 0, 0, 0, pvars->unk_2DC, 10.0f, 0, 1, 1.0f, pvars->unk_424 != 0, 0, 0);
         }
     }
-    if (pvars->unk_410 != -1 && pvars->unk_414 != -1) {
+    if (pvars->area_index != -1 && pvars->unk_414 != -1) {
         if (pvars->unk_234 != 1 || level_current == 0x1D) {
             if (moby->sub_state == 0 || moby->sub_state == 3 || moby->sub_state == 1 || (level_current == 0x1D && moby->sub_state == 2)) {
-                if (point_in_shape_group(hero_position, pvars->unk_410) != 0) {
+                if (point_in_shape_group(hero_position, pvars->area_index) != 0) {
                     pvars->hero_in_area = 1;
                     ratchet = (struct MechaTyhrranoidPerceiveRatchet *)(hero_position - 0x80);
                     pvars->unk_230 = ratchet->unk_25C0;

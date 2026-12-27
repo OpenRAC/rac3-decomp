@@ -10,29 +10,29 @@
 
 typedef struct {
     u8 pad_0[0xA4];
-    f32 unk_A4;                   /* 0xA4 */
+    f32 arrive_radius;                   /* 0xA4 */
     u8 pad_A8[0x104 - 0xA8];
-    s32 unk_104;                  /* 0x104 */
+    s32 collision_flags;                  /* 0x104 */
     s32 unk_108;                  /* 0x108 */
     u8 pad_10C[0x13C - 0x10C];
-    f32 unk_13C;                  /* 0x13C */
+    f32 point_dist;                  /* 0x13C */
     u8 pad_140[0x220 - 0x140];
     vu0_v4 home;               /* 0x220 */
     u8 pad_230[0x260 - 0x230];
-    u8 *unk_260;                  /* 0x260 */
+    u8 *part;                  /* 0x260 */
     u8 pad_264[0x340 - 0x264];
-    s32 unk_340;                  /* 0x340 */
+    s32 path_loops;                  /* 0x340 */
     s32 seg;                   /* 0x344 */
     f32 t;                     /* 0x348 */
     f32 speed;                 /* 0x34C */
     u8 pad_350[0x358 - 0x350];
     s32 *spline;               /* 0x358 */
     u8 pad_35C[0x364 - 0x35C];
-    s32 unk_364;                  /* 0x364 */
-    f32 unk_368;                  /* 0x368 */
-    s32 unk_36C;                  /* 0x36C */
+    s32 dest_segment;                  /* 0x364 */
+    f32 dest_dist;                  /* 0x368 */
+    s32 queued_state;                  /* 0x36C */
     u8 pad_370[0x384 - 0x370];
-    s32 unk_384;                  /* 0x384 */
+    s32 armed;                  /* 0x384 */
     u8 pad_388[0x394 - 0x388];
     s32 stuck;                 /* 0x394 */
     u8 pad_398[0x4A0 - 0x398];
@@ -100,13 +100,13 @@ s32 megabot_walk_update_us(struct Moby *moby)
     }
     seg = vars->seg;
     t = vars->t;
-    func_L01_00472C40_00355F80(vars->spline, &pt.x, &seg, &t, vars->unk_340, lim);
+    func_L01_00472C40_00355F80(vars->spline, &pt.x, &seg, &t, vars->path_loops, lim);
     vec_sub_ab(&dir, &pt, &moby->position);
     dir.z = 0.0f;
     vec_set_length_us(&dir, &dir, 1.0f);
     if (func_L06_00352120_00355F80(vars, 0.0f <= vars->speed, seg, &near)) {
         pt = near;
-    } else if (vars->unk_36C != 0) {
+    } else if (vars->queued_state != 0) {
         f = fabs_asm(vars->speed);
         if (f < 20.0f) {
             if (f < 10.0f) {
@@ -121,14 +121,14 @@ s32 megabot_walk_update_us(struct Moby *moby)
                 if (vec_distance_xy_us(&moby->position, &pt) < 0.75f) {
                     pt = vars->end;
                     func_L06_00457BC0_00355F80(vars->spline, &moby->position, &vars->seg, &vars->t);
-                    vars->speed = func_L06_00457C58_00355F80(vars->spline, vars->seg, vars->t, vars->unk_364, vars->unk_368);
+                    vars->speed = func_L06_00457C58_00355F80(vars->spline, vars->seg, vars->t, vars->dest_segment, vars->dest_dist);
                 }
             }
         }
     }
     if (moby->behavior == 4) {
         func_L06_00350AC8_00355F80((u8 *)moby, (u8 *)vars, 0x14);
-    } else if (vars->unk_384 != 0) {
+    } else if (vars->armed != 0) {
         vec_sub_ab(&to_pt, &pt, &moby->position);
         vec_set_length_us(&to_pt, &to_pt, 1.0f);
         vec_sub_ab(&to_home, &vars->home, &moby->position);
@@ -155,20 +155,20 @@ s32 megabot_walk_update_us(struct Moby *moby)
     else
         f = fast_atan2_us(pt.x - moby->position.x, pt.y - moby->position.y);
     func_L01_00457590_00355F80(moby, &pt, f);
-    ((MegabotWalkVarsPart *)vars->unk_260)->anim_speed = moby->anim_speed;
-    if (vars->unk_104 & 4)
+    ((MegabotWalkVarsPart *)vars->part)->anim_speed = moby->anim_speed;
+    if (vars->collision_flags & 4)
         moby->position.z += 0.009999999776482582f;
     if (func_L01_0040C040_00355F80(&start, &moby->position) < 9.999999747378752e-05f)
         vars->stuck++;
     else
         vars->stuck = 0;
-    if (((vars->unk_104 & 0xF) && (vars->unk_108 & 0xF)) || vars->stuck >= 0x2E) {
-        if (vars->unk_13C < 1.0f) {
+    if (((vars->collision_flags & 0xF) && (vars->unk_108 & 0xF)) || vars->stuck >= 0x2E) {
+        if (vars->point_dist < 1.0f) {
             if (0.0f < vars->speed)
                 vars->speed = 0.375f;
             else
                 vars->speed = -0.375f;
-            vars->unk_13C = 0.0f;
+            vars->point_dist = 0.0f;
         } else {
             func_L01_00441FB8_00355F80((u8 *)moby, 8, -1);
             return 1;
@@ -191,13 +191,13 @@ s32 megabot_walk_update_us(struct Moby *moby)
                 vars->speed = -0.375f;
             step = -step;
         }
-        func_L01_00472C40_00355F80(vars->spline, &pt.x, &vars->seg, &vars->t, vars->unk_340, step);
+        func_L01_00472C40_00355F80(vars->spline, &pt.x, &vars->seg, &vars->t, vars->path_loops, step);
     }
-    if (vars->unk_384 != 0)
+    if (vars->armed != 0)
         func_L06_003502D8_00355F80((u8 *)moby, (u8 *)vars, (u8 *)&vars->home);
     else
         func_L06_00350528_00355F80((u8 *)moby, (u8 *)vars);
-    if (vars->unk_13C < vars->unk_A4) {
+    if (vars->point_dist < vars->arrive_radius) {
         if (0.0f < vars->speed) {
             if (0.0f < vars->t) {
                 vars->seg++;
@@ -212,7 +212,7 @@ s32 megabot_walk_update_us(struct Moby *moby)
             vars->t = 0.0f;
         }
         func_L01_00441FB8_00355F80((u8 *)moby, 3, -1);
-        if (vars->unk_384 != 0)
+        if (vars->armed != 0)
             func_L06_00350D10_00355F80((u8 *)moby, (u8 *)vars, 10);
         else
             func_L06_00350C38_00355F80((u8 *)moby, (u8 *)vars, 2, 0, 10);

@@ -27,22 +27,22 @@ s32 hover_vehicle_drift_us(struct Moby *a) {
     if (fabs_asm(o->unk_294) < 0.001f) {
         o->unk_294 = 0;
     }
-    if (o->unk_384 != 0 && o->unk_384->unk_2DC != 0) {
+    if (o->vehicle != 0 && o->vehicle->unk_2DC != 0) {
         o->unk_298 -= o->unk_298 * 0.05000000447034836f;
         if (fabs_asm(o->unk_298) < 0.001f) {
             o->unk_298 = 0;
         }
     } else {
         o->unk_298 -= 0.0027222223579883575f;
-        if (o->unk_384 != 0 && o->unk_384->unk_2DC == 0 && o->unk_384->unk_2D8 == 0) {
+        if (o->vehicle != 0 && o->vehicle->unk_2DC == 0 && o->vehicle->unk_2D8 == 0) {
             o->unk_298 -= 0.0027222223579883575f;
         }
     }
     r = hover_vehicle_collide_move_us(a);
     if (r != 0 && o->unk_298 == 0.0f) {
-        o->unk_384->unk_300 = 0;
+        o->vehicle->unk_300 = 0;
     } else {
-        o->unk_384->unk_300 = 1;
+        o->vehicle->unk_300 = 1;
     }
     return r;
 }

@@ -32,16 +32,16 @@ s32 init_match_loading_screen_mp_us(void) {
     InitMatchLoadingScreenMpMatchLoadingScreen *g;
     transition_scene_load_mp_us(0, 0);
     g = &D_L39_00352DE0;
-    g->unk_24 = 0.0f;
-    g->unk_10 = 0xF;
-    g->unk_20 = -4.0f;
-    g->unk_38 = g->unk_24;
-    g->unk_34 = g->unk_24;
-    g->unk_30 = g->unk_24;
-    g->unk_28 = 0;
-    g->unk_14 = 0;
-    g->unk_6A4 = 0;
-    g->unk_0C = D_001D5F30_sda_006755F0->level % 10;
+    g->camera_y = 0.0f;
+    g->timer = 0xF;
+    g->camera_x = -4.0f;
+    g->rotation_z = g->camera_y;
+    g->rotation_y = g->camera_y;
+    g->rotation_x = g->camera_y;
+    g->camera_z = 0;
+    g->phase = 0;
+    g->time_limit = 0;
+    g->map_index = D_001D5F30_sda_006755F0->level % 10;
     mp_strcpy_us(g->unk_40, text_get_us(0xBB1));
     mp_strcpy_us(g->unk_60, text_get_us(0xBB2));
     mp_strcpy_us(g->unk_80, text_get_us(0xDA));
@@ -126,14 +126,14 @@ s32 init_match_loading_screen_mp_us(void) {
     if (D_001D5F30_sda_006755F0->options.spawn_with_weapons != 0) {
         mp_sprintf_us(D_L39_00352DE0.unk_2A0, text_get_us(0x192F));
     }
-    D_L39_00352DE0.unk_6A4 = 0;
+    D_L39_00352DE0.time_limit = 0;
     if (mp_network_state_us.offline == 0) {
-        D_L39_00352DE0.unk_6A4 = (mp_network_state_us.room_options & 7) * 5;
+        D_L39_00352DE0.time_limit = (mp_network_state_us.room_options & 7) * 5;
     } else {
-        D_L39_00352DE0.unk_6A4 = D_L39_002407AC[1];
+        D_L39_00352DE0.time_limit = D_L39_002407AC[1];
     }
-    if (D_L39_00352DE0.unk_6A4 != 0) {
-        mp_sprintf_us(D_L39_00352DE0.unk_1A0, text_get_us(0x116B), D_L39_00352DE0.unk_6A4);
+    if (D_L39_00352DE0.time_limit != 0) {
+        mp_sprintf_us(D_L39_00352DE0.unk_1A0, text_get_us(0x116B), D_L39_00352DE0.time_limit);
     } else {
         mp_sprintf_us(D_L39_00352DE0.unk_1A0, text_get_us(0xF3F));
     }

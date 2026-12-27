@@ -9,20 +9,20 @@ extern void moby_anim_keys();
 extern void fill_words();
 typedef struct {
     /* 0x00 */ u8 unk_00[0x6];
-    /* 0x06 */ u8 unk_06;
+    /* 0x06 */ u8 metal_count;
     /* 0x07 */ u8 unk_07[5];
-    /* 0x0C */ u8 unk_0C;
-    /* 0x0D */ u8 unk_0D;
-    /* 0x0E */ u8 unk_0E;
-    /* 0x0F */ u8 unk_0F;
-    /* 0x10 */ s32 unk_10;
+    /* 0x0C */ u8 seq_count;
+    /* 0x0D */ u8 sound_count;
+    /* 0x0E */ u8 lod_dist;
+    /* 0x0F */ u8 shadow_qw;
+    /* 0x10 */ s32 collision;
     /* 0x14 */ u8 unk_14[0x10];
-    /* 0x24 */ f32 unk_24;
+    /* 0x24 */ f32 scale;
     /* 0x28 */ u8 unk_28[0x18];
-    /* 0x40 */ s32 unk_40;
-    /* 0x44 */ u16 unk_44;
-    /* 0x46 */ u8 unk_46;
-    /* 0x47 */ u8 unk_47;
+    /* 0x40 */ s32 glow_color;
+    /* 0x44 */ u16 mode_flags;
+    /* 0x46 */ u8 kind;
+    /* 0x47 */ u8 armor_tint;
     /* 0x48 */ MobyInitMobyAnimSeqHead *unk_48;
 } MobyClassDef;
 extern u8 moby_class_slots_us[];
@@ -70,15 +70,15 @@ void moby_init(struct Moby *moby, s32 idx) {
     if ((s32)p->update == 0) p->mode_flags |= 2;
     s = D_U_002D67C0[p->class_slot];
     p->pclass = s;
-    p->lod_dist = s->unk_0E;
-    p->mode_flags |= s->unk_44;
-    p->collision = s->unk_10;
-    p->scale = s->unk_24;
+    p->lod_dist = s->lod_dist;
+    p->mode_flags |= s->mode_flags;
+    p->collision = s->collision;
+    p->scale = s->scale;
     p->anim_speed = 1.0f;
     p->anim_step = 1.0f;
-    if (s->unk_40) {
+    if (s->glow_color) {
         p->mode_flags |= 0x10;
-        p->glow_color = s->unk_40;
+        p->glow_color = s->glow_color;
     }
     if (p->pclass->shadow_qw) {
         p->shadow_range = 0x18;

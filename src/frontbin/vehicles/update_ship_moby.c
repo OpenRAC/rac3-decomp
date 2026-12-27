@@ -207,21 +207,21 @@ void update_ship_moby(struct Moby *ship, s32 skip_aim) {
         u8 *part_pvars;
 
         if (ship->mode_flags & 1) {
-            screen_ship_parts[k]->unk_98 = 0;
-            screen_ship_parts[k]->unk_34 |= 0x41;
+            screen_ship_parts[k]->collision = 0;
+            screen_ship_parts[k]->mode_flags |= 0x41;
         } else {
-            screen_ship_parts[k]->unk_34 &= ~0x41;
-            screen_ship_parts[k]->unk_98 = screen_ship_parts[k]->unk_24->unk_10;
+            screen_ship_parts[k]->mode_flags &= ~0x41;
+            screen_ship_parts[k]->collision = screen_ship_parts[k]->pclass->unk_10;
         }
         w.ch.pos = screen_ship_parts[k]->pos;
         w.ch.rot = screen_ship_parts[k]->x;
         screen_ship_parts[k]->pos = ship->position;
-        copy_matrix_rows3(screen_ship_parts[k]->unk_C0, &u.m);
+        copy_matrix_rows3(screen_ship_parts[k]->matrix, &u.m);
         if (game_mode == 2 || game_mode == 6) {
-            vec_rotate_by_matrix(&w.ch.tmp, &ship_part_mount_offset, screen_ship_parts[k]->unk_C0);
+            vec_rotate_by_matrix(&w.ch.tmp, &ship_part_mount_offset, screen_ship_parts[k]->matrix);
             vec_add_ab(&screen_ship_parts[k]->pos, &joint_pos, &w.ch.tmp);
         }
-        matrix_to_angles((f32 *)screen_ship_parts[k]->unk_C0, (f32 *)&screen_ship_parts[k]->x);
+        matrix_to_angles((f32 *)screen_ship_parts[k]->matrix, (f32 *)&screen_ship_parts[k]->x);
         refresh_moby_spatial_bounds_from_basis(screen_ship_parts[k]);
         part_pvars = screen_ship_parts[k]->part_pvars;
         vec_sub_ba(&w.ch.tmp, &screen_ship_parts[k]->pos, &w.ch.pos);
@@ -232,10 +232,10 @@ void update_ship_moby(struct Moby *ship, s32 skip_aim) {
             look_target = &hero.pos;
         }
         if (game_mode != 0) {
-            screen_ship_parts[k]->unk_98 = 0;
+            screen_ship_parts[k]->collision = 0;
             ship->collision = 0;
         } else if (ship->collision != 0) {
-            screen_ship_parts[k]->unk_98 = screen_ship_parts[k]->unk_24->unk_10;
+            screen_ship_parts[k]->collision = screen_ship_parts[k]->pclass->unk_10;
         }
     }
     if (level_current == 12 || level_current == 18) {

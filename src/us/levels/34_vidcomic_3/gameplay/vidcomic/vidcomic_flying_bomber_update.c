@@ -9,7 +9,7 @@
 /* localdecomp:start func_L34_0034DFD0 */
 typedef struct {
     /* 0x00 */ u8 pad0[0x14];
-    /* 0x14 */ u8 unk_14;
+    /* 0x14 */ u8 damage;
     /* 0x15 */ u8 pad15[0x50-0x15];
     /* 0x50 */ vu0_q pos;
     /* 0x60 */ s32 flags;
@@ -111,7 +111,7 @@ void vidcomic_flying_bomber_update_us(struct Moby *m) {
                     qzero(v);
                     v[2] = -1.0f;
                     vec_set_length_us(p, p, vidcomic_flying_bomber_shot_speed_us);
-                    vidcomic_shot_spawn_us(m, p, &m->position, (f32)s->unk_14, vidcomic_flying_bomber_shot_color_us, vidcomic_flying_bomber_shot_color_us);
+                    vidcomic_shot_spawn_us(m, p, &m->position, (f32)s->damage, vidcomic_flying_bomber_shot_color_us, vidcomic_flying_bomber_shot_color_us);
                 }
                 if (m->anim_flags & 2) {
                     s->cooldown = s->duration;
@@ -134,7 +134,7 @@ void vidcomic_flying_bomber_update_us(struct Moby *m) {
                     qzero(v);
                     v[2] = -1.0f;
                     vec_set_length_us(p, p, vidcomic_flying_bomber_shot_speed_us);
-                    vidcomic_shot_spawn_us(m, p, &m->position, (f32)s->unk_14, vidcomic_flying_bomber_shot_color_us, vidcomic_flying_bomber_shot_color_us);
+                    vidcomic_shot_spawn_us(m, p, &m->position, (f32)s->damage, vidcomic_flying_bomber_shot_color_us, vidcomic_flying_bomber_shot_color_us);
                 }
                 if (m->anim_flags & 2) {
                     s->cooldown = s->duration;

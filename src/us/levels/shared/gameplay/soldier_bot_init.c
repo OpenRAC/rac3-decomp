@@ -49,45 +49,45 @@ s32 soldier_bot_init_us(u8 *a0) {
  struct Moby *child;
  s->reaction.behavior=3;
  s->reaction.state=6;
- s->reaction.start_animation=16;
- s->reaction.unk_12=17;
+ s->reaction.light_hit_sequence=16;
+ s->reaction.heavy_hit_sequence=17;
  s->reaction.probe_range=0.6875f;
  s->reaction.probe_offset=0.9375f;
  s->reaction.repel=0.150000006f;
- s->reaction.unk_1C=0.25f;
- s->reaction.unk_20=0.01666666754f;
- s->reaction.unk_24=0.004166666884f;
- s->reaction.unk_28=0.01805555634f;
+ s->reaction.hit_speed=0.25f;
+ s->reaction.hit_up_speed=0.01666666754f;
+ s->reaction.hit_acceleration=0.004166666884f;
+ s->reaction.hit_fall_acceleration=0.01805555634f;
  s->reaction.damping=0.000555555569f;
- s->reaction.unk_6C[0]=6;
- s->reaction.unk_6C[1]=12;
- s->walker.spline_index=s->unk_404;
+ s->reaction.hit_frames[0]=6;
+ s->reaction.hit_frames[1]=12;
+ s->walker.boundary_path=s->unk_404;
  s->reaction.finish_frame=27;
- s->reaction.unk_6C[2]=6;
- s->reaction.unk_6C[3]=12;
+ s->reaction.hit_frames[2]=6;
+ s->reaction.hit_frames[3]=12;
  s->reaction.heavy_hit_share=0.5f;
  s->reaction.light_hit_share=0.200000003f;
  s->reaction.collision_id=s->unk_404;
- s->walker.walker=0.6875f;
- s->walker.unk_04=0.3125f;
- s->reaction.unk_77=1;
- s->reaction.unk_78=0;
- s->reaction.unk_79=0;
+ s->walker.radius=0.6875f;
+ s->walker.clearance=0.3125f;
+ s->reaction.no_flinch=1;
+ s->reaction.light_hit_key=0;
+ s->reaction.heavy_hit_key=0;
  *(s16 *)&s->reaction.flags=0;
  s->reaction.checks_ground=1;
- s->walker.unk_08=1.25f;
- s->walker.unk_0C=2.1875f;
- s->walker.unk_10=1.658062816f;
+ s->walker.step_up=1.25f;
+ s->walker.step_down=2.1875f;
+ s->walker.max_slope=1.658062816f;
  s->walker.turn_limit=0.8726646304f;
- s->walker.unk_2C=0.002722222358f;
+ s->walker.gravity=0.002722222358f;
 
  walker_set_params(m,0.008333333768f,0.125f,0.01454441063f,0.14544411f);
- s->damage.unk_28=20;
- s->damage.unk_2A=14;
+ s->damage.look_distance=20;
+ s->damage.look_height=14;
  if(!s->damage.max_health) {s->damage.max_health=10;s->damage.health=10.0f;}
  s->damage.life_state=1;
- s->damage.unk_09=0;
- s->damage.unk_0F=0;
+ s->damage.hit_sound=0;
+ s->damage.suckable=0;
  s->damage.aim_height=1.6f;
  child=moby_spawn_us(0x1610,0x80);
  s->torso=child;
@@ -163,10 +163,10 @@ configured:
  }
  if(s->delayed) {
   s->walker.flags|=4;
-  s->walker.unk_08=0.7f;
-  s->walker.unk_0C=0.7f;
+  s->walker.step_up=0.7f;
+  s->walker.step_down=0.7f;
   m->mode_flags|=0x100;
-  s->walker.unk_10=12.566371f;
+  s->walker.max_slope=12.566371f;
   s->walker.flags|=1;
  }
  if(s->flying) {

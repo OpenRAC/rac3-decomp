@@ -27,7 +27,7 @@ void level_visit_start(s32 level) {
     p->unk_52 = 0;
     p->unk_55 = 0;
     p->unk_56 = 0;
-    g->unk_1AF8 = 0;
+    g->unavailable = 0;
     p->unk_57 = 0;
     g->vidcomic_flags = 0;
     q = player_bolts;

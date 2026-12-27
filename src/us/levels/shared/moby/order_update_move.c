@@ -23,7 +23,7 @@ s32 order_update_move_us(u8 *a, struct OrderVars *b, struct OrderActor *m, struc
             b->unk_5E = 1;
         }
     } else if (cfg->unk_10 != 2 && cfg->unk_11 != 2) {
-        if (cfg->unk_64 != -1 || cfg->moby_index != -1) {
+        if (cfg->cuboid_index != -1 || cfg->moby_index != -1) {
             struct HeroPosition *position = &d->goal;
             nav_goal_update_us(m, position, 0, 0);
             walker_step_facing_point(m, position);

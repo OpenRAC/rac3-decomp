@@ -12,9 +12,8 @@ struct Moby;
 
 /* Used by breakable_spinner_update. */
 struct BreakableSpinnerVars {
-    /* 0x00 */ u8 unk_00[0x30];
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ u8 unk_34[0x3c];
+    /* 0x00 */ struct EnemyBlocks blocks;
+    /* 0x030 */ struct DamageRecord damage;
     /* 0x70 */ struct ColourPulse pulse;
     /* 0x80 */ s32 leader_id;
     /* 0x84 */ s32 link_id;
@@ -87,12 +86,12 @@ struct LevelVoiceTriggersVars {
     /* 0x04 */ s32 unk_04;
     /* 0x08 */ u8 unk_08[8];
     /* 0x10 */ s32 moby_index;
-    /* 0x14 */ s32 unk_14;
+    /* 0x14 */ s32 cuboid_index;
     /* 0x18 */ s32 unk_18;
     /* 0x1C */ u8 unk_1C[4];
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ s32 unk_28;
+    /* 0x20 */ s32 cuboid_index2;
+    /* 0x24 */ s32 cuboid_index3;
+    /* 0x28 */ s32 cuboid_index4;
     /* 0x2C */ s32 voice_id_2C;
     /* 0x30 */ s32 voice_id_30;
     /* 0x34 */ s32 voice_id_34;
@@ -121,9 +120,9 @@ struct LobbedShotVars {
 
 /* Used by moby_group_find_near_point, orbit_boss_beams_trace and 9 more. */
 struct OrbitBossVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
-    /* 0x070 */ u8 unk_70[0xc0];
+    /* 0x070 */ struct HitReaction reaction;
     /* 0x130 */ struct ColourPulse pulse;
     /* 0x140 */ vu0_v4 target_point;
     /* 0x150 */ u8 unk_150[0x78];
@@ -147,9 +146,9 @@ struct OrbitBossVars {
     /* 0x298 */ f32 angle;
     /* 0x29C */ s32 unk_29C;
     /* 0x2A0 */ u8 unk_2A0[8];
-    /* 0x2A8 */ s32 unk_2A8;
+    /* 0x2A8 */ s32 moby_index;
     /* 0x2AC */ s32 moby_group_index;
-    /* 0x2B0 */ s32 unk_2B0;
+    /* 0x2B0 */ s32 sound;
     /* 0x2B4 */ s16 timer;
     /* 0x2B6 */ s16 unk_2B6;
     /* 0x2B8 */ u8 phase;
@@ -171,8 +170,7 @@ struct OrbitBossVars {
 /* Used by nodes, teleporting_shooter_face_target and 3 more. */
 struct TeleportingShooterVars {
     /* 0x00 */ u8 unk_00[0x30];
-    /* 0x30 */ vu0_v4 unk_30;
-    /* 0x40 */ u8 unk_40[0x10];
+    /* 0x030 */ struct TargetInfo target_info;
     /* 0x50 */ s32 group;
     /* 0x54 */ s32 map_path_index;
     /* 0x58 */ u8 unk_58[0x48];
@@ -215,8 +213,8 @@ struct OrbitBossDeathVars {
 /* Used by orbit_boss_frame_update_us. */
 struct OrbitBossFrameVars {
     /* 0x000 */ u8 unk_00[0x30];
-    /* 0x030 */ f32 unk_30;
-    /* 0x034 */ s16 unk_34;
+    /* 0x030 */ f32 health;
+    /* 0x034 */ s16 max_health;
     /* 0x036 */ u8 unk_36[0x27a];
     /* 0x2B0 */ s32 sound;
 };

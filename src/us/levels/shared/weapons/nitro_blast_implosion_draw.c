@@ -8,10 +8,10 @@
 #include "vu0.h"
 typedef struct {
     u8 pad00[0x18];
-    f32 unk_18;
+    f32 size;
     u8 pad1C[0x14];
     f32 angle;
-    f32 unk_34;
+    f32 progress;
 } S_00360A48;
 typedef struct {
     vu0_v4 p[4];
@@ -100,34 +100,34 @@ void nitro_blast_implosion_draw_us(struct Moby *o) {
         c7 = 0x3520207F;
     }
     pq = &o->position;
-    fx_billboard_us(pq, 0x49, c4, 0, s->unk_18 * 1.2f * 2.0f, 0.01f, D_L01_001DD768);
-    fx_billboard_us(pq, 0x49, c2, 0, s->unk_18 * 1.1f * 2.0f, 0.01f, -D_L01_001DD76C);
-    fx_billboard_us(pq, 0x49, c4, 0, s->unk_18 * 0.9f * 2.0f, 0.01f, D_L01_001DD764);
-    fx_billboard_us(pq, 0x49, c2, 0, s->unk_18 * 2.0f, 0.01f, -D_L01_001DD764);
-    fx_billboard_us(pq, 0x4A, c4, 0, s->unk_18 * 1.2f * 2.0f, 0.01f, -D_L01_001DD768);
-    fx_billboard_us(pq, 0x4A, c2, 0, s->unk_18 * 1.1f * 2.0f, 0.01f, D_L01_001DD76C);
-    fx_billboard_us(pq, 0x4A, c4, 0, s->unk_18 * 0.9f * 2.0f, 0.01f, -D_L01_001DD764);
-    fx_billboard_us(pq, 0x4A, c2, 0, s->unk_18 * 2.0f, 0.01f, D_L01_001DD764);
-    fx_masked_disc(pq, 0x47, 0x48, c5, s->unk_18 * 1.4f * 2.0f, 1.0f, 1.0f, D_L01_001DD758, -D_L01_001DD764, 0.0f, 0);
-    fx_masked_disc(pq, 0x47, 0x48, c6, s->unk_18 * 1.4f * 2.0f, 1.0f, 1.0f, -D_L01_001DD75C, D_L01_001DD768, 0.05f, 0);
-    fx_masked_disc(pq, 0x47, 0x48, c7, s->unk_18 * 1.4f * 2.0f, 1.0f, 1.0f, D_L01_001DD760, -D_L01_001DD76C, 0.1f, 0);
+    fx_billboard_us(pq, 0x49, c4, 0, s->size * 1.2f * 2.0f, 0.01f, D_L01_001DD768);
+    fx_billboard_us(pq, 0x49, c2, 0, s->size * 1.1f * 2.0f, 0.01f, -D_L01_001DD76C);
+    fx_billboard_us(pq, 0x49, c4, 0, s->size * 0.9f * 2.0f, 0.01f, D_L01_001DD764);
+    fx_billboard_us(pq, 0x49, c2, 0, s->size * 2.0f, 0.01f, -D_L01_001DD764);
+    fx_billboard_us(pq, 0x4A, c4, 0, s->size * 1.2f * 2.0f, 0.01f, -D_L01_001DD768);
+    fx_billboard_us(pq, 0x4A, c2, 0, s->size * 1.1f * 2.0f, 0.01f, D_L01_001DD76C);
+    fx_billboard_us(pq, 0x4A, c4, 0, s->size * 0.9f * 2.0f, 0.01f, -D_L01_001DD764);
+    fx_billboard_us(pq, 0x4A, c2, 0, s->size * 2.0f, 0.01f, D_L01_001DD764);
+    fx_masked_disc(pq, 0x47, 0x48, c5, s->size * 1.4f * 2.0f, 1.0f, 1.0f, D_L01_001DD758, -D_L01_001DD764, 0.0f, 0);
+    fx_masked_disc(pq, 0x47, 0x48, c6, s->size * 1.4f * 2.0f, 1.0f, 1.0f, -D_L01_001DD75C, D_L01_001DD768, 0.05f, 0);
+    fx_masked_disc(pq, 0x47, 0x48, c7, s->size * 1.4f * 2.0f, 1.0f, 1.0f, D_L01_001DD760, -D_L01_001DD76C, 0.1f, 0);
     d = vec_distance_squared(camera_transform_us, pq);
     if (36.0f < d) {
-        t = s->unk_34;
+        t = s->progress;
         if (1.0f < t) {
-            s->unk_34 = 1.0f;
+            s->progress = 1.0f;
         } else if (t < 0.0f) {
-            s->unk_34 = 0.0f;
+            s->progress = 0.0f;
         }
         a = fast_cos_us(t * 3.1415927f);
         vec_sub_ba(&v10, camera_transform_us, &o->position);
         w = (1.0f - a) * 0.5f * 0.6f;
-        vec_set_length_us(&v10, &v10, s->unk_34 + 2.0f);
+        vec_set_length_us(&v10, &v10, s->progress + 2.0f);
         vec_set_length_us(&v30, hero_gravity_down_us, 1.0f);
         vec3_cross_us(&v30, &v10, &v30);
-        vec_set_length_us(&v30, &v30, s->unk_34 + 2.0f);
+        vec_set_length_us(&v30, &v30, s->progress + 2.0f);
         vec3_cross_us(&v20, &v30, &v10);
-        vec_set_length_us(&v20, &v20, s->unk_34 + 1.0f);
+        vec_set_length_us(&v20, &v20, s->progress + 1.0f);
         vec_set_length_us(&v00, &v30, -0.5f);
         vec_add_ba(&v40, &o->position, &v00);
         vec_add_ba(&v50, &v40, &v10);

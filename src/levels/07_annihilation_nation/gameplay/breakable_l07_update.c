@@ -185,7 +185,7 @@ void enemy_hatch_init(s32 moby_address) {
     s32 i;
     if (moby->state == 0) {
         pvars = moby->pvar;
-        linked_moby = (u8 *)annihilation_moby_base + (pvars->unk_30 << 8);
+        linked_moby = (u8 *)annihilation_moby_base + (pvars->moby_index << 8);
         linked_moby->position = moby->position;
         linked_moby->rotation = moby->rotation;
         linked_moby->update_dist = moby->update_dist;

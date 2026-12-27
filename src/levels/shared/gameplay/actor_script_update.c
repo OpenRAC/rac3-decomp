@@ -409,7 +409,7 @@ void actor_script_update(struct Moby *moby)
     case 18:
         if (class_table->unk_6C != 0 && ((VtPred_003326A8)(class_table)->unk_6C)(actor) != 0 && vars->unk_5D == 0) goto tail;
         if (moby_state_entered(moby) != 0) {
-            if (((struct OrderOrders *)settings)->unk_64 != -1 || ((struct OrderOrders *)settings)->moby_index != ((struct OrderOrders *)settings)->unk_64) moby->class_byte = 0;
+            if (((struct OrderOrders *)settings)->cuboid_index != -1 || ((struct OrderOrders *)settings)->moby_index != ((struct OrderOrders *)settings)->cuboid_index) moby->class_byte = 0;
             else moby->class_byte = 1;
         }
         if (moby->class_byte == 0) {
@@ -459,8 +459,8 @@ void actor_script_update(struct Moby *moby)
     case 28:
         if (class_table->unk_6C != 0 && ((VtPred_003326A8)(class_table)->unk_6C)(actor) != 0 && vars->unk_5D == 0) goto tail;
         if (moby_state_entered(moby) != 0) {
-            if (((struct OrderOrders *)settings)->unk_64 != -1) moby->class_byte = 0;
-            else if (((struct OrderOrders *)settings)->moby_index != ((struct OrderOrders *)settings)->unk_64) moby->class_byte = 0;
+            if (((struct OrderOrders *)settings)->cuboid_index != -1) moby->class_byte = 0;
+            else if (((struct OrderOrders *)settings)->moby_index != ((struct OrderOrders *)settings)->cuboid_index) moby->class_byte = 0;
             else moby->class_byte = 1;
         }
         if (moby->class_byte == 0) {
@@ -539,11 +539,11 @@ s32 actor_script_setup(struct Moby *moby)
         u8 *base;
         vars=moby->pvar;
         class_table=(u8 *)class_vtable_get(vars->class_id,4,156);
-        moby->parent=moby_array+(vars->unk_44<<8);
+        moby->parent=moby_array+(vars->moby_index<<8);
         actor=(*(u8 *(**)(u8 *))class_table)(moby);
         base=moby_array;
         vars->actor_index=(actor-base)>>8;
-        script_node_run(base+(vars->unk_44<<8),moby);
+        script_node_run(base+(vars->moby_index<<8),moby);
         vars->handler_index=-1;
         handler=(struct LaserRecord *)moby->parent;
         if (handler!=0 && actor!=0) {

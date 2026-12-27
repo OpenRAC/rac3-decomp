@@ -9,9 +9,9 @@ extern u8 widget3d_aspect_correction_on_us;
 typedef struct {
     /* 0x00 */ s16 n;
     /* 0x02 */ u8 unk_02[6];
-    /* 0x08 */ s16 unk_08;
+    /* 0x08 */ s16 animated;
     /* 0x0A */ u8 unk_0A[2];
-    /* 0x0C */ f32 unk_0C;
+    /* 0x0C */ f32 scale;
     /* 0x10 */ void *unk_10;
     /* 0x14 */ u8 unk_14[0x10];
     /* 0x24 */ s32 unk_24;
@@ -40,18 +40,18 @@ void widget3d_measure_us(Widget3dModelMeasure *a, f32 *ow, f32 *oh, f32 sx, f32 
     u8 *spr;
 
     if (widget3d_aspect_correction_on_us != 0) {
-        sx *= a->unk_0C * 1.18f;
-        sy *= a->unk_0C * 1.126f;
+        sx *= a->scale * 1.18f;
+        sy *= a->scale * 1.126f;
     } else {
-        sx *= a->unk_0C;
-        sy *= a->unk_0C;
+        sx *= a->scale;
+        sy *= a->scale;
     }
     zero_qwords(m, 0x40);
     spr = (u8 *)0x70002000;
     m[0] = ((f32)(screen_width_us >> 1) / D_U_00225980_003A4A78.unk_B0) * sx;
     m[9] = -((f32)(screen_height_us >> 1) / D_U_00225980_003A4A78.unk_B4) * sy;
     mat4_identity((void *)0x70001FC0);
-    if (a->unk_08 != 0) {
+    if (a->animated != 0) {
         widget3d_pose_bones(a, (void *)0x70002000, t);
     }
     mn[0] = 100000.0f;

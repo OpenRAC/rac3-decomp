@@ -34,25 +34,25 @@ void blade_bot_set_state_us(void *moby, s32 state) {
         }
         break;
     case 7:
-        p->unk_170 = 0.002222222276031971f;
-        p->unk_178 = 0.0416666679084301f;
-        p->unk_174 = 0.002222222276031971f;
+        p->walker.accel = 0.002222222276031971f;
+        p->walker.max_speed = 0.0416666679084301f;
+        p->walker.brake = 0.002222222276031971f;
         if (a0->cur_seq != 2) {
             moby_anim_blend_us(a0, 2, 0, 3);
         }
         break;
     case 8:
-        p->unk_170 = 0.0055555556900799274f;
-        p->unk_178 = 0.0833333358168602f;
-        p->unk_174 = 0.0055555556900799274f;
+        p->walker.accel = 0.0055555556900799274f;
+        p->walker.max_speed = 0.0833333358168602f;
+        p->walker.brake = 0.0055555556900799274f;
         if (a0->cur_seq != 3) {
             moby_anim_blend_us(a0, 3, 0, 3);
         }
         break;
     case 9:
-        p->unk_170 = 0.004999999888241291f;
-        p->unk_178 = 0.13333334028720856f;
-        p->unk_174 = 0.004999999888241291f;
+        p->walker.accel = 0.004999999888241291f;
+        p->walker.max_speed = 0.13333334028720856f;
+        p->walker.brake = 0.004999999888241291f;
         if (a0->cur_seq != 4) {
             moby_anim_blend_us(a0, 4, 0, 3);
         }

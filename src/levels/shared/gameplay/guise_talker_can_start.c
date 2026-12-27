@@ -42,7 +42,7 @@ s32 guise_talker_can_start(struct Moby *moby, u8 *target) {
     }
     if (pvars->unk_4C0 > 0 && pvars->unk_4A0 == 0) {
         r = 0;
-        talk_yaw = fast_atan2(level_cuboids_mylon[pvars->unk_4B8].position.x - moby->position.x, level_cuboids_mylon[pvars->unk_4B8].position.y - moby->position.y);
+        talk_yaw = fast_atan2(level_cuboids_mylon[pvars->cuboid_index2].position.x - moby->position.x, level_cuboids_mylon[pvars->cuboid_index2].position.y - moby->position.y);
         if (angle_between(fast_atan2(hero.pos.x - moby->position.x,
                                         hero.pos.y - moby->position.y), talk_yaw) < 2.0943952f) {
             if (vec_distance_squared(target + 0x10, &moby->position) < 25.0f) {
@@ -104,9 +104,9 @@ void guise_talk_set_active(struct Moby *moby, s32 start) {
         return;
     }
     if (start != 0) {
-        hero_cuboid = level_cuboids_mylon_003B6EE8[pvars->unk_4B4].position;
-        mid_cuboid = level_cuboids_mylon_003B6EE8[pvars->unk_4B8].position;
-        camera_cuboid = level_cuboids_mylon_003B6EE8[pvars->unk_4BC].position;
+        hero_cuboid = level_cuboids_mylon_003B6EE8[pvars->cuboid_index].position;
+        mid_cuboid = level_cuboids_mylon_003B6EE8[pvars->cuboid_index2].position;
+        camera_cuboid = level_cuboids_mylon_003B6EE8[pvars->cuboid_index3].position;
         a = fast_atan2(hero_cuboid.x - mid_cuboid.x, hero_cuboid.y - mid_cuboid.y);
         b = fast_atan2(camera_cuboid.x - mid_cuboid.x, camera_cuboid.y - mid_cuboid.y);
         a = angle_lerp(a, b, 0.25f);

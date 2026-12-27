@@ -202,7 +202,7 @@ void galactic_ranger_update_us(struct Moby *moby) {
             walker_set_params(moby, 0.00194444449f, 0.0416666679f, 0.0139626348f, 1.67551625f);
             galactic_ranger_torso_follow((Moby *)moby, 6, 0, v->blend_ticks, 1.0f);
         }
-        f9 = v->unk_240 / v->unk_1B8;
+        f9 = v->walker_speed / v->max_speed;
         if (f9 < 0.7f) {
             f9 = 0.7f;
         }
@@ -217,7 +217,7 @@ void galactic_ranger_update_us(struct Moby *moby) {
             walker_set_params(moby, 0.00666666683f, 0.125f, 0.0139626348f, 1.67551625f);
             galactic_ranger_torso_follow((Moby *)moby, 7, 0, v->blend_ticks, 1.0f);
         }
-        f10 = v->unk_240 / v->unk_1B8;
+        f10 = v->walker_speed / v->max_speed;
         if (f10 < 0.7f) {
             f10 = 0.7f;
         }
@@ -326,20 +326,20 @@ void galactic_ranger_update_us(struct Moby *moby) {
             controller_set_action_done((u8 *)moby->parent, 0);
             walker_set_params(moby, 0.00666666683f, 0.125f, 0.00349065871f, 0.418879062f);
             galactic_ranger_torso_follow((Moby *)moby, 9, 0, v->blend_ticks, 1.0f);
-            vec_scale_us(&v->unk_230.x, moby->matrix, (level_current_us == 1 && (s16)moby->parent->uid == 0x1A) ? 0.200000018f : 0.13333334f);
-            v->unk_230.z = (level_current_us == 1 && (s16)moby->parent->uid == 0x1A) ? 0.550000012f : 0.5f;
-            v->unk_268 = -1;
-            qzero(&v->unk_1E0);
+            vec_scale_us(&v->walker_velocity.x, moby->matrix, (level_current_us == 1 && (s16)moby->parent->uid == 0x1A) ? 0.200000018f : 0.13333334f);
+            v->walker_velocity.z = (level_current_us == 1 && (s16)moby->parent->uid == 0x1A) ? 0.550000012f : 0.5f;
+            v->ground_material = -1;
+            qzero(&v->ground_normal);
             v->unk_220 = 0;
-            v->unk_218 = 0;
-            v->unk_21C = 0;
+            v->ground_moby = 0;
+            v->walker_count = 0;
         }
-        f15 = v->unk_230.z - 0.00833333377f;
-        v->unk_230.z = f15;
-        v->unk_230.x *= 0.99f;
-        v->unk_230.y *= 0.99f;
+        f15 = v->walker_velocity.z - 0.00833333377f;
+        v->walker_velocity.z = f15;
+        v->walker_velocity.x *= 0.99f;
+        v->walker_velocity.y *= 0.99f;
         if (f15 < -0.666666687f) {
-            v->unk_230.z = -0.666666687f;
+            v->walker_velocity.z = -0.666666687f;
         }
         if (moby->position.z < ((GalacticRangerUpdateVars *)moby->parent->parent->pvar)->unk_88) {
             moby_set_state((CutsceneHiddenMoby *)moby, 0x1C, -1);
@@ -358,15 +358,15 @@ void galactic_ranger_update_us(struct Moby *moby) {
         if (moby_state_entered(moby) != 0) {
             controller_set_action_done((u8 *)moby->parent, 0);
             v->unk_484 += rand_range_us(-0.08726646f, 0.08726646f);
-            v->unk_230.x = fast_cos_us(v->unk_484) * 0.166666672f;
+            v->walker_velocity.x = fast_cos_us(v->unk_484) * 0.166666672f;
             f16 = fast_sin_us(v->unk_484) * 0.166666672f;
             v->unk_220 = 0;
-            v->unk_218 = 0;
-            qzero(&v->unk_1E0);
-            v->unk_21C = 0;
-            v->unk_230.y = f16;
-            v->unk_230.z = 0.13333334f;
-            v->unk_268 = -1;
+            v->ground_moby = 0;
+            qzero(&v->ground_normal);
+            v->walker_count = 0;
+            v->walker_velocity.y = f16;
+            v->walker_velocity.z = 0.13333334f;
+            v->ground_material = -1;
             galactic_ranger_torso_follow((Moby *)moby, 0xE, 2, v->blend_ticks, 1.0f);
         }
         galactic_ranger_hover_us(moby, v);
@@ -413,7 +413,7 @@ void galactic_ranger_update_us(struct Moby *moby) {
         if (moby_state_entered(moby) != 0) {
             controller_set_action_done((u8 *)moby->parent, 0);
             v->unk_554 = 0;
-            v->unk_1C8 &= ~1;
+            v->walker_flags &= ~1;
             galactic_ranger_torso_follow((Moby *)moby, 0x12, 0, v->blend_ticks, 1.0f);
         }
         if (v->unk_558 == 0) {
@@ -523,7 +523,7 @@ void galactic_ranger_update_us(struct Moby *moby) {
                 moby_anim_blend_us(&v->torso->bsphere, moby->cur_seq, moby->cur_key, v->blend_ticks);
             }
         }
-        hit = enemy_knockback_update(moby, v->unk_D0);
+        hit = enemy_knockback_update(moby, &v->reaction.pulse.timer);
         if ((hit & 1) || v->damage.health <= 0.0f) {
             moby_set_state((CutsceneHiddenMoby *)moby, 0x1C, -1);
         } else if (hit & 2) {

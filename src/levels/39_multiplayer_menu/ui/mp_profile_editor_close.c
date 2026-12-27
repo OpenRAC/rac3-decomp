@@ -312,7 +312,7 @@ extern void mp_controls_bind(s32, void *);
 s32 level_sound_play_now(s32, s32, s32);
 __asm__(".extern D_L39_00247914, 16");
 
-/* Open Controls and struct CameraTransform or the password field for the selected option. Return 0. */
+/* Open Controls and Camera or the password field for the selected option. Return 0. */
 s32 mp_profile_editor_activate(ProfileEditorScreen14 *screen) {
     switch (screen->focus) {
     case 1:

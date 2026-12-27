@@ -71,8 +71,8 @@ s32 debris_ball_step_us(struct Moby *self) {
                 quat_nlerp_shortest_us(v->unk_10, v->unk_10, &d, 0.1f);
             }
             if (fabs_asm(dist) >= 0.0333333351f) {
-                if (v->unk_5E != 255) {
-                    h = moby_play_sound_us(v->unk_5E, 0, self);
+                if (v->sound != 255) {
+                    h = moby_play_sound_us(v->sound, 0, self);
                 } else {
                     h = level_sound_play_us(8, 0, (s32)self);
                 }

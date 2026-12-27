@@ -69,7 +69,7 @@ void vehicle_update_remote_us(struct VehicleUpdateRemoteRecord *self) {
             vehicle_type_callbacks_us[self->unk_2FC].unk_00(a);
         }
         a->position = *(vu0_v4 *)&self->position_290;
-        a->rotation = *(vu0_v4 *)&self->unk_2A0;
+        a->rotation = *(vu0_v4 *)&self->position;
         *(vu0_v4 *)&self->target = a->position;
         *(vu0_v4 *)&self->unk_200 = a->rotation;
     }

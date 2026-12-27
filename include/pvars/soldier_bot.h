@@ -22,7 +22,7 @@ typedef struct {
 /* The Soldier Bot's variables. The bot is two mobys: the legs, which own this record, and the
    torso. The bots of the last boss level (soldier_bot_l20) use the same record. */
 struct SoldierBotVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
     /* 0x070 */ struct WalkerRecord walker; /* walker.timer over 50: it takes the place where it stands as its goal */
     /* 0x160 */ struct HitReaction reaction;
@@ -32,9 +32,7 @@ struct SoldierBotVars {
     /* 0x236 */ u8 unk_236[0xA];
     /* 0x240 */ struct Moby *unk_240;
     /* 0x244 */ u8 unk_244[0xC];
-    /* 0x250 */ u8 nav_goal[0x50];        /* for nav_goal_set_moby and nav_goal_update */
-    /* 0x2A0 */ struct Moby *nav_target;  /* the moby that nav_goal follows */
-    /* 0x2A4 */ u8 unk_2A4[0x2C];
+    /* 0x250 */ struct NavGoal nav_goal;
     /* 0x2D0 */ u8 layer[0x80];
     /* 0x350 */ vu0_v4 goal;              /* where the movement mode sends it */
     /* 0x360 */ vu0_v4 start_point;       /* it walks here first */

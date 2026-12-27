@@ -24,17 +24,17 @@ typedef struct ResultsWidget {
 
 typedef struct ResultsPromptData {
     u8 pad0[0x114];
-    ResultsWidget *unk_114;
+    ResultsWidget *prompt;
     u8 pad1[0x470 - 0x118];
-    s32 unk_470;
-    u8 unk_474;
+    s32 inviter;
+    u8 can_offer_rematch;
     u8 pad2[3];
-    s32 unk_478;
+    s32 rematch_world;
     u8 pad3[4];
-    s32 unk_480;
+    s32 join_option;
     u8 pad4[8];
-    s32 unk_48C;
-    u8 unk_490;
+    s32 rematch_delay;
+    u8 leaving;
 } ResultsPromptData;
 
 extern struct MpLobbyContext *mp_lobby_context_us;
@@ -81,10 +81,10 @@ s32 mp_results_input_us(ResultsPromptData *menu, s32 event) {
     s32 e2;
 
     mp_results_rematch_prompt_us(menu, 0);
-    menu->unk_114->unk_60->unk_44(menu->unk_114, 1, mp_results_prompt_text_offset_us[0], 0.0f);
+    menu->prompt->unk_60->unk_44(menu->prompt, 1, mp_results_prompt_text_offset_us[0], 0.0f);
     if (mp_menu_input(menu, event) != 1) {
-        if (menu->unk_48C) {
-            if (--menu->unk_48C == 0) {
+        if (menu->rematch_delay) {
+            if (--menu->rematch_delay == 0) {
                 mp_match_option_bytes_us = mp_match_settings_ptr_us->options;
                 net_reset_room_data_us();
                 mp_game_leave_us((s32)mp_lobby_context_us->games);
@@ -101,7 +101,7 @@ s32 mp_results_input_us(ResultsPromptData *menu, s32 event) {
                 g = mp_lobby_context_us;
                 if (event == 7) {
                     if (k->game_type == 0) {
-                        if (menu->unk_474 && menu->unk_470 == -1) {
+                        if (menu->can_offer_rematch && menu->inviter == -1) {
                             level_sound_play_now(4, 0, 0);
                             mp_create_prepare_us(h->screens[12], 4, -1, -1, -1);
                             mp_sprintf_us(buf, D_L39_00248A18_006A4CE8, 0x52, *(s32 *)mp_lobby_context_us->account);
@@ -111,8 +111,8 @@ s32 mp_results_input_us(ResultsPromptData *menu, s32 event) {
                                     mp_player_lookup_send_private_us((s32)mp_lobby_context_us->accounts, v, buf, 1);
                                 }
                             }
-                            menu->unk_48C = 0x1E;
-                        } else if (menu->unk_478 >= 0) {
+                            menu->rematch_delay = 0x1E;
+                        } else if (menu->rematch_world >= 0) {
                             level_sound_play_now(4, 0, 0);
                             net_reset_room_data_us();
                             mp_game_leave_us((s32)g->games);
@@ -120,7 +120,7 @@ s32 mp_results_input_us(ResultsPromptData *menu, s32 event) {
                             q = &mp_network_state_us;
                             mp_channel_join_us((s32)mp_lobby_context_us->channels, q->channel_id, 0);
                             mp_city_set_channel_us(e2, q->channel_id);
-                            if (mp_game_join_us((s32)g->games, menu->unk_478, q->password, q->local_count, q->team, menu->unk_480)) {
+                            if (mp_game_join_us((s32)g->games, menu->rematch_world, q->password, q->local_count, q->team, menu->join_option)) {
                                 D_L39_00247A74_006A4CE8->goto_id = 0x21;
                             }
                         }
@@ -134,10 +134,10 @@ s32 mp_results_input_us(ResultsPromptData *menu, s32 event) {
                     return 1;
                 }
             }
-            if (menu->unk_490) {
+            if (menu->leaving) {
                 t = text_get_us(0x173A);
                 mp_menu_message_box(D_L39_00247A74_006A4CE8, mp_results_empty_text_us, (void *)t, 4, 0, 0.6f);
-                menu->unk_490 = 0;
+                menu->leaving = 0;
             } else {
                 if (event != 5) {
                     return 0;

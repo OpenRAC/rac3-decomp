@@ -409,7 +409,7 @@ static __inline__ void Send_0064EA40(struct MpHero *g, s32 c) {
     pk.player_index = (u8)g->player_index;
     pk.state = c;
     pk.unk_02 = g->unk_44ED;
-    pk.unk_03 = g->unk_44EE;
+    pk.unk_03 = g->base_flag;
     Copy3_0064EA40(&pk.unk_04, &g->position.x);
     Copy3_0064EA40(&pk.unk_10, &g->rotation.x);
     if (mp_network_state_us.offline == 0) {
@@ -424,7 +424,7 @@ static __inline__ void SendCur_0064EA40(struct MpHero *g) {
     pk.player_index = (u8)g->player_index;
     pk.state = Dec_0064EA40(&g->state);
     pk.unk_02 = g->unk_44ED;
-    pk.unk_03 = g->unk_44EE;
+    pk.unk_03 = g->base_flag;
     Copy3_0064EA40(&pk.unk_04, &g->position.x);
     Copy3_0064EA40(&pk.unk_10, &g->rotation.x);
     if (mp_network_state_us.offline == 0) {

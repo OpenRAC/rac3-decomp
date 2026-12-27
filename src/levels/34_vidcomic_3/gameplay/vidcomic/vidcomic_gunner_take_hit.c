@@ -76,8 +76,8 @@ void vidcomic_gunner_take_hit(struct Moby *moby) {
         class_sounds_stop(0, moby);
         class_sounds_stop(4, moby);
         class_sounds_stop(5, moby);
-        health = pvars->health - hit->damage;
-        pvars->health = health;
+        health = pvars->damage.health - hit->damage;
+        pvars->damage.health = health;
         if (health <= 0.0f) {
             moby_play_sound(3, 0, moby);
             position = &tmp_vec;

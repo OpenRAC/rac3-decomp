@@ -173,7 +173,7 @@ void vidcomic_start_swing(void) {
     s32 blend_ticks = 2;
     s32 state_type;
 
-    if (body->unk_43 == 0x3A) {
+    if (body->cur_seq == 0x3A) {
         start_key = 0xB;
         blend_ticks = 4;
     }

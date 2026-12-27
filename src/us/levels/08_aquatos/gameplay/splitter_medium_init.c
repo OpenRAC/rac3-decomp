@@ -35,24 +35,24 @@ s32 splitter_medium_init_us(struct Moby *self) {
     pos = &self->position;
     *(vu0_q *)&t->unk_1A0 = *(vu0_q *)pos;
     if ((s16)self->uid == 0) {
-        t->unk_1C0 = -1;
-        t->unk_1C8 = -1;
+        t->moby_index = -1;
+        t->moby_index2 = -1;
     }
     *(s32 *)&self->rotation.x = 0;
     *(s32 *)&self->rotation.y = 0;
     mat3_from_euler_vu0_us(self->matrix, &self->rotation);
     f = rand_angle_us();
-    t->unk_70 = 0.5f;
+    t->walker.radius = 0.5f;
     t->random_angle = f;
-    t->unk_74 = 0.25f;
-    t->unk_78 = 1.25f;
-    t->unk_7C = 1.5f;
-    t->unk_80 = 1.57079637f;
-    t->unk_A0 = 0.34906584f;
-    t->unk_9C = 0.00272222236f;
+    t->walker.clearance = 0.25f;
+    t->walker.step_up = 1.25f;
+    t->walker.step_down = 1.5f;
+    t->walker.max_slope = 1.57079637f;
+    t->walker.turn_limit = 0.34906584f;
+    t->walker.gravity = 0.00272222236f;
     walker_set_params(self, 0.00444444455f, 0.0666666701f, 0.00698131742f, 0.209439531f);
-    t->damage.unk_28 = 0x14;
-    t->damage.unk_2A = 0xE;
+    t->damage.look_distance = 0x14;
+    t->damage.look_height = 0xE;
     if (t->damage.max_health == 0) {
         t->damage.max_health = 1;
         t->damage.health = 1.0f;
@@ -60,18 +60,18 @@ s32 splitter_medium_init_us(struct Moby *self) {
     if (t->damage.damage == 0) {
         t->damage.damage = 5;
         t->damage.damage2 = 5;
-        t->damage.unk_16 = 5;
+        t->damage.damage3 = 5;
     }
     t->damage.aim_height = 0.5f;
-    t->damage.unk_0F = 0;
-    t->damage.unk_09 = 1;
-    t->damage.unk_34 = 1;
+    t->damage.suckable = 0;
+    t->damage.hit_sound = 1;
+    t->damage.riftable = 1;
     t->damage.life_state = 1;
     moby_set_state(self, 3, 0);
     if (self->cur_seq != 1) {
         moby_anim_blend_us(self, 1, 0, 0);
     }
-    if (t->unk_1C0 != -1 || t->unk_1C8 != -1) {
+    if (t->moby_index != -1 || t->moby_index2 != -1) {
         moby_set_state(self, 0xA, 4);
         self->mode_flags = (self->mode_flags | 0x41) & 0xEFFF;
         self->collision = 0;

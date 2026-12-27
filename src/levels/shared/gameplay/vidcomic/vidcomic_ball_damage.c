@@ -104,7 +104,7 @@ void cuboid_xz_bounds(struct CameraBoomCollideCam *cuboid, f32 *x_min, f32 *x_ma
             "vadd.xyz $vf1, $vf1, $vf2\n"
             "sqc2 $vf1, %0\n"
             : "+m"(hi), "+m"(lo), "=m"(pos)
-            : "m"(cuboid->unk_30));
+            : "m"(cuboid->pos));
         if (x_min != 0) {
             *x_min = lo.x;
         }

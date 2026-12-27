@@ -17,7 +17,7 @@ extern u8 ring_shot_emitter_us[8];
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0x68];
-    /* 0x68 */ u8 *unk_68;
+    /* 0x68 */ u8 *pvar;
 } RingShotSpawnData;
 
 
@@ -36,7 +36,7 @@ struct Moby *ring_shot_spawn_us(RingShotSpawnData *a0, s32 a1, f32 a2) {
         mv->unk_20 = a2 * 0.0166666675f;
         mv->unk_24 = 0;
         mv->joint = a1;
-        pv = a0->unk_68;
+        pv = a0->pvar;
         moby_point_position_us(*(void **)pv, a1, &mv->position);
         moby_point_position_us(*(void **)pv, a1 - 0x20, mv);
         mv->owner = *(s32 *)pv;

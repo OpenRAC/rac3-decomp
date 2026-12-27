@@ -203,7 +203,7 @@ s32 galactic_ranger_solo_knockback_setup(void *moby_arg, void *react_arg, void *
     f32 s28 = react->unk_28;
     f32 s1c = react->unk_1C;
     f32 s20 = react->unk_20;
-    f32 s2c = react->unk_2C;
+    f32 s2c = react->scale;
 
     switch (level) {
     case 1:
@@ -241,9 +241,9 @@ s32 galactic_ranger_solo_knockback_setup(void *moby_arg, void *react_arg, void *
             vec_sub_ab(push_dir, push_dir, &vertical);
             if (vec_length(push_dir) < minimum)
                 vec_set_length(push_dir, push_dir, minimum);
-            vec_scale((f32 *)(&react->unk_80), push_dir, s1c);
+            vec_scale((f32 *)(&react->bsphere_class), push_dir, s1c);
             vec_set_length(&vertical, &up, -s20 * scale);
-            vec_add_ab(&react->unk_80, &react->unk_80, &vertical);
+            vec_add_ab(&react->bsphere_class, &react->bsphere_class, &vertical);
         } else {
             scale = 1.0f;
             steer_reaction_direction(moby, push_dir, push_dir, 5.0f, 0.7853982f, 4.0f);
@@ -251,22 +251,22 @@ s32 galactic_ranger_solo_knockback_setup(void *moby_arg, void *react_arg, void *
                 set_vector_length_xy(push_dir, push_dir, scale);
             if (push_dir[2] < scale)
                 push_dir[2] = scale;
-            react->unk_80.x = push_dir[0] * s1c;
-            react->unk_80.y = push_dir[1] * s1c;
-            react->unk_80.z = push_dir[2] * s20;
+            react->bsphere_class.x = push_dir[0] * s1c;
+            react->bsphere_class.y = push_dir[1] * s1c;
+            react->bsphere_class.z = push_dir[2] * s20;
             react->angle = angle_add(fast_atan2(push_dir[0], push_dir[1]), 3.14159f);
         }
         if (react->unk_76 != 0 && level < 4) {
-            react->unk_4C = 0.0f;
+            react->anim_step = 0.0f;
             react->unk_50 = 0.0f;
             react->minus_one = -1.0f;
             react->minus_one2 = -1.0f;
         } else {
             react->minus_one = minus_one;
             react->minus_one2 = minus_one;
-            react->unk_4C = s24;
+            react->anim_step = s24;
             react->unk_50 = s28;
-            react->unk_2C = s2c;
+            react->scale = s2c;
         }
         return 1;
     }
@@ -301,54 +301,54 @@ void galactic_ranger_solo_hover(struct Moby *moby, struct GalacticRangerSoloVars
     goal.y = fast_sin(pvars->angle) * pvars->unk_31C;
     goal.z = 0.0f;
     vec_add_ab(&goal, &goal, &pvars->position);
-    old_climb = pvars->unk_110.z;
+    old_climb = pvars->walker.velocity.z;
     vec_sub_ab(&to_goal, &goal, &moby->position);
-    pvars->unk_110.z = 0.0f;
+    pvars->walker.velocity.z = 0.0f;
     to_goal.z = 0.0f;
     vec_set_length(&goal_dir, &to_goal, 1.0f);
     vec3_cross(&side, &goal_dir, &moby->matrix[2]);
     vec_set_length(&side, &side, 1.0f);
-    limit = vec3_dot(&side, &pvars->unk_110);
+    limit = vec3_dot(&side, &pvars->walker.velocity);
     if (0.0016000001f < limit) {
         limit = 0.0016000001f;
     } else if (limit < -0.0016000001f) {
         limit = -0.0016000001f;
     }
     vec_set_length(&side, &side, limit);
-    vec_sub_ba(&pvars->unk_110, &pvars->unk_110, &side);
+    vec_sub_ba(&pvars->walker.velocity, &pvars->walker.velocity, &side);
     goal_distance = vec_length_xy(&to_goal);
-    limit = vec_length_xy(&pvars->unk_110);
+    limit = vec_length_xy(&pvars->walker.velocity);
     approach_eased_speed(&limit, goal_distance, 0.0032000002f, 0.0016000001f, 0.14000001f);
     vec_set_length(&goal_dir, &to_goal, 0.0032000002f);
-    vec_add_ab(&pvars->unk_110, &pvars->unk_110, &goal_dir);
-    if (limit < vec_length_xy(&pvars->unk_110)) {
-        vec_set_length(&pvars->unk_110, &pvars->unk_110, limit);
+    vec_add_ab(&pvars->walker.velocity, &pvars->walker.velocity, &goal_dir);
+    if (limit < vec_length_xy(&pvars->walker.velocity)) {
+        vec_set_length(&pvars->walker.velocity, &pvars->walker.velocity, limit);
     }
     if (moby->state == 0x12) {
-        pvars->unk_110.z = old_climb + 0.040000003f;
-        if (-0.10000001f < pvars->unk_110.z)
-            pvars->unk_110.z = -0.10000001f;
+        pvars->walker.velocity.z = old_climb + 0.040000003f;
+        if (-0.10000001f < pvars->walker.velocity.z)
+            pvars->walker.velocity.z = -0.10000001f;
     } else {
-        pvars->unk_110.z = old_climb;
+        pvars->walker.velocity.z = old_climb;
         hero_data = &hero;
         if (hero_data->state == 0xB0 && fabs_asm(hero_data->pos.z - moby->position.z) < 2.25f) {
             if (moby->position.z < hero_data->pos.z) {
-                pvars->unk_110.z = old_climb - 0.020000001f;
-                if (pvars->unk_110.z < -0.26000002f)
-                    pvars->unk_110.z = -0.26000002f;
+                pvars->walker.velocity.z = old_climb - 0.020000001f;
+                if (pvars->walker.velocity.z < -0.26000002f)
+                    pvars->walker.velocity.z = -0.26000002f;
             } else {
-                pvars->unk_110.z = old_climb + 0.020000001f;
-                if (-0.18f < pvars->unk_110.z)
-                    pvars->unk_110.z = -0.18f;
+                pvars->walker.velocity.z = old_climb + 0.020000001f;
+                if (-0.18f < pvars->walker.velocity.z)
+                    pvars->walker.velocity.z = -0.18f;
             }
         } else {
-            pvars->unk_110.z = pvars->unk_110.z - 0.020000001f;
-            if (pvars->unk_110.z < -0.22000001f)
-                pvars->unk_110.z = -0.22000001f;
+            pvars->walker.velocity.z = pvars->walker.velocity.z - 0.020000001f;
+            if (pvars->walker.velocity.z < -0.22000001f)
+                pvars->walker.velocity.z = -0.22000001f;
         }
     }
-    vec_add_ba(&moby->position, &moby->position, &pvars->unk_110);
-    pvars->ground_z = raycast_down_height_front(&moby->position, 0, 0, 0.5f);
+    vec_add_ba(&moby->position, &moby->position, &pvars->walker.velocity);
+    pvars->walker.ground_z = raycast_down_height_front(&moby->position, 0, 0, 0.5f);
 }
 /* localdecomp:end func_L04_003CEF60 */
 

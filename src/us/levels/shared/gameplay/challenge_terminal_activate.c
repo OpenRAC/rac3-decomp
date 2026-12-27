@@ -43,8 +43,8 @@ void challenge_terminal_activate_us(struct Moby *moby) {
         moby_set_state((s32)a0, 2, -1);
         return;
     }
-    if (v->unk_3C != -1) {
-        q = (struct Moby *)(moby_array_base_veldin_us + (v->unk_3C << 8));
+    if (v->moby_index != -1) {
+        q = (struct Moby *)(moby_array_base_veldin_us + (v->moby_index << 8));
         q->update_dist = 0xFF;
         q->mode_flags &= ~2;
         moby_set_triggered(q, 1);

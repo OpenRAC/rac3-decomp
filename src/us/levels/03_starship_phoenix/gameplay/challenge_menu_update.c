@@ -79,19 +79,19 @@ s32 challenge_menu_update_us(void) {
     } else if (buttons & 0x40) {
         D_L03_001DF594 = 2;
         level_sound_play_us(4, 0, 0);
-        vr_course_begin_us(self, st->unk_FF);
+        vr_course_begin_us(self, st->challenge);
         pad_reset_input_us(hero_pad_us);
         r = 1;
     }
-    w = st->unk_100 + 0.05f;
-    st->unk_100 = w;
+    w = st->next_phase + 0.05f;
+    st->next_phase = w;
     if (2.0f < w) {
-        st->unk_100 = w - 2.0f;
+        st->next_phase = w - 2.0f;
     }
     id = 0x470024 + (D_001DD149_sda - D_001DD148_sda);
     gui_element_get_position(id, &buf[0], &buf[1]);
     gui_element_set_position(0x470023, buf[0], buf[1]);
-    t = st->unk_100;
+    t = st->next_phase;
     u = (t <= 1.0f) ? t : 2.0f - t;
     gui_element_set_colour(id, colour_lerp_us(0x66D6EEFA, 0x80FFFFFF, u));
     return r;

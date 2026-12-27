@@ -27,7 +27,7 @@ void camera_vertical_modes_us(CameraVerticalObject *cam) {
     CameraVerticalFollow *follow = cam->follow;
     CameraVerticalState *v = &follow->v;
     struct CameraTransform *entry = &camera_transform_us[cam->player];
-    CameraVerticalModesCameraVerticalHeroView *hero = (CameraVerticalModesCameraVerticalHeroView *)(entry->unk_150);
+    CameraVerticalModesCameraVerticalHeroView *hero = (CameraVerticalModesCameraVerticalHeroView *)(entry->hero_data);
 
     if (camera_vertical_skip_frame_us != 0) { /* skip one frame */
         camera_vertical_skip_frame_us = 0;

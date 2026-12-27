@@ -139,13 +139,13 @@ void vehicle_fire_shot(struct Moby *moby, f32 *aim_point, u32 a2) {
     fast_atan2(aim_dir.x, aim_dir.y);
     fast_atan2(vec_length_xy(&aim_dir), aim_dir.z);
     *(vu0_q *)&aim_dir = *(vu0_q *)forward_row;
-    vec_scale(&velocity_lead, &pvars->unk_290, 3.0f);
+    vec_scale(&velocity_lead, &pvars->drift_offset, 3.0f);
     vec_add_ab(&aim_dir, &aim_dir, &velocity_lead);
     yaw = fast_atan2(aim_dir.x, aim_dir.y);
     pitch = -fast_atan2(vec_length_xy(&aim_dir), aim_dir.z);
     moby_point_position(moby, pvars->joint, &muzzle_pos);
     matrix_transpose_rotation(&v60, forward_row);
-    vec4_transform(&scratch, &pvars->unk_290, &v60);
+    vec4_transform(&scratch, &pvars->drift_offset, &v60);
     if (level_current == 0x12 || level_current == 0x1A) {
         shot_power = 50.0f;
     } else if (level_current == 0x14) {
@@ -184,7 +184,7 @@ static __inline__ u8 *Ent_00353658(s32 off) {
     return game_camera_block_l18 + off;
 }
 
-/* struct WeaponRow control while the vehicle is ridden: places the reticle 250 units along the camera's
+/* Weapon control while the vehicle is ridden: places the reticle 250 units along the camera's
    forward row, and fires when a fire button is held, the cooldown is over and the charge count
    is positive. The count at pvar +0x3D4 climbs by one every 21 frames up to 8. Collision is
    switched off while this runs. */

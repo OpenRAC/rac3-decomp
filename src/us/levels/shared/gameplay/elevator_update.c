@@ -14,7 +14,7 @@ typedef struct {
     s32 unk_6C;
     vu0_v4 home;
     u8 pad80[0x10];
-    s32 unk_90;
+    s32 at_far_end;
     s32 counter;
     s32 snd;
     f32 unk_9C;
@@ -22,8 +22,8 @@ typedef struct {
     f32 home_z;
     f32 home2_z;
     s32 unk_AC;
-    u8 unk_B0[4];
-    s32 unk_B4;
+    u8 vel[4];
+    s32 cuboid_index;
 } ElevatorVars;
 extern s32 level_current_us;
 extern u8 moby_kill_counts_us[];
@@ -69,9 +69,9 @@ void elevator_update_us(struct Moby *self) {
         if (v->unk_A0 == 0) {
             v->home_z = v->home.z;
             v->home2_z = v->unk_9C;
-            v->unk_90 = 0;
+            v->at_far_end = 0;
         } else {
-            v->unk_90 = 1;
+            v->at_far_end = 1;
             v->home_z = v->unk_9C;
             v->home2_z = v->home.z;
         }
@@ -89,7 +89,7 @@ void elevator_update_us(struct Moby *self) {
                 p = &moby_kill_counts_us[((s16)self->uid >> 1) + level_current_us * 1024];
                 if ((p->counter & 7) != 7) p->counter += 1;
             }
-            if (v->unk_90 == 0) {
+            if (v->at_far_end == 0) {
                 moby_set_state(self, 3, -1);
                 if (!sound_slot_active_for_moby(self, v->snd)) {
                     v->snd = moby_play_sound_us(0, 4, self);
@@ -101,13 +101,13 @@ void elevator_update_us(struct Moby *self) {
                 }
             }
         }
-        if (fabs_asm(self->position.z - heroZ_00334BD0()) > 3.0f && v->unk_90 == 0 && heroZ_00334BD0() < self->position.z && (v->unk_AC == 1 || (progress_flags_us[self->mission + level_current_us * 16] & 0x80)
+        if (fabs_asm(self->position.z - heroZ_00334BD0()) > 3.0f && v->at_far_end == 0 && heroZ_00334BD0() < self->position.z && (v->unk_AC == 1 || (progress_flags_us[self->mission + level_current_us * 16] & 0x80)
                 || D_L32_00236080_00334220.unk_464[(s16)self->uid] != 0 || (b = moby_kill_counts_us[((s16)self->uid >> 1) + level_current_us * 1024], (self->uid & 1) ? ((b >> 4) & 7) : (b & 7)))) {
             if (!sound_slot_active_for_moby(self, v->snd)) {
                 v->snd = moby_play_sound_us(0, 4, self);
             }
             moby_set_state(self, 3, -1);
-        } else if (fabs_asm(self->position.z - heroZ_00334BD0()) > 3.0f && v->unk_90 == 1 && self->position.z < heroZ_00334BD0() && (v->unk_AC == 1 || (progress_flags_us[self->mission + level_current_us * 16] & 0x80)
+        } else if (fabs_asm(self->position.z - heroZ_00334BD0()) > 3.0f && v->at_far_end == 1 && self->position.z < heroZ_00334BD0() && (v->unk_AC == 1 || (progress_flags_us[self->mission + level_current_us * 16] & 0x80)
                 || D_L32_00236080_00334220.unk_464[(s16)self->uid] != 0 || (b = moby_kill_counts_us[((s16)self->uid >> 1) + level_current_us * 1024], (self->uid & 1) ? ((b >> 4) & 7) : (b & 7)))) {
             if (!sound_slot_active_for_moby(self, v->snd)) {
                 v->snd = moby_play_sound_us(0, 4, self);
@@ -120,10 +120,10 @@ void elevator_update_us(struct Moby *self) {
         t = pos;
         t.z = v->home_z;
         if (vec_distance_us(pp, &t) > 0.04f) {
-            approach_eased_us(&self->position.z, v->unk_B0, t.z, 0.0019444444915279746f, 0.0016666667070239782f, 0.10000000894069672f);
+            approach_eased_us(&self->position.z, v->vel, t.z, 0.0019444444915279746f, 0.0016666667070239782f, 0.10000000894069672f);
             v->counter++;
         } else if (!hero_is_on_moby(self)) {
-            v->unk_90 = 0;
+            v->at_far_end = 0;
             s = v->snd;
             if (s != -1) {
                 p = sound_slots_base_us + (s << 7);
@@ -148,17 +148,17 @@ void elevator_update_us(struct Moby *self) {
             struct Hero *hero = &hero_us;
             f32 hz = hero->pos.z;
             if (self->position.z - hz < 2.8f && hz < self->position.z) {
-                if (point_in_cuboid_us(&hero->pos, v->unk_B4, 0) == 0) {
-                    approach_eased_us(&self->position.z, v->unk_B0, v->home2_z, 0.0019444444915279746f, 0.0016666667070239782f, 0.10000000894069672f);
+                if (point_in_cuboid_us(&hero->pos, v->cuboid_index, 0) == 0) {
+                    approach_eased_us(&self->position.z, v->vel, v->home2_z, 0.0019444444915279746f, 0.0016666667070239782f, 0.10000000894069672f);
                     v->counter++;
                 }
             } else {
-                approach_eased_us(&self->position.z, v->unk_B0, v->home2_z, 0.0019444444915279746f, 0.0016666667070239782f, 0.10000000894069672f);
+                approach_eased_us(&self->position.z, v->vel, v->home2_z, 0.0019444444915279746f, 0.0016666667070239782f, 0.10000000894069672f);
                 v->counter++;
             }
         } else if (!hero_is_on_moby(self) && self->position.z <= v->home2_z) {
             s = v->snd;
-            v->unk_90 = 1;
+            v->at_far_end = 1;
             if (s != -1) {
                 p = sound_slots_base_us + (s << 7);
                 if ((void *)p->unk_DC == self && p->unk_D0 != 0) sound_stop_us(s);

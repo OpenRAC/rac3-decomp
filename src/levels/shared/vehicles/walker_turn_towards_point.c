@@ -23,7 +23,7 @@ extern s32 has_varying_gravity;
 extern f32 fast_atan2(f32, f32);
 extern s32 walker_turn_towards(struct Moby *, f32);
 extern struct WalkerRecord *moby_get_walker(struct Moby *);
-extern f32 walker_gravity_turn(struct Moby *, struct WalkerRecord2 *, f32 *, s32);
+extern f32 walker_gravity_turn(struct Moby *, struct WalkerRecord *, f32 *, s32);
 /*
  * Turns a walking moby towards a direction, by yaw, or in levels with varying gravity about its
  * own up axis. In the latter case returns 1 once the leftover turn is within the walker's

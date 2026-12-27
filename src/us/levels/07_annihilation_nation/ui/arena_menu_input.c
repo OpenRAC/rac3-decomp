@@ -63,7 +63,7 @@ s32 arena_menu_input_us(void) {
         }
         pad_reset_input_us(hero_pad_us);
     } else if (buttons & 0x4000) {
-        if (arena_menu_cursor_us < st->unk_39 + st->unk_3A - 1) {
+        if (arena_menu_cursor_us < st->done_count_out + st->open_count_out - 1) {
             level_sound_play_us(3, 0, 0);
             arena_menu_cursor_us = arena_menu_cursor_us + 1;
             if (arena_menu_cursor_us - arena_menu_window_top_us >= 5) {
@@ -77,7 +77,7 @@ s32 arena_menu_input_us(void) {
         arena_menu_close((s32)self);
         pad_reset_input_us(hero_pad_us);
     } else if (buttons & 0x40) {
-        struct ArenaChallengeMenuTable *e = &arena_challenge_menu_table[st->unk_38];
+        struct ArenaChallengeMenuTable *e = &arena_challenge_menu_table[st->challenge];
         if (e->kind == 0) {
             s32 idx = arena_challenge_weapon(e->challenge);
             if (idx != -1 && item_owned_us[idx] == 0) {
@@ -90,15 +90,15 @@ s32 arena_menu_input_us(void) {
         pad_reset_input_us(hero_pad_us);
         r = 3;
     }
-    w = st->unk_28 + 0.05f;
-    st->unk_28 = w;
+    w = st->next_phase + 0.05f;
+    st->next_phase = w;
     if (2.0f < w) {
-        st->unk_28 = w - 2.0f;
+        st->next_phase = w - 2.0f;
     }
     id = 0x470024 + (arena_menu_cursor_us - arena_menu_window_top_us);
     gui_element_get_position(id, &buf[0], &buf[1]);
     gui_element_set_position(0x470023, buf[0], buf[1]);
-    t = st->unk_28;
+    t = st->next_phase;
     u = (t <= 1.0f) ? t : 2.0f - t;
     gui_element_set_colour(id, colour_lerp_us(0x66D6EEFA, 0x80FFFFFF, u));
     return r;

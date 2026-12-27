@@ -56,7 +56,7 @@ s32 floor_button_pressed(struct Moby *obj) {
     hit = &coll_hit_result;
     if (((struct FloorButtonPressedRecord *)hit->moby)->unk_34 & 0x20) {
         walker = moby_get_walker(hit->moby);
-        if (walker != 0 && (walker->ground_moby == obj || walker->unk_84 == obj)) {
+        if (walker != 0 && (walker->ground_moby == obj || walker->contact_moby == obj)) {
             moby_class = ((struct FloorButtonPressedRecord *)hit->moby)->moby_class;
             if (moby_class == 0x1A4E || moby_class == 0x1AA0 || moby_class == 0x1BD3 || moby_class == 0x16BE || moby_class == 0x1BA0)
                 return 1;

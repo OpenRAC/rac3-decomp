@@ -40,20 +40,20 @@ void cuboid_field_init_us(struct Moby *moby) {
     u8 *dir;
     CuboidFieldCuboid *tbl;
 
-    vars->unk_14 = -1;
-    vars->unk_04 = one;
-    vars->unk_08 = 0;
+    vars->sound_slot = -1;
+    vars->alpha = one;
+    vars->charge_frames = 0;
     vars->unk_10 = 0;
-    if (vars->unk_18 < 10) {
-        vars->unk_18 = (s32)((f32)vars->unk_18 * 60.0f);
+    if (vars->charge_time < 10) {
+        vars->charge_time = (s32)((f32)vars->charge_time * 60.0f);
     }
     dir = obj->matrix;
     tbl = D_L11_001DEF00_003B30A8;
     obj->mode_flags = obj->mode_flags | 0x145;
-    *(vu0_q *)&obj->position = tbl[vars->unk_00].pos;
-    copy_memory_aligned_us(dir, &D_L11_001DEF00_003B30A8[vars->unk_00], 0x30);
-    a = vec_length_us(D_L11_001DEF00_003B30A8[vars->unk_00].unk_10);
-    b = vec_length_us(D_L11_001DEF00_003B30A8[vars->unk_00].unk_20);
+    *(vu0_q *)&obj->position = tbl[vars->cuboid_index].pos;
+    copy_memory_aligned_us(dir, &D_L11_001DEF00_003B30A8[vars->cuboid_index], 0x30);
+    a = vec_length_us(D_L11_001DEF00_003B30A8[vars->cuboid_index].unk_10);
+    b = vec_length_us(D_L11_001DEF00_003B30A8[vars->cuboid_index].unk_20);
     m = b < a ? a : b;
     inv = one / m;
     obj->scale = obj->pclass->scale * m;
@@ -66,11 +66,11 @@ void cuboid_field_init_us(struct Moby *moby) {
         return;
     }
     camera_pointer_list_add(obj);
-    if (vars->unk_0C != 0) {
-        vars->unk_04 = 0.0f;
+    if (vars->triggered != 0) {
+        vars->alpha = 0.0f;
         moby_set_state(obj, 1, 1);
     } else {
-        vars->unk_04 = one;
+        vars->alpha = one;
         moby_set_state(obj, 2, 1);
     }
 }

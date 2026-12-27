@@ -43,7 +43,7 @@ struct Moby *vidcomic_exit_child_spawn(struct Moby *parent) {
     pvars->unk_08 = -1;
     pvars->unk_0C = 1;
     pvars->duration = duration;
-    pvars->unk_14 = duration - 1;
+    pvars->timer = duration - 1;
     moby_set_state(child, 4, -1);
     return child;
 }
@@ -71,10 +71,10 @@ extern s32 timer_tick(u8 *);
 void vidcomic_exit_wait_after_fade(struct Moby *moby) {
     struct VidcomicExitWaitVars *pvars = moby->pvar;
     if (((s32 (*)(u8 *))moby_state_entered)(moby)) {
-        pvars->unk_14 = vidcomic_exit_wait_frames;
+        pvars->timer = vidcomic_exit_wait_frames;
         light_release(&pvars->light_handle);
     }
-    if (timer_tick(&pvars->unk_14)) {
+    if (timer_tick(&pvars->timer)) {
         moby_set_state(moby, 1, -1);
     }
 }

@@ -636,7 +636,7 @@ s32 hero_detect_ledge(vu0_v4 *pos, void *rotation, HeroLedge *out) {
                     grabbable = 0;
                     damage_record = moby_damage_record((void *)coll_result_004E8318.moby);
                     collision = moby_moving_collision((void *)coll_result_004E8318.moby);
-                    if (damage_record != 0 && (damage_record->unk_1E & 1)) {
+                    if (damage_record != 0 && (damage_record->target_flags & 1)) {
                         grabbable = 1;
                     } else if (collision != 0) {
                         grabbable = collision->unk_3C & 1;

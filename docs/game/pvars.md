@@ -15,17 +15,20 @@ A field whose meaning is not known is `unk_XX`, with its offset. A field is only
 
 ## Blocks that many classes share
 
-When `mode_flags` has 0x20, the pvars start with pointers to blocks that lie further on in the same pvars. Shared code can
-so find the health of any enemy without knowing its class. The structs are in
-[`enemy.h`](../../include/structs/enemy.h).
+When `mode_flags` has 0x20, the pvars start with a `struct EnemyBlocks`: pointers to blocks that lie further on in the
+same pvars. Shared code can so find the health of any enemy without knowing its class. The structs are in
+[`enemy.h`](../../include/structs/enemy.h). A block that a class does not have is 0.
 
 | Pointer at | Block | What it is for |
 |---|---|---|
 | +0x00 | `DamageRecord` | health, and how much each kind of hit does |
+| +0x08 | moving collision | how it moves what stands on it |
 | +0x0C | `TargetInfo` | what the moby aims at, and where that was seen |
 | +0x10 | `HitReaction` | how it is pushed and what it plays when it is hit |
-| +0x1C | ground probe | the ground below it |
+| +0x1C | `WalkerRecord` | how it walks, and the ground below it |
 | +0x20 | bangles | the parts that it can lose |
+
+An enemy that looks for a way to a goal has a `NavGoal` too: its waypoint, its goal, and how long it has been stuck.
 
 Joint layers (`JointLayer`, `SpringJointLayer`) lie in the pvars of their owner too.
 

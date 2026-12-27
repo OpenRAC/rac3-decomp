@@ -33,8 +33,8 @@ typedef struct {
     u8 flags;                   /* 0x6D */
     u8 hop_len;                 /* 0x6E */
     u8 hop;                     /* 0x6F */
-    f32 unk_70;                    /* 0x70 */
-    f32 unk_74;                    /* 0x74 */
+    f32 curve_pitch;                    /* 0x70 */
+    f32 curve_yaw;                    /* 0x74 */
     f32 floor;                  /* 0x78 */
 } BoltCoinVars;
 typedef struct {
@@ -318,18 +318,18 @@ void bolt_coin_update_us(struct Moby *self) {
                 vec_sub_ab(&a, st->target + 0x10, &self->position);
             }
             if (lensq_cc2e8((u8 *)&a) > st->radius * st->radius) {
-                if (st->unk_74 != 0.0f || st->unk_70 != 0.0f) {
+                if (st->curve_yaw != 0.0f || st->curve_pitch != 0.0f) {
                     vec_rotate_by_matrix_us(&a, &a, &D_001A4BE0_002F78B0.unk_10[48]);
                     ang = fe_func_0038D160(a.x, a.y);
                     qzero(&q2);
                     {
-                        f32 y = st->unk_70;
+                        f32 y = st->curve_pitch;
                         q2.y = y;
                         if (ang < 1.57079637f && ang > -1.57079637f) {
                             q2.y = -y;
                         }
                     }
-                    q2.z = st->unk_74;
+                    q2.z = st->curve_yaw;
                     mat3_from_euler_vu0_us(&b, &q2);
                     vec_rotate_by_matrix_us(&a, &a, &b);
                     vec_rotate_by_matrix_us(&a, &a, &D_001A4BE0_002F78B0);

@@ -91,7 +91,7 @@ static __inline__ vu0_q vsubto_q_34E6F8(void *d, void *a, void *b) {
     return r;
 }
 
-/* struct CameraTransform of the hover vehicle. It follows the moby at pvars+0x1A0 while that is alive, looks
+/* Camera of the hover vehicle. It follows the moby at pvars+0x1A0 while that is alive, looks
    toward the aimed landing point while one is shown, and otherwise keeps a chase camera behind
    the vehicle; a nonzero force resets the scripted camera. */
 void vehicle_camera_update_us(struct Moby *obj, s32 force) {

@@ -10,7 +10,7 @@ typedef struct {
     /* 0x00 */ u8 pad0[0x20];
     /* 0x20 */ f32 unk_20;
     /* 0x24 */ u8 pad24[4];
-    /* 0x28 */ s32 unk_28;
+    /* 0x28 */ s32 timer;
     /* 0x2C */ s32 unk_2C;
 } BlastCameraShakeView;
 extern vu0_v4 D_L11_001E1700_0034E148;
@@ -79,7 +79,7 @@ struct Moby *blast_effect_spawn_us(vu0_v4 *pos, s32 a1, s32 a2, s32 a3, s32 a4, 
             v->unk_04 = 10;
             v->unk_10 = 0.1f;
             if (a1 != 0 && vec_distance_us(pos, &D_L11_001E1700_0034E148) < 48.0f) {
-                pl->unk_28 = 0x28;
+                pl->timer = 0x28;
                 pl->unk_20 = 0.075f;
                 pl->unk_2C = 0;
             }

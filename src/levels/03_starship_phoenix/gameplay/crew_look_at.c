@@ -47,12 +47,12 @@ void crew_look_at(struct Moby *moby_ptr) {
             if (vec_distance_xy(&moby->position, &hero.pos) < 8.0f &&
                 angle_between(moby->rotation.z, fast_atan2(hero.pickup_point.x - moby->position.x, hero.pickup_point.y - moby->position.y)) < 1.5707964f) {
                 if (0.01f < vec_length(&hero.vel)) {
-                    pvars->unk_114 = 100;
+                    pvars->timer = 100;
                 } else {
-                    timer_tick(&pvars->unk_114);
+                    timer_tick(&pvars->timer);
                 }
-            } else if (pvars->unk_114 != 0) {
-                pvars->unk_114 = 0;
+            } else if (pvars->timer != 0) {
+                pvars->timer = 0;
                 pvars->unk_100 = *(vu0_v4 *)&hero.pickup_point;
             }
             if (((s32 (*)(s32 *))timer_tick)(&pvars->unk_118)) {
@@ -62,7 +62,7 @@ void crew_look_at(struct Moby *moby_ptr) {
                 dir_from_angles(&pvars->unk_100, 6.0f, rand_yaw, rand_pitch);
                 vec_add_ab(&pvars->unk_100, &pvars->unk_100, &moby->position);
             }
-            if (pvars->unk_114 != 0) {
+            if (pvars->timer != 0) {
                 spring = 0.04f;
                 max_step = 0.3f;
                 target = *(vu0_v4 *)&hero.pickup_point;

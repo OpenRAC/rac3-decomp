@@ -38,8 +38,8 @@ typedef struct {
     u8 pad328[0x450 - 0x328];
     s32 order[8];
     u8 pad470[0x484 - 0x470];
-    s32 unk_484;
-    s32 unk_488;
+    s32 mode;
+    s32 display_state;
 } S_006A83B8;
 typedef struct {
     u8 pad0[0x120];
@@ -122,8 +122,8 @@ void mp_results_populate_us(struct MpResultsPage *a0)
     mp_menu_set_title(p, (s32)text_get_us(0x11F5));
     mp_menu_set_footer_right(p, (s32)text_get_us(0xCD5));
     mp_results_sort(p);
-    p->unk_488 = 0;
-    p->unk_484 = mp_results_block_us.unk_80C;
+    p->display_state = 0;
+    p->mode = mp_results_block_us.unk_80C;
     mode = mp_results_block_us.unk_808;
     sel = -1;
     for (k = 0; k < 8; k++) {
@@ -154,7 +154,7 @@ void mp_results_populate_us(struct MpResultsPage *a0)
     if (mp_results_block_us.unk_1A8 == -1) {
         mp_strcpy_us(buf, text_get_us(0xF3A));
     } else {
-        if (p->unk_484 == 2 && mp_results_block_us.unk_828 == 0) {
+        if (p->mode == 2 && mp_results_block_us.unk_828 == 0) {
             mp_strcpy_us(tmp, p->names[mp_results_block_us.unk_1A8]);
         } else if (mode == 2) {
             S_006A83B8_e *e = 0;
@@ -203,7 +203,7 @@ void mp_results_populate_us(struct MpResultsPage *a0)
     }
     p->w[4]->vt->unk_DC(p->w[4], lim + 7);
 
-    if (p->unk_484 == 0) {
+    if (p->mode == 0) {
         for (j = 0; j < 8; j++) {
             if (mp_results_block_us.team[j] == mp_results_block_us.unk_1A8) {
                 total += mp_results_block_us.unk_180[j];
@@ -226,14 +226,14 @@ void mp_results_populate_us(struct MpResultsPage *a0)
     p->w[0x16]->vt->unk_B8(p->w[0x16], text_get_us(0x1336));
     p->w[0x17]->vt->unk_B8(p->w[0x17], text_get_us(0x1337));
     p->w[0x19]->vt->unk_38(p->w[0x19], one, one);
-    if (p->unk_484 == 1) {
+    if (p->mode == 1) {
         p->w[0x18]->vt->unk_B8(p->w[0x18], text_get_us(0x11C3));
         s = text_get_us(0x1765);
         p->w[0x19]->vt->unk_B8(p->w[0x19], s);
-    } else if (p->unk_484 == 2) {
+    } else if (p->mode == 2) {
         p->w[0x18]->vt->unk_B8(p->w[0x18], (char *)mp_results_empty_text_us);
         p->w[0x19]->vt->unk_B8(p->w[0x19], (char *)mp_results_empty_text_us);
-    } else if (p->unk_484 == 0) {
+    } else if (p->mode == 0) {
         p->w[0x18]->vt->unk_B8(p->w[0x18], text_get_us(0xF37));
         p->w[0x19]->vt->unk_B8(p->w[0x19], text_get_us(0x133D));
         if (mp_menu_language_index_us[0] == 2) {
@@ -255,15 +255,15 @@ void mp_results_populate_us(struct MpResultsPage *a0)
         p->w[0x1B + i * 5]->vt->unk_B8(p->w[0x1B + i * 5], tmp);
         mp_sprintf_us(tmp, mp_keyboard_row2_spacing, mp_results_block_us.unk_140[idx].deaths);
         p->w[0x1C + i * 5]->vt->unk_B8(p->w[0x1C + i * 5], tmp);
-        if (p->unk_484 == 1) {
+        if (p->mode == 1) {
             mp_sprintf_us(tmp, mp_keyboard_row2_spacing, mp_results_block_us.unk_170[idx]);
             p->w[0x1D + i * 5]->vt->unk_B8(p->w[0x1D + i * 5], tmp);
             mp_sprintf_us(tmp, mp_keyboard_row2_spacing, mp_results_block_us.unk_178[idx]);
             p->w[0x1E + i * 5]->vt->unk_B8(p->w[0x1E + i * 5], tmp);
-        } else if (p->unk_484 == 2) {
+        } else if (p->mode == 2) {
             p->w[0x1D + i * 5]->vt->unk_B8(p->w[0x1D + i * 5], D_L39_00248A10_006A5AA0);
             p->w[0x1E + i * 5]->vt->unk_B8(p->w[0x1E + i * 5], D_L39_00248A10_006A5AA0);
-        } else if (p->unk_484 == 0) {
+        } else if (p->mode == 0) {
             mp_sprintf_us(tmp, mp_keyboard_row2_spacing, mp_results_block_us.unk_160[idx]);
             p->w[0x1D + i * 5]->vt->unk_B8(p->w[0x1D + i * 5], tmp);
             if (mp_results_block_us.team[idx] == mp_results_block_us.unk_1A8) {

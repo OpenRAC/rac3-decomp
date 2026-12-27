@@ -126,14 +126,14 @@ void crew_hide_absent_members(struct Moby *moby) {
     }
     word = D_00142C40[0];
     if (((word >> 1) & 1) == 1) {
-        member = (struct Moby *)(moby_array + pvars->unk_16C * 256);
+        member = (struct Moby *)(moby_array + pvars->moby_index2 * 256);
         crew_set_present(3, 0);
         member->collision = 0;
         member->mode_flags |= 3;
         member->in_view = 0;
     }
     if (item_owned_22[0] != 0) {
-        member = (struct Moby *)(moby_array + pvars->unk_168 * 256);
+        member = (struct Moby *)(moby_array + pvars->moby_index * 256);
         crew_set_present(2, 0);
         member->in_view = 0;
         member->mode_flags |= 1;
@@ -194,7 +194,7 @@ typedef struct {
 } S_003AFF68_c;
 typedef struct {
     /* 0x000 */ char pad[0x15C];
-    /* 0x15C */ int unk_15C;
+    /* 0x15C */ int moby_index;
 } S_003AFF68_d;
 __asm__(".extern D_L03_001DF99C, 16");
 
@@ -205,7 +205,7 @@ int crew_member_ready_to_speak(struct Moby *moby, int speaker) {
     S_003AFF68_c *seat;
     S_003AFF68_d *pvars = self->pvar;
     if (speaker != 0) return 1;
-    seat = (S_003AFF68_c *)(moby_array + pvars->unk_15C * 256);
+    seat = (S_003AFF68_c *)(moby_array + pvars->moby_index * 256);
     if (seat->unk_68->unk_04 == 0) return 0;
     return (unsigned)(self->state - 4) < 4;
 }

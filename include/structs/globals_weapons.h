@@ -30,7 +30,7 @@ struct CameraForward {
 struct CollLineResult {
     /* 0x00 */ u8 unk_00[0x18];
     /* 0x18 */ struct Moby *moby;
-    /* 0x1C */ s32 unk_1C;
+    /* 0x1C */ s32 surface;
     /* 0x20 */ vu0_v4 position;
 };
 

@@ -24,7 +24,7 @@ s32 green_gladiator_side_clear_us(struct Moby *moby, s32 side) {
     f32 a;
     f32 r;
 
-    d = vec_distance_xy_us(&moby->position, &p->unk_130);
+    d = vec_distance_xy_us(&moby->position, &p->target_info.position);
     a = num / d;
     if (a > 3.14159274f) {
         a = 3.14159274f;
@@ -34,7 +34,7 @@ s32 green_gladiator_side_clear_us(struct Moby *moby, s32 side) {
     } else {
         r = angle_add_us(p->angle, a);
     }
-    vec_offset_by_angle_xy(v, &p->unk_130.x, r, d);
+    vec_offset_by_angle_xy(v, &p->target_info.position.x, r, d);
     return arena_path_is_clear(p->controller, moby, v);
 }
 /* localdecomp:end func_L07_003A4950 */

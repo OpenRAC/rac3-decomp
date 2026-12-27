@@ -86,7 +86,7 @@ extern void moby_state_age_tick(void *);
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0xB8];
-    /* 0xB8 */ struct Moby *unk_B8;
+    /* 0xB8 */ struct Moby *parent;
 } SquadBotUpdateData;
 
 
@@ -177,7 +177,7 @@ void squad_bot_update_us(struct Moby *self) {
         if (moby_state_entered(self) != 0) {
             moby_anim_blend_if_changed((u8 *)self, 6, 0, 10);
         }
-        if (v->unk_234 == 1) {
+        if (v->target_valid == 1) {
             angle_spring(&self->rotation.z, fast_atan2_us(v->unk_220.x - self->position.x, v->unk_220.y - self->position.y), v->direction, 0.0069813174f, 0.00058177643f, 0.41887906f, 0);
             if (anim_frame_reached_us(self, squad_bot_fire_anim_frame_us) != 0) {
                 if (v->unk_264 != 0x539) {
@@ -226,7 +226,7 @@ void squad_bot_update_us(struct Moby *self) {
         if (v->unk_354 == 1) {
             s32 old = v->saved_flags;
             v->saved_flags = old | 0x10;
-            squad_bot_steer_to_us((u8 *)self, v->unk_2E0, v->rate);
+            squad_bot_steer_to_us((u8 *)self, v->destination, v->rate);
             v->saved_flags = old;
             ranger_bot_height_spring_us(self);
         }
@@ -234,7 +234,7 @@ void squad_bot_update_us(struct Moby *self) {
         break;
     case 13:
         if (moby_state_entered(self) != 0) {
-            if (v->unk_234 == 1) {
+            if (v->target_valid == 1) {
                 moby_anim_blend_us((u8 *)self, 7, 0, 0x14);
             } else {
                 moby_anim_blend_us((u8 *)self, 0, 0, 10);
@@ -260,7 +260,7 @@ void squad_bot_update_us(struct Moby *self) {
         if (v->unk_354 == 1) {
             s32 old = v->saved_flags;
             v->saved_flags = old | 0x10;
-            squad_bot_steer_to_us((u8 *)self, v->unk_2E0, v->rate);
+            squad_bot_steer_to_us((u8 *)self, v->destination, v->rate);
             v->saved_flags = old;
             ranger_bot_height_spring_us(self);
         }
@@ -273,7 +273,7 @@ void squad_bot_update_us(struct Moby *self) {
         if (v->unk_264 == 0x539) {
             if (v->unk_354 != 0) {
                 vu0_v4 *pos = &self->position;
-                u8 *dst = v->unk_2E0;
+                u8 *dst = v->destination;
                 if (vec_distance_xy_us(pos, dst) > squad_bot_follow_min_distance_us) {
                     s32 old = v->saved_flags;
                     v->saved_flags = old | 0x10;
@@ -288,7 +288,7 @@ void squad_bot_update_us(struct Moby *self) {
             a = self->position;
             pos = &self->position;
             if (v->unk_354 != 0) {
-                u8 *dst = v->unk_2E0;
+                u8 *dst = v->destination;
                 s32 old = v->saved_flags;
                 v->saved_flags = old | 0x10;
                 squad_bot_steer_to_us((u8 *)self, dst, v->rate);
@@ -310,14 +310,14 @@ void squad_bot_update_us(struct Moby *self) {
         }
         if (v->unk_264 == 0x539) {
             if (v->unk_354 != 0) {
-                u8 *dst = v->unk_2E0;
+                u8 *dst = v->destination;
                 if (vec_distance_xy_us(pp, dst) > squad_bot_follow_min_distance_us) {
                     squad_bot_steer_to_us((u8 *)self, dst, v->rate);
                     goto moved;
                 }
             }
         } else if (v->unk_354 != 0) {
-            squad_bot_steer_to_us((u8 *)self, v->unk_2E0, v->rate);
+            squad_bot_steer_to_us((u8 *)self, v->destination, v->rate);
             goto moved;
         }
         qzero(&v->unk_110);
@@ -355,7 +355,7 @@ moved:
         }
         if (v->unk_354 != 0) {
             vu0_v4 *pos = &self->position;
-            u8 *dst = v->unk_2E0;
+            u8 *dst = v->destination;
             if (vec_distance_xy_us(pos, dst) > squad_bot_follow_min_distance_us) {
                 s32 old = v->saved_flags;
                 v->saved_flags = old | 0x10;
@@ -419,7 +419,7 @@ moved:
                                        0, 1, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF,
                                        0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
             if (e != 0) {
-                e->unk_B8 = self;
+                e->parent = self;
             }
             moby_set_state(self, 0x25, -1);
             self->collision = 0;

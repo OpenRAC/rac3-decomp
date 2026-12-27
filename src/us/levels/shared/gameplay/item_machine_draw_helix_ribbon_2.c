@@ -17,14 +17,14 @@ extern struct Particle *particle_spawn_flame(void *, void *, s32, s32, s32, s32,
 /* localdecomp:start func_L02_0039EE78 */
 #include "vu0.h"
 typedef struct {
-    s32 unk_00;
-    s32 unk_04;
+    s32 item_index;
+    s32 alt_item_index;
     u8 pad8[0x14 - 0x8];
-    u8 unk_14;
-    u8 unk_15;
-    u8 unk_16;
+    u8 red;
+    u8 green;
+    u8 blue;
     u8 pad17;
-    u8 unk_18;
+    u8 use_alt;
 } ItemMachineBurstVars;
 
 extern u8 particle_type_textures_florana_us[];
@@ -61,7 +61,7 @@ void item_machine_spawn_ring_burst_us(struct Moby *o) {
     s32 d1;
     struct Particle *p;
 
-    e = m->unk_18 != 0 ? moby_003A0C18(m->unk_04) : moby_003A0C18(m->unk_00);
+    e = m->use_alt != 0 ? moby_003A0C18(m->alt_item_index) : moby_003A0C18(m->item_index);
     ang = 0.0f;
     tb = particle_type_textures_florana_us;
     for (i = 0; i < 40; i++) {
@@ -77,7 +77,7 @@ void item_machine_spawn_ring_burst_us(struct Moby *o) {
         c1 = rand_int_us(0xF, 0x19);
         a = rand_range_us(-0.1f, 0.1f) + 0.5f;
         b = rand_range_us(-4.0f, 4.0f) + 15.0f;
-        col = (m->unk_16 << 16) | (m->unk_15 << 8) | m->unk_14;
+        col = (m->blue << 16) | (m->green << 8) | m->red;
         d1 = rand_below_us(2);
         b = b * (0.4f / 1440.0f);
         p = particle_spawn_flame(&v10, &v0, c1, col, d1 != 0 ? -1 : 1, 0x40, 0x20, a * 210000.0f,

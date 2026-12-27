@@ -31,7 +31,7 @@ extern struct Hero hero;
    25 degrees apart, towards the aim point or along the barrel, pitched towards the hero. */
 void boss_fire_bolts(struct Moby *boss, s32 both_barrels, f32 *aim_point) {
     struct BossFireBoltsVars *pvars = boss->pvar;
-    u8 *weapon = moby_array + (pvars->unk_CD0 << 8);
+    u8 *weapon = moby_array + (pvars->moby_index << 8);
     f32 muzzle[4];
     f32 barrel_tip[4];
     f32 direction[4];
@@ -59,7 +59,7 @@ void boss_fire_bolts(struct Moby *boss, s32 both_barrels, f32 *aim_point) {
                       fast_atan2(vec_distance_xy(barrel_tip, &hero.body_center.x), hero.body_center.z - barrel_tip[2]));
         if (pvars->unk_D5A == -1)
             pvars->unk_D5A = moby_play_sound(0, 4, weapon);
-        bolt_shot_spawn(boss, barrel_tip, direction, pvars->damage, full_push);
+        bolt_shot_spawn(boss, barrel_tip, direction, pvars->damage_record.damage3, full_push);
     }
     pvars->timer = 2;
 }
@@ -76,7 +76,7 @@ extern s32 rand_int(s32, s32);
    no moby holds the camera focus, gives it to the boss. Always returns 1. */
 s32 boss_start_chase(struct Moby *boss, s32 path_ids, s32 path_count, s32 links, s32 a4) {
     struct BossStartChaseVars *pvars = boss->pvar;
-    u8 *weapon = moby_array + (pvars->unk_CD0 << 8);
+    u8 *weapon = moby_array + (pvars->moby_index << 8);
     struct CameraTransformTyhrranosi *camera;
     pvars->unk_D42 &= ~1;
     boss_plan_route(boss, path_ids, path_count, links, 0);
@@ -103,7 +103,7 @@ __asm__(".extern D_L09_001E2B80, 16");
    if no moby holds the camera focus, gives it to the weapon. Always returns 1. */
 s32 boss_start_retreat(struct Moby *boss, s32 path_ids, s32 path_count, s32 links, s32 mode) {
     struct BossStartRetreatVars *pvars = boss->pvar;
-    u8 *weapon = moby_array + (pvars->unk_CD0 << 8);
+    u8 *weapon = moby_array + (pvars->moby_index << 8);
     struct CameraTransformTyhrranosi *camera;
     pvars->unk_D42 &= ~1;
     boss_plan_route(boss, path_ids, path_count, links, mode);

@@ -71,22 +71,22 @@ void audio_decoder_send_pcm(s32 *decoder_ptr) {
     s32 play_pos;
     switch (decoder->state) {
     case 1:
-        dest0 = decoder->unk_48 + decoder->unk_50 % decoder->unk_4C;
-        dest0_size = decoder->unk_4C - decoder->unk_50;
+        dest0 = decoder->iop_buffer + decoder->iop_sent % decoder->iop_size;
+        dest0_size = decoder->iop_size - decoder->iop_sent;
         dest1 = 0;
         dest1_size = 0;
         break;
     case 2:
         play_pos = snd_send_sync_command_40() & 0xFFFFFF;
-        audio_decoder_free_spans(&dest0, &dest0_size, &dest1, &dest1_size, decoder, play_pos - decoder->unk_48);
+        audio_decoder_free_spans(&dest0, &dest0_size, &dest1, &dest1_size, decoder, play_pos - decoder->iop_buffer);
         break;
     case 3:
         return;
     }
     buffered = decoder->buffered;
     available = buffered / 1024 * 1024;
-    read_offset = (decoder->unk_38 - buffered + decoder->unk_40) % decoder->unk_40;
-    first_size = decoder->unk_40 - read_offset;
+    read_offset = (decoder->put_pos - buffered + decoder->buffer_size) % decoder->buffer_size;
+    first_size = decoder->buffer_size - read_offset;
     if (available < first_size) first_size = available;
     second_size = available - first_size;
     ring_start = decoder->ring_start;
@@ -95,7 +95,7 @@ void audio_decoder_send_pcm(s32 *decoder_ptr) {
         copied = audio_copy_spans(decoder, dest0, dest0_size, dest1, dest1_size, read_ptr, first_size, ring_start, second_size);
     }
     decoder->buffered -= copied;
-    decoder->unk_50 += copied;
-    decoder->unk_58 = (decoder->unk_58 + copied) % decoder->unk_4C;
+    decoder->iop_sent += copied;
+    decoder->iop_write_pos = (decoder->iop_write_pos + copied) % decoder->iop_size;
 }
 /* localdecomp:end func_003B07C8 */

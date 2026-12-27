@@ -13,7 +13,7 @@ typedef struct {
     s32 unk_24;
 } HookGadgetOwnerVars;
 typedef struct {
-    struct Moby *unk_00;
+    struct Moby *owner;
 } HookMobyVars;
 extern void moby_remove_us(void *);
 extern void refresh_moby_spatial_bounds_from_basis_us(void *);
@@ -28,11 +28,11 @@ void hook_gadget_hook_update_us(struct Moby *p) {
     if (p != 0) {
         s = p->pvar;
         if (s != 0) {
-            if (s->unk_00 == 0 || s->unk_00->oclass != 0xD0 || s->unk_00->state == 0xFE || s->unk_00->state == 0xFD ||
-                ((HookGadgetOwnerVars *)s->unk_00->pvar)->unk_14 != p) {
+            if (s->owner == 0 || s->owner->oclass != 0xD0 || s->owner->state == 0xFE || s->owner->state == 0xFD ||
+                ((HookGadgetOwnerVars *)s->owner->pvar)->unk_14 != p) {
                 moby_remove_us(p);
             } else {
-                if ((s->unk_00->mode_flags & 1) != 0 || hero_no_hold_level_us[0] != 0) {
+                if ((s->owner->mode_flags & 1) != 0 || hero_no_hold_level_us[0] != 0) {
                     p->mode_flags |= 0x41;
                 } else {
                     p->mode_flags &= 0xFFBE;
@@ -49,13 +49,13 @@ void hook_gadget_hook_update_us(struct Moby *p) {
                     }
                     break;
                 case 1:
-                    if (s->unk_00->state == 2) {
+                    if (s->owner->state == 2) {
                         if (p->cur_seq != 3) {
                             moby_anim_blend_us((u8 *)p, 3, 0, 10);
                         }
                         p->state = 3;
                         p->anim_speed = 1.0f;
-                    } else if (s->unk_00->state == 8) {
+                    } else if (s->owner->state == 8) {
                         if (p->cur_seq != 2) {
                             moby_anim_blend_us((u8 *)p, 2, 0, 10);
                         }
@@ -78,7 +78,7 @@ void hook_gadget_hook_update_us(struct Moby *p) {
                     }
                     break;
                 case 4:
-                    if (s->unk_00->state >= 3 && s->unk_00->state <= 5) {
+                    if (s->owner->state >= 3 && s->owner->state <= 5) {
                         if (p->cur_seq != 5) {
                             moby_anim_blend_us((u8 *)p, 5, 0, 10);
                         }
@@ -89,7 +89,7 @@ void hook_gadget_hook_update_us(struct Moby *p) {
                     if (p->anim_flags & 2) {
                         p->anim_speed = 0.0f;
                     }
-                    if (s->unk_00->state >= 6 && s->unk_00->state <= 7) {
+                    if (s->owner->state >= 6 && s->owner->state <= 7) {
                         p->anim_speed = 1.0f;
                         if (p->cur_seq != 7) {
                             moby_anim_blend_us((u8 *)p, 7, 0, 10);

@@ -41,6 +41,6 @@ void flying_enemy_end_frame(struct Moby *moby)
         }
     }
     moby_bob(moby, vars->unk_308, vars->unk_30C, flying_enemy_bob_amplitude, flying_enemy_bob_step_degrees * 0.017453292f * 0.020000001f, -1.0f);
-    moby_bank_to_velocity(moby, vars->velocity, vars->turn_rate);
+    moby_bank_to_velocity(moby, &vars->walker.velocity.x, vars->walker.turn_speed);
 }
 /* localdecomp:end func_L02_003A5030 */

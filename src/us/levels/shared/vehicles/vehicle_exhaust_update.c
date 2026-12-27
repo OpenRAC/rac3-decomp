@@ -53,7 +53,7 @@ void vehicle_exhaust_update_us(struct Moby *a0) {
     a = angle_sub_us(a0->rotation.y, st->angles.y);
     b = st->angles.z;
     *(vu0_q *)&vec = 0;
-    s = vec_length_us(&st->unk_290) / 0.400000036f;
+    s = vec_length_us(&st->drift_offset) / 0.400000036f;
     if (s > 1.0f) {
         s = 1.0f;
     } else if (s < 0.5f) {

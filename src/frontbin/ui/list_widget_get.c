@@ -58,18 +58,18 @@ s32 list_widget_setup(ListWidget *list, ListWidgetDesc *desc) {
     list->unk_A8 = 0;
     list->unk_A9 = 0;
     { s32 t = desc->row_count * 0x44; cells_size = desc->column_count * t; }
-    if (cells_size >= desc->unk_00) {
+    if (cells_size >= desc->buffer_size) {
         ok = 0;
     } else {
-        list->unk_04 = 0;
-        list->unk_08 = 0;
+        list->top_row = 0;
+        list->cursor = 0;
         list->row_count = desc->row_count;
         list->visible_rows = desc->visible_rows;
         list->column_count = desc->column_count;
         list->parent_id = desc->parent_id;
-        list->unk_1C = 0;
+        list->scroll_state = 0;
         for (k = 0; k < 4; k++) {
-            list->unk_20[k] = desc->unk_24[k];
+            list->unk_20[k] = desc->column_x[k];
             list->unk_30[k] = desc->unk_44[k];
             list->unk_40[k] = desc->unk_34[k];
         }

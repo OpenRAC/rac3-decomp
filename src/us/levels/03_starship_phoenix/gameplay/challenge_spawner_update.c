@@ -45,29 +45,29 @@ void challenge_spawner_update_us(struct Moby *self) {
     case 2:
         approach_eased_us((&self->position.z), s->vel, s->target2, 0.002222222276031971f, 0.002222222276031971f, 0.13333334028720856f);
         if (self->position.z <= s->target2) {
-            sound_stop_us(s->unk_5C);
+            sound_stop_us(s->sound_slot);
             s->mask = 0;
-            s->unk_78 = 120;
-            s->unk_60 = class_sound_play(1, 4, self, 0x18EC);
+            s->timer = 120;
+            s->sound_slot2 = class_sound_play(1, 4, self, 0x18EC);
             moby_set_state(self, 1, 3);
         }
         break;
     case 3:
         challenge_spawner_flame_us(self);
-        if (s->unk_78 < 0 && (s->unk_78 % 4) == 0) challenge_spawner_glow(self);
-        if (timer_tick_short_us(&s->unk_78)) {
+        if (s->timer < 0 && (s->timer % 4) == 0) challenge_spawner_glow(self);
+        if (timer_tick_short_us(&s->timer)) {
             challenge_spawner_release_us(self);
             s->mask2 = 0;
-            s->unk_78 = 120;
-            s->unk_7A = (rand_int_us(-3, 3) + 20);
-            s->unk_5C = class_sound_play(0, 4, self, 0x18EC);
+            s->timer = 120;
+            s->timer2 = (rand_int_us(-3, 3) + 20);
+            s->sound_slot = class_sound_play(0, 4, self, 0x18EC);
             moby_set_state(self, 2, 4);
         }
         break;
     case 4: {
         int done = 1;
-        timer_tick_short_us(&s->unk_78);
-        if (s->unk_78 > 0) {
+        timer_tick_short_us(&s->timer);
+        if (s->timer > 0) {
             challenge_spawner_dust_us(self);
             done = 0;
         }
@@ -76,9 +76,9 @@ void challenge_spawner_update_us(struct Moby *self) {
             done = 0;
         }
         if (done) {
-            sound_stop_us(s->unk_60);
-            s->unk_60 = -1;
-            sound_stop_us(s->unk_5C);
+            sound_stop_us(s->sound_slot2);
+            s->sound_slot2 = -1;
+            sound_stop_us(s->sound_slot);
             moby_set_state(self, 0, 1);
         }
         break;
@@ -93,20 +93,20 @@ void challenge_spawner_update_us(struct Moby *self) {
     case 2:
         s->angle = angle_add_us(s->angle, 0.05235988274216652f);
         draw_callback3_add(challenge_spawner_draw_us, self);
-        if (timer_tick_short_us(&s->unk_7A)) {
+        if (timer_tick_short_us(&s->timer2)) {
             set_random_clear_bit(&s->mask, 4);
             if (s->mask == 15) {
-                s->unk_7A = (rand_int_us(-3, 3) + 20);
+                s->timer2 = (rand_int_us(-3, 3) + 20);
                 moby_set_state(self, 3, -1);
             } else {
-                s->unk_7A = (rand_int_us(-3, 3) + 20);
+                s->timer2 = (rand_int_us(-3, 3) + 20);
             }
         }
         break;
     case 3:
         s->angle = angle_add_us(s->angle, 0.05235988274216652f);
         draw_callback3_add(challenge_spawner_draw_us, self);
-        if (timer_tick_short_us(&s->unk_7A)) {
+        if (timer_tick_short_us(&s->timer2)) {
             s32 r = set_random_clear_bit(&s->mask2, 4);
             if (r != -1) {
                 vu0_v4 p;
@@ -124,22 +124,22 @@ void challenge_spawner_update_us(struct Moby *self) {
                 spawn_blue_burst_us(&v);
             }
             if (s->mask2 == 15) {
-                s->unk_7A = (rand_int_us(-3, 3) + 30);
+                s->timer2 = (rand_int_us(-3, 3) + 30);
                 moby_set_state(self, 4, -1);
             } else {
-                s->unk_7A = (rand_int_us(-3, 3) + 20);
+                s->timer2 = (rand_int_us(-3, 3) + 20);
             }
         }
         break;
     case 4:
         draw_callback3_add(challenge_spawner_draw_us, self);
-        if (timer_tick_short_us(&s->unk_7A)) {
+        if (timer_tick_short_us(&s->timer2)) {
             vu0_v4 p;
             p = a->position;
             p.z += 1.7f;
             spawn_blue_burst_us(&p);
-            sound_stop_us(s->unk_60);
-            s->unk_60 = -1;
+            sound_stop_us(s->sound_slot2);
+            s->sound_slot2 = -1;
             moby_set_state(self, 0, -1);
         }
         break;

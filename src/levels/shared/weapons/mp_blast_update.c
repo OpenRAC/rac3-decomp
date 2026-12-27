@@ -64,7 +64,7 @@ void mp_blast_update(struct Moby *moby) {
     switch (moby->state) {
     case 0:
         moby->state = 1;
-        pvars->unk_14 = 0x11;
+        pvars->timer2 = 0x11;
         pvars->unk_10 = 0.0f;
         pvars->unk_18 = 0.80000007f;
         pvars->timer = 0x7F;
@@ -97,9 +97,9 @@ void mp_blast_update(struct Moby *moby) {
             pvars->unk_24 = 0;
         }
         pvars->unk_10 += pvars->unk_18;
-        vec_set_length(&center, &pvars->unk_40, (1.0f - (f32)pvars->unk_14 / 17.0f) * 10.0f);
+        vec_set_length(&center, &pvars->unk_40, (1.0f - (f32)pvars->timer2 / 17.0f) * 10.0f);
         vec_add_ab(&center, &center, &moby->position);
-        radius = (1.0f - (f32)pvars->unk_14 / 17.0f) * 12.0f + 0.001f;
+        radius = (1.0f - (f32)pvars->timer2 / 17.0f) * 12.0f + 0.001f;
         player_id = pvars->unk_30->unk_2544;
         if (mp_player_objects[player_id] != 0) {
             player_id = mp_player_objects[player_id]->team;
@@ -153,16 +153,16 @@ void mp_blast_update(struct Moby *moby) {
             next:;
             }
         }
-        if (timer_tick(&pvars->unk_14) != 0) {
+        if (timer_tick(&pvars->timer2) != 0) {
             moby->state = 2;
-            pvars->unk_14 = 0x21;
+            pvars->timer2 = 0x21;
         }
         break;
     }
     case 2:
         pvars->unk_10 += pvars->unk_18;
-        fade = (f32)pvars->unk_14 / 40.0f;
-        if (timer_tick(&pvars->unk_14) != 0) {
+        fade = (f32)pvars->timer2 / 40.0f;
+        if (timer_tick(&pvars->timer2) != 0) {
             if (pvars->timer != 0) {
                 pvars->timer--;
             } else {

@@ -14,7 +14,7 @@ typedef struct MpMenuState {
     u8 _p1[8];
     s32 unk_3C;
     u8 _p2[0xC];
-    s32 *unk_4C;
+    s32 *channels;
     struct MpLobbyContextConnection *unk_50;
 } MpMenuState;
 
@@ -170,7 +170,7 @@ void mp_menu_start_us(void) {
         if (mode == 6) {
             r = D_001E1FD0_sda;
             w1 = p->channel_id;
-            *r->unk_4C = w1;
+            *r->channels = w1;
             p->channel_id = w1;
             w2 = p->city_id;
             ((MpMenuStateUnk30 *)r->unk_30)->unk_28 = w2;

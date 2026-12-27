@@ -45,7 +45,7 @@ void hover_vehicle_dismount_hero_us(struct Moby *m) {
         qzero(&v->unk_C0);((HoverVehicleVarsMotion *)p->motion)->unk_138=0;
     }
     v2=(struct HoverVehicleDismountHeroRecord *)hero_us.body_moby;
-    v2->unk_98=((HoverVehicleDismountHeroRecordUnk24 *)v2->unk_24)->unk_10;
+    v2->collision=((HoverVehicleDismountHeroRecordUnk24 *)v2->pclass)->unk_10;
     moby_set_state(m,3,-1);
 }
 /* localdecomp:end func_L09_003C52C0 */

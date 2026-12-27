@@ -17,9 +17,9 @@ extern u8 mp_network_state_us[];
 /* localdecomp:start func_L39_006CA8B0 */
 typedef struct {
     u8 pad0[0x31];
-    u8 unk_31;
+    u8 logout_pending;
     u8 pad32[0xFE];
-    s32 unk_130;
+    s32 logout_status;
 } LogoutState;
 typedef struct {
     u16 unk_00;
@@ -49,37 +49,37 @@ s32 mp_account_logout_us(LogoutState *a0, s32 a1) {
 
     buf.unk_00 = mp_account_message_id_us[0];
     g = mp_lobby_context_us;
-    mp_strcpy_us(buf.unk_15, g->unk_50);
-    a0->unk_31 = 1;
-    g->unk_01 = 1;
-    g->unk_08 = divide_u64_us(timer_ticks_us(), 0x24000);
+    mp_strcpy_us(buf.unk_15, g->connection);
+    a0->logout_pending = 1;
+    g->pending = 1;
+    g->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
     net_set_request_status_us(medius_send_logout_us(&buf, D_001977E0, 0));
     p = (struct MpNetworkState *)mp_network_state_us;
     r = 1;
-    while (a0->unk_31) {
+    while (a0->logout_pending) {
         if (net_get_request_status_us() != 0 || p->error != 0) {
-            g->unk_10 = 0xB;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0xB;
+            g->error = 0xB;
+            if (g->first_error == 0) {
+                g->first_error = 0xB;
             }
             r = 0;
             break;
         }
-        g->unk_1C = 1;
+        g->pumping = 1;
         mp_net_pump_us();
-        g->unk_1C = 0;
+        g->pumping = 0;
         if (!net_request_check_timeout_us((u8 *)g)) {
             r = 0;
             break;
         }
     }
-    g->unk_01 = 0;
-    a0->unk_31 = 0;
+    g->pending = 0;
+    a0->logout_pending = 0;
     if (r) {
-        if (a0->unk_130 != 0 && a1 == 0) {
-            g->unk_10 = 0xB;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0xB;
+        if (a0->logout_status != 0 && a1 == 0) {
+            g->error = 0xB;
+            if (g->first_error == 0) {
+                g->first_error = 0xB;
             }
             r = 0;
         }
@@ -87,8 +87,8 @@ s32 mp_account_logout_us(LogoutState *a0, s32 a1) {
             net_set_request_status_us(0);
         }
         if (r) {
-            g->unk_10 = 0;
-            g->unk_14 = 0;
+            g->error = 0;
+            g->first_error = 0;
         }
     }
     return r;

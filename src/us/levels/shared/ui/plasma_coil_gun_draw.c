@@ -25,7 +25,7 @@ __asm__(".extern D_L01_001DC800_00315FA8, 4");
 __asm__(".extern D_L01_001DC7E4, 4");
 typedef struct {
     u8 pad0[0x10];
-    f32 unk_10;
+    f32 charge;
 } Vars;
 extern void random_point_near_us(s32, unsigned long);
 extern void func_L01_00445208_00315FA8(void *, void *, s32 *, f32, f32, f32);
@@ -82,8 +82,8 @@ void plasma_coil_gun_draw_us(struct PlasmaCoilRecord *obj) {
         a124 = 0;
         func_L01_00445208_00315FA8(&plasma_coil_arc_center_us, &q[1], &a124, 0.25f, 0.200000018f, 0.5f);
     }
-    plasma_coil_glow((s32)obj, (s32)&plasma_coil_arc_center_us, 0x7F00397F, 0x40, vars->unk_10 * 2.0f * 0.08249999582767487f);
-    plasma_coil_glow((s32)obj, (s32)&plasma_coil_arc_center_us, 0x7F0072FF, 0x78, vars->unk_10 * 2.0f * 0.03750000149011612f);
+    plasma_coil_glow((s32)obj, (s32)&plasma_coil_arc_center_us, 0x7F00397F, 0x40, vars->charge * 2.0f * 0.08249999582767487f);
+    plasma_coil_glow((s32)obj, (s32)&plasma_coil_arc_center_us, 0x7F0072FF, 0x78, vars->charge * 2.0f * 0.03750000149011612f);
     moby_joint_offset_position(obj, 1, (f32 *)&q[2], &o[2]);
     plasma_coil_glow((s32)obj, (s32)&q[2], 0x7F7F2020, 0x40, 0.054999999701976776f);
     plasma_coil_glow((s32)obj, (s32)&q[2], 0x7FFF4040, 0x78, 0.02500000037252903f);
@@ -94,19 +94,19 @@ void plasma_coil_gun_draw_us(struct PlasmaCoilRecord *obj) {
     plasma_coil_glow((s32)obj, (s32)&q[4], 0x7F7F2020, 0x40, 0.054999999701976776f);
     plasma_coil_glow((s32)obj, (s32)&q[4], 0x7FFF4040, 0x78, 0.02500000037252903f);
     plasma_coil_arc_draw((s32)obj, &q[0], &plasma_coil_arc_center_us, (u8 *)&plasma_coil_arc_oscillators_us[0]);
-    plasma_coil_arc_plane_normal(obj, &plasma_coil_arc_center_us, (f32 *)&vE0, vars->unk_10 * 0.3499999940395355f);
+    plasma_coil_arc_plane_normal(obj, &plasma_coil_arc_center_us, (f32 *)&vE0, vars->charge * 0.3499999940395355f);
 
     vec_sub_ba(&vF0, &plasma_coil_arc_center_us, &q[2]);
     vec_set_length_us((f32 *)&vF0, (f32 *)&vF0, 1.0f);
     vec3_cross_us(&vF0, &vF0, &vE0);
     vec_set_length_us((f32 *)&vF0, (f32 *)&vF0, 1.0f);
     vec3_cross_us(&vF0, &vF0, &vE0);
-    vec_set_length_us((f32 *)&vF0, (f32 *)&vF0, vars->unk_10 * 0.44999998807907104f);
+    vec_set_length_us((f32 *)&vF0, (f32 *)&vF0, vars->charge * 0.44999998807907104f);
     vec_add_ab(&v100, &vF0, &plasma_coil_arc_center_us);
     plasma_coil_arc_draw((s32)obj, &q[2], &v100, (u8 *)&plasma_coil_arc_oscillators_us[1]);
     plasma_coil_glow((s32)obj, (s32)&v100, 0x7F7F2020, 0x40, 0.054999999701976776f);
     plasma_coil_glow((s32)obj, (s32)&v100, 0x7FFF4040, 0x78, 0.02500000037252903f);
-    if (random_next_us() % 11 == 0 && vars->unk_10 > plasma_coil_idle_charge_us) {
+    if (random_next_us() % 11 == 0 && vars->charge > plasma_coil_idle_charge_us) {
         plasma_coil_sparkles_us(&v100, 1, 0.0f);
     }
 
@@ -115,12 +115,12 @@ void plasma_coil_gun_draw_us(struct PlasmaCoilRecord *obj) {
     vec3_cross_us(&vF0, &vF0, &vE0);
     vec_set_length_us((f32 *)&vF0, (f32 *)&vF0, 1.0f);
     vec3_cross_us(&vF0, &vF0, &vE0);
-    vec_set_length_us((f32 *)&vF0, (f32 *)&vF0, vars->unk_10 * 0.44999998807907104f);
+    vec_set_length_us((f32 *)&vF0, (f32 *)&vF0, vars->charge * 0.44999998807907104f);
     vec_add_ab(&v100, &vF0, &plasma_coil_arc_center_us);
     plasma_coil_arc_draw((s32)obj, &q[3], &v100, (u8 *)&plasma_coil_arc_oscillators_us[2]);
     plasma_coil_glow((s32)obj, (s32)&v100, 0x7F7F2020, 0x40, 0.054999999701976776f);
     plasma_coil_glow((s32)obj, (s32)&v100, 0x7FFF4040, 0x78, 0.02500000037252903f);
-    if (random_next_us() % 11 == 0 && vars->unk_10 > plasma_coil_idle_charge_us) {
+    if (random_next_us() % 11 == 0 && vars->charge > plasma_coil_idle_charge_us) {
         plasma_coil_sparkles_us(&v100, 1, 0.0f);
     }
 
@@ -129,12 +129,12 @@ void plasma_coil_gun_draw_us(struct PlasmaCoilRecord *obj) {
     vec3_cross_us(&vF0, &vF0, &vE0);
     vec_set_length_us((f32 *)&vF0, (f32 *)&vF0, 1.0f);
     vec3_cross_us(&vF0, &vF0, &vE0);
-    vec_set_length_us((f32 *)&vF0, (f32 *)&vF0, vars->unk_10 * 0.44999998807907104f);
+    vec_set_length_us((f32 *)&vF0, (f32 *)&vF0, vars->charge * 0.44999998807907104f);
     vec_add_ab(&v100, &vF0, &plasma_coil_arc_center_us);
     plasma_coil_arc_draw((s32)obj, &q[4], &v100, (u8 *)&plasma_coil_arc_oscillators_us[3]);
     plasma_coil_glow((s32)obj, (s32)&v100, 0x7F7F2020, 0x40, 0.054999999701976776f);
     plasma_coil_glow((s32)obj, (s32)&v100, 0x7FFF4040, 0x78, 0.02500000037252903f);
-    if (random_next_us() % 11 == 0 && vars->unk_10 > plasma_coil_idle_charge_us) {
+    if (random_next_us() % 11 == 0 && vars->charge > plasma_coil_idle_charge_us) {
         plasma_coil_sparkles_us(&v100, 1, 0.0f);
     }
 

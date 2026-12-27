@@ -34,7 +34,7 @@ struct KorosCarrierVars {
     /* 0x0C */ s32 unk_0C;
     /* 0x10 */ f32 unk_10;
     /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 unk_18;
+    /* 0x18 */ s32 timer;
     /* 0x1C */ s32 lift_index;
     /* 0x20 */ s32 unk_20;
     /* 0x24 */ f32 position_z;
@@ -46,7 +46,7 @@ struct KorosCarrierVars {
 /* Used by koros_carrier_raise_lift. */
 struct KorosCarrierRaiseLiftVars {
     /* 0x00 */ u8 unk_00[0x1c];
-    /* 0x1C */ s32 unk_1C;
+    /* 0x1C */ s32 moby_index;
     /* 0x20 */ u8 unk_20[4];
     /* 0x24 */ f32 unk_24;
     /* 0x28 */ f32 pos_x;
@@ -125,7 +125,7 @@ struct TriggeredRotatorVars {
     /* 0x14 */ f32 rotation_x;
     /* 0x18 */ f32 rotation_y;
     /* 0x1C */ f32 rotation_z;
-    /* 0x20 */ s32 unk_20;
+    /* 0x20 */ s32 moby_index;
 };
 
 #endif

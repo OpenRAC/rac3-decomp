@@ -21,8 +21,8 @@ int walker_turn_towards(int moby, float yaw) {
     struct WalkerRecord *walker = moby_get_walker(moby);
     if (walker == 0)
         return 0;
-    angle_approach((char *)moby + 0xF8, &walker->top, 0, yaw, walker->goal,
-                  walker->slew, walker->accel);
+    angle_approach((char *)moby + 0xF8, &walker->turn_speed, 0, yaw, walker->turn_accel,
+                  walker->turn_brake, walker->max_turn_speed);
     return 1;
 }
 /* localdecomp:end func_L01_0045BD10 */
@@ -35,15 +35,15 @@ extern struct WalkerRecord *moby_get_walker(struct Moby *);
    used for turn braking) and top turn rate. */
 void walker_set_params(struct Moby *moby, f32 acceleration, f32 max_speed, f32 turn_acceleration, f32 max_turn)
 {
-    struct WalkerSetParamsRecord *walker = ((u8 * (*)(struct Moby *moby))moby_get_walker)(moby);
+    struct WalkerRecord *walker = ((u8 * (*)(struct Moby *moby))moby_get_walker)(moby);
 
     if (walker != 0) {
-        walker->acceleration_20 = acceleration;
-        walker->acceleration_24 = acceleration;
+        walker->accel = acceleration;
+        walker->brake = acceleration;
         walker->max_speed = max_speed;
-        walker->turn_acceleration_14 = turn_acceleration;
-        walker->turn_acceleration_18 = turn_acceleration;
-        walker->max_turn = max_turn;
+        walker->turn_accel = turn_acceleration;
+        walker->turn_brake = turn_acceleration;
+        walker->max_turn_speed = max_turn;
     }
 }
 /* localdecomp:end func_L01_0045BD78 */
@@ -85,7 +85,7 @@ s32 walker_follow_path(struct Moby *moby, s32 path_address) {
     if (walker == 0) {
         return 0;
     }
-    if (points != walker->path || (walker->unk_9C & 4) != 0) {
+    if (points != walker->path || (walker->state & 4) != 0) {
         walker_set_path_0045BE38(moby_bytes, points, -1, 0);
     }
     current = walker->path_point;
@@ -154,20 +154,20 @@ LINKER_REMNANT("asm/levels", func_L01_0045C148);
 /* Gives the moby's walker a path, the point to start from and the point to end at (-1 for the
    last). Returns 0 without a walker. */
 s32 walker_set_path(struct Moby *moby, u16 *path, s32 end_point, s32 start_point) {
-    struct WalkerSetPathRecord *walker;
+    struct WalkerRecord *walker;
 
     walker = ((u8 * (*)(void *))moby_get_walker)(moby);
     if (walker == 0) {
         return 0;
     }
     walker->path = path;
-    walker->unk_9C &= ~4;
+    walker->state &= ~4;
     if (end_point == -1) {
-        walker->end_point = *path - 1;
+        walker->path_end_point = *path - 1;
     } else {
-        walker->end_point = end_point;
+        walker->path_end_point = end_point;
     }
-    walker->start_point = start_point;
+    walker->path_point = start_point;
     return 1;
 }
 /* localdecomp:end func_L01_0045C150 */

@@ -87,28 +87,28 @@ struct CutsceneHeroMobyUnk24 {
 /* `cutscene_hero_moby`. */
 struct CutsceneHeroMoby {
     /* 0x00 */ u8 unk_00[0x20];
-    /* 0x20 */ u8 unk_20;
+    /* 0x20 */ u8 state;
     /* 0x21 */ u8 unk_21[0x3];
-    /* 0x24 */ struct CutsceneHeroMobyUnk24 *unk_24;
+    /* 0x24 */ struct CutsceneHeroMobyUnk24 *pclass;
     /* 0x28 */ u8 unk_28[0xA];
-    /* 0x32 */ s16 unk_32;
-    /* 0x34 */ u16 unk_34;
+    /* 0x32 */ s16 draw_dist;
+    /* 0x34 */ u16 mode_flags;
     /* 0x36 */ u8 unk_36[0x2];
     /* 0x38 */ long light;
     /* 0x40 */ u8 unk_40[0x2];
     /* 0x42 */ u8 sequence_slot;
     /* 0x43 */ u8 sequence_slot2;
     /* 0x44 */ u8 unk_44[0x1E];
-    /* 0x62 */ u8 unk_62;
-    /* 0x63 */ u8 unk_63;
+    /* 0x62 */ u8 lod_dist;
+    /* 0x63 */ u8 metal_dist;
     /* 0x64 */ u8 unk_64[0x4];
     /* 0x68 */ u8 *key_positions;
     /* 0x6C */ u8 unk_6C[0x2C];
-    /* 0x98 */ s32 unk_98;
+    /* 0x98 */ s32 collision;
     /* 0x9C */ u8 unk_9C[0xE];
-    /* 0xAA */ s16 unk_AA;
+    /* 0xAA */ s16 oclass;
     /* 0xAC */ u8 unk_AC[0x8];
-    /* 0xB4 */ s16 unk_B4;
+    /* 0xB4 */ s16 bolts;
     /* 0xB6 */ u8 unk_B6[0x2];
 };
 
@@ -270,7 +270,7 @@ struct FrontLevelArchive {
     /* 0x00 */ u8 unk_00[0x18];
     /* 0x18 */ s32 unk_18;
     /* 0x1C */ s32 unk_1C;
-    /* 0x20 */ s32 unk_20;
+    /* 0x20 */ s32 off;
     /* 0x24 */ s32 size;
     /* 0x28 */ u8 unk_28[0x8];
     /* 0x30 */ s32 unk_30;
@@ -552,20 +552,20 @@ struct HudWidgetSlots {
     /* 0x00 */ u8 unk_00[0x4];
     /* 0x04 */ s32 unk_04;
     /* 0x08 */ u8 unk_08[0x18];
-    /* 0x20 */ s32 unk_20;
+    /* 0x20 */ s32 anim_key;
     /* 0x24 */ s32 flags;
-    /* 0x28 */ s32 unk_28;
+    /* 0x28 */ s32 max;
     /* 0x2C */ s32 unk_2C;
     /* 0x30 */ s32 init;
     /* 0x34 */ s32 update;
     /* 0x38 */ s32 draw;
     /* 0x3C */ u8 unk_3C[0x28];
     /* 0x64 */ s32 id;
-    /* 0x68 */ s32 unk_68;
+    /* 0x68 */ s32 pending;
     /* 0x6C */ u8 unk_6C[0x4];
     /* 0x70 */ s32 unk_70;
     /* 0x74 */ u8 unk_74[0x8];
-    /* 0x7C */ s32 unk_7C;
+    /* 0x7C */ s32 hold_timer;
     /* 0x80 */ u8 unk_80[0x10];
 };
 
@@ -901,7 +901,7 @@ struct OverlayDialog {
     /* 0x20 */ vu0_v4 unk_20;
     /* 0x30 */ vu0_v4 angles2;
     /* 0x40 */ s32 state;
-    /* 0x44 */ s32 unk_44;
+    /* 0x44 */ s32 input_delay;
     /* 0x48 */ u8 unk_48[0xC];
     /* 0x54 */ s32 mode;
     /* 0x58 */ s32 state2;
@@ -915,7 +915,7 @@ struct OverlayDialog {
     /* 0x7C */ s16 unk_7C;
     /* 0x7E */ s16 unk_7E;
     /* 0x80 */ s32 unk_80;
-    /* 0x84 */ s16 unk_84;
+    /* 0x84 */ s16 answer;
     /* 0x86 */ u8 unk_86[0x6];
     /* 0x8C */ s32 unk_8C;
     /* 0x90 */ s32 unk_90;
@@ -984,9 +984,9 @@ struct PadPlayer {
     /* 0x1C0 */ s32 pressed;
     /* 0x1C4 */ s32 held;
     /* 0x1C8 */ s32 unk_1C8;
-    /* 0x1CC */ s32 unk_1CC;
+    /* 0x1CC */ s32 input_block;
     /* 0x1D0 */ u8 unk_1D0[0x8];
-    /* 0x1D8 */ s32 unk_1D8;
+    /* 0x1D8 */ s32 stick_moved;
     /* 0x1DC */ s32 unk_1DC;
     /* 0x1E0 */ u8 unk_1E0[0x168];
     /* 0x348 */ s32 unk_348;

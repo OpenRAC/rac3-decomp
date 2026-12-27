@@ -24,7 +24,7 @@ typedef struct {
     DestructibleClass *cl;
     u8 unk_28[4];
     f32 scale;
-    u8 unk_30;
+    u8 update_dist;
     u8 unk_31;
     u16 distance;
     u16 flags;
@@ -95,7 +95,7 @@ void destructible_update_us(DestructibleMoby *m) {
         p->delay = 0;
         p->index = -1;
         m->state = 1;
-        m->unk_30 = 255;
+        m->update_dist = 255;
         m->distance = 255;
         if (p->other >= 0) {
             DestructibleMoby *initOther;

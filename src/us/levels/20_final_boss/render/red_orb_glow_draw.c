@@ -48,11 +48,11 @@ void red_orb_glow_draw_us(struct Moby *a0) {
     p = a0->pvar;
     col = colour_lerp_us(D_001DF1B0_sda, D_001DF1B4_sda, fast_sin_us(D_001DF1B8_sda_003E5C28) * 0.5f + 0.5f);
     nb = angle_add_us(D_001DF1B8_sda_003E5C28, rand_range_us(D_001DF1BC_sda_003E5C28, D_001DF1C0_sda_003E5C28) * 0.017453292f * 0.016666668f);
-    pf = p->unk_00;
+    pf = p->roll;
     D_001DF1B8_sda_003E5C28 = nb;
     fx_billboard_us(&a0->position, 0x43, col, 1, 2.25f, -0.1f, pf);
     fx_billboard_us(&a0->position, 0x31, 0x7FFFFFFF, 1, 1.0f, 0.0f, -p->unk_04);
-    fx_billboard_us(&a0->position, 0x4B, 0x7FFFFFFF, 3, 2.0f, 0.025f, -p->unk_00);
+    fx_billboard_us(&a0->position, 0x4B, 0x7FFFFFFF, 3, 2.0f, 0.025f, -p->roll);
     for (i = 0; i < 12; i++) {
         vec_sub_ab(d, final_boss_camera_position_us, &a0->position);
         vec_rotate_axis_us((u8 *)&p->unk_30[3104] + i * 0x10, (u8 *)&p->unk_30[3104] + i * 0x10, d, ((f32 *)(&p->unk_30[3296]))[i]);

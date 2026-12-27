@@ -29,18 +29,18 @@ s32 tyhrranoid_three_eyed_chase_us(struct Moby *a0) {
         if (a0->cur_seq != 3) {
             moby_anim_blend_us(a0, 3, 0, rand_int_us(8, 14));
         }
-        nav_goal_set_moby(a0, pv->target, pv->goal2);
+        nav_goal_set_moby(a0, pv->target, &pv->nav_goal.waypoint.x);
     }
     if (pv->unk_4E4 == 0) {
-        pv->unk_460 = pv->target;
-        nav_goal_update_us(a0, pv->goal2, 0, 0);
-        walker_step_facing_point(a0, pv->goal2);
+        pv->nav_goal.goal_moby = pv->target;
+        nav_goal_update_us(a0, &pv->nav_goal.waypoint.x, 0, 0);
+        walker_step_facing_point(a0, &pv->nav_goal.waypoint.x);
     }
     if (pv->unk_120 < pv->unk_98 * 0.8f) {
-        (pv->unk_450)++;
+        (pv->nav_goal.stuck_frames)++;
     }
-    if (pv->target != pv->unk_460) {
-        nav_goal_set_moby(a0, pv->target, pv->goal2);
+    if (pv->target != pv->nav_goal.goal_moby) {
+        nav_goal_set_moby(a0, pv->target, &pv->nav_goal.waypoint.x);
     }
     if (vec_distance_xy_us(&a0->position, &pv->unk_220) < 15.0f
         && angle_between_us(a0->rotation.z, fast_atan2_us(pv->unk_220.x - a0->position.x, pv->unk_220.y - a0->position.y)) < 0.17453292f) {

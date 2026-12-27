@@ -44,12 +44,12 @@ void mp_clan_lobby_screen_refresh(MpClanLobbyHeaderScreen *menu) {
     MpClanLobbyScreenRefreshMpClanRecord *clan = ((struct MpLobbyContext *)mp_lobby_context)->clan;
     char *opponent;
 
-    timer_tick(&menu->unk_3B8);
-    if (menu->unk_3B8 > 0) {
+    timer_tick(&menu->timer);
+    if (menu->timer > 0) {
         return;
     }
     mp_clan_refresh(clan, 0);
-    menu->unk_3B8 = 0x2EE;
+    menu->timer = 0x2EE;
     mp_menu_set_title(menu, clan->title);
     if (mp_clan_get_opponent(clan, &opponent_clan_id, &opponent_leader_id) != 0) {
         opponent = mp_clan_find_by_id(clan, opponent_leader_id, opponent_clan_id);

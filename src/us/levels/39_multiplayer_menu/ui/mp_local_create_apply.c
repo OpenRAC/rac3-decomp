@@ -9,22 +9,22 @@
 /* localdecomp:start func_L39_006A9F10 */
 typedef struct S_006AC860_This {
     u8 pad[0x110];
-    struct MpWidget *unk_110;
+    struct MpWidget *first_item;
     struct MpWidget *unk_114;
     struct MpWidget *unk_118;
     u8 pad11C[0x18C];
-    s32 unk_2A8;
+    s32 mode;
     s32 unk_2AC;
-    s32 unk_2B0;
+    s32 no_vehicles;
     s32 teams;
-    s32 unk_2B8;
-    s32 unk_2BC;
+    s32 player_names;
+    s32 style;
     s32 node_rule;
     s32 option;
     s32 option2;
     s32 names;
-    u8 unk_2D0[8];
-    s32 unk_2D8;
+    u8 weapons[8];
+    s32 time_limit;
     s32 kill_limit;
     s32 capture_limit;
     u8 nodes;
@@ -54,35 +54,35 @@ s32 mp_local_create_apply_us(S_006AC860_This *this) {
     s32 on = 1;
     struct MpNetworkState *g;
 
-    n = this->unk_110->vtable->get_cursor(this->unk_110) + 1;
+    n = this->first_item->vtable->get_cursor(this->first_item) + 1;
     mp_game_settings_create(buf);
     mp_game_settings_set(buf, 1, 4);
     mp_game_settings_set(buf, 16, n);
-    mp_game_settings_set(buf, 15, this->unk_2D8 / 5);
-    mp_game_settings_set(buf, 17, this->unk_2A8);
+    mp_game_settings_set(buf, 15, this->time_limit / 5);
+    mp_game_settings_set(buf, 17, this->mode);
     mp_game_settings_set(buf, 20, this->teams);
     mp_game_settings_set(buf, 21, this->kill_limit / 5);
-    mp_game_settings_set(buf, 22, this->unk_2B8);
-    mp_game_settings_set(buf, 24, this->unk_2BC);
+    mp_game_settings_set(buf, 22, this->player_names);
+    mp_game_settings_set(buf, 24, this->style);
     mp_game_settings_set(buf, 23, this->capture_limit);
     mp_game_settings_set(buf, 25, this->node_rule);
     mp_game_settings_set(buf, 26, this->names);
     mp_game_settings_set(buf, 27, this->option2);
     mp_game_settings_set(buf, 28, this->option);
-    mp_game_settings_set(buf, 19, this->unk_2B0);
-    mp_game_settings_set(buf, 4, this->unk_2D0[0] ? 0 : on);
-    mp_game_settings_set(buf, 5, this->unk_2D0[1] ? 0 : on);
-    mp_game_settings_set(buf, 6, this->unk_2D0[2] ? 0 : on);
-    mp_game_settings_set(buf, 7, this->unk_2D0[3] ? 0 : on);
-    mp_game_settings_set(buf, 8, this->unk_2D0[4] ? 0 : on);
-    mp_game_settings_set(buf, 9, this->unk_2D0[5] ? 0 : on);
-    mp_game_settings_set(buf, 10, this->unk_2D0[6] ? 0 : on);
-    mp_game_settings_set(buf, 11, this->unk_2D0[7] ? 0 : on);
+    mp_game_settings_set(buf, 19, this->no_vehicles);
+    mp_game_settings_set(buf, 4, this->weapons[0] ? 0 : on);
+    mp_game_settings_set(buf, 5, this->weapons[1] ? 0 : on);
+    mp_game_settings_set(buf, 6, this->weapons[2] ? 0 : on);
+    mp_game_settings_set(buf, 7, this->weapons[3] ? 0 : on);
+    mp_game_settings_set(buf, 8, this->weapons[4] ? 0 : on);
+    mp_game_settings_set(buf, 9, this->weapons[5] ? 0 : on);
+    mp_game_settings_set(buf, 10, this->weapons[6] ? 0 : on);
+    mp_game_settings_set(buf, 11, this->weapons[7] ? 0 : on);
     if (n >= 7) {
         mp_match_option_bytes_us.base_structures = 0;
     }
     mp_match_option_bytes_us.nodes = this->nodes;
-    if (this->unk_2B0 == 0) {
+    if (this->no_vehicles == 0) {
         mp_match_option_bytes_us.vehicles[0] = on;
         mp_match_option_bytes_us.vehicles[1] = on;
         mp_match_option_bytes_us.vehicles[2] = on;
@@ -94,12 +94,12 @@ s32 mp_local_create_apply_us(S_006AC860_This *this) {
         mp_match_option_bytes_us.vehicles[3] = 0;
     }
     mp_match_option_bytes_us.variant = 0;
-    if (this->unk_2BC == 1) {
+    if (this->style == 1) {
         mp_match_option_bytes_us.variant = 1;
     }
     mp_match_option_bytes_us.frag_limit = this->kill_limit;
     mp_match_option_bytes_us.capture_limit = this->capture_limit;
-    if (this->unk_2A8 == 2) {
+    if (this->mode == 2) {
         mp_match_option_bytes_us.base_defenses = 0;
     } else {
         mp_match_option_bytes_us.base_defenses = this->node_rule;
@@ -108,21 +108,21 @@ s32 mp_local_create_apply_us(S_006AC860_This *this) {
     mp_match_option_bytes_us.unlimited_ammo = this->option;
     mp_match_option_bytes_us.spawn_with_weapons = this->option2;
     mp_match_option_bytes_us.team_play = this->teams;
-    mp_match_rules_us.w[0] = this->unk_2A8;
+    mp_match_rules_us.w[0] = this->mode;
     mp_match_rules_us.w[1] = 0;
     mp_match_rules_us.w[3] = 0;
     mask = 0;
     for (i = 0; i < 8; i++) {
-        if (this->unk_2D0[i]) {
+        if (this->weapons[i]) {
             mask |= 1 << i;
         }
     }
     mp_match_option_bytes_us.weapon_mask = mask;
     *mp_local_player_count_us = 4;
     g = &mp_network_state_us;
-    g->level = this->unk_110->vtable->get_cursor(this->unk_110) + 40;
+    g->level = this->first_item->vtable->get_cursor(this->first_item) + 40;
     mp_match_rules_us.w[2] = this->unk_118->vtable->get_value(this->unk_118);
-    mp_match_rules_us.w[3] = this->unk_2B8 == 1;
+    mp_match_rules_us.w[3] = this->player_names == 1;
     g->offline = 1;
     g->game_type = 1;
     g->clients[0] = 0;

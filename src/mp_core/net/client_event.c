@@ -160,9 +160,9 @@ void net_host_event(void *event)
  */
 s32 net_next_object_id(s32 type)
 {
-    u32 sequence = mp_network_state_00197460.unk_00;
+    u32 sequence = mp_network_state_00197460.kind;
 
-    mp_network_state_00197460.unk_00 = sequence + 1;
+    mp_network_state_00197460.kind = sequence + 1;
 
     return (mp_network_state_00197460.client << 28) | (type << 24) | sequence;
 }

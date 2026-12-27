@@ -99,7 +99,7 @@ void obani_teleporter_update(struct Moby *moby)
         break;
     case 4:
         if (moby_state_entered(moby) != 0) {
-            pvars->unk_1C8 &= ~0x10;
+            pvars->walker.flags &= ~0x10;
             walker_set_params(moby, 0.0048f, 0.080000006f, 0.0050265486f, 0.50265485f);
             pvars->yaw = rand_range_signed(25.0f, 50.0f) * 0.017453292f;
             count = rand_int(2, 8);
@@ -128,7 +128,7 @@ void obani_teleporter_update(struct Moby *moby)
                     }
                 }
             }
-            walker_step_weaving(moby, pvars->goal, pvars->yaw);
+            walker_step_weaving(moby, &pvars->target_info.position.x, pvars->yaw);
             if (timer_tick_short(&pvars->timer) != 0) {
                 pvars->yaw = rand_range_signed(25.0f, 50.0f) * 0.017453292f;
                 pvars->timer = (f32)rand_int(2, 8) * 50.0f;
@@ -146,7 +146,7 @@ void obani_teleporter_update(struct Moby *moby)
         break;
     case 5:
         if (moby_state_entered(moby) != 0) {
-            pvars->unk_1C8 &= ~0x10;
+            pvars->walker.flags &= ~0x10;
             moby_anim_blend(moby, 8, 0, 0);
         }
         f = moby_anim_frame_number(moby);
@@ -166,7 +166,7 @@ void obani_teleporter_update(struct Moby *moby)
     case 6:
         if (moby_state_entered(moby) != 0) {
             pvars->timer = 100;
-            pvars->unk_1C8 &= ~0x10;
+            pvars->walker.flags &= ~0x10;
             moby_anim_blend(moby, 0, 0, 0);
         }
         if (timer_tick_short(&pvars->timer) != 0) {
@@ -184,14 +184,14 @@ void obani_teleporter_update(struct Moby *moby)
             pvars->timer = 25;
             pvars->unk_308 = 0.04f;
             moby->mode_flags |= 0x808;
-            pvars->unk_E2 = pvars->unk_E1 = 0xFF;
+            pvars->reaction.heavy_hit_sequence = pvars->reaction.light_hit_sequence = 0xFF;
             moby_anim_blend(moby, 3, 0, 0);
         }
         syncvis_003AEB70(moby);
         if (timer_tick_short(&pvars->timer) != 0) {
             moby->opacity = 0x80;
-            pvars->unk_E1 = 7;
-            pvars->unk_E2 = 9;
+            pvars->reaction.light_hit_sequence = 7;
+            pvars->reaction.heavy_hit_sequence = 9;
             {
                 s8 t = pvars->order;
                 if (t == 2) {
@@ -233,13 +233,13 @@ void obani_teleporter_update(struct Moby *moby)
             pvars->timer = 25;
             pvars->unk_308 = 0.04f;
             moby->mode_flags |= 0x808;
-            pvars->unk_E2 = pvars->unk_E1 = 0xFF;
+            pvars->reaction.heavy_hit_sequence = pvars->reaction.light_hit_sequence = 0xFF;
             moby_anim_blend(moby, 3, 0, 8);
         }
         if (timer_tick_short(&pvars->timer) != 0) {
             moby->opacity = 0;
-            pvars->unk_E1 = 7;
-            pvars->unk_E2 = 9;
+            pvars->reaction.light_hit_sequence = 7;
+            pvars->reaction.heavy_hit_sequence = 9;
             moby->collision = 0;
             moby->mode_flags = (moby->mode_flags | 0x41) & ~0x1000;
             moby_sounds_stop(moby, 1);
@@ -283,7 +283,7 @@ void obani_teleporter_update(struct Moby *moby)
         if (moby_state_entered(moby) != 0) {
             moby_play_sound(1, 0, moby);
         }
-        r = enemy_knockback_update(moby, pvars->hit_block);
+        r = enemy_knockback_update(moby, &pvars->reaction.pulse.timer);
         if ((r & 1) || pvars->damage.health <= 0.0f) {
             moby_debris_throw(moby, 0x7F, &zero_vector_phoenix_attack, 4, 2, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0.5f);
             explosion_spawn(&moby->position, 0, 0xA, 0, 0, 0, 0xF, 2, 1.0f, 0.0f, 0.0f, 0.0f,
@@ -324,45 +324,45 @@ s32 obani_teleporter_init(struct Moby *moby) {
         return 0;
     }
     pvars = moby->pvar;
-    pvars->unk_108 = 0;
+    pvars->reaction.flags = 0;
     moby->collision = moby->pclass->collision;
-    pvars->unk_100 = 0.5f;
-    pvars->unk_104 = 0.5f;
-    pvars->unk_E0 = 9;
-    pvars->unk_E1 = 7;
-    pvars->unk_10C = 0.15f;
-    pvars->unk_118 = 0xFF;
-    pvars->unk_E2 = 9;
-    pvars->unk_E6 = 10;
-    pvars->unk_EC = 0.3f;
-    pvars->unk_F0 = 1.2f / 60.0f;
-    pvars->unk_F4 = 0.6f / 60.0f;
-    pvars->unk_F8 = 0.014f;
-    pvars->unk_FC = 0.8f / 1000.0f;
-    pvars->unk_14B = 0xFF;
-    pvars->unk_147 = 0;
-    pvars->unk_148 = 0;
-    pvars->unk_149 = 0;
-    pvars->unk_14A = 0;
-    pvars->unk_142 = 0;
-    pvars->unk_143 = 0;
-    pvars->unk_110 = moby->position.z - 10.0f;
-    pvars->unk_12C = 0.8f;
-    pvars->unk_128 = 0.4f;
-    pvars->unk_190 = 0.1f;
-    pvars->unk_194 = 0.2f;
-    pvars->unk_180 = 1.0f;
-    pvars->unk_198 = 2.0f;
-    pvars->unk_19C = 2.0f;
-    pvars->unk_1A0 = 1.3089969f;
-    pvars->unk_1C0 = 3.1415927f;
-    pvars->unk_1BC = 0.00392f;
-    pvars->unk_1C4 = 1.0f;
+    pvars->reaction.probe_range = 0.5f;
+    pvars->reaction.probe_offset = 0.5f;
+    pvars->reaction.state = 9;
+    pvars->reaction.light_hit_sequence = 7;
+    pvars->reaction.repel = 0.15f;
+    pvars->reaction.behavior = 0xFF;
+    pvars->reaction.heavy_hit_sequence = 9;
+    pvars->reaction.death_sequence = 10;
+    pvars->reaction.hit_speed = 0.3f;
+    pvars->reaction.hit_up_speed = 1.2f / 60.0f;
+    pvars->reaction.hit_acceleration = 0.6f / 60.0f;
+    pvars->reaction.hit_fall_acceleration = 0.014f;
+    pvars->reaction.damping = 0.8f / 1000.0f;
+    pvars->reaction.finish_frame = 0xFF;
+    pvars->reaction.no_flinch = 0;
+    pvars->reaction.light_hit_key = 0;
+    pvars->reaction.heavy_hit_key = 0;
+    pvars->reaction.death_key = 0;
+    pvars->reaction.death_stop_frame = 0;
+    pvars->reaction.death_end_frame = 0;
+    pvars->reaction.minimum_height = moby->position.z - 10.0f;
+    pvars->reaction.heavy_hit_share = 0.8f;
+    pvars->reaction.light_hit_share = 0.4f;
+    pvars->walker.radius = 0.1f;
+    pvars->walker.clearance = 0.2f;
+    pvars->reaction.ground_snap = 1.0f;
+    pvars->walker.step_up = 2.0f;
+    pvars->walker.step_down = 2.0f;
+    pvars->walker.max_slope = 1.3089969f;
+    pvars->walker.turn_limit = 3.1415927f;
+    pvars->walker.gravity = 0.00392f;
+    pvars->walker.stop_distance = 1.0f;
     pvars->damage.aim_height = 1.0f;
     pvars->damage.life_state = 1;
-    pvars->damage.unk_09 = 0;
-    pvars->damage.unk_0F = 0;
-    pvars->damage.unk_34 = 0;
+    pvars->damage.hit_sound = 0;
+    pvars->damage.suckable = 0;
+    pvars->damage.riftable = 0;
     pvars->damage.infected = 0;
     if (pvars->damage.max_health == 0 || pvars->damage.health <= 0.0f) {
         pvars->damage.max_health = 25;
@@ -371,8 +371,8 @@ s32 obani_teleporter_init(struct Moby *moby) {
     if (pvars->damage.damage == 0) {
         pvars->damage.damage = 2;
     }
-    pvars->damage.unk_28 = 0x28;
-    pvars->damage.unk_2A = 0x60;
+    pvars->damage.look_distance = 0x28;
+    pvars->damage.look_height = 0x60;
     if (moby->cur_seq != 0) {
         moby_anim_blend(moby, 0, 0, 0);
     }

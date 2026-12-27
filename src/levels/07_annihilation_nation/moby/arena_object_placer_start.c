@@ -177,12 +177,12 @@ void arena_object_placer_reset(struct Moby *moby) {
 
 /* localdecomp:start func_L07_003B9590 */
 typedef struct {
-    s32 unk_00;
+    s32 cuboid_index;
     u8 unk_04[0x2C];
     s32 on[4];
     s32 handle[4];
     u8 unk_50[0x10];
-    s32 unk_60;
+    s32 moby_group;
 } CameraVolumeTriggerVars;
 
 extern u8 hero_position[];
@@ -211,15 +211,15 @@ void camera_volume_trigger_update(struct Moby *moby) {
     case 1:
         break;
     case 2:
-        if (point_in_cuboid(&ratchet_position, vars->unk_00, 0) && vars->on[i] == 0
-            && (vars->unk_60 == -1 || moby_group_count(vars->unk_60, -1, 0))) {
+        if (point_in_cuboid(&ratchet_position, vars->cuboid_index, 0) && vars->on[i] == 0
+            && (vars->moby_group == -1 || moby_group_count(vars->moby_group, -1, 0))) {
             volume = camera_volume_add(0, 5);
             vars->on[i] = 1;
             vars->handle[i] = volume;
             camera_volume_trigger_apply_settings(moby, i);
         } else if (vars->on[i] != 0) {
-            if (!point_in_cuboid(&ratchet_position, vars->unk_00, 0)
-                || (vars->unk_60 != -1 && !moby_group_count(vars->unk_60, -1, 0))) {
+            if (!point_in_cuboid(&ratchet_position, vars->cuboid_index, 0)
+                || (vars->moby_group != -1 && !moby_group_count(vars->moby_group, -1, 0))) {
                 camera_volume_remove(0, vars->handle[i]);
                 vars->on[i] = 0;
             }

@@ -61,17 +61,17 @@ void rig_aim_joints_us(RigAimBody *o, RigAimVars *m) {
     dir.x = fast_cos_us(a);
     dir.y = fast_sin_us(a);
     *(s32 *)&dir.z = 0;
-    vec_rotate_by_matrix_us(&v10, m->unk_D90, o->unk_C0);
+    vec_rotate_by_matrix_us(&v10, m->unk_D90, o->matrix);
     vec_add_ba(&v10, &v10, &o->unk_10);
     vec_sub_ab(&v40, &m->unk_70, &v10);
     v50 = v40;
     *(s32 *)&v50.z = 0;
     vec_set_length_us(&v50, &v50, 1.0f);
-    if (o->unk_20 < 2 || m->unk_CE0 == 0
-        || (m->unk_CEC <= 0 && (o->unk_95 == 3 || m->unk_44 != 1 || v50.x * dir.x + v50.y * dir.y < cfg->unk_20))) {
-        timer_tick_us(&m->unk_C60);
-        if (m->unk_C60 < cfg->unk_24) {
-            m->unk_C60 = cfg->unk_24;
+    if (o->state < 2 || m->unk_CE0 == 0
+        || (m->unk_CEC <= 0 && (o->behavior == 3 || m->unk_44 != 1 || v50.x * dir.x + v50.y * dir.y < cfg->unk_20))) {
+        timer_tick_us(&m->timer);
+        if (m->timer < cfg->unk_24) {
+            m->timer = cfg->unk_24;
         }
         e = cfg->e;
         for (i = 0; i < cfg->n; i++) {
@@ -82,12 +82,12 @@ void rig_aim_joints_us(RigAimBody *o, RigAimVars *m) {
         }
         return;
     }
-    if (o->unk_95 == 3) {
-        timer_tick_us(&m->unk_C60);
-        if (m->unk_C60 < cfg->unk_24) {
-            m->unk_C60 = cfg->unk_24;
+    if (o->behavior == 3) {
+        timer_tick_us(&m->timer);
+        if (m->timer < cfg->unk_24) {
+            m->timer = cfg->unk_24;
         }
-    } else if (timer_tick_us(&m->unk_C60) != 0 && o->unk_95 != 2) {
+    } else if (timer_tick_us(&m->timer) != 0 && o->behavior != 2) {
         func_L01_00442038_003AB888(o, 2);
     }
     len = vec_length_xy_us(&v40);
@@ -104,7 +104,7 @@ void rig_aim_joints_us(RigAimBody *o, RigAimVars *m) {
     }
     vec_scale_us(&v100, &v50, t);
     vec_add_ab(&v60, &v100, &m->unk_70);
-    func_L01_0040C920_003AB888(mD0, o->unk_C0);
+    func_L01_0040C920_003AB888(mD0, o->matrix);
     qzero(&rot);
     e = cfg->e;
     for (i = 0; i < cfg->n; i++) {

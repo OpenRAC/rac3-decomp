@@ -151,8 +151,8 @@ void sequence_extension(S_1345A8 *dec)
 /* libmpeg: sequence extension flags (two IPU setup commands, two checks); 2.9-ee-991111 */
 typedef struct {
     u8 pad0[0x828];
-    s32 unk_828;           /* 0x828 */
-    u32 unk_82C;           /* 0x82C */
+    s32 need_bits;           /* 0x828 */
+    u32 command_class;           /* 0x82C */
     u8 pad830[0x850 - 0x830];
     u32 load_intra_matrix;     /* 0x850 */
     u32 load_non_intra_matrix; /* 0x854 */
@@ -166,11 +166,11 @@ extern char mpeg_chroma_non_intra_matrix_message[];
    be fetched again. */
 static __inline__ void cmd_1346E8(S_1346E8 *dec, u32 cmd) {
     *(volatile u32 *)0x10002000 = cmd;
-    dec->unk_82C = cmd & 0xF0000000;
-    if (dec->unk_82C == 0x20000000 || dec->unk_82C == 0x30000000 || dec->unk_82C == 0x40000000) {
-        dec->unk_828 = 0;
+    dec->command_class = cmd & 0xF0000000;
+    if (dec->command_class == 0x20000000 || dec->command_class == 0x30000000 || dec->command_class == 0x40000000) {
+        dec->need_bits = 0;
     } else {
-        dec->unk_828 = 1;
+        dec->need_bits = 1;
     }
 }
 

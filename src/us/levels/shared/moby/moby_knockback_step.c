@@ -227,7 +227,7 @@ s32 moby_knockback_step_us(struct Moby *moby, MobyKnockbackStepKnockbackMotion *
     if (movement.physics.direction.z >= 0.707f) {
         f32 dot = vec3_dot_us((&state->velocity), &movement.physics.direction);
         if (dot < 0.0f) {
-            if (coll_result_us.moby == 0 || coll_result_us.count > 0) {
+            if (coll_result_us.moby == 0 || coll_result_us.surface > 0) {
                 movement.physics.rayStart = moby->position;
                 rayEnd = moby->position;
                 movement.physics.rayStart.z += 0.2f;
@@ -237,7 +237,7 @@ s32 moby_knockback_step_us(struct Moby *moby, MobyKnockbackStepKnockbackMotion *
             vec_set_length_us(&movement.physics.adjustment, &movement.physics.direction, dot);
             vec_sub_ab((&state->velocity), (&state->velocity), &movement.physics.adjustment);
             if (state->mode == 2) {
-                if (coll_result_us.moby != 0 && coll_result_us.count < 0) result |= state->flags & 1;
+                if (coll_result_us.moby != 0 && coll_result_us.surface < 0) result |= state->flags & 1;
                 finalSpeed = vec_length_us((&state->velocity));
                 approach_float_us(&finalSpeed, 0.0f, state->fallAcceleration);
                 vec_set_length_us((&state->velocity), (&state->velocity), finalSpeed);

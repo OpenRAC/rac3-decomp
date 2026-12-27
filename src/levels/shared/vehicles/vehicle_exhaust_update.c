@@ -56,7 +56,7 @@ void vehicle_exhaust_update(struct Moby *moby) {
     yaw = angle_sub(moby->rotation.y, pvars->angles.y);
     pitch = pvars->angles.z;
     *(vu0_q *)&jet_velocity = 0;
-    speed_scale = vec_length(&pvars->unk_290) / 0.48000002f;
+    speed_scale = vec_length(&pvars->drift_offset) / 0.48000002f;
     if (speed_scale > 1.0f) {
         speed_scale = 1.0f;
     } else if (speed_scale < 0.5f) {
@@ -115,7 +115,7 @@ void vehicle_animate_parts(struct Moby *moby) {
     rudder = 0.0f;
     pad = hero_pad;
     if (hero.state != 0x31) {
-        approach_float(&pvars->unk_390, 0.05235988f, 0.0034906587f);
+        approach_float(&pvars->rotor_speed, 0.05235988f, 0.0034906587f);
     } else {
         stick = hero.stick_x;
         stick_abs = fabs_asm(stick);
@@ -172,24 +172,24 @@ void vehicle_animate_parts(struct Moby *moby) {
         if (rudder < -0.3f) {
             rudder = -0.3f;
         }
-        if (pvars->unk_3BC == 0) {
+        if (pvars->reversing == 0) {
             t = flap_b;
             flap_b = flap_a;
             flap_a = t;
         }
     }
     vehicle_exhaust_update(moby);
-    pvars->unk_388 = angle_sub(pvars->unk_388, pvars->unk_390);
-    pvars->unk_38C = angle_add(pvars->unk_38C, pvars->unk_390);
-    quat_from_axis_rotation(pvars->unk_A0, 2, pvars->unk_388);
-    quat_from_axis_rotation(pvars->unk_E0, 2, pvars->unk_38C);
+    pvars->rotor_angle = angle_sub(pvars->rotor_angle, pvars->rotor_speed);
+    pvars->rotor_angle2 = angle_add(pvars->rotor_angle2, pvars->rotor_speed);
+    quat_from_axis_rotation(pvars->unk_A0, 2, pvars->rotor_angle);
+    quat_from_axis_rotation(pvars->unk_E0, 2, pvars->rotor_angle2);
     approach_float(&pvars->unk_394, flap_b, 0.034906588f);
     approach_float(&pvars->unk_39C, flap_a, 0.034906588f);
     quat_from_axis_rotation(pvars->unk_120, 1, pvars->unk_394);
     quat_from_axis_rotation(pvars->unk_160, 1, pvars->unk_39C);
     t = angle_add(pvars->unk_350, pvars->unk_2B0.y);
     angle_spring(&pvars->angles.y, -t, &pvars->direction_3A4, 0.028800001f, 0.21600002f, 0.034906588f, 0);
-    angle_spring(&pvars->angles.z, pvars->unk_3BC != 0 ? -rudder : rudder, &pvars->direction_3A8, 0.011520001f, 0.28800002f, 0.034906588f, 0);
+    angle_spring(&pvars->angles.z, pvars->reversing != 0 ? -rudder : rudder, &pvars->direction_3A8, 0.011520001f, 0.28800002f, 0.034906588f, 0);
     matrix_from_angles_xyz(&pvars->quat, &pvars->angles);
     pvars->quat2 = pvars->quat;
 }

@@ -71,15 +71,15 @@ void cutscene_update_tyhrranosis_us(void) {
         for (j = 0; j < playing_scene_record_us.actor_count; j++) {
             m = playing_scene_record_us.actors[j];
             if (m != 0 && m->oclass == 0xE29) {
-                m->unk_34 |= 0x800;
+                m->mode_flags |= 0x800;
             }
             if (m->oclass == 0xD54) {
-                m->unk_63 = 0;
+                m->metal_dist = 0;
                 {
                 s32 q;
                 for (q = 0; D_L09_00239C70[q] != 0; q++) {
-                    if (D_L09_00239C70[q]->unk_63 != 0) {
-                        D_L09_00239C70[q]->unk_63 = 1;
+                    if (D_L09_00239C70[q]->metal_dist != 0) {
+                        D_L09_00239C70[q]->metal_dist = 1;
                     }
                 }
                 }
@@ -90,8 +90,8 @@ void cutscene_update_tyhrranosis_us(void) {
                 continue;
             }
             if (m->oclass == 0xFA0) {
-                if (m->unk_68 != 0) {
-                    moby_colour_pulse(m, m->unk_68 + 0xC, 0x80AAAAD2, 0x80396464, 0.061086528f);
+                if (m->pvar != 0) {
+                    moby_colour_pulse(m, m->pvar + 0xC, 0x80AAAAD2, 0x80396464, 0.061086528f);
                 }
             } else if (m->oclass == 0x1DEE || m->oclass == 0x19BC) {
                 moby_colour_pulse(m, &tyhrranosis_pulse_phase_class_1dee_us, 0x80505080, 0x80404038, 0.031997703f);
@@ -176,15 +176,15 @@ void cutscene_update_tyhrranosis_us(void) {
         if (c2->frame == 1) {
             o4 = moby_find_class(0x1A46);
             if (o4 != 0) {
-                o4->unk_34 &= 0xFFBE;
-                o4->unk_34 |= o4->unk_24->unk_44 & 0x1000;
-                o4->unk_98 = *(s32 *)&o4->unk_24->pos.x;
+                o4->mode_flags &= 0xFFBE;
+                o4->mode_flags |= o4->pclass->unk_44 & 0x1000;
+                o4->collision = *(s32 *)&o4->pclass->pos.x;
             }
             o5 = moby_find_class(0x1A42);
             if (o5 != 0) {
-                o5->unk_34 &= 0xFFBE;
-                o5->unk_34 |= o5->unk_24->unk_44 & 0x1000;
-                o5->unk_98 = *(s32 *)&o5->unk_24->pos.x;
+                o5->mode_flags &= 0xFFBE;
+                o5->mode_flags |= o5->pclass->unk_44 & 0x1000;
+                o5->collision = *(s32 *)&o5->pclass->pos.x;
             }
         }
         }
@@ -225,14 +225,14 @@ void cutscene_update_tyhrranosis_us(void) {
             camera_transform_tyhrranosis_us.timer_2C = 0;
             o6 = moby_find_class(0x1A46);
             if (o6 != 0) {
-                o6->unk_98 = 0;
-                o6->unk_34 = (o6->unk_34 | 0x41) & 0xEFFF;
+                o6->collision = 0;
+                o6->mode_flags = (o6->mode_flags | 0x41) & 0xEFFF;
                 moby_sounds_stop(o6, 1);
             }
             o7 = moby_find_class(0x1A42);
             if (o7 != 0) {
-                o7->unk_98 = 0;
-                o7->unk_34 = (o7->unk_34 | 0x41) & 0xEFFF;
+                o7->collision = 0;
+                o7->mode_flags = (o7->mode_flags | 0x41) & 0xEFFF;
                 moby_sounds_stop(o7, 1);
             }
         }

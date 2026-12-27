@@ -46,16 +46,16 @@ s32 walker_move_by(struct Moby *moby, vu0_q *step) {
     if (walker == 0) {
         return 8;
     }
-    velocity = &walker->height;
+    velocity = &walker->velocity;
     *(vu0_q *)velocity = *step;
     walker_save_position(moby, walker);
     if (walker->flags & 0x400) {
-        walker->moved = vec_length(&walker->height);
+        walker->speed = vec_length(&walker->velocity);
     } else {
-        walker->moved = vec_length_xy(&walker->height);
+        walker->speed = vec_length_xy(&walker->velocity);
     }
     walker_apply_velocity(moby, walker);
     walker_check_ground_short(moby, walker);
-    return walker->unk_94;
+    return walker->status;
 }
 /* localdecomp:end func_L01_0045AA30 */

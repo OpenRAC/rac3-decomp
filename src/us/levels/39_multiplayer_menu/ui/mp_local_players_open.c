@@ -9,7 +9,7 @@
 /* localdecomp:start func_L39_006AB050 */
 typedef struct LocalPlayersScreen {
     u8 pad0[0x110];
-    struct MpWidget *unk_110;
+    struct MpWidget *first_item;
     struct MpWidget *unk_114;
     struct MpWidget *unk_118;
     u8 pad11C[4];
@@ -20,15 +20,15 @@ typedef struct LocalPlayersScreen {
     struct MpWidget *grid[4][4];
     u8 pad170[0x138];
     s32 unk_2A8[4];
-    s32 unk_2B8[8];
-    u8 unk_2D8[4];
-    char unk_2DC[4][32];
-    s32 unk_35C[4];
-    s32 unk_36C[4];
-    s32 unk_37C[4];
+    s32 players_by_port[8];
+    u8 active[4];
+    char player_names[4][32];
+    s32 skins[4];
+    s32 teams[4];
+    s32 profiles[4];
     u8 pad38C_[0];
-    s32 unk_38C;
-    s32 unk_390;
+    s32 skin_count;
+    s32 team_count;
 } LocalPlayersScreen;
 typedef struct LocalPlayersLabelsRef {
     /* 0x00 */ s32 s[10];
@@ -141,7 +141,7 @@ void mp_local_players_open_us(LocalPlayersScreen *this) {
     }
 
     this->unk_120->vtable->set_image(this->unk_120, mp_match_settings_ptr_us->level % 10 + 0x25);
-    this->unk_110->vtable->on_state_change(this->unk_110, 1, 0);
+    this->first_item->vtable->on_state_change(this->first_item, 1, 0);
     this->unk_114->vtable->on_state_change(this->unk_114, 1, 0);
     this->unk_114->vtable->set_font_mode(this->unk_114, 1);
     this->unk_118->vtable->on_state_change(this->unk_118, 1, 0);
@@ -175,34 +175,34 @@ void mp_local_players_open_us(LocalPlayersScreen *this) {
     case 2: s = text_get_us(0x1026); break;
     }
     this->unk_118->vtable->set_name(this->unk_118, s);
-    this->unk_110->vtable->set_name(this->unk_110, text_get_us(0xF58));
+    this->first_item->vtable->set_name(this->first_item, text_get_us(0xF58));
     fast_mem_zero_us(D_001A5F0E, 0x40);
     mp_strncpy_us(D_001A5F0E, text_get_us(0xF58), 0x10);
 
     for (i = 0; i < 4; i++) {
-        this->unk_2D8[i] = 0;
-        mp_sprintf_us(this->unk_2DC[i], D_L39_00248CF8, text_get_us(0x1424), i + 1);
-        this->unk_35C[i] = 0;
+        this->active[i] = 0;
+        mp_sprintf_us(this->player_names[i], D_L39_00248CF8, text_get_us(0x1424), i + 1);
+        this->skins[i] = 0;
         if (mp_match_settings_ptr_us->mode == 2 && mp_match_settings_ptr_us->options.team_play == 0) {
-            this->unk_36C[i] = i;
+            this->teams[i] = i;
         } else {
-            this->unk_36C[i] = i % 2;
+            this->teams[i] = i % 2;
         }
         this->unk_2A8[i] = -1;
-        this->unk_37C[i] = -1;
+        this->profiles[i] = -1;
     }
     for (k = 7; k >= 0; k--) {
-        this->unk_2B8[k] = -1;
+        this->players_by_port[k] = -1;
     }
     this->unk_2A8[0] = 0;
-    this->unk_2D8[0] = 1;
-    this->unk_2B8[0] = 0;
+    this->active[0] = 1;
+    this->players_by_port[0] = 0;
     if (mp_match_settings_ptr_us->mode == 2) {
-        this->unk_390 = 8;
+        this->team_count = 8;
     } else {
-        this->unk_390 = 2;
+        this->team_count = 2;
     }
-    this->unk_38C = 0x16;
+    this->skin_count = 0x16;
     mp_local_players_load_profiles(this, 1, -1);
     mp_local_players_enable_start((u8 *)this);
     music_play_random_mp(1, 1, 0x400);

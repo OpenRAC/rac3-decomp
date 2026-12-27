@@ -21,7 +21,7 @@ typedef struct {
     s32 supply;
     u8 pad64[4];
     s32 spline_index;
-    s32 unk_6C;
+    s32 moby_index;
     s32 cuboid;
     s32 spawn_timer;
     s32 drop_timer;
@@ -83,8 +83,8 @@ void vidcomic_gunship_spawner_update(struct Moby *moby) {
         if (timer_tick(&pvars->drop_timer) && hero.vidcomic_ammo < 5) {
             s32 already_dropped = 0;
             struct VidcomicGunshipSpawnerRecord *q;
-            for (q = vidcomic_moby_list_first_l34; q != 0; q = q->unk_28) {
-                if (q->unk_AA == 0x15D5 || q->unk_AA == 0x1677) {
+            for (q = vidcomic_moby_list_first_l34; q != 0; q = q->next) {
+                if (q->oclass == 0x15D5 || q->oclass == 0x1677) {
                     already_dropped = 1;
                     break;
                 }
@@ -136,8 +136,8 @@ void vidcomic_gunship_spawner_update(struct Moby *moby) {
                 done = 0;
             }
         }
-        if (done && pvars->unk_6C != -1) {
-            moby_set_triggered(vidcomic_moby_array_l34 + (pvars->unk_6C << 8), 1);
+        if (done && pvars->moby_index != -1) {
+            moby_set_triggered(vidcomic_moby_array_l34 + (pvars->moby_index << 8), 1);
         }
         break;
     }

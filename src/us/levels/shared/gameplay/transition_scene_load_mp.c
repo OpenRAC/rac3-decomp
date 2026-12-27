@@ -133,15 +133,15 @@ void transition_scene_load_mp_us(s32 a0, s32 a1) {
     func_00195AE8();
     h = (TransitionSceneHeaderMp *)D_L39_0025F780_00608730[6];
     buf = (s32)h + base;
-    data = (s32)h + h->unk_08;
-    lights = (s32)h + h->unk_04;
-    tex = data + h->unk_5C;
+    data = (s32)h + h->data_offset;
+    lights = (s32)h + h->upload_offset;
+    tex = data + h->pixel_data;
     D_L39_0025F780_00608730[0x12] = buf;
-    D_001DA124_sda_00608730 = h->unk_00;
-    upload_texture_images(lights, h->image_count, 0, (s32)h + h->unk_14);
+    D_001DA124_sda_00608730 = h->scene_flags;
+    upload_texture_images(lights, h->image_count, 0, (s32)h + h->uploads);
     if (D_001DA124_sda_00608730 & 4) {
-        TransitionTextureEntryMp *t = (TransitionTextureEntryMp *)((s32)h + h->unk_3C);
-        s32 n = h->unk_38;
+        TransitionTextureEntryMp *t = (TransitionTextureEntryMp *)((s32)h + h->textures);
+        s32 n = h->texture_count;
         moby_texture_count_mp_us = n;
         for (i = 0; i < n; i++) {
             m = tex + t[i].unk_00;
@@ -149,47 +149,47 @@ void transition_scene_load_mp_us(s32 a0, s32 a1) {
         }
     }
     if (D_001DA124_sda_00608730 & 1) {
-        sky_relocate_us(data + h->unk_24);
+        sky_relocate_us(data + h->sky);
     }
     func_00195AE8();
     if (D_001DA124_sda_00608730 & 4) {
-        TransitionMobyClassEntryMp *o = (TransitionMobyClassEntryMp *)((s32)h + h->unk_30);
+        TransitionMobyClassEntryMp *o = (TransitionMobyClassEntryMp *)((s32)h + h->classes);
         D_L39_0024C040_00608730 = 0;
-        for (i = 0; i < h->unk_28; i++, o++) {
+        for (i = 0; i < h->class_count; i++, o++) {
             m = 0;
-            if (o->unk_00 != 0) {
-                m = data + o->unk_00;
+            if (o->model_offset != 0) {
+                m = data + o->model_offset;
             }
             if (o->class_id == 0xD54) {
                 continue;
             }
-            if (o->unk_08 != 0) {
+            if (o->use_cached_texture != 0) {
                 D_L39_00268B40[1] = 0xFFA0000000E0;
                 D_L39_00268B40[0] = mp_transition_state_us.cached_tex0;
                 D_L39_00268B40[2] = 0x0040000400004000;
                 moby_class_register_us(m, 0, D_L39_00242E90, o->class_id);
                 D_L39_00275130[D_L39_0024C040_00608730 - 1] = 0xFFFC0000;
             } else {
-                moby_class_register_us(m, (s32)h + h->unk_3C, o->remap, o->class_id);
+                moby_class_register_us(m, (s32)h + h->textures, o->remap, o->class_id);
             }
         }
     }
     func_00195AE8();
     if (D_001DA124_sda_00608730 & 2) {
-        s32 x = data + h->unk_18;
+        s32 x = data + h->geometry;
         D_L39_0025F780_00608730[7] = x;
-        tfrag_data_prepare_mp(x, (s32)h + h->unk_20);
+        tfrag_data_prepare_mp(x, (s32)h + h->geometry_textures);
     }
     if (D_001DA124_sda_00608730 & 0x10) {
-        particle_textures_init_us((s32)h + h->unk_40, data + h->unk_60, (s32)h + h->unk_48, h->count);
+        particle_textures_init_us((s32)h + h->resource_directory, data + h->resource_base, (s32)h + h->resource_entries, h->count);
     }
-    texture_data_base_mp_us = data + h->unk_64;
-    fx_textures_init_us((s32)h + h->unk_50, h->unk_4C);
+    texture_data_base_mp_us = data + h->effect_data;
+    fx_textures_init_us((s32)h + h->effects, h->effect_count);
     {
         unsigned long t, u;
         s32 hi;
-        m = (u32)(D_L39_001FC5D0.unk_34 + (h->unk_54 << 2)) >> 8;
-        hi = (u32)(D_L39_001FC5D0.unk_20 + h->unk_58) >> 8;
+        m = (u32)(D_L39_001FC5D0.unk_34 + (h->fallback_image << 2)) >> 8;
+        hi = (u32)(D_L39_001FC5D0.unk_20 + h->fallback_palette) >> 8;
         t = (unsigned long)m | 0x1DB08000;
         u = ((unsigned long)hi << 37) | ((unsigned long)0xB800 << 19);
         texture_preset_regs_mp_us[0] = (t | u) | ((unsigned long)-1 << 63);
@@ -202,7 +202,7 @@ void transition_scene_load_mp_us(s32 a0, s32 a1) {
     restore_draw_environment_us(D_L39_002664C0, D_L39_00244010, 0x40);
     if (D_001DA124_sda_00608730 & 8) {
         D_L39_0024CBD8_00608730 -= 0x60000;
-        D_001DA128_sda_00608730 = h->unk_68;
+        D_001DA128_sda_00608730 = h->extra_bytes;
     }
     buf += 0x400;
     D_L39_0025F780_00608730[0x19] = buf;
@@ -212,9 +212,9 @@ void transition_scene_load_mp_us(s32 a0, s32 a1) {
     D_L39_0024C288_00608730.unk_04 = 0;
     D_L39_0024C290.unk_04 = 0;
     zero_qwords_us(D_L39_002960C0, 0x200);
-    D_001DA130_sda_00608730 = h->unk_98;
-    if (h->unk_94 != 0) {
-        TransitionFogSettingsMp *s = (TransitionFogSettingsMp *)((s32)h + h->unk_94);
+    D_001DA130_sda_00608730 = h->scene_value;
+    if (h->environment != 0) {
+        TransitionFogSettingsMp *s = (TransitionFogSettingsMp *)((s32)h + h->environment);
         struct MpViewContextRecord *b = mp_view_context_us;
         b->red = s->red;
         b->green = s->green;
@@ -222,10 +222,10 @@ void transition_scene_load_mp_us(s32 a0, s32 a1) {
         b->unk_250 = s->unk_0C;
         b->unk_254 = s->unk_10;
         b->unk_258 = s->unk_14;
-        b->unk_228 = s->unk_18;
-        b->unk_22C = s->unk_1C;
-        b->unk_238 = s->unk_20;
-        b->unk_23C = s->unk_24;
+        b->unk_228 = s->fog_near;
+        b->unk_22C = s->fog_far;
+        b->unk_238 = s->near_intensity;
+        b->unk_23C = s->far_intensity;
         fog_blue_mp_us = (u8)b->unk_258;
         fog_red_mp_us = (u8)b->unk_250;
         fog_green_mp_us = (u8)b->unk_254;

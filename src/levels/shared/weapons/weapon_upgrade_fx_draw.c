@@ -1179,7 +1179,7 @@ update:
         blast=*(u8 **)&((struct Moby *)particle->owner)->update_dist;
         blast_vars=blast->pvar;
         particle->angle=angle_add(particle->angle,particle->spin);
-        if(blast->state==2 && blast_vars->unk_14<32 && particle->kind!=2) {
+        if(blast->state==2 && blast_vars->timer<32 && particle->kind!=2) {
             s32 n;
             particle->state=active;
             n=(rand_int(30,45)*5+2)/6;
@@ -1845,37 +1845,37 @@ void agent_comet_update(struct Moby *self) {
         for (k = 0; k < 4; k++) {
             n = rand_below(5);
             particle = (struct AgentCometParticle *)particle_spawn_smoke(&self->position, rand_below(2) == 0 ? n : -n, &zero_vector, 0x7F204080, 0.200000003f, 1.0f, 0.899999976f, 210000.0f, 1);
-            particle_data = particle->unk_20;
+            particle_data = particle->smoke;
             if (particle != 0) {
-                particle->unk_0A = 4;
-                particle->unk_09 = 0x44;
-                particle_data->unk_04 = 2;
-                particle_data->unk_0A = 0x30;
-                particle_data->unk_0B = (u8)(particle)->unk_0A;
+                particle->timer = 4;
+                particle->draw_range = 0x44;
+                particle_data->state = 2;
+                particle_data->alpha = 0x30;
+                particle_data->fade_frames = (u8)(particle)->timer;
             }
         }
         for (k = 0; k < 3; k++) {
             n = rand_below(3);
             particle = (struct AgentCometParticle *)particle_spawn_smoke(&self->position, rand_below(2) == 0 ? n : -n, &zero_vector, 0x7F4080FF, 0.0500000007f, 1.0f, 0.899999976f, 157500.0f, 1);
-            particle_data = particle->unk_20;
+            particle_data = particle->smoke;
             if (particle != 0) {
-                particle->unk_0A = 2;
-                particle->unk_09 = 0x44;
-                particle_data->unk_04 = 2;
-                particle_data->unk_0A = 0x40;
-                particle_data->unk_0B = (u8)(particle)->unk_0A;
+                particle->timer = 2;
+                particle->draw_range = 0x44;
+                particle_data->state = 2;
+                particle_data->alpha = 0x40;
+                particle_data->fade_frames = (u8)(particle)->timer;
             }
         }
         for (k = 0; k < 2; k++) {
             n = rand_below(3);
             particle = (struct AgentCometParticle *)particle_spawn_smoke(&self->position, rand_below(2) == 0 ? n : -n, &zero_vector, 0x7FFFFFFF, 0.0500000007f, 1.0f, 0.899999976f, 105000.0f, 1);
-            particle_data = particle->unk_20;
+            particle_data = particle->smoke;
             if (particle != 0) {
-                particle->unk_0A = 2;
-                particle->unk_09 = 0x44;
-                particle_data->unk_04 = 2;
-                particle_data->unk_0A = 0x60;
-                particle_data->unk_0B = (u8)(particle)->unk_0A;
+                particle->timer = 2;
+                particle->draw_range = 0x44;
+                particle_data->state = 2;
+                particle_data->alpha = 0x60;
+                particle_data->fade_frames = (u8)(particle)->timer;
             }
         }
     }
@@ -1936,9 +1936,9 @@ WeaponUpgradeFxDrawView *agent_comet_spawn(WeaponUpgradeFxDrawView *owner, s32 s
         comet->update_dist = 0xFF;
         comet->draw_dist = 0xFF;
         vars->angle = rand_angle();
-        vars->unk_58 = rand_range(0.446804314852f, 0.753982305527f);
+        vars->prev_keyframe = rand_range(0.446804314852f, 0.753982305527f);
         vars->oclass = ((struct Moby *)owner)->oclass;
-        vars->unk_6C = 0;
+        vars->loop_sound = 0;
         vars->target = target;
         *(vu0_q *)&comet->position = *pos;
         comet->opacity = 0x50;
@@ -1965,17 +1965,17 @@ WeaponUpgradeFxDrawView *agent_comet_spawn(WeaponUpgradeFxDrawView *owner, s32 s
             speed = vec_length(dir);
             if (speed == 0.0f) speed = 1.0f;
             aim_at_target(hero_003968F8.aimed_target, pos, speed, dir);
-            *(vu0_q *)&vars->unk_00 = *(vu0_q *)dir;
+            *(vu0_q *)&vars->bsphere = *(vu0_q *)dir;
         } else {
-            *(vu0_q *)&vars->unk_00 = *(vu0_q *)dir;
+            *(vu0_q *)&vars->bsphere = *(vu0_q *)dir;
         }
         v = *dir;
         v.x += rand_range(-0.150000005960f, 0.150000005960f);
         v.y += rand_range(-0.150000005960f, 0.150000005960f);
         vec_set_length(&v, &v, rand_range(D_L01_001DE0B8 * 0.0200000014156f, D_L01_001DE0B4 * 0.0200000014156f) * 0.5f);
-        vars->unk_5C = 0x60;
-        vars->unk_50 = 0x237;
-        vars->unk_68 = ((s32 (*)(void *, f32, f32, f32, s32))projectile_curve_acquire)(comet, 1.0f, 1.0f, 1.0f, 0);
+        vars->cur_keyframe = 0x60;
+        vars->anim_layer = 0x237;
+        vars->pvar = ((s32 (*)(void *, f32, f32, f32, s32))projectile_curve_acquire)(comet, 1.0f, 1.0f, 1.0f, 0);
     }
     return comet;
 }

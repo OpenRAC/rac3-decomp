@@ -194,20 +194,20 @@ void florana_flyer_update_us(FloranaFlyerUpdateView *self) {
     switch (self->mode) {
     case 0:
         if (moby_substate_entered(self) != 0) {
-            d->unk_2D6 = rand_int_us(0, 30);
+            d->react_delay = rand_int_us(0, 30);
         }
         if (d->unk_234 == 1) {
-            if (timer_tick_short_us(&d->unk_2D6) != 0) {
+            if (timer_tick_short_us(&d->react_delay) != 0) {
                 moby_set_state(self, 3, 2);
                 break;
             }
         }
-        if (d->unk_2D8 != 0) {
-            if (timer_tick_short_us(&d->unk_2D6) != 0) {
+        if (d->alerted != 0) {
+            if (timer_tick_short_us(&d->react_delay) != 0) {
                 moby_set_state(self, 2, 1);
-                d->unk_2D8 = 0;
-                if (d->unk_2D0 < 300) {
-                    d->unk_2D0 = rand_int_us(480, 600);
+                d->alerted = 0;
+                if (d->give_up_timer < 300) {
+                    d->give_up_timer = rand_int_us(480, 600);
                 }
             }
         }
@@ -217,7 +217,7 @@ void florana_flyer_update_us(FloranaFlyerUpdateView *self) {
             moby_set_state(self, 3, 2);
             break;
         }
-        if (d->unk_2D0 == 0) {
+        if (d->give_up_timer == 0) {
             moby_set_state(self, 1, 0);
         }
         break;
@@ -235,7 +235,7 @@ void florana_flyer_update_us(FloranaFlyerUpdateView *self) {
                 if (self->unk_43 != 1) {
                     moby_anim_blend_us(self, 1, 0, 0);
                 }
-                d->unk_2D0 = rand_int_us(580, 600);
+                d->give_up_timer = rand_int_us(580, 600);
             }
         }
         break;
@@ -298,7 +298,7 @@ void florana_flyer_update_us(FloranaFlyerUpdateView *self) {
                 moby_set_state(self, 3, 2);
             } else {
                 moby_set_state(self, 2, 1);
-                d->unk_2D0 = rand_int_us(580, 600);
+                d->give_up_timer = rand_int_us(580, 600);
             }
         }
         break;
@@ -338,11 +338,11 @@ void florana_flyer_update_us(FloranaFlyerUpdateView *self) {
         break;
     case 3:
         if (moby_state_entered(self) != 0) {
-            nav_goal_set_moby(self, d->target, d->goal);
+            nav_goal_set_moby(self, d->target, &d->nav_goal.waypoint.x);
             walker_set_params(self, 0.0047222222201526165f, 0.11666667461395264f, 0.0069813174195587635f, 0.20943953096866608f);
         }
-        nav_goal_update_us(self, d->goal, 0, 0);
-        walker_step_weaving(self, d->goal, d->yaw);
+        nav_goal_update_us(self, &d->nav_goal.waypoint.x, 0, 0);
+        walker_step_weaving(self, &d->nav_goal.waypoint.x, d->yaw);
         if (vec_distance_xy_us(&self->pos, &d->unk_220) < 1.3f) {
             if (self->unk_43 != 3) {
                 moby_anim_blend_us(self, 3, 0, 6);

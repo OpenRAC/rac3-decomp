@@ -201,7 +201,7 @@ void hero_ground_probe_thran(void) {
         if (info != 0 && (info->unk_3C & 8))
             hero.on_no_walk_moby = 1;
     }
-    if (coll_hit_result.count > 0) {
+    if (coll_hit_result.surface > 0) {
         *(vu0_q *)&hero.ground_point = *(vu0_q *)&coll_hit_result.pos;
         hero.ground_z = coll_hit_result.pos.z;
         if (level_custom_gravity)

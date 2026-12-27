@@ -81,11 +81,11 @@ void vidcomic_narrator_track_stream_l34(struct Moby *moby) {
 typedef struct {
     s32 lines[13];
     u8 pad34[0x40 - 0x34];
-    s32 unk_40;
-    s32 unk_44;
-    s32 unk_48;
-    s32 unk_4C;
-    s32 unk_50;
+    s32 cuboid_index;
+    s32 cuboid_index2;
+    s32 cuboid_index3;
+    s32 cuboid_index4;
+    s32 cuboid_index5;
     s32 unk_54;
     s32 unk_58;
     s32 unk_5C;
@@ -118,7 +118,7 @@ void vidcomic_narrator_pick_line_l34(struct Moby *moby) {
     VidcomicNarratorVarsL34 *pvars = moby->pvar;
     f32 fraction;
 
-    if (pvars->unk_60 == 0 && pvars->unk_50 != -1 && point_in_cuboid(hero_position, pvars->unk_50, 0)) {
+    if (pvars->unk_60 == 0 && pvars->cuboid_index5 != -1 && point_in_cuboid(hero_position, pvars->cuboid_index5, 0)) {
         pvars->unk_60 = 1;
         stream_voice_request((pvars->lines[0] & 0x3FFF) + 2000, 0);
         pvars->line_pending = 1;
@@ -148,13 +148,13 @@ void vidcomic_narrator_pick_line_l34(struct Moby *moby) {
         pvars->line_pending = 1;
         return;
     }
-    if (pvars->unk_64 == 0 && pvars->unk_4C != -1 && point_in_cuboid(hero_position, pvars->unk_4C, 0)) {
+    if (pvars->unk_64 == 0 && pvars->cuboid_index4 != -1 && point_in_cuboid(hero_position, pvars->cuboid_index4, 0)) {
         pvars->unk_64 = 1;
         stream_voice_request((pvars->lines[5] & 0x3FFF) + 2000, 0);
         pvars->line_pending = 1;
         return;
     }
-    if (pvars->counter2 == 0 && pvars->unk_48 != -1 && point_in_cuboid(hero_position, pvars->unk_48, 0)) {
+    if (pvars->counter2 == 0 && pvars->cuboid_index3 != -1 && point_in_cuboid(hero_position, pvars->cuboid_index3, 0)) {
         pvars->counter2++;
         stream_voice_request((pvars->lines[6] & 0x3FFF) + 2000, 0);
         pvars->line_pending = 1;
@@ -172,13 +172,13 @@ void vidcomic_narrator_pick_line_l34(struct Moby *moby) {
         pvars->line_pending = 1;
         return;
     }
-    if (pvars->unk_68 == 0 && pvars->unk_40 != -1 && point_in_cuboid(hero_position, pvars->unk_40, 0)) {
+    if (pvars->unk_68 == 0 && pvars->cuboid_index != -1 && point_in_cuboid(hero_position, pvars->cuboid_index, 0)) {
         pvars->unk_68 = 1;
         stream_voice_request((pvars->lines[9] & 0x3FFF) + 2000, 0);
         pvars->line_pending = 1;
         return;
     }
-    if (pvars->unk_6C == 0 && pvars->unk_44 != -1 && point_in_cuboid(hero_position, pvars->unk_44, 0)) {
+    if (pvars->unk_6C == 0 && pvars->cuboid_index2 != -1 && point_in_cuboid(hero_position, pvars->cuboid_index2, 0)) {
         pvars->unk_6C = 1;
         stream_voice_request((pvars->lines[10] & 0x3FFF) + 2000, 0);
         pvars->line_pending = 1;

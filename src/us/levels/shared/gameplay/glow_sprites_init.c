@@ -12,7 +12,7 @@ void glow_sprites_init_us(struct Moby *obj) {
     struct GlowSpritesRecord *v = obj->pvar;
     s32 i;
     for (i = 0; i < 4; i++) ((f32 *)v)[i] = rand_below_us(255);
-    v->unk_10 = -1.0f;
+    v->step = -1.0f;
     v->unk_14 = -2.25f;
     v->unk_18 = 1.25f;
     v->unk_1C = 2.5f;
@@ -22,7 +22,7 @@ void glow_sprites_init_us(struct Moby *obj) {
             ((s32 *)v->unk_20)[j] = j * 64 + 63;
         }
     }
-    v->unk_3C = v->unk_30 = 2.5f;
+    v->unk_3C = v->size = 2.5f;
     v->unk_38 = v->unk_34 = 3.0f;
 }
 /* localdecomp:end func_L01_003DCF00 */

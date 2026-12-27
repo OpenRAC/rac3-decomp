@@ -18,19 +18,19 @@ typedef struct {
     s32 vidcomic_splines_index;
     s32 unk_144;
     u8 unk_148[4];
-    s32 unk_14C;
-    u8 unk_150[4];
-    f32 unk_154;
+    s32 phase;
+    u8 offset[4];
+    f32 position_z;
     u8 unk_158[0x168 - 0x158];
-    f32 unk_168;
-    f32 unk_16C;
+    f32 rate;
+    f32 target;
     f32 unk_170;
     f32 unk_174;
     u8 unk_178[4];
     s32 unk_17C;
     s32 unk_180;
-    s32 unk_184;
-    s32 unk_188;
+    s32 timer2;
+    s32 timer;
     s32 sound;
 } S_00350928;
 typedef struct {
@@ -96,29 +96,29 @@ void vidcomic_gunship_update_us(struct Moby *self) {
         break;
     case 1:
         s->unk_64 = 0.2617994f;
-        angle_approach(&self->rotation.z, &s->unk_168, 0, -1.5707964f, 0.004848137f, 0.0024240685f, 0.14544411f);
-        approach_eased_us(&self->position.z, &s->unk_170, s->unk_16C, 0.004166667f, 0.0019444445f, 0.116666675f);
+        angle_approach(&self->rotation.z, &s->rate, 0, -1.5707964f, 0.004848137f, 0.0024240685f, 0.14544411f);
+        approach_eased_us(&self->position.z, &s->unk_170, s->target, 0.004166667f, 0.0019444445f, 0.116666675f);
         vidcomic_gunship_spin_joints_us(self);
-        if (fabs_asm(self->position.z - s->unk_16C) < 2.5f) {
+        if (fabs_asm(self->position.z - s->target) < 2.5f) {
             moby_set_state(self, 2, -1);
         }
         break;
     case 2:
         s->unk_64 = 0.7853982f;
-        angle_approach(&self->rotation.z, &s->unk_168, 0, -1.5707964f, 0.004848137f, 0.0024240685f, 0.14544411f);
-        approach_eased_us(&self->position.z, &s->unk_170, s->unk_16C, 0.004166667f, 0.0019444445f, 0.083333336f);
+        angle_approach(&self->rotation.z, &s->rate, 0, -1.5707964f, 0.004848137f, 0.0024240685f, 0.14544411f);
+        approach_eased_us(&self->position.z, &s->unk_170, s->target, 0.004166667f, 0.0019444445f, 0.083333336f);
         approach_eased_us(&self->position.y, &s->unk_174, hero_us.pos.y, 0.0019444445f, 0.0013888889f, 0.083333336f);
         vidcomic_gunship_spin_joints_us(self);
         if (fabs_asm(self->position.y - hero_us.pos.y) < 1.5f) {
-            s->unk_154 = self->position.z;
-            s->unk_14C = 0;
+            s->position_z = self->position.z;
+            s->phase = 0;
             moby_set_state(self, 3, -1);
         }
         break;
     case 3:
         approach_eased_us(&self->position.y, &s->unk_174, hero_us.pos.y, 0.0019444445f, 0.0013888889f, 0.083333336f);
         if (s->unk_17C == 0) {
-            if (timer_tick_us(&s->unk_188) != 0) {
+            if (timer_tick_us(&s->timer) != 0) {
                 if (angle_between_us(self->rotation.z, fast_atan2_us(hero_us.pos.x - self->position.x, hero_us.pos.y - self->position.y)) < 1.5707964f) {
                     if (fabs_asm(hero_us.pos.x - self->position.x) < 3.0f) {
                         s->unk_17C = 1;
@@ -133,13 +133,13 @@ void vidcomic_gunship_update_us(struct Moby *self) {
             } else if ((self->anim_flags & 2) != 0 && self->cur_seq != 2) {
                 moby_anim_blend_us(self, 2, 0, 3);
             }
-            if (timer_tick_us(&s->unk_184) != 0) {
+            if (timer_tick_us(&s->timer2) != 0) {
                 vidcomic_bolt_spawn_us(self, 1);
-                s->unk_184 = rand_int_us(7, 15);
+                s->timer2 = rand_int_us(7, 15);
                 s->unk_180 = s->unk_180 - 1;
                 if (s->unk_180 <= 0) {
                     s->unk_17C = 0;
-                    s->unk_188 = 0x78;
+                    s->timer = 0x78;
                 }
             }
         } else {

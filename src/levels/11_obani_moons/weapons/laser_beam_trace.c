@@ -221,8 +221,8 @@ void laser_beam_trace(struct Moby *emitter, LaserBeamTraceLaserEmitterVars *emit
             if (w != -1) {
                 *(u8 **)&p->moby = moby_array + (w << 8);
             }
-            if ((emitter_state->unk_24 != -1 && (u8 *)p->moby == moby_array + (emitter_state->unk_24 << 8)) ||
-                (emitter_state->unk_28 != -1 && (u8 *)p->moby == moby_array + (emitter_state->unk_28 << 8))) {
+            if ((emitter_state->moby_index != -1 && (u8 *)p->moby == moby_array + (emitter_state->moby_index << 8)) ||
+                (emitter_state->moby_index2 != -1 && (u8 *)p->moby == moby_array + (emitter_state->moby_index2 << 8))) {
                 tgt = (u8 *)coll_hit_result.moby;
             }
             if (tgt == 0) {
@@ -262,8 +262,8 @@ void laser_beam_trace(struct Moby *emitter, LaserBeamTraceLaserEmitterVars *emit
                 }
                 if (emitter_state->tgt != 0) {
                     tgt = emitter_state->tgt;
-                } else if ((emitter_state->unk_24 != -1 && (u8 *)coll_hit_result.moby == moby_array + (emitter_state->unk_24 << 8)) ||
-                           (emitter_state->unk_28 != -1 && (u8 *)coll_hit_result.moby == moby_array + (emitter_state->unk_28 << 8))) {
+                } else if ((emitter_state->moby_index != -1 && (u8 *)coll_hit_result.moby == moby_array + (emitter_state->moby_index << 8)) ||
+                           (emitter_state->moby_index2 != -1 && (u8 *)coll_hit_result.moby == moby_array + (emitter_state->moby_index2 << 8))) {
                     tgt = (u8 *)coll_hit_result.moby;
                 }
             } else {
@@ -278,8 +278,8 @@ void laser_beam_trace(struct Moby *emitter, LaserBeamTraceLaserEmitterVars *emit
                     continue;
                 }
                 tgt = 0;
-                if ((emitter_state->unk_24 != -1 && v->tgt == moby_array + (emitter_state->unk_24 << 8)) ||
-                    (emitter_state->unk_28 != -1 && v->tgt == moby_array + (emitter_state->unk_28 << 8))) {
+                if ((emitter_state->moby_index != -1 && v->tgt == moby_array + (emitter_state->moby_index << 8)) ||
+                    (emitter_state->moby_index2 != -1 && v->tgt == moby_array + (emitter_state->moby_index2 << 8))) {
                     tgt = v->tgt;
                 }
             }
@@ -391,7 +391,7 @@ void laser_beam_trace(struct Moby *emitter, LaserBeamTraceLaserEmitterVars *emit
                 if ((u8 *)coll_hit_result.moby == slot->moby && frame_counter - slot->time < 50) {
                     continue;
                 }
-            } else if (y->attacker == emitter && y->unk_1C < 49) {
+            } else if (y->attacker == emitter && y->attacker_frames < 49) {
                 continue;
             }
         }

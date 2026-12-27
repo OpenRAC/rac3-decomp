@@ -42,7 +42,7 @@ void camera_blend_start_boot_us(struct Moby *obj) {
             vec_set_length((s32)&v[0],p->unk_240+0xC0,1.0f);
             vec_set_length((s32)&v[1],p->unk_240+0xD0,1.0f);
             vec_set_length((s32)&v[2],p->unk_240+0xE0,1.0f);
-            camera_blend_orbit_setup(p->unk_310,(u8 *)obj+0x30,p->unk_50+0x30,&v[0],&v[1],&v[2]);
+            camera_blend_orbit_setup(p->unk_310,(u8 *)obj+0x30,p->rgb+0x30,&v[0],&v[1],&v[2]);
             matrix_rotation_to_quaternion(&p->quat_350,obj);
             p->quat_370=p->quat_350;
         }

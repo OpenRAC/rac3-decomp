@@ -23,10 +23,10 @@ typedef struct {
     u8 pad0[0x11C];
     S_006A8138_obj *obj;
     u8 pad120[0x470 - 0x120];
-    s32 unk_470;
-    u8 unk_474;
+    s32 inviter;
+    u8 can_offer_rematch;
     u8 pad475[3];
-    s32 unk_478;
+    s32 rematch_world;
 } ResultsRematchButtonData;
 extern f32 mp_results_rematch_bounds_us[];
 extern u8 mp_results_empty_text_us[];
@@ -46,19 +46,19 @@ void mp_results_rematch_prompt_us(void *a0)
 
     if (mp_network_state_us[0x174 / 4] == 0 &&
         (mp_network_state_us[0x170 / 4] != 0 || ((u8 *)mp_network_state_us)[0x168] != 0)) {
-        p->unk_474 = 1;
+        p->can_offer_rematch = 1;
     } else {
-        p->unk_474 = 0;
+        p->can_offer_rematch = 0;
         mp_menu_set_footer_left(p, mp_results_empty_text_us);
     }
     if (mp_network_state_us[0x174 / 4] != 0) {
         return;
     }
     w = *mp_lobby_context_us[0x30 / 4];
-    if (((u8 *)mp_network_state_us)[0x168] != 0 && p->unk_478 < 0) {
+    if (((u8 *)mp_network_state_us)[0x168] != 0 && p->rematch_world < 0) {
         vt = p->obj->vt;
         vt->unk_24(p->obj, (s32)text_get_us(0x1297));
-        if (p->unk_470 == -1 || w == p->unk_470) {
+        if (p->inviter == -1 || w == p->inviter) {
             p->obj->vt->unk_1C(p->obj, 3, 0);
             mp_menu_select_item_us(p, 3, 0);
             mp_menu_highlight_set(p, 0, mp_results_rematch_bounds_us[0], mp_results_rematch_bounds_us[1], 3, 3, mp_results_rematch_bounds_us[2], mp_results_rematch_bounds_us[3], 0.026f, 0.25f);
@@ -69,7 +69,7 @@ void mp_results_rematch_prompt_us(void *a0)
     } else {
         vt = p->obj->vt;
         vt->unk_24(p->obj, (s32)text_get_us(0xF8C));
-        if (p->unk_478 != -1) {
+        if (p->rematch_world != -1) {
             p->obj->vt->unk_1C(p->obj, 3, 0);
             mp_menu_select_item_us(p, 3, 0);
             mp_menu_highlight_set(p, 0, mp_results_rematch_bounds_us[0], mp_results_rematch_bounds_us[1], 3, 3, mp_results_rematch_bounds_us[2], mp_results_rematch_bounds_us[3], 0.026f, 0.25f);

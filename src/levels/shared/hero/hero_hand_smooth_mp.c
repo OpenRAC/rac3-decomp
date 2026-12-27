@@ -124,6 +124,6 @@ void hero_hand_smooth_mp(struct MpHero *ratchet, struct HeroHandSmoothRecord *it
     for (j = 0; j < 3; j++) {
         vec_scale(&sum_rows[j], &sum_rows[j], 1.0f / (f32)used_count);
     }
-    matrix_to_angles(sum_rows, &item->unk_F0);
+    matrix_to_angles(sum_rows, &item->rotation);
 }
 /* localdecomp:end func_L39_00644878 */

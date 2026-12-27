@@ -71,7 +71,7 @@ s16 stream_pump_mp(s32 wait) {
         sound_after_pump_stub();
     }
     stream = mp_stream_state;
-    return stream->unk_04;
+    return stream->read_status;
 }
 /* localdecomp:end func_L39_005C2B10 */
 

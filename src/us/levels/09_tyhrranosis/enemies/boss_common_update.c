@@ -45,7 +45,7 @@ s32 boss_common_update_us(struct Moby *a0) {
         return 1;
     }
     p = a0->pvar;
-    e = moby_array_base_tyhrranosis_us + (p->unk_CD0 << 8);
+    e = moby_array_base_tyhrranosis_us + (p->moby_index << 8);
     {
         struct CameraTransformTyhrranosi *g = camera_transform_tyhrranosis_us;
         if (g->boss != 0) {
@@ -84,9 +84,9 @@ s32 boss_common_update_us(struct Moby *a0) {
     }
     if (p->damage.health > 0.0f) {
         if (timer_tick_short_us(&p->timer) != 0 || p->damage.health / 250.0f < (f32)p->unk_D43) {
-            for (q = moby_groups_tyhrranosis_us[p->unk_D28];
-                 (p->unk_D28 & 0xFF) != 0xFF && p->unk_D28 <= moby_group_last_index_tyhrranosis_us && q != 0 &&
-                 ((s16)q[-1] >= 0 || q == moby_groups_tyhrranosis_us[p->unk_D28]);
+            for (q = moby_groups_tyhrranosis_us[p->moby_group];
+                 (p->moby_group & 0xFF) != 0xFF && p->moby_group <= moby_group_last_index_tyhrranosis_us && q != 0 &&
+                 ((s16)q[-1] >= 0 || q == moby_groups_tyhrranosis_us[p->moby_group]);
                  q++) {
                 t = moby_array_base_tyhrranosis_us + ((*q & 0x7FFF) << 8);
                 if (t == 0) {

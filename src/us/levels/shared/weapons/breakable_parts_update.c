@@ -76,8 +76,8 @@ void breakable_parts_update_us(struct Moby *a0)
                     s->e[j].time = 0.0f;
                     a0->ray_coll |= s->e[j].bits;
                     small_blast_spawn_us(a0, t, -1, 0.5f, 13.0f);
-                    if ((s8)q->reaction.unk_12 != -1)
-                        moby_play_sound_us((s8)q->reaction.unk_12, 0, a0);
+                    if ((s8)q->reaction.heavy_hit_sequence != -1)
+                        moby_play_sound_us((s8)q->reaction.heavy_hit_sequence, 0, a0);
                     vec_set_length_us(&v, &t->momentum, 0.0666666701f);
                     bit = 1 << j;
                     crate_debris_spawn_us(a0, bit, &v, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
@@ -91,8 +91,8 @@ void breakable_parts_update_us(struct Moby *a0)
         }
         a0->hit = 0xFF;
         if (q->reaction.state == 0 && q->reaction.unk_13 != 0) {
-            if ((s8)q->reaction.start_animation != -1)
-                moby_play_sound_us((s8)q->reaction.start_animation, 0, a0);
+            if ((s8)q->reaction.light_hit_sequence != -1)
+                moby_play_sound_us((s8)q->reaction.light_hit_sequence, 0, a0);
             explosion_l04_spawn_us(&a0->position, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
             moby_remove_us(a0);
             return;

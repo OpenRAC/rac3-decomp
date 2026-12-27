@@ -29,7 +29,7 @@ typedef struct {
     /* 0x18 */ f32 unk_18;
     /* 0x1C */ f32 unk_1C;
     /* 0x20 */ f32 unk_20;
-    /* 0x24 */ f32 unk_24;
+    /* 0x24 */ f32 fog_far_int;
 } SceneFogSettings;
 typedef struct { u8 pad[0x18]; s32 unk_18; s32 unk_1C; u8 pad20[0x2E - 0x20]; s16 unk_2E; s32 unk_30; u8 pad34[4]; unsigned long unk_38; } P_003BBA08;
 typedef struct { u8 pad[0x1284]; s32 unk_1284; u8 pad1288[0x12B8 - 0x1288]; struct { s32 a, b; } t[1]; } L_003BBA08;
@@ -166,7 +166,7 @@ void screen_chunk_load(s32 load_ship, s32 unused) {
     ratchet->unk_2E8 = -1.0f;
     ratchet->unk_2E0 = 0;
     ratchet->unk_2E4 = 0;
-    ratchet->unk_25C0 = 0;
+    ratchet->body_moby = 0;
     {
         s32 j;
         for (j = 0; j < 1; j++) {
@@ -283,7 +283,7 @@ void screen_chunk_load(s32 load_ship, s32 unused) {
         struct Moby *moby;
         ScreenChunkLoadSceneMobySpawn *spawn;
         s32 mobys_size;
-        n = header->unk_2C;
+        n = header->moby_count;
         moby_array_begin = (struct Moby *)heap_end;
         mobys_size = (n + 0x41) << 8;
         fill_words(heap_end, 0, mobys_size);
@@ -294,16 +294,16 @@ void screen_chunk_load(s32 load_ship, s32 unused) {
             moby_init(moby, spawn->oclass);
             *(u16 *)&moby->draw_dist = 0xFF;
             moby->update_dist = 0xFF;
-            moby->position.x = spawn->unk_04;
-            moby->position.y = spawn->unk_08;
-            moby->position.z = spawn->unk_0C;
-            moby->rotation.x = spawn->unk_10;
-            moby->rotation.y = spawn->unk_14;
-            moby->rotation.z = spawn->unk_18;
+            moby->position.x = spawn->position_x;
+            moby->position.y = spawn->position_y;
+            moby->position.z = spawn->position_z;
+            moby->rotation.x = spawn->rotation_x;
+            moby->rotation.y = spawn->rotation_y;
+            moby->rotation.z = spawn->rotation_z;
             if (moby->pclass != 0) {
-                moby->scale = spawn->unk_1C * ((SceneMobyUnk24 *)moby->pclass)->unk_24;
+                moby->scale = spawn->scale * ((SceneMobyUnk24 *)moby->pclass)->unk_24;
             } else {
-                moby->scale = spawn->unk_1C;
+                moby->scale = spawn->scale;
             }
             matrix_from_angles(sp, &moby->rotation.x);
             spawn++;
@@ -384,7 +384,7 @@ void screen_chunk_load(s32 load_ship, s32 unused) {
         front_render_view.unk_228 = fog->unk_18;
         front_render_view.unk_22C = fog->unk_1C;
         front_render_view.unk_238 = fog->unk_20;
-        front_render_view.unk_23C = fog->unk_24;
+        front_render_view.unk_23C = fog->fog_far_int;
         fog_color_b = front_render_view.unk_258.r;
         fog_color_r = front_render_view.unk_250.r;
         fog_color_g = front_render_view.unk_254.r;

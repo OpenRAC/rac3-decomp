@@ -29,15 +29,15 @@ typedef struct {
 } RequestListRequest;
 typedef struct {
     u8 pad00[0x199];
-    u8 unk_199;
-    s32 unk_19C;
+    u8 list_pending;
+    s32 list_started_at;
     u8 pad1A0[0x10];
-    u16 unk_1B0;
+    u16 capacity;
 } RequestListState;
 typedef struct {
     u8 pad00[0x10];
-    s32 unk_10;
-    s32 unk_14;
+    s32 error;
+    s32 first_error;
 } RequestListLobby;
 
 extern void *medius_send_channel_list_us(void *, void *, s32);
@@ -51,18 +51,18 @@ s32 mp_channel_request_list_us(RequestListState *channels) {
     s32 ret = 1;
     RequestListLobby *d = D_001E1FD0_sda;
 
-    if (channels->unk_199 == 0) {
+    if (channels->list_pending == 0) {
         loc.unk_00 = mp_channel_message_id_us[0];
-        loc.unk_18 = channels->unk_1B0;
+        loc.unk_18 = channels->capacity;
         loc.unk_16 = 1;
-        channels->unk_199 = 1;
-        channels->unk_19C = divide_u64_us(timer_ticks_us(), 0x24000);
+        channels->list_pending = 1;
+        channels->list_started_at = divide_u64_us(timer_ticks_us(), 0x24000);
         dme_get_time_us(loc.unk_20);
         net_set_request_status_us(medius_send_channel_list_us(&loc, mp_channel_list_reply_forwarder_us, 0));
         if (net_get_request_status_us() != 0) {
-            d->unk_10 = 0x48;
-            if (d->unk_14 == 0) {
-                d->unk_14 = 0x48;
+            d->error = 0x48;
+            if (d->first_error == 0) {
+                d->first_error = 0x48;
             }
             ret = 0;
         }

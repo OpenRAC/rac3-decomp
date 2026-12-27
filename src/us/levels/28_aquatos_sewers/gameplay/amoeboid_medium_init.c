@@ -45,26 +45,26 @@ s32 amoeboid_medium_init_us(void *self) {
     a0->parent = 0;
     fa = D_L28_001DDF44_0039CD08 * 0.000277777785f;
     fb = D_L28_001DDF40_0039CD08 * 0.0166666675f;
-    st->unk_A8 |= 5;
-    st->unk_78 = 2.0f;
-    st->unk_70 = 0.75f;
-    st->unk_74 = 0.15000001f;
-    st->unk_7C = 2.0f;
-    st->unk_80 = 12.566371f;
-    st->unk_A0 = 0.34906584f;
-    st->unk_9C = 0.00272222236f;
+    st->walker.flags |= 5;
+    st->walker.step_up = 2.0f;
+    st->walker.radius = 0.75f;
+    st->walker.clearance = 0.15000001f;
+    st->walker.step_down = 2.0f;
+    st->walker.max_slope = 12.566371f;
+    st->walker.turn_limit = 0.34906584f;
+    st->walker.gravity = 0.00272222236f;
     walker_set_params(a0, fa, fb, 0.00698131742f, 0.209439531f);
-    st->damage.unk_28 = 0x14;
-    st->damage.unk_2A = 0xE;
+    st->damage.look_distance = 0x14;
+    st->damage.look_height = 0xE;
     if (st->damage.max_health == 0) {
         st->damage.max_health = 10;
         st->damage.health = 10.0f;
     }
     st->damage.aim_height = 0.25f;
-    st->damage.unk_09 = D_L28_001DDF70_0039CD08;
-    st->damage.unk_34 = 1;
+    st->damage.hit_sound = D_L28_001DDF70_0039CD08;
+    st->damage.riftable = 1;
     st->damage.life_state = 1;
-    st->damage.unk_0F = 0;
+    st->damage.suckable = 0;
     moby_set_state(a0, 3, -1);
     if (a0->cur_seq != 1) moby_anim_blend_us(a0, 1, 0, 0);
     if (st->linked_index != -1 || *(unsigned long *)&st->unk_1C8 != 0xFFFFFFFFUL) {

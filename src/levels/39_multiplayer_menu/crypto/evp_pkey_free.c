@@ -8,7 +8,7 @@ extern void evp_pkey_free_data(void *);
 extern void CRYPTO_free(void *);
 extern char evp_key_reference_source[];
 
-/* struct CheckpointLiveRecord a reference to key. On final release destroy the algorithm data and free the wrapper. */
+/* Drop a reference to key. On final release destroy the algorithm data and free the wrapper. */
 void evp_pkey_free(void *key) {
     if (key == 0) {
         return;

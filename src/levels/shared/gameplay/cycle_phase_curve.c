@@ -142,19 +142,19 @@ void container_update(struct Moby *moby) {
         }
         /* Bit 0x80 of pvars +0x152 marks it as resting; the low bits count its contents. */
         pvars->unk_152 |= 0x80;
-        if (pvars->unk_30 <= 0.0f) pvars->unk_30 = 30.0f;
-        if (pvars->unk_34 <= 0) pvars->unk_30 = 30.0f;
+        if (pvars->damage.health <= 0.0f) pvars->damage.health = 30.0f;
+        if (pvars->damage.max_health <= 0) pvars->damage.health = 30.0f;
         moby_set_state(moby, 1, -1);
     /* State 0 runs on into this case. */
     case 1:
         old_bangles = moby->bangles;
-        if (enemy_take_hit_from_pvars(moby, 0, 0, 0)) pvars->unk_36 = pvars->unk_150;
+        if (enemy_take_hit_from_pvars(moby, 0, 0, 0)) pvars->damage.hit_delay = pvars->unk_150;
         if (old_bangles != moby->bangles && !moby->class_byte) {
             moby_play_sound(0, 0, moby);
             moby->class_byte = 17;
         }
         if (moby->class_byte) moby->class_byte--;
-        if (pvars->unk_30 <= 0.0f) {
+        if (pvars->damage.health <= 0.0f) {
             vu0_v4 *p = &bottom;
             *(vu0_q *)p = *(vu0_q *)&moby->matrix[2];
             vec_set_length(p, p, 0.0400000028f);
@@ -214,8 +214,8 @@ struct Moby *moby_l03_spawn_at_moby(struct MobySpawnAtSource *source, s32 class_
         moby->position = source->position;
         moby->rotation = source->rotation;
         moby->light = source->light;
-        moby->update_dist = source->unk_30;
-        moby->draw_dist = source->unk_30;
+        moby->update_dist = source->update_dist;
+        moby->draw_dist = source->update_dist;
         moby->parent = source;
         moby->in_view = 1;
         if (moby->pclass != 0) {

@@ -11,12 +11,12 @@ struct Moby;
 
 /* Used by droid_spawner_find_free_slot. */
 struct DroidSpawnerFindRecord {
-    /* 0x00 */ u8 unk_00[0x1c];
+    /* 0x00 */ u8 bsphere[0x1c];
     /* 0x1C */ void *unk_1C;
-    /* 0x20 */ u8 unk_20[0x11];
-    /* 0x31 */ u8 unk_31;
-    /* 0x32 */ u8 unk_32[0x78];
-    /* 0xAA */ s16 unk_AA;
+    /* 0x20 */ u8 state[0x11];
+    /* 0x31 */ u8 in_view;
+    /* 0x32 */ u8 draw_dist[0x78];
+    /* 0xAA */ s16 oclass;
 };
 
 /* Used by net_msg_header. */

@@ -28,7 +28,7 @@ s32 boss_retreat_update_us(struct Moby *a0, s32 a1, s32 a2, s32 a3) {
         moby_set_phase(a0, 1);
         return 0;
     }
-    if (timer_tick_short_us(&p->unk_D38)) {
+    if (timer_tick_short_us(&p->timer)) {
         boss_replan_to_hero_us(a0, a1, a2, a3, 1);
         return 0;
     }

@@ -37,8 +37,8 @@ s32 tyhrranoid_fly_path_us(struct Moby *obj, s32 path_index) {
     sub->angle = a;
     sub->unk_3B4 = fast_sin_us(a) * tyhrranoid_hover_bob_height_us;
     obj->position.z += sub->unk_3B4;
-    moby_bank_with_velocity_us(obj, sub->velocity, sub->turn_speed);
-    walker_turn_towards(obj, fast_atan2_us(sub->unk_130 - obj->position.x, sub->unk_134 - obj->position.y));
+    moby_bank_with_velocity_us(obj, &sub->walker.velocity.x, sub->walker.turn_speed);
+    walker_turn_towards(obj, fast_atan2_us(sub->target_info.position.x - obj->position.x, sub->target_info.position.y - obj->position.y));
     return result;
 }
 /* localdecomp:end func_L13_003ACFF0 */

@@ -73,10 +73,10 @@ void ranger_net_think_us(struct Moby *m) {
             v->state = 2;
             return;
         }
-        if (v->unk_2C8 == -1) {
+        if (v->map_path_index == -1) {
             return;
         }
-        path = D_L40_0028FF00[v->unk_2C8];
+        path = D_L40_0028FF00[v->map_path_index];
         if (v->old2 != -1 && !(vec_distance_xy_us(&m->position, &((SplinePath *) path)->points[v->old2]) < 1.0f)) {
             return;
         }
@@ -129,8 +129,8 @@ void ranger_net_think_us(struct Moby *m) {
         s32 delay;
 
         path = 0;
-        if (v->unk_2C8 != -1) {
-            path = D_L40_0028FF00[v->unk_2C8];
+        if (v->map_path_index != -1) {
+            path = D_L40_0028FF00[v->map_path_index];
         }
         r = -1.0f;
         if (mp_map_id_us[0] == 0x2D || mp_map_id_us[0] == 0x37) {
@@ -154,7 +154,7 @@ void ranger_net_think_us(struct Moby *m) {
             return;
         }
         idx = v->old;
-        if (v->unk_2C8 != -1 && path != 0 && vec_distance_xy_us(&m->position, &((SplinePath *) path)->points[idx]) < 0.5f && !rand_below_mp_us(0x63)) {
+        if (v->map_path_index != -1 && path != 0 && vec_distance_xy_us(&m->position, &((SplinePath *) path)->points[idx]) < 0.5f && !rand_below_mp_us(0x63)) {
             best = 99999.0f;
             if (!target_resolve(v->uid, &pos, -1, 1)) {
                 return;
@@ -167,7 +167,7 @@ void ranger_net_think_us(struct Moby *m) {
                 }
             }
         }
-        if (v->unk_2C8 == -1) {
+        if (v->map_path_index == -1) {
             return;
         }
         old = v->old;

@@ -45,8 +45,8 @@ s32 soldier_fire_shot_us(struct Moby *obj) {
         v->unk_382 = 4;
         n = 2;
     }
-    a = v->aim;
-    p = v->target;
+    a = v->target_info.position;
+    p = v->target_info.target;
     if (p != 0 && a.z + 5.0f < obj->position.z)
         a = p->unk_10;
     if (rand_below_us(4) == 0) {
@@ -68,7 +68,7 @@ s32 soldier_fire_shot_us(struct Moby *obj) {
     vec_set_length_us(&g, &g, 0.25f);
     p = shot_spawn_us(obj, &f, &g, v->damage.damage, 0);
     if (p != 0)
-        p->unk_B8 = obj;
+        p->parent = obj;
     return 1;
 }
 /* localdecomp:end func_L19_003B08B0 */

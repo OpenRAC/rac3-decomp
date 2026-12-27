@@ -19,13 +19,13 @@ extern struct MpLobbyContext *D_001E1FD0_sda;
 /* localdecomp:start func_L39_006D25C0 */
 typedef struct {
     u8 pad0[3];
-    u8 unk_03;
+    u8 info_pending;
     u8 pad4[8];
-    s32 unk_0C;
+    s32 info_time;
     u8 pad10[2];
-    u8 unk_12;
+    u8 players_pending;
     u8 pad13[5];
-    s32 unk_18;
+    s32 player_time;
 } DrainQueriesState;
 
 /* Waits in two loops (one per pending flag) for `net_get_request_status_us` to report done, giving up with error
@@ -35,7 +35,7 @@ s32 mp_game_drain_queries_us(DrainQueriesState *a0) {
     s32 r2;
     struct MpLobbyContext *g = D_001E1FD0_sda;
 
-    if (a0->unk_03) {
+    if (a0->info_pending) {
         struct MpNetworkState *p = (struct MpNetworkState *)mp_network_state_us;
 
         do {
@@ -49,15 +49,15 @@ s32 mp_game_drain_queries_us(DrainQueriesState *a0) {
         g->pumping = 1;
         mp_net_pump_us();
         g->pumping = 0;
-        if ((s32) divide_u64_us(timer_ticks_us(), 0x24000) - a0->unk_0C >= 0x3A99) {
+        if ((s32) divide_u64_us(timer_ticks_us(), 0x24000) - a0->info_time >= 0x3A99) {
             r1 = 0;
             break;
         }
-        } while (a0->unk_03);
+        } while (a0->info_pending);
     }
-    a0->unk_03 = 0;
+    a0->info_pending = 0;
     r2 = 1;
-    if (a0->unk_12) {
+    if (a0->players_pending) {
         struct MpNetworkState *p = (struct MpNetworkState *)mp_network_state_us;
 
         do {
@@ -71,13 +71,13 @@ s32 mp_game_drain_queries_us(DrainQueriesState *a0) {
         g->pumping = 1;
         mp_net_pump_us();
         g->pumping = 0;
-        if ((s32) divide_u64_us(timer_ticks_us(), 0x24000) - a0->unk_18 >= 0x3A99) {
+        if ((s32) divide_u64_us(timer_ticks_us(), 0x24000) - a0->player_time >= 0x3A99) {
             r2 = 0;
             break;
         }
-        } while (a0->unk_12);
+        } while (a0->players_pending);
     }
-    a0->unk_12 = 0;
+    a0->players_pending = 0;
     return r1 || r2;
 }
 /* localdecomp:end func_L39_006D25C0 */

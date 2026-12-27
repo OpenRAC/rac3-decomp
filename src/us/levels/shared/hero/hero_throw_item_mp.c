@@ -68,7 +68,7 @@ void hero_throw_item_mp_us(struct MpHero *o) {
     struct HeroThrowItemVars *p;
     u8 *q;
 
-    if (o->unk_46A != 0) {
+    if (o->thrown != 0) {
         return;
     }
     o->unk_24A0 = 0;
@@ -91,7 +91,7 @@ void hero_throw_item_mp_us(struct MpHero *o) {
         ThrowRotationMatrix a;
         ThrowRotationMatrix b;
 
-        o->unk_46A = 1;
+        o->thrown = 1;
         m->state = 10;
         m->state_time = 0;
         p = m->pvar;

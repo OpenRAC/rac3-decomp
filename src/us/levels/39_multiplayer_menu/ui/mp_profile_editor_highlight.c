@@ -5,16 +5,16 @@
 /* localdecomp:start func_L39_006B4B08 */
 typedef struct ProfileEditorWidthData {
     char _p0[0x8];
-    f32 unk_08;
-    f32 unk_0C;
-    f32 unk_10;
-    f32 unk_14;
-    f32 unk_18;
-    f32 unk_1C;
+    f32 width;
+    f32 height;
+    f32 offset_x;
+    f32 offset_y;
+    f32 border_x;
+    f32 border_y;
 } ProfileEditorWidthData;
 typedef struct ProfileEditorScreen {
     char _p0[0x110];
-    struct MpWidget *unk_110[0x60];
+    struct MpWidget *items[0x60];
     s32 state;
 } ProfileEditorScreen;
 
@@ -42,24 +42,24 @@ s32 mp_profile_editor_highlight_us(void *screen) {
     case 5:
     case 6:
         p = &mp_profile_editor_field_highlight_us;
-        a = p->unk_08;
-        b = p->unk_0C;
-        c = p->unk_10;
-        d = p->unk_14;
-        e = p->unk_18;
-        f = p->unk_1C;
+        a = p->width;
+        b = p->height;
+        c = p->offset_x;
+        d = p->offset_y;
+        e = p->border_x;
+        f = p->border_y;
         break;
     case 7:
         p = &mp_profile_editor_text_highlight_us;
-        a = p->unk_08;
-        b = p->unk_0C;
-        c = p->unk_10;
-        d = p->unk_14;
-        e = p->unk_18;
-        f = p->unk_1C;
+        a = p->width;
+        b = p->height;
+        c = p->offset_x;
+        d = p->offset_y;
+        e = p->border_x;
+        f = p->border_y;
         break;
     }
-    o = menu->unk_110[menu->state];
+    o = menu->items[menu->state];
     o->vtable->get_position(o, &x, &y);
     mp_menu_highlight_set(menu, 3, 3, 3, x + c, y + d, a, b, e, f);
     return 0;

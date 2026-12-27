@@ -45,7 +45,7 @@ void obani_force_field_draw_us(struct ObaniForceFieldRecord *a0)
     m[1] = *(vu0_q *)&a0->unk_D0;
     m[2] = *(vu0_q *)&a0->unk_E0;
     m[3] = p;
-    v = a0->unk_68;
+    v = a0->pvar;
     vec_scale_us(&m[0], &m[0], obani_force_field_scale_x_us);
     vec_scale_us(&m[1], &m[1], obani_force_field_scale_y_us);
     vec_scale_us(&m[2], &m[2], obani_force_field_scale_z_us);

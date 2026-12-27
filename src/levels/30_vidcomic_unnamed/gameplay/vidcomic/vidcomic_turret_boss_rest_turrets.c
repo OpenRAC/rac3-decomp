@@ -17,11 +17,11 @@ void vidcomic_turret_boss_rest_turrets(struct Moby *moby) {
     struct VidcomicTurretBossVars *pvars = moby->pvar;
 
     if (timer_tick(&pvars->duration_110)) {
-        vidcomic_turret_setup(vidcomic_boss_moby_array_base + (pvars->unk_104 << 8), -0.77f, 4, 0x3C);
-        vidcomic_turret_setup(vidcomic_boss_moby_array_base + (pvars->unk_108 << 8), -0.77f, 4, 0x3C);
+        vidcomic_turret_setup(vidcomic_boss_moby_array_base + (pvars->moby_index3 << 8), -0.77f, 4, 0x3C);
+        vidcomic_turret_setup(vidcomic_boss_moby_array_base + (pvars->moby_index4 << 8), -0.77f, 4, 0x3C);
     }
     if (timer_tick(&pvars->duration_120)) {
-        vidcomic_turret_setup(vidcomic_boss_moby_array_base + (pvars->unk_114 << 8), -0.77f, 4, 0x3C);
+        vidcomic_turret_setup(vidcomic_boss_moby_array_base + (pvars->moby_index5 << 8), -0.77f, 4, 0x3C);
         vidcomic_turret_setup(vidcomic_boss_moby_array_base + (pvars->unk_118 << 8), -0.77f, 4, 0x3C);
     }
 }

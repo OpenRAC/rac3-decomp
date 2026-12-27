@@ -244,7 +244,7 @@ void projectile_spark_trail(void *moby_ptr, void *cur_pos, void *prev_pos) {
     e = particle_spawn_with_velocity_mp(&moby->position, &spot, colour, 0xFF, rand_int_mp(8, 17), 0, -1, -1, 94500.0f, 0);
     if (e != 0) {
         e->unk_2C = 0.0024f;
-        e->unk_02 = sparkle_textures[0][0];
+        e->texture = sparkle_textures[0][0];
     }
 }
 /* localdecomp:end func_L39_00534530 */
@@ -321,7 +321,7 @@ void projectile_ember_trail(void *moby_ptr, void *cur_pos, void *prev_pos) {
     q = particle_spawn_with_velocity_mp(&moby->position, &v, colour, 0xFF, rand_int_mp(8, 0x11), 0, -1, -1, 94500.0f, 0);
     if (q != 0) {
         q->unk_2C = 0.0024f;
-        q->unk_02 = *sparkle_textures[0];
+        q->texture = *sparkle_textures[0];
     }
 }
 /* localdecomp:end func_L39_00534880 */

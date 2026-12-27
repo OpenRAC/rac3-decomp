@@ -130,8 +130,8 @@ void starport_weapon_character_update(struct Moby *moby) {
             moby->mode_flags |= 1;
             if (game_mode_starport_0035AF90 == 2) {
                 moby_table = moby_table_info_starport[1];
-                ((struct Moby *)(moby_table + pvars->unk_24C * 256))->mode_flags |= 1;
-                (moby_table + pvars->unk_24C * 256)[0x31] = 0;
+                ((struct Moby *)(moby_table + pvars->moby_index * 256))->mode_flags |= 1;
+                (moby_table + pvars->moby_index * 256)[0x31] = 0;
             }
         }
         one = 1;
@@ -146,7 +146,7 @@ void starport_weapon_character_update(struct Moby *moby) {
         }
         break;
     case 7:
-        moby_remove(moby_table_info_starport[1] + (pvars->unk_24C << 8));
+        moby_remove(moby_table_info_starport[1] + (pvars->moby_index << 8));
         moby_remove(moby);
         return;
     }

@@ -35,10 +35,10 @@ void phoenix_actor_idle_update_us(struct Moby *a) {
     case 2:
         if (moby_state_entered(a) != 0) {
             if (a->cur_seq != 1) moby_anim_blend_us(a, 1, 0, 10);
-            s->unk_128 = rand_int_us(0x226, 0x352);
+            s->timer = rand_int_us(0x226, 0x352);
         }
-        if (timer_tick_us(&s->unk_128) != 0) {
-            s->unk_128 = rand_int_us(0x226, 0x352);
+        if (timer_tick_us(&s->timer) != 0) {
+            s->timer = rand_int_us(0x226, 0x352);
             if (a->cur_seq != 2) moby_anim_blend_us(a, 2, 0, 20);
         } else if ((a->anim_flags & 2) != 0) {
             if (a->cur_seq != 1) moby_anim_blend_us(a, 1, 0, 20);

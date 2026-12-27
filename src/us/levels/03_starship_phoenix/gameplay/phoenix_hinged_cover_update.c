@@ -7,8 +7,8 @@
 
 /* localdecomp:start func_L03_003A08E0 */
 typedef struct {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ f32 unk_04;
+    /* 0x00 */ s32 cuboid;
+    /* 0x04 */ f32 open_amount;
 } PhoenixHingedCoverVars;
 
 extern f32 D_001DE420_sda; __asm__(".extern D_001DE420_sda, 4");
@@ -47,34 +47,34 @@ void phoenix_hinged_cover_update_us(struct Moby *self) {
         }
         break;
     case 2:
-        s->unk_04 = s->unk_04 + D_001DE420_sda;
-        if (s->unk_04 >= 1.0f) {
-            s->unk_04 = 1.0f;
+        s->open_amount = s->open_amount + D_001DE420_sda;
+        if (s->open_amount >= 1.0f) {
+            s->open_amount = 1.0f;
             moby_set_state(self, 3, -1);
         }
-        self->rotation.y = cosine_ease_us(0.0f, D_001DE41C_sda * 0.017453292f, s->unk_04);
-        if (point_in_cuboid_us(hero_position_us, s->unk_00, 0) == 0) {
+        self->rotation.y = cosine_ease_us(0.0f, D_001DE41C_sda * 0.017453292f, s->open_amount);
+        if (point_in_cuboid_us(hero_position_us, s->cuboid, 0) == 0) {
             moby_set_state(self, 4, -1);
         }
         break;
     case 3:
-        if (point_in_cuboid_us(hero_position_us, s->unk_00, 0) == 0) {
+        if (point_in_cuboid_us(hero_position_us, s->cuboid, 0) == 0) {
             moby_set_state(self, 4, -1);
         }
         break;
     case 4:
-        s->unk_04 = s->unk_04 - D_001DE420_sda;
-        if (s->unk_04 <= 0.0f) {
-            s->unk_04 = 0.0f;
+        s->open_amount = s->open_amount - D_001DE420_sda;
+        if (s->open_amount <= 0.0f) {
+            s->open_amount = 0.0f;
             moby_set_state(self, 5, -1);
         }
-        self->rotation.y = cosine_ease_us(0.0f, D_001DE41C_sda * 0.017453292f, s->unk_04);
-        if (point_in_cuboid_us(hero_position_us, s->unk_00, 0) != 0) {
+        self->rotation.y = cosine_ease_us(0.0f, D_001DE41C_sda * 0.017453292f, s->open_amount);
+        if (point_in_cuboid_us(hero_position_us, s->cuboid, 0) != 0) {
             moby_set_state(self, 2, -1);
         }
         break;
     case 5:
-        if (point_in_cuboid_us(hero_position_us, s->unk_00, 0) != 0) {
+        if (point_in_cuboid_us(hero_position_us, s->cuboid, 0) != 0) {
             moby_set_state(self, 2, -1);
         }
         break;

@@ -223,7 +223,7 @@ typedef struct {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ vu0_v4 pos;
     /* 0x20 */ u8 unk_20[0x14];
-    /* 0x34 */ u16 unk_34;
+    /* 0x34 */ u16 mode_flags;
     /* 0x36 */ u8 unk_36[0x32];
     /* 0x68 */ TeleporterPadDepartureVars *s;
     /* 0x6C */ u8 unk_6C[0x74];
@@ -273,7 +273,7 @@ void teleporter_pad_departure_effect(TeleporterPadDepartureMoby *m) {
     u8 *p;
 
     s = m->s;
-    if (m->unk_34 & 1) return;
+    if (m->mode_flags & 1) return;
     b = angle_add(s->angle, 0.7853982f);
     F28_BURST(s->angle, unk_4C, 40, 45, F28_NEWV)
     F28_BURST(angle_add(s->angle, 3.1415927f), unk_4C, 40, 45, F28_SAMEV)
@@ -316,7 +316,7 @@ typedef struct {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ vu0_v4 pos;
     /* 0x20 */ u8 unk_20[0x14];
-    /* 0x34 */ u16 unk_34;
+    /* 0x34 */ u16 mode_flags;
     /* 0x36 */ u8 unk_36[0x32];
     /* 0x68 */ TeleporterPadArrivalVars *s;
     /* 0x6C */ u8 unk_6C[0x74];
@@ -360,7 +360,7 @@ void teleporter_pad_arrival_effect(TeleporterPadArrivalMoby *m) {
     u8 *p;
 
     s = m->s;
-    if (m->unk_34 & 1) return;
+    if (m->mode_flags & 1) return;
     b = angle_add(s->angle, 0.7853982f);
     BB0_BURST(s->angle, unk_4C, 40, 45, BB0_NEWV)
     BB0_BURST(angle_add(s->angle, 3.1415927f), unk_4C, 40, 45, BB0_SAMEV)

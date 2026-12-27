@@ -128,7 +128,7 @@ void obani_boss_update(struct Moby *moby) {
                 moby_set_state(moby, 5, -1);
             }
             if (moby->parent != 0 && obani_boss_state_is_6(moby->parent) == 0) {
-                pvars->unk_306 = 100;
+                pvars->timer = 100;
             }
         }
         break;
@@ -137,10 +137,10 @@ void obani_boss_update(struct Moby *moby) {
             break;
         }
         if (moby_substate_entered(moby) != 0 || moby->state == 1) {
-            pvars->unk_306 = 100;
+            pvars->timer = 100;
             moby_set_state(moby, 0x13, -1);
         }
-        if (moby->state == 0x13 && timer_tick_short(&pvars->unk_306) != 0) {
+        if (moby->state == 0x13 && timer_tick_short(&pvars->timer) != 0) {
             moby_set_state(moby, 1, 0);
         }
         break;
@@ -149,10 +149,10 @@ void obani_boss_update(struct Moby *moby) {
             break;
         }
         if (moby_substate_entered(moby) != 0 || moby->state == 1) {
-            pvars->unk_306 = 0x32;
+            pvars->timer = 0x32;
             moby_set_state(moby, 0x12, -1);
         }
-        if (moby->state == 0x12 && timer_tick_short(&pvars->unk_306) != 0) {
+        if (moby->state == 0x12 && timer_tick_short(&pvars->timer) != 0) {
             moby_set_state(moby, 1, 0);
         }
         break;
@@ -161,10 +161,10 @@ void obani_boss_update(struct Moby *moby) {
             break;
         }
         if (moby_substate_entered(moby) != 0 || moby->state == 1) {
-            pvars->unk_306 = 0x25;
+            pvars->timer = 0x25;
             moby_set_state(moby, 0x11, -1);
         }
-        if (moby->state == 0x11 && timer_tick_short(&pvars->unk_306) != 0) {
+        if (moby->state == 0x11 && timer_tick_short(&pvars->timer) != 0) {
             moby_set_state(moby, 1, 0);
         }
         break;
@@ -180,17 +180,17 @@ void obani_boss_update(struct Moby *moby) {
         }
         if (moby_substate_entered(moby) != 0) {
             pvars->unk_30C = 0;
-            pvars->unk_306 = 500;
+            pvars->timer = 500;
             moby_set_state(moby, 0x14, -1);
         } else {
             if (moby->state == 1) {
                 moby_set_state(moby, 0x14, -1);
             } else if (moby->state == 0xD) {
-                if (timer_tick_short(&pvars->unk_306) != 0) {
+                if (timer_tick_short(&pvars->timer) != 0) {
                     moby_set_state(moby, 0x10, -1);
                 }
-                walker_step_facing_point(moby, &pvars->unk_B0);
-                if (vec_distance_xy(&moby->position, &pvars->unk_B0) <= 5.0f) {
+                walker_step_facing_point(moby, &pvars->target_info.position);
+                if (vec_distance_xy(&moby->position, &pvars->target_info.position) <= 5.0f) {
                     moby_set_state(moby, 0x14, -1);
                 }
             } else if (moby->state == 0x14 && moby->cur_seq == 9 && (moby->anim_flags & 2)) {
@@ -213,19 +213,19 @@ void obani_boss_update(struct Moby *moby) {
             break;
         }
         if (moby_substate_entered(moby) != 0 || moby->state == 1) {
-            pvars->unk_306 = 0x32;
+            pvars->timer = 0x32;
             pvars->unk_308 = 0.02f;
             moby->mode_flags |= 0x808;
-            pvars->unk_E1 = 0xFF;
-            pvars->unk_E2 = 0xFF;
+            pvars->light_hit_sequence = 0xFF;
+            pvars->heavy_hit_sequence = 0xFF;
             moby_set_state(moby, 0x17, -1);
         }
-        if (timer_tick_short(&pvars->unk_306) != 0) {
+        if (timer_tick_short(&pvars->timer) != 0) {
             s8 c;
             moby->opacity = 0;
             moby->scale = ((ObaniBossClass *)moby->pclass)->scale;
-            pvars->unk_E1 = 0x15;
-            pvars->unk_E2 = 0x17;
+            pvars->light_hit_sequence = 0x15;
+            pvars->heavy_hit_sequence = 0x17;
             moby->collision = 0;
             moby->mode_flags = (moby->mode_flags | 0x41) & 0xEFFF;
             moby_sounds_stop(moby, 1);
@@ -237,22 +237,22 @@ void obani_boss_update(struct Moby *moby) {
                 pvars->unk_300 = c;
             }
             moby->hit = 0xFF;
-            pvars->unk_108 = 0;
+            pvars->flags = 0;
             moby_set_state(moby, 1, 9);
             return;
         }
-        moby->opacity = lerp_int(0, 0x80, pvars->unk_306 * pvars->unk_308);
+        moby->opacity = lerp_int(0, 0x80, pvars->timer * pvars->unk_308);
         break;
     case 8:
         if (moby->state == 0x18 || obani_boss_is_defeated(moby) != 0) {
             break;
         }
         if (moby_substate_entered(moby) != 0 || moby->state == 1) {
-            pvars->unk_306 = 100;
+            pvars->timer = 100;
             pvars->unk_308 = 0.01f;
             moby->mode_flags |= 0x808;
-            pvars->unk_E1 = 0xFF;
-            pvars->unk_E2 = 0xFF;
+            pvars->light_hit_sequence = 0xFF;
+            pvars->heavy_hit_sequence = 0xFF;
             obani_boss_last_hero_health = hero_health[0];
             moby_set_state(moby, 0x17, -1);
         }
@@ -262,11 +262,11 @@ void obani_boss_update(struct Moby *moby) {
             moby->mode_flags |= c->unk_44 & 0x1000;
             moby->collision = c->collision;
         }
-        if (timer_tick_short(&pvars->unk_306) != 0) {
+        if (timer_tick_short(&pvars->timer) != 0) {
             s8 c;
             moby->opacity = 0x80;
-            pvars->unk_E1 = 0x15;
-            pvars->unk_E2 = 0x17;
+            pvars->light_hit_sequence = 0x15;
+            pvars->heavy_hit_sequence = 0x17;
             c = pvars->unk_301;
             if (c == 2) {
                 pvars->unk_300 = c;
@@ -274,10 +274,10 @@ void obani_boss_update(struct Moby *moby) {
                 pvars->unk_300 = c;
             }
             moby->hit = 0xFF;
-            pvars->unk_108 = 0;
+            pvars->flags = 0;
             moby_set_state(moby, 1, 0);
         } else {
-            moby->opacity = lerp_int(0x80, 0, pvars->unk_306 * pvars->unk_308);
+            moby->opacity = lerp_int(0x80, 0, pvars->timer * pvars->unk_308);
         }
         break;
     }
@@ -295,7 +295,7 @@ void obani_boss_update(struct Moby *moby) {
             boss_fight_line_start(moby->parent, rand_int(10, 0x10), 1);
             moby_anim_blend(moby, 1, 0, 8);
         }
-        if (timer_tick_short(&pvars->unk_306) != 0 || (moby->anim_flags & 2)) {
+        if (timer_tick_short(&pvars->timer) != 0 || (moby->anim_flags & 2)) {
             moby_set_state(moby, 1, -1);
         }
         break;
@@ -371,7 +371,7 @@ void obani_boss_update(struct Moby *moby) {
             f32 t;
             if (moby_state_entered(moby) != 0) {
                 moby_anim_blend(moby, 0x14, 0, 8);
-                pvars->unk_230 = zero_vector_phoenix_attack;
+                pvars->walker_velocity = zero_vector_phoenix_attack;
                 pvars->unk_240 = 0;
             }
             t = moby_anim_frame_number(moby);
@@ -387,18 +387,18 @@ void obani_boss_update(struct Moby *moby) {
             moby_anim_blend(moby, 10, 0, 8);
         }
         angle_approach(&moby->rotation.z, fast_atan2(hero_moby[0]->position.x - moby->position.x, hero_moby[0]->position.y - moby->position.y),
-                          &pvars->goal, pvars->unk_1A4 * 5.0f, pvars->unk_1A8 * 5.0f, pvars->unk_1AC + pvars->unk_1AC, 0);
+                          &pvars->goal, pvars->turn_accel * 5.0f, pvars->turn_brake * 5.0f, pvars->max_turn_speed + pvars->max_turn_speed, 0);
         if (moby->cur_seq == 10 && anim_frame_reached(12.0f, moby) != 0) {
             moby_point_position(moby, 3, &point);
-            if (pvars->unk_C4 == 1) {
-                vec_sub_ab(&velocity, &pvars->unk_B0, &point);
+            if (pvars->target_info.valid == 1) {
+                vec_sub_ab(&velocity, &pvars->target_info.position, &point);
                 vec_set_length(&velocity, &velocity, 0.40000004f);
             } else {
                 velocity.x = fast_cos(moby->rotation.z) * 0.40000004f;
                 velocity.y = fast_sin(moby->rotation.z) * 0.40000004f;
                 velocity.z = 0.0f;
             }
-            obani_bullet_spawn(moby, pvars->target, &point, &velocity, 0.0f, pvars->damage);
+            obani_bullet_spawn(moby, pvars->target_info.target, &point, &velocity, 0.0f, pvars->damage_record.damage2);
         }
         if (moby->anim_flags & 2) {
             moby_anim_blend(moby, 0, 0, 8);
@@ -409,20 +409,20 @@ void obani_boss_update(struct Moby *moby) {
             moby_anim_blend(moby, 11, 0, 8);
         }
         angle_approach(&moby->rotation.z, fast_atan2(hero_moby[0]->position.x - moby->position.x, hero_moby[0]->position.y - moby->position.y),
-                          &pvars->goal, pvars->unk_1A4 * 5.0f, pvars->unk_1A8 * 5.0f, pvars->unk_1AC + pvars->unk_1AC, 0);
+                          &pvars->goal, pvars->turn_accel * 5.0f, pvars->turn_brake * 5.0f, pvars->max_turn_speed + pvars->max_turn_speed, 0);
         if (moby->cur_seq == 11 && anim_frame_reached(13.0f, moby) != 0) {
             moby_point_position(moby, 3, &point);
             point.z -= 0.5f;
-            if (pvars->unk_C4 == 1) {
-                velocity.x = fast_cos(fast_atan2(pvars->unk_B0.x - point.x, pvars->unk_B0.y - point.y)) * 0.40000004f;
-                velocity.y = fast_sin(fast_atan2(pvars->unk_B0.x - point.x, pvars->unk_B0.y - point.y)) * 0.40000004f;
+            if (pvars->target_info.valid == 1) {
+                velocity.x = fast_cos(fast_atan2(pvars->target_info.position.x - point.x, pvars->target_info.position.y - point.y)) * 0.40000004f;
+                velocity.y = fast_sin(fast_atan2(pvars->target_info.position.x - point.x, pvars->target_info.position.y - point.y)) * 0.40000004f;
                 velocity.z = 0.0f;
             } else {
                 velocity.x = fast_cos(moby->rotation.z) * 0.40000004f;
                 velocity.y = fast_sin(moby->rotation.z) * 0.40000004f;
                 velocity.z = 0.0f;
             }
-            obani_homing_shot_spawn(moby, pvars->target, &point, &velocity, 0.0f, pvars->damage);
+            obani_homing_shot_spawn(moby, pvars->target_info.target, &point, &velocity, 0.0f, pvars->damage_record.damage2);
         }
         if (moby->anim_flags & 2) {
             moby_anim_blend(moby, 0, 0, 8);
@@ -433,17 +433,17 @@ void obani_boss_update(struct Moby *moby) {
             moby_anim_blend(moby, 0x1B, 0, 8);
         }
         angle_approach(&moby->rotation.z, fast_atan2(hero_moby[0]->position.x - moby->position.x, hero_moby[0]->position.y - moby->position.y),
-                          &pvars->goal, pvars->unk_1A4 * 5.0f, pvars->unk_1A8 * 5.0f, pvars->unk_1AC + pvars->unk_1AC, 0);
+                          &pvars->goal, pvars->turn_accel * 5.0f, pvars->turn_brake * 5.0f, pvars->max_turn_speed + pvars->max_turn_speed, 0);
         if (moby->cur_seq == 0x1B && anim_frame_reached(15.0f, moby) != 0) {
             f32 ang;
             moby_point_position(moby, 3, &point);
             point.z -= 0.2f;
-            if (pvars->unk_C4 != 1) {
+            if (pvars->target_info.valid != 1) {
                 ang = fast_atan2(obani_arena_center - point.x, obani_arena_center_y - point.y);
             } else {
                 ang = moby->rotation.z;
             }
-            obani_shockwave_spawn(moby, &point, ang, pvars->damage2);
+            obani_shockwave_spawn(moby, &point, ang, pvars->damage_record.damage3);
         }
         if (moby->anim_flags & 2) {
             moby_anim_blend(moby, 0, 0, 8);
@@ -451,26 +451,26 @@ void obani_boss_update(struct Moby *moby) {
         break;
     case 20:
         if (moby_state_entered(moby) != 0) {
-            pvars->unk_1C8 &= ~0x10;
+            pvars->walker_flags &= ~0x10;
             walker_set_params(0.0108f, 0.18f, 0.010053097f, 1.0053097f, moby);
             pvars->moby = rand_range_signed(10.0f, 35.0f) * 0.017453292f;
             pvars->unk_30C = 0;
-            pvars->unk_306 = 0x96;
+            pvars->timer = 0x96;
             moby_anim_blend(moby, 7, 0, 4);
         }
         if (moby->cur_seq == 7 && (moby->anim_flags & 2)) {
             moby_anim_blend(moby, 8, 0, 2);
         } else if (moby->cur_seq == 8) {
             s32 i;
-            hit_count = ball_damage_pushed_at_joint(moby, 4, 0.3f, 1, pvars->unk_44, 1.0f, 0, 1, 0);
+            hit_count = ball_damage_pushed_at_joint(moby, 4, 0.3f, 1, pvars->damage_record.damage, 1.0f, 0, 1, 0);
             for (i = 0; i < hit_count; i++) {
                 if (obani_boss_hit_mobys[i] == (s32)hero.body_moby) {
                     pvars->unk_30C = 1;
                 }
             }
-            walker_step_weaving(pvars->moby, moby, &pvars->unk_B0);
+            walker_step_weaving(pvars->moby, moby, &pvars->target_info.position);
             draw_callback_add(obani_boss_attack_square_draw, moby);
-            if ((timer_tick_short(&pvars->unk_306) != 0 || pvars->unk_30C != 0) && (moby->anim_flags & 2)) {
+            if ((timer_tick_short(&pvars->timer) != 0 || pvars->unk_30C != 0) && (moby->anim_flags & 2)) {
                 moby_anim_blend(moby, 9, 0, 2);
             }
         }
@@ -485,7 +485,7 @@ void obani_boss_update(struct Moby *moby) {
             t = moby_anim_frame_number(moby);
             if (12.0f < t && t < 18.0f) {
                 s32 i;
-                hit_count = ball_damage_pushed_at_joint(moby, 3, 0.3f, 1, pvars->unk_44, 1.0f, 0, 1, 0);
+                hit_count = ball_damage_pushed_at_joint(moby, 3, 0.3f, 1, pvars->damage_record.damage, 1.0f, 0, 1, 0);
                 for (i = 0; i < hit_count; i++) {
                     if (obani_boss_hit_mobys[i] == (s32)hero.body_moby) {
                         pvars->unk_30C = 1;
@@ -504,7 +504,7 @@ void obani_boss_update(struct Moby *moby) {
             t = moby_anim_frame_number(moby);
             if (13.0f < t && t < 16.0f) {
                 s32 i;
-                hit_count = ball_damage_pushed_at_joint(moby, 1, 0.3f, 1, pvars->unk_44, 1.0f, 0, 1, 0);
+                hit_count = ball_damage_pushed_at_joint(moby, 1, 0.3f, 1, pvars->damage_record.damage, 1.0f, 0, 1, 0);
                 for (i = 0; i < hit_count; i++) {
                     if (obani_boss_hit_mobys[i] == (s32)hero.body_moby) {
                         pvars->unk_30C = 1;
@@ -548,20 +548,20 @@ void obani_boss_update(struct Moby *moby) {
             s32 r;
             if (moby_state_entered(moby) != 0) {
                 moby->opacity = 0x80;
-                if (pvars->unk_30 <= 0.0f) {
+                if (pvars->damage_record.health <= 0.0f) {
                     boss_fight_line_stop(moby->parent);
                     boss_fight_line_start(moby->parent, 0, 1);
-                } else if (pvars->unk_30 < pvars->unk_34 * 0.1f) {
+                } else if (pvars->damage_record.health < pvars->damage_record.max_health * 0.1f) {
                     boss_fight_line_start(moby->parent, 1, 0);
                 } else if (rand_below(5) == 0) {
                     boss_fight_line_start(moby->parent, rand_int(5, 9), 1);
                 }
             }
             r = enemy_knockback_update(moby, &pvars->hit_block);
-            if (pvars->unk_30 <= 0.0f) {
+            if (pvars->damage_record.health <= 0.0f) {
                 angle_approach(&moby->rotation.z,
                                   angle_sub(fast_atan2(obani_arena_center - moby->position.x, obani_arena_center_y - moby->position.y), 0.5235988f),
-                                  &pvars->goal, pvars->unk_1A4 * 3.0f, pvars->unk_1A8 * 3.0f, pvars->unk_1AC * 3.0f, 0);
+                                  &pvars->goal, pvars->turn_accel * 3.0f, pvars->turn_brake * 3.0f, pvars->max_turn_speed * 3.0f, 0);
             }
             if (r & 1) {
                 moby_killed(moby, 0, 3);
@@ -618,46 +618,46 @@ s32 obani_boss_init(struct Moby *moby) {
         return 0;
     }
     pvars = moby->pvar;
-    pvars->unk_108 = 0;
+    pvars->flags = 0;
     moby->collision = moby->pclass->collision;
-    pvars->unk_E0 = 0x18;
-    pvars->unk_118 = 0xFF;
-    pvars->unk_E1 = 0x15;
-    pvars->unk_E2 = 0x17;
-    pvars->unk_E6 = 0x18;
-    pvars->unk_10C = 0.15f;
-    pvars->unk_147 = 1;
-    pvars->unk_EC = 0.3f;
-    pvars->unk_F0 = 0.0200000014f;
-    pvars->unk_F4 = 0.0100000007f;
-    pvars->unk_F8 = 0.014f;
-    pvars->unk_FC = 0.00080000004f;
-    pvars->unk_14B = 0xFF;
-    pvars->unk_100 = 0.5f;
-    pvars->unk_104 = 0.5f;
-    pvars->unk_148 = 0;
-    pvars->unk_149 = 0;
-    pvars->unk_14A = 0;
-    pvars->unk_142 = 0;
-    pvars->unk_143 = 0;
-    pvars->unk_110 = moby->position.z - 10.0f;
-    pvars->unk_180 = 1.0f;
-    pvars->unk_190 = 0.1f;
-    pvars->unk_12C = 0.2f;
-    pvars->unk_194 = 0.2f;
-    pvars->unk_128 = 0.01f;
-    pvars->unk_17C = 0.5f;
-    pvars->unk_198 = 2.0f;
-    pvars->unk_19C = 2.0f;
-    pvars->unk_1A0 = 1.30899692f;
-    pvars->unk_1C0 = 3.14159274f;
-    pvars->unk_1BC = 0.00392f;
-    pvars->unk_1C4 = 0.5f;
+    pvars->state = 0x18;
+    pvars->behavior = 0xFF;
+    pvars->light_hit_sequence = 0x15;
+    pvars->heavy_hit_sequence = 0x17;
+    pvars->death_sequence = 0x18;
+    pvars->repel = 0.15f;
+    pvars->no_flinch = 1;
+    pvars->hit_speed = 0.3f;
+    pvars->hit_up_speed = 0.0200000014f;
+    pvars->hit_acceleration = 0.0100000007f;
+    pvars->hit_fall_acceleration = 0.014f;
+    pvars->damping = 0.00080000004f;
+    pvars->finish_frame = 0xFF;
+    pvars->probe_range = 0.5f;
+    pvars->probe_offset = 0.5f;
+    pvars->light_hit_key = 0;
+    pvars->heavy_hit_key = 0;
+    pvars->death_key = 0;
+    pvars->death_stop_frame = 0;
+    pvars->death_end_frame = 0;
+    pvars->minimum_height = moby->position.z - 10.0f;
+    pvars->ground_snap = 1.0f;
+    pvars->walker_radius = 0.1f;
+    pvars->heavy_hit_share = 0.2f;
+    pvars->clearance = 0.2f;
+    pvars->light_hit_share = 0.01f;
+    pvars->special_scale = 0.5f;
+    pvars->step_up = 2.0f;
+    pvars->step_down = 2.0f;
+    pvars->max_slope = 1.30899692f;
+    pvars->turn_limit = 3.14159274f;
+    pvars->gravity = 0.00392f;
+    pvars->stop_distance = 0.5f;
     pvars->damage.aim_height = 1.2f;
     pvars->damage.life_state = 3;
-    pvars->damage.unk_09 = 0;
-    pvars->damage.unk_0F = 0;
-    pvars->damage.unk_34 = 0;
+    pvars->damage.hit_sound = 0;
+    pvars->damage.suckable = 0;
+    pvars->damage.riftable = 0;
 
     if (story_flags[0xD5] == 0) {
         story_flags[0xD5] |= 1;
@@ -682,11 +682,11 @@ s32 obani_boss_init(struct Moby *moby) {
     if (pvars->damage.damage2 == 0) {
         pvars->damage.damage2 = 3;
     }
-    if (pvars->damage.unk_16 == 0) {
-        pvars->damage.unk_16 = 5;
+    if (pvars->damage.damage3 == 0) {
+        pvars->damage.damage3 = 5;
     }
-    pvars->damage.unk_28 = 0x28;
-    pvars->damage.unk_2A = 0x60;
+    pvars->damage.look_distance = 0x28;
+    pvars->damage.look_height = 0x60;
     pvars->unk_300 = 3;
     if (moby->cur_seq != 0) {
         moby_anim_blend(moby, 0, 0, 0);
@@ -746,7 +746,7 @@ void obani_boss_upkeep(void *moby_arg) {
     if (damage != 0) {
         f32 health = pvars->health;
         f32 health_left = health - damage->damage;
-        f32 health_floor = (f32)(pvars->unk_34 * pvars->unk_304) * 0.01f;
+        f32 health_floor = (f32)(pvars->max_health * pvars->unk_304) * 0.01f;
         if (health_left < health_floor) {
             damage->damage = (health - health_floor) + 1.0f;
         }
@@ -759,16 +759,16 @@ void obani_boss_upkeep(void *moby_arg) {
     }
     if (moby->state != 0x17) {
         if (pvars->timer != 0) {
-            pvars->unk_E1 = 0xFF;
-            pvars->unk_E2 = 0xFF;
+            pvars->light_hit_sequence = 0xFF;
+            pvars->heavy_hit_sequence = 0xFF;
         } else {
-            pvars->unk_E1 = 0x15;
-            pvars->unk_E2 = 0x17;
+            pvars->light_hit_sequence = 0x15;
+            pvars->heavy_hit_sequence = 0x17;
         }
     }
     if (pvars->health <= 0.0f) {
-        pvars->unk_E1 = 0x15;
-        pvars->unk_E2 = 0x17;
+        pvars->light_hit_sequence = 0x15;
+        pvars->heavy_hit_sequence = 0x17;
     }
     if (moby->state != 0x17 || pvars->health <= 0.0f) {
         enemy_take_hit(moby, &pvars->unk_36[154], 0, 0, 0);

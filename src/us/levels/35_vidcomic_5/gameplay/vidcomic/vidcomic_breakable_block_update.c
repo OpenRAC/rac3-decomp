@@ -100,14 +100,14 @@ void vidcomic_breakable_block_update_us(struct Moby *a0) {
             if ((void *)(void *)s2->moby != 0) {
                 moby_set_triggered(s2->moby, 1);
             }
-            s2->unk_B0 = D_L35_001DE9E8_003A1480;
+            s2->timer3 = D_L35_001DE9E8_003A1480;
             D_L35_001E1DE4 = D_L35_001DE9D0_003A1480;
             a0->collision = 0;
             a0->mode_flags = (*(u16 *)&a0->mode_flags | 0x41) & 0xEFFF;
             moby_sounds_stop(a0, 1);
             crate_debris_spawn_us(a0, 7, D_L35_001D66B0_003A1480, 3.0f, 5.0f, 3.0f, 5.0f, 0xFF, 25.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
         }
-        s2->fraction = cycle_phase_curve(1, 0, 0, (f32)s2->unk_B0, (f32)D_L35_001DE9E8_003A1480, 1.0f);
+        s2->fraction = cycle_phase_curve(1, 0, 0, (f32)s2->timer3, (f32)D_L35_001DE9E8_003A1480, 1.0f);
         if (func_L30_0034C9F8_003A1480(&a0->position, 1.2f) != 0) {
             particle_emitter_update(&D_L35_001E1DE0, a0);
         }
@@ -122,10 +122,10 @@ void vidcomic_breakable_block_update_us(struct Moby *a0) {
                 p->blend = rand_below_us(2) != 0 ? 0x44 : 0x48;
             }
         }
-        if (s2->unk_98 == 0 && s2->unk_B0 < D_L35_001DE9E8_003A1480 - D_L35_001DE9F8_003A1480) {
+        if (s2->unk_98 == 0 && s2->timer3 < D_L35_001DE9E8_003A1480 - D_L35_001DE9F8_003A1480) {
             vidcomic_block_chain_break((u8 *)a0);
         }
-        if (timer_tick_us(&s2->unk_B0) != 0) {
+        if (timer_tick_us(&s2->timer3) != 0) {
             vidcomic_block_dispose((u8 *)a0);
         }
         break;
@@ -134,9 +134,9 @@ void vidcomic_breakable_block_update_us(struct Moby *a0) {
             a0->collision = 0;
             a0->mode_flags = (a0->mode_flags | 0x41) & 0xEFFF;
             moby_sounds_stop(a0, 1);
-            s2->unk_B0 = D_L35_001DEA04_003A1480;
+            s2->timer3 = D_L35_001DEA04_003A1480;
         }
-        if (timer_tick_us(&s2->unk_B0) != 0) {
+        if (timer_tick_us(&s2->timer3) != 0) {
             moby_set_state((u8 *)a0, 4, -1);
         }
         break;
@@ -147,9 +147,9 @@ void vidcomic_breakable_block_update_us(struct Moby *a0) {
             a0->mode_flags &= 0xFFBE;
             a0->mode_flags |= m->mode_flags & 0x1000;
             a0->collision = m->collision;
-            s2->unk_B0 = n;
+            s2->timer3 = n;
         }
-        f = cycle_phase_curve(1, 0, 0, (f32)s2->unk_B0, (f32)D_L35_001DEA00_003A1480, 1.0f);
+        f = cycle_phase_curve(1, 0, 0, (f32)s2->timer3, (f32)D_L35_001DEA00_003A1480, 1.0f);
         s2->fraction = f;
         a0->opacity = (s32)(f * 128.0f);
         moby_set_colour_packed(a0, colour_lerp_us(0x8000C4C4, 0x80808080, s2->fraction));
@@ -158,8 +158,8 @@ void vidcomic_breakable_block_update_us(struct Moby *a0) {
         } else {
             a0->collision = 0;
         }
-        if (timer_tick_us(&s2->unk_B0) != 0) {
-            s2->unk_90 = D_L35_001DE9E0_003A1480;
+        if (timer_tick_us(&s2->timer3) != 0) {
+            s2->timer2 = D_L35_001DE9E0_003A1480;
             moby_set_state((u8 *)a0, 1, -1);
         }
         break;

@@ -35,7 +35,7 @@ void arena_l07_hover_enemy_init(struct Moby *moby) {
     vars->damage.health = stats->health;
     stats->unk_14 = (u8)(vars->damage.damage * scale);
     stats->unk_15 = (u8)(vars->damage.damage2 * scale);
-    stats->unk_16 = (u8)(vars->damage.unk_16 * scale);
+    stats->unk_16 = (u8)(vars->damage.damage3 * scale);
     if (arena_mode == 1 || arena_mode == 3) moby_class_change(moby, 0x1D88, 0x19D2);
     stats->unk_28 = 20;
     stats->unk_2A = 14;
@@ -48,8 +48,8 @@ void arena_l07_hover_enemy_init(struct Moby *moby) {
     hit_config->unk_48 = 255;
     hit_config->unk_11 = 255;
     hit_config->unk_12 = 255;
-    walker = &vars->unk_30;
-    vars->unk_30 = 0.8f;
+    walker = &vars->walker.radius;
+    vars->walker.radius = 0.8f;
     walker->unk_38 |= 0x404;
     walker->unk_04 = -0.3f;
     walker->unk_34 = 0.3f;
@@ -114,7 +114,7 @@ void arena_hover_enemy_common_update(struct Moby *moby) {
                     pitch = 0.0f;
                 }
                 yaw = fast_atan2(hit->momentum.x, hit->momentum.y);
-                dir_from_angles(&vars->velocity, 1.2f, yaw, pitch);
+                dir_from_angles(&vars->walker.velocity, 1.2f, yaw, pitch);
                 arena_l07_hover_enemy_set_state(moby, 0xE);
                 return;
             }
@@ -127,7 +127,7 @@ void arena_hover_enemy_common_update(struct Moby *moby) {
         arena_l07_hover_enemy_reset(moby);
         return;
     }
-    if (vars->damage.unk_2E != 0 || vars->damage.unk_30 != 0 || vars->damage.life_state == 2) {
+    if (vars->damage.swallowed != 0 || vars->damage.sucked_in != 0 || vars->damage.life_state == 2) {
         moby_killed(moby, 0, 3);
         arena_l07_hover_enemy_reset(moby);
         return;

@@ -115,7 +115,7 @@ struct Moby *n90_bullet_spawn_us(vu0_q *position, struct Moby *owner, struct Mob
         vars->target = target;
         if (target) {
             hit = moby_damage_record_us(target);
-            if (hit) hit->unk_1E |= 0x80;
+            if (hit) hit->target_flags |= 0x80;
         }
         vars->unk_40 = 1.0f;
         vars->slot = ((struct N90BulletSpawnVars *)*(u8 **)&owner->pvar)->slot;

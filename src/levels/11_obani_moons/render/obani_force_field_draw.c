@@ -144,7 +144,7 @@ void obani_look_at_hero_npc_update(struct Moby *moby)
     case 1:
         if (vec_distance_squared(&moby->position, &hero.pos) < 100.0f) {
             if (hero.ground_frames != 0) {
-                moby_set_triggered(moby_array + (vars->unk_120 << 8), 1);
+                moby_set_triggered(moby_array + (vars->moby_index << 8), 1);
                 moby_set_state(moby, 2, -1);
             }
         }
@@ -330,7 +330,7 @@ spawn:
         vars->unk_0C = 0xFF;
     }
     if (moby->state == 1) {
-        if (moby_is_triggered(moby_array + (vars->unk_04 << 8)) != 0) {
+        if (moby_is_triggered(moby_array + (vars->moby_index << 8)) != 0) {
             slot = vars->unk_08;
             if (slot != -1) {
                 sound_slot = sound_slots_base + (slot << 7);

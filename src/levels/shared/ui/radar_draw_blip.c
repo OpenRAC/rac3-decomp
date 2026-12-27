@@ -74,7 +74,7 @@ void radar_draw_blip(struct Moby *moby, s32 kind, void *view_dir, void *view_mat
     half_size = radar_blip_half_size_default;
     damage = moby_damage_record(moby);
     if (damage != 0) {
-        switch (damage->unk_08) {
+        switch (damage->team) {
         case 0:
             half_size = radar_blip_half_size_damage_type0;
             break;

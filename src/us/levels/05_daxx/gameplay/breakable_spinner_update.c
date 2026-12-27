@@ -92,10 +92,10 @@ void breakable_spinner_update_us(struct Moby *p) {
     if (h != 0 && f21 != 0.0f) {
         p->rotation.y = rand_range_us(-0.05235988f, 0.05235988f);
         func_003BF4F8(p, &q->pulse);
-        f0 = q->unk_30 - f21;
-        q->unk_30 = f0;
+        f0 = q->damage.health - f21;
+        q->damage.health = f0;
         if (f0 <= 0.0f) {
-            q->unk_30 = 0.0f;
+            q->damage.health = 0.0f;
             flag = 1;
         }
     }

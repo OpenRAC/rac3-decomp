@@ -42,7 +42,7 @@ s32 movie_video_callback(s32 unused, DemuxVideoPacket *packet, u8 *read_buffer) 
 typedef struct {
     /* 0x00 */ u8 unk_00[8];
     /* 0x08 */ u32 unk_08;
-    /* 0x0C */ s32 unk_0C;
+    /* 0x0C */ s32 length;
 } DemuxAudioPacket;
 /* localdecomp:start func_003B1108 */
 extern s32 movie_audio_decoder;
@@ -58,7 +58,7 @@ s32 movie_audio_callback(s32 unused, DemuxAudioPacket *packet, u8 *read_buffer) 
     data = packet->unk_08 + 4;
     end = (u32)read_buffer + ring_size;
     data = (data >= end) ? data - ring_size : data;
-    size = packet->unk_0C - 4;
+    size = packet->length - 4;
     first_size = end - data;
     first_size = (size < first_size) ? size : first_size;
     wrap_size = size - first_size;

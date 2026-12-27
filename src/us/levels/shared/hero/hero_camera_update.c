@@ -114,7 +114,7 @@ void hero_camera_update_us(void) {
             hero_us.look_cam_mode = display_is_50hz_us[0xA4] ? display_is_50hz_us[0xA4] : 2;
             hero_us.unk_16A8 = 1.0f;
             hero_us.unk_16AC = 0;
-            *(s32 *)&((struct Hero *)&hero_us)->unk_16BC = 0;
+            *(s32 *)&((struct Hero *)&hero_us)->pull_back = 0;
         }
     } else if (hero_us.state != 1 && hero_us.state != 29) hero_us.look_cam_mode = 0;
     if (!hero_us.body_kind && hero_us.look_cam_mode == 2) hero_fp_gun_place_us();

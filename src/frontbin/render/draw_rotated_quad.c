@@ -128,21 +128,21 @@ void hud_ammo_widget_update(HudAmmoCounter *widget) {
     } else if (value < 0) {
         widget->max2 = 0;
     }
-    if (widget->unk_7C >= 4) {
-        widget->unk_7C = 4;
+    if (widget->hold_timer >= 4) {
+        widget->hold_timer = 4;
         if (open_steps[0] < 8) {
             open_steps[0]++;
         } else if (open_steps[1] < 8) {
             open_steps[1]++;
         }
     } else {
-        widget->unk_6C = 1;
+        widget->fade_level = 1;
         if (open_steps[1] != 0) {
             open_steps[1]--;
         } else if (open_steps[0] != 0) {
             open_steps[0]--;
         } else {
-            widget->unk_6C = -6;
+            widget->fade_level = -6;
         }
     }
 }

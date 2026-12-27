@@ -90,7 +90,7 @@ void hover_vehicle_update_us(HoverVehicleMoby *self) {
         self->collision = self->pclass->collision;
         s->unk_7D0 = 0;
     }
-    o = s->unk_6D0;
+    o = s->motion_table;
     switch (self->state) {
     case 0:
         for (i = 0; i < 7; i++) {
@@ -101,7 +101,7 @@ void hover_vehicle_update_us(HoverVehicleMoby *self) {
             }
         }
         self->pclass->unk_46 = 13;
-        s->unk_00 = &self->sub->unk_30;
+        s->unk_00 = &self->sub->health;
         self->mode_flags |= 0x5020;
         k = 1.0f;
         if (challenge_mode_active()) {
@@ -113,34 +113,34 @@ void hover_vehicle_update_us(HoverVehicleMoby *self) {
             }
         }
         if (level_current_us == 0x12) {
-            s->unk_30 = hover_vehicle_max_health_level18_us * k;
-            s->unk_34 = s->unk_30;
+            s->health = hover_vehicle_max_health_level18_us * k;
+            s->max_health = s->health;
         } else if (level_current_us == 0x14) {
-            s->unk_30 = 200.0f * k;
-            s->unk_34 = s->unk_30;
+            s->health = 200.0f * k;
+            s->max_health = s->health;
         } else {
-            s->unk_30 = hover_vehicle_max_health_us * k;
-            s->unk_34 = s->unk_30;
+            s->health = hover_vehicle_max_health_us * k;
+            s->max_health = s->health;
         }
         s->unk_3E = 3;
         s->unk_40 = 0.95f;
         self->draw_dist = 0x1FF;
         self->update_dist = 0xFF;
-        if (s->unk_758 != -1) {
-            m = &moby_array_base_tyhrranosis_us[s->unk_758];
+        if (s->gunner_moby_index != -1) {
+            m = &moby_array_base_tyhrranosis_us[s->gunner_moby_index];
             moby_set_state((u8 *)m, 1, -1);
             m->mode_flags |= 0x100;
             m->scale = m->pclass->scale * 0.78f;
         }
         if (self->pos[2] < 600.0f) {
             fill_words_us(hover_vehicle_motion_low_us, 0, 0x140);
-            s->unk_6D0 = hover_vehicle_motion_low_us;
+            s->motion_table = hover_vehicle_motion_low_us;
         } else {
             fill_words_us(hover_vehicle_motion_high_us, 0, 0x140);
-            s->unk_6D0 = hover_vehicle_motion_high_us;
+            s->motion_table = hover_vehicle_motion_high_us;
         }
-        s->unk_6D0->unk_124 = 0;
-        s->unk_6D0->vehicle = self;
+        s->motion_table->unk_124 = 0;
+        s->motion_table->vehicle = self;
         s->unk_760 = 0;
         s->unk_764[0] = 0;
         s->unk_764[1] = 0;
@@ -167,8 +167,8 @@ void hover_vehicle_update_us(HoverVehicleMoby *self) {
         }
         hover_vehicle_reset((u8 *)self);
         moby_align_to_ground((u8 *)self);
-        s->unk_6D0->unk_E0 = *(vu0_q *)self->pos;
-        s->unk_6D0->rotation = self->rotation;
+        s->motion_table->unk_E0 = *(vu0_q *)self->pos;
+        s->motion_table->rotation = self->rotation;
         self->scale = self->pclass->unk_24 * 0.75f;
         for (j = 0; j < 17; j++) {
             if ((s->slots + j)->unk_01 == 0) {
@@ -182,7 +182,7 @@ void hover_vehicle_update_us(HoverVehicleMoby *self) {
             s->unk_1DF = 0;
             (*fp)(self);
         } else {
-            if (s->unk_758 != -1) {
+            if (s->gunner_moby_index != -1) {
                 hover_vehicle_gunner_anim_update_us(self);
             }
             moby_set_state((u8 *)self, 1, -1);
@@ -192,7 +192,7 @@ void hover_vehicle_update_us(HoverVehicleMoby *self) {
         hover_vehicle_seat_hero((u8 *)self);
         hover_vehicle_physics_update_us(self);
         hover_vehicle_parts_update_us(self);
-        if (s->unk_758 == -1) {
+        if (s->gunner_moby_index == -1) {
             hover_vehicle_driver_fire_us(self);
         }
         if (hero_pad_us->w1A4 & 0x10) {
@@ -200,7 +200,7 @@ void hover_vehicle_update_us(HoverVehicleMoby *self) {
         }
         break;
     case 3:
-        if (__builtin_fabsf(s->unk_6D0->unk_138) < 0.001f && __builtin_fabsf(s->unk_650) < 0.001f
+        if (__builtin_fabsf(s->motion_table->unk_138) < 0.001f && __builtin_fabsf(s->unk_650) < 0.001f
             && __builtin_fabsf(s->unk_654) < 0.001f && __builtin_fabsf(s->unk_658) < 0.001f) {
             o->unk_138 = 0.0f;
             qzero(&o->unk_C0);
@@ -213,14 +213,14 @@ void hover_vehicle_update_us(HoverVehicleMoby *self) {
         hover_vehicle_try_mount((u8 *)self);
         break;
     case 4:
-        if (self->unk_BC == 0) {
+        if (self->class_byte == 0) {
             if (hero_state_us[0] == 0x31) {
                 hover_vehicle_dismount_hero_us((u8 *)self);
                 hero_death_done_us();
             }
             moby_set_state((u8 *)self, 1, -1);
-            if (s->unk_758 != -1) {
-                struct Moby *q = &moby_array_base_tyhrranosis_us[s->unk_758];
+            if (s->gunner_moby_index != -1) {
+                struct Moby *q = &moby_array_base_tyhrranosis_us[s->gunner_moby_index];
                 q->mode_flags &= ~0x41;
                 q->mode_flags |= q->pclass->mode_flags & 0x1000;
                 q->collision = q->pclass->collision;
@@ -228,7 +228,7 @@ void hover_vehicle_update_us(HoverVehicleMoby *self) {
         }
         break;
     }
-    if (s->unk_758 != -1) {
+    if (s->gunner_moby_index != -1) {
         if (s->unk_710 & 4) {
             hover_vehicle_auto_turret_update_us(self);
         }
@@ -236,11 +236,11 @@ void hover_vehicle_update_us(HoverVehicleMoby *self) {
     }
     hover_vehicle_damage_update_us(self);
     self->counter++;
-    if (s->unk_6D0 != 0) {
-        if (s->unk_6D0->unk_12A != 0) {
-            s->unk_6D0->unk_12E = s->unk_6D0->unk_12A;
+    if (s->motion_table != 0) {
+        if (s->motion_table->unk_12A != 0) {
+            s->motion_table->unk_12E = s->motion_table->unk_12A;
         }
-        if (level_current_us == 0x12 && s->unk_6D0->unk_12A == 0 && s->unk_6D0->unk_12E > 120) {
+        if (level_current_us == 0x12 && s->motion_table->unk_12A == 0 && s->motion_table->unk_12E > 120) {
             skill_point_award(0);
         }
     }

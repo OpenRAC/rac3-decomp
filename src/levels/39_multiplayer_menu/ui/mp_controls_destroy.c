@@ -9,7 +9,7 @@ extern void mp_menu_destroy(u8 *, s32);
 
 /* from rac4-decomp's func_004EE7B0, renamed, constants adapted */
 /*
- * Restore the Controls and struct CameraTransform method table and call the base destructor with the supplied
+ * Restore the Controls and Camera method table and call the base destructor with the supplied
  * flags.
  */
 void mp_controls_destroy(struct MpErrorDialogScreen2 *screen, s32 flags)

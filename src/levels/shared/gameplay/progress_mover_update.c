@@ -39,7 +39,7 @@ void progress_mover_update(struct Moby *moby) {
         progress_mover_init(moby, pvars);
         break;
     case 1:
-        controller = (struct Moby *)(moby_array + (pvars->unk_00 << 8));
+        controller = (struct Moby *)(moby_array + (pvars->moby_index << 8));
         if (controller != 0) {
             controller_table = (f32 (**)(u8 *))class_vtable_get(controller->oclass, 6, 4);
             if (moby->mission != 0xFF && (progress_flags[level_current][moby->mission] & 0x80)) {

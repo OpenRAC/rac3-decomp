@@ -2,45 +2,6 @@ file	old	new	header	evidence
 src/boot_elf/core/kernel/top_thread.c	SemaParam_11FAE8	KernelSemaphoreParams	structs/kernel_semaphore_params.h	Semaphore creation parameters, including initial count and maximum.
 src/boot_elf/core/kernel/top_thread.c	ThreadParam_11FAE8	KernelThreadParams	structs/kernel_thread_params.h	Request thread entry point, stack, priorities and attributes.
 src/boot_elf/core/startup/start_thread_clean_context.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/kernel/sce_deci2_open.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/kernel/sce_tty_handler.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/kernel/sce_tty_init.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/kernel/deci2_putchar.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/kernel/serial_putchar.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/kernel/kprintf_string_putc.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/kernel/deci2_putchar_output.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/kernel/ksnprintf.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/sif/sif_cmd_set_sreg.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/sif/sce_sif_init_cmd.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/sif/sce_sif_exit_cmd.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/sif/sif_send_cmd_common.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/sif/sce_sif_send_cmd.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/sif/sif_rpc_rdata_handler.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/sif/sif_rpc_search_svdata.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/sif/sif_rpc_bind_handler.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/sif/sif_rpc_request_call.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/sif/sif_call_rpc.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/sif/sif_check_stat_rpc.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/kernel/fs_init_semaphores.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/kernel/fs_new_iob.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/sif/sif_call_rpc_retry.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/kernel/fs_receive_handler.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/kernel/fs_call_sema_init.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/kernel/fs_call_sema_wait.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/kernel/lf_version_mismatch.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/kernel/sce_fs_reset.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/kernel/sce_open.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/kernel/sce_read.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/sif/sce_sif_alloc_sys_memory.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/kernel/sce_lf_reset.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/sif/sce_sif_load_module_buffer.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/sif/boot_iop_load_module_buffer_no_result.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/sif/sif_iop_reset.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/sif/sif_is_iop_initialized.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/system/boot_copy_words.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/124468.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/kernel/init_tlb_functions.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
-src/boot_elf/core/kernel/init_tlb.c	ThreadInfo_11FD40	KernelThreadStatus	structs/kernel_thread_status.h	Thread status record with entry point and stack bounds.
 src/boot_elf/core/cdvd/cd_create_semaphores.c	SemaParam_12AC40	KernelSemaphoreParams	structs/kernel_semaphore_params.h	Semaphore creation parameters, including initial count and maximum.
 src/boot_elf/core/kernel/top_thread.c	Ent_11FA10	KernelRequest	structs/kernel_request.h	The request thread dispatches on the type and passes the id.
 src/boot_elf/core/kernel/top_thread.c	Q_11FA10	KernelRequestQueue		The request thread indexes the 512 entries with the low nine bits.
@@ -316,7 +277,6 @@ src/boot_elf/text/moby/moby_get_joint_matrices.c	E_BDC90	MobyMeshEntry		Mesh ent
 src/boot_elf/text/moby/moby_get_joint_matrices.c	M_3BDAC8	JointMatrix		Joint matrix of twelve floats and a translation vector.
 src/boot_elf/text/moby/moby_init.c	M_003C2990	MobyAnimSeqHead		Class first sequence header with frame count at +0x10.
 src/boot_elf/text/moby/moby_init.c	N_BD778	MobyJointLayer		Linked joint layer record of 0x40 bytes.
-src/boot_elf/text/moby/moby_start_hit_reaction.c	E_3C0188	KnockbackState		Knockback settings: sequences, speeds and launch velocity.
 src/boot_elf/text/moby/moby_start_hit_reaction.c	M_3BFAF8	MobySpaceMatrix		64-byte matrix that takes a world vector into moby space
 src/boot_elf/text/moby/moby_start_hit_reaction.c	T_3C0188	KnockbackMobyData		Record at moby +0x68 whose pointer gives a default value.
 src/boot_elf/text/moby/moby_upload_palettes.c	T_3BDEA8	PaletteUploadClass		Class fields giving animated palette count, frame count and data address.
@@ -2234,7 +2194,6 @@ src/levels/shared/gameplay/environment_apply_nearest_point.c	S_1A30B0_0043B260	E
 src/levels/shared/gameplay/fade_to_black.c	R_0058A8B0	SubtitleRecord		Start, end and per-language string offsets of one subtitle.
 src/levels/shared/gameplay/game_mode_in_cutscene.c	E_004BA940	VendorListEntry		20 byte vendor list row with item, ammo, upgrade and special row flags.
 src/levels/shared/gameplay/game_mode_in_cutscene.c	S_002C5640	VendorPricedRow		0xF0 byte weapon row read for the price word at +0x7C.
-src/levels/shared/gameplay/game_mode_stacked.c	S_4574A0	MobyWalker		the walker block returned by moby_get_walker
 src/levels/shared/gameplay/gameplay_update.c	CB_004B9D20	SceneEndCallback		function and argument pair run and cleared when the scene ends
 src/levels/shared/gameplay/gameplay_update.c	Obj_004B96E8	GameMode7Handler		object whose callback at +0x64 game mode 7 runs each frame
 src/levels/shared/gameplay/gameplay_update.c	R_004B8ED0	MenuUsageRecords		usage_records counters, times and level masks updated when a menu opens
@@ -3265,14 +3224,11 @@ src/levels/shared/vehicles/vehicle_update_motion.c	Slf_0066AA50	VehicleBurnRecor
 src/levels/shared/vehicles/walker_apply_velocity.c	S_45AF28	WalkerVelocityVars		Walker fields used when applying velocity: velocity, contact, speed limit, blocked frames.
 src/levels/shared/vehicles/walker_check_ground.c	Dsc_0045B110	WalkerGroundVars		Walker block fields read and written by walker_check_ground.
 src/levels/shared/vehicles/walker_follow_spline_index.c	P_004495E8	WalkerSpline		Point count followed by the spline points the walker follows.
-src/levels/shared/vehicles/walker_frame_step.c	S_4574A0	MobyWalker		the walker block returned by moby_get_walker
-src/levels/shared/vehicles/walker_inside_boundary.c	S_4574A0	MobyWalker		the walker block returned by moby_get_walker
 src/levels/shared/vehicles/walker_lean_into_turn.c	Rec_0045BB60	LeanWalker		Walker view with flags and the two linked lean joints.
 src/levels/shared/vehicles/walker_lean_into_turn.c	Slot_0045BB60	WalkerLeanJoint		Linked record whose angle at +0x68 is leaned into the turn.
 src/levels/shared/vehicles/walker_move_and_collide.c	S_003F1FA0	MoveCollideWalker		Walker fields used by walker_move_and_collide: velocity, speed budget, blocked frames.
 src/levels/shared/vehicles/walker_probe_ground.c	V_0045B6C8	WalkerProbePoint		Quadword or four-float end point of the ground probe.
 src/levels/shared/vehicles/walker_save_position.c	Link_45B958	MobyWalkerLink		Moby pvar record whose word +0x1C is the walker block.
-src/levels/shared/vehicles/walker_save_position.c	S_4574A0	MobyWalker		the walker block returned by moby_get_walker
 src/levels/shared/vehicles/walker_step_in_place.c	S_4574A0	WalkerStepRecord		Record the walker lookup returns for the moby.
 src/levels/shared/vehicles/water_plane_draw.c	G_003F4080	MpNetworkState		view of mp_network_state with the current time at +0x128
 src/levels/shared/vehicles/water_plane_draw.c	N_003F4080	GuberMessage		queued unit message with type, due time, data and next link
@@ -3673,7 +3629,6 @@ src/frontbin/math/interpolate_track_vector.c	S_3A5EF8	GuiBarWidgetSetup		bar wid
 src/frontbin/math/interpolate_track_vector.c	S_62E8	GuiSpriteWidget		Sprite widget drawn as a textured rectangle.
 src/frontbin/moby/moby_class_update_set.c	T36_3C79F0	ClassUpdateDataRecord		0x24 byte record the table rows point to, stored as an index.
 src/frontbin/moby/moby_get_reaction_values.c	S_3C0D70_003C62C8	ReactionAnimClass		Moby class view holding the sequence pointers whose reaction data is read.
-src/frontbin/moby/moby_start_hit_reaction.c	E_3C0188	KnockbackState		Knockback settings: sequences, speeds and launch velocity.
 src/frontbin/moby/moby_start_hit_reaction.c	T_3C0188	KnockbackMobyData		Record at moby +0x68 whose pointer gives a default value.
 src/frontbin/moby/moby_update_all.c	N_3C7AE8	UpdateListMoby		Moby linked into the update list: state, next, mode bits and update function.
 src/frontbin/movie/update_cutscene_effect.c	E_003A8040	CutsceneEffectActor		actor moby: position +0x10, class +0xAA, matrix +0xC0
@@ -6172,7 +6127,6 @@ src/us/boot_elf/text/moby/moby_get_reaction_values.c	M_3BFAF8	MobySpaceMatrix		6
 src/us/boot_elf/text/moby/moby_get_reaction_values.c	S_3C0D70	ReactionModelUs		Same record as S_3C0D70 in src/boot_elf/text/moby/moby_get_reaction_values.c, the PAL twin.
 src/us/boot_elf/text/moby/moby_init.c	Def_003C2898	MobyClassDef		Same record as MobyClassDef in src/boot_elf/text/moby/moby_init.c, the PAL twin.
 src/us/boot_elf/text/moby/moby_init.c	M_003C2898	MobyAnimSeqHead		Same record as MobyAnimSeqHead in src/boot_elf/text/moby/moby_init.c, the PAL twin.
-src/us/boot_elf/text/moby/moby_start_hit_reaction.c	E_3C5948	KnockbackState		Same record as KnockbackState in src/boot_elf/text/moby/moby_start_hit_reaction.c, the PAL twin.
 src/us/boot_elf/text/moby/moby_start_hit_reaction.c	T_3C5948	KnockbackMobyData		Same record as KnockbackMobyData in src/boot_elf/text/moby/moby_start_hit_reaction.c, the PAL twin.
 src/us/boot_elf/text/moby/moby_wobble_init.c	C_3C1130	MobyWobbleInitState		Spring and bob state filled by the initializer.
 src/us/boot_elf/text/moby/moby_wobble_init.c	F3_3C1130	WobbleAxisValues		Three per-axis values copied as a default.
@@ -6256,7 +6210,6 @@ src/us/frontbin/hero/clank_ring_update.c	S_390730	QuickSelectRing		Ring widget s
 src/us/frontbin/hero/clank_ring_update.c	T_390730	QuickSelectSlot		0x1C-byte ring slot: neighbour slots and item.
 src/us/frontbin/moby/moby_get_reaction_values.c	S_3C0D70_003C62C8	ReactionAnimClass		Moby class view holding the sequence pointers whose reaction data is read.
 src/us/frontbin/moby/moby_init.c	S_3C25D8	MobyClassDef		Same record as MobyClassDef in src/frontbin/moby/moby_init.c, the PAL twin.
-src/us/frontbin/moby/moby_start_hit_reaction.c	E_3C0188	KnockbackState		Same record as E_3C0188 in src/frontbin/moby/moby_start_hit_reaction.c, the PAL twin.
 src/us/frontbin/moby/moby_start_hit_reaction.c	T_3C0188	KnockbackMobyData		Same record as T_3C0188 in src/frontbin/moby/moby_start_hit_reaction.c, the PAL twin.
 src/us/frontbin/moby/moby_sway_update.c	C_3C1440	MobySway		damped spring and wobble state of a swaying moby
 src/us/frontbin/movie/draw_ship_glass.c	C_003A7AF8	ShipGlassCameraView		Camera x and y compared with the ship position to decide if the reflection is live.
@@ -8331,7 +8284,6 @@ src/us/mp_core/moby/mp_blend_moby_animation.c	Seq_0029A8B8	MobyAnimSequenceUs		s
 src/us/mp_core/moby/mp_blend_moby_animation.c	Set_0029A8B8	MobyModelSequencesUs		model at moby+0x24 whose array at 0x48 holds its sequences
 src/us/mp_core/moby/mp_read_reaction_sequence.c	S_3C0D70	ReactionModelUs		model with sequence pointers at 0x48, as ReactionModel in PAL
 src/us/mp_core/moby/mp_start_moby_colour_timer.c	State_003C4DF8	MobyHitFlash		Flash tick count, saved colour and durations.
-src/us/mp_core/moby/mp_start_moby_reaction.c	E_3C0188	KnockbackState		Knockback settings: sequences, speeds and launch velocity.
 src/us/mp_core/moby/mp_start_moby_reaction.c	T_3C0188	KnockbackMobyData		Record at moby +0x68 whose pointer gives a default value.
 src/us/mp_core/stream/mp_update_streams.c	B_0028D160	HiddenWordBytesUs		word and byte view used to hide and reveal a value
 src/us/mp_core/stream/mp_update_streams.c	M_0028D160	StreamStateUs		music and stream state holding four channels

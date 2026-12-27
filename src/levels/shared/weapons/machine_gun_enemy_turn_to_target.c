@@ -28,7 +28,7 @@ void machine_gun_enemy_turn_to_target(struct Moby *moby) {
 
     pvars = moby->pvar;
     matrix_invert_rotation(to_local, moby->matrix);
-    vec_sub_ba(&local_dir, &pvars->goal_220, &moby->position);
+    vec_sub_ba(&local_dir, &pvars->target_info.position, &moby->position);
     vec_rotate_by_matrix(&local_dir, &local_dir, to_local);
     local_dir.z = 0.0f;
     vec_set_length(&local_dir, &local_dir, 1.0f);
@@ -37,14 +37,14 @@ void machine_gun_enemy_turn_to_target(struct Moby *moby) {
         yaw_error = -yaw_error;
     }
     {
-        f32 p = pvars->unk_84;
-        f32 q = pvars->unk_88;
-        f32 s = pvars->unk_8C;
+        f32 p = pvars->walker.turn_accel;
+        f32 q = pvars->walker.turn_brake;
+        f32 s = pvars->walker.max_turn_speed;
         angle = 0.0f;
-        angle_approach(&angle, yaw_error, &pvars->goal_124, p, q, s, 0);
+        angle_approach(&angle, yaw_error, &pvars->walker.turn_speed, p, q, s, 0);
     }
     qzero(&spin);
-    spin.z = pvars->goal_124;
+    spin.z = pvars->walker.turn_speed;
     mat3_from_euler_vu0(rotation, &spin);
     matrix_multiply(moby->matrix, moby->matrix, rotation);
 }

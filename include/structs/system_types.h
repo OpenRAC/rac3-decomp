@@ -42,8 +42,8 @@ typedef struct {
     /* 0x00 */ u8 pad0[0x18];
     /* 0x18 */ u8 unk_18;
     /* 0x19 */ u8 unk_19;
-    /* 0x1A */ s16 unk_1A;
-    /* 0x1C */ s32 unk_1C;
+    /* 0x1A */ s16 sound_id;
+    /* 0x1C */ s32 bank_index;
 } Info_3A;
 
 typedef struct {
@@ -229,8 +229,8 @@ typedef struct {
     /* 0x04C */ u8 top_piece[0x3C];
     /* 0x088 */ u8 unk_88;
     /* 0x089 */ u8 unk_89[0xFF];
-    /* 0x188 */ s32 unk_188;
-    /* 0x18C */ s32 unk_18C;
+    /* 0x188 */ s32 half_width;
+    /* 0x18C */ s32 half_height;
     /* 0x190 */ s32 line_count;
     /* 0x194 */ u8 unk_194[4];
     /* 0x198 */ s32 show_frames;
@@ -239,7 +239,7 @@ typedef struct {
     /* 0x1A8 */ s32 unk_1A8;
     /* 0x1AC */ s32 unk_1AC;
     /* 0x1B0 */ u8 unk_1B0[4];
-    /* 0x1B4 */ s32 unk_1B4;
+    /* 0x1B4 */ s32 text_width;
     /* 0x1B8 */ u8 unk_1B8[0x78];
 } GuiMessageBox;
 
@@ -364,9 +364,9 @@ typedef struct {
     /* 0x00 */ s32 unk_00;
     /* 0x04 */ s32 unk_04;
     /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 unk_14;
+    /* 0x0C */ s32 red;
+    /* 0x10 */ s32 green;
+    /* 0x14 */ s32 blue;
     /* 0x18 */ f32 fog_near_dist;
     /* 0x1C */ f32 fog_far_dist;
     /* 0x20 */ f32 fog_near_int;
@@ -500,7 +500,7 @@ typedef struct {
 
 typedef struct {
     u8 unk_00[0x1284];
-    s32 unk_1284;
+    s32 base;
     u8 p1[0xAD8];
     struct {
         s32 a;
@@ -732,23 +732,23 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ u32 unk_00;
-    /* 0x04 */ u32 unk_04;
-    /* 0x08 */ s32 unk_08;
+    /* 0x04 */ u32 tags;
+    /* 0x08 */ s32 block_count;
     /* 0x0C */ s32 rewound_index;
-    /* 0x10 */ s32 unk_10;
+    /* 0x10 */ s32 queued_blocks;
     /* 0x14 */ s32 unk_14;
     /* 0x18 */ s32 unk_18;
     /* 0x1C */ u32 dma;
     /* 0x20 */ u32 tadr;
-    /* 0x24 */ u32 unk_24;
-    /* 0x28 */ u32 unk_28;
-    /* 0x2C */ u32 unk_2C;
-    /* 0x30 */ u32 unk_30;
-    /* 0x34 */ u32 unk_34;
+    /* 0x24 */ u32 saved_in_qwc;
+    /* 0x28 */ u32 saved_in_chcr;
+    /* 0x2C */ u32 saved_out_madr;
+    /* 0x30 */ u32 saved_out_qwc;
+    /* 0x34 */ u32 saved_out_chcr;
     /* 0x38 */ u32 saved_bp;
-    /* 0x3C */ u32 unk_3C;
-    /* 0x40 */ s32 unk_40;
-    /* 0x44 */ s32 unk_44;
+    /* 0x3C */ u32 saved_ipu_ctrl;
+    /* 0x40 */ s32 sema;
+    /* 0x44 */ s32 active;
 } ViBuf;
 
 typedef struct {
@@ -765,16 +765,16 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
+    /* 0x04 */ s32 tags;
     /* 0x08 */ s32 block_count;
     /* 0x0C */ u8 unk_0C[0xC];
-    /* 0x18 */ s32 unk_18;
+    /* 0x18 */ s32 total_size;
     /* 0x1C */ u8 unk_1C[0x24];
-    /* 0x40 */ s32 unk_40;
+    /* 0x40 */ s32 sema;
     /* 0x44 */ u8 unk_44[4];
     /* 0x48 */ long unk_48;
-    /* 0x50 */ s32 unk_50;
-    /* 0x54 */ s32 unk_54;
+    /* 0x50 */ s32 timestamps;
+    /* 0x54 */ s32 timestamp_capacity;
 } ViBufCreateView;
 
 typedef struct {
@@ -886,12 +886,12 @@ typedef struct {
 } PadControlledExhibitUpdateData;
 
 typedef struct {
-    /* 0x00 */ u32 unk_00;
-    /* 0x04 */ s16 unk_04;
+    /* 0x00 */ u32 handle;
+    /* 0x04 */ s16 track;
     /* 0x06 */ s16 unk_06;
     /* 0x08 */ s16 unk_08;
-    /* 0x0A */ s16 unk_0A;
-    /* 0x0C */ s16 unk_0C;
+    /* 0x0A */ s16 state;
+    /* 0x0C */ s16 control;
     /* 0x0E */ u8 unk_0E[2];
 } StreamPollChannel;
 

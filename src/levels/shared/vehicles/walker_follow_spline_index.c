@@ -107,7 +107,7 @@ extern s32 spline_nearest_point_index(void *, void *, f32);
    point of -1 picks the one nearest the moby. */
 void walker_set_spline(s32 moby, s32 spline, s16 direction, s16 point) {
     struct WalkerRecord *walker = moby_get_walker((void *)moby);
-    walker->unk_9C |= 4;
+    walker->state |= 4;
     walker->path = spline;
     walker->path_end_point = direction;
     if (point == -1) {

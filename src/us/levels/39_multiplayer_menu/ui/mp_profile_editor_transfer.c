@@ -8,16 +8,16 @@ extern void mp_profile_editor_transfer_us(struct MpProfileEditorScreen *, s32);
 
 /* localdecomp:start func_L39_006B6010 */
 typedef struct ProfileEditorSkinData {
-    /* 0x000 */ s32 unk_00;
+    /* 0x000 */ s32 skin;
     /* 0x004 */ u8 pad4[0x19];
-    /* 0x01D */ u8 unk_1D[0x20];
-    /* 0x03D */ u8 unk_3D[0x10];
-    /* 0x04D */ u8 unk_4D;
+    /* 0x01D */ u8 name[0x20];
+    /* 0x03D */ u8 password[0x10];
+    /* 0x04D */ u8 choice;
     /* 0x04E */ u8 unk_4E;
-    /* 0x04F */ u8 unk_4F;
-    /* 0x050 */ u8 unk_50;
+    /* 0x04F */ u8 disable_option;
+    /* 0x050 */ u8 flags;
     /* 0x051 */ u8 pad51[0x11F];
-    /* 0x170 */ u8 unk_170;
+    /* 0x170 */ u8 preview_mode;
     /* 0x171 */ u8 pad171;
     /* 0x172 */ s16 unk_172;
     /* 0x174 */ u8 pad174[0x7C];
@@ -39,39 +39,39 @@ void mp_profile_editor_transfer_us(struct MpProfileEditorScreen *p, s32 save) {
     if (save == 0) {
         e = &((ProfileEditorSkinData *)mp_profile_working_copy_us)[D_001DDA04_sda];
         o = p->item_110;
-        ((void (*)(void *, u8 *))((struct MpProfileEditorTransferRecord *)*(u8 **)&o->anim_flags)->unk_B8)(o, e->unk_1D);
+        ((void (*)(void *, u8 *))((struct MpProfileEditorTransferRecord *)*(u8 **)&o->anim_flags)->unk_B8)(o, e->name);
         o = p->item_11C;
-        ((void (*)(void *, u8 *))((struct MpProfileEditorTransferRecord *)*(u8 **)&o->anim_flags)->unk_B8)(o, e->unk_3D);
+        ((void (*)(void *, u8 *))((struct MpProfileEditorTransferRecord *)*(u8 **)&o->anim_flags)->unk_B8)(o, e->password);
         o = p->item_118;
-        ((void (*)(void *, s32))((struct MpProfileEditorTransferRecord *)*(u8 **)&o->anim_flags)->unk_60)(o, e->unk_50 & 1);
+        ((void (*)(void *, s32))((struct MpProfileEditorTransferRecord *)*(u8 **)&o->anim_flags)->unk_60)(o, e->flags & 1);
         o = p->item_120;
-        ((void (*)(void *, s32))((struct MpProfileEditorTransferRecord *)*(u8 **)&o->anim_flags)->unk_88)(o, e->unk_4D);
+        ((void (*)(void *, s32))((struct MpProfileEditorTransferRecord *)*(u8 **)&o->anim_flags)->unk_88)(o, e->choice);
         o = p->item_124;
-        ((void (*)(void *, s32))((struct MpProfileEditorTransferRecord *)*(u8 **)&o->anim_flags)->unk_60)(o, e->unk_4F == 0);
+        ((void (*)(void *, s32))((struct MpProfileEditorTransferRecord *)*(u8 **)&o->anim_flags)->unk_60)(o, e->disable_option == 0);
         o = p->selector;
-        ((void (*)(void *, s32))((struct MpProfileEditorTransferRecord *)*(u8 **)&o->anim_flags)->unk_88)(o, e->unk_00);
+        ((void (*)(void *, s32))((struct MpProfileEditorTransferRecord *)*(u8 **)&o->anim_flags)->unk_88)(o, e->skin);
         o = p->item_134;
         ((void (*)(void *, s32))((struct MpProfileEditorTransferRecord *)*(u8 **)&o->anim_flags)->unk_A8)(o, e->unk_172);
-        D_001DDA0C_sda = e->unk_170;
+        D_001DDA0C_sda = e->preview_mode;
     } else {
         o = p->item_110;
-        mp_strcpy_us(((ProfileEditorSkinData *)mp_profile_working_copy_us)[D_001DDA04_sda].unk_1D, ((u8 *(*)(void *))((struct MpProfileEditorTransferRecord *)*(u8 **)&o->anim_flags)->unk_C4)(o));
+        mp_strcpy_us(((ProfileEditorSkinData *)mp_profile_working_copy_us)[D_001DDA04_sda].name, ((u8 *(*)(void *))((struct MpProfileEditorTransferRecord *)*(u8 **)&o->anim_flags)->unk_C4)(o));
         o = p->item_11C;
-        mp_strcpy_us(((ProfileEditorSkinData *)mp_profile_working_copy_us)[D_001DDA04_sda].unk_3D, ((u8 *(*)(void *))((struct MpProfileEditorTransferRecord *)*(u8 **)&o->anim_flags)->unk_C4)(o));
+        mp_strcpy_us(((ProfileEditorSkinData *)mp_profile_working_copy_us)[D_001DDA04_sda].password, ((u8 *(*)(void *))((struct MpProfileEditorTransferRecord *)*(u8 **)&o->anim_flags)->unk_C4)(o));
         o = p->item_118;
         if (((s32 (*)(void *))((struct MpProfileEditorTransferRecord *)*(u8 **)&o->anim_flags)->unk_64)(o)) {
-            ((ProfileEditorSkinData *)mp_profile_working_copy_us)[D_001DDA04_sda].unk_50 |= 1;
+            ((ProfileEditorSkinData *)mp_profile_working_copy_us)[D_001DDA04_sda].flags |= 1;
         } else {
-            ((ProfileEditorSkinData *)mp_profile_working_copy_us)[D_001DDA04_sda].unk_50 &= ~1;
+            ((ProfileEditorSkinData *)mp_profile_working_copy_us)[D_001DDA04_sda].flags &= ~1;
         }
         o = p->item_120;
-        ((ProfileEditorSkinData *)mp_profile_working_copy_us)[D_001DDA04_sda].unk_4D = ((s32 (*)(void *))((struct MpProfileEditorTransferRecord *)*(u8 **)&o->anim_flags)->unk_8C)(o);
+        ((ProfileEditorSkinData *)mp_profile_working_copy_us)[D_001DDA04_sda].choice = ((s32 (*)(void *))((struct MpProfileEditorTransferRecord *)*(u8 **)&o->anim_flags)->unk_8C)(o);
         o = p->item_124;
-        ((ProfileEditorSkinData *)mp_profile_working_copy_us)[D_001DDA04_sda].unk_4F = ((s32 (*)(void *))((struct MpProfileEditorTransferRecord *)*(u8 **)&o->anim_flags)->unk_64)(o) ^ 1;
+        ((ProfileEditorSkinData *)mp_profile_working_copy_us)[D_001DDA04_sda].disable_option = ((s32 (*)(void *))((struct MpProfileEditorTransferRecord *)*(u8 **)&o->anim_flags)->unk_64)(o) ^ 1;
         o = p->selector;
         r = ((s32 (*)(void *))((struct MpProfileEditorTransferRecord *)*(u8 **)&o->anim_flags)->unk_8C)(o);
-        ((ProfileEditorSkinData *)mp_profile_working_copy_us)[D_001DDA04_sda].unk_00 = r;
-        ((ProfileEditorSkinData *)mp_profile_working_copy_us)[D_001DDA04_sda].unk_170 = D_001DDA0C_sda;
+        ((ProfileEditorSkinData *)mp_profile_working_copy_us)[D_001DDA04_sda].skin = r;
+        ((ProfileEditorSkinData *)mp_profile_working_copy_us)[D_001DDA04_sda].preview_mode = D_001DDA0C_sda;
         o = p->item_134;
         ((ProfileEditorSkinData *)mp_profile_working_copy_us)[D_001DDA04_sda].unk_172 = ((s32 (*)(void *))((struct MpProfileEditorTransferRecord *)*(u8 **)&o->anim_flags)->unk_AC)(o);
     }

@@ -34,7 +34,7 @@ extern s32 camera_arm_push(void *, void *, s32, f32, f32);
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0x50];
-    /* 0x50 */ vu0_v4 unk_50;
+    /* 0x50 */ vu0_v4 mid;
 } CameraArmSweepSub;
 
 
@@ -62,7 +62,7 @@ s32 camera_arm_sweep_us(struct CameraArmSweepRecord3 *a0) {
     s32 *q;
 
     ret = 0;
-    m = a0->unk_70;
+    m = a0->follow_block;
     sub = m->unk_60;
     cam = &m->dir;
     dir0 = m->dir;
@@ -108,7 +108,7 @@ s32 camera_arm_sweep_us(struct CameraArmSweepRecord3 *a0) {
                 {
                     vu0_q qa, qb;
                     __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(pos));
-                    __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(sub->unk_50));
+                    __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(sub->mid));
                     __asm__("vsub.xyz %0, %1, %2" : "=j"(qa) : "j"(qa), "j"(qb));
                     __asm__("sqc2 %1, %0" : "=m"(d) : "j"(qa));
                 }

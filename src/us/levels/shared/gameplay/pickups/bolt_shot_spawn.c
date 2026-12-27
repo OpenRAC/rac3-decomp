@@ -68,15 +68,15 @@ struct Moby *bolt_shot_spawn_us(s32 a0, u8 *a1, u8 *a2, f32 a4, s32 a3) {
     obj = moby_spawn_us(0x1B33, 0x80);
     if (obj != 0) {
         s = obj->pvar;
-        s->unk_10 = 0x50;
+        s->frames_left = 0x50;
         obj->update_dist = 0xFF;
         obj->draw_dist = 0xFF;
         obj->state = 0;
         *(vu0_q *)&obj->position = *(vu0_q *)a1;
-        *(vu0_q *)&s->unk_00 = *(vu0_q *)a2;
-        s->unk_1C = a4;
-        s->unk_18 = 0;
-        s->unk_14 = 0;
+        *(vu0_q *)&s->dir = *(vu0_q *)a2;
+        s->damage = a4;
+        s->distance_travelled = 0;
+        s->scroll_phase = 0;
         vec_set_length_us(tmp20, a2, 1.0f);
         *(vu0_q *)&obj->matrix[0] = *(vu0_q *)tmp20;
         vec3_cross_us(&obj->matrix[1], obj->matrix, tmp10);
@@ -84,7 +84,7 @@ struct Moby *bolt_shot_spawn_us(s32 a0, u8 *a1, u8 *a2, f32 a4, s32 a3) {
         vec3_cross_us(&obj->matrix[2], &obj->matrix[1], obj->matrix);
         obj->matrix[0].w = obj->matrix[1].w = obj->matrix[2].w = 0.0f;
         s->unk_20 = a0;
-        s->unk_24 = a3;
+        s->full_push = a3;
         for (i = 0; i < 10; i++) {
             rand_direction_us(vel, 0.083333336f, 0.16666667f);
             particle_spawn_moving_ray(D_001DEFD0_sda, D_001DEFD4_sda, D_001DEFD8_sda, D_001DEFDC_sda, a1, vel, rand_int_us(10, 25), D_001DEFE0_sda, (&D_001DEFE0_sda)[1], 0, 0);

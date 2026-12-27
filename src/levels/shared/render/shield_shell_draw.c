@@ -362,7 +362,7 @@ extern void draw_callback_add_00343928(void (*)(u8 *), struct Moby *);
 
 typedef struct {
     /* 0x0000 */ u8 pad_00[0x1210];
-    /* 0x1210 */ s32 unk_1210;
+    /* 0x1210 */ s32 fire_button;
 } ShieldShellDrawHeroNow;
 
 
@@ -409,7 +409,7 @@ void megaturret_update(struct Moby *moby) {
             }
         } else if (!(ammo_get(-1) && megaturret_list_count[0] < 7)) {
             ShieldShellDrawHeroNow *hero_now = (&hero);
-            if (hero_pad->pressed & hero_now->unk_1210) {
+            if (hero_pad->pressed & hero_now->fire_button) {
                 moby_play_sound(2, 0, moby);
             }
         }

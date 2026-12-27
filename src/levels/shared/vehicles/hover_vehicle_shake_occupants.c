@@ -267,7 +267,7 @@ void hover_vehicle_sound_update(struct Moby *vehicle_moby) {
 typedef struct HoverVehiclePvars {
     /* 0x00 */ void *unk_00;
     /* 0x04 */ u8 unk_04[0x2C];
-    /* 0x30 */ u8 unk_30[0x32];
+    /* 0x30 */ u8 health[0x32];
     /* 0x62 */ u8 unk_62;
     /* 0x63 */ u8 pad1[0x308 - 0x63];
     /* 0x308 */ s32 unk_308[18];
@@ -350,7 +350,7 @@ void hover_l39_vehicle_update(struct Moby *moby)
             mp_hover_vehicle_mobys_00546B38[1] = moby;
         position_snap_to_ground(moby, &moby->position, 2.5f);
         moby->position.z += 1.0f;
-        pvars->unk_00 = pvars->unk_30;
+        pvars->unk_00 = pvars->health;
         moby->mode_flags |= 0x5820;
         moby->pclass->kind = 5;
         vehicle_class_register(1, mp_hover_vehicle_reset, hover_vehicle_move, hover_vehicle_sync, text_screen_update_callback, hover_vehicle_animate, hover_vehicle_gunner_update, hover_vehicle_shake_occupants);

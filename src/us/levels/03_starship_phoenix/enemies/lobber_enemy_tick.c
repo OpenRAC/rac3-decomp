@@ -80,21 +80,21 @@ void lobber_enemy_tick_us(struct Moby *s) {
     f32 a;
     p = s->pvar;
     if (s->state == 1) return;
-    if (p->unk_228 == 1) {
+    if (p->walker.ground_material == 1) {
         draw_callback2_add(func_L03_0039FEF0_0039F5B8, s);
         if (p->timer < 15) p->timer++;
     } else if (p->timer != 0) {
         draw_callback2_add(func_L03_0039FEF0_0039F5B8, s);
         p->timer--;
     }
-    if (enemy_take_hit_us(s, p->unk_70, 0, 0, 0)) func_L03_0032D348_0039F5B8(s);
-    if (p->unk_30 <= 0.0f) {
+    if (enemy_take_hit_us(s, &p->reaction.pulse.timer, 0, 0, 0)) func_L03_0032D348_0039F5B8(s);
+    if (p->damage.health <= 0.0f) {
         challenge_enemy_death_burst(s, 15, 2);
         challenge_enemy_kill(s);
         moby_play_sound_us(6, 0, s);
         return;
     }
-    if (p->unk_5E != 0 || p->unk_60 != 0 || p->unk_3E == 2) {
+    if (p->damage.swallowed != 0 || p->damage.sucked_in != 0 || p->damage.life_state == 2) {
         challenge_enemy_kill(s);
         return;
     }
@@ -110,7 +110,7 @@ void lobber_enemy_tick_us(struct Moby *s) {
         func_003C7C38(p->unk_300);
     }
     if (s->state >= 6) {
-        a = angle_sub_us(vec3_scale_in_place_us(p->unk_130 - s->position.x, p->unk_134 - s->position.y), s->rotation.z);
+        a = angle_sub_us(vec3_scale_in_place_us(p->target_info.position.x - s->position.x, p->target_info.position.y - s->position.y), s->rotation.z);
         p->aim_angle = a;
         if (a > 1.04719758f) p->aim_angle = 1.04719758f; else if (a < -1.04719758f) p->aim_angle = -1.04719758f;
     }

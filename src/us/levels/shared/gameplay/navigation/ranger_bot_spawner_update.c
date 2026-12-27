@@ -51,9 +51,9 @@ void ranger_bot_spawner_update_us(struct Moby *a) {
             p->unk_A4[i] = 0;
             net_class_register(0x109D, squad_bot_update_us, ranger_bot_net_think_us, squad_bot_net_create);
         }
-        s = moby_groups_l41_us[p->unk_BC];
-        while ((p->unk_BC & 0xFF) != 0xFF && p->unk_BC <= moby_group_total_l41_us && s != 0
-               && (s[-1] >= 0 || s == moby_groups_l41_us[p->unk_BC])) {
+        s = moby_groups_l41_us[p->moby_group];
+        while ((p->moby_group & 0xFF) != 0xFF && p->moby_group <= moby_group_total_l41_us && s != 0
+               && (s[-1] >= 0 || s == moby_groups_l41_us[p->moby_group])) {
             m = &moby_array_base_l41_us[*s & 0x7FFF];
             if (m == 0) break;
             autoaim_table_add(m, -1);
@@ -72,14 +72,14 @@ void ranger_bot_spawner_update_us(struct Moby *a) {
             unit_ref_refresh(&p->unk_A4[i], &p->out_uids[i]);
         }
         if (squad_slots_all_empty(p)) {
-            timer_tick_us(&p->unk_90);
+            timer_tick_us(&p->timer);
         }
-        if (p->unk_90 > 0) return;
+        if (p->timer > 0) return;
         if (!unit_matches_team_slot(a)) return;
         if (ball_damage_us(&a->position, 1, 3.0f, p->unk_98, 0)) return;
         tmp = a->position;
-        ranger_bot_squad_send_create_us(&tmp, p->unk_BC, -1, p->out_uids, -1, p->unk_A0, -1);
+        ranger_bot_squad_send_create_us(&tmp, p->moby_group, -1, p->out_uids, -1, p->unk_A0, -1);
     }
-    p->unk_90 = (s32)((f32)p->unk_84 * 60.0f);
+    p->timer = (s32)((f32)p->unk_84 * 60.0f);
 }
 /* localdecomp:end func_L41_00414160 */

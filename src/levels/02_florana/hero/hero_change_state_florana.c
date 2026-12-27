@@ -152,7 +152,7 @@ s32 hero_change_state_florana(s32 action, s32 animate) {
     f32 knock_yaw;
     f32 heading_change, anim_frame, goal_anim_frame, value_37;
     u8 wasFlag;
-    /* struct Hero words used throughout: i[0x971] is the state, i[0x973] its type, i[0x974] and
+    /* Hero words used throughout: i[0x971] is the state, i[0x973] its type, i[0x974] and
        i[0x975] the previous state and type; `animate` is 0 to change state without starting an
        animation. */
     if (!hero_can_change_state(action, animate)) return 0;

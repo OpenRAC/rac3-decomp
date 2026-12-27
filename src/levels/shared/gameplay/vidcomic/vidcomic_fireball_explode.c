@@ -25,12 +25,12 @@ extern void moby_remove(struct Moby *);
 void vidcomic_fireball_explode(struct Moby *moby) {
     struct VidcomicFireballVars *pvars = moby->pvar;
     if (moby_state_entered(moby)) {
-        pvars->unk_A4 = vidcomic_fireball_explode_frames;
+        pvars->timer2 = vidcomic_fireball_explode_frames;
         class_sound_play(29, 0, moby, 4963);
     }
     vidcomic_ball_damage(moby, &pvars->velocity, 0, -1, 0, 0, (f32)vidcomic_fireball_damage, vidcomic_fireball_radius);
     particle_emitter_update(vidcomic_fireball_burst_emitter, moby);
-    if (timer_tick(&pvars->unk_A4)) {
+    if (timer_tick(&pvars->timer2)) {
         moby_remove(moby);
     }
 }

@@ -42,41 +42,41 @@ typedef struct StatsScreen {
     u8 pad0[0x110];
     StatsWidget *w[35];
     u8 pad19C[0x290 - 0x19C];
-    s32 unk_290;
+    s32 focus;
     u8 pad294[0x2AC - 0x294];
-    u8 unk_2AC;
+    u8 request_players;
     u8 pad2AD[0x2BC - 0x2AD];
-    s32 unk_2BC[10];
+    s32 account_ids[10];
     u8 pad2E4[0xB2C - 0x2E4];
-    u8 unk_B2C;
+    u8 request_clans;
     u8 padB2D[0xB38 - 0xB2D];
-    s32 unk_B38[10];
-    u8 unk_B60;
-    u8 unk_B61;
+    s32 clan_ids[10];
+    u8 has_rows;
+    u8 show_scores;
     u8 padB62[0xB64 - 0xB62];
-    s32 unk_B64;
+    s32 stat_index;
     u8 padB68[0xBA4 - 0xB68];
-    s32 unk_BA4;
-    s32 unk_BA8;
-    s32 unk_BAC;
-    u8 unk_BB0;
+    s32 stat_id;
+    s32 first_rank;
+    s32 last_rank;
+    u8 clan_mode;
     u8 padBB1[0xD4C - 0xBB1];
-    s32 unk_D4C;
-    s32 unk_D50;
+    s32 tab;
+    s32 last_tab;
 } StatsScreen;
 typedef struct {
     s32 first_clan;
     u8 unk_04[0x34 - 4];
-    u8 unk_34;
+    u8 is_leader;
 } StatsClanIdData;
 typedef struct {
     u8 pad0[0x1C];
-    s32 unk_1C;
+    s32 clan_id;
     s32 user;
 } StatsClanIdData7;
 typedef struct {
     u8 pad0[0x40];
-    s32 unk_40;
+    s32 online;
 } StatsOnlineData;
 typedef struct {
     u8 pad0[0x38];
@@ -173,7 +173,7 @@ static __inline__ void cheat_006C5CC8(StatsScreen *self, s32 input)
             D_001DE070_sda = 0;
             w = item_006C5CC8(self, 6);
             w->vt->unk_1C(w, 3, 0);
-            self->unk_D50 = 6;
+            self->last_tab = 6;
         }
     } else {
         D_001DE070_sda = 0;
@@ -196,15 +196,15 @@ s32 mp_stats_input_us(StatsScreen *self, s32 input)
     }
 
     if (input == 3 || input == 4 || input == 1 || input == 2) {
-        if (self->unk_290 >= 0 && self->unk_290 <= self->unk_D50) {
-            if (self->unk_290 == self->unk_D50 && input == 2) {
+        if (self->focus >= 0 && self->focus <= self->last_tab) {
+            if (self->focus == self->last_tab && input == 2) {
                 level_sound_play_now(3, 0, 0);
                 mp_menu_select_item_us(self, 0, 0);
                 return 1;
             }
-            if (self->unk_290 == 0 && input == 1) {
+            if (self->focus == 0 && input == 1) {
                 level_sound_play_now(3, 0, 0);
-                mp_menu_select_item_us(self, self->unk_D50, 0);
+                mp_menu_select_item_us(self, self->last_tab, 0);
                 return 1;
             }
         }
@@ -225,12 +225,12 @@ s32 mp_stats_input_us(StatsScreen *self, s32 input)
         }
     }
 
-    if (input == 7 && self->unk_290 >= 0 && self->unk_290 <= self->unk_D50) {
+    if (input == 7 && self->focus >= 0 && self->focus <= self->last_tab) {
         level_sound_play_now(4, 0, 0);
         level_sound_play_now(0x15, 0, 0);
-        self->unk_D4C = self->unk_290;
+        self->tab = self->focus;
         mp_stats_set_layout(self, 1, 0);
-        self->unk_B61 = 1;
+        self->show_scores = 1;
         mp_stats_fill_choices(self, -1);
         mp_stats_set_heading(self);
         w = item_006C5CC8(self, 7);
@@ -239,23 +239,23 @@ s32 mp_stats_input_us(StatsScreen *self, s32 input)
         return 1;
     }
 
-    if (input == 5 && self->unk_290 == 7) {
+    if (input == 5 && self->focus == 7) {
         level_sound_play_now(0x17, 0, 0);
         level_sound_play_now(0x14, 0, 0);
         mp_stats_set_layout(self, 0, 0);
-        self->unk_B64 = 0;
-        self->unk_B61 = 0;
-        mp_menu_select_item_us(self, self->unk_D4C, 0);
+        self->stat_index = 0;
+        self->show_scores = 0;
+        mp_menu_select_item_us(self, self->tab, 0);
         return 1;
     }
 
-    if ((input == 3 || input == 4 || input == 1 || input == 2) && self->unk_290 == 7) {
+    if ((input == 3 || input == 4 || input == 1 || input == 2) && self->focus == 7) {
         s32 sel;
         s32 count;
 
         w = item_006C5CC8(self, 7);
         sel = w->vt->unk_8C(w);
-        w = item_006C5CC8(self, self->unk_290);
+        w = item_006C5CC8(self, self->focus);
         count = w->vt->unk_78(w);
 
         if (input == 1 && sel == 0) {
@@ -267,7 +267,7 @@ s32 mp_stats_input_us(StatsScreen *self, s32 input)
         level_sound_play_now(3, 0, 0);
     }
 
-    if ((input == 7 || input == 4) && self->unk_290 == 7) {
+    if ((input == 7 || input == 4) && self->focus == 7) {
         u8 *strs;
         s32 sel;
         s32 type;
@@ -275,19 +275,19 @@ s32 mp_stats_input_us(StatsScreen *self, s32 input)
 
         level_sound_play_now(0x15, 0, 0);
         level_sound_play_now(4, 0, 0);
-        w = item_006C5CC8(self, self->unk_290);
+        w = item_006C5CC8(self, self->focus);
         sel = w->vt->unk_8C(w);
-        self->unk_B64 = sel;
+        self->stat_index = sel;
         mp_stats_set_layout(self, 1, 1);
-        type = mp_stats_definitions_us[self->unk_D4C][sel].stat_id;
-        self->unk_BAC = 0x7FFFFFFF;
-        self->unk_BA4 = type;
-        self->unk_BA8 = 1;
+        type = mp_stats_definitions_us[self->tab][sel].stat_id;
+        self->last_rank = 0x7FFFFFFF;
+        self->stat_id = type;
+        self->first_rank = 1;
         if (type != -1) {
-            if (self->unk_BB0) {
-                self->unk_B2C = 1;
+            if (self->clan_mode) {
+                self->request_clans = 1;
             } else {
-                self->unk_2AC = 1;
+                self->request_players = 1;
             }
         }
         strs = text_get_us(0x1341);
@@ -304,19 +304,19 @@ s32 mp_stats_input_us(StatsScreen *self, s32 input)
         mp_stats_clear_column(self, 1);
         mp_stats_select_row(self, 0);
         mp_stats_enable_rows(self);
-        if (self->unk_B60) {
+        if (self->has_rows) {
             mp_stats_restore_focus(self);
         }
         return 1;
     }
 
     if ((input == 3 || input == 4 || (input == 5 && mp_stats_has_row_focus(self))) && mp_stats_has_row_focus(self)) {
-        if (self->unk_B61) {
+        if (self->show_scores) {
             level_sound_play_now(0x17, 0, 0);
             level_sound_play_now(0x14, 0, 0);
             mp_stats_set_layout(self, 1, 0);
             w = item_006C5CC8(self, 7);
-            w->vt->unk_88(w, self->unk_B64);
+            w->vt->unk_88(w, self->stat_index);
             mp_menu_select_item_us(self, 7, 0);
         }
         return 1;
@@ -348,14 +348,14 @@ s32 mp_stats_input_us(StatsScreen *self, s32 input)
             } else {
                 step = 10;
             }
-            self->unk_BA8 += step;
-            if (self->unk_BA8 > self->unk_BAC - 10) {
-                self->unk_BA8 = self->unk_BAC - 10;
+            self->first_rank += step;
+            if (self->first_rank > self->last_rank - 10) {
+                self->first_rank = self->last_rank - 10;
             }
-            if (self->unk_BB0 == 1) {
-                self->unk_B2C = 1;
+            if (self->clan_mode == 1) {
+                self->request_clans = 1;
             } else {
-                self->unk_2AC = 1;
+                self->request_players = 1;
             }
             return 1;
         }
@@ -364,7 +364,7 @@ s32 mp_stats_input_us(StatsScreen *self, s32 input)
             s32 step;
 
             level_sound_play_now(3, 0, 0);
-            if (self->unk_BA8 < 2) {
+            if (self->first_rank < 2) {
                 return 1;
             }
             strs = text_get_us(0x1341);
@@ -375,16 +375,16 @@ s32 mp_stats_input_us(StatsScreen *self, s32 input)
             } else {
                 step = -10;
             }
-            self->unk_BA8 += step;
-            if (self->unk_BA8 <= 0) {
-                self->unk_BA8 = 1;
+            self->first_rank += step;
+            if (self->first_rank <= 0) {
+                self->first_rank = 1;
             }
             mp_stats_fill_column(self, 0, 1, &strs);
             mp_stats_clear_column(self, 1);
-            if (self->unk_BB0 == 1) {
-                self->unk_B2C = 1;
+            if (self->clan_mode == 1) {
+                self->request_clans = 1;
             } else {
-                self->unk_2AC = 1;
+                self->request_players = 1;
             }
             return 1;
         }
@@ -396,14 +396,14 @@ s32 mp_stats_input_us(StatsScreen *self, s32 input)
 
     if (input == 7 && mp_stats_has_row_focus(self)) {
         level_sound_play_now(4, 0, 0);
-        if (!self->unk_BB0) {
+        if (!self->clan_mode) {
             s32 idx = mp_stats_current_row(self);
 
             if (idx != -1) {
                 void *p = D_001DC1E4_sda->screens[27];
 
                 if (p != 0) {
-                    mp_player_details_select(p, self->unk_2BC[idx], 1);
+                    mp_player_details_select(p, self->account_ids[idx], 1);
                     D_L39_00247A74_006C31B8->goto_id = 0x1B;
                 }
                 return 1;
@@ -414,9 +414,9 @@ s32 mp_stats_input_us(StatsScreen *self, s32 input)
 
                 w = item_006C5CC8(self, mp_stats_current_row(self) + 15);
                 name = w->vt->unk_C4(w);
-                slot = self->unk_B38[mp_stats_current_row(self)];
+                slot = self->clan_ids[mp_stats_current_row(self)];
 
-                if (slot >= 0 && name != 0 && game->unk_34) {
+                if (slot >= 0 && name != 0 && game->is_leader) {
                     u8 msg[80];
                     u8 buf[128];
                     u8 user_name[80];
@@ -446,7 +446,7 @@ s32 mp_stats_input_us(StatsScreen *self, s32 input)
                     rec = mp_player_lookup_account_info_us(D_001E1FD0_sda->players, user);
                     ok.on = 0;
                     if (rec != 0) {
-                        ok.on = rec->unk_40 != 0;
+                        ok.on = rec->online != 0;
                     }
                     if (!ok.on) {
                         mp_sprintf_us(buf, text_get_us(0x1695), name);
@@ -457,8 +457,8 @@ s32 mp_stats_input_us(StatsScreen *self, s32 input)
                     mp_sprintf_us(user_name, text_get_us(0x1696), &game->unk_04);
                     mp_sprintf_us(buf + 1, mp_stats_challenge_message_format_us, game->first_clan, user_name);
                     if (mp_player_lookup_send_private_us(mp_lobby_context_us->accounts, user, buf, 0)) {
-                        if (mp_channel_join_challenge(D_001E1FD0_sda->channels, game->first_clan, entry->unk_1C, &out)) {
-                            mp_clan_set_opponent(game, entry->unk_1C, user);
+                        if (mp_channel_join_challenge(D_001E1FD0_sda->channels, game->first_clan, entry->clan_id, &out)) {
+                            mp_clan_set_opponent(game, entry->clan_id, user);
                             mgr = D_L39_00247A74_006C31B8;
                             mp_menu_message_box(mgr, text_get_us(0x1698), mp_stats_empty_text_us, 4, 0.6f, 0);
                             mp_city_set_channel_us(D_L39_00247A74_006C31B8->screens[31], out);
@@ -479,16 +479,16 @@ s32 mp_stats_input_us(StatsScreen *self, s32 input)
         f32 x, y, x2, y2;
 
         if (mp_stats_has_row_focus(self)) {
-            w = item_006C5CC8(self, self->unk_290);
+            w = item_006C5CC8(self, self->focus);
             w->vt->unk_30(w, &x, &y);
             mp_menu_highlight_set(self, 0, 3, 3, D_001DDF38_sda, y, D_001DDF30_sda_006C31B8 - 0.025f, 0.0483f,
                               D_001DE01C_sda, D_001DE020_sda);
-        } else if (self->unk_290 == 7 && (w = item_006C5CC8(self, 7))->vt->unk_9C(w, &x, &y) &&
-                   (w = item_006C5CC8(self, self->unk_290))->vt->unk_A0(w, &x2, &y2)) {
+        } else if (self->focus == 7 && (w = item_006C5CC8(self, 7))->vt->unk_9C(w, &x, &y) &&
+                   (w = item_006C5CC8(self, self->focus))->vt->unk_A0(w, &x2, &y2)) {
             mp_menu_highlight_set(self, 0, 3, 3, D_001DDF28_sda_006C31B8, y + 0.003f, D_001DDF30_sda_006C31B8 - 0.025f, y2,
                               D_001DE01C_sda, D_001DE020_sda);
         } else {
-            w = item_006C5CC8(self, self->unk_290);
+            w = item_006C5CC8(self, self->focus);
             w->vt->unk_30(w, &x, &y);
             mp_menu_highlight_set(self, 0, 3, 3, D_001DDF48_sda + x, D_001DDF4C_sda_006C31B8 + y, D_001DDF50_sda, D_001DDF54_sda_006C31B8,
                               D_001DDF58_sda_006C31B8, D_001DDF5C_sda_006C31B8);

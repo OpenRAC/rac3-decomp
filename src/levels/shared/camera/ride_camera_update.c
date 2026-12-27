@@ -44,18 +44,18 @@ typedef struct {
 } V_3D41E8;
 typedef struct {
     u8 unk_00[0x10];
-    vu0_q unk_10;
+    vu0_q position;
     u8 unk_20[3];
-    u8 unk_23;
+    u8 opacity;
     u8 unk_24[0xC];
-    u8 unk_30;
-    u8 unk_31;
-    u16 unk_32;
-    u16 unk_34;
+    u8 update_dist;
+    u8 in_view;
+    u16 draw_dist;
+    u16 mode_flags;
     u8 unk_36[0x32];
-    V_3D41E8 *unk_68;
+    V_3D41E8 *pvar;
     u8 unk_6C[0x10];
-    u16 unk_7C;
+    u16 bangles;
     u8 unk_7E[0x42];
     u8 unk_C0[1];
 } FlutterPiecesMoby;
@@ -697,7 +697,7 @@ void ride_held_moby_place(s32 unused, struct RideHeldMobyPlaceVars *vars) {
     extern void joint_layer_hook(void *, s32, s32);
     extern void quat_from_axis_rotation(void *, s32, f32);
     extern void front_moby_wobble_init(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
-    Cuboid *cuboid = (u8 *)level_cuboids_l01 + (vars->unk_64 << 7);
+    Cuboid *cuboid = (u8 *)level_cuboids_l01 + (vars->cuboid_index << 7);
     ((ShipSetPoseTyhrranosisData *)D_0016C580[0])->unk_10 = *(vu0_q *)&cuboid->position;
     ((ShipSetPoseTyhrranosisData *)D_0016C580[0])->unk_F0 = *(vu0_q *)&cuboid->angles;
     mat3_from_euler_vu0((u8 *)D_0016C580[0] + 0xC0, (u8 *)D_0016C580[0] + 0xF0);
@@ -1014,12 +1014,12 @@ void ride_thin_group(void *moby, struct RideFireShotVars *state)
     }
     vars->alive=alive;
     if (!alive || alive<=vars->unk_E4) return;
-    if (vars->unk_EC!=0 && !timer_tick((s32 *)((u8 *)vars+0xEC)) &&
-        (vars->unk_EC>=22 || vars->unk_30<vars->unk_E0)) return;
+    if (vars->timer!=0 && !timer_tick((s32 *)((u8 *)vars+0xEC)) &&
+        (vars->timer>=22 || vars->unk_30<vars->unk_E0)) return;
     thresholds=(f32 *)((u8 *)vars+0xD0);
     key=5-vars->alive;
     if (vars->unk_30<*(f32 *)((s32)thresholds+(key<<2))) {
-        vars->unk_EC=5;
+        vars->timer=5;
         return;
     }
     goto dispatch;
@@ -1060,7 +1060,7 @@ dispatch:
             ride_fire_shot(moby,state,member_moby);
             break;
         }
-        vars->unk_EC=67;
+        vars->timer=67;
     }
 }
 /* localdecomp:end func_L01_003D2B50 */
@@ -1135,7 +1135,7 @@ typedef struct {
     u8 unk_00[0xB0];
     s32 unk_B0;
     u8 unk_B4[0x168 - 0xB4];
-    u8 unk_168[0x18];
+    u8 accel[0x18];
     s32 idle_timer;
     u8 unk_184[4];
     s32 life_timer;
@@ -1234,7 +1234,7 @@ void qwack_duck_update(struct Moby *duck)
             }
         }
         if (duck->prev_seq == 2) {
-            moby_yaw_turn_towards(duck, angle_add(duck->rotation.z, 3.1415927f), 0.0004886922f, vars->unk_168, 0.0006283186f, 0.03141593f);
+            moby_yaw_turn_towards(duck, angle_add(duck->rotation.z, 3.1415927f), 0.0004886922f, vars->accel, 0.0006283186f, 0.03141593f);
         }
         if (vec_distance_xy(&duck->position, hero_position) < 2.0f && gravity_cylinder_mode == 0 && level_custom_gravity == 0) {
             moby_set_state((u8 *)duck, 2, -1);
@@ -1280,28 +1280,28 @@ void qwack_duck_update(struct Moby *duck)
         }
         {
             vu0_v4 c;
-            moby_yaw_turn_towards(duck, angle_add(duck->rotation.z, rand_range(-45.0f, 45.0f) * 0.017453292f), 0.00020943953f, vars->unk_168, 0.0006283186f, 0.015707964f);
+            moby_yaw_turn_towards(duck, angle_add(duck->rotation.z, rand_range(-45.0f, 45.0f) * 0.017453292f), 0.00020943953f, vars->accel, 0.0006283186f, 0.015707964f);
             vec_set_length_003D3100(&b, &duck->matrix[0], 10.0f);
             vec_add_ba(&a, &duck->position, &b);
             c = duck->position;
             walker_step(duck, &a, duck->rotation.z);
             if (vars->unk_B0 >= 10) {
-                moby_yaw_turn_towards(duck, angle_add(duck->rotation.z, 3.1415927f), 0.00055850536f, vars->unk_168, 0.0006283186f, 0.015707964f);
+                moby_yaw_turn_towards(duck, angle_add(duck->rotation.z, 3.1415927f), 0.00055850536f, vars->accel, 0.0006283186f, 0.015707964f);
             }
         }
         break;
     case 2:
         if (vec_distance_xy(&duck->position, hero_position) < 2.0f) {
             vu0_v4 c;
-            moby_yaw_turn_towards(duck, angle_add(duck->rotation.z, rand_range(-30.0f, 30.0f) * 0.017453292f), 0.00020943953f, vars->unk_168, 0.0006283186f, 0.015707964f);
+            moby_yaw_turn_towards(duck, angle_add(duck->rotation.z, rand_range(-30.0f, 30.0f) * 0.017453292f), 0.00020943953f, vars->accel, 0.0006283186f, 0.015707964f);
             vec_set_length_003D3100(&b, &duck->matrix[0], 10.0f);
             vec_add_ba(&a, &duck->position, &b);
             c = duck->position;
             walker_step(duck, &a, duck->rotation.z);
             if (vars->unk_B0 >= 10) {
-                moby_yaw_turn_towards(duck, angle_add(duck->rotation.z, 3.1415927f), 8.377581e-05f, vars->unk_168, 0.0006283186f, 0.015707964f);
+                moby_yaw_turn_towards(duck, angle_add(duck->rotation.z, 3.1415927f), 8.377581e-05f, vars->accel, 0.0006283186f, 0.015707964f);
             } else if (angle_between(angle_to_hero, duck->rotation.z) > 0.5235988f) {
-                moby_yaw_turn_towards(duck, angle_to_hero, 0.00055850536f, vars->unk_168, 0.0006283186f, 0.015707964f);
+                moby_yaw_turn_towards(duck, angle_to_hero, 0.00055850536f, vars->accel, 0.0006283186f, 0.015707964f);
             }
         } else {
             duck->anim_speed = 1.0f;
@@ -2054,7 +2054,7 @@ void flutter_pieces_update(struct Moby *moby) {
             struct FlutterPiecesPiece *piece = (u8 *)vars + i * 0x60;
             piece->angle = fast_atan2(piece->unk_10.x, piece->unk_10.y);
             piece->unk_44 = 3.1415927f;
-            piece->unk_54 = 1;
+            piece->state = 1;
             piece->timer = (rand_int(10, 20) * 5 + 2) / 6;
             break;
         }
@@ -2069,7 +2069,7 @@ void flutter_pieces_update(struct Moby *moby) {
                 piece->point.z -= swing_size * 0.5f;
                 piece->unk_58 = 1.5707964f;
                 piece->unk_5C = 3.1415927f / (swing_rate + swing_rate);
-                piece->unk_54 = 2;
+                piece->state = 2;
                 piece->timer = 1000;
             }
             break;
@@ -2098,7 +2098,7 @@ void flutter_pieces_update(struct Moby *moby) {
             vec_add_ab(piece, &temp, piece);
             if (fabs_asm(angle) < 0.1f) piece->unk_58 = rand_range(30.0f, 60.0f) * 0.017453292f;
             if (piece->unk_00.z < vars->unk_3D4 || timer_tick(&piece->timer)) {
-                piece->unk_54 = 3;
+                piece->state = 3;
                 piece->timer = 50;
             }
             break;
@@ -2109,7 +2109,7 @@ void flutter_pieces_update(struct Moby *moby) {
             piece->unk_55 = ((f32)piece->timer / 50.0f) * 127.0f;
             if (timer_tick(&piece->timer)) {
                 piece->timer = 0;
-                piece->unk_54 = 4;
+                piece->state = 4;
             }
             break;
         }

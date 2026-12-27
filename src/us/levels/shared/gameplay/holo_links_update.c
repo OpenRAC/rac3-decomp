@@ -11,8 +11,8 @@
 typedef struct {
     f32 unk_00, unk_04, unk_08, unk_0C;
     f32 e0, e4, e8, eC;
-    vu0_q unk_20;
-    vu0_q unk_30;
+    vu0_q start;
+    vu0_q end;
     u8 unk_40[0x10];
     f32 unk_50, unk_54, unk_58, unk_5C, unk_60, unk_64, unk_68, unk_6C, unk_70, unk_74, unk_78, unk_7C, unk_80, unk_84, unk_88, unk_8C, unk_90, unk_94;
     u8 timer[8];
@@ -78,18 +78,18 @@ void holo_links_update_us(struct Moby *a) {
         p->e0 = fast_cos_us(p->unk_74) * p->unk_8C;
         p->e4 = fast_sin_us(p->unk_78) * p->unk_90;
         p->e8 = -fast_sin_us(p->unk_7C) * p->unk_94;
-        p->unk_20 = q0;
+        p->start = q0;
         h = &hero_us;
         if (s5->slots[k].target == (u8 *)h->body_moby) {
             gravity_up(&a->position, &tmp);
             vec_scale_us(&tmp, &tmp, 0.8f);
-            vec_add_ba(&p->unk_30, &h->pos, &tmp);
+            vec_add_ba(&p->end, &h->pos, &tmp);
         } else {
             v = moby_damage_record_us(s5->slots[k].target);
             if (v != 0) {
                 gravity_up(&a->position, &tmp);
                 vec_scale_us(&tmp, &tmp, v->aim_height);
-                vec_add_ba(&p->unk_30, s5->slots[k].target + 0x10, &tmp);
+                vec_add_ba(&p->end, s5->slots[k].target + 0x10, &tmp);
             }
         }
         if (timer_tick_us(p->timer) != 0) {

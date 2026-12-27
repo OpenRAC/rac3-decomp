@@ -18,7 +18,7 @@ void laser_bot_init_us(void *object) {
     extern void walker_set_params(void *, f32, f32, f32, f32);
     extern void laser_bot_deactivate(char *);
     struct LaserBotRecord2 *obj = object;
-    struct LaserBotRecord *state = obj->unk_68;
+    struct LaserBotRecord *state = obj->pvar;
     struct LaserBotStats *stats;
     LaserBotMoveTuning *move;
     LaserBotWalkerTuning *tune;
@@ -29,10 +29,10 @@ void laser_bot_init_us(void *object) {
     stats = &state->health;
     kind = arena_get_mode();
     scale = annihilation_mode_scale(kind);
-    stats->health = (s32)(state->unk_34 * scale);
+    stats->health = (s32)(state->max_health * scale);
     state->health = stats->health;
     stats->unk_14 = (s32)(state->unk_44 * scale);
-    stats->unk_15 = (s32)(state->unk_45 * scale);
+    stats->unk_15 = (s32)(state->damage * scale);
     stats->unk_16 = (s32)(state->unk_46 * scale);
     if (kind == 1 || kind == 3) {
         moby_class_change(obj, 0x1D8A, 0x19BD);
@@ -62,8 +62,8 @@ void laser_bot_init_us(void *object) {
     tune->unk_30 = 0.24434609711170197f;
     tune->unk_2C = 0.163333341f;
     tune->unk_34 = 0.2f;
-    state->unk_440 = obj->unk_10;
-    state->unk_450 = obj->unk_F0;
+    state->start_position = obj->unk_10;
+    state->unk_450 = obj->rotation;
     walker_set_params(obj, 0.00166666671f, 0.100000009f, 0.00349065871f, 0.104719765f);
     laser_bot_deactivate((char *)obj);
 }

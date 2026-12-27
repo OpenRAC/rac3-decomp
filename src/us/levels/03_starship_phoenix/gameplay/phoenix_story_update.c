@@ -83,14 +83,14 @@ void phoenix_story_update_us(struct Moby *a) {
             }
         }
         if (s->unk_6C == 0xFF) {
-            if (point_in_cuboid_us(hero_position_us, s->unk_0C, 0) != 0) {
+            if (point_in_cuboid_us(hero_position_us, s->cuboid_index3, 0) != 0) {
                 s->unk_6C = 0;
                 s->timer = 3600;
                 help_show(0xA1C, 9);
             }
         } else if (timer_tick_short_us(&s->timer) != 0) {
             s->timer = 3600;
-            if (point_in_cuboid_us(hero_position_us, s->unk_00, 0) != 0) {
+            if (point_in_cuboid_us(hero_position_us, s->cuboid_index, 0) != 0) {
                 s->unk_6C = (s->unk_6C + 1) % 3;
                 help_show(0xA1C + s->unk_6C, 9 + s->unk_6C);
             }
@@ -99,7 +99,7 @@ void phoenix_story_update_us(struct Moby *a) {
     case 2:
         if (story_flags_us[9] != 0) {
             moby_set_state(a, 4, -1);
-        } else if (point_in_cuboid_us(hero_position_us, s->unk_04, 0) != 0) {
+        } else if (point_in_cuboid_us(hero_position_us, s->cuboid_index2, 0) != 0) {
             story_flags_us[9] = 1;
             objectives_refresh_all_us();
             moby_set_triggered((u8 *)(moby_array_us + s->unk_2C), 1);

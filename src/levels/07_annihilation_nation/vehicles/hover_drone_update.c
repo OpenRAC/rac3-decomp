@@ -58,7 +58,7 @@ void hover_drone_update(struct Moby *moby) {
             __asm__("vadd.xyz %0, %1, %2" : "=j"(r) : "j"(y), "j"(x));
             __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)&pvars->velocity2) : "j"(r)); }
             hover_drone_face_hero_003E2B80(moby,&pvars->velocity2);
-            hover_drone_bank(moby,pvars->velocity,pvars->turn_rate);
+            hover_drone_bank(moby,&pvars->walker.velocity.x,pvars->walker.turn_speed);
             if (!point_in_cuboid(&hero_position,pvars->cuboid_index,0)) moby_set_state(moby,2,-1);
             break;
         case 4:
@@ -108,7 +108,7 @@ void hover_drone_init(struct Moby *moby) {
     pvars->phase = rand_angle();
     pvars->angle = rand_range(0.041887905448675156f,0.08377581089735031f);
     pvars->unk_27C = rand_range(0.35f,0.65f);
-    motion=(HoverDroneFlightTuning *)&pvars->unk_30;
+    motion=(HoverDroneFlightTuning *)&pvars->walker.radius;
     hover_drone_crash_count=0;
     motion->flags |= 0x414;
     motion->unk_20 = 0.002f;
@@ -117,7 +117,7 @@ void hover_drone_init(struct Moby *moby) {
     motion->unk_14 = 0.0025132743176072836f;
     motion->unk_28 = 0.20000001788139343f;
     motion->unk_18 = 0.0025132743176072836f;
-    pvars->unk_30 = 2.2f;
+    pvars->walker.radius = 2.2f;
     motion->unk_04 = -2.2f;
     hover_drone_deactivate(moby);
 }
@@ -179,7 +179,7 @@ void hover_drone_face_hero(struct Moby *moby) {
     hero_pos = &hero;
     heading = fast_atan2(hero_pos->pos.x - moby->position.x,
                         hero_pos->pos.y - moby->position.y);
-    angle_approach(yaw, &pvars->turn_rate, 0, heading, 0.0025132743f, 0.0025132743f,
+    angle_approach(yaw, &pvars->walker.turn_speed, 0, heading, 0.0025132743f, 0.0025132743f,
                   0.12566371f);
 
     distance = vec_distance_xy(&moby->position, &hero_pos->pos);
@@ -240,7 +240,7 @@ void hover_drone_fall(struct Moby *moby) {
     pvars->velocity2.z -= 0.006000000052f;
     __asm__("lqc2 $vf1, %1\n\tlqc2 $vf2, %2\n\tvadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0"
         : "=m"(*position) : "m"(*position), "m"(*velocity) : "vf1", "vf2");
-    if (timer_tick_short(&pvars->timer) || coll_sphere_push(position, 0, moby, pvars->unk_30)) {
+    if (timer_tick_short(&pvars->timer) || coll_sphere_push(position, 0, moby, pvars->walker.radius)) {
         hover_drone_crash_count++;
         if (hover_drone_crash_count >= 5) skill_point_award(11);
         vec_set_length(&debris_velocity, velocity, 0.100000009f);

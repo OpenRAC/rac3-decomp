@@ -38,14 +38,14 @@ void thran_breakable_replace_update_us(struct Moby *self) {
         s32 b;
         moby_class_bangles(self, &a, &b);
         self->bangles = a;
-        if (d->unk_30 <= 0.0f) d->unk_30 = 30.0f;
-        if (d->unk_34 <= 0) d->unk_30 = 30.0f;
+        if (d->damage.health <= 0.0f) d->damage.health = 30.0f;
+        if (d->damage.max_health <= 0) d->damage.health = 30.0f;
         moby_set_state(self, 1, -1);
     }
     if (enemy_take_hit_from_pvars(self, 0, 0, 0) != 0) {
-        d->unk_36 = d->unk_150;
+        d->damage.hit_delay = d->unk_150;
     }
-    if (d->unk_30 <= 0.0f) {
+    if (d->damage.health <= 0.0f) {
         pv = &v;
         *pv = *(vu0_v4 *)&self->matrix[2];
         vec_set_length_us(pv, pv, 0.0333333351f);

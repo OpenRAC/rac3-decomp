@@ -211,8 +211,8 @@ void cutscene_trigger_update_us(struct Moby *o) {
             }
         }
         if (game_mode_in_cutscene() == 0) {
-            if (v->unk_04 != -1) {
-                hero_teleport(level_cuboids_l01_us + (v->unk_04 << 7) + 0x30, level_cuboids_l01_us + (v->unk_04 << 7) + 0x70, 0, 1);
+            if (v->cuboid_index2 != -1) {
+                hero_teleport(level_cuboids_l01_us + (v->cuboid_index2 << 7) + 0x30, level_cuboids_l01_us + (v->cuboid_index2 << 7) + 0x70, 0, 1);
             }
             moby_set_state(o, 4, -1);
         }
@@ -234,8 +234,8 @@ void cutscene_trigger_update_us(struct Moby *o) {
         }
         if (v->cb != 0) {
             if (*(u32 *)&v->cc & 0xFFFF0000) {
-                if (v->unk_04 != -1) {
-                    checkpoint_save(level_cuboids_l01_us + (v->unk_04 << 7) + 0x30, level_cuboids_l01_us + (v->unk_04 << 7) + 0x70);
+                if (v->cuboid_index2 != -1) {
+                    checkpoint_save(level_cuboids_l01_us + (v->cuboid_index2 << 7) + 0x30, level_cuboids_l01_us + (v->cuboid_index2 << 7) + 0x70);
                 } else {
                     checkpoint_save((u8 *)&o->position, &o->rotation);
                 }
@@ -296,8 +296,8 @@ void cutscene_trigger_update_us(struct Moby *o) {
             g = 1;
         }
         if (v->cb > 0 && (*(u32 *)&v->cc & 0xFFFF0000)) {
-            if (v->unk_04 != -1) {
-                checkpoint_save(level_cuboids_l01_us + (v->unk_04 << 7) + 0x30, level_cuboids_l01_us + (v->unk_04 << 7) + 0x70);
+            if (v->cuboid_index2 != -1) {
+                checkpoint_save(level_cuboids_l01_us + (v->cuboid_index2 << 7) + 0x30, level_cuboids_l01_us + (v->cuboid_index2 << 7) + 0x70);
             } else {
                 checkpoint_save(hero_position_us, hero_position_us + 0x10);
             }
@@ -343,8 +343,8 @@ void cutscene_trigger_update_us(struct Moby *o) {
                 autosave_request_us(0, -1);
             }
         }
-        if (v->unk_30 != -1) {
-            e = (CutsceneTriggerWokenMoby *)(moby_array_base_veldin_us + (v->unk_30 << 8));
+        if (v->moby_index != -1) {
+            e = (CutsceneTriggerWokenMoby *)(moby_array_base_veldin_us + (v->moby_index << 8));
             moby_set_triggered(e, 1);
             e->unk_34 &= ~2;
             e->unk_30 = 0xFF;

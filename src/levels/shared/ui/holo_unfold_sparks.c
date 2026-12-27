@@ -82,8 +82,8 @@ void holo_unfold_sparks(struct Moby *shield, vu0_v4 *new_position, vu0_v4 *old_p
         __asm__("vadd.xyz %0, %1, %2" : "=j"(qa) : "j"(qa), "j"(qb));
         __asm__("sqc2 %1, %0" : "=m"(pos) : "j"(qa));
         if (particle != 0) {
-            particle->unk_02 = *textures->unk_5C;
-            particle->unk_03 = alpha == 0x40 ? 0x48 : 0x44;
+            particle->texture = *textures->unk_5C;
+            particle->blend = alpha == 0x40 ? 0x48 : 0x44;
         }
     }
     if (pvars->n_c >= 0x32) {
@@ -100,7 +100,7 @@ void holo_unfold_sparks(struct Moby *shield, vu0_v4 *new_position, vu0_v4 *old_p
         particle = particle_spawn_fire_puff(&shield->position, &puff_velocity, puff_colour, 0xFF, rand_int(8, 0x11), 0, -1, -1, 0, 94500.0f);
         if (particle != 0) {
             *(f32 *)&particle->unk_2C = 0.0024f;
-            particle->unk_02 = *sparkle_textures;
+            particle->texture = *sparkle_textures;
         }
     }
 }

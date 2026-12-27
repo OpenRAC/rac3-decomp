@@ -179,7 +179,7 @@ s32 soldier_damage_update(struct Moby *obj) {
         if (pvars->damage.health <= 0.0f && obj->behavior != 5 && rand_below(100) <= pvars->unk_3A4)
             soldier_wreck(obj);
     }
-    if (pvars->damage.unk_30 != 0 || pvars->damage.unk_2E != 0 || pvars->damage.life_state == 2) {
+    if (pvars->damage.sucked_in != 0 || pvars->damage.swallowed != 0 || pvars->damage.life_state == 2) {
         moby_remove(pvars->child);
         moby_killed(obj, 0, 3);
         moby_remove(obj);
@@ -265,7 +265,7 @@ s32 soldier_path_to_target_clear(struct Moby *obj, f32 dz) {
 
     from = *(vu0_v4 *)&obj->position;
     from.z = from.z + dz;
-    vec_sub_ba(&to, &pvars->aim, &from);
+    vec_sub_ba(&to, &pvars->target_info.position, &from);
     to.z = 0.0f;
     vec_set_length(&to, &to, 3.0f);
     vec_add_ab(&to, &to, &from);
@@ -273,7 +273,7 @@ s32 soldier_path_to_target_clear(struct Moby *obj, f32 dz) {
         return 1;
     hit = coll_hit_moby[0];
     open = 0;
-    if (hit != 0 && (hit->oclass == 0x1AB8 || hit == (u8 *)(void *)pvars->target))
+    if (hit != 0 && (hit->oclass == 0x1AB8 || hit == (u8 *)(void *)pvars->target_info.target))
         open = 1;
     return open;
 }
@@ -314,12 +314,12 @@ s32 soldier_smash_moby_ahead(struct Moby *obj) {
     vec_set_length(&to, &to, 3.0f);
     vec_add_ab(&to, &to, &from);
     if (coll_line(from_ptr, &to, 0x10, obj, 0) != 0 && (u8 *)coll_hit_result.moby != 0
-        && ((struct SoldierSmashMobyAheadRecord *)(u8 *)coll_hit_result.moby)->unk_AA == 0x1CB7) {
+        && ((struct SoldierSmashMobyAheadRecord *)(u8 *)coll_hit_result.moby)->oclass == 0x1CB7) {
         vec_scale(&velocity, forward, 0.05f);
         vec_scale(&lift, &obj->matrix[2], 0.02f);
         h = vadd_3B2370(&velocity, &lift);
         velocity = h;
-        h = ((struct SoldierSmashMobyAheadRecord *)(u8 *)coll_hit_result.moby)->unk_10;
+        h = ((struct SoldierSmashMobyAheadRecord *)(u8 *)coll_hit_result.moby)->position;
         h.z = h.z + 0.5f;
         moby_play_sound(0, 0, (u8 *)coll_hit_result.moby);
         crate_debris_spawn((u8 *)coll_hit_result.moby, 0xFF, &velocity, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
@@ -363,8 +363,8 @@ s32 soldier_fire_shot(struct Moby *obj) {
         pvars->unk_382 = 4;
         joint = 2;
     }
-    aim = pvars->aim;
-    shot = pvars->target;
+    aim = pvars->target_info.position;
+    shot = pvars->target_info.target;
     if (shot != 0 && aim.z + 5.0f < obj->position.z)
         aim = shot->position;
     if (rand_below(4) == 0) {
@@ -428,14 +428,14 @@ s32 soldier_line_of_fire_clear(struct Moby *obj) {
 
     moby_point_position(obj, 3, (u8 *)&muzzle);
     moby_point_position(obj, 2, (u8 *)&other_muzzle);
-    if (coll_line(&muzzle, &pvars->aim, 0, obj, 0) != 0) {
+    if (coll_line(&muzzle, &pvars->target_info.position, 0, obj, 0) != 0) {
         hit = coll_hit_moby[0];
-        if (hit != 0 && hit->oclass == 0x1AB8 && hit != (u8 *)(void *)pvars->target)
+        if (hit != 0 && hit->oclass == 0x1AB8 && hit != (u8 *)(void *)pvars->target_info.target)
             return 0;
     }
-    if (coll_line(&other_muzzle, &pvars->aim, 0, obj, 0) != 0) {
+    if (coll_line(&other_muzzle, &pvars->target_info.position, 0, obj, 0) != 0) {
         other_hit = (struct Moby *)coll_hit_moby[0];
-        if (other_hit != 0 && other_hit->oclass == 0x1AB8 && (u8 *)other_hit != (u8 *)(void *)pvars->target)
+        if (other_hit != 0 && other_hit->oclass == 0x1AB8 && (u8 *)other_hit != (u8 *)(void *)pvars->target_info.target)
             return 0;
     }
     return 1;
@@ -595,14 +595,14 @@ s32 soldier_wreck(struct Moby *obj) {
     explosion_spawn(&center, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, 1.0f, 0.0f, 0.0f, 0.0f,
         0, 0, 0, 0, 0, 0, 0x10000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
     moby_play_sound(0xB, 0, obj);
-    pvars->unk_A8 &= ~0x10;
+    pvars->walker_flags &= ~0x10;
     obj->collision = obj->pclass->collision;
     obj->mode_flags |= 0x1000;
     pvars->damage.health = (f32)pvars->damage.max_health * 0.1f;
     moby_set_state(obj, 0x1E, 5);
-    pvars->unk_A8 |= 1;
+    pvars->walker_flags |= 1;
     obj->shadow_hide = 15;
-    pvars->unk_70 = 1.5f;
+    pvars->walker_radius = 1.5f;
     return 1;
 }
 /* localdecomp:end func_L19_003B2D00 */

@@ -183,14 +183,14 @@ extern void gui_page_update(void *);
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ void *unk_04;
+    /* 0x04 */ void *pages;
 } GuiElementTableFindBootManager;
 
  
  
 /* Updates the manager's current context, if there is one. */
 void gui_manager_update(GuiElementTableFindBootManager *manager) {
-    GuiPageList *data = (manager->unk_04);
+    GuiPageList *data = (manager->pages);
     void *context = data->arr[data->idx];
     if (context != 0) {
         gui_page_update(context);

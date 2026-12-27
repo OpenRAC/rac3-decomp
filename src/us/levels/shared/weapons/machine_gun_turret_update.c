@@ -120,7 +120,7 @@ void machine_gun_turret_update_us(struct Moby *o) {
         v->unk_17C = -1;
         turret_find_target(o, v, 0);
         machine_gun_turret_aim(o);
-        if (v->unk_14C != 0) {
+        if (v->target_info.kind != 0) {
             moby_set_state(o, 2, -1);
         }
         break;
@@ -153,7 +153,7 @@ void machine_gun_turret_update_us(struct Moby *o) {
         }
         v->unk_284 = v->angle2 = angle_add_us(v->angle2, v->angle);
         joint_layer_drive(o, v->layer, 2, 0.0299999993f, 0.300000012f);
-        if (v->unk_14C == 0) {
+        if (v->target_info.kind == 0) {
             moby_set_state(o, 4, -1);
         }
         break;
@@ -178,7 +178,7 @@ void machine_gun_turret_update_us(struct Moby *o) {
             }
         }
         v->unk_17C = -1;
-        if (v->unk_14C != 0) {
+        if (v->target_info.kind != 0) {
             moby_set_state(o, 3, -1);
         }
         break;
@@ -194,7 +194,7 @@ void machine_gun_turret_update_us(struct Moby *o) {
         if (v->unk_198 != 0) {
             draw_callback_add(turret_muzzle_flash_draw, o);
         }
-        if (v->unk_14C == 0) {
+        if (v->target_info.kind == 0) {
             moby_set_state(o, 4, -1);
         } else {
             moby_point_position_us(o, 3, &pos);
@@ -231,14 +231,14 @@ void machine_gun_turret_update_us(struct Moby *o) {
             }
             if ((level_frame_counter_rilgar_us & 0xF) == (((s32)o >> 8) & 0xF)) {
                 f = machine_gun_turret_muzzle_damage_radius_us * machine_gun_turret_muzzle_damage_radius_us;
-                if (vec_distance_squared(&pos, &v->radius) < f) {
-                    ball_damage_pushed((u8 *)o, (u8 *)&v->radius, 0x10001, 1, 1, 0, 0.5f, v->damage * 3.0f, 1.0f);
+                if (vec_distance_squared(&pos, &v->target_info.position) < f) {
+                    ball_damage_pushed((u8 *)o, (u8 *)&v->target_info.position, 0x10001, 1, 1, 0, 0.5f, v->damage * 3.0f, 1.0f);
                 }
             }
         }
         break;
     }
-    if (v->unk_14C == 0 || v->unk_174 != 0) {
+    if (v->target_info.kind == 0 || v->unk_174 != 0) {
         moby_set_triggered(o, 1);
     } else {
         moby_set_triggered(o, 0);

@@ -43,22 +43,22 @@ struct CrankReleasePlayerRecord {
 /* Used by flag, hero_place_mp and 3 more. */
 struct FlagRecord {
     /* 0x0000 */ u8 unk_00[0x14];
-    /* 0x0014 */ void *unk_14;
+    /* 0x0014 */ void *vtable;
     /* 0x0018 */ u8 unk_18[0x88];
-    /* 0x00A0 */ vu0_v4 unk_A0;
-    /* 0x00B0 */ vu0_v4 unk_B0;
+    /* 0x00A0 */ vu0_v4 position;
+    /* 0x00B0 */ vu0_v4 rotation;
     /* 0x00C0 */ u8 unk_C0[0x230];
-    /* 0x02F0 */ s32 unk_2F0;
+    /* 0x02F0 */ s32 state_timer;
     /* 0x02F4 */ u8 unk_2F4[0xccc];
-    /* 0x0FC0 */ vu0_v4 unk_FC0;
-    /* 0x0FD0 */ f32 unk_FD0;
+    /* 0x0FC0 */ vu0_v4 move_dir;
+    /* 0x0FD0 */ f32 move_yaw;
     /* 0x0FD4 */ u8 unk_FD4[0xa10];
     /* 0x19E4 */ u8 unk_19E4[2];
-    /* 0x19E6 */ u8 unk_19E6[1];
-    /* 0x19E7 */ u8 unk_19E7[0xb49];
-    /* 0x2530 */ void *unk_2530;
+    /* 0x19E6 */ u8 state_type[1];
+    /* 0x19E7 */ u8 prev_state[0xb49];
+    /* 0x2530 */ void *own_camera;
     /* 0x2534 */ u8 unk_2534[0x24];
-    /* 0x2558 */ void *unk_2558;
+    /* 0x2558 */ void *net_data;
     /* 0x255C */ u8 unk_255C[1];
     /* 0x255D */ u8 unk_255D;
     /* 0x255E */ u8 unk_255E;
@@ -69,9 +69,9 @@ struct FlagRecord {
     /* 0x4D21 */ u8 unk_4D21[1];
     /* 0x4D22 */ u8 unk_4D22;
     /* 0x4D23 */ u8 unk_4D23;
-    /* 0x4D24 */ u8 unk_4D24;
+    /* 0x4D24 */ u8 recorded_state;
     /* 0x4D25 */ u8 unk_4D25[0xb];
-    /* 0x4D30 */ vu0_v4 unk_4D30;
+    /* 0x4D30 */ vu0_v4 received_position;
     /* 0x4D40 */ vu0_v4 unk_4D40;
     /* 0x4D50 */ vu0_v4 unk_4D50;
     /* 0x4D60 */ u8 unk_4D60[0x10];
@@ -98,9 +98,9 @@ struct ClassL39_00642048Record {
     /* 0x0000 */ u8 unk_00[0x30c];
     /* 0x030C */ s32 unk_30C;
     /* 0x0310 */ u8 unk_310[0x16f7];
-    /* 0x1A07 */ u8 unk_1A07;
+    /* 0x1A07 */ u8 firing;
     /* 0x1A08 */ u8 unk_1A08[0x948];
-    /* 0x2350 */ s32 unk_2350;
+    /* 0x2350 */ s32 item_history_next;
     /* 0x2354 */ s32 unk_2354;
     /* 0x2358 */ u8 unk_2358[0x158];
     /* 0x24B0 */ s32 unk_24B0;
@@ -127,19 +127,19 @@ struct GadgetFile {
 struct GetStateRecord {
     /* 0x0000 */ u8 unk_00;
     /* 0x0001 */ u8 unk_01[0x13];
-    /* 0x0014 */ void *unk_14;
+    /* 0x0014 */ void *vtable;
     /* 0x0018 */ u8 unk_18[0x8];
     /* 0x0020 */ u8 unk_20[0x80];
-    /* 0x00A0 */ vu0_v4 unk_A0;
+    /* 0x00A0 */ vu0_v4 position;
     /* 0x00B0 */ u8 unk_B0[0x30];
     /* 0x00E0 */ u8 unk_E0[0x210];
-    /* 0x02F0 */ s32 unk_2F0;
+    /* 0x02F0 */ s32 state_timer;
     /* 0x02F4 */ u8 unk_2F4[0x18];
     /* 0x030C */ s32 unk_30C;
     /* 0x0310 */ u8 unk_310[0xa0];
-    /* 0x03B0 */ vu0_v4 unk_3B0;
+    /* 0x03B0 */ vu0_v4 aim_dir;
     /* 0x03C0 */ u8 unk_3C0[0x20];
-    /* 0x03E0 */ s32 unk_3E0;
+    /* 0x03E0 */ s32 lockon_target;
     /* 0x03E4 */ u8 unk_3E4[0x90];
     /* 0x0474 */ s32 unk_474;
     /* 0x0478 */ u8 unk_478[0x2b8];
@@ -149,42 +149,42 @@ struct GetStateRecord {
     /* 0x107C */ u8 unk_107C[0x1b0];
     /* 0x122C */ s32 target_122C;
     /* 0x1230 */ u8 unk_1230[0x20];
-    /* 0x1250 */ f32 unk_1250;
+    /* 0x1250 */ f32 look_cam_weight;
     /* 0x1254 */ u8 unk_1254[0xbc];
-    /* 0x1310 */ s32 unk_1310;
+    /* 0x1310 */ s32 look_cam_mode;
     /* 0x1314 */ u8 unk_1314[0x24];
     /* 0x1338 */ u8 unk_1338[4];
     /* 0x133C */ u8 unk_133C[0x5b4];
     /* 0x18F0 */ vu0_v4 unk_18F0;
     /* 0x1900 */ u8 unk_1900[0xe4];
     /* 0x19E4 */ u8 unk_19E4[0x23];
-    /* 0x1A07 */ u8 unk_1A07;
-    /* 0x1A08 */ u8 unk_1A08;
+    /* 0x1A07 */ u8 firing;
+    /* 0x1A08 */ u8 wading;
     /* 0x1A09 */ u8 unk_1A09[2];
-    /* 0x1A0B */ u8 unk_1A0B;
-    /* 0x1A0C */ u8 unk_1A0C;
+    /* 0x1A0B */ u8 no_firing;
+    /* 0x1A0C */ u8 tilt_disabled;
     /* 0x1A0D */ u8 unk_1A0D;
     /* 0x1A0E */ u8 unk_1A0E[6];
-    /* 0x1A14 */ u8 unk_1A14;
+    /* 0x1A14 */ u8 is_local;
     /* 0x1A15 */ u8 unk_1A15[0x2b];
-    /* 0x1A40 */ u8 unk_1A40[0xa89];
-    /* 0x24C9 */ u8 unk_24C9;
+    /* 0x1A40 */ u8 owned_items[0xa89];
+    /* 0x24C9 */ u8 local_player;
     /* 0x24CA */ u8 unk_24CA[0x35];
     /* 0x24FF */ u8 unk_24FF;
     /* 0x2500 */ u8 unk_2500[0x24];
-    /* 0x2524 */ void *unk_2524;
+    /* 0x2524 */ void *body_moby;
     /* 0x2528 */ u8 unk_2528[8];
-    /* 0x2530 */ void *unk_2530;
+    /* 0x2530 */ void *own_camera;
     /* 0x2534 */ void *unk_2534;
     /* 0x2538 */ u8 unk_2538[0xc];
-    /* 0x2544 */ s32 unk_2544;
-    /* 0x2548 */ s32 unk_2548;
+    /* 0x2544 */ s32 player_index;
+    /* 0x2548 */ s32 team;
 };
 
 /* Used by hand_slots_update. */
 struct HandSlotsSlotData {
     /* 0x0000 */ u8 unk_00[0x1200];
-    /* 0x1200 */ struct Moby *unk_1200;
+    /* 0x1200 */ struct Moby *obj;
     /* 0x1204 */ u8 unk_1204[0x17];
     /* 0x121B */ u8 unk_121B;
     /* 0x121C */ u8 unk_121C[4];
@@ -196,9 +196,9 @@ struct HandSlotsSlotData {
 struct HeroAimPitchRecord {
     /* 0x0000 */ u8 unk_00[0xa0];
     /* 0x00A0 */ u8 unk_A0[0x154];
-    /* 0x01F4 */ f32 unk_1F4;
+    /* 0x01F4 */ f32 radius;
     /* 0x01F8 */ u8 unk_1F8[0x150];
-    /* 0x0348 */ s16 unk_348;
+    /* 0x0348 */ s16 timer;
     /* 0x034A */ u8 unk_34A[0x12a];
     /* 0x0474 */ s32 unk_474;
     /* 0x0478 */ s32 sel;
@@ -209,22 +209,22 @@ struct HeroAimPitchRecord {
     /* 0x0D84 */ f32 unk_D84;
     /* 0x0D88 */ f32 unk_D88;
     /* 0x0D8C */ u8 unk_D8C[0x64];
-    /* 0x0DF0 */ f32 unk_DF0;
+    /* 0x0DF0 */ f32 fall_tilt;
     /* 0x0DF4 */ f32 unk_DF4;
     /* 0x0DF8 */ u8 unk_DF8[0x3c];
     /* 0x0E34 */ f32 unk_E34;
     /* 0x0E38 */ f32 unk_E38;
     /* 0x0E3C */ u8 unk_E3C[0x3c4];
-    /* 0x1200 */ f32 unk_1200;
+    /* 0x1200 */ f32 look_cam_pitch;
     /* 0x1204 */ u8 unk_1204[0x10c];
-    /* 0x1310 */ s32 unk_1310;
+    /* 0x1310 */ s32 look_cam_mode;
     /* 0x1314 */ u8 unk_1314[0x6f1];
     /* 0x1A05 */ u8 unk_1A05;
     /* 0x1A06 */ u8 unk_1A06[1];
-    /* 0x1A07 */ u8 unk_1A07;
-    /* 0x1A08 */ u8 unk_1A08;
+    /* 0x1A07 */ u8 firing;
+    /* 0x1A08 */ u8 wading;
     /* 0x1A09 */ u8 unk_1A09[2];
-    /* 0x1A0B */ u8 unk_1A0B;
+    /* 0x1A0B */ u8 no_firing;
     /* 0x1A0C */ u8 unk_1A0C[0xB];
     /* 0x1A17 */ u8 unk_1A17[0x10];
 };
@@ -274,14 +274,14 @@ struct HeroAnimLayersLayer {
 /* Used by hero_camera_option_active_mp_us. */
 struct HeroCameraOptionRecord {
     /* 0x0000 */ u8 unk_00[0x35c];
-    /* 0x035C */ s32 unk_35C;
+    /* 0x035C */ s32 timer;
     /* 0x0360 */ u8 unk_360[0x1684];
     /* 0x19E4 */ u8 unk_19E4[0x30];
-    /* 0x1A14 */ u8 unk_1A14;
+    /* 0x1A14 */ u8 is_local;
     /* 0x1A15 */ u8 unk_1A15[0xb1b];
-    /* 0x2530 */ void *unk_2530;
+    /* 0x2530 */ void *own_camera;
     /* 0x2534 */ u8 unk_2534[0x10];
-    /* 0x2544 */ s32 unk_2544;
+    /* 0x2544 */ s32 player_index;
 };
 
 /* Used by hero_camera_publish_mp. */
@@ -370,23 +370,23 @@ struct HeroCollisionSizeRecord {
     /* 0x00A0 */ u8 unk_A0[0x130];
     /* 0x01D0 */ u8 unk_1D0[0x10];
     /* 0x01E0 */ u8 unk_1E0[4];
-    /* 0x01E4 */ f32 unk_1E4;
-    /* 0x01E8 */ f32 unk_1E8;
-    /* 0x01EC */ f32 unk_1EC;
+    /* 0x01E4 */ f32 capsule_bottom;
+    /* 0x01E8 */ f32 capsule_top_target;
+    /* 0x01EC */ f32 capsule_bottom_target;
     /* 0x01F0 */ f32 rate;
-    /* 0x01F4 */ f32 unk_1F4;
+    /* 0x01F4 */ f32 radius;
     /* 0x01F8 */ u8 target[0x1e];
-    /* 0x0216 */ u8 unk_216;
+    /* 0x0216 */ u8 wall_hit;
     /* 0x0217 */ u8 unk_217[0xd9];
-    /* 0x02F0 */ s32 unk_2F0;
+    /* 0x02F0 */ s32 state_timer;
     /* 0x02F4 */ u8 unk_2F4[0x80];
     /* 0x0374 */ u8 unk_374;
     /* 0x0375 */ u8 unk_375[0x1139];
-    /* 0x14AE */ u8 unk_14AE;
+    /* 0x14AE */ u8 past_jump_apex;
     /* 0x14AF */ u8 unk_14AF[0xd];
-    /* 0x14BC */ s16 unk_14BC;
+    /* 0x14BC */ s16 jump_push_frames;
     /* 0x14BE */ u8 unk_14BE[0xa];
-    /* 0x14C8 */ f32 unk_14C8;
+    /* 0x14C8 */ f32 jump_capsule_bottom;
     /* 0x14CC */ u8 unk_14CC[0x1031];
     /* 0x24FD */ u8 unk_24FD;
     /* 0x24FE */ u8 unk_24FE[0x22];
@@ -436,7 +436,7 @@ struct HeroDrawGlowsRatchet {
     /* 0x22DC */ u8 unk_22DC[0x308];
     /* 0x25E4 */ u8 body_kind;
     /* 0x25E5 */ u8 unk_25E5[0x29f];
-    /* 0x2884 */ s16 unk_2884;
+    /* 0x2884 */ s16 pack_moves_locked;
     /* 0x2886 */ u8 unk_2886[2];
     /* 0x2888 */ s16 unk_2888;
     /* 0x288A */ u8 unk_288A[0x1e];
@@ -448,12 +448,12 @@ struct HeroDrawGlowsRatchet {
 /* Used by hero_drop_flag_mp_us. */
 struct HeroDropFlagRecord {
     /* 0x0000 */ u8 unk_00[0x1a14];
-    /* 0x1A14 */ u8 unk_1A14;
+    /* 0x1A14 */ u8 is_local;
     /* 0x1A15 */ u8 unk_1A15[0xa93];
-    /* 0x24A8 */ s16 unk_24A8;
+    /* 0x24A8 */ s16 timer;
     /* 0x24AA */ s8 unk_24AA;
     /* 0x24AB */ u8 unk_24AB[0x1e];
-    /* 0x24C9 */ u8 unk_24C9;
+    /* 0x24C9 */ u8 local_player;
     /* 0x24CA */ u8 unk_24CA[0x52];
     /* 0x251C */ s32 unk_251C;
 };
@@ -461,15 +461,15 @@ struct HeroDropFlagRecord {
 /* Used by hero_equip_items_mp. */
 struct HeroEquipItemsRecord2 {
     /* 0x00 */ u8 unk_00[0x24];
-    /* 0x24 */ void *unk_24;
+    /* 0x24 */ void *pclass;
     /* 0x28 */ u8 unk_28[9];
-    /* 0x31 */ u8 unk_31;
-    /* 0x32 */ s16 unk_32;
+    /* 0x31 */ u8 in_view;
+    /* 0x32 */ s16 draw_dist;
     /* 0x34 */ u8 unk_34[4];
-    /* 0x38 */ long unk_38;
+    /* 0x38 */ long light;
     /* 0x40 */ u8 unk_40[0x22];
-    /* 0x62 */ u8 unk_62;
-    /* 0x63 */ u8 unk_63;
+    /* 0x62 */ u8 lod_dist;
+    /* 0x63 */ u8 metal_dist;
     /* 0x64 */ s32 unk_64;
     /* 0x68 */ u8 unk_68[0x28];
     /* 0x90 */ void *collector_uid;
@@ -480,22 +480,22 @@ struct HeroEquipItemsRecord2 {
 /* Used by hero_face_camera_mp. */
 struct HeroFaceCameraHeroPtr {
     /* 0x0000 */ u8 unk_00[0x3ec];
-    /* 0x03EC */ f32 unk_3EC;
+    /* 0x03EC */ f32 lockon_strafe_turn_rate;
     /* 0x03F0 */ u8 unk_3F0[0xc];
     /* 0x03FC */ s32 unk_3FC;
     /* 0x0400 */ u8 unk_400[0x1c];
-    /* 0x041C */ f32 unk_41C;
+    /* 0x041C */ f32 turn_error;
     /* 0x0420 */ u8 unk_420[0xba0];
-    /* 0x0FC0 */ vu0_v4 unk_FC0;
-    /* 0x0FD0 */ f32 unk_FD0;
-    /* 0x0FD4 */ f32 unk_FD4;
-    /* 0x0FD8 */ f32 unk_FD8;
+    /* 0x0FC0 */ vu0_v4 move_dir;
+    /* 0x0FD0 */ f32 move_yaw;
+    /* 0x0FD4 */ f32 yaw_rate;
+    /* 0x0FD8 */ f32 yaw_error;
     /* 0x0FDC */ u8 unk_FDC[0xa38];
-    /* 0x1A14 */ u8 unk_1A14;
+    /* 0x1A14 */ u8 is_local;
     /* 0x1A15 */ u8 unk_1A15[0x9a3];
     /* 0x23B8 */ f32 unk_23B8;
     /* 0x23BC */ u8 unk_23BC[4];
-    /* 0x23C0 */ vu0_v4 unk_23C0;
+    /* 0x23C0 */ vu0_v4 forward;
 };
 
 /* Used by hero_find_rail. */
@@ -532,26 +532,26 @@ struct HeroFireLayersLayer {
 /* Used by hero_footsteps_update_mp. */
 struct HeroFootstepsRecord {
     /* 0x000 */ u8 unk_00[0x2f0];
-    /* 0x2F0 */ s32 unk_2F0;
+    /* 0x2F0 */ s32 state_timer;
     /* 0x2F4 */ u8 unk_2F4[0x87];
-    /* 0x37B */ u8 unk_37B;
+    /* 0x37B */ u8 ground_sound_class;
     /* 0x37C */ u8 unk_37C[0x2a0];
-    /* 0x61C */ s32 unk_61C;
+    /* 0x61C */ s32 anim_changing;
     /* 0x620 */ u8 unk_620[0x13C4];
     /* 0x19E4 */ u8 unk_19E4[0x2];
-    /* 0x19E6 */ u8 unk_19E6[0x10];
+    /* 0x19E6 */ u8 state_type[0x10];
 };
 
 /* Used by hero_gravity_mode_mp. */
 struct HeroGravityModeRecord {
     /* 0x000 */ u8 unk_00[0x2d8];
-    /* 0x2D8 */ s16 unk_2D8;
+    /* 0x2D8 */ s16 magnet_mode;
     /* 0x2DA */ u8 unk_2DA[4];
-    /* 0x2DE */ s16 unk_2DE;
+    /* 0x2DE */ s16 air_frames;
     /* 0x2E0 */ u8 unk_2E0[0x5e];
-    /* 0x33E */ s16 unk_33E;
+    /* 0x33E */ s16 timer;
     /* 0x340 */ u8 unk_340[0x37];
-    /* 0x377 */ u8 unk_377;
+    /* 0x377 */ u8 on_magnet_ground;
     /* 0x378 */ u8 unk_378;
     /* 0x379 */ u8 unk_379[0x166B];
     /* 0x19E4 */ u8 unk_19E4[0x5C];
@@ -569,39 +569,39 @@ struct HeroGroundSettleRecord {
     /* 0x012C */ u8 unk_12C[0x2c];
     /* 0x0158 */ f32 unk_158;
     /* 0x015C */ u8 unk_15C[0x48];
-    /* 0x01A4 */ f32 unk_1A4;
+    /* 0x01A4 */ f32 flat_speed;
     /* 0x01A8 */ u8 unk_1A8[0x28];
     /* 0x01D0 */ u8 unk_1D0[0x24];
-    /* 0x01F4 */ f32 unk_1F4;
+    /* 0x01F4 */ f32 radius;
     /* 0x01F8 */ u8 unk_1F8[0x1e];
-    /* 0x0216 */ u8 unk_216;
+    /* 0x0216 */ u8 wall_hit;
     /* 0x0217 */ u8 unk_217[0x49];
-    /* 0x0260 */ vu0_v4 unk_260;
+    /* 0x0260 */ vu0_v4 ground_point;
     /* 0x0270 */ u8 unk_270[0x38];
     /* 0x02A8 */ f32 target;
-    /* 0x02AC */ f32 unk_2AC;
+    /* 0x02AC */ f32 ground_distance;
     /* 0x02B0 */ u8 unk_2B0[0x24];
     /* 0x02D4 */ s32 rate;
     /* 0x02D8 */ u8 unk_2D8[6];
-    /* 0x02DE */ s16 unk_2DE;
+    /* 0x02DE */ s16 air_frames;
     /* 0x02E0 */ s32 unk_2E0;
-    /* 0x02E4 */ f32 unk_2E4;
-    /* 0x02E8 */ f32 unk_2E8;
+    /* 0x02E4 */ f32 high_z;
+    /* 0x02E8 */ f32 current_z;
     /* 0x02EC */ u8 unk_2EC[0x171a];
-    /* 0x1A06 */ u8 unk_1A06;
+    /* 0x1A06 */ u8 gravity_mode;
 };
 
 /* Used by hero_idle_look_mp. */
 struct HeroIdleLookRecord {
     /* 0x0000 */ u8 unk_00[0x208];
-    /* 0x0208 */ f32 unk_208;
+    /* 0x0208 */ f32 wall_probe_distance;
     /* 0x020C */ u8 unk_20C[0x118];
     /* 0x0324 */ s32 unk_324;
     /* 0x0328 */ u8 unk_328[0xc];
-    /* 0x0334 */ s16 unk_334;
+    /* 0x0334 */ s16 timer;
     /* 0x0336 */ u8 unk_336[0x13e];
     /* 0x0474 */ s32 unk_474;
-    /* 0x0478 */ s32 unk_478;
+    /* 0x0478 */ s32 item_in_hand;
     /* 0x047C */ u8 unk_47C[0x3f8];
     /* 0x0874 */ f32 unk_874;
     /* 0x0878 */ f32 unk_878;
@@ -609,85 +609,85 @@ struct HeroIdleLookRecord {
     /* 0x09D4 */ f32 unk_9D4;
     /* 0x09D8 */ f32 unk_9D8;
     /* 0x09DC */ u8 unk_9DC[0x69c];
-    /* 0x1078 */ s32 unk_1078;
+    /* 0x1078 */ s32 hand_gun_target;
     /* 0x107C */ u8 unk_107C[0x18];
-    /* 0x1094 */ f32 unk_1094;
-    /* 0x1098 */ f32 unk_1098;
+    /* 0x1094 */ f32 idle_look_pitch;
+    /* 0x1098 */ f32 idle_look_yaw;
     /* 0x109C */ u8 unk_109C[4];
-    /* 0x10A0 */ s32 unk_10A0;
-    /* 0x10A4 */ f32 unk_10A4;
-    /* 0x10A8 */ f32 unk_10A8;
+    /* 0x10A0 */ s32 idle_look_timer;
+    /* 0x10A4 */ f32 idle_look_rate;
+    /* 0x10A8 */ f32 idle_look_damping;
     /* 0x10AC */ u8 unk_10AC[0x938];
     /* 0x19E4 */ u8 unk_19E4[0x23];
-    /* 0x1A07 */ u8 unk_1A07;
+    /* 0x1A07 */ u8 firing;
     /* 0x1A08 */ u8 unk_1A08[0xa4c];
     /* 0x2454 */ s32 unk_2454;
     /* 0x2458 */ u8 unk_2458[0xcc];
-    /* 0x2524 */ void *unk_2524;
+    /* 0x2524 */ void *body_moby;
 };
 
 /* Used by hero_init_mp. */
 struct HeroRecord {
     /* 0x0000 */ u8 unk_00[0xa0];
-    /* 0x00A0 */ vu0_v4 unk_A0;
-    /* 0x00B0 */ vu0_v4 unk_B0;
+    /* 0x00A0 */ vu0_v4 position;
+    /* 0x00B0 */ vu0_v4 rotation;
     /* 0x00C0 */ u8 unk_C0[0x364];
     /* 0x0424 */ void *unk_424;
     /* 0x0428 */ u8 unk_428[0xb78];
     /* 0x0FA0 */ f32 unk_FA0;
     /* 0x0FA4 */ u8 unk_FA4[0xfc];
-    /* 0x10A0 */ s32 unk_10A0;
-    /* 0x10A4 */ f32 unk_10A4;
-    /* 0x10A8 */ f32 unk_10A8;
+    /* 0x10A0 */ s32 idle_look_timer;
+    /* 0x10A4 */ f32 idle_look_rate;
+    /* 0x10A8 */ f32 idle_look_damping;
     /* 0x10AC */ u8 unk_10AC[0x1b4];
     /* 0x1260 */ f32 unk_1260;
     /* 0x1264 */ u8 unk_1264[4];
     /* 0x1268 */ s32 unk_1268;
     /* 0x126C */ u8 unk_126C[0x14];
-    /* 0x1280 */ u16 unk_1280;
+    /* 0x1280 */ u16 look_cam_flags;
     /* 0x1282 */ u8 unk_1282[2];
     /* 0x1284 */ void *unk_1284;
     /* 0x1288 */ void *unk_1288;
     /* 0x128C */ void *unk_128C;
     /* 0x1290 */ u8 unk_1290[0x34];
-    /* 0x12C4 */ f32 unk_12C4;
+    /* 0x12C4 */ f32 look_cam_offset_len;
     /* 0x12C8 */ u8 unk_12C8[4];
     /* 0x12CC */ s32 unk_12CC;
     /* 0x12D0 */ void *unk_12D0;
     /* 0x12D4 */ u8 unk_12D4[4];
     /* 0x12D8 */ s32 unk_12D8;
     /* 0x12DC */ u8 unk_12DC[0x50];
-    /* 0x132C */ f32 unk_132C;
+    /* 0x132C */ f32 look_eye_height;
     /* 0x1330 */ u8 unk_1330[0x5a0];
     /* 0x18D0 */ s32 unk_18D0;
     /* 0x18D4 */ u8 unk_18D4[0x140];
-    /* 0x1A14 */ u8 unk_1A14;
+    /* 0x1A14 */ u8 is_local;
     /* 0x1A15 */ u8 unk_1A15[0xa63];
     /* 0x2478 */ f32 unk_2478;
     /* 0x247C */ f32 unk_247C;
     /* 0x2480 */ s16 unk_2480;
     /* 0x2482 */ u8 unk_2482[0x16];
-    /* 0x2498 */ f32 unk_2498;
-    /* 0x249C */ f32 unk_249C;
+    /* 0x2498 */ f32 jump_height_override;
+    /* 0x249C */ f32 pull_length;
     /* 0x24A0 */ u8 unk_24A0[0xc];
     /* 0x24AC */ s32 unk_24AC;
     /* 0x24B0 */ u8 unk_24B0[4];
     /* 0x24B4 */ s32 unk_24B4;
     /* 0x24B8 */ u8 unk_24B8[0x11];
-    /* 0x24C9 */ u8 unk_24C9;
+    /* 0x24C9 */ u8 local_player;
     /* 0x24CA */ u8 unk_24CA[0xe];
     /* 0x24D8 */ s8 unk_24D8;
     /* 0x24D9 */ u8 unk_24D9[0x29];
-    /* 0x2502 */ s8 unk_2502;
+    /* 0x2502 */ s8 team;
     /* 0x2503 */ u8 unk_2503[8];
     /* 0x250B */ u8 unk_250B;
     /* 0x250C */ u8 unk_250C[4];
     /* 0x2510 */ s16 unk_2510;
     /* 0x2512 */ s16 unk_2512;
     /* 0x2514 */ u8 unk_2514[0x10];
-    /* 0x2524 */ void *unk_2524;
+    /* 0x2524 */ void *body_moby;
     /* 0x2528 */ u8 unk_2528[0x1c];
-    /* 0x2544 */ s32 unk_2544;
+    /* 0x2544 */ s32 player_index;
 };
 
 /* Used by hero_joint_spring_step. */
@@ -740,22 +740,22 @@ struct HeroLookAtRecord {
     /* 0x00B8 */ f32 angle;
     /* 0x00BC */ u8 unk_BC[0x255];
     /* 0x0311 */ u8 unk_311[0xcf];
-    /* 0x03E0 */ s32 unk_3E0;
+    /* 0x03E0 */ s32 lockon_target;
     /* 0x03E4 */ u8 unk_3E4[0x490];
     /* 0x0874 */ f32 unk_874;
     /* 0x0878 */ u8 unk_878[0xb0];
-    /* 0x0928 */ f32 unk_928;
+    /* 0x0928 */ f32 yaw;
     /* 0x092C */ u8 unk_92C[0xa8];
     /* 0x09D4 */ f32 unk_9D4;
     /* 0x09D8 */ f32 unk_9D8;
     /* 0x09DC */ u8 unk_9DC[0x69c];
-    /* 0x1078 */ s32 unk_1078;
+    /* 0x1078 */ s32 hand_gun_target;
     /* 0x107C */ u8 unk_107C[0x96a];
-    /* 0x19E6 */ u8 unk_19E6[0xa6e];
+    /* 0x19E6 */ u8 state_type[0xa6e];
     /* 0x2454 */ void *best;
     /* 0x2458 */ u8 unk_2458[0xec];
-    /* 0x2544 */ s32 unk_2544;
-    /* 0x2548 */ s32 unk_2548;
+    /* 0x2544 */ s32 player_index;
+    /* 0x2548 */ s32 team;
 };
 
 /* Used by hero_move_to. */
@@ -871,7 +871,7 @@ struct HeroSquashStretchRecord {
     /* 0x0000 */ u8 unk_00[0x20];
     /* 0x0020 */ u8 unk_20[0x40];
     /* 0x0060 */ u8 unk_60[0x40];
-    /* 0x00A0 */ vu0_v4 unk_A0;
+    /* 0x00A0 */ vu0_v4 position;
     /* 0x00B0 */ u8 unk_B0[0x40];
     /* 0x00F0 */ vu0_v4 unk_F0;
     /* 0x0100 */ u8 unk_100[0x2388];
@@ -942,13 +942,13 @@ struct HeroTransitionsVidcomicRecord {
 /* Used by hero_turn_towards_mp_us. */
 struct HeroTurnTowardsRecord {
     /* 0x0000 */ u8 unk_00[0xfd0];
-    /* 0x0FD0 */ f32 unk_FD0;
+    /* 0x0FD0 */ f32 move_yaw;
     /* 0x0FD4 */ u8 unk_FD4[4];
-    /* 0x0FD8 */ f32 unk_FD8;
+    /* 0x0FD8 */ f32 yaw_error;
     /* 0x0FDC */ u8 unk_FDC[0x334];
-    /* 0x1310 */ s32 unk_1310;
+    /* 0x1310 */ s32 look_cam_mode;
     /* 0x1314 */ u8 unk_1314[0x6f2];
-    /* 0x1A06 */ u8 unk_1A06;
+    /* 0x1A06 */ u8 gravity_mode;
     /* 0x1A07 */ u8 unk_1A07[0xb2d];
     /* 0x2534 */ void *unk_2534;
 };
@@ -1000,19 +1000,19 @@ struct MpPlayerNametagsRatchet {
     /* 0x0000 */ u8 unk_00[0xa8];
     /* 0x00A8 */ f32 unk_A8;
     /* 0x00AC */ u8 unk_AC[0x296];
-    /* 0x0342 */ s16 unk_342;
+    /* 0x0342 */ s16 timer;
     /* 0x0344 */ u8 unk_344[0xee8];
     /* 0x122C */ void *unk_122C;
     /* 0x1230 */ u8 unk_1230[0x20];
-    /* 0x1250 */ f32 unk_1250;
+    /* 0x1250 */ f32 look_cam_weight;
     /* 0x1254 */ u8 unk_1254[0x78c];
     /* 0x19E0 */ s16 unk_19E0;
     /* 0x19E2 */ u8 unk_19E2[0xae7];
-    /* 0x24C9 */ u8 unk_24C9;
+    /* 0x24C9 */ u8 local_player;
     /* 0x24CA */ u8 unk_24CA[0x1e];
     /* 0x24E8 */ void *unk_24E8;
     /* 0x24EC */ u8 unk_24EC[0x58];
-    /* 0x2544 */ s32 unk_2544;
+    /* 0x2544 */ s32 player_index;
 };
 
 /* Used by player_start_vehicle_board. */
@@ -1182,7 +1182,7 @@ struct HeroMarkerSpawnHero {
 /* Used by hero_place_item_mobys. */
 struct HeroPlaceItemMobysSlot {
     /* 0x0000 */ u8 unk_00[0x1200];
-    /* 0x1200 */ void *unk_1200;
+    /* 0x1200 */ void *item;
     /* 0x1204 */ void *unk_1204;
     /* 0x1208 */ void *unk_1208;
 };
@@ -1192,7 +1192,7 @@ struct HeroPushSendObject {
     /* 0x0000 */ u8 unk_00[0x2544];
     /* 0x2544 */ u8 unk_2544;
     /* 0x2545 */ u8 unk_2545[0x13];
-    /* 0x2558 */ void *unk_2558;
+    /* 0x2558 */ void *net_data;
 };
 
 /* Used by hero_remote_apply_events. */
@@ -1226,22 +1226,22 @@ struct HeroShadowHERO0063F0C8 {
 /* Used by hero_shadow_update. */
 struct HeroShadowRecord2 {
     /* 0x0000 */ u8 unk_00[0x2a8];
-    /* 0x02A8 */ f32 unk_2A8;
+    /* 0x02A8 */ f32 ground_z;
     /* 0x02AC */ u8 unk_2AC[0x14];
-    /* 0x02C0 */ f32 unk_2C0;
-    /* 0x02C4 */ f32 unk_2C4;
+    /* 0x02C0 */ f32 water_height;
+    /* 0x02C4 */ f32 quicksand_height;
     /* 0x02C8 */ u8 unk_2C8[0x16];
-    /* 0x02DE */ s16 unk_2DE;
+    /* 0x02DE */ s16 air_frames;
     /* 0x02E0 */ u8 unk_2E0[0xcc0];
     /* 0x0FA0 */ f32 unk_FA0;
     /* 0x0FA4 */ u8 unk_FA4[0x36c];
-    /* 0x1310 */ s32 unk_1310;
+    /* 0x1310 */ s32 look_cam_mode;
     /* 0x1314 */ u8 unk_1314[0xc0];
     /* 0x13D4 */ s32 unk_13D4;
     /* 0x13D8 */ u8 unk_13D8[0x63c];
-    /* 0x1A14 */ u8 unk_1A14;
+    /* 0x1A14 */ u8 is_local;
     /* 0x1A15 */ u8 unk_1A15[0xb0f];
-    /* 0x2524 */ void *unk_2524;
+    /* 0x2524 */ void *body_moby;
     /* 0x2528 */ u8 unk_2528[0x1c];
     /* 0x2544 */ u8 unk_2544;
 };
@@ -1273,15 +1273,15 @@ struct HeroSlotHasPairedItemEntry {
 /* Used by hero_store_camera_settings. */
 struct HeroStoreCameraSettingsObject {
     /* 0x0000 */ u8 unk_00[0x2544];
-    /* 0x2544 */ s32 unk_2544;
+    /* 0x2544 */ s32 player_index;
     /* 0x2548 */ u8 unk_2548[0x10];
-    /* 0x2558 */ void *unk_2558;
+    /* 0x2558 */ void *net_data;
 };
 
 /* Used by hero_update_timers. */
 struct HeroUpdateTimersGroundGuber {
     /* 0x000 */ u8 unk_00[0x2d8];
-    /* 0x2D8 */ void *unk_2D8;
+    /* 0x2D8 */ void *hands_off_stick;
     /* 0x2DC */ u8 unk_2DC[0x34];
     /* 0x310 */ f32 unk_310;
 };
@@ -1297,11 +1297,11 @@ struct HeroWallSlideHeroBase {
 /* Used by wrench_sparks. */
 struct WrenchSparksRecord {
     /* 0x0000 */ u8 unk_00[0x1a14];
-    /* 0x1A14 */ u8 unk_1A14;
+    /* 0x1A14 */ u8 is_local;
     /* 0x1A15 */ u8 unk_1A15[0x98b];
-    /* 0x23A0 */ vu0_v4 unk_23A0;
+    /* 0x23A0 */ vu0_v4 camera_pos;
     /* 0x23B0 */ u8 unk_23B0[0x180];
-    /* 0x2530 */ void *unk_2530;
+    /* 0x2530 */ void *own_camera;
 };
 
 /* Used by hand_slots_update. */

@@ -198,8 +198,8 @@ void laser_l22_beam_trace_us(struct Moby *obj, LaserL22BeamTraceLaserEmitterVars
             moby_set_triggered(hp, 1);
             i2 = *(s32 *)h->tgt->pvar;
             if (i2 != -1) h->tgt = (struct Moby *)(D_L22_001DFD9C_00351208 + (i2 << 8));
-            if ((s->unk_24 != -1 && (u8 *)h->tgt == D_L22_001DFD9C_00351208 + (s->unk_24 << 8)) ||
-                (s->unk_28 != -1 && (u8 *)h->tgt == D_L22_001DFD9C_00351208 + (s->unk_28 << 8))) {
+            if ((s->moby_index != -1 && (u8 *)h->tgt == D_L22_001DFD9C_00351208 + (s->moby_index << 8)) ||
+                (s->moby_index2 != -1 && (u8 *)h->tgt == D_L22_001DFD9C_00351208 + (s->moby_index2 << 8))) {
                 t1 = D_L22_001E9840_00351208.tgt;
             }
             if (t1 == 0) {
@@ -210,7 +210,7 @@ void laser_l22_beam_trace_us(struct Moby *obj, LaserL22BeamTraceLaserEmitterVars
             laser_receiver_get_point(t1, &v80);
             if (laser_path_reaches(e, &v80, &v80)) {
                 qcopy_00351D20(&e->b, &v80);
-                s->unk_08 = t1;
+                s->target = t1;
                 laser_receiver_set_lit(t1, obj, 1);
                 inf->st = 3;
                 break;
@@ -230,10 +230,10 @@ void laser_l22_beam_trace_us(struct Moby *obj, LaserL22BeamTraceLaserEmitterVars
                     if (coll_ignore_list_add(D_L22_001E1810_00351208, &laser_ignore_count_mylon_us, h->tgt) == 0) break;
                     continue;
                 }
-                if (s->unk_30 != 0) {
-                    t2 = s->unk_30;
-                } else if ((s->unk_24 != -1 && (u8 *)D_L22_001E9840_00351208.tgt == D_L22_001DFD9C_00351208 + (s->unk_24 << 8)) ||
-                           (s->unk_28 != -1 && (u8 *)D_L22_001E9840_00351208.tgt == D_L22_001DFD9C_00351208 + (s->unk_28 << 8))) {
+                if (s->tgt != 0) {
+                    t2 = s->tgt;
+                } else if ((s->moby_index != -1 && (u8 *)D_L22_001E9840_00351208.tgt == D_L22_001DFD9C_00351208 + (s->moby_index << 8)) ||
+                           (s->moby_index2 != -1 && (u8 *)D_L22_001E9840_00351208.tgt == D_L22_001DFD9C_00351208 + (s->moby_index2 << 8))) {
                     t2 = D_L22_001E9840_00351208.tgt;
                 }
             } else {
@@ -245,8 +245,8 @@ void laser_l22_beam_trace_us(struct Moby *obj, LaserL22BeamTraceLaserEmitterVars
                     continue;
                 }
                 t2 = 0;
-                if ((s->unk_24 != -1 && b68->unk_12C == D_L22_001DFD9C_00351208 + (s->unk_24 << 8)) ||
-                    (s->unk_28 != -1 && b68->unk_12C == D_L22_001DFD9C_00351208 + (s->unk_28 << 8))) {
+                if ((s->moby_index != -1 && b68->unk_12C == D_L22_001DFD9C_00351208 + (s->moby_index << 8)) ||
+                    (s->moby_index2 != -1 && b68->unk_12C == D_L22_001DFD9C_00351208 + (s->moby_index2 << 8))) {
                     t2 = b68->unk_12C;
                 }
             }
@@ -258,7 +258,7 @@ void laser_l22_beam_trace_us(struct Moby *obj, LaserL22BeamTraceLaserEmitterVars
             laser_receiver_get_point(t2, &v80);
             if (laser_path_reaches(e, &v80, &v80)) {
                 qcopy_00351D20(&e->b, &v80);
-                s->unk_08 = t2;
+                s->target = t2;
                 laser_receiver_set_lit(t2, obj, 1);
                 inf->st = 3;
                 break;
@@ -329,17 +329,17 @@ void laser_l22_beam_trace_us(struct Moby *obj, LaserL22BeamTraceLaserEmitterVars
         if (D_L22_001E9840_00351208.tgt == (struct Moby *)hero_us.body_moby) {
             if (hero_us.invulnerable_frames >= 2) continue;
         } else if (moby_is_class_500_to_540_us(D_L22_001E9840_00351208.tgt) != 0 || ((u2 = (u8 *)D_L22_001E9840_00351208.tgt->pclass) != 0 && u2[0x46] == 0x16)) {
-            if (D_L22_001E9840_00351208.tgt == inf->unk_08 && D_L22_001DF8C0_00351208 - inf->unk_0C < 60) continue;
+            if (D_L22_001E9840_00351208.tgt == inf->moby && D_L22_001DF8C0_00351208 - inf->time < 60) continue;
         } else {
             r2 = moby_damage_record_us(D_L22_001E9840_00351208.tgt);
             if (r2 == 0) {
-                if (D_L22_001E9840_00351208.tgt == inf->unk_08 && D_L22_001DF8C0_00351208 - inf->unk_0C < 60) continue;
+                if (D_L22_001E9840_00351208.tgt == inf->moby && D_L22_001DF8C0_00351208 - inf->time < 60) continue;
             } else {
-                if (r2->attacker == obj && r2->unk_1C < 0x3B) continue;
+                if (r2->attacker == obj && r2->attacker_frames < 0x3B) continue;
             }
         }
-        inf->unk_08 = D_L22_001E9840_00351208.tgt;
-        inf->unk_0C = D_L22_001DF8C0_00351208;
+        inf->moby = D_L22_001E9840_00351208.tgt;
+        inf->time = D_L22_001DF8C0_00351208;
         class_sound_play(2, 0, D_L22_001E9840_00351208.tgt, 0x1937);
     }
     if (want) {

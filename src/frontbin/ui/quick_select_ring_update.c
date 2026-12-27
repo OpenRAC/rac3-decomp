@@ -127,7 +127,7 @@ void quick_select_ring_update(QuickSelectRingUpdateQuickSelectRing *ring) {
     ring->unk_7C = 0x96;
     ring->unk_6C = 0x18;
     if (timer_tick_short(quick_select_input_delay) && game_settings.unk_B6 == 0) {
-        pad_player->unk_1CC = 2;
+        pad_player->input_block = 2;
     }
     stick_x = pad_player->x;
     stick_y = pad_player->y;
@@ -172,7 +172,7 @@ void quick_select_ring_update(QuickSelectRingUpdateQuickSelectRing *ring) {
                     nudge = 1;
                 }
             }
-        } else if (pad->unk_1D8 == 0) {
+        } else if (pad->stick_moved == 0) {
             if (pad->held & 0xF000) {
                 s32 wanted = old_selection;
                 s32 t;

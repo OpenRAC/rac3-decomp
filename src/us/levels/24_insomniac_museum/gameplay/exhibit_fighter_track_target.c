@@ -28,7 +28,7 @@ void exhibit_fighter_track_target_us(struct Moby *a0, struct ExhibitFighterVars 
     f32 c[4] __attribute__((aligned(16)));
     f32 f20;
     f32 f1;
-    *(vu0_q *)a = *(vu0_q *)&((struct Moby *)(D_L24_001DF51C_003A5C98 + (a1->unk_988 << 8)))->position;
+    *(vu0_q *)a = *(vu0_q *)&((struct Moby *)(D_L24_001DF51C_003A5C98 + (a1->moby_index << 8)))->position;
     vec_sub_ab(b, c, a);
     f20 = angle_sub_us(fast_atan2_us(b[0], b[1]), a0->rotation.z);
     f1 = -fast_atan2_us(vec_length_xy_us(b), b[2]);

@@ -16,7 +16,7 @@ extern f32 func_0038CEA8_0053CA28(void *);
  * clamps a vector at p+32 to length 0.333 and copies it into b. */
 void held_10a5_fire_message_fill_us(struct Moby *a0, struct Held10a5FireMessageFillMessage *b) {
     struct Held10a5FireMessageFillRecord *p = a0->pvar;
-    struct Held10a5FirePlayer *q = p->unk_50;
+    struct Held10a5FirePlayer *q = p->player;
     s32 d;
     s32 e;
     f32 *v;
@@ -34,12 +34,12 @@ void held_10a5_fire_message_fill_us(struct Moby *a0, struct Held10a5FireMessageF
         e = (e + 1) % 4;
         b->unk_08 = (d << 8) | e;
         if (b->unk_03 == 8) {
-            v = (f32 *)&p->unk_20;
+            v = (f32 *)&p->velocity_x;
             if (0.333333343f < func_0038CEA8_0053CA28(v)) {
                 func_0038CF68_0053CA28(v, v, 0.333333343f);
             }
             dst = (f32 *)(b->unk_18);
-            dst[0] = p->unk_20;
+            dst[0] = p->velocity_x;
             dst[1] = v[1];
             dst[2] = v[2];
         }

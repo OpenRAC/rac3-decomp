@@ -72,8 +72,8 @@ void splitter_medium_split(struct Moby *moby) {
         child_pvars->zone_188 = pvars->zone_188;
         child_pvars->scale_18C = pvars->scale_18C;
         child_pvars->scale_184 = pvars->scale_184;
-        child_pvars->unk_1C = &child_pvars->unk_70;
-        child_pvars->goal2 = &child_pvars->goal;
+        child_pvars->unk_1C = &child_pvars->walker.radius;
+        child_pvars->goal2 = &child_pvars->target_info.position;
         child_pvars->damage2 = &child_pvars->damage;
         child_pvars->damage.hit_delay = 0x19;
         child_pvars->damage.damage = scale_0039E8C8(child_pvars->damage.damage);
@@ -83,7 +83,7 @@ void splitter_medium_split(struct Moby *moby) {
         moby_set_state(child, 2, 1);
         moby_anim_cut(child, 6, 0);
         child_pvars->unk_1E0 = pvars->unk_1E0;
-        child_pvars->damage.unk_0F = 1;
+        child_pvars->damage.suckable = 1;
         child_pvars->timer_190 = 500;
         child_pvars->unk_1DC = i;
         if (i == 0) {

@@ -60,7 +60,7 @@ struct Moby *mine_spawn_held_us(s32 a0, struct MineSpawnHeldRecord *a1, vu0_q *a
         q->start_tick = 0;
         q->unk_51 = 0;
         q->player_index = a1->unk_2544;
-        *(s32 *)&p->guber = a1->unk_00;
+        *(s32 *)&p->guber = a1->collector_uid;
         idx = a1->team;
         p->mode_flags |= 0x10;
         p->glow_color = D_L39_0024AEC0_0053B370[idx];
@@ -81,11 +81,11 @@ struct Moby *mine_spawn_held_us(s32 a0, struct MineSpawnHeldRecord *a1, vu0_q *a
         }
         p->collision = 0;
         if (a1 != 0) {
-            if ((a1->unk_1A08 & 0xFFFF0000) != 0 || a1->unk_1310 == 2 || a1->unk_2488 != 0) {
+            if ((a1->unk_1A08 & 0xFFFF0000) != 0 || a1->look_cam_mode == 2 || a1->unk_2488 != 0) {
                 p->mode_flags |= 0x41;
             }
         }
-        if (a1->unk_1A14 != 0) {
+        if (a1->is_local != 0) {
             best = 0;
             count = 0;
             n = rand_below_mp_us(10);

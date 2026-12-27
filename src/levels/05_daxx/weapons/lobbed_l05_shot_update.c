@@ -357,8 +357,8 @@ void tether_link_update(struct Moby *moby) {
     }
     if (pvars->unk_10 == 0) {
         linked = pvars->linked_8;
-        if ((*(u8 **)&linked->unk_00[104])[0x10] == 1) {
-            vec_set_length(&offset_a, &linked->unk_C0, tether_link_length);
+        if ((*(u8 **)&linked->bsphere[104])[0x10] == 1) {
+            vec_set_length(&offset_a, &linked->matrix, tether_link_length);
             vec_add_ba(&moby->position, (u8 *)pvars->linked_8 + 0x10, &offset_a);
             horizontal = vec_distance_xy(&moby->position, (u8 *)pvars->linked_C + 0x10);
             angle = fast_atan2(horizontal, ((struct Moby *)pvars->linked_C)->position.z - moby->position.z);
@@ -383,13 +383,13 @@ void tether_link_update(struct Moby *moby) {
         }
     } else {
         linked = pvars->linked_C;
-        if (linked->unk_AA == 0x16C7) {
+        if (linked->oclass == 0x16C7) {
             vec_set_length(&offset_a, &linked->unk_D0, tether_link_length);
             vec_add_ba(&moby->position, (u8 *)pvars->linked_C + 0x10, &offset_a);
             moby->rotation = ((struct Moby *)pvars->linked_C)->rotation;
             moby->rotation.y = angle_add(moby->rotation.y, 1.5707964f);
         }
-        if (((struct TetherLinkLinked8 *)pvars->linked_8)->unk_AA == 0x16C7) {
+        if (((struct TetherLinkLinked8 *)pvars->linked_8)->oclass == 0x16C7) {
             *(vu0_q *)&moby->position = ((DaxxRopeLinkVarsLinked8 *)pvars->linked_8)->unk_10;
             *(vu0_q *)&moby->rotation = ((DaxxRopeLinkVarsLinked8 *)pvars->linked_8)->unk_F0;
             moby->rotation.z = angle_add(moby->rotation.z, 1.5707964f);

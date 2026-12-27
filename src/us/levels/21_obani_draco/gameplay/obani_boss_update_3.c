@@ -62,7 +62,7 @@ void obani_boss_upkeep_us(struct Moby *o) {
     if (t != 0) {
         f32 f3 = s->health;
         f32 diff = f3 - t->damage;
-        f32 scaled = (f32)(s->unk_34 * s->unk_304) * 0.01f;
+        f32 scaled = (f32)(s->max_health * s->unk_304) * 0.01f;
         if (diff < scaled) {
             t->damage = (f3 - scaled) + 1.0f;
         }
@@ -75,16 +75,16 @@ void obani_boss_upkeep_us(struct Moby *o) {
     }
     if (o->state != 0x17) {
         if (s->timer != 0) {
-            s->unk_E1 = 0xFF;
-            s->unk_E2 = 0xFF;
+            s->light_hit_sequence = 0xFF;
+            s->heavy_hit_sequence = 0xFF;
         } else {
-            s->unk_E1 = 0x15;
-            s->unk_E2 = 0x17;
+            s->light_hit_sequence = 0x15;
+            s->heavy_hit_sequence = 0x17;
         }
     }
     if (s->health <= 0.0f) {
-        s->unk_E1 = 0x15;
-        s->unk_E2 = 0x17;
+        s->light_hit_sequence = 0x15;
+        s->heavy_hit_sequence = 0x17;
     }
     if (o->state != 0x17 || s->health <= 0.0f) {
         enemy_take_hit_us(o, &s->unk_36[154], 0, 0, 0);

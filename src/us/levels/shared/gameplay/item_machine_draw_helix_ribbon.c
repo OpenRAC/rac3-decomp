@@ -46,11 +46,11 @@ void item_machine_spawn_helix_sparks_us(struct Moby *a0) {
     s32 r;
 
     st = a0->pvar;
-    r0 = rand_range_us(0.0f, st->unk_08);
-    lin = st->unk_0C * -0.79999995f + 0.9f;
+    r0 = rand_range_us(0.0f, st->progress);
+    lin = st->helix_tighten * -0.79999995f + 0.9f;
     base = lin + (0.1f - lin) * r0;
     ang = rand_angle_us();
-    zup = st->unk_08 - 0.5f;
+    zup = st->progress - 0.5f;
     if (zup < 0.0f) {
         zup = 0.0f;
     }
@@ -64,7 +64,7 @@ void item_machine_spawn_helix_sparks_us(struct Moby *a0) {
     vec_add_ab(&pos, &a0->position, &pos);
     life = rand_int_us(-10, 10) + 30;
     sz = rand_range_us(-0.1f, 0.1f) + 0.3f;
-    color = st->unk_16 << 16 | st->unk_15 << 8 | st->unk_14;
+    color = st->blue << 16 | st->green << 8 | st->unk_14;
     b5 = 0;
     r = rand_below_us(2);
     p = particle_spawn_flame(&pos, &zero_vector_florana_us, life, color, r ? -1 : 1, 0x40, 0x20,

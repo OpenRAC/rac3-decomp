@@ -20,20 +20,20 @@
 typedef struct TyhrranosisObjectiveVars {
     u8 counter, unk_01, unk_02, unk_03;
     u8 pad4[4];
-    s32 unk_08;
+    s32 moby_index;
     s32 record_index;
-    s32 unk_10[2];
-    s32 unk_18;
-    s32 unk_1C;
+    s32 sinking_mobys[2];
+    s32 moby_index2;
+    s32 moby_index3;
     s32 unk_20;
-    s32 unk_24;
-    s32 unk_28;
-    s32 unk_2C;
-    s32 unk_30;
-    s32 unk_34;
+    s32 chunk_cuboid;
+    s32 cuboid_index;
+    s32 cuboid_index2;
+    s32 intro_timer;
+    s32 cuboid_index3;
     s32 flag;
-    s32 unk_3C;
-    s32 unk_40;
+    s32 cuboid_index4;
+    s32 cuboid_index5;
     s32 unk_44;
     s32 unk_48;
     s32 unk_4C;
@@ -41,12 +41,12 @@ typedef struct TyhrranosisObjectiveVars {
     s32 track;
     s32 track2;
     s32 zone;
-    s32 unk_60;
+    s32 moby_index4;
     u8 unk_64;
     u8 pad65[7];
     s32 flag2;
-    s32 unk_70;
-    s32 unk_74;
+    s32 report_checkpoint_cuboid;
+    s32 report_save_offset;
 } TyhrranosisObjectiveVars;
 
 extern s32 level_current_us;
@@ -148,7 +148,7 @@ void tyhrranosis_objective_update_us(struct Moby *obj) {
     u8 sv20[16] __attribute__((aligned(16)));
     u8 sv30[16] __attribute__((aligned(16)));
 
-    if (z->unk_24 != -1 && point_in_cuboid_us(hero_position_us, z->unk_24, 0) != 0) {
+    if (z->chunk_cuboid != -1 && point_in_cuboid_us(hero_position_us, z->chunk_cuboid, 0) != 0) {
         z->unk_02 = 2;
         moby_change_state(obj, 5, -1);
     }
@@ -170,19 +170,19 @@ void tyhrranosis_objective_update_us(struct Moby *obj) {
                 moby_set_state(obj, 2, -1);
                 break;
             }
-            z->unk_30 = 0x64;
+            z->intro_timer = 0x64;
         }
         vt = class_vtable_get(0x1ADD, 0, 0x68);
-        if (vt->unk_4C((u8 *)moby_array_base_tyhrranosis_us + (z->unk_60 << 8)) != 0 && (progress_flags_us[z->unk_50 + level_current_us * 16] & 0x80) != 0 &&
-            ((ObjectiveLinkedMobyVars *)moby_array_base_tyhrranosis_us[z->unk_60].pvar)->unk_6BC == 3)
-            vt->unk_2C((u8 *)moby_array_base_tyhrranosis_us + (z->unk_60 << 8));
+        if (vt->unk_4C((u8 *)moby_array_base_tyhrranosis_us + (z->moby_index4 << 8)) != 0 && (progress_flags_us[z->unk_50 + level_current_us * 16] & 0x80) != 0 &&
+            ((ObjectiveLinkedMobyVars *)moby_array_base_tyhrranosis_us[z->moby_index4].pvar)->unk_6BC == 3)
+            vt->unk_2C((u8 *)moby_array_base_tyhrranosis_us + (z->moby_index4 << 8));
         moby_set_triggered(obj, z->counter);
         if (z->counter == 2) {
             if (story_flags_us.intro_seen == 0) {
-                if (timer_tick_us(&z->unk_30) == 0)
+                if (timer_tick_us(&z->intro_timer) == 0)
                     break;
-                if (z->unk_18 != -1) {
-                    moby_change_to_state_2((u8 *)moby_array_base_tyhrranosis_us + (z->unk_18 << 8));
+                if (z->moby_index2 != -1) {
+                    moby_change_to_state_2((u8 *)moby_array_base_tyhrranosis_us + (z->moby_index2 << 8));
                     camera_flythrough_start(z->record_index);
                     level_l01_sound_play(0x11, 4, 0, 10);
                     D_U_001DFC90.b = 0;
@@ -193,7 +193,7 @@ void tyhrranosis_objective_update_us(struct Moby *obj) {
                 if (camera_flythrough_finished(z->record_index) == 0)
                     break;
                 z->counter = 0;
-                vt = (ObjectiveClassInterface *)(cuboids_tyhrranosis_us + (z->unk_34 << 7));
+                vt = (ObjectiveClassInterface *)(cuboids_tyhrranosis_us + (z->cuboid_index3 << 7));
                 D_U_001DFC90.b = 2;
                 if (10000.0f < vec_distance_squared(D_L09_0016C580[0] + 0x10, &vt->unk_30)) {
                     ((DataView2View2 *)D_L09_0016C580[0])->unk_10 = *(vu0_q *)&vt->unk_30;
@@ -210,7 +210,7 @@ void tyhrranosis_objective_update_us(struct Moby *obj) {
         if (moby_state_entered(obj) != 0) {
             if (story_flags_us.all_done != 0) {
                 for (i = 0; i < 2; i++)
-                    ((struct Moby *)((u8 *)moby_array_base_tyhrranosis_us + (z->unk_10[i] << 8)))->position.z = ((struct Moby *)((u8 *)moby_array_base_tyhrranosis_us + (z->unk_10[i] << 8)))->position.z - 20.0f;
+                    ((struct Moby *)((u8 *)moby_array_base_tyhrranosis_us + (z->sinking_mobys[i] << 8)))->position.z = ((struct Moby *)((u8 *)moby_array_base_tyhrranosis_us + (z->sinking_mobys[i] << 8)))->position.z - 20.0f;
                 moby_set_state(obj, 4, -1);
                 break;
             }
@@ -224,23 +224,23 @@ void tyhrranosis_objective_update_us(struct Moby *obj) {
             }
             }
         }
-        if (z->unk_08 != -1 && moby_array_base_tyhrranosis_us[z->unk_08].state == 3) {
+        if (z->moby_index != -1 && moby_array_base_tyhrranosis_us[z->moby_index].state == 3) {
             if (z->unk_64 == 0) {
                 vt = class_vtable_get(0x1ADD, 0, 0x68);
-                vt->unk_28((u8 *)moby_array_base_tyhrranosis_us + (z->unk_60 << 8), 0, 0);
+                vt->unk_28((u8 *)moby_array_base_tyhrranosis_us + (z->moby_index4 << 8), 0, 0);
                 z->unk_64 = 1;
             }
         } else if (z->unk_64 != 0) {
             vt = class_vtable_get(0x1ADD, 0, 0x68);
-            vt->unk_2C((u8 *)moby_array_base_tyhrranosis_us + (z->unk_60 << 8));
+            vt->unk_2C((u8 *)moby_array_base_tyhrranosis_us + (z->moby_index4 << 8));
             z->unk_64 = 0;
         }
         moby_set_triggered(obj, z->counter + 2);
         if (z->counter == 4 && z->unk_01 != 0 && hero_us.health > 0 && hero_us.state != 0x6A && hero_us.state != 0x7D) {
             s32 on = game_bit(0x97);
             if (on == 0) {
-                if (z->unk_1C != -1)
-                    moby_set_triggered((u8 *)moby_array_base_tyhrranosis_us + (z->unk_1C << 8), 1);
+                if (z->moby_index3 != -1)
+                    moby_set_triggered((u8 *)moby_array_base_tyhrranosis_us + (z->moby_index3 << 8), 1);
             } else {
                 /* A named lower bound, as in func_L20_003372C8 (LESSONS: "the lower bound is not a
                  * literal at expand time"). Retail tests `on` again here (beql $v0, $zero). With a
@@ -252,16 +252,16 @@ void tyhrranosis_objective_update_us(struct Moby *obj) {
                 s32 lo = 0;
                 if (on > lo && game_mode_in_cutscene() == 0) {
                     for (i = 0; i < 2; i++)
-                        ((struct Moby *)((u8 *)moby_array_base_tyhrranosis_us + (z->unk_10[i] << 8)))->position.z = ((struct Moby *)((u8 *)moby_array_base_tyhrranosis_us + (z->unk_10[i] << 8)))->position.z - 20.0f;
+                        ((struct Moby *)((u8 *)moby_array_base_tyhrranosis_us + (z->sinking_mobys[i] << 8)))->position.z = ((struct Moby *)((u8 *)moby_array_base_tyhrranosis_us + (z->sinking_mobys[i] << 8)))->position.z - 20.0f;
                     if (z->flag2 != -1)
                         progress_flag_set(z->flag2);
-                    if (*(u8 *)((u8 *)&story_flags_us + z->unk_74) == 0) {
-                        *(u8 *)((u8 *)&story_flags_us + z->unk_74) = 1;
+                    if (*(u8 *)((u8 *)&story_flags_us + z->report_save_offset) == 0) {
+                        *(u8 *)((u8 *)&story_flags_us + z->report_save_offset) = 1;
                         objectives_refresh_all_us();
                     }
                     z->flag2 = -1;
-                    z->unk_70 = -1;
-                    z->unk_74 = -1;
+                    z->report_checkpoint_cuboid = -1;
+                    z->report_save_offset = -1;
                     z->unk_01 = 0;
                     z->counter = 0;
                     story_flags_us.all_done = 1;
@@ -275,21 +275,21 @@ void tyhrranosis_objective_update_us(struct Moby *obj) {
                 progress_flag_set(z->flag2);
             {
             u8 *b = (u8 *)&story_flags_us;
-            fl = b + z->unk_74;
+            fl = b + z->report_save_offset;
             }
             if (*fl == 0) {
                 *fl = 1;
                 objectives_refresh_all_us();
             }
-            if (z->unk_70 != -1) {
-                u8 *q2 = cuboids_tyhrranosis_us + (z->unk_70 << 7);
+            if (z->report_checkpoint_cuboid != -1) {
+                u8 *q2 = cuboids_tyhrranosis_us + (z->report_checkpoint_cuboid << 7);
                 checkpoint_save(q2 + 0x30, q2 + 0x70);
             } else {
                 checkpoint_save(&hero_us.pos, &hero_us.rot);
             }
             z->unk_01 = 0;
             z->flag2 = -1;
-            z->unk_70 = -1;
+            z->report_checkpoint_cuboid = -1;
         }
         break;
     case 3:
@@ -299,7 +299,7 @@ void tyhrranosis_objective_update_us(struct Moby *obj) {
         if (s0 == 1) {
             if (moby_state_entered(obj) != 0) {
                 vt = class_vtable_get(0x1ADD, 0, 0x68);
-                vt->unk_28((u8 *)moby_array_base_tyhrranosis_us + (z->unk_60 << 8), 2, 0);
+                vt->unk_28((u8 *)moby_array_base_tyhrranosis_us + (z->moby_index4 << 8), 2, 0);
                 break;
             }
             if (loaded_chunk_tyhrranosis_us[0] == s0)
@@ -315,11 +315,11 @@ void tyhrranosis_objective_update_us(struct Moby *obj) {
                 chunk_fade_tyhrranosis_us = 1.5f;
                 obj->class_byte = obj->class_byte + 1;
                 if (z->unk_02 == 0) {
-                    r = cuboids_tyhrranosis_us + (z->unk_28 << 7);
+                    r = cuboids_tyhrranosis_us + (z->cuboid_index << 7);
                     *(vu0_q *)sv20 = *(vu0_q *)&r->unk_30;
                     *(vu0_q *)sv30 = *(vu0_q *)&r->unk_70;
                 } else {
-                    r = cuboids_tyhrranosis_us + (z->unk_2C << 7);
+                    r = cuboids_tyhrranosis_us + (z->cuboid_index2 << 7);
                     *(vu0_q *)sv20 = *(vu0_q *)&r->unk_30;
                     *(vu0_q *)sv30 = *(vu0_q *)&r->unk_70;
                 }
@@ -327,7 +327,7 @@ void tyhrranosis_objective_update_us(struct Moby *obj) {
                 vt = class_vtable_get(0x1A5B, 0, 4);
                 if (vt != 0) {
                     progress_flag_set(z->flag);
-                    P = cuboids_tyhrranosis_us + (z->unk_2C << 7);
+                    P = cuboids_tyhrranosis_us + (z->cuboid_index2 << 7);
                     checkpoint_save(P + 0x30, P + 0x70);
                     vt->unk_00();
                 }
@@ -399,8 +399,8 @@ act = 1; if (loaded_chunk_tyhrranosis_us[0] != 2 || story_flags_us.unk_3D != 0 |
     if ((D_00142BA0_x[0x26] & 0x1000000) != 0 && game_mode_in_cutscene() == 0 && (D_001A8D08[0] & (1 << level_current_us)) == 0)
         help_show(0x169B, 0x13E);
     if (z->flag != -1 && (progress_flags_us[z->flag + level_current_us * 16] & 0x80) != 0) {
-        vt = (ObjectiveClassInterface *)(cuboids_tyhrranosis_us + (z->unk_3C << 7));
-        pt = cuboids_tyhrranosis_us + (z->unk_40 << 7);
+        vt = (ObjectiveClassInterface *)(cuboids_tyhrranosis_us + (z->cuboid_index4 << 7));
+        pt = cuboids_tyhrranosis_us + (z->cuboid_index5 << 7);
         ship_set_pose_tyhrranosis(pt + 0x30, ((TyhrranosisObjectiveUpdateData *)pt)->yaw, z->unk_44, z->unk_48, z->unk_4C);
         if (frame_counter_tyhrranosis_us < 5) {
             if (D_L09_00236800[0] == 0) {

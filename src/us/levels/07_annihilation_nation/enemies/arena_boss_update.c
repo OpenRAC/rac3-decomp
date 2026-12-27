@@ -77,8 +77,8 @@ void arena_boss_update_us(struct Moby *self) {
     case 6:
         if (moby_state_entered(self)) p->counter = 0;
         walker_step_in_place(self);
-        p->layer.target.z = angle_sub_us(vec3_scale_in_place_us(p->look_point.x - self->position.x,
-                                                          p->look_point.y - self->position.y),
+        p->layer.target.z = angle_sub_us(vec3_scale_in_place_us(p->target_info.position.x - self->position.x,
+                                                          p->target_info.position.y - self->position.y),
                                             self->rotation.z);
         if (self->prev_seq == 6 && anim_frame_reached_us(self, 20.5f)) {
             vu0_v4 pos;
@@ -144,7 +144,7 @@ void arena_boss_update_us(struct Moby *self) {
         break;
     case 10:
         if (moby_state_entered(self)) {
-            struct ClassU_l07_003b5c58Record *q = &p->unk_90;
+            struct ClassU_l07_003b5c58Record *q = &p->walker.radius;
             q->unk_38 |= 0x415;
             q->unk_20 = 0.05f;
             q->unk_28 = 0.33333334f;
@@ -192,7 +192,7 @@ void arena_boss_update_us(struct Moby *self) {
                 }
                 arena_boss_flame_burst_us(self);
             }
-            p->unk_C8 &= ~0x415;
+            p->walker.flags &= ~0x415;
             walker_step_in_place(self);
         }
         if (self->anim_flags & 2) {
@@ -205,10 +205,10 @@ void arena_boss_update_us(struct Moby *self) {
         break;
     case 13:
         if (moby_state_entered(self)) {
-            p->unk_C8 &= ~0x415;
+            p->walker.flags &= ~0x415;
             self->mode_flags &= ~0x5000;
-            if (p->unk_138 > 0.0f) p->unk_138 = 0.0f;
-            if (p->unk_296 == 1) sound_stream_queue_add(3, (s32)(annihilation_moby_base_us + (p->unk_280 << 8)), 0, 120);
+            if (p->walker.velocity.z > 0.0f) p->walker.velocity.z = 0.0f;
+            if (p->unk_296 == 1) sound_stream_queue_add(3, (s32)(annihilation_moby_base_us + (p->moby_index << 8)), 0, 120);
         }
         walker_step_in_place(self);
         if (self->anim_flags & 2) arena_boss_leap_to_cuboid_us(self);
@@ -239,7 +239,7 @@ void arena_boss_update_us(struct Moby *self) {
         if (self->anim_flags & 2) {
             ArenaBossDamageBlock saved = *(ArenaBossDamageBlock *)&p->pulse;
             moby_set_colour(self, saved.b[4], saved.b[5], saved.b[6]);
-            sound_stream_queue_add(7, (s32)(annihilation_moby_base_us + (p->unk_280 << 8)), 0, 120);
+            sound_stream_queue_add(7, (s32)(annihilation_moby_base_us + (p->moby_index << 8)), 0, 120);
             crate_debris_spawn_us(self, 0x3FFF, &zero_vector_l07_us, 3.0f, 6.0f, 10.0f, 16.0f, -1.0f, -1.0f, 1.0f, 1.0f,
                               255, 180, 0, 0, 35, 0, 3);
             enemy_group_kill(self);

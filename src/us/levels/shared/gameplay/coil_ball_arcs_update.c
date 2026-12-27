@@ -42,7 +42,7 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10;
+    /* 0x10 */ f32 scale;
 } CoilBallArcsUpdateState;
 
 
@@ -97,7 +97,7 @@ void coil_ball_arcs_update_us(struct Moby *obj) {
             CoilBallArcsUpdateState *state=moby_damage_record_us(a->target);
             if (state) {
                 moby_gravity_up(a->target,&delta,1);
-                vec_scale_us((f32 *)&delta,(f32 *)&delta,state->unk_10);
+                vec_scale_us((f32 *)&delta,(f32 *)&delta,state->scale);
                 vec_add_ab(&a->end,&delta,a->target+0x10);
             } else {
                 a->end=((struct Moby *)a->target)->position;

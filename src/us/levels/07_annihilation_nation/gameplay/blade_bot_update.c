@@ -66,7 +66,7 @@ void blade_bot_update_us(struct Moby *obj) {
 
     switch (obj->state) {
     case 1:
-        if (p->unk_144 == 1) moby_set_state(obj, 5, -1);
+        if (p->target_info.valid == 1) moby_set_state(obj, 5, -1);
         break;
     case 2:
         walker_step_in_place(obj);
@@ -82,13 +82,13 @@ void blade_bot_update_us(struct Moby *obj) {
         }
         break;
     case 4:
-        base = annihilation_moby_base_us + (p->unk_428 << 8);
+        base = annihilation_moby_base_us + (p->moby_index << 8);
         teleport_fade_start(obj, (void *)(base + 0x10), (void *)(base + 0xF0), 0, 2, 3, 0x2D, 0x2D, 0xFF8040, 0x8F1010);
         blade_bot_set_state_us(obj, 5);
         break;
     case 5:
         if (blade_bot_can_engage(obj)) {
-            if (p->unk_40C != -1) blade_bot_set_state_us(obj, 0x18);
+            if (p->cuboid_index != -1) blade_bot_set_state_us(obj, 0x18);
             else blade_bot_set_state_us(obj, 6);
         }
         break;
@@ -97,7 +97,7 @@ void blade_bot_update_us(struct Moby *obj) {
             blade_bot_set_state_us(obj, 5);
             break;
         }
-        if (p->unk_40C != -1) {
+        if (p->cuboid_index != -1) {
             blade_bot_set_state_us(obj, 0x18);
             break;
         }
@@ -167,7 +167,7 @@ void blade_bot_update_us(struct Moby *obj) {
                 vu0_v4 *pd;
                 moby_point_position_us(obj, 4, pv);
                 pd = &d10;
-                vec_sub_ab(&d10, &p->centre, &v20);
+                vec_sub_ab(&d10, &p->target_info.position, &v20);
                 vec_set_length_us(pd, pd, 0.4166667f);
                 ninjabot_throw(obj, pd, pv, &obj->rotation, 1, 0, (f32)p->damage.damage2);
             }
@@ -192,12 +192,12 @@ void blade_bot_update_us(struct Moby *obj) {
         blade_bot_taunt_end(obj);
         break;
     case 24:
-        t = (u8 *)(cuboids_annihilation_us + (p->unk_40C << 7));
-        if (p->unk_144 != 1) blade_bot_set_state_us(obj, 5);
+        t = (u8 *)(cuboids_annihilation_us + (p->cuboid_index << 7));
+        if (p->target_info.valid != 1) blade_bot_set_state_us(obj, 5);
         t += 0x30;
         dist = vec_distance_xy_us(&obj->position, t);
         if (dist <= 1.0f) {
-            ang = vec3_scale_in_place_us(p->centre.x - obj->position.x, p->centre.y - obj->position.y);
+            ang = vec3_scale_in_place_us(p->target_info.position.x - obj->position.x, p->target_info.position.y - obj->position.y);
             if (angle_between_us(obj->rotation.z, ang) < 0.43633232f || obj->prev_seq == 0xE) {
                 if (obj->cur_seq != 0xE) moby_anim_blend_us(obj, 0xE, 0, 0xF);
                 if (anim_frame_reached_us(obj, 14.0f) && obj->prev_seq == 0xE) {
@@ -205,7 +205,7 @@ void blade_bot_update_us(struct Moby *obj) {
                     vu0_v4 *pd;
                     moby_point_position_us(obj, 4, pv);
                     pd = &d10;
-                    vec_sub_ab(&d10, &p->centre, &v20);
+                    vec_sub_ab(&d10, &p->target_info.position, &v20);
                     vec_set_length_us(pd, pd, 0.4166667f);
                     ninjabot_throw(obj, pd, pv, &obj->rotation, 1, 0, 1.0f);
                 }
@@ -215,7 +215,7 @@ void blade_bot_update_us(struct Moby *obj) {
             } else {
                 if (obj->cur_seq != 3) moby_anim_blend_us(obj, 3, 0, 10);
                 {
-                    struct BladeBotTgt *tgt = p->tgt;
+                    struct BladeBotTgt *tgt = p->target_info.target;
                     ang = vec3_scale_in_place_us(tgt->unk_10 - obj->position.x, tgt->unk_14 - obj->position.y);
                 }
                 walker_turn_towards(obj, ang);

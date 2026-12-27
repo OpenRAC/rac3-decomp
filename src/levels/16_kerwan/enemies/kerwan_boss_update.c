@@ -511,7 +511,7 @@ void kerwan_boss_update(struct Moby *moby) {
             vec_add_ab(&v20, &v20, &v30);
             shot_frames = vec_distance_xy(&muzzle_pos, &v20) / 0.80000007f;
             kerwan_boss_lead_target(moby, (f32 *)&v20, &((struct KerwanBossVars *)pvars)->drift, (f32 *)&v10, shot_frames);
-            kerwan_boss_shot_spawn(moby, (f32 *)&muzzle_pos, (f32 *)&v10, &((struct KerwanBossVars *)pvars)->drift, 0.5f, ((struct KerwanBossVars *)pvars)->unk_54);
+            kerwan_boss_shot_spawn(moby, (f32 *)&muzzle_pos, (f32 *)&v10, &((struct KerwanBossVars *)pvars)->drift, 0.5f, ((struct KerwanBossVars *)pvars)->damage);
             ((struct KerwanBossVars *)pvars)->unk_1EC -= 1.0f;
             if (--((struct KerwanBossVars *)pvars)->timer == 0) {
                 if (--((struct KerwanBossVars *)pvars)->timer2 == 0) {
@@ -740,13 +740,13 @@ s32 kerwan_boss_upkeep(void *self) {
     e=(u8 *)damage_queue_get(moby,-1,0);
     if (e) {
         if (frame_counter >= pvars->f19c && moby->state!=11 && moby->behavior!=3 && moby->behavior!=0) {
-            if (((KerwanBossHit *)e)->source) pvars->unk_57=moby_weapon_item(((KerwanBossHit *)e)->source);
-            pvars->unk_40-=((KerwanBossHit *)e)->damage;
+            if (((KerwanBossHit *)e)->source) pvars->damage.weapon=moby_weapon_item(((KerwanBossHit *)e)->source);
+            pvars->damage.health-=((KerwanBossHit *)e)->damage;
             pvars->f19c=frame_counter+8;
             pvars->unk_37=255;
             moby_hit_flash_start_front(moby,(u8 *)pvars+0x30);
             pvars->f1a0+=((KerwanBossHit *)e)->damage;
-            if (pvars->f1a0 >= (f32)pvars->unk_44/10.0f) {
+            if (pvars->f1a0 >= (f32)pvars->damage.max_health/10.0f) {
                 moby_set_state(moby,11,-1);
                 pvars->f1a0=-1000.0f;
             }
@@ -763,7 +763,7 @@ s32 kerwan_boss_upkeep(void *self) {
         }
         if(best_dist>400.0f) {pvars->unk_218=best_group;pvars->best_index=best_index;moby_set_state(moby,6,-1);}
     }
-    health_fraction=pvars->unk_40/(f32)pvars->unk_44;
+    health_fraction=pvars->damage.health/(f32)pvars->damage.max_health;
     if(health_fraction<=0.0f) {
         if(pvars->f1bc==0) {
             if(moby->behavior!=3) moby_killed(moby,0x200,3);
@@ -787,9 +787,9 @@ s32 kerwan_boss_upkeep(void *self) {
     if(!pvars->unk_30) moby_set_colour_packed(moby,pvars->colour);
     enemy_roster_add(moby,3);
     qzero((u8 *)pvars+0x2D0);qzero((u8 *)pvars+0x350);
-    pvars->body_moby=(s32)hero.body_moby;
-    pvars->unk_184=1;
-    if(pvars->unk_108) pvars->f1a4=pvars->unk_108;
+    pvars->target_info.target=(s32)hero.body_moby;
+    pvars->target_info.valid=1;
+    if(pvars->walker.ground_moby) pvars->f1a4=pvars->walker.ground_moby;
     if(pvars->f1a4) {
         for(j=0;j<3;j++) {
             if((void *)hero.ground_moby==moby_array+(pvars->f1f0[j]<<8)) {pvars->unk_214=0;pvars->unk_216=j;}

@@ -21,8 +21,8 @@ void owner_axis_effect_update_mp(struct Moby *moby) {
     void *owner_pvars;
 
     pvars->unk_04 += 0.32000002f;
-    if (timer_tick(&pvars->unk_08) || pvars->unk_04 >= 8.8f || (owner = pvars->owner) == 0 || owner->unk_AA != 0xA5D
-        || owner->unk_20 == 0xFE || owner->unk_20 == 0xFD) {
+    if (timer_tick(&pvars->timer) || pvars->unk_04 >= 8.8f || (owner = pvars->owner) == 0 || owner->oclass != 0xA5D
+        || owner->state == 0xFE || owner->state == 0xFD) {
         moby_remove(moby);
         return;
     }

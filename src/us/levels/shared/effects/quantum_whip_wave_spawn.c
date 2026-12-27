@@ -32,14 +32,14 @@ QuantumWaveMoby *quantum_whip_wave_spawn_us(void *unused_a0, vu0_q *pos, f32 *di
     gravity_direction_us(pos, tmp, 1);
     m = (QuantumWaveMoby *)moby_spawn_us(0x1CB8, 0x200);
     if (m) {
-        m->unk_30 = 0xFF;
-        m->unk_32 = 0xFF;
-        m->unk_31 = 1;
-        m->unk_20 = 0;
-        v = m->unk_68;
+        m->update_dist = 0xFF;
+        m->draw_dist = 0xFF;
+        m->in_view = 1;
+        m->state = 0;
+        v = m->pvar;
         m->pos = *pos;
         *(vu0_q *)v = *(vu0_q *)dir;
-        m->unk_2C = 0.1f;
+        m->scale = 0.1f;
         v->unk_10 = 0;
         v->unk_14 = 0x28;
         vec_set_length_us(scaled, dir, 1.0f);
@@ -59,8 +59,8 @@ QuantumWaveMoby *quantum_whip_wave_spawn_us(void *unused_a0, vu0_q *pos, f32 *di
         mat3_from_euler_vu0_us(m->unk_C0, &m->unk_F0);
         vec_set_length_us(v, v, 0.5f);
         vec_set_length_us(m->unk_D0, m->unk_D0, 3.0f);
-        m->unk_34 = (m->unk_34 | 0x100) & 0xFDFF;
-        m->unk_23 = 0x40;
+        m->mode_flags = (m->mode_flags | 0x100) & 0xFDFF;
+        m->opacity = 0x40;
         moby_set_colour(m, 0, 0, 0);
         v->curve = projectile_curve_acquire(m, 1.0f, 1.0f, 1.0f, 0);
     }

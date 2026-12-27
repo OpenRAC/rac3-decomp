@@ -67,7 +67,7 @@ extern s32 radar_blip_kind_order_us[] __attribute__((section(".sdata")));
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ void *unk_04;
+    /* 0x04 */ void *moby;
 } RadarDrawNode;
 
 typedef struct {
@@ -177,7 +177,7 @@ void radar_draw_us(void) {
                             }
                         }
                     }
-                    o = (node->unk_04);
+                    o = (node->moby);
                 } while (o != 0);
             }
         }
@@ -198,7 +198,7 @@ void radar_draw_us(void) {
                         }
                     }
                 }
-                o = ((struct Moby *)node->unk_04);
+                o = ((struct Moby *)node->moby);
             } while (o != 0);
         }
     }
@@ -220,7 +220,7 @@ void radar_draw_us(void) {
                                     }
                                 }
                             }
-                            o = ((struct Moby *)node->unk_04);
+                            o = ((struct Moby *)node->moby);
                         } while (o != 0);
                     }
                 }
@@ -246,7 +246,7 @@ void radar_draw_us(void) {
                                 }
                             }
                         }
-                        o = ((struct Moby *)node->unk_04);
+                        o = ((struct Moby *)node->moby);
                     } while (o != 0);
                 }
             }

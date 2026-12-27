@@ -43,10 +43,10 @@ void vidcomic_level36_check_targets(struct Moby *controller) {
 /* localdecomp:start func_L30_00359E20 */
 typedef struct VidcomicTargetStartVars {
     u8 pad[4];
-    s32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
-    s32 unk_10;
+    s32 moby_index;
+    s32 moby_index2;
+    s32 moby_index3;
+    s32 moby_index4;
     u8 pad2[0x90];
     s32 unk_A4[3];
 } VidcomicTargetStartVars;
@@ -63,13 +63,13 @@ void vidcomic_level36_init(struct Moby *controller) {
     vars->unk_A4[2] = 0;
     if (player_bolts[0x77] & 2) {
         vars->unk_A4[0] = 3;
-        moby_set_triggered(&moby_array[vars->unk_0C], 1);
-        moby_array[vars->unk_04].state = 0x42;
+        moby_set_triggered(&moby_array[vars->moby_index3], 1);
+        moby_array[vars->moby_index].state = 0x42;
     }
     if (player_bolts[0x77] & 4) {
         vars->unk_A4[1] = 3;
-        moby_set_triggered(&moby_array[vars->unk_10], 1);
-        moby_array[vars->unk_08].state = 0x42;
+        moby_set_triggered(&moby_array[vars->moby_index4], 1);
+        moby_array[vars->moby_index2].state = 0x42;
     }
 }
 /* localdecomp:end func_L30_00359E20 */

@@ -9,8 +9,8 @@
 void exhibit_fighter_init(struct Moby *moby, struct ExhibitFighterVars *pvars) {
     moby->mode_flags |= 0x8000;
     moby->scale = moby->pclass->scale * 0.75f;
-    pvars->unk_30 = 100.0f;
-    pvars->unk_34 = 100;
+    pvars->damage.health = 100.0f;
+    pvars->damage.max_health = 100;
     pvars->reaction.state = 4;
     pvars->reaction.behavior = 5;
     pvars->reaction.light_hit_share = 0.01f;
@@ -18,18 +18,18 @@ void exhibit_fighter_init(struct Moby *moby, struct ExhibitFighterVars *pvars) {
     pvars->reaction.probe_range = 0.5f;
     pvars->reaction.probe_offset = 0.5f;
     pvars->reaction.repel = 0.15f;
-    pvars->reaction.unk_77 = 1;
-    pvars->reaction.unk_78 = 0;
-    pvars->reaction.unk_79 = 0;
-    pvars->reaction.unk_7A = 0;
+    pvars->reaction.no_flinch = 1;
+    pvars->reaction.light_hit_key = 0;
+    pvars->reaction.heavy_hit_key = 0;
+    pvars->reaction.death_key = 0;
     pvars->reaction.finish_frame = 0xFF;
-    pvars->reaction.start_animation = 0xB;
-    pvars->reaction.unk_12 = 0xB;
-    pvars->reaction.unk_16 = 1;
+    pvars->reaction.light_hit_sequence = 0xB;
+    pvars->reaction.heavy_hit_sequence = 0xB;
+    pvars->reaction.death_sequence = 1;
     pvars->power_level = 0;
     pvars->power_frames = 0;
-    pvars->unk_39 = 0;
-    pvars->reaction.unk_17 = 1;
+    pvars->damage.hit_sound = 0;
+    pvars->reaction.launched_death_sequence = 1;
     pvars->unk_98C = 0.75f;
 }
 /* localdecomp:end func_L24_003A75F0 */

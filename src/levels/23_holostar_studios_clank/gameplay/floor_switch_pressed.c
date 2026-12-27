@@ -54,7 +54,7 @@ s32 floor_switch_pressed(struct Moby *moby) {
             g2 = &coll_hit_result;
             if (((struct FloorSwitchPressedRecord *)g2->moby)->unk_34 & 0x20) {
                 walker = moby_get_walker(g2->moby);
-                if (walker != 0 && (walker->ground_moby == moby || walker->unk_84 == moby)) {
+                if (walker != 0 && (walker->ground_moby == moby || walker->contact_moby == moby)) {
                     moby_class = ((struct FloorSwitchPressedRecord *)g2->moby)->moby_class;
                     if (moby_class == 0x1A4E || moby_class == 0x1AA0 || moby_class == 0x1BD3 || moby_class == 0x16BE || moby_class == 0x1BA0) return 1;
                 }

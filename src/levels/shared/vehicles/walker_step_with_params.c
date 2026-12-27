@@ -26,18 +26,18 @@ s32 walker_step_with_params(struct Moby *moby, void *target, s32 flags, f32 yaw,
     walker->flags = flags;
     if (0.0f < max_speed)
         walker->max_speed = max_speed;
-    old_acceleration = walker->max_length;
+    old_acceleration = walker->accel;
     if (0.0f < acceleration)
-        walker->max_length = acceleration;
-    old_deceleration = walker->max_length2;
+        walker->accel = acceleration;
+    old_deceleration = walker->brake;
     if (0.0f < deceleration)
-        walker->max_length2 = deceleration;
+        walker->brake = deceleration;
     {
         s32 result = walker_step(moby, target, yaw);
         walker->flags = old_flags;
         walker->max_speed = old_max_speed;
-        walker->max_length = old_acceleration;
-        walker->max_length2 = old_deceleration;
+        walker->accel = old_acceleration;
+        walker->brake = old_deceleration;
         return result;
     }
 }

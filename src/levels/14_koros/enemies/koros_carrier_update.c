@@ -34,11 +34,11 @@ void koros_carrier_update(struct Moby *moby) {
         if (koros_carrier_hero_in_trigger((int)moby, (int *)pvars)) {
             pvars->cuboid = -1;
             moby_set_state(moby, 2, -1);
-            pvars->unk_18 = koros_carrier_start_delay;
+            pvars->timer = koros_carrier_start_delay;
         }
         break;
     case 2:
-        if (timer_tick(&pvars->unk_18)) {
+        if (timer_tick(&pvars->timer)) {
             moby_set_state(moby, 3, -1);
             pvars->unk_10 = koros_carrier_slide_distance;
             koros_carrier_show_group(moby, pvars);
@@ -50,7 +50,7 @@ void koros_carrier_update(struct Moby *moby) {
             if (pvars->lift_index == -1 || pvars->unk_20 == 0) {
                 koros_carrier_dismiss_group(moby, pvars);
             }
-            pvars->unk_18 = pvars->unk_08;
+            pvars->timer = pvars->unk_08;
         }
         break;
     case 4:
@@ -62,7 +62,7 @@ void koros_carrier_update(struct Moby *moby) {
                 pvars->lift_index = -1;
             }
         }
-        if (timer_tick(&pvars->unk_18)) {
+        if (timer_tick(&pvars->timer)) {
             moby_set_state(moby, 5, -1);
             *(s32 *)&pvars->unk_10 = 0;
         }

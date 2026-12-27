@@ -46,7 +46,7 @@ void clank_ring_update(QuickSelectRing *ring) {
     ring->unk_6C = 24;
     {
         struct PadPlayer *pad = pad_player;
-        pad->unk_1CC = 2;
+        pad->input_block = 2;
         stick_x = pad->x;
         stick_y = pad->y;
     }

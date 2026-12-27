@@ -85,7 +85,7 @@ void teleporter_pad_update(struct Moby *moby) {
                 D_00142765[0] = 1;
                 objectives_refresh_all();
                 if ((D_00142C1C[0] & 0x40000000) == 0) {
-                    struct Moby *linked_moby = (char *)moby_array + (pvars->unk_08 << 8);
+                    struct Moby *linked_moby = (char *)moby_array + (pvars->moby_index2 << 8);
                     moby_set_triggered(linked_moby, 1);
                     linked_moby->update_dist = 0xFF;
                     (*(void (**)(char *))(&linked_moby->update))(linked_moby);
@@ -134,7 +134,7 @@ void teleporter_pad_update(struct Moby *moby) {
         } else {
             char *exit_moby;
             hero_003A2398.look_cam_ready = 1;
-            exit_moby = (char *)moby_array + (pvars->unk_00 << 8);
+            exit_moby = (char *)moby_array + (pvars->moby_index << 8);
             teleport_hero_to(exit_moby, 1);
             class_sound_play(1, 0, (s32)exit_moby, 0x19CD);
             moby_set_state((s32)moby, 2, -1);

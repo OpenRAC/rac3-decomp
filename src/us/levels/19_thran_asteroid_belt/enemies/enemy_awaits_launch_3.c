@@ -38,9 +38,9 @@ void launched_enemy_move_us(void *objp, void *a5, int state, float fv) {
         s = obj->anim_speed;
         walker_set_params(obj, launched_enemy_walk_accels_us[state] * s, launched_enemy_walk_speeds_us[state] * s, s * 0.0034906587f, s * 0.104719765f);
         if (state == 3)
-            p->unk_A8 = 0x514;
+            p->walker.flags = 0x514;
         else
-            p->unk_A8 = 0;
+            p->walker.flags = 0;
     }
     p->unk_418 = state;
     switch (state) {
@@ -53,9 +53,9 @@ void launched_enemy_move_us(void *objp, void *a5, int state, float fv) {
         walker_step_facing_point(obj, a5);
         break;
     case 3:
-        v = *(vu0_v4 *)&p->unk_110;
+        v = *(vu0_v4 *)&p->walker.velocity;
         v.z = p->unk_448;
-        p->unk_448 = p->unk_448 - (p->unk_9C + p->unk_9C);
+        p->unk_448 = p->unk_448 - (p->walker.gravity + p->walker.gravity);
         walker_move_by(obj, &v);
         break;
     }

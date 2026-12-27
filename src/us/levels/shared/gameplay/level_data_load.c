@@ -244,11 +244,11 @@ char *level_data_load_us(int reload)
         if (frame_time_scale_mp_us != 1.0f)
             set_video_timing_mp_us(0);
     }
-    coll_result_mp_us.vram_upload_buffer = D_L39_0025F8C0;
-    coll_result_mp_us.unk_08 = D_L39_0024BCC0;
-    coll_result_mp_us.unk_0C = 0;
-    coll_result_mp_us.unk_10 = 0;
-    coll_result_mp_us.next = 0;
+    coll_result_mp_us.joint_places = D_L39_0025F8C0;
+    coll_result_mp_us.posed_mobys = D_L39_0024BCC0;
+    coll_result_mp_us.next_posed_moby = 0;
+    coll_result_mp_us.flags = 0;
+    coll_result_mp_us.next_hit = 0;
     zero_qwords_us(D_L39_00276820, 0x1C000);
     zero_qwords_us(D_L39_00292820, 0xC0);
 
@@ -884,9 +884,9 @@ char *level_data_load_us(int reload)
                 if (flags == 0)
                     m->unk_B1 |= 0x80;
                 m->bolts = bolts;
-                m->unk_B6 = xp;
+                m->xp = xp;
                 if (m->pClass)
-                    m->unk_2C = ((LevelMobyClass *)m->pClass)->unk_24 * *(float *)p;
+                    m->scale = ((LevelMobyClass *)m->pClass)->unk_24 * *(float *)p;
                 p += 4;
                 m->unk_32 = *(unsigned short *)p;
                 p += 4;

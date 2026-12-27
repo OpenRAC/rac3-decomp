@@ -71,7 +71,7 @@ void arena_beam_enemy_update_us(struct Moby *obj) {
     case 6:
         func_U_00456650(obj);
         if (func_U_003308C8(s->controller, obj) != 0) {
-            if (func_U_0040C950(&obj->position, &s->unk_130) < 196.0f) {
+            if (func_U_0040C950(&obj->position, &s->target_info.position) < 196.0f) {
                 func_U_003A9210(obj, 8);
             } else {
                 func_U_003A9210(obj, 7);
@@ -83,7 +83,7 @@ void arena_beam_enemy_update_us(struct Moby *obj) {
     case 7:
         func_U_003A9570(obj, 5.0f);
         if (func_U_003308C8(s->controller, obj) != 0) {
-            if (func_U_0040C950(&obj->position, &s->unk_130) < 100.0f) {
+            if (func_U_0040C950(&obj->position, &s->target_info.position) < 100.0f) {
                 func_U_003A9210(obj, 8);
             }
         } else {
@@ -93,7 +93,7 @@ void arena_beam_enemy_update_us(struct Moby *obj) {
     case 8:
         func_U_003A9570(obj, 8.0f);
         if (func_U_003308C8(s->controller, obj) != 0) {
-            d = func_U_0040C8F8(&obj->position, &s->unk_130);
+            d = func_U_0040C8F8(&obj->position, &s->target_info.position);
             if (14.0f < d) {
                 func_U_003A9210(obj, 7);
             } else if (func_U_0040C3D0(&s->timer) != 0) {
@@ -127,9 +127,9 @@ void arena_beam_enemy_update_us(struct Moby *obj) {
     case 11:
         func_U_00456650(obj);
         func_U_003A99C0(obj);
-        s->unk_538 += 0.1f;
-        if (s->unk_538 > 1.0f) {
-            s->unk_538 = 1.0f;
+        s->fraction += 0.1f;
+        if (s->fraction > 1.0f) {
+            s->fraction = 1.0f;
         }
         s->unk_534 += 0.16f;
         if (s->unk_534 > 1.0f) {

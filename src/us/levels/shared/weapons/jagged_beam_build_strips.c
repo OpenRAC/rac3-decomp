@@ -48,7 +48,7 @@ void jagged_beam_update_us(struct Moby *a0) {
     mat3_from_euler_vu0_us(a0->matrix, &a0->rotation);
     st->unk_10 = st->position = a0->position;
     t = (struct LaserRecord *)a0->parent;
-    if (t != 0 && t->unk_AA == 0x1AF1) {
+    if (t != 0 && t->oclass == 0x1AF1) {
         vec_sub_ba(&v, (u8 *)t->settings + 0xD50, &t->position);
         jagged_beam_segment_length_us = vec_length_us(&v) / 15.0f;
     }

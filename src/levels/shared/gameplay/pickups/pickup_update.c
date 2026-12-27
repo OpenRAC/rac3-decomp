@@ -94,7 +94,7 @@ void pickup_update(struct Moby *moby) {
     if ((moby->mode_flags & 0x80) && mp_map_id == 4) {
         return;
     }
-    setf_00423528(&pvar->unk_30);
+    setf_00423528(&pvar->damage.health);
     switch (moby->state) {
     case 0:
         if (moby_state_entered(moby) != 0) {
@@ -130,12 +130,12 @@ void pickup_update(struct Moby *moby) {
             pickup_drop_to_ground(moby);
             autoaim_table_add(moby, -1);
             moby->pending_flags &= 0xE7;
-            pvar->unk_30 = 0;
+            pvar->damage.health = 0;
             moby->mode_flags &= 0xEFFF;
         }
         if (pvar->unk_84 != 0) {
             moby_set_state(moby, 1, -1);
-            pvar->unk_30 = 1.0f;
+            pvar->damage.health = 1.0f;
             moby->mode_flags |= 0x1000;
             if (moby_is_class_1af2(moby) != 0) {
                 moby_spawn_attached_child(moby);

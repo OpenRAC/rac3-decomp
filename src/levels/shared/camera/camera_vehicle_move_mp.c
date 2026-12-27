@@ -199,11 +199,11 @@ void camera_vehicle_move_mp(struct CameraVehicleCameraObject *camera_object)
     if (coll_sphere_push(&camera_object->prev_position, 4, 0, 0.25f) != 0) {
         struct CameraVehicleRecord2 *sphere_result = coll_result_multiplayer_menu;
 
-        if (sphere_result->unk_18 == 0) {
+        if (sphere_result->moby == 0) {
             camera_object->prev_position = sphere_result->prev_position;
         }
-        if (sphere_result->unk_18 != 0 && ((struct Moby *)sphere_result->unk_18)->oclass == 0x1AD6) {
-            vec_set_length(&push, &sphere_result->unk_40, 1.0f);
+        if (sphere_result->moby != 0 && ((struct Moby *)sphere_result->moby)->oclass == 0x1AD6) {
+            vec_set_length(&push, &sphere_result->normal, 1.0f);
             vec_scale(&push, &push, 0.25f);
             vec_add_ab(&camera_object->prev_position, &camera_object->prev_position, &push);
         }

@@ -37,14 +37,14 @@ void blade_bot_hit_blade(struct Moby *moby) {
         while ((t -= 0.34f) > 0.0f) {
             dir_turn_towards(&point, &last_blade, &blade, t, 0);
             vec_add_ab(&point, &base, &point);
-            if (coll_line_damage(moby, &base, &point, flags, 0, 1, 0, (f32)vars->damage.unk_16, 2.5f) &&
+            if (coll_line_damage(moby, &base, &point, flags, 0, 1, 0, (f32)vars->damage.damage3, 2.5f) &&
                 coll_line_result.moby == hero.body_moby) {
                 vars->unk_406++;
                 return;
             }
         }
     }
-    if (coll_line_damage(moby, &base, &tip, flags, 0, 1, 0, (f32)vars->damage.unk_16, 2.5f) &&
+    if (coll_line_damage(moby, &base, &tip, flags, 0, 1, 0, (f32)vars->damage.damage3, 2.5f) &&
         coll_line_result.moby == (void *)hero_moby[0]) {
         vars->unk_406++;
     }

@@ -30,9 +30,9 @@ typedef struct {
             s32 w4C;
         } s;
     } u;
-    s32 unk_50;
+    s32 light_slot;
     f32 red, green, blue, unk_60;
-    s32 unk_64;
+    s32 parent_index;
     u8 unk_68, unk_69, unk_6A, unk_6B;
     u16 unk_6C, unk_6E, unk_70, unk_72, unk_74, unk_76, unk_78, unk_7A;
     u8 unk_7C, unk_7D, unk_7E, unk_7F;
@@ -88,9 +88,9 @@ void light_moby_update_us(struct Moby *self) {
         b->green = (f32)b->unk_2A / 100.0f;
         b->blue = (f32)b->unk_2F / 100.0f;
         b->unk_60 = b->unk_34;
-        b->unk_50 = -1;
-        if (b->unk_64 != -1) {
-            b->par = moby_array_base_veldin_us + (b->unk_64 << 8);
+        b->light_slot = -1;
+        if (b->parent_index != -1) {
+            b->par = moby_array_base_veldin_us + (b->parent_index << 8);
         }
         if (b->unk_40 < 0.0f) {
             b->unk_40 = -b->unk_40;
@@ -105,9 +105,9 @@ void light_moby_update_us(struct Moby *self) {
         return;
     }
     if (b->u.s.w48 != -1 && timer_tick_us(&b->u.s.w48)) {
-        if (b->unk_50 != -1) {
-            light_remove(b->unk_50);
-            b->unk_50 = -1;
+        if (b->light_slot != -1) {
+            light_remove(b->light_slot);
+            b->light_slot = -1;
         }
         moby_remove_us((u8 *)self);
         return;
@@ -334,10 +334,10 @@ void light_moby_update_us(struct Moby *self) {
         b->blue = rand_range_us((f32)b->lower3 / 100.0f, (f32)b->unk_30 / 100.0f);
     }
 
-    if (b->unk_50 == -1) {
-        b->unk_50 = light_add_floats(&self->position, b->unk_60 * 0.8f, (f32)b->unk_24 / 100.0f, b->red, b->green, b->blue);
+    if (b->light_slot == -1) {
+        b->light_slot = light_add_floats(&self->position, b->unk_60 * 0.8f, (f32)b->unk_24 / 100.0f, b->red, b->green, b->blue);
     } else {
-        struct LightSlots *t = &light_slots_us[b->unk_50];
+        struct LightSlots *t = &light_slots_us[b->light_slot];
         *(vu0_q *)&t->pos = *(vu0_q *)&self->position;
         t->w = b->unk_60 * 0.8f;
         t->red = b->red;
@@ -345,9 +345,9 @@ void light_moby_update_us(struct Moby *self) {
         t->blue = b->blue;
         *(f32 *)&t->x = (f32)b->unk_24 / 100.0f;
     }
-    } else if (b->unk_50 != -1) {
-        light_remove(b->unk_50);
-        b->unk_50 = -1;
+    } else if (b->light_slot != -1) {
+        light_remove(b->light_slot);
+        b->light_slot = -1;
     }
 }
 /* localdecomp:end func_L01_00300820 */

@@ -45,7 +45,7 @@ s32 splitter_medium_upkeep(struct Moby *moby) {
     }
     moby->hit = 0xFF;
     enemy_infection_update(moby, &pvars->damage, 0);
-    if (pvars->damage.unk_2E != 0) {
+    if (pvars->damage.swallowed != 0) {
         splitter_medium_split(moby);
         return 1;
     }
@@ -93,24 +93,24 @@ s32 splitter_medium_init(struct Moby *moby) {
     pos = &moby->position;
     *(vu0_q *)&pvars->unk_1A0 = *(vu0_q *)pos;
     if ((s16)moby->uid == 0) {
-        pvars->unk_1C0 = -1;
-        pvars->unk_1C8 = -1;
+        pvars->moby_index = -1;
+        pvars->moby_index2 = -1;
     }
     *(s32 *)&moby->rotation.x = 0;
     *(s32 *)&moby->rotation.y = 0;
     mat3_from_euler_vu0(moby->matrix, &moby->rotation);
     random_angle = rand_angle();
-    pvars->unk_70 = 0.5f;
+    pvars->walker.radius = 0.5f;
     pvars->random_angle = random_angle;
-    pvars->unk_74 = 0.25f;
-    pvars->unk_78 = 1.25f;
-    pvars->unk_7C = 1.5f;
-    pvars->unk_80 = 1.57079637f;
-    pvars->unk_A0 = 0.34906584f;
-    pvars->unk_9C = 0.00392f;
+    pvars->walker.clearance = 0.25f;
+    pvars->walker.step_up = 1.25f;
+    pvars->walker.step_down = 1.5f;
+    pvars->walker.max_slope = 1.57079637f;
+    pvars->walker.turn_limit = 0.34906584f;
+    pvars->walker.gravity = 0.00392f;
     walker_set_params(0.0064000003f, 0.080000006f, 0.010053097f, 0.25132743f, moby);
-    pvars->damage.unk_28 = 0x14;
-    pvars->damage.unk_2A = 0xE;
+    pvars->damage.look_distance = 0x14;
+    pvars->damage.look_height = 0xE;
     if (pvars->damage.max_health == 0) {
         pvars->damage.max_health = 1;
         pvars->damage.health = 1.0f;
@@ -118,18 +118,18 @@ s32 splitter_medium_init(struct Moby *moby) {
     if (pvars->damage.damage == 0) {
         pvars->damage.damage = 5;
         pvars->damage.damage2 = 5;
-        pvars->damage.unk_16 = 5;
+        pvars->damage.damage3 = 5;
     }
     pvars->damage.aim_height = 0.5f;
-    pvars->damage.unk_0F = 0;
-    pvars->damage.unk_09 = 1;
-    pvars->damage.unk_34 = 1;
+    pvars->damage.suckable = 0;
+    pvars->damage.hit_sound = 1;
+    pvars->damage.riftable = 1;
     pvars->damage.life_state = 1;
     moby_set_state(moby, 3, 0);
     if (moby->cur_seq != 1) {
         moby_anim_blend(moby, 1, 0, 0);
     }
-    if (pvars->unk_1C0 != -1 || pvars->unk_1C8 != -1) {
+    if (pvars->moby_index != -1 || pvars->moby_index2 != -1) {
         moby_set_state(moby, 0xA, 4);
         moby->mode_flags = (moby->mode_flags | 0x41) & 0xEFFF;
         moby->collision = 0;

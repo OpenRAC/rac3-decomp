@@ -41,7 +41,7 @@ s32 enemy_pair_init_us(void *arg)
     p->unk_1D8 = 0;
     p->unk_1D9 = 0;
     p->unk_1DA = 0;
-    if (m->unk_B2 != 0x25) {
+    if (m->uid != 0x25) {
         p->unk_AC = p->unk_310;
     }
     walker_set_params(m, 0.003888888983055949f, 0.0833333358168602f, 0.0069813174195587635f, 0.20943953096866608f);
@@ -59,14 +59,14 @@ s32 enemy_pair_init_us(void *arg)
         p->child2 = p->child;
     }
     moby_follow_parent((u8 *)p->child, (u8 *)m);
-    m->unk_32 = 0xFF;
-    m->unk_2C = m->unk_24->unk_24 + m->unk_24->unk_24;
-    p->child->unk_2C = p->child->unk_24->unk_24 + p->child->unk_24->unk_24;
+    m->draw_dist = 0xFF;
+    m->scale = m->pclass->unk_24 + m->pclass->unk_24;
+    p->child->scale = p->child->pclass->unk_24 + p->child->pclass->unk_24;
     moby_set_state(m, 1, 0);
     enemy_pair_anim_blend(m, 0, 0, 0);
     if (p->unk_2F8) {
-        m->unk_98 = 0;
-        m->unk_34 = (m->unk_34 | 0x41) & 0xEFFF;
+        m->collision = 0;
+        m->mode_flags = (m->mode_flags | 0x41) & 0xEFFF;
         moby_sounds_stop(m, 1);
     }
     return 0;

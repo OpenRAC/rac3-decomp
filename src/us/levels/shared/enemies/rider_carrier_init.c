@@ -122,13 +122,13 @@ void rider_carrier_init_us(struct Moby *m, struct RiderCarrierVars *s) {
   }
   if(i<4) {
    struct Moby *target=(struct Moby *)map_path_table_veldin_us[((RiderCarrierInitData *)((u8 *)s+(i<<2)))->unk_C70];
-   s->unk_D30=target->position;
+   s->start_position=target->position;
    vec_sub_ab(&pos, ((u8 *)target+0x20), ((u8 *)target+0x10));
    qzero(&s->unk_D40);
    s->unk_D40.y=-fast_atan2_us(vec_length_xy_us(&pos),pos.v[2]);
    s->unk_D40.z=fast_atan2_us(pos.v[0],pos.v[1]);
   } else {
-   s->unk_D30=m->position;
+   s->start_position=m->position;
    s->unk_D40=m->rotation;
   }
   s->unk_5E=6;
@@ -136,7 +136,7 @@ void rider_carrier_init_us(struct Moby *m, struct RiderCarrierVars *s) {
   table->unk_00(m);
  } else if(s->unk_D2E) {
   rider_carrier_attach_from_group(m,(CarrierGroupVars *)s);
-  s->unk_CF4=rider_carrier_start_delay_us;
+  s->timer=rider_carrier_start_delay_us;
   s->unk_C44=0.0f;
   moby_set_state((S_3A9AC0m *)m,2,1);
  } else {

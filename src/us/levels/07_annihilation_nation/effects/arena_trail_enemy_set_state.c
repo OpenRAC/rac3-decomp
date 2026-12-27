@@ -25,25 +25,25 @@ void arena_trail_enemy_set_state_us(void *obj, s32 state) {
         break;
     case 4:
         if (p->cur_seq != 4) moby_anim_blend_us(obj, 4, 0, 5);
-        s->unk_170 = 0.0018055555410683155f;
-        s->unk_174 = 0.0018055555410683155f;
-        s->unk_178 = 0.10833334177732468f;
+        s->accel = 0.0018055555410683155f;
+        s->brake = 0.0018055555410683155f;
+        s->max_speed = 0.10833334177732468f;
         p->mode_flags |= 0x5000;
         break;
     case 6:
         if (p->cur_seq != 3) moby_anim_blend_us(obj, 3, 0, 5);
         break;
     case 7:
-        s->unk_170 = 0.0018055555410683155f;
-        s->unk_174 = 0.0018055555410683155f;
-        s->unk_178 = 0.10833334177732468f;
+        s->accel = 0.0018055555410683155f;
+        s->brake = 0.0018055555410683155f;
+        s->max_speed = 0.10833334177732468f;
         if (p->cur_seq != 4) moby_anim_blend_us(obj, 4, 0, 5);
         break;
     case 8:
-        s->unk_188 |= 0x10;
-        s->unk_170 = 0.0009722222457639873f;
-        s->unk_174 = 0.0009722222457639873f;
-        s->unk_178 = 0.05833333730697632f;
+        s->walker_flags |= 0x10;
+        s->accel = 0.0009722222457639873f;
+        s->brake = 0.0009722222457639873f;
+        s->max_speed = 0.05833333730697632f;
         if (p->cur_seq != 3) moby_anim_blend_us(obj, 3, 0, 5);
         break;
     case 10:
@@ -67,10 +67,10 @@ void arena_trail_enemy_set_state_us(void *obj, s32 state) {
         if (p->cur_seq != 8) moby_anim_blend_us(obj, 8, 0, 3);
         break;
     case 13:
-        s->unk_188 |= 0x10;
-        s->unk_170 = 0.0009722222457639873f;
-        s->unk_174 = 0.0009722222457639873f;
-        s->unk_178 = 0.05833333730697632f;
+        s->walker_flags |= 0x10;
+        s->accel = 0.0009722222457639873f;
+        s->brake = 0.0009722222457639873f;
+        s->max_speed = 0.05833333730697632f;
         if (p->cur_seq != 3) moby_anim_blend_us(obj, 3, 0, 5);
         break;
     }

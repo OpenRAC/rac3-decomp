@@ -228,7 +228,7 @@ void camera_fov_reset(s32 player) {
     struct CameraTransform *player_camera = &camera_transform[player];
     f32 sine;
     player_camera->unk_439 = 0;
-    player_camera->unk_424 = 1.11002934f;
+    player_camera->fov = 1.11002934f;
     player_camera->unk_428 = 1.11002934f;
     sine = fast_sin(0.55501467f);
     camera_half_fov_tangent[0] = sine / fast_cos(0.55501467f);

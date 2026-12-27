@@ -36,6 +36,6 @@ s16 stream_pump_mp_us(s32 arg0) {
         sound_after_pump_stub_us();
     }
     q = mp_stream_state_us;
-    return q->unk_04;
+    return q->read_status;
 }
 /* localdecomp:end func_L39_005C0AC8 */

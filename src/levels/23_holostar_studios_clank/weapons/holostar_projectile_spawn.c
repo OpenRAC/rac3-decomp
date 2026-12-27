@@ -534,24 +534,24 @@ void holostar_boss_update(struct Moby *moby) {
     case 1:
         break;
     case 2:
-        if (pvars->unk_300 != 3) {
+        if (pvars->mode != 3) {
             moby_set_state(moby, 3, -1);
         }
         break;
     case 3:
         if (pvars->unk_30C == 3) {
-            if (pvars->unk_300 == 3) {
+            if (pvars->mode == 3) {
                 f32 d;
-                vu0_v4 *p = &pvars->unk_170;
+                vu0_v4 *p = &pvars->target_info.position;
                 *p = *(vu0_v4 *)&hero.pos;
-                moby_point_position(moby, (pvars->unk_304 & 1) ^ 1, &work[0]);
+                moby_point_position(moby, (pvars->shots_left & 1) ^ 1, &work[0]);
                 d = vec_distance_xy(&work[0], p);
-                pvars->unk_344 = -fast_atan2(d, pvars->unk_170.z - work[0].z);
+                pvars->unk_344 = -fast_atan2(d, pvars->target_info.position.z - work[0].z);
             } else {
                 f32 t = vec_distance_xy(&hero.pos, &moby->position) / holostar_boss_shot_speed;
-                t *= pvars->unk_398 ? holostar_boss_aim_lead_late : holostar_boss_aim_lead;
+                t *= pvars->late_phase ? holostar_boss_aim_lead_late : holostar_boss_aim_lead;
                 vec_scale(&work[0], &hero.vel, t);
-                vec_add_ba(&pvars->unk_170, &work[0], &hero.pickup_point);
+                vec_add_ba(&pvars->target_info.position, &work[0], &hero.pickup_point);
             }
         }
         break;
@@ -565,38 +565,38 @@ void holostar_boss_update(struct Moby *moby) {
                 moby_anim_blend(moby, 0, 0, 8);
             }
             pvars->unk_31C = 0;
-            pvars->unk_308 = moby->rotation.z;
+            pvars->aim_yaw = moby->rotation.z;
             pvars->target = moby->position;
-            pvars->unk_300 = 0;
+            pvars->mode = 0;
         } else if (pvars->unk_31C == 8) {
             if (moby->cur_seq != 1) {
                 moby_anim_blend(moby, 1, 0, 8);
             }
-            pvars->unk_300 = 0;
+            pvars->mode = 0;
         } else if ((b = moby->cur_seq) == 1 && anim_frame_reached(moby, 100.0f) != 0) {
             pvars->target.x = fast_cos(fast_atan2(hero.pos.x - moby->position.x, hero.pos.y - moby->position.y)) * 10.0f;
             pvars->target.y = fast_sin(fast_atan2(hero.pos.x - moby->position.x, hero.pos.y - moby->position.y)) * 10.0f;
             pvars->target.z = 0.0f;
             vec_add_ab(&pvars->target, &pvars->target, &moby->position);
-            pvars->unk_308 = fast_atan2(hero.pos.x - pvars->target.x, hero.pos.y - pvars->target.y);
-            pvars->unk_300 = b;
+            pvars->aim_yaw = fast_atan2(hero.pos.x - pvars->target.x, hero.pos.y - pvars->target.y);
+            pvars->mode = b;
             if (moby->cur_seq != 13) {
                 moby_anim_blend(moby, 13, 0, 17);
             }
         } else if (pvars->unk_31C == 0xFA) {
             pvars->target = moby->position;
-            pvars->unk_308 = fast_atan2(hero.pos.x - moby->position.x, hero.pos.y - moby->position.y);
-            pvars->unk_300 = 0;
+            pvars->aim_yaw = fast_atan2(hero.pos.x - moby->position.x, hero.pos.y - moby->position.y);
+            pvars->mode = 0;
             if (moby->cur_seq != 2) {
                 moby_anim_blend(moby, 2, 0, 8);
             }
         } else if (moby->cur_seq == 2 && anim_frame_reached(moby, 78.0f) != 0) {
-            pvars->unk_300 = 0;
+            pvars->mode = 0;
             if (moby->cur_seq != 0) {
                 moby_anim_blend(moby, 0, 0, 8);
             }
         }
-        holostar_boss_move(moby, &pvars->target, pvars->unk_308, pvars->unk_300);
+        holostar_boss_move(moby, &pvars->target, pvars->aim_yaw, pvars->mode);
         break;
     }
     case 2: {
@@ -608,9 +608,9 @@ void holostar_boss_update(struct Moby *moby) {
         d1 = dist2_xy(&pvars->target, &hero.pos);
         d2 = dist2_xy(&moby->position, &hero.pos);
         if (d1 < 6400.0f) {
-            vec_sub_ab(&work[0], &hero.pos, &cuboid_array_holostar[pvars->unk_320].pos);
+            vec_sub_ab(&work[0], &hero.pos, &cuboid_array_holostar[pvars->cuboid_index].pos);
             a = fast_atan2(work[0].x, work[0].y);
-            vec_sub_ab(&work[1], &moby->position, &cuboid_array_holostar[pvars->unk_320].pos);
+            vec_sub_ab(&work[1], &moby->position, &cuboid_array_holostar[pvars->cuboid_index].pos);
             b = fast_atan2(work[1].x, work[1].y);
             if (angle_between(b, a) < 0.0f) {
                 c = angle_sub(a, 2.0943952f);
@@ -620,25 +620,25 @@ void holostar_boss_update(struct Moby *moby) {
             pvars->target.x = fast_cos(c) * (100.0f - vec_length(&work[0]));
             pvars->target.y = fast_sin(c) * (100.0f - vec_length(&work[0]));
             pvars->target.z = 0.0f;
-            vec_add_ba(&pvars->target, &pvars->target, &cuboid_array_holostar[pvars->unk_320].pos);
+            vec_add_ba(&pvars->target, &pvars->target, &cuboid_array_holostar[pvars->cuboid_index].pos);
         }
         if (d2 < 900.0f) {
             if (moby->cur_seq != 6) {
                 moby_anim_blend(moby, 6, 0, 25);
             }
-            pvars->unk_308 = fast_atan2(hero.pos.x - moby->position.x, hero.pos.y - moby->position.y);
-        } else if (pvars->unk_13C > pvars->unk_A4) {
+            pvars->aim_yaw = fast_atan2(hero.pos.x - moby->position.x, hero.pos.y - moby->position.y);
+        } else if (pvars->walker.goal_distance > pvars->walker.stop_distance) {
             if (moby->cur_seq != 5) {
                 moby_anim_blend(moby, 5, 0, 25);
             }
-            pvars->unk_308 = fast_atan2(pvars->target.x - moby->position.x, pvars->target.y - moby->position.y);
+            pvars->aim_yaw = fast_atan2(pvars->target.x - moby->position.x, pvars->target.y - moby->position.y);
         } else {
             if (moby->cur_seq != 4) {
                 moby_anim_blend(moby, 4, 0, 8);
             }
-            pvars->unk_308 = fast_atan2(hero.pos.x - moby->position.x, hero.pos.y - moby->position.y);
+            pvars->aim_yaw = fast_atan2(hero.pos.x - moby->position.x, hero.pos.y - moby->position.y);
         }
-        holostar_boss_move(moby, &pvars->target, pvars->unk_308, 3);
+        holostar_boss_move(moby, &pvars->target, pvars->aim_yaw, 3);
         break;
     }
     case 3:
@@ -646,15 +646,15 @@ void holostar_boss_update(struct Moby *moby) {
             if (moby->cur_seq != 3) {
                 moby_anim_blend(moby, 3, 0, 8);
             }
-            pvars->unk_300 = 0;
+            pvars->mode = 0;
             pvars->unk_328 = 0.0f;
-            pvars->unk_304 = 0;
+            pvars->shots_left = 0;
             pvars->unk_30C = 0;
-            pvars->unk_34C = 0;
+            pvars->damage_taken = 0;
             pvars->unk_334 = 0;
         }
         if (anim_frame_reached(moby, 8.0f) != 0) {
-            pvars->unk_300 = 3;
+            pvars->mode = 3;
             pvars->unk_324 = D_L23_001DE3A0;
         }
         if (moby->prev_seq == moby->cur_seq && (moby->anim_flags & 2)) {
@@ -674,7 +674,7 @@ void holostar_boss_update(struct Moby *moby) {
                 }
             }
         }
-        holostar_boss_move(moby, &moby->position, moby->rotation.z, pvars->unk_300);
+        holostar_boss_move(moby, &moby->position, moby->rotation.z, pvars->mode);
         break;
     case 4: {
         f32 a;
@@ -682,19 +682,19 @@ void holostar_boss_update(struct Moby *moby) {
             work[0] = moby->position;
             holostar_boss_pick_point_off_hero(&pvars->target, moby, pvars->path_index, work[0], 30.0f, 50.0f);
             moby->state_time = 0;
-            pvars->unk_34C = 0;
+            pvars->damage_taken = 0;
             pvars->unk_334 = 0;
         }
         a = fast_atan2(hero.pos.x - moby->position.x, hero.pos.y - moby->position.y);
-        pvars->unk_308 = a;
+        pvars->aim_yaw = a;
         if (moby->cur_seq != 26) {
-            if (dist2_xy(&moby->position, &pvars->target) < pvars->unk_A4 * pvars->unk_A4) {
+            if (dist2_xy(&moby->position, &pvars->target) < pvars->walker.stop_distance * pvars->walker.stop_distance) {
                 if (moby->cur_seq != 26) {
                     moby_anim_blend(moby, 26, 0, 5);
                 }
             } else {
-                pvars->unk_300 = 3;
-                if (1.5707964f < fabs_asm(angle_between(fast_atan2(pvars->target.x - moby->position.x, pvars->target.y - moby->position.y), pvars->unk_308))) {
+                pvars->mode = 3;
+                if (1.5707964f < fabs_asm(angle_between(fast_atan2(pvars->target.x - moby->position.x, pvars->target.y - moby->position.y), pvars->aim_yaw))) {
                     if (moby->cur_seq != 6) {
                         moby_anim_blend(moby, 6, 0, 8);
                     }
@@ -702,7 +702,7 @@ void holostar_boss_update(struct Moby *moby) {
                     moby_anim_blend(moby, 5, 0, 8);
                 }
             }
-            holostar_boss_move(moby, &pvars->target, pvars->unk_308, 3);
+            holostar_boss_move(moby, &pvars->target, pvars->aim_yaw, 3);
         } else if (moby->prev_seq == moby->cur_seq) {
             f32 f = moby_anim_frame_number(moby);
             if (f <= 5.0f) {
@@ -738,30 +738,30 @@ void holostar_boss_update(struct Moby *moby) {
     }
     case 5:
         pvars->target = *(vu0_v4 *)&hero.pos;
-        pvars->unk_308 = fast_atan2(hero.pos.x - moby->position.x, hero.pos.y - moby->position.y);
-        if (pvars->unk_300 == 3) {
-            if (1.5707964f < fabs_asm(angle_between(fast_atan2(pvars->target.x - moby->position.x, pvars->target.y - moby->position.y), pvars->unk_308))) {
+        pvars->aim_yaw = fast_atan2(hero.pos.x - moby->position.x, hero.pos.y - moby->position.y);
+        if (pvars->mode == 3) {
+            if (1.5707964f < fabs_asm(angle_between(fast_atan2(pvars->target.x - moby->position.x, pvars->target.y - moby->position.y), pvars->aim_yaw))) {
                 if (moby->cur_seq != 6) {
                     moby_anim_blend(moby, 6, 0, 8);
                 }
             } else if (moby->cur_seq != 5) {
                 moby_anim_blend(moby, 5, 0, 8);
             }
-        } else if (pvars->unk_184 == 0 && moby->state_time >= 0x33) {
+        } else if (pvars->target_info.valid == 0 && moby->state_time >= 0x33) {
             moby_set_state(moby, 3, -1);
         } else {
-            pvars->unk_300 = 2;
+            pvars->mode = 2;
             if (moby->cur_seq != 20) {
                 moby_anim_blend(moby, 20, 0, 8);
             }
         }
-        holostar_boss_move(moby, &pvars->target, pvars->unk_308, pvars->unk_300);
+        holostar_boss_move(moby, &pvars->target, pvars->aim_yaw, pvars->mode);
         if (dist2_xy(&moby->position, &hero.pos) <= pvars->unk_32C * pvars->unk_32C) {
             moby_set_state(moby, 7, -1);
         }
         break;
     case 6:
-        if (pvars->unk_300 != 3) {
+        if (pvars->mode != 3) {
             moby_set_state(moby, 3, -1);
             break;
         }
@@ -774,17 +774,17 @@ void holostar_boss_update(struct Moby *moby) {
             pvars->target.y = fast_sin(angle_add(rand_range_signed(0.0f, 1.0471976f), fast_atan2(moby->position.x - hero.pos.x, moby->position.y - hero.pos.y))) * pvars->unk_32C;
             pvars->target.z = 0.0f;
             vec_add_ab(&pvars->target, &pvars->target, &hero.pos);
-            pvars->unk_308 = fast_atan2(hero.pos.x - moby->position.x, hero.pos.y - moby->position.y);
+            pvars->aim_yaw = fast_atan2(hero.pos.x - moby->position.x, hero.pos.y - moby->position.y);
         }
-        holostar_boss_move(moby, &pvars->target, pvars->unk_308, 3);
-        if (dist2_xy(&moby->position, &pvars->target) <= pvars->unk_A4 * pvars->unk_A4 || moby->state_time >= 0xFB) {
+        holostar_boss_move(moby, &pvars->target, pvars->aim_yaw, 3);
+        if (dist2_xy(&moby->position, &pvars->target) <= pvars->walker.stop_distance * pvars->walker.stop_distance || moby->state_time >= 0xFB) {
             moby_set_state(moby, 7, -1);
         }
         break;
     case 7: {
         f32 d;
-        if (pvars->unk_304 == 0 && moby_state_entered(moby) != 0) {
-            if (pvars->unk_300 == 3) {
+        if (pvars->shots_left == 0 && moby_state_entered(moby) != 0) {
+            if (pvars->mode == 3) {
                 if (pvars->unk_334 != 0) {
                     if (moby->cur_seq != 8) moby_anim_blend(moby, 8, 0, 5);
                 } else {
@@ -796,25 +796,25 @@ void holostar_boss_update(struct Moby *moby) {
                 if (moby->cur_seq != 0) moby_anim_blend(moby, 0, 0, 5);
             }
         }
-        holostar_boss_move(moby, &moby->position, fast_atan2(pvars->unk_170.x - moby->position.x, pvars->unk_170.y - moby->position.y), pvars->unk_300 == 3 ? 3 : 0);
+        holostar_boss_move(moby, &moby->position, fast_atan2(pvars->target_info.position.x - moby->position.x, pvars->target_info.position.y - moby->position.y), pvars->mode == 3 ? 3 : 0);
         d = dist2_xy(&moby->position, &hero.pos);
         if (pvars->unk_30C == 3 && d < 196.0f) {
-            pvars->unk_304 = 0;
+            pvars->shots_left = 0;
         }
         if (100.0f < d) {
             pvars->counter = 0;
         }
         if (pvars->unk_30C == 1 && pvars->counter >= 3) {
-            pvars->unk_304 = 0;
+            pvars->shots_left = 0;
             pvars->unk_32C = 30.0f;
             moby_set_state(moby, 6, -1);
             break;
         }
-        if (pvars->unk_304 <= 0) {
+        if (pvars->shots_left <= 0) {
             if (holostar_boss_forced_attack < 0) {
-                if (pvars->unk_300 == 3) {
+                if (pvars->mode == 3) {
                     if (pvars->unk_30C == 0) {
-                        pvars->unk_304 = pvars->unk_398 ? holostar_boss_shot_count_mode3_late : holostar_boss_shot_count_mode3;
+                        pvars->shots_left = pvars->late_phase ? holostar_boss_shot_count_mode3_late : holostar_boss_shot_count_mode3;
                         pvars->unk_30C = 3;
                     } else {
                         moby_set_state(moby, 4, -1);
@@ -822,19 +822,19 @@ void holostar_boss_update(struct Moby *moby) {
                     }
                     break;
                 } else if (d < 100.0f && pvars->unk_30C != 1) {
-                    pvars->unk_304 = pvars->unk_398 ? rand_int(2, 4) : 2;
+                    pvars->shots_left = pvars->late_phase ? rand_int(2, 4) : 2;
                     pvars->unk_30C = 1;
                 } else if (196.0f <= d && pvars->unk_30C != 3) {
-                    pvars->unk_304 = pvars->unk_398 ? holostar_boss_shot_count_late : holostar_boss_shot_count;
+                    pvars->shots_left = pvars->late_phase ? holostar_boss_shot_count_late : holostar_boss_shot_count;
                     pvars->unk_30C = 3;
-                } else if (pvars->unk_330 > 0) {
-                    pvars->unk_304 = 2;
+                } else if (pvars->beam_frames > 0) {
+                    pvars->shots_left = 2;
                     pvars->unk_30C = 1;
-                } else if (pvars->unk_398 != 0) {
-                    pvars->unk_304 = 1;
+                } else if (pvars->late_phase != 0) {
+                    pvars->shots_left = 1;
                     pvars->unk_30C = 2;
                 } else {
-                    pvars->unk_304 = 2;
+                    pvars->shots_left = 2;
                     pvars->unk_30C = 1;
             }
             } else {
@@ -870,7 +870,7 @@ void holostar_boss_update(struct Moby *moby) {
             } else if (324.0f < d) {
                 pvars->unk_32C = 16.0f;
                 moby_set_state(moby, 5, -1);
-            } else if (pvars->unk_300 == 3) {
+            } else if (pvars->mode == 3) {
                 moby_set_state(moby, 4, -1);
             } else {
                 moby_set_state(moby, 12, -1);
@@ -881,7 +881,7 @@ void holostar_boss_update(struct Moby *moby) {
             } else if (100.0f < d) {
                 pvars->unk_32C = 9.0f;
                 moby_set_state(moby, 5, -1);
-            } else if (pvars->unk_300 == 3) {
+            } else if (pvars->mode == 3) {
                 moby_set_state(moby, 4, -1);
             } else {
                 moby_set_state(moby, 11, -1);
@@ -891,14 +891,14 @@ void holostar_boss_update(struct Moby *moby) {
     }
     case 8:
         if (moby_state_entered(moby) != 0) {
-            if (pvars->unk_300 == 3) {
+            if (pvars->mode == 3) {
                 if (moby->cur_seq != 7) moby_anim_blend(moby, 7, 0, 5);
             } else {
                 if (moby->cur_seq != 14) moby_anim_blend(moby, 14, 0, 5);
             }
         }
         if (moby->prev_seq == moby->cur_seq && (moby->anim_flags & 2)) {
-            if (pvars->unk_300 == 3) {
+            if (pvars->mode == 3) {
                 if (moby->cur_seq != 8) moby_anim_blend(moby, 8, 0, 5);
             } else {
                 if (moby->cur_seq != 15) moby_anim_blend(moby, 15, 0, 5);
@@ -906,18 +906,18 @@ void holostar_boss_update(struct Moby *moby) {
             pvars->unk_334 = 1;
             moby_set_state(moby, 7, -1);
         }
-        holostar_boss_move(moby, &moby->position, fast_atan2(pvars->unk_170.x - moby->position.x, pvars->unk_170.y - moby->position.y), pvars->unk_300 == 3 ? 3 : 0);
+        holostar_boss_move(moby, &moby->position, fast_atan2(pvars->target_info.position.x - moby->position.x, pvars->target_info.position.y - moby->position.y), pvars->mode == 3 ? 3 : 0);
         break;
     case 9:
         if (moby_state_entered(moby) != 0) {
-            if (pvars->unk_300 == 3) {
+            if (pvars->mode == 3) {
                 if (moby->cur_seq != 11) moby_anim_blend(moby, 11, 0, 5);
             } else {
                 if (moby->cur_seq != 18) moby_anim_blend(moby, 18, 0, 5);
             }
         }
         if (moby->prev_seq == moby->cur_seq && (moby->anim_flags & 2)) {
-            if (pvars->unk_300 == 3) {
+            if (pvars->mode == 3) {
                 if (moby->cur_seq != 4) moby_anim_blend(moby, 4, 0, 5);
             } else {
                 if (moby->cur_seq != 0) moby_anim_blend(moby, 0, 0, 5);
@@ -925,37 +925,37 @@ void holostar_boss_update(struct Moby *moby) {
             pvars->unk_334 = 0;
             moby_set_state(moby, 7, -1);
         }
-        holostar_boss_move(moby, &moby->position, fast_atan2(pvars->unk_170.x - moby->position.x, pvars->unk_170.y - moby->position.y), pvars->unk_300 == 3 ? 3 : 0);
+        holostar_boss_move(moby, &moby->position, fast_atan2(pvars->target_info.position.x - moby->position.x, pvars->target_info.position.y - moby->position.y), pvars->mode == 3 ? 3 : 0);
         break;
     case 10:
         if (moby_state_entered(moby) != 0) {
-            if (pvars->unk_300 == 3) {
-                if (pvars->unk_304 & 1) {
+            if (pvars->mode == 3) {
+                if (pvars->shots_left & 1) {
                     if (moby->cur_seq != 10) moby_anim_blend(moby, 10, 0, 5);
                 } else {
                     if (moby->cur_seq != 9) moby_anim_blend(moby, 9, 0, 5);
                 }
-            } else if (pvars->unk_304 & 1) {
+            } else if (pvars->shots_left & 1) {
                 if (moby->cur_seq != 17) moby_anim_blend(moby, 17, 0, 5);
             } else {
                 if (moby->cur_seq != 16) moby_anim_blend(moby, 16, 0, 5);
             }
-            moby->anim_speed = pvars->unk_398 ? 2.0f : 1.5f;
+            moby->anim_speed = pvars->late_phase ? 2.0f : 1.5f;
         }
         {
             f32 f = moby_anim_frame_number(moby);
             if (f < 47.0f || 52.0f < f) {
-                holostar_boss_move(moby, &moby->position, fast_atan2(pvars->unk_170.x - moby->position.x, pvars->unk_170.y - moby->position.y), pvars->unk_300 == 3 ? 3 : 0);
+                holostar_boss_move(moby, &moby->position, fast_atan2(pvars->target_info.position.x - moby->position.x, pvars->target_info.position.y - moby->position.y), pvars->mode == 3 ? 3 : 0);
             } else {
-                holostar_boss_move(moby, &moby->position, moby->rotation.z, pvars->unk_300 == 3 ? 3 : 0);
+                holostar_boss_move(moby, &moby->position, moby->rotation.z, pvars->mode == 3 ? 3 : 0);
             }
         }
         if (anim_frame_reached(moby, 47.0f) != 0) {
-            moby_joint_matrix(moby, (pvars->unk_304 & 1) ^ 1, &work[2]);
+            moby_joint_matrix(moby, (pvars->shots_left & 1) ^ 1, &work[2]);
             work[0] = work[5];
-            if (pvars->unk_300 == 3) {
+            if (pvars->mode == 3) {
                 f32 l;
-                vec_sub_ba(&work[1], &pvars->unk_170, &work[0]);
+                vec_sub_ba(&work[1], &pvars->target_info.position, &work[0]);
                 l = vec_length_xy(&work[1]);
                 work[1].x = fast_cos(moby->rotation.z) * l;
                 work[1].y = fast_sin(moby->rotation.z) * l;
@@ -966,10 +966,10 @@ void holostar_boss_update(struct Moby *moby) {
                 work[1].z = 0.0f;
             }
             glow_l23_shot_spawn((s32)moby, (vu0_q *)&work[0], (vu0_q *)&work[1], holostar_boss_shot_scale, holostar_boss_shot_hit_flags, holostar_boss_shot_damage);
-            pvars->unk_34C = 0.0f;
+            pvars->damage_taken = 0.0f;
         }
         if (anim_frame_reached(moby, 64.0f) != 0) {
-            pvars->unk_304 = pvars->unk_304 - 1;
+            pvars->shots_left = pvars->shots_left - 1;
             moby_set_state(moby, 7, -1);
         }
         break;
@@ -977,16 +977,16 @@ void holostar_boss_update(struct Moby *moby) {
         f32 f;
         struct Hero *ratchet;
         if (moby_state_entered(moby) != 0) {
-            if (pvars->unk_304 & 1) {
+            if (pvars->shots_left & 1) {
                 if (moby->cur_seq != 21) moby_anim_blend(moby, 21, 0, 5);
             } else {
                 if (moby->cur_seq != 22) moby_anim_blend(moby, 22, 0, 5);
             }
-            moby->anim_speed = pvars->unk_398 ? 2.0f : 1.5f;
+            moby->anim_speed = pvars->late_phase ? 2.0f : 1.5f;
         }
         f = moby_anim_frame_number(moby);
         if (23.0f <= f && f <= 26.0f) {
-            if (pvars->unk_304 & 1) {
+            if (pvars->shots_left & 1) {
                 ball_damage_pushed_at_joint(moby, 4, holostar_boss_melee_radius, holostar_boss_melee_hit_flags, holostar_boss_melee_damage, 1.0f, 0, 1, 0);
             } else {
                 ball_damage_pushed_at_joint(moby, 3, holostar_boss_melee_radius, holostar_boss_melee_hit_flags, holostar_boss_melee_damage, 1.0f, 0, 1, 0);
@@ -997,22 +997,22 @@ void holostar_boss_update(struct Moby *moby) {
             pvars->counter++;
             ratchet->attacker = 0;
             if (pvars->counter >= 3) {
-                pvars->unk_304 = 1;
+                pvars->shots_left = 1;
             }
         }
         if (23.0f <= f && f <= 25.0f) {
-            pvars->unk_110 = fast_cos(moby->rotation.z) * (holostar_boss_melee_lunge_speed * (f - 23.0f) * 0.5f);
-            pvars->unk_114 = fast_sin(moby->rotation.z) * (holostar_boss_melee_lunge_speed * (f - 23.0f) * 0.5f);
-            pvars->unk_118 = 0.0f;
+            pvars->walker.velocity.x = fast_cos(moby->rotation.z) * (holostar_boss_melee_lunge_speed * (f - 23.0f) * 0.5f);
+            pvars->walker.velocity.y = fast_sin(moby->rotation.z) * (holostar_boss_melee_lunge_speed * (f - 23.0f) * 0.5f);
+            pvars->walker.velocity.z = 0.0f;
         }
         if (anim_frame_reached(moby, 43.0f) != 0) {
             moby->anim_speed = 1.0f;
-            pvars->unk_304 = pvars->unk_304 - 1;
+            pvars->shots_left = pvars->shots_left - 1;
             moby_set_state(moby, 7, -1);
-            pvars->unk_34C = 0.0f;
+            pvars->damage_taken = 0.0f;
         }
-        if (pvars->unk_398 != 0) {
-            holostar_boss_move(moby, &moby->position, fast_atan2(pvars->unk_170.x - moby->position.x, pvars->unk_170.y - moby->position.y), 0);
+        if (pvars->late_phase != 0) {
+            holostar_boss_move(moby, &moby->position, fast_atan2(pvars->target_info.position.x - moby->position.x, pvars->target_info.position.y - moby->position.y), 0);
         } else {
             holostar_boss_move(moby, &moby->position, moby->rotation.z, 0);
         }
@@ -1028,7 +1028,7 @@ void holostar_boss_update(struct Moby *moby) {
             pvars->unk_348 = 0;
         }
         if (moby->prev_seq == moby->cur_seq && (moby->anim_flags & 2) && moby->class_byte == 1) {
-            pvars->unk_330 = holostar_boss_beam_frames;
+            pvars->beam_frames = holostar_boss_beam_frames;
             moby->class_byte = 2;
             if (moby->cur_seq != 24) moby_anim_blend(moby, 24, 0, 0);
         }
@@ -1037,7 +1037,7 @@ void holostar_boss_update(struct Moby *moby) {
             moby_joint_matrix(moby, 2, &work[0]);
             ratchet = &hero;
             for (i = 0; i < 4; i++) {
-                f32 t = (f32)(holostar_boss_beam_frames - pvars->unk_330) / 50.0f;
+                f32 t = (f32)(holostar_boss_beam_frames - pvars->beam_frames) / 50.0f;
                 f32 r = (f32)((frame_counter + i * 4) % 16);
                 f32 s, g;
                 s = (1.0f < t ? r : t * r) / k;
@@ -1051,13 +1051,13 @@ void holostar_boss_update(struct Moby *moby) {
                     ball_damage_pushed((u8 *)moby, (u8 *)&work[4], holostar_boss_beam_hit_flags, 5, 1, 0, g, holostar_boss_beam_damage, 0.0f) != 0 &&
                     ratchet->attacker == moby) {
                     pvars->unk_348 = 1;
-                    pvars->unk_330 -= 50;
+                    pvars->beam_frames -= 50;
                 }
             }
             for (j = 0; j < holostar_boss_beam_particle_count; j++) {
                 f32 t, a, rad;
                 work[4] = work[3];
-                t = (f32)(holostar_boss_beam_frames - pvars->unk_330) / 17.0f;
+                t = (f32)(holostar_boss_beam_frames - pvars->beam_frames) / 17.0f;
                 a = rand_range(0.0f, 1.0f < t ? 1.0f : t);
                 rad = holostar_boss_beam_particle_spread;
                 rand_direction(&work[5], 0.0f, rad);
@@ -1066,17 +1066,17 @@ void holostar_boss_update(struct Moby *moby) {
                 vec_set_length(&work[5], &work[5], holostar_boss_beam_particle_speed);
                 particle_spawn_phased_spin_holostar(&work[4], &work[5], (a * 0.5f + 0.5f) * 4.0f, (s32)(a * 42.0f), rand_int(17, 25), rand_int(17, 25));
             }
-            if (pvars->unk_330 <= 0) {
+            if (pvars->beam_frames <= 0) {
                 moby->class_byte = 3;
                 if (moby->cur_seq != 25) moby_anim_blend(moby, 25, 0, 5);
             }
         }
         if (moby->prev_seq == moby->cur_seq && (moby->anim_flags & 2) && moby->class_byte == 3) {
             if (moby->cur_seq != 0) moby_anim_blend(moby, 0, 0, 5);
-            pvars->unk_304 = pvars->unk_304 - 1;
-            pvars->unk_330 = holostar_boss_beam_cooldown;
+            pvars->shots_left = pvars->shots_left - 1;
+            pvars->beam_frames = holostar_boss_beam_cooldown;
             moby_set_state(moby, 7, -1);
-            pvars->unk_34C = 0.0f;
+            pvars->damage_taken = 0.0f;
         }
         holostar_boss_move(moby, &moby->position, moby->rotation.z, 0);
         break;
@@ -1084,18 +1084,18 @@ void holostar_boss_update(struct Moby *moby) {
     case 13: {
         f32 f, c;
         if (moby_state_entered(moby) != 0) {
-            if (pvars->unk_300 == 3) {
+            if (pvars->mode == 3) {
                 if (moby->cur_seq != 12) moby_anim_blend(moby, 12, 0, 3);
             } else {
                 if (moby->cur_seq != 19) moby_anim_blend(moby, 19, 0, 3);
                 moby->anim_speed = 2.0f;
             }
-            pvars->unk_34C += pvars->unk_338 - pvars->unk_30;
-            pvars->unk_338 = pvars->unk_30;
+            pvars->damage_taken += pvars->last_health - pvars->damage.health;
+            pvars->last_health = pvars->damage.health;
             pvars->unk_30C = -1;
-            pvars->unk_304 = 0;
+            pvars->shots_left = 0;
             if (moby->prev_state == 12) {
-                pvars->unk_330 = holostar_boss_beam_cooldown;
+                pvars->beam_frames = holostar_boss_beam_cooldown;
             }
         }
         c = pvars->unk_380 < holostar_boss_knockback_step ? pvars->unk_380 : holostar_boss_knockback_step;
@@ -1117,9 +1117,9 @@ void holostar_boss_update(struct Moby *moby) {
             case 1: moby_set_state(moby, 1, -1); break;
             case 2: moby_set_state(moby, 2, -1); break;
             case 3:
-                if (pvars->unk_300 == 3) {
+                if (pvars->mode == 3) {
                     moby_set_state(moby, 7, -1);
-                } else if (pvars->unk_34C >= holostar_boss_retreat_damage) {
+                } else if (pvars->damage_taken >= holostar_boss_retreat_damage) {
                     pvars->unk_32C = 30.0f;
                     moby_set_state(moby, 6, -1);
                 } else {
@@ -1128,7 +1128,7 @@ void holostar_boss_update(struct Moby *moby) {
                 break;
             }
         }
-        holostar_boss_move(moby, &moby->position, moby->rotation.z, pvars->unk_300 == 3 ? 3 : 0);
+        holostar_boss_move(moby, &moby->position, moby->rotation.z, pvars->mode == 3 ? 3 : 0);
         break;
     }
     case 14:
@@ -1192,10 +1192,10 @@ void holostar_boss_upkeep(struct Moby *moby)
             if (immune_frames > 20)
                 immune_frames = 20;
             pvars->unk_33C = frame_counter + immune_frames;
-            pvars->unk_30 -= hit->damage;
+            pvars->damage.health -= hit->damage;
             pvars->pulse.to[0] = 0xFF;
             moby_hit_flash_start_front(moby, &pvars->pulse);
-            damage_since_mark = pvars->unk_338 - pvars->unk_30;
+            damage_since_mark = pvars->unk_338 - pvars->damage.health;
             if (pvars->unk_398 != 0 ? damage_since_mark >= 50.0f : damage_since_mark >= 35.0f) {
                 if (moby->state != 3) {
                     if (moby->state != 4) {
@@ -1229,22 +1229,22 @@ void holostar_boss_upkeep(struct Moby *moby)
     }
     moby_colour_pulse_update(moby, &pvars->pulse);
     enemy_roster_add(moby, 3);
-    if (moby->state != 0xE && pvars->unk_30 < 0.0f) {
+    if (moby->state != 0xE && pvars->damage.health < 0.0f) {
         if (pvars->unk_300 == 3) {
-            pvars->unk_30 = 1.0f;
+            pvars->damage.health = 1.0f;
             moby_set_state(moby, 4, 3);
         } else {
             moby_set_state(moby, 0xE, 4);
         }
     }
-    pvars->target = hero.body_moby;
+    pvars->target_info.target = hero.body_moby;
     dir = *(vu0_v4 *)&moby->position;
     a = *(vu0_v4 *)&hero.pickup_point;
     dir.z += holostar_boss_sight_height;
     if (coll_line(&dir, &a, 0, moby, 0) == 0 || coll_hit_moby[0] == hero.body_moby)
-        pvars->unk_184 = 1;
+        pvars->target_info.valid = 1;
     else
-        pvars->unk_184 = 0;
+        pvars->target_info.valid = 0;
     holostar_boss_advance_stage(moby);
     if (moby->behavior == 3) {
         *(vu0_v4 *)&pvars->look = *(vu0_v4 *)&hero.pos;
@@ -1295,8 +1295,8 @@ void holostar_boss_init(struct Moby *moby)
     f32 health_factor;
     f32 clamped_factor;
 
-    pvars->damage.unk_28 = 0x14;
-    pvars->damage.unk_2A = 0xE;
+    pvars->damage.look_distance = 0x14;
+    pvars->damage.look_height = 0xE;
     if (pvars->damage.max_health == 0)
         pvars->damage.max_health = holostar_boss_health;
     if (holostar_fight_phase2_entries > 0) {
@@ -1308,21 +1308,21 @@ void holostar_boss_init(struct Moby *moby)
         pvars->damage.max_health = pvars->damage.max_health * clamped_factor;
     }
     pvars->damage.health = pvars->damage.max_health;
-    pvars->damage.unk_09 = 1;
+    pvars->damage.hit_sound = 1;
     pvars->unk_2DC = 0;
-    pvars->unk_70 = holostar_boss_radius;
+    pvars->walker.radius = holostar_boss_radius;
     pvars->damage.aim_height = 3.5f;
     pvars->unk_2E0 = 0x21;
     pvars->unk_2E4 = 0x43;
     pvars->unk_2B8 = 1.0f;
     pvars->unk_300 = 0;
     pvars->unk_2A4 = 0.87266463f;
-    pvars->unk_74 = holostar_boss_radius;
+    pvars->walker.clearance = holostar_boss_radius;
     pvars->unk_304 = 0;
-    pvars->unk_80 = 1.3962634f;
-    pvars->unk_A8 = 1;
-    pvars->unk_78 = 1.0f;
-    pvars->unk_7C = 1.0f;
+    pvars->walker.max_slope = 1.3962634f;
+    pvars->walker.flags = 1;
+    pvars->walker.step_up = 1.0f;
+    pvars->walker.step_down = 1.0f;
     pvars->rotation_z = moby->rotation.z;
     pvars->unk_30C = 0;
     pvars->unk_318 = 0;
@@ -1339,7 +1339,7 @@ void holostar_boss_init(struct Moby *moby)
     pvars->unk_344 = 0;
     pvars->unk_348 = 0;
     pvars->unk_34C = 0;
-    *(vu0_v4 *)&pvars->unk_350 = *(vu0_v4 *)&moby->position;
+    *(vu0_v4 *)&pvars->start_position = *(vu0_v4 *)&moby->position;
     *(vu0_v4 *)&pvars->unk_360 = *(vu0_v4 *)&moby->position;
     *(vu0_v4 *)&pvars->pos = *(vu0_v4 *)&moby->position;
     pvars->pos.z = raycast_down_height_front(&pvars->pos, 0, 0, 0.5f);

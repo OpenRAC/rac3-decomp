@@ -37,7 +37,7 @@ void obani_timed_blast_hazard_update(struct Moby *moby) {
     case 0:
         if (pvars->timer2 == -1) {
             moby_set_state(moby, 2, -1);
-        } else if (pvars->unk_0C == -1) {
+        } else if (pvars->moby_index == -1) {
             pvars->timer = (pvars->timer2 * 5 + 2) / 6;
             moby_set_state(moby, 3, -1);
         } else {
@@ -54,7 +54,7 @@ void obani_timed_blast_hazard_update(struct Moby *moby) {
                 particle_spawn_sparkle(&moby->position, 0x21, 8.0f, 12.0f, 0x7F7F7F7F, 0, 2, &obani_zero_vector, 0.0f, 0);
             }
             {
-                struct Moby *partner = (struct Moby *)(level_moby_array_base + (pvars->unk_0C << 8));
+                struct Moby *partner = (struct Moby *)(level_moby_array_base + (pvars->moby_index << 8));
                 (*(ObaniBlastHazardVars **)&partner->pvar)->unk_00 = (pvars->unk_08 * 5 + 2) / 6;
                 partner->state = state;
             }
@@ -68,7 +68,7 @@ void obani_timed_blast_hazard_update(struct Moby *moby) {
                        ((s16)member_ref[-1] >= 0 || member_ref == level_moby_groups[moby->group])) {
                     member = level_moby_array_base + ((*member_ref & 0x7FFF) << 8);
                     if (member == 0) break;
-                    if (member->unk_AA == moby->oclass) {
+                    if (member->oclass == moby->oclass) {
                         obani_timed_blast_shot_spawn(member, pvars->unk_14);
                         particle_spawn_sparkle(&member->pos, 0x21, 2.0f, 7.0f, 0xAF076007, 0, 2, &obani_zero_vector, 0.0f, 0);
                         particle_spawn_sparkle(&member->pos, 0x21, 0.5f, 3.0f, 0x7F7F7F7F, 0, 2, &obani_zero_vector, 0.0f, 0);

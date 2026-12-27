@@ -8,12 +8,12 @@
 /* localdecomp:start func_L05_0032A4B0 */
 typedef struct {
     s32 ids[5];
-    s32 unk_14;
-    u8 unk_18;
-    u8 unk_19;
+    s32 cuboid_id;
+    u8 standing_mask;
+    u8 finished_mask;
     u8 pad1A[6];
-    vu0_v4 unk_20;
-    vu0_v4 unk_30;
+    vu0_v4 velocity;
+    vu0_v4 spin_axis;
 } TopplingStructureVars;
 
 extern struct Moby *D_001DFC1C_sda;
@@ -70,16 +70,16 @@ void toppling_structure_update_us(struct Moby *a) {
         }
         break;
     case 2:
-        if (moby_state_entered(a) != 0 && s->unk_14 != -1) {
-            ent = (u8 *)((s->unk_14 << 7) + (s32)D_001DFD00_sda);
-            vec_sub_ba(&s->unk_20, ent + 0x30, &a->position);
-            s->unk_20.z = 0.0f;
-            vec_set_length_us(&s->unk_20, &s->unk_20, 1.0f);
+        if (moby_state_entered(a) != 0 && s->cuboid_id != -1) {
+            ent = (u8 *)((s->cuboid_id << 7) + (s32)D_001DFD00_sda);
+            vec_sub_ba(&s->velocity, ent + 0x30, &a->position);
+            s->velocity.z = 0.0f;
+            vec_set_length_us(&s->velocity, &s->velocity, 1.0f);
             vec_sub_ba(&w0, &camera_position_l05_us, &a->position);
             w0.z = 0.0f;
             vec_set_length_us(&w0, &w0, 1.0f);
-            if (0.707f < vec3_dot_us(&s->unk_20, &w0)) {
-                vec3_cross_us(&w10, &w0, &s->unk_20);
+            if (0.707f < vec3_dot_us(&s->velocity, &w0)) {
+                vec3_cross_us(&w10, &w0, &s->velocity);
                 w20 = (vu0_v4){0.0f, 0.0f, 0.0f, 0.0f};
                 w20.z = 1.0f;
                 if (0.0f < w10.z) {
@@ -87,21 +87,21 @@ void toppling_structure_update_us(struct Moby *a) {
                 } else {
                     vec3_cross_us(&w30, &w0, &w20);
                 }
-                vec_add_ab(&s->unk_20, &w30, &w0);
+                vec_add_ab(&s->velocity, &w30, &w0);
             }
-            vec_set_length_us(&s->unk_20, &s->unk_20, 0.10833334f);
-            vec3_cross_us(&s->unk_30, &s->unk_20, &a->matrix[2]);
+            vec_set_length_us(&s->velocity, &s->velocity, 0.10833334f);
+            vec3_cross_us(&s->spin_axis, &s->velocity, &a->matrix[2]);
         }
-        if (s->unk_18 != 0) {
+        if (s->standing_mask != 0) {
         w10 = (vu0_v4){0.0f, 0.0f, 0.0f, 0.0f};
         k = 0.027634382f;
-        w10.x = s->unk_20.x;
-        w10.y = s->unk_20.y;
+        w10.x = s->velocity.x;
+        w10.y = s->velocity.y;
         w0 = w10;
-        w10 = s->unk_20;
+        w10 = s->velocity;
         if (15.5f < a->position.z) {
             toppling_piece_move(a, a, &w10, k);
-            if (a->position.z <= 19.5f && !(s->unk_19 & 0x20)) {
+            if (a->position.z <= 19.5f && !(s->finished_mask & 0x20)) {
                 toppling_piece_burst(a, a, 5);
             }
         }
@@ -110,12 +110,12 @@ void toppling_structure_update_us(struct Moby *a) {
             k = k * 0.85f;
             if (s->ids[j] != -1) {
                 child = (struct Moby *)((u8 *)D_001DFC1C_sda + (s->ids[j] << 8));
-                if (child->position.z <= 19.5f && (((s->unk_19 >> j) ^ 1) & 1)) {
+                if (child->position.z <= 19.5f && (((s->finished_mask >> j) ^ 1) & 1)) {
                     toppling_piece_burst(a, child, j);
                 }
                 if (child->position.z <= 15.5f) {
-                    if ((s->unk_19 >> j) & 1) {
-                        s->unk_18 = s->unk_18 & ~(1 << j);
+                    if ((s->finished_mask >> j) & 1) {
+                        s->standing_mask = s->standing_mask & ~(1 << j);
                         moby_remove_us(child);
                     }
                 } else {
@@ -123,11 +123,11 @@ void toppling_structure_update_us(struct Moby *a) {
                 }
             }
         }
-        s->unk_20.z = s->unk_20.z - 0.0027222224f;
-        s->unk_20.x = s->unk_20.x * 0.98f;
-        s->unk_20.y = s->unk_20.y * 0.98f;
-        if (s->unk_20.z < -0.19f) {
-            s->unk_20.z = -0.19f;
+        s->velocity.z = s->velocity.z - 0.0027222224f;
+        s->velocity.x = s->velocity.x * 0.98f;
+        s->velocity.y = s->velocity.y * 0.98f;
+        if (s->velocity.z < -0.19f) {
+            s->velocity.z = -0.19f;
         }
         } else {
             moby_set_state(a, 3, -1);

@@ -70,8 +70,8 @@ void droid_spawner_net_think_us(struct Moby *a0) {
     case 1:
         target = -1;
         v->unk_45C = droid_spawner_find_free_slot(a0);
-        if (v->unk_454 != -1) {
-            tbl = D_L40_0028FF00[v->unk_454];
+        if (v->path_index != -1) {
+            tbl = D_L40_0028FF00[v->path_index];
             if ((frame_counter_l40_us & 0x3F) == (((s32)a0 >> 8) & 0x3F)) {
                 if (vec_distance_xy_us(&a0->position, (u8 *)tbl + ((v->unk_2C4 << 4) + 0x10)) < 1.0f) {
                     /* BUG: a random number below 1 is always 0. */

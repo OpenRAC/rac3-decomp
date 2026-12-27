@@ -330,7 +330,7 @@ void wave_enemy_update_us(struct Moby *m)
             }
             if (ok != 0) {
                 *(vu0_q *)&v->target = *(vu0_q *)&m->position = *(vu0_q *)&v->unk_2B0 = *(vu0_q *)&node->pos;
-                ((EnemyWaveSetView *)&m->position)->v[2] = raycast_down_height_us(&m->position, 0, 0, 0.5f) + v->unk_70;
+                ((EnemyWaveSetView *)&m->position)->v[2] = raycast_down_height_us(&m->position, 0, 0, 0.5f) + v->walker_radius;
                 wave_enemy_alive_count_us += 1;
                 if (D_L23_001DE0D8_003A2CA8 > 0) {
                     D_L23_001DE0D8_003A2CA8 -= 1;

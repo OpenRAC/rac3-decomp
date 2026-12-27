@@ -36,7 +36,7 @@ s32 splitter_small_upkeep(struct Moby *moby) {
     }
     moby->hit = 0xFF;
     if (moby->behavior != 5) enemy_infection_update(moby, &pvars->damage, 0);
-    if (pvars->damage.unk_2E != 0) {
+    if (pvars->damage.swallowed != 0) {
 done:
         splitter_small_die(moby);
         return 1;

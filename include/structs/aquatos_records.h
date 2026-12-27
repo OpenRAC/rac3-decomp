@@ -4,6 +4,7 @@
 /* Records that the aquatos code reads and writes and that no other header has.
    Fields named unk_XX are read or written, but their meaning is not known. */
 
+#include "structs/enemy.h"
 #include "common.h"
 #include "vu0.h"
 
@@ -59,7 +60,7 @@ struct HeroGroundMaterialRecord {
     /* 0x036E */ u8 unk_36E[0x1108];
     /* 0x1476 */ u8 in_puddle;
     /* 0x1477 */ u8 unk_1477[5];
-    /* 0x147C */ u8 unk_147C;
+    /* 0x147C */ u8 on_no_jump_ground;
     /* 0x147D */ u8 unk_147D[0x114f];
     /* 0x25CC */ s32 state_type;
     /* 0x25D0 */ u8 unk_25D0[0x1a];
@@ -73,7 +74,7 @@ struct HeroGroundMaterialRecord2 {
     /* 0x0000 */ u8 unk_00[0x360];
     /* 0x0360 */ s32 ground_frames;
     /* 0x0364 */ u8 unk_364[4];
-    /* 0x0368 */ s16 unk_368;
+    /* 0x0368 */ s16 gravity_boots_on;
     /* 0x036A */ u8 unk_36A[0x1106];
     /* 0x1470 */ s16 ground_type;
     /* 0x1472 */ u8 unk_1472[0xd];
@@ -91,7 +92,7 @@ struct HeroGroundMaterialRecord3 {
     /* 0x01E0 */ u8 unk_1E0[0x15c];
     /* 0x033C */ f32 ground_clearance;
     /* 0x0340 */ u8 unk_340[0x28];
-    /* 0x0368 */ s16 unk_368;
+    /* 0x0368 */ s16 gravity_boots_on;
     /* 0x036A */ u8 unk_36A[2];
     /* 0x036C */ s16 frames_off_any;
     /* 0x036E */ u8 unk_36E[0x110b];
@@ -153,26 +154,27 @@ struct RestoreFlagsRecord {
 
 /* Used by aquatos_scripted_actor_update. */
 struct AquatosScriptedActorVars2 {
-    /* 0x000 */ u8 unk_00[0xc4];
-    /* 0x0C4 */ s16 unk_C4;
-    /* 0x0C6 */ u8 unk_C6[0xde];
-    /* 0x1A4 */ f32 unk_1A4;
-    /* 0x1A8 */ f32 unk_1A8;
-    /* 0x1AC */ f32 unk_1AC;
+    /* 0x000 */ u8 unk_00[0xB0];
+    /* 0x0B0 */ struct TargetInfo target_info;
+    /* 0x0D0 */ struct HitReaction reaction;
+    /* 0x190 */ u8 unk_190[0x14];
+    /* 0x1A4 */ f32 turn_accel;
+    /* 0x1A8 */ f32 turn_brake;
+    /* 0x1AC */ f32 max_turn_speed;
     /* 0x1B0 */ u8 unk_1B0[0x8];
-    /* 0x1B8 */ f32 unk_1B8;
+    /* 0x1B8 */ f32 max_speed;
     /* 0x1BC */ u8 unk_1BC[0x5c];
-    /* 0x218 */ s32 unk_218;
-    /* 0x21C */ s32 unk_21C;
+    /* 0x218 */ s32 ground_moby;
+    /* 0x21C */ s32 walker_count;
     /* 0x220 */ s32 unk_220;
     /* 0x224 */ u8 unk_224[0xc];
     /* 0x230 */ f32 unk_230;
     /* 0x234 */ f32 unk_234;
     /* 0x238 */ f32 unk_238;
     /* 0x23C */ u8 unk_23C[0x4];
-    /* 0x240 */ f32 unk_240;
+    /* 0x240 */ f32 walker_speed;
     /* 0x244 */ u8 unk_244[0x24];
-    /* 0x268 */ s32 unk_268;
+    /* 0x268 */ s32 ground_material;
     /* 0x26C */ u8 unk_26C[0x14];
     /* 0x280 */ vu0_v4 unk_280;
     /* 0x290 */ u8 unk_290[0x11c];
@@ -189,8 +191,8 @@ struct AquatosScriptedActorVars2 {
     /* 0x530 */ vu0_v4 unk_530;
     /* 0x540 */ u8 unk_540[0x90];
     /* 0x5D0 */ s32 unk_5D0;
-    /* 0x5D4 */ s16 unk_5D4;
-    /* 0x5D6 */ s16 unk_5D6;
+    /* 0x5D4 */ s16 timer;
+    /* 0x5D6 */ s16 timer2;
     /* 0x5D8 */ f32 unk_5D8;
     /* 0x5DC */ s32 unk_5DC;
     /* 0x5E0 */ s32 unk_5E0;
@@ -233,9 +235,9 @@ struct HeroTransitionsAquatosRec {
     /* 0x024 */ u8 unk_24[0x4];
     /* 0x028 */ s32 unk_28;
     /* 0x02C */ s32 unk_2C;
-    /* 0x030 */ f32 unk_30;
+    /* 0x030 */ f32 health;
     /* 0x034 */ u8 unk_34[0x2];
-    /* 0x036 */ s16 unk_36;
+    /* 0x036 */ s16 hit_delay;
     /* 0x038 */ u8 unk_38[0xc];
     /* 0x044 */ s32 unk_44;
     /* 0x048 */ s32 sequence;
@@ -243,24 +245,24 @@ struct HeroTransitionsAquatosRec {
     /* 0x05C */ f32 unk_5C;
     /* 0x060 */ s32 unk_60;
     /* 0x064 */ u8 unk_64[0x40];
-    /* 0x0A4 */ f32 unk_A4;
-    /* 0x0A8 */ s32 unk_A8;
+    /* 0x0A4 */ f32 stop_distance;
+    /* 0x0A8 */ s32 walker_flags;
     /* 0x0AC */ u8 unk_AC[0x24];
     /* 0x0D0 */ u8 unk_D0;
     /* 0x0D1 */ u8 unk_D1[0xb];
     /* 0x0DC */ s32 unk_DC;
     /* 0x0E0 */ u8 unk_E0[0x4c];
-    /* 0x12C */ s32 unk_12C;
+    /* 0x12C */ s32 last_frame;
     /* 0x130 */ u8 unk_130[0x40];
-    /* 0x170 */ s32 unk_170;
-    /* 0x174 */ s16 unk_174;
+    /* 0x170 */ s32 target_moby;
+    /* 0x174 */ s16 target_valid;
     /* 0x176 */ u8 unk_176[0x2a];
     /* 0x1A0 */ f32 unk_1A0;
     /* 0x1A4 */ f32 unk_1A4;
     /* 0x1A8 */ u8 unk_1A8[0x8];
     /* 0x1B0 */ f32 unk_1B0;
     /* 0x1B4 */ f32 unk_1B4;
-    /* 0x1B8 */ s32 unk_1B8;
+    /* 0x1B8 */ s32 moby_index;
     /* 0x1BC */ s32 unk_1BC;
     /* 0x1C0 */ s32 linked_index;
     /* 0x1C4 */ u8 unk_1C4[0x4];
@@ -279,7 +281,7 @@ struct HeroTransitionsAquatosRec {
     /* 0x2E8 */ u8 unk_2E8[0x8];
     /* 0x2F0 */ s32 linked_index2;
     /* 0x2F4 */ u8 unk_2F4[0x4];
-    /* 0x2F8 */ s32 unk_2F8;
+    /* 0x2F8 */ s32 moby_index2;
     /* 0x2FC */ s32 unk_2FC;
     /* 0x300 */ s32 unk_300;
     /* 0x304 */ u8 unk_304[0x4];

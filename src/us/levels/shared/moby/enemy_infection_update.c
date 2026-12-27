@@ -63,15 +63,15 @@ s32 enemy_infection_update_us(u8 *self, struct DamageRecord *e, u8 *o) {
         e->infection_ended = 1;
         e->infected = 0;
     }
-    if (p->target != 0 && p->target->oclass != 0 && p->unk_16 == 0) {
-        p->unk_16 = 1;
+    if (p->target != 0 && p->target->oclass != 0 && p->hunt_frames == 0) {
+        p->hunt_frames = 1;
     }
-    if (p->unk_16 > 0 || (p->target != 0 && p->target->oclass == 0)) {
-        p->unk_16 = p->unk_16 + 1;
+    if (p->hunt_frames > 0 || (p->target != 0 && p->target->oclass == 0)) {
+        p->hunt_frames = p->hunt_frames + 1;
     }
     if (0.0f < e->health) {
         if (p->target != 0 && p->target->oclass == 0) {
-            f = (f32)p->unk_16;
+            f = (f32)p->hunt_frames;
             if (rand_range_us(90.0f, 150.0f) < f) {
                 damage_info_fill_unpushed(&a, self, 0x10000, 1500.0f);
                 damage_queue(self, &a);

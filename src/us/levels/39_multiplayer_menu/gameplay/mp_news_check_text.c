@@ -32,9 +32,9 @@ typedef struct {
     /* 0x2C */ u8 unk_2C[0x70 - 0x2C];
 } CheckTextRequest;
 typedef struct {
-    u8 unk_00;
+    u8 pending;
     char _p1[0x5C - 0x1];
-    s32 unk_5C;
+    s32 status;
 } CheckTextState;
 __asm__(".extern D_L39_0024D860, 16");
 extern u16 mp_news_message_id_us[];
@@ -61,41 +61,41 @@ s32 mp_news_check_text_us(s32 news, void *name, s32 arg2) {
 
     loc.unk_00 = mp_news_message_id_us[0];
     g = mp_lobby_context_us;
-    mp_strcpy_us(loc.unk_15, g->unk_50);
+    mp_strcpy_us(loc.unk_15, g->connection);
     dst = loc.unk_2C;
     loc.unk_28 = arg2;
     text_to_utf8_n(dst, name, mp_strlen_us(name));
-    s->unk_00 = 1;
-    g->unk_01 = 1;
-    g->unk_08 = divide_u64_us(timer_ticks_us(), 0x24000);
+    s->pending = 1;
+    g->pending = 1;
+    g->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
     net_set_request_status_us(medius_send_chat_text_check_us(&loc, net_forward_chat_text_check_us, 0));
-    while (s->unk_00 != 0) {
+    while (s->pending != 0) {
         if (net_get_request_status_us() != 0 || mp_network_state_us->error != 0) {
-            g->unk_10 = 0x52;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x52;
+            g->error = 0x52;
+            if (g->first_error == 0) {
+                g->first_error = 0x52;
             }
             return 0;
         }
-        g->unk_1C = 1;
+        g->pumping = 1;
         mp_net_pump_us();
-        g->unk_1C = 0;
+        g->pumping = 0;
         if (net_request_check_timeout_us((u8 *)g) == 0) {
             return 0;
         }
     }
-    g->unk_01 = 0;
-    if (s->unk_5C == -0x3C6) {
-        g->unk_10 = 3;
-        if (g->unk_14 == 0) {
-            g->unk_14 = 3;
+    g->pending = 0;
+    if (s->status == -0x3C6) {
+        g->error = 3;
+        if (g->first_error == 0) {
+            g->first_error = 3;
         }
         return 0;
     }
-    if (s->unk_5C == -0x3C7) {
-        g->unk_10 = 0x52;
-        if (g->unk_14 == 0) {
-            g->unk_14 = 0x52;
+    if (s->status == -0x3C7) {
+        g->error = 0x52;
+        if (g->first_error == 0) {
+            g->first_error = 0x52;
         }
         return 0;
     }

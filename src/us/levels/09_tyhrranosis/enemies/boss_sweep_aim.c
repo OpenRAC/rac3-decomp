@@ -31,7 +31,7 @@ void boss_sweep_aim_us(struct Moby *a0) {
     struct BossSweepAimRecord *e;
     f32 a;
 
-    e = moby_array_base_tyhrranosis_us + (p->unk_CD0 << 8);
+    e = moby_array_base_tyhrranosis_us + (p->moby_index << 8);
     v = *(vu0_v4 *)&D_L09_001D66B0_003BDB60;
     v.y = -0.017453292f;
     v.x = p->unk_CDC;

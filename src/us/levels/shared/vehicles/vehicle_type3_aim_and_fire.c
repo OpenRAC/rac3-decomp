@@ -39,7 +39,7 @@ extern s32 shot_event_send_us(void *, s32, void *, s32, void *);
  * `shot_event_send_us` when the fire button bits are set and the cooldown is over. */
 void vehicle_type3_aim_and_fire_us(struct Moby *a0) {
     struct VehicleType3AimRecord *p = a0->pvar;
-    struct VehicleRecord *g = ((VehicleType3VarsVehicle *)p->unk_160)->driver;
+    struct VehicleRecord *g = ((VehicleType3VarsVehicle *)p->vehicle)->driver;
     vu0_q mtx[4];
     vu0_q pos[1];
     vu0_q dir;
@@ -84,11 +84,11 @@ void vehicle_type3_aim_and_fire_us(struct Moby *a0) {
     pos[0] = mtx[3];
     vec_scale_us(&dir, mtx, 0.783333361f);
     p->unk_164 = projectile_path_trace_us(0.00555555569f, g, pos, &dir, q, p->unk_130, a0, 0, 0, 0, 0);
-    timer_tick_us(&p->unk_168);
-    if (p->unk_168 <= 0) {
+    timer_tick_us(&p->timer);
+    if (p->timer <= 0) {
         if ((((struct VehicleType0DriverFireRecord *)g->unk_2534)->unk_1A4 & 0x28) != 0) {
             shot_event_send_us(g, 5, moby_1090_piece_spawn_us((s32)a0, pos, &dir, 0, (s32)a0, (s32)g), 0, q);
-            p->unk_168 = 0x3C;
+            p->timer = 0x3C;
         }
     }
 }

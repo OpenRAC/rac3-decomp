@@ -26,46 +26,46 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x114];
-    struct MpWidget *unk_114;
+    struct MpWidget *map;
     u8 pad118[4];
-    struct MpWidget *unk_11C;
-    struct MpWidget *unk_120;
-    struct MpWidget *unk_124;
-    struct MpWidget *unk_128;
+    struct MpWidget *capacity;
+    struct MpWidget *reserved_a;
+    struct MpWidget *reserved_b;
+    struct MpWidget *local_players;
     u8 pad12C[4];
-    struct MpWidget *unk_130;
-    u8 *unk_134;
+    struct MpWidget *use_password;
+    u8 *password;
     u8 pad138[0x2A8 - 0x138];
-    u32 unk_2A8;
-    s32 unk_2AC;
+    u32 source;
+    s32 mode;
     u8 pad2B0[4];
-    s32 unk_2B4;
+    s32 no_vehicles;
     s32 teams;
-    s32 unk_2BC;
-    s32 unk_2C0;
+    s32 player_names;
+    s32 style;
     s32 base_defenses;
     s32 unlimited_ammo;
     s32 spawn_with_weapons;
     s32 charge_boots;
-    u8 unk_2D4[8];
-    s32 unk_2DC;
+    u8 weapons[8];
+    s32 time_limit;
     s32 kill_limit;
     s32 capture_limit;
     s32 nodes;
-    s32 unk_2EC;
-    s32 unk_2F0;
-    s32 unk_2F4;
+    s32 challenge;
+    s32 other_clan_id;
+    s32 opponent;
     u8 pad2F8[8];
-    s32 unk_300;
-    char unk_304[0x80];
+    s32 rematch;
+    char game_name[0x80];
     u8 settings[1];
 } CreateScreen;
 
 
 typedef struct {
     u8 pad0[0x2AC];
-    s32 unk_2AC;
-    s32 unk_2B0;
+    s32 challenge;
+    s32 opponent;
     u8 unk_2B4;
 } CreateStaging;
 
@@ -150,13 +150,13 @@ s32 mp_create_submit_us(CreateScreen *p) {
     info.name[0] = 0;
     info.team[0] = 0;
     mp_game_settings_create(&obj);
-    sel = p->unk_11C->vtable->get_value(p->unk_11C);
-    players = p->unk_114->vtable->get_cursor(p->unk_114) + 1;
-    count = p->unk_128->vtable->get_value(p->unk_128);
+    sel = p->capacity->vtable->get_value(p->capacity);
+    players = p->map->vtable->get_cursor(p->map) + 1;
+    count = p->local_players->vtable->get_value(p->local_players);
     limit = mp_lobby_context_us->account->location;
     list = (s32 *)mp_lobby_context_us->channels;
     first = *list;
-    if (p->unk_2A8 == 1) {
+    if (p->source == 1) {
         rec = mp_channel_get_info_us(list, first);
         if (rec != 0) {
             u8 *tag = rec + 0x1C;
@@ -187,22 +187,22 @@ s32 mp_create_submit_us(CreateScreen *p) {
         }
     }
     mode = 0;
-    if (p->unk_2A8 == 3) {
+    if (p->source == 3) {
         mode = 2;
-    } else if (p->unk_2A8 == 2) {
+    } else if (p->source == 2) {
         mode = 1;
-    } else if (p->unk_2A8 >= 2) {
-        if (p->unk_2A8 == 4) {
+    } else if (p->source >= 2) {
+        if (p->source == 4) {
             mode = mp_game_settings_get(p->settings, 0xC);
         }
     }
     mp_network_state_us.game_flag = 0;
-    info.unk_184 = p->unk_120->vtable->get_value(p->unk_120);
-    info.unk_188 = p->unk_124->vtable->get_value(p->unk_124);
+    info.unk_184 = p->reserved_a->vtable->get_value(p->reserved_a);
+    info.unk_188 = p->reserved_b->vtable->get_value(p->reserved_b);
     if (mode == 2) {
-        mp_sprintf_us(info.name, mp_string_pair_format_us, mp_clan_game_name_prefix_us, p->unk_304);
+        mp_sprintf_us(info.name, mp_string_pair_format_us, mp_clan_game_name_prefix_us, p->game_name);
     } else {
-        mp_strcpy_us(info.name, p->unk_304);
+        mp_strcpy_us(info.name, p->game_name);
     }
     {
         s32 len;
@@ -211,9 +211,9 @@ s32 mp_create_submit_us(CreateScreen *p) {
         }
     }
     mp_sprintf_us(info.score, mp_hex8_format_us, limit);
-    mp_sprintf_us(info.extra, D_L39_002483B8, p->unk_300);
-    if (p->unk_130->vtable->is_on(p->unk_130)) {
-        mp_strcpy_us(info.team, (char *)p->unk_134 + 0x14);
+    mp_sprintf_us(info.extra, D_L39_002483B8, p->rematch);
+    if (p->use_password->vtable->is_on(p->use_password)) {
+        mp_strcpy_us(info.team, (char *)p->password + 0x14);
     } else {
         info.team[0] = 0;
     }
@@ -221,8 +221,8 @@ s32 mp_create_submit_us(CreateScreen *p) {
         mp_match_settings_ptr_us.options.base_structures = 0;
     }
     mp_match_settings_ptr_us.options.nodes = p->nodes;
-    p->teams = p->unk_2A8 == 3 ? 1 : p->teams;
-    if (p->unk_2B4 == 0) {
+    p->teams = p->source == 3 ? 1 : p->teams;
+    if (p->no_vehicles == 0) {
         mp_match_settings_ptr_us.options.vehicles[0] = 1;
         mp_match_settings_ptr_us.options.vehicles[1] = 1;
         mp_match_settings_ptr_us.options.vehicles[2] = 1;
@@ -234,12 +234,12 @@ s32 mp_create_submit_us(CreateScreen *p) {
         mp_match_settings_ptr_us.options.vehicles[3] = 0;
     }
     mp_match_settings_ptr_us.options.variant = 0;
-    if (p->unk_2C0 == 1) {
+    if (p->style == 1) {
         mp_match_settings_ptr_us.options.variant = 1;
     }
     mp_match_settings_ptr_us.options.frag_limit = p->kill_limit;
     mp_match_settings_ptr_us.options.capture_limit = p->capture_limit;
-    if (p->unk_2AC == 2) {
+    if (p->mode == 2) {
         mp_match_settings_ptr_us.options.base_defenses = 0;
     } else {
         mp_match_settings_ptr_us.options.base_defenses = p->base_defenses;
@@ -252,7 +252,7 @@ s32 mp_create_submit_us(CreateScreen *p) {
     {
         s32 bit;
         for (bit = 0; bit < 8; bit++) {
-            if (p->unk_2D4[bit]) {
+            if (p->weapons[bit]) {
                 mask |= 1 << bit;
             }
         }
@@ -261,28 +261,28 @@ s32 mp_create_submit_us(CreateScreen *p) {
     ok = 1;
     mp_game_settings_set(&obj, 1, sel);
     mp_game_settings_set(&obj, 0x10, players);
-    mp_game_settings_set(&obj, 0xF, p->unk_2DC / 5);
-    mp_game_settings_set(&obj, 0x11, p->unk_2AC);
+    mp_game_settings_set(&obj, 0xF, p->time_limit / 5);
+    mp_game_settings_set(&obj, 0x11, p->mode);
     mp_game_settings_set(&obj, 0x14, p->teams);
     mp_game_settings_set(&obj, 0x15, p->kill_limit / 5);
-    mp_game_settings_set(&obj, 0x16, p->unk_2BC);
-    mp_game_settings_set(&obj, 0x18, p->unk_2C0);
+    mp_game_settings_set(&obj, 0x16, p->player_names);
+    mp_game_settings_set(&obj, 0x18, p->style);
     mp_game_settings_set(&obj, 0x17, p->capture_limit);
     mp_game_settings_set(&obj, 0x17, p->capture_limit);
     mp_game_settings_set(&obj, 0x19, p->base_defenses);
     mp_game_settings_set(&obj, 0x1A, p->charge_boots);
     mp_game_settings_set(&obj, 0x1B, p->spawn_with_weapons);
     mp_game_settings_set(&obj, 0x1C, p->unlimited_ammo);
-    mp_game_settings_set(&obj, 0x13, p->unk_2B4);
-    mp_game_settings_set(&obj, 4, p->unk_2D4[0] ? 0 : ok);
-    mp_game_settings_set(&obj, 5, p->unk_2D4[1] ? 0 : ok);
-    mp_game_settings_set(&obj, 6, p->unk_2D4[2] ? 0 : ok);
-    mp_game_settings_set(&obj, 7, p->unk_2D4[3] ? 0 : ok);
-    mp_game_settings_set(&obj, 8, p->unk_2D4[4] ? 0 : ok);
-    mp_game_settings_set(&obj, 9, p->unk_2D4[5] ? 0 : ok);
-    mp_game_settings_set(&obj, 0xA, p->unk_2D4[6] ? 0 : ok);
-    mp_game_settings_set(&obj, 0xB, p->unk_2D4[7] ? 0 : ok);
-    if (p->unk_2A8 == 4) {
+    mp_game_settings_set(&obj, 0x13, p->no_vehicles);
+    mp_game_settings_set(&obj, 4, p->weapons[0] ? 0 : ok);
+    mp_game_settings_set(&obj, 5, p->weapons[1] ? 0 : ok);
+    mp_game_settings_set(&obj, 6, p->weapons[2] ? 0 : ok);
+    mp_game_settings_set(&obj, 7, p->weapons[3] ? 0 : ok);
+    mp_game_settings_set(&obj, 8, p->weapons[4] ? 0 : ok);
+    mp_game_settings_set(&obj, 9, p->weapons[5] ? 0 : ok);
+    mp_game_settings_set(&obj, 0xA, p->weapons[6] ? 0 : ok);
+    mp_game_settings_set(&obj, 0xB, p->weapons[7] ? 0 : ok);
+    if (p->source == 4) {
         s32 x = mp_game_settings_get(p->settings, 0xC);
         s32 y = mp_game_settings_get(p->settings, 0xD);
         s32 z = mp_game_settings_get(p->settings, 0xE);
@@ -314,18 +314,18 @@ s32 mp_create_submit_us(CreateScreen *p) {
                 g = D_L39_00247A74_006986E0;
                 mp_menu_message_box(g, text_get_us(0x116F), mp_create_empty_text_us, 4, 0.6f, 0);
                 *(s32 *)&D_L39_00247A74_006986E0->goto_id = 0x19;
-            } else if (n < p->unk_2F0) {
+            } else if (n < p->other_clan_id) {
                 mp_game_settings_set(&obj, 0xD, n);
-                mp_game_settings_set(&obj, 0xE, p->unk_2F0);
+                mp_game_settings_set(&obj, 0xE, p->other_clan_id);
             } else {
-                mp_game_settings_set(&obj, 0xD, p->unk_2F0);
+                mp_game_settings_set(&obj, 0xD, p->other_clan_id);
                 mp_game_settings_set(&obj, 0xE, n);
             }
-            t1 = p->unk_2EC;
-            t2 = p->unk_2F4;
+            t1 = p->challenge;
+            t2 = p->opponent;
             e = *(CreateStaging* *)&D_L39_00247A74_006986E0->screens[33];
-            e->unk_2AC = t1;
-            e->unk_2B0 = t2;
+            e->challenge = t1;
+            e->opponent = t2;
             break;
         }
     }
@@ -333,7 +333,7 @@ s32 mp_create_submit_us(CreateScreen *p) {
     ok = 1;
     mp_game_settings_set(&obj, 2, *(s32 *)mp_lobby_context_us->channels);
     mp_game_settings_pack(&obj, &info);
-    if (p->unk_2A8 == 3) {
+    if (p->source == 3) {
         c = mp_game_settings_get(&obj, 0xD);
         d = mp_game_settings_get(&obj, 0xE);
         ok = mp_channel_join_challenge((s32 *)mp_lobby_context_us->channels, c, d, &res);
@@ -341,7 +341,7 @@ s32 mp_create_submit_us(CreateScreen *p) {
     if (ok) {
         ok = mp_game_create_us(h, &info, count, 0);
         if (!ok) {
-            if (p->unk_2A8 == 3) {
+            if (p->source == 3) {
                 mp_channel_join_game_chat_us((s32 *)mp_lobby_context_us->channels, &res2);
             }
         } else {

@@ -86,10 +86,10 @@ void vidcomic_titanium_bolt_update(struct Moby *moby) {
         break;
     case 3:
         if (moby_state_entered(moby)) {
-            vars->unk_08 = vidcomic_bolt_leave_frames;
+            vars->timer = vidcomic_bolt_leave_frames;
         }
         vidcomic_titanium_bolt_follow_hero(moby);
-        if (timer_tick(&vars->unk_08)) {
+        if (timer_tick(&vars->timer)) {
             f32 error = angle_sub(*(f32 *)vars, vidcomic_bolt_exit_angle);
             if (fabs_asm(error) < 0.031415927f) {
                 moby_set_state(moby, 4, -1);
@@ -179,8 +179,8 @@ void vidcomic_titanium_bolt_follow_hero(struct Moby *moby_ptr) {
         *(f32 *)&vars->unk_00 = angle_add(*(f32 *)&vars->unk_00, vidcomic_bolt_orbit_speed);
     } else {
         distance = lerp(vidcomic_bolt_leave_distance, vidcomic_bolt_orbit_distance,
-                          (f32)vars->unk_08 / (f32)(vidcomic_bolt_leave_frames + 1));
-        if (vars->unk_08 == 0) {
+                          (f32)vars->timer / (f32)(vidcomic_bolt_leave_frames + 1));
+        if (vars->timer == 0) {
             turn = fabs_asm(angle_sub(*(f32 *)&vars->unk_00, vidcomic_bolt_exit_angle));
             if (1.5707964f < turn) {
                 turn = 1.5707964f;

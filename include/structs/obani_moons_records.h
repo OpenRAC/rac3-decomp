@@ -4,6 +4,8 @@
 /* Records that the obani moons code reads and writes and that no other header has.
    Fields named unk_XX are read or written, but their meaning is not known. */
 
+#include "structs/shared_gameplay_records.h"
+#include "structs/enemy.h"
 #include "common.h"
 #include "vu0.h"
 
@@ -30,7 +32,7 @@ struct ObaniForceFieldRecord {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ vu0_v4 unk_10;
     /* 0x20 */ u8 unk_20[0x48];
-    /* 0x68 */ void *unk_68;
+    /* 0x68 */ void *pvar;
     /* 0x6C */ u8 unk_6C[0x54];
     /* 0xC0 */ vu0_v4 unk_C0;
     /* 0xD0 */ vu0_v4 unk_D0;
@@ -39,43 +41,10 @@ struct ObaniForceFieldRecord {
 
 /* Used by obani_path_enemy_init_us. */
 struct ObaniPathEnemyRecord {
-    /* 0x000 */ u8 unk_00[0x30];
-    /* 0x030 */ f32 unk_30;
-    /* 0x034 */ s16 unk_34;
-    /* 0x036 */ u8 unk_36[3];
-    /* 0x039 */ u8 unk_39;
-    /* 0x03A */ u8 unk_3A[4];
-    /* 0x03E */ u8 unk_3E;
-    /* 0x03F */ u8 unk_3F[1];
-    /* 0x040 */ f32 unk_40;
-    /* 0x044 */ u8 unk_44[0x14];
-    /* 0x058 */ u8 unk_58;
-    /* 0x059 */ u8 unk_59[1];
-    /* 0x05A */ u8 unk_5A;
-    /* 0x05B */ u8 unk_5B[0x15];
-    /* 0x070 */ f32 unk_70;
-    /* 0x074 */ f32 unk_74;
-    /* 0x078 */ f32 unk_78;
-    /* 0x07C */ f32 unk_7C;
-    /* 0x080 */ f32 unk_80;
-    /* 0x084 */ u8 unk_84[0x18];
-    /* 0x09C */ f32 unk_9C;
-    /* 0x0A0 */ f32 unk_A0;
-    /* 0x0A4 */ u8 unk_A4[0xcc];
-    /* 0x170 */ u8 unk_170;
-    /* 0x171 */ u8 unk_171[0x1f];
-    /* 0x190 */ f32 unk_190;
-    /* 0x194 */ f32 unk_194;
-    /* 0x198 */ u8 unk_198[4];
-    /* 0x19C */ f32 unk_19C;
-    /* 0x1A0 */ u8 unk_1A0[8];
-    /* 0x1A8 */ u8 unk_1A8;
-    /* 0x1A9 */ u8 unk_1A9[0x2e];
-    /* 0x1D7 */ u8 unk_1D7;
-    /* 0x1D8 */ u8 unk_1D8;
-    /* 0x1D9 */ u8 unk_1D9;
-    /* 0x1DA */ u8 unk_1DA;
-    /* 0x1DB */ u8 unk_1DB;
+    /* 0x000 */ struct EnemyBlocks blocks;
+    /* 0x030 */ struct DamageRecord damage;
+    /* 0x070 */ struct WalkerRecord walker;
+    /* 0x160 */ struct HitReaction reaction;
 };
 
 /* Used by obani_path_enemy_init_us. */
@@ -93,9 +62,9 @@ struct ObaniSparklingSoundRecord {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ vu0_v4 unk_10;
     /* 0x20 */ u8 unk_20[0x48];
-    /* 0x68 */ void *unk_68;
+    /* 0x68 */ void *pvar;
     /* 0x6C */ u8 unk_6C[0x2a];
-    /* 0x96 */ u16 unk_96;
+    /* 0x96 */ u16 state_time;
 };
 
 /* Used by follow_camera_set_lateral_spring. */

@@ -54,7 +54,7 @@ s32 floor_button_is_pressed_mylon(struct Moby *moby) {
             last_hit_again = &coll_hit_result;
             if (((struct FloorButtonIsPressedMylonRecord *)last_hit_again->moby)->unk_34 & 0x20) {
                 walker = moby_get_walker(last_hit_again->moby);
-                if (walker != 0 && (walker->ground_moby == moby || walker->unk_84 == moby)) {
+                if (walker != 0 && (walker->ground_moby == moby || walker->contact_moby == moby)) {
                     moby_class = ((struct FloorButtonIsPressedMylonRecord *)last_hit_again->moby)->moby_class;
                     if (moby_class == 0x1A4E || moby_class == 0x1AA0 || moby_class == 0x1BD3 || moby_class == 0x16BE || moby_class == 0x1BA0) return 1;
                 }

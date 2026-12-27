@@ -439,13 +439,13 @@ s32 sound_update_mp(void) {
             } else {
                 SoundDefinitionMp *inf = slots[i].info;
                 s32 c;
-                if (inf == 0 || (c = ((SoundStateMp *)mp_sound_state)->tbl90[inf->unk_1C]) == -1 || c == 0) {
+                if (inf == 0 || (c = ((SoundStateMp *)mp_sound_state)->tbl90[inf->bank_handle_index]) == -1 || c == 0) {
                     slots[i].moby = 0;
                     slots[i].unk_40 = 0;
                     slots[i].state = 0;
                 } else {
                     slots[i].state = 1;
-                    sound_play_with_callback(((SoundStateMp *)mp_sound_state)->tbl90[inf->unk_1C], inf->sound,
+                    sound_play_with_callback(((SoundStateMp *)mp_sound_state)->tbl90[inf->bank_handle_index], inf->sound,
                                   slot_volumes[i] > 0x400 ? 0x400 : slot_volumes[i], a7, a8, a9, sound_slot_start_callback, &((SoundStateMp *)mp_sound_state)->slots[i]);
                 }
             }
@@ -476,7 +476,7 @@ typedef struct {
     u8 unk_18;
     u8 unk_19;
     s16 sound;
-    s32 unk_1C;
+    s32 bank_handle_index;
 } SoundDefinitionSplitMp;
 typedef struct {
     u32 handle;
@@ -729,13 +729,13 @@ s32 sound_update_splitscreen_mp(void) {
                 ((SoundStateSplitMp *)mp_sound_state)->ent[i].unk_4C = ((SoundStateSplitMp *)mp_sound_state)->ent[i].unk_13;
             } else {
                 info = ((SoundStateSplitMp *)mp_sound_state)->ent[i].info;
-                if (info == 0 || ((SoundStateSplitMp *)mp_sound_state)->unk_90[info->unk_1C] == -1 || ((SoundStateSplitMp *)mp_sound_state)->unk_90[info->unk_1C] == 0) {
+                if (info == 0 || ((SoundStateSplitMp *)mp_sound_state)->unk_90[info->bank_handle_index] == -1 || ((SoundStateSplitMp *)mp_sound_state)->unk_90[info->bank_handle_index] == 0) {
                     ((SoundStateSplitMp *)mp_sound_state)->ent[i].obj = 0;
                     ((SoundStateSplitMp *)mp_sound_state)->ent[i].unk_40 = 0;
                     ((SoundStateSplitMp *)mp_sound_state)->ent[i].state = 0;
                 } else {
                     ((SoundStateSplitMp *)mp_sound_state)->ent[i].state = 1;
-                    sound_play_with_callback(((SoundStateSplitMp *)mp_sound_state)->unk_90[info->unk_1C], info->sound, sum, pan, aux, f14, sound_slot_start_callback, &((SoundStateSplitMp *)mp_sound_state)->ent[i]);
+                    sound_play_with_callback(((SoundStateSplitMp *)mp_sound_state)->unk_90[info->bank_handle_index], info->sound, sum, pan, aux, f14, sound_slot_start_callback, &((SoundStateSplitMp *)mp_sound_state)->ent[i]);
                 }
             }
         }

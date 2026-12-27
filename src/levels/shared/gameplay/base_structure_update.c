@@ -94,9 +94,9 @@ void base_structure_update(struct Moby *moby) {
         pvar->unk_90 = 0;
         moby->mode_flags |= 0x4000;
         pvar->hum_slot = -1;
-        pvar->unk_30 = pvar->unk_34;
-        pvar->unk_3E = 3;
-        pvar->team2 = pvar->team;
+        pvar->damage.health = pvar->damage.max_health;
+        pvar->damage.life_state = 3;
+        pvar->damage.team = pvar->team;
         moby_set_state(moby, 1, -1);
         break;
     case 1:

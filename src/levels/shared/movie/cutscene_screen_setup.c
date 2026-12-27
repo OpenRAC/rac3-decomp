@@ -94,7 +94,7 @@ void cutscene_screen_setup(CutsceneScreenQuad *screen, struct Picture *picture, 
             vec_add_ba(&((vu0_q *)cutscene_screen_effect.corners)[first_corner + j], &((vu0_q *)cutscene_screen_effect.corners)[first_corner + j], &moby->position);
             vec_add_ba(&((vu0_q *)cutscene_screen_effect.corners)[first_corner + j], &((vu0_q *)cutscene_screen_effect.corners)[first_corner + j], &cutscene_screen_offset);
         }
-        if (picture != 0 && (picture->picture * 5 + 2) / 6 <= playing_scene.frame && playing_scene.frame <= (picture->unk_04 * 5 + 2) / 6) {
+        if (picture != 0 && (picture->picture * 5 + 2) / 6 <= playing_scene.frame && playing_scene.frame <= (picture->frame * 5 + 2) / 6) {
             cutscene_screen_picture_save((vu0_q *)cutscene_screen_effect.corners + first_corner, (s32)picture);
             draw_callback2_add(cutscene_screen_picture_draw, 0);
             if (picture->unk_14 == 0) {

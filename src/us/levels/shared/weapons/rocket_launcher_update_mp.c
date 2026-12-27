@@ -157,7 +157,7 @@ void rocket_launcher_update_mp_us(struct Moby *self) {
     timer_tick_seconds(&v->timer_10);
     x = decode_00549510(g->unk_19E4);
     if ((x ^ 1) == 0) {
-        (((struct GuberVtable *) g->unk_14)->set_state)(g, 0x1D, 0, 0, 1);
+        (((struct GuberVtable *) g->vtable)->set_state)(g, 0x1D, 0, 0, 1);
     }
     {
     vu0_v4 w;
@@ -172,22 +172,22 @@ void rocket_launcher_update_mp_us(struct Moby *self) {
             moby_anim_blend_flags(self, 1, 0, 2, 0);
         }
     }
-    if (g->unk_3E0 != 0) {
-        *(s32 *)&g->target_1078 = g->unk_3E0;
+    if (g->lockon_target != 0) {
+        *(s32 *)&g->target_1078 = g->lockon_target;
     }
-    if (g->unk_1A14 == 0) {
+    if (g->is_local == 0) {
         mp_hero_target_apply(g);
     }
     v->lock_strength = 0.0f;
     target = 0;
-    if (g->unk_1310 != 0) {
-        if (g->unk_1A14 != 0) {
+    if (g->look_cam_mode != 0) {
+        if (g->is_local != 0) {
             if (v->unk_38 == 0) {
                 v->unk_20 = 0;
                 v->timer_34 = 5;
             }
             v->unk_38 = 1;
-            f = (g->unk_1250 - 0.85f) / 0.14999998f;
+            f = (g->look_cam_weight - 0.85f) / 0.14999998f;
             if (f > 1.0f) {
                 f = 1.0f;
             } else if (f < 0.0f) {
@@ -202,20 +202,20 @@ void rocket_launcher_update_mp_us(struct Moby *self) {
                 target = 0;
             }
         }
-    } else if (g->unk_1A14 != 0) {
+    } else if (g->is_local != 0) {
         v->unk_38 = 0;
-        if (g->unk_1A08 != 0) {
+        if (g->wading != 0) {
             vec_scale_us(&a, &self->matrix[1], -1.0f);
         } else {
-            a = g->unk_3B0;
+            a = g->aim_dir;
         }
-        vec_scale_us(&b, (u8 *)g->unk_2524 + 0xE0, 0.75f);
-        vec_add_ab(&b, &g->unk_A0, &b);
+        vec_scale_us(&b, (u8 *)g->body_moby + 0xE0, 0.75f);
+        vec_add_ab(&b, &g->position, &b);
         dir = &a;
         target = aim_00549510(g, &b, dir, 0.31415927f, 0.29670596f, 75.0f, 0.31415927f, 0.31415927f);
         v->lock_strength = 0.5f;
     }
-    if (g->unk_1A08 != 0) {
+    if (g->wading != 0) {
         vec_scale_us(&a, &self->matrix[1], -1.0f);
         target = 0;
     }
@@ -223,7 +223,7 @@ void rocket_launcher_update_mp_us(struct Moby *self) {
         info = moby_damage_record_us(v->unk_20);
         c = v->unk_20;
         if (c == 0 || c[0x20] == 0xFE || c[0x20] == 0xFD || (info != 0 && *(f32 *)info <= 0.0f) ||
-            c[0x31] == 0 || (g->unk_1A08 != 0 && hero_camera_option_active_mp_us(g) == 0)) {
+            c[0x31] == 0 || (g->wading != 0 && hero_camera_option_active_mp_us(g) == 0)) {
             v->unk_20 = 0;
             v->timer_34 = 5;
         } else if (target != (u8 *)(void *)v->unk_20) {
@@ -233,14 +233,14 @@ void rocket_launcher_update_mp_us(struct Moby *self) {
             }
         } else {
             v->timer_24 = 5;
-            d = vec_distance_us(g->unk_2530, target + 0x10) / 150.0f;
+            d = vec_distance_us(g->own_camera, target + 0x10) / 150.0f;
             radius_00549510(v, target);
             vec_scale_us(&w, target + 0xE0, v->scale);
             vec_add_ab(&w, target + 0x10, &w);
             sprite_00549510(g, self, colour_lerp_us(0xFF0FFFFF, 0xFF0F0FFF, v->lock_strength), &w, 0x26, fabs_asm(0.9f - d * 0.65f));
             g->target_1078 = target;
         }
-    } else if (g->unk_1A14 != 0 && target == (u8 *)(void *)v->target) {
+    } else if (g->is_local != 0 && target == (u8 *)(void *)v->target) {
         if (timer_tick_us(&v->timer_34) != 0) {
             v->unk_20 = target;
             v->timer_24 = 5;
@@ -251,7 +251,7 @@ void rocket_launcher_update_mp_us(struct Moby *self) {
     }
     v->target = target;
     cur = v->unk_20;
-    st = gadget_event_take_us(g->unk_1A40, 0, 1, (s32)&ent);
+    st = gadget_event_take_us(g->owned_items, 0, 1, (s32)&ent);
     if (st == 8) {
         if (self->cur_seq == 0) {
             moby_anim_blend_us(self, 1, 0, 4);
@@ -262,7 +262,7 @@ void rocket_launcher_update_mp_us(struct Moby *self) {
             vec_add_ab(&pos, &pos, &self->position);
             vec_scale_us(&off, self->matrix, 0.275f);
             vec_add_ab(&pos, &pos, &off);
-            n = ball_damage_us(&pos, 1, g->unk_2524, 0, 1.0f);
+            n = ball_damage_us(&pos, 1, g->body_moby, 0, 1.0f);
             if (n != 0) {
                 for (i = 0; i < n; i++) {
                     struct Moby *m = coll_query_moby_list_us[i];
@@ -300,7 +300,7 @@ void rocket_launcher_update_mp_us(struct Moby *self) {
             v->unk_48 = 0;
         }
     }
-    if ((st != 8 || g->unk_1A07 == 0) && v->unk_3C >= 0) {
+    if ((st != 8 || g->firing == 0) && v->unk_3C >= 0) {
         rumble_stop(v->unk_3C, g->unk_2534);
         v->unk_3C = -1;
     }
@@ -317,15 +317,15 @@ void rocket_launcher_update_mp_us(struct Moby *self) {
             cg = t * 0.8f * 0.083333336f;
             cb = t * 0.5f * 0.083333336f;
         }
-        if (g->unk_1A08 != 0) {
+        if (g->wading != 0) {
             vec_scale_us(&off, &self->matrix[1], -1.0f);
             moby_point_position_us(self, 0, &pos);
         } else {
-            off = g->unk_3B0;
+            off = g->aim_dir;
             moby_point_position_us(self, 0, &pos);
         }
         vec_add_ba(&pos, &pos, &off);
-        vec_scale_us(&off2, (u8 *)g->unk_2524 + 0xE0, 0.3f);
+        vec_scale_us(&off2, (u8 *)g->body_moby + 0xE0, 0.3f);
         vec_add_ab(&pos, &pos, &off2);
         if (v->slot == -1) {
             v->slot = point_light_add_mp(&pos, 8.0f, 0.0f, cr, cg, cb);

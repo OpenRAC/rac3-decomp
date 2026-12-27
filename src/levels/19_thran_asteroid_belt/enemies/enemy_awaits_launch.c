@@ -123,7 +123,7 @@ void launched_enemy_update(struct Moby *obj) {
         case 3:
             break;
         case 4:
-            if (pvars->has_target == 1) {
+            if (pvars->target_info.valid == 1) {
                 moby_set_state(obj, 9, 6);
                 launched_enemy_wake_group(obj);
             }
@@ -131,7 +131,7 @@ void launched_enemy_update(struct Moby *obj) {
         case 5:
             if (moby_substate_entered(obj) != 0)
                 pvars->unk_416 = 500;
-            if (pvars->has_target == 1) {
+            if (pvars->target_info.valid == 1) {
                 moby_set_state(obj, 9, 6);
                 launched_enemy_wake_group(obj);
             }
@@ -139,10 +139,10 @@ void launched_enemy_update(struct Moby *obj) {
                 moby_set_state(obj, 6, 4);
             break;
         case 6:
-            if (pvars->has_target == 0)
+            if (pvars->target_info.valid == 0)
                 moby_set_state(obj, 8, 5);
-            if (&pvars->target->bsphere != 0) {
-                struct DamageRecord *q = moby_damage_record(&pvars->target->bsphere);
+            if (&pvars->target_info.target->bsphere != 0) {
+                struct DamageRecord *q = moby_damage_record(&pvars->target_info.target->bsphere);
                 if (q != 0)
                     q->unk_31[0] = 0xFF;
             }
@@ -169,7 +169,7 @@ void launched_enemy_update(struct Moby *obj) {
             if (obj->cur_seq != 2)
                 moby_anim_blend(obj, 2, 0, 0);
         }
-        if (pvars->has_target == 1) {
+        if (pvars->target_info.valid == 1) {
             launched_enemy_wake_group(obj);
             moby_set_state(obj, 3, -1);
         }
@@ -204,11 +204,11 @@ void launched_enemy_update(struct Moby *obj) {
             ((s32 (*)(void *, void *))walker_move_by)(obj, &v10);
             for (i = 0; i < launched_enemy_launch_particle_count; i++) {
                 a = rand_angle();
-                v20.x = fast_cos(a) * pvars->unk_70;
-                v20.y = fast_sin(a) * pvars->unk_70;
+                v20.x = fast_cos(a) * pvars->walker.radius;
+                v20.y = fast_sin(a) * pvars->walker.radius;
                 v20.z = 0.0f;
                 vec_add_ba(&v20, &v20, &obj->position);
-                v20.z = v20.z + pvars->unk_70;
+                v20.z = v20.z + pvars->walker.radius;
                 r = rand_range(0.5f, 2.0f) * 0.020000001f;
                 v30.x = fast_cos(a) * r;
                 v30.y = fast_sin(a) * r;
@@ -234,8 +234,8 @@ void launched_enemy_update(struct Moby *obj) {
             pvars->vertical_velocity = pvars->vertical_velocity - 0.002f;
             v10.z = pvars->vertical_velocity;
             ((s32 (*)(void *, void *))walker_move_by)(obj, &v10);
-            if (obj->position.z <= pvars->unk_470.z + 0.05f) {
-                obj->position.z = pvars->unk_470.z;
+            if (obj->position.z <= pvars->start_position.z + 0.05f) {
+                obj->position.z = pvars->start_position.z;
                 if (obj->cur_seq != 5)
                     moby_anim_blend(obj, 5, 0, 0);
             }
@@ -253,7 +253,7 @@ void launched_enemy_update(struct Moby *obj) {
         if (moby_state_entered(obj) != 0) {
             if (obj->cur_seq != 6)
                 moby_anim_blend(obj, 6, 0, 0);
-            pvars->unk_FC = 0;
+            pvars->walker.ground_surface = 0;
         }
         v10 = obj->position;
         obj->rotation.y = angle_add(obj->rotation.y, 0.25132743f);
@@ -272,7 +272,7 @@ void launched_enemy_update(struct Moby *obj) {
             n = ((rand_below(0xF) + 0x1E) * 5 + 2) / 6;
             particle_spawn_three_phase(&v40, &v20, &v30, col, 0x30707070, 8, n, ((rand_below(0xF) + 5) * 5 + 2) / 6, -1);
         }
-        if (pvars->vertical_velocity < 0.0f && pvars->unk_FC != 0) {
+        if (pvars->vertical_velocity < 0.0f && pvars->walker.ground_surface != 0) {
             obj->position.z = raycast_down_height_front(&obj->position, 0, 0, 0.5f);
             obj->rotation.y = 0.0f;
             pvars->damage.life_state = 1;
@@ -334,7 +334,7 @@ void launched_enemy_update(struct Moby *obj) {
                 pvars->goal.x = fast_cos(a) * pvars->wander_radius;
                 pvars->goal.y = fast_sin(a) * pvars->wander_radius;
                 pvars->goal.z = 0.0f;
-                vec_add_ab(&pvars->goal, &pvars->goal, &pvars->unk_470);
+                vec_add_ab(&pvars->goal, &pvars->goal, &pvars->start_position);
             }
         }
         break;
@@ -358,14 +358,14 @@ void launched_enemy_update(struct Moby *obj) {
             if (obj->cur_seq != 10)
                 moby_anim_blend(obj, 10, rand_below((*(u8 **)&obj->pclass->sequences[10])[0x10]), 5);
         }
-        a = fast_atan2(obj->position.x - pvars->unk_220.x, obj->position.y - pvars->unk_220.y);
+        a = fast_atan2(obj->position.x - pvars->target_info.position.x, obj->position.y - pvars->target_info.position.y);
         pvars->goal.x = fast_cos(a) * launched_enemy_standoff_distance;
         pvars->goal.y = fast_sin(a) * launched_enemy_standoff_distance;
         pvars->goal.z = 0.0f;
-        vec_add_ab(&pvars->goal, &pvars->goal, &pvars->unk_220);
+        vec_add_ab(&pvars->goal, &pvars->goal, &pvars->target_info.position);
         ((Move_3C0960)launched_enemy_move)(obj, &pvars->goal, 0.0f, 2);
-        q = pvars->unk_F4;
-        if (q != 0 && q->unk_AA == 0x1C13) {
+        q = pvars->walker.contact_moby;
+        if (q != 0 && q->oclass == 0x1C13) {
             switch (rand_below(3)) {
             case 0:
                 moby_set_state(obj, 0xB, -1);
@@ -402,7 +402,7 @@ void launched_enemy_update(struct Moby *obj) {
         }
         if ((obj->cur_seq == 0xD && anim_frame_reached(obj, 40.0f) != 0) ||
             (pvars->unk_45C != 0 && obj->cur_seq == 0xC && (obj->anim_flags & 2) && obj->prev_seq == obj->cur_seq)) {
-            if (dist2_xy(&obj->position, &pvars->unk_220) < launched_enemy_strike_range_squared) {
+            if (dist2_xy(&obj->position, &pvars->target_info.position) < launched_enemy_strike_range_squared) {
                 pvars->attack_stage = 3;
                 if (obj->cur_seq != 0xE)
                     moby_anim_blend(obj, 0xE, 0, 7);
@@ -425,9 +425,9 @@ void launched_enemy_update(struct Moby *obj) {
         }
         if (anim_frame_reached(obj, 6.0f) != 0) {
             pvars->vertical_velocity = launched_enemy_hop_back_lift;
-            pvars->unk_110 = fast_cos(obj->rotation.z) * -launched_enemy_hop_back_speed;
-            pvars->unk_114 = fast_sin(obj->rotation.z) * -launched_enemy_hop_back_speed;
-            pvars->unk_118 = 0.0f;
+            pvars->walker.velocity.x = fast_cos(obj->rotation.z) * -launched_enemy_hop_back_speed;
+            pvars->walker.velocity.y = fast_sin(obj->rotation.z) * -launched_enemy_hop_back_speed;
+            pvars->walker.velocity.z = 0.0f;
             obj->class_byte = 3;
         }
         if (anim_frame_reached(obj, 20.0f) != 0) {
@@ -437,8 +437,8 @@ void launched_enemy_update(struct Moby *obj) {
             obj->class_byte = 0;
         }
         if (anim_frame_reached(obj, 28.0f) != 0) {
-            a = fast_atan2(obj->position.x - pvars->unk_220.x, obj->position.y - pvars->unk_220.y);
-            r = pvars->target->rotation.z;
+            a = fast_atan2(obj->position.x - pvars->target_info.position.x, obj->position.y - pvars->target_info.position.y);
+            r = pvars->target_info.target->rotation.z;
             if (launched_enemy_strike_range_squared < dist2_xy(&obj->position, hero_position))
                 moby_set_state(obj, 9, -1);
             else if (angle_wrap_front(r - a) < 0.0f)
@@ -473,9 +473,9 @@ void launched_enemy_update(struct Moby *obj) {
         if (anim_frame_reached(obj, 6.0f) != 0) {
             pvars->vertical_velocity = launched_enemy_side_hop_lift;
             a = angle_wrap_front(obj->rotation.z + (obj->state == 0xD ? -1.5707964f : 1.5707964f));
-            pvars->unk_110 = fast_cos(a) * launched_enemy_side_hop_speed;
-            pvars->unk_114 = fast_sin(a) * launched_enemy_side_hop_speed;
-            pvars->unk_118 = 0.0f;
+            pvars->walker.velocity.x = fast_cos(a) * launched_enemy_side_hop_speed;
+            pvars->walker.velocity.y = fast_sin(a) * launched_enemy_side_hop_speed;
+            pvars->walker.velocity.z = 0.0f;
             obj->class_byte = 3;
         }
         if (anim_frame_reached(obj, 23.0f) != 0) {
@@ -495,7 +495,7 @@ void launched_enemy_update(struct Moby *obj) {
         if (anim_frame_reached(obj, 36.0f) != 0)
             moby_set_state(obj, 9, -1);
         ((Move_3C0960)launched_enemy_move)(obj, &obj->position,
-                                         fast_atan2(pvars->unk_220.x - obj->position.x, pvars->unk_220.y - obj->position.y), 0);
+                                         fast_atan2(pvars->target_info.position.x - obj->position.x, pvars->target_info.position.y - obj->position.y), 0);
         break;
     case 15:
         if (moby_state_entered(obj) != 0) {
@@ -514,13 +514,13 @@ void launched_enemy_update(struct Moby *obj) {
         if (anim_frame_reached(obj, 70.0f) != 0)
             moby_set_state(obj, 6, 4);
         ((Move_3C0960)launched_enemy_move)(obj, &obj->position,
-                                         fast_atan2(pvars->unk_220.x - obj->position.x, pvars->unk_220.y - obj->position.y), 0);
+                                         fast_atan2(pvars->target_info.position.x - obj->position.x, pvars->target_info.position.y - obj->position.y), 0);
         break;
     case 16: {
         s32 n;
         if (pvars->damage.health <= 0.0f) {
-            pvars->probe_range = pvars->unk_70 * 3.0f;
-            pvars->probe_offset = pvars->unk_74 * 3.0f;
+            pvars->probe_range = pvars->walker.radius * 3.0f;
+            pvars->probe_offset = pvars->walker.clearance * 3.0f;
         }
         n = enemy_knockback_update(obj, pvars->hit_block);
         if (n & 1) {
@@ -593,7 +593,7 @@ void launched_enemy_hits_and_target(void *arg) {
     }
     obj->hit = 0xFF;
     enemy_infection_update(obj, &p->damage, 0);
-    if (p->unk_19A == 0xD) {
+    if (p->ground_material == 0xD) {
         moby_set_state(obj, 0x11, 7);
         return;
     }
@@ -603,7 +603,7 @@ void launched_enemy_hits_and_target(void *arg) {
     case 7:
         break;
     default:
-        if (p->damage.life_state == 2 || p->damage.unk_2E != 0 || p->damage.unk_30 != 0) {
+        if (p->damage.life_state == 2 || p->damage.swallowed != 0 || p->damage.sucked_in != 0) {
             moby_killed((s32)obj, 0, 3);
             if (p->unk_444 != 0) {
                 obj->unk_7F = 0;
@@ -623,7 +623,7 @@ void launched_enemy_hits_and_target(void *arg) {
     }
 done95:
     {
-    struct Moby *target = &p->target->bsphere;
+    struct Moby *target = &p->target_info.target->bsphere;
     if (target != 0) {
         s32 hero_like = 0;
         if (target == hero.body_moby || target == hero.body_set || target->oclass == 0x173B)
@@ -645,17 +645,17 @@ done95:
     if (st == 0xF)
         return;
     found = 0;
-    had_target = p->has_target == 1;
+    had_target = p->target_info.valid == 1;
     assigned_index = p->assigned_index;
     if (assigned_index >= 0) {
         assigned = (moby_array + (assigned_index << 8));
         if (assigned != 0) {
             if ((p->zone_428 >= 0 && point_in_shape_group(&assigned->position, p->zone_428) != 0) ||
                 (p->zone_428 < 0 && enemy_target_in_range(assigned, &obj->position, p->range, 3.0f) != 0)) {
-                p->target = assigned;
-                p->has_target = 1;
+                p->target_info.target = assigned;
+                p->target_info.valid = 1;
                 found = 1;
-                p->unk_220 = assigned->position;
+                p->target_info.position = assigned->position;
             }
         }
     }
@@ -668,14 +668,14 @@ done95:
     }
     if (had_target)
         return;
-    if (p->has_target != 1)
+    if (p->target_info.valid != 1)
         return;
     from = *(vu0_v4 *)&obj->position;
     from.z = from.z + 0.5f;
-    to = *(vu0_v4 *)&p->unk_220;
+    to = *(vu0_v4 *)&p->target_info.position;
     to.z = to.z + 0.5f;
-    if (coll_line(&from, &to, 0, obj, 0) != 0 && coll_hit_moby[0] != &p->target->bsphere)
-        p->has_target = 0;
+    if (coll_line(&from, &to, 0, obj, 0) != 0 && coll_hit_moby[0] != &p->target_info.target->bsphere)
+        p->target_info.valid = 0;
 }
 /* localdecomp:end func_L19_003C1F18 */
 
@@ -693,56 +693,56 @@ void launched_enemy_init(struct Moby *moby) {
     struct LaunchedEnemyVars *pvars = moby->pvar;
     f32 a, b;
 
-    pvars->damage.unk_28 = 10;
-    pvars->damage.unk_2A = 2;
+    pvars->damage.look_distance = 10;
+    pvars->damage.look_height = 2;
     pvars->damage.aim_height = 0.3f;
-    pvars->damage.unk_09 = 1;
+    pvars->damage.hit_sound = 1;
     pvars->damage.life_state = 1;
-    pvars->damage.unk_0F = 1;
-    pvars->damage.unk_30 = 0;
+    pvars->damage.suckable = 1;
+    pvars->damage.sucked_in = 0;
     if (pvars->damage.max_health == 0) {
         pvars->damage.health = 1.0f;
         pvars->damage.max_health = 1;
     }
     b = launched_enemy_arrive_distance_sda;
     a = D_001DE838_sda;
-    pvars->unk_170 = 16;
-    pvars->unk_70 = a;
-    pvars->unk_74 = a;
-    pvars->unk_A4 = b;
-    pvars->unk_78 = 0.5f;
-    pvars->unk_7C = 1.0f;
-    pvars->unk_80 = 1.553343f;
-    pvars->unk_A0 = 0.17453292f;
-    pvars->unk_9C = 0.00392f;
+    pvars->state = 16;
+    pvars->walker.radius = a;
+    pvars->walker.clearance = a;
+    pvars->walker.stop_distance = b;
+    pvars->walker.step_up = 0.5f;
+    pvars->walker.step_down = 1.0f;
+    pvars->walker.max_slope = 1.553343f;
+    pvars->walker.turn_limit = 0.17453292f;
+    pvars->walker.gravity = 0.00392f;
     pvars->probe_range = a;
     pvars->probe_offset = a;
-    pvars->unk_19C = 0.15f;
-    pvars->unk_1D7 = 1;
+    pvars->repel = 0.15f;
+    pvars->no_flinch = 1;
     if (func_00437E78(3)) {
-        pvars->unk_176 = 17;
-        pvars->unk_1D3 = 14;
-        pvars->unk_1D2 = 7;
+        pvars->death_sequence = 17;
+        pvars->death_end_frame = 14;
+        pvars->death_stop_frame = 7;
     } else {
-        pvars->unk_176 = 18;
-        pvars->unk_1D3 = 16;
-        pvars->unk_1D2 = 7;
+        pvars->death_sequence = 18;
+        pvars->death_end_frame = 16;
+        pvars->death_stop_frame = 7;
     }
-    pvars->unk_171 = 16;
+    pvars->light_hit_sequence = 16;
     pvars->unk_1CC = 8;
     pvars->unk_1CD = 17;
-    pvars->unk_1DB = 22;
-    pvars->unk_1B8 = 0.1f;
-    pvars->unk_1BC = 1.0f;
-    pvars->unk_17C = 0.3f;
-    pvars->unk_180 = 0.025000002f;
-    pvars->unk_184 = 0.006f;
-    pvars->unk_188 = 0.010000001f;
-    pvars->unk_18C = 0.00080000004f;
-    pvars->unk_1A9 = 1;
-    pvars->unk_1DA = 0;
-    pvars->unk_1D8 = 0;
-    pvars->unk_1A0 = moby->position.z - 10.0f;
+    pvars->finish_frame = 22;
+    pvars->light_hit_share = 0.1f;
+    pvars->heavy_hit_share = 1.0f;
+    pvars->hit_speed = 0.3f;
+    pvars->hit_up_speed = 0.025000002f;
+    pvars->hit_acceleration = 0.006f;
+    pvars->hit_fall_acceleration = 0.010000001f;
+    pvars->damping = 0.00080000004f;
+    pvars->checks_ground = 1;
+    pvars->death_key = 0;
+    pvars->light_hit_key = 0;
+    pvars->minimum_height = moby->position.z - 10.0f;
     pvars->timer = 0;
     pvars->unk_416 = 0;
     pvars->unk_418 = 0;
@@ -751,7 +751,7 @@ void launched_enemy_init(struct Moby *moby) {
     pvars->unk_44C = 0;
     pvars->patrol_point = 0;
     pvars->goal = moby->position;
-    pvars->unk_470 = moby->position;
+    pvars->start_position = moby->position;
     if (!func_00437E78(3)) {
         moby->mode_flags |= 0x8000;
     }
@@ -797,9 +797,9 @@ void launched_enemy_move(void *walker_moby, void *goal, int mode, float heading)
         speed_scale = obj->anim_speed;
         walker_set_params(obj, launched_enemy_walk_accels[mode] * speed_scale, launched_enemy_walk_speeds[mode] * speed_scale, speed_scale * 0.0050265486f, speed_scale * 0.12566371f);
         if (mode == 3)
-            pvars->unk_A8 = 0x514;
+            pvars->walker.flags = 0x514;
         else
-            pvars->unk_A8 = 0;
+            pvars->walker.flags = 0;
     }
     pvars->unk_418 = mode;
     switch (mode) {
@@ -812,9 +812,9 @@ void launched_enemy_move(void *walker_moby, void *goal, int mode, float heading)
         walker_step_facing_point(obj, goal);
         break;
     case 3:
-        move = *(vu0_v4 *)&pvars->move;
+        move = *(vu0_v4 *)&pvars->walker.velocity;
         move.z = pvars->unk_448;
-        pvars->unk_448 = pvars->unk_448 - (pvars->unk_9C + pvars->unk_9C);
+        pvars->unk_448 = pvars->unk_448 - (pvars->walker.gravity + pvars->walker.gravity);
         walker_move_by(obj, &move);
         break;
     }
@@ -991,10 +991,10 @@ void enemy_launch(struct Moby *moby, vu0_q *position, f32 *velocity) {
     moby->rotation.z = fast_atan2(velocity[0], velocity[1]);
     *(s32 *)&pvars->unk_110.z = 0;
     pvars->unk_448 = velocity[2];
-    pvars->damage.unk_30 = 0;
+    pvars->damage.sucked_in = 0;
     pvars->damage.health = (f32)pvars->damage.max_health;
     pvars->unk_198 = 0;
-    pvars->damage.unk_2E = 0;
+    pvars->damage.swallowed = 0;
     pvars->damage.infected = 0;
     pvars->damage.infection_timer = 0;
     pvars->damage.life_state = 3;
@@ -1091,8 +1091,8 @@ void launcher_update(struct Moby *obj) {
         if (hit != 0) {
             if (frame_counter_003C2CC8 >= pvars->unk_A4) {
                 moby_play_sound(2, 0, obj);
-                pvars->unk_30 = pvars->unk_30 - hit->damage;
-                if (pvars->unk_30 <= 0.0f)
+                pvars->damage.health = pvars->damage.health - hit->damage;
+                if (pvars->damage.health <= 0.0f)
                     moby_set_state(obj, 5, -1);
                 pvars->pulse.to[0] = 0xFF;
                 moby_hit_flash_start_front(obj, &pvars->pulse);
@@ -1211,7 +1211,7 @@ void launcher_update(struct Moby *obj) {
             int_approach(&z, 0, 2);
             int_approach(&y, 0, 2);
             moby_set_colour(obj, x, y, z);
-            if (pvars->unk_30 < -1.0f)
+            if (pvars->damage.health < -1.0f)
                 moby_set_state(obj, 6, -1);
             break;
         case 6:
@@ -1247,14 +1247,14 @@ void launcher_init(struct Moby *obj) {
     f32 yaw;
     f32 pitch;
 
-    pvars->damage.unk_28 = 10;
-    pvars->damage.unk_2A = 4;
+    pvars->damage.look_distance = 10;
+    pvars->damage.look_height = 4;
     pvars->damage.aim_height = 0.5f;
     pvars->damage.life_state = 3;
-    pvars->damage.unk_09 = 0;
+    pvars->damage.hit_sound = 0;
     pvars->damage.unk_31[2] = 0;
-    pvars->damage.unk_0F = 0;
-    pvars->damage.unk_34 = 0;
+    pvars->damage.suckable = 0;
+    pvars->damage.riftable = 0;
     if (pvars->damage.max_health == 0) {
         pvars->damage.max_health = 10;
         pvars->damage.health = 10.0f;

@@ -4,6 +4,7 @@
 /* Pvars, the own data behind Moby.pvars, of the moby classes in the final boss code.
    Fields named unk_XX are read or written, but their meaning is not known. */
 
+#include "structs/shared_gameplay_records.h"
 #include "common.h"
 #include "pvars/soldier_bot.h"
 #include "vu0.h"
@@ -121,14 +122,11 @@ struct DropMissileVars {
 
 /* Used by enemy_pair_anim_blend, enemy_pair_frame_end and 4 more. */
 struct EnemyPairVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
-    /* 0x070 */ u8 unk_70[0xf0];
+    /* 0x070 */ struct WalkerRecord walker;
     /* 0x160 */ struct HitReaction reaction;
-    /* 0x220 */ vu0_v4 point;
-    /* 0x230 */ u8 unk_230[4];
-    /* 0x234 */ s16 unk_234;
-    /* 0x236 */ u8 unk_236[0xa];
+    /* 0x220 */ struct TargetInfo target_info;
     /* 0x240 */ s32 unk_240;
     /* 0x244 */ u8 unk_244[0xc];
     /* 0x250 */ u8 layer[0x80];
@@ -169,23 +167,12 @@ struct EruptionPatchVars {
 
 /* The final boss: Nefarious on foot, with two arm mobys (final_boss_update). */
 struct FinalBossVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
-    /* 0x070 */ f32 unk_70;
-    /* 0x074 */ f32 unk_74;
-    /* 0x078 */ f32 unk_78;
-    /* 0x07C */ f32 unk_7C;
-    /* 0x080 */ f32 unk_80;
-    /* 0x084 */ u8 unk_84[0x18];
-    /* 0x09C */ f32 unk_9C;
-    /* 0x0A0 */ f32 unk_A0;
-    /* 0x0A4 */ u8 unk_A4[0x4];
-    /* 0x0A8 */ s32 unk_A8;
-    /* 0x0AC */ u8 unk_AC[0xB4];
+    /* 0x070 */ struct WalkerRecord walker;
     /* 0x160 */ struct HitReaction reaction;
-    /* 0x220 */ u8 unk_220[0x14];
-    /* 0x234 */ s16 unk_234;
-    /* 0x236 */ u8 unk_236[0x8A];
+    /* 0x220 */ struct TargetInfo target_info;
+    /* 0x240 */ u8 unk_240[0x80];
     /* 0x2C0 */ s32 zone_2C0;
     /* 0x2C4 */ f32 scale_2C4;
     /* 0x2C8 */ s32 zone_2C8;
@@ -265,30 +252,21 @@ struct FinalBossVars {
 
 /* The machine before him: a body, a turret and a cannon moby (final_l20_boss_update). */
 struct FinalL20BossVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
-    /* 0x070 */ f32 unk_70;
-    /* 0x074 */ f32 unk_74;
-    /* 0x078 */ f32 unk_78;
-    /* 0x07C */ f32 unk_7C;
-    /* 0x080 */ f32 unk_80;
-    /* 0x084 */ u8 unk_84[0x18];
-    /* 0x09C */ f32 unk_9C;
-    /* 0x0A0 */ f32 unk_A0;
-    /* 0x0A4 */ u8 unk_A4[0xBC];
+    /* 0x070 */ struct WalkerRecord walker;
     /* 0x160 */ struct HitReaction reaction;
-    /* 0x220 */ u8 unk_220[0x14];
-    /* 0x234 */ s16 unk_234;
-    /* 0x236 */ u8 unk_236[0x8A];
+    /* 0x220 */ struct TargetInfo target_info;
+    /* 0x240 */ u8 unk_240[0x80];
     /* 0x2C0 */ s32 zone_2C0;
     /* 0x2C4 */ f32 scale_2C4;
     /* 0x2C8 */ s32 zone_2C8;
     /* 0x2CC */ f32 scale_2CC;
-    /* 0x2D0 */ s32 unk_2D0;
+    /* 0x2D0 */ s32 give_up_timer;
     /* 0x2D4 */ u8 unk_2D4[0x2];
-    /* 0x2D6 */ s16 unk_2D6;
-    /* 0x2D8 */ s32 unk_2D8;
-    /* 0x2DC */ s32 unk_2DC;
+    /* 0x2D6 */ s16 react_delay;
+    /* 0x2D8 */ s32 alerted;
+    /* 0x2DC */ s32 moby_index;
     /* 0x2E0 */ struct Moby *cannon;
     /* 0x2E4 */ struct Moby *turret;
     /* 0x2E8 */ s32 unk_2E8;
@@ -538,15 +516,15 @@ struct MobyFadeTimerVars {
 struct PathFlyerVars {
     /* 0x000 */ u8 unk_00[0x70];
     /* 0x070 */ s32 unk_70;
-    /* 0x074 */ f32 unk_74;
-    /* 0x078 */ f32 unk_78;
-    /* 0x07C */ f32 unk_7C;
-    /* 0x080 */ f32 unk_80;
+    /* 0x074 */ f32 clearance;
+    /* 0x078 */ f32 step_up;
+    /* 0x07C */ f32 step_down;
+    /* 0x080 */ f32 max_slope;
     /* 0x084 */ u8 unk_84[0x18];
-    /* 0x09C */ f32 unk_9C;
-    /* 0x0A0 */ f32 unk_A0;
+    /* 0x09C */ f32 gravity;
+    /* 0x0A0 */ f32 turn_limit;
     /* 0x0A4 */ u8 unk_A4[4];
-    /* 0x0A8 */ u32 unk_A8;
+    /* 0x0A8 */ u32 walker_flags;
     /* 0x0AC */ u8 unk_AC[0x64];
     /* 0x110 */ vu0_v4 velocity;
     /* 0x120 */ u8 unk_120[0x120];
@@ -568,7 +546,7 @@ struct RedOrbGlowVars {
 struct RedOrbVars {
     /* 0x00 */ f32 roll_a;
     /* 0x04 */ f32 roll_b;
-    /* 0x08 */ s32 unk_08;
+    /* 0x08 */ s32 life;
     /* 0x0C */ f32 unk_0C;
     /* 0x10 */ u8 unk_10[4];
     /* 0x14 */ s16 rebuild_time;

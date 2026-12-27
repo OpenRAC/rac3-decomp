@@ -40,7 +40,7 @@ void check_moby_ground_mover(struct Moby *moby, struct WalkerRecord *walker)
     int ground_moby = walker->ground_moby;
     if (ground_moby != 0) {
         if (moby_carry_pose(moby, ground_moby, &moby->position, &moby->rotation, &moby->position, &moby->rotation) != 0) {
-            walker->unk_94 |= 0x40;
+            walker->status |= 0x40;
         }
     }
 }
@@ -49,11 +49,11 @@ void check_moby_ground_mover(struct Moby *moby, struct WalkerRecord *walker)
 /* localdecomp:start func_L01_0045B958 */
 typedef struct {
     /* 0x00 */ u8 pad[0x1C];
-    /* 0x1C */ MobyWalker *target;
+    /* 0x1C */ struct WalkerRecord *target;
 } MobyWalkerLink;
 /* from rac4-decomp's func_00142220 */
 /* Returns the moby's walker block, the pointer at pvar +0x1C. */
-MobyWalker *moby_get_walker(struct Moby *moby) {
+struct WalkerRecord *moby_get_walker(struct Moby *moby) {
     return (*(MobyWalkerLink **)&moby->pvar)->target;
 }
 /* localdecomp:end func_L01_0045B958 */
@@ -70,27 +70,27 @@ extern s32 coll_sphere_push(f32 *, s32, struct Moby *, f32);
 /* One collision pass for a walker: tests a sphere above the moby (offset along its forward axis
    if set), and if it touches something records the contact and pushes the moby out. Returns
    whether it did. */
-s32 walker_collide_sphere(struct Moby *moby, struct WalkerCollideSphereRecord *walker) {
+s32 walker_collide_sphere(struct Moby *moby, struct WalkerRecord *walker) {
     vu0_v4 center;
     vu0_v4 offset;
     vu0_v4 forward;
 
-    if (walker->unk_38 & 0x400) {
-        vec_set_length(&offset.x, &moby->matrix[2].x, walker->unk_04 + walker->unk_00);
+    if (walker->flags & 0x400) {
+        vec_set_length(&offset.x, &moby->matrix[2].x, walker->clearance + walker->radius);
     } else {
         qzero(&offset);
-        offset.z = walker->unk_04 + walker->unk_00;
+        offset.z = walker->clearance + walker->radius;
     }
-    if (walker->unk_EC != 0.0f) {
-        vec_set_length(&forward.x, &moby->matrix[0].x, walker->unk_EC);
+    if (walker->forward_offset != 0.0f) {
+        vec_set_length(&forward.x, &moby->matrix[0].x, walker->forward_offset);
         vec_add_ab(&offset, &offset, &forward);
     }
     vec_add_ba(&center, &moby->position, &offset);
-    if (coll_sphere_push(&center.x, (walker->unk_38 & 2) ? 6 : 4, moby, walker->unk_00)) {
+    if (coll_sphere_push(&center.x, (walker->flags & 2) ? 6 : 4, moby, walker->radius)) {
         struct CollResult *hit = &coll_result;
-        walker->moby = hit->moby;
-        walker->pos = hit->pos;
-        if (hit->moby != 0 && hit->count < 0 && hit->corrected.z > center.z) {
+        walker->contact_moby = hit->moby;
+        walker->contact = hit->pos;
+        if (hit->moby != 0 && hit->surface < 0 && hit->corrected.z > center.z) {
             hit->corrected.z = center.z;
         }
         center = coll_resolved_position;
@@ -108,19 +108,19 @@ extern s32 spline_wall_push_xy(s32, f32, u8 *, f32 *);
    contact, sets status 0x10 and returns 1. */
 s32 walker_collide_boundary(struct Moby *moby, struct WalkerRecord *walker) {
     vu0_v4 old_position;
-    if (walker->spline_index == -1) {
+    if (walker->boundary_path == -1) {
         return 0;
     }
-    if (walker->unk_9C & 1) {
+    if (walker->state & 1) {
         return 0;
     }
     old_position = moby->position;
-    if (spline_wall_push_xy(walker->spline_index, walker->walker, (u8 *)&old_position, &moby->position.x) == 0) {
+    if (spline_wall_push_xy(walker->boundary_path, walker->radius, (u8 *)&old_position, &moby->position.x) == 0) {
         return 0;
     }
-    vec_sub_ba(&walker->position, &old_position, &moby->position);
-    vec_set_length(&walker->position.x, &walker->position.x, walker->walker);
-    walker->unk_94 |= 16;
+    vec_sub_ba(&walker->contact, &old_position, &moby->position);
+    vec_set_length(&walker->contact.x, &walker->contact.x, walker->radius);
+    walker->status |= 16;
     return 1;
 }
 /* localdecomp:end func_L01_0045BAC0 */

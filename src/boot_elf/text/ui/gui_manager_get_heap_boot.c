@@ -158,7 +158,7 @@ struct GuiSweepSweeper *gui_sweep_init(struct GuiSweepSweeper *sweeper, s32 firs
     sweeper->unk_08 = first;
     sweeper->last = last;
     sweeper->callback_fn = callback_fn;
-    sweeper->unk_0C = arg;
+    sweeper->context = arg;
     sweeper->unk_00 = 0;
     return sweeper;
 }

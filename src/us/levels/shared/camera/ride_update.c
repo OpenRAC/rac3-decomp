@@ -15,12 +15,12 @@ typedef struct {
     s32 level_cuboids_index;                  /* 0x00 */
     u8 pad4[0x24 - 0x4];
     s32 flag;                 /* 0x24 */
-    s32 unk_28;                 /* 0x28 */
+    s32 origin_moby;                 /* 0x28 */
     s32 unk_2C;                 /* 0x2C */
     u8 pad30[0x38 - 0x30];
     s32 unk_38;                 /* 0x38 */
     u8 pad3C[0x40 - 0x3C];
-    s32 unk_40;                 /* 0x40 */
+    s32 linked_moby;                 /* 0x40 */
     s32 unk_44;                 /* 0x44 */
     u8 pad48[0x4C - 0x48];
     s32 sound;               /* 0x4C */
@@ -30,15 +30,15 @@ typedef struct {
     s32 unk_60;                 /* 0x60 */
     s32 unk_64;                 /* 0x64 */
     s32 level_cuboids_index2;                 /* 0x68 */
-    s32 unk_6C;                 /* 0x6C */
+    s32 cuboid_index;                 /* 0x6C */
     u8 pad70[0xB0 - 0x70];
     u8 unk_B0;                  /* 0xB0 */
-    u8 unk_B1;                  /* 0xB1 */
+    u8 camera_was_reset;                  /* 0xB1 */
     u8 padB2[0xB4 - 0xB2];
-    s32 unk_B4;                 /* 0xB4 */
-    s32 unk_B8;                 /* 0xB8 */
+    s32 timer;                 /* 0xB4 */
+    s32 timer_reload;                 /* 0xB8 */
     u8 padBC[0x130 - 0xBC];
-    f32 unk_130;                /* 0x130 */
+    f32 axis_origin;                /* 0x130 */
     f32 unk_134;                /* 0x134 */
     u8 pad138[0x140 - 0x138];
     vu0_v4 unk_140;             /* 0x140 */
@@ -111,7 +111,7 @@ void ride_update_us(struct Moby *self) {
     }
     switch (self->state) {
     case 1:
-        if ((obj->unk_2C == -1 && obj->unk_40 == -1) || ride_group_activate(self, obj)) {
+        if ((obj->unk_2C == -1 && obj->linked_moby == -1) || ride_group_activate(self, obj)) {
             moby_set_state(self, 2, -1);
         }
         break;
@@ -120,8 +120,8 @@ void ride_update_us(struct Moby *self) {
         if (t == 0x74 || t == 0x31 || t == 0x65) {
             break;
         }
-        if (obj->unk_B4 == D_L01_001DFBC0_003CE1F8 - 1) {
-        if (obj->unk_6C != -1 && point_in_cuboid_us(&HERO.pos, obj->unk_6C, 0)) {
+        if (obj->timer == D_L01_001DFBC0_003CE1F8 - 1) {
+        if (obj->cuboid_index != -1 && point_in_cuboid_us(&HERO.pos, obj->cuboid_index, 0)) {
             ent = &level_cuboids_l01_us[obj->level_cuboids_index2];
             if (obj->unk_60) {
                 ride_held_moby_place(self, obj);
@@ -157,28 +157,28 @@ void ride_update_us(struct Moby *self) {
             moby_set_state(self, 3, -1);
         }
         } else {
-            if ((obj->unk_6C != -1 && point_in_cuboid_us(&HERO.pos, obj->unk_6C, 0)) || point_in_cuboid_us(&HERO.pos, obj->level_cuboids_index, 0)) {
+            if ((obj->cuboid_index != -1 && point_in_cuboid_us(&HERO.pos, obj->cuboid_index, 0)) || point_in_cuboid_us(&HERO.pos, obj->level_cuboids_index, 0)) {
                 ride_block_look_us(self);
             }
-            obj->unk_B4 = D_L01_001DFBC0_003CE1F8;
-            obj->unk_B1 = 0;
+            obj->timer = D_L01_001DFBC0_003CE1F8;
+            obj->camera_was_reset = 0;
         }
         break;
     case 3:
         t = moby_state_entered(self);
         m = self->matrix;
         if (t) {
-            if (obj->unk_28 != -1) {
-                obj->unk_130 = vec3_dot_us(&moby_array_base_veldin_us[obj->unk_28].position, m);
+            if (obj->origin_moby != -1) {
+                obj->axis_origin = vec3_dot_us(&moby_array_base_veldin_us[obj->origin_moby].position, m);
             } else {
-                obj->unk_130 = vec3_dot_us(&self->position, m);
+                obj->axis_origin = vec3_dot_us(&self->position, m);
             }
         }
         ride_update_progress(self, obj);
         ride_camera_steer(self, obj);
         ride_group_place_on_slots(self, obj);
         ride_particles_tick(self, obj);
-        d = vec3_dot_us(&HERO.pos, m) - obj->unk_130;
+        d = vec3_dot_us(&HERO.pos, m) - obj->axis_origin;
         if (ride_start_distance_us < d) {
             vec_scale_us(&v, m, 20.0f);
             vec_add_ab(&v, &v, &level_cuboids_l01_us[obj->level_cuboids_index].position);
@@ -191,7 +191,7 @@ void ride_update_us(struct Moby *self) {
         ride_update_progress(self, obj);
         ride_camera_steer(self, obj);
         ride_particles_tick(self, obj);
-        d = vec3_dot_us(&HERO.pos, self->matrix) - obj->unk_130;
+        d = vec3_dot_us(&HERO.pos, self->matrix) - obj->axis_origin;
         if (ride_exit_distance_us < d || (obj->unk_60 && ride_exit_distance_alt_us < d)) {
             func_L01_004FC518_003CE1F8(0x69, 1);
             moby_set_state(self, 5, -1);
@@ -213,18 +213,18 @@ void ride_update_us(struct Moby *self) {
         break;
     case 6:
         if (moby_state_entered(self)) {
-            if (obj->unk_28 != -1) {
-                obj->unk_130 = vec3_dot_us(&moby_array_base_veldin_us[obj->unk_28].position, self->matrix);
+            if (obj->origin_moby != -1) {
+                obj->axis_origin = vec3_dot_us(&moby_array_base_veldin_us[obj->origin_moby].position, self->matrix);
             } else {
-                obj->unk_130 = vec3_dot_us(&self->position, self->matrix);
+                obj->axis_origin = vec3_dot_us(&self->position, self->matrix);
             }
-            obj->unk_B4 = 0x50;
+            obj->timer = 0x50;
         }
         ride_update_progress(self, obj);
         ride_camera_steer(self, obj);
         ride_group_place_on_slots(self, obj);
         ride_particles_tick(self, obj);
-        if (timer_tick_us(&obj->unk_B4)) {
+        if (timer_tick_us(&obj->timer)) {
             vec_scale_us(&v, self->matrix, 20.0f);
             vec_add_ab(&v, &v, &level_cuboids_l01_us[obj->level_cuboids_index].position);
             hero_move_to(&v, 0, self->rotation.z);
@@ -236,7 +236,7 @@ void ride_update_us(struct Moby *self) {
         ride_camera_steer(self, obj);
         ride_group_place_on_slots(self, obj);
         ride_particles_tick(self, obj);
-        d = vec3_dot_us(&HERO.pos, self->matrix) - obj->unk_130;
+        d = vec3_dot_us(&HERO.pos, self->matrix) - obj->axis_origin;
         if (ride_exit_distance_us < d || (obj->unk_60 && ride_exit_distance_alt_us < d)) {
             func_L01_004FC518_003CE1F8(0x69, 1);
             moby_set_state(self, 8, -1);
@@ -261,14 +261,14 @@ void ride_update_us(struct Moby *self) {
     case 9:
         ride_update_progress(self, obj);
         if (moby_state_entered(self)) {
-            obj->unk_B4 = obj->unk_B8;
+            obj->timer = obj->timer_reload;
             ride_particles_emit_us(self, obj);
         }
         ride_group_place_on_slots(self, obj);
         ride_particles_tick(self, obj);
         ride_hero_and_group_update_us(self, obj);
         ride_camera_update_us(self, obj, 1);
-        if (timer_tick_us(&obj->unk_B4)) {
+        if (timer_tick_us(&obj->timer)) {
             ride_group_launch(self, obj);
             moby_set_state(self, 10, -1);
         }
@@ -310,7 +310,7 @@ void ride_update_us(struct Moby *self) {
         ride_particles_tick(self, obj);
         break;
     case 11:
-        idx = obj->unk_40;
+        idx = obj->linked_moby;
         if (idx != -1) {
             if (((struct Moby *)((u8 *)moby_array_base_veldin_us + (idx << 8)))->mode_flags & 2) {
                 moby_set_state(self, 1, -1);
@@ -321,7 +321,7 @@ void ride_update_us(struct Moby *self) {
         break;
     case 12:
         if (HERO.ground_frames != 0 && HERO.air_frames == 0) {
-            if (obj->unk_B0 != 0 || obj->unk_40 != -1) {
+            if (obj->unk_B0 != 0 || obj->linked_moby != -1) {
                 moby_set_state(self, 11, -1);
             } else {
                 moby_remove_us(self);

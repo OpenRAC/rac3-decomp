@@ -58,17 +58,17 @@ void triggered_riser_update(struct Moby *moby) {
         pvars->unk_94 = (s32)((f32)pvars->unk_94 * 50.0f);
         if (pvars->unk_98 != 0) {
             *(vu0_q *)&moby->position = pvars->position;
-            pvars->unk_A0 = pvars->unk_94;
+            pvars->timer = pvars->unk_94;
         } else {
             *(vu0_q *)&moby->position = pvars->unk_80.q;
-            pvars->unk_A0 = 0;
+            pvars->timer = 0;
         }
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (pvars->unk_98 != 0 && pvars->unk_A0 < pvars->unk_94) {
+        if (pvars->unk_98 != 0 && pvars->timer < pvars->unk_94) {
             moby_set_state(moby, 2, -1);
-        } else if (pvars->unk_98 == 0 && pvars->unk_A0 > 0) {
+        } else if (pvars->unk_98 == 0 && pvars->timer > 0) {
             moby_set_state(moby, 3, -1);
         }
         break;
@@ -78,17 +78,17 @@ void triggered_riser_update(struct Moby *moby) {
         if (id == -1 || (e = (struct SoundSlot *)(sound_slots_base + (id << 7)), e->owner != moby) || e->state == 0) {
             pvars->sound = moby_play_sound(0, 4, moby);
         }
-        pvars->unk_A0 = pvars->unk_A0 + 1;
-        fraction = (f32)pvars->unk_A0 / (f32)pvars->unk_94;
+        pvars->timer = pvars->timer + 1;
+        fraction = (f32)pvars->timer / (f32)pvars->unk_94;
         vec_sub_ab(delta, &pvars->position, &pvars->unk_80);
         vec_scale(delta, delta, fraction);
         vec_add_ba(&moby->position, delta, &pvars->unk_80);
         if (pvars->unk_98 == 0) {
             moby_set_state(moby, 3, -1);
-        } else if (pvars->unk_A0 >= pvars->unk_94) {
+        } else if (pvars->timer >= pvars->unk_94) {
             s32 id2;
             struct SoundSlot *e2;
-            pvars->unk_A0 = pvars->unk_94;
+            pvars->timer = pvars->unk_94;
             id2 = pvars->sound;
             if (id2 != -1) {
                 e2 = (struct SoundSlot *)(sound_slots_base + (id2 << 7));
@@ -108,17 +108,17 @@ void triggered_riser_update(struct Moby *moby) {
         if (id == -1 || (e = (struct SoundSlot *)(sound_slots_base + (id << 7)), e->owner != moby) || e->state == 0) {
             pvars->sound = moby_play_sound(0, 4, moby);
         }
-        timer_tick(&pvars->unk_A0);
-        fraction = (f32)pvars->unk_A0 / (f32)pvars->unk_94;
+        timer_tick(&pvars->timer);
+        fraction = (f32)pvars->timer / (f32)pvars->unk_94;
         vec_sub_ab(delta, &pvars->position, &pvars->unk_80);
         vec_scale(delta, delta, fraction);
         vec_add_ba(&moby->position, delta, &pvars->unk_80);
         if (pvars->unk_98 != 0) {
             moby_set_state(moby, 2, -1);
-        } else if (pvars->unk_A0 <= 0) {
+        } else if (pvars->timer <= 0) {
             s32 id2;
             struct SoundSlot *e2;
-            pvars->unk_A0 = 0;
+            pvars->timer = 0;
             id2 = pvars->sound;
             if (id2 != -1) {
                 e2 = (struct SoundSlot *)(sound_slots_base + (id2 << 7));

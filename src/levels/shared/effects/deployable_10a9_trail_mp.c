@@ -84,8 +84,8 @@ void deployable_10a9_trail_mp(struct Moby *moby, vu0_v4 *current_pos, vu0_v4 *pr
         __asm__("vadd.xyz %0, %1, %2" : "=j"(qa) : "j"(qa), "j"(qb));
         __asm__("sqc2 %1, %0" : "=m"(pos) : "j"(qa));
         if (particle != 0) {
-            particle->unk_02 = *g->unk_5C;
-            particle->unk_03 = size == 0x40 ? 0x48 : 0x44;
+            particle->texture = *g->unk_5C;
+            particle->blend = size == 0x40 ? 0x48 : 0x44;
         }
     }
     if (pvars->counter >= 0x32) {
@@ -102,7 +102,7 @@ void deployable_10a9_trail_mp(struct Moby *moby, vu0_v4 *current_pos, vu0_v4 *pr
         particle = particle_spawn_with_velocity_mp(&moby->position, &p, c, 0xFF, rand_int_mp(8, 0x11), 0, -1, -1, 0, 94500.0f);
         if (particle != 0) {
             *(f32 *)&particle->unk_2C = 0.0024f;
-            particle->unk_02 = *sparkle_textures;
+            particle->texture = *sparkle_textures;
         }
     }
 }

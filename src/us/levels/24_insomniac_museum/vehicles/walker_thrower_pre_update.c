@@ -75,14 +75,14 @@ s32 museum_walker_init_us(void *o) {
     s->unk_A0 = 0.2443461f;
     s->unk_9C = 0.083333336f;
     walker_set_params(obj, D_L24_001DD55C_00353F00 * 0.00027777778f, D_L24_001DD558_00353F00 * 0.016666668f, D_L24_001DD564_00353F00 * 0.017453292f * 0.00027777778f, D_L24_001DD560_00353F00 * 0.017453292f * 0.016666668f);
-    s->damage.unk_28 = 0x14;
-    s->damage.unk_2A = 0xE;
+    s->damage.look_distance = 0x14;
+    s->damage.look_height = 0xE;
     if (s->damage.max_health == 0) {
         s->damage.max_health = 10;
         s->damage.health = 10.0f;
     }
     s->damage.aim_height = 1.2f;
-    s->damage.unk_09 = 1;
+    s->damage.hit_sound = 1;
     s->damage.life_state = 1;
     s->unk_2DC = 0;
     moby_set_state(obj, 1, 0);

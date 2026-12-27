@@ -44,27 +44,27 @@ void vidcomic_beam_walker_init(struct Moby *moby) {
 
     pvars->reaction.state = 3;
     pvars->reaction.behavior = moby->behavior;
-    pvars->unk_38 = 3;
-    pvars->unk_A4 = size_scale * 0.05f;
+    pvars->team = 3;
+    pvars->walker.stop_distance = size_scale * 0.05f;
     pvars->reaction.probe_range = 0.5f;
     pvars->reaction.probe_offset = 0.5f;
     pvars->reaction.repel = 0.4f;
-    pvars->unk_74 = size_scale * 0.25f;
-    pvars->unk_70 = size_scale * 0.5f;
-    pvars->unk_78 = 0.4f;
-    pvars->unk_7C = 0.4f;
-    pvars->unk_80 = 0.7853982f;
-    pvars->unk_84 = 0.25132743f;
-    pvars->unk_88 = 0.25132743f;
-    pvars->unk_A0 = 0.5235988f;
+    pvars->walker.clearance = size_scale * 0.25f;
+    pvars->walker.radius = size_scale * 0.5f;
+    pvars->walker.step_up = 0.4f;
+    pvars->walker.step_down = 0.4f;
+    pvars->walker.max_slope = 0.7853982f;
+    pvars->walker.turn_accel = 0.25132743f;
+    pvars->walker.turn_brake = 0.25132743f;
+    pvars->walker.turn_limit = 0.5235988f;
     pvars->position = moby->position;
-    pvars->unk_90 = size_scale * 0.0012f;
-    pvars->unk_94 = size_scale * 0.0012f;
-    pvars->unk_98 = size_scale * 0.24000001f;
-    pvars->unk_84 = 0.010053097f;
-    pvars->unk_88 = 0.010053097f;
-    pvars->unk_8C = 0.50265485f;
-    pvars->unk_A8 |= 0x10;
+    pvars->walker.accel = size_scale * 0.0012f;
+    pvars->walker.brake = size_scale * 0.0012f;
+    pvars->walker.max_speed = size_scale * 0.24000001f;
+    pvars->walker.turn_accel = 0.010053097f;
+    pvars->walker.turn_brake = 0.010053097f;
+    pvars->walker.max_turn_speed = 0.50265485f;
+    pvars->walker.flags |= 0x10;
     moby_point_position(moby, 2, &pvars->unk_2B0);
     moby_point_position(moby, 3, &pvars->unk_2C0);
     *(s32 *)&pvars->moby = vidcomic_beam_spawn(&pvars->unk_2B0, moby, &pvars->unk_2C0, 0x32, 0x32, 0x14, 5, 0xFF0808,
@@ -194,7 +194,7 @@ void vidcomic_bomber_update(struct Moby *moby) {
         pvars->position = moby->position;
         pvars->unk_70 = moby->scale * 1.6f / moby->pclass->scale;
         pvars->unk_74 = moby->scale * 1.6f / moby->pclass->scale;
-        pvars->unk_80 = 0;
+        pvars->timer = 0;
         if (pvars->flags & 2) {
             moby_set_state(moby, 5, -1);
         } else {
@@ -253,17 +253,17 @@ void vidcomic_bomber_take_hit(struct Moby *moby) {
     struct MobyHit *hit;
     f32 damage;
 
-    timer_tick(&pvars->unk_80);
+    timer_tick(&pvars->timer);
     moby_colour_pulse_update(moby, &pvars->pulse);
     hit = damage_queue_get(moby, 0x10000, 0);
     if (hit != 0) {
         moby->hit = 0xFF;
         damage = hit->damage;
-        if (damage > 0.0f && moby->state != 0x42 && pvars->unk_80 == 0) {
+        if (damage > 0.0f && moby->state != 0x42 && pvars->timer == 0) {
             pvars->pulse.to[0] = 0xFF;
             pvars->unk_00 -= damage;
             moby_hit_flash_start_front(moby, &pvars->pulse);
-            pvars->unk_80 = vidcomic_bomber_hit_cooldown_frames;
+            pvars->timer = vidcomic_bomber_hit_cooldown_frames;
             if (pvars->unk_00 <= 0.0f) {
                 explosion_spawn(&moby->position, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, pvars->unk_7C / 3.0f, 1.0f, 0.0f, 0.0f,
                                   1, 1, 0, 0, 1, 1, 0, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF,

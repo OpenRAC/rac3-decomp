@@ -15,7 +15,7 @@ typedef struct {
 typedef struct {
     CreateItem h;
     char str[0xC8];
-    s32 unk_110;
+    s32 max_length;
     u8 unk_114, unk_115, unk_116;
     u8 pad117;
 } CreateEditField;
@@ -24,7 +24,7 @@ typedef struct {
     CreateItem h;
     s32 count;
     s32 *values;
-    s32 unk_50;
+    s32 selection;
     u8 pad54[0x70 - 0x54];
 } CreateChoice;
 
@@ -36,15 +36,15 @@ typedef struct {
 
 typedef struct {
     CreateItem h;
-    u8 unk_48;
+    u8 text_mode;
     u8 pad49[3];
     s32 rows;
 } CreatePanel;
 
 typedef struct {
     CreateItem h;
-    s32 unk_48;
-    s32 unk_4C;
+    s32 page_id;
+    s32 item_count;
     void *items[0x60];
 } D_00699838;
 
@@ -77,7 +77,7 @@ static __inline__ void T_init_00699838(CreateEditField *t, void *text, f32 x, f3
         t->str[0xC7] = 0;
     }
     t->unk_114 = c0;
-    t->unk_110 = n;
+    t->max_length = n;
     t->unk_115 = c1;
     t->unk_116 = c2;
 }
@@ -88,7 +88,7 @@ static __inline__ void S_init_00699838(CreateChoice *t, void *text, f32 x, f32 y
     t->h.type = 3;
     t->count = count;
     t->values = values;
-    t->unk_50 = 0;
+    t->selection = 0;
 }
 
 /* Prepare the number selector description. */
@@ -120,14 +120,14 @@ static __inline__ void A_init_00699838(CreatePanel *t, void *text, f32 x, f32 y,
 static __inline__ void B_init_00699838(CreatePanel *t, void *text, f32 x, f32 y, f32 w, f32 h) {
     lab_00699838(&t->h, text, x, y, w, h);
     t->h.type = 4;
-    t->unk_48 = 0;
+    t->text_mode = 0;
 }
 
 /* Prepare the page description. */
 static __inline__ void D_init_00699838(D_00699838 *t) {
     lab_00699838(&t->h, 0, 1.0f, 1.0f, 1.0f, 1.0f);
-    t->unk_48 = 0x2E;
-    t->unk_4C = 0;
+    t->page_id = 0x2E;
+    t->item_count = 0;
     t->h.x = 0;
     t->h.y = 0;
     t->h.w = 1.0f;
@@ -195,7 +195,7 @@ struct MpCreateScreen *mp_create_init_us(struct MpCreateScreen *self) {
         B_init_00699838(&i13, D_001DCA08_sda, 0.708f, 0.631f, 0.385f, 0.44099998f);
         i13.rows = rows13;
         D_init_00699838(&d);
-        d.unk_4C = 0xE;
+        d.item_count = 0xE;
         d.items[0] = &i0;
         d.items[1] = &i1;
         d.items[2] = &i2;

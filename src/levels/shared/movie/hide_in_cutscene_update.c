@@ -24,8 +24,8 @@
 
 typedef struct {
     /* 0x00 */ u8 pad[0x60];
-    /* 0x60 */ s32 unk_60;
-    /* 0x64 */ s32 unk_64;
+    /* 0x60 */ s32 moby_index;
+    /* 0x64 */ s32 cuboid_index;
 } GalacticRangerThrowSettings;
 typedef struct {
     /* 0x000 */ u8 pad[0x47C];
@@ -215,7 +215,7 @@ void galactic_ranger_update(u8 *moby) {
     if (game_mode_in_cutscene() == 0 && ((struct Moby *)moby)->state != 3) {
         class_data = (struct GalacticRangerClassData2 *)((struct Moby *)moby)->pclass;
         ((struct Moby *)moby)->mode_flags &= ~0x41;
-        ((struct Moby *)moby)->mode_flags |= class_data->unk_44 & 0x1000;
+        ((struct Moby *)moby)->mode_flags |= class_data->mode_flags & 0x1000;
         ((struct Moby *)moby)->collision = class_data->collision;
         if (vars->torso != 0) {
             ((struct GalacticRangerRecord3 *)vars->torso)->unk_34 &= ~0x41;
@@ -294,7 +294,7 @@ void galactic_ranger_update(u8 *moby) {
             walker_set_params(moby, 0.0028000001f, 0.050000004f, 0.020106195f, 2.0106194f);
             galactic_ranger_torso_follow((struct Moby *)moby, 6, 0, vars->blend_ticks, 1.0f);
         }
-        f9 = vars->unk_240 / vars->unk_1B8;
+        f9 = vars->walker_speed / vars->max_speed;
         if (f9 < 0.7f) {
             f9 = 0.7f;
         }
@@ -309,7 +309,7 @@ void galactic_ranger_update(u8 *moby) {
             walker_set_params(moby, 0.0096f, 0.15f, 0.020106195f, 2.0106194f);
             galactic_ranger_torso_follow((struct Moby *)moby, 7, 0, vars->blend_ticks, 1.0f);
         }
-        f10 = vars->unk_240 / vars->unk_1B8;
+        f10 = vars->walker_speed / vars->max_speed;
         if (f10 < 0.7f) {
             f10 = 0.7f;
         }
@@ -418,20 +418,20 @@ void galactic_ranger_update(u8 *moby) {
             controller_set_action_done(((struct Moby *)moby)->parent, 0);
             walker_set_params(moby, 0.0096f, 0.15f, 0.0050265486f, 0.50265485f);
             galactic_ranger_torso_follow((struct Moby *)moby, 9, 0, vars->blend_ticks, 1.0f);
-            vec_scale(&vars->unk_230.x, moby + 0xC0, (level_current == 1 && ((struct GalacticRangerRecord *)((struct Moby *)moby)->parent)->unk_B2 == 0x1A) ? 0.24000001f : 0.16000001f);
-            vars->unk_230.z = (level_current == 1 && ((struct GalacticRangerRecord *)((struct Moby *)moby)->parent)->unk_B2 == 0x1A) ? 0.66f : 0.6f;
-            vars->unk_268 = -1;
-            qzero(&vars->unk_1E0);
+            vec_scale(&vars->walker_velocity.x, moby + 0xC0, (level_current == 1 && ((struct GalacticRangerRecord *)((struct Moby *)moby)->parent)->unk_B2 == 0x1A) ? 0.24000001f : 0.16000001f);
+            vars->walker_velocity.z = (level_current == 1 && ((struct GalacticRangerRecord *)((struct Moby *)moby)->parent)->unk_B2 == 0x1A) ? 0.66f : 0.6f;
+            vars->ground_material = -1;
+            qzero(&vars->ground_normal);
             vars->unk_220 = 0;
-            vars->unk_218 = 0;
-            vars->unk_21C = 0;
+            vars->ground_moby = 0;
+            vars->walker_count = 0;
         }
-        f15 = vars->unk_230.z - 0.012f;
-        vars->unk_230.z = f15;
-        vars->unk_230.x *= 0.99f;
-        vars->unk_230.y *= 0.99f;
+        f15 = vars->walker_velocity.z - 0.012f;
+        vars->walker_velocity.z = f15;
+        vars->walker_velocity.x *= 0.99f;
+        vars->walker_velocity.y *= 0.99f;
         if (f15 < -0.8000001f) {
-            vars->unk_230.z = -0.8000001f;
+            vars->walker_velocity.z = -0.8000001f;
         }
         if (((struct Moby *)moby)->position.z < ((GalacticRangerRecordUnk68 *)((struct GalacticRangerRecord *)((struct GalacticRangerRecord *)((struct Moby *)moby)->parent)->unk_B8)->unk_68)->unk_88) {
             moby_set_state((struct Moby *)moby, 0x1C, -1);
@@ -450,15 +450,15 @@ void galactic_ranger_update(u8 *moby) {
         if (moby_state_entered(moby) != 0) {
             controller_set_action_done(((struct Moby *)moby)->parent, 0);
             vars->unk_484 += rand_range(-0.08726646f, 0.08726646f);
-            vars->unk_230.x = fast_cos(vars->unk_484) * 0.20000002f;
+            vars->walker_velocity.x = fast_cos(vars->unk_484) * 0.20000002f;
             f16 = fast_sin(vars->unk_484) * 0.20000002f;
             vars->unk_220 = 0;
-            vars->unk_218 = 0;
-            qzero(&vars->unk_1E0);
-            vars->unk_21C = 0;
-            vars->unk_230.y = f16;
-            vars->unk_230.z = 0.16000001f;
-            vars->unk_268 = -1;
+            vars->ground_moby = 0;
+            qzero(&vars->ground_normal);
+            vars->walker_count = 0;
+            vars->walker_velocity.y = f16;
+            vars->walker_velocity.z = 0.16000001f;
+            vars->ground_material = -1;
             galactic_ranger_torso_follow((struct Moby *)moby, 0xE, 2, vars->blend_ticks, 1.0f);
         }
         galactic_ranger_hover(moby, vars);
@@ -505,7 +505,7 @@ void galactic_ranger_update(u8 *moby) {
         if (moby_state_entered(moby) != 0) {
             controller_set_action_done(((struct Moby *)moby)->parent, 0);
             vars->unk_554 = 0;
-            vars->unk_1C8 &= ~1;
+            vars->walker_flags &= ~1;
             galactic_ranger_torso_follow((struct Moby *)moby, 0x12, 0, vars->blend_ticks, 1.0f);
         }
         if (vars->unk_558 == 0) {
@@ -615,7 +615,7 @@ void galactic_ranger_update(u8 *moby) {
                 moby_anim_blend((u8 *)vars->torso, ((struct Moby *)moby)->cur_seq, ((struct Moby *)moby)->cur_key, vars->blend_ticks);
             }
         }
-        knock = enemy_knockback_update(moby, vars->unk_D0);
+        knock = enemy_knockback_update(moby, &vars->reaction.pulse.timer);
         if ((knock & 1) || vars->damage.health <= 0.0f) {
             moby_set_state((struct Moby *)moby, 0x1C, -1);
         } else if (knock & 2) {
@@ -708,47 +708,47 @@ s32 galactic_ranger_init(struct Moby *moby, u8 *spawner) {
     vars = ((struct Moby *)moby)->pvar;
     ((struct Moby *)moby)->mode_flags = fl | (class_data->unk_44 & 0x1000);
     ((struct Moby *)moby)->collision = class_data->collision;
-    vars->unk_108 = 0;
-    vars->unk_118 = 0xFF;
-    vars->unk_E1 = 8;
-    vars->unk_E2 = 8;
-    vars->unk_100 = 0.5f;
-    vars->unk_147 = 1;
-    vars->unk_148 = 0;
-    vars->unk_149 = 0;
-    vars->unk_14A = 0;
-    vars->unk_E0 = 0x1B;
-    vars->unk_F4 = 0.010000001f;
+    vars->reaction.flags = 0;
+    vars->reaction.behavior = 0xFF;
+    vars->reaction.light_hit_sequence = 8;
+    vars->reaction.heavy_hit_sequence = 8;
+    vars->reaction.probe_range = 0.5f;
+    vars->reaction.no_flinch = 1;
+    vars->reaction.light_hit_key = 0;
+    vars->reaction.heavy_hit_key = 0;
+    vars->reaction.death_key = 0;
+    vars->reaction.state = 0x1B;
+    vars->reaction.hit_acceleration = 0.010000001f;
     k15 = 0.15f;
     k02 = 0.020000001f;
-    vars->unk_E6 = 8;
-    vars->unk_104 = 0.5f;
-    vars->unk_10C = k15;
-    vars->unk_F8 = 0.014f;
-    vars->unk_F0 = k02;
-    vars->unk_FC = 0.00080000004f;
-    vars->unk_14B = 0xFF;
-    vars->unk_142 = 6;
-    vars->unk_143 = 0x10;
-    vars->unk_119 = 1;
-    vars->unk_190 = 0.4f;
-    vars->unk_194 = 0.3f;
-    vars->unk_198 = 2.2f;
-    vars->unk_19C = 2.0f;
-    vars->unk_1A0 = 1.5707964f;
-    vars->unk_1C0 = 3.1415927f;
-    vars->unk_1BC = 0.00392f;
-    vars->unk_1C4 = 2.0f;
+    vars->reaction.death_sequence = 8;
+    vars->reaction.probe_offset = 0.5f;
+    vars->reaction.repel = k15;
+    vars->reaction.hit_fall_acceleration = 0.014f;
+    vars->reaction.hit_up_speed = k02;
+    vars->reaction.damping = 0.00080000004f;
+    vars->reaction.finish_frame = 0xFF;
+    vars->reaction.death_stop_frame = 6;
+    vars->reaction.death_end_frame = 0x10;
+    vars->reaction.checks_ground = 1;
+    vars->walker_radius = 0.4f;
+    vars->clearance = 0.3f;
+    vars->step_up = 2.2f;
+    vars->step_down = 2.0f;
+    vars->max_slope = 1.5707964f;
+    vars->turn_limit = 3.1415927f;
+    vars->gravity = 0.00392f;
+    vars->stop_distance = 2.0f;
     if (level_current == 4) {
         a = *(s16 *)&((struct Moby *)moby)->uid;
         if (a == 0x20 || (u16)(((struct Moby *)moby)->uid - 0x22B) < 7 || a == 0x4ED) {
-            vars->unk_190 = 0.78f;
+            vars->walker_radius = 0.78f;
         }
     }
-    vars->damage.unk_08 = 1;
+    vars->damage.team = 1;
     vars->damage.aim_height = 0.5f;
-    vars->damage.unk_09 = 0;
-    vars->damage.unk_0F = 0;
+    vars->damage.hit_sound = 0;
+    vars->damage.suckable = 0;
     spawn_health = spawner_vars->spawn_health;
     if (spawn_health != -1) {
         health = (f32)spawn_health;
@@ -765,8 +765,8 @@ s32 galactic_ranger_init(struct Moby *moby, u8 *spawner) {
             vars->damage.max_health = 0x1E;
         }
     }
-    vars->damage.unk_28 = 0x14;
-    vars->damage.unk_2A = 0xE;
+    vars->damage.look_distance = 0x14;
+    vars->damage.look_height = 0xE;
     vars->damage.health = (f32)vars->damage.max_health;
     vars->home_pos = ((struct Moby *)moby)->position;
     vars->home_rot = ((struct Moby *)moby)->rotation;
@@ -1261,10 +1261,10 @@ s32 galactic_ranger_order_throw(struct Moby *moby, s32 report, s32 blend_ticks) 
     vars->report = report;
     vars->blend_ticks = blend_ticks;
     if (moby->state != 24) {
-        if (owner_vars->unk_60 != -1) {
-            vars->target = *(vu0_q *)&((struct Moby *)((u8 *)moby_array + (owner_vars->unk_60 << 8)))->position;
-        } else if (owner_vars->unk_64 != -1) {
-            vars->target = *(vu0_q *)&((Cuboid *)((u8 *)level_cuboids_l01 + (owner_vars->unk_64 << 7)))->position;
+        if (owner_vars->moby_index != -1) {
+            vars->target = *(vu0_q *)&((struct Moby *)((u8 *)moby_array + (owner_vars->moby_index << 8)))->position;
+        } else if (owner_vars->cuboid_index != -1) {
+            vars->target = *(vu0_q *)&((Cuboid *)((u8 *)level_cuboids_l01 + (owner_vars->cuboid_index << 7)))->position;
         }
         moby->class_byte = 0;
         ((void (*)(struct Moby *, s32, s32))moby_set_state)(moby, 24, -1);
@@ -1486,7 +1486,7 @@ void galactic_ranger_hover(u8 *moby, struct GalacticRangerHoverVars *vars) {
         }
     }
     vec_add_ba(moby + 0x10, moby + 0x10, &vars->unk_230);
-    vars->unk_220 = raycast_down_height_front(moby + 0x10, 0, 0, 0.5f);
+    vars->ground_z = raycast_down_height_front(moby + 0x10, 0, 0, 0.5f);
 }
 /* localdecomp:end func_L01_003CBB40 */
 

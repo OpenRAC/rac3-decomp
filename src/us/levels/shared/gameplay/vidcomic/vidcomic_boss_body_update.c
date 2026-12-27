@@ -1,6 +1,7 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_31.h"
 #include "names/us/levels/shared.h"
+#include "structs/enemy.h"
 #include "structs/shared_effects_records.h"
 #include "common.h"
 extern void vidcomic_ball_damage(s32, u8 *, s32, s32, s32, s32, float, float);
@@ -18,23 +19,19 @@ extern void vec_set_length_us(void *, void *, f32);
 
 
 typedef struct VidcomicBossVars {
-    u8 pad0[0x30];
-    f32 unk_30;
-    s16 unk_34;
-    u8 pad36[0xE];
-    u8 damage;
-    u8 pad45[0x2B];
-    u8 unk_70[0x7];
-    u8 unk_77;
-    u8 pad78[0x60];
-    s32 unk_D8;
-    u8 padDC[0x34];
-    u8 unk_110[0xC];
-    s32 unk_11C;
-    u8 pad120[0x20];
-    u8 velocity[0x10];
-    struct Moby *moby;
-    s32 unk_154;
+    /* 0x000 */ u8  pad0[0x30];
+    /* 0x030 */ struct DamageRecord damage_record;
+    /* 0x070 */ u8  pulse[0x7];
+    /* 0x077 */ u8  unk_77;
+    /* 0x078 */ u8  pad78[0x60];
+    /* 0x0D8 */ s32  hit_cooldown;
+    /* 0x0DC */ u8  padDC[0x34];
+    /* 0x110 */ u8  unk_110[0xC];
+    /* 0x11C */ s32  unk_11C;
+    /* 0x120 */ u8  pad120[0x20];
+    /* 0x140 */ u8  velocity[0x10];
+    /* 0x150 */ struct Moby * moby;
+    /* 0x154 */ s32  unk_154;
 } VidcomicBossVars;
 
 
@@ -85,17 +82,17 @@ void vidcomic_boss_body_update_us(struct Moby *m) {
     u8 st;
 
     hit = damage_queue_get(m, 0x10000, 0);
-    moby_colour_pulse_update_us(m, v->unk_70);
+    moby_colour_pulse_update_us(m, v->pulse);
     if (hit != 0) {
         if (0.0f < hit->damage && m->state != 0x42 && hit->attacker != 0) {
             s16 c = hit->attacker->oclass;
-            if ((c == 0x1363 || c == 0x1EF9 || c == 0x15C6) && v->unk_D8 == 0) {
-                v->unk_30 -= hit->damage;
-                if (!(v->unk_30 <= 0.0f)) {
+            if ((c == 0x1363 || c == 0x1EF9 || c == 0x15C6) && v->hit_cooldown == 0) {
+                v->damage_record.health -= hit->damage;
+                if (!(v->damage_record.health <= 0.0f)) {
                     class_sound_play(2, 0, hit->attacker ? (s32)hit->attacker : (s32)m, 0x165E);
                     v->unk_77 = 0xFF;
-                    func_003BF4F8(m, v->unk_70);
-                    v->unk_D8 = D_L31_001DD298_0034B368;
+                    func_003BF4F8(m, v->pulse);
+                    v->hit_cooldown = D_L31_001DD298_0034B368;
                     moby_empty_update_15(m, hit);
                     if (m->cur_seq != 1) {
                         moby_anim_blend_us(m, 1, 0, (D_L31_001DD1F0_0034B368));
@@ -119,20 +116,20 @@ void vidcomic_boss_body_update_us(struct Moby *m) {
     }
     moby_point_position_us(m, 0x1E, &b);
     st = m->state;
-    if (st != 0x42 && st != 4 && st != 0xFE && st != 0xFD && v->unk_30 <= 0.0f) {
+    if (st != 0x42 && st != 4 && st != 0xFE && st != 0xFD && v->damage_record.health <= 0.0f) {
         if (func_L30_0034C9F8_0034B368(&a, 1.5f) && func_L30_0034C9F8_0034B368(&b, 1.5f)) {
             moby_set_state(m, 4, -1);
         }
     }
-    timer_tick_us(&v->unk_D8);
+    timer_tick_us(&v->hit_cooldown);
     timer_tick_us(v->unk_110);
     st = m->state;
-    if (st != 0x42 && st != 4 && st != 1 && st != 5 && st != 6 && st != 0xFD && st != 0xFE && v->unk_D8 == 0) {
+    if (st != 0x42 && st != 4 && st != 1 && st != 5 && st != 6 && st != 0xFD && st != 0xFE && v->hit_cooldown == 0) {
         for (i = 0; i < 0x1F; i++) {
             moby_point_position_us(m, i, &pos);
             vec_sub_ba(&dir, hero_position_us, &pos);
             vec_set_length_us(&dir, &dir, 1.0f);
-            vidcomic_ball_damage((s32)m, (u8 *)&dir, 1, -1, (s32)&pos, 0, (f32)v->damage,
+            vidcomic_ball_damage((s32)m, (u8 *)&dir, 1, -1, (s32)&pos, 0, (f32)v->damage_record.damage,
                               D_L31_001DD254_0034B368 * m->scale / m->pclass->scale);
         }
     }
@@ -154,21 +151,21 @@ void vidcomic_boss_body_update_us(struct Moby *m) {
         }
     }
     if (v->unk_154 == 0 && (st = m->state) != 0x42 && st != 4 && st != 0 && st != 5 && st != 6) {
-        s32 third = v->unk_34 / 3;
+        s32 third = v->damage_record.max_health / 3;
         vidcomic_boss_meter_top_max_us = third;
         vidcomic_boss_meter_middle_max_us = third;
-        vidcomic_boss_meter_bottom_max_us = (f32)v->unk_34 - vidcomic_boss_meter_top_max_us - vidcomic_boss_meter_middle_max_us;
-        vidcomic_boss_meter_top_value_us = v->unk_30 - vidcomic_boss_meter_top_max_us - vidcomic_boss_meter_bottom_max_us;
+        vidcomic_boss_meter_bottom_max_us = (f32)v->damage_record.max_health - vidcomic_boss_meter_top_max_us - vidcomic_boss_meter_middle_max_us;
+        vidcomic_boss_meter_top_value_us = v->damage_record.health - vidcomic_boss_meter_top_max_us - vidcomic_boss_meter_bottom_max_us;
         if (vidcomic_boss_meter_top_value_us < 0.0f) {
             vidcomic_boss_meter_top_value_us = 0.0f;
         }
-        vidcomic_boss_meter_middle_value_us = v->unk_30 - vidcomic_boss_meter_bottom_max_us;
+        vidcomic_boss_meter_middle_value_us = v->damage_record.health - vidcomic_boss_meter_bottom_max_us;
         if (vidcomic_boss_meter_middle_value_us > vidcomic_boss_meter_middle_max_us) {
             vidcomic_boss_meter_middle_value_us = vidcomic_boss_meter_middle_max_us;
         } else if (vidcomic_boss_meter_middle_value_us < 0.0f) {
             vidcomic_boss_meter_middle_value_us = 0.0f;
         }
-        vidcomic_boss_meter_bottom_value_us = v->unk_30;
+        vidcomic_boss_meter_bottom_value_us = v->damage_record.health;
         if (vidcomic_boss_meter_bottom_value_us > vidcomic_boss_meter_bottom_max_us) {
             vidcomic_boss_meter_bottom_value_us = vidcomic_boss_meter_bottom_max_us;
         } else if (vidcomic_boss_meter_bottom_value_us < 0.0f) {

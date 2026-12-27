@@ -248,8 +248,8 @@ void amoeboid_large_update_us(u8 *self) {
                     break;
                 }
             }
-        } else if (st->unk_2F8 != idx) {
-            m = D_L28_001DEC9C_0039D400 + (st->unk_2F8 << 8);
+        } else if (st->moby_index2 != idx) {
+            m = D_L28_001DEC9C_0039D400 + (st->moby_index2 << 8);
             if (m == 0 || m[0x20] == 0xFE || m[0x20] == 0xFD) {
                 if (rand_below_us(0x3C) == 0) {
                     moby_set_state(self, 2, -1);
@@ -272,7 +272,7 @@ void amoeboid_large_update_us(u8 *self) {
             if (((struct AmoeboidLargeSelf *)self)->unk_43 != 2) {
                 moby_anim_blend_us(self, 2, 0, 10);
             }
-            st->unk_36 = 0x28;
+            st->hit_delay = 0x28;
             *(s32 *)&((struct Moby *)self)->matrix[2].x = 0;
             *(s32 *)&((struct Moby *)self)->matrix[2].y = 0;
             ((struct AmoeboidLargeSelf *)self)->unk_E0.z = 1.0f;
@@ -392,16 +392,16 @@ void amoeboid_large_update_us(u8 *self) {
         } else if (((struct AmoeboidLargeSelf *)self)->unk_BC == 1) {
             if (moby_anim_frame_number(self) > 11.0f && moby_anim_frame_number(self) < 18.0f && ((struct AmoeboidLargeSelf *)self)->unk_42 == 4 &&
                 vec_distance_xy_us(&((struct AmoeboidLargeSelf *)self)->goal, &st->unk_1DC[68]) > 1.75f) {
-                save = st->unk_A4;
+                save = st->stop_distance;
                 FLD((st), s32, 0xA4) = 0;
                 for (n6 = 0; n6 < D_L28_001DE098_0039D400; n6++) {
                     vec_sub_ba(&v, &st->unk_1DC[68], &((struct AmoeboidLargeSelf *)self)->goal);
                     vec_scale_us(&v, &v, 1.0f / (f32)D_L28_001DE098_0039D400);
                     vec_add_ba(&a, &((struct AmoeboidLargeSelf *)self)->goal, &v);
                     walker_frame_move_to(self, &a);
-                    st->unk_12C = D_L28_001DE840_0039D400 - 1;
+                    st->last_frame = D_L28_001DE840_0039D400 - 1;
                 }
-                st->unk_A4 = save;
+                st->stop_distance = save;
                 {
                     struct Hero *h = &hero_us;
                     ball_damage_pushed_at_joint(self, 0, st->unk_230 == h->body_moby ? 1 : 0x10001, 0, 1, 0, 1.1f,
@@ -440,7 +440,7 @@ void amoeboid_large_update_us(u8 *self) {
             }
         }
         r8 = enemy_knockback_update(self, &st->unk_130[48]);
-        if ((r8 & 1) || st->unk_30 <= 0.0f) {
+        if ((r8 & 1) || st->health <= 0.0f) {
             moby_set_state(self, 9, -1);
             break;
         }

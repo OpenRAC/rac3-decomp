@@ -45,8 +45,8 @@ void extending_platform_update_us(struct Moby *a0) {
     case 2:
         if (moby_state_entered(a0) != 0) {
             class_sound_play(0, 4, a0, 0x1D79);
-            if (p->unk_10 != -1) {
-                (D_001DF41C_sda + (p->unk_10 << 8))[0xBE] |= 4;
+            if (p->moby_index != -1) {
+                (D_001DF41C_sda + (p->moby_index << 8))[0xBE] |= 4;
             }
         }
         if (!(a0->pending_flags & 4)) {
@@ -70,8 +70,8 @@ void extending_platform_update_us(struct Moby *a0) {
     case 4:
         if (moby_state_entered(a0) != 0) {
             class_sound_play(0, 4, a0, 0x1D79);
-            if (p->unk_10 != -1) {
-                (D_001DF41C_sda + (p->unk_10 << 8))[0xBE] &= 0xFB;
+            if (p->moby_index != -1) {
+                (D_001DF41C_sda + (p->moby_index << 8))[0xBE] &= 0xFB;
             }
         }
         if (a0->pending_flags & 4) {

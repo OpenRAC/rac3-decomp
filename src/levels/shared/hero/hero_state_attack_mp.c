@@ -42,12 +42,12 @@ void hero_state_attack_mp(HeroAttackView *ratchet)
     f32 angle_size;
     s32 turn;
 
-    if (ratchet->unk_61C != 0 || ratchet->unk_628 < (f32)hero_attack_table[ratchet->unk_107C].hit_to) {
+    if (ratchet->anim_changing != 0 || ratchet->anim_frame < (f32)hero_attack_table[ratchet->attack_record].hit_to) {
         ratchet->unk_469 = 2;
     }
-    attack = &hero_attack_table[ratchet->unk_107C];
-    ratchet->unk_FB0 = 0.0f;
-    if (ratchet->unk_1064 != 0 && ratchet->unk_2F0 < 3) {
+    attack = &hero_attack_table[ratchet->attack_record];
+    ratchet->target_speed = 0.0f;
+    if (ratchet->unk_1064 != 0 && ratchet->state_timer < 3) {
         distance = vec_distance_xy(ratchet->unk_1064 + 0x10, ratchet->unk_A0);
         if (non_flat_gravity_mp != 0) {
             distance = vec_distance(ratchet->unk_1064 + 0x10, ratchet->unk_A0);
@@ -75,50 +75,50 @@ void hero_state_attack_mp(HeroAttackView *ratchet)
                 r = hi;
             }
             if (1.0f < r) {
-                ratchet->unk_1074 = r;
+                ratchet->attack_speed_scale = r;
             }
         }
     }
     switch (attack->step) {
     case 0:
-        if (ratchet->unk_628 < 18.0f) {
-            ratchet->unk_FB0 = ratchet->unk_1074 * 0.088000007f;
+        if (ratchet->anim_frame < 18.0f) {
+            ratchet->target_speed = ratchet->attack_speed_scale * 0.088000007f;
         }
         break;
     case 1:
-        if (ratchet->unk_61C != 0 || ratchet->unk_628 < 9.0f) {
-            if (8.0f < ratchet->unk_628) {
-                ratchet->unk_FB0 = ratchet->unk_1074 * 0.0600000024f;
-            } else if (7.0f < ratchet->unk_628) {
-                ratchet->unk_FB0 = ratchet->unk_1074 * 0.0900000036f;
+        if (ratchet->anim_changing != 0 || ratchet->anim_frame < 9.0f) {
+            if (8.0f < ratchet->anim_frame) {
+                ratchet->target_speed = ratchet->attack_speed_scale * 0.0600000024f;
+            } else if (7.0f < ratchet->anim_frame) {
+                ratchet->target_speed = ratchet->attack_speed_scale * 0.0900000036f;
             } else {
-                ratchet->unk_FB0 = ratchet->unk_1074 * 0.114000008f;
+                ratchet->target_speed = ratchet->attack_speed_scale * 0.114000008f;
             }
         }
         break;
     case 2:
-        if (ratchet->unk_61C != 0 || ratchet->unk_628 < 12.0f) {
-            ratchet->unk_FB0 = ratchet->unk_1074 * 0.0740000084f;
+        if (ratchet->anim_changing != 0 || ratchet->anim_frame < 12.0f) {
+            ratchet->target_speed = ratchet->attack_speed_scale * 0.0740000084f;
         }
         break;
     }
-    approach_float(&ratchet->unk_610, 1.0f, 0.200000003f);
-    if (ratchet->unk_1068 != 0 || ratchet->unk_1064 != 0) {
-        if (ratchet->unk_1A06 != 0) {
-            angle = hero_local_heading_mp(ratchet, &ratchet->unk_1040, 0);
+    approach_float(&ratchet->anim_speed, 1.0f, 0.200000003f);
+    if (ratchet->heading_locked != 0 || ratchet->unk_1064 != 0) {
+        if (ratchet->gravity_mode != 0) {
+            angle = hero_local_heading_mp(ratchet, &ratchet->attack_dir, 0);
         } else {
-            angle = angle_sub(ratchet->unk_106C, ratchet->unk_B8);
+            angle = angle_sub(ratchet->attack_target_yaw, ratchet->unk_B8);
         }
         angle_size = fabs_asm(angle);
         if (attack->step == 1 && 0.0f < angle) {
-            ratchet->unk_610 = 1.0f / (angle_size + 1.0f);
+            ratchet->anim_speed = 1.0f / (angle_size + 1.0f);
         }
-        ratchet->unk_FD0 = ratchet->unk_106C;
-        ratchet->unk_FC0 = ratchet->unk_1040;
+        ratchet->move_yaw = ratchet->attack_target_yaw;
+        ratchet->move_dir = ratchet->attack_dir;
         hero_turn_towards_mp(ratchet, 0, 0.0720000044f, 0.288000017f, 0.3385939f);
     } else {
         turn = 1;
-        if (attack->step == 1 && ratchet->unk_61C == 0 && 7.0f < ratchet->unk_628) {
+        if (attack->step == 1 && ratchet->anim_changing == 0 && 7.0f < ratchet->anim_frame) {
             turn = 0;
         }
         if (turn) {
@@ -126,16 +126,16 @@ void hero_state_attack_mp(HeroAttackView *ratchet)
         }
     }
     hero_approach_speed_mp(ratchet, 0.0148000009f, 0.0112000005f);
-    if (ratchet->unk_1068 != 0) {
-        if (ratchet->unk_1A06 != 0) {
-            hero_set_velocity_along_mp(ratchet, &ratchet->unk_1040);
+    if (ratchet->heading_locked != 0) {
+        if (ratchet->gravity_mode != 0) {
+            hero_set_velocity_along_mp(ratchet, &ratchet->attack_dir);
         } else {
-            hero_set_velocity_mp(ratchet, ratchet->unk_106C);
+            hero_set_velocity_mp(ratchet, ratchet->attack_target_yaw);
         }
     } else {
         hero_set_velocity_mp(ratchet, 99999.0f);
     }
-    if (ratchet->unk_2DE != 0) {
+    if (ratchet->air_frames != 0) {
         hero_apply_gravity_mp(ratchet, ratchet->unk_120, ratchet->unk_160, 0.0100000007f);
     } else {
         hero_apply_gravity_mp(ratchet, ratchet->unk_120, ratchet->unk_120, 0.0216000006f);

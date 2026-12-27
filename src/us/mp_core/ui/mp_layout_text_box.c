@@ -132,10 +132,10 @@ void mp_layout_text_box_us(void *text_box, f32 sx, f32 sy, long color, char *tex
                         s32 nx;
                         i += func_U_00280D30(str, i, &idx);
                         e = (FontGlyph *)(idx * 8 + D_U_002415CC);
-                        if (e->unk_04 & 0x1F800000) {
-                            f32 b = (f32)(s32)(((e->unk_00 >> 25) + 2) & 0xFC) * q;
-                            f32 adv = (kern + (f32)(((e->unk_04 >> 29) + 2) & 0xFC)) * q + (f32)((e->unk_04 >> 23) & 0x3F) * sx;
-                            f32 w = (f32)((e->unk_04 >> 23) & 0x3F) * sx;
+                        if (e->metrics & 0x1F800000) {
+                            f32 b = (f32)(s32)(((e->page_and_kerning >> 25) + 2) & 0xFC) * q;
+                            f32 adv = (kern + (f32)(((e->metrics >> 29) + 2) & 0xFC)) * q + (f32)((e->metrics >> 23) & 0x3F) * sx;
+                            f32 w = (f32)((e->metrics >> 23) & 0x3F) * sx;
                             if (first) {
                                 first = 0;
                             } else {
@@ -146,8 +146,8 @@ void mp_layout_text_box_us(void *text_box, f32 sx, f32 sy, long color, char *tex
                                 nx = idx2;
                                 if (nx != 0) {
                                     x += adv + kern;
-                                    if (e->unk_00 & 0xFFF0) {
-                                        FontKerningPair *kp = (FontKerningPair *)(D_U_002415D0 + ((e->unk_00 >> 2) & 0x3FFC));
+                                    if (e->page_and_kerning & 0xFFF0) {
+                                        FontKerningPair *kp = (FontKerningPair *)(D_U_002415D0 + ((e->page_and_kerning >> 2) & 0x3FFC));
                                         s32 r;
                                         if (kp != 0) {
                                             s32 j2;

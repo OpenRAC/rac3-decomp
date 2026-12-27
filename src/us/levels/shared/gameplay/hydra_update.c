@@ -21,15 +21,15 @@ extern struct Hero hero_us;
 extern u8 item_weapon_rows_us[];
 extern u8 weapon_table_l01_us[];
 typedef struct {
-    vu0_v4 unk_00;
-    vu0_v4 unk_10;
+    vu0_v4 aim_end;
+    vu0_v4 muzzle;
     vu0_v4 unk_20;
     vu0_v4 aim;
     u8 pad40[4];
-    s32 unk_44;
+    s32 fire_timer;
     u8 pad48[8];
-    s32 unk_50;
-    s32 unk_54;
+    s32 aim_sound_slot;
+    s32 rumble;
 } HydraVars;
 
 __asm__(".extern D_L01_001DC9B4, 4");
@@ -88,13 +88,13 @@ static __inline__ void stop_sound(struct Moby *m, HydraVars *vars)
 {
     extern void sound_stop_us(s32);
     struct SoundSlot *slot;
-    if (vars->unk_50 != -1) {
-        slot = sound_slots_base_us + vars->unk_50 * 0x80;
+    if (vars->aim_sound_slot != -1) {
+        slot = sound_slots_base_us + vars->aim_sound_slot * 0x80;
         if (slot->owner == m && slot->state != 0) {
-            sound_stop_us(vars->unk_50);
+            sound_stop_us(vars->aim_sound_slot);
         }
     }
-    vars->unk_50 = -1;
+    vars->aim_sound_slot = -1;
 }
 
 /* Update of the Spitting Hydra. Holding fire charges it while it shows arcs and collects up to 3
@@ -199,7 +199,7 @@ void hydra_update_us(struct Moby *m)
         }
     }
     moby_point_position_us(m, 0, &at);
-    *(vu0_q *)&vars->unk_10 = *(vu0_q *)&at;
+    *(vu0_q *)&vars->muzzle = *(vu0_q *)&at;
     if (D_L01_001DC97C_0031FB90 != -1) {
         light_remove(D_L01_001DC97C_0031FB90);
         D_L01_001DC97C_0031FB90 = -1;
@@ -209,12 +209,12 @@ void hydra_update_us(struct Moby *m)
     } else {
         *(vu0_q *)&vars->aim = *(vu0_q *)&((struct Moby *)hero_us.body_moby)->matrix;
     }
-    beam = gun_target(&vars->unk_10, &vars->aim, 0.34906584f, 0.95993108f, 10.0f, 0.78539819f,
+    beam = gun_target(&vars->muzzle, &vars->aim, 0.34906584f, 0.95993108f, 10.0f, 0.78539819f,
                              0.61086524f, 1);
     if (D_L01_001E1830_0031FB90 == 0) {
-        if (vars->unk_54 >= 0) {
-            rumble_stop(vars->unk_54, 0);
-            vars->unk_54 = -1;
+        if (vars->rumble >= 0) {
+            rumble_stop(vars->rumble, 0);
+            vars->rumble = -1;
         }
         stop_sound(m, vars);
     }
@@ -237,7 +237,7 @@ void hydra_update_us(struct Moby *m)
         if (D_L01_001E1830_0031FB90 > 150) {
             D_L01_001E1830_0031FB90 = 150;
         }
-        vars->unk_44 = hydra_fire_frames_us;
+        vars->fire_timer = hydra_fire_frames_us;
         if (hero_us.no_firing == 0) {
             f32 k;
 
@@ -249,9 +249,9 @@ void hydra_update_us(struct Moby *m)
             if (m->cur_seq != 2) {
                 moby_anim_blend_us(m, 2, 0, 0);
             }
-            if (!sound_slot_active_for_moby(m, vars->unk_50)) {
+            if (!sound_slot_active_for_moby(m, vars->aim_sound_slot)) {
                 if (game_mode_current_us == 0 && hero_us.state != 0x74) {
-                    vars->unk_50 = moby_play_sound_us(2, 4, m);
+                    vars->aim_sound_slot = moby_play_sound_us(2, 4, m);
                 }
             }
             if (D_L01_001E1830_0031FB90 >= 5) {
@@ -262,21 +262,21 @@ void hydra_update_us(struct Moby *m)
                         vec_rotate_axis_us(&a, &a, &vars->aim,
                                          rand_range_us(-180.0f, 180.0f) * 0.017453292f);
                         vec_set_length_us(&a, (s32)&a, rand_range_us(1.0f, 4.0f) + grow);
-                        vec_add_ab(&a, &vars->unk_10, &a);
+                        vec_add_ab(&a, &vars->muzzle, &a);
                         if (hero_us.state == 0x1D || hero_us.look_cam_mode != 0) {
                             *(vu0_q *)&b = *(vu0_q *)D_L01_001E2A60_0031FB90;
                         } else {
                             *(vu0_q *)&b = *(vu0_q *)&((struct Moby *)hero_us.body_moby)->matrix;
                         }
                         vec_set_length_us(&b, (s32)&b, -rand_range_us(1.0f, 4.0f) + grow);
-                        vec_add_ab(&b, &vars->unk_10, &b);
+                        vec_add_ab(&b, &vars->muzzle, &b);
                         moby_point_position_us(m, 1, &c);
                         for (j = 0; j < 20; j++) {
                             k = j * 0.05f;
                             if (j == 19) {
                                 k = 1.0f;
                             }
-                            vec_cubic(&D_L01_00276B20_0031FB90[i][j].x, &vars->unk_10, &c, &a, &b, k);
+                            vec_cubic(&D_L01_00276B20_0031FB90[i][j].x, &vars->muzzle, &c, &a, &b, k);
                             D_L01_00276B20_0031FB90[i][j].x += rand_range_us(-0.05f, 0.05f);
                             D_L01_00276B20_0031FB90[i][j].y += rand_range_us(-0.05f, 0.05f);
                             D_L01_00276B20_0031FB90[i][j].z += rand_range_us(-0.05f, 0.05f);
@@ -289,12 +289,12 @@ void hydra_update_us(struct Moby *m)
                         vec_rotate_axis_us(&a, &a, &vars->aim,
                                          rand_range_us(-180.0f, 180.0f) * 0.017453292f);
                         vec_set_length_us(&a, (s32)&a, rand_range_us(1.0f, 4.0f) + grow);
-                        vec_add_ab(&a, &vars->unk_10, &a);
+                        vec_add_ab(&a, &vars->muzzle, &a);
                         if (fe_func_0038CAD0((s32)&D_L01_001E1878_0031FB90[i]) && hero_us.state != 7 &&
                             hero_us.state != 0xB && hero_us.state != 0xE && hero_us.state != 0x14) {
                             rand_direction_us(&b, 3.0f, 3.0f);
-                            vec_add_ab(&b, &b, &vars->unk_10);
-                            if (coll_line_us(&vars->unk_10, &b, 0x10, (u8 *)hero_us.body_moby, 0)) {
+                            vec_add_ab(&b, &b, &vars->muzzle);
+                            if (coll_line_us(&vars->muzzle, &b, 0x10, (u8 *)hero_us.body_moby, 0)) {
                                 D_L01_001E1880_0031FB90[i] = D_L01_001EAAA0_0031FB90;
                             } else {
                                 vu0_v4 *cp = &c;
@@ -311,15 +311,15 @@ void hydra_update_us(struct Moby *m)
                             }
                             D_L01_001E1878_0031FB90[i] = fe_func_00382498(15, 25);
                         } else {
-                            vec_sub_ba(&b, &D_L01_001E1880_0031FB90[i], &vars->unk_10);
+                            vec_sub_ba(&b, &D_L01_001E1880_0031FB90[i], &vars->muzzle);
                             vec_set_length_us((f32 *)&b, (s32)&b, rand_range_us(1.0f, 4.0f) + grow);
-                            vec_add_ab(&b, &vars->unk_10, &b);
+                            vec_add_ab(&b, &vars->muzzle, &b);
                             for (j = 0; j < 10; j++) {
                                 k = j * 0.1f;
                                 if (j == 9) {
                                     k = 1.0f;
                                 }
-                                vec_cubic(&D_L01_00276DA0_0031FB90[i][j].x, &vars->unk_10,
+                                vec_cubic(&D_L01_00276DA0_0031FB90[i][j].x, &vars->muzzle,
                                                   &D_L01_001E1880_0031FB90[i], &a, &b, k);
                                 D_L01_00276DA0_0031FB90[i][j].x += rand_range_us(-0.04f, 0.04f);
                                 D_L01_00276DA0_0031FB90[i][j].y += rand_range_us(-0.04f, 0.04f);
@@ -341,7 +341,7 @@ void hydra_update_us(struct Moby *m)
                 vec_set_length_us((f32 *)&vars->aim, (s32)(hero_us.body_moby->matrix), 32.0f);
             }
             vec_set_length_us((f32 *)&vars->aim, (s32)&vars->aim, 1.0f);
-            gun_aim_target(&vars->unk_10, &vars->aim, 0.34906584f, 0.34906584f, 32.0f, &count, (s32)list, 8,
+            gun_aim_target(&vars->muzzle, &vars->aim, 0.34906584f, 0.34906584f, 32.0f, &count, (s32)list, 8,
                               0, 0.34906584f, 0.34906584f, 0, &c, 1, -1, 0);
             n = 15;
             if ((u32)(level - 2) < 2) {
@@ -372,13 +372,13 @@ void hydra_update_us(struct Moby *m)
         return;
     }
     if (D_L01_001E1830_0031FB90 >= 20 && D_L01_001DC9C8 == 0) {
-        if (vars->unk_44 == hydra_fire_frames_us) {
+        if (vars->fire_timer == hydra_fire_frames_us) {
             f32 ang;
             f32 len;
             s32 small;
 
             hero_fire_anim_us(-1);
-            vars->unk_54 = rumble_start(hydra_fire_rumble_us, 0);
+            vars->rumble = rumble_start(hydra_fire_rumble_us, 0);
             ammo_use(-1, 1);
             hydra_short_press_count_us = -1;
             D_L01_001E18A4_0031FB90 = 1;
@@ -390,11 +390,11 @@ void hydra_update_us(struct Moby *m)
             } else {
                 vec_set_length_us((f32 *)&vars->aim, (s32)(hero_us.body_moby->matrix), 32.0f);
             }
-            vec_add_ba(&vars->unk_00, &vars->aim, &at);
+            vec_add_ba(&vars->aim_end, &vars->aim, &at);
             small = (u32)level < 2;
-            *(vu0_q *)&vars->unk_20 = *(vu0_q *)&vars->unk_10;
+            *(vu0_q *)&vars->unk_20 = *(vu0_q *)&vars->muzzle;
             vars->unk_20.z += D_L01_001DC984_0031FB90;
-            vec_sub_ab(&vars->unk_20, &vars->unk_20, &vars->unk_10);
+            vec_sub_ab(&vars->unk_20, &vars->unk_20, &vars->muzzle);
             if (small) {
                 ang = -107.0f;
             } else if ((u32)(level - 2) < 2) {
@@ -423,7 +423,7 @@ void hydra_update_us(struct Moby *m)
                 }
                 vec_set_length_us((f32 *)&vars->unk_20, (s32)&vars->unk_20, s);
                 vec_rotate_axis_us(&D_L01_00276A40_0031FB90[i], &vars->unk_20, &vars->aim, ang * 0.017453292f);
-                vec_add_ba(&D_L01_00276A40_0031FB90[i], &vars->unk_10, &D_L01_00276A40_0031FB90[i]);
+                vec_add_ba(&D_L01_00276A40_0031FB90[i], &vars->muzzle, &D_L01_00276A40_0031FB90[i]);
             }
             for (k4 = 0; k4 < hydra_arc_count_us; k4++) {
                 /* Per-level arms with the same delay: jump2 cross-jumps them after reload and only the
@@ -455,11 +455,11 @@ void hydra_update_us(struct Moby *m)
             vec_add_ab(&a, &b, &a);
             lightning_bolt_spawn_us((s32)beam, 0x804020, &a, m, 0);
         }
-        if (vars->unk_44 >= 5 && D_L01_001DC9B4 == 0) {
+        if (vars->fire_timer >= 5 && D_L01_001DC9B4 == 0) {
             hydra_charge_glow(m, &at, 0.7f);
         }
         if (D_L01_001DC9B4 == 0) {
-            if (vars->unk_44 == 0x1B) {
+            if (vars->fire_timer == 0x1B) {
                 hydra_spit_strike_us((u8 *)m);
             }
             if (D_L01_001DFBC0_0031FB90 % 3 != 0) {
@@ -467,7 +467,7 @@ void hydra_update_us(struct Moby *m)
             }
             draw_callback_add(hydra_fire_draw, m);
         }
-        fe_func_0038CAD0((s32)&vars->unk_44);
+        fe_func_0038CAD0((s32)&vars->fire_timer);
     } else if ((u32)(D_L01_001E1830_0031FB90 - 1) < 19) {
         if (hydra_short_press_count_us != -1) {
             hydra_short_press_count_us++;
@@ -476,7 +476,7 @@ void hydra_update_us(struct Moby *m)
     } else if (D_L01_001E1830_0031FB90 >= 20 && D_L01_001DC9C8 != 0) {
         if (hydra_has_target()) {
             hero_fire_anim_us(-1);
-            vars->unk_54 = rumble_start(hydra_fire_rumble_us, 0);
+            vars->rumble = rumble_start(hydra_fire_rumble_us, 0);
             moby_play_sound_us(1, 0, (u8 *)m);
             stop_sound(m, vars);
             hydra_firing_us = 1;
@@ -504,12 +504,12 @@ void hydra_update_us(struct Moby *m)
                 ball_damage_us(&D_L01_00276AB0_0031FB90[i], 1.0f, 1, (u8 *)hero_us.body_moby, (s32)&a);
             }
         }
-        if (vars->unk_44 >= 5 && D_L01_001DC9B4 == 0) {
+        if (vars->fire_timer >= 5 && D_L01_001DC9B4 == 0) {
             hydra_charge_glow(m, &at, 0.7f);
         }
-        fe_func_0038CAD0((s32)&vars->unk_44);
+        fe_func_0038CAD0((s32)&vars->fire_timer);
     }
-    if (vars->unk_44 <= 0) {
+    if (vars->fire_timer <= 0) {
         D_L01_001DC9B4 = 0;
         D_L01_001E1830_0031FB90 = 0;
         hydra_firing_us = 0;

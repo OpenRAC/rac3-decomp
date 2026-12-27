@@ -260,7 +260,7 @@ void mine_fire_message_fill(struct Moby *moby, struct MineFireMessageRecord *mes
     if (player->is_local == 0) {
         return;
     }
-    b1 = player->unk_44EE;
+    b1 = player->base_flag;
     b0 = player->unk_44ED;
     if (b1 == 3) {
         b0 += 2;

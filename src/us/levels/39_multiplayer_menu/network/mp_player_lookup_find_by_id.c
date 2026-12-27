@@ -9,10 +9,10 @@ extern struct MpLobbyContext *mp_lobby_context_us;
 /* localdecomp:start func_L39_006D6D70 */
 typedef struct {
     u8 pad00[0x14C];
-    u8 unk_14C;
+    u8 search_pending;
     u8 pad14D[3];
-    u8 unk_150[0x18];
-    s32 unk_168;
+    u8 search_reply[0x18];
+    s32 status;
 } FindByIdState;
 
 s32 mp_strcpy_us(void *, s32);
@@ -46,13 +46,13 @@ void *mp_player_lookup_find_by_id_us(FindByIdState *accounts, s32 account_id) {
     mp_strcpy_us(loc.unk_15, x);
     loc.account_id = account_id;
     loc.unk_28 = 0;
-    accounts->unk_14C = 1;
+    accounts->search_pending = 1;
     g->pending = 1;
     r = 1;
     g->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
     net_set_request_status_us(medius_send_player_find_us(&loc, net_session_open_callback, 0));
     p = (struct MpNetworkState *)mp_network_state_us;
-    while (accounts->unk_14C != 0) {
+    while (accounts->search_pending != 0) {
         if (net_get_request_status_us() != 0 || p->error != 0) {
             g->error = 0x3E;
             if (g->first_error == 0) {
@@ -70,23 +70,23 @@ void *mp_player_lookup_find_by_id_us(FindByIdState *accounts, s32 account_id) {
         }
     }
     g->pending = 0;
-    accounts->unk_14C = 0;
+    accounts->search_pending = 0;
     ret = 0;
     if (r != 0) {
-        if (accounts->unk_168 == -0x3DD) {
+        if (accounts->status == -0x3DD) {
             g->error = 0x3D;
             if (g->first_error == 0) {
                 g->first_error = 0x3D;
             }
             r = 0;
-        } else if (accounts->unk_168 != 0) {
+        } else if (accounts->status != 0) {
             g->error = 0x3E;
             if (g->first_error == 0) {
                 g->first_error = 0x3E;
             }
             r = 0;
         }
-        ret = r ? accounts->unk_150 : 0;
+        ret = r ? accounts->search_reply : 0;
     }
     return ret;
 }

@@ -271,7 +271,7 @@ void arena_trail_enemy_update(struct Moby *moby) {
     case 6:
         walker_step_in_place(moby);
         if (enemy_group_token_take(pvars->controller, moby)) {
-            if (dist2_xy(&moby->position, &pvars->unk_130) < 121.0f) {
+            if (dist2_xy(&moby->position, &pvars->target_info.position) < 121.0f) {
                 arena_trail_enemy_set_state(moby, 8);
             } else {
                 arena_trail_enemy_set_state(moby, 7);
@@ -283,7 +283,7 @@ void arena_trail_enemy_update(struct Moby *moby) {
     case 7:
         arena_trail_enemy_approach(moby, 5.0f);
         if (enemy_group_token_take(pvars->controller, moby)) {
-            if (dist2_xy(&moby->position, &pvars->unk_130) < 64.0f) {
+            if (dist2_xy(&moby->position, &pvars->target_info.position) < 64.0f) {
                 arena_trail_enemy_set_state(moby, 8);
             }
         } else {
@@ -293,17 +293,17 @@ void arena_trail_enemy_update(struct Moby *moby) {
     case 8:
         arena_trail_enemy_approach(moby, 1.5f);
         if (enemy_group_token_take(pvars->controller, moby)) {
-            if (121.0f < dist2_xy(&moby->position, &pvars->unk_130)) {
-                pvars->unk_188 &= ~0x10;
+            if (121.0f < dist2_xy(&moby->position, &pvars->target_info.position)) {
+                pvars->walker_flags &= ~0x10;
                 arena_trail_enemy_set_state(moby, 7);
             } else if (timer_tick_short(&pvars->timer)) {
-                if (dist2_xy(&moby->position, &pvars->unk_130) < 6.25f) {
+                if (dist2_xy(&moby->position, &pvars->target_info.position) < 6.25f) {
                     pvars->unk_24C = arena_group_attack_order_next(moby);
                     if (arena_group_may_attack(moby)) arena_trail_enemy_set_state(moby, 10);
                 }
             }
         } else {
-            pvars->unk_188 &= ~0x10;
+            pvars->walker_flags &= ~0x10;
             arena_group_attack_order_release(moby);
             arena_trail_enemy_set_state(moby, 6);
         }
@@ -311,16 +311,16 @@ void arena_trail_enemy_update(struct Moby *moby) {
     case 9:
         arena_trail_enemy_approach(moby, 1.5f);
         if (enemy_group_token_take(pvars->controller, moby)) {
-            f32 dist = vec_distance_xy(&moby->position, &pvars->unk_130);
+            f32 dist = vec_distance_xy(&moby->position, &pvars->target_info.position);
             if (11.0f < dist) {
-                pvars->unk_188 &= ~0x10;
+                pvars->walker_flags &= ~0x10;
                 arena_group_attack_order_release(moby);
                 arena_trail_enemy_set_state(moby, 7);
             } else if (dist < 2.5f) {
                 arena_trail_enemy_set_state(moby, 10);
             }
         } else {
-            pvars->unk_188 &= ~0x10;
+            pvars->walker_flags &= ~0x10;
             arena_group_attack_order_release(moby);
             arena_trail_enemy_set_state(moby, 6);
         }
@@ -365,7 +365,7 @@ void arena_trail_enemy_update(struct Moby *moby) {
     case 12:
         arena_trail_enemy_approach(moby, 4.0f);
         if (moby->anim_flags & 2) {
-            pvars->unk_188 &= ~0x10;
+            pvars->walker_flags &= ~0x10;
             arena_trail_enemy_set_state(moby, 6);
         }
         break;

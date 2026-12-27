@@ -502,7 +502,7 @@ void kerwan_boss_update_us(struct Moby *moby) {
             vec_add_ab(&v20, &v20, &v30);
             d9 = vec_distance_xy_us(&v0, &v20) / 0.666666687f;
             kerwan_boss_lead_target(moby, (f32 *)&v20, &((struct KerwanBossVars *)st)->drift, (f32 *)&v10, d9);
-            kerwan_boss_shot_spawn(moby, (f32 *)&v0, (f32 *)&v10, &((struct KerwanBossVars *)st)->drift, 0.5f, ((struct KerwanBossVars *)st)->unk_54);
+            kerwan_boss_shot_spawn(moby, (f32 *)&v0, (f32 *)&v10, &((struct KerwanBossVars *)st)->drift, 0.5f, ((struct KerwanBossVars *)st)->damage);
             ((struct KerwanBossVars *)st)->unk_1EC -= 1.0f;
             if (--((struct KerwanBossVars *)st)->timer == 0) {
                 if (--((struct KerwanBossVars *)st)->timer2 == 0) {

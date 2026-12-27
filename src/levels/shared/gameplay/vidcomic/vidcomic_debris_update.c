@@ -59,10 +59,10 @@ void vidcomic_debris_update(struct Moby *moby) {
                 particle_emitter_init(vidcomic_debris_dust_emitter, vidcomic_debris_dust_max_life, vidcomic_debris_dust_min_life, vidcomic_debris_dust_rate, vidcomic_debris_dust_texture, vidcomic_debris_particle_update);
                 vidcomic_debris_dust_emitter_ready = state;
             }
-            vars->unk_14 = vidcomic_debris_fade_frames;
+            vars->timer = vidcomic_debris_fade_frames;
         }
-        moby->opacity = (s32)(progress_ease_in(vidcomic_debris_fade_frames - vars->unk_14, vidcomic_debris_fade_frames, 0.0f) * 128.0f);
-        if (timer_tick(&vars->unk_14) != 0) {
+        moby->opacity = (s32)(progress_ease_in(vidcomic_debris_fade_frames - vars->timer, vidcomic_debris_fade_frames, 0.0f) * 128.0f);
+        if (timer_tick(&vars->timer) != 0) {
             moby_remove(moby);
         } else {
             particle_emitter_update(vidcomic_debris_dust_emitter, moby);

@@ -79,17 +79,17 @@ void final_boss_cutscene_fx(void) {
         moby = final_boss_playing_scene.actors[i];
         if (moby != 0 && moby->id == 0xE29) moby->flags |= 0x800;
         if (moby->id == 0xD54) {
-            moby->unk_63 = 0;
+            moby->metal_dist = 0;
             for (j = 0; D_L20_00239E30[j] != 0; j++) {
-                if (D_L20_00239E30[j]->unk_63 != 0) D_L20_00239E30[j]->unk_63 = 1;
+                if (D_L20_00239E30[j]->metal_dist != 0) D_L20_00239E30[j]->metal_dist = 1;
             }
             update_ship_moby(moby, 0);
             draw_callback_add(draw_ship_glass, moby);
         }
         if (moby != 0) {
             if (moby->id == 0xFA0) {
-                if (moby->unk_68 != 0)
-                    moby_colour_pulse(moby, (void *)(moby->unk_68 + 12), 0x80AAAAD2, 0x80396464, 0.0733038336f);
+                if (moby->pvar != 0)
+                    moby_colour_pulse(moby, (void *)(moby->pvar + 12), 0x80AAAAD2, 0x80396464, 0.0733038336f);
             } else if (moby->id == 0x1DEE || moby->id == 0x19BC) {
                 moby_colour_pulse(moby, final_boss_pulse_phase_class_1dee, 0x80505080, 0x80404038, 0.0383972451f);
             } else if (moby->id == 0x1977) {
@@ -177,10 +177,10 @@ void final_boss_cutscene_fx(void) {
             vA0.z = 1.0f;
             for (q = 0; q < 5; q++) {
                 FinalBossCutsceneFxCutsceneMoby *t = moby_find_class(final_boss_linked_classes[q]);
-                if (t != 0 && t->unk_24 != 0) {
+                if (t != 0 && t->pclass != 0) {
                     t->flags &= ~0x41;
-                    t->flags |= t->unk_24->unk_44 & 0x1000;
-                    t->unk_98 = *(s32 *)&t->unk_24->pos;
+                    t->flags |= t->pclass->unk_44 & 0x1000;
+                    t->collision = *(s32 *)&t->pclass->pos;
                 }
             }
             {

@@ -117,7 +117,7 @@ void galactic_ranger_update_l04(u8 *moby) {
     if (game_mode_in_cutscene() == 0 && ((struct Moby *)moby)->state != 3) {
         class_data = (struct GalacticRangerUpdateL04ClassData *)((struct Moby *)moby)->pclass;
         ((struct Moby *)moby)->mode_flags &= ~0x41;
-        ((struct Moby *)moby)->mode_flags |= class_data->unk_44 & 0x1000;
+        ((struct Moby *)moby)->mode_flags |= class_data->mode_flags & 0x1000;
         ((struct Moby *)moby)->collision = class_data->collision;
         if (pvars->owner != 0) {
             ((struct GalacticRangerUpdateL04Record3 *)pvars->owner)->unk_34 &= ~0x41;
@@ -146,7 +146,7 @@ void galactic_ranger_update_l04(u8 *moby) {
             controller_set_action_done(((struct Moby *)moby)->parent, 0);
             galactic_ranger_torso_follow((struct Moby *)moby, 0, 0, pvars->ticks, rand_range(0.75f, 1.0f));
         }
-        if (pvars->unk_490 != 0 && (((struct Moby *)moby)->anim_flags & 2)) {
+        if (pvars->report != 0 && (((struct Moby *)moby)->anim_flags & 2)) {
             controller_set_action_done(((struct Moby *)moby)->parent, 1);
         }
         break;
@@ -159,7 +159,7 @@ void galactic_ranger_update_l04(u8 *moby) {
                 galactic_ranger_torso_follow((struct Moby *)moby, 1, 0, pvars->ticks, rand_range(0.75f, 1.0f));
             }
         }
-        if (pvars->unk_490 != 0 && (((struct Moby *)moby)->anim_flags & 2)) {
+        if (pvars->report != 0 && (((struct Moby *)moby)->anim_flags & 2)) {
             controller_set_action_done(((struct Moby *)moby)->parent, 1);
         }
         break;
@@ -168,7 +168,7 @@ void galactic_ranger_update_l04(u8 *moby) {
             controller_set_action_done(((struct Moby *)moby)->parent, 0);
             galactic_ranger_torso_follow((struct Moby *)moby, 5, 0, pvars->ticks, 1.0f);
         }
-        if (pvars->unk_490 != 0 && (((struct Moby *)moby)->anim_flags & 2)) {
+        if (pvars->report != 0 && (((struct Moby *)moby)->anim_flags & 2)) {
             controller_set_action_done(((struct Moby *)moby)->parent, 1);
         }
         break;
@@ -177,7 +177,7 @@ void galactic_ranger_update_l04(u8 *moby) {
             controller_set_action_done(((struct Moby *)moby)->parent, 0);
             galactic_ranger_torso_follow((struct Moby *)moby, 0xA, 0, pvars->ticks, 1.0f);
         }
-        if (pvars->unk_490 != 0 && (((struct Moby *)moby)->anim_flags & 2)) {
+        if (pvars->report != 0 && (((struct Moby *)moby)->anim_flags & 2)) {
             controller_set_action_done(((struct Moby *)moby)->parent, 1);
         }
         break;
@@ -186,7 +186,7 @@ void galactic_ranger_update_l04(u8 *moby) {
             controller_set_action_done(((struct Moby *)moby)->parent, 0);
             galactic_ranger_torso_follow((struct Moby *)moby, 4, 0, pvars->ticks, 1.0f);
         }
-        if (pvars->unk_490 != 0 && (((struct Moby *)moby)->anim_flags & 2)) {
+        if (pvars->report != 0 && (((struct Moby *)moby)->anim_flags & 2)) {
             controller_set_action_done(((struct Moby *)moby)->parent, 1);
         }
         break;
@@ -196,12 +196,12 @@ void galactic_ranger_update_l04(u8 *moby) {
             walker_set_params(moby, 0.0028000001f, 0.050000004f, 0.020106195f, 2.0106194f);
             galactic_ranger_torso_follow((struct Moby *)moby, 6, 0, pvars->ticks, 1.0f);
         }
-        f9 = pvars->unk_240 / pvars->unk_1B8;
+        f9 = pvars->walker_speed / pvars->max_speed;
         if (f9 < 0.7f) {
             f9 = 0.7f;
         }
         ((struct Moby *)moby)->anim_speed = pvars->owner->anim_speed = f9 * 1.1f;
-        if (pvars->unk_490 != 0 && (((struct Moby *)moby)->anim_flags & 2)) {
+        if (pvars->report != 0 && (((struct Moby *)moby)->anim_flags & 2)) {
             controller_set_action_done(((struct Moby *)moby)->parent, 1);
         }
         break;
@@ -211,12 +211,12 @@ void galactic_ranger_update_l04(u8 *moby) {
             walker_set_params(moby, 0.0096f, 0.15f, 0.020106195f, 2.0106194f);
             galactic_ranger_torso_follow((struct Moby *)moby, 7, 0, pvars->ticks, 1.0f);
         }
-        f10 = pvars->unk_240 / pvars->unk_1B8;
+        f10 = pvars->walker_speed / pvars->max_speed;
         if (f10 < 0.7f) {
             f10 = 0.7f;
         }
         ((struct Moby *)moby)->anim_speed = pvars->owner->anim_speed = f10 * 0.9f;
-        if (pvars->unk_490 != 0 && (((struct Moby *)moby)->anim_flags & 2)) {
+        if (pvars->report != 0 && (((struct Moby *)moby)->anim_flags & 2)) {
             controller_set_action_done(((struct Moby *)moby)->parent, 1);
         }
         break;
@@ -234,7 +234,7 @@ void galactic_ranger_update_l04(u8 *moby) {
         f11 = (((GalacticRangerUpdateWalkerVars *)walker_vars)->unk_74 / pvars->top) * 6.0f;
         pvars->owner->anim_speed = f11;
         ((struct Moby *)moby)->anim_speed = f11;
-        if (pvars->unk_490 != 0 && (((struct Moby *)moby)->anim_flags & 2)) {
+        if (pvars->report != 0 && (((struct Moby *)moby)->anim_flags & 2)) {
             controller_set_action_done(((struct Moby *)moby)->parent, 1);
         }
         break;
@@ -252,7 +252,7 @@ void galactic_ranger_update_l04(u8 *moby) {
         if (((struct Moby *)moby)->anim_flags & 2) {
             ((struct Moby *)moby)->anim_speed = rand_range_signed(0.0f, 0.25f) + 1.0f;
         }
-        if (pvars->unk_490 != 0 && (((struct Moby *)moby)->anim_flags & 2)) {
+        if (pvars->report != 0 && (((struct Moby *)moby)->anim_flags & 2)) {
             controller_set_action_done(((struct Moby *)moby)->parent, 1);
         }
         break;
@@ -260,7 +260,7 @@ void galactic_ranger_update_l04(u8 *moby) {
         if (moby_state_entered(moby) != 0) {
             walker_set_params(moby, 0.0096f, 0.15f, 0.0050265486f, 0.50265485f);
             pvars->rotation_z = ((struct Moby *)moby)->rotation.z;
-            pvars->unk_478 = 0.0f;
+            pvars->target_z = 0.0f;
         }
         must_turn = 0;
         new_sequence = 0;
@@ -269,18 +269,18 @@ void galactic_ranger_update_l04(u8 *moby) {
         if (pvars->unk_558 == 0) {
             walker_step_in_place(moby);
         }
-        pvars->unk_478 = angle_sub(fast_atan2(pvars->unk_4A0.x - ((struct Moby *)moby)->position.x, pvars->unk_4A0.y - ((struct Moby *)moby)->position.y), pvars->rotation_z);
+        pvars->target_z = angle_sub(fast_atan2(pvars->unk_4A0.x - ((struct Moby *)moby)->position.x, pvars->unk_4A0.y - ((struct Moby *)moby)->position.y), pvars->rotation_z);
         if (angle_between(fast_atan2(pvars->unk_4A0.x - ((struct Moby *)moby)->position.x, pvars->unk_4A0.y - ((struct Moby *)moby)->position.y), pvars->rotation_z) > 1.0471976f) {
             must_turn = 1;
         }
         if (must_turn != 0) {
-            pvars->unk_538 = angle_sub(fast_atan2(pvars->unk_4A0.x - ((struct Moby *)moby)->position.x, pvars->unk_4A0.y - ((struct Moby *)moby)->position.y), ((struct Moby *)moby)->rotation.z);
+            pvars->layer = angle_sub(fast_atan2(pvars->unk_4A0.x - ((struct Moby *)moby)->position.x, pvars->unk_4A0.y - ((struct Moby *)moby)->position.y), ((struct Moby *)moby)->rotation.z);
             if ((pvars->owner->anim_flags & 2) && pvars->owner->cur_seq != 0) {
                 moby_anim_blend(pvars->owner, 0, 0, pvars->ticks);
             }
             pvars->owner->anim_speed = 1.0f;
         } else {
-            pvars->unk_538 = pvars->unk_478;
+            pvars->layer = pvars->target_z;
             if (pvars->owner->cur_seq != 2 || anim_frame_reached(pvars->owner, 6.0f) != 0) {
                 moby_anim_blend(pvars->owner, 2, 0, pvars->ticks);
                 new_sequence = 1;
@@ -311,7 +311,7 @@ void galactic_ranger_update_l04(u8 *moby) {
         if (((struct Moby *)moby)->cur_seq != 2 && (((struct Moby *)moby)->anim_flags & 2)) {
             ((struct Moby *)moby)->anim_speed = rand_range_signed(0.0f, 0.25f) + 1.0f;
         }
-        if (pvars->unk_490 != 0 && (((struct Moby *)moby)->cur_seq != 2 || new_sequence != 0)) {
+        if (pvars->report != 0 && (((struct Moby *)moby)->cur_seq != 2 || new_sequence != 0)) {
             controller_set_action_done(((struct Moby *)moby)->parent, 1);
         }
         break;
@@ -320,20 +320,20 @@ void galactic_ranger_update_l04(u8 *moby) {
             controller_set_action_done(((struct Moby *)moby)->parent, 0);
             walker_set_params(moby, 0.0096f, 0.15f, 0.0050265486f, 0.50265485f);
             galactic_ranger_torso_follow((struct Moby *)moby, 9, 0, pvars->ticks, 1.0f);
-            vec_scale(&pvars->unk_230.x, moby + 0xC0, (level_current == 1 && ((struct GalacticRangerUpdateL04Record *)((struct Moby *)moby)->parent)->unk_B2 == 0x1A) ? 0.24000001f : 0.16000001f);
-            pvars->unk_230.z = (level_current == 1 && ((struct GalacticRangerUpdateL04Record *)((struct Moby *)moby)->parent)->unk_B2 == 0x1A) ? 0.66f : 0.6f;
-            pvars->unk_268 = -1;
-            qzero(&pvars->unk_1E0);
+            vec_scale(&pvars->walker_velocity.x, moby + 0xC0, (level_current == 1 && ((struct GalacticRangerUpdateL04Record *)((struct Moby *)moby)->parent)->unk_B2 == 0x1A) ? 0.24000001f : 0.16000001f);
+            pvars->walker_velocity.z = (level_current == 1 && ((struct GalacticRangerUpdateL04Record *)((struct Moby *)moby)->parent)->unk_B2 == 0x1A) ? 0.66f : 0.6f;
+            pvars->ground_material = -1;
+            qzero(&pvars->ground_normal);
             pvars->unk_220 = 0;
-            pvars->unk_218 = 0;
-            pvars->unk_21C = 0;
+            pvars->ground_moby = 0;
+            pvars->walker_count = 0;
         }
-        f15 = pvars->unk_230.z - 0.012f;
-        pvars->unk_230.z = f15;
-        pvars->unk_230.x *= 0.99f;
-        pvars->unk_230.y *= 0.99f;
+        f15 = pvars->walker_velocity.z - 0.012f;
+        pvars->walker_velocity.z = f15;
+        pvars->walker_velocity.x *= 0.99f;
+        pvars->walker_velocity.y *= 0.99f;
         if (f15 < -0.8000001f) {
-            pvars->unk_230.z = -0.8000001f;
+            pvars->walker_velocity.z = -0.8000001f;
         }
         if (((struct Moby *)moby)->position.z < ((GalacticRangerUpdateL04RecordUnk68 *)((struct GalacticRangerUpdateL04Record *)((struct GalacticRangerUpdateL04Record *)((struct Moby *)moby)->parent)->unk_B8)->unk_68)->unk_88) {
             moby_set_state((M3C7568 *)moby, 0x1C, -1);
@@ -343,7 +343,7 @@ void galactic_ranger_update_l04(u8 *moby) {
             if (pvars->unk_558 == 0) {
                 walker_step_in_place(moby);
             }
-            if (pvars->unk_490 != 0) {
+            if (pvars->report != 0) {
                 controller_set_action_done(((struct Moby *)moby)->parent, 1);
             }
         }
@@ -352,19 +352,19 @@ void galactic_ranger_update_l04(u8 *moby) {
         if (moby_state_entered(moby) != 0) {
             controller_set_action_done(((struct Moby *)moby)->parent, 0);
             pvars->unk_484 += rand_range(-0.08726646f, 0.08726646f);
-            pvars->unk_230.x = fast_cos(pvars->unk_484) * 0.20000002f;
+            pvars->walker_velocity.x = fast_cos(pvars->unk_484) * 0.20000002f;
             f16 = fast_sin(pvars->unk_484) * 0.20000002f;
             pvars->unk_220 = 0;
-            pvars->unk_218 = 0;
-            qzero(&pvars->unk_1E0);
-            pvars->unk_21C = 0;
-            pvars->unk_230.y = f16;
-            pvars->unk_230.z = 0.16000001f;
-            pvars->unk_268 = -1;
+            pvars->ground_moby = 0;
+            qzero(&pvars->ground_normal);
+            pvars->walker_count = 0;
+            pvars->walker_velocity.y = f16;
+            pvars->walker_velocity.z = 0.16000001f;
+            pvars->ground_material = -1;
             galactic_ranger_torso_follow((struct Moby *)moby, 0xE, 2, pvars->ticks, 1.0f);
         }
         galactic_ranger_hover(moby, pvars);
-        if (pvars->unk_490 != 0 && anim_frame_reached(moby, 10.0f) != 0) {
+        if (pvars->report != 0 && anim_frame_reached(moby, 10.0f) != 0) {
             controller_set_action_done(((struct Moby *)moby)->parent, 1);
         }
         break;
@@ -374,7 +374,7 @@ void galactic_ranger_update_l04(u8 *moby) {
             galactic_ranger_torso_follow((struct Moby *)moby, 0xF, 0, pvars->ticks, 1.0f);
         }
         galactic_ranger_hover(moby, pvars);
-        if (pvars->unk_490 != 0 && (((struct Moby *)moby)->anim_flags & 2)) {
+        if (pvars->report != 0 && (((struct Moby *)moby)->anim_flags & 2)) {
             controller_set_action_done(((struct Moby *)moby)->parent, 1);
         }
         break;
@@ -390,7 +390,7 @@ void galactic_ranger_update_l04(u8 *moby) {
             pvars->unk_554 += 1;
         }
         galactic_ranger_jet_smoke_update(moby, pvars);
-        if (pvars->unk_490 != 0 && anim_frame_reached(moby, 16.0f) != 0) {
+        if (pvars->report != 0 && anim_frame_reached(moby, 16.0f) != 0) {
             controller_set_action_done(((struct Moby *)moby)->parent, 1);
         }
         break;
@@ -407,7 +407,7 @@ void galactic_ranger_update_l04(u8 *moby) {
         if (moby_state_entered(moby) != 0) {
             controller_set_action_done(((struct Moby *)moby)->parent, 0);
             pvars->unk_554 = 0;
-            pvars->unk_1C8 &= ~1;
+            pvars->walker_flags &= ~1;
             galactic_ranger_torso_follow((struct Moby *)moby, 0x12, 0, pvars->ticks, 1.0f);
         }
         if (pvars->unk_558 == 0) {
@@ -416,7 +416,7 @@ void galactic_ranger_update_l04(u8 *moby) {
         draw_callback_add(galactic_ranger_jets_draw, moby);
         pvars->unk_554 += 1;
         galactic_ranger_jet_smoke_update(moby, pvars);
-        if (pvars->unk_490 != 0 && anim_frame_reached(moby, 11.0f) != 0) {
+        if (pvars->report != 0 && anim_frame_reached(moby, 11.0f) != 0) {
             controller_set_action_done(((struct Moby *)moby)->parent, 1);
         }
         break;
@@ -425,7 +425,7 @@ void galactic_ranger_update_l04(u8 *moby) {
             controller_set_action_done(((struct Moby *)moby)->parent, 0);
             galactic_ranger_torso_follow((struct Moby *)moby, 0xB, 0, pvars->ticks, 1.0f);
         }
-        if (pvars->unk_490 != 0 && anim_frame_reached(moby, 7.0f) != 0) {
+        if (pvars->report != 0 && anim_frame_reached(moby, 7.0f) != 0) {
             controller_set_action_done(((struct Moby *)moby)->parent, 1);
         }
         break;
@@ -434,7 +434,7 @@ void galactic_ranger_update_l04(u8 *moby) {
             controller_set_action_done(((struct Moby *)moby)->parent, 0);
             galactic_ranger_torso_follow((struct Moby *)moby, 0xC, 0, pvars->ticks, 1.0f);
         }
-        if (pvars->unk_490 != 0 && (((struct Moby *)moby)->anim_flags & 2)) {
+        if (pvars->report != 0 && (((struct Moby *)moby)->anim_flags & 2)) {
             controller_set_action_done(((struct Moby *)moby)->parent, 1);
         }
         break;
@@ -443,7 +443,7 @@ void galactic_ranger_update_l04(u8 *moby) {
             controller_set_action_done(((struct Moby *)moby)->parent, 0);
             galactic_ranger_torso_follow((struct Moby *)moby, 0xD, 0, pvars->ticks, 1.0f);
         }
-        if (pvars->unk_490 != 0 && anim_frame_reached(moby, 7.0f) != 0) {
+        if (pvars->report != 0 && anim_frame_reached(moby, 7.0f) != 0) {
             controller_set_action_done(((struct Moby *)moby)->parent, 1);
         }
         break;

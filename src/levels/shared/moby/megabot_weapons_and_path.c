@@ -133,16 +133,16 @@ extern s32 coll_line(void *a, void *b, s32 c, struct Moby *d, s32 e);
 s32 megabot_can_see_target(struct Moby *moby, struct MegabotVars3 *pvars) {
     f32 joint_pos[4];
     s32 hit_moby;
-    if (pvars->unk_23C != 0) {
+    if (pvars->target_info.kind != 0) {
         moby_point_position(pvars->part, 4, joint_pos);
-        if (coll_line(joint_pos, &pvars->unk_220, 0, moby, 0) == 0) {
+        if (coll_line(joint_pos, &pvars->target_info.position, 0, moby, 0) == 0) {
             return 1;
         }
         hit_moby = coll_hit_moby[0];
         if (hit_moby == 0) {
             return 0;
         }
-        return hit_moby == pvars->unk_230;
+        return hit_moby == pvars->target_info.target;
     }
     return 0;
 }
@@ -175,7 +175,7 @@ s32 megabot_upkeep(struct Moby *moby, struct MegabotVars3 *pvars) {
     u8 *part;
 
     if (moby->state == 0x1F) {
-        moby_colour_pulse_update(moby, pvars->pulse);
+        moby_colour_pulse_update(moby, &pvars->reaction.pulse.timer);
         moby_colour_pulse_update(pvars->part, pvars->pulse2);
         return 1;
     }
@@ -192,14 +192,14 @@ s32 megabot_upkeep(struct Moby *moby, struct MegabotVars3 *pvars) {
             pvars->part->shadow_range = 0x16;
         }
     }
-    hit_type = enemy_take_hit(moby, pvars->pulse, 0, 0, 0);
-    if (hit_type != 0 || pvars->damage_record <= 0.0f) {
-        copy_memory_aligned(pvars->pulse2, pvars->pulse, 0x10);
+    hit_type = enemy_take_hit(moby, &pvars->reaction.pulse.timer, 0, 0, 0);
+    if (hit_type != 0 || pvars->damage.health <= 0.0f) {
+        copy_memory_aligned(pvars->pulse2, &pvars->reaction.pulse.timer, 0x10);
         if (hit_type == 5) {
             megabot_destroy(moby, pvars);
             return 0;
         }
-        if (hit_type == 4 || pvars->damage_record <= 0.0f) {
+        if (hit_type == 4 || pvars->damage.health <= 0.0f) {
             if (pvars->unk_350 != 0) {
                 megabot_destroy(moby, pvars);
                 return 0;
@@ -224,13 +224,13 @@ s32 megabot_upkeep(struct Moby *moby, struct MegabotVars3 *pvars) {
             moby_set_state(moby, 2, -1);
         }
     }
-    if (pvars->unk_3E == 2 || pvars->unk_5E != 0) {
+    if (pvars->damage.life_state == 2 || pvars->damage.swallowed != 0) {
         megabot_destroy(moby, pvars);
         return 0;
     }
     moby_colour_pulse_update(pvars->part, pvars->pulse2);
-    enemy_infection_update(moby, &pvars->damage_record, 0);
-    if (pvars->unk_5F != 0) {
+    enemy_infection_update(moby, &pvars->damage.health, 0);
+    if (pvars->damage.infected != 0) {
         if (moby->behavior != 0) {
             enemy_roster_add(moby, 5);
         }
@@ -244,7 +244,7 @@ s32 megabot_upkeep(struct Moby *moby, struct MegabotVars3 *pvars) {
             enemy_find_target(moby, pvars->zone, pvars->unk_31C + pvars->unk_31C, 0, 15.0f, 0, 0, 0, 4, 1.0f, 0, 0, 0);
         } else {
             enemy_find_target(moby, pvars->zone, pvars->unk_31C + pvars->unk_31C, 0, 15.0f, 0, 0, 0, 1, 1.0f, 0, 0, 0);
-            if (pvars->unk_23C != 0 && pvars->unk_230 != hero_moby[0]) {
+            if (pvars->target_info.kind != 0 && pvars->target_info.target != hero_moby[0]) {
                 if (megabot_can_see_target(moby, pvars) == 0) {
                     enemy_find_target(moby, pvars->zone, pvars->unk_31C + pvars->unk_31C, 0, 15.0f, 0, 0, 0, 4, 1.0f, 0, 0, 0);
                     pvars->timer_398 = 0x78;
@@ -461,7 +461,7 @@ void megabot_fire_mortar(u8 *moby, struct MegabotFireMortarVars *pvars, s32 side
 
 typedef struct {
     u8 pad0[816];
-    s32 unk_330;
+    s32 timer2;
     u8 pad334[860 - 820];
     s32 timer;
     u8 pad360[896 - 864];
@@ -474,7 +474,7 @@ extern void megabot_fire_mortar_00352810(struct Moby *, MegabotMortarPvars *, s3
    12 or 20 frames (12 when moby +0x94 is 0x18). Returns 1 on the frames a shell is fired. */
 s32 megabot_mortar_volley_tick(struct Moby *moby, MegabotMortarPvars *pvars) {
     if (pvars->timer != 0) {
-        if (timer_tick(&pvars->unk_330) == 0) {
+        if (timer_tick(&pvars->timer2) == 0) {
             return 0;
         }
         if (pvars->unk_380 == 0) {
@@ -485,9 +485,9 @@ s32 megabot_mortar_volley_tick(struct Moby *moby, MegabotMortarPvars *pvars) {
             pvars->unk_380 = 0;
         }
         if (moby->prev_state == 24) {
-            pvars->unk_330 = 12;
+            pvars->timer2 = 12;
         } else {
-            pvars->unk_330 = 20;
+            pvars->timer2 = 20;
         }
         pvars->timer--;
         return 1;
@@ -530,7 +530,7 @@ void megabot_stomp(struct Moby *moby, struct MegabotVars3 *pvars) {
         if (coll_sphere_push(&pos, 0.8f, 1, moby)) {
             hero_contact = &coll_output_megabot;
             if (hero_contact->moby != 0 && hero_contact->moby != moby) {
-                damage_info_fill(&damage, moby, 0x10001, 5.0f, pvars->push);
+                damage_info_fill(&damage, moby, 0x10001, 5.0f, &pvars->walker.velocity.x);
                 damage.oclass = moby->oclass;
                 damage.unk_18 = 0;
                 hit_count = ball_damage(&pos, 0.8f, 0, moby, 0);

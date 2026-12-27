@@ -93,7 +93,7 @@ void moby_explosion_effects(struct Moby *moby) {
     velocity = *(vu0_q *)zero_vector;
     walker = moby_get_walker(moby);
     if (walker != 0) {
-        velocity = *(vu0_q *)&walker->height;
+        velocity = *(vu0_q *)&walker->velocity;
     }
     explosion_spawn(&moby->position, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 2, 2.5f, 0.0f, 0.0f, 2.0f, 1, 1, 1, 0, 1, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
     moby_break_apart(moby, 0x1FFF, velocity_ptr, 1, 0x14, -1.0f, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0);

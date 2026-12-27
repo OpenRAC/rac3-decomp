@@ -99,7 +99,7 @@ void gadget_pickup_update_us(void *m) {
         moby_remove_us(s);
         break;
     case 3:
-        if (timer_tick_short_us(&p->unk_14) != 0) {
+        if (timer_tick_short_us(&p->timer) != 0) {
             struct Hero *h;
             gadget_pickup_item_owned_us[0] = 1;
             gadget_pickup_item_new_us[0] = 1;

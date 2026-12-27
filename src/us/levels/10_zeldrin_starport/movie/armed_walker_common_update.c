@@ -53,8 +53,8 @@ s32 armed_walker_common_update_us(struct Moby *m) {
     if (p->unk_338 != 0 && m->behavior != 4) {
         {
             s32 k = p->sound_slot;
-            if (k == -1 || (e = (struct SoundSlot *)(sound_slots_base_us + (k << 7)))->owner != &p->unk_2DC->bsphere || e->state == 0) {
-                p->sound_slot = moby_play_sound_us(7, 4, &p->unk_2DC->bsphere);
+            if (k == -1 || (e = (struct SoundSlot *)(sound_slots_base_us + (k << 7)))->owner != &p->held_moby->bsphere || e->state == 0) {
+                p->sound_slot = moby_play_sound_us(7, 4, &p->held_moby->bsphere);
             }
         }
         moby_bob(m, p->phase, p->offset, armed_walker_stun_bob_amplitude_us, armed_walker_stun_bob_step_degrees_us * 0.017453292f * 0.0166666675f, -1.0f);
@@ -68,8 +68,8 @@ s32 armed_walker_common_update_us(struct Moby *m) {
         p->unk_172 = 0xFF;
         p->unk_1BC = 2.0f;
         p->unk_1B8 = 2.0f;
-        moby_point_position_us(&p->unk_2DC->bsphere, 1, &a);
-        moby_point_position_us(&p->unk_2DC->bsphere, 2, &b);
+        moby_point_position_us(&p->held_moby->bsphere, 1, &a);
+        moby_point_position_us(&p->held_moby->bsphere, 2, &b);
         particle_spawn_ember_us(&a, D_L10_001D66B0_003B64E8, 0xE, 0x40, 0x406080, (s32)rand_angle_us(), 73500.0f, 200.0f, 0.95f, 0.00833333377f, 0.0f);
         particle_spawn_ember_us(&b, D_L10_001D66B0_003B64E8, 0xE, 0x40, 0x406080, (s32)rand_angle_us(), 73500.0f, 200.0f, 0.95f, 0.00833333377f, 0.0f);
     } else {
@@ -86,10 +86,10 @@ s32 armed_walker_common_update_us(struct Moby *m) {
         p->unk_1BC = 0.75f;
         p->unk_1B8 = 0.2f;
     }
-    moby_point_position_us(m, 0, &p->unk_2DC->position);
-    p->unk_2DC->rotation.x = m->rotation.x;
-    p->unk_2DC->rotation.y = m->rotation.y;
-    mat3_from_euler_vu0_us(p->unk_2DC->matrix, &p->unk_2DC->rotation);
+    moby_point_position_us(m, 0, &p->held_moby->position);
+    p->held_moby->rotation.x = m->rotation.x;
+    p->held_moby->rotation.y = m->rotation.y;
+    mat3_from_euler_vu0_us(p->held_moby->matrix, &p->held_moby->rotation);
     if (p->damage.life_state == 2) {
         armed_walker_remove_weapon(m, 0);
         return 1;

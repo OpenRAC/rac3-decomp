@@ -341,7 +341,7 @@ void hero_state_walk_mp(HeroWalkView *ratchet) {
 
     wet = 0;
     water_depth = ratchet->ground_z_2C0 - ratchet->unk_A8;
-    if (ratchet->unk_2C8 != 0 && water_depth < 0.25f) {
+    if (ratchet->in_water_frames != 0 && water_depth < 0.25f) {
         wet = 1;
     }
     if (water_depth < 0.5f || wet != 0) {
@@ -359,7 +359,7 @@ void hero_state_walk_mp(HeroWalkView *ratchet) {
         f32 x;
 
         if (ratchet->flat_speed < 0.034f) {
-            ratchet->unk_142C = 1;
+            ratchet->run_turning = 1;
             if (2.0943952f < fabs_asm(ratchet->yaw_error) && ratchet->stick_mag == 1.0f) {
                 ratchet->skid = 1;
             }
@@ -368,15 +368,15 @@ void hero_state_walk_mp(HeroWalkView *ratchet) {
         if (1.9198622f < angle_between(x, pad_stick_angle_back(7, ratchet->unk_2534)) &&
             1.2217305f < fabs_asm(ratchet->yaw_error) && ratchet->stick_mag == 1.0f) {
             ratchet->skid = 1;
-            ratchet->unk_142C = 1;
+            ratchet->run_turning = 1;
         }
         if (fabs_asm(ratchet->yaw_error) < 0.08726646f) {
-            ratchet->unk_142C = 0;
+            ratchet->run_turning = 0;
         }
     }
     if (ratchet->unk_324 < 2 && 1.5707964f < fabs_asm(ratchet->yaw_error) && ratchet->lockon_strafe_back != 0) {
         ratchet->skid = 1;
-        ratchet->unk_142C = 1;
+        ratchet->run_turning = 1;
     }
     if (ratchet->skid != 0 && fabs_asm(ratchet->yaw_error) < 0.06981317f) {
         ratchet->skid = 0;
@@ -476,7 +476,7 @@ void hero_state_walk_mp(HeroWalkView *ratchet) {
         ratchet->target_speed = ratchet->target_speed * k;
     }
     hero_approach_speed_mp((u8 *)ratchet, accel, decel);
-    if (ratchet->unk_142C != 0 || ((ratchet->lockon_strafing != 0 ||
+    if (ratchet->run_turning != 0 || ((ratchet->lockon_strafing != 0 ||
          (ratchet->look_cam_mode == 1 && pad_pressed_within(0x28, 2, 0, ratchet->unk_2534) != 0 &&
           hero_held_item_mp(ratchet) != 10)) &&
         (get_state_0064BC28(&ratchet->state) ^ 0x10) != 0)) {

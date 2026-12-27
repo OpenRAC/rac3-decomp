@@ -59,22 +59,22 @@ void fps_cam_update_us(struct FpsCamCamState *o, struct FpsCamRecord *pad, vu0_v
 
     approach_float_us((f32 *)o->unk_134, dt * fps_cam_probe_radius_us, 0.03333333507180214f);
     if (idx == -1) {
-        i = (vec_length_us(&o->unk_C0) != 0.0f) ? 1 : 2;
+        i = (vec_length_us(&o->boom) != 0.0f) ? 1 : 2;
     } else {
         i = idx;
     }
-    scale = (&camera_transform_us[o->camera_transform_index])->unk_424 / 1.11002934f;
-    scale *= lerp_us(0.25f, 1.25f, (f32)camera_speed_options[i][o->unk_138] * 0.015625f);
+    scale = (&camera_transform_us[o->camera_transform_index])->fov / 1.11002934f;
+    scale *= lerp_us(0.25f, 1.25f, (f32)camera_speed_options[i][o->player] * 0.015625f);
     fps_cam_find_target(o);
     timer_tick_short_us(&o->timer);
-    if (o->unk_E8 != 0 && !(o->unk_E0 & 2)) {
+    if (o->unk_E8 != 0 && !(o->flags & 2)) {
         vec_rotate_by_matrix_us(&o->unk_F0, &o->unk_F0, o->unk_EC);
         o->angle = fast_atan2_us(o->unk_F0.x, o->unk_F0.y);
         o->angle2 = -fast_atan2_us(vec_length_xy_us(&o->unk_F0), o->unk_F0.z);
     }
     sx = -pad->unk_100;
     sy = pad->stick_y_104;
-    if (o->unk_E0 & 1) {
+    if (o->flags & 1) {
         if (fabs_asm(sy) < fabs_asm(pad->stick_y_10C)) {
             sy = pad->stick_y_10C;
         }
@@ -93,10 +93,10 @@ void fps_cam_update_us(struct FpsCamCamState *o, struct FpsCamRecord *pad, vu0_v
             sx = right;
         }
     }
-    if (camera_invert_v_options_us[i][o->unk_138] != 0) {
+    if (camera_invert_v_options_us[i][o->player] != 0) {
         sy = -sy;
     }
-    if (!(o->unk_E0 & 8) && camera_invert_h_options_us[i][o->unk_138] != 0) {
+    if (!(o->flags & 8) && camera_invert_h_options_us[i][o->player] != 0) {
         sx = -sx;
     }
     sx = sx * fabs_asm(sx);
@@ -170,10 +170,10 @@ void fps_cam_update_us(struct FpsCamCamState *o, struct FpsCamRecord *pad, vu0_v
     pitch *= scale;
     yaw *= scale;
     pitchRate *= scale;
-    if (o->unk_B0 != 0.0f) {
+    if (o->target_weight != 0.0f) {
         f32 lim;
         f32 damp = mode == 0 ? o->unk_5C : o->unk_58;
-        lim = yaw * (1.0f - damp * o->unk_B0);
+        lim = yaw * (1.0f - damp * o->target_weight);
         lim = fabs_asm(lim);
         if (lim < yaw) {
             yaw = lim;
@@ -183,7 +183,7 @@ void fps_cam_update_us(struct FpsCamCamState *o, struct FpsCamRecord *pad, vu0_v
                 yaw = lim;
             }
         }
-        lim = pitch * (1.0f - o->unk_70 * o->unk_B0);
+        lim = pitch * (1.0f - o->unk_70 * o->target_weight);
         lim = fabs_asm(lim);
         if (lim < pitch) {
             pitch = lim;
@@ -212,21 +212,21 @@ void fps_cam_update_us(struct FpsCamCamState *o, struct FpsCamRecord *pad, vu0_v
             yaw = ang;
         }
     }
-    if (o->targ != 0 && o->turn_latch != 1 && !(o->unk_E0 & 0x20)
+    if (o->targ != 0 && o->turn_latch != 1 && !(o->flags & 0x20)
         && !(pad->unk_100 == 0.0f && pad->stick_y_104 == 0.0f && pad->unk_108 == 0.0f && pad->stick_y_10C == 0.0f)) {
         f32 half = 1.0f;
         f32 dist;
         f32 d;
         f32 k;
-        vec_sub_ab(&a, tgt, &o->unk_A0);
-        if (o->unk_E0 & 0x20) {
+        vec_sub_ab(&a, tgt, &o->target_motion);
+        if (o->flags & 0x20) {
             half = 0.5f;
         }
         if (0.13333334028720856f < vec_length_us(&a)) {
             vec_set_length_us(&a, &a, 0.13333334028720856f);
         }
         dist = vec_distance_us(pos, (u8 *)o->targ + 0x10);
-        d = -(vec3_dot_us(&a, &o->unk_10) / dist) * o->unk_74 * o->unk_B0 * half;
+        d = -(vec3_dot_us(&a, &o->unk_10) / dist) * o->unk_74 * o->target_weight * half;
         if (0.02617994137108326f < d) {
             d = 0.02617994137108326f;
         } else if (d < -0.02617994137108326f) {
@@ -243,7 +243,7 @@ void fps_cam_update_us(struct FpsCamCamState *o, struct FpsCamRecord *pad, vu0_v
             k *= t;
         }
         {
-            f32 e = vec3_dot_us(&a, &o->unk_20) / dist * k * o->unk_B0 * half;
+            f32 e = vec3_dot_us(&a, &o->unk_20) / dist * k * o->target_weight * half;
             pitchRate += fabs_asm(e);
             pitch += e;
         }
@@ -267,7 +267,7 @@ apply:
         o->angle2 = o->angle22;
     }
     dir_from_angles_us(&o->unk_F0, 1.0f, o->angle, -o->angle2);
-    if (o->unk_E8 != 0 && !(o->unk_E0 & 2)) {
+    if (o->unk_E8 != 0 && !(o->flags & 2)) {
         vec_rotate_by_matrix_us(&o->unk_F0, &o->unk_F0, o->unk_E8);
         *(vu0_v4 *)&o->cam_state = *(vu0_v4 *)&o->unk_F0;
         vec3_cross_us(&o->unk_10, o, (u8 *)o->unk_E8 + 0x20);

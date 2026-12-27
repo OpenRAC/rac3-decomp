@@ -56,15 +56,15 @@ void unlock_menu_create_elements(GuiCreateEntry *table) {
             gui_sprite_create(entry->element_id, entry->colour, entry->x, entry->y, entry->width, entry->height, entry->content);
             break;
         case 3:
-            gui_outline_create(entry->element_id, entry->colour, entry->x, entry->y, entry->width, entry->height, entry->unk_28, entry->unk_28);
+            gui_outline_create(entry->element_id, entry->colour, entry->x, entry->y, entry->width, entry->height, entry->thickness, entry->thickness);
             break;
         case 4:
             gui_text_create_shadowed(entry->element_id, (entry->flags & 4) ? text_get(entry->content) : entry->content, entry->colour, entry->x, entry->y, entry->width, entry->height, 0.005f, 0.005f);
             break;
         case 5:
             gui_text_box_create(entry->element_id, (entry->flags & 4) ? text_get(entry->content) : entry->content, entry->colour, entry->x, entry->y, entry->width, entry->height, 1.0f);
-            gui_element_set_text_scale(entry->element_id, entry->unk_28);
-            gui_element_set_shadow_offset(entry->element_id, entry->unk_28 * 0.005f, entry->unk_28 * 0.005f);
+            gui_element_set_text_scale(entry->element_id, entry->thickness);
+            gui_element_set_shadow_offset(entry->element_id, entry->thickness * 0.005f, entry->thickness * 0.005f);
             gui_element_set_flags(entry->element_id, 0x40, 1);
             if (entry->flags & 8) gui_container_set_flags_l01(entry->element_id, 1, 1);
             break;

@@ -86,13 +86,13 @@ extern void moby_point_position_us(void *, s32, void *);
 }
 
 #define kill_cur_3A1FA0(st) { \
-    s32 idx_ = (st)->unk_318 ? (st)->unk_2F8 : (st)->unk_2E0; \
+    s32 idx_ = (st)->post_index ? (st)->moby_index2 : (st)->moby_index; \
     if (idx_ != -1) { \
         kill_3A1FA0(D_L08_001DF21C_003A0288 + (idx_ << 8)) \
-        if ((st)->unk_318 == 0) { \
-            (st)->unk_2E0 = -1; \
+        if ((st)->post_index == 0) { \
+            (st)->moby_index = -1; \
         } else { \
-            (st)->unk_2F8 = -1; \
+            (st)->moby_index2 = -1; \
         } \
     } \
 }
@@ -124,24 +124,24 @@ void two_post_ambush_enemy_update_us(struct Moby *m) {
         fl = 0;
         if (trigger_set_conditions_met(m, 0)) {
             fl = 1;
-            st->unk_318 = 0;
+            st->post_index = 0;
         } else if (trigger_set_conditions_met(m, 1)) {
-            st->unk_318 = 1;
+            st->post_index = 1;
             fl = 1;
         }
         if (st->unk_320 != 0) {
-            if (point_in_shape_group(&st->point, st->shape_group_2D8)) {
+            if (point_in_shape_group(&st->target_info.position, st->shape_group_2D8)) {
                 moby_set_state(m, 1, 0);
             }
         }
         if (st->unk_324 != 0) {
-            if (point_in_shape_group(&st->point, st->shape_group_2F0)) {
+            if (point_in_shape_group(&st->target_info.position, st->shape_group_2F0)) {
                 moby_set_state(m, 1, 0);
             }
         }
         if (fl) {
             s32 cur;
-            ((struct { u8 _p[0x320]; s32 v[2]; } *)st)->v[st->unk_318] = 1;
+            ((struct { u8 _p[0x320]; s32 v[2]; } *)st)->v[st->post_index] = 1;
             m->mode_flags &= 0xFFBE;
             m->mode_flags |= m->pclass->mode_flags & 0x1000;
             m->collision = m->pclass->collision;
@@ -149,16 +149,16 @@ void two_post_ambush_enemy_update_us(struct Moby *m) {
             if (m->cur_seq != 2) {
                 moby_anim_blend_us(m, 2, 0, 10);
             }
-            cur = st->unk_318 ? st->unk_2F8 : st->unk_2E0;
+            cur = st->post_index ? st->moby_index2 : st->moby_index;
             if (cur != -1) {
                 moby_set_state(m, 2, 1);
             }
         }
         break;
     case 0:
-        if (st->unk_234 == 1) {
+        if (st->target_info.valid == 1) {
             if (trigger_set_second_group_entered(m, 0)) {
-                st->unk_318 = 0;
+                st->post_index = 0;
                 if (st->unk_320 == 0) {
                     moby_set_state(m, 0xB, 3);
                 } else {
@@ -168,7 +168,7 @@ void two_post_ambush_enemy_update_us(struct Moby *m) {
                     }
                 }
             } else if (trigger_set_second_group_entered(m, 1)) {
-                st->unk_318 = 1;
+                st->post_index = 1;
                 if (st->unk_324 == 0) {
                     moby_set_state(m, 0xB, 3);
                 } else {
@@ -181,12 +181,12 @@ void two_post_ambush_enemy_update_us(struct Moby *m) {
         }
         break;
     case 1:
-        if (st->unk_234 != 1 && moby_substate_entered(m) == 0) {
+        if (st->target_info.valid != 1 && moby_substate_entered(m) == 0) {
             moby_set_state(m, 6, 0);
             if (m->cur_seq != 3) {
                 moby_anim_blend_us(m, 3, 0, 10);
             }
-            st->unk_30C = rand_int_us(0x244, 0x258);
+            st->give_up_timer = rand_int_us(0x244, 0x258);
         }
         ball_damage_pushed(m, &m->position, 0x10000, 0, 1, 0, amoeboid_spit_speed, 8.0f, 1.0f);
         break;
@@ -208,23 +208,23 @@ void two_post_ambush_enemy_update_us(struct Moby *m) {
                     ambush_enemy_burst_effect_us(m, p20);
                 }
             } }
-            if (st->unk_2E0 != -1) {
-                kill_3A1FA0(D_L08_001DF21C_003A0288 + (st->unk_2E0 << 8))
+            if (st->moby_index != -1) {
+                kill_3A1FA0(D_L08_001DF21C_003A0288 + (st->moby_index << 8))
             }
-            if (st->unk_2F8 != -1) {
-                kill_3A1FA0(D_L08_001DF21C_003A0288 + (st->unk_2F8 << 8))
+            if (st->moby_index2 != -1) {
+                kill_3A1FA0(D_L08_001DF21C_003A0288 + (st->moby_index2 << 8))
             }
             return;
         }
         if (t & 2) {
-            if (st->unk_234 == 1) {
+            if (st->target_info.valid == 1) {
                 moby_set_state(m, 4, 1);
                 if (m->cur_seq != 2) {
                     moby_anim_blend_us(m, 2, 0, 10);
                 }
             } else {
                 moby_set_state(m, 1, 0);
-                st->unk_30C = rand_int_us(0x244, 0x258);
+                st->give_up_timer = rand_int_us(0x244, 0x258);
             }
         }
         break;
@@ -237,10 +237,10 @@ void two_post_ambush_enemy_update_us(struct Moby *m) {
         }
         break;
     case 2:
-        if (st->unk_318 != 0 && st->unk_2E8 == -1) {
-            st->unk_318 = 0;
+        if (st->post_index != 0 && st->unk_2E8 == -1) {
+            st->post_index = 0;
         }
-        { s32 n2 = st->unk_318 ? st->unk_2E8 : st->unk_2D0;
+        { s32 n2 = st->post_index ? st->unk_2E8 : st->unk_2D0;
         p = D_L08_0021D140_003A0288[n2]; }
         if (moby_state_entered(m)) {
             if (level_current_us == 8) {
@@ -257,23 +257,23 @@ void two_post_ambush_enemy_update_us(struct Moby *m) {
                 m->position.x = p->pt[0].x;
                 m->position.y = p->pt[0].y;
             }
-            m->rotation.z = fast_atan2_us(st->point.x - m->position.x, st->point.y - m->position.y);
+            m->rotation.z = fast_atan2_us(st->target_info.position.x - m->position.x, st->target_info.position.y - m->position.y);
         }
         if (anim_frame_reached_us(m, 20.0f) && m->prev_seq == 0) {
             u8 *o;
-            if (st->unk_318 != 0) {
-                o = D_L08_001DF21C_003A0288 + (st->unk_2F8 << 8);
+            if (st->post_index != 0) {
+                o = D_L08_001DF21C_003A0288 + (st->moby_index2 << 8);
             } else {
-                o = D_L08_001DF21C_003A0288 + (st->unk_2E0 << 8);
+                o = D_L08_001DF21C_003A0288 + (st->moby_index << 8);
             }
-            if (st->unk_2E0 == -1 && st->unk_318 == 0 && st->unk_2F8 != -1) {
-                o = D_L08_001DF21C_003A0288 + (st->unk_2F8 << 8);
+            if (st->moby_index == -1 && st->post_index == 0 && st->moby_index2 != -1) {
+                o = D_L08_001DF21C_003A0288 + (st->moby_index2 << 8);
             }
             kill_3A1FA0(o)
-            if (st->unk_318 == 0) {
-                st->unk_2E0 = -1;
+            if (st->post_index == 0) {
+                st->moby_index = -1;
             } else {
-                st->unk_2F8 = -1;
+                st->moby_index2 = -1;
             }
         }
         if (m->anim_flags & 2) {
@@ -284,29 +284,29 @@ void two_post_ambush_enemy_update_us(struct Moby *m) {
         }
         break;
     case 4:
-        if (st->unk_318 != 0 && st->unk_2E8 == -1) {
-            st->unk_318 = 0;
+        if (st->post_index != 0 && st->unk_2E8 == -1) {
+            st->post_index = 0;
         }
-        if (st->unk_318 == 0 && st->unk_2E0 != -1) {
-            kill_3A1FA0(D_L08_001DF21C_003A0288 + (st->unk_2E0 << 8))
-            if (st->unk_318 == 0) {
-                st->unk_2E0 = -1;
+        if (st->post_index == 0 && st->moby_index != -1) {
+            kill_3A1FA0(D_L08_001DF21C_003A0288 + (st->moby_index << 8))
+            if (st->post_index == 0) {
+                st->moby_index = -1;
             }
-        } else if (st->unk_318 != 0 && st->unk_2F8 != -1) {
-            kill_3A1FA0(D_L08_001DF21C_003A0288 + (st->unk_2F8 << 8))
-            if (st->unk_318 != 0) {
-                st->unk_2F8 = -1;
+        } else if (st->post_index != 0 && st->moby_index2 != -1) {
+            kill_3A1FA0(D_L08_001DF21C_003A0288 + (st->moby_index2 << 8))
+            if (st->post_index != 0) {
+                st->moby_index2 = -1;
             }
         }
-        k = st->unk_318 ? st->unk_2E8 : st->unk_2D0;
+        k = st->post_index ? st->unk_2E8 : st->unk_2D0;
         if (moby_state_entered(m)) {
-            st->unk_A8 &= ~4;
-            st->unk_A8 &= ~0x10;
-            st->unk_78 = 0.7f;
-            st->unk_7C = 0.7f;
+            st->walker.flags &= ~4;
+            st->walker.flags &= ~0x10;
+            st->walker.step_up = 0.7f;
+            st->walker.step_down = 0.7f;
             m->mode_flags &= 0xFEFF;
-            st->unk_80 = 12.566371f;
-            st->unk_A8 |= 3;
+            st->walker.max_slope = 12.566371f;
+            st->walker.flags |= 3;
             if (k != -1) {
                 p = D_L08_0021D140_003A0288[k];
                 d0 = dist2_xy(&p->pt[0], &st->point2);
@@ -321,17 +321,17 @@ void two_post_ambush_enemy_update_us(struct Moby *m) {
             }
         }
         if (k == -1) {
-            walker_step_facing_point(m, &st->point);
-            if (vec_distance_xy_us(&m->position, &st->point) < D_L08_001DE284_003A0288) {
+            walker_step_facing_point(m, &st->target_info.position);
+            if (vec_distance_xy_us(&m->position, &st->target_info.position) < D_L08_001DE284_003A0288) {
                 moby_set_state(m, 9, -1);
                 if (m->cur_seq != 6) {
                     moby_anim_blend_us(m, 6, 0, 10);
                 }
             }
         } else {
-            dz = fabs_asm(m->position.z - st->point.z);
+            dz = fabs_asm(m->position.z - st->target_info.position.z);
             r = walker_follow_path_by_index(m, k);
-            if (vec_distance_xy_us(&m->position, &st->point) < D_L08_001DE284_003A0288) {
+            if (vec_distance_xy_us(&m->position, &st->target_info.position) < D_L08_001DE284_003A0288) {
                 moby_set_state(m, 9, -1);
                 if (m->cur_seq != 6) {
                     moby_anim_blend_us(m, 6, 0, 10);
@@ -342,14 +342,14 @@ void two_post_ambush_enemy_update_us(struct Moby *m) {
                     moby_anim_blend_us(m, 4, 0, 10);
                 }
             }
-            if (vec_distance_xy_us(&m->position, &st->point) < 6.0f) {
+            if (vec_distance_xy_us(&m->position, &st->target_info.position) < 6.0f) {
                 moby_set_state(m, 7, -1);
                 if (m->cur_seq != 4) {
                     moby_anim_blend_us(m, 4, 0, 10);
                 }
             }
         }
-        if (!point_in_shape_group(&st->point, st->unk_318 ? st->shape_group_2F0 : st->shape_group_2D8)) {
+        if (!point_in_shape_group(&st->target_info.position, st->post_index ? st->shape_group_2F0 : st->shape_group_2D8)) {
             moby_set_state(m, 6, -1);
             if (m->cur_seq != 3) {
                 moby_anim_blend_us(m, 3, 0, 10);
@@ -362,7 +362,7 @@ void two_post_ambush_enemy_update_us(struct Moby *m) {
             moby_anim_blend_us(m, 3, 0, 10);
         }
         walker_step_facing_point(m, &st->point2);
-        if (vec_distance_xy_us(&m->position, &st->point2) < st->unk_A4) {
+        if (vec_distance_xy_us(&m->position, &st->point2) < st->walker.stop_distance) {
             moby_set_state(m, 1, 0);
             if (m->cur_seq != 1) {
                 moby_anim_blend_us(m, 1, 0, 10);
@@ -370,7 +370,7 @@ void two_post_ambush_enemy_update_us(struct Moby *m) {
         }
         break;
     case 7:
-        walker_turn_towards(m, fast_atan2_us(st->point.x - m->position.x, st->point.y - m->position.y));
+        walker_turn_towards(m, fast_atan2_us(st->target_info.position.x - m->position.x, st->target_info.position.y - m->position.y));
         if (moby_state_entered(m) && m->cur_seq != 4) {
             moby_anim_blend_us(m, 4, 0, 10);
         }
@@ -382,7 +382,7 @@ void two_post_ambush_enemy_update_us(struct Moby *m) {
         }
         break;
     case 8:
-        walker_turn_towards(m, fast_atan2_us(st->point.x - m->position.x, st->point.y - m->position.y));
+        walker_turn_towards(m, fast_atan2_us(st->target_info.position.x - m->position.x, st->target_info.position.y - m->position.y));
         if (moby_state_entered(m)) {
             st->counter = 0;
         }
@@ -393,10 +393,10 @@ void two_post_ambush_enemy_update_us(struct Moby *m) {
             }
         }
         if (D_L08_001DE278_003A0288 < moby_anim_frame_number(m) && st->counter < D_L08_001DE270_003A0288) {
-            f32 dist = vec_distance_xy_us(&m->position, &st->point);
+            f32 dist = vec_distance_xy_us(&m->position, &st->target_info.position);
             f32 sp;
             vu0_v4 *pv = &v10;
-            v10 = *(vu0_v4 *)&st->point;
+            v10 = *(vu0_v4 *)&st->target_info.position;
             if (st->counter != 0) {
                 vec_jitter_us(pv, D_L08_001DE274_003A0288 * dist);
             }
@@ -406,7 +406,7 @@ void two_post_ambush_enemy_update_us(struct Moby *m) {
             vec_sub_ab(&v30, &v10, &v20);
             vec_set_length_us(&v30, &v30, sp);
             v30.z = ballistic_launch_vz(&v20, pv, 0, sp, -(D_L08_001DE280_003A0288 * 0.00027777778f));
-            thrown_explosive_spawn_us(&v20, &v30, m, (f32)st->damage, D_L08_001DE280_003A0288);
+            thrown_explosive_spawn_us(&v20, &v30, m, (f32)st->damage_record.damage, D_L08_001DE280_003A0288);
             (st->counter)++;
         }
         break;
@@ -414,7 +414,7 @@ void two_post_ambush_enemy_update_us(struct Moby *m) {
         if (moby_state_entered(m) && m->cur_seq != 6) {
             moby_anim_blend_us(m, 6, 0, 10);
         }
-        walker_turn_towards(m, fast_atan2_us(st->point.x - m->position.x, st->point.y - m->position.y));
+        walker_turn_towards(m, fast_atan2_us(st->target_info.position.x - m->position.x, st->target_info.position.y - m->position.y));
         f = moby_anim_frame_number(m);
         if (f < (f32)two_post_enemy_strike_first_end_frame_us && (f32)D_L08_001DE290_003A0288 < f) {
             ball_damage_pushed_at_joint(m, 0, 1, 0, 1, 0, 1.0f, 5.0f, 1.5f);

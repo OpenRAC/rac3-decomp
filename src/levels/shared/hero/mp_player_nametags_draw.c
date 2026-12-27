@@ -179,9 +179,9 @@ void mp_player_nametags_draw(struct Moby *moby) {
         HeroSpriteQueue *r = (HeroSpriteQueue *)&ratchet->unk_1254[1708];
         fx_billboard_draw(r->v[sprite], r->a[sprite], r->b[sprite], r->c[sprite]);
     }
-    if (ratchet->unk_24C9 == split_screen_view_index) {
-        if (ratchet->unk_342 != 0) {
-            f32 s = fast_sin((f32)ratchet->unk_342 * 3.1415927f / 15.0f);
+    if (ratchet->local_player == split_screen_view_index) {
+        if (ratchet->timer != 0) {
+            f32 s = fast_sin((f32)ratchet->timer * 3.1415927f / 15.0f);
             screen_fill_rgba_mp(0xAA, 0, 0, (s32)((s * 0.5f + 0.5f) * 80.0f));
             packet_set_gs_register(0x47, 0x5360B);
         }
@@ -217,10 +217,10 @@ void mp_player_nametags_draw(struct Moby *moby) {
                 pos = other->position;
                 vec_set_length(&ofs, &other->body_moby->matrix[2], 1.75f);
                 vec_add_ab(&pos, &pos, &ofs);
-                if (mp_player_settings.unk_A4[ratchet->unk_2544] == 0
+                if (mp_player_settings.unk_A4[ratchet->player_index] == 0
                         ? ratchet->unk_24E8 == ((struct HeroCountWeaponKillMpPlayerObjects *)mp_player_objects[i])->unk_2524
                         : ratchet->unk_122C == ((struct HeroCountWeaponKillMpPlayerObjects *)mp_player_objects[i])->unk_2524 &&
-                              ratchet->unk_1250 > 0.7f) {
+                              ratchet->look_cam_weight > 0.7f) {
                     check_sight = 0;
                 } else {
                     if (obf_is_00635270(mp_player_objects[i] + 0x19E6, 3)) {

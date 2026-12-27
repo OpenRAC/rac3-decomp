@@ -10,7 +10,7 @@ extern void dnas_block_driver_us(s32, s32, s32, u32);
 /* localdecomp:start func_L39_004B3030 */
 
 typedef struct {
-    u32 unk_00;
+    u32 seconds;
     s32 priority;
 } S_004B3230_opt;
 
@@ -110,11 +110,11 @@ s32 dnas_init_workers_us(DnasInitWorkersView *arg, s32 a1, s32 a2, s32 a3,
     dnas_set_id(arg->unk_04);
     dnas_set_input_block(arg->unk_0C);
     if (opt != 0) {
-        if (opt->unk_00 > 0xE10) {
+        if (opt->seconds > 0xE10) {
             ret = -10;
             goto fail;
         }
-        D_L39_004540B0_004B3230.unk_410 = timer_ticks_from_time_us(opt->unk_00, 0);
+        D_L39_004540B0_004B3230.unk_410 = timer_ticks_from_time_us(opt->seconds, 0);
     }
     D_L39_004540B0_004B3230.unk_428 = a4;
     if (a4 > 0) {

@@ -71,7 +71,7 @@ void node_turret_fire_us(struct Moby *self) {
     s32 c7;
     s32 c8;
 
-    if (timer_tick_us(&g->unk_228) == 0) {
+    if (timer_tick_us(&g->timer) == 0) {
         return;
     }
     if (g->moby == 0) {
@@ -154,6 +154,6 @@ void node_turret_fire_us(struct Moby *self) {
             bolt_spawn_mp((char *)self, &t70, &dir, c7, c8, s, 1.0f, 25.0f);
         }
     }
-    g->unk_228 = g->unk_238;
+    g->timer = g->unk_238;
 }
 /* localdecomp:end func_L39_0055E950 */

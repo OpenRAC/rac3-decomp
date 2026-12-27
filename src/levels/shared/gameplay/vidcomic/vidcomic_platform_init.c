@@ -58,8 +58,8 @@ void vidcomic_platform_init(struct Moby *moby)
     platform_box_get(moby, &center_offset, 0, 0);
     vec_add_ab(&pvars->position, &moby->position, &center_offset);
     pvars->position2 = pvars->position;
-    if (pvars->unk_16C != -1) {
-        vec_add_ab(&pvars->end, &center_offset, cuboid_table + pvars->unk_16C * 0x80 + 0x30);
+    if (pvars->cuboid_index != -1) {
+        vec_add_ab(&pvars->end, &center_offset, cuboid_table + pvars->cuboid_index * 0x80 + 0x30);
     } else {
         pvars->end = pvars->position;
     }

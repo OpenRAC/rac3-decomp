@@ -20,7 +20,7 @@ s32 sky_shell_rotate(s32 idx, s32 steps) {
     if (steps > 0) {
         s32 speed_x = (u16)entry->speed_x, speed_y = (u16)entry->speed_y, speed_z = (u16)entry->speed_z;
         s32 a, b, c;
-        s32 x = (u16)entry->unk_04, y = (u16)entry->unk_06, z = (u16)entry->unk_08;
+        s32 x = (u16)entry->angle_x, y = (u16)entry->angle_y, z = (u16)entry->angle_z;
         do {
             a = x + speed_x;
             b = y + speed_y;
@@ -29,14 +29,14 @@ s32 sky_shell_rotate(s32 idx, s32 steps) {
             y = b;
             z = c;
         } while (--steps);
-        entry->unk_08 = c;
-        entry->unk_06 = b;
-        entry->unk_04 = a;
+        entry->angle_z = c;
+        entry->angle_y = b;
+        entry->angle_x = a;
     }
     qzero(angles);
-    if (entry->unk_04 != 0) angles[0] = entry->unk_04 * 9.58738019107841e-05f;
-    if (entry->unk_06 != 0) angles[1] = entry->unk_06 * 9.58738019107841e-05f;
-    if (entry->unk_08 != 0) angles[2] = entry->unk_08 * 9.58738019107841e-05f;
+    if (entry->angle_x != 0) angles[0] = entry->angle_x * 9.58738019107841e-05f;
+    if (entry->angle_y != 0) angles[1] = entry->angle_y * 9.58738019107841e-05f;
+    if (entry->angle_z != 0) angles[2] = entry->angle_z * 9.58738019107841e-05f;
     mat4_from_euler_ee(sky_shell_rotation_matrix, angles);
 }
 /* localdecomp:end func_003CE450 */

@@ -82,7 +82,7 @@ s32 projectile_path_trace(u8 *ratchet, vu0_v4 *from, vu0_v4 *dir, vu0_v4 *out, s
         }
         if (coll_line(&start, &pos, coll_flags | 2, ignore_moby, 0) != 0) {
             s32 r = collision_hit_material();
-            if (coll_result.count > 0 || r != -1) {
+            if (coll_result.surface > 0 || r != -1) {
                 if (out_material != 0) {
                     *out_material = r;
                 }

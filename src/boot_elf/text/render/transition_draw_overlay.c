@@ -453,7 +453,7 @@ s32 level_load(void) {
 /* localdecomp:start func_003BD748 */
 typedef struct {
     /* 0x00 */ u8 unk_00[7];
-    /* 0x07 */ u8 unk_07;
+    /* 0x07 */ u8 suspended;
 } S_1CCFD0_3B7EB0;
 __asm__(".extern D_001D8CD1, 1");
 __asm__(".extern D_001DA1F0, 4");
@@ -490,7 +490,7 @@ void level_transition_finish(void) {
     CdSetReadCallback(0);
     ((s32 (*)(s32))snd_CheckLoadInProgress)(0);
     ((s32 (*)(s32))snd_CheckLoadInProgress)(0);
-    { S_1CCFD0_3B7EB0 *c = &sound_stream_state_003BD748; c->unk_07 = 0; }
+    { S_1CCFD0_3B7EB0 *c = &sound_stream_state_003BD748; c->suspended = 0; }
     remove_packet_dma_handlers();
     if (transition_finish_callback != 0) transition_finish_callback();
     reset_draw_queues();

@@ -22,9 +22,9 @@ typedef struct {
     u8 pad0[0x10];
     s32 gadget_id;
     u8 pad14[0x84 - 0x14];
-    u16 unk_84;
+    u16 round_price;
     u8 pad86[4];
-    u16 unk_8A;
+    u16 max_ammo;
     u8 pad8C[0xF0 - 0x8C];
 } WeaponTableRow;
 
@@ -262,9 +262,9 @@ void quick_select_ring_update(QuickSelectRingUpdateQuickSelectRing *o) {
                         D_001A4BE0_0038F3F8.pending_item_0 = id;
                         func_U_0037DD18(id);
                         t = info_00393C40(id);
-                        if (t->unk_84 != 0) {
-                            if (t->unk_8A < item_ammo_us[id]) {
-                                item_ammo_us[id] = t->unk_8A;
+                        if (t->round_price != 0) {
+                            if (t->max_ammo < item_ammo_us[id]) {
+                                item_ammo_us[id] = t->max_ammo;
                             }
                         }
                         break;

@@ -44,37 +44,37 @@ void moby_sway_update(struct Moby *o, MobySway *c, vu0_v4 *tgt) {
         if (tgt != 0) vsub_003C6C00(&e, tgt, &o->position);
         else vsub_003C6C00(&e, &hero_us.pos, &o->position);
         vec_to_moby_space(o, &e, &e, 0);
-        vsub_003C6C00(&e, &e, &c->unk_10);
+        vsub_003C6C00(&e, &e, &c->position);
         cc[0] = -e.y * c->unk_6C;
-        cc[1] = e.x * c->unk_70;
-        cc[2] = -c->unk_74;
-        if (c->unk_AC == 0) {
-            for (m = 0; m < 3; m++) c->unk_3C[m] += cc[m] * c->unk_78[m];
-            c->unk_AC = 10;
+        cc[1] = e.x * c->ground_offset;
+        cc[2] = -c->shadow_depth;
+        if (c->pose_key == 0) {
+            for (m = 0; m < 3; m++) c->tilt_rate[m] += cc[m] * c->unk_78[m];
+            c->pose_key = 10;
         }
     } else {
-        timer_tick(&c->unk_AC);
+        timer_tick(&c->pose_key);
     }
     pe = &e.x;
     for (n = 0; n < 3; n++) {
-        c->unk_3C[n] += c->unk_48[n] * (cc[n] - c->unk_30[n]);
-        c->unk_3C[n] -= c->unk_54[n] * c->unk_3C[n];
-        c->unk_30[n] += c->unk_3C[n];
-        c->unk_84[n] = angle_add(c->unk_84[n], c->unk_90[n]);
-        pe[n] = c->unk_9C[n] * fast_sin(c->unk_84[n]);
+        c->tilt_rate[n] += c->tilt_stiffness[n] * (cc[n] - c->tilt[n]);
+        c->tilt_rate[n] -= c->unk_54[n] * c->tilt_rate[n];
+        c->tilt[n] += c->tilt_rate[n];
+        c->bob_angle[n] = angle_add(c->bob_angle[n], c->bob_rate[n]);
+        pe[n] = c->bob_size[n] * fast_sin(c->bob_angle[n]);
     }
     *(vu0_q *)&f = 0;
-    f.x = c->unk_30[0] + e.x;
-    f.y = c->unk_30[1] + e.y;
+    f.x = c->tilt[0] + e.x;
+    f.y = c->tilt[1] + e.y;
     g = f;
-    if (c->unk_60 < g.x) g.x = c->unk_60;
-    else if (g.x < -c->unk_60) g.x = -c->unk_60;
-    if (g.y > c->unk_64) g.y = c->unk_64;
-    else if (g.y < -c->unk_64) g.y = -c->unk_64;
+    if (c->max_tilt_x < g.x) g.x = c->max_tilt_x;
+    else if (g.x < -c->max_tilt_x) g.x = -c->max_tilt_x;
+    if (g.y > c->max_tilt_y) g.y = c->max_tilt_y;
+    else if (g.y < -c->max_tilt_y) g.y = -c->max_tilt_y;
     mat3_from_euler_vu0(h, &g);
     mat3_from_euler_vu0(o->matrix, c->unk_20);
     matrix_multiply(o->matrix, o->matrix, h);
-    f = c->unk_10;
+    f = c->position;
     f.z = f.z + e.z;
     vec_rotate_by_matrix(&i, &f, o->matrix);
     {
@@ -82,7 +82,7 @@ void moby_sway_update(struct Moby *o, MobySway *c, vu0_v4 *tgt) {
         __asm__("lqc2 %0, %1" : "=j"(t1) : "m"(i));
         __asm__("lqc2 %0, %1" : "=j"(t2) : "m"(o->position));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(t3) : "j"(t1), "j"(t2));
-        __asm__("lqc2 %0, %1" : "=j"(t4) : "m"(c->unk_00));
+        __asm__("lqc2 %0, %1" : "=j"(t4) : "m"(c->bsphere));
         __asm__("sqc2 %1, %0" : "=m"(i) : "j"(t3));
         __asm__("lqc2 %0, %1" : "=j"(w) : "m"(o->position));
         __asm__("lqc2 %0, %1" : "=j"(t5) : "m"(i));
@@ -93,9 +93,9 @@ void moby_sway_update(struct Moby *o, MobySway *c, vu0_v4 *tgt) {
         __asm__("sqc2 %1, %0" : "=m"(o->position) : "j"(t8));
     }
     {
-        f32 v = -c->unk_30[2];
-        if (c->unk_68 < v) v = c->unk_68;
-        else if (v < -c->unk_68) v = -c->unk_68;
+        f32 v = -c->tilt[2];
+        if (c->max_tilt_z < v) v = c->max_tilt_z;
+        else if (v < -c->max_tilt_z) v = -c->max_tilt_z;
         moby_offset_down_gravity(o, &o->position, &o->position, v);
     }
     r = moby_moving_collision(o);

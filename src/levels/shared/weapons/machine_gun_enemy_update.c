@@ -85,7 +85,7 @@ void machine_gun_enemy_update(struct Moby *moby) {
         if (moby_substate_entered(moby)) {
             pvars->timer_2F6 = (rand_int(0, 0x1E) * 5 + 2) / 6;
         }
-        if (pvars->unk_234 == 1 && timer_tick_short(&pvars->timer_2F6)) {
+        if (pvars->target_info.valid == 1 && timer_tick_short(&pvars->timer_2F6)) {
             moby_set_state(moby, 5, 2);
             if (moby->cur_seq != 1) {
                 moby_anim_blend(moby, 1, 0, 8);
@@ -99,7 +99,7 @@ void machine_gun_enemy_update(struct Moby *moby) {
                     moby_set_state(moby, 6, -1);
                 }
             }
-            if (pvars->unk_2FC != -1) {
+            if (pvars->path_index != -1) {
                 moby_set_state(moby, 4, -1);
             }
         } else if (pvars->unk_2F8 != 0 && timer_tick_short(&pvars->timer_2F6)) {
@@ -116,7 +116,7 @@ void machine_gun_enemy_update(struct Moby *moby) {
                     moby_set_state(moby, 6, -1);
                 }
             }
-            if (pvars->unk_2FC != -1) {
+            if (pvars->path_index != -1) {
                 moby_set_state(moby, 4, -1);
             }
             pvars->unk_2F8 = 0;
@@ -126,7 +126,7 @@ void machine_gun_enemy_update(struct Moby *moby) {
         }
         break;
     case 1:
-        if (pvars->unk_234 == 1) {
+        if (pvars->target_info.valid == 1) {
             moby_set_state(moby, 5, 2);
             if (moby->cur_seq != 1) {
                 moby_anim_blend(moby, 1, 0, 8);
@@ -140,7 +140,7 @@ void machine_gun_enemy_update(struct Moby *moby) {
                     moby_set_state(moby, 6, -1);
                 }
             }
-            if (pvars->unk_2FC != -1) {
+            if (pvars->path_index != -1) {
                 moby_set_state(moby, 4, -1);
             }
         } else if (pvars->timer_2F0 == 0) {
@@ -154,7 +154,7 @@ void machine_gun_enemy_update(struct Moby *moby) {
                 pvars->unk_424 = 0;
             }
         }
-        if (pvars->unk_234 != 1 && moby_substate_entered(moby) == 0) {
+        if (pvars->target_info.valid != 1 && moby_substate_entered(moby) == 0) {
             if (moby->cur_seq != 0) {
                 moby_anim_blend(moby, 0, 0, 8);
             }
@@ -164,7 +164,7 @@ void machine_gun_enemy_update(struct Moby *moby) {
         break;
     case 3:
         if (moby_substate_entered(moby)) {
-            pvars->unk_2FC = -1;
+            pvars->path_index = -1;
         }
         hit_flags = enemy_knockback_update(moby, &pvars->reaction);
         if ((hit_flags & 1) || pvars->damage.health <= 0.0f) {
@@ -187,7 +187,7 @@ void machine_gun_enemy_update(struct Moby *moby) {
             return;
         }
         if (hit_flags & 2) {
-            if (pvars->unk_234 == 1) {
+            if (pvars->target_info.valid == 1) {
                 moby_set_state(moby, 5, 2);
                 if (pvars->unk_408 != -1) {
                     u8 *group = areas + pvars->unk_408 * 0x30;
@@ -210,21 +210,21 @@ void machine_gun_enemy_update(struct Moby *moby) {
     case 4:
         if (moby_state_entered(moby)) {
             s32 varying_gravity = has_varying_gravity;
-            pvars->unk_A8 |= 0x400;
+            pvars->walker.flags |= 0x400;
             if (varying_gravity != 0) {
-                pvars->unk_A8 |= 0x10;
+                pvars->walker.flags |= 0x10;
             }
             walker_set_params(moby, pvars->unk_404 * 2.5f * 0.00040000002f, pvars->unk_404 * 0.020000001f,
                               0.010053097f, 0.25132743f);
         }
-        if (walker_follow_path_by_index(moby, pvars->unk_2FC)) {
+        if (walker_follow_path_by_index(moby, pvars->path_index)) {
             s32 varying_gravity = has_varying_gravity;
-            pvars->unk_2FC = -1;
-            pvars->unk_A8 &= ~0x400;
+            pvars->path_index = -1;
+            pvars->walker.flags &= ~0x400;
             if (varying_gravity != 0) {
-                pvars->unk_A8 &= ~0x10;
+                pvars->walker.flags &= ~0x10;
             }
-            qzero(&pvars->unk_110);
+            qzero(&pvars->walker.velocity);
             moby_set_state(moby, 5, -1);
             if (pvars->unk_408 != -1) {
                 u8 *group = areas + pvars->unk_408 * 0x30;
@@ -236,19 +236,19 @@ void machine_gun_enemy_update(struct Moby *moby) {
                 }
             }
         } else {
-            walker_turn_towards(moby, fast_atan2(pvars->goal_220.x - moby->position.x,
-                                                pvars->goal_220.y - moby->position.y));
+            walker_turn_towards(moby, fast_atan2(pvars->target_info.position.x - moby->position.x,
+                                                pvars->target_info.position.y - moby->position.y));
         }
         break;
     case 5:
         if (pvars->holds_position == 0) {
             if (has_varying_gravity != 0) {
-                walker_gravity_move_to(moby, &pvars->goal_220);
+                walker_gravity_move_to(moby, &pvars->target_info.position);
             } else {
-                walker_step_facing_point(moby, &pvars->goal_220);
+                walker_step_facing_point(moby, &pvars->target_info.position);
             }
         }
-        if (vec_distance_xy(&moby->position, &pvars->goal_220) < 25.0f || pvars->holds_position != 0) {
+        if (vec_distance_xy(&moby->position, &pvars->target_info.position) < 25.0f || pvars->holds_position != 0) {
             moby_set_state(moby, 7, -1);
             if (moby->cur_seq != 3) {
                 moby_anim_blend(moby, 3, 0, 8);
@@ -259,11 +259,11 @@ void machine_gun_enemy_update(struct Moby *moby) {
         if (pvars->holds_position != 0) {
             machine_gun_enemy_turn_to_target(moby);
         } else if (has_varying_gravity != 0) {
-            vec_sub_ab(&L.v90, &pvars->goal_220, &moby->position);
+            vec_sub_ab(&L.v90, &pvars->target_info.position, &moby->position);
             walker_gravity_step(moby, &moby->position, &L.v90);
         } else {
-            walker_turn_towards(moby, fast_atan2(pvars->goal_220.x - moby->position.x,
-                                                pvars->goal_220.y - moby->position.y));
+            walker_turn_towards(moby, fast_atan2(pvars->target_info.position.x - moby->position.x,
+                                                pvars->target_info.position.y - moby->position.y));
         }
         if (moby->anim_flags & 2) {
             if (moby->cur_seq != 4) {
@@ -284,8 +284,8 @@ void machine_gun_enemy_update(struct Moby *moby) {
                     for (i = 0; i < ((MachineGunEnemyUpdateGroup *)(group_again = areas + pvars->unk_408 * 0x30))->unk_32; i++) {
                         u8 *cuboid = cuboids +
                                 (((s32 *)((((MachineGunEnemyUpdateAreas *)(areas + pvars->unk_408 * 0x30))->unk_40)))[i] << 7);
-                        f20 = vec_distance_xy(cuboid + 0x30, &pvars->goal_220);
-                        if ((vec_distance_xy(&pvars->goal_410, &pvars->goal_220) < f20 || vec_distance_xy(&moby->position, &pvars->goal_410) < 2.0f) &&
+                        f20 = vec_distance_xy(cuboid + 0x30, &pvars->target_info.position);
+                        if ((vec_distance_xy(&pvars->goal_410, &pvars->target_info.position) < f20 || vec_distance_xy(&moby->position, &pvars->goal_410) < 2.0f) &&
                             2.0f < vec_distance_xy(&moby->position, cuboid + 0x30)) {
                             *(vu0_q *)&pvars->goal_410 = *(vu0_q *)&((Cuboid *)cuboid)->position;
                         }
@@ -296,14 +296,14 @@ void machine_gun_enemy_update(struct Moby *moby) {
         if (has_varying_gravity != 0) {
             if (vec_distance(&moby->position, &pvars->goal_410) < 3.0f) {
                 if (has_varying_gravity == 0) {
-                    walker_turn_towards(moby, fast_atan2(pvars->goal_220.x - moby->position.x,
-                                                        pvars->goal_220.y - moby->position.y));
-                    if (!(angle_between(moby->rotation.z, fast_atan2(pvars->goal_220.x - moby->position.x,
-                                                                           pvars->goal_220.y - moby->position.y)) < 0.27925268f)) {
+                    walker_turn_towards(moby, fast_atan2(pvars->target_info.position.x - moby->position.x,
+                                                        pvars->target_info.position.y - moby->position.y));
+                    if (!(angle_between(moby->rotation.z, fast_atan2(pvars->target_info.position.x - moby->position.x,
+                                                                           pvars->target_info.position.y - moby->position.y)) < 0.27925268f)) {
                         break;
                     }
                 } else {
-                    vec_sub_ab(&L.v90, &pvars->goal_220, &moby->position);
+                    vec_sub_ab(&L.v90, &pvars->target_info.position, &moby->position);
                     walker_gravity_step(moby, &moby->position, &L.v90);
                     moby_set_state(moby, 7, -1);
                     if (moby->cur_seq != 3) {
@@ -320,13 +320,13 @@ void machine_gun_enemy_update(struct Moby *moby) {
                 walker_gravity_move_to(moby, &pvars->goal_410);
             } else {
                 walker_step_facing_point(moby, &pvars->goal_410);
-                walker_turn_towards(moby, fast_atan2(pvars->goal_220.x - moby->position.x,
-                                                    pvars->goal_220.y - moby->position.y));
+                walker_turn_towards(moby, fast_atan2(pvars->target_info.position.x - moby->position.x,
+                                                    pvars->target_info.position.y - moby->position.y));
             }
         } else {
             if (vec_distance_xy(&moby->position, &pvars->goal_410) < 1.0f) {
                 if (has_varying_gravity != 0) {
-                    vec_sub_ab(&L.v90, &pvars->goal_220, &moby->position);
+                    vec_sub_ab(&L.v90, &pvars->target_info.position, &moby->position);
                     walker_gravity_step(moby, &moby->position, &L.v90);
                     moby_set_state(moby, 7, -1);
                     if (moby->cur_seq != 3) {
@@ -335,10 +335,10 @@ void machine_gun_enemy_update(struct Moby *moby) {
                     break;
                 } else {
 
-                    walker_turn_towards(moby, fast_atan2(pvars->goal_220.x - moby->position.x,
-                                                        pvars->goal_220.y - moby->position.y));
-                    if (!(angle_between(moby->rotation.z, fast_atan2(pvars->goal_220.x - moby->position.x,
-                                                                           pvars->goal_220.y - moby->position.y)) < 0.27925268f)) {
+                    walker_turn_towards(moby, fast_atan2(pvars->target_info.position.x - moby->position.x,
+                                                        pvars->target_info.position.y - moby->position.y));
+                    if (!(angle_between(moby->rotation.z, fast_atan2(pvars->target_info.position.x - moby->position.x,
+                                                                           pvars->target_info.position.y - moby->position.y)) < 0.27925268f)) {
                         break;
                     }
                 }
@@ -350,8 +350,8 @@ void machine_gun_enemy_update(struct Moby *moby) {
                 walker_gravity_move_to(moby, &pvars->goal_410);
             } else {
                 walker_step_facing_point(moby, &pvars->goal_410);
-                walker_turn_towards(moby, fast_atan2(pvars->goal_220.x - moby->position.x,
-                                                    pvars->goal_220.y - moby->position.y));
+                walker_turn_towards(moby, fast_atan2(pvars->target_info.position.x - moby->position.x,
+                                                    pvars->target_info.position.y - moby->position.y));
             }
         }
         break;
@@ -360,7 +360,7 @@ void machine_gun_enemy_update(struct Moby *moby) {
     case 8:
         if (has_varying_gravity == 0) {
             matrix_invert_rotation(&L.vb0, moby->matrix);
-            vec_sub_ab(&L.v90, &pvars->goal_220, &moby->position);
+            vec_sub_ab(&L.v90, &pvars->target_info.position, &moby->position);
             vec_rotate_by_matrix(&L.v90, &L.v90, &L.vb0);
             moby_joint_point_local(moby, 0, &L.va0);
             pvars->layer_300.target.y = -fast_atan2(vec_distance_xy(&L.va0, &L.v90), L.v90.z - L.va0.z);
@@ -370,11 +370,11 @@ void machine_gun_enemy_update(struct Moby *moby) {
         if (pvars->holds_position != 0) {
             machine_gun_enemy_turn_to_target(moby);
         } else {
-            walker_turn_towards(moby, fast_atan2(pvars->goal_220.x - moby->position.x,
-                                                pvars->goal_220.y - moby->position.y));
+            walker_turn_towards(moby, fast_atan2(pvars->target_info.position.x - moby->position.x,
+                                                pvars->target_info.position.y - moby->position.y));
         }
         if (has_varying_gravity != 0) {
-            vec_sub_ab(&L.v90, &pvars->goal_220, &moby->position);
+            vec_sub_ab(&L.v90, &pvars->target_info.position, &moby->position);
             walker_gravity_step(moby, &moby->position, &L.v90);
         }
         if (moby->state_time >= 0xC9) {
@@ -390,7 +390,7 @@ void machine_gun_enemy_update(struct Moby *moby) {
             moby_point_position(moby, 2, &L.v90);
             f21 = 1.0f;
             f20 = 0.0f;
-            vec_sub_ab(&L.va0, &pvars->goal_220, &L.v90);
+            vec_sub_ab(&L.va0, &pvars->target_info.position, &L.v90);
             machine_gun_enemy_fire(moby, &L.v90, &L.va0, (f32)pvars->damage.damage, pvars->param_b);
             vec_set_length(&L.vb0, &L.va0, f21);
             vec_add_ab(&L.vb0, &L.vb0, &L.v90);
@@ -404,7 +404,7 @@ void machine_gun_enemy_update(struct Moby *moby) {
             moby_point_position(moby, 3, &L.v90);
             f21 = 1.0f;
             f20 = 0.0f;
-            vec_sub_ab(&L.va0, &pvars->goal_220, &L.v90);
+            vec_sub_ab(&L.va0, &pvars->target_info.position, &L.v90);
             machine_gun_enemy_fire(moby, &L.v90, &L.va0, (f32)pvars->damage.damage, pvars->param_b);
             vec_set_length(&L.vb0, &L.va0, f21);
             vec_add_ab(&L.vb0, &L.vb0, &L.v90);
@@ -496,7 +496,7 @@ s32 machine_gun_enemy_pre_update(struct Moby *moby) {
     }
     moby_bangles_break_by_health(moby, pvars->unk_240, &pvars->damage);
     enemy_infection_update(moby, &pvars->damage, 0);
-    if (pvars->damage.unk_2E != 0) {
+    if (pvars->damage.swallowed != 0) {
         machine_gun_enemy_die_003C6080(moby);
         return 1;
     }
@@ -530,41 +530,41 @@ typedef struct MachineGunEnemyVarsLocal {
     u8 pad36[0x3];
     u8 unk_39;
     u8 pad3A[0x4];
-    u8 unk_3E;
+    u8 life_state;
     u8 unk_3F;
-    f32 unk_40;
+    f32 aim_height;
     u8 pad44[0x14];
-    u8 unk_58;
+    u8 look_distance;
     u8 pad59[0x1];
-    u8 unk_5A;
+    u8 look_height;
     u8 pad5B[0x9];
     u8 unk_64;
     u8 pad65[0xB];
-    f32 unk_70;
-    f32 unk_74;
-    f32 unk_78;
-    f32 unk_7C;
-    f32 unk_80;
+    f32 walker_radius;
+    f32 clearance;
+    f32 step_up;
+    f32 step_down;
+    f32 max_slope;
     u8 pad84[0x18];
     union { f32 f; s32 i; } unk_9C;
-    f32 unk_A0;
+    f32 turn_limit;
     u8 padA4[0x4];
-    s32 unk_A8;
+    s32 walker_flags;
     u8 padAC[0xC4];
-    u8 unk_170;
+    u8 state;
     u8 pad171[0x1F];
-    f32 unk_190;
-    f32 unk_194;
+    f32 probe_range;
+    f32 probe_offset;
     u8 pad198[0x4];
-    f32 unk_19C;
+    f32 repel;
     u8 pad1A0[0x8];
-    u8 unk_1A8;
+    u8 behavior;
     u8 pad1A9[0x2E];
-    u8 unk_1D7;
-    u8 unk_1D8;
-    u8 unk_1D9;
-    u8 unk_1DA;
-    u8 unk_1DB;
+    u8 no_flinch;
+    u8 light_hit_key;
+    u8 heavy_hit_key;
+    u8 death_key;
+    u8 finish_frame;
     u8 pad1DC[0x244];
     s32 sound_slot;
     s32 unk_424;
@@ -605,40 +605,40 @@ s32 machine_gun_enemy_init(struct Moby *moby) {
         }
         pvars->holds_position = 0;
     }
-    pvars->unk_170 = 0xA;
-    pvars->unk_1A8 = 3;
-    pvars->unk_1D7 = 1;
-    pvars->unk_1DB = 0xFF;
-    pvars->unk_1D8 = 0;
-    pvars->unk_1D9 = 0;
-    pvars->unk_1DA = 0;
-    pvars->unk_19C = 0.15f;
-    pvars->unk_70 = 0.7f;
-    pvars->unk_78 = pvars->unk_74 = pvars->unk_194 = pvars->unk_190 = 0.5f;
-    pvars->unk_7C = 1.0f;
-    pvars->unk_80 = 0.7853982f;
-    pvars->unk_A0 = 0.34906584f;
+    pvars->state = 0xA;
+    pvars->behavior = 3;
+    pvars->no_flinch = 1;
+    pvars->finish_frame = 0xFF;
+    pvars->light_hit_key = 0;
+    pvars->heavy_hit_key = 0;
+    pvars->death_key = 0;
+    pvars->repel = 0.15f;
+    pvars->walker_radius = 0.7f;
+    pvars->step_up = pvars->clearance = pvars->probe_offset = pvars->probe_range = 0.5f;
+    pvars->step_down = 1.0f;
+    pvars->max_slope = 0.7853982f;
+    pvars->turn_limit = 0.34906584f;
     pvars->unk_9C.f = 0.00392f;
     if (has_varying_gravity != 0) {
         pvars->unk_9C.i = 0;
     }
-    pvars->unk_A8 |= 4;
+    pvars->walker_flags |= 4;
     if (has_varying_gravity == 0) {
-        pvars->unk_A8 |= 0x14;
+        pvars->walker_flags |= 0x14;
     }
     walker_set_params(moby, 0.012f, 0.20000002f, 0.010053097f, 0.25132743f);
-    pvars->unk_58 = 0x14;
-    pvars->unk_5A = 0xE;
+    pvars->look_distance = 0x14;
+    pvars->look_height = 0xE;
     if (pvars->max_health == 0) {
         pvars->max_health = 0x64;
         pvars->health = 100.0f;
     }
     pvars->unk_39 = 1;
-    pvars->unk_3E = 1;
+    pvars->life_state = 1;
     pvars->unk_3F = 0;
     pvars->unk_64 = 0;
     pvars->sound_slot = -1;
-    pvars->unk_40 = 2.0f;
+    pvars->aim_height = 2.0f;
     moby_set_state(moby, 1, 0);
     if (moby->cur_seq != 0) {
         moby_anim_blend(moby, 0, 0, 0);
@@ -649,10 +649,10 @@ s32 machine_gun_enemy_init(struct Moby *moby) {
         moby_sounds_stop(moby, 1);
     }
     if (pvars->holds_position != 0) {
-        pvars->unk_A8 |= 4;
+        pvars->walker_flags |= 4;
         moby->mode_flags |= 0x100;
-        pvars->unk_80 = 12.566371f;
-        pvars->unk_A8 |= 1;
+        pvars->max_slope = 12.566371f;
+        pvars->walker_flags |= 1;
     }
     if (frame_counter == 0) {
         machine_gun_enemy_kill_count = 0;
@@ -672,7 +672,7 @@ extern void skill_point_award(s32);
    skill point 0x13. */
 void machine_gun_enemy_die(struct Moby *moby) {
     struct MachineGunEnemyVars *pvars = moby->pvar;
-    if (level_current == 0x11 && (pvars->damage.unk_30 != 0 || pvars->damage.weapon == 0x87)) {
+    if (level_current == 0x11 && (pvars->damage.sucked_in != 0 || pvars->damage.weapon == 0x87)) {
         machine_gun_enemy_kill_count = machine_gun_enemy_kill_count + 1;
         if (machine_gun_enemy_kill_count >= 0x28) {
             skill_point_award(0x13);

@@ -172,7 +172,7 @@ void squad_bot_update(struct Moby *self) {
         if (moby_state_entered(self) != 0) {
             moby_anim_blend_if_changed((u8 *)self, 6, 0, 8);
         }
-        if (pvars->unk_234 == 1) {
+        if (pvars->target_valid == 1) {
             angle_spring(&self->rotation.z, fast_atan2(pvars->unk_220.x - self->position.x, pvars->unk_220.y - self->position.y), pvars->direction, 0.010053097f, 0.00083775813f, 0.50265485f, 0);
             if (anim_frame_reached(self, squad_bot_fire_anim_frame) != 0) {
                 if (pvars->unk_264 != 0x539) {
@@ -221,7 +221,7 @@ void squad_bot_update(struct Moby *self) {
         if (pvars->unk_354 == 1) {
             s32 saved_flags = pvars->saved_flags;
             pvars->saved_flags = saved_flags | 0x10;
-            squad_bot_steer_to((u8 *)self, pvars->unk_2E0, pvars->rate);
+            squad_bot_steer_to((u8 *)self, pvars->destination, pvars->rate);
             pvars->saved_flags = saved_flags;
             ranger_bot_height_spring(self);
         }
@@ -229,7 +229,7 @@ void squad_bot_update(struct Moby *self) {
         break;
     case 13:
         if (moby_state_entered(self) != 0) {
-            if (pvars->unk_234 == 1) {
+            if (pvars->target_valid == 1) {
                 moby_anim_blend((u8 *)self, 7, 0, 0x11);
             } else {
                 moby_anim_blend((u8 *)self, 0, 0, 8);
@@ -255,7 +255,7 @@ void squad_bot_update(struct Moby *self) {
         if (pvars->unk_354 == 1) {
             s32 saved_flags = pvars->saved_flags;
             pvars->saved_flags = saved_flags | 0x10;
-            squad_bot_steer_to((u8 *)self, pvars->unk_2E0, pvars->rate);
+            squad_bot_steer_to((u8 *)self, pvars->destination, pvars->rate);
             pvars->saved_flags = saved_flags;
             ranger_bot_height_spring(self);
         }
@@ -268,7 +268,7 @@ void squad_bot_update(struct Moby *self) {
         if (pvars->unk_264 == 0x539) {
             if (pvars->unk_354 != 0) {
                 vu0_v4 *bot_pos = &self->position;
-                u8 *destination = pvars->unk_2E0;
+                u8 *destination = pvars->destination;
                 if (vec_distance_xy(bot_pos, destination) > squad_bot_follow_min_distance) {
                     s32 saved_flags = pvars->saved_flags;
                     pvars->saved_flags = saved_flags | 0x10;
@@ -283,7 +283,7 @@ void squad_bot_update(struct Moby *self) {
             a = self->position;
             bot_pos = &self->position;
             if (pvars->unk_354 != 0) {
-                u8 *destination = pvars->unk_2E0;
+                u8 *destination = pvars->destination;
                 s32 saved_flags = pvars->saved_flags;
                 pvars->saved_flags = saved_flags | 0x10;
                 squad_bot_steer_to((u8 *)self, destination, pvars->rate);
@@ -305,14 +305,14 @@ void squad_bot_update(struct Moby *self) {
         }
         if (pvars->unk_264 == 0x539) {
             if (pvars->unk_354 != 0) {
-                u8 *destination = pvars->unk_2E0;
+                u8 *destination = pvars->destination;
                 if (vec_distance_xy(bot_pos_ptr, destination) > squad_bot_follow_min_distance) {
                     squad_bot_steer_to((u8 *)self, destination, pvars->rate);
                     goto moved;
                 }
             }
         } else if (pvars->unk_354 != 0) {
-            squad_bot_steer_to((u8 *)self, pvars->unk_2E0, pvars->rate);
+            squad_bot_steer_to((u8 *)self, pvars->destination, pvars->rate);
             goto moved;
         }
         qzero(&pvars->unk_110);
@@ -350,7 +350,7 @@ moved:
         }
         if (pvars->unk_354 != 0) {
             vu0_v4 *bot_pos = &self->position;
-            u8 *destination = pvars->unk_2E0;
+            u8 *destination = pvars->destination;
             if (vec_distance_xy(bot_pos, destination) > squad_bot_follow_min_distance) {
                 s32 saved_flags = pvars->saved_flags;
                 pvars->saved_flags = saved_flags | 0x10;

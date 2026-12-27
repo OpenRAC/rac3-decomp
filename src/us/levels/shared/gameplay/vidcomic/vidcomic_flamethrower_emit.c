@@ -19,7 +19,7 @@ extern s32 rand_int_us(s32, s32);
 typedef struct {
     /* 0x00 */ u8 pad[0x18];
     /* 0x18 */ f32 angle;
-    /* 0x1C */ s32 unk_1C;
+    /* 0x1C */ s32 frames_active;
 } VidcomicFlameEmitVars;
 
 extern struct Hero hero_us;
@@ -173,11 +173,11 @@ void vidcomic_flamethrower_emit_us(struct Moby *self) {
     vu0_v4 v100;
     vu0_v4 v110;
 
-    frac = (f32)t->unk_1C / (f32)D_L30_001DD8A8_003512E0;
+    frac = (f32)t->frames_active / (f32)D_L30_001DD8A8_003512E0;
     if (frac > 1.0f) {
         frac = 1.0f;
     }
-    if (hero_us.vidcomic_weapon_moby == 0 || ((VidcomicFlamethrowerEmitView *)hero_us.vidcomic_weapon_moby)->unk_AA != 0x1C7E) {
+    if (hero_us.vidcomic_weapon_moby == 0 || ((VidcomicFlamethrowerEmitView *)hero_us.vidcomic_weapon_moby)->oclass != 0x1C7E) {
         return;
     }
     t->angle = vidcomic_aim_angle();
@@ -199,7 +199,7 @@ void vidcomic_flamethrower_emit_us(struct Moby *self) {
     v60 = *(vu0_v4 *)&hero_us.vel;
     v60.z = 0.0f;
     vec_add_ab(&v50, &v50, &v60);
-    if (D_L30_001DF2C0_003512E0 % vidcomic_flame_damage_interval_us == 0 || t->unk_1C == 1) {
+    if (D_L30_001DF2C0_003512E0 % vidcomic_flame_damage_interval_us == 0 || t->frames_active == 1) {
         vidcomic_projectile_spawn(&self->position, &v50);
         vidcomic_ball_damage((u8 *)self, &dir, 0, -1, (s32)&v40, 0, D_L30_001DD8A0_003512E0, 2.0f);
     }

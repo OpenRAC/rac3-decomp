@@ -68,11 +68,11 @@ void hero_l23_wall_slide_us(s32 force)
     vec_add_ba(&b, &b, &a);
     vec_add_ab(&d, &d, &c);
     r = -1;
-    if (coll_line_us(&c, &d, 2, hero_us.body_moby, 0) != 0 && coll_result_holostar_us.count > 0) {
+    if (coll_line_us(&c, &d, 2, hero_us.body_moby, 0) != 0 && coll_result_holostar_us.surface > 0) {
         r = collision_hit_material_us();
     }
     f = 0.0f;
-    if (coll_line_us(&a, &b, 2, hero_us.body_moby, 0) != 0 && coll_result_holostar_us.count > 0) {
+    if (coll_line_us(&a, &b, 2, hero_us.body_moby, 0) != 0 && coll_result_holostar_us.surface > 0) {
         f = hero_frame_angle_from_up(&coll_result_holostar_us.normal);
     }
     if (f >= 0.87266463f || r == 8 || r == 12) {

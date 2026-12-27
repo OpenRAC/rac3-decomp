@@ -850,7 +850,7 @@ void attachment_set_extra(R_0044F888 *links, s32 kind, s32 id, void *extra, s32 
 /* localdecomp:start func_L01_0044F8D8 */
 typedef struct {
     u8 pad0[0x48];
-    s16 unk_48;
+    s16 moby_index;
     u8 unk_4A;
     u8 pad4B;
     u8 unk_4C;
@@ -867,7 +867,7 @@ void attachments_release(S_44C658 *links, s32 remove) {
     do {
         switch (links->unk_4C & 3) {
         case 0:
-            moby = moby_array + (links->unk_48 << 8);
+            moby = moby_array + (links->moby_index << 8);
             if (remove != 0) {
                 ((void (*)(u8 *))moby_remove)(moby);
             } else {
@@ -878,10 +878,10 @@ void attachments_release(S_44C658 *links, s32 remove) {
             }
             break;
         case 1:
-            (tie_bounds + (links->unk_48 << 5))[0x1C] = 0;
+            (tie_bounds + (links->moby_index << 5))[0x1C] = 0;
             break;
         case 2:
-            (shrub_bounds + (links->unk_48 << 5))[0x16] |= 1;
+            (shrub_bounds + (links->moby_index << 5))[0x16] |= 1;
             break;
         }
     } while ((links++)->unk_4A != 1);

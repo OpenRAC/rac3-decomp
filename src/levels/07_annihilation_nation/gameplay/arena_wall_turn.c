@@ -144,7 +144,7 @@ void arena_enemy_retarget(struct Moby *moby, struct TargetInfo *target_info, str
     s32 search = 0;
     s32 frame;
 
-    if (target_info->unk_14 != 1 ||
+    if (target_info->valid != 1 ||
         arena_target_is_gone(target_info->target) != 0 || force != 0) {
         search = 1;
     }

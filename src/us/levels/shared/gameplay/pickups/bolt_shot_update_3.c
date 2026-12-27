@@ -7,9 +7,9 @@
 typedef struct {
     /* 0x00 */ char unk_00[16];
     /* 0x10 */ vu0_q pos;
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ s32 unk_28;
+    /* 0x20 */ s32 color;
+    /* 0x24 */ s32 color2;
+    /* 0x28 */ s32 color3;
     /* 0x2C */ s32 c2c;
     /* 0x30 */ char unk_30[0x90];
     /* 0xC0 */ s32 c0;
@@ -35,10 +35,10 @@ void arc_shot_update_curve_us(struct Moby *obj){
   moby_point_position_us(d->c4,d->c8,d);
   *(vu0_q *)&d->pos=*(vu0_q *)&obj->position;
   t=(f32)d->d0/(f32)D_L01_001DF0E8;
-  d->unk_24=colour_lerp_us(0,D_L01_001DF0E0,t);
+  d->color2=colour_lerp_us(0,D_L01_001DF0E0,t);
   d->c2c=colour_lerp_us(0,D_L01_001DF0E4,t);
-  d->unk_20=colour_lerp_us(0,D_L01_001DF0E0,t);
-  d->unk_28=colour_lerp_us(0,D_L01_001DF0E4,t);
+  d->color=colour_lerp_us(0,D_L01_001DF0E0,t);
+  d->color3=colour_lerp_us(0,D_L01_001DF0E4,t);
   curve_handles_wobble(d,d->c0);
  }
 }

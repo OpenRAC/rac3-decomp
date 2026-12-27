@@ -24,14 +24,14 @@ extern void vidcomic_ball_damage(struct Moby *, f32, f32, s32, s32, s32, vu0_q *
 void vidcomic_projectile_update(struct Moby *moby) {
     struct VidcomicProjectileVars *pvars = moby->pvar;
 
-    if (timer_tick(&pvars->unk_10) != 0) {
+    if (timer_tick(&pvars->timer) != 0) {
         moby_remove(moby);
         return;
     }
     vec_add_ba(&moby->position, &moby->position, pvars);
     vidcomic_ball_damage(moby, 1.0f,
         lerp(vidcomic_projectile_radius_start, vidcomic_projectile_radius_end,
-            cycle_phase_curve(1, 0, 0, (f32)pvars->unk_10, (f32)vidcomic_projectile_life, 1.0f)),
+            cycle_phase_curve(1, 0, 0, (f32)pvars->timer, (f32)vidcomic_projectile_life, 1.0f)),
         (s32)pvars, 0, -1, &moby->position, 0);
 }
 /* localdecomp:end func_L30_003B91E0 */

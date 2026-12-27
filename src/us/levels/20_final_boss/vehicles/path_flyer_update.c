@@ -40,14 +40,14 @@ void path_flyer_update_us(struct Moby *obj) {
     f32 speed, desired;
     if(obj->state==0) {
         p->unk_70=0;
-        p->unk_74=0.5f;
-        p->unk_78=0.5f;
-        p->unk_7C=1.0f;
-        p->unk_80=0.7853981852531433f;
-        p->unk_A0=0.3490658402442932f;
-        p->unk_9C=0.0027222223579883575f;
+        p->clearance=0.5f;
+        p->step_up=0.5f;
+        p->step_down=1.0f;
+        p->max_slope=0.7853981852531433f;
+        p->turn_limit=0.3490658402442932f;
+        p->gravity=0.0027222223579883575f;
         walker_set_params(obj,0.011111111380159855f,1.0f,0.0017453293548896909f,0.05235988274216652f);
-        p->unk_A8|=0x15;
+        p->walker_flags|=0x15;
         obj->update_dist=255;
         obj->draw_dist=500;
         moby_set_state(obj,1,-1);

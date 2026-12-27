@@ -5,6 +5,8 @@
 #include "names/levels/level_10.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/weapons/lure_follower_update.h"
+#include "structs/enemy.h"
+#include "structs/shared_gameplay_records.h"
 #include "structs/shared_weapons_records.h"
 #include "structs/weapons_types.h"
 #include "structs/hero.h"
@@ -39,19 +41,9 @@ typedef struct LureFollowerVars {
     /* 0x00 */ u8 pad0[0x61];
     /* 0x61 */ u8 knocked_back;
     /* 0x62 */ u8 pad62[0xE];
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ u8 pad74[0x34];
-    /* 0xA8 */ s32 unk_A8;
-    /* 0xAC */ u8 padAC[0x44];
-    /* 0xF0 */ s32 unk_F0;
-    /* 0xF4 */ u8 padF4[0x1C];
-    /* 0x110 */ vu0_v4 move_dir;
-    /* 0x120 */ u8 unk_120[0x40];
-    /* 0x160 */ u8 unk_160[0x10];
-    /* 0x170 */ u8 unk_170;
-    /* 0x171 */ u8 pad171[0x37];
-    /* 0x1A8 */ u8 unk_1A8;
-    /* 0x1A9 */ u8 pad1A9[0x97];
+    /* 0x070 */ struct WalkerRecord walker;
+    /* 0x160 */ struct HitReaction reaction;
+    /* 0x220 */ struct TargetInfo target_info;
     /* 0x240 */ vu0_v4 look_target;
     /* 0x250 */ u8 pad250[0x160];
     /* 0x3B0 */ s32 idle_timer;
@@ -72,7 +64,7 @@ typedef struct LureFollowerVars {
     /* 0x4F4 */ s32 path_group;
     /* 0x4F8 */ f32 target_yaw;
     /* 0x4FC */ M_003AEE90 *held_object;
-    /* 0x500 */ s32 unk_500;
+    /* 0x500 */ s32 moby_group;
     /* 0x504 */ s32 unk_504;
     /* 0x508 */ s32 stun_timer;
     /* 0x50C */ s32 unk_50C;
@@ -434,7 +426,7 @@ void lure_follower_update(struct Moby *moby) {
                             }
                             if (o->state != 0xFE) {
                                 if (o->state != 0xFD && dist2_xy(&delta, &o->pos) < 9.0f) {
-                                    qzero(&pvars->move_dir);
+                                    qzero(&pvars->walker.velocity);
                                     ok = 0;
                                 }
                             }
@@ -448,7 +440,7 @@ void lure_follower_update(struct Moby *moby) {
                         if (moby->cur_seq != 0) {
                             moby_anim_blend(moby, 0, 0, 7);
                         }
-                        pvars->unk_70 = 0.6f;
+                        pvars->walker.radius = 0.6f;
                     } else if (dist > 12.25f) {
                         walker_set_params(0.0064000003f, 0.10000001f, 0.0075398227f, 0.16755162f, moby);
                         if (moby->cur_seq != 0x11) {
@@ -461,7 +453,7 @@ void lure_follower_update(struct Moby *moby) {
                         }
                     }
                     walker_step_facing_point(moby, &point);
-                    if (pvars->unk_F0 >= 0x33) {
+                    if (pvars->walker.blocked_frames >= 0x33) {
                         moby_set_state(moby, 3, 1);
                     }
                     if (pvars->lured != 0) {
@@ -601,8 +593,8 @@ void lure_follower_update(struct Moby *moby) {
     case 8:
         if (moby_state_entered(moby) != 0) {
             pvars->stun_timer = 800;
-            pvars->unk_170 = 0xFF;
-            pvars->unk_1A8 = 0xFF;
+            pvars->reaction.state = 0xFF;
+            pvars->reaction.behavior = 0xFF;
             if (moby->cur_seq != 0xB) {
                 moby_anim_blend(moby, 0xB, 0, 5);
             }
@@ -616,9 +608,9 @@ void lure_follower_update(struct Moby *moby) {
         {
             if (moby_state_entered(moby) != 0) {
                 M_003AEE90 *o = 0;
-                s16 *q = moby_groups[pvars->unk_500];
-                while ((pvars->unk_500 & 0xFF) != 0xFF && pvars->unk_500 <= moby_group_count_starport && q != 0
-                       && (q[-1] >= 0 || q == moby_groups[pvars->unk_500])) {
+                s16 *q = moby_groups[pvars->moby_group];
+                while ((pvars->moby_group & 0xFF) != 0xFF && pvars->moby_group <= moby_group_count_starport && q != 0
+                       && (q[-1] >= 0 || q == moby_groups[pvars->moby_group])) {
                     o = (M_003AEE90 *)(moby_array + ((*q & 0x7FFF) << 8));
                     if (o == 0) {
                         break;
@@ -649,12 +641,12 @@ void lure_follower_update(struct Moby *moby) {
             }
             bait_creature_goal_update(moby);
             walker_set_params(0.0064000003f, 0.120000005f, 0.010053097f, 0.25132743f, moby);
-            if (pvars->unk_F0 < 3) {
-                pvars->unk_A8 |= 0x10;
+            if (pvars->walker.blocked_frames < 3) {
+                pvars->walker.flags |= 0x10;
             }
             walker_step_facing_point(moby, &pvars->goal);
-            walker_turn_towards(fast_atan2(pvars->move_dir.x, pvars->move_dir.y), moby);
-            pvars->unk_A8 &= ~0x10;
+            walker_turn_towards(fast_atan2(pvars->walker.velocity.x, pvars->walker.velocity.y), moby);
+            pvars->walker.flags &= ~0x10;
             if (moby->state_time >= 0x191 || pvars->knocked_back == 0) {
                 if (pvars->body_moby != 0) {
                     moby_set_state(moby, 4, 2);
@@ -688,7 +680,7 @@ void lure_follower_update(struct Moby *moby) {
             }
         }
         walker_step_in_place(moby);
-        if (enemy_knockback_update(moby, pvars->unk_160) & 2) {
+        if (enemy_knockback_update(moby, &pvars->reaction.pulse.timer) & 2) {
             if (pvars->body_moby == 0) {
                 moby_set_state(moby, 1, 1);
             } else {
@@ -738,13 +730,13 @@ void lure_follower_upkeep(struct Moby *moby) {
     }
     pvar_bytes = (struct LureFollowerUpkeepPvarBytes *)pvars;
     timer_tick((s32 *)(pvar_bytes->unk_3D4));
-    pvars->unk_70 = 0.3f;
+    pvars->walker.radius = 0.3f;
     if (level_current != 10) {
         enemy_roster_add(moby, 1);
     }
     if (timer_tick(&pvars->stun_timer) != 0) {
-        pvars->unk_170 = 10;
-        pvars->unk_1A8 = 4;
+        pvars->reaction.state = 10;
+        pvars->reaction.behavior = 4;
     }
     level = level_current;
     pvar_bytes->unk_30 = pvar_bytes->unk_34;
@@ -767,74 +759,42 @@ void lure_follower_upkeep(struct Moby *moby) {
 #include "vu0.h"
 
 typedef struct {
-    u8 pad0[0x30];
-    f32 unk_30;
-    s16 unk_34;
-    u8 pad36[0x3];
-    u8 unk_39;
-    u8 pad3A[0x6];
-    f32 unk_40;
-    u8 pad44[0x14];
-    u8 unk_58;
-    u8 pad59[0x1];
-    u8 unk_5A;
-    u8 pad5B[0x15];
-    f32 unk_70;
-    f32 unk_74;
-    f32 unk_78;
-    f32 unk_7C;
-    f32 unk_80;
-    u8 pad84[0x18];
-    f32 unk_9C;
-    f32 unk_A0;
-    f32 unk_A4;
-    s32 unk_A8;
-    u8 padAC[0xC4];
-    u8 unk_170;
-    u8 pad171[0x1F];
-    f32 unk_190;
-    f32 unk_194;
-    s16 unk_198;
-    u8 pad19A[0x2];
-    f32 unk_19C;
-    u8 pad1A0[0x8];
-    u8 unk_1A8;
-    u8 pad1A9[0xF];
-    f32 unk_1B8;
-    f32 unk_1BC;
-    u8 pad1C0[0x17];
-    u8 unk_1D7;
-    u8 pad1D8[0x17C];
-    f32 unk_354;
-    u8 pad358[0x10];
-    f32 unk_368;
-    u8 pad36C[0x24];
-    s32 unk_390;
-    s32 unk_394;
-    u8 pad398[0x18];
-    s32 unk_3B0;
-    s32 unk_3B4;
-    s16 unk_3B8;
-    s16 unk_3BA;
-    s32 unk_3BC;
-    u8 pad3C0[0x14];
-    s32 unk_3D4;
-    s32 unk_3D8;
-    s32 unk_3DC;
-    u8 pad3E0[0x108];
-    s32 unk_4E8;
-    s32 unk_4EC;
-    s32 unk_4F0;
-    u8 pad4F4[0x8];
-    s32 unk_4FC;
-    u8 pad500[0x10];
-    s32 unk_510;
-    s32 unk_514;
-    s32 unk_518;
-    s32 unk_51C;
-    vu0_v4 unk_520;
-    u8 pad530[0x20];
-    vu0_v4 unk_550;
+    /* 0x000 */ u8  pad0[0x30];
+    /* 0x030 */ struct DamageRecord damage;
+    /* 0x070 */ struct WalkerRecord walker;
+    /* 0x160 */ struct HitReaction reaction;
+    /* 0x220 */ struct TargetInfo target_info;
+    /* 0x240 */ u8 unk_240[0x114];
+    /* 0x354 */ f32  unk_354;
+    /* 0x358 */ u8  pad358[0x10];
+    /* 0x368 */ f32  unk_368;
+    /* 0x36C */ u8  pad36C[0x24];
+    /* 0x390 */ s32  unk_390;
+    /* 0x394 */ s32  unk_394;
+    /* 0x398 */ u8  pad398[0x18];
+    /* 0x3B0 */ s32  unk_3B0;
+    /* 0x3B4 */ s32  unk_3B4;
+    /* 0x3B8 */ s16  unk_3B8;
+    /* 0x3BA */ s16  unk_3BA;
+    /* 0x3BC */ s32  unk_3BC;
+    /* 0x3C0 */ u8  pad3C0[0x14];
+    /* 0x3D4 */ s32  unk_3D4;
+    /* 0x3D8 */ s32  unk_3D8;
+    /* 0x3DC */ s32  unk_3DC;
+    /* 0x3E0 */ u8  pad3E0[0x108];
+    /* 0x4E8 */ s32  unk_4E8;
+    /* 0x4EC */ s32  unk_4EC;
+    /* 0x4F0 */ s32  unk_4F0;
+    /* 0x4F4 */ u8  pad4F4[0x8];
+    /* 0x4FC */ s32  unk_4FC;
+    /* 0x500 */ u8  pad500[0x10];
+    /* 0x510 */ s32  unk_510;
+    /* 0x514 */ s32  unk_514;
+    /* 0x518 */ s32  unk_518;
+    /* 0x51C */ s32  unk_51C;
+    /* 0x520 */ vu0_v4  unk_520;
+    /* 0x530 */ u8  pad530[0x20];
+    /* 0x550 */ vu0_v4  start_position;
 } LureFollowerInitVars;
 
 /* Initializes the creature: sets its movement and reaction tunables, clears its state variables,
@@ -844,36 +804,36 @@ void lure_follower_init(void *moby_ptr) {
     LureFollowerInitVars *pvars;
 
     pvars = (LureFollowerInitVars *)moby->pvar;
-    pvars->unk_40 = 0.45f;
-    pvars->unk_39 = 1;
-    pvars->unk_70 = 0.3f;
-    pvars->unk_74 = 0.3f;
-    pvars->unk_58 = 0x14;
-    pvars->unk_5A = 0xE;
-    pvars->unk_30 = 100.0f;
-    pvars->unk_34 = 100;
+    pvars->damage.aim_height = 0.45f;
+    pvars->damage.hit_sound = 1;
+    pvars->walker.radius = 0.3f;
+    pvars->walker.clearance = 0.3f;
+    pvars->damage.look_distance = 0x14;
+    pvars->damage.look_height = 0xE;
+    pvars->damage.health = 100.0f;
+    pvars->damage.max_health = 100;
     pvars->unk_368 = 1.0f;
     pvars->unk_390 = 0x21;
     pvars->unk_394 = 0x43;
     pvars->unk_354 = 0.87266463f;
-    pvars->unk_A4 = 0.2f;
-    pvars->unk_78 = 0.5f;
-    pvars->unk_7C = 0.5f;
-    pvars->unk_80 = 1.4835298f;
-    pvars->unk_A0 = 0.34906584f;
-    pvars->unk_9C = 0.00392f;
-    pvars->unk_A8 |= 0x80;
+    pvars->walker.stop_distance = 0.2f;
+    pvars->walker.step_up = 0.5f;
+    pvars->walker.step_down = 0.5f;
+    pvars->walker.max_slope = 1.4835298f;
+    pvars->walker.turn_limit = 0.34906584f;
+    pvars->walker.gravity = 0.00392f;
+    pvars->walker.flags |= 0x80;
     walker_set_params(0.0064000003f, 0.020000001f, 0.0075398227f, 0.16755162f, moby);
-    pvars->unk_170 = 0xA;
-    pvars->unk_1A8 = 4;
-    pvars->unk_190 = 0.3f;
-    pvars->unk_194 = 0.45f;
-    pvars->unk_19C = 0.15f;
-    pvars->unk_1D7 = 1;
-    pvars->unk_1B8 = 0.01f;
-    pvars->unk_1BC = 0.02f;
+    pvars->reaction.state = 0xA;
+    pvars->reaction.behavior = 4;
+    pvars->reaction.probe_range = 0.3f;
+    pvars->reaction.probe_offset = 0.45f;
+    pvars->reaction.repel = 0.15f;
+    pvars->reaction.no_flinch = 1;
+    pvars->reaction.light_hit_share = 0.01f;
+    pvars->reaction.heavy_hit_share = 0.02f;
     pvars->unk_510 = -1;
-    pvars->unk_198 = 0;
+    pvars->reaction.flags = 0;
     pvars->unk_3B0 = 0;
     pvars->unk_4EC = 0;
     pvars->unk_4E8 = 0;
@@ -889,7 +849,7 @@ void lure_follower_init(void *moby_ptr) {
     pvars->unk_3B4 = 0;
     pvars->unk_3D8 = 0;
     pvars->unk_3DC = 0;
-    pvars->unk_550 = moby->position;
+    pvars->start_position = moby->position;
     qzero(&pvars->unk_520);
     moby_set_state(moby, 1, 1);
 }

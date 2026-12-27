@@ -40,7 +40,7 @@ struct Moby *vidcomic_rocket_spawn(void *pos, f32 angle) {
     pvars->unk_00.x = fast_cos(pvars->angle) * vidcomic_rocket_acceleration;
     pvars->unk_00.z = fast_sin(pvars->angle) * vidcomic_rocket_acceleration;
     pvars->unk_28 = -1;
-    pvars->unk_24 = vidcomic_rocket_lifetime;
+    pvars->timer = vidcomic_rocket_lifetime;
     *(s32 *)&pvars->unk_00.y = 0;
     return moby;
 }

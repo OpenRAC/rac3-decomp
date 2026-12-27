@@ -52,7 +52,7 @@ void homing_orb_launch(void *moby_ptr) {
 
     pvars = moby->pvar;
     if (moby_state_entered(moby) != 0) {
-        pvars->unk_18 = homing_orb_launch_frames;
+        pvars->timer = homing_orb_launch_frames;
         particle_emitter_update(&homing_orb_spark_emitter, moby);
     }
     pvars->unk_10 = lerp(homing_orb_pulse_radius, homing_orb_base_radius,
@@ -69,7 +69,7 @@ void homing_orb_launch(void *moby_ptr) {
     }
     vidcomic_light_update(&moby->position, pvars->light_handle, homing_orb_launch_color, homing_orb_light_size, homing_orb_light_size);
     pvars->angle = angle_add(pvars->angle, homing_orb_spin_speed);
-    if (timer_tick(&pvars->unk_18) != 0) {
+    if (timer_tick(&pvars->timer) != 0) {
         moby_set_state(moby, 2, -1);
     }
 }
@@ -110,7 +110,7 @@ typedef struct HomingOrbSparkInfo {
     s32 w;
     s16 unk_08;
     u16 unk_0A;
-    s16 unk_0C;
+    s16 timer;
     s16 unk_0E;
     f32 angle;
     f32 unk_14;
@@ -161,7 +161,7 @@ void homing_orb_spark_update(HomingOrbSparkParticle *particle,HomingOrbSparkInfo
         rand_direction(&particle->pos,0.0f,pvars->length);
         vec_add_ba(&particle->pos, &particle->pos, &owner->position);
         particle->color=homing_orb_launch_color;
-        info->unk_0C=0;
+        info->timer=0;
         info->position_x=owner->position.x;
         info->position_z=owner->position.z;
         particle->unk_08=rand_int(0,255);
@@ -170,9 +170,9 @@ void homing_orb_spark_update(HomingOrbSparkParticle *particle,HomingOrbSparkInfo
         { s32 i=homing_orb_spark_texture_indices[rand_int(0,2)]; particle->unk_02=homing_orb_spark_texture_list[0][i]; }
     }
     { s32 k=homing_orb_spark_spin_range; particle->unk_08=(particle->unk_08+(info->unk_0E%(k*2)-k))%256; }
-    if (timer_tick_short(&info->unk_0C)) {
+    if (timer_tick_short(&info->timer)) {
         if (owner->state==2 || owner->state==3) {
-            info->unk_0C=rand_int(homing_orb_spark_drift_frames_min,homing_orb_spark_drift_frames_max);
+            info->timer=rand_int(homing_orb_spark_drift_frames_min,homing_orb_spark_drift_frames_max);
             info->angle=angle_wrap_front(rand_range(0.0f,6.2831855f));
             info->unk_14=rand_range(homing_orb_spark_drift_speed_min,homing_orb_spark_drift_speed_max);
         }

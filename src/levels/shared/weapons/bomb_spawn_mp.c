@@ -34,7 +34,7 @@ struct Moby *bomb_spawn_mp(s32 launcher, u8 *position, u8 *velocity, s32 shot_id
         spin_y = rand_range_mp(0.06283186f, 0.12566371f);
         pvars->thrower_moby = thrower_moby;
         pvars->shot_id = shot_id;
-        pvars->unk_18 = 0;
+        pvars->landed = 0;
         pvars->launcher = launcher;
         pvars->spin_y = spin_y;
         pvars->gravity = gravity_slot_alloc(bomb, 0, 1.0f, 1.0f, 1.0f);

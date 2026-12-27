@@ -16,7 +16,7 @@ extern void game_spring(f32 *, f32 *, f32, f32, f32, f32);
 extern s32 unit_position_is_clear(u8 *a0, vu0_q *a1);
 
 /*
- * struct HeroJointSpring the unit's height (pos.z) towards the target height at pVar +0x268 (rate +0x2E8); undoes
+ * Springs the unit's height (pos.z) towards the target height at pVar +0x268 (rate +0x2E8); undoes
  * it when the new position is blocked (`unit_position_is_clear`).
  */
 void ranger_bot_height_spring(struct Moby *moby) {

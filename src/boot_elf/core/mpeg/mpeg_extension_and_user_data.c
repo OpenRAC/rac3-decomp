@@ -32,7 +32,7 @@ extern u8 mpeg_extension_handlers_boot[];
 static __inline__ void next_1349F8(MpegExtensionState *dec) {
     mpeg_byte_align_boot_001349F8(dec);
     while (mpeg_peek_bits_boot_001349F8(dec, 0x18) != 1) {
-        if (dec->unk_878 != 0) {
+        if (dec->aborted != 0) {
             break;
         }
         mpeg_skip_header_bits_boot_001349F8(dec, 8);

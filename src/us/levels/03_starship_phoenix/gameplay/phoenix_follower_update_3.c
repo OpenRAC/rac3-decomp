@@ -35,36 +35,36 @@ void phoenix_follower_events_update_us(PhoenixFollowerEventMoby *a) {
     if (story_flags_us[8] == 0) {
         if (D_00143954[0] == 0 || (D_001A864C[0] != 0 && help_state_phoenix_us[0] == 0 && help_state_phoenix_us[9] == -1)) {
             if (func_0037E0F0_0039BA28(hero_position_us, p->cuboid_index, 0) != 0) {
-                moby_set_triggered(D_L03_001DFA1C_0039BA28 + (p->unk_318 << 8), 1);
+                moby_set_triggered(D_L03_001DFA1C_0039BA28 + (p->moby_index << 8), 1);
                 story_flags_us[8] = 1;
                 objectives_refresh_all_us();
             }
         }
     }
-    if (a->unk_20 < 6 && (D_00142C10[0] & 0x10000)) {
+    if (a->state < 6 && (D_00142C10[0] & 0x10000)) {
         phoenix_follower_path_start_us(a, p);
     }
     if (((a->unk_34) ^ 1) & 1) {
-        if (a->unk_31 != 0) {
+        if (a->in_view != 0) {
             if (vec_distance_squared(game_camera_position_us, a->unk_10) < 576.0f) {
                 moby_ground_probe(a);
-                a->unk_6F = 0x16;
+                a->shadow_range = 0x16;
             }
         }
     }
-    if ((u8)(a->unk_20 - 1) < 4) {
+    if ((u8)(a->state - 1) < 4) {
         if (damage_queue_get(a, -1, 0) != 0) {
-            if (a->unk_43 != 10) moby_anim_blend_us(a, 10, 4, 3);
+            if (a->cur_seq != 10) moby_anim_blend_us(a, 10, 4, 3);
             moby_set_state(a, 5, -1);
         }
     } else {
-        if (a->unk_20 == 6) {
+        if (a->state == 6) {
             if (damage_queue_get(a, -1, 0) != 0) {
-                if (a->unk_43 != 10) moby_anim_blend_us(a, 10, 4, 3);
+                if (a->cur_seq != 10) moby_anim_blend_us(a, 10, 4, 3);
                 moby_set_state(a, 11, -1);
             }
         }
     }
-    a->unk_A8 = 0xFF;
+    a->hit = 0xFF;
 }
 /* localdecomp:end func_L03_0039BA28 */

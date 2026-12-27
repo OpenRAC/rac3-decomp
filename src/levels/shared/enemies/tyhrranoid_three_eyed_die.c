@@ -288,16 +288,16 @@ void tyhrranoid_three_eyed_copy_settings(struct Moby *moby, struct Moby *source)
     if (f > 0.0f) {
         pvars->unk_2EC = f;
     }
-    pvars->unk_300 = source_pvars->unk_14;
+    pvars->path_index = source_pvars->unk_14;
     pvars->unk_304 = source_pvars->unk_20;
     pvars->area_index_38C = source_pvars->unk_68;
     pvars->unk_308 = source_pvars->unk_24;
-    pvars->unk_30C = source_pvars->unk_10;
+    pvars->path_index2 = source_pvars->unk_10;
     pvars->blocker_index = source_pvars->unk_28;
     pvars->group = source_pvars->unk_2C;
     pvars->unk_318 = source_pvars->unk_1C;
     pvars->zone = source_pvars->unk_18;
-    pvars->unk_4D0 = source_pvars->unk_74;
+    pvars->area_index = source_pvars->unk_74;
     pvars->area_index_4D4 = source_pvars->unk_78;
     pvars->unk_500 = source_pvars->unk_88;
     pvars->unk_374 = link_pvars->unk_78;

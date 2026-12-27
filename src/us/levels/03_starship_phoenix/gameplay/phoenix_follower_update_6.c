@@ -15,9 +15,9 @@ void phoenix_follower_run_start_us(u8 *object, struct PhoenixFollowerVars *vars)
     if (object[0x43] != 2) {
         func_L03_0042EEF8(object, 2, 0, 10);
     }
-    vars->unk_58 = 0.20000002f;
-    vars->unk_50 = 0.0033333334f;
-    vars->unk_54 = 0.004166667f;
+    vars->max_speed = 0.20000002f;
+    vars->accel = 0.0033333334f;
+    vars->brake = 0.004166667f;
     func_L03_00443538(object, hero_moby[0], vars->goal);
     func_L03_0042F238(object, 2, -1);
 }

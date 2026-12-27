@@ -18,7 +18,7 @@
 #include "vu0.h"
 typedef unsigned long UL_0030FF48;
 typedef struct WaterDrawSettings {
-    s32 unk_00;
+    s32 surface;
     s32 unk_04;
     u8 pad8[0x1C];
     f32 unk_24;
@@ -288,8 +288,8 @@ void water_surface_draw_us(struct Moby *arg) {
     b = 0;
     vif_packet_cursor_florana_us[3] = water_gs_packet_qwc_us | 0x50000000;
     vif_packet_cursor_florana_us = vif_packet_cursor_florana_us + 4;
-    if (p->unk_00 >= 0) {
-        a = fx_tex0_us(p->unk_00 + 0x64);
+    if (p->surface >= 0) {
+        a = fx_tex0_us(p->surface + 0x64);
         if (water_mip_count_us > 0) {
             lo = water_mip_tbp1_widths_us;
             hi = water_mip_tbp2_widths_us;
@@ -366,7 +366,7 @@ void water_surface_draw_us(struct Moby *arg) {
     WATER_VU(f32, screen_scale.w) = water_fog_slope_us;
     WATER_VU(f32, screen_offset.w) = water_fog_offset_us;
     WATER_VU(s32, strip_tag[0]) = 0x8000;
-    WATER_VU(s32, strip_tag[1]) = p->unk_00 >= 0 ? 0x303E4000 : 0x30364000;
+    WATER_VU(s32, strip_tag[1]) = p->surface >= 0 ? 0x303E4000 : 0x30364000;
     WATER_VU(s32, strip_tag[2]) = 0x412;
     WATER_VU(s32, strip_tag[3]) = 0;
     vec_scale_us((u8 *)water_wave_table_ptr_us + 0x210, &s.unk_E0, -1.0f);

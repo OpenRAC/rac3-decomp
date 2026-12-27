@@ -28,7 +28,7 @@ struct MovingPlatformNearerVars {
     /* 0x80 */ u8 unk_80[0x24];
     /* 0xA4 */ f32 rise;
     /* 0xA8 */ u8 unk_A8[0x18];
-    /* 0xC0 */ s32 unk_C0;
+    /* 0xC0 */ s32 cuboid_index;
 };
 
 /* Used by rail_camera_activate and rail_camera_setup. */

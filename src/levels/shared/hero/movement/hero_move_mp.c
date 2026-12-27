@@ -16,14 +16,14 @@ typedef struct {
     u8 padB0[0x120 - 0xB0];
     vu0_v4 intended_vel;
     vu0_v4 push;
-    vu0_v4 unk_140;
+    vu0_v4 outside_push;
     vu0_v4 dir;
     vu0_v4 up_speed;
     vu0_v4 dir2;
     vu0_v4 unk_180;
     vu0_v4 pad190;
     f32 length;
-    f32 unk_1A4;
+    f32 flat_speed;
     f32 unk_1A8;
     f32 unk_1AC;
     f32 unk_1B0;
@@ -35,7 +35,7 @@ typedef struct {
     u8 pad200[0x216 - 0x200];
     u8 on_ground;
     u8 pad217[0x2AC - 0x217];
-    f32 unk_2AC;
+    f32 ground_distance;
     u8 pad2B0[0x313 - 0x2B0];
     u8 unk_313;
     u8 pad314[0x15A0 - 0x314];
@@ -122,7 +122,7 @@ void hero_move_mp(u8 *hero_arg) {
         }
         up_speed = hero_up_component_mp(ratchet, &ratchet->intended_vel);
         if (up_speed < 0.0f) {
-            f32 m = -ratchet->unk_2AC;
+            f32 m = -ratchet->ground_distance;
             if (up_speed < m) {
                 f32 up_floor = m - 0.1f;
                 if (up_speed < up_floor) {
@@ -158,7 +158,7 @@ void hero_move_mp(u8 *hero_arg) {
         if (vec_length(&ratchet->push) <= 0.0001f) {
             hero_collide_or_rewind_mp(ratchet);
             hero_l39_ground_probe_mp(ratchet);
-            vec_sub_ab(&ratchet->unk_140, &ratchet->pos, &start_pos);
+            vec_sub_ab(&ratchet->outside_push, &ratchet->pos, &start_pos);
             hero_ground_settle_mp(ratchet);
         } else {
             hero_l39_ground_probe_mp(ratchet);
@@ -202,7 +202,7 @@ void hero_move_mp(u8 *hero_arg) {
             }
         }
         ratchet->length = vec_length(&ratchet->dir);
-        ratchet->unk_1A4 = hero_flat_length_mp(ratchet, &ratchet->dir);
+        ratchet->flat_speed = hero_flat_length_mp(ratchet, &ratchet->dir);
         tmp = ratchet->dir;
         ratchet->unk_1A8 = hero_forward_component_mp(ratchet, &tmp);
         ratchet->unk_1B0 = hero_up_component_mp(ratchet, &ratchet->dir);
@@ -220,7 +220,7 @@ void hero_move_mp(u8 *hero_arg) {
                 }
                 hero_collide_or_rewind_mp(ratchet);
                 hero_l39_ground_probe_mp(ratchet);
-                vec_sub_ab(&ratchet->unk_140, &ratchet->pos, &start_pos);
+                vec_sub_ab(&ratchet->outside_push, &ratchet->pos, &start_pos);
                 hero_ground_settle_mp(ratchet);
             }
             vec_sub_ba(&ratchet->unk_180, &ratchet->pos, &tmp);
@@ -228,10 +228,10 @@ void hero_move_mp(u8 *hero_arg) {
         ratchet->length2 = vec_length(&ratchet->unk_180);
         ratchet->unk_180.w = ratchet->push.w;
         ratchet->push.w = 0.0f;
-        vec_sub_ba(&ratchet->unk_140, &ratchet->pos, &start_pos);
+        vec_sub_ba(&ratchet->outside_push, &ratchet->pos, &start_pos);
         ratchet->unk_1AC = 0.0f;
-        if (ratchet->unk_1A4 > 0.004f) {
-            f32 r = ratchet->unk_140.z / ratchet->unk_1A4;
+        if (ratchet->flat_speed > 0.004f) {
+            f32 r = ratchet->outside_push.z / ratchet->flat_speed;
             ratchet->unk_1AC = r;
             if (r > 0.5f) {
                 ratchet->unk_1AC = 0.5f;
@@ -240,7 +240,7 @@ void hero_move_mp(u8 *hero_arg) {
             }
         }
         if (ratchet->length > 1.0400001f) {
-            vec_scale(&ratchet->unk_140, &ratchet->unk_140, 1.0400001f / ratchet->length);
+            vec_scale(&ratchet->outside_push, &ratchet->outside_push, 1.0400001f / ratchet->length);
             ratchet->length = 1.0400001f;
         }
     }

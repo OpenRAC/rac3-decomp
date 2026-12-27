@@ -21,23 +21,23 @@ s32 battledrone_init_us(struct Moby *o) {
     st = o->pvar;
     st->unk_2FC = 0x3C;
     st->unk_324 = rand_below_us(2);
-    st->unk_1D7 = 1;
-    st->unk_78 = 1.0f;
-    st->unk_7C = 1.0f;
-    st->unk_170 = 0xD;
-    st->unk_1A8 = 3;
-    st->unk_190 = 0.5f;
-    st->unk_194 = 0.5f;
-    st->unk_19C = 0.15f;
-    st->unk_A8 = 0x101;
-    st->unk_70 = 0.9f;
-    st->unk_74 = 0.1f;
-    st->unk_80 = 1.483529806137085f;
-    st->unk_A0 = 0.3490658402442932f;
-    st->unk_9C = 0.0024444444570690393f;
+    st->reaction.no_flinch = 1;
+    st->walker.step_up = 1.0f;
+    st->walker.step_down = 1.0f;
+    st->reaction.state = 0xD;
+    st->reaction.behavior = 3;
+    st->reaction.probe_range = 0.5f;
+    st->reaction.probe_offset = 0.5f;
+    st->reaction.repel = 0.15f;
+    st->walker.flags = 0x101;
+    st->walker.radius = 0.9f;
+    st->walker.clearance = 0.1f;
+    st->walker.max_slope = 1.483529806137085f;
+    st->walker.turn_limit = 0.3490658402442932f;
+    st->walker.gravity = 0.0024444444570690393f;
     walker_set_params(o, 0.004999999888241291f, 0.10000000894069672f, 0.0069813174195587635f, 0.20943953096866608f);
-    st->damage.unk_28 = 0x14;
-    st->damage.unk_2A = 0xE;
+    st->damage.look_distance = 0x14;
+    st->damage.look_height = 0xE;
     if (st->damage.max_health == 0) {
         st->damage.health = 1.0f;
         st->damage.max_health = 1;
@@ -45,7 +45,7 @@ s32 battledrone_init_us(struct Moby *o) {
     t = st->unk_2E4;
     st->damage.aim_height = 1.0f;
     st->damage.life_state = 1;
-    st->damage.unk_09 = 0;
+    st->damage.hit_sound = 0;
     if (t >= 2) {
         st->unk_2E4 = t * 2;
     }

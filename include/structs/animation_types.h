@@ -7,15 +7,15 @@
 
 typedef struct {
     /* 0x00 */ u8 key;
-    /* 0x01 */ u8 unk_01;
+    /* 0x01 */ u8 start_frame;
     /* 0x02 */ u8 pad[2];
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ f32 unk_0C;
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ f32 unk_1C;
+    /* 0x04 */ f32 extra_accel;
+    /* 0x08 */ f32 horizontal_speed;
+    /* 0x0C */ f32 vertical_speed;
+    /* 0x10 */ f32 horizontal_accel;
+    /* 0x14 */ f32 vertical_accel;
+    /* 0x18 */ f32 first_limit;
+    /* 0x1C */ f32 second_limit;
 } KnockbackPickAnimView;
 
 typedef struct {

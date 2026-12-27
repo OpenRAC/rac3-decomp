@@ -83,29 +83,29 @@ void challenge_spawner_update(struct Moby *moby_bytes) {
     case 2:
         approach_eased(&moby_bytes->position.z, pvars->vel, pvars->target2, 0.0032000002f, 0.0032000002f, 0.16000001f);
         if (moby_bytes->position.z <= pvars->target2) {
-            sound_stop(pvars->unk_5C);
+            sound_stop(pvars->sound_slot);
             pvars->mask = 0;
-            pvars->unk_78 = 100;
-            pvars->unk_60 = class_sound_play(1, 4, moby_bytes, 0x18EC);
+            pvars->timer = 100;
+            pvars->sound_slot2 = class_sound_play(1, 4, moby_bytes, 0x18EC);
             moby_set_state(moby_bytes, 1, 3);
         }
         break;
     case 3:
         challenge_spawner_flame(moby_bytes);
-        if (pvars->unk_78 < 0 && (pvars->unk_78 % 4) == 0) challenge_spawner_glow(moby_bytes);
-        if (timer_tick_short(&pvars->unk_78)) {
+        if (pvars->timer < 0 && (pvars->timer % 4) == 0) challenge_spawner_glow(moby_bytes);
+        if (timer_tick_short(&pvars->timer)) {
             challenge_spawner_release(moby_bytes);
             pvars->mask2 = 0;
-            pvars->unk_78 = 100;
-            pvars->unk_7A = ((rand_int(-3, 3) + 20) * 5 + 2) / 6;
-            pvars->unk_5C = class_sound_play(0, 4, moby_bytes, 0x18EC);
+            pvars->timer = 100;
+            pvars->timer2 = ((rand_int(-3, 3) + 20) * 5 + 2) / 6;
+            pvars->sound_slot = class_sound_play(0, 4, moby_bytes, 0x18EC);
             moby_set_state(moby_bytes, 2, 4);
         }
         break;
     case 4: {
         int finished = 1;
-        timer_tick_short(&pvars->unk_78);
-        if (pvars->unk_78 > 0) {
+        timer_tick_short(&pvars->timer);
+        if (pvars->timer > 0) {
             challenge_spawner_dust(moby_bytes);
             finished = 0;
         }
@@ -114,9 +114,9 @@ void challenge_spawner_update(struct Moby *moby_bytes) {
             finished = 0;
         }
         if (finished) {
-            sound_stop(pvars->unk_60);
-            pvars->unk_60 = -1;
-            sound_stop(pvars->unk_5C);
+            sound_stop(pvars->sound_slot2);
+            pvars->sound_slot2 = -1;
+            sound_stop(pvars->sound_slot);
             moby_set_state(moby_bytes, 0, 1);
         }
         break;
@@ -131,20 +131,20 @@ void challenge_spawner_update(struct Moby *moby_bytes) {
     case 2:
         pvars->angle = angle_add(pvars->angle, 0.06283186f);
         draw_callback3_add(challenge_spawner_draw, moby_bytes);
-        if (timer_tick_short(&pvars->unk_7A)) {
+        if (timer_tick_short(&pvars->timer2)) {
             set_random_clear_bit(&pvars->mask, 4);
             if (pvars->mask == 15) {
-                pvars->unk_7A = ((rand_int(-3, 3) + 20) * 5 + 2) / 6;
+                pvars->timer2 = ((rand_int(-3, 3) + 20) * 5 + 2) / 6;
                 moby_set_state(moby_bytes, 3, -1);
             } else {
-                pvars->unk_7A = ((rand_int(-3, 3) + 20) * 5 + 2) / 6;
+                pvars->timer2 = ((rand_int(-3, 3) + 20) * 5 + 2) / 6;
             }
         }
         break;
     case 3:
         pvars->angle = angle_add(pvars->angle, 0.06283186f);
         draw_callback3_add(challenge_spawner_draw, moby_bytes);
-        if (timer_tick_short(&pvars->unk_7A)) {
+        if (timer_tick_short(&pvars->timer2)) {
             s32 r = set_random_clear_bit(&pvars->mask2, 4);
             if (r != -1) {
                 vu0_v4 position;
@@ -162,22 +162,22 @@ void challenge_spawner_update(struct Moby *moby_bytes) {
                 spawn_blue_burst(&point);
             }
             if (pvars->mask2 == 15) {
-                pvars->unk_7A = ((rand_int(-3, 3) + 30) * 5 + 2) / 6;
+                pvars->timer2 = ((rand_int(-3, 3) + 30) * 5 + 2) / 6;
                 moby_set_state(moby_bytes, 4, -1);
             } else {
-                pvars->unk_7A = ((rand_int(-3, 3) + 20) * 5 + 2) / 6;
+                pvars->timer2 = ((rand_int(-3, 3) + 20) * 5 + 2) / 6;
             }
         }
         break;
     case 4:
         draw_callback3_add(challenge_spawner_draw, moby_bytes);
-        if (timer_tick_short(&pvars->unk_7A)) {
+        if (timer_tick_short(&pvars->timer2)) {
             vu0_v4 position;
             position = moby->position;
             position.z += 1.7f;
             spawn_blue_burst(&position);
-            sound_stop(pvars->unk_60);
-            pvars->unk_60 = -1;
+            sound_stop(pvars->sound_slot2);
+            pvars->sound_slot2 = -1;
             moby_set_state(moby_bytes, 0, -1);
         }
         break;

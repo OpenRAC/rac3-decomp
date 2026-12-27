@@ -79,7 +79,7 @@ void suck_shot_trail_us(struct Moby *moby, void *first, void *second) {
             }
         }
     }
-    if (vars->unk_30 < 60 && rand_below_us(2)) {
+    if (vars->timer < 60 && rand_below_us(2)) {
         vec_scale_us((vu0_q *)&smoke, (vu0_q *)vars, -0.033333335f);
         vec_jitter_us(&smoke, 0.100000009f);
         smoke.z += 0.0500000045f;

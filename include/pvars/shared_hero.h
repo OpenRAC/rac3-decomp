@@ -105,7 +105,7 @@ struct SwingTargetVars {
 
 /* Used by vec_sub_ba. */
 struct VecSubBaVars {
-    /* 0x00 */ vu0_v4 unk_00;
+    /* 0x00 */ vu0_v4 velocity;
 };
 
 /* Used by whip_throw. */

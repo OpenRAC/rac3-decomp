@@ -49,7 +49,7 @@ void moby_upload_palettes(void) {
         ((u32 *)tag)[0] = 0x20000000;
         palette = b & 0xF;
         moby = (struct Moby *)(b & ~0xF);
-        tag->unk_04 = front_dma_cursor;
+        tag->packet_write = front_dma_cursor;
         tag->unk_0C = 0x11000000;
         moby_class = moby->pclass;
         texture_count = moby_class->unk_0B >> 4;
@@ -74,7 +74,7 @@ void moby_upload_palettes(void) {
         front_dma_cursor = front_dma_cursor + 0x10;
     }
     ((u32 *)skip_tag)[0] = 0x20000000;
-    skip_tag->unk_04 = front_dma_cursor;
+    skip_tag->packet_write = front_dma_cursor;
     skip_tag->unk_08 = 0;
     skip_tag->unk_0C = 0;
 }

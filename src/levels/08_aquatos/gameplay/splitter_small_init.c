@@ -29,22 +29,22 @@ int splitter_small_init(struct Moby *moby) {
 struct SplitterSmallVars *pvars=moby->pvar;
 float ground_z;
 pvars->position=moby->position;
-if(!*(short *)&moby->uid){pvars->unk_1C0=-1;pvars->unk_1C8=-1;}
+if(!*(short *)&moby->uid){pvars->moby_index=-1;pvars->moby_index2=-1;}
 moby->parent=0;
 *(int *)&moby->rotation.x=0;*(int *)&moby->rotation.y=0;
 mat3_from_euler_vu0((u8 *)moby+0xc0,(u8 *)moby+0xf0);
 pvars->phase=rand_angle();
-pvars->unk_74=0.25f;pvars->unk_70=0.4f;pvars->unk_78=1.25f;pvars->unk_7C=1.5f;
-pvars->unk_80=1.39626336f;pvars->unk_A0=0.34906584f;pvars->unk_9C=0.00392f;
+pvars->walker.clearance=0.25f;pvars->walker.radius=0.4f;pvars->walker.step_up=1.25f;pvars->walker.step_down=1.5f;
+pvars->walker.max_slope=1.39626336f;pvars->walker.turn_limit=0.34906584f;pvars->walker.gravity=0.00392f;
 walker_set_params(0.0064000003f, 0.080000006f, 0.010053097f, 0.25132743f, (u8 *)moby);
-pvars->damage.unk_28=20;pvars->damage.unk_2A=14;
+pvars->damage.look_distance=20;pvars->damage.look_height=14;
 if(!pvars->damage.max_health){pvars->damage.max_health=1;pvars->damage.health=1.0f;}
-if(!pvars->damage.damage){pvars->damage.damage=3;pvars->damage.damage2=3;pvars->damage.unk_16=3;}
+if(!pvars->damage.damage){pvars->damage.damage=3;pvars->damage.damage2=3;pvars->damage.damage3=3;}
 pvars->damage.aim_height=0.25f;
-pvars->damage.unk_09=1;pvars->damage.unk_0F=1;pvars->damage.unk_34=1;pvars->damage.life_state=1;
+pvars->damage.hit_sound=1;pvars->damage.suckable=1;pvars->damage.riftable=1;pvars->damage.life_state=1;
 moby_set_state(moby,3,0);
 if(moby->cur_seq!=1)moby_anim_blend((u8 *)moby,1,0,0);
-if((pvars->unk_1C0!=-1 || pvars->unk_1C8!=-1) && level_current!=8) {
+if((pvars->moby_index!=-1 || pvars->moby_index2!=-1) && level_current!=8) {
 moby_set_state(moby,10,4);
 moby->mode_flags=(moby->mode_flags|0x41)&0xefff;
 moby->collision=0;

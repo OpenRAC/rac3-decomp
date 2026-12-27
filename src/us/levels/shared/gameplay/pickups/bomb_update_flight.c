@@ -110,7 +110,7 @@ void bomb_update_flight_us(struct Moby *m) {
                 vec_reflect(&shock,d,&coll_result_us->normal);
                 vec_set_length_us(&shock,&shock,0.0333333351f);
                 vec_set_length_us(&normal,&coll_result_us->normal,1.0f);
-            } else if (coll_result_us->count>0) {
+            } else if (coll_result_us->surface>0) {
                 m->class_byte=1;
                 m->position=coll_result_us->pos;
                 vec_reflect(&shock,d,&coll_result_us->normal);

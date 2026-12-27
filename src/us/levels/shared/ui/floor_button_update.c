@@ -8,14 +8,14 @@
 
 /* localdecomp:start func_L05_003B1190 */
 typedef struct FloorButtonVars {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
-    vu0_q unk_10;
+    s32 pressed;
+    s32 pressed_colour;
+    s32 idle_colour;
+    s32 stays_down;
+    vu0_q rest_pos;
     s32 unk_20;
-    s32 unk_24;
-    s32 unk_28;
+    s32 pulse_timer;
+    s32 target_colour;
     f32 f2c;
 } FloorButtonVars;
 
@@ -67,46 +67,46 @@ void floor_button_update_us(struct Moby *m) {
             m->update_dist = 0xFF;
         }
         m->position.z = m->position.z + (m->scale * -0.36f) / ((FloorButtonClass *)m->pclass)->unk_24;
-        p->unk_10 = *(vu0_q *)&m->position;
+        p->rest_pos = *(vu0_q *)&m->position;
         m->mode_flags |= 0x10;
         moby_set_state(m, 4, -1);
         break;
     case 1:
         moby_set_triggered(m, 1);
-        *(vu0_q *)&a = p->unk_10;
+        *(vu0_q *)&a = p->rest_pos;
         a.z = a.z - (m->scale * 0.04f) / ((FloorButtonClass *)m->pclass)->unk_24;
         if (1.0f < (f32)m->state_time++ / 15.0f) {
             f20 = 1.0f;
         } else {
             f20 = (f32)m->state_time++ / 15.0f;
         }
-        vec_sub_ba(&b, &a, &p->unk_10);
+        vec_sub_ba(&b, &a, &p->rest_pos);
         vec_scale_us(&b, &b, f20);
-        vec_add_ab(&m->position, &p->unk_10, &b);
+        vec_add_ab(&m->position, &p->rest_pos, &b);
         if (1.0f <= f20) {
             moby_set_state(m, 2, -1);
         }
         break;
     case 3:
-        *(vu0_q *)&a = p->unk_10;
+        *(vu0_q *)&a = p->rest_pos;
         a.z = a.z - (m->scale * 0.04f) / ((FloorButtonClass *)m->pclass)->unk_24;
         if (1.0f < (f32)m->state_time++ / 15.0f) {
             f20 = 0.0f;
         } else {
             f20 = 1.0f - (f32)m->state_time++ / 15.0f;
         }
-        vec_sub_ba(&b, &a, &p->unk_10);
+        vec_sub_ba(&b, &a, &p->rest_pos);
         vec_scale_us(&b, &b, f20);
-        vec_add_ab(&m->position, &p->unk_10, &b);
+        vec_add_ab(&m->position, &p->rest_pos, &b);
         if (f20 <= 0.0f) {
             moby_set_state(m, 4, -1);
         }
         break;
     case 4:
         if (moby_state_entered(m) != 0) {
-            p->unk_28 = p->unk_08;
-            p->unk_00 = 0;
-            *(vu0_q *)&m->position = p->unk_10;
+            p->target_colour = p->idle_colour;
+            p->pressed = 0;
+            *(vu0_q *)&m->position = p->rest_pos;
             moby_set_triggered(m, 0);
             if (m->group != 0xFF) {
                 alert_group_e81e0(m->group, 0);
@@ -119,10 +119,10 @@ void floor_button_update_us(struct Moby *m) {
         break;
     case 2:
         if (moby_state_entered(m) != 0) {
-            *(vu0_q *)&m->position = p->unk_10;
+            *(vu0_q *)&m->position = p->rest_pos;
             m->position.z = m->position.z - (m->scale * 0.04f) / ((FloorButtonClass *)m->pclass)->unk_24;
-            p->unk_00 = 1;
-            p->unk_28 = p->unk_04;
+            p->pressed = 1;
+            p->target_colour = p->pressed_colour;
             moby_play_sound_us(0, 0, m);
             moby_set_triggered(m, 1);
             if (m->group != 0xFF) {
@@ -133,7 +133,7 @@ void floor_button_update_us(struct Moby *m) {
                 moby_group_set_triggered(m->group, 1);
             }
         }
-        if (p->unk_0C == 0 && func_L05_003B0FD0_003B1190(m) == 0) {
+        if (p->stays_down == 0 && func_L05_003B0FD0_003B1190(m) == 0) {
             moby_set_state(m, 3, -1);
         }
         break;
@@ -150,14 +150,14 @@ void floor_button_update_us(struct Moby *m) {
                     }
                 }
                 if (o->state >= 2) {
-                    p->unk_28 = p->unk_04;
+                    p->target_colour = p->pressed_colour;
                 } else {
-                    p->unk_28 = p->unk_08;
+                    p->target_colour = p->idle_colour;
                 }
             }
         } while (*l++ >= 0);
     }
-    if (p->unk_28 == p->unk_04) {
+    if (p->target_colour == p->pressed_colour) {
         p->f2c = p->f2c + 0.03f;
         if (1.0f < p->f2c) {
             p->f2c = 1.0f;
@@ -168,11 +168,11 @@ void floor_button_update_us(struct Moby *m) {
             p->f2c = 0.0f;
         }
     }
-    c = colour_lerp_us(p->unk_08, p->unk_04, p->f2c);
-    if (timer_tick_us(&p->unk_24) != 0) {
-        p->unk_24 = 0x3c;
+    c = colour_lerp_us(p->idle_colour, p->pressed_colour, p->f2c);
+    if (timer_tick_us(&p->pulse_timer) != 0) {
+        p->pulse_timer = 0x3c;
     }
-    f20 = fast_sin_us((f32)p->unk_24 * 6.2831855f / 60.0f) * 0.5f;
+    f20 = fast_sin_us((f32)p->pulse_timer * 6.2831855f / 60.0f) * 0.5f;
     f20 = f20 + 0.5f;
     {
         s32 x = color_modulate(c, 0x80B0B0B0);

@@ -32,7 +32,7 @@ extern struct ProjectileSparkTrailRecord *particle_spawn_fire_smoke_us(void *,vo
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0x28];
-    /* 0x28 */ u8 *unk_28;
+    /* 0x28 */ u8 *pvar;
 } ProjectileSparkTrailVel;
 
 
@@ -50,7 +50,7 @@ void projectile_spark_trail_us(M_533EB0 *m, vu0_v4 *pa, vu0_v4 *pb) {
     b=*pb;
     if (m && m->state!=0xFE && m->state!=0xFD) {
         vel=m->vars;
-        other=vel->unk_28;
+        other=vel->pvar;
         scale=63000.004f;
         len=vec_length_us(vel);
         n=(s32)(len/0.1f);
@@ -71,7 +71,7 @@ void projectile_spark_trail_us(M_533EB0 *m, vu0_v4 *pa, vu0_v4 *pb) {
             if(p) {
                 if(rand_below_mp_us(2)) p->unk_02=particle_texture_table_mp_us.texture[4];
                 else p->unk_02=particle_texture_table_mp_us.texture[5];
-                p->unk_03=(size==0x40)?0x48:0x44;
+                p->texture=(size==0x40)?0x48:0x44;
             }
         }
         vec_scale_us(&v60,vel,-0.0333333351f);

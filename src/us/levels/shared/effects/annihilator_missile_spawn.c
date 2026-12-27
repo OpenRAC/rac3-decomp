@@ -118,8 +118,8 @@ struct Moby *annihilator_missile_spawn_us(struct Moby *owner, vu0_v4 *position, 
         if (target != 0) {
             struct DamageRecord *damage = moby_damage_record_us(target);
             if (damage != 0) {
-                damage->unk_1E |= 0x80;
-                if (damage->unk_0B[0] != 0) {
+                damage->target_flags |= 0x80;
+                if (damage->no_homing != 0) {
                     s->armed = 0;
                 }
             }

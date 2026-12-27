@@ -1,53 +1,39 @@
 #include "common.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "structs/enemy.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/gameplay_types.h"
 
 
 /* localdecomp:start func_L19_003309C0 */
+#include "structs/shared_gameplay_records.h"
 #include "vu0.h"
 
 
 typedef struct {
-    u8 pad0[0x80];
-    u8 hit_block[0x140 - 0x80];
-    f32 unk_140;
-    f32 unk_144;
-    u8 pad148[0x164 - 0x148];
-    f32 unk_164;
-    u8 pad168[0x170 - 0x168];
-    f32 unk_170;
-    f32 unk_174;
-    u8 pad178[0x1C0 - 0x178];
-    s32 unk_1C0;
-    u8 pad1C4[0x1C8 - 0x1C4];
-    s32 unk_1C8;
-    u8 pad1CC[0x1D4 - 0x1CC];
-    s32 unk_1D4;
-    u8 pad1D8[0x1E0 - 0x1D8];
-    vu0_v4 unk_1E0;
-    u8 pad1F0[0x218 - 0x1F0];
-    s32 unk_218;
-    u8 pad21C[0x354 - 0x21C];
-    struct Moby *moby;
-    struct Moby *moby2;
-    u8 pad35C[0x364 - 0x35C];
-    f32 angle;
-    u8 pad368[0x36C - 0x368];
-    u8 unk_36C[4];
-    s32 unk_370;
-    s32 unk_374;
-    s32 unk_378;
-    s32 unk_37C;
-    u8 pad380[0x384 - 0x380];
-    f32 unk_384;
-    f32 unk_388;
-    u8 unk_38C[0x3A0 - 0x38C];
-    f32 unk_3A0;
-    u8 pad3A4[0x3C0 - 0x3A4];
-    vu0_v4 position;
+    /* 0x000 */ u8  pad0[0x80];
+    /* 0x080 */ struct HitReaction reaction;
+    /* 0x140 */ struct WalkerRecord walker;
+    /* 0x230 */ u8 unk_230[0x124];
+    /* 0x354 */ struct Moby * moby;
+    /* 0x358 */ struct Moby * moby2;
+    /* 0x35C */ u8  pad35C[0x364 - 0x35C];
+    /* 0x364 */ f32  angle;
+    /* 0x368 */ u8  pad368[0x36C - 0x368];
+    /* 0x36C */ u8  unk_36C[4];
+    /* 0x370 */ s32  unk_370;
+    /* 0x374 */ s32  unk_374;
+    /* 0x378 */ s32  unk_378;
+    /* 0x37C */ s32  unk_37C;
+    /* 0x380 */ u8  pad380[0x384 - 0x380];
+    /* 0x384 */ f32  unk_384;
+    /* 0x388 */ f32  unk_388;
+    /* 0x38C */ u8  vel[0x3A0 - 0x38C];
+    /* 0x3A0 */ f32  unk_3A0;
+    /* 0x3A4 */ u8  pad3A4[0x3C0 - 0x3A4];
+    /* 0x3C0 */ vu0_v4  position;
 } GadgebotVars;
 
 extern struct Hero hero_us;
@@ -149,47 +135,47 @@ void gadgebot_update_us(struct Moby *m) {
         }
         if (moby_substate_entered(m)) {
             walker_set_params(m, 0.0016666667f, 0.050000004f, 0.0034906587f, 0.104719765f);
-            pv->unk_164 = 0.0055555557f;
-            pv->unk_174 = 0.5f;
+            pv->walker.brake = 0.0055555557f;
+            pv->walker.stop_distance = 0.5f;
         }
         break;
     case 2:
         if (moby_substate_entered(m)) {
             walker_set_params(m, 0.0027777778f, 0.083333336f, 0.0069813174f, 0.20943953f);
-            pv->unk_164 = 0.0055555557f;
-            pv->unk_174 = 0.0f;
+            pv->walker.brake = 0.0055555557f;
+            pv->walker.stop_distance = 0.0f;
         }
         break;
     case 3:
         if (moby_substate_entered(m)) {
             walker_set_params(m, 0.0016666667f, 0.050000004f, 0.0069813174f, 0.20943953f);
-            pv->unk_164 = 0.0055555557f;
-            pv->unk_174 = 0.1f;
+            pv->walker.brake = 0.0055555557f;
+            pv->walker.stop_distance = 0.1f;
         }
         break;
     case 4:
         if (moby_substate_entered(m)) {
             walker_set_params(m, 0.0016666667f, 0.050000004f, 0.0034906587f, 0.104719765f);
-            pv->unk_164 = 0.0016666667f;
-            pv->unk_174 = 0.4f;
+            pv->walker.brake = 0.0016666667f;
+            pv->walker.stop_distance = 0.4f;
         }
         break;
     case 5:
         if (moby_substate_entered(m)) {
             walker_set_params(m, 0.0016666667f, 0.050000004f, 0.0034906587f, 0.104719765f);
-            pv->unk_164 = 0.0016666667f;
-            pv->unk_174 = 0.05f;
+            pv->walker.brake = 0.0016666667f;
+            pv->walker.stop_distance = 0.05f;
         }
         break;
     case 6:
         if (moby_substate_entered(m)) {
             walker_set_params(m, 0.0016666667f, 0.050000004f, 0.0069813174f, 0.20943953f);
-            pv->unk_164 = 0.005f;
-            pv->unk_174 = 0.05f;
+            pv->walker.brake = 0.005f;
+            pv->walker.stop_distance = 0.05f;
         }
         break;
     case 8: {
-        s32 r = enemy_knockback_update(m, pv->hit_block);
+        s32 r = enemy_knockback_update(m, &pv->reaction.pulse.timer);
         if (r & 1) {
             moby_remove_us(m);
             return;
@@ -212,7 +198,7 @@ void gadgebot_update_us(struct Moby *m) {
                 moby_anim_blend_us(m, 0, rand_below_us(((GadgebotClass *)m->pclass)->unk_48->unk_10), 0xF);
             }
             pv->unk_370 = 2;
-            pv->unk_174 = 0.5f;
+            pv->walker.stop_distance = 0.5f;
             pv->unk_374 = rand_int_us(0x3C, 0x78);
             pv->unk_378 = 0;
             pv->unk_37C = 0;
@@ -225,7 +211,7 @@ void gadgebot_update_us(struct Moby *m) {
                 moby_anim_blend_us((u8 *)m, 0, rand_below_us(((GadgebotClass *)m->pclass)->unk_48->unk_10), 0xF);
             }
             pv->unk_370 = 2;
-            pv->unk_174 = 0.5f;
+            pv->walker.stop_distance = 0.5f;
             {
                 struct Hero *hero = ((u8 *)&hero_us);
                 pv->moby2 = (struct Moby *)hero->body_moby;
@@ -249,7 +235,7 @@ void gadgebot_update_us(struct Moby *m) {
             if (m->cur_seq != 2) {
                 moby_anim_blend_us((u8 *)m, 2, rand_below_us(((GadgebotClass *)m->pclass)->unk_50->unk_10), 0xA);
             }
-            pv->unk_174 = 0.5f;
+            pv->walker.stop_distance = 0.5f;
             {
                 struct Hero *hero = ((u8 *)&hero_us);
                 pv->moby2 = (struct Moby *)hero->body_moby;
@@ -263,7 +249,7 @@ void gadgebot_update_us(struct Moby *m) {
         }
         gadgebot_walk(m);
         d = dist2_xy((u8 *)&pv->position, (u8 *)&m->position);
-        if (d < 1.0f || (pv->unk_1C0 >= 0x79 && d < 9.0f)) {
+        if (d < 1.0f || (pv->walker.blocked_frames >= 0x79 && d < 9.0f)) {
             moby_set_state((u8 *)m, 4, -1);
         }
         break;
@@ -273,7 +259,7 @@ void gadgebot_update_us(struct Moby *m) {
             if (m->cur_seq != 2) {
                 moby_anim_blend_us((u8 *)m, 2, rand_below_us(((GadgebotClass *)m->pclass)->unk_50->unk_10), 0x14);
             }
-            pv->unk_174 = 0.1f;
+            pv->walker.stop_distance = 0.1f;
             pv->position.x = fast_cos_us(pv->angle);
             pv->position.y = fast_sin_us(pv->angle);
             pv->position.z = 0.0f;
@@ -310,9 +296,9 @@ void gadgebot_update_us(struct Moby *m) {
         break;
     case 7:
         if (moby_state_entered(m)) {
-            pv->unk_174 = 0.1f;
+            pv->walker.stop_distance = 0.1f;
         }
-        if (pv->unk_174 < vec_distance_xy_us(&m->position, &pv->position)) {
+        if (pv->walker.stop_distance < vec_distance_xy_us(&m->position, &pv->position)) {
             if (m->cur_seq != 2) {
                 moby_anim_blend_us((u8 *)m, 2, rand_below_us(((GadgebotClass *)m->pclass)->unk_50->unk_10), 0xA);
             }
@@ -351,16 +337,16 @@ void gadgebot_update_us(struct Moby *m) {
             }
             if ((D_L19_001DF240_003309C0 & 3) == (((s32)m >> 8) & 3)) {
                 if (gadgebot_is_closest((u8 *)m, (u8 *)&v)) {
-                    pv->unk_140 = 0.05f;
+                    pv->walker.radius = 0.05f;
                 } else {
-                    pv->unk_140 = 0.1f;
+                    pv->walker.radius = 0.1f;
                 }
             }
             gadgebot_walk(m);
-            if (!gadgebot_socket_bots_needed((u8 *)pv->moby2) || pv->unk_1C0 >= 0x79) {
-                pv->unk_140 = 0.1f;
+            if (!gadgebot_socket_bots_needed((u8 *)pv->moby2) || pv->walker.blocked_frames >= 0x79) {
+                pv->walker.radius = 0.1f;
                 moby_set_state((u8 *)m, 4, 1);
-            } else if (dist2_xy((u8 *)&m->position, (u8 *)&v) <= pv->unk_174 * pv->unk_174) {
+            } else if (dist2_xy((u8 *)&m->position, (u8 *)&v) <= pv->walker.stop_distance * pv->walker.stop_distance) {
                 moby_set_state((u8 *)m, 0xC, -1);
             }
         }
@@ -369,13 +355,13 @@ void gadgebot_update_us(struct Moby *m) {
     case 12:
         if (moby_state_entered(m)) {
             gadgebot_socket_accept_bot(pv->moby2, m);
-            pv->unk_170 = 0.17453292f;
-            pv->unk_174 = 0.0f;
-            vec_to_moby_space_us((u8 *)pv->moby2, (float *)&pv->unk_1E0, (float *)&pv->unk_1E0, 0);
-            pv->unk_1E0.y = 0.0f;
-            vec_rotate_by_matrix_us(&pv->unk_1E0, &pv->unk_1E0, pv->moby2->matrix);
-            pv->unk_140 = 0.0f;
-            pv->unk_144 = 0.0f;
+            pv->walker.turn_limit = 0.17453292f;
+            pv->walker.stop_distance = 0.0f;
+            vec_to_moby_space_us((u8 *)pv->moby2, (float *)&pv->walker.velocity, (float *)&pv->walker.velocity, 0);
+            pv->walker.velocity.y = 0.0f;
+            vec_rotate_by_matrix_us(&pv->walker.velocity, &pv->walker.velocity, pv->moby2->matrix);
+            pv->walker.radius = 0.0f;
+            pv->walker.clearance = 0.0f;
         }
         pv->position = pv->moby2->position;
         gadgebot_walk(m);
@@ -467,7 +453,7 @@ void gadgebot_update_us(struct Moby *m) {
                 pv->position = b;
             }
             gadgebot_walk(m);
-            if (pv->unk_1D4 & 0x80) {
+            if (pv->walker.status & 0x80) {
                 moby_set_state((u8 *)m, 0xE, -1);
             }
         }
@@ -507,7 +493,7 @@ void gadgebot_update_us(struct Moby *m) {
         break;
     case 15:
         if (moby_state_entered(m)) {
-            pv->unk_1C8 = 0;
+            pv->walker.ground_moby = 0;
         }
         if (dist2_xy(hero_position_us, (u8 *)&pv->moby2->position) > 144.0f) {
             if (!gadgebot_target_occupied((u8 *)m) && !moby_cuboid_has_point((u8 *)pv->moby2, hero_position_us)) {
@@ -536,7 +522,7 @@ void gadgebot_update_us(struct Moby *m) {
         }
         gadgebot_side_point(pv->moby2, &m->position, &pv->position);
         gadgebot_walk(m);
-        if (pv->unk_1D4 & 0x80) {
+        if (pv->walker.status & 0x80) {
             moby_set_state((u8 *)m, 0x12, -1);
             moby_set_triggered(pv->moby2, 1);
         }
@@ -578,7 +564,7 @@ void gadgebot_update_us(struct Moby *m) {
             break;
         }
         gadgebot_walk(m);
-        if (pv->unk_1D4 & 0x80) {
+        if (pv->walker.status & 0x80) {
             moby_set_state((u8 *)m, 0x14, -1);
         }
         break;
@@ -604,7 +590,7 @@ void gadgebot_update_us(struct Moby *m) {
             vu0_v4 b;
             vu0_v4 c;
             f32 h;
-            vec_add_ba(&m->position, &m->position, &pv->unk_1E0);
+            vec_add_ba(&m->position, &m->position, &pv->walker.velocity);
             qzero(&a);
             qzero(&b);
             switch (m->oclass) {
@@ -623,10 +609,10 @@ void gadgebot_update_us(struct Moby *m) {
                 break;
             }
             vec_rotate_by_matrix_us(&a, &a, m->matrix);
-            if (pv->unk_1E0.z < 0.0f) {
-                pv->unk_1E0.z = pv->unk_1E0.z - pv->unk_388;
+            if (pv->walker.velocity.z < 0.0f) {
+                pv->walker.velocity.z = pv->walker.velocity.z - pv->unk_388;
                 if (0.0f < m->rotation.y) {
-                    approach_eased_us(&m->rotation.y, pv->unk_38C, 0.0f, 0.0069813174f, 0.0069813174f, 0.41887906f);
+                    approach_eased_us(&m->rotation.y, pv->vel, 0.0f, 0.0069813174f, 0.0069813174f, 0.41887906f);
                 } else {
                     m->rotation.y = angle_sub_us(m->rotation.y, 0.41887906f);
                 }
@@ -638,7 +624,7 @@ void gadgebot_update_us(struct Moby *m) {
                     }
                 }
             } else {
-                pv->unk_1E0.z = pv->unk_1E0.z - pv->unk_384;
+                pv->walker.velocity.z = pv->walker.velocity.z - pv->unk_384;
                 m->rotation.y = angle_sub_us(m->rotation.y, 0.41887906f);
             }
             mat3_from_euler_vu0_us(m->matrix, &m->rotation.x);
@@ -657,8 +643,8 @@ void gadgebot_update_us(struct Moby *m) {
                 m->mode_flags &= 0xFFBE;
                 m->mode_flags |= ((GadgebotClass *)m->pclass)->unk_44 & 0x1000;
                 m->collision = ((GadgebotClass *)m->pclass)->collision;
-                qzero(&pv->unk_1E0);
-                pv->unk_218 = -1;
+                qzero(&pv->walker.velocity);
+                pv->walker.ground_material = -1;
                 D_L19_001DCC20_003309C0 = D_L19_001DF240_003309C0 + 0x3C;
                 if (t->oclass == 0x1BB2) {
                     moby_set_state((u8 *)m, 1, 0);

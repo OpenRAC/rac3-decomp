@@ -127,14 +127,14 @@ void veldin_events_update(struct Moby *moby) {
             help_show(0xCEF, 0x96);
         }
         if (((S7C10 *)usage_records)->unk_60 == 0) {
-            if (pvars->unk_04 != -1 && point_in_cuboid(hero_position, pvars->unk_04, 0) && !(help_record_32_flags[0] & (1 << level_current))) {
+            if (pvars->cuboid_index != -1 && point_in_cuboid(hero_position, pvars->cuboid_index, 0) && !(help_record_32_flags[0] & (1 << level_current))) {
                 help_show(0xB7D, 0x20);
             }
         }
-        if (pvars->unk_08 != -1 && point_in_cuboid(hero_position, pvars->unk_08, 0) && !(help_record_30_flags[0] & (1 << level_current))) {
+        if (pvars->cuboid_index2 != -1 && point_in_cuboid(hero_position, pvars->cuboid_index2, 0) && !(help_record_30_flags[0] & (1 << level_current))) {
             help_show(0xB7B, 0x1E);
         }
-        if (pvars->unk_0C != -1 && point_in_cuboid(hero_position, pvars->unk_0C, 0)) {
+        if (pvars->cuboid_index3 != -1 && point_in_cuboid(hero_position, pvars->cuboid_index3, 0)) {
             if (hero_camera_allowed() == 0) {
                 if (!(help_record_34_flags[0] & (1 << level_current))) {
                     help_show(0xB7F, 0x22);
@@ -146,7 +146,7 @@ void veldin_events_update(struct Moby *moby) {
                 }
             }
         }
-        if (pvars->unk_14 != -1 && point_in_cuboid(hero_position, pvars->unk_14, 0)) {
+        if (pvars->cuboid_index4 != -1 && point_in_cuboid(hero_position, pvars->cuboid_index4, 0)) {
             story_flags[3] = 1;
             objectives_refresh_all();
         }
@@ -196,10 +196,10 @@ void veldin_events_update(struct Moby *moby) {
             help_show(0xB9D, 0x40);
         }
         if (D_001DC740_sda == 0) {
-            if (pvars->unk_20 != -1) {
+            if (pvars->moby_index2 != -1) {
                 s32 *iface = class_vtable_get(0xF6E, 0, 4);
                 if (iface != 0) {
-                    u32 flag_bit = ((u32 (*)(u8 *))*iface)(moby_array + (pvars->unk_20 << 8));
+                    u32 flag_bit = ((u32 (*)(u8 *))*iface)(moby_array + (pvars->moby_index2 << 8));
                     if (((u32 *)popup_seen_bits)[flag_bit >> 2] & (1 << (flag_bit & 0x1F))) {
                         for (member = moby_groups[pvars->moby_group_index];
                              (pvars->moby_group_index & 0xFF) != 0xFF && moby_group_total >= pvars->moby_group_index && member != 0 &&
@@ -221,9 +221,9 @@ void veldin_events_update(struct Moby *moby) {
                 }
             }
         }
-        if (pvars->unk_28 != -1 && hero_camera_allowed() == 0) {
+        if (pvars->cuboid_index5 != -1 && hero_camera_allowed() == 0) {
             if ((u32)((play_time_ticks * 5 + 2) / 6 - ((S7C10 *)usage_records)->unk_1C0) >= 0x5DD) {
-                if (point_in_cuboid(hero_position, pvars->unk_28, 0)) {
+                if (point_in_cuboid(hero_position, pvars->cuboid_index5, 0)) {
                     if ((u32)((play_time_ticks * 5 + 2) / 6 - help_record_25_time[0]) >= 0xBB9 || help_record_25_time[0] == 0) {
                         help_show(0xB76, 0x19);
                     }
@@ -234,8 +234,8 @@ void veldin_events_update(struct Moby *moby) {
             m = 1 << level_current;
             q1 = help_slots;
             if (!(q1->unk_61DC & m)) {
-                if (pvars->unk_30 != -1) {
-                    struct Moby *watched_moby = moby_array + (pvars->unk_30 << 8);
+                if (pvars->moby_index3 != -1) {
+                    struct Moby *watched_moby = moby_array + (pvars->moby_index3 << 8);
                     if (watched_moby == 0 || watched_moby->state == 0xFE || watched_moby->state == 0xFD) {
                         q2 = help_slots;
                         if (!(q2->unk_20 & (1 << level_current))) {
@@ -263,7 +263,7 @@ void veldin_events_update(struct Moby *moby) {
                 pvars->timer_38 = 8;
             }
         }
-        if (veldin_events_check_target_state(moby_array_003138C8 + (pvars->unk_1C << 8))) {
+        if (veldin_events_check_target_state(moby_array_003138C8 + (pvars->moby_index << 8))) {
             moby_set_triggered(moby, 1);
         }
         break;

@@ -35,7 +35,7 @@ extern s32 moby_group_count(s32, s32, s32);
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0x58];
-    /* 0x58 */ u8 *unk_58;
+    /* 0x58 */ u8 *bsphere;
 } ChallengeRoundSucceededData;
 
 
@@ -108,7 +108,7 @@ s32 challenge_round_succeeded_us(u8 *a0, struct Challenge2Vars *a1) {
                     n++;
                 }
             }
-            m = v->unk_58;
+            m = v->bsphere;
         } while (m);
         if (st->unk_58 >= 0.0f) {
             f32 ratio = 0.0f;
@@ -126,7 +126,7 @@ s32 challenge_round_succeeded_us(u8 *a0, struct Challenge2Vars *a1) {
     }
     if (st->unk_68 && enemy_pools_any_alive()) return 0;
     if (st->zone != -1 && !point_in_shape_group(hero_position_us, st->zone)) return 0;
-    if (st->unk_48 != -1 && !moby_is_triggered(moby_array_base_veldin_us + (st->unk_48 << 8))) return 0;
+    if (st->moby_index != -1 && !moby_is_triggered(moby_array_base_veldin_us + (st->moby_index << 8))) return 0;
     if (st->moby_group_index2 != -1) {
         u16 *q;
         for (q = moby_groups_us[st->moby_group_index2];
@@ -138,8 +138,8 @@ s32 challenge_round_succeeded_us(u8 *a0, struct Challenge2Vars *a1) {
             if (!moby_is_triggered(e)) return 0;
         }
     }
-    if (st->unk_50 != -1) {
-        struct Moby *e = moby_array_base_veldin_us + (st->unk_50 << 8);
+    if (st->moby_index2 != -1) {
+        struct Moby *e = moby_array_base_veldin_us + (st->moby_index2 << 8);
         if (e && e->state != 0xFE && e->state != 0xFD) return 0;
     }
     if (st->group != -1 && moby_group_count(st->group, -1, 0)) return 0;

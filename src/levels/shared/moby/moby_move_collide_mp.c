@@ -313,8 +313,8 @@ void morphed_player_update_mp(struct Moby *moby) {
     }
     moby->hit = 0xFF;
     blob_shadow_add(moby, 0.5f);
-    timer_tick(&pvars->unk_80);
-    if (pvars->unk_80 == 0) {
+    timer_tick(&pvars->timer);
+    if (pvars->timer == 0) {
         if (ratchet != 0 && ratchet->is_local != 0) {
             hero_morph_end_send_mp(ratchet, 1, 1, 0);
             return;
@@ -373,7 +373,7 @@ void morphed_player_update_mp(struct Moby *moby) {
                 moby_set_state(moby, 3, -1);
                 pvars->unk_A4 = moby->position.z + morphed_player_jump_max_height;
                 pvars->unk_7C = morphed_player_jump_speed * 0.020000001f;
-                pvars->unk_A0 = (morphed_player_jump_boost_frames * 5 + 2) / 6;
+                pvars->timer2 = (morphed_player_jump_boost_frames * 5 + 2) / 6;
                 if (moby->cur_seq != 6) {
                     moby_anim_blend(moby, 6, 0, 8);
                 }
@@ -432,10 +432,10 @@ void morphed_player_update_mp(struct Moby *moby) {
         }
         break;
     case 3:
-        timer_tick(&pvars->unk_A0);
-        if (pvars->unk_A0 <= 0) {
+        timer_tick(&pvars->timer2);
+        if (pvars->timer2 <= 0) {
             if (((MorphedPlayerPad *)ratchet->pad)->pressed & 0x40) {
-                pvars->unk_A0 = (morphed_player_jump_boost_frames * 5 + 2) / 6;
+                pvars->timer2 = (morphed_player_jump_boost_frames * 5 + 2) / 6;
                 moby->anim_speed = morphed_player_jump_anim_speed;
                 pvars->unk_7C += morphed_player_jump_speed * 0.020000001f;
             }
@@ -506,7 +506,7 @@ void morphed_player_update_mp(struct Moby *moby) {
             moby_set_state(moby, 3, -1);
             pvars->unk_A4 = moby->position.z + morphed_player_jump_max_height;
             pvars->unk_7C = morphed_player_jump_speed * 0.020000001f;
-            pvars->unk_A0 = (morphed_player_jump_boost_frames * 5 + 2) / 6;
+            pvars->timer2 = (morphed_player_jump_boost_frames * 5 + 2) / 6;
             if (moby->cur_seq != 6) {
                 moby_anim_blend(moby, 6, 0, 8);
             }

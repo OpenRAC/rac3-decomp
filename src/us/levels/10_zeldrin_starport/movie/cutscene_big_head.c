@@ -83,8 +83,8 @@ void starport_weapon_character_update_us(struct Moby *m) {
             m->mode_flags |= 1;
             if (D_L10_001D6694_00359C48 == 2) {
                 gp = D_L10_001DF318_00359C48[1];
-                ((struct Moby *)(gp + v->unk_24C * 256))->mode_flags |= 1;
-                (gp + v->unk_24C * 256)[0x31] = 0;
+                ((struct Moby *)(gp + v->moby_index * 256))->mode_flags |= 1;
+                (gp + v->moby_index * 256)[0x31] = 0;
             }
         }
         ok = 1;
@@ -99,7 +99,7 @@ void starport_weapon_character_update_us(struct Moby *m) {
         }
         break;
     case 7:
-        moby_remove_us(D_L10_001DF318_00359C48[1] + (v->unk_24C << 8));
+        moby_remove_us(D_L10_001DF318_00359C48[1] + (v->moby_index << 8));
         moby_remove_us(m);
         return;
     }

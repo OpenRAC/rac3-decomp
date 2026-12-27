@@ -76,8 +76,8 @@ typedef struct SplitSetupTeamItemsData {
 
 typedef struct SplitSetupScreen {
     u8 pad[0x110];
-    SplitSetupWidget5 *unk_110[(0x290 - 0x110) / 4];
-    s32 unk_290;
+    SplitSetupWidget5 *items[(0x290 - 0x110) / 4];
+    s32 focus;
 } SplitSetupScreen;
 
 /* Copy the team and skin selections to the match slots on Start and launch the local map. Return
@@ -99,7 +99,7 @@ s32 mp_split_setup_input_us(SplitSetupScreen *self, s32 level) {
     }
     mp_menu_row_text_set(self, 2, 0x331465B7, D_001DD578_sda, D_001DD57C_sda, D_001DD580_sda, D_001DD584_sda_006ADA98);
     mp_menu_row_bars_set(self, 0, 1, D_001DD578_sda, D_001DD588_sda_006ADA98, 0.0f, D_001DD584_sda_006ADA98, 0x332299DE);
-    if (level == 7 && self->unk_290 == 2) {
+    if (level == 7 && self->focus == 2) {
         o = (SplitSetupWidget5 *)self;
         ((void (*)(void *))o->vt[0xF0 / 4])(self);
         mp_menu_elements_free();
@@ -126,7 +126,7 @@ s32 mp_split_setup_input_us(SplitSetupScreen *self, s32 level) {
     if (mp_menu_input(self, level) == 1) {
         return 1;
     }
-    o = self->unk_110[self->unk_290];
+    o = self->items[self->focus];
     ((void (*)(void *, f32 *, f32 *))o->vt[0x30 / 4])(o, &pos[0], &pos[1]);
     mp_menu_highlight_set(self, 0, 3, 3, D_001DD5D4_sda + pos[0], D_001DD5D8_sda_006ADA98 + pos[1], D_001DD5DC_sda, D_001DD5E0_sda, D_001DD5E4_sda, D_001DD5E8_sda);
     return 0;

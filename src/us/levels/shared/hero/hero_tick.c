@@ -76,7 +76,7 @@ void hero_tick_us(void) {
     s32 allow;
     s32 eligible;
     hero_us.glow_draw_queued=0;
-    (*(HeroFrameState *)&(*(struct Hero *)&hero_us)).unk_23D0=0;
+    (*(HeroFrameState *)&(*(struct Hero *)&hero_us)).draw_queue_count=0;
     if (hero_us.body_kind) {
         func_L01_004DD690_004DE348();
         camera_hero_copy(0);
@@ -92,7 +92,7 @@ void hero_tick_us(void) {
     hero_find_zipline();
     if (hero_us.ground_z==0.0f || hero_us.last_ground.z-hero_us.ground_z>2.0f || hero_us.on_material_11 || hero_us.in_puddle || hero_us.on_material_13 || hero_us.on_material_1 || hero_us.on_material_3) allow=1;
     if (pad_pressed_within(0x20,0x14,0,0)) {
-        if (hero_us.ground_clearance>0.7f && (*(HeroFrameState *)&(*(struct Hero *)&hero_us)).unk_178>0.0833333358f) {
+        if (hero_us.ground_clearance>0.7f && (*(HeroFrameState *)&(*(struct Hero *)&hero_us)).forward_speed>0.0833333358f) {
             vec_scale_us(&point,&hero_us.vel,20.0f);
             point.z=0.0f;
             {
@@ -134,7 +134,7 @@ update:
         hero_find_active_swingshot_node();
         hero_find_blue_swingshot_target();
         hero_find_visible_target();
-        if (((*(HeroFrameState *)&(*(struct Hero *)&hero_us)).unk_A28 || hero_us.swing_target_in_sight || (*(HeroFrameState *)&(*(struct Hero *)&hero_us)).unk_AC4) && allow && hero_us.item_select_blocked==0 && hero_us.no_hold==0 && item_owned_11[0]) hero_us.was_flag=1;
+        if (((*(HeroFrameState *)&(*(struct Hero *)&hero_us)).grapple_target_in_sight || hero_us.swing_target_in_sight || (*(HeroFrameState *)&(*(struct Hero *)&hero_us)).unk_AC4) && allow && hero_us.item_select_blocked==0 && hero_us.no_hold==0 && item_owned_11[0]) hero_us.was_flag=1;
     }
     func_L01_00503B68_004DE348();
     if (game_mode_current_us==2 || game_mode_current_us==6) {

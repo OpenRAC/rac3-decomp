@@ -62,9 +62,9 @@ void hud_load_mp(void)
     hud_palette_pages_mp = (s32)directory + ((s32 *)directory)[3];
     hud_image_pages_mp = (s32)directory + ((s32 *)directory)[4];
     if (((s32 *)directory)[0x54 / 4] != 0) {
-        unpacked_qwords = ((archive->unk_24 + 0x3F) & 0xFFFFFFC0u) >> 4;
+        unpacked_qwords = ((archive->size + 0x3F) & 0xFFFFFFC0u) >> 4;
         archive_chunk_decompress(0, bank_address);
-        hud_directory_mp[0x94 / 4] = iop_arena_upload(archive->unk_20 + (s32)archive, unpacked_qwords, unpacked_qwords, hud_load_transfer_tag);
+        hud_directory_mp[0x94 / 4] = iop_arena_upload(archive->off + (s32)archive, unpacked_qwords, unpacked_qwords, hud_load_transfer_tag);
         hud_send_resident_bank(0, bank_address, 1);
     }
     if (hud_directory_mp[0x58 / 4] != 0) {

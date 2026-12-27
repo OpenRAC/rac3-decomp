@@ -39,7 +39,7 @@ typedef struct {
     struct { u8 pad[0x20]; u8 state; } *target; /* 0x10 */
     f32 max;                   /* 0x14 */
     f32 left;                  /* 0x18 */
-    s16 unk_1C;                   /* 0x1C */
+    s16 timer2;                   /* 0x1C */
     s16 unk_1E;                   /* 0x1E */
     u8 pad_20[0x44 - 0x20];
     s32 timer;                 /* 0x44 */
@@ -55,7 +55,7 @@ typedef struct {
     u8 pad_21[0x68 - 0x21];
     Vars *vars;       /* 0x68 */
     u8 pad_6C[0x7C - 0x6C];
-    s16 unk_7C;                   /* 0x7C */
+    s16 bangles;                   /* 0x7C */
     u8 pad_7E[0xC0 - 0x7E];
     V_0037EFC8 unk_C0;            /* 0xC0 */
     V_0037EFC8 dir;            /* 0xD0 */
@@ -163,14 +163,14 @@ void qwack_update(QwackMoby *weapon) {
     }
     level = (weapon_table_l01 + item_weapon_rows[0x8F])->level;
     if (level == 3) {
-        weapon->unk_7C = 7;
+        weapon->bangles = 7;
     }
     if (level == 2) {
-        weapon->unk_7C = 3;
+        weapon->bangles = 3;
     } else if (level == 1) {
-        weapon->unk_7C = 1;
+        weapon->bangles = 1;
     }
-    timer_tick_short(&vars->unk_1C);
+    timer_tick_short(&vars->timer2);
     can_fire = 1;
     if (hero_0037EFC8.state == 0x1D) {
         if (timer_tick(&hero_0037EFC8.wait) == 0) {
@@ -217,8 +217,8 @@ void qwack_update(QwackMoby *weapon) {
         if (vars->unk_1E == 0) {
             vars->unk_1E = 1;
         }
-        if (vars->unk_1C == 0) {
-            vars->unk_1C = 12;
+        if (vars->timer2 == 0) {
+            vars->timer2 = 12;
         }
         timer_tick(&vars->timer);
         if (vars->target != 0) {
@@ -356,7 +356,7 @@ __asm__(".extern D_L01_001E1E84, 16");
 void qwack_beam_reset(struct QwackBeamWeapon *weapon) {
  extern void vec_scale(vu0_q *,vu0_q *,f32);
  vu0_v4 segment;
- vu0_q *vars=weapon->unk_68;
+ vu0_q *vars=weapon->pvar;
  s32 i,j;
  vu0_q *point;
  if(qwack_beam_needs_reset) {
@@ -539,7 +539,7 @@ void qwack_beam_update(void *obj) {
     vu0_v4 dir;
     vu0_v4 a;
     struct QwackBeamWeapon *weapon = obj;
-    Vars_0037F948 *vars = weapon->unk_68;
+    Vars_0037F948 *vars = weapon->pvar;
     struct DamageRecord *record;
     f32 reach;
     f32 size;
@@ -1383,8 +1383,8 @@ void ryno_update(u8 *weapon) {
     } else {
         hero_00381720.wait = 0x21;
     }
-    if (hero_00381720.unk_1430 != 0) {
-        hero_00381720.unk_BD8 = hero_00381720.unk_1430;
+    if (hero_00381720.lockon_target != 0) {
+        hero_00381720.aimed_target = hero_00381720.lockon_target;
     }
     level = row_00381720()->level;
     if (level == 3) {
@@ -1399,7 +1399,7 @@ void ryno_update(u8 *weapon) {
         moby_anim_blend_flags(weapon, 1, 0, 2, 0);
     }
     vars->unk_20 = 0;
-    if (hero_00381720.unk_2874 != 0) {
+    if (hero_00381720.gun_points_up != 0) {
         vec_scale(&aim, weapon + 0xD0, -1.0f);
     } else if (hero_00381720.mode == 1) {
         *(vu0_q *)&aim = *(vu0_q *)&camera_forward;
@@ -1442,7 +1442,7 @@ void ryno_update(u8 *weapon) {
                update_equiv_regs doubles i's live length (docs/contributing/LESSONS.md, "Doubled live
                lengths"); global then allocates the list pointer giv before i: $s1 and $s3 as retail. */
             do {
-                if (hero_00381720.unk_1430 == 0) {
+                if (hero_00381720.lockon_target == 0) {
                     distance = vec_distance(&camera_position_00381720, targets[i] + 0x10) / 150.0f;
                     target_mark_draw(&marker_pos, targets[i], 0);
                     if (i == 0) {
@@ -1459,7 +1459,7 @@ void ryno_update(u8 *weapon) {
         if (vars->rate != 0.0f && ammo_get(-1) != 0) {
             goto tail;
         }
-        if (hero_00381720.unk_25ED != 0) {
+        if (hero_00381720.no_firing != 0) {
             goto tail;
         }
         if (weapon[0x42] >= 2) {
@@ -1474,8 +1474,8 @@ void ryno_update(u8 *weapon) {
         if (can_fire == 0) {
             goto tail;
         }
-        if (hero_00381720.unk_1430 != 0) {
-            hero_00381720.unk_BD8 = hero_00381720.unk_1430;
+        if (hero_00381720.lockon_target != 0) {
+            hero_00381720.aimed_target = hero_00381720.lockon_target;
         }
         if (ammo_get(-1) != 0) {
             vu0_v4 pos, dir, muzzle, off, side;
@@ -1490,7 +1490,7 @@ void ryno_update(u8 *weapon) {
                 for (j = 0; j < near_count; j++) {
                     other = ball_touched_mobys_00381720[j];
                     rec = moby_damage_record(other);
-                    if (other->unk_31 == 0 || other->unk_32 <= 0 || other == 0 || other->unk_20 == 0xFE || other->unk_20 == 0xFD || rec == 0) {
+                    if (other->in_view == 0 || other->draw_dist <= 0 || other == 0 || other->state == 0xFE || other->state == 0xFD || rec == 0) {
                         continue;
                     }
                     if (!(0.0f < rec->health) && moby_is_class_500_to_540(other) == 0) {
@@ -1519,7 +1519,7 @@ void ryno_update(u8 *weapon) {
                 vec_scale(&off, hero_00381720.moby + 0xC0, 10.0f);
                 gravity_up(&hero_00381720.position, &side);
                 vec_scale(&side, &side, 3.0f);
-                vec_add_ba(&off, &hero_00381720.unk_E0, &off);
+                vec_add_ba(&off, &hero_00381720.pickup_point, &off);
                 vec_add_ab(&off, &off, &side);
             }
             if (row_00381720()->level != 0) {
@@ -1550,14 +1550,14 @@ void ryno_update(u8 *weapon) {
                     }
                 }
                 if (row_00381720()->level >= 4) {
-                    hero_00381720.unk_BD8 = 0;
+                    hero_00381720.aimed_target = 0;
                     target = 0;
                 }
-                if (hero_00381720.unk_BD8 != 0) {
+                if (hero_00381720.aimed_target != 0) {
                     if (row_00381720()->level != 0) {
-                        missile = ryno_missile_v2_spawn(weapon, &muzzle, aim_height, 2.0f, 5.0f, 0.6f, hero_00381720.unk_BD8, &zero_vector_00381720, &off, first);
+                        missile = ryno_missile_v2_spawn(weapon, &muzzle, aim_height, 2.0f, 5.0f, 0.6f, hero_00381720.aimed_target, &zero_vector_00381720, &off, first);
                     } else {
-                        missile = ryno_missile_spawn_00381720(weapon, &muzzle, hero_00381720.unk_BD8, &zero_vector_00381720, aim_height, 2.0f, 5.0f, 0.6f);
+                        missile = ryno_missile_spawn_00381720(weapon, &muzzle, hero_00381720.aimed_target, &zero_vector_00381720, aim_height, 2.0f, 5.0f, 0.6f);
                     }
                 } else if (row_00381720()->level != 0) {
                     missile = ryno_missile_v2_spawn(weapon, &muzzle, aim_height, 2.0f, 5.0f, 0.6f, target, &zero_vector_00381720, &off, first);
@@ -1587,7 +1587,7 @@ void ryno_update(u8 *weapon) {
             moby_play_sound(2, 0, weapon);
             ryno_volley_fired = 0;
         }
-        if (((D_001D52FC_sda_00381720->mask & hero_00381720.buttons) == 0 || hero_00381720.unk_25E9 == 0) && vars->sound >= 0) {
+        if (((D_001D52FC_sda_00381720->mask & hero_00381720.buttons) == 0 || hero_00381720.firing == 0) && vars->sound >= 0) {
             rumble_stop(vars->sound, 0);
             vars->sound = -1;
             hero_fire_stop();
@@ -1619,7 +1619,7 @@ tail:
         /* The muzzle point in each arm, as the rac2 twin writes it (UpdateLockOnWeapon, rac2's
            src/levels/shared/L00_003C6298-charge-g8.c): jump2 cross-jumps the three tails after sched2,
            so retail calls `vec_rotate_by_matrix` once here; written once after the if/else it gives 111 diff. */
-        if (hero_00381720.unk_2874 != 0) {
+        if (hero_00381720.gun_points_up != 0) {
             vec_scale(&flash, weapon + 0xD0, -1.0f);
             vec_rotate_by_matrix(&spot, ryno_muzzle_offset_00381720, weapon + 0xC0);
             vec_add_ba(&spot, weapon + 0x10, &spot);
@@ -2630,7 +2630,7 @@ void ryno_missile_update(struct Moby *missile) {
                 missile->class_byte = 2;
                 *(vu0_q *)&missile->position = *(vu0_q *)&coll_result_00384518.pos;
             }
-        } else if (coll_result_00384518.count > 0) {
+        } else if (coll_result_00384518.surface > 0) {
             missile->class_byte = 1;
             *(vu0_q *)&missile->position = *(vu0_q *)&coll_result_00384518.pos;
         }
@@ -2639,7 +2639,7 @@ void ryno_missile_update(struct Moby *missile) {
         scorch = 1;
         qcopy_00384518(&*(vu0_q *)&missile->position, &*(vu0_q *)&coll_result_00384518.pos);
         gravity_direction(&*(vu0_q *)&missile->position, &level_up, 1);
-        if ((void *)coll_result_00384518.moby != 0 && coll_result_00384518.count <= 0) {
+        if ((void *)coll_result_00384518.moby != 0 && coll_result_00384518.surface <= 0) {
             vec_sub_ab(&impact_dir, &camera_position_00384518, &*(vu0_q *)&missile->position);
             vec_set_length(&impact_dir, &impact_dir, 1.0f);
         } else {

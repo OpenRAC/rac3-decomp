@@ -26,11 +26,11 @@ typedef struct FinalBossVars {
     u8 unk_39; /* 0x39 */
     u8 pad_3A[0x4];
     u8 unk_3E; /* 0x3E */
-    u8 unk_3F; /* 0x3F */
+    u8 life_state; /* 0x3F */
     f32 unk_40; /* 0x40 */
     u8 unk_44; /* 0x44 */
-    u8 unk_45; /* 0x45 */
-    u8 unk_46; /* 0x46 */
+    u8 damage; /* 0x45 */
+    u8 damage2; /* 0x46 */
     u8 pad_47[0x11];
     u8 unk_58; /* 0x58 */
     u8 pad_59[0x1];
@@ -39,28 +39,28 @@ typedef struct FinalBossVars {
     u8 unk_64; /* 0x64 */
     u8 pad_65[0xB];
     f32 unk_70; /* 0x70 */
-    f32 unk_74; /* 0x74 */
-    f32 unk_78; /* 0x78 */
-    f32 unk_7C; /* 0x7C */
-    f32 unk_80; /* 0x80 */
+    f32 walker_radius; /* 0x74 */
+    f32 clearance; /* 0x78 */
+    f32 step_up; /* 0x7C */
+    f32 step_down; /* 0x80 */
     u8 pad_84[0x18];
     f32 unk_9C; /* 0x9C */
-    f32 unk_A0; /* 0xA0 */
+    f32 gravity; /* 0xA0 */
     u8 pad_A4[0xCC];
     u8 unk_170; /* 0x170 */
     u8 pad_171[0x1F];
     f32 unk_190; /* 0x190 */
-    f32 unk_194; /* 0x194 */
+    f32 probe_range; /* 0x194 */
     u8 pad_198[0x4];
     f32 unk_19C; /* 0x19C */
     u8 pad_1A0[0x8];
     u8 unk_1A8; /* 0x1A8 */
     u8 pad_1A9[0x2E];
     u8 unk_1D7; /* 0x1D7 */
-    u8 unk_1D8; /* 0x1D8 */
-    u8 unk_1D9; /* 0x1D9 */
-    u8 unk_1DA; /* 0x1DA */
-    u8 unk_1DB; /* 0x1DB */
+    u8 no_flinch; /* 0x1D8 */
+    u8 light_hit_key; /* 0x1D9 */
+    u8 heavy_hit_key; /* 0x1DA */
+    u8 death_key; /* 0x1DB */
     u8 pad_1DC[0x3C];
     s32 unk_218; /* 0x218 */
     u8 pad_21C[0xDC];
@@ -71,7 +71,7 @@ typedef struct FinalBossVars {
     u8 pad_5C0[0xC];
     s32 phase; /* 0x5CC */
     u8 pad_5D0[0x44];
-    s32 unk_614; /* 0x614 */
+    s32 moby_index; /* 0x614 */
     struct Moby * unk_618; /* 0x618 */
     u8 pad_61C[0x4];
     s32 unk_620; /* 0x620 */
@@ -80,7 +80,7 @@ typedef struct FinalBossVars {
     u8 pad_62C[0x24];
     s32 unk_650; /* 0x650 */
     u8 pad_654[0x24];
-    s32 unk_678; /* 0x678 */
+    s32 moby_index2; /* 0x678 */
     struct Moby * unk_67C; /* 0x67C */
 } FinalBossVars;
 extern struct Moby *moby_spawn(s32, s32);
@@ -157,31 +157,31 @@ s32 final_boss_init(void *arg) {
     vec_add_ab(final_boss_trail_points + 0x3C0, &*(vu0_q *)&moby->matrix[0], &*(vu0_q *)&moby->matrix[2]);
     vec_set_length(final_boss_trail_points + 0x3C0, final_boss_trail_points + 0x3C0, final_boss_trail_axis_length);
     vec3_cross(&final_boss_trail_axis_diagonal, final_boss_trail_points + 0x3C0, axis_y);
-    if (pvars->unk_614 != -1) {
-        pvars->unk_618 = &moby_array[pvars->unk_614];
+    if (pvars->moby_index != -1) {
+        pvars->unk_618 = &moby_array[pvars->moby_index];
         pvars->unk_618->mode_flags |= 0x41;
     }
-    if (pvars->unk_678 != -1) {
-        pvars->unk_67C = &moby_array[pvars->unk_678];
+    if (pvars->moby_index2 != -1) {
+        pvars->unk_67C = &moby_array[pvars->moby_index2];
         pvars->unk_67C->mode_flags |= 0x41;
     }
     pvars->unk_170 = 0x23;
     pvars->unk_1A8 = 3;
     pvars->unk_1D7 = 1;
-    pvars->unk_1DB = 0xFF;
-    pvars->unk_1D8 = 0;
-    pvars->unk_1D9 = 0;
-    pvars->unk_1DA = 0;
+    pvars->death_key = 0xFF;
+    pvars->no_flinch = 0;
+    pvars->light_hit_key = 0;
+    pvars->heavy_hit_key = 0;
     pvars->unk_190 = 0.5f;
-    pvars->unk_194 = 0.5f;
-    pvars->unk_74 = 0.5f;
+    pvars->probe_range = 0.5f;
+    pvars->walker_radius = 0.5f;
     pvars->unk_19C = 0.15f;
     pvars->unk_218 = 1;
     pvars->unk_70 = 0.7f;
-    pvars->unk_78 = 1.0f;
-    pvars->unk_7C = 2.0f;
-    pvars->unk_80 = 1.553343f;
-    pvars->unk_A0 = 0.34906584f;
+    pvars->clearance = 1.0f;
+    pvars->step_up = 2.0f;
+    pvars->step_down = 1.553343f;
+    pvars->gravity = 0.34906584f;
     pvars->unk_9C = 0.00392f;
     walker_set_params(moby, final_boss_walk_accel_state7 * 0.00040000002f, final_boss_walk_speed_state7 * 0.020000001f, 0.010053097f, 0.25132743f);
     pvars->unk_58 = 0x14;
@@ -192,8 +192,8 @@ s32 final_boss_init(void *arg) {
     }
     if (pvars->unk_44 == 0) {
         pvars->unk_44 = 60;
-        pvars->unk_45 = 60;
-        pvars->unk_46 = 60;
+        pvars->damage = 60;
+        pvars->damage2 = 60;
     }
     if (challenge_mode_active() != 0) {
         pvars->max_health = 32000;
@@ -215,7 +215,7 @@ s32 final_boss_init(void *arg) {
     pvars->unk_620 = pvars->max_health * 0.75f;
     pvars->unk_40 = 2.0f;
     pvars->unk_624 = pvars->max_health * 0.5f;
-    pvars->unk_3F = 0;
+    pvars->life_state = 0;
     pvars->unk_628 = pvars->max_health * 0.25f;
     pvars->unk_39 = pvars->phase = 1;
     pvars->unk_3E = 3;

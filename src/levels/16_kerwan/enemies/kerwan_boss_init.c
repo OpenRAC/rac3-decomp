@@ -22,25 +22,25 @@ typedef struct {
     f32 health;
     s16 max_health;
     u8 pad46[2];
-    u8 unk_48;
-    u8 unk_49;
+    u8 team;
+    u8 hit_sound;
     u8 pad4A[4];
-    u8 unk_4E;
-    u8 unk_4F;
-    f32 unk_50;
+    u8 life_state;
+    u8 suckable;
+    f32 aim_height;
     u8 pad54[0x14];
-    u8 unk_68;
+    u8 look_distance;
     u8 pad69;
-    u8 unk_6A;
+    u8 look_height;
     u8 pad6B[3];
-    u8 unk_6E;
-    u8 unk_6F;
+    u8 swallowed;
+    u8 infected;
     u8 pad70[3];
     u8 unk_73;
-    u8 unk_74;
+    u8 riftable;
     u8 pad75[0xB];
-    f32 unk_80;
-    f32 unk_84;
+    f32 walker_radius;
+    f32 clearance;
     u8 pad88[0x108];
     s32 unk_190;
     u8 pad194[0x14];
@@ -81,8 +81,8 @@ void kerwan_boss_init(struct Moby *moby)
     struct KerwanBossVars *pvars = moby->pvar;
     s32 attempts;
 
-    pvars->unk_68 = 0x14;
-    pvars->unk_6A = 0x28;
+    pvars->look_distance = 0x14;
+    pvars->look_height = 0x28;
     if (pvars->max_health == 0) {
         pvars->max_health = 1000;
     }
@@ -98,15 +98,15 @@ void kerwan_boss_init(struct Moby *moby)
         pvars->max_health = pvars->max_health * 90 / 100;
     }
     pvars->health = pvars->max_health;
-    pvars->unk_4E = pvars->unk_48 = 3;
-    pvars->unk_49 = 0;
-    pvars->unk_6E = 0;
-    pvars->unk_6F = 0;
-    pvars->unk_4F = 0;
+    pvars->life_state = pvars->team = 3;
+    pvars->hit_sound = 0;
+    pvars->swallowed = 0;
+    pvars->infected = 0;
+    pvars->suckable = 0;
     pvars->unk_73 = 0;
-    pvars->unk_74 = 0;
-    pvars->unk_50 = 3.0f;
-    pvars->unk_84 = pvars->unk_80 = D_001DE918;
+    pvars->riftable = 0;
+    pvars->aim_height = 3.0f;
+    pvars->walker.clearance = pvars->walker.radius = D_001DE918;
     pvars->unk_1B4 = -1;
     pvars->best_group = -1;
     pvars->best_index = -1;

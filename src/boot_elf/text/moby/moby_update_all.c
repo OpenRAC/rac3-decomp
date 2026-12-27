@@ -15,11 +15,11 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_003CD400);
 /* localdecomp:start func_003CD410 */
 typedef struct UpdateListMoby {
     /* 0x00 */ u8 unk_00[0x20];
-    /* 0x20 */ s8 unk_20;
+    /* 0x20 */ s8 state;
     /* 0x21 */ u8 unk_21[0x7];
     /* 0x28 */ struct UpdateListMoby *moby;
     /* 0x2C */ u8 unk_2C[0x8];
-    /* 0x34 */ u16 unk_34;
+    /* 0x34 */ u16 mode_bits;
     /* 0x36 */ u8 unk_36[0x2E];
     /* 0x64 */ void (*unk_64)(struct UpdateListMoby *);
 } UpdateListMoby;
@@ -34,14 +34,14 @@ void moby_update_all(void) {
     UpdateListMoby *moby;
     moby = moby_update_list_head = moby_update_list_build(D_001DA4AC);
     while (moby != 0) {
-        if (moby->unk_20 >= 0) {
-            if ((moby->unk_34 & 0x40) == 0) {
+        if (moby->state >= 0) {
+            if ((moby->mode_bits & 0x40) == 0) {
                 moby_anim_advance(moby);
             }
-            if (moby->unk_64 != 0 && (moby->unk_34 & 2) == 0) {
+            if (moby->unk_64 != 0 && (moby->mode_bits & 2) == 0) {
                 moby->unk_64(moby);
             }
-            if ((moby->unk_34 & 4) == 0) {
+            if ((moby->mode_bits & 4) == 0) {
                 moby_update_bounds(moby);
             }
         }

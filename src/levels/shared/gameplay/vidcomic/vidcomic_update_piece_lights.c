@@ -138,15 +138,15 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x30];
-    f32 unk_30;
-    s16 unk_34;
+    f32 health;
+    s16 max_health;
     u8 pad36[0x70 - 0x36];
     VidcomicBossColor colour;
     u8 pad80[0xD4 - 0x80];
     s32 timer;
     u8 padD8[0xE8 - 0xD8];
-    s32 unk_E8;
-    s32 unk_EC;
+    s32 moby_index;
+    s32 moby_index2;
     s32 cuboid_index;
     u8 padF4[0xFC - 0xF4];
     s32 sound;
@@ -240,7 +240,7 @@ void vidcomic_boss_update(struct Moby *moby) {
         break;
     case 2:
         if (moby_state_entered((u8 *)moby)) {
-            vars->timer = vars->timer2 = vidcomic_boss_path_length / lerp(vidcomic_boss_speed_full_health, vidcomic_boss_speed_no_health, 1.0f - vars->unk_30 / vars->unk_34);
+            vars->timer = vars->timer2 = vidcomic_boss_path_length / lerp(vidcomic_boss_speed_full_health, vidcomic_boss_speed_no_health, 1.0f - vars->health / vars->max_health);
         }
         if (vars->timer > vars->timer2) {
             vars->timer = vars->timer2;
@@ -256,7 +256,7 @@ void vidcomic_boss_update(struct Moby *moby) {
         break;
     case 3:
         if (moby_state_entered((u8 *)moby)) {
-            vars->timer = vars->timer2 = vidcomic_boss_path_length / lerp(vidcomic_boss_speed_full_health, vidcomic_boss_speed_no_health, 1.0f - vars->unk_30 / vars->unk_34);
+            vars->timer = vars->timer2 = vidcomic_boss_path_length / lerp(vidcomic_boss_speed_full_health, vidcomic_boss_speed_no_health, 1.0f - vars->health / vars->max_health);
         }
         if (vars->timer > vars->timer2) {
             vars->timer = vars->timer2;
@@ -345,8 +345,8 @@ void vidcomic_boss_update(struct Moby *moby) {
             qzero(&hero_intended_velocity.unk_70);
             hero_intended_velocity.unk_90 = 0;
             vidcomic_boss_select_arena_parts(moby, 1);
-            moby_set_triggered(vidcomic_moby_array + (vars->unk_E8 << 8), 1);
-            moby_set_triggered(vidcomic_moby_array + (vars->unk_EC << 8), 1);
+            moby_set_triggered(vidcomic_moby_array + (vars->moby_index << 8), 1);
+            moby_set_triggered(vidcomic_moby_array + (vars->moby_index2 << 8), 1);
             vars->timer = vidcomic_boss_victory_delay_frames;
             music_request_track(vars->track, -1);
         }

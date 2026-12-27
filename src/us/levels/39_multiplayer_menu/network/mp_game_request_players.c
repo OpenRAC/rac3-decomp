@@ -22,16 +22,16 @@ s32 net_get_world_id_us(void);
 /* localdecomp:start func_L39_006D1E30 */
 typedef struct RequestPlayersState {
     u8 pad0[0x12];
-    u8 unk_12;
+    u8 players_pending;
     u8 pad13[5];
-    s32 unk_18;
+    s32 player_time;
 } RequestPlayersState;
 typedef struct S_6D45B8_G {
     u8 pad0[0x10];
-    s32 unk_10;
-    s32 unk_14;
+    s32 error;
+    s32 first_error;
     u8 pad18[0x38];
-    s32 unk_50;
+    s32 connection;
 } S_6D45B8_G;
 extern u8 mp_game_request_players_callback_us[];
 __asm__(".extern D_L39_0024D860, 16");
@@ -48,15 +48,15 @@ s32 mp_game_request_players_us(struct MpGameRecord *game) {
 
     game->unk_D20 = 0;
     l.x[0] = mp_game_message_id_us[0];
-    mp_strcpy_us(l.buf, (void *)g->unk_50);
+    mp_strcpy_us(l.buf, (void *)g->connection);
     l.v = net_get_world_id_us();
-    p->unk_12 = 1;
-    p->unk_18 = divide_u64_us(timer_ticks_us(), 0x24000);
+    p->players_pending = 1;
+    p->player_time = divide_u64_us(timer_ticks_us(), 0x24000);
     net_set_request_status_us(medius_send_game_player_list_us(l.x, mp_game_request_players_callback_us, 0));
     if (net_get_request_status_us() != 0) {
-        g->unk_10 = 0x2F;
-        if (g->unk_14 == 0) {
-            g->unk_14 = 0x2F;
+        g->error = 0x2F;
+        if (g->first_error == 0) {
+            g->first_error = 0x2F;
         }
         r = 0;
     }

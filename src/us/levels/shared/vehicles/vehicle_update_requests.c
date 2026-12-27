@@ -11,9 +11,9 @@ extern struct MpLocalPlayerCount *mp_local_player_count_us;
 /* localdecomp:start func_L39_006650C8 */
 typedef struct {
     /* 0x000 */ u8 pad[0x2D0];
-    /* 0x2D0 */ VehicleUpdateRequestsView *unk_2D0;
+    /* 0x2D0 */ VehicleUpdateRequestsView *moby;
     /* 0x2D4 */ u8 pad2D4[0x308 - 0x2D4];
-    /* 0x308 */ f32 unk_308;
+    /* 0x308 */ f32 health;
     /* 0x30C */ u8 pad30C[0x324 - 0x30C];
     /* 0x324 */ s32 unk_324;
     /* 0x328 */ u8 pad328[0x340 - 0x328];
@@ -57,8 +57,8 @@ void vehicle_update_requests_us(void) {
     }
     for (i = 0; i < mp_vehicle_count_us; i++) {
         o = &((SeatRequestVehicle *)mp_vehicles_us)[i];
-        if (o != 0 && o->unk_2D0 != 0 && o->unk_308 <= 0.0f) {
-            s = o->unk_2D0->moby_state;
+        if (o != 0 && o->moby != 0 && o->health <= 0.0f) {
+            s = o->moby->moby_state;
             if (s != 7 && s != 9 && s != 11 && s != 10) {
                 o->unk_324 = 0;
                 vehicle_guber_event_new(o, 0xFFFFFFFF, 6, mp_network_state_us.host_client);

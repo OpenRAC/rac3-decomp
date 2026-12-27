@@ -40,7 +40,7 @@ typedef struct {
     /* 0x00 */ u8 unk_00[0x20];
     /* 0x20 */ s32 unk_20;
     /* 0x24 */ u8 unk_24[0x10];
-    /* 0x34 */ s32 unk_34;
+    /* 0x34 */ s32 high_vram;
 } TextureVramLayout;
 extern TextureVramLayout gs_buffer_addresses;
 extern unsigned long special_texture_registers[];
@@ -73,7 +73,7 @@ void texture_write_gs_regs(unsigned long *packet, GsTextureEntry *tex, s32 lod_k
         if (mip_count == 0) {
             unsigned long w0, w1;
             s32 tbp = tex->tbp;
-            tbp = (r->unk_34 + tbp * 4) >> 8;
+            tbp = (r->high_vram + tbp * 4) >> 8;
             {
                 unsigned long v = (unsigned long)min_filter << 6;
                 unsigned long u = ((unsigned long)lod_k << 32) | 0x20;

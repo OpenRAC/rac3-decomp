@@ -97,17 +97,17 @@ struct MessageBoxRecord {
     /* 0x010 */ u8 bracket[0x78];
     /* 0x088 */ s8 unk_88;
     /* 0x089 */ u8 unk_89[0xff];
-    /* 0x188 */ s32 unk_188;
-    /* 0x18C */ s32 unk_18C;
+    /* 0x188 */ s32 half_width;
+    /* 0x18C */ s32 half_height;
     /* 0x190 */ s32 unk_190;
     /* 0x194 */ u8 unk_194[4];
-    /* 0x198 */ s32 unk_198;
+    /* 0x198 */ s32 show_frames;
     /* 0x19C */ u8 unk_19C[8];
-    /* 0x1A4 */ s32 unk_1A4;
+    /* 0x1A4 */ s32 line_count;
     /* 0x1A8 */ s32 unk_1A8;
     /* 0x1AC */ s32 unk_1AC;
     /* 0x1B0 */ u8 unk_1B0[4];
-    /* 0x1B4 */ s32 unk_1B4;
+    /* 0x1B4 */ s32 text_width;
     /* 0x1B8 */ u8 unk_1B8[0x10];
 };
 
@@ -132,7 +132,7 @@ struct MpMorphCreatureRecord {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ vu0_v4 position;
     /* 0x20 */ u8 unk_20[0x48];
-    /* 0x68 */ void *unk_68;
+    /* 0x68 */ void *pvar;
     /* 0x6C */ u8 unk_6C[0x84];
     /* 0xF0 */ vu0_v4 rotation;
 };
@@ -198,9 +198,9 @@ struct GuberEventDeliverEvent {
 /* Used by guber_event_receive. */
 struct GuberEventReceiveNetState {
     /* 0x000 */ u8 unk_00[0x8];
-    /* 0x008 */ s32 unk_08;
+    /* 0x008 */ s32 client;
     /* 0x00C */ u8 unk_0C[0x11c];
-    /* 0x128 */ s32 unk_128;
+    /* 0x128 */ s32 time;
 };
 
 /* Used by mp_heroes_visibility_update. */

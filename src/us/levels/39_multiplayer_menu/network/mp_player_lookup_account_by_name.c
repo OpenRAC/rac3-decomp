@@ -57,10 +57,10 @@ extern struct MpLobbyContext *mp_lobby_context_us __attribute__((section(".data"
 /* localdecomp:start func_U_L39_006D7138 */
 typedef struct {
     u8 pad00[0x1C0];
-    u8 unk_1C0;
+    u8 name_pending;
     u8 pad1C1[3];
-    u8 unk_1C4[0x1C];
-    s32 unk_1E0;
+    u8 name_reply[0x1C];
+    s32 name_status;
 } S_006D9C90;
 
 s32 mp_strcpy_us(void *, s32);
@@ -88,13 +88,13 @@ void *mp_player_lookup_account_by_name_us(S_006D9C90 *lookup_service, void *name
     loc.unk_00 = mp_lookup_message_id_us[0];
     mp_strcpy_us(loc.unk_15, x);
     text_to_utf8_n(loc.unk_26, name, 0x20);
-    lookup_service->unk_1C0 = 1;
+    lookup_service->name_pending = 1;
     g->pending = 1;
     r = 1;
     g->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
     net_set_request_status_us(medius_send_account_id_us(&loc, D_00197790, 0));
     p = (struct MpNetworkState *)mp_network_state_us;
-    while (lookup_service->unk_1C0 != 0) {
+    while (lookup_service->name_pending != 0) {
         if (net_get_request_status_us() != 0 || p->error != 0) {
             g->error = 0x3E;
             if (g->first_error == 0) {
@@ -112,23 +112,23 @@ void *mp_player_lookup_account_by_name_us(S_006D9C90 *lookup_service, void *name
         }
     }
     g->pending = 0;
-    lookup_service->unk_1C0 = 0;
+    lookup_service->name_pending = 0;
     ret = 0;
     if (r != 0) {
-        if (lookup_service->unk_1E0 == -0x3DD) {
+        if (lookup_service->name_status == -0x3DD) {
             g->error = 0x3D;
             if (g->first_error == 0) {
                 g->first_error = 0x3D;
             }
             r = 0;
-        } else if (lookup_service->unk_1E0 != 0) {
+        } else if (lookup_service->name_status != 0) {
             g->error = 0x3E;
             if (g->first_error == 0) {
                 g->first_error = 0x3E;
             }
             r = 0;
         }
-        ret = r ? lookup_service->unk_1C4 : 0;
+        ret = r ? lookup_service->name_reply : 0;
     }
     return ret;
 }

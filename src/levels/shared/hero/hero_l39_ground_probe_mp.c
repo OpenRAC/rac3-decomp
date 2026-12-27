@@ -227,7 +227,7 @@ void hero_l39_ground_probe_mp(u8 *hero_bytes) {
                 ratchet->unk_2DA = 1;
             }
             t1 = moby_damage_record(coll_result.moby);
-            if (t1 != 0 && (t1->unk_1E & 8)) {
+            if (t1 != 0 && (t1->target_flags & 8)) {
                 ratchet->unk_2DA = 1;
             }
             t2 = moby_moving_collision(coll_result.moby);

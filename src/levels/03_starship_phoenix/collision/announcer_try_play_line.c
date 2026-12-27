@@ -260,10 +260,10 @@ void phoenix_alarm_fog_apply(void *a0, f32 t) {
     view_fog_settings_phoenix_003CBC28.unk_250 = lerp(phoenix_saved_fog_red, 240.0f, t);
     view_fog_settings_phoenix_003CBC28.unk_254 = lerp(phoenix_saved_fog_green, 30.0f, t);
     view_fog_settings_phoenix_003CBC28.unk_258 = lerp(phoenix_saved_fog_blue, 20.0f, t);
-    view_fog_settings_phoenix_003CBC28.unk_228 = lerp(phoenix_saved_fog_near_distance, 0.0f, t);
-    view_fog_settings_phoenix_003CBC28.unk_22C = lerp(phoenix_saved_fog_far_distance, 20480.0f, t);
-    view_fog_settings_phoenix_003CBC28.unk_238 = lerp(phoenix_saved_fog_near_intensity, 172.0f, t);
-    view_fog_settings_phoenix_003CBC28.unk_23C = lerp(phoenix_saved_fog_far_intensity, 171.0f, t);
+    view_fog_settings_phoenix_003CBC28.fog_near_dist = lerp(phoenix_saved_fog_near_distance, 0.0f, t);
+    view_fog_settings_phoenix_003CBC28.fog_far_dist = lerp(phoenix_saved_fog_far_distance, 20480.0f, t);
+    view_fog_settings_phoenix_003CBC28.fog_near_int = lerp(phoenix_saved_fog_near_intensity, 172.0f, t);
+    view_fog_settings_phoenix_003CBC28.fog_far_int = lerp(phoenix_saved_fog_far_intensity, 171.0f, t);
     view_projection_setup();
 }
 /* localdecomp:end func_L03_003CBC28 */
@@ -286,10 +286,10 @@ void phoenix_alarm_fog_restore(void *a0) {
     view_fog_settings_phoenix.unk_250 = phoenix_saved_fog_red;
     view_fog_settings_phoenix.unk_254 = phoenix_saved_fog_green;
     view_fog_settings_phoenix.unk_258 = phoenix_saved_fog_blue;
-    view_fog_settings_phoenix.unk_22C = phoenix_saved_fog_far_distance;
-    view_fog_settings_phoenix.unk_228 = phoenix_saved_fog_near_distance;
-    view_fog_settings_phoenix.unk_23C = phoenix_saved_fog_far_intensity;
-    view_fog_settings_phoenix.unk_238 = phoenix_saved_fog_near_intensity;
+    view_fog_settings_phoenix.fog_far_dist = phoenix_saved_fog_far_distance;
+    view_fog_settings_phoenix.fog_near_dist = phoenix_saved_fog_near_distance;
+    view_fog_settings_phoenix.fog_far_int = phoenix_saved_fog_far_intensity;
+    view_fog_settings_phoenix.fog_near_int = phoenix_saved_fog_near_intensity;
     view_projection_setup();
 }
 /* localdecomp:end func_L03_003CBD50 */

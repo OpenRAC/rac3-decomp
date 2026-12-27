@@ -20,33 +20,33 @@ s32 obani_path_enemy_init_us(struct Moby *a0)
     struct ObaniPathEnemyRecord *v = a0->pvar;
 
     a0->bangles = 0xFF;
-    v->unk_190 = 0.5f;
-    v->unk_194 = 0.5f;
-    v->unk_1D7 = 1;
-    v->unk_1D8 = 0;
-    v->unk_1D9 = 0;
-    v->unk_1DA = 0;
-    v->unk_170 = 6;
-    v->unk_1A8 = 3;
-    v->unk_19C = 0.150000006f;
-    v->unk_1DB = 0xFF;
-    v->unk_70 = 0.699999988f;
-    v->unk_74 = 0.5f;
-    v->unk_78 = 0.5f;
-    v->unk_7C = 1.0f;
-    v->unk_80 = 0.785398185f;
-    v->unk_A0 = 0.34906584f;
-    v->unk_9C = 0.0027222223579883575f;
+    v->reaction.probe_range = 0.5f;
+    v->reaction.probe_offset = 0.5f;
+    v->reaction.no_flinch = 1;
+    v->reaction.light_hit_key = 0;
+    v->reaction.heavy_hit_key = 0;
+    v->reaction.death_key = 0;
+    v->reaction.state = 6;
+    v->reaction.behavior = 3;
+    v->reaction.repel = 0.150000006f;
+    v->reaction.finish_frame = 0xFF;
+    v->walker.radius = 0.699999988f;
+    v->walker.clearance = 0.5f;
+    v->walker.step_up = 0.5f;
+    v->walker.step_down = 1.0f;
+    v->walker.max_slope = 0.785398185f;
+    v->walker.turn_limit = 0.34906584f;
+    v->walker.gravity = 0.0027222223579883575f;
     walker_set_params(a0, 0.013888888992369175f, 0.3333333432674408f, 0.0069813174195587635f, 0.20943953096866608f);
-    v->unk_58 = 0x14;
-    v->unk_5A = 0xE;
-    if (v->unk_34 == 0) {
-        v->unk_34 = 100;
-        v->unk_30 = 100.0f;
+    v->damage.look_distance = 0x14;
+    v->damage.look_height = 0xE;
+    if (v->damage.max_health == 0) {
+        v->damage.max_health = 100;
+        v->damage.health = 100.0f;
     }
-    v->unk_39 = 1;
-    v->unk_3E = 1;
-    v->unk_40 = 2.0f;
+    v->damage.hit_sound = 1;
+    v->damage.life_state = 1;
+    v->damage.aim_height = 2.0f;
     moby_set_state(a0, 1, 0);
     if (a0->cur_seq != 2) {
         moby_anim_blend_us(a0, 2, 0, 0);

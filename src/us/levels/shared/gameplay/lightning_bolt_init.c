@@ -24,7 +24,7 @@ typedef struct {
  * counters and sets a field to 6.
  */
 void lightning_bolt_init_us(struct LightningBoltObject *object) {
-    struct LightningBoltRecord *state = object->unk_68;
+    struct LightningBoltRecord *state = object->pvar;
     s32 index;
     for (index = 0; index < 10; index++) {
         ((LightningBoltInitUnk00Entry *)state->unk_00)[index].unk_00 = 0;

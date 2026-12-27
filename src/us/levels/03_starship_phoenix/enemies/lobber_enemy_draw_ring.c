@@ -18,7 +18,7 @@ typedef struct {
 /* Draw callback: draws a ring on the ground under the lobber, scrolling its texture; opacity
    follows the counter at pvars+0x312. */
 void lobber_enemy_draw_ring_us(struct LobberEnemyDrawRingArg0 *arg0) {
-    LobberRingVars *s = arg0->unk_68;
+    LobberRingVars *s = arg0->pvar;
     LobberEnemyApproachView l;
     float t;
     func_U_L03_003F9820(&l, 0.75f);

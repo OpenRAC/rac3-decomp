@@ -42,14 +42,14 @@ void beam_emitter_update_us(void *arg) {
     f32 x;
     beam_emitter_init(a);
     if (a->state != 1) return;
-    if (s->unk_20 != -1) {
+    if (s->moby_index != -1) {
         struct Moby *t;
         int idx = s->sound;
         struct SoundSlot *e;
         if (idx == -1 || (e = (struct SoundSlot *)(sound_slots_base_us + (idx << 7)), e->owner != a) || e->state == 0) {
             s->sound = moby_play_sound_us(0, 4, a);
         }
-        t = moby_array_us + (s->unk_20 << 8);
+        t = moby_array_us + (s->moby_index << 8);
         if (t != 0) {
             vec_sub_ba(&d, &t->position, &a->position);
             a->rotation.z = fast_atan2_us(t->position.x - a->position.x, t->position.y - a->position.y);
@@ -72,8 +72,8 @@ void beam_emitter_update_us(void *arg) {
         }
     }
     flag = 0;
-    if (s->unk_24 != -1) {
-        struct Moby *m = (struct Moby *)(moby_array_us + (s->unk_24 << 8));
+    if (s->moby_index2 != -1) {
+        struct Moby *m = (struct Moby *)(moby_array_us + (s->moby_index2 << 8));
         if (m != 0 && m->oclass == 0x18C0) {
             flag = 1;
             s->unk_48 = (*(BeamEmitterLinkVars **)&m->pvar)->unk_48 + s->unk_28;

@@ -45,7 +45,7 @@ typedef struct {
 } S_2548_F;
 typedef struct {
     /* 0x000 */ u8 unk_00[4];
-    /* 0x004 */ s32 unk_04;
+    /* 0x004 */ s32 moby_index;
     /* 0x008 */ u8 unk_08[0x28];
     /* 0x030 */ s32 flag;
     /* 0x034 */ u8 unk_34[4];
@@ -54,19 +54,19 @@ typedef struct {
     /* 0x051 */ u8 unk_51;
     /* 0x052 */ u8 unk_52;
     /* 0x053 */ u8 unk_53;
-    /* 0x054 */ s32 unk_54;
+    /* 0x054 */ s32 cuboid_index;
     /* 0x058 */ s32 unk_58;
     /* 0x05C */ u8 unk_5C[4];
     /* 0x060 */ s32 unk_60;
-    /* 0x064 */ s32 unk_64;
+    /* 0x064 */ s32 cuboid_index2;
     /* 0x068 */ u8 unk_68[0xC];
     /* 0x074 */ s32 unk_74;
-    /* 0x078 */ s32 unk_78;
+    /* 0x078 */ s32 cuboid_index3;
     /* 0x07C */ u8 unk_7C[0x28];
     /* 0x0A4 */ s32 unk_A4;
     /* 0x0A8 */ s32 unk_A8;
-    /* 0x0AC */ s32 unk_AC;
-    /* 0x0B0 */ s32 unk_B0;
+    /* 0x0AC */ s32 cuboid_index4;
+    /* 0x0B0 */ s32 cuboid_index5;
     /* 0x0B4 */ s32 unk_B4;
     /* 0x0B8 */ S_2548_F *volume;
     /* 0x0BC */ s32 unk_BC;
@@ -138,9 +138,9 @@ void aquatos_controller_part2_update_us(struct Moby *self) {
     ((S_2548_E *)((d->unk_EC << 8) + (s32)D_L27_001DED1C_003A0CD0))->unk_68->unk_0C = ((S_2548_E *)((d->unk_104 << 8) + (s32)D_L27_001DED1C_003A0CD0))->unk_68->unk_00 != 0 || ((S_2548_E *)((d->unk_108 << 8) + (s32)D_L27_001DED1C_003A0CD0))->unk_68->unk_00 != 0;
     ((S_2548_E *)((d->unk_F0 << 8) + (s32)D_L27_001DED1C_003A0CD0))->unk_68->unk_0C = ((S_2548_E *)((d->unk_110 << 8) + (s32)D_L27_001DED1C_003A0CD0))->unk_68->unk_00 != 0 || ((S_2548_E *)((d->unk_114 << 8) + (s32)D_L27_001DED1C_003A0CD0))->unk_68->unk_00 != 0;
     ((S_2548_E *)((d->unk_A8 << 8) + (s32)D_L27_001DED1C_003A0CD0))->unk_68->unk_98 = ((S_2548_E *)((d->unk_12C << 8) + (s32)D_L27_001DED1C_003A0CD0))->unk_68->unk_00;
-    if (d->unk_54 >= 0 && point_in_cuboid_us(&hero_position_us, d->unk_54, 0) != 0) {
+    if (d->cuboid_index >= 0 && point_in_cuboid_us(&hero_position_us, d->cuboid_index, 0) != 0) {
         if (help_slots_us.unk_CA4 >= 0) help_show(0x140B, 0x10D);
-        d->unk_54 = -1;
+        d->cuboid_index = -1;
     }
     if (d->volume == 0 && point_in_cuboid_us(&hero_position_us, d->unk_BC, 0) != 0) {
         f = camera_volume_add_us(0, 5);
@@ -151,19 +151,19 @@ void aquatos_controller_part2_update_us(struct Moby *self) {
         d->volume = 0;
     }
     if (((S_2548_E *)((d->unk_A4 << 8) + (s32)D_L27_001DED1C_003A0CD0))->unk_68->unk_00 == 0) {
-        if (point_in_cuboid_us(&hero_position_us, d->unk_AC, 0) != 0) {
+        if (point_in_cuboid_us(&hero_position_us, d->cuboid_index4, 0) != 0) {
             ((AquatosControllerPart2UpdateHeroPosition *)(&hero_position_us))->unk_19DC = 0.43633232f;
             if (d->unk_51 == 0 && popup_queue_push_us(D_L27_001E8180_003A0CD0, 0xC7) != 0) {
                 popup_queue_show_next_us(D_L27_001E8180_003A0CD0);
                 d->unk_51 = 1;
             } else if (d->unk_51 != 0) {
                 if (d->unk_60 >= 0) {
-                    *(vu0_q *)&((S_2548_E *)((d->unk_04 << 8) + (s32)D_L27_001DED1C_003A0CD0))->unk_10 = ((AquatosControllerPart2UpdateDataEntry *)D_L27_001DEE00_003A0CD0)[d->unk_60].unk_30;
-                    *(vu0_q *)&((S_2548_E *)((d->unk_04 << 8) + (s32)D_L27_001DED1C_003A0CD0))->unk_F0 = ((AquatosControllerPart2UpdateDataEntry *)D_L27_001DEE00_003A0CD0)[d->unk_60].unk_70;
-                    ((S_2548_E *)((d->unk_04 << 8) + (s32)D_L27_001DED1C_003A0CD0))->unk_34 &= 0xFFBE;
-                    ((S_2548_E *)((d->unk_04 << 8) + (s32)D_L27_001DED1C_003A0CD0))->unk_34 |= ((S_2548_E *)((d->unk_04 << 8) + (s32)D_L27_001DED1C_003A0CD0))->unk_24->unk_44 & 0x1000;
-                    ((S_2548_E *)((d->unk_04 << 8) + (s32)D_L27_001DED1C_003A0CD0))->unk_98 = ((S_2548_E *)((d->unk_04 << 8) + (s32)D_L27_001DED1C_003A0CD0))->unk_24->unk_10;
-                    ((S_2548_E *)((d->unk_04 << 8) + (s32)D_L27_001DED1C_003A0CD0))->unk_34 &= 0xFFFD;
+                    *(vu0_q *)&((S_2548_E *)((d->moby_index << 8) + (s32)D_L27_001DED1C_003A0CD0))->unk_10 = ((AquatosControllerPart2UpdateDataEntry *)D_L27_001DEE00_003A0CD0)[d->unk_60].unk_30;
+                    *(vu0_q *)&((S_2548_E *)((d->moby_index << 8) + (s32)D_L27_001DED1C_003A0CD0))->unk_F0 = ((AquatosControllerPart2UpdateDataEntry *)D_L27_001DEE00_003A0CD0)[d->unk_60].unk_70;
+                    ((S_2548_E *)((d->moby_index << 8) + (s32)D_L27_001DED1C_003A0CD0))->unk_34 &= 0xFFBE;
+                    ((S_2548_E *)((d->moby_index << 8) + (s32)D_L27_001DED1C_003A0CD0))->unk_34 |= ((S_2548_E *)((d->moby_index << 8) + (s32)D_L27_001DED1C_003A0CD0))->unk_24->unk_44 & 0x1000;
+                    ((S_2548_E *)((d->moby_index << 8) + (s32)D_L27_001DED1C_003A0CD0))->unk_98 = ((S_2548_E *)((d->moby_index << 8) + (s32)D_L27_001DED1C_003A0CD0))->unk_24->unk_10;
+                    ((S_2548_E *)((d->moby_index << 8) + (s32)D_L27_001DED1C_003A0CD0))->unk_34 &= 0xFFFD;
                     ((S_2548_E *)((d->unk_58 << 8) + (s32)D_L27_001DED1C_003A0CD0))->unk_34 |= 0x41;
                     ((S_2548_E *)((d->unk_58 << 8) + (s32)D_L27_001DED1C_003A0CD0))->unk_34 &= 0xEFFF;
                     ((S_2548_E *)((d->unk_58 << 8) + (s32)D_L27_001DED1C_003A0CD0))->unk_98 = 0;
@@ -180,11 +180,11 @@ void aquatos_controller_part2_update_us(struct Moby *self) {
             d->counter = 0;
         }
     }
-    if (d->unk_B0 >= 0 && point_in_cuboid_us(&hero_position_us, d->unk_B0, 0) != 0) {
+    if (d->cuboid_index5 >= 0 && point_in_cuboid_us(&hero_position_us, d->cuboid_index5, 0) != 0) {
         if (++d->counter >= 0x12D) {
             if (help_slots_us.unk_35C >= 0) help_show(0xBA4, 0x47);
             d->counter = 0;
-            d->unk_B0 = -1;
+            d->cuboid_index5 = -1;
         }
     }
     if (d->unk_B4 >= 0 && point_in_cuboid_us(&hero_position_us, d->unk_B4, 0) != 0 && d->unk_C0 != -1
@@ -196,7 +196,7 @@ void aquatos_controller_part2_update_us(struct Moby *self) {
         }
     }
     ((S_2548_E *)((d->unk_100 << 8) + (s32)D_L27_001DED1C_003A0CD0))->unk_68->unk_0C = moby_is_triggered(D_L27_001DED1C_003A0CD0 + (d->unk_D8 << 8));
-    if (d->unk_74 == 0 && point_in_cuboid_us(&hero_position_us, d->unk_78, 0) != 0) {
+    if (d->unk_74 == 0 && point_in_cuboid_us(&hero_position_us, d->cuboid_index3, 0) != 0) {
         if (d->unk_52 == 0 && popup_queue_push_us(D_L27_001E8180_003A0CD0, 0xC8) != 0) {
             popup_queue_show_next_us(D_L27_001E8180_003A0CD0);
             d->unk_52 = 1;
@@ -205,7 +205,7 @@ void aquatos_controller_part2_update_us(struct Moby *self) {
             moby_set_state(self, 5, 1);
         }
     }
-    if (point_in_cuboid_us(&hero_position_us, d->unk_64, 0) != 0) {
+    if (point_in_cuboid_us(&hero_position_us, d->cuboid_index2, 0) != 0) {
         camera_timed_blend_start(0, 1, 30.0f);
         if (1.0f <= D_L27_001DE6D0_003A0CD0) {
             screen_fade_in_start(0, 30.0f);

@@ -155,13 +155,13 @@ struct Camera {
     /* 0x0D4 */ u8 unk_D4[0x10];
     /* 0x0E4 */ u8 state;
     /* 0x0E5 */ u8 unk_E5[1];
-    /* 0x0E6 */ s16 unk_E6;
-    /* 0x0E8 */ f32 unk_E8;
-    /* 0x0EC */ f32 unk_EC;
+    /* 0x0E6 */ s16 blend_frames;
+    /* 0x0E8 */ f32 blend_rate;
+    /* 0x0EC */ f32 rise_rate;
     /* 0x0F0 */ f32 scale;
     /* 0x0F4 */ s16 timer;
     /* 0x0F6 */ u8 unk_F6[1];
-    /* 0x0F7 */ u8 unk_F7;
+    /* 0x0F7 */ u8 rise_tick;
     /* 0x0F8 */ u8 unk_F8[0x16];
     /* 0x10E */ u8 unk_10E;
     /* 0x10F */ u8 lim;
@@ -238,7 +238,7 @@ struct CameraBoomCollideCam {
     /* 0x000 */ vu0_v4 cam_state;
     /* 0x010 */ vu0_v4 unk_10;
     /* 0x020 */ vu0_v4 unk_20;
-    /* 0x030 */ vu0_v4 unk_30;
+    /* 0x030 */ vu0_v4 pos;
     /* 0x040 */ f32 angle;
     /* 0x044 */ f32 unk_44;
     /* 0x048 */ f32 unk_48;
@@ -261,14 +261,14 @@ struct CameraBoomCollideCam {
     /* 0x088 */ f32 stick_x;
     /* 0x08C */ void *target;
     /* 0x090 */ u8 unk_90[0x10];
-    /* 0x0A0 */ vu0_v4 unk_A0;
-    /* 0x0B0 */ f32 unk_B0;
+    /* 0x0A0 */ vu0_v4 target_motion;
+    /* 0x0B0 */ f32 target_weight;
     /* 0x0B4 */ f32 angle3;
     /* 0x0B8 */ f32 angle22;
     /* 0x0BC */ void *skip_moby;
-    /* 0x0C0 */ vu0_v4 unk_C0;
+    /* 0x0C0 */ vu0_v4 boom;
     /* 0x0D0 */ u8 unk_D0[0x10];
-    /* 0x0E0 */ u16 unk_E0;
+    /* 0x0E0 */ u16 flags;
     /* 0x0E2 */ u8 unk_E2[6];
     /* 0x0E8 */ void *unk_E8;
     /* 0x0EC */ void *unk_EC;
@@ -279,14 +279,14 @@ struct CameraBoomCollideCam {
     /* 0x12C */ s32 mp_game_camera_index;
     /* 0x130 */ u8 unk_130[4];
     /* 0x134 */ u8 unk_134[4];
-    /* 0x138 */ s32 unk_138;
+    /* 0x138 */ s32 player;
 };
 
 /* Used by camera_collider_at and camera_collider_test. */
 struct CameraColliderVolume {
     /* 0x00 */ vu0_v4 volume;
     /* 0x10 */ s32 state;
-    /* 0x14 */ s32 unk_14;
+    /* 0x14 */ s32 cuboid_index;
 };
 
 /* Used by camera_collider_test. */
@@ -330,9 +330,9 @@ struct CameraEndSphereFollowBlock {
 /* Used by camera_fixed_inside. */
 struct CameraFixedInsideRecord {
     /* 0x00 */ u8 unk_00[8];
-    /* 0x08 */ s32 unk_08;
+    /* 0x08 */ s32 cuboid_index2;
     /* 0x0C */ s32 cuboid_index;
-    /* 0x10 */ s32 unk_10;
+    /* 0x10 */ s32 cuboid_index3;
     /* 0x14 */ u8 unk_14[0x12];
     /* 0x26 */ s16 unk_26;
     /* 0x28 */ u8 unk_28[0xc];
@@ -502,7 +502,7 @@ struct CameraFollowLookState {
 /* Used by camera_follow_vertical. */
 struct CameraFollowVerticalHeroInfo {
     /* 0x000 */ u8 unk_00[0x100];
-    /* 0x100 */ s32 unk_100;
+    /* 0x100 */ s32 state;
     /* 0x104 */ u8 unk_104[0x10];
     /* 0x114 */ f32 unk_114;
     /* 0x118 */ u8 unk_118[8];
@@ -1108,10 +1108,10 @@ struct CameraVehicleVehicleInfo {
 /* Used by camera_vehicle_move_mp. */
 struct CameraVehicleRecord2 {
     /* 0x00 */ u8 unk_00[0x18];
-    /* 0x18 */ void *unk_18;
+    /* 0x18 */ void *moby;
     /* 0x1C */ u8 unk_1C[0x14];
     /* 0x30 */ vu0_v4 prev_position;
-    /* 0x40 */ vu0_v4 unk_40;
+    /* 0x40 */ vu0_v4 normal;
 };
 
 /* Used by camera_volume_apply. */
@@ -1267,7 +1267,7 @@ struct FlutterPiecesPiece {
     /* 0x48 */ f32 angle;
     /* 0x4C */ f32 swing_size;
     /* 0x50 */ s32 timer;
-    /* 0x54 */ u8 unk_54;
+    /* 0x54 */ u8 state;
     /* 0x55 */ u8 unk_55;
     /* 0x56 */ u8 unk_56[2];
     /* 0x58 */ f32 unk_58;
@@ -1279,7 +1279,7 @@ struct FpsCamCamState {
     /* 0x000 */ vu0_v4 cam_state;
     /* 0x010 */ vu0_v4 unk_10;
     /* 0x020 */ vu0_v4 unk_20;
-    /* 0x030 */ vu0_v4 unk_30;
+    /* 0x030 */ vu0_v4 pos;
     /* 0x040 */ f32 angle;
     /* 0x044 */ f32 unk_44;
     /* 0x048 */ f32 unk_48;
@@ -1295,21 +1295,21 @@ struct FpsCamCamState {
     /* 0x070 */ f32 unk_70;
     /* 0x074 */ f32 unk_74;
     /* 0x078 */ f32 pitch_factor;
-    /* 0x07C */ f32 unk_7C;
+    /* 0x07C */ f32 assist_angle;
     /* 0x080 */ s32 turn_latch;
     /* 0x084 */ s16 counter;
     /* 0x086 */ s16 timer;
     /* 0x088 */ f32 stick_x;
     /* 0x08C */ void *targ;
-    /* 0x090 */ vu0_v4 unk_90;
-    /* 0x0A0 */ vu0_v4 unk_A0;
-    /* 0x0B0 */ f32 unk_B0;
+    /* 0x090 */ vu0_v4 target_last_pos;
+    /* 0x0A0 */ vu0_v4 target_motion;
+    /* 0x0B0 */ f32 target_weight;
     /* 0x0B4 */ f32 angle3;
     /* 0x0B8 */ f32 angle22;
-    /* 0x0BC */ void *unk_BC;
-    /* 0x0C0 */ vu0_v4 unk_C0;
+    /* 0x0BC */ void *owner;
+    /* 0x0C0 */ vu0_v4 boom;
     /* 0x0D0 */ u8 unk_D0[0x10];
-    /* 0x0E0 */ u16 unk_E0;
+    /* 0x0E0 */ u16 flags;
     /* 0x0E2 */ u8 unk_E2[2];
     /* 0x0E4 */ void *custom_finder;
     /* 0x0E8 */ void *unk_E8;
@@ -1317,12 +1317,12 @@ struct FpsCamCamState {
     /* 0x0F0 */ vu0_v4 unk_F0;
     /* 0x100 */ u8 unk_100[0x10];
     /* 0x110 */ vu0_v4 aim_end;
-    /* 0x120 */ f32 unk_120;
+    /* 0x120 */ f32 range;
     /* 0x124 */ u8 unk_124[8];
     /* 0x12C */ s32 camera_transform_index;
     /* 0x130 */ u8 unk_130[4];
     /* 0x134 */ u8 unk_134[4];
-    /* 0x138 */ s32 unk_138;
+    /* 0x138 */ s32 player;
 };
 
 /* Used by fps_cam_frame_matrix_off. */
@@ -1439,9 +1439,9 @@ struct ClassL01_003eaf20Record {
 /* Used by func_L01_003EB2F0 and func_L01_003ED1F8. */
 struct ClassL01_003eb2f0CamDef {
     /* 0x00 */ u8 unk_00[0x20];
-    /* 0x20 */ s32 unk_20;
+    /* 0x20 */ s32 map_path_index;
     /* 0x24 */ s32 unk_24;
-    /* 0x28 */ s32 unk_28;
+    /* 0x28 */ s32 moby_index;
     /* 0x2C */ u8 look_offset[0xd];
     /* 0x39 */ u8 unk_39;
     /* 0x3A */ s16 timer;
@@ -1557,8 +1557,8 @@ struct LevelUpSparkleRecord {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ vu0_v4 pos;
     /* 0x20 */ u8 unk_20[0x98];
-    /* 0xB8 */ void *unk_B8;
-    /* 0xBC */ u8 unk_BC;
+    /* 0xB8 */ void *parent;
+    /* 0xBC */ u8 class_byte;
 };
 
 /* Used by music_box_trigger_update. */
@@ -1584,7 +1584,7 @@ struct QwackDuckEnemy {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ vu0_v4 rotation;
     /* 0x20 */ u8 unk_20[0x8a];
-    /* 0xAA */ s16 unk_AA;
+    /* 0xAA */ s16 oclass;
     /* 0xAC */ u8 unk_AC[0x14];
     /* 0xC0 */ u8 unk_C0[0x20];
     /* 0xE0 */ vu0_v4 unk_E0;
@@ -1608,7 +1608,7 @@ struct RideFireRecord {
     /* 0x38 */ u8 unk_38[4];
     /* 0x3C */ f32 unk_3C;
     /* 0x40 */ u8 unk_40[8];
-    /* 0x48 */ s32 unk_48;
+    /* 0x48 */ s32 shot_damage;
     /* 0x4C */ u8 unk_4C[0x10];
     /* 0x5C */ s32 unk_5C;
 };
@@ -1711,9 +1711,9 @@ struct CameraArmLengthLimitHeroBlock {
 /* Used by camera_arm_length_limit. */
 struct CameraArmLengthLimitRecord {
     /* 0x00 */ u8 unk_00[0x70];
-    /* 0x70 */ void *unk_70;
+    /* 0x70 */ void *follow_block;
     /* 0x74 */ u8 unk_74[0x20];
-    /* 0x94 */ s32 unk_94;
+    /* 0x94 */ s32 player;
 };
 
 /* Used by camera_arm_sweep. */
@@ -1740,7 +1740,7 @@ struct CameraArmSweepRatchet {
 /* Used by camera_arm_sweep. */
 struct CameraArmSweepRecord3 {
     /* 0x00 */ u8 unk_00[0x70];
-    /* 0x70 */ void *unk_70;
+    /* 0x70 */ void *follow_block;
     /* 0x74 */ u8 unk_74[0x20];
     /* 0x94 */ s32 unk_94;
 };
@@ -1748,9 +1748,9 @@ struct CameraArmSweepRecord3 {
 /* Used by camera_fixed_inside. */
 struct CameraFixedInsideOwn {
     /* 0x00 */ u8 unk_00[0x70];
-    /* 0x70 */ void *unk_70;
+    /* 0x70 */ void *follow_block;
     /* 0x74 */ u8 unk_74[0x12];
-    /* 0x86 */ s16 unk_86;
+    /* 0x86 */ s16 class;
 };
 
 /* Used by camera_fixed_update. */
@@ -1774,7 +1774,7 @@ struct CameraFixedTrackOwner {
     /* 0x00 */ u8 unk_00[0x30];
     /* 0x30 */ vu0_v4 unk_30;
     /* 0x40 */ u8 unk_40[0x30];
-    /* 0x70 */ void *unk_70;
+    /* 0x70 */ void *follow_block;
 };
 
 /* Used by camera_fixed_inside and camera_fixed_track. */
@@ -1851,9 +1851,9 @@ struct CameraFollowSnapArm {
 /* Used by camera_follow_vertical. */
 struct CameraFollowVerticalFollow {
     /* 0x00 */ u8 unk_00[0x20];
-    /* 0x20 */ s16 unk_20;
+    /* 0x20 */ s16 view_ease_frames;
     /* 0x22 */ u8 unk_22[0x22];
-    /* 0x44 */ f32 unk_44;
+    /* 0x44 */ f32 view_ease_rate;
 };
 
 /* Used by camera_look_blocked. */
@@ -2056,14 +2056,14 @@ struct CameraVolumeReframeS180 {
 /* Used by fps_cam_place. */
 struct FpsCamPlaceRecord {
     /* 0x000 */ u8 unk_00[0x30];
-    /* 0x030 */ vu0_v4 unk_30;
+    /* 0x030 */ vu0_v4 pos;
     /* 0x040 */ u8 unk_40[0x7c];
     /* 0x0BC */ void *skip_moby;
     /* 0x0C0 */ u8 unk_C0[0x20];
-    /* 0x0E0 */ u16 unk_E0;
+    /* 0x0E0 */ u16 flags;
     /* 0x0E2 */ u8 unk_E2[0x42];
     /* 0x124 */ f32 len;
-    /* 0x128 */ f32 unk_128;
+    /* 0x128 */ f32 vel_x;
 };
 
 /* Used by fps_cam_update. */
@@ -2086,7 +2086,7 @@ struct ReverbBoxVars {
 struct RideHeldMobyPlaceVars {
     /* 0x00 */ u8 unk_00[0x60];
     /* 0x60 */ s32 unk_60;
-    /* 0x64 */ s32 unk_64;
+    /* 0x64 */ s32 cuboid_index;
     /* 0x68 */ u8 unk_68[0x8];
     /* 0x70 */ u8 unk_70[0x10];
     /* 0x80 */ vu0_v4 unk_80;
@@ -2130,12 +2130,12 @@ struct CameraFixedInsidePlayerCamera {
 /* Used by camera_flythrough_update. */
 struct CameraFlythroughMotion2 {
     /* 0x00 */ u8 unk_00[0x4];
-    /* 0x04 */ f32 unk_04;
+    /* 0x04 */ f32 offset;
     /* 0x08 */ f32 unk_08;
     /* 0x0C */ f32 unk_0C;
     /* 0x10 */ f32 travelled;
     /* 0x14 */ s16 unk_14;
-    /* 0x16 */ s16 unk_16;
+    /* 0x16 */ s16 timer;
 };
 
 /* Used by camera_flythrough_update. */
@@ -2143,9 +2143,9 @@ struct CameraFlythroughRecord3 {
     /* 0x00 */ u8 unk_00[0x20];
     /* 0x20 */ s32 map_path_index;
     /* 0x24 */ s32 map_path_index2;
-    /* 0x28 */ s32 unk_28;
+    /* 0x28 */ s32 moby_index;
     /* 0x2C */ u8 unk_2C[0xe];
-    /* 0x3A */ s16 unk_3A;
+    /* 0x3A */ s16 timer;
     /* 0x3C */ f32 unk_3C;
     /* 0x40 */ u8 unk_40[0x6];
     /* 0x46 */ s16 unk_46;
@@ -2153,13 +2153,13 @@ struct CameraFlythroughRecord3 {
     /* 0x4C */ s32 record_index;
     /* 0x50 */ u8 unk_50[0x8];
     /* 0x58 */ s32 unk_58;
-    /* 0x5C */ s32 unk_5C;
+    /* 0x5C */ s32 moby_index2;
 };
 
 /* Used by camera_follow_vertical. */
 struct CameraFollowVerticalHeroInfo2 {
     /* 0x000 */ u8 unk_00[0x100];
-    /* 0x100 */ s32 unk_100;
+    /* 0x100 */ s32 state;
     /* 0x104 */ u8 unk_104[0x10];
     /* 0x114 */ f32 unk_114;
     /* 0x118 */ u8 unk_118[0x8];
@@ -2213,10 +2213,10 @@ struct CameraMoveCollideUpdate {
 
 /* Used by camera_platform_ride. */
 struct CameraPlatformRidePlatform {
-    /* 0x00 */ u8 unk_00[0x18];
+    /* 0x00 */ u8 bsphere[0x18];
     /* 0x18 */ f32 unk_18;
     /* 0x1C */ u8 unk_1C[0x8e];
-    /* 0xAA */ s16 unk_AA;
+    /* 0xAA */ s16 oclass;
 };
 
 /* Used by camera_reset_follow. */
@@ -2299,7 +2299,7 @@ struct RideFireShotVars {
     /* 0xE0 */ f32 unk_E0;
     /* 0xE4 */ s32 unk_E4;
     /* 0xE8 */ s32 alive;
-    /* 0xEC */ s32 unk_EC;
+    /* 0xEC */ s32 timer;
 };
 
 #endif

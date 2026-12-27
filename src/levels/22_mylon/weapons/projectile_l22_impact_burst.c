@@ -237,8 +237,8 @@ struct Moby *homing_projectile_spawn(s32 parent, vu0_q *position, f32 *velocity,
         if (target != 0) {
             damage_record = moby_damage_record(target);
             if (damage_record != 0) {
-                damage_record->unk_1E = damage_record->unk_1E | 0x80;
-                if (damage_record->unk_0B[0] != 0) {
+                damage_record->target_flags = damage_record->target_flags | 0x80;
+                if (damage_record->no_homing != 0) {
                     pvars->target = 0;
                 } else {
                     *(s32 *)&pvars->target = target;

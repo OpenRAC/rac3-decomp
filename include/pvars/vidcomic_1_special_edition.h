@@ -38,8 +38,8 @@ struct VidcomicBossBodyVars {
     /* 0x60 */ vu0_v4 velocity;
     /* 0x70 */ s32 unk_70;
     /* 0x74 */ s32 unk_74;
-    /* 0x78 */ s32 unk_78;
-    /* 0x7C */ s32 unk_7C;
+    /* 0x78 */ s32 timer;
+    /* 0x7C */ s32 timer2;
     /* 0x80 */ s32 unk_80;
     /* 0x84 */ u8 unk_84[0x8];
     /* 0x8C */ u8 unk_8C[0x30];
@@ -70,7 +70,7 @@ struct VidcomicBombFlyVars {
 
 /* Used by vidcomic_boss_damage_update, vidcomic_boss_pick_spot and 3 more. */
 struct VidcomicBossVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ f32 unk_30;
     /* 0x034 */ s16 unk_34;
     /* 0x036 */ u8 unk_36[0xe];
@@ -132,12 +132,12 @@ struct VidcomicFlyingChargerVars {
     /* 0x70 */ f32 ratchet_yaw;
     /* 0x74 */ f32 rotation_x;
     /* 0x78 */ s32 hits_left;
-    /* 0x7C */ s32 unk_7C;
+    /* 0x7C */ s32 timer;
     /* 0x80 */ f32 unk_80;
     /* 0x84 */ f32 unk_84;
     /* 0x88 */ f32 unk_88;
     /* 0x8C */ s32 cuboid_index;
-    /* 0x90 */ s32 unk_90;
+    /* 0x90 */ s32 timer2;
 };
 
 /* Used by vidcomic_holo_shield_particles, vidcomic_holo_shield_update and
@@ -152,7 +152,7 @@ struct VidcomicHoloShieldVars {
     /* 0x3C */ u8 unk_3C[4];
     /* 0x40 */ f32 angle2;
     /* 0x44 */ u8 unk_44[4];
-    /* 0x48 */ s32 unk_48;
+    /* 0x48 */ s32 light_slot;
     /* 0x4C */ u8 unk_4C[0xc];
     /* 0x58 */ s32 timer;
     /* 0x5C */ u8 unk_5C[0x4];
@@ -174,7 +174,7 @@ struct VidcomicParticleJetEmitVars {
 struct VidcomicParticleJetVars {
     /* 0x00 */ u8 unk_00[0xc];
     /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ s32 unk_10;
+    /* 0x10 */ s32 timer;
 };
 
 #endif

@@ -180,11 +180,11 @@ s32 sound_update_splitscreen_mp_us(void) {
                 if (((SoundSystemState *)mp_sound_state_us)->ent[i].flags & 0x40) {
                     vu0_v4 tmp;
                     vec_rotate_by_matrix_us(&tmp, &((SoundSystemState *)mp_sound_state_us)->ent[i].unk_30, obj->unk_C0);
-                    vec_add_ba(&tmp, &tmp, &obj->unk_10);
+                    vec_add_ba(&tmp, &tmp, &obj->position);
                     track_004A9E58(&delta, &tmp, &((SoundSystemState *)mp_sound_state_us)->ent[i].pos);
                 } else {
                     ((SoundSystemState *)mp_sound_state_us)->ent[i].pos.z -= 1.0f;
-                    track_004A9E58(&delta, &((SoundSystemState *)mp_sound_state_us)->ent[i].obj->unk_10, &((SoundSystemState *)mp_sound_state_us)->ent[i].pos);
+                    track_004A9E58(&delta, &((SoundSystemState *)mp_sound_state_us)->ent[i].obj->position, &((SoundSystemState *)mp_sound_state_us)->ent[i].pos);
                     ((SoundSystemState *)mp_sound_state_us)->ent[i].pos.z += 1.0f;
                 }
             } else {
@@ -285,7 +285,7 @@ s32 sound_update_splitscreen_mp_us(void) {
                     ((SoundSystemState *)mp_sound_state_us)->ent[i].state = 0;
                 } else {
                     ((SoundSystemState *)mp_sound_state_us)->ent[i].state = 1;
-                    sound_play_with_callback_us(((SoundSystemState *)mp_sound_state_us)->unk_90[info->bank_handle_index], info->unk_1A, sum, pan, aux, f14, func_003A00E8, &((SoundSystemState *)mp_sound_state_us)->ent[i]);
+                    sound_play_with_callback_us(((SoundSystemState *)mp_sound_state_us)->unk_90[info->bank_handle_index], info->sound, sum, pan, aux, f14, func_003A00E8, &((SoundSystemState *)mp_sound_state_us)->ent[i]);
                 }
             }
         }

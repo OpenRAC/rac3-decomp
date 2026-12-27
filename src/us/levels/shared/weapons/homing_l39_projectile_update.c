@@ -24,7 +24,7 @@ typedef struct {
     /* 0xAA */ u16 oclass;
     /* 0xAC */ u8 padAC[0xF4 - 0xAC];
     /* 0xF4 */ f32 unk_F4;
-    /* 0xF8 */ f32 unk_F8;
+    /* 0xF8 */ f32 rotz;
 } HomingShotMoby;
 __asm__(".extern D_L39_0024CF1C, 16");
 __asm__(".extern D_L39_002412AC, 16");
@@ -127,7 +127,7 @@ void homing_l39_projectile_update_us(struct Moby *o) {
     player_moby_lists_coll_off();
     if (hit != 0) {
         t = coll_result_mp_us.moby;
-        if ((t != 0 && t != m->moby && t->oclass != 0x15A5) || coll_result_mp_us.count > 0) {
+        if ((t != 0 && t != m->moby && t->oclass != 0x15A5) || coll_result_mp_us.surface > 0) {
             src = &*(vu0_q *)&coll_result_mp_us.pos;
             *(vu0_q *)&o->position = *src;
             dir_from_angles_us(&ray[1], m->length, o->rotation.z, -o->rotation.y);

@@ -125,7 +125,7 @@ s32 hero_stop_at_ledge_mp(HeroLedgeGuardView *ratchet, f32 lookahead, f32 min_di
     hero_add_up_mp(ratchet, &probe_bottom, &probe_bottom, -0.35f);
     if (coll_line(&probe_top, &probe_bottom, 4, ratchet->body_moby, 0) != 0) {
         struct CollResult *p = &coll_result;
-        if (p->count > 0 && hero_slope_angle_mp(ratchet, (&p->normal)) <= 0.87266463f) {
+        if (p->surface > 0 && hero_slope_angle_mp(ratchet, (&p->normal)) <= 0.87266463f) {
             should_stop = 0;
         }
     }

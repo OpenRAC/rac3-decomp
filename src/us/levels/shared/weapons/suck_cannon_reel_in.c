@@ -123,8 +123,8 @@ void suck_cannon_reel_in_us(struct Moby *self_arg)
                 ((struct SuckCannonReelInDL01 *)D_L01_0028F140[i])->unk_34 &= 0xFFFD;
                 record = moby_damage_record_us((struct Moby *)(D_L01_0028F140[i]));
                 if (record) {
-                    record->unk_2E = 1;
-                    record->unk_30 = 1;
+                    record->swallowed = 1;
+                    record->sucked_in = 1;
                     if ((u32)challenge_current_index_us.val < 41) {
                         if (challenge_current_index_us.val != 9) item_xp_us.total += challenge_kill_bolts();
                     } else if (challenge_current_index_us.val != 9) {

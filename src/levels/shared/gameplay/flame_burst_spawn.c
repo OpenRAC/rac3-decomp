@@ -31,7 +31,7 @@ void cuboid_flame_bursts_update(struct Moby *moby) {
     f32 r;
     switch (moby->state) {
     case 0:
-        if (pvars->unk_00 == -1) {
+        if (pvars->cuboid_index == -1) {
             /* BUG: the state set below writes over the state of the removed moby. */
             moby_remove(moby);
         }
@@ -43,7 +43,7 @@ void cuboid_flame_bursts_update(struct Moby *moby) {
         }
         class_sound_play(0, 0, moby, 0x19A0);
         r = rand_range(0.0f, 1.0f);
-        cuboid = cuboids + (pvars->unk_00 << 7);
+        cuboid = cuboids + (pvars->cuboid_index << 7);
         count = (s32)(r * r * (f32)pvars->unk_04);
         if (count > 0) {
             n = count;

@@ -46,10 +46,10 @@ typedef struct {
     /* 0x2C */ char unk_2C[0x20];
 } Loc_006DA680;
 typedef struct {
-    s32 unk_00;
-    u8 unk_04;
+    s32 world_id;
+    u8 join_pending;
     u8 pad5[0x1B];
-    s32 unk_20;
+    s32 join_status;
     u8 connect_info[1];
 } S_006DA680;
 
@@ -77,12 +77,12 @@ s32 mp_channel_join_us(S_006DA680 *a0, s32 a1, void *a2) {
     } else {
         loc.unk_2C[0] = 0;
     }
-    a0->unk_04 = 1;
+    a0->join_pending = 1;
     g->pending = 1;
     g->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
     net_set_request_status_us(func_0017EA10_006D7B28(&loc, func_00197F10_006D7B28, 0));
     r = 1;
-    while (a0->unk_04 != 0) {
+    while (a0->join_pending != 0) {
         if (net_get_request_status_us() != 0 || D_001A5E50_006D7B28.error != 0) {
             g->error = 0x42;
             if (g->first_error == 0) {
@@ -100,15 +100,15 @@ s32 mp_channel_join_us(S_006DA680 *a0, s32 a1, void *a2) {
         }
     }
     g->pending = 0;
-    a0->unk_04 = 0;
+    a0->join_pending = 0;
     if (r != 0) {
-        if (a0->unk_20 == -0x3DD || a0->unk_20 == -0x3D9) {
+        if (a0->join_status == -0x3DD || a0->join_status == -0x3D9) {
             g->error = 0x43;
             if (g->first_error == 0) {
                 g->first_error = 0x43;
             }
             r = 0;
-        } else if (a0->unk_20 != 0) {
+        } else if (a0->join_status != 0) {
             g->error = 0x42;
             if (g->first_error == 0) {
                 g->first_error = 0x42;
@@ -118,11 +118,11 @@ s32 mp_channel_join_us(S_006DA680 *a0, s32 a1, void *a2) {
     }
     if (r != 0 && (r = mp_session_disconnect_us((void *)x)) != 0
         && (r = mp_session_connect_world_us((void *)x, a0->connect_info)) != 0) {
-        a0->unk_00 = a1;
+        a0->world_id = a1;
     } else {
-        a0->unk_00 = -1;
+        a0->world_id = -1;
     }
-    D_001A5E50_006D7B28.channel_id = a0->unk_00;
+    D_001A5E50_006D7B28.channel_id = a0->world_id;
     return r;
 }
 /* localdecomp:end func_L39_006D7B28 */

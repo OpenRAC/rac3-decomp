@@ -57,7 +57,7 @@ void beam_shot_update_us(struct Moby *obj) {
         moby_list_coll_off();
         if (hit != 0) {
             p->scale = vec_distance_us(&obj->position, &coll_line_result_us.position);
-            if (coll_line_result_us.unk_1C > 0) {
+            if (coll_line_result_us.surface > 0) {
                 *(vu0_q *)&p->pos = *(vu0_q *)&coll_line_result_us.position;
                 p->unk_24 = 1;
                 p->pos.z = p->pos.z + 0.1f;

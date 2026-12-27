@@ -3,6 +3,7 @@
 
 /* Types that several math files use. */
 
+#include "structs/shared_gameplay_records.h"
 #include "common.h"
 #include "structs/vector.h"
 #include "vu0.h"
@@ -204,19 +205,9 @@ typedef struct {
 } GuiWidgetVisibilitySlot;
 
 typedef struct {
-    /* 0x000 */ u8 pad0[0x78];
-    /* 0x078 */ f32 unk_78;
-    /* 0x07C */ f32 unk_7C;
-    /* 0x080 */ f32 unk_80;
-    /* 0x084 */ u8 unk_84[0x18];
-    /* 0x09C */ f32 unk_9C;
-    /* 0x0A0 */ u8 unk_A0[4];
-    /* 0x0A4 */ f32 unk_A4;
-    /* 0x0A8 */ s32 unk_A8;
-    /* 0x0AC */ u8 unk_AC[0x64];
-    /* 0x110 */ f32 unk_110[2];
-    /* 0x118 */ f32 unk_118;
-    /* 0x11C */ u8 unk_11C[0x1E4];
+    /* 0x000 */ u8 pad0[0x70];
+    /* 0x070 */ struct WalkerRecord walker;
+    /* 0x160 */ u8 unk_160[0x1A0];
     /* 0x300 */ s32 unk_300;
     /* 0x304 */ u8 unk_304[0xC];
     /* 0x310 */ s32 path_index;

@@ -4,6 +4,7 @@
 /* Pvars, the own data behind Moby.pvars, of the moby classes in the aquatos sewers code.
    Fields named unk_XX are read or written, but their meaning is not known. */
 
+#include "structs/shared_gameplay_records.h"
 #include "common.h"
 #include "vu0.h"
 #include "structs/enemy.h"
@@ -12,37 +13,25 @@ struct Moby;
 
 /* Used by ambush_enemy_check_hit, ambush_enemy_init and 4 more. */
 struct AmbushEnemyVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
-    /* 0x070 */ f32 unk_70;
-    /* 0x074 */ f32 unk_74;
-    /* 0x078 */ f32 unk_78;
-    /* 0x07C */ f32 unk_7C;
-    /* 0x080 */ f32 unk_80;
-    /* 0x084 */ u8 unk_84[0x18];
-    /* 0x09C */ f32 unk_9C;
-    /* 0x0A0 */ f32 unk_A0;
-    /* 0x0A4 */ f32 unk_A4;
-    /* 0x0A8 */ s32 unk_A8;
-    /* 0x0AC */ u8 unk_AC[0xb4];
+    /* 0x070 */ struct WalkerRecord walker;
     /* 0x160 */ struct HitReaction reaction;
-    /* 0x220 */ vu0_v4 target;
-    /* 0x230 */ u8 unk_230[4];
-    /* 0x234 */ s16 unk_234;
-    /* 0x236 */ u8 unk_236[0x2a];
+    /* 0x220 */ struct TargetInfo target_info;
+    /* 0x240 */ u8 unk_240[0x20];
     /* 0x260 */ u8 layer[0x80];
     /* 0x2E0 */ vu0_v4 position;
     /* 0x2F0 */ s32 unk_2F0;
     /* 0x2F4 */ s32 shape_group_2F4;
     /* 0x2F8 */ s32 shape_group_2F8;
     /* 0x2FC */ s32 signal_index_2FC;
-    /* 0x300 */ s32 unk_300;
+    /* 0x300 */ s32 moby_index;
     /* 0x304 */ s32 watched_index_304;
     /* 0x308 */ s32 unk_308;
     /* 0x30C */ s32 shape_group_30C;
     /* 0x310 */ s32 shape_group_310;
     /* 0x314 */ s32 signal_index_314;
-    /* 0x318 */ s32 unk_318;
+    /* 0x318 */ s32 moby_index2;
     /* 0x31C */ s32 watched_index_31C;
     /* 0x320 */ u8 unk_320[4];
     /* 0x324 */ s32 zone;
@@ -50,7 +39,7 @@ struct AmbushEnemyVars {
     /* 0x32C */ s32 timer;
     /* 0x330 */ s32 unk_330;
     /* 0x334 */ u8 unk_334[4];
-    /* 0x338 */ s32 unk_338;
+    /* 0x338 */ s32 post_index;
     /* 0x33C */ u8 unk_33C[4];
     /* 0x340 */ s32 unk_340;
     /* 0x344 */ s32 unk_344;
@@ -60,26 +49,12 @@ struct AmbushEnemyVars {
 
 /* Used by amoeboid_large_init, amoeboid_large_split and 3 more. */
 struct AmoeboidLargeVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
-    /* 0x070 */ f32 unk_70;
-    /* 0x074 */ f32 unk_74;
-    /* 0x078 */ f32 unk_78;
-    /* 0x07C */ f32 unk_7C;
-    /* 0x080 */ f32 unk_80;
-    /* 0x084 */ u8 unk_84[0x18];
-    /* 0x09C */ f32 unk_9C;
-    /* 0x0A0 */ f32 unk_A0;
-    /* 0x0A4 */ f32 saved_a4;
-    /* 0x0A8 */ s32 unk_A8;
-    /* 0x0AC */ u8 unk_AC[0x80];
-    /* 0x12C */ s32 unk_12C;
-    /* 0x130 */ u8 unk_130[0x30];
+    /* 0x070 */ struct WalkerRecord walker;
     /* 0x160 */ struct HitReaction reaction;
-    /* 0x220 */ vu0_v4 goal;
-    /* 0x230 */ s32 unk_230;
-    /* 0x234 */ s16 unk_234;
-    /* 0x236 */ u8 unk_236[0x8a];
+    /* 0x220 */ struct TargetInfo target_info;
+    /* 0x240 */ u8 unk_240[0x80];
     /* 0x2C0 */ s32 zone_2C0;
     /* 0x2C4 */ f32 scale_2C4;
     /* 0x2C8 */ s32 zone_2C8;
@@ -98,25 +73,10 @@ struct AmoeboidLargeVars {
 
 /* Used by amoeboid_medium_init, amoeboid_medium_split and 3 more. */
 struct AmoeboidMediumVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
-    /* 0x070 */ f32 unk_70;
-    /* 0x074 */ f32 unk_74;
-    /* 0x078 */ f32 unk_78;
-    /* 0x07C */ f32 unk_7C;
-    /* 0x080 */ f32 unk_80;
-    /* 0x084 */ u8 unk_84[0x18];
-    /* 0x09C */ f32 unk_9C;
-    /* 0x0A0 */ f32 unk_A0;
-    /* 0x0A4 */ f32 saved_a4;
-    /* 0x0A8 */ s32 unk_A8;
-    /* 0x0AC */ u8 unk_AC[0x80];
-    /* 0x12C */ s32 unk_12C;
-    /* 0x130 */ u8 unk_130[0x30];
-    /* 0x160 */ vu0_v4 goal;
-    /* 0x170 */ s32 unk_170;
-    /* 0x174 */ s16 unk_174;
-    /* 0x176 */ u8 unk_176[0xa];
+    /* 0x070 */ struct WalkerRecord walker;
+    /* 0x160 */ struct TargetInfo target_info;
     /* 0x180 */ struct ColourPulse pulse;
     /* 0x190 */ s32 zone_190;
     /* 0x194 */ f32 scale_194;
@@ -136,25 +96,10 @@ struct AmoeboidMediumVars {
 
 /* Used by amoeboid_small_init, amoeboid_small_take_hit and 2 more. */
 struct AmoeboidSmallVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
-    /* 0x070 */ f32 unk_70;
-    /* 0x074 */ f32 unk_74;
-    /* 0x078 */ f32 unk_78;
-    /* 0x07C */ f32 unk_7C;
-    /* 0x080 */ f32 unk_80;
-    /* 0x084 */ u8 unk_84[0x18];
-    /* 0x09C */ f32 unk_9C;
-    /* 0x0A0 */ f32 unk_A0;
-    /* 0x0A4 */ f32 saved_a4;
-    /* 0x0A8 */ s32 unk_A8;
-    /* 0x0AC */ u8 unk_AC[0x80];
-    /* 0x12C */ s32 unk_12C;
-    /* 0x130 */ u8 unk_130[0x30];
-    /* 0x160 */ vu0_v4 goal;
-    /* 0x170 */ s32 unk_170;
-    /* 0x174 */ s16 unk_174;
-    /* 0x176 */ u8 unk_176[0xa];
+    /* 0x070 */ struct WalkerRecord walker;
+    /* 0x160 */ struct TargetInfo target_info;
     /* 0x180 */ s32 zone_180;
     /* 0x184 */ f32 scale_184;
     /* 0x188 */ s32 zone_188;
@@ -189,7 +134,7 @@ struct CrystalBuyerVars {
     /* 0x120 */ u8 unk_120[8];
     /* 0x128 */ s32 cuboid_index;
     /* 0x12C */ s32 cuboid_index2;
-    /* 0x130 */ s32 unk_130;
+    /* 0x130 */ s32 cuboid_index3;
 };
 
 /* Used by two_hit_breakable_update_aquatos_sewers. */

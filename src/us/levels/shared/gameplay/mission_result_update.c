@@ -82,8 +82,8 @@ void mission_result_update_us(struct Moby *o) {
             if (s1->succeeded != 0) {
                 if (s1->linked_moby != -1) {
                     t = moby_array_base_veldin_us + (s1->linked_moby << 8);
-                    t->unk_30 = 0xFF;
-                    t->unk_34 &= 0xFFFD;
+                    t->update_dist = 0xFF;
+                    t->mode_flags &= 0xFFFD;
                 }
                 s0 = s1->mission->pvar;
                 if (s0->unk_54 != 0) {

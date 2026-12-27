@@ -47,8 +47,8 @@ void bolts_drop_us(struct BoltCoinParent *object, s32 low, s32 high, s32 flags, 
     qzero(&offset);
     ones = 0; fives = 0; twenties = 0; fifties = 0; hundreds = 0; fivehundreds = 0; thousands = 0;
     threethousands = 0; tenthousands = 0; thirtythousands = 0;
-    if (!(flags & 32) && object->unk_B0 != 255 && (u32)(object->unk_AA - 500) >= 41) {
-        u32 index = object->unk_B0;
+    if (!(flags & 32) && object->mission != 255 && (u32)(object->oclass - 500) >= 41) {
+        u32 index = object->mission;
         u8 *table = D_L01_001DFF00_0044A0E8;
         bolt_drop_counts_toward_rate_us = table[index] >> 7;
     }

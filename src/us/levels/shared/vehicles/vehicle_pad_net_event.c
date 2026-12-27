@@ -30,7 +30,7 @@ void vehicle_pad_net_event_us(struct Moby *self, u8 *buf) {
         guber_event_read(buf, &f, 4);
         guber_event_read(buf, &b, 4);
         if (mp_player_table_us[idx] != 0) {
-            player_start_vehicle_board(mp_player_table_us[idx], pos, (s32)(moby_array_base_us + (vars->unk_00 << 8)), 0x3C, f);
+            player_start_vehicle_board(mp_player_table_us[idx], pos, (s32)(moby_array_base_us + (vars->moby_index << 8)), 0x3C, f);
             mp_player_table_us[idx][0x1A15] = b;
         }
     }

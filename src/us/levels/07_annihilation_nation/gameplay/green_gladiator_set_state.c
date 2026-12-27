@@ -27,7 +27,7 @@ void green_gladiator_set_state_us(void *arg, s32 state)
         if (obj->cur_seq != 5) moby_anim_blend_us(obj, 5, 0, 4);
         break;
     case 6:
-        p->unk_188 &= ~0x10;
+        p->walker_flags &= ~0x10;
         if (obj->cur_seq) moby_anim_blend_us(obj, 0, 0, 8);
         rope_set_state(p->rope, 0);
         break;
@@ -38,7 +38,7 @@ void green_gladiator_set_state_us(void *arg, s32 state)
         if (obj->cur_seq != 5) moby_anim_blend_us(obj, 5, 0, 8);
         break;
     case 8:
-        p->unk_188 &= ~0x10;
+        p->walker_flags &= ~0x10;
         green_gladiator_set_speed(obj, 0.036666669f, 0.0013888889f);
         if (obj->cur_seq != 4) moby_anim_blend_us(obj, 4, 0, 8);
         break;
@@ -47,13 +47,13 @@ void green_gladiator_set_state_us(void *arg, s32 state)
         if (obj->cur_seq != 3) moby_anim_blend_us(obj, 3, 0, 12);
         break;
     case 10:
-        p->unk_188 |= 0x10;
+        p->walker_flags |= 0x10;
         p->acceleration_174 = p->acceleration_170 = 0.0055555557f;
         p->top_speed = 0.033333335f;
         if (obj->cur_seq != 7) moby_anim_blend_us(obj, 7, 0, 6);
         break;
     case 11:
-        p->unk_188 |= 0x10;
+        p->walker_flags |= 0x10;
         p->acceleration_174 = p->acceleration_170 = 0.0055555557f;
         p->top_speed = 0.033333335f;
         if (obj->cur_seq != 6) moby_anim_blend_us(obj, 6, 0, 6);
@@ -87,23 +87,23 @@ void green_gladiator_set_state_us(void *arg, s32 state)
         break;
     case 18:
         p->unk_49C = rand_range_us(6.0f, 7.5f);
-        p->unk_188 &= ~0x10;
+        p->walker_flags &= ~0x10;
         green_gladiator_set_speed(obj, 0.036666669f, 0.0013888889f);
         if (obj->cur_seq != 4) moby_anim_blend_us(obj, 4, 0, 6);
         break;
     case 19:
         p->unk_49C = rand_range_us(6.0f, 7.5f);
-        p->unk_188 &= ~0x10;
+        p->walker_flags &= ~0x10;
         green_gladiator_set_speed(obj, 0.100000009f, 0.0025f);
         if (obj->cur_seq != 5) moby_anim_blend_us(obj, 5, 0, 8);
         break;
     case 20:
-        p->unk_188 |= 0x10;
+        p->walker_flags |= 0x10;
         green_gladiator_set_speed(obj, 0.033333335f, 0.0055555557f);
         if (obj->cur_seq != 7) moby_anim_blend_us(obj, 7, 0, 6);
         break;
     case 21:
-        p->unk_188 |= 0x10;
+        p->walker_flags |= 0x10;
         green_gladiator_set_speed(obj, 0.033333335f, 0.0055555557f);
         if (obj->cur_seq != 6) moby_anim_blend_us(obj, 6, 0, 6);
         break;

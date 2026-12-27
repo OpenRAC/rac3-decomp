@@ -257,7 +257,7 @@ void hero_camera_update_mp(struct MpHero *ratchet) {
             ratchet->look_cam_mode = mp_player_settings.time[ratchet->player_index] != 0 ? mp_player_settings.time[ratchet->player_index] : 2;
             ratchet->unk_1308 = 0;
             ratchet->unk_130C = 0;
-            *(s32 *)&ratchet->unk_131C = 0;
+            *(s32 *)&ratchet->pull_back = 0;
         }
     } else if ((busy = Busy_00644D08(ratchet)) == 0 && ratchet->look_cam_mode != 0) {
         ratchet->look_cam_mode = mp_player_settings.time[ratchet->player_index];
@@ -387,17 +387,17 @@ void hero_fp_gun_place_mp(struct MpHero *ratchet) {
         vec_set_length(&tip_end, &item->matrix[1], reach * -1.2f);
         vec_add_ab(&tip_end, &tip_end, &tip_start);
         if (coll_line(ratchet->own_camera, &tip_end, 0, ratchet->body_moby, 0)) {
-            ratchet->unk_131C = ratchet->unk_1318 - reach + vec_distance(coll_hit_point_mp, &tip_start);
-            if (ratchet->unk_131C > 0.0f) {
-                ratchet->unk_131C = 0.0f;
-            } else if (ratchet->unk_131C < -1.5f) {
-                ratchet->unk_131C = -1.5f;
+            ratchet->pull_back = ratchet->unk_1318 - reach + vec_distance(coll_hit_point_mp, &tip_start);
+            if (ratchet->pull_back > 0.0f) {
+                ratchet->pull_back = 0.0f;
+            } else if (ratchet->pull_back < -1.5f) {
+                ratchet->pull_back = -1.5f;
             }
         } else {
-            ratchet->unk_131C = 0.0f;
+            ratchet->pull_back = 0.0f;
         }
     }
-    approach_eased(&ratchet->unk_1318, (f32 *)ratchet->unk_1314, ratchet->unk_131C, 0.006f, 0.006f, 0.10000001f);
+    approach_eased(&ratchet->unk_1318, (f32 *)ratchet->unk_1314, ratchet->pull_back, 0.006f, 0.006f, 0.10000001f);
     if (ratchet->look_cam_mode == 2) {
         copy_matrix_rows3(&ratchet->unk_380, camera_matrix);
         *(vu0_v4 *)&ratchet->aim_dir = camera_matrix[0];

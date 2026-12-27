@@ -43,7 +43,7 @@ int moby_take_hit_classify_us(struct Moby *m, HitReactionRecord *a, int special,
  old=0.0f;
  {int mask=0x10000;if(mode)mask=one;c=damage_queue_get(m,mask,0);}
  if (!timer_tick_short_us((char *)h+6)) c=0;
- fe_func_0038CAD0(&a->unk_BC);
+ fe_func_0038CAD0(&a->timer);
  isTen=0;
  if(c){
   old=c->damage; isTen=(c->kind==10)?one:0;
@@ -85,7 +85,7 @@ int moby_take_hit_classify_us(struct Moby *m, HitReactionRecord *a, int special,
  {
  int allow=1;
  if((a->flagsB4&1) && (a->state==255 || m->state==a->state) && (a->substate==255 || m->behavior==a->substate)){if(result!=4)allow=0;}
- if((!a->unk_BC && !force) || h->health<=0.0f){
+ if((!a->timer && !force) || h->health<=0.0f){
  if(allow){
  if(moby_start_hit_reaction_us(m,a,v,result,-1)){
  a->tick=D_001D5A1C_sda;

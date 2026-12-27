@@ -6,17 +6,17 @@
 /* localdecomp:start func_L39_005596B0 */
 typedef struct {
     /* 0x000 */ u8 unk_00[0x14C];
-    /* 0x14C */ u8 unk_14C;
+    /* 0x14C */ u8 active;
     /* 0x14D */ u8 p1;
     /* 0x14E */ s16 counter;
 } TimedFlagSquadVars;
 /* While the squad's flag at pvars +0x14C is 1, counts frames and clears both after 251. */
 void squad_tick_timed_flag(struct Moby *controller) {
     TimedFlagSquadVars *vars = controller->pvar;
-    if (vars->unk_14C == 1) {
+    if (vars->active == 1) {
         vars->counter++;
         if (vars->counter >= 0xFB) {
-            vars->unk_14C = 0;
+            vars->active = 0;
             vars->counter = 0;
         }
     }

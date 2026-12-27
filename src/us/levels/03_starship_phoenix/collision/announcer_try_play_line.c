@@ -7,16 +7,16 @@
 /* localdecomp:start func_L03_003C96D0 */
 typedef struct {
     u8 pad0[0x40];
-    s32 unk_40;
-    s32 unk_44;
-    s32 unk_48;
+    s32 line_timer;
+    s32 quiet_cuboid;
+    s32 alarm_timer;
     s32 unk_4C;
     s32 arr50[6];
     s32 arr68[6];
-    s32 unk_80;
-    s32 unk_84;
+    s32 played_mask;
+    s32 enabled_mask;
     u8 pad88[0xC];
-    s32 unk_94;
+    s32 advance_pending;
 } PhoenixAnnouncerVars;
 extern u8 story_flags_us[];
 extern u8 hero_position_us[];
@@ -50,7 +50,7 @@ void phoenix_announcer_update_us(struct Moby *a0) {
     s32 m;
     s32 st;
     if (game_mode_in_cutscene() != 0) {
-        if (s->unk_48 != 0) {
+        if (s->alarm_timer != 0) {
             phoenix_alarm_fog_restore(a0);
         }
         return;
@@ -62,8 +62,8 @@ void phoenix_announcer_update_us(struct Moby *a0) {
     case 2:
         break;
     case 3:
-        if (point_in_cuboid_us(hero_position_us, s->unk_44, 0) == 0 && timer_tick_us(&s->unk_40) != 0) {
-            if (s->unk_94 != 0) {
+        if (point_in_cuboid_us(hero_position_us, s->quiet_cuboid, 0) == 0 && timer_tick_us(&s->line_timer) != 0) {
+            if (s->advance_pending != 0) {
                 m = crew_present_mask_us;
                 st = story_flags_us[0x77];
                 do {
@@ -71,33 +71,33 @@ void phoenix_announcer_update_us(struct Moby *a0) {
                     story_flags_us[0x77] = n;
                     if (n == st) return;
                 } while ((((m >> (&phoenix_announcer_line_crew_bits_us)[story_flags_us[0x77]]) ^ 1) & 1) != 0);
-                s->unk_40 = rand_int_us(0xE10, 0x1518);
-                s->unk_94 = 0;
+                s->line_timer = rand_int_us(0xE10, 0x1518);
+                s->advance_pending = 0;
                 if ((&phoenix_announcer_line_slots_us)[story_flags_us[0x77]] == 4) {
-                    s->unk_40 = 0x140;
+                    s->line_timer = 0x140;
                 } else if ((&phoenix_announcer_line_slots_us)[story_flags_us[0x77]] == 7) {
-                    s->unk_48 = 0xC8;
-                    s->unk_40 = 0x28;
+                    s->alarm_timer = 0xC8;
+                    s->line_timer = 0x28;
                 }
             }
             if (announcer_try_play_line((s32)a0, *(s32 *)((s32)s + ((&phoenix_announcer_line_slots_us)[story_flags_us[0x77]] << 2))) != 0) {
-                s->unk_94 = 1;
+                s->advance_pending = 1;
             }
         }
-        if (timer_tick_us(&s->unk_48) == 0) {
-            phoenix_alarm_fog_apply(a0, quad_ease_out((1.0f - fast_cos_us((f32)(s->unk_48 % 40) * 6.2831855f / 40.0f)) * 0.5f));
+        if (timer_tick_us(&s->alarm_timer) == 0) {
+            phoenix_alarm_fog_apply(a0, quad_ease_out((1.0f - fast_cos_us((f32)(s->alarm_timer % 40) * 6.2831855f / 40.0f)) * 0.5f));
         }
-        if (s->unk_48 == 1) {
+        if (s->alarm_timer == 1) {
             phoenix_alarm_fog_restore(a0);
         }
         break;
     case 4:
         for (i = 0; i < 6; i++) {
-            if ((s->unk_84 >> i) & 1) {
-                if (((s->unk_80 >> i) ^ 1) & 1) {
+            if ((s->enabled_mask >> i) & 1) {
+                if (((s->played_mask >> i) ^ 1) & 1) {
                     if (point_in_cuboid_us(hero_position_us, s->arr68[i], 0) != 0) {
                         if (announcer_try_play_line((s32)a0, s->arr50[(&phoenix_announcer_cuboid_line_slots_us)[i]]) != 0) {
-                            s->unk_80 |= 1 << i;
+                            s->played_mask |= 1 << i;
                         }
                     }
                 }

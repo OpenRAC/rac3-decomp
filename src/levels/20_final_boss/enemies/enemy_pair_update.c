@@ -89,7 +89,7 @@ void enemy_pair_update(struct Moby *moby) {
         if (moby_substate_entered(moby) != 0) {
             pvars->timer_2E6 = (rand_int(0, 0x1E) * 5 + 2) / 6;
         }
-        if (pvars->unk_234 == 1) {
+        if (pvars->target_info.valid == 1) {
             if (timer_tick_short(&pvars->timer_2E6) != 0) {
                 enemy_pair_anim_blend(moby, 1, 0, 8);
                 moby_set_state(moby, 3, 2);
@@ -115,7 +115,7 @@ void enemy_pair_update(struct Moby *moby) {
         pvars->timer_2E0 = (rand_int(0x1E0, 0x258) * 5 + 2) / 6;
         goto Lpost;
     case 1:
-        if (pvars->unk_234 == 1) {
+        if (pvars->target_info.valid == 1) {
             goto L244;
         }
         if (pvars->timer_2E0 != 0) {
@@ -124,7 +124,7 @@ void enemy_pair_update(struct Moby *moby) {
         moby_set_state(moby, 1, 0);
         goto Lpost;
     case 2:
-        if (pvars->unk_234 == 1) {
+        if (pvars->target_info.valid == 1) {
             goto Lpost;
         }
         if (moby_substate_entered(moby) != 0) {
@@ -152,7 +152,7 @@ L229:
         if ((result & 2) == 0) {
             goto Lpost;
         }
-        if (pvars->unk_234 != 1) {
+        if (pvars->target_info.valid != 1) {
             goto L249;
         }
         enemy_pair_anim_blend(moby, 0x14, 0, 8);
@@ -171,7 +171,7 @@ Lpost:
     if (pvars->part->prev_seq == 0xB) {
         if ((frame_counter & 3) == (((s32)moby >> 8) & 3)) {
             tmp_a = pvars->point2;
-            tmp_b = pvars->point;
+            tmp_b = pvars->target_info.position;
             math_lerp_vec4(&pvars->point2, &tmp_a, &tmp_b, 0.075f);
             vp = joint_mtx;
             moby_joint_matrix(&pvars->part->bsphere, pvars->joint, vp);
@@ -194,7 +194,7 @@ Lpost:
     if (pvars->part->prev_seq == 0x11) {
         pvars->unk_2F0 = 0;
         if (pvars->part->anim_flags & 2) {
-            pvars->point2 = pvars->point;
+            pvars->point2 = pvars->target_info.position;
             vec_sub_ab(&tmp_a, &pvars->point2, &moby->position);
             tmp_a.z = 0.0f;
             vec_set_length(&tmp_a, &tmp_a, -8.0f);
@@ -216,18 +216,18 @@ Lpost:
         break;
     case 4:
         if (moby_state_entered(moby) != 0) {
-            pvars->point2 = pvars->point;
+            pvars->point2 = pvars->target_info.position;
             vec_sub_ab(&tmp_a, &pvars->point2, &moby->position);
             tmp_a.z = 0.0f;
             vec_set_length(&tmp_a, &tmp_a, -8.0f);
             vec_add_ab(&pvars->point2, &pvars->point2, &tmp_a);
         }
         if (moby->prev_seq == 5) {
-            walker_step_facing_point(moby, &pvars->point);
+            walker_step_facing_point(moby, &pvars->target_info.position);
         }
         target_visible = 1;
         if (pvars->zone_314 != -1) {
-            if (point_in_shape_group(&pvars->point, pvars->zone_314) != 0) {
+            if (point_in_shape_group(&pvars->target_info.position, pvars->zone_314) != 0) {
                 target_visible = 0;
             }
         }
@@ -237,10 +237,10 @@ Lpost:
         if ((u16)(moby->uid - 0x3F) < 2) {
             goto L474;
         }
-        if (!(vec_distance_xy(&moby->position, &pvars->point) < 15.0f)) {
+        if (!(vec_distance_xy(&moby->position, &pvars->target_info.position) < 15.0f)) {
             goto L482;
         }
-        if (!(angle_between(moby->rotation.z, fast_atan2(pvars->point.x - moby->position.x, pvars->point.y - moby->position.y)) < 0.08726646f)) {
+        if (!(angle_between(moby->rotation.z, fast_atan2(pvars->target_info.position.x - moby->position.x, pvars->target_info.position.y - moby->position.y)) < 0.08726646f)) {
             goto L482;
         }
 L474:
@@ -255,11 +255,11 @@ L482:
         if ((u16)(moby->uid - 0x3F) < 2) {
             goto L500;
         }
-        if (20.0f < vec_distance_xy(&moby->position, &pvars->point)) {
+        if (20.0f < vec_distance_xy(&moby->position, &pvars->target_info.position)) {
             goto L517;
         }
 L500:
-        if (!(0.7853982f < angle_between(moby->rotation.z, fast_atan2(pvars->point.x - moby->position.x, pvars->point.y - moby->position.y)))) {
+        if (!(0.7853982f < angle_between(moby->rotation.z, fast_atan2(pvars->target_info.position.x - moby->position.x, pvars->target_info.position.y - moby->position.y)))) {
             goto Lend;
         }
 L517:
@@ -295,7 +295,7 @@ s32 enemy_pair_update_common(struct Moby *moby) {
     if (pvars->damage.life_state == 2) goto done;
     if (enemy_take_hit(moby, &pvars->reaction, 0, 0, 0) != 0) group_alert_same_class(moby);
     enemy_infection_update(moby, &pvars->damage, 0);
-    if (pvars->damage.unk_2E != 0) {
+    if (pvars->damage.swallowed != 0) {
 done:
         enemy_pair_killed(moby);
         return 1;
@@ -349,7 +349,7 @@ s32 enemy_pair_init(void *moby_arg)
     pvars->unk_1D8 = 0;
     pvars->unk_1D9 = 0;
     pvars->unk_1DA = 0;
-    if (moby->unk_B2 != 0x25) {
+    if (moby->uid != 0x25) {
         pvars->unk_AC = pvars->unk_310;
     }
     walker_set_params(moby, 0.0056000003f, 0.10000001f, 0.010053097f, 0.25132743f);
@@ -367,14 +367,14 @@ s32 enemy_pair_init(void *moby_arg)
         pvars->child2 = pvars->child;
     }
     moby_follow_parent((u8 *)pvars->child, moby);
-    moby->unk_32 = 0xFF;
-    moby->unk_2C = moby->unk_24->unk_24 + moby->unk_24->unk_24;
-    pvars->child->unk_2C = pvars->child->unk_24->unk_24 + pvars->child->unk_24->unk_24;
+    moby->draw_dist = 0xFF;
+    moby->scale = moby->pclass->unk_24 + moby->pclass->unk_24;
+    pvars->child->scale = pvars->child->pclass->unk_24 + pvars->child->pclass->unk_24;
     moby_set_state(moby, 1, 0);
     enemy_pair_anim_blend(moby, 0, 0, 0);
     if (pvars->unk_2F8) {
-        moby->unk_98 = 0;
-        moby->unk_34 = (moby->unk_34 | 0x41) & 0xEFFF;
+        moby->collision = 0;
+        moby->mode_flags = (moby->mode_flags | 0x41) & 0xEFFF;
         moby_sounds_stop(moby, 1);
     }
     return 0;

@@ -91,7 +91,7 @@ s32 hero_ledge_search_mp_us(struct MpHero *g, vu0_v4 *pos, void *rotation, HeroL
     f32 w;
 
     if (out != 0 && (Dec_006233A8(&g->state) ^ 0x17) != 0) {
-        out->unk_28 = 0;
+        out->found = 0;
     }
     if (g->timer_308 != 0) {
         return 0;
@@ -189,9 +189,9 @@ s32 hero_ledge_search_mp_us(struct MpHero *g, vu0_v4 *pos, void *rotation, HeroL
                     vec_set_length_us(&v90, &g->matrix_z, 0.6f);
                     addi_ab_006233A8(&v90, &v90, &v60);
                     if (coll_sphere_push(&v90, 4, (u8 *)g->body_moby, 0.45f) != 0) {
-                        out->unk_34 |= 1;
+                        out->flags |= 1;
                     } else {
-                        out->unk_34 &= ~1;
+                        out->flags &= ~1;
                     }
                 }
                 d = hero_up_component_mp(g, (f32 *)&d50);
@@ -250,15 +250,15 @@ s32 hero_ledge_search_mp_us(struct MpHero *g, vu0_v4 *pos, void *rotation, HeroL
                     do {
                         if (coll_line_us(&vE0, &vD0, 4, (void *)g->body_moby, 0) == 0) {
                             if (out != 0) {
-                                out->unk_10 = v120;
+                                out->edge_pos = v120;
                                 vec_set_length_us(&v130, &vC0, 0.5f);
-                                vec_set_length_us(&out->unk_00, &g->gravity_dir, -z);
-                                vec_add_ba(&out->unk_00, &v130, &out->unk_00);
-                                vec_add_ab(&out->unk_00, &out->unk_10, &out->unk_00);
+                                vec_set_length_us(&out->hang_pos, &g->gravity_dir, -z);
+                                vec_add_ba(&out->hang_pos, &v130, &out->hang_pos);
+                                vec_add_ab(&out->hang_pos, &out->edge_pos, &out->hang_pos);
                                 out->angle = fast_atan2_us(vC0.x, vC0.y);
                                 if (g->is_local != 0 ||
                                     ((HeroLedgeVtableMp *)g->vtable)->unk_48(g) != 0) {
-                                    out->unk_28 = 1;
+                                    out->found = 1;
                                 }
                             }
                             return 1;

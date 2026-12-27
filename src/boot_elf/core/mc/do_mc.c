@@ -80,7 +80,7 @@ typedef struct {
     int next_bits;
     int bits_valid;
     u8 pad850[0x868 - 0x850];
-    int unk_868;
+    int callback_context;
     u8 pad86C[0x878 - 0x86C];
     int aborted;
 } S_131398;
@@ -108,7 +108,7 @@ static inline int sync_131398(S_131398 *dec)
     mpeg_ipu_sync_00131398(dec);
     while (*(volatile u32 *)0x1000B020 != 0 && !(*(volatile u32 *)0x10002010 & 0x4000)) {
         if (*(volatile u32 *)0x1000B420 == 0 && !(*(volatile u32 *)0x1000B400 & 0x100)) {
-            mpeg_dispatch_nodata_callback(dec->unk_868);
+            mpeg_dispatch_nodata_callback(dec->callback_context);
         }
         if (dec->aborted) {
             mpeg_abort_ipu_dma();

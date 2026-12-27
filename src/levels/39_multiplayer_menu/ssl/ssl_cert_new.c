@@ -56,7 +56,7 @@ extern void sk_pop_free(void *, void (*)(void *));
 extern void CRYPTO_free(void *);
 
 /*
- * struct CheckpointLiveRecord a reference to container. Free its temporary keys, certificates and private keys on the
+ * Drop a reference to container. Free its temporary keys, certificates and private keys on the
  * last release.
  */
 void ssl_cert_free(void *container) {

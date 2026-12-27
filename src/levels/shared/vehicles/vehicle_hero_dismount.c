@@ -70,7 +70,7 @@ void vehicle_hero_dismount(DismountVehicleMoby *vehicle) {
         vehicle->pos.f[0] = 522.42f;
         vehicle->pos.f[1] = 151.61f;
         vehicle->pos.f[2] = 828.06f;
-        *(vu0_q *)&pvars->unk_420 = vehicle->pos.q;
+        *(vu0_q *)&pvars->start_position = vehicle->pos.q;
         camera_reset_follow(0, 1);
     }
     vehicle->collision = ((DismountVehicleMobyDef *)vehicle->def)->collision;
@@ -123,7 +123,7 @@ void vehicle_hero_dismount_second(struct Moby *vehicle) {
         vehicle->position.x = 149.16f;
         vehicle->position.y = 394.52f;
         vehicle->position.z = 220.35f;
-        *(vu0_v4 *)&pvars->unk_420 = vehicle->position;
+        *(vu0_v4 *)&pvars->start_position = vehicle->position;
         camera_reset_follow(0, 1);
     }
     vehicle->collision = ((DismountSecondVehicleMobyDef *)*(u8 **)&vehicle->pclass)->collision;

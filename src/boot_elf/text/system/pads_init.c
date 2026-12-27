@@ -486,7 +486,7 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_003A40E8);
 typedef struct {
     /* 0x00 */ u8 pad[8];
     /* 0x08 */ s32 far_volume;
-    /* 0x0C */ s32 unk_0C;
+    /* 0x0C */ s32 near_volume;
     /* 0x10 */ u8 pad2[9];
     /* 0x19 */ u8 unk_19;
 } SoundEntry;
@@ -500,13 +500,13 @@ s32 sound_volume(f32 *entry_data, void *squared, f32 distance, f32 near, f32 far
     s32 far_volume = entry->far_volume;
     f32 remaining;
     if ((entry->unk_19 & 1) || squared != 0) {
-        if (distance <= near) return entry->unk_0C;
+        if (distance <= near) return entry->near_volume;
         if (far <= distance) return far_volume;
         remaining = far - distance;
-        return far_volume + (s32)((remaining * remaining * (f32)(entry->unk_0C - far_volume)) / ((far - near) * (far - near)));
+        return far_volume + (s32)((remaining * remaining * (f32)(entry->near_volume - far_volume)) / ((far - near) * (far - near)));
     }
-    if (distance <= near) return entry->unk_0C;
-    if (!(far <= distance)) return far_volume + (s32)(((far - distance) * (f32)(entry->unk_0C - far_volume)) / (far - near));
+    if (distance <= near) return entry->near_volume;
+    if (!(far <= distance)) return far_volume + (s32)(((far - distance) * (f32)(entry->near_volume - far_volume)) / (far - near));
     return far_volume;
 }
 /* localdecomp:end func_003A40F0 */
@@ -1001,13 +1001,13 @@ s32 front_sound_update(void) {
             } else {
                 Info_3A *inf = slots[i].info;
                 s32 c;
-                if (inf == 0 || (c = ((UpdateAllPadsView *)sound_slots_base_short)->tbl90[inf->unk_1C]) == -1 || c == 0) {
+                if (inf == 0 || (c = ((UpdateAllPadsView *)sound_slots_base_short)->tbl90[inf->bank_index]) == -1 || c == 0) {
                     slots[i].moby = 0;
                     slots[i].unk_40 = 0;
                     slots[i].state = 0;
                 } else {
                     slots[i].state = 1;
-                    snd_queue_command_11(((UpdateAllPadsView *)sound_slots_base_short)->tbl90[inf->unk_1C], inf->unk_1A,
+                    snd_queue_command_11(((UpdateAllPadsView *)sound_slots_base_short)->tbl90[inf->bank_index], inf->sound_id,
                                   volumes[i] > 0x400 ? 0x400 : volumes[i], a7, a8, a9, sound_slot_start_callback, &((UpdateAllPadsView *)sound_slots_base_short)->slots[i]);
                 }
             }
@@ -1170,9 +1170,9 @@ s32 sound_start(struct SoundStartRecord2 *entry, u32 flags, struct Moby *source,
 /* localdecomp:start func_003A56A0 */
 typedef struct {
     /* 0x00 */ u8 pad[0xD];
-    /* 0x0D */ u8 unk_0D;
+    /* 0x0D */ u8 sound_count;
     /* 0x0E */ u8 pad2[0x1A];
-    /* 0x28 */ s32 unk_28;
+    /* 0x28 */ s32 sounds;
 } MobyClassSounds;
 extern s32 sound_start();
 /* Plays sound number index of a moby's class at the moby. Returns the sound slot, or -1 if the
@@ -1184,13 +1184,13 @@ s32 moby_play_sound(s32 index, s32 flags, struct Moby *moby) {
     if (moby == 0) return -1;
     moby_class = moby->pclass;
     if (moby_class == 0) return -1;
-    if (moby_class->unk_28 == 0) return -1;
-    if (index >= moby_class->unk_0D) return -1;
-    slot = sound_start(moby_class->unk_28 + index * 32, flags, moby, 0, 0x400);
+    if (moby_class->sounds == 0) return -1;
+    if (index >= moby_class->sound_count) return -1;
+    slot = sound_start(moby_class->sounds + index * 32, flags, moby, 0, 0x400);
     if (slot >= 0) {
         slot_data = sound_slots_base_short + slot * 128;
         slot_data->moby = (s32)moby;
-        slot_data->unk_CA = index;
+        slot_data->sound_index = index;
         slot_data->unk_108 = -1;
     }
     return slot;

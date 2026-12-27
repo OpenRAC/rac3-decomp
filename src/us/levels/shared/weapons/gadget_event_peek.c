@@ -19,7 +19,7 @@ typedef struct G_00673160 {
 
 typedef struct Ctx_00673160 {
     u8 pad0[0x364];
-    GadgetEventTakeView *unk_364;
+    GadgetEventTakeView *event;
     G_00673160 *unk_368;
 } Ctx_00673160;
 
@@ -35,8 +35,8 @@ s32 gadget_event_peek_us(void *p, s32 a1, s32 a2, s32 a3) {
     GadgetEventTakeView *e;
     s32 t;
 
-    if (a0->unk_364 == 0) return 0;
-    e = a0->unk_364;
+    if (a0->event == 0) return 0;
+    e = a0->event;
     while (e->unk_02 != id || (a2 != 0 && (e->unk_03 & 0xC) == 0)) {
         e = e->event;
         if (e == 0) return 0;

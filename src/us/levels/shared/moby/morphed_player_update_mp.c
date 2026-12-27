@@ -105,8 +105,8 @@ void morphed_player_update_mp_us(struct Moby *o) {
     }
     o->hit = 0xFF;
     blob_shadow_add(o, 0.5f);
-    timer_tick_us(&a->unk_80);
-    if (a->unk_80 == 0) {
+    timer_tick_us(&a->timer);
+    if (a->timer == 0) {
         if (w != 0 && w->is_local != 0) {
             hero_morph_end_send_mp(w, 1, 1, 0);
             return;
@@ -165,7 +165,7 @@ void morphed_player_update_mp_us(struct Moby *o) {
                 moby_set_state(o, 3, -1);
                 a->unk_A4 = o->position.z + morphed_player_jump_max_height_us;
                 a->unk_7C = morphed_player_jump_speed_us * 0.01666666753590107f;
-                a->unk_A0 = D_L39_0024B38C_00554BF0;
+                a->timer2 = D_L39_0024B38C_00554BF0;
                 if (o->cur_seq != 6) {
                     moby_anim_blend_us(o, 6, 0, 10);
                 }
@@ -224,10 +224,10 @@ void morphed_player_update_mp_us(struct Moby *o) {
         }
         break;
     case 3:
-        timer_tick_us(&a->unk_A0);
-        if (a->unk_A0 <= 0) {
+        timer_tick_us(&a->timer2);
+        if (a->timer2 <= 0) {
             if (((MorphedPlayerPad *)w->pad)->pressed & 0x40) {
-                a->unk_A0 = D_L39_0024B38C_00554BF0;
+                a->timer2 = D_L39_0024B38C_00554BF0;
                 o->anim_speed = morphed_player_jump_anim_speed_us;
                 a->unk_7C += morphed_player_jump_speed_us * 0.01666666753590107f;
             }
@@ -298,7 +298,7 @@ void morphed_player_update_mp_us(struct Moby *o) {
             moby_set_state(o, 3, -1);
             a->unk_A4 = o->position.z + morphed_player_jump_max_height_us;
             a->unk_7C = morphed_player_jump_speed_us * 0.01666666753590107f;
-            a->unk_A0 = D_L39_0024B38C_00554BF0;
+            a->timer2 = D_L39_0024B38C_00554BF0;
             if (o->cur_seq != 6) {
                 moby_anim_blend_us(o, 6, 0, 10);
             }

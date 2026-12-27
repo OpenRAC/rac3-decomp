@@ -10,12 +10,12 @@
 typedef struct { vu0_v4 pos[4]; s32 rgba[4]; f32 uv[4][2]; long a, tex, c, d; } ScreenGlintPacketUs;
 typedef struct {
     /* 0x00 */ u8 unk_00[0x24];
-    /* 0x24 */ f32 unk_24;
-    /* 0x28 */ f32 unk_28;
+    /* 0x24 */ f32 uv_scale_x;
+    /* 0x28 */ f32 uv_scale_y;
     /* 0x2C */ u8 unk_2C[8];
-    /* 0x34 */ f32 unk_34;
-    /* 0x38 */ f32 unk_38;
-    /* 0x3C */ s32 unk_3C;
+    /* 0x34 */ f32 glint_speed;
+    /* 0x38 */ f32 glint_position;
+    /* 0x3C */ s32 glint_delay;
 } ScreenGlintDisplayUs;
 extern f32 screen_glint_half_width_us, screen_glint_u_offset_us, screen_glint_lift_us;
 extern s32 screen_glint_rgba_us;
@@ -47,7 +47,7 @@ void draw_screen_glint_us(void *o, void *q, long tex) {
     vu0_v4 t0, t1;
     vu0_v4 n, d;
     f32 s, dot;
-    if (timer_tick(&obj->unk_3C) == 0) {
+    if (timer_tick(&obj->glint_delay) == 0) {
         return;
     }
     p.c = 0xFF90UL << 32 | 0x260;
@@ -59,13 +59,13 @@ void draw_screen_glint_us(void *o, void *q, long tex) {
     p.rgba[1] = screen_glint_rgba_us;
     p.rgba[0] = screen_glint_rgba_us;
     t0 = quad[0]; t1 = quad[1];
-    func_U_003BEB58_00383BB0(&p.pos[0], t0, t1, obj->unk_38 - screen_glint_half_width_us);
+    func_U_003BEB58_00383BB0(&p.pos[0], t0, t1, obj->glint_position - screen_glint_half_width_us);
     t0 = quad[0]; t1 = quad[1];
-    func_U_003BEB58_00383BB0(&p.pos[1], t0, t1, obj->unk_38 + screen_glint_half_width_us);
+    func_U_003BEB58_00383BB0(&p.pos[1], t0, t1, obj->glint_position + screen_glint_half_width_us);
     t0 = quad[2]; t1 = quad[3];
-    func_U_003BEB58_00383BB0(&p.pos[2], t0, t1, obj->unk_38 - screen_glint_half_width_us);
+    func_U_003BEB58_00383BB0(&p.pos[2], t0, t1, obj->glint_position - screen_glint_half_width_us);
     t0 = quad[2]; t1 = quad[3];
-    func_U_003BEB58_00383BB0(&p.pos[3], t0, t1, obj->unk_38 + screen_glint_half_width_us);
+    func_U_003BEB58_00383BB0(&p.pos[3], t0, t1, obj->glint_position + screen_glint_half_width_us);
     {
         vu0_q q0, q1, q2, q3, y0, y2;
         __asm__("lqc2 %0, %1" : "=j"(q1) : "m"(quad[1]));
@@ -89,31 +89,31 @@ void draw_screen_glint_us(void *o, void *q, long tex) {
     vec_add_ab(&p.pos[1], &p.pos[1], &n);
     vec_add_ba(&p.pos[2], &p.pos[2], &n);
     vec_add_ab(&p.pos[3], &p.pos[3], &n);
-    p.uv[0][0] = obj->unk_24 * moby_display_corner_u_us + 0.5f + screen_glint_u_offset_us;
-    p.uv[1][0] = obj->unk_24 * moby_display_corner_u_1_us + 0.5f + screen_glint_u_offset_us;
-    p.uv[2][0] = obj->unk_24 * moby_display_corner_u_2_us + 0.5f - screen_glint_u_offset_us;
-    p.uv[3][0] = obj->unk_24 * moby_display_corner_u_3_us + 0.5f - screen_glint_u_offset_us;
-    p.uv[0][1] = obj->unk_28 * lerp(moby_display_corner_v_us, moby_display_corner_v_1_us, obj->unk_38 - screen_glint_half_width_us) + 0.5f;
-    p.uv[1][1] = obj->unk_28 * lerp(moby_display_corner_v_1_us, moby_display_corner_v_us, obj->unk_38 - screen_glint_half_width_us) + 0.5f;
-    p.uv[2][1] = obj->unk_28 * lerp(moby_display_corner_v_2_us, moby_display_corner_v_3_us, obj->unk_38 - screen_glint_half_width_us) + 0.5f;
-    p.uv[3][1] = obj->unk_28 * lerp(moby_display_corner_v_3_us, moby_display_corner_v_2_us, obj->unk_38 - screen_glint_half_width_us) + 0.5f;
+    p.uv[0][0] = obj->uv_scale_x * moby_display_corner_u_us + 0.5f + screen_glint_u_offset_us;
+    p.uv[1][0] = obj->uv_scale_x * moby_display_corner_u_1_us + 0.5f + screen_glint_u_offset_us;
+    p.uv[2][0] = obj->uv_scale_x * moby_display_corner_u_2_us + 0.5f - screen_glint_u_offset_us;
+    p.uv[3][0] = obj->uv_scale_x * moby_display_corner_u_3_us + 0.5f - screen_glint_u_offset_us;
+    p.uv[0][1] = obj->uv_scale_y * lerp(moby_display_corner_v_us, moby_display_corner_v_1_us, obj->glint_position - screen_glint_half_width_us) + 0.5f;
+    p.uv[1][1] = obj->uv_scale_y * lerp(moby_display_corner_v_1_us, moby_display_corner_v_us, obj->glint_position - screen_glint_half_width_us) + 0.5f;
+    p.uv[2][1] = obj->uv_scale_y * lerp(moby_display_corner_v_2_us, moby_display_corner_v_3_us, obj->glint_position - screen_glint_half_width_us) + 0.5f;
+    p.uv[3][1] = obj->uv_scale_y * lerp(moby_display_corner_v_3_us, moby_display_corner_v_2_us, obj->glint_position - screen_glint_half_width_us) + 0.5f;
     fx_quad_draw(&p, 0, 0);
-    obj->unk_38 += obj->unk_34;
-    if (obj->unk_34 > 0.0f) {
-        if (obj->unk_38 >= 1.0f - screen_glint_half_width_us) {
-            obj->unk_38 -= 1.0f;
-            obj->unk_3C = rand_int(30, 120);
+    obj->glint_position += obj->glint_speed;
+    if (obj->glint_speed > 0.0f) {
+        if (obj->glint_position >= 1.0f - screen_glint_half_width_us) {
+            obj->glint_position -= 1.0f;
+            obj->glint_delay = rand_int(30, 120);
         }
-        if (obj->unk_38 < screen_glint_half_width_us) {
-            obj->unk_38 = screen_glint_half_width_us;
+        if (obj->glint_position < screen_glint_half_width_us) {
+            obj->glint_position = screen_glint_half_width_us;
         }
     } else {
-        if (obj->unk_38 <= screen_glint_half_width_us) {
-            obj->unk_38 += 1.0f;
-            obj->unk_3C = rand_int(30, 120);
+        if (obj->glint_position <= screen_glint_half_width_us) {
+            obj->glint_position += 1.0f;
+            obj->glint_delay = rand_int(30, 120);
         }
-        if (obj->unk_38 >= 1.0f - screen_glint_half_width_us) {
-            obj->unk_38 = 1.0f - screen_glint_half_width_us;
+        if (obj->glint_position >= 1.0f - screen_glint_half_width_us) {
+            obj->glint_position = 1.0f - screen_glint_half_width_us;
         }
     }
 }

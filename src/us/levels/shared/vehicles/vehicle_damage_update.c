@@ -18,8 +18,8 @@ typedef struct VehiclePvars {
     u8 pad84[0x2FE];
     u8 unk_382;
     u8 pad383[0x7D];
-    vu0_q unk_400;
-    vu0_q unk_410;
+    vu0_q spawn_pos;
+    vu0_q spawn_rot;
 } VehiclePvars;
 __asm__(".extern D_001D545C, 16");
 extern s32 D_001DD400_sda;
@@ -77,8 +77,8 @@ void vehicle_damage_update_us(struct Moby *obj) {
                 obj->class_byte = 0;
             }
             moby_set_state(obj, 0, 3);
-            *(vu0_q *)&obj->position = vars->unk_400;
-            *(vu0_q *)&obj->rotation = vars->unk_410;
+            *(vu0_q *)&obj->position = vars->spawn_pos;
+            *(vu0_q *)&obj->rotation = vars->spawn_rot;
             vars->maxhp2 = (f32)vars->maxhp;
         }
     } else if (obj->class_byte == 9) {

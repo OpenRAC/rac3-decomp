@@ -23,48 +23,48 @@ void mp_select_loading_rows_us(void) {
         MpPreviewHiddenRows *t;
         *(u8 *)&mp_match_loading_screen_us = 0;
         t = (MpPreviewHiddenRows *)&mp_match_loading_screen_us;
-        t->unk_01 = 0;
-        t->unk_02 = 1;
-        t->unk_03 = t->unk_6A4 == 0;
-        t->unk_04 = o->unk_19F != 0;
+        t->mode = 0;
+        t->score = 1;
+        t->time = t->time_limit == 0;
+        t->unk_04 = o->player_names != 0;
         t->unk_05 = o->unk_188 != 0;
-        t->unk_06 = o->unk_18F != 0;
+        t->unk_06 = o->nodes != 0;
         t->unk_07 = o->unk_194 != 0;
         t->unk_08 = o->unk_19B == 0;
         t->unk_09 = o->unk_19A == 0;
-        t->unk_0A = o->unk_19C == 0;
+        t->unk_0A = o->spawn_with_weapons == 0;
         break;
     }
     case 1: {
         MpPreviewHiddenRows *t;
         *(u8 *)&mp_match_loading_screen_us = 0;
         t = (MpPreviewHiddenRows *)&mp_match_loading_screen_us;
-        t->unk_01 = 0;
-        t->unk_02 = 0;
-        t->unk_03 = t->unk_6A4 == 0;
-        t->unk_04 = o->unk_19F != 0;
+        t->mode = 0;
+        t->score = 0;
+        t->time = t->time_limit == 0;
+        t->unk_04 = o->player_names != 0;
         t->unk_05 = o->unk_188 != 0;
-        t->unk_06 = o->unk_18F != 0;
+        t->unk_06 = o->nodes != 0;
         t->unk_07 = o->unk_194 == 0;
         t->unk_08 = o->unk_19B == 0;
         t->unk_09 = o->unk_19A == 0;
-        t->unk_0A = o->unk_19C == 0;
+        t->unk_0A = o->spawn_with_weapons == 0;
         break;
     }
     case 2: {
         MpPreviewHiddenRows *t;
         *(u8 *)&mp_match_loading_screen_us = 0;
         t = (MpPreviewHiddenRows *)&mp_match_loading_screen_us;
-        t->unk_01 = 0;
-        t->unk_02 = 0;
-        t->unk_03 = t->unk_6A4 == 0;
-        t->unk_04 = o->unk_19F != 0;
+        t->mode = 0;
+        t->score = 0;
+        t->time = t->time_limit == 0;
+        t->unk_04 = o->player_names != 0;
         t->unk_05 = o->unk_188 != 0;
-        t->unk_06 = o->unk_18F == 0;
+        t->unk_06 = o->nodes == 0;
         t->unk_07 = o->unk_194 == 0;
         t->unk_08 = o->unk_19B == 0;
         t->unk_09 = o->unk_19A == 0;
-        t->unk_0A = o->unk_19C == 0;
+        t->unk_0A = o->spawn_with_weapons == 0;
         break;
     }
     }

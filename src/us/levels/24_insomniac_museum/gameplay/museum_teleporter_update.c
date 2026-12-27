@@ -42,20 +42,20 @@ void museum_teleporter_update_us(struct Moby *a0) {
     struct MuseumTeleporterRecord *p = a0->pvar;
     u8 st = a0->state;
     if (st == 0) {
-        if (p->unk_0C != -1) {
-            struct Moby *m = (struct Moby *)(D_L24_001DF51C_003C2FE8 + (p->unk_0C << 8));
-            p->unk_10 = m;
+        if (p->moby_index != -1) {
+            struct Moby *m = (struct Moby *)(D_L24_001DF51C_003C2FE8 + (p->moby_index << 8));
+            p->linked_moby = m;
             p->position = m->position;
             p->rotation = m->rotation;
         } else {
-            p->unk_10 = 0;
+            p->linked_moby = 0;
         }
         p->unk_00 = 0;
         a0->update_dist = 0xFF;
         p->unk_14 = 0.0f;
         moby_set_state(a0, 1, -1);
     } else {
-        if (p->unk_04 == -1) {
+        if (p->cuboid_index == -1) {
             return;
         }
         if (p->unk_08 == -1) {
@@ -76,7 +76,7 @@ void museum_teleporter_update_us(struct Moby *a0) {
             } else {
                 hero_us.look_at_list = 0;
                 level_chunk_load(0, 0);
-                hero_teleport(D_L24_001DF600_003C2FE8 + (p->unk_04 << 7) + 0x30, D_L24_001DF600_003C2FE8 + (p->unk_04 << 7) + 0x70, 0, 1);
+                hero_teleport(D_L24_001DF600_003C2FE8 + (p->cuboid_index << 7) + 0x30, D_L24_001DF600_003C2FE8 + (p->cuboid_index << 7) + 0x70, 0, 1);
             }
             moby_set_state(a0, 3, -1);
             return;
@@ -99,11 +99,11 @@ void museum_teleporter_update_us(struct Moby *a0) {
         if (!(hero_pad_us->pressed & 0x10)) {
             return;
         }
-        if (p->unk_10 != 0) {
-            ((MuseumTeleporterVars2LinkedMoby *)p->unk_10)->unk_10 = *(vu0_q *)&p->position;
-            ((MuseumTeleporterVars2LinkedMoby *)p->unk_10)->unk_F0 = *(vu0_q *)&p->rotation;
-            ((u8 *)p->unk_10)[0x20] = 0;
-            moby_update_bounds_us(p->unk_10);
+        if (p->linked_moby != 0) {
+            ((MuseumTeleporterVars2LinkedMoby *)p->linked_moby)->unk_10 = *(vu0_q *)&p->position;
+            ((MuseumTeleporterVars2LinkedMoby *)p->linked_moby)->unk_F0 = *(vu0_q *)&p->rotation;
+            ((u8 *)p->linked_moby)[0x20] = 0;
+            moby_update_bounds_us(p->linked_moby);
         }
         p->unk_00 = 0;
         moby_set_state(a0, 2, -1);

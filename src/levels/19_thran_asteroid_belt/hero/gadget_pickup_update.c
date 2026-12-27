@@ -100,7 +100,7 @@ void gadget_pickup_update(struct Moby *moby) {
         moby_remove(self);
         break;
     case 3:
-        if (timer_tick_short(&pvars->unk_14) != 0) {
+        if (timer_tick_short(&pvars->timer) != 0) {
             struct Hero *hero_data;
             item_owned_23[0] = 1;
             item_new_23[0] = 1;

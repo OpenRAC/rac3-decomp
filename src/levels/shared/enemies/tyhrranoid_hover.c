@@ -66,7 +66,7 @@ void tyhrranoid_hover(struct Moby *moby) {
     f32 keep;
 
     moby_bob(moby, pvars->unk_3B0, pvars->unk_3B4, tyhrranoid_hover_bob_height, tyhrranoid_hover_bob_rate * 0.017453292f * 0.020000001f, -1.0f);
-    qzero(&pvars->unk_1F0);
+    qzero(&pvars->walker_velocity);
     keep = 1.0f - tyhrranoid_bank_ease;
     pvars->unk_204 = 0;
     moby_floats->rotation.x *= keep;
@@ -102,9 +102,9 @@ s32 tyhrranoid_fly_to_point(struct Moby *moby) {
     pvars->angle = angle;
     pvars->unk_3B4 = fast_sin(angle) * tyhrranoid_hover_bob_height;
     moby->position.z = moby->position.z + pvars->unk_3B4;
-    moby_bank_with_velocity(moby, pvars->velocity, pvars->turn_speed);
-    angle = fast_atan2(pvars->unk_130 - moby->position.x, pvars->unk_134 - moby->position.y);
-    angle_approach(yaw, &pvars->turn_speed, 0, angle, pvars->accel, pvars->top, pvars->mode);
+    moby_bank_with_velocity(moby, &pvars->walker.velocity.x, pvars->walker.turn_speed);
+    angle = fast_atan2(pvars->target_info.position.x - moby->position.x, pvars->target_info.position.y - moby->position.y);
+    angle_approach(yaw, &pvars->walker.turn_speed, 0, angle, pvars->walker.turn_accel, pvars->walker.turn_brake, pvars->walker.max_turn_speed);
     return result;
 }
 /* localdecomp:end func_L13_003AECE0 */
@@ -128,8 +128,8 @@ s32 tyhrranoid_fly_path(struct Moby *moby, s32 path_index) {
     pvars->angle = angle;
     pvars->unk_3B4 = fast_sin(angle) * tyhrranoid_hover_bob_height;
     moby->position.z += pvars->unk_3B4;
-    moby_bank_with_velocity(moby, pvars->velocity, pvars->turn_speed);
-    walker_turn_towards(moby, fast_atan2(pvars->unk_130 - moby->position.x, pvars->unk_134 - moby->position.y));
+    moby_bank_with_velocity(moby, &pvars->walker.velocity.x, pvars->walker.turn_speed);
+    walker_turn_towards(moby, fast_atan2(pvars->target_info.position.x - moby->position.x, pvars->target_info.position.y - moby->position.y));
     return result;
 }
 /* localdecomp:end func_L13_003AEDD8 */

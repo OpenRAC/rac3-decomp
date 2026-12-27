@@ -27,30 +27,30 @@ extern void game_spring(f32 *, s32 *, f32, f32, f32, f32);
 void hero_ground_settle_mp_us(struct HeroGroundSettleRecord *self) {
     HeroValueDecodeBuffer buf;
 
-    if (self->unk_1A06 != 0) {
-        if (self->unk_2DE == 0 && self->unk_2AC < 0.0f) {
-            f32 x = fabs_asm(self->unk_2AC);
+    if (self->gravity_mode != 0) {
+        if (self->air_frames == 0 && self->ground_distance < 0.0f) {
+            f32 x = fabs_asm(self->ground_distance);
             f32 y = fabs_asm(hero_up_component_mp(self, (f32 *)self->dir)) + 0.01f;
             if (x < y) {
                 u8 *v = self->unk_A0;
-                if (self->unk_216 == 0 || vec_distance_xy_us(self->unk_1D0, v) > self->unk_1F4 * 0.5f) {
-                    *(vu0_q *)v = *(vu0_q *)&self->unk_260;
+                if (self->wall_hit == 0 || vec_distance_xy_us(self->unk_1D0, v) > self->radius * 0.5f) {
+                    *(vu0_q *)v = *(vu0_q *)&self->ground_point;
                     return;
                 }
-                func_L01_00445208_0062E8B8(v, &self->unk_260, &self->rate, 0.0500000007f, 0.209999993f, 0.0833333358f);
+                func_L01_00445208_0062E8B8(v, &self->ground_point, &self->rate, 0.0500000007f, 0.209999993f, 0.0833333358f);
             } else {
-                func_L01_00445208_0062E8B8(self->unk_A0, &self->unk_260, &self->rate, 0.0500000007f, 0.209999993f, 0.0833333358f);
+                func_L01_00445208_0062E8B8(self->unk_A0, &self->ground_point, &self->rate, 0.0500000007f, 0.209999993f, 0.0833333358f);
             }
         } else {
             self->rate = 0;
         }
         return;
     }
-    if (self->unk_2DE == 0 && self->target2 < self->target) {
+    if (self->air_frames == 0 && self->target2 < self->target) {
         f32 f4 = self->target2;
         f32 f3 = self->target;
         if (fabs_asm(f4 - f3) < fabs_asm(self->unk_128) + 0.01f) {
-            if (self->unk_216 == 0 || vec_distance_xy_us(self->unk_1D0, self->unk_A0) > self->unk_1F4 * 0.5f) {
+            if (self->wall_hit == 0 || vec_distance_xy_us(self->unk_1D0, self->unk_A0) > self->radius * 0.5f) {
                 self->target2 = self->target;
             } else {
                 game_spring(&self->target2, &self->rate, self->target, 0.0500000007f, 0.170000002f, 0.0833333358f);
@@ -127,31 +127,31 @@ void hero_ground_settle_mp_us(struct HeroGroundSettleRecord *self) {
             goto zero;
         }
     }
-    if (self->unk_1A4 == 0.0f) {
-        f32 hi = self->unk_2E4;
+    if (self->flat_speed == 0.0f) {
+        f32 hi = self->high_z;
         f32 cur = self->target2;
         if (hi < cur) {
-            self->unk_2E4 = cur;
+            self->high_z = cur;
         } else {
-            f32 lo = self->unk_2E8;
+            f32 lo = self->current_z;
             if (cur < lo) {
-                self->unk_2E8 = cur;
+                self->current_z = cur;
             } else if (lo == 0.0f) {
-                self->unk_2E8 = cur;
+                self->current_z = cur;
             } else if (hi - lo < 0.03f) {
                 self->target2 = hi;
                 self->unk_2E0 = 1;
             } else {
                 self->unk_2E0 = 0;
-                self->unk_2E4 = 0.0f;
-                self->unk_2E8 = 0.0f;
+                self->high_z = 0.0f;
+                self->current_z = 0.0f;
             }
         }
     } else {
     zero:
         self->unk_2E0 = 0;
-        self->unk_2E4 = 0.0f;
-        self->unk_2E8 = 0.0f;
+        self->high_z = 0.0f;
+        self->current_z = 0.0f;
     }
     }
 }

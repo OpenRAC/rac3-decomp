@@ -55,44 +55,44 @@ void agent_of_doom_update_us(AgentOfDoomMoby *m) {
         AgentOfDoomVector *vp;
         if (moby_state_entered(m)) {
             AgentOfDoomMoby *p = hero_moby.p;
-            v->unk_1D0 = p;
+            v->goal_moby = p;
             v->unk_190.pos = p->pos;
-            v->unk_180.pos = p->pos;
-            v->unk_1A0.pos = p->pos;
+            v->waypoint.pos = p->pos;
+            v->searched_goal.pos = p->pos;
             agent_of_doom_find_way(m, 12.0f);
-            v->unk_170.pos = m->pos;
+            v->search_position.pos = m->pos;
             walker_set_params(m, 0.003611111f, 0.041666668f, 0.0034906587f, 0.20943953f);
         }
         mode = agent_drop_check((u8 *)m);
         if (mode == 0) {
             agent_of_doom_go_straight(m);
             pos0.pos = hero_position_us;
-            if (vec_distance_xy_us(&v->unk_1A0, &pos0) > 1.0f) {
-                v->unk_180.pos = v->unk_1D0->pos;
-                v->unk_1A0.pos = v->unk_1D0->pos;
+            if (vec_distance_xy_us(&v->searched_goal, &pos0) > 1.0f) {
+                v->waypoint.pos = v->goal_moby->pos;
+                v->searched_goal.pos = v->goal_moby->pos;
                 agent_of_doom_find_way(m, 12.0f);
-                v->unk_170.pos = m->pos;
-                v->unk_1C0 = 0;
+                v->search_position.pos = m->pos;
+                v->stuck_frames = 0;
             }
-            vp = &v->unk_180;
+            vp = &v->waypoint;
             if (vec_distance_xy_us(&m->pos, vp) < 0.75f) {
-                v->unk_180.pos = v->unk_1D0->pos;
-                v->unk_1A0.pos = v->unk_1D0->pos;
+                v->waypoint.pos = v->goal_moby->pos;
+                v->searched_goal.pos = v->goal_moby->pos;
                 agent_of_doom_find_way(m, 12.0f);
-                v->unk_170.pos = m->pos;
-                v->unk_1C0 = 0;
+                v->search_position.pos = m->pos;
+                v->stuck_frames = 0;
             }
-            if (vec_distance_xy_us(&m->pos, &v->unk_170) > 4.0f) {
-                v->unk_180.pos = v->unk_1D0->pos;
-                v->unk_1A0.pos = v->unk_1D0->pos;
+            if (vec_distance_xy_us(&m->pos, &v->search_position) > 4.0f) {
+                v->waypoint.pos = v->goal_moby->pos;
+                v->searched_goal.pos = v->goal_moby->pos;
                 agent_of_doom_find_way(m, 12.0f);
-                v->unk_170.pos = m->pos;
-                v->unk_1C0 = 0;
+                v->search_position.pos = m->pos;
+                v->stuck_frames = 0;
             }
-            v->unk_190.pos = v->unk_1D0->pos;
+            v->unk_190.pos = v->goal_moby->pos;
             yp = &m->yaw;
             walker_step(m, vp, m->yaw);
-            ang = fast_atan2_us(v->unk_180.f[0] - m->pf[0], v->unk_180.f[1] - m->pf[1]);
+            ang = fast_atan2_us(v->waypoint.f[0] - m->pf[0], v->waypoint.f[1] - m->pf[1]);
             angle_approach(yp, ang, v->goal, 0.008726646f, 0.008726646f, 0.5235988f, 0);
         }
         if (vec_distance_xy_us(&m->pos, &hero_position_us) < 2.0f) {
@@ -346,47 +346,47 @@ void agent_of_doom_update_us(AgentOfDoomMoby *m) {
             AgentOfDoomMoby *p;
             walker_set_params(m, 0.003611111f, 0.041666668f, 0.0034906587f, 0.20943953f);
             p = v->moby;
-            v->unk_1D0 = p;
+            v->goal_moby = p;
             v->unk_190.pos = p->pos;
-            v->unk_180.pos = p->pos;
-            v->unk_1A0.pos = p->pos;
+            v->waypoint.pos = p->pos;
+            v->searched_goal.pos = p->pos;
             agent_of_doom_find_way(m, 12.0f);
-            v->unk_170.pos = m->pos;
+            v->search_position.pos = m->pos;
             m->glow_color = 0x80202080;
         }
         mode = agent_drop_check((u8 *)m);
         if (mode == 0) {
             agent_of_doom_go_straight(m);
-            pos0.pos = v->unk_1D0->pos;
-            if (vec_distance_xy_us(&v->unk_1A0, &pos0) > 1.0f) {
-                v->unk_180.pos = v->unk_1D0->pos;
-                v->unk_1A0.pos = v->unk_1D0->pos;
+            pos0.pos = v->goal_moby->pos;
+            if (vec_distance_xy_us(&v->searched_goal, &pos0) > 1.0f) {
+                v->waypoint.pos = v->goal_moby->pos;
+                v->searched_goal.pos = v->goal_moby->pos;
                 agent_of_doom_find_way(m, 12.0f);
-                v->unk_170.pos = m->pos;
-                v->unk_1C0 = 0;
+                v->search_position.pos = m->pos;
+                v->stuck_frames = 0;
             }
             pp = &m->pos;
-            vp = &v->unk_180;
+            vp = &v->waypoint;
             if (vec_distance_xy_us(pp, vp) < 0.75f) {
-                v->unk_180.pos = v->unk_1D0->pos;
-                v->unk_1A0.pos = v->unk_1D0->pos;
+                v->waypoint.pos = v->goal_moby->pos;
+                v->searched_goal.pos = v->goal_moby->pos;
                 agent_of_doom_find_way(m, 12.0f);
-                v->unk_170.pos = m->pos;
-                v->unk_1C0 = 0;
+                v->search_position.pos = m->pos;
+                v->stuck_frames = 0;
             }
-            if (vec_distance_xy_us(pp, &v->unk_170) > 4.0f) {
-                v->unk_180.pos = v->unk_1D0->pos;
-                v->unk_1A0.pos = v->unk_1D0->pos;
+            if (vec_distance_xy_us(pp, &v->search_position) > 4.0f) {
+                v->waypoint.pos = v->goal_moby->pos;
+                v->searched_goal.pos = v->goal_moby->pos;
                 agent_of_doom_find_way(m, 12.0f);
-                v->unk_170.pos = m->pos;
-                v->unk_1C0 = 0;
+                v->search_position.pos = m->pos;
+                v->stuck_frames = 0;
             }
             yp = &m->yaw;
             walker_step(m, vp, m->yaw);
-            ang = fast_atan2_us(v->unk_180.f[0] - m->pf[0], v->unk_180.f[1] - m->pf[1]);
+            ang = fast_atan2_us(v->waypoint.f[0] - m->pf[0], v->waypoint.f[1] - m->pf[1]);
             angle_approach(yp, ang, v->goal, 0.008726646f, 0.008726646f, 0.5235988f, 0);
         }
-        v->unk_190.pos = v->unk_1D0->pos;
+        v->unk_190.pos = v->goal_moby->pos;
         if (mode == 1) {
             if (v->target <= m->pf[2] || fabs_asm(m->pf[2] - v->target) < 0.5f) {
                 moby_set_state(m, 7, -1);

@@ -21,7 +21,7 @@ extern void vec_scale_us(f32 *,f32 *,f32);
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10;
+    /* 0x10 */ f32 scale;
 } CoilBallArcsSendObj;
 
 typedef struct {
@@ -73,7 +73,7 @@ void coil_ball_arcs_send_us(struct Moby *m, u8 *attachment, s32 life) {
   obj=moby_damage_record_us(attachment);
   if(obj) {
    moby_gravity_up(attachment,(f32 *)&offset,1);
-   vec_scale_us((f32 *)&offset,(f32 *)&offset,obj->unk_10);
+   vec_scale_us((f32 *)&offset,(f32 *)&offset,obj->scale);
    vec_add_ba(&p->attached,&offset,attachment+0x10);
   } else {
    *(vu0_q *)&p->attached=((CoilBallArcsSendAttachment *)attachment)->unk_10;

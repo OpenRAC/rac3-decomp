@@ -52,46 +52,46 @@ void hero_init_mp_us(struct HeroRecord *g, struct Moby *obj, void *pos, void *ro
         saved[i] = ((HeroInitMpUnk478Entry *)(&g->unk_428[80]))[i].unk_00;
     }
     if (obj == 0) {
-        obj = g->unk_2524;
+        obj = g->body_moby;
     }
     ids = (s16 *)&g->unk_1A15[923];
     handles = (s32 *)&g->unk_1A15[2539];
     col = &g->unk_10AC[244];
-    pos2 = &g->unk_A0;
+    pos2 = &g->position;
     ctl = &g->unk_1A15[43];
     (*(MpHeroInitVTable **)&g->unk_00[20])->unk_20(g);
-    g->unk_2544 = id;
+    g->player_index = id;
     hero_joint_springs_init_mp(g);
     for (i = 0; i < 6; i++) {
         saved[i] = ((HeroInitMpUnk478Entry *)(&g->unk_428[80]))[i].unk_00;
     }
-    g->unk_2524 = obj;
+    g->body_moby = obj;
     obj->mode_flags |= 8;
     moby_set_guber(g, obj);
-    *(vu0_q *)&((struct Moby *)g->unk_2524)->position = *(vu0_q *)pos;
-    *(vu0_q *)&((struct Moby *)g->unk_2524)->rotation = *(vu0_q *)rot;
-    *(vu0_q *)&g->unk_A0 = *(vu0_q *)pos;
-    *(vu0_q *)&g->unk_B0 = *(vu0_q *)rot;
-    m = g->unk_2524;
+    *(vu0_q *)&((struct Moby *)g->body_moby)->position = *(vu0_q *)pos;
+    *(vu0_q *)&((struct Moby *)g->body_moby)->rotation = *(vu0_q *)rot;
+    *(vu0_q *)&g->position = *(vu0_q *)pos;
+    *(vu0_q *)&g->rotation = *(vu0_q *)rot;
+    m = g->body_moby;
     mat3_from_euler_vu0_us(m + 0xC0, m + 0xF0);
-    vec_set_length_us(pb, (u8 *)g->unk_2524 + 0xE0, -3.0f);
-    vec_set_length_us(pa, (u8 *)g->unk_2524 + 0xE0, 1.0f);
-    __asm__("lqc2 %0, %1" : "=j"(vc) : "m"(*(vu0_v4 *)&g->unk_A0));
+    vec_set_length_us(pb, (u8 *)g->body_moby + 0xE0, -3.0f);
+    vec_set_length_us(pa, (u8 *)g->body_moby + 0xE0, 1.0f);
+    __asm__("lqc2 %0, %1" : "=j"(vc) : "m"(*(vu0_v4 *)&g->position));
     __asm__("lqc2 %0, %1" : "=j"(va) : "m"(a));
     __asm__("vadd.xyz %0, %1, %2" : "=j"(va) : "j"(va), "j"(vc));
     __asm__("sqc2 %1, %0" : "=m"(a) : "j"(va) : "memory");
     __asm__("lqc2 %0, %1" : "=j"(vb) : "m"(b));
     __asm__("vadd.xyz %0, %1, %2" : "=j"(vb) : "j"(vb), "j"(vc));
     __asm__("sqc2 %1, %0" : "=m"(b) : "j"(vb));
-    if (coll_line_us(pa, pb, 2, g->unk_2524, 0)) {
-        *(vu0_q *)&g->unk_A0 = coll_hit_point_mp_us;
+    if (coll_line_us(pa, pb, 2, g->body_moby, 0)) {
+        *(vu0_q *)&g->position = coll_hit_point_mp_us;
     }
-    ((struct Moby *)g->unk_2524)->mode_flags |= 2;
-    g->unk_424 = g->unk_2524;
+    ((struct Moby *)g->body_moby)->mode_flags |= 2;
+    g->unk_424 = g->body_moby;
     hero_l39_ground_probe_mp(g);
     hero_moby_sync_mp(g);
     hero_anim_snap_mp(g, 0, 0);
-    g->unk_2502 = -1;
+    g->team = -1;
     for (i = 0; i < 2; i++) {
         ids[i] = -1;
     }
@@ -103,31 +103,31 @@ void hero_init_mp_us(struct HeroRecord *g, struct Moby *obj, void *pos, void *ro
     }
     g->unk_2478 = 2.125f;
     g->unk_247C = 1.25f;
-    g->unk_10A0 = rand_int_mp_us(0xB4, 0x12C);
+    g->idle_look_timer = rand_int_mp_us(0xB4, 0x12C);
     g->unk_24AC = 0;
-    g->unk_10A4 = 0.007f;
-    g->unk_10A8 = 0.3f;
+    g->idle_look_rate = 0.007f;
+    g->idle_look_damping = 0.3f;
     g->unk_FA0 = 1.16f;
-    g->unk_2498 = 37.0f;
-    g->unk_249C = 13.0f;
+    g->jump_height_override = 37.0f;
+    g->pull_length = 13.0f;
     g->unk_24B4 = 11;
-    fps_cam_init_us(col, pos2, g->unk_B0.z, 0.0f, g->unk_424);
-    g->unk_132C = 1.15f;
-    if (g->unk_1A14 != 0) {
+    fps_cam_init_us(col, pos2, g->rotation.z, 0.0f, g->unk_424);
+    g->look_eye_height = 1.15f;
+    if (g->is_local != 0) {
         g->unk_1288 = &g->unk_10AC[84];
         g->unk_128C = &g->unk_10AC[132];
     } else {
         g->unk_1288 = &g->unk_00[32];
         g->unk_128C = &g->unk_00[96];
     }
-    g->unk_1280 |= 1;
+    g->look_cam_flags |= 1;
     g->unk_1284 = mp_auto_aim_search;
-    g->unk_12CC = g->unk_24C9;
-    g->unk_12D8 = g->unk_2544;
+    g->unk_12CC = g->local_player;
+    g->unk_12D8 = g->player_index;
     g->unk_12D0 = g;
-    if (mp_player_settings_us.time[g->unk_2544] == 1) {
+    if (mp_player_settings_us.time[g->player_index] == 1) {
         g->unk_1260 = -6.0f;
-        g->unk_12C4 = 6.0f;
+        g->look_cam_offset_len = 6.0f;
         g->unk_1268 = 0;
     }
     g->unk_24D8 = -1;

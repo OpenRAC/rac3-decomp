@@ -25,45 +25,45 @@ extern void music_channel_ready_callback(s32, long);
    system for its status, and frees it (track -1) once it is idle. */
 void stream_channel_update_mp(MpStreamChannelState *channel) {
     s32 handle;
-    if (channel->unk_0A != 9 && channel->unk_00 != 0 && channel->unk_00 != 0xFFFFFFFF) {
-        if (channel->unk_0A == 5) {
-            if (channel->unk_00 == 0) {
-                channel->unk_0A = 0;
+    if (channel->state != 9 && channel->handle != 0 && channel->handle != 0xFFFFFFFF) {
+        if (channel->state == 5) {
+            if (channel->handle == 0) {
+                channel->state = 0;
             } else {
-                sound_stop_handle(channel->unk_00);
-                channel->unk_0A = 6;
+                sound_stop_handle(channel->handle);
+                channel->state = 6;
             }
-        } else if (channel->unk_0A == 6) {
-            if (channel->unk_00 == 0) channel->unk_0A = 0;
+        } else if (channel->state == 6) {
+            if (channel->handle == 0) channel->state = 0;
         }
-        if (channel->unk_00 != 0) {
-            if (channel->unk_0C & 0x8000) {
-                if (!(channel->unk_0A & 0x8000)) {
-                    sound_pause_vag(channel->unk_00);
-                    channel->unk_0A |= 0x8000;
+        if (channel->handle != 0) {
+            if (channel->control & 0x8000) {
+                if (!(channel->state & 0x8000)) {
+                    sound_pause_vag(channel->handle);
+                    channel->state |= 0x8000;
                 }
-                if (timer_tick_short(channel->unk_0E) == 2) channel->unk_0C = 4;
-            } else if (channel->unk_0A & 0x8000) {
-                sound_resume_vag_short(channel->unk_00);
-                channel->unk_0A ^= 0x8000;
+                if (timer_tick_short(channel->unk_0E) == 2) channel->control = 4;
+            } else if (channel->state & 0x8000) {
+                sound_resume_vag_short(channel->handle);
+                channel->state ^= 0x8000;
             }
-            if (!(channel->unk_0A & 0x8000)) {
-                if (channel->unk_0A == 1 || channel->unk_0A == 8 || channel->unk_0A == 9) {
-                } else if (channel->unk_0A != 2 && channel->unk_0A != 3) {
-                    handle = channel->unk_00;
-                    channel->unk_00 = 0xFFFFFFFF;
+            if (!(channel->state & 0x8000)) {
+                if (channel->state == 1 || channel->state == 8 || channel->state == 9) {
+                } else if (channel->state != 2 && channel->state != 3) {
+                    handle = channel->handle;
+                    channel->handle = 0xFFFFFFFF;
                     sound_query_stream_time(handle, stream_channel_position_callback, (u32)channel);
                     sound_query_stream_remaining(handle, music_remaining_time_callback, (u32)channel);
                     sound_query_playing(handle, stream_poll_callback, (u32)channel);
-                } else if (channel->unk_00 != 0xFFFFFFFF && channel->unk_0A == 2) {
-                    sound_query_stream_buffered(channel->unk_00, music_channel_ready_callback, (u32)channel);
+                } else if (channel->handle != 0xFFFFFFFF && channel->state == 2) {
+                    sound_query_stream_buffered(channel->handle, music_channel_ready_callback, (u32)channel);
                 }
             }
         }
-    } else if (channel->unk_0A == 7 || channel->unk_00 == 0) {
-        channel->unk_0A = 0;
+    } else if (channel->state == 7 || channel->handle == 0) {
+        channel->state = 0;
     }
-    if (channel->unk_0A == 0) channel->unk_04 = -1;
+    if (channel->state == 0) channel->track = -1;
 }
 /* localdecomp:end func_L39_005C1F38 */
 

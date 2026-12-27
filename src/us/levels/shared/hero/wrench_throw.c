@@ -47,7 +47,7 @@ extern void moby_anim_blend_us(void *, s32, s32, s32);
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0x68];
-    /* 0x68 */ u8 *unk_68;
+    /* 0x68 */ u8 *pvar;
 } WrenchThrowMoby;
 
 /* Releases the thrown wrench from the hand, giving it its direction (the camera's aim in first
@@ -78,10 +78,10 @@ void wrench_throw_us(void)
         ((WrenchThrowHero *)&hero_us)->active=1;
         if(first_person && ((WrenchThrowHero *)&hero_us)->mode!=127)
             hero_play_sound(17,0);
-        vars=((WrenchThrowMoby *)moby)->unk_68;
+        vars=((WrenchThrowMoby *)moby)->pvar;
         moby[0x20]=10;
         if(hero_camera_allowed()!=2) {
-            if(((WrenchThrowHero *)&hero_us)->unk_298<1.2f && ((WrenchThrowHero *)&hero_us)->unk_2A0>0.663225114f && ((WrenchThrowHero *)&hero_us)->unk_2A4==0)
+            if(((WrenchThrowHero *)&hero_us)->wall_height<1.2f && ((WrenchThrowHero *)&hero_us)->wall_normal_pitch>0.663225114f && ((WrenchThrowHero *)&hero_us)->unk_2A4==0)
                 vars->unk_76=1;
         }
         vel=&vars->unk_00[64];
@@ -104,7 +104,7 @@ void wrench_throw_us(void)
         matrix_to_angles_us(matrix,moby+0xF0);
         vars->unk_64=0;
         vars->unk_60=0.383333355f;
-        if(((WrenchThrowHero *)&hero_us)->unk_184<0.333333343f) {
+        if(((WrenchThrowHero *)&hero_us)->carried_distance<0.333333343f) {
             u8 *sound=((WrenchThrowHero *)&hero_us)->sound;
             initialize_moby_transform_history(moby,sound);
             moby_trail_add(sound,48,3,0.0f);

@@ -19,13 +19,13 @@ extern void hero_scale_up_component_mp(void *, void *, void *, f32);
 typedef struct Rec_00626D38 {
     u8 pad0[0x10];
     vu0_v4 pos;
-    TakeHitMoby *unk_20;
-    s32 unk_24;
-    u8 unk_28;
+    TakeHitMoby *target;
+    s32 flags;
+    u8 kind;
     u8 pad29[7];
     s32 unk_30;
     u8 pad34[4];
-    TakeHitMoby *unk_38;
+    TakeHitMoby *owner;
     u8 pad3C[4];
 } Rec_00626D38;
 
@@ -226,10 +226,10 @@ s32 hero_take_hit_mp_us(struct MpHero *g, s32 a1) {
     m = 0;
     if (((TakeHitMoby *)g->body_moby)->hit != 0xFF) {
         rec = &D_L39_00263AC0[((TakeHitMoby *)g->body_moby)->hit];
-        m = rec->unk_20;
+        m = rec->target;
     }
     if (rec != 0) {
-        bit = rec->unk_24 >> 3;
+        bit = rec->flags >> 3;
         bit &= 1;
     } else {
         bit = 0;
@@ -298,21 +298,21 @@ s32 hero_take_hit_mp_us(struct MpHero *g, s32 a1) {
     if (((TakeHitMoby *)g->body_moby)->hit == 0xFF) {
         return 0;
     }
-    if (rec->unk_38 != (TakeHitMoby *)g->body_moby) {
+    if (rec->owner != (TakeHitMoby *)g->body_moby) {
         return 0;
     }
-    if ((rec->unk_24 & 9) == 0) {
+    if ((rec->flags & 9) == 0) {
         return 0;
     }
     if (D_001DA8E0_sda_00624560 != 0 && hero_record_attacker_mp(g, m, bit) == 0 && bit == 0) {
         return 0;
     }
-    o = rec->unk_20;
+    o = rec->target;
     flag = 1;
     g->attacker = o;
     if (IsLocal_00626D38(g)) {
         flag = 0;
-    } else if (g->unk_24D0 == 3 && (rec->unk_24 & 0x1000000) == 0) {
+    } else if (g->unk_24D0 == 3 && (rec->flags & 0x1000000) == 0) {
         s32 isx = o != 0 && o->oclass == 0x1097 && o->pvar != 0 && o->pvar->unk_39 != 0;
         if (!IsLocal_00626D38(g) && isx) {
             flag = 0;
@@ -340,7 +340,7 @@ s32 hero_take_hit_mp_us(struct MpHero *g, s32 a1) {
             return 0;
         }
     }
-    open = g->unk_24D0 == 3 && (rec->unk_24 & 0x1000000) == 0;
+    open = g->unk_24D0 == 3 && (rec->flags & 0x1000000) == 0;
     if (a1 == 0) {
         return 1;
     }
@@ -359,15 +359,15 @@ s32 hero_take_hit_mp_us(struct MpHero *g, s32 a1) {
             if (rec->pos.w == 5627.9248f) {
                 big = 1;
             }
-        } else if (rec->unk_20 != 0) {
-            vec_sub_ba(&v, &g->position, &rec->unk_20->pos);
+        } else if (rec->target != 0) {
+            vec_sub_ba(&v, &g->position, &rec->target->pos);
         } else {
             hero_point_local_mp(g, &v, 0, -1.0f, 0.0f, 0.0f);
         }
         if ((DecU_00626D38(&g->state) ^ 0x37) == 0) {
             ((TakeHitMoby *)g->body_moby)->mode_flags &= 0x7FFF;
         }
-        if ((DecU_00626D38(&g->state) ^ 0x8F) == 0 && !(rec->unk_24 & 8)) {
+        if ((DecU_00626D38(&g->state) ^ 0x8F) == 0 && !(rec->flags & 8)) {
             struct MobyHit *h = damage_queue_get((void *)g->body_moby, 1, 0);
             if (h != 0) {
                 hero_take_damage_mp_us(g, (s32)h->damage);
@@ -383,7 +383,7 @@ s32 hero_take_hit_mp_us(struct MpHero *g, s32 a1) {
             hero_play_sound_mp(g, 0x14, 0);
             return 0;
         }
-        if (rec->unk_24 & 8) {
+        if (rec->flags & 8) {
             ((TakeHitHeroVtable *)g->vtable)->unk_34(g, 0x8E, 1, 0, 1);
             g->timer_320 = 0xC8;
         } else {
@@ -403,7 +403,7 @@ s32 hero_take_hit_mp_us(struct MpHero *g, s32 a1) {
             stop = 1;
         } else {
             hero_shape_knockback_mp(g, &v, big, g->on_magnet_ground != 0 ? 0.0f : 0.055000003427267075f, 0.028333336114883423f);
-            if (big != 0 && rec->unk_28 == 4) {
+            if (big != 0 && rec->kind == 4) {
                 hero_scale_up_component_mp(g, &v, &v, 2.0f);
             }
         }

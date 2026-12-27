@@ -17,21 +17,21 @@ typedef struct S_006A3AB0_Cfg {
 typedef struct GameInfoScreen {
     u8 pad0[0x110];
     struct MpWidget *items[21];
-    struct MpWidget *unk_164;
-    struct MpWidget *unk_168;
+    struct MpWidget *roster;
+    struct MpWidget *local_players;
     struct MpWidget *unk_16C;
     u8 pad170[0x290 - 0x170];
     s32 state;
     u8 pad294[0x2A8 - 0x294];
     s32 world_id;
-    s32 unk_2AC;
-    s32 unk_2B0;
+    s32 needs_password;
+    s32 channel_id;
     s32 join_option;
-    S_006A3AB0_Cfg *unk_2B8;
-    s32 unk_2BC;
-    s32 unk_2C0;
+    S_006A3AB0_Cfg *listing;
+    s32 player_count;
+    s32 capacity;
     u8 pad2C4[0xC];
-    s32 unk_2D0[8];
+    s32 accounts[8];
     u8 pad2F0[0x24];
     s32 state2;
     u8 weapons[8];
@@ -42,7 +42,7 @@ typedef struct GameInfoScreen {
     u8 nodes;
     u8 pad331[3];
     s32 style;
-    s32 unk_338;
+    s32 teams;
     u8 charge_boots;
     u8 spawn_with_weapons;
     u8 base_defenses;
@@ -100,7 +100,7 @@ s32 mp_game_info_input_us(GameInfoScreen *self, s32 ev) {
         flag = 1;
     }
     mp_game_info_refresh_us(self, flag);
-    if (self->unk_2B8 == 0 || self->unk_2B8->unk_30 == 0) {
+    if (self->listing == 0 || self->listing->unk_30 == 0) {
         if (((struct MpNetworkState *)mp_network_state_us)->errors < 10) {
             struct MpMenuManager *g0 = D_001DC1E4_sda;
             mp_menu_message_box(g0, text_get_us(0x131F), mp_game_info_empty_text_us, 4, 0, 0.6f);
@@ -149,12 +149,12 @@ s32 mp_game_info_input_us(GameInfoScreen *self, s32 ev) {
         level_sound_play_now(4, 0, 0);
         sound_update_mp_us();
         st = self->state;
-        if (st == 0x14 && self->unk_2BC != 0) {
-            self->unk_164->vtable->set_active(self->unk_164, 1);
-            self->unk_164->vtable->notify_state(self->unk_164, 3, 0);
+        if (st == 0x14 && self->player_count != 0) {
+            self->roster->vtable->set_active(self->roster, 1);
+            self->roster->vtable->notify_state(self->roster, 3, 0);
             mp_menu_select_item_us(self, 0x15, 0);
-            self->unk_164->vtable->set_always_active(self->unk_164, 1);
-            self->unk_164->vtable->set_cursor(self->unk_164, 0);
+            self->roster->vtable->set_always_active(self->roster, 1);
+            self->roster->vtable->set_cursor(self->roster, 0);
             return 1;
         }
         if (st == 0x17) {
@@ -167,20 +167,20 @@ s32 mp_game_info_input_us(GameInfoScreen *self, s32 ev) {
 
             self->unk_16C->vtable->set_name(self->unk_16C, text_get_us(0x1184));
             self->unk_16C->vtable->set_font_mode(self->unk_16C, 1);
-            if (~self->unk_2B0 == 0 || isPlayer_006A3AB0(ply, self->unk_2B0)) {
+            if (~self->channel_id == 0 || isPlayer_006A3AB0(ply, self->channel_id)) {
             x = 0;
-            n = self->unk_168->vtable->get_value(self->unk_168);
+            n = self->local_players->vtable->get_value(self->local_players);
             name[0] = 0;
             text[0] = 0;
-            if (self->unk_2B8 != 0) {
+            if (self->listing != 0) {
                 mp_game_settings_create(&info);
-                mp_game_settings_unpack(&info, self->unk_2B8);
+                mp_game_settings_unpack(&info, self->listing);
                 if (mp_game_settings_get(&info, 0xC) == 2) {
                     x = ((struct S_006A3AB0_Ply *)mgr->clan)->unk_00 != mp_game_settings_get(&info, 0xD);
                 }
                 mp_game_settings_dispose(&info, 2);
             }
-            if (self->unk_2AC == 1) {
+            if (self->needs_password == 1) {
                 g = D_L39_00247A74_006A12A0;
                 mp_menu_text_input(g, text_get_us(0x1183), text, 0, 0x11, 1, 0);
             }
@@ -188,13 +188,13 @@ s32 mp_game_info_input_us(GameInfoScreen *self, s32 ev) {
             if (mp_game_join_us(a, self->world_id, text, n, x, self->join_option)) {
                 D_001DC1E4_sda->goto_id = 0x21;
             } else {
-            if (((struct MpNetworkState *)mp_network_state_us)->join_error == 1 || self->unk_2BC == self->unk_2C0) {
+            if (((struct MpNetworkState *)mp_network_state_us)->join_error == 1 || self->player_count == self->capacity) {
                 g = ((struct MpNetworkState *)mp_network_state_us)->join_error == 1 ? D_001DC1E4_sda : D_L39_00247A74_006A12A0;
                 mp_menu_message_box(g, text_get_us(0x12F5), mp_game_info_empty_text_us, 4, 0, 0.6f);
             } else if (((struct MpNetworkState *)mp_network_state_us)->join_error == 3) {
                 g = D_L39_00247A74_006A12A0;
                 mp_menu_message_box(g, text_get_us(0x12F6), mp_game_info_empty_text_us, 4, 0, 0.6f);
-            } else if (self->unk_2AC == 1) {
+            } else if (self->needs_password == 1) {
                 g = D_001DC1E4_sda;
                 mp_menu_message_box(g, text_get_us(0x18C3), mp_game_info_empty_text_us, 4, 0, 0.6f);
             } else {
@@ -212,22 +212,22 @@ s32 mp_game_info_input_us(GameInfoScreen *self, s32 ev) {
             }
             return 1;
         } else if (st == 0x15) {
-            u32 i = self->unk_164->vtable->get_cursor(self->unk_164);
+            u32 i = self->roster->vtable->get_cursor(self->roster);
             if (i < 8 && D_001DC1E4_sda->screens[27] != 0) {
-                mp_player_details_select(D_001DC1E4_sda->screens[27], self->unk_2D0[i], 0);
+                mp_player_details_select(D_001DC1E4_sda->screens[27], self->accounts[i], 0);
                 D_L39_00247A74_006A12A0->goto_id = 0x1B;
             }
             return 1;
         } else if (st == 0x13) {
             mp_menu_run_ctf_options(D_L39_00247A74_006A12A0, self->mode, self->minutes, self->kill_limit, self->nodes,
                               self->captures, self->style, self->weapons, self->charge_boots, self->spawn_with_weapons,
-                              self->base_defenses, self->unlimited_ammo, self->unk_338 != 0);
+                              self->base_defenses, self->unlimited_ammo, self->teams != 0);
             return 1;
         }
     }
     if (ev == 5 && self->state == 0x15) {
-        self->unk_164->vtable->set_active(self->unk_164, 0);
-        self->unk_164->vtable->notify_state(self->unk_164, 2, 0);
+        self->roster->vtable->set_active(self->roster, 0);
+        self->roster->vtable->notify_state(self->roster, 2, 0);
         mp_menu_select_item_us(self, 0x14, 0);
         return 1;
     }
@@ -236,7 +236,7 @@ s32 mp_game_info_input_us(GameInfoScreen *self, s32 ev) {
         s32 k;
         s32 last;
 
-        self->unk_164->vtable->set_text_position(self->unk_164, &v[0], &v[1]);
+        self->roster->vtable->set_text_position(self->roster, &v[0], &v[1]);
         self->items[self->state]->vtable->set_text_style(self->items[self->state], &v[2], &v[3]);
         mp_menu_highlight_set(self, 0, 3, 3, v[0] + v[2] * 0.5f, v[1], v[2] * 1.228f, v[3], 0.004f, 1.225f);
         k = self->items[self->state]->vtable->get_cursor(self->items[self->state]);
@@ -261,8 +261,8 @@ s32 mp_game_info_input_us(GameInfoScreen *self, s32 ev) {
         mp_menu_highlight_set(self, 0, 3, 3, v[0], v[1], v[2], v[3], 0.1f, 0.1f);
         mp_menu_highlight_move(self, 0, 1, 3, v[0] + 0.033f, v[1]);
     }
-    if (self->unk_168->vtable->get_value(self->unk_168) == 2 && mp_active_player_count() == 1) {
-        self->unk_168->vtable->set_value(self->unk_168, 1);
+    if (self->local_players->vtable->get_value(self->local_players) == 2 && mp_active_player_count() == 1) {
+        self->local_players->vtable->set_value(self->local_players, 1);
     }
     mp_game_info_update_focus(self);
     return 0;

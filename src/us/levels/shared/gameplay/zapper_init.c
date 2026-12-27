@@ -45,32 +45,32 @@ s32 zapper_init_us(struct Moby *m) {
     v->reaction.probe_range = 0.5f;
     v->reaction.state = 0xB;
     v->reaction.behavior = 3;
-    v->reaction.unk_77 = 1;
+    v->reaction.no_flinch = 1;
     v->reaction.probe_offset = 0.5f;
     v->reaction.repel = 0.15f;
     v->reaction.finish_frame = 0xFF;
     v->move_flags = f | 1;
-    v->unk_70 = 0.45f;
-    v->unk_74 = 0.1f;
-    v->reaction.unk_78 = 0;
-    v->reaction.unk_79 = 0;
-    v->reaction.unk_7A = 0;
-    v->unk_78 = 1.0f;
-    v->unk_7C = 60.0f;
-    v->unk_80 = 2.0943952f;
-    v->unk_A0 = 0.34906584f;
+    v->walker_radius = 0.45f;
+    v->clearance = 0.1f;
+    v->reaction.light_hit_key = 0;
+    v->reaction.heavy_hit_key = 0;
+    v->reaction.death_key = 0;
+    v->step_up = 1.0f;
+    v->step_down = 60.0f;
+    v->max_slope = 2.0943952f;
+    v->turn_limit = 0.34906584f;
     v->unk_9C = 0;
     if (v->unk_2F4 == 0) {
         v->move_flags = f | 5;
     }
     walker_set_params(m, 0.0044444445f, 0.083333336f, 0.0069813174f, 0.20943953f);
-    v->damage.unk_28 = 0x14;
-    v->damage.unk_2A = 0xE;
+    v->damage.look_distance = 0x14;
+    v->damage.look_height = 0xE;
     if (v->damage.max_health == 0) {
         v->damage.health = 1.0f;
         v->damage.max_health = 1;
     }
-    v->damage.unk_09 = 1;
+    v->damage.hit_sound = 1;
     v->damage.life_state = 1;
     v->damage.aim_height = 0.75f;
     moby_set_state(m, 3, 0);

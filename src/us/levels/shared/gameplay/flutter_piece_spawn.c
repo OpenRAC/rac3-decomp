@@ -33,14 +33,14 @@ FlutterSpawnMoby *flutter_piece_spawn_us(s32 unused, vu0_q *pos, f32 *vel) {
 
     obj = (FlutterSpawnMoby *)moby_spawn_us(0x1AC, 0x80);
     if (obj != 0) {
-        obj->unk_30 = 0x40;
-        obj->unk_32 = 0x20;
-        obj->unk_31 = 1;
-        obj->unk_34 |= 0x1000;
-        obj->unk_20 = 0;
-        obj->unk_BC = 0;
+        obj->update_dist = 0x40;
+        obj->draw_dist = 0x20;
+        obj->in_view = 1;
+        obj->mode_flags |= 0x1000;
+        obj->state = 0;
+        obj->class_byte = 0;
         *(vu0_q *)&obj->x = *pos;
-        st = obj->unk_68;
+        st = obj->pvar;
         obj->z += rand_range_us(0.2f, 0.7f);
         obj->x += vel[0] * 3.0f;
         obj->y += vel[1] * 3.0f;
@@ -58,7 +58,7 @@ FlutterSpawnMoby *flutter_piece_spawn_us(s32 unused, vu0_q *pos, f32 *vel) {
         st->angle = rand_angle_us();
         st->angle2 = rand_angle_us();
         st->unk_1C = rand_int_us((s32)((f32)flutter_piece_lifetime_frames_us * 0.7f), (s32)((f32)flutter_piece_lifetime_frames_us * 1.2f));
-        obj->unk_2C = obj->unk_2C * flutter_piece_scale_factor_us;
+        obj->scale = obj->scale * flutter_piece_scale_factor_us;
         st->unk_20 = rand_range_us(-1.2f, -0.4f) * 0.016666668f;
         vec_scale_us(obj->unk_D0, obj->unk_D0, 0.5f);
         moby_update_bounds_us((u8 *)obj);

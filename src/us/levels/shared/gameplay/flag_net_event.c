@@ -82,7 +82,7 @@ void flag_net_event_us(struct Moby *o, u8 *pkt)
         read_0042F750(pkt, &ab.a, 1);
         read_0042F750(pkt, &ab.b, 1);
         *(vu0_v4 *)&o->position = *(vu0_v4 *)&v->unk_00;
-        *(vu0_v4 *)&o->rotation = *(vu0_v4 *)&v->unk_20;
+        *(vu0_v4 *)&o->rotation = *(vu0_v4 *)&v->rotation_or_position;
         if (v->mp_player_index >= 0) {
             u8 *e = mp_player_table_us[v->mp_player_index];
 
@@ -123,7 +123,7 @@ void flag_net_event_us(struct Moby *o, u8 *pkt)
                 msg = 0x1415;
             }
         }
-        tmp = *(vu0_v4 *)&v->unk_20;
+        tmp = *(vu0_v4 *)&v->rotation_or_position;
         tmp.y += -1.5707964f;
         mat3_from_euler_vu0_us(&o->matrix[0], &tmp);
         v->unk_1C = net_time_us[0];
@@ -150,7 +150,7 @@ void flag_net_event_us(struct Moby *o, u8 *pkt)
             msg = 0x1414;
         }
         if (snap) {
-            tmp2 = *(vu0_v4 *)&v->unk_20;
+            tmp2 = *(vu0_v4 *)&v->rotation_or_position;
             tmp2.y += -1.5707964f;
             mat3_from_euler_vu0_us(&o->matrix[0], &tmp2);
         }

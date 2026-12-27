@@ -56,14 +56,14 @@ typedef struct MineVars {
     u8 pad10[0x10];
     vu0_v4 dir;                         /* 0x20 */
     u8 pad30[4];
-    s16 unk_34;                            /* 0x34 */
+    s16 arm_timer;                            /* 0x34 */
     s16 unk_36;                            /* 0x36 */
     u8 pad38[8];
     f32 unk_40;                            /* 0x40 */
     u8 pad44[4];
     s32 unk_48;                            /* 0x48 */
     MineMoby *moby;                 /* 0x4C */
-    u8 unk_50;                             /* 0x50 */
+    u8 in_water;                             /* 0x50 */
     u8 unk_51;                             /* 0x51 */
     s16 unk_52;                            /* 0x52 */
     MineMoby *unk_54;                 /* 0x54 */
@@ -77,7 +77,7 @@ typedef struct MineVars {
     s32 frame_count;                            /* 0x74 */
     u8 pad78[4];
     u16 idx;                            /* 0x7C */
-    s16 unk_7E;                            /* 0x7E */
+    s16 shot_id;                            /* 0x7E */
 } MineVars;
 
 typedef struct MineOwnerHero {
@@ -348,7 +348,7 @@ void mine_thrown_update_mp_us(MineMoby *a0) {
     a0->flags &= ~0x100;
     from = a0->pos;
     if (!(a0->state & 4)) {
-        if (v->unk_50 == 0) {
+        if (v->in_water == 0) {
             if (gravity_step_magnetic(&v->dir, &a0->pos, v, v->unk_36 == -1, 0.0032777779f)) {
                 v->unk_36 = -1;
             } else {
@@ -384,7 +384,7 @@ void mine_thrown_update_mp_us(MineMoby *a0) {
     probe.a = 2;
     probe.b = 3;
     probe.type = a0->type;
-    if ((a0->state & 4) || v->unk_34 < 0x6E) {
+    if ((a0->state & 4) || v->arm_timer < 0x6E) {
         if (v->unk_36 == -1) {
             push = v->dir;
         } else {
@@ -436,7 +436,7 @@ void mine_thrown_update_mp_us(MineMoby *a0) {
 } else {
                 vz = vel.z;
             }
-            if (v->unk_50 == 0 && (collision_hit_material_us() == 0 || collision_hit_material_us() == 0xD || collision_hit_material_us() == 0xB) && vz < 0.0f) {
+            if (v->in_water == 0 && (collision_hit_material_us() == 0 || collision_hit_material_us() == 0xD || collision_hit_material_us() == 0xB) && vz < 0.0f) {
                 vu0_v4 sp;
                 vu0_v4 off;
                 u8 *fx;
@@ -448,7 +448,7 @@ void mine_thrown_update_mp_us(MineMoby *a0) {
 
                 water_grid_disturb(D_L39_0024CBF0_00538C08, D_L39_0024CBF8_00538C08, 1, a0->pos.x, a0->pos.y, 0.5f, -0.35f);
                 qzero(&v->vel);
-                v->unk_50 = 1;
+                v->in_water = 1;
                 v->vel.z = -0.025000002f;
                 sp.x = a0->pos.x;
                 sp.y = a0->pos.y;
@@ -467,7 +467,7 @@ void mine_thrown_update_mp_us(MineMoby *a0) {
                     particle_spawn_falling_us(&sp, &off, rand_below_mp_us(2), n);
                 }
             }
-} else if (v->unk_50 != 0 || collision_hit_material_us() != 0) {
+} else if (v->in_water != 0 || collision_hit_material_us() != 0) {
                 if ((struct MineMoby *)coll_result_mp_us.moby != 0 && near && ((struct MineMoby *)coll_result_mp_us.moby)->type != a0->type && pl != 0 && (struct MineMoby *)coll_result_mp_us.moby != pl->body_moby && (struct MineMoby *)coll_result_mp_us.moby != a0->parent) {
                     MineTargetUnit *t;
 
@@ -527,8 +527,8 @@ void mine_thrown_update_mp_us(MineMoby *a0) {
                         }
                     }
                 }
-} else if (((struct MineMoby *)coll_result_mp_us.moby != 0 && pl != 0 && (struct MineMoby *)coll_result_mp_us.moby != pl->body_moby && (struct MineMoby *)coll_result_mp_us.moby != a0->parent) || coll_result_mp_us.count > 0) {
-                    if (v->unk_50 != 0 || collision_hit_material_us() == 0 || collision_hit_material_us() == 0xD || collision_hit_material_us() == 0xB || vz < -0.16333334f) {
+} else if (((struct MineMoby *)coll_result_mp_us.moby != 0 && pl != 0 && (struct MineMoby *)coll_result_mp_us.moby != pl->body_moby && (struct MineMoby *)coll_result_mp_us.moby != a0->parent) || coll_result_mp_us.surface > 0) {
+                    if (v->in_water != 0 || collision_hit_material_us() == 0 || collision_hit_material_us() == 0xD || collision_hit_material_us() == 0xB || vz < -0.16333334f) {
                         a0->unk_BC = 1;
                         *(vu0_q *)&a0->pos = *(vu0_q *)&coll_result_mp_us.pos;
                         vec_add_ba(&a0->pos, &a0->pos, &push);
@@ -621,7 +621,7 @@ void mine_thrown_update_mp_us(MineMoby *a0) {
 
                                         {
                                             ev.d = 0xD;
-                                            ev.c = (pl->player_index << 16) | v->unk_7E;
+                                            ev.c = (pl->player_index << 16) | v->shot_id;
                                             ev.a = 0x40;
                                             ev.b = -1;
                                             ((s32 *)&ev.pos)[3] = mp_network_state_us.time;
@@ -698,7 +698,7 @@ void mine_thrown_update_mp_us(MineMoby *a0) {
             if (found == 0) {
                 release_00539398(a0, v);
                 v->moby = 0;
-                v->unk_34 = 120;
+                v->arm_timer = 120;
             }
         } else if (!(a0->state & 0x10)) {
             vu0_v4 d;
@@ -707,13 +707,13 @@ void mine_thrown_update_mp_us(MineMoby *a0) {
             vec_sub_ba(&d, &a0->pos, &tgt);
             if (vec_length_us(&d) < 0.011111111f) {
                 a0->pos = tgt;
-                v->unk_34 = 0;
+                v->arm_timer = 0;
                 if ((struct MineMoby *)coll_result_mp_us.moby != 0 && moby_moving_collision_us((u8 *)(struct MineMoby *)coll_result_mp_us.moby) != 0) {
                     v->moby = (struct MineMoby *)coll_result_mp_us.moby;
                 }
             } else {
                 release_00539398(a0, v);
-                v->unk_34 = 120;
+                v->arm_timer = 120;
             }
         }
 }
@@ -733,7 +733,7 @@ void mine_thrown_update_mp_us(MineMoby *a0) {
                 if (a0->state & 0x10) {
                     release_00539398(a0, v);
                     v->unk_54 = 0;
-                    v->unk_34 = 120;
+                    v->arm_timer = 120;
                 }
             }
         }
@@ -808,7 +808,7 @@ void mine_thrown_update_mp_us(MineMoby *a0) {
     }
 }
 
-    if (!(a0->state & 2) && timer_tick_short_us(&v->unk_34)) {
+    if (!(a0->state & 2) && timer_tick_short_us(&v->arm_timer)) {
         a0->state |= 2;
         v->unk_54 = 0;
     }
@@ -935,7 +935,7 @@ void mine_thrown_update_mp_us(MineMoby *a0) {
 {
 
                             ev.d = 0xD;
-                            ev.c = (pl->player_index << 16) | v->unk_7E;
+                            ev.c = (pl->player_index << 16) | v->shot_id;
                             ev.a = 0x20;
                             ev.b = *(s32 *)t2;
                             ((s32 *)&ev.pos)[3] = mp_network_state_us.time;
@@ -961,7 +961,7 @@ skip:
 
                 {
                     ev.d = 0xD;
-                    ev.c = (pl->player_index << 16) | v->unk_7E;
+                    ev.c = (pl->player_index << 16) | v->shot_id;
                     ev.a = 0x10;
                     ev.b = 1;
                     ((s32 *)&ev.pos)[3] = mp_network_state_us.time;
@@ -985,7 +985,7 @@ skip:
         f32 dist = vec_distance_xy_us(&a0->pos, &pl->camera_pos);
 {
 
-        if (v->unk_50 == 0) {
+        if (v->in_water == 0) {
             MineDamageRecord pr;
             vu0_v4 u;
             vu0_v4 s;
@@ -1023,7 +1023,7 @@ skip:
         }
 }
         mine_find_surface(a0, &b, &a0->pos);
-        if (v->unk_50 != 0) {
+        if (v->in_water != 0) {
             mine_water_blast_fx_us(a0);
         } else if (v->unk_51 == 0 && vec_distance_us(&a0->pos, &b) > 2.0f) {
             vu0_v4 z;
@@ -1061,7 +1061,7 @@ skip:
 
             {
                 ev.d = 0xD;
-                ev.c = (pl->player_index << 16) | v->unk_7E;
+                ev.c = (pl->player_index << 16) | v->shot_id;
                 ev.a = 0x10;
                 ev.b = 0;
                 ((s32 *)&ev.pos)[3] = mp_network_state_us.time;

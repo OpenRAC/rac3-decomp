@@ -43,9 +43,9 @@ void obani_camera_flight_update(struct Moby *moby)
         moby->state_time = 0xAA;
     }
     progress = (f32)moby->state_time / 170.0f;
-    vec3_lerp(&camera_pos, &cuboids[pvars->from].position, &cuboids[pvars->unk_2C].position, progress);
+    vec3_lerp(&camera_pos, &cuboids[pvars->from].position, &cuboids[pvars->cuboid_index5].position, progress);
     start_angles = cuboids[pvars->from].angles;
-    end_angles = cuboids[pvars->unk_2C].angles;
+    end_angles = cuboids[pvars->cuboid_index5].angles;
     camera_angles.z = angle_add(angle_sub(end_angles.z, start_angles.z) * progress, start_angles.z);
     camera_angles.y = angle_add(angle_sub(end_angles.y, start_angles.y) * progress, start_angles.y);
     camera_angles.x = angle_add(angle_sub(end_angles.x, start_angles.x) * progress, start_angles.x);
@@ -125,7 +125,7 @@ void obani_gravity_controller_update(struct Moby *moby)
     if (moby->state != 1) {
         return;
     }
-    if (moby_is_triggered((u8 *)moby_array + (pvars->unk_30 << 8)) != 0 && pvars->unk_38 == 0) {
+    if (moby_is_triggered((u8 *)moby_array + (pvars->moby_index << 8)) != 0 && pvars->unk_38 == 0) {
         Cuboid *nd = &cuboids[pvars->from];
 
         m = nd->position;
@@ -138,7 +138,7 @@ void obani_gravity_controller_update(struct Moby *moby)
         pvars->unk_38 = 1;
         D_0014275F[0] = 1;
     }
-    if (point_in_cuboid(pp = &hero.pos, pvars->unk_08, 0) != 0 && hero.state == 0x31) {
+    if (point_in_cuboid(pp = &hero.pos, pvars->cuboid_index3, 0) != 0 && hero.state == 0x31) {
         vu0_q t;
         struct Moby *h;
 
@@ -155,12 +155,12 @@ void obani_gravity_controller_update(struct Moby *moby)
         ((ObaniGravityControllerUpdateVars *)h->pvar)->unk_420 = h->position;
         camera_reset_follow(0, 1);
     }
-    if (point_in_cuboid(&hero.pos, pvars->unk_18, 0) != 0) {
+    if (point_in_cuboid(&hero.pos, pvars->cuboid_index4, 0) != 0) {
         pvars->timer = 3000;
     } else if (timer_tick(&pvars->timer) != 0 && D_001A8C40[0] < 4 && help_show(0x15F7, 0x12E) != 0) {
         pvars->timer = 3000;
     }
-    if (point_in_cuboid(pp = &hero.pos, pvars->unk_00, 0) != 0 && hero.state == 0x31) {
+    if (point_in_cuboid(pp = &hero.pos, pvars->cuboid_index, 0) != 0 && hero.state == 0x31) {
         vu0_q t;
         struct Moby *h;
 
@@ -177,7 +177,7 @@ void obani_gravity_controller_update(struct Moby *moby)
         ((ObaniGravityControllerUpdateVars *)h->pvar)->unk_420 = h->position;
         camera_reset_follow(0, 1);
     }
-    if (point_in_cuboid(&hero.pos, pvars->unk_00, 0) != 0) {
+    if (point_in_cuboid(&hero.pos, pvars->cuboid_index, 0) != 0) {
         if (obani_gravity_center[0] != 526.922f) {
             camera_reset_follow(0, 1);
         }
@@ -185,7 +185,7 @@ void obani_gravity_controller_update(struct Moby *moby)
         obani_gravity_center[1] = 200.0f;
         obani_gravity_center[2] = 819.262f;
         *(vu0_q *)&hero.gravity_point = *(vu0_q *)obani_gravity_center;
-    } else if (point_in_cuboid(&hero.pos, pvars->unk_04, 0) != 0) {
+    } else if (point_in_cuboid(&hero.pos, pvars->cuboid_index2, 0) != 0) {
         r = 0;
         if (obani_gravity_center[0] != 200.0f) {
             r = frame_counter < 5;
@@ -225,7 +225,7 @@ void obani_gravity_controller_update(struct Moby *moby)
             }
         }
     }
-    if (point_in_cuboid(&hero.pos, pvars->unk_00, 0) != 0) {
+    if (point_in_cuboid(&hero.pos, pvars->cuboid_index, 0) != 0) {
         music_request_track(pvars->track_20, -1);
         n = 4;
         if (D_L11_001DE990 != n) {

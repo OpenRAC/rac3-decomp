@@ -19,7 +19,7 @@ extern void hero_turn_towards_local_mp(u8 *self, void *arg, f32 a, f32 b, f32 c)
 void hero_turn_towards_mp_us(struct MpHero *v, s32 arg, f32 a, f32 b, f32 c) {
     struct HeroTurnTowardsRecord *s = (struct HeroTurnTowardsRecord *)v;
 
-    if (s->unk_1310 != 0) {
+    if (s->look_cam_mode != 0) {
         if (v->firing != 0 || pad_pressed_within(0x28, 2, 0, s->unk_2534) != 0) {
             if (hero_held_item_mp(v) != 10) {
                 if (a < 0.200000003f) {
@@ -31,10 +31,10 @@ void hero_turn_towards_mp_us(struct MpHero *v, s32 arg, f32 a, f32 b, f32 c) {
             }
         }
     }
-    if (s->unk_1A06 != 0) {
+    if (s->gravity_mode != 0) {
         ((void (*)(u8 *, f32, f32, f32, void *))hero_turn_towards_local_mp)(s, a, b, c, (void *)arg);
     } else {
-        s->unk_FD8 = ((f32 (*)(f32 *, f32, void *, f32, f32, f32, void *))angle_spring)((f32 *)&s->unk_00[184], s->unk_FD0, s->unk_FD4, a, b, c, (void *)arg);
+        s->yaw_error = ((f32 (*)(f32 *, f32, void *, f32, f32, f32, void *))angle_spring)((f32 *)&s->unk_00[184], s->move_yaw, s->unk_FD4, a, b, c, (void *)arg);
     }
 }
 /* localdecomp:end func_L39_00630AC0 */

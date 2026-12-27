@@ -218,9 +218,9 @@ void shield_update_us(struct Moby *self)
                 q->off[0] = o->pos[0] - self->position.x;
                 q->off[1] = o->pos[1] - self->position.y;
                 q->off[2] = o->pos[2] - self->position.z;
-                q->unk_04 = self;
-                o->unk_04 = D_L01_001DD2C4_003410E8 | col;
-                o->unk_0C = D_L01_001DD2C0_003410E8 * 210000.0f;
+                q->owner = self;
+                o->color = D_L01_001DD2C4_003410E8 | col;
+                o->size = D_L01_001DD2C0_003410E8 * 210000.0f;
                 o->unk_02 = particle_type_textures_us[D_L01_001DD2C8_003410E8][1];
                 shield_sparkle_timers_us[j] = life;
             }
@@ -230,9 +230,9 @@ void shield_update_us(struct Moby *self)
                 q->off[0] = o->pos[0] - self->position.x;
                 q->off[1] = o->pos[1] - self->position.y;
                 q->off[2] = o->pos[2] - self->position.z;
-                q->unk_04 = self;
-                o->unk_04 = 0x307F7F7F;
-                o->unk_0C = D_L01_001DD2C0_003410E8 * 210000.0f * 0.3f;
+                q->owner = self;
+                o->color = 0x307F7F7F;
+                o->size = D_L01_001DD2C0_003410E8 * 210000.0f * 0.3f;
                 o->unk_02 = particle_type_textures_us[D_L01_001DD2C8_003410E8][1];
             }
         } else if (fe_func_0038CAD0(&shield_sparkle_timers_us[j])) {

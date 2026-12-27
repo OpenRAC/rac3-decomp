@@ -18,7 +18,7 @@ typedef struct MpMenuScreen {
     u8 pad0[0x60];
     MpMenuScreenVtable *vt;
     u8 pad64[0x108 - 0x64];
-    s32 unk_108;
+    s32 screen_id;
 } MpMenuScreen;
 typedef struct MpMenuManager MpMenuManager;
 typedef struct MpNetEventState {
@@ -106,7 +106,7 @@ void mp_menu_manager_update_us(MpMenuManager *manager)
             }
             if (manager->current >= 0) {
                 o = manager->stack[manager->current];
-                if (o->unk_108 == 0x21) {
+                if (o->screen_id == 0x21) {
                     o->vt->fn14(o, 0);
                 }
             }

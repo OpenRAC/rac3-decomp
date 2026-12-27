@@ -44,7 +44,7 @@ s32 camera_fixed_inside_us(struct CameraFixedTrackRecord *a) {
     u8 *owner = (u8 *)&camera_transform_us[a->player];
     struct CameraFixedInsideHeroData *st = owner + 0x150;
     struct CameraFixedInsideOwn *own = *(u8 **)&((struct Moby *)owner)->anim_layer;
-    u8 *sub = own->unk_70;
+    u8 *sub = own->follow_block;
     CameraFixedInsideMove *move = sub + 0x180;
     CameraFixedInsideRot *rot = sub + 0x1E0;
     struct CameraFixedInsideRecord *p;
@@ -52,7 +52,7 @@ s32 camera_fixed_inside_us(struct CameraFixedTrackRecord *a) {
     s32 r;
 
     p = ((CameraFixedInsideDataEntry *)D_L01_001DF884)[a->unk_84].unk_1C;
-    if (own->unk_86 != 0) {
+    if (own->class != 0) {
         goto out;
     }
     mode = st->unk_12B == 1 || st->unk_12B == 2;
@@ -71,13 +71,13 @@ s32 camera_fixed_inside_us(struct CameraFixedTrackRecord *a) {
             if (st->unk_100 == 0x66 && vec_distance_xy_us(&st->point,level_cuboids_l01_us + p->cuboid_index * 128 + 0x30) < 3.0f) return 1;
             if (point_in_cuboid_us(&st->point,p->cuboid_index, 0)) return 1;
         }
-        if (p->unk_10 >= 0) {
-            if (st->unk_100 == 0x66 && vec_distance_xy_us(&st->point,level_cuboids_l01_us + p->unk_10 * 128 + 0x30) < 3.0f) return 1;
-            if (point_in_cylinder(&st->point,p->unk_10)) return 1;
+        if (p->cuboid_index3 >= 0) {
+            if (st->unk_100 == 0x66 && vec_distance_xy_us(&st->point,level_cuboids_l01_us + p->cuboid_index3 * 128 + 0x30) < 3.0f) return 1;
+            if (point_in_cylinder(&st->point,p->cuboid_index3)) return 1;
         }
-        if (p->unk_08 >= 0) {
-            if (st->unk_100 == 0x66 && vec_distance_xy_us(&st->point,level_cuboids_l01_us + p->unk_08 * 128 + 0x30) < 3.0f) return 1;
-            if (point_in_sphere(&st->point,p->unk_08)) return 1;
+        if (p->cuboid_index2 >= 0) {
+            if (st->unk_100 == 0x66 && vec_distance_xy_us(&st->point,level_cuboids_l01_us + p->cuboid_index2 * 128 + 0x30) < 3.0f) return 1;
+            if (point_in_sphere(&st->point,p->cuboid_index2)) return 1;
         }
         r = 0;
         p->unk_26 = 1;

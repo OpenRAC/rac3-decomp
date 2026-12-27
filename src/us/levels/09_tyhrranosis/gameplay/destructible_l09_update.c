@@ -49,16 +49,16 @@ void destructible_l09_update_us(struct Moby *a0) {
             q->health_8A = q->health_8A * (s32)destructible_challenge_health_scale_tyhrranosis_us;
         }
         v = q->health_8A;
-        q->unk_38 = 1;
-        q->unk_39 = 0;
-        q->unk_3F = 0;
-        q->unk_64 = 0;
-        q->unk_40 = 0.5f;
-        q->unk_3E = 3;
-        q->health_30 = (f32)(s16)v;
-        q->unk_58 = 0x14;
-        q->unk_5A = 0xE;
-        q->health_34 = v;
+        q->damage.team = 1;
+        q->damage.hit_sound = 0;
+        q->damage.suckable = 0;
+        q->damage.riftable = 0;
+        q->damage.aim_height = 0.5f;
+        q->damage.life_state = 3;
+        q->damage.health = (f32)(s16)v;
+        q->damage.look_distance = 0x14;
+        q->damage.look_height = 0xE;
+        q->damage.max_health = v;
         moby_set_state(a0, 1, -1);
         break;
     }
@@ -79,8 +79,8 @@ void destructible_l09_update_us(struct Moby *a0) {
             vec_set_length_us(&a0->matrix[1], &a0->matrix[1], s);
             vec_set_length_us(&a0->matrix[2], &a0->matrix[2], 1.0f / (s * s));
         }
-        if (q->unk_80 != -1) {
-            o = moby_array_base_tyhrranosis_us + (q->unk_80 << 8);
+        if (q->moby_index != -1) {
+            o = moby_array_base_tyhrranosis_us + (q->moby_index << 8);
             if (o->oclass == 0x1A77) {
                 ((DestructibleL09UpdateVars *)o->pvar)->unk_0C = 0;
             }
@@ -95,8 +95,8 @@ void destructible_l09_update_us(struct Moby *a0) {
                 objectives_refresh_all_us();
             }
         }
-        if (q->unk_84 != -1) {
-            struct Moby *m = moby_array_base_tyhrranosis_us + (q->unk_84 << 8);
+        if (q->moby_index2 != -1) {
+            struct Moby *m = moby_array_base_tyhrranosis_us + (q->moby_index2 << 8);
             if (m->oclass == 0xC2B) {
                 objective_count_add(m);
             }
@@ -104,9 +104,9 @@ void destructible_l09_update_us(struct Moby *a0) {
         moby_play_sound_us(0, 0, a0);
         moby_debris_throw(a0, 0x1FFF, D_L09_001D66B0_003D8358, 2, 3, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 1.0f);
         moby_killed_us(a0, 0, 3);
-        if (q->unk_80 != -1) {
+        if (q->moby_index != -1) {
             s16 id;
-            o = moby_array_base_tyhrranosis_us + (q->unk_80 << 8);
+            o = moby_array_base_tyhrranosis_us + (q->moby_index << 8);
             id = o->oclass;
             if (id == 0x1A77) {
                 ((DestructibleL09UpdateVars *)o->pvar)->unk_0C = 1;

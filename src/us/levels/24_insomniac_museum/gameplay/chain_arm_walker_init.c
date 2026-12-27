@@ -39,24 +39,24 @@ s32 chain_arm_walker_init_us(void *arg) {
     if ((s16)obj->uid == 0x34) {
         obj->mode_flags |= 0x8000;
     }
-    s->unk_1A8 = 3;
-    s->unk_190 = 0.5f;
-    s->unk_170 = 0xE;
-    s->unk_176 = 3;
-    s->unk_194 = 0.5f;
-    s->unk_19C = 0.15f;
-    s->unk_1D7 = 1;
-    if (s->unk_34 == 0) {
-        s->unk_34 = 100;
-        s->unk_30 = 100.0f;
+    s->reaction.behavior = 3;
+    s->reaction.probe_range = 0.5f;
+    s->reaction.state = 0xE;
+    s->reaction.death_sequence = 3;
+    s->reaction.probe_offset = 0.5f;
+    s->reaction.repel = 0.15f;
+    s->reaction.no_flinch = 1;
+    if (s->damage.max_health == 0) {
+        s->damage.max_health = 100;
+        s->damage.health = 100.0f;
     }
-    s->unk_40 = 2.0f;
-    s->unk_80 = 0.9599311f;
-    s->unk_A0 = 1.4835298f;
-    s->unk_9C = 0.00138888892f;
-    s->unk_A4 = 1.5f;
-    s->unk_74 = 4.5f;
-    s->unk_70 = 6.0f;
+    s->damage.aim_height = 2.0f;
+    s->walker.max_slope = 0.9599311f;
+    s->walker.turn_limit = 1.4835298f;
+    s->walker.gravity = 0.00138888892f;
+    s->walker.stop_distance = 1.5f;
+    s->walker.clearance = 4.5f;
+    s->walker.radius = 6.0f;
     walker_set_params(obj, 0.00333333341f, 0.100000009f, 0.00484813703f, 0.395607978f);
     obj->scale = obj->pclass->scale * 0.75f;
     s->unk_584 = 0;

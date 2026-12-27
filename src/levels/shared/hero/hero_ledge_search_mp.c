@@ -90,7 +90,7 @@ s32 hero_ledge_search_mp(struct MpHero *ratchet, vu0_v4 *search_origin, void *ro
     f32 min_headroom;
 
     if (ledge != 0 && (Dec_006233A8(&ratchet->state) ^ 0x17) != 0) {
-        ledge->unk_28 = 0;
+        ledge->found = 0;
     }
     if (ratchet->timer_308 != 0) {
         return 0;
@@ -188,9 +188,9 @@ s32 hero_ledge_search_mp(struct MpHero *ratchet, vu0_v4 *search_origin, void *ro
                     vec_set_length(&v90, &ratchet->matrix_z, 0.6f);
                     addi_ab_006233A8(&v90, &v90, &v60);
                     if (coll_sphere_push(&v90, 4, (u8 *)ratchet->body_moby, 0.45f) != 0) {
-                        ledge->unk_34 |= 1;
+                        ledge->flags |= 1;
                     } else {
-                        ledge->unk_34 &= ~1;
+                        ledge->flags &= ~1;
                     }
                 }
                 d = hero_up_component_mp(ratchet, (f32 *)&d50);
@@ -249,15 +249,15 @@ s32 hero_ledge_search_mp(struct MpHero *ratchet, vu0_v4 *search_origin, void *ro
                     do {
                         if (coll_line(&vE0, &vD0, 4, (void *)ratchet->body_moby, 0) == 0) {
                             if (ledge != 0) {
-                                ledge->unk_10 = v120;
+                                ledge->edge_pos = v120;
                                 vec_set_length(&v130, &vC0, 0.5f);
-                                vec_set_length(&ledge->unk_00, &ratchet->gravity_dir, -z);
-                                vec_add_ba(&ledge->unk_00, &v130, &ledge->unk_00);
-                                vec_add_ab(&ledge->unk_00, &ledge->unk_10, &ledge->unk_00);
+                                vec_set_length(&ledge->hang_pos, &ratchet->gravity_dir, -z);
+                                vec_add_ba(&ledge->hang_pos, &v130, &ledge->hang_pos);
+                                vec_add_ab(&ledge->hang_pos, &ledge->edge_pos, &ledge->hang_pos);
                                 ledge->angle = fast_atan2(vC0.x, vC0.y);
                                 if (ratchet->is_local != 0 ||
                                     ((HeroLedgeVtableMp *)ratchet->vtable)->unk_48(ratchet) != 0) {
-                                    ledge->unk_28 = 1;
+                                    ledge->found = 1;
                                 }
                             }
                             return 1;

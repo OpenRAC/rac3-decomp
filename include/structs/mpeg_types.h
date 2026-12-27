@@ -34,7 +34,7 @@ typedef struct {
 
 typedef struct {
     /* 0x000 */ u8 pad[0x878];
-    /* 0x878 */ s32 unk_878;
+    /* 0x878 */ s32 aborted;
 } MpegExtensionState;
 
 typedef struct {

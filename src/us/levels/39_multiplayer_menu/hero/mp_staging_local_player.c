@@ -11,7 +11,7 @@ extern struct MpMatchSettings *D_001D5F30_sda_006C1AB0;
 extern s32 mp_strcmp_us(u8 *, char *);
 typedef struct {
     char _p0[0x110];
-    u8 *unk_110[1];
+    u8 *items[1];
 } S_006C45C8_o;
 
 /*
@@ -24,7 +24,7 @@ s32 mp_staging_local_player_us(S_006C45C8_o *a0, s32 a1, s32 *out) {
     s32 i;
 
     *out = -1;
-    name = a0->unk_110[a1 + 15] + 0x14;
+    name = a0->items[a1 + 15] + 0x14;
     if (name == 0) {
         return 0;
     }

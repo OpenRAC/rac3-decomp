@@ -310,7 +310,7 @@ extern void gui_element_set_size(s32 a0, f32 a1, f32 a2);
    +0x30 over +0x34). */
 void turret_hud_health_update(void *unused, struct TurretVars *pvars)
 {
-    f32 health_fraction = pvars->unk_30 / (f32)pvars->health;
+    f32 health_fraction = pvars->health / (f32)pvars->max_health;
 
     gui_element_set_size(0x490004, turret_hud_bar_width * health_fraction, turret_hud_bar_height);
     gui_element_set_size(0x490005, turret_hud_bar_width * health_fraction, turret_hud_bar_height);

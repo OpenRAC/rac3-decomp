@@ -50,7 +50,7 @@ s32 moby_knockback_start(struct Moby *moby, struct MobyKnockbackStartKnock *knoc
     motion.a = knock->unk_1C;
     motion.b = knock->unk_20;
     started = 1;
-    motion.g = knock->unk_2C;
+    motion.g = knock->scale;
     switch (grade) {
     default:
     case 1:
@@ -65,8 +65,8 @@ s32 moby_knockback_start(struct Moby *moby, struct MobyKnockbackStartKnock *knoc
             } else if (knock->sequence_11 != 0xFF) {
                 motion.a = motion.a * 0.5f;
                 motion.b = motion.b * 0.5f;
-                motion.minus_one = (f32) knock->unk_6C;
-                motion.minus_one2 = (f32) knock->unk_6D;
+                motion.minus_one = (f32) knock->loop_sound;
+                motion.minus_one2 = (f32) knock->sound_slot;
                 armed_walker_anim_blend(moby, knock->sequence_11, 3, 2);
             } else {
                 started = 0;
@@ -85,8 +85,8 @@ s32 moby_knockback_start(struct Moby *moby, struct MobyKnockbackStartKnock *knoc
             } else if (knock->sequence_12 != 0xFF) {
                 motion.a = motion.a * 0.75f;
                 motion.b = motion.b * 0.75f;
-                motion.minus_one = (f32) knock->unk_6E;
-                motion.minus_one2 = (f32) knock->unk_6F;
+                motion.minus_one = (f32) knock->anim_trigger_count;
+                motion.minus_one2 = (f32) knock->shadow_range;
                 armed_walker_anim_blend(moby, knock->sequence_12, 3, 2);
             } else {
                 started = 0;
@@ -165,9 +165,9 @@ s32 moby_knockback_start(struct Moby *moby, struct MobyKnockbackStartKnock *knoc
         if (vec_length(direction) < f21) {
             vec_set_length(direction, direction, f21);
         }
-        vec_scale(&knock->unk_80, direction, motion.a);
+        vec_scale(&knock->bsphere_class, direction, motion.a);
         vec_set_length(&work[2], &work[1], -motion.b * f20);
-        vec_add_ab(&knock->unk_80, &knock->unk_80, &work[2]);
+        vec_add_ab(&knock->bsphere_class, &knock->bsphere_class, &work[2]);
     } else {
         steer_reaction_direction(moby, direction, direction, 5.0f, 0.7853982f, 4.0f);
         f20 = 1.0f;
@@ -177,22 +177,22 @@ s32 moby_knockback_start(struct Moby *moby, struct MobyKnockbackStartKnock *knoc
         if (direction->from.z < f20) {
             direction->from.z = f20;
         }
-        knock->unk_80.x = *(f32 *)direction * motion.a;
-        knock->unk_80.y = direction->from.y * motion.a;
-        knock->unk_80.z = direction->from.z * motion.b;
+        knock->bsphere_class.x = *(f32 *)direction * motion.a;
+        knock->bsphere_class.y = direction->from.y * motion.a;
+        knock->bsphere_class.z = direction->from.z * motion.b;
         knock->angle = angle_add(fast_atan2(*(f32 *)direction, direction->from.y), 3.14159f);
     }
     if (knock->unk_76 != 0 && grade < 4) {
-        knock->unk_4C = 0.0f;
+        knock->anim_step = 0.0f;
         knock->unk_50 = 0.0f;
         knock->minus_one = -1.0f;
         knock->minus_one2 = -1.0f;
     } else {
         knock->minus_one = motion.minus_one;
         knock->minus_one2 = motion.minus_one2;
-        knock->unk_4C = motion.c;
+        knock->anim_step = motion.c;
         knock->unk_50 = motion.d;
-        knock->unk_2C = motion.g;
+        knock->scale = motion.g;
     }
     return 1;
     }
@@ -215,7 +215,7 @@ s32 armed_walker_has_line_of_fire(struct Moby *moby) {
     s32 hit_moby;
     s32 r;
 
-    moby_point_position(&pvars->unk_2DC->bsphere, 0, &muzzle);
+    moby_point_position(&pvars->held_moby->bsphere, 0, &muzzle);
     target_point = *(vu0_v4 *)&pvars->target_point;
     if (coll_line(&muzzle, &target_point, 0x10, moby, 0) == 0) {
         return 1;
@@ -317,14 +317,14 @@ void item_l10_pickup_update(void *moby_ptr) {
         }
         break;
     case 5:
-        if (timer_tick_short(&pvars->unk_14) != 0) {
+        if (timer_tick_short(&pvars->timer) != 0) {
             item_give(0x1A);
             item_give(7);
             D_L10_001DEC5C = 0;
             hero_teleport(hero_position, hero_position + 0x10, 0, 0);
             camera_end_current(0, 0);
             autosave_request(0, -1);
-            pvars->unk_14 = 0x32;
+            pvars->timer = 0x32;
             moby_set_state(moby, 4, -1);
         }
         break;
@@ -332,7 +332,7 @@ void item_l10_pickup_update(void *moby_ptr) {
         if (moby_state_entered(moby)) {
             message_show(0x1B82, 0x64, 0);
         }
-        if (timer_tick_short(&pvars->unk_14) != 0 && help_show(0x1426, 0x114) != 0) {
+        if (timer_tick_short(&pvars->timer) != 0 && help_show(0x1426, 0x114) != 0) {
             moby_remove(moby);
         }
         break;

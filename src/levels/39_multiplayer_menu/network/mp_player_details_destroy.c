@@ -11,7 +11,7 @@ extern u8 mp_player_details_methods[];
 extern void mp_menu_destroy(u8 *, s32);
 
 /* from rac4-decomp's func_004EE7B0, renamed, constants adapted */
-/* Restore the struct CameraTransform Details method table and call the base destructor with the supplied flags. */
+/* Restore the Player Details method table and call the base destructor with the supplied flags. */
 void mp_player_details_destroy(struct MpErrorDialogScreen2 *screen, s32 flags)
 {
     screen->unk_60 = mp_player_details_methods;
@@ -79,7 +79,7 @@ extern void mp_menu_enter(void *);
 extern s32 mp_clan_refresh(void *, s32);
 
 /*
- * Screen 27 (struct CameraTransform Details). Set up the profile panels and request account, buddy, ignore and
+ * Screen 27 (Player Details). Set up the profile panels and request account, buddy, ignore and
  * clan data.
  */
 void mp_player_details_open(PlayerDetailsScreen *screen)
@@ -201,7 +201,7 @@ extern void mp_menu_close(void *);
 extern void mp_player_details_close(void *);
 
 extern s32 mp_menu_slot_pop();
-/* Pop the GUI slot and close the struct CameraTransform Details widgets. */
+/* Pop the GUI slot and close the Player Details widgets. */
 void mp_player_details_close(void *screen) {
     mp_menu_slot_pop(screen);
     mp_menu_close(screen);

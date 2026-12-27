@@ -415,7 +415,7 @@ void actor_script_update_us(struct Moby *m)
     case 18:
         if (vt->unk_6C != 0 && ((VtPred_003326A8)((struct ActorScriptClassTable *)vt)->unk_6C)(tgt) != 0 && p[0x5D] == 0) goto tail;
         if (moby_state_entered(m) != 0) {
-            if (((struct OrderOrders *)cfg)->unk_64 != -1 || ((struct OrderOrders *)cfg)->moby_index != ((struct OrderOrders *)cfg)->unk_64) m->class_byte = 0;
+            if (((struct OrderOrders *)cfg)->cuboid_index != -1 || ((struct OrderOrders *)cfg)->moby_index != ((struct OrderOrders *)cfg)->cuboid_index) m->class_byte = 0;
             else m->class_byte = 1;
         }
         if (m->class_byte == 0) {
@@ -465,8 +465,8 @@ void actor_script_update_us(struct Moby *m)
     case 28:
         if (vt->unk_6C != 0 && ((VtPred_003326A8)((struct ActorScriptClassTable *)vt)->unk_6C)(tgt) != 0 && p[0x5D] == 0) goto tail;
         if (moby_state_entered(m) != 0) {
-            if (((struct OrderOrders *)cfg)->unk_64 != -1) m->class_byte = 0;
-            else if (((struct OrderOrders *)cfg)->moby_index != ((struct OrderOrders *)cfg)->unk_64) m->class_byte = 0;
+            if (((struct OrderOrders *)cfg)->cuboid_index != -1) m->class_byte = 0;
+            else if (((struct OrderOrders *)cfg)->moby_index != ((struct OrderOrders *)cfg)->cuboid_index) m->class_byte = 0;
             else m->class_byte = 1;
         }
         if (m->class_byte == 0) {

@@ -77,12 +77,12 @@ __asm__(".extern D_L32_001DF288, 4");
 extern f32 flame_jet_fire_speed_z_min_us;
 typedef struct {
     f32 unk_00;
-    s32 unk_04;
+    s32 timer;
     s32 unk_08;
     f32 angle;
     f32 angle2;
     u8 pad14[0x28];
-    s32 unk_3C;
+    s32 slot;
 } FlameJetBurnVars;
 
 /* The burning state of the flame jet: plays its sound, damages along three upward lines, fills
@@ -98,27 +98,27 @@ void flame_jet_burn_us(struct Moby *o) {
     FlameJetDamage s;
 
     if (moby_state_entered(o) != 0) {
-        v->unk_04 = flame_jet_burn_frames_us;
-        if (v->unk_3C != -1) {
-            struct SoundSlot *t = sound_slots_base_us + v->unk_3C * 0x80;
+        v->timer = flame_jet_burn_frames_us;
+        if (v->slot != -1) {
+            struct SoundSlot *t = sound_slots_base_us + v->slot * 0x80;
             if (t->owner == o && t->state != 0) {
-                sound_stop_us(v->unk_3C);
+                sound_stop_us(v->slot);
             }
         }
-        v->unk_3C = -1;
+        v->slot = -1;
         class_sound_play(0xC, 0, (s32)o, 0x19D1);
     }
-    if (v->unk_04 >= flame_jet_burn_frames_us - D_L32_001DF214_003BCCF8) {
+    if (v->timer >= flame_jet_burn_frames_us - D_L32_001DF214_003BCCF8) {
         particle_emitter_update(D_L32_001E2590_003BCCF8, o);
     }
-    if (flame_jet_burn_frames_us - D_L32_001DF214_003BCCF8 < v->unk_04) {
-        scale = cycle_phase_curve(1, 0, 4, (f32)(v->unk_04 - flame_jet_burn_frames_us + D_L32_001DF214_003BCCF8),
+    if (flame_jet_burn_frames_us - D_L32_001DF214_003BCCF8 < v->timer) {
+        scale = cycle_phase_curve(1, 0, 4, (f32)(v->timer - flame_jet_burn_frames_us + D_L32_001DF214_003BCCF8),
                                   (f32)(D_L32_001DF214_003BCCF8 + 1), 1.0f);
     } else {
         scale = 1.0f;
     }
     h = D_L32_001DF200_003BCCF8 * scale;
-    if (flame_jet_burn_frames_us - flame_jet_damage_frames_us < v->unk_04) {
+    if (flame_jet_burn_frames_us - flame_jet_damage_frames_us < v->timer) {
         for (i = 0; i < 3; i++) {
             p = o->position;
             p.x += flame_jet_column_half_width_us * (f32)(i - 1);
@@ -161,7 +161,7 @@ void flame_jet_burn_us(struct Moby *o) {
     }
     v->angle = angle_add_us(v->angle, D_L32_001DF220_003BCCF8);
     v->angle2 = angle_add_us(v->angle2, D_L32_001DF224_003BCCF8);
-    if (timer_tick_us(&v->unk_04) != 0) {
+    if (timer_tick_us(&v->timer) != 0) {
         moby_remove_us(o);
     }
 }

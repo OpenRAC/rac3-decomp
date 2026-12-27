@@ -15,14 +15,14 @@ extern u8 D_L21_003B0358[];
  * `obani_shockwave_damage_us`; then registers a draw callback.
  */
 void obani_shockwave_update_us(struct ObaniShockwaveRecord *object) {
-    struct ObaniShockwaveState *state = object->unk_68;
-    state->unk_7A = state->unk_7A + 1;
-    if (state->unk_78 != 0 && func_L21_003E4720(&state->unk_78) != 0) {
+    struct ObaniShockwaveState *state = object->pvar;
+    state->age = state->age + 1;
+    if (state->fade_timer != 0 && func_L21_003E4720(&state->fade_timer) != 0) {
         func_L21_0040F5A0(object);
         return;
     }
-    if ((s16)state->unk_7A >= 0x79 && state->unk_78 == 0) {
-        state->unk_78 = 0xF;
+    if ((s16)state->age >= 0x79 && state->fade_timer == 0) {
+        state->fade_timer = 0xF;
     } else {
         obani_shockwave_damage_us(object, state);
     }

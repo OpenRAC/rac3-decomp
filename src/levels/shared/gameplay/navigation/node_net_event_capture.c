@@ -31,8 +31,8 @@ typedef struct {
     /* 0x2C */ s32 alt_slot_team_index;
     /* 0x30 */ s32 unk_30;
     /* 0x34 */ s32 group;
-    /* 0x38 */ s32 unk_38;
-    /* 0x3C */ s32 unk_3C;
+    /* 0x38 */ s32 moby_index;
+    /* 0x3C */ s32 moby_index2;
     /* 0x40 */ u8 unk_40[1];
 } NodeCaptureVars;
 extern void guber_event_read(void *, void *, s32);
@@ -113,8 +113,8 @@ void node_net_event_capture(struct Moby *moby, u32 *event) {
                 siege_match_state.unk_1F8[(args[0] + 1) % 2] = (f32)other / (f32)siege_match_state.unk_1F4;
             }
         }
-        if (vars->unk_3C >= 0) {
-            q = moby_array_0041D5A8[vars->unk_3C].pvar;
+        if (vars->moby_index2 >= 0) {
+            q = moby_array_0041D5A8[vars->moby_index2].pvar;
             if (args[0] == 0) {
                 *q = 0.0f;
             } else {
@@ -122,8 +122,8 @@ void node_net_event_capture(struct Moby *moby, u32 *event) {
             }
         }
         node_turret_group_restore(vars->group, args[0]);
-        if (vars->unk_38 >= 0 && ((*event >> 10) & 7) == net_client_index_l40[0]) {
-            node_assign_defenders(moby_array + (vars->unk_38 << 8), args[0]);
+        if (vars->moby_index >= 0 && ((*event >> 10) & 7) == net_client_index_l40[0]) {
+            node_assign_defenders(moby_array + (vars->moby_index << 8), args[0]);
         }
         node_notify_linked_mobys(moby, args[0], 0);
         node_update_colour(moby, 1);

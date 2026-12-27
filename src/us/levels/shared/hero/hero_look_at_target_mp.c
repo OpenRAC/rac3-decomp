@@ -121,19 +121,19 @@ void hero_look_at_target_mp_us(struct HeroLookAtRecord *o) {
     f32 b;
 
     v = 0;
-    if (o->unk_1078 != 0) {
-        v = o->unk_3E0 == 0;
+    if (o->hand_gun_target != 0) {
+        v = o->lockon_target == 0;
     }
-    if ((DecU_0063C840(o->unk_19E6) ^ 1) != 0 && (DecU_0063C840(o->unk_19E6) ^ 4) != 0 &&
-        (DecU_0063C840(o->unk_19E6) ^ 2) != 0 && (DecU_0063C840(o->unk_19E6) ^ 7) != 0 &&
-        DecU_0063C840(o->unk_19E6) != 0) {
+    if ((DecU_0063C840(o->state_type) ^ 1) != 0 && (DecU_0063C840(o->state_type) ^ 4) != 0 &&
+        (DecU_0063C840(o->state_type) ^ 2) != 0 && (DecU_0063C840(o->state_type) ^ 7) != 0 &&
+        DecU_0063C840(o->state_type) != 0) {
         o->best = 0;
     } else {
         vu0_v4 pos;
         vu0_v4 tmp;
 
     if (!v) {
-        if (((frame_count_mp_us + 4) & 7) == o->unk_2544) {
+        if (((frame_count_mp_us + 4) & 7) == o->player_index) {
             bestScore = 100000000.0f;
             bestPri = 0.0f;
             best = 0;
@@ -142,11 +142,11 @@ void hero_look_at_target_mp_us(struct HeroLookAtRecord *o) {
                 if (r == 0) {
                     continue;
                 }
-                if (r->unk_08 == o->unk_2548) {
+                if (r->team == o->team) {
                     continue;
                 }
                 d = vec_distance_xy_us(&o->unk_A0, &m->position.x);
-                if ((f32)r->unk_28 < d) {
+                if ((f32)r->look_distance < d) {
                     continue;
                 }
                 ang = angle_between_us(fast_atan2_us(m->position.x - o->unk_A0,
@@ -166,7 +166,7 @@ void hero_look_at_target_mp_us(struct HeroLookAtRecord *o) {
                         score = 0.0f;
                     }
                 }
-                pri = (f32)r->unk_29;
+                pri = (f32)r->look_priority;
                 if (pri > bestPri || score < bestScore) {
                     if (bestPri < pri) {
                         bestPri = pri;
@@ -187,14 +187,14 @@ void hero_look_at_target_mp_us(struct HeroLookAtRecord *o) {
         }
     }
     if (o->best != 0 || v) {
-    p = v ? o->unk_1078 : o->best;
+    p = v ? o->hand_gun_target : o->best;
     pos = p->position;
     q = moby_damage_record_us(p);
     if (q != 0) {
         if (v) {
             pos.z += q->aim_height;
         } else {
-            pos.z += (f32)q->unk_2A * 0.125f;
+            pos.z += (f32)q->look_height * 0.125f;
         }
     }
     if (v) {
@@ -225,7 +225,7 @@ void hero_look_at_target_mp_us(struct HeroLookAtRecord *o) {
     }
     if (v) {
         hero_chest_spring_set_gains_mp(o, 0.0370000005f, 0.300000012f);
-        o->unk_928 = a;
+        o->yaw = a;
         hero_waist_spring_set_gains_mp(o, 0.0370000005f, 0.300000012f);
         o->unk_874 = b;
     } else {
@@ -233,10 +233,10 @@ void hero_look_at_target_mp_us(struct HeroLookAtRecord *o) {
         o->unk_9D4 = b;
         o->unk_9D8 = a * 0.699999988079071f;
         hero_chest_spring_set_gains_mp(o, 0.0140000004f, 0.300000012f);
-        o->unk_928 = o->unk_9D8 * 0.550000011920929f;
+        o->yaw = o->unk_9D8 * 0.550000011920929f;
     }
     }
     }
-    o->unk_1078 = 0;
+    o->hand_gun_target = 0;
 }
 /* localdecomp:end func_L39_00639FF8 */

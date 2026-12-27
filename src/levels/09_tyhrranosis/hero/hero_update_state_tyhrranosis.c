@@ -191,7 +191,7 @@ void hero_update_state_tyhrranosis(void) {
     substate_on_entry = hero.substate;
     body_moby = hero.body_moby;
     sequence_on_entry = (s32) (body_moby->cur_seq);
-    /* struct Hero offsets used throughout: +0x80 position, +0x90 rotation (roll, pitch, yaw), +0xF0
+    /* Hero offsets used throughout: +0x80 position, +0x90 rotation (roll, pitch, yaw), +0xF0
        intended velocity, +0x1A0 wanted yaw, +0x1B0 target speed, +0x1B8 probably frames spent in
        the state, +0x25C0 body moby, +0xC18 the current animation frame. */
     switch (hero.state) {                              /* switch 1 */

@@ -33,27 +33,27 @@ s32 side_fighter_init_us(struct Moby *obj) {
     D_L24_001E0FF0_00356600 = 0;
     D_L24_001E0FF4_00356600 = 0;
     D_L24_001E0FF8_00356600 = 0;
-    *(vu0_q *)&s->unk_8A0 = *(vu0_q *)&obj->position;
+    *(vu0_q *)&s->start_position = *(vu0_q *)&obj->position;
     s->reaction.state = 9;
     s->reaction.behavior = 3;
     s->reaction.heavy_hit_share = 0.5f;
-    s->unk_74 = 0.5f;
+    s->walker.clearance = 0.5f;
     s->reaction.light_hit_share = 0.01f;
-    s->reaction.start_animation = 8;
-    s->reaction.unk_16 = 9;
+    s->reaction.light_hit_sequence = 8;
+    s->reaction.death_sequence = 9;
     *(s32 *)&s->reaction.special_scale = 0;
-    s->unk_70 = 0.7f;
-    s->unk_78 = 0.5f;
-    s->unk_7C = 1.0f;
-    s->unk_80 = 0.7853982f;
-    s->unk_A0 = 0.34906584f;
-    s->unk_9C = 0.00272222236f;
+    s->walker.radius = 0.7f;
+    s->walker.step_up = 0.5f;
+    s->walker.step_down = 1.0f;
+    s->walker.max_slope = 0.7853982f;
+    s->walker.turn_limit = 0.34906584f;
+    s->walker.gravity = 0.00272222236f;
     walker_set_params(obj, 0.00277777785f, 0.13333334f, 0.00698131742f, 0.209439531f);
     if (s->damage.max_health == 0) {
         s->damage.max_health = 100;
         s->damage.health = 100.0f;
     }
-    s->damage.unk_09 = 0;
+    s->damage.hit_sound = 0;
     s->damage.aim_height = 2.0f;
     side_fighter_set_trail_colors(obj);
     s->unk_8E4 = -1;

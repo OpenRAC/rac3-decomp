@@ -2,6 +2,7 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_19.h"
 #include "names/us/levels/shared.h"
+#include "structs/enemy.h"
 #include "vu0.h"
 #include "structs/moby.h"
 #include "structs/shared_gameplay_records.h"
@@ -16,21 +17,10 @@
  */
 /* localdecomp:start func_L19_003B6D90 */
 typedef struct {
-    u8 pad0[0x30];
-    f32 unk_30;
-    s16 unk_34;
-    u8 pad36[3];
-    u8 unk_39;
-    u8 pad3A[4];
-    u8 unk_3E;
-    u8 pad3F;
-    f32 unk_40;
-    u8 pad44[0x14];
-    u8 unk_58;
-    u8 pad59;
-    u8 unk_5A;
-    u8 pad5B[0x35];
-    s32 sound;
+    /* 0x000 */ u8  pad0[0x30];
+    /* 0x030 */ struct DamageRecord damage;
+    /* 0x070 */ u8 unk_70[0x20];
+    /* 0x090 */ s32  sound;
 } ProximityHazardVars;
 
 extern f32 proximity_hazard_spin_speed_us;
@@ -67,16 +57,16 @@ void proximity_hazard_update_us(struct Moby *a) {
     }
     s = a->pvar;
     if (a->state == 0) {
-        s->unk_58 = 0x14;
-        s->unk_5A = 0xE;
-        if (s->unk_34 == 0) {
-            s->unk_30 = 100.0f;
-            s->unk_34 = 100;
+        s->damage.look_distance = 0x14;
+        s->damage.look_height = 0xE;
+        if (s->damage.max_health == 0) {
+            s->damage.health = 100.0f;
+            s->damage.max_health = 100;
         }
-        s->unk_3E = 1;
+        s->damage.life_state = 1;
         s->sound = -1;
-        s->unk_40 = 1.0f;
-        s->unk_39 = 0;
+        s->damage.aim_height = 1.0f;
+        s->damage.hit_sound = 0;
         a->mode_flags |= 0x1000;
         moby_set_state(a, 1, -1);
     } else if (a->state == 1) {

@@ -282,7 +282,7 @@ void attack_spread_angle(struct Moby *moby)
     struct Moby *other;
     f32 gap_ccw = 100.0f, gap_cw = 100.0f;
     f32 angle, delta, a, b;
-    vars->unk_414 = fast_atan2(moby->position.x-vars->centre.x, moby->position.y-vars->centre.y);
+    vars->unk_414 = fast_atan2(moby->position.x-vars->target_info.position.x, moby->position.y-vars->target_info.position.y);
     angle = angle_make_positive(vars->unk_414);
     if (moby->group != 0xFF) {
         member = annihilation_group_members[moby->group];

@@ -45,8 +45,8 @@ void vidcomic_shooter_update_us(struct Moby *m) {
    else if(m->cur_seq!=0) moby_anim_blend_us(m,0,0,vidcomic_turret_recover_delay);
   }
   vidcomic_shooter_face_side(m);
-  a=timer_tick_us(&v->timer)!=0; b=v->unk_44==1;
-  if(m->position.x<v->center_x) c=fabs_asm(m->rotation.z)<D_L30_001DD454;
+  a=timer_tick_us(&v->timer)!=0; b=v->target_info.valid==1;
+  if(m->position.x<v->target_info.position.x) c=fabs_asm(m->rotation.z)<D_L30_001DD454;
   else c=fabs_asm(3.141592741f-m->rotation.z)<D_L30_001DD454;
   if(a && b && c) moby_set_state(m,2,-1);
   break;

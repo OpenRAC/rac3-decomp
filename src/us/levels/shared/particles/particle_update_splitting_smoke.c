@@ -49,7 +49,7 @@ void particle_update_splitting_smoke_us(Particle *particle)
         v.z += func_L01_004408C0_00465D80(-data->velocity.z * 0.2f, 0.0f);
         child = (FadingSmokeParticle *)func_L01_00465BB8_00465D80((vu0_q *)&p, (vu0_q *)&v, (data->flags & 0x10) | 0x88, data->skip_moby, data->scale, 0x80);
         if (child) {
-            child->unk_0A = 2;
+            child->timer = 2;
             child->size = particle->size;
         }
         vec_scale_us(&data->velocity, &data->velocity, func_L01_004408C0_00465D80(0.5f, 0.7f));

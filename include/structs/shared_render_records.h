@@ -4,6 +4,7 @@
 /* Records that the shared render code reads and writes and that no other header has.
    Fields named unk_XX are read or written, but their meaning is not known. */
 
+#include "structs/enemy.h"
 #include "common.h"
 #include "vu0.h"
 
@@ -60,7 +61,7 @@ struct ImageUnpackerSetRecord {
 
 /* Used by light_moby_spawn. */
 struct LightMobyRecord {
-    /* 0x00 */ vu0_v4 unk_00;
+    /* 0x00 */ vu0_v4 bsphere;
     /* 0x10 */ u8 unk_10;
     /* 0x11 */ u8 unk_11;
     /* 0x12 */ u8 unk_12;
@@ -80,7 +81,7 @@ struct LightMobyRecord {
     /* 0x20 */ f32 unk_20;
     /* 0x24 */ f32 unk_24;
     /* 0x28 */ f32 unk_28;
-    /* 0x2C */ f32 unk_2C;
+    /* 0x2C */ f32 scale;
     /* 0x30 */ f32 unk_30;
     /* 0x34 */ s32 unk_34;
     /* 0x38 */ s32 unk_38;
@@ -131,9 +132,9 @@ struct Held10a5FireMessageFillMessage {
 /* Used by held_10a5_fire_message_fill. */
 struct Held10a5FireMessageFillRecord {
     /* 0x00 */ u8 unk_00[0x20];
-    /* 0x20 */ f32 unk_20;
+    /* 0x20 */ f32 velocity_x;
     /* 0x24 */ u8 unk_24[0x2c];
-    /* 0x50 */ void *unk_50;
+    /* 0x50 */ void *player;
 };
 
 /* Used by hydra_arc_strip_draw. */
@@ -146,33 +147,27 @@ struct HydraArcStripWeapon {
 
 /* Used by sharpshooter_update. */
 struct SharpshooterVars2 {
-    /* 0x000 */ u8 unk_00[0x44];
-    /* 0x044 */ u8 damage;
-    /* 0x045 */ u8 unk_45;
-    /* 0x046 */ u8 damage2;
-    /* 0x047 */ u8 unk_47[0x18];
-    /* 0x05F */ u8 unk_5F;
-    /* 0x060 */ u8 unk_60[0x18];
-    /* 0x078 */ f32 unk_78;
+    /* 0x000 */ struct EnemyBlocks blocks;
+    /* 0x030 */ struct DamageRecord damage_record;
+    /* 0x070 */ u8 unk_70[0x8];
+    /* 0x078 */ f32 step_up;
     /* 0x07C */ u8 unk_7C[0x28];
-    /* 0x0A4 */ f32 unk_A4;
+    /* 0x0A4 */ f32 stop_distance;
     /* 0x0A8 */ u8 unk_A8[0x178];
-    /* 0x220 */ vu0_v4 point;
-    /* 0x230 */ void *unk_230;
-    /* 0x234 */ s16 unk_234;
-    /* 0x236 */ u8 unk_236[0x9a];
-    /* 0x2D0 */ s32 unk_2D0;
+    /* 0x220 */ struct TargetInfo target_info;
+    /* 0x240 */ u8 unk_240[0x90];
+    /* 0x2D0 */ s32 give_up_timer;
     /* 0x2D4 */ u8 unk_2D4[0x4];
-    /* 0x2D8 */ s32 unk_2D8;
+    /* 0x2D8 */ s32 alerted;
     /* 0x2DC */ u8 unk_2DC[0x4];
-    /* 0x2E0 */ s32 unk_2E0;
+    /* 0x2E0 */ s32 duration;
     /* 0x2E4 */ s32 counter;
     /* 0x2E8 */ u8 unk_2E8[0x8];
     /* 0x2F0 */ vu0_v4 point2;
     /* 0x300 */ vu0_v4 point4;
     /* 0x310 */ vu0_v4 point5;
     /* 0x320 */ u8 unk_320[0x18];
-    /* 0x338 */ f32 unk_338;
+    /* 0x338 */ f32 vertical;
     /* 0x33C */ u8 unk_33C[0x4];
     /* 0x340 */ s32 unk_340;
     /* 0x344 */ u8 unk_344[0x3c];
@@ -198,24 +193,18 @@ struct SharpshooterVars2 {
 
 /* Used by sharpshooter_update. */
 struct SharpshooterVars3 {
-    /* 0x000 */ u8 unk_00[0x44];
-    /* 0x044 */ u8 damage;
-    /* 0x045 */ u8 unk_45;
-    /* 0x046 */ u8 unk_46;
-    /* 0x047 */ u8 unk_47[0x18];
-    /* 0x05F */ u8 unk_5F;
-    /* 0x060 */ u8 unk_60[0x18];
-    /* 0x078 */ f32 unk_78;
+    /* 0x000 */ struct EnemyBlocks blocks;
+    /* 0x030 */ struct DamageRecord damage_record;
+    /* 0x070 */ u8 unk_70[0x8];
+    /* 0x078 */ f32 step_up;
     /* 0x07C */ u8 unk_7C[0x28];
-    /* 0x0A4 */ f32 unk_A4;
+    /* 0x0A4 */ f32 stop_distance;
     /* 0x0A8 */ u8 unk_A8[0x178];
-    /* 0x220 */ vu0_v4 unk_220;
-    /* 0x230 */ void *unk_230;
-    /* 0x234 */ s16 unk_234;
-    /* 0x236 */ u8 unk_236[0x9a];
-    /* 0x2D0 */ s32 unk_2D0;
+    /* 0x220 */ struct TargetInfo target_info;
+    /* 0x240 */ u8 unk_240[0x90];
+    /* 0x2D0 */ s32 give_up_timer;
     /* 0x2D4 */ u8 unk_2D4[0x4];
-    /* 0x2D8 */ s32 unk_2D8;
+    /* 0x2D8 */ s32 alerted;
     /* 0x2DC */ u8 unk_2DC[0x4];
     /* 0x2E0 */ s32 duration;
     /* 0x2E4 */ s32 counter;
@@ -232,10 +221,10 @@ struct SharpshooterVars3 {
     /* 0x384 */ s32 unk_384;
     /* 0x388 */ u8 unk_388[0x8];
     /* 0x390 */ vu0_v4 point;
-    /* 0x3A0 */ s32 unk_3A0;
+    /* 0x3A0 */ s32 map_path_index;
     /* 0x3A4 */ u8 unk_3A4[0x4];
-    /* 0x3A8 */ s32 unk_3A8;
-    /* 0x3AC */ f32 unk_3AC;
+    /* 0x3A8 */ s32 vel;
+    /* 0x3AC */ f32 target;
     /* 0x3B0 */ u8 unk_3B0[0x8];
     /* 0x3B8 */ f32 position_z;
     /* 0x3BC */ u8 unk_3BC[0x4];

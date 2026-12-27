@@ -15,7 +15,7 @@ s32 blade_bot_can_engage(struct Moby *moby) {
     s32 link;
 
     vars = moby->pvar;
-    if (vars->unk_144 != 1) {
+    if (vars->target_info.valid != 1) {
         return 0;
     }
     link = vars->link_420;

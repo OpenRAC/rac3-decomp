@@ -80,7 +80,7 @@ void arena_l07_hover_enemy_update_us(struct Moby *m) {
         s32 n;
         s32 i;
         s32 ok;
-        e = D_L07_001DF41C_003BA2B8 + (v->unk_298 << 8);
+        e = D_L07_001DF41C_003BA2B8 + (v->moby_index2 << 8);
         vec_set_length_us(&tmp, e + 0xE0, 0.8f);
         vec_add_ab(&tmp, e + 0x10, &tmp);
         n = ball_damage_us(&tmp, 1, 0.8f, m, 0);
@@ -94,7 +94,7 @@ void arena_l07_hover_enemy_update_us(struct Moby *m) {
         }
         if (ok) {
             qzero(&b);
-            b.z = fast_atan2_us(v->point.x - m->position.x, v->point.y - m->position.y);
+            b.z = fast_atan2_us(v->target_info.position.x - m->position.x, v->target_info.position.y - m->position.y);
             teleport_fade_start(m, &tmp, &b, 0, 2, 3, 0x2D, 0x2D, 0xFF8040, 0x8F1010);
             m->collision = m->pclass->collision;
             arena_hover_enemy_start_patrol(m);
@@ -109,7 +109,7 @@ void arena_l07_hover_enemy_update_us(struct Moby *m) {
         break;
     case 5:
         if (moby_state_entered(m)) {
-            struct ArenaHoverEnemyRecord *q = &v->unk_30;
+            struct ArenaHoverEnemyRecord *q = &v->walker.radius;
             q->unk_20 = v->unk_2A0 * 0.00027777778f;
             q->unk_24 = v->unk_2A0 * 0.00027777778f;
             q->unk_28 = v->unk_2A0 * 0.016666668f;
@@ -124,12 +124,12 @@ void arena_l07_hover_enemy_update_us(struct Moby *m) {
         break;
     case 6:
         if (moby_state_entered(m)) {
-            struct ArenaHoverEnemyRecord *q = &v->unk_30;
+            struct ArenaHoverEnemyRecord *q = &v->walker.radius;
             u8 *t;
             q->unk_20 = v->unk_2A4 * 0.00027777778f;
             q->unk_24 = v->unk_2A4 * 0.00027777778f;
             q->unk_28 = v->unk_2A4 * 0.016666668f;
-            t = D_L07_0021D2C0_003BA2B8[v->unk_294];
+            t = D_L07_0021D2C0_003BA2B8[v->path_index];
             q->unk_C4 = t;
             tmp = m->position;
             q->unk_C8 = path_nearest_point(&tmp, t, 1);
@@ -141,7 +141,7 @@ void arena_l07_hover_enemy_update_us(struct Moby *m) {
         }
         arena_hover_enemy_remove_bob(m);
         {
-        s32 r = (u8)walker_follow_path_by_index(m, v->unk_294);
+        s32 r = (u8)walker_follow_path_by_index(m, v->path_index);
         arena_hover_enemy_apply_bob_us(m);
         if (r) {
             arena_hover_enemy_start_patrol(m);
@@ -161,12 +161,12 @@ void arena_l07_hover_enemy_update_us(struct Moby *m) {
         break;
     case 9:
         if (moby_state_entered(m)) {
-            struct ArenaHoverEnemyRecord *q = &v->unk_30;
+            struct ArenaHoverEnemyRecord *q = &v->walker.radius;
             u8 *t;
             q->unk_20 = v->unk_2A4 * 0.00027777778f;
             q->unk_24 = v->unk_2A4 * 0.00027777778f;
             q->unk_28 = v->unk_2A4 * 0.016666668f;
-            t = D_L07_0021D2C0_003BA2B8[v->unk_294];
+            t = D_L07_0021D2C0_003BA2B8[v->path_index];
             q->unk_C4 = t;
             tmp = m->position;
             q->unk_C8 = path_nearest_point(&tmp, t, 1);
@@ -178,7 +178,7 @@ void arena_l07_hover_enemy_update_us(struct Moby *m) {
         }
         arena_hover_enemy_remove_bob(m);
         {
-        s32 r = (u8)walker_follow_path_by_index(m, v->unk_294);
+        s32 r = (u8)walker_follow_path_by_index(m, v->path_index);
         arena_hover_enemy_apply_bob_us(m);
         if (r) {
             arena_l07_hover_enemy_set_state_us(m, 0xA);
@@ -187,15 +187,15 @@ void arena_l07_hover_enemy_update_us(struct Moby *m) {
         break;
     case 10:
         if (moby_state_entered(m)) {
-            struct ArenaHoverEnemyRecord *q = &v->unk_30;
+            struct ArenaHoverEnemyRecord *q = &v->walker.radius;
             q->unk_20 = 0.016666668f;
             q->unk_28 = 0.5f;
             q->unk_24 = 0.016666668f;
         }
-        vec_sub_ba(&tmp, &m->position, &v->point);
+        vec_sub_ba(&tmp, &m->position, &v->target_info.position);
         tmp.z = 0.0f;
         vec_set_length_us(&tmp, &tmp, 3.0f);
-        vec_add_ba(&tmp, &v->point, &tmp);
+        vec_add_ba(&tmp, &v->target_info.position, &tmp);
         arena_hover_enemy_remove_bob(m);
         {
         s32 r = walker_step_facing_point(m, &tmp);
@@ -226,18 +226,18 @@ void arena_l07_hover_enemy_update_us(struct Moby *m) {
         break;
     case 13:
         if (moby_state_entered(m)) {
-            struct ArenaHoverEnemyRecord *q = &v->unk_30;
+            struct ArenaHoverEnemyRecord *q = &v->walker.radius;
             q->unk_20 = 0.0011111111f;
             q->unk_28 = 0.050000004f;
             q->unk_24 = 0.0011111111f;
         }
         m->rotation.x *= 0.97f;
         m->rotation.y *= 0.97f;
-        walker_step_facing_point(m, &v->point);
+        walker_step_facing_point(m, &v->target_info.position);
         arena_hover_enemy_joint_damage(m);
         if (!arena_hover_enemy_may_engage(m)) {
             arena_hover_enemy_disengage(m);
-        } else if (dist2_xy(&m->position, &v->point) > 144.0f) {
+        } else if (dist2_xy(&m->position, &v->target_info.position) > 144.0f) {
             arena_l07_hover_enemy_set_state_us(m, 0xA);
         }
         break;
@@ -250,7 +250,7 @@ void arena_l07_hover_enemy_update_us(struct Moby *m) {
         pos = &m->position;
         m->rotation.z = angle_add_us(m->rotation.z, 0.41887906f);
         p = &tmp;
-        vec_add_ba(&m->position, &m->position, &v->velocity);
+        vec_add_ba(&m->position, &m->position, &v->walker.velocity);
         *(vu0_q *)p = *(vu0_q *)&m->position;
         tmp.z += 0.8f;
         if (timer_tick_short_us(&v->timer) || coll_sphere_push(p, 0, m, 0.9f)) {

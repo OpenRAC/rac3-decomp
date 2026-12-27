@@ -47,7 +47,7 @@ void boss_fight_group_follow_health(struct Moby *moby) {
 
     member_count = 0;
     alive_count = 0;
-    boss_pvars = *(u8 **)&((struct Moby *)(level_moby_array_base + (pvars->unk_24 << 8)))->pvar;
+    boss_pvars = *(u8 **)&((struct Moby *)(level_moby_array_base + (pvars->moby_index << 8)))->pvar;
     member_ref = ((u16 * *)&level_moby_groups)[pvars->level_moby_group_index];
     while ((pvars->level_moby_group_index & 0xFF) != 0xFF && pvars->level_moby_group_index <= moby_group_last_index && member_ref != 0 &&
            ((s16)member_ref[-1] >= 0 || member_ref == ((u16 * *)&level_moby_groups)[pvars->level_moby_group_index])) {

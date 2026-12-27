@@ -33,10 +33,10 @@ typedef struct {
 } MpClanFindByIdFindByIdRequest;
 typedef struct {
     u8 pad0[0x220];
-    u8 unk_220;
+    u8 id_pending;
     u8 pad221[3];
-    u8 unk_224[0x18];
-    s32 unk_23C;
+    u8 id_reply[0x18];
+    s32 id_status;
 } FindByIdState;
 extern u8 net_clan_by_id_callback_us[];
 extern s32 medius_send_clan_by_id_us(void *, u8 *, s32);
@@ -59,13 +59,13 @@ void *mp_clan_find_by_id_us(FindByIdState *clan, s32 opponent_leader_id, s32 cla
     mp_strcpy_us(loc.unk_15, t);
     loc.opponent_leader_id = opponent_leader_id;
     loc.clan_id = clan_id;
-    clan->unk_220 = 1;
+    clan->id_pending = 1;
     g->pending = 1;
     r = 1;
     g->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
     net_set_request_status_us(medius_send_clan_by_id_us(&loc, net_clan_by_id_callback_us, 0));
     p = (struct MpNetworkState *)mp_network_state_us;
-    while (clan->unk_220 != 0) {
+    while (clan->id_pending != 0) {
         if (net_get_request_status_us() != 0 || p->error != 0) {
             g->error = 0x27;
             if (g->first_error == 0) {
@@ -83,9 +83,9 @@ void *mp_clan_find_by_id_us(FindByIdState *clan, s32 opponent_leader_id, s32 cla
         }
     }
     g->pending = 0;
-    clan->unk_220 = 0;
+    clan->id_pending = 0;
     if (r != 0) {
-        if (clan->unk_23C != 0) {
+        if (clan->id_status != 0) {
             g->error = 0x27;
             if (g->first_error == 0) {
                 g->first_error = 0x27;
@@ -93,6 +93,6 @@ void *mp_clan_find_by_id_us(FindByIdState *clan, s32 opponent_leader_id, s32 cla
             r = 0;
         }
     }
-    return r != 0 ? clan->unk_224 : 0;
+    return r != 0 ? clan->id_reply : 0;
 }
 /* localdecomp:end func_L39_006D0A30 */

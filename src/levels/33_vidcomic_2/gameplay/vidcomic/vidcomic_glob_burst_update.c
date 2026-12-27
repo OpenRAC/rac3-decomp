@@ -32,16 +32,16 @@ void vidcomic_glob_burst_update(void *arg) {
             ball_damage_pushed(moby, &moby->position, 0x30001, 0, 1, 0, vidcomic_glob_burst_damage_radius_scale * pvars->unk_20, 20.0f, 1.0f);
         }
         moby_play_sound(2, 0, moby);
-        pvars->unk_10 = vidcomic_glob_burst_frames;
+        pvars->timer = vidcomic_glob_burst_frames;
     }
     particle_emitter_update(vidcomic_glob_burst_emitter, moby);
-    alpha = (s32)((f32)pvars->unk_10 * 128.0f / (f32)vidcomic_glob_burst_frames);
+    alpha = (s32)((f32)pvars->timer * 128.0f / (f32)vidcomic_glob_burst_frames);
     current = moby->opacity;
     if (current < alpha) {
         alpha = current;
     }
     moby->opacity = alpha;
-    if (timer_tick(&pvars->unk_10)) {
+    if (timer_tick(&pvars->timer)) {
         moby_remove(moby);
     }
 }

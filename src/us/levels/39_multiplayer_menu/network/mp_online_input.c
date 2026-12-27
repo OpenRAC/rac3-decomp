@@ -13,17 +13,17 @@ typedef struct {
     struct MpWidget *arr[8];
     struct MpWidget *unk_130;
     u8 pad134[0x138 - 0x134];
-    struct MpWidget *unk_138;
-    struct MpWidget *unk_13C;
+    struct MpWidget *buddy_list;
+    struct MpWidget *help;
     u8 pad140[0x290 - 0x140];
     s32 state;
     u8 pad294[0x2A8 - 0x294];
-    s32 unk_2A8;
-    s32 unk_2AC;
+    s32 search_time;
+    s32 search_state;
     s32 state2;
     u8 pad2B4[0x494 - 0x2B4];
-    s32 unk_494;
-    s32 unk_498[1];
+    s32 buddy_count;
+    s32 buddy_ids[1];
 } OnlineScreen;
 
 __asm__(".extern D_L39_00247A74_006AF078, 16");
@@ -119,8 +119,8 @@ s32 mp_online_input_us(OnlineScreen *this, s32 event) {
         level_sound_play_now(4, 0, 0);
         switch (this->state) {
         case 0:
-            this->unk_2A8 = divide_u64_us(timer_ticks_us(), 0x24000);
-            this->unk_2AC = 1;
+            this->search_time = divide_u64_us(timer_ticks_us(), 0x24000);
+            this->search_state = 1;
             return 1;
         case 1: {
             s32 lvl;
@@ -209,9 +209,9 @@ s32 mp_online_input_us(OnlineScreen *this, s32 event) {
             D_L39_00247A74_006AF078->goto_id = 0x26;
             return 1;
         case 10: {
-            s32 sel2 = this->unk_138->vtable->get_cursor(this->unk_138);
+            s32 sel2 = this->buddy_list->vtable->get_cursor(this->buddy_list);
             if (sel2 != -1) {
-                mp_player_details_select(D_L39_00247A74_006AF078->screens[27], this->unk_498[sel2], 1);
+                mp_player_details_select(D_L39_00247A74_006AF078->screens[27], this->buddy_ids[sel2], 1);
                 D_L39_00247A74_006AF078->goto_id = 0x1B;
             }
             return 1;
@@ -220,12 +220,12 @@ s32 mp_online_input_us(OnlineScreen *this, s32 event) {
     }
     if (this->state == 10) {
         arr = this->arr;
-        this->unk_138->vtable->set_text_position(this->unk_138, &a, &b);
+        this->buddy_list->vtable->set_text_position(this->buddy_list, &a, &b);
         arr += this->state;
         {
             s32 cur = (*arr)->vtable->get_cursor(*arr);
             s32 arrows = cur > 0;
-            if (cur < this->unk_494 - 1) {
+            if (cur < this->buddy_count - 1) {
                 arrows |= 2;
             }
             mp_menu_highlight_set(this, arrows, 3, 3, 0.728f, b + 0.0035f, 0.32700002f, 0.032f, 0.041f, 1.0f);
@@ -261,10 +261,10 @@ s32 mp_online_input_us(OnlineScreen *this, s32 event) {
     case 1: text = 0x11F0; break;
     }
     if (text >= 0) {
-        this->unk_13C->vtable->set_text(this->unk_13C, text_get_us(text));
-        this->unk_13C->vtable->on_state_change(this->unk_13C, 1, 0);
+        this->help->vtable->set_text(this->help, text_get_us(text));
+        this->help->vtable->on_state_change(this->help, 1, 0);
     } else {
-        this->unk_13C->vtable->on_state_change(this->unk_13C, 0, 0);
+        this->help->vtable->on_state_change(this->help, 0, 0);
     }
     return 0;
 }

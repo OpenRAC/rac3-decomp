@@ -249,7 +249,7 @@ extern void sk_free(void *);
 extern void CRYPTO_free(void *);
 
 /*
- * struct CheckpointLiveRecord a reference to session. Clear its secrets and release its certificate and cipher data on
+ * Drop a reference to session. Clear its secrets and release its certificate and cipher data on
  * the last reference.
  */
 void SSL_SESSION_free(void *session) {

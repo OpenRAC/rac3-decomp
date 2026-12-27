@@ -69,12 +69,12 @@ void wheeled_boss_update_common_us(struct Moby *m) {
         sound_stream_queue_clear();
         sound_stream_queue_add(81, (s32)m, 0, 120);
         enemy_group_kill(m);
-    } else if (p->damage.unk_2E) {
+    } else if (p->damage.swallowed) {
         enemy_group_kill(m);
-        p->damage.unk_2E = 0;
-    } else if (p->damage.unk_30) {
+        p->damage.swallowed = 0;
+    } else if (p->damage.sucked_in) {
         enemy_group_kill(m);
-        p->damage.unk_30 = 0;
+        p->damage.sucked_in = 0;
     } else {
         enemy_roster_add(m, 3);
         hit = arena_controller_target_zone(p->controller);

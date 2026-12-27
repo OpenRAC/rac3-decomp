@@ -101,7 +101,7 @@ s32 vehicle_move_and_collide_us(void *arg) {
             vec_sub_ba(&v, vehicle_level_cuboids_us + ((s->cuboid_index << 7) + 0x30), &a0->position);
             v.z = 0.0f;
             vec_set_length_us(&v, &v, 0.00025f);
-            vec_add_ab(&s->unk_3F0, &s->unk_3F0, &v);
+            vec_add_ab(&s->drift_velocity, &s->drift_velocity, &v);
         } else if (s->zone != -1 && point_in_shape_group(&a0->position, s->zone) == 0) {
             struct VehicleLevelPathsPaths *e = &vehicle_level_paths_us->paths[s->zone];
             s32 best = -1;
@@ -124,30 +124,30 @@ s32 vehicle_move_and_collide_us(void *arg) {
             vec_sub_ba(&v, &t90, &a0->position);
             v.z = 0.0f;
             vec_set_length_us(&v, &v, 0.00025f);
-            vec_add_ab(&s->unk_3F0, &s->unk_3F0, &v);
+            vec_add_ab(&s->drift_velocity, &s->drift_velocity, &v);
         } else {
-            s->unk_3F0.x = s->unk_3F0.x - s->unk_3F0.x * 0.075f;
-            if (fabs_asm(s->unk_3F0.x) < 0.01f) {
-                s->unk_3F0.x = 0.0f;
+            s->drift_velocity.x = s->drift_velocity.x - s->drift_velocity.x * 0.075f;
+            if (fabs_asm(s->drift_velocity.x) < 0.01f) {
+                s->drift_velocity.x = 0.0f;
             }
-            s->unk_3F0.y = s->unk_3F0.y - s->unk_3F0.y * 0.075f;
-            if (fabs_asm(s->unk_3F0.y) < 0.01f) {
-                s->unk_3F0.y = 0.0f;
+            s->drift_velocity.y = s->drift_velocity.y - s->drift_velocity.y * 0.075f;
+            if (fabs_asm(s->drift_velocity.y) < 0.01f) {
+                s->drift_velocity.y = 0.0f;
             }
-            s->unk_3F0.z = s->unk_3F0.z - s->unk_3F0.z * 0.075f;
-            if (fabs_asm(s->unk_3F0.z) < 0.01f) {
-                s->unk_3F0.z = 0.0f;
+            s->drift_velocity.z = s->drift_velocity.z - s->drift_velocity.z * 0.075f;
+            if (fabs_asm(s->drift_velocity.z) < 0.01f) {
+                s->drift_velocity.z = 0.0f;
             }
         }
-        vec_add_ab(&s->unk_290, &s->unk_290, &s->unk_3F0);
+        vec_add_ab(&s->drift_offset, &s->drift_offset, &s->drift_velocity);
         if (a0->position.z > s->position_z) {
             a0->position.z = s->position_z;
-            if (0.0f < s->unk_290.z) {
-                s->unk_290.z = 0.0f;
+            if (0.0f < s->drift_offset.z) {
+                s->drift_offset.z = 0.0f;
             }
         } else if (a0->position.z < s->scale) {
             if (D_001A4BE0_00350D08.state == 0x31 && D_001A4BE0_00350D08.vehicle_moby == a0) {
-                s->unk_290.z += (1.0f / 60.0f);
+                s->drift_offset.z += (1.0f / 60.0f);
             }
         }
     } else {
@@ -169,9 +169,9 @@ s32 vehicle_move_and_collide_us(void *arg) {
         *(VehicleCollideBasis *)a0->matrix = *(VehicleCollideBasis *)&s->unk_2D0;
     }
     if (s->unk_3BC != 0) {
-        v = *(vu0_v4 *)&s->unk_290;
+        v = *(vu0_v4 *)&s->drift_offset;
     } else {
-        vec_rotate_by_matrix_us(&v, &s->unk_290, &s->unk_2D0);
+        vec_rotate_by_matrix_us(&v, &s->drift_offset, &s->unk_2D0);
     }
     if (s->unk_3BC != 0) {
         a0->position.z += 0.5f;
@@ -207,15 +207,15 @@ retry:
         }
         d = vec3_dot_us(&delta, &normal);
         vec_scale_us(&v, &normal, d * -1.01f);
-        vec_add_ba(&s->unk_290, &s->unk_290, &v);
+        vec_add_ba(&s->drift_offset, &s->drift_offset, &v);
         vec_scale_us(&t10, &delta, frac);
         vec_add_ab(&a0->position, &a0->position, &t10);
         ret = 1;
-        if (s->unk_290.z < 0.0f) {
-            s->unk_290.z = 0.0f;
+        if (s->drift_offset.z < 0.0f) {
+            s->drift_offset.z = 0.0f;
         }
         if (again == 0) {
-            vec_scale_us(&delta, &s->unk_290, 1.0f - frac);
+            vec_scale_us(&delta, &s->drift_offset, 1.0f - frac);
             vec_add_ba(&t90, &a0->position, &delta);
             frac = coll_sphere_cast(&a0->position, &t90, 0x84, 2.5f, a0);
             if (frac < 1.0f) {
@@ -280,7 +280,7 @@ retry:
         timer->end();
     }
     s->position2_z = a0->position.z;
-    *(vu0_v4 *)&s->unk_420 = *(vu0_v4 *)&a0->position;
+    *(vu0_v4 *)&s->start_position = *(vu0_v4 *)&a0->position;
     return ret;
 }
 /* localdecomp:end func_L18_00350D08 */

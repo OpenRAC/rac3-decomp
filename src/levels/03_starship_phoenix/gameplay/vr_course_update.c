@@ -72,7 +72,7 @@ void vr_course_update(struct Moby *moby) {
         }
         break;
     case 4:
-        if (timer_tick_short(&vars->unk_F2)) {
+        if (timer_tick_short(&vars->timer)) {
             challenge_hud_open(moby);
             moby_set_state(moby, 5, -1);
         }
@@ -141,7 +141,7 @@ void vr_course_update(struct Moby *moby) {
                 vars->slot = -1;
             }
         }
-        if (timer_tick_short(&vars->unk_F2)) {
+        if (timer_tick_short(&vars->timer)) {
             hero.health = player_bolts[2];
             challenge_arena_reset(moby);
             if (vars->challenge > 8) {

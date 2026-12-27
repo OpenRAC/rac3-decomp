@@ -72,11 +72,11 @@ void vidcomic_camera_follow(VidcomicCameraZoneL35 *settings, vu0_v4 *out_pos, vu
     } else {
         out_pos->z = last_pos->z;
     }
-    if (settings->unk_18 != -1) {
-        cuboid = cuboid_table + settings->unk_18 * 128;
+    if (settings->cuboid_index != -1) {
+        cuboid = cuboid_table + settings->cuboid_index * 128;
         cuboid_xz_bounds(cuboid, &area.x, &area.y, &area.z, &area.w);
         if (settings->unk_10 == 0) {
-            out_pos->x = cuboid->unk_30.x;
+            out_pos->x = cuboid->pos.x;
         }
         cam = vidcomic_view_frustum;
         if (cam->unk_B0 != 0.0f && settings->unk_14 != 4) {
@@ -88,7 +88,7 @@ void vidcomic_camera_follow(VidcomicCameraZoneL35 *settings, vu0_v4 *out_pos, vu
             distance = d;
         }
         if (settings->unk_14 == 0) {
-            out_pos->z = cuboid->unk_30.z;
+            out_pos->z = cuboid->pos.z;
         }
         if (settings->unk_14 == 4) {
             struct Hero *ratchet = &hero;

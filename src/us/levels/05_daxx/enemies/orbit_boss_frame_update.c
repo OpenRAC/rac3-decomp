@@ -62,7 +62,7 @@ void orbit_boss_frame_update_us(u8 *a0) {
         camera_set_distance(0, 0, 9.0f, 0.003f);
     }
     if ((u32)(p->state - 6) < 11) {
-        hud_l01_health_gauge_show(7, 0, q->unk_30 / (f32)q->unk_34);
+        hud_l01_health_gauge_show(7, 0, q->health / (f32)q->max_health);
     }
     if ((((u8)p->mode_flags ^ 1) & 1)) {
         if (p->state < 0x11) {

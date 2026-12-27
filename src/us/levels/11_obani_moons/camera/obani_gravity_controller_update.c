@@ -84,7 +84,7 @@ void obani_gravity_controller_update_us(struct Moby *a0)
     if (a0->state != 1) {
         return;
     }
-    if (moby_is_triggered((u8 *)D_L11_001DEE1C_00315F10 + (v->unk_30 << 8)) != 0 && v->unk_38 == 0) {
+    if (moby_is_triggered((u8 *)D_L11_001DEE1C_00315F10 + (v->moby_index << 8)) != 0 && v->unk_38 == 0) {
         Cuboid *nd = &D_L11_001DEF00_00315F10[v->from];
 
         m = nd->position;
@@ -97,7 +97,7 @@ void obani_gravity_controller_update_us(struct Moby *a0)
         v->unk_38 = 1;
         D_0014275F[0] = 1;
     }
-    if (point_in_cuboid_us(pp = &hero_us.pos, v->unk_08, 0) != 0 && hero_us.state == 0x31) {
+    if (point_in_cuboid_us(pp = &hero_us.pos, v->cuboid_index3, 0) != 0 && hero_us.state == 0x31) {
         vu0_q t;
         struct Moby *h;
 
@@ -114,12 +114,12 @@ void obani_gravity_controller_update_us(struct Moby *a0)
         ((ObaniGravityControllerUpdateVarsView *)h->pvar)->unk_420 = h->position;
         camera_reset_follow(0, 1);
     }
-    if (point_in_cuboid_us(&hero_us.pos, v->unk_18, 0) != 0) {
+    if (point_in_cuboid_us(&hero_us.pos, v->cuboid_index4, 0) != 0) {
         v->timer = 3600;
     } else if (timer_tick_us(&v->timer) != 0 && D_001A8C40[0] < 4 && help_show(0x15F7, 0x12E) != 0) {
         v->timer = 3600;
     }
-    if (point_in_cuboid_us(pp = &hero_us.pos, v->unk_00, 0) != 0 && hero_us.state == 0x31) {
+    if (point_in_cuboid_us(pp = &hero_us.pos, v->cuboid_index, 0) != 0 && hero_us.state == 0x31) {
         vu0_q t;
         struct Moby *h;
 
@@ -136,7 +136,7 @@ void obani_gravity_controller_update_us(struct Moby *a0)
         ((ObaniGravityControllerUpdateVarsView *)h->pvar)->unk_420 = h->position;
         camera_reset_follow(0, 1);
     }
-    if (point_in_cuboid_us(&hero_us.pos, v->unk_00, 0) != 0) {
+    if (point_in_cuboid_us(&hero_us.pos, v->cuboid_index, 0) != 0) {
         if (D_L11_001DEA50_00315F10[0] != 526.922f) {
             camera_reset_follow(0, 1);
         }
@@ -144,7 +144,7 @@ void obani_gravity_controller_update_us(struct Moby *a0)
         D_L11_001DEA50_00315F10[1] = 200.0f;
         D_L11_001DEA50_00315F10[2] = 819.262f;
         *(vu0_q *)&hero_us.gravity_point = *(vu0_q *)D_L11_001DEA50_00315F10;
-    } else if (point_in_cuboid_us(&hero_us.pos, v->unk_04, 0) != 0) {
+    } else if (point_in_cuboid_us(&hero_us.pos, v->cuboid_index2, 0) != 0) {
         r = 0;
         if (D_L11_001DEA50_00315F10[0] != 200.0f) {
             r = D_L11_001DE940_00315F10 < 5;
@@ -182,7 +182,7 @@ void obani_gravity_controller_update_us(struct Moby *a0)
             }
         }
     }
-    if (point_in_cuboid_us(&hero_us.pos, v->unk_00, 0) != 0) {
+    if (point_in_cuboid_us(&hero_us.pos, v->cuboid_index, 0) != 0) {
         music_request_track(v->track_20, -1);
         n = 4;
         if (D_L11_001DE990_00315F10 != n) {

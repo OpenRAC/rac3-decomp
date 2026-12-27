@@ -54,38 +54,38 @@ void walker_gravity_steer_us(u8 *self, struct WalkerRecord *p, void *tgt, s32 a3
             qzero(v0);
         } else {
             top = p->max_speed;
-            r = sqrt_asm((d - lim + (d - lim)) * p->max_length2);
+            r = sqrt_asm((d - lim + (d - lim)) * p->brake);
             if (top < r) {
                 r = top;
             }
             moby_axis_vector(self, v0, r);
         }
     }
-    vec_sub_ab(v10, v0, &p->height);
+    vec_sub_ab(v10, v0, &p->velocity);
     moby_vec_set_vertical(self, v10, v10, 0.0f, t2);
-    if (0.0f < vec3_dot_us(v0, &p->height)) {
-        vec_clamp_length_us(v10, p->max_length);
+    if (0.0f < vec3_dot_us(v0, &p->velocity)) {
+        vec_clamp_length_us(v10, p->accel);
     } else {
-        vec_clamp_length_us(v10, p->max_length2);
+        vec_clamp_length_us(v10, p->brake);
     }
-    vec_add_ab(&p->height, &p->height, v10);
-    p->moved = moby_vec_horizontal_length(self, &p->height, t2);
+    vec_add_ab(&p->velocity, &p->velocity, v10);
+    p->speed = moby_vec_horizontal_length(self, &p->velocity, t2);
     if ((p->flags & 4) == 0) {
         f1 = gravity_height_at(self + 0x10);
         if (p->ground_z < f1) {
-            moby_offset_along_gravity(self, &p->height, &p->height, p->unk_2C);
-            if (p->counter == 0) {
-                p->unk_94 |= 0x20;
+            moby_offset_along_gravity(self, &p->velocity, &p->velocity, p->gravity);
+            if (p->ground_frames == 0) {
+                p->status |= 0x20;
             }
         } else {
-            h = vec_moby_space_z_us(self, &p->height, t2);
+            h = vec_moby_space_z_us(self, &p->velocity, t2);
             if (p->ground_z - f1 < h) {
                 h = p->ground_z - f1;
             } else if (h < 0.0f) {
                 h = 0.0f;
             }
             approach_eased_speed_us(&h, p->ground_z - f1, 0.0111111114f, 0.0111111114f, 1.0f);
-            moby_vec_set_vertical(self, &p->height, &p->height, h, t2);
+            moby_vec_set_vertical(self, &p->velocity, &p->velocity, h, t2);
         }
     }
 }

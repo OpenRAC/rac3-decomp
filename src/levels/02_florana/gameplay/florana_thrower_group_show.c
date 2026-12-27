@@ -10,8 +10,8 @@
 /* localdecomp:start func_L02_0034FE10 */
 typedef struct {
     /* 0x000 */ u8 unk_00[0x92C];
-    /* 0x92C */ s32 unk_92C;
-    /* 0x930 */ s32 unk_930;
+    /* 0x92C */ s32 moby_group;
+    /* 0x930 */ s32 moby_group2;
 } ThrowerGroupHidePvars;
 extern s16 *moby_groups[];
 extern u8 *moby_array;
@@ -27,10 +27,10 @@ void moby_sounds_stop(void *, s32);
 void florana_thrower_groups_hide(struct Moby *moby) {
     ThrowerGroupHidePvars *pvars = moby->pvar;
     s16 *entry;
-    if (pvars->unk_92C == 0xFF) return;
+    if (pvars->moby_group == 0xFF) return;
     {
-        entry = moby_groups[pvars->unk_92C];
-        while ((pvars->unk_92C & 0xFF) != 0xFF && pvars->unk_92C <= moby_group_total_sda && entry != 0 && (entry[-1] >= 0 || entry == moby_groups[pvars->unk_92C])) {
+        entry = moby_groups[pvars->moby_group];
+        while ((pvars->moby_group & 0xFF) != 0xFF && pvars->moby_group <= moby_group_total_sda && entry != 0 && (entry[-1] >= 0 || entry == moby_groups[pvars->moby_group])) {
             struct Moby *member = (struct Moby *)(moby_array + ((*(u16 *)entry & 0x7FFF) << 8));
             if (member == 0) break;
             if (member->oclass == 0x16AD || member->oclass == 0x19DB) {
@@ -42,9 +42,9 @@ void florana_thrower_groups_hide(struct Moby *moby) {
             entry++;
         }
     }
-    if (pvars->unk_930 != 0xFF) {
-        entry = moby_groups[pvars->unk_930];
-        while ((pvars->unk_930 & 0xFF) != 0xFF && pvars->unk_930 <= moby_group_total && entry != 0 && (entry[-1] >= 0 || entry == moby_groups[pvars->unk_930])) {
+    if (pvars->moby_group2 != 0xFF) {
+        entry = moby_groups[pvars->moby_group2];
+        while ((pvars->moby_group2 & 0xFF) != 0xFF && pvars->moby_group2 <= moby_group_total && entry != 0 && (entry[-1] >= 0 || entry == moby_groups[pvars->moby_group2])) {
             struct Moby *member = (struct Moby *)(moby_array + ((*(u16 *)entry & 0x7FFF) << 8));
             if (member == 0) return;
             if (member->oclass == 0x16AD || member->oclass == 0x19DB) {
@@ -78,9 +78,9 @@ void florana_thrower_group_show(struct Moby *moby, s32 which) {
     ThrowerGroupHidePvars *pvars = moby->pvar;
     s16 *entry;
     if (which == 1) {
-        if (pvars->unk_92C == 0xFF) return;
-        entry = moby_groups[pvars->unk_92C];
-        while ((pvars->unk_92C & 0xFF) != 0xFF && pvars->unk_92C <= moby_group_total_sda && entry != 0 && (entry[-1] >= 0 || entry == moby_groups[pvars->unk_92C])) {
+        if (pvars->moby_group == 0xFF) return;
+        entry = moby_groups[pvars->moby_group];
+        while ((pvars->moby_group & 0xFF) != 0xFF && pvars->moby_group <= moby_group_total_sda && entry != 0 && (entry[-1] >= 0 || entry == moby_groups[pvars->moby_group])) {
             struct Moby *member = (struct Moby *)(moby_array + ((*(u16 *)entry & 0x7FFF) << 8));
             if (member == 0) return;
             if (member->oclass == 0x16AD || member->oclass == 0x19DB) {
@@ -93,9 +93,9 @@ void florana_thrower_group_show(struct Moby *moby, s32 which) {
             entry++;
         }
     } else {
-        if (pvars->unk_930 == 0xFF) return;
-        entry = moby_groups[pvars->unk_930];
-        while ((pvars->unk_930 & 0xFF) != 0xFF && pvars->unk_930 <= moby_group_total_sda && entry != 0 && (entry[-1] >= 0 || entry == moby_groups[pvars->unk_930])) {
+        if (pvars->moby_group2 == 0xFF) return;
+        entry = moby_groups[pvars->moby_group2];
+        while ((pvars->moby_group2 & 0xFF) != 0xFF && pvars->moby_group2 <= moby_group_total_sda && entry != 0 && (entry[-1] >= 0 || entry == moby_groups[pvars->moby_group2])) {
             struct Moby *member = (struct Moby *)(moby_array + ((*(u16 *)entry & 0x7FFF) << 8));
             if (member == 0) return;
             if (member->oclass == 0x16AD || member->oclass == 0x19DB) {

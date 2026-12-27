@@ -27,7 +27,7 @@ typedef struct {
     /* 0x00 */ u8 pad_00[0x4];
     /* 0x04 */ void *unk_04;
     /* 0x08 */ u8 pad_08[0xB0];
-    /* 0xB8 */ u8 *unk_B8;
+    /* 0xB8 */ u8 *parent;
 } UnitTakeDamageDataView;
 
 typedef struct {
@@ -44,7 +44,7 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0xAA];
-    /* 0xAA */ short unk_AA;
+    /* 0xAA */ short oclass;
 } UnitTakeDamageState;
 
 typedef struct {
@@ -86,7 +86,7 @@ int unit_take_damage_us(struct Moby *m,struct UnitTakeParams *a,void *arg,int un
   if(o && x) {
    UnitTakeDamageDataView *r=o;
    UnitTakeDamageObj *obj;
-   while(r->unk_B8) r=r->unk_B8;
+   while(r->parent) r=r->parent;
    obj=((u8 *(*)(void *))((UnitTakeDamageDataView *)moby_class_interface(r))->unk_04)(r);
    if(obj && ((int (*)(void *,int))((UnitTakeDamageObjUnk14 *)obj->unk_14)->unk_1C)(obj,x->team_code)) {hit=0; m->hit=255;}
   }
@@ -94,7 +94,7 @@ int unit_take_damage_us(struct Moby *m,struct UnitTakeParams *a,void *arg,int un
    v->pulse.to[0]=128; func_003BF4F8(m,&v->pulse);
    { float f=hit->scale;
    if(a->unk_A8!=0.0f) {
-    if(*(u8 **)&hit->state && m->oclass==((UnitTakeDamageState *)(*(u8 **)&hit->state))->unk_AA) hit->scale=f*a->unk_A8;
+    if(*(u8 **)&hit->state && m->oclass==((UnitTakeDamageState *)(*(u8 **)&hit->state))->oclass) hit->scale=f*a->unk_A8;
    }
    }
   }

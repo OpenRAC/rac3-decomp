@@ -82,7 +82,7 @@ void lobbed_bomb_update(struct Moby *moby) {
             damage_record_init(buf, moby, zero_vector, 1, 0, lobbed_bomb_damage);
             ((LobbedBombUpdateBuf *)buf)->unk_14 |= 0x30000;
             ball_damage(pos, 1, moby, buf, lobbed_bomb_blast_radius);
-            pvars->unk_38 = lobbed_bomb_burst_frames;
+            pvars->timer = lobbed_bomb_burst_frames;
             class_sound_play(9, 0, (s32)moby, 0x19D1);
         }
         pvars->unk_3C -= lobbed_bomb_arc_step;
@@ -93,7 +93,7 @@ void lobbed_bomb_update(struct Moby *moby) {
             particle_emitter_update(lobbed_bomb_burst_emitter, moby);
             draw_callback_add(gui_set_screen_size_forward_marcadia, moby);
         }
-        if (timer_tick(&pvars->unk_38) != 0) {
+        if (timer_tick(&pvars->timer) != 0) {
             moby_remove(moby);
         }
         break;

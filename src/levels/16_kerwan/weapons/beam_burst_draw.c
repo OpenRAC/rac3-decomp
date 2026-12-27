@@ -209,12 +209,12 @@ void kerwan_boss_fight_update(struct Moby *moby) {
                 m = (KerwanFightMoby *)(moby_array + ((*(u16 *)group_ids & 0x7FFF) << 8));
                 mobys = moby_array;
                 if (m == 0) break;
-                m->unk_34 &= 0xFFBE;
-                c = m->unk_24;
-                m->unk_34 |= c->unk_44 & 0x1000;
-                m->unk_98 = c->unk_10;
-                m->unk_30 = 0xFF;
-                m->unk_32 = 0xFF;
+                m->mode_flags &= 0xFFBE;
+                c = m->pclass;
+                m->mode_flags |= c->unk_44 & 0x1000;
+                m->collision = c->unk_10;
+                m->update_dist = 0xFF;
+                m->draw_dist = 0xFF;
                 group_ids++;
                 item_machine_init((u8 *)m);
             }
@@ -238,7 +238,7 @@ void kerwan_boss_fight_update(struct Moby *moby) {
         if (pvars->unk_3C == 0) {
             KerwanBossFightUpdateKerwanBossVars *boss_pvars = ((KerwanFightMoby *)moby_array)[pvars->moby_index].boss_pvars;
             if (boss_pvars->unk_40 / (f32)boss_pvars->unk_44 < pvars->unk_28) {
-                f32 *t = (f32 *)((u8 *)((KerwanFightMoby *)(moby_array + (pvars->unk_0C << 8)))->boss_pvars + 0x7C);
+                f32 *t = (f32 *)((u8 *)((KerwanFightMoby *)(moby_array + (pvars->moby_index4 << 8)))->boss_pvars + 0x7C);
                 approach_eased(t, &pvars->unk_34[4], 0.0f, 0.016f, 0.004f, 0.40000004f);
                 if (*t < 0.05f) {
                     *t = 0.0f;
@@ -278,15 +278,15 @@ void kerwan_boss_fight_update(struct Moby *moby) {
                 popup_queue_show_next(D_L16_001E9680);
                 scene_start_fade_begin();
             }
-            ((KerwanFightMoby *)moby_array)[pvars->moby_index].unk_34 |= 0x41;
-            ((KerwanFightMoby *)moby_array)[pvars->moby_index].unk_34 &= 0xEFFF;
-            ((KerwanFightMoby *)moby_array)[pvars->moby_index].unk_98 = 0;
+            ((KerwanFightMoby *)moby_array)[pvars->moby_index].mode_flags |= 0x41;
+            ((KerwanFightMoby *)moby_array)[pvars->moby_index].mode_flags &= 0xEFFF;
+            ((KerwanFightMoby *)moby_array)[pvars->moby_index].collision = 0;
             moby_sounds_stop(moby_array + (pvars->moby_index << 8), 1);
             break;
         }
-        ((KerwanFightMoby *)moby_array)[pvars->moby_index].unk_34 |= 0x41;
-        ((KerwanFightMoby *)moby_array)[pvars->moby_index].unk_34 &= 0xEFFF;
-        ((KerwanFightMoby *)moby_array)[pvars->moby_index].unk_98 = 0;
+        ((KerwanFightMoby *)moby_array)[pvars->moby_index].mode_flags |= 0x41;
+        ((KerwanFightMoby *)moby_array)[pvars->moby_index].mode_flags &= 0xEFFF;
+        ((KerwanFightMoby *)moby_array)[pvars->moby_index].collision = 0;
         moby_sounds_stop(moby_array + (pvars->moby_index << 8), 1);
         group_ids = moby_group_table[pvars->moby_group_index2];
         while ((pvars->moby_group_index2 & 0xFF) != 0xFF && pvars->moby_group_index2 <= moby_group_max_id_kerwan_sda && group_ids != 0 &&
@@ -299,7 +299,7 @@ void kerwan_boss_fight_update(struct Moby *moby) {
             group_ids++;
         }
         progress_flag_set(moby->mission);
-        hero_teleport(cuboids + (pvars->unk_1C << 7) + 0x30, cuboids + (pvars->unk_1C << 7) + 0x70, 0, 1);
+        hero_teleport(cuboids + (pvars->cuboid_index2 << 7) + 0x30, cuboids + (pvars->cuboid_index2 << 7) + 0x70, 0, 1);
         story_flags[0x28] = 1;
         hero.pack_moves_locked = 0;
         hero.pickup_instant = 0;

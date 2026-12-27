@@ -55,14 +55,14 @@ void florana_help_trigger_update_us(struct Moby *a) {
     case 0:
         a->update_dist = 0xFF;
         p->unk_3C = 0;
-        p->unk_54 = 0;
-        p->unk_4C = 120;
-        p->unk_50 = 180;
-        p->unk_58 = 120;
+        p->timer3 = 0;
+        p->timer = 120;
+        p->timer2 = 180;
+        p->timer4 = 120;
         moby_set_state(a, 1, -1);
         break;
     case 1:
-        if (usage_records_us.unk_3C < 2 && point_in_cuboid_us(&hero_position_us, p->unk_00, 0)) {
+        if (usage_records_us.unk_3C < 2 && point_in_cuboid_us(&hero_position_us, p->cuboid_index, 0)) {
             if (p->counter < 100) p->counter++;
             if (p->counter > 0x3C) {
                 if (hero_camera_allowed()) {
@@ -72,44 +72,44 @@ void florana_help_trigger_update_us(struct Moby *a) {
                 }
             }
         }
-        if (usage_records_us.unk_30 < 2 && point_in_cuboid_us(&hero_position_us, p->unk_04, 0)) {
+        if (usage_records_us.unk_30 < 2 && point_in_cuboid_us(&hero_position_us, p->cuboid_index2, 0)) {
             if (hero_camera_allowed()) {
                 if (help_slots_us.unk_678 == 0) help_show(0xCE1, 0x8A);
             } else {
                 if (help_slots_us.unk_1D4 == 0) help_show(0xB84, 0x27);
             }
         }
-        if (usage_records_us.unk_18 < 2 && point_in_cuboid_us(&hero_position_us, p->unk_0C, 0)) {
+        if (usage_records_us.unk_18 < 2 && point_in_cuboid_us(&hero_position_us, p->cuboid_index4, 0)) {
             if (hero_position_us.unk_1298 == 3) {
                 if (!(help_slots_us.unk_1058 & (1 << level_current_us))) help_show(0x1863, 0x15C);
             } else {
                 if (!(help_slots_us.unk_1E8 & (1 << level_current_us))) help_show(0xB85, 0x28);
             }
         }
-        if (point_in_cuboid_us(&hero_position_us, p->unk_08, 0)) {
-            if (timer_tick_us(&p->unk_54)) {
+        if (point_in_cuboid_us(&hero_position_us, p->cuboid_index3, 0)) {
+            if (timer_tick_us(&p->timer3)) {
                 n = play_time_ticks_us;
                 v = help_slots_us.last_shown;
                 if ((u32)(n - v) > 0x438 || v == 0) help_show(0xB42, 0x16);
                 else if (v < n) help_slots_us.last_shown = n;
             }
         }
-        if (point_in_cuboid_us(&hero_position_us, p->unk_10, 0)) {
+        if (point_in_cuboid_us(&hero_position_us, p->cuboid_index5, 0)) {
             help_slots_us.unk_108 = 0xFFFF;
-            if (timer_tick_us(&p->unk_4C)) {
+            if (timer_tick_us(&p->timer)) {
                 if (!(help_slots_us.unk_E0 & (1 << D_001D545C_sda_003137E8))) help_show(0xA49, 0x12);
             }
         }
         if (hero_us.state == 0x76) help_slots_us.unk_D8 = 0xFFFF;
         if (point_in_cuboid_us(&hero_us.pos, p->unk_28, 0)) {
-            if (timer_tick_us(&p->unk_50)) {
+            if (timer_tick_us(&p->timer2)) {
                 if (!(help_slots_us.unk_C74 & (1 << level_current_us))) help_show(0x1407, 0x109);
             }
         }
-        if (point_in_cuboid_us(&hero_position_us, p->unk_0C, 0)) help_slots_us.unk_C6C = 0xFFFF;
+        if (point_in_cuboid_us(&hero_position_us, p->cuboid_index4, 0)) help_slots_us.unk_C6C = 0xFFFF;
         point_in_cuboid_us(&hero_position_us, p->unk_40, 0);
         point_in_cuboid_us(&hero_position_us, p->unk_14, 0);
-        if (help_slots_us.unk_1A4 == 0 && hero_position_us.state != 0x65) timer_tick_us(&p->unk_58);
+        if (help_slots_us.unk_1A4 == 0 && hero_position_us.state != 0x65) timer_tick_us(&p->timer4);
         if (point_in_cuboid_us(&hero_position_us, p->unk_1C, 0) && (&level_visited_us)[3] == 0) {
             n = play_time_ticks_us;
             v = help_slots_us.last_shown2;

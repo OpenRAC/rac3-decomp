@@ -12,7 +12,7 @@ extern void mp_menu_close(void *);
 extern void mp_stats_close(void *);
 
 extern s32 mp_menu_slot_pop();
-/* Pop the GUI slot and close the struct PlayerBolts widgets. */
+/* Pop the GUI slot and close the Stats widgets. */
 void mp_stats_close(void *screen) {
     mp_menu_slot_pop(screen);
     mp_menu_close(screen);

@@ -134,8 +134,8 @@ void crystal_buyer_update_us(struct Moby *self) {
         }
         D_L28_001DEA34_00341340.f38 = 1;
         if (game_mode_in_cutscene() != 0) break;
-        hero_teleport(D_L28_001DED80_00341340 + pv->unk_130 * 0x80 + 0x30,
-                          D_L28_001DED80_00341340 + pv->unk_130 * 0x80 + 0x70, 0, 1);
+        hero_teleport(D_L28_001DED80_00341340 + pv->cuboid_index3 * 0x80 + 0x30,
+                          D_L28_001DED80_00341340 + pv->cuboid_index3 * 0x80 + 0x70, 0, 1);
         D_L28_001DEA34_00341340.f38 = 0;
         self->in_view = 1;
         self->mode_flags &= ~1;

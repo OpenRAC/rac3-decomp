@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/shared.h"
+#include "structs/enemy.h"
 #include "structs/globals_gameplay.h"
 #include "structs/shared_gameplay_records.h"
 #include "structs/sound.h"
@@ -9,29 +10,28 @@
 #include "structs/particle.h"
 
 typedef struct FlameEnemyVars {
-    u8 pad00[0x44];
-    u8 damage_flags;
-    u8 unk_45;
-    u8 pad46[0x160 - 0x46];
-    u8 unk_160[0xC0];
-    f32 unk_220[4];
-    u8 pad230[0x298 - 0x230];
-    s32 unk_298;
-    u8 pad29C[2];
-    s16 unk_29E;
-    s32 unk_2A0;
-    s32 unk_2A4;
-    u8 pad2A8[4];
-    s32 unk_2AC;
-    u8 pad2B0[0x3B4 - 0x2B0];
-    s32 unk_3B4;
-    u8 pad3B8[0x444 - 0x3B8];
-    s32 unk_444;
-    u8 pad448[4];
-    s32 unk_44C;
-    u8 pad450[4];
-    s32 unk_454;
-    s32 unk_458;
+    /* 0x000 */ u8  pad00[0x30];
+    /* 0x030 */ struct DamageRecord damage;
+    /* 0x070 */ u8 unk_70[0xF0];
+    /* 0x160 */ struct HitReaction reaction;
+    /* 0x220 */ struct TargetInfo target_info;
+    /* 0x240 */ u8 unk_240[0x58];
+    /* 0x298 */ s32  give_up_timer;
+    /* 0x29C */ u8  pad29C[2];
+    /* 0x29E */ s16  timer;
+    /* 0x2A0 */ s32  alerted;
+    /* 0x2A4 */ s32  unk_2A4;
+    /* 0x2A8 */ u8  pad2A8[4];
+    /* 0x2AC */ s32  path_index;
+    /* 0x2B0 */ u8  pad2B0[0x3B4 - 0x2B0];
+    /* 0x3B4 */ s32  unk_3B4;
+    /* 0x3B8 */ u8  pad3B8[0x444 - 0x3B8];
+    /* 0x444 */ s32  sound_slot;
+    /* 0x448 */ u8  pad448[4];
+    /* 0x44C */ s32  moby_group;
+    /* 0x450 */ u8  pad450[4];
+    /* 0x454 */ s32  shot_cooldown;
+    /* 0x458 */ s32  unk_458;
 } FlameEnemyVars;
 typedef struct {
     u8 pad00[0x20];
@@ -128,18 +128,18 @@ void flame_enemy_update_us(struct Moby *self) {
     switch (self->behavior) {
     case 0:
         if (moby_substate_entered(self)) {
-            d->unk_29E = rand_below_us(30);
+            d->timer = rand_below_us(30);
         }
-        if (d->unk_44C == -1) {
+        if (d->moby_group == -1) {
             flag = 1;
         } else {
-            r = moby_group_count(d->unk_44C, -1, 1);
+            r = moby_group_count(d->moby_group, -1, 1);
             flag = 1;
             if (r) flag = 0;
         }
-        if (d->unk_2A0 == 1 && timer_tick_short_us(&d->unk_29E) && flag) {
-            if (d->unk_2AC != -1) {
-                p = D_L07_0021D2C0_0034EFD8[d->unk_2AC];
+        if (d->alerted == 1 && timer_tick_short_us(&d->timer) && flag) {
+            if (d->path_index != -1) {
+                p = D_L07_0021D2C0_0034EFD8[d->path_index];
                 walker_set_path(self, p, p->count - 1, 0);
             }
             if (self->cur_seq != 2) {
@@ -149,28 +149,28 @@ void flame_enemy_update_us(struct Moby *self) {
         } else if (d->unk_2A4 != 0) {
             moby_set_state(self, 2, 1);
             d->unk_2A4 = 0;
-            if (d->unk_298 < 300) {
-                d->unk_298 = rand_int_us(0x1E0, 0x258);
+            if (d->give_up_timer < 300) {
+                d->give_up_timer = rand_int_us(0x1E0, 0x258);
             }
         }
         break;
     case 1:
-        if (d->unk_3B4 == 1 || d->unk_2A0 == 1) {
-            if (d->unk_2AC != -1) {
-                p = D_L07_0021D2C0_0034EFD8[d->unk_2AC];
+        if (d->unk_3B4 == 1 || d->alerted == 1) {
+            if (d->path_index != -1) {
+                p = D_L07_0021D2C0_0034EFD8[d->path_index];
                 walker_set_path(self, p, p->count - 1, 0);
             }
             moby_set_state(self, 3, 2);
         }
         break;
     case 2:
-        if (d->unk_2A0 != 1 && d->unk_3B4 != 1) {
+        if (d->alerted != 1 && d->unk_3B4 != 1) {
             moby_set_state(self, 2, 1);
-            d->unk_298 = rand_int_us(0x244, 0x258);
+            d->give_up_timer = rand_int_us(0x244, 0x258);
         }
         break;
     case 3:
-        r = enemy_knockback_update(self, d->unk_160);
+        r = enemy_knockback_update(self, &d->reaction.pulse.timer);
         if (r & 1) {
             moby_play_sound_us(4, 0, self);
             explosion_mini_spawn_us(1.0f, (u8 *)&self->position, 0, 0x2D, 0x28, 0x28, 0x28, 0x2D, 1, 1, 1);
@@ -185,14 +185,14 @@ void flame_enemy_update_us(struct Moby *self) {
             return;
         }
         if (r & 2) {
-            if (d->unk_2A0 == 1 || d->unk_3B4 == 1) {
+            if (d->alerted == 1 || d->unk_3B4 == 1) {
                 if (self->cur_seq != 2) {
                     moby_anim_blend_us(self, 2, 0, 10);
                 }
                 moby_set_state(self, 3, 2);
             } else {
                 moby_set_state(self, 2, 1);
-                d->unk_298 = rand_int_us(0x244, 0x258);
+                d->give_up_timer = rand_int_us(0x244, 0x258);
             }
         } else {
             if (moby_state_entered(self)) {
@@ -208,24 +208,24 @@ void flame_enemy_update_us(struct Moby *self) {
         break;
     case 3:
         if (moby_state_entered(self)) {
-            if (d->unk_444 == -1 || (e = (struct SoundSlot *)(sound_slots_base_us + (d->unk_444 << 7)))->owner != self || e->state == 0) {
-                d->unk_444 = moby_play_sound_us(2, 4, self);
+            if (d->sound_slot == -1 || (e = (struct SoundSlot *)(sound_slots_base_us + (d->sound_slot << 7)))->owner != self || e->state == 0) {
+                d->sound_slot = moby_play_sound_us(2, 4, self);
             }
         }
-        id = d->unk_2AC;
+        id = d->path_index;
         if (id != -1 && walker_follow_path_by_index(self, id)) {
-            if (d->unk_444 != -1) {
-                e = (struct SoundSlot *)(sound_slots_base_us + (d->unk_444 << 7));
+            if (d->sound_slot != -1) {
+                e = (struct SoundSlot *)(sound_slots_base_us + (d->sound_slot << 7));
                 if (e->owner == self && e->state != 0) {
-                    sound_stop_us(d->unk_444);
+                    sound_stop_us(d->sound_slot);
                 }
             }
-            d->unk_444 = -1;
+            d->sound_slot = -1;
             moby_set_state(self, 4, -1);
-            p = D_L07_0021D2C0_0034EFD8[d->unk_2AC];
+            p = D_L07_0021D2C0_0034EFD8[d->path_index];
             walker_set_path(self, p, 0, p->count - 1);
         }
-        if (vec_distance_xy_us((u8 *)&self->position, d->unk_220) < 12.0f) {
+        if (vec_distance_xy_us((u8 *)&self->position, &d->target_info.position.x) < 12.0f) {
             d->unk_458 = 0;
             if (self->cur_seq != 2) {
                 moby_anim_blend_us(self, 2, 0, 10);
@@ -244,10 +244,10 @@ void flame_enemy_update_us(struct Moby *self) {
             v70.z -= 0.1f;
             v80.z -= 0.1f;
             vec_set_length_us(&vB0, &buf[1], -(rand_range_us(15.0f, 25.0f) * 0.016666668f));
-            ball_damage_pushed(self, &v70, 0.5f, (f32)d->damage_flags, 1, 1.0f, 0, 1, 0);
-            ball_damage_pushed(self, &v80, 0.75f, (f32)d->damage_flags, 1, 1.0f, 0, 1, 0);
-            ball_damage_pushed(self, &v90, 1.25f, (f32)d->damage_flags, 1, 1.0f, 0, 1, 0);
-            ball_damage_pushed(self, &vA0, 1.25f, (f32)d->damage_flags, 1, 1.0f, 0, 1, 0);
+            ball_damage_pushed(self, &v70, 0.5f, (f32)d->damage.damage, 1, 1.0f, 0, 1, 0);
+            ball_damage_pushed(self, &v80, 0.75f, (f32)d->damage.damage, 1, 1.0f, 0, 1, 0);
+            ball_damage_pushed(self, &v90, 1.25f, (f32)d->damage.damage, 1, 1.0f, 0, 1, 0);
+            ball_damage_pushed(self, &vA0, 1.25f, (f32)d->damage.damage, 1, 1.0f, 0, 1, 0);
             for (cnt0 = 0; cnt0 < 3; cnt0++) {
                 vec_jitter_us(&v60, 0.1f);
                 vec_jitter_us(&vB0, 0.02f);
@@ -268,14 +268,14 @@ void flame_enemy_update_us(struct Moby *self) {
                 }
             }
         } else {
-            if (d->unk_444 != -1) {
-                e = (struct SoundSlot *)(sound_slots_base_us + (d->unk_444 << 7));
+            if (d->sound_slot != -1) {
+                e = (struct SoundSlot *)(sound_slots_base_us + (d->sound_slot << 7));
                 if (e->owner == self && e->state != 0) {
-                    sound_stop_us(d->unk_444);
+                    sound_stop_us(d->sound_slot);
                 }
             }
-            d->unk_444 = -1;
-            if (timer_tick_us(&d->unk_454)) {
+            d->sound_slot = -1;
+            if (timer_tick_us(&d->shot_cooldown)) {
                 if (self->cur_seq != 1) {
                     moby_anim_blend_us(self, 1, 0, 10);
                 }
@@ -286,11 +286,11 @@ void flame_enemy_update_us(struct Moby *self) {
             }
             if (anim_frame_reached_us(self, 0.5f) && self->prev_seq == 1) {
                 moby_point_position_us(self, 4, buf);
-                vec_sub_ba(&buf[1], d->unk_220, &buf[0]);
+                vec_sub_ba(&buf[1], &d->target_info.position.x, &buf[0]);
                 vec_set_length_us(&buf[1], &buf[1], 0.7500000596f);
                 moby_play_sound_us(5, 0, self);
-                glow_shot_spawn(self, &buf[0], &buf[1], 1, 0xB4, 0, (f32)d->unk_45, 2.0f, 0.0f);
-                d->unk_454 = 0x2D;
+                glow_shot_spawn(self, &buf[0], &buf[1], 1, 0xB4, 0, (f32)d->damage.damage2, 2.0f, 0.0f);
+                d->shot_cooldown = 0x2D;
                 if (level_current_us == 7) {
                     d->unk_458++;
                     if (d->unk_458 >= 10) {
@@ -304,24 +304,24 @@ void flame_enemy_update_us(struct Moby *self) {
         break;
     case 4:
         if (moby_state_entered(self)) {
-            if (d->unk_444 == -1 || (e = (struct SoundSlot *)(sound_slots_base_us + (d->unk_444 << 7)))->owner != self || e->state == 0) {
-                d->unk_444 = moby_play_sound_us(2, 4, self);
+            if (d->sound_slot == -1 || (e = (struct SoundSlot *)(sound_slots_base_us + (d->sound_slot << 7)))->owner != self || e->state == 0) {
+                d->sound_slot = moby_play_sound_us(2, 4, self);
             }
         }
-        id = d->unk_2AC;
+        id = d->path_index;
         if (id != -1 && walker_follow_path_by_index(self, id)) {
-            p = D_L07_0021D2C0_0034EFD8[d->unk_2AC];
+            p = D_L07_0021D2C0_0034EFD8[d->path_index];
             walker_set_path(self, p, p->count - 1, 0);
-            if (d->unk_444 != -1) {
-                e = (struct SoundSlot *)(sound_slots_base_us + (d->unk_444 << 7));
+            if (d->sound_slot != -1) {
+                e = (struct SoundSlot *)(sound_slots_base_us + (d->sound_slot << 7));
                 if (e->owner == self && e->state != 0) {
-                    sound_stop_us(d->unk_444);
+                    sound_stop_us(d->sound_slot);
                 }
             }
-            d->unk_444 = -1;
+            d->sound_slot = -1;
             moby_set_state(self, 3, -1);
         }
-        if (vec_distance_xy_us((u8 *)&self->position, d->unk_220) < 7.0f) {
+        if (vec_distance_xy_us((u8 *)&self->position, &d->target_info.position.x) < 7.0f) {
             if (self->cur_seq != 2) {
                 moby_anim_blend_us(self, 2, 0, 10);
             }
@@ -339,10 +339,10 @@ void flame_enemy_update_us(struct Moby *self) {
             v70.z -= 0.1f;
             v80.z -= 0.1f;
             vec_set_length_us(&vB0, &buf[1], -(rand_range_us(15.0f, 25.0f) * 0.016666668f));
-            ball_damage_pushed(self, &v70, 0.5f, (f32)d->damage_flags, 1, 1.0f, 0, 1, 0);
-            ball_damage_pushed(self, &v80, 0.75f, (f32)d->damage_flags, 1, 1.0f, 0, 1, 0);
-            ball_damage_pushed(self, &v90, 1.25f, (f32)d->damage_flags, 1, 1.0f, 0, 1, 0);
-            ball_damage_pushed(self, &vA0, 1.25f, (f32)d->damage_flags, 1, 1.0f, 0, 1, 0);
+            ball_damage_pushed(self, &v70, 0.5f, (f32)d->damage.damage, 1, 1.0f, 0, 1, 0);
+            ball_damage_pushed(self, &v80, 0.75f, (f32)d->damage.damage, 1, 1.0f, 0, 1, 0);
+            ball_damage_pushed(self, &v90, 1.25f, (f32)d->damage.damage, 1, 1.0f, 0, 1, 0);
+            ball_damage_pushed(self, &vA0, 1.25f, (f32)d->damage.damage, 1, 1.0f, 0, 1, 0);
             for (cnt1 = 0; cnt1 < 3; cnt1++) {
                 vec_jitter_us(&v60, 0.1f);
                 vec_jitter_us(&vB0, 0.02f);
@@ -363,14 +363,14 @@ void flame_enemy_update_us(struct Moby *self) {
                 }
             }
         } else {
-            if (d->unk_444 != -1) {
-                e = (struct SoundSlot *)(sound_slots_base_us + (d->unk_444 << 7));
+            if (d->sound_slot != -1) {
+                e = (struct SoundSlot *)(sound_slots_base_us + (d->sound_slot << 7));
                 if (e->owner == self && e->state != 0) {
-                    sound_stop_us(d->unk_444);
+                    sound_stop_us(d->sound_slot);
                 }
             }
-            d->unk_444 = -1;
-            if (timer_tick_us(&d->unk_454)) {
+            d->sound_slot = -1;
+            if (timer_tick_us(&d->shot_cooldown)) {
                 if (self->cur_seq != 1) {
                     moby_anim_blend_us(self, 1, 0, 10);
                 }
@@ -381,16 +381,16 @@ void flame_enemy_update_us(struct Moby *self) {
             }
             if (anim_frame_reached_us(self, 0.5f) && self->prev_seq == 1) {
                 moby_point_position_us(self, 4, buf);
-                vec_sub_ba(&buf[1], d->unk_220, &buf[0]);
+                vec_sub_ba(&buf[1], &d->target_info.position.x, &buf[0]);
                 vec_set_length_us(&buf[1], &buf[1], 0.7500000596f);
                 moby_play_sound_us(5, 0, self);
-                glow_shot_spawn(self, &buf[0], &buf[1], 1, 0xB4, 0, (f32)d->unk_45, 2.0f, 0.0f);
-                d->unk_454 = 0x2D;
+                glow_shot_spawn(self, &buf[0], &buf[1], 1, 0xB4, 0, (f32)d->damage.damage2, 2.0f, 0.0f);
+                d->shot_cooldown = 0x2D;
             }
         }
         break;
     case 5:
-        id = d->unk_2AC;
+        id = d->path_index;
         if (id != -1) {
             walker_follow_path_by_index(self, id);
         }

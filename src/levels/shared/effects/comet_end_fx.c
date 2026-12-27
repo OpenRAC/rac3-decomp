@@ -529,8 +529,8 @@ struct Moby *annihilator_missile_spawn(struct Moby *owner, vu0_v4 *position, str
         if (target != 0) {
             struct DamageRecord *target_record = moby_damage_record(target);
             if (target_record != 0) {
-                target_record->unk_1E |= 0x80;
-                if (target_record->unk_0B[0] != 0) {
+                target_record->target_flags |= 0x80;
+                if (target_record->no_homing != 0) {
                     vars->armed = 0;
                 }
             }
@@ -716,7 +716,7 @@ void annihilator_missile_update(struct Moby *missile) {
             if (vec_distance(&target_point, &missile->position) <= vars->speed
                 && coll_line_00397E98(&missile->position, &target_point, 0x12, hero_moby[0], 0) == 0) {
                 *(vu0_q *)&coll_result.pos = *(vu0_q *)&target_point;
-                coll_result.count = -1;
+                coll_result.surface = -1;
                 struck_target = 1;
                 coll_result.moby = target;
             }
@@ -794,7 +794,7 @@ void annihilator_missile_update(struct Moby *missile) {
             missile->class_byte = 2;
             *(vu0_q *)&missile->position = *(vu0_q *)&coll_result.pos;
         }
-    } else if (coll_result.count > 0) {
+    } else if (coll_result.surface > 0) {
         missile->class_byte = 1;
         *(vu0_q *)&missile->position = *(vu0_q *)&coll_result.pos;
     }
@@ -863,7 +863,7 @@ no_hit:
         }
         gravity_direction(&missile->position, &v150, 1);
         n = 1;
-        if (coll_result.moby != 0 && coll_result.count <= 0) {
+        if (coll_result.moby != 0 && coll_result.surface <= 0) {
             vec_sub_ab(&v160, &camera_position, &missile->position);
             vec_set_length_00397E98(&v160, &v160, 1.0f);
         } else {
@@ -1276,14 +1276,14 @@ void lightning_bolt_bent_update(struct Moby *bolt)
         vec_sub_ba(&scratch.temporary,&vars->unk_30,&bolt->position);
         vec_set_length((void *)&scratch.temporary,(void *)&scratch.temporary,vec_length(&scratch.temporary)*0.5f);
         vec_add_ba(&scratch.temporary,&bolt->position,&scratch.temporary);
-        vars->unk_18=light_add_floats(&scratch.temporary,10.0f,0.0f,0.1f,0.1f,1.0f);
+        vars->light_slot=light_add_floats(&scratch.temporary,10.0f,0.0f,0.1f,0.1f,1.0f);
         break;
     }
     case 1: {
         s32 i;
         if(timer_tick(&vars->timer)) {
             vars->unk_0C=0;
-            if(vars->unk_18!=-1) light_remove(vars->unk_18);
+            if(vars->light_slot!=-1) light_remove(vars->light_slot);
             moby_remove(bolt);
             return;
         }
@@ -1684,7 +1684,7 @@ void nitro_acid_cloud_update(struct Moby *cloud)
                     ((CometEndFxHit *)&work.hit)->unk_0C=5627.9248046875f;
                     ((u8 *)&work.hit)[0x18]=5;
                     ((u8 *)&work.hit)[0x19]=3;
-                    *(u16 *)&(&work.hit)->rest[10]=((struct NitroAcidCloudHits *)*hits)->unk_AA;
+                    *(u16 *)&(&work.hit)->rest[10]=((struct NitroAcidCloudHits *)*hits)->oclass;
                     damage_queue(*hits,((u8 *)&work.hit));
                 }
             } while(--remaining,hits++,remaining!=0);

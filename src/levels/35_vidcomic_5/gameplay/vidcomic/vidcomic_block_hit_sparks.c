@@ -28,7 +28,7 @@ void vidcomic_block_hit_sparks(struct Moby *moby, struct VidcomicBlockHitSparksH
     f32 speed = vidcomic_block_spark_speed;
     f32 reverse[4];
 
-    if (attacker->oclass != weapon->unk_AA) {
+    if (attacker->oclass != weapon->oclass) {
         speed = speed * 0.3f;
     }
     vidcomic_spark_spray(&moby->position, (u8 *)weapon + ((vidcomic_block_spark_axis << 4) + 0xC0), vidcomic_block_spark_count, vidcomic_block_spark_life, speed, 1.0f);

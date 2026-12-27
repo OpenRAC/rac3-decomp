@@ -4,6 +4,7 @@
 /* Pvars, the own data behind Moby.pvars, of the moby classes in the insomniac museum code.
    Fields named unk_XX are read or written, but their meaning is not known. */
 
+#include "structs/shared_gameplay_records.h"
 #include "common.h"
 #include "vu0.h"
 #include "structs/enemy.h"
@@ -79,18 +80,18 @@ struct BombGamePlayer4Vars {
 /* Used by chain_arm_walker_damage, chain_arm_walker_kill and 4 more. */
 struct ChainVars {
     /* 0x000 */ u8 unk_00[0x30];
-    /* 0x030 */ f32 unk_30;
+    /* 0x030 */ f32 health;
     /* 0x034 */ u8 unk_34[2];
     /* 0x036 */ u8 unk_36[0x12a];
     /* 0x160 */ struct HitReaction reaction;
     /* 0x220 */ u8 unk_220[0x14];
-    /* 0x234 */ s16 unk_234;
+    /* 0x234 */ s16 target_valid;
     /* 0x236 */ u8 unk_236[0x26a];
     /* 0x4A0 */ s32 range;
     /* 0x4A4 */ u8 unk_4A4[0xc];
-    /* 0x4B0 */ s32 unk_4B0;
+    /* 0x4B0 */ s32 give_up_timer;
     /* 0x4B4 */ u8 unk_4B4[4];
-    /* 0x4B8 */ s32 unk_4B8;
+    /* 0x4B8 */ s32 alerted;
     /* 0x4BC */ u8 unk_4BC[0x84];
     /* 0x540 */ struct Moby *part_540;
     /* 0x544 */ u8 unk_544[0x1c];
@@ -103,34 +104,12 @@ struct ChainVars {
 
 /* Used by chain_arm_walker_init. */
 struct ChainArmWalkerVars {
-    /* 0x000 */ u8 unk_00[0x30];
-    /* 0x030 */ f32 unk_30;
-    /* 0x034 */ s16 unk_34;
-    /* 0x036 */ u8 unk_36[0xa];
-    /* 0x040 */ f32 unk_40;
-    /* 0x044 */ u8 unk_44[0x2c];
-    /* 0x070 */ f32 unk_70;
-    /* 0x074 */ f32 unk_74;
-    /* 0x078 */ u8 unk_78[8];
-    /* 0x080 */ f32 unk_80;
-    /* 0x084 */ u8 unk_84[0x18];
-    /* 0x09C */ f32 unk_9C;
-    /* 0x0A0 */ f32 unk_A0;
-    /* 0x0A4 */ f32 unk_A4;
-    /* 0x0A8 */ u8 unk_A8[0xc8];
-    /* 0x170 */ u8 unk_170;
-    /* 0x171 */ u8 unk_171[5];
-    /* 0x176 */ u8 unk_176;
-    /* 0x177 */ u8 unk_177[0x19];
-    /* 0x190 */ f32 unk_190;
-    /* 0x194 */ f32 unk_194;
-    /* 0x198 */ u8 unk_198[4];
-    /* 0x19C */ f32 unk_19C;
-    /* 0x1A0 */ u8 unk_1A0[8];
-    /* 0x1A8 */ u8 unk_1A8;
-    /* 0x1A9 */ u8 unk_1A9[0x2e];
-    /* 0x1D7 */ u8 unk_1D7;
-    /* 0x1D8 */ u8 unk_1D8[0x3a8];
+    /* 0x000 */ struct EnemyBlocks blocks;
+    /* 0x030 */ struct DamageRecord damage;
+    /* 0x070 */ struct WalkerRecord walker;
+    /* 0x160 */ struct HitReaction reaction;
+    /* 0x220 */ struct TargetInfo target_info;
+    /* 0x240 */ u8 unk_240[0x340];
     /* 0x580 */ s32 unk_580;
     /* 0x584 */ s32 unk_584;
     /* 0x588 */ u8 unk_588[4];
@@ -165,14 +144,12 @@ struct ChainArmsPointsVars {
 
 /* Used by exhibit_animation_viewer_update, exhibit_fighter_adjust_aim and 10 more. */
 struct ExhibitFighterVars {
-    /* 0x000 */ u8 unk_00[0x30];
-    /* 0x030 */ f32 unk_30;
-    /* 0x034 */ s16 unk_34;
-    /* 0x036 */ u8 unk_36[3];
-    /* 0x039 */ u8 unk_39;
-    /* 0x03A */ u8 unk_3A[0x126];
+    /* 0x000 */ struct EnemyBlocks blocks;
+    /* 0x030 */ struct DamageRecord damage;
+    /* 0x070 */ struct WalkerRecord walker;
     /* 0x160 */ struct HitReaction reaction;
-    /* 0x220 */ u8 unk_220[0x84];
+    /* 0x220 */ struct TargetInfo target_info;
+    /* 0x240 */ u8 unk_240[0x64];
     /* 0x2A4 */ f32 pitch;
     /* 0x2A8 */ f32 unk_2A8;
     /* 0x2AC */ u8 unk_2AC[0x664];
@@ -192,7 +169,7 @@ struct ExhibitFighterVars {
     /* 0x970 */ vu0_v4 unk_970;
     /* 0x980 */ s32 power_level;
     /* 0x984 */ s32 power_frames;
-    /* 0x988 */ s32 unk_988;
+    /* 0x988 */ s32 moby_index;
     /* 0x98C */ f32 unk_98C;
     /* 0x990 */ struct SpringJointLayer layer;
 };
@@ -241,39 +218,10 @@ struct HomingMissileVars {
 
 /* Used by hover_enemy_can_see_target, hover_enemy_common_update and 5 more. */
 struct HoverEnemyVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
-    /* 0x070 */ u8 hit_block[0x10];
-    /* 0x080 */ u8 unk_80;
-    /* 0x081 */ u8 unk_81[5];
-    /* 0x086 */ u8 unk_86;
-    /* 0x087 */ u8 unk_87[5];
-    /* 0x08C */ f32 unk_8C;
-    /* 0x090 */ f32 unk_90;
-    /* 0x094 */ f32 unk_94;
-    /* 0x098 */ f32 unk_98;
-    /* 0x09C */ f32 unk_9C;
-    /* 0x0A0 */ f32 unk_A0;
-    /* 0x0A4 */ f32 unk_A4;
-    /* 0x0A8 */ u8 unk_A8[4];
-    /* 0x0AC */ f32 unk_AC;
-    /* 0x0B0 */ f32 unk_B0;
-    /* 0x0B4 */ u8 unk_B4[4];
-    /* 0x0B8 */ u8 unk_B8;
-    /* 0x0B9 */ u8 unk_B9[0x29];
-    /* 0x0E2 */ u8 unk_E2;
-    /* 0x0E3 */ u8 unk_E3;
-    /* 0x0E4 */ u8 unk_E4[3];
-    /* 0x0E7 */ u8 unk_E7;
-    /* 0x0E8 */ u8 unk_E8[2];
-    /* 0x0EA */ u8 unk_EA;
-    /* 0x0EB */ u8 unk_EB[0x2d];
-    /* 0x118 */ f32 unk_118;
-    /* 0x11C */ u8 unk_11C[0x14];
-    /* 0x130 */ vu0_v4 target_130;
-    /* 0x140 */ void *unk_140;
-    /* 0x144 */ s16 unk_144;
-    /* 0x146 */ u8 unk_146[0xa];
+    /* 0x070 */ struct HitReaction reaction;
+    /* 0x130 */ struct TargetInfo target_info;
     /* 0x150 */ vu0_v4 position;
     /* 0x160 */ vu0_v4 target_160;
     /* 0x170 */ u8 unk_170[0x10];
@@ -343,7 +291,7 @@ struct HoverEnemyTryChangeModeVars {
 
 /* Used by hover_l24_vehicle_update, vehicle_bob and 3 more. */
 struct VehicleL24Vars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
     /* 0x070 */ struct ColourPulse pulse;
     /* 0x080 */ u8 layer[0x80];
@@ -454,7 +402,7 @@ struct MuseumInfoVars {
 
 /* Used by museum_walker_init_us. */
 struct MuseumWalkerVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
     /* 0x070 */ f32 unk_70;
     /* 0x074 */ f32 unk_74;
@@ -548,15 +496,7 @@ struct SideFighterVars {
     /* 0x020 */ void *unk_20;
     /* 0x024 */ u8 unk_24[0xc];
     /* 0x030 */ struct DamageRecord damage;
-    /* 0x070 */ f32 unk_70;
-    /* 0x074 */ f32 unk_74;
-    /* 0x078 */ f32 unk_78;
-    /* 0x07C */ f32 unk_7C;
-    /* 0x080 */ f32 unk_80;
-    /* 0x084 */ u8 unk_84[0x18];
-    /* 0x09C */ f32 unk_9C;
-    /* 0x0A0 */ f32 unk_A0;
-    /* 0x0A4 */ u8 unk_A4[0xbc];
+    /* 0x070 */ struct WalkerRecord walker;
     /* 0x160 */ struct HitReaction reaction;
     /* 0x220 */ u8 unk_220[0x80];
     /* 0x2A0 */ u8 unk_2A0[0x200];
@@ -564,7 +504,7 @@ struct SideFighterVars {
     /* 0x6A0 */ vu0_v4 unk_6A0;
     /* 0x6B0 */ vu0_v4 unk_6B0;
     /* 0x6C0 */ u8 unk_6C0[0x1e0];
-    /* 0x8A0 */ vu0_v4 unk_8A0;
+    /* 0x8A0 */ vu0_v4 start_position;
     /* 0x8B0 */ s32 unk_8B0;
     /* 0x8B4 */ f32 unk_8B4;
     /* 0x8B8 */ f32 scroll;
@@ -672,9 +612,9 @@ struct VehicleFlamethrowerFireVars {
 
 /* Used by walker_check_ledge. */
 struct WalkerCheckLedgeVars {
-    /* 0x000 */ u8 unk_00[0x7c];
-    /* 0x07C */ f32 unk_7C;
-    /* 0x080 */ u8 unk_80[0x288];
+    /* 0x000 */ u8 unk_00[0x70];
+    /* 0x070 */ struct WalkerRecord walker;
+    /* 0x160 */ u8 unk_160[0x1A8];
     /* 0x308 */ f32 ground_z;
 };
 
@@ -699,7 +639,7 @@ struct WalkerTargetLineClearVars {
 
 /* Used by walker_thrower_init. */
 struct WalkerThrowerVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
     /* 0x070 */ f32 unk_70;
     /* 0x074 */ f32 unk_74;
@@ -767,7 +707,7 @@ struct WalkerThrowerVars {
 /* Used by walker_thrower_post_update. */
 struct WalkerThrowerL24Vars {
     /* 0x00 */ u8 unk_00[0xf0];
-    /* 0xF0 */ s32 unk_F0;
+    /* 0xF0 */ s32 blocked_frames;
     /* 0xF4 */ struct Moby *crate;
     /* 0xF8 */ u8 unk_F8[0x148];
     /* 0x240 */ u8 unk_240[0x90];

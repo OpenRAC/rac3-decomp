@@ -104,10 +104,10 @@ typedef struct {
     u8 padEC[0xEC];
     u32 unk_EC;
     u8 padF0[0x828 - 0xF0];
-    s32 unk_828;
-    u32 unk_82C;
+    s32 need_bits;
+    u32 command_class;
     u8 pad830[0x868 - 0x830];
-    s32 unk_868;
+    s32 handle;
 } MpegConversion;
 
 /* Writes a command to the IPU and records its command code, noting for codes 2, 3 and 4 that the
@@ -118,11 +118,11 @@ static inline void cmd_136D50(MpegConversion *ctx, u32 command)
 
     *(volatile u32 *)0x10002000 = command;
     command_code = command & 0xF0000000;
-    ctx->unk_82C = command_code;
+    ctx->command_class = command_code;
     if (command_code == 0x20000000 || command_code == 0x30000000 || command_code == 0x40000000) {
-        ctx->unk_828 = 0;
+        ctx->need_bits = 0;
     } else {
-        ctx->unk_828 = 1;
+        ctx->need_bits = 1;
     }
 }
 /* Color-converts fewer than 1024 macroblocks in one run: starts the output DMA, issues the IPU
@@ -144,7 +144,7 @@ static inline void csc_136D50(MpegConversion *ctx, u32 out_addr, s32 mb_count)
     }
     cmd_136D50(ctx, mb_count | 0x70000000);
     callback_data[0] = 4;
-    mpeg_dispatch_callback_boot(ctx->unk_868, callback_data);
+    mpeg_dispatch_callback_boot(ctx->handle, callback_data);
     while ((*(volatile u32 *)0x1000B000 >> 8) & 1) {
     }
     while ((s32)*(volatile u32 *)0x10002010 < 0) {
@@ -174,7 +174,7 @@ void mpeg_convert_picture_boot(MpegConversion *ctx, MpegSource *src)
 
     callback_data.type = 2;
     mb_count = src->w * src->h;
-    mpeg_dispatch_callback_boot(ctx->unk_868, (s32 *)&callback_data);
+    mpeg_dispatch_callback_boot(ctx->handle, (s32 *)&callback_data);
     if (*(volatile u32 *)0x10002010 & 0x4000) {
         *(volatile u32 *)0x10002010 = 0x40000000;
     }
@@ -182,8 +182,8 @@ void mpeg_convert_picture_boot(MpegConversion *ctx, MpegSource *src)
     while ((s32)*(volatile u32 *)0x10002010 < 0) {
     }
     *(volatile u32 *)0x10002000 = 0;
-    ctx->unk_828 = 1;
-    ctx->unk_82C = 0;
+    ctx->need_bits = 1;
+    ctx->command_class = 0;
     while ((s32)*(volatile u32 *)0x10002010 < 0) {
     }
     flush_cache_syscall(0);
@@ -227,7 +227,7 @@ void mpeg_convert_picture_boot(MpegConversion *ctx, MpegSource *src)
         }
     }
     callback_data.type = 3;
-    mpeg_dispatch_callback_boot(ctx->unk_868, (s32 *)&callback_data);
+    mpeg_dispatch_callback_boot(ctx->handle, (s32 *)&callback_data);
 }
 /* localdecomp:end func_00136D50 */
 

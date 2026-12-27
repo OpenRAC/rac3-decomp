@@ -169,7 +169,7 @@ void spinning_debris_forward_update(struct Moby *moby) {
             vec_scale(pvars, &moby->matrix[2], -1.0f);
         }
         duration = rand_int(200, 400);
-        pvars->unk_14 = 0;
+        pvars->timer2 = 0;
         pvars->duration = duration;
         pvars->timer = (duration * 5 + 2) / 6;
         pvars->unk_18 = rand_range(0.68f, 0.72000003f);
@@ -180,10 +180,10 @@ void spinning_debris_forward_update(struct Moby *moby) {
             bolts_drop_level(moby, 1, 0.0f);
             moby_set_state(moby, 2, -1);
         }
-        if (timer_tick(&pvars->unk_14) != 0) {
+        if (timer_tick(&pvars->timer2) != 0) {
             remaining = (f32)pvars->timer / (f32)((pvars->duration * 5 + 2) / 6);
             if (pvars->unk_18 < remaining && rand_below(spinning_debris_forward_spark_chance) == 0) {
-                pvars->unk_14 = (spinning_debris_forward_spark_cooldown * 5 + 2) / 6;
+                pvars->timer2 = (spinning_debris_forward_spark_cooldown * 5 + 2) / 6;
                 spinning_wreck_throw_sparks(moby);
             }
             moby->rotation.y = angle_wrap_front(moby->rotation.y + spinning_debris_forward_turn_step * remaining);
@@ -220,7 +220,7 @@ void spinning_debris_reverse_update(struct Moby *moby) {
             vec_scale(pvars, &moby->matrix[2], -1.0f);
         }
         duration = rand_int(200, 400);
-        pvars->unk_14 = 0;
+        pvars->timer2 = 0;
         pvars->duration = duration;
         pvars->timer = (duration * 5 + 2) / 6;
         pvars->unk_18 = rand_range(0.68f, 0.72000003f);
@@ -231,10 +231,10 @@ void spinning_debris_reverse_update(struct Moby *moby) {
             bolts_drop_level(moby, 1, 0.0f);
             moby_set_state(moby, 2, -1);
         }
-        if (timer_tick(&pvars->unk_14) != 0) {
+        if (timer_tick(&pvars->timer2) != 0) {
             remaining = (f32)pvars->timer / (f32)((pvars->duration * 5 + 2) / 6);
             if (pvars->unk_18 < remaining && rand_below(spinning_debris_reverse_spark_chance) == 0) {
-                pvars->unk_14 = (spinning_debris_reverse_spark_cooldown * 5 + 2) / 6;
+                pvars->timer2 = (spinning_debris_reverse_spark_cooldown * 5 + 2) / 6;
                 spinning_wreck_throw_sparks(moby);
             }
             moby->rotation.y = angle_wrap_front(moby->rotation.y - spinning_debris_reverse_turn_step * remaining);

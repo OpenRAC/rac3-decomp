@@ -51,19 +51,19 @@ void challenge_terminal_update(struct Moby *moby) {
         moby->mode_flags |= 2;
         break;
     case 2:
-        if (vars->unk_64 != 0) {
-            if (timer_tick(&vars->unk_64)) {
+        if (vars->timer != 0) {
+            if (timer_tick(&vars->timer)) {
                 screen_fade_level = 0.0f;
             } else {
-                screen_fade_level = (f32)vars->unk_64 / 17.0f * 1.1f;
+                screen_fade_level = (f32)vars->timer / 17.0f * 1.1f;
             }
         }
         iface = class_vtable_get_kind0(0x19E1, 0x6C);
         if (!iface->unk_38()) {
             return;
         }
-        if (!mission_data_value_get() && vars->unk_3C != -1) {
-            linked_moby = moby_array + (vars->unk_3C << 8);
+        if (!mission_data_value_get() && vars->moby_index != -1) {
+            linked_moby = moby_array + (vars->moby_index << 8);
             linked_moby->update_dist = 0xFF;
             linked_moby->mode_flags &= 0xFFFD;
             moby_set_triggered(linked_moby, 1);
@@ -84,18 +84,18 @@ void challenge_terminal_update(struct Moby *moby) {
         }
         if (iface->unk_3C(scene_id)) {
             screen_fade_level = 2.0f;
-            vars->unk_64 = 0x11;
+            vars->timer = 0x11;
             moby_set_state(moby, 3, -1);
             return;
         }
         challenge_start(moby, vars);
         return;
     case 3:
-        if (vars->unk_64 != 0) {
-            if (timer_tick(&vars->unk_64)) {
+        if (vars->timer != 0) {
+            if (timer_tick(&vars->timer)) {
                 screen_fade_level = 0.0f;
             } else {
-                screen_fade_level = (f32)vars->unk_64 / 17.0f * 1.1f;
+                screen_fade_level = (f32)vars->timer / 17.0f * 1.1f;
             }
         }
         if (class_vtable_get_kind0(0x19E1, 0x6C)->unk_40()) {
@@ -120,7 +120,7 @@ void challenge_terminal_update(struct Moby *moby) {
             iface = class_vtable_get_kind0(0x19E1, 0x6C);
             if (!iface->unk_30(scene_id)) {
                 if (iface->unk_34()) {
-                    vars->unk_64 = 0x11;
+                    vars->timer = 0x11;
                     moby_set_state(moby, 2, -1);
                     return;
                 }
@@ -130,13 +130,13 @@ void challenge_terminal_update(struct Moby *moby) {
         return;
     case 5:
         if (moby_state_entered(moby)) {
-            vars->unk_64 = 0x11;
+            vars->timer = 0x11;
         }
         iface = class_vtable_get_kind0(0x19E1, 0x6C);
         if (((struct Hero *)hero_base())->state != 0xB0 && iface->unk_1C() && !hero_move_to_status()) {
             iface->unk_2C(0, -100.0f);
         }
-        if (timer_tick(&vars->unk_64)) {
+        if (timer_tick(&vars->timer)) {
             screen_fade_level = 0.0f;
             if (*(s32 *)&((struct Hero *)hero_base())->state != 0xB0 && iface->unk_1C()) {
                 moby_set_state(moby, 6, -1);
@@ -145,16 +145,16 @@ void challenge_terminal_update(struct Moby *moby) {
             }
             return;
         }
-        screen_fade_level = (f32)vars->unk_64 / 17.0f * 1.1f;
+        screen_fade_level = (f32)vars->timer / 17.0f * 1.1f;
         break;
     case 6:
         if (moby_state_entered(moby)) {
-            vars->unk_64 = 0x32;
+            vars->timer = 0x32;
         }
         if (!hero_move_to_status()) {
             class_vtable_get_kind0(0x19E1, 0x6C)->unk_2C(0, -100.0f);
         }
-        if (timer_tick(&vars->unk_64)) {
+        if (timer_tick(&vars->timer)) {
             class_vtable_get_kind0(0x19E1, 0x6C)->unk_2C(0, vars->unk_2C);
             moby_set_state(moby, 9, -1);
             return;
@@ -162,7 +162,7 @@ void challenge_terminal_update(struct Moby *moby) {
         break;
     case 7:
         if (moby_state_entered(moby)) {
-            vars->unk_64 = 0x11;
+            vars->timer = 0x11;
         }
         if (vars->unk_10 == -1) {
             iface = class_vtable_get_kind0(0x19E1, 0x6C);
@@ -170,7 +170,7 @@ void challenge_terminal_update(struct Moby *moby) {
                 iface->unk_2C(0, -100.0f);
             }
         }
-        if (timer_tick(&vars->unk_64)) {
+        if (timer_tick(&vars->timer)) {
             screen_fade_level = 0.0f;
             iface = class_vtable_get_kind0(0x19E1, 0x6C);
             if (vars->unk_10 == -1 && iface->unk_1C()) {
@@ -181,16 +181,16 @@ void challenge_terminal_update(struct Moby *moby) {
             challenge_terminal_show_help(moby, vars);
             return;
         }
-        screen_fade_level = (f32)vars->unk_64 / 17.0f * 1.1f;
+        screen_fade_level = (f32)vars->timer / 17.0f * 1.1f;
         break;
     case 8:
         if (moby_state_entered(moby)) {
-            vars->unk_64 = 0x32;
+            vars->timer = 0x32;
         }
         if (!hero_move_to_status()) {
             class_vtable_get_kind0(0x19E1, 0x6C)->unk_2C(0, -100.0f);
         }
-        if (!timer_tick(&vars->unk_64)) {
+        if (!timer_tick(&vars->timer)) {
             return;
         }
         if (vars->unk_30 == 0 || vars->unk_2C != 0.0f) {
@@ -200,13 +200,13 @@ void challenge_terminal_update(struct Moby *moby) {
         return;
     case 11:
         if (moby_state_entered(moby)) {
-            vars->unk_64 = 0x11;
+            vars->timer = 0x11;
         }
         iface = class_vtable_get_kind0(0x19E1, 0x6C);
         if (((struct Hero *)hero_base())->state != 0xB0 && iface->unk_1C() && !hero_move_to_status()) {
             iface->unk_2C(0, -100.0f);
         }
-        if (timer_tick(&vars->unk_64)) {
+        if (timer_tick(&vars->timer)) {
             screen_fade_level = 0.0f;
             if (*(s32 *)&((struct Hero *)hero_base())->state != 0xB0 && iface->unk_1C()) {
                 moby_set_state(moby, 0xC, -1);
@@ -215,16 +215,16 @@ void challenge_terminal_update(struct Moby *moby) {
             }
             return;
         }
-        screen_fade_level = (f32)vars->unk_64 / 17.0f * 1.1f;
+        screen_fade_level = (f32)vars->timer / 17.0f * 1.1f;
         break;
     case 12:
         if (moby_state_entered(moby)) {
-            vars->unk_64 = 0x32;
+            vars->timer = 0x32;
         }
         if (!hero_move_to_status()) {
             class_vtable_get_kind0(0x19E1, 0x6C)->unk_2C(0, -100.0f);
         }
-        if (timer_tick(&vars->unk_64)) {
+        if (timer_tick(&vars->timer)) {
             class_vtable_get_kind0(0x19E1, 0x6C)->unk_2C(&hero, vars->unk_2C);
             moby_set_state(moby, 0xA, -1);
             return;

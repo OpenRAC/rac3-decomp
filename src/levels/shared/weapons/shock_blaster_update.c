@@ -2245,9 +2245,9 @@ void blade_disc_update(struct Moby *disc) {
                     } else {
                         r = moby_damage_record((u8 *)h->moby);
                         if (r != 0) {
-                            if (r->unk_09 == 0) {
+                            if (r->hit_sound == 0) {
                                 moby_play_sound(3, 0, disc);
-                            } else if (r->unk_09 == 1) {
+                            } else if (r->hit_sound == 1) {
                                 moby_play_sound(2, 0, disc);
                             }
                         } else {
@@ -2661,7 +2661,7 @@ void disc_blade_smoke_trail(struct Moby *disc, vu0_v4 *new_pos, vu0_v4 *old_pos)
             particle=particle_spawn_ember(&position,&velocity,(life*5+2)/6,alpha,colour,roll,63000.00390625f,10000.0f,1.0f,0.0f,0.0f);
             vec_add_ab(&position,&position,&step);
             if (particle) {
-                particle->unk_02=*particle_type_textures_00372430[23];
+                particle->texture=*particle_type_textures_00372430[23];
                 particle->unk_03=alpha==64?0x48:0x44;
             }
         }
@@ -2679,7 +2679,7 @@ void disc_blade_smoke_trail(struct Moby *disc, vu0_v4 *new_pos, vu0_v4 *old_pos)
             particle=particle_spawn_fire_puff((u8 *)disc+0x10,&puff_velocity,colour,alpha,rand_int(8,17),0,-1,-1,0,94500.0f);
             if (particle) {
                 particle->unk_2C=0.002400000113993883f;
-                particle->unk_02=*sparkle_textures[0];
+                particle->texture=*sparkle_textures[0];
             }
         }
     }

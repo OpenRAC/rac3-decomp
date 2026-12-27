@@ -64,12 +64,12 @@ void swamp_monster_update(struct Moby *self) {
     switch (self->behavior) {
     case 0:
         if (moby_substate_entered(self)) {
-            if (pvars->unk_2D6 == 0) {
-                pvars->unk_2D6 = (rand_int(0, 0x28) * 5 + 2) / 6;
+            if (pvars->react_delay == 0) {
+                pvars->react_delay = (rand_int(0, 0x28) * 5 + 2) / 6;
             }
         }
-        if (pvars->unk_234 == 1) {
-            if (timer_tick_short(&pvars->unk_2D6)) {
+        if (pvars->target_info.valid == 1) {
+            if (timer_tick_short(&pvars->react_delay)) {
                 self->mode_flags &= 0xFFBE;
                 self->mode_flags |= ((struct SwampMonsterRecord *)self->pclass)->unk_44 & 0x1000;
                 self->collision = ((struct SwampMonsterRecord *)self->pclass)->unk_10;
@@ -87,39 +87,39 @@ void swamp_monster_update(struct Moby *self) {
                 break;
             }
         }
-        if (pvars->unk_2D8 != 0) {
-            if (timer_tick_short(&pvars->unk_2D6)) {
+        if (pvars->alerted != 0) {
+            if (timer_tick_short(&pvars->react_delay)) {
                 moby_set_state(self, 2, 1);
-                pvars->unk_2D8 = 0;
-                if (pvars->unk_2D0 < 0xFA) {
-                    pvars->unk_2D0 = (rand_int(0x1E0, 0x258) * 5 + 2) / 6;
+                pvars->alerted = 0;
+                if (pvars->give_up_timer < 0xFA) {
+                    pvars->give_up_timer = (rand_int(0x1E0, 0x258) * 5 + 2) / 6;
                 }
             }
         }
         break;
     case 1:
-        if (pvars->unk_234 == 1) {
+        if (pvars->target_info.valid == 1) {
             if (self->cur_seq != 7) {
                 moby_anim_blend(self, 7, 0, 0x11);
             }
             moby_set_state(self, 8, 2);
-        } else if (pvars->unk_2D0 == 0) {
+        } else if (pvars->give_up_timer == 0) {
             moby_set_state(self, 1, 0);
         }
         break;
     case 2:
-        if (pvars->unk_234 != 1) {
+        if (pvars->target_info.valid != 1) {
             if (self->state != 3 && self->state != 8 && self->state != 9) {
                 if (self->cur_seq != 0xF) {
                     moby_anim_blend(self, 0xF, 0, 0x15);
                 }
                 moby_set_state(self, 2, 1);
-                pvars->unk_2D0 = (rand_int(0x244, 0x258) * 5 + 2) / 6;
+                pvars->give_up_timer = (rand_int(0x244, 0x258) * 5 + 2) / 6;
             }
         }
         break;
     case 3:
-        hit_flags = enemy_knockback_update(self, pvars->hit_block);
+        hit_flags = enemy_knockback_update(self, &pvars->reaction.pulse.timer);
         if (moby_substate_entered(self)) {
             if (self->cur_seq == 0x10) {
                 moby_play_sound(4, 0, self);
@@ -154,15 +154,15 @@ void swamp_monster_update(struct Moby *self) {
             return;
         }
         if (hit_flags & 2) {
-            if (0.0f < pvars->unk_30) {
+            if (0.0f < pvars->damage_record.health) {
                 if (self->cur_seq != 4) {
                     moby_anim_blend(self, 4, 0, 8);
                 }
-                if (pvars->unk_234 == 1) {
+                if (pvars->target_info.valid == 1) {
                     moby_set_state(self, 4, 2);
                 } else {
                     moby_set_state(self, 2, 1);
-                    pvars->unk_2D0 = (rand_int(0x244, 0x258) * 5 + 2) / 6;
+                    pvars->give_up_timer = (rand_int(0x244, 0x258) * 5 + 2) / 6;
                 }
             }
         }
@@ -208,9 +208,9 @@ void swamp_monster_update(struct Moby *self) {
                 }
             }
         }
-        walker_turn_towards(self, fast_atan2(pvars->point_x - self->position.x, pvars->unk_224 - self->position.y));
+        walker_turn_towards(self, fast_atan2(pvars->target_info.position.x - self->position.x, pvars->target_info.position.y - self->position.y));
         if (self->anim_flags & 2) {
-            if (vec_distance_xy(&self->position.x, &pvars->point_x) < 9.0f) {
+            if (vec_distance_xy(&self->position.x, &pvars->target_info.position.x) < 9.0f) {
                 if (self->cur_seq != 6) {
                     moby_anim_blend(self, 6, 0, 8);
                 }
@@ -224,8 +224,8 @@ void swamp_monster_update(struct Moby *self) {
         }
         break;
     case 4:
-        walker_turn_towards(self, fast_atan2(pvars->point_x - self->position.x, pvars->unk_224 - self->position.y));
-        if (vec_distance_xy(&self->position.x, &pvars->point_x) < 9.0f) {
+        walker_turn_towards(self, fast_atan2(pvars->target_info.position.x - self->position.x, pvars->target_info.position.y - self->position.y));
+        if (vec_distance_xy(&self->position.x, &pvars->target_info.position.x) < 9.0f) {
             if (self->cur_seq != 6) {
                 moby_anim_blend(self, 6, 0, 8);
             }
@@ -238,8 +238,8 @@ void swamp_monster_update(struct Moby *self) {
         }
         break;
     case 5:
-        walker_step_facing_point(self, &pvars->point_x);
-        if (vec_distance_xy(&self->position.x, &pvars->point_x) < 7.0f) {
+        walker_step_facing_point(self, &pvars->target_info.position.x);
+        if (vec_distance_xy(&self->position.x, &pvars->target_info.position.x) < 7.0f) {
             if (self->cur_seq != 6) {
                 moby_anim_blend(self, 6, 0, 8);
             }
@@ -247,7 +247,7 @@ void swamp_monster_update(struct Moby *self) {
         }
         break;
     case 6:
-        walker_turn_towards(self, fast_atan2(pvars->point_x - self->position.x, pvars->unk_224 - self->position.y));
+        walker_turn_towards(self, fast_atan2(pvars->target_info.position.x - self->position.x, pvars->target_info.position.y - self->position.y));
         if (self->anim_flags & 2) {
             moby_set_state(self, 7, -1);
             if (self->cur_seq != 9) {
@@ -263,15 +263,15 @@ void swamp_monster_update(struct Moby *self) {
             }
         }
         if (moby_anim_frame_number(self) < 3.0f || 18.0f < moby_anim_frame_number(self)) {
-            walker_turn_towards(self, fast_atan2(pvars->point_x - self->position.x, pvars->unk_224 - self->position.y));
+            walker_turn_towards(self, fast_atan2(pvars->target_info.position.x - self->position.x, pvars->target_info.position.y - self->position.y));
         }
         if (moby_anim_frame_number(self) < 10.0f) {
-            ball_damage_pushed_at_joint((u8 *)self, 1, 1.75f, 0x10008, (f32)pvars->damage2, 2.5f, 0, 1, 0);
-            ball_damage_pushed_at_joint((u8 *)self, 2, 1.5f, 0x10008, (f32)pvars->damage2, 2.5f, 0, 1, 0);
+            ball_damage_pushed_at_joint((u8 *)self, 1, 1.75f, 0x10008, (f32)pvars->damage_record.damage2, 2.5f, 0, 1, 0);
+            ball_damage_pushed_at_joint((u8 *)self, 2, 1.5f, 0x10008, (f32)pvars->damage_record.damage2, 2.5f, 0, 1, 0);
         }
         break;
     case 8:
-        walker_turn_towards(self, fast_atan2(pvars->point_x - self->position.x, pvars->unk_224 - self->position.y));
+        walker_turn_towards(self, fast_atan2(pvars->target_info.position.x - self->position.x, pvars->target_info.position.y - self->position.y));
         if (self->anim_flags & 2) {
             moby_set_state(self, 9, -1);
             if (self->cur_seq != 0xA) {
@@ -280,7 +280,7 @@ void swamp_monster_update(struct Moby *self) {
         }
         break;
     case 9:
-        walker_turn_towards(self, fast_atan2(pvars->point_x - self->position.x, pvars->unk_224 - self->position.y));
+        walker_turn_towards(self, fast_atan2(pvars->target_info.position.x - self->position.x, pvars->target_info.position.y - self->position.y));
         if (anim_frame_reached(self, 32.0f)) {
             if (self->prev_seq == 0xA) {
                 moby_set_state(self, 0xA, -1);
@@ -296,16 +296,16 @@ void swamp_monster_update(struct Moby *self) {
         }
         if (anim_frame_reached(self, 8.0f)) {
             moby_point_position(self, 0, points);
-            vec_sub_ab(&points[1], &pvars->point_x, points);
+            vec_sub_ab(&points[1], &pvars->target_info.position.x, points);
             vec_set_length(&points[1], &points[1], 0.6f);
-            swamp_monster_spit(self, &points[1], points, (f32)pvars->damage, 0);
+            swamp_monster_spit(self, &points[1], points, (f32)pvars->damage_record.damage, 0);
         }
         break;
     case 10:
         if (moby_state_entered(self)) {
             self->anim_speed = rand_range(0.85f, 1.15f);
         }
-        walker_turn_towards(self, fast_atan2(pvars->point_x - self->position.x, pvars->unk_224 - self->position.y));
+        walker_turn_towards(self, fast_atan2(pvars->target_info.position.x - self->position.x, pvars->target_info.position.y - self->position.y));
         if (self->anim_flags & 2) {
             moby_set_state(self, 4, -1);
             if (self->cur_seq != 0xD) {

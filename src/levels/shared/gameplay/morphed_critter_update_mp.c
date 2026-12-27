@@ -93,16 +93,16 @@ void morphed_critter_update_mp(struct Moby *moby) {
             moby_anim_blend(moby, 3, 0, 8);
             moby->anim_speed = 0.75f;
         }
-        if (timer_tick(&pvars->unk_180)) {
+        if (timer_tick(&pvars->timer)) {
             if (D_L39_002429C0 == 0 && non_flat_gravity_mp == 0) {
                 if (rand_below_mp(2)) {
                     moby_set_state(moby, 5, -1);
-                    pvars->unk_180 = (rand_int_mp(400, 600) * 5 + 2) / 6;
+                    pvars->timer = (rand_int_mp(400, 600) * 5 + 2) / 6;
                     moby_anim_blend(moby, 3, 0, 8);
                     moby->anim_speed = 0.75f;
                 } else {
                     moby_set_state(moby, 6, -1);
-                    pvars->unk_180 = (rand_int_mp(180, 360) * 5 + 2) / 6;
+                    pvars->timer = (rand_int_mp(180, 360) * 5 + 2) / 6;
                     moby_anim_blend(moby, 4, 0, 8);
                 }
             }
@@ -112,9 +112,9 @@ void morphed_critter_update_mp(struct Moby *moby) {
         if (moby->anim_flags & 2) {
             moby_anim_blend(moby, 4, 0, 8);
         }
-        if (timer_tick(&pvars->unk_180)) {
+        if (timer_tick(&pvars->timer)) {
             moby_set_state(moby, 1, -1);
-            pvars->unk_180 = (rand_int_mp(120, 600) * 5 + 2) / 6;
+            pvars->timer = (rand_int_mp(120, 600) * 5 + 2) / 6;
             moby_anim_blend(moby, rand_below_mp(2), 0, 8);
         }
         break;
@@ -129,9 +129,9 @@ void morphed_critter_update_mp(struct Moby *moby) {
             moby->anim_speed = 0.1f;
             moby_anim_blend(moby, 3, 0, 8);
         }
-        if (timer_tick(&pvars->unk_180)) {
+        if (timer_tick(&pvars->timer)) {
             moby_set_state(moby, 1, -1);
-            pvars->unk_180 = (rand_int_mp(400, 600) * 5 + 2) / 6;
+            pvars->timer = (rand_int_mp(400, 600) * 5 + 2) / 6;
         }
         walker = pvars->unk_168;
         moby_yaw_turn_towards(moby, angle_add(moby->rotation.z, rand_range_mp(-45.0f, 45.0f) * 0.0174532924f), 0.000209439531f, walker, 0.000628318579f, 0.0157079641f);

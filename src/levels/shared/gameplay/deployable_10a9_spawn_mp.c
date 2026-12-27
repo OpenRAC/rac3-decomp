@@ -153,7 +153,7 @@ void deployable_10a9_update_mp(struct Moby *moby) {
             ratchet->body_moby->collision = 0;
             landed_on = coll_line(&prev, &moby->position, 0x10, moby->parent, 0);
             o2 = (struct CameraVehicleRecord *)ratchet->body_moby;
-            o2->unk_98 = ((Deployable10a9SpawnMpUnk20 *)(*(u8 **)&o2->unk_20[4]))->unk_10;
+            o2->collision = ((Deployable10a9SpawnMpUnk20 *)(*(u8 **)&o2->unk_20[4]))->unk_10;
             if (landed_on == 0) {
                 goto state0_check;
             }

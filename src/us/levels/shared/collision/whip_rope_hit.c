@@ -27,7 +27,7 @@ typedef struct {
 } WhipWeaponRowDamage;
 typedef struct {
     /* 0x00 */ u8 pad[0x18];
-    /* 0x18 */ struct Moby *unk_18;
+    /* 0x18 */ struct Moby *moby;
     /* 0x1C */ u8 unk_1C[0x4];
     /* 0x20 */ u8 unk_20[0x10];
 } D_00357F10;
@@ -155,7 +155,7 @@ void whip_rope_hit_us(struct Moby *a0) {
                         whip_link_hit_sparks_us(v30.f);
                     }
                     fe_func_0038CDF8(e, p60, w, rand_range_us(0.0f, 1.0f));
-                    if (!(d->unk_18 != 0 && *(u8 **)&d->unk_18->pclass != 0 && (*(u8 **)&d->unk_18->pclass)[0x46] == 5)) {
+                    if (!(d->moby != 0 && *(u8 **)&d->moby->pclass != 0 && (*(u8 **)&d->moby->pclass)[0x46] == 5)) {
                         whip_scorch_add((s32)a0, e, &v20, (GatlingVec4 *)zero_vector_us_l01);
                     }
                     moby_play_sound_us(6, 0, a0);

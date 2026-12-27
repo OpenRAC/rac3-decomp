@@ -218,8 +218,8 @@ void laser_l19_beam_trace_us(struct Moby *mob, LaserBeamTraceLaserEmitterVars *s
             if (w != -1) {
                 *(u8 **)&p->moby = moby_array_base_thran_us + (w << 8);
             }
-            if ((s->unk_24 != -1 && (u8 *)p->moby == moby_array_base_thran_us + (s->unk_24 << 8)) ||
-                (s->unk_28 != -1 && (u8 *)p->moby == moby_array_base_thran_us + (s->unk_28 << 8))) {
+            if ((s->moby_index != -1 && (u8 *)p->moby == moby_array_base_thran_us + (s->moby_index << 8)) ||
+                (s->moby_index2 != -1 && (u8 *)p->moby == moby_array_base_thran_us + (s->moby_index2 << 8))) {
                 tgt = (u8 *)coll_hit_result_thran_us.moby;
             }
             if (tgt == 0) {
@@ -259,13 +259,13 @@ void laser_l19_beam_trace_us(struct Moby *mob, LaserBeamTraceLaserEmitterVars *s
                 }
                 if (s->tgt != 0) {
                     tgt = s->tgt;
-                } else if ((s->unk_24 != -1 && (u8 *)coll_hit_result_thran_us.moby == moby_array_base_thran_us + (s->unk_24 << 8)) ||
-                           (s->unk_28 != -1 && (u8 *)coll_hit_result_thran_us.moby == moby_array_base_thran_us + (s->unk_28 << 8))) {
+                } else if ((s->moby_index != -1 && (u8 *)coll_hit_result_thran_us.moby == moby_array_base_thran_us + (s->moby_index << 8)) ||
+                           (s->moby_index2 != -1 && (u8 *)coll_hit_result_thran_us.moby == moby_array_base_thran_us + (s->moby_index2 << 8))) {
                     tgt = (u8 *)coll_hit_result_thran_us.moby;
                 }
             } else {
                 struct LaserBeamTraceL19Vars *v = o->pvar;
-                s32 k = v->unk_13C;
+                s32 k = v->cuboid;
 
                 if (k != -1 && 1.3f * 1.3f < vec_distance_squared(&o->position, cuboid_array_thran_us + (k << 7) + 0x30)) {
                     *(vu0_q *)&a = *(vu0_q *)&p->pos;
@@ -275,8 +275,8 @@ void laser_l19_beam_trace_us(struct Moby *mob, LaserBeamTraceLaserEmitterVars *s
                     continue;
                 }
                 tgt = 0;
-                if ((s->unk_24 != -1 && (u8 *)(void *)v->tgt == moby_array_base_thran_us + (s->unk_24 << 8)) ||
-                    (s->unk_28 != -1 && (u8 *)(void *)v->tgt == moby_array_base_thran_us + (s->unk_28 << 8))) {
+                if ((s->moby_index != -1 && (u8 *)(void *)v->tgt == moby_array_base_thran_us + (s->moby_index << 8)) ||
+                    (s->moby_index2 != -1 && (u8 *)(void *)v->tgt == moby_array_base_thran_us + (s->moby_index2 << 8))) {
                     tgt = v->tgt;
                 }
             }
@@ -388,7 +388,7 @@ void laser_l19_beam_trace_us(struct Moby *mob, LaserBeamTraceLaserEmitterVars *s
                 if ((u8 *)coll_hit_result_thran_us.moby == slot->moby && frame_counter_thran_us - slot->time < 60) {
                     continue;
                 }
-            } else if (y->attacker == mob && y->unk_1C < 59) {
+            } else if (y->attacker == mob && y->attacker_frames < 59) {
                 continue;
             }
         }

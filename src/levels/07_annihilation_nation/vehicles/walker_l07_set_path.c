@@ -24,18 +24,18 @@ void walker_l07_set_path(struct Moby *moby, s32 path_index, u8 mode) {
     s32 point;
     u8 forward;
 
-    vars->path = path;
+    vars->walker.path = path;
     pos = *(vu0_q *)&moby->position;
     point = path_nearest_point(&pos, path, 0);
-    vars->point = point;
+    vars->walker.path_point = point;
     forward = mode;
     if (mode == 2) {
         forward = (*(s32 *)path >> 1) < (s16)point;
     }
     if (forward == 0) {
-        vars->unk_21A = *(u16 *)path - 1;
+        vars->walker.path_end_point = *(u16 *)path - 1;
     } else {
-        vars->unk_21A = 0;
+        vars->walker.path_end_point = 0;
     }
 }
 /* localdecomp:end func_L07_003C9488 */

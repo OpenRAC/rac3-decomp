@@ -329,15 +329,15 @@ s32 enemy_infection_update(struct Moby *moby, struct DamageRecord *damage_record
         damage_record->infection_ended = 1;
         damage_record->infected = 0;
     }
-    if (target->target != 0 && target->target->oclass != 0 && target->unk_16 == 0) {
-        target->unk_16 = 1;
+    if (target->target != 0 && target->target->oclass != 0 && target->hunt_frames == 0) {
+        target->hunt_frames = 1;
     }
-    if (target->unk_16 > 0 || (target->target != 0 && target->target->oclass == 0)) {
-        target->unk_16 = target->unk_16 + 1;
+    if (target->hunt_frames > 0 || (target->target != 0 && target->target->oclass == 0)) {
+        target->hunt_frames = target->hunt_frames + 1;
     }
     if (0.0f < damage_record->health) {
         if (target->target != 0 && target->target->oclass == 0) {
-            f = (f32)target->unk_16;
+            f = (f32)target->hunt_frames;
             if ((rand_range(90.0f, 150.0f) * 5.0f + 2.0f) / 6.0f < f) {
                 damage_info_fill_unpushed(&a, moby, 0x10000, 1500.0f);
                 damage_queue(moby, &a);
@@ -572,7 +572,7 @@ s32 enemy_take_hit(struct Moby *object, struct HitReaction *state, s32 special, 
     if (hit && (u8 *)hit->attacker) state->attacker = ((u8 *)hit->attacker - moby_array) >> 8;
     if (damage * (weapon_table_l01 + item_weapon_rows[health->damage_17])->shots_per_second >= health->unk_04 * state->light_hit_share) timeout = 90;
     else timeout = 300;
-    if (!state->unk_77 && abs_asm(frame_counter_00452FB0 - state->last_hit_frame) > (timeout * 5 + 2) / 6) {
+    if (!state->no_flinch && abs_asm(frame_counter_00452FB0 - state->last_hit_frame) > (timeout * 5 + 2) / 6) {
         if (damage < health->unk_04 * state->light_hit_share) damage = health->unk_04 * state->light_hit_share;
     }
     if (fatal) {
@@ -581,7 +581,7 @@ s32 enemy_take_hit(struct Moby *object, struct HitReaction *state, s32 special, 
         if (health->damage_0 <= 0.0f) result = 4;
         else if (damage >= health->unk_04 * state->heavy_hit_share) result = 3;
         else if (damage >= health->unk_04 * state->light_hit_share) result = 2;
-        else if (damage != 0.0f && !state->unk_77 && hit && (u8 *)hit->attacker && hit->attacker->oclass == 0x47) result = 2;
+        else if (damage != 0.0f && !state->no_flinch && hit && (u8 *)hit->attacker && hit->attacker->oclass == 0x47) result = 2;
         else if (original != 0.0f) result = 1;
         if (health->damage_0 <= 0.0f && object->oclass == 0x19DB) result = 5;
         if (hit && (u8 *)hit->attacker && hit->attacker->oclass == 0x1843 && !state->unk_B8) {
@@ -597,7 +597,7 @@ s32 enemy_take_hit(struct Moby *object, struct HitReaction *state, s32 special, 
     }
     if (!result || (state->flags & 3)) return 0;
     if (object->behavior == state->behavior && result < 4) {
-        if (state->unk_75) return 0;
+        if (state->ignores_repeats) return 0;
         if (state->mode < 2) return 0;
     }
     if (hit && (hit->pushed & 1)) {
@@ -608,7 +608,7 @@ s32 enemy_take_hit(struct Moby *object, struct HitReaction *state, s32 special, 
         vector[3] = 5627.925f;
     }
     apply = 1;
-    if (state->unk_B4 & 1) {
+    if (state->guard_flags & 1) {
         if ((state->state == 255 || object->state == state->state) &&
             (state->behavior == 255 || object->behavior == state->behavior)) {
             if (result != 4) apply = 0;

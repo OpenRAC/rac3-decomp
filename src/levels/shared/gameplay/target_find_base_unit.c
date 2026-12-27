@@ -249,8 +249,8 @@ s32 target_find(struct Moby *unit, s32 team, s32 use_fallback, s32 current_targe
         if (target_registry[i].team == team) {
             continue;
         }
-        if (((struct TargetFindRecord *)((TargetRegistryGuber *)target_registry[i].guber)->unk_1C)->unk_AA == 0x109D
-            && ((TargetFindRecordUnk68 *)((struct TargetFindRecord *)((TargetRegistryGuber *)target_registry[i].guber)->unk_1C)->unk_68)->unk_264 == 0x539) {
+        if (((struct TargetFindRecord *)((TargetRegistryGuber *)target_registry[i].guber)->unk_1C)->oclass == 0x109D
+            && ((TargetFindRecordUnk68 *)((struct TargetFindRecord *)((TargetRegistryGuber *)target_registry[i].guber)->unk_1C)->pvar)->unk_264 == 0x539) {
             continue;
         }
         distance = dist2_xy(&unit->position, ((TargetRegistryGuber *)target_registry[i].guber)->unk_1C + 0x10);
@@ -524,9 +524,9 @@ void *target_resolve(s32 uid, vu0_q *out, s32 skip_team, s32 allow_other) {
         }
         return 0;
     }
-    if (entry->unk_31 != 0 && entry->unk_18 != skip_team && ((struct TargetResolveRecord *)entry->unk_1C)->unk_98 != 0) {
+    if (entry->unk_31 != 0 && entry->unk_18 != skip_team && ((struct TargetResolveRecord *)entry->unk_1C)->collision != 0) {
         *out = ((TargetResolveMoby *)entry->unk_1C)->unk_10;
-        if (((struct TargetResolveRecord *)entry->unk_1C)->unk_AA == 0x109D) {
+        if (((struct TargetResolveRecord *)entry->unk_1C)->oclass == 0x109D) {
             ((vu0_v4 *) out)->z += 0.35f;
         }
         return entry->unk_1C;

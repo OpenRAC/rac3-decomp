@@ -101,7 +101,7 @@ s32 message_box_update(void *box_ptr) {
         f32 g = 0.0f;
         f32 zero;
         alpha_bits = alpha << 24;
-        bracket = box->unk_10;
+        bracket = box->bracket;
         top_piece = box->unk_4C;
         { s32 *r = (s32 *)box->fill_color; *r = (*r & 0xFFFFFF) | alpha_bits; }
         { s32 *r = box->text_color; *r = (*r & 0xFFFFFF) | alpha_bits; }

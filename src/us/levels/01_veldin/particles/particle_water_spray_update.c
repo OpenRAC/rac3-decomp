@@ -17,20 +17,20 @@ extern void particle_free_us(struct ClassL01_0046c260Record *);
  */
 void particle_water_spray_update_us(struct ClassL01_0046c260Record *p) {
     struct ClassL01_0046c260Puff *puff = &p->puff;
-    puff->unk_10 = puff->unk_10 + 0.0075f;
+    puff->growth_time = puff->growth_time + 0.0075f;
     puff->unk_08 = puff->unk_08 - puff->unk_0C;
-    p->unk_0C = puff->unk_14 * puff->unk_10 * 210000.0f;
-    p->unk_08 = p->unk_08 + puff->unk_1A;
+    p->size = puff->growth_rate * puff->growth_time * 210000.0f;
+    p->spin = p->spin + puff->spin;
     vec_add_ab(&p->pos, &p->pos, &p->puff);
-    if (p->pos.z <= puff->unk_1C) {
+    if (p->pos.z <= puff->water_height) {
         if (rand_below_us(6) == 1) {
             particle_spawn_ripple(&p->pos, 0, -1, 0.4f, 31500.002f);
         }
     }
-    if (rand_below_us(6) == 1 && (s16)puff->unk_18 >= 0x32) {
+    if (rand_below_us(6) == 1 && (s16)puff->age >= 0x32) {
         particle_spawn_falling_us(&p->pos, puff, 1, 0x14);
     }
-    puff->unk_18 = puff->unk_18 + 1;
+    puff->age = puff->age + 1;
     if (timer_tick_short_us(p->unk_0A)) {
         particle_free_us(p);
     }

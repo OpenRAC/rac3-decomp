@@ -112,6 +112,6 @@ void ride_fire_shot_us(u8 *obj,struct RideFireRecord *state,void *target)
         rot.z=angle_add_us(((RideFireShotObj *)obj)->angle,(rand_range_us(ride_shot_yaw_spread_min_us*0.017453292f,ride_shot_yaw_spread_max_us*0.017453292f)+3.1415927f)*0.5f);
     mat3_from_euler_vu0_us(matrix,&rot);
     vec_scale_us((f32 *)&vel,(f32 *)matrix,0.3f);
-    (*(s32 (**)(void *,void *,void *,void *,f32))class_vtable_get(7556,0,4))(obj,target,&pos,&vel,(f32)state->unk_48);
+    (*(s32 (**)(void *,void *,void *,void *,f32))class_vtable_get(7556,0,4))(obj,target,&pos,&vel,(f32)state->shot_damage);
 }
 /* localdecomp:end func_L01_003D0C28 */

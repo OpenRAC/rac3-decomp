@@ -138,7 +138,7 @@ void moby_guber_destroy(struct Moby *moby) {
         while (queued != 0) {
             queued = net_msg_recv_free(queued, &entry->msg);
         }
-        entry->unk_31 = 0;
+        entry->active = 0;
     }
     target_registry_remove(uid);
     func_L39_0067FAA8_0053F6E0();

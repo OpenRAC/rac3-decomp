@@ -109,7 +109,7 @@ void rider_carrier_update_us(struct Moby *m) {
         rider_carrier_next_waypoint(m, v);
         break;
     case 2:
-        if (rider_carrier_start_condition((s32)m, v) && timer_tick_us(&v->unk_CF4)) {
+        if (rider_carrier_start_condition((s32)m, v) && timer_tick_us(&v->timer)) {
             v->x_d0_c = -1;
             rider_carrier_next_waypoint(m, v);
             *(s32 *)&v->distance = 0;
@@ -125,13 +125,13 @@ void rider_carrier_update_us(struct Moby *m) {
                 rider_carrier_next_waypoint(m, v);
             } else {
                 moby_set_state((S_3A9AC0m *)m, 4, -1);
-                v->unk_CF4 = w->unk_CB0[w->unk_D0C];
+                v->timer = w->unk_CB0[w->unk_D0C];
             }/*C3B*/
         } else if (r == 2) {
             cfg2 = v->settings;
             rig_pulse_start(m, v);
             moby_set_state((S_3A9AC0m *)m, 4, -1);
-            v->unk_CF4 = w->unk_CB0[w->unk_D0C];
+            v->timer = w->unk_CB0[w->unk_D0C];
             v->unk_CF8 = v->unk_6C % cfg2->unk_34;
         }
         break;
@@ -139,12 +139,12 @@ void rider_carrier_update_us(struct Moby *m) {
         /*SND4*/if (((struct RigPulseStartSettings *)v->settings)->unk_64 >= 0 && !sound_slot_active_for_moby(&v->owner->bsphere, v->unk_D1C)) {
             v->unk_D1C = ((s32 (*)(s32, s32, void *))moby_play_sound_us)(((struct RigPulseStartSettings *)v->settings)->unk_64, 4, &v->owner->bsphere);
         }
-        /*C4A*/if (timer_tick_us(&v->unk_CF4)) {
+        /*C4A*/if (timer_tick_us(&v->timer)) {
             s32 n;
             if (w->unk_C90[w->unk_D0C] != -1 && (n = rig_request_group_item(m, v))) {
                 rig_deploy_member(m, v, n);
-                if (rig_request_group_item(m, v)) v->unk_CF4 = w->unk_CC0[w->unk_D0C];
-                else v->unk_CF4 = w->unk_CD0[w->unk_D0C];
+                if (rig_request_group_item(m, v)) v->timer = w->unk_CC0[w->unk_D0C];
+                else v->timer = w->unk_CD0[w->unk_D0C];
             } else rider_carrier_next_waypoint(m, v);
         }/*C4B*/
         break;
@@ -171,7 +171,7 @@ void rider_carrier_update_us(struct Moby *m) {
         if (m->state != 1) rider_carrier_place_rider(m, (CarrierRiderVars *)v);
         out = moby_get_walker(&v->owner->bsphere);
         __asm__("lqc2 $vf1,%1\n\tlqc2 $vf2,%2\n\tvsub.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0"
-          : "=m"(*(struct BillboardQuadCorners *)&out->height)
+          : "=m"(*(struct BillboardQuadCorners *)&out->velocity)
           : "m"(*(struct BillboardQuadCorners *)&m->position), "m"(*(struct BillboardQuadCorners *)&saved[0]) : "vf1", "vf2");
     }
 }

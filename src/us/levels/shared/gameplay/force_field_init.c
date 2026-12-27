@@ -32,20 +32,20 @@ void force_field_init_us(struct Moby *moby) {
     u8 *dir;
     ForceFieldCuboid *tbl;
 
-    vars->unk_04 = 1.0f;
-    vars->unk_14 = -1;
-    vars->unk_08 = 0;
+    vars->alpha = 1.0f;
+    vars->sound_slot = -1;
+    vars->charge_frames = 0;
     vars->unk_10 = 0;
-    if (vars->unk_18 < 10) {
-        vars->unk_18 = (s32)((f32)vars->unk_18 * 60.0f);
+    if (vars->charge_time < 10) {
+        vars->charge_time = (s32)((f32)vars->charge_time * 60.0f);
     }
     dir = obj->matrix;
     tbl = cuboids_starship_phoenix_us;
     obj->mode_flags = obj->mode_flags | 0x145;
-    *(vu0_q *)&obj->position = tbl[vars->unk_00].pos;
-    copy_memory_aligned_us(dir, &cuboids_starship_phoenix_us[vars->unk_00], 0x30);
-    a = vec_length_us(cuboids_starship_phoenix_us[vars->unk_00].unk_10);
-    b = vec_length_us(cuboids_starship_phoenix_us[vars->unk_00].unk_20);
+    *(vu0_q *)&obj->position = tbl[vars->cuboid_index].pos;
+    copy_memory_aligned_us(dir, &cuboids_starship_phoenix_us[vars->cuboid_index], 0x30);
+    a = vec_length_us(cuboids_starship_phoenix_us[vars->cuboid_index].unk_10);
+    b = vec_length_us(cuboids_starship_phoenix_us[vars->cuboid_index].unk_20);
     if (b < a) {
         obj->scale = obj->pclass->scale * a;
         vec_scale_us(&obj->matrix[1], &obj->matrix[1], b / a);
@@ -59,11 +59,11 @@ void force_field_init_us(struct Moby *moby) {
         return;
     }
     camera_pointer_list_add(obj);
-    if (vars->unk_0C != 0) {
-        vars->unk_04 = 0.0f;
+    if (vars->triggered != 0) {
+        vars->alpha = 0.0f;
         moby_set_state(obj, 1, 1);
     } else {
-        vars->unk_04 = 1.0f;
+        vars->alpha = 1.0f;
         moby_set_state(obj, 2, 1);
     }
 }

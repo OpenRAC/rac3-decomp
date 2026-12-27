@@ -14,7 +14,7 @@
 typedef struct PickupWeaponRow {
     s16 text;
     u8 pad2[0x1E - 0x2];
-    s16 unk_1E;
+    s16 full_ammo;
     u8 pad20;
     s8 unk_21;
     u8 pad22[0x80 - 0x22];
@@ -126,7 +126,7 @@ s32 pickup_give_to_player_us(struct Moby *a0, struct MpHero *r) {
             u8 *dp;
 
             q = (u8 *)(s->weapon_id_7C + (u32)r); q += 0x1A52;
-            vv = e->unk_1E;
+            vv = e->full_ammo;
             hk = q;
             if (*q == 0) {
                 *q = ++hero_weapon_bits_decode_table_l40_us[0];
@@ -176,7 +176,7 @@ s32 pickup_give_to_player_us(struct Moby *a0, struct MpHero *r) {
             u8 *dp;
 
             q = (u8 *)(s->weapon_id_80 + (u32)r); q += 0x1A52;
-            vv = e->unk_1E;
+            vv = e->full_ammo;
             hk = q;
             if (*q == 0) {
                 *q = ++hero_weapon_bits_decode_table_l40_us[0];

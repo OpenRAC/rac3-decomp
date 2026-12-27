@@ -8,9 +8,9 @@
 #include "structs/globals_network.h"
 
 typedef struct BuddyListFetch {
-    u8 unk_00;
+    u8 enabled;
     u8 pad1[7];
-    u8 unk_08;
+    u8 active;
     u8 pad9[3];
     s32 unk_0C;
 } BuddyListFetch;
@@ -610,13 +610,13 @@ s32 mp_buddies_request(struct MpBuddiesRequestRecord *buddies) {
     s32 success = 1;
     u16 request[16];
 
-    if (list->unk_00 != 0) {
+    if (list->enabled != 0) {
         request[0] = mp_buddy_message_id[0];
-        list->unk_08 = 1;
+        list->active = 1;
         list->unk_0C = divide_u64(timer_ticks(), 0x24000);
         net_set_request_status(medius_send_buddy_list(request, D_001976F0, 0));
         if (net_get_request_status() != 0) {
-            list->unk_08 = 0;
+            list->active = 0;
             success = 0;
         }
     }

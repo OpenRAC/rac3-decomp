@@ -10,9 +10,9 @@ typedef struct CreateScreen {
     u8 pad0[0x110];
     struct MpWidget *objs[14];
     u8 pad148[0x2A8 - 0x148];
-    s32 unk_2A8;
+    s32 source;
     u8 pad2AC[0x2DC - 0x2AC];
-    s32 unk_2DC;
+    s32 time_limit;
     u8 pad2E0[0x304 - 0x2E0];
     u8 buf[1];
 } CreateScreen;
@@ -60,7 +60,7 @@ void mp_create_open_us(CreateScreen *menu)
     mp_menu_enter(menu);
     mp_menu_select_item_us(menu, 0, 0);
     o = menu->objs[7];
-    o->vtable->set_value(o, menu->unk_2DC);
+    o->vtable->set_value(o, menu->time_limit);
     o = menu->objs[8];
     o->vtable->set_on(o, 0);
     mp_sprintf_us(menu->buf, (u8 *)text_get_us(0x1423), 14, mp_default_game_name_format_us);
@@ -68,7 +68,7 @@ void mp_create_open_us(CreateScreen *menu)
     o->vtable->set_text(o, menu->buf);
     tbl = mp_default_passwords_us;
     v = tbl.entries[color_pulse_blend_us(0, 15, 16, 1, 0, 0)];
-    if (menu->unk_2A8 != 4) {
+    if (menu->source != 4) {
         o = menu->objs[9];
         o->vtable->set_name(o, v);
     }

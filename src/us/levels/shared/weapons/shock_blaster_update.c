@@ -16,26 +16,26 @@
 /* localdecomp:start func_L01_0036A790 */
 #include "vu0.h"
 typedef struct {
-    f32 unk_00;
-    s16 unk_04;
-    s16 unk_06;
-    s16 unk_08;
-    s16 unk_0A;
+    f32 cooldown;
+    s16 sound_delay;
+    s16 fire_delay;
+    s16 muzzle_frames;
+    s16 beam_frames;
     f32 angle;
     vu0_v4 pos10;
-    f32 unk_20;
-    f32 unk_24;
+    f32 muzzle_fade_step;
+    f32 beam_fade_step;
     f32 angle2;
     f32 angle3;
-    vu0_v4 unk_30;
-    s32 unk_40;
-    f32 unk_44;
-    s32 unk_48;
-    s32 unk_4C;
-    s32 unk_50;
-    s32 unk_54;
-    s32 unk_58;
-    s32 unk_5C;
+    vu0_v4 shot_dir;
+    s32 flash_frames;
+    f32 flash_fade_step;
+    s32 strong_shake;
+    s32 rumble_slot;
+    s32 charge_frames;
+    s32 charged;
+    s32 charge_sound_slot;
+    s32 recover_frames;
 } ShockBlasterVars;
 typedef struct {
     u8 unk_00;
@@ -163,11 +163,11 @@ void shock_blaster_update_us(struct Moby *moby)
 
     if (moby->state == 0) {
         moby->state = 1;
-        vars->unk_08 = 0;
-        vars->unk_0A = 0;
-        vars->unk_4C = -1;
-        vars->unk_58 = -1;
-        vars->unk_50 = 0;
+        vars->muzzle_frames = 0;
+        vars->beam_frames = 0;
+        vars->rumble_slot = -1;
+        vars->charge_sound_slot = -1;
+        vars->charge_frames = 0;
         shock_blaster_ring_timer_us = 0;
     }
     if (D_L01_002C5640_0036A790[item_weapon_rows_us[0x27]].kind >= 2)
@@ -181,13 +181,13 @@ void shock_blaster_update_us(struct Moby *moby)
     if (D_001A4BE0_0036A790.lockon_target)
         D_001A4BE0_0036A790.aimed_target = D_001A4BE0_0036A790.lockon_target;
     if (D_L01_001DD88C_0036A790) {
-        if (timer_tick_short_us(&vars->unk_04)) {
+        if (timer_tick_short_us(&vars->sound_delay)) {
             D_L01_001DD88C_0036A790 = 0;
             moby_play_sound_us(2, 0, moby);
         }
     }
     if (moby->state == 6) {
-        if (fe_func_0038CAD0(&vars->unk_5C))
+        if (fe_func_0038CAD0(&vars->recover_frames))
             moby->state = 1;
     }
     if (D_001A4BE0_0036A790.state == 1)
@@ -209,29 +209,29 @@ void shock_blaster_update_us(struct Moby *moby)
         } else
             D_001A4BE0_0036A790.aim_fire_delay = 0x28;
         if (D_001A4BE0_0036A790.state == 0x74) {
-            vars->unk_50 = 0;
-            vars->unk_54 = 0;
+            vars->charge_frames = 0;
+            vars->charged = 0;
         } else if (D_L01_001D6694_36A790) {
-            vars->unk_50 = 0;
-            vars->unk_54 = 0;
+            vars->charge_frames = 0;
+            vars->charged = 0;
         }
 
         if (D_L01_002C5640_0036A790[item_weapon_rows_us[0x27]].kind != 0) {
             if ((D_001D52FC_0036A790->held & D_001A4BE0_0036A790.item_slots[0].fire_button) && ammo_get(-1) &&
                 !D_001A4BE0_0036A790.no_firing && !D_L01_001D6694_0036A790 &&
                 D_001A4BE0_0036A790.state != 0x74) {
-                if ((u32)vars->unk_50 < 0x14) {
+                if ((u32)vars->charge_frames < 0x14) {
                     fire = 1;
                 } else {
                     fire = 0;
                 }
 
-                vars->unk_50 = vars->unk_50 + 1;
+                vars->charge_frames = vars->charge_frames + 1;
                 moby_point_position_us((s32)moby, 0, &vars->pos10);
-                if (sound_slot_active_for_moby(moby, vars->unk_58) == 0)
-                    vars->unk_58 = moby_play_sound_us(4, 4, moby);
-                if (vars->unk_50 >= 0x4F) {
-                    vars->unk_54 = 1;
+                if (sound_slot_active_for_moby(moby, vars->charge_sound_slot) == 0)
+                    vars->charge_sound_slot = moby_play_sound_us(4, 4, moby);
+                if (vars->charge_frames >= 0x4F) {
+                    vars->charged = 1;
                     {
                         s32 i;
                         for (i = 0; i < 2; i++) {
@@ -248,9 +248,9 @@ void shock_blaster_update_us(struct Moby *moby)
                         s32 j;
                         for (j = 0; j < 2; j++) {
                             s32 life = fe_func_00382498(10, 20);
-                            u32 col = ((vars->unk_50 + 0x20) << 16) | 0x8000 | (0xFF - vars->unk_50 / 2);
+                            u32 col = ((vars->charge_frames + 0x20) << 16) | 0x8000 | (0xFF - vars->charge_frames / 2);
                             u8 *p = particle_spawn_sprite_us(&vars->pos10, D_L01_001D66B0_0036A790, life, col,
-                                                      fe_func_00382498(-1, -3), vars->unk_50 / 3, 0, 0, 21000.0f,
+                                                      fe_func_00382498(-1, -3), vars->charge_frames / 3, 0, 0, 21000.0f,
                                                       115500.0f, -0.000277777785f);
                             if (p != 0)
                                 p[2] = D_L01_00221118_0036A790.unk_1A0[fe_func_00382498(0, 3)];
@@ -260,18 +260,18 @@ void shock_blaster_update_us(struct Moby *moby)
             } else {
                 if ((D_001D52FC_0036A790->pressed & D_001A4BE0_0036A790.item_slots[0].fire_button) && !ammo_get(-1))
                     moby_play_sound_us(3, 0, moby);
-                if (vars->unk_50 >= 0x4F)
+                if (vars->charge_frames >= 0x4F)
                     fire = 1;
                 else
                     fire = 0;
-                vars->unk_50 = 0;
-                if (vars->unk_58 != -1) {
-                    struct SoundSlot *e = (struct SoundSlot *)(sound_slots_base_us + vars->unk_58 * 128);
+                vars->charge_frames = 0;
+                if (vars->charge_sound_slot != -1) {
+                    struct SoundSlot *e = (struct SoundSlot *)(sound_slots_base_us + vars->charge_sound_slot * 128);
                     if (e->owner == moby && e->state != 0) {
-                        sound_stop_us(vars->unk_58);
+                        sound_stop_us(vars->charge_sound_slot);
                     }
                 }
-                vars->unk_58 = -1;
+                vars->charge_sound_slot = -1;
             }
         } else {
             if ((D_001D52FC_0036A790->held & D_001A4BE0_0036A790.item_slots[0].fire_button) ||
@@ -281,30 +281,30 @@ void shock_blaster_update_us(struct Moby *moby)
                 fire = 0;
         }
 
-        if (fire && !D_001A4BE0_0036A790.no_firing && moby->state == 1 && vars->unk_00 == 0.0f &&
+        if (fire && !D_001A4BE0_0036A790.no_firing && moby->state == 1 && vars->cooldown == 0.0f &&
             D_001A4BE0_0036A790.item_slots[0].ticks >= 0x17 && can && !D_L01_001D6694_36A790 &&
             D_001A4BE0_0036A790.state != 0x74) {
             if (ammo_get(-1)) {
                 if (D_001A4BE0_0036A790.body_moby->cur_seq ==
                         (D_L01_002C5640_0036A790 + item_weapon_rows_us[0x27])->unk_24 ||
                     D_001A4BE0_0036A790.state_type != 0 || D_001A4BE0_0036A790.gun_points_up != 0) {
-                    vars->unk_06 = shock_blaster_fire_delay_strong_us;
-                    vars->unk_08 = D_L01_001DD858_0036A790;
-                    vars->unk_0A = shock_blaster_reticle_width;
-                    vars->unk_48 = 1;
+                    vars->fire_delay = shock_blaster_fire_delay_strong_us;
+                    vars->muzzle_frames = D_L01_001DD858_0036A790;
+                    vars->beam_frames = shock_blaster_reticle_width;
+                    vars->strong_shake = 1;
                 } else {
-                    vars->unk_06 = 2;
-                    vars->unk_08 = D_L01_001DD854_0036A790;
-                    vars->unk_0A = D_L01_001DD85C_0036A790;
-                    vars->unk_48 = 0;
+                    vars->fire_delay = 2;
+                    vars->muzzle_frames = D_L01_001DD854_0036A790;
+                    vars->beam_frames = D_L01_001DD85C_0036A790;
+                    vars->strong_shake = 0;
                 }
                 ammo_use(-1, 1);
                 shock_blaster_dry_fire_pending_us = 1;
                 hero_fire_anim_us(-1);
-                vars->unk_4C = rumble_start(shock_blaster_rumble_pattern_us, 0);
+                vars->rumble_slot = rumble_start(shock_blaster_rumble_pattern_us, 0);
                 moby->state = 2;
                 vars->angle = rand_angle_us();
-                if (vars->unk_54) {
+                if (vars->charged) {
                     shock_blaster_ring_timer_us = 0x14;
                     D_L01_001DD898_36A790 = 1.0f;
                     D_L01_001DD89C_36A790 = 1.0f;
@@ -313,12 +313,12 @@ void shock_blaster_update_us(struct Moby *moby)
                     shock_blaster_ring_timer_us = 0;
                     D_L01_001E1D98_0036A790 = 0;
                 }
-                vars->unk_20 = 1.0f / (f32)vars->unk_08;
-                vars->unk_24 = 1.0f / (f32)vars->unk_0A;
+                vars->muzzle_fade_step = 1.0f / (f32)vars->muzzle_frames;
+                vars->beam_fade_step = 1.0f / (f32)vars->beam_frames;
                 vars->angle2 = rand_angle_us();
                 vars->angle3 = rand_angle_us();
-                vars->unk_40 = D_L01_001DD884_0036A790;
-                vars->unk_44 = 1.0f / (f32)vars->unk_40;
+                vars->flash_frames = D_L01_001DD884_0036A790;
+                vars->flash_fade_step = 1.0f / (f32)vars->flash_frames;
             } else {
                 if ((D_001D52FC_0036A790->pressed & D_001A4BE0_0036A790.item_slots[0].fire_button) ||
                     D_L01_001E1D94_0036A790 == 1) {
@@ -329,17 +329,17 @@ void shock_blaster_update_us(struct Moby *moby)
             if (!(((D_001D52FC_0036A790->held & D_001A4BE0_0036A790.item_slots[0].fire_button) ||
                    ((D_001D52FC_0036A790->held & 8) && D_001A4BE0_0036A790.state == 0x1D)) &&
                   ammo_get(-1) && D_001A4BE0_0036A790.firing)) {
-                if (vars->unk_4C >= 0) {
-                    rumble_stop(vars->unk_4C, 0);
-                    vars->unk_4C = -1;
+                if (vars->rumble_slot >= 0) {
+                    rumble_stop(vars->rumble_slot, 0);
+                    vars->rumble_slot = -1;
                 }
             }
         }
-        if (vars->unk_06 == 0) {
-            timer_tick_short_us(&vars->unk_0A);
-            timer_tick_short_us(&vars->unk_08);
-            fe_func_0038CAD0(&vars->unk_40);
-            if (vars->unk_08 != 0 || vars->unk_0A != 0)
+        if (vars->fire_delay == 0) {
+            timer_tick_short_us(&vars->beam_frames);
+            timer_tick_short_us(&vars->muzzle_frames);
+            fe_func_0038CAD0(&vars->flash_frames);
+            if (vars->muzzle_frames != 0 || vars->beam_frames != 0)
                 draw_callback_add(shock_blaster_shot_draw_us, moby);
         }
         if (fe_func_0038CAD0(&D_L01_001E1D98_0036A790) == 0)
@@ -355,7 +355,7 @@ void shock_blaster_update_us(struct Moby *moby)
             draw_callback_add(shock_blaster_charge_rings, moby);
         }
         if (moby->state == 2 || moby->state == 3) {
-            if (timer_tick_short_us(&vars->unk_06) != 0) {
+            if (timer_tick_short_us(&vars->fire_delay) != 0) {
                 if ((u8 *)D_001A4BE0_0036A790.aimed_target) {
                     aim_at_target((u8 *)D_001A4BE0_0036A790.aimed_target, &vars->pos10,
                                       &D_001A4BE0_0036A790.aim_matrix[3], 1.0f);
@@ -366,10 +366,10 @@ void shock_blaster_update_us(struct Moby *moby)
                     moby->state = 3;
                     moby_point_position_us((s32)moby, 0, &vars->pos10);
                     shock_blaster_muzzle_us(moby, &vars->pos10);
-                    vars->unk_30 = D_001A4BE0_0036A790.aim_matrix[3];
+                    vars->shot_dir = D_001A4BE0_0036A790.aim_matrix[3];
                     draw_callback_add(shock_blaster_shot_draw_us, moby);
                     moby_play_sound_us(0, 0, moby);
-                    if (vars->unk_48) {
+                    if (vars->strong_shake) {
                         D_L01_001E2AC0_0036A790.unk_2C = 0;
                         D_L01_001E2AC0_0036A790.unk_20 = 0.09f;
                         D_L01_001E2AC0_0036A790.unk_28 = 0x1E;
@@ -386,8 +386,8 @@ void shock_blaster_update_us(struct Moby *moby)
                 } else {
                     moby->state = 6;
                     D_L01_001DD88C_0036A790 = 1;
-                    vars->unk_04 = 0x32;
-                    vars->unk_5C = 0x14;
+                    vars->sound_delay = 0x32;
+                    vars->recover_frames = 0x14;
                     P.flags = 0x10000;
                     P.unk_20 = 1;
                     P.unk_18 = 3;
@@ -395,7 +395,7 @@ void shock_blaster_update_us(struct Moby *moby)
                     P.unk_1A = *(u16 *)&((struct Moby *)moby)->oclass;
                     P.damage = (D_L01_002C5640_0036A790 + item_weapon_rows_us[0x27])->damage;
                     P.owner = (u8 *)moby;
-                    if (vars->unk_54)
+                    if (vars->charged)
                         P.damage = P.damage * 3.0f;
                     {
                         for (l = 0;
@@ -432,7 +432,7 @@ void shock_blaster_update_us(struct Moby *moby)
                         V30 = D_001A4BE0_0036A790.aim_matrix[0];
                         V40 = D_001A4BE0_0036A790.aim_matrix[1];
                     }
-                    vars->unk_30 = V30;
+                    vars->shot_dir = V30;
                     nhit = 0;
                     {
                         s32 n;
@@ -445,7 +445,7 @@ void shock_blaster_update_us(struct Moby *moby)
                         s32 o;
                         for (o = 0; o < 20; o++) {
                             vec_set_length_us(&V130, &V40, 1.0f);
-                            vec_set_length_us(&V120, &vars->unk_30, 1.0f);
+                            vec_set_length_us(&V120, &vars->shot_dir, 1.0f);
                             angle = rand_range_us(0.0f, -17.0f) * 0.01745329238474369f;
                             vec_rotate_axis_us(&V140, &V120, &V130, angle);
                             vec_rotate_axis_us(&V140, &V140, &V120,
@@ -466,7 +466,7 @@ void shock_blaster_update_us(struct Moby *moby)
                         s32 q;
                         for (q = 0; q < 3; q++) {
                             vec_set_length_us(&V130, &V40, 1.0f);
-                            vec_set_length_us(&V120, &vars->unk_30, 1.0f);
+                            vec_set_length_us(&V120, &vars->shot_dir, 1.0f);
                             vec_rotate_axis_us(&V140, &V120, &V130, -0.2617993950843811f);
                             vec_rotate_axis_us(&V140, &V140, &V120,
                                              (f32)q * 0.3490658402442932f + -0.3490658402442932f);
@@ -489,19 +489,19 @@ void shock_blaster_update_us(struct Moby *moby)
                     }
                     {
                         if ((D_L01_002C5640_0036A790 + item_weapon_rows_us[0x27])->kind == 0)
-                            vars->unk_00 = 1.0f / (D_L01_002C5640_0036A790 + item_weapon_rows_us[0x27])->unk_50;
+                            vars->cooldown = 1.0f / (D_L01_002C5640_0036A790 + item_weapon_rows_us[0x27])->unk_50;
                         else
-                            vars->unk_00 = 0.0f;
+                            vars->cooldown = 0.0f;
                     }
 
-                    vars->unk_54 = 0;
-                    if (vars->unk_58 != -1) {
-                        struct SoundSlot *e = (struct SoundSlot *)(sound_slots_base_us + vars->unk_58 * 128);
+                    vars->charged = 0;
+                    if (vars->charge_sound_slot != -1) {
+                        struct SoundSlot *e = (struct SoundSlot *)(sound_slots_base_us + vars->charge_sound_slot * 128);
                         if (e->owner == moby && e->state != 0) {
-                            sound_stop_us(vars->unk_58);
+                            sound_stop_us(vars->charge_sound_slot);
                         }
                     }
-                    vars->unk_58 = -1;
+                    vars->charge_sound_slot = -1;
                 }
             }
         }

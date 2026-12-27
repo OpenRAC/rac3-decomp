@@ -150,12 +150,12 @@ void cuboid_mechanism_init(struct Moby *moby) {
     for (i = 0; i < 15; i++) {
         struct CuboidMechanismLink *link = ((s32)pvars + i * 0x50);
         if (link->unk_4C == 0) {
-            struct Moby *other = (u8 *)moby_array + (link->unk_48 << 8);
+            struct Moby *other = (u8 *)moby_array + (link->moby_index << 8);
             if (other->oclass == 0x191F) {
-                attachment_set_extra(pvars, 0, link->unk_48, &pvars->extra_4B0, 0);
+                attachment_set_extra(pvars, 0, link->moby_index, &pvars->extra_4B0, 0);
             }
             if (other->oclass == 0x1920) {
-                attachment_set_extra(pvars, 0, link->unk_48, &pvars->extra_4D0, 0);
+                attachment_set_extra(pvars, 0, link->moby_index, &pvars->extra_4D0, 0);
             }
         }
     }

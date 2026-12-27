@@ -100,15 +100,15 @@ void laser_receiver_init(struct Moby *moby, struct LaserReceiver2Vars *pvars) {
         }
     }
     if (pvars->mount_a == 6) {
-        body->unk_98 = 0;
-        body->unk_34 = (body->unk_34 | 0x41) & 0xEFFF;
+        body->collision = 0;
+        body->mode_flags = (body->mode_flags | 0x41) & 0xEFFF;
         moby_sounds_stop(body, 1);
         moby->collision = 0;
         moby->mode_flags = (moby->mode_flags | 0x41) & 0xEFFF;
         moby_sounds_stop(moby, 1);
     }
     if (pvars->mount_a == 5) {
-        body->unk_34 |= 0x41;
+        body->mode_flags |= 0x41;
     }
     moby->mode_flags |= 0x41;
 }

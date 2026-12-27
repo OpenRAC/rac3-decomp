@@ -76,8 +76,8 @@ void phoenix_follower_update_us(struct Moby *a) {
     switch (a->state) {
     case 1:
         walker_step_in_place(a);
-        if (timer_tick_us(&q0->unk_340)) {
-            q0->unk_340 = rand_int_us(600, 900);
+        if (timer_tick_us(&q0->timer2)) {
+            q0->timer2 = rand_int_us(600, 900);
             if (rand_below_us(2)) {
                 if (a->cur_seq != 8) moby_anim_blend_us(a, 8, 0, 10);
             } else {
@@ -102,8 +102,8 @@ void phoenix_follower_update_us(struct Moby *a) {
         }
         break;
     case 3:
-        nav_goal_update_us(a, q1->goal, 0, 0);
-        phoenix_follower_walk_to(a, q1->goal, q1);
+        nav_goal_update_us(a, &q1->nav_goal.waypoint.x, 0, 0);
+        phoenix_follower_walk_to(a, &q1->nav_goal.waypoint.x, q1);
         if (f < 6.0f || point_in_shape_group(hero_position_us, q1->zone) != 0) {
             phoenix_follower_idle_start_us(a, q1);
         } else if (f > 20.0f) {
@@ -111,8 +111,8 @@ void phoenix_follower_update_us(struct Moby *a) {
         }
         break;
     case 2:
-        nav_goal_update_us(a, q2->goal, 0, 0);
-        walker_step_facing_point(a, q2->goal);
+        nav_goal_update_us(a, &q2->nav_goal.waypoint.x, 0, 0);
+        walker_step_facing_point(a, &q2->nav_goal.waypoint.x);
         if (f < 4.0f || point_in_shape_group(hero_position_us, q2->zone) != 0) {
             phoenix_follower_idle_start_us(a, q2);
         } else if (f < 16.0f) {
@@ -120,7 +120,7 @@ void phoenix_follower_update_us(struct Moby *a) {
         }
         break;
     case 6: {
-        vu0_q *tab = D_L03_0021D940_0039B188[q2->unk_314];
+        vu0_q *tab = D_L03_0021D940_0039B188[q2->path_index];
         vu0_q v = tab[q2->unk_338 + 1];
         phoenix_follower_walk_to(a, &v, q2);
         if (story_flag_0b_us[0] == 0 && rand_below_us(0x2D0) == 0) {
@@ -133,7 +133,7 @@ void phoenix_follower_update_us(struct Moby *a) {
         } else {
             f = dist2_xy((u8 *)&a->position, (u8 *)tab + ((q2->unk_338 << 4) + 0x10));
             if (f < 0.0001f) {
-                vu0_q *t2 = D_L03_0021D940_0039B188[q2->unk_314];
+                vu0_q *t2 = D_L03_0021D940_0039B188[q2->path_index];
                 u16 s = q2->unk_338;
                 q2->unk_33E = s;
                 q2->unk_338 = s + q2->unk_33A;
@@ -166,13 +166,13 @@ void phoenix_follower_update_us(struct Moby *a) {
             a->position.z = p->unk_330 + p->unk_334;
         }
         if (a->anim_flags & 2) {
-            p->unk_33C = rand_int_us(60, 120);
+            p->timer = rand_int_us(60, 120);
             if (a->cur_seq != 5) moby_anim_blend_us(a, 5, 0, 3);
             moby_set_state(a, 8, -1);
         }
         break;
     case 8:
-        if (timer_tick_short_us(&p->unk_33C)) {
+        if (timer_tick_short_us(&p->timer)) {
             if (a->cur_seq != 6) moby_anim_blend_us(a, 6, 0, 3);
             moby_set_state(a, 9, -1);
         }
@@ -196,9 +196,9 @@ void phoenix_follower_update_us(struct Moby *a) {
         break;
     case 12:
         if (moby_state_entered(a)) {
-            p->unk_340 = rand_int_us(0x1C2, 0x384);
+            p->timer2 = rand_int_us(0x1C2, 0x384);
         }
-        if (timer_tick_us(&p->unk_340)) {
+        if (timer_tick_us(&p->timer2)) {
             if (a->cur_seq != 9) moby_anim_blend_us(a, 9, 0, 15);
             moby_set_state(a, 13, -1);
         }

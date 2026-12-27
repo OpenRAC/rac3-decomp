@@ -11,9 +11,9 @@ typedef struct {
     u16 unk_7C;
     u8 pad7E[0x20];
     u8 unk_9E;
-    u8 unk_9F;
+    u8 index;
     u8 padA0[8];
-    u8 unk_A8;
+    u8 result;
     u8 padA9;
     u8 unk_AA;
 } St_0032EE68;
@@ -149,7 +149,7 @@ void arena_controller_update_us(struct Moby *a) {
         moby_set_state(a, 7, -1);
         break;
     case 7:
-        if (s->unk_9F < ((Row *)((s->unk_9E << 4) + D_L07_002B0D40_0032EE68))->unk_00 - 1) {
+        if (s->index < ((Row *)((s->unk_9E << 4) + D_L07_002B0D40_0032EE68))->unk_00 - 1) {
             arena_round_setup_us(a);
             moby_set_state(a, 4, -1);
             break;
@@ -157,7 +157,7 @@ void arena_controller_update_us(struct Moby *a) {
         if (s->unk_AA == 0) {
             arena_announce_win_us(a);
         }
-        s->unk_A8 = 0;
+        s->result = 0;
         arena_challenge_end(a);
         break;
     case 8:

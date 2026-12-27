@@ -101,7 +101,7 @@ void mine_launcher_update_mp_us(struct Moby *o) {
     }
     vec_add_ba(&ex->pos, &ex->pos, tmp);
     vec4_transform_us(ex, &mine_throw_local_velocity_us, g->unk_20);
-    vec_add_ab(ex, ex, &g->unk_A0);
+    vec_add_ab(ex, ex, &g->position);
     if (&ex->unk_20->bsphere != 0) {
         if (o->state == 3) {
             ex->unk_20->scale += ex->unk_20->pclass->scale * 0.05f;
@@ -113,7 +113,7 @@ void mine_launcher_update_mp_us(struct Moby *o) {
     if (&ex->unk_20->bsphere == 0 || ex->unk_20->state == 0xFE || ex->unk_20->state == 0xFD) {
         ex->unk_20 = 0;
     }
-    rc = gadget_event_take_us(g->unk_1A40, 0, 1, &sb);
+    rc = gadget_event_take_us(g->owned_items, 0, 1, &sb);
     if (rc == 8) {
         ex->unk_27 = 0x14;
         ex->unk_28 = sb.unk_2E;
@@ -130,24 +130,24 @@ void mine_launcher_update_mp_us(struct Moby *o) {
         g->unk_1A0D = 0;
     }
     if ((decode_00536EB0(g->unk_19E4) ^ 1) == 0) {
-        (((struct GuberVtable *) g->unk_14)->set_state)(g, 0x1D, 1, 0, 1);
+        (((struct GuberVtable *) g->vtable)->set_state)(g, 0x1D, 1, 0, 1);
     }
     if ((decode_00536EB0(g->unk_19E4) ^ 0x1D) == 0 && rc == 8) {
         hero_fire_anim_start_mp_us(g, -1);
         g->unk_1A0D = 1;
     }
-    if ((g->unk_1A07 != 0 && g->unk_30C == 5) || ((decode_00536EB0(g->unk_19E4) ^ 0x22) == 0 && g->unk_2F0 == 5)) {
+    if ((g->firing != 0 && g->unk_30C == 5) || ((decode_00536EB0(g->unk_19E4) ^ 0x22) == 0 && g->state_timer == 5)) {
         o->state = 3;
     }
     if (ex->unk_26 == 0) {
-        if (((decode_00536EB0(g->unk_19E4) ^ 0x22) != 0 && g->unk_1A07 != 0 && g->unk_30C == 0x11) ||
-            ((decode_00536EB0(g->unk_19E4) ^ 0x22) == 0 && g->unk_2F0 == 0x10) ||
-            (o->state == 3 && g->unk_24FF == 0 && g->unk_1A07 == 0 && (decode_00536EB0(g->unk_19E4) ^ 0x22) != 0)) {
+        if (((decode_00536EB0(g->unk_19E4) ^ 0x22) != 0 && g->firing != 0 && g->unk_30C == 0x11) ||
+            ((decode_00536EB0(g->unk_19E4) ^ 0x22) == 0 && g->state_timer == 0x10) ||
+            (o->state == 3 && g->unk_24FF == 0 && g->firing == 0 && (decode_00536EB0(g->unk_19E4) ^ 0x22) != 0)) {
             ((s32 (*)(void *, s32, s32))hero_play_sound_mp)(g, 0x10, 0);
             o->state = 4;
         }
     }
-    if (&ex->unk_20->bsphere != 0 && g->unk_1A0C == 0) {
+    if (&ex->unk_20->bsphere != 0 && g->tilt_disabled == 0) {
         throw_velocity_solve_mp(g, ex->unk_20->pvar, ex, 0, 1.5f, 7.0f, 0.100000009f, 0.003277777927f, 0);
     }
     if (g != 0 && g->unk_474 == 3) {
@@ -193,7 +193,7 @@ void mine_launcher_update_mp_us(struct Moby *o) {
             ex->unk_20->scale = ex->unk_20->pclass->scale;
             ex->unk_20->ray_coll = 1;
             ex->unk_26 = 7;
-            append_unique_moby_index(&ex->unk_20->bsphere, player_mine_lists_mp_us[g->unk_2544], 0x3F);
+            append_unique_moby_index(&ex->unk_20->bsphere, player_mine_lists_mp_us[g->player_index], 0x3F);
             ex->unk_20 = 0;
             ex->timer = 10;
             o->state = 5;

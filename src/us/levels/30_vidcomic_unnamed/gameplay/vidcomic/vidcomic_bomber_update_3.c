@@ -101,7 +101,7 @@ void vidcomic_bomber_update_us(struct Moby *o) {
         v->position = o->position;
         v->unk_70 = o->scale * 1.6f / o->pclass->scale;
         v->unk_74 = o->scale * 1.6f / o->pclass->scale;
-        v->unk_80 = 0;
+        v->timer = 0;
         if (v->flags & 2) {
             moby_set_state(o, 5, -1);
         } else {

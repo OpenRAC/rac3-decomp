@@ -18,7 +18,7 @@ typedef struct {
     u8 pad0C[0x10];
     s32 unk_1C;
     u8 pad20[4];
-    s32 unk_24;
+    s32 moby_index;
     s32 unk_28;
     u8 pad2C[4];
     LaserL16BeamTraceLaserHitMoby *tgt2;
@@ -120,7 +120,7 @@ void laser_l16_beam_trace_us(struct Moby *obj, LaserEmitterVars *s, s32 k, s32 f
         if (k == 2 || k == 3) {
             coll_ignore_list_add(D_L16_001E1B48_00360D30, &laser_ignore_count_kerwan_us, s->relay);
         } else {
-            s->relay->unk_34 &= 0xBFFF;
+            s->relay->mode_flags &= 0xBFFF;
         }
     }
     if (func_L01_00366240_00360D30()) {
@@ -166,7 +166,7 @@ void laser_l16_beam_trace_us(struct Moby *obj, LaserEmitterVars *s, s32 k, s32 f
                     laser_l16_beam_trace_us(obj, s, k, 1);
                     coll_ignore_list_restore(D_L16_001E1B48_00360D30, &laser_ignore_count_kerwan_us);
                     if (s->relay != 0 && k != 2 && k != 3) {
-                        s->relay->unk_34 |= 0x4000;
+                        s->relay->mode_flags |= 0x4000;
                     }
                     camera_moby_collision_restore(0);
                     return;
@@ -212,9 +212,9 @@ void laser_l16_beam_trace_us(struct Moby *obj, LaserEmitterVars *s, s32 k, s32 f
         if (hp->oclass == 0x1BA8) {
             tgt = 0;
             moby_set_triggered(hp, 1);
-            i2 = *(s32 *)h->tgt->unk_68;
+            i2 = *(s32 *)h->tgt->pvar;
             if (i2 != -1) h->tgt = (LaserL16BeamTraceLaserHitMoby *)(D_L16_001E015C_00360D30 + (i2 << 8));
-            if ((s->unk_24 != -1 && (u8 *)h->tgt == D_L16_001E015C_00360D30 + (s->unk_24 << 8)) ||
+            if ((s->moby_index != -1 && (u8 *)h->tgt == D_L16_001E015C_00360D30 + (s->moby_index << 8)) ||
                 (s->unk_28 != -1 && (u8 *)h->tgt == D_L16_001E015C_00360D30 + (s->unk_28 << 8))) {
                 tgt = D_L16_001E98C0_00360D30.tgt;
             }
@@ -250,13 +250,13 @@ void laser_l16_beam_trace_us(struct Moby *obj, LaserEmitterVars *s, s32 k, s32 f
                 }
                 if (s->tgt2 != 0) {
                     tgt = s->tgt2;
-                } else if ((s->unk_24 != -1 && (u8 *)D_L16_001E98C0_00360D30.tgt == D_L16_001E015C_00360D30 + (s->unk_24 << 8)) ||
+                } else if ((s->moby_index != -1 && (u8 *)D_L16_001E98C0_00360D30.tgt == D_L16_001E015C_00360D30 + (s->moby_index << 8)) ||
                            (s->unk_28 != -1 && (u8 *)D_L16_001E98C0_00360D30.tgt == D_L16_001E015C_00360D30 + (s->unk_28 << 8))) {
                     tgt = D_L16_001E98C0_00360D30.tgt;
                 }
             } else {
                 s32 j;
-                b68 = hp->unk_68;
+                b68 = hp->pvar;
                 j = b68->unk_13C;
                 if (j != -1) {
                     if (vec_distance_squared(&hp->pos, D_L16_001E0240_00360D30 + (j << 7) + 0x30) > 1.6899998f) {
@@ -266,7 +266,7 @@ void laser_l16_beam_trace_us(struct Moby *obj, LaserEmitterVars *s, s32 k, s32 f
                         }
                 }
                 tgt = 0;
-                if ((s->unk_24 != -1 && b68->unk_12C == D_L16_001E015C_00360D30 + (s->unk_24 << 8)) ||
+                if ((s->moby_index != -1 && b68->unk_12C == D_L16_001E015C_00360D30 + (s->moby_index << 8)) ||
                     (s->unk_28 != -1 && b68->unk_12C == D_L16_001E015C_00360D30 + (s->unk_28 << 8))) {
                     tgt = b68->unk_12C;
                 }
@@ -305,7 +305,7 @@ void laser_l16_beam_trace_us(struct Moby *obj, LaserEmitterVars *s, s32 k, s32 f
             if (coll_ignore_list_add(D_L16_001E1B48_00360D30, &laser_ignore_count_kerwan_us, D_L16_001E98C0_00360D30.tgt) == 0) break;
             continue;
         }
-        if (!(hp->unk_34 & 0x4000)) {
+        if (!(hp->mode_flags & 0x4000)) {
             vcopy_00361998(&e->b, &h->pos);
             inf->st = 1;
             if (s->relay != 0 && d4) {
@@ -348,18 +348,18 @@ void laser_l16_beam_trace_us(struct Moby *obj, LaserEmitterVars *s, s32 k, s32 f
         if (D_L16_001E98C0_00360D30.tgt == (LaserL16BeamTraceLaserHitMoby *)hero_us.body_moby) {
             if (hero_us.invulnerable_frames >= 2) continue;
         } else if (moby_is_class_500_to_540_us(D_L16_001E98C0_00360D30.tgt) != 0 ||
-                   ((o2 = D_L16_001E98C0_00360D30.tgt->unk_24) != 0 && o2->unk_46 == 0x16)) {
-            if (D_L16_001E98C0_00360D30.tgt == inf->unk_08 && D_L16_001DFC40_00360D30 - inf->unk_0C < 60) continue;
+                   ((o2 = D_L16_001E98C0_00360D30.tgt->pclass) != 0 && o2->unk_46 == 0x16)) {
+            if (D_L16_001E98C0_00360D30.tgt == inf->moby && D_L16_001DFC40_00360D30 - inf->time < 60) continue;
         } else {
             r2 = moby_damage_record_us(D_L16_001E98C0_00360D30.tgt);
             if (r2 == 0) {
-                if (D_L16_001E98C0_00360D30.tgt == inf->unk_08 && D_L16_001DFC40_00360D30 - inf->unk_0C < 60) continue;
+                if (D_L16_001E98C0_00360D30.tgt == inf->moby && D_L16_001DFC40_00360D30 - inf->time < 60) continue;
             } else {
-                if (r2->attacker == obj && r2->unk_1C < 0x3B) continue;
+                if (r2->attacker == obj && r2->attacker_frames < 0x3B) continue;
             }
         }
-        inf->unk_08 = D_L16_001E98C0_00360D30.tgt;
-        inf->unk_0C = D_L16_001DFC40_00360D30;
+        inf->moby = D_L16_001E98C0_00360D30.tgt;
+        inf->time = D_L16_001DFC40_00360D30;
         class_sound_play(2, 0, D_L16_001E98C0_00360D30.tgt, 0x1937);
     }
     if (want) {
@@ -410,7 +410,7 @@ void laser_l16_beam_trace_us(struct Moby *obj, LaserEmitterVars *s, s32 k, s32 f
     }
     coll_ignore_list_restore(D_L16_001E1B48_00360D30, &laser_ignore_count_kerwan_us);
     if (s->relay != 0 && k != 2 && k != 3) {
-        s->relay->unk_34 |= 0x4000;
+        s->relay->mode_flags |= 0x4000;
     }
     camera_moby_collision_restore(0);
 }

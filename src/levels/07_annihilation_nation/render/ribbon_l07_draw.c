@@ -558,8 +558,8 @@ void selector_wheel_update(struct Moby *moby) {
 /* localdecomp:start func_L07_003DDA38 */
 
 typedef struct {
-    s32 unk_00;             /* 0x0 */
-    s32 unk_04;             /* 0x4 */
+    s32 moby_index;             /* 0x0 */
+    s32 moby_index2;             /* 0x4 */
     u8 unk_08[0x8];         /* 0x8 */
     s32 unk_10;            /* 0x10 */
     u8 pad_14[4];
@@ -588,8 +588,8 @@ void selector_wheel_start(struct Moby *moby, u8 entry)
     wheel->glow_color = kerwan_boss_joint_damping;
     *(s32 *)&wheel->rotation.x = 0;
     class_sounds_stop(0, moby);
-    extending_platform_reset(annihilation_moby_base + (pvars->unk_00 << 8));
-    extending_platform_reset(annihilation_moby_base + (pvars->unk_04 << 8));
+    extending_platform_reset(annihilation_moby_base + (pvars->moby_index << 8));
+    extending_platform_reset(annihilation_moby_base + (pvars->moby_index2 << 8));
     pvars->unk_18 = (f32)kerwan_boss_joint_gain * 3.1415927f * 2.0f;
     value = pvars->unk_08[entry];
     if (value == 1) {

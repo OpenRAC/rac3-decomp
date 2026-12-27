@@ -60,38 +60,38 @@ s32 armed_walker_init_us(struct Moby *m) {
     p->unk_A0 = 0.34906584f;
     p->unk_9C = 0.00272222236f;
     walker_set_params(m, 0.00444444455f, 0.100000009f, 0.00698131742f, 0.209439531f);
-    p->damage.unk_28 = 0x14;
-    p->damage.unk_2A = 0xE;
+    p->damage.look_distance = 0x14;
+    p->damage.look_height = 0xE;
     if (p->damage.max_health == 0) {
         p->damage.max_health = 0xA;
         p->damage.health = 10.0f;
     }
-    p->damage.unk_09 = one;
+    p->damage.hit_sound = one;
     p->damage.life_state = one;
     p->damage.aim_height = 2.0f;
-    p->unk_2DC = moby_spawn_us(0x1611, 0x80);
-    moby_follow_parent(&p->unk_2DC->bsphere, m);
-    m->update_dist = p->unk_2DC->update_dist;
-    m->draw_dist = p->unk_2DC->draw_dist;
-    p->unk_2DC->mode_flags |= 0x100;
-    moby_point_position_us(m, 0, &p->unk_2DC->position);
-    p->unk_2DC->rotation.x = m->rotation.x;
-    p->unk_2DC->rotation.y = m->rotation.y;
-    p->unk_2DC->rotation.z = m->rotation.z;
-    mat3_from_euler_vu0_us(p->unk_2DC->matrix, &p->unk_2DC->rotation);
+    p->held_moby = moby_spawn_us(0x1611, 0x80);
+    moby_follow_parent(&p->held_moby->bsphere, m);
+    m->update_dist = p->held_moby->update_dist;
+    m->draw_dist = p->held_moby->draw_dist;
+    p->held_moby->mode_flags |= 0x100;
+    moby_point_position_us(m, 0, &p->held_moby->position);
+    p->held_moby->rotation.x = m->rotation.x;
+    p->held_moby->rotation.y = m->rotation.y;
+    p->held_moby->rotation.z = m->rotation.z;
+    mat3_from_euler_vu0_us(p->held_moby->matrix, &p->held_moby->rotation);
     m->scale = m->pclass->scale * 1.5f;
-    p->unk_2DC->scale = p->unk_2DC->pclass->scale * 1.5f;
+    p->held_moby->scale = p->held_moby->pclass->scale * 1.5f;
     if (p->unk_2EC != 0) {
-        *(vu0_v4 *)&p->unk_300 = *(vu0_v4 *)&m->position;
+        *(vu0_v4 *)&p->start_position = *(vu0_v4 *)&m->position;
         p->rotation_z = m->rotation.z;
         moby_set_state(m, 0x1D, 4);
         m->collision = 0;
         m->mode_flags = (m->mode_flags | 0x41) & 0xEFFF;
         moby_sounds_stop(m, 1);
-        p->unk_2DC->mode_flags |= 0x41;
-        p->unk_2DC->mode_flags &= 0xEFFF;
-        p->unk_2DC->collision = 0;
-        moby_sounds_stop(&p->unk_2DC->bsphere, 1);
+        p->held_moby->mode_flags |= 0x41;
+        p->held_moby->mode_flags &= 0xEFFF;
+        p->held_moby->collision = 0;
+        moby_sounds_stop(&p->held_moby->bsphere, 1);
     } else if (p->unk_328 != 0) {
         if (p->level_spline_index != -1) {
             armed_walker_anim_blend(m, 0xD, 0, 0);
@@ -108,16 +108,16 @@ s32 armed_walker_init_us(struct Moby *m) {
         if (m->cur_seq != 0) {
             moby_anim_blend_us(m, 0, 0, 0);
         }
-        moby_anim_blend_us(&p->unk_2DC->bsphere, 0, 0, 0);
+        moby_anim_blend_us(&p->held_moby->bsphere, 0, 0, 0);
     }
     if (p->unk_33C != 0) {
         m->collision = 0;
         m->mode_flags = (m->mode_flags | 0x41) & 0xEFFF;
         moby_sounds_stop(m, 1);
-        p->unk_2DC->mode_flags |= 0x41;
-        p->unk_2DC->mode_flags &= 0xEFFF;
-        p->unk_2DC->collision = 0;
-        moby_sounds_stop(&p->unk_2DC->bsphere, 1);
+        p->held_moby->mode_flags |= 0x41;
+        p->held_moby->mode_flags &= 0xEFFF;
+        p->held_moby->collision = 0;
+        moby_sounds_stop(&p->held_moby->bsphere, 1);
         moby_set_state(m, 0x1D, 4);
     }
     return 0;

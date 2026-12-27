@@ -88,7 +88,7 @@ s32 level_transition_begin_mp_us(void) {
     fill_words_us(D_L39_0025F680_00609248, -1, 0x80);
     game_mode_push_mp(6, 2, 0, 0, 0);
     game_mode_apply_pending_mp();
-    coll_result_mp_us.unk_10 |= 0x80000000;
+    coll_result_mp_us.flags |= 0x80000000;
     mp_flush_cache_us(0);
     sound_set_reverb_us(2, 0, 0, 0, 0);
     sound_before_pump_stub_us();
@@ -164,7 +164,7 @@ s32 level_transition_begin_mp_us(void) {
     fog_far_intensity_mp_us = 128.0f;
     gfx_set_fill_color_us(0, 0, 0);
     saved = requested_level_mp_us;
-    coll_result_mp_us.unk_10 |= 0x80000000;
+    coll_result_mp_us.flags |= 0x80000000;
     qzero(D_L39_0024E150);
     D_L39_0024E150[2] = -1.0f;
     current_level_mp_us = saved;

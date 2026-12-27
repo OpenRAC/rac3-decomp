@@ -61,7 +61,7 @@ typedef struct {
     /* 0x20 */ u8 pad_20[0x4];
     /* 0x24 */ f32 unk_24;
     /* 0x28 */ u8 pad_28[0x4];
-    /* 0x2C */ f32 unk_2C;
+    /* 0x2C */ f32 scale;
     /* 0x30 */ u8 pad_30[0x38];
     /* 0x68 */ char *pvars;
     /* 0x6C */ u8 pad_6C[0x3E];
@@ -208,7 +208,7 @@ extern s32 mp_rand(void);
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0xAA];
-    /* 0xAA */ s16 unk_AA;
+    /* 0xAA */ s16 oclass;
 } CollResultMoby;
 
 typedef struct {
@@ -241,7 +241,7 @@ void corkscrew_shot_update_mp(u8 *moby) {
     }
     bounce = (vu0_v4){0};
     bounce.z = 0.16000001f;
-    ((MpBlastDomeOuterDrawMoby *)moby)->unk_2C += (((MpBlastDomeOuterDrawUnk24 *)(*(u8 **)&((MpBlastDomeOuterDrawMoby *)moby)->unk_24))->unk_24 - ((MpBlastDomeOuterDrawMoby *)moby)->unk_2C) * 0.060000002f;
+    ((MpBlastDomeOuterDrawMoby *)moby)->scale += (((MpBlastDomeOuterDrawUnk24 *)(*(u8 **)&((MpBlastDomeOuterDrawMoby *)moby)->unk_24))->unk_24 - ((MpBlastDomeOuterDrawMoby *)moby)->scale) * 0.060000002f;
     pvars->length += (1.2f - pvars->length) * 0.120000005f * 1.44f;
     vec_sub_ab(&to_target, &pvars->unk_10, moby + 0x10);
     if (pvars->timer < 0xCC) {
@@ -340,7 +340,7 @@ void corkscrew_shot_update_mp(u8 *moby) {
             struct CollResult *cr = &coll_result;
 
             if ((u8 *)cr->moby != 0) {
-                if ((u8 *)cr->moby != (u8 *)(void *)pvars->owner && ((CollResultMoby *)cr->moby)->unk_AA != 0x1092) {
+                if ((u8 *)cr->moby != (u8 *)(void *)pvars->owner && ((CollResultMoby *)cr->moby)->oclass != 0x1092) {
                     moby[0xBC] = 2;
                     ((MpBlastDomeOuterDrawMoby *)moby)->pos = cr->pos;
                     vec_reflect(&bounce, &forward, &cr->normal);
@@ -350,7 +350,7 @@ void corkscrew_shot_update_mp(u8 *moby) {
                     moby_remove(moby);
                     return;
                 }
-            } else if (cr->count > 0) {
+            } else if (cr->surface > 0) {
                 moby[0xBC] = 1;
                 ((MpBlastDomeOuterDrawMoby *)moby)->pos = cr->pos;
                 vec_reflect(&bounce, &forward, &cr->normal);

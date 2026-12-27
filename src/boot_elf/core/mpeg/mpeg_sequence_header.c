@@ -36,7 +36,7 @@ typedef struct {
     u32 load_intra_matrix;     /* 0x850 load intra matrix */
     u32 load_non_intra_matrix; /* 0x854 load non-intra matrix */
     u8 pad858[0x868 - 0x858];
-    void *unk_868;         /* 0x868 */
+    void *handle;         /* 0x868 */
 } MpegSequenceHeader;
 
 
@@ -61,7 +61,7 @@ static __inline__ void defmat_134110(MpegSequenceHeader *dec, u8 *matrix, u32 cm
     s32 interrupts_were_on;
 
     event.type = 2;
-    mpeg_dispatch_callback_boot(dec->unk_868, &event);
+    mpeg_dispatch_callback_boot(dec->handle, &event);
     mpeg_ipu_wait_if_busy(dec);
     *(volatile u32 *)0x10002000 = 0;
     mpeg_ipu_wait_if_busy(dec);
@@ -75,7 +75,7 @@ static __inline__ void defmat_134110(MpegSequenceHeader *dec, u8 *matrix, u32 cm
     cmd_134110(dec, cmd);
     mpeg_ipu_wait_if_busy(dec);
     event.type = 3;
-    mpeg_dispatch_callback_boot(dec->unk_868, &event);
+    mpeg_dispatch_callback_boot(dec->handle, &event);
 }
 
 /* Parses a sequence header: picture size, bit rate, buffer size and the two quantizer matrices
@@ -115,6 +115,6 @@ void mpeg_sequence_header(MpegSequenceHeader *dec) {
         defmat_134110(dec, mpeg_default_non_intra_matrix_boot, 0x58000000);
     }
     mpeg_extension_and_user_data(dec);
-    mpeg_init_frame_buffers(dec->unk_868);
+    mpeg_init_frame_buffers(dec->handle);
 }
 /* localdecomp:end func_00134110 */

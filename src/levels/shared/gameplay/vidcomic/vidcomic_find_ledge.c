@@ -127,7 +127,7 @@ s32 vidcomic_find_ledge(s8 *start_pos, s8 *rot, s8 *ledge_out) {
                 found_wall = 0;
                 m1 = moby_damage_record(coll_result.moby);
                 m2 = moby_moving_collision((void *)coll_result.moby);
-                if (m1 != 0 && (m1->unk_1E & 1)) {
+                if (m1 != 0 && (m1->target_flags & 1)) {
                     found_wall = 1;
                 } else if (m2 != 0) {
                     found_wall = m2->unk_3C & 1;

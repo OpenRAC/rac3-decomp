@@ -127,13 +127,13 @@ void render_target_begin(s32 width_log2, s32 height_log2, s32 vram_addr, s32 own
     sceGsSetDefDrawEnv((s32)draw_env, front_display_settings[0].psm, front_display_settings[0].unk_160, front_display_settings[0].unk_162, 3, 0);
     ((GsFrameRegisterBits *)draw_env)->FBP = front_display_settings[0].fbp;
     if (own_depth == 0) {
-        draw_env[2] = (unsigned long)front_display_settings[0].unk_16E | ((unsigned long)(front_display_settings[0].unk_16C & 0xF) << 24);
+        draw_env[2] = (unsigned long)front_display_settings[0].unk_16E | ((unsigned long)(front_display_settings[0].zpsm & 0xF) << 24);
     } else {
         s32 t = width_log2 + height_log2;
         if (t > 16) {
             t = 16;
         }
-        draw_env[2] = (unsigned long)((vram_addr - (4 << t)) >> 13) | ((unsigned long)(front_display_settings[0].unk_16C & 0xF) << 24);
+        draw_env[2] = (unsigned long)((vram_addr - (4 << t)) >> 13) | ((unsigned long)(front_display_settings[0].zpsm & 0xF) << 24);
     }
     front_dma_cursor_00392440_a += 0x20;
     packet = (unsigned long *)front_dma_cursor_00392440_a;

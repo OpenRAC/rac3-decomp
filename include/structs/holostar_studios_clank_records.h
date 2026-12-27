@@ -4,6 +4,7 @@
 /* Records that the holostar studios clank code reads and writes and that no other header has.
    Fields named unk_XX are read or written, but their meaning is not known. */
 
+#include "structs/enemy.h"
 #include "common.h"
 #include "vu0.h"
 
@@ -25,16 +26,13 @@ struct BladeEnemyRecord {
 
 /* Used by blade_enemy_sense. */
 struct BladeEnemySenseVars {
-    /* 0x000 */ u8 unk_00[0x30];
-    /* 0x030 */ f32 unk_30;
-    /* 0x034 */ u8 unk_34[0x12c];
+    /* 0x000 */ struct EnemyBlocks blocks;
+    /* 0x030 */ struct DamageRecord damage;
+    /* 0x070 */ u8 unk_70[0xF0];
     /* 0x160 */ u8 pulse[7];
     /* 0x167 */ u8 unk_167;
     /* 0x168 */ u8 unk_168[8];
-    /* 0x170 */ vu0_v4 pos;
-    /* 0x180 */ void *body_moby;
-    /* 0x184 */ s16 unk_184;
-    /* 0x186 */ u8 unk_186[0xa];
+    /* 0x170 */ struct TargetInfo target_info;
     /* 0x190 */ u8 layer[0x108];
     /* 0x298 */ f32 unk_298;
     /* 0x29C */ u8 unk_29C[0x18];
@@ -47,9 +45,9 @@ struct Enemy1be3Record {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ vu0_v4 unk_10;
     /* 0x20 */ u8 unk_20[0x28];
-    /* 0x48 */ f32 unk_48;
+    /* 0x48 */ f32 anim_speed;
     /* 0x4C */ u8 unk_4C[0x1c];
-    /* 0x68 */ void *unk_68;
+    /* 0x68 */ void *pvar;
 };
 
 /* Used by glow_l23_shot_spawn and glow_l23_shot_update_us. */
@@ -62,7 +60,7 @@ struct GlowShotRecord {
     /* 0x29 */ u8 unk_29;
     /* 0x2A */ u16 oclass;
     /* 0x2C */ u8 unk_2C[0x14];
-    /* 0x40 */ vu0_v4 unk_40;
+    /* 0x40 */ vu0_v4 hist;
 };
 
 /* Used by hanging_prop_init. */

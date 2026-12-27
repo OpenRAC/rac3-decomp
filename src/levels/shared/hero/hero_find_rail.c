@@ -81,15 +81,15 @@ typedef struct {
 typedef struct {
     u8 pad0[152];
     u8 unk_98[264];
-    f32 unk_1A0;
+    f32 yaw_rate;
     u8 unk_1A4[4];
-    f32 unk_1A8;
+    f32 yaw_error;
     u8 pad1AC[5380];
-    s32 unk_16B0;
+    s32 look_cam_mode;
     u8 pad16B4[3893];
     u8 unk_25E9;
     u8 pad25EA[10];
-    u8 unk_25F4;
+    u8 gravity_mode;
 } HeroTurnState;
 
 
@@ -653,8 +653,8 @@ void hero_extra_layer_update(void)
         if (damage_record) {
             wanted = 1;
             sequence = 0x60;
-            if (damage_record->unk_2B[1]) {
-                sequence = hero_hurt_layer_sequence(damage_record->unk_2B[1]);
+            if (damage_record->look_animation) {
+                sequence = hero_hurt_layer_sequence(damage_record->look_animation);
                 if ((*(HeroExtraLayerState *)&hero).state_type == 1) {
                     weight = 0.7f;
                 }
@@ -1694,7 +1694,7 @@ void hero_place_item_mobys(s32 moby_arg)
                 break;
             }
             slot = (struct HeroPlaceItemMobysSlot *)((u8 *)&hero + k * 0x50);
-            moby = slot->unk_1200;
+            moby = slot->item;
             if (moby_index == 1) {
                 moby = slot->unk_1204;
             } else if (moby_index == 2) {
@@ -2347,7 +2347,7 @@ void hand_slots_update(void)
     for (i = 0; i < 7; i++) {
         u8 *ratchet = hero;
         struct HandSlotsSlotData *slot_data = ratchet + i * 80;
-        struct Moby *moby = slot_data->unk_1200;
+        struct Moby *moby = slot_data->obj;
         void (*callback)(u8 *);
 
         if (moby != 0) {
@@ -2888,7 +2888,7 @@ s32 hero_strafe_off_camera(f32 angle) {
     f32 difference;
 
     if (((u32)((struct Pad *)hero_pad)->held & 3) != 0 ||
-        ((*(HeroTurnState *)&hero).unk_16B0 != 0 && (*(func_004EA708_P *)&hero).h5172 != 0)) {
+        ((*(HeroTurnState *)&hero).look_cam_mode != 0 && (*(func_004EA708_P *)&hero).h5172 != 0)) {
         if ((*(func_004EA708_P *)&hero).b9716 != 0) {
             difference = hero_frame_yaw(camera_matrix, 0);
             difference = fabs_asm(difference);
@@ -3342,17 +3342,17 @@ void hero_turn_towards(f32 gain, f32 damping, f32 cap, s32 mode) {
     HeroTurnState *g;
     HeroTurnState *h;
     h = &(*(HeroTurnState *)&hero);
-    if (h->unk_16B0 == 1) {
+    if (h->look_cam_mode == 1) {
         if (h->unk_25E9 != 0 || pad_pressed_within(40, 2, 0, 0) != 0) {
             gain *= 3.0f;
             cap *= 3.0f;
         }
     }
     g = &(*(HeroTurnState *)&hero);
-    if (g->unk_25F4 != 0) {
+    if (g->gravity_mode != 0) {
         ((void (*)(f32, f32, f32, s32))hero_turn_towards_in_frame)(gain, damping, cap, mode);
     } else {
-        g->unk_1A8 = ((f32 (*)(void *, void *, f32, f32, f32, f32, s32))angle_spring)(g->unk_98, g->unk_1A4, g->unk_1A0, gain, damping, cap, mode);
+        g->yaw_error = ((f32 (*)(void *, void *, f32, f32, f32, f32, s32))angle_spring)(g->unk_98, g->unk_1A4, g->yaw_rate, gain, damping, cap, mode);
     }
 }
 /* localdecomp:end func_L01_004EEDD0 */

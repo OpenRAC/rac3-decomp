@@ -67,7 +67,7 @@ s32 throw_landing_find_us(vu0_v4 *start,vu0_v4 *initialVelocity,
         }
         if (coll_line_us(&previous,&position,0x12,skip,0)) {
             s32 hitIndex=collision_hit_material_us();
-            if (coll_result_us.count>0 || hitIndex!=-1) {
+            if (coll_result_us.surface>0 || hitIndex!=-1) {
                 if (outIndex) *outIndex=hitIndex;
                 *(vu0_q *)outPosition=*(vu0_q *)&coll_result_us.pos;
                 break;

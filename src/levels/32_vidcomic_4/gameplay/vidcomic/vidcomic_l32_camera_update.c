@@ -48,12 +48,12 @@ void vidcomic_l32_camera_update(VidcomicCameraZoneL36 *settings, vu0_v4 *camera_
     if (ring_boss_frame_counter < 5) {
         distance = 15.0f;
     }
-    x = settings->unk_04 * 15.0f;
+    x = settings->distance * 15.0f;
     min_distance = (x < distance) ? distance : x;
     distance = min_distance;
-    if (settings->unk_10 == 0) {
+    if (settings->x_mode == 0) {
         camera_pos->x = settings->fraction;
-    } else if (settings->unk_10 == 1) {
+    } else if (settings->x_mode == 1) {
         struct Hero *ratchet = &hero;
         camera_pos->x = vidcomic_camera_frame_axis(ratchet->pos.x, settings->fraction, view_bounds.y - view_bounds.x);
     } else {
@@ -61,26 +61,26 @@ void vidcomic_l32_camera_update(VidcomicCameraZoneL36 *settings, vu0_v4 *camera_
     }
     hero_data = &hero;
     state = hero_data->state;
-    if (state == 0x9F || (settings->unk_14 != 3 && ((state == 0x9C && hero_data->unk_1B3E == 0) || state == 0xA2 || state == 0xAA))) {
+    if (state == 0x9F || (settings->z_mode != 3 && ((state == 0x9C && hero_data->unk_1B3E == 0) || state == 0xA2 || state == 0xAA))) {
         camera_pos->z = previous_pos->z;
-    } else if (settings->unk_14 == 0) {
+    } else if (settings->z_mode == 0) {
         camera_pos->z = settings->fraction2;
-    } else if (settings->unk_14 == 1 || settings->unk_14 == 3) {
+    } else if (settings->z_mode == 1 || settings->z_mode == 3) {
         struct Hero *ratchet = &hero;
         camera_pos->z = vidcomic_camera_frame_axis(ratchet->pos.z, settings->fraction2, view_bounds.w - view_bounds.z);
-    } else if (settings->unk_14 == 2) {
+    } else if (settings->z_mode == 2) {
         camera_pos->z = vidcomic_camera_frame_axis(ground_l30_height_below(&hero_position, hero_position.z - view_bounds.z), settings->fraction2, view_bounds.w - view_bounds.z);
     } else {
         camera_pos->z = previous_pos->z;
     }
-    if (settings->unk_18 != -1) {
-        cuboid = cuboid_table + settings->unk_18 * 128;
+    if (settings->cuboid != -1) {
+        cuboid = cuboid_table + settings->cuboid * 128;
         cuboid_xz_bounds(cuboid, &cuboid_bounds.x, &cuboid_bounds.y, &cuboid_bounds.z, &cuboid_bounds.w);
-        if (settings->unk_10 == 0) {
-            camera_pos->x = cuboid->unk_30.x;
+        if (settings->x_mode == 0) {
+            camera_pos->x = cuboid->pos.x;
         }
         cam = vidcomic_view_frustum;
-        if (cam->unk_B0 != 0.0f && settings->unk_14 != 4) {
+        if (cam->unk_B0 != 0.0f && settings->z_mode != 4) {
             f32 d;
             d = (cuboid_bounds.y - cuboid_bounds.x) / (cam->unk_B0 + cam->unk_B0);
             if (d < min_distance) {
@@ -88,10 +88,10 @@ void vidcomic_l32_camera_update(VidcomicCameraZoneL36 *settings, vu0_v4 *camera_
             }
             distance = d;
         }
-        if (settings->unk_14 == 0) {
-            camera_pos->z = cuboid->unk_30.z;
+        if (settings->z_mode == 0) {
+            camera_pos->z = cuboid->pos.z;
         }
-        if (settings->unk_14 == 4) {
+        if (settings->z_mode == 4) {
             struct Hero *ratchet = &hero;
             camera_pos->z = cuboid_bounds.z + settings->fraction2 * fabs_asm((ratchet->pos.x - cuboid_bounds.x) / (cuboid_bounds.y - cuboid_bounds.x));
         }

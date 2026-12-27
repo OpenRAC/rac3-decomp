@@ -23,19 +23,19 @@ extern u8 *particle_type_textures_us[];
 /* localdecomp:start func_L01_00387BF0 */
 typedef struct {
     u8 pad_0[0x8];
-    s16 unk_08;
-    s16 unk_0A;
+    s16 core_frames;
+    s16 ribbon_frames;
     u8 pad_C[4];
     vu0_v4 pos;
-    f32 unk_20;
-    f32 unk_24;
+    f32 core_frames_inv;
+    f32 ribbon_frames_inv;
     f32 angle;
     f32 angle2;
-    vu0_v4 unk_30;
-    s32 unk_40;
-    f32 unk_44;
+    vu0_v4 aim_dir;
+    s32 glow_frames;
+    f32 glow_frames_inv;
     u8 pad_48[0x68 - 0x48];
-    f32 unk_68;
+    f32 burst_angle;
 } Vars;
 extern struct ScreenState screen_state_us;
 extern struct Hero hero_us;
@@ -95,8 +95,8 @@ void shock_cannon_shot_draw_us(struct Moby *moby) {
     gravity_direction_us(&pos, &hit, 1);
     vec_sub_ba(&dir, &camera_transform_us, &pos);
     vec_set_length_us(&dir, &dir, 1.0f);
-    if (vars->unk_08 != 0) {
-        k1 = (f32)vars->unk_08 * vars->unk_20;
+    if (vars->core_frames != 0) {
+        k1 = (f32)vars->core_frames * vars->core_frames_inv;
         fx_quad_setup_us(&quad, 0x1A, 1, 0x80);
         colour = ((s32)(k1 * 255.0f) << 24) | 0xFF4020;
         quad.colour[0] = quad.colour[1] = quad.colour[2] = quad.colour[3] = colour;
@@ -107,7 +107,7 @@ void shock_cannon_shot_draw_us(struct Moby *moby) {
 
         vec_scale_us(&c, &hit, D_L01_001DDE04_00387BF0);
         vec_add_ab(&d, &pos, &c);
-        quaternion_from_axis_angle_us(&e, &dir, vars->unk_68);
+        quaternion_from_axis_angle_us(&e, &dir, vars->burst_angle);
         quat_rotate_vec_us(&c, &c, &e);
         for (i = 0; i < 8; i++) {
             vec3_cross_us(&f, &dir, &c);
@@ -145,7 +145,7 @@ void shock_cannon_shot_draw_us(struct Moby *moby) {
             }
         }
     }
-    k = (f32)vars->unk_0A * vars->unk_24;
+    k = (f32)vars->ribbon_frames * vars->ribbon_frames_inv;
     vars->angle = angle_add_us(vars->angle, shock_cannon_ribbon_spin_degrees_us * 0.017453292f);
     vars->angle2 = angle_add_us(vars->angle2, shock_cannon_cross_ribbon_spin_degrees_us * 0.017453292f);
     fx_quad_setup_us(&quad, 0x3D, 1, 0x80);
@@ -155,7 +155,7 @@ void shock_cannon_shot_draw_us(struct Moby *moby) {
     quad.uv[2][0] = 1.0f; quad.uv[2][1] = 0.0f;
     quad.uv[3][0] = 1.0f; quad.uv[3][1] = 1.0f;
     quad.colour[0] = quad.colour[1] = quad.colour[2] = quad.colour[3] = colour;
-    vec_scale_us(&c, &vars->unk_30, k * -16.0f + 16.0f);
+    vec_scale_us(&c, &vars->aim_dir, k * -16.0f + 16.0f);
     vec_add_ba(&d, &pos, &c);
     vec_sub_ab(&e, &camera_transform_us, &d);
     vec_set_length_us(&e, &e, 1.0f);
@@ -176,8 +176,8 @@ void shock_cannon_shot_draw_us(struct Moby *moby) {
     vec_set_length_us(&h130, &h130, lerp);
     ribbon_00388EE0(&quad, &d, &h120, &h130, &h140);
     fx_quad_draw_us(&quad, 0, 0);
-    if (vars->unk_40 != 0) {
-        k = (f32)vars->unk_40 * vars->unk_44;
+    if (vars->glow_frames != 0) {
+        k = (f32)vars->glow_frames * vars->glow_frames_inv;
         fx_quad_setup_us(&quad, 0xB, 4, 0x80);
         colour = ((s32)(k * 255.0f) << 24) | 0x808080;
         quad.colour[0] = quad.colour[1] = quad.colour[2] = quad.colour[3] = colour;

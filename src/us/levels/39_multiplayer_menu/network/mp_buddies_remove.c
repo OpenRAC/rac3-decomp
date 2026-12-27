@@ -25,9 +25,9 @@ extern u16 mp_buddy_message_id_us[];
 /* localdecomp:start func_L39_006CB628 */
 typedef struct {
     u8 pad0[0x1C];
-    u8 unk_1C;
+    u8 remove_pending;
     u8 pad1D[3];
-    s32 unk_20;
+    s32 remove_status;
 } S_006CDDB0;
 extern u8 net_clan_challenge_list_callback[];
 __asm__(".extern D_L39_0024D860, 16");
@@ -44,11 +44,11 @@ s32 mp_buddies_remove_us(S_006CDDB0 *buddies, s32 account_id) {
     l.x[0] = mp_buddy_message_id_us[0];
     mp_strcpy_us(l.buf, name);
     l.a = account_id;
-    g->pending = buddies->unk_1C = 1;
+    g->pending = buddies->remove_pending = 1;
     g->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
     net_set_request_status_us(medius_send_buddy_remove_us(&l, net_clan_challenge_list_callback, 0));
     r = 1;
-    while (buddies->unk_1C != 0) {
+    while (buddies->remove_pending != 0) {
         if (net_get_request_status_us() != 0 || mp_network_state_us->error != 0) {
             g->error = 0x13;
             if (g->first_error == 0) {
@@ -66,11 +66,11 @@ s32 mp_buddies_remove_us(S_006CDDB0 *buddies, s32 account_id) {
         }
     }
     g->pending = 0;
-    buddies->unk_1C = 0;
+    buddies->remove_pending = 0;
     if (r != 0) {
-        if (buddies->unk_20 == -0x3DD) {
+        if (buddies->remove_status == -0x3DD) {
             r = 0;
-        } else if (buddies->unk_20 == -0x3DC) {
+        } else if (buddies->remove_status == -0x3DC) {
             g->error = 0x13;
             if (g->first_error == 0) {
                 g->first_error = 0x13;

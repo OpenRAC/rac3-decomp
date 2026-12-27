@@ -41,7 +41,7 @@ void vehicle_state_init_us(void *arg) {
     scale = 1.0f;
     o->pclass->kind = 13;
     *(s32 *)&v->unk_350 = 0;
-    qzero(&v->unk_290);
+    qzero(&v->drift_offset);
     v->unk_354 = 0;
     qzero(&v->unk_2A0);
     qzero(&v->unk_2B0);
@@ -53,39 +53,39 @@ void vehicle_state_init_us(void *arg) {
     id = D_001D545C_00350948;
     if (id == 0x12) {
         s32 n = scale * 400.0f;
-        v->unk_34 = n;
-        v->unk_30 = n;
+        v->damage.max_health = n;
+        v->damage.health = n;
     } else if (id == 0x14) {
-        v->unk_34 = 400;
-        v->unk_30 = 400.0f;
+        v->damage.max_health = 400;
+        v->damage.health = 400.0f;
     } else if (id == 0x1A) {
         s32 n = scale * 300.0f;
-        v->unk_34 = n;
-        v->unk_30 = n;
+        v->damage.max_health = n;
+        v->damage.health = n;
     } else if (id == 0x1D) {
         s32 n = scale * 100.0f;
-        v->unk_34 = n;
-        v->unk_30 = n;
+        v->damage.max_health = n;
+        v->damage.health = n;
     } else {
         s32 n = scale * 150.0f;
-        v->unk_34 = n;
-        v->unk_30 = n;
+        v->damage.max_health = n;
+        v->damage.health = n;
     }
-    v->unk_3E = 3;
-    v->unk_38 = 1;
-    v->unk_58 = 30;
-    v->unk_5A = 32;
+    v->damage.life_state = 3;
+    v->damage.team = 1;
+    v->damage.look_distance = 30;
+    v->damage.look_height = 32;
     o->scale = o->pclass->scale * 0.8f;
     v->position_z = o->position.z;
     qzero(&v->angles);
-    v->unk_390 = 0.043633234f;
+    v->rotor_speed = 0.043633234f;
     v->unk_3AC = -1;
     v->count = 8;
     v->timer_3D8 = 25;
     v->unk_3DC = 5;
     v->unk_3E0 = 60;
-    v->unk_388 = 0.0f;
-    v->unk_38C = 0.0f;
+    v->rotor_angle = 0.0f;
+    v->rotor_angle2 = 0.0f;
     v->unk_394 = 0.0f;
     v->unk_39C = 0.0f;
     v->unk_398 = 0.0f;
@@ -116,8 +116,8 @@ void vehicle_state_init_us(void *arg) {
     }
     mat3_identity_us(&v->unk_2D0);
     *(vu0_q *)&v->unk_3C0 = vehicle_default_up_us;
-    v->unk_3BC = level_custom_gravity_vehicle_us == 0;
-    if (v->unk_3BC == 0) {
+    v->reversing = level_custom_gravity_vehicle_us == 0;
+    if (v->reversing == 0) {
         vec_sub_ab(&d, &o->position, &vehicle_gravity_center_us);
         vec_set_length_us(&d, &d, 1.0f);
         *(vu0_q *)&v->unk_3C0 = *(vu0_q *)&d;
@@ -135,7 +135,7 @@ void vehicle_state_init_us(void *arg) {
     } else {
         moby_set_state(o, 0, 1);
     }
-    v->unk_420 = o->position;
+    v->start_position = o->position;
     v->unk_2D0 = o->matrix[0];
     v->unk_2E0 = o->matrix[1];
     v->unk_2F0 = o->matrix[2];

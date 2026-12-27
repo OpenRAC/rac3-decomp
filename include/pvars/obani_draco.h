@@ -4,6 +4,7 @@
 /* Pvars, the own data behind Moby.pvars, of the moby classes in the obani draco code.
    Fields named unk_XX are read or written, but their meaning is not known. */
 
+#include "structs/shared_gameplay_records.h"
 #include "common.h"
 #include "vu0.h"
 #include "structs/enemy.h"
@@ -30,7 +31,7 @@ struct BossFightVars {
     /* 0x1A */ s16 timer_1A;
     /* 0x1C */ u8 unk_1C[4];
     /* 0x20 */ s32 cuboid_index;
-    /* 0x24 */ s32 unk_24;
+    /* 0x24 */ s32 moby_index;
     /* 0x28 */ s32 idx;
     /* 0x2C */ s32 unk_2C;
     /* 0x30 */ s32 list;
@@ -38,7 +39,7 @@ struct BossFightVars {
     /* 0x3C */ s32 level_moby_group_index;
     /* 0x40 */ u8 unk_40[0x18];
     /* 0x58 */ s32 unk_58;
-    /* 0x5C */ s32 unk_5C;
+    /* 0x5C */ s32 moby_index2;
     /* 0x60 */ u8 positions[0x18];
     /* 0x78 */ s16 timer_78;
     /* 0x7A */ u8 unk_7A;
@@ -57,7 +58,7 @@ struct BossFightVars {
 /* Used by boss_fight_group_follow_health. */
 struct BossFightGroupFollowHealthVars {
     /* 0x00 */ u8 unk_00[0x24];
-    /* 0x24 */ s32 unk_24;
+    /* 0x24 */ s32 moby_index;
     /* 0x28 */ u8 unk_28[0xc];
     /* 0x34 */ s32 level_moby_group_index;
 };
@@ -85,53 +86,53 @@ struct ClassL21_003be250Vars {
 
 /* Used by obani_boss_init. */
 struct ObaniBossVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
     /* 0x070 */ u8 unk_70[0x70];
-    /* 0x0E0 */ u8 unk_E0;
-    /* 0x0E1 */ u8 unk_E1;
-    /* 0x0E2 */ u8 unk_E2;
+    /* 0x0E0 */ u8 state;
+    /* 0x0E1 */ u8 light_hit_sequence;
+    /* 0x0E2 */ u8 heavy_hit_sequence;
     /* 0x0E3 */ u8 unk_E3[3];
-    /* 0x0E6 */ u8 unk_E6;
+    /* 0x0E6 */ u8 death_sequence;
     /* 0x0E7 */ u8 unk_E7[5];
-    /* 0x0EC */ f32 unk_EC;
-    /* 0x0F0 */ f32 unk_F0;
-    /* 0x0F4 */ f32 unk_F4;
-    /* 0x0F8 */ f32 unk_F8;
-    /* 0x0FC */ f32 unk_FC;
-    /* 0x100 */ f32 unk_100;
-    /* 0x104 */ f32 unk_104;
-    /* 0x108 */ s16 unk_108;
+    /* 0x0EC */ f32 hit_speed;
+    /* 0x0F0 */ f32 hit_up_speed;
+    /* 0x0F4 */ f32 hit_acceleration;
+    /* 0x0F8 */ f32 hit_fall_acceleration;
+    /* 0x0FC */ f32 damping;
+    /* 0x100 */ f32 probe_range;
+    /* 0x104 */ f32 probe_offset;
+    /* 0x108 */ s16 flags;
     /* 0x10A */ u8 unk_10A[2];
-    /* 0x10C */ f32 unk_10C;
-    /* 0x110 */ f32 unk_110;
+    /* 0x10C */ f32 repel;
+    /* 0x110 */ f32 minimum_height;
     /* 0x114 */ u8 unk_114[4];
-    /* 0x118 */ u8 unk_118;
+    /* 0x118 */ u8 behavior;
     /* 0x119 */ u8 unk_119[0xf];
-    /* 0x128 */ f32 unk_128;
-    /* 0x12C */ f32 unk_12C;
+    /* 0x128 */ f32 light_hit_share;
+    /* 0x12C */ f32 heavy_hit_share;
     /* 0x130 */ u8 unk_130[0x12];
-    /* 0x142 */ u8 unk_142;
-    /* 0x143 */ u8 unk_143;
+    /* 0x142 */ u8 death_stop_frame;
+    /* 0x143 */ u8 death_end_frame;
     /* 0x144 */ u8 unk_144[3];
-    /* 0x147 */ u8 unk_147;
-    /* 0x148 */ u8 unk_148;
-    /* 0x149 */ u8 unk_149;
-    /* 0x14A */ u8 unk_14A;
-    /* 0x14B */ u8 unk_14B;
+    /* 0x147 */ u8 no_flinch;
+    /* 0x148 */ u8 light_hit_key;
+    /* 0x149 */ u8 heavy_hit_key;
+    /* 0x14A */ u8 death_key;
+    /* 0x14B */ u8 finish_frame;
     /* 0x14C */ u8 unk_14C[0x30];
-    /* 0x17C */ f32 unk_17C;
-    /* 0x180 */ f32 unk_180;
+    /* 0x17C */ f32 special_scale;
+    /* 0x180 */ f32 ground_snap;
     /* 0x184 */ u8 unk_184[0xc];
-    /* 0x190 */ f32 unk_190;
-    /* 0x194 */ f32 unk_194;
-    /* 0x198 */ f32 unk_198;
-    /* 0x19C */ f32 unk_19C;
-    /* 0x1A0 */ f32 unk_1A0;
+    /* 0x190 */ f32 walker_radius;
+    /* 0x194 */ f32 clearance;
+    /* 0x198 */ f32 step_up;
+    /* 0x19C */ f32 step_down;
+    /* 0x1A0 */ f32 max_slope;
     /* 0x1A4 */ u8 unk_1A4[0x18];
-    /* 0x1BC */ f32 unk_1BC;
-    /* 0x1C0 */ f32 unk_1C0;
-    /* 0x1C4 */ f32 unk_1C4;
+    /* 0x1BC */ f32 gravity;
+    /* 0x1C0 */ f32 turn_limit;
+    /* 0x1C4 */ f32 stop_distance;
     /* 0x1C8 */ u8 unk_1C8[0x138];
     /* 0x300 */ u8 unk_300;
     /* 0x301 */ u8 unk_301[0xF];
@@ -148,10 +149,10 @@ struct ObaniBossStartAttackVars {
 struct ObaniBossUpkeepVars {
     /* 0x000 */ u8 unk_00[0x30];
     /* 0x030 */ f32 health;
-    /* 0x034 */ s16 unk_34;
+    /* 0x034 */ s16 max_health;
     /* 0x036 */ u8 unk_36[0xab];
-    /* 0x0E1 */ u8 unk_E1;
-    /* 0x0E2 */ u8 unk_E2;
+    /* 0x0E1 */ u8 light_hit_sequence;
+    /* 0x0E2 */ u8 heavy_hit_sequence;
     /* 0x0E3 */ u8 unk_E3[0x221];
     /* 0x304 */ s16 unk_304;
     /* 0x306 */ u8 unk_306[8];
@@ -213,56 +214,12 @@ struct ObaniShockwaveVars {
 
 /* Used by obani_teleporter_get_status, obani_teleporter_get_wanted_status and 7 more. */
 struct ObaniTeleporterVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
     /* 0x070 */ u8 unk_70[0x40];
-    /* 0x0B0 */ u8 goal[0x20];
-    /* 0x0D0 */ u8 hit_block[0x10];
-    /* 0x0E0 */ u8 unk_E0;
-    /* 0x0E1 */ u8 unk_E1;
-    /* 0x0E2 */ u8 unk_E2;
-    /* 0x0E3 */ u8 unk_E3[3];
-    /* 0x0E6 */ u8 unk_E6;
-    /* 0x0E7 */ u8 unk_E7[5];
-    /* 0x0EC */ f32 unk_EC;
-    /* 0x0F0 */ f32 unk_F0;
-    /* 0x0F4 */ f32 unk_F4;
-    /* 0x0F8 */ f32 unk_F8;
-    /* 0x0FC */ f32 unk_FC;
-    /* 0x100 */ f32 unk_100;
-    /* 0x104 */ f32 unk_104;
-    /* 0x108 */ s16 unk_108;
-    /* 0x10A */ u8 unk_10A[2];
-    /* 0x10C */ f32 unk_10C;
-    /* 0x110 */ f32 unk_110;
-    /* 0x114 */ u8 unk_114[4];
-    /* 0x118 */ u8 unk_118;
-    /* 0x119 */ u8 unk_119[0xf];
-    /* 0x128 */ f32 unk_128;
-    /* 0x12C */ f32 unk_12C;
-    /* 0x130 */ u8 unk_130[0x12];
-    /* 0x142 */ u8 unk_142;
-    /* 0x143 */ u8 unk_143;
-    /* 0x144 */ u8 unk_144[3];
-    /* 0x147 */ u8 unk_147;
-    /* 0x148 */ u8 unk_148;
-    /* 0x149 */ u8 unk_149;
-    /* 0x14A */ u8 unk_14A;
-    /* 0x14B */ u8 unk_14B;
-    /* 0x14C */ u8 unk_14C[0x34];
-    /* 0x180 */ f32 unk_180;
-    /* 0x184 */ u8 unk_184[0xc];
-    /* 0x190 */ f32 unk_190;
-    /* 0x194 */ f32 unk_194;
-    /* 0x198 */ f32 unk_198;
-    /* 0x19C */ f32 unk_19C;
-    /* 0x1A0 */ f32 unk_1A0;
-    /* 0x1A4 */ u8 unk_1A4[0x18];
-    /* 0x1BC */ f32 unk_1BC;
-    /* 0x1C0 */ f32 unk_1C0;
-    /* 0x1C4 */ f32 unk_1C4;
-    /* 0x1C8 */ s32 unk_1C8;
-    /* 0x1CC */ u8 unk_1CC[0xb4];
+    /* 0x0B0 */ struct TargetInfo target_info;
+    /* 0x0D0 */ struct HitReaction reaction;
+    /* 0x190 */ struct WalkerRecord walker;
     /* 0x280 */ u8 layer[0x80];
     /* 0x300 */ u8 unk_300;
     /* 0x301 */ u8 order;
@@ -284,7 +241,7 @@ struct ObaniTimedBlastHazardVars {
     /* 0x00 */ s32 timer;
     /* 0x04 */ s32 timer2;
     /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 unk_0C;
+    /* 0x0C */ s32 moby_index;
     /* 0x10 */ f32 unk_10;
     /* 0x14 */ s32 unk_14;
 };

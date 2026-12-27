@@ -340,11 +340,11 @@ void *hero_aim_target_mp(HeroAimTargetState *ratchet, s32 origin, s32 direction,
 /* localdecomp:start func_L39_00647430 */
 typedef struct S_00647430 S_00647430;
 struct S_00647430 {
-    /* 0x000 */ u8 unk_00[0x68];
-    /* 0x068 */ S_00647430 *unk_68;
-    /* 0x06C */ u8 unk_6C[0xAA - 0x6C];
-    /* 0x0AA */ s16 unk_AA;
-    /* 0x0AC */ u8 unk_AC[0x270 - 0xAC];
+    /* 0x000 */ u8 bsphere[0x68];
+    /* 0x068 */ S_00647430 *pvar;
+    /* 0x06C */ u8 loop_sound[0xAA - 0x6C];
+    /* 0x0AA */ s16 oclass;
+    /* 0x0AC */ u8 pose_key[0x270 - 0xAC];
     /* 0x270 */ S_00647430 *unk_270;
 };
 
@@ -376,8 +376,8 @@ void **hero_team_mobys_mp(struct MpHero *ratchet) {
             S_00647430 *q = (struct S_00647430 *)net_units[j].obj;
             if (q != 0) {
                 mp_hero_team_moby_list[count++] = q;
-                if (q->unk_AA == 0x109F && q->unk_68 != 0 && q->unk_68->unk_270 != 0 && q->unk_68->unk_270->unk_AA == 0x109E) {
-                    mp_hero_team_moby_list[count++] = q->unk_68->unk_270;
+                if (q->oclass == 0x109F && q->pvar != 0 && q->pvar->unk_270 != 0 && q->pvar->unk_270->oclass == 0x109E) {
+                    mp_hero_team_moby_list[count++] = q->pvar->unk_270;
                 }
             }
         }

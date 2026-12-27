@@ -38,22 +38,22 @@ s32 final_l20_boss_init_us(struct Moby *a0) {
     ((struct Moby *)p->turret)->draw_dist = 500;
     p->cannon->draw_dist = 500;
     p->reaction.finish_frame = 0xFF;
-    p->reaction.unk_77 = 1;
-    p->reaction.unk_78 = 0;
-    p->reaction.unk_79 = 0;
-    p->reaction.unk_7A = 0;
+    p->reaction.no_flinch = 1;
+    p->reaction.light_hit_key = 0;
+    p->reaction.heavy_hit_key = 0;
+    p->reaction.death_key = 0;
     p->reaction.state = 0x10;
     p->reaction.behavior = 3;
     p->reaction.repel = 0.15f;
-    p->unk_70 = 0.7f;
-    p->unk_78 = p->unk_74 = p->reaction.probe_offset = p->reaction.probe_range = 0.5f;
-    p->unk_7C = 1.0f;
-    p->unk_80 = 0.7853982f;
-    p->unk_A0 = 0.34906584f;
-    p->unk_9C = 0.002722222358f;
+    p->walker.radius = 0.7f;
+    p->walker.step_up = p->walker.clearance = p->reaction.probe_offset = p->reaction.probe_range = 0.5f;
+    p->walker.step_down = 1.0f;
+    p->walker.max_slope = 0.7853982f;
+    p->walker.turn_limit = 0.34906584f;
+    p->walker.gravity = 0.002722222358f;
     walker_set_params(a0, 0.004444444552f, 0.1000000089f, 0.00698131742f, 0.209439531f);
-    p->damage.unk_28 = 0x14;
-    p->damage.unk_2A = 0xE;
+    p->damage.look_distance = 0x14;
+    p->damage.look_height = 0xE;
     if (p->damage.max_health == 0) {
         p->damage.max_health = 32000;
         p->damage.health = 32000.0f;
@@ -65,9 +65,9 @@ s32 final_l20_boss_init_us(struct Moby *a0) {
     if (p->damage.damage == 0) {
         p->damage.damage = 0x2D;
         p->damage.damage2 = 0x2D;
-        p->damage.unk_16 = 0x2D;
+        p->damage.damage3 = 0x2D;
     }
-    p->damage.unk_09 = 1;
+    p->damage.hit_sound = 1;
     p->damage.aim_height = 2.0f;
     p->damage.life_state = 1;
     a0->collision = 0;

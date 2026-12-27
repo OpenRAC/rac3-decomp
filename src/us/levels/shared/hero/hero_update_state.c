@@ -1301,7 +1301,7 @@ void hero_update_state_us(void) {
         f32 dy13;
         f32 e13;
         s32 go13;
-        if ((hero_us.anim_changing != 0) || (hero_us.anim_frame < (f32) hero_melee_attack_table_us[hero_us.attack_record].unk_20)) {
+        if ((hero_us.anim_changing != 0) || (hero_us.anim_frame < (f32) hero_melee_attack_table_us[hero_us.attack_record].hit_to)) {
             hero_us.item_slots[0].unk_39 = 2;
         }
         if (hero_us.strafe_flag_wade != 0) {
@@ -2779,7 +2779,7 @@ void hero_update_state_us(void) {
                 hero_us.speed_target = speed_target;
             }
         }
-        if ((hero_us.anim_changing == 0) && ((f32)rec->unk_1C <= hero_us.anim_frame) && (hero_us.anim_frame <= (f32)rec->unk_20)) {
+        if ((hero_us.anim_changing == 0) && ((f32)rec->hit_from <= hero_us.anim_frame) && (hero_us.anim_frame <= (f32)rec->hit_to)) {
             side = 2;
             if (rec->state == 1) {
                 side = 0;

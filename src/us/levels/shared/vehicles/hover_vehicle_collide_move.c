@@ -127,7 +127,7 @@ s32 hover_vehicle_collide_move_us(void *arg) {
             vec_sub_ba(&v20, level_cuboids_mp_us + s->cuboid_index * 128 + 0x30, &a->position);
             v20.z = 0.0f;
             vec_set_length_us(&v20, &v20, 0.00025f);
-            vec_add_ab(&s->unk_3F0, &s->unk_3F0, &v20);
+            vec_add_ab(&s->drift_velocity, &s->drift_velocity, &v20);
         } else if (s->zone != -1 && point_in_shape_group(&a->position, s->zone) == 0) {
             struct HoverVehicleCollideMoveGrp *grp = (struct HoverVehicleCollideMoveGrp *)(mp_level_paths_us + (s->zone * 0x30 + 0x20));
             s32 j;
@@ -151,32 +151,32 @@ s32 hover_vehicle_collide_move_us(void *arg) {
             vec_sub_ba(&v20, &v90, &a->position);
             v20.z = 0.0f;
             vec_set_length_us(&v20, &v20, 0.00025f);
-            vec_add_ab(&s->unk_3F0, &s->unk_3F0, &v20);
+            vec_add_ab(&s->drift_velocity, &s->drift_velocity, &v20);
         } else {
-            s->unk_3F0.x -= s->unk_3F0.x * 0.075f;
-            if (fabs_asm(s->unk_3F0.x) < 0.01f) {
-                s->unk_3F0.x = 0.0f;
+            s->drift_velocity.x -= s->drift_velocity.x * 0.075f;
+            if (fabs_asm(s->drift_velocity.x) < 0.01f) {
+                s->drift_velocity.x = 0.0f;
             }
-            s->unk_3F0.y -= s->unk_3F0.y * 0.075f;
-            if (fabs_asm(s->unk_3F0.y) < 0.01f) {
-                s->unk_3F0.y = 0.0f;
+            s->drift_velocity.y -= s->drift_velocity.y * 0.075f;
+            if (fabs_asm(s->drift_velocity.y) < 0.01f) {
+                s->drift_velocity.y = 0.0f;
             }
-            s->unk_3F0.z -= s->unk_3F0.z * 0.075f;
-            if (fabs_asm(s->unk_3F0.z) < 0.01f) {
-                s->unk_3F0.z = 0.0f;
+            s->drift_velocity.z -= s->drift_velocity.z * 0.075f;
+            if (fabs_asm(s->drift_velocity.z) < 0.01f) {
+                s->drift_velocity.z = 0.0f;
             }
         }
-        vec_add_ab(&s->unk_290, &s->unk_290, &s->unk_3F0);
+        vec_add_ab(&s->drift_offset, &s->drift_offset, &s->drift_velocity);
         if (a->position.z > s->position_z) {
             a->position.z = s->position_z;
-            if (0.0f < s->unk_290.z) {
-                s->unk_290.z = 0.0f;
+            if (0.0f < s->drift_offset.z) {
+                s->drift_offset.z = 0.0f;
             }
-        } else if (a->position.z < s->unk_304) {
-            s->unk_290.z += 0.0097222226f;
+        } else if (a->position.z < s->scale) {
+            s->drift_offset.z += 0.0097222226f;
         }
         if (s->unk_3BC != 0) {
-            v20 = s->unk_290;
+            v20 = s->drift_offset;
         }
         if (s->unk_3BC != 0) {
             a->position.z += 0.5f;
@@ -209,12 +209,12 @@ hit:
         f2 = vec3_dot_us(&v40, &v30);
         ret = 1;
         vec_scale_us(&v20, &v30, f2 * -1.01f);
-        vec_add_ba(&s->unk_290, &s->unk_290, &v20);
+        vec_add_ba(&s->drift_offset, &s->drift_offset, &v20);
         vec_scale_us(&v10, &v40, f);
         vec_add_ab(&a->position, &a->position, &v10);
         if (current_level_mp_us == 0x2B || current_level_mp_us == 0x35) {
-            if ((u8 *)coll_result_mp_us.moby != 0 && ((struct HoverVehicleCollideMoveRecord2 *)coll_result_mp_us.moby)->unk_AA == 0x1B23) {
-                s->unk_290.z += D_L39_0024AFEC_00543220 * 0.00027777778f;
+            if ((u8 *)coll_result_mp_us.moby != 0 && ((struct HoverVehicleCollideMoveRecord2 *)coll_result_mp_us.moby)->oclass == 0x1B23) {
+                s->drift_offset.z += D_L39_0024AFEC_00543220 * 0.00027777778f;
                 if (a->position.z < ((struct HoverVehicleCollideMoveRecord2 *)coll_result_mp_us.moby)->unk_18) {
                     a->position.z = ((struct HoverVehicleCollideMoveRecord2 *)coll_result_mp_us.moby)->unk_18 + 0.15f;
                 }
@@ -232,19 +232,19 @@ hit:
                     } else {
                         vec_scale_us(&v90, &v90, 0.027222223f);
                     }
-                    vec_add_ab(&s->unk_290, &s->unk_290, &v90);
-                    s->unk_290.z -= 0.008166667f;
+                    vec_add_ab(&s->drift_offset, &s->drift_offset, &v90);
+                    s->drift_offset.z -= 0.008166667f;
                 }
             }
         }
-        if (s->unk_290.z < 0.0f) {
+        if (s->drift_offset.z < 0.0f) {
             struct Moby *m = (struct Moby *)(u8 *)coll_result_mp_us.moby;
             if (m == 0 || m->oclass == 0x10C6 || m->oclass == 0x1A47) {
-                s->unk_290.z = 0.0f;
+                s->drift_offset.z = 0.0f;
             }
         }
         if (flag == 0) {
-            vec_scale_us(&v40, &s->unk_290, 1.0f - f);
+            vec_scale_us(&v40, &s->drift_offset, 1.0f - f);
             vec_add_ba(&v90, &a->position, &v40);
             f = coll_sphere_cast(&a->position, &v90, 0x84, a, 2.5f);
             if (f < 1.0f) {
@@ -303,7 +303,7 @@ hit:
         }
     }
     s->position2_z = a->position.z;
-    s->unk_420 = a->position;
+    s->start_position = a->position;
     return ret;
 }
 /* localdecomp:end func_L39_00543220 */

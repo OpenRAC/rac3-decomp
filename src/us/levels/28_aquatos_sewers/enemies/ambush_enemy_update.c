@@ -12,23 +12,23 @@
 
 typedef struct {
     u8 pad_00[0x78];
-    f32 unk_78;
-    f32 unk_7C;
-    f32 unk_80;
+    f32 step_up;
+    f32 step_down;
+    f32 max_slope;
     u8 pad_84[0x20];
-    f32 unk_A4;
-    s32 unk_A8;
+    f32 stop_distance;
+    s32 flags;
     u8 pad_AC[0x174];
     f32 unk_220;
     f32 unk_224;
     u8 pad_228[0xC];
-    s16 unk_234;
+    s16 target_valid;
     u8 pad_236[0xBA];
     s32 unk_2F0;
     u8 pad_2F4[0x4];
-    s32 unk_2F8;
+    s32 shape_group;
     u8 pad_2FC[0x4];
-    s32 unk_300;
+    s32 moby_index;
     u8 pad_304[0x4];
     s32 unk_308;
     u8 pad_30C[0x4];
@@ -36,14 +36,14 @@ typedef struct {
     u8 pad_314[0x4];
     s32 unk_318;
     u8 pad_31C[0x10];
-    s32 unk_32C;
+    s32 timer;
     u8 pad_330[0x8];
-    s32 unk_338;
+    s32 post_index;
     u8 pad_33C[0x4];
     s32 unk_340;
     s32 unk_344;
-    s32 unk_348;
-    f32 unk_34C;
+    s32 counter;
+    f32 position_z;
 } AmbushEnemyVars;
 
 typedef struct {
@@ -144,26 +144,26 @@ void ambush_enemy_update_us(struct AmbushEnemyRecord *self) {
         found = 0;
         if (func_U_00392D70(self, 0) != 0) {
             found = 1;
-            state->unk_338 = 0;
+            state->post_index = 0;
         } else if (func_U_00392D70(self, 1) != 0) {
             found = 1;
-            state->unk_338 = 1;
+            state->post_index = 1;
         }
-        if (state->unk_340 != 0 && func_U_0041CB00(&st->target, state->unk_2F8) != 0) {
+        if (state->unk_340 != 0 && func_U_0041CB00(&st->target_info.position, state->shape_group) != 0) {
             func_U_0040C4F8(self, 1, 0);
         }
-        if (state->unk_344 != 0 && func_U_0041CB00(&st->target, state->unk_310) != 0) {
+        if (state->unk_344 != 0 && func_U_0041CB00(&st->target_info.position, state->unk_310) != 0) {
             func_U_0040C4F8(self, 1, 0);
         }
         if (found) {
             u8 *o;
-            ((AmbushEnemyUpdatePvars *)((u8 *)st + (state->unk_338 << 2)))->unk_340 = 1;
-            o = self->unk_24;
+            ((AmbushEnemyUpdatePvars *)((u8 *)st + (state->post_index << 2)))->unk_340 = 1;
+            o = self->pclass;
             moby->mode_flags &= ~0x41;
             moby->mode_flags |= ((AmbushEnemyClass *)o)->unk_44 & 0x1000;
             moby->collision = ((AmbushEnemyClass *)o)->collision;
             func_U_0040C4F8(self, 4, 1);
-            idx3 = state->unk_338 ? state->unk_318 : state->unk_300;
+            idx3 = state->post_index ? state->unk_318 : state->moby_index;
             if (idx3 != -1) {
                 func_U_0040C4F8(self, 2, 1);
             }
@@ -173,17 +173,17 @@ void ambush_enemy_update_us(struct AmbushEnemyRecord *self) {
         found = 0;
         if (func_U_00392D70(self, 0) != 0) {
             found = 1;
-            state->unk_338 = 0;
+            state->post_index = 0;
         } else if (func_U_00392D70(self, 1) != 0) {
             found = 1;
-            state->unk_338 = 1;
+            state->post_index = 1;
         }
         if (found) {
-            u8 *o = self->unk_24;
+            u8 *o = self->pclass;
             moby->mode_flags &= ~0x41;
             moby->mode_flags |= ((AmbushEnemyClass *)o)->unk_44 & 0x1000;
             moby->collision = ((AmbushEnemyClass *)o)->collision;
-            ((AmbushEnemyUpdatePvars *)((u8 *)st + (state->unk_338 << 2)))->unk_340 = 1;
+            ((AmbushEnemyUpdatePvars *)((u8 *)st + (state->post_index << 2)))->unk_340 = 1;
             func_U_0040C4F8(self, 10, 1);
             if (moby->cur_seq != 8) {
                 func_U_0040C1B8(self, 8, 0, 10);
@@ -191,15 +191,15 @@ void ambush_enemy_update_us(struct AmbushEnemyRecord *self) {
         }
         break;
     case 0:
-        if (state->unk_234 == 1) {
+        if (state->target_valid == 1) {
             if (func_U_00392E68(self, 0) != 0) {
-                state->unk_338 = 0;
+                state->post_index = 0;
                 if (state->unk_340 == 0) {
                     goto no;
                 }
                 func_U_0040C4F8(self, 4, 1);
             } else if (func_U_00392E68(self, 1) != 0) {
-                state->unk_338 = 1;
+                state->post_index = 1;
                 if (state->unk_344 != 0) {
                     func_U_0040C4F8(self, 4, 1);
                 } else {
@@ -210,15 +210,15 @@ void ambush_enemy_update_us(struct AmbushEnemyRecord *self) {
         }
         break;
     case 1:
-        if (state->unk_234 != 1 && func_U_0041C800(self) == 0 && self->state != 10) {
+        if (state->target_valid != 1 && func_U_0041C800(self) == 0 && self->state != 10) {
             func_U_0040C4F8(self, 6, 0);
-            state->unk_32C = func_U_0040AE68(0x244, 0x258);
+            state->timer = func_U_0040AE68(0x244, 0x258);
         }
         break;
     case 2:
         r = func_U_0041A988(self, &st->reaction);
-        if (func_U_0041C7D8(self) != 0 && self->unk_94 == 2) {
-            idx2 = state->unk_338 ? state->unk_318 : state->unk_300;
+        if (func_U_0041C7D8(self) != 0 && self->prev_state == 2) {
+            idx2 = state->post_index ? state->unk_318 : state->moby_index;
             if (idx2 != -1) {
                 u8 *m = moby_table_base_aquatos_sewers_us + (idx2 << 8);
                 func_U_00418878(m, 0x4FFF, zero_vector_us, 3.0f, 6.0f, 3.0f, 6.0f, 255, -1.0f, -1.0f, 180, 0, 0, 35, 1.0f, 1.0f,
@@ -227,8 +227,8 @@ void ambush_enemy_update_us(struct AmbushEnemyRecord *self) {
                     0, 3);
                 func_U_0040B810(m, 0, 3);
                 func_U_00400B60(m);
-                if (state->unk_338 == 0) {
-                    state->unk_300 = -1;
+                if (state->post_index == 0) {
+                    state->moby_index = -1;
                 } else {
                     state->unk_318 = -1;
                 }
@@ -249,8 +249,8 @@ void ambush_enemy_update_us(struct AmbushEnemyRecord *self) {
                     func_U_0038E3E0(self, &p);
                 }
             }
-            if (state->unk_300 != -1) {
-                u8 *m = moby_table_base_aquatos_sewers_us + (state->unk_300 << 8);
+            if (state->moby_index != -1) {
+                u8 *m = moby_table_base_aquatos_sewers_us + (state->moby_index << 8);
                 func_U_00418878(m, 0x4FFF, zero_vector_us, 3.0f, 6.0f, 3.0f, 6.0f, 255, -1.0f, -1.0f, 180, 0, 0, 35, 1.0f, 1.0f,
                     0, 3);
                 func_U_00418878(m, 0x4FFF, zero_vector_us, 3.0f, 6.0f, 3.0f, 6.0f, 255, -1.0f, -1.0f, 180, 0, 0, 35, 1.0f, 1.0f,
@@ -270,11 +270,11 @@ void ambush_enemy_update_us(struct AmbushEnemyRecord *self) {
             return;
         }
         if (r & 2) {
-            if (state->unk_234 == 1) {
+            if (state->target_valid == 1) {
                 func_U_0040C4F8(self, 4, 1);
             } else {
                 func_U_0040C4F8(self, 1, 0);
-                state->unk_32C = func_U_0040AE68(0x244, 0x258);
+                state->timer = func_U_0040AE68(0x244, 0x258);
             }
         }
         break;
@@ -287,7 +287,7 @@ void ambush_enemy_update_us(struct AmbushEnemyRecord *self) {
         }
         break;
     case 2:
-        i2 = state->unk_338 ? state->unk_308 : state->unk_2F0;
+        i2 = state->post_index ? state->unk_308 : state->unk_2F0;
         path = map_path_table_aquatos_sewers_us[i2];
         if (func_U_0041C7D8(self) != 0) {
             if (level_current_us == 8) {
@@ -307,15 +307,15 @@ void ambush_enemy_update_us(struct AmbushEnemyRecord *self) {
             moby->rotation.z = func_U_003D8118(state->unk_220 - moby->position.x, state->unk_224 - moby->position.y);
         }
         if (func_U_004151D0(self, 20.0f) != 0 && moby->prev_seq == 0) {
-            u8 *m = moby_table_base_aquatos_sewers_us + ((state->unk_338 ? state->unk_318 : state->unk_300) << 8);
+            u8 *m = moby_table_base_aquatos_sewers_us + ((state->post_index ? state->unk_318 : state->moby_index) << 8);
             func_U_00418878(m, 0x4FFF, zero_vector_us, 3.0f, 6.0f, 3.0f, 6.0f, 255, -1.0f, -1.0f, 180, 0, 0, 35, 1.0f, 1.0f,
                 0, 3);
             func_U_00418878(m, 0x4FFF, zero_vector_us, 3.0f, 6.0f, 3.0f, 6.0f, 255, -1.0f, -1.0f, 180, 0, 0, 35, 1.0f, 1.0f,
                 0, 3);
             func_U_0040B810(m, 0, 3);
             func_U_00400B60(m);
-            if (state->unk_338 == 0) {
-                state->unk_300 = -1;
+            if (state->post_index == 0) {
+                state->moby_index = -1;
             } else {
                 state->unk_318 = -1;
             }
@@ -327,10 +327,10 @@ void ambush_enemy_update_us(struct AmbushEnemyRecord *self) {
     case 10: {
         f32 h;
         h = func_U_0040D3E0(self->unk_10, 0x10, 0, 0.5f);
-        if (h < 959.0f && state->unk_34C >= 959.0f) {
+        if (h < 959.0f && state->position_z >= 959.0f) {
             h = 959.0f;
         }
-        if (h < 959.0f && state->unk_34C >= 959.0f) {
+        if (h < 959.0f && state->position_z >= 959.0f) {
             h = 959.0f;
         }
         moby->position.z -= 0.583333373f;
@@ -346,15 +346,15 @@ void ambush_enemy_update_us(struct AmbushEnemyRecord *self) {
         break;
     }
     case 4:
-        idx = state->unk_338 ? state->unk_308 : state->unk_2F0;
+        idx = state->post_index ? state->unk_308 : state->unk_2F0;
         if (func_U_0041C7D8(self) != 0) {
-            state->unk_A8 &= ~4;
-            state->unk_A8 &= ~0x10;
-            state->unk_78 = 0.7f;
-            state->unk_7C = 0.7f;
+            state->flags &= ~4;
+            state->flags &= ~0x10;
+            state->step_up = 0.7f;
+            state->step_down = 0.7f;
             moby->mode_flags &= ~0x100;
-            state->unk_80 = 12.566371f;
-            state->unk_A8 |= 3;
+            state->max_slope = 12.566371f;
+            state->flags |= 3;
             if (idx != -1) {
                 path = map_path_table_aquatos_sewers_us[idx];
                 d0 = func_U_003D7CC8(&path->pts[0], &st->position);
@@ -369,25 +369,25 @@ void ambush_enemy_update_us(struct AmbushEnemyRecord *self) {
             }
         }
         if (idx == -1) {
-            func_U_0041F200(self, &st->target);
-            if (func_U_003D7C70(self->unk_10, &st->target) < ambush_enemy_strike_range_us) {
+            func_U_0041F200(self, &st->target_info.position);
+            if (func_U_003D7C70(self->unk_10, &st->target_info.position) < ambush_enemy_strike_range_us) {
                 func_U_0040C4F8(self, 9, -1);
             }
         } else {
             r4 = func_U_00420788(self, idx);
-            if (func_U_003D7C70(self->unk_10, &st->target) < ambush_enemy_strike_range_us) {
+            if (func_U_003D7C70(self->unk_10, &st->target_info.position) < ambush_enemy_strike_range_us) {
                 func_U_0040C4F8(self, 9, -1);
-            } else if (r4 != 0 || self->unk_96 > 60) {
+            } else if (r4 != 0 || self->state_time > 60) {
                 func_U_0040C4F8(self, 7, -1);
             }
-            if (func_U_003D7C70(self->unk_10, &st->target) < 6.0f) {
+            if (func_U_003D7C70(self->unk_10, &st->target_info.position) < 6.0f) {
                 func_U_0040C4F8(self, 7, -1);
                 if (moby->cur_seq != 4) {
                     func_U_0040C1B8(self, 4, 0, 10);
                 }
             }
         }
-        if (func_U_0041CB00(&st->target, state->unk_338 ? state->unk_310 : state->unk_2F8) == 0) {
+        if (func_U_0041CB00(&st->target_info.position, state->post_index ? state->unk_310 : state->shape_group) == 0) {
             func_U_0040C4F8(self, 6, -1);
         }
         func_U_0040D8E8(self, self->unk_10, 0x10000, 0, 1, 0, D_U_001DDD00, 5.0f, 1.0f);
@@ -397,7 +397,7 @@ void ambush_enemy_update_us(struct AmbushEnemyRecord *self) {
             func_U_0040C1B8(self, 3, 0, 10);
         }
         func_U_0041F200(self, &st->position);
-        if (func_U_003D7C70(self->unk_10, &st->position) < state->unk_A4) {
+        if (func_U_003D7C70(self->unk_10, &st->position) < state->stop_distance) {
             func_U_0040C4F8(self, 1, 0);
         }
         break;
@@ -416,21 +416,21 @@ void ambush_enemy_update_us(struct AmbushEnemyRecord *self) {
     case 8:
         func_U_004206B0(self, func_U_003D8118(state->unk_220 - moby->position.x, state->unk_224 - moby->position.y));
         if (func_U_0041C7D8(self) != 0) {
-            state->unk_348 = 0;
+            state->counter = 0;
         }
         if (moby->anim_flags & 2) {
             func_U_0040C4F8(self, 4, -1);
         }
-        if (func_U_00400E40(self) > ambush_enemy_shoot_anim_frame_us && state->unk_348 < ambush_enemy_volley_shot_count_us) {
+        if (func_U_00400E40(self) > ambush_enemy_shoot_anim_frame_us && state->counter < ambush_enemy_volley_shot_count_us) {
             vu0_v4 tgt;
             vu0_v4 muz;
             vu0_v4 dir;
             f32 d, sp;
             vu0_v4 *pv;
-            d = func_U_003D7C70(self->unk_10, &st->target);
-            tgt = *(vu0_v4 *)&st->target;
+            d = func_U_003D7C70(self->unk_10, &st->target_info.position);
+            tgt = *(vu0_v4 *)&st->target_info.position;
             pv = &tgt;
-            if (state->unk_348 != 0) {
+            if (state->counter != 0) {
                 func_U_00412F60(pv, ambush_enemy_aim_jitter_per_unit_us * d);
             }
             sp = ambush_enemy_shot_speed_per_unit_us * d;
@@ -440,7 +440,7 @@ void ambush_enemy_update_us(struct AmbushEnemyRecord *self) {
             func_U_003D7D78(&dir, &dir, sp);
             dir.z = func_U_0040E9F8(&muz, pv, 0, sp, -(ambush_enemy_shot_gravity_us * 0.000277777785f));
             func_U_00393930(&muz, &dir, self, 5.0f, ambush_enemy_shot_gravity_us);
-            state->unk_348++;
+            state->counter++;
         }
         break;
     case 9:

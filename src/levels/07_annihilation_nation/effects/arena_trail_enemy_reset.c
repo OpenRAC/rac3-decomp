@@ -24,7 +24,7 @@ void arena_trail_enemy_reset(struct Moby *moby) {
     struct ArenaTrailEnemyVars *pvars = moby->pvar;
 
     pvars->unk_56C = 0;
-    pvars->unk_188 &= ~0x10;
+    pvars->walker_flags &= ~0x10;
     arena_enemy_deactivate(moby);
     arena_trail_enemy_set_state(moby, 1);
 }
@@ -61,25 +61,25 @@ void arena_trail_enemy_set_state(void *moby_ptr, s32 state) {
         break;
     case 4:
         if (moby->cur_seq != 4) moby_anim_blend(moby_ptr, 4, 0, 4);
-        pvars->unk_170 = 0.0026000002399086952f;
-        pvars->unk_174 = 0.0026000002399086952f;
-        pvars->unk_178 = 0.1300000101327896f;
+        pvars->accel = 0.0026000002399086952f;
+        pvars->brake = 0.0026000002399086952f;
+        pvars->max_speed = 0.1300000101327896f;
         moby->mode_flags |= 0x5000;
         break;
     case 6:
         if (moby->cur_seq != 3) moby_anim_blend(moby_ptr, 3, 0, 4);
         break;
     case 7:
-        pvars->unk_170 = 0.0026000002399086952f;
-        pvars->unk_174 = 0.0026000002399086952f;
-        pvars->unk_178 = 0.1300000101327896f;
+        pvars->accel = 0.0026000002399086952f;
+        pvars->brake = 0.0026000002399086952f;
+        pvars->max_speed = 0.1300000101327896f;
         if (moby->cur_seq != 4) moby_anim_blend(moby_ptr, 4, 0, 4);
         break;
     case 8:
-        pvars->unk_188 |= 0x10;
-        pvars->unk_170 = 0.0014000000664964318f;
-        pvars->unk_174 = 0.0014000000664964318f;
-        pvars->unk_178 = 0.07000000774860382f;
+        pvars->walker_flags |= 0x10;
+        pvars->accel = 0.0014000000664964318f;
+        pvars->brake = 0.0014000000664964318f;
+        pvars->max_speed = 0.07000000774860382f;
         if (moby->cur_seq != 3) moby_anim_blend(moby_ptr, 3, 0, 4);
         break;
     case 10:
@@ -105,10 +105,10 @@ void arena_trail_enemy_set_state(void *moby_ptr, s32 state) {
         if (moby->cur_seq != 8) moby_anim_blend(moby_ptr, 8, 0, 2);
         break;
     case 13:
-        pvars->unk_188 |= 0x10;
-        pvars->unk_170 = 0.0014000000664964318f;
-        pvars->unk_174 = 0.0014000000664964318f;
-        pvars->unk_178 = 0.07000000774860382f;
+        pvars->walker_flags |= 0x10;
+        pvars->accel = 0.0014000000664964318f;
+        pvars->brake = 0.0014000000664964318f;
+        pvars->max_speed = 0.07000000774860382f;
         if (moby->cur_seq != 3) moby_anim_blend(moby_ptr, 3, 0, 4);
         break;
     }
@@ -143,7 +143,7 @@ void arena_trail_enemy_approach(struct Moby *moby, f32 radius)
     f32 angle;
     f32 target_yaw;
 
-    vec_offset_by_angle_xy(&goal, &pvars->unk_130, pvars->unk_254, radius);
+    vec_offset_by_angle_xy(&goal, &pvars->target_info.position, pvars->unk_254, radius);
     if ((annihilation_frame_counter & 7) == (((s32)moby >> 8) & 7)) {
         arena_group_spread_angle(pvars->controller, moby, 0, 0, radius);
         pvars->yaw = arena_steer_turn(pvars->controller, moby, &goal,
@@ -154,13 +154,13 @@ void arena_trail_enemy_approach(struct Moby *moby, f32 radius)
     walker_step_weaving(moby, &goal, pvars->yaw);
     vec_sub_ba(&movement, &moby->position, &old_position);
     pvars->unk_56C = angle_add(pvars->unk_56C, vec3_dot(&movement, moby->matrix) / 0.3f);
-    if ((pvars->unk_188 & 0x10) && dist2_xy(&old_position, position) > 0.0001f) {
+    if ((pvars->walker.flags & 0x10) && dist2_xy(&old_position, position) > 0.0001f) {
         angle = fast_atan2(moby->position.x - old_position.x, moby->position.y - old_position.y);
-        target_yaw = fast_atan2(pvars->unk_130.x - moby->position.x, pvars->unk_130.y - moby->position.y);
+        target_yaw = fast_atan2(pvars->target_info.position.x - moby->position.x, pvars->target_info.position.y - moby->position.y);
         if (angle_between(target_yaw, angle) > 1.5707964f) {
             angle = angle_add(angle, 3.1415927f);
         }
-        angle_approach(&moby->rotation.z, pvars->unk_204, 0, angle, pvars->accel, pvars->top, pvars->unk_16C);
+        angle_approach(&moby->rotation.z, &pvars->walker.turn_speed, 0, angle, pvars->walker.turn_accel, pvars->walker.turn_brake, pvars->walker.max_turn_speed);
     }
 }
 /* localdecomp:end func_L07_003ACD58 */

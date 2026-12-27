@@ -24,11 +24,11 @@ typedef struct HeroShowMobysView {
     u8 pad428[0x450 - 0x428];
     HeroShowItemSlot slot[6];
     u8 pad630[0x19E4 - 0x630];
-    u8 unk_19E4;
+    u8 state;
     u8 pad19E5[0x1A0B - 0x19E5];
-    u8 unk_1A0B;
+    u8 no_firing;
     u8 pad1A0C[0x1A10 - 0x1A0C];
-    u8 unk_1A10;
+    u8 fall_fade_pending;
     u8 pad1A11[0x2480 - 0x1A11];
     s16 unk_2480;
     u8 pad2482[0x251C - 0x2482];
@@ -52,7 +52,7 @@ void hero_mobys_show_mp(HeroShowMobysView *hero) {
     s32 state;
 
     hero->unk_424->mode_flags &= 0xFFFE;
-    slot = &hero->unk_19E4;
+    slot = &hero->state;
     if (*slot == 0) {
         state = 0;
     } else {
@@ -87,7 +87,7 @@ void hero_mobys_show_mp(HeroShowMobysView *hero) {
         if (hero->slot[3].a) hero->slot[3].a->mode_flags |= 0x41;
         if (hero->slot[3].b) hero->slot[3].b->mode_flags |= 0x41;
     }
-    if ((hero->unk_1A10 != 0 && hero->slot[0].unk_28 == 10) || hero->unk_1A0B != 0) {
+    if ((hero->fall_fade_pending != 0 && hero->slot[0].unk_28 == 10) || hero->no_firing != 0) {
         if (hero->slot[0].a) hero->slot[0].a->mode_flags |= 0x41;
     }
 }

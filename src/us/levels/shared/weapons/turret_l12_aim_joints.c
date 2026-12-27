@@ -30,21 +30,21 @@ __asm__(".extern D_001DEF40_sda, 4");
  * within 24 units. */
 void turret_l12_aim_joints_us(struct TurretAimJointsRecord *obj, TurretAimVars *p)
 {
-    if (p->unk_140 == (s32)D_001A4BE0_003D1BE8.body_moby && D_001A4BE0_003D1BE8.vehicle_moby != 0 &&
+    if (p->target == (s32)D_001A4BE0_003D1BE8.body_moby && D_001A4BE0_003D1BE8.vehicle_moby != 0 &&
         D_001A4BE0_003D1BE8.vehicle_moby->oclass == 0x1A17) {
         p->angle = angle_sub_us(p->angle2, obj->angle);
         joint_layer_drive(obj, p->layer, 0, D_001DEF30_sda * 2.0f, D_001DEF34_sda * 2.0f);
-        p->unk_240 = p->unk_278;
+        p->pitch_target = p->aim_pitch;
         joint_layer_drive(obj, p->layer2, 2, D_001DEF3C_sda * 2.0f, D_001DEF40_sda * 2.0f);
     } else {
         p->angle = angle_sub_us(p->angle2, obj->angle);
         joint_layer_drive(obj, p->layer, 0, D_001DEF30_sda, D_001DEF34_sda);
-        p->unk_240 = p->unk_278;
+        p->pitch_target = p->aim_pitch;
         joint_layer_drive(obj, p->layer2, 2, D_001DEF3C_sda, D_001DEF40_sda);
     }
-    if (obj->unk_31 != 0 && vec_distance_squared(camera_transform_rilgar_us, &obj->unk_10) < 576.0f) {
+    if (obj->in_view != 0 && vec_distance_squared(camera_transform_rilgar_us, &obj->unk_10) < 576.0f) {
         moby_ground_probe(obj);
-        obj->unk_6F = 0x16;
+        obj->shadow_range = 0x16;
     }
 }
 /* localdecomp:end func_L12_003D1BE8 */

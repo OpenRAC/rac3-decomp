@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_03.h"
+#include "structs/enemy.h"
 #include "structs/moby.h"
 
 /*
@@ -21,9 +22,9 @@ void vec_set_length_us(void *, void *, f32);
 #include "vu0.h"
 typedef struct {
     /* 0x000 */ u8 pad0[0x130];
-    /* 0x130 */ vu0_v4 pos;
-    /* 0x140 */ u8 pad140[0x1C0];
-    /* 0x300 */ void *unk_300;
+    /* 0x130 */ struct TargetInfo target_info;
+    /* 0x150 */ u8 unk_150[0x1B0];
+    /* 0x300 */ void *moby;
 } LobberAimVars;
 extern f32 vec_length_us(void *);
 extern f32 raycast_down_height_us(void *, s32, s32, f32);
@@ -40,8 +41,8 @@ void lobber_enemy_aim_landing_us(struct Moby *a, void *out, void *opt, s32 flag)
     vu0_v4 t;
     f32 len;
     u8 f = flag;
-    pos = p->pos;
-    moby_point_position_us(p->unk_300, 0, &v0);
+    pos = p->target_info.position;
+    moby_point_position_us(p->moby, 0, &v0);
     if (opt != 0) *(vu0_v4 *)opt = v0;
     vec_sub_ab(&d, &pos, &v0);
     d.z = 0;

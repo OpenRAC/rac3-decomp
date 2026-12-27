@@ -45,6 +45,6 @@ void destructible_take_damage_us(struct Moby *a0) {
         }
     }
     a0->hit = 0xFF;
-    q->health_30 = (f32)q->health_8A;
+    q->damage.health = (f32)q->health_8A;
 }
 /* localdecomp:end func_L09_003D87A0 */

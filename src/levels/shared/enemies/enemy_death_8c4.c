@@ -36,42 +36,42 @@ s32 two_post_enemy_init(struct Moby *self) {
     s32 id;
     s32 b;
 
-    pvars->unk_170 = 10;
-    pvars->unk_1A8 = 2;
-    pvars->unk_171 = 7;
-    pvars->unk_176 = 7;
-    pvars->unk_19C = 0.15f;
-    pvars->unk_1D7 = 1;
-    pvars->unk_1DB = 0xFF;
-    pvars->unk_190 = 0.5f;
-    pvars->unk_194 = 0.5f;
-    pvars->unk_1D8 = 0;
-    pvars->unk_1D9 = 0;
-    pvars->unk_1DA = 0;
-    pvars->unk_218 = 1;
+    pvars->reaction.state = 10;
+    pvars->reaction.behavior = 2;
+    pvars->reaction.light_hit_sequence = 7;
+    pvars->reaction.death_sequence = 7;
+    pvars->reaction.repel = 0.15f;
+    pvars->reaction.no_flinch = 1;
+    pvars->reaction.finish_frame = 0xFF;
+    pvars->reaction.probe_range = 0.5f;
+    pvars->reaction.probe_offset = 0.5f;
+    pvars->reaction.light_hit_key = 0;
+    pvars->reaction.heavy_hit_key = 0;
+    pvars->reaction.death_key = 0;
+    pvars->reaction.unk_B8 = 1;
     moby->scale = moby->pclass->scale * 1.25f;
-    pvars->unk_70 = 2.6f;
-    pvars->unk_74 = 0.5f;
-    pvars->unk_78 = 0.5f;
-    pvars->unk_7C = 1.0f;
-    pvars->unk_80 = 0.7853982f;
-    pvars->unk_A0 = 0.34906584f;
-    pvars->unk_9C = 0.00392f;
+    pvars->walker.radius = 2.6f;
+    pvars->walker.clearance = 0.5f;
+    pvars->walker.step_up = 0.5f;
+    pvars->walker.step_down = 1.0f;
+    pvars->walker.max_slope = 0.7853982f;
+    pvars->walker.turn_limit = 0.34906584f;
+    pvars->walker.gravity = 0.00392f;
     walker_set_params(moby, 0.016f, 0.120000005f, 0.010053097f, 0.25132743f);
-    pvars->unk_58 = 0x14;
-    pvars->unk_5A = 0xE;
-    if (pvars->unk_34 == 0) {
-        pvars->unk_34 = 20;
-        pvars->unk_30 = 20.0f;
+    pvars->damage.look_distance = 0x14;
+    pvars->damage.look_height = 0xE;
+    if (pvars->damage.max_health == 0) {
+        pvars->damage.max_health = 20;
+        pvars->damage.health = 20.0f;
     }
-    pvars->unk_40 = 2.0f;
-    pvars->unk_39 = 1;
-    pvars->unk_3F = 0;
-    pvars->unk_64 = 0;
-    pvars->unk_3E = 1;
+    pvars->damage.aim_height = 2.0f;
+    pvars->damage.hit_sound = 1;
+    pvars->damage.suckable = 0;
+    pvars->damage.riftable = 0;
+    pvars->damage.life_state = 1;
     moby_set_state(moby, 1, 0);
     if (moby->cur_seq != 1) moby_anim_blend(moby, 1, 0, 8);
-    if (pvars->unk_2E0 != -1 || pvars->unk_2F8 != -1) {
+    if (pvars->moby_index != -1 || pvars->moby_index2 != -1) {
         moby_set_state(moby, 11, 3);
         moby->collision = 0;
         moby->mode_flags = (moby->mode_flags | 0x41) & 0xEFFF;
@@ -81,13 +81,13 @@ s32 two_post_enemy_init(struct Moby *self) {
        above zero. */
     id = moby->uid;
     if (checkpoint_saved_record.arr[(s16)id] || (b = moby_kill_counts[((s16)id >> 1) + (level_current << 10)], (id & 1) ? (b >> 4) & 7 : b & 7)) {
-        if (pvars->unk_2E0 != -1) {
-            u8 *linked = moby_array + (pvars->unk_2E0 << 8);
+        if (pvars->moby_index != -1) {
+            u8 *linked = moby_array + (pvars->moby_index << 8);
             moby_killed(linked, 0, 3);
             moby_remove(linked);
         }
-        if (pvars->unk_2F8 != -1) {
-            u8 *linked = moby_array + (pvars->unk_2F8 << 8);
+        if (pvars->moby_index2 != -1) {
+            u8 *linked = moby_array + (pvars->moby_index2 << 8);
             moby_killed(linked, 0, 3);
             moby_remove(linked);
         }
@@ -139,25 +139,25 @@ void enemy_death_8c4(struct Moby *self) {
             }
         }
     }
-    if (pvars->unk_2E0 != -1) {
-        u8 *m = moby_array + (pvars->unk_2E0 << 8);
+    if (pvars->moby_index != -1) {
+        u8 *m = moby_array + (pvars->moby_index << 8);
         crate_debris_spawn(m, 0x4FFF, spark_zero_velocity, 3.0f, 6.0f, 3.0f, 6.0f, 255,
                           -1.0f, -1.0f, 180, 0, 0, 35, 1.0f, 1.0f, 0, 3);
         crate_debris_spawn(m, 0x4FFF, spark_zero_velocity, 3.0f, 6.0f, 3.0f, 6.0f, 255,
                           -1.0f, -1.0f, 180, 0, 0, 35, 1.0f, 1.0f, 0, 3);
         moby_killed(m, 0, 3);
         moby_remove(m);
-        pvars->unk_2E0 = -1;
+        pvars->moby_index = -1;
     }
-    if (pvars->unk_2F8 != -1) {
-        u8 *m = moby_array + (pvars->unk_2F8 << 8);
+    if (pvars->moby_index2 != -1) {
+        u8 *m = moby_array + (pvars->moby_index2 << 8);
         crate_debris_spawn(m, 0x4FFF, spark_zero_velocity, 3.0f, 6.0f, 3.0f, 6.0f, 255,
                           -1.0f, -1.0f, 180, 0, 0, 35, 1.0f, 1.0f, 0, 3);
         crate_debris_spawn(m, 0x4FFF, spark_zero_velocity, 3.0f, 6.0f, 3.0f, 6.0f, 255,
                           -1.0f, -1.0f, 180, 0, 0, 35, 1.0f, 1.0f, 0, 3);
         moby_killed(m, 0, 3);
         moby_remove(m);
-        pvars->unk_2F8 = -1;
+        pvars->moby_index2 = -1;
     }
     moby_killed(moby, 0, 3);
 }

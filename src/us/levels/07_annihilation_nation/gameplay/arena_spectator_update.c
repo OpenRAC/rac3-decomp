@@ -39,7 +39,7 @@ void arena_spectator_update_us(struct ArenaSpectatorRecord *obj) {
     switch (obj->state) {
     case 1:
         if (moby_state_entered(obj) != 0) {
-            prev = obj->unk_43;
+            prev = obj->cur_seq;
             if (prev != func_00382468(2)) {
                 anim = func_00382468(2);
                 moby_anim_blend_us(obj, anim, 0, 10);
@@ -53,7 +53,7 @@ void arena_spectator_update_us(struct ArenaSpectatorRecord *obj) {
         break;
     case 2:
         if (moby_state_entered(obj) != 0) {
-            prev = obj->unk_43;
+            prev = obj->cur_seq;
             if (prev != func_00382468(2) + 2) {
                 anim = func_00382468(2);
                 moby_anim_blend_us(obj, anim + 2, 0, 10);
@@ -71,11 +71,11 @@ void arena_spectator_update_us(struct ArenaSpectatorRecord *obj) {
         heading = vec3_scale_in_place_us(obj->unk_10 - v[0], obj->unk_14 - v[1]);
         if (angle_between_us(heading, angle) < arena_spectator_wave_half_width_us
             || angle_between_us(heading, angle_add_us(angle, 3.1415927f)) < arena_spectator_wave_half_width_us) {
-            if (obj->unk_43 != 4) {
+            if (obj->cur_seq != 4) {
                 moby_anim_blend_us(obj, 4, 0, 10);
             }
-        } else if (obj->unk_60 & 2) {
-            prev = obj->unk_43;
+        } else if (obj->anim_flags & 2) {
+            prev = obj->cur_seq;
             if (prev != func_00382468(2)) {
                 anim = func_00382468(2);
                 moby_anim_blend_us(obj, anim, 0, 10);

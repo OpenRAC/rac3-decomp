@@ -40,16 +40,16 @@ void walker_move_to_us(struct Moby *self, struct WalkerRecord *d, f32 *tgt, f32 
     f32 *pos;
 
     if ((d->flags & 0x10) == 0) {
-        angle_approach(&self->rotation.z, ang, d->goal, d->slew, d->accel, &d->top, 0);
+        angle_approach(&self->rotation.z, ang, d->turn_accel, d->turn_brake, d->max_turn_speed, &d->turn_speed, 0);
     }
     gap = angle_between_us(self->rotation.z, ang);
     if ((d->flags & 0x10) == 0 && d->turn_limit < gap) {
         qzero(v0);
-        if (d->top * 30.0f < gap - d->turn_limit) {
-            d->unk_9C |= 2;
+        if (d->turn_speed * 30.0f < gap - d->turn_limit) {
+            d->state |= 2;
         }
     } else {
-        d->unk_9C &= -3;
+        d->state &= -3;
         if (d->flags & 0x400) {
             d->goal_distance = vec_distance_us(&self->position, tgt);
         } else {
@@ -58,11 +58,11 @@ void walker_move_to_us(struct Moby *self, struct WalkerRecord *d, f32 *tgt, f32 
         if (d->goal_distance <= d->stop_distance) {
             qzero(v0);
         } else {
-            sp = sqrt_asm((d->goal_distance - d->stop_distance) * 2.0f * d->max_length2);
+            sp = sqrt_asm((d->goal_distance - d->stop_distance) * 2.0f * d->brake);
             lim = d->max_speed;
             if (lim < sp) sp = lim;
-            if (d->timer != 0 && self->oclass != 0x16BD) {
-                a = fast_atan2_us(d->position.x - self->position.x, d->position.y - self->position.y);
+            if (d->blocked_frames != 0 && self->oclass != 0x16BD) {
+                a = fast_atan2_us(d->contact.x - self->position.x, d->contact.y - self->position.y);
                 yw = angle_add_us(a, 3.14159012f);
                 ang = angle_sub_us(ang, yw);
                 if (D_L01_001D7DD0_45AAD8 < ang) ang = D_L01_001D7DD0_45AAD8;
@@ -79,44 +79,44 @@ void walker_move_to_us(struct Moby *self, struct WalkerRecord *d, f32 *tgt, f32 
             }
         }
     }
-    vec_sub_ab(v1, v0, &d->height);
-    pos = &d->height.x;
+    vec_sub_ab(v1, v0, &d->velocity);
+    pos = &d->velocity.x;
     if ((d->flags & 0x400) == 0) *(s32 *)&v1[2] = 0;
     if (vec3_dot_us(v0, pos) > 0.0f) {
-        vec_clamp_length_us(v1, d->max_length);
+        vec_clamp_length_us(v1, d->accel);
     } else {
-        vec_clamp_length_us(v1, d->max_length2);
+        vec_clamp_length_us(v1, d->brake);
     }
-    vec_add_ab(&d->height, &d->height, v1);
+    vec_add_ab(&d->velocity, &d->velocity, v1);
     if (d->flags & 0x400) {
-        d->moved = vec_length_us(pos);
+        d->speed = vec_length_us(pos);
     } else {
-        d->moved = vec_length_xy_us(pos);
+        d->speed = vec_length_xy_us(pos);
     }
     if ((d->flags & 4) == 0) {
         f32 h0 = d->ground_z;
         f32 h1 = self->position.z;
         if (h0 < h1) {
-            if (d->counter2 < 2) {
+            if (d->air_frames < 2) {
                 if (h1 - h0 < 0.15f) {
-                    u8 *w = &d->normal;
-                    a = fast_atan2_us(d->normal.z, vec_length_xy_us(w));
+                    u8 *w = &d->ground_normal;
+                    a = fast_atan2_us(d->ground_normal.z, vec_length_xy_us(w));
                     if (0.08726646f < a) {
-                        if (-vec3_dot_us(pos, w) < d->height.z) {
-                            d->height.z = -vec3_dot_us(pos, w);
+                        if (-vec3_dot_us(pos, w) < d->velocity.z) {
+                            d->velocity.z = -vec3_dot_us(pos, w);
                         }
                     }
                 }
             }
-            d->height.z = d->height.z - d->unk_2C;
-            if (d->counter == 0) {
-                d->unk_94 |= 0x20;
+            d->velocity.z = d->velocity.z - d->gravity;
+            if (d->ground_frames == 0) {
+                d->status |= 0x20;
             }
         } else {
             f32 e = h0 - h1;
-            if (e < d->height.z) d->height.z = e;
-            else if (d->height.z < 0.0f) d->height.z = 0.0f;
-            approach_eased_speed_us(&d->height.z, d->ground_z - self->position.z, 0.011111111f, 0.011111111f, 1.0f);
+            if (e < d->velocity.z) d->velocity.z = e;
+            else if (d->velocity.z < 0.0f) d->velocity.z = 0.0f;
+            approach_eased_speed_us(&d->velocity.z, d->ground_z - self->position.z, 0.011111111f, 0.011111111f, 1.0f);
         }
     }
 }

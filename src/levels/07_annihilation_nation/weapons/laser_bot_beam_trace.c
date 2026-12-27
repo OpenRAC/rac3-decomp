@@ -74,7 +74,7 @@ void laser_bot_beam_trace(void *moby_ptr) {
             vars->hit_distance = 1.0f;
         }
         if (coll_line_result.moby == hero_moby[0]) {
-            vars->unk_4D7 = 1;
+            vars->active = 1;
         }
     }
 }

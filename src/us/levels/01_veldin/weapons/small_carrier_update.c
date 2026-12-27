@@ -73,7 +73,7 @@ void small_carrier_update_us(struct Moby *self) {
             if (moby_substate_entered(self) != 0 || self->state == 3) {
                 moby_set_state(self, 2, -1);
             }
-            if (p->unk_234 == 1) {
+            if (p->target_info.valid == 1) {
                 moby_set_state(self, 1, 1);
             }
         }
@@ -81,7 +81,7 @@ void small_carrier_update_us(struct Moby *self) {
     case 1:
         if (self->state != 8) {
             moby_substate_entered(self);
-            if (p->unk_234 == st) {
+            if (p->target_info.valid == st) {
                 moby_change_state(self, 4, -1);
             } else {
                 i2 = p->unk_33E;
@@ -104,11 +104,11 @@ void small_carrier_update_us(struct Moby *self) {
         if (self->cur_seq != 1) {
             moby_anim_blend_us(self, 1, 0, 10);
         }
-        if (p->unk_320 != -1) {
-            sp90.x = fast_cos_us(fast_atan2_us(p->unk_220 - self->position.x, p->unk_224 - self->position.y));
-            sp90.y = fast_sin_us(fast_atan2_us(p->unk_220 - self->position.x, p->unk_224 - self->position.y));
+        if (p->path_index != -1) {
+            sp90.x = fast_cos_us(fast_atan2_us(p->target_info.position.x - self->position.x, p->target_info.position.y - self->position.y));
+            sp90.y = fast_sin_us(fast_atan2_us(p->target_info.position.x - self->position.x, p->target_info.position.y - self->position.y));
             sp90.z = 0;
-            *(vu0_q *)&spA0 = ((MapPathTableData *)D_L01_0021F740_003BB5B0[p->unk_320])->unk_10;
+            *(vu0_q *)&spA0 = ((MapPathTableData *)D_L01_0021F740_003BB5B0[p->path_index])->unk_10;
             vec_sub_ab(&spA0, &spA0, &self->position);
             f12 = vec_length_us(&spA0);
             approach_eased_speed_us(&p->vel_x, f12, p->unk_338 * 0.00027777778f, p->unk_338 * 0.00027777778f, p->unk_334 * 0.016666668f);
@@ -124,19 +124,19 @@ void small_carrier_update_us(struct Moby *self) {
             if (self->cur_seq != 0) {
                 moby_anim_blend_us(self, 0, 0, 10);
             }
-            p->unk_32C = 5;
+            p->timer = 5;
             i3 = p->unk_33E;
             if (i3 == -1 || (ent = (struct SoundSlot *)&D_001A30B0_003BB5B0[i3])->owner != self || ent->state == 0) {
                 p->unk_33E = moby_play_sound_us(0, 4, self);
             }
         }
-        if (p->unk_320 != -1) {
-            sp90.x = fast_cos_us(fast_atan2_us(p->unk_220 - self->position.x, p->unk_224 - self->position.y));
-            sp90.y = fast_sin_us(fast_atan2_us(p->unk_220 - self->position.x, p->unk_224 - self->position.y));
+        if (p->path_index != -1) {
+            sp90.x = fast_cos_us(fast_atan2_us(p->target_info.position.x - self->position.x, p->target_info.position.y - self->position.y));
+            sp90.y = fast_sin_us(fast_atan2_us(p->target_info.position.x - self->position.x, p->target_info.position.y - self->position.y));
             sp90.z = 0;
             f20 = self->matrix[1].x * sp90.x + self->matrix[1].y * sp90.y;
             f21 = sp90.z;
-            e = D_L01_0021F740_003BB5B0[p->unk_320];
+            e = D_L01_0021F740_003BB5B0[p->path_index];
             t = e + 0x10;
             if (!(f21 < f20)) {
                 t = t + (*(s32 *)e - 1) * 16;
@@ -151,22 +151,22 @@ void small_carrier_update_us(struct Moby *self) {
             vec_set_length_us(&spA0, &spA0, p->vel_x);
             walker_move_by(self, &spA0);
         }
-        angle_approach(&self->rotation.z, p->rate, 0.027777778f, 0.027777778f, 1.6666667f, &p->top, 0);
+        angle_approach(&self->rotation.z, p->rate, 0.027777778f, 0.027777778f, 1.6666667f, &p->walker.turn_speed, 0);
         moby_point_position_us(self, 0, &sp90);
-        f12 = angle_sub_us(fast_atan2_us(vec_distance_xy_us(&p->unk_220, &sp90), sp90.z - p->unk_228), self->rotation.y);
+        f12 = angle_sub_us(fast_atan2_us(vec_distance_xy_us(&p->target_info.position.x, &sp90), sp90.z - p->target_info.position.z), self->rotation.y);
         if (1.5707964f < f12) {
             f12 = 1.5707964f;
         } else if (f12 < 0.0f) {
             f12 = 0.0f;
         }
         p->unk_2D4 = f12;
-        if (timer_tick_short_us(&p->unk_32C)) {
+        if (timer_tick_short_us(&p->timer)) {
             moby_point_position_us(self, 0xC, &spA0);
             moby_point_position_us(self, 0xB, &spB0);
             vec_sub_ab(&spC0, &spB0, &spA0);
             vec_set_length_us(&spC0, &spC0, 0.58333337f);
             small_carrier_fire_shot_us(self, 0);
-            p->unk_32C = 5;
+            p->timer = 5;
         }
         break;
     case 8:
@@ -175,7 +175,7 @@ void small_carrier_update_us(struct Moby *self) {
                 p->point_count++;
             }
         }
-        r = enemy_knockback_update(self, p->hit_block);
+        r = enemy_knockback_update(self, &p->reaction.pulse.timer);
         i4 = p->unk_33E;
         if (i4 != -1) {
             ent = (struct SoundSlot *)&D_001A30B0_003BB5B0[i4];
@@ -184,7 +184,7 @@ void small_carrier_update_us(struct Moby *self) {
             }
             p->unk_33E = -1;
         }
-        if ((r & 1) || p->unk_30 <= 0.0f) {
+        if ((r & 1) || p->health <= 0.0f) {
             i5 = p->h33C;
             if (i5 != -1) {
                 ent = (struct SoundSlot *)&D_001A30B0_003BB5B0[i5];

@@ -64,7 +64,7 @@ void hud_health_draw(void) {
     else initial = hero_max_health[0];
     max_health = initial;
     if (hero_short[0].state == 0x31 && hero_short[0].vehicle_moby &&
-        (hero_short[0].vehicle_moby->unk_AA == 0x1A17 || hero_short[0].vehicle_moby->unk_AA == 0x107E)) {
+        (hero_short[0].vehicle_moby->oclass == 0x1A17 || hero_short[0].vehicle_moby->oclass == 0x107E)) {
         struct DamageRecord *damage_record = moby_damage_record(hero_short[0].vehicle_moby);
         if (damage_record) {
             health_points = (s32)(damage_record->health * 100.0f / damage_record->max_health);

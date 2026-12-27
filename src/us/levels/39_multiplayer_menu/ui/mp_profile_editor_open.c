@@ -7,14 +7,14 @@
 /* localdecomp:start func_L39_006B47D0 */
 typedef struct ProfileEditorScreen {
     char _p0[0x110];
-    struct MpWidget *unk_110;
+    struct MpWidget *first_item;
     char _p1[0xC];
     struct MpWidget *unk_120;
     char _p2[0x184];
-    s32 unk_2A8;
+    s32 editor_state;
     char _p3[8];
-    s32 unk_2B4;
-    s32 unk_2B8;
+    s32 skin21_progress;
+    s32 skin18_progress;
 } ProfileEditorScreen;
 
 extern void mp_menu_slot_push(s32);
@@ -44,11 +44,11 @@ void mp_profile_editor_open_us(ProfileEditorScreen *menu) {
     mp_menu_enter(menu);
     mp_profile_editor_setup_skins(menu);
     mp_profile_editor_layout_us(menu);
-    menu->unk_2A8 = 1;
+    menu->editor_state = 1;
     save_slot_screen_set_mode(0xA);
     D_001DDA14_sda = 0;
-    menu->unk_2B4 = -1;
-    menu->unk_2B8 = -1;
-    (*(struct MpWidgetMethods **)&menu->unk_110->vtable)->set_shrink_to_fit(menu->unk_110, 1, f, 0.0f);
+    menu->skin21_progress = -1;
+    menu->skin18_progress = -1;
+    (*(struct MpWidgetMethods **)&menu->first_item->vtable)->set_shrink_to_fit(menu->first_item, 1, f, 0.0f);
 }
 /* localdecomp:end func_L39_006B47D0 */

@@ -57,8 +57,8 @@ void collapsing_l09_platform_update_us(struct Moby *a0) {
                     collapsing_platform_trigger_us(moby_array_base_tyhrranosis_us + (h << 8), st->delay - 10);
                 }
             }
-            if (st->unk_60 != -1) {
-                struct Moby *e = (struct Moby *)(moby_array_base_tyhrranosis_us + (st->unk_60 << 8));
+            if (st->moby_index != -1) {
+                struct Moby *e = (struct Moby *)(moby_array_base_tyhrranosis_us + (st->moby_index << 8));
                 struct Moby *e2 = (struct Moby *)(moby_array_base_tyhrranosis_us + (**(s32 **)&e->pvar << 8));
                 *(s32 *)&((struct SoundSlot *)e2->pvar)->owner = 8;
             }
@@ -72,16 +72,16 @@ void collapsing_l09_platform_update_us(struct Moby *a0) {
             st->position = a0->position;
             vec_random_direction_length(&tmp, 0.0f, 0.1f);
             vec_add_ab(&a0->position, &a0->position, &tmp);
-            if (st->unk_60 != -1) {
-                m = moby_array_base_tyhrranosis_us + (st->unk_60 << 8);
+            if (st->moby_index != -1) {
+                m = moby_array_base_tyhrranosis_us + (st->moby_index << 8);
                 vec_add_ba(m + 0x10, m + 0x10, &tmp);
             }
             st->unk_66 = 0;
         } else {
             vec_sub_ab(&tmp, &st->position, &a0->position);
             a0->position = st->position;
-            if (st->unk_60 != -1) {
-                m = moby_array_base_tyhrranosis_us + (st->unk_60 << 8);
+            if (st->moby_index != -1) {
+                m = moby_array_base_tyhrranosis_us + (st->moby_index << 8);
                 vec_add_ba(m + 0x10, m + 0x10, &tmp);
             }
             st->unk_66 = 1;
@@ -91,8 +91,8 @@ void collapsing_l09_platform_update_us(struct Moby *a0) {
         if (moby_state_entered(a0)) {
             vec_sub_ab(&tmp, &st->position, &a0->position);
             a0->position = st->position;
-            if (st->unk_60 != -1) {
-                u8 *o = moby_array_base_tyhrranosis_us + (st->unk_60 << 8);
+            if (st->moby_index != -1) {
+                u8 *o = moby_array_base_tyhrranosis_us + (st->moby_index << 8);
                 vec_add_ba(o + 0x10, o + 0x10, &tmp);
             }
             st->unk_66 = 1;
@@ -110,8 +110,8 @@ void collapsing_l09_platform_update_us(struct Moby *a0) {
         a0->position.z = a0->position.z + st->fall_speed;
         a0->rotation.x = angle_add_us(a0->rotation.x, st->angle);
         a0->rotation.y = angle_add_us(a0->rotation.y, st->angle2);
-        if (st->unk_60 != -1) {
-            u8 *o = moby_array_base_tyhrranosis_us + (st->unk_60 << 8);
+        if (st->moby_index != -1) {
+            u8 *o = moby_array_base_tyhrranosis_us + (st->moby_index << 8);
             ((CollapsingL09PlatformUpdateData *)o)->unk_18 = ((CollapsingL09PlatformUpdateData *)o)->unk_18 + st->fall_speed;
         }
         if (timer_tick_us(&st->timer)) {

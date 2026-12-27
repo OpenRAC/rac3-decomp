@@ -163,16 +163,16 @@ void vidcomic_turret_boss_part_position(struct Moby *moby, void *part, float *ou
         *(vu0_q *)out = joint_matrix[3];
         return;
     case 1:
-        *(vu0_q *)out = ((E_00349630 *)moby_array)[pvars->unk_104].q;
+        *(vu0_q *)out = ((E_00349630 *)moby_array)[pvars->moby_index3].q;
         break;
     case 2:
-        *(vu0_q *)out = ((E_00349630 *)moby_array)[pvars->unk_114].q;
+        *(vu0_q *)out = ((E_00349630 *)moby_array)[pvars->moby_index5].q;
         break;
     case 3:
-        *(vu0_q *)out = ((E_00349630 *)moby_array)[pvars->unk_E4].q;
+        *(vu0_q *)out = ((E_00349630 *)moby_array)[pvars->moby_index].q;
         break;
     case 4:
-        *(vu0_q *)out = ((E_00349630 *)moby_array)[pvars->unk_F4].q;
+        *(vu0_q *)out = ((E_00349630 *)moby_array)[pvars->moby_index2].q;
         break;
     }
 }
@@ -207,7 +207,7 @@ void vidcomic_turret_boss_take_hits(struct Moby *moby) {
     }
     attacker = hit->attacker;
     if (attacker != 0 && attacker->oclass ==
-                       ((struct Moby *)moby_array_sda)[pvars->unk_104].oclass) {
+                       ((struct Moby *)moby_array_sda)[pvars->moby_index3].oclass) {
         return;
     }
     {
@@ -239,7 +239,7 @@ void vidcomic_turret_boss_init(struct Moby *moby) {
     for (i = 2; i >= 0; i--) {
         ((s32 *)&pvars->attacks)[i] = -1;
     }
-    part = moby_array + (pvars->unk_E4 << 8);
+    part = moby_array + (pvars->moby_index << 8);
     dropper_value = D_L30_001DD36C;
     pvars->unk_A8 = 0;
     pvars->timer_AC = 0;
@@ -252,13 +252,13 @@ void vidcomic_turret_boss_init(struct Moby *moby) {
     pvars->unk_FC = 0;
     pvars->duration_100 = 0;
     func_L30_00321070(part, dropper_value);
-    func_L30_00321070(moby_array + (pvars->unk_F4 << 8), D_L30_001DD36C);
-    part = moby_array + (pvars->unk_104 << 8);
+    func_L30_00321070(moby_array + (pvars->moby_index2 << 8), D_L30_001DD36C);
+    part = moby_array + (pvars->moby_index3 << 8);
     pvars->unk_10C = 0;
     pvars->duration_110 = 0;
     vidcomic_turret_setup(part, -0.77f, 4, 0x3C);
-    vidcomic_turret_setup(moby_array + (pvars->unk_108 << 8), -0.77f, 4, 0x3C);
-    part = moby_array + (pvars->unk_114 << 8);
+    vidcomic_turret_setup(moby_array + (pvars->moby_index4 << 8), -0.77f, 4, 0x3C);
+    part = moby_array + (pvars->moby_index5 << 8);
     pvars->unk_11C = 0;
     pvars->duration_120 = 0;
     vidcomic_turret_setup(part, -0.77f, 4, 0x3C);
@@ -443,12 +443,12 @@ void vidcomic_turret_boss_start_turret_attack(struct Moby *moby, s32 slot) {
     switch (kind) {
     case 1:
         if (slot == 1) {
-            vidcomic_turret_setup(moby_array + (pvars->unk_104 << 8), -0.77f, 1, 0x3C);
-            vidcomic_turret_setup(moby_array + (pvars->unk_108 << 8), -1.54f, 1, 0x3C);
+            vidcomic_turret_setup(moby_array + (pvars->moby_index3 << 8), -0.77f, 1, 0x3C);
+            vidcomic_turret_setup(moby_array + (pvars->moby_index4 << 8), -1.54f, 1, 0x3C);
             pvars->unk_10C = kind;
             pvars->duration_110 = duration;
         } else {
-            vidcomic_turret_setup(moby_array + (pvars->unk_114 << 8), -2.31f, 1, 0x3C);
+            vidcomic_turret_setup(moby_array + (pvars->moby_index5 << 8), -2.31f, 1, 0x3C);
             vidcomic_turret_setup(moby_array + (pvars->unk_118 << 8), -1.54f, 1, 0x3C);
             pvars->unk_11C = kind;
             pvars->duration_120 = duration;
@@ -459,12 +459,12 @@ void vidcomic_turret_boss_start_turret_attack(struct Moby *moby, s32 slot) {
         break;
     case 2:
         if (slot == 1) {
-            vidcomic_turret_setup(moby_array + (pvars->unk_104 << 8), -0.77f, 2, 0x3C);
-            vidcomic_turret_setup(moby_array + (pvars->unk_108 << 8), -1.54f, 2, 0x3C);
+            vidcomic_turret_setup(moby_array + (pvars->moby_index3 << 8), -0.77f, 2, 0x3C);
+            vidcomic_turret_setup(moby_array + (pvars->moby_index4 << 8), -1.54f, 2, 0x3C);
             pvars->unk_10C = kind;
             pvars->duration_110 = duration;
         } else {
-            vidcomic_turret_setup(moby_array + (pvars->unk_114 << 8), -2.31f, 2, 0x3C);
+            vidcomic_turret_setup(moby_array + (pvars->moby_index5 << 8), -2.31f, 2, 0x3C);
             vidcomic_turret_setup(moby_array + (pvars->unk_118 << 8), -1.54f, 2, 0x3C);
             pvars->unk_11C = kind;
             pvars->duration_120 = duration;
@@ -1050,8 +1050,8 @@ void vidcomic_shooter_update(struct Moby *moby) {
         }
         vidcomic_shooter_face_side(moby);
         timer_done = timer_tick(&pvars->timer) != 0;
-        has_target = pvars->unk_44 == 1;
-        if (moby->position.x < pvars->center_x) {
+        has_target = pvars->target_info.valid == 1;
+        if (moby->position.x < pvars->target_info.position.x) {
             facing = vidcomic_shooter_facing_tolerance > fabs_asm(moby->rotation.z);
         } else {
             facing = vidcomic_shooter_facing_tolerance > fabs_asm(3.1415927f - moby->rotation.z);
@@ -1175,9 +1175,9 @@ s32 vidcomic_shooter_take_hits(struct Moby *moby) {
     }
     damage = hit->damage;
     if (0.0f < damage && moby->state != 0x42) {
-        pvars->unk_50 -= damage;
+        pvars->health -= damage;
         moby->hit = 0xFF;
-        if (pvars->unk_50 <= 0.0f) {
+        if (pvars->health <= 0.0f) {
             position = moby->position;
             position.z += pvars->center_height;
             explosion_spawn(&position, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 2, 1.0f, 0.0f, 0.0f, 2.0f,
@@ -1205,7 +1205,7 @@ void vidcomic_shooter_face_side(struct Moby *moby) {
     f32 yaw, sine;
     u8 *side_axis;
 
-    if (pvars->center_x < moby->position.x) {
+    if (pvars->target_info.position.x < moby->position.x) {
         walker_turn_towards(moby, 3.1415927f);
     } else {
         walker_turn_towards(moby, 0.0f);
@@ -1280,8 +1280,8 @@ void vidcomic_shooter_init(struct Moby *moby) {
 
     pvars->center_height = 0.75f;
     pvars->unk_A4 = D_L30_001DD440 * 0.017453292f * (0.024f * (1.0f / 60.0f));
-    pvars->unk_A8 = D_L30_001DD444 * 0.017453292f * (0.024f * (1.0f / 60.0f));
-    pvars->unk_AC = D_L30_001DD448 * 0.017453292f * (1.2f * (1.0f / 60.0f));
+    pvars->turn_accel = D_L30_001DD444 * 0.017453292f * (0.024f * (1.0f / 60.0f));
+    pvars->turn_brake = D_L30_001DD448 * 0.017453292f * (1.2f * (1.0f / 60.0f));
     moby->mode_flags |= 0x100;
     moby_set_state(moby, 1, -1);
 }
@@ -1350,7 +1350,7 @@ void vidcomic_turret_update(struct Moby *moby) {
                     moby_anim_blend(moby, 1, 0, 0);
                 }
             } else if (moby->cur_seq == 1) {
-                pvars->unk_50 = (f32)pvars->unk_54;
+                pvars->damage_record.health = (f32)pvars->damage_record.max_health;
                 moby_set_state(moby, pvars->state, -1);
             }
         }
@@ -1437,10 +1437,10 @@ void vidcomic_turret_fire(struct Moby *moby) {
             velocity[0] = fast_cos(pvars->aim_angle) * vidcomic_turret_shot_speed;
             velocity[2] = fast_sin(pvars->aim_angle) * vidcomic_turret_shot_speed;
             if (moby->state == 1) {
-                vidcomic_shot_spawn((char *)moby, (char *)velocity, (char *)muzzle, D_L30_001DD468_0034BA88, D_L30_001DD46C_0034BA88, pvars->damage);
+                vidcomic_shot_spawn((char *)moby, (char *)velocity, (char *)muzzle, D_L30_001DD468_0034BA88, D_L30_001DD46C_0034BA88, pvars->damage_record.damage);
             }
             if (moby->state == 2) {
-                vidcomic_shot_spawn((char *)moby, (char *)velocity, (char *)muzzle, D_L30_001DD470_0034BA88, D_L30_001DD474_0034BA88, pvars->damage);
+                vidcomic_shot_spawn((char *)moby, (char *)velocity, (char *)muzzle, D_L30_001DD470_0034BA88, D_L30_001DD474_0034BA88, pvars->damage_record.damage);
             }
         }
     }
@@ -1466,8 +1466,8 @@ void vidcomic_turret_take_hits(struct Moby *moby) {
         if (moby->state == 4) {
             return;
         }
-        pvars->unk_50 = pvars->unk_50 - damage;
-        if (pvars->unk_50 <= 0.0f) {
+        pvars->damage_record.health = pvars->damage_record.health - damage;
+        if (pvars->damage_record.health <= 0.0f) {
             moby_set_state(moby, 4, -1);
         } else {
             pvars->pulse.to[0] = 0xFF;

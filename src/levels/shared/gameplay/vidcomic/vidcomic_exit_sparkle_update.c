@@ -39,7 +39,7 @@ typedef struct {
     s32 spawn_data;
     s16 unk_08;
     u16 unk_0A;
-    s16 unk_0C;
+    s16 timer;
     u8 unk_0E[2];
     f32 unk_10, unk_14, unk_18, size;
 } VidcomicExitSparkleData;
@@ -79,11 +79,11 @@ void vidcomic_exit_sparkle_update(u8 *particle, u8 *state) {
         data->unk_14 = zero;
         data->unk_18 = rand_range(half, 1.5f) * vidcomic_exit_sparkle_rise_speed;
         if (data->unk_10 > 0.66f) {
-            data->unk_0C = (s32)(vidcomic_exit_sparkle_delay * 0.83f);
+            data->timer = (s32)(vidcomic_exit_sparkle_delay * 0.83f);
         } else if (data->unk_10 > 0.33f) {
-            data->unk_0C = (s32)(vidcomic_exit_sparkle_delay * half);
+            data->timer = (s32)(vidcomic_exit_sparkle_delay * half);
         } else {
-            data->unk_0C = (s32)(vidcomic_exit_sparkle_delay * 0.17f);
+            data->timer = (s32)(vidcomic_exit_sparkle_delay * 0.17f);
         }
         spark->color = colour_lerp(vidcomic_exit_sparkle_colour_from, vidcomic_exit_sparkle_colour_to, data->unk_10);
         spark->unk_08 = D_L33_001DF144;
@@ -92,7 +92,7 @@ void vidcomic_exit_sparkle_update(u8 *particle, u8 *state) {
         data->size = size;
     }
     phase = cycle_phase_curve(1, 0, 0, (f32)spark->counter, (f32)(data->unk_08 + 1), 1.0f);
-    if (timer_tick_short(&data->unk_0C)) {
+    if (timer_tick_short(&data->timer)) {
         data->unk_14 += data->unk_18;
         spark->unk_18 += data->unk_14;
     } else {
@@ -146,6 +146,6 @@ void vidcomic_exit_init(struct Moby *moby) {
     pvars->light_handle = -1;
     pvars->unk_0C = 0;
     pvars->unk_10 = 0;
-    pvars->unk_14 = 0;
+    pvars->timer = 0;
 }
 /* localdecomp:end func_L33_003BD5F8 */

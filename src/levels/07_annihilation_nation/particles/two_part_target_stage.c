@@ -18,7 +18,7 @@ s32 two_part_target_stage(struct Moby *moby) {
     struct TwoPartTargetVars *vars = moby->pvar;
     s32 second, second_out;
 
-    if (crate_is_deactivated((u8 *)annihilation_moby_base + (vars->unk_00 << 8)) == 0)
+    if (crate_is_deactivated((u8 *)annihilation_moby_base + (vars->moby_index << 8)) == 0)
         return 0;
     second = vars->second;
     if (second != -1) {
@@ -53,7 +53,7 @@ void two_part_target_break(struct Moby *moby, s32 stage) {
     if (current != 0)
         idx = vars->second;
     else
-        idx = vars->unk_00;
+        idx = vars->moby_index;
     part = (u8 *)annihilation_moby_base;
     part += idx << 8;
     crate_debris_spawn(part, 0x25, zero_vector, 0xFF, 0xB4, 0, 0, 0x23, 0, 3, 3.0f, 6.0f, 3.0f,

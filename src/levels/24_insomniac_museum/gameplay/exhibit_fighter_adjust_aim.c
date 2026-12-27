@@ -48,7 +48,7 @@ void exhibit_fighter_launch_shot(struct Moby *moby, struct ExhibitFighterVars *p
     f32 size2 = 0.6f;
     u8 *mobys = moby_array;
     s32 power_level;
-    *(vu0_q *)c = *(vu0_q *)&((struct Moby *)(mobys + (pvars->unk_988 << 8)))->position;
+    *(vu0_q *)c = *(vu0_q *)&((struct Moby *)(mobys + (pvars->moby_index << 8)))->position;
     *(vu0_q *)muzzle = *(vu0_q *)&moby->position;
     muzzle[2] += 3.5f;
     vec3_lerp(velocity, moby->matrix, &moby->matrix[2], pvars->unk_98C);
@@ -79,7 +79,7 @@ void exhibit_fighter_track_target(struct Moby *moby, struct ExhibitFighterVars *
     f32 c[4] __attribute__((aligned(16)));
     f32 yaw;
     f32 pitch;
-    *(vu0_q *)target_pos = *(vu0_q *)&((struct Moby *)(moby_array + (pvars->unk_988 << 8)))->position;
+    *(vu0_q *)target_pos = *(vu0_q *)&((struct Moby *)(moby_array + (pvars->moby_index << 8)))->position;
     vec_sub_ab(to_target, c, target_pos);
     yaw = angle_sub(fast_atan2(to_target[0], to_target[1]), moby->rotation.z);
     pitch = -fast_atan2(vec_length_xy(to_target), to_target[2]);

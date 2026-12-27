@@ -168,7 +168,7 @@ static __inline__ void page_006C4818(TipsPage *page) {
 }
 
 /*
- * Screen 35 (struct PlayerBolts). Build leaderboard panels, category choices and result rows. Return the
+ * Screen 35 (Stats). Build leaderboard panels, category choices and result rows. Return the
  * initialized screen.
  */
 struct MpStatsScreen *mp_stats_init(s32 storage) {

@@ -10,10 +10,10 @@ typedef struct {
     u8 pad0[0x118];
     struct MpWidget *items[52];
     u8 pad1E8[0x2AA - 0x1E8];
-    u8 unk_2AA;
-    u8 unk_2AB;
+    u8 shift;
+    u8 restricted;
     s32 unk_2AC, unk_2B0, unk_2B4;
-    s16 unk_2B8;
+    s16 page;
 } KeyboardShiftData;
 __asm__(".extern D_L39_00248B60, 16");
 __asm__(".extern D_L39_00248B64, 16");
@@ -46,7 +46,7 @@ void mp_keyboard_open_us(struct MpKeyboardScreen *a0)
     s32 i;
 
     mp_keyboard_init_encoding();
-    if (p->unk_2AB != 0) {
+    if (p->restricted != 0) {
         p->unk_2B4 = 2;
         func_L39_006A65B8_006A77A0(mp_keyboard_chars_restricted_us, 2);
     } else {
@@ -150,8 +150,8 @@ void mp_keyboard_open_us(struct MpKeyboardScreen *a0)
     mp_keyboard_set_modifiers(a0, 1, 0);
     p->unk_2AC = 1;
     p->unk_2B0 = 1;
-    p->unk_2AA = 0;
-    p->unk_2B8 = 0;
+    p->shift = 0;
+    p->page = 0;
     mp_keyboard_update_labels(p);
     mp_menu_select_item_us(p, 8, 0);
 }

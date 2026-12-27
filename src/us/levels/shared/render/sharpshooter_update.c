@@ -107,7 +107,7 @@ void sharpshooter_update_us(struct Moby *o) {
     p = *(vu0_v4 *)pos;
     switch (o->behavior) {
     case 0:
-        if (v->unk_234 == 1) {
+        if (v->target_info.valid == 1) {
             if (o->cur_seq != 4) {
                 moby_anim_blend_us(o, 4, 0, 10);
             }
@@ -116,21 +116,21 @@ void sharpshooter_update_us(struct Moby *o) {
                 triple_beam_pick_far_cuboid(o);
                 moby_set_state(o, 0xC, -1);
             }
-        } else if (v->unk_2D8 != 0) {
+        } else if (v->alerted != 0) {
             if (func_003883C8_0035A2B8(&v->unk_2D4[2]) != 0) {
                 moby_set_state(o, 4, 1);
             }
         }
         break;
     case 1:
-        if (v->unk_234 == 1) {
+        if (v->target_info.valid == 1) {
             moby_set_state(o, 8, 2);
-        } else if (v->unk_2D0 == 0) {
+        } else if (v->give_up_timer == 0) {
             moby_set_state(o, 1, 0);
         }
         break;
     case 2:
-        if (v->unk_234 != 1) {
+        if (v->target_info.valid != 1) {
             moby_set_state(o, 4, 1);
         }
         break;
@@ -143,9 +143,9 @@ void sharpshooter_update_us(struct Moby *o) {
             return;
         }
         if (r & 2) {
-            if (v->unk_234 == 1) {
+            if (v->target_info.valid == 1) {
                 moby_set_state(o, 8, 2);
-                if (vec_distance_xy_us(&o->position, ((u8 *)v->unk_230) + 0x10) < 2.0f) {
+                if (vec_distance_xy_us(&o->position, ((u8 *)v->target_info.target) + 0x10) < 2.0f) {
                     if (o->cur_seq != 9) {
                         moby_anim_blend_us(o, 9, 5, 3);
                     }
@@ -153,7 +153,7 @@ void sharpshooter_update_us(struct Moby *o) {
                 }
             } else {
                 moby_set_state(o, 4, 1);
-                v->unk_2D0 = rand_int_us(0x244, 0x258);
+                v->give_up_timer = rand_int_us(0x244, 0x258);
             }
         }
         break;
@@ -170,9 +170,9 @@ void sharpshooter_update_us(struct Moby *o) {
             if (o->cur_seq != 0) {
                 moby_anim_blend_us(o, 0, 0, 10);
             }
-            v->unk_2D8 = 0;
-            if (v->unk_2D0 < 300) {
-                v->unk_2D0 = rand_int_us(0x1E0, 0x258);
+            v->alerted = 0;
+            if (v->give_up_timer < 300) {
+                v->give_up_timer = rand_int_us(0x1E0, 0x258);
             }
         }
         break;
@@ -185,26 +185,26 @@ void sharpshooter_update_us(struct Moby *o) {
             if (7.0f < fr && fr < 19.0f) {
                 vec_set_length_us(&b, o->matrix, 0.125f);
                 vec_add_ba(&t, &o->position, &b);
-                func_L01_00458A08_0035A2B8(o, fast_atan2_us(v->unk_220.x - o->position.x,
-                                                   v->unk_220.y - o->position.y));
+                func_L01_00458A08_0035A2B8(o, fast_atan2_us(v->target_info.position.x - o->position.x,
+                                                   v->target_info.position.y - o->position.y));
             }
             if (7.0f < fr && fr < 13.0f) {
-                if (v->unk_3AC < v->position_z &&
-                    1.0f < fabs_asm(v->unk_3AC - v->position_z)) {
-                    approach_eased_us(&t.z, &v->unk_3A8, v->unk_3AC + 3.0f + 1.0f, 0.05f, 0.23809525f, 0.5f);
+                if (v->target < v->position_z &&
+                    1.0f < fabs_asm(v->target - v->position_z)) {
+                    approach_eased_us(&t.z, &v->vel, v->target + 3.0f + 1.0f, 0.05f, 0.23809525f, 0.5f);
                 } else {
-                    approach_eased_us(&t.z, &v->unk_3A8, v->unk_3AC + 3.0f, 0.05f, 0.23809525f, 0.5f);
+                    approach_eased_us(&t.z, &v->vel, v->target + 3.0f, 0.05f, 0.23809525f, 0.5f);
                 }
             }
             if (fr == 13.0f) {
-                v->unk_3A8 = 0;
+                v->vel = 0;
             }
             if (13.0f < fr && fr < 19.0f) {
-                if (v->unk_3AC < v->position_z &&
-                    1.0f < fabs_asm(v->unk_3AC - v->position_z)) {
-                    approach_eased_us(&t.z, &v->unk_3A8, v->unk_3AC, 0.071428575f, 0.25f, 0.6f);
+                if (v->target < v->position_z &&
+                    1.0f < fabs_asm(v->target - v->position_z)) {
+                    approach_eased_us(&t.z, &v->vel, v->target, 0.071428575f, 0.25f, 0.6f);
                 } else {
-                    approach_eased_us(&t.z, &v->unk_3A8, v->unk_3AC, 0.05f, 0.25f, 0.5f);
+                    approach_eased_us(&t.z, &v->vel, v->target, 0.05f, 0.25f, 0.5f);
                 }
             }
             if (7.0f < fr && fr < 19.0f) {
@@ -221,7 +221,7 @@ void sharpshooter_update_us(struct Moby *o) {
         break;
     case 2:
         func_L01_00458A70_0035A2B8(o, 0.002916666679f, 0.05000000447f, 0.00698131742f, 0.209439531f);
-        if (walker_follow_path(o, D_L05_0021EE00_0035A2B8[v->unk_3A0]) != 0) {
+        if (walker_follow_path(o, D_L05_0021EE00_0035A2B8[v->map_path_index]) != 0) {
             moby_set_state(o, 3, -1);
             if (o->cur_seq != 1) {
                 moby_anim_blend_us(o, 1, 0, 20);
@@ -230,12 +230,12 @@ void sharpshooter_update_us(struct Moby *o) {
         break;
     case 3:
         if (o->anim_flags & 2) {
-            u8 *path = D_L05_0021EE00_0035A2B8[v->unk_3A0];
+            u8 *path = D_L05_0021EE00_0035A2B8[v->map_path_index];
             fr = vec_distance_xy_us(&o->position, path + 0x10);
             if (vec_distance_xy_us(&o->position, path + *(s32 *)path * 16) < fr) {
-                func_L01_00458E48_0035A2B8(o, D_L05_0021EE00_0035A2B8[v->unk_3A0], 0, *(s32 *)path - 1);
+                func_L01_00458E48_0035A2B8(o, D_L05_0021EE00_0035A2B8[v->map_path_index], 0, *(s32 *)path - 1);
             } else {
-                func_L01_00458E48_0035A2B8(o, D_L05_0021EE00_0035A2B8[v->unk_3A0], *(s32 *)path - 1, 0);
+                func_L01_00458E48_0035A2B8(o, D_L05_0021EE00_0035A2B8[v->map_path_index], *(s32 *)path - 1, 0);
             }
             moby_set_state(o, 2, -1);
             if (o->cur_seq != 3) {
@@ -264,13 +264,13 @@ void sharpshooter_update_us(struct Moby *o) {
             v->counter = 0;
         }
         v->unk_300 = v->point;
-        if (v->counter >= 6 || vec_distance_xy_us(&o->position, &v->unk_2F0) <= v->unk_A4) {
+        if (v->counter >= 6 || vec_distance_xy_us(&o->position, &v->unk_2F0) <= v->stop_distance) {
             v->unk_310 = v->unk_2F0 = v->point;
             find_open_move_point(o, 4.0f);
             v->counter = 0;
         }
         func_L01_00457440_0035A2B8(o, &v->unk_2F0);
-        if (vec_distance_xy_us(&o->position, &v->point) <= v->unk_A4) {
+        if (vec_distance_xy_us(&o->position, &v->point) <= v->stop_distance) {
             if (v->unk_3D2 != 0) {
                 v->unk_384 = 1;
                 if (o->cur_seq != 5) {
@@ -290,17 +290,17 @@ void sharpshooter_update_us(struct Moby *o) {
         if (func_L01_00452EC8_0035A2B8(o) != 0) {
             v->unk_384 = 0;
             func_L01_00458A70_0035A2B8(o, 0.006666666828f, 0.125f, 0.00698131742f, 0.209439531f);
-            v->unk_310 = v->unk_2F0 = v->unk_300 = v->unk_220;
+            v->unk_310 = v->unk_2F0 = v->unk_300 = v->target_info.position;
             find_open_move_point(o, 15.0f);
         }
         triple_beam_accept_clear_goal(o);
-        t = v->unk_220;
+        t = v->target_info.position;
         if (1.0f < vec_distance_xy_us(&v->unk_310, &t)) {
-            v->unk_310 = v->unk_2F0 = v->unk_220;
+            v->unk_310 = v->unk_2F0 = v->target_info.position;
             find_open_move_point(o, 15.0f);
             v->counter = 0;
         }
-        v->unk_300 = v->unk_220;
+        v->unk_300 = v->target_info.position;
         if (v->counter >= 4) {
             r = probe_ledge_ahead(o);
             if (r == 1) {
@@ -309,22 +309,22 @@ void sharpshooter_update_us(struct Moby *o) {
                     moby_anim_blend_us(o, 2, 0, 5);
                 }
             } else if (r != 2) {
-                v->unk_310 = v->unk_2F0 = v->unk_220;
+                v->unk_310 = v->unk_2F0 = v->target_info.position;
                 find_open_move_point(o, 15.0f);
                 v->counter = 0;
             }
         }
         func_L01_00457440_0035A2B8(o, &v->unk_2F0);
-        if (vec_distance_xy_us(&o->position, ((u8 *)v->unk_230) + 0x10) < 8.0f && triple_beam_target_visible(o) != 0 &&
+        if (vec_distance_xy_us(&o->position, ((u8 *)v->target_info.target) + 0x10) < 8.0f && triple_beam_target_visible(o) != 0 &&
             v->unk_3D0 == 0) {
             if (o->cur_seq != 5) {
                 moby_anim_blend_us(o, 5, 0, 10);
             }
             moby_set_state(o, 7, -1);
             a = o->position;
-            b = v->unk_220;
-            a.z += v->unk_78;
-            if (coll_line_us(&a, &b, 0, o, 0) != 0 && D_L05_001EA758_0035A2B8[0] != v->unk_230 &&
+            b = v->target_info.position;
+            a.z += v->step_up;
+            if (coll_line_us(&a, &b, 0, o, 0) != 0 && D_L05_001EA758_0035A2B8[0] != v->target_info.target &&
                 v->unk_3D2 == 0) {
                 if (o->cur_seq != 8) {
                     moby_anim_blend_us(o, 8, 0, 10);
@@ -332,7 +332,7 @@ void sharpshooter_update_us(struct Moby *o) {
                 moby_set_state(o, 9, -1);
             }
         }
-        if (vec_distance_xy_us(&o->position, ((u8 *)v->unk_230) + 0x10) < 2.0f) {
+        if (vec_distance_xy_us(&o->position, ((u8 *)v->target_info.target) + 0x10) < 2.0f) {
             if (o->cur_seq != 9) {
                 moby_anim_blend_us(o, 9, 0, 10);
             }
@@ -350,7 +350,7 @@ void sharpshooter_update_us(struct Moby *o) {
             find_open_move_point(o, 15.0f);
         }
         triple_beam_accept_clear_goal(o);
-        t = v->unk_220;
+        t = v->target_info.position;
         if (1.0f < vec_distance_xy_us(&v->unk_310, &t)) {
             v->unk_2F0 = ((SharpshooterUpdateData *)e)->unk_30;
             v->unk_310 = ((SharpshooterUpdateData *)e)->unk_30;
@@ -379,9 +379,9 @@ void sharpshooter_update_us(struct Moby *o) {
             }
             moby_set_state(o, 7, -1);
             a = o->position;
-            b = v->unk_220;
-            a.z += v->unk_78;
-            if (coll_line_us(&a, &b, 0, o, 0) != 0 && D_L05_001EA758_0035A2B8[0] != v->unk_230 &&
+            b = v->target_info.position;
+            a.z += v->step_up;
+            if (coll_line_us(&a, &b, 0, o, 0) != 0 && D_L05_001EA758_0035A2B8[0] != v->target_info.target &&
                 v->unk_3D2 == 0) {
                 if (o->cur_seq != 8) {
                     moby_anim_blend_us(o, 8, 0, 10);
@@ -389,7 +389,7 @@ void sharpshooter_update_us(struct Moby *o) {
                 moby_set_state(o, 9, -1);
             }
         }
-        if (vec_distance_xy_us(&o->position, ((u8 *)v->unk_230) + 0x10) < 2.0f) {
+        if (vec_distance_xy_us(&o->position, ((u8 *)v->target_info.target) + 0x10) < 2.0f) {
             if (o->cur_seq != 9) {
                 moby_anim_blend_us(o, 9, 0, 10);
             }
@@ -407,15 +407,15 @@ void sharpshooter_update_us(struct Moby *o) {
             v->duration = duration;
             o->anim_speed = speed;
         }
-        walker_step_in_place_yaw(o, fast_atan2_us(((struct SharpshooterRecord *)v->unk_230)->unk_10 - o->position.x,
-                                           ((struct SharpshooterRecord *)v->unk_230)->unk_14 - o->position.y));
-        if (vec_distance_xy_us(&o->position, ((u8 *)v->unk_230) + 0x10) < 3.0f) {
+        walker_step_in_place_yaw(o, fast_atan2_us(((struct SharpshooterRecord *)v->target_info.target)->unk_10 - o->position.x,
+                                           ((struct SharpshooterRecord *)v->target_info.target)->unk_14 - o->position.y));
+        if (vec_distance_xy_us(&o->position, ((u8 *)v->target_info.target) + 0x10) < 3.0f) {
             if (o->cur_seq != 9) {
                 moby_anim_blend_us(o, 9, 0, 10);
             }
             moby_set_state(o, 0xB, -1);
         }
-        if (v->unk_3DC == v->unk_230) {
+        if (v->unk_3DC == v->target_info.target) {
             f32 q = D_L05_001DD76C_0035A2B8;
             if (q < (f32)v->duration) {
                 v->duration = q;
@@ -434,29 +434,29 @@ void sharpshooter_update_us(struct Moby *o) {
             moby_joint_matrix_us(o, 0, m);
             vec4_transform_us(&t, &D_L05_001DD7E0_0035A2B8, m);
             vec_add_ba(&t, &m[3], &t);
-            vec_sub_ba(&a, &v->unk_220, &t);
-            sharpshooter_fire(o, &t, &a, (f32)v->damage);
+            vec_sub_ba(&a, &v->target_info.position, &t);
+            sharpshooter_fire(o, &t, &a, (f32)v->damage_record.damage);
             k = rand_range_us(8.0f, 10.0f);
             particle_spawn_sparkle(&t, 0x1E, k * 0.3f, k, 0xAF40DF20, 0, 10, D_L05_001D66B0_0035A2B8, 0.0f, 0);
             particle_spawn_sparkle(&t, 0x1E, k * 0.04f, k * 0.4f, 0x20FFFFFF, 1, -10, D_L05_001D66B0_0035A2B8, 0.0f, 0);
         }
         if (o->anim_flags & 2) {
             moby_point_position_us((s32)o, 6, &t);
-            if (coll_line_us(&t, &v->unk_220, 0, o, 0) != 0 && D_L05_001EA758_0035A2B8[0] != v->unk_230 &&
+            if (coll_line_us(&t, &v->target_info.position, 0, o, 0) != 0 && D_L05_001EA758_0035A2B8[0] != v->target_info.target &&
                 v->unk_3D2 == 0) {
                 if (o->cur_seq != 8) {
                     moby_anim_blend_us(o, 8, 0, 10);
                 }
                 moby_set_state(o, 9, -1);
-            } else if (vec_distance_xy_us(&o->position, ((u8 *)v->unk_230) + 0x10) < 13.0f && triple_beam_target_visible(o) != 0) {
+            } else if (vec_distance_xy_us(&o->position, ((u8 *)v->target_info.target) + 0x10) < 13.0f && triple_beam_target_visible(o) != 0) {
                 if (o->cur_seq != 5) {
                     moby_anim_blend_us(o, 5, 0, 10);
                 }
                 moby_set_state(o, 7, -1);
                 a = o->position;
-                b = v->unk_220;
-                a.z += v->unk_78;
-                if (coll_line_us(&a, &b, 0, o, 0) != 0 && D_L05_001EA758_0035A2B8[0] != v->unk_230 &&
+                b = v->target_info.position;
+                a.z += v->step_up;
+                if (coll_line_us(&a, &b, 0, o, 0) != 0 && D_L05_001EA758_0035A2B8[0] != v->target_info.target &&
                     v->unk_340 != 0) {
                     if (o->cur_seq != 4) {
                         moby_anim_blend_us(o, 4, 0, 10);
@@ -470,7 +470,7 @@ void sharpshooter_update_us(struct Moby *o) {
                 moby_set_state(o, 6, -1);
             }
             if (v->unk_3C0 != -1) {
-                if (vec_distance_xy_us(&o->position, &v->unk_220) < 13.0f) {
+                if (vec_distance_xy_us(&o->position, &v->target_info.position) < 13.0f) {
                     triple_beam_pick_far_cuboid(o);
                     if (o->cur_seq != 4) {
                         moby_anim_blend_us(o, 4, 0, 10);
@@ -487,10 +487,10 @@ void sharpshooter_update_us(struct Moby *o) {
                 if (o->cur_seq != 7) {
                     moby_anim_blend_us(o, 7, 0, 6);
                 }
-                v->unk_2D0 = rand_below_us(240) + 240;
+                v->give_up_timer = rand_below_us(240) + 240;
                 moby_set_state(o, 0xA, -1);
             }
-            if (vec_distance_xy_us(&o->position, ((u8 *)v->unk_230) + 0x10) < 2.0f) {
+            if (vec_distance_xy_us(&o->position, ((u8 *)v->target_info.target) + 0x10) < 2.0f) {
                 if (o->cur_seq != 9) {
                     moby_anim_blend_us(o, 9, 0, 10);
                 }
@@ -512,28 +512,28 @@ void sharpshooter_update_us(struct Moby *o) {
         }
         fr = func_L01_00436500_0035A2B8(o);
         if (fr < (f32)D_L05_001DD784_0035A2B8) {
-            walker_step_in_place_yaw(o, fast_atan2_us(v->unk_220.x - o->position.x,
-                                               v->unk_220.y - o->position.y));
+            walker_step_in_place_yaw(o, fast_atan2_us(v->target_info.position.x - o->position.x,
+                                               v->target_info.position.y - o->position.y));
         } else if (fr < (f32)D_L05_001DD788_0035A2B8) {
             t = o->matrix[0];
             vec_add_ba(&t, &t, &o->position);
             func_L01_00457440_0035A2B8(o, &t);
         }
         if (16.0f < fr && fr < 22.0f) {
-            ball_damage_pushed_at_joint(o, 7, v->unk_5F ? 0x10001 : 1, 0, 1, 0, 0.6f, (f32)v->unk_45, D_L05_001DD77C_0035A2B8);
+            ball_damage_pushed_at_joint(o, 7, v->damage_record.infected ? 0x10001 : 1, 0, 1, 0, 0.6f, (f32)v->damage_record.damage2, D_L05_001DD77C_0035A2B8);
         }
         break;
     }
     case 9:
-        walker_step_in_place_yaw(o, fast_atan2_us(((struct SharpshooterRecord *)v->unk_230)->unk_10 - o->position.x,
-                                           ((struct SharpshooterRecord *)v->unk_230)->unk_14 - o->position.y));
+        walker_step_in_place_yaw(o, fast_atan2_us(((struct SharpshooterRecord *)v->target_info.target)->unk_10 - o->position.x,
+                                           ((struct SharpshooterRecord *)v->target_info.target)->unk_14 - o->position.y));
         if (anim_frame_reached_us(o, 16.0f) != 0) {
             struct Moby *q;
             moby_point_position_us((s32)o, 5, &t);
-            vec_set_length_us(&a, o->matrix, vec_distance_xy_us(&o->position, ((u8 *)v->unk_230) + 0x10) / 1.3f * 0.01666666754f);
-            a.z = ballistic_launch_vz(&t, &v->unk_220, 0,
-                                    vec_distance_xy_us(&o->position, ((u8 *)v->unk_230) + 0x10) * 0.01666666754f, -0.003055555746f);
-            q = spawn_lobbed_projectile_us(&t, &a, o, (f32)v->unk_46);
+            vec_set_length_us(&a, o->matrix, vec_distance_xy_us(&o->position, ((u8 *)v->target_info.target) + 0x10) / 1.3f * 0.01666666754f);
+            a.z = ballistic_launch_vz(&t, &v->target_info.position, 0,
+                                    vec_distance_xy_us(&o->position, ((u8 *)v->target_info.target) + 0x10) * 0.01666666754f, -0.003055555746f);
+            q = spawn_lobbed_projectile_us(&t, &a, o, (f32)v->damage_record.damage3);
             q->scale = q->scale * 1.5f;
         }
         if (o->anim_flags & 2) {
@@ -545,10 +545,10 @@ void sharpshooter_update_us(struct Moby *o) {
         break;
     case 10:
         if (o->prev_seq == 0 || anim_frame_reached_us(o, 35.0f) != 0) {
-            if (v->unk_3D2 == 0 || v->unk_2D0 < o->state_time) {
+            if (v->unk_3D2 == 0 || v->give_up_timer < o->state_time) {
                 moby_point_position_us((s32)o, 6, &t);
-                if (coll_line_us(&t, &v->unk_220, 0, o, 0) != 0 && D_L05_001EA758_0035A2B8[0] != v->unk_230) {
-                    if (vec_distance_xy_us(&o->position, &v->unk_220) < 13.0f && v->unk_3D2 != 0) {
+                if (coll_line_us(&t, &v->target_info.position, 0, o, 0) != 0 && D_L05_001EA758_0035A2B8[0] != v->target_info.target) {
+                    if (vec_distance_xy_us(&o->position, &v->target_info.position) < 13.0f && v->unk_3D2 != 0) {
                         if (o->cur_seq != 8) {
                             moby_anim_blend_us(o, 8, 0, 6);
                         }
@@ -561,16 +561,16 @@ void sharpshooter_update_us(struct Moby *o) {
                         moby_set_state(o, 0xC, -1);
                     }
                 } else if ((v->unk_3D2 != 0 ||
-                            vec_distance_xy_us(&o->position, ((u8 *)v->unk_230) + 0x10) < 8.0f) &&
+                            vec_distance_xy_us(&o->position, ((u8 *)v->target_info.target) + 0x10) < 8.0f) &&
                            triple_beam_target_visible(o) != 0 && v->unk_3D0 == 0) {
                     if (o->cur_seq != 5) {
                         moby_anim_blend_us(o, 5, 0, 10);
                     }
                     moby_set_state(o, 7, -1);
                     a = o->position;
-                    b = v->unk_220;
-                    a.z += v->unk_78;
-                    if (coll_line_us(&a, &b, 0, o, 0) != 0 && D_L05_001EA758_0035A2B8[0] != v->unk_230 &&
+                    b = v->target_info.position;
+                    a.z += v->step_up;
+                    if (coll_line_us(&a, &b, 0, o, 0) != 0 && D_L05_001EA758_0035A2B8[0] != v->target_info.target &&
                         v->unk_340 != 0) {
                         if (o->cur_seq != 4) {
                             moby_anim_blend_us(o, 4, 0, 10);

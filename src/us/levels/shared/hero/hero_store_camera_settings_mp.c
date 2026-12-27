@@ -28,11 +28,11 @@ typedef struct {
  * than 0x4B0 below it.
  */
 void hero_store_camera_settings_mp_us(struct HeroStoreCameraSettingsObject *object) {
-    s32 selection = object->unk_2544;
+    s32 selection = object->player_index;
     s32 *first = &net_camera_invert_y_us[selection];
     s32 *second = &net_camera_invert_x_us[selection];
     s32 *third = &net_camera_speeds_us[selection];
-    u8 *child = ((HeroStoreCameraSettingsObjectUnk2558 *)object->unk_2558)->child;
+    u8 *child = ((HeroStoreCameraSettingsObjectUnk2558 *)object->net_data)->child;
     u8 *destination = child + 0x70;
     s32 index;
     s32 cutoff;

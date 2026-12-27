@@ -124,11 +124,11 @@ void hero_wall_collide_mp_us(struct MpHero *s, s32 a1) {
         vec_add_ba(&b, &b, &buf);
         vec_add_ab(&d, &d, &c);
         r = -1;
-        if (coll_line_us(&c, &d, 2, s->body_moby, 0) != 0 && coll_result_mp_us.count > 0) {
+        if (coll_line_us(&c, &d, 2, s->body_moby, 0) != 0 && coll_result_mp_us.surface > 0) {
             r = collision_hit_material_us();
         }
         hit = 0.0f;
-        if (coll_line_us(&buf, &b, 2, (void *)s->body_moby, 0) != 0 && coll_result_mp_us.count > 0) {
+        if (coll_line_us(&buf, &b, 2, (void *)s->body_moby, 0) != 0 && coll_result_mp_us.surface > 0) {
             hit = hero_slope_angle_mp(s, &coll_result_mp_us.normal);
         }
         if (hit >= 0.87266463f || r == 8 || r == 12) {

@@ -48,7 +48,7 @@ void koros_vent_break_side_bangle_us(void *moby, void *target) {
     if (0.0f < vec3_dot_us(&v, &a0->matrix[0])) {
         f = 6.2831855f - f;
     }
-    d = 4 - (s32)(s->unk_00 / (f32)s->unk_04 * 4.0f);
+    d = 4 - (s32)(s->health_left / (f32)s->unk_04 * 4.0f);
     f += 0.7853982f;
     sel = l1.b;
     i = 0;
@@ -65,11 +65,11 @@ loop:
     for (j = 0; j < 4; j++) {
         b = sel[j];
         if ((mask >> b) & 1) {
-            if (d + s->unk_36 >= 5) {
+            if (d + s->bangle_count >= 5) {
                 func_L14_0035C9C0_0035CB20(a0, b);
                 moby_set_state(a0, 2, -1);
-                s->unk_48 = b;
-                s->unk_44 = (koros_vent_duration_frames_us);
+                s->vent_side = b;
+                s->vent_frames = (koros_vent_duration_frames_us);
                 return;
             }
         }

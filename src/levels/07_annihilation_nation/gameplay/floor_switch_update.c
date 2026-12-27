@@ -97,8 +97,8 @@ void floor_switch_reset(struct Moby *moby, s32 param) {
     linked = mobys + (vars->kind << 8);
     linked[0xBE] &= 0xFB;
     selector_wheel_start(linked, b);
-    if (vars->unk_04 != -1) {
-        linked = annihilation_moby_base + (vars->unk_04 << 8);
+    if (vars->moby_index != -1) {
+        linked = annihilation_moby_base + (vars->moby_index << 8);
         linked[0xBE] &= 0xFB;
         selector_wheel_start(linked, b);
     }

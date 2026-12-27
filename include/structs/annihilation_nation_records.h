@@ -4,6 +4,8 @@
 /* Records that the annihilation nation code reads and writes and that no other header has.
    Fields named unk_XX are read or written, but their meaning is not known. */
 
+#include "structs/shared_gameplay_records.h"
+#include "structs/enemy.h"
 #include "common.h"
 #include "vu0.h"
 
@@ -20,34 +22,18 @@ struct ArenaAnnounceRulesObjective {
 
 /* Used by arena_beam_enemy_init and arena_beam_enemy_tip_flames. */
 struct ArenaBeamEnemyRecord {
-    /* 0x000 */ u8 unk_00[0x30];
-    /* 0x030 */ f32 unk_30;
-    /* 0x034 */ s16 unk_34;
-    /* 0x036 */ u8 unk_36[0xe];
-    /* 0x044 */ u8 unk_44;
-    /* 0x045 */ u8 unk_45;
-    /* 0x046 */ u8 unk_46;
-    /* 0x047 */ u8 unk_47[0x39];
-    /* 0x080 */ u8 unk_80;
-    /* 0x081 */ u8 unk_81[0x1f];
-    /* 0x0A0 */ f32 unk_A0;
-    /* 0x0A4 */ f32 unk_A4;
-    /* 0x0A8 */ u8 unk_A8[0x4];
-    /* 0x0AC */ f32 unk_AC;
-    /* 0x0B0 */ u8 unk_B0[0x8];
-    /* 0x0B8 */ u8 unk_B8;
-    /* 0x0B9 */ u8 unk_B9[0x67];
-    /* 0x120 */ f32 unk_120;
-    /* 0x124 */ s32 unk_124;
-    /* 0x128 */ u8 unk_128[0x28];
-    /* 0x150 */ f32 unk_150;
-    /* 0x154 */ f32 unk_154;
-    /* 0x158 */ f32 unk_158;
-    /* 0x15C */ f32 unk_15C;
-    /* 0x160 */ f32 unk_160;
+    /* 0x000 */ struct EnemyBlocks blocks;
+    /* 0x030 */ struct DamageRecord damage_record;
+    /* 0x070 */ struct HitReaction reaction;
+    /* 0x130 */ struct TargetInfo target_info;
+    /* 0x150 */ f32 walker_radius;
+    /* 0x154 */ f32 clearance;
+    /* 0x158 */ f32 step_up;
+    /* 0x15C */ f32 step_down;
+    /* 0x160 */ f32 max_slope;
     /* 0x164 */ u8 unk_164[0x18];
-    /* 0x17C */ f32 unk_17C;
-    /* 0x180 */ f32 unk_180;
+    /* 0x17C */ f32 gravity;
+    /* 0x180 */ f32 turn_limit;
     /* 0x184 */ u8 unk_184[0xb8];
     /* 0x23C */ s32 unk_23C;
     /* 0x240 */ u8 unk_240[0x4];
@@ -63,7 +49,7 @@ struct ArenaBeamEnemyRecord {
     /* 0x530 */ u8 unk_530[0x3];
     /* 0x533 */ u8 unk_533;
     /* 0x534 */ u8 unk_534[0x4];
-    /* 0x538 */ f32 unk_538;
+    /* 0x538 */ f32 fraction;
 };
 
 /* Used by arena_beam_enemy_init. */
@@ -300,11 +286,11 @@ struct ArenaHoverEnemyRecord {
 /* Used by arena_menu_input_us. */
 struct ArenaMenuInputRecord {
     /* 0x00 */ u8 unk_00[0x28];
-    /* 0x28 */ f32 unk_28;
+    /* 0x28 */ f32 next_phase;
     /* 0x2C */ u8 unk_2C[0xc];
-    /* 0x38 */ u8 unk_38;
-    /* 0x39 */ u8 unk_39;
-    /* 0x3A */ u8 unk_3A;
+    /* 0x38 */ u8 challenge;
+    /* 0x39 */ u8 done_count_out;
+    /* 0x3A */ u8 open_count_out;
 };
 
 /* Used by arena_round_setup. */
@@ -349,9 +335,9 @@ struct ArenaSpectatorRecord {
     /* 0x18 */ u8 unk_18[8];
     /* 0x20 */ u8 state;
     /* 0x21 */ u8 unk_21[0x22];
-    /* 0x43 */ u8 unk_43;
+    /* 0x43 */ u8 cur_seq;
     /* 0x44 */ u8 unk_44[0x1c];
-    /* 0x60 */ u8 unk_60;
+    /* 0x60 */ u8 anim_flags;
 };
 
 /* Used by arena_trail_enemy_init. */
@@ -374,39 +360,20 @@ struct ArenaTrailEnemyHealthBlock {
 
 /* Used by arena_trail_enemy_init_us and arena_trail_enemy_update_us. */
 struct ArenaTrailEnemyRecord {
-    /* 0x000 */ u8 unk_00[0x30];
-    /* 0x030 */ f32 health;
-    /* 0x034 */ s16 unk_34;
-    /* 0x036 */ u8 unk_36[0xe];
-    /* 0x044 */ u8 unk_44;
-    /* 0x045 */ u8 unk_45;
-    /* 0x046 */ u8 unk_46;
-    /* 0x047 */ u8 unk_47[0x29];
-    /* 0x070 */ u8 hit_block[0x10];
-    /* 0x080 */ u8 unk_80;
-    /* 0x081 */ u8 unk_81[0x1f];
-    /* 0x0A0 */ f32 unk_A0;
-    /* 0x0A4 */ f32 unk_A4;
-    /* 0x0A8 */ u8 unk_A8[0x4];
-    /* 0x0AC */ f32 unk_AC;
-    /* 0x0B0 */ u8 unk_B0[0x8];
-    /* 0x0B8 */ u8 unk_B8;
-    /* 0x0B9 */ u8 unk_B9[0x67];
-    /* 0x120 */ f32 unk_120;
-    /* 0x124 */ s32 unk_124;
-    /* 0x128 */ u8 unk_128[0x8];
-    /* 0x130 */ vu0_v4 unk_130;
-    /* 0x140 */ u8 unk_140[0x10];
-    /* 0x150 */ f32 unk_150;
-    /* 0x154 */ f32 unk_154;
-    /* 0x158 */ f32 unk_158;
-    /* 0x15C */ f32 unk_15C;
-    /* 0x160 */ f32 unk_160;
+    /* 0x000 */ struct EnemyBlocks blocks;
+    /* 0x030 */ struct DamageRecord damage;
+    /* 0x070 */ struct HitReaction reaction;
+    /* 0x130 */ struct TargetInfo target_info;
+    /* 0x150 */ f32 walker_radius;
+    /* 0x154 */ f32 clearance;
+    /* 0x158 */ f32 step_up;
+    /* 0x15C */ f32 step_down;
+    /* 0x160 */ f32 max_slope;
     /* 0x164 */ u8 unk_164[0x18];
-    /* 0x17C */ f32 unk_17C;
-    /* 0x180 */ f32 unk_180;
+    /* 0x17C */ f32 gravity;
+    /* 0x180 */ f32 turn_limit;
     /* 0x184 */ u8 unk_184[0x4];
-    /* 0x188 */ s32 unk_188;
+    /* 0x188 */ s32 walker_flags;
     /* 0x18C */ u8 unk_18C[0xb0];
     /* 0x23C */ s32 unk_23C;
     /* 0x240 */ void *controller;
@@ -418,7 +385,7 @@ struct ArenaTrailEnemyRecord {
     /* 0x25E */ u8 unk_25E;
     /* 0x25F */ u8 unk_25F;
     /* 0x260 */ u8 unk_260[0x304];
-    /* 0x564 */ s16 unk_564;
+    /* 0x564 */ s16 timer;
     /* 0x566 */ u8 unk_566;
 };
 
@@ -467,11 +434,9 @@ struct BladeBotStats {
 
 /* Used by blade_bot_set_state_us. */
 struct BladeBotRecord {
-    /* 0x000 */ u8 unk_00[0x170];
-    /* 0x170 */ f32 unk_170;
-    /* 0x174 */ f32 unk_174;
-    /* 0x178 */ f32 unk_178;
-    /* 0x17C */ u8 unk_17C[0x28b];
+    /* 0x000 */ u8 unk_00[0x150];
+    /* 0x150 */ struct WalkerRecord walker;
+    /* 0x240 */ u8 unk_240[0x1C7];
     /* 0x407 */ u8 unk_407;
 };
 
@@ -532,7 +497,7 @@ struct EnemySpawnerReleaseGroupBlock {
 struct EnemySpawnerReleaseRecord {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ vu0_v4 unk_10;
-    /* 0x20 */ u8 unk_20;
+    /* 0x20 */ u8 state;
     /* 0x21 */ u8 unk_21[0xd7];
     /* 0xF8 */ f32 angle;
 };
@@ -567,36 +532,11 @@ struct GreenGladiatorRecord2 {
 
 /* Used by green_gladiator_init_us. */
 struct GreenGladiatorRecord {
-    /* 0x000 */ u8 unk_00[0x30];
-    /* 0x030 */ f32 health;
-    /* 0x034 */ s16 unk_34;
-    /* 0x036 */ u8 unk_36[0xe];
-    /* 0x044 */ u8 unk_44;
-    /* 0x045 */ u8 unk_45;
-    /* 0x046 */ u8 unk_46;
-    /* 0x047 */ u8 unk_47[0x39];
-    /* 0x080 */ u8 unk_80;
-    /* 0x081 */ u8 unk_81[0x1f];
-    /* 0x0A0 */ f32 unk_A0;
-    /* 0x0A4 */ f32 unk_A4;
-    /* 0x0A8 */ u8 unk_A8[4];
-    /* 0x0AC */ f32 unk_AC;
-    /* 0x0B0 */ u8 unk_B0[8];
-    /* 0x0B8 */ u8 unk_B8;
-    /* 0x0B9 */ u8 unk_B9[0x67];
-    /* 0x120 */ f32 unk_120;
-    /* 0x124 */ s32 unk_124;
-    /* 0x128 */ u8 unk_128[0x28];
-    /* 0x150 */ f32 unk_150;
-    /* 0x154 */ f32 unk_154;
-    /* 0x158 */ f32 unk_158;
-    /* 0x15C */ f32 unk_15C;
-    /* 0x160 */ f32 unk_160;
-    /* 0x164 */ u8 unk_164[0x18];
-    /* 0x17C */ f32 unk_17C;
-    /* 0x180 */ f32 unk_180;
-    /* 0x184 */ f32 unk_184;
-    /* 0x188 */ u8 unk_188[0xb8];
+    /* 0x000 */ struct EnemyBlocks blocks;
+    /* 0x030 */ struct DamageRecord damage_record;
+    /* 0x070 */ struct HitReaction reaction;
+    /* 0x130 */ struct TargetInfo target_info;
+    /* 0x150 */ struct WalkerRecord walker;
     /* 0x240 */ u8 unk_240;
     /* 0x241 */ u8 unk_241;
     /* 0x242 */ u8 unk_242;
@@ -614,15 +554,15 @@ struct GreenGladiatorRecord {
     /* 0x28E */ u8 unk_28E[1];
     /* 0x28F */ u8 unk_28F;
     /* 0x290 */ u8 unk_290[0x204];
-    /* 0x494 */ s32 unk_494;
-    /* 0x498 */ s32 unk_498;
+    /* 0x494 */ s32 item_in_hand;
+    /* 0x498 */ s32 rope;
 };
 
 /* Used by green_gladiator_side_clear_us. */
 struct GreenGladiatorSideRecord {
     /* 0x000 */ u8 unk_00[0x130];
-    /* 0x130 */ vu0_v4 unk_130;
-    /* 0x140 */ u8 unk_140[0x130];
+    /* 0x130 */ struct TargetInfo target_info;
+    /* 0x150 */ u8 unk_150[0x120];
     /* 0x270 */ s32 controller;
     /* 0x274 */ u8 unk_274[0xc];
     /* 0x280 */ f32 angle;
@@ -640,17 +580,17 @@ struct HoverDroneRecord {
     /* 0x24 */ f32 unk_24;
     /* 0x28 */ f32 unk_28;
     /* 0x2C */ u8 unk_2C[0xc];
-    /* 0x38 */ s32 unk_38;
+    /* 0x38 */ s32 radius;
 };
 
 /* Used by hover_drone_init_us. */
 struct HoverDroneRecord2 {
     /* 0x000 */ u8 unk_00[0x30];
-    /* 0x030 */ f32 unk_30;
-    /* 0x034 */ u8 unk_34[0x1ec];
+    /* 0x030 */ struct WalkerRecord walker;
+    /* 0x120 */ u8 unk_120[0x100];
     /* 0x220 */ vu0_v4 unk_220;
-    /* 0x230 */ vu0_v4 unk_230;
-    /* 0x240 */ vu0_v4 unk_240;
+    /* 0x230 */ vu0_v4 position;
+    /* 0x240 */ vu0_v4 rotation;
     /* 0x250 */ u8 unk_250[0x20];
     /* 0x270 */ f32 angle;
     /* 0x274 */ u8 unk_274[4];
@@ -663,9 +603,9 @@ struct HoverDroneRecord3 {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ vu0_v4 unk_10;
     /* 0x20 */ u8 unk_20[0x48];
-    /* 0x68 */ void *unk_68;
+    /* 0x68 */ void *pvar;
     /* 0x6C */ u8 unk_6C[0x84];
-    /* 0xF0 */ vu0_v4 unk_F0;
+    /* 0xF0 */ vu0_v4 rotation;
 };
 
 /* Used by laser_bot_beam_sparks. */
@@ -673,9 +613,9 @@ struct LaserBotBeamRecord {
     /* 0x000 */ u8 unk_00[0x470];
     /* 0x470 */ vu0_v4 unk_470;
     /* 0x480 */ u8 unk_480[8];
-    /* 0x488 */ f32 unk_488;
+    /* 0x488 */ f32 hit_distance;
     /* 0x48C */ u8 unk_48C[0x50];
-    /* 0x4DC */ u8 unk_4DC;
+    /* 0x4DC */ u8 joint;
 };
 
 /* Used by laser_bot_init. */
@@ -700,13 +640,13 @@ struct LaserBotStats {
 struct LaserBotRecord {
     /* 0x000 */ u8 unk_00[0x30];
     /* 0x030 */ f32 health;
-    /* 0x034 */ s16 unk_34;
+    /* 0x034 */ s16 max_health;
     /* 0x036 */ u8 unk_36[0xe];
     /* 0x044 */ u8 unk_44;
-    /* 0x045 */ u8 unk_45;
+    /* 0x045 */ u8 damage;
     /* 0x046 */ u8 unk_46;
     /* 0x047 */ u8 unk_47[0x3f9];
-    /* 0x440 */ vu0_v4 unk_440;
+    /* 0x440 */ vu0_v4 start_position;
     /* 0x450 */ vu0_v4 unk_450;
 };
 
@@ -715,9 +655,9 @@ struct LaserBotRecord2 {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ vu0_v4 unk_10;
     /* 0x20 */ u8 unk_20[0x48];
-    /* 0x68 */ void *unk_68;
+    /* 0x68 */ void *pvar;
     /* 0x6C */ u8 unk_6C[0x84];
-    /* 0xF0 */ vu0_v4 unk_F0;
+    /* 0xF0 */ vu0_v4 rotation;
 };
 
 /* Used by petal_lift_pose. */
@@ -822,9 +762,9 @@ struct Angle00310160Record {
 /* Used by arena_announce_weapon_change. */
 struct ArenaAnnounceWeaponChangeRecord {
     /* 0x00 */ u8 unk_00[0xb1];
-    /* 0xB1 */ u8 unk_B1;
+    /* 0xB1 */ u8 roulette_next;
     /* 0xB2 */ u8 unk_B2[0x2e];
-    /* 0xE0 */ s32 unk_E0;
+    /* 0xE0 */ s32 said_lines;
 };
 
 /* Used by arena_group_attack_order_next. */
@@ -869,7 +809,7 @@ struct BladeBotTgt {
 /* Used by cone_wave_update. */
 struct ConeWaveState {
     /* 0x00 */ u8 unk_00[0x74];
-    /* 0x74 */ s32 unk_74;
+    /* 0x74 */ s32 timer;
     /* 0x78 */ f32 unk_78;
 };
 
@@ -900,9 +840,9 @@ struct LaserBotLookAtPoint {
 /* Used by mortar_shell_update. */
 struct MortarShellRecord {
     /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ s32 unk_10;
+    /* 0x10 */ s32 collision;
     /* 0x14 */ u8 unk_14[0x30];
-    /* 0x44 */ u16 unk_44;
+    /* 0x44 */ u16 mode_flags;
 };
 
 /* Used by arena_blade_enemy_disengage, arena_blade_enemy_engage and 2 more. */
@@ -931,10 +871,10 @@ struct ArenaBladeEnemyOrientVars {
 
 /* Used by arena_boss_take_damage and ranger_take_damage. */
 struct ArenaBossTakeDamageRecord {
-    /* 0x00 */ u8 unk_00[0x68];
-    /* 0x68 */ void *unk_68;
-    /* 0x6C */ u8 unk_6C[0x3e];
-    /* 0xAA */ s16 unk_AA;
+    /* 0x00 */ u8 bsphere[0x68];
+    /* 0x68 */ void *pvar;
+    /* 0x6C */ u8 loop_sound[0x3e];
+    /* 0xAA */ s16 oclass;
 };
 
 /* Used by arena_group_token_give_back. */

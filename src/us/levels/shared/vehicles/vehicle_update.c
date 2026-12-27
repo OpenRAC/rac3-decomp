@@ -116,7 +116,7 @@ void vehicle_update_us(struct Moby *obj) {
         vehicle_state_init_us(obj);
         v->unk_400 = *(vu0_q *)&obj->position;
         v->unk_410 = *(vu0_q *)&obj->rotation;
-        v->unk_448 = 0;
+        v->timer = 0;
         v->unk_432 = -1;
         v->unk_430 = -1;
         v->unk_431 = -1;
@@ -145,7 +145,7 @@ void vehicle_update_us(struct Moby *obj) {
         if ((v->unk_440 != 0 && v->unk_444 == 3.0f) ||
             jet_distance(obj, (void *)hero_moby[0]) < v->unk_444) {
             if (D_L18_001DFCC0 >= 4 && D_L18_001DFCC8 >= 4 && hero_us.body_kind == 0 &&
-                hero_us.state != 0x31 && v->unk_30 > 0.0f &&
+                hero_us.state != 0x31 && v->health > 0.0f &&
                 hero_us.guise_timer == 0) {
                 if (v->unk_440 == 0) {
                     r = message_slot_show(0, 8, 0x855, 1, 0, 0, 0) != 0;
@@ -160,9 +160,9 @@ void vehicle_update_us(struct Moby *obj) {
                     moby_set_state(obj, 0, 4);
                     if (D_001A8B50[0] == 0) {
                         if (level_current_us == 0x12 || level_current_us == 0x1A) {
-                            v->unk_448 = 420;
+                            v->timer = 420;
                         } else if (level_current_us == 0x1D) {
-                            v->unk_448 = 360;
+                            v->timer = 360;
                         } else {
                             help_queue_add(0x14D0, 0x11A);
                         }
@@ -221,7 +221,7 @@ void vehicle_update_us(struct Moby *obj) {
         vehicle_animate_parts_us(obj);
     }
     (obj->state_time)++;
-    if (v->unk_448 != 0 && timer_tick_us(&v->unk_448) != 0) {
+    if (v->timer != 0 && timer_tick_us(&v->timer) != 0) {
         help_queue_add(0x14D0, 0x11A);
     }
     vehicle_sound_update(obj);

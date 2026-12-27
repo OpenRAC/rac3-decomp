@@ -12,16 +12,16 @@ typedef struct {
     u8 pad74[0xA];
     u8 unk_7E;
     u8 pad7F;
-    s32 unk_80;
+    s32 reverse;
     u8 pad84[4];
-    f32 unk_88;
-    s32 unk_8C;
+    f32 track_pos;
+    s32 driver_index;
     vu0_v4 position;
     vu0_v4 position2;
-    f32 unk_B0;
-    f32 unk_B4;
-    f32 unk_B8;
-    f32 unk_BC;
+    f32 accel;
+    f32 velocity;
+    f32 max_speed;
+    f32 length;
     s32 sound;
 } LinkedSliderVars;
 extern u8 *moby_table_base_tyhrranosis_missions;
@@ -52,18 +52,18 @@ void linked_slider_update_us(struct Moby *self) {
     s1 = self->pvar;
     switch (self->state) {
     case 0:
-        s1->unk_B4 = 0.0f;
+        s1->velocity = 0.0f;
         s1->sound = -1;
         s1->position2 = self->position;
-        ang = angle_add_us(self->rotation.z, s1->unk_80 != 0 ? 4.71238899f : 1.57079637f);
-        d.x = fast_cos_us(ang) * s1->unk_BC;
-        d.y = fast_sin_us(ang) * s1->unk_BC;
+        ang = angle_add_us(self->rotation.z, s1->reverse != 0 ? 4.71238899f : 1.57079637f);
+        d.x = fast_cos_us(ang) * s1->length;
+        d.y = fast_sin_us(ang) * s1->length;
         d.z = 0.0f;
         vec_add_ba(&self->position, &self->position, &d);
         s1->position = self->position;
         if (s1->unk_70 >= 0) {
-            s1->unk_B8 = s1->unk_B8 * 0.0166666675f;
-            s1->unk_B0 = s1->unk_B0 * 0.0166666675f;
+            s1->max_speed = s1->max_speed * 0.0166666675f;
+            s1->accel = s1->accel * 0.0166666675f;
             if (s1->unk_70 > 0) {
                 void (**tt)(u8 *) = class_vtable_get_kind0(0x19E1, 0x6C);
                 s1->unk_70 = -1;
@@ -72,12 +72,12 @@ void linked_slider_update_us(struct Moby *self) {
                 return;
             }
         }
-        s1->unk_88 = 0.0f;
-        if (s1->unk_8C >= 0) {
-            s0 = (struct Moby *)(moby_table_base_tyhrranosis_missions + (s1->unk_8C << 8));
-            hf = (*class_vtable_get(s0->oclass, 6, 4))(s0) * s1->unk_BC;
-            s1->unk_88 = hf;
-            vec_lerp_cosine_eased(&self->position, &s1->position, &s1->position2, hf / s1->unk_BC);
+        s1->track_pos = 0.0f;
+        if (s1->driver_index >= 0) {
+            s0 = (struct Moby *)(moby_table_base_tyhrranosis_missions + (s1->driver_index << 8));
+            hf = (*class_vtable_get(s0->oclass, 6, 4))(s0) * s1->length;
+            s1->track_pos = hf;
+            vec_lerp_cosine_eased(&self->position, &s1->position, &s1->position2, hf / s1->length);
             moby_set_state(self, 1, -1);
         } else {
             self->position = s1->position2;
@@ -85,52 +85,52 @@ void linked_slider_update_us(struct Moby *self) {
         }
         break;
     case 1:
-        if (s1->unk_8C == -1) {
+        if (s1->driver_index == -1) {
             return;
         }
-        s0b = (struct Moby *)(moby_table_base_tyhrranosis_missions + (s1->unk_8C << 8));
-        f23 = (*class_vtable_get(s0b->oclass, 6, 4))(s0b) * s1->unk_BC;
-        if (s1->unk_88 != f23) {
+        s0b = (struct Moby *)(moby_table_base_tyhrranosis_missions + (s1->driver_index << 8));
+        f23 = (*class_vtable_get(s0b->oclass, 6, 4))(s0b) * s1->length;
+        if (s1->track_pos != f23) {
             a0 = s1->sound;
             if (a0 == -1 || (e = (struct SoundSlot *)(sound_slots_base_us + (a0 << 7)), e->owner != self) || e->state == 0) {
                 s1->sound = moby_play_sound_us(0, 4, self);
             }
-            f20 = s1->unk_B0;
-            if (f23 < s1->unk_88) {
+            f20 = s1->accel;
+            if (f23 < s1->track_pos) {
                 f20 = -f20;
             }
-            if (s1->unk_B4 != 0.0f) {
-                g0 = fabs_asm(f23 - s1->unk_88);
-                g1 = fabs_asm(s1->unk_B4);
+            if (s1->velocity != 0.0f) {
+                g0 = fabs_asm(f23 - s1->track_pos);
+                g1 = fabs_asm(s1->velocity);
                 f22 = g0 / g1;
                 t0 = 0.0f;
                 t1 = 0.0f;
-                if (quadratic_solve(&t0, &t1, s1->unk_B0 * -0.5f, g1, -g0) > 0) {
+                if (quadratic_solve(&t0, &t1, s1->accel * -0.5f, g1, -g0) > 0) {
                     if (t0 > 0.0f && f22 < t0) {
                         f20 = -f20;
                     }
                 }
             }
-            s1->unk_B4 = s1->unk_B4 + f20;
-            if (s1->unk_B4 > s1->unk_B8) {
-                s1->unk_B4 = s1->unk_B8;
+            s1->velocity = s1->velocity + f20;
+            if (s1->velocity > s1->max_speed) {
+                s1->velocity = s1->max_speed;
             }
-            if (s1->unk_B4 < -s1->unk_B8) {
-                s1->unk_B4 = -s1->unk_B8;
+            if (s1->velocity < -s1->max_speed) {
+                s1->velocity = -s1->max_speed;
             }
-            s1->unk_88 = s1->unk_88 + s1->unk_B4;
-            if (s1->unk_88 > s1->unk_BC) {
-                s1->unk_88 = s1->unk_BC;
+            s1->track_pos = s1->track_pos + s1->velocity;
+            if (s1->track_pos > s1->length) {
+                s1->track_pos = s1->length;
             }
-            if (s1->unk_88 < 0.0f) {
-                s1->unk_88 = 0.0f;
+            if (s1->track_pos < 0.0f) {
+                s1->track_pos = 0.0f;
             }
-            if ((s1->unk_B4 < 0.0f && s1->unk_88 < f23) || (s1->unk_B4 > 0.0f && s1->unk_88 > f23)) {
-                s1->unk_88 = f23;
+            if ((s1->velocity < 0.0f && s1->track_pos < f23) || (s1->velocity > 0.0f && s1->track_pos > f23)) {
+                s1->track_pos = f23;
             }
-            vec_lerp_cosine_eased(&self->position, &s1->position, &s1->position2, s1->unk_88 / s1->unk_BC);
+            vec_lerp_cosine_eased(&self->position, &s1->position, &s1->position2, s1->track_pos / s1->length);
         } else {
-            s1->unk_B4 = 0.0f;
+            s1->velocity = 0.0f;
             a1 = s1->sound;
             if (a1 != -1) {
                 e = (struct SoundSlot *)(sound_slots_base_us + (a1 << 7));

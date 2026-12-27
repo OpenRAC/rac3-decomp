@@ -70,13 +70,13 @@ void hud_counter_update(HudCounterInitHudCounterWidget *counter) {
     if (counter->unk_0C != 0) {
         s32 value = *counter->unk_0C;
         if (value < 0) value = 0;
-        counter->unk_78 = value;
-        if (counter->unk_08 < value) counter->unk_78 = counter->unk_08;
+        counter->target = value;
+        if (counter->unk_08 < value) counter->target = counter->unk_08;
     }
-    if (counter->shown != counter->unk_78) {
-        counter->unk_7C = 150;
+    if (counter->shown != counter->target) {
+        counter->timer = 150;
         if (counter->unk_6C >= 24) {
-            difference = abs(counter->shown - counter->unk_78);
+            difference = abs(counter->shown - counter->target);
             if (difference != 0) {
                 step = (s32)(sqrt_asm((f32)difference / 25.0f) * 5.0f);
                 { s32 quarter = difference / 4; if (quarter > step) step = quarter; }
@@ -87,14 +87,14 @@ void hud_counter_update(HudCounterInitHudCounterWidget *counter) {
                     u32 half_steps = fade[3];
                     s32 shown = counter->shown;
                     step = half_steps >> 1;
-                    if (counter->unk_78 < shown) counter->shown = shown - step;
+                    if (counter->target < shown) counter->shown = shown - step;
                     else counter->shown = shown + step;
                     fade[3] -= step * 2;
                 }
             }
         }
     }
-    if (counter->unk_7C >= 4) {
+    if (counter->timer >= 4) {
         if (fade[0] < 7) fade[0]++;
         else if (fade[1] < 7) fade[1]++;
     } else {

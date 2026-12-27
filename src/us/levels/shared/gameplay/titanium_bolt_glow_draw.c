@@ -33,7 +33,7 @@ void titanium_bolt_animate_us(struct Moby *a0)
     a0->scale = ((TitaniumBoltClass *)a0->pclass)->unk_24 * titanium_bolt_scale_us;
     if (a0->state == 1) {
         f = fast_sin_us(a0->rotation.w);
-        a0->position.z = s1->unk_18 + titanium_bolt_hover_height_us + titanium_bolt_bob_amplitude_us * f;
+        a0->position.z = s1->base_z + titanium_bolt_hover_height_us + titanium_bolt_bob_amplitude_us * f;
         a0->rotation.x = angle_add_us(a0->rotation.x, s1->angle3);
         a0->rotation.y = angle_add_us(a0->rotation.y, s1->angle2);
         a0->rotation.z = angle_add_us(a0->rotation.z, s1->angle);

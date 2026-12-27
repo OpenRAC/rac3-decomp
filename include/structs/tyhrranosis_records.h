@@ -4,6 +4,7 @@
 /* Records that the tyhrranosis code reads and writes and that no other header has.
    Fields named unk_XX are read or written, but their meaning is not known. */
 
+#include "structs/enemy.h"
 #include "common.h"
 #include "vu0.h"
 
@@ -36,7 +37,7 @@ struct BossRecord {
     /* 0x000 */ u8 unk_00[0xd34];
     /* 0xD34 */ s16 unk_D34;
     /* 0xD36 */ u8 unk_D36[2];
-    /* 0xD38 */ s16 unk_D38;
+    /* 0xD38 */ s16 timer;
     /* 0xD3A */ u8 unk_D3A[8];
     /* 0xD42 */ u8 unk_D42;
 };
@@ -44,19 +45,19 @@ struct BossRecord {
 /* Used by boss_defeat. */
 struct BossDefeatRecord {
     /* 0x000 */ u8 unk_00[0xcd0];
-    /* 0xCD0 */ s32 unk_CD0;
+    /* 0xCD0 */ s32 moby_index;
     /* 0xCD4 */ u8 unk_CD4[0x50];
-    /* 0xD24 */ s32 unk_D24;
+    /* 0xD24 */ s32 moby_index2;
     /* 0xD28 */ u8 unk_D28[0x34];
     /* 0xD5C */ s32 unk_D5C;
 };
 
 /* Used by boss_fire_bolts. */
 struct BossFireBoltsVars {
-    /* 0x000 */ u8 unk_00[0x46];
-    /* 0x046 */ u8 damage;
-    /* 0x047 */ u8 unk_47[0xc89];
-    /* 0xCD0 */ s32 unk_CD0;
+    /* 0x000 */ struct EnemyBlocks blocks;
+    /* 0x030 */ struct DamageRecord damage_record;
+    /* 0x070 */ u8 unk_70[0xC60];
+    /* 0xCD0 */ s32 moby_index;
     /* 0xCD4 */ u8 unk_CD4[0x62];
     /* 0xD36 */ s16 timer;
     /* 0xD38 */ u8 unk_D38[0x22];
@@ -66,7 +67,7 @@ struct BossFireBoltsVars {
 /* Used by boss_start_chase. */
 struct BossStartChaseVars {
     /* 0x000 */ u8 unk_00[0xcd0];
-    /* 0xCD0 */ s32 unk_CD0;
+    /* 0xCD0 */ s32 moby_index;
     /* 0xCD4 */ u8 unk_CD4[0x5c];
     /* 0xD30 */ s16 unk_D30;
     /* 0xD32 */ u8 unk_D32[2];
@@ -82,7 +83,7 @@ struct BossStartChaseVars {
 /* Used by boss_start_retreat. */
 struct BossStartRetreatVars {
     /* 0x000 */ u8 unk_00[0xcd0];
-    /* 0xCD0 */ s32 unk_CD0;
+    /* 0xCD0 */ s32 moby_index;
     /* 0xCD4 */ u8 unk_CD4[0x5c];
     /* 0xD30 */ s16 unk_D30;
     /* 0xD32 */ u8 unk_D32[2];
@@ -129,7 +130,7 @@ struct HeroUpdateStateRecord2 {
 /* Used by boss_common_update. */
 struct BossCommonBoss {
     /* 0x00 */ u8 unk_00[0x31];
-    /* 0x31 */ u8 unk_31;
+    /* 0x31 */ u8 in_view;
     /* 0x32 */ u8 unk_32[0x2];
     /* 0x34 */ u8 unk_34;
     /* 0x35 */ u8 unk_35[0x3];
@@ -137,7 +138,7 @@ struct BossCommonBoss {
     /* 0x40 */ u8 unk_40[0x28];
     /* 0x68 */ void *pvars;
     /* 0x6C */ u8 unk_6C[0x3];
-    /* 0x6F */ u8 unk_6F;
+    /* 0x6F */ u8 shadow_range;
     /* 0x70 */ u8 unk_70[0x24];
     /* 0x94 */ u8 saved_previous_state;
 };

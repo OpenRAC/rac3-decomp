@@ -82,7 +82,7 @@ void mp_clan_join_screen_tick_refresh(struct MpClanJoinScreenTickRefreshMenu *me
     menu->frames = frames;
     if ((f32)frames > 750.0f) {
         menu->frames = 0;
-        menu->unk_2AC = 1;
+        menu->overflow = 1;
     }
 }
 /* localdecomp:end func_L39_00695AE0 */

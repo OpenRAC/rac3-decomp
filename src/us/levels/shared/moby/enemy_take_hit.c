@@ -68,19 +68,19 @@ s32 enemy_take_hit_us(struct Moby *object, struct ClassL01_0044fcd0Record *state
     original = 0.0f;
     hit = damage_queue_get(object, flag ? 1 : 0x10000, 0);
     if (!timer_tick_short_us(health->unk_06)) hit = 0;
-    timer_tick_us(&state->unk_BC);
+    timer_tick_us(&state->timer);
     fatal = 0;
     if (hit) {
         original = hit->damage;
         if (hit->unk_28 == 0xA) fatal = 1;
         if (fatal && object->oclass == 0x1B39 && health->damage <= 0.0f) fatal = 0;
-        if (state->unk_A8 != 0.0f && (u8 *)hit->attacker && object->oclass == hit->attacker->oclass)
-            hit->damage *= state->unk_A8;
-        if (special) hit->damage *= state->unk_AC;
+        if (state->same_class_scale != 0.0f && (u8 *)hit->attacker && object->oclass == hit->attacker->oclass)
+            hit->damage *= state->same_class_scale;
+        if (special) hit->damage *= state->special_scale;
     }
     damage = moby_hit_damage_us(object, hit);
     object->hit = 255;
-    if (enemy_ground_material_is_lethal(object, state) || object->position.z < state->unk_40) {
+    if (enemy_ground_material_is_lethal(object, state) || object->position.z < state->minimum_height) {
         damage = health->damage;
         hit = 0;
     }
@@ -95,22 +95,22 @@ s32 enemy_take_hit_us(struct Moby *object, struct ClassL01_0044fcd0Record *state
     if (callback) moby_bangles_break_by_health_us(object, callback, health);
     if (damage == 0.0f) return 0;
     item_damage_tally_add(object, damage, health->unk_17);
-    state->unk_70 = -1;
-    if (hit && (u8 *)hit->attacker) state->unk_70 = ((u8 *)hit->attacker - moby_array_base_veldin_us) >> 8;
-    if (damage * (weapon_table_l01_us + item_weapon_rows_us[health->unk_17])->shots_per_second >= health->unk_04 * state->unk_58) timeout = 90;
+    state->attacker = -1;
+    if (hit && (u8 *)hit->attacker) state->attacker = ((u8 *)hit->attacker - moby_array_base_veldin_us) >> 8;
+    if (damage * (weapon_table_l01_us + item_weapon_rows_us[health->unk_17])->shots_per_second >= health->unk_04 * state->light_hit_share) timeout = 90;
     else timeout = 300;
-    /* FAKEMATCH: empty asm barrier; without the 50 Hz division the cse copies of *(f32 *)&state->unk_58 and *(f32 *)&health->damage swap $f3/$f4, this one insn of live length restores retail's order */
+    /* FAKEMATCH: empty asm barrier; without the 50 Hz division the cse copies of *(f32 *)&state->light_hit_share and *(f32 *)&health->damage swap $f3/$f4, this one insn of live length restores retail's order */
     __asm__ volatile("");
-    if (!state->unk_77 && abs_asm(D_L01_001DFBC0_0044FCD0 - state->unk_44) > timeout) {
-        if (damage < health->unk_04 * state->unk_58) damage = health->unk_04 * state->unk_58;
+    if (!state->no_flinch && abs_asm(D_L01_001DFBC0_0044FCD0 - state->last_hit_frame) > timeout) {
+        if (damage < health->unk_04 * state->light_hit_share) damage = health->unk_04 * state->light_hit_share;
     }
     if (fatal) {
         result = 3;
     } else {
         if (health->damage <= 0.0f) result = 4;
-        else if (damage >= health->unk_04 * state->unk_5C) result = 3;
-        else if (damage >= health->unk_04 * state->unk_58) result = 2;
-        else if (damage != 0.0f && !state->unk_77 && hit && (u8 *)hit->attacker && hit->attacker->oclass == 0x47) result = 2;
+        else if (damage >= health->unk_04 * state->heavy_hit_share) result = 3;
+        else if (damage >= health->unk_04 * state->light_hit_share) result = 2;
+        else if (damage != 0.0f && !state->no_flinch && hit && (u8 *)hit->attacker && hit->attacker->oclass == 0x47) result = 2;
         else if (original != 0.0f) result = 1;
         if (health->damage <= 0.0f && object->oclass == 0x19DB) result = 5;
         if (hit && (u8 *)hit->attacker && hit->attacker->oclass == 0x1843 && !state->unk_B8) {
@@ -124,10 +124,10 @@ s32 enemy_take_hit_us(struct Moby *object, struct ClassL01_0044fcd0Record *state
         vec_sub_ab(&hit->momentum, &object->position, hero_position_us);
         moby_vec_set_horizontal_length(object, &hit->momentum, &hit->momentum, 0, damage);
     }
-    if (!result || (state->unk_38 & 3)) return 0;
+    if (!result || (state->flags & 3)) return 0;
     if (object->behavior == state->substate && result < 4) {
-        if (state->unk_75) return 0;
-        if (state->unk_1A < 2) return 0;
+        if (state->ignores_repeats) return 0;
+        if (state->mode < 2) return 0;
     }
     if (hit && (hit->pushed & 1)) {
         *(vu0_q *)vector = *(vu0_q *)&hit->momentum;
@@ -137,22 +137,22 @@ s32 enemy_take_hit_us(struct Moby *object, struct ClassL01_0044fcd0Record *state
         vector[3] = 5627.925f;
     }
     apply = 1;
-    if (state->unk_B4 & 1) {
+    if (state->guard_flags & 1) {
         if ((state->state == 255 || object->state == state->state) &&
             (state->substate == 255 || object->behavior == state->substate)) {
             if (result != 4) apply = 0;
         }
     }
-    if ((state->unk_BC || delayed) && !(health->damage <= 0.0f)) goto rejected;
+    if ((state->timer || delayed) && !(health->damage <= 0.0f)) goto rejected;
     if (apply) {
         if (moby_start_hit_reaction_us(object, state, vector, result, -1)) {
-            state->unk_44 = D_L01_001DFBC0_0044FCD0;
+            state->last_hit_frame = D_L01_001DFBC0_0044FCD0;
             if (state->substate != 255 && state->substate != 0) {
                 moby_set_state(object, state->state, state->substate);
             } else if (state->state != 255 && state->state != 0) {
                 moby_set_state(object, state->state, -1);
             }
-            state->unk_1A = 0;
+            state->mode = 0;
             enemy_knockback_update(object, state);
         }
     } else {

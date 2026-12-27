@@ -62,7 +62,7 @@ void morphed_player_end_mp_us(void *moby, s32 a1, s32 a2) {
     s32 i;
     s32 j2;
 
-    p = mp_player_objects_us[((MorphedPlayerEndRecordUnk68 *)a0->unk_68)->mp_player_object_index];
+    p = mp_player_objects_us[((MorphedPlayerEndRecordUnk68 *)a0->pvar)->mp_player_object_index];
     if (p != 0) {
         p->unk_2458 = 0;
         if (p->is_local != 0) {

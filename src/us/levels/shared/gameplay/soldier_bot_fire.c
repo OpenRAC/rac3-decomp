@@ -33,7 +33,7 @@ void soldier_bot_fire_us(struct Moby *moby)
     vu0_v4 m[4];
 
     v = moby->pvar;
-    t = v->unk_220;
+    t = v->target_info.position;
     if (rand_below_us(4) == 0 && soldier_bot_has_line_of_fire(moby) == 0) {
         vec_random_direction_length(&r, 0.8f, 1.2f);
         if (rand_below_us(2)) {
@@ -50,7 +50,7 @@ void soldier_bot_fire_us(struct Moby *moby)
     vec_add_ba(&p, &p, &a);
     vec_sub_ab(&d, &t, &p);
     vec_set_length_us(&d, &d, 0.166666672f);
-    projectile_1c33_spawn_us(moby, v->unk_230, &p, &d, v->scale);
+    projectile_1c33_spawn_us(moby, v->target_info.target, &p, &d, v->damage.damage);
     moby_play_sound_us(3, 0, moby);
 }
 /* localdecomp:end func_L05_00359C28 */

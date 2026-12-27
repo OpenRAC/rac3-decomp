@@ -205,7 +205,7 @@ typedef struct {
     f32 vx;          /* 0x10 */
     f32 vz;          /* 0x14 */
     s32 color;
-    s32 unk_1C;
+    s32 color2;
 } VidcomicFlameSparkData;
 
 __asm__(".extern D_L30_001DD904, 4");
@@ -294,7 +294,7 @@ void vidcomic_flame_spark_update(VidcomicFlameSparkParticle *particle, VidcomicF
         data->vx = velocity.x;
         data->vz = velocity.z;
         data->color = colour_lerp(vidcomic_flame_spark_start_color_a, vidcomic_flame_spark_start_color_b, rand_range(0.0f, 1.0f));
-        *(s32 *)&data->unk_1C = colour_lerp(vidcomic_flame_spark_end_color_a, vidcomic_flame_spark_end_color_b, rand_range(0.0f, 1.0f));
+        *(s32 *)&data->color2 = colour_lerp(vidcomic_flame_spark_end_color_a, vidcomic_flame_spark_end_color_b, rand_range(0.0f, 1.0f));
         data->total = data->total + (s32)(vidcomic_flame_spark_extra_distance / speed);
         particle->total = data->total;
     }
@@ -311,7 +311,7 @@ void vidcomic_flame_spark_update(VidcomicFlameSparkParticle *particle, VidcomicF
     particle->pos = next_pos;
     roll_end = roll_start + roll_range;
     particle->unk_0C = lerp(vidcomic_flame_spark_start_size, size, progress_ease_in(particle->total, data->total, 0.0f));
-    particle->color = colour_lerp(data->color, data->unk_1C, progress_ease_in(particle->total, data->total, 0.0f));
+    particle->color = colour_lerp(data->color, data->color2, progress_ease_in(particle->total, data->total, 0.0f));
     particle->color = (particle->color & 0xFFFFFF) + ((s32)(progress_ease_in(data->total - particle->total, data->total, vidcomic_flame_spark_fade_ease) * 128.0f) << 24);
     particle->unk_08 = (s32)lerp(roll_start, roll_end, progress_ease_in(particle->total, data->total, 0.0f)) % 256;
 }

@@ -85,9 +85,9 @@ s32 weapon_shock_mod_us(struct ClassL01_0034bf98Record *m, s32 weapon, s32 owner
     mode = 0;
     if (atLevel_0034C9F0(effective, bank1_level) || isV3_0034C9F0(effective)) mode = 1;
     if ((*(u8 **)&m->unk_24)[0x46] != 5) return 1;
-    if ((m->unk_34 & 0x1000) == 0) return 1;
-    if (m->unk_20 < 0) return 1;
-    if (m->unk_98 == 0) return 1;
+    if ((m->mode_flags & 0x1000) == 0) return 1;
+    if (m->state < 0) return 1;
+    if (m->collision == 0) return 1;
     {
         struct DamageRecord *hp = moby_damage_record_us(m);
         if (hp == 0) return 1;

@@ -53,38 +53,38 @@ void moby_sway_update(struct Moby *moby, MobySway *wobble, vu0_v4 *load_pos) {
         if (load_pos != 0) vsub_3C6D48(&offset, load_pos, &moby->position);
         else vsub_3C6D48(&offset, &hero.pos, &moby->position);
         vec_to_moby_space(moby, &offset, &offset, 0);
-        vsub_3C6D48(&offset, &offset, &wobble->unk_10);
+        vsub_3C6D48(&offset, &offset, &wobble->position);
         torque[0] = -offset.y * wobble->unk_6C;
-        torque[1] = offset.x * wobble->unk_70;
-        torque[2] = -wobble->unk_74;
+        torque[1] = offset.x * wobble->ground_offset;
+        torque[2] = -wobble->shadow_depth;
         /* The impact push is applied when a load arrives, not while it stays. */
-        if (wobble->unk_AC == 0) {
-            for (m = 0; m < 3; m++) wobble->unk_3C[m] += torque[m] * wobble->unk_78[m];
-            wobble->unk_AC = 8;
+        if (wobble->pose_key == 0) {
+            for (m = 0; m < 3; m++) wobble->tilt_rate[m] += torque[m] * wobble->unk_78[m];
+            wobble->pose_key = 8;
         }
     } else {
-        timer_tick(&wobble->unk_AC);
+        timer_tick(&wobble->pose_key);
     }
     bob = &offset.x;
     for (n = 0; n < 3; n++) {
-        wobble->unk_3C[n] += wobble->unk_48[n] * (torque[n] - wobble->unk_30[n]);
-        wobble->unk_3C[n] -= wobble->unk_54[n] * wobble->unk_3C[n];
-        wobble->unk_30[n] += wobble->unk_3C[n];
-        wobble->unk_84[n] = angle_add(wobble->unk_84[n], wobble->unk_90[n]);
-        bob[n] = wobble->unk_9C[n] * fast_sin(wobble->unk_84[n]);
+        wobble->tilt_rate[n] += wobble->tilt_stiffness[n] * (torque[n] - wobble->tilt[n]);
+        wobble->tilt_rate[n] -= wobble->unk_54[n] * wobble->tilt_rate[n];
+        wobble->tilt[n] += wobble->tilt_rate[n];
+        wobble->bob_angle[n] = angle_add(wobble->bob_angle[n], wobble->bob_rate[n]);
+        bob[n] = wobble->bob_size[n] * fast_sin(wobble->bob_angle[n]);
     }
     *(vu0_q *)&f = 0;
-    f.x = wobble->unk_30[0] + offset.x;
-    f.y = wobble->unk_30[1] + offset.y;
+    f.x = wobble->tilt[0] + offset.x;
+    f.y = wobble->tilt[1] + offset.y;
     tilt = f;
-    if (wobble->unk_60 < tilt.x) tilt.x = wobble->unk_60;
-    else if (tilt.x < -wobble->unk_60) tilt.x = -wobble->unk_60;
-    if (tilt.y > wobble->unk_64) tilt.y = wobble->unk_64;
-    else if (tilt.y < -wobble->unk_64) tilt.y = -wobble->unk_64;
+    if (wobble->max_tilt_x < tilt.x) tilt.x = wobble->max_tilt_x;
+    else if (tilt.x < -wobble->max_tilt_x) tilt.x = -wobble->max_tilt_x;
+    if (tilt.y > wobble->max_tilt_y) tilt.y = wobble->max_tilt_y;
+    else if (tilt.y < -wobble->max_tilt_y) tilt.y = -wobble->max_tilt_y;
     mat3_from_euler_vu0(tilt_matrix, &tilt);
     mat3_from_euler_vu0(moby->matrix, wobble->unk_20);
     matrix_multiply(moby->matrix, moby->matrix, tilt_matrix);
-    f = wobble->unk_10;
+    f = wobble->position;
     f.z = f.z + offset.z;
     vec_rotate_by_matrix(&i, &f, moby->matrix);
     {
@@ -92,7 +92,7 @@ void moby_sway_update(struct Moby *moby, MobySway *wobble, vu0_v4 *load_pos) {
         __asm__("lqc2 %0, %1" : "=j"(t1) : "m"(i));
         __asm__("lqc2 %0, %1" : "=j"(t2) : "m"(moby->position));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(t3) : "j"(t1), "j"(t2));
-        __asm__("lqc2 %0, %1" : "=j"(t4) : "m"(wobble->unk_00));
+        __asm__("lqc2 %0, %1" : "=j"(t4) : "m"(wobble->bsphere));
         __asm__("sqc2 %1, %0" : "=m"(i) : "j"(t3));
         __asm__("lqc2 %0, %1" : "=j"(w) : "m"(moby->position));
         __asm__("lqc2 %0, %1" : "=j"(t5) : "m"(i));
@@ -103,9 +103,9 @@ void moby_sway_update(struct Moby *moby, MobySway *wobble, vu0_v4 *load_pos) {
         __asm__("sqc2 %1, %0" : "=m"(moby->position) : "j"(t8));
     }
     {
-        f32 v = -wobble->unk_30[2];
-        if (wobble->unk_68 < v) v = wobble->unk_68;
-        else if (v < -wobble->unk_68) v = -wobble->unk_68;
+        f32 v = -wobble->tilt[2];
+        if (wobble->max_tilt_z < v) v = wobble->max_tilt_z;
+        else if (v < -wobble->max_tilt_z) v = -wobble->max_tilt_z;
         moby_offset_down_gravity(moby, &moby->position, &moby->position, v);
     }
     motion_record = moby_moving_collision(moby);

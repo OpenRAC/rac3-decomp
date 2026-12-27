@@ -15,7 +15,7 @@ void arena_beam_enemy_set_state(void *, s32);
 void arena_beam_enemy_reset(struct Moby *moby) {
     struct ArenaBeamEnemyL07Vars *pvars = moby->pvar;
 
-    pvars->walk_flags &= -0x11;
+    pvars->walker.flags &= -0x11;
     pvars->unk_53C = 0;
     arena_enemy_deactivate(moby);
     arena_beam_enemy_set_state(moby, 1);
@@ -74,31 +74,31 @@ void arena_beam_enemy_set_state(void *moby_ptr, s32 state) {
         if (moby->cur_seq != 4) {
             moby_anim_blend(moby, 4, 0, 4);
         }
-        pvars->accel = 6.5f * 0.016666668f * 1.2f * 0.02f;
-        pvars->top_speed = 6.5f * 0.016666668f * 1.2f;
-        pvars->decel = 6.5f * 0.016666668f * 1.2f * 0.02f;
+        pvars->walker.accel = 6.5f * 0.016666668f * 1.2f * 0.02f;
+        pvars->walker.max_speed = 6.5f * 0.016666668f * 1.2f;
+        pvars->walker.brake = 6.5f * 0.016666668f * 1.2f * 0.02f;
         moby->mode_flags |= 0x5000;
         break;
     case 6:
-        pvars->walk_flags &= ~0x10;
+        pvars->walker.flags &= ~0x10;
         if (moby->cur_seq != 3) {
             moby_anim_blend(moby, 3, 0, 4);
         }
         break;
     case 7:
-        pvars->walk_flags &= ~0x10;
-        pvars->accel = 6.5f * 0.016666668f * 1.2f * 0.02f;
-        pvars->decel = 6.5f * 0.016666668f * 1.2f * 0.02f;
-        pvars->top_speed = 6.5f * 0.016666668f * 1.2f;
+        pvars->walker.flags &= ~0x10;
+        pvars->walker.accel = 6.5f * 0.016666668f * 1.2f * 0.02f;
+        pvars->walker.brake = 6.5f * 0.016666668f * 1.2f * 0.02f;
+        pvars->walker.max_speed = 6.5f * 0.016666668f * 1.2f;
         if (moby->cur_seq != 4) {
             moby_anim_blend(moby, 4, 0, 4);
         }
         break;
     case 8:
-        pvars->walk_flags |= 0x10;
-        pvars->accel = 3.5f * 0.016666668f * 1.2f * 0.02f;
-        pvars->decel = 3.5f * 0.016666668f * 1.2f * 0.02f;
-        pvars->top_speed = 3.5f * 0.016666668f * 1.2f;
+        pvars->walker.flags |= 0x10;
+        pvars->walker.accel = 3.5f * 0.016666668f * 1.2f * 0.02f;
+        pvars->walker.brake = 3.5f * 0.016666668f * 1.2f * 0.02f;
+        pvars->walker.max_speed = 3.5f * 0.016666668f * 1.2f;
         if (moby->cur_seq != 3) {
             moby_anim_blend(moby, 3, 0, 4);
         }
@@ -146,7 +146,7 @@ void arena_beam_enemy_set_state(void *moby_ptr, s32 state) {
         }
         break;
     case 12:
-        pvars->walk_flags |= 0x10;
+        pvars->walker.flags |= 0x10;
         if (pvars->firing_arm == 0) {
             if (moby->cur_seq != 8) {
                 moby_anim_blend(moby, 8, 0, 2);
@@ -163,10 +163,10 @@ void arena_beam_enemy_set_state(void *moby_ptr, s32 state) {
         }
         break;
     case 14:
-        pvars->walk_flags |= 0x10;
-        pvars->accel = 3.5f * 0.016666668f * 1.2f * 0.02f;
-        pvars->decel = 3.5f * 0.016666668f * 1.2f * 0.02f;
-        pvars->top_speed = 3.5f * 0.016666668f * 1.2f;
+        pvars->walker.flags |= 0x10;
+        pvars->walker.accel = 3.5f * 0.016666668f * 1.2f * 0.02f;
+        pvars->walker.brake = 3.5f * 0.016666668f * 1.2f * 0.02f;
+        pvars->walker.max_speed = 3.5f * 0.016666668f * 1.2f;
         if (moby->cur_seq != 3) {
             moby_anim_blend(moby, 3, 0, 4);
         }
@@ -206,7 +206,7 @@ void arena_beam_enemy_approach(struct Moby *moby, f32 radius) {
     u8 *position;
     f32 angle;
 
-    vec_offset_by_angle_xy(&goal, &pvars->unk_130, pvars->unk_254, radius);
+    vec_offset_by_angle_xy(&goal, &pvars->target_info.position, pvars->unk_254, radius);
     if ((annihilation_frame_counter & 7) == (((s32)moby >> 8) & 7)) {
         arena_group_spread_angle((s32)pvars->controller, moby, 0, 0, radius);
         pvars->yaw = arena_steer_turn((s32)pvars->controller, moby, &goal,
@@ -217,13 +217,13 @@ void arena_beam_enemy_approach(struct Moby *moby, f32 radius) {
     walker_step_weaving(moby, &goal, pvars->yaw);
     vec_sub_ba(&movement, &moby->position, &old_position);
     pvars->target_y = angle_add(pvars->target_y, vec3_dot(&movement, moby->matrix) / 0.3f);
-    if ((pvars->unk_188 & 0x10) && dist2_xy(&old_position, position) > 0.0001f) {
+    if ((pvars->walker_flags & 0x10) && dist2_xy(&old_position, position) > 0.0001f) {
         angle = fast_atan2(moby->position.x - old_position.x, moby->position.y - old_position.y);
-        if (angle_between(fast_atan2(pvars->unk_130.x - moby->position.x,
-                                        pvars->unk_130.y - moby->position.y), angle) > 1.5707964f) {
+        if (angle_between(fast_atan2(pvars->target_info.position.x - moby->position.x,
+                                        pvars->target_info.position.y - moby->position.y), angle) > 1.5707964f) {
             angle = angle_add(angle, 3.1415927f);
         }
-        angle_approach(&moby->rotation.z, pvars->unk_204, 0, angle, pvars->accel, pvars->top, pvars->unk_16C);
+        angle_approach(&moby->rotation.z, pvars->unk_204, 0, angle, pvars->accel, pvars->top, pvars->max_turn_speed);
     }
 }
 /* localdecomp:end func_L07_003AADB0 */
@@ -255,13 +255,13 @@ void arena_beam_enemy_pick_aim(struct Moby *moby) {
 
     moby_joint_matrix(moby, pvars->unk_533 + 3, joint);
     muzzle = joint[3];
-    distance = vec_distance_xy(&muzzle, &pvars->unk_130);
+    distance = vec_distance_xy(&muzzle, &pvars->target_info.position);
     if (distance > 12.0f) {
         distance = 12.0f;
     } else if (distance < 4.0f) {
         distance = 4.0f;
     }
-    angle = fast_atan2(pvars->unk_130.x - muzzle.x, pvars->unk_130.y - muzzle.y);
+    angle = fast_atan2(pvars->target_info.position.x - muzzle.x, pvars->target_info.position.y - muzzle.y);
     angle = angle_wrap_front(angle - pvars->unk_2A8 - moby->rotation.z);
     if (angle > 0.2617994f) {
         angle = 0.2617994f;

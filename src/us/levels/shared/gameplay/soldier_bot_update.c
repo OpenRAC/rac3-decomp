@@ -535,13 +535,13 @@ void soldier_bot_update_us(struct Moby *m) {
                 if (moby_state_entered(m) != 0) {
                     pv->torso->state = 4;
                     soldier_bot_start_move_anim_us((struct Moby *)m);
-                    nav_goal_set_moby(m, pv->target, (u8 *)&pv->nav_goal);
+                    nav_goal_set_moby(m, pv->target, (u8 *)&pv->nav_goal.waypoint.x);
                 }
-                if (pv->target != pv->nav_target) {
-                    nav_goal_set_moby(m, pv->target, (u8 *)&pv->nav_goal);
+                if (pv->target != pv->nav_goal.goal_moby) {
+                    nav_goal_set_moby(m, pv->target, (u8 *)&pv->nav_goal.waypoint.x);
                 }
-                nav_goal_update_us(m, (u8 *)&pv->nav_goal, 0, 0);
-                walker_step_weaving(m, (u8 *)&pv->nav_goal, pv->weave_yaw);
+                nav_goal_update_us(m, (u8 *)&pv->nav_goal.waypoint.x, 0, 0);
+                walker_step_weaving(m, (u8 *)&pv->nav_goal.waypoint.x, pv->weave_yaw);
                 if ((soldier_bot_target_ahead(m) != 0) && (m->state_time >= 0x3D)
                     && ((m->state_time >= 0x79) || (rand_below_us(0x3C) == 0)) && (soldier_bot_path_clear_high(m) != 0)) {
                     if (soldier_bot_no_ally_in_line_of_fire((u8 *)m) != 0) {
@@ -560,14 +560,14 @@ void soldier_bot_update_us(struct Moby *m) {
                 soldier_bot_start_move_anim_us((struct Moby *)m);
                 pv->legs_and_torso = s;
                 if (pv->delayed == 0) {
-                    nav_goal_set_moby(m, pv->target, (u8 *)&pv->nav_goal);
+                    nav_goal_set_moby(m, pv->target, (u8 *)&pv->nav_goal.waypoint.x);
                 }
             }
             if (pv->delayed != 0) {
                 walker_frame_move_to(m, (u8 *)&pv->target->position);
             } else {
-                u8 *r = (u8 *)&pv->nav_goal;
-                if (pv->target != pv->nav_target) {
+                u8 *r = (u8 *)&pv->nav_goal.waypoint.x;
+                if (pv->target != pv->nav_goal.goal_moby) {
                     nav_goal_set_moby(m, pv->target, r);
                 }
                 nav_goal_update_us(m, r, 0, 0);
@@ -595,14 +595,14 @@ void soldier_bot_update_us(struct Moby *m) {
                     soldier_bot_start_move_anim_us((struct Moby *)m);
                     if (pv->delayed == 0) {
                         sp20.q = *(vu0_q *)&pv->goal;
-                        nav_goal_set_point(m, &sp20, (u8 *)&pv->nav_goal);
+                        nav_goal_set_point(m, &sp20, (u8 *)&pv->nav_goal.waypoint.x);
                     }
                 }
                 if (pv->delayed != 0) {
                     r = func_L01_00459F10_00355090(m, (u8 *)&pv->goal);
                 } else {
-                    nav_goal_update_us(m, (u8 *)&pv->nav_goal, 0, 0);
-                    r = walker_step_facing_point(m, (u8 *)&pv->nav_goal);
+                    nav_goal_update_us(m, (u8 *)&pv->nav_goal.waypoint.x, 0, 0);
+                    r = walker_step_facing_point(m, (u8 *)&pv->nav_goal.waypoint.x);
                     if (soldier_bot_is_flying((u8 *)m) != 0) {
                         if (pv->step != 0) {
                             walker_turn_towards_point(m, (u8 *)&pv->aim_point);
@@ -615,9 +615,9 @@ void soldier_bot_update_us(struct Moby *m) {
                     }
                 }
                 if (r & 3) {
-                    pv->walker.timer++;
+                    pv->walker.blocked_frames++;
                 }
-                if (pv->walker.timer > 0x3C) {
+                if (pv->walker.blocked_frames > 0x3C) {
                     *(vu0_q *)&pv->goal = *(vu0_q *)&m->position;
                 }
             }
@@ -654,7 +654,7 @@ void soldier_bot_update_us(struct Moby *m) {
                     r = walker_follow_path_by_index(m, pv->attack_path);
                 }
                 if (soldier_bot_is_flying((u8 *)m) != 0) {
-                    struct SoldierBotRecord3 *pf = (struct SoldierBotRecord3 *)((u8 *)&pv->walker.walker);
+                    struct SoldierBotRecord3 *pf = (struct SoldierBotRecord3 *)((u8 *)&pv->walker.radius);
                     if (pv->step != 0) {
                         walker_turn_towards_point(m, (u8 *)&pv->aim_point);
                     } else if (dist2_xy((u8 *)&m->position, &D_L05_0021EE00_00355090[pv->attack_path]->points[pf->unk_C8]) < 25.0f) {
@@ -724,7 +724,7 @@ void soldier_bot_update_us(struct Moby *m) {
                     r = walker_follow_path_by_index(m, pv->enter_path);
                 }
                 if (soldier_bot_is_flying((u8 *)m) != 0) {
-                    struct SoldierBotRecord3 *pf = (struct SoldierBotRecord3 *)((u8 *)&pv->walker.walker);
+                    struct SoldierBotRecord3 *pf = (struct SoldierBotRecord3 *)((u8 *)&pv->walker.radius);
                     if (pv->step != 0) {
                         walker_turn_towards_point(m, (u8 *)&pv->aim_point);
                     } else if (dist2_xy((u8 *)&m->position, &D_L05_0021EE00_00355090[pv->enter_path]->points[pf->unk_C8]) < 25.0f) {
@@ -1131,7 +1131,7 @@ void soldier_bot_update_us(struct Moby *m) {
         if (moby_state_entered(m) != 0) {
             pv->torso->state = 0;
             walker_set_params(m, 0.008333333768f, 0.125f, 0.01454441063f, 0.14544411f);
-            nav_goal_set_moby(m, pv->target, (u8 *)&pv->nav_goal);
+            nav_goal_set_moby(m, pv->target, (u8 *)&pv->nav_goal.waypoint.x);
             pv->step = 2;
             if ((m->prev_seq != 0xF) && (m->cur_seq != 0xF)) {
                 soldier_bot_anim_blend(m, 0xF, 0, 3);
@@ -1158,8 +1158,8 @@ void soldier_bot_update_us(struct Moby *m) {
             if (pv->delayed != 0) {
                 walker_frame_move_to(m, (u8 *)&pv->target->position);
             } else {
-                u8 *r = (u8 *)&pv->nav_goal;
-                if (pv->target != pv->nav_target) {
+                u8 *r = (u8 *)&pv->nav_goal.waypoint.x;
+                if (pv->target != pv->nav_goal.goal_moby) {
                     nav_goal_set_moby(m, pv->target, r);
                 }
                 nav_goal_update_us(m, r, 0, 0);

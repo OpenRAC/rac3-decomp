@@ -76,7 +76,7 @@ void hero_update_timers_us(void) {
     timer_tick_short_us(&hero_us.thruster_wait);
     timer_tick_short_us(&hero_us.jump_lockout_timer);
     timer_tick_short_us(&hero_us.no_dive_timer);
-    timer_tick_us(&(*(HeroUpdateTimersHolostarClankView *)&hero_us).unk_1D4);
+    timer_tick_us(&(*(HeroUpdateTimersHolostarClankView *)&hero_us).wall_window);
     timer_tick_short_us(&hero_us.unk_210);
     timer_tick_short_us(&hero_us.no_grab_timer);
     timer_tick_short_us(&hero_us.unk_1F4);
@@ -89,7 +89,7 @@ void hero_update_timers_us(void) {
     timer_tick_short_us(&hero_us.fidget_cooldown);
     timer_tick_short_us(&hero_us.unk_200);
     timer_tick_short_us(&hero_us.unk_20E);
-    timer_tick_short_us(&hero_us.unk_20A);
+    timer_tick_short_us(&hero_us.timer);
     timer_tick_short_us(&hero_us.unk_214);
     timer_tick_short_us(&hero_us.unk_212);
     timer_tick_short_us(&hero_us.unk_1FC);

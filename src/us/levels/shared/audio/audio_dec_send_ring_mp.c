@@ -19,22 +19,22 @@ void audio_dec_send_ring_mp_us(s32 *arg0) {
     s32 t;
     switch (o->state) {
     case 1:
-        s0 = o->unk_48 + o->unk_50 % o->unk_4C;
-        s1 = o->unk_4C - o->unk_50;
+        s0 = o->iop_buffer + o->iop_sent % o->iop_size;
+        s1 = o->iop_size - o->iop_sent;
         s2 = 0;
         s3 = 0;
         break;
     case 2:
         t = sound_movie_position_us() & 0xFFFFFF;
-        func_003B0470_00606118(&s0, &s1, &s2, &s3, o, t - o->unk_48);
+        func_003B0470_00606118(&s0, &s1, &s2, &s3, o, t - o->iop_buffer);
         break;
     case 3:
         return;
     }
     v = o->buffered;
     sz = v / 1024 * 1024;
-    mod = (o->unk_38 - v + o->unk_40) % o->unk_40;
-    len = o->unk_40 - mod;
+    mod = (o->put_pos - v + o->buffer_size) % o->buffer_size;
+    len = o->buffer_size - mod;
     if (sz < len) len = sz;
     var2 = sz - len;
     var1 = o->ring_start;
@@ -43,7 +43,7 @@ void audio_dec_send_ring_mp_us(s32 *arg0) {
         n = func_003B0530_00606118(o, s0, s1, s2, s3, pos, len, var1, var2);
     }
     o->buffered -= n;
-    o->unk_50 += n;
-    o->unk_58 = (o->unk_58 + n) % o->unk_4C;
+    o->iop_sent += n;
+    o->iop_write_pos = (o->iop_write_pos + n) % o->iop_size;
 }
 /* localdecomp:end func_L39_00606118 */

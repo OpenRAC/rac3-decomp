@@ -192,9 +192,9 @@ void agent_comet_update_us(struct Moby *self) {
         if (hitp) {
             obj = coll_result_us.moby;
             if (obj != 0) {
-                if ((obj->unk_30 & 0x500000000000UL) && obj != hero_moby[0]
+                if ((obj->update_dist & 0x500000000000UL) && obj != hero_moby[0]
                     && obj->unk_AA != 0x5C9) {
-                    vec_sub_ba(&c0.v, &obj->unk_10, hero_moby[0] + 0x10);
+                    vec_sub_ba(&c0.v, &obj->position, hero_moby[0] + 0x10);
                     vec_set_length_us(&c0.v, &c0.v, 1.0f);
                     vec_set_length_us(&info, &info, 1.0f);
                     damage_info_fill(&info, self, 0x1110000, (weapon_table_l01_us + item_weapon_rows_us[0x87])->damage, &c0.v);

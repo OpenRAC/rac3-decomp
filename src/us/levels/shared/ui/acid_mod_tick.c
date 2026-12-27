@@ -72,8 +72,8 @@ void acid_mod_tick_us(struct Moby *m) {
         dead = 1;
         a->phase = angle_add_us(a->phase, 0.209439531f);
         obj = a->owner;
-        if (obj->unk_20 < 0) dead = 1; else dead = 0;
-        if (obj->unk_98 == 0) dead = 1;
+        if (obj->state < 0) dead = 1; else dead = 0;
+        if (obj->collision == 0) dead = 1;
         health = moby_damage_record_us(obj);
         if (health) {
             health->health -= a->amount;

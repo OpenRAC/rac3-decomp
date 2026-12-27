@@ -64,7 +64,7 @@ void vidcomic_launcher_update_us(struct Moby *o) {
         if (timer_tick_us(&v->timer)) {
             r = (struct VidcomicLauncherRecord *)vidcomic_bolt_spawn_us((s32)o, 0);
             if (r != 0) {
-                r = r->unk_68;
+                r = r->pvar;
                 r->shot_speed = v->shot_speed;
                 if (v->unk_84 != 0) {
                     r->unk_00 = v->unk_84;

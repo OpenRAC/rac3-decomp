@@ -9,8 +9,8 @@ extern void *mp_lobby_context_us;
 __asm__(".extern D_L39_0024D860, 16");
 typedef struct {
     char _p0[0x18];
-    s32 unk_18;
-    s32 unk_1C;
+    s32 status;
+    s32 world_id;
 } CreateReply;
 void net_set_world_id_us(s32);
 void net_set_world_reporting_us(s32);
@@ -21,7 +21,7 @@ void net_set_world_reporting_us(s32);
 void mp_game_create_reply_us(CreateReply *arg) {
     struct MpLobbyContext *g = mp_lobby_context_us;
     s8 *p = g->games;
-    s32 k = arg->unk_18;
+    s32 k = arg->status;
 
     if (k != 0) {
         switch (k) {
@@ -45,7 +45,7 @@ void mp_game_create_reply_us(CreateReply *arg) {
             break;
         }
     } else {
-        net_set_world_id_us(arg->unk_1C);
+        net_set_world_id_us(arg->world_id);
         net_set_world_reporting_us(1);
     }
     p[1] = 0;

@@ -70,7 +70,7 @@ typedef struct {
    there, then drops from 24 units above it, explodes and is removed. State 1 launches, 2 aims, 3
    and 4 wait with the marker, 5 falls and 6 cleans up. */
 void megabot_mortar_shell_update_us(u8 *a0) {
-    u8 *v = ((struct MegabotMortarShellRecord2 *)a0)->unk_68;
+    u8 *v = ((struct MegabotMortarShellRecord2 *)a0)->pvar;
     V_00358FF0 pos;
     D_00358FF0 d;
     u8 *owner;
@@ -82,7 +82,7 @@ void megabot_mortar_shell_update_us(u8 *a0) {
     switch (a0[0x20]) {
     case 1:
         f = (f32)*(s32 *)v / 100.0f;
-        *(f32 *)&((MegabotMortarShellUpdateData *)a0)->unk_2C = (((struct MegabotMortarShellRecord *)((struct MegabotMortarShellRecord2 *)a0)->unk_24)->unk_24 + ((struct MegabotMortarShellRecord *)((struct MegabotMortarShellRecord2 *)a0)->unk_24)->unk_24) * f;
+        *(f32 *)&((MegabotMortarShellUpdateData *)a0)->unk_2C = (((struct MegabotMortarShellRecord *)((struct MegabotMortarShellRecord2 *)a0)->pclass)->unk_24 + ((struct MegabotMortarShellRecord *)((struct MegabotMortarShellRecord2 *)a0)->pclass)->unk_24) * f;
         *(s16 *)&((MegabotMortarShellUpdateDataView *)v)->unk_38 = (f32)D_L06_001DD418 * f;
         ((struct MegabotMortarVars *)v)->unk_3A = (f32)D_L06_001DD41A * f;
         vec_add_ba(&pos, a0 + 0x10, v + 0x10);
@@ -92,8 +92,8 @@ void megabot_mortar_shell_update_us(u8 *a0) {
         megabot_mortar_exhaust(a0, v);
         if (timer_tick_us((s32 *)v)) {
             moby_set_state(a0, 2, -1);
-            ((struct MegabotMortarShellRecord2 *)a0)->unk_98 = 0;
-            ((struct MegabotMortarShellRecord2 *)a0)->unk_34 = (((struct MegabotMortarShellRecord2 *)a0)->unk_34 | 0x41) & 0xEFFF;
+            ((struct MegabotMortarShellRecord2 *)a0)->collision = 0;
+            ((struct MegabotMortarShellRecord2 *)a0)->mode_flags = (((struct MegabotMortarShellRecord2 *)a0)->mode_flags | 0x41) & 0xEFFF;
             moby_sounds_stop(a0, 1);
             *(s32 *)v = 10;
         }
@@ -105,7 +105,7 @@ void megabot_mortar_shell_update_us(u8 *a0) {
                 moby_remove_us(a0);
             } else {
                 *(s32 *)v = 60;
-                sound_start_us(((struct MegabotMortarShellRecord *)((struct MegabotMortarShellRecord2 *)a0)->unk_24)->unk_28 + 0x20, 0, 0, (s32)(v + 0x20), 0x400);
+                sound_start_us(((struct MegabotMortarShellRecord *)((struct MegabotMortarShellRecord2 *)a0)->pclass)->unk_28 + 0x20, 0, 0, (s32)(v + 0x20), 0x400);
             }
         }
         break;
@@ -122,23 +122,23 @@ void megabot_mortar_shell_update_us(u8 *a0) {
             f32 *dir;
             moby_set_state(a0, 5, -1);
             dir = (f32 *)(v + 0x10);
-            ((struct MegabotMortarShellRecord2 *)a0)->unk_34 &= 0xFFBE;
-            ((struct MegabotMortarShellRecord2 *)a0)->unk_34 |= ((struct MegabotMortarShellRecord *)((struct MegabotMortarShellRecord2 *)a0)->unk_24)->unk_44 & 0x1000;
-            ((struct MegabotMortarShellRecord2 *)a0)->unk_98 = ((struct MegabotMortarShellRecord *)((struct MegabotMortarShellRecord2 *)a0)->unk_24)->unk_10;
+            ((struct MegabotMortarShellRecord2 *)a0)->mode_flags &= 0xFFBE;
+            ((struct MegabotMortarShellRecord2 *)a0)->mode_flags |= ((struct MegabotMortarShellRecord *)((struct MegabotMortarShellRecord2 *)a0)->pclass)->unk_44 & 0x1000;
+            ((struct MegabotMortarShellRecord2 *)a0)->collision = ((struct MegabotMortarShellRecord *)((struct MegabotMortarShellRecord2 *)a0)->pclass)->unk_10;
             qzero(dir);
             ((struct MegabotMortarVars *)v)->push.z = -((struct MegabotMortarVars *)v)->unk_08;
             ((struct MegabotMortarShellRecord2 *)a0)->angle2 = fast_atan2_us(((struct MegabotMortarVars *)v)->push.x, ((struct MegabotMortarVars *)v)->push.y);
             ((struct MegabotMortarShellRecord2 *)a0)->unk_F4 = -fast_atan2_us(vec_length_xy_us(dir), ((struct MegabotMortarVars *)v)->push.z);
             mat3_from_euler_vu0_us(a0 + 0xC0, a0 + 0xF0);
             ((MegabotMortarShellUpdateData *)a0)->unk_10 = *(vu0_q *)&((struct MegabotMortarVars *)v)->spot;
-            ((struct MegabotMortarShellRecord2 *)a0)->unk_10.z += 24.0f;
+            ((struct MegabotMortarShellRecord2 *)a0)->position.z += 24.0f;
             *(s32 *)v = 240;
         }
         break;
     case 5:
         draw_callback2_add(megabot_mortar_marker_draw, a0);
-        r = ((struct MegabotMortarShellRecord *)((struct MegabotMortarShellRecord2 *)a0)->unk_24)->unk_24;
-        f = ((struct MegabotMortarShellRecord2 *)a0)->unk_2C / r + 0.06f;
+        r = ((struct MegabotMortarShellRecord *)((struct MegabotMortarShellRecord2 *)a0)->pclass)->unk_24;
+        f = ((struct MegabotMortarShellRecord2 *)a0)->scale / r + 0.06f;
         if (2.0f < f)
             f = 2.0f;
         *(f32 *)&((MegabotMortarShellUpdateData *)a0)->unk_2C = r * f;
@@ -146,15 +146,15 @@ void megabot_mortar_shell_update_us(u8 *a0) {
         *(s16 *)&((MegabotMortarShellUpdateDataView *)v)->unk_38 = (f32)D_L06_001DD418 * f;
         ((struct MegabotMortarVars *)v)->unk_3A = (f32)D_L06_001DD41A * f;
         vec_add_ba(&pos, a0 + 0x10, v + 0x10);
-        damage_info_fill(&d, ((struct MegabotMortarShellRecord2 *)a0)->unk_B8, 0x10001, ((struct MegabotMortarVars *)v)->damage, v + 0x10);
-        d.unk_1A = ((struct MegabotMortarShellRecord2 *)a0)->unk_AA;
-        vec_sub_ab(&d.dir, a0 + 0x10, ((struct MegabotMortarShellRecord2 *)a0)->unk_B8 + 0x10);
+        damage_info_fill(&d, ((struct MegabotMortarShellRecord2 *)a0)->parent, 0x10001, ((struct MegabotMortarVars *)v)->damage, v + 0x10);
+        d.unk_1A = ((struct MegabotMortarShellRecord2 *)a0)->oclass;
+        vec_sub_ab(&d.dir, a0 + 0x10, ((struct MegabotMortarShellRecord2 *)a0)->parent + 0x10);
         d.dir.z = 0.0f;
         vec_set_length_us(&d.dir, &d.dir, 1.6666667f);
         d.unk_18 = 3;
         d.dir.w = 5627.925f;
         d.flags |= 1;
-        owner = ((struct MegabotMortarShellRecord2 *)a0)->unk_B8;
+        owner = ((struct MegabotMortarShellRecord2 *)a0)->parent;
         moby_list_coll_on();
         hit = coll_line_us(a0 + 0x10, &pos, 0, owner, &d);
         if (hit) {
@@ -164,15 +164,15 @@ void megabot_mortar_shell_update_us(u8 *a0) {
             }
         }
         moby_list_coll_off();
-        if (hit || coll_line_us(a0 + 0x10, &pos, 0, ((struct MegabotMortarShellRecord2 *)a0)->unk_B8, &d) ||
-            coll_sphere_push(a0 + 0x10, 0.2f, 1, ((struct MegabotMortarShellRecord2 *)a0)->unk_B8) || timer_tick_us((s32 *)v)) {
-            ball_damage_us(a0 + 0x10, 1.5f, 0, ((struct MegabotMortarShellRecord2 *)a0)->unk_B8, &d);
+        if (hit || coll_line_us(a0 + 0x10, &pos, 0, ((struct MegabotMortarShellRecord2 *)a0)->parent, &d) ||
+            coll_sphere_push(a0 + 0x10, 0.2f, 1, ((struct MegabotMortarShellRecord2 *)a0)->parent) || timer_tick_us((s32 *)v)) {
+            ball_damage_us(a0 + 0x10, 1.5f, 0, ((struct MegabotMortarShellRecord2 *)a0)->parent, &d);
             moby_play_sound_us(0, 0, a0);
             explosion_spawn_us(a0 + 0x10, 1, 0xF, 0xA, 0xA, 0xA, 0x19, 1, 0.75f, 0.0f, 0.0f, 2.0f,
                               1, 1, 1, 0, 1, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
                               0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
-            ((struct MegabotMortarShellRecord2 *)a0)->unk_98 = 0;
-            ((struct MegabotMortarShellRecord2 *)a0)->unk_34 = (((struct MegabotMortarShellRecord2 *)a0)->unk_34 | 0x41) & 0xEFFF;
+            ((struct MegabotMortarShellRecord2 *)a0)->collision = 0;
+            ((struct MegabotMortarShellRecord2 *)a0)->mode_flags = (((struct MegabotMortarShellRecord2 *)a0)->mode_flags | 0x41) & 0xEFFF;
             moby_sounds_stop(a0, 1);
             moby_set_state(a0, 6, -1);
         } else {

@@ -108,7 +108,7 @@ void wheeled_boss_update_us(struct Moby *self) {
     case 6:
         if (timer_tick_short_us(&p->timer_664)) {
             if (timer_tick_short_us(&p->timer_660) ||
-                dist2_xy(&self->position, &p->unk_80) < 196.0f) {
+                dist2_xy(&self->position, &p->target_info.position) < 196.0f) {
                 wheeled_boss_set_state_us(self, 7);
                 break;
             }
@@ -144,7 +144,7 @@ void wheeled_boss_update_us(struct Moby *self) {
     case 9:
         if (timer_tick_short_us(&p->timer_664)) {
             if (timer_tick_short_us(&p->timer_660) ||
-                dist2_xy(&self->position, &p->unk_80) > 144.0f) {
+                dist2_xy(&self->position, &p->target_info.position) > 144.0f) {
                 wheeled_boss_set_state_us(self, 10);
                 break;
             }

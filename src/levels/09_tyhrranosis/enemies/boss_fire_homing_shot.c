@@ -35,7 +35,7 @@ extern void moby_anim_blend(void *, s32, s32, s32);
    the shot, and strong_homing also skips the wait between shots. */
 void boss_fire_homing_shot(struct Moby *boss, s32 no_turn, s32 homing, s32 strong_homing, s32 no_target) {
     struct BossFireHomingShotVars *pvars = boss->pvar;
-    struct Moby *weapon = moby_array + pvars->unk_CD0 * 0x100;
+    struct Moby *weapon = moby_array + pvars->moby_index * 0x100;
     f32 muzzle[4] __attribute__((aligned(16)));
     f32 barrel_tip[4] __attribute__((aligned(16)));
     f32 velocity[4] __attribute__((aligned(16)));
@@ -67,7 +67,7 @@ void boss_fire_homing_shot(struct Moby *boss, s32 no_turn, s32 homing, s32 stron
                 dir_from_angles(o, 0.56000006f, ang, fast_atan2(vec_distance_xy(barrel_tip, t), t[2] - barrel_tip[2]));
             }
             moby_play_sound(1, 0, weapon);
-            homing_l09_shot_spawn(boss, barrel_tip, velocity, no_target != 0 ? 0 : hero_moby[0], pvars->damage, no_turn, homing, strong_homing);
+            homing_l09_shot_spawn(boss, barrel_tip, velocity, no_target != 0 ? 0 : hero_moby[0], pvars->damage_record.damage2, no_turn, homing, strong_homing);
         } else if (weapon->anim_flags & 2) {
             moby_anim_blend(weapon, 0, 0, 4);
         }

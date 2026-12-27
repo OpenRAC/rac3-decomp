@@ -115,7 +115,7 @@ extern u8 model_widget_vtable[];
 struct GuiModelElement *model_widget_construct(struct GuiModelElement *widget)
 {
   gui_element_init();
-  widget->unk_2C = 0;
+  widget->children = 0;
   widget->unk_30 = 0;
   widget->unk_44 = 0;
   widget->unk_40 = 0;

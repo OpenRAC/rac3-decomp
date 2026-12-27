@@ -207,15 +207,15 @@ void hero_equip_items_mp_us(struct HeroEquipItemsRecord *g) {
         g->item_in_hand = n;
         o = moby_spawn_us(Item_0063FDA8f(g, n)->primary, 128);
         if (o != 0) {
-            o->unk_32 = 255;
-            o->unk_31 = 1;
-            o->unk_38 = ((HeroEquipItemsRecordUnk2524 *)g->body_moby)->unk_38;
+            o->draw_dist = 255;
+            o->in_view = 1;
+            o->light = ((HeroEquipItemsRecordUnk2524 *)g->body_moby)->unk_38;
             o->body_moby = g->body_moby;
             if (g->is_local == 0) {
-                o->unk_62 = 0;
+                o->lod_dist = 0;
             }
-            if ((u8 *)o->unk_24 != 0 && ((u8 *)o->unk_24)[6] != 0) {
-                o->unk_63 = 16;
+            if ((u8 *)o->pclass != 0 && ((u8 *)o->pclass)[6] != 0) {
+                o->metal_dist = 16;
             }
             g->item_moby = o;
             g->unk_474 = 2;

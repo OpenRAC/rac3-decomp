@@ -24,32 +24,32 @@ typedef struct {
 } HeroLedgeSearchHeroLedgeGrab;
 
 typedef struct {
-    vu0_v4 unk_00;
+    vu0_v4 facing_dir;
     u8 pad10[0x10];
     vu0_v4 unk_20;
     u8 pad30[0xF0 - 0x30];
-    vu0_v4 unk_F0;
+    vu0_v4 intended_vel;
     u8 pad100[0x1D0 - 0x100];
-    s16 unk_1D0;
+    s16 no_grab_timer;
     u8 pad1D2[0x284 - 0x1D2];
-    f32 unk_284;
+    f32 radius;
     u8 pad288[0x2E0 - 0x288];
-    vu0_v4 unk_2E0;
+    vu0_v4 down;
     u8 pad2F0[0x33C - 0x2F0];
-    f32 unk_33C;
+    f32 ground_clearance;
     u8 pad340[0x46E - 0x340];
-    u8 unk_46E;
+    u8 past_jump_apex;
     u8 pad46F[0x500 - 0x46F];
     HeroLedgeSearchHeroLedgeGrab out500;
     u8 pad540[0xC18 - 0x540];
-    f32 unk_C18;
+    f32 anim_frame;
     u8 padC1C[0x25C0 - 0xC1C];
-    void *unk_25C0;
-    s32 unk_25C4;
+    void *body_moby;
+    s32 state;
     u8 pad25C8[4];
-    s32 unk_25CC;
+    s32 state_type;
     u8 pad25D0[0x25E4 - 0x25D0];
-    u8 unk_25E4;
+    u8 body_kind;
 } HeroLedgeSearchStateLocal;
 
 
@@ -185,7 +185,7 @@ s32 hero_ledge_search(vu0_v4 *pos, void *rot, HeroLedgeSearchHeroLedgeGrab *out)
                     ok = 0;
                     m = moby_damage_record(collision_output.unk_18);
                     c = moby_moving_collision(collision_output.unk_18);
-                    if (m != 0 && (m->unk_1E & 1)) {
+                    if (m != 0 && (m->target_flags & 1)) {
                         ok = 1;
                     } else if (c != 0) {
                         ok = c->unk_3C & 1;

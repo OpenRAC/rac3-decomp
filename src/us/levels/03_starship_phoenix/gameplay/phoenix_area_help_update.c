@@ -46,7 +46,7 @@ void phoenix_area_help_update_us(void *arg) {
             }
         }
         if (help_slots_us.unk_90 == 0 && vidcomic_issue_1_available_us == 0) {
-            if (point_in_cuboid_us(hero_position_us, p->unk_10, 0)) {
+            if (point_in_cuboid_us(hero_position_us, p->cuboid_index2, 0)) {
                 help_show(0xA1F, 0xC);
             }
         }
@@ -62,22 +62,22 @@ void phoenix_area_help_update_us(void *arg) {
         }
     }
     if (help_slots_us.unk_9C == 0) {
-        if (point_in_cuboid_us(hero_position_us, p->unk_08, 0)) {
+        if (point_in_cuboid_us(hero_position_us, p->cuboid_index, 0)) {
             help_show(0xA20, 0xD);
         }
     }
     if (help_slots_us.unk_54 == 0) {
-        if (point_in_cuboid_us(hero_position_us, p->unk_14, 0)) {
+        if (point_in_cuboid_us(hero_position_us, p->cuboid_index3, 0)) {
             help_show(0xA1A, 7);
         }
     }
     if (help_slots_us.unk_48 == 0) {
-        if (point_in_cuboid_us(hero_position_us, p->unk_18, 0)) {
+        if (point_in_cuboid_us(hero_position_us, p->cuboid_index4, 0)) {
             help_show(0xA19, 6);
         }
     }
     if (help_slots_us.unk_30 == 0) {
-        if (point_in_cuboid_us(hero_position_us, p->unk_1C, 0)) {
+        if (point_in_cuboid_us(hero_position_us, p->cuboid_index5, 0)) {
             help_show(0xA17, 4);
         }
     }

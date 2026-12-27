@@ -2585,7 +2585,7 @@ void scenery_glows_draw(u8 *controller) {
         *(vu0_q *)&sphere = *(vu0_q *)((s32)tie_bounds + (index << 5));
         sphere.w += pvars->size;
         if (sphere_frustum_classify(&sphere, pvars->unk_60) >= 0) {
-            position = matrix->unk_30;
+            position = matrix->pos;
             *(vu0_q *)&temp = 0;
             temp.x = pvars->unk_50;
             temp.y = pvars->unk_54;
@@ -2812,8 +2812,8 @@ void acid_mod_tick(struct AcidModTickManager *manager) {
         done = 1;
         slot->phase = angle_add(slot->phase, 0.25132742524147034f);
         target = (struct AcidModTickTarget *)slot->target;
-        if (target->unk_20 < 0) done = 1; else done = 0;
-        if (target->unk_98 == 0) done = 1;
+        if (target->state < 0) done = 1; else done = 0;
+        if (target->collision == 0) done = 1;
         health = moby_damage_record(target);
         if (health) {
             health->health -= slot->damage_per_frame;

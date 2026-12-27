@@ -15,7 +15,7 @@ struct VidcomicLauncherRecord {
     /* 0x04 */ u8 unk_04[8];
     /* 0x0C */ f32 shot_speed;
     /* 0x10 */ u8 unk_10[0x58];
-    /* 0x68 */ void *unk_68;
+    /* 0x68 */ void *pvar;
 };
 
 /* Used by vidcomic_narrator_reset_l34. */
@@ -35,17 +35,17 @@ struct VidcomicNarratorResetVars {
 /* Used by vidcomic_gunner_take_hit. */
 struct VidcomicGunnerTakeHitRecord {
     /* 0x00 */ u8 unk_00[0x20];
-    /* 0x20 */ void *unk_20;
+    /* 0x20 */ void *attacker;
     /* 0x24 */ u8 unk_24[0x8];
-    /* 0x2C */ f32 unk_2C;
+    /* 0x2C */ f32 damage;
 };
 
 /* Used by vidcomic_gunship_spawner_update. */
 struct VidcomicGunshipSpawnerRecord {
-    /* 0x00 */ u8 unk_00[0x28];
-    /* 0x28 */ void *unk_28;
-    /* 0x2C */ u8 unk_2C[0x7e];
-    /* 0xAA */ s16 unk_AA;
+    /* 0x00 */ u8 bsphere[0x28];
+    /* 0x28 */ void *next;
+    /* 0x2C */ u8 scale[0x7e];
+    /* 0xAA */ s16 oclass;
 };
 
 #endif

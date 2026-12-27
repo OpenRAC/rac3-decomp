@@ -308,7 +308,7 @@ void green_gladiator_init(struct Moby *self) {
     vars->damage.health = block->health;
     block->unk_14 = vars->damage.damage * scale;
     block->unk_15 = vars->damage.damage2 * scale;
-    block->unk_16 = vars->damage.unk_16 * scale;
+    block->unk_16 = vars->damage.damage3 * scale;
     if (arena_mode == 1 || arena_mode == 3) moby_class_change(self, 0x1D8C, 0x195E);
     block->unk_28 = 20;
     block->unk_2A = 14;
@@ -322,15 +322,15 @@ void green_gladiator_init(struct Moby *self) {
     vars->unk_244 = vars->unk_243 = 0xE0;
     vars->reaction.behavior = 255;
     vars->reaction.ground_snap = 1.0f;
-    vars->reaction.unk_B4 |= 1;
-    vars->unk_150 = 0.65f;
+    vars->reaction.guard_flags |= 1;
+    vars->walker_radius = 0.65f;
     vars->reaction.probe_offset = vars->reaction.probe_range = 0.5f;
-    vars->unk_154 = vars->reaction.repel = 0.15f;
-    vars->unk_15C = vars->unk_158 = 0.5f;
-    vars->unk_160 = 3.1415927f;
-    vars->unk_180 = 0.7853982f;
-    vars->unk_17C = 0.003920000046491623f;
-    vars->unk_184 = 0.2f;
+    vars->clearance = vars->reaction.repel = 0.15f;
+    vars->step_down = vars->step_up = 0.5f;
+    vars->max_slope = 3.1415927f;
+    vars->turn_limit = 0.7853982f;
+    vars->gravity = 0.003920000046491623f;
+    vars->stop_distance = 0.2f;
     walker_set_params(self, 0.002f, 0.04400000348687172f, 0.005026548635214567f, 0.12566371262073517f);
     vars->unk_28D = 5;
     vars->rope = 0;
@@ -377,27 +377,27 @@ void green_gladiator_upkeep(struct Moby *self) {
     if (enemy_take_hit(self, &vars->reaction, 0, 0, 0)) {
         arena_record_damage(vars->controller, old_health, vars->damage.health);
         arena_group_attack_order_release(self);
-        vars->unk_188 &= ~0x10;
+        vars->walker_flags &= ~0x10;
         if (vars->rope) rope_set_state(vars->rope, 0);
     }
-    if (vars->unk_228 == 1) {
+    if (vars->ground_material == 1) {
         qzero(&point);
         damage_queue_add(self, self, 0x10000, &point, &point, vars->damage.max_health);
-    } else if (vars->damage.unk_2E || vars->damage.unk_30 || vars->damage.life_state == 2) {
+    } else if (vars->damage.swallowed || vars->damage.sucked_in || vars->damage.life_state == 2) {
         enemy_group_kill(self);
         return;
     }
     arena_enemy_targeting_update(self);
     if (vars->item_in_hand) moby_attach_to_joint(self, vars->item_in_hand, 0, 0);
-    if (vars->unk_144 == 1) {
+    if (vars->target_valid == 1) {
         moby_point_position(self, 2, &point);
-        yaw_to_target = fast_atan2(((struct GreenGladiatorUpkeepRecord *)vars->unk_140)->unk_10 - point.x,
-                             ((struct GreenGladiatorUpkeepRecord *)vars->unk_140)->unk_14 - point.y);
+        yaw_to_target = fast_atan2(((struct GreenGladiatorUpkeepRecord *)vars->target_moby)->unk_10 - point.x,
+                             ((struct GreenGladiatorUpkeepRecord *)vars->target_moby)->unk_14 - point.y);
         vars->layer.target.z = angle_sub(yaw_to_target, self->rotation.z);
         if (vars->layer.target.z > 0.5235987901687622f) vars->layer.target.z = 0.5235987901687622f;
         else if (vars->layer.target.z < -0.5235987901687622f) vars->layer.target.z = -0.5235987901687622f;
-        yaw_to_target = vec_distance_xy(&point, vars->unk_140 + 0x10);
-        vars->layer.target.y = -fast_atan2(yaw_to_target, ((struct GreenGladiatorUpkeepRecord *)vars->unk_140)->unk_18 - point.z);
+        yaw_to_target = vec_distance_xy(&point, vars->target_moby + 0x10);
+        vars->layer.target.y = -fast_atan2(yaw_to_target, ((struct GreenGladiatorUpkeepRecord *)vars->target_moby)->unk_18 - point.z);
         if (vars->layer.target.y > 0.4363323152065277f) vars->layer.target.y = 0.4363323152065277f;
         else if (vars->layer.target.y < -0.4363323152065277f) vars->layer.target.y = -0.4363323152065277f;
     }
@@ -513,7 +513,7 @@ void green_gladiator_set_state(void *moby_ptr, s32 state) {
         if (moby->cur_seq != 5) moby_anim_blend(moby, 5, 0, 3);
         break;
     case 6:
-        vars->unk_188 &= ~0x10;
+        vars->walker_flags &= ~0x10;
         if (moby->cur_seq != 0) moby_anim_blend(moby, 0, 0, 7);
         rope_set_state(vars->rope, 0);
         break;
@@ -525,7 +525,7 @@ void green_gladiator_set_state(void *moby_ptr, s32 state) {
         if (moby->cur_seq != 5) moby_anim_blend(moby, 5, 0, 7);
         break;
     case 8:
-        vars->unk_188 &= ~0x10;
+        vars->walker_flags &= ~0x10;
         green_gladiator_set_speed(moby, 0.04400000348687172f, 0.0020000000949949026f);
         if (moby->cur_seq != 4) moby_anim_blend(moby, 4, 0, 7);
         break;
@@ -534,14 +534,14 @@ void green_gladiator_set_state(void *moby_ptr, s32 state) {
         if (moby->cur_seq != 3) moby_anim_blend(moby, 3, 0, 10);
         break;
     case 10:
-        vars->unk_188 |= 0x10;
+        vars->walker_flags |= 0x10;
         vars->acceleration_170 = 0.00800000037997961f;
         vars->acceleration_174 = 0.00800000037997961f;
         vars->top_speed = 0.04000000283122063f;
         if (moby->cur_seq != 7) moby_anim_blend(moby, 7, 0, 5);
         break;
     case 11:
-        vars->unk_188 |= 0x10;
+        vars->walker_flags |= 0x10;
         vars->acceleration_170 = 0.00800000037997961f;
         vars->acceleration_174 = 0.00800000037997961f;
         vars->top_speed = 0.04000000283122063f;
@@ -576,23 +576,23 @@ void green_gladiator_set_state(void *moby_ptr, s32 state) {
         break;
     case 18:
         vars->unk_49C = rand_range(6.0f, 7.5f);
-        vars->unk_188 &= ~0x10;
+        vars->walker_flags &= ~0x10;
         green_gladiator_set_speed(moby, 0.04400000348687172f, 0.0020000000949949026f);
         if (moby->cur_seq != 4) moby_anim_blend(moby, 4, 0, 5);
         break;
     case 19:
         vars->unk_49C = rand_range(6.0f, 7.5f);
-        vars->unk_188 &= ~0x10;
+        vars->walker_flags &= ~0x10;
         green_gladiator_set_speed(moby, 0.12000000476837158f, 0.0036000001709908247f);
         if (moby->cur_seq != 5) moby_anim_blend(moby, 5, 0, 7);
         break;
     case 20:
-        vars->unk_188 |= 0x10;
+        vars->walker_flags |= 0x10;
         green_gladiator_set_speed(moby, 0.04000000283122063f, 0.00800000037997961f);
         if (moby->cur_seq != 7) moby_anim_blend(moby, 7, 0, 5);
         break;
     case 21:
-        vars->unk_188 |= 0x10;
+        vars->walker_flags |= 0x10;
         green_gladiator_set_speed(moby, 0.04000000283122063f, 0.00800000037997961f);
         if (moby->cur_seq != 6) moby_anim_blend(moby, 6, 0, 5);
         break;
@@ -690,7 +690,7 @@ s32 green_gladiator_try_attack(struct Moby *moby) {
     if (facing_error < 0.78539816f) {
         vars->unk_27C = arena_group_attack_order_next(moby);
         if (arena_group_may_attack(moby) != 0) {
-            vars->unk_188 &= ~0x10;
+            vars->walker_flags &= ~0x10;
             if (vars->unk_4A5 == 0) {
                 green_gladiator_set_state(moby, 0xF);
             } else {

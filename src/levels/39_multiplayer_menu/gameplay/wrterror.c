@@ -678,7 +678,7 @@ s32 _sce_dnas_malloc_init(void)
 
 /* localdecomp:start func_L39_004B76F8 */
 void mp_delete_sema(s32);
-/* struct CheckpointLiveRecord one heap reference and delete the semaphore after the last user leaves. */
+/* Drop one heap reference and delete the semaphore after the last user leaves. */
 void dnas_heap_shutdown(void) {
     if (--dnas_heap_users == 0) {
         mp_delete_sema(dnas_heap_lock);

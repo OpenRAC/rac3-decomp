@@ -44,7 +44,7 @@ extern void mp_menu_enter(void *);
 extern void mp_controls_refresh_diagram(void *);
 
 /*
- * Screen 42 (Controls and struct CameraTransform). Load the three controller presets and show the selected scheme
+ * Screen 42 (Controls and Camera). Load the three controller presets and show the selected scheme
  * on the pad diagram.
  */
 void mp_controls_open(ControlsScreen *screen)

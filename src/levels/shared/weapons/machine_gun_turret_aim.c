@@ -36,17 +36,17 @@ void machine_gun_turret_aim(struct Moby *moby) {
     vu0_v4 joint_pos;
     f32 distance;
 
-    if (pvars->unk_14C != 0) {
+    if (pvars->target_info.kind != 0) {
         moby_point_position(moby, 0, &joint_pos);
-        if (pvars->unk_140 != 0) {
-            if (pvars->unk_140 == hero.body_moby && hero.vehicle_moby != 0) {
-                target_pos = pvars->target_pos;
+        if (pvars->target_info.target != 0) {
+            if (pvars->target_info.target == hero.body_moby && hero.vehicle_moby != 0) {
+                target_pos = pvars->target_info.position;
             } else {
-                *(vu0_q *)&target_pos = ((MachineGunTurretAimVarsUnk140 *)pvars->unk_140)->unk_10;
+                *(vu0_q *)&target_pos = ((MachineGunTurretAimVarsUnk140 *)pvars->target_info.target)->unk_10;
                 target_pos.z += 0.1f;
             }
         } else {
-            target_pos = pvars->target_pos;
+            target_pos = pvars->target_info.position;
         }
         distance = vec_distance_xy(&target_pos, &joint_pos);
         pvars->layer.target.x = -fast_atan2(distance, joint_pos.z - target_pos.z);

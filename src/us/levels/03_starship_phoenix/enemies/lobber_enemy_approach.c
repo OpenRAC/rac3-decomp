@@ -43,7 +43,7 @@ void vr_course_pad_update_us(struct Moby *a) {
     p = a->pvar;
     if (tyhrranosis_boss_defeated_flag_us[0] != 0 && !(D_00142C14[2] & 0x20000000)
         && point_in_cuboid_us(hero_position_us, p->cuboid_index, 0) != 0) {
-        o = moby_array_us + (p->unk_08 << 8);
+        o = moby_array_us + (p->moby_index2 << 8);
         moby_set_triggered(o, 1);
         (((void (*)(void *)) ((struct Moby *) o)->update))(o);
     }
@@ -77,7 +77,7 @@ void vr_course_pad_update_us(struct Moby *a) {
         }
         break;
     case 6:
-        vr_course_return_to_start(moby_array_us + (p->unk_00 << 8));
+        vr_course_return_to_start(moby_array_us + (p->moby_index << 8));
         moby_set_state(a, 1, -1);
         break;
     case 7:

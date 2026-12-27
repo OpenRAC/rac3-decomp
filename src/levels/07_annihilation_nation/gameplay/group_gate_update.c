@@ -78,8 +78,8 @@ void group_gate_disable(void *moby_ptr) {
     u16 *member;
     struct Moby *other;
 
-    if (vars->unk_08 != -1) {
-        other = level_moby_base + (vars->unk_08 << 8);
+    if (vars->moby_index != -1) {
+        other = level_moby_base + (vars->moby_index << 8);
         if (arena_enemy_is_done(other) == 0) {
             other->collision = 0;
             other->in_view = 0;
@@ -113,8 +113,8 @@ void group_gate_enable(void *moby_ptr) {
     u16 *member;
     struct Moby *other;
 
-    if (vars->unk_08 != -1) {
-        other = level_moby_base + (vars->unk_08 << 8);
+    if (vars->moby_index != -1) {
+        other = level_moby_base + (vars->moby_index << 8);
         if (arena_enemy_is_done(other) == 0) {
             other->in_view = 1;
             other->mode_flags &= 0xFFFC;

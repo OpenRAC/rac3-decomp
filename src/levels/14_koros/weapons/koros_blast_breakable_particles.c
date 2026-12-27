@@ -41,7 +41,7 @@ typedef struct {
 
 /* Eases the second moby's height up from its rest height. Returns 1 once it is fully raised. */
 s32 koros_carrier_raise_lift(s32 unused, struct KorosCarrierRaiseLiftVars *pvars) {
-    KorosBlastBreakableParticlesLift *lift = moby_array + (pvars->unk_1C << 8);
+    KorosBlastBreakableParticlesLift *lift = moby_array + (pvars->moby_index << 8);
     approach_eased(&pvars->pos_x, pvars->vel, koros_carrier_lift_raised_height, koros_carrier_lift_acceleration, koros_carrier_lift_acceleration, koros_carrier_lift_max_speed);
     lift->unk_18 = pvars->unk_24 + pvars->pos_x;
     if (fabs_asm(koros_carrier_lift_raised_height - pvars->pos_x) < koros_carrier_arrive_tolerance) {

@@ -56,17 +56,17 @@ s32 hero_camera_option_active_mp_us(struct GetStateRecord *obj) {
     struct HeroCameraOptionRecord *o = obj;
     HeroTargetScoreMpCamTarget *e;
 
-    if (mp_player_settings_us.time[o->unk_2544] == 0) {
+    if (mp_player_settings_us.time[o->player_index] == 0) {
         return 0;
     }
-    if (o->unk_35C != 0) {
+    if (o->timer != 0) {
         return 0;
     }
     if (D_L39_002412A8 == 2 || D_L39_002412A8 == 6) {
         return 0;
     }
-    if (o->unk_1A14 != 0) {
-        e = ((HeroCameraOptionRecordUnk2530 *)o->unk_2530)->unk_50;
+    if (o->is_local != 0) {
+        e = ((HeroCameraOptionRecordUnk2530 *)o->own_camera)->unk_50;
         if (e != 0 && e->unk_86 == 5) {
             return 0;
         }
@@ -81,7 +81,7 @@ s32 hero_camera_option_active_mp_us(struct GetStateRecord *obj) {
         return 0;
     }
     if ((get_state_00637548(o->unk_19E4) ^ 0x8E) != 0) {
-        return mp_player_settings_us.time[o->unk_2544];
+        return mp_player_settings_us.time[o->player_index];
     } else {
         return 0;
     }

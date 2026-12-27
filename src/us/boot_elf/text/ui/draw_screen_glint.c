@@ -15,7 +15,7 @@ typedef struct {
     /* 0x2C */ u8 unk_2C[8];
     /* 0x34 */ f32 unk_34;
     /* 0x38 */ f32 unk_38;
-    /* 0x3C */ s32 unk_3C;
+    /* 0x3C */ s32 timer;
 } GlintDisplay;
 __asm__(".extern D_U_001D59B0, 4");
 __asm__(".extern D_U_001D59B4, 4");
@@ -58,7 +58,7 @@ void draw_screen_glint_boot_us(GlintDisplay *o, vu0_v4 *v, long tex) {
     vu0_v4 a, b;
     vu0_q x0, x1, x2, x3, y0, y2;
     f32 sc, dot;
-    if (timer_tick(&o->unk_3C) == 0) return;
+    if (timer_tick(&o->timer) == 0) return;
     s.c = 0xFF9000000260UL;
     s.tex = tex;
     s.a = 5;
@@ -114,13 +114,13 @@ void draw_screen_glint_boot_us(GlintDisplay *o, vu0_v4 *v, long tex) {
     if (0.0f < o->unk_34) {
         if (1.0f - D_U_001D59B0 <= o->unk_38) {
             o->unk_38 -= 1.0f;
-            o->unk_3C = rand_int(0x1E, 0x78);
+            o->timer = rand_int(0x1E, 0x78);
         }
         if (o->unk_38 < D_U_001D59B0) o->unk_38 = D_U_001D59B0;
     } else {
         if (o->unk_38 <= D_U_001D59B0) {
             o->unk_38 += 1.0f;
-            o->unk_3C = rand_int(0x1E, 0x78);
+            o->timer = rand_int(0x1E, 0x78);
         }
         if (1.0f - D_U_001D59B0 <= o->unk_38) o->unk_38 = 1.0f - D_U_001D59B0;
     }

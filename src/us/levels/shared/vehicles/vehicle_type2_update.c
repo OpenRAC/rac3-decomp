@@ -30,24 +30,24 @@ extern vu0_v4 D_L39_0024ABD0[] __attribute__((section(".sdata")));
 extern f32 vehicle_type0_bolt_lifetime;
 extern struct MpPlayerSettings mp_player_settings_us;
 typedef struct {
-    s32 unk_00;
+    s32 collector_uid;
     u8 unk_04[0x10];
-    VehicleType2UpdateHeroVtable *unk_14;
+    VehicleType2UpdateHeroVtable *vtable;
     u8 unk_18[0x88];
-    vu0_v4 unk_A0;
-    vu0_v4 unk_B0;
+    vu0_v4 position;
+    vu0_v4 rotation;
     u8 unk_C0[0x11C2];
     u16 unk_1282;
     u8 unk_1284[0x760];
-    u8 unk_19E4;
+    u8 state;
     u8 unk_19E5[0x1];
     u8 unk_19E6;
     u8 unk_19E7[0x2D];
-    u8 unk_1A14;
+    u8 is_local;
     u8 unk_1A15[0xAB4];
-    u8 unk_24C9;
+    u8 player_index;
     u8 unk_24CA[0x66];
-    VehicleType2UpdateHeroCamera *unk_2530;
+    VehicleType2UpdateHeroCamera *own_camera;
     u8 unk_2534[0x10];
     s32 unk_2544;
 } Type2Driver;
@@ -120,26 +120,26 @@ typedef struct {
 typedef struct {
     f32 *unk_00;
     u8 unk_04[0x6C];
-    f32 unk_70;
-    s16 unk_74;
+    f32 health;
+    s16 max_health;
     u8 unk_76[0x8];
-    u8 unk_7E;
+    u8 life_state;
     u8 unk_7F[0x1];
-    f32 unk_80;
+    f32 aim_height;
     u8 unk_84[0x1E];
     u8 unk_A2;
     u8 unk_A3[0x1D];
-    Type2Driver *unk_C0;
+    Type2Driver *driver;
     u8 unk_C4[0xC];
     JointState jointD0;
     JointState joint150;
     u8 pad1D0[0x10];
     f32 unk_1E0;
     u8 unk_1E4[0x4];
-    f32 unk_1E8;
+    f32 vel_x;
     u8 unk_1EC[0x8];
     s32 slot;
-    Type2Vehicle *unk_1F8;
+    Type2Vehicle *vehicle;
     s32 player;
     CameraState camera;
 } Type2VehiclePvars;
@@ -173,9 +173,9 @@ static __inline__ u32 Dec_0052BDB8(u8 *q, VehicleType2UpdateHeroValueBuf *buf) {
 static __inline__ s32 IsState_0052BDB8(Type2Driver *p, u32 st, VehicleType2UpdateHeroValueBuf *buf) {
     u8 r;
 
-    if (p->unk_2530 != 0) {
+    if (p->own_camera != 0) {
         r = 0;
-        if (p->unk_2530->unk_27B != 0 && (Dec_0052BDB8(&p->unk_19E4, buf) ^ st) == 0) {
+        if (p->own_camera->unk_27B != 0 && (Dec_0052BDB8(&p->state, buf) ^ st) == 0) {
             r |= 1;
         }
     } else {
@@ -221,7 +221,7 @@ extern u8 mp_sound_state_us[];
    remote driver, draws the lock-on markers and releases the driver when they leave. */
 void vehicle_type2_update_us(struct Moby *o) {
     Type2VehiclePvars *st = o->pvar;
-    Type2Vehicle *g = st->unk_1F8;
+    Type2Vehicle *g = st->vehicle;
     Type2Driver *p;
     vu0_v4 vc;
     VehicleType2UpdateHeroValueBuf tm;
@@ -235,7 +235,7 @@ void vehicle_type2_update_us(struct Moby *o) {
     if (g != 0) {
         p = g->ratchet;
         if (p != 0) {
-            st->unk_C0 = p;
+            st->driver = p;
         }
     }
     if (*mp_local_player_count_us >= 2) {
@@ -244,19 +244,19 @@ void vehicle_type2_update_us(struct Moby *o) {
     switch (o->state) {
     case 0: {
         Type2VehiclePvars *t = o->pvar;
-        t->unk_00 = &t->unk_70;
+        t->unk_00 = &t->health;
         o->mode_flags |= 0x5020;
-        t->unk_74 = 0x32;
-        t->unk_7E = 3;
-        t->unk_70 = 50.0f;
-        t->unk_80 = 2.0f;
+        t->max_health = 0x32;
+        t->life_state = 3;
+        t->health = 50.0f;
+        t->aim_height = 2.0f;
         o->pclass->kind = 5;
         height_above_ground(&o->position, o, &o->position);
         o->pending_flags &= 0xE7;
         autoaim_table_add((u32)o, -1);
         vehicle_class_register(2, vehicle_type2_reset, 0, 0, 0, 0, 0, 0);
         g = vehicle_create_us(2, o, 0xFFFFFFFF, 3600, 0x17100008, 2.0f);
-        t->unk_1F8 = g;
+        t->vehicle = g;
         o->guber = g;
         o->draw_dist = 0x1FF;
         o->update_dist = 0xFF;
@@ -270,9 +270,9 @@ void vehicle_type2_update_us(struct Moby *o) {
             if (hero_local_index(g->ratchet) >= 0) {
                 vec_rotate_by_matrix_us(&tm.v, &D_L39_0024AC00, o->matrix);
                 vec_add_ab(&tm.v, &tm.v, &o->position);
-                p->unk_14->unk_34(p, 0x8F, 1, 0, 1);
-                st->player = p->unk_24C9;
-                camera_scripted_set_mp(p->unk_24C9, p->unk_2530, &p->unk_2530->facing, 3, 0x3C, 0);
+                p->vtable->unk_34(p, 0x8F, 1, 0, 1);
+                st->player = p->player_index;
+                camera_scripted_set_mp(p->player_index, p->own_camera, &p->own_camera->facing, 3, 0x3C, 0);
                 vec_rotate_by_matrix_us(&vb, vehicle_type2_camera_eye_offset_us, o->matrix);
                 vec_add_ba(&vb, &vb, &o->position);
                 fps_cam_init_us(&st->camera, (vu0_q *)&vb, (s32)o, o->rotation.z, 0.0f);
@@ -286,7 +286,7 @@ void vehicle_type2_update_us(struct Moby *o) {
                 st->camera.f320 = 120.0f;
                 st->camera.length = vec_length_us(D_L39_0024ABD0);
                 st->camera.s2E2 = p->unk_1282;
-                st->camera.f32C = p->unk_24C9;
+                st->camera.f32C = p->player_index;
                 st->camera.f338 = p->unk_2544;
                 st->camera.f2E4 = mp_auto_aim_search;
                 st->camera.v2C0 = D_L39_0024ABD0[0];
@@ -299,13 +299,13 @@ void vehicle_type2_update_us(struct Moby *o) {
                     vec_rotate_by_matrix_us(&vc, &D_L39_0024AC10, o->matrix);
                     vec_add_ab(&g->position2, &g->position2, &vc);
                     g->rotation = o->rotation;
-                    g->ratchet->unk_14->unk_34(g->ratchet, 0x8F, 1, 0, 1);
+                    g->ratchet->vtable->unk_34(g->ratchet, 0x8F, 1, 0, 1);
                     moby_set_state(o, 3, -1);
                 }
             }
         }
         if (fabs_asm(o->position.z - g->unk_298 + 1.0f) > 0.01f) {
-            approach_eased_us(&o->position.z, &st->unk_1E8, g->unk_298 - 1.0f, 0.00055555557f, 0.00055555557f, 0.033333335f);
+            approach_eased_us(&o->position.z, &st->vel_x, g->unk_298 - 1.0f, 0.00055555557f, 0.00055555557f, 0.033333335f);
         }
         break;
     case 2:
@@ -313,10 +313,10 @@ void vehicle_type2_update_us(struct Moby *o) {
             moby_play_sound_mp(3, 0, o);
             st->unk_1E0 = 0;
         }
-        approach_eased_us(&o->position.z, &st->unk_1E8, g->unk_298, 0.0016666667f, 0.0016666667f, 0.100000009f);
+        approach_eased_us(&o->position.z, &st->vel_x, g->unk_298, 0.0016666667f, 0.0016666667f, 0.100000009f);
         if (g->ratchet == 0 || (u8)IsState_0052BDB8(g->ratchet, 0x31, &tm)) {
-            if (g->ratchet != 0 && (u8)IsState_0052BDB8(g->ratchet, 0x31, &tm) && g->ratchet->unk_1A14 != 0) {
-                vehicle_guber_event_new(g, g->ratchet->unk_00, 4, -1);
+            if (g->ratchet != 0 && (u8)IsState_0052BDB8(g->ratchet, 0x31, &tm) && g->ratchet->is_local != 0) {
+                vehicle_guber_event_new(g, g->ratchet->collector_uid, 4, -1);
             }
             vehicle_type2_release_driver(o);
             moby_set_state(o, 1, -1);
@@ -332,7 +332,7 @@ void vehicle_type2_update_us(struct Moby *o) {
             vehicle_type2_animate(o);
             vehicle_type2_fire_us(o);
             vehicle_type2_seat_driver(o);
-            if (fabs_asm(o->position.z - g->unk_298) <= st->unk_1E8) {
+            if (fabs_asm(o->position.z - g->unk_298) <= st->vel_x) {
                 moby_set_state(o, 4, -1);
             }
         }
@@ -346,9 +346,9 @@ void vehicle_type2_update_us(struct Moby *o) {
             vec_rotate_by_matrix_us(&tm.v, &D_L39_0024AC00, o->matrix);
             vec_add_ab(&tm.v, &tm.v, &o->position);
             g->position2 = tm.v;
-            g->ratchet->unk_A0 = tm.v;
+            g->ratchet->position = tm.v;
             g->rotation = o->rotation;
-            g->ratchet->unk_B0 = o->rotation;
+            g->ratchet->rotation = o->rotation;
         }
         st->jointD0.target.z = g->target_z;
         st->joint150.target.z = g->target_z;
@@ -377,9 +377,9 @@ void vehicle_type2_update_us(struct Moby *o) {
             reticle_marker_add(st->player, o, 0x600FFF0F, 0, 0x21, 1.0f, 0.0f, -1, 4, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
         }
         if (g->ratchet == 0 || (u8)IsState_0052BDB8(g->ratchet, 0x31, &tm) || (Dec_0052BDB8(&g->ratchet->unk_19E6, &tm) ^ 0x14) == 0) {
-            if (g->ratchet != 0 && g->ratchet->unk_1A14 != 0 &&
+            if (g->ratchet != 0 && g->ratchet->is_local != 0 &&
                 ((u8)IsState_0052BDB8(g->ratchet, 0x31, &tm) || (Dec_0052BDB8(&g->ratchet->unk_19E6, &tm) ^ 0x14) == 0)) {
-                vehicle_guber_event_new(g, g->ratchet->unk_00, 4, -1);
+                vehicle_guber_event_new(g, g->ratchet->collector_uid, 4, -1);
             }
             vehicle_type2_release_driver(o);
             moby_set_state(o, 1, -1);

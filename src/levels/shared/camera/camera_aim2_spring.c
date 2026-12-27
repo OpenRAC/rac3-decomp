@@ -130,7 +130,7 @@ extern void camera_spring_vec(O_3E3730 *a0, f32 *a1, f32 *a2, f32 b, f32 c, f32 
 extern void camera_offset_to_goal(u8 *, s32, void *, s32);
 
 /*
- * struct HeroJointSpring the follow block's third point towards this frame's vertical-mode position. Modes 1, 3,
+ * Springs the follow block's third point towards this frame's vertical-mode position. Modes 1, 3,
  * 5, 6 and 7 use a stiffer spring that softens as the mode blend advances; the others use gain
  * 0.01 and damping 0.2.
  */
@@ -339,7 +339,7 @@ extern void camera_look_springs_h(s32, f32, f32);
 extern u8 camera_rest_cameras[];
 
 /*
- * struct HeroJointSpring the distance (gain 0.003, damping 0.2), height and look height to their targets and
+ * Springs the distance (gain 0.003, damping 0.2), height and look height to their targets and
  * resets the per-frame overrides. The fields are struct members on purpose: a member store cannot
  * alias a scalar global, which is what lets retail load the look-spring defaults ahead of the
  * stores around them. Ps2EeAs only uses $gp for these if it knows they are small before the use.
@@ -441,7 +441,7 @@ void camera_end_of_frame(Update *update) {
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x12];
-    /* 0x12 */ s16 unk_12;
+    /* 0x12 */ s16 timer;
     /* 0x14 */ s16 unk_14;
     /* 0x16 */ s16 unk_16;
     /* 0x18 */ u8 pad18[0x130 - 0x18];
@@ -625,16 +625,16 @@ void camera_follow_params(Obj *camera_obj)
     if (ratchet->unk_100 == 0x81 || ratchet->unk_100 == 0x7D || ratchet->unk_100 == 0x7E || ratchet->unk_100 == 0x7F || ratchet->unk_100 == 0x50) {
         sweep->unk_4E = 1;
     }
-    if (ratchet->unk_11C == 0 || point->unk_114 != 0) {
+    if (ratchet->unk_11C == 0 || point->timer != 0) {
         t = point->unk_110;
         if (t > 2.0f) {
             t = 2.0f;
         }
         point->unk_104 = (camera_look_spring_v_gain_003E6120 - 0.002f) * (t * 0.5f) + 0.002f;
         if (ratchet->unk_11C != 0) {
-            timer_tick(&point->unk_114);
+            timer_tick(&point->timer);
         } else {
-            point->unk_114 = 12;
+            point->timer = 12;
         }
     }
     if (ratchet->unk_104 == 0x1E) {
@@ -750,7 +750,7 @@ void camera_follow_params(Obj *camera_obj)
         {
             Cam_003E6120 *c = camera_obj->cam;
             c->unk_16 = 0;
-            c->unk_12 = 0;
+            c->timer = 0;
             c->unk_14 = 0;
         }
     } else if (ratchet->unk_104 == 0x25) {
@@ -761,7 +761,7 @@ void camera_follow_params(Obj *camera_obj)
         {
             Cam_003E6120 *c = camera_obj->cam;
             c->unk_16 = 0;
-            c->unk_12 = 0;
+            c->timer = 0;
             c->unk_14 = 0;
         }
     } else {
@@ -781,10 +781,10 @@ void camera_follow_params(Obj *camera_obj)
             }
             t = 1.0f - t;
             if (t < 0.3f) {
-                c->unk_12 = 0x1B;
+                c->timer = 0x1B;
             }
-            if (c->unk_12 != 0) {
-                if (timer_tick_short_003E6120(&c->unk_12)) {
+            if (c->timer != 0) {
+                if (timer_tick_short_003E6120(&c->timer)) {
                     c->unk_14 = 0x25;
                 }
                 camera_look_blend_on(player);
@@ -809,7 +809,7 @@ void camera_follow_params(Obj *camera_obj)
     if (moby_count > 0) {
         for (k = 0; k < moby_count; k++) {
             struct DamageRecord *o = moby_damage_record(ball_touched_mobys_003E6120[k]);
-            if (o != 0 && (f32)o->unk_0B[2] != 0.0f) {
+            if (o != 0 && (f32)o->steers_camera != 0.0f) {
                 approach->unk_10 = 1;
                 break;
             }
@@ -1585,7 +1585,7 @@ typedef struct {
 typedef struct {
     u8 pad0[0x30];
     f32 unk_30;
-    s16 unk_34;
+    s16 timer;
     s16 pad36;
     s16 pad38;
     s16 unk_3A;
@@ -1755,30 +1755,30 @@ void camera_obstacles(struct CameraObj *camera_obj) {
     /* The arm is never pulled in to shorter than 1.5 units here. */
     distance = arm->distance;
     if (distance - sweep->unk_30 < 1.5f) {
-        sweep->unk_34 = 0x683;
+        sweep->timer = 0x683;
         sweep->unk_30 = distance - 1.5f;
     }
     if (camera->unk_54 != 0 && (camera->unk_54->h86 == 4 || camera->unk_54->h86 == 0x51)) {
         if (camera->unk_454 < 8) {
-            sweep->unk_34 = 0x589;
+            sweep->timer = 0x589;
         }
     }
-    if (sweep->unk_3A != 0 || (!collided && ((sweep->unk_34 > 0 && sweep->unk_34 < 0x683) ||
+    if (sweep->unk_3A != 0 || (!collided && ((sweep->timer > 0 && sweep->timer < 0x683) ||
                                  (ratchet->unk_134->f100 < 0.3f && ratchet->unk_134->f104 < 0.3f)))) {
-        if (timer_tick_short_003E8360(&sweep->unk_34)) {
+        if (timer_tick_short_003E8360(&sweep->timer)) {
             sweep->unk_3A = 0;
         }
         if (sweep->unk_3A != 0) {
-            if (timer_tick_short_003E8360(&sweep->unk_34)) {
+            if (timer_tick_short_003E8360(&sweep->timer)) {
                 sweep->unk_3A = 0;
             }
         }
-        sweep->unk_30 = cosine_ease(0.0f, sweep->unk_30, (f32)sweep->unk_34 / 1667.0f);
+        sweep->unk_30 = cosine_ease(0.0f, sweep->unk_30, (f32)sweep->timer / 1667.0f);
     } else {
-        if (sweep->unk_34 >= 0x684) {
-            timer_tick_short_003E8360(&sweep->unk_34);
+        if (sweep->timer >= 0x684) {
+            timer_tick_short_003E8360(&sweep->timer);
         } else {
-            sweep->unk_34 = 0x683;
+            sweep->timer = 0x683;
         }
     }
     vec_set_length_003E8360(arm, arm, arm->distance - sweep->unk_30);
@@ -2986,12 +2986,12 @@ void camera_look_update(O_3E8D18 *camera_obj) {
 typedef struct {
     vu0_v4 pos;
     u8 unk_10[0x7C - 0x10];
-    u8 unk_7C;
+    u8 priority;
     u8 unk_7D[0x84 - 0x7D];
-    s16 unk_84;
-    s16 unk_86;
+    s16 record_index;
+    s16 cam_class;
     u8 unk_88[0x94 - 0x88];
-    s32 unk_94;
+    s32 player;
 } M_003EAC70;
 typedef struct {
     u8 unk_00[0x40];
@@ -3005,7 +3005,7 @@ typedef struct {
 } F_003EAC70;
 typedef struct {
     u8 unk_00[0x50];
-    M_003EAC70 *unk_50;
+    M_003EAC70 *current_camera;
     M_003EAC70 *unk_54;
     u8 unk_58[0x90 - 0x58];
     vu0_v4 unk_90;
@@ -3058,55 +3058,55 @@ s32 camera_look_cond(M_003EAC70 *look_camera, M_003EAC70 *active_camera) {
     f32 length;
     s32 n;
 
-    camera = &camera_transform_003EAC70[look_camera->unk_94];
-    blocked = &camera_look_block_flags_003EAC70[look_camera->unk_94];
-    pvars = (LookCameraVars *)camera_instance_table_003EAC70[look_camera->unk_84].params;
+    camera = &camera_transform_003EAC70[look_camera->player];
+    blocked = &camera_look_block_flags_003EAC70[look_camera->player];
+    pvars = (LookCameraVars *)camera_instance_table_003EAC70[look_camera->record_index].params;
     ratchet = &camera->ratchet;
     if (*blocked != 0) {
         *blocked = 0;
         return 0;
     }
     *blocked = 0;
-    if (ratchet->unk_FC == look_camera->unk_86 || ratchet->unk_FC == 0x51) {
-        current = camera->unk_50;
-        if ((active_camera->unk_86 == 0x20 || active_camera->unk_86 == 0 || active_camera->unk_86 == 10 || active_camera->unk_86 == 14 || active_camera->unk_86 == 2) &&
-            (active_camera->unk_86 == 0x20 || current->unk_86 == 0 || current->unk_86 == 10 || current->unk_86 == 14 || current->unk_86 == 2)) {
+    if (ratchet->unk_FC == look_camera->cam_class || ratchet->unk_FC == 0x51) {
+        current = camera->current_camera;
+        if ((active_camera->cam_class == 0x20 || active_camera->cam_class == 0 || active_camera->cam_class == 10 || active_camera->cam_class == 14 || active_camera->cam_class == 2) &&
+            (active_camera->cam_class == 0x20 || current->cam_class == 0 || current->cam_class == 10 || current->cam_class == 14 || current->cam_class == 2)) {
             H_003EAC70 *h;
             *(vu0_q *)&facing = ratchet->unk_40;
             h = camera_collider_at(&facing, 0.25f);
             if (h != 0 && (h->unk_18 & 1)) {
                 return 0;
             }
-            pvars->unk_28[look_camera->unk_94] = 1;
-            pvars->unk_30[look_camera->unk_94] = 0;
-            pvars->unk_20[look_camera->unk_94]++;
-            if (pvars->unk_20[look_camera->unk_94] >= 6) {
-                if ((camera->unk_54 != 0 && camera->unk_54->unk_86 == 0x20) || current->unk_86 == 0x20) {
-                    pvars->unk_3C[look_camera->unk_94] = 1;
+            pvars->was_asked[look_camera->player] = 1;
+            pvars->steer_frames[look_camera->player] = 0;
+            pvars->frames_asked[look_camera->player]++;
+            if (pvars->frames_asked[look_camera->player] >= 6) {
+                if ((camera->unk_54 != 0 && camera->unk_54->cam_class == 0x20) || current->cam_class == 0x20) {
+                    pvars->unk_3C[look_camera->player] = 1;
                     return 1;
                 }
-                if (current->unk_86 == 0) {
-                    look_camera->unk_7C = 5;
+                if (current->cam_class == 0) {
+                    look_camera->priority = 5;
                 }
                 return 1;
             }
-            if ((camera->unk_54 != 0 && camera->unk_54->unk_86 == 0x20) || current->unk_86 == 0x20) {
-                pvars->unk_3C[look_camera->unk_94] = 1;
+            if ((camera->unk_54 != 0 && camera->unk_54->cam_class == 0x20) || current->cam_class == 0x20) {
+                pvars->unk_3C[look_camera->player] = 1;
                 return 1;
             }
             facing.x = fast_cos(ratchet->angle);
             facing.y = fast_sin(ratchet->angle);
             facing.z = 0.0f;
-            camera_steer_at_003EAC70(look_camera->unk_94, &facing.x, 0.06981317f, facing.z);
+            camera_steer_at_003EAC70(look_camera->player, &facing.x, 0.06981317f, facing.z);
         } else {
-            pvars->unk_20[look_camera->unk_94] = 0;
-            pvars->unk_28[look_camera->unk_94] = 0;
+            pvars->frames_asked[look_camera->player] = 0;
+            pvars->was_asked[look_camera->player] = 0;
         }
     } else {
-        pvars->unk_20[look_camera->unk_94] = 0;
-        if (pvars->unk_28[look_camera->unk_94] != 0) {
-            pvars->unk_28[look_camera->unk_94] = 0;
-            if (camera->unk_50->unk_86 == 0) {
+        pvars->frames_asked[look_camera->player] = 0;
+        if (pvars->was_asked[look_camera->player] != 0) {
+            pvars->was_asked[look_camera->player] = 0;
+            if (camera->current_camera->cam_class == 0) {
                 if (usage_records_003EAC70.counter < 0xFFFF) {
                     usage_records_003EAC70.counter++;
                 }
@@ -3115,8 +3115,8 @@ s32 camera_look_cond(M_003EAC70 *look_camera, M_003EAC70 *active_camera) {
                     usage_records_003EAC70.unk_19C = n;
                 }
                 usage_records_003EAC70.unk_1A0 = usage_records_003EAC70.unk_1A0 | (1 << level_current_003EAC70) | 0x80000000;
-                vec_scale_003EAC70(&facing, &camera->unk_90, vec3_dot_003EAC70(&camera->unk_90, camera->unk_50));
-                vec_sub_ba(&d1, &camera->unk_50->pos, &facing);
+                vec_scale_003EAC70(&facing, &camera->unk_90, vec3_dot_003EAC70(&camera->unk_90, camera->current_camera));
+                vec_sub_ba(&d1, &camera->current_camera->pos, &facing);
                 vec_scale_003EAC70(&facing, &camera->unk_90, vec3_dot_003EAC70(&camera->unk_90, &ratchet->unk_F0->unk_C0));
                 vec_sub_ba(&d2, &ratchet->unk_F0->unk_C0, &facing);
                 length = vec_length_003EAC70(&d2);
@@ -3125,20 +3125,20 @@ s32 camera_look_cond(M_003EAC70 *look_camera, M_003EAC70 *active_camera) {
                 }
                 if (length != 0.0f) {
                     if (1.5707964f - fast_asin(vec3_dot_003EAC70(&d2, &d1) / length) >= 1.3962634f) {
-                        camera_reset_follow(look_camera->unk_94, 1);
+                        camera_reset_follow(look_camera->player, 1);
                         return 0;
                     }
                 }
-                pvars->unk_30[look_camera->unk_94] = 0x19;
+                pvars->steer_frames[look_camera->player] = 0x19;
             }
         }
     }
-    if (pvars->unk_30[look_camera->unk_94] != 0 && camera->unk_50->unk_86 != 0x20 && (camera->unk_54 == 0 || camera->unk_54->unk_86 == 0x20)) {
-        timer_tick_short_003EAC70(&pvars->unk_30[look_camera->unk_94]);
+    if (pvars->steer_frames[look_camera->player] != 0 && camera->current_camera->cam_class != 0x20 && (camera->unk_54 == 0 || camera->unk_54->cam_class == 0x20)) {
+        timer_tick_short_003EAC70(&pvars->steer_frames[look_camera->player]);
         facing.x = fast_cos(ratchet->angle);
         facing.y = fast_sin(ratchet->angle);
         facing.z = 0.0f;
-        camera_steer_at_003EAC70(look_camera->unk_94, &facing.x, 0.13962634f, facing.z);
+        camera_steer_at_003EAC70(look_camera->player, &facing.x, 0.13962634f, facing.z);
     }
     return 0;
 }

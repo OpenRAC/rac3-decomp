@@ -13,10 +13,10 @@
 #include "structs/guber.h"
 typedef struct VehicleExitRecord {
     /* 0x000 */ u8 unk_00[0x2D0];
-    /* 0x2D0 */ struct Moby *unk_2D0;
+    /* 0x2D0 */ struct Moby *moby;
     /* 0x2D4 */ u8 unk_2D4[4];
-    /* 0x2D8 */ void *unk_2D8;
-    /* 0x2DC */ VehicleExitGunnerView *unk_2DC;
+    /* 0x2D8 */ void *driver;
+    /* 0x2DC */ VehicleExitGunnerView *gunner;
     /* 0x2E0 */ u8 unk_2E0[0x306 - 0x2E0];
     /* 0x306 */ s16 counter;
 } VehicleExitRecord;
@@ -75,18 +75,18 @@ void vehicle_remove_driver_us(VehicleExitRecord *x, struct VehicleRemoveDriverRe
     u8 saved;
 
     saved = g->saved;
-    x->unk_2D8 = 0;
+    x->driver = 0;
     if (g != 0) {
-        g->unk_2578 = x->unk_2D0;
+        g->unk_2578 = x->moby;
         g->ground_frames = 0x3C;
-        mp_request_slots_us[g->unk_2544].unk_00 = 5;
-        mp_request_slots_us[g->unk_2544].left_slot = 10;
+        mp_request_slots_us[g->player_index].unk_00 = 5;
+        mp_request_slots_us[g->player_index].left_slot = 10;
         g->unk_2528 = 0;
         g->seat_state = 0;
         g->unk_B0 = 0;
         g->unk_B4 = 0;
         if (!(u8)IsState_00667700(g, 0x31)) {
-            (((struct GuberVtable *) g->unk_14)->set_state)(g, 0, 1, 0, 1);
+            (((struct GuberVtable *) g->vtable)->set_state)(g, 0, 1, 0, 1);
             if (keep != 0) {
                 g->saved = 0;
             } else {
@@ -97,18 +97,18 @@ void vehicle_remove_driver_us(VehicleExitRecord *x, struct VehicleRemoveDriverRe
         if (x->counter >= 4) {
             x->counter = 0;
         }
-        if (g->unk_1A14 != 0) {
+        if (g->is_local != 0) {
             u32 buf[4] __attribute__((aligned(16)));
-            vec_set_length_us(buf, world_up_mp_us, g->unk_132C);
-            vec_add_ab(&g->unk_1180, &g->unk_A0, buf);
+            vec_set_length_us(buf, world_up_mp_us, g->look_eye_height);
+            vec_add_ab(&g->look_eye, &g->position, buf);
         }
     }
-    if (x->unk_2DC != 0) {
-        x->unk_2D0->parent = x->unk_2DC->parent;
+    if (x->gunner != 0) {
+        x->moby->parent = x->gunner->parent;
     } else {
-        x->unk_2D0->pending_flags &= 0xF7;
-        x->unk_2D0->pending_flags &= 0xEF;
-        x->unk_2D0->parent = 0;
+        x->moby->pending_flags &= 0xF7;
+        x->moby->pending_flags &= 0xEF;
+        x->moby->parent = 0;
     }
 }
 /* localdecomp:end func_L39_00664E28 */

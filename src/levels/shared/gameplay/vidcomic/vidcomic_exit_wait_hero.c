@@ -40,11 +40,11 @@ void vidcomic_exit_child_fade(struct Moby *moby) {
         self->mode_flags |= 8;
     }
     one = 1.0f;
-    phase = cycle_phase_curve(1, 0, 0, (f32)pvars->unk_14, (f32)pvars->duration, one);
+    phase = cycle_phase_curve(1, 0, 0, (f32)pvars->timer, (f32)pvars->duration, one);
     self->opacity = (s32)((one - phase) * 128.0f);
     self->scale = lerp(vidcomic_exit_start_scale, vidcomic_exit_child_end_scale, phase) * ((struct MobyClass *)self->pclass)->scale;
     self->position.y += vidcomic_exit_child_rise;
-    if (timer_tick(&pvars->unk_14)) {
+    if (timer_tick(&pvars->timer)) {
         moby_remove(moby);
     }
 }

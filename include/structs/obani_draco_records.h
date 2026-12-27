@@ -15,7 +15,7 @@ struct ObaniShockwaveRecord {
     /* 0x10 */ f32 unk_10;
     /* 0x14 */ f32 unk_14;
     /* 0x18 */ u8 unk_18[0x50];
-    /* 0x68 */ void *unk_68;
+    /* 0x68 */ void *pvar;
 };
 
 /* Used by boss_fight_boss_send_to_spot. */
@@ -53,19 +53,19 @@ struct ObaniShockwaveRecord2 {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ vu0_v4 unk_10;
     /* 0x20 */ u8 unk_20[0x48];
-    /* 0x68 */ void *unk_68;
+    /* 0x68 */ void *pvar;
     /* 0x6C */ u8 unk_6C[0x84];
     /* 0xF0 */ vu0_v4 rot;
 };
 
 /* Used by obani_timed_blast_hazard_update and obani_timed_blast_shot_spawn. */
 struct ObaniTimedBlastMember {
-    /* 0x00 */ u8 unk_00[0x10];
+    /* 0x00 */ u8 bsphere[0x10];
     /* 0x10 */ vu0_v4 pos;
-    /* 0x20 */ u8 unk_20[0x8a];
-    /* 0xAA */ s16 unk_AA;
-    /* 0xAC */ u8 unk_AC[0x14];
-    /* 0xC0 */ vu0_v4 unk_C0;
+    /* 0x20 */ u8 state[0x8a];
+    /* 0xAA */ s16 oclass;
+    /* 0xAC */ u8 pose_key[0x14];
+    /* 0xC0 */ vu0_v4 matrix;
     /* 0xD0 */ u8 unk_D0[0x10];
     /* 0xE0 */ vu0_v4 unk_E0;
     /* 0xF0 */ vu0_v4 rotation;
@@ -186,8 +186,8 @@ struct ObaniBossSetMovementEnabledVars {
 /* Used by obani_shockwave_update. */
 struct ObaniShockwaveState {
     /* 0x00 */ u8 unk_00[0x78];
-    /* 0x78 */ s16 unk_78;
-    /* 0x7A */ u16 unk_7A;
+    /* 0x78 */ s16 fade_timer;
+    /* 0x7A */ u16 age;
 };
 
 /* Used by obani_teleporter_set_movement. */
@@ -211,10 +211,10 @@ struct ObaniBossAppearVars2 {
 
 /* Used by obani_shockwave_damage and obani_teleporter_update. */
 struct ObaniShockwaveDamageDL21 {
-    /* 0x00 */ u8 unk_00[0x18];
+    /* 0x00 */ u8 bsphere[0x18];
     /* 0x18 */ f32 unk_18;
     /* 0x1C */ u8 unk_1C[0x8e];
-    /* 0xAA */ s16 unk_AA;
+    /* 0xAA */ s16 oclass;
 };
 
 /* Used by obani_teleporter_get_spot, obani_teleporter_get_status and 6 more. */

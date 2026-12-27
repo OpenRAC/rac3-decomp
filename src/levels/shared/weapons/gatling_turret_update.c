@@ -31,12 +31,12 @@ struct GatlingGuber {
 
 typedef struct {
     u8 pad0[0x30];
-    f32 unk_30;
-    s16 unk_34;
+    f32 health;
+    s16 max_health;
     u8 pad36[2];
     u8 team2;
     u8 pad39[0x3E - 0x39];
-    u8 unk_3E;
+    u8 life_state;
     u8 pad3F[0x70 - 0x3F];
     u8 pulse[0x10];
     u8 unk_80[0x70];
@@ -265,7 +265,7 @@ void gatling_turret_update(struct Moby *turret) {
                 q->d = 0;
                 q->b = -1;
             }
-            vars->unk_3E = 3;
+            vars->life_state = 3;
             vars->unk_234 = 0;
             turret->mode_flags |= 0x4000;
             fill_words(vars->unk_80, 0, 0x80);
@@ -278,7 +278,7 @@ void gatling_turret_update(struct Moby *turret) {
                 f32 r = vars->unk_254 * 0.75f;
                 vars->unk_258 = r * r;
             }
-            vars->unk_30 = vars->unk_34;
+            vars->health = vars->max_health;
             vars->unk_F0 = 1.0f;
             vars->unk_170 = 1.0f;
             vars->slot = -1;

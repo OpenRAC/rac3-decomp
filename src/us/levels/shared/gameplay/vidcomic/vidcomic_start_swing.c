@@ -17,7 +17,7 @@ void vidcomic_start_swing_us(void) {
     s32 count = 0xE;
     s32 amount = 2;
     s32 pending;
-    if (part->unk_43 == 0x3A) {
+    if (part->cur_seq == 0x3A) {
         count = 0xB;
         amount = 5;
     }

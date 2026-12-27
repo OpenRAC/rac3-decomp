@@ -45,7 +45,7 @@ void crew_member_look_at_us(struct Moby *s) {
         yaw = pitch;
         goto clamp;
     } else if (t->unk_124) {
-        __asm__("lqc2 $vf2, %0\n\tlqc2 $vf1, %1" : : "m"(*(Vec4f *)&s->position), "m"(*(Vec4f *)&t->unk_100) : "vf1","vf2");
+        __asm__("lqc2 $vf2, %0\n\tlqc2 $vf1, %1" : : "m"(*(Vec4f *)&s->position), "m"(*(Vec4f *)&t->target) : "vf1","vf2");
     } else {
         if (vec_distance_xy_us(&s->position, &hero_us.pos) < 8.0f) {
             h = &hero_us;
@@ -61,21 +61,21 @@ void crew_member_look_at_us(struct Moby *s) {
         }
         if (t->timer_114 != 0) {
             t->timer_114 = 0;
-            *(vu0_q *)&t->unk_100 = *(vu0_q *)&hero_us.pickup_point;
+            *(vu0_q *)&t->target = *(vu0_q *)&hero_us.pickup_point;
         }
     timer:
         if (timer_tick_us(&t->timer_118)) {
             t->timer_118 = (s32)rand_range_us(180.0f, 300.0f);
             dyaw = angle_add_us(s->rotation.z, rand_range_us(-90.0f, 90.0f) * 0.017453292f);
             dpitch = rand_range_us(0.0f, 30.0f) * 0.017453292f;
-            dir_from_angles_us(&t->unk_100, 6.0f, dyaw, dpitch);
-            __asm__("lqc2 $vf1, %1\n\tlqc2 $vf2, %2\n\tvadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0" : "=m"(*(Vec4f *)&t->unk_100) : "m"(*(Vec4f *)&t->unk_100), "m"(*(Vec4f *)&s->position) : "vf1","vf2");
+            dir_from_angles_us(&t->target, 6.0f, dyaw, dpitch);
+            __asm__("lqc2 $vf1, %1\n\tlqc2 $vf2, %2\n\tvadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0" : "=m"(*(Vec4f *)&t->target) : "m"(*(Vec4f *)&t->target), "m"(*(Vec4f *)&s->position) : "vf1","vf2");
         }
         if (t->timer_114 != 0) {
             k1 = 0.04f;
             *(vu0_q *)tgt = *(vu0_q *)&hero_us.pickup_point;
         } else {
-            *(vu0_q *)tgt = *(vu0_q *)&t->unk_100;
+            *(vu0_q *)tgt = *(vu0_q *)&t->target;
         }
 
         *(vu0_q *)pos = *(vu0_q *)&s->position;

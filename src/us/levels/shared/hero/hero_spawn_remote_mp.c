@@ -95,7 +95,7 @@ typedef struct MpHeroRecord {
     u8 unk_1A53;
     u8 pad1A54[0x8F4];
     s32 pos_history_next;
-    s32 unk_234C;
+    s32 pos_history_count;
     u8 pad2350[0x60];
     HeroSpawnRemoteView look_angles;
     u8 unk_23C0[0x30];
@@ -342,7 +342,7 @@ void hero_spawn_remote_mp_us(struct MpRemoteHeroRecordsUnk2558 *o) {
         Copy_00666518(&moby_00666518(g)->rotation, &g->rotation);
         moby_update_bounds_us(moby_00666518(g));
     }
-    g->unk_234C = 0;
+    g->pos_history_count = 0;
     g->pos_history_next = 0;
     g->radius = mp_hero_size_table_us[g->mp_hero_size_index].radius;
     g->capsule_top = mp_hero_size_table_us[g->mp_hero_size_index].capsule_top;

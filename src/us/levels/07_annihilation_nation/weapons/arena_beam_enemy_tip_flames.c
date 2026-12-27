@@ -41,12 +41,12 @@ void arena_beam_enemy_tip_flames_us(struct Moby *object) {
     u8 frame;
     struct Particle *effect;
 
-    if (state->unk_538 == 1.0f) {
+    if (state->fraction == 1.0f) {
         origin = state->unk_520;
     } else {
         moby_point_position_us(object, state->unk_533, (f32 *)&position);
         vec_sub_ba(&origin, &state->unk_520, &position);
-        vec_scale_us(&origin, &origin, state->unk_538);
+        vec_scale_us(&origin, &origin, state->fraction);
         vec_add_ab(&origin, &position, &origin);
     }
     n = rand_int_us(0, 2);

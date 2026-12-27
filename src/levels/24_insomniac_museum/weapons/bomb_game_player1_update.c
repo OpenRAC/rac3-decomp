@@ -174,7 +174,7 @@ s32 bomb_game_player1_init(struct Moby *moby_ptr) {
     pvars->unk_90C = bomb_game_bomb_limit;
     pvars->unk_930 = bomb_game_blast_size;
     walker_set_params(moby, bomb_game_walk_speed, bomb_game_walk_speed, 0.50265485f, 0.50265485f);
-    pvars->unk_940 = *(vu0_q *)&moby->position;
+    pvars->start_position = *(vu0_q *)&moby->position;
     moby_set_state(moby, 1, -1);
     return 0;
 }

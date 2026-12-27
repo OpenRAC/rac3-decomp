@@ -113,8 +113,8 @@ void launcher_update_us(struct Moby *obj) {
         if (e != 0) {
             if (D_L19_001DF240_003C0E40 >= p->unk_A4) {
                 moby_play_sound_us(2, 0, obj);
-                p->unk_30 = p->unk_30 - e->damage;
-                if (p->unk_30 <= 0.0f)
+                p->damage.health = p->damage.health - e->damage;
+                if (p->damage.health <= 0.0f)
                     moby_set_state(obj, 5, -1);
                 p->pulse.to[0] = 0xFF;
                 func_003BF4F8(obj, &p->pulse);
@@ -233,7 +233,7 @@ void launcher_update_us(struct Moby *obj) {
             int_approach(&z, 0, 2);
             int_approach(&y, 0, 2);
             moby_set_colour(obj, x, y, z);
-            if (p->unk_30 < -1.0f)
+            if (p->damage.health < -1.0f)
                 moby_set_state(obj, 6, -1);
             break;
         case 6:

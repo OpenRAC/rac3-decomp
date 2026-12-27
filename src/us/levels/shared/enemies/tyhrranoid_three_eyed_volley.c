@@ -29,30 +29,30 @@ typedef struct {
 /* Fires a volley of up to four shots, one as each animation frame in a table is reached. When the
    animation ends, picks the next state and returns 2. */
 s32 tyhrranoid_three_eyed_volley_us(struct TyhrranoidThreeEyedRecord *a0) {
-    struct TyhrranoidThreeEyedVars *pv = a0->unk_68;
+    struct TyhrranoidThreeEyedVars *pv = a0->pvar;
     s32 i;
     TyhrranoidThreeEyedVolleyRow *row;
     if (moby_state_entered(a0) != 0) {
-        if (a0->unk_43 != 6) {
+        if (a0->cur_seq != 6) {
             moby_anim_blend_us(a0, 6, 0, (rand_int_us(4, 10)));
         }
         pv->shot = -1;
         do { } while (0); /* an empty (compiled-out) macro */
     }
     for (i = pv->shot; i < 4; i++) {
-        if (anim_frame_reached_us(a0, tyhrranoid_three_eyed_volley_shot_frames_us[i]) != 0 && a0->unk_42 == 6) {
+        if (anim_frame_reached_us(a0, tyhrranoid_three_eyed_volley_shot_frames_us[i]) != 0 && a0->prev_seq == 6) {
             pv->shot = i;
             tyhrranoid_three_eyed_volley_fire_us(a0, pv, i, 4);
         }
     }
-    if (a0->unk_60 & 2) {
+    if (a0->anim_flags & 2) {
         if (a0->group != 0xFF) {
             alert_group_e81e0(a0->group, 0);
         }
         if (pv->area_index_38C != -1 && (row = shape_group_table_marcadia_us + pv->area_index_38C * 0x30, row->unk_32 != 0)) {
             moby_set_state(a0, 10, -1);
         }
-        if (a0->unk_95 == 4) {
+        if (a0->behavior == 4) {
             moby_set_state(a0, 10, -1);
         }
         if (rand_below_us(3) != 0 || pv->area_index_38C == -1) {

@@ -218,8 +218,8 @@ void laser_beam_trace_us(struct Moby *mob, LaserBeamTraceLaserEmitterVars *s, s3
             if (w != -1) {
                 *(u8 **)&p->moby = moby_array_base_obani + (w << 8);
             }
-            if ((s->unk_24 != -1 && (u8 *)p->moby == moby_array_base_obani + (s->unk_24 << 8)) ||
-                (s->unk_28 != -1 && (u8 *)p->moby == moby_array_base_obani + (s->unk_28 << 8))) {
+            if ((s->moby_index != -1 && (u8 *)p->moby == moby_array_base_obani + (s->moby_index << 8)) ||
+                (s->moby_index2 != -1 && (u8 *)p->moby == moby_array_base_obani + (s->moby_index2 << 8))) {
                 tgt = (u8 *)coll_hit_result_obani.moby;
             }
             if (tgt == 0) {
@@ -259,8 +259,8 @@ void laser_beam_trace_us(struct Moby *mob, LaserBeamTraceLaserEmitterVars *s, s3
                 }
                 if (s->tgt != 0) {
                     tgt = s->tgt;
-                } else if ((s->unk_24 != -1 && (u8 *)coll_hit_result_obani.moby == moby_array_base_obani + (s->unk_24 << 8)) ||
-                           (s->unk_28 != -1 && (u8 *)coll_hit_result_obani.moby == moby_array_base_obani + (s->unk_28 << 8))) {
+                } else if ((s->moby_index != -1 && (u8 *)coll_hit_result_obani.moby == moby_array_base_obani + (s->moby_index << 8)) ||
+                           (s->moby_index2 != -1 && (u8 *)coll_hit_result_obani.moby == moby_array_base_obani + (s->moby_index2 << 8))) {
                     tgt = (u8 *)coll_hit_result_obani.moby;
                 }
             } else {
@@ -275,8 +275,8 @@ void laser_beam_trace_us(struct Moby *mob, LaserBeamTraceLaserEmitterVars *s, s3
                     continue;
                 }
                 tgt = 0;
-                if ((s->unk_24 != -1 && (u8 *)(void *)v->tgt == moby_array_base_obani + (s->unk_24 << 8)) ||
-                    (s->unk_28 != -1 && (u8 *)(void *)v->tgt == moby_array_base_obani + (s->unk_28 << 8))) {
+                if ((s->moby_index != -1 && (u8 *)(void *)v->tgt == moby_array_base_obani + (s->moby_index << 8)) ||
+                    (s->moby_index2 != -1 && (u8 *)(void *)v->tgt == moby_array_base_obani + (s->moby_index2 << 8))) {
                     tgt = v->tgt;
                 }
             }
@@ -388,7 +388,7 @@ void laser_beam_trace_us(struct Moby *mob, LaserBeamTraceLaserEmitterVars *s, s3
                 if ((u8 *)coll_hit_result_obani.moby == slot->moby && frame_counter_obani - slot->time < 60) {
                     continue;
                 }
-            } else if (y->attacker == mob && y->unk_1C < 59) {
+            } else if (y->attacker == mob && y->attacker_frames < 59) {
                 continue;
             }
         }

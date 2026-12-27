@@ -83,15 +83,15 @@ struct Class0027be90Candidate {
 /* Used by func_U_00294A48. */
 struct ClassU_00294a48Record {
     /* 0x000 */ u8 unk_00[0x228];
-    /* 0x228 */ f32 unk_228;
-    /* 0x22C */ f32 unk_22C;
+    /* 0x228 */ f32 mp_default_fog_near_distance;
+    /* 0x22C */ f32 mp_default_fog_far_distance;
     /* 0x230 */ u8 unk_230[8];
-    /* 0x238 */ f32 unk_238;
-    /* 0x23C */ f32 unk_23C;
+    /* 0x238 */ f32 mp_default_fog_near_intensity;
+    /* 0x23C */ f32 mp_default_fog_far_intensity;
     /* 0x240 */ u8 unk_240[0x10];
-    /* 0x250 */ s32 unk_250;
-    /* 0x254 */ s32 unk_254;
-    /* 0x258 */ s32 unk_258;
+    /* 0x250 */ s32 mp_default_fog_red;
+    /* 0x254 */ s32 mp_default_fog_green;
+    /* 0x258 */ s32 mp_default_fog_blue;
     /* 0x25C */ s32 red;
     /* 0x260 */ s32 green;
     /* 0x264 */ s32 blue;
@@ -378,8 +378,8 @@ struct MpBoxRecord {
     /* 0x02 */ s16 bottom;
     /* 0x04 */ s16 left;
     /* 0x06 */ s16 right;
-    /* 0x08 */ s16 unk_08;
-    /* 0x0A */ s16 unk_0A;
+    /* 0x08 */ s16 anchor_x;
+    /* 0x0A */ s16 anchor_y;
     /* 0x0C */ s16 unk_0C;
     /* 0x0E */ s16 unk_0E;
     /* 0x10 */ s16 line_height;

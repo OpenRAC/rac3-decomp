@@ -72,7 +72,7 @@ s32 machine_gun_enemy_pre_update_us(struct Moby *o) {
     }
     moby_bangles_break_by_health_us(o, t->unk_240, &t->damage);
     enemy_infection_update_us(o, &t->damage, 0);
-    if (t->damage.unk_2E != 0) {
+    if (t->damage.swallowed != 0) {
         machine_gun_enemy_die(o);
         return 1;
     }

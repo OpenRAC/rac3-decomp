@@ -9,9 +9,9 @@
 /* localdecomp:start func_L41_00413C98 */
 #include "vu0.h"
 typedef struct {
-    /* 0x00 */ s32 unk_00;
+    /* 0x00 */ s32 explode_time;
     /* 0x04 */ u8 unk_04[4];
-    /* 0x08 */ s32 unk_08[4];
+    /* 0x08 */ s32 parts[4];
     /* 0x18 */ s32 counter;
 } BlastPropVars;
 extern const DelayedBlastPropUpdateView D_L41_00247710_00413C98;
@@ -63,31 +63,31 @@ void delayed_blast_prop_update_us(struct Moby *obj) {
     s32 i;
     s32 j;
     if (obj->state == 0) {
-        vars->unk_00 = -1;
+        vars->explode_time = -1;
         obj->state = 1;
         obj->update_dist = 0xFF;
         obj->mode_flags |= 0x4000;
         vars->counter = 0;
         for (i = 0; i < 4; i++) {
-            if (vars->unk_08[i] > 0) {
+            if (vars->parts[i] > 0) {
                 vars->counter++;
             }
         }
     }
-    if (vars->unk_00 == -1) {
+    if (vars->explode_time == -1) {
         if (damage_queue_get(obj, -1, 0)) {
             struct MpNetworkState *g = mp_network_state_us;
             s32 idx[2];
-            vars->unk_00 = g->time + blast_prop_fuse_ticks_us;
+            vars->explode_time = g->time + blast_prop_fuse_ticks_us;
             idx[0] = ((u8 *)obj - moby_array_base_l41_us) >> 8 & 0xFF;
-            idx[1] = vars->unk_00;
+            idx[1] = vars->explode_time;
             if (g->offline == 0) {
                 dme_send_app_us(g->reliable | 0x40, g->connection, -1, D_L41_00240754, 8, idx);
             }
             obj->hit = 0xFF;
         }
     }
-    if (vars->unk_00 >= 0 && vars->unk_00 < net_time_us[0]) {
+    if (vars->explode_time >= 0 && vars->explode_time < net_time_us[0]) {
         vu0_v4 v;
         vu0_v4 o;
         vu0_v4 t;
@@ -100,7 +100,7 @@ void delayed_blast_prop_update_us(struct Moby *obj) {
             i = 0;
             j = 0;
             while ((f32)i < blast_prop_smoke_count_us) {
-                u8 *m = level_cuboids_l41_us + (vars->unk_08[j] << 7);
+                u8 *m = level_cuboids_l41_us + (vars->parts[j] << 7);
                 s32 r = rand_int_mp_us(D_L41_002476E0, D_L41_002476E4);
                 BlastPuff *e;
                 t.x = rand_range_mp_us(-1.0f, 1.0f);

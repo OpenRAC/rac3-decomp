@@ -129,7 +129,7 @@ s32 vidcomic_find_ledge_us(s8 *pos_, s8 *rot, s8 *out_) {
                 hit = 0;
                 m1 = moby_damage_record_us(D_L30_001E9000_004E2300.moby);
                 m2 = moby_moving_collision_us(D_L30_001E9000_004E2300.moby);
-                if (m1 != 0 && (m1->unk_1E & 1)) {
+                if (m1 != 0 && (m1->target_flags & 1)) {
                     hit = 1;
                 } else if (m2 != 0) {
                     hit = m2->unk_3C & 1;

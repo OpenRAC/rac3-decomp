@@ -47,15 +47,15 @@ void beam_draw_us(struct Moby *a0) {
     vec_scale_us(&m2, &m2, D_L13_001DE8FC);
     vec_scale_us(&m4, &m2, -1.0f);
     vec_add_ab(&m3, &m3, &m4);
-    t = v->unk_28 + beam_scroll_speed_holostar_us;
-    v->unk_28 = t;
+    t = v->scroll + beam_scroll_speed_holostar_us;
+    v->scroll = t;
     if (1.0f < t) {
-        v->unk_28 = t - 1.0f;
+        v->scroll = t - 1.0f;
     }
     vec_set_length_us(&m5, v, v->unk_30);
     vec_add_ab(&m5, &v->unk_10, &m5);
     m6 = v->unk_10;
     fx_beam(&m6, &m5, beam_texture_holostar_us, 0, beam_color_holostar_us, beam_color_holostar_us, beam_color_holostar_us, beam_color_holostar_us,
-                      v->unk_2C, v->unk_2C * 1.5f, v->unk_28);
+                      v->unk_2C, v->unk_2C * 1.5f, v->scroll);
 }
 /* localdecomp:end func_L13_003B1EF0 */

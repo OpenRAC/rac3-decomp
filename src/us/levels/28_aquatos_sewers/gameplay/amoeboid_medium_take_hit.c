@@ -76,7 +76,7 @@ hit:
 done:
     a0->hit = 0xFF;
     enemy_infection_update_us(a0, &st->damage, 0);
-    if (st->damage.unk_2E != 0) {
+    if (st->damage.swallowed != 0) {
         amoeboid_medium_split(a0);
         return 1;
     }

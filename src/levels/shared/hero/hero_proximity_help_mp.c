@@ -61,7 +61,7 @@ void hero_position_message_send_mp(struct MpHero *ratchet, f32 *position, s32 fl
 
     message.player_index = ratchet->player_index;
     message.unk_0C = ratchet->unk_44ED;
-    b = ratchet->unk_44EE;
+    b = ratchet->base_flag;
     message.unk_0E = b;
     if (flag_40 != 0) {
         message.unk_0E = b | 0x40;

@@ -29,11 +29,11 @@ void blade_bot_attack_update(struct Moby *moby) {
     f32 roll;
     s32 attack;
 
-    heading = fast_atan2(vars->centre.x - moby->position.x,
-                        vars->centre.y - moby->position.y);
-    angle_approach(yaw, vars->unk_204, 0, heading,
-                      vars->accel, vars->top,
-                      vars->unk_16C);
+    heading = fast_atan2(vars->target_info.position.x - moby->position.x,
+                        vars->target_info.position.y - moby->position.y);
+    angle_approach(yaw, &vars->walker.turn_speed, 0, heading,
+                      vars->walker.turn_accel, vars->walker.turn_brake,
+                      vars->walker.max_turn_speed);
     if (moby->anim_flags & 2) {
         vars->unk_407 = 0;
         if (moby->state == 0x10) {

@@ -147,7 +147,7 @@ s32 camera_mode_eligible(s32 view_index, struct CameraModeEligibleRecord4 *camer
     s32 (*type_check)(u8 *, u8 *);
     s32 verdict;
     if (camera->unk_7C == 0) return 0;
-    type_check = (s32 (*)(u8 *, u8 *))camera_type_table[camera->unk_8C].type_check;
+    type_check = (s32 (*)(u8 *, u8 *))camera_type_table[camera->mode_row].type_check;
     if (type_check != 0) {
         verdict = type_check(camera, current);
         if (verdict == -1) return 0;
@@ -159,12 +159,12 @@ s32 camera_mode_eligible(s32 view_index, struct CameraModeEligibleRecord4 *camer
         if (rule[9] == 0) break;
     case 0:
         if (current == 0) return 1;
-        if (current->unk_7E != 0) return 1;
-        if (rule[8] > current->unk_7C) return 1;
+        if (current->ending != 0) return 1;
+        if (rule[8] > current->priority) return 1;
         break;
     case 4: {
         CameraActivationVars *e = ((struct LevelCamerasMp *)(level_cameras_00383508 + camera->unk_84 * 32))->info;
-        if (current != 0 && current->unk_7E == 0 && !(rule[8] > current->unk_7C)) break;
+        if (current != 0 && current->ending == 0 && !(rule[8] > current->priority)) break;
         { u8 *p = camera_view_hero_infos + view_index * 0x460; if (point_in_cuboid(p + 0x40, e->cuboid_index, 0) != 0) return 1; }
         break;
     }
@@ -174,7 +174,7 @@ s32 camera_mode_eligible(s32 view_index, struct CameraModeEligibleRecord4 *camer
         s32 a5, a7, k;
         if (kind != ((struct CameraViews *)(view_index * 0x460 + (s32)camera_views_00383508))->unk_150.unk_FC) break;
 
-        if (current->unk_7E == 0 && !(rule[8] > current->unk_7C)) break;
+        if (current->ending == 0 && !(rule[8] > current->priority)) break;
         if (kind != 3) return 1;
         e = ((struct LevelCamerasMp *)(level_cameras_00383508 + (camera->unk_84 << 5)))->info;
         if (hero.state_type == 0x1A) {

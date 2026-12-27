@@ -45,7 +45,7 @@ void swinging_structure_update_us(struct Moby *self) {
         if (p->record_index != -1) camera_flythrough_start(p->record_index);
         self->state = 3;
         p->damping = 0;
-        p->unk_04 = 120;
+        p->timer = 120;
         one = 1.0f;
         t = p->damping;
         joint_layer_drive(self, p->layer, 0, one, t);
@@ -54,16 +54,16 @@ void swinging_structure_update_us(struct Moby *self) {
         if (p->zone != -1 && point_in_shape_group(hero_position_us, p->zone) != 0) {
             self->state = 4;
             p->damping = 0;
-            p->unk_04 = 120;
+            p->timer = 120;
             one = 1.0f;
             t = p->damping;
             joint_layer_drive(self, p->layer, 0, one, t);
         }
-        if (p->unk_98 != 0xFF && moby_groups_l02_us[p->unk_98] != 0) {
-            if (moby_group_count(p->unk_98, -1, 0) == 0) {
+        if (p->moby_group != 0xFF && moby_groups_l02_us[p->moby_group] != 0) {
+            if (moby_group_count(p->moby_group, -1, 0) == 0) {
                 self->state = 4;
                 p->damping = 0;
-                p->unk_04 = 120;
+                p->timer = 120;
                 one = 1.0f;
                 t = p->damping;
                 joint_layer_drive(self, p->layer, 0, one, t);
@@ -71,7 +71,7 @@ void swinging_structure_update_us(struct Moby *self) {
                 if (progress_flags_us[D_001D545C_sda_0039B580][self->mission] & 0x80) {
                     self->state = 4;
                     p->damping = 0;
-                    p->unk_04 = 120;
+                    p->timer = 120;
                     one = 1.0f;
                     t = p->damping;
                     joint_layer_drive(self, p->layer, 0, one, t);
@@ -82,18 +82,18 @@ void swinging_structure_update_us(struct Moby *self) {
         if (progress_flags_us[level_current_us][self->mission] & 0x80) {
             self->state = 4;
             p->damping = 0;
-            p->unk_04 = 120;
+            p->timer = 120;
             one = 1.0f;
             t = p->damping;
             joint_layer_drive(self, p->layer, 0, one, t);
         }
         break;
     case 3:
-        if (timer_tick_short_us(&p->unk_04)) {
+        if (timer_tick_short_us(&p->timer)) {
             self->state = 6;
             break;
         }
-        a = (float)p->unk_04 * p->unk_08;
+        a = (float)p->timer * p->unk_08;
         if (p->unk_90 != 0) {
             p->damping = cosine_ease_us(6.2831855f, 0.0f, a);
             joint_layer_drive(self, p->layer, 0, 1.0f, 0.0f);
@@ -104,11 +104,11 @@ void swinging_structure_update_us(struct Moby *self) {
         }
         goto tail;
     case 4:
-        if (timer_tick_short_us(&p->unk_04)) {
+        if (timer_tick_short_us(&p->timer)) {
             self->state = 5;
             break;
         }
-        a = (float)p->unk_04 * p->unk_08;
+        a = (float)p->timer * p->unk_08;
         if (p->unk_90 != 0) {
             p->damping = cosine_ease_us(0.0f, 6.2831855f, a);
             joint_layer_drive(self, p->layer, 0, 1.0f, 0.0f);
@@ -118,8 +118,8 @@ void swinging_structure_update_us(struct Moby *self) {
             self->rotation.y = cosine_ease_us(0.0f, 1.5707964f, a);
         }
     tail:
-        if (sound_slot_active_for_moby(self, p->unk_94) == 0) {
-            p->unk_94 = moby_play_sound_us(0, 4, self);
+        if (sound_slot_active_for_moby(self, p->sound_slot) == 0) {
+            p->sound_slot = moby_play_sound_us(0, 4, self);
         }
         break;
     case 5:
@@ -128,17 +128,17 @@ void swinging_structure_update_us(struct Moby *self) {
         one = 1.0f;
         t = p->damping;
         joint_layer_drive(self, p->layer, 0, one, t);
-        i = p->unk_94;
+        i = p->sound_slot;
         if (i != -1) {
             e = (struct SoundSlot *)&sound_slots_base_us[i << 7];
             if (e->owner == self && e->state != 0) sound_stop_us(i);
         }
-        p->unk_94 = -1;
+        p->sound_slot = -1;
         if (self->state == 6) {
             if (point_in_cuboid_us(hero_position_us, p->cuboid_index, 0) != 0) {
                 self->state = 4;
                 p->damping = 0;
-                p->unk_04 = 120;
+                p->timer = 120;
                 one = 1.0f;
                 t = p->damping;
                 joint_layer_drive(self, p->layer, 0, one, t);

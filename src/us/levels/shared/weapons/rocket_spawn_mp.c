@@ -321,8 +321,8 @@ RocketSpawnRocketMoby *rocket_spawn_mp_us(struct Moby *a0, vu0_v4 *a1, struct Mo
         struct DamageRecord *r = moby_damage_record_us(a2);
 
         if (r != 0) {
-            r->unk_1E |= 0x80;
-            if (r->unk_0B[0] != 0) {
+            r->target_flags |= 0x80;
+            if (r->no_homing != 0) {
                 vars->unk_26 = 0;
             }
         }

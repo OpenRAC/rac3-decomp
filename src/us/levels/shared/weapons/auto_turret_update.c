@@ -39,7 +39,7 @@ typedef struct {
     u8 pad_0[0x60];
     s32 timer;              /* 0x60 */
     f32 angle;                /* 0x64 */
-    f32 unk_68;              /* 0x68 */
+    f32 aim_pitch;              /* 0x68 */
 } AutoTurretVars;
 
 
@@ -70,12 +70,12 @@ void auto_turret_update_us(struct Moby *a0) {
             moby_anim_blend_us(a0, 2, 0, 0);
         if (timer_tick_us(&p->timer) && a0->cur_seq != 1) {
             a0->glow_color = auto_turret_active_colour_us;
-            p->unk_68 = auto_turret_sweep_pitch_max_us * 0.017453292f;
+            p->aim_pitch = auto_turret_sweep_pitch_max_us * 0.017453292f;
             moby_set_state(a0, 4, -1);
         } else {
             t = 1.0f - (f32)p->timer / (f32)auto_turret_spin_up_time_us;
             a0->glow_color = colour_lerp_us(auto_turret_idle_colour_us, auto_turret_active_colour_us, t);
-            p->unk_68 = t * (auto_turret_sweep_pitch_max_us * 0.017453292f);
+            p->aim_pitch = t * (auto_turret_sweep_pitch_max_us * 0.017453292f);
         }
         break;
     case 4:
@@ -87,7 +87,7 @@ void auto_turret_update_us(struct Moby *a0) {
             moby_set_state(a0, 6, -1);
         } else if (timer_tick_us(&p->timer)) {
             p->angle = rand_angle_us();
-            p->unk_68 = rand_range_us(auto_turret_sweep_pitch_min_us * 0.017453292f, auto_turret_sweep_pitch_max_us * 0.017453292f);
+            p->aim_pitch = rand_range_us(auto_turret_sweep_pitch_min_us * 0.017453292f, auto_turret_sweep_pitch_max_us * 0.017453292f);
             p->timer = rand_int_us(auto_turret_sweep_time_min_us, auto_turret_sweep_time_max_us);
         }
         break;

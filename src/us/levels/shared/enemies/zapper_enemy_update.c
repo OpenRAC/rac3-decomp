@@ -82,10 +82,10 @@ static __inline__ void target_003C0EA8(struct ZapperVars *p, f32 lo, f32 hi) {
 /* Switches the enemy to its flying movement settings. */
 static __inline__ void fly_003C0EA8(struct Moby *m, struct ZapperVars *p) {
     p->move_flags |= 4;
-    p->unk_78 = 0.7f;
-    p->unk_7C = 0.7f;
+    p->step_up = 0.7f;
+    p->step_down = 0.7f;
     m->mode_flags |= 0x100;
-    p->unk_80 = 12.566371f;
+    p->max_slope = 12.566371f;
     p->move_flags |= 1;
 }
 
@@ -111,7 +111,7 @@ void zapper_enemy_update_us(struct Moby *m) {
         if (moby_substate_entered(m) != 0 && p->timer_2D6 == 0) {
             p->timer_2D6 = rand_int_us(0, 30);
         }
-        if (p->unk_234 == 1 && timer_tick_short_us(&p->timer_2D6) != 0) {
+        if (p->target_info.valid == 1 && timer_tick_short_us(&p->timer_2D6) != 0) {
             func_L05_003C0E30_003BEE80(m);
             if (m->cur_seq != 3) {
                 moby_anim_blend_us(m, 3, 0, 6);
@@ -121,7 +121,7 @@ void zapper_enemy_update_us(struct Moby *m) {
                 moby_set_state(m, 5, -1);
             }
         } else if (p->unk_2D8 != 0 && p->timer_2D6 == 0) {
-            if (p->unk_234 == 1) {
+            if (p->target_info.valid == 1) {
                 func_L05_003C0E30_003BEE80(m);
                 if (m->cur_seq != 3) {
                     moby_anim_blend_us(m, 3, 0, 6);
@@ -138,12 +138,12 @@ void zapper_enemy_update_us(struct Moby *m) {
                 p->timer_2D0 = rand_int_us(480, 600);
             }
         }
-        if (p->unk_2D8 != 0 && p->unk_234 != 1) {
+        if (p->unk_2D8 != 0 && p->target_info.valid != 1) {
             timer_tick_short_us(&p->timer_2D6);
         }
         break;
     case 1:
-        if (p->unk_234 == 1) {
+        if (p->target_info.valid == 1) {
             if (m->cur_seq != 3) {
                 moby_anim_blend_us(m, 3, 0, 6);
             }
@@ -153,7 +153,7 @@ void zapper_enemy_update_us(struct Moby *m) {
         }
         break;
     case 2:
-        if (p->unk_234 == 1 || moby_substate_entered(m) != 0) {
+        if (p->target_info.valid == 1 || moby_substate_entered(m) != 0) {
             break;
         }
         goto wake;
@@ -177,7 +177,7 @@ void zapper_enemy_update_us(struct Moby *m) {
             return;
         }
         if (r & 2) {
-            if (p->unk_234 == 1) {
+            if (p->target_info.valid == 1) {
                 moby_set_state(m, 7, 2);
             } else {
             wake:
@@ -242,7 +242,7 @@ void zapper_enemy_update_us(struct Moby *m) {
     case 5:
         if (p->unk_2F4 != 0) {
             if (walker_l04_follow_path(m, map_path_table_daxx_us[p->map_path_index]) != 0 ||
-                vec_distance_xy_us(&m->position, &p->goal_220) < 5.0f) {
+                vec_distance_xy_us(&m->position, &p->target_info.position) < 5.0f) {
                 moby_set_state(m, 7, -1);
             }
             break;
@@ -252,7 +252,7 @@ void zapper_enemy_update_us(struct Moby *m) {
             if (D_001D545C_003BEE80 != 6) {
                 break;
             }
-            if (!(vec_distance_xy_us(&m->position, &p->goal_220) < 5.0f)) {
+            if (!(vec_distance_xy_us(&m->position, &p->target_info.position) < 5.0f)) {
                 break;
             }
         }
@@ -326,18 +326,18 @@ void zapper_enemy_update_us(struct Moby *m) {
             }
         }
         if (p->unk_2F4 != 0) {
-            walker_frame_move_to(m, &p->goal_220);
-            vec_sub_ba(&v90, &m->position, &p->goal_220);
-            d = vec_distance_xy_us(&m->position, &p->goal_220);
+            walker_frame_move_to(m, &p->target_info.position);
+            vec_sub_ba(&v90, &m->position, &p->target_info.position);
+            d = vec_distance_xy_us(&m->position, &p->target_info.position);
             lim = 1.8f;
         } else {
-            walker_step_facing_point(m, &p->goal_220);
-            if (!(vec_distance_xy_us(&m->position, &p->goal_220) < 1.8f)) {
+            walker_step_facing_point(m, &p->target_info.position);
+            if (!(vec_distance_xy_us(&m->position, &p->target_info.position) < 1.8f)) {
                 break;
             }
             d = angle_between_us(m->rotation.z,
-                              fast_atan2_us(p->goal_220.x - m->position.x,
-                                            p->goal_220.y - m->position.y));
+                              fast_atan2_us(p->target_info.position.x - m->position.x,
+                                            p->target_info.position.y - m->position.y));
             lim = 0.2617994f;
         }
         if (d < lim) {
@@ -366,13 +366,13 @@ void zapper_enemy_update_us(struct Moby *m) {
         if (moby_state_entered(m) != 0) {
             p->color = 0.0f;
         }
-        walker_turn_towards(m, fast_atan2_us(p->goal_220.x - m->position.x,
-                                           p->goal_220.y - m->position.y));
+        walker_turn_towards(m, fast_atan2_us(p->target_info.position.x - m->position.x,
+                                           p->target_info.position.y - m->position.y));
         if (p->unk_2F4 != 0 &&
             angle_between_us(m->rotation.z,
                           fast_atan2_us(p->goal_2E0.x - m->position.x,
                                         p->goal_2E0.y - m->position.y)) > 0.17453292f) {
-            vec_sub_ba(&v90, &p->goal_220, &m->position);
+            vec_sub_ba(&v90, &p->target_info.position, &m->position);
             d = moby_relative_yaw(m, &v90, 0);
             fE0 = 0.0f;
             angle_approach(&fE0, &p->rate, d, 0.00698131742f, 0.00698131742f, 3.1415927f, 0);
@@ -424,7 +424,7 @@ void zapper_enemy_update_us(struct Moby *m) {
         break;
     case 9:
         if (anim_frame_reached_us(m, 4.0f) != 0) {
-            p->goal_2E0 = p->goal_220;
+            p->goal_2E0 = p->target_info.position;
         }
         if (moby_anim_frame_number(m) < 6.0f || m->prev_seq != 4) {
             f32 s0 = 0.75f, s1 = 1.2f, n0 = 1.0f, n1 = 4.0f, z = 0.0f, t0 = 0.3f, t1 = 0.65f;
@@ -474,7 +474,7 @@ void zapper_enemy_update_us(struct Moby *m) {
                     break;
                 }
             }
-            scoutbot_zap_us(&v90, m, p->unk_230, &vA0, 3, slot);
+            scoutbot_zap_us(&v90, m, p->target_info.target, &vA0, 3, slot);
             moby_point_position_us(m, 4, &v90);
             vec_sub_ba(&vA0, &p->goal_2E0, &v90);
             vec_scale_us(&vA0, &vA0, 1.5f);
@@ -489,7 +489,7 @@ void zapper_enemy_update_us(struct Moby *m) {
                     break;
                 }
             }
-            scoutbot_zap_us(&v90, m, p->unk_230, &vA0, 4, slot);
+            scoutbot_zap_us(&v90, m, p->target_info.target, &vA0, 4, slot);
         }
         if (m->anim_flags & 2) {
             if (m->group != 0xFF) {

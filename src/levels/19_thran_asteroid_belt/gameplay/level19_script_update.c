@@ -61,7 +61,7 @@ void level19_script_update(struct Moby *moby) {
         if ((progress_flags[pvars->unk_24 + level_current * 16] & 0x80) &&
             !(progress_flags[pvars->unk_28 + level_current * 16] & 0x80) && D_L19_00235640[0] == 0) {
             level_chunk_load(1, 0);
-            hero_teleport(cuboids + pvars->unk_2C * 0x80 + 0x30, cuboids + pvars->unk_2C * 0x80 + 0x70, 0, 1);
+            hero_teleport(cuboids + pvars->cuboid_index4 * 0x80 + 0x30, cuboids + pvars->cuboid_index4 * 0x80 + 0x70, 0, 1);
         }
     }
     if ((progress_flags[pvars->unk_24 + level_current * 16] & 0x80) &&
@@ -84,10 +84,10 @@ void level19_script_update(struct Moby *moby) {
         }
     }
     if (moby->behavior == 0 && sound_stream_state.channels[1].handle == 0 && sound_stream_state.voice_request == -1 && sound_stream_state.channels[2].handle == 0) {
-        if (!(progress_flags[pvars->unk_08 + level_current * 16] & 0x80) && pvars->unk_00 != -1) {
-            group_entry = moby_groups[pvars->unk_00];
-            while ((pvars->unk_00 & 0xFF) != 0xFF && pvars->unk_00 <= moby_group_total && group_entry != 0 &&
-                   ((s16)group_entry[-1] >= 0 || group_entry == moby_groups[pvars->unk_00])) {
+        if (!(progress_flags[pvars->unk_08 + level_current * 16] & 0x80) && pvars->moby_group != -1) {
+            group_entry = moby_groups[pvars->moby_group];
+            while ((pvars->moby_group & 0xFF) != 0xFF && pvars->moby_group <= moby_group_total && group_entry != 0 &&
+                   ((s16)group_entry[-1] >= 0 || group_entry == moby_groups[pvars->moby_group])) {
                 struct Moby *member = moby_array + ((*group_entry & 0x7FFF) << 8);
                 if (member == 0)
                     break;
@@ -96,15 +96,15 @@ void level19_script_update(struct Moby *moby) {
                         if (member->oclass == 0x1C13 && (member->state == 3 || member->behavior == 5 || member->behavior == 6)) {
                             stream_voice_request((pvars->unk_10 & 0x3FFF) + 0x7D0, 0);
                             moby->behavior = 1;
-                            pvars->unk_00 = -1;
+                            pvars->moby_group = -1;
                         }
                 group_entry++;
             }
         }
-        if (!(progress_flags[pvars->unk_0C + level_current * 16] & 0x80) && pvars->unk_04 != -1) {
-            group_entry = moby_groups[pvars->unk_04];
-            while ((pvars->unk_04 & 0xFF) != 0xFF && pvars->unk_04 <= moby_group_total && group_entry != 0 &&
-                   ((s16)group_entry[-1] >= 0 || group_entry == moby_groups[pvars->unk_04])) {
+        if (!(progress_flags[pvars->unk_0C + level_current * 16] & 0x80) && pvars->moby_group2 != -1) {
+            group_entry = moby_groups[pvars->moby_group2];
+            while ((pvars->moby_group2 & 0xFF) != 0xFF && pvars->moby_group2 <= moby_group_total && group_entry != 0 &&
+                   ((s16)group_entry[-1] >= 0 || group_entry == moby_groups[pvars->moby_group2])) {
                 struct Moby *member = moby_array + ((*group_entry & 0x7FFF) << 8);
                 if (member == 0)
                     break;
@@ -113,7 +113,7 @@ void level19_script_update(struct Moby *moby) {
                         if (member->oclass == 0x1C13 && (member->state == 3 || member->behavior == 5 || member->behavior == 6)) {
                             stream_voice_request((pvars->unk_10 & 0x3FFF) + 0x7D0, 0);
                             moby->behavior = 1;
-                            pvars->unk_04 = -1;
+                            pvars->moby_group2 = -1;
                         }
                 group_entry++;
             }

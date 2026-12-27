@@ -13,13 +13,13 @@
 typedef struct {
     char _p0[0x2A8];
     s32 channel_id;
-    char unk_2AC[0x2EB - 0x2AC];
-    u8 unk_2EB;
+    char title[0x2EB - 0x2AC];
+    u8 flag;
     char _p2EC[0x2F0 - 0x2EC];
-    s32 unk_2F0;
-    s32 unk_2F4;
+    s32 channel_type;
+    s32 city_id;
     char _p2F8[0x304 - 0x2F8];
-    s32 unk_304;
+    s32 clan_id;
     s32 opponent_out;
     s32 leader_out;
 } CityScreen4;
@@ -29,15 +29,15 @@ typedef struct {
     s32 **list;
 } CityHeaderData;
 typedef struct {
-    u8 unk_00;
+    u8 pending;
     char _p1[0xD - 0x1];
-    u8 unk_0D;
+    u8 available;
     char _pE[0x14 - 0xE];
     CityHeaderData unk_14;
 } CityPendingData;
 typedef struct {
-    s32 unk_00;
-    char unk_04[1];
+    s32 clan_id;
+    char name[1];
 } CityIdData;
 typedef struct {
     char _p0[0x78];
@@ -85,8 +85,8 @@ void mp_city_set_channel_us(void *page, s32 channel_id) {
         return;
     }
     p = mp_channel_get_info_us((s32 *)mp_lobby_context_us->channels, channel_id);
-    a->unk_2AC[0] = 0;
-    a->unk_2F0 = 0;
+    a->title[0] = 0;
+    a->channel_type = 0;
     if (p == 0) {
         return;
     }
@@ -113,7 +113,7 @@ void mp_city_set_channel_us(void *page, s32 channel_id) {
     case 1: {
         CityPendingData *n = D_001E1FD0_sda->unk_78;
         s32 id = x + 0x28;
-        CityHeaderData *l = n->unk_0D ? &n->unk_14 : 0;
+        CityHeaderData *l = n->available ? &n->unk_14 : 0;
         s32 start = divide_u64_us(timer_ticks_us(), 0x24000);
         s32 i;
         s32 cnt;
@@ -121,7 +121,7 @@ void mp_city_set_channel_us(void *page, s32 channel_id) {
 
         while (l == 0) {
             mp_cities_request_us(n);
-            while (n->unk_00 != 0) {
+            while (n->pending != 0) {
                 mp_net_pump_us();
                 if ((s32)divide_u64_us(timer_ticks_us(), 0x24000) - start >= 0x3A99) {
                     return;
@@ -130,15 +130,15 @@ void mp_city_set_channel_us(void *page, s32 channel_id) {
                     mp_lobby_update_us(D_001E1FD0_sda);
                 }
             }
-            l = n->unk_0D ? &n->unk_14 : 0;
+            l = n->available ? &n->unk_14 : 0;
         }
         for (i = 0; i < l->n; i++) {
             e = l->list[i];
             if (e[0x18 / 4] == id) {
-                mp_strncpy_us(a->unk_2AC, (u8 *)e + 0x1C, 0x40);
-                a->unk_2F4 = id;
-                a->unk_2F0 = 1;
-                a->unk_2EB = 0;
+                mp_strncpy_us(a->title, (u8 *)e + 0x1C, 0x40);
+                a->city_id = id;
+                a->channel_type = 1;
+                a->flag = 0;
                 break;
             }
         }
@@ -151,20 +151,20 @@ void mp_city_set_channel_us(void *page, s32 channel_id) {
         if (mp_clan_refresh_us(m, 0) == 0) {
             return;
         }
-        a->unk_304 = m->unk_00;
+        a->clan_id = m->clan_id;
         if (mp_clan_get_opponent(m, &a->opponent_out, &a->leader_out) != 0) {
             r = mp_clan_find_by_id_us(m, a->leader_out, a->opponent_out);
             if (r != 0) {
                 text_from_utf8_n(buf, (char *)r + 0x20, mp_strlen_us((char *)r + 0x20));
-                mp_snprintf_us(a->unk_2AC, 0x40, mp_city_versus_title_format_us, m->unk_04, buf);
+                mp_snprintf_us(a->title, 0x40, mp_city_versus_title_format_us, m->name, buf);
             } else {
-                mp_snprintf_us(a->unk_2AC, 0x40, m->unk_04);
+                mp_snprintf_us(a->title, 0x40, m->name);
             }
         } else {
-            mp_snprintf_us(a->unk_2AC, 0x40, m->unk_04);
+            mp_snprintf_us(a->title, 0x40, m->name);
         }
-        a->unk_2EB = 0;
-        a->unk_2F0 = 3;
+        a->flag = 0;
+        a->channel_type = 3;
         break;
     }
     case 4: {
@@ -173,12 +173,12 @@ void mp_city_set_channel_us(void *page, s32 channel_id) {
         if (mp_clan_refresh_us(m, 0) == 0) {
             return;
         }
-        if (m->unk_00 == -1) {
+        if (m->clan_id == -1) {
             return;
         }
-        mp_snprintf_us(a->unk_2AC, 0x40, (char *)text_get_us(0x14A0), m->unk_04);
-        a->unk_2F0 = 2;
-        a->unk_2EB = 0;
+        mp_snprintf_us(a->title, 0x40, (char *)text_get_us(0x14A0), m->name);
+        a->channel_type = 2;
+        a->flag = 0;
         break;
     }
     }

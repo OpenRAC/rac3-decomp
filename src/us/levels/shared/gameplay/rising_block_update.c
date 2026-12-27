@@ -55,18 +55,18 @@ void rising_block_update_us(struct Moby *obj) {
     if (p->unk_18 != 0) {
         if (level_current_us == 0x16) {
             if ((progress_flags_us[obj->mission + 0x160] & 0x80) != 0) {
-                p->unk_30 = -1;
-                p->unk_34 = -1;
+                p->moby_index = -1;
+                p->moby_index2 = -1;
             }
         }
     }
-    if (p->unk_30 != -1) {
-        if (moby_is_triggered(moby_array_base_holostar_us + (p->unk_30 << 8)) == 0) {
+    if (p->moby_index != -1) {
+        if (moby_is_triggered(moby_array_base_holostar_us + (p->moby_index << 8)) == 0) {
             return;
         }
     }
-    if (p->unk_34 != -1) {
-        if (moby_is_triggered(moby_array_base_holostar_us + (p->unk_34 << 8)) == 0) {
+    if (p->moby_index2 != -1) {
+        if (moby_is_triggered(moby_array_base_holostar_us + (p->moby_index2 << 8)) == 0) {
             return;
         }
     }

@@ -17,19 +17,19 @@ typedef struct {
     /* 0x00 */ u8 unk_00[8];
     /* 0x08 */ s32 zone;
     /* 0x0C */ u8 unk_0C[4];
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 unk_14;
+    /* 0x10 */ s32 group;
+    /* 0x14 */ s32 alert_timer;
     /* 0x18 */ s32 flag2;
     /* 0x1C */ s32 flag;
     /* 0x20 */ s32 sound;
     /* 0x24 */ u8 unk_24[0x48];
-    /* 0x6C */ s32 unk_6C;
+    /* 0x6C */ s32 alert_state;
 } S_3098_D;
 typedef struct {
     /* 0x00 */ u8 pad[0x34];
     /* 0x34 */ u16 unk_34;
     /* 0x36 */ u8 pad36[0x42];
-    /* 0x78 */ u32 unk_78;
+    /* 0x78 */ u32 color;
 } S_3098_T;
 extern struct HeroPosition hero_position_us;
 extern u8 sound_slots_base_us[];
@@ -53,26 +53,26 @@ void aquatos_security_update_us(struct Moby *self) {
     s16 *q;
     u32 c;
     s32 flag;
-    if (d->unk_6C != 0) {
+    if (d->alert_state != 0) {
         d->flag2 = 1;
     } else if (self->behavior == 2) {
         d->flag2 = 0;
     } else {
         s32 v = 0;
         if (point_in_shape_group(&hero_position_us, d->zone) == 0) {
-            v = ((AquatosSecurityUpdateView *)hero_position_us.moby)->unk_AA != 0x1A4E;
+            v = ((AquatosSecurityUpdateView *)hero_position_us.moby)->oclass != 0x1A4E;
         }
         d->flag2 = v;
     }
-    if (d->flag2 != 0 && d->unk_6C == 0) {
-        text_fit_scale_forward_us(&d->unk_14);
-        if (d->unk_14 <= 0) {
-            d->unk_6C = 1;
-        } else if (d->unk_14 >= 0x10F) {
+    if (d->flag2 != 0 && d->alert_state == 0) {
+        text_fit_scale_forward_us(&d->alert_timer);
+        if (d->alert_timer <= 0) {
+            d->alert_state = 1;
+        } else if (d->alert_timer >= 0x10F) {
             return;
         }
     } else {
-        d->unk_14 = 0x12C;
+        d->alert_timer = 0x12C;
     }
     if (d->flag2 != 0) {
         flag = d->flag == 0;
@@ -98,12 +98,12 @@ void aquatos_security_update_us(struct Moby *self) {
         }
         d->sound = -1;
     }
-    q = D_L27_0021B7E0_003A1820[d->unk_10];
-    while ((d->unk_10 & 0xFF) != 0xFF && d->unk_10 <= D_001DED58_sda_003A1820 && q != 0 && (q[-1] >= 0 || q == D_L27_0021B7E0_003A1820[d->unk_10])) {
+    q = D_L27_0021B7E0_003A1820[d->group];
+    while ((d->group & 0xFF) != 0xFF && d->group <= D_001DED58_sda_003A1820 && q != 0 && (q[-1] >= 0 || q == D_L27_0021B7E0_003A1820[d->group])) {
         S_3098_T *t = (S_3098_T *)(D_L27_001DED1C_003A1820 + ((*(u16 *)q & 0x7FFF) << 8));
         if (t == 0) break;
         t->unk_34 |= 0x10;
-        t->unk_78 = c;
+        t->color = c;
         q++;
     }
 }

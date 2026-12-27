@@ -64,7 +64,7 @@ void cutscene_screen_setup_corners(CutsceneScreenCorners *quad, struct Picture *
             phoenix_cutscene_screen_effect.list[i] = quad->v[i];
         }
         if (picture != 0 && phoenix_playing_scene.frame >= (picture->picture * 5 + 2) / 6 &&
-            (picture->unk_04 * 5 + 2) / 6 >= phoenix_playing_scene.frame) {
+            (picture->frame * 5 + 2) / 6 >= phoenix_playing_scene.frame) {
             cutscene_screen_picture_save(phoenix_cutscene_screen_effect.list, picture);
             draw_callback2_add(cutscene_screen_picture_draw, 0);
             if (picture->unk_14 == 0) {

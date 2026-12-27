@@ -15,7 +15,7 @@ void set_animation_parameter_copy(s32 id, s32 v) {
     }
     if (i < 13) {
         hud_widget_slots[i].flags = v;
-        if (!hud_widget_slots[i].unk_68) hud_widget_slots[i].unk_04 = v;
+        if (!hud_widget_slots[i].pending) hud_widget_slots[i].unk_04 = v;
     }
 }
 /* localdecomp:end func_00393990 */

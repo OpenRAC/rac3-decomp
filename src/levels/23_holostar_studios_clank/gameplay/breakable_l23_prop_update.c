@@ -33,7 +33,7 @@ typedef struct {
     /* 0xAA */ s16 class_id;
     /* 0xAC */ u8 pad_AC[0x14];
     /* 0xC0 */ vu0_v4 m[3];
-    /* 0xF0 */ vu0_v4 unk_F0;
+    /* 0xF0 */ vu0_v4 rotation;
 } BreakablePropMoby;
 
 /* localdecomp:start func_L23_003B94C8 */
@@ -344,7 +344,7 @@ void falling_prop_update(struct Moby *self)
         break;
     case 2:
         if (moby_state_entered(self) != 0) {
-            vars->unk_08 = sound_start(D_L23_001FB440[D_L23_001FDA3C[0]]->unk_28, 0x14, (s32)self, 0, 0x400);
+            vars->sound = sound_start(D_L23_001FB440[D_L23_001FDA3C[0]]->unk_28, 0x14, (s32)self, 0, 0x400);
             camera_transform_holostar.timer_2C = 0;
             camera_transform_holostar.shake = 0.1f;
             camera_transform_holostar.timer = 0xFA;
@@ -379,9 +379,9 @@ void falling_prop_update(struct Moby *self)
             camera_transform_holostar.timer = 0x32;
             camera_transform_holostar.shake = 0.5f;
             ((vu0_v4 *)&*(vu0_q *)&self->position)->z = vars->pos_z;
-            if (vars->unk_08 >= 0) {
-                sound_stop(vars->unk_08);
-                vars->unk_08 = -1;
+            if (vars->sound >= 0) {
+                sound_stop(vars->sound);
+                vars->sound = -1;
             }
         }
         splash_half_length = self->scale * 3.5f / ((FallingPropMobyUnk24 *)*(u8 **)&self->pclass)->unk_24;
@@ -472,7 +472,7 @@ void falling_prop_init(struct Moby *self)
     vec_set_length(&self->matrix[0], cuboid->unk_00, 1.0f);
     vec_set_length(&self->matrix[1], cuboid->unk_00 + 0x10, 1.0f);
     vec_set_length(&self->matrix[2], cuboid->unk_20, 1.0f);
-    vars->unk_08 = -1;
+    vars->sound = -1;
     vars->pos_z = 400.11f;
     self->mode_flags |= 0x110;
     falling_scenery_next_hit_frame = 0;
@@ -551,7 +551,7 @@ void falling_prop_b_update(struct Moby *self)
     f32 half_length;
     f32 splash_half_length;
 
-    if (vars->unk_00 < 0) {
+    if (vars->tie_group < 0) {
         return;
     }
     switch (self->state) {
@@ -654,8 +654,8 @@ void falling_prop_b_update(struct Moby *self)
 
             self->collision = 0;
             self->mode_flags |= 0x43;
-            member = groups[vars->unk_00];
-            while (member != 0 && ((s16)member[-1] >= 0 || member == scenery_groups_holostar[vars->unk_00])) {
+            member = groups[vars->tie_group];
+            while (member != 0 && ((s16)member[-1] >= 0 || member == scenery_groups_holostar[vars->tie_group])) {
                 entry = scenery_instances_holostar + ((*member & 0x7FFF) << 5);
                 if (entry == 0)
                     break;
@@ -701,7 +701,7 @@ void falling_prop_b_init(struct Moby *self)
     vec_set_length(&self->matrix[0], cuboid->unk_00, 1.0f);
     vec_set_length(&self->matrix[1], cuboid->unk_00 + 0x10, 1.0f);
     vec_set_length(&self->matrix[2], cuboid->unk_20, 1.0f);
-    vars->unk_08 = -1;
+    vars->sound = -1;
     vars->pos_z = 400.11f;
     self->mode_flags |= 0x110;
     falling_scenery_next_hit_frame = 0;
@@ -924,7 +924,7 @@ struct Moby *glow_l23_shot_spawn(s32 owner, vu0_q *pos, vu0_q *velocity, f32 sca
         moby->scale = scale;
         vars = *(u8 **)&moby->pvar;
         *(vu0_q *)&moby->position = *pos;
-        *(vu0_q *)&vars->unk_40 = *velocity;
+        *(vu0_q *)&vars->hist = *velocity;
         vars->owner = owner;
         vars->unk_04 = frame_counter + 300;
         damage_info_fill_unpushed(vars->unk_10, moby, damage_flags, damage);

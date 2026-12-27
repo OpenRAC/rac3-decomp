@@ -13,13 +13,13 @@
 /* localdecomp:start func_L07_003ACBB8 */
 typedef struct {
     u8 pad0[0x30];
-    f32 unk_30;
-    f32 unk_34;
+    f32 walker_radius;
+    f32 clearance;
     u8 pad38[8];
-    f32 unk_40;
+    f32 max_slope;
     u8 pad44[0x18];
     f32 f5c;
-    f32 unk_60;
+    f32 turn_limit;
     u8 pad64[0xB8];
     s32 f11c;
     f32 health_before;
@@ -29,9 +29,9 @@ typedef struct {
     u8 d1;
     u8 d2;
     u8 pad137[0x39];
-    u8 unk_170;
-    u8 unk_171;
-    u8 unk_172;
+    u8 state;
+    u8 light_hit_sequence;
+    u8 heavy_hit_sequence;
     u8 pad173[0x35];
     u8 b1a8;
     u8 pad1a9[0x9B];
@@ -73,14 +73,14 @@ void arena_hover_enemy_init_us(struct Moby *m) {
     q->unk_09 = 0;
     q->unk_2A = 14;
     v->f11c = 0;
-    v->unk_170 = 5;
+    v->state = 5;
     v->b1a8 = 255;
-    v->unk_171 = 255;
-    v->unk_172 = 255;
-    v->unk_30 = 0.8f;
-    v->unk_34 = -0.3f;
-    v->unk_40 = 3.1415927f;
-    v->unk_60 = 0.7853982f;
+    v->light_hit_sequence = 255;
+    v->heavy_hit_sequence = 255;
+    v->walker_radius = 0.8f;
+    v->clearance = -0.3f;
+    v->max_slope = 3.1415927f;
+    v->turn_limit = 0.7853982f;
     v->f5c = 0.00272222236f;
     walker_set_params(m, 0.00333333341f, 0.200000018f, 0.00174532935f, 0.104719765f);
     v->cb244 = arena_hover_enemy_activate;

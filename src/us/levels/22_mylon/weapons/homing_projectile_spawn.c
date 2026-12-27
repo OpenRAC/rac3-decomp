@@ -45,8 +45,8 @@ struct Moby *homing_projectile_spawn_us(s32 a0, vu0_q *a1, f32 *a2, s32 a3, s32 
         if (a5 != 0) {
             q = moby_damage_record_us(a5);
             if (q != 0) {
-                q->unk_1E = q->unk_1E | 0x80;
-                if (q->unk_0B[0] != 0) {
+                q->target_flags = q->target_flags | 0x80;
+                if (q->no_homing != 0) {
                     st->target = 0;
                 } else {
                     *(s32 *)&st->target = a5;

@@ -15,7 +15,7 @@ typedef struct {
     f32 gravity;
     s32 unk_B8;
     s32 zone;
-    s32 unk_C0;
+    s32 cuboid_index;
     f32 radius;
     u8 light_handle[4];
 } VidcomicEnemyVars;
@@ -180,7 +180,7 @@ void vidcomic_enemy_update_us(VidcomicEnemyMoby *m) {
                 vidcomic_l31_enemy_set_state_us(m, 8);
             } else if (vidcomic_target_on_level(m, hero_position_us)) {
                 vidcomic_l31_enemy_set_state_us(m, 4);
-            } else if (point_in_cuboid_us(&m->pos, v->unk_C0, 0)) {
+            } else if (point_in_cuboid_us(&m->pos, v->cuboid_index, 0)) {
                 vidcomic_l31_enemy_set_state_us(m, 6);
             } else {
                 vidcomic_l31_enemy_set_state_us(m, 5);
@@ -209,7 +209,7 @@ void vidcomic_enemy_update_us(VidcomicEnemyMoby *m) {
             v->unk_B0 = b;
         }
         m->anim_speed = D_L31_001DD040_003475D0 * fabs_asm(v->move.x) / D_L31_001DD0C0_003475D0;
-        if (!point_in_cuboid_us(&m->pos, v->unk_C0, 0)) {
+        if (!point_in_cuboid_us(&m->pos, v->cuboid_index, 0)) {
             vidcomic_l31_enemy_set_state_us(m, 5);
         }
         if (!vidcomic_snap_to_ground(m, &m->pos, 1, v->gravity)) {

@@ -14,23 +14,23 @@
 /* localdecomp:start func_L02_003A0BF0 */
 typedef struct LayeredWaterSetupVars {
     u8 pad0[0x14];
-    s32 unk_14;
+    s32 layer_count;
     u8 pad18[0x18];
     s32 unk_30;
     u8 pad34[8];
-    s32 unk_3C;
-    f32 unk_40;
+    s32 path_index;
+    f32 spin_period;
     u8 pad44[4];
-    f32 unk_48;
-    f32 unk_4C;
-    f32 unk_50;
-    f32 unk_54;
-    f32 unk_58;
+    f32 inv_scale_x;
+    f32 inv_scale_y;
+    f32 spin_direction;
+    f32 drift_x;
+    f32 drift_y;
     u8 pad5C[4];
-    LayeredWaterScrollOffset unk_60[4];
-    vu0_v4 unk_80;
+    LayeredWaterScrollOffset scroll[4];
+    vu0_v4 center;
     u8 pad90[8];
-    s32 unk_98;
+    s32 linked_moby_index;
 } LayeredWaterSetupVars;
 
 extern struct MapPathTable *map_path_table_florana_us[];
@@ -53,35 +53,35 @@ void layered_water_init_us(struct Moby *a0, void *arg) {
     s32 k;
 
     a0->update_dist = 0xFF;
-    s->unk_14 = s->unk_14 << 1;
-    if (s->unk_14 >= 5) {
-        s->unk_14 = 4;
-    } else if (s->unk_14 < 0) {
-        s->unk_14 = 0;
+    s->layer_count = s->layer_count << 1;
+    if (s->layer_count >= 5) {
+        s->layer_count = 4;
+    } else if (s->layer_count < 0) {
+        s->layer_count = 0;
     }
     for (i = 0; i < 4; i++) {
-        s->unk_60[i].unk_00 = 0;
-        s->unk_60[i].unk_04 = 0;
+        s->scroll[i].unk_00 = 0;
+        s->scroll[i].unk_04 = 0;
     }
     s->unk_30 = 0;
-    if (s->unk_40 != *(f32 *)&s->unk_30) {
-        if (s->unk_40 < *(f32 *)&s->unk_30) {
-            s->unk_40 = -s->unk_40;
-            s->unk_50 = -1.0f;
+    if (s->spin_period != *(f32 *)&s->unk_30) {
+        if (s->spin_period < *(f32 *)&s->unk_30) {
+            s->spin_period = -s->spin_period;
+            s->spin_direction = -1.0f;
         } else {
-            s->unk_50 = 1.0f;
+            s->spin_direction = 1.0f;
         }
-        s->unk_40 = 360.0f / s->unk_40 * 60.0f;
-        s->unk_48 = 1.0f / s->unk_48;
-        s->unk_4C = 1.0f / s->unk_4C;
+        s->spin_period = 360.0f / s->spin_period * 60.0f;
+        s->inv_scale_x = 1.0f / s->inv_scale_x;
+        s->inv_scale_y = 1.0f / s->inv_scale_y;
     }
-    if (s->unk_54 != 0.0f) {
-        s->unk_54 = s->unk_54 * 0.0166666675f;
+    if (s->drift_x != 0.0f) {
+        s->drift_x = s->drift_x * 0.0166666675f;
     }
-    if (s->unk_58 != 0.0f) {
-        s->unk_58 = s->unk_58 * 0.0166666675f;
+    if (s->drift_y != 0.0f) {
+        s->drift_y = s->drift_y * 0.0166666675f;
     }
-    mesh = map_path_table_florana_us[s->unk_3C];
+    mesh = map_path_table_florana_us[s->path_index];
     mn = mesh->pts[0];
     mx = mesh->pts[0];
     for (k = 1; k < mesh->count; k++) {
@@ -104,9 +104,9 @@ void layered_water_init_us(struct Moby *a0, void *arg) {
             mx.z = mesh->pts[k].z;
         }
     }
-    vec3_lerp_us((f32 *)&s->unk_80, (f32 *)&mn, (f32 *)&mx, 0.5f);
-    if (s->unk_98 != -1) {
-        ((struct Moby *)(moby_array_base_l02_us + (s->unk_98 << 8)))->mode_flags |= 0x41;
+    vec3_lerp_us((f32 *)&s->center, (f32 *)&mn, (f32 *)&mx, 0.5f);
+    if (s->linked_moby_index != -1) {
+        ((struct Moby *)(moby_array_base_l02_us + (s->linked_moby_index << 8)))->mode_flags |= 0x41;
     }
     moby_set_state(a0, 1, -1);
 }

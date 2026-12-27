@@ -57,14 +57,14 @@ __asm__(".extern D_L33_001DD880, 4");
 typedef struct {
     vu0_v4 src;
     u8 pad10[4];
-    f32 unk_14;
+    f32 gravity;
     s32 unk_18;
     void *owner;
-    f32 unk_20;
-    s32 unk_24;
-    f32 unk_28;
+    f32 radius;
+    s32 sound_handle;
+    f32 spin;
     u8 pad2C[0x10];
-    s32 unk_3C;
+    s32 split_class;
 } GlobVars;
 
 
@@ -96,13 +96,13 @@ void *vidcomic_glob_spawn_us(void *pos, void *src, void *owner, s32 flag, s32 sn
     }
     v = *(GlobVars **)&m->pvar;
     *(vu0_q *)v = *(vu0_q *)src;
-    v->unk_14 = f1;
+    v->gravity = f1;
     v->unk_18 = D_L33_001DD814_0034F2C8;
     v->owner = owner;
-    v->unk_20 = f2;
-    v->unk_24 = -1;
-    v->unk_28 = f3;
-    v->unk_3C = -1;
+    v->radius = f2;
+    v->sound_handle = -1;
+    v->spin = f3;
+    v->split_class = -1;
     m->collision = 0;
     moby_set_state(m, 1, -1);
     if (vidcomic_glob_emitters_ready_us == 0) {

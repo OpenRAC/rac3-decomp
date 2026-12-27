@@ -32,7 +32,7 @@ void arena_l07_hover_enemy_init_us(struct Moby *obj) {
     p->damage.health = sub->health;
     sub->unk_14 = (u8)(p->damage.damage * scale);
     sub->unk_15 = (u8)(p->damage.damage2 * scale);
-    sub->unk_16 = (u8)(p->damage.unk_16 * scale);
+    sub->unk_16 = (u8)(p->damage.damage3 * scale);
     if (mode == 1 || mode == 3) moby_class_change(obj, 0x1D88, 0x19D2);
     sub->unk_28 = 20;
     sub->unk_2A = 14;
@@ -45,8 +45,8 @@ void arena_l07_hover_enemy_init_us(struct Moby *obj) {
     other->unk_48 = 255;
     other->unk_11 = 255;
     other->unk_12 = 255;
-    g = &p->unk_30;
-    p->unk_30 = 0.8f;
+    g = &p->walker.radius;
+    p->walker.radius = 0.8f;
     g->unk_38 |= 0x404;
     g->unk_04 = -0.3f;
     g->unk_34 = 0.3f;

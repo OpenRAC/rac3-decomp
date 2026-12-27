@@ -21,7 +21,7 @@ extern s32 colour_lerp_us(f32, s32, s32);
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0x78];
-    /* 0x78 */ s32 unk_78;
+    /* 0x78 */ s32 glow_color;
 } ObaniFloatLampBlinkData;
 
 typedef struct {
@@ -47,6 +47,6 @@ void obani_float_lamp_blink_us(ObaniFloatLampBlinkData *a0, ObaniFloatLampBlinkD
         }
         D_001DE114_sda = level_frame_counter_obani_draco_us;
     }
-    a0->unk_78 = obani_float_lamp_colours_us[a1->unk_50];
+    a0->glow_color = obani_float_lamp_colours_us[a1->unk_50];
 }
 /* localdecomp:end func_L21_003A2A78 */

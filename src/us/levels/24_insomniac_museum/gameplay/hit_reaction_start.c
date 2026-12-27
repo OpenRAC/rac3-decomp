@@ -87,20 +87,20 @@ s32 hit_reaction_start_us(void *moby, struct SideFighterTakeRecord *knockback, v
     case 2:
         r->unk_07 = 0xFF;
         if (anim != -1) {
-            moby_get_reaction_values_us(obj, anim, &x0, &x1, &x2, &x3, &x4, &x5, &x6, &r->unk_78);
-            moby_anim_blend_us(obj, anim, r->unk_78, 3);
-            obj->unk_44 = obj->unk_4C;
-        } else if (moby_pick_reaction_sequence_us(obj, 0, &id, &x0, &x1, &x2, &x3, &x4, &x5, &x6, &r->unk_78)) {
-            moby_anim_blend_us(obj, id, r->unk_78, 3);
-            obj->unk_44 = obj->unk_4C;
-        } else if (moby_pick_reaction_sequence_us(obj, 1, &id, &x0, &x1, &x2, &x3, &x4, &x5, &x6, &r->unk_78)) {
+            moby_get_reaction_values_us(obj, anim, &x0, &x1, &x2, &x3, &x4, &x5, &x6, &r->start_key);
+            moby_anim_blend_us(obj, anim, r->start_key, 3);
+            obj->anim_time = obj->anim_step;
+        } else if (moby_pick_reaction_sequence_us(obj, 0, &id, &x0, &x1, &x2, &x3, &x4, &x5, &x6, &r->start_key)) {
+            moby_anim_blend_us(obj, id, r->start_key, 3);
+            obj->anim_time = obj->anim_step;
+        } else if (moby_pick_reaction_sequence_us(obj, 1, &id, &x0, &x1, &x2, &x3, &x4, &x5, &x6, &r->start_key)) {
         } else if (r->unk_11 != 0xFF) {
             x0 *= 0.5f;
             x1 *= 0.5f;
             x4 = (s8)r->unk_6C;
             x5 = (s8)r->unk_6D;
-            moby_anim_blend_us(obj, r->unk_11, r->unk_78, 3);
-            obj->unk_44 = obj->unk_4C;
+            moby_anim_blend_us(obj, r->unk_11, r->start_key, 3);
+            obj->anim_time = obj->anim_step;
         } else {
             ret = 0;
         }
@@ -110,20 +110,20 @@ s32 hit_reaction_start_us(void *moby, struct SideFighterTakeRecord *knockback, v
         if (anim != -1) {
             moby_get_reaction_values_us(obj, anim, &x0, &x1, &x2, &x3, &x4, &x5, &x6, &r->unk_79);
             moby_anim_blend_us(obj, anim, r->unk_79, 3);
-            obj->unk_44 = obj->unk_4C;
+            obj->anim_time = obj->anim_step;
         } else if (moby_pick_reaction_sequence_us(obj, 1, &id, &x0, &x1, &x2, &x3, &x4, &x5, &x6, &r->unk_79)) {
             moby_anim_blend_us(obj, id, r->unk_79, 3);
-            obj->unk_44 = obj->unk_4C;
+            obj->anim_time = obj->anim_step;
         } else if (moby_pick_reaction_sequence_us(obj, 0, &id, &x0, &x1, &x2, &x3, &x4, &x5, &x6, &r->unk_79)) {
             moby_anim_blend_us(obj, id, r->unk_79, 3);
-            obj->unk_44 = obj->unk_4C;
+            obj->anim_time = obj->anim_step;
         } else if (r->unk_12 != 0xFF) {
             x0 *= 0.75f;
             x1 *= 0.75f;
             x4 = (s8)r->unk_6E;
             x5 = (s8)r->unk_6F;
             moby_anim_blend_us(obj, r->unk_12, r->unk_79, 3);
-            obj->unk_44 = obj->unk_4C;
+            obj->anim_time = obj->anim_step;
         } else {
             ret = 0;
         }
@@ -131,20 +131,20 @@ s32 hit_reaction_start_us(void *moby, struct SideFighterTakeRecord *knockback, v
     case 4:
         r->unk_07 = 0xFF;
         r->unk_38 |= 1;
-        obj->unk_98 = 0;
-        obj->unk_34 &= ~0x1000;
+        obj->collision = 0;
+        obj->mode_flags &= ~0x1000;
         if (anim != -1) {
             moby_get_reaction_values_us(obj, anim, &x0, &x1, &x2, &x3, &x4, &x5, &x6, &r->unk_7A);
             moby_anim_blend_us(obj, id, r->unk_7A, 3);
-            obj->unk_44 = obj->unk_4C;
+            obj->anim_time = obj->anim_step;
         } else if (moby_pick_reaction_sequence_us(obj, 3, &id, &x0, &x1, &x2, &x3, &x4, &x5, &x6, &r->unk_7A)) {
             moby_anim_blend_us(obj, id, r->unk_7A, 3);
-            obj->unk_44 = obj->unk_4C;
+            obj->anim_time = obj->anim_step;
         } else if (r->unk_16 != 0xFF) {
             x4 = (s8)r->unk_72;
             x5 = (s8)r->unk_73;
             moby_anim_blend_us(obj, r->unk_16, r->unk_7A, 3);
-            obj->unk_44 = obj->unk_4C;
+            obj->anim_time = obj->anim_step;
         } else {
             ret = 0;
         }
@@ -155,22 +155,22 @@ s32 hit_reaction_start_us(void *moby, struct SideFighterTakeRecord *knockback, v
     case 5:
         r->unk_07 = 0xFF;
         r->unk_38 |= 2;
-        obj->unk_98 = 0;
-        obj->unk_34 &= ~0x1000;
+        obj->collision = 0;
+        obj->mode_flags &= ~0x1000;
         if (anim != -1) {
             moby_get_reaction_values_us(obj, anim, &x0, &x1, &x2, &x3, &x4, &x5, &x6, tmp);
             moby_anim_blend_us(obj, id, 0, 3);
-            obj->unk_44 = obj->unk_4C;
+            obj->anim_time = obj->anim_step;
         } else if (moby_pick_reaction_sequence_us(obj, 4, &id, &x0, &x1, &x2, &x3, &x4, &x5, &x6, tmp)) {
             moby_anim_blend_us(obj, id, 0, 3);
-            obj->unk_44 = obj->unk_4C;
+            obj->anim_time = obj->anim_step;
         } else if (r->unk_17 != 0xFF) {
             x0 *= 1.5f;
             x1 *= 1.5f;
             x4 = (s8)r->unk_72;
             x5 = (s8)r->unk_73;
             moby_anim_blend_us(obj, r->unk_17, 0, 3);
-            obj->unk_44 = obj->unk_4C;
+            obj->anim_time = obj->anim_step;
         } else {
             ret = 0;
         }

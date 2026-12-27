@@ -35,7 +35,7 @@ void lobber_enemy_set_state(void *moby_ptr, s32 state) {
         break;
     case 5:
         enemy_group_attack_order_release(moby);
-        pvars->unk_188 &= ~0x10;
+        pvars->walker_flags &= ~0x10;
         if (moby->cur_seq != 0) {
             moby_anim_blend(moby, 0, 0, 2);
         }

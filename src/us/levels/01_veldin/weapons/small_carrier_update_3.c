@@ -33,40 +33,40 @@ int small_carrier_init_us(void *arg) {
     m->scale = m->pclass->scale;
     p->angle = rand_angle_us();
     m->bangles = 0x1F;
-    p->unk_190 = 0.5f;
-    p->unk_1D7 = 1;
-    p->unk_171 = 2;
-    p->unk_1A8 = 0xFF;
-    p->unk_172 = 2;
-    p->unk_1D8 = 2;
-    p->unk_1D9 = 2;
-    p->unk_1DA = 0;
-    p->unk_194 = 0.5f;
-    p->unk_7C = 1.0f;
-    p->unk_170 = 8;
-    p->unk_19C = 0.15f;
-    p->unk_1DB = 0xFF;
-    p->unk_70 = 0.9f;
-    p->unk_74 = 0.05f;
-    p->unk_78 = 0.5f;
-    p->unk_80 = 0.7853982f;
-    p->unk_A0 = 0.34906584f;
-    p->unk_A8 |= 4;
-    p->unk_9C = 0.00272222236f;
+    p->reaction.probe_range = 0.5f;
+    p->reaction.no_flinch = 1;
+    p->reaction.light_hit_sequence = 2;
+    p->reaction.behavior = 0xFF;
+    p->reaction.heavy_hit_sequence = 2;
+    p->reaction.light_hit_key = 2;
+    p->reaction.heavy_hit_key = 2;
+    p->reaction.death_key = 0;
+    p->reaction.probe_offset = 0.5f;
+    p->walker.step_down = 1.0f;
+    p->reaction.state = 8;
+    p->reaction.repel = 0.15f;
+    p->reaction.finish_frame = 0xFF;
+    p->walker.radius = 0.9f;
+    p->walker.clearance = 0.05f;
+    p->walker.step_up = 0.5f;
+    p->walker.max_slope = 0.7853982f;
+    p->walker.turn_limit = 0.34906584f;
+    p->walker.flags |= 4;
+    p->walker.gravity = 0.00272222236f;
     walker_set_params(m, p->unk_338 * 0.000277777785f, p->unk_334 * 0.0166666675f,
                       p->unk_338 * 0.017453292f * 0.000277777785f, p->unk_334 * 0.017453292f * 0.0166666675f);
-    p->unk_58 = 0x14;
-    p->unk_5A = 0xE;
-    if (p->unk_34 == 0) {
-        p->unk_34 = 4;
-        p->unk_30 = 4.0f;
+    p->damage.look_distance = 0x14;
+    p->damage.look_height = 0xE;
+    if (p->damage.max_health == 0) {
+        p->damage.max_health = 4;
+        p->damage.health = 4.0f;
     }
-    p->unk_40 = 0.75f;
-    p->unk_38 = 2;
-    p->unk_39 = 1;
-    p->unk_3E = 1;
-    p->unk_3F = 0;
-    p->unk_64 = 0;
+    p->damage.aim_height = 0.75f;
+    p->damage.team = 2;
+    p->damage.hit_sound = 1;
+    p->damage.life_state = 1;
+    p->damage.suckable = 0;
+    p->damage.riftable = 0;
     if (p->map_path_index != -1) {
         vu0_v4 *b = (vu0_v4 *)map_path_table_veldin_us[p->map_path_index];
         vu0_v4 up;
@@ -81,8 +81,8 @@ int small_carrier_init_us(void *arg) {
         m->rotation.z = fast_atan2_us(out.x, out.y);
         p->rot = m->rotation;
     }
-    p->unk_5E = 0;
-    p->unk_5F = 0;
+    p->damage.swallowed = 0;
+    p->damage.infected = 0;
     p->unk_32C = 0;
     p->unk_330 = 0;
     if (p->unk_240 > 0) {

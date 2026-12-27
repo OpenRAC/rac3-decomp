@@ -84,7 +84,7 @@ void vehicle_type0_passenger_turret_us(struct Moby *a0) {
                 vars->rotation_z = a0->rotation.z;
             }
             cam->unk_220.x = 0.0f;
-            cam->unk_220.y = vars->unk_728;
+            cam->unk_220.y = vars->last_yaw;
             cam->unk_220.z = vars->rotation_z;
             cam->unk_210 = cam->unk_220;
             vars->player = pl->player;
@@ -123,10 +123,10 @@ void vehicle_type0_passenger_turret_us(struct Moby *a0) {
         t = 0.0f;
         fps_cam_apply_to_scripted_mp(&vars->cam, vars->player);
         vars->rotation_z = vars->rotation_z2;
-        vars->unk_728 = vars->unk_D0;
+        vars->last_yaw = vars->unk_D0;
         r = angle_sub_us(vars->rotation_z, a0->rotation.z);
         quat_from_axis_rotation_us(vars->unk_570, 2, r);
-        quat_from_axis_rotation_us(&vars->unk_5B0, 1, vars->unk_728);
+        quat_from_axis_rotation_us(&vars->unk_5B0, 1, vars->last_yaw);
         vars->unk_5F0 = vars->unk_5B0;
         moby_point_position_us(a0, cam->unk_2FF ? 0x12 : 0x11, &v0);
         if (vars->unk_120 >= 0.85f) {
@@ -177,7 +177,7 @@ void vehicle_type0_passenger_turret_us(struct Moby *a0) {
             }
         }
         timer_tick_short_us(&vars->timer);
-        cam->unk_210.y = vars->unk_728;
+        cam->unk_210.y = vars->last_yaw;
         cam->unk_210.z = vars->rotation_z;
         return;
     }
@@ -186,7 +186,7 @@ void vehicle_type0_passenger_turret_us(struct Moby *a0) {
             vars->rotation_z = a0->rotation.z;
         }
         cam->unk_220.x = 0.0f;
-        cam->unk_220.y = vars->unk_728;
+        cam->unk_220.y = vars->last_yaw;
         cam->unk_220.z = vars->rotation_z;
         vars->player = 99;
         vars->frames_left = 0;
@@ -206,11 +206,11 @@ void vehicle_type0_passenger_turret_us(struct Moby *a0) {
     }
     angle_spring((s32)(&vars->rotation_z), cam->unk_220.z, (s32)(vars->unk_740), 0.0145444106311f,
                       0.00242406851612f, 0.0872664675117f, 0);
-    angle_spring((s32)(&vars->unk_728), cam->unk_220.y, (s32)(&vars->unk_740[4]), 0.0145444106311f,
+    angle_spring((s32)(&vars->last_yaw), cam->unk_220.y, (s32)(&vars->unk_740[4]), 0.0145444106311f,
                       0.00242406851612f, 0.0581776462495f, 0);
     r = angle_sub_us(vars->rotation_z, a0->rotation.z);
     quat_from_axis_rotation_us(vars->unk_570, 2, r);
-    quat_from_axis_rotation_us(&vars->unk_5B0, 1, vars->unk_728);
+    quat_from_axis_rotation_us(&vars->unk_5B0, 1, vars->last_yaw);
     vars->unk_5F0 = vars->unk_5B0;
 }
 /* localdecomp:end func_L39_005307D0 */

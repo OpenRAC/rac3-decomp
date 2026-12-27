@@ -200,7 +200,7 @@ void aquatos_path_lift_update_us(struct Moby *a0) {
                     moving = 1;
                 } else if (aquatos_path_lift_partner_range_us < vec_distance_xy_us(&a0->position, t + 0x10)) {
                     moving = 1;
-                } else if ((((u8 *)o->ground_moby == a0 && o->counter != 0) || (gs->unk_94 & 0x200000)) && o->moved < 0.1f) {
+                } else if ((((u8 *)o->ground_moby == a0 && o->ground_frames != 0) || (gs->unk_94 & 0x200000)) && o->speed < 0.1f) {
                     moving = 1;
                 }
                 }
@@ -232,8 +232,8 @@ void aquatos_path_lift_update_us(struct Moby *a0) {
                 moby_set_triggered(a0, 1);
                 t2 = D_L08_001DF21C_003304D8 + (pv->partner << 8);
                 o2 = moby_get_walker(t2);
-                if (o2 == 0 || ((u8 *)o2->ground_moby == a0 && o2->counter != 0 && o2->moved < 0.1f)) {
-                    if (o2 == 0 || o2->moved < 0.1f) {
+                if (o2 == 0 || ((u8 *)o2->ground_moby == a0 && o2->ground_frames != 0 && o2->speed < 0.1f)) {
+                    if (o2 == 0 || o2->speed < 0.1f) {
                         moving = 1;
                         pv->partner_ready = 1;
                     }

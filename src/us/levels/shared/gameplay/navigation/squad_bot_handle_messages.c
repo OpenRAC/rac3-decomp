@@ -422,7 +422,7 @@ void squad_bot_handle_messages_us(s32 uid, struct Moby *m) {
     }
     v->moby = target_resolve(v->new_target, &v->unk_220, -1, 1);
     if ((u8 *)(void *)v->moby == 0) {
-        v->unk_234 = 0;
+        v->target_valid = 0;
         return;
     }
     {
@@ -435,7 +435,7 @@ void squad_bot_handle_messages_us(s32 uid, struct Moby *m) {
             b.z += 0.1f;
             a.z += 0.5f;
             pb = &b;
-            if (v->unk_234 == 1) {
+            if (v->target_valid == 1) {
                 vu0_v4 *pa;
                 if ((frame_counter_l40_us & 0x1F) != (((s32)m >> 8) & 0x1F)) {
                     return;
@@ -444,12 +444,12 @@ void squad_bot_handle_messages_us(s32 uid, struct Moby *m) {
                 if (vec_distance_us(pa, pb) < 50.0f) {
                     if (coll_line_us(pa, pb, 0, m, 0) == 0 ||
                         (coll_hit_moby_l40_us[0] != 0 && coll_hit_moby_l40_us[0] == (u8 *)(void *)v->moby)) {
-                        v->unk_234 = 1;
+                        v->target_valid = 1;
                     } else {
-                        v->unk_234 = 0;
+                        v->target_valid = 0;
                     }
                 } else {
-                    v->unk_234 = 0;
+                    v->target_valid = 0;
                 }
             } else {
                 vu0_v4 *pa;
@@ -460,12 +460,12 @@ void squad_bot_handle_messages_us(s32 uid, struct Moby *m) {
                 if (vec_distance_us(pa, pb) < 50.0f) {
                     if (coll_line_us(pa, pb, 0, m, 0) == 0 ||
                         (coll_hit_moby_l40_us[0] != 0 && coll_hit_moby_l40_us[0] == (u8 *)(void *)v->moby)) {
-                        v->unk_234 = 1;
+                        v->target_valid = 1;
                     } else {
-                        v->unk_234 = 0;
+                        v->target_valid = 0;
                     }
                 } else {
-                    v->unk_234 = 0;
+                    v->target_valid = 0;
                 }
             }
         }

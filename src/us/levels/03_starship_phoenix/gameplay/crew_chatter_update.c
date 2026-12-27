@@ -8,11 +8,11 @@
 /* localdecomp:start func_U_L03_003AE8E0 */
 typedef struct {
     /* 0x000 */ u8 pad0[0x128];
-    /* 0x128 */ int unk_128;
-    /* 0x12C */ int unk_12C;
+    /* 0x128 */ int speaker;
+    /* 0x12C */ int listener;
     /* 0x130 */ int state;
-    /* 0x134 */ int unk_134;
-    /* 0x138 */ int unk_138;
+    /* 0x134 */ int wait_frames;
+    /* 0x138 */ int cuboid;
     /* 0x13C */ u8 pad13C[0x190-0x13C];
     /* 0x190 */ int unk_190;
     /* 0x194 */ int unk_194;
@@ -39,7 +39,7 @@ void func_L03_003AE568_003AE8E0();
  * a random 300-700 tick delay. */
 void crew_chatter_update_us(struct Moby *a) {
     CrewChatterPvars *s = a->pvar;
-    if (point_in_cuboid_us(D_001A4C60_003AE8E0, s->unk_138, 0) == 0) {
+    if (point_in_cuboid_us(D_001A4C60_003AE8E0, s->cuboid, 0) == 0) {
         if (s->state != 0) {
             s->state = 7;
         }
@@ -52,7 +52,7 @@ void crew_chatter_update_us(struct Moby *a) {
     }
     switch (s->state) {
     case 0:
-        s->unk_134 = 0x12C;
+        s->wait_frames = 0x12C;
         func_L03_003AED98_003AE8E0(a);
         s->state = 1;
     case 1:
@@ -61,69 +61,69 @@ void crew_chatter_update_us(struct Moby *a) {
         }
         break;
     case 2:
-        if (s->unk_134 == 0) {
-            func_L03_003AE790_003AE8E0(a, s->unk_128, s->unk_12C);
-            func_L03_003AE608_003AE8E0(a, s->unk_128, 0);
-            func_L03_003AE6D8_003AE8E0(a, s->unk_128, s->unk_12C);
-            if (s->unk_12C == 0) {
-                func_L03_003AE790_003AE8E0(a, 0, s->unk_128);
+        if (s->wait_frames == 0) {
+            func_L03_003AE790_003AE8E0(a, s->speaker, s->listener);
+            func_L03_003AE608_003AE8E0(a, s->speaker, 0);
+            func_L03_003AE6D8_003AE8E0(a, s->speaker, s->listener);
+            if (s->listener == 0) {
+                func_L03_003AE790_003AE8E0(a, 0, s->speaker);
             }
             s->state = 3;
         }
         break;
     case 3:
-        if (func_L03_003AE5B8_003AE8E0(a, s->unk_128) != 0) {
-            if (func_L03_003AE4B0_003AE8E0(a, s->unk_190, s->unk_128) != 0) {
+        if (func_L03_003AE5B8_003AE8E0(a, s->speaker) != 0) {
+            if (func_L03_003AE4B0_003AE8E0(a, s->unk_190, s->speaker) != 0) {
                 s->state = 4;
             }
         }
         break;
     case 4:
-        if (s->unk_134 == 0) {
-            if (func_L03_003AE4B0_003AE8E0(a, s->unk_194, s->unk_12C) != 0) {
-                func_L03_003AE790_003AE8E0(a, s->unk_12C, s->unk_128);
-                func_L03_003AE608_003AE8E0(a, s->unk_128, 5);
-                func_L03_003AE608_003AE8E0(a, s->unk_12C, 0);
-                func_L03_003AE6D8_003AE8E0(a, s->unk_12C, s->unk_128);
+        if (s->wait_frames == 0) {
+            if (func_L03_003AE4B0_003AE8E0(a, s->unk_194, s->listener) != 0) {
+                func_L03_003AE790_003AE8E0(a, s->listener, s->speaker);
+                func_L03_003AE608_003AE8E0(a, s->speaker, 5);
+                func_L03_003AE608_003AE8E0(a, s->listener, 0);
+                func_L03_003AE6D8_003AE8E0(a, s->listener, s->speaker);
                 s->state = 5;
             }
         }
         break;
     case 5:
-        if (s->unk_134 == 0) {
-            if (func_L03_003AE4B0_003AE8E0(a, s->unk_198, s->unk_128) != 0) {
-                func_L03_003AE608_003AE8E0(a, s->unk_128, 4);
-                func_L03_003AE608_003AE8E0(a, s->unk_12C, 1);
+        if (s->wait_frames == 0) {
+            if (func_L03_003AE4B0_003AE8E0(a, s->unk_198, s->speaker) != 0) {
+                func_L03_003AE608_003AE8E0(a, s->speaker, 4);
+                func_L03_003AE608_003AE8E0(a, s->listener, 1);
                 s->state = 6;
             }
         }
         break;
     case 6:
-        if (s->unk_134 == 0) {
-            if (func_L03_003AE4B0_003AE8E0(a, s->unk_19C, s->unk_12C) != 0) {
-                func_L03_003AE608_003AE8E0(a, s->unk_128, 1);
-                func_L03_003AE608_003AE8E0(a, s->unk_12C, 2);
+        if (s->wait_frames == 0) {
+            if (func_L03_003AE4B0_003AE8E0(a, s->unk_19C, s->listener) != 0) {
+                func_L03_003AE608_003AE8E0(a, s->speaker, 1);
+                func_L03_003AE608_003AE8E0(a, s->listener, 2);
                 s->state = 7;
             }
         }
         break;
     case 7:
-        if (s->unk_134 == 0) {
+        if (s->wait_frames == 0) {
             if (D_001CCFD0_003AE8E0.channels[1].handle == 0 && D_001CCFD0_003AE8E0.voice_request == -1 && D_001CCFD0_003AE8E0.channels[2].handle == 0) {
                 int r = rand_int_us(300, 700);
                 s->state = 1;
-                s->unk_134 = r;
-                func_L03_003AE608_003AE8E0(a, s->unk_128, 3);
-                func_L03_003AE608_003AE8E0(a, s->unk_12C, 3);
-                func_L03_003AE6D8_003AE8E0(a, s->unk_128, -1);
-                func_L03_003AE6D8_003AE8E0(a, s->unk_12C, -1);
-                func_L03_003AE790_003AE8E0(a, s->unk_128, -1);
-                func_L03_003AE790_003AE8E0(a, s->unk_12C, -1);
+                s->wait_frames = r;
+                func_L03_003AE608_003AE8E0(a, s->speaker, 3);
+                func_L03_003AE608_003AE8E0(a, s->listener, 3);
+                func_L03_003AE6D8_003AE8E0(a, s->speaker, -1);
+                func_L03_003AE6D8_003AE8E0(a, s->listener, -1);
+                func_L03_003AE790_003AE8E0(a, s->speaker, -1);
+                func_L03_003AE790_003AE8E0(a, s->listener, -1);
             }
         }
         break;
     }
-    timer_tick_us(&s->unk_134);
+    timer_tick_us(&s->wait_frames);
     func_L03_003AE568_003AE8E0();
 }
 /* localdecomp:end func_U_L03_003AE8E0 */

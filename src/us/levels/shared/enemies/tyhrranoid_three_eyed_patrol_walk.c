@@ -29,7 +29,7 @@ s32 tyhrranoid_three_eyed_patrol_walk_us(struct Moby *a0) {
             moby_anim_blend_us(a0, 2, 0, 10);
         }
     }
-    if (walker_follow_path_by_index(a0, pv->unk_300) != 0) {
+    if (walker_follow_path_by_index(a0, pv->path_index) != 0) {
         moby_set_state(a0, 3, -1);
         return 1;
     }

@@ -118,8 +118,8 @@ void arena_boss_update(struct Moby *moby) {
     case 6:
         if (moby_state_entered(moby)) vars->counter = 0;
         walker_step_in_place(moby);
-        vars->layer.target.z = angle_sub(fast_atan2(vars->look_point.x - moby->position.x,
-                                                          vars->look_point.y - moby->position.y),
+        vars->layer.target.z = angle_sub(fast_atan2(vars->target_info.position.x - moby->position.x,
+                                                          vars->target_info.position.y - moby->position.y),
                                             moby->rotation.z);
         if (moby->prev_seq == 6 && anim_frame_reached(moby, 20.5f)) {
             vu0_v4 pos;
@@ -185,7 +185,7 @@ void arena_boss_update(struct Moby *moby) {
         break;
     case 10:
         if (moby_state_entered(moby)) {
-            struct ArenaBossRecord *q = &vars->unk_90;
+            struct ArenaBossRecord *q = &vars->walker.radius;
             q->unk_38 |= 0x415;
             q->unk_20 = 0.072000004f;
             q->unk_28 = 0.40000004f;
@@ -233,7 +233,7 @@ void arena_boss_update(struct Moby *moby) {
                 }
                 arena_boss_flame_burst(moby);
             }
-            vars->unk_C8 &= ~0x415;
+            vars->walker.flags &= ~0x415;
             walker_step_in_place(moby);
         }
         if (moby->anim_flags & 2) {
@@ -246,10 +246,10 @@ void arena_boss_update(struct Moby *moby) {
         break;
     case 13:
         if (moby_state_entered(moby)) {
-            vars->unk_C8 &= ~0x415;
+            vars->walker.flags &= ~0x415;
             moby->mode_flags &= ~0x5000;
-            if (vars->unk_138 > 0.0f) vars->unk_138 = 0.0f;
-            if (vars->unk_296 == 1) sound_stream_queue_add(3, annihilation_moby_base + (vars->unk_280 << 8), 0, 100);
+            if (vars->walker.velocity.z > 0.0f) vars->walker.velocity.z = 0.0f;
+            if (vars->unk_296 == 1) sound_stream_queue_add(3, annihilation_moby_base + (vars->moby_index << 8), 0, 100);
         }
         walker_step_in_place(moby);
         if (moby->anim_flags & 2) arena_boss_leap_to_cuboid(moby);
@@ -281,7 +281,7 @@ void arena_boss_update(struct Moby *moby) {
         if (moby->anim_flags & 2) {
             ArenaBossDamageBlock saved = *(ArenaBossDamageBlock *)&vars->pulse;
             moby_set_colour(moby, saved.b[4], saved.b[5], saved.b[6]);
-            sound_stream_queue_add(7, annihilation_moby_base + (vars->unk_280 << 8), 0, 100);
+            sound_stream_queue_add(7, annihilation_moby_base + (vars->moby_index << 8), 0, 100);
             crate_debris_spawn(moby, 0x3FFF, &zero_vector, 3.0f, 6.0f, 10.0f, 16.0f, -1.0f, -1.0f, 1.0f, 1.0f,
                               255, 180, 0, 0, 35, 0, 3);
             enemy_group_kill(moby);
@@ -303,23 +303,23 @@ void arena_boss_init(struct Moby *moby) {
     struct ArenaBossVars *vars = moby->pvar;
     u16 max_health;
 
-    vars->damage.unk_28 = 0x14;
-    vars->damage.unk_2A = 0xE;
+    vars->damage.look_distance = 0x14;
+    vars->damage.look_height = 0xE;
     vars->damage.aim_height = 1.0f;
     vars->damage.life_state = 3;
     vars->max_health2 = vars->damage.max_health;
-    vars->damage.unk_0F = 0;
-    vars->damage.unk_34 = 0;
+    vars->damage.suckable = 0;
+    vars->damage.riftable = 0;
     max_health = moby->xp;
-    vars->damage.unk_09 = 0;
-    vars->unk_90 = 2.5f;
-    vars->unk_94 = 1.2f;
-    vars->unk_98 = 1.2f;
-    vars->unk_9C = 1.2f;
-    vars->unk_A0 = 3.1415927f;
-    vars->unk_C0 = 0.78539819f;
-    vars->unk_BC = 0.00392f;
-    vars->unk_C4 = 0.5f;
+    vars->damage.hit_sound = 0;
+    vars->walker.radius = 2.5f;
+    vars->walker.clearance = 1.2f;
+    vars->walker.step_up = 1.2f;
+    vars->walker.step_down = 1.2f;
+    vars->walker.max_slope = 3.1415927f;
+    vars->walker.turn_limit = 0.78539819f;
+    vars->walker.gravity = 0.00392f;
+    vars->walker.stop_distance = 0.5f;
     vars->max_health = max_health;
     walker_set_params(moby, 0.0028000002f, 0.14000002f, 0.0050265486f, 0.12566371f);
     vars->unk_194 = arena_boss_start;
@@ -368,13 +368,13 @@ void arena_boss_take_damage(struct Moby *moby) {
     damage = moby_hit_damage(moby, hit);
     moby->hit = 255;
     if ((moby->mode_flags & 0x4000) && damage > 0.0f) {
-        if (hit && hit->attacker && ((struct ArenaBossTakeDamageRecord *)hit->attacker)->unk_AA == 0x1A1C) damage = 1.0f;
+        if (hit && hit->attacker && ((struct ArenaBossTakeDamageRecord *)hit->attacker)->oclass == 0x1A1C) damage = 1.0f;
         vars->damage.health -= damage;
         item_damage_tally_add(moby, vars->damage.weapon, damage);
         vars->pulse.to[0] = 255;
         moby_hit_flash_start_front(moby, &vars->pulse);
         if (vars->damage.max_health * 0.1f <= damage) {
-            struct Moby *row = (struct Moby *)(annihilation_moby_base + (vars->unk_280 << 8));
+            struct Moby *row = (struct Moby *)(annihilation_moby_base + (vars->moby_index << 8));
             if (!row->class_byte) row->class_byte = 2;
         }
     }
@@ -386,7 +386,7 @@ void arena_boss_take_damage(struct Moby *moby) {
             arena_boss_set_state(moby, 13);
             vars->unk_296 = 1;
             {
-                struct Moby *row = (struct Moby *)((vars->unk_280 << 8) + (s32)annihilation_moby_base);
+                struct Moby *row = (struct Moby *)((vars->moby_index << 8) + (s32)annihilation_moby_base);
                 vars->damage.health = vars->damage.max_health * 0.65f;
                 row->class_byte = 3;
             }
@@ -396,7 +396,7 @@ void arena_boss_take_damage(struct Moby *moby) {
             whip_set_state(vars->effect_moby, 0, 8);
             vars->unk_296 = 2;
             {
-                struct Moby *row = (struct Moby *)((vars->unk_280 << 8) + (s32)annihilation_moby_base);
+                struct Moby *row = (struct Moby *)((vars->moby_index << 8) + (s32)annihilation_moby_base);
                 vars->damage.health = vars->damage.max_health * 0.3f;
                 row->class_byte = 4;
             }
@@ -409,14 +409,14 @@ void arena_boss_take_damage(struct Moby *moby) {
         arena_boss_set_state(moby, 17);
         return;
     }
-    if (vars->damage.unk_2E) {
+    if (vars->damage.swallowed) {
         enemy_group_kill(moby);
-        vars->damage.unk_2E = 0;
+        vars->damage.swallowed = 0;
         return;
     }
-    if (vars->damage.unk_30) {
+    if (vars->damage.sucked_in) {
         enemy_group_kill(moby);
-        vars->damage.unk_30 = 0;
+        vars->damage.sucked_in = 0;
         return;
     }
     if (vars->unk_299) {
@@ -432,7 +432,7 @@ void arena_boss_take_damage(struct Moby *moby) {
     arena_boss_drive_joints(moby);
     if (moby_is_triggered(moby)) {
         if (vars->unk_29E == 0) {
-            struct Moby *row = (struct Moby *)(annihilation_moby_base + (vars->unk_280 << 8));
+            struct Moby *row = (struct Moby *)(annihilation_moby_base + (vars->moby_index << 8));
             if (!row->class_byte) row->class_byte = 1;
             if (rand_below(2)) sound_stream_queue_add(0, moby, 0, 100);
             else sound_stream_queue_add(1, moby, 0, 100);
@@ -515,7 +515,7 @@ void arena_boss_start(void *moby_arg) {
     vars->unk_296 = 0;
     vars->damage.damage = tint;
     vars->damage.damage2 = tint;
-    vars->damage.unk_16 = tint;
+    vars->damage.damage3 = tint;
     *(vu0_q *)&effect_offset = 0;
     effect_offset.z = 3.0f;
     vars->effect_moby = whip_spawn(((struct Moby *)vars->target)->position.z, moby, 0, &effect_offset, vars->damage.damage2);
@@ -623,28 +623,28 @@ void arena_boss_face_target(struct Moby *moby) {
 
     vars = moby->pvar;
     if (vars->flag & 4) {
-        look_point = D_L07_001DF41C_sda + (vars->unk_280 << 8) + 0x10;
+        look_point = D_L07_001DF41C_sda + (vars->moby_index << 8) + 0x10;
     } else {
         u8 flag = vars->flag;
-        if (0.0f < vars->unk_138) {
+        if (0.0f < vars->walker.velocity.z) {
             if (flag & 1) {
                 look_point = (u8 *)vars->target + 0x10;
             } else {
-                look_point = &vars->look_point;
+                look_point = &vars->target_info.position;
             }
         } else {
             if (flag & 2) {
                 look_point = (u8 *)vars->target + 0x10;
             } else {
-                look_point = &vars->look_point;
+                look_point = &vars->target_info.position;
             }
         }
     }
     yaw = &moby->rotation.z;
     goal_yaw = fast_atan2(*(f32 *)look_point - moby->position.x,
                       look_point->unk_04 - moby->position.y);
-    angle_approach(yaw, vars->rate, 0, goal_yaw, vars->accel,
-                  vars->top, vars->mode);
+    angle_approach(yaw, &vars->walker.turn_speed, 0, goal_yaw, vars->walker.turn_accel,
+                  vars->walker.turn_brake, vars->walker.max_turn_speed);
 }
 /* localdecomp:end func_L07_003B88F0 */
 
@@ -674,7 +674,7 @@ void arena_boss_return_and_attack(struct Moby *moby) {
         ((s32 (*)(s32, void *, s32, s32))sound_stream_queue_add)(8, moby, 0, 100);
         vars->unk_29E = 0x3E8;
     }
-    vec_sub_ba(&from_home, &moby->position, &vars->look_point);
+    vec_sub_ba(&from_home, &moby->position, &vars->target_info.position);
     from_home.z = 0.0f;
     next_state = 8;
     if (vars->unk_296 != 0) {
@@ -685,7 +685,7 @@ void arena_boss_return_and_attack(struct Moby *moby) {
         return;
     }
     vec_set_length(&from_home, &from_home, 7.0f);
-    vec_add_ab(&vars->point, &vars->look_point, &from_home);
+    vec_add_ab(&vars->point, &vars->target_info.position, &from_home);
     vars->point.z = ((struct Moby *)vars->target)->position.z;
     vars->next_state = next_state;
     vars->flag = 0;
@@ -731,8 +731,8 @@ void arena_boss_leap_around_target(struct Moby *moby) {
     struct Moby *target = vars->target;
     f32 angle;
 
-    angle = fast_atan2(target->position.x - vars->look_point.x,
-                      target->position.y - vars->look_point.y);
+    angle = fast_atan2(target->position.x - vars->target_info.position.x,
+                      target->position.y - vars->target_info.position.y);
     vec_offset_by_angle_xy(&vars->point.x, (f32 *)((u8 *)vars->target + 0x10),
                       (f32)(s32)(angle / 0.785398f) * 0.785398f, 20.0f);
     vars->unk_290 = 0;

@@ -14,8 +14,8 @@ typedef struct {
     u8 pad0[0x40];
     f32 height;
     u8 pad_44[0x84];
-    f32 unk_C8;
-    f32 unk_CC;
+    f32 light_hit_share;
+    f32 heavy_hit_share;
     u8 pad_D0[0x60];
     u8 target_pos[0x10];
     s32 target;
@@ -200,17 +200,17 @@ s32 turret_l12_setup_vars(struct Moby *moby, struct TurretVars *pvars) {
     struct MobyClass *moby_class = (struct MobyClass *)moby->pclass;
 
     moby->scale = moby_class->scale + moby_class->scale;
-    *(f32 *)&pvars->unk_C8 = 2.0f;
+    *(f32 *)&pvars->light_slot = 2.0f;
     *(u8 *)&pvars->position_z = 0xFF;
     *(f32 *)&pvars->count = 2.0f;
     pvars->unk_81 = 0xFF;
-    health = pvars->health;
+    health = pvars->max_health;
     pvars->unk_E4[3] = 1;
     if (health == 0) {
-        pvars->health = 30;
-        pvars->unk_30 = 30.0f;
+        pvars->max_health = 30;
+        pvars->health = 30.0f;
     }
-    pvars->unk_40 = 0.6f;
+    pvars->aim_height = 0.6f;
     pvars->unk_36[2] = 2;
     pvars->unk_45[31] = 1;
     pvars->unk_36[8] = 3;

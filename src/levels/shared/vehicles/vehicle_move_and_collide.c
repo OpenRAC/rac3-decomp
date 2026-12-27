@@ -48,7 +48,7 @@ void vehicle_state_init(void *moby_ptr) {
     health_scale = 1.0f;
     moby->pclass->kind = 13;
     *(s32 *)&pvars->unk_350 = 0;
-    qzero(&pvars->unk_290);
+    qzero(&pvars->drift_offset);
     pvars->unk_354 = 0;
     qzero(&pvars->unk_2A0);
     qzero(&pvars->unk_2B0);
@@ -60,39 +60,39 @@ void vehicle_state_init(void *moby_ptr) {
     level_id2 = level_current_00351548;
     if (level_id2 == 0x12) {
         s32 n = health_scale * 400.0f;
-        pvars->unk_34 = n;
-        pvars->unk_30 = n;
+        pvars->damage.max_health = n;
+        pvars->damage.health = n;
     } else if (level_id2 == 0x14) {
-        pvars->unk_34 = 400;
-        pvars->unk_30 = 400.0f;
+        pvars->damage.max_health = 400;
+        pvars->damage.health = 400.0f;
     } else if (level_id2 == 0x1A) {
         s32 n = health_scale * 300.0f;
-        pvars->unk_34 = n;
-        pvars->unk_30 = n;
+        pvars->damage.max_health = n;
+        pvars->damage.health = n;
     } else if (level_id2 == 0x1D) {
         s32 n = health_scale * 100.0f;
-        pvars->unk_34 = n;
-        pvars->unk_30 = n;
+        pvars->damage.max_health = n;
+        pvars->damage.health = n;
     } else {
         s32 n = health_scale * 150.0f;
-        pvars->unk_34 = n;
-        pvars->unk_30 = n;
+        pvars->damage.max_health = n;
+        pvars->damage.health = n;
     }
-    pvars->unk_3E = 3;
-    pvars->unk_38 = 1;
-    pvars->unk_58 = 30;
-    pvars->unk_5A = 32;
+    pvars->damage.life_state = 3;
+    pvars->damage.team = 1;
+    pvars->damage.look_distance = 30;
+    pvars->damage.look_height = 32;
     moby->scale = moby->pclass->scale * 0.8f;
     pvars->position_z = moby->position.z;
     qzero(&pvars->angles);
-    pvars->unk_390 = 0.05235988f;
+    pvars->rotor_speed = 0.05235988f;
     pvars->unk_3AC = -1;
     pvars->count = 8;
     pvars->timer_3D8 = 21;
     pvars->unk_3DC = 5;
     pvars->unk_3E0 = 50;
-    pvars->unk_388 = 0.0f;
-    pvars->unk_38C = 0.0f;
+    pvars->rotor_angle = 0.0f;
+    pvars->rotor_angle2 = 0.0f;
     pvars->unk_394 = 0.0f;
     pvars->unk_39C = 0.0f;
     pvars->unk_398 = 0.0f;
@@ -123,8 +123,8 @@ void vehicle_state_init(void *moby_ptr) {
     }
     mat3_identity(&pvars->unk_2D0);
     *(vu0_q *)&pvars->unk_3C0 = vehicle_default_up;
-    pvars->unk_3BC = level_custom_gravity_vehicle == 0;
-    if (pvars->unk_3BC == 0) {
+    pvars->reversing = level_custom_gravity_vehicle == 0;
+    if (pvars->reversing == 0) {
         vec_sub_ab(&up, &moby->position, &vehicle_gravity_center);
         vec_set_length(&up, &up, 1.0f);
         *(vu0_q *)&pvars->unk_3C0 = *(vu0_q *)&up;
@@ -142,7 +142,7 @@ void vehicle_state_init(void *moby_ptr) {
     } else {
         moby_set_state(moby, 0, 1);
     }
-    pvars->unk_420 = moby->position;
+    pvars->start_position = moby->position;
     pvars->unk_2D0 = moby->matrix[0];
     pvars->unk_2E0 = moby->matrix[1];
     pvars->unk_2F0 = moby->matrix[2];
@@ -233,7 +233,7 @@ s32 vehicle_move_and_collide(void *moby_ptr) {
             vec_sub_ba(&tmp, vehicle_level_cuboids + ((pvars->cuboid_index << 7) + 0x30), &moby->position);
             tmp.z = 0.0f;
             vec_set_length(&tmp, &tmp, 0.0003f);
-            vec_add_ab(&pvars->unk_3F0, &pvars->unk_3F0, &tmp);
+            vec_add_ab(&pvars->drift_velocity, &pvars->drift_velocity, &tmp);
         } else if (pvars->zone != -1 && point_in_shape_group(&moby->position, pvars->zone) == 0) {
             struct VehicleLevelPathsPaths *e = &vehicle_level_paths->paths[pvars->zone];
             s32 best = -1;
@@ -256,30 +256,30 @@ s32 vehicle_move_and_collide(void *moby_ptr) {
             vec_sub_ba(&tmp, &t90, &moby->position);
             tmp.z = 0.0f;
             vec_set_length(&tmp, &tmp, 0.0003f);
-            vec_add_ab(&pvars->unk_3F0, &pvars->unk_3F0, &tmp);
+            vec_add_ab(&pvars->drift_velocity, &pvars->drift_velocity, &tmp);
         } else {
-            pvars->unk_3F0.x = pvars->unk_3F0.x - pvars->unk_3F0.x * 0.09f;
-            if (fabs_asm(pvars->unk_3F0.x) < 0.01f) {
-                pvars->unk_3F0.x = 0.0f;
+            pvars->drift_velocity.x = pvars->drift_velocity.x - pvars->drift_velocity.x * 0.09f;
+            if (fabs_asm(pvars->drift_velocity.x) < 0.01f) {
+                pvars->drift_velocity.x = 0.0f;
             }
-            pvars->unk_3F0.y = pvars->unk_3F0.y - pvars->unk_3F0.y * 0.09f;
-            if (fabs_asm(pvars->unk_3F0.y) < 0.01f) {
-                pvars->unk_3F0.y = 0.0f;
+            pvars->drift_velocity.y = pvars->drift_velocity.y - pvars->drift_velocity.y * 0.09f;
+            if (fabs_asm(pvars->drift_velocity.y) < 0.01f) {
+                pvars->drift_velocity.y = 0.0f;
             }
-            pvars->unk_3F0.z = pvars->unk_3F0.z - pvars->unk_3F0.z * 0.09f;
-            if (fabs_asm(pvars->unk_3F0.z) < 0.01f) {
-                pvars->unk_3F0.z = 0.0f;
+            pvars->drift_velocity.z = pvars->drift_velocity.z - pvars->drift_velocity.z * 0.09f;
+            if (fabs_asm(pvars->drift_velocity.z) < 0.01f) {
+                pvars->drift_velocity.z = 0.0f;
             }
         }
-        vec_add_ab(&pvars->unk_290, &pvars->unk_290, &pvars->unk_3F0);
+        vec_add_ab(&pvars->drift_offset, &pvars->drift_offset, &pvars->drift_velocity);
         if (moby->position.z > pvars->position_z) {
             moby->position.z = pvars->position_z;
-            if (0.0f < pvars->unk_290.z) {
-                pvars->unk_290.z = 0.0f;
+            if (0.0f < pvars->drift_offset.z) {
+                pvars->drift_offset.z = 0.0f;
             }
         } else if (moby->position.z < pvars->scale) {
             if (hero.state == 0x31 && hero.vehicle_moby == moby) {
-                pvars->unk_290.z += 0.024f;
+                pvars->drift_offset.z += 0.024f;
             }
         }
     } else {
@@ -301,9 +301,9 @@ s32 vehicle_move_and_collide(void *moby_ptr) {
         *(VehicleCollideBasis *)moby->matrix = *(VehicleCollideBasis *)&pvars->unk_2D0;
     }
     if (pvars->unk_3BC != 0) {
-        tmp = *(vu0_v4 *)&pvars->unk_290;
+        tmp = *(vu0_v4 *)&pvars->drift_offset;
     } else {
-        vec_rotate_by_matrix(&tmp, &pvars->unk_290, &pvars->unk_2D0);
+        vec_rotate_by_matrix(&tmp, &pvars->drift_offset, &pvars->unk_2D0);
     }
     if (pvars->unk_3BC != 0) {
         moby->position.z += 0.5f;
@@ -340,15 +340,15 @@ retry:
         }
         into_wall = vec3_dot(&movement, &hit_normal);
         vec_scale(&tmp, &hit_normal, into_wall * -1.01f);
-        vec_add_ba(&pvars->unk_290, &pvars->unk_290, &tmp);
+        vec_add_ba(&pvars->drift_offset, &pvars->drift_offset, &tmp);
         vec_scale(&t10, &movement, hit_fraction);
         vec_add_ab(&moby->position, &moby->position, &t10);
         ret = 1;
-        if (pvars->unk_290.z < 0.0f) {
-            pvars->unk_290.z = 0.0f;
+        if (pvars->drift_offset.z < 0.0f) {
+            pvars->drift_offset.z = 0.0f;
         }
         if (second_pass == 0) {
-            vec_scale(&movement, &pvars->unk_290, 1.0f - hit_fraction);
+            vec_scale(&movement, &pvars->drift_offset, 1.0f - hit_fraction);
             vec_add_ba(&t90, &moby->position, &movement);
             hit_fraction = coll_sphere_cast(&moby->position, &t90, 0x84, 2.5f, moby);
             if (hit_fraction < 1.0f) {
@@ -413,7 +413,7 @@ retry:
         hooks->end();
     }
     pvars->position2_z = moby->position.z;
-    *(vu0_v4 *)&pvars->unk_420 = *(vu0_v4 *)&moby->position;
+    *(vu0_v4 *)&pvars->start_position = *(vu0_v4 *)&moby->position;
     return ret;
 }
 /* localdecomp:end func_L18_00351908 */

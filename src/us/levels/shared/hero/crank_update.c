@@ -15,24 +15,24 @@ extern void crank_event_send_progress(void *moby, s32 type, s32 val, f32 f);
 
 
 typedef struct {
-    f32 unk_00;
+    f32 progress;
     f32 unk_04;
     u8 pad8[4];
     s32 unk_0C;
     u8 pad10[4];
     u32 counter;
-    f32 unk_18;
-    f32 unk_1C;
+    f32 turned_angle;
+    f32 crank_speed;
     u8 pad20[4];
-    f32 unk_24;
+    f32 fall_speed;
     u8 pad28[0x30 - 0x28];
-    f32 unk_30;
+    f32 turns_needed;
     s32 unk_34;
     u8 pad38[4];
     f32 position_z;
     vu0_v4 dir;
     s32 mp_player_index;
-    f32 unk_54;
+    f32 back_speed;
     f32 unk_58;
     s32 mp_player_index2;
 } CrankVars;
@@ -135,12 +135,12 @@ void crank_update_us(struct Moby *m) {
     }
     if (g != 0 && g->unk_1A14 != 0) {
         s32 a = pv->unk_58 * 10.0f;
-        s32 b = pv->unk_00 * 10.0f;
+        s32 b = pv->progress * 10.0f;
         if ((u32)(m->state - 3) < 2 && a != b) {
-            ((void (*)(void *, s32, s32, s32, f32))crank_event_send_progress)(m, 0, 0, 250, pv->unk_00);
+            ((void (*)(void *, s32, s32, s32, f32))crank_event_send_progress)(m, 0, 0, 250, pv->progress);
         }
     }
-    pv->unk_58 = pv->unk_00;
+    pv->unk_58 = pv->progress;
     if (g == 0 && pv->mp_player_index >= 0) {
         pv->mp_player_index = -1;
         if ((u32)(m->state - 3) < 2) {
@@ -165,7 +165,7 @@ void crank_update_us(struct Moby *m) {
         pv->position_z = m->position.z;
         m->position.z = pv->position_z;
         pv->unk_0C = 0;
-        pv->unk_04 = pv->unk_00;
+        pv->unk_04 = pv->progress;
         moby_set_state(m, 1, -1);
         qzero(&pv->dir);
         pv->mp_player_index2 = -1;
@@ -203,7 +203,7 @@ void crank_update_us(struct Moby *m) {
                     pressed != 0 && m->position.z == pv->position_z) {
                     s32 ok = 1;
                     s32 j;
-                    pv->unk_54 = 0.0f;
+                    pv->back_speed = 0.0f;
                     for (j = 0; j < 8; j++) {
                         CrankPlayer *o = (CrankPlayer *)mp_player_table_us[j];
                         if (o == 0 || o == g || o->team == g->team) {
@@ -268,7 +268,7 @@ void crank_update_us(struct Moby *m) {
                 vec_distance_xy_us(&m->position, &g->pos) >= 4.0f || (u8)Out_0041B9F0(g)) {
                 if (g->unk_1A14 != 0) {
                     crank_release_player((u8 *)m, 1);
-                    if (pv->unk_34 != 0 && pv->unk_00 == 1.0f) {
+                    if (pv->unk_34 != 0 && pv->progress == 1.0f) {
                         moby_set_state(m, 5, -1);
                     } else {
                         moby_set_state(m, 1, -1);
@@ -276,7 +276,7 @@ void crank_update_us(struct Moby *m) {
                     return;
                 }
             }
-            if (pv->unk_00 != 1.0f) {
+            if (pv->progress != 1.0f) {
                 dir.x = -g->unk_110;
                 dir.y = -g->unk_114;
             }
@@ -289,7 +289,7 @@ void crank_update_us(struct Moby *m) {
             fwd.x = fast_cos_us(g->w->rotation.z);
             fwd.y = fast_sin_us(g->w->rotation.z);
             fwd.z = 0.0f;
-            d = vec3_dot_us(&pv->dir, &dir) - pv->unk_1C;
+            d = vec3_dot_us(&pv->dir, &dir) - pv->crank_speed;
             if (0.0015277779f < d) {
                 d = 0.0015277779f;
             }
@@ -297,34 +297,34 @@ void crank_update_us(struct Moby *m) {
                 d = -0.0015277779f;
             }
             pv->dir = dir;
-            pv->unk_1C = pv->unk_1C + d;
-            if (0.06166667f < pv->unk_1C) {
-                pv->unk_1C = 0.06166667f;
+            pv->crank_speed = pv->crank_speed + d;
+            if (0.06166667f < pv->crank_speed) {
+                pv->crank_speed = 0.06166667f;
             }
-            if (pv->unk_1C < 0.0f) {
-                pv->unk_1C = 0.0f;
+            if (pv->crank_speed < 0.0f) {
+                pv->crank_speed = 0.0f;
             }
-            if (fabs_asm(pv->unk_1C) < 0.00038194447f) {
-                pv->unk_1C = 0.0f;
+            if (fabs_asm(pv->crank_speed) < 0.00038194447f) {
+                pv->crank_speed = 0.0f;
             }
-            vec_set_length_us(&step, &fwd, pv->unk_1C);
+            vec_set_length_us(&step, &fwd, pv->crank_speed);
             if (g->rail_transfer_frames & 2) {
                 if (g->w->cur_seq == 0x33) {
                     hero_anim_set_mp(g, 0x2F, 0, 0, 7.0f);
                 }
             }
             if (g->w->cur_seq != 0x33 && g->grind_pose == 0) {
-                if (g->w->prev_seq == 0x30 && fabs_asm(pv->unk_1C) == 0.0f) {
+                if (g->w->prev_seq == 0x30 && fabs_asm(pv->crank_speed) == 0.0f) {
                     hero_anim_set_mp(g, 0x2F, 0, 0, 14.0f);
                 } else if (g->w->prev_seq == 0x2F) {
-                    if (0.0f < pv->unk_1C && pv->unk_00 != 1.0f) {
+                    if (0.0f < pv->crank_speed && pv->progress != 1.0f) {
                         hero_anim_set_mp(g, 0x30, 0, 0, 14.0f);
                     }
-                } else if (g->w->prev_seq == 0x30 && 0.037000004f < pv->unk_1C) {
+                } else if (g->w->prev_seq == 0x30 && 0.037000004f < pv->crank_speed) {
                     hero_anim_set_mp(g, 0x31, 0, 0, 14.0f);
-                } else if (g->w->prev_seq == 0x31 && pv->unk_1C < 0.024666669f) {
+                } else if (g->w->prev_seq == 0x31 && pv->crank_speed < 0.024666669f) {
                     hero_anim_set_mp(g, 0x30, 0, 0, 16.0f);
-                } else if (pv->unk_00 == 1.0f) {
+                } else if (pv->progress == 1.0f) {
                     hero_anim_set_mp(g, 0x2F, 0, 0, 14.0f);
                 }
             }
@@ -341,21 +341,21 @@ void crank_update_us(struct Moby *m) {
                 vec_sub_ab(&off, &tgt, &g->pos);
                 off.z = 0.0f;
                 sp = -vec_length_xy_us(&off);
-                game_spring(&sp, 0.0f, 0.015f, 0.3f, 0.116666675f, &pv->unk_54);
-                vec_set_length_us(&off, &off, pv->unk_54);
+                game_spring(&sp, 0.0f, 0.015f, 0.3f, 0.116666675f, &pv->back_speed);
+                vec_set_length_us(&off, &off, pv->back_speed);
                 vec_add_ba(&g->pos, &g->pos, &off);
             }
             g->pos.z = z;
             g->unk_FD0 = angle_add_us(1.5707964f, ang);
             StepAngleTowardTarget(&g->angle_x, g->unk_FD0, 0.104719765f, 0);
-            pv->unk_24 = pv->unk_24 + 0.0027222224f;
-            g->pos.z = g->pos.z - (pv->unk_24 - 2.0f);
+            pv->fall_speed = pv->fall_speed + 0.0027222224f;
+            g->pos.z = g->pos.z - (pv->fall_speed - 2.0f);
             {
                 f32 fl = raycast_down_height_us(&g->pos, 0, 0, 0.5f);
                 g->pos.z = g->pos.z - 2.0f;
                 if (g->pos.z < fl) {
                     g->pos.z = fl;
-                    pv->unk_24 = 0.0f;
+                    pv->fall_speed = 0.0f;
                 }
             }
             if (g->w->cur_seq != 0x33) {
@@ -367,23 +367,23 @@ void crank_update_us(struct Moby *m) {
                     m->rotation.z = angle_add_us(m->rotation.z, 1.0471976f);
                 }
             }
-            pv->unk_18 = pv->unk_18 + angle_between_us(ang, yaw);
-            pv->unk_00 = pv->unk_18 / (pv->unk_30 * 6.2831855f);
-            if (1.0f < pv->unk_00) {
-                pv->unk_00 = 1.0f;
+            pv->turned_angle = pv->turned_angle + angle_between_us(ang, yaw);
+            pv->progress = pv->turned_angle / (pv->turns_needed * 6.2831855f);
+            if (1.0f < pv->progress) {
+                pv->progress = 1.0f;
             }
-            if (pv->unk_00 < 0.0f) {
-                pv->unk_00 = 0.0f;
+            if (pv->progress < 0.0f) {
+                pv->progress = 0.0f;
             }
             if (g->unk_1A14 == 0) {
-                if (pv->unk_00 == 1.0f) {
-                    pv->unk_00 = 0.999f;
-                } else if (pv->unk_00 == 0.0f) {
-                    pv->unk_00 = 0.001f;
+                if (pv->progress == 1.0f) {
+                    pv->progress = 0.999f;
+                } else if (pv->progress == 0.0f) {
+                    pv->progress = 0.001f;
                 }
             }
             g->vt->fn30(g);
-            if (pv->unk_00 == 1.0f) {
+            if (pv->progress == 1.0f) {
                 pv->mp_player_index2 = pv->mp_player_index;
                 m->state_time++;
                 k = 0x78;
@@ -437,7 +437,7 @@ void crank_update_us(struct Moby *m) {
                     return;
                 }
             }
-            if (0.0f < pv->unk_00) {
+            if (0.0f < pv->progress) {
                 dir.x = g->unk_110;
                 dir.y = g->unk_114;
             }
@@ -450,7 +450,7 @@ void crank_update_us(struct Moby *m) {
             fwd.x = fast_cos_us(g->w->rotation.z);
             fwd.y = fast_sin_us(g->w->rotation.z);
             fwd.z = 0.0f;
-            d = vec3_dot_us(&pv->dir, &dir) - pv->unk_1C;
+            d = vec3_dot_us(&pv->dir, &dir) - pv->crank_speed;
             if (0.0015277779f < d) {
                 d = 0.0015277779f;
             }
@@ -458,34 +458,34 @@ void crank_update_us(struct Moby *m) {
                 d = -0.0015277779f;
             }
             pv->dir = dir;
-            pv->unk_1C = pv->unk_1C + d;
-            if (0.06166667f < pv->unk_1C) {
-                pv->unk_1C = 0.06166667f;
+            pv->crank_speed = pv->crank_speed + d;
+            if (0.06166667f < pv->crank_speed) {
+                pv->crank_speed = 0.06166667f;
             }
-            if (pv->unk_1C < 0.0f) {
-                pv->unk_1C = 0.0f;
+            if (pv->crank_speed < 0.0f) {
+                pv->crank_speed = 0.0f;
             }
-            if (fabs_asm(pv->unk_1C) < 0.00038194447f) {
-                pv->unk_1C = 0.0f;
+            if (fabs_asm(pv->crank_speed) < 0.00038194447f) {
+                pv->crank_speed = 0.0f;
             }
-            vec_set_length_us(&step, &fwd, pv->unk_1C);
+            vec_set_length_us(&step, &fwd, pv->crank_speed);
             if (g->rail_transfer_frames & 2) {
                 if (g->w->cur_seq == 0x33) {
                     hero_anim_set_mp(g, 0x2F, 0, 0, 7.0f);
                 }
             }
             if (g->w->cur_seq != 0x33 && g->grind_pose == 0) {
-                if (g->w->prev_seq == 0x30 && fabs_asm(pv->unk_1C) == 0.0f) {
+                if (g->w->prev_seq == 0x30 && fabs_asm(pv->crank_speed) == 0.0f) {
                     hero_anim_set_mp(g, 0x2F, 0, 0, 14.0f);
                 } else if (g->w->prev_seq == 0x2F) {
-                    if (0.0f < pv->unk_1C && 0.0f < pv->unk_00) {
+                    if (0.0f < pv->crank_speed && 0.0f < pv->progress) {
                         hero_anim_set_mp(g, 0x30, 0, 0, 14.0f);
                     }
-                } else if (g->w->prev_seq == 0x30 && 0.037000004f < pv->unk_1C) {
+                } else if (g->w->prev_seq == 0x30 && 0.037000004f < pv->crank_speed) {
                     hero_anim_set_mp(g, 0x31, 0, 0, 14.0f);
-                } else if (g->w->prev_seq == 0x31 && pv->unk_1C < 0.024666669f) {
+                } else if (g->w->prev_seq == 0x31 && pv->crank_speed < 0.024666669f) {
                     hero_anim_set_mp(g, 0x30, 0, 0, 16.0f);
-                } else if (pv->unk_00 == 0.0f) {
+                } else if (pv->progress == 0.0f) {
                     hero_anim_set_mp(g, 0x2F, 0, 0, 14.0f);
                 }
             }
@@ -502,21 +502,21 @@ void crank_update_us(struct Moby *m) {
                 vec_sub_ab(&off, &tgt, &g->pos);
                 off.z = 0.0f;
                 sp = -vec_length_xy_us(&off);
-                game_spring(&sp, 0.0f, 0.015f, 0.3f, 0.116666675f, &pv->unk_54);
-                vec_set_length_us(&off, &off, pv->unk_54);
+                game_spring(&sp, 0.0f, 0.015f, 0.3f, 0.116666675f, &pv->back_speed);
+                vec_set_length_us(&off, &off, pv->back_speed);
                 vec_add_ba(&g->pos, &g->pos, &off);
             }
             g->pos.z = z;
             g->unk_FD0 = angle_add_us(1.5707964f, ang);
             StepAngleTowardTarget(&g->angle_x, g->unk_FD0, 0.104719765f, 0);
-            pv->unk_24 = pv->unk_24 + 0.0027222224f;
-            g->pos.z = g->pos.z - (pv->unk_24 - 2.0f);
+            pv->fall_speed = pv->fall_speed + 0.0027222224f;
+            g->pos.z = g->pos.z - (pv->fall_speed - 2.0f);
             {
                 f32 fl = raycast_down_height_us(&g->pos, 0, 0, 0.5f);
                 g->pos.z = g->pos.z - 2.0f;
                 if (g->pos.z < fl) {
                     g->pos.z = fl;
-                    pv->unk_24 = 0.0f;
+                    pv->fall_speed = 0.0f;
                 }
             }
             if (g->w->cur_seq != 0x33) {
@@ -528,23 +528,23 @@ void crank_update_us(struct Moby *m) {
                     m->rotation.z = angle_add_us(m->rotation.z, 1.0471976f);
                 }
             }
-            pv->unk_18 = pv->unk_18 - angle_between_us(ang, yaw);
-            pv->unk_00 = pv->unk_18 / (pv->unk_30 * 6.2831855f);
-            if (1.0f < pv->unk_00) {
-                pv->unk_00 = 1.0f;
+            pv->turned_angle = pv->turned_angle - angle_between_us(ang, yaw);
+            pv->progress = pv->turned_angle / (pv->turns_needed * 6.2831855f);
+            if (1.0f < pv->progress) {
+                pv->progress = 1.0f;
             }
-            if (pv->unk_00 < 0.0f) {
-                pv->unk_00 = 0.0f;
+            if (pv->progress < 0.0f) {
+                pv->progress = 0.0f;
             }
             if (g->unk_1A14 == 0) {
-                if (pv->unk_00 == 1.0f) {
-                    pv->unk_00 = 0.999f;
-                } else if (pv->unk_00 == 0.0f) {
-                    pv->unk_00 = 0.001f;
+                if (pv->progress == 1.0f) {
+                    pv->progress = 0.999f;
+                } else if (pv->progress == 0.0f) {
+                    pv->progress = 0.001f;
                 }
             }
             g->vt->fn30(g);
-            if (pv->unk_00 == 0.0f) {
+            if (pv->progress == 0.0f) {
                 m->state_time++;
                 k = 0x78;
                 if (pv->unk_34 == 0) {

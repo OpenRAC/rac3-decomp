@@ -7,9 +7,9 @@
 
 /* localdecomp:start func_L39_006D2B40 */
 typedef struct {
-    u8 unk_00;
+    u8 add_pending;
     u8 pad1[3];
-    s32 unk_04;
+    s32 add_status;
 } AddFilterState;
 typedef struct {
     /* 0x00 */ u16 unk_00;
@@ -43,40 +43,40 @@ s32 mp_game_list_add_filter_us(AddFilterState *filters, s32 state, s32 compariso
 
     g = mp_lobby_context_us;
     loc.unk_00 = mp_browser_message_id_us[0];
-    mp_strcpy_us(loc.unk_15, g->unk_50);
+    mp_strcpy_us(loc.unk_15, g->connection);
     loc.state = state;
     loc.comparison = comparison;
     loc.packed = packed;
-    filters->unk_00 = 1;
-    g->unk_01 = 1;
+    filters->add_pending = 1;
+    g->pending = 1;
     r = 1;
-    g->unk_08 = divide_u64_us(timer_ticks_us(), 0x24000);
+    g->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
     net_set_request_status_us(medius_send_game_list_filter_add_us(&loc, net_forward_game_list_filter_add_callback_us, 0));
     p = mp_network_state_us;
-    while (filters->unk_00 != 0) {
+    while (filters->add_pending != 0) {
         if (net_get_request_status_us() != 0 || p->error != 0) {
-            g->unk_10 = 0x36;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x36;
+            g->error = 0x36;
+            if (g->first_error == 0) {
+                g->first_error = 0x36;
             }
             r = 0;
             break;
         }
-        g->unk_1C = 1;
+        g->pumping = 1;
         mp_net_pump_us();
-        g->unk_1C = 0;
+        g->pumping = 0;
         if (net_request_check_timeout_us((u8 *)g) == 0) {
             r = 0;
             break;
         }
     }
-    g->unk_01 = 0;
-    filters->unk_00 = 0;
+    g->pending = 0;
+    filters->add_pending = 0;
     if (r != 0) {
-        if (filters->unk_04 != 0) {
-            g->unk_10 = 0x46;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x46;
+        if (filters->add_status != 0) {
+            g->error = 0x46;
+            if (g->first_error == 0) {
+                g->first_error = 0x46;
             }
             r = 0;
         }

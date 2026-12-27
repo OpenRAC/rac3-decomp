@@ -10,11 +10,11 @@
 #include "vu0.h"
 
 typedef struct {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
-    s32 unk_10;
+    s32 sound_index;
+    s32 min_delay;
+    s32 max_delay;
+    s32 delay_timer;
+    s32 slot;
 } RandomBoxSoundVars;
 
 extern u8 view_camera_mp_us[];
@@ -61,13 +61,13 @@ void sound_emitter_random_box_update_mp_us(struct SoundEmitterRandomRecord *self
     if (fabs_asm(rb.x) + 1.0f >= fabs_asm(ra.x)
         && fabs_asm(rb.y) + 1.0f >= fabs_asm(ra.y)
         && fabs_asm(rb.z) + 1.0f >= fabs_asm(ra.z)) {
-        slot = (struct SoundSlot *)(mp_sound_state_us + (sub->unk_10 << 7));
+        slot = (struct SoundSlot *)(mp_sound_state_us + (sub->slot << 7));
         if (slot->unk_100 == self && *(&slot->state) != 0) {
             return;
         }
-        if (timer_tick_us(&sub->unk_0C) != 0) {
-            n = sound_play_at_object_mp(sub->unk_00, 0, self, 0x400);
-            sub->unk_10 = n;
+        if (timer_tick_us(&sub->delay_timer) != 0) {
+            n = sound_play_at_object_mp(sub->sound_index, 0, self, 0x400);
+            sub->slot = n;
             if (n != -1) {
                 v.x = rand_range_mp_us(-1.0f, 1.0f);
                 v.y = rand_range_mp_us(-1.0f, 1.0f);
@@ -77,13 +77,13 @@ void sound_emitter_random_box_update_mp_us(struct SoundEmitterRandomRecord *self
                 __asm__("lqc2 %0, %1" : "=j"(qv) : "m"(v));
                 __asm__("vadd.xyz %0, %1, %2" : "=j"(qv) : "j"(qv), "j"(qp));
                 __asm__("sqc2 %1, %0" : "=m"(v) : "j"(qv));
-                *(vu0_q *)&((SoundEmitterBoxUpdateMp2MpSoundState *)(mp_sound_state_us + (sub->unk_10 << 7)))->unk_E0 = *(vu0_q *)&v;
+                *(vu0_q *)&((SoundEmitterBoxUpdateMp2MpSoundState *)(mp_sound_state_us + (sub->slot << 7)))->unk_E0 = *(vu0_q *)&v;
             }
-            if (sub->unk_08 > 0) {
-                sub->unk_0C = (s32)((f32)(sub->unk_04 + rand_below_mp_us(sub->unk_08 - sub->unk_04)) * 60.0f);
+            if (sub->max_delay > 0) {
+                sub->delay_timer = (s32)((f32)(sub->min_delay + rand_below_mp_us(sub->max_delay - sub->min_delay)) * 60.0f);
             }
         } else {
-            sub->unk_10 = -1;
+            sub->slot = -1;
         }
     }
 }

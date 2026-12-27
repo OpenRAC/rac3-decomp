@@ -9,7 +9,7 @@ typedef struct Vars_3AF398 {
     u8 pad0[0xD4];
     f32 unk_D4;
     u8 padD8[0xE8 - 0xD8];
-    s16 unk_E8;
+    s16 timer;
 } Vars_3AF398;
 extern void arena_turret_init(void *);
 extern void arena_turret_update_common(void *);
@@ -53,7 +53,7 @@ void arena_turret_update_us(struct Moby *obj) {
         break;
     case 3:
         if (moby_state_entered(obj) != 0) {
-            vars->unk_E8 = 0x12C;
+            vars->timer = 0x12C;
         }
         obj->state_time = obj->state_time + 1;
         if (obj->state_time >= 7) {
@@ -63,7 +63,7 @@ void arena_turret_update_us(struct Moby *obj) {
         }
         turret_aim_at_target_us(obj);
         arena_turret_spin(obj, vars->unk_D4);
-        if (timer_tick_short_us(&vars->unk_E8) != 0 || arena_turret_should_fire(obj) == 0) {
+        if (timer_tick_short_us(&vars->timer) != 0 || arena_turret_should_fire(obj) == 0) {
             moby_set_state(obj, 4, -1);
         }
         break;
@@ -82,12 +82,12 @@ void arena_turret_update_us(struct Moby *obj) {
         break;
     case 5:
         if (moby_state_entered(obj) != 0) {
-            vars->unk_E8 = 0x78;
+            vars->timer = 0x78;
         }
         if (arena_turret_should_fire(obj) == 0) {
             class_sounds_stop(1, obj);
             moby_set_state(obj, 1, -1);
-        } else if (timer_tick_short_us(&vars->unk_E8) != 0) {
+        } else if (timer_tick_short_us(&vars->timer) != 0) {
             moby_set_state(obj, 2, -1);
         }
         break;

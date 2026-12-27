@@ -13,7 +13,7 @@
 typedef struct {
     f32 position_z;
     f32 rate;
-    f32 unk_08;
+    f32 speed;
     s32 sound;
 } VidcomicLiftVars;
 
@@ -70,7 +70,7 @@ void vidcomic_lift_update_us(struct Moby *p) {
                     q->sound = moby_play_sound_us(0, 4, p);
                 }
             }
-            if (game_spring(&p->position.z, q->rate, &q->unk_08, 0.00027777778450399637f, 0.00027777778450399637f, vidcomic_lift_rise_speed_us * 0.01666666753590107f) < 0.01f) {
+            if (game_spring(&p->position.z, q->rate, &q->speed, 0.00027777778450399637f, 0.00027777778450399637f, vidcomic_lift_rise_speed_us * 0.01666666753590107f) < 0.01f) {
                 moby_set_state(p, 1, -1);
             }
         } else {
@@ -98,7 +98,7 @@ void vidcomic_lift_update_us(struct Moby *p) {
         if (hero_ground_moby_us[0] == p) {
             moby_set_state(p, 2, -1);
         }
-        if (fabs_asm(game_spring(&p->position.z, q->position_z, &q->unk_08, 0.0055555556900799274f, 0.0027777778450399637f, vidcomic_lift_return_speed_us * 0.01666666753590107f)) < 0.01f) {
+        if (fabs_asm(game_spring(&p->position.z, q->position_z, &q->speed, 0.0055555556900799274f, 0.0027777778450399637f, vidcomic_lift_return_speed_us * 0.01666666753590107f)) < 0.01f) {
             moby_set_state(p, 1, -1);
         }
         break;

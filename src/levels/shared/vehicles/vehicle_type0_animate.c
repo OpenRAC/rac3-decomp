@@ -43,8 +43,8 @@ void vehicle_type0_animate(struct Moby *moby) {
     VehicleType0AnimRecord *vehicle = pvars->unk_6D0;
 
     if (moby->class_byte == 11) {
-        if (vehicle->unk_2E8 >= 0x94) {
-            if (vehicle->unk_2E8 == 0x96) {
+        if (vehicle->timer >= 0x94) {
+            if (vehicle->timer == 0x96) {
                 moby_play_sound_mp(10, 0, moby);
             }
             vec_scale(&vec, &moby->matrix[0], rand_range_mp(-1.5f, 1.5f));
@@ -59,7 +59,7 @@ void vehicle_type0_animate(struct Moby *moby) {
         moby->position.z -= 0.01f;
         vehicle->unk_310 = 0.0f;
         qzero(&vehicle->unk_270);
-        timer_tick(&vehicle->unk_2E8);
+        timer_tick(&vehicle->timer);
     }
     pvars->unk_6F4 = vehicle->unk_310 * vehicle_type0_part_tilt_per_speed;
     pvars->unk_6F0 = angle_add(pvars->unk_6F0, pvars->unk_6F4);

@@ -44,16 +44,16 @@ typedef struct {
     u8 unk_20[0x10];
 } RequestPlayersRequest;
 typedef struct {
-    s32 unk_00;
+    s32 world_id;
     u8 pad04[0x159];
-    u8 unk_15D;
+    u8 players_pending;
     u8 pad15E[2];
-    s32 unk_160;
+    s32 players_started_at;
 } RequestPlayersState;
 typedef struct {
     u8 pad00[0x10];
-    s32 unk_10;
-    s32 unk_14;
+    s32 error;
+    s32 first_error;
 } RequestPlayersLobby;
 
 extern void dme_get_time_us(void *);
@@ -73,26 +73,26 @@ s32 mp_channel_request_players_us(PollState *channels) {
     s32 ret = 1;
     RequestPlayersLobby *d = D_001E1FD0_sda;
 
-    if (arg0->unk_00 >= 0) {
-        if (arg0->unk_15D == 0) {
-            loc.unk_18 = arg0->unk_00;
+    if (arg0->world_id >= 0) {
+        if (arg0->players_pending == 0) {
+            loc.unk_18 = arg0->world_id;
             loc.unk_00 = mp_channel_message_id_us[0];
-            arg0->unk_15D = 1;
-            arg0->unk_160 = divide_u64_us(timer_ticks_us(), 0x24000);
+            arg0->players_pending = 1;
+            arg0->players_started_at = divide_u64_us(timer_ticks_us(), 0x24000);
             dme_get_time_us(loc.unk_20);
             net_set_request_status_us(medius_send_channel_player_list_us(&loc, mp_channel_player_list_reply_forwarder_us, 0));
             if (net_get_request_status_us() != 0) {
-                d->unk_10 = 0x44;
-                if (d->unk_14 == 0) {
-                    d->unk_14 = 0x44;
+                d->error = 0x44;
+                if (d->first_error == 0) {
+                    d->first_error = 0x44;
                 }
                 ret = 0;
             }
         }
     } else {
-        d->unk_10 = 0x45;
-        if (d->unk_14 == 0) {
-            d->unk_14 = 0x45;
+        d->error = 0x45;
+        if (d->first_error == 0) {
+            d->first_error = 0x45;
         }
         ret = 0;
     }

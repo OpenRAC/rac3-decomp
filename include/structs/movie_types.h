@@ -136,14 +136,14 @@ typedef struct {
     /* 0x00 */ u8 pad0[0x10];
     /* 0x10 */ vu0_v4 unk_10;
     /* 0x20 */ u8 pad20[0x8A];
-    /* 0xAA */ s16 unk_AA;
+    /* 0xAA */ s16 oclass;
     /* 0xAC */ u8 unk_AC[0x14];
     /* 0xC0 */ f32 unk_C0[16];
 } CutsceneEffectActor;
 
 typedef struct {
     /* 0x00 */ u8 pad[0x20];
-    /* 0x20 */ void *unk_20;
+    /* 0x20 */ void *corners;
     /* 0x24 */ u8 unk_24[0x1C];
     /* 0x40 */ s32 unk_40;
 } InitCutsceneEffectCutsceneEffectRecord;
@@ -200,21 +200,21 @@ typedef struct CutsceneUpdateTyhrranosisCutsceneMoby {
     /* 0x00 */ u8 pad0[0x10];
     /* 0x10 */ vu0_v4 pos;
     /* 0x20 */ u8 pad20[4];
-    /* 0x24 */ struct CutsceneUpdateTyhrranosisCutsceneMoby *unk_24;
+    /* 0x24 */ struct CutsceneUpdateTyhrranosisCutsceneMoby *pclass;
     /* 0x28 */ u8 unk_28[0xC];
-    /* 0x34 */ u16 unk_34;
+    /* 0x34 */ u16 mode_flags;
     /* 0x36 */ u8 unk_36[0xE];
     /* 0x44 */ u16 unk_44;
     /* 0x46 */ u8 unk_46[0x1D];
-    /* 0x63 */ u8 unk_63;
+    /* 0x63 */ u8 metal_dist;
     /* 0x64 */ u8 unk_64[4];
-    /* 0x68 */ u8 *unk_68;
+    /* 0x68 */ u8 *pvar;
     /* 0x6C */ u8 unk_6C[0x2C];
-    /* 0x98 */ s32 unk_98;
+    /* 0x98 */ s32 collision;
     /* 0x9C */ u8 unk_9C[0xE];
     /* 0xAA */ s16 oclass;
     /* 0xAC */ u8 unk_AC[8];
-    /* 0xB4 */ s16 unk_B4;
+    /* 0xB4 */ s16 bolts;
 } CutsceneUpdateTyhrranosisCutsceneMoby;
 
 typedef struct {
@@ -371,9 +371,9 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x20];
-    /* 0x20 */ void *unk_20;
+    /* 0x20 */ void *corners;
     /* 0x24 */ u8 unk_24[0xC];
-    /* 0x30 */ s32 unk_30;
+    /* 0x30 */ s32 has_glint;
 } SceneOptions;
 
 typedef struct {

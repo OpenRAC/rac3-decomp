@@ -46,8 +46,8 @@ void water_ambusher_update_us(struct Moby *m) {
     switch (m->state) {
     case 0:
         if (p->instant) {
-            p->unk_58 = 15;
-            p->a5a = 12;
+            p->damage.look_distance = 15;
+            p->damage.look_height = 12;
             m->state = 2;
             m->update_dist = 255;
             m->mode_flags |= 1;

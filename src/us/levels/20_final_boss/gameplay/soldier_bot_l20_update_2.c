@@ -535,13 +535,13 @@ void soldier_bot_l20_update_us(struct Moby *m) {
             {
             if (moby_state_entered(m) != 0) {
                 soldier_bot_l20_start_idle_anim_us(m);
-                nav_goal_set_moby(m, pv->target, pv->nav_goal);
+                nav_goal_set_moby(m, pv->target, &pv->nav_goal.waypoint.x);
             }
-            if (pv->target != pv->nav_target) {
-                nav_goal_set_moby(m, pv->target, pv->nav_goal);
+            if (pv->target != pv->nav_goal.goal_moby) {
+                nav_goal_set_moby(m, pv->target, &pv->nav_goal.waypoint.x);
             }
-            nav_goal_update_us(m, pv->nav_goal, 0, 0);
-            walker_step_weaving(m, pv->nav_goal, pv->weave_yaw);
+            nav_goal_update_us(m, &pv->nav_goal.waypoint.x, 0, 0);
+            walker_step_weaving(m, &pv->nav_goal.waypoint.x, pv->weave_yaw);
             if (soldier_bot_l20_target_ahead(m) != 0) {
                 if ((m->state_time >= 0x3D) && ((m->state_time >= 0x79) || (rand_below_us(0x3C) == 0)) && (soldier_bot_path_clear_high(m) != 0)) {
                     if (soldier_bot_l20_no_ally_in_line_of_fire(m) != 0) {
@@ -555,14 +555,14 @@ void soldier_bot_l20_update_us(struct Moby *m) {
             if (moby_state_entered(m) != 0) {
                 soldier_bot_l20_start_idle_anim_us(m);
                 if (pv->delayed == 0) {
-                    nav_goal_set_moby(m, pv->target, pv->nav_goal);
+                    nav_goal_set_moby(m, pv->target, &pv->nav_goal.waypoint.x);
                 }
             }
             if (pv->delayed != 0) {
                 walker_frame_move_to(m, &pv->target->position);
             } else {
-                u8 *r = pv->nav_goal;
-                if (pv->target != pv->nav_target) {
+                u8 *r = &pv->nav_goal.waypoint.x;
+                if (pv->target != pv->nav_goal.goal_moby) {
                     nav_goal_set_moby(m, pv->target, r);
                 }
                 nav_goal_update_us(m, r, 0, 0);
@@ -585,13 +585,13 @@ void soldier_bot_l20_update_us(struct Moby *m) {
                     soldier_bot_l20_start_idle_anim_us(m);
                     if (pv->delayed == 0) {
                         spA0 = *(vu0_q *)&pv->goal;
-                        nav_goal_set_point(m, &spA0, pv->nav_goal);
+                        nav_goal_set_point(m, &spA0, &pv->nav_goal.waypoint.x);
                     }
                 }
                 if (pv->delayed != 0) {
                     walker_frame_move_to(m, &pv->goal);
                 } else {
-                    u8 *r = pv->nav_goal;
+                    u8 *r = &pv->nav_goal.waypoint.x;
                     nav_goal_update_us(m, r, 0, 0);
                     walker_step_facing_point(m, r);
                 }
@@ -608,13 +608,13 @@ void soldier_bot_l20_update_us(struct Moby *m) {
                     soldier_bot_l20_start_idle_anim_us(m);
                     if (pv->delayed == 0) {
                         spA0 = *(vu0_q *)&pv->goal;
-                        nav_goal_set_point(m, &spA0, pv->nav_goal);
+                        nav_goal_set_point(m, &spA0, &pv->nav_goal.waypoint.x);
                     }
                 }
                 if (pv->delayed != 0) {
                     walker_frame_move_to(m, &pv->goal);
                 } else {
-                    u8 *r = pv->nav_goal;
+                    u8 *r = &pv->nav_goal.waypoint.x;
                     nav_goal_update_us(m, r, 0, 0);
                     walker_step_facing_point(m, r);
                 }
@@ -1025,7 +1025,7 @@ void soldier_bot_l20_update_us(struct Moby *m) {
         break;
     case 16:
         if (moby_state_entered(m) != 0) {
-            nav_goal_set_moby(m, pv->target, pv->nav_goal);
+            nav_goal_set_moby(m, pv->target, &pv->nav_goal.waypoint.x);
             if (soldier_bot_is_in_flight_anim(m) == 0) {
                 if (vec_distance_xy_us(&m->position, &pv->aim_point) <= soldier_bot_l20_melee_reach_us) {
                     pv->step = 2;
@@ -1065,8 +1065,8 @@ void soldier_bot_l20_update_us(struct Moby *m) {
             if (pv->delayed != 0) {
                 walker_frame_move_to(m, &pv->target->position);
             } else {
-                u8 *r = pv->nav_goal;
-                if (pv->target != pv->nav_target) {
+                u8 *r = &pv->nav_goal.waypoint.x;
+                if (pv->target != pv->nav_goal.goal_moby) {
                     nav_goal_set_moby(m, pv->target, r);
                 }
                 nav_goal_update_us(m, r, 0, 0);

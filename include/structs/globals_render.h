@@ -151,7 +151,7 @@ struct CameraViews {
     /* 0x434 */ f32 unk_434;
     /* 0x438 */ u8 unk_438;
     /* 0x439 */ u8 unk_439;
-    /* 0x43A */ s16 unk_43A;
+    /* 0x43A */ s16 timer;
     /* 0x43C */ f32 unk_43C;
     /* 0x440 */ f32 unk_440;
     /* 0x444 */ u8 unk_444[0xC];
@@ -388,7 +388,7 @@ struct ReticleMarkerQueue {
 /* `screen_state`. */
 struct ScreenState {
     /* 0x000 */ u8 unk_00[0x10];
-    /* 0x010 */ unsigned long unk_10;
+    /* 0x010 */ unsigned long page;
     /* 0x018 */ u8 unk_18[0x58];
     /* 0x070 */ unsigned long nloop;
     /* 0x078 */ unsigned long eop;
@@ -409,20 +409,20 @@ struct ScreenState {
     /* 0x1A0 */ u8 unk_1A0[0x80];
     /* 0x220 */ s16 unk_220;
     /* 0x222 */ s16 unk_222;
-    /* 0x224 */ s16 unk_224;
-    /* 0x226 */ s16 unk_226;
+    /* 0x224 */ s16 pixel_format;
+    /* 0x226 */ s16 frame_page;
     /* 0x228 */ s16 unk_228;
     /* 0x22A */ s16 unk_22A;
-    /* 0x22C */ s16 unk_22C;
-    /* 0x22E */ s16 unk_22E;
+    /* 0x22C */ s16 display_format;
+    /* 0x22E */ s16 display_page;
     /* 0x230 */ u8 unk_230[0x4];
     /* 0x234 */ s16 unk_234;
     /* 0x236 */ u8 unk_236[0x2];
-    /* 0x238 */ s16 unk_238;
-    /* 0x23A */ s16 unk_23A;
-    /* 0x23C */ s16 unk_23C;
-    /* 0x23E */ s16 unk_23E;
-    /* 0x240 */ s32 unk_240;
+    /* 0x238 */ s16 offset_x;
+    /* 0x23A */ s16 offset_y;
+    /* 0x23C */ s16 depth_format;
+    /* 0x23E */ s16 depth_page;
+    /* 0x240 */ s32 status;
     /* 0x244 */ u8 unk_244[0x4];
 };
 

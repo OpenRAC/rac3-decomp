@@ -15,20 +15,20 @@
 /* localdecomp:start func_L23_003A1A20 */
 typedef struct {
     /* 0x000 */ u8 pad0[0xC];
-    /* 0x00C */ s32 unk_0C;
+    /* 0x00C */ s32 moby_index;
     /* 0x010 */ u8 pad10[0x1C - 0x10];
     /* 0x01C */ s32 unk_1C;
-    /* 0x020 */ f32 unk_20;
-    /* 0x024 */ f32 unk_24;
+    /* 0x020 */ f32 hero_health_ratio;
+    /* 0x024 */ f32 opponent_health_ratio;
     /* 0x028 */ u8 pad28[0x44 - 0x28];
-    /* 0x044 */ s32 unk_44;
+    /* 0x044 */ s32 cuboid_index;
     /* 0x048 */ u8 pad48[0x50 - 0x48];
-    /* 0x050 */ s32 unk_50;
-    /* 0x054 */ s32 unk_54;
-    /* 0x058 */ s32 unk_58;
-    /* 0x05C */ s32 unk_5C;
+    /* 0x050 */ s32 cuboid_index2;
+    /* 0x054 */ s32 cuboid_index3;
+    /* 0x058 */ s32 cuboid_index4;
+    /* 0x05C */ s32 cuboid_index5;
     /* 0x060 */ u8 pad60[0x68 - 0x60];
-    /* 0x068 */ s32 unk_68;
+    /* 0x068 */ s32 idle_line_timer;
     /* 0x06C */ u8 pad6C[4];
     /* 0x070 */ f32 pos[4];
     /* 0x080 */ u8 pad80[0x90 - 0x80];
@@ -36,10 +36,10 @@ typedef struct {
     /* 0x094 */ s32 group2;
     /* 0x098 */ s32 group3;
     /* 0x09C */ u8 pad9C[0xD0 - 0x9C];
-    /* 0x0D0 */ s32 unk_D0[36];
-    /* 0x160 */ s32 unk_160;
-    /* 0x164 */ s32 unk_164;
-    /* 0x168 */ s32 unk_168;
+    /* 0x0D0 */ s32 line_sounds[36];
+    /* 0x160 */ s32 queued_line;
+    /* 0x164 */ s32 finished_line;
+    /* 0x168 */ s32 current_line;
     /* 0x16C */ s32 unk_16C;
 } HolostarFightVoiceVars;
 extern u8 hero_position_us[];
@@ -70,107 +70,107 @@ void holostar_fight_voice_update_us(struct Moby *a0)
     f32 d;
 
     if (a0->behavior == 1) {
-        if (v->unk_164 == 0x12) {
-            if (v->unk_168 != 1 && v->unk_164 != 1) v->unk_160 = 1;
-            v->unk_164 = -1;
+        if (v->finished_line == 0x12) {
+            if (v->current_line != 1 && v->finished_line != 1) v->queued_line = 1;
+            v->finished_line = -1;
         }
-        if ((u32)(v->unk_164 - 0x1D) < 5) {
-            if (v->unk_168 != 0 && v->unk_164 != 0) v->unk_160 = 0;
-            v->unk_164 = -1;
+        if ((u32)(v->finished_line - 0x1D) < 5) {
+            if (v->current_line != 0 && v->finished_line != 0) v->queued_line = 0;
+            v->finished_line = -1;
         }
-        if (v->unk_50 >= 0 && point_in_cuboid_us(hero_position_us, v->unk_50, 0) != 0) {
-            if (v->unk_168 != 2 && v->unk_164 != 2) v->unk_160 = 2;
-            v->unk_50 = -1;
+        if (v->cuboid_index2 >= 0 && point_in_cuboid_us(hero_position_us, v->cuboid_index2, 0) != 0) {
+            if (v->current_line != 2 && v->finished_line != 2) v->queued_line = 2;
+            v->cuboid_index2 = -1;
         }
-        if (v->unk_54 >= 0 && point_in_cuboid_us(hero_position_us, v->unk_54, 0) != 0) {
-            if (v->unk_168 != 3 && v->unk_164 != 3) v->unk_160 = 3;
-            v->unk_54 = -1;
+        if (v->cuboid_index3 >= 0 && point_in_cuboid_us(hero_position_us, v->cuboid_index3, 0) != 0) {
+            if (v->current_line != 3 && v->finished_line != 3) v->queued_line = 3;
+            v->cuboid_index3 = -1;
         }
-        if (v->unk_58 >= 0 && point_in_cuboid_us(hero_position_us, v->unk_58, 0) != 0 && moby_group_count(v->group2, -1, 0) == 0) {
-            if (v->unk_168 != 7 && v->unk_164 != 7) v->unk_160 = 7;
-            v->unk_58 = -1;
+        if (v->cuboid_index4 >= 0 && point_in_cuboid_us(hero_position_us, v->cuboid_index4, 0) != 0 && moby_group_count(v->group2, -1, 0) == 0) {
+            if (v->current_line != 7 && v->finished_line != 7) v->queued_line = 7;
+            v->cuboid_index4 = -1;
         }
-        if (v->unk_5C >= 0 && point_in_cuboid_us(hero_position_us, v->unk_5C, 0) != 0) {
-            if (v->unk_168 != 0x14 && v->unk_164 != 0x14) v->unk_160 = 0x14;
-            v->unk_5C = -1;
+        if (v->cuboid_index5 >= 0 && point_in_cuboid_us(hero_position_us, v->cuboid_index5, 0) != 0) {
+            if (v->current_line != 0x14 && v->finished_line != 0x14) v->queued_line = 0x14;
+            v->cuboid_index5 = -1;
         }
         if (v->group3 >= 0 && moby_group_count(v->group3, -1, 0) == 0) {
-            if (v->unk_168 != 6 && v->unk_164 != 6) v->unk_160 = 6;
+            if (v->current_line != 6 && v->finished_line != 6) v->queued_line = 6;
             v->group3 = -1;
         }
         if (v->group >= 0 && moby_group_count(v->group, -1, 0) == 0) {
-            if (v->unk_168 != 0x1C && v->unk_164 != 0x1C) v->unk_160 = 0x1C;
+            if (v->current_line != 0x1C && v->finished_line != 0x1C) v->queued_line = 0x1C;
             v->group = -1;
         }
         if (dist2_xy(hero_position_us, v->pos) > 2.0f) {
             *(vu0_q *)v->pos = *(vu0_q *)hero_position_us;
-            v->unk_68 = rand_int_us(600, 1200);
-        } else if (timer_tick_us(&v->unk_68) != 0) {
+            v->idle_line_timer = rand_int_us(600, 1200);
+        } else if (timer_tick_us(&v->idle_line_timer) != 0) {
             r = rand_int_us(0xE, 0xF);
-            if (r != v->unk_168 && r != v->unk_164) v->unk_160 = r;
-            v->unk_68 = 1800;
+            if (r != v->current_line && r != v->finished_line) v->queued_line = r;
+            v->idle_line_timer = 1800;
         }
-        if (v->unk_44 >= 0 && point_in_cuboid_us(hero_position_us, v->unk_44, 0) != 0) {
-            if (v->unk_168 != 0x17 && v->unk_164 != 0x17) v->unk_160 = 0x17;
-            v->unk_44 = -1;
+        if (v->cuboid_index >= 0 && point_in_cuboid_us(hero_position_us, v->cuboid_index, 0) != 0) {
+            if (v->current_line != 0x17 && v->finished_line != 0x17) v->queued_line = 0x17;
+            v->cuboid_index = -1;
         }
     } else if (a0->behavior == 2) {
-        if (v->unk_164 == 0x10) {
-            if (v->unk_168 != 1 && v->unk_164 != 1) v->unk_160 = 1;
-            v->unk_164 = -1;
+        if (v->finished_line == 0x10) {
+            if (v->current_line != 1 && v->finished_line != 1) v->queued_line = 1;
+            v->finished_line = -1;
         }
-        if ((u32)(v->unk_164 - 0x1D) < 5) {
-            if (v->unk_168 != 0 && v->unk_164 != 0) v->unk_160 = 0;
-            v->unk_164 = -1;
+        if ((u32)(v->finished_line - 0x1D) < 5) {
+            if (v->current_line != 0 && v->finished_line != 0) v->queued_line = 0;
+            v->finished_line = -1;
         }
-        t = ((FightHudCreate2MobyArrayHolostar *)(((struct Moby *)moby_array_holostar_us)[v->unk_0C].pvar))->unk_390;
+        t = ((FightHudCreate2MobyArrayHolostar *)(((struct Moby *)moby_array_holostar_us)[v->moby_index].pvar))->unk_390;
         if (t != v->unk_16C) {
             if (t == 2) {
-                if (v->unk_168 != 4 && v->unk_164 != 4) v->unk_160 = 4;
+                if (v->current_line != 4 && v->finished_line != 4) v->queued_line = 4;
             }
             if (t == 3) {
-                if (v->unk_168 != 0x11 && v->unk_164 != 0x11) v->unk_160 = 0x11;
+                if (v->current_line != 0x11 && v->finished_line != 0x11) v->queued_line = 0x11;
             }
             if (t == 5) {
-                if (v->unk_168 != 5 && v->unk_164 != 5) v->unk_160 = 5;
+                if (v->current_line != 5 && v->finished_line != 5) v->queued_line = 5;
             }
             if (t == 7) {
-                if (v->unk_168 != 0x13 && v->unk_164 != 0x13) v->unk_160 = 0x13;
+                if (v->current_line != 0x13 && v->finished_line != 0x13) v->queued_line = 0x13;
             }
             v->unk_16C = t;
         }
-        if (v->unk_24 <= 0.0f) {
-            if (v->unk_168 != 0x1B && v->unk_164 != 0x1B) v->unk_160 = 0x1B;
+        if (v->opponent_health_ratio <= 0.0f) {
+            if (v->current_line != 0x1B && v->finished_line != 0x1B) v->queued_line = 0x1B;
         } else {
-            d = v->unk_24 - v->unk_20;
+            d = v->opponent_health_ratio - v->hero_health_ratio;
             if (d > 0.5f && v->unk_1C < 5) {
-                if (v->unk_168 != 0x1A && v->unk_164 != 0x1A) v->unk_160 = 0x1A;
+                if (v->current_line != 0x1A && v->finished_line != 0x1A) v->queued_line = 0x1A;
                 v->unk_1C = 5;
             } else if (d > 0.4f && v->unk_1C < 4) {
-                if (v->unk_168 != 0x16 && v->unk_164 != 0x16) v->unk_160 = 0x16;
+                if (v->current_line != 0x16 && v->finished_line != 0x16) v->queued_line = 0x16;
                 v->unk_1C = 4;
             } else if (d > 0.3f && v->unk_1C < 3) {
-                if (v->unk_168 != 0x15 && v->unk_164 != 0x15) v->unk_160 = 0x15;
+                if (v->current_line != 0x15 && v->finished_line != 0x15) v->queued_line = 0x15;
                 v->unk_1C = 3;
             } else if (d > 0.2f && v->unk_1C < 2) {
-                if (v->unk_168 != 0x19 && v->unk_164 != 0x19) v->unk_160 = 0x19;
+                if (v->current_line != 0x19 && v->finished_line != 0x19) v->queued_line = 0x19;
                 v->unk_1C = 4;
             } else if (d > 0.4f && v->unk_1C < 1) {
-                if (v->unk_168 != 0x18 && v->unk_164 != 0x18) v->unk_160 = 0x18;
+                if (v->current_line != 0x18 && v->finished_line != 0x18) v->queued_line = 0x18;
                 v->unk_1C = 1;
             }
         }
     }
     if (sound_stream_state_us.channels[1].handle == 0 && sound_stream_state_us.voice_request == -1 && sound_stream_state_us.channels[2].handle == 0) {
-        if (v->unk_168 >= 0) {
-            v->unk_164 = v->unk_168;
-            v->unk_168 = -1;
+        if (v->current_line >= 0) {
+            v->finished_line = v->current_line;
+            v->current_line = -1;
         }
-        t = v->unk_160;
+        t = v->queued_line;
         if (t >= 0) {
-            v->unk_160 = -1;
-            v->unk_168 = t;
-            stream_voice_request_us((v->unk_D0[t] & 0x3FFF) + 6000, 0);
+            v->queued_line = -1;
+            v->current_line = t;
+            stream_voice_request_us((v->line_sounds[t] & 0x3FFF) + 6000, 0);
         }
     }
     if (sound_stream_state_us.channels[1].state == 0 && sound_stream_state_us.channels[2].state == 3 && sound_stream_state_us.channels[2].track < 0x1B58) {

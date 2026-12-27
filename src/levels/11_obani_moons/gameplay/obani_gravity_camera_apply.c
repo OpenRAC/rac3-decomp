@@ -302,7 +302,7 @@ void obani_gravity_camera_apply(ObaniGravityCameraObject *level_camera)
 /* localdecomp:end func_L11_003C7B60 */
 
 /* localdecomp:start func_L11_003C84F0 */
-/* struct CameraTransform volume update entry: runs `obani_gravity_camera_apply` and returns 0. */
+/* Camera volume update entry: runs `obani_gravity_camera_apply` and returns 0. */
 s32 obani_gravity_camera_update(ObaniGravityCameraObject *level_camera) {
     obani_gravity_camera_apply(level_camera);
     return 0;

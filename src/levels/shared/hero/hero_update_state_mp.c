@@ -617,7 +617,7 @@ void hero_update_state_mp(void *hero_data) {
             if (hero_ledge_search_mp(ratchet, &pos, &ratchet->rotation, &hit) == 0) {
                 break;
             }
-            vec_sub_ba(&ratchet->velocity, &hit.unk_00, &ratchet->position);
+            vec_sub_ba(&ratchet->velocity, &hit.hang_pos, &ratchet->position);
             vec_set_length(&ratchet->velocity, &ratchet->velocity, hero_ledge_shimmy_frame_speeds[(s32)ratchet->anim_frame] * 0.5f);
             break;
         }

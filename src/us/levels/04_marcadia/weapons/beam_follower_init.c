@@ -54,7 +54,7 @@ void beam_follower_init_us(struct Moby *a0, struct BeamFollowerRecord *a1) {
 
     a0->update_dist = 0x20;
     a0->draw_dist = 0x20;
-    *(vu0_v4 *)&a1->unk_2C0 = *(vu0_v4 *)&a0->position;
+    *(vu0_v4 *)&a1->goal = *(vu0_v4 *)&a0->position;
     p = moby_group_table_marcadia_us[a1->moby_group];
 
     for (;;) {
@@ -67,7 +67,7 @@ void beam_follower_init_us(struct Moby *a0, struct BeamFollowerRecord *a1) {
         if (e == 0) break;
         e->mode_flags |= 0x41;
         if (e->oclass == 0x1860) {
-            a1->unk_12C = e;
+            a1->receiver = e;
             e->parent = a0;
             moby_point_position_us(a0, 0, &t);
             *(vu0_v4 *)&e->position = t;
@@ -96,21 +96,21 @@ void beam_follower_init_us(struct Moby *a0, struct BeamFollowerRecord *a1) {
     a0->mode_flags |= 0x100;
     walker_set_params(a0, 0.00222222228f, turn, 0.00130899693f, 0.0349065885f);
     a1->unk_300 = 0;
-    *(vu0_v4 *)&a1->unk_2E0 = *(vu0_v4 *)&a0->position;
-    *(vu0_v4 *)&a1->unk_2F0 = *(vu0_v4 *)&a0->rotation;
+    *(vu0_v4 *)&a1->position = *(vu0_v4 *)&a0->position;
+    *(vu0_v4 *)&a1->rotation = *(vu0_v4 *)&a0->rotation;
     refractor_spinner_init(a0, a1->speed, a1->angle, a1->joint_mod, 0);
-    a1->unk_130 = 0x5A;
+    a1->timer = 0x5A;
     if (a0->mission != 0xFF) {
         if ((progress_flags_us[a0->mission + (D_001D545C_sda_00365950 << 4)] & 0x80) != 0) {
-            q = cuboid_table_us + (a1->unk_13C << 7);
+            q = cuboid_table_us + (a1->cuboid_index << 7);
             v = *(vu0_q *)&q->position;
             *(vu0_q *)&a0->position = v;
-            *(vu0_q *)&a1->unk_2C0 = v;
+            *(vu0_q *)&a1->goal = v;
             *(vu0_v4 *)&a0->rotation = q->angles;
             mat3_from_euler_vu0_us(&a0->matrix[0], pos);
             moby_attachments_place(a0, a1->links);
-            *(vu0_v4 *)&a1->unk_2E0 = *(vu0_v4 *)&a0->position;
-            *(vu0_v4 *)&a1->unk_2F0 = *(vu0_v4 *)&a0->rotation;
+            *(vu0_v4 *)&a1->position = *(vu0_v4 *)&a0->position;
+            *(vu0_v4 *)&a1->rotation = *(vu0_v4 *)&a0->rotation;
             a1->unk_300 = 1;
         }
     }

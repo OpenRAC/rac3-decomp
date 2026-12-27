@@ -11,15 +11,15 @@ typedef struct {
     u8 pad0[0x20];
     f32 unk_20[16];
     f32 unk_60[16];
-    GatlingVec4 unk_A0;
+    GatlingVec4 position;
     u8 padB0[0x230 - 0xB0];
-    GatlingVec4 unk_230;
+    GatlingVec4 ground_normal;
     u8 pad240[0x10];
-    GatlingVec4 unk_250;
+    GatlingVec4 down_dir;
     u8 pad260[0x2AC - 0x260];
-    f32 unk_2AC;
+    f32 ground_distance;
     u8 pad2B0[0x2DE - 0x2B0];
-    s16 unk_2DE;
+    s16 air_frames;
     u8 pad2E0[0x33E - 0x2E0];
     s16 unk_33E;
     u8 pad340[0x1290 - 0x340];
@@ -56,15 +56,15 @@ void hero_align_to_gravity_mp_us(u8 *s) {
     off.f[2] = 0.8f;
     vec4_transform_us(&fwd, &fwd, (u8 *)p->unk_20);
     a = 0.0350000001f;
-    pos.q = p->unk_230.q;
+    pos.q = p->ground_normal.q;
     b = 0.300000012f;
     if (p->mode == 2) {
-        vec_scale_us(&pos, &p->unk_250, -1.0f);
+        vec_scale_us(&pos, &p->down_dir, -1.0f);
     }
-    if (p->mode == 1 && (p->unk_2DE < 10 || p->unk_2AC < 1.0f)) {
-        pos.q = p->unk_230.q;
+    if (p->mode == 1 && (p->air_frames < 10 || p->ground_distance < 1.0f)) {
+        pos.q = p->ground_normal.q;
     }
-    if (p->unk_2DE != 0 && p->unk_33E != 0) {
+    if (p->air_frames != 0 && p->unk_33E != 0) {
         b = 0.00100000005f;
         a = b;
     }
@@ -75,7 +75,7 @@ void hero_align_to_gravity_mp_us(u8 *s) {
     if (p->unk_1310 != 0) {
         vec_rotate_by_matrix_us(p->unk_1290, p->unk_1290, (u8 *)m);
     }
-    if (p->mode == 1 && p->unk_2DE != 0) {
+    if (p->mode == 1 && p->air_frames != 0) {
         vec4_transform_us(&off, &off, (u8 *)m);
         __asm__ __volatile__(
             "lqc2 $vf1, %2\n"
@@ -88,7 +88,7 @@ void hero_align_to_gravity_mp_us(u8 *s) {
             "lqc2 $vf2, %1\n"
             "vadd.xyz $vf1, $vf1, $vf2\n"
             "sqc2 $vf1, %0\n"
-            : "+m"(p->unk_A0), "=m"(tmp) : "m"(off), "m"(fwd) : "memory");
+            : "+m"(p->position), "=m"(tmp) : "m"(off), "m"(fwd) : "memory");
     }
 }
 /* localdecomp:end func_L39_0062DA98 */

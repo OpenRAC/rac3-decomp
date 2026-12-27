@@ -275,7 +275,7 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ s32 cuboid_index;
-    /* 0x04 */ s32 unk_04;
+    /* 0x04 */ s32 cuboid_index2;
     /* 0x08 */ u8 unk_08;
     /* 0x09 */ s8 unk_09;
     /* 0x0A */ u8 ba;
@@ -288,7 +288,7 @@ typedef struct {
     /* 0x14 */ s32 unk_14;
     /* 0x18 */ u8 unk_18[8];
     /* 0x20 */ s32 unk_20[4];
-    /* 0x30 */ s32 unk_30;
+    /* 0x30 */ s32 moby_index;
     /* 0x34 */ s32 unk_34;
     /* 0x38 */ s8 message_index;
     /* 0x39 */ u8 unk_39;
@@ -474,7 +474,7 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ u8 unk_00[0x14];
-    /* 0x14 */ s32 unk_14;
+    /* 0x14 */ s32 timer;
 } ExplosionOwnerVars;
 
 typedef struct {
@@ -802,17 +802,17 @@ typedef struct {
 typedef struct {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ vu0_q pos;
-    /* 0x20 */ u8 unk_20;
+    /* 0x20 */ u8 state;
     /* 0x21 */ u8 unk_21[2];
-    /* 0x23 */ u8 unk_23;
+    /* 0x23 */ u8 opacity;
     /* 0x24 */ u8 unk_24[8];
-    /* 0x2C */ f32 unk_2C;
-    /* 0x30 */ u8 unk_30;
-    /* 0x31 */ u8 unk_31;
-    /* 0x32 */ u16 unk_32;
-    /* 0x34 */ u16 unk_34;
+    /* 0x2C */ f32 scale;
+    /* 0x30 */ u8 update_dist;
+    /* 0x31 */ u8 in_view;
+    /* 0x32 */ u16 draw_dist;
+    /* 0x34 */ u16 mode_flags;
     /* 0x36 */ u8 unk_36[0x32];
-    /* 0x68 */ QuantumWaveVars *unk_68;
+    /* 0x68 */ QuantumWaveVars *pvar;
     /* 0x6C */ u8 unk_6C[0x54];
     /* 0xC0 */ u8 unk_C0[0x10];
     /* 0xD0 */ u8 unk_D0[0x20];
@@ -866,7 +866,7 @@ typedef struct {
     /* 0x00 */ s16 unk_00;
     /* 0x02 */ u8 unk_02;
     /* 0x03 */ u8 unk_03;
-    /* 0x04 */ u8 *unk_04;
+    /* 0x04 */ u8 *owner;
     /* 0x08 */ u8 pad8[8];
     /* 0x10 */ f32 off[3];
 } ShieldSparkleFollow;
@@ -876,11 +876,11 @@ typedef struct {
     /* 0x01 */ u8 unk_01;
     /* 0x02 */ u8 unk_02;
     /* 0x03 */ u8 unk_03;
-    /* 0x04 */ u32 unk_04;
+    /* 0x04 */ u32 color;
     /* 0x08 */ u8 unk_08;
     /* 0x09 */ u8 unk_09;
     /* 0x0A */ s16 unk_0A;
-    /* 0x0C */ f32 unk_0C;
+    /* 0x0C */ f32 size;
     /* 0x10 */ f32 pos[4];
     /* 0x20 */ ShieldSparkleFollow hit_pos;
 } ShieldSparkle;
@@ -951,7 +951,7 @@ typedef struct {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ vu0_v4 pos;
     /* 0x20 */ u8 unk_20[0x14];
-    /* 0x34 */ u16 unk_34;
+    /* 0x34 */ u16 mode_flags;
     /* 0x36 */ u8 unk_36[0x32];
     /* 0x68 */ TeleportRingVars *s;
     /* 0x6C */ u8 unk_6C[0x74];
@@ -1030,12 +1030,12 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ s32 unk_14;
+    /* 0x10 */ f32 radius;
+    /* 0x14 */ s32 timer;
     /* 0x18 */ f32 unk_18;
     /* 0x1C */ s32 unk_1C;
     /* 0x20 */ u8 unk_20[4];
-    /* 0x24 */ s32 unk_24;
+    /* 0x24 */ s32 flash_alpha;
     /* 0x28 */ s32 slot;
 } ExplosionEffectUpdateExplosionVars;
 

@@ -69,13 +69,13 @@ static __inline__ s32 scale_003DE4F0(s32 n) {
 
 static __inline__ void timer_003DE4F0(struct InfectorBlobRecord *q, s32 w, f32 t) {
     struct WeaponRow *row = &weapon_table_l01_us[item_weapon_rows_us[w]];
-    q->unk_38 = (s32)(row->damage / q->unk_00 * t);
+    q->unk_38 = (s32)(row->damage / q->health * t);
 }
 
 static __inline__ void mark_003DE4F0(struct InfectorBlobRecord *q, s32 w) {
     extern void help_show(s32, s32);
 
-    q->unk_2F = 1;
+    q->infected = 1;
     D_L01_001DB034++;
     if (D_001A7E18_003DE4F0.active == 0 && D_L01_001DB034 >= 6) {
         help_show(0x1518, 0x123);
@@ -246,11 +246,11 @@ void infector_blob_update_us(struct Moby *m) {
     if (hero_ground_carry_check() != 0) {
         vec_copy_unless_flag(&m->position, &m->position);
     }
-    timer_tick_us(&v->unk_2C);
+    timer_tick_us(&v->timer);
     if (m->state == 0) {
         old = m->position;
         vec_add_ab(&m->position, &m->position, v);
-        projectile_curve_update(v->unk_28, v, 0);
+        projectile_curve_update(v->curve, v, 0);
         vec_set_length_us(v, v, vec_length_us(v) * 0.995f);
         projectile_gravity(&m->position, v, 0.004055556f);
         ext = D_L01_001DF5C0_003DE4F0;
@@ -277,9 +277,9 @@ void infector_blob_update_us(struct Moby *m) {
         kind = material_class(sweep.result);
         m->position = sweep.position;
         v->vel = sweep.vel;
-        quat_rotate_vec_us(m->matrix, m->matrix, v->unk_10);
-        quat_rotate_vec_us(&m->matrix[1], &m->matrix[1], v->unk_10);
-        quat_rotate_vec_us(&m->matrix[2], &m->matrix[2], v->unk_10);
+        quat_rotate_vec_us(m->matrix, m->matrix, v->axis);
+        quat_rotate_vec_us(&m->matrix[1], &m->matrix[1], v->axis);
+        quat_rotate_vec_us(&m->matrix[2], &m->matrix[2], v->axis);
         if (hits > 0) {
             s32 n, i, best;
             f32 d, dist, bestd, len;
@@ -343,15 +343,15 @@ void infector_blob_update_us(struct Moby *m) {
                 quat_rotate_vec_us(&v90, &v90, &vA0);
             }
             {
-                f32 spin = ((f32)v->unk_20 + 1.0f) * 0.017453292f * 0.016666668f;
-                quaternion_from_axis_angle_us(rand_range_us(spin, spin), v->unk_10, &v90);
+                f32 spin = ((f32)v->timer2 + 1.0f) * 0.017453292f * 0.016666668f;
+                quaternion_from_axis_angle_us(rand_range_us(spin, spin), v->axis, &v90);
             }
-            if (v->unk_2C <= 0) {
+            if (v->timer <= 0) {
                 moby_play_sound_us(0, 0, m);
-                v->unk_2C = 7;
+                v->timer = 7;
             }
             if (vec_length_us(v) <= 0.008333334f) {
-                v->unk_20 = 0;
+                v->timer2 = 0;
             }
         }
         {
@@ -392,7 +392,7 @@ void infector_blob_update_us(struct Moby *m) {
                 break;
             }
         }
-        if (timer_tick_short_us(&v->unk_20) != 0 || (hits > 0 && (kind == 1 || kind == 2))) {
+        if (timer_tick_short_us(&v->timer2) != 0 || (hits > 0 && (kind == 1 || kind == 2))) {
             kill = 1;
         }
         if (kill != 0) {
@@ -476,7 +476,7 @@ void infector_blob_update_us(struct Moby *m) {
                     }
                 }
             }
-            projectile_curve_release(v->unk_28);
+            projectile_curve_release(v->curve);
             moby_remove_us(m);
             return;
         }

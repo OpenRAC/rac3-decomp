@@ -60,45 +60,45 @@ void fps_cam_place_us(void *o_, void *a, void *b) {
         }
     }
     if (len == 0.0f) {
-        o->unk_30 = *pv0;
+        o->pos = *pv0;
         return;
     }
-    if (o->unk_E0 & 4) {
-        o->unk_E0 &= ~4;
-        approach_eased_us((&o->len), &o->unk_128, 0.0f, 0.0222222228f, 0.0444444455f, 1.33333337f);
+    if (o->flags & 4) {
+        o->flags &= ~4;
+        approach_eased_us((&o->len), &o->vel_x, 0.0f, 0.0222222228f, 0.0444444455f, 1.33333337f);
     } else {
         vec_rotate_by_matrix_us(&v50, &o->unk_C0[0], o);
         vec_set_length_us(&v50, &v50, len + 0.5f);
         vec_add_ab(&v50, &v50, &v30);
         if (coll_line_us(pv0, &v50, 4, o->skip_moby, 0) != 0) {
             *(vu0_q *)&v60 = *(vu0_q *)&coll_result_us.pos;
-            if (coll_result_us.moby != 0 && coll_result_us.moby->oclass != 0xD54 && ball_damage_us(&o->unk_30, 0, 0.51f, o->skip_moby, 0) != 0) {
+            if (coll_result_us.moby != 0 && coll_result_us.moby->oclass != 0xD54 && ball_damage_us(&o->pos, 0, 0.51f, o->skip_moby, 0) != 0) {
                 len = vec_distance_us(&v30, &v60) - 0.5f;
             } else if (coll_line_us(pv0, &v50, 2, o->skip_moby, 0) != 0) {
                 len = vec_distance_us(&v30, &coll_result_us.pos) - 0.5f;
             }
             if (len < 0.0f) {
-                o->unk_30 = *pv0;
+                o->pos = *pv0;
                 return;
             }
         }
         if (len < o->len) {
             o->len = len;
-            o->unk_128 = 0.0f;
+            o->vel_x = 0.0f;
         } else if (len > o->len) {
-            if (o->unk_128 < 0.0f) {
-                o->unk_128 = 0.0f;
+            if (o->vel_x < 0.0f) {
+                o->vel_x = 0.0f;
             }
-            approach_eased_us((&o->len), &o->unk_128, len, 0.00555555569f, 0.00555555569f, 0.333333343f);
+            approach_eased_us((&o->len), &o->vel_x, len, 0.00555555569f, 0.00555555569f, 0.333333343f);
         }
     }
-    vec_rotate_by_matrix_us(&o->unk_30, &o->unk_C0[0], o);
-    vec_set_length_us(&v40, &o->unk_30, o->len - 1.0f);
-    vec_set_length_us(&o->unk_30, &o->unk_30, o->len);
-    vec_add_ba(&o->unk_30, &o->unk_30, &v30);
+    vec_rotate_by_matrix_us(&o->pos, &o->unk_C0[0], o);
+    vec_set_length_us(&v40, &o->pos, o->len - 1.0f);
+    vec_set_length_us(&o->pos, &o->pos, o->len);
+    vec_add_ba(&o->pos, &o->pos, &v30);
     vec_add_ba(&v40, &v40, pv0);
-    if (coll_sphere_cast(&v40, &o->unk_30, 0x104, fps_cam_end_sphere_radius_us, o->skip_moby) < 1.0f) {
-        *(vu0_q *)&o->unk_30 = *(vu0_q *)&coll_result_us.corrected;
+    if (coll_sphere_cast(&v40, &o->pos, 0x104, fps_cam_end_sphere_radius_us, o->skip_moby) < 1.0f) {
+        *(vu0_q *)&o->pos = *(vu0_q *)&coll_result_us.corrected;
     }
     mat3_from_euler_vu0_us(m70, &o->unk_C0[16]);
     matrix_multiply_us(o, o, m70);

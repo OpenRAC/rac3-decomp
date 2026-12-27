@@ -38,7 +38,7 @@ void platform_rider_update_vidcomic_unnamed(struct Moby *moby) {
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        moby_carry_pose(moby, vidcomic_boss_moby_array_base + (pvars->unk_F0 << 8), &moby->position, &moby->rotation,
+        moby_carry_pose(moby, vidcomic_boss_moby_array_base + (pvars->moby_index << 8), &moby->position, &moby->rotation,
                           (u8 *)&carried_move, (u8 *)&side_axis);
         carried_move.z = 0.0f;
         vec_sub_ba(&d, &carried_move, &moby->position);

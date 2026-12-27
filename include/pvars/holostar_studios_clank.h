@@ -4,6 +4,7 @@
 /* Pvars, the own data behind Moby.pvars, of the moby classes in the holostar studios clank code.
    Fields named unk_XX are read or written, but their meaning is not known. */
 
+#include "structs/shared_gameplay_records.h"
 #include "common.h"
 #include "vu0.h"
 #include "structs/enemy.h"
@@ -12,18 +13,10 @@ struct Moby;
 
 /* Used by blade_enemy_die and blade_enemy_init. */
 struct BladeEnemyVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
-    /* 0x070 */ f32 unk_70;
-    /* 0x074 */ f32 unk_74;
-    /* 0x078 */ f32 unk_78;
-    /* 0x07C */ f32 unk_7C;
-    /* 0x080 */ f32 unk_80;
-    /* 0x084 */ u8 unk_84[0x18];
-    /* 0x09C */ f32 unk_9C;
-    /* 0x0A0 */ f32 unk_A0;
-    /* 0x0A4 */ f32 unk_A4;
-    /* 0x0A8 */ u8 unk_A8[0x168];
+    /* 0x070 */ struct WalkerRecord walker;
+    /* 0x160 */ u8 unk_160[0xB0];
     /* 0x210 */ s32 unk_210;
     /* 0x214 */ u8 unk_214[4];
     /* 0x218 */ s32 unk_218;
@@ -36,7 +29,7 @@ struct BladeEnemyVars {
     /* 0x244 */ s32 unk_244;
     /* 0x248 */ u8 unk_248[4];
     /* 0x24C */ f32 rotation_z;
-    /* 0x250 */ vu0_v4 unk_250;
+    /* 0x250 */ vu0_v4 start_position;
     /* 0x260 */ u8 unk_260[0x30];
     /* 0x290 */ vu0_v4 unk_290;
     /* 0x2A0 */ u8 unk_2A0[0x10];
@@ -126,9 +119,9 @@ struct Enemy1be3L23Vars {
 
 /* Used by enemy_1be3_move. */
 struct Enemy1be3Vars {
-    /* 0x000 */ u8 unk_00[0xa8];
-    /* 0x0A8 */ s32 unk_A8;
-    /* 0x0AC */ u8 unk_AC[0x21c];
+    /* 0x000 */ u8 unk_00[0x70];
+    /* 0x070 */ struct WalkerRecord walker;
+    /* 0x160 */ u8 unk_160[0x168];
     /* 0x2C8 */ s32 mode;
     /* 0x2CC */ u8 unk_2CC[0x44];
     /* 0x310 */ vu0_v4 position;
@@ -137,7 +130,7 @@ struct Enemy1be3Vars {
 
 /* Used by falling_prop_b_update. */
 struct FallingPropBVars {
-    /* 0x00 */ s32 unk_00;
+    /* 0x00 */ s32 tie_group;
     /* 0x04 */ f32 height;
     /* 0x08 */ s32 sound;
     /* 0x0C */ u8 unk_0C[4];
@@ -148,7 +141,7 @@ struct FallingPropBVars {
 /* Used by fight_hud_update. */
 struct FightHudVars {
     /* 0x000 */ u8 unk_00[0xc];
-    /* 0x00C */ s32 unk_0C;
+    /* 0x00C */ s32 moby_index;
     /* 0x010 */ u8 unk_10[0x10];
     /* 0x020 */ f32 unk_20;
     /* 0x024 */ f32 unk_24;
@@ -210,15 +203,11 @@ struct HangingPropDustVars {
 
 /* Used by holostar_boss_advance_stage and holostar_boss_upkeep. */
 struct HolostarBossL23Vars {
-    /* 0x000 */ u8 unk_00[0x30];
-    /* 0x030 */ f32 unk_30;
-    /* 0x034 */ s16 unk_34;
-    /* 0x036 */ u8 unk_36[0x12a];
+    /* 0x000 */ struct EnemyBlocks blocks;
+    /* 0x030 */ struct DamageRecord damage;
+    /* 0x070 */ u8 unk_70[0xF0];
     /* 0x160 */ struct ColourPulse pulse;
-    /* 0x170 */ u8 unk_170[0x10];
-    /* 0x180 */ void *target;
-    /* 0x184 */ s16 unk_184;
-    /* 0x186 */ u8 unk_186[0xa];
+    /* 0x170 */ struct TargetInfo target_info;
     /* 0x190 */ vu0_v4 look;
     /* 0x1A0 */ u8 unk_1A0[0x160];
     /* 0x300 */ s32 unk_300;
@@ -250,16 +239,10 @@ struct HolostarBossDebugLinesVars {
 
 /* Used by holostar_boss_init. */
 struct HolostarBossVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
-    /* 0x070 */ f32 unk_70;
-    /* 0x074 */ f32 unk_74;
-    /* 0x078 */ f32 unk_78;
-    /* 0x07C */ f32 unk_7C;
-    /* 0x080 */ f32 unk_80;
-    /* 0x084 */ u8 unk_84[0x24];
-    /* 0x0A8 */ s32 unk_A8;
-    /* 0x0AC */ u8 unk_AC[0x1f8];
+    /* 0x070 */ struct WalkerRecord walker;
+    /* 0x160 */ u8 unk_160[0x144];
     /* 0x2A4 */ f32 unk_2A4;
     /* 0x2A8 */ u8 unk_2A8[0x10];
     /* 0x2B8 */ f32 unk_2B8;
@@ -288,7 +271,7 @@ struct HolostarBossVars {
     /* 0x344 */ s32 unk_344;
     /* 0x348 */ s32 unk_348;
     /* 0x34C */ s32 unk_34C;
-    /* 0x350 */ vu0_v4 unk_350;
+    /* 0x350 */ vu0_v4 start_position;
     /* 0x360 */ vu0_v4 unk_360;
     /* 0x370 */ vu0_v4 pos;
     /* 0x380 */ s32 unk_380;
@@ -319,7 +302,7 @@ struct HolostarFightVars {
     /* 0x000 */ s32 unk_00;
     /* 0x004 */ s32 unk_04;
     /* 0x008 */ s32 moby_index;
-    /* 0x00C */ s32 unk_0C;
+    /* 0x00C */ s32 boss_moby_index;
     /* 0x010 */ struct Moby *owner;
     /* 0x014 */ s32 flag;
     /* 0x018 */ s32 flag2;
@@ -346,7 +329,7 @@ struct HolostarFightVars {
     /* 0x06C */ u8 unk_6C[4];
     /* 0x070 */ vu0_v4 last_hero_position;
     /* 0x080 */ s32 moby_index2;
-    /* 0x084 */ s32 unk_84;
+    /* 0x084 */ s32 moby_index3;
     /* 0x088 */ s32 group_88;
     /* 0x08C */ s32 cuboid_index;
     /* 0x090 */ s32 group_90;
@@ -362,9 +345,9 @@ struct HolostarFightVars {
     /* 0x0B8 */ s32 cuboid_index2;
     /* 0x0BC */ u8 unk_BC[4];
     /* 0x0C0 */ s32 cuboid_index3;
-    /* 0x0C4 */ s32 unk_C4;
-    /* 0x0C8 */ s32 unk_C8;
-    /* 0x0CC */ s32 unk_CC;
+    /* 0x0C4 */ s32 cuboid_index4;
+    /* 0x0C8 */ s32 cuboid_index5;
+    /* 0x0CC */ s32 cuboid_index6;
     /* 0x0D0 */ u8 unk_D0[0x90];
     /* 0x160 */ s32 queued_line;
     /* 0x164 */ s32 finished_line;
@@ -455,7 +438,7 @@ struct StraightShooterL23Vars {
     /* 0x04 */ s32 unk_04;
     /* 0x08 */ f32 unk_08;
     /* 0x0C */ u8 unk_0C[4];
-    /* 0x10 */ vu0_v4 unk_10;
+    /* 0x10 */ vu0_v4 start_position;
 };
 
 /* Used by swing_gate_negative_update and swing_gate_positive_update. */
@@ -470,24 +453,22 @@ struct VecAddBaQVars {
 
 /* Used by wave_enemy_init, wave_enemy_post_update and 3 more. */
 struct WaveEnemyVars {
-    /* 0x000 */ u8 unk_00[0x30];
-    /* 0x030 */ f32 unk_30;
-    /* 0x034 */ s16 unk_34;
-    /* 0x036 */ u8 unk_36[0x3a];
-    /* 0x070 */ f32 unk_70;
-    /* 0x074 */ f32 unk_74;
-    /* 0x078 */ f32 unk_78;
-    /* 0x07C */ f32 unk_7C;
-    /* 0x080 */ f32 unk_80;
+    /* 0x000 */ struct EnemyBlocks blocks;
+    /* 0x030 */ struct DamageRecord damage;
+    /* 0x070 */ f32 walker_radius;
+    /* 0x074 */ f32 clearance;
+    /* 0x078 */ f32 step_up;
+    /* 0x07C */ f32 step_down;
+    /* 0x080 */ f32 max_slope;
     /* 0x084 */ u8 unk_84[0x14];
-    /* 0x098 */ f32 unk_98;
+    /* 0x098 */ f32 max_speed;
     /* 0x09C */ s32 unk_9C;
-    /* 0x0A0 */ f32 unk_A0;
-    /* 0x0A4 */ f32 unk_A4;
-    /* 0x0A8 */ s32 unk_A8;
+    /* 0x0A0 */ f32 turn_limit;
+    /* 0x0A4 */ f32 stop_distance;
+    /* 0x0A8 */ s32 walker_flags;
     /* 0x0AC */ u8 unk_AC[0xb4];
     /* 0x160 */ struct HitReaction reaction;
-    /* 0x220 */ u8 unk_220[0x20];
+    /* 0x220 */ struct TargetInfo target_info;
     /* 0x240 */ s32 timer;
     /* 0x244 */ f32 unk_244;
     /* 0x248 */ s32 path_index2;

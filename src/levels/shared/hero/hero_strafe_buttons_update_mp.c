@@ -300,7 +300,7 @@ void hero_idle_look_mp(struct MpHero *ratchet) {
     if (sequence >= 3) {
         return;
     }
-    if (ratchet->unk_2454 != 0) {
+    if (ratchet->best != 0) {
         return;
     }
     if ((u32)(sequence - 1) < 2) {
@@ -451,7 +451,7 @@ void hero_look_at_target_mp(struct MpHero *ratchet) {
     if ((DecU_0063C840(ratchet->state_type) ^ 1) != 0 && (DecU_0063C840(ratchet->state_type) ^ 4) != 0 &&
         (DecU_0063C840(ratchet->state_type) ^ 2) != 0 && (DecU_0063C840(ratchet->state_type) ^ 7) != 0 &&
         DecU_0063C840(ratchet->state_type) != 0) {
-        ratchet->unk_2454 = 0;
+        ratchet->best = 0;
     } else {
         vu0_v4 target_pos;
         vu0_v4 eye;
@@ -466,11 +466,11 @@ void hero_look_at_target_mp(struct MpHero *ratchet) {
                 if (record == 0) {
                     continue;
                 }
-                if (record->unk_08 == ratchet->team) {
+                if (record->team == ratchet->team) {
                     continue;
                 }
                 dist = vec_distance_xy(&ratchet->position, &moby->position);
-                if ((f32)record->unk_28 < dist) {
+                if ((f32)record->look_distance < dist) {
                     continue;
                 }
                 angle = angle_between(fast_atan2(moby->position.x - ratchet->position.x,
@@ -484,13 +484,13 @@ void hero_look_at_target_mp(struct MpHero *ratchet) {
                     continue;
                 }
                 score = angle * dist + dist;
-                if (moby == (u8 *)ratchet->unk_2454) {
+                if (moby == (u8 *)ratchet->best) {
                     score -= 1.5f;
                     if (score < 0.0f) {
                         score = 0.0f;
                     }
                 }
-                priority = (f32)record->unk_29;
+                priority = (f32)record->look_priority;
                 if (priority > best_priority || score < best_score) {
                     if (best_priority < priority) {
                         best_priority = priority;
@@ -499,26 +499,26 @@ void hero_look_at_target_mp(struct MpHero *ratchet) {
                     best = moby;
                 }
             }
-            ratchet->unk_2454 = best;
+            ratchet->best = best;
         }
-        if ((u8 *)ratchet->unk_2454 != 0) {
+        if ((u8 *)ratchet->best != 0) {
             hero_point_local_mp(ratchet, &target_pos, 1, 0.0f, 0.0f, 1.2000000476837158f);
-            eye = ((MpHeroUnk2454 *)ratchet->unk_2454)->eye;
+            eye = ((MpHeroUnk2454 *)ratchet->best)->eye;
             hero_raise_along_up(ratchet, &eye, &eye, 0.5f);
             if (coll_line(&target_pos, &eye, 2, 0, 0)) {
-                ratchet->unk_2454 = 0;
+                ratchet->best = 0;
             }
         }
     }
-    if ((u8 *)ratchet->unk_2454 != 0 || has_lock) {
-    p = has_lock ? (u8 *)ratchet->hand_gun_target : ratchet->unk_2454;
+    if ((u8 *)ratchet->best != 0 || has_lock) {
+    p = has_lock ? (u8 *)ratchet->hand_gun_target : ratchet->best;
     target_pos = p->position;
     q = moby_damage_record(p);
     if (q != 0) {
         if (has_lock) {
             target_pos.z += q->aim_height;
         } else {
-            target_pos.z += (f32)q->unk_2A * 0.125f;
+            target_pos.z += (f32)q->look_height * 0.125f;
         }
     }
     if (has_lock) {

@@ -151,10 +151,10 @@ void font_print_window_mp(void *window, f32 sx, f32 sy, long color, char *text, 
                         s32 nx;
                         i += font_decode_char(str, i, &glyph);
                         e = (FontGlyph *)(glyph * 8 + font_current_glyphs_mp);
-                        if (e->unk_04 & 0x1F800000) {
-                            f32 b = (f32)(s32)(((e->unk_00 >> 25) + 2) & 0xFC) * quarter_scale;
-                            f32 adv = (kern + (f32)(((e->unk_04 >> 29) + 2) & 0xFC)) * quarter_scale + (f32)((e->unk_04 >> 23) & 0x3F) * sx;
-                            f32 w = (f32)((e->unk_04 >> 23) & 0x3F) * sx;
+                        if (e->metrics & 0x1F800000) {
+                            f32 b = (f32)(s32)(((e->page_and_kerning >> 25) + 2) & 0xFC) * quarter_scale;
+                            f32 adv = (kern + (f32)(((e->metrics >> 29) + 2) & 0xFC)) * quarter_scale + (f32)((e->metrics >> 23) & 0x3F) * sx;
+                            f32 w = (f32)((e->metrics >> 23) & 0x3F) * sx;
                             if (first) {
                                 first = 0;
                             } else {
@@ -165,8 +165,8 @@ void font_print_window_mp(void *window, f32 sx, f32 sy, long color, char *text, 
                                 nx = next_glyph;
                                 if (nx != 0) {
                                     x += adv + kern;
-                                    if (e->unk_00 & 0xFFF0) {
-                                        FontKerningPair *kp = (FontKerningPair *)(font_current_kerning_mp + ((e->unk_00 >> 2) & 0x3FFC));
+                                    if (e->page_and_kerning & 0xFFF0) {
+                                        FontKerningPair *kp = (FontKerningPair *)(font_current_kerning_mp + ((e->page_and_kerning >> 2) & 0x3FFC));
                                         s32 r;
                                         if (kp != 0) {
                                             s32 j2;

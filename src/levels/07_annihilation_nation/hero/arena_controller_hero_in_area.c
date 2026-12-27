@@ -241,9 +241,9 @@ void arena_l07_enemy_activate(struct Moby *moby) {
     u16 mode_flags;
 
     damage_record->life_state = 1;
-    damage_record->unk_30 = 0;
+    damage_record->sucked_in = 0;
     damage_record->infected = 0;
-    damage_record->unk_2E = 0;
+    damage_record->swallowed = 0;
     mode_flags = moby->mode_flags;
     mode_flags &= 0xFFF9;
     moby->mode_flags = mode_flags;
@@ -283,7 +283,7 @@ void arena_l07_enemy_deactivate(struct Moby *moby) {
         color_pulse->pulse.to[1] = 0;
     }
     target_info = moby_target_info(moby);
-    target_info->unk_14 = 0;
+    target_info->valid = 0;
     moby_stop_all_sound_slots((s32)moby);
     mode_flags = moby->mode_flags;
     moby->unk_7F = 0;

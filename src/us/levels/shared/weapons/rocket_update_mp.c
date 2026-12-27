@@ -261,7 +261,7 @@ void rocket_update_mp_us(struct Moby *m) {
     if (vars->unk_64 != -1 && vars->unk_6D == 0 && vars->unk_6F == 0 && vars->state != 2) {
         if (vars->state != 4) track = 0;
     }
-    if (tgt != 0 && ((frame_count_mp_us & 3) != 0 || (vars->state == 2 && vars->unk_6D == 0)) && vars->unk_24 < 0x127
+    if (tgt != 0 && ((frame_count_mp_us & 3) != 0 || (vars->state == 2 && vars->unk_6D == 0)) && vars->timer < 0x127
         && (s8)tgt->state >= 0 && vars->unk_26 != 0) {
         vu0_q vE0;
         vu0_q vF0;
@@ -338,7 +338,7 @@ void rocket_update_mp_us(struct Moby *m) {
             if (range <= vars->unk_18 && track != 0) {
                 if (coll_line_us(&m->position, &v20, 0x12, ((struct MpHero *)vars->owner)->body_moby, 0) == 0) {
                     *(vu0_q *)&coll_result_mp_us.pos = *(vu0_q *)&v20;
-                    coll_result_mp_us.count = -1;
+                    coll_result_mp_us.surface = -1;
                     locked = 1;
                     coll_result_mp_us.moby = tgt;
                 }
@@ -460,7 +460,7 @@ void rocket_update_mp_us(struct Moby *m) {
                 hitflag = 1;
             }
         }
-    } else if (coll_result_mp_us.count > 0) {
+    } else if (coll_result_mp_us.surface > 0) {
         m->class_byte = hitpos;
         m->position = coll_result_mp_us.pos;
     }
@@ -470,7 +470,7 @@ checked:
         m->class_byte = 1;
         *(vu0_q *)&coll_result_mp_us.pos = *(vu0_q *)&m->position;
         coll_result_mp_us.moby = m;
-        coll_result_mp_us.count = -1;
+        coll_result_mp_us.surface = -1;
     }
     if (vars->unk_6E != 0 && vars->state == 2) {
         /* Dead store (hitpos is 1 already), for sched1: with a set of hitpos in this block sched1 keeps
@@ -481,7 +481,7 @@ checked:
         m->class_byte = hitpos = 1; /* FAKEMATCH: dead store to hitpos (already 1), keeps sched1's order in this block */
         *(vu0_q *)&coll_result_mp_us.pos = *(vu0_q *)&v20;
         coll_result_mp_us.moby = tgt;
-        coll_result_mp_us.count = -1;
+        coll_result_mp_us.surface = -1;
     }
     if (m->class_byte != 0) {
         s32 aim;
@@ -506,7 +506,7 @@ checked:
         moby_play_sound_mp(0, 0, m);
         gravity_up_at_mp(&m->position, &u80.v, 1);
         aim = 1;
-        if (coll_result_mp_us.moby != 0 && coll_result_mp_us.count <= 0) {
+        if (coll_result_mp_us.moby != 0 && coll_result_mp_us.surface <= 0) {
             vec_sub_ba(&uC0.v, (u8 *)vars->owner + 0x23A0, &m->position);
             vec_set_length_us(&uC0.v, &uC0.v, 1.0f);
         } else {
@@ -530,7 +530,7 @@ checked:
         moby_remove_us(m);
         return;
     }
-    if (timer_tick_short_us(&vars->unk_24) == 0 && !(90.0f < vec_distance_xy_us(&m->position, &((struct MpHero *)vars->owner)->position))) {
+    if (timer_tick_short_us(&vars->timer) == 0 && !(90.0f < vec_distance_xy_us(&m->position, &((struct MpHero *)vars->owner)->position))) {
         return;
     }
     if (vars->unk_64 != -1 && vars->unk_6D != 0) {

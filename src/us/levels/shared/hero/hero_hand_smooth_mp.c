@@ -36,9 +36,9 @@ void hero_hand_smooth_mp_us(struct ClassL39_00642048Record *g, struct HeroHandSm
     f32 max;
     long t;
 
-    copy_matrix_rows3_us((u8 *)&g->unk_1A08[1592] + g->unk_2350 * 0x30, a2);
-    mat3_normalize_columns((u8 *)&g->unk_1A08[1592] + g->unk_2350 * 0x30);
-    g->unk_2350 = (g->unk_2350 + 1) % 16;
+    copy_matrix_rows3_us((u8 *)&g->unk_1A08[1592] + g->item_history_next * 0x30, a2);
+    mat3_normalize_columns((u8 *)&g->unk_1A08[1592] + g->item_history_next * 0x30);
+    g->item_history_next = (g->item_history_next + 1) % 16;
     g->unk_2354 += 1;
     if (g->unk_2354 > 16) {
         g->unk_2354 = 16;
@@ -82,7 +82,7 @@ void hero_hand_smooth_mp_us(struct ClassL39_00642048Record *g, struct HeroHandSm
     if (n < 2) {
         n = 2;
     }
-    if (g->unk_1A07 != 0 && g->unk_30C < 10) {
+    if (g->firing != 0 && g->unk_30C < 10) {
         if (n > 3) {
             n = 3;
         }
@@ -92,10 +92,10 @@ void hero_hand_smooth_mp_us(struct ClassL39_00642048Record *g, struct HeroHandSm
     }
     k = 0;
     for (i = 0; i < n; i++) {
-        s32 r = (g->unk_2350 + 15 - i) % 16;
+        s32 r = (g->item_history_next + 15 - i) % 16;
         for (j = 0; j < n; j++) {
             if (i != j) {
-                s32 r2 = (g->unk_2350 + 15 - j) % 16;
+                s32 r2 = (g->item_history_next + 15 - j) % 16;
                 score[i] += matrix3_difference_sum(g, (f32 *)&((HeroHandHistoryView *)g)->ring[r], (f32 *)&((HeroHandHistoryView *)g)->ring[r2]);
             }
         }
@@ -114,7 +114,7 @@ void hero_hand_smooth_mp_us(struct ClassL39_00642048Record *g, struct HeroHandSm
     cnt = 0;
     for (i = 0; i < n; i++) {
         if (!(max * 0.2f < score[i]) || k <= 0 || k >= 3) {
-            s32 r = (g->unk_2350 + 15 - i) % 16;
+            s32 r = (g->item_history_next + 15 - i) % 16;
             cnt++;
             for (j = 0; j < 3; j++) {
                 vec_add_ab(&acc[j], &acc[j], &((HeroHandHistoryView *)g)->ring[r].row[j]);
@@ -124,6 +124,6 @@ void hero_hand_smooth_mp_us(struct ClassL39_00642048Record *g, struct HeroHandSm
     for (j = 0; j < 3; j++) {
         vec_scale_us(&acc[j], &acc[j], 1.0f / (f32)cnt);
     }
-    matrix_to_angles_us(acc, &a1->unk_F0);
+    matrix_to_angles_us(acc, &a1->rotation);
 }
 /* localdecomp:end func_L39_00642048 */

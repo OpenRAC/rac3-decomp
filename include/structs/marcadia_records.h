@@ -14,17 +14,17 @@ struct BeamFollowerRecord {
     /* 0x000 */ u8 unk_00[0x120];
     /* 0x120 */ s32 moby_group;
     /* 0x124 */ u8 unk_124[8];
-    /* 0x12C */ void *unk_12C;
-    /* 0x130 */ s32 unk_130;
+    /* 0x12C */ void *receiver;
+    /* 0x130 */ s32 timer;
     /* 0x134 */ u8 speed[4];
     /* 0x138 */ u8 angle[4];
-    /* 0x13C */ s32 unk_13C;
+    /* 0x13C */ s32 cuboid_index;
     /* 0x140 */ u8 joint_mod[0x40];
     /* 0x180 */ u8 links[0x140];
-    /* 0x2C0 */ vu0_v4 unk_2C0;
+    /* 0x2C0 */ vu0_v4 goal;
     /* 0x2D0 */ u8 unk_2D0[0x10];
-    /* 0x2E0 */ vu0_v4 unk_2E0;
-    /* 0x2F0 */ vu0_v4 unk_2F0;
+    /* 0x2E0 */ vu0_v4 position;
+    /* 0x2F0 */ vu0_v4 rotation;
     /* 0x300 */ s32 unk_300;
 };
 
@@ -142,7 +142,7 @@ struct MarcadiaHelpDirectorRecord {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ vu0_v4 unk_10;
     /* 0x20 */ u8 unk_20[8];
-    /* 0x28 */ void *unk_28;
+    /* 0x28 */ void *next;
     /* 0x2C */ u8 unk_2C[0x7e];
     /* 0xAA */ s16 class_id;
 };
@@ -150,7 +150,7 @@ struct MarcadiaHelpDirectorRecord {
 /* Used by laser_l04_beam_trace. */
 struct LaserL04BeamTraceHitPvars {
     /* 0x000 */ u8 unk_00[0x12c];
-    /* 0x12C */ void *unk_12C;
+    /* 0x12C */ void *tgt;
     /* 0x130 */ u8 unk_130[0xc];
     /* 0x13C */ s32 unk_13C;
 };
@@ -183,7 +183,7 @@ struct GalacticRangerUpdateL04ClassData {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ s32 collision;
     /* 0x14 */ u8 unk_14[0x30];
-    /* 0x44 */ u16 unk_44;
+    /* 0x44 */ u16 mode_flags;
 };
 
 /* Used by galactic_ranger_update_l04. */

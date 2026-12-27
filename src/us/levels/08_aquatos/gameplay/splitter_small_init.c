@@ -23,22 +23,22 @@ int splitter_small_init_us(struct Moby *m) {
 struct SplitterSmallVars *p=m->pvar;
 float f;
 p->position=m->position;
-if(!*(short *)&m->uid){p->unk_1C0=-1;p->unk_1C8=-1;}
+if(!*(short *)&m->uid){p->moby_index=-1;p->moby_index2=-1;}
 m->parent=0;
 *(int *)&m->rotation.x=0;*(int *)&m->rotation.y=0;
 mat3_from_euler_vu0_us(m->matrix,&m->rotation);
 p->phase=rand_angle_us();
-p->unk_74=0.25f;p->unk_70=0.4f;p->unk_78=1.25f;p->unk_7C=1.5f;
-p->unk_80=1.39626336f;p->unk_A0=0.34906584f;p->unk_9C=0.00272222236f;
+p->walker.clearance=0.25f;p->walker.radius=0.4f;p->walker.step_up=1.25f;p->walker.step_down=1.5f;
+p->walker.max_slope=1.39626336f;p->walker.turn_limit=0.34906584f;p->walker.gravity=0.00272222236f;
 walker_set_params(m,0.00444444455f,0.0666666701f,0.00698131742f,0.209439531f);
-p->damage.unk_28=20;p->damage.unk_2A=14;
+p->damage.look_distance=20;p->damage.look_height=14;
 if(!p->damage.max_health){p->damage.max_health=1;p->damage.health=1.0f;}
-if(!p->damage.damage){p->damage.damage=3;p->damage.damage2=3;p->damage.unk_16=3;}
+if(!p->damage.damage){p->damage.damage=3;p->damage.damage2=3;p->damage.damage3=3;}
 p->damage.aim_height=0.25f;
-p->damage.unk_09=1;p->damage.unk_0F=1;p->damage.unk_34=1;p->damage.life_state=1;
+p->damage.hit_sound=1;p->damage.suckable=1;p->damage.riftable=1;p->damage.life_state=1;
 moby_set_state(m,3,0);
 if(m->cur_seq!=1)moby_anim_blend_us(m,1,0,0);
-if((p->unk_1C0!=-1 || p->unk_1C8!=-1) && D_001D545C_sda_0039EEF0!=8) {
+if((p->moby_index!=-1 || p->moby_index2!=-1) && D_001D545C_sda_0039EEF0!=8) {
 moby_set_state(m,10,4);
 m->mode_flags=(m->mode_flags|0x41)&0xefff;
 m->collision=0;

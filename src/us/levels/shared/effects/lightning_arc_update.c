@@ -99,14 +99,14 @@ void lightning_bolt_bent_update_us(struct Moby *self)
         vec_sub_ba(&scratch.temporary,&vars->unk_30,&self->position);
         vec_set_length_us((void *)&scratch.temporary,(void *)&scratch.temporary,vec_length_us(&scratch.temporary)*0.5f);
         vec_add_ba(&scratch.temporary,&self->position,&scratch.temporary);
-        vars->unk_18=light_add_floats(&scratch.temporary,10.0f,0.0f,0.1f,0.1f,1.0f);
+        vars->light_slot=light_add_floats(&scratch.temporary,10.0f,0.0f,0.1f,0.1f,1.0f);
         break;
     }
     case 1: {
         s32 i;
         if(timer_tick_us(&vars->timer)) {
             vars->unk_0C=0;
-            if(vars->unk_18!=-1) light_remove(vars->unk_18);
+            if(vars->light_slot!=-1) light_remove(vars->light_slot);
             moby_remove_us(self);
             return;
         }

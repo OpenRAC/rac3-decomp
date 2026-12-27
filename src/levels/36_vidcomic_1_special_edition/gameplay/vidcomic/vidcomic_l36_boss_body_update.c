@@ -156,10 +156,10 @@ void vidcomic_l36_boss_body_update(struct Moby *moby) {
             moby->collision = 0;
             moby->mode_flags = (moby->mode_flags | 0x41) & 0xEFFF;
             moby_sounds_stop(moby, 1);
-            pvars->unk_78 = vidcomic_l36_boss_destroyed_frames;
+            pvars->timer = vidcomic_l36_boss_destroyed_frames;
         }
         moby->anim_speed = 1.0f;
-        timer_tick(&pvars->unk_78);
+        timer_tick(&pvars->timer);
         if (moby_is_triggered(moby)) {
             moby_set_triggered(moby, 0);
             moby_set_state(moby, 5, -1);
@@ -168,7 +168,7 @@ void vidcomic_l36_boss_body_update(struct Moby *moby) {
     case 3:
         if (moby_state_entered(moby)) {
             if (moby->prev_state != 10) {
-                pvars->unk_78 = vidcomic_l36_boss_idle_frames;
+                pvars->timer = vidcomic_l36_boss_idle_frames;
             }
             if (moby->cur_seq != 3) {
                 moby_anim_blend(moby, 3, 0, vidcomic_l36_boss_anim_blend_ticks);
@@ -179,7 +179,7 @@ void vidcomic_l36_boss_body_update(struct Moby *moby) {
                                     : hero.pos.x < moby->position.x) {
             moby_set_state(moby, 10, -1);
         }
-        if (timer_tick(&pvars->unk_78)) {
+        if (timer_tick(&pvars->timer)) {
             if (rand_range(0.0f, 1.0f) < vidcomic_l36_boss_summon_chance) {
                 moby_set_state(moby, 7, -1);
             } else {
@@ -223,18 +223,18 @@ void vidcomic_l36_boss_body_update(struct Moby *moby) {
         u8 *w;
         u16 h;
         if (moby_state_entered(moby)) {
-            pvars->unk_78 = vidcomic_l36_boss_reassemble_frames;
+            pvars->timer = vidcomic_l36_boss_reassemble_frames;
         }
         q = (u8 **)(pvars->unk_8C);
         i = 0;
-        w = &pvars->unk_78;
+        w = &pvars->timer;
         step_ptr = (u8 *)&step;
         p = q;
         for (; i < 12; i++, p++) {
             if (*p != 0) {
                 moby_point_position(moby, vidcomic_body_piece_joint(i), &joint_pos);
                 vec_sub_ab(&step, &joint_pos, *p + 0x10);
-                vec_scale(step_ptr, step_ptr, 1.0f / (f32) pvars->unk_78);
+                vec_scale(step_ptr, step_ptr, 1.0f / (f32) pvars->timer);
                 vec_add_ab(*p + 0x10, *p + 0x10, &step);
                 ((struct VidcomicL36BossBodyRecord *)*p)->angle = angle_sub(((struct VidcomicL36BossBodyRecord *)*p)->angle, ((VidcomicL36BossBodyRecordUnk68 *)((struct VidcomicL36BossBodyRecord *)*p)->unk_68)->angle);
             }
@@ -275,14 +275,14 @@ void vidcomic_l36_boss_body_update(struct Moby *moby) {
             if (moby->cur_seq != 9) {
                 moby_anim_blend(moby, 9, 0, vidcomic_l36_boss_anim_blend_ticks);
             }
-            pvars->unk_78 = vidcomic_l36_boss_summon_interval_frames;
+            pvars->timer = vidcomic_l36_boss_summon_interval_frames;
             pvars->unk_74 = 0;
         }
         moby->anim_speed = (moby->cur_seq == 10) ? 1.0f : vidcomic_l36_boss_summon_anim_speed;
-        if (timer_tick(&pvars->unk_78)) {
+        if (timer_tick(&pvars->timer)) {
             if (pvars->unk_74 < vidcomic_l36_boss_summon_count) {
                 vidcomic_enemy_spawn(cuboid_table + (((VidcomicL36BossSpawnView *)pvars)->unk_84[pvars->unk_74 % 2] << 7) + 0x30, -1);
-                pvars->unk_78 = vidcomic_l36_boss_summon_interval_frames;
+                pvars->timer = vidcomic_l36_boss_summon_interval_frames;
                 pvars->unk_74 = pvars->unk_74 + 1;
             }
         }
@@ -839,14 +839,14 @@ void vidcomic_boss_body_damage_update(struct Moby *moby) {
     s32 i;
     struct Hero *ratchet;
 
-    timer_tick(&pvars->unk_7C);
+    timer_tick(&pvars->timer2);
     moby_colour_pulse_update(moby, &pvars->pulse);
     hit = damage_queue_get(moby, 0x10000, 0);
     if (hit != 0) {
         moby->hit = 0xFF;
         if (0.0f < hit->unk_2C && ((struct Moby *)*(u8 **)hit->unk_20)->oclass != 0x167E
-            && moby->state != 0x42 && moby->state != 0xB && pvars->unk_7C <= 0) {
-            pvars->unk_7C = vidcomic_l36_boss_hit_cooldown_frames;
+            && moby->state != 0x42 && moby->state != 0xB && pvars->timer2 <= 0) {
+            pvars->timer2 = vidcomic_l36_boss_hit_cooldown_frames;
             pvars->health = pvars->health - hit->unk_2C;
             push = hit->push;
             pvars->pulse.to[0] = 0xFF;
@@ -932,10 +932,10 @@ void vidcomic_boss_body_reset(struct Moby *moby) {
     for (i = 12, slot = (s32 *)(pvars->unk_BC); i >= 0; i--) {
         *slot-- = 0;
     }
-    pvars->unk_7C = 0;
+    pvars->timer2 = 0;
     pvars->unk_70 = 1;
     pvars->unk_74 = 0;
-    pvars->unk_78 = 0;
+    pvars->timer = 0;
     qzero(&pvars->velocity);
 }
 /* localdecomp:end func_L36_00355210 */

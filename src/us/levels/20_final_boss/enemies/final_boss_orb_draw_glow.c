@@ -51,11 +51,11 @@ void final_boss_orb_draw_glow_us(struct Moby *a0) {
     p = a0->pvar;
     col = colour_lerp_us(orb_glow_color_a_us, orb_glow_color_b_us, fast_sin_us(final_boss_walk_accel_state17) * 0.5f + 0.5f);
     nb = angle_add_us(final_boss_walk_accel_state17, rand_range_us(orb_glow_pulse_rate_min_us, orb_glow_pulse_rate_max_us) * 0.017453292f * 0.0166666675f);
-    pf = p->unk_00;
+    pf = p->spin;
     final_boss_walk_accel_state17 = nb;
     fx_billboard_us(&a0->position, 0x43, col, 1, 2.25f, -0.1f, pf);
     fx_billboard_us(&a0->position, 0x31, 0x7FFFFFFF, 1, 1.0f, 0.0f, -p->unk_04);
-    fx_billboard_us(&a0->position, 0x4B, 0x7FFFFFFF, 3, 2.0f, 0.025f, -p->unk_00);
+    fx_billboard_us(&a0->position, 0x4B, 0x7FFFFFFF, 3, 2.0f, 0.025f, -p->spin);
     for (i = 0; i < 12; i++) {
         vec_sub_ab(d, D_L20_001E2E00_003CE198, &a0->position);
         vec_rotate_axis_us((u8 *)&p->unk_30[3104] + i * 0x10, (u8 *)&p->unk_30[3104] + i * 0x10, d, ((f32 *)(&p->unk_30[3296]))[i]);

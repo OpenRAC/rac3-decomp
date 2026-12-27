@@ -17,7 +17,7 @@ typedef struct {
     /* 0x13C */ s32 state;
     /* 0x140 */ s32 unk_140;
     /* 0x144 */ u8 pad144[0x30C-0x144];
-    /* 0x30C */ s32 unk_30C;
+    /* 0x30C */ s32 timer;
 } CrewLeaderPvars;
 
 /* localdecomp:start func_L03_003AF410 */
@@ -83,10 +83,10 @@ void crew_leader_update(struct Moby *moby) {
         if (moby_state_entered(moby)) {
             pvars->unk_140 = 0;
             if (moby->cur_seq != 0) moby_anim_blend(moby, 0, 0, 8);
-            pvars->unk_30C = (rand_int(0x226, 0x352) * 5 + 2) / 6;
+            pvars->timer = (rand_int(0x226, 0x352) * 5 + 2) / 6;
         }
-        if (timer_tick(&pvars->unk_30C)) {
-            pvars->unk_30C = (rand_int(0x226, 0x352) * 5 + 2) / 6;
+        if (timer_tick(&pvars->timer)) {
+            pvars->timer = (rand_int(0x226, 0x352) * 5 + 2) / 6;
             if (moby->cur_seq != 1) moby_anim_blend(moby, 1, 0, 0x11);
         }
         if (moby->anim_flags & 2) {

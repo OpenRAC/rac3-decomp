@@ -34,14 +34,14 @@ void orbit_boss_frame_update(struct Moby *moby) {
     u8 *joint_layer;
     s32 i;
 
-    if (pvars->unk_2B0 == -1) {
+    if (pvars->sound == -1) {
         if ((((u8)self->mode_flags ^ 1) & 1)) {
-            pvars->unk_2B0 = class_sound_play_003B1100(0, 4, self, 0x1A13);
+            pvars->sound = class_sound_play_003B1100(0, 4, self, 0x1A13);
         }
     } else {
         if (self->mode_flags & 1) {
-            sound_stop(pvars->unk_2B0);
-            pvars->unk_2B0 = -1;
+            sound_stop(pvars->sound);
+            pvars->sound = -1;
         }
     }
     if ((((u8)self->mode_flags ^ 1) & 1)) {
@@ -96,14 +96,14 @@ void orbit_boss_init(struct Moby *moby) {
         self->mode_flags &= 0xBFFF;
         self->scale = scale;
         pvars = self->pvar;
-        pvars->unk_2B0 = -1;
+        pvars->sound = -1;
         self->class_byte = 0;
         pvars->phase = 1;
         pvars->pos_x = 5.5f;
         pvars->radius = 22.0f;
         pvars->unk_2B6 = 120;
-        pvars->damage.unk_28 = 50;
-        pvars->damage.unk_2A = 160;
+        pvars->damage.look_distance = 50;
+        pvars->damage.look_height = 160;
         pvars->unk_2C0 = 0;
         pvars->state = 0;
         pvars->unk_2BE = 0;
@@ -116,16 +116,16 @@ void orbit_boss_init(struct Moby *moby) {
             pvars->damage.max_health = 0xF0;
             pvars->damage.health = 240.0f;
         }
-        pvars->damage.unk_34 = 0;
+        pvars->damage.riftable = 0;
         pvars->damage.life_state = 3;
-        pvars->damage.unk_0F = 0;
+        pvars->damage.suckable = 0;
         {
-            s32 off = pvars->unk_2A8 << 8;
+            s32 off = pvars->moby_index << 8;
             struct OrbitBossRecord *child;
             child = moby_array + off;
             pvars->damage.aim_height = -2.0f;
-            child->unk_98 = 0;
-            child->unk_34 = (child->unk_34 | 0x41) & 0xEFFF;
+            child->collision = 0;
+            child->mode_flags = (child->mode_flags | 0x41) & 0xEFFF;
             moby_sounds_stop(child, 1);
         }
         self->collision = 0;

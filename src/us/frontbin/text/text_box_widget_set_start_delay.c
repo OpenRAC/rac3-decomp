@@ -15,11 +15,11 @@ typedef struct {
 /* localdecomp:start func_U_003EB588 */
 typedef struct {
     /* 0x00 */ u8 pad[0x2C];
-    /* 0x2C */ u8 *unk_2C;
+    /* 0x2C */ u8 *state;
 } TextBoxStartDelayOwnerUs;
 
 /* Sets how many frames scrolling text waits before it starts to move. */
 void text_box_widget_set_start_delay_us(TextBoxStartDelayOwnerUs *p, s32 a) {
-    ((TextBoxStartDelayOwnerUsUnk2C *)p->unk_2C)->unk_4C = a;
+    ((TextBoxStartDelayOwnerUsUnk2C *)p->state)->unk_4C = a;
 }
 /* localdecomp:end func_U_003EB588 */

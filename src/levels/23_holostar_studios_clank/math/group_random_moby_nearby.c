@@ -29,9 +29,8 @@ typedef struct {
 } HolostarBossArea;
 typedef struct {
     /* 0x000 */ u8 pad0[0x30];
-    /* 0x030 */ f32 unk_30;
-    /* 0x034 */ s16 unk_34;
-    /* 0x036 */ u8 pad36[0x388 - 0x36];
+    /* 0x030 */ struct DamageRecord damage;
+    /* 0x070 */ u8 unk_70[0x318];
     /* 0x388 */ s32 unk_388;
     /* 0x38C */ u8 pad38C[4];
     /* 0x390 */ u32 state;
@@ -84,20 +83,20 @@ typedef struct {
     /* 0x28 */ u8 pad28[0xC];
     /* 0x34 */ u16 flags;
     /* 0x36 */ u8 pad36[0xC];
-    /* 0x42 */ u8 unk_42;
-    /* 0x43 */ u8 unk_43;
+    /* 0x42 */ u8 prev_seq;
+    /* 0x43 */ u8 cur_seq;
     /* 0x44 */ u8 pad44[4];
     /* 0x48 */ s32 unk_48;
     /* 0x4C */ u8 pad4C[0x14];
-    /* 0x60 */ u8 unk_60;
+    /* 0x60 */ u8 anim_flags;
     /* 0x61 */ u8 pad61[7];
     /* 0x68 */ Vars_3B57B8 *vars;
     /* 0x6C */ u8 pad6C[0x29];
     /* 0x95 */ u8 state2;
     /* 0x96 */ u8 pad96[2];
-    /* 0x98 */ s32 unk_98;
+    /* 0x98 */ s32 collision;
     /* 0x9C */ u8 pad9C[0x20];
-    /* 0xBC */ u8 unk_BC;
+    /* 0xBC */ u8 class_byte;
     /* 0xBD */ u8 padBD[0x3B];
     /* 0xF8 */ f32 angle;
 } Enemy1be3Moby;
@@ -136,20 +135,20 @@ void holostar_boss_move(struct Moby *moby, vu0_v4 *target, s32 move_mode, f32 ya
     pvars->unk_300 = move_mode;
     walker_set_params(moby, holostar_boss_accelerations[move_mode], holostar_boss_max_speeds[move_mode], holostar_boss_turn_accelerations[move_mode], holostar_boss_turn_speeds[move_mode]);
     if (pvars->unk_300 == 3) {
-        pvars->unk_A8 |= 0x514;
-        pvars->unk_78 = 20.0f;
-        pvars->unk_9C = 0.0f;
-        pvars->unk_7C = 20.0f;
-        pvars->unk_80 = 1.5707964f;
+        pvars->walker.flags |= 0x514;
+        pvars->walker.step_up = 20.0f;
+        pvars->walker.gravity = 0.0f;
+        pvars->walker.step_down = 20.0f;
+        pvars->walker.max_slope = 1.5707964f;
         pvars->vel_x -= 0.00392f;
         approach_eased(&pvars->pos_x, &pvars->vel_x, pvars->target, 0.008f, 0.008f, 0.40000004f);
         target->z = pvars->unk_378 + pvars->pos_x;
     } else {
-        pvars->unk_A8 &= ~0x514;
-        pvars->unk_9C = 0.00392f;
-        pvars->unk_78 = 1.5f;
-        pvars->unk_7C = 1.5f;
-        pvars->unk_80 = 1.3962634f;
+        pvars->walker.flags &= ~0x514;
+        pvars->walker.gravity = 0.00392f;
+        pvars->walker.step_up = 1.5f;
+        pvars->walker.step_down = 1.5f;
+        pvars->walker.max_slope = 1.3962634f;
     }
     goal = *target;
     if (pvars->unk_300 == 3) {
@@ -157,18 +156,18 @@ void holostar_boss_move(struct Moby *moby, vu0_v4 *target, s32 move_mode, f32 ya
         walker_step(moby, &goal, yaw);
         walker_turn_towards(moby, yaw);
     } else {
-        if (move_mode == 0 || dist2_xy(&moby->position, target) < pvars->unk_A4 * pvars->unk_A4) {
+        if (move_mode == 0 || dist2_xy(&moby->position, target) < pvars->walker.stop_distance * pvars->walker.stop_distance) {
             walker_step_in_place_yaw(moby, yaw);
         } else {
             walker_step_facing_point(moby, &goal);
         }
-        if (0.0f < pvars->unk_118) {
-            pvars->unk_118 = 0.0f;
+        if (0.0f < pvars->walker.velocity.z) {
+            pvars->walker.velocity.z = 0.0f;
         }
         moby->position.z = raycast_down_height_front(&moby->position, 0, 0, 0.5f);
-        speed_xy = vec_length(pvars->unk_110);
+        speed_xy = vec_length(&pvars->walker.velocity.x);
         if (holostar_boss_max_speeds[pvars->unk_300] < speed_xy) {
-            vec_scale(pvars->unk_110, pvars->unk_110, holostar_boss_max_speeds[pvars->unk_300] / speed_xy);
+            vec_scale(&pvars->walker.velocity.x, &pvars->walker.velocity.x, holostar_boss_max_speeds[pvars->unk_300] / speed_xy);
         }
     }
     if (move_mode == 3) {
@@ -392,7 +391,7 @@ void holostar_boss_advance_stage(struct Moby *moby)
                 entry++;
             }
         }
-        health_fraction = pvars->unk_30 / (f32)pvars->unk_34;
+        health_fraction = pvars->damage.health / (f32)pvars->damage.max_health;
         switch (pvars->state) {
         case 0:
             advance = 1;
@@ -936,13 +935,13 @@ void enemy_1be3_update(Enemy1be3Moby *moby)
         return;
     pvars = moby->vars;
     if (game_mode_current == 2) {
-        moby->unk_98 = 0;
+        moby->collision = 0;
         moby->flags = (moby->flags | 0x41) & 0xEFFF;
         moby_sounds_stop(moby, 1);
     } else {
         moby->flags &= 0xFFBE;
         moby->flags |= moby->cls->unk_44 & 0x1000;
-        moby->unk_98 = moby->cls->unk_10;
+        moby->collision = moby->cls->unk_10;
     }
     enemy_1be3_sense(moby);
     switch (moby->state2) {
@@ -974,20 +973,20 @@ void enemy_1be3_update(Enemy1be3Moby *moby)
     switch (moby->state) {
     case 1:
         if (moby_state_entered(moby) != 0) {
-            moby->unk_98 = 0;
+            moby->collision = 0;
             moby->flags = (moby->flags | 0x41) & 0xEFFF;
             moby_sounds_stop(moby, 1);
         }
         break;
     case 4:
-        if (moby_state_entered(moby) != 0 || (moby->unk_43 == 1 && (moby->unk_60 & 2) && moby->unk_42 == moby->unk_43)) {
-            if (moby->unk_43 != 0)
+        if (moby_state_entered(moby) != 0 || (moby->cur_seq == 1 && (moby->anim_flags & 2) && moby->prev_seq == moby->cur_seq)) {
+            if (moby->cur_seq != 0)
                 moby_anim_blend(moby, 0, rand_below(moby->cls->unk_48[0x10]), 8);
             pvars->unk_2C0 = (rand_int(0xB4, 0x168) * 5 + 2) / 6;
         }
         if (pvars->unk_2C0 == 0) {
             pvars->unk_2C0 = -1;
-            if (moby->unk_43 != 1)
+            if (moby->cur_seq != 1)
                 moby_anim_blend(moby, 1, 0, 8);
         }
         if (pvars->unk_2E4 != 0)
@@ -996,19 +995,19 @@ void enemy_1be3_update(Enemy1be3Moby *moby)
         break;
     case 5:
         if (moby_state_entered(moby) != 0) {
-            if (moby->unk_43 != 3)
+            if (moby->cur_seq != 3)
                 moby_anim_blend(moby, 3, rand_below(moby->cls->unk_54[0x10]), 8);
             pvars->unk_2C0 = (rand_int(0x168, 0x1E0) * 5 + 2) / 6;
             pvars->pos = moby->pos;
         }
         if (pvars->unk_2C0 == 0) {
             pvars->unk_2C0 = -1;
-            if (moby->unk_43 != 1)
+            if (moby->cur_seq != 1)
                 moby_anim_blend(moby, 1, 0, 8);
         }
-        if (moby->unk_43 == 1) {
-            if ((moby->unk_60 & 2) && moby->unk_42 == moby->unk_43) {
-                if (moby->unk_42 != 3)
+        if (moby->cur_seq == 1) {
+            if ((moby->anim_flags & 2) && moby->prev_seq == moby->cur_seq) {
+                if (moby->prev_seq != 3)
                     moby_anim_blend(moby, 3, rand_below(moby->cls->unk_54[0x10]), 8);
                 pvars->unk_2C0 = (rand_int(0x168, 0x1E0) * 5 + 2) / 6;
             }
@@ -1036,12 +1035,12 @@ void enemy_1be3_update(Enemy1be3Moby *moby)
         break;
     case 6:
         if (moby_state_entered(moby) != 0 || pvars->unk_2C0 <= 0) {
-            if (moby->unk_43 != 1)
+            if (moby->cur_seq != 1)
                 moby_anim_blend(moby, 1, 0, 5);
         }
-        if (moby->unk_43 == 1) {
-            if ((moby->unk_60 & 2) && moby->unk_42 == moby->unk_43) {
-                if (moby->unk_42 != 0)
+        if (moby->cur_seq == 1) {
+            if ((moby->anim_flags & 2) && moby->prev_seq == moby->cur_seq) {
+                if (moby->prev_seq != 0)
                     moby_anim_blend(moby, 0, rand_below(moby->cls->unk_48[0x10]), 5);
                 pvars->unk_2C0 = (rand_int(0x3C, 0xB4) * 5 + 2) / 6;
             }
@@ -1050,7 +1049,7 @@ void enemy_1be3_update(Enemy1be3Moby *moby)
         break;
     case 7:
         if (moby_state_entered(moby) != 0) {
-            if (moby->unk_43 != 4)
+            if (moby->cur_seq != 4)
                 moby_anim_blend(moby, 4, rand_below(moby->cls->unk_58[0x10]), 5);
         }
         angle = fast_atan2(moby->pos.x - pvars->unk_220.x, moby->pos.y - pvars->unk_220.y);
@@ -1068,15 +1067,15 @@ void enemy_1be3_update(Enemy1be3Moby *moby)
             pvars->unk_2CC = 3;
             pvars->unk_300 = enemy_1be3_windup_frames;
             pvars->unk_304 = 0;
-            if (moby->unk_43 != 0)
+            if (moby->cur_seq != 0)
                 moby_anim_blend(moby, 0, rand_below(moby->cls->unk_48[0x10]), pvars->unk_300 >> 1);
         }
         if (pvars->unk_300 <= 0 && pvars->unk_2CC == 3) {
             pvars->unk_2CC = 1;
-            if (moby->unk_43 != 5)
+            if (moby->cur_seq != 5)
                 moby_anim_blend(moby, 5, 0, 5);
         }
-        if (moby->unk_43 == 5 && moby->unk_42 == moby->unk_43) {
+        if (moby->cur_seq == 5 && moby->prev_seq == moby->cur_seq) {
             f32 f = moby_anim_frame_number(moby);
             if (anim_frame_reached(moby, 2.0f) != 0) {
                 angle = fast_atan2(moby->pos.x - pvars->unk_220.x, moby->pos.y - pvars->unk_220.y);
@@ -1095,16 +1094,16 @@ void enemy_1be3_update(Enemy1be3Moby *moby)
         } else {
             enemy_1be3_stand(moby);
         }
-        if (moby->unk_43 == 5 && anim_frame_reached(moby, 28.0f) != 0)
+        if (moby->cur_seq == 5 && anim_frame_reached(moby, 28.0f) != 0)
             moby_set_state(moby, 9, -1);
         enemy_1be3_attack_damage(moby);
         break;
     case 9:
         if (moby_state_entered(moby) != 0) {
-            if (moby->unk_43 != 6)
+            if (moby->cur_seq != 6)
                 moby_anim_blend(moby, 6, 0, 5);
             pvars->pos = moby->pos;
-            moby->unk_BC = 0;
+            moby->class_byte = 0;
         }
         if (anim_frame_reached(moby, 35.0f) != 0) {
             angle = angle_add(moby->angle, 3.1415927f);
@@ -1129,9 +1128,9 @@ void enemy_1be3_update(Enemy1be3Moby *moby)
         }
         break;
     case 10:
-        if (moby_state_entered(moby) != 0 && moby->unk_43 != 2)
+        if (moby_state_entered(moby) != 0 && moby->cur_seq != 2)
             moby_anim_blend(moby, 2, 0, 5);
-        if (moby->unk_42 == moby->unk_43 && (moby->unk_60 & 2))
+        if (moby->prev_seq == moby->cur_seq && (moby->anim_flags & 2))
             moby_set_state(moby, 7, -1);
         enemy_1be3_move(moby, &moby->pos, 0, fast_atan2(pvars->unk_220.x - moby->pos.x, pvars->unk_220.y - moby->pos.y), 0.0f);
         break;
@@ -1329,9 +1328,9 @@ void enemy_1be3_move(void *moby_ptr, void *target, int mode, float yaw, float pr
                           moby->anim_speed * 0.0050265486f, moby->anim_speed * 0.12566371f);
         if (mode == 3) {
             pvars->position = moby->position;
-            pvars->unk_A8 = 0x514;
+            pvars->walker.flags = 0x514;
         } else {
-            pvars->unk_A8 = 0;
+            pvars->walker.flags = 0;
         }
     }
     pvars->mode = mode;

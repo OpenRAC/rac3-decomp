@@ -422,7 +422,7 @@ static __inline__ u32 decode_0054E010(u8 *p) {
 /* player state (o->b19E4, decoded) == 0x1D */
 static __inline__ s32 respawning_0054E010(SniperRifleHero *o) {
     VehicleType2ReleaseDriverScrambledValueBuffer buf;
-    u8 *p = &o->unk_19E4;
+    u8 *p = &o->state;
     s32 n;
     s32 k;
     s32 m;
@@ -449,12 +449,12 @@ static __inline__ s32 respawning_0054E010(SniperRifleHero *o) {
 
 /* the player is on this console */
 static __inline__ s32 isLocal_0054E010(SniperRifleHero *o) {
-    return o->unk_1A14;
+    return o->is_local;
 }
 
 /* set the local player's camera field of view */
 static __inline__ void camera_0054E010(SniperRifleHero *o, f32 fov, f32 speed, f32 b) {
-    if (o->unk_1A14 != 0) {
+    if (o->is_local != 0) {
         camera_fov_set(o->player, 0, 3, fov, speed, b, 0.0f);
     }
 }
@@ -528,9 +528,9 @@ void flux_rifle_update_mp(u8 *weapon) {
                 D_L39_0024BD14[1] = 1;
             }
         }
-        if (holder->unk_1A08 == 0 && holder->unk_1250 >= 1.0f) {
+        if (holder->wading == 0 && holder->look_cam_weight >= 1.0f) {
             pvars->unk_2C = 1;
-            pvars->unk_30 = holder->unk_122C;
+            pvars->unk_30 = holder->look_cam_target;
         } else {
             pvars->unk_2C = 0;
             pvars->unk_30 = 0;
@@ -579,7 +579,7 @@ void flux_rifle_update_mp(u8 *weapon) {
             D_L39_0024B0C8[n] = D_L39_0024B730[n];
             D_L39_0024B0D8[n] = D_L39_0024B700[n];
         }
-        pvars->unk_14 = 0;
+        pvars->timer = 0;
         pvars->unk_10 = -1;
         pvars->snd = -1;
         pvars->unk_24 = -1;
@@ -592,11 +592,11 @@ void flux_rifle_update_mp(u8 *weapon) {
         vu0_v4 b;
 
         flag = 0;
-        if ((decode_0054E010(&holder->unk_19E4) ^ 1) == 0) {
+        if ((decode_0054E010(&holder->state) ^ 1) == 0) {
             ((void (*)(void *, s32, s32, s32, s32))holder->vt[0x34 / 4])(holder, 0x1D, 1, 0, 1);
         }
         busy = 0;
-        if ((decode_0054E010(&holder->unk_19E4) ^ 1) == 0 || respawning_0054E010(holder) || holder->unk_24FE != 0 ||
+        if ((decode_0054E010(&holder->state) ^ 1) == 0 || respawning_0054E010(holder) || holder->unk_24FE != 0 ||
             holder->unk_2500 != 0) {
             busy = 1;
         }
@@ -606,18 +606,18 @@ void flux_rifle_update_mp(u8 *weapon) {
             }
             pvars->unk_00 = 1;
         }
-        if (holder->unk_3E0 != 0) {
-            holder->unk_1078 = holder->unk_3E0;
+        if (holder->lockon_target != 0) {
+            holder->hand_gun_target = holder->lockon_target;
         }
         busy = 0;
-        if ((decode_0054E010(&holder->unk_19E4) ^ 1) == 0 || respawning_0054E010(holder) || holder->unk_24FE != 0 ||
+        if ((decode_0054E010(&holder->state) ^ 1) == 0 || respawning_0054E010(holder) || holder->unk_24FE != 0 ||
             holder->unk_2500 != 0) {
             busy = 1;
         }
         if ((u8)busy) {
             f32 x;
 
-            if (mp_player_settings.flags[holder->unk_2544] != 0) {
+            if (mp_player_settings.flags[holder->player_index] != 0) {
                 x = -holder->pad->unk_10C;
             } else {
                 x = holder->pad->unk_134;
@@ -663,8 +663,8 @@ void flux_rifle_update_mp(u8 *weapon) {
             if (isLocal_0054E010(holder)) {
                 zoom_scaled_distances_set(0);
             }
-            pvars->o->unk_12C0 = 200.0f;
-            pvars->o->unk_1280 |= 0x20;
+            pvars->o->look_cam_range = 200.0f;
+            pvars->o->look_cam_flags |= 0x20;
         } else {
             snd = pvars->snd;
             if (snd != -1) {
@@ -683,8 +683,8 @@ void flux_rifle_update_mp(u8 *weapon) {
                     zoom_scaled_distances_set(1);
                 }
             }
-            pvars->o->unk_12C0 = 75.0f;
-            pvars->o->unk_1280 &= ~0x20;
+            pvars->o->look_cam_range = 75.0f;
+            pvars->o->look_cam_flags &= ~0x20;
         }
         zoom_fraction = (pvars->fov2 - 0.17453292f) / (pvars->fov - 0.17453292f);
         if (isLocal_0054E010(holder)) {
@@ -738,7 +738,7 @@ void flux_rifle_update_mp(u8 *weapon) {
                     }
                 }
                 if (target == 0 || target->state == 0xFE || target->state == 0xFD || dist > 190.0f) {
-                    if (holder->unk_1A08 == 1) {
+                    if (holder->wading == 1) {
                         vec_set_length(&pvars->unk_40, &rifle->matrix[1], -1.0f);
                     } else if (s.unk_26 & 0x40) {
                         if (target != 0 && s.uid != 0xFFFFFFFF) {
@@ -783,9 +783,9 @@ void flux_rifle_update_mp(u8 *weapon) {
                         hero_raise_along_up(holder, &pos, &pos, hero_up_component_mp((u8 *)holder, (f32 *)&d));
                     }
                     if (target_hero != 0) {
-                        *(vu0_q *)&a = target_hero->unk_170;
+                        *(vu0_q *)&a = target_hero->level_velocity;
                     } else if (target_vehicle != 0) {
-                        a = target_vehicle->unk_270;
+                        a = target_vehicle->last_ground;
                     } else {
                         qzero(&a);
                     }
@@ -824,7 +824,7 @@ void flux_rifle_update_mp(u8 *weapon) {
         } else if (shot_event == 4) {
             moby_play_sound_mp(1, 0, rifle);
         }
-        if ((shot_event != 8 || holder->unk_1A07 == 0) && pvars->unk_24 >= 0) {
+        if ((shot_event != 8 || holder->firing == 0) && pvars->unk_24 >= 0) {
             rumble_stop(pvars->unk_24, holder->pad);
             pvars->unk_24 = -1;
         }
@@ -839,10 +839,10 @@ void flux_rifle_update_mp(u8 *weapon) {
         }
         break;
     }
-    if (pvars->unk_14 == 0) {
+    if (pvars->timer == 0) {
         return;
     }
-    if (timer_tick(&pvars->unk_14) != 0) {
+    if (timer_tick(&pvars->timer) != 0) {
         if (pvars->unk_10 >= 0) {
             light_remove(pvars->unk_10);
         }
@@ -855,17 +855,17 @@ void flux_rifle_update_mp(u8 *weapon) {
             vu0_v4 a;
             vu0_v4 b;
 
-            if (holder->unk_1A08 == 1) {
+            if (holder->wading == 1) {
                 moby_point_position(rifle, 0, &a);
                 vec_set_length(&b, &rifle->matrix[1], -1.5f);
             } else {
                 moby_point_position(rifle, 0, &a);
-                vec_set_length(&b, &holder->unk_3B0, 1.5f);
+                vec_set_length(&b, &holder->aim_dir, 1.5f);
             }
             vec_add_ab(&point_lights[pvars->unk_10].unk_10, &a, &b);
             point_lights[pvars->unk_10].unk_10.w = 10.0f;
             {
-                f32 t = (f32)pvars->unk_14 / 25.0f;
+                f32 t = (f32)pvars->timer / 25.0f;
 
                 point_lights[pvars->unk_10].unk_04 = t;
                 point_lights[pvars->unk_10].unk_00 = t * 0.75f;

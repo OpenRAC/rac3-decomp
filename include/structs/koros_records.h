@@ -65,7 +65,7 @@ struct BeamCannonModeVars {
 struct BeamCannonModeRecord {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ vu0_v4 unk_10;
-    /* 0x20 */ u8 unk_20;
+    /* 0x20 */ u8 state;
     /* 0x21 */ u8 unk_21[0x9f];
     /* 0xC0 */ u8 unk_C0[0x30];
     /* 0xF0 */ u8 unk_F0[8];
@@ -90,17 +90,17 @@ struct BeamCannonTurnVars {
 /* Used by func_L14_00352EE8. */
 struct ClassL14_00352ee8Record {
     /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 unk_10;
+    /* 0x10 */ vu0_v4 position;
     /* 0x20 */ u8 state;
     /* 0x21 */ u8 unk_21[0x10];
-    /* 0x31 */ u8 unk_31;
+    /* 0x31 */ u8 in_view;
     /* 0x32 */ u8 unk_32[2];
-    /* 0x34 */ u16 unk_34;
+    /* 0x34 */ u16 mode_flags;
     /* 0x36 */ u8 unk_36[0x39];
-    /* 0x6F */ u8 unk_6F;
+    /* 0x6F */ u8 shadow_range;
     /* 0x70 */ u8 unk_70[0x26];
-    /* 0x96 */ u16 unk_96;
-    /* 0x98 */ s32 unk_98;
+    /* 0x96 */ u16 state_time;
+    /* 0x98 */ s32 collision;
 };
 
 /* Used by koros_blast_breakable_destroy_us. */
@@ -165,13 +165,13 @@ struct KorosCutsceneSparksStreak {
 
 /* Used by koros_vent_break_side_bangle_us. */
 struct KorosVentBreakRecord {
-    /* 0x00 */ f32 unk_00;
+    /* 0x00 */ f32 health_left;
     /* 0x04 */ s16 unk_04;
     /* 0x06 */ u8 unk_06[0x30];
-    /* 0x36 */ s16 unk_36;
+    /* 0x36 */ s16 bangle_count;
     /* 0x38 */ u8 unk_38[0xc];
-    /* 0x44 */ s32 unk_44;
-    /* 0x48 */ s32 unk_48;
+    /* 0x44 */ s32 vent_frames;
+    /* 0x48 */ s32 vent_side;
 };
 
 /* Used by megabot_show_koros. */

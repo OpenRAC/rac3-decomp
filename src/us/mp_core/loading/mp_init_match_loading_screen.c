@@ -29,16 +29,16 @@ s32 mp_init_match_loading_screen_us(void) {
     InitMatchLoadingScreenMpMatchLoadingScreen *g;
     mp_load_transition_scene_us(0, 0);
     g = &mp_match_loading_screen_us;
-    g->unk_24 = 0.0f;
-    g->unk_10 = 0xF;
-    g->unk_20 = -4.0f;
-    g->unk_38 = g->unk_24;
-    g->unk_34 = g->unk_24;
-    g->unk_30 = g->unk_24;
-    g->unk_28 = 0;
-    g->unk_14 = 0;
-    g->unk_6A4 = 0;
-    g->unk_0C = D_U_002417C0->unk_17C % 10;
+    g->camera_y = 0.0f;
+    g->timer = 0xF;
+    g->camera_x = -4.0f;
+    g->rotation_z = g->camera_y;
+    g->rotation_y = g->camera_y;
+    g->rotation_x = g->camera_y;
+    g->camera_z = 0;
+    g->phase = 0;
+    g->time_limit = 0;
+    g->map_index = D_U_002417C0->unk_17C % 10;
     func_U_001206F4_00296320(g->unk_40, func_U_0027B958_00296320(0xBB1));
     func_U_001206F4_00296320(g->unk_60, func_U_0027B958_00296320(0xBB2));
     func_U_001206F4_00296320(g->unk_80, func_U_0027B958_00296320(0xDA));
@@ -123,14 +123,14 @@ s32 mp_init_match_loading_screen_us(void) {
     if (D_U_002417C0->unk_19C != 0) {
         func_U_00120048(mp_match_loading_screen_us.unk_2A0, func_U_0027B958_00296320(0x192F));
     }
-    mp_match_loading_screen_us.unk_6A4 = 0;
+    mp_match_loading_screen_us.time_limit = 0;
     if (D_U_001A5E50.unk_170 == 0) {
-        mp_match_loading_screen_us.unk_6A4 = (D_U_001A5E50.unk_604 & 7) * 5;
+        mp_match_loading_screen_us.time_limit = (D_U_001A5E50.unk_604 & 7) * 5;
     } else {
-        mp_match_loading_screen_us.unk_6A4 = D_U_002407AC[1];
+        mp_match_loading_screen_us.time_limit = D_U_002407AC[1];
     }
-    if (mp_match_loading_screen_us.unk_6A4 != 0) {
-        func_U_00120048(mp_match_loading_screen_us.unk_1A0, func_U_0027B958_00296320(0x116B), mp_match_loading_screen_us.unk_6A4);
+    if (mp_match_loading_screen_us.time_limit != 0) {
+        func_U_00120048(mp_match_loading_screen_us.unk_1A0, func_U_0027B958_00296320(0x116B), mp_match_loading_screen_us.time_limit);
     } else {
         func_U_00120048(mp_match_loading_screen_us.unk_1A0, func_U_0027B958_00296320(0xF3F));
     }

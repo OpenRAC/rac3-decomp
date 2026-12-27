@@ -123,7 +123,7 @@ void jumping_boss_update_us(struct Moby *obj) {
         }
         walker_step_in_place(obj);
         jumping_boss_aim_joints(obj);
-        if (dist2_xy(&obj->position, &p->unk_80) < 64.0f) {
+        if (dist2_xy(&obj->position, &p->target_info.position) < 64.0f) {
             jumping_boss_set_state_us(obj, 0x11);
         } else if (obj->anim_flags & 2) {
             jumping_boss_set_state_us(obj, 8);
@@ -140,7 +140,7 @@ void jumping_boss_update_us(struct Moby *obj) {
             p->unk_31C = 6;
             p->shot = func_00382468(4);
         }
-        target = &p->unk_80;
+        target = &p->target_info.position;
         walker_step_in_place(obj);
         lim = 0.5235988f;
         jumping_boss_aim_joints(obj);
@@ -163,10 +163,10 @@ void jumping_boss_update_us(struct Moby *obj) {
             p->unk_31C = 6;
             p->shot = (p->shot + 1) % 4;
         }
-        if (dist2_xy(&obj->position, &p->unk_80) < 64.0f) {
+        if (dist2_xy(&obj->position, &p->target_info.position) < 64.0f) {
             jumping_boss_set_state_us(obj, 0x11);
         } else if (timer_tick_short_us(&p->timer_318) || jumping_boss_should_switch_us(obj, 1)) {
-            p->unk_D8 &= ~0x10;
+            p->walker.flags &= ~0x10;
             jumping_boss_set_state_us(obj, 9);
         }
         break;
@@ -274,10 +274,10 @@ void jumping_boss_update_us(struct Moby *obj) {
         break;
     case 18:
         if (moby_state_entered(obj)) {
-            p->unk_D8 &= ~0x415;
+            p->walker.flags &= ~0x415;
             obj->mode_flags &= 0xAFFF;
-            if (0.0f < p->unk_148) {
-                p->unk_148 = 0.0f;
+            if (0.0f < p->walker.velocity.z) {
+                p->walker.velocity.z = 0.0f;
             }
         }
         walker_step_in_place(obj);
@@ -287,7 +287,7 @@ void jumping_boss_update_us(struct Moby *obj) {
         break;
     case 19:
         if (moby_state_entered(obj)) {
-            flags = &p->unk_A0;
+            flags = &p->walker.radius;
             flags->unk_38 |= 0x415;
         }
         if (obj->prev_seq == 2 && 5.0f < moby_anim_frame_number(obj)) {
@@ -335,7 +335,7 @@ void jumping_boss_update_us(struct Moby *obj) {
             walker_step_in_place(obj);
         }
         if (obj->anim_flags & 2) {
-            p->unk_D8 &= ~0x415;
+            p->walker.flags &= ~0x415;
             if (p->state == 0xFF) {
                 x = p->attack_set;
                 if (p->phase == 5) {

@@ -162,10 +162,10 @@ s32 vo_buf_is_full(struct VoBufQueue *vo_buf) {
 /* localdecomp:start func_003B2C80 */
 typedef struct {
     /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ volatile s32 unk_08;
+    /* 0x04 */ s32 tags;
+    /* 0x08 */ volatile s32 write_index;
     /* 0x0C */ volatile s32 counter;
-    /* 0x10 */ s32 unk_10;
+    /* 0x10 */ s32 capacity;
 } VoBufAddView;
 void DIntr(void);
 void EIntr(void);
@@ -173,9 +173,9 @@ void EIntr(void);
    disabled. */
 void vo_buf_inc_count(VoBufAddView *vo_buf) {
     DIntr();
-    ((MpegStopDmaCallbackUnk04Entry *)vo_buf->unk_04)[vo_buf->unk_08].unk_00 = 2;
+    ((MpegStopDmaCallbackUnk04Entry *)vo_buf->tags)[vo_buf->write_index].unk_00 = 2;
     vo_buf->counter++;
-    vo_buf->unk_08 = (vo_buf->unk_08 + 1) % vo_buf->unk_10;
+    vo_buf->write_index = (vo_buf->write_index + 1) % vo_buf->capacity;
     EIntr();
 }
 /* localdecomp:end func_003B2C80 */
@@ -198,7 +198,7 @@ s32 vo_buf_is_empty(struct VoBufRecord *vo_buf) {
 /* localdecomp:start func_003B2D40 */
 /* Returns the tag of the oldest queued frame, or 0 if the queue is empty. */
 s32 vo_buf_get_tag(VoBufAddView *vo_buf) {
- if (vo_buf_is_empty(vo_buf)) return 0; return vo_buf->unk_04 + ((vo_buf->unk_08 - vo_buf->counter + vo_buf->unk_10) % vo_buf->unk_10) * 0x27E40;
+ if (vo_buf_is_empty(vo_buf)) return 0; return vo_buf->tags + ((vo_buf->write_index - vo_buf->counter + vo_buf->capacity) % vo_buf->capacity) * 0x27E40;
 }
 /* localdecomp:end func_003B2D40 */
 

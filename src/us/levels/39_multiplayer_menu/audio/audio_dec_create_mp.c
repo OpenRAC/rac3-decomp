@@ -7,10 +7,10 @@ typedef struct {
     s32 mode;
     u8 unk_08[0x28];
     s32 unk_30;
-    s32 unk_34;
+    s32 buffer;
     s32 unk_38;
     s32 unk_3C;
-    s32 unk_40;
+    s32 buffer_size;
     s32 unk_44;
     s32 unk_48;
     s32 unk_4C;
@@ -27,8 +27,8 @@ extern s32 sound_open_movie_us(s32, s32, s32, s32, s32, s32);
  * allocation succeeded (id >= 0). */
 s32 audio_dec_create_mp_us(MpAudioDecoder *o, s32 a1, s32 a2, s32 mode) {
     s32 z = 0;
-    o->unk_34 = a1;
-    o->unk_40 = a2;
+    o->buffer = a1;
+    o->buffer_size = a2;
     o->unk_00 = 0;
     o->mode = mode;
     o->unk_30 = 0;

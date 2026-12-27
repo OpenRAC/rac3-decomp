@@ -3,25 +3,24 @@
 #include "names/us/levels/level_07.h"
 #include "names/us/levels/shared.h"
 #include "structs/moby.h"
+#include "structs/shared_gameplay_records.h"
 
 extern void wheeled_boss_set_state_us(u8 *, s32);
 
 /* localdecomp:start func_L07_003B1F10 */
 typedef struct Vars_3B37D0 {
-    u8 pad0[0xC8];
-    f32 unk_C8;
-    u8 padCC[0xD8 - 0xCC];
-    s32 unk_D8;
-    u8 padDC[0x658 - 0xDC];
-    f32 unk_658;
-    f32 unk_65C;
-    s16 unk_660;
-    u8 pad662[2];
-    s16 unk_664;
-    u8 pad666;
-    u8 unk_667;
-    u8 pad668[2];
-    u8 unk_66A;
+    /* 0x000 */ u8  pad0[0xA0];
+    /* 0x0A0 */ struct WalkerRecord walker;
+    /* 0x190 */ u8 unk_190[0x4C8];
+    /* 0x658 */ f32  phase;
+    /* 0x65C */ f32  unk_65C;
+    /* 0x660 */ s16  unk_660;
+    /* 0x662 */ u8  pad662[2];
+    /* 0x664 */ s16  timer;
+    /* 0x666 */ u8  pad666;
+    /* 0x667 */ u8  unk_667;
+    /* 0x668 */ u8  pad668[2];
+    /* 0x66A */ u8  unk_66A;
 } Vars_3B37D0;
 extern void moby_anim_blend_us(void *, s32, s32, s32);
 extern s32 rand_below_us(s32);
@@ -47,11 +46,11 @@ void wheeled_boss_set_state_us(u8 *moby, s32 state) {
     case 3:
         break;
     case 4:
-        vars->unk_C8 = 0.16666667f;
+        vars->walker.max_speed = 0.16666667f;
         obj->mode_flags = obj->mode_flags | 0x5000;
         break;
     case 5:
-        vars->unk_664 = rand_below_us(10) + 0x14;
+        vars->timer = rand_below_us(10) + 0x14;
         if (obj->behavior >= 2) {
             if (obj->cur_seq != 3) {
                 moby_anim_blend_us(obj, 3, 0, 2);
@@ -61,8 +60,8 @@ void wheeled_boss_set_state_us(u8 *moby, s32 state) {
                 moby_anim_blend_us(obj, 1, 0, 2);
             }
         }
-        vars->unk_C8 = 0.16666667f;
-        vars->unk_D8 = vars->unk_D8 | 0x10;
+        vars->walker.max_speed = 0.16666667f;
+        vars->walker.flags = vars->walker.flags | 0x10;
         break;
     case 6:
         vars->unk_660 = rand_below_us(0x1E) + 0x3C;
@@ -70,8 +69,8 @@ void wheeled_boss_set_state_us(u8 *moby, s32 state) {
     case 7:
         moby_set_triggered(obj, 0);
         vars->unk_66A = 0;
-        vars->unk_C8 = (rand_range_us(0.0f, 1.0f) + 3.0f) * 0.016666668f;
-        vars->unk_658 = rand_range_us(0.0f, 2.0f);
+        vars->walker.max_speed = (rand_range_us(0.0f, 1.0f) + 3.0f) * 0.016666668f;
+        vars->phase = rand_range_us(0.0f, 2.0f);
         vars->unk_65C = rand_range_us(0.0f, 2.0f);
         if (obj->cur_seq != 0) {
             moby_anim_blend_us(obj, 0, 0, 4);

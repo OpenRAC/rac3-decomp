@@ -86,7 +86,7 @@ s32 challenge_terminal_enemy_total(struct Moby *terminal) {
     while (round != 0 && round->oclass != 6628) {
         struct ChallengeVars *round_vars = round->pvar;
         total += challenge_round_enemy_total(round);
-        round = moby_array_003B2A08 + (round_vars->unk_00 << 8);
+        round = moby_array_003B2A08 + (round_vars->moby_index << 8);
     }
     return total;
 }

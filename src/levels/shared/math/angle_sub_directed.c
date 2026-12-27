@@ -48,7 +48,7 @@ void StepAngleTowardTarget(f32 *angle, u8 *direction, f32 target, f32 max_step)
 /* localdecomp:start func_L01_00448728 */
 extern void angle_rate_step(f32 *vel, f32 d, f32 a, f32 b, f32 c);
 extern f32 angle_add(f32 a, f32 b);
-/* struct HeroJointSpring an angle towards target with a turn rate and returns the angle left, snapping within
+/* Springs an angle towards target with a turn rate and returns the angle left, snapping within
    1% of the cap. Mode 2 picks the direction that passes through zero when target and angle have
    opposite signs. */
 f32 angle_spring(f32 *angle, f32 *rate, s32 direction, f32 target, f32 gain, f32 damping, f32 cap) {

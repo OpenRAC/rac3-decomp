@@ -53,7 +53,7 @@ void obani_toppling_object_update(struct Moby *moby)
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (moby_is_triggered(moby_array + (pvars->unk_00 << 8)) == 0) {
+        if (moby_is_triggered(moby_array + (pvars->moby_index << 8)) == 0) {
             uid = moby->uid;
             if (obani_moby_spent_record.spent[(s16)uid] == 0) {
                 b = moby_kill_counts[((s16)uid >> 1) + (level_current << 10)];
@@ -154,30 +154,30 @@ void obani_path_enemy_update(struct Moby *moby)
     switch (moby->behavior) {
     case 0:
         if (moby_substate_entered(moby) != 0) {
-            pvars->unk_2D6 = (rand_int(0, 0x1E) * 5 + 2) / 6;
+            pvars->react_delay = (rand_int(0, 0x1E) * 5 + 2) / 6;
         }
         func_003E8B18(&moby->matrix[1], &moby->matrix[1], &moby->matrix[2], 0.041887905f);
         func_003E8B18(moby->matrix, moby->matrix, &moby->matrix[2], 0.041887905f);
-        if (pvars->unk_234 == 1) {
-            if (func_003E7938(&pvars->unk_2D6) != 0) {
+        if (pvars->target_info.valid == 1) {
+            if (func_003E7938(&pvars->react_delay) != 0) {
                 break;
             }
         }
-        if (pvars->unk_2D8 == 0) {
+        if (pvars->alerted == 0) {
             break;
         }
-        if (func_003E7938(&pvars->unk_2D6) == 0) {
+        if (func_003E7938(&pvars->react_delay) == 0) {
             break;
         }
-        pvars->unk_2D8 = 0;
-        if (pvars->unk_2D0 < 250) {
-            pvars->unk_2D0 = (rand_int(0x1E0, 0x258) * 5 + 2) / 6;
+        pvars->alerted = 0;
+        if (pvars->give_up_timer < 250) {
+            pvars->give_up_timer = (rand_int(0x1E0, 0x258) * 5 + 2) / 6;
         }
         break;
     case 1:
-        if (pvars->unk_234 == 1) {
+        if (pvars->target_info.valid == 1) {
             moby_set_state(moby, 3, 2);
-        } else if (pvars->unk_2D0 == 0) {
+        } else if (pvars->give_up_timer == 0) {
             moby_set_state(moby, 1, 0);
         }
         break;
@@ -190,7 +190,7 @@ void obani_path_enemy_update(struct Moby *moby)
         if (moby->prev_seq == 3 && (moby->anim_flags & 2) != 0 && moby->cur_seq != 0) {
             moby_anim_blend(moby, 0, 0, 2);
         }
-        if (pvars->unk_234 != 1) {
+        if (pvars->target_info.valid != 1) {
             moby_substate_entered(moby);
         }
         break;
@@ -202,11 +202,11 @@ void obani_path_enemy_update(struct Moby *moby)
             return;
         }
         if (r & 2) {
-            if (pvars->unk_234 == 1) {
+            if (pvars->target_info.valid == 1) {
                 moby_set_state(moby, 3, 2);
             } else {
                 moby_set_state(moby, 2, 1);
-                pvars->unk_2D0 = (rand_int(0x244, 0x258) * 5 + 2) / 6;
+                pvars->give_up_timer = (rand_int(0x244, 0x258) * 5 + 2) / 6;
             }
         }
         break;
@@ -314,7 +314,7 @@ s32 obani_path_enemy_common_update(struct Moby *moby)
         moby_set_state(moby, 3, 2);
     }
     enemy_infection_update(moby, &pvars->damage, 0);
-    if (pvars->damage.unk_2E != 0) {
+    if (pvars->damage.swallowed != 0) {
 die:
         obani_path_enemy_die(moby);
         return 1;
@@ -350,29 +350,29 @@ s32 obani_path_enemy_init(struct Moby *moby)
     moby->bangles = 0xFF;
     pvars->reaction.probe_range = 0.5f;
     pvars->reaction.probe_offset = 0.5f;
-    pvars->reaction.unk_77 = 1;
-    pvars->reaction.unk_78 = 0;
-    pvars->reaction.unk_79 = 0;
-    pvars->reaction.unk_7A = 0;
+    pvars->reaction.no_flinch = 1;
+    pvars->reaction.light_hit_key = 0;
+    pvars->reaction.heavy_hit_key = 0;
+    pvars->reaction.death_key = 0;
     pvars->reaction.state = 6;
     pvars->reaction.behavior = 3;
     pvars->reaction.repel = 0.150000006f;
     pvars->reaction.finish_frame = 0xFF;
-    pvars->unk_70 = 0.699999988f;
-    pvars->unk_74 = 0.5f;
-    pvars->unk_78 = 0.5f;
-    pvars->unk_7C = 1.0f;
-    pvars->unk_80 = 0.785398185f;
-    pvars->unk_A0 = 0.34906584f;
-    pvars->unk_9C = 0.00392f;
+    pvars->walker.radius = 0.699999988f;
+    pvars->walker.clearance = 0.5f;
+    pvars->walker.step_up = 0.5f;
+    pvars->walker.step_down = 1.0f;
+    pvars->walker.max_slope = 0.785398185f;
+    pvars->walker.turn_limit = 0.34906584f;
+    pvars->walker.gravity = 0.00392f;
     walker_set_params(moby, 0.020000001f, 0.40000004f, 0.010053097f, 0.25132743f);
-    pvars->damage.unk_28 = 0x14;
-    pvars->damage.unk_2A = 0xE;
+    pvars->damage.look_distance = 0x14;
+    pvars->damage.look_height = 0xE;
     if (pvars->damage.max_health == 0) {
         pvars->damage.max_health = 100;
         pvars->damage.health = 100.0f;
     }
-    pvars->damage.unk_09 = 1;
+    pvars->damage.hit_sound = 1;
     pvars->damage.life_state = 1;
     pvars->damage.aim_height = 2.0f;
     moby_set_state(moby, 1, 0);

@@ -50,7 +50,7 @@ typedef struct {
 /* Finds a waypoint towards the goal that avoids walls: keeps the direct line when it is clear,
    else tries headings 10 to 90 degrees to either side, optionally requiring suitable ground
    below. If none is clear it may fall back to the best point found. */
-void nav_find_waypoint(struct Moby *moby, struct GoalRecord *goal, s32 require_ground, s32 require_material, f32 min_step) {
+void nav_find_waypoint(struct Moby *moby, struct NavGoal *goal, s32 require_ground, s32 require_material, f32 min_step) {
     vu0_v4 from_point;
     vu0_v4 goal_point;
     vu0_v4 candidate;
@@ -104,8 +104,8 @@ void nav_find_waypoint(struct Moby *moby, struct GoalRecord *goal, s32 require_g
 
     nav_profile = ((ProbeVars *)moby->pvar)->profile;
     if (nav_profile != 0) {
-        goal_point = goal->goal_point;
-        goal->goal = goal_point;
+        goal_point = goal->goal;
+        goal->waypoint = goal_point;
         from_point = moby->position;
         oclass = moby->oclass;
         if (oclass == 0x16E4 || oclass == 0x16BD) {
@@ -115,15 +115,15 @@ void nav_find_waypoint(struct Moby *moby, struct GoalRecord *goal, s32 require_g
             from_point.z += nav_profile->unk_08;
             goal_point.z += nav_profile->unk_08;
         }
-        temp_a0_2 = goal->temp_a0_2;
+        temp_a0_2 = goal->goal_moby;
         var_a1 = 0;
         if (temp_a0_2 != 0) {
             var_a1 = moby_damage_record(temp_a0_2);
         }
-        if ((goal->temp_a0_2 != hero_moby_l01[0]) && (var_a1 != 0)) {
+        if ((goal->goal_moby != hero_moby_l01[0]) && (var_a1 != 0)) {
             goal_point.z += var_a1->aim_height;
         }
-        if ((coll_line(&from_point, &goal_point, 0x10, moby, 0) == 0) || ((temp_v1 = coll_hit_moby[0], (temp_v1 != 0)) && (temp_v1 == goal->temp_a0_2))) {
+        if ((coll_line(&from_point, &goal_point, 0x10, moby, 0) == 0) || ((temp_v1 = coll_hit_moby[0], (temp_v1 != 0)) && (temp_v1 == (s32)goal->goal_moby))) {
             direct_ok = 1;
             if (require_ground != 0) {
                 candidate = moby->matrix[0];
@@ -231,13 +231,13 @@ void nav_find_waypoint(struct Moby *moby, struct GoalRecord *goal, s32 require_g
                     var_s0_2 = 1;
                 }
                 if (var_s0_2 != 0) {
-                    goal->goal = candidate;
+                    goal->waypoint = candidate;
                     return;
                 }
             } else {
                 temp_v1_3 = (s32)hit_info->moby;
-                if ((temp_v1_3 != 0) && (temp_v1_3 == goal->temp_a0_2)) {
-                    goal->goal = candidate;
+                if ((temp_v1_3 != 0) && (temp_v1_3 == (s32)goal->goal_moby)) {
+                    goal->waypoint = candidate;
                 }
             }
             if (blocked != 0) {
@@ -276,11 +276,11 @@ void nav_find_waypoint(struct Moby *moby, struct GoalRecord *goal, s32 require_g
                 }
                 if (var_s0_3 != 0) {
                     temp_f0_7 = vec_length_xy(&sp40);
-                    if ((goal->temp_f0_7 < temp_f0_7) && (swing_degrees < 60.0f)) {
-                        distance = vec_distance_xy(&coll_hit_point_l01, &goal->goal_point);
-                        if (distance < vec_distance_xy(&goal->goal2, &goal->goal_point)) {
-                            goal->temp_f0_7 = temp_f0_7;
-                            goal->goal2 = coll_hit_point_l;
+                    if ((goal->best_length < temp_f0_7) && (swing_degrees < 60.0f)) {
+                        distance = vec_distance_xy(&coll_hit_point_l01, &goal->goal);
+                        if (distance < vec_distance_xy(&goal->best_point, &goal->goal)) {
+                            goal->best_length = temp_f0_7;
+                            goal->best_point = coll_hit_point_l;
                         }
                     }
                 }
@@ -352,13 +352,13 @@ void nav_find_waypoint(struct Moby *moby, struct GoalRecord *goal, s32 require_g
                     var_s0_4 = 1;
                 }
                 if (var_s0_4 != 0) {
-                    goal->goal = candidate;
+                    goal->waypoint = candidate;
                     return;
                 }
             } else {
                 temp_v1_5 = (s32)hit_info->moby;
-                if ((temp_v1_5 != 0) && (temp_v1_5 == goal->temp_a0_2)) {
-                    goal->goal = candidate;
+                if ((temp_v1_5 != 0) && (temp_v1_5 == (s32)goal->goal_moby)) {
+                    goal->waypoint = candidate;
                 }
             }
             if (blocked != 0) {
@@ -397,11 +397,11 @@ void nav_find_waypoint(struct Moby *moby, struct GoalRecord *goal, s32 require_g
                 }
                 if (var_s0_5 != 0) {
                     length = vec_length_xy(&sp40);
-                    if ((goal->temp_f0_7 < length) && (swing_degrees < 60.0f)) {
-                        temp_f20_8 = vec_distance_xy(&coll_hit_point_l01, &goal->goal_point);
-                        if (temp_f20_8 < vec_distance_xy(&goal->goal2, &goal->goal_point)) {
-                            goal->temp_f0_7 = length;
-                            goal->goal2 = coll_hit_point_l;
+                    if ((goal->best_length < length) && (swing_degrees < 60.0f)) {
+                        temp_f20_8 = vec_distance_xy(&coll_hit_point_l01, &goal->goal);
+                        if (temp_f20_8 < vec_distance_xy(&goal->best_point, &goal->goal)) {
+                            goal->best_length = length;
+                            goal->best_point = coll_hit_point_l;
                         }
                     }
                 }
@@ -412,13 +412,13 @@ void nav_find_waypoint(struct Moby *moby, struct GoalRecord *goal, s32 require_g
          * hit flag blocked (retail $s5/$s6/$s7). */
         do {
             if ((require_ground != 0) || (require_material != 0)) {
-                goal->goal = goal->goal2;
-                if (vec_distance_xy(&moby->position, &goal->goal2) < 1.0f) {
+                goal->waypoint = goal->best_point;
+                if (vec_distance_xy(&moby->position, &goal->best_point) < 1.0f) {
                     sp30 = moby->matrix[0];
                     vec_set_length(&sp30, &sp30, min_step / 1.25f);
 
                     vec_add_ba(&sp30, &sp30, &moby->position);
-                    goal->goal = sp30;
+                    goal->waypoint = sp30;
                 }
             }
         } while (0);
@@ -490,7 +490,7 @@ typedef struct {
    and at most 2 lower (probably a safe place to jump to), and 2 when it is not. */
 s32 nav_check_drop_ahead(void *moby, void *goal) {
     NavFindWaypointMoby *m = moby;
-    struct NavCheckDropAheadRecord *o = goal;
+    struct NavGoal *o = goal;
     struct NavCheckDropAheadGroundProbe *ground_probe = ((Moby_4559A8Pvars *)m->pvars)->ground_probe;
     GatlingVec4 a, b, end, start, up;
     f32 ground_z, lowest_z, slope;
@@ -511,7 +511,7 @@ s32 nav_check_drop_ahead(void *moby, void *goal) {
     start.f[2] += 3.0f;
     end.f[2] = 0.01f;
     if (coll_line(&start, &end, 0, m, 0)) {
-        o->unk_5C = coll_hit_moby_00458D50[0];
+        o->floor_moby = coll_hit_moby_00458D50[0];
     }
     ground_z = raycast_down_height_front(&a, 0x22, 0, 0.5f);
     if (!(ground_z < m->pos.f[2])) {
@@ -522,13 +522,13 @@ s32 nav_check_drop_ahead(void *moby, void *goal) {
     b.f[1] = fast_sin(((NavFindWaypointData *)m)->angle) * 9.0f;
     b.f[2] = 0.0f;
     vec_add_ba(&a, &m->pos, &b);
-    *(vu0_q *)&o->unk_60 = a.q;
+    *(vu0_q *)&o->drop_point = a.q;
     ground_z = raycast_down_height_front(&a, 0x22, 0, 6.0f);
     lowest_z = m->pos.f[2] - 2.0f;
     up = coll_hit_normal;
     slope = fast_atan2(up.f[2], vec_length_xy(&up));
     if (lowest_z < ground_z && slope < 0.17453292f) {
-        o->ground_z = ground_z;
+        o->drop_ground_z = ground_z;
         return 1;
     }
     return 2;
@@ -539,59 +539,59 @@ s32 nav_check_drop_ahead(void *moby, void *goal) {
 
 /* localdecomp:start func_L01_00458F78 */
 extern s32 nav_check_drop_ahead(void *, void *);
-extern void nav_find_waypoint(struct Moby *a0, struct GoalRecord *a1, s32 a2, s32 a3, f32 f12);
+extern void nav_find_waypoint(struct Moby *a0, struct NavGoal *a1, s32 a2, s32 a3, f32 f12);
 
 
 /* Runs one frame of a moby's way to its goal: checks for a drop, follows a goal moby, and
    searches for a new waypoint when the goal has moved, the waypoint is reached or it has gone
    stale. */
-void nav_goal_update(struct Moby *moby, struct GoalRecord *goal, s32 a2, s32 a3) {
+void nav_goal_update(struct Moby *moby, struct NavGoal *goal, s32 a2, s32 a3) {
     vu0_q tmp;
     struct Moby *goal_moby;
     u8 *s2;
 
-    goal->unk_58 = nav_check_drop_ahead(moby, goal);
+    goal->drop_ahead = nav_check_drop_ahead(moby, goal);
     if (a2 == 0 && a3 == 0) {
         nav_try_direct_goal((NavFindWaypointMoby *)moby, (NavFindWaypointMoby *)goal);
     }
-    goal_moby = goal->temp_a0_2;
+    goal_moby = goal->goal_moby;
     if (goal_moby != 0) {
-        goal->goal_point = goal_moby->position;
+        goal->goal = goal_moby->position;
         tmp = *(vu0_q *)&goal_moby->position;
     } else {
-        tmp = *(vu0_q *)&goal->goal_point;
+        tmp = *(vu0_q *)&goal->goal;
     }
-    if (goal->goal_point.x == 0.0f && goal->goal_point.y == 0.0f) {
+    if (goal->goal.x == 0.0f && goal->goal.y == 0.0f) {
         return;
     }
-    if (vec_distance_xy(&goal->goal_point2, &tmp) > 1.0f) {
-        *(vu0_q *)goal = *(vu0_q *)&goal->goal_point;
-        goal->goal_point2 = goal->goal_point;
+    if (vec_distance_xy(&goal->searched_goal, &tmp) > 1.0f) {
+        *(vu0_q *)goal = *(vu0_q *)&goal->goal;
+        goal->searched_goal = goal->goal;
         nav_find_waypoint(moby, goal, a2, a3, 12.0f);
-        goal->position = moby->position;
-        goal->unk_40 = 0;
+        goal->search_position = moby->position;
+        goal->stuck_frames = 0;
     }
     s2 = &moby->position;
     if (vec_distance_xy(s2, goal) < 0.75f) {
-        *(vu0_q *)goal = *(vu0_q *)&goal->goal_point;
-        goal->goal_point2 = goal->goal_point;
+        *(vu0_q *)goal = *(vu0_q *)&goal->goal;
+        goal->searched_goal = goal->goal;
         nav_find_waypoint(moby, goal, a2, a3, 12.0f);
-        goal->position = moby->position;
-        goal->unk_40 = 0;
+        goal->search_position = moby->position;
+        goal->stuck_frames = 0;
     }
-    if (vec_distance_xy(s2, &goal->position) > 8.0f) {
-        *(vu0_q *)goal = *(vu0_q *)&goal->goal_point;
-        goal->goal_point2 = goal->goal_point;
+    if (vec_distance_xy(s2, &goal->search_position) > 8.0f) {
+        *(vu0_q *)goal = *(vu0_q *)&goal->goal;
+        goal->searched_goal = goal->goal;
         nav_find_waypoint(moby, goal, a2, a3, 12.0f);
-        goal->position = moby->position;
-        goal->unk_40 = 0;
+        goal->search_position = moby->position;
+        goal->stuck_frames = 0;
     }
-    if (goal->unk_40 >= 7) {
-        *(vu0_q *)goal = *(vu0_q *)&goal->goal_point;
-        goal->goal_point2 = goal->goal_point;
+    if (goal->stuck_frames >= 7) {
+        *(vu0_q *)goal = *(vu0_q *)&goal->goal;
+        goal->searched_goal = goal->goal;
         nav_find_waypoint(moby, goal, a2, a3, 12.0f);
-        goal->position = moby->position;
-        goal->unk_40 = 0;
+        goal->search_position = moby->position;
+        goal->stuck_frames = 0;
     }
 }
 /* localdecomp:end func_L01_00458F78 */
@@ -599,30 +599,30 @@ void nav_goal_update(struct Moby *moby, struct GoalRecord *goal, s32 a2, s32 a3)
 /* localdecomp:start func_L01_00459188 */
 
 /* Makes another moby the navigation goal. */
-void nav_goal_set_moby(struct Moby *moby, struct Moby *target, struct NavGoalSetRecord *goal) {
-    goal->target = target;
-    *(vu0_q *)&goal->unk_10 = *(vu0_q *)&target->position;
-    *(vu0_q *)&goal->unk_00 = *(vu0_q *)&target->position;
-    *(vu0_q *)&goal->unk_20 = *(vu0_q *)&target->position;
-    goal->position = moby->position;
-    goal->unk_40 = 0;
+void nav_goal_set_moby(struct Moby *moby, struct Moby *target, struct NavGoal *goal) {
+    goal->goal_moby = target;
+    *(vu0_q *)&goal->goal = *(vu0_q *)&target->position;
+    *(vu0_q *)&goal->waypoint = *(vu0_q *)&target->position;
+    *(vu0_q *)&goal->searched_goal = *(vu0_q *)&target->position;
+    goal->search_position = moby->position;
+    goal->stuck_frames = 0;
 }
 /* localdecomp:end func_L01_00459188 */
 
 /* localdecomp:start func_L01_004591B8 */
 typedef unsigned int Q __attribute__((mode(TI)));
 /* Makes a fixed point the navigation goal and looks for the first waypoint. */
-void nav_goal_set_point(struct Moby *moby, Q *point, struct GoalRecord *goal) {
+void nav_goal_set_point(struct Moby *moby, Q *point, struct NavGoal *goal) {
     Q v = *point;
     Q tmp[1];
-    goal->temp_a0_2 = 0;
-    *(vu0_q *)&goal->goal_point2 = v;
-    *(vu0_q *)&goal->goal_point = v;
+    goal->goal_moby = 0;
+    *(vu0_q *)&goal->searched_goal = v;
     *(vu0_q *)&goal->goal = v;
+    *(vu0_q *)&goal->waypoint = v;
     tmp[0] = v;
-    goal->position = moby->position;
+    goal->search_position = moby->position;
     nav_find_waypoint(moby, goal, 0, 0, 12.0f);
-    goal->unk_40 = 0;
+    goal->stuck_frames = 0;
 }
 /* localdecomp:end func_L01_004591B8 */
 
@@ -691,7 +691,7 @@ extern f32 vec_distance_xy_l01(void *, void *);
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0x4];
-    /* 0x04 */ s32 unk_04;
+    /* 0x04 */ s32 moby_index;
 } NavFindWaypointDataView;
 
 typedef struct {
@@ -739,8 +739,8 @@ u8 *path_node_next(s32 unused, struct PathNodeNearestNode *node, u8 **visited, s
     if (*(s32 *)v != -1) {
         next_a = moby_array + (*(s32 *)v << 8);
     }
-    if (v->unk_04 != -1) {
-        next_b = moby_array + (v->unk_04 << 8);
+    if (v->moby_index != -1) {
+        next_b = moby_array + (v->moby_index << 8);
     }
     if (next_a != 0 && next_b == 0) {
         if (!inlist_004593B8(next_a, visited, *visited_count)) {

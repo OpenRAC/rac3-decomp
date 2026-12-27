@@ -61,27 +61,27 @@ void hero_state_swing_mp(HeroStateSwingView *ratchet)
     s32 below_anchor;
     s32 forward;
 
-    if (ratchet->unk_618 & 2) {
-        if (ratchet->unk_2524->cur_seq == 0x2C) {
+    if (ratchet->anim_flags & 2) {
+        if (ratchet->body_moby->cur_seq == 0x2C) {
             hero_anim_set_mp(ratchet, 0x2D, 10, 0, 10.0f);
-            ratchet->unk_610 = 0.300000012f;
+            ratchet->anim_speed = 0.300000012f;
         }
     }
     previous_vz = ratchet->vel.z;
-    if (ratchet->unk_15E4 == 0 || ratchet->unk_15E4->unk_68 == 0) {
+    if (ratchet->swing_target_moby == 0 || ratchet->swing_target_moby->unk_68 == 0) {
         return;
     }
-    if (ratchet->unk_15E4->unk_68->unk_34 != 0) {
-        f32 h = ratchet->unk_15E4->unk_F8;
+    if (ratchet->swing_target_moby->unk_68->unk_34 != 0) {
+        f32 h = ratchet->swing_target_moby->unk_F8;
         if (90.0f < angle_between(h, ratchet->rot.z)) {
             h = angle_add(h, 3.14159274f);
         }
-        angle_spring(&ratchet->unk_15FC, &ratchet->unk_1608, h, 0.0288000014f, 0.432000041f, 0.0f, 0);
+        angle_spring(&ratchet->swing_yaw, &ratchet->unk_1608, h, 0.0288000014f, 0.432000041f, 0.0f, 0);
     }
-    ratchet->unk_FD0 = ratchet->unk_15FC;
+    ratchet->move_yaw = ratchet->swing_yaw;
     hero_turn_towards_mp(ratchet, 0, 0.0288000014f, 0.432000041f, 0.0942477882f);
 
-    vec_sub_ba(&to_anchor, &ratchet->unk_15E4->pos, &ratchet->pos);
+    vec_sub_ba(&to_anchor, &ratchet->swing_target_moby->pos, &ratchet->pos);
     vec_set_length(&to_anchor, &to_anchor, 1.0f);
     if (to_anchor.z < 0.230000004f) {
         to_anchor.z = 0.230000004f;
@@ -96,30 +96,30 @@ void hero_state_swing_mp(HeroStateSwingView *ratchet)
     aim_angles.y = fast_atan2(to_anchor.z, to_anchor.x);
     angle_spring(&ratchet->rot.y, &ratchet->rotv.y, aim_angles.y, 0.0576000027f, 0.288000017f, 0.191986233f, 0);
     angle_spring(&ratchet->rot.x, &ratchet->rotv.x, aim_angles.x, 0.0576000027f, 0.288000017f, 0.191986233f, 0);
-    if (!(ratchet->pos.z < ratchet->unk_15E4->pos.z)) {
+    if (!(ratchet->pos.z < ratchet->swing_target_moby->pos.z)) {
         below_anchor = 0;
     }
-    if (ratchet->unk_15EC != 0) {
-        if (below_anchor != 0 && ratchet->unk_2F0 >= 0x22) {
-            if (0.25f < ratchet->unk_2468) {
+    if (ratchet->swing_hooked != 0) {
+        if (below_anchor != 0 && ratchet->state_timer >= 0x22) {
+            if (0.25f < ratchet->stick_mag) {
                 f32 k;
                 hero_stick_move_mp(ratchet, 0, 1.0f);
-                k = ratchet->unk_2468 * 0.00420000032f;
+                k = ratchet->stick_mag * 0.00420000032f;
                 if (0.100000009f < k) {
                     k = 0.100000009f;
                 }
-                v.x = fast_cos(ratchet->unk_FD0) * k;
-                v.y = fast_sin(ratchet->unk_FD0) * k;
+                v.x = fast_cos(ratchet->move_yaw) * k;
+                v.y = fast_sin(ratchet->move_yaw) * k;
                 v.z = 0.0f;
                 vec_add_ab(&ratchet->vel, &ratchet->vel, &v);
             }
         }
-        if (ratchet->unk_15EC != 0) {
-            if (vec_distance_xy(&ratchet->pos, &ratchet->unk_15E4->pos) < ratchet->unk_15F0 * 1.57000005f || 1.5f < ratchet->unk_2AC) {
-                hero_apply_gravity_mp(ratchet, &ratchet->vel, &ratchet->unk_140, 0.0160000008f);
-                if (ratchet->unk_160E != 0) {
+        if (ratchet->swing_hooked != 0) {
+            if (vec_distance_xy(&ratchet->pos, &ratchet->swing_target_moby->pos) < ratchet->swing_rest_length * 1.57000005f || 1.5f < ratchet->ground_distance) {
+                hero_apply_gravity_mp(ratchet, &ratchet->vel, &ratchet->outside_push, 0.0160000008f);
+                if (ratchet->swing_entry_push != 0) {
                     if (0.0f < hero_up_component_mp((u8 *)ratchet, (f32 *)&ratchet->vel)) {
-                        vec_sub_ab(&v, &ratchet->pos, &ratchet->unk_15E4->pos);
+                        vec_sub_ab(&v, &ratchet->pos, &ratchet->swing_target_moby->pos);
                         hero_apply_gravity_mp(ratchet, &ratchet->vel, &ratchet->vel, 0.0228000004f);
                     }
                 }
@@ -132,8 +132,8 @@ void hero_state_swing_mp(HeroStateSwingView *ratchet)
             }
         }
     }
-    if (ratchet->unk_15E4 != 0) {
-        SwingTargetData *m = ratchet->unk_15E4->unk_68;
+    if (ratchet->swing_target_moby != 0) {
+        SwingTargetData *m = ratchet->swing_target_moby->unk_68;
         if (m != 0) {
             speed = vec_length(&ratchet->vel);
             if (m->target < speed) {
@@ -149,58 +149,58 @@ void hero_state_swing_mp(HeroStateSwingView *ratchet)
     w.z = 0.0f;
     vec_add_ba(&w, &w, &ratchet->pos);
     vec_add_ab(&v, &w, &ratchet->vel);
-    vec_sub_ab(&d, &v, &ratchet->unk_15E4->pos);
-    vec_set_length(&d, &d, ratchet->unk_15F4);
-    vec_add_ba(&v, &ratchet->unk_15E4->pos, &d);
+    vec_sub_ab(&d, &v, &ratchet->swing_target_moby->pos);
+    vec_set_length(&d, &d, ratchet->swing_length);
+    vec_add_ba(&v, &ratchet->swing_target_moby->pos, &d);
     vec_sub_ab(&ratchet->vel, &v, &w);
-    previous_length = ratchet->unk_15F4;
-    game_spring(&ratchet->unk_15F4, &ratchet->unk_15F8, ratchet->unk_15F0, ratchet->unk_1614, ratchet->unk_1618, ratchet->unk_161C);
-    length_change = ratchet->unk_15F4 - previous_length;
-    if (ratchet->unk_15F4 < vec_length(&d)) {
+    previous_length = ratchet->swing_length;
+    game_spring(&ratchet->swing_length, &ratchet->unk_15F8, ratchet->swing_rest_length, ratchet->swing_rope_spring_k, ratchet->swing_rope_damping, ratchet->damage);
+    length_change = ratchet->swing_length - previous_length;
+    if (ratchet->swing_length < vec_length(&d)) {
         vec_set_length(&d, &d, length_change);
         vec_add_ab(&ratchet->pos, &ratchet->pos, &d);
     }
-    if (ratchet->unk_160E != 0 && below_anchor != 0) {
+    if (ratchet->swing_entry_push != 0 && below_anchor != 0) {
         k = 0.280000031f;
         s = vec_length_xy(&ratchet->vel);
         if (s < k) {
             f32 z = 0.0f;
             game_spring(&s, &ratchet->unk_1604, k, 0.0676800013f, 0.432000041f, z);
-            v.x = fast_cos(ratchet->unk_15FC) * ratchet->unk_1604;
-            v.y = fast_sin(ratchet->unk_15FC) * ratchet->unk_1604;
+            v.x = fast_cos(ratchet->swing_yaw) * ratchet->unk_1604;
+            v.y = fast_sin(ratchet->swing_yaw) * ratchet->unk_1604;
             v.z = z;
             vec_add_ba(&ratchet->vel, &ratchet->vel, &v);
         }
     }
-    if (ratchet->unk_15EC == 0 || ratchet->unk_2DE == 0) {
+    if (ratchet->swing_hooked == 0 || ratchet->air_frames == 0) {
         return;
     }
-    if (!(previous_vz < 0.0f && 0.0f < ratchet->vel.z) && ratchet->unk_160C == 0) {
+    if (!(previous_vz < 0.0f && 0.0f < ratchet->vel.z) && ratchet->swing_anim_dir == 0) {
         return;
     }
-    half_period = sqrt_asm(ratchet->unk_15F0 / ratchet->unk_1600) * 3.14159274f;
-    ratchet->unk_160E = 0;
-    if (ratchet->unk_160C != 0) {
-        forward = ratchet->unk_160C == 1;
+    half_period = sqrt_asm(ratchet->swing_rest_length / ratchet->swing_gravity) * 3.14159274f;
+    ratchet->swing_entry_push = 0;
+    if (ratchet->swing_anim_dir != 0) {
+        forward = ratchet->swing_anim_dir == 1;
     } else {
-        v = ratchet->unk_140;
+        v = ratchet->outside_push;
         forward = 0.0f < hero_forward_component_mp(ratchet, &v);
     }
     if (forward) {
-        if (ratchet->unk_2524->cur_seq != 0x2D) {
+        if (ratchet->body_moby->cur_seq != 0x2D) {
             hero_anim_set_mp(ratchet, 0x2D, 6, 0, 14.0f);
-            ratchet->unk_160C = 1;
-        } else if (ratchet->unk_2524->prev_seq == ratchet->unk_2524->cur_seq) {
+            ratchet->swing_anim_dir = 1;
+        } else if (ratchet->body_moby->prev_seq == ratchet->body_moby->cur_seq) {
             hero_anim_speed_to_frame_mp(ratchet, 42.0f, half_period, 0.5f, -1.0f);
-            ratchet->unk_160C = 0;
+            ratchet->swing_anim_dir = 0;
         }
     } else {
-        if (ratchet->unk_2524->cur_seq != 0x2D) {
+        if (ratchet->body_moby->cur_seq != 0x2D) {
             hero_anim_set_mp(ratchet, 0x2D, 0x15, 0, 7.0f);
-            ratchet->unk_160C = 2;
-        } else if (ratchet->unk_2524->prev_seq == ratchet->unk_2524->cur_seq) {
+            ratchet->swing_anim_dir = 2;
+        } else if (ratchet->body_moby->prev_seq == ratchet->body_moby->cur_seq) {
             hero_anim_speed_to_frame_mp(ratchet, 12.0f, half_period, 0.5f, -1.0f);
-            ratchet->unk_160C = 0;
+            ratchet->swing_anim_dir = 0;
         }
     }
 }
@@ -240,12 +240,12 @@ void hero_state_jump_attack_mp(HeroMp *ratchet)
     s32 rise_frames;
     s32 fall_start;
 
-    if (ratchet->unk_61C != 0 || ratchet->unk_628 < (f32)hero_attack_table[ratchet->unk_107C].end) {
+    if (ratchet->anim_changing != 0 || ratchet->anim_frame < (f32)hero_attack_table[ratchet->attack_record].end) {
         ratchet->unk_469 = 2;
     }
-    ratchet->unk_FB0 = 0.0f;
+    ratchet->target_speed = 0.0f;
     full_speed = 0;
-    if ((ratchet->unk_370 & 0xFFFF0000000000) != 0 || ratchet->unk_379 != 0 || 4.0f < ratchet->unk_2AC) {
+    if ((ratchet->unk_370 & 0xFFFF0000000000) != 0 || ratchet->unk_379 != 0 || 4.0f < ratchet->ground_distance) {
         full_speed = 1;
     }
     if (ratchet->unk_1064 != 0) {
@@ -256,34 +256,34 @@ void hero_state_jump_attack_mp(HeroMp *ratchet)
             vec_sub_ab(tmp, ratchet->unk_1064 + 0x10, ratchet->unk_A0);
             target_distance = hero_flat_length_mp(ratchet, tmp);
             if ((2.0f < target_distance && target_distance < 5.0f) || full_speed) {
-                ratchet->unk_FB0 = 0.09f;
+                ratchet->target_speed = 0.09f;
             }
             hero_approach_speed_mp(ratchet, 0.0100000007f, 0.0100000007f);
-            vec_set_length(v, ratchet->unk_20, ratchet->unk_FB4);
+            vec_set_length(v, ratchet->unk_20, ratchet->ground_speed);
             hero_set_flat_length_mp(ratchet, ratchet->dir, ratchet->dir, 0.0f);
             vec_add_ab(ratchet->dir, ratchet->dir, v);
         }
     } else {
-        if (full_speed && ratchet->unk_2F0 < 0x3A) {
-            ratchet->unk_FB0 = 0.09f;
+        if (full_speed && ratchet->state_timer < 0x3A) {
+            ratchet->target_speed = 0.09f;
         }
         hero_approach_speed_mp(ratchet, 0.006f, 0.006f);
-        hero_set_flat_length_mp(ratchet, ratchet->dir, ratchet->dir, ratchet->unk_FB4);
+        hero_set_flat_length_mp(ratchet, ratchet->dir, ratchet->dir, ratchet->ground_speed);
     }
-    if (ratchet->unk_1068 != 0 || ratchet->unk_1064 != 0) {
-        ratchet->unk_FD0 = ratchet->unk_106C;
-        ratchet->unk_FC0 = ratchet->unk_1040;
+    if (ratchet->heading_locked != 0 || ratchet->unk_1064 != 0) {
+        ratchet->move_yaw = ratchet->attack_target_yaw;
+        ratchet->move_dir = ratchet->attack_dir;
         hero_turn_towards_mp(ratchet, 0, 0.0720000044f, 0.288000017f, 0.3385939f);
-    } else if (ratchet->unk_628 < 25.0f) {
+    } else if (ratchet->anim_frame < 25.0f) {
         hero_auto_aim_mp(ratchet, 8.0f, 1.04719758f, 1.04719758f);
     }
     rise_speed = 0.15400001406669617f;
-    if (2.25f < ratchet->unk_2AC) {
+    if (2.25f < ratchet->ground_distance) {
         rise_speed = 0.07700000703334808f;
-    } else if (1.8f < ratchet->unk_2AC) {
+    } else if (1.8f < ratchet->ground_distance) {
         rise_speed = 0.10780000686645508f;
     }
-    if (ratchet->unk_61C == 0 && 23.5f < ratchet->unk_628 && ratchet->unk_148 < 0.0f && ratchet->unk_2DE != 0) {
+    if (ratchet->anim_changing == 0 && 23.5f < ratchet->anim_frame && ratchet->unk_148 < 0.0f && ratchet->air_frames != 0) {
         {
             u8 pos[16] __attribute__((aligned(16)));
             u8 v[16] __attribute__((aligned(16)));
@@ -292,19 +292,19 @@ void hero_state_jump_attack_mp(HeroMp *ratchet)
             *(vu0_q *)pos = *(vu0_q *)ratchet->unk_A0;
             hero_raise_along_up(ratchet, pos, pos, -0.5f);
             vec_set_length(v, ratchet->unk_20, 2.0f);
-            damage_info_fill(&hit, ratchet->unk_2524, 0x10000, 2.0f, v);
+            damage_info_fill(&hit, ratchet->body_moby, 0x10000, 2.0f, v);
             hit.unk_0C = 5627.9248f;
             hit.unk_19 = 1;
             hit.unk_1A = 0x47;
             hit.unk_18 = 0;
-            ball_damage(pos, 0x10, ratchet->unk_2524, &hit, 0.4f);
+            ball_damage(pos, 0x10, ratchet->body_moby, &hit, 0.4f);
         }
     }
     if (hero_anim_passed_frame_mp(ratchet, 25.7f) != 0) {
         u16 bits;
 
         rumble_start_id(0x19, ratchet->unk_2534);
-        ratchet->unk_32E = 0x2A;
+        ratchet->timer = 0x2A;
         {
             u8 *q = &ratchet->unk_1A40;
 
@@ -335,9 +335,9 @@ void hero_state_jump_attack_mp(HeroMp *ratchet)
             }
         }
         if ((s16)bits < 0) {
-            ratchet->unk_2530->unk_40 = 0.1f;
-            ratchet->unk_2530->unk_48 = 0x19;
-            ratchet->unk_2530->unk_2C = 0;
+            ratchet->own_camera->unk_40 = 0.1f;
+            ratchet->own_camera->unk_48 = 0x19;
+            ratchet->own_camera->unk_2C = 0;
             {
                 u8 *q = &ratchet->unk_319;
                 s16 v = 0x1D;
@@ -370,7 +370,7 @@ void hero_state_jump_attack_mp(HeroMp *ratchet)
             }
         }
     }
-    state_time = ratchet->unk_2F0;
+    state_time = ratchet->state_timer;
     rise_frames = 7;
     fall_start = 12;
     if (state_time < rise_frames) {

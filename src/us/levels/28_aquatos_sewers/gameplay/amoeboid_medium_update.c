@@ -234,7 +234,7 @@ void amoeboid_medium_update_us(struct Moby *self) {
                     break;
                 }
             }
-        } else if (st->unk_174 == 1) {
+        } else if (st->target_valid == 1) {
             if (rand_below_us(0x3C) == 0) {
                 moby_set_state(self, 2, -1);
                 break;
@@ -250,7 +250,7 @@ void amoeboid_medium_update_us(struct Moby *self) {
             if (self->cur_seq != 2) {
                 moby_anim_blend_us(self, 2, 0, 10);
             }
-            st->unk_36 = 0x28;
+            st->hit_delay = 0x28;
             self->matrix[0].x = 1.0f;
             *(s32 *)&((struct Moby *)self)->matrix[0].y = 0;
             *(s32 *)&((struct Moby *)self)->matrix[0].z = 0;
@@ -283,7 +283,7 @@ void amoeboid_medium_update_us(struct Moby *self) {
             }
         }
         walker_frame_move_to(self, &self->position);
-        if (st->unk_174 == 1 && (rand_below_us(0x3C) == 0 || self->state_time > 0x3C)) {
+        if (st->target_valid == 1 && (rand_below_us(0x3C) == 0 || self->state_time > 0x3C)) {
             moby_set_state(self, 6, -1);
             break;
         }
@@ -319,7 +319,7 @@ void amoeboid_medium_update_us(struct Moby *self) {
         if (vec_distance_xy_us(&self->position, &st->unk_1B0) < 0.75f) {
             moby_set_state(self, 4, -1);
         }
-        if (st->unk_174 == 1 || D_L28_001DDF74_0039B7D0 < self->state_time) {
+        if (st->target_valid == 1 || D_L28_001DDF74_0039B7D0 < self->state_time) {
             moby_set_state(self, 3, -1);
         }
         break;
@@ -330,7 +330,7 @@ void amoeboid_medium_update_us(struct Moby *self) {
             }
         }
         walker_frame_move_to(self, &self->position);
-        if (st->unk_174 == 1) {
+        if (st->target_valid == 1) {
             moby_set_state(self, 6, -1);
             break;
         }
@@ -367,19 +367,19 @@ void amoeboid_medium_update_us(struct Moby *self) {
         } else if (self->class_byte == 1) {
             if (moby_anim_frame_number(self) > 11.0f && moby_anim_frame_number(self) < 18.0f && self->prev_seq == 4 &&
                 vec_distance_xy_us(&self->position, &st->unk_130[48]) > 1.75f) {
-                save = st->unk_A4;
+                save = st->stop_distance;
                 FLD(st, s32, 0xA4) = 0;
                 for (n6 = 0; n6 < D_L28_001DDF58_0039B7D0; n6++) {
                     vec_sub_ba(&v, &st->unk_130[48], &self->position);
                     vec_scale_us(&v, &v, 1.0f / (f32)D_L28_001DDF58_0039B7D0);
                     vec_add_ab(&a, &self->position, &v);
                     walker_frame_move_to(self, &a);
-                    st->unk_12C = D_L28_001DE840_0039B7D0 - 1;
+                    st->last_frame = D_L28_001DE840_0039B7D0 - 1;
                 }
-                st->unk_A4 = save;
+                st->stop_distance = save;
                 {
                     struct Hero *h = &hero_us;
-                    ball_damage_pushed_at_joint(self, 0, st->unk_170 == h->body_moby ? 1 : 0x10001, 0, 1, 0, 1.1f,
+                    ball_damage_pushed_at_joint(self, 0, st->target_moby == h->body_moby ? 1 : 0x10001, 0, 1, 0, 1.1f,
                                       7.0f, 1.5f);
                 }
             }
@@ -391,7 +391,7 @@ void amoeboid_medium_update_us(struct Moby *self) {
                 }
             }
         }
-        if (st->unk_174 != 1) {
+        if (st->target_valid != 1) {
             moby_set_state(self, 4, -1);
         }
         break;
@@ -411,7 +411,7 @@ void amoeboid_medium_update_us(struct Moby *self) {
             }
             walker_set_params(self, D_L28_001DDF64_0039B7D0 * 0.00027777778f, D_L28_001DDF60_0039B7D0 * 0.016666668f, 0.0069813174f,
                               0.20943953f);
-            st->unk_A8 |= 0x10;
+            st->walker_flags |= 0x10;
             self->anim_speed = D_L28_001DDF5C_0039B7D0;
             v = *(vu0_v4 *)&self->matrix[2];
             for (n8 = 0; n8 < D_L28_001DDF80_0039B7D0; n8++) {
@@ -448,9 +448,9 @@ void amoeboid_medium_update_us(struct Moby *self) {
         vec_set_length_us(&b, &self->matrix[2], D_L28_001DDF6C_0039B7D0);
         vec_add_ab(&b, &b, &self->position);
         if (coll_sphere_push(&b, 0, self, D_L28_001DDF68_0039B7D0) != 0) {
-            st->unk_A8 &= ~0x10;
+            st->walker_flags &= ~0x10;
             ball_damage_pushed(self, &b, 0x10000, 0, 1, 0, D_L28_001DDF68_0039B7D0, 5.0f, 1.0f);
-            if (st->unk_30 < 0.0f) {
+            if (st->health < 0.0f) {
                 moby_set_state(self, 9, -1);
             } else if (D_L28_001E8298_0039B7D0[0] == 0) {
                 moby_set_state(self, 6, -1);
@@ -458,8 +458,8 @@ void amoeboid_medium_update_us(struct Moby *self) {
         }
         if ((self->anim_flags & 2) ||
             (self->state_time > 3 && rand_below_us((s32)(60.0f / D_L28_001DDF5C_0039B7D0)) == 0)) {
-            st->unk_A8 &= ~0x10;
-            if (st->unk_30 < 0.0f) {
+            st->walker_flags &= ~0x10;
+            if (st->health < 0.0f) {
                 moby_set_state(self, 9, -1);
             } else {
                 moby_set_state(self, 6, -1);

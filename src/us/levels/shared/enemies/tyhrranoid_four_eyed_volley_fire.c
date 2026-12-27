@@ -42,7 +42,7 @@ void tyhrranoid_four_eyed_volley_fire_us(struct Moby *self) {
 
     t = self->pvar;
     moby_joint_matrix_us(self, 2, m);
-    vec_sub_ba(&d, &t->unk_130, &m[3]);
+    vec_sub_ba(&d, &t->target_info.position, &m[3]);
     base = fast_atan2_us(vec_length_xy_us(&m[0]), m[0].z);
     pitch = angle_sub_us(fast_atan2_us(vec_length_xy_us(&d), d.z), base);
     lim = tyhrranoid_volley_aim_cone_us * 0.017453292f;
@@ -63,13 +63,13 @@ void tyhrranoid_four_eyed_volley_fire_us(struct Moby *self) {
     yaw = angle_add_us(yaw, base);
     dir_from_angles_us(&d, tyhrranoid_volley_shot_speed_us * 0.016666668f, yaw, pitch);
     flags = 0x08000001;
-    if (t->unk_5F) {
+    if (t->damage.infected) {
         flags = 0x08010001;
     }
     vec_set_length_us(&e, m, -1.0f);
     vec_add_ab(&e, &e, &m[3]);
     if (coll_line_us(&e, &m[3], 0x12, self, 0) == 0 || level_current_us != 0x10) {
-        tyhrranoid_four_eyed_shot_spawn_us(self, &m[3], &d, t->type, flags);
+        tyhrranoid_four_eyed_shot_spawn_us(self, &m[3], &d, t->damage.damage, flags);
     }
 }
 /* localdecomp:end func_L13_003AD5D0 */

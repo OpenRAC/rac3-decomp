@@ -23,13 +23,13 @@ typedef struct SquadControllerVars {
     struct Moby *mobys[0x18];
     s32 state;
     u8 pad74[4];
-    s32 unk_78;
+    s32 slots_ready;
     f32 tgt_z;
     vu0_v4 base;
     vu0_v4 out[5];
     vu0_v4 offs[5];
     u8 pad130[0x14];
-    f32 *unk_144;
+    f32 *distances;
 } SquadControllerVars;
 
 extern f32 squad_anchor_leash_distance_us __attribute__((section(".sdata")));
@@ -80,7 +80,7 @@ static inline void spread_00559A38(SquadControllerVars *v, struct Moby *m, Squad
         }
         mv->heading = fast_atan2_us(pt60->x - pt50->x, pt60->y - pt50->y);
         if (k != 1) {
-            v->unk_78 = 0;
+            v->slots_ready = 0;
         }
     }
 }
@@ -199,7 +199,7 @@ void squad_controller_update_us(struct Moby *obj) {
         d88 = m1->pvar;
     }
     target = m1;
-    v->unk_78 = -1;
+    v->slots_ready = -1;
     if (m2 != 0) {
         target = m2;
     }
@@ -209,10 +209,10 @@ void squad_controller_update_us(struct Moby *obj) {
     if (m2 != 0) {
         squad_place_leader_aim(m2, obj, 0);
     }
-    if (v->unk_144 == 0) {
-        v->unk_144 = squad_distance_table_aligned_us;
+    if (v->distances == 0) {
+        v->distances = squad_distance_table_aligned_us;
     }
-    squad_distance_table_us = v->unk_144;
+    squad_distance_table_us = v->distances;
     if (squad_check_hero_climbed(obj) != 0) {
         for (i = 0; i < v->count; i++) {
             m = v->mobys[i];
@@ -241,7 +241,7 @@ void squad_controller_update_us(struct Moby *obj) {
                 e->tgt = v->mobys[i]->position;
                 e->valid = 0;
             }
-            v->unk_78 = 0;
+            v->slots_ready = 0;
             return;
         }
     }
@@ -282,7 +282,7 @@ void squad_controller_update_us(struct Moby *obj) {
                     steer_00559A38(0.0f, &d8C->heading, &d8C->tgt, m, &t40);
                     *(v->out + i) = mv->tgt;
                 } else {
-                    v->unk_78 = 0;
+                    v->slots_ready = 0;
                 }
                 /* Dead store, deleted by flow after gcse: it keeps a join block
                    between this if/else and the continue, where gcse PRE inserts
@@ -368,7 +368,7 @@ void squad_controller_update_us(struct Moby *obj) {
                     steer_00559A38(0.0f, &mv->heading, &mv->tgt, m, &t40);
                     *(v->out + i) = mv->tgt;
                 } else {
-                    v->unk_78 = 0;
+                    v->slots_ready = 0;
                 }
             }
         } else if (m->oclass == 0x109F) {
@@ -384,7 +384,7 @@ void squad_controller_update_us(struct Moby *obj) {
                 if (vec_distance_xy_us((u8 *)&m->position, ((struct SquadControllerPlayer *)v->player)->unk_2558 + 0x180) < 5.0f) {
                     mv->tgt = m->position;
                     mv->valid = 0;
-                    v->unk_78 = 0;
+                    v->slots_ready = 0;
                     continue;
                 }
             }
@@ -468,8 +468,8 @@ void squad_controller_update_us(struct Moby *obj) {
             }
         }
     }
-    if (v->unk_78 == -1) {
-        v->unk_78 = 1;
+    if (v->slots_ready == -1) {
+        v->slots_ready = 1;
     }
 }
 /* localdecomp:end func_L39_00558FC0 */

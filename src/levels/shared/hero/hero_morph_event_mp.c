@@ -28,33 +28,33 @@ struct MorphedPlayerGuber {
 
 typedef struct {
     u8 pad0[0x14];
-    HeroMorphVtable *unk_14;
+    HeroMorphVtable *vtable;
     u8 pad18[0xA0 - 0x18];
     V4_00620638 unk_A0;
     s32 unk_B0;
     s32 unk_B4;
     u8 padB8[0x19E4 - 0xB8];
-    u8 unk_19E4;
+    u8 state;
     u8 unk_19E5;
     u8 unk_19E6;
     u8 pad19E7[0x1A06 - 0x19E7];
-    u8 unk_1A06;
+    u8 gravity_mode;
     u8 pad1A07[0x1A0A - 0x1A07];
-    u8 unk_1A0A;
+    u8 can_look;
     u8 pad1A0B[0x1A14 - 0x1A0B];
-    u8 unk_1A14;
+    u8 is_local;
     u8 pad1A15[0x2450 - 0x1A15];
-    s32 unk_2450;
+    s32 camera_request;
     u8 pad2454[0x2458 - 0x2454];
     struct Moby *unk_2458;
     u8 pad245C[0x24C9 - 0x245C];
-    u8 unk_24C9;
+    u8 local_player;
     u8 pad24CA[0x2524 - 0x24CA];
-    void *unk_2524;
+    void *body_moby;
     u8 pad2528[0x2530 - 0x2528];
-    struct MorphedPlayerGuber *unk_2530;
+    struct MorphedPlayerGuber *own_camera;
     u8 pad2534[0x2544 - 0x2534];
-    s32 unk_2544;
+    s32 player_index;
 } HeroMorphView;
 
 typedef struct {
@@ -148,28 +148,28 @@ void hero_morph_event_mp(HeroMorphView *ratchet, HeroMorphEventWords *event) {
     case 5:
     case 7:
         if ((Dec_00620638(&ratchet->unk_19E6) ^ 0x14) == 0
-            || (blocked = ratchet->unk_2530 != 0 ? (ratchet->unk_2530->ended != 0 && (Dec_00620638(&ratchet->unk_19E4) ^ 0x31) == 0) : 0)) {
+            || (blocked = ratchet->own_camera != 0 ? (ratchet->own_camera->ended != 0 && (Dec_00620638(&ratchet->state) ^ 0x31) == 0) : 0)) {
             return;
         }
         guber_event_read(event, &attacker, 1);
         guber_event_read(event, &delay_secs, 1);
-        anim_block = moby_damage_record(ratchet->unk_2524);
+        anim_block = moby_damage_record(ratchet->body_moby);
         anim_block->life_state = 3;
-        if (ratchet->unk_1A14 != 0) {
+        if (ratchet->is_local != 0) {
             V4_00620638 saved_position = ratchet->unk_A0;
             hero_raise_along_up(ratchet, &ratchet->unk_A0, &ratchet->unk_A0, 0.7f);
             hero_drop_weapons_mp(ratchet);
             ratchet->unk_A0 = saved_position;
         }
         hero_clear_weapons_mp(ratchet);
-        ratchet->unk_14->fn34(ratchet, 0x31, 1, 0, 1);
-        ratchet->unk_2530->ended = 1;
-        ratchet->unk_1A06 = 0;
-        ratchet->unk_2450 = 0;
-        if (ratchet->unk_1A14 != 0) {
-            camera_reset_follow_mp(ratchet->unk_24C9, 1);
+        ratchet->vtable->fn34(ratchet, 0x31, 1, 0, 1);
+        ratchet->own_camera->ended = 1;
+        ratchet->gravity_mode = 0;
+        ratchet->camera_request = 0;
+        if (ratchet->is_local != 0) {
+            camera_reset_follow_mp(ratchet->local_player, 1);
         }
-        ratchet->unk_1A0A = 1;
+        ratchet->can_look = 1;
         end_time = event->unk_04 + (event->unk_00 >> 13) + delay_secs * 1000;
         ratchet->unk_B0 = 0;
         ratchet->unk_B4 = 0;
@@ -177,29 +177,29 @@ void hero_morph_event_mp(HeroMorphView *ratchet, HeroMorphEventWords *event) {
             if (mp_profile_flag_test(ratchet, 0x18) == 0) {
                 help_show_mp(ratchet, 0x18);
             }
-            ratchet->unk_2458 = mp_morph_creature_spawn(ratchet->unk_2524, ratchet, end_time);
+            ratchet->unk_2458 = mp_morph_creature_spawn(ratchet->body_moby, ratchet, end_time);
         } else {
             if (mp_profile_flag_test(ratchet, 0x17) == 0) {
                 help_show_mp(ratchet, 0x17);
             }
-            ratchet->unk_2458 = morphed_player_spawn_mp(ratchet->unk_2524, ratchet, end_time);
+            ratchet->unk_2458 = morphed_player_spawn_mp(ratchet->body_moby, ratchet, end_time);
         }
-        anim_block = moby_damage_record(ratchet->unk_2524);
+        anim_block = moby_damage_record(ratchet->body_moby);
         if (anim_block != 0) {
             anim_block->life_state = 3;
         }
         weapon_slot = mp_source_to_stat_slot(9);
-        mp_score_table.t[ratchet->unk_2544][weapon_slot].b++;
+        mp_score_table.t[ratchet->player_index][weapon_slot].b++;
         if (attacker != 0xFF) {
             HeroMorphView *attacker_hero;
             mp_score_table.t[attacker][weapon_slot].a++;
             attacker_hero = mp_player_objects[attacker];
-            if (attacker_hero != 0 && attacker_hero->unk_1A14 != 0) {
+            if (attacker_hero != 0 && attacker_hero->is_local != 0) {
                 HeroMorphKillMessage message;
                 message.unk_01 = 0x39;
-                message.unk_02 = ratchet->unk_2544;
+                message.unk_02 = ratchet->player_index;
                 message.unk_08 = *(u32 *)attacker_hero;
-                message.unk_00 = attacker_hero->unk_2544;
+                message.unk_00 = attacker_hero->player_index;
                 message.unk_03 = 9;
                 hero_count_weapon_kill_mp(attacker_hero, &message);
             }
@@ -208,7 +208,7 @@ void hero_morph_event_mp(HeroMorphView *ratchet, HeroMorphEventWords *event) {
     case 6:
         guber_event_read(event, &result_a, 1);
         guber_event_read(event, &result_b, 1);
-        anim_block = moby_damage_record(ratchet->unk_2524);
+        anim_block = moby_damage_record(ratchet->body_moby);
         if (anim_block != 0) {
             anim_block->life_state = 1;
         }
@@ -227,7 +227,7 @@ void hero_morph_event_mp(HeroMorphView *ratchet, HeroMorphEventWords *event) {
     case 8:
         guber_event_read(event, &result_c, 1);
         guber_event_read(event, &result_d, 1);
-        anim_block = moby_damage_record(ratchet->unk_2524);
+        anim_block = moby_damage_record(ratchet->body_moby);
         if (anim_block != 0) {
             anim_block->life_state = 1;
         }

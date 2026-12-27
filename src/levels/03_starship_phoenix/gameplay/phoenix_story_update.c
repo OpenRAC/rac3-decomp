@@ -92,14 +92,14 @@ void phoenix_story_update(struct Moby *moby) {
             }
         }
         if (vars->unk_6C == 0xFF) {
-            if (point_in_cuboid(hero_position, vars->unk_0C, 0) != 0) {
+            if (point_in_cuboid(hero_position, vars->cuboid_index3, 0) != 0) {
                 vars->unk_6C = 0;
                 vars->timer = 3000;
                 help_show(0xA1C, 9);
             }
         } else if (timer_tick_short(&vars->timer) != 0) {
             vars->timer = 3000;
-            if (point_in_cuboid(hero_position, vars->unk_00, 0) != 0) {
+            if (point_in_cuboid(hero_position, vars->cuboid_index, 0) != 0) {
                 vars->unk_6C = (vars->unk_6C + 1) % 3;
                 help_show(0xA1C + vars->unk_6C, 9 + vars->unk_6C);
             }
@@ -108,7 +108,7 @@ void phoenix_story_update(struct Moby *moby) {
     case 2:
         if (story_flags[9] != 0) {
             moby_set_state(moby, 4, -1);
-        } else if (point_in_cuboid(hero_position, vars->unk_04, 0) != 0) {
+        } else if (point_in_cuboid(hero_position, vars->cuboid_index2, 0) != 0) {
             story_flags[9] = 1;
             objectives_refresh_all();
             moby_set_triggered((u8 *)(moby_array + vars->unk_2C), 1);
@@ -146,7 +146,7 @@ void phoenix_music_update(struct Moby *moby) {
     s32 track = vars->track_54;
     if (vr_course_is_running(moby_array + vars->unk_20) != 0) {
         track = vars->track_58;
-    } else if (point_in_cuboid(hero_position, vars->unk_60, 0) != 0) {
+    } else if (point_in_cuboid(hero_position, vars->cuboid_index4, 0) != 0) {
         track = vars->track_5C;
     }
     if (music_primary_track[0] != track) {
@@ -190,7 +190,7 @@ void phoenix_area_help_update(void *moby_arg) {
             }
         }
         if (help_slots.unk_90 == 0 && vidcomic_issue_1_available == 0) {
-            if (point_in_cuboid(hero_position, vars->unk_10, 0)) help_show(0xA1F, 0xC);
+            if (point_in_cuboid(hero_position, vars->cuboid_index2, 0)) help_show(0xA1F, 0xC);
         }
         if (help_slots.unk_A8 == 0) {
             if (point_in_cuboid(hero_position, vars->unk_48, 0)) help_show(0xA21, 0xE);
@@ -200,16 +200,16 @@ void phoenix_area_help_update(void *moby_arg) {
         if (point_in_cuboid(hero_position, vars->unk_44, 0)) help_show(0xEF5, 0xAF);
     }
     if (help_slots.unk_9C == 0) {
-        if (point_in_cuboid(hero_position, vars->unk_08, 0)) help_show(0xA20, 0xD);
+        if (point_in_cuboid(hero_position, vars->cuboid_index, 0)) help_show(0xA20, 0xD);
     }
     if (help_slots.unk_54 == 0) {
-        if (point_in_cuboid(hero_position, vars->unk_14, 0)) help_show(0xA1A, 7);
+        if (point_in_cuboid(hero_position, vars->cuboid_index3, 0)) help_show(0xA1A, 7);
     }
     if (help_slots.unk_48 == 0) {
-        if (point_in_cuboid(hero_position, vars->unk_18, 0)) help_show(0xA19, 6);
+        if (point_in_cuboid(hero_position, vars->cuboid_index4, 0)) help_show(0xA19, 6);
     }
     if (help_slots.unk_30 == 0) {
-        if (point_in_cuboid(hero_position, vars->unk_1C, 0)) help_show(0xA17, 4);
+        if (point_in_cuboid(hero_position, vars->cuboid_index5, 0)) help_show(0xA17, 4);
     }
     if (point_in_cuboid(hero_position, vars->unk_50, 0)) {
         for (i = 0; i < 3; i++) {

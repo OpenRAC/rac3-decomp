@@ -141,12 +141,12 @@ void vidcomic_electric_arc_animate(struct Moby *moby) {
     vidcomic_electric_arc_style_3AF430.unk_30 = lerp(D_L33_001DEE08_003AF098, vidcomic_electric_arc_brightness_max_pulse_end_003AF098, phase_a);
     color_phase = pvars->unk_E0 + cycle_phase_curve(0, 0, 5, (f32)frame_counter, (f32)D_L33_001DEE1C_003AF098, 1.0f);
     color_phase -= cvtsw_asm(cvtws_asm(color_phase));
-    pvars->unk_50 = colour_lerp(D_L33_001DEE50_003AF098, D_L33_001DEE4C_003AF098, color_phase);
-    pvars->unk_58 = colour_lerp(D_L33_001DEE5C_003AF098, D_L33_001DEE58_003AF098, color_phase);
+    pvars->color = colour_lerp(D_L33_001DEE50_003AF098, D_L33_001DEE4C_003AF098, color_phase);
+    pvars->color3 = colour_lerp(D_L33_001DEE5C_003AF098, D_L33_001DEE58_003AF098, color_phase);
     color_phase += D_L33_001DEE18_003AF098;
     color_phase -= cvtsw_asm(cvtws_asm(color_phase));
-    pvars->unk_54 = colour_lerp(D_L33_001DEE50_003AF098, D_L33_001DEE4C_003AF098, color_phase);
-    pvars->unk_5C = colour_lerp(D_L33_001DEE5C_003AF098, D_L33_001DEE58_003AF098, color_phase);
+    pvars->color2 = colour_lerp(D_L33_001DEE50_003AF098, D_L33_001DEE4C_003AF098, color_phase);
+    pvars->color4 = colour_lerp(D_L33_001DEE5C_003AF098, D_L33_001DEE58_003AF098, color_phase);
     phase_b = pvars->unk_EC + cycle_phase_curve(0, 0, 5, (f32)frame_counter, D_L33_001DEE30_003AF098, 1.0f);
     phase_b -= cvtsw_asm(cvtws_asm(phase_b));
     vidcomic_electric_arc_style_3AF430.unk_1C = lerp(D_L33_001DEE2C_003AF098, vidcomic_electric_arc_width_min_pulse_end_003AF098, phase_b);

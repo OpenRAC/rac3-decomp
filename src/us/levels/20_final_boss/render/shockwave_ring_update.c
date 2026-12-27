@@ -63,7 +63,7 @@ void shockwave_ring_update_us(struct Moby *obj) {
         if (obj->parent != 0) {
             e = moby_damage_record_us((s32)obj->parent);
             if (e != 0) {
-                sc = (f32)e->unk_16;
+                sc = (f32)e->damage3;
             }
         }
         damage_info_fill(buf, obj, 0x08000001, sc, &final_boss_zero_vector);

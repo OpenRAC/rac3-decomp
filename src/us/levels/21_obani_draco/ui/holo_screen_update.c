@@ -21,11 +21,11 @@ extern s32 D_L21_001D6694_003A8CF0;
 typedef struct {
     s32 timer;
     s32 pad4;
-    f32 unk_08;
+    f32 scroll_speed;
     s32 count;
     s32 anim;
-    f32 unk_14;
-    f32 unk_18;
+    f32 v_start;
+    f32 v_end;
 } HoloScreenVars;
 
 
@@ -40,11 +40,11 @@ void holo_screen_update_us(struct Moby *m) {
     case 0:
         if (moby_state_entered(a) != 0) {
             moby_set_state(a, rand_int_us(1, 5), -1);
-            p->unk_08 = rand_range_us(0.4f, 0.01f);
+            p->scroll_speed = rand_range_us(0.4f, 0.01f);
             p->timer = 0;
             moby_set_phase(a, 0);
-            p->unk_14 = 0.0f;
-            p->unk_18 = 1.0f;
+            p->v_start = 0.0f;
+            p->v_end = 1.0f;
             moby_state_entered(a);
         }
         break;
@@ -55,8 +55,8 @@ void holo_screen_update_us(struct Moby *m) {
         }
         if (timer_tick_us(p) != 0) {
             p->anim = -6;
-            p->unk_18 = 0.81f;
-            p->unk_14 = 0.0f;
+            p->v_end = 0.81f;
+            p->v_start = 0.0f;
         }
         break;
     case 3:
@@ -65,8 +65,8 @@ void holo_screen_update_us(struct Moby *m) {
             p->timer = rand_below_us(0x5A);
         }
         if (timer_tick_us(p) != 0) {
-            p->unk_14 = 0.0f;
-            p->unk_18 = 1.0f;
+            p->v_start = 0.0f;
+            p->v_end = 1.0f;
             p->anim = (m->state == 3) ? 0x67 : 0x68;
         }
         break;
@@ -77,8 +77,8 @@ void holo_screen_update_us(struct Moby *m) {
         }
         if (m->class_byte == 0) {
             if (timer_tick_us(p) != 0) {
-                p->unk_14 = 0.0f;
-                p->unk_18 = 1.0f;
+                p->v_start = 0.0f;
+                p->v_end = 1.0f;
                 p->anim = 0x69;
                 p->timer = 0x96;
                 p->count = 0;
@@ -103,8 +103,8 @@ void holo_screen_update_us(struct Moby *m) {
             }
         } else if (m->class_byte == 3) {
             if (timer_tick_us(p) != 0) {
-                p->unk_14 = 0.0f;
-                p->unk_18 = 0.81f;
+                p->v_start = 0.0f;
+                p->v_end = 0.81f;
                 p->anim = -6;
                 p->timer = 0x258;
                 moby_set_phase(a, 4);
@@ -117,20 +117,20 @@ void holo_screen_update_us(struct Moby *m) {
         break;
     case 6:
         if (moby_state_entered(a) != 0) {
-            p->unk_14 = 0.0f;
-            p->unk_18 = 1.0f;
+            p->v_start = 0.0f;
+            p->v_end = 1.0f;
         }
         do {
             r = rand_int_us(0x6B, 0x6D);
         } while (r == p->anim);
-        p->unk_14 = rand_range_us(0.0f, 0.2f);
-        p->unk_18 = rand_range_us(0.8f, 1.0f);
+        p->v_start = rand_range_us(0.0f, 0.2f);
+        p->v_end = rand_range_us(0.8f, 1.0f);
         p->anim = r;
         break;
     case 7:
         if (m->state_time == 0) {
-            p->unk_14 = 0.0f;
-            p->unk_18 = 1.0f;
+            p->v_start = 0.0f;
+            p->v_end = 1.0f;
             p->anim = holo_screen_random_textures_us[rand_below_us(7)];
             m->state_time = rand_below_us(0x28) + 0x28;
         }

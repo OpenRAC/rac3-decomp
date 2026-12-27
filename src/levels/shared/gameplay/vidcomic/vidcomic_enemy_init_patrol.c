@@ -23,13 +23,13 @@ void vidcomic_enemy_init_patrol(struct Moby *moby) {
 
     vidcomic_motion_reset(moby, vars->motion);
     vars->position = moby->position;
-    if (vars->unk_1B0 != -1) {
-        vars->cuboid = vidcomic_cuboid_array + vars->unk_1B0 * 0x80;
+    if (vars->cuboid_index != -1) {
+        vars->cuboid = vidcomic_cuboid_array + vars->cuboid_index * 0x80;
     } else {
         vars->cuboid = 0;
     }
-    if (vars->unk_1B8 != -1) {
-        vars->unk_1BC = vidcomic_cuboid_array + vars->unk_1B8 * 0x80;
+    if (vars->cuboid_index2 != -1) {
+        vars->unk_1BC = vidcomic_cuboid_array + vars->cuboid_index2 * 0x80;
     } else {
         vars->unk_1BC = 0;
     }

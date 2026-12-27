@@ -37,53 +37,53 @@ void walker_probe_ground(struct Moby *moby, struct WalkerRecord *walker, f32 dep
     struct HitReaction *zone;
 
     top.q = *(vu0_q *)&moby->position;
-    top.f[2] += walker->unk_08 + 0.1f;
+    top.f[2] += walker->step_up + 0.1f;
     if (depth != 0.0f) {
         bottom.q = *(vu0_q *)&moby->position;
         bottom.f[2] -= depth;
     } else {
         bottom.q = *(vu0_q *)&moby->position;
-        bottom.f[2] -= walker->unk_0C + 0.1f;
+        bottom.f[2] -= walker->step_down + 0.1f;
         /* flags is only set on this path, yet the re-probe below reads it on both. */
         flags = 2;
     }
     if (coll_line(&top, &bottom, 2, moby, 0)) {
         walker->ground_z = coll_result.pos.z;
         walker->ground_moby = (s32)coll_result.moby;
-        walker->count = coll_result.count;
-        walker->unk_D8 = collision_hit_material();
-        if (walker->unk_D8 != -1) {
+        walker->ground_surface = coll_result.surface;
+        walker->ground_material = collision_hit_material();
+        if (walker->ground_material != -1) {
             zone = moby_reaction_vars(moby);
             if (zone != 0 && zone->checks_ground != 0 && zone->lethal_materials != 0 &&
-                ((zone->lethal_materials >> walker->unk_D8) & 1)) {
+                ((zone->lethal_materials >> walker->ground_material) & 1)) {
                 if (0.3f < moby->position.z - walker->ground_z) {
-                    walker->unk_D8 = -1;
+                    walker->ground_material = -1;
                     walker->ground_z = 0.0f;
                     walker->ground_moby = 0;
-                    walker->count = 0;
+                    walker->ground_surface = 0;
                 }
-            } else if (walker->unk_D8 == 0 || walker->unk_D8 == 3) {
+            } else if (walker->ground_material == 0 || walker->ground_material == 3) {
                 if (coll_line(&top, &bottom, flags | 0x20, moby, 0)) {
                     walker->ground_z = coll_result.pos.z;
                     walker->ground_moby = (s32)coll_result.moby;
-                    walker->count = coll_result.count;
-                    walker->unk_D8 = collision_hit_material();
+                    walker->ground_surface = coll_result.surface;
+                    walker->ground_material = collision_hit_material();
                 } else {
                     walker->ground_z = 0.0f;
                     walker->ground_moby = 0;
-                    walker->count = 0;
-                    walker->unk_D8 = -1;
-                    qzero(&walker->normal);
+                    walker->ground_surface = 0;
+                    walker->ground_material = -1;
+                    qzero(&walker->ground_normal);
                 }
             }
         }
-        vec_set_length(&walker->normal.x, coll_hit_normal, 1.0f);
+        vec_set_length(&walker->ground_normal.x, coll_hit_normal, 1.0f);
     } else {
         walker->ground_z = 0.0f;
         walker->ground_moby = 0;
-        walker->count = 0;
-        walker->unk_D8 = -1;
-        qzero(&walker->normal);
+        walker->ground_surface = 0;
+        walker->ground_material = -1;
+        qzero(&walker->ground_normal);
     }
 }
 /* localdecomp:end func_L01_0045B6C8 */

@@ -104,8 +104,8 @@ struct HoloShieldNearby {
 /* Used by holo_unfold_sparks. */
 struct HoloUnfoldSparksParticle {
     /* 0x00 */ u8 unk_00[2];
-    /* 0x02 */ u8 unk_02;
-    /* 0x03 */ u8 unk_03;
+    /* 0x02 */ u8 texture;
+    /* 0x03 */ u8 blend;
     /* 0x04 */ u8 unk_04[0x28];
     /* 0x2C */ f32 unk_2C;
 };
@@ -162,8 +162,8 @@ struct MpArchiveHeader2 {
     /* 0x00 */ u8 unk_00[0x18];
     /* 0x18 */ s32 unk_18;
     /* 0x1C */ s32 unk_1C;
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ s32 unk_24;
+    /* 0x20 */ s32 off;
+    /* 0x24 */ s32 size;
 };
 
 /* Used by hud_quad_draw_rotated. */
@@ -331,11 +331,11 @@ struct RingCoverSegmentRecord {
     /* 0x30 */ u8 unk_30;
     /* 0x31 */ u8 unk_31;
     /* 0x32 */ s16 unk_32;
-    /* 0x34 */ u16 unk_34;
+    /* 0x34 */ u16 mode_flags;
     /* 0x36 */ u8 unk_36[0x2];
     /* 0x38 */ s32 unk_38;
     /* 0x3C */ u8 unk_3C[0x3c];
-    /* 0x78 */ s32 unk_78;
+    /* 0x78 */ s32 glow_color;
     /* 0x7C */ u8 unk_7C[0x3c];
     /* 0xB8 */ void *parent;
     /* 0xBC */ u8 unk_BC[0x34];
@@ -511,9 +511,9 @@ struct AcidModTickManager {
 /* Used by acid_mod_tick. */
 struct AcidModTickTarget {
     /* 0x00 */ u8 unk_00[0x20];
-    /* 0x20 */ s8 unk_20;
+    /* 0x20 */ s8 state;
     /* 0x21 */ u8 unk_21[0x77];
-    /* 0x98 */ s32 unk_98;
+    /* 0x98 */ s32 collision;
 };
 
 /* Used by death_flames_spawn. */

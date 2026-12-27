@@ -105,10 +105,10 @@ extern s32 colour_lerp(f32, s32, s32);
 /* Interpolates four packed colors from `a` to `b` by `t` into `out`, one `colour_lerp` blend per
    color. */
 void lerp_color4_method(f32 t, s32 x, struct LerpColor4MethodRecord2 *out, struct LerpColor4MethodRecord2 *a, struct LerpColor4MethodRecord2 *b) {
-    out->unk_00 = colour_lerp(t, a->unk_00, b->unk_00);
-    out->unk_04 = colour_lerp(t, a->unk_04, b->unk_04);
-    out->unk_08 = colour_lerp(t, a->unk_08, b->unk_08);
-    out->unk_0C = colour_lerp(t, a->unk_0C, b->unk_0C);
+    out->color = colour_lerp(t, a->color, b->color);
+    out->color2 = colour_lerp(t, a->color2, b->color2);
+    out->color3 = colour_lerp(t, a->color3, b->color3);
+    out->color4 = colour_lerp(t, a->color4, b->color4);
 }
 /* localdecomp:end func_003AAC20 */
 

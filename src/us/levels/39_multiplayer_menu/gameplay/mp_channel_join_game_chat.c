@@ -27,22 +27,22 @@ typedef struct {
     char _p0[0x10];
     u8 unk_10;
     char _p11[0x1C - 0x11];
-    u8 unk_1C;
+    u8 games_pending;
 } JoinGameChatState;
 typedef struct {
     char _p0[0x1];
-    u8 unk_01;
+    u8 pending;
     char _p2[0x8 - 0x2];
-    s32 unk_08;
+    s32 started_at;
     char _pC[0x70 - 0xC];
-    JoinGameChatState *unk_70;
+    JoinGameChatState *game_list;
 } JoinGameChatRecord;
 typedef struct {
     char _p0[0x1C];
-    s32 unk_1C;
-    u16 unk_20;
+    s32 world_id;
+    u16 player_count;
     char _p22[0x3C - 0x22];
-    u8 unk_3C[2];
+    u8 name[2];
     char event[1];
 } JoinGameChatRecord5;
 typedef struct {
@@ -87,18 +87,18 @@ s32 mp_channel_join_game_chat_us(s32 *a0, s32 *err) {
 
     g = mp_lobby_context_us;
     r = 1;
-    g->unk_01 = 1;
-    p = g->unk_70;
-    g->unk_08 = divide_u64_us(timer_ticks_us(), 0x24000);
+    g->pending = 1;
+    p = g->game_list;
+    g->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
     t = divide_u64_us(timer_ticks_us(), 0x24000);
-    if (arg0->unk_199 != 0 && p->unk_1C != 0 && arg0->unk_15D != 0) {
+    if (arg0->unk_199 != 0 && p->games_pending != 0 && arg0->unk_15D != 0) {
         do {
             mp_net_pump_us();
             if ((s32)divide_u64_us(timer_ticks_us(), 0x24000) - t > 15000) {
                 r = 0;
                 break;
             }
-        } while (arg0->unk_199 != 0 && p->unk_1C != 0 && arg0->unk_15D != 0);
+        } while (arg0->unk_199 != 0 && p->games_pending != 0 && arg0->unk_15D != 0);
     }
     /* FAKEMATCH: empty asm use of p: stands in for the refs PAL's two dropped stores gave p, so p keeps $s1 and arg0 $s2 */
     __asm__ volatile("" : : "r"(p));
@@ -134,7 +134,7 @@ s32 mp_channel_join_game_chat_us(s32 *a0, s32 *err) {
                     p = (JoinGameChatState *)&v0;
                     pb = &v1;
                     o = e->items[j];
-                    c = o->unk_3C;
+                    c = o->name;
                     if (c[0] == 'C') {
                         if (c[1] == 'Y' || c[1] == 'R') {
                             sceTtyHandler(o->event, mp_chat_room_number_format_us, (s32 *)p);
@@ -145,8 +145,8 @@ s32 mp_channel_join_game_chat_us(s32 *a0, s32 *err) {
                         sceTtyHandler(o->event, mp_chat_room_number_format_us, (s32 *)p);
                     }
                     best = v0 >= best ? v0 + 1 : best;
-                    if (o->unk_20 < 0xAE) {
-                        r = mp_channel_join_us((s32)arg0, o->unk_1C, 0);
+                    if (o->player_count < 0xAE) {
+                        r = mp_channel_join_us((s32)arg0, o->world_id, 0);
                         break;
                     }
                 }
@@ -179,7 +179,7 @@ s32 mp_channel_join_game_chat_us(s32 *a0, s32 *err) {
         }
     }
     ((void (*)(void *))func_L39_006D96B0)(arg0);
-    g->unk_01 = 0;
+    g->pending = 0;
     return r;
 }
 /* localdecomp:end func_L39_006D9878 */

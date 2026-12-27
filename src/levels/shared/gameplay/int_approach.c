@@ -29,7 +29,7 @@ LINKER_REMNANT("asm/levels", func_L01_00448298);
 /* localdecomp:start func_L01_004482A0 */
 extern void angle_rate_step(f32 *, f32);
 
-/* struct HeroJointSpring a value towards a target through its rate and returns the distance left. Within 1% of
+/* Springs a value towards a target through its rate and returns the distance left. Within 1% of
    the cap it snaps to the target and returns 0. */
 f32 game_spring(f32 *value, f32 *rate, f32 target, f32 gain, f32 damping, f32 cap)
 {
@@ -56,7 +56,7 @@ f32 game_spring(f32 *value, f32 *rate, f32 target, f32 gain, f32 damping, f32 ca
 
 /* localdecomp:start func_L01_00448340 */
 #include "vu0.h"
-/* struct HeroJointSpring a position towards a target point, moving it along the line between them by a sprung
+/* Springs a position towards a target point, moving it along the line between them by a sprung
    rate, and returns the distance left. Within 1% of the cap it snaps to the target and returns
    0. */
 f32 vec_spring(vu0_v4 *position, vu0_v4 *target, f32 *rate, f32 gain, f32 damping, f32 cap) {

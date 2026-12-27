@@ -11,41 +11,41 @@
 /* localdecomp:start func_L01_00457E08 */
 typedef struct WalkerGroundVars {
     u8 pad0[8];
-    f32 unk_08;
-    f32 unk_0C;
-    f32 unk_10;
+    f32 step_up;
+    f32 step_down;
+    f32 max_slope;
     u8 pad14[0x28 - 0x14];
-    f32 unk_28;
+    f32 max_speed;
     u8 pad2C[0x34 - 0x2C];
-    f32 unk_34;
-    s32 unk_38;
+    f32 arrive_radius;
+    s32 flags;
     u8 pad3C[0x50 - 0x3C];
-    u8 unk_50[8];
+    u8 ground_normal[8];
     f32 unk_58;
     u8 pad5C[0x90 - 0x5C];
-    f32 unk_90;
-    s32 unk_94;
+    f32 ground_z;
+    s32 status;
     u8 pad98[4];
-    s32 unk_9C;
+    s32 state_flags;
     u8 padA0[8];
-    f32 unk_A8;
+    f32 vertical_speed;
     u8 padAC[4];
-    f32 unk_B0;
-    f32 unk_B4;
+    f32 speed;
+    f32 turn_speed;
     u8 padB8[8];
-    s16 unk_C0;
-    s16 unk_C2;
+    s16 grounded_frames;
+    s16 airborne_frames;
     u8 padC4[8];
     f32 distance;
-    f32 unk_D0;
+    f32 anim_full_speed;
     f32 anim_speed;
-    s32 unk_D8;
+    s32 ground_material;
     u8 padDC[0xE6 - 0xDC];
-    u8 unk_E6;
-    u8 unk_E7;
-    u8 unk_E8;
-    u8 unk_E9;
-    u8 unk_EA;
+    u8 turn_anim_a;
+    u8 turn_anim_b;
+    u8 move_anim_a;
+    u8 move_anim_b;
+    u8 saved_anim;
 } WalkerGroundVars;
 
 extern void walker_probe_ground(void *, void *, f32);
@@ -72,61 +72,61 @@ void walker_check_ground_us(struct Moby *obj, WalkerGroundVars *d, void *pos) {
 
     hit = 0;
     walker_probe_ground(obj, d, 0.0f);
-    if (obj->position.z < d->unk_90 - d->unk_08) {
+    if (obj->position.z < d->ground_z - d->step_up) {
         hit = 1;
-        d->unk_94 |= 2;
+        d->status |= 2;
     }
-    if (((*(u8 *)&d->unk_38 ^ 1) & 1) && d->unk_C2 < 5 && d->unk_90 + d->unk_0C < obj->position.z) {
+    if (((*(u8 *)&d->flags ^ 1) & 1) && d->airborne_frames < 5 && d->ground_z + d->step_down < obj->position.z) {
         hit = 1;
-        d->unk_94 |= 1;
+        d->status |= 1;
     }
-    if (d->unk_C0 != 0) {
-        f = fast_atan2_us(d->unk_58, vec_length_xy_us(d->unk_50));
-        if (d->unk_10 < f) {
+    if (d->grounded_frames != 0) {
+        f = fast_atan2_us(d->unk_58, vec_length_xy_us(d->ground_normal));
+        if (d->max_slope < f) {
             hit = 1;
-            d->unk_94 |= 4;
+            d->status |= 4;
         }
     }
-    if (d->unk_D8 != -1 && d->unk_C0 != 0) {
+    if (d->ground_material != -1 && d->grounded_frames != 0) {
         r = moby_reaction_vars(obj);
-        if (r != 0 && r->checks_ground != 0 && r->lethal_materials != 0 && ((r->lethal_materials >> d->unk_D8) & 1)) {
+        if (r != 0 && r->checks_ground != 0 && r->lethal_materials != 0 && ((r->lethal_materials >> d->ground_material) & 1)) {
             hit = 1;
-            d->unk_94 |= 0x200;
+            d->status |= 0x200;
         }
     }
     if (hit) {
         walker_restore_position(obj, d);
         walker_probe_ground(obj, d, 0.0f);
     }
-    if (obj->position.z <= d->unk_90) {
-        if (d->unk_90 <= obj->position.z - d->unk_A8) {
-            obj->position.z = d->unk_90;
+    if (obj->position.z <= d->ground_z) {
+        if (d->ground_z <= obj->position.z - d->vertical_speed) {
+            obj->position.z = d->ground_z;
         }
-        d->unk_C2 = 0;
-        d->unk_C0 = d->unk_C0 + 1;
+        d->airborne_frames = 0;
+        d->grounded_frames = d->grounded_frames + 1;
     } else {
-        d->unk_C0 = 0;
-        d->unk_C2 = d->unk_C2 + 1;
+        d->grounded_frames = 0;
+        d->airborne_frames = d->airborne_frames + 1;
     }
-    if (d->unk_38 & 0x400) {
+    if (d->flags & 0x400) {
         d->distance = vec_distance_us((u8 *)&obj->position, pos);
     } else {
         d->distance = vec_distance_xy_us((u8 *)&obj->position, pos);
     }
-    if (d->distance <= d->unk_34) {
-        d->unk_94 |= 0x80;
+    if (d->distance <= d->arrive_radius) {
+        d->status |= 0x80;
     }
-    if (d->unk_9C & 1) {
+    if (d->state_flags & 1) {
         if (walker_inside_boundary(obj) != 0) {
-            d->unk_9C &= ~1;
+            d->state_flags &= ~1;
         } else {
-            d->unk_94 |= 0x100;
+            d->status |= 0x100;
         }
     }
-    if (d->unk_38 & 0x80) {
-        if (obj->cur_seq == d->unk_E8 || obj->cur_seq == d->unk_E9) {
-            f = d->unk_D0 == 0.0f ? d->unk_28 : d->unk_D0;
-            f = d->unk_B0 / f;
+    if (d->flags & 0x80) {
+        if (obj->cur_seq == d->move_anim_a || obj->cur_seq == d->move_anim_b) {
+            f = d->anim_full_speed == 0.0f ? d->max_speed : d->anim_full_speed;
+            f = d->speed / f;
             obj->anim_speed = f;
             if (d->anim_speed < f) {
                 obj->anim_speed = d->anim_speed;
@@ -138,25 +138,25 @@ void walker_check_ground_us(struct Moby *obj, WalkerGroundVars *d, void *pos) {
             }
         }
     }
-    if (d->unk_38 & 0x40) {
-        if ((d->unk_9C & 2) && d->unk_B4 != 0.0f) {
-            if (obj->cur_seq == d->unk_E8 || obj->cur_seq == d->unk_E9) {
-                d->unk_EA = obj->cur_seq;
-                if (0.0f < d->unk_B4) {
-                    moby_anim_blend_us(obj, d->unk_E6, 0, 10);
+    if (d->flags & 0x40) {
+        if ((d->state_flags & 2) && d->turn_speed != 0.0f) {
+            if (obj->cur_seq == d->move_anim_a || obj->cur_seq == d->move_anim_b) {
+                d->saved_anim = obj->cur_seq;
+                if (0.0f < d->turn_speed) {
+                    moby_anim_blend_us(obj, d->turn_anim_a, 0, 10);
                 } else {
-                    moby_anim_blend_us(obj, d->unk_E7, 0, 10);
+                    moby_anim_blend_us(obj, d->turn_anim_b, 0, 10);
                 }
             }
         } else {
-            if (obj->cur_seq == d->unk_E6 || obj->cur_seq == d->unk_E7) {
-                if (d->unk_EA != 0xFF) {
-                    moby_anim_blend_us(obj, d->unk_EA, 0, 10);
+            if (obj->cur_seq == d->turn_anim_a || obj->cur_seq == d->turn_anim_b) {
+                if (d->saved_anim != 0xFF) {
+                    moby_anim_blend_us(obj, d->saved_anim, 0, 10);
                 }
             }
         }
     }
-    if (d->unk_38 & 0x200) {
+    if (d->flags & 0x200) {
         if (walker_below_zone_height(obj, d) != 0) {
             damage_queue_add_unpushed(obj, 0, 0x10000, (u8 *)&obj->position, 255.0f);
         }

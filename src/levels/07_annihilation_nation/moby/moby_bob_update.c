@@ -8,7 +8,7 @@
 
 typedef struct MobyBobVars {
     f32 angle;
-    f32 unk_04;
+    f32 delta;
     f32 angle2;
 } MobyBobVars;
 
@@ -25,16 +25,16 @@ void moby_bob_update(struct Moby *moby) {
 
     bob = moby->pvar;
     if (moby->state == 0) {
-        bob->unk_04 = 0;
+        bob->delta = 0;
         bob->angle = rand_angle();
         bob->angle2 = rand_range(0.04188790545f, 0.0837758109f);
         moby->state = 1;
     }
-    moby->position.z = moby->position.z - bob->unk_04;
+    moby->position.z = moby->position.z - bob->delta;
     phase = angle_add(bob->angle, bob->angle2);
     bob->angle = phase;
-    bob->unk_04 = fast_sin(phase) * 0.2f;
-    moby->position.z = moby->position.z + bob->unk_04;
+    bob->delta = fast_sin(phase) * 0.2f;
+    moby->position.z = moby->position.z + bob->delta;
 }
 /* localdecomp:end func_L07_003E3770 */
 
@@ -69,7 +69,7 @@ void swivel_lamp_update(struct Moby *moby) {
     f32 turn,pulse;
     if(!moby->state) swivel_lamp_init((struct QuickSelectOrbit *)moby);
     pvars=moby->pvar;
-    if(pvars->unk_00!=-1) center=annihilation_cuboids+(pvars->unk_00<<7)+0x30;
+    if(pvars->cuboid_index!=-1) center=annihilation_cuboids+(pvars->cuboid_index<<7)+0x30;
     else center=&moby->position;
     if(game_mode_in_cutscene()) turn=0.0f;
     else if(dist2_xy(center,hero_position)<pvars->unk_04*pvars->unk_04) {

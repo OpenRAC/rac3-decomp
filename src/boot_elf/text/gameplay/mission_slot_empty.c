@@ -211,7 +211,7 @@ s32 objective_list_insert(u8 *list, s32 level, s32 index) {
         entry = list + offset;
         if (objective_slot_empty(entry) == 0) {
             if (objective_slot_empty(entry) != 0) continue;
-            if ((level_mission_tables[entry[0] - 1][entry[1]].unk_00 & 0xFF) < (level_mission_tables[level][index].unk_00 & 0xFF)) continue;
+            if ((level_mission_tables[entry[0] - 1][entry[1]].order_and_category & 0xFF) < (level_mission_tables[level][index].order_and_category & 0xFF)) continue;
         }
         if (objective_list_find(list, level, index, slot) != -1) continue;
         copy_memory_aligned((u8 *)0x70000000, entry, (0x5F - slot) * 2);

@@ -87,7 +87,7 @@ void enemy_pair_update_us(struct Moby *obj) {
         if (moby_substate_entered(obj) != 0) {
             s->timer_2E6 = rand_int_us(0, 0x1E);
         }
-        if (s->unk_234 == 1) {
+        if (s->target_info.valid == 1) {
             if (timer_tick_short_us(&s->timer_2E6) != 0) {
                 enemy_pair_anim_blend(obj, 1, 0, 10);
                 moby_set_state(obj, 3, 2);
@@ -113,7 +113,7 @@ void enemy_pair_update_us(struct Moby *obj) {
         s->timer_2E0 = rand_int_us(0x1E0, 0x258);
         goto Lpost;
     case 1:
-        if (s->unk_234 == 1) {
+        if (s->target_info.valid == 1) {
             goto L244;
         }
         if (s->timer_2E0 != 0) {
@@ -122,7 +122,7 @@ void enemy_pair_update_us(struct Moby *obj) {
         moby_set_state(obj, 1, 0);
         goto Lpost;
     case 2:
-        if (s->unk_234 == 1) {
+        if (s->target_info.valid == 1) {
             goto Lpost;
         }
         if (moby_substate_entered(obj) != 0) {
@@ -150,7 +150,7 @@ L229:
         if ((r & 2) == 0) {
             goto Lpost;
         }
-        if (s->unk_234 != 1) {
+        if (s->target_info.valid != 1) {
             goto L249;
         }
         enemy_pair_anim_blend(obj, 0x14, 0, 10);
@@ -169,7 +169,7 @@ Lpost:
     if (s->part->prev_seq == 0xB) {
         if ((frame_counter_final_boss_us & 3) == (((s32)obj >> 8) & 3)) {
             d = s->point2;
-            w = s->point;
+            w = s->target_info.position;
             math_lerp_vec4_us(&s->point2, &d, &w, 0.075f);
             vp = v;
             moby_joint_matrix_us(&s->part->bsphere, s->joint, vp);
@@ -192,7 +192,7 @@ Lpost:
     if (s->part->prev_seq == 0x11) {
         s->unk_2F0 = 0;
         if (s->part->anim_flags & 2) {
-            s->point2 = s->point;
+            s->point2 = s->target_info.position;
             vec_sub_ab(&d, &s->point2, &obj->position);
             d.z = 0.0f;
             vec_set_length_us(&d, &d, -8.0f);
@@ -214,18 +214,18 @@ Lpost:
         break;
     case 4:
         if (moby_state_entered(obj) != 0) {
-            s->point2 = s->point;
+            s->point2 = s->target_info.position;
             vec_sub_ab(&d, &s->point2, &obj->position);
             d.z = 0.0f;
             vec_set_length_us(&d, &d, -8.0f);
             vec_add_ab(&s->point2, &s->point2, &d);
         }
         if (obj->prev_seq == 5) {
-            walker_step_facing_point(obj, &s->point);
+            walker_step_facing_point(obj, &s->target_info.position);
         }
         hit = 1;
         if (s->zone_314 != -1) {
-            if (point_in_shape_group(&s->point, s->zone_314) != 0) {
+            if (point_in_shape_group(&s->target_info.position, s->zone_314) != 0) {
                 hit = 0;
             }
         }
@@ -235,10 +235,10 @@ Lpost:
         if ((u16)(obj->uid - 0x3F) < 2) {
             goto L474;
         }
-        if (!(vec_distance_xy_us(&obj->position, &s->point) < 15.0f)) {
+        if (!(vec_distance_xy_us(&obj->position, &s->target_info.position) < 15.0f)) {
             goto L482;
         }
-        if (!(angle_between_us(obj->rotation.z, fast_atan2_us(s->point.x - obj->position.x, s->point.y - obj->position.y)) < 0.08726646f)) {
+        if (!(angle_between_us(obj->rotation.z, fast_atan2_us(s->target_info.position.x - obj->position.x, s->target_info.position.y - obj->position.y)) < 0.08726646f)) {
             goto L482;
         }
 L474:
@@ -253,11 +253,11 @@ L482:
         if ((u16)(obj->uid - 0x3F) < 2) {
             goto L500;
         }
-        if (20.0f < vec_distance_xy_us(&obj->position, &s->point)) {
+        if (20.0f < vec_distance_xy_us(&obj->position, &s->target_info.position)) {
             goto L517;
         }
 L500:
-        if (!(0.7853982f < angle_between_us(obj->rotation.z, fast_atan2_us(s->point.x - obj->position.x, s->point.y - obj->position.y)))) {
+        if (!(0.7853982f < angle_between_us(obj->rotation.z, fast_atan2_us(s->target_info.position.x - obj->position.x, s->target_info.position.y - obj->position.y)))) {
             goto Lend;
         }
 L517:

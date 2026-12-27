@@ -19,7 +19,7 @@ extern void hero_place_mp_us(void *, void *, void *, s32, s32, s32, s32);
 void hero_remote_force_state_mp_us(struct FlagRecord *o, s32 cmd) {
     u32 buf[2];
     s32 x1, x2, x3, x4, x5, x6, x7;
-    u8 c = o->unk_4D24;
+    u8 c = o->recorded_state;
 
     {
         u8 *p = o->unk_19E4;
@@ -48,7 +48,7 @@ void hero_remote_force_state_mp_us(struct FlagRecord *o, s32 cmd) {
         return;
     }
     {
-        u8 *p = o->unk_19E6;
+        u8 *p = o->state_type;
         u8 *b;
         s32 m;
         s32 k;
@@ -96,7 +96,7 @@ void hero_remote_force_state_mp_us(struct FlagRecord *o, s32 cmd) {
             x3 = buf[1];
         }
     }
-    if ((x3 ^ 0x90) == 0 && o->unk_2F0 >= 0x97) {
+    if ((x3 ^ 0x90) == 0 && o->state_timer >= 0x97) {
         goto act;
     }
     {
@@ -122,7 +122,7 @@ void hero_remote_force_state_mp_us(struct FlagRecord *o, s32 cmd) {
             x4 = buf[1];
         }
     }
-    if ((x4 ^ 0x7E) == 0 && o->unk_2F0 >= 0xB) {
+    if ((x4 ^ 0x7E) == 0 && o->state_timer >= 0xB) {
         goto act;
     }
     {
@@ -148,7 +148,7 @@ void hero_remote_force_state_mp_us(struct FlagRecord *o, s32 cmd) {
             x5 = buf[1];
         }
     }
-    if ((x5 ^ 0x7A) == 0 && o->unk_2F0 >= 0xB) {
+    if ((x5 ^ 0x7A) == 0 && o->state_timer >= 0xB) {
         goto act;
     }
     {
@@ -207,6 +207,6 @@ act:
     if (cmd == 0x2B) {
         hero_find_aim_target_mp(o, 1);
     }
-    hero_place_mp_us(o, &o->unk_4D30, o->unk_4D60, cmd, 0, 0, 0);
+    hero_place_mp_us(o, &o->received_position, o->unk_4D60, cmd, 0, 0, 0);
 }
 /* localdecomp:end func_L39_00663420 */

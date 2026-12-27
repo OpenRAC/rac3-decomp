@@ -29,7 +29,7 @@ void unit_apply_ownership_us(State *state) {
     struct MpNetworkState *command;
     s32 value;
     command = &state->command;
-    if (command->unk_00 != 6) {
+    if (command->kind != 6) {
         return;
     }
     value = command->local_count;

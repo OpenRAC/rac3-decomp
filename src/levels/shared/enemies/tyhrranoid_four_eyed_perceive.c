@@ -73,21 +73,21 @@ s32 tyhrranoid_four_eyed_perceive(struct Moby *moby) {
         moby->shadow_range = 30;
     }
     if (moby->behavior == 1) {
-        pvars->unk_CC = 0.2f;
-        pvars->unk_C8 = 0.75f;
-        if (enemy_take_hit(moby, pvars->unk_70, 0, 0, 0) != 0) {
+        pvars->reaction.heavy_hit_share = 0.2f;
+        pvars->reaction.light_hit_share = 0.75f;
+        if (enemy_take_hit(moby, &pvars->reaction.pulse.timer, 0, 0, 0) != 0) {
             pvars->unk_3E4 = 1;
             moby_l13_group_alert((u8 *)moby);
         }
     } else {
-        pvars->unk_CC = 2.0f;
-        pvars->unk_C8 = 2.0f;
+        pvars->reaction.heavy_hit_share = 2.0f;
+        pvars->reaction.light_hit_share = 2.0f;
         was_hit = 0;
-        if (enemy_take_hit(moby, pvars->unk_70, 0, 0, 1) != 0) {
+        if (enemy_take_hit(moby, &pvars->reaction.pulse.timer, 0, 0, 1) != 0) {
             was_hit = 1;
         }
-        if (moby->behavior == 0 && 0.0f < pvars->unk_30) {
-            if (pvars->unk_30 <= (f32)pvars->unk_34 * pvars->unk_3C4) {
+        if (moby->behavior == 0 && 0.0f < pvars->damage.health) {
+            if (pvars->damage.health <= (f32)pvars->damage.max_health * pvars->unk_3C4) {
                 if (pvars->unk_3E0 != 0) {
                     vec_set_length(&pos, &moby->matrix[2], 0.40000004f);
                     vec = ((TyhrranoidPerceiveVarsUnk3E0 *)pvars->unk_3E0)->dir;
@@ -96,15 +96,15 @@ s32 tyhrranoid_four_eyed_perceive(struct Moby *moby) {
                     pvars->unk_3E0 = 0;
                 }
                 vec_set_length(&pos, &moby->matrix[0], -1.0f);
-                moby_start_hit_reaction(moby, pvars->unk_70, &pos, 3, -1);
+                moby_start_hit_reaction(moby, &pvars->reaction.pulse.timer, &pos, 3, -1);
                 moby_set_state(moby, 16, 1);
             }
-        } else if (moby->behavior == 2 && 0.0f < pvars->unk_30 && was_hit != 0) {
+        } else if (moby->behavior == 2 && 0.0f < pvars->damage.health && was_hit != 0) {
             tyhrranoid_start_move_seq2(moby);
             moby_set_state(moby, 22, -1);
         }
     }
-    if (pvars->unk_5E != 0) {
+    if (pvars->damage.swallowed != 0) {
         tyhrranoid_die((u8 *)moby);
         return 0;
     }
@@ -112,7 +112,7 @@ s32 tyhrranoid_four_eyed_perceive(struct Moby *moby) {
         tyhrranoid_die((u8 *)moby);
         return 0;
     }
-    if (pvars->unk_3E == 2) {
+    if (pvars->damage.life_state == 2) {
         tyhrranoid_die((u8 *)moby);
         return 0;
     }
@@ -149,8 +149,8 @@ s32 tyhrranoid_four_eyed_perceive(struct Moby *moby) {
             }
         }
     }
-    enemy_infection_update(moby, &pvars->unk_30, 0);
-    if (pvars->unk_5F != 0) {
+    enemy_infection_update(moby, &pvars->damage.health, 0);
+    if (pvars->damage.infected != 0) {
         if (level_current == 22 && pvars->unk_3E8 == 0) {
             pvars->unk_3E8 = 1;
             if (++tyhrranoid_infected_kill_count >= 15) {

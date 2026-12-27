@@ -1018,7 +1018,7 @@ void *mp_news_initialize(InitializeState *service) {
 /* localdecomp:end func_L39_006DD400 */
 
 /* localdecomp:start func_L39_006DD438 */
-/* struct CheckpointLiveRecord pending requests, list timestamps and the selected page while preserving list storage. */
+/* Drop pending requests, list timestamps and the selected page while preserving list storage. */
 void mp_news_reset(InitializeState *service) {
 service->textPending = 0;
 service->licencePending = 0;
@@ -2108,7 +2108,7 @@ typedef struct {
 /* Retain the complete reply and its field at 0xAC, then release the slot 73 wait. */
 void mp_news_receive_slot_73(ReceiveSlot73Block *reply) {
     struct MpNewsReceiveService *service = mp_lobby_context->news;
-    service->unk_2FBC = 0;
+    service->pending = 0;
     service->unk_2FC0 = ((MpChannelJoinChallengeReply *)reply)->unk_AC;
     *(ReceiveSlot73Block *)service->unk_2FF0 = *reply;
 }

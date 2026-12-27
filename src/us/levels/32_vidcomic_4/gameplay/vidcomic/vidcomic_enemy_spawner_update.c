@@ -81,7 +81,7 @@ void vidcomic_enemy_spawner_update_us(struct Moby *a0) {
         v->unk_8E8++;
         frame = v->unk_8E8 % v->unk_8D4;
         found = 0;
-        if (point_in_cuboid_us(hero_position_us, v->unk_8D0, 0) != 0 && moby_is_triggered(a0) == 0) {
+        if (point_in_cuboid_us(hero_position_us, v->cuboid_index, 0) != 0 && moby_is_triggered(a0) == 0) {
             for (i = 0; i < 4; i++) {
                 if (v->e[i].id != -1 && v->e[i].start <= frame && frame <= v->e[i].end) {
                     s32 *slots = v->slot;

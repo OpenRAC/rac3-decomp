@@ -18,7 +18,7 @@ extern s32 mp_menu_input(void *, s32);
 
 typedef struct {
     /* 0x000 */ u8 pad_00[0x284];
-    /* 0x284 */ s32 unk_284;
+    /* 0x284 */ s32 goto_id;
 } MpRulesScreenInputSlot;
 
 
@@ -48,7 +48,7 @@ s32 mp_rules_screen_input_us(void *a0, s32 a1)
     } else {
         slot = D_001DC1E4_sda;
     }
-    slot->unk_284 = 0x2C;
+    slot->goto_id = 0x2C;
     return 1;
 }
 /* localdecomp:end func_L39_0068AFE8 */

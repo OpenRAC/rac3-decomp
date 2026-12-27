@@ -38,22 +38,22 @@ void hero_face_camera_mp_us(struct HeroFaceCameraHeroPtr *a) {
     f32 g1;
     vu0_q q;
 
-    if (a->unk_1A14 != 0) {
+    if (a->is_local != 0) {
         if (((HeroFaceCameraMpDataUnk2530Unk50 *)((HeroFaceCameraMpDataUnk2530 *)((HeroFaceCameraMpData *)a)->own_camera)->unk_50)->unk_86 == 0x21) {
             return;
         }
     }
     f1 = a->unk_23B8;
-    f0 = a->unk_3EC;
-    q = *(vu0_q *)&a->unk_23C0;
-    a->unk_FD0 = f1;
-    a->unk_FD4 = f0;
-    *(vu0_q *)&a->unk_FC0 = q;
+    f0 = a->lockon_strafe_turn_rate;
+    q = *(vu0_q *)&a->forward;
+    a->move_yaw = f1;
+    a->yaw_rate = f0;
+    *(vu0_q *)&a->move_dir = q;
     hero_turn_towards_mp_us(a, 0, 0.09f, 0.25f, 0.3781546652317047f);
-    g1 = a->unk_FD8;
-    f2 = a->unk_FD4;
-    a->unk_41C = g1;
-    a->unk_3EC = f2;
+    g1 = a->yaw_error;
+    f2 = a->yaw_rate;
+    a->turn_error = g1;
+    a->lockon_strafe_turn_rate = f2;
     if (g1 == 0.0f) {
         a->unk_3FC = a->unk_3FC + 1;
     } else {

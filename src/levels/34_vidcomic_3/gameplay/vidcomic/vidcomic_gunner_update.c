@@ -114,7 +114,7 @@ void vidcomic_gunner_update(struct Moby *moby) {
             return;
         }
         if (moby_state_entered(moby)) {
-            pvars->unk_250 = vidcomic_gunner_wake_aim_frames;
+            pvars->timer2 = vidcomic_gunner_wake_aim_frames;
             if (pvars->unk_254 != 0) {
                 if (moby->cur_seq != 2) {
                     moby_anim_blend(moby, 2, 0, 9);
@@ -176,7 +176,7 @@ void vidcomic_gunner_update(struct Moby *moby) {
         {
             s32 prev = pvars->unk_278;
             pvars->unk_278 = vidcomic_gunner_aim_frames;
-            pvars->unk_250 = prev;
+            pvars->timer2 = prev;
         }
         moby_set_state(moby, 6, -1);
         break;
@@ -206,7 +206,7 @@ void vidcomic_gunner_update(struct Moby *moby) {
         muzzle_pos.x += -moby->matrix[0].x * 0.6f;
         muzzle_pos.y -= 0.24f;
         muzzle_pos.z += 0.15f;
-        fade = 0x7F - pvars->unk_250 * 4;
+        fade = 0x7F - pvars->timer2 * 4;
         color = colour_lerp(0x95227E, 0xFF45DA, (f32)fade / 127.0f) | (fade << 24);
         particle = particle_spawn_spinning_sprite(&muzzle_pos, &zero_vector_phoenix_attack, 2, 1, color, color, 315000.0f, 315000.0f, 0.0f, 0);
         if (particle != 0) {
@@ -237,7 +237,7 @@ void vidcomic_gunner_update(struct Moby *moby) {
                 particle->blend = rand_below(2) ? 0x44 : 0x48;
             }
         }
-        if (timer_tick(&pvars->unk_250)) {
+        if (timer_tick(&pvars->timer2)) {
             struct Hero *g = &hero;
             if (angle_between(moby->rotation.z,
                               fast_atan2(g->pos.x - moby->position.x,
@@ -267,7 +267,7 @@ void vidcomic_gunner_update(struct Moby *moby) {
                               fast_atan2(g->pos.x - moby->position.x,
                                             g->pos.y - moby->position.y)) > 1.5707964f
                 || fabsf(g->pos.z - moby->position.z) > 2.0f) {
-                pvars->unk_250 = 0x2A;
+                pvars->timer2 = 0x2A;
                 if (pvars->unk_254 != 0) {
                     if (moby->cur_seq != 9) {
                         moby_anim_blend(moby, 9, 0, 7);
@@ -309,7 +309,7 @@ void vidcomic_gunner_update(struct Moby *moby) {
                     moby_anim_blend(moby, 5, 0, 7);
                 }
             }
-            pvars->unk_250 = 0xC;
+            pvars->timer2 = 0xC;
             moby_set_state(moby, 6, -1);
         }
         break;

@@ -144,8 +144,8 @@ void twin_blade_enemy_update(struct Moby *self) {
         break;
     case 13:
         ((s32 (*)(u8 *, f32))walker_step_in_place_yaw)(self,
-            fast_atan2(vars->unk_130.x - self->position.x,
-                          vars->unk_130.y - self->position.y));
+            fast_atan2(vars->target_info.position.x - self->position.x,
+                          vars->target_info.position.y - self->position.y));
         if (vars->unk_466 == 0) {
             f32 t = moby_anim_frame_number(self);
             if (t >= 14.0f && t <= 24.0f) twin_blade_enemy_swing_hit_a(self);
@@ -175,16 +175,16 @@ void twin_blade_enemy_update(struct Moby *self) {
         }
         twin_blade_enemy_hop(self, 13, 0, 1, moby_anim_frame_number(self), 1.5f, 3.5f, 8.0f, 24.0f, 16.0f);
         angle_approach(&self->rotation.z,
-                          fast_atan2(vars->unk_130.x - self->position.x,
-                                        vars->unk_130.y - self->position.y),
-                          vars->unk_204, vars->slew, vars->accel, vars->top, 0);
+                          fast_atan2(vars->target_info.position.x - self->position.x,
+                                        vars->target_info.position.y - self->position.y),
+                          &vars->walker.turn_speed, vars->walker.turn_accel, vars->walker.turn_brake, vars->walker.max_turn_speed, 0);
         ((void (*)(u8 *, f32))twin_blade_enemy_end_swing)(self, 30.0f);
         break;
     case 17:
         walker_step_in_place(self);
         if (anim_frame_reached(self, 14.0f) && self->prev_seq == 14) {
             moby_point_position(self, 4, &muzzle);
-            aim = angle_sub(fast_atan2(vars->unk_130.x - muzzle.x, vars->unk_130.y - muzzle.y),
+            aim = angle_sub(fast_atan2(vars->target_info.position.x - muzzle.x, vars->target_info.position.y - muzzle.y),
                                 self->rotation.z);
             if (aim > 0.7853982f) aim = 0.7853982f;
             else if (aim < -0.7853982f) aim = -0.7853982f;
@@ -217,7 +217,7 @@ void twin_blade_enemy_update(struct Moby *self) {
         twin_blade_enemy_walk_to_range(self, 5.5f);
         if (enemy_group_token_take(vars->controller, (s32)self) != 0) {
             twin_blade_enemy_set_state((s32)self, 6);
-        } else if (dist2_xy(&self->position, &vars->unk_130) < 36.0f) {
+        } else if (dist2_xy(&self->position, &vars->target_info.position) < 36.0f) {
             twin_blade_enemy_try_hop((s32)self);
         }
         break;
@@ -244,7 +244,7 @@ void twin_blade_enemy_init(struct Moby *self) {
     vars->damage.health = block->health;
     block->unk_14 = vars->damage.damage * scale;
     block->unk_15 = vars->damage.damage2 * scale;
-    block->unk_16 = vars->damage.unk_16 * scale;
+    block->unk_16 = vars->damage.damage3 * scale;
     if (arena_mode == 1 || arena_mode == 3) moby_class_change(self, 0x1D8B, 0x1769);
     block->unk_28 = 20;
     block->unk_2A = 14;
@@ -254,15 +254,15 @@ void twin_blade_enemy_init(struct Moby *self) {
     vars->reaction.behavior = 255;
     vars->reaction.state = 5;
     vars->reaction.ground_snap = 1.0f;
-    vars->reaction.unk_B4 |= 1;
-    vars->unk_150 = 0.65f;
+    vars->reaction.guard_flags |= 1;
+    vars->walker.radius = 0.65f;
     vars->reaction.probe_offset = vars->reaction.probe_range = 0.5f;
-    vars->unk_154 = vars->reaction.repel = 0.15f;
-    vars->unk_15C = vars->unk_158 = 0.5f;
-    vars->unk_160 = 3.1415927f;
-    vars->unk_180 = 0.7853982f;
-    vars->unk_17C = 0.003920000046491623f;
-    vars->unk_184 = 0.2f;
+    vars->walker.clearance = vars->reaction.repel = 0.15f;
+    vars->walker.step_down = vars->walker.step_up = 0.5f;
+    vars->walker.max_slope = 3.1415927f;
+    vars->walker.turn_limit = 0.7853982f;
+    vars->walker.gravity = 0.003920000046491623f;
+    vars->walker.stop_distance = 0.2f;
     walker_set_params(self, 0.003200000151991844f, 0.05000000447034836f, 0.005026548635214567f, 0.12566371262073517f);
     { void (*on_reset)(s32) = twin_blade_enemy_activate;
     void (*on_spawn)(s32) = twin_blade_enemy_spawn;
@@ -311,10 +311,10 @@ void twin_blade_enemy_upkeep(struct Moby *self)
         vars->unk_467 = 0;
         arena_group_attack_order_release(self);
     }
-    if (vars->unk_228 == 1) {
+    if (vars->walker.ground_material == 1) {
         qzero(&point);
         damage_queue_add(self, self, 0x10000, &point, &point, vars->damage.max_health);
-    } else if (vars->damage.unk_2E || vars->damage.unk_30 || vars->damage.life_state == 2) {
+    } else if (vars->damage.swallowed || vars->damage.sucked_in || vars->damage.life_state == 2) {
         enemy_group_kill(self);
         return;
     }
@@ -322,7 +322,7 @@ void twin_blade_enemy_upkeep(struct Moby *self)
     vars->unk_460 -= -0.120000005f;
     if (vars->unk_460 < 0.0f) vars->unk_460 += 1.0f;
     draw_callback2_add(twin_blade_enemy_draw_blades, self);
-    if (vars->unk_144 == 1) {
+    if (vars->target_valid == 1) {
         moby_point_position(self, 9, &point);
         yaw_to_target = fast_atan2(((struct TwinBladeEnemyUpkeepRecord *)*(u8 **)&vars->unk_130[16])->unk_10 - point.x,
                              ((struct TwinBladeEnemyUpkeepRecord *)*(u8 **)&vars->unk_130[16])->unk_14 - point.y);
@@ -485,8 +485,8 @@ void twin_blade_enemy_close_in(struct Moby *moby) {
     if (reach > distance) {
         f32 yaw;
         twin_blade_enemy_set_state((s32)moby, 8);
-        yaw = fast_atan2(vars->unk_130.x - moby->position.x,
-                          vars->unk_130.y - moby->position.y);
+        yaw = fast_atan2(vars->target_info.position.x - moby->position.x,
+                          vars->target_info.position.y - moby->position.y);
         ((void (*)(u8 *, f32))walker_step_in_place_yaw)(moby, yaw);
     } else {
         twin_blade_enemy_walk_to_range(moby, reach);
@@ -510,7 +510,7 @@ void twin_blade_enemy_walk_to_range(struct Moby *moby, f32 range) {
     s32 frame_slot;
     s32 moby_slot;
 
-    vec_offset_by_angle_xy(goal, &vars->unk_130.x, vars->unk_254, range);
+    vec_offset_by_angle_xy(goal, &vars->target_info.position.x, vars->unk_254, range);
     frame_slot = annihilation_frame_counter[0] & 7;
     moby_slot = ((s32)moby >> 8) & 7;
     if (frame_slot == moby_slot) {
@@ -548,8 +548,8 @@ void twin_blade_enemy_approach(struct Moby *moby, f32 leeway) {
         twin_blade_enemy_set_state((s32)moby, 6);
         return;
     }
-    facing_error = angle_between(fast_atan2(vars->unk_130.x - moby->position.x,
-                                    vars->unk_130.y - moby->position.y),
+    facing_error = angle_between(fast_atan2(vars->target_info.position.x - moby->position.x,
+                                    vars->target_info.position.y - moby->position.y),
                       moby->rotation.z);
     if (facing_error < 0.7853982f) {
         distance = twin_blade_target_distance(moby);
@@ -900,16 +900,16 @@ void twin_blade_enemy_blade_hit(struct Moby *moby) {
         while ((share -= 0.34f) > 0.0f) {
             dir_turn_towards(&sweep_point, &last_blade, &blade, share, 0);
             vec_add_ab(&sweep_point, &blade_base, &sweep_point);
-            if (coll_line_damage(moby, &blade_base, &sweep_point, 0x10001, 0, 1, 0, (f32)vars->damage.unk_16, 1.0f) &&
+            if (coll_line_damage(moby, &blade_base, &sweep_point, 0x10001, 0, 1, 0, (f32)vars->damage.damage3, 1.0f) &&
                 coll_line_result.moby == hero.body_moby) {
                 vars->unk_466++;
                 return;
             }
         }
     }
-    if (coll_line_damage(moby, &blade_base, &blade_tip, 0x10001, 0, 1, 0, (f32)vars->damage.unk_16, 1.0f) && coll_line_result.moby == (void *)hero_moby[0]) {
+    if (coll_line_damage(moby, &blade_base, &blade_tip, 0x10001, 0, 1, 0, (f32)vars->damage.damage3, 1.0f) && coll_line_result.moby == (void *)hero_moby[0]) {
         vars->unk_466++;
-    } else if (ball_damage_pushed(moby, 0.3f, &blade_base, 0x10001, (f32)vars->damage.unk_16, 1.0f, 0, 1, 0)) {
+    } else if (ball_damage_pushed(moby, 0.3f, &blade_base, 0x10001, (f32)vars->damage.damage3, 1.0f, 0, 1, 0)) {
         vars->unk_466++;
     }
 }

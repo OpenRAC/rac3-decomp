@@ -76,7 +76,7 @@ typedef struct {
     s32 unk_2C;
     s32 unk_30;
     s32 unk_34;
-    s32 unk_38;
+    s32 cuboid_index;
     u8 pad3C[4];
     u32 unk_40;
     u32 unk_44;
@@ -195,8 +195,8 @@ void laser_emitter_init(void *moby_ptr, void *pvars_ptr) {
                 pvars->unk_0C = -1;
                 pvars->unk_10 = -1;
             }
-            if (pvars->unk_38 != -1) {
-                struct MiniturretVars *v = cuboid_table + (pvars->unk_38 << 7);
+            if (pvars->cuboid_index != -1) {
+                struct MiniturretVars *v = cuboid_table + (pvars->cuboid_index << 7);
                 forward = v->forward;
                 vec_scale(&up, v, level_current == 11 ? 80.0f : 40.0f);
                 vec_add_ba(&up, &up, &forward);

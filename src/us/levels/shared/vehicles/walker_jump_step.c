@@ -34,19 +34,19 @@ s32 walker_jump_step_us(struct Moby *a0, f32 a, f32 b, f32 c) {
     if (s == 0) {
         return 0;
     }
-    ang = fast_atan2_us(s->height.x, s->height.y);
+    ang = fast_atan2_us(s->velocity.x, s->velocity.y);
     cur = moby_anim_frame_number(a0);
     if (a0->prev_seq == a0->cur_seq && a <= cur && cur <= c) {
         if (!(s->flags & 0x10)) {
             walker_turn_towards(a0, ang);
         }
-        s->height.z = s->height.z - s->unk_2C;
-        walker_move_by(a0, &s->height);
-        if (0.0f < s->height.z) {
-            a0->anim_speed = (b - cur) * 2.0f / (s->height.z / s->unk_2C);
+        s->velocity.z = s->velocity.z - s->gravity;
+        walker_move_by(a0, &s->velocity);
+        if (0.0f < s->velocity.z) {
+            a0->anim_speed = (b - cur) * 2.0f / (s->velocity.z / s->gravity);
         } else if (a0->position.z > s->ground_z) {
-            r = quadratic_solve(&out[0], &out[1], s->unk_2C * -0.5f,
-                                  s->height.z - s->unk_2C * -0.5f,
+            r = quadratic_solve(&out[0], &out[1], s->gravity * -0.5f,
+                                  s->velocity.z - s->gravity * -0.5f,
                                   a0->position.z - s->ground_z);
             t = 600.0f;
             if (r > 0) {
@@ -71,7 +71,7 @@ s32 walker_jump_step_us(struct Moby *a0, f32 a, f32 b, f32 c) {
     }
     s->last_frame = D_L01_001DFBC0_00458F98;
     if (a0->anim_flags & 2) {
-        qzero(&s->height);
+        qzero(&s->velocity);
         return 1;
     }
     return 0;

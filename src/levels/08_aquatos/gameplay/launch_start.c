@@ -218,7 +218,7 @@ after:
         if (0.707f <= normal.z) {
             impact = vec3_dot(launch, &normal);
             if (impact < 0.0f) {
-                if (coll_result.moby == 0 || coll_result.count > 0) {
+                if (coll_result.moby == 0 || coll_result.surface > 0) {
                     flags |= 1;
                     launch->state = 2;
                 }

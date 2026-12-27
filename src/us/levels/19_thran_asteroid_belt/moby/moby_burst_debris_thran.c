@@ -25,7 +25,7 @@ extern s32 D_L19_001DF918_004485D0;
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0xAA];
-    /* 0xAA */ s16 unk_AA;
+    /* 0xAA */ s16 oclass;
 } MobyBurstDebrisThranObj;
 
 __asm__(".extern D_L19_001DF918_004485D0, 16");
@@ -90,9 +90,9 @@ void moby_burst_debris_thran_us(struct Moby *obj, struct MobyBurstDebrisVelocity
             vec_rotate_by_matrix_us(vec, vec, &obj->matrix[0]);
         }
         if ((mask1 >> i) & 1) {
-            r = debris_moby_spawn_us(obj, 2, ((MobyBurstDebrisThranObj *)obj)->unk_AA, i, &obj->position, &obj->rotation, vec, b, sb, sa, 0xB4, 0, 0x80);
+            r = debris_moby_spawn_us(obj, 2, ((MobyBurstDebrisThranObj *)obj)->oclass, i, &obj->position, &obj->rotation, vec, b, sb, sa, 0xB4, 0, 0x80);
         } else {
-            r = debris_moby_spawn_us(obj, 1, ((MobyBurstDebrisThranObj *)obj)->unk_AA, i, &obj->position, &obj->rotation, vec, b, sb, sa, 0xB4, 0, 0x80);
+            r = debris_moby_spawn_us(obj, 1, ((MobyBurstDebrisThranObj *)obj)->oclass, i, &obj->position, &obj->rotation, vec, b, sb, sa, 0xB4, 0, 0x80);
         }
         if (r != 0) {
             if (extra != 0) {

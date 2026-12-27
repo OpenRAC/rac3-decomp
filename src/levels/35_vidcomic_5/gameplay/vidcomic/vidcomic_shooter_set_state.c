@@ -142,12 +142,12 @@ void vidcomic_shooter_attack_aimed(struct Moby *moby) {
     }
     action = (u8 *)pvars + 0x100 + action_index * 32;
     if (moby_state_entered(moby))
-        pvars->unk_F8 = action->unk_10;
+        pvars->timer = action->unk_10;
     if (moby_anim_frame_number(moby) > vidcomic_rocket_shooter_aim_hold_frame)
         *(s32 *)&moby->anim_speed = 0;
     /* 0x198 is the pause before the burst, 0x19C the burst length, 0xF8 the gap between shots. */
-    if (!timer_tick(&pvars->unk_198)) return;
-    if (!timer_tick(&pvars->unk_19C)) {
+    if (!timer_tick(&pvars->timer2)) return;
+    if (!timer_tick(&pvars->timer3)) {
         f32 left_yaw_error = fabs_asm(angle_sub(vidcomic_rocket_shooter_left_yaw, moby->rotation.z));
         s32 faces_left = left_yaw_error < fabs_asm(angle_sub(vidcomic_rocket_shooter_right_yaw, moby->rotation.z));
         lean_angle = 0.7853981852531433f;
@@ -155,20 +155,20 @@ void vidcomic_shooter_attack_aimed(struct Moby *moby) {
         /* Action kind 1 sweeps the aim over the burst; kind 0 picks a random angle after each
            shot. */
         if (action->unk_1C == 1) {
-            pvars->angle2 = lerp(action->unk_08, action->unk_0C, 1.0f - (f32)pvars->unk_19C / (f32)((action->unk_18 * 5 + 2) / 6));
+            pvars->angle2 = lerp(action->unk_08, action->unk_0C, 1.0f - (f32)pvars->timer3 / (f32)((action->unk_18 * 5 + 2) / 6));
         }
         pvars->angle = angle_sub(pvars->angle2, lean_angle);
-        if (timer_tick(&pvars->unk_F8)) {
+        if (timer_tick(&pvars->timer)) {
             moby_point_position(moby, 0, muzzle_pos);
             muzzle_pos[1] = ((struct VeldinEventsHeroPosition *)hero_position_short)->position_y;
-            pvars->unk_F8 = action->unk_10;
+            pvars->timer = action->unk_10;
             moby_play_sound(0, 0, moby);
             vidcomic_rocket_spawn(muzzle_pos, pvars->angle2);
             if (action->unk_1C == 0)
                 pvars->angle2 = rand_range(action->unk_08, action->unk_0C);
         }
     } else {
-        pvars->unk_198 = (action->unk_14 * 5 + 2) / 6;
+        pvars->timer2 = (action->unk_14 * 5 + 2) / 6;
         vidcomic_rocket_shooter_pick_attack(moby);
         if (!vidcomic_is_facing_hero(moby, vidcomic_rocket_shooter_left_yaw, vidcomic_rocket_shooter_right_yaw, vidcomic_rocket_shooter_facing_tolerance)) {
             vidcomic_shooter_set_state(moby, 8);
@@ -226,7 +226,7 @@ void vidcomic_shooter_attack_level(struct Moby *moby) {
     if (moby_state_entered(moby)) {
         pvars->timer_F8 = 0;
     }
-    if (pvars->row_index < 0 || pvars->row_index >= pvars->unk_188) {
+    if (pvars->row_index < 0 || pvars->row_index >= pvars->attack_count) {
         vidcomic_shooter_set_state(moby, 5);
         return;
     }

@@ -104,27 +104,27 @@ void zap_update_us(struct Moby *m) {
                     zap_impact_smoke_us(&hit, 10, m);
                 }
                 m->state = 1;
-                v->unk_10 = zap_lifetime_frames_daxx_us;
+                v->timer = zap_lifetime_frames_daxx_us;
                 if (m->parent->oclass == 0x1BF6) {
-                    v->unk_10 <<= 3;
+                    v->timer <<= 3;
                 }
             } else {
                 m->state = 1;
-                v->unk_10 = zap_lifetime_frames_daxx_us;
+                v->timer = zap_lifetime_frames_daxx_us;
                 if (m->parent->oclass == 0x1BF6) {
-                    v->unk_10 <<= 3;
+                    v->timer <<= 3;
                 }
             }
         } else {
             m->state = 1;
-            v->unk_10 = zap_lifetime_frames_daxx_us;
+            v->timer = zap_lifetime_frames_daxx_us;
             if (m->parent->oclass == 0x1BF6) {
-                v->unk_10 <<= 3;
+                v->timer <<= 3;
             }
         }
         break;
     case 1:
-        if (timer_tick_us(&v->unk_10)) {
+        if (timer_tick_us(&v->timer)) {
             v->unk_0C = 0;
             zap_path_rebuild_timers_us[v->unk_60].h[0] = 0;
             moby_remove_us(m);
@@ -148,7 +148,7 @@ void zap_update_us(struct Moby *m) {
                 part->texture = *(u8 *)tbl->unk_1A0;
             }
         }
-        if (v->unk_10 >= 6) {
+        if (v->timer >= 6) {
             zap_paths_update_us((u8 *)m);
         }
         draw_callback_add(zap_draw_us, m);

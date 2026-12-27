@@ -41,8 +41,8 @@ void glow_emitter_flicker_update_us(struct GlowEmitterFlickerRecord *a0, s32 a1,
     cfg.unk_08 = 0.01f;
     cfg.unk_0C = 0.1f;
     cfg.unk_10 = 0.05f;
-    a0->unk_34 |= 0x2000;
-    a0->unk_23 = 0x23;
+    a0->mode_flags |= 0x2000;
+    a0->opacity = 0x23;
     get_moby_color_us(a0, &r, &g, &b);
     if (!(phoenix_playing_scene_us.w34 & 1)) {
         b += 0x35;

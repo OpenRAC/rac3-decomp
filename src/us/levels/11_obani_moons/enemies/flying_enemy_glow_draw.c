@@ -104,10 +104,10 @@ void flying_enemy_update_us(struct Moby *a0)
     switch (a0->behavior) {
     case 0:
         if (moby_substate_entered(a0) != 0) {
-            v->unk_2D6 = rand_int_us(0, 0x1E);
+            v->react_delay = rand_int_us(0, 0x1E);
         }
-        if (v->unk_234 == 1) {
-            if (((s32 (*)(void *))timer_tick_short_us)(&v->unk_2D6) != 0) {
+        if (v->target_info.valid == 1) {
+            if (((s32 (*)(void *))timer_tick_short_us)(&v->react_delay) != 0) {
                 if (a0->cur_seq != 3) {
                     moby_anim_blend_us(a0, 3, 0, 6);
                 }
@@ -118,25 +118,25 @@ void flying_enemy_update_us(struct Moby *a0)
                 break;
             }
         }
-        if (v->unk_2D8 == 0) {
+        if (v->alerted == 0) {
             break;
         }
-        if (((s32 (*)(void *))timer_tick_short_us)(&v->unk_2D6) == 0) {
+        if (((s32 (*)(void *))timer_tick_short_us)(&v->react_delay) == 0) {
             break;
         }
         moby_set_state(a0, 3, 1);
-        v->unk_2D8 = 0;
-        if (v->unk_2D0 < 300) {
-            v->unk_2D0 = rand_int_us(0x1E0, 0x258);
+        v->alerted = 0;
+        if (v->give_up_timer < 300) {
+            v->give_up_timer = rand_int_us(0x1E0, 0x258);
         }
         break;
     case 1:
-        if (v->unk_234 == 1) {
+        if (v->target_info.valid == 1) {
             if (a0->cur_seq != 3) {
                 moby_anim_blend_us(a0, 3, 0, 6);
             }
             moby_set_state(a0, 6, 2);
-        } else if (v->unk_2D0 == 0) {
+        } else if (v->give_up_timer == 0) {
             moby_set_state(a0, 1, 0);
             if (a0->cur_seq != 0) {
                 moby_anim_blend_us(a0, 0, 0, 0);
@@ -144,12 +144,12 @@ void flying_enemy_update_us(struct Moby *a0)
         }
         break;
     case 2:
-        if (v->unk_234 != 1 && moby_substate_entered(a0) == 0) {
+        if (v->target_info.valid != 1 && moby_substate_entered(a0) == 0) {
             moby_set_state(a0, 1, 0);
             if (a0->cur_seq != 0) {
                 moby_anim_blend_us(a0, 0, 0, 0);
             }
-            v->unk_2D0 = rand_int_us(0x244, 0x258);
+            v->give_up_timer = rand_int_us(0x244, 0x258);
         }
         break;
     case 3:
@@ -164,11 +164,11 @@ void flying_enemy_update_us(struct Moby *a0)
             return;
         }
         if (c & 2) {
-            if (v->unk_234 == 1) {
+            if (v->target_info.valid == 1) {
                 moby_set_state(a0, 6, 2);
             } else {
                 moby_set_state(a0, 3, 1);
-                v->unk_2D0 = rand_int_us(0x244, 0x258);
+                v->give_up_timer = rand_int_us(0x244, 0x258);
             }
         }
         break;
@@ -184,10 +184,10 @@ void flying_enemy_update_us(struct Moby *a0)
             moby_set_state(a0, 6, -1);
         }
         vec.z = gravity_height_at(&a0->position);
-        vec2.z = gravity_height_at(e + 0x10 + (v->unk_13A << 4));
+        vec2.z = gravity_height_at(e + 0x10 + (v->walker.path_end_point << 4));
         if (vec.z < vec2.z) {
             offset_down_gravity_us(&a0->position, &a0->position, &a0->position, -v->distance);
-        } else if (vec2.z < vec.z && fabs_asm(vec.z - v->unk_100) > 0.1f) {
+        } else if (vec2.z < vec.z && fabs_asm(vec.z - v->walker.ground_z) > 0.1f) {
             offset_down_gravity_us(&a0->position, &a0->position, &a0->position, v->distance);
         }
         if (fabs_asm(vec2.z - vec.z) < 1.0f) {
@@ -205,12 +205,12 @@ void flying_enemy_update_us(struct Moby *a0)
                 alert_group_e81e0(a0->group, 1);
             }
         }
-        walker_gravity_move_to(a0, &v->goal_220);
+        walker_gravity_move_to(a0, &v->target_info.position);
         vec.z = gravity_height_at(&a0->position);
-        vec2.z = gravity_height_at((u8 *)v->unk_230 + 0x10);
+        vec2.z = gravity_height_at((u8 *)v->target_info.target + 0x10);
         if (vec.z < vec2.z) {
             offset_down_gravity_us(&a0->position, &a0->position, &a0->position, -v->distance);
-        } else if (vec2.z < vec.z && fabs_asm(vec.z - v->unk_100) > 0.1f) {
+        } else if (vec2.z < vec.z && fabs_asm(vec.z - v->walker.ground_z) > 0.1f) {
             offset_down_gravity_us(&a0->position, &a0->position, &a0->position, v->distance);
         }
         if (fabs_asm(vec2.z - vec.z) < 1.0f) {
@@ -220,9 +220,9 @@ void flying_enemy_update_us(struct Moby *a0)
         } else if (v->distance < 0.06666667f) {
             v->distance += 0.00083333335f;
         }
-        vec_sub_ba(&vec3, &v->goal_220, &a0->position);
+        vec_sub_ba(&vec3, &v->target_info.position, &a0->position);
         d = moby_relative_yaw_abs((s32)a0, &vec3, 0);
-        if (vec_distance_us(&a0->position, &v->goal_220) < 3.0f && d < 0.2617994f &&
+        if (vec_distance_us(&a0->position, &v->target_info.position) < 3.0f && d < 0.2617994f &&
             fabs_asm(vec2.z - vec.z) < 2.0f) {
             moby_set_state(a0, 7, -1);
             if (a0->cur_seq != 0) {
@@ -275,12 +275,12 @@ void flying_enemy_update_us(struct Moby *a0)
         break;
     case 8:
         vec.z = gravity_height_at(&a0->position);
-        vec2.z = gravity_height_at((u8 *)v->unk_230 + 0x10);
-        if (vec2.z < vec.z && fabs_asm(vec.z - v->unk_100) > 0.2f) {
+        vec2.z = gravity_height_at((u8 *)v->target_info.target + 0x10);
+        if (vec2.z < vec.z && fabs_asm(vec.z - v->walker.ground_z) > 0.2f) {
             offset_down_gravity_us(&a0->position, &a0->position, &a0->position, 0.050000004f);
         }
         if (anim_frame_reached_us(a0, 4.0f) != 0) {
-            v->goal_2E0 = v->goal_220;
+            v->goal_2E0 = v->target_info.position;
         }
         if (moby_anim_frame_number(a0) < 6.0f || a0->prev_seq != 4) {
             moby_point_position_us(a0, 3, &vec3);
@@ -327,7 +327,7 @@ void flying_enemy_update_us(struct Moby *a0)
                     break;
                 }
             }
-            scoutbot_zap_us(&vec3, a0, v->unk_230, &vec4, 3, idx);
+            scoutbot_zap_us(&vec3, a0, v->target_info.target, &vec4, 3, idx);
             moby_point_position_us(a0, 4, &vec3);
             vec_sub_ba(&vec4, &v->goal_2E0, &vec3);
             vec_scale_us(&vec4, &vec4, 1.5f);
@@ -342,7 +342,7 @@ void flying_enemy_update_us(struct Moby *a0)
                     break;
                 }
             }
-            scoutbot_zap_us(&vec3, a0, v->unk_230, &vec4, 4, idx);
+            scoutbot_zap_us(&vec3, a0, v->target_info.target, &vec4, 4, idx);
         }
         if ((a0->anim_flags & 2) != 0) {
             if (a0->group != 0xFF) {
@@ -355,10 +355,10 @@ void flying_enemy_update_us(struct Moby *a0)
         }
         break;
     case 7:
-        vec_sub_ba(&vec, &a0->position, &v->goal_220);
+        vec_sub_ba(&vec, &a0->position, &v->target_info.position);
         d = moby_relative_yaw_abs((s32)a0, &vec, 0);
         if (d > 0.17453292f) {
-            vec_sub_ba(&vec2, &v->goal_220, &a0->position);
+            vec_sub_ba(&vec2, &v->target_info.position, &a0->position);
             d = moby_relative_yaw((s32)a0, &vec2, 0);
             out[0] = 0;
             angle_approach(out, d, &v->goal_2FC, 0, 0.0069813174f, 0.0069813174f, 3.1415927f);
@@ -371,10 +371,10 @@ void flying_enemy_update_us(struct Moby *a0)
             *(s32 *)&v->color = 0;
         }
         vec2.z = gravity_height_at(&a0->position);
-        vec3.z = gravity_height_at((u8 *)v->unk_230 + 0x10);
+        vec3.z = gravity_height_at((u8 *)v->target_info.target + 0x10);
         if (vec2.z < vec3.z) {
             offset_down_gravity_us(&a0->position, &a0->position, &a0->position, -v->distance);
-        } else if (vec3.z < vec2.z && fabs_asm(vec2.z - v->unk_100) > 0.1f) {
+        } else if (vec3.z < vec2.z && fabs_asm(vec2.z - v->walker.ground_z) > 0.1f) {
             offset_down_gravity_us(&a0->position, &a0->position, &a0->position, v->distance);
         }
         if (fabs_asm(vec3.z - vec2.z) < 1.0f) {

@@ -54,12 +54,12 @@ typedef struct MpVehicle {
     VehicleSeatMoby *o2D0;
     u8 pad2D4[4];
     VehicleSeatHero *ratchet;
-    VehicleSeatHero *unk_2DC;
+    VehicleSeatHero *gunner;
     u8 pad2E0[0x2F8 - 0x2E0];
-    s32 unk_2F8;
-    s16 unk_2FC;
+    s32 flags;
+    s16 type;
     u8 pad2FE[0x308 - 0x2FE];
-    f32 unk_308;
+    f32 health;
     u8 pad30C[0x328 - 0x30C];
     s32 unk_328;
 } MpVehicle;
@@ -176,28 +176,28 @@ void vehicle_update_seats_us(MpVehicle *s, u8 *done) {
     r = hero_local_index(s->ratchet);
     if (r >= 0) {
         p = hero_local_get_us(r);
-        if ((p->unk_2F0 >= 0x1F && s->o2D0->unk_BC != 0xB && (p->unk_2534->unk_1A4 & 0x10)) || isDown_006692A0(p) ||
+        if ((p->unk_2F0 >= 0x1F && s->o2D0->class_byte != 0xB && (p->unk_2534->unk_1A4 & 0x10)) || isDown_006692A0(p) ||
             (u8)isState_006692A0(p, 0x31)) {
             vehicle_find_exit_position(s, vec, 1);
             *done = 1;
-            s->unk_2F8 |= 2;
+            s->flags |= 2;
             vehicle_remove_driver_us(s, p, 1);
             pad_history_clear(p->unk_2534);
             s->unk_328 = r + 1;
-            if (!(s->unk_2F8 & 0x10000000)) {
+            if (!(s->flags & 0x10000000)) {
                 hero_teleport_mp_us(p, vec, &p->unk_B0, 1, 0);
             }
         } else if (p->seat_state == 5 || p->seat_state == 3) {
-            if (D_L39_0033AC08_006669C8[s->unk_2FC].unk_0C != 0) {
-                (D_L39_0033AC08_006669C8 + s->unk_2FC)->unk_0C(s->o2D0);
+            if (D_L39_0033AC08_006669C8[s->type].unk_0C != 0) {
+                (D_L39_0033AC08_006669C8 + s->type)->unk_0C(s->o2D0);
             }
-            if (!(s->unk_2F8 & 0x2000000)) {
+            if (!(s->flags & 0x2000000)) {
                 p->unk_2450 = 0x1D;
             }
-            if (!(s->unk_2F8 & 0x10000000)) {
-                p->unk_A0.q = s->o2D0->unk_10.q;
-                p->unk_B0.q = s->o2D0->unk_F0.q;
-                p->unk_20.q = s->o2D0->unk_C0.q;
+            if (!(s->flags & 0x10000000)) {
+                p->unk_A0.q = s->o2D0->position.q;
+                p->unk_B0.q = s->o2D0->rotation.q;
+                p->unk_20.q = s->o2D0->matrix.q;
                 p->unk_30.q = s->o2D0->unk_D0.q;
                 p->unk_40.q = s->o2D0->unk_E0.q;
                 hero_trail_reset_mp(p);
@@ -207,21 +207,21 @@ void vehicle_update_seats_us(MpVehicle *s, u8 *done) {
     for (i = 0; i < mp_local_player_count_us->count; i++) {
         p = hero_local_get_us(i);
         if (*done == 0 && s->ratchet == 0 && p->unk_251C == 0 && mp_network_state_us.host_silent == 0 &&
-            (p->unk_2CC == 0 || p->unk_2CC->unk_AA != 0x10C3) && p->seat_state == 0 &&
+            (p->unk_2CC == 0 || p->unk_2CC->oclass != 0x10C3) && p->seat_state == 0 &&
             (decU_006692A0(&p->unk_19E4) ^ 0x31) != 0 && (decU_006692A0(&p->unk_19E4) ^ 0x37) != 0 &&
             ((t = mp_request_slots_us[p->mp_request_slot_index].unk_00) == 0 || t == 7) &&
-            (s->unk_2DC == 0 || s->unk_2DC->team == p->team) &&
-            isAlive_006692A0(p) && s->unk_308 > 0.0f &&
-            (!(s->unk_2F8 & 0x400) || ((s->unk_2F8 & 0x100) && p->team == 0) || ((s->unk_2F8 & 0x200) && p->team == 1)) &&
+            (s->gunner == 0 || s->gunner->team == p->team) &&
+            isAlive_006692A0(p) && s->health > 0.0f &&
+            (!(s->flags & 0x400) || ((s->flags & 0x100) && p->team == 0) || ((s->flags & 0x200) && p->team == 1)) &&
             !isDead_006692A0(p) &&
-            (((s->unk_2F8 & 0x1000000) && s->o2D0->unk_10.f[2] - 2.5f <= p->unk_A0.f[2] && p->unk_A0.f[2] <= s->o2D0->unk_10.f[2] + 3.0f &&
-              dist2_xy(&s->o2D0->unk_10, &p->unk_A0) < 8.0f) ||
-             (!(s->unk_2F8 & 0x1000000) && s->o2D0->unk_10.f[2] - 2.5f <= p->unk_A0.f[2] && p->unk_A0.f[2] <= s->o2D0->unk_10.f[2] + 3.0f &&
-              dist2_xy(&s->o2D0->unk_10, &p->unk_A0) < 20.0f))) {
+            (((s->flags & 0x1000000) && s->o2D0->position.f[2] - 2.5f <= p->unk_A0.f[2] && p->unk_A0.f[2] <= s->o2D0->position.f[2] + 3.0f &&
+              dist2_xy(&s->o2D0->position, &p->unk_A0) < 8.0f) ||
+             (!(s->flags & 0x1000000) && s->o2D0->position.f[2] - 2.5f <= p->unk_A0.f[2] && p->unk_A0.f[2] <= s->o2D0->position.f[2] + 3.0f &&
+              dist2_xy(&s->o2D0->position, &p->unk_A0) < 20.0f))) {
             mp_request_slots_us[p->mp_request_slot_index].unk_00 = 7;
             mp_request_slots_us[p->mp_request_slot_index].left_slot = 10;
             mp_request_slots_us[p->mp_request_slot_index].unk_04 = 0;
-            if (s->unk_2F8 & 0x1000000) {
+            if (s->flags & 0x1000000) {
                 message_show(0x8C5, 4, p->unk_24C9);
             } else {
                 message_show(0x8C2, 4, p->unk_24C9);
@@ -231,15 +231,15 @@ void vehicle_update_seats_us(MpVehicle *s, u8 *done) {
                 attach_006692A0(s, p, 0);
             }
         }
-        if (s->ratchet != 0 && mp_network_state_us.host_silent == 0 && !(s->unk_2F8 & 0x100000) && s->ratchet->team == p->team &&
-            (p->unk_2CC == 0 || p->unk_2CC->unk_AA != 0x10C3) && s->unk_2DC == 0 &&
+        if (s->ratchet != 0 && mp_network_state_us.host_silent == 0 && !(s->flags & 0x100000) && s->ratchet->team == p->team &&
+            (p->unk_2CC == 0 || p->unk_2CC->oclass != 0x10C3) && s->gunner == 0 &&
             (decU_006692A0(&p->unk_19E4) ^ 0x31) != 0 && (decU_006692A0(&p->unk_19E4) ^ 0x37) != 0 && p->seat_state == 0 &&
-            isAlive_006692A0(p) && s->unk_308 > 0.0f &&
-            (!(s->unk_2F8 & 0x400) || ((s->unk_2F8 & 0x100) && p->team == 0) || ((s->unk_2F8 & 0x200) && p->team == 1)) &&
+            isAlive_006692A0(p) && s->health > 0.0f &&
+            (!(s->flags & 0x400) || ((s->flags & 0x100) && p->team == 0) || ((s->flags & 0x200) && p->team == 1)) &&
             !isDead_006692A0(p) &&
             ((t = mp_request_slots_us[p->mp_request_slot_index].unk_00) == 0 || t == 7) &&
-            s->o2D0->unk_10.f[2] - 2.5f <= p->unk_A0.f[2] && p->unk_A0.f[2] <= s->o2D0->unk_10.f[2] + 3.0f &&
-            dist2_xy(&s->o2D0->unk_10, &p->unk_A0) < 20.0f) {
+            s->o2D0->position.f[2] - 2.5f <= p->unk_A0.f[2] && p->unk_A0.f[2] <= s->o2D0->position.f[2] + 3.0f &&
+            dist2_xy(&s->o2D0->position, &p->unk_A0) < 20.0f) {
             mp_request_slots_us[p->mp_request_slot_index].unk_00 = 7;
             mp_request_slots_us[p->mp_request_slot_index].left_slot = 10;
             mp_request_slots_us[p->mp_request_slot_index].unk_04 = 0;
@@ -249,13 +249,13 @@ void vehicle_update_seats_us(MpVehicle *s, u8 *done) {
                 *done = attach_006692A0(s, p, 1);
             }
         }
-        if (s->ratchet == p && (p->unk_2534->unk_1A4 & 2) && (s->o2D0->unk_AA == 0x107C || s->o2D0->unk_AA == 0x107E) &&
-            s->o2D0->unk_BC != 0xB && s->o2D0->unk_BC != 10 && p->seat_state != 3 && s->unk_2DC == 0) {
+        if (s->ratchet == p && (p->unk_2534->unk_1A4 & 2) && (s->o2D0->oclass == 0x107C || s->o2D0->oclass == 0x107E) &&
+            s->o2D0->class_byte != 0xB && s->o2D0->class_byte != 10 && p->seat_state != 3 && s->gunner == 0) {
             p->seat_state = 3;
             *done = attach_006692A0(s, p, 1);
         }
-        if (s->unk_2DC == p && p->unk_251C == 0 && (p->unk_2534->unk_1A4 & 2) && s->o2D0->unk_BC != 0xB &&
-            s->o2D0->unk_BC != 10 && p->seat_state != 4 && (s->o2D0->unk_AA == 0x107C || s->o2D0->unk_AA == 0x107E) &&
+        if (s->gunner == p && p->unk_251C == 0 && (p->unk_2534->unk_1A4 & 2) && s->o2D0->class_byte != 0xB &&
+            s->o2D0->class_byte != 10 && p->seat_state != 4 && (s->o2D0->oclass == 0x107C || s->o2D0->oclass == 0x107E) &&
             s->ratchet == 0) {
             p->seat_state = 4;
             *done = attach_006692A0(s, p, 0);

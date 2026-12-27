@@ -28,7 +28,7 @@ s32 boss_chase_update_us(struct Moby *a0, s32 a1, s32 a2, s32 a3, s32 a4) {
         boss_replan_to_hero_us(a0, a1, a2, a3, 0);
         moby_set_state(a0, 0xF, -1);
         moby_set_phase(a0, 1);
-    } else if (timer_tick_short_us(&p->unk_D38) != 0) {
+    } else if (timer_tick_short_us(&p->timer) != 0) {
         boss_replan_to_hero_us(a0, a1, a2, a3, 0);
     } else if (p->unk_D42 & 2) {
         boss_follow_route(a0, a1, a2, a3, 0);

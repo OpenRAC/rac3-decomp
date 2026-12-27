@@ -19,17 +19,17 @@
 
 typedef struct AmmoPadWeaponRow {
     u8 pad0[0x1E];
-    s16 unk_1E;
+    s16 full_ammo;
     u8 pad20;
     s8 unk_21;
     u8 pad22[0x80 - 0x22];
 } AmmoPadWeaponRow;
 
 typedef struct AmmoPadVars {
-    f32 unk_00;
+    f32 ring_size;
     f32 angle;
-    s32 unk_08;
-    u8 *unk_0C;
+    s32 refilled;
+    u8 *ratchet;
     u8 layer;
     u8 unk_11;
     u8 pad12[0x20 - 0x12];
@@ -84,7 +84,7 @@ void weapon_refill_pad_update_mp_us(struct Moby *m) {
     sph = m->position;
     sph.w = 2.0f;
     if (sphere_in_view_mp(&sph, 0, (f32)m->update_dist) == -1) {
-        v->unk_08 = 0;
+        v->refilled = 0;
         return;
     }
     r = pad_linked_light_enabled((u8 *)m);
@@ -94,22 +94,22 @@ void weapon_refill_pad_update_mp_us(struct Moby *m) {
             moby_remove_us(m);
             return;
         }
-        v->unk_0C = 0;
+        v->ratchet = 0;
         if (v->unk_11 == 0) {
             joint_layer_hook(m, 0, &v->layer);
         }
         moby_set_state(m, 1, -1);
     case 1:
-        if (v->unk_0C != 0) {
-            if (((AmmoPadVarsUnk0C *)v->unk_0C)->unk_2CC != m) {
-                v->unk_0C = 0;
+        if (v->ratchet != 0) {
+            if (((AmmoPadVarsUnk0C *)v->ratchet)->unk_2CC != m) {
+                v->ratchet = 0;
             }
         } else {
             for (i = 0; i < *D_L40_002412A0; i++) {
                 e = hero_local_get_us(i);
                 if (e != 0 && (struct Moby *)e->unk_2CC == m && e->air_frames == 0 && r != 0) {
-                    if (v->unk_08 == 0) {
-                        v->unk_08 = 1;
+                    if (v->refilled == 0) {
+                        v->refilled = 1;
                         for (j = 1; j < 16; j++) {
                             AmmoPadWeaponRow *t;
                             u8 *q;
@@ -131,7 +131,7 @@ void weapon_refill_pad_update_mp_us(struct Moby *m) {
                     q = (u8 *)(j + (u32)e);
                     q += 0x1A52;
                     hk = q;
-                    h = t->unk_1E;
+                    h = t->full_ammo;
                     if (*q == 0) {
                         *q = ++hero_weapon_bits_decode_table_l40_us[0];
                     } else {
@@ -153,22 +153,22 @@ void weapon_refill_pad_update_mp_us(struct Moby *m) {
                 }
                 moby_play_sound_mp(0, 0, m);
                 moby_set_state(m, 2, -1);
-                v->unk_0C = e;
+                v->ratchet = e;
                 break;
                     }
                 } else {
-                    v->unk_08 = 0;
+                    v->refilled = 0;
                 }
             }
         }
         break;
     case 2:
         if (moby_state_entered((u8 *)m)) {
-            v->unk_00 = 0.0f;
+            v->ring_size = 0.0f;
         }
-        if (v->unk_00 < 0.85f) {
+        if (v->ring_size < 0.85f) {
             draw_callback2_add(ammo_pad_draw, m);
-            approach_float_us(&v->unk_00, 0.85f, 0.0333333351f);
+            approach_float_us(&v->ring_size, 0.85f, 0.0333333351f);
         } else {
             moby_set_state(m, 1, -1);
         }

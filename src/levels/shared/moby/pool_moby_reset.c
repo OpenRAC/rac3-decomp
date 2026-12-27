@@ -20,26 +20,26 @@ typedef struct {
 typedef struct {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ vu0_q pos;
-    /* 0x20 */ u8 unk_20;
-    /* 0x21 */ u8 unk_21;
+    /* 0x20 */ u8 state;
+    /* 0x21 */ u8 group;
     /* 0x22 */ u8 unk_22[2];
     /* 0x24 */ PoolMobyClass *moby_class;
     /* 0x28 */ u8 unk_28[8];
-    /* 0x30 */ u8 unk_30;
-    /* 0x31 */ u8 unk_31;
-    /* 0x32 */ u16 unk_32;
-    /* 0x34 */ u16 unk_34;
+    /* 0x30 */ u8 update_dist;
+    /* 0x31 */ u8 in_view;
+    /* 0x32 */ u16 draw_dist;
+    /* 0x34 */ u16 mode_flags;
     /* 0x36 */ u8 unk_36[0x32];
     /* 0x68 */ PoolMobySourceVars *source_vars;
     /* 0x6C */ u8 unk_6C[0x13];
     /* 0x7F */ u8 unk_7F;
     /* 0x80 */ u8 unk_80[0x15];
-    /* 0x95 */ u8 unk_95;
+    /* 0x95 */ u8 behavior;
     /* 0x96 */ u8 unk_96[2];
-    /* 0x98 */ s32 unk_98;
+    /* 0x98 */ s32 collision;
     /* 0x9C */ u8 unk_9C[0x24];
     /* 0xC0 */ u8 unk_C0[0x30];
-    /* 0xF0 */ vu0_q unk_F0;
+    /* 0xF0 */ vu0_q rotation;
 } PoolMoby;
 typedef struct {
     /* 0x00 */ u8 unk_00[8];

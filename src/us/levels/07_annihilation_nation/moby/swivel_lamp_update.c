@@ -33,7 +33,7 @@ void swivel_lamp_update_us(struct Moby *obj) {
     f32 delta,phase;
     if(!obj->state) swivel_lamp_init((struct S_003E1CC0 *)obj);
     state=obj->pvar;
-    if(state->unk_00!=-1) pos=cuboids_annihilation_us+(state->unk_00<<7)+0x30;
+    if(state->cuboid_index!=-1) pos=cuboids_annihilation_us+(state->cuboid_index<<7)+0x30;
     else pos=&obj->position;
     if(game_mode_in_cutscene()) delta=0.0f;
     else if(dist2_xy(pos,hero_position_us)<state->unk_04*state->unk_04) {

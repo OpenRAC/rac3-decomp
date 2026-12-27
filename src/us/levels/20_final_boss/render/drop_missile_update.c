@@ -97,7 +97,7 @@ void drop_missile_update_us(DropMissileMobyUs *m) {
     switch (m->state) {
     case 1:
         k = (f32)pv->unk_00 / (f32)D_L20_001DF2C0_003E8C98;
-        *(f32 *)&m->unk_2C = ((struct MobyClass *)m->cls)->scale * D_L20_001DF2D4_003E8C98 * k;
+        *(f32 *)&m->scale = ((struct MobyClass *)m->cls)->scale * D_L20_001DF2D4_003E8C98 * k;
         *(s16 *)&pv->unk_38 = (f32)D_L20_001DF300 * k;
         pv->unk_3A = (f32)D_L20_001DF302 * k;
         vec_set_length_us(&dir, &pv->push, 1.0f);
@@ -113,7 +113,7 @@ void drop_missile_update_us(DropMissileMobyUs *m) {
         if (timer_tick_us(pv)) {
             moby_set_state(m, 2, -1);
             m->flags = (m->flags | 0x41) & ~0x1000;
-            m->unk_98 = 0;
+            m->collision = 0;
             moby_sounds_stop(m, 1);
             pv->unk_00 = drop_missile_pick_delay_frames_us;
         }
@@ -145,7 +145,7 @@ void drop_missile_update_us(DropMissileMobyUs *m) {
             m->flags &= ~0x41;
             c = (struct DropMissileRecord *)m->cls;
             m->flags |= c->unk_44 & 0x1000;
-            m->unk_98 = c->unk_10;
+            m->collision = c->unk_10;
             qzero(vel);
             pv->push.z = -pv->unk_08;
             m->rot[2] = fast_atan2_us(pv->push.x, pv->push.y);
@@ -177,13 +177,13 @@ void drop_missile_update_us(DropMissileMobyUs *m) {
             pv->unk_44 = 2.5f;
         }
         draw_callback2_add(drop_target_marker_draw, m);
-        k = m->unk_2C / ((struct MobyClass *)m->cls)->scale + D_L20_001DF2EC_003E8C98 * D_L20_001DF2D4_003E8C98;
+        k = m->scale / ((struct MobyClass *)m->cls)->scale + D_L20_001DF2EC_003E8C98 * D_L20_001DF2D4_003E8C98;
         if (D_L20_001DF2D4_003E8C98 < k) {
             k = D_L20_001DF2D4_003E8C98;
         }
         t = 1.0f / D_L20_001DF2D4_003E8C98;
         drop = drop_missile_fall_gravity_us * 0.00027777778450399637f;
-        *(f32 *)&m->unk_2C = ((struct MobyClass *)m->cls)->scale * k;
+        *(f32 *)&m->scale = ((struct MobyClass *)m->cls)->scale * k;
         k = k * t;
         *(s16 *)&pv->unk_38 = (f32)D_L20_001DF300 * k;
         pv->unk_3A = (f32)D_L20_001DF302 * k;
@@ -222,7 +222,7 @@ void drop_missile_update_us(DropMissileMobyUs *m) {
                               0, 1, 0, 0, 0, 0, 1, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
                               0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
             m->flags = (m->flags | 0x41) & ~0x1000;
-            m->unk_98 = 0;
+            m->collision = 0;
             moby_sounds_stop(m, 1);
             moby_set_state(m, 6, -1);
             return;

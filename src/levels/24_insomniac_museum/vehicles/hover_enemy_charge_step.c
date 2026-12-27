@@ -96,7 +96,7 @@ s32 hover_enemy_charge_step(struct Moby *moby) {
         return keep_flying;
     }
     w.z += hover_enemy_height_offset;
-    hit_count = ball_damage_pushed(moby, &w, 0x8010001, 0, hover_enemy_charge_hit_radius, (f32)pvars->push_strength, 1.0f, 1, 0);
+    hit_count = ball_damage_pushed(moby, &w, 0x8010001, 0, hover_enemy_charge_hit_radius, (f32)pvars->damage.damage, 1.0f, 1, 0);
     if (pvars->unk_196 < (hover_enemy_charge_time * 5 + 2) / 6 - ((hover_enemy_charge_time >> 2) * 5 + 2) / 6) {
         for (i = 0; i < hit_count; i++) {
             if (moby_damageable(damage_hit_mobys_museum[i]) == 0) {

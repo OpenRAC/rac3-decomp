@@ -209,16 +209,16 @@ struct CollResultNormal {
     /* 0x00 */ f32 unk_00[4];
 };
 
-/* `coll_result`. */
+/* `coll_result`: what the last collision test hit. */
 struct CollResult {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ void *vram_upload_buffer;
-    /* 0x08 */ void *unk_08;
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 next;
+    /* 0x00 */ s32 mesh;
+    /* 0x04 */ void *joint_places;
+    /* 0x08 */ void *posed_mobys;
+    /* 0x0C */ s32 next_posed_moby; /* 0 to 7 */
+    /* 0x10 */ s32 flags; /* goes up by one with each test; with bit 31 set nothing is ever hit */
+    /* 0x14 */ s32 next_hit; /* damage_queue_entries is a ring, this one is used next */
     /* 0x18 */ struct Moby *moby;
-    /* 0x1C */ s32 count;
+    /* 0x1C */ s32 surface; /* above 0: the triangle that was hit, its low 5 bits are the material (0x1F is none) */
     /* 0x20 */ vu0_v4 pos;
     /* 0x30 */ vu0_v4 corrected;
     /* 0x40 */ vu0_v4 normal;
@@ -529,7 +529,7 @@ struct DuckV5Slots {
     /* 0x18 */ f32 unk_18;
     /* 0x1C */ f32 unk_1C;
     /* 0x20 */ s32 active;
-    /* 0x24 */ f32 unk_24;
+    /* 0x24 */ f32 angle;
     /* 0x28 */ f32 phase;
     /* 0x2C */ u8 unk_2C[0x4];
 };
@@ -611,7 +611,7 @@ struct HeroPosition {
     /* 0x0080 */ u8 unk_80[0x5C];
     /* 0x00DC */ s32 unk_DC;
     /* 0x00E0 */ u8 unk_E0[0x94];
-    /* 0x0174 */ s16 unk_174;
+    /* 0x0174 */ s16 target_valid;
     /* 0x0176 */ u8 unk_176[0x8];
     /* 0x017E */ s16 unk_17E;
     /* 0x0180 */ u8 unk_180[0x20];
@@ -619,7 +619,7 @@ struct HeroPosition {
     /* 0x01A4 */ u8 unk_1A4[0xC];
     /* 0x01B0 */ f32 unk_1B0;
     /* 0x01B4 */ u8 unk_1B4[0x4];
-    /* 0x01B8 */ s32 unk_1B8;
+    /* 0x01B8 */ s32 moby_index;
     /* 0x01BC */ u8 unk_1BC[0x4];
     /* 0x01C0 */ s32 linked_index;
     /* 0x01C4 */ u8 unk_1C4[0x4];
@@ -845,7 +845,7 @@ struct KorosVentQuadrantAngleBounds {
 
 /* `level_mission_tables`. */
 struct LevelMissionTables {
-    /* 0x00 */ s16 unk_00;
+    /* 0x00 */ s16 order_and_category;
     /* 0x02 */ u8 unk_02[0x6];
     /* 0x08 */ s16 unk_08;
     /* 0x0A */ s16 unk_0A;
@@ -853,10 +853,10 @@ struct LevelMissionTables {
     /* 0x10 */ s16 unk_10;
     /* 0x12 */ u8 unk_12[0x2];
     /* 0x14 */ s32 unk_14;
-    /* 0x18 */ u16 unk_18;
+    /* 0x18 */ u16 flags;
     /* 0x1A */ u8 unk_1A[0xE];
     /* 0x28 */ s32 unk_28;
-    /* 0x2C */ s16 unk_2C;
+    /* 0x2C */ s16 state;
     /* 0x2E */ s16 unk_2E;
 };
 

@@ -52,9 +52,9 @@ typedef struct {
     /* 0x118 */ s32 unk_118;
     /* 0x11C */ s32 fastest_target_seconds;
     /* 0x120 */ s32 tokens_collected2;
-    /* 0x124 */ s32 unk_124;
+    /* 0x124 */ s32 timer;
     /* 0x128 */ s32 ammo;
-    /* 0x12C */ s32 unk_12C;
+    /* 0x12C */ s32 timer2;
 } VidcomicHudVars;
 extern struct Hero hero;
 extern f32 vidcomic_hud_aspect;
@@ -175,11 +175,11 @@ void vidcomic_hud_update(struct Moby *controller) {
     ammo = ratchet->vidcomic_ammo;
     if (vars->ammo != ammo) {
         vars->ammo = ammo;
-        vars->unk_12C = vidcomic_hud_ammo_pop_frames;
+        vars->timer2 = vidcomic_hud_ammo_pop_frames;
     }
     if (ratchet->vidcomic_weapon != 0) {
         gui_element_set_flags(0x100013, 1, 1);
-        t = fast_sin((f32)vars->unk_12C * 1.5707964f / (f32)vidcomic_hud_ammo_pop_frames);
+        t = fast_sin((f32)vars->timer2 * 1.5707964f / (f32)vidcomic_hud_ammo_pop_frames);
         v = colour_lerp(vidcomic_hud_text_color, vidcomic_hud_ammo_pop_color, t);
         libc_sprintf(vidcomic_hud_ammo_text, vidcomic_hud_number_format, ratchet->vidcomic_ammo);
         gui_element_set_text(0x100019, vidcomic_hud_ammo_text);
@@ -210,12 +210,12 @@ void vidcomic_hud_update(struct Moby *controller) {
     } else {
         gui_element_set_flags(0x100013, 1, 0);
     }
-    timer_tick(&vars->unk_12C);
+    timer_tick(&vars->timer2);
     if (vars->tokens_collected2 != vars->tokens_collected) {
         vars->tokens_collected2 = vars->tokens_collected;
-        vars->unk_124 = vidcomic_hud_token_pop_frames;
+        vars->timer = vidcomic_hud_token_pop_frames;
     }
-    t = fast_sin((f32)vars->unk_124 * 1.5707964f / (f32)vidcomic_hud_token_pop_frames);
+    t = fast_sin((f32)vars->timer * 1.5707964f / (f32)vidcomic_hud_token_pop_frames);
     v2 = colour_lerp(vidcomic_hud_text_color, vidcomic_hud_token_pop_color, t);
     libc_sprintf(vidcomic_hud_tokens_text, vidcomic_hud_number_format, vars->tokens_collected);
     gui_element_set_text(0x100021, vidcomic_hud_tokens_text);
@@ -226,7 +226,7 @@ void vidcomic_hud_update(struct Moby *controller) {
     gui_element_set_colour(0x100022, v2);
     gui_element_set_size(0x100022, vidcomic_hud_token_scale_x + vidcomic_hud_token_pop_scale * t, vidcomic_hud_token_scale_y + vidcomic_hud_token_pop_scale * t);
     gui_element_set_size(0x10001C, vidcomic_hud_token_icon_size + (vidcomic_hud_token_cap_width - vidcomic_hud_token_icon_size) * t, vidcomic_hud_aspect * (vidcomic_hud_token_icon_size + (vidcomic_hud_token_cap_width - vidcomic_hud_token_icon_size) * t));
-    timer_tick(&vars->unk_124);
+    timer_tick(&vars->timer);
     if (vidcomic_hud_bar1_max <= 0.0f) {
         gui_element_set_flags(0x100023, 1, 0);
     } else {

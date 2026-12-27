@@ -140,7 +140,7 @@ void mp_homing_shot_update_us(MpHomingShotMoby *self) {
             moby_set_state(self, 1, -1);
             ((void (*)(void *, void *, s32, s32))projectile_explode_mp)(self, (&g->pos), 10, 1);
             moby_play_sound_mp(1, 0, self);
-        } else if (timer_tick_short_us(&v->unk_10)) {
+        } else if (timer_tick_short_us(&v->timer2)) {
             self->collision = 0;
             self->mode_flags = (self->mode_flags | 0x41) & 0xEFFF;
             moby_sounds_stop_mp(self, 1);

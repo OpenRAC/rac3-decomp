@@ -100,7 +100,7 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0xAA];
-    /* 0xAA */ short unk_AA;
+    /* 0xAA */ short oclass;
 } ShockDroidHoverStepState;
 
 typedef struct {
@@ -152,7 +152,7 @@ int unit_take_damage(struct Moby *moby,struct UnitTakeParams *params,void *uid,i
    vars->pulse.to[0]=128; moby_hit_flash_start_front(moby,&vars->pulse);
    { float hit_damage=hit->scale;
    if(params->unk_A8!=0.0f) {
-    if(*(u8 **)&hit->state && moby->oclass==((ShockDroidHoverStepState *)(*(u8 **)&hit->state))->unk_AA) hit->scale=hit_damage*params->unk_A8;
+    if(*(u8 **)&hit->state && moby->oclass==((ShockDroidHoverStepState *)(*(u8 **)&hit->state))->oclass) hit->scale=hit_damage*params->unk_A8;
    }
    }
   }

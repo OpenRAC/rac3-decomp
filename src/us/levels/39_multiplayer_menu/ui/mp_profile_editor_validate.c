@@ -15,10 +15,10 @@ extern s32 mp_memcard_block_us[];
 /* localdecomp:start func_L39_006B4C30 */
 typedef struct ProfileEditorNameFieldData {
     char _p0[0x110];
-    struct MpWidget *unk_110;
+    struct MpWidget *name_field;
     char _p1[0x4];
-    struct MpWidget *unk_118;
-    struct MpWidget *unk_11C;
+    struct MpWidget *password_toggle;
+    struct MpWidget *password_field;
 } ProfileEditorNameFieldData;
 
 __asm__(".extern D_L39_00247A74_006B4C30, 16");
@@ -47,21 +47,21 @@ s32 mp_profile_editor_validate_us(ProfileEditorNameFieldData *arg0) {
         d = D_L39_00247A74_006B4C30;
         mp_menu_message_box(d, text_get_us(0x19D), 0, 4, 0, 0.4f);
     } else {
-        s1 = arg0->unk_110->vtable->get_text(arg0->unk_110);
-        s3 = arg0->unk_11C->vtable->get_text(arg0->unk_11C);
-        r = arg0->unk_118->vtable->is_on(arg0->unk_118);
+        s1 = arg0->name_field->vtable->get_text(arg0->name_field);
+        s3 = arg0->password_field->vtable->get_text(arg0->password_field);
+        r = arg0->password_toggle->vtable->is_on(arg0->password_toggle);
         if (mp_strlen_us(s1) == 0) {
             mp_menu_select_item_us(arg0, 0, 0);
             mp_profile_editor_highlight_us(arg0);
             msg = text_get_us(0x1B9D);
             mp_menu_message_box(D_L39_00247A74_006B4C30, (s32)D_L39_002492B0, msg, 4, 0, 0.6f);
-            arg0->unk_110->vtable->input(arg0->unk_110, 7);
+            arg0->name_field->vtable->input(arg0->name_field, 7);
         } else if (r != 0 && mp_strlen_us(s3) == 0) {
             mp_menu_select_item_us(arg0, 3, 0);
             mp_profile_editor_highlight_us(arg0);
             msg = text_get_us(0x1B9E);
             mp_menu_message_box(D_L39_00247A74_006B4C30, (s32)D_L39_002492B0, msg, 4, 0, 0.6f);
-            arg0->unk_11C->vtable->input(arg0->unk_11C, 7);
+            arg0->password_field->vtable->input(arg0->password_field, 7);
         } else {
             ret = 1;
             level_sound_play_now(4, 0, 0);

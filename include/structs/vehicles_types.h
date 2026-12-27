@@ -3,16 +3,9 @@
 
 /* Types that several vehicles files use. */
 
+#include "structs/enemy.h"
 #include "common.h"
 #include "vu0.h"
-
-typedef struct {
-    /* 0x00 */ u8 pad[0xDC];
-    /* 0xDC */ f32 unk_DC;
-    /* 0xE0 */ s16 unk_E0;
-    /* 0xE2 */ s16 unk_E2;
-    /* 0xE4 */ s16 unk_E4;
-} MobyWalker;
 
 typedef struct {
     /* 0x000 */ char unk_00[0xC8];
@@ -102,13 +95,13 @@ struct HoverDriftVars {
     /* 0x294 */ f32 unk_294;
     /* 0x298 */ f32 unk_298;
     /* 0x29C */ u8 unk_29C[0xE8];
-    /* 0x384 */ struct HoverDriftVehicle *unk_384;
+    /* 0x384 */ struct HoverDriftVehicle *vehicle;
 };
 
 typedef struct {
-    /* 0x000 */ u8 pad0[0x44];
-    /* 0x044 */ u8 push_strength;
-    /* 0x045 */ u8 unk_45[0x11B];
+    /* 0x000 */ u8 pad0[0x30];
+    /* 0x030 */ struct DamageRecord damage;
+    /* 0x070 */ u8 unk_70[0xF0];
     /* 0x160 */ vu0_v4 target;
     /* 0x170 */ vu0_v4 unk_170;
     /* 0x180 */ u8 unk_180[0x16];
@@ -141,16 +134,16 @@ typedef struct {
     /* 0x0110 */ f32 unk_110;
     /* 0x0114 */ f32 unk_114;
     /* 0x0118 */ u8 unk_118[0x208];
-    /* 0x0320 */ s16 unk_320;
+    /* 0x0320 */ s16 timer;
     /* 0x0322 */ u8 unk_322[0x16F2];
-    /* 0x1A14 */ u8 unk_1A14;
+    /* 0x1A14 */ u8 is_local;
     /* 0x1A15 */ u8 unk_1A15[0xAB4];
     /* 0x24C9 */ u8 player;
     /* 0x24CA */ u8 unk_24CA[0x66];
-    /* 0x2530 */ HoverGunnerCamera *unk_2530;
+    /* 0x2530 */ HoverGunnerCamera *own_camera;
     /* 0x2534 */ HoverGunnerPad *unk_2534;
     /* 0x2538 */ u8 unk_2538[0xC];
-    /* 0x2544 */ s32 unk_2544;
+    /* 0x2544 */ s32 player_index;
 } HoverGunnerPlayer;
 
 typedef struct {
@@ -252,34 +245,34 @@ typedef struct {
 typedef struct {
     /* 0x00 */ f32 unk_00;
     /* 0x04 */ f32 unk_04;
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ f32 unk_0C;
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ f32 unk_14;
+    /* 0x08 */ f32 full_turn_speed;
+    /* 0x0C */ f32 top_speed;
+    /* 0x10 */ f32 boost_top_speed;
+    /* 0x14 */ f32 reverse_top_speed;
     /* 0x18 */ f32 unk_18;
     /* 0x1C */ f32 unk_1C;
     /* 0x20 */ f32 unk_20;
     /* 0x24 */ f32 unk_24;
-    /* 0x28 */ f32 unk_28;
-    /* 0x2C */ f32 unk_2C;
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ f32 unk_34;
-    /* 0x38 */ f32 unk_38;
-    /* 0x3C */ f32 unk_3C;
-    /* 0x40 */ f32 unk_40;
-    /* 0x44 */ f32 unk_44;
-    /* 0x48 */ f32 unk_48;
-    /* 0x4C */ f32 unk_4C;
-    /* 0x50 */ f32 unk_50;
-    /* 0x54 */ f32 unk_54;
-    /* 0x58 */ f32 unk_58;
+    /* 0x28 */ f32 gravity;
+    /* 0x2C */ f32 forward_cap;
+    /* 0x30 */ f32 forward_gain;
+    /* 0x34 */ f32 forward_damping;
+    /* 0x38 */ f32 reverse_cap;
+    /* 0x3C */ f32 reverse_gain;
+    /* 0x40 */ f32 reverse_damping;
+    /* 0x44 */ f32 coast_cap;
+    /* 0x48 */ f32 coast_gain;
+    /* 0x4C */ f32 coast_damping;
+    /* 0x50 */ f32 brake_cap;
+    /* 0x54 */ f32 brake_gain;
+    /* 0x58 */ f32 brake_damping;
     /* 0x5C */ f32 unk_5C;
     /* 0x60 */ f32 unk_60;
     /* 0x64 */ f32 unk_64;
     /* 0x68 */ f32 unk_68;
     /* 0x6C */ f32 unk_6C;
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ f32 unk_74;
+    /* 0x70 */ f32 grip;
+    /* 0x74 */ f32 slide_grip;
     /* 0x78 */ f32 unk_78;
     /* 0x7C */ f32 unk_7C;
     /* 0x80 */ f32 target;
@@ -291,18 +284,18 @@ typedef struct {
     /* 0x000 */ u8 pad0[0x620];
     /* 0x620 */ vu0_v4 unk_620;
     /* 0x630 */ u8 unk_630[0x20];
-    /* 0x650 */ f32 unk_650;
-    /* 0x654 */ f32 unk_654;
-    /* 0x658 */ f32 unk_658;
+    /* 0x650 */ f32 tilt_x;
+    /* 0x654 */ f32 tilt_y;
+    /* 0x658 */ f32 tilt_z;
     /* 0x65C */ u8 unk_65C[0x4];
     /* 0x660 */ vu0_v4 unk_660[4];
-    /* 0x6A0 */ f32 unk_6A0;
-    /* 0x6A4 */ f32 unk_6A4;
-    /* 0x6A8 */ f32 unk_6A8;
+    /* 0x6A0 */ f32 push_x;
+    /* 0x6A4 */ f32 push_y;
+    /* 0x6A8 */ f32 push_z;
     /* 0x6AC */ u8 unk_6AC[0x24];
     /* 0x6D0 */ HoverVehiclePhysicsUpdateHoverVehicleMotion *c;
-    /* 0x6D4 */ f32 unk_6D4;
-    /* 0x6D8 */ f32 unk_6D8;
+    /* 0x6D4 */ f32 speed_rate;
+    /* 0x6D8 */ f32 grip;
     /* 0x6DC */ f32 pos_z;
     /* 0x6E0 */ u8 unk_6E0[0x18];
     /* 0x6F8 */ f32 damping;
@@ -315,15 +308,15 @@ typedef struct {
     /* 0x713 */ u8 unk_713;
     /* 0x714 */ u8 unk_714;
     /* 0x715 */ u8 unk_715[0x5];
-    /* 0x71A */ s16 unk_71A;
-    /* 0x71C */ s16 unk_71C;
+    /* 0x71A */ s16 air_frames;
+    /* 0x71C */ s16 slide_frames;
     /* 0x71E */ s16 unk_71E;
     /* 0x720 */ VehicleType0Handling *s;
     /* 0x724 */ u8 unk_724[0x68];
     /* 0x78C */ u16 unk_78C;
     /* 0x78E */ u8 unk_78E[0x21];
     /* 0x7AF */ u8 unk_7AF;
-    /* 0x7B0 */ s32 unk_7B0;
+    /* 0x7B0 */ s32 moby_index;
     /* 0x7B4 */ s32 unk_7B4[7];
 } HoverVehiclePhysicsVars;
 
@@ -431,18 +424,18 @@ typedef struct {
     /* 0x000 */ u8 pad0[0x620];
     /* 0x620 */ vu0_v4 vel;
     /* 0x630 */ u8 unk_630[0x20];
-    /* 0x650 */ f32 unk_650;
-    /* 0x654 */ f32 unk_654;
-    /* 0x658 */ f32 unk_658;
+    /* 0x650 */ f32 tilt_x;
+    /* 0x654 */ f32 tilt_y;
+    /* 0x658 */ f32 tilt_z;
     /* 0x65C */ u8 unk_65C[0x4];
     /* 0x660 */ vu0_v4 unk_660[4];
-    /* 0x6A0 */ f32 unk_6A0;
-    /* 0x6A4 */ f32 unk_6A4;
-    /* 0x6A8 */ f32 unk_6A8;
+    /* 0x6A0 */ f32 push_x;
+    /* 0x6A4 */ f32 push_y;
+    /* 0x6A8 */ f32 push_z;
     /* 0x6AC */ u8 unk_6AC[0x24];
     /* 0x6D0 */ VehicleType0Record * c;
-    /* 0x6D4 */ f32 unk_6D4;
-    /* 0x6D8 */ f32 unk_6D8;
+    /* 0x6D4 */ f32 speed_rate;
+    /* 0x6D8 */ f32 grip;
     /* 0x6DC */ f32 position_z;
     /* 0x6E0 */ u8 unk_6E0[0x18];
     /* 0x6F8 */ f32 damping;
@@ -455,9 +448,9 @@ typedef struct {
     /* 0x713 */ u8 unk_713;
     /* 0x714 */ u8 unk_714;
     /* 0x715 */ u8 unk_715[0x5];
-    /* 0x71A */ s16 unk_71A;
-    /* 0x71C */ s16 unk_71C;
-    /* 0x71E */ s16 unk_71E;
+    /* 0x71A */ s16 air_frames;
+    /* 0x71C */ s16 slide_frames;
+    /* 0x71E */ s16 timer;
     /* 0x720 */ VehicleType0Handling * s;
     /* 0x724 */ u8 unk_724[0x68];
     /* 0x78C */ u16 unk_78C;
@@ -726,16 +719,16 @@ typedef struct {
 typedef struct {
     /* 0x00 */ u8 pad0[0x10];
     /* 0x10 */ u8 pos10[0x24];
-    /* 0x34 */ u16 unk_34;
-    /* 0x36 */ u8 unk_36[0x60];
-    /* 0x96 */ s16 unk_96;
-    /* 0x98 */ s32 unk_98;
-    /* 0x9C */ u8 unk_9C[0xC];
-    /* 0xA8 */ u8 unk_A8;
+    /* 0x34 */ u16 mode_flags;
+    /* 0x36 */ u8 occlusion[0x60];
+    /* 0x96 */ s16 state_time;
+    /* 0x98 */ s32 collision;
+    /* 0x9C */ u8 ray_coll[0xC];
+    /* 0xA8 */ u8 hit;
     /* 0xA9 */ u8 padA9;
-    /* 0xAA */ s16 unk_AA;
-    /* 0xAC */ u8 unk_AC[0x10];
-    /* 0xBC */ u8 unk_BC;
+    /* 0xAA */ s16 oclass;
+    /* 0xAC */ u8 pose_key[0x10];
+    /* 0xBC */ u8 class_byte;
 } VehicleDamageMoby;
 
 typedef struct {
@@ -814,16 +807,16 @@ typedef union {
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x10];
-    /* 0x10 */ VehicleUpdateSeatsView unk_10;
+    /* 0x10 */ VehicleUpdateSeatsView position;
     /* 0x20 */ u8 pad20[0x8A];
-    /* 0xAA */ s16 unk_AA;
-    /* 0xAC */ u8 unk_AC[0x10];
-    /* 0xBC */ u8 unk_BC;
-    /* 0xBD */ u8 unk_BD[3];
-    /* 0xC0 */ VehicleUpdateSeatsView unk_C0;
+    /* 0xAA */ s16 oclass;
+    /* 0xAC */ u8 pose_key[0x10];
+    /* 0xBC */ u8 class_byte;
+    /* 0xBD */ u8 shadow_dir[3];
+    /* 0xC0 */ VehicleUpdateSeatsView matrix;
     /* 0xD0 */ VehicleUpdateSeatsView unk_D0;
     /* 0xE0 */ VehicleUpdateSeatsView unk_E0;
-    /* 0xF0 */ VehicleUpdateSeatsView unk_F0;
+    /* 0xF0 */ VehicleUpdateSeatsView rotation;
 } VehicleSeatMoby;
 
 typedef struct {
@@ -868,14 +861,14 @@ typedef struct {
 typedef struct {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ vu0_v4 pos;
-    /* 0x20 */ u8 unk_20;
+    /* 0x20 */ u8 state;
     /* 0x21 */ u8 unk_21[3];
     /* 0x24 */ VehicleShotClass *cls;
     /* 0x28 */ u8 unk_28[4];
-    /* 0x2C */ f32 unk_2C;
-    /* 0x30 */ u8 unk_30;
-    /* 0x31 */ u8 unk_31;
-    /* 0x32 */ s16 unk_32;
+    /* 0x2C */ f32 scale;
+    /* 0x30 */ u8 update_dist;
+    /* 0x31 */ u8 in_view;
+    /* 0x32 */ s16 draw_dist;
     /* 0x34 */ u8 unk_34[0x34];
     /* 0x68 */ VehicleShotVars *vars;
     /* 0x6C */ u8 unk_6C[0x88];
@@ -909,7 +902,7 @@ typedef struct {
     /* 0x280 */ u8 unk_280[0x58];
     /* 0x2D8 */ u8 *unk_2D8;
     /* 0x2DC */ u8 unk_2DC[0xC];
-    /* 0x2E8 */ s32 unk_2E8;
+    /* 0x2E8 */ s32 timer;
     /* 0x2EC */ u8 unk_2EC[0x24];
     /* 0x310 */ f32 unk_310;
 } VehicleType0AnimRecord;
@@ -930,12 +923,12 @@ typedef struct {
 typedef struct {
     /* 0x000 */ u8 *unk_00;
     /* 0x004 */ u8 unk_04[0x2C];
-    /* 0x030 */ f32 unk_30;
-    /* 0x034 */ s16 unk_34;
+    /* 0x030 */ f32 health;
+    /* 0x034 */ s16 max_health;
     /* 0x036 */ u8 unk_36[0x8];
-    /* 0x03E */ u8 unk_3E;
+    /* 0x03E */ u8 life_state;
     /* 0x03F */ u8 pad3F;
-    /* 0x040 */ f32 unk_40;
+    /* 0x040 */ f32 aim_height;
     /* 0x044 */ u8 unk_44[0x1E];
     /* 0x062 */ u8 unk_62;
     /* 0x063 */ u8 unk_63[0x17D];
@@ -1032,9 +1025,9 @@ typedef struct {
 
 typedef struct {
     /* 0x000 */ u8 pad0[0x300];
-    /* 0x300 */ u8 unk_300;
+    /* 0x300 */ u8 airborne;
     /* 0x301 */ u8 unk_301[7];
-    /* 0x308 */ f32 unk_308;
+    /* 0x308 */ f32 health;
 } VehicleType3MoveAndCollideVehicleType3Record;
 
 typedef struct {
@@ -1074,14 +1067,14 @@ typedef struct {
     /* 0xA9 */ u8 padA9;
     /* 0xAA */ s16 oclass;
     /* 0xAC */ u8 unk_AC[0x10];
-    /* 0xBC */ u8 unk_BC;
+    /* 0xBC */ u8 class_byte;
     /* 0xBD */ u8 unk_BD[0x33];
     /* 0xF0 */ vu0_q rotation;
 } VehicleUpdateMoby;
 
 typedef struct {
     /* 0x000 */ u8 pad0[0x30];
-    /* 0x030 */ f32 unk_30;
+    /* 0x030 */ f32 health;
     /* 0x034 */ u8 unk_34[0x2E];
     /* 0x062 */ u8 unk_62;
     /* 0x063 */ u8 unk_63[0x1D];
@@ -1108,7 +1101,7 @@ typedef struct {
     /* 0x440 */ u8 unk_440;
     /* 0x441 */ u8 unk_441[3];
     /* 0x444 */ f32 unk_444;
-    /* 0x448 */ s32 unk_448;
+    /* 0x448 */ s32 timer;
 } VehicleUpdatePvars;
 
 typedef struct {

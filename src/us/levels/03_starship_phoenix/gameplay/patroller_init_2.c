@@ -35,13 +35,13 @@ void patroller_init_us(struct Moby *self) {
     if (story_flag_08_us[0] == 0) {
         if (s->unk_17C == 1) {
             moby_remove_us(self);
-            moby_remove_us(moby_array_us + (s->unk_140 << 8));
+            moby_remove_us(moby_array_us + (s->moby_index << 8));
             return;
         }
     } else {
         if (s->unk_17C == 2) {
             moby_remove_us(self);
-            moby_remove_us(moby_array_us + (s->unk_140 << 8));
+            moby_remove_us(moby_array_us + (s->moby_index << 8));
             return;
         }
     }
@@ -55,18 +55,18 @@ void patroller_init_us(struct Moby *self) {
             *(vu0_q *)&self->position = e->unk_10;
             self->position.z = raycast_down_height_us(&self->position, 0, 0, 0.5f);
             *(vu0_q *)&s->unk_120 = ((vu0_q *)e)[s->unk_15C + 1];
-            s->unk_30 = 0.6f;
-            s->unk_38 = 1.0f;
-            s->unk_34 = 0.4f;
-            s->unk_3C = 1.0f;
-            s->unk_50 = 0.0034906587f;
-            s->unk_40 = 1.4835298f;
-            s->unk_60 = 0.34906584f;
-            s->unk_5C = 0.0027222224f;
-            s->unk_64 = 0.01f;
-            s->unk_58 = 0.041666668f;
-            s->unk_4C = 0.20943953f;
-            s->unk_54 = 0.0034906587f;
+            s->walker.radius = 0.6f;
+            s->walker.step_up = 1.0f;
+            s->walker.clearance = 0.4f;
+            s->walker.step_down = 1.0f;
+            s->walker.accel = 0.0034906587f;
+            s->walker.max_slope = 1.4835298f;
+            s->walker.turn_limit = 0.34906584f;
+            s->walker.gravity = 0.0027222224f;
+            s->walker.stop_distance = 0.01f;
+            s->walker.max_speed = 0.041666668f;
+            s->walker.max_turn_speed = 0.20943953f;
+            s->walker.brake = 0.0034906587f;
             patroller_set_anim(self, 2, 0, 0);
             moby_set_state(self, 2, -1);
         } else {

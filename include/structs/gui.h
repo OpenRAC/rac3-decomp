@@ -44,7 +44,7 @@ struct GuiContainerElement {
     /* 0x20 */ f32 shadow_x;
     /* 0x24 */ f32 shadow_y;
     /* 0x28 */ u32 shadow_colour;
-    /* 0x2C */ s32 unk_2C;
+    /* 0x2C */ s32 children;
 };
 
 /* A 3D model. */
@@ -59,7 +59,7 @@ struct GuiModelElement {
     /* 0x20 */ f32 shadow_x;
     /* 0x24 */ f32 shadow_y;
     /* 0x28 */ u32 shadow_colour;
-    /* 0x2C */ s32 unk_2C;
+    /* 0x2C */ s32 children;
     /* 0x30 */ s32 unk_30;
     /* 0x34 */ s32 on_update; /* a function to call each frame, or 0 */
     /* 0x38 */ s32 unk_38;
@@ -80,7 +80,7 @@ struct GuiFrameElement {
     /* 0x20 */ f32 shadow_x;
     /* 0x24 */ f32 shadow_y;
     /* 0x28 */ u32 shadow_colour;
-    /* 0x2C */ s32 unk_2C;
+    /* 0x2C */ s32 children;
     /* 0x30 */ u32 colour;
     /* 0x34 */ f32 bar_width; /* the thickness of the lines */
     /* 0x38 */ f32 bar_height;
@@ -154,7 +154,7 @@ struct GuiTextElement {
     /* 0x20 */ f32 shadow_x;
     /* 0x24 */ f32 shadow_y;
     /* 0x28 */ u32 shadow_colour;
-    /* 0x2C */ s32 unk_2C;
+    /* 0x2C */ s32 children;
     /* 0x30 */ s32 unk_30;
     /* 0x34 */ s32 on_update; /* a function to call each frame, or 0 */
     /* 0x38 */ s32 unk_38;

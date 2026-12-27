@@ -46,7 +46,7 @@ void phoenix_actor_flag_update_us(struct Moby *a) {
     switch (a->state) {
     case 0:
         if (story_flags_us.unk_3D != 0 && story_flags_us.unk_85 == 0) {
-            Cuboid *e = D_L03_001DFB00_003B03A8 + (s->unk_120 << 7);
+            Cuboid *e = D_L03_001DFB00_003B03A8 + (s->cuboid_index << 7);
             a->position = e->position;
             a->rotation = e->angles;
             if (a->cur_seq != 0) {
@@ -68,11 +68,11 @@ void phoenix_actor_flag_update_us(struct Moby *a) {
             if (a->cur_seq != 1) {
                 moby_anim_blend_us(a, 1, 0, 10);
             }
-            s->unk_12C = rand_int_us(600, 800);
+            s->timer = rand_int_us(600, 800);
         }
         if (s->unk_114 == 0) {
-            if (timer_tick_us(&s->unk_12C) != 0) {
-                s->unk_12C = rand_int_us(600, 800);
+            if (timer_tick_us(&s->timer) != 0) {
+                s->timer = rand_int_us(600, 800);
                 if (a->cur_seq != 2) {
                     moby_anim_blend_us(a, 2, 0, 0x14);
                 }

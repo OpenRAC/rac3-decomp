@@ -23,8 +23,8 @@ void wheeled_boss_update_pose_us(struct Moby *a0) {
     s32 i;
 
     p = a0->pvar;
-    if (p->unk_D8 & 0x10) {
-        p->layer.target.z = angle_sub_us(fast_atan2_us(p->unk_80.x - a0->position.x, p->unk_80.y - a0->position.y), a0->rotation.z);
+    if (p->walker_flags & 0x10) {
+        p->layer.target.z = angle_sub_us(fast_atan2_us(p->target_info.position.x - a0->position.x, p->target_info.position.y - a0->position.y), a0->rotation.z);
         if (a0->state == 7) {
             x = p->phase;
             if (x > 1.0f) {

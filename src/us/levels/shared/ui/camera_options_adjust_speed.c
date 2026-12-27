@@ -46,7 +46,7 @@ void camera_options_adjust_speed_us(s32 buttons) {
             level_sound_play_mp(3, 0, 0);
         }
         {
-            s32 index = ((struct Hero *)hero_local_get_us(player))->unk_2544;
+            s32 index = ((struct Hero *)hero_local_get_us(player))->player_index;
             net_camera_speeds_us[camera_options_mode_us[player]][index] = mp_player_settings_us.values[camera_options_mode_us[player]][player];
         }
     }

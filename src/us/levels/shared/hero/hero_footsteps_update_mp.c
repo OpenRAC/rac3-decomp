@@ -59,19 +59,19 @@ static __inline__ s32 get_state_00637CF8(u8 *q) {
 void hero_footsteps_update_mp_us(struct HeroFootstepsRecord *o) {
     s32 id;
 
-    if ((get_state_00637CF8(o->unk_19E6) ^ 1) != 0) {
+    if ((get_state_00637CF8(o->state_type) ^ 1) != 0) {
         return;
     }
-    if ((get_state_00637CF8(o->unk_19E4) ^ 2) == 0 && o->unk_2F0 < 15) {
+    if ((get_state_00637CF8(o->unk_19E4) ^ 2) == 0 && o->state_timer < 15) {
         return;
     }
-    id = o->unk_37B;
-    if ((get_state_00637CF8(o->unk_19E4) ^ 2) == 0 && o->unk_2F0 == 22) {
+    id = o->ground_sound_class;
+    if ((get_state_00637CF8(o->unk_19E4) ^ 2) == 0 && o->state_timer == 22) {
         hero_footstep_sound_mp(o, id, 0, 1, 30);
     }
     switch (((HeroFootstepsUpdateMpDataUnk2524 *)((HeroFootstepsUpdateMpData *)o)->unk_2524)->state) {
     case 3:
-        if (o->unk_61C != 0) {
+        if (o->anim_changing != 0) {
             return;
         }
         if (hero_anim_passed_frame_mp(o, 49.5f)) {
@@ -82,7 +82,7 @@ void hero_footsteps_update_mp_us(struct HeroFootstepsRecord *o) {
         }
         break;
     case 4:
-        if (o->unk_61C != 0) {
+        if (o->anim_changing != 0) {
             return;
         }
         if (hero_anim_passed_frame_mp(o, 12.5f)) {
@@ -93,7 +93,7 @@ void hero_footsteps_update_mp_us(struct HeroFootstepsRecord *o) {
         }
         break;
     case 20:
-        if (o->unk_61C != 0) {
+        if (o->anim_changing != 0) {
             return;
         }
         if (hero_anim_passed_frame_mp(o, 8.0f)) {

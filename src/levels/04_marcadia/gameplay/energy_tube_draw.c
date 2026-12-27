@@ -132,7 +132,7 @@ typedef struct {
     f32 unk_08;
     f32 unk_0C;
     u8 pad10[0x10];
-    f32 unk_20;
+    f32 angle;
 } EnergyTubeVars;
 extern u8 camera_position[];
 __asm__(".extern D_L04_001DD370, 4");

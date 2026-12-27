@@ -35,8 +35,8 @@ void hero_teleport_mp_us(struct FlagRecord *self, void *a1, void *a2, s32 a3, s3
         buf[1] ^= buf[0];
         x = buf[1];
     }
-    q = &self->unk_A0;
+    q = &self->position;
     hero_place_mp_us(self, a1, a2, x, a4, a3, 0);
-    net_smooth_reset((s32)self->unk_2558 + 0x10, q, mp_network_state_us->time);
+    net_smooth_reset((s32)self->net_data + 0x10, q, mp_network_state_us->time);
 }
 /* localdecomp:end func_L39_0061A850 */

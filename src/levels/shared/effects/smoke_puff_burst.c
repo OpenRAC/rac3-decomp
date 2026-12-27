@@ -76,7 +76,7 @@ void smoke_puff_burst(struct Moby *moby, s32 count, f32 size_gain, f32 size_min,
 /* localdecomp:start func_L41_0041B578 */
 typedef struct {
     /* 0x00 */ u8 pad0[0x2C];
-    /* 0x2C */ f32 unk_2C;
+    /* 0x2C */ f32 scale;
 } GePart;
 __asm__(".extern D_L41_0024824C, 4");
 extern f32 D_L41_0024824C;
@@ -107,7 +107,7 @@ void debris_chunk_spawn(struct Moby *moby, f32 scale, f32 lo, f32 hi) {
     }
     chunk = debris_spawn(moby, &velocity, rand_int_mp(100, 125), 3, flag, 0x80808080, 0, 1, 0x32, 0x78, 1.0f, 14.6f);
     if (chunk != 0) {
-        chunk->unk_2C *= rand_range_mp(lo, hi);
+        chunk->scale *= rand_range_mp(lo, hi);
     }
 }
 /* localdecomp:end func_L41_0041B578 */

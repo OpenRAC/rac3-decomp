@@ -9,14 +9,14 @@ typedef struct {
     u8 pad0[4];
     s32 unk_04;
     u8 pad8[0x2C - 8];
-    u8 unk_2C;
+    u8 elect;
     u8 pad2D[3];
     s32 unk_30;
-    s32 unk_34;
+    s32 held_by;
     u8 pad38[0x44 - 0x38];
-    s32 unk_44;
+    s32 decider;
     s32 client;
-    s32 unk_4C;
+    s32 previous_controller;
     u8 unk_50;
     u8 sequence;
     u8 pad52[2];
@@ -59,30 +59,30 @@ void guber_type7_client_left_us(s32 n, s32 id)
     }
     for (i = 0; i < 512; i++) {
         e = &guber_pool_type7_us[i];
-        if (e->unk_2C == 0) {
+        if (e->elect == 0) {
             continue;
         }
-        if (e->unk_44 == id) {
-            if (e->unk_34 == mp_network_state_us.client) {
+        if (e->decider == id) {
+            if (e->held_by == mp_network_state_us.client) {
                 guber_owned_remove(e);
             }
             e->unk_04 = -1;
-            e->unk_34 = -1;
+            e->held_by = -1;
             e->client = -1;
-            e->unk_4C = -1;
+            e->previous_controller = -1;
             e->unk_50 = 0;
             e->sequence = 1;
-            e->unk_44 = best;
-        } else if (e->unk_44 == mp_network_state_us.client) {
-            if (e->unk_4C == id) {
+            e->decider = best;
+        } else if (e->decider == mp_network_state_us.client) {
+            if (e->previous_controller == id) {
                 guber_type7_send_grant((s32 *)e, e->client, e->sequence, *(u8 *)&mp_network_state_us.client);
-                e->unk_4C = -1;
+                e->previous_controller = -1;
                 e->sequence++;
             } else if (e->client == id) {
                 e->unk_04 = -1;
-                e->unk_34 = -1;
+                e->held_by = -1;
                 e->client = -1;
-                e->unk_4C = -1;
+                e->previous_controller = -1;
             }
         }
     }

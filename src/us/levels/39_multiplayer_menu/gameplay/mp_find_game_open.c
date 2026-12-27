@@ -39,20 +39,20 @@ struct FindGameWidget {
 };
 typedef struct {
     u8 pad0[0x80];
-    u8 unk_80;
+    u8 has_capacity;
     u8 pad81[0x88 - 0x81];
-    s32 unk_88;
+    s32 capacity;
     u8 pad8C[0x104 - 0x8C];
-    u8 unk_104;
+    u8 has_rules;
     u8 pad105[0x10C - 0x105];
-    s32 unk_10C;
+    s32 rule_set;
     u8 pad110[0x134 - 0x110];
-    u8 unk_134;
+    u8 has_map;
     u8 pad135[0x13C - 0x135];
-    s32 unk_13C;
-    u8 unk_140;
+    s32 map;
+    u8 has_mode;
     u8 pad141[0x148 - 0x141];
-    s32 unk_148;
+    s32 mode;
 } FindGameHasCapacityData;
 typedef struct {
     u8 pad0[0x110];
@@ -60,17 +60,17 @@ typedef struct {
     u8 pad144[0x2A8 - 0x144];
     u8 unk_2A8;
     u8 pad2A9[3];
-    s32 unk_2AC;
-    s32 unk_2B0;
+    s32 location;
+    s32 city_id;
     u8 pad2B4[4];
-    u8 unk_2B8;
-    u8 unk_2B9;
-    u8 unk_2BA;
+    u8 refresh;
+    u8 first_pass;
+    u8 second_pass;
     u8 pad2BB[0x10C4 - 0x2BB];
-    u8 unk_10C4[0x1298 - 0x10C4];
-    u8 unk_1298[0x146C - 0x1298];
-    u8 unk_146C[0x1640 - 0x146C];
-    FindGameHasCapacityData *unk_1640;
+    u8 default_filters[0x1298 - 0x10C4];
+    u8 city_filters[0x146C - 0x1298];
+    u8 clan_filters[0x1640 - 0x146C];
+    FindGameHasCapacityData *filters;
 } FindGameScreen;
 
 extern void mp_menu_slot_push(s32);
@@ -135,15 +135,15 @@ void mp_find_game_open_us(FindGameScreen *self) {
     mp_menu_enter(self);
     mp_menu_select_item_us(self, 6, 0);
     self->unk_2A8 = 0;
-    mp_game_settings_set_filter(self->unk_10C4, 0xC, 2, 0);
-    mp_game_settings_set_filter(self->unk_10C4, 0xD, 2, self->unk_2AC);
-    mp_game_settings_set_filter(self->unk_10C4, 3, 0, 8);
-    mp_game_settings_set_filter(self->unk_1298, 0xC, 2, 0);
-    mp_game_settings_set_filter(self->unk_1298, 0xD, 2, self->unk_2AC);
-    mp_game_settings_set_filter(self->unk_1298, 3, 0, 8);
-    mp_game_settings_set_filter(self->unk_146C, 0xC, 2, 1);
-    mp_game_settings_set_filter(self->unk_146C, 0xD, 2, self->unk_2AC);
-    mp_game_settings_set_filter(self->unk_146C, 3, 0, 8);
+    mp_game_settings_set_filter(self->default_filters, 0xC, 2, 0);
+    mp_game_settings_set_filter(self->default_filters, 0xD, 2, self->location);
+    mp_game_settings_set_filter(self->default_filters, 3, 0, 8);
+    mp_game_settings_set_filter(self->city_filters, 0xC, 2, 0);
+    mp_game_settings_set_filter(self->city_filters, 0xD, 2, self->location);
+    mp_game_settings_set_filter(self->city_filters, 3, 0, 8);
+    mp_game_settings_set_filter(self->clan_filters, 0xC, 2, 1);
+    mp_game_settings_set_filter(self->clan_filters, 0xD, 2, self->location);
+    mp_game_settings_set_filter(self->clan_filters, 3, 0, 8);
     self->unk_2A8 = 1;
     buf[0] = (void *)text_get_us(0x1008);
     t = (void *)text_get_us(0x1008);
@@ -163,35 +163,35 @@ void mp_find_game_open_us(FindGameScreen *self) {
         self->w[i]->vt->unk_4C(self->w[i], 0x40, 1);
     }
     ((s8 *)mp_lobby_context_us->browser)[0x10] = 0;
-    q = self->unk_1640;
+    q = self->filters;
     v = 0;
-    if (q == (FindGameHasCapacityData *)self->unk_10C4 || q == (FindGameHasCapacityData *)self->unk_1298) {
+    if (q == (FindGameHasCapacityData *)self->default_filters || q == (FindGameHasCapacityData *)self->city_filters) {
         mp_game_settings_set_filter(q, 0xC, 2, 0);
-        q = self->unk_1640;
+        q = self->filters;
     }
-    if (q->unk_104) {
-        v = q->unk_10C;
+    if (q->has_rules) {
+        v = q->rule_set;
     }
     self->w[0]->vt->unk_88(self->w[0], v);
-    self->unk_2B0 = 0;
+    self->city_id = 0;
     buf[1] = mp_find_game_city_name((s32)self, 0);
     self->w[5]->vt->unk_6C(self->w[5], 1, &buf[1]);
-    q = self->unk_1640;
+    q = self->filters;
     v2 = 0;
-    if (q->unk_80) {
-        v2 = q->unk_88 - 1;
+    if (q->has_capacity) {
+        v2 = q->capacity - 1;
     }
     self->w[4]->vt->unk_88(self->w[4], v2);
-    q = self->unk_1640;
+    q = self->filters;
     v3 = 0;
-    if (q->unk_140) {
-        v3 = q->unk_148 + 1;
+    if (q->has_mode) {
+        v3 = q->mode + 1;
     }
     self->w[2]->vt->unk_88(self->w[2], v3);
     vb = 0;
-    q = self->unk_1640;
-    if (q->unk_134) {
-        vb = q->unk_13C;
+    q = self->filters;
+    if (q->has_map) {
+        vb = q->map;
     }
     self->w[0]->vt->unk_40(self->w[0], 1);
     self->w[5]->vt->unk_40(self->w[5], 1);
@@ -219,15 +219,15 @@ void mp_find_game_open_us(FindGameScreen *self) {
         break;
     }
     self->w[1]->vt->unk_88(self->w[1], vb);
-    mp_game_settings_apply_filters(self->unk_1640);
+    mp_game_settings_apply_filters(self->filters);
     self->w[8]->vt->unk_84(self->w[8], 1);
     self->w[8]->vt->unk_6C(self->w[8], 1, buf);
     self->w[8]->vt->unk_1C(self->w[8], 2, 0);
-    mp_game_settings_clear_filter(self->unk_1640, 0xD);
-    mp_game_settings_clear_filter(self->unk_1640, 0xE);
-    mp_game_settings_apply_filters(self->unk_1640);
-    self->unk_2B9 = 0;
-    self->unk_2B8 = 1;
-    self->unk_2BA = 0;
+    mp_game_settings_clear_filter(self->filters, 0xD);
+    mp_game_settings_clear_filter(self->filters, 0xE);
+    mp_game_settings_apply_filters(self->filters);
+    self->first_pass = 0;
+    self->refresh = 1;
+    self->second_pass = 0;
 }
 /* localdecomp:end func_L39_0069EF88 */

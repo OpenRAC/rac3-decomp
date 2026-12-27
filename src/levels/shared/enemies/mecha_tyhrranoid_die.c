@@ -54,18 +54,18 @@ extern void moby_play_sound(s32, s32, struct Moby *);
 void mecha_tyhrranoid_die(struct Moby *moby) {
     struct MechaTyhrranoid2Vars *pvars = moby->pvar;
     s16 saved_class;
-    if (level_current == 4 && &pvars->unk_48->bsphere != 0 &&
-        (pvars->unk_48->oclass == 0x185E || pvars->unk_48->oclass == 0x11C1)) {
+    if (level_current == 4 && &pvars->attacker->bsphere != 0 &&
+        (pvars->attacker->oclass == 0x185E || pvars->attacker->oclass == 0x11C1)) {
         D_00142758[0] = 1;
         objectives_refresh_all();
         if (++skill_point_kill_count >= 25) skill_point_award(6);
-    } else if (level_current == 12 && &pvars->unk_48->bsphere != 0 && pvars->unk_47 == 9) {
+    } else if (level_current == 12 && &pvars->attacker->bsphere != 0 && pvars->weapon == 9) {
         if (++skill_point_15_kill_count >= 20) skill_point_award(15);
-    } else if (level_current == 18 && &pvars->unk_48->bsphere != 0 &&
-               (pvars->unk_48->oclass == 0x185E || pvars->unk_48->oclass == 0x11C1)) {
+    } else if (level_current == 18 && &pvars->attacker->bsphere != 0 &&
+               (pvars->attacker->oclass == 0x185E || pvars->attacker->oclass == 0x11C1)) {
         if (++skill_point_21_kill_count >= 20) skill_point_award(21);
     }
-    if (pvars->unk_5E == 0) {
+    if (pvars->swallowed == 0) {
         moby_play_sound(11, 0, moby);
         saved_class = moby->oclass;
         if (level_current == 1 && pvars->unk_42C != 0 && pvars->unk_3C0 != 0) {

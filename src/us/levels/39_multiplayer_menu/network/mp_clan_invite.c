@@ -40,13 +40,13 @@ typedef struct {
 } InviteRequest;
 typedef struct {
     u8 pad0[0xB4];
-    u8 unk_B4;
+    u8 invite_pending;
     u8 padB5[3];
-    s32 unk_B8;
+    s32 invite_status;
     u8 padBC[0x368];
-    u8 unk_424;
+    u8 sent_active;
     u8 pad425[7];
-    u8 unk_42C;
+    u8 sent_pending;
 } InviteState;
 extern u8 D_00197AB0[];
 __asm__(".extern D_L39_0024D860, 16");
@@ -60,53 +60,53 @@ s32 mp_clan_invite_us(InviteState *clan, s32 account_id, s32 settings) {
     s32 r;
     InviteRequest l;
 
-    void *n = g->unk_50;
+    void *n = g->connection;
 
     l.unk_00 = mp_clan_message_id_us[0];
     mp_strcpy_us(l.unk_15, n);
     l.account_id = account_id;
     text_to_utf8_n((s32)l.unk_2C, settings, 200);
-    g->unk_01 = clan->unk_B4 = 1;
-    g->unk_08 = divide_u64_us(timer_ticks_us(), 0x24000);
+    g->pending = clan->invite_pending = 1;
+    g->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
     net_set_request_status_us(medius_send_clan_invite_us(&l, D_00197AB0, 0));
     r = 1;
-    while (clan->unk_B4 != 0) {
+    while (clan->invite_pending != 0) {
         if (net_get_request_status_us() != 0 || mp_network_state_us->error != 0) {
-            g->unk_10 = 0x19;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x19;
+            g->error = 0x19;
+            if (g->first_error == 0) {
+                g->first_error = 0x19;
             }
             r = 0;
             break;
         }
-        g->unk_1C = 1;
+        g->pumping = 1;
         mp_net_pump_us();
-        g->unk_1C = 0;
+        g->pumping = 0;
         if (net_request_check_timeout_us((u8 *)g) == 0) {
             r = 0;
             break;
         }
     }
-    g->unk_01 = 0;
-    clan->unk_B4 = 0;
+    g->pending = 0;
+    clan->invite_pending = 0;
     if (r != 0) {
-        if (clan->unk_B8 == -0x3DE) {
+        if (clan->invite_status == -0x3DE) {
             r = 0;
-        } else if (clan->unk_B8 == -0x3E6) {
-            g->unk_10 = 0xF;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0xF;
+        } else if (clan->invite_status == -0x3E6) {
+            g->error = 0xF;
+            if (g->first_error == 0) {
+                g->first_error = 0xF;
             }
             r = 0;
-        } else if (clan->unk_B8 != 0) {
-            g->unk_10 = 0x19;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x19;
+        } else if (clan->invite_status != 0) {
+            g->error = 0x19;
+            if (g->first_error == 0) {
+                g->first_error = 0x19;
             }
             r = 0;
         }
     }
-    if (r != 0 && clan->unk_424 != 0 && clan->unk_42C == 0) {
+    if (r != 0 && clan->sent_active != 0 && clan->sent_pending == 0) {
         r = mp_clan_request_sent_invites_us(clan);
     }
     return r;

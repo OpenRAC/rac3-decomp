@@ -12,14 +12,14 @@ typedef struct {
     s32 unk_24;
 } RequestPageRequest;
 typedef struct {
-    u8 unk_00;
+    u8 ladder;
     u8 pad01[7];
     u8 unk_08;
     u8 pad09[3];
     s32 unk_0C;
     u8 pad10[0x4C];
-    s32 unk_5C;
-    s32 unk_60;
+    s32 stat_id;
+    s32 ladder_type;
     s32 unk_64;
 } S_006D3FC0;
 extern u16 D_L39_00249EE8_006D3FC0[];
@@ -41,9 +41,9 @@ s32 mp_ladder_request_page_us(S_006D3FC0 *p, s32 a, s32 b, s32 c) {
     RequestPageRequest loc;
     u8 buf[0x10];
 
-    if (p->unk_00 != 0) {
-        p->unk_60 = b;
-        p->unk_5C = a;
+    if (p->ladder != 0) {
+        p->ladder_type = b;
+        p->stat_id = a;
         loc.unk_00 = D_L39_00249EE8_006D3FC0[0];
         loc.unk_18 = a;
         loc.unk_1C = b;

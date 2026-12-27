@@ -94,7 +94,7 @@ void vidcomic_flying_bomber_update(struct Moby *moby) {
             }
         }
         pvars->counter += 1;
-        pvars->progress = (f32)pvars->counter * pvars->unk_70 /
+        pvars->progress = (f32)pvars->counter * pvars->speed /
             ((fabs_asm(pvars->unk_78) + fabs_asm(pvars->unk_68)) * 3.1415927f);
         vidcomic_flying_bomber_weave(moby);
         if (pvars->timer == 0) {
@@ -155,7 +155,7 @@ void vidcomic_flying_bomber_update(struct Moby *moby) {
             }
         }
         pvars->counter += 1;
-        progress = pvars->unk_70 * (f32)pvars->counter /
+        progress = pvars->speed * (f32)pvars->counter /
             ((fabs_asm(pvars->unk_68) + fabs_asm(pvars->unk_78)) * 0.7853982f);
         pvars->progress = progress;
         if (1.0f < progress) {
@@ -169,7 +169,7 @@ void vidcomic_flying_bomber_update(struct Moby *moby) {
             if (moby->cur_seq != 3) {
                 moby_anim_blend(moby, 3, 0, (vidcomic_flying_bomber_anim_blend_frames * 5 + 2) / 6);
             }
-            pvars->unk_88 = vidcomic_flying_bomber_hit_cooldown_frames;
+            pvars->timeout = vidcomic_flying_bomber_hit_cooldown_frames;
         }
         if (moby->anim_flags & 2) {
             moby_set_state(moby, moby->prev_state, -1);
@@ -183,7 +183,7 @@ void vidcomic_flying_bomber_update(struct Moby *moby) {
         }
         if (pvars->cuboid_index != 0 ? point_in_cuboid(hero_position, pvars->cuboid_index, 0)
                                      : vidcomic_point_in_view(&moby->position, 1.5f)) {
-            if (pvars->unk_74 != 0) {
+            if (pvars->mode != 0) {
                 moby_set_state(moby, 1, -1);
             } else {
                 moby_set_state(moby, 3, -1);
@@ -215,14 +215,14 @@ void vidcomic_flying_bomber_upkeep(struct Moby *moby) {
 
     if (moby->state != 4 && moby->state != 0x42) {
         timer_tick(&pvars->timer);
-        timer_tick(&pvars->unk_88);
+        timer_tick(&pvars->timeout);
     }
     moby_colour_pulse_update(moby, &pvars->pulse);
     hit = damage_queue_get(moby, 0x10000, 0);
     if (hit != 0) {
         moby->hit = 0xFF;
         damage = hit->damage;
-        if (damage > 0.0f && moby->state != 0x42 && pvars->unk_88 <= 0) {
+        if (damage > 0.0f && moby->state != 0x42 && pvars->timeout <= 0) {
             pvars->pulse.to[0] = 0xFF;
             pvars->unk_00 -= damage;
             moby_hit_flash_start_front(moby, &pvars->pulse);
@@ -253,7 +253,7 @@ void vidcomic_flying_bomber_init(struct Moby *moby) {
     struct VidcomicFlyingBomberVars *pvars = moby->pvar;
     s32 shot_interval = pvars->shot_interval;
     pvars->position = moby->position;
-    pvars->unk_88 = 0;
+    pvars->timeout = 0;
     pvars->timer = 0;
     pvars->shot_interval = (shot_interval * 5 + 2) / 6;
     moby->rotation.z = -1.57079637050628662109375f;
@@ -294,7 +294,7 @@ void vidcomic_flying_bomber_fly_straight(struct Moby *moby) {
 
     qzero(&next_pos);
     *(f32 *)&next_pos = pvars->unk_68;
-    vec_set_length(&next_pos, &next_pos, pvars->unk_70);
+    vec_set_length(&next_pos, &next_pos, pvars->speed);
     vec_add_ba(&next_pos, &moby->position, &next_pos);
     if (coll_line(&moby->position, &next_pos, 2, moby, 0) != 0) {
         moby_set_state(moby, 0x42, -1);

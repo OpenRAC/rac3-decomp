@@ -397,7 +397,7 @@ void holo_shield_update(struct Moby *obj) {
         else draw_callback_add(holo_wall_draw_v1, obj);
         if (level >= 4) ReleaseDeadOrExpiredSlots(obj);
         goto tail;
-    /* struct CollResult reaction: the hit is counted on the first frame of a 25-frame timer. */
+    /* Hit reaction: the hit is counted on the first frame of a 25-frame timer. */
     case 4:
         n_c4a = pvars->n_c + 1;
         pvars->n_c = n_c4a;

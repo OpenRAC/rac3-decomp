@@ -38,12 +38,12 @@ void challenge_spawner_release_us(void *arg) {
                (cur[-1] >= 0 || cur == (s16 *)moby_group_member_lists_us[s->idx[i]])) {
             struct ChallengeSpawnerReleaseRecord *e = moby_array_us + ((*(u16 *)cur & 0x7FFF) << 8);
             if (e == 0) break;
-            if (e->unk_20 == 1) {
+            if (e->state == 1) {
                 ChallengeEnemyRecord *t = challenge_enemy_record(e);
                 f32 off[4];
                 t->unk_18 = rand_int_us(-30, 30) + 120;
                 t->type = i;
-                e->unk_23 = 0;
+                e->opacity = 0;
                 qzero(off);
                 if (r != 0.0f) {
                     off[0] = r * fast_sin_us(ang);

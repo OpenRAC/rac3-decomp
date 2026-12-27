@@ -72,7 +72,7 @@ void phoenix_pacer_update_us(struct Moby *a0) {
         if (D_00142C10[0] & 0x10000) {
             *(vu0_q *)&a0->position = *(vu0_q *)D_001DF000_sda;
             a0->rotation.z = 1.5707964f;
-            q->yaw &= ~0x10;
+            q->walker.flags &= ~0x10;
             moby_set_state(a0, 3, -1);
         }
         break;
@@ -92,7 +92,7 @@ void phoenix_pacer_update_us(struct Moby *a0) {
         if (angle_between_us(a0->rotation.z, q->unk_138) > 0.017453292f) {
             walker_step_in_place_yaw(a0, q->unk_138);
         } else {
-            walker_step_with_params(a0, &q->target, q->unk_138, q->yaw, 0.033333335f, 0.0011111111f, 0.0022222223f);
+            walker_step_with_params(a0, &q->target, q->unk_138, q->walker.flags, 0.033333335f, 0.0011111111f, 0.0022222223f);
         }
         if (points_within_radius(0.2f, &a0->position, &q->target) != 0) {
             moby_set_state(a0, 3, -1);
@@ -120,10 +120,10 @@ void phoenix_pacer_update_us(struct Moby *a0) {
         break;
     case 4:
         if (moby_state_entered(a0) != 0) {
-            map_path_start_by_index(a0, q->unk_130, -1, 0);
+            map_path_start_by_index(a0, q->path_index, -1, 0);
         }
-        if (walker_follow_path_by_index(a0, q->unk_130) == 0 && !(D_00142C10[0] & 0x10000)) {
-            walker_turn_towards(a0, fast_atan2_us(q->unk_D0, q->unk_D4));
+        if (walker_follow_path_by_index(a0, q->path_index) == 0 && !(D_00142C10[0] & 0x10000)) {
+            walker_turn_towards(a0, fast_atan2_us(q->walker.velocity.x, q->walker.velocity.y));
         } else {
             moby_set_state(a0, 1, -1);
         }

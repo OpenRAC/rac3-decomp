@@ -2,6 +2,7 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_12.h"
 #include "names/us/levels/shared.h"
+#include "structs/enemy.h"
 #include "structs/moby.h"
 #include "structs/hero.h"
 #include "structs/weapons_types.h"
@@ -13,16 +14,15 @@
 /* localdecomp:start func_L12_003D1258 */
 
 typedef struct {
-    u8 pad0[0x40];
-    f32 unk_40;
-    u8 pad44[0x130 - 0x44];
-    u8 unk_130[0x10];
-    s32 unk_140;
-    u8 pad144[0x270 - 0x144];
-    s32 unk_270;
-    f32 angle;
-    f32 unk_278;
-    f32 unk_27C;
+    /* 0x000 */ u8  pad0[0x30];
+    /* 0x030 */ struct DamageRecord damage;
+    /* 0x070 */ u8 unk_70[0xC0];
+    /* 0x130 */ struct TargetInfo target_info;
+    /* 0x150 */ u8 unk_150[0x120];
+    /* 0x270 */ s32  timer;
+    /* 0x274 */ f32  angle;
+    /* 0x278 */ f32  aim_pitch;
+    /* 0x27C */ f32  aim_error;
 } TurretVars;
 
 
@@ -86,27 +86,27 @@ void turret_update_us(struct Moby *a) {
     case 1:
         if (moby_state_entered(a) != 0) {
             moby_point_position_us(a, 2, v);
-            s->unk_40 = v[2] - a->position.z;
-            s->unk_270 = 0;
+            s->damage.aim_height = v[2] - a->position.z;
+            s->timer = 0;
         }
         if (turret_l12_find_target((s32)a, (u8 *)s, 0) != 0) {
-            if (s->unk_270 != 0) {
-                if (timer_tick_us(&s->unk_270) != 0) {
+            if (s->timer != 0) {
+                if (timer_tick_us(&s->timer) != 0) {
                     moby_anim_blend_us(a, 1, 0, 10);
                     moby_set_state(a, 2, -1);
                 }
             } else {
-                s->unk_270 = turret_l12_open_delay_frames_us;
+                s->timer = turret_l12_open_delay_frames_us;
             }
         }
         break;
     case 2:
         moby_point_position_us(a, 2, v);
-        s->unk_40 = v[2] - a->position.z;
+        s->damage.aim_height = v[2] - a->position.z;
         if ((a->anim_flags & 2) != 0) {
             moby_anim_blend_us(a, 2, 0, 10);
             if (turret_l12_find_target((s32)a, (u8 *)s, 1) != 0) {
-                s->unk_270 = (s->unk_140 == (s32)D_001A4BE0_003D1258.body_moby && (u8 *)D_001A4BE0_003D1258.vehicle_moby != 0 && ((struct Moby *)D_001A4BE0_003D1258.vehicle_moby)->oclass == 0x1A17)
+                s->timer = (s->target_info.target == (s32)D_001A4BE0_003D1258.body_moby && (u8 *)D_001A4BE0_003D1258.vehicle_moby != 0 && ((struct Moby *)D_001A4BE0_003D1258.vehicle_moby)->oclass == 0x1A17)
                               ? turret_l12_vehicle_aim_frames_us
                               : turret_l12_aim_frames_us;
                 moby_set_state(a, 5, -1);
@@ -117,7 +117,7 @@ void turret_update_us(struct Moby *a) {
         break;
     case 3:
         moby_point_position_us(a, 2, v);
-        s->unk_40 = v[2] - a->position.z;
+        s->damage.aim_height = v[2] - a->position.z;
         if ((a->anim_flags & 2) != 0) {
             moby_anim_blend_us(a, 0, 0, 10);
             moby_set_state(a, 1, -1);
@@ -126,35 +126,35 @@ void turret_update_us(struct Moby *a) {
     case 4:
         if (moby_state_entered(a) != 0) {
             s->angle = rand_angle_us();
-            s->unk_278 = rand_range_us(turret_l12_scan_pitch_min_us * 0.017453292f, turret_l12_scan_pitch_max_us * 0.017453292f);
-            s->unk_270 = rand_int_us(turret_l12_scan_frames_min_us, turret_l12_scan_frames_max_us);
+            s->aim_pitch = rand_range_us(turret_l12_scan_pitch_min_us * 0.017453292f, turret_l12_scan_pitch_max_us * 0.017453292f);
+            s->timer = rand_int_us(turret_l12_scan_frames_min_us, turret_l12_scan_frames_max_us);
         }
-        if (timer_tick_us(&s->unk_270) != 0) {
+        if (timer_tick_us(&s->timer) != 0) {
             if (turret_l12_find_target((s32)a, (u8 *)s, 1) != 0) {
-                s->unk_270 = turret_l12_aim_frames_us;
+                s->timer = turret_l12_aim_frames_us;
                 moby_set_state(a, 5, -1);
             } else if (turret_l12_find_target((s32)a, (u8 *)s, 0) != 0) {
                 s->angle = rand_angle_us();
-                s->unk_278 = rand_range_us(turret_l12_scan_pitch_min_us * 0.017453292f, turret_l12_scan_pitch_max_us * 0.017453292f);
-                s->unk_270 = rand_int_us(turret_l12_scan_frames_min_us, turret_l12_scan_frames_max_us);
+                s->aim_pitch = rand_range_us(turret_l12_scan_pitch_min_us * 0.017453292f, turret_l12_scan_pitch_max_us * 0.017453292f);
+                s->timer = rand_int_us(turret_l12_scan_frames_min_us, turret_l12_scan_frames_max_us);
             } else {
                 moby_anim_blend_us(a, 4, 0, 10);
                 moby_set_state(a, 3, -1);
             }
         } else if ((u8 *)D_001A4BE0_003D1258.vehicle_moby != 0 && ((struct Moby *)D_001A4BE0_003D1258.vehicle_moby)->oclass == 0x1A17 && turret_l12_find_target((s32)a, (u8 *)s, 1) != 0) {
-            s->unk_270 = (s->unk_140 == (s32)D_001A4BE0_003D1258.body_moby) ? turret_l12_vehicle_aim_frames_us : turret_l12_aim_frames_us;
+            s->timer = (s->target_info.target == (s32)D_001A4BE0_003D1258.body_moby) ? turret_l12_vehicle_aim_frames_us : turret_l12_aim_frames_us;
             moby_set_state(a, 5, -1);
         }
         break;
     case 5:
         if (moby_state_entered(a) != 0) {
-            if (dist2_xy(&a->position, s->unk_130) < turret_l12_near_range_us * turret_l12_near_range_us) {
-                s->unk_27C = rand_range_signed_us(turret_l12_aim_error_degrees_us * 0.75f * 0.017453292f, turret_l12_aim_error_degrees_us * 0.017453292f);
+            if (dist2_xy(&a->position, &s->target_info.position.x) < turret_l12_near_range_us * turret_l12_near_range_us) {
+                s->aim_error = rand_range_signed_us(turret_l12_aim_error_degrees_us * 0.75f * 0.017453292f, turret_l12_aim_error_degrees_us * 0.017453292f);
             } else {
-                s->unk_27C = 0.0f;
+                s->aim_error = 0.0f;
             }
         }
-        if (timer_tick_us(&s->unk_270) != 0) {
+        if (timer_tick_us(&s->timer) != 0) {
             if (turret_l12_find_target((s32)a, (u8 *)s, 1) != 0) {
                 moby_set_state(a, 6, -1);
             } else {
@@ -170,10 +170,10 @@ void turret_update_us(struct Moby *a) {
             turret_fire((u8 *)a, (u8 *)s);
         }
         if ((a->anim_flags & 2) != 0) {
-            if (s->unk_140 == (s32)D_001A4BE0_003D1258.body_moby && (u8 *)D_001A4BE0_003D1258.vehicle_moby != 0 && ((struct Moby *)D_001A4BE0_003D1258.vehicle_moby)->oclass == 0x1A17) {
-                s->unk_270 = turret_l12_vehicle_refire_frames_us;
+            if (s->target_info.target == (s32)D_001A4BE0_003D1258.body_moby && (u8 *)D_001A4BE0_003D1258.vehicle_moby != 0 && ((struct Moby *)D_001A4BE0_003D1258.vehicle_moby)->oclass == 0x1A17) {
+                s->timer = turret_l12_vehicle_refire_frames_us;
             } else {
-                s->unk_270 = turret_l12_refire_frames_us;
+                s->timer = turret_l12_refire_frames_us;
             }
             moby_anim_blend_us(a, 2, 0, 1);
             moby_set_state(a, 5, -1);

@@ -4,6 +4,7 @@
 /* Records that the thran asteroid belt code reads and writes and that no other header has.
    Fields named unk_XX are read or written, but their meaning is not known. */
 
+#include "structs/shared_gameplay_records.h"
 #include "common.h"
 #include "vu0.h"
 
@@ -15,12 +16,12 @@ struct BoltPurchasePointRecord {
     /* 0x10 */ vu0_v4 unk_10;
     /* 0x20 */ u8 state;
     /* 0x21 */ u8 unk_21[0x47];
-    /* 0x68 */ void *unk_68;
+    /* 0x68 */ void *pvar;
     /* 0x6C */ u8 unk_6C[0x10];
-    /* 0x7C */ u16 unk_7C;
+    /* 0x7C */ u16 bangles;
     /* 0x7E */ u8 unk_7E[0x17];
-    /* 0x95 */ u8 unk_95;
-    /* 0x96 */ u16 unk_96;
+    /* 0x95 */ u8 behavior;
+    /* 0x96 */ u16 state_time;
 };
 
 /* Used by breakable_wreck_swap_update_thran. */
@@ -98,13 +99,9 @@ struct HeroUpdateStateRecord3 {
 
 /* Used by launched_enemy_move_us. */
 struct LaunchedEnemyRecord {
-    /* 0x000 */ u8 unk_00[0x9c];
-    /* 0x09C */ f32 unk_9C;
-    /* 0x0A0 */ u8 unk_A0[8];
-    /* 0x0A8 */ s32 unk_A8;
-    /* 0x0AC */ u8 unk_AC[0x64];
-    /* 0x110 */ vu0_v4 unk_110;
-    /* 0x120 */ u8 unk_120[0x2f8];
+    /* 0x000 */ u8 unk_00[0x70];
+    /* 0x070 */ struct WalkerRecord walker;
+    /* 0x160 */ u8 unk_160[0x2B8];
     /* 0x418 */ s32 unk_418;
     /* 0x41C */ u8 unk_41C[0x2c];
     /* 0x448 */ f32 unk_448;
@@ -148,14 +145,14 @@ struct ParticleSpawnTypeRecord2 {
 
 /* Used by scripted_sequence_controller_update. */
 struct ScriptedSequenceControllerRecord {
-    /* 0x00 */ s32 unk_00;
+    /* 0x00 */ s32 cuboid_index;
     /* 0x04 */ s32 group;
     /* 0x08 */ s32 unk_08;
     /* 0x0C */ s32 unk_0C;
     /* 0x10 */ s32 unk_10;
     /* 0x14 */ s32 unk_14;
     /* 0x18 */ u8 unk_18[8];
-    /* 0x20 */ s32 unk_20;
+    /* 0x20 */ s32 cuboid_index2;
     /* 0x24 */ s32 unk_24;
     /* 0x28 */ s32 unk_28;
     /* 0x2C */ u8 unk_2C[0x14];
@@ -196,17 +193,17 @@ struct HeroGroundProbeThranInfo {
 /* Used by laser_l19_beam_trace. */
 struct LaserL19BeamTraceB68 {
     /* 0x000 */ u8 unk_00[0x12c];
-    /* 0x12C */ void *unk_12C;
+    /* 0x12C */ void *tgt;
     /* 0x130 */ u8 unk_130[0xc];
     /* 0x13C */ s32 cuboid;
 };
 
 /* Used by launched_enemy_update. */
 struct LaunchedEnemyRecord2 {
-    /* 0x00 */ u8 unk_00[0x31];
-    /* 0x31 */ u8 unk_31;
-    /* 0x32 */ u8 unk_32[0x78];
-    /* 0xAA */ s16 unk_AA;
+    /* 0x00 */ u8 bsphere[0x31];
+    /* 0x31 */ u8 in_view;
+    /* 0x32 */ u8 draw_dist[0x78];
+    /* 0xAA */ s16 oclass;
 };
 
 /* Used by soldier_fire_shot. */
@@ -214,7 +211,7 @@ struct SoldierFireShotRecord {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ vu0_v4 unk_10;
     /* 0x20 */ u8 unk_20[0x98];
-    /* 0xB8 */ void *unk_B8;
+    /* 0xB8 */ void *parent;
 };
 
 /* Used by hydra_spit_strike and soldier_update. */
@@ -290,10 +287,10 @@ struct HeroChangeStateThranGrindStanceObject {
 
 /* Used by soldier_smash_moby_ahead. */
 struct SoldierSmashMobyAheadRecord {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 unk_10;
-    /* 0x20 */ u8 unk_20[0x8a];
-    /* 0xAA */ s16 unk_AA;
+    /* 0x00 */ u8 bsphere[0x10];
+    /* 0x10 */ vu0_v4 position;
+    /* 0x20 */ u8 state[0x8a];
+    /* 0xAA */ s16 oclass;
 };
 
 /* Used by teleport_dissolve_update. */

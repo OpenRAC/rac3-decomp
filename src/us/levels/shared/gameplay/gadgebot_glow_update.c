@@ -60,13 +60,13 @@ typedef struct {
    frame registers one glow draw for its whole group. */
 void gadgebot_glow_update_us(void *a) {
     struct GadgebotGlowRecord *a0 = a;
-    struct GadgebotGlowRecord2 *p = a0->unk_68;
+    struct GadgebotGlowRecord2 *p = a0->pvar;
     GadgebotGlowColours c;
     f32 w;
     u16 *q;
     struct Moby *e;
 
-    if (a0->unk_31 == 0) {
+    if (a0->in_view == 0) {
         return;
     }
     switch (a0->state) {
@@ -116,9 +116,9 @@ void gadgebot_glow_update_us(void *a) {
     p->angle = angle_add_us(p->angle, w);
     a0->color = colour_lerp_us(c.a, c.b, fast_sin_us(p->angle) * 0.5f + 0.5f);
     if (p->unk_368 != D_L19_001DF240_003336C8) {
-        for (q = D_L19_0021C260_003336C8[a0->unk_21];
-             a0->unk_21 != 0xFF && a0->unk_21 <= D_L19_001DF758_003336C8 && q != 0 &&
-             ((s16)q[-1] >= 0 || q == D_L19_0021C260_003336C8[a0->unk_21]);
+        for (q = D_L19_0021C260_003336C8[a0->group];
+             a0->group != 0xFF && a0->group <= D_L19_001DF758_003336C8 && q != 0 &&
+             ((s16)q[-1] >= 0 || q == D_L19_0021C260_003336C8[a0->group]);
              q++) {
             e = (struct Moby *)(D_L19_001DF71C_003336C8 + ((*q & 0x7FFF) << 8));
             if (e == 0)

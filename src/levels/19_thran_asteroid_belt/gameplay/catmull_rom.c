@@ -135,7 +135,7 @@ void scripted_sequence_controller_update(struct Moby *moby) {
     pvars = moby->pvar;
     if (moby->state == 0) {
         if (progress_flags[pvars->unk_08 + level_current * 16] & 0x80) {
-            moby_set_triggered(moby_array + (pvars->unk_14 << 8), 1);
+            moby_set_triggered(moby_array + (pvars->moby_index3 << 8), 1);
             moby_set_state(moby, 3, -1);
         } else {
             pvars->unk_0C = 0;
@@ -153,14 +153,14 @@ void scripted_sequence_controller_update(struct Moby *moby) {
                         fade_to_black(0x19);
                         screen_fade_level = 1.0f;
                         level_chunk_load(1, 0);
-                        hero_teleport(cuboids_003CDEC0_b + (pvars->unk_10 << 7) + 0x30,
-                                          cuboids_003CDEC0_b + (pvars->unk_10 << 7) + 0x70, 0, 1);
+                        hero_teleport(cuboids_003CDEC0_b + (pvars->cuboid_index3 << 7) + 0x30,
+                                          cuboids_003CDEC0_b + (pvars->cuboid_index3 << 7) + 0x70, 0, 1);
                     }
                 }
             }
         } else {
             D_001A7464[0] = 0;
-            moby_set_triggered(moby_array + (pvars->unk_14 << 8), 1);
+            moby_set_triggered(moby_array + (pvars->moby_index3 << 8), 1);
             moby_set_state(moby, 3, -1);
         }
     }
@@ -170,7 +170,7 @@ void scripted_sequence_controller_update(struct Moby *moby) {
             hero_change_state_thran(0x74, 1);
         }
         look_at = ((struct Moby *)moby_array)[pvars->moby_index].position;
-        camera_pos = ((Cuboid *)cuboids_003CDEC0_b)[pvars->unk_44].position;
+        camera_pos = ((Cuboid *)cuboids_003CDEC0_b)[pvars->cuboid_index4].position;
         if (moby->state_time >= 0x33) {
             moby_set_state(moby, 4, -1);
             hero_change_state_thran(0, 1);
@@ -188,10 +188,10 @@ void scripted_sequence_controller_update(struct Moby *moby) {
             target_pvars = target->pvar;
             cuboids = cuboids_003CDEC0_b;
             target_pvars->unk_88 = target_pvars->unk_88 + 3.1415927f;
-            target_pvars->unk_A0 = -1;
-            target_pvars->unk_94 = 50.0f;
+            target_pvars->status = -1;
+            target_pvars->timer = 50.0f;
             ((Cuboid *)cuboids)[target_pvars->cuboid_index].angles.z = ((Cuboid *)cuboids)[target_pvars->cuboid_index].angles.z + 3.1415927f;
-            target_pvars->unk_98 = 1.0f;
+            target_pvars->factor = 1.0f;
             moby_set_state(target, 4, -1);
             target->mode_flags = target->mode_flags & 0xFFFD;
         }
@@ -220,7 +220,7 @@ void scripted_sequence_controller_update(struct Moby *moby) {
         if (f < 75.0f) {
             f = f / 75.0f;
             from = ((Cuboid *)cuboids_003CDEC0)[pvars->unk_24].position;
-            to = ((Cuboid *)cuboids_003CDEC0)[pvars->unk_44].position;
+            to = ((Cuboid *)cuboids_003CDEC0)[pvars->cuboid_index4].position;
             math_lerp_vec4(&camera_pos, &from, &to, f);
             look_at = ((struct Moby *)moby_array)[pvars->moby_index2].position;
             from.x = 0.0f;
@@ -237,17 +237,17 @@ void scripted_sequence_controller_update(struct Moby *moby) {
             f = f - 75.0f;
             f = f * 0.015f;
             if (f < 1.0f) {
-                catmull_rom_vec3((f32 *)&camera_pos, (f32 *)(cuboids_003CDEC0_b + (pvars->unk_44 << 7) + 0x30),
-                                  (f32 *)(cuboids_003CDEC0_b + (pvars->unk_44 << 7) + 0x30),
-                                  (f32 *)(cuboids_003CDEC0_b + (pvars->unk_48 << 7) + 0x30),
+                catmull_rom_vec3((f32 *)&camera_pos, (f32 *)(cuboids_003CDEC0_b + (pvars->cuboid_index4 << 7) + 0x30),
+                                  (f32 *)(cuboids_003CDEC0_b + (pvars->cuboid_index4 << 7) + 0x30),
+                                  (f32 *)(cuboids_003CDEC0_b + (pvars->cuboid_index5 << 7) + 0x30),
                                   (f32 *)(cuboids_003CDEC0_b + (pvars->unk_4C << 7) + 0x30), f);
             } else if (f < 2.0f) {
-                catmull_rom_vec3((f32 *)&camera_pos, (f32 *)(cuboids_003CDEC0 + (pvars->unk_44 << 7) + 0x30),
-                                  (f32 *)(cuboids_003CDEC0 + (pvars->unk_48 << 7) + 0x30),
+                catmull_rom_vec3((f32 *)&camera_pos, (f32 *)(cuboids_003CDEC0 + (pvars->cuboid_index4 << 7) + 0x30),
+                                  (f32 *)(cuboids_003CDEC0 + (pvars->cuboid_index5 << 7) + 0x30),
                                   (f32 *)(cuboids_003CDEC0 + (pvars->unk_4C << 7) + 0x30),
                                   (f32 *)(cuboids_003CDEC0 + (pvars->unk_50 << 7) + 0x30), f - 1.0f);
             } else if (f < 3.0f) {
-                catmull_rom_vec3((f32 *)&camera_pos, (f32 *)(cuboids_003CDEC0_b + (pvars->unk_48 << 7) + 0x30),
+                catmull_rom_vec3((f32 *)&camera_pos, (f32 *)(cuboids_003CDEC0_b + (pvars->cuboid_index5 << 7) + 0x30),
                                   (f32 *)(cuboids_003CDEC0_b + (pvars->unk_4C << 7) + 0x30),
                                   (f32 *)(cuboids_003CDEC0_b + (pvars->unk_50 << 7) + 0x30),
                                   (f32 *)(cuboids_003CDEC0_b + (pvars->unk_50 << 7) + 0x30), f - 2.0f);
@@ -452,13 +452,13 @@ void turret_l19_init(struct Moby *moby) {
     vu0_v4 ray_start;
     vu0_v4 ray_end;
 
-    pvars->damage.unk_28 = 0xA;
-    pvars->damage.unk_2A = 2;
+    pvars->damage.look_distance = 0xA;
+    pvars->damage.look_height = 2;
     pvars->damage.aim_height = 0.3f;
     pvars->damage.life_state = 3;
-    pvars->damage.unk_09 = 0;
-    pvars->damage.unk_0F = 0;
-    pvars->damage.unk_34 = 0;
+    pvars->damage.hit_sound = 0;
+    pvars->damage.suckable = 0;
+    pvars->damage.riftable = 0;
     if (pvars->damage.max_health == 0) {
         pvars->damage.max_health = 1;
         pvars->damage.health = 1.0f;
@@ -512,8 +512,8 @@ void turret_aim(struct Moby *moby) {
     } else {
         angle = (f32)(frame_counter % pvars->unk_110) * 6.2831855f / (f32)pvars->unk_110 - 3.1415927f;
         angle = fast_sin(angle);
-        v = cuboids_thran_asteroid_belt[pvars->unk_100].position;
-        w = cuboids_thran_asteroid_belt[pvars->unk_104].position;
+        v = cuboids_thran_asteroid_belt[pvars->cuboid_index].position;
+        w = cuboids_thran_asteroid_belt[pvars->cuboid_index2].position;
         math_lerp_vec4(&pvars->target, &v, &w, angle * 0.5f + 0.5f);
     }
     vec_sub_ba(&v, &pvars->target, &moby->position);

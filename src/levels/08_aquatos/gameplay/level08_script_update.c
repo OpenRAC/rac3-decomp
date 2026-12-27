@@ -56,7 +56,7 @@ void level08_script_update(struct Moby *moby) {
         if (D_001D5587[5] != 0) {
             if ((progress_flags[level_current][pvars->unk_44] & 0x80) == 0) {
                 ship_sequence_skip();
-                hero_teleport((&cuboids[pvars->unk_40].position), (&*(vu0_q *)&cuboids[pvars->unk_40].angles), 0, 1);
+                hero_teleport((&cuboids[pvars->cuboid_index3].position), (&*(vu0_q *)&cuboids[pvars->cuboid_index3].angles), 0, 1);
             }
         }
         moby->update_dist = 0xFF;
@@ -72,12 +72,12 @@ void level08_script_update(struct Moby *moby) {
             }
         }
         if (D_001D5587[5] != 0) {
-            u8 *source = ((u8 *)&cuboids[pvars->unk_4C].position);
-            u8 *dest = moby_array + (pvars->unk_48 << 8) + 0x10;
+            u8 *source = ((u8 *)&cuboids[pvars->cuboid_index4].position);
+            u8 *dest = moby_array + (pvars->moby_index << 8) + 0x10;
             *(vu0_q *)dest = *(vu0_q *)source;
         }
         if (D_001D5579 != 0) {
-            hero_teleport((&cuboids[pvars->unk_50].position), (&*(vu0_q *)&cuboids[pvars->unk_50].angles), 0, 1);
+            hero_teleport((&cuboids[pvars->cuboid_index5].position), (&*(vu0_q *)&cuboids[pvars->cuboid_index5].angles), 0, 1);
         }
     }
     if (frame_counter < 200) {
@@ -111,10 +111,10 @@ void level08_script_update(struct Moby *moby) {
         }
     }
     hero_pos = hero_position;
-    if (point_in_cuboid(hero_pos, pvars->unk_38, 0) != 0) {
+    if (point_in_cuboid(hero_pos, pvars->cuboid_index, 0) != 0) {
         hero_pos->unk_2D0 = 346.0f;
     }
-    if (point_in_cuboid(hero_pos, pvars->unk_3C, 0) != 0) {
+    if (point_in_cuboid(hero_pos, pvars->cuboid_index2, 0) != 0) {
         hero_pos->unk_2D0 = 349.0f;
     }
 }

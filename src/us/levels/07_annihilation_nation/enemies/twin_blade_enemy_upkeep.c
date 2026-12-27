@@ -38,10 +38,10 @@ void twin_blade_enemy_upkeep_us(struct Moby *self)
         p->unk_467 = 0;
         arena_group_attack_order_release(self);
     }
-    if (p->unk_228 == 1) {
+    if (p->walker.ground_material == 1) {
         qzero(&pos);
         damage_queue_add(self, self, 0x10000, &pos, &pos, p->damage.max_health);
-    } else if (p->damage.unk_2E || p->damage.unk_30 || p->damage.life_state == 2) {
+    } else if (p->damage.swallowed || p->damage.sucked_in || p->damage.life_state == 2) {
         enemy_group_kill(self);
         return;
     }
@@ -49,7 +49,7 @@ void twin_blade_enemy_upkeep_us(struct Moby *self)
     p->unk_460 -= -0.1f;
     if (p->unk_460 < 0.0f) p->unk_460 += 1.0f;
     draw_callback2_add(twin_blade_enemy_draw_blades, self);
-    if (p->unk_144 == 1) {
+    if (p->target_valid == 1) {
         moby_point_position_us(self, 9, &pos);
         angle = fast_atan2_us(((struct TwinBladeEnemyUpkeepRecord *)*(u8 **)&p->unk_130[16])->unk_10 - pos.x,
                              ((struct TwinBladeEnemyUpkeepRecord *)*(u8 **)&p->unk_130[16])->unk_14 - pos.y);

@@ -17,7 +17,7 @@ extern void game_spring(f32 *, f32 *, f32, f32, f32, f32);
 
 typedef struct {
     /* 0x000 */ u8 pad_00[0x20A];
-    /* 0x20A */ short unk_20A;
+    /* 0x20A */ short timer;
 } HeroPushOffPointData;
 
 
@@ -42,7 +42,7 @@ void hero_push_off_point_us(void)
                             || state == 1) {
                             HeroPushOffPointData *q = (u8 *)&D_1A4BE0;
 
-                            q->unk_20A = 5;
+                            q->timer = 5;
                         }
                     }
                 }
@@ -50,7 +50,7 @@ void hero_push_off_point_us(void)
         }
     }
     p = (struct Hero *)&D_1A4BE0;
-    if (p->unk_20A != 0) {
+    if (p->timer != 0) {
         dist = vec_distance_xy_us(&p->pos, &p->wall_contact_point);
         range = p->radius * 0.9f;
         if (dist < range) {

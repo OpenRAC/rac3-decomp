@@ -6,6 +6,7 @@
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/gameplay/flame_enemy_update.h"
 #include "pvars/shared_gameplay.h"
+#include "structs/enemy.h"
 #include "structs/moby.h"
 #include "structs/shared_gameplay_records.h"
 #include "structs/sound.h"
@@ -13,29 +14,28 @@
 #include "structs/particle.h"
 
 typedef struct FlameEnemyVars {
-    u8 pad00[0x44];
-    u8 stream_damage;
-    u8 shot_damage;
-    u8 pad46[0x160 - 0x46];
-    u8 unk_160[0xC0];
-    f32 target_pos[4];
-    u8 pad230[0x298 - 0x230];
-    s32 unk_298;
-    u8 pad29C[2];
-    s16 unk_29E;
-    s32 unk_2A0;
-    s32 unk_2A4;
-    u8 pad2A8[4];
-    s32 path_index;
-    u8 pad2B0[0x3B4 - 0x2B0];
-    s32 unk_3B4;
-    u8 pad3B8[0x444 - 0x3B8];
-    s32 sound_slot;
-    u8 pad448[4];
-    s32 unk_44C;
-    u8 pad450[4];
-    s32 shot_cooldown;
-    s32 unk_458;
+    /* 0x000 */ u8  pad00[0x30];
+    /* 0x030 */ struct DamageRecord damage;
+    /* 0x070 */ u8 unk_70[0xF0];
+    /* 0x160 */ struct HitReaction reaction;
+    /* 0x220 */ struct TargetInfo target_info;
+    /* 0x240 */ u8 unk_240[0x58];
+    /* 0x298 */ s32  give_up_timer;
+    /* 0x29C */ u8  pad29C[2];
+    /* 0x29E */ s16  timer;
+    /* 0x2A0 */ s32  alerted;
+    /* 0x2A4 */ s32  unk_2A4;
+    /* 0x2A8 */ u8  pad2A8[4];
+    /* 0x2AC */ s32  path_index;
+    /* 0x2B0 */ u8  pad2B0[0x3B4 - 0x2B0];
+    /* 0x3B4 */ s32  unk_3B4;
+    /* 0x3B8 */ u8  pad3B8[0x444 - 0x3B8];
+    /* 0x444 */ s32  sound_slot;
+    /* 0x448 */ u8  pad448[4];
+    /* 0x44C */ s32  moby_group;
+    /* 0x450 */ u8  pad450[4];
+    /* 0x454 */ s32  shot_cooldown;
+    /* 0x458 */ s32  unk_458;
 } FlameEnemyVars;
 
 /* localdecomp:start func_L07_0034FC78 */
@@ -121,16 +121,16 @@ void flame_enemy_update(struct Moby *self) {
     switch (self->behavior) {
     case 0:
         if (moby_substate_entered(self)) {
-            vars->unk_29E = rand_below(30);
+            vars->timer = rand_below(30);
         }
-        if (vars->unk_44C == -1) {
+        if (vars->moby_group == -1) {
             group_clear = 1;
         } else {
-            r = moby_group_count(vars->unk_44C, -1, 1);
+            r = moby_group_count(vars->moby_group, -1, 1);
             group_clear = 1;
             if (r) group_clear = 0;
         }
-        if (vars->unk_2A0 == 1 && timer_tick_short(&vars->unk_29E) && group_clear) {
+        if (vars->alerted == 1 && timer_tick_short(&vars->timer) && group_clear) {
             if (vars->path_index != -1) {
                 path = map_path_table_annihilation[vars->path_index];
                 walker_set_path(self, path, path->count - 1, 0);
@@ -142,13 +142,13 @@ void flame_enemy_update(struct Moby *self) {
         } else if (vars->unk_2A4 != 0) {
             moby_set_state(self, 2, 1);
             vars->unk_2A4 = 0;
-            if (vars->unk_298 < 250) {
-                vars->unk_298 = (rand_int(0x1E0, 0x258) * 5 + 2) / 6;
+            if (vars->give_up_timer < 250) {
+                vars->give_up_timer = (rand_int(0x1E0, 0x258) * 5 + 2) / 6;
             }
         }
         break;
     case 1:
-        if (vars->unk_3B4 == 1 || vars->unk_2A0 == 1) {
+        if (vars->unk_3B4 == 1 || vars->alerted == 1) {
             if (vars->path_index != -1) {
                 path = map_path_table_annihilation[vars->path_index];
                 walker_set_path(self, path, path->count - 1, 0);
@@ -157,13 +157,13 @@ void flame_enemy_update(struct Moby *self) {
         }
         break;
     case 2:
-        if (vars->unk_2A0 != 1 && vars->unk_3B4 != 1) {
+        if (vars->alerted != 1 && vars->unk_3B4 != 1) {
             moby_set_state(self, 2, 1);
-            vars->unk_298 = (rand_int(0x244, 0x258) * 5 + 2) / 6;
+            vars->give_up_timer = (rand_int(0x244, 0x258) * 5 + 2) / 6;
         }
         break;
     case 3:
-        r = enemy_knockback_update(self, vars->unk_160);
+        r = enemy_knockback_update(self, &vars->reaction.pulse.timer);
         if (r & 1) {
             moby_play_sound(4, 0, self);
             explosion_mini_spawn(1.0f, (u8 *)&self->position, 0, 0x2D, 0x28, 0x28, 0x28, 0x2D, 1, 1, 1);
@@ -178,14 +178,14 @@ void flame_enemy_update(struct Moby *self) {
             return;
         }
         if (r & 2) {
-            if (vars->unk_2A0 == 1 || vars->unk_3B4 == 1) {
+            if (vars->alerted == 1 || vars->unk_3B4 == 1) {
                 if (self->cur_seq != 2) {
                     moby_anim_blend(self, 2, 0, 8);
                 }
                 moby_set_state(self, 3, 2);
             } else {
                 moby_set_state(self, 2, 1);
-                vars->unk_298 = (rand_int(0x244, 0x258) * 5 + 2) / 6;
+                vars->give_up_timer = (rand_int(0x244, 0x258) * 5 + 2) / 6;
             }
         } else {
             if (moby_state_entered(self)) {
@@ -218,7 +218,7 @@ void flame_enemy_update(struct Moby *self) {
             path = map_path_table_annihilation[vars->path_index];
             walker_set_path(self, path, 0, path->count - 1);
         }
-        if (vec_distance_xy((u8 *)&self->position, vars->target_pos) < 12.0f) {
+        if (vec_distance_xy((u8 *)&self->position, &vars->target_info.position.x) < 12.0f) {
             vars->unk_458 = 0;
             if (self->cur_seq != 2) {
                 moby_anim_blend(self, 2, 0, 8);
@@ -237,10 +237,10 @@ void flame_enemy_update(struct Moby *self) {
             v70.z -= 0.1f;
             v80.z -= 0.1f;
             vec_set_length(&vB0, &joint_matrix[1], -(rand_range(15.0f, 25.0f) * 0.0200000007f));
-            ball_damage_pushed(self, &v70, 0.5f, (f32)vars->stream_damage, 1, 1.0f, 0, 1, 0);
-            ball_damage_pushed(self, &v80, 0.75f, (f32)vars->stream_damage, 1, 1.0f, 0, 1, 0);
-            ball_damage_pushed(self, &v90, 1.25f, (f32)vars->stream_damage, 1, 1.0f, 0, 1, 0);
-            ball_damage_pushed(self, &vA0, 1.25f, (f32)vars->stream_damage, 1, 1.0f, 0, 1, 0);
+            ball_damage_pushed(self, &v70, 0.5f, (f32)vars->damage.damage, 1, 1.0f, 0, 1, 0);
+            ball_damage_pushed(self, &v80, 0.75f, (f32)vars->damage.damage, 1, 1.0f, 0, 1, 0);
+            ball_damage_pushed(self, &v90, 1.25f, (f32)vars->damage.damage, 1, 1.0f, 0, 1, 0);
+            ball_damage_pushed(self, &vA0, 1.25f, (f32)vars->damage.damage, 1, 1.0f, 0, 1, 0);
             for (cnt0 = 0; cnt0 < 3; cnt0++) {
                 vec_jitter(&v60, 0.1f);
                 vec_jitter(&vB0, 0.02f);
@@ -279,10 +279,10 @@ void flame_enemy_update(struct Moby *self) {
             }
             if (anim_frame_reached(self, 0.5f) && self->prev_seq == 1) {
                 moby_point_position(self, 4, joint_matrix);
-                vec_sub_ba(&joint_matrix[1], vars->target_pos, &joint_matrix[0]);
+                vec_sub_ba(&joint_matrix[1], &vars->target_info.position.x, &joint_matrix[0]);
                 vec_set_length(&joint_matrix[1], &joint_matrix[1], 0.90000004f);
                 moby_play_sound(5, 0, self);
-                glow_shot_spawn(self, &joint_matrix[0], &joint_matrix[1], 1, 0x96, 0, (f32)vars->shot_damage, 2.0f, 0.0f);
+                glow_shot_spawn(self, &joint_matrix[0], &joint_matrix[1], 1, 0x96, 0, (f32)vars->damage.damage2, 2.0f, 0.0f);
                 vars->shot_cooldown = 0x25;
                 if (level_current == 7) {
                     vars->unk_458++;
@@ -314,7 +314,7 @@ void flame_enemy_update(struct Moby *self) {
             vars->sound_slot = -1;
             moby_set_state(self, 3, -1);
         }
-        if (vec_distance_xy((u8 *)&self->position, vars->target_pos) < 7.0f) {
+        if (vec_distance_xy((u8 *)&self->position, &vars->target_info.position.x) < 7.0f) {
             if (self->cur_seq != 2) {
                 moby_anim_blend(self, 2, 0, 8);
             }
@@ -332,10 +332,10 @@ void flame_enemy_update(struct Moby *self) {
             v70.z -= 0.1f;
             v80.z -= 0.1f;
             vec_set_length(&vB0, &joint_matrix[1], -(rand_range(15.0f, 25.0f) * 0.0200000007f));
-            ball_damage_pushed(self, &v70, 0.5f, (f32)vars->stream_damage, 1, 1.0f, 0, 1, 0);
-            ball_damage_pushed(self, &v80, 0.75f, (f32)vars->stream_damage, 1, 1.0f, 0, 1, 0);
-            ball_damage_pushed(self, &v90, 1.25f, (f32)vars->stream_damage, 1, 1.0f, 0, 1, 0);
-            ball_damage_pushed(self, &vA0, 1.25f, (f32)vars->stream_damage, 1, 1.0f, 0, 1, 0);
+            ball_damage_pushed(self, &v70, 0.5f, (f32)vars->damage.damage, 1, 1.0f, 0, 1, 0);
+            ball_damage_pushed(self, &v80, 0.75f, (f32)vars->damage.damage, 1, 1.0f, 0, 1, 0);
+            ball_damage_pushed(self, &v90, 1.25f, (f32)vars->damage.damage, 1, 1.0f, 0, 1, 0);
+            ball_damage_pushed(self, &vA0, 1.25f, (f32)vars->damage.damage, 1, 1.0f, 0, 1, 0);
             for (cnt1 = 0; cnt1 < 3; cnt1++) {
                 vec_jitter(&v60, 0.1f);
                 vec_jitter(&vB0, 0.02f);
@@ -374,10 +374,10 @@ void flame_enemy_update(struct Moby *self) {
             }
             if (anim_frame_reached(self, 0.5f) && self->prev_seq == 1) {
                 moby_point_position(self, 4, joint_matrix);
-                vec_sub_ba(&joint_matrix[1], vars->target_pos, &joint_matrix[0]);
+                vec_sub_ba(&joint_matrix[1], &vars->target_info.position.x, &joint_matrix[0]);
                 vec_set_length(&joint_matrix[1], &joint_matrix[1], 0.90000004f);
                 moby_play_sound(5, 0, self);
-                glow_shot_spawn(self, &joint_matrix[0], &joint_matrix[1], 1, 0x96, 0, (f32)vars->shot_damage, 2.0f, 0.0f);
+                glow_shot_spawn(self, &joint_matrix[0], &joint_matrix[1], 1, 0x96, 0, (f32)vars->damage.damage2, 2.0f, 0.0f);
                 vars->shot_cooldown = 0x25;
             }
         }
@@ -427,25 +427,25 @@ void flame_enemy_upkeep(void *self) {
         vars->reaction.state = 6;
         vars->reaction.behavior = 3;
         vars->reaction.repel = 0.15f;
-        vars->unk_70 = 1.868f;
+        vars->walker_radius = 1.868f;
         vars->reaction.probe_range = 0.5f;
         vars->reaction.probe_offset = 0.5f;
-        vars->unk_78 = 0.5f;
-        vars->unk_7C = 0.5f;
-        vars->unk_80 = 3.1415927f;
-        vars->unk_A0 = 0.5235988f;
+        vars->step_up = 0.5f;
+        vars->step_down = 0.5f;
+        vars->max_slope = 3.1415927f;
+        vars->turn_limit = 0.5235988f;
         walker_set_params(moby, (speed + speed) * 0.00040000002f, speed * 0.020000001f, 0.00062831858f, 0.041887905f);
-        vars->unk_A8 |= 2;
+        vars->walker_flags |= 2;
         if (vars->damage.max_health == 0) {
             vars->damage.max_health = 1;
             vars->damage.health = 1.0f;
         }
-        vars->damage.unk_0F = 0;
+        vars->damage.suckable = 0;
         vars->damage.life_state = 1;
-        vars->damage.unk_34 = 0;
+        vars->damage.riftable = 0;
         moby->scale = moby->pclass->scale * 1.3f;
-        vars->damage.unk_28 = 0x12;
-        vars->damage.unk_2A = 0x10;
+        vars->damage.look_distance = 0x12;
+        vars->damage.look_height = 0x10;
         vars->position_z = moby->position.z;
         vars->unk_260 = moby->position;
         *(vu0_q *)&vars->unk_270 = *(vu0_q *)&moby->rotation;

@@ -210,7 +210,7 @@ void hero_update_state(void) {
     substate_on_entry = hero.substate;
     body_moby = hero.body_moby;
     sequence_on_entry = (s32) (body_moby->cur_seq);
-    /* struct Hero offsets used throughout: +0x80 position, +0x90 rotation (roll, pitch, yaw), +0xF0
+    /* Hero offsets used throughout: +0x80 position, +0x90 rotation (roll, pitch, yaw), +0xF0
        intended velocity, +0x1A0 wanted yaw, +0x1B0 target speed, +0x1B8 probably frames spent in
        the state, +0x25C0 body moby. */
     switch (hero.state) {                              /* switch 1 */
@@ -1309,7 +1309,7 @@ void hero_update_state(void) {
         f32 target_yaw_diff;
         f32 reach_gap;
         s32 allow_auto_aim;
-        if ((hero.anim_changing != 0) || (hero.anim_frame < (f32) hero_melee_attack_table[hero.attack_record].unk_20)) {
+        if ((hero.anim_changing != 0) || (hero.anim_frame < (f32) hero_melee_attack_table[hero.attack_record].hit_to)) {
             hero.item_slots[0].unk_39 = 2;
         }
         if (hero.strafe_flag_wade != 0) {
@@ -2791,7 +2791,7 @@ void hero_update_state(void) {
                 hero.speed_target = lunge_speed;
             }
         }
-        if ((hero.anim_changing == 0) && ((f32)attack_record->unk_1C <= hero.anim_frame) && (hero.anim_frame <= (f32)attack_record->unk_20)) {
+        if ((hero.anim_changing == 0) && ((f32)attack_record->hit_from <= hero.anim_frame) && (hero.anim_frame <= (f32)attack_record->hit_to)) {
             hand_point = 2;
             if (attack_record->state == 1) {
                 hand_point = 0;

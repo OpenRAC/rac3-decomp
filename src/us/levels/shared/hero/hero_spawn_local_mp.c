@@ -27,57 +27,57 @@ typedef struct O4_00661A40 {
 
 
 typedef struct HeroSpawnRecord {
-    s32 unk_00;
+    s32 collector_uid;
     u8 pad4[0x10];
     void *vt;
     u8 pad18[0x8];
-    vu0_v4 unk_20;
+    vu0_v4 matrix_x;
     u8 pad30[0x10];
-    vu0_v4 unk_40;
+    vu0_v4 matrix_z;
     u8 pad50[0x50];
-    vu0_v4 unk_A0;
-    vu0_v4 unk_B0;
+    vu0_v4 position;
+    vu0_v4 rotation;
     u8 padC0[0x20];
     f32 unk_E0[4];
     u8 padF0[0xF0];
-    f32 unk_1E0;
-    f32 unk_1E4;
+    f32 capsule_top;
+    f32 capsule_bottom;
     u8 pad1E8[0xC];
-    f32 unk_1F4;
+    f32 radius;
     u8 pad1F8[0x134];
-    s16 unk_32C;
+    s16 timer;
     u8 pad32E[0xF6];
     u8 *unk_424;
     u8 pad428[0x50];
-    s32 unk_478;
+    s32 item_in_hand;
     u8 pad47C[0xD24];
     u8 o11A0[0x40];
-    f32 unk_11E0;
+    f32 look_cam_yaw;
     u8 pad11E4[0x1C];
-    f32 unk_1200;
+    f32 look_cam_pitch;
     u8 pad1204[0x8C];
-    vu0_v4 unk_1290;
+    vu0_v4 look_cam_facing;
     u8 pad12A0[0x2C];
     s32 unk_12CC;
     u8 pad12D0[0x8];
     s32 unk_12D8;
     u8 pad12DC[0x50];
-    f32 unk_132C;
+    f32 look_eye_height;
     u8 pad1330[0x6D6];
-    u8 unk_1A06;
+    u8 gravity_mode;
     u8 pad1A07[0xA];
-    u8 unk_1A11;
+    u8 pickup_instant;
     u8 pad1A12[0x2E];
     u8 o1A40[0x10];
     u8 pad1A50[0xA00];
-    s32 unk_2450;
+    s32 camera_request;
     u8 pad2454[0x22];
     u8 unk_2476;
     u8 pad2477[0x4D];
     u8 unk_24C4;
     u8 unk_24C5;
     u8 pad24C6[0x3];
-    u8 unk_24C9;
+    u8 local_player;
     u8 pad24CA[0x50];
     u8 unk_251A;
     u8 pad251B[0x5];
@@ -85,18 +85,18 @@ typedef struct HeroSpawnRecord {
     struct MpLocalHeroesUnk2524 *mob;
     s32 unk_2528;
     u8 pad252C[0x4];
-    HeroSpawnCamera *unk_2530;
+    HeroSpawnCamera *own_camera;
     O2534_00661A40 *unk_2534;
     f32 unk_2538;
     f32 unk_253C;
     f32 unk_2540;
-    s32 unk_2544;
-    s32 unk_2548;
-    s32 unk_254C;
+    s32 player_index;
+    s32 team;
+    s32 vehicle_mode;
     u8 pad2550[0x4];
     u8 unk_2554;
     u8 pad2555[0x3];
-    struct MpLocalHeroesUnk2558 *unk_2558;
+    struct MpLocalHeroesUnk2558 *net_data;
     u8 pad255C[0x3];
     u8 unk_255F;
     u8 pad2560[0x1DAC];
@@ -167,7 +167,7 @@ extern void hero_reset_body_mp(u8 *);
    method table. Returns the record. */
 static __inline__ HeroSpawnRecord *Ctor_00661A40(HeroSpawnRecord *p) {
     hero_construct_base_mp((u8 *)p);
-    p->unk_2544 = -1;
+    p->player_index = -1;
     p->vt = D_L39_0047B3A0;
     return p;
 }
@@ -255,13 +255,13 @@ void hero_spawn_local_mp_us(s32 idx) {
     v0.y = 25.0f;
     v0.z = 25.0f;
     ((HeroSpawnMethods *)g->vt)->unk_24(g, m, &v0, &v1, slot);
-    g->unk_2548 = mp_match_settings_ptr_us->teams[g->unk_2544];
-    mp_player_objects_us[g->unk_2544] = g;
-    autoaim_table_add((u32)g->mob, g->unk_2544);
-    if (g->unk_2548 == 0) {
+    g->team = mp_match_settings_ptr_us->teams[g->player_index];
+    mp_player_objects_us[g->player_index] = g;
+    autoaim_table_add((u32)g->mob, g->player_index);
+    if (g->team == 0) {
         g->mob->unk_BE |= 0x10;
         g->mob->unk_BE &= ~8;
-    } else if (g->unk_2548 == 1) {
+    } else if (g->team == 1) {
         g->mob->unk_BE |= 8;
         g->mob->unk_BE &= ~0x10;
     }
@@ -271,13 +271,13 @@ void hero_spawn_local_mp_us(s32 idx) {
     SetF_00661A40(&g->unk_2476, 15.0f);
     SetF_00661A40(&g->unk_2554, 15.0f);
     g->unk_255F = 0xFF;
-    g->unk_1A11 = 0;
+    g->pickup_instant = 0;
     g->unk_24C4 = 0;
     g->unk_24C5 = 0;
-    g->unk_2530 = &mp_game_cameras_us[idx];
-    g->unk_24C9 = idx;
+    g->own_camera = &mp_game_cameras_us[idx];
+    g->local_player = idx;
     g->unk_2528 = 0;
-    g->unk_254C = 0;
+    g->vehicle_mode = 0;
     g->unk_2534 = mp_local_player_pads_us[idx];
     if (*mp_local_player_count_us >= 3) {
         pad_set_input_delay_mp(g->unk_2534, 2);
@@ -286,7 +286,7 @@ void hero_spawn_local_mp_us(s32 idx) {
     }
     g->unk_2534->unk_56C = pad_history_push;
     g->unk_2534->unk_570 = g->o430C;
-    g->unk_32C = 12;
+    g->timer = 12;
     if (*mp_local_player_count_us >= 2) {
         g->mob->unk_62 = 0;
     }
@@ -296,36 +296,36 @@ void hero_spawn_local_mp_us(s32 idx) {
         vu0_v4 v40;
         struct HeroSpawnLocalRecord *p = g->unk_2520;
 
-        g->unk_1F4 = p->unk_10;
-        g->unk_1E0 = p->unk_14;
-        g->unk_1E4 = p->unk_18;
+        g->radius = p->unk_10;
+        g->capsule_top = p->unk_14;
+        g->capsule_bottom = p->unk_18;
         mp_spawn_point_choose(g, &v20, &v30, 1);
-        g->unk_A0 = v20;
-        g->unk_B0 = v30;
-        g->unk_2530->unk_10 = v30;
-        matrix_from_angles_us(&g->unk_20, &g->unk_B0);
-        mat3_from_euler_vu0_us(g->mob->unk_C0, &g->unk_B0);
-        if (g->unk_40.z < 0.866f) {
-            g->unk_1A06 = 1;
+        g->position = v20;
+        g->rotation = v30;
+        g->own_camera->unk_10 = v30;
+        matrix_from_angles_us(&g->matrix_x, &g->rotation);
+        mat3_from_euler_vu0_us(g->mob->unk_C0, &g->rotation);
+        if (g->matrix_z.z < 0.866f) {
+            g->gravity_mode = 1;
         }
         hero_l39_ground_probe_mp(g);
-        g->unk_1200 = 0.0f;
-        g->unk_1290 = g->unk_20;
-        g->unk_11E0 = g->unk_B0.z;
-        hero_point_local_mp((u8 *)g, g->unk_E0, 1, g->unk_1200, g->unk_1200, 0.7f);
-        mat3_from_euler_vu0_us(g->unk_2530->o380, &v30);
-        if (mp_player_settings_us.unk_A4[g->unk_2544] == 1) {
-            g->unk_132C = 2.0f;
+        g->look_cam_pitch = 0.0f;
+        g->look_cam_facing = g->matrix_x;
+        g->look_cam_yaw = g->rotation.z;
+        hero_point_local_mp((u8 *)g, g->unk_E0, 1, g->look_cam_pitch, g->look_cam_pitch, 0.7f);
+        mat3_from_euler_vu0_us(g->own_camera->o380, &v30);
+        if (mp_player_settings_us.unk_A4[g->player_index] == 1) {
+            g->look_eye_height = 2.0f;
         } else {
-            g->unk_132C = 1.15f;
+            g->look_eye_height = 1.15f;
         }
-        vec_set_length_us(&v40, &g->unk_40, g->unk_132C);
-        vec_add_ab(&v40, &v40, &g->unk_A0);
-        fps_cam_init_us(g->o11A0, (vu0_q *)&v40, (s32)g->unk_424, g->unk_B0.z, 0.0f);
+        vec_set_length_us(&v40, &g->matrix_z, g->look_eye_height);
+        vec_add_ab(&v40, &v40, &g->position);
+        fps_cam_init_us(g->o11A0, (vu0_q *)&v40, (s32)g->unk_424, g->rotation.z, 0.0f);
         g->unk_12CC = idx;
-        g->unk_12D8 = g->unk_2544;
-        dir_from_angles_us(&g->unk_1290, 1.0f, g->unk_11E0, -g->unk_1200);
-        fps_cam_reset(g->o11A0, &v40, g->unk_B0.z, 0.0f);
+        g->unk_12D8 = g->player_index;
+        dir_from_angles_us(&g->look_cam_facing, 1.0f, g->look_cam_yaw, -g->look_cam_pitch);
+        fps_cam_reset(g->o11A0, &v40, g->rotation.z, 0.0f);
         hero_eye_update_mp_us(g);
         if (g->mob != 0) {
             g->mob->unk_30 = 0xFF;
@@ -338,7 +338,7 @@ void hero_spawn_local_mp_us(s32 idx) {
             g->mob->unk_68->unk_30 = GetF_00661A40(&g->unk_2476);
             g->mob->unk_68->unk_34 = 0xF;
             g->mob->unk_68->unk_40 = 0.65f;
-            g->mob->unk_68->unk_38 = g->unk_2548;
+            g->mob->unk_68->unk_38 = g->team;
             g->mob->unk_68->unk_3E = 1;
             g->mob->unk_24[0x46] = 5;
             g->mob->unk_7E |= 2;
@@ -349,11 +349,11 @@ void hero_spawn_local_mp_us(s32 idx) {
             net_camera_invert_x_us[i][slot] = mp_player_settings_us.unk_44[i][idx];
             net_camera_speeds_us[i][slot] = mp_player_settings_us.unk_74[i][idx];
         }
-        net_create_player_data_us(g->unk_2544, &v20, &v30, &D_001DAAA0_sda[g->unk_251A], g->unk_251A, g->unk_2548,
-                      GetF_00661A40(&g->unk_2476), g->unk_478, &g->unk_2558);
-        net_smooth_reset(g->unk_2558->track, &v20, 0);
+        net_create_player_data_us(g->player_index, &v20, &v30, &D_001DAAA0_sda[g->unk_251A], g->unk_251A, g->team,
+                      GetF_00661A40(&g->unk_2476), g->item_in_hand, &g->net_data);
+        net_smooth_reset(g->net_data->track, &v20, 0);
     }
-    g->unk_00 = ((struct O4_00661A40 *)g->unk_2558->unk_04)->unk_38;
+    g->collector_uid = ((struct O4_00661A40 *)g->net_data->unk_04)->unk_38;
     mp_weapon_give(g->o1A40, 0xB, 0);
     mp_weapon_give(g->o1A40, 0xE, 0);
     if (current_level_mp_us == 0x7F9) {
@@ -369,14 +369,14 @@ void hero_spawn_local_mp_us(s32 idx) {
     if (mp_match_settings_ptr_us->options.charge_boots != 0) {
         mp_weapon_give(g->o1A40, 0xF, 0);
     }
-    g->unk_2450 = 0;
+    g->camera_request = 0;
     hero_camera_publish_mp(g);
     camera_reset_follow_mp(idx, 1);
     hero_reset_body_mp((u8 *)g);
-    g->unk_2558->unk_C60 = -1;
-    g->unk_2558->unk_C64 = -1;
-    g->unk_2538 = g->unk_A0.x;
-    g->unk_253C = g->unk_A0.y;
-    g->unk_2540 = g->unk_A0.z;
+    g->net_data->unk_C60 = -1;
+    g->net_data->unk_C64 = -1;
+    g->unk_2538 = g->position.x;
+    g->unk_253C = g->position.y;
+    g->unk_2540 = g->position.z;
 }
 /* localdecomp:end func_L39_0065F168 */

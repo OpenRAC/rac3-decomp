@@ -247,14 +247,14 @@ s32 vi_buf_create(ViBufCreateView *vi_buf, s32 data, s32 tags, s32 block_count, 
   ViBufSemaParam semaphore_param;
   vi_buf->unk_00 = data;
   vi_buf->block_count = block_count;
-  vi_buf->unk_50 = time_stamps;
-  vi_buf->unk_54 = time_stamp_count;
+  vi_buf->timestamps = time_stamps;
+  vi_buf->timestamp_capacity = time_stamp_count;
   semaphore_param.unk_08 = 1;
-  vi_buf->unk_04 = (tags & 0xFFFFFFF) | 0x20000000;
+  vi_buf->tags = (tags & 0xFFFFFFF) | 0x20000000;
   semaphore_param.unk_04 = 1;
   new_var = &semaphore_param;
-  vi_buf->unk_18 = block_count << 11;
-  vi_buf->unk_40 = create_sema_syscall(new_var);
+  vi_buf->total_size = block_count << 11;
+  vi_buf->sema = create_sema_syscall(new_var);
   ((s32 (*)(void *))vi_buf_reset)(vi_buf);
   vi_buf->unk_48 = 0;
   return 1;
@@ -326,13 +326,13 @@ void vi_buf_begin_put(vi_buf, span1, size1, span2, size2)
   s32 free_size;
   s32 reserved_blocks;
   s32 write_offset;
-  wait_sema_syscall(((ViBuf *) vi_buf)->unk_40);
-  dma_blocks = ((ViBuf *) vi_buf)->unk_10;
+  wait_sema_syscall(((ViBuf *) vi_buf)->sema);
+  dma_blocks = ((ViBuf *) vi_buf)->queued_blocks;
   pending_size = ((ViBuf *) vi_buf)->unk_14;
   reserved_blocks = dma_blocks + 2;
   buffer_size = ((ViBuf *) vi_buf)->unk_18;
   write_offset = ((s32) ((((((ViBuf *) vi_buf)->rewound_index) + dma_blocks) << 0xB) + pending_size)) % buffer_size;
-  free_size = (((((ViBuf *) vi_buf)->unk_08) - reserved_blocks) << 0xB) - pending_size;
+  free_size = (((((ViBuf *) vi_buf)->block_count) - reserved_blocks) << 0xB) - pending_size;
   ;
   if ((buffer_size - write_offset) >= free_size)
   {
@@ -349,7 +349,7 @@ void vi_buf_begin_put(vi_buf, span1, size1, span2, size2)
     *size2 = free_size - ((((ViBuf *) vi_buf)->unk_18) - write_offset);
   }
   dma_blocks = reserved_blocks;
-  ((void (*)(s32, s32, s32, s32)) signal_sema_syscall)(((ViBuf *) vi_buf)->unk_40, free_size, dma_blocks, write_offset);
+  ((void (*)(s32, s32, s32, s32)) signal_sema_syscall)(((ViBuf *) vi_buf)->sema, free_size, dma_blocks, write_offset);
 }
 /* localdecomp:end func_003B1858 */
 
@@ -456,25 +456,25 @@ s32 vi_buf_restart_dma(ViBuf *vi_buf) {
     u32 bit_position = saved_bp & 0x7F;
     u32 buffered_qwords = ((saved_bp >> 16) & 3) + ((saved_bp >> 8) & 0xF);
     u32 madr = vi_buf->dma - buffered_qwords * 16;
-    u32 qwc = vi_buf->unk_24 + buffered_qwords;
-    u32 chcr = vi_buf->unk_28 | 0x100;
+    u32 qwc = vi_buf->saved_in_qwc + buffered_qwords;
+    u32 chcr = vi_buf->saved_in_chcr | 0x100;
     u32 tadr = vi_buf->tadr;
-    wait_sema_syscall_short(vi_buf->unk_40);
+    wait_sema_syscall_short(vi_buf->sema);
     if (madr < vi_buf->unk_00) {
         s32 tag;
         s32 m;
         qwc = (vi_buf->unk_00 - madr) >> 4;
-        tadr = vi_buf->unk_04 & 0xFFFFFFF;
-        madr += vi_buf->unk_08 << 11;
+        tadr = vi_buf->tags & 0xFFFFFFF;
+        madr += vi_buf->block_count << 11;
         tag = 0;
         if (vi_buf->dma != vi_buf->unk_00) {
-            tag = vi_buf->dma == vi_buf->unk_00 + (vi_buf->unk_08 << 11) ? 0 : 3;
+            tag = vi_buf->dma == vi_buf->unk_00 + (vi_buf->block_count << 11) ? 0 : 3;
         }
-        chcr = (vi_buf->unk_28 & 0xFFFFFFF) | (tag << 28) | 0x100;
-        m = (vi_buf->unk_08 - vi_buf->rewound_index) % vi_buf->unk_08;
-        if (m < 0 || m >= vi_buf->unk_10) {
-            vi_buf->rewound_index = vi_buf->unk_08 - 1;
-            vi_buf->unk_10 = vi_buf->unk_10 + 1;
+        chcr = (vi_buf->saved_in_chcr & 0xFFFFFFF) | (tag << 28) | 0x100;
+        m = (vi_buf->block_count - vi_buf->rewound_index) % vi_buf->block_count;
+        if (m < 0 || m >= vi_buf->queued_blocks) {
+            vi_buf->rewound_index = vi_buf->block_count - 1;
+            vi_buf->queued_blocks = vi_buf->queued_blocks + 1;
         }
     } else {
         s32 a = vi_buf_dma_index(vi_buf, vi_buf->dma);
@@ -482,23 +482,23 @@ s32 vi_buf_restart_dma(ViBuf *vi_buf) {
         if (a != b) {
             s32 tag;
             s32 m;
-            tadr = (vi_buf->unk_04 + a * 16) & 0xFFFFFFF;
+            tadr = (vi_buf->tags + a * 16) & 0xFFFFFFF;
             qwc = (vi_buf->unk_00 + (a << 11) - madr) >> 4;
-            tag = vi_buf->unk_00 + (vi_buf->dma - vi_buf->unk_00) % (u32)(vi_buf->unk_08 << 11) == vi_buf->unk_00 + (((vi_buf->rewound_index + vi_buf->unk_10) % vi_buf->unk_08) << 11) ? 0 : 3;
-            chcr = (vi_buf->unk_28 & 0xFFFFFFF) | (tag << 28) | 0x100;
-            m = (b + vi_buf->unk_08 - vi_buf->rewound_index) % vi_buf->unk_08;
-            if (m < 0 || m >= vi_buf->unk_10) {
+            tag = vi_buf->unk_00 + (vi_buf->dma - vi_buf->unk_00) % (u32)(vi_buf->block_count << 11) == vi_buf->unk_00 + (((vi_buf->rewound_index + vi_buf->queued_blocks) % vi_buf->block_count) << 11) ? 0 : 3;
+            chcr = (vi_buf->saved_in_chcr & 0xFFFFFFF) | (tag << 28) | 0x100;
+            m = (b + vi_buf->block_count - vi_buf->rewound_index) % vi_buf->block_count;
+            if (m < 0 || m >= vi_buf->queued_blocks) {
                 vi_buf->rewound_index = b;
-                vi_buf->unk_10 = vi_buf->unk_10 + 1;
+                vi_buf->queued_blocks = vi_buf->queued_blocks + 1;
             }
         }
     }
-    if (vi_buf->unk_2C != 0 && vi_buf->unk_30 != 0) {
-        *(volatile u32 *)0x1000B010 = vi_buf->unk_2C;
-        *(volatile u32 *)0x1000B020 = vi_buf->unk_30;
-        dma_ipu_from_set_chcr(vi_buf->unk_34 | 0x100);
+    if (vi_buf->saved_out_madr != 0 && vi_buf->saved_out_qwc != 0) {
+        *(volatile u32 *)0x1000B010 = vi_buf->saved_out_madr;
+        *(volatile u32 *)0x1000B020 = vi_buf->saved_out_qwc;
+        dma_ipu_from_set_chcr(vi_buf->saved_out_chcr | 0x100);
     }
-    if (vi_buf->unk_10 != 0) {
+    if (vi_buf->queued_blocks != 0) {
         if (*(volatile s32 *)0x10002010 < 0) { do {} while (*(volatile s32 *)0x10002010 < 0); }
         *(volatile u32 *)0x10002000 = bit_position;
         if (*(volatile s32 *)0x10002010 < 0) { do {} while (*(volatile s32 *)0x10002010 < 0); }
@@ -506,12 +506,12 @@ s32 vi_buf_restart_dma(ViBuf *vi_buf) {
     *(volatile u32 *)0x1000B410 = madr;
     *(volatile u32 *)0x1000B430 = tadr;
     *(volatile u32 *)0x1000B420 = qwc;
-    if (vi_buf->unk_10 != 0) {
+    if (vi_buf->queued_blocks != 0) {
         dma_ipu_to_set_chcr(chcr);
     }
-    *(volatile u32 *)0x10002010 = vi_buf->unk_3C;
-    vi_buf->unk_44 = 1;
-    signal_sema_syscall_short(vi_buf->unk_40);
+    *(volatile u32 *)0x10002010 = vi_buf->saved_ipu_ctrl;
+    vi_buf->active = 1;
+    signal_sema_syscall_short(vi_buf->sema);
     return 1;
 }
 /* localdecomp:end func_003B1C98 */
@@ -564,7 +564,7 @@ typedef struct {
     /* 0x0C */ u8 unk_0C[0x44];
     /* 0x50 */ ViBufTimeStamp *unk_50;
     /* 0x54 */ s32 unk_54;
-    /* 0x58 */ s32 unk_58;
+    /* 0x58 */ s32 count;
     /* 0x5C */ s32 unk_5C;
 } ViBufTrimView;
 /* Trims queued time stamps whose data the new entry's data overwrites, emptying any that are
@@ -581,9 +581,9 @@ s32 vi_buf_trim_time_stamps(ViBufTrimView *vi_buf, ViBufTimeStamp *new_stamp) {
     long lim;
 
     ok = 1;
-    index = (vi_buf->unk_5C - vi_buf->unk_58 + vi_buf->unk_54) % vi_buf->unk_54;
+    index = (vi_buf->unk_5C - vi_buf->count + vi_buf->unk_54) % vi_buf->unk_54;
     buffer_size = vi_buf->unk_08 << 11;
-    if (vi_buf->unk_58 > 0) {
+    if (vi_buf->count > 0) {
         entry = &vi_buf->unk_50[index];
         if (entry->size != 0 && new_stamp->size != 0) {
             lim = -1;
@@ -602,9 +602,9 @@ s32 vi_buf_trim_time_stamps(ViBufTrimView *vi_buf, ViBufTimeStamp *new_stamp) {
                             entry->position = 0;
                             entry->size = 0;
                         }
-                        c = vi_buf->unk_58 - 1;
+                        c = vi_buf->count - 1;
                         if (c < 0) c = 0;
-                        vi_buf->unk_58 = c;
+                        vi_buf->count = c;
                     }
                 } else {
                     ok = 0;

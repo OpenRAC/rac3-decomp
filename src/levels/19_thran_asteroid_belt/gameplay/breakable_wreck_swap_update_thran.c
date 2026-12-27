@@ -34,14 +34,14 @@ void breakable_wreck_swap_update_thran(struct Moby *moby) {
         s32 bangle_count;
         moby_class_bangles(moby, &bangle_mask, &bangle_count);
         moby->bangles = bangle_mask;
-        if (pvars->unk_30 <= 0.0f) pvars->unk_30 = 30.0f;
-        if (pvars->unk_34 <= 0) pvars->unk_30 = 30.0f;
+        if (pvars->damage.health <= 0.0f) pvars->damage.health = 30.0f;
+        if (pvars->damage.max_health <= 0) pvars->damage.health = 30.0f;
         moby_set_state(moby, 1, -1);
     }
     if (enemy_take_hit_from_pvars(moby, 0, 0, 0) != 0) {
-        pvars->unk_36 = pvars->unk_150;
+        pvars->damage.hit_delay = pvars->unk_150;
     }
-    if (pvars->unk_30 <= 0.0f) {
+    if (pvars->damage.health <= 0.0f) {
         axis_ptr = &axis;
         *axis_ptr = *(vu0_v4 *)&moby->matrix[2];
         vec_set_length(axis_ptr, axis_ptr, 0.040000003f);

@@ -2,6 +2,7 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_20.h"
 #include "names/us/levels/shared.h"
+#include "structs/enemy.h"
 #include "structs/final_boss_records.h"
 #include "structs/moby.h"
 
@@ -15,8 +16,8 @@ typedef struct {
 } SoldierBotL20TorsoMoby;
 typedef struct {
     /* 0x000 */ u8 unk_00[0x220];
-    /* 0x220 */ vu0_v4 unk_220;
-    /* 0x230 */ u8 unk_230[0xA0];
+    /* 0x220 */ struct TargetInfo target_info;
+    /* 0x240 */ u8 unk_240[0x90];
     /* 0x2D0 */ u8 unk_2D0[0xFC];
     /* 0x3CC */ u8 direction[4];
     /* 0x3D0 */ u8 unk_3D0[4];
@@ -69,7 +70,7 @@ void soldier_bot_l20_frame_end_us(struct Moby *a0) {
             a0->shadow_range = 0x16;
         }
     }
-    vec_sub_ba(&v, &p->unk_220, &a0->position);
+    vec_sub_ba(&v, &p->target_info.position, &a0->position);
     matrix_invert_rotation(m, a0->matrix);
     vec_rotate_by_matrix_us(&v, &v, m);
     if (v.x > 0.0f || soldier_bot_l20_torso_in_aim_anim(p->moby) != 0) {

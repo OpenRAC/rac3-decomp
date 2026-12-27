@@ -57,7 +57,7 @@ s32 megabot_turret_aim_us(struct Moby *a0, struct MegabotRecord2 *a1, u8 *tgt) {
         } else {
             s = -5.0f;
         }
-        n = a1->unk_35C;
+        n = a1->ticks_left;
         if (n > 0) {
             f = (f32)n / (f32)a1->unk_38C;
             f = s + (1.0f - f) * 10.0f;
@@ -71,7 +71,7 @@ s32 megabot_turret_aim_us(struct Moby *a0, struct MegabotRecord2 *a1, u8 *tgt) {
     } else {
         qzero(&a1->unk_400);
         joint_layer_drive(a1->unk_260, a1->unk_3A0, megabot_cannon_joint_first_us, 0.0299999993f, 0.300000012f);
-        qzero(&a1->unk_480);
+        qzero(&a1->target);
         joint_layer_drive(a1->unk_260, a1->unk_420, megabot_cannon_joint_second_us[0], 0.0299999993f, 0.300000012f);
     }
     return fabs_asm(angle_sub_us(a1->unk_370, yaw)) < 0.08726646f;

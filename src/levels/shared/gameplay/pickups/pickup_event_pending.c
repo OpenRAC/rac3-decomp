@@ -172,7 +172,7 @@ extern s32 moby_is_class_1b0b(void *);
 
 /*
  * Tells whether a player may take a pickup. The player must be alive (checked through scrambled
- * values: state, vehicle flags, health above 0). struct WeaponRow ammo, random weapon and special pickups
+ * values: state, vehicle flags, health above 0). Weapon ammo, random weapon and special pickups
  * (`moby_has_attachment`, 00422540, 00422560) are always allowed; the health pickup
  * (`moby_is_class_1af2`) only when health is below the maximum. The static decoders read values
  * the game keeps scrambled in the player struct.

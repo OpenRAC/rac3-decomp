@@ -79,7 +79,7 @@ void dma_link_texture_side_chain(void) {
     ((u32 *)front_dma_cursor)[3] = 0;
     front_dma_cursor = (int)(((u32 *)front_dma_cursor) + 4);
     ((u32 *)skip_tag)[0] = next_tag;
-    skip_tag->unk_04 = front_dma_cursor;
+    skip_tag->packet_write = front_dma_cursor;
     skip_tag->unk_08 = 0;
     skip_tag->unk_0C = 0;
 }
@@ -163,7 +163,7 @@ void configure_graphics_setup_dma_chain(void) {
         ((u32 *)front_dma_cursor)[3] = 0;
         front_dma_cursor = (int)(((u32 *)front_dma_cursor) + 4);
         ((u32 *)skip_tag)[0] = next_tag;
-        skip_tag->unk_04 = front_dma_cursor;
+        skip_tag->packet_write = front_dma_cursor;
         skip_tag->unk_08 = 0;
         skip_tag->unk_0C = 0;
     }

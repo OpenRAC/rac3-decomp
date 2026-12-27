@@ -4,6 +4,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vu0.h"
+#include "structs/enemy.h"
 #include "structs/moby_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
@@ -34,7 +35,7 @@ extern void vec_scale(f32 *, void *, f32) __asm__("func_0038CE20");
    given, a random one of that kind, or the record's default), blends to it, and sets the
    knock-back velocity and facing from direction. Returns 1 if a reaction was started. Same code
    as `moby_start_hit_reaction`. */
-s32 moby_start_hit_reaction(struct Moby *moby, KnockbackState *reaction, f32 *direction, s32 kind, s32 sequence) {
+s32 moby_start_hit_reaction(struct Moby *moby, struct HitReaction *reaction, f32 *direction, s32 kind, s32 sequence) {
     u8 cc[2];
     f32 down[4] __attribute__((aligned(16)));
     f32 offset[4] __attribute__((aligned(16)));
@@ -54,39 +55,39 @@ s32 moby_start_hit_reaction(struct Moby *moby, KnockbackState *reaction, f32 *di
     if (sequence != -1) {
         chosen_sequence = sequence;
     }
-    c = reaction->unk_24;
-    d = reaction->unk_28;
-    speed = reaction->speed;
-    up_speed = reaction->up_speed;
-    g = reaction->unk_2C;
+    c = reaction->hit_acceleration;
+    d = reaction->hit_fall_acceleration;
+    speed = reaction->hit_speed;
+    up_speed = reaction->hit_up_speed;
+    g = reaction->damping;
     if (t != 0) {
-        reaction->unk_30 = *t;
-        reaction->unk_34 = *t;
+        reaction->probe_range = *t;
+        reaction->probe_offset = *t;
     }
-    reaction->unk_14 = 0;
+    reaction->idle_ticks = 0;
     started = 1;
     switch (kind) {
     case 1:
     default:
         started = 0;
-        reaction->unk_07 = 0xFF;
+        reaction->pulse.to[0] = 0xFF;
         break;
     case 2:
-        reaction->unk_07 = 0xFF;
+        reaction->pulse.to[0] = 0xFF;
         if (sequence != -1) {
-            moby_get_reaction_values(moby, sequence, &speed, &up_speed, &c, &d, &ee, &f, &g, &reaction->start_key);
-            moby_anim_blend(moby, sequence, reaction->start_key, 2);
+            moby_get_reaction_values(moby, sequence, &speed, &up_speed, &c, &d, &ee, &f, &g, &reaction->light_hit_key);
+            moby_anim_blend(moby, sequence, reaction->light_hit_key, 2);
             moby->anim_time = moby->anim_step;
-        } else if (moby_pick_reaction_sequence(moby, 0, &chosen_sequence, &speed, &up_speed, &c, &d, &ee, &f, &g, &reaction->start_key)) {
-            moby_anim_blend(moby, chosen_sequence, reaction->start_key, 2);
+        } else if (moby_pick_reaction_sequence(moby, 0, &chosen_sequence, &speed, &up_speed, &c, &d, &ee, &f, &g, &reaction->light_hit_key)) {
+            moby_anim_blend(moby, chosen_sequence, reaction->light_hit_key, 2);
             moby->anim_time = moby->anim_step;
-        } else if (!moby_pick_reaction_sequence(moby, 1, &chosen_sequence, &speed, &up_speed, &c, &d, &ee, &f, &g, &reaction->start_key)) {
-            if (reaction->unk_11 != 0xFF) {
+        } else if (!moby_pick_reaction_sequence(moby, 1, &chosen_sequence, &speed, &up_speed, &c, &d, &ee, &f, &g, &reaction->light_hit_key)) {
+            if (reaction->light_hit_sequence != 0xFF) {
                 speed *= 0.5f;
                 up_speed *= 0.5f;
-                ee = reaction->unk_6C;
-                f = reaction->unk_6D;
-                moby_anim_blend(moby, reaction->unk_11, reaction->start_key, 2);
+                ee = reaction->hit_frames[0];
+                f = reaction->hit_frames[1];
+                moby_anim_blend(moby, reaction->light_hit_sequence, reaction->light_hit_key, 2);
                 moby->anim_time = moby->anim_step;
             } else {
                 started = 0;
@@ -94,30 +95,30 @@ s32 moby_start_hit_reaction(struct Moby *moby, KnockbackState *reaction, f32 *di
         }
         break;
     case 3:
-        reaction->unk_07 = 0xFF;
+        reaction->pulse.to[0] = 0xFF;
         if (sequence != -1) {
-            moby_get_reaction_values(moby, sequence, &speed, &up_speed, &c, &d, &ee, &f, &g, &reaction->start_key2);
-            moby_anim_blend(moby, sequence, reaction->start_key2, 2);
+            moby_get_reaction_values(moby, sequence, &speed, &up_speed, &c, &d, &ee, &f, &g, &reaction->heavy_hit_key);
+            moby_anim_blend(moby, sequence, reaction->heavy_hit_key, 2);
             moby->anim_time = moby->anim_step;
-        } else if (moby_pick_reaction_sequence(moby, 1, &chosen_sequence, &speed, &up_speed, &c, &d, &ee, &f, &g, &reaction->start_key2)) {
-            moby_anim_blend(moby, chosen_sequence, reaction->start_key2, 2);
+        } else if (moby_pick_reaction_sequence(moby, 1, &chosen_sequence, &speed, &up_speed, &c, &d, &ee, &f, &g, &reaction->heavy_hit_key)) {
+            moby_anim_blend(moby, chosen_sequence, reaction->heavy_hit_key, 2);
             moby->anim_time = moby->anim_step;
-        } else if (moby_pick_reaction_sequence(moby, 0, &chosen_sequence, &speed, &up_speed, &c, &d, &ee, &f, &g, &reaction->start_key2)) {
-            moby_anim_blend(moby, chosen_sequence, reaction->start_key2, 2);
+        } else if (moby_pick_reaction_sequence(moby, 0, &chosen_sequence, &speed, &up_speed, &c, &d, &ee, &f, &g, &reaction->heavy_hit_key)) {
+            moby_anim_blend(moby, chosen_sequence, reaction->heavy_hit_key, 2);
             moby->anim_time = moby->anim_step;
-        } else if (reaction->unk_12 != 0xFF) {
+        } else if (reaction->heavy_hit_sequence != 0xFF) {
             speed *= 0.75f;
             up_speed *= 0.75f;
-            ee = reaction->unk_6E;
-            f = reaction->unk_6F;
-            moby_anim_blend(moby, reaction->unk_12, reaction->start_key2, 2);
+            ee = reaction->hit_frames[2];
+            f = reaction->hit_frames[3];
+            moby_anim_blend(moby, reaction->heavy_hit_sequence, reaction->heavy_hit_key, 2);
             moby->anim_time = moby->anim_step;
         } else {
             started = 0;
         }
         break;
     case 6:
-        reaction->unk_07 = 0xFF;
+        reaction->pulse.to[0] = 0xFF;
         if (sequence != -1) {
             moby_get_reaction_values(moby, sequence, &speed, &up_speed, &c, &d, &ee, &f, &g, &cc[0]);
             moby_anim_blend(moby, chosen_sequence, 0, 2);
@@ -130,29 +131,29 @@ s32 moby_start_hit_reaction(struct Moby *moby, KnockbackState *reaction, f32 *di
         }
         break;
     case 4:
-        reaction->unk_07 = 0xFF;
-        reaction->unk_38 |= 1;
+        reaction->pulse.to[0] = 0xFF;
+        reaction->flags |= 1;
         moby->collision = 0;
         moby->mode_flags &= 0xEFFF;
         if (sequence != -1) {
-            moby_get_reaction_values(moby, sequence, &speed, &up_speed, &c, &d, &ee, &f, &g, &reaction->start_key3);
-            moby_anim_blend(moby, chosen_sequence, reaction->start_key3, 2);
+            moby_get_reaction_values(moby, sequence, &speed, &up_speed, &c, &d, &ee, &f, &g, &reaction->death_key);
+            moby_anim_blend(moby, chosen_sequence, reaction->death_key, 2);
             moby->anim_time = moby->anim_step;
-        } else if (moby_pick_reaction_sequence(moby, 3, &chosen_sequence, &speed, &up_speed, &c, &d, &ee, &f, &g, &reaction->start_key3)) {
-            moby_anim_blend(moby, chosen_sequence, reaction->start_key3, 2);
+        } else if (moby_pick_reaction_sequence(moby, 3, &chosen_sequence, &speed, &up_speed, &c, &d, &ee, &f, &g, &reaction->death_key)) {
+            moby_anim_blend(moby, chosen_sequence, reaction->death_key, 2);
             moby->anim_time = moby->anim_step;
-        } else if (reaction->unk_16 != 0xFF) {
-            ee = reaction->unk_72;
-            f = reaction->unk_73;
-            moby_anim_blend(moby, reaction->unk_16, reaction->start_key3, 2);
+        } else if (reaction->death_sequence != 0xFF) {
+            ee = reaction->death_stop_frame;
+            f = reaction->death_end_frame;
+            moby_anim_blend(moby, reaction->death_sequence, reaction->death_key, 2);
             moby->anim_time = moby->anim_step;
         } else {
             started = 0;
         }
         break;
     case 5:
-        reaction->unk_07 = 0xFF;
-        reaction->unk_38 |= 2;
+        reaction->pulse.to[0] = 0xFF;
+        reaction->flags |= 2;
         moby->collision = 0;
         moby->mode_flags &= 0xEFFF;
         if (sequence != -1) {
@@ -162,18 +163,18 @@ s32 moby_start_hit_reaction(struct Moby *moby, KnockbackState *reaction, f32 *di
         } else if (moby_pick_reaction_sequence(moby, 4, &chosen_sequence, &speed, &up_speed, &c, &d, &ee, &f, &g, &cc[1])) {
             moby_anim_blend(moby, chosen_sequence, 0, 2);
             moby->anim_time = moby->anim_step;
-        } else if (reaction->unk_17 != 0xFF) {
+        } else if (reaction->launched_death_sequence != 0xFF) {
             speed *= 1.5f;
             up_speed *= 1.5f;
-            ee = reaction->unk_72;
-            f = reaction->unk_73;
-            moby_anim_blend(moby, reaction->unk_17, 0, 2);
+            ee = reaction->death_stop_frame;
+            f = reaction->death_end_frame;
+            moby_anim_blend(moby, reaction->launched_death_sequence, 0, 2);
             moby->anim_time = moby->anim_step;
         } else {
             started = 0;
         }
-        reaction->unk_90 = 0.125663713f;
-        reaction->unk_94 = 0.50265485f;
+        reaction->rotation.x = 0.125663713f;
+        reaction->rotation.y = 0.50265485f;
         break;
     }
     moby_hit_flash_start_front(moby, reaction);
@@ -184,7 +185,7 @@ s32 moby_start_hit_reaction(struct Moby *moby, KnockbackState *reaction, f32 *di
                 if (s < 1.0f) s = 1.0f;
                 func_003C5180_003C56E0(&moby->position, down, 0);
                 vec_set_length((s32)reversed, (s32)direction, -1.0f);
-                vec_pack_scaled_bytes(reversed, &reaction->angle);
+                vec_pack_scaled_bytes(reversed, &reaction->turn_target);
                 {
                     f32 t = vec3_dot(down, direction);
                     vec_set_length((s32)offset, (s32)down, t);
@@ -199,14 +200,14 @@ s32 moby_start_hit_reaction(struct Moby *moby, KnockbackState *reaction, f32 *di
                 if (vec_length((s32)direction) < 1.0f) {
                     vec_set_length((s32)direction, (s32)direction, 1.0f);
                 }
-                vec_scale(&reaction->unk_80, direction, speed);
+                vec_scale(&reaction->velocity.x, direction, speed);
                 vec_set_length((s32)offset, (s32)down, -up_speed * s);
                 {
                     vu0_q x, y;
-                    __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*(Vec4f *)&reaction->unk_80));
+                    __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*(Vec4f *)&reaction->velocity.x));
                     __asm__("lqc2 %0, %1" : "=j"(y) : "m"(*(Vec4f *)offset));
                     __asm__("vadd.xyz %0, %1, %2" : "=j"(x) : "j"(x), "j"(y));
-                    __asm__("sqc2 %1, %0" : "=m"(*(Vec4f *)&reaction->unk_80) : "j"(x));
+                    __asm__("sqc2 %1, %0" : "=m"(*(Vec4f *)&reaction->velocity.x) : "j"(x));
                 }
             } else {
                 steer_reaction_direction(moby, direction, direction, 5.0f, 0.7853982f, 4.0f);
@@ -216,22 +217,22 @@ s32 moby_start_hit_reaction(struct Moby *moby, KnockbackState *reaction, f32 *di
                 if (direction[2] < 1.0f) {
                     direction[2] = 1.0f;
                 }
-                reaction->unk_80 = direction[0] * speed;
-                reaction->unk_84 = direction[1] * speed;
-                reaction->unk_88 = direction[2] * up_speed;
-                reaction->angle = angle_add(fast_atan2(direction[0], direction[1]), 3.1415901f);
+                reaction->velocity.x = direction[0] * speed;
+                reaction->velocity.y = direction[1] * speed;
+                reaction->velocity.z = direction[2] * up_speed;
+                reaction->turn_target = angle_add(fast_atan2(direction[0], direction[1]), 3.1415901f);
             }
-            if (reaction->unk_76 != 0 && kind < 4) {
-                reaction->unk_4C = 0.0f;
-                reaction->unk_50 = 0.0f;
-                reaction->unk_54 = -1.0f;
-                reaction->unk_60 = -1.0f;
+            if (reaction->keeps_speed != 0 && kind < 4) {
+                reaction->acceleration = 0.0f;
+                reaction->fall_acceleration = 0.0f;
+                reaction->stop_frame = -1.0f;
+                reaction->end_frame = -1.0f;
             } else {
-                reaction->unk_54 = ee;
-                reaction->unk_60 = f;
-                reaction->unk_4C = c;
-                reaction->unk_50 = d;
-                reaction->unk_2C = g;
+                reaction->stop_frame = ee;
+                reaction->end_frame = f;
+                reaction->acceleration = c;
+                reaction->fall_acceleration = d;
+                reaction->damping = g;
             }
         }
         return 1;

@@ -21,12 +21,12 @@
 
 typedef struct {
     /* 0x000 */ u8 unk_00[0x220];
-    /* 0x220 */ vu0_v4 unk_220;
-    /* 0x230 */ u8 unk_230[0x1BC];
+    /* 0x220 */ struct TargetInfo target_info;
+    /* 0x240 */ u8 unk_240[0x1AC];
     /* 0x3EC */ struct Moby *q;
     /* 0x3F0 */ u8 unk_3F0[0x18];
-    /* 0x408 */ s16 unk_408;
-    /* 0x40A */ s16 unk_40A;
+    /* 0x408 */ s16 aim_pitch;
+    /* 0x40A */ s16 aim_yaw;
     /* 0x40C */ u8 unk_40C[4];
     /* 0x410 */ SoldierBotJointLayer r;
 } SoldierBotTorsoPlaceView;
@@ -677,13 +677,13 @@ void soldier_bot_update(struct Moby *moby) {
                 if (moby_state_entered(moby) != 0) {
                     pvars->torso->state = 4;
                     soldier_bot_start_move_anim((struct Moby *)moby);
-                    nav_goal_set_moby(moby, pvars->target, (u8 *)&pvars->nav_goal);
+                    nav_goal_set_moby(moby, pvars->target, (u8 *)&pvars->nav_goal.waypoint.x);
                 }
-                if (pvars->target != pvars->nav_target) {
-                    nav_goal_set_moby(moby, pvars->target, (u8 *)&pvars->nav_goal);
+                if (pvars->target != pvars->nav_goal.goal_moby) {
+                    nav_goal_set_moby(moby, pvars->target, (u8 *)&pvars->nav_goal.waypoint.x);
                 }
-                nav_goal_update(moby, (u8 *)&pvars->nav_goal, 0, 0);
-                walker_step_weaving(moby, (u8 *)&pvars->nav_goal, pvars->weave_yaw);
+                nav_goal_update(moby, (u8 *)&pvars->nav_goal.waypoint.x, 0, 0);
+                walker_step_weaving(moby, (u8 *)&pvars->nav_goal.waypoint.x, pvars->weave_yaw);
                 if ((soldier_bot_target_ahead(moby) != 0) && (moby->state_time >= 0x33)
                     && ((moby->state_time >= 0x65) || (rand_below(0x32) == 0)) && (soldier_bot_path_clear_high(moby) != 0)) {
                     if (soldier_bot_no_ally_in_line_of_fire((u8 *)moby) != 0) {
@@ -702,14 +702,14 @@ void soldier_bot_update(struct Moby *moby) {
                 soldier_bot_start_move_anim((struct Moby *)moby);
                 pvars->legs_and_torso = s;
                 if (pvars->delayed == 0) {
-                    nav_goal_set_moby(moby, pvars->target, (u8 *)&pvars->nav_goal);
+                    nav_goal_set_moby(moby, pvars->target, (u8 *)&pvars->nav_goal.waypoint.x);
                 }
             }
             if (pvars->delayed != 0) {
                 walker_frame_move_to(moby, (u8 *)&pvars->target->position);
             } else {
-                u8 *r = (u8 *)&pvars->nav_goal;
-                if (pvars->target != pvars->nav_target) {
+                u8 *r = (u8 *)&pvars->nav_goal.waypoint.x;
+                if (pvars->target != pvars->nav_goal.goal_moby) {
                     nav_goal_set_moby(moby, pvars->target, r);
                 }
                 nav_goal_update(moby, r, 0, 0);
@@ -737,14 +737,14 @@ void soldier_bot_update(struct Moby *moby) {
                     soldier_bot_start_move_anim((struct Moby *)moby);
                     if (pvars->delayed == 0) {
                         sp20.q = *(vu0_q *)&pvars->goal;
-                        nav_goal_set_point(moby, &sp20, (u8 *)&pvars->nav_goal);
+                        nav_goal_set_point(moby, &sp20, (u8 *)&pvars->nav_goal.waypoint.x);
                     }
                 }
                 if (pvars->delayed != 0) {
                     r = walker_frame_move_to_003560C8(moby, (u8 *)&pvars->goal);
                 } else {
-                    nav_goal_update(moby, (u8 *)&pvars->nav_goal, 0, 0);
-                    r = walker_step_facing_point(moby, (u8 *)&pvars->nav_goal);
+                    nav_goal_update(moby, (u8 *)&pvars->nav_goal.waypoint.x, 0, 0);
+                    r = walker_step_facing_point(moby, (u8 *)&pvars->nav_goal.waypoint.x);
                     if (soldier_bot_is_flying((u8 *)moby) != 0) {
                         if (pvars->step != 0) {
                             walker_turn_towards_point(moby, (u8 *)&pvars->aim_point);
@@ -757,9 +757,9 @@ void soldier_bot_update(struct Moby *moby) {
                     }
                 }
                 if (r & 3) {
-                    pvars->walker.timer++;
+                    pvars->walker.blocked_frames++;
                 }
-                if (pvars->walker.timer > 0x32) {
+                if (pvars->walker.blocked_frames > 0x32) {
                     *(vu0_q *)&pvars->goal = *(vu0_q *)&moby->position;
                 }
             }
@@ -796,7 +796,7 @@ void soldier_bot_update(struct Moby *moby) {
                     r = walker_follow_path_by_index(moby, pvars->attack_path);
                 }
                 if (soldier_bot_is_flying((u8 *)moby) != 0) {
-                    struct SoldierBotRecord3 *pf = (struct SoldierBotRecord3 *)((u8 *)&pvars->walker.walker);
+                    struct SoldierBotRecord3 *pf = (struct SoldierBotRecord3 *)((u8 *)&pvars->walker.radius);
                     if (pvars->step != 0) {
                         walker_turn_towards_point(moby, (u8 *)&pvars->aim_point);
                     } else if (dist2_xy((u8 *)&moby->position, &((vu0_q *)&map_path_table[pvars->attack_path]->pts)[pf->unk_C8]) < 25.0f) {
@@ -866,7 +866,7 @@ void soldier_bot_update(struct Moby *moby) {
                     r = walker_follow_path_by_index(moby, pvars->enter_path);
                 }
                 if (soldier_bot_is_flying((u8 *)moby) != 0) {
-                    struct SoldierBotRecord3 *pf = (struct SoldierBotRecord3 *)((u8 *)&pvars->walker.walker);
+                    struct SoldierBotRecord3 *pf = (struct SoldierBotRecord3 *)((u8 *)&pvars->walker.radius);
                     if (pvars->step != 0) {
                         walker_turn_towards_point(moby, (u8 *)&pvars->aim_point);
                     } else if (dist2_xy((u8 *)&moby->position, &((vu0_q *)&map_path_table[pvars->enter_path]->pts)[pf->unk_C8]) < 25.0f) {
@@ -1273,7 +1273,7 @@ void soldier_bot_update(struct Moby *moby) {
         if (moby_state_entered(moby) != 0) {
             pvars->torso->state = 0;
             walker_set_params(moby, 0.012f, 0.15f, 0.020943953f, 0.17453294f);
-            nav_goal_set_moby(moby, pvars->target, (u8 *)&pvars->nav_goal);
+            nav_goal_set_moby(moby, pvars->target, (u8 *)&pvars->nav_goal.waypoint.x);
             pvars->step = 2;
             if ((moby->prev_seq != 0xF) && (moby->cur_seq != 0xF)) {
                 soldier_bot_anim_blend(moby, 0xF, 0, 2);
@@ -1300,8 +1300,8 @@ void soldier_bot_update(struct Moby *moby) {
             if (pvars->delayed != 0) {
                 walker_frame_move_to(moby, (u8 *)&pvars->target->position);
             } else {
-                u8 *r = (u8 *)&pvars->nav_goal;
-                if (pvars->target != pvars->nav_target) {
+                u8 *r = (u8 *)&pvars->nav_goal.waypoint.x;
+                if (pvars->target != pvars->nav_goal.goal_moby) {
                     nav_goal_set_moby(moby, pvars->target, r);
                 }
                 nav_goal_update(moby, r, 0, 0);
@@ -1424,15 +1424,15 @@ void soldier_bot_torso_place(struct Moby *moby) {
 
     pvars = moby->pvar;
     torso = pvars->q;
-    yaw_state = &pvars->unk_40A;
+    yaw_state = &pvars->aim_yaw;
     if (!(moby->mode_flags & 0x100)) {
         mat3_from_euler_vu0(&moby->matrix[0], &moby->rotation);
     }
     if (torso->state & 8) {
         qzero(&torso->rotation);
         torso->state &= 0xFC;
-        pvars->unk_40A = 0;
-        pvars->unk_408 = 0;
+        pvars->aim_yaw = 0;
+        pvars->aim_pitch = 0;
     }
     loc = 0;
     moby_pose_chain(moby, 1, &loc, &joint_matrix);
@@ -1446,15 +1446,15 @@ void soldier_bot_torso_place(struct Moby *moby) {
     }
     if (torso->state & 4) {
         up = joint_matrix.unk_20;
-        if (pvars->unk_408 != 1) {
+        if (pvars->aim_pitch != 1) {
             vA0 = torso->matrix[2];
             vec_sub_ab(&vB0, &up, &vA0);
             lenA = lensq_cc2e8(&vB0);
             f20 = (((soldier_bot_torso_up_follow_step * 5.0f + 2.0f) / 6.0f) * ((soldier_bot_torso_up_follow_step * 5.0f + 2.0f) / 6.0f));
             if (float_within(0.0f, lenA, f20)) {
-                pvars->unk_408 = 1;
+                pvars->aim_pitch = 1;
             } else {
-                pvars->unk_408 = 0;
+                pvars->aim_pitch = 0;
                 vec_scale(&vB0, &vB0, sqrt_asm(f20 / lenA));
                 vec_add_ab(&up, &vB0, &vA0);
                 vec_set_length(&up, &up, 1.0f);
@@ -1462,15 +1462,15 @@ void soldier_bot_torso_place(struct Moby *moby) {
         }
     } else {
         up = joint_matrix.unk_60;
-        if (pvars->unk_408 != 2) {
+        if (pvars->aim_pitch != 2) {
             vA0 = torso->matrix[2];
             vec_sub_ab(&vB0, &up, &vA0);
             lenB = lensq_cc2e8(&vB0);
             f20 = (((soldier_bot_torso_up_follow_step * 5.0f + 2.0f) / 6.0f) * ((soldier_bot_torso_up_follow_step * 5.0f + 2.0f) / 6.0f));
             if (float_within(0.0f, lenB, f20)) {
-                pvars->unk_408 = 2;
+                pvars->aim_pitch = 2;
             } else {
-                pvars->unk_408 = 0;
+                pvars->aim_pitch = 0;
                 vec_scale(&vB0, &vB0, sqrt_asm(f20 / lenB));
                 vec_add_ab(&up, &vB0, &vA0);
                 vec_set_length(&up, &up, 1.0f);
@@ -1483,7 +1483,7 @@ void soldier_bot_torso_place(struct Moby *moby) {
         f21 = f21 * 4.0f;
     }
     if (torso->state & 1) {
-        vec_sub_ba(&forward, &pvars->unk_220, &torso->position);
+        vec_sub_ba(&forward, &pvars->target_info.position, &torso->position);
         f23 = 0.0f;
         dot = vec3_dot(&up, &forward);
         vec_scale(&vA0, &up, dot);
@@ -1564,7 +1564,7 @@ void soldier_bot_torso_place(struct Moby *moby) {
         }
         vec_scale(&vD0, &moby->matrix[2], f20);
         vec_add_ba(&vE0, &vD0, &moby->position);
-        vec_sub_ba(&vD0, &pvars->unk_220, &vE0);
+        vec_sub_ba(&vD0, &pvars->target_info.position, &vE0);
         vec_set_length(&vD0, &vD0, 1.0f);
         vec_rotate_by_matrix(&vD0, &vD0, &vA0);
         if (vD0.x < soldier_bot_aim_min_forward) {
@@ -1628,7 +1628,7 @@ s32 soldier_bot_update_common(u8 *moby_bytes) {
             pvars->torso->lod_dist = 0;
         }
     }
-    if (pvars->damage.unk_30 != 0 || pvars->damage.unk_2E != 0 || pvars->damage.life_state == 2) {
+    if (pvars->damage.sucked_in != 0 || pvars->damage.swallowed != 0 || pvars->damage.life_state == 2) {
         soldier_bot_destroy(moby_bytes, 0);
         moby_remove(moby_bytes);
         return 1;
@@ -1731,45 +1731,45 @@ s32 soldier_bot_init(u8 *moby_bytes) {
  pvars->reaction.behavior=3;
  pvars->unk_3C0=(pvars->unk_3C0*5+2)/6;
  pvars->reaction.state=6;
- pvars->reaction.start_animation=16;
- pvars->reaction.unk_12=17;
+ pvars->reaction.light_hit_sequence=16;
+ pvars->reaction.heavy_hit_sequence=17;
  pvars->reaction.probe_range=0.6875f;
  pvars->reaction.probe_offset=0.9375f;
- pvars->reaction.unk_1C=0.30000001192092896f;
- pvars->reaction.unk_20=0.020000001415610313f;
- pvars->reaction.unk_24=0.006000000052154064f;
- pvars->reaction.unk_28=0.026000000536441803f;
+ pvars->reaction.hit_speed=0.30000001192092896f;
+ pvars->reaction.hit_up_speed=0.020000001415610313f;
+ pvars->reaction.hit_acceleration=0.006000000052154064f;
+ pvars->reaction.hit_fall_acceleration=0.026000000536441803f;
  pvars->reaction.damping=0.000800000037997961f;
  pvars->reaction.repel=0.150000006f;
- pvars->reaction.unk_6C[0]=6;
- pvars->reaction.unk_6C[1]=12;
- pvars->walker.spline_index=pvars->unk_404;
+ pvars->reaction.hit_frames[0]=6;
+ pvars->reaction.hit_frames[1]=12;
+ pvars->walker.boundary_path=pvars->unk_404;
  pvars->reaction.finish_frame=27;
- pvars->reaction.unk_6C[2]=6;
- pvars->reaction.unk_6C[3]=12;
+ pvars->reaction.hit_frames[2]=6;
+ pvars->reaction.hit_frames[3]=12;
  pvars->reaction.heavy_hit_share=0.5f;
  pvars->reaction.light_hit_share=0.200000003f;
  pvars->reaction.collision_id=pvars->unk_404;
- pvars->walker.walker=0.6875f;
- pvars->walker.unk_04=0.3125f;
- pvars->reaction.unk_77=1;
- pvars->reaction.unk_78=0;
- pvars->reaction.unk_79=0;
+ pvars->walker.radius=0.6875f;
+ pvars->walker.clearance=0.3125f;
+ pvars->reaction.no_flinch=1;
+ pvars->reaction.light_hit_key=0;
+ pvars->reaction.heavy_hit_key=0;
  *(s16 *)&pvars->reaction.flags=0;
  pvars->reaction.checks_ground=1;
- pvars->walker.unk_08=1.25f;
- pvars->walker.unk_0C=2.1875f;
- pvars->walker.unk_10=1.658062816f;
+ pvars->walker.step_up=1.25f;
+ pvars->walker.step_down=2.1875f;
+ pvars->walker.max_slope=1.658062816f;
  pvars->walker.turn_limit=0.8726646304f;
- pvars->walker.unk_2C=0.003920000046491623f;
+ pvars->walker.gravity=0.003920000046491623f;
 
  walker_set_params((struct Moby *)moby,0.012000000104308128f,0.15000000596046448f,0.020943952724337578f,0.1745329350233078f);
- pvars->damage.unk_28=20;
- pvars->damage.unk_2A=14;
+ pvars->damage.look_distance=20;
+ pvars->damage.look_height=14;
  if(!pvars->damage.max_health) {pvars->damage.max_health=10;pvars->damage.health=10.0f;}
  pvars->damage.life_state=1;
- pvars->damage.unk_09=0;
- pvars->damage.unk_0F=0;
+ pvars->damage.hit_sound=0;
+ pvars->damage.suckable=0;
  pvars->damage.aim_height=1.6f;
  torso=moby_spawn(0x1610,0x80);
  pvars->torso=torso;
@@ -1846,10 +1846,10 @@ configured:
  }
  if(pvars->delayed) {
   pvars->walker.flags|=4;
-  pvars->walker.unk_08=0.7f;
-  pvars->walker.unk_0C=0.7f;
+  pvars->walker.step_up=0.7f;
+  pvars->walker.step_down=0.7f;
   moby->mode_flags|=0x100;
-  pvars->walker.unk_10=12.566371f;
+  pvars->walker.max_slope=12.566371f;
   pvars->walker.flags|=1;
  }
  if(pvars->flying) {
@@ -1923,17 +1923,17 @@ void soldier_bot_deploy(struct Moby *moby, u8 *pos, s32 deployer, f32 yaw)
     pvars->moby->state = 0xC;
     pvars->moby->mode_flags &= ~2;
     pvars->moby->mode_flags &= ~4;
-    pvars->unk_3B0 = 0.5f;
-    moby->scale = moby->pclass->scale * pvars->unk_3B0;
-    pvars->moby->scale = pvars->moby->pclass->scale * pvars->unk_3B0;
+    pvars->grow = 0.5f;
+    moby->scale = moby->pclass->scale * pvars->grow;
+    pvars->moby->scale = pvars->moby->pclass->scale * pvars->grow;
     pvars->deployer = deployer;
-    vec_scale(&pvars->unk_110, &moby->matrix[0], 0.080000006f);
+    vec_scale(&pvars->walker_velocity, &moby->matrix[0], 0.080000006f);
     pvars->unk_100 = 0;
-    pvars->unk_F8 = 0;
-    pvars->unk_FC = 0;
-    pvars->unk_110.z = 0.040000003f;
-    qzero(&pvars->unk_C0);
-    pvars->unk_148 = -1;
+    pvars->ground_moby = 0;
+    pvars->ground_z = 0;
+    pvars->walker_velocity.z = 0.040000003f;
+    qzero(&pvars->ground_normal);
+    pvars->ground_material = -1;
     moby_set_state(moby, 8, 5);
     moby_anim_cut(moby, 0x11, 1);
     moby_anim_cut(&pvars->moby->bsphere, 0x11, 1);
@@ -1972,15 +1972,15 @@ void soldier_bot_destroy(struct Moby *moby, s32 quiet) {
     u16 *member;
     struct Moby *other;
 
-    if (level_current == 0x11 && (pvars->unk_60 != 0 || pvars->unk_47 == 0x87)) {
+    if (level_current == 0x11 && (pvars->damage.sucked_in != 0 || pvars->damage.weapon == 0x87)) {
         machine_gun_enemy_kill_count = machine_gun_enemy_kill_count + 1;
         if (machine_gun_enemy_kill_count >= 0x28) {
             skill_point_award(0x13);
         }
     }
     if (quiet == 0) {
-        if (pvars->unk_60 == 0 && pvars->unk_5E == 0) {
-            if (pvars->unk_3E != 2) {
+        if (pvars->damage.sucked_in == 0 && pvars->damage.swallowed == 0) {
+            if (pvars->damage.life_state != 2) {
                 vu0_v4 pos;
                 s32 debris_variant = 1;
                 s32 debris_mask = 7;
@@ -2137,7 +2137,7 @@ s32 soldier_bot_short_line_check(struct Moby *moby, f32 height)
     *(vu0_q *)&from = *(vu0_q *)&moby->position;
     pvars = moby->pvar;
     from.z += height;
-    vec_sub_ba(&to, &pvars->target_220, &from);
+    vec_sub_ba(&to, &pvars->target_info.position, &from);
     to.z = 0.0f;
     vec_set_length(&to, &to, 3.0f);
     vec_add_ab(&to, &to, &from);
@@ -2146,7 +2146,7 @@ s32 soldier_bot_short_line_check(struct Moby *moby, f32 height)
     }
     hit_moby = coll_hit_moby[0];
     result = 0;
-    if (hit_moby != 0 && (hit_moby->oclass == 0x1625 || hit_moby == (u8 *)(void *)pvars->target_230)) {
+    if (hit_moby != 0 && (hit_moby->oclass == 0x1625 || hit_moby == (u8 *)(void *)pvars->target_info.target)) {
         result = 1;
     }
     return result;
@@ -2170,7 +2170,7 @@ s32 soldier_bot_has_line_of_fire(struct Moby *moby)
 
     pvars = moby->pvar;
     moby_point_position((s32)pvars->moby, 0, &muzzle);
-    *(vu0_q *)&target = *(vu0_q *)&pvars->target_220;
+    *(vu0_q *)&target = *(vu0_q *)&pvars->target_info.position;
     moby_list_coll_on();
     hit = coll_line(&muzzle, &target, 0x10, moby, 0);
     if (hit != 0) {
@@ -2187,7 +2187,7 @@ s32 soldier_bot_has_line_of_fire(struct Moby *moby)
         u8 *blocker = coll_hit_moby[0];
         result = 0;
         if (blocker != 0) {
-            result = blocker == (u8 *)(void *)pvars->target_230;
+            result = blocker == (u8 *)(void *)pvars->target_info.target;
         }
     }
     return result;
@@ -2206,10 +2206,10 @@ s32 soldier_bot_no_ally_in_line_of_fire(struct Moby *moby)
 
     pvars = moby->pvar;
     moby_point_position((s32)pvars->moby, 0, muzzle);
-    if (coll_line(muzzle, &pvars->target_220, 0, moby, 0)) {
+    if (coll_line(muzzle, &pvars->target_info.position, 0, moby, 0)) {
         hit_moby = coll_hit_moby[0];
         if (hit_moby != 0 && hit_moby->oclass == 5669) {
-            return hit_moby == (u8 *)(void *)pvars->target_230;
+            return hit_moby == (u8 *)(void *)pvars->target_info.target;
         }
     }
     return 1;
@@ -2234,7 +2234,7 @@ void soldier_bot_fire(struct Moby *moby)
     vu0_v4 muzzle_matrix[4];
 
     pvars = moby->pvar;
-    target = pvars->target_220;
+    target = pvars->target_info.position;
     /* Without a line of fire, one shot in four gets the random offset. */
     if (rand_below(4) == 0 && soldier_bot_has_line_of_fire(moby) == 0) {
         vec_random_direction_length(&scatter, 0.8f, 1.2f);
@@ -2252,7 +2252,7 @@ void soldier_bot_fire(struct Moby *moby)
     vec_add_ba(&muzzle, &muzzle, &barrel);
     vec_sub_ab(&velocity, &target, &muzzle);
     vec_set_length(&velocity, &velocity, 0.200000018f);
-    projectile_1c33_spawn(moby, pvars->target_230, &muzzle, &velocity, pvars->damage);
+    projectile_1c33_spawn(moby, pvars->target_info.target, &muzzle, &velocity, pvars->damage);
     moby_play_sound(3, 0, moby);
 }
 /* localdecomp:end func_L05_0035AD60 */

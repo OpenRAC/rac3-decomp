@@ -119,7 +119,7 @@ void mission_controller_update_us(struct Moby *m) {
                     if (t == 0x7FF) {
                         struct MissionControllerRecord *p;
                         ship_sequence_skip();
-                        p = level_cuboids_l01_us + (v->unk_28 << 7);
+                        p = level_cuboids_l01_us + (v->cuboid_index2 << 7);
                         hero_teleport(&p->position, &p->angles, 0x74, 1);
                     } else if (mission_select_by_id(m, v, t) != 0) {
                         if (obj != 0) v->triggered = 1;
@@ -202,13 +202,13 @@ void mission_controller_update_us(struct Moby *m) {
             screen_fade_level_us = 2.0f;
             break;
         }
-        if (obj != 0 && v->unk_2C == -1) {
+        if (obj != 0 && v->cuboid_index3 == -1) {
             vt->unk_04(obj, &b);
             vt->unk_08(obj, &c);
             vt->unk_0C(obj, &a);
             s = 5.0f;
         } else {
-            struct MissionControllerRecord *p = level_cuboids_l01_us + (v->unk_2C << 7);
+            struct MissionControllerRecord *p = level_cuboids_l01_us + (v->cuboid_index3 << 7);
             s = 5.0f;
             c = p->angles;
             b = p->view_dir;
@@ -217,10 +217,10 @@ void mission_controller_update_us(struct Moby *m) {
         }
         if (moby_state_entered(m) != 0) {
             if (v->unk_40 == 0) {
-                if (obj != 0 && v->unk_2C == -1) {
+                if (obj != 0 && v->cuboid_index3 == -1) {
                     vt->unk_00(obj);
                 } else {
-                    struct MissionControllerRecord *p = level_cuboids_l01_us + (v->unk_28 << 7);
+                    struct MissionControllerRecord *p = level_cuboids_l01_us + (v->cuboid_index2 << 7);
                     if (obj != 0) hero_teleport(&p->position, &p->angles, 0x31, 1);
                     else hero_teleport(&p->position, &p->angles, 0x74, 1);
                 }
@@ -262,13 +262,13 @@ void mission_controller_update_us(struct Moby *m) {
         break;
     case 5: {
         f32 s;
-        if (obj != 0 && v->unk_2C == -1) {
+        if (obj != 0 && v->cuboid_index3 == -1) {
             vt->unk_04(obj, &b);
             vt->unk_08(obj, &c);
             vt->unk_0C(obj, &a);
             s = 5.0f;
         } else {
-            struct MissionControllerRecord *p = level_cuboids_l01_us + (v->unk_2C << 7);
+            struct MissionControllerRecord *p = level_cuboids_l01_us + (v->cuboid_index3 << 7);
             s = 5.0f;
             c = p->angles;
             b = p->view_dir;

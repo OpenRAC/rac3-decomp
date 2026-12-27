@@ -96,7 +96,7 @@ state4:
                 moby_anim_blend_us(a0, 1, 0, 0);
             }
         } else if (v == 1) {
-            p->unk_50 = (f32)p->unk_54;
+            p->damage_record.health = (f32)p->damage_record.max_health;
             moby_set_state(a0, p->state, -1);
         }
     }

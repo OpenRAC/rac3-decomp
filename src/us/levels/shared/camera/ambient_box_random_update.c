@@ -57,7 +57,7 @@ void ambient_box_random_update_us(struct AmbientBoxRandomRecord *self) {
         if (slot->unk_100 == self && *(&slot->state) != 0) {
             return;
         }
-        if (timer_tick_us(&sub->unk_0C) != 0) {
+        if (timer_tick_us(&sub->timer) != 0) {
             n = level_sound_play_at_object(sub->sound_index, 0, self, 0x400);
             sub->sound_slot = n;
             if (n != -1) {
@@ -72,7 +72,7 @@ void ambient_box_random_update_us(struct AmbientBoxRandomRecord *self) {
                 *(vu0_q *)&((AmbientBoxRandomUpdateData *)(D_001A30B0_003ECFF0 + (sub->sound_slot << 7)))->unk_E0 = *(vu0_q *)&v;
             }
             if (sub->unk_08 > 0) {
-                sub->unk_0C = (s32)((f32)(sub->unk_04 + rand_below_us(sub->unk_08 - sub->unk_04)) * 60.0f);
+                sub->timer = (s32)((f32)(sub->unk_04 + rand_below_us(sub->unk_08 - sub->unk_04)) * 60.0f);
             }
         } else {
             sub->sound_slot = -1;

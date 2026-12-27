@@ -22,9 +22,9 @@
 typedef struct {
     vu0_q saved;
     u8 pad10[4];
-    f32 unk_14;
+    f32 stretch;
     u8 pad18[4];
-    f32 unk_1C;
+    f32 lag_turn;
     struct UpdateObject *effect;
     s32 handle;
     s32 level;
@@ -393,45 +393,45 @@ void plasma_whip_update_us(UpdateObject *self)
             v = vt->fn();
         if (level_custom_gravity_us || gravity_cylinder_mode || hero_us.gravity_boots_on) {
             if (whip_gravity_switch_frame_us < hero_us.state_timer) {
-                vars->unk_14 = D_L01_001DD6A8_00356110;
-                vars->unk_1C = whip_gravity_lag_turn_late_us;
+                vars->stretch = D_L01_001DD6A8_00356110;
+                vars->lag_turn = whip_gravity_lag_turn_late_us;
             } else {
-                vars->unk_14 = whip_gravity_stretch_early_us;
-                vars->unk_1C = whip_gravity_lag_turn_early_us;
+                vars->stretch = whip_gravity_stretch_early_us;
+                vars->lag_turn = whip_gravity_lag_turn_early_us;
             }
         } else if (!v) {
             hero_us.anim_rate = 1.1f;
             if (hero_us.state_timer >= 7) {
                 if (((u8 *)hero_us.body_moby)[0x42] == 0x19) {
-                    approach_float_us(&vars->unk_14, 0.6f, 0.200000018f);
-                    approach_float_us(&vars->unk_1C, 0.8f, 0.150000006f);
+                    approach_float_us(&vars->stretch, 0.6f, 0.200000018f);
+                    approach_float_us(&vars->lag_turn, 0.8f, 0.150000006f);
                 } else {
                     if (D_L01_001DD698_00356110)
-                        approach_float_us(&vars->unk_14, 0.9f, 0.200000018f);
-                    approach_float_us(&vars->unk_1C, 0.9f, 0.150000006f);
+                        approach_float_us(&vars->stretch, 0.9f, 0.200000018f);
+                    approach_float_us(&vars->lag_turn, 0.9f, 0.150000006f);
                 }
             } else {
                 if (D_L01_001DD698_00356110)
-                    vars->unk_14 = 0.25f;
-                vars->unk_1C = 0.5f;
+                    vars->stretch = 0.25f;
+                vars->lag_turn = 0.5f;
             }
         } else {
             hero_us.anim_rate = 1.1f;
             if (hero_us.state_timer >= 15) {
                 if (D_L01_001DD698_00356110)
-                    approach_float_us(&vars->unk_14, 0.9f, 0.200000018f);
+                    approach_float_us(&vars->stretch, 0.9f, 0.200000018f);
                 if (hero_us.anim_changing)
-                    vars->unk_1C = 0.4f;
+                    vars->lag_turn = 0.4f;
                 else
-                    vars->unk_1C = 0.9f;
+                    vars->lag_turn = 0.9f;
                 if (((u8 *)hero_us.body_moby)[0x42] == 0x19) {
-                    approach_float_us(&vars->unk_14, 0.3f, 0.183333337f);
-                    approach_float_us(&vars->unk_1C, 0.5f, 0.150000006f);
+                    approach_float_us(&vars->stretch, 0.3f, 0.183333337f);
+                    approach_float_us(&vars->lag_turn, 0.5f, 0.150000006f);
                 }
             } else {
                 if (D_L01_001DD698_00356110)
-                    approach_float_us(&vars->unk_14, 0.25f, 0.100000009f);
-                approach_float_us(&vars->unk_1C, 0.5f, 0.0333333351f);
+                    approach_float_us(&vars->stretch, 0.25f, 0.100000009f);
+                approach_float_us(&vars->lag_turn, 0.5f, 0.0333333351f);
             }
         }
     } else if (hero_us.state == 0x14 && hero_us.state_timer >= 7) {
@@ -442,31 +442,31 @@ void plasma_whip_update_us(UpdateObject *self)
         if (!v) {
             if (hero_us.state_timer >= 21) {
                 if (D_L01_001DD698_00356110)
-                    vars->unk_14 = 0.8f;
-                vars->unk_1C = 0.8f;
+                    vars->stretch = 0.8f;
+                vars->lag_turn = 0.8f;
             } else {
                 if (D_L01_001DD698_00356110)
-                    approach_float_us(&vars->unk_14, 0.7f, 0.100000009f);
-                approach_float_us(&vars->unk_1C, 0.7f, 0.0333333351f);
+                    approach_float_us(&vars->stretch, 0.7f, 0.100000009f);
+                approach_float_us(&vars->lag_turn, 0.7f, 0.0333333351f);
             }
         } else {
             if (hero_us.state_timer >= 21) {
                 if (D_L01_001DD698_00356110)
-                    vars->unk_14 = 0.7f;
-                vars->unk_1C = 0.7f;
+                    vars->stretch = 0.7f;
+                vars->lag_turn = 0.7f;
             } else {
                 if (D_L01_001DD698_00356110)
-                    approach_float_us(&vars->unk_14, 0.5f, 0.100000009f);
-                approach_float_us(&vars->unk_1C, 0.5f, 0.0333333351f);
+                    approach_float_us(&vars->stretch, 0.5f, 0.100000009f);
+                approach_float_us(&vars->lag_turn, 0.5f, 0.0333333351f);
             }
         }
     } else {
         if (hero_us.item_slots[0].moby && vars->effect) {
-            approach_float_us(&vars->unk_1C, 0.9f, 0.0333333351f);
-            approach_float_us(&vars->unk_14, 0.5f, 0.0333333351f);
+            approach_float_us(&vars->lag_turn, 0.9f, 0.0333333351f);
+            approach_float_us(&vars->stretch, 0.5f, 0.0333333351f);
         } else {
-            vars->unk_14 = *(f32 *)&D_L01_001DD694_00356110;
-            vars->unk_1C = 0.0f;
+            vars->stretch = *(f32 *)&D_L01_001DD694_00356110;
+            vars->lag_turn = 0.0f;
         }
     }
 

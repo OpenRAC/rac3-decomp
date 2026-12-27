@@ -4,24 +4,25 @@
 #include "names/levels/level_31.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/gameplay/vidcomic/vidcomic_enemy_update.h"
+#include "structs/enemy.h"
 #include "structs/hero.h"
 #include "structs/moby.h"
 #include "structs/gameplay_types.h"
 
 
 typedef struct {
-    u8 pad0[0x44];
-    u8 damage;
-    u8 pad45[0x4B];
-    vu0_v4 move;
-    u8 padA0[0x10];
-    f32 unk_B0;
-    f32 gravity;
-    s32 unk_B8;
-    s32 zone;
-    s32 cuboid_index;
-    f32 radius;
-    u8 light_handle[4];
+    /* 0x000 */ u8  pad0[0x30];
+    /* 0x030 */ struct DamageRecord damage_record;
+    /* 0x070 */ u8 unk_70[0x20];
+    /* 0x090 */ vu0_v4  move;
+    /* 0x0A0 */ u8  padA0[0x10];
+    /* 0x0B0 */ f32  unk_B0;
+    /* 0x0B4 */ f32  gravity;
+    /* 0x0B8 */ s32  unk_B8;
+    /* 0x0BC */ s32  zone;
+    /* 0x0C0 */ s32  cuboid_index;
+    /* 0x0C4 */ f32  radius;
+    /* 0x0C8 */ u8  light_handle[4];
 } VidcomicEnemyVars;
 
 /* localdecomp:start func_L31_003480E0 */
@@ -119,7 +120,7 @@ void vidcomic_enemy_update(struct Moby *moby) {
             vu0_v4 d;
             vec_sub_ba(&d, hero_position, &moby->position);
             vec_set_length(&d, &d, 1.0f);
-            vidcomic_ball_damage(moby, &d, 1, 2, 0, 0, (f32)vars->damage, vars->radius);
+            vidcomic_ball_damage(moby, &d, 1, 2, 0, 0, (f32)vars->damage_record.damage, vars->radius);
         }
         break;
     case 0x42:
@@ -296,18 +297,17 @@ void vidcomic_enemy_update(struct Moby *moby) {
 /* localdecomp:start func_L31_00348BD8 */
 
 typedef struct {
-    u8 pad0[0x30];
-    f32 unk_30;
-    u8 pad34[0x70 - 0x34];
-    u8 pulse[7];
-    u8 unk_77;
-    u8 pad78[0x90 - 0x78];
-    vu0_v4 unk_90;
-    u8 padA0[4];
-    s32 unk_A4;
-    u8 padA8[0xC8 - 0xA8];
-    u8 light_handle[4];
-    s32 color;
+    /* 0x000 */ u8  pad0[0x30];
+    /* 0x030 */ struct DamageRecord damage;
+    /* 0x070 */ u8  pulse[7];
+    /* 0x077 */ u8  unk_77;
+    /* 0x078 */ u8  pad78[0x90 - 0x78];
+    /* 0x090 */ vu0_v4  unk_90;
+    /* 0x0A0 */ u8  padA0[4];
+    /* 0x0A4 */ s32  timer;
+    /* 0x0A8 */ u8  padA8[0xC8 - 0xA8];
+    /* 0x0C8 */ u8  light_handle[4];
+    /* 0x0CC */ s32  color;
 } VidcomicEnemyUpkeepVars;
 
 typedef struct {
@@ -366,7 +366,7 @@ void vidcomic_enemy_upkeep(struct Moby *moby) {
     vu0_v4 body_pos;
     f32 light_size;
 
-    timer_tick(&vars->unk_A4);
+    timer_tick(&vars->timer);
     moby_colour_pulse_update(moby, vars->pulse);
     moby_point_position(moby, 1, &light_pos);
     vars->color = colour_lerp(vidcomic_enemy_glow_color_a, vidcomic_enemy_glow_color_b,
@@ -381,13 +381,13 @@ void vidcomic_enemy_upkeep(struct Moby *moby) {
     hit = damage_queue_get(moby, 0x10000, 0);
     if (hit != 0) {
         moby->hit = 0xFF;
-        if (0.0f < hit->damage && ((C_00348BD8 *)hit->attacker)->unk_AA != 0x1644 && moby->state != 0x42 && moby->state != 2 && vars->unk_A4 <= 0) {
+        if (0.0f < hit->damage && ((C_00348BD8 *)hit->attacker)->unk_AA != 0x1644 && moby->state != 0x42 && moby->state != 2 && vars->timer <= 0) {
             vars->unk_77 = 0xFF;
-            vars->unk_30 = 0.0f;
-            vars->unk_A4 = 0xC;
+            vars->damage.health = 0.0f;
+            vars->timer = 0xC;
             moby_hit_flash_start_front(moby, vars->pulse);
             moby_play_sound(5, 0, moby);
-            if (vars->unk_30 <= 0.0f) {
+            if (vars->damage.health <= 0.0f) {
                 if (hit->attacker == (C_00348BD8 *)hero.body_moby) {
                     vec_set_length(&knockback, &hit->momentum, vidcomic_enemy_death_knockback);
                     __asm__ __volatile__(
@@ -427,20 +427,17 @@ void vidcomic_enemy_upkeep(struct Moby *moby) {
 /* localdecomp:start func_L31_00348EE8 */
 
 typedef struct {
-    u8 pad0[0x30];
-    f32 unk_30;
-    s16 unk_34;
-    u8 pad36[0x44 - 0x36];
-    u8 unk_44;
-    u8 pad45[0x7C - 0x45];
-    s16 unk_7C;
-    s16 unk_7E;
-    u8 motion[0xB4 - 0x80];
-    f32 unk_B4;
-    u8 padB8[0xC4 - 0xB8];
-    f32 unk_C4;
-    s32 unk_C8;
-    s32 unk_CC;
+    /* 0x000 */ u8  pad0[0x30];
+    /* 0x030 */ struct DamageRecord damage;
+    /* 0x070 */ u8 unk_70[0xC];
+    /* 0x07C */ s16  unk_7C;
+    /* 0x07E */ s16  unk_7E;
+    /* 0x080 */ u8  motion[0xB4 - 0x80];
+    /* 0x0B4 */ f32  unk_B4;
+    /* 0x0B8 */ u8  padB8[0xC4 - 0xB8];
+    /* 0x0C4 */ f32  unk_C4;
+    /* 0x0C8 */ s32  unk_C8;
+    /* 0x0CC */ s32  unk_CC;
 } VidcomicEnemyInitVars;
 
 
@@ -456,12 +453,12 @@ extern void vidcomic_motion_reset(void *, void *);
 void vidcomic_enemy_init(struct Moby *moby) {
     VidcomicEnemyInitVars *vars = moby->pvar;
 
-    if (vars->unk_34 <= 0.0f) {
-        vars->unk_34 = 2;
+    if (vars->damage.max_health <= 0.0f) {
+        vars->damage.max_health = 2;
     }
-    vars->unk_30 = vars->unk_34;
-    if (vars->unk_44 <= 0.0f) {
-        vars->unk_44 = 1;
+    vars->damage.health = vars->damage.max_health;
+    if (vars->damage.damage <= 0.0f) {
+        vars->damage.damage = 1;
     }
     vars->unk_7C = 4;
     vars->unk_7E = 15;

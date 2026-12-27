@@ -1024,7 +1024,7 @@ void bomb_update_flight(struct Moby *moby) {
                 vec_reflect(&impact_velocity,vars,&coll_result->normal);
                 vec_set_length(&impact_velocity,&impact_velocity,0.04000000283122063f);
                 vec_set_length(&impact_normal,&coll_result->normal,1.0f);
-            } else if (coll_result->count>0) {
+            } else if (coll_result->surface>0) {
                 moby->class_byte=1;
                 *(vu0_q *)&moby->position=*(vu0_q *)&coll_result->pos;
                 vec_reflect(&impact_velocity,vars,&coll_result->normal);
@@ -1096,7 +1096,7 @@ void bomb_update_underwater(struct Moby *moby) {
             vec_reflect(&impact_velocity,vars,&coll_result->normal);
             vec_set_length(&impact_velocity,&impact_velocity,0.04000000283122063f);
             vec_set_length(&impact_normal,&coll_result->normal,1.0f);
-        } else if (coll_result->count>0) {
+        } else if (coll_result->surface>0) {
             moby->class_byte=1;
             moby->position=coll_result->pos;
             vec_reflect(&impact_velocity,vars,&coll_result->normal);

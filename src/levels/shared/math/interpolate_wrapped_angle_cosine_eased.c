@@ -128,7 +128,7 @@ s32 coll_sphere_sweep(void *skip_moby, vu0_v4 *old, vu0_v4 *pos, s32 flags,
     if (unhindered && coll_line(&start, &end, line_flags | 0x24, skip_moby, 0)) {
         struct CollResult *hit;
         hit = coll_result;
-        if (hit->count > 0) {
+        if (hit->surface > 0) {
             distance = vec_length_xy(&hit->normal);
             angle = fast_atan2(hit->normal.z, distance);
             if (max_slope <= angle) {

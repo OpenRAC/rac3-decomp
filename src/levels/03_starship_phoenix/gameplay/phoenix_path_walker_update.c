@@ -65,7 +65,7 @@ void phoenix_path_walker_update(struct Moby *moby) {
         if (timer_tick(&pvars->timer_2C8) != 0) {
             if (points_within_radius(5.0f, &moby->position, hero_position) != 0) {
                 vec_sub_ba(to_hero, hero_position, &moby->position);
-                if (vec3_dot(to_hero, &pvars->unk_D0) > 0.0f) {
+                if (vec3_dot(to_hero, &pvars->walker.velocity.x) > 0.0f) {
                     direction = -pvars->direction;
                     pvars->direction = direction;
                     walker_set_spline_index(moby, pvars->spline_index, (direction == 1) ? 1 : -1, -1);
@@ -83,7 +83,7 @@ void phoenix_path_walker_update(struct Moby *moby) {
             }
         }
         walker_follow_spline_index(moby, pvars->spline_index);
-        walker_turn_towards(moby, fast_atan2(pvars->unk_D0, pvars->unk_D4));
+        walker_turn_towards(moby, fast_atan2(pvars->walker.velocity.x, pvars->walker.velocity.y));
         break;
     case 2:
         if (moby_state_entered(moby) != 0) {
@@ -161,15 +161,15 @@ void phoenix_path_walker_init(struct Moby *moby) {
     void **p;
     s32 i;
 
-    pvars->unk_68 |= 0x90;
-    pvars->unk_30 = 0.3f;
-    pvars->unk_38 = 0.8f;
-    pvars->unk_34 = 0.3f;
-    pvars->unk_64 = 0.2f;
-    pvars->unk_3C = 0.8f;
-    pvars->unk_40 = 1.4835298f;
-    pvars->unk_60 = 0.08726646f;
-    pvars->unk_5C = 0.00392f;
+    pvars->walker.flags |= 0x90;
+    pvars->walker.radius = 0.3f;
+    pvars->walker.step_up = 0.8f;
+    pvars->walker.clearance = 0.3f;
+    pvars->walker.stop_distance = 0.2f;
+    pvars->walker.step_down = 0.8f;
+    pvars->walker.max_slope = 1.4835298f;
+    pvars->walker.turn_limit = 0.08726646f;
+    pvars->walker.gravity = 0.00392f;
     walker_set_params(moby, 0.051200002f, 0.16000001f, 0.015079645f, 0.33510324f);
     pvars->direction = 1;
     p = (void **)&pvars->spline_index;

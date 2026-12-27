@@ -20,9 +20,9 @@ extern s32 text_get_us(s32);
 
 /* localdecomp:start func_L39_00688ED8 */
 typedef struct {
-    /* 0x00 */ u8 unk_00;
+    /* 0x00 */ u8 pending;
     /* 0x01 */ char pad[0xC];
-    /* 0x0D */ u8 unk_0D;
+    /* 0x0D */ u8 available;
     /* 0x0E */ char pad2[6];
     /* 0x14 */ MpCityList list;
 } MpCityQuery;
@@ -34,15 +34,15 @@ typedef struct {
 } MpLobbyDataView;
 typedef struct {
     /* 0x000 */ char pad[0x290];
-    /* 0x290 */ s32 unk_290;
+    /* 0x290 */ s32 highlighted;
     /* 0x294 */ char pad2[0x26];
-    /* 0x2BA */ u8 unk_2BA;
-    /* 0x2BB */ u8 unk_2BB;
-    /* 0x2BC */ char unk_2BC[0x30];
-    /* 0x2EC */ s32 unk_2EC;
+    /* 0x2BA */ u8 disconnecting;
+    /* 0x2BB */ u8 signing_in;
+    /* 0x2BC */ char net_status[0x30];
+    /* 0x2EC */ s32 net_state;
     /* 0x2F0 */ char pad3[4];
-    /* 0x2F4 */ char unk_2F4[0x40];
-    /* 0x334 */ s32 unk_334;
+    /* 0x2F4 */ char status_text[0x40];
+    /* 0x334 */ s32 profile_count;
     /* 0x338 */ s32 timer;
 } MpProfilesInputScreen;
 
@@ -113,12 +113,12 @@ s32 mp_profiles_screen_input_us(MpProfilesLeaveWithConfirmView *a, s32 *state) {
     if (mp_memcard_block_us[0x59] >= 0) goto done;
     if (mp_profiles_check_card_dialog() != 0) goto done;
     mp_profiles_screen_refresh(p);
-    if (p->timer == 0 && p->unk_2BB == 0) {
+    if (p->timer == 0 && p->signing_in == 0) {
         s32 s;
         s = *state;
         if (s == 7) {
-            s32 idx = p->unk_290 - 1;
-            s = idx == p->unk_334;
+            s32 idx = p->highlighted - 1;
+            s = idx == p->profile_count;
             if (!s && mp_memcard_block_us[2] == 2) {
                 s32 cancel;
                 s32 ok;
@@ -181,7 +181,7 @@ s32 mp_profiles_screen_input_us(MpProfilesLeaveWithConfirmView *a, s32 *state) {
             goto done;
         }
         if (s == 6 && mp_network_state_us.game_type == 0) {
-            s32 idx = p->unk_290 - 1;
+            s32 idx = p->highlighted - 1;
             s32 off = idx * 0x1F0;
             if (((struct MpPlayerProfiles *)((char *)mp_player_profiles_us + off))->active != 0) {
                 s32 i;
@@ -192,7 +192,7 @@ s32 mp_profiles_screen_input_us(MpProfilesLeaveWithConfirmView *a, s32 *state) {
                 mp_skill_load_local_us();
                 mp_skill_refresh_membership();
                 mp_strcpy_us(mp_network_state_us.name, ((s8 *)&mp_player_profiles_us[idx].name));
-                if (mp_cities_request_us(mp_lobby_services_us->service)) p->unk_2BB = 1;
+                if (mp_cities_request_us(mp_lobby_services_us->service)) p->signing_in = 1;
                 for (i = 0; i < 11; i++) {
                     mp_recent_players_us[i].id = -1;
                     mp_recent_players_us[i].unk_04 = 0;
@@ -220,9 +220,9 @@ s32 mp_profiles_screen_input_us(MpProfilesLeaveWithConfirmView *a, s32 *state) {
                     if (mp_network_state_us.active == r) mp_lobby_stop_us(D_001E1FD0_sda);
                     net_stop_session_us();
                     mp_menu_manager_l39_us->idle_disabled = old;
-                    ez_net_ctl_get_status_us(p->unk_2BC, p->unk_2F4, 0x40);
-                    if (p->unk_2EC != 5) {
-                        p->unk_2BA = r;
+                    ez_net_ctl_get_status_us(p->net_status, p->status_text, 0x40);
+                    if (p->net_state != 5) {
+                        p->disconnecting = r;
                         mp_net_timer_start_us();
                     } else {
                         D_001DC1E4_sda->goto_id = 0x18;
@@ -235,28 +235,28 @@ s32 mp_profiles_screen_input_us(MpProfilesLeaveWithConfirmView *a, s32 *state) {
             goto done;
         }
     }
-    if (p->unk_2BA) {
-        ez_net_ctl_get_status_us(p->unk_2BC, p->unk_2F4, 0x40);
-        mp_menu_status_line_set_us(p, p->unk_2F4);
-        if (p->unk_2EC != 5) {
+    if (p->disconnecting) {
+        ez_net_ctl_get_status_us(p->net_status, p->status_text, 0x40);
+        mp_menu_status_line_set_us(p, p->status_text);
+        if (p->net_state != 5) {
             if (mp_net_timer_elapsed() < 30001) goto done;
         }
-        p->unk_2BA = 0;
+        p->disconnecting = 0;
         mp_menu_manager_l39_us->goto_id = 0x18;
         goto done;
     }
-    if (p->unk_2BB) {
+    if (p->signing_in) {
         MpCityQuery *q = D_001E1FD0_sda->unk_78;
-        if (q->unk_00 == 0) {
+        if (q->pending == 0) {
             s32 v = 0;
             s32 found;
-            p->unk_2BB = 0;
+            p->signing_in = 0;
             found = mp_ladder_read_stats_us(mp_lobby_services_us->ladder, *mp_lobby_services_us->unk_30, 0, buf);
             if (found == 1) {
                 MpCityList *l;
                 s32 i;
                 v = buf[0];
-                l = q->unk_0D ? &q->list : 0;
+                l = q->available ? &q->list : 0;
                 found = 0;
                 for (i = 0; i < l->n; i++) {
                     s32 x = l->arr[i]->city_id;
@@ -287,7 +287,7 @@ s32 mp_profiles_screen_input_us(MpProfilesLeaveWithConfirmView *a, s32 *state) {
             }
         }
     }
-    if (p->timer != 0 || p->unk_2BB != 0) goto done;
+    if (p->timer != 0 || p->signing_in != 0) goto done;
     return 0;
 }
 /* localdecomp:end func_L39_00688ED8 */

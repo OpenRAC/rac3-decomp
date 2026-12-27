@@ -21,17 +21,17 @@ s32 front_hud_widget_set(s32 slot_flags, s32 arg, void *init, void *update, void
     s32 flags = slot_flags & 0xFFF0;
     struct HudWidgetSlots *widget = &hud_widget_slots[slot];
     if (game_mode == 5 && slot != 2 && slot != 0) return 0;
-    if (widget->unk_2C != f || widget->unk_28 != g || widget->unk_20 != arg || widget->flags != flags || widget->init != (s32)init || widget->update != (s32)update || widget->draw != (s32)draw) {
+    if (widget->unk_2C != f || widget->max != g || widget->anim_key != arg || widget->flags != flags || widget->init != (s32)init || widget->update != (s32)update || widget->draw != (s32)draw) {
         widget->unk_2C = f;
-        widget->unk_28 = g;
-        widget->unk_20 = arg;
+        widget->max = g;
+        widget->anim_key = arg;
         widget->init = (s32)init;
         widget->update = (s32)update;
         widget->draw = (s32)draw;
         widget->id = D_001D9E88_00393728++;
-        widget->unk_68 = 1;
+        widget->pending = 1;
         widget->flags = flags;
-        widget->unk_7C = 0;
+        widget->hold_timer = 0;
         widget->unk_70 = 0;
         if (flags & widget->unk_04 & 0x20) hud_widget_start(widget);
     }

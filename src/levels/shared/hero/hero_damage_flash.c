@@ -428,7 +428,7 @@ void hero_draw_glows(void) {
             packet_set_gs_register(71, 0x5360B);
         }
         if (ratchet->body_kind == 0) {
-            if ((hero_item_in_slot(3) == 3 || hero_item_in_slot(3) == 2) && !ratchet->unk_2884) {
+            if ((hero_item_in_slot(3) == 3 || hero_item_in_slot(3) == 2) && !ratchet->pack_moves_locked) {
                 if (ratchet->unk_2888) {
                     glow_scale = 1.0f;
                     if (glow_scale < ratchet->glow_scale_22D0) glow_scale = ratchet->glow_scale_22D0;
@@ -1918,7 +1918,7 @@ void hero_head_look(void) {
                     continue;
                 }
                 distance = vec_distance_xy(&(*(struct Hero *)&(*(struct Hero *)&hero)).pos, &moby->pos);
-                if (distance > record->unk_28) {
+                if (distance > record->look_distance) {
                     continue;
                 }
                 /* within 90 deg of where he faces */
@@ -1942,7 +1942,7 @@ void hero_head_look(void) {
                         score = 0.0f;
                     }
                 }
-                priority = record->unk_29;
+                priority = record->look_priority;
                 if (priority > best_priority || score < best_score) {
                     if (best_priority < priority) {
                         best_priority = priority;
@@ -1976,7 +1976,7 @@ void hero_head_look(void) {
             if (gun) {
                 target.v.z += aim_record->aim_height;
             } else {
-                target.v.z += aim_record->unk_2A * 0.125f;
+                target.v.z += aim_record->look_height * 0.125f;
             }
         }
         if (gun) {

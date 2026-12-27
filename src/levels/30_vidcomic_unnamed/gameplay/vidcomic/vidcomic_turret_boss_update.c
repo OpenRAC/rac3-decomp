@@ -231,7 +231,7 @@ void vidcomic_turret_boss_update_droppers(struct Moby *moby) {
 
     if (!timer_tick(&pvars->duration_F0)) {
         dropper = vidcomic_boss_moby_array_base;
-        dropper += pvars->unk_E4 << 8;
+        dropper += pvars->moby_index << 8;
         func_L30_00321070(dropper, lerp(D_L30_001DD36C, D_L30_001DD368, vidcomic_turret_boss_attack_progress(moby, 3)));
         if ((f32)pvars->counter < (1.0f - (f32)pvars->duration_F0 / (f32)duration) * 2) {
             pvars->counter += 1;
@@ -242,7 +242,7 @@ void vidcomic_turret_boss_update_droppers(struct Moby *moby) {
     }
     if (!timer_tick(&pvars->duration_100)) {
         dropper = vidcomic_boss_moby_array_base;
-        dropper += pvars->unk_F4 << 8;
+        dropper += pvars->moby_index2 << 8;
         func_L30_00321070(dropper, lerp(D_L30_001DD36C, D_L30_001DD368, vidcomic_turret_boss_attack_progress(moby, 4)));
         if ((f32)pvars->counter2 < (1.0f - (f32)pvars->duration_100 / (f32)duration) * 2) {
             pvars->counter2 += 1;

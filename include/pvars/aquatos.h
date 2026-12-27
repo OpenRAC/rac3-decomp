@@ -4,6 +4,7 @@
 /* Pvars, the own data behind Moby.pvars, of the moby classes in the aquatos code.
    Fields named unk_XX are read or written, but their meaning is not known. */
 
+#include "structs/shared_gameplay_records.h"
 #include "common.h"
 #include "structs/cuboid.h"
 #include "vu0.h"
@@ -25,39 +26,29 @@ struct AmoeboidSpitVars {
 
 /* Used by amoeboid_update and rec_of. */
 struct AmoeboidVars {
-    /* 0x000 */ u8 unk_00[0x30];
-    /* 0x030 */ f32 unk_30;
-    /* 0x034 */ u8 unk_34[0x10];
-    /* 0x044 */ u8 damage;
-    /* 0x045 */ u8 damage2;
-    /* 0x046 */ u8 unk_46[0x62];
-    /* 0x0A8 */ s32 unk_A8;
-    /* 0x0AC */ s32 unk_AC;
-    /* 0x0B0 */ u8 unk_B0[0x40];
-    /* 0x0F0 */ s32 unk_F0;
-    /* 0x0F4 */ u8 unk_F4[0x6c];
+    /* 0x000 */ struct EnemyBlocks blocks;
+    /* 0x030 */ struct DamageRecord damage_record;
+    /* 0x070 */ struct WalkerRecord walker;
     /* 0x160 */ struct HitReaction reaction;
-    /* 0x220 */ vu0_v4 point;
-    /* 0x230 */ s32 unk_230;
-    /* 0x234 */ s16 unk_234;
-    /* 0x236 */ u8 unk_236[0x9a];
-    /* 0x2D0 */ s32 unk_2D0;
+    /* 0x220 */ struct TargetInfo target_info;
+    /* 0x240 */ u8 unk_240[0x90];
+    /* 0x2D0 */ s32 give_up_timer;
     /* 0x2D4 */ u8 unk_2D4[2];
     /* 0x2D6 */ s16 timer_2D6;
-    /* 0x2D8 */ s32 unk_2D8;
+    /* 0x2D8 */ s32 alerted;
     /* 0x2DC */ s32 unk_2DC;
     /* 0x2E0 */ vu0_v4 target2;
     /* 0x2F0 */ vu0_v4 target;
     /* 0x300 */ u8 top[4];
     /* 0x304 */ s32 timer_304;
-    /* 0x308 */ s32 unk_308;
+    /* 0x308 */ s32 path_index;
     /* 0x30C */ s32 zone;
     /* 0x310 */ u8 unk_310[8];
-    /* 0x318 */ s32 unk_318;
+    /* 0x318 */ s32 moby_index;
     /* 0x31C */ u8 unk_31C[4];
-    /* 0x320 */ s32 unk_320;
+    /* 0x320 */ s32 moby_index2;
     /* 0x324 */ u8 unk_324[4];
-    /* 0x328 */ s32 unk_328;
+    /* 0x328 */ s32 cuboid_index;
     /* 0x32C */ u8 unk_32C[4];
     /* 0x330 */ s32 unk_330;
     /* 0x334 */ s32 unk_334;
@@ -84,7 +75,7 @@ struct AquatosActorCommandVars {
 
 /* Used by aquatos_actor_init. */
 struct AquatosVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
     /* 0x070 */ u8 unk_70[0x70];
     /* 0x0E0 */ u8 unk_E0;
@@ -116,7 +107,7 @@ struct AquatosVars {
     /* 0x1CC */ u8 unk_1CC[0x1e0];
     /* 0x3AC */ s32 unk_3AC;
     /* 0x3B0 */ u8 unk_3B0[0x100];
-    /* 0x4B0 */ vu0_v4 unk_4B0;
+    /* 0x4B0 */ vu0_v4 start_position;
     /* 0x4C0 */ vu0_v4 rotation;
     /* 0x4D0 */ u8 unk_4D0[0x100];
     /* 0x5D0 */ void *child;
@@ -124,25 +115,26 @@ struct AquatosVars {
 
 /* Used by aquatos_actor_joints_update and aquatos_scripted_actor_update. */
 struct AquatosScriptedActorVars {
-    /* 0x000 */ u8 unk_00[0xc4];
-    /* 0x0C4 */ s16 unk_C4;
-    /* 0x0C6 */ u8 unk_C6[0xde];
+    /* 0x000 */ u8 unk_00[0xB0];
+    /* 0x0B0 */ struct TargetInfo target_info;
+    /* 0x0D0 */ struct HitReaction reaction;
+    /* 0x190 */ u8 unk_190[0x14];
     /* 0x1A4 */ f32 goal;
     /* 0x1A8 */ f32 slew;
     /* 0x1AC */ f32 accel;
     /* 0x1B0 */ u8 unk_1B0[8];
-    /* 0x1B8 */ f32 unk_1B8;
+    /* 0x1B8 */ f32 max_speed;
     /* 0x1BC */ u8 unk_1BC[0x24];
-    /* 0x1E0 */ vu0_v4 unk_1E0;
+    /* 0x1E0 */ vu0_v4 ground_normal;
     /* 0x1F0 */ u8 unk_1F0[0x28];
-    /* 0x218 */ s32 unk_218;
-    /* 0x21C */ s32 unk_21C;
+    /* 0x218 */ s32 ground_moby;
+    /* 0x21C */ s32 walker_count;
     /* 0x220 */ s32 unk_220;
     /* 0x224 */ u8 unk_224[0xc];
-    /* 0x230 */ vu0_v4 unk_230;
-    /* 0x240 */ f32 unk_240;
+    /* 0x230 */ vu0_v4 walker_velocity;
+    /* 0x240 */ f32 walker_speed;
     /* 0x244 */ u8 unk_244[0x24];
-    /* 0x268 */ s32 unk_268;
+    /* 0x268 */ s32 ground_material;
     /* 0x26C */ u8 unk_26C[0x14];
     /* 0x280 */ vu0_v4 look;
     /* 0x290 */ u8 unk_290[0x11c];
@@ -217,7 +209,7 @@ struct AquatosTeleportSwitchVars {
     /* 0xC0 */ s32 unk_C0;
     /* 0xC4 */ s32 timer;
     /* 0xC8 */ s32 camera_index;
-    /* 0xCC */ s32 unk_CC;
+    /* 0xCC */ s32 cuboid_index;
 };
 
 /* Used by fireball_draw_glow. */
@@ -249,13 +241,13 @@ struct FloorButtonIsPressedAquatosVars {
 /* Used by level08_script_update. */
 struct Level08ScriptVars {
     /* 0x00 */ u8 unk_00[0x38];
-    /* 0x38 */ s32 unk_38;
-    /* 0x3C */ s32 unk_3C;
-    /* 0x40 */ s32 unk_40;
+    /* 0x38 */ s32 cuboid_index;
+    /* 0x3C */ s32 cuboid_index2;
+    /* 0x40 */ s32 cuboid_index3;
     /* 0x44 */ s32 unk_44;
-    /* 0x48 */ s32 unk_48;
-    /* 0x4C */ s32 unk_4C;
-    /* 0x50 */ s32 unk_50;
+    /* 0x48 */ s32 moby_index;
+    /* 0x4C */ s32 cuboid_index4;
+    /* 0x50 */ s32 cuboid_index5;
     /* 0x54 */ s32 unk_54;
     /* 0x58 */ s32 unk_58;
 };
@@ -292,20 +284,11 @@ struct ParticleEmitterVars {
 
 /* Used by splitter_large_split, splitter_large_update and 2 more. */
 struct SplitterLargeVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
-    /* 0x070 */ u8 unk_70[8];
-    /* 0x078 */ f32 unk_78;
-    /* 0x07C */ f32 unk_7C;
-    /* 0x080 */ f32 unk_80;
-    /* 0x084 */ u8 unk_84[0x24];
-    /* 0x0A8 */ s32 unk_A8;
-    /* 0x0AC */ u8 unk_AC[0xb4];
+    /* 0x070 */ struct WalkerRecord walker;
     /* 0x160 */ struct HitReaction reaction;
-    /* 0x220 */ vu0_v4 goal;
-    /* 0x230 */ s32 unk_230;
-    /* 0x234 */ s16 unk_234;
-    /* 0x236 */ u8 unk_236[0xa];
+    /* 0x220 */ struct TargetInfo target_info;
     /* 0x240 */ u8 scale[0x80];
     /* 0x2C0 */ s32 zone_2C0;
     /* 0x2C4 */ f32 scale_2C4;
@@ -318,9 +301,9 @@ struct SplitterLargeVars {
     /* 0x2DC */ u8 top[4];
     /* 0x2E0 */ vu0_v4 unk_2E0;
     /* 0x2F0 */ vu0_v4 yaw;
-    /* 0x300 */ s32 unk_300;
+    /* 0x300 */ s32 moby_index;
     /* 0x304 */ s32 unk_304;
-    /* 0x308 */ s32 unk_308;
+    /* 0x308 */ s32 moby_index2;
     /* 0x30C */ u8 unk_30C[8];
     /* 0x314 */ s32 unk_314;
     /* 0x318 */ s32 max_speed;
@@ -364,21 +347,8 @@ struct SplitterMediumVars {
     /* 0x01C */ void *unk_1C;
     /* 0x020 */ u8 unk_20[0x10];
     /* 0x030 */ struct DamageRecord damage;
-    /* 0x070 */ f32 unk_70;
-    /* 0x074 */ f32 unk_74;
-    /* 0x078 */ f32 unk_78;
-    /* 0x07C */ f32 unk_7C;
-    /* 0x080 */ f32 unk_80;
-    /* 0x084 */ u8 unk_84[0x18];
-    /* 0x09C */ f32 unk_9C;
-    /* 0x0A0 */ f32 unk_A0;
-    /* 0x0A4 */ u8 unk_A4[4];
-    /* 0x0A8 */ s32 unk_A8;
-    /* 0x0AC */ u8 unk_AC[0xb4];
-    /* 0x160 */ vu0_v4 goal;
-    /* 0x170 */ s32 unk_170;
-    /* 0x174 */ s16 unk_174;
-    /* 0x176 */ u8 unk_176[0xa];
+    /* 0x070 */ struct WalkerRecord walker;
+    /* 0x160 */ struct TargetInfo target_info;
     /* 0x180 */ s32 zone_180;
     /* 0x184 */ f32 scale_184;
     /* 0x188 */ s32 zone_188;
@@ -390,9 +360,9 @@ struct SplitterMediumVars {
     /* 0x19C */ u8 top[4];
     /* 0x1A0 */ vu0_v4 unk_1A0;
     /* 0x1B0 */ vu0_v4 yaw;
-    /* 0x1C0 */ s32 unk_1C0;
+    /* 0x1C0 */ s32 moby_index;
     /* 0x1C4 */ s32 unk_1C4;
-    /* 0x1C8 */ s32 unk_1C8;
+    /* 0x1C8 */ s32 moby_index2;
     /* 0x1CC */ u8 unk_1CC[4];
     /* 0x1D0 */ f32 random_angle;
     /* 0x1D4 */ s32 max_speed;
@@ -418,23 +388,10 @@ struct SplitterMediumVars {
 
 /* Used by splitter_small_init, splitter_small_update and 2 more. */
 struct SplitterSmallVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
-    /* 0x070 */ f32 unk_70;
-    /* 0x074 */ f32 unk_74;
-    /* 0x078 */ f32 unk_78;
-    /* 0x07C */ f32 unk_7C;
-    /* 0x080 */ f32 unk_80;
-    /* 0x084 */ u8 unk_84[0x18];
-    /* 0x09C */ f32 unk_9C;
-    /* 0x0A0 */ f32 unk_A0;
-    /* 0x0A4 */ u8 unk_A4[4];
-    /* 0x0A8 */ s32 unk_A8;
-    /* 0x0AC */ u8 unk_AC[0xb4];
-    /* 0x160 */ vu0_v4 goal;
-    /* 0x170 */ s32 unk_170;
-    /* 0x174 */ s16 unk_174;
-    /* 0x176 */ u8 unk_176[0xa];
+    /* 0x070 */ struct WalkerRecord walker;
+    /* 0x160 */ struct TargetInfo target_info;
     /* 0x180 */ s32 zone_180;
     /* 0x184 */ f32 scale_184;
     /* 0x188 */ s32 zone_188;
@@ -446,9 +403,9 @@ struct SplitterSmallVars {
     /* 0x19C */ u8 top[4];
     /* 0x1A0 */ vu0_v4 position;
     /* 0x1B0 */ vu0_v4 yaw;
-    /* 0x1C0 */ s32 unk_1C0;
+    /* 0x1C0 */ s32 moby_index;
     /* 0x1C4 */ s32 unk_1C4;
-    /* 0x1C8 */ s32 unk_1C8;
+    /* 0x1C8 */ s32 moby_index2;
     /* 0x1CC */ u8 unk_1CC[4];
     /* 0x1D0 */ f32 phase;
     /* 0x1D4 */ s32 max_speed;

@@ -79,7 +79,7 @@ void galactic_ranger_solo_update_us(struct Moby *a0) {
                     moby_set_state(a0, 3, -1);
                 }
             }
-            if ((s->unk_234 == 1) && (timer_tick_us(&s->timer_2F4) != 0)) {
+            if ((s->target_info.valid == 1) && (timer_tick_us(&s->timer_2F4) != 0)) {
                 if (rand_below_us(5) != 0) {
                     moby_set_state(a0, 1, 1);
                 } else {
@@ -97,7 +97,7 @@ void galactic_ranger_solo_update_us(struct Moby *a0) {
                 moby_set_state(a0, 5, -1);
             }
             if (a0->state == 4) {
-                if (s->unk_234 == 1) {
+                if (s->target_info.valid == 1) {
                     if (timer_tick_us(&s->timer_2F4) != 0) {
                         moby_set_state(a0, 6, -1);
                     }
@@ -114,7 +114,7 @@ void galactic_ranger_solo_update_us(struct Moby *a0) {
                 } else if (a0->prev_state == 7) {
                     moby_set_state(a0, 0xA, -1);
                 } else if (a0->prev_state == 0xA) {
-                    if (s->unk_234 == 1) {
+                    if (s->target_info.valid == 1) {
                         s->unk_2FC = s->unk_2FC - 1;
                         moby_set_state(a0, 7, -1);
                     } else {
@@ -178,9 +178,9 @@ void galactic_ranger_solo_update_us(struct Moby *a0) {
         if (moby_state_entered(a0) != 0) {
             galactic_ranger_solo_set_sequence(a0, 6, 0, 8);
         }
-        f = fast_atan2_us(s->jittered_target.x - a0->position.x, s->jittered_target.y - a0->position.y);
+        f = fast_atan2_us(s->target_info.position.x - a0->position.x, s->target_info.position.y - a0->position.y);
         walker_turn_towards(a0, f);
-        f = fast_atan2_us(s->jittered_target.x - a0->position.x, s->jittered_target.y - a0->position.y);
+        f = fast_atan2_us(s->target_info.position.x - a0->position.x, s->target_info.position.y - a0->position.y);
         if (angle_between_us(a0->rotation.z, f) < 0.05235988f) {
             moby_set_state(a0, 2, -1);
         }
@@ -205,14 +205,14 @@ void galactic_ranger_solo_update_us(struct Moby *a0) {
         if (moby_state_entered(a0) != 0) {
             galactic_ranger_solo_set_sequence(a0, 2, 0, 3);
         }
-        if ((anim_frame_reached_us(s->torso, 0.5f) != 0) && (s->unk_230 != hero_moby[0])) {
+        if ((anim_frame_reached_us(s->torso, 0.5f) != 0) && (s->target_info.target != hero_moby[0])) {
             moby_point_position_us(s->torso, 0, &v90);
-            vec_sub_ab(&vA0, &s->jittered_target, &v90);
+            vec_sub_ab(&vA0, &s->target_info.position, &v90);
             if ((s->unk_30C != 0) && (rand_below_us(0x64) < 0x1A)) {
-                vec_sub_ab(&vA0, &s->jittered_target, &v90);
+                vec_sub_ab(&vA0, &s->target_info.position, &v90);
                 galactic_ranger_shot_spawn(a0, &v90, &vA0, 0x60FF1010, 0x60DDDDDD, 0x7F1010, 0xFF1010, (f32)s->damage.damage, 0.65f);
             } else {
-                vB0 = s->jittered_target;
+                vB0 = s->target_info.position;
                 vB0.x += rand_range_signed_us(0.0f, 0.5f);
                 vB0.y += rand_range_signed_us(0.0f, 0.5f);
                 vB0.z += 1.0f;
@@ -255,7 +255,7 @@ void galactic_ranger_solo_update_us(struct Moby *a0) {
     case 14:
         if (moby_state_entered(a0) != 0) {
             walker_set_params(a0, galactic_ranger_solo_runup_accel_us * 0.00027777778f, galactic_ranger_solo_runup_speed_us * 0.016666668f, 0.0069813174f, 0.20943953f);
-            s->unk_A8 |= 1;
+            s->walker.flags |= 1;
             galactic_ranger_solo_set_sequence(a0, 7, rand_int_us(0, 6), 10);
         }
         vA0.x = fast_cos_us(s->yaw);
@@ -265,7 +265,7 @@ void galactic_ranger_solo_update_us(struct Moby *a0) {
         vec_add_ab(&v90, &v90, &a0->position);
         walker_step(a0, &v90, s->yaw);
         if (s->leave_distance < vA0.x * a0->position.x + vA0.y * a0->position.y) {
-            if (30.0f < a0->position.z - s->ground_z) {
+            if (30.0f < a0->position.z - s->walker.ground_z) {
                 moby_set_state(a0, 0xF, -1);
             }
         }
@@ -273,14 +273,14 @@ void galactic_ranger_solo_update_us(struct Moby *a0) {
     case 15:
         if (moby_state_entered(a0) != 0) {
             s->yaw += rand_range_us(-0.08726646f, 0.08726646f);
-            s->unk_110.x = fast_cos_us(s->yaw) * 0.16666667f;
-            s->unk_110.y = fast_sin_us(s->yaw) * 0.16666667f;
-            s->unk_110.z = 0.13333334f;
-            *(s32 *)&s->ground_z = 0;
-            s->unk_F8 = 0;
-            qzero(&s->unk_C0);
-            s->unk_FC = 0;
-            s->unk_148 = -1;
+            s->walker.velocity.x = fast_cos_us(s->yaw) * 0.16666667f;
+            s->walker.velocity.y = fast_sin_us(s->yaw) * 0.16666667f;
+            s->walker.velocity.z = 0.13333334f;
+            *(s32 *)&s->walker.ground_z = 0;
+            s->walker.ground_moby = 0;
+            qzero(&s->walker.ground_normal);
+            s->walker.ground_surface = 0;
+            s->walker.ground_material = -1;
             galactic_ranger_solo_set_sequence(a0, 0xE, 2, 10);
         }
         galactic_ranger_solo_hover_us(a0, s);
@@ -297,7 +297,7 @@ void galactic_ranger_solo_update_us(struct Moby *a0) {
                 moby_set_state(a0, 0x11, -1);
             }
         } else {
-            if (a0->position.z - s->ground_z < 32.0f) {
+            if (a0->position.z - s->walker.ground_z < 32.0f) {
                 s->timer_2F4 = rand_int_us(1, 0x1E);
             }
         }
@@ -324,14 +324,14 @@ void galactic_ranger_solo_update_us(struct Moby *a0) {
         galactic_ranger_solo_hover_us(a0, s);
         draw_callback_add(galactic_ranger_solo_jets_draw_us, a0);
         galactic_ranger_jets_smoke(a0, s);
-        if (a0->position.z - s->ground_z < 0.5f) {
+        if (a0->position.z - s->walker.ground_z < 0.5f) {
             moby_set_state(a0, 0x13, -1);
         }
         break;
     case 19:
         if (moby_state_entered(a0) != 0) {
             s->timer_2F4 = 0;
-            s->unk_A8 &= ~1;
+            s->walker.flags &= ~1;
             galactic_ranger_solo_set_sequence(a0, 0x12, 0, 5);
         }
         walker_step_in_place(a0);

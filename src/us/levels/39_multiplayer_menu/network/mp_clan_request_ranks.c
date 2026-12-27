@@ -27,15 +27,15 @@ typedef struct {
 } RequestRanksRequest;
 typedef struct {
     u8 pad0[0x494];
-    s32 unk_494;
-    s32 unk_498;
-    u8 unk_49C;
+    s32 stat_id;
+    s32 ladder_type;
+    u8 ladder_active;
     u8 pad49D[7];
-    u8 unk_4A4;
+    u8 ladder_pending;
     u8 pad4A5[3];
-    s32 unk_4A8;
+    s32 ladder_started_at;
     u8 pad4AC[4];
-    s32 unk_4B0;
+    s32 ladder_capacity;
 } RequestRanksState;
 extern u8 net_clan_ladder_callback_us[];
 extern s32 medius_send_clan_ladder_us(void *, u8 *, s32);
@@ -50,16 +50,16 @@ s32 mp_clan_request_ranks_us(RequestRanksState *p, s32 a, s32 b, s32 c) {
     RequestRanksRequest loc;
     u8 buf[0x10];
 
-    if (p->unk_49C != 0) {
-        p->unk_498 = b;
-        p->unk_494 = a;
+    if (p->ladder_active != 0) {
+        p->ladder_type = b;
+        p->stat_id = a;
         loc.unk_00 = mp_clan_message_id_us[0];
         loc.unk_18 = a;
         loc.unk_1C = b;
         loc.unk_20 = c;
-        loc.unk_24 = p->unk_4B0;
-        p->unk_4A4 = 1;
-        p->unk_4A8 = divide_u64_us(timer_ticks_us(), 0x24000);
+        loc.unk_24 = p->ladder_capacity;
+        p->ladder_pending = 1;
+        p->ladder_started_at = divide_u64_us(timer_ticks_us(), 0x24000);
         dme_get_time_us(buf);
         net_set_request_status_us(medius_send_clan_ladder_us(&loc, net_clan_ladder_callback_us, 0));
         if (net_get_request_status_us() != 0) {

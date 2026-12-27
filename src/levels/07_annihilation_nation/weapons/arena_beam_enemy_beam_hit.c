@@ -53,7 +53,7 @@ void arena_beam_enemy_beam_hit(void *moby_ptr) {
     vec_set_length(&direction, &direction, 1.0f);
     direction.z = 1.0f;
     direction.w = 5627.9248046875f;
-    damage_info_fill(&hit, moby, 0x10001, (f32)pvars->damage, &direction);
+    damage_info_fill(&hit, moby, 0x10001, (f32)pvars->damage_record.damage, &direction);
     hit.kind = 5;
     hit.oclass = moby->oclass;
     hit.flags = 2;

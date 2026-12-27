@@ -41,9 +41,9 @@ typedef struct {
 } CreateRequest;
 typedef struct {
     u8 pad0[0x64];
-    u8 unk_64;
+    u8 create_pending;
     u8 pad65[3];
-    s32 unk_68;
+    s32 create_status;
 } CreateState;
 extern u8 net_clan_member_list_callback[];
 extern s32 medius_send_clan_create_us(void *, u8 *, s32);
@@ -60,53 +60,53 @@ s32 mp_clan_create_us(CreateState *p, void *a) {
     s32 r;
 
     g = mp_lobby_context_us;
-    n = g->unk_50;
+    n = g->connection;
     x.unk_00 = mp_clan_message_id_us[0];
     mp_strcpy_us(x.unk_15, n);
     x.unk_28 = medius_get_application_id_us();
     ((void (*)(void *, void *, s32))text_to_utf8_n)(x.unk_2C, a, 0x20);
-    p->unk_64 = 1;
-    g->unk_01 = 1;
+    p->create_pending = 1;
+    g->pending = 1;
     r = 1;
-    g->unk_08 = divide_u64_us(timer_ticks_us(), 0x24000);
+    g->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
     net_set_request_status_us(medius_send_clan_create_us(&x, net_clan_member_list_callback, 0));
     d = (struct MpNetworkState *)mp_network_state_us;
-    while (p->unk_64) {
+    while (p->create_pending) {
         if (net_get_request_status_us() != 0 || d->error != 0) {
-            g->unk_10 = 0x15;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x15;
+            g->error = 0x15;
+            if (g->first_error == 0) {
+                g->first_error = 0x15;
             }
             r = 0;
             break;
         }
-        g->unk_1C = 1;
+        g->pumping = 1;
         mp_net_pump_us();
-        g->unk_1C = 0;
+        g->pumping = 0;
         if (!net_request_check_timeout_us((u8 *)g)) {
             r = 0;
             break;
         }
     }
-    g->unk_01 = 0;
-    p->unk_64 = 0;
+    g->pending = 0;
+    p->create_pending = 0;
     if (r) {
-        if (p->unk_68 == -0x3CA) {
-            g->unk_10 = 0x18;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x18;
+        if (p->create_status == -0x3CA) {
+            g->error = 0x18;
+            if (g->first_error == 0) {
+                g->first_error = 0x18;
             }
             r = 0;
-        } else if (p->unk_68 == -0x3E0) {
-            g->unk_10 = 0x24;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x24;
+        } else if (p->create_status == -0x3E0) {
+            g->error = 0x24;
+            if (g->first_error == 0) {
+                g->first_error = 0x24;
             }
             r = 0;
-        } else if (p->unk_68 != 0) {
-            g->unk_10 = 0x15;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x15;
+        } else if (p->create_status != 0) {
+            g->error = 0x15;
+            if (g->first_error == 0) {
+                g->first_error = 0x15;
             }
             r = 0;
         }

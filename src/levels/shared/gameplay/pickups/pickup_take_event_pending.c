@@ -213,7 +213,7 @@ s32 weapon_pickup_player_can_collect(struct MpHero *player, struct Moby *moby, s
 
     if ((dec5_00560618(player->state_type) ^ 0x14) != 0) {
         q = player->own_camera;
-        if (!(host = q != 0 ? (q->unk_27B != 0 && (dec5_00560618(&player->state) ^ 0x31) == 0) : 0) && player->unk_350 >= 0x1F) {
+        if (!(host = q != 0 ? (q->unk_27B != 0 && (dec5_00560618(&player->state) ^ 0x31) == 0) : 0) && player->counter >= 0x1F) {
             if (check_pending == 0 || pickup_take_event_pending_00560618((s32)moby) == 0) {
                 result = 1;
             }

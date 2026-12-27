@@ -25,7 +25,7 @@ typedef struct VrCourseSetupVars {
     char pad2[0xC4 - 0xB8];
     s32 unk_C4;
     char pad3[0xDC - 0xC8];
-    s32 unk_DC;
+    s32 moby_index;
     s32 unk_E0[2];
     s32 unk_E8;
     s32 unk_EC;
@@ -66,7 +66,7 @@ void vr_course_init(struct Moby *moby) {
     if (self->state == 0) {
         vars = self->pvar;
         if (D_001BBB30[0] == 0) {
-            ((struct Moby *)(moby_array + (vars->unk_DC << 8)))->mode_flags |= 3;
+            ((struct Moby *)(moby_array + (vars->moby_index << 8)))->mode_flags |= 3;
         }
         challenge_menu_moby = self;
         challenge_return_lent_item();

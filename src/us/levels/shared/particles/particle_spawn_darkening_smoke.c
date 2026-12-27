@@ -19,7 +19,7 @@ extern s32 colour_lerp_us(s32, s32, f32);
 extern Particle *particle_alloc(s32 type);
 
 /*
- * A type 0x6D particle, the Lava struct WeaponRow stream's smoke: it starts orange (blue-shifted at V5) and
+ * A type 0x6D particle, the Lava Gun stream's smoke: it starts orange (blue-shifted at V5) and
  * darkens, its size scale x 2.5.
  */
 Particle *particle_spawn_darkening_smoke_us(vu0_v4 *position, vu0_v4 *velocity, f32 scale, s32 render) {

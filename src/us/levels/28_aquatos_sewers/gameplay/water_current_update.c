@@ -22,10 +22,10 @@ typedef struct {
     vu0_v4 vel;
     u8 pad10[0x20 - 0x10];
     s32 path;
-    f32 unk_24;
-    f32 unk_28;
-    s16 unk_2C;
-    s16 unk_2E;
+    f32 max_speed;
+    f32 range;
+    s16 pull_to_path;
+    s16 lengths_ready;
 } WaterCurrentVars;
 
 extern struct Hero hero_us;
@@ -57,18 +57,18 @@ void water_current_update_us(struct WaterCurrentRecord *p) {
     struct Hero *h2;
     struct Hero *h3;
 
-    st = p->unk_68;
+    st = p->pvar;
     if (st == 0 || st->path == -1) {
         return;
     }
     path = D_L28_0021C940_003328F8[st->path];
-    if (st->unk_2E == 0) {
-        st->unk_2E = 1;
+    if (st->lengths_ready == 0) {
+        st->lengths_ready = 1;
         for (i = 0; i < path->n - 1; i++) {
             path->pts[i].w = vec_distance_us(&path->pts[i], &path->pts[i + 1]);
         }
         path->pts[i].w = vec_distance_us(&path->pts[i], &path->pts[0]);
-        p->unk_30 = 0xFF;
+        p->update_dist = 0xFF;
     }
     h1 = (&hero_us);
     if (h1->state_type == 0x11 || h1->state_type == 0x12 ||
@@ -77,7 +77,7 @@ void water_current_update_us(struct WaterCurrentRecord *p) {
         spline_nearest(path, &hero_us.pos, &at, &t, &seg, 0, 999.0f, 5.0f, 0.0f);
         r = spline_advance(path, &v10, &t, &seg, 0, 2.0f);
         d = vec_distance_xy_us(&hero_us.pos, &at);
-        if (st->unk_28 < d) {
+        if (st->range < d) {
             return;
         }
         h2 = (&hero_us);
@@ -103,11 +103,11 @@ void water_current_update_us(struct WaterCurrentRecord *p) {
                     __asm__("sqc2 %1, %0" : "=m"(st->vel) : "j"(qr));
                 }
                 st->vel.z = 0.0f;
-                if (st->unk_24 < vec_length_us(st)) {
-                    vec_set_length_us(st, st, st->unk_24);
+                if (st->max_speed < vec_length_us(st)) {
+                    vec_set_length_us(st, st, st->max_speed);
                 }
                 *(vu0_q *)&h2->carry_accum = *(vu0_q *)st;
-                if (st->unk_2C != 0) {
+                if (st->pull_to_path != 0) {
                     {
                         vu0_q qa, qb, qr;
                         __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(at));
@@ -116,7 +116,7 @@ void water_current_update_us(struct WaterCurrentRecord *p) {
                         __asm__("sqc2 %1, %0" : "=m"(v30) : "j"(qr));
                     }
                     v30.z = 0.0f;
-                    m = st->unk_24 * 0.4f;
+                    m = st->max_speed * 0.4f;
                     if (m < vec_length_us(&v30)) {
                         vec_set_length_us(&v30, &v30, m);
                     }

@@ -11,7 +11,7 @@
 
 
 typedef struct {
-    vu0_q unk_00;
+    vu0_q start_position;
     vu0_v4 unk_10;
     vu0_q unk_20;
     vu0_q unk_30;
@@ -45,7 +45,7 @@ void sniper_beam_init_mp(struct Moby *moby) {
     vec_set_length(&side, &side, 1.0f);
     vec3_cross(beam->unk_40, &side, &forward);
     beam->unk_30 = *(vu0_q *)&forward;
-    beam->unk_00 = *(vu0_q *)&moby->position;
+    beam->start_position = *(vu0_q *)&moby->position;
     vec_add_ab(&beam->unk_10, &moby->position, shot);
     beam->unk_20 = *(vu0_q *)&beam->unk_10;
     count = 0x21;
@@ -73,11 +73,11 @@ s32 sniper_beam_update_mp(struct Moby *moby) {
     f32 tail_step;
     vu0_q x, y;
 
-    if (beam->unk_50 == 0) {
+    if (beam->active == 0) {
         return 0;
     }
     if (timer_tick_short(beam->unk_52) != 0) {
-        beam->unk_50 = 0;
+        beam->active = 0;
         return 0;
     }
     beam->position2 = moby->position;

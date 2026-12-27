@@ -51,19 +51,19 @@ typedef struct {
 } N32;
 typedef struct {
     u8 pad0[0x18];
-    s32 unk_18;
-    s32 unk_1C;
+    s32 team;
+    s32 skin;
     u8 pad20[0x5E - 0x20];
     u8 name5E[0x17C - 0x5E];
-    s32 unk_17C;
-    u8 unk_180;
+    s32 startup_id;
+    u8 enabled;
     u8 pad181[0x1A2 - 0x181];
     N33 unk_1A2;
     u8 pad1C3[0x202 - 0x1C3];
     N32 unk_202;
     u8 pad222[0x2C4 - 0x222];
-    s32 unk_2C4;
-    u8 unk_2C8;
+    s32 default_value;
+    u8 defaults_ready;
 } Prof;
 
 extern State D_U_001A5990;
@@ -201,17 +201,17 @@ void mp_initialize_front_end_us(void) {
     func_U_002858F0(image->off + (s32)image, image->size, result, 0x51, (s32)&sentinel - 1);
     func_U_002858C8();
     p = &D_U_001A5E50;
-    p->unk_18 = 0;
-    p->unk_1C = 1;
+    p->team = 0;
+    p->skin = 1;
     p->name5E[0] = 0;
-    p->unk_17C = 0;
+    p->startup_id = 0;
     p->unk_1A2 = D_U_002420C8;
     p->unk_202 = D_U_002420F0;
-    p->unk_2C4 = 0x275B;
-    p->unk_1C = p->unk_1C % 22;
-    p->unk_18 = p->unk_18 % 2;
-    p->unk_2C8 = 1;
-    p->unk_180 = 1;
+    p->default_value = 0x275B;
+    p->skin = p->skin % 22;
+    p->team = p->team % 2;
+    p->defaults_ready = 1;
+    p->enabled = 1;
     if (p->name5E[0] == 0) {
         func_U_001206F4(p->name5E, func_U_0027B958(0x14BE));
     }

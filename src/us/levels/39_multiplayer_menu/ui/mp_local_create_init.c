@@ -28,15 +28,15 @@ typedef struct {
 
 typedef struct {
     LocalCreateItem h;
-    u8 unk_48;
+    u8 text_mode;
     u8 pad49[3];
-    s32 unk_4C;
+    s32 image_index;
 } LocalCreateLabel;
 
 typedef struct {
     LocalCreateItem h;
-    s32 unk_48;
-    s32 unk_4C;
+    s32 page_id;
+    s32 item_count;
     void *items[0x60];
 } D_006ABC38;
 
@@ -45,14 +45,14 @@ typedef struct {
     void *vt60;
     u8 pad64[0x2A4 - 0x64];
     char *text_ptr;
-    s32 unk_2A8;
+    s32 mode;
     s32 unk_2AC;
     s32 unk_2B0, unk_2B4, unk_2B8, unk_2BC, unk_2C0, unk_2C4, unk_2C8, unk_2CC;
     u8 flags[8];
-    s32 unk_2D8;
-    s32 unk_2DC;
-    s32 unk_2E0;
-    u8 unk_2E4;
+    s32 time_limit;
+    s32 kill_limit;
+    s32 capture_limit;
+    u8 nodes;
     u8 pad2E5[3];
     char text[1];
 } LocalCreateScreen;
@@ -95,15 +95,15 @@ static __inline__ void A_init_006ABC38(LocalCreateLabel *t, void *text, f32 x, f
 static __inline__ void B_init_006ABC38(LocalCreateLabel *t, void *text, f32 x, f32 y, f32 w, f32 h, s32 n) {
     lab_006ABC38(&t->h, text, x, y, w, h);
     t->h.type = 4;
-    t->unk_4C = n;
-    t->unk_48 = 0;
+    t->image_index = n;
+    t->text_mode = 0;
 }
 
 /* Prepare the page description. */
 static __inline__ void D_init_006ABC38(D_006ABC38 *t) {
     lab_006ABC38(&t->h, 0, 1.0f, 1.0f, 1.0f, 1.0f);
-    t->unk_48 = 0x2E;
-    t->unk_4C = 0;
+    t->page_id = 0x2E;
+    t->item_count = 0;
     t->h.x = 0;
     t->h.y = 0;
     t->h.w = 1.0f;
@@ -126,11 +126,11 @@ void *mp_local_create_init_us(LocalCreateScreen *self) {
         u8 *p;
 
         net_reset_game_options_us();
-        self->unk_2E4 = 1;
-        self->unk_2DC = 0x14;
-        self->unk_2E0 = 3;
-        self->unk_2A8 = 0;
-        self->unk_2D8 = 0;
+        self->nodes = 1;
+        self->kill_limit = 0x14;
+        self->capture_limit = 3;
+        self->mode = 0;
+        self->time_limit = 0;
         self->unk_2B0 = 0;
         self->unk_2B4 = 1;
         self->unk_2B8 = 1;
@@ -146,13 +146,13 @@ void *mp_local_create_init_us(LocalCreateScreen *self) {
         }
         S_init_006ABC38(&i0, (void *)text_get_us(0xFE9), 0.10800001f, 0.17267853f, 0.37f, 0.05f, 10, a);
         S_init_006ABC38(&i1, (void *)text_get_us(0xFBB), 0.10800001f, 0.273392856f, 0.37f, 0.05f, 3, b);
-        N_init_006ABC38(&i2, (void *)text_get_us(0x10E7), 0.10800001f, 0.374107122f, 0.37f, 0.05f, self->unk_2D8, 0x23, 5, 0x102C, 0x116B, 0x116B);
+        N_init_006ABC38(&i2, (void *)text_get_us(0x10E7), 0.10800001f, 0.374107122f, 0.37f, 0.05f, self->time_limit, 0x23, 5, 0x102C, 0x116B, 0x116B);
         A_init_006ABC38(&i3, (void *)text_get_us(0x116D), 0.293f, 0.474821419f, 0.37f, 0.05f);
         A_init_006ABC38(&i4, (void *)text_get_us(0x10E3), 0.293f, 0.575535715f, 0.37f, 0.05f);
         B_init_006ABC38(&i5, D_L39_00248BE8, 0.708f, 0.266f, 0.385f, 0.235f, 7);
         B_init_006ABC38(&i6, D_L39_00248BE8, 0.708f, 0.631f, 0.385f, 0.440999985f, 0x11);
         D_init_006ABC38(&d);
-        d.unk_4C = 7;
+        d.item_count = 7;
         d.items[0] = &i0;
         d.items[1] = &i1;
         d.items[2] = &i2;

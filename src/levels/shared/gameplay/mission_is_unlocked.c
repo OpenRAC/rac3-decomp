@@ -355,9 +355,9 @@ s32 mission_menu_option_pressed(u8 *controller, struct MissionMenuVars *data) {
     extern s32 class_vtable_get(s32, s32, s32);
     MissionLinkedIface *iface;
     struct Moby *moby;
-    if (data->unk_14 != -1) {
+    if (data->moby_index != -1) {
         iface = (MissionLinkedIface *)class_vtable_get(0x1ADD, 0, 0x68);
-        moby = moby_array + (data->unk_14 << 8);
+        moby = moby_array + (data->moby_index << 8);
         if ((hero_pad->menu_pressed & 0x10) != 0 &&
             (iface->check18(moby) != 0 || iface->check1C(moby) != 0) &&
             level_current != 12 && level_current != 18 && level_current != 20 &&

@@ -185,9 +185,9 @@ void ball_bot_spawner_tick(struct Moby *moby, struct BallBotSpawnerNetVars *pvar
         target_registry_add(uid, ((BallBotSpawnerNetThinkTeamCodeTable *)team_code_table[0])->a[pvar->team]);
         pvar->reaction.flags &= 0xFFFC;
         pvar->reaction.state = 3;
-        pvar->reaction.start_animation = 3;
+        pvar->reaction.light_hit_sequence = 3;
         pvar->reaction.behavior = 0xFF;
-        pvar->reaction.unk_12 = 3;
+        pvar->reaction.heavy_hit_sequence = 3;
         pvar->reaction.heavy_hit_share = 0.0005f;
         pvar->reaction.light_hit_share = 0.0001f;
         pvar->saved_health = pvar->saved_health3;

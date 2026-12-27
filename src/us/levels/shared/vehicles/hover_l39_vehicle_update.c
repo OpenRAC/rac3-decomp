@@ -82,7 +82,7 @@ void hover_l39_vehicle_update_us(struct Moby *self)
         moby_remove_us(self);
         return;
     }
-    obj = (HoverVehicleRecord *)pv->unk_384;
+    obj = (HoverVehicleRecord *)pv->vehicle;
     switch (self->behavior) {
     case 0: {
         u8 *mobys = mp_moby_instances_us;
@@ -103,11 +103,11 @@ void hover_l39_vehicle_update_us(struct Moby *self)
             D_L39_0024AFD0_005462A8[1] = self;
         position_snap_to_ground(self, &self->position, 2.5f);
         self->position.z += 1.0f;
-        pv->unk_00 = pv->unk_30;
+        pv->unk_00 = pv->health;
         self->mode_flags |= 0x5820;
         self->pclass->kind = 5;
         vehicle_class_register(1, mp_hover_vehicle_reset, hover_vehicle_move, hover_vehicle_sync_us, func_L01_00420360_005462A8, hover_vehicle_animate, hover_vehicle_gunner_update_us, hover_vehicle_shake_occupants_us);
-        self->guber = *(HoverVehicleRecord **)&pv->unk_384 = vehicle_create_us(1, self, 0xFFFFFFFF, 3600, 0x8000000, 2.5f);
+        self->guber = *(HoverVehicleRecord **)&pv->vehicle = vehicle_create_us(1, self, 0xFFFFFFFF, 3600, 0x8000000, 2.5f);
         self->pending_flags &= 0xE7;
         autoaim_table_add(self, -1);
         hover_vehicle_init_pvars_us(self);

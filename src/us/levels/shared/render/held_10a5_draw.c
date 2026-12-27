@@ -49,7 +49,7 @@ void linked_hidden_object_update_mp_us(struct Moby *a0) {
     case 0:
         f = a0->mode_flags | 0x1000;
         a0->mode_flags = f;
-        if (p->unk_30 != -1 ||
+        if (p->flag_index != -1 ||
             !((t = p->linked_index) == -1 || (e = mp_moby_instances_us + t * 256) == 0 || e[0x20] == 0xFE || e[0x20] == 0xFD)) {
             a0->update_dist = 0xFF;
             a0->mode_flags = f | 0x41;
@@ -79,7 +79,7 @@ void linked_hidden_object_update_mp_us(struct Moby *a0) {
             if (g == 0 || g[0x20] == 0xFE || g[0x20] == 0xFD) {
                 a0->mode_flags = (a0->mode_flags | 0x1000) & 0xFFBE;
                 class_9bb_call_first_handler(a0, &a0->position, &a0->rotation, 0, 0);
-                p->unk_30 = -1;
+                p->flag_index = -1;
                 a0->state = 0;
             }
         }

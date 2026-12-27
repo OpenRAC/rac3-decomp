@@ -6,8 +6,8 @@
 typedef struct DiscReadBreakRecord {
     s16 pad0;
     s16 pad2;
-    s16 unk_04;
-    u8 unk_06;
+    s16 active;
+    u8 flag;
 } DiscReadBreakRecord;
 extern DiscReadBreakRecord mp_stream_state[];
 extern s32 sound_disc_break(void);
@@ -20,9 +20,9 @@ extern s32 sound_disc_break(void);
 void disc_read_break_pending_mp(void)
 {
     DiscReadBreakRecord *rec = mp_stream_state;
-    if (rec->unk_04 != 0) {
+    if (rec->active != 0) {
         sound_disc_break();
-        rec->unk_06 = 1;
+        rec->flag = 1;
     }
 }
 /* localdecomp:end func_L39_005C2960 */

@@ -39,7 +39,7 @@ extern void movie_yield(void);
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ s32 unk_08;
+    /* 0x08 */ s32 size;
 } MoviePlaybackLoopData;
 
 /* Movie playback loop: feeds file data into the read buffer, demultiplexes it to the video and
@@ -105,7 +105,7 @@ s32 movie_playback_loop(struct VideoDecMpeg *video_decoder, u8 *read_buffer, s32
         }
         get_size = read_buf_begin_get(read_buffer, &get_ptr);
         if (get_size > 0) {
-            count = func_139A70(video_decoder, get_ptr, get_size, read_buffer, bp->unk_08);
+            count = func_139A70(video_decoder, get_ptr, get_size, read_buffer, bp->size);
             bytes_left -= count;
             read_buf_end_get(read_buffer, count);
         }

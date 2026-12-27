@@ -16,17 +16,17 @@ extern struct Hero hero_us;
 void vehicle_drift_update_us(struct Moby *moby) {
     struct VehicleVars *v = moby->pvar;
 
-    v->unk_290.x = v->unk_290.x - v->unk_290.x * 0.0500000045f;
-    if (fabs_asm(v->unk_290.x) < 0.001f) {
-        v->unk_290.x = 0.0f;
+    v->drift_offset.x = v->drift_offset.x - v->drift_offset.x * 0.0500000045f;
+    if (fabs_asm(v->drift_offset.x) < 0.001f) {
+        v->drift_offset.x = 0.0f;
     }
-    v->unk_290.y = v->unk_290.y - v->unk_290.y * 0.0500000045f;
-    if (fabs_asm(v->unk_290.y) < 0.001f) {
-        v->unk_290.y = 0.0f;
+    v->drift_offset.y = v->drift_offset.y - v->drift_offset.y * 0.0500000045f;
+    if (fabs_asm(v->drift_offset.y) < 0.001f) {
+        v->drift_offset.y = 0.0f;
     }
-    v->unk_290.z -= 0.00272222236f;
+    v->drift_offset.z -= 0.00272222236f;
     if (hero_us.state != 0x31 || hero_us.vehicle_moby != moby) {
-        v->unk_290.z -= 0.00272222236f;
+        v->drift_offset.z -= 0.00272222236f;
     }
     vehicle_move_and_collide_us(moby);
 }

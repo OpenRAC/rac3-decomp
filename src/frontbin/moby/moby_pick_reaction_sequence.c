@@ -34,14 +34,14 @@ s32 moby_pick_reaction_sequence(O3C *moby, s32 kind, s32 *sequence_out, f32 *spe
             if (pick != 0) {
                 pick--;
             } else {
-                *speed_out = info->unk_08 * 0.020000001f;
-                *up_speed_out = info->unk_0C * 0.020000001f;
-                *o3 = info->unk_10 * 0.00040000002f;
-                *o4 = info->unk_14 * 0.00040000002f;
-                *o7 = info->unk_04 * 0.00040000002f;
-                *o5 = info->unk_18;
-                *o6 = info->unk_1C;
-                if (info->unk_01) *keyframe_out = info->unk_01;
+                *speed_out = info->horizontal_speed * 0.020000001f;
+                *up_speed_out = info->vertical_speed * 0.020000001f;
+                *o3 = info->horizontal_accel * 0.00040000002f;
+                *o4 = info->vertical_accel * 0.00040000002f;
+                *o7 = info->extra_accel * 0.00040000002f;
+                *o5 = info->first_limit;
+                *o6 = info->second_limit;
+                if (info->start_frame) *keyframe_out = info->start_frame;
                 *speed_out = rand_range(*speed_out * 0.87f, *speed_out * 1.13f);
                 *up_speed_out = rand_range(*up_speed_out * 0.85f, *up_speed_out * 1.15f);
                 *o3 = rand_range(*o3 * 0.85f, *o3 * 1.15f);

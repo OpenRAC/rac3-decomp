@@ -19,7 +19,7 @@ struct Moby *vidcomic_projectile_spawn(vu0_q *position, vu0_q *velocity) {
         moby->update_dist = 255;
         *(vu0_q *)&pvars->joint = *velocity;
         *(vu0_q *)&moby->position = *position;
-        pvars->unk_10 = vidcomic_projectile_life;
+        pvars->timer = vidcomic_projectile_life;
     }
     return moby;
 }

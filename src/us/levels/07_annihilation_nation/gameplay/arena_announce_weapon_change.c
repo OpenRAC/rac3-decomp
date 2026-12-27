@@ -15,17 +15,17 @@ void arena_announce_weapon_change_us(struct Moby *a0, s32 a1) {
     struct ArenaAnnounceWeaponChangeRecord *s = a0->pvar;
     s32 f;
 
-    f = s->unk_E0 & 0xFFFF7FFF;
-    s->unk_E0 = f;
+    f = s->said_lines & 0xFFFF7FFF;
+    s->said_lines = f;
     if ((f & 0x10000) != 0) {
         sound_stream_queue_add(0x32, a0, 0, 0x78);
-        s->unk_E0 &= 0xFFFEFFFF;
+        s->said_lines &= 0xFFFEFFFF;
     } else {
         switch (rand_below_us(6)) {
         case 0:
-            if ((s->unk_E0 & 0x1000) == 0) {
+            if ((s->said_lines & 0x1000) == 0) {
                 sound_stream_queue_add(0x33, a0, 0, 0x78);
-                s->unk_E0 |= 0x1000;
+                s->said_lines |= 0x1000;
             }
             break;
         case 1:
@@ -34,18 +34,18 @@ void arena_announce_weapon_change_us(struct Moby *a0, s32 a1) {
             case 0x27:
             case 0x3F:
             case 0x97:
-                if ((s->unk_E0 & 0x2000) == 0) {
+                if ((s->said_lines & 0x2000) == 0) {
                     sound_stream_queue_add(0x34, a0, 0, 0x78);
-                    s->unk_E0 |= 0x2000;
+                    s->said_lines |= 0x2000;
                 }
                 break;
             }
             break;
         case 2:
-            if (s->unk_B1 >= 3) {
-                if ((s->unk_E0 & 0x4000) == 0) {
+            if (s->roulette_next >= 3) {
+                if ((s->said_lines & 0x4000) == 0) {
                     sound_stream_queue_add(0x35, a0, 0, 0x78);
-                    s->unk_E0 |= 0x4000;
+                    s->said_lines |= 0x4000;
                 }
             }
             break;

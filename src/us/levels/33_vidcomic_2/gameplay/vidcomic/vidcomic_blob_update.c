@@ -15,31 +15,31 @@ typedef struct {
     u8 pad0[0x14];
     u8 damage;
     u8 pad15[0x3B];
-    vu0_v4 unk_50;
+    vu0_v4 position;
     vu0_v4 velocity;
     u8 pad70[8];
     s32 state_time;
     u8 pad7C[4];
     vu0_v4 pos;
-    f32 unk_90;
+    f32 target_yaw;
     s32 rate;
-    s32 unk_98;
+    s32 trigger_moby_index;
     s32 cuboid_table_base_index;
-    s32 unk_A0;
+    s32 wake_cuboid;
     u8 padA4[8];
-    s32 unk_AC;
-    s32 unk_B0;
+    s32 alt_wake_cuboid;
+    s32 ledge_cooldown;
     f32 drop_height;
     f32 sphere;
-    f32 unk_BC;
-    f32 unk_C0;
+    f32 turn_accel;
+    f32 max_turn_speed;
 } VidcomicBlobVars;
 
 typedef struct {
     u8 pad0[0x10];
     s32 collision;
     u8 pad14[0x30];
-    u16 unk_44;
+    u16 mode_bits;
 } VidcomicBlobClass;
 
 
@@ -229,8 +229,8 @@ void vidcomic_blob_update_us(struct Moby *p) {
     }
     inX = fabs_asm(hero_us.pos.x - p->position.x) < vidcomic_blob_near_distance_us[idx];
     seen = 0;
-    if (s->unk_A0 == -1 || point_in_cuboid_us(&hero_us.pos, s->unk_A0, 0) != 0) {
-        seen = s->unk_B0 == 0;
+    if (s->wake_cuboid == -1 || point_in_cuboid_us(&hero_us.pos, s->wake_cuboid, 0) != 0) {
+        seen = s->ledge_cooldown == 0;
     }
     a = fabs_asm(angle_sub_us(vidcomic_blob_yaw_neg_x_us, p->rotation.z));
     left = 1;
@@ -446,11 +446,11 @@ void vidcomic_blob_update_us(struct Moby *p) {
             qzero(&s->velocity);
         }
         if (vidcomic_blob_ledge_jump_start_frame_us < frame && frame < vidcomic_blob_ledge_jump_end_frame_us) {
-            v10 = s->unk_50;
+            v10 = s->position;
             v20 = ((VidcomicBlobUpdateDataEntry *)D_L33_001DFC80_2)[s->cuboid_table_base_index].unk_30;
             math_lerp_vec4_us(&p->position, &v10, &v20, (frame - vidcomic_blob_ledge_jump_start_frame_us) / (vidcomic_blob_ledge_jump_end_frame_us - vidcomic_blob_ledge_jump_start_frame_us));
-            if (vidcomic_blob_ledge_jump_start_frame_us + vidcomic_blob_ledge_jump_end_frame_us < 2.0f * frame && s->unk_98 != -1) {
-                moby_set_triggered(D_L33_001DFB9C_2 + s->unk_98 * 256, 1);
+            if (vidcomic_blob_ledge_jump_start_frame_us + vidcomic_blob_ledge_jump_end_frame_us < 2.0f * frame && s->trigger_moby_index != -1) {
+                moby_set_triggered(D_L33_001DFB9C_2 + s->trigger_moby_index * 256, 1);
             }
         } else if (vidcomic_blob_ledge_jump_end_frame_us < frame) {
             sphere_move_collide(p, &p->position, &s->velocity, &grav, D_L33_001DDB38_0034FBF8[idx], D_L33_001DDB38_0034FBF8[idx], 100.0f, 0.0f,
@@ -482,7 +482,7 @@ void vidcomic_blob_update_us(struct Moby *p) {
             s->velocity.z = sqrt_asm(fabs_asm(2.0f * vidcomic_blob_drop_gravity_us * (top - p->position.z)));
             p->state_time = sqrt_asm(fabs_asm((top - p->position.z) * 2.0f / vidcomic_blob_drop_gravity_us));
             s->state_time = p->state_time;
-            s->velocity.x = (((Cuboid *)cuboid_table_base_us)[s->cuboid_table_base_index].position.x - s->unk_50.x) / p->state_time;
+            s->velocity.x = (((Cuboid *)cuboid_table_base_us)[s->cuboid_table_base_index].position.x - s->position.x) / p->state_time;
             s->rate = 0;
             p->rotation.z = angle_wrap_us(p->position.x < hero_us.body_moby->position.x ? D_L33_001DD9C0_0034FBF8 : vidcomic_blob_yaw_neg_x_us);
         }
@@ -493,7 +493,7 @@ void vidcomic_blob_update_us(struct Moby *p) {
             }
             p->state_time = cnt;
         }
-        p->position.y = lerp_us(s->unk_50.y, hero_us.pos.y, 1.0f - (f32)p->state_time / (f32)s->state_time);
+        p->position.y = lerp_us(s->position.y, hero_us.pos.y, 1.0f - (f32)p->state_time / (f32)s->state_time);
         if (s->velocity.z < 0.0f) {
             p->collision = ((VidcomicBlobClass *)p->pclass)->collision;
         }
@@ -502,12 +502,12 @@ void vidcomic_blob_update_us(struct Moby *p) {
         qzero(&v10);
         v10.z = vidcomic_blob_drop_gravity_us;
         if (D_L33_001DDABC <= frame) {
-            s->unk_90 = p->position.x < hero_us.pos.x ? D_L33_001DD9C0_0034FBF8 : vidcomic_blob_yaw_neg_x_us;
-            if (vidcomic_blob_yaw_tolerance_us < fabs_asm(angle_sub_us(s->unk_90, p->rotation.z))) {
+            s->target_yaw = p->position.x < hero_us.pos.x ? D_L33_001DD9C0_0034FBF8 : vidcomic_blob_yaw_neg_x_us;
+            if (vidcomic_blob_yaw_tolerance_us < fabs_asm(angle_sub_us(s->target_yaw, p->rotation.z))) {
                 {
-                    f32 q2 = s->unk_BC * vidcomic_blob_near_turn_scale_us;
-                    f32 r2 = s->unk_C0 * vidcomic_blob_near_turn_scale_us;
-                    angle_approach(&p->rotation.z, &s->rate, s->unk_90 == 0.0f ? -1 : 1, s->unk_90, q2, q2, r2);
+                    f32 q2 = s->turn_accel * vidcomic_blob_near_turn_scale_us;
+                    f32 r2 = s->max_turn_speed * vidcomic_blob_near_turn_scale_us;
+                    angle_approach(&p->rotation.z, &s->rate, s->target_yaw == 0.0f ? -1 : 1, s->target_yaw, q2, q2, r2);
                 }
             }
             m = 0.0f;
@@ -542,13 +542,13 @@ void vidcomic_blob_update_us(struct Moby *p) {
             } else {
                 tgt = vidcomic_blob_yaw_neg_x_us;
             }
-            s->unk_90 = tgt;
+            s->target_yaw = tgt;
         }
-        if (vidcomic_blob_yaw_tolerance_us < fabs_asm(angle_sub_us(s->unk_90, p->rotation.z))) {
+        if (vidcomic_blob_yaw_tolerance_us < fabs_asm(angle_sub_us(s->target_yaw, p->rotation.z))) {
             {
-                f32 q2 = s->unk_BC * vidcomic_blob_near_turn_scale_us;
-                f32 r2 = s->unk_C0 * vidcomic_blob_near_turn_scale_us;
-                angle_approach(&p->rotation.z, &s->rate, s->unk_90 == 0.0f ? -1 : 1, s->unk_90, q2, q2, r2);
+                f32 q2 = s->turn_accel * vidcomic_blob_near_turn_scale_us;
+                f32 r2 = s->max_turn_speed * vidcomic_blob_near_turn_scale_us;
+                angle_approach(&p->rotation.z, &s->rate, s->target_yaw == 0.0f ? -1 : 1, s->target_yaw, q2, q2, r2);
             }
         }
         if (!ret) {
@@ -624,7 +624,7 @@ void vidcomic_blob_update_us(struct Moby *p) {
             s->state_time = vidcomic_blob_trail_interval_frames_us;
         }
         if (vidcomic_blob_ledge_ahead(p, left, facing, 1)) {
-            s->unk_B0 = vidcomic_blob_ledge_cooldown_frames_us;
+            s->ledge_cooldown = vidcomic_blob_ledge_cooldown_frames_us;
         }
         if (!ret) {
             vidcomic_blob_set_state_us(p, 3);
@@ -657,21 +657,21 @@ void vidcomic_blob_update_us(struct Moby *p) {
         break;
     case 14:
         if (moby_state_entered(p)) {
-            s->unk_90 = p->position.x < s->pos.x ? D_L33_001DD9C0_0034FBF8 : vidcomic_blob_yaw_neg_x_us;
+            s->target_yaw = p->position.x < s->pos.x ? D_L33_001DD9C0_0034FBF8 : vidcomic_blob_yaw_neg_x_us;
             s->velocity.x = 0.0f;
             s->rate = 0;
         }
-        d = angle_sub_us(s->unk_90, p->rotation.z);
-        r = s->unk_C0;
+        d = angle_sub_us(s->target_yaw, p->rotation.z);
+        r = s->max_turn_speed;
         if (inX) {
             r *= vidcomic_blob_near_turn_scale_us;
         }
-        q = s->unk_BC;
+        q = s->turn_accel;
         if (inX) {
             q *= vidcomic_blob_near_turn_scale_us;
         }
         if (vidcomic_blob_yaw_tolerance_us < fabs_asm(d)) {
-            angle_approach(&p->rotation.z, &s->rate, s->unk_90 == 0.0f ? -1 : 1, s->unk_90, q, q, r);
+            angle_approach(&p->rotation.z, &s->rate, s->target_yaw == 0.0f ? -1 : 1, s->target_yaw, q, q, r);
             if (d > 2.0943952f) {
                 d = 2.0943952f;
             } else if (d < -2.0943952f) {
@@ -723,16 +723,16 @@ void vidcomic_blob_update_us(struct Moby *p) {
             p->mode_flags = (p->mode_flags | 0x41) & ~0x1000;
             moby_sounds_stop(p, 1);
         }
-        if (moby_is_triggered(p) || (s->unk_AC != -1 && point_in_cuboid_us(&hero_position_us, s->unk_AC, 0)) ||
-            (s->unk_AC == -1 && s->unk_A0 != -1 && point_in_cuboid_us(&hero_position_us, s->unk_A0, 0)) ||
-            (s->unk_AC == -1 && s->unk_A0 == -1 && func_L30_0034C9F8_0034FBF8(&hero_position_us, 1.5f))) {
+        if (moby_is_triggered(p) || (s->alt_wake_cuboid != -1 && point_in_cuboid_us(&hero_position_us, s->alt_wake_cuboid, 0)) ||
+            (s->alt_wake_cuboid == -1 && s->wake_cuboid != -1 && point_in_cuboid_us(&hero_position_us, s->wake_cuboid, 0)) ||
+            (s->alt_wake_cuboid == -1 && s->wake_cuboid == -1 && func_L30_0034C9F8_0034FBF8(&hero_position_us, 1.5f))) {
             VidcomicBlobClass *ref;
             p->mode_flags &= 0xFFBE;
             ref = p->pclass;
-            p->mode_flags |= ref->unk_44 & 0x1000;
+            p->mode_flags |= ref->mode_bits & 0x1000;
             p->collision = ref->collision;
             if (p->oclass == 0x1761) {
-                if (s->unk_98 != -1) {
+                if (s->trigger_moby_index != -1) {
                     vidcomic_blob_set_state_us(p, 7);
                 } else {
                     vidcomic_blob_set_state_us(p, 3);
@@ -745,7 +745,7 @@ void vidcomic_blob_update_us(struct Moby *p) {
                 } else {
                     p->rotation.z = angle_wrap_us(vidcomic_blob_yaw_neg_x_us);
                 }
-                moby_set_triggered(moby_table_base_us + s->unk_98 * 256, 1);
+                moby_set_triggered(moby_table_base_us + s->trigger_moby_index * 256, 1);
                 vidcomic_blob_set_state_us(p, 9);
             }
         }

@@ -37,53 +37,53 @@ void galactic_ranger_solo_hover_us(struct Moby *obj, struct GalacticRangerSoloVa
     t.y = fast_sin_us(q->angle) * q->unk_31C;
     t.z = 0.0f;
     vec_add_ab(&t, &t, &q->position);
-    old = q->unk_110.z;
+    old = q->walker.velocity.z;
     vec_sub_ab(&d, &t, &obj->position);
-    q->unk_110.z = 0.0f;
+    q->walker.velocity.z = 0.0f;
     d.z = 0.0f;
     vec_set_length_us(&u, &d, 1.0f);
     vec3_cross_us(&n, &u, &obj->matrix[2]);
     vec_set_length_us(&n, &n, 1.0f);
-    x = vec3_dot_us(&n, &q->unk_110);
+    x = vec3_dot_us(&n, &q->walker.velocity);
     if (0.0011111111380159855f < x) {
         x = 0.0011111111380159855f;
     } else if (x < -0.0011111111380159855f) {
         x = -0.0011111111380159855f;
     }
     vec_set_length_us(&n, &n, x);
-    vec_sub_ba(&q->unk_110, &q->unk_110, &n);
+    vec_sub_ba(&q->walker.velocity, &q->walker.velocity, &n);
     l = vec_length_xy_us(&d);
-    x = vec_length_xy_us(&q->unk_110);
+    x = vec_length_xy_us(&q->walker.velocity);
     approach_eased_speed_us(&x, l, 0.002222222276031971f, 0.0011111111380159855f, 0.11666667461395264f);
     vec_set_length_us(&u, &d, 0.002222222276031971f);
-    vec_add_ab(&q->unk_110, &q->unk_110, &u);
-    if (x < vec_length_xy_us(&q->unk_110)) {
-        vec_set_length_us(&q->unk_110, &q->unk_110, x);
+    vec_add_ab(&q->walker.velocity, &q->walker.velocity, &u);
+    if (x < vec_length_xy_us(&q->walker.velocity)) {
+        vec_set_length_us(&q->walker.velocity, &q->walker.velocity, x);
     }
     if (obj->state == 0x12) {
-        q->unk_110.z = old + 0.02777777798473835f;
-        if (-0.0833333358168602f < q->unk_110.z)
-            q->unk_110.z = -0.0833333358168602f;
+        q->walker.velocity.z = old + 0.02777777798473835f;
+        if (-0.0833333358168602f < q->walker.velocity.z)
+            q->walker.velocity.z = -0.0833333358168602f;
     } else {
-        q->unk_110.z = old;
+        q->walker.velocity.z = old;
         h = &hero_us;
         if (h->state == 0xB0 && fabs_asm(h->pos.z - obj->position.z) < 2.25f) {
             if (obj->position.z < h->pos.z) {
-                q->unk_110.z = old - 0.013888888992369175f;
-                if (q->unk_110.z < -0.21666666865348816f)
-                    q->unk_110.z = -0.21666666865348816f;
+                q->walker.velocity.z = old - 0.013888888992369175f;
+                if (q->walker.velocity.z < -0.21666666865348816f)
+                    q->walker.velocity.z = -0.21666666865348816f;
             } else {
-                q->unk_110.z = old + 0.013888888992369175f;
-                if (-0.15000000596046448f < q->unk_110.z)
-                    q->unk_110.z = -0.15000000596046448f;
+                q->walker.velocity.z = old + 0.013888888992369175f;
+                if (-0.15000000596046448f < q->walker.velocity.z)
+                    q->walker.velocity.z = -0.15000000596046448f;
             }
         } else {
-            q->unk_110.z = q->unk_110.z - 0.013888888992369175f;
-            if (q->unk_110.z < -0.18333333730697632f)
-                q->unk_110.z = -0.18333333730697632f;
+            q->walker.velocity.z = q->walker.velocity.z - 0.013888888992369175f;
+            if (q->walker.velocity.z < -0.18333333730697632f)
+                q->walker.velocity.z = -0.18333333730697632f;
         }
     }
-    vec_add_ba(&obj->position, &obj->position, &q->unk_110);
-    q->ground_z = raycast_down_height_us(&obj->position, 0, 0, 0.5f);
+    vec_add_ba(&obj->position, &obj->position, &q->walker.velocity);
+    q->walker.ground_z = raycast_down_height_us(&obj->position, 0, 0, 0.5f);
 }
 /* localdecomp:end func_L04_003CD0D8 */

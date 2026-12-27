@@ -21,8 +21,8 @@ struct S_0068B058_C {
 };
 typedef struct {
     char _p0[0x10C];
-    s32 unk_10C;
-    S_0068B058_C *unk_110[1];
+    s32 widget_count;
+    S_0068B058_C *widgets[1];
 } S_0068B058_A;
 
 __asm__(".extern D_001DC300_sda, 4");
@@ -56,8 +56,8 @@ void mp_menu_update_us(S_0068B058_A *screen) {
         gui_element_set_colour(p->first_panel, c);
         gui_element_set_colour(p->second_panel, c);
     }
-    for (i = 0; i < screen->unk_10C; i++) {
-        screen->unk_110[i]->unk_60->unk_18(screen->unk_110[i]);
+    for (i = 0; i < screen->widget_count; i++) {
+        screen->widgets[i]->unk_60->unk_18(screen->widgets[i]);
     }
 }
 /* localdecomp:end func_L39_006884B0 */

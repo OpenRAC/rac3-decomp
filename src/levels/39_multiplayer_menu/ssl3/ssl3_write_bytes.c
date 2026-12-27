@@ -773,7 +773,7 @@ typedef struct SendAlertSsl {
 } SendAlertSsl;
 
 /*
- * Map description to a protocol alert on connection. struct CheckpointLiveRecord the session on a fatal level. Return the
+ * Map description to a protocol alert on connection. Drop the session on a fatal level. Return the
  * send status or -1 when queued.
  */
 s32 ssl3_send_alert(void *connection, s32 level, s32 description) {

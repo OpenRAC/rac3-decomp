@@ -25,7 +25,7 @@ typedef struct {
     u8 pad188[0x8];
     s32 counter;
     u8 pad194[0x4];
-    s32 unk_198;
+    s32 duration;
     u8 pad19C[0x8];
     s32 mode;
     u8 pad1A8[0xC];
@@ -53,7 +53,7 @@ void message_box_layout_mp_us(S_005FFF20 *self, s32 mode, f32 x, f32 y, s32 a4) 
 
     self->pos[0] = x;
     self->pos[1] = y;
-    self->unk_198 = a4;
+    self->duration = a4;
     self->mode = mode;
     self->text[0xFF] = 0;
     self->counter = 1;

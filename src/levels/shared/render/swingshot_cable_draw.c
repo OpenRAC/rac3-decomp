@@ -274,7 +274,7 @@ void swingshot_update(SwingshotMoby *moby) {
     f32 distance;
     s32 n;
 
-    data = moby->unk_68;
+    data = moby->pvar;
     if (moby->state == 0) {
         mp_player_find_by_moby(moby, &data->player);
     }
@@ -291,13 +291,13 @@ void swingshot_update(SwingshotMoby *moby) {
             claw_pvars = data->unk_14->claw_pvars;
         }
         if ((Dec_0052AA00(&player->scrambled) ^ 1) == 0 || (Dec_0052AA00(&player->scrambled) ^ 0x1D) == 0) {
-            if (player->unk_2F0 >= 2) {
-                if (player->unk_1A14 != 0) {
+            if (player->state_timer >= 2) {
+                if (player->is_local != 0) {
                     reticle_marker_add(player->player, moby, 0xFF0000FF, 0, 0x24, -1, 4, 1.0f, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
                 }
-                if (player->unk_15E0 != 0) {
-                    u8 *pos = player->unk_15E0 + 0x10;
-                    if (player->unk_1A14 != 0) {
+                if (player->best_target != 0) {
+                    u8 *pos = player->best_target + 0x10;
+                    if (player->is_local != 0) {
                         reticle_marker_add(player->player, moby, 0xFFFF0000, pos, 0x24, -1, 4, 1.4f, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
                     }
                 }
@@ -320,12 +320,12 @@ void swingshot_update(SwingshotMoby *moby) {
         switch (moby->state) {
         case 0:
         case 1:
-            if (moby->unk_60 & 2) {
+            if (moby->anim_flags & 2) {
                 moby->state = 1;
             }
             gadget_event_take(&player->unk_1A40, 0, 1, 0);
-            if ((DecQ_0052AA00(&player->scrambled, &b.buf) ^ 0x2B) == 0 && claw_pvars != 0 && player->unk_15E4 != 0) {
-                distance = vec_distance(player->unk_15E4 + 0x10, &data->unk_14->unk_10);
+            if ((DecQ_0052AA00(&player->scrambled, &b.buf) ^ 0x2B) == 0 && claw_pvars != 0 && player->swing_target_moby != 0) {
+                distance = vec_distance(player->swing_target_moby + 0x10, &data->unk_14->unk_10);
                 n = player->unk_470 <= 0x18 ? 4 : 6;
                 claw_pvars->unk_04 = distance / (f32)n;
                 data->unk_20 = 0.28f;
@@ -357,12 +357,12 @@ void swingshot_update(SwingshotMoby *moby) {
         }
         case 9: {
             draw_callback2_add(swingshot_cable_draw, moby);
-            vec_sub_ab(&b.v, player->unk_15E4 + 0x10, &data->unk_14->unk_10);
+            vec_sub_ab(&b.v, player->swing_target_moby + 0x10, &data->unk_14->unk_10);
             if (claw_pvars->unk_04 < vec_length(&b.v)) {
                 vec_set_length(&b.v, &b.v, claw_pvars->unk_04);
                 vec_add_ba(&data->unk_14->unk_10, &data->unk_14->unk_10, &b.v);
             } else {
-                data->unk_14->unk_10 = ((SwingshotHeroUnk15E4 *)player->unk_15E4)->unk_10;
+                data->unk_14->unk_10 = ((SwingshotHeroUnk15E4 *)player->swing_target_moby)->unk_10;
                 moby->state = 0xB;
                 moby_play_sound_mp(1, 0, moby);
             }
@@ -377,13 +377,13 @@ void swingshot_update(SwingshotMoby *moby) {
             data->unk_20 *= 0.27999997f;
             data->unk_18 += 0.69813168f;
             if (data->unk_20 < 0.16800001f) {
-                player->unk_15EC = 1;
+                player->swing_hooked = 1;
                 moby->state = 0xC;
             }
             break;
         case 12:
-            if (player->unk_15E4 != 0) {
-                data->unk_14->unk_10 = ((SwingshotHeroUnk15E4 *)player->unk_15E4)->unk_10;
+            if (player->swing_target_moby != 0) {
+                data->unk_14->unk_10 = ((SwingshotHeroUnk15E4 *)player->swing_target_moby)->unk_10;
             }
             data->unk_20 *= 0.27999997f;
             data->unk_18 += 0.69813168f;
@@ -408,8 +408,8 @@ void swingshot_update(SwingshotMoby *moby) {
                 data->unk_14->unk_10 = a;
                 moby->state = 1;
             }
-            if ((Dec_0052AA00(&player->scrambled) ^ 0x2B) == 0 && claw_pvars != 0 && player->unk_15E4 != 0) {
-                claw_pvars->unk_04 = vec_distance(player->unk_15E4 + 0x10, &data->unk_14->unk_10) / 10.0f;
+            if ((Dec_0052AA00(&player->scrambled) ^ 0x2B) == 0 && claw_pvars != 0 && player->swing_target_moby != 0) {
+                claw_pvars->unk_04 = vec_distance(player->swing_target_moby + 0x10, &data->unk_14->unk_10) / 10.0f;
                 data->unk_18 = 0;
                 data->unk_20 = 0;
                 data->unk_1C = 1.0f;
@@ -421,7 +421,7 @@ void swingshot_update(SwingshotMoby *moby) {
             break;
         case 22:
             if (timer_tick(&D_L39_0024AA84) != 0) {
-                player->unk_610 = 1.0f;
+                player->anim_speed = 1.0f;
                 D_L39_0024AA84 = 6;
                 moby->state = 0x17;
             }

@@ -11,7 +11,7 @@ LINKER_REMNANT("asm/levels", func_L39_006B32A8);
 /* localdecomp:start func_L39_006B32B0 */
 extern void mp_menu_elements_create(void *a0, void *p1, void *p2, void *p3, void *p4, void *p5, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5);
 
-/* Create the shared frame and highlight elements for struct CameraTransform Details. */
+/* Create the shared frame and highlight elements for Player Details. */
 void mp_player_details_frame(void *screen)
 {
     s32 elementIds[4];
@@ -134,7 +134,7 @@ static __inline__ void text_006B3308(PlayerDetailsLabel3 *item, s32 text, f32 x,
 }
 
 /*
- * Screen 27 (struct CameraTransform Details). Build 26 items for player identity, presence, career statistics and
+ * Screen 27 (Player Details). Build 26 items for player identity, presence, career statistics and
  * account actions. Return the initialized screen.
  */
 void *mp_player_details_init(struct MpStatsScreen *screen) {

@@ -19,14 +19,14 @@ typedef struct {
 } OpenSessionRequest;
 typedef struct {
     char _p0[0x11];
-    u8 unk_11[0x94 - 0x11];
+    u8 address[0x94 - 0x11];
     s32 port;
     u8 online;
-    u8 unk_99;
+    u8 open_pending;
     char _p9A[0x9C - 0x9A];
-    u8 unk_9C;
+    u8 locale_pending;
     char _p9D[0xB8 - 0x9D];
-    s32 unk_B8;
+    s32 open_status;
 } OpenSessionState;
 __asm__(".extern D_L39_0024D860, 16");
 extern void *mp_lobby_context_us;
@@ -66,7 +66,7 @@ s32 mp_session_open_session_us(u8 *a0, s32 online, char *a2, s32 port) {
 
     arg0->online = online;
     if (arg2 != 0) {
-        mp_strcpy_us(arg0->unk_11, arg2);
+        mp_strcpy_us(arg0->address, arg2);
     }
     if (port != -1) {
         arg0->port = port;
@@ -77,35 +77,35 @@ s32 mp_session_open_session_us(u8 *a0, s32 online, char *a2, s32 port) {
     }
     loc.unk_00 = mp_session_message_id_us[0];
     loc.unk_18 = 1;
-    arg0->unk_99 = 1;
-    g->unk_01 = 1;
+    arg0->open_pending = 1;
+    g->pending = 1;
     r = 1;
-    g->unk_08 = divide_u64_us(timer_ticks_us(), 0x24000);
+    g->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
     net_set_request_status_us(medius_send_session_open_us(&loc, net_session_open_callback_us, 0));
     p = (struct MpNetworkState *)mp_network_state_us;
-    while (arg0->unk_99 != 0) {
+    while (arg0->open_pending != 0) {
         if (net_get_request_status_us() != 0 || p->error != 0) {
-            g->unk_10 = 0x4B;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x4B;
+            g->error = 0x4B;
+            if (g->first_error == 0) {
+                g->first_error = 0x4B;
             }
             r = 0;
             break;
         }
-        g->unk_1C = 1;
+        g->pumping = 1;
         mp_net_pump_us();
-        g->unk_1C = 0;
+        g->pumping = 0;
         if (net_request_check_timeout_us((u8 *)g) == 0) {
             r = 0;
             break;
         }
     }
-    g->unk_01 = 0;
+    g->pending = 0;
     if (r != 0) {
-        if (arg0->unk_B8 != 0) {
-            g->unk_10 = 0x4B;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x4B;
+        if (arg0->open_status != 0) {
+            g->error = 0x4B;
+            if (g->first_error == 0) {
+                g->first_error = 0x4B;
             }
             r = 0;
         }
@@ -114,10 +114,10 @@ s32 mp_session_open_session_us(u8 *a0, s32 online, char *a2, s32 port) {
         r = ((s32 (*)(OpenSessionState *))mp_session_prepare_us)(arg0);
         if (r != 0) {
             mp_sprintf_us(buf, mp_session_port_format_us, arg0->port);
-            if (net_mark_session_open_us(arg0->unk_11, buf, medius_get_application_id_us()) != 0) {
-                g->unk_10 = 6;
-                if (g->unk_14 == 0) {
-                    g->unk_14 = 6;
+            if (net_mark_session_open_us(arg0->address, buf, medius_get_application_id_us()) != 0) {
+                g->error = 6;
+                if (g->first_error == 0) {
+                    g->first_error = 6;
                 }
                 r = 0;
             }
@@ -141,29 +141,29 @@ s32 mp_session_open_session_us(u8 *a0, s32 online, char *a2, s32 port) {
                     ((struct MpSessionOpenSessionBuf *)buf)->unk_2C = 5;
                     break;
                 }
-                arg0->unk_9C = 1;
-                g->unk_01 = 1;
-                g->unk_08 = divide_u64_us(timer_ticks_us(), 0x24000);
+                arg0->locale_pending = 1;
+                g->pending = 1;
+                g->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
                 net_set_request_status_us(medius_send_locale_set_us(buf, net_locale_set_callback_us, 0));
-                while (arg0->unk_9C != 0) {
+                while (arg0->locale_pending != 0) {
                     if (net_get_request_status_us() != 0 || mp_network_state_us->error != 0) {
-                        g->unk_10 = 0x51;
-                        if (g->unk_14 == 0) {
-                            g->unk_14 = 0x51;
+                        g->error = 0x51;
+                        if (g->first_error == 0) {
+                            g->first_error = 0x51;
                         }
                         r = 0;
                         break;
                     }
-                    g->unk_1C = 1;
+                    g->pumping = 1;
                     mp_net_pump_us();
-                    g->unk_1C = 0;
+                    g->pumping = 0;
                     if (net_request_check_timeout_us((u8 *)g) == 0) {
                         r = 0;
                         break;
                     }
                 }
-                g->unk_01 = 0;
-                arg0->unk_9C = 0;
+                g->pending = 0;
+                arg0->locale_pending = 0;
             }
         }
     }

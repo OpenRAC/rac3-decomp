@@ -31,7 +31,7 @@ struct Moby *light_moby_spawn(struct LightMobyRecord *template_data, vu0_q *posi
         if (offset != 0)
             *(vu0_q *)&pvars->unk_00 = *offset;
         else
-            pvars->unk_00 = template_data->unk_00;
+            pvars->unk_00 = template_data->bsphere;
         pvars->parent = parent;
         moby->draw_dist = template_data->draw_dist;
         pvars->unk_24 = template_data->unk_10;
@@ -59,7 +59,7 @@ struct Moby *light_moby_spawn(struct LightMobyRecord *template_data, vu0_q *posi
         pvars->unk_34 = template_data->unk_20;
         pvars->unk_38 = template_data->unk_24;
         pvars->unk_3C = template_data->unk_28;
-        pvars->unk_40 = template_data->unk_2C;
+        pvars->unk_40 = template_data->scale;
         pvars->unk_44 = template_data->unk_30;
         pvars->unk_6B = template_data->unk_48;
         pvars->unk_72 = template_data->unk_46;

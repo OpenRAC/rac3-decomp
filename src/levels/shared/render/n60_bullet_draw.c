@@ -641,7 +641,7 @@ void agent_pod_flight(struct Moby *pod)
                 particle_spawn_falling(&splash_position, velocity_ptr, kind, life);
             }
             moby_set_state(pod, 1, -1);
-        } else if (coll_result.count > 0) {
+        } else if (coll_result.surface > 0) {
             moby_set_state(pod, 2, -1);
         }
     } else if (coll_line(&previous_position, &pod->position, 16, pod, 0)) {
@@ -667,7 +667,7 @@ void agent_pod_flight(struct Moby *pod)
             }
             moby_set_state(pod, 1, -1);
         }
-        if (coll_result.count > 0) moby_set_state(pod, 2, -1);
+        if (coll_result.surface > 0) moby_set_state(pod, 2, -1);
     }
     if (timer_tick(&vars->countdown) || vec_length(vars) < 0.010000000707805157f) {
         moby_set_state(pod, 2, -1);

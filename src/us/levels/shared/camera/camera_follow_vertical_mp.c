@@ -37,7 +37,7 @@ typedef struct {
     u8 rise_tick;               /* +0xF7 */
     u8 padF8[0x10E - 0xF8];
     u8 unk_10E;
-    s8 unk_10F;
+    s8 lim;
 } CameraFollowVerticalCameraVerticalState;
 
 typedef struct {
@@ -106,13 +106,13 @@ void camera_follow_vertical_mp_us(MpVerticalCamera *cam, q_00569EB0 *out) {
     if (vec3_dot_us(&m->unk_20, &m->up) < 0.999f || non_flat_gravity_mp_us != 0) {
         v->unk_10E = 1;
         if (non_flat_gravity_mp_us != 0) {
-            v->unk_10F = D_L39_0024B798_00569248;
-        } else if (v->unk_10F <= 0) {
-            v->unk_10F = D_L39_0024B790_00569248;
+            v->lim = D_L39_0024B798_00569248;
+        } else if (v->lim <= 0) {
+            v->lim = D_L39_0024B790_00569248;
         } else {
-            v->unk_10F += 2;
-            if (v->unk_10F > D_L39_0024B790_00569248) {
-                v->unk_10F = D_L39_0024B790_00569248;
+            v->lim += 2;
+            if (v->lim > D_L39_0024B790_00569248) {
+                v->lim = D_L39_0024B790_00569248;
             }
         }
     }

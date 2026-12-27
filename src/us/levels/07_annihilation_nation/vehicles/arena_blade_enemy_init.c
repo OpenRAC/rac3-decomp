@@ -33,14 +33,14 @@ void arena_blade_enemy_init_us(struct Moby *a0) {
     p->damage.health = (f32)r->health;
     r->unk_14 = (f32)p->damage.damage * s;
     r->unk_15 = (f32)p->damage.damage2 * s;
-    r->unk_16 = (f32)p->damage.unk_16 * s;
+    r->unk_16 = (f32)p->damage.damage3 * s;
     if (k == 1 || k == 3) {
         moby_class_change(a0, 0x1D89, 0x19BE);
     }
     r->unk_28 = 0x14; r->unk_2A = 0xE; r->unk_10 = 1.0f; r->unk_0F = 0; r->unk_09 = 0;
     q = &p->reaction;
     q->unk_48 = 0xFF; q->unk_10 = 8; q->unk_3C = 0.15f; q->unk_58 = 0.35f; q->unk_30 = 1.0f; q->unk_34 = 0.5f; q->unk_B0 = 1.0f; q->unk_5C = 0.5f; q->unk_A8 = 0; q->unk_77 = 1;
-    p->unk_150 = 1.0f; p->unk_154 = 0.3f; p->unk_160 = 1.5707964f; p->unk_180 = 0.2443461f; p->unk_17C = 0.0027222224f; p->unk_23C = 0; p->unk_158 = 0.5f; p->unk_15C = 0.5f; p->unk_184 = 0.5f; p->timer_4F6 = 0;
+    p->walker_radius = 1.0f; p->clearance = 0.3f; p->max_slope = 1.5707964f; p->turn_limit = 0.2443461f; p->gravity = 0.0027222224f; p->unk_23C = 0; p->step_up = 0.5f; p->step_down = 0.5f; p->stop_distance = 0.5f; p->timer_4F6 = 0;
     p->position = a0->position;
     p->rotation = a0->rotation;
     walker_set_params(a0, 0.0013888889f, 0.083333336f, 0.0034906587f, 0.104719765f);

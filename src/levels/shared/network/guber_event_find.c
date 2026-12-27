@@ -85,7 +85,7 @@ void guber_events_run_due(void) {
     GuberEvent *due = 0;
     while (event) {
         struct GuberEventReceiveNetState *net_state = (struct GuberEventReceiveNetState *)mp_network_state_short;
-        if (event->unk_55 == 0 && event->unk_04 + (s32)(event->unk_00 >> 13) <= net_state->unk_128) {
+        if (event->unk_55 == 0 && event->unk_04 + (s32)(event->unk_00 >> 13) <= net_state->time) {
             GuberEvent *next = event->next;
             if (prev == 0) {
                 guber_event_active_list = next;
@@ -149,12 +149,12 @@ u32 guber_event_receive(s32 a0, s32 a1, s32 sender, u32 *message) {
     u32 header;
     u32 size = ((*message >> 4) & 0x3f) + 12;
 
-    if (net_state->unk_08 != sender) {
+    if (net_state->client != sender) {
         event = guber_event_alloc();
         copy_memory_aligned(event, message, size);
         header = *(u32 *)event;
         event->unk_50 = -1;
-        if (event->unk_04 + (s32)(header >> 13) - net_state->unk_128 < 0) {
+        if (event->unk_04 + (s32)(header >> 13) - net_state->time < 0) {
             if (header & 0xFFFFE000) {
                 guber_event_payload_noop(event);
             }

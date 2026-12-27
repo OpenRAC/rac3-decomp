@@ -14,11 +14,11 @@ typedef struct S2_0042CE98 {
     f32 angle;
     f32 angle2;
     f32 angle3;
-    f32 unk_0C;
+    f32 damage;
     s32 unk_10;
     f32 unk_14;
     u8 pad18[0x1C - 0x18];
-    s32 unk_1C;
+    s32 flags;
     u8 pad20[0x30 - 0x20];
     V4_0042CE98 unk_30;
 } S2_0042CE98;
@@ -73,7 +73,7 @@ void *shock_bolt_spawn_us(void *pos, void *parent, s32 a2, void *home, s32 a4, f
         *(u128_0042CE98 *)&v->unk_30 = *(u128_0042CE98 *)home;
         *(u128_0042CE98 *)&m->pos = *(u128_0042CE98 *)pos;
         n = shock_bolt_lifetime_ticks_us;
-        v->unk_1C = a4;
+        v->flags = a4;
         v->unk_10 = n;
         v->unk_14 = 1.0f / n;
         m->angle = rand_angle_mp_us();
@@ -83,7 +83,7 @@ void *shock_bolt_spawn_us(void *pos, void *parent, s32 a2, void *home, s32 a4, f
         v->angle2 = rand_angle_mp_us();
         v->angle3 = rand_angle_mp_us();
         m->parent = parent;
-        v->unk_0C = f;
+        v->damage = f;
         for (i = 0; i < 3; i++) {
             shock_bolt_light_slots_us[i] = -1;
             D_L40_00249B50[i] = 0x18;

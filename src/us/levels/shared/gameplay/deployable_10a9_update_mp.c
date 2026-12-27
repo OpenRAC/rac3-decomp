@@ -75,7 +75,7 @@ void deployable_10a9_update_mp_us(struct Moby *self) {
         }
         hit = 0;
         if (++state->counter >= 0x1F) {
-            vec_sub_ab(&t20, &self->position, &owner->unk_A0);
+            vec_sub_ab(&t20, &self->position, &owner->position);
             if (hero_up_component_mp(owner, &t20) < 0.5f) {
                 vec_set_length_us(&t20, owner->unk_40, -3.0f);
                 vec_add_ab(&t20, &t20, &prev);
@@ -85,9 +85,9 @@ void deployable_10a9_update_mp_us(struct Moby *self) {
             }
         }
         if (hit == 0) {
-            ((struct Moby *)owner->unk_2524)->collision = 0;
+            ((struct Moby *)owner->body_moby)->collision = 0;
             hit = coll_line_us(&prev, &self->position, 0x10, self->parent, 0);
-            o2 = owner->unk_2524;
+            o2 = owner->body_moby;
             o2->collision = o2->pclass->collision;
             if (hit == 0) {
                 goto state0_check;
@@ -105,7 +105,7 @@ void deployable_10a9_update_mp_us(struct Moby *self) {
         state->counter = 0;
         moby_set_state(self, 1, -1);
         vec_set_length_us(&self->matrix[2], &state->strength, 1.0f);
-        self->matrix[0] = ((struct Moby *)owner->unk_2524)->matrix[0];
+        self->matrix[0] = ((struct Moby *)owner->body_moby)->matrix[0];
         vec3_cross_us(&self->matrix[1], &self->matrix[0], &self->matrix[2]);
         vec3_cross_us(&self->matrix[0], &self->matrix[2], &self->matrix[1]);
         vec_set_length_us(&self->matrix[1], &self->matrix[1], state->unk_18);
@@ -129,8 +129,8 @@ void deployable_10a9_update_mp_us(struct Moby *self) {
         deployable_10a9_trail_mp_us(self, &t30, &prev);
         goto draw;
     case 1:
-        if (player_moby_list_full(owner->unk_2544) == 0) {
-            player_moby_list_add(self, owner->unk_2544);
+        if (player_moby_list_full(owner->player_index) == 0) {
+            player_moby_list_add(self, owner->player_index);
         }
         state->unk_44 = 0;
         state->unk_48 = 0;
@@ -219,7 +219,7 @@ void deployable_10a9_update_mp_us(struct Moby *self) {
                 }
             }
             state->sound_slot = -1;
-            player_moby_list_remove(self, owner->unk_2544);
+            player_moby_list_remove(self, owner->player_index);
             moby_remove_us(self);
             return;
         }

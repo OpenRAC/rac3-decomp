@@ -272,7 +272,7 @@ struct CameraBlendPoseRecord {
 struct CameraViewRecord {
     /* 0x000 */ vu0_v4 unk_00;
     /* 0x010 */ u8 unk_10[0x40];
-    /* 0x050 */ s32 unk_50;
+    /* 0x050 */ s32 rgb;
     /* 0x054 */ u8 unk_54[0x1ec];
     /* 0x240 */ s32 unk_240;
     /* 0x244 */ u8 unk_244[0xac];
@@ -622,7 +622,7 @@ struct GuiSweepSweeper {
     /* 0x00 */ s32 unk_00;
     /* 0x04 */ s32 last;
     /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 unk_0C;
+    /* 0x0C */ s32 context;
     /* 0x10 */ s32 callback_fn;
 };
 
@@ -739,10 +739,10 @@ struct InitMemorySlotsRecord {
 
 /* Used by lerp_color4_method. */
 struct LerpColor4MethodRecord {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 unk_0C;
+    /* 0x00 */ s32 color;
+    /* 0x04 */ s32 color2;
+    /* 0x08 */ s32 color3;
+    /* 0x0C */ s32 color4;
 };
 
 /* Used by lerp_float4_pairs_method. */
@@ -772,10 +772,10 @@ struct RenderViewStateRecord {
     /* 0x1C4 */ f32 scale_1C4;
     /* 0x1C8 */ u8 unk_1C8[0x60];
     /* 0x228 */ s32 unk_228;
-    /* 0x22C */ f32 unk_22C;
+    /* 0x22C */ f32 fog_far_dist;
     /* 0x230 */ u8 unk_230[8];
-    /* 0x238 */ f32 unk_238;
-    /* 0x23C */ f32 unk_23C;
+    /* 0x238 */ f32 fog_near_int;
+    /* 0x23C */ f32 fog_far_int;
     /* 0x240 */ u8 unk_240[0x10];
     /* 0x250 */ s32 unk_250;
     /* 0x254 */ s32 unk_254;
@@ -1019,7 +1019,7 @@ struct MobyGetReactionRecord2 {
 /* Used by moby_play_sound. */
 struct MobyPlaySoundSlotData {
     /* 0x000 */ u8 unk_00[0xca];
-    /* 0x0CA */ s16 unk_CA;
+    /* 0x0CA */ s16 sound_index;
     /* 0x0CC */ u8 unk_CC[0x10];
     /* 0x0DC */ s32 moby;
     /* 0x0E0 */ u8 unk_E0[0x28];
@@ -1129,9 +1129,9 @@ struct ScreenHeader {
 /* Used by sky_shell_rotate. */
 struct SkyShellRotateRecord {
     /* 0x00 */ u8 unk_00[4];
-    /* 0x04 */ s16 unk_04;
-    /* 0x06 */ s16 unk_06;
-    /* 0x08 */ s16 unk_08;
+    /* 0x04 */ s16 angle_x;
+    /* 0x06 */ s16 angle_y;
+    /* 0x08 */ s16 angle_z;
     /* 0x0A */ s16 speed_x;
     /* 0x0C */ s16 speed_y;
     /* 0x0E */ s16 speed_z;
@@ -1435,8 +1435,8 @@ struct GuiMemoryMapConstructGui {
     /* 0x24DE4 */ s32 unk_24DE4;
     /* 0x24DE8 */ s32 unk_24DE8;
     /* 0x24DEC */ s32 unk_24DEC;
-    /* 0x24DF0 */ u8 unk_24DF0[0x20];
-    /* 0x24E10 */ u8 unk_24E10[0x10];
+    /* 0x24DF0 */ u8 tbl_a[0x20];
+    /* 0x24E10 */ u8 tbl_b[0x10];
 };
 
 /* Used by hud_gui_movie_block_get. */
@@ -1680,7 +1680,7 @@ struct GuiMemoryMapConstructToc {
     /* 0x4954 */ s32 unk_4954;
     /* 0x4958 */ u8 unk_4958[0x1870];
     /* 0x61C8 */ s32 unk_61C8;
-    /* 0x61CC */ s32 unk_61CC;
+    /* 0x61CC */ s32 sectors;
 };
 
 /* Used by gui_page_clear_screens. */

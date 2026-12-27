@@ -46,7 +46,7 @@ typedef struct HeroStateMoveHeroMp {
     s16 unk_2D8;
     s16 unk_2DA;
     u8 pad2DC[0x2F0 - 0x2DC];
-    s32 unk_2F0;
+    s32 state_timer;
     u8 pad2F4[0x3D0 - 0x2F4];
     q_0062EF58 unk_3D0;
     u8 pad3E0[4];
@@ -56,11 +56,11 @@ typedef struct HeroStateMoveHeroMp {
     u8 pad3EC[0x628 - 0x3EC];
     f32 unk_628;
     u8 pad62C[0xFB0 - 0x62C];
-    f32 unk_FB0;
-    f32 unk_FB4;
+    f32 target_speed;
+    f32 speed;
     u8 padFB8[0xFC0 - 0xFB8];
-    V_0062EF58 unk_FC0;
-    f32 unk_FD0;
+    V_0062EF58 stick_direction;
+    f32 heading;
     u8 unk_FD4[4];
     f32 unk_FD8;
     u8 padFDC[0x1310 - 0xFDC];
@@ -96,17 +96,17 @@ typedef struct HeroStateMoveHeroMp {
     u8 pad15B0[0x15C4 - 0x15B0];
     f32 unk_15C4;
     u8 pad15C8[0x19E4 - 0x15C8];
-    u8 unk_19E4;
+    u8 state_handle;
     u8 pad19E5;
-    u8 unk_19E6;
+    u8 state_type_handle;
     u8 pad19E7[0x1A06 - 0x19E7];
-    u8 unk_1A06;
+    u8 gravity_mode;
     u8 pad1A07[0x23B8 - 0x1A07];
     f32 unk_23B8;
     u8 pad23BC[4];
     q_0062EF58 unk_23C0;
     u8 pad23D0[0x2468 - 0x23D0];
-    f32 unk_2468;
+    f32 stick_amount;
     u8 pad246C[0x2534 - 0x246C];
     s32 unk_2534;
 } HeroStateMoveHeroMp;
@@ -144,7 +144,7 @@ void hero_state_move_mp_us(HeroStateMoveHeroMp *s) {
     f32 r;
 
     if (((({
-            u8 *q = &s->unk_19E4;
+            u8 *q = &s->state_handle;
             u32 dec;
         
             if (*q == 0) {
@@ -175,9 +175,9 @@ void hero_state_move_mp_us(HeroStateMoveHeroMp *s) {
         }) ^ 0xA) == 0)) {
         func_L31_004F0040_0062C710(s, 0.7f, 0.0f);
         s->unk_190 = s->unk_15A0;
-        s->unk_FB4 = s->unk_1A4;
+        s->speed = s->unk_1A4;
     } else if (((({
-            u8 *q = &s->unk_19E4;
+            u8 *q = &s->state_handle;
             u32 dec;
         
             if (*q == 0) {
@@ -206,19 +206,19 @@ void hero_state_move_mp_us(HeroStateMoveHeroMp *s) {
             }
             dec;
         }) ^ 0x10) == 0)) {
-        if (s->unk_2F0 >= 0x37) {
+        if (s->state_timer >= 0x37) {
             ((f32 (*)(f32 *, f32, f32))approach_float_us)(&s->unk_1530, 0.0069444444961845875f, 0.0019444444915279746f);
         }
-        if (s->unk_2F0 < 0x37) {
-            s->unk_FB0 = s->unk_1464;
+        if (s->state_timer < 0x37) {
+            s->target_speed = s->unk_1464;
         } else {
-            s->unk_FB0 = 0.05833333730697632f;
+            s->target_speed = 0.05833333730697632f;
         }
         hero_approach_speed_mp(s, 0.012222222983837128f, 0.012500000186264515f);
         hero_set_flat_length_mp(s, &s->unk_120, &s->unk_120, 0.0f);
-        hero_add_forward_mp(s, &s->unk_120, &s->unk_120, s->unk_FB4);
+        hero_add_forward_mp(s, &s->unk_120, &s->unk_120, s->speed);
     } else if (((({
-            u8 *q = &s->unk_19E4;
+            u8 *q = &s->state_handle;
             u32 dec;
         
             if (*q == 0) {
@@ -249,7 +249,7 @@ void hero_state_move_mp_us(HeroStateMoveHeroMp *s) {
         }) ^ 0x1B) == 0)) {
         f32 x;
 
-        if (s->unk_2F0 >= 0x29) {
+        if (s->state_timer >= 0x29) {
             hero_turn_towards_mp_us(s, 0, 0.03999999910593033f, 0.20000000298023224f, 0.25016388297080994f);
             hero_steer_velocity_mp_us(s, 0.0055555556900799274f);
         }
@@ -266,7 +266,7 @@ void hero_state_move_mp_us(HeroStateMoveHeroMp *s) {
         buf.f[2] = vec3_dot_us(&s->unk_120, s->unk_40);
         vec_rotate_by_matrix_us(&s->unk_120, &buf, s->unk_20);
     } else if (((({
-            u8 *q = &s->unk_19E4;
+            u8 *q = &s->state_handle;
             u32 dec;
         
             if (*q == 0) {
@@ -299,7 +299,7 @@ void hero_state_move_mp_us(HeroStateMoveHeroMp *s) {
              (s->unk_1310 == 1 && pad_pressed_within(0x28, 2, 0, s->unk_2534) != 0 &&
               hero_held_item_mp(s) != 10)) &&
             ((({
-                    u8 *q = &s->unk_19E4;
+                    u8 *q = &s->state_handle;
                     u32 dec;
                 
                     if (*q == 0) {
@@ -330,28 +330,28 @@ void hero_state_move_mp_us(HeroStateMoveHeroMp *s) {
                 }) ^ 0x10) != 0)) {
             hero_face_camera_mp_us(s);
         } else {
-            s->unk_FD0 = s->unk_14D4;
-            s->unk_FC0.q = s->unk_1490;
+            s->heading = s->unk_14D4;
+            s->stick_direction.q = s->unk_1490;
             hero_turn_towards_mp_us(s, 0, 0.03999999910593033f, 0.20000000298023224f, 0.1163552924990654f);
         }
         if (s->unk_14E4 != 3) {
-            s->unk_FB4 = s->unk_14E8;
+            s->speed = s->unk_14E8;
         } else {
-            s->unk_FB4 = 0.0f;
+            s->speed = 0.0f;
         }
         if (s->unk_153D != 0) {
-            f32 r = s->unk_2468 * 0.0833333358168602f;
+            f32 r = s->stick_amount * 0.0833333358168602f;
             if (r < 0.03333333507180214f) {
                 r = 0.03333333507180214f;
             }
             ((f32 (*)(f32 *, f32, f32))approach_float_us)(&s->unk_14EC, r, 0.010277777910232544f);
-            s->unk_FB4 = s->unk_1A4;
+            s->speed = s->unk_1A4;
         } else if (s->unk_14AE != 0 && s->unk_14BE < 12) {
             ((f32 (*)(f32 *, f32, f32))approach_float_us)(&s->unk_14EC, 0.0f, 0.002222222276031971f);
         } else {
             ((f32 (*)(f32 *, f32, f32))approach_float_us)(&s->unk_14EC, 0.07000000029802322f, 0.002222222276031971f);
         }
-        if (s->unk_1A06 == 0) {
+        if (s->gravity_mode == 0) {
             s->unk_120.f[0] = fast_cos_us(s->unk_14D0) * s->unk_14EC;
             s->unk_120.f[1] = fast_sin_us(s->unk_14D0) * s->unk_14EC;
         } else {
@@ -360,7 +360,7 @@ void hero_state_move_mp_us(HeroStateMoveHeroMp *s) {
             hero_set_flat_length_mp(s, &s->unk_120, &s->unk_120, 0.0f);
             vec_add_ab(&s->unk_120, &s->unk_120, &buf);
         }
-        if (s->unk_1A06 == 0 && s->unk_153D == 0) {
+        if (s->gravity_mode == 0 && s->unk_153D == 0) {
             f32 k = s->unk_14E8 * fast_sin_us(angle_between_us(s->unk_14D4, s->unk_14D0));
             s->unk_120.f[0] += fast_cos_us(s->unk_14D4) * k;
             s->unk_120.f[1] += fast_sin_us(s->unk_14D4) * k;
@@ -368,7 +368,7 @@ void hero_state_move_mp_us(HeroStateMoveHeroMp *s) {
         func_L31_004F0040_0062C710(s, 0.7f, 0.0f);
         s->unk_190 = s->unk_15A0;
     } else if (((({
-            u8 *q = &s->unk_19E4;
+            u8 *q = &s->state_handle;
             u32 dec;
         
             if (*q == 0) {
@@ -397,26 +397,26 @@ void hero_state_move_mp_us(HeroStateMoveHeroMp *s) {
             }
             dec;
         }) ^ 0x11) == 0)) {
-        V_0062EF58 *dir = &s->unk_FC0;
+        V_0062EF58 *dir = &s->stick_direction;
 
-        s->unk_FD0 = s->unk_1500.f[3];
+        s->heading = s->unk_1500.f[3];
         dir->q = s->unk_1500.q;
-        if (s->unk_2F0 >= 10) {
+        if (s->state_timer >= 10) {
             hero_turn_towards_mp_us(s, -1, 0.041999999433755875f, 0.20000000298023224f, 0.19780398905277252f);
         }
-        if (s->unk_2F0 >= 9) {
+        if (s->state_timer >= 9) {
             if (s->unk_2D8 == 0) {
-                s->unk_120.f[0] = fast_cos_us(s->unk_FD0) * 0.08166667073965073f;
-                s->unk_120.f[1] = fast_sin_us(s->unk_FD0) * 0.08166667073965073f;
+                s->unk_120.f[0] = fast_cos_us(s->heading) * 0.08166667073965073f;
+                s->unk_120.f[1] = fast_sin_us(s->heading) * 0.08166667073965073f;
             } else {
                 hero_set_flat_length_mp(s, &s->unk_120, &s->unk_120, 0.0f);
                 vec_set_length_us(&buf, dir, 0.08166667073965073f);
                 vec_add_ab(&s->unk_120, &s->unk_120, &buf);
             }
         }
-        s->unk_FB4 = s->unk_1A4;
+        s->speed = s->unk_1A4;
     } else if (((({
-            u8 *q = &s->unk_19E4;
+            u8 *q = &s->state_handle;
             u32 dec;
         
             if (*q == 0) {
@@ -446,13 +446,13 @@ void hero_state_move_mp_us(HeroStateMoveHeroMp *s) {
             dec;
         }) ^ 0x83) == 0)) {
         if (s->unk_1310 != 0) {
-            s->unk_FD0 = s->unk_23B8;
+            s->heading = s->unk_23B8;
         }
         hero_turn_towards_mp_us(s, 0, 0.03999999910593033f, 0.20000000298023224f, s->unk_14A4);
-        s->unk_FB4 = 0.0f;
+        s->speed = 0.0f;
     } else {
         if (((({
-                u8 *q = &s->unk_19E4;
+                u8 *q = &s->state_handle;
                 u32 dec;
             
                 if (*q == 0) {
@@ -484,19 +484,19 @@ void hero_state_move_mp_us(HeroStateMoveHeroMp *s) {
             f32 yaw;
 
             t = s->unk_B8;
-            s->unk_FD8 = angle_spring(&t, s->unk_FD0, s->unk_FD4, 0.017999999225139618f, 0.20000000298023224f, 0.12217305600643158f, 0);
+            s->unk_FD8 = angle_spring(&t, s->heading, s->unk_FD4, 0.017999999225139618f, 0.20000000298023224f, 0.12217305600643158f, 0);
             yaw = angle_sub_us(t, s->unk_B8);
             hero_rotate_about_center_mp(s, 0.0f, 0.0f, yaw);
         } else {
             f32 sf;
 
-            buf.q = s->unk_FC0.q;
-            sf = s->unk_FD0;
+            buf.q = s->stick_direction.q;
+            sf = s->heading;
             if ((s->unk_3E4 != 0 ||
                  (s->unk_1310 == 1 && pad_pressed_within(0x28, 2, 0, s->unk_2534) != 0 &&
                   hero_held_item_mp(s) != 10)) &&
                 ((({
-                        u8 *q = &s->unk_19E4;
+                        u8 *q = &s->state_handle;
                         u32 dec;
                     
                         if (*q == 0) {
@@ -525,15 +525,15 @@ void hero_state_move_mp_us(HeroStateMoveHeroMp *s) {
                         }
                         dec;
                     }) ^ 0x10) != 0)) {
-                s->unk_FD0 = s->unk_23B8;
-                s->unk_FC0.q = s->unk_23C0;
+                s->heading = s->unk_23B8;
+                s->stick_direction.q = s->unk_23C0;
             }
             hero_turn_towards_mp_us(s, 0, 0.03999999910593033f, 0.20000000298023224f, s->unk_14A4);
             if ((s->unk_3E4 != 0 ||
                  (s->unk_1310 == 1 && pad_pressed_within(0x28, 2, 0, s->unk_2534) != 0 &&
                   hero_held_item_mp(s) != 10)) &&
                 ((({
-                        u8 *q = &s->unk_19E4;
+                        u8 *q = &s->state_handle;
                         u32 dec;
                     
                         if (*q == 0) {
@@ -564,16 +564,16 @@ void hero_state_move_mp_us(HeroStateMoveHeroMp *s) {
                     }) ^ 0x10) != 0)) {
                 s->unk_3E8 = sf;
                 s->unk_3D0 = buf.q;
-                s->unk_FD0 = sf;
-                s->unk_FC0.q = buf.q;
+                s->heading = sf;
+                s->stick_direction.q = buf.q;
             }
         }
         func_L31_004F0040_0062C710(s, 0.7f, 0.0f);
         s->unk_190 = s->unk_15A0;
         r = 0.0055555556900799274f;
-        if (s->unk_FB0 < D_L39_00246190 * 0.01666666753590107f * 0.2f) {
+        if (s->target_speed < D_L39_00246190 * 0.01666666753590107f * 0.2f) {
             if (((({
-                    u8 *q = &s->unk_19E6;
+                    u8 *q = &s->state_type_handle;
                     u32 dec;
                 
                     if (*q == 0) {

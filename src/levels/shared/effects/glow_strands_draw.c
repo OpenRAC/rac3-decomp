@@ -244,7 +244,7 @@ void glow_strands_init(struct Moby *moby) {
 /* localdecomp:start func_L01_0038F728 */
 typedef struct {
     vu0_q rotation;
-    s32 unk_10;
+    s32 duration;
     s32 unk_14;
     s32 unk_18;
 } InfectoBurstVars;
@@ -735,7 +735,7 @@ struct Moby *infecto_burst_spawn(vu0_q *position, vu0_q *rotation) {
         vars = *(InfectoBurstVars **)&burst->pvar;
         *(vu0_q *)&burst->position = *position;
         vars->rotation = *rotation;
-        vars->unk_10 = 0x19;
+        vars->duration = 0x19;
         vars->unk_14 = 0;
         vars->unk_18 = 0x3A;
     }

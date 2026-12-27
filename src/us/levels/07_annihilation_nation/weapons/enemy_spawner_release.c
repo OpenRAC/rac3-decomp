@@ -61,7 +61,7 @@ void enemy_spawner_release_us(struct Moby *self) {
 body:
                 m=annihilation_moby_base_us+((*(u16 *)list & 0x7FFF)<<8);
                 if (!m) break;
-                if(m->unk_20==1) {
+                if(m->state==1) {
                     state=enemy_group_block(m);
                     angle=0;
                     state->unk_0E=((rand_int_us(-10,10)+20));

@@ -26,15 +26,15 @@ void phoenix_path_walker_init_us(struct Moby *a0) {
     void **p;
     s32 i;
 
-    obj->unk_68 |= 0x90;
-    obj->unk_30 = 0.3f;
-    obj->unk_38 = 0.8f;
-    obj->unk_34 = 0.3f;
-    obj->unk_64 = 0.2f;
-    obj->unk_3C = 0.8f;
-    obj->unk_40 = 1.4835298f;
-    obj->unk_60 = 0.08726646f;
-    obj->unk_5C = 0.00272222236f;
+    obj->walker.flags |= 0x90;
+    obj->walker.radius = 0.3f;
+    obj->walker.step_up = 0.8f;
+    obj->walker.clearance = 0.3f;
+    obj->walker.stop_distance = 0.2f;
+    obj->walker.step_down = 0.8f;
+    obj->walker.max_slope = 1.4835298f;
+    obj->walker.turn_limit = 0.08726646f;
+    obj->walker.gravity = 0.00272222236f;
     walker_set_params(a0, 0.0355555564f, 0.13333334f, 0.0104719754f, 0.279252708f);
     obj->direction = 1;
     p = (void **)&obj->spline_index;

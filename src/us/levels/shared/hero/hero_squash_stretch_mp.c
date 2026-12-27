@@ -56,9 +56,9 @@ void hero_squash_stretch_mp_us(struct HeroSquashStretchRecord *s) {
             }
             if (o != 0) {
                 matrix_multiply_us(o + 0xC0, &r, o + 0xC0);
-                vec_sub_ba(&d, o + 0x10, &s->unk_A0);
+                vec_sub_ba(&d, o + 0x10, &s->position);
                 vec_rotate_by_matrix_us(d.f, d.f, (u8 *)&r);
-                vec_add_ab(o + 0x10, &d, &s->unk_A0);
+                vec_add_ab(o + 0x10, &d, &s->position);
             }
         }
     }

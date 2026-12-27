@@ -51,12 +51,12 @@ s32 objective_table_select(u32 level) {
 typedef struct {
     /* 0x00 */ u8 unk_00[0x8];
     /* 0x08 */ s16 unk_08;
-    /* 0x0A */ s16 unk_0A;
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ s16 unk_10;
+    /* 0x0A */ s16 show_kind;
+    /* 0x0C */ s32 show_arg;
+    /* 0x10 */ s16 done_kind;
     /* 0x12 */ u8 p1[2];
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ u16 unk_18;
+    /* 0x14 */ s32 done_arg;
+    /* 0x18 */ u16 flags;
     /* 0x1A */ u8 p2[0xA];
     /* 0x24 */ s32 (*unk_24)(s32);
     /* 0x28 */ s32 unk_28;
@@ -87,16 +87,16 @@ s32 objective_level_update(u32 level) {
     if (mission_table_current_0039F4E8 == 0) return 0;
     for (index = 0; isEnd_39A170(mission = &level_mission_tables_0039F4E8[level][index]) == 0; index++) {
         /* Flag 4: the mission stays hidden until the level's flag in `level_visited` is set. */
-        if ((mission->unk_18 & 4) && level_visited[level] == 0) {
+        if ((mission->flags & 4) && level_visited[level] == 0) {
             mission->f2c = 0;
             continue;
         }
-        if (objective_condition_met(level, mission->unk_0A, mission->unk_0C) == 0) {
+        if (objective_condition_met(level, mission->show_kind, mission->show_arg) == 0) {
             if (mission->f2c != 0) objectives_set_changed();
             mission->f2c = 0;
             continue;
         }
-        if (objective_condition_met(level, mission->unk_10, mission->unk_14) == 0) {
+        if (objective_condition_met(level, mission->done_kind, mission->done_arg) == 0) {
             if (mission->f2c != 1) {
                 mission->f2c = 1;
                 objective_log_update(level, index);
@@ -118,7 +118,7 @@ s32 objective_level_update(u32 level) {
     }
     mission_open_count = 0;
     for (open_entry = mission_table_current_0039F4E8; isEnd_39A170(open_entry) == 0; open_entry++) {
-        if (open_entry->f2c == 1 && !(open_entry->unk_18 & 2)) mission_open_count++;
+        if (open_entry->f2c == 1 && !(open_entry->flags & 2)) mission_open_count++;
     }
     return *(volatile s32 *)&mission_open_count == 0;
 }

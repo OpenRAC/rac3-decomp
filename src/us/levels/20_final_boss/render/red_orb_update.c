@@ -27,14 +27,14 @@ typedef struct {
     f32 unk_0C;                     /* 0x00C */
     u8 pad10[0x14 - 0x10];
     s16 timer2;                    /* 0x014 */
-    s16 unk_16;                    /* 0x016 */
+    s16 repeat;                    /* 0x016 */
     s16 unk_18;                    /* 0x018 */
     s16 unk_1A;                    /* 0x01A */
     u16 timer22; u16 pad1E;                    /* 0x01C */
     s16 timer;                  /* 0x020 */
-    s16 unk_22;                    /* 0x022 */
+    s16 bolt_frames_left;                    /* 0x022 */
     u8 pad24[0x2C - 0x24];
-    f32 unk_2C;                    /* 0x02C */
+    f32 beam_length;                    /* 0x02C */
     u8 pad30[0xC50 - 0x30];
     vu0_v4 q[12];          /* 0xC50 */
     f32 r[12];                  /* 0xD10 */
@@ -99,14 +99,14 @@ void red_orb_update_us(struct Moby *p) {
     case 0:
         for (i = 0; i < 12; i++) {
             v->r[i] = rand_range_us(0.0145444116f, 0.0436332338f);
-            v->unk_2C = 2.0f;
+            v->beam_length = 2.0f;
             pos.x = fast_cos_us(p->rotation.z);
             pos.y = fast_sin_us(p->rotation.z);
             pos.z = 0.0f;
             vec_sub_ba(&dir, (&D_L20_001E2E00_003E5EB8), &p->position);
             vec_set_length_us(&dir, &dir, 1.0f);
             vec3_cross_us(&v->q[i], &pos, &dir);
-            vec_set_length_us(&v->q[i], &v->q[i], v->unk_2C);
+            vec_set_length_us(&v->q[i], &v->q[i], v->beam_length);
             vec_rotate_axis_us(&v->q[i], &v->q[i], &dir, rand_angle_us());
         }
         red_orb_lightning_build_us(p);
@@ -125,13 +125,13 @@ void red_orb_update_us(struct Moby *p) {
         break;
     case 3:
         if (timer_tick_short_us(&v->timer)) {
-            if (v->unk_16 != 0) {
+            if (v->repeat != 0) {
                 p->state = 2;
                 v->timer = 5;
             } else {
                 v->timer = 5;
             }
-        } else if (v->unk_22 == 0) {
+        } else if (v->bolt_frames_left == 0) {
             red_orb_lightning_build_us(p);
         }
         break;
@@ -168,9 +168,9 @@ void red_orb_update_us(struct Moby *p) {
     }
     draw_callback_add(red_orb_warp_draw, p);
     draw_callback_add(red_orb_glow_draw_us, p);
-    if (v->unk_22 != 0) {
+    if (v->bolt_frames_left != 0) {
         red_orb_lightning_update(p);
-        if (D_L20_001DF1A4_003E5EB8 < v->unk_22) {
+        if (D_L20_001DF1A4_003E5EB8 < v->bolt_frames_left) {
             draw_callback_add(red_orb_lightning_draw, p);
         }
     }

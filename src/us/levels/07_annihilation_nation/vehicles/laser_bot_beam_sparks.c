@@ -37,12 +37,12 @@ void laser_bot_beam_sparks_us(struct Moby *object) {
     u8 frame;
     struct Particle *effect;
 
-    if (state->unk_488 == 1.0f) {
+    if (state->hit_distance == 1.0f) {
         origin = state->unk_470;
     } else {
-        moby_point_position_us(object, state->unk_4DC, (f32 *)&position);
+        moby_point_position_us(object, state->joint, (f32 *)&position);
         vec_sub_ba(&origin, &state->unk_470, &position);
-        vec_scale_us(&origin, &origin, state->unk_488);
+        vec_scale_us(&origin, &origin, state->hit_distance);
         vec_add_ab(&origin, &position, &origin);
     }
     n = rand_int_us(0, 2);

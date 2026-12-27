@@ -38,10 +38,10 @@ void wrench_sparks_mp_us(struct Moby *a0, struct WrenchSparksRecord *a1) {
 
     if (a1 == 0)
         return;
-    if (a1->unk_1A14 != 0)
-        pos = *(vu0_q *)a1->unk_2530;
+    if (a1->is_local != 0)
+        pos = *(vu0_q *)a1->own_camera;
     else
-        pos = *(vu0_q *)&a1->unk_23A0;
+        pos = *(vu0_q *)&a1->camera_pos;
     {
     vu0_q q2, q1;
     __asm__("lqc2 %0, %1" : "=j"(q2) : "m"(pos));

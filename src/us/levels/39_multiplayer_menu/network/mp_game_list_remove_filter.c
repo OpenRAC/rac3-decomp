@@ -19,9 +19,9 @@ s32 net_request_check_timeout_us(u8 *);
 /* localdecomp:start func_L39_006D2CD0 */
 typedef struct {
     u8 pad0[8];
-    u8 unk_08;
+    u8 remove_pending;
     u8 pad9[3];
-    s32 unk_0C;
+    s32 remove_status;
 } RemoveFilterState;
 typedef struct {
     /* 0x00 */ u16 unk_00;
@@ -50,38 +50,38 @@ s32 mp_game_list_remove_filter_us(RemoveFilterState *filters, s32 state) {
 
     g = mp_lobby_context_us;
     loc.unk_00 = mp_browser_message_id_us[0];
-    mp_strcpy_us(loc.unk_15, g->unk_50);
+    mp_strcpy_us(loc.unk_15, g->connection);
     loc.state = state;
-    filters->unk_08 = 1;
-    g->unk_01 = 1;
+    filters->remove_pending = 1;
+    g->pending = 1;
     r = 1;
-    g->unk_08 = divide_u64_us(timer_ticks_us(), 0x24000);
+    g->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
     net_set_request_status_us(medius_send_game_list_filter_remove_us(&loc, net_forward_game_list_filter_remove_callback_us, 0));
     p = mp_network_state_us;
-    while (filters->unk_08 != 0) {
+    while (filters->remove_pending != 0) {
         if (net_get_request_status_us() != 0 || p->error != 0) {
-            g->unk_10 = 0x37;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x37;
+            g->error = 0x37;
+            if (g->first_error == 0) {
+                g->first_error = 0x37;
             }
             r = 0;
             break;
         }
-        g->unk_1C = 1;
+        g->pumping = 1;
         mp_net_pump_us();
-        g->unk_1C = 0;
+        g->pumping = 0;
         if (net_request_check_timeout_us((u8 *)g) == 0) {
             r = 0;
             break;
         }
     }
-    g->unk_01 = 0;
-    filters->unk_08 = 0;
+    g->pending = 0;
+    filters->remove_pending = 0;
     if (r != 0) {
-        if (filters->unk_0C != -0x3D4 && filters->unk_0C != 0) {
-            g->unk_10 = 0x47;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x47;
+        if (filters->remove_status != -0x3D4 && filters->remove_status != 0) {
+            g->error = 0x47;
+            if (g->first_error == 0) {
+                g->first_error = 0x47;
             }
             r = 0;
         }

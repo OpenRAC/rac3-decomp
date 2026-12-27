@@ -55,7 +55,7 @@ void camera_boom_collide_mp(struct CameraBoomCollideCam *cam, vu0_v4 *pivot, vu0
     pivot_point = focus;
     vec_sub_ab(&delta, &focus, &anchor_point);
     dist_sq = vec3_dot(&delta, &delta);
-    boom_length = vec_length(&cam->unk_C0);
+    boom_length = vec_length(&cam->boom);
     if (fabs_asm(dist_sq) > 0.01f) {
         hit_fraction = coll_sphere_cast(pv10, &focus, 0x84, D_001D7168_sda, cam->skip_moby);
         if (hit_fraction < 1.0f) {
@@ -65,25 +65,25 @@ void camera_boom_collide_mp(struct CameraBoomCollideCam *cam, vu0_v4 *pivot, vu0
         }
     }
     if (boom_length == 0.0f) {
-        *(vu0_v4 *)&cam->unk_30 = *pv0;
+        *(vu0_v4 *)&cam->pos = *pv0;
         return;
     }
-    if (cam->unk_E0 & 4) {
-        cam->unk_E0 &= ~4;
+    if (cam->flags & 4) {
+        cam->flags &= ~4;
         approach_eased(&cam->boom_length, &cam->vel_x, 0.0f, 0.032f, 0.064f, 1.6000001f);
     } else {
-        vec_rotate_by_matrix(&wanted_eye, &cam->unk_C0, cam);
+        vec_rotate_by_matrix(&wanted_eye, &cam->boom, cam);
         vec_set_length(&wanted_eye, &wanted_eye, boom_length + 0.5f);
         vec_add_ab(&wanted_eye, &wanted_eye, &pivot_point);
         if (coll_line(pv0, &wanted_eye, 4, cam->skip_moby, 0) != 0) {
             *(vu0_q *)&hit_pos = *(vu0_q *)&coll_result_00596630.pos;
-            if (coll_result_00596630.moby != 0 && ball_damage(&cam->unk_30, 0, 0.51f, cam->skip_moby, 0) != 0) {
+            if (coll_result_00596630.moby != 0 && ball_damage(&cam->pos, 0, 0.51f, cam->skip_moby, 0) != 0) {
                 boom_length = vec_distance(&pivot_point, &hit_pos) - 0.5f;
             } else if (coll_line(pv0, &wanted_eye, 2, cam->skip_moby, 0) != 0) {
                 boom_length = vec_distance(&pivot_point, &coll_result_00596630.pos) - 0.5f;
             }
             if (boom_length < 0.0f) {
-                *(vu0_v4 *)&cam->unk_30 = *pv0;
+                *(vu0_v4 *)&cam->pos = *pv0;
                 return;
             }
         }
@@ -97,13 +97,13 @@ void camera_boom_collide_mp(struct CameraBoomCollideCam *cam, vu0_v4 *pivot, vu0
             approach_eased(&cam->boom_length, &cam->vel_x, boom_length, 0.008f, 0.008f, 0.40000004f);
         }
     }
-    vec_rotate_by_matrix(&cam->unk_30, &cam->unk_C0, cam);
-    vec_set_length(&sweep_start, &cam->unk_30, cam->boom_length - 1.0f);
-    vec_set_length(&cam->unk_30, &cam->unk_30, cam->boom_length);
-    vec_add_ba(&cam->unk_30, &cam->unk_30, &pivot_point);
+    vec_rotate_by_matrix(&cam->pos, &cam->boom, cam);
+    vec_set_length(&sweep_start, &cam->pos, cam->boom_length - 1.0f);
+    vec_set_length(&cam->pos, &cam->pos, cam->boom_length);
+    vec_add_ba(&cam->pos, &cam->pos, &pivot_point);
     vec_add_ba(&sweep_start, &sweep_start, pv0);
-    if (coll_sphere_cast(&sweep_start, &cam->unk_30, 0x104, D_001D716C_sda, cam->skip_moby) < 1.0f) {
-        *(vu0_q *)&cam->unk_30 = *(vu0_q *)&coll_result_00596630.corrected;
+    if (coll_sphere_cast(&sweep_start, &cam->pos, 0x104, D_001D716C_sda, cam->skip_moby) < 1.0f) {
+        *(vu0_q *)&cam->pos = *(vu0_q *)&coll_result_00596630.corrected;
     }
     mat3_from_euler_vu0(basis, cam->unk_D0);
     matrix_multiply(cam, cam, basis);

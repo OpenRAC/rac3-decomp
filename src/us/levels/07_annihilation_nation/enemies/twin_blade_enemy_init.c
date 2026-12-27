@@ -21,7 +21,7 @@ void twin_blade_enemy_init_us(struct Moby *self) {
     v->damage.health = p->health;
     p->unk_14 = v->damage.damage * factor;
     p->unk_15 = v->damage.damage2 * factor;
-    p->unk_16 = v->damage.unk_16 * factor;
+    p->unk_16 = v->damage.damage3 * factor;
     if (mode == 1 || mode == 3) {
         moby_class_change(self, 0x1D8B, 0x1769);
     }
@@ -33,15 +33,15 @@ void twin_blade_enemy_init_us(struct Moby *self) {
     v->reaction.behavior = 255;
     v->reaction.state = 5;
     v->reaction.ground_snap = 1.0f;
-    v->reaction.unk_B4 |= 1;
-    v->unk_150 = 0.65f;
+    v->reaction.guard_flags |= 1;
+    v->walker.radius = 0.65f;
     v->reaction.probe_offset = v->reaction.probe_range = 0.5f;
-    v->unk_154 = v->reaction.repel = 0.15f;
-    v->unk_15C = v->unk_158 = 0.5f;
-    v->unk_160 = 3.1415927f;
-    v->unk_180 = 0.7853982f;
-    v->unk_17C = 0.0027222224f;
-    v->unk_184 = 0.2f;
+    v->walker.clearance = v->reaction.repel = 0.15f;
+    v->walker.step_down = v->walker.step_up = 0.5f;
+    v->walker.max_slope = 3.1415927f;
+    v->walker.turn_limit = 0.7853982f;
+    v->walker.gravity = 0.0027222224f;
+    v->walker.stop_distance = 0.2f;
     walker_set_params(self, 0.0022222223f, 0.041666668f, 0.0034906587f, 0.104719765f);
     {
         void (*cb244)(s32) = twin_blade_enemy_activate;

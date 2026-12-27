@@ -32,8 +32,8 @@ typedef struct {
     u8 pad0C[0x1C - 0x0C];
     s32 unk_1C;
     u8 pad20[4];
-    s32 unk_24;
-    s32 unk_28;
+    s32 moby_index;
+    s32 moby_index2;
     u8 pad2C[4];
     u8 *tgt;
     s32 unk_34;
@@ -248,8 +248,8 @@ void laser_l06_beam_trace(struct Moby *emitter, LaserEmitterVars *beam, s32 segm
             if (w != -1) {
                 p->moby = moby_array + (w << 8);
             }
-            if ((beam->unk_24 != -1 && p->moby == moby_array + (beam->unk_24 << 8)) ||
-                (beam->unk_28 != -1 && p->moby == moby_array + (beam->unk_28 << 8))) {
+            if ((beam->moby_index != -1 && p->moby == moby_array + (beam->moby_index << 8)) ||
+                (beam->moby_index2 != -1 && p->moby == moby_array + (beam->moby_index2 << 8))) {
                 tgt = coll_output_megabot.moby;
             }
             if (tgt == 0) {
@@ -289,8 +289,8 @@ void laser_l06_beam_trace(struct Moby *emitter, LaserEmitterVars *beam, s32 segm
                 }
                 if (beam->tgt != 0) {
                     tgt = beam->tgt;
-                } else if ((beam->unk_24 != -1 && coll_output_megabot.moby == moby_array + (beam->unk_24 << 8)) ||
-                           (beam->unk_28 != -1 && coll_output_megabot.moby == moby_array + (beam->unk_28 << 8))) {
+                } else if ((beam->moby_index != -1 && coll_output_megabot.moby == moby_array + (beam->moby_index << 8)) ||
+                           (beam->moby_index2 != -1 && coll_output_megabot.moby == moby_array + (beam->moby_index2 << 8))) {
                     tgt = coll_output_megabot.moby;
                 }
             } else {
@@ -305,8 +305,8 @@ void laser_l06_beam_trace(struct Moby *emitter, LaserEmitterVars *beam, s32 segm
                     continue;
                 }
                 tgt = 0;
-                if ((beam->unk_24 != -1 && v->tgt == moby_array + (beam->unk_24 << 8)) ||
-                    (beam->unk_28 != -1 && v->tgt == moby_array + (beam->unk_28 << 8))) {
+                if ((beam->moby_index != -1 && v->tgt == moby_array + (beam->moby_index << 8)) ||
+                    (beam->moby_index2 != -1 && v->tgt == moby_array + (beam->moby_index2 << 8))) {
                     tgt = v->tgt;
                 }
             }
@@ -418,7 +418,7 @@ void laser_l06_beam_trace(struct Moby *emitter, LaserEmitterVars *beam, s32 segm
                 if (coll_output_megabot.moby == end->moby && frame_counter - end->time < 50) {
                     continue;
                 }
-            } else if (y->attacker == emitter && y->unk_1C < 49) {
+            } else if (y->attacker == emitter && y->attacker_frames < 49) {
                 continue;
             }
         }

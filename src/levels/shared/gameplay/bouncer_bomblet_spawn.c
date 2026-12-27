@@ -507,7 +507,7 @@ void flash_effect_draw(struct Moby *moby) {
     }
     if (vars->flare_frames != 0 && D_001D545C_sda != 13 && D_001D545C_sda != 16 && vars->show_flare != 0) {
         gravity_direction(&moby->position, normal, 1);
-        alpha = vars->flare_frames * vars->unk_10;
+        alpha = vars->flare_frames * vars->fade;
         fx_quad_setup_0031F2E8(&quad, 11, 4, 128);
         alpha *= 255.0f;
         color = ((s32)alpha << 24) | 0xFFFFFF;
@@ -769,7 +769,7 @@ void bouncing_bomb_move(struct Moby *moby) {
         hit = collision->moby;
         if (hit != 0) {
         hit_test:
-            if ((u32)(hit->unk_AA - 0x109E) < 2) {
+            if ((u32)(hit->oclass - 0x109E) < 2) {
                 goto finish;
             }
             if (hit == moby->parent) {

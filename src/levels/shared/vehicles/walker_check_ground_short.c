@@ -26,12 +26,12 @@ void walker_check_ground_short(struct Moby *moby, struct WalkerRecord *walker) {
     f32 ground_z;
 
     walker_probe_ground(moby, walker, 0.0f);
-    if (walker->unk_D8 != -1 && walker->counter != 0) {
+    if (walker->ground_material != -1 && walker->ground_frames != 0) {
         zone = moby_reaction_vars(moby);
         if (zone != 0 && zone->checks_ground != 0 && zone->lethal_materials != 0 &&
-            ((zone->lethal_materials >> walker->unk_D8) & 1)) {
+            ((zone->lethal_materials >> walker->ground_material) & 1)) {
             blocked = 1;
-            walker->unk_94 |= 0x200;
+            walker->status |= 0x200;
         }
     }
     if (blocked) {
@@ -41,20 +41,20 @@ void walker_check_ground_short(struct Moby *moby, struct WalkerRecord *walker) {
     moby_z = moby->position.z;
     ground_z = walker->ground_z;
     if (moby_z <= ground_z) {
-        if (ground_z <= moby_z - walker->height.z) {
+        if (ground_z <= moby_z - walker->velocity.z) {
             moby->position.z = ground_z;
         }
-        walker->counter2 = 0;
-        (walker->counter)++;
+        walker->air_frames = 0;
+        (walker->ground_frames)++;
     } else {
-        walker->counter = 0;
-        (walker->counter2)++;
+        walker->ground_frames = 0;
+        (walker->air_frames)++;
     }
-    if (walker->unk_9C & 1) {
+    if (walker->state & 1) {
         if (walker_inside_boundary(moby)) {
-            walker->unk_9C &= ~1;
+            walker->state &= ~1;
         } else {
-            walker->unk_94 |= 0x100;
+            walker->status |= 0x100;
         }
     }
     if (walker->flags & 0x200) {

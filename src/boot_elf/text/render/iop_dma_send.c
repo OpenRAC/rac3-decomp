@@ -69,22 +69,22 @@ void audio_decoder_send_pcm(s32 *dec) {
     s32 play_pos;
     switch (ring->state) {
     case 1:
-        dst0 = ring->unk_48 + ring->unk_50 % ring->unk_4C;
-        dst0_len = ring->unk_4C - ring->unk_50;
+        dst0 = ring->iop_buffer + ring->iop_sent % ring->iop_size;
+        dst0_len = ring->iop_size - ring->iop_sent;
         dst1 = 0;
         dst1_len = 0;
         break;
     case 2:
         play_pos = snd_send_sync_command_40() & 0xFFFFFF;
-        audio_decoder_free_spans(&dst0, &dst0_len, &dst1, &dst1_len, ring, play_pos - ring->unk_48);
+        audio_decoder_free_spans(&dst0, &dst0_len, &dst1, &dst1_len, ring, play_pos - ring->iop_buffer);
         break;
     case 3:
         return;
     }
     buffered = ring->buffered;
     whole_bytes = buffered / 1024 * 1024;
-    read_pos = (ring->unk_38 - buffered + ring->unk_40) % ring->unk_40;
-    src0_len = ring->unk_40 - read_pos;
+    read_pos = (ring->put_pos - buffered + ring->buffer_size) % ring->buffer_size;
+    src0_len = ring->buffer_size - read_pos;
     if (whole_bytes < src0_len) src0_len = whole_bytes;
     src1_len = whole_bytes - src0_len;
     buffer = ring->ring_start;
@@ -93,7 +93,7 @@ void audio_decoder_send_pcm(s32 *dec) {
         sent = audio_copy_spans(ring, dst0, dst0_len, dst1, dst1_len, src0, src0_len, buffer, src1_len);
     }
     ring->buffered -= sent;
-    ring->unk_50 += sent;
-    ring->unk_58 = (ring->unk_58 + sent) % ring->unk_4C;
+    ring->iop_sent += sent;
+    ring->iop_write_pos = (ring->iop_write_pos + sent) % ring->iop_size;
 }
 /* localdecomp:end func_003B0B80 */

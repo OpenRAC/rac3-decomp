@@ -11,9 +11,9 @@ extern void dme_send_app_us(s32, s32, s32, s32, s32, void *);
 
 struct S_006CC018 {
     s32 w;
-    u8 unk_04;
-    u8 unk_05;
-    u8 unk_06;
+    u8 local_index;
+    u8 flags;
+    u8 state;
     u8 pad[0x19];
 };
 
@@ -30,10 +30,10 @@ void mp_team_skin_flush_updates_us(void *object)
         if (mp_network_state_us.host != 0) {
             for (i = 0; i < 7; i++) {
                 if (((s32 *)&mp_network_state_us.request_clients[1])[i] != -1) {
-                    st.unk_06 = *(u8 *)&(&((s32 *)&mp_network_state_us.request_clients[1])[i])[8];
+                    st.state = *(u8 *)&(&((s32 *)&mp_network_state_us.request_clients[1])[i])[8];
                     st.w = 0;
-                    st.unk_05 = 0;
-                    st.unk_04 = 0;
+                    st.flags = 0;
+                    st.local_index = 0;
                     dme_send_app_us(0x50, mp_network_state_us.connection, ((s32 *)&mp_network_state_us.request_clients[1])[i], mp_slot_update_channel_us, 0x20, &st);
                     ((s32 *)&mp_network_state_us.request_clients[1])[i] = -1;
                 }

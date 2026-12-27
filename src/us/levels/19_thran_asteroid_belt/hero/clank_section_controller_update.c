@@ -89,7 +89,7 @@ void clank_section_controller_update_us(struct Moby *o) {
     }
     if ((u32)(game_mode_thran_us - 1) < 2 || game_mode_pending_thran_us == 1 || game_mode_pending_thran_us == 2) {
         if (D_L19_001E6470[0] == 1) {
-            m = moby_array_base_thran_us + (v->unk_4C << 8);
+            m = moby_array_base_thran_us + (v->moby_index4 << 8);
             if (m) {
                 moby_remove_us(m);
             }
@@ -102,7 +102,7 @@ void clank_section_controller_update_us(struct Moby *o) {
         moby_set_state(o, 1, -1);
         break;
     case 1:
-        if (point_in_cuboid_us(hero_position_us, v->unk_14, 0) || hero_position_us[0x2564] == 1) {
+        if (point_in_cuboid_us(hero_position_us, v->cuboid_index2, 0) || hero_position_us[0x2564] == 1) {
             thran_clank_section_entered_us[0] = 1;
             objectives_refresh_all_us();
             moby_set_state(o, 2, -1);
@@ -112,33 +112,33 @@ void clank_section_controller_update_us(struct Moby *o) {
         if (hero_body_kind_us[0] != 1) {
             clank_section_start(o);
         }
-        clank_section_moby_place_thran(moby_array_base_thran_us + (v->unk_04 << 8), cuboid_array_thran_us + (v->unk_0C << 7) + 0x30, cuboid_array_thran_us + (v->unk_0C << 7) + 0x70);
+        clank_section_moby_place_thran(moby_array_base_thran_us + (v->moby_index << 8), cuboid_array_thran_us + (v->cuboid_index << 7) + 0x30, cuboid_array_thran_us + (v->cuboid_index << 7) + 0x70);
         moby_set_state(o, 3, -1);
         break;
     case 3:
         if (D_00142C54[0] & 0x800000) {
-            if ((((ClankSectionControllerUpdateMobyArray *)(&((struct Moby *)moby_array_base_thran_us)[v->unk_04]))->unk_30 & ((unsigned long)0x8208 << 29)) == ((unsigned long)0x8200 << 23)
-                && ((struct Moby *)moby_array_base_thran_us)[v->unk_04].collision == 0) {
-                ((struct Moby *)moby_array_base_thran_us)[v->unk_04].mode_flags &= 0xFFBE;
-                ((struct Moby *)moby_array_base_thran_us)[v->unk_04].mode_flags |= ((struct ClankSectionControllerRecord *)*(u8 **)&((struct Moby *)moby_array_base_thran_us)[v->unk_04].pclass)->unk_44 & 0x1000;
-                ((struct Moby *)moby_array_base_thran_us)[v->unk_04].collision = ((struct ClankSectionControllerRecord *)*(u8 **)&((struct Moby *)moby_array_base_thran_us)[v->unk_04].pclass)->collision;
-                ((struct Moby *)moby_array_base_thran_us)[v->unk_04].mode_flags &= 0xFFFD;
+            if ((((ClankSectionControllerUpdateMobyArray *)(&((struct Moby *)moby_array_base_thran_us)[v->moby_index]))->unk_30 & ((unsigned long)0x8208 << 29)) == ((unsigned long)0x8200 << 23)
+                && ((struct Moby *)moby_array_base_thran_us)[v->moby_index].collision == 0) {
+                ((struct Moby *)moby_array_base_thran_us)[v->moby_index].mode_flags &= 0xFFBE;
+                ((struct Moby *)moby_array_base_thran_us)[v->moby_index].mode_flags |= ((struct ClankSectionControllerRecord *)*(u8 **)&((struct Moby *)moby_array_base_thran_us)[v->moby_index].pclass)->unk_44 & 0x1000;
+                ((struct Moby *)moby_array_base_thran_us)[v->moby_index].collision = ((struct ClankSectionControllerRecord *)*(u8 **)&((struct Moby *)moby_array_base_thran_us)[v->moby_index].pclass)->collision;
+                ((struct Moby *)moby_array_base_thran_us)[v->moby_index].mode_flags &= 0xFFFD;
             }
-            m = moby_array_base_thran_us + (v->unk_4C << 8);
+            m = moby_array_base_thran_us + (v->moby_index4 << 8);
             if (m && m->state != 0xFE && m->state != 0xFD) {
                 moby_remove_us(m);
             }
         } else {
-            if ((((ClankSectionControllerUpdateMobyArray *)(&((struct Moby *)moby_array_base_thran_us)[v->unk_04]))->unk_30 & ((unsigned long)0x8208 << 29)) != ((unsigned long)0x8200 << 23)
-                || ((struct Moby *)moby_array_base_thran_us)[v->unk_04].collision != 0) {
-                ((struct Moby *)moby_array_base_thran_us)[v->unk_04].mode_flags |= 0x41;
-                ((struct Moby *)moby_array_base_thran_us)[v->unk_04].mode_flags &= 0xEFFF;
-                ((struct Moby *)moby_array_base_thran_us)[v->unk_04].collision = 0;
-                moby_sounds_stop(&((struct Moby *)moby_array_base_thran_us)[v->unk_04], 1);
-                ((struct Moby *)moby_array_base_thran_us)[v->unk_04].mode_flags |= 2;
+            if ((((ClankSectionControllerUpdateMobyArray *)(&((struct Moby *)moby_array_base_thran_us)[v->moby_index]))->unk_30 & ((unsigned long)0x8208 << 29)) != ((unsigned long)0x8200 << 23)
+                || ((struct Moby *)moby_array_base_thran_us)[v->moby_index].collision != 0) {
+                ((struct Moby *)moby_array_base_thran_us)[v->moby_index].mode_flags |= 0x41;
+                ((struct Moby *)moby_array_base_thran_us)[v->moby_index].mode_flags &= 0xEFFF;
+                ((struct Moby *)moby_array_base_thran_us)[v->moby_index].collision = 0;
+                moby_sounds_stop(&((struct Moby *)moby_array_base_thran_us)[v->moby_index], 1);
+                ((struct Moby *)moby_array_base_thran_us)[v->moby_index].mode_flags |= 2;
             }
         }
-        if (point_in_cuboid_us(hero_position_us, v->unk_38, 0)) {
+        if (point_in_cuboid_us(hero_position_us, v->cuboid_index5, 0)) {
             if (++v->counter2 > 1200) {
                 if (D_001A8000[0] >= 0) {
                     help_show(0xB85, 0x28);
@@ -163,28 +163,28 @@ void clank_section_controller_update_us(struct Moby *o) {
         } else {
             ((struct HeroPosition *)hero_position_us)->unk_19DC = 0.0f;
         }
-        ((ClankSectionMobyUnk68 *)*(u8 **)&((struct Moby *)moby_array_base_thran_us)[v->unk_28].pvar)->unk_0C = moby_is_triggered(moby_array_base_thran_us + (v->unk_2C << 8));
+        ((ClankSectionMobyUnk68 *)*(u8 **)&((struct Moby *)moby_array_base_thran_us)[v->unk_28].pvar)->unk_0C = moby_is_triggered(moby_array_base_thran_us + (v->moby_index3 << 8));
         D_L19_001DF42C[0]++;
-        if (v->unk_24 >= 0 && point_in_cuboid_us(hero_position_us, v->unk_24, 0)) {
+        if (v->cuboid_index4 >= 0 && point_in_cuboid_us(hero_position_us, v->cuboid_index4, 0)) {
             if (!clank_section_camera_started_us) {
                 if (++v->counter > 30) {
                     camera_scripted_set(0, camera_position_thran_us, camera_position_thran_us + 0x10, 0, 0, 0);
                     camera_scripted_set_position(0, cuboid_array_thran_us + (v->cuboid_array_thran_index << 7) + 0x30);
                     clank_section_camera_started_us = 1;
-                    v->unk_24 = -1;
+                    v->cuboid_index4 = -1;
                 }
             } else {
-                v->unk_30 = -1;
-                v->unk_24 = -1;
+                v->moby_group = -1;
+                v->cuboid_index4 = -1;
             }
         }
-        if (clank_section_camera_started_us && v->unk_30 >= 0) {
+        if (clank_section_camera_started_us && v->moby_group >= 0) {
             qzero(&sum);
             count = 0.0f;
             all = 1;
-            list = moby_groups_thran_us[v->unk_30];
-            while ((v->unk_30 & 0xFF) != 0xFF && v->unk_30 <= moby_group_total_thran_us && list
-                   && (list[-1] >= 0 || list == moby_groups_thran_us[v->unk_30])) {
+            list = moby_groups_thran_us[v->moby_group];
+            while ((v->moby_group & 0xFF) != 0xFF && v->moby_group <= moby_group_total_thran_us && list
+                   && (list[-1] >= 0 || list == moby_groups_thran_us[v->moby_group])) {
                 u8 *e = moby_array_base_thran_us + ((*(u16 *)list & 0x7FFF) << 8);
                 if (!e) {
                     break;
@@ -206,13 +206,13 @@ void clank_section_controller_update_us(struct Moby *o) {
                 struct Hero *hero = &hero_us;
                 hero->rot.z = fast_atan2_us(sum.x - hero->pos.x, sum.y - hero->pos.y);
                 camera_end_current(0, 2);
-                v->unk_30 = -1;
+                v->moby_group = -1;
             }
         }
-        if (moby_is_triggered(moby_array_base_thran_us + (v->unk_20 << 8))) {
+        if (moby_is_triggered(moby_array_base_thran_us + (v->moby_index2 << 8))) {
             moby_set_state(o, 4, -1);
         }
-        if ((progress_flags_us[v->flag + (level_current_us << 4)] & 0x80) && point_in_cuboid_us(hero_position_us, v->unk_18, 0)) {
+        if ((progress_flags_us[v->flag + (level_current_us << 4)] & 0x80) && point_in_cuboid_us(hero_position_us, v->cuboid_index3, 0)) {
             moby_set_state(o, 4, -1);
         }
         break;

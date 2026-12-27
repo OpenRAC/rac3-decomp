@@ -12,7 +12,7 @@ typedef struct {
     u8 pad354[4];
     u8 *moby;
     u8 pad35C[4];
-    s32 unk_360;
+    s32 command_cooldown;
 } GadgebotCommandVars;
 
 extern struct Hero hero_us;
@@ -57,7 +57,7 @@ void gadgebot_apply_command_us(struct Moby *a) {
             return;
         }
     }
-    if (s->unk_360 != 0) {
+    if (s->command_cooldown != 0) {
         return;
     }
     if (a->behavior == 4 && mode != 6) {
@@ -105,7 +105,7 @@ void gadgebot_apply_command_us(struct Moby *a) {
         break;
     case 4:
         if (a->oclass == 0x964) {
-            s->unk_360 = 30;
+            s->command_cooldown = 30;
             if (a->behavior != 3) {
                 r = gadgebot_find_socket(a);
                 s->moby = r;
@@ -117,7 +117,7 @@ void gadgebot_apply_command_us(struct Moby *a) {
         break;
     case 6:
         if (a->oclass == 0x940) {
-            s->unk_360 = 30;
+            s->command_cooldown = 30;
             if (a->behavior != 4) {
                 r = gadgebot_find_mount(a);
                 s->moby = r;
@@ -135,7 +135,7 @@ void gadgebot_apply_command_us(struct Moby *a) {
         break;
     case 5:
         if (a->oclass == 0x93C) {
-            s->unk_360 = 30;
+            s->command_cooldown = 30;
             if (a->behavior != 5) {
                 r = gadgebot_find_liftable(a);
                 s->moby = r;
@@ -151,7 +151,7 @@ void gadgebot_apply_command_us(struct Moby *a) {
         break;
     case 7:
         if (a->oclass == 0xA59) {
-            s->unk_360 = 30;
+            s->command_cooldown = 30;
             if (a->behavior != 6) {
                 r = gadgebot_find_device(a);
                 s->moby = r;

@@ -37,17 +37,17 @@ typedef struct {
     s32 unk_30;
 } RequestMessagesRequest10;
 typedef struct {
-    s32 unk_00;
+    s32 clan_id;
     u8 pad4[0x30];
-    u8 unk_34;
+    u8 is_leader;
     u8 pad35[0x3B7];
-    u8 unk_3EC;
+    u8 messages_active;
     u8 pad3ED[7];
-    u8 unk_3F4;
+    u8 messages_pending;
     u8 pad3F5[3];
-    s32 unk_3F8;
+    s32 messages_started_at;
     u8 pad3FC[4];
-    s32 unk_400;
+    s32 messages_capacity;
 } RequestMessagesState;
 __asm__(".extern D_L39_0024D860, 16");
 extern u8 net_clan_all_messages_callback_us[];
@@ -64,16 +64,16 @@ s32 mp_clan_request_messages_us(struct MpClanRecord *clan) {
     RequestMessagesRequest10 b;
     u8 buf[0x10];
 
-    if (p->unk_3EC != 0) {
+    if (p->messages_active != 0) {
         void *n = mp_lobby_context_us->connection;
-        p->unk_3F4 = 1;
+        p->messages_pending = 1;
         ((s32 (*)(void *))dme_get_time_us)(buf);
-        if (p->unk_34 != 0) {
+        if (p->is_leader != 0) {
             a.unk_00 = mp_clan_message_id_us[0];
             mp_strcpy_us(a.unk_15, n);
             a.unk_28 = 1;
-            a.unk_2C = p->unk_400;
-            p->unk_3F8 = divide_u64_us(timer_ticks_us(), 0x24000);
+            a.unk_2C = p->messages_capacity;
+            p->messages_started_at = divide_u64_us(timer_ticks_us(), 0x24000);
             net_set_request_status_us(medius_send_clan_all_messages_us(&a, net_clan_all_messages_callback_us, 0));
             if (net_get_request_status_us() != 0) {
                 r = 0;
@@ -82,9 +82,9 @@ s32 mp_clan_request_messages_us(struct MpClanRecord *clan) {
             b.unk_00 = mp_clan_message_id_us[0];
             mp_strcpy_us(b.unk_15, n);
             b.unk_2C = 1;
-            b.unk_28 = p->unk_00;
-            b.unk_30 = p->unk_400;
-            p->unk_3F8 = divide_u64_us(timer_ticks_us(), 0x24000);
+            b.unk_28 = p->clan_id;
+            b.unk_30 = p->messages_capacity;
+            p->messages_started_at = divide_u64_us(timer_ticks_us(), 0x24000);
             net_set_request_status_us(medius_send_clan_message_list_us(&b, net_clan_message_list_callback_us, 0));
             if (net_get_request_status_us() != 0) {
                 r = 0;

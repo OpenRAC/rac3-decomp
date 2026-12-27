@@ -2977,7 +2977,7 @@ static __inline__ s32 scale_003E01B8(s32 n) {
 /* Stores in q+0x38 the row damage of weapon w divided by the enemy's health (q+0), times t. */
 static __inline__ void timer_003E01B8(struct InfectorBlobRecord *q, s32 w, f32 t) {
     Row *row = &weapon_table_l01[item_weapon_rows[w]];
-    q->unk_38 = (s32)(row->scale / q->unk_00 * t);
+    q->unk_38 = (s32)(row->scale / q->health * t);
 }
 
 /* Marks an enemy as infected (q+0x2F), counts it, shows help message 0x1518 once six are
@@ -2985,7 +2985,7 @@ static __inline__ void timer_003E01B8(struct InfectorBlobRecord *q, s32 w, f32 t
 static __inline__ void mark_003E01B8(struct InfectorBlobRecord *q, s32 w) {
     extern void help_show(s32, s32);
 
-    q->unk_2F = 1;
+    q->infected = 1;
     infector_infected_count++;
     if (help_slots.active == 0 && infector_infected_count >= 6) {
         help_show(0x1518, 0x123);
@@ -3214,11 +3214,11 @@ void infector_blob_update(struct Moby *blob) {
                     if (moby_is_class_500_to_540(o) != 0) continue;
                     q = moby_damage_record_003D9548(o);
                     if (q == 0) continue;
-                    if (q->unk_00 <= 0.0f) continue;
+                    if (q->health <= 0.0f) continue;
                     if (o == 0) continue;
                     if ((u8 *)o->pclass == 0) continue;
                     if (o->pclass->kind != 5) continue;
-                    if (q->unk_2F == 1) continue;
+                    if (q->infected == 1) continue;
                     dist = vec_distance(&o->position, &blob->position);
                     if (dist < bestd) {
                         bestd = dist;
@@ -3294,12 +3294,12 @@ void infector_blob_update(struct Moby *blob) {
                 q = moby_damage_record_003D9548(o);
                 if (moby_is_class_500_to_540(o) == 0) {
                     if (q == 0) continue;
-                    if (!(0.0f < q->unk_00)) continue;
-                    if (q->unk_06 != 0) continue;
+                    if (!(0.0f < q->health)) continue;
+                    if (q->hit_delay != 0) continue;
                 }
                 if (o->oclass == 0x189B || o->oclass == 0x1BC3) continue;
                 if (o->oclass == 0x1D86) continue;
-                if (q->unk_00 <= 2.0f && q->unk_2F == 0 && ball_touched_mobys[i] != 0 &&
+                if (q->health <= 2.0f && q->infected == 0 && ball_touched_mobys[i] != 0 &&
                     ((struct Moby *)ball_touched_mobys[i])->pclass != 0 && (*(u8 **)&((struct Moby *)ball_touched_mobys[i])->pclass)[0x46] == 5 &&
                     moby_is_class_500_to_540(ball_touched_mobys[i]) == 0) {
                     mark_003E01B8(q, 0x37);
@@ -3324,7 +3324,7 @@ void infector_blob_update(struct Moby *blob) {
             for (i = 0; i < n; i++) {
                 q = moby_damage_record_003D9548(ball_touched_mobys[i]);
                 if (q == 0) continue;
-                if (q->unk_2F != 0) continue;
+                if (q->infected != 0) continue;
                 if (ball_touched_mobys[i] == 0) continue;
                 if (((struct Moby *)ball_touched_mobys[i])->pclass == 0) continue;
                 if ((*(u8 **)&((struct Moby *)ball_touched_mobys[i])->pclass)[0x46] != 5) continue;

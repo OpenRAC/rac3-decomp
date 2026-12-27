@@ -52,8 +52,8 @@ s32 tyhrranoid_three_eyed_run_path_us(struct Moby *a0) {
         }
     }
     if (pv->unk_4E4 != 0) {
-        if (walker_l04_follow_path(a0, map_path_table_marcadia_us[pv->unk_30C]) == 0
-            && (!(vec_distance_xy_us(&a0->position, &pv->unk_220) < 6.0f) || pv->unk_4A4 != 0)) {
+        if (walker_l04_follow_path(a0, map_path_table_marcadia_us[pv->path_index2]) == 0
+            && (!(vec_distance_xy_us(&a0->position, &pv->target_info.position) < 6.0f) || pv->unk_4A4 != 0)) {
             return 0;
         }
         if (pv->unk_508 != 0) {
@@ -61,13 +61,13 @@ s32 tyhrranoid_three_eyed_run_path_us(struct Moby *a0) {
             matrix_to_angles_us(a0->matrix, &a0->rotation);
             pv->unk_4E4 = 0;
         }
-        pv->unk_30C = -1;
+        pv->path_index2 = -1;
         if (pv->unk_304 != -1) {
             moby_set_state(a0, 0xA, -1);
         } else if (pv->area_index_38C != -1 && (row = shape_group_table_marcadia_us + pv->area_index_38C * 0x30, row->unk_32 != 0)) {
             moby_set_state(a0, 0xA, -1);
         } else if (pv->unk_308 != 0 && pv->damage.infected == 0) {
-            if (0.5f < vec_distance_xy_us(&a0->position, &pv->unk_320)) {
+            if (0.5f < vec_distance_xy_us(&a0->position, &pv->start_position)) {
                 moby_set_state(a0, 0xA, -1);
             } else if (tyhrranoid_three_eyed_target_behind_post(a0, pv) != 0) {
                 moby_set_state(a0, 0x12, -1);
@@ -82,20 +82,20 @@ s32 tyhrranoid_three_eyed_run_path_us(struct Moby *a0) {
         }
         return 1;
     }
-    if (walker_follow_path_by_index(a0, pv->unk_30C) == 0
-        && (!(vec_distance_xy_us(&a0->position, &pv->unk_220) < 6.0f) || pv->unk_4A4 != 0)) {
+    if (walker_follow_path_by_index(a0, pv->path_index2) == 0
+        && (!(vec_distance_xy_us(&a0->position, &pv->target_info.position) < 6.0f) || pv->unk_4A4 != 0)) {
         return 0;
     }
     if (pv->unk_508 != 0) {
         pv->unk_4E4 = 0;
     }
-    pv->unk_30C = -1;
+    pv->path_index2 = -1;
     if (pv->unk_304 != -1) {
         moby_set_state(a0, 0xA, -1);
     } else if (pv->area_index_38C != -1 && (nav = shape_group_table_marcadia_us + pv->area_index_38C * 0x30, nav->unk_32 != 0)) {
         moby_set_state(a0, 0xA, -1);
     } else if (pv->unk_308 != 0 && pv->damage.infected == 0) {
-        if (0.5f < vec_distance_xy_us(&a0->position, &pv->unk_320)) {
+        if (0.5f < vec_distance_xy_us(&a0->position, &pv->start_position)) {
             moby_set_state(a0, 0xA, -1);
         } else if (tyhrranoid_three_eyed_target_behind_post(a0, pv) != 0) {
             moby_set_state(a0, 0x12, -1);

@@ -22,7 +22,7 @@ void turret_aim_at_target_us(struct Moby *obj) {
     f32 b;
     f32 c;
 
-    v = sub->target;
+    v = sub->target_info.position;
     v.z = v.z + -0.75f;
     a = fast_atan2_us(v.x - obj->position.x, v.y - obj->position.y);
     b = angle_sub_us(a, 1.5707964f);

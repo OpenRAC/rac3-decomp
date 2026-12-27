@@ -17,7 +17,7 @@
 
 
 /* localdecomp:start func_L01_0045D248 */
-extern MobyWalker *moby_get_walker(struct Moby *);
+extern struct WalkerRecord *moby_get_walker(struct Moby *);
 extern s32 frame_counter;
 extern void matrix_transpose_rotation(void *, void *);
 extern void walker_frame_surface_normal(struct Moby *, u8 *, s32);
@@ -58,25 +58,25 @@ s32 walker_frame_step(struct Moby *moby, struct HeroPosition *goal, s32 directio
         matrix_ptr = matrix;
         walker_frame_surface_normal(moby, (u8 *)surface_down, 0);
         matrix_tilt_away_from(moby->matrix, surface_down, tilt);
-        vec_rotate_by_matrix(&walker->height, &walker->height, tilt);
-        walker->unk_98 = walker->unk_94;
-        walker->unk_94 = 0;
+        vec_rotate_by_matrix(&walker->velocity, &walker->velocity, tilt);
+        walker->last_status = walker->status;
+        walker->status = 0;
         check_moby_ground_mover(moby, walker);
         walker_save_position(moby, walker);
         if (frame_counter - walker->last_frame >= 2 || walker->last_frame == 0) {
             walker_frame_probe_ground(moby, walker);
-            *(s32 *)&walker->top = 0;
+            *(s32 *)&walker->turn_speed = 0;
             walker->unk_EA = 0xFF;
             /* Sets every state bit except bit 1, unlike the other walkers, which clear that bit. */
-            walker->unk_9C |= -3;
-            qzero(&walker->height);
+            walker->state |= -3;
+            qzero(&walker->velocity);
         }
         walker->last_frame = frame_counter;
         walker_frame_steer(moby, walker, goal, direction, v3, move_target, matrix_ptr);
         walker_frame_apply_velocity(moby, walker, move_target, matrix_ptr);
         walker_frame_check_ground(moby, walker, goal, matrix_ptr);
         if (walker->flags & 0x400) {
-            return walker->unk_94;
+            return walker->status;
         }
         vec_set_length(0.1f, top, &moby->matrix[2]);
         vec_set_length(-3.0f, bottom, &moby->matrix[2]);
@@ -88,7 +88,7 @@ s32 walker_frame_step(struct Moby *moby, struct HeroPosition *goal, s32 directio
             }
         }
     }
-    return walker->unk_94;
+    return walker->status;
 }
 /* localdecomp:end func_L01_0045D248 */
 
@@ -136,8 +136,8 @@ void walker_frame_probe_ground(struct Moby *moby, struct WalkerRecord *walker) {
     struct CollResult *hit;
 
     walker_frame_surface_normal(moby, (u8 *)up, 1);
-    vec_set_length(walker->unk_08 + 0.1f, top, up);
-    vec_set_length(-walker->unk_0C - 0.1f, bottom, up);
+    vec_set_length(walker->step_up + 0.1f, top, up);
+    vec_set_length(-walker->step_down - 0.1f, bottom, up);
     vec_add_ba(top, top, &moby->position);
     vec_add_ba(bottom, bottom, &moby->position);
     if (coll_line(top, bottom, 0, moby, 0) != 0) {
@@ -146,15 +146,15 @@ void walker_frame_probe_ground(struct Moby *moby, struct WalkerRecord *walker) {
         walker->ground_z = vec3_dot(unit_up, to_hit);
         hit = coll_result_0045D5C0;
         walker->ground_moby = (s32)hit->moby;
-        walker->count = hit->count;
-        walker->unk_D8 = -1;
-        vec_set_length_0045D5C0(&walker->normal, &hit->normal, 1.0f);
+        walker->ground_surface = hit->surface;
+        walker->ground_material = -1;
+        vec_set_length_0045D5C0(&walker->ground_normal, &hit->normal, 1.0f);
     } else {
         walker->ground_z = -1000.0f;
-        walker->unk_D8 = -1;
+        walker->ground_material = -1;
         walker->ground_moby = 0;
-        walker->count = 0;
-        qzero(&walker->normal);
+        walker->ground_surface = 0;
+        qzero(&walker->ground_normal);
     }
 }
 /* localdecomp:end func_L01_0045D5C0 */
@@ -207,47 +207,47 @@ void walker_frame_steer(struct Moby *moby, struct WalkerRecord *walker, struct H
     }
     if (walker->turn_limit < facing_error) {
         qzero(&wanted_velocity);
-        walker->unk_9C |= 2;
+        walker->state |= 2;
     } else {
-        walker->unk_9C &= ~2;
+        walker->state &= ~2;
         walker->goal_distance = vec_distance(&moby->position, goal);
         if (walker->goal_distance <= walker->stop_distance) {
             qzero(&wanted_velocity);
         } else {
-            speed = sqrt_asm((walker->goal_distance - walker->stop_distance) * 2.0f * walker->max_length2);
+            speed = sqrt_asm((walker->goal_distance - walker->stop_distance) * 2.0f * walker->brake);
             if (walker->max_speed < speed) {
                 speed = walker->max_speed;
             }
             moby_axis_vector(moby, &wanted_velocity, speed);
         }
         if (walker->flags & 0x10) {
-            vec_set_length(sqrt_asm((walker->goal_distance - walker->stop_distance) * 2.0f * walker->max_length2), &wanted_velocity, (void *)direction);
+            vec_set_length(sqrt_asm((walker->goal_distance - walker->stop_distance) * 2.0f * walker->brake), &wanted_velocity, (void *)direction);
         }
     }
-    vec_sub_ab(&velocity_change, &wanted_velocity, &walker->height);
+    vec_sub_ab(&velocity_change, &wanted_velocity, &walker->velocity);
     moby_vec_set_vertical_0045D788(moby, &velocity_change, &velocity_change, 0.0f, frame);
-    if (0.0f < vec3_dot(&wanted_velocity, &walker->height)) {
-        vec_clamp_length(&velocity_change, walker->max_length);
+    if (0.0f < vec3_dot(&wanted_velocity, &walker->velocity)) {
+        vec_clamp_length(&velocity_change, walker->accel);
     } else {
-        vec_clamp_length(&velocity_change, walker->max_length2);
+        vec_clamp_length(&velocity_change, walker->brake);
     }
-    vec_add_ab(&walker->height, &walker->height, &velocity_change);
-    walker->moved = moby_vec_horizontal_length_0045D788(moby, &walker->height, frame);
+    vec_add_ab(&walker->velocity, &walker->velocity, &velocity_change);
+    walker->speed = moby_vec_horizontal_length_0045D788(moby, &walker->velocity, frame);
     if (!(walker->flags & 4)) {
         if (walker->ground_z < 0.0f) {
-            moby_offset_along_gravity(moby, &walker->height, &walker->height, walker->unk_2C);
-            if (walker->counter == 0) {
-                walker->unk_94 |= 0x20;
+            moby_offset_along_gravity(moby, &walker->velocity, &walker->velocity, walker->gravity);
+            if (walker->ground_frames == 0) {
+                walker->status |= 0x20;
             }
         } else {
-            up_speed = vec_moby_space_z(moby, &walker->height, frame);
+            up_speed = vec_moby_space_z(moby, &walker->velocity, frame);
             if (walker->ground_z < up_speed) {
                 up_speed = walker->ground_z;
             } else if (up_speed < 0.0f) {
                 up_speed = 0.0f;
             }
             approach_eased_speed(&up_speed, walker->ground_z, 0.016f, 0.016f, 1.0f);
-            moby_vec_set_vertical_0045D788(moby, &walker->height, &walker->height, up_speed, frame);
+            moby_vec_set_vertical_0045D788(moby, &walker->velocity, &walker->velocity, up_speed, frame);
         }
     }
 }
@@ -272,10 +272,10 @@ void walker_frame_apply_velocity(struct Moby *moby, struct WalkerRecord *walker,
     s32 pass;
     f32 moved;
 
-    vec_add_ab(&moby->position, &moby->position, &walker->height);
+    vec_add_ab(&moby->position, &moby->position, &walker->velocity);
     *(vu0_q *)start_position = *(vu0_q *)&moby->position;
-    walker->unk_84 = 0;
-    qzero(&walker->position);
+    walker->contact_moby = 0;
+    qzero(&walker->contact);
     for (pass = 0; pass < 8; pass++) {
         hit |= walker_frame_collide_sphere(moby, walker);
         hit_any |= hit;
@@ -284,26 +284,26 @@ void walker_frame_apply_velocity(struct Moby *moby, struct WalkerRecord *walker,
         }
     }
     if (hit_any != 0) {
-        vec_sub_ab(&walker->height, &moby->position, walker_saved_position);
-        moved = moby_vec_horizontal_length(moby, &walker->height, frame_address);
-        if (walker->moved < moved) {
-            moby_vec_set_horizontal_length(moby, &walker->height, &walker->height, frame_address, walker->moved);
+        vec_sub_ab(&walker->velocity, &moby->position, walker_saved_position);
+        moved = moby_vec_horizontal_length(moby, &walker->velocity, frame_address);
+        if (walker->speed < moved) {
+            moby_vec_set_horizontal_length(moby, &walker->velocity, &walker->velocity, frame_address, walker->speed);
         } else {
-            walker->moved = moved;
+            walker->speed = moved;
         }
         if (0.0f < walker->ground_z) {
             moby_add_local_offset(moby, &moby->position, 0.0f, 0.0f, walker->ground_z);
-            moby_vec_set_vertical(moby, &walker->height, &walker->height, 0.0f, frame_address);
+            moby_vec_set_vertical(moby, &walker->velocity, &walker->velocity, 0.0f, frame_address);
         }
-        if (walker->moved < walker->max_speed * 0.5f) {
-            walker->timer = walker->timer + 1;
+        if (walker->speed < walker->max_speed * 0.5f) {
+            walker->blocked_frames = walker->blocked_frames + 1;
         } else {
-            walker->timer = 0;
+            walker->blocked_frames = 0;
         }
     } else {
-        walker->timer = 0;
+        walker->blocked_frames = 0;
     }
-    vec_sub_ab(&walker->unk_70, &moby->position, start_position);
+    vec_sub_ab(&walker->push, &moby->position, start_position);
 }
 /* localdecomp:end func_L01_0045DA60 */
 
@@ -330,31 +330,31 @@ void walker_frame_check_ground(struct Moby *moby, struct WalkerRecord *walker, s
 
     blocked = 0;
     walker_frame_probe_ground(moby, walker);
-    if (walker->unk_08 < fabs_asm(walker->ground_z)) {
+    if (walker->step_up < fabs_asm(walker->ground_z)) {
         if (level_current != 0x16 && level_current != 0xD && moby->oclass != 0x16E5) {
             blocked = 1;
-            walker->unk_94 |= 2;
+            walker->status |= 2;
         }
     }
-    if ((((u8)walker->flags ^ 1) & 1) && walker->counter2 < 5) {
-        if (walker->ground_z < -walker->unk_0C) {
+    if ((((u8)walker->flags ^ 1) & 1) && walker->air_frames < 5) {
+        if (walker->ground_z < -walker->step_down) {
             blocked = 1;
-            walker->unk_94 |= 1;
+            walker->status |= 1;
         }
     }
-    if (walker->counter != 0) {
-        value = moby_slope_of_normal(moby, &walker->normal);
-        if (walker->unk_10 < value) {
+    if (walker->ground_frames != 0) {
+        value = moby_slope_of_normal(moby, &walker->ground_normal);
+        if (walker->max_slope < value) {
             blocked = 1;
-            walker->unk_94 |= 4;
+            walker->status |= 4;
         }
     }
-    if (walker->unk_D8 != -1 && walker->counter != 0) {
+    if (walker->ground_material != -1 && walker->ground_frames != 0) {
         zone = moby_reaction_vars(moby);
         if (zone != 0 && zone->checks_ground != 0 && zone->lethal_materials != 0 &&
-            ((zone->lethal_materials >> walker->unk_D8) & 1)) {
+            ((zone->lethal_materials >> walker->ground_material) & 1)) {
             blocked = 1;
-            walker->unk_94 |= 0x200;
+            walker->status |= 0x200;
         }
     }
     if (blocked) {
@@ -364,7 +364,7 @@ void walker_frame_check_ground(struct Moby *moby, struct WalkerRecord *walker, s
     same_ground = 1;
     walker_frame_surface_normal(moby, (u8 *)up, 1);
     vec_set_length(0.05f, top, up);
-    vec_set_length(-walker->unk_0C - 0.1f, bottom, up);
+    vec_set_length(-walker->step_down - 0.1f, bottom, up);
     vec_add_ba(top, top, &moby->position);
     vec_add_ba(bottom, bottom, &moby->position);
     if (coll_line(top, bottom, 0, moby, 0) != 0) {
@@ -377,24 +377,24 @@ void walker_frame_check_ground(struct Moby *moby, struct WalkerRecord *walker, s
         same_ground = 0;
     }
     if (same_ground == 0) {
-        value = vec_moby_space_z(moby, &walker->height, frame);
+        value = vec_moby_space_z(moby, &walker->velocity, frame);
         position = &moby->position;
         if (value <= walker->ground_z) {
             moby_add_local_offset(moby, position, 0.0f, 0.0f, -walker->ground_z);
         }
-        walker->counter2 = 0;
-        walker->counter = walker->counter + 1;
+        walker->air_frames = 0;
+        walker->ground_frames = walker->ground_frames + 1;
     } else {
         position = &moby->position;
-        if (walker->ground_z < -walker->unk_0C) {
-            walker->counter = 0;
-            walker->counter2 = walker->counter2 + 1;
+        if (walker->ground_z < -walker->step_down) {
+            walker->ground_frames = 0;
+            walker->air_frames = walker->air_frames + 1;
         }
     }
     value = vec_distance(position, goal);
     walker->goal_distance = value;
     if (value <= walker->stop_distance) {
-        walker->unk_94 |= 0x80;
+        walker->status |= 0x80;
     }
 }
 /* localdecomp:end func_L01_0045DBF0 */
@@ -411,14 +411,14 @@ s32 walker_frame_collide_sphere(struct Moby *moby, struct WalkerRecord *walker) 
     struct CollResult *hit;
 
     *(vu0_q *)local_offset = 0;
-    local_offset[2] = walker->unk_04 + walker->walker;
+    local_offset[2] = walker->clearance + walker->radius;
     *(vu0_q *)offset = *(vu0_q *)local_offset;
     vec_rotate_by_matrix(offset, offset, moby->matrix);
     vec_add_ba(center, &moby->position, offset);
-    if (coll_sphere_push(center, walker->flags & 2, moby, walker->walker) != 0) {
+    if (coll_sphere_push(center, walker->flags & 2, moby, walker->radius) != 0) {
         hit = coll_result;
-        walker->unk_84 = (s32)hit->moby;
-        walker->position = hit->pos;
+        walker->contact_moby = (s32)hit->moby;
+        walker->contact = hit->pos;
         *(vu0_q *)center = *(vu0_q *)&hit->corrected;
         vec_sub_ab(&moby->position, center, offset);
         return 1;
@@ -443,10 +443,10 @@ float walker_frame_turn(struct Moby *moby,struct WalkerRecord *walker,vu0_v4 *di
  turned=0;
  angle_approach(&turned,(s8 *)walker+0xb4,0,turn,0.005026548635214567f,0.005026548635214567f,0.3574434518814087f);
  qzero(&vector);
- vector.z=walker->top;
+ vector.z=walker->turn_speed;
  mat3_from_euler_vu0(rotation,&vector);
  matrix_multiply(moby->matrix,moby->matrix,rotation);
- return fabs_asm(turn)-fabs_asm(walker->top);
+ return fabs_asm(turn)-fabs_asm(walker->turn_speed);
 }
 /* localdecomp:end func_L01_0045E010 */
 

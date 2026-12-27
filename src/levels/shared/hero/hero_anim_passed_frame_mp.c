@@ -283,7 +283,7 @@ extern void hero_rotate_mp(struct MpHero *m, f32 x, f32 y, f32 z);
 extern f32 fast_atan2(f32 x, f32 y);
 extern f32 angle_spring(f32 *out, void *a, void *b, f32 f0, f32 f1, f32 f2, f32 f3);
 
-/* struct HeroJointSpring the hero's yaw, within his own frame, towards the stick direction: gain, damping and
+/* Springs the hero's yaw, within his own frame, towards the stick direction: gain, damping and
    cap set the spring, and spring_mode is its mode. */
 void hero_turn_towards_local_mp(struct MpHero *ratchet, void *spring_mode, f32 gain, f32 damping, f32 cap) {
     GatlingVec4 local_stick;

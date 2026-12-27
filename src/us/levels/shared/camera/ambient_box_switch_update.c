@@ -95,7 +95,7 @@ void ambient_box_switch_update_us(struct AmbientBoxSwitchRecord *self)
     }
     ent = (SwitchBoxSoundDef *)(sub->ids[sub->id_index] * 32 + D_L01_001DFBEC);
     flags = 0;
-    if (ent->unk_18) flags |= 4;
+    if (ent->flags) flags |= 4;
     if (inside == 1) {
         {
             s32 idx = sub->sound;
@@ -112,10 +112,10 @@ void ambient_box_switch_update_us(struct AmbientBoxSwitchRecord *self)
             struct SoundSlot *slot;
 
             if (idx == -1 || (slot = (struct SoundSlot *)(sound_slots_base_us + (idx << 7)), slot->unk_100 != self) || slot->state == 0) {
-                if (timer_tick_us(&sub->unk_18)) {
+                if (timer_tick_us(&sub->delay_timer)) {
                     sub->sound2 = level_sound_play_at_object(sub->ids[sub->id_index], flags | 0x110, self, 0x400);
-                    if (sub->unk_14 > 0) {
-                        sub->unk_18 = (s32)((sub->unk_10 + rand_below_us(sub->unk_14 - sub->unk_10)) * 60.0f);
+                    if (sub->max_delay > 0) {
+                        sub->delay_timer = (s32)((sub->min_delay + rand_below_us(sub->max_delay - sub->min_delay)) * 60.0f);
                     }
                 }
             }
@@ -127,7 +127,7 @@ void ambient_box_switch_update_us(struct AmbientBoxSwitchRecord *self)
     vec_add_ba(&v, &v, &self->unk_40);
     vec_sub_ab(&w, D_L01_001E2A40_003EE398, &v);
     len = vec_length_us(&w);
-    if (ent->unk_04 < len) {
+    if (ent->far_distance < len) {
         {
             s32 idx = sub->sound;
             struct SoundSlot *slot;
@@ -149,12 +149,12 @@ void ambient_box_switch_update_us(struct AmbientBoxSwitchRecord *self)
         }
         sub->sound2 = -1;
     } else {
-        scale = len * (scale / (ent->unk_04 - ent->unk_00));
+        scale = len * (scale / (ent->far_distance - ent->near_distance));
     }
     if (scale < 0.2f) {
         f32 t = (0.2f - scale) * 5.0f;
         f32 u = 1.0f - t;
-        f32 k = ent->unk_0C / sqrt_asm(t * t + u * u);
+        f32 k = ent->volume / sqrt_asm(t * t + u * u);
 
         b = t * k;
         a = u * k;
@@ -180,7 +180,7 @@ void ambient_box_switch_update_us(struct AmbientBoxSwitchRecord *self)
                 }
             }
         }
-        a = ent->unk_0C * (1.0f - scale);
+        a = ent->volume * (1.0f - scale);
     }
     {
         s32 idx = sub->sound;

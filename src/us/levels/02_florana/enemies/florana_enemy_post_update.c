@@ -20,7 +20,7 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0x98];
-    /* 0x98 */ s32 unk_98;
+    /* 0x98 */ s32 collision;
 } FloranaEnemyPostUpdateDataView;
 
 
@@ -48,7 +48,7 @@ void florana_enemy_post_update_us(struct Moby *moby) {
     joint_layer_target_scale_by_flag_us(moby, temp_s0 + 0x240, 2, 1, 2.5f);
     temp_v0 = ((FloranaEnemyPostUpdateData *)temp_s0)->unk_B14;
     if (temp_v0 != 0) {
-        temp_v0->unk_98 = 0;
+        temp_v0->collision = 0;
         func_003C7C38(((FloranaEnemyPostUpdateData *)temp_s0)->unk_B14);
     }
 }

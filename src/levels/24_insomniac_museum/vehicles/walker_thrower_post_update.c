@@ -26,7 +26,7 @@ void walker_thrower_post_update(struct Moby *moby) {
     if (moby->state_time <= 0xFFFE) {
         moby->state_time = moby->state_time + 1;
     }
-    if (pvars->unk_F0 >= 0x1A) {
+    if (pvars->blocked_frames >= 0x1A) {
         crate = &pvars->crate->bsphere;
         if (crate != 0) {
             if (crate->oclass == 0x1F4) {

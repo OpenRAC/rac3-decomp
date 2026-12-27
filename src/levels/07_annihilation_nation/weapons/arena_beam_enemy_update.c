@@ -75,7 +75,7 @@ void arena_beam_enemy_update(struct Moby *moby) {
     case 6:
         walker_step_in_place(moby);
         if (enemy_group_token_take(pvars->controller, moby) != 0) {
-            if (dist2_xy(&moby->position, &pvars->unk_130) < 196.0f) {
+            if (dist2_xy(&moby->position, &pvars->target_info.position) < 196.0f) {
                 arena_beam_enemy_set_state(moby, 8);
             } else {
                 arena_beam_enemy_set_state(moby, 7);
@@ -87,7 +87,7 @@ void arena_beam_enemy_update(struct Moby *moby) {
     case 7:
         arena_beam_enemy_approach(moby, 5.0f);
         if (enemy_group_token_take(pvars->controller, moby) != 0) {
-            if (dist2_xy(&moby->position, &pvars->unk_130) < 100.0f) {
+            if (dist2_xy(&moby->position, &pvars->target_info.position) < 100.0f) {
                 arena_beam_enemy_set_state(moby, 8);
             }
         } else {
@@ -97,7 +97,7 @@ void arena_beam_enemy_update(struct Moby *moby) {
     case 8:
         arena_beam_enemy_approach(moby, 8.0f);
         if (enemy_group_token_take(pvars->controller, moby) != 0) {
-            distance = vec_distance_xy(&moby->position, &pvars->unk_130);
+            distance = vec_distance_xy(&moby->position, &pvars->target_info.position);
             if (14.0f < distance) {
                 arena_beam_enemy_set_state(moby, 7);
             } else if (timer_tick_short(&pvars->timer) != 0) {
@@ -131,9 +131,9 @@ void arena_beam_enemy_update(struct Moby *moby) {
     case 11:
         walker_step_in_place(moby);
         arena_beam_enemy_aim_arm(moby);
-        pvars->unk_538 += 0.12000000476837158f;
-        if (pvars->unk_538 > 1.0f) {
-            pvars->unk_538 = 1.0f;
+        pvars->fraction += 0.12000000476837158f;
+        if (pvars->fraction > 1.0f) {
+            pvars->fraction = 1.0f;
         }
         pvars->unk_534 += 0.19200000166893005f;
         if (pvars->unk_534 > 1.0f) {
@@ -194,7 +194,7 @@ void arena_beam_enemy_init(struct Moby *moby) {
     pvars->damage.health = health_block->health;
     health_block->unk_14 = pvars->damage.damage * scale;
     health_block->unk_15 = pvars->damage.damage2 * scale;
-    health_block->unk_16 = pvars->damage.unk_16 * scale;
+    health_block->unk_16 = pvars->damage.damage3 * scale;
     if (mode == 1 || mode == 3) moby_class_change(moby, 0x1D8A, 0x19BD);
     health_block->unk_28 = 20;
     health_block->unk_2A = 14;
@@ -204,17 +204,17 @@ void arena_beam_enemy_init(struct Moby *moby) {
     pvars->reaction.probe_range = 1.0f;
     pvars->reaction.probe_offset = 0.5f;
     pvars->reaction.repel = 0.15f;
-    pvars->unk_158 = 0.5f;
+    pvars->step_up = 0.5f;
     pvars->reaction.behavior = 255;
     pvars->reaction.state = 5;
     pvars->reaction.ground_snap = 1.0f;
-    pvars->reaction.unk_B4 |= 1;
-    pvars->unk_150 = 0.9749999642372131f;
-    pvars->unk_154 = 0.15f;
-    pvars->unk_15C = 0.5f;
-    pvars->unk_160 = 3.1415927f;
-    pvars->unk_180 = 0.7853982f;
-    pvars->unk_17C = 0.003920000046491623f;
+    pvars->reaction.guard_flags |= 1;
+    pvars->walker_radius = 0.9749999642372131f;
+    pvars->clearance = 0.15f;
+    pvars->step_down = 0.5f;
+    pvars->max_slope = 3.1415927f;
+    pvars->turn_limit = 0.7853982f;
+    pvars->gravity = 0.003920000046491623f;
     pvars->unk_23C = 0;
     pvars->unk_244 = arena_beam_enemy_activate;
     pvars->unk_248 = arena_beam_enemy_reset;
@@ -278,22 +278,22 @@ void arena_beam_enemy_common(struct Moby *moby) {
     }
     if (enemy_take_hit(moby, &pvars->reaction, 0, 0, 0) != 0) {
         arena_record_damage((s32)pvars->controller, health_before, pvars->damage.health);
-        pvars->unk_188 = pvars->unk_188 & ~0x10;
+        pvars->walker_flags = pvars->walker_flags & ~0x10;
         arena_group_attack_order_release(moby);
     }
-    if (pvars->unk_228 == 1) {
+    if (pvars->ground_material == 1) {
         qzero(point);
         damage_queue_add(moby, moby, 0x10000, point, point, (f32)pvars->damage.max_health);
-    } else if (pvars->damage.unk_2E != 0 || pvars->damage.unk_30 != 0 || pvars->damage.life_state == 2) {
+    } else if (pvars->damage.swallowed != 0 || pvars->damage.sucked_in != 0 || pvars->damage.life_state == 2) {
         enemy_group_kill(moby);
         return;
     }
     arena_enemy_targeting_update(moby);
-    if ((pvars->unk_188 & 0x10) != 0) {
+    if ((pvars->walker_flags & 0x10) != 0) {
         if (moby->state == 0xB) {
             yaw = fast_atan2(pvars->unk_520.x - moby->position.x, pvars->unk_520.y - moby->position.y);
         } else {
-            yaw = fast_atan2(pvars->unk_130.x - moby->position.x, pvars->unk_130.y - moby->position.y);
+            yaw = fast_atan2(pvars->target_info.position.x - moby->position.x, pvars->target_info.position.y - moby->position.y);
         }
         angle = angle_sub(yaw, moby->rotation.z);
         pvars->layer_260.target.z = angle;
@@ -308,9 +308,9 @@ void arena_beam_enemy_common(struct Moby *moby) {
     joint_layer_drive(moby, &pvars->layer_2E0, 5, 0.03f * 1.44f, 0.3f * 1.44f);
     joint_layer_drive(moby, &pvars->layer_360, 3, 0.03f * 1.44f, 0.3f * 1.44f);
     joint_layer_drive(moby, &pvars->layer_3E0, 4, 0.03f * 1.44f, 0.3f * 1.44f);
-    if (pvars->unk_144 == 1) {
+    if (pvars->target_info.valid == 1) {
         moby_point_position(moby, 7, point);
-        target = pvars->target;
+        target = pvars->target_info.target;
         yaw = fast_atan2(target->position.x - point[0], target->position.y - point[1]);
         angle = angle_wrap_front(yaw - pvars->layer_260.rotation.z - moby->rotation.z);
         pvars->layer_460.target.z = angle;
@@ -319,8 +319,8 @@ void arena_beam_enemy_common(struct Moby *moby) {
         } else if (angle < -0.7853982f) {
             pvars->layer_460.target.z = -0.7853982f;
         }
-        distance = vec_distance_xy(point, (u8 *)pvars->target + 0x10);
-        target = pvars->target;
+        distance = vec_distance_xy(point, (u8 *)pvars->target_info.target + 0x10);
+        target = pvars->target_info.target;
         angle = -fast_atan2(distance, target->position.z - point[2]);
         pvars->layer_460.target.y = angle;
         if (angle > 0.2617994f) {

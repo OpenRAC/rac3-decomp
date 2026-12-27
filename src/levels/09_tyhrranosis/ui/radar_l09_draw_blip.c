@@ -41,7 +41,7 @@ void radar_l09_draw_blip(struct Moby *moby, s32 kind, void *up_vector, void *rad
         half_size = 0.0065f;
         damage_record = moby_damage_record(moby);
         if (damage_record != 0) {
-            switch (damage_record->unk_08) {
+            switch (damage_record->team) {
             case 0:
                 half_size = 0.004f;
                 break;

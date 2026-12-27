@@ -19,7 +19,7 @@ void wheeled_boss_fire(struct Moby *moby) {
     struct WheeledBossFireVars *pvars = self->pvar;
     moby_point_position(moby, 13, &muzzle_position);
     vec_add_ba(&direction, &self->rotation, &pvars->unk_610);
-    arena_homing_shot_spawn(moby, &muzzle_position, &direction, pvars->target, pvars->damage, 4, 0);
+    arena_homing_shot_spawn(moby, &muzzle_position, &direction, pvars->target_info.target, pvars->damage_record.damage2, 4, 0);
 }
 /* localdecomp:end func_L07_003B4308 */
 
@@ -153,8 +153,8 @@ void wheeled_boss_update_pose(struct Moby *moby) {
     struct WheeledBossVars *pvars = moby->pvar;
     u8 *shoulder_layer, *elbow_layer, *spin_quat;
     s32 i, j, k;
-    if (pvars->unk_D8 & 0x10) {
-        pvars->layer.target.z = angle_sub(fast_atan2(pvars->unk_80.x - moby->position.x, pvars->unk_80.y - moby->position.y), moby->rotation.z);
+    if (pvars->walker_flags & 0x10) {
+        pvars->layer.target.z = angle_sub(fast_atan2(pvars->target_info.position.x - moby->position.x, pvars->target_info.position.y - moby->position.y), moby->rotation.z);
         if (moby->state == 7) {
             f32 t = pvars->phase;
             if (t > 1.0f) t = 2.0f - t;

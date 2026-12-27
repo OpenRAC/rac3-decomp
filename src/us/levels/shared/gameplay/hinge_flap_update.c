@@ -7,7 +7,7 @@
 /* localdecomp:start func_L03_003998F0 */
 typedef struct {
     u8 pad0[8];
-    f32 unk_08;
+    f32 openness;
 } HingeFlapVars;
 
 
@@ -27,13 +27,13 @@ void hinge_flap_update_us(struct Moby *o) {
     m = o->pvar;
     switch (o->state) {
     case 1:
-        m->unk_08 += 0.00999999978f;
-        if (1.0f <= m->unk_08) {
+        m->openness += 0.00999999978f;
+        if (1.0f <= m->openness) {
             class_sounds_stop(0, o);
-            m->unk_08 = 1.0f;
+            m->openness = 1.0f;
             moby_set_state(o, 2, -1);
         }
-        o->rotation.y = cosine_ease_us(0.0f, 0.87266463f, m->unk_08);
+        o->rotation.y = cosine_ease_us(0.0f, 0.87266463f, m->openness);
         if (hinge_flap_trigger_occupied(o) == 0) {
             class_sounds_stop(0, o);
             class_sound_play(1, 4, o, 0x1910);
@@ -48,13 +48,13 @@ void hinge_flap_update_us(struct Moby *o) {
         }
         break;
     case 3:
-        m->unk_08 -= 0.00999999978f;
-        if (m->unk_08 <= 0.0f) {
+        m->openness -= 0.00999999978f;
+        if (m->openness <= 0.0f) {
             class_sounds_stop(1, o);
-            m->unk_08 = 0.0f;
+            m->openness = 0.0f;
             moby_set_state(o, 4, -1);
         }
-        o->rotation.y = cosine_ease_us(0.0f, 0.87266463f, m->unk_08);
+        o->rotation.y = cosine_ease_us(0.0f, 0.87266463f, m->openness);
         if (hinge_flap_trigger_occupied(o) != 0) {
             class_sounds_stop(1, o);
             class_sound_play(0, 4, o, 0x1910);
@@ -68,12 +68,12 @@ void hinge_flap_update_us(struct Moby *o) {
         }
         break;
     case 5:
-        m->unk_08 -= 0.00999999978f;
-        if (m->unk_08 <= 0.0f) {
-            m->unk_08 = 0.0f;
+        m->openness -= 0.00999999978f;
+        if (m->openness <= 0.0f) {
+            m->openness = 0.0f;
             moby_set_state(o, 6, -1);
         }
-        o->rotation.y = cosine_ease_us(0.0f, 0.87266463f, m->unk_08);
+        o->rotation.y = cosine_ease_us(0.0f, 0.87266463f, m->openness);
         break;
     case 6:
         break;

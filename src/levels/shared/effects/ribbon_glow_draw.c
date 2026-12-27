@@ -777,9 +777,9 @@ void shield_update(struct Moby *self) {
                 hit_pos->off[0] = o->pos[0] - self->position.x;
                 hit_pos->off[1] = o->pos[1] - self->position.y;
                 hit_pos->off[2] = o->pos[2] - self->position.z;
-                hit_pos->unk_04 = self;
-                o->unk_04 = shield_sparkle_alpha_bits | sparkle_color;
-                o->unk_0C = shield_sparkle_size * 210000.0f;
+                hit_pos->owner = self;
+                o->color = shield_sparkle_alpha_bits | sparkle_color;
+                o->size = shield_sparkle_size * 210000.0f;
                 o->unk_02 = particle_type_textures[shield_sparkle_texture_type][1];
                 shield_sparkle_timers[j] = life;
             }
@@ -789,9 +789,9 @@ void shield_update(struct Moby *self) {
                 hit_pos->off[0] = o->pos[0] - self->position.x;
                 hit_pos->off[1] = o->pos[1] - self->position.y;
                 hit_pos->off[2] = o->pos[2] - self->position.z;
-                hit_pos->unk_04 = self;
-                o->unk_04 = 0x307F7F7F;
-                o->unk_0C = shield_sparkle_size * 210000.0f * 0.3f;
+                hit_pos->owner = self;
+                o->color = 0x307F7F7F;
+                o->size = shield_sparkle_size * 210000.0f * 0.3f;
                 o->unk_02 = particle_type_textures[shield_sparkle_texture_type][1];
             }
         } else if (timer_tick(&shield_sparkle_timers[j])) {
@@ -1053,9 +1053,9 @@ void shield_update_l13(struct Moby *self) {
                 hit_pos->off[0] = o->pos[0] - self->position.x;
                 hit_pos->off[1] = o->pos[1] - self->position.y;
                 hit_pos->off[2] = o->pos[2] - self->position.z;
-                hit_pos->unk_04 = self;
-                o->unk_04 = shield_sparkle_alpha_bits | sparkle_color;
-                o->unk_0C = shield_sparkle_size * 210000.0f;
+                hit_pos->owner = self;
+                o->color = shield_sparkle_alpha_bits | sparkle_color;
+                o->size = shield_sparkle_size * 210000.0f;
                 o->unk_02 = particle_type_textures[shield_sparkle_texture_type][1];
                 shield_sparkle_timers[j] = life;
             }
@@ -1065,9 +1065,9 @@ void shield_update_l13(struct Moby *self) {
                 hit_pos->off[0] = o->pos[0] - self->position.x;
                 hit_pos->off[1] = o->pos[1] - self->position.y;
                 hit_pos->off[2] = o->pos[2] - self->position.z;
-                hit_pos->unk_04 = self;
-                o->unk_04 = 0x307F7F7F;
-                o->unk_0C = shield_sparkle_size * 210000.0f * 0.3f;
+                hit_pos->owner = self;
+                o->color = 0x307F7F7F;
+                o->size = shield_sparkle_size * 210000.0f * 0.3f;
                 o->unk_02 = particle_type_textures[shield_sparkle_texture_type][1];
             }
         } else if (timer_tick(&shield_sparkle_timers[j])) {

@@ -16,7 +16,7 @@ typedef struct VehicleShotPvars {
     /* 0x14 */ s32 counter;
     /* 0x18 */ f32 damage;
     /* 0x1C */ s32 flags;
-    /* 0x20 */ s32 unk_20;
+    /* 0x20 */ s32 variant;
     /* 0x24 */ s32 unk_24;
     /* 0x28 */ u8 *unk_28;
     /* 0x2C */ u8 timer;
@@ -122,7 +122,7 @@ void vehicle_shot_update_us(struct Moby *m) {
         vec_set_length_us(p, p, -0.1f);
         vec_add_ba(&vA0, &m->position, &p->vel);
         class_sound_play_mp(2, 0, m, 0x1094);
-        if (p->unk_20 != 0) {
+        if (p->variant != 0) {
             sB0.pos = m->position;
             sB0.pos.w = 0.5f;
             if (sphere_in_view_mp(&sB0, &d0, 96.0f) > 0) {
@@ -155,7 +155,7 @@ void vehicle_shot_update_us(struct Moby *m) {
         if (sphere_in_view_mp(&vA0, &d1, 96.0f) > 0) {
             draw_callback_add(projectile_glow_draw, m);
             if (d1 < 576.0f) {
-                if (p->unk_20 != 0) {
+                if (p->variant != 0) {
                     sB0.pos = m->position;
                     projectile_ember_trail_us(m, &sB0, &v90);
                 } else {
@@ -166,7 +166,7 @@ void vehicle_shot_update_us(struct Moby *m) {
         }
     } else {
         draw_callback_add(projectile_glow_draw, m);
-        if (p->unk_20 != 0) {
+        if (p->variant != 0) {
             vA0 = m->position;
             projectile_ember_trail_us(m, &vA0, &v90);
         } else {

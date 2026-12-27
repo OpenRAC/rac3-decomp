@@ -5,6 +5,7 @@
 #include "structs/moby.h"
 #include "structs/vector.h"
 #include "vu0.h"
+#include "structs/enemy.h"
 #include "structs/moby_types.h"
 
 /* --- declarations from other files (tools/split_text.py --refresh) --- */
@@ -39,7 +40,7 @@ extern void moby_hit_flash_start_front(void *, void *);
 /* Starts a moby's knockback reaction of the given kind: picks an animation and its speeds from
    the class data (or the fallbacks in knock), blends to it, and computes the launch velocity
    from the hit direction, under either gravity type. Returns 0 if no animation fits. */
-s32 moby_start_hit_reaction(struct Moby *moby, KnockbackState *knock, f32 *hit_dir, s32 kind, s32 seq) {
+s32 moby_start_hit_reaction(struct Moby *moby, struct HitReaction *knock, f32 *hit_dir, s32 kind, s32 seq) {
     u8 cc[2];
     f32 m30[4] __attribute__((aligned(16)));
     f32 m40[4] __attribute__((aligned(16)));
@@ -59,39 +60,39 @@ s32 moby_start_hit_reaction(struct Moby *moby, KnockbackState *knock, f32 *hit_d
     if (seq != -1) {
         picked_seq = seq;
     }
-    c = knock->unk_24;
-    d = knock->unk_28;
-    speed = knock->speed;
-    up_speed = knock->up_speed;
-    g = knock->unk_2C;
+    c = knock->hit_acceleration;
+    d = knock->hit_fall_acceleration;
+    speed = knock->hit_speed;
+    up_speed = knock->hit_up_speed;
+    g = knock->damping;
     if (t != 0) {
-        knock->unk_30 = *t;
-        knock->unk_34 = *t;
+        knock->probe_range = *t;
+        knock->probe_offset = *t;
     }
-    knock->unk_14 = 0;
+    knock->idle_ticks = 0;
     have_anim = 1;
     switch (kind) {
     case 1:
     default:
         have_anim = 0;
-        knock->unk_07 = 0xFF;
+        knock->pulse.to[0] = 0xFF;
         break;
     case 2:
-        knock->unk_07 = 0xFF;
+        knock->pulse.to[0] = 0xFF;
         if (seq != -1) {
-            moby_get_reaction_values(moby, seq, &speed, &up_speed, &c, &d, &ee, &f, &g, &knock->start_key);
-            moby_anim_blend(moby, seq, knock->start_key, 2);
+            moby_get_reaction_values(moby, seq, &speed, &up_speed, &c, &d, &ee, &f, &g, &knock->light_hit_key);
+            moby_anim_blend(moby, seq, knock->light_hit_key, 2);
             moby->anim_time = moby->anim_step;
-        } else if (moby_pick_reaction_sequence(moby, 0, &picked_seq, &speed, &up_speed, &c, &d, &ee, &f, &g, &knock->start_key)) {
-            moby_anim_blend(moby, picked_seq, knock->start_key, 2);
+        } else if (moby_pick_reaction_sequence(moby, 0, &picked_seq, &speed, &up_speed, &c, &d, &ee, &f, &g, &knock->light_hit_key)) {
+            moby_anim_blend(moby, picked_seq, knock->light_hit_key, 2);
             moby->anim_time = moby->anim_step;
-        } else if (!moby_pick_reaction_sequence(moby, 1, &picked_seq, &speed, &up_speed, &c, &d, &ee, &f, &g, &knock->start_key)) {
-            if (knock->unk_11 != 0xFF) {
+        } else if (!moby_pick_reaction_sequence(moby, 1, &picked_seq, &speed, &up_speed, &c, &d, &ee, &f, &g, &knock->light_hit_key)) {
+            if (knock->light_hit_sequence != 0xFF) {
                 speed *= 0.5f;
                 up_speed *= 0.5f;
-                ee = knock->unk_6C;
-                f = knock->unk_6D;
-                moby_anim_blend(moby, knock->unk_11, knock->start_key, 2);
+                ee = knock->hit_frames[0];
+                f = knock->hit_frames[1];
+                moby_anim_blend(moby, knock->light_hit_sequence, knock->light_hit_key, 2);
                 moby->anim_time = moby->anim_step;
             } else {
                 have_anim = 0;
@@ -99,30 +100,30 @@ s32 moby_start_hit_reaction(struct Moby *moby, KnockbackState *knock, f32 *hit_d
         }
         break;
     case 3:
-        knock->unk_07 = 0xFF;
+        knock->pulse.to[0] = 0xFF;
         if (seq != -1) {
-            moby_get_reaction_values(moby, seq, &speed, &up_speed, &c, &d, &ee, &f, &g, &knock->start_key2);
-            moby_anim_blend(moby, seq, knock->start_key2, 2);
+            moby_get_reaction_values(moby, seq, &speed, &up_speed, &c, &d, &ee, &f, &g, &knock->heavy_hit_key);
+            moby_anim_blend(moby, seq, knock->heavy_hit_key, 2);
             moby->anim_time = moby->anim_step;
-        } else if (moby_pick_reaction_sequence(moby, 1, &picked_seq, &speed, &up_speed, &c, &d, &ee, &f, &g, &knock->start_key2)) {
-            moby_anim_blend(moby, picked_seq, knock->start_key2, 2);
+        } else if (moby_pick_reaction_sequence(moby, 1, &picked_seq, &speed, &up_speed, &c, &d, &ee, &f, &g, &knock->heavy_hit_key)) {
+            moby_anim_blend(moby, picked_seq, knock->heavy_hit_key, 2);
             moby->anim_time = moby->anim_step;
-        } else if (moby_pick_reaction_sequence(moby, 0, &picked_seq, &speed, &up_speed, &c, &d, &ee, &f, &g, &knock->start_key2)) {
-            moby_anim_blend(moby, picked_seq, knock->start_key2, 2);
+        } else if (moby_pick_reaction_sequence(moby, 0, &picked_seq, &speed, &up_speed, &c, &d, &ee, &f, &g, &knock->heavy_hit_key)) {
+            moby_anim_blend(moby, picked_seq, knock->heavy_hit_key, 2);
             moby->anim_time = moby->anim_step;
-        } else if (knock->unk_12 != 0xFF) {
+        } else if (knock->heavy_hit_sequence != 0xFF) {
             speed *= 0.75f;
             up_speed *= 0.75f;
-            ee = knock->unk_6E;
-            f = knock->unk_6F;
-            moby_anim_blend(moby, knock->unk_12, knock->start_key2, 2);
+            ee = knock->hit_frames[2];
+            f = knock->hit_frames[3];
+            moby_anim_blend(moby, knock->heavy_hit_sequence, knock->heavy_hit_key, 2);
             moby->anim_time = moby->anim_step;
         } else {
             have_anim = 0;
         }
         break;
     case 6:
-        knock->unk_07 = 0xFF;
+        knock->pulse.to[0] = 0xFF;
         if (seq != -1) {
             moby_get_reaction_values(moby, seq, &speed, &up_speed, &c, &d, &ee, &f, &g, &cc[0]);
             moby_anim_blend(moby, picked_seq, 0, 2);
@@ -135,29 +136,29 @@ s32 moby_start_hit_reaction(struct Moby *moby, KnockbackState *knock, f32 *hit_d
         }
         break;
     case 4:
-        knock->unk_07 = 0xFF;
-        knock->unk_38 |= 1;
+        knock->pulse.to[0] = 0xFF;
+        knock->flags |= 1;
         moby->collision = 0;
         moby->mode_flags &= 0xEFFF;
         if (seq != -1) {
-            moby_get_reaction_values(moby, seq, &speed, &up_speed, &c, &d, &ee, &f, &g, &knock->start_key3);
-            moby_anim_blend(moby, picked_seq, knock->start_key3, 2);
+            moby_get_reaction_values(moby, seq, &speed, &up_speed, &c, &d, &ee, &f, &g, &knock->death_key);
+            moby_anim_blend(moby, picked_seq, knock->death_key, 2);
             moby->anim_time = moby->anim_step;
-        } else if (moby_pick_reaction_sequence(moby, 3, &picked_seq, &speed, &up_speed, &c, &d, &ee, &f, &g, &knock->start_key3)) {
-            moby_anim_blend(moby, picked_seq, knock->start_key3, 2);
+        } else if (moby_pick_reaction_sequence(moby, 3, &picked_seq, &speed, &up_speed, &c, &d, &ee, &f, &g, &knock->death_key)) {
+            moby_anim_blend(moby, picked_seq, knock->death_key, 2);
             moby->anim_time = moby->anim_step;
-        } else if (knock->unk_16 != 0xFF) {
-            ee = knock->unk_72;
-            f = knock->unk_73;
-            moby_anim_blend(moby, knock->unk_16, knock->start_key3, 2);
+        } else if (knock->death_sequence != 0xFF) {
+            ee = knock->death_stop_frame;
+            f = knock->death_end_frame;
+            moby_anim_blend(moby, knock->death_sequence, knock->death_key, 2);
             moby->anim_time = moby->anim_step;
         } else {
             have_anim = 0;
         }
         break;
     case 5:
-        knock->unk_07 = 0xFF;
-        knock->unk_38 |= 2;
+        knock->pulse.to[0] = 0xFF;
+        knock->flags |= 2;
         moby->collision = 0;
         moby->mode_flags &= 0xEFFF;
         if (seq != -1) {
@@ -167,18 +168,18 @@ s32 moby_start_hit_reaction(struct Moby *moby, KnockbackState *knock, f32 *hit_d
         } else if (moby_pick_reaction_sequence(moby, 4, &picked_seq, &speed, &up_speed, &c, &d, &ee, &f, &g, &cc[1])) {
             moby_anim_blend(moby, picked_seq, 0, 2);
             moby->anim_time = moby->anim_step;
-        } else if (knock->unk_17 != 0xFF) {
+        } else if (knock->launched_death_sequence != 0xFF) {
             speed *= 1.5f;
             up_speed *= 1.5f;
-            ee = knock->unk_72;
-            f = knock->unk_73;
-            moby_anim_blend(moby, knock->unk_17, 0, 2);
+            ee = knock->death_stop_frame;
+            f = knock->death_end_frame;
+            moby_anim_blend(moby, knock->launched_death_sequence, 0, 2);
             moby->anim_time = moby->anim_step;
         } else {
             have_anim = 0;
         }
-        knock->unk_90 = 0.125663713f;
-        knock->unk_94 = 0.50265485f;
+        knock->rotation.x = 0.125663713f;
+        knock->rotation.y = 0.50265485f;
         break;
     }
     moby_hit_flash_start_front(moby, knock);
@@ -189,7 +190,7 @@ s32 moby_start_hit_reaction(struct Moby *moby, KnockbackState *knock, f32 *hit_d
                 if (s < 1.0f) s = 1.0f;
                 gravity_direction(&moby->position, m30, 0);
                 vec_set_length((s32)m50, (s32)hit_dir, -1.0f);
-                vec_pack_scaled_bytes(m50, &knock->angle);
+                vec_pack_scaled_bytes(m50, &knock->turn_target);
                 {
                     f32 t = vec3_dot(m30, hit_dir);
                     vec_set_length((s32)m40, (s32)m30, t);
@@ -204,14 +205,14 @@ s32 moby_start_hit_reaction(struct Moby *moby, KnockbackState *knock, f32 *hit_d
                 if (vec_length((s32)hit_dir) < 1.0f) {
                     vec_set_length((s32)hit_dir, (s32)hit_dir, 1.0f);
                 }
-                vec_scale(&knock->unk_80, hit_dir, speed);
+                vec_scale(&knock->velocity, hit_dir, speed);
                 vec_set_length((s32)m40, (s32)m30, -up_speed * s);
                 {
                     vu0_q x, y;
-                    __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*(Vec4f *)&knock->unk_80));
+                    __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*(Vec4f *)&knock->velocity.x));
                     __asm__("lqc2 %0, %1" : "=j"(y) : "m"(*(Vec4f *)m40));
                     __asm__("vadd.xyz %0, %1, %2" : "=j"(x) : "j"(x), "j"(y));
-                    __asm__("sqc2 %1, %0" : "=m"(*(Vec4f *)&knock->unk_80) : "j"(x));
+                    __asm__("sqc2 %1, %0" : "=m"(*(Vec4f *)&knock->velocity.x) : "j"(x));
                 }
             } else {
                 steer_reaction_direction(moby, hit_dir, hit_dir, 5.0f, 0.7853982f, 4.0f);
@@ -221,22 +222,22 @@ s32 moby_start_hit_reaction(struct Moby *moby, KnockbackState *knock, f32 *hit_d
                 if (hit_dir[2] < 1.0f) {
                     hit_dir[2] = 1.0f;
                 }
-                knock->unk_80 = hit_dir[0] * speed;
-                knock->unk_84 = hit_dir[1] * speed;
-                knock->unk_88 = hit_dir[2] * up_speed;
-                knock->angle = ((f32 (*)(f32, f32))angle_add)(fast_atan2(hit_dir[0], hit_dir[1]), 3.1415901f);
+                knock->velocity.x = hit_dir[0] * speed;
+                knock->velocity.y = hit_dir[1] * speed;
+                knock->velocity.z = hit_dir[2] * up_speed;
+                knock->turn_target = ((f32 (*)(f32, f32))angle_add)(fast_atan2(hit_dir[0], hit_dir[1]), 3.1415901f);
             }
-            if (knock->unk_76 != 0 && kind < 4) {
-                knock->unk_4C = 0.0f;
-                knock->unk_50 = 0.0f;
-                knock->unk_54 = -1.0f;
-                knock->unk_60 = -1.0f;
+            if (knock->keeps_speed != 0 && kind < 4) {
+                knock->acceleration = 0.0f;
+                knock->fall_acceleration = 0.0f;
+                knock->stop_frame = -1.0f;
+                knock->end_frame = -1.0f;
             } else {
-                knock->unk_54 = ee;
-                knock->unk_60 = f;
-                knock->unk_4C = c;
-                knock->unk_50 = d;
-                knock->unk_2C = g;
+                knock->stop_frame = ee;
+                knock->end_frame = f;
+                knock->acceleration = c;
+                knock->fall_acceleration = d;
+                knock->damping = g;
             }
         }
         return 1;

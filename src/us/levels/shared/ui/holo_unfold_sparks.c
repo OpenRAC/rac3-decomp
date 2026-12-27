@@ -89,7 +89,7 @@ void holo_unfold_sparks_us(struct Moby *self, vu0_v4 *a1, vu0_v4 *a2) {
         e = (struct DiscBladeSmokeParticle *)particle_spawn_fire_puff_us(&self->position, &p, c, 0xFF, rand_int_us(10, 20), 0, -1, -1, 0, 94500.0f);
         if (e != 0) {
             *(f32 *)&e->unk_2C = 0.00166666671f;
-            e->unk_02 = *D_L01_002211EC_0037B2C8;
+            e->texture = *D_L01_002211EC_0037B2C8;
         }
     }
 }

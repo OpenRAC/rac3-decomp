@@ -219,7 +219,7 @@ void vidcomic_flamethrower_emit(struct Moby *moby) {
     if (warmup > 1.0f) {
         warmup = 1.0f;
     }
-    if (hero.vidcomic_weapon_moby == 0 || ((VidcomicFlamethrowerEmitView *)hero.vidcomic_weapon_moby)->unk_AA != 0x1C7E) {
+    if (hero.vidcomic_weapon_moby == 0 || ((VidcomicFlamethrowerEmitView *)hero.vidcomic_weapon_moby)->oclass != 0x1C7E) {
         return;
     }
     vars->aim_angle = vidcomic_aim_angle();

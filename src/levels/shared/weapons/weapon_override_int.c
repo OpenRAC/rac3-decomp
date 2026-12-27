@@ -303,7 +303,7 @@ void gadget_event_add(GadgetEventQueue *queue, u8 type, s32 time, s16 gadget_id,
                 h = event->gadget_id;
                 if ((hero_weapon_upgraded_mp((u8 *)queue->ratchet, h) ? &mp_weapon_table_00672DD8[mp_weapon_table_00672DD8[h].unk_21] : &mp_weapon_table_00672DD8[h])->unk_70 != 0) {
                     h = event->gadget_id;
-                    if ((hero_weapon_upgraded_mp((u8 *)queue->ratchet, h) ? &mp_weapon_table_00672DD8[mp_weapon_table_00672DD8[h].unk_21] : &mp_weapon_table_00672DD8[h])->unk_04 == queue->ratchet->slots[slot].o->unk_AA) {
+                    if ((hero_weapon_upgraded_mp((u8 *)queue->ratchet, h) ? &mp_weapon_table_00672DD8[mp_weapon_table_00672DD8[h].unk_21] : &mp_weapon_table_00672DD8[h])->unk_04 == queue->ratchet->slots[slot].o->oclass) {
                         h = event->gadget_id;
                         (hero_weapon_upgraded_mp((u8 *)queue->ratchet, h) ? &mp_weapon_table_00672DD8[mp_weapon_table_00672DD8[h].unk_21] : &mp_weapon_table_00672DD8[h])->unk_70(queue->ratchet->slots[slot].o, &msg);
                         event->time = msg.time;

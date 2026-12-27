@@ -64,7 +64,7 @@ typedef struct HeroLocalUpdate {
     /* 0x19E2 */ s16 unk_19E2;
     /* 0x19E4 */ u8 state;
     /* 0x19E5 */ u8 pad19E5;
-    /* 0x19E6 */ u8 unk_19E6;
+    /* 0x19E6 */ u8 state_type;
     /* 0x19E7 */ u8 pad19E7[0x1A08 - 0x19E7];
     /* 0x1A08 */ u8 wading;
     /* 0x1A09 */ u8 pad1A09;
@@ -75,10 +75,10 @@ typedef struct HeroLocalUpdate {
     /* 0x1A0F */ u8 pad1A0F[4];
     /* 0x1A13 */ u8 unk_1A13;
     /* 0x1A14 */ u8 pad1A14[0x1A40 - 0x1A14];
-    /* 0x1A40 */ u8 unk_1A40;
+    /* 0x1A40 */ u8 owned_weapons;
     /* 0x1A41 */ u8 unk_1A41;
     /* 0x1A42 */ u8 pad1A42[0x1A52 - 0x1A42];
-    /* 0x1A52 */ u8 unk_1A52[16];
+    /* 0x1A52 */ u8 weapon_ammo[16];
     /* 0x1A62 */ u8 pad1A62[0x2378 - 0x1A62];
     /* 0x2378 */ s32 hist[8];
     /* 0x2398 */ s32 idx;
@@ -316,7 +316,7 @@ void hero_update_local_mp_us(HeroLocalUpdate *s) {
         thr = 10.0f;
     }
     c = s->ground_z == 0.0f || thr < s->ground_distance;
-    if (!DecEq_0065F4B8(&s->unk_19E6, 0x14) && !DecEq_0065F4B8(&s->state, 0x83) && (s->item_in_hand == 11 || c)) {
+    if (!DecEq_0065F4B8(&s->state_type, 0x14) && !DecEq_0065F4B8(&s->state, 0x83) && (s->item_in_hand == 11 || c)) {
         hero_find_aim_target_mp(s, c);
         if (s->item_in_hand != 11 && c && (s->no_hold == 0 || s->unk_251C != 0) && s->no_firing == 0 &&
             s->swing_target_in_sight != 0) {
@@ -341,7 +341,7 @@ void hero_update_local_mp_us(HeroLocalUpdate *s) {
     hero_items_update_mp_us(s);
     hero_color_flicker_mp(s);
     x = hero_camera_option_active_mp_us(s);
-    if (s->can_look != 0 || (x == 2 && !DecEq_0065F4B8(&s->unk_19E6, 0x14)) ||
+    if (s->can_look != 0 || (x == 2 && !DecEq_0065F4B8(&s->state_type, 0x14)) ||
         (x == 1 && (f = Busy_0065F4B8(s)) != 0) ||
         Dec16_0065F4B8(&s->unk_314) != 0) {
         hero_mobys_hide_mp(s);
@@ -429,7 +429,7 @@ void hero_update_local_mp_us(HeroLocalUpdate *s) {
             break;
         }
     }
-    if (DecEq_0065F4B8(&s->unk_19E6, 0x14)) {
+    if (DecEq_0065F4B8(&s->state_type, 0x14)) {
         overlay_set_first_flag_mp(i, 1);
         overlay_set_respawn_message_mp(i, 1);
     } else {
@@ -442,11 +442,11 @@ void hero_update_local_mp_us(HeroLocalUpdate *s) {
         mp_hero_target_store(s);
         s->net_data->unk_04->unk_84 = 0;
         for (j = 0; j < 16; j++) {
-            if (Dec2_0065F4B8(&s->unk_1A52[j]) != 0 || j == 11 || j == 14 || j == 15) {
+            if (Dec2_0065F4B8(&s->weapon_ammo[j]) != 0 || j == 11 || j == 14 || j == 15) {
                 s->net_data->unk_04->unk_84 |= 1 << j;
             }
         }
-        s->net_data->unk_04->unk_80 = Dec2_0065F4B8(&s->unk_1A40);
+        s->net_data->unk_04->unk_80 = Dec2_0065F4B8(&s->owned_weapons);
         s->net_data->unk_04->unk_82 = Dec2_0065F4B8(&s->unk_1A41);
     }
     if (s->can_look == 0 && mp_player_settings_us.time[s->player_index] == 2 && !DecEq_0065F4B8(&s->state, 0x90)) {

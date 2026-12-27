@@ -39,9 +39,9 @@ s32 tyhrranoid_three_eyed_check_combat_start_now_us(struct Moby *a0) {
     struct TyhrranoidThreeEyedVars *pv = a0->pvar;
     TyhrranoidThreeEyedReinstate3Row *row;
     TyhrranoidThreeEyedReinstate3Nav *nav;
-    if (pv->unk_234 == 1) {
+    if (pv->target_info.valid == 1) {
         moby_set_state(a0, 0xB, 3);
-        if (pv->unk_30C != -1) {
+        if (pv->path_index2 != -1) {
             moby_set_state(a0, 9, -1);
         } else if (pv->unk_304 != -1) {
             moby_set_state(a0, 0xA, -1);
@@ -49,7 +49,7 @@ s32 tyhrranoid_three_eyed_check_combat_start_now_us(struct Moby *a0) {
             && (row = shape_group_table_marcadia_us + pv->area_index_38C * 0x30, row->unk_32 != 0)) {
             moby_set_state(a0, 0xA, -1);
         } else if (pv->unk_308 != 0 && pv->damage.infected == 0) {
-            if (0.5f < vec_distance_xy_us(&a0->position, &pv->unk_320)) {
+            if (0.5f < vec_distance_xy_us(&a0->position, &pv->start_position)) {
                 moby_set_state(a0, 0xA, -1);
             } else if (tyhrranoid_three_eyed_target_behind_post(a0, pv) != 0) {
                 moby_set_state(a0, 0x12, -1);

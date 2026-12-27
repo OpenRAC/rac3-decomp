@@ -24,7 +24,7 @@ void arena_hover_enemy_disengage(struct Moby *moby) {
     struct ArenaHoverEnemyVars *vars = moby->pvar;
 
     arena_enemy_queue_leave((s32)moby);
-    if (vars->unk_294 != -1) {
+    if (vars->path_index != -1) {
         arena_l07_hover_enemy_set_state(moby, 6);
     } else {
         arena_hover_enemy_start_patrol(moby);

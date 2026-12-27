@@ -64,8 +64,8 @@ void vidcomic_holo_shield_update_us(struct Moby *a0) {
         if (m->position.x < 2.0f || m->position.x > 1021.0f ||
             m->position.y < 2.0f || m->position.y > 1021.0f ||
             m->position.z < 2.0f || m->position.z > 1021.0f) {
-            if (s->unk_48 != -1) light_remove(s->unk_48);
-            s->unk_48 = -1;
+            if (s->light_slot != -1) light_remove(s->light_slot);
+            s->light_slot = -1;
             holo_shield_slot_remove(a0);
             moby_remove_us(a0);
             break;
@@ -93,10 +93,10 @@ void vidcomic_holo_shield_update_us(struct Moby *a0) {
                 ball_damage_us(D_L36_001E9560_0037AB30, 0, a0, &hit, 1.0f);
             }
         }
-        if (s->unk_48 == -1) {
-            s->unk_48 = light_add_floats(&m->position, 5.0f, 0.0f, 0.5f, 0.25f, 0.125f);
+        if (s->light_slot == -1) {
+            s->light_slot = light_add_floats(&m->position, 5.0f, 0.0f, 0.5f, 0.25f, 0.125f);
         } else {
-            VidcomicPointLight *light = &D_L36_001F0580_0037AB30[s->unk_48];
+            VidcomicPointLight *light = &D_L36_001F0580_0037AB30[s->light_slot];
             light->pos = m->position;
             light->pos.w = 5.0f;
             light->r = 0.5f;
@@ -151,8 +151,8 @@ void vidcomic_holo_shield_update_us(struct Moby *a0) {
         break;
     case 4:
         if (++s->counter > 20) {
-            if (s->unk_48 != -1) light_remove(s->unk_48);
-            s->unk_48 = -1;
+            if (s->light_slot != -1) light_remove(s->light_slot);
+            s->light_slot = -1;
             holo_shield_slot_remove(a0);
             moby_remove_us(a0);
         }

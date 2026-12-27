@@ -45,12 +45,12 @@ void vidcomic_camera_update_l33_us(VidcomicCameraZoneL36 *a0, vu0_v4 *a1, vu0_v4
     if (frame_counter_vidcomic_l33_us < 5) {
         h = 15.0f;
     }
-    x = a0->unk_04 * 15.0f;
+    x = a0->distance * 15.0f;
     m = (x < h) ? h : x;
     h = m;
-    if (a0->unk_10 == 0) {
+    if (a0->x_mode == 0) {
         a1->x = a0->fraction;
-    } else if (a0->unk_10 == 1) {
+    } else if (a0->x_mode == 1) {
         struct Hero *hero = &hero_us;
         a1->x = vidcomic_camera_frame_axis(hero->pos.x, a0->fraction, b.y - b.x);
     } else {
@@ -58,26 +58,26 @@ void vidcomic_camera_update_l33_us(VidcomicCameraZoneL36 *a0, vu0_v4 *a1, vu0_v4
     }
     hstate = &hero_us;
     state = hstate->state;
-    if (state == 0x9F || (a0->unk_14 != 3 && ((state == 0x9C && hstate->unk_1B3E == 0) || state == 0xA2 || state == 0xAA))) {
+    if (state == 0x9F || (a0->z_mode != 3 && ((state == 0x9C && hstate->unk_1B3E == 0) || state == 0xA2 || state == 0xAA))) {
         a1->z = a2->z;
-    } else if (a0->unk_14 == 0) {
+    } else if (a0->z_mode == 0) {
         a1->z = a0->fraction2;
-    } else if (a0->unk_14 == 1 || a0->unk_14 == 3) {
+    } else if (a0->z_mode == 1 || a0->z_mode == 3) {
         struct Hero *hero = &hero_us;
         a1->z = vidcomic_camera_frame_axis(hero->pos.z, a0->fraction2, b.w - b.z);
-    } else if (a0->unk_14 == 2) {
+    } else if (a0->z_mode == 2) {
         a1->z = vidcomic_camera_frame_axis(ground_l30_height_below(&hero_position_us, hero_position_us.z - b.z), a0->fraction2, b.w - b.z);
     } else {
         a1->z = a2->z;
     }
-    if (a0->unk_18 != -1) {
-        e = cuboid_table_base_us + a0->unk_18 * 128;
+    if (a0->cuboid != -1) {
+        e = cuboid_table_base_us + a0->cuboid * 128;
         cuboid_xz_bounds(e, &c.x, &c.y, &c.z, &c.w);
-        if (a0->unk_10 == 0) {
-            a1->x = e->unk_30.x;
+        if (a0->x_mode == 0) {
+            a1->x = e->pos.x;
         }
         cam = vidcomic_view_frustum_l33_us;
-        if (cam->unk_B0 != 0.0f && a0->unk_14 != 4) {
+        if (cam->unk_B0 != 0.0f && a0->z_mode != 4) {
             f32 d;
             d = (c.y - c.x) / (cam->unk_B0 + cam->unk_B0);
             if (d < m) {
@@ -85,10 +85,10 @@ void vidcomic_camera_update_l33_us(VidcomicCameraZoneL36 *a0, vu0_v4 *a1, vu0_v4
             }
             h = d;
         }
-        if (a0->unk_14 == 0) {
-            a1->z = e->unk_30.z;
+        if (a0->z_mode == 0) {
+            a1->z = e->pos.z;
         }
-        if (a0->unk_14 == 4) {
+        if (a0->z_mode == 4) {
             struct Hero *hero = &hero_us;
             a1->z = c.z + a0->fraction2 * fabs_asm((hero->pos.x - c.x) / (c.y - c.x));
         }

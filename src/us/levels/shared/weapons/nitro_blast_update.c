@@ -19,7 +19,7 @@ typedef struct {
     s32 timer2;     /* 0x1C */
     s32 ammo;       /* 0x20 */
     u8 pad24[4];
-    s32 unk_28;        /* 0x28 */
+    s32 source;        /* 0x28 */
     u8 pad2C[8];
     f32 glow;       /* 0x34 */
     s32 big;        /* 0x38 */
@@ -245,7 +245,7 @@ void nitro_blast_update_us(struct Moby *m) {
                     info.attacker = 0;
                 }
                 damage_queue(ball_touched_mobys_us[k], &info);
-                weapon_acid_mod_us(ball_touched_mobys_us[k], 0x77, v->unk_28);
+                weapon_acid_mod_us(ball_touched_mobys_us[k], 0x77, v->source);
             }
         } else {
             m->state = 3;

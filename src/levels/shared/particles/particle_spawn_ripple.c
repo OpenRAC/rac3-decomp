@@ -2192,7 +2192,7 @@ typedef struct {
     u8 unk_00, unk_01, unk_02, unk_03;
     s32 unk_04;
     u8 unk_08, unk_09;
-    s16 unk_0A;
+    s16 timer;
     f32 size;
     vu0_v4 pos;
     WispData q;
@@ -2240,7 +2240,7 @@ void particle_wisp_update(Particle *particle) {
         next_pos.z += rand_range(-data->velocity.z * 0.2f, 0.0f);
         child = particle_spawn_wisp_0046F2B8((vu0_q *)&prev_pos, (vu0_q *)&next_pos, 0x88, data->skip_moby);
         if (child != 0) {
-            child->unk_0A = 2;
+            child->timer = 2;
             child->size = particle->size;
         }
         vec_scale(&data->velocity, &data->velocity, rand_range(0.5f, 0.7f));

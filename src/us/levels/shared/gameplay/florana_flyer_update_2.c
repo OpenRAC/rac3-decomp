@@ -40,56 +40,56 @@ s32 florana_flyer_init_us(void *arg) {
         return 1;
     }
     v->unk_310 = rand_range_signed_us(15.0f, 35.0f) * 0.017453292f;
-    v->unk_170 = 6;
-    v->unk_176 = 0;
-    v->unk_1D6 = 1;
-    v->unk_184 = 0.0069444445f;
-    v->unk_190 = 0.5f;
-    v->unk_1A8 = 3;
-    v->unk_1D3 = 15;
-    v->unk_1D2 = 6;
-    v->unk_17C = 0.25f;
-    v->unk_180 = 0.016666668f;
-    v->unk_188 = 0.0069444445f;
-    v->unk_18C = 0.00027777778f;
-    v->unk_194 = 0.5f;
-    v->unk_19C = 0.15f;
-    v->unk_1D7 = 1;
-    v->unk_1DB = 255;
-    v->unk_1D8 = 0;
-    v->unk_1D9 = 0;
-    v->unk_1DA = 0;
+    v->reaction.state = 6;
+    v->reaction.death_sequence = 0;
+    v->reaction.keeps_speed = 1;
+    v->reaction.hit_acceleration = 0.0069444445f;
+    v->reaction.probe_range = 0.5f;
+    v->reaction.behavior = 3;
+    v->reaction.death_end_frame = 15;
+    v->reaction.death_stop_frame = 6;
+    v->reaction.hit_speed = 0.25f;
+    v->reaction.hit_up_speed = 0.016666668f;
+    v->reaction.hit_fall_acceleration = 0.0069444445f;
+    v->reaction.damping = 0.00027777778f;
+    v->reaction.probe_offset = 0.5f;
+    v->reaction.repel = 0.15f;
+    v->reaction.no_flinch = 1;
+    v->reaction.finish_frame = 255;
+    v->reaction.light_hit_key = 0;
+    v->reaction.heavy_hit_key = 0;
+    v->reaction.death_key = 0;
     if (v->home.z > 310.0f) {
         if (D_001D545C_003A2DA8 == 2) {
-            v->unk_1A0 = 310.0f;
+            v->reaction.minimum_height = 310.0f;
         }
     } else {
         if (D_001D545C_003A2DA8 == 2) {
-            v->unk_1A0 = 25.0f;
+            v->reaction.minimum_height = 25.0f;
         }
     }
     if (D_001D545C_003A2DA8 == 5) {
-        v->unk_1A0 = obj->position.z - 25.0f;
+        v->reaction.minimum_height = obj->position.z - 25.0f;
     }
     obj->scale = ((FlyingEnemyScaleClass *)obj->pclass)->scale * 4.0f;
-    v->unk_7C = 1.0f;
-    v->unk_A8 |= 4;
-    v->unk_70 = 0.45f;
-    v->unk_74 = 0.05f;
-    v->unk_78 = 0.5f;
-    v->unk_80 = 0.7853982f;
-    v->unk_A0 = 0.34906584f;
-    v->unk_9C = 0.0027222224f;
+    v->walker.step_down = 1.0f;
+    v->walker.flags |= 4;
+    v->walker.radius = 0.45f;
+    v->walker.clearance = 0.05f;
+    v->walker.step_up = 0.5f;
+    v->walker.max_slope = 0.7853982f;
+    v->walker.turn_limit = 0.34906584f;
+    v->walker.gravity = 0.0027222224f;
     walker_set_params(obj, 0.0044444446f, 0.10000001f, 0.0069813174f, 0.20943953f);
-    v->unk_58 = 20;
-    v->unk_5A = 14;
-    if (v->unk_34 == 0) {
-        v->unk_30 = 1.0f;
-        v->unk_34 = 1;
+    v->damage.look_distance = 20;
+    v->damage.look_height = 14;
+    if (v->damage.max_health == 0) {
+        v->damage.health = 1.0f;
+        v->damage.max_health = 1;
     }
-    v->unk_39 = 1;
-    v->unk_3E = 1;
-    v->unk_40 = 0.3f;
+    v->damage.hit_sound = 1;
+    v->damage.life_state = 1;
+    v->damage.aim_height = 0.3f;
     moby_set_state(obj, 1, 0);
     if (obj->cur_seq != 1) {
         moby_anim_blend_us(obj, 1, 0, 0);

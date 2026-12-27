@@ -13,8 +13,8 @@ extern s32 megabot_cannon_joint_second_us[];
    back to rest. */
 void megabot_cannons_relax_us(s32 a0, struct MegabotRecord *a1) {
     qzero(&a1->unk_400);
-    func_L06_0042EC58(a1->unk_260, a1->unk_3A0, megabot_cannon_joint_first_us, 0.03f, 0.3f);
+    func_L06_0042EC58(a1->parent, a1->unk_3A0, megabot_cannon_joint_first_us, 0.03f, 0.3f);
     qzero(&a1->unk_480);
-    func_L06_0042EC58(a1->unk_260, a1->unk_420, megabot_cannon_joint_second_us[0], 0.03f, 0.3f);
+    func_L06_0042EC58(a1->parent, a1->unk_420, megabot_cannon_joint_second_us[0], 0.03f, 0.3f);
 }
 /* localdecomp:end func_L06_003505D8 */

@@ -45,9 +45,9 @@ s32 net_request_check_timeout_us(u8 *);
 /* localdecomp:start func_L39_006D3C08 */
 typedef struct {
     u8 pad0[0x1C];
-    u8 unk_1C;
+    u8 remove_pending;
     u8 pad1D[3];
-    s32 unk_20;
+    s32 remove_status;
 } MpIgnoreRemoveRemoveState;
 typedef struct {
     /* 0x00 */ u16 unk_00;
@@ -77,42 +77,42 @@ s32 mp_ignore_remove_us(MpIgnoreRemoveRemoveState *ignore_list, s32 account_id) 
     s32 n;
 
     g = mp_lobby_context_us;
-    n = g->unk_50;
+    n = g->connection;
     loc.unk_00 = mp_ignore_message_id_us[0];
     mp_strcpy_us(loc.unk_15, n);
     loc.account_id = account_id;
-    ignore_list->unk_1C = 1;
-    g->unk_01 = 1;
+    ignore_list->remove_pending = 1;
+    g->pending = 1;
     r = 1;
-    g->unk_08 = divide_u64_us(timer_ticks_us(), 0x24000);
+    g->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
     net_set_request_status_us(medius_send_ignore_remove_us(&loc, net_forward_ignore_remove_callback_us, 0));
     p = mp_network_state_us;
-    while (ignore_list->unk_1C != 0) {
+    while (ignore_list->remove_pending != 0) {
         if (net_get_request_status_us() != 0 || p->error != 0) {
-            g->unk_10 = 0x13;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x13;
+            g->error = 0x13;
+            if (g->first_error == 0) {
+                g->first_error = 0x13;
             }
             r = 0;
             break;
         }
-        g->unk_1C = 1;
+        g->pumping = 1;
         mp_net_pump_us();
-        g->unk_1C = 0;
+        g->pumping = 0;
         if (net_request_check_timeout_us((u8 *)g) == 0) {
             r = 0;
             break;
         }
     }
-    g->unk_01 = 0;
-    ignore_list->unk_1C = 0;
+    g->pending = 0;
+    ignore_list->remove_pending = 0;
     if (r != 0) {
-        if (ignore_list->unk_20 == -0x3DD) {
+        if (ignore_list->remove_status == -0x3DD) {
             r = 0;
-        } else if (ignore_list->unk_20 == -0x3DC) {
-            g->unk_10 = 0x13;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x13;
+        } else if (ignore_list->remove_status == -0x3DC) {
+            g->error = 0x13;
+            if (g->first_error == 0) {
+                g->first_error = 0x13;
             }
         }
     }

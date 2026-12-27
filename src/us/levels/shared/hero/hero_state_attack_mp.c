@@ -41,12 +41,12 @@ void hero_state_attack_mp_us(HeroAttackView *p)
     f32 b;
     s32 turn;
 
-    if (p->unk_61C != 0 || p->unk_628 < (f32)hero_attack_table_l39_us[p->unk_107C].hit_to) {
+    if (p->anim_changing != 0 || p->anim_frame < (f32)hero_attack_table_l39_us[p->attack_record].hit_to) {
         p->unk_469 = 2;
     }
-    t = &hero_attack_table_l39_us[p->unk_107C];
-    p->unk_FB0 = 0.0f;
-    if (p->unk_1064 != 0 && p->unk_2F0 < 4) {
+    t = &hero_attack_table_l39_us[p->attack_record];
+    p->target_speed = 0.0f;
+    if (p->unk_1064 != 0 && p->state_timer < 4) {
         d = vec_distance_xy_us(p->unk_1064 + 0x10, p->unk_A0);
         if (non_flat_gravity_mp_us != 0) {
             d = vec_distance_us(p->unk_1064 + 0x10, p->unk_A0);
@@ -74,50 +74,50 @@ void hero_state_attack_mp_us(HeroAttackView *p)
                 r = hi;
             }
             if (1.0f < r) {
-                p->unk_1074 = r;
+                p->attack_speed_scale = r;
             }
         }
     }
     switch (t->step) {
     case 0:
-        if (p->unk_628 < 18.0f) {
-            p->unk_FB0 = p->unk_1074 * 0.07333333790302277f;
+        if (p->anim_frame < 18.0f) {
+            p->target_speed = p->attack_speed_scale * 0.07333333790302277f;
         }
         break;
     case 1:
-        if (p->unk_61C != 0 || p->unk_628 < 9.0f) {
-            if (8.0f < p->unk_628) {
-                p->unk_FB0 = p->unk_1074 * 0.05000000447034836f;
-            } else if (7.0f < p->unk_628) {
-                p->unk_FB0 = p->unk_1074 * 0.07500000298023224f;
+        if (p->anim_changing != 0 || p->anim_frame < 9.0f) {
+            if (8.0f < p->anim_frame) {
+                p->target_speed = p->attack_speed_scale * 0.05000000447034836f;
+            } else if (7.0f < p->anim_frame) {
+                p->target_speed = p->attack_speed_scale * 0.07500000298023224f;
             } else {
-                p->unk_FB0 = p->unk_1074 * 0.0949999988079071f;
+                p->target_speed = p->attack_speed_scale * 0.0949999988079071f;
             }
         }
         break;
     case 2:
-        if (p->unk_61C != 0 || p->unk_628 < 12.0f) {
-            p->unk_FB0 = p->unk_1074 * 0.06166667118668556f;
+        if (p->anim_changing != 0 || p->anim_frame < 12.0f) {
+            p->target_speed = p->attack_speed_scale * 0.06166667118668556f;
         }
         break;
     }
-    approach_float_us(&p->unk_610, 1.0f, 0.200000003f);
-    if (p->unk_1068 != 0 || p->unk_1064 != 0) {
-        if (p->unk_1A06 != 0) {
-            a = hero_local_heading_mp(p, &p->unk_1040, 0);
+    approach_float_us(&p->anim_speed, 1.0f, 0.200000003f);
+    if (p->heading_locked != 0 || p->unk_1064 != 0) {
+        if (p->gravity_mode != 0) {
+            a = hero_local_heading_mp(p, &p->attack_dir, 0);
         } else {
-            a = angle_sub_us(p->unk_106C, p->unk_B8);
+            a = angle_sub_us(p->attack_target_yaw, p->unk_B8);
         }
         b = fabs_asm(a);
         if (t->step == 1 && 0.0f < a) {
-            p->unk_610 = 1.0f / (b + 1.0f);
+            p->anim_speed = 1.0f / (b + 1.0f);
         }
-        p->unk_FD0 = p->unk_106C;
-        p->unk_FC0 = p->unk_1040;
+        p->move_yaw = p->attack_target_yaw;
+        p->move_dir = p->attack_dir;
         hero_turn_towards_mp_us(p, 0, 0.05000000074505806f, 0.20000000298023224f, 0.28216156363487244f);
     } else {
         turn = 1;
-        if (t->step == 1 && p->unk_61C == 0 && 7.0f < p->unk_628) {
+        if (t->step == 1 && p->anim_changing == 0 && 7.0f < p->anim_frame) {
             turn = 0;
         }
         if (turn) {
@@ -125,16 +125,16 @@ void hero_state_attack_mp_us(HeroAttackView *p)
         }
     }
     hero_approach_speed_mp(p, 0.010277777910232544f, 0.007777777966111898f);
-    if (p->unk_1068 != 0) {
-        if (p->unk_1A06 != 0) {
-            hero_set_velocity_along_mp(p, &p->unk_1040);
+    if (p->heading_locked != 0) {
+        if (p->gravity_mode != 0) {
+            hero_set_velocity_along_mp(p, &p->attack_dir);
         } else {
-            hero_set_velocity_mp(p, p->unk_106C);
+            hero_set_velocity_mp(p, p->attack_target_yaw);
         }
     } else {
         hero_set_velocity_mp(p, 99999.0f);
     }
-    if (p->unk_2DE != 0) {
+    if (p->air_frames != 0) {
         hero_apply_gravity_mp(p, p->unk_120, p->unk_160, 0.0069444444961845875f);
     } else {
         hero_apply_gravity_mp(p, p->unk_120, p->unk_120, 0.015000000596046448f);

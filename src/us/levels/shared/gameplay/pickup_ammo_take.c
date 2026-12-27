@@ -36,15 +36,15 @@ s32 pickup_ammo_take_us(struct Moby *m) {
         return 0;
     }
     tbl = item_ammo_us;
-    a = tbl[item_ammo_owner(v->unk_68)];
-    lim = (f32)ammo_add(v->unk_68, v->rounds);
-    if (a < tbl[item_ammo_owner(v->unk_68)]) {
-        diff = tbl[item_ammo_owner(v->unk_68)] - a;
+    a = tbl[item_ammo_owner(v->item)];
+    lim = (f32)ammo_add(v->item, v->rounds);
+    if (a < tbl[item_ammo_owner(v->item)]) {
+        diff = tbl[item_ammo_owner(v->item)] - a;
         if (diff == 1) {
-            row = weapon_table_l01_us + item_weapon_rows_us[item_ammo_owner(v->unk_68)] * 0xF0;
+            row = weapon_table_l01_us + item_weapon_rows_us[item_ammo_owner(v->item)] * 0xF0;
             arg = (s16)row->occlusion;
         } else {
-            row = weapon_table_l01_us + item_weapon_rows_us[item_ammo_owner(v->unk_68)] * 0xF0;
+            row = weapon_table_l01_us + item_weapon_rows_us[item_ammo_owner(v->item)] * 0xF0;
             arg = (s16)row->mode_flags;
         }
         hud_message_count(arg, diff, -1, 0);
@@ -52,7 +52,7 @@ s32 pickup_ammo_take_us(struct Moby *m) {
             m->state = 2;
             m->scale = m->scale * 1.20000005f;
             qzero(v);
-            v->unk_70 = 0.13333334f;
+            v->fly_speed = 0.13333334f;
             d = D_L01_001DFBC0_0030F1F8 - D_L01_001E17A8_0030F1F8;
             if (abs_asm(d) >= 11) {
                 moby_play_sound_us(0, 0, m);

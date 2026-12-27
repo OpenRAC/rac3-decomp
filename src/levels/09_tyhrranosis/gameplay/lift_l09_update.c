@@ -69,7 +69,7 @@ void lift_l09_update(struct Moby *moby) {
             && hero.ground_moby == moby && hero.ground_frames >= 2) {
             message_slot_show(0, 9, 0x11EA, 1, 0, 0, 0);
             if (message_slot0_owner[0] == 9 && (hero_pad->pressed & 0x10)) {
-                moby_set_phase(moby_array + (pvars->unk_78 << 8), 1);
+                moby_set_phase(moby_array + (pvars->moby_index << 8), 1);
                 hero_move_to(&moby->position, 0, lift_chunk1_boarding_yaw_tyhrranosis);
                 moby_set_phase(moby, 1);
             }
@@ -194,7 +194,7 @@ void lift_l09_update(struct Moby *moby) {
             && hero.ground_moby == moby && hero.ground_frames >= 2) {
             message_slot_show(0, 9, 0x11EB, 1, 0, 0, 0);
             if (message_slot0_owner[0] == 9 && (hero_pad->pressed & 0x10)) {
-                moby_set_phase(moby_array + (pvars->unk_78 << 8), 1);
+                moby_set_phase(moby_array + (pvars->moby_index << 8), 1);
                 hero_move_to(&moby->position, 0, lift_chunk2_boarding_yaw_tyhrranosis);
                 moby_set_phase(moby, 1);
             }

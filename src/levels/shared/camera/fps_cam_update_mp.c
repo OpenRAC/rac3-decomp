@@ -60,22 +60,22 @@ void fps_cam_update_mp(struct CameraBoomCollideCam *cam, struct FpsCamRecord *pa
 
     approach_float((f32 *)cam->unk_134, dt * D_001D7168_sda, 0.0400000028f);
     if (settings_set == -1) {
-        set = (vec_length(&cam->unk_C0) != 0.0f) ? 1 : 2;
+        set = (vec_length(&cam->boom) != 0.0f) ? 1 : 2;
     } else {
         set = settings_set;
     }
     scale = (&mp_game_cameras[cam->mp_game_camera_index])->fov / 1.11002934f;
-    scale *= lerp(0.25f, 1.25f, (f32)net_camera_speeds[set][cam->unk_138] * 0.015625f);
+    scale *= lerp(0.25f, 1.25f, (f32)net_camera_speeds[set][cam->player] * 0.015625f);
     fps_cam_find_target_mp(cam);
     timer_tick_short(&cam->timer);
-    if (cam->unk_E8 != 0 && !(cam->unk_E0 & 2)) {
+    if (cam->unk_E8 != 0 && !(cam->flags & 2)) {
         vec_rotate_by_matrix(&cam->unk_F0, &cam->unk_F0, cam->unk_EC);
         cam->angle = fast_atan2(cam->unk_F0.x, cam->unk_F0.y);
         cam->angle2 = -fast_atan2(vec_length_xy(&cam->unk_F0), cam->unk_F0.z);
     }
     stick_x = -pad->unk_100;
     stick_y = pad->stick_y_104;
-    if (cam->unk_E0 & 1) {
+    if (cam->flags & 1) {
         if (fabs_asm(stick_y) < fabs_asm(pad->stick_y_10C)) {
             stick_y = pad->stick_y_10C;
         }
@@ -94,10 +94,10 @@ void fps_cam_update_mp(struct CameraBoomCollideCam *cam, struct FpsCamRecord *pa
             stick_x = right;
         }
     }
-    if (net_camera_invert_y[set][cam->unk_138] != 0) {
+    if (net_camera_invert_y[set][cam->player] != 0) {
         stick_y = -stick_y;
     }
-    if (!(cam->unk_E0 & 8) && net_camera_invert_x[set][cam->unk_138] != 0) {
+    if (!(cam->flags & 8) && net_camera_invert_x[set][cam->player] != 0) {
         stick_x = -stick_x;
     }
     stick_x = stick_x * fabs_asm(stick_x);
@@ -171,10 +171,10 @@ void fps_cam_update_mp(struct CameraBoomCollideCam *cam, struct FpsCamRecord *pa
     pitch_speed *= scale;
     yaw_speed *= scale;
     pitch_accel *= scale;
-    if (cam->unk_B0 != 0.0f) {
+    if (cam->target_weight != 0.0f) {
         f32 lim;
         f32 damp = turn_state == 0 ? cam->unk_5C : cam->unk_58;
-        lim = yaw_speed * (1.0f - damp * cam->unk_B0);
+        lim = yaw_speed * (1.0f - damp * cam->target_weight);
         lim = fabs_asm(lim);
         if (lim < yaw_speed) {
             yaw_speed = lim;
@@ -184,7 +184,7 @@ void fps_cam_update_mp(struct CameraBoomCollideCam *cam, struct FpsCamRecord *pa
                 yaw_speed = lim;
             }
         }
-        lim = pitch_speed * (1.0f - cam->unk_70 * cam->unk_B0);
+        lim = pitch_speed * (1.0f - cam->unk_70 * cam->target_weight);
         lim = fabs_asm(lim);
         if (lim < pitch_speed) {
             pitch_speed = lim;
@@ -213,18 +213,18 @@ void fps_cam_update_mp(struct CameraBoomCollideCam *cam, struct FpsCamRecord *pa
             yaw_speed = ang;
         }
     }
-    if (cam->target != 0 && cam->turn_state != 1 && !(cam->unk_E0 & 0x20)
+    if (cam->target != 0 && cam->turn_state != 1 && !(cam->flags & 0x20)
         && !(pad->unk_100 == 0.0f && pad->stick_y_104 == 0.0f && pad->unk_108 == 0.0f && pad->stick_y_10C == 0.0f)) {
         f32 half = 0.5f;
         f32 dist;
         f32 d;
         f32 k;
-        vec_sub_ab(&a, player_motion, &cam->unk_A0);
+        vec_sub_ab(&a, player_motion, &cam->target_motion);
         if (0.0800000057f < vec_length(&a)) {
             vec_set_length(&a, &a, 0.0800000057f);
         }
         dist = vec_distance(pivot, (u8 *)cam->target + 0x10);
-        d = -(vec3_dot(&a, &cam->unk_10) / dist) * cam->unk_74 * cam->unk_B0 * half;
+        d = -(vec3_dot(&a, &cam->unk_10) / dist) * cam->unk_74 * cam->target_weight * half;
         if (0.0157079641f < d) {
             d = 0.0157079641f;
         } else if (d < -0.0157079641f) {
@@ -241,7 +241,7 @@ void fps_cam_update_mp(struct CameraBoomCollideCam *cam, struct FpsCamRecord *pa
             k *= t;
         }
         {
-            f32 e = vec3_dot(&a, &cam->unk_20) / dist * k * cam->unk_B0 * half;
+            f32 e = vec3_dot(&a, &cam->unk_20) / dist * k * cam->target_weight * half;
             pitch_accel += fabs_asm(e);
             pitch_speed += e;
         }
@@ -265,7 +265,7 @@ apply:
         cam->angle2 = cam->angle22;
     }
     dir_from_angles(&cam->unk_F0, 1.0f, cam->angle, -cam->angle2);
-    if (cam->unk_E8 != 0 && !(cam->unk_E0 & 2)) {
+    if (cam->unk_E8 != 0 && !(cam->flags & 2)) {
         vec_rotate_by_matrix(&cam->unk_F0, &cam->unk_F0, cam->unk_E8);
         *(vu0_v4 *)&cam->cam_state = *(vu0_v4 *)&cam->unk_F0;
         vec3_cross(&cam->unk_10, cam, (u8 *)cam->unk_E8 + 0x20);

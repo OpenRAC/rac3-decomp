@@ -30,7 +30,7 @@ extern s32 libc_sprintf(char *, char *, char *);
 void camera_help_list_create(void) {
     ListWidgetDesc desc;
     s32 row = 0;
-    desc.unk_00 = pause_menu_list_buffer_size();
+    desc.buffer_size = pause_menu_list_buffer_size();
     desc.cell_buffer = save_screen_text_buffer(0);
     desc.parent_id = 0x14;
     desc.row_count = camera_help_entry_count;
@@ -39,10 +39,10 @@ void camera_help_list_create(void) {
     desc.text_scale = 1.0f;
     desc.list_width = 0.563596f;
     desc.row_spacing = 0.054f;
-    desc.unk_24[0] = 0.5f;
-    desc.unk_24[1] = 1.0f;
-    desc.unk_24[2] = 1.0f;
-    desc.unk_24[3] = 1.0f;
+    desc.column_x[0] = 0.5f;
+    desc.column_x[1] = 1.0f;
+    desc.column_x[2] = 1.0f;
+    desc.column_x[3] = 1.0f;
     desc.unk_34[0] = 0.795206f;
     desc.unk_34[1] = 0.0f;
     desc.unk_34[2] = 0.0f;

@@ -31,13 +31,13 @@ void vidcomic_hazard_init(struct Moby *moby) {
         speed++;
     }
     start_height = pvars->start_height;
-    linked_moby = &vidcomic_moby_base_l35[pvars->unk_6C];
+    linked_moby = &vidcomic_moby_base_l35[pvars->vidcomic_moby_base_index];
     pvars->height = start_height;
     pvars->unk_58 = 0;
     linked_moby->in_view = 1;
     linked_moby->mode_flags &= ~1;
-    if (pvars->unk_5C != -1) {
-        pvars->unk_60 = cuboid_table + pvars->unk_5C * 0x80;
+    if (pvars->cuboid_index != -1) {
+        pvars->unk_60 = cuboid_table + pvars->cuboid_index * 0x80;
     }
     if (pvars->vidcomic_spline_index != -1) {
         pvars->unk_68 = vidcomic_spline_table[pvars->vidcomic_spline_index];

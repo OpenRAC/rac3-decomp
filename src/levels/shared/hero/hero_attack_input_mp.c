@@ -27,17 +27,17 @@ typedef struct HeroAttackInput {
     /* 0x014 */ HeroAttackMethods *vt;
     /* 0x018 */ u8 pad18[0xE0 - 0x18];
     /* 0x0E0 */ u8 unk_E0[0x2AC - 0xE0];
-    /* 0x2AC */ f32 unk_2AC;
+    /* 0x2AC */ f32 ground_distance;
     /* 0x2B0 */ u8 pad2B0[0x2D0 - 0x2B0];
-    /* 0x2D0 */ s32 unk_2D0;
+    /* 0x2D0 */ s32 ground_frames;
     /* 0x2D4 */ u8 pad2D4[4];
-    /* 0x2D8 */ s16 unk_2D8;
+    /* 0x2D8 */ s16 magnet_mode;
     /* 0x2DA */ u8 pad2DA[4];
-    /* 0x2DE */ s16 unk_2DE;
+    /* 0x2DE */ s16 air_frames;
     /* 0x2E0 */ u8 pad2E0[0x2F0 - 0x2E0];
     /* 0x2F0 */ s32 state_timer;
     /* 0x2F4 */ u8 pad2F4[0x320 - 0x2F4];
-    /* 0x320 */ s16 unk_320;
+    /* 0x320 */ s16 timer;
     /* 0x322 */ u8 pad322[0x332 - 0x322];
     /* 0x332 */ s16 unk_332;
     /* 0x334 */ u8 pad334[4];
@@ -47,34 +47,34 @@ typedef struct HeroAttackInput {
     /* 0x379 */ u8 pad379[0x450 - 0x379];
     /* 0x450 */ struct Moby *weapon_moby;
     /* 0x454 */ u8 pad454[0x460 - 0x454];
-    /* 0x460 */ s32 unk_460;
+    /* 0x460 */ s32 fire_button;
     /* 0x464 */ u8 pad464[0x46A - 0x464];
-    /* 0x46A */ u8 unk_46A;
+    /* 0x46A */ u8 thrown;
     /* 0x46B */ u8 pad46B[0x470 - 0x46B];
     /* 0x470 */ s32 unk_470;
     /* 0x474 */ s32 unk_474;
     /* 0x478 */ s32 weapon_id;
     /* 0x47C */ u8 pad47C[0x61C - 0x47C];
-    /* 0x61C */ s32 unk_61C;
+    /* 0x61C */ s32 anim_changing;
     /* 0x620 */ u8 pad620[8];
-    /* 0x628 */ f32 unk_628;
+    /* 0x628 */ f32 anim_frame;
     /* 0x62C */ u8 pad62C[0x730 - 0x62C];
     /* 0x730 */ u8 unk_730[0x748 - 0x730];
-    /* 0x748 */ s32 unk_748;
+    /* 0x748 */ s32 fire_layers;
     /* 0x74C */ u8 pad74C[8];
     /* 0x754 */ s32 unk_754;
     /* 0x758 */ u8 pad758[0x107C - 0x758];
-    /* 0x107C */ s16 unk_107C;
+    /* 0x107C */ s16 attack_record;
     /* 0x107E */ u8 pad107E[0x1310 - 0x107E];
-    /* 0x1310 */ s32 unk_1310;
+    /* 0x1310 */ s32 look_cam_mode;
     /* 0x1314 */ u8 pad1314[0x14AC - 0x1314];
-    /* 0x14AC */ u8 unk_14AC;
+    /* 0x14AC */ u8 landed_frames;
     /* 0x14AD */ u8 pad14AD;
-    /* 0x14AE */ u8 unk_14AE;
+    /* 0x14AE */ u8 past_jump_apex;
     /* 0x14AF */ u8 pad14AF[0x14E4 - 0x14AF];
-    /* 0x14E4 */ s32 unk_14E4;
+    /* 0x14E4 */ s32 flip_direction;
     /* 0x14E8 */ u8 pad14E8[0x15EE - 0x14E8];
-    /* 0x15EE */ u8 unk_15EE;
+    /* 0x15EE */ u8 swing_target_in_sight;
     /* 0x15EF */ u8 pad15EF[0x18D4 - 0x15EF];
     /* 0x18D4 */ s32 unk_18D4;
     /* 0x18D8 */ u8 pad18D8[0x18F0 - 0x18D8];
@@ -86,20 +86,20 @@ typedef struct HeroAttackInput {
     /* 0x19E7 */ u8 pad19E7[0x1A05 - 0x19E7];
     /* 0x1A05 */ u8 unk_1A05;
     /* 0x1A06 */ u8 pad1A06;
-    /* 0x1A07 */ u8 unk_1A07;
+    /* 0x1A07 */ u8 firing;
     /* 0x1A08 */ u8 pad1A08[0x1A0C - 0x1A08];
-    /* 0x1A0C */ u8 unk_1A0C;
+    /* 0x1A0C */ u8 tilt_disabled;
     /* 0x1A0D */ u8 unk_1A0D;
     /* 0x1A0E */ u8 pad1A0E[0x1A14 - 0x1A0E];
-    /* 0x1A14 */ u8 unk_1A14;
+    /* 0x1A14 */ u8 is_local;
     /* 0x1A15 */ u8 pad1A15[0x1A40 - 0x1A15];
     /* 0x1A40 */ u8 unk_1A40;
     /* 0x1A41 */ u8 pad1A41[0x2448 - 0x1A41];
     /* 0x2448 */ s32 unk_2448;
     /* 0x244C */ u8 pad244C[0x2468 - 0x244C];
-    /* 0x2468 */ f32 unk_2468;
+    /* 0x2468 */ f32 stick_mag;
     /* 0x246C */ u8 pad246C[0x24A0 - 0x246C];
-    /* 0x24A0 */ s16 unk_24A0;
+    /* 0x24A0 */ s16 timer2;
     /* 0x24A2 */ u8 pad24A2[0x24FE - 0x24A2];
     /* 0x24FE */ u8 unk_24FE;
     /* 0x24FF */ u8 unk_24FF;
@@ -107,7 +107,7 @@ typedef struct HeroAttackInput {
     /* 0x2501 */ u8 pad2501[0x251C - 0x2501];
     /* 0x251C */ s32 unk_251C;
     /* 0x2520 */ u8 pad2520[4];
-    /* 0x2524 */ struct Moby *unk_2524;
+    /* 0x2524 */ struct Moby *body_moby;
     /* 0x2528 */ u8 pad2528[0x2534 - 0x2528];
     /* 0x2534 */ HeroAttackPad *pad;
     /* 0x2538 */ u8 pad2538[0x2544 - 0x2538];
@@ -216,22 +216,22 @@ s32 hero_attack_input_mp(HeroAttackInput *ratchet) {
     u8 c16;
     u16 owned_weapons;
 
-    if (ratchet->unk_1A0C != 0) {
-        if (ratchet->weapon_id != 10 || ratchet->unk_2D8 != 1) {
+    if (ratchet->tilt_disabled != 0) {
+        if (ratchet->weapon_id != 10 || ratchet->magnet_mode != 1) {
             return 0;
         }
     }
     if (ratchet->weapon_moby == 0) {
         return 0;
     }
-    if (ratchet->unk_46A != 0) {
+    if (ratchet->thrown != 0) {
         return 0;
     }
     if (ratchet->unk_474 != 2) {
         return 0;
     }
     weapon_id = ratchet->weapon_id;
-    fire_buttons = ratchet->unk_460;
+    fire_buttons = ratchet->fire_button;
     if (mp_player_settings.time[ratchet->player] != 0) {
         if (fire_buttons & 0x20) {
             fire_buttons |= 8;
@@ -244,11 +244,11 @@ s32 hero_attack_input_mp(HeroAttackInput *ratchet) {
             break;
         }
         if (DecEq_0065D0A0(&ratchet->state_type, 0) || DecEq_0065D0A0(&ratchet->state_type, 1) ||
-            (DecEq_0065D0A0(&ratchet->state_type, 4) && ratchet->unk_14AC != 0)) {
+            (DecEq_0065D0A0(&ratchet->state_type, 4) && ratchet->landed_frames != 0)) {
             if (pad_pressed_within(fire_buttons, 8, &out, ratchet->pad) == 0) {
                 break;
             }
-            if (ratchet->unk_320 != 0) {
+            if (ratchet->timer != 0) {
                 break;
             }
             weapon_moby = ratchet->weapon_moby;
@@ -270,11 +270,11 @@ s32 hero_attack_input_mp(HeroAttackInput *ratchet) {
                 c16 = 0;
                 f = Busy_0065D0A0(ratchet);
                 if (f != 0) {
-                    if (ratchet->state_timer >= 0x12 || ratchet->unk_1310 == 1) {
+                    if (ratchet->state_timer >= 0x12 || ratchet->look_cam_mode == 1) {
                         c16 = 1;
                     }
                 }
-                if (c16 == 0 || ratchet->unk_1A14 == 0) {
+                if (c16 == 0 || ratchet->is_local == 0) {
                     if (ratchet->unk_251C != 0) {
                         hero_drop_flag_mp(ratchet, 0);
                     } else {
@@ -291,9 +291,9 @@ s32 hero_attack_input_mp(HeroAttackInput *ratchet) {
         }
         if ((DecEq_0065D0A0(&ratchet->state, 7) || DecEq_0065D0A0(&ratchet->state, 9) ||
              DecEq_0065D0A0(&ratchet->state, 8) || DecEq_0065D0A0(&ratchet->state, 6) ||
-             (DecEq_0065D0A0(&ratchet->state, 0xE) && 32.0f < ratchet->unk_628) ||
-             (DecEq_0065D0A0(&ratchet->state, 0xB) && ratchet->unk_14E4 != 3 && 18.0f < ratchet->unk_628) ||
-             (DecEq_0065D0A0(&ratchet->state, 0xB) && ratchet->unk_14E4 == 3 && 20.0f < ratchet->unk_628) ||
+             (DecEq_0065D0A0(&ratchet->state, 0xE) && 32.0f < ratchet->anim_frame) ||
+             (DecEq_0065D0A0(&ratchet->state, 0xB) && ratchet->flip_direction != 3 && 18.0f < ratchet->anim_frame) ||
+             (DecEq_0065D0A0(&ratchet->state, 0xB) && ratchet->flip_direction == 3 && 20.0f < ratchet->anim_frame) ||
              DecEq_0065D0A0(&ratchet->state, 0x2C) || DecEq_0065D0A0(&ratchet->state, 0x11)) &&
             ratchet->state_timer >= 9) {
             s32 window_frames = 12;
@@ -303,8 +303,8 @@ s32 hero_attack_input_mp(HeroAttackInput *ratchet) {
             if (pad_pressed_within(fire_buttons, window_frames, 0, ratchet->pad) == 0) {
                 break;
             }
-            if ((ratchet->unk_14AE == 0 ? 0.1f < ratchet->unk_2AC : 0.57f < ratchet->unk_2AC) ||
-                (DecEq_0065D0A0(&ratchet->state, 8) && 0.57f < ratchet->unk_2AC)) {
+            if ((ratchet->past_jump_apex == 0 ? 0.1f < ratchet->ground_distance : 0.57f < ratchet->ground_distance) ||
+                (DecEq_0065D0A0(&ratchet->state, 8) && 0.57f < ratchet->ground_distance)) {
                 ratchet->vt->fn34(ratchet, 0x14, 1, 0, 1);
             } else {
                 ratchet->vt->fn34(ratchet, 0x13, 1, 0, 1);
@@ -314,9 +314,9 @@ s32 hero_attack_input_mp(HeroAttackInput *ratchet) {
         if (!DecEq_0065D0A0(&ratchet->state_type, 6)) {
             break;
         }
-        rec = &hero_attack_table[ratchet->unk_107C];
-        if (DecEq_0065D0A0(&ratchet->state, 0x15) && ratchet->state_timer >= 0x1A && ratchet->unk_46A == 0 &&
-            ratchet->unk_61C == 0 && (f32)rec->chain_from <= ratchet->unk_628 &&
+        rec = &hero_attack_table[ratchet->attack_record];
+        if (DecEq_0065D0A0(&ratchet->state, 0x15) && ratchet->state_timer >= 0x1A && ratchet->thrown == 0 &&
+            ratchet->anim_changing == 0 && (f32)rec->chain_from <= ratchet->anim_frame &&
             (ratchet->pad->held & hero_pad_button_for_mp(8, ratchet->player)) &&
             pad_pressed_within(fire_buttons, 0xC, 0, ratchet->pad) != 0) {
             if (ratchet->unk_251C != 0) {
@@ -326,17 +326,17 @@ s32 hero_attack_input_mp(HeroAttackInput *ratchet) {
             }
             break;
         }
-        if (ratchet->unk_61C != 0) {
+        if (ratchet->anim_changing != 0) {
             break;
         }
-        if (ratchet->unk_46A != 0) {
+        if (ratchet->thrown != 0) {
             break;
         }
-        if (!((f32)rec->chain_from <= ratchet->unk_628)) {
+        if (!((f32)rec->chain_from <= ratchet->anim_frame)) {
             break;
         }
         {
-            s32 lvl = ((s32)ratchet->unk_628 - rec->buffer_from) * 2;
+            s32 lvl = ((s32)ratchet->anim_frame - rec->buffer_from) * 2;
             s32 press_window = lvl > 0 ? lvl : 1;
             if (press_window >= 13) {
                 press_window = 12;
@@ -357,7 +357,7 @@ s32 hero_attack_input_mp(HeroAttackInput *ratchet) {
         break;
     case 11: {
         s32 window = 4;
-        if (ratchet->unk_2DE != 0) {
+        if (ratchet->air_frames != 0) {
             window = 7;
         }
         if (DecEq_0065D0A0(&ratchet->state_type, 0) || DecEq_0065D0A0(&ratchet->state_type, 1) ||
@@ -373,7 +373,7 @@ s32 hero_attack_input_mp(HeroAttackInput *ratchet) {
                     break;
                 }
             }
-            if (ratchet->unk_15EE == 0) {
+            if (ratchet->swing_target_in_sight == 0) {
                 break;
             }
             if (ratchet->unk_332 != 0) {
@@ -388,20 +388,20 @@ s32 hero_attack_input_mp(HeroAttackInput *ratchet) {
     }
     case 6:
     case 12:
-        if ((DecEq_0065D0A0(&ratchet->state, 0x22) || ratchet->unk_1A07 != 0) && ratchet->unk_24FF == 0 &&
+        if ((DecEq_0065D0A0(&ratchet->state, 0x22) || ratchet->firing != 0) && ratchet->unk_24FF == 0 &&
             ratchet->unk_18F0 != 0.0f) {
             if (coll_line(&ratchet->unk_18F0, ratchet->unk_730, 0x22, 0, 0) != 0) {
                 if (coll_line(ratchet->unk_E0, ratchet->unk_730, 2, 0, 0) != 0) {
                     if (DecEq_0065D0A0(&ratchet->state, 0x22)) {
                         ratchet->vt->fn34(ratchet, 0, 1, 0, 1);
                     } else {
-                        if (ratchet->unk_748 != 0) {
+                        if (ratchet->fire_layers != 0) {
                             ratchet->unk_754 = 1;
                         } else if (DecEq_0065D0A0(&ratchet->state, 0) &&
-                                   ratchet->unk_2524->cur_seq == ratchet->unk_2448) {
+                                   ratchet->body_moby->cur_seq == ratchet->unk_2448) {
                             hero_anim_set_mp(ratchet, hero_fire_sequence_mp(ratchet, 0), 0, 0, -2.0f);
                         }
-                        ratchet->unk_1A07 = 0;
+                        ratchet->firing = 0;
                         ratchet->unk_1A05 = 0;
                     }
                     ratchet->unk_1A0D = 0;
@@ -417,7 +417,7 @@ s32 hero_attack_input_mp(HeroAttackInput *ratchet) {
         if (ratchet->unk_24FE != 0) {
             break;
         }
-        if (ratchet->unk_1A07 != 0) {
+        if (ratchet->firing != 0) {
             break;
         }
         if (DecEq_0065D0A0(&ratchet->state, 0x22)) {
@@ -427,7 +427,7 @@ s32 hero_attack_input_mp(HeroAttackInput *ratchet) {
         if (result == 8) {
             if (DecEq_0065D0A0(&ratchet->state_type, 0xC) || DecEq_0065D0A0(&ratchet->state_type, 0) ||
                 DecEq_0065D0A0(&ratchet->state, 3) ||
-                (DecEq_0065D0A0(&ratchet->state_type, 1) && ratchet->unk_2468 < 0.7f)) {
+                (DecEq_0065D0A0(&ratchet->state_type, 1) && ratchet->stick_mag < 0.7f)) {
                 ratchet->vt->fn34(ratchet, 0x22, 1, 0, 1);
             } else {
                 hero_fire_anim_start_mp(ratchet, -1);
@@ -443,18 +443,18 @@ s32 hero_attack_input_mp(HeroAttackInput *ratchet) {
         if ((s16)owned_weapons < 0 && ratchet->unk_18D4 == 0xF) {
             f = Busy_0065D0A0(ratchet);
             if (f == 0 && (ratchet->unk_338 & 0xFFFFFFFF0000UL) == 0) {
-                timer_tick_short(&ratchet->unk_24A0);
-                if (ratchet->unk_24A0 != 0 && ratchet->unk_320 == 0 && ratchet->unk_378 == 0 &&
+                timer_tick_short(&ratchet->timer2);
+                if (ratchet->timer2 != 0 && ratchet->timer == 0 && ratchet->unk_378 == 0 &&
                     (DecEq_0065D0A0(&ratchet->state_type, 0) || DecEq_0065D0A0(&ratchet->state_type, 1) ||
                      DecEq_0065D0A0(&ratchet->state_type, 0xC) ||
                      ((DecEq_0065D0A0(&ratchet->state_type, 2) || DecEq_0065D0A0(&ratchet->state_type, 4)) &&
-                      ratchet->unk_2D0 != 0))) {
+                      ratchet->ground_frames != 0))) {
                     if (ratchet->pad->pressed & hero_pad_button_for_mp(8, ratchet->player)) {
                         ratchet->vt->fn34(ratchet, 0x7D, 1, 0, 1);
                     }
                 }
                 if (ratchet->pad->pressed & hero_pad_button_for_mp(8, ratchet->player)) {
-                    ratchet->unk_24A0 = 0x19;
+                    ratchet->timer2 = 0x19;
                 }
             }
         }
@@ -614,23 +614,23 @@ typedef struct HeroLocalUpdate {
     /* 0x0014 */ HeroUpdateMethods *vt;
     /* 0x0018 */ u8 pad18[0xA0 - 0x18];
     /* 0x00A0 */ vu0_v4 pos;
-    /* 0x00B0 */ vu0_v4 unk_B0;
+    /* 0x00B0 */ vu0_v4 rotation;
     /* 0x00C0 */ u8 padC0[0x2A8 - 0xC0];
-    /* 0x02A8 */ f32 unk_2A8;
-    /* 0x02AC */ f32 unk_2AC;
+    /* 0x02A8 */ f32 ground_z;
+    /* 0x02AC */ f32 ground_distance;
     /* 0x02B0 */ u8 pad2B0[0x314 - 0x2B0];
     /* 0x0314 */ u8 unk_314;
     /* 0x0315 */ u8 pad315[0x320 - 0x315];
-    /* 0x0320 */ s16 unk_320;
+    /* 0x0320 */ s16 timer;
     /* 0x0322 */ u8 pad322[0x370 - 0x322];
-    /* 0x0370 */ s16 unk_370;
+    /* 0x0370 */ s16 ground_type;
     /* 0x0372 */ u8 pad372[0x424 - 0x372];
     /* 0x0424 */ struct Moby *unk_424;
     /* 0x0428 */ u8 pad428[0x478 - 0x428];
-    /* 0x0478 */ s32 unk_478;
+    /* 0x0478 */ s32 item_in_hand;
     /* 0x047C */ u8 pad47C[0x1540 - 0x47C];
     /* 0x1540 */ u8 unk_1540[0x15EE - 0x1540];
-    /* 0x15EE */ u8 unk_15EE;
+    /* 0x15EE */ u8 swing_target_in_sight;
     /* 0x15EF */ u8 pad15EF[0x19E0 - 0x15EF];
     /* 0x19E0 */ s16 unk_19E0;
     /* 0x19E2 */ s16 unk_19E2;
@@ -638,12 +638,12 @@ typedef struct HeroLocalUpdate {
     /* 0x19E5 */ u8 pad19E5;
     /* 0x19E6 */ u8 state_type;
     /* 0x19E7 */ u8 pad19E7[0x1A08 - 0x19E7];
-    /* 0x1A08 */ u8 unk_1A08;
+    /* 0x1A08 */ u8 wading;
     /* 0x1A09 */ u8 pad1A09;
-    /* 0x1A0A */ u8 unk_1A0A;
-    /* 0x1A0B */ u8 unk_1A0B;
+    /* 0x1A0A */ u8 can_look;
+    /* 0x1A0B */ u8 no_firing;
     /* 0x1A0C */ u8 pad1A0C[2];
-    /* 0x1A0E */ u8 unk_1A0E;
+    /* 0x1A0E */ u8 no_hold;
     /* 0x1A0F */ u8 pad1A0F[4];
     /* 0x1A13 */ u8 unk_1A13;
     /* 0x1A14 */ u8 pad1A14[0x1A40 - 0x1A14];
@@ -656,9 +656,9 @@ typedef struct HeroLocalUpdate {
     /* 0x2398 */ s32 idx;
     /* 0x239C */ s32 cnt;
     /* 0x23A0 */ u8 pad23A0[0x2450 - 0x23A0];
-    /* 0x2450 */ s32 unk_2450;
+    /* 0x2450 */ s32 camera_request;
     /* 0x2454 */ u8 pad2454[0x24C9 - 0x2454];
-    /* 0x24C9 */ u8 unk_24C9;
+    /* 0x24C9 */ u8 local_player;
     /* 0x24CA */ u8 pad24CA[0x24FE - 0x24CA];
     /* 0x24FE */ u8 unk_24FE;
     /* 0x24FF */ u8 pad24FF;
@@ -675,7 +675,7 @@ typedef struct HeroLocalUpdate {
     /* 0x2540 */ f32 unk_2540;
     /* 0x2544 */ s32 player;
     /* 0x2548 */ u8 pad2548[4];
-    /* 0x254C */ s32 unk_254C;
+    /* 0x254C */ s32 vehicle_mode;
     /* 0x2550 */ s32 unk_2550;
     /* 0x2554 */ u8 pad2554[4];
     /* 0x2558 */ struct MpLocalHeroesUnk2558 *net_data;
@@ -879,7 +879,7 @@ void hero_update_local_mp(HeroLocalUpdate *ratchet) {
         mp_network_state.last_host < mp_network_state.time - 3000 && D_L39_00352944 > 0 &&
         D_L39_00352944 + 25000 < mp_network_state.time) {
         ratchet->pad->unk_1CC = 1;
-        ratchet->unk_320 = 2;
+        ratchet->timer = 2;
         mp_request_slots[ratchet->player].unk_00 = 5;
         mp_request_slots[ratchet->player].left_slot = 2;
         message_show(0x18D2, 2, 0);
@@ -887,17 +887,17 @@ void hero_update_local_mp(HeroLocalUpdate *ratchet) {
     ratchet->vt->fn28(ratchet);
     hero_update_mp(ratchet);
     hero_surface_update_mp(ratchet);
-    hero_ledge_search_mp(ratchet, &ratchet->pos, &ratchet->unk_B0, ratchet->unk_1540);
+    hero_ledge_search_mp(ratchet, &ratchet->pos, &ratchet->rotation, ratchet->unk_1540);
     hero_proximity_help_mp((u8 *)ratchet);
     airborne_height = 2.5f;
-    if (ratchet->unk_370 == -1) {
+    if (ratchet->ground_type == -1) {
         airborne_height = 10.0f;
     }
-    airborne = ratchet->unk_2A8 == 0.0f || airborne_height < ratchet->unk_2AC;
-    if (!DecEq_0065F4B8(&ratchet->state_type, 0x14) && !DecEq_0065F4B8(&ratchet->state, 0x83) && (ratchet->unk_478 == 11 || airborne)) {
+    airborne = ratchet->ground_z == 0.0f || airborne_height < ratchet->ground_distance;
+    if (!DecEq_0065F4B8(&ratchet->state_type, 0x14) && !DecEq_0065F4B8(&ratchet->state, 0x83) && (ratchet->item_in_hand == 11 || airborne)) {
         hero_find_aim_target_mp(ratchet, airborne);
-        if (ratchet->unk_478 != 11 && airborne && (ratchet->unk_1A0E == 0 || ratchet->unk_251C != 0) && ratchet->unk_1A0B == 0 &&
-            ratchet->unk_15EE != 0) {
+        if (ratchet->item_in_hand != 11 && airborne && (ratchet->no_hold == 0 || ratchet->unk_251C != 0) && ratchet->no_firing == 0 &&
+            ratchet->swing_target_in_sight != 0) {
             ratchet->unk_1A13 = 1;
         }
     }
@@ -905,7 +905,7 @@ void hero_update_local_mp(HeroLocalUpdate *ratchet) {
     func_L39_0063EE68_0065F4B8(ratchet);
     hero_queued_sounds_update_mp(ratchet);
     hero_offset_joint_targets_mp(ratchet);
-    if (ratchet->unk_1A08 != 0 || hero_camera_option_active_mp(ratchet) != 0 || DecEq_0065F4B8(&ratchet->state, 1) ||
+    if (ratchet->wading != 0 || hero_camera_option_active_mp(ratchet) != 0 || DecEq_0065F4B8(&ratchet->state, 1) ||
         DecEq_0065F4B8(&ratchet->state, 0x1D) || ratchet->player == (frame_count_mp & 7)) {
         hero_aim_pitch_update_mp(ratchet);
     }
@@ -919,7 +919,7 @@ void hero_update_local_mp(HeroLocalUpdate *ratchet) {
     hero_items_update_mp(ratchet);
     hero_color_flicker_mp(ratchet);
     result = hero_camera_option_active_mp(ratchet);
-    if (ratchet->unk_1A0A != 0 || (result == 2 && !DecEq_0065F4B8(&ratchet->state_type, 0x14)) ||
+    if (ratchet->can_look != 0 || (result == 2 && !DecEq_0065F4B8(&ratchet->state_type, 0x14)) ||
         (result == 1 && (busy = Busy_0065F4B8(ratchet)) != 0) ||
         Dec16_0065F4B8(&ratchet->unk_314) != 0) {
         hero_mobys_hide_mp(ratchet);
@@ -932,13 +932,13 @@ void hero_update_local_mp(HeroLocalUpdate *ratchet) {
     moby_env_transition_apply(ratchet->moby);
     func_L39_0063F0C0_0065F4B8(ratchet);
     hero_shadow_update_mp(ratchet);
-    if (hero_camera_option_active_mp(ratchet) != 0 && ratchet->unk_2450 != 4 && ratchet->unk_2450 != 0x51) {
-        ratchet->unk_2450 = 0x20;
-    } else if (ratchet->unk_2450 == 0x20) {
-        ratchet->unk_2450 = 0;
+    if (hero_camera_option_active_mp(ratchet) != 0 && ratchet->camera_request != 4 && ratchet->camera_request != 0x51) {
+        ratchet->camera_request = 0x20;
+    } else if (ratchet->camera_request == 0x20) {
+        ratchet->camera_request = 0;
     }
     hero_camera_publish_mp(ratchet);
-    /* struct CameraTransform 0 holds back packets until this counter reaches 5. */
+    /* Player 0 holds back packets until this counter reaches 5. */
     if (ratchet->player == 0 && ratchet->b44EC < 5) {
         if ((ratchet->pad->unk_1A0 & hero_pad_button_for_mp(0x40, 0)) == 0 || ratchet->b44EC != 0) {
             ratchet->b44EC++;
@@ -953,7 +953,7 @@ void hero_update_local_mp(HeroLocalUpdate *ratchet) {
            input. Every fifth packet appends rotation, state and exact position. */
         input_size = pad_history_serialize(ratchet->unk_430C, packet.data);
         if (input_size != 0) {
-            packet.hdr.local_player = ratchet->unk_24C9;
+            packet.hdr.local_player = ratchet->local_player;
             packet.hdr.f58 = 0;
             if (DecEq_0065F4B8(&ratchet->state, 0x31) &&
                 !(host = ratchet->camera != 0 ? (ratchet->camera->unk_27B != 0 && DecEq_0065F4B8(&ratchet->state, 0x31)) : 0)) {
@@ -977,7 +977,7 @@ void hero_update_local_mp(HeroLocalUpdate *ratchet) {
                 s32 packed_rotation;
 
                 ratchet->b44EF = 5;
-                pack_angles_mp(&ratchet->unk_B0.x, &packed_rotation);
+                pack_angles_mp(&ratchet->rotation.x, &packed_rotation);
                 copy_memory_aligned(&packet.data[input_size], &packed_rotation, 4);
                 input_size += 4;
                 packet.data[input_size++] = Dec_0065F4B8(&ratchet->state);
@@ -1019,7 +1019,7 @@ void hero_update_local_mp(HeroLocalUpdate *ratchet) {
     }
     if (ratchet->net_data != 0) {
         hero_store_camera_settings_mp((u8 *)ratchet);
-        ((struct HeroNetPlayerRecord *)ratchet->net_data->unk_04)->unk_48 = ratchet->unk_478;
+        ((struct HeroNetPlayerRecord *)ratchet->net_data->unk_04)->unk_48 = ratchet->item_in_hand;
         mp_hero_target_store(ratchet);
         ((struct HeroNetPlayerRecord *)ratchet->net_data->unk_04)->unk_84 = 0;
         for (weapon = 0; weapon < 16; weapon++) {
@@ -1030,18 +1030,18 @@ void hero_update_local_mp(HeroLocalUpdate *ratchet) {
         ((struct HeroNetPlayerRecord *)ratchet->net_data->unk_04)->unk_80 = Dec2_0065F4B8(&ratchet->owned_weapons);
         ((struct HeroNetPlayerRecord *)ratchet->net_data->unk_04)->unk_82 = Dec2_0065F4B8(&ratchet->unk_1A41);
     }
-    if (ratchet->unk_1A0A == 0 && mp_player_settings.time[ratchet->player] == 2 && !DecEq_0065F4B8(&ratchet->state, 0x90)) {
+    if (ratchet->can_look == 0 && mp_player_settings.time[ratchet->player] == 2 && !DecEq_0065F4B8(&ratchet->state, 0x90)) {
         ratchet->unk_424->collision = ((HeroLinkedMobyClass *)ratchet->unk_424->pclass)->collision;
     }
     if (++ratchet->unk_2550 > 100) {
-        s32 exit_mode = ratchet->unk_254C;
+        s32 exit_mode = ratchet->vehicle_mode;
         if (exit_mode == 1 || exit_mode == 3 || exit_mode == 4 || exit_mode == 2) {
             if (exit_mode == 3) {
-                ratchet->unk_254C = 5;
+                ratchet->vehicle_mode = 5;
             } else if (exit_mode == 4) {
-                ratchet->unk_254C = 6;
+                ratchet->vehicle_mode = 6;
             } else {
-                ratchet->unk_254C = 0;
+                ratchet->vehicle_mode = 0;
             }
         }
     }

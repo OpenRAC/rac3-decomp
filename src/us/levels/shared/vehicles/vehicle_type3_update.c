@@ -23,7 +23,7 @@ typedef struct Ent_00532BD8 {
     /* 0x02 */ u8 pad2[0x3E];
 } Ent_00532BD8;
 typedef struct St_00532BD8 {
-    u32 unk_00;
+    u32 vehicle;
     u8 pad4[0xB0 - 4];
     u8 pos[0x208 - 0xB0];
     f32 rate;
@@ -52,7 +52,7 @@ typedef struct VehicleType3InitVars {
     u8 pad63[0x70 - 0x63];
     Ent_00532BD8 unk_70[2];
     u8 padF0[0x160 - 0xF0];
-    St_00532BD8 *unk_160;
+    St_00532BD8 *vehicle;
     u8 pad164[0x16C - 0x164];
     s32 unk_16C;
 } VehicleType3InitVars;
@@ -88,7 +88,7 @@ void vehicle_type3_update_us(struct Moby *a0) {
     u32 id;
     s32 i;
 
-    s3 = ((VehicleType3InitVars *)a0->pvar)->unk_160;
+    s3 = ((VehicleType3InitVars *)a0->pvar)->vehicle;
     if (((VehicleType3InitVars *)a0->pvar)->unk_62 == 1) {
         moby_remove_us(a0);
         return;
@@ -112,7 +112,7 @@ void vehicle_type3_update_us(struct Moby *a0) {
         }
         vehicle_class_register(3, vehicle_type3_reset, 0, 0, 0, 0, 0, 0);
         s3 = vehicle_create_us(3, a0, id, 0xE10, 0, 2.0f);
-        p->unk_160 = s3;
+        p->vehicle = s3;
         a0->guber = s3;
         for (i = 0; i < 2; i++) {
             if (p->unk_70[i].unk_01 == 0) {
@@ -125,10 +125,10 @@ void vehicle_type3_update_us(struct Moby *a0) {
         }
         break;
     case 1:
-        if (net_is_host_us[0] != 0 && s3->unk_00 == 0xFFFFFFFF) {
-            s3->unk_00 = net_next_object_id_us(3);
+        if (net_is_host_us[0] != 0 && s3->vehicle == 0xFFFFFFFF) {
+            s3->vehicle = net_next_object_id_us(3);
         }
-        if (s3->unk_00 != 0xFFFFFFFF) {
+        if (s3->vehicle != 0xFFFFFFFF) {
             moby_set_state(a0, 2, -1);
         }
         break;

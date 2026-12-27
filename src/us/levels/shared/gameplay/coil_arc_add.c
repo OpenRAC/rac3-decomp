@@ -22,7 +22,7 @@ extern void vec_scale_us(f32 *, f32 *, f32);
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10;
+    /* 0x10 */ f32 scale;
 } CoilArcAddInfo;
 
 /* Takes a free slot among the 30 storm arcs and sends an arc from ball to target, reaching it in
@@ -69,7 +69,7 @@ void coil_arc_add_us(struct Moby *m, struct Moby *target, s32 value) {
         info=moby_damage_record_us(target);
         if (info) {
             moby_gravity_up((u8 *)target,tmp,1);
-            vec_scale_us(tmp,tmp,info->unk_10);
+            vec_scale_us(tmp,tmp,info->scale);
             vec_add_ba(&r->position2,tmp,(u8 *)target+0x10);
         } else {
             r->position2=target->position;

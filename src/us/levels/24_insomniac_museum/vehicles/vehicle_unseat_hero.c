@@ -14,7 +14,7 @@
 #include "structs/globals_gameplay.h"
 typedef struct {
     u8 unk_00[0x80];
-    vu0_q unk_80;
+    vu0_q position;
     vu0_q unk_90;
     u8 unk_A0[0x30];
     vu0_q unk_D0;
@@ -24,7 +24,7 @@ typedef struct {
     s32 unk_19E0;
     s16 unk_19E4;
     u8 unk_19E6[0x25C0 - 0x19E6];
-    u8 *unk_25C0;
+    u8 *moby;
     u8 unk_25C4[0x25E5 - 0x25C4];
     u8 unk_25E5;
 } VehicleRiderHero;
@@ -64,9 +64,9 @@ void vehicle_unseat_hero_us(struct Moby *obj) {
     __asm__("lqc2 %0, %1" : "=j"(c) : "m"(*(vu0_v4 *)v));
     __asm__("vadd.xyz %0, %1, %2" : "=j"(r) : "j"(a), "j"(c));
     __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)v) : "j"(r));
-    if (coll_line_us(&g->unk_80, v, 2, g->unk_25C0, 0) != 0) {
+    if (coll_line_us(&g->position, v, 2, g->moby, 0) != 0) {
         *(vu0_q *)v = D_L24_001E8F60_0034E1A0;
-        if (coll_sphere_push(v, 2, g->unk_25C0, 0.4f) != 0) {
+        if (coll_sphere_push(v, 2, g->moby, 0.4f) != 0) {
             *(vu0_q *)v = D_L24_001E8F60_0034E1A0;
         }
     }

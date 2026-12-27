@@ -33,11 +33,11 @@ void hover_vehicle_gunner_anim_update_us(struct Moby *m) {
     struct HoverVehicleGunnerRecord *a;
     s32 active;
 
-    if (v->unk_758 == -1) return;
-    a = moby_array_base_tyhrranosis_us + (v->unk_758 << 8);
-    if (v->unk_30 <= 0.0f && m->class_byte != 9) {
-        a->unk_98 = 0;
-        a->unk_34 = (a->unk_34 | 0x41) & 0xEFFF;
+    if (v->moby_index == -1) return;
+    a = moby_array_base_tyhrranosis_us + (v->moby_index << 8);
+    if (v->health <= 0.0f && m->class_byte != 9) {
+        a->collision = 0;
+        a->mode_flags = (a->mode_flags | 0x41) & 0xEFFF;
         moby_sounds_stop(a, 1);
     }
     moby_joint_matrix_us(m, 14, joints);
@@ -98,23 +98,23 @@ void hover_vehicle_gunner_anim_update_us(struct Moby *m) {
         }
         break;
     case 6:
-        a->unk_48 = 1.5f;
-        if (a->unk_60 & 2) {
-            a->unk_48 = 1.0f;
+        a->anim_speed = 1.5f;
+        if (a->anim_flags & 2) {
+            a->anim_speed = 1.0f;
             moby_anim_blend_us(a, 1, 0, 10);
             moby_set_state(a, 1, -1);
         }
         break;
     case 9:
         if (((struct HoverVehicleGunnerAnimRecord *)*(u8 **)&v->unk_570[352])->unk_128) {
-            if (moby_anim_frame_number(a) >= 4.0f) a->unk_48 = 0.0f;
-            else a->unk_48 = 0.15f;
+            if (moby_anim_frame_number(a) >= 4.0f) a->anim_speed = 0.0f;
+            else a->anim_speed = 0.15f;
         } else {
-            a->unk_48 = 1.0f;
+            a->anim_speed = 1.0f;
         }
     case 7:
     case 8:
-        if (a->unk_60 & 2) {
+        if (a->anim_flags & 2) {
             moby_anim_blend_us(a, 1, 0, 10);
             moby_set_state(a, 1, -1);
         }

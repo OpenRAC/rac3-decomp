@@ -32,7 +32,7 @@ extern void vec_rotate_axis_us(void *, void *, void *, f32);
    weapon moby beside it, shifted sideways by up to 1.3 units depending on how far the hero is. */
 void boss_chase_camera_update_us(struct Moby *a0) {
     struct BossChaseCameraVars *p = a0->pvar;
-    struct BossChaseCameraWeapon *e = moby_array_base_tyhrranosis_us + (p->unk_CD0 << 8);
+    struct BossChaseCameraWeapon *e = moby_array_base_tyhrranosis_us + (p->moby_index << 8);
     vu0_v4 t, a, b;
     struct Hero *h;
     f32 d, s, r, dist;

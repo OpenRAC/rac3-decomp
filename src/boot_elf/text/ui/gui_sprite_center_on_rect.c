@@ -266,9 +266,9 @@ typedef struct {
     /* 0x10 */ f32 unk_10;
     /* 0x14 */ f32 unk_14;
     /* 0x18 */ f32 unk_18;
-    /* 0x1C */ f32 unk_1C;
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ f32 unk_24;
+    /* 0x1C */ f32 height;
+    /* 0x20 */ f32 shadow_dx;
+    /* 0x24 */ f32 shadow_dy;
 } GuiSpriteBoundsView;
 
 /* Works out a sprite's rectangle from its position (a fraction of the parent rectangle), size
@@ -309,13 +309,13 @@ void image_widget_get_bounds(GuiSpriteBoundsView *element, f32 *parent_rect, f32
     y0 = element->unk_14;
     y0 = (parent_rect[3] - parent_rect[1]) * y0 + parent_rect[1];
     bounds[0] = (x0 - element->unk_18 / sx) + (ax * element->unk_18) / sx;
-    h = element->unk_1C;
+    h = element->height;
     bounds[1] = (y0 - h / sy) + (ay * h) / sy;
     bounds[2] = bounds[0] + element->unk_18;
-    bounds[3] = bounds[1] + element->unk_1C;
+    bounds[3] = bounds[1] + element->height;
     if (gui_element_test_flags(element, 0x40)) {
-        dx = element->unk_20;
-        dy = element->unk_24;
+        dx = element->shadow_dx;
+        dy = element->shadow_dy;
         mem_set(shadow_bounds, 0, 0x10);
         *(GuiBoundsCopy *)shadow_bounds = *(GuiBoundsCopy *)bounds;
         shadow_bounds[0] += dx;

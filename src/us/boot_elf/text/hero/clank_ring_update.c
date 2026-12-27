@@ -18,7 +18,7 @@ typedef struct {
     /* 0x64 */ s32 unk_64;
     /* 0x68 */ u8 unk_68[4];
     /* 0x6C */ s32 unk_6C;
-    /* 0x70 */ u8 unk_70[4];
+    /* 0x70 */ u8 fade[4];
     /* 0x74 */ s32 unk_74;
     /* 0x78 */ s32 unk_78;
     /* 0x7C */ s32 unk_7C;
@@ -50,7 +50,7 @@ extern s32 pulse_color_boot_us(s32, s32, s32, s32, s32, s32);
    hero data when the button is released (dropping options that are not available) and then closes
    the widget. */
 void clank_ring_update_us(ClankRingWidget *p) {
-    u8 *b = p->unk_70;
+    u8 *b = p->fade;
     f32 x, y, len, ang;
     s32 old;
     quick_select_pause_start_countdown_front();

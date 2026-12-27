@@ -25,8 +25,8 @@ void moby_emit_glare_burst_us(struct MobyEmitGlareBurstRecord *p, short slot,int
   pos=p->pos;
   vec_jitter_us(&pos,angle);
   copy83(&v,(s8 *)p+0xc0+slot*16);
-  vec_set_length_us(&v,&v,p->unk_2C/ ((MobyEmitGlareBurstRecordUnk24 *)p->unk_24)->unk_24*speed);
-  pos.z += p->unk_2C/ ((MobyEmitGlareBurstRecordUnk24 *)p->unk_24)->unk_24*up;
+  vec_set_length_us(&v,&v,p->scale/ ((MobyEmitGlareBurstRecordUnk24 *)p->unk_24)->unk_24*speed);
+  pos.z += p->scale/ ((MobyEmitGlareBurstRecordUnk24 *)p->unk_24)->unk_24*up;
   __asm__ ("lqc2 $vf1, %0\n\tlqc2 $vf2, %1\n\tvadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0" : "+m"(pos) : "m"(v) : "vf1", "vf2");
   copy83(&w,((vu0_q *)((s8 *)p+0xc0)+slot));
   vec_scale_us(&w,&w,rand_range_us(upvar*0.5f,upvar)*0.0166666675f);

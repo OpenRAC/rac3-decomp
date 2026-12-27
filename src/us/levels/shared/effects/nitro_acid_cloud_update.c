@@ -98,7 +98,7 @@ void nitro_acid_cloud_update_us(struct Moby *self)
                     ((NitroAcidCloudUpdateHit *)(&work.hit))->unk_0C=5627.9248046875f;
                     ((u8 *)&work.hit)[0x18]=5;
                     ((u8 *)&work.hit)[0x19]=3;
-                    *(u16 *)&(&work.hit)->rest[10]=((struct NitroAcidCloudObjects *)*objects)->unk_AA;
+                    *(u16 *)&(&work.hit)->rest[10]=((struct NitroAcidCloudObjects *)*objects)->oclass;
                     damage_queue(*objects,((u8 *)&work.hit));
                 }
             } while(--remaining,objects++,remaining!=0);

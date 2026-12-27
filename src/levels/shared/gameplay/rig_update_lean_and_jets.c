@@ -236,7 +236,7 @@ s32 rig_update_body(struct Moby *moby, struct RigRecord *vars) {
         rig_destroy(moby, vars);
         return 1;
     }
-    if (damage_record->unk_2E != 0) {
+    if (damage_record->swallowed != 0) {
         rig_destroy(moby, vars);
         return 1;
     }
@@ -354,9 +354,9 @@ void rig_aim_joints(struct Moby *moby, RigAimVars *vars) {
     vec_set_length(&aim_dir, &aim_dir, 1.0f);
     if (moby->state < 2 || vars->unk_CE0 == 0
         || (vars->unk_CEC <= 0 && (moby->behavior == 3 || vars->unk_44 != 1 || aim_dir.x * dir.x + aim_dir.y * dir.y < settings->unk_20))) {
-        timer_tick(&vars->unk_C60);
-        if (vars->unk_C60 < settings->unk_24) {
-            vars->unk_C60 = settings->unk_24;
+        timer_tick(&vars->timer);
+        if (vars->timer < settings->unk_24) {
+            vars->timer = settings->unk_24;
         }
         entry = settings->e;
         for (i = 0; i < settings->n; i++) {
@@ -368,11 +368,11 @@ void rig_aim_joints(struct Moby *moby, RigAimVars *vars) {
         return;
     }
     if (moby->behavior == 3) {
-        timer_tick(&vars->unk_C60);
-        if (vars->unk_C60 < settings->unk_24) {
-            vars->unk_C60 = settings->unk_24;
+        timer_tick(&vars->timer);
+        if (vars->timer < settings->unk_24) {
+            vars->timer = settings->unk_24;
         }
-    } else if (timer_tick(&vars->unk_C60) != 0 && moby->behavior != 2) {
+    } else if (timer_tick(&vars->timer) != 0 && moby->behavior != 2) {
         moby_set_substate_003AD010(moby, 2);
     }
     aim_distance = vec_length_xy(&to_aim);
@@ -517,7 +517,7 @@ void rig_fire_muzzles(struct Moby *moby, RigFireVars *vars) {
             vec_add_ab(&direction, &spread, &direction);
             vec_set_length(&direction, &direction, 1.0f);
             vec_scale(&velocity, &direction, muzzle_entry->scale);
-            if (((struct RigFireMuzzlesRecord *)vars->unk_64)->unk_AA == 0x1A90) {
+            if (((struct RigFireMuzzlesRecord *)vars->unk_64)->oclass == 0x1A90) {
                 strip_shot_spawn(vars->unk_64, &muzzle, &velocity, settings->unk_18, 0xF01038FF, 0xF0002080);
             } else {
                 projectile_spawn_trail_impact(vars->unk_64, &velocity, &muzzle, settings->unk_18);
@@ -1336,7 +1336,7 @@ extern void camera_set_tilt(int, f32);
 extern void camera_lock_stick(int, int);
 extern int point_in_shape_group(void *, int);
 
-/* struct CameraTransform zone: while the hero is inside the configured shape group, sets the follow camera's
+/* Camera zone: while the hero is inside the configured shape group, sets the follow camera's
    distance and tilt each frame and, if requested, locks the right stick's x axis, y axis or
    both. */
 void camera_zone_update(struct Moby *moby) {

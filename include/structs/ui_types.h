@@ -32,7 +32,7 @@ typedef struct {
     /* 0x164 */ s16 psm;
     /* 0x166 */ s16 fbp;
     /* 0x168 */ u8 unk_168[4];
-    /* 0x16C */ u16 unk_16C;
+    /* 0x16C */ u16 zpsm;
     /* 0x16E */ s16 unk_16E;
 } GfxDrawEnvView;
 
@@ -153,7 +153,7 @@ typedef struct {
 } HudWeaponScreens;
 
 typedef struct {
-    /* 0x00 */ s32 unk_00;
+    /* 0x00 */ s32 buffer_size;
     /* 0x04 */ s32 cell_buffer;
     /* 0x08 */ s32 parent_id;
     /* 0x0C */ s32 row_count;
@@ -162,7 +162,7 @@ typedef struct {
     /* 0x18 */ f32 text_scale;
     /* 0x1C */ f32 list_width;
     /* 0x20 */ f32 row_spacing;
-    /* 0x24 */ f32 unk_24[4];
+    /* 0x24 */ f32 column_x[4];
     /* 0x34 */ f32 unk_34[4];
     /* 0x44 */ f32 unk_44[4];
 } ListWidgetDesc;
@@ -678,7 +678,7 @@ typedef struct {
     /* 0x1C */ f32 height;
     /* 0x20 */ s32 align;
     /* 0x24 */ s32 content;
-    /* 0x28 */ f32 unk_28;
+    /* 0x28 */ f32 thickness;
     /* 0x2C */ s32 flags;
 } GuiCreateEntry;
 
@@ -770,11 +770,11 @@ typedef struct {
 } GuiManagerPoolView;
 
 typedef struct {
-    /* 0x000 */ s32 *unk_00;
+    /* 0x000 */ s32 *position;
     /* 0x004 */ s32 *visibility;
     /* 0x008 */ u8 *fill_color;
     /* 0x00C */ s32 *text_color;
-    /* 0x010 */ u8 unk_10[0x3C];
+    /* 0x010 */ u8 bracket[0x3C];
     /* 0x04C */ u8 unk_4C[0x13C];
     /* 0x188 */ s32 half_width;
     /* 0x18C */ s32 half_height;
@@ -882,8 +882,8 @@ typedef struct {
     /* 0x6C */ s32 unk_6C;
     /* 0x70 */ u8 fade[4];
     /* 0x74 */ s32 shown;
-    /* 0x78 */ s32 unk_78;
-    /* 0x7C */ s32 unk_7C;
+    /* 0x78 */ s32 target;
+    /* 0x7C */ s32 timer;
 } HudCounterInitHudCounterWidget;
 
 typedef struct {
@@ -921,7 +921,7 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ u8 pad[0xAA];
-    /* 0xAA */ s16 unk_AA;
+    /* 0xAA */ s16 oclass;
 } HudHealthDrawView;
 
 typedef struct {
@@ -1013,16 +1013,16 @@ struct ImageLoaderObject {
 
 typedef struct {
     /* 0x00 */ u8 pad0;
-    /* 0x01 */ u8 unk_01;
+    /* 0x01 */ u8 pending;
     /* 0x02 */ u8 unk_02[6];
-    /* 0x08 */ s32 unk_08;
+    /* 0x08 */ s32 started_at;
     /* 0x0C */ u8 unk_0C[4];
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 unk_14;
+    /* 0x10 */ s32 error;
+    /* 0x14 */ s32 first_error;
     /* 0x18 */ u8 unk_18[4];
-    /* 0x1C */ u8 unk_1C;
+    /* 0x1C */ u8 pumping;
     /* 0x1D */ u8 unk_1D[0x33];
-    /* 0x50 */ s32 unk_50;
+    /* 0x50 */ s32 connection;
 } JoinLobby;
 
 typedef struct {
@@ -1131,13 +1131,13 @@ typedef struct {
 typedef struct {
     /* 0x00 */ u8 unk_00;
     /* 0x01 */ u8 unk_01[3];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
+    /* 0x04 */ s32 top_row;
+    /* 0x08 */ s32 cursor;
     /* 0x0C */ s32 row_count;
     /* 0x10 */ s32 visible_rows;
     /* 0x14 */ s32 column_count;
     /* 0x18 */ s32 parent_id;
-    /* 0x1C */ s32 unk_1C;
+    /* 0x1C */ s32 scroll_state;
     /* 0x20 */ f32 unk_20[4];
     /* 0x30 */ f32 unk_30[4];
     /* 0x40 */ f32 unk_40[4];
@@ -1709,30 +1709,30 @@ typedef struct {
 } QuickSelectInitView;
 
 typedef struct {
-    /* 0x000 */ Widget3dInitBlockMp unk_00;
-    /* 0x03C */ Widget3dInitBlockMp unk_3C;
-    /* 0x078 */ Widget3dInitBlockMp unk_78;
+    /* 0x000 */ Widget3dInitBlockMp back_ammo;
+    /* 0x03C */ Widget3dInitBlockMp outline_ammo;
+    /* 0x078 */ Widget3dInitBlockMp weapon_xp;
     /* 0x0B4 */ u8 bufB4[0x18];
     /* 0x0CC */ u8 unk_CC[4];
-    /* 0x0D0 */ TextWidgetInitBlockMp unk_D0;
-    /* 0x110 */ SpriteInitBlockMp unk_110;
-    /* 0x140 */ Widget3dInitBlockMp unk_140;
-    /* 0x17C */ Widget3dInitBlockMp unk_17C;
+    /* 0x0D0 */ TextWidgetInitBlockMp ammo_text;
+    /* 0x110 */ SpriteInitBlockMp ammo_icon;
+    /* 0x140 */ Widget3dInitBlockMp back_bolt;
+    /* 0x17C */ Widget3dInitBlockMp outline_bolt;
     /* 0x1B8 */ u8 buf1B8[0x18];
-    /* 0x1D0 */ TextWidgetInitBlockMp unk_1D0;
-    /* 0x210 */ SpriteInitBlockMp unk_210;
+    /* 0x1D0 */ TextWidgetInitBlockMp bolt_text;
+    /* 0x210 */ SpriteInitBlockMp bolt_icon;
     /* 0x240 */ u8 unk_240[4];
-    /* 0x244 */ Widget3dInitBlockMp unk_244;
-    /* 0x280 */ Widget3dInitBlockMp unk_280;
+    /* 0x244 */ Widget3dInitBlockMp back;
+    /* 0x280 */ Widget3dInitBlockMp border;
     /* 0x2BC */ Widget3dInitBlockMp items[8];
-    /* 0x49C */ Widget3dInitBlockMp unk_49C;
-    /* 0x4D8 */ Widget3dInitBlockMp unk_4D8;
-    /* 0x514 */ Widget3dInitBlockMp unk_514;
-    /* 0x550 */ Widget3dInitBlockMp unk_550;
-    /* 0x58C */ Widget3dInitBlockMp unk_58C;
-    /* 0x5C8 */ SpriteInitBlockMp unk_5C8;
-    /* 0x5F8 */ SpriteInitBlockMp unk_5F8;
-    /* 0x628 */ Widget3dInitBlockMp unk_628;
+    /* 0x49C */ Widget3dInitBlockMp icon_fields;
+    /* 0x4D8 */ Widget3dInitBlockMp icon_back;
+    /* 0x514 */ Widget3dInitBlockMp trim;
+    /* 0x550 */ Widget3dInitBlockMp swap_background;
+    /* 0x58C */ Widget3dInitBlockMp swap_trim;
+    /* 0x5C8 */ SpriteInitBlockMp swap_button;
+    /* 0x5F8 */ SpriteInitBlockMp swap_button_shadow;
+    /* 0x628 */ Widget3dInitBlockMp selection;
     /* 0x664 */ SpriteInitBlockMp rings[8];
     /* 0x7E4 */ f32 *visibility;
     /* 0x7E8 */ TweenInitBlockMp fx7E8;
@@ -2008,26 +2008,26 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ u8 unk_00[0x24];
-    /* 0x24 */ SceneActorClass *unk_24;
+    /* 0x24 */ SceneActorClass *pclass;
     /* 0x28 */ u8 unk_28[0xA];
-    /* 0x32 */ u16 unk_32;
-    /* 0x34 */ u16 unk_34;
+    /* 0x32 */ u16 draw_dist;
+    /* 0x34 */ u16 mode_flags;
     /* 0x36 */ u8 unk_36[2];
     /* 0x38 */ long light;
     /* 0x40 */ u8 unk_40[2];
-    /* 0x42 */ u8 unk_42;
-    /* 0x43 */ u8 unk_43;
+    /* 0x42 */ u8 prev_seq;
+    /* 0x43 */ u8 cur_seq;
     /* 0x44 */ u8 unk_44[0x1E];
-    /* 0x62 */ u8 unk_62;
-    /* 0x63 */ u8 unk_63;
+    /* 0x62 */ u8 lod_dist;
+    /* 0x63 */ u8 metal_dist;
     /* 0x64 */ u8 unk_64[4];
-    /* 0x68 */ s32 unk_68;
+    /* 0x68 */ s32 pvar;
     /* 0x6C */ u8 unk_6C[0x2C];
-    /* 0x98 */ s32 unk_98;
+    /* 0x98 */ s32 collision;
     /* 0x9C */ u8 unk_9C[0xE];
-    /* 0xAA */ s16 unk_AA;
+    /* 0xAA */ s16 oclass;
     /* 0xAC */ u8 unk_AC[8];
-    /* 0xB4 */ s16 unk_B4;
+    /* 0xB4 */ s16 bolts;
 } SceneActorMobyMp;
 
 typedef struct {
@@ -2047,7 +2047,7 @@ typedef struct {
     /* 0x20 */ s32 unk_20;
     /* 0x24 */ s32 unk_24;
     /* 0x28 */ s32 unk_28;
-    /* 0x2C */ s32 unk_2C;
+    /* 0x2C */ s32 moby_count;
     /* 0x30 */ s32 unk_30;
     /* 0x34 */ s32 unk_34;
     /* 0x38 */ s32 unk_38;
@@ -2122,13 +2122,13 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ s32 oclass;
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ f32 unk_08;
-    /* 0x0C */ f32 unk_0C;
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ f32 unk_18;
-    /* 0x1C */ f32 unk_1C;
+    /* 0x04 */ f32 position_x;
+    /* 0x08 */ f32 position_y;
+    /* 0x0C */ f32 position_z;
+    /* 0x10 */ f32 rotation_x;
+    /* 0x14 */ f32 rotation_y;
+    /* 0x18 */ f32 rotation_z;
+    /* 0x1C */ f32 scale;
     /* 0x20 */ s32 unk_20;
     /* 0x24 */ s32 unk_24;
 } ScreenChunkLoadSceneMobySpawn;
@@ -2147,7 +2147,7 @@ typedef struct {
     /* 0x02E4 */ s32 unk_2E4;
     /* 0x02E8 */ f32 unk_2E8;
     /* 0x02EC */ u8 unk_2EC[0x22D4];
-    /* 0x25C0 */ s32 unk_25C0;
+    /* 0x25C0 */ s32 body_moby;
 } ScreenChunkLoadView;
 
 typedef struct {
@@ -2174,18 +2174,18 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
+    /* 0x04 */ s32 cuboid_index3;
     /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ s32 unk_10;
+    /* 0x0C */ s32 cuboid_index4;
+    /* 0x10 */ s32 cuboid_index5;
     /* 0x14 */ s16 unk_14;
     /* 0x16 */ s16 frames_left;
-    /* 0x18 */ s32 unk_18;
+    /* 0x18 */ s32 moby_index;
     /* 0x1C */ s32 unk_1C;
     /* 0x20 */ s32 flag;
-    /* 0x24 */ s32 unk_24;
-    /* 0x28 */ s32 unk_28;
-    /* 0x2C */ s32 unk_2C;
+    /* 0x24 */ s32 moby_index2;
+    /* 0x28 */ s32 moby_index3;
+    /* 0x2C */ s32 moby_index4;
     /* 0x30 */ s32 unk_30[7];
     /* 0x4C */ s32 unk_4C;
     /* 0x50 */ s32 unk_50[5];
@@ -2315,7 +2315,7 @@ typedef struct {
     /* 0x00 */ u8 pad[0x10];
     /* 0x10 */ f32 unk_10;
     /* 0x14 */ f32 unk_14;
-    /* 0x18 */ f32 unk_18;
+    /* 0x18 */ f32 width;
     /* 0x1C */ f32 height;
     /* 0x20 */ f32 shadow_dx;
     /* 0x24 */ f32 shadow_dy;

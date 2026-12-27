@@ -25,12 +25,12 @@ struct S_006B09C0_Obj {
 
 typedef struct S_006B09C0_This {
     u8 pad0[0x110];
-    S_006B09C0_Obj *unk_110[4];
-    S_006B09C0_Obj *unk_120;
+    S_006B09C0_Obj *items[4];
+    S_006B09C0_Obj *description;
     u8 pad124[0x2A8 - 0x124];
     u8 old;
     u8 pad2A9[3];
-    s32 unk_2AC;
+    s32 display_state;
 } S_006B09C0_This;
 
 __asm__(".extern D_L39_00247A74_006AE070, 16");
@@ -56,7 +56,7 @@ void mp_main_menu_open_us(S_006B09C0_This *this)
     u8 old = g->idle_disabled;
 
     g->idle_disabled = 1;
-    this->unk_2AC = 0;
+    this->display_state = 0;
     this->old = old;
     mp_menu_slot_push(0x380000);
     mp_menu_frame_reset(1);
@@ -69,18 +69,18 @@ void mp_main_menu_open_us(S_006B09C0_This *this)
     gui_model_set_frame(mp_menu_frame_elements_us[2], 0.5f);
     gui_model_set_frame(mp_menu_frame_elements_us[3], 0.5f);
     for (i = 0; i < 4; i++) {
-        this->unk_110[i]->vt->unk_4C(this->unk_110[i], 0x40, 1);
-        this->unk_110[i]->vt->unk_44(this->unk_110[i], 1, 0.432f, 0.0f);
+        this->items[i]->vt->unk_4C(this->items[i], 0x40, 1);
+        this->items[i]->vt->unk_44(this->items[i], 1, 0.432f, 0.0f);
     }
     if (mp_network_state_us.network_flag != 0) {
-        this->unk_120->vt->unk_1C(this->unk_120, 0, 0);
+        this->description->vt->unk_1C(this->description, 0, 0);
     } else {
-        this->unk_120->vt->unk_1C(this->unk_120, 1, 0);
-        this->unk_120->vt->unk_B8(this->unk_120, text_get_us(0x1A5F));
-        this->unk_120->vt->unk_48(this->unk_120, 3, 3);
+        this->description->vt->unk_1C(this->description, 1, 0);
+        this->description->vt->unk_B8(this->description, text_get_us(0x1A5F));
+        this->description->vt->unk_48(this->description, 3, 3);
     }
     if (mp_network_state_us.network_flag == 0) {
-        this->unk_110[0]->vt->unk_1C(this->unk_110[0], 2, 0);
+        this->items[0]->vt->unk_1C(this->items[0], 2, 0);
         mp_menu_select_item_us(this, 1, 0);
     } else {
         mp_menu_select_item_us(this, 0, 0);

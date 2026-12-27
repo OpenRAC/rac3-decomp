@@ -14,7 +14,7 @@
 /* localdecomp:start func_L01_003AB138 */
 typedef struct {
     /* 0x00 */ s32 key;
-    /* 0x04 */ f32 unk_04;
+    /* 0x04 */ f32 length;
     /* 0x08 */ s32 config;
     /* 0x0C */ u8 unk_0C[4];
     /* 0x10 */ vu0_v4 pos;
@@ -24,9 +24,9 @@ typedef struct {
     /* 0x48 */ s32 n;
     /* 0x4C */ RigJet *ents;
     /* 0x50 */ s32 point;
-    /* 0x54 */ f32 unk_54;
-    /* 0x58 */ f32 unk_58;
-    /* 0x5C */ f32 unk_5C;
+    /* 0x54 */ f32 lean_gain;
+    /* 0x58 */ f32 lean_min;
+    /* 0x5C */ f32 lean_max;
     /* 0x60 */ f32 angle;
 } RigLeanJetSettings;
 extern f32 rider_carrier_max_speed_us;
@@ -62,11 +62,11 @@ void rig_update_lean_and_jets_us(struct Moby *obj, struct RiderCarrierVars *othe
     if (st->point >= 0) {
         vec_sub_ba(tmp, &obj->position, pos);
         vec_scale_us(tmp, tmp, 60.0f);
-        f = vec3_dot_us(tmp, obj->matrix) * (1.0f / rider_carrier_max_speed_us) * st->unk_54;
-        if (st->unk_5C < f) {
-            f = st->unk_5C;
-        } else if (f < st->unk_58) {
-            f = st->unk_58;
+        f = vec3_dot_us(tmp, obj->matrix) * (1.0f / rider_carrier_max_speed_us) * st->lean_gain;
+        if (st->lean_max < f) {
+            f = st->lean_max;
+        } else if (f < st->lean_min) {
+            f = st->lean_min;
         }
         f = angle_add_us(f, st->angle);
         f = angle_sub_us(f, obj->rotation.y * 1.25f);
@@ -88,7 +88,7 @@ void rig_update_lean_and_jets_us(struct Moby *obj, struct RiderCarrierVars *othe
                 key = p->key;
             }
             vec4_transform_us(l10, &p->pos, l30);
-            vec_scale_us(l20, l30, p->unk_04);
+            vec_scale_us(l20, l30, p->length);
             particle_spawn_jet(0, l10, l20, p->config, 1);
             p++;
         }

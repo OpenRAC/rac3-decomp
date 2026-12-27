@@ -7,11 +7,11 @@
 typedef struct E_006DB948 {
     u8 pad00[0x1C];
     s32 sel;
-    u16 unk_20;
+    u16 player_count;
     u8 pad22[6];
-    s32 unk_28;
+    s32 kind;
     u8 pad2C[0x10];
-    u8 unk_3C[0xB];
+    u8 name[0xB];
     u8 event[1];
 } E_006DB948;
 typedef struct L_006DB948 {
@@ -58,8 +58,8 @@ s32 mp_channel_auto_pick_us(struct MpCityChannels *obj, s32 city_id, s32 *out, s
                 if (target != none) {
                     s32 num = none;
                     s32 n;
-                    if (e->unk_28 == 1) {
-                        if ((u32)mp_strlen_us(e->unk_3C) < 13) {
+                    if (e->kind == 1) {
+                        if ((u32)mp_strlen_us(e->name) < 13) {
                             n = 0;
                             goto have;
                         }
@@ -68,37 +68,37 @@ s32 mp_channel_auto_pick_us(struct MpCityChannels *obj, s32 city_id, s32 *out, s
                     n = num;
                 have:
                     if (mode == 0) {
-                        if (n >= hi && n < target && e->unk_20 < 0xDB) {
+                        if (n >= hi && n < target && e->player_count < 0xDB) {
                             hi = n;
                             sel = e->sel;
                         }
                     } else if (mode == 1) {
-                        if (n <= lo && target < n && e->unk_20 < 0xDB) {
+                        if (n <= lo && target < n && e->player_count < 0xDB) {
                             sel = e->sel;
                             lo = n;
                         }
                     }
                 }
-                if (e->sel == D_001A5E50_006D8DF0.unk_78 && e->sel != none && e->unk_20 <= 0xDA) {
+                if (e->sel == D_001A5E50_006D8DF0.unk_78 && e->sel != none && e->player_count <= 0xDA) {
                     found = 1;
                 }
-                if (e->unk_20 >= 1 && e->unk_20 < 32) {
-                    if (best0 == none || v28 < e->unk_20) {
+                if (e->player_count >= 1 && e->player_count < 32) {
+                    if (best0 == none || v28 < e->player_count) {
                         best0 = e->sel;
-                        v28 = e->unk_20;
+                        v28 = e->player_count;
                     }
                 }
-                if (e->unk_20 >= 32 && e->unk_20 < 64) {
-                    if (best1 == none || e->unk_20 < v2C) {
+                if (e->player_count >= 32 && e->player_count < 64) {
+                    if (best1 == none || e->player_count < v2C) {
                         best1 = e->sel;
-                        v2C = e->unk_20;
+                        v2C = e->player_count;
                     }
                 }
-                if ((e->unk_20 >= 64 && e->unk_20 < 219 && best2 == none) || e->unk_20 < v30) {
-                    v30 = e->unk_20;
+                if ((e->player_count >= 64 && e->player_count < 219 && best2 == none) || e->player_count < v30) {
+                    v30 = e->player_count;
                     best2 = e->sel;
                 }
-                if (e->unk_20 == 0 && any == none) {
+                if (e->player_count == 0 && any == none) {
                     any = e->sel;
                 }
             }

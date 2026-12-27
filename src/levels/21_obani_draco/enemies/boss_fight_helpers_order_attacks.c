@@ -70,7 +70,7 @@ s32 boss_fight_helpers_cleared(struct Moby *moby) {
     s32 result;
 
     pvars = moby->pvar;
-    boss = level_moby_array_base + (pvars->unk_24 << 8);
+    boss = level_moby_array_base + (pvars->moby_index << 8);
     result = 0;
     boss_funcs = (u8 *)class_vtable_get(0x1BC5, 0, 0x44);
     if (pvars->unk_7A == 0 || (pvars->unk_7A == 1 && ((s32 (*)(s32))(boss_funcs->unk_2C))(boss) != -1)) {

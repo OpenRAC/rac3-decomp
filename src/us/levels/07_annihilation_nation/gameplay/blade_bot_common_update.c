@@ -39,7 +39,7 @@ void blade_bot_common_update_us(struct Moby *obj) {
         return;
     }
     if (obj->state >= 0xC) {
-        if (p->unk_144 != 1) {
+        if (p->target_info.valid != 1) {
             func_U_003CCF28(obj);
             func_U_003CB8D0(obj, 5);
         }
@@ -58,10 +58,10 @@ void blade_bot_common_update_us(struct Moby *obj) {
         func_U_004A60E0(9, 0, obj);
         return;
     }
-    if (p->unk_228 == 1 || p->unk_228 == 0xB) {
+    if (p->walker.ground_material == 1 || p->walker.ground_material == 0xB) {
         qzero(pos);
         func_U_004442A8(obj, obj, 0x10000, pos, pos, (f32)p->damage.max_health);
-    } else if (p->damage.unk_2E != 0 || p->damage.unk_30 != 0 || p->damage.life_state == 2) {
+    } else if (p->damage.swallowed != 0 || p->damage.sucked_in != 0 || p->damage.life_state == 2) {
         func_U_00441840(obj, 0, 3);
         func_U_003CB3E0(obj);
         return;

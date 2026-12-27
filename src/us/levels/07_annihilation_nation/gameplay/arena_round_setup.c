@@ -28,14 +28,14 @@ typedef struct {
     s16 unk_A4;
     u8 padA6[4];
     u8 unk_AA;
-    u8 unk_AB;
+    u8 drained;
     s32 unk_AC;
     u8 padB0[8];
     s32 unk_B8;
     u16 unk_BC;
     u8 unk_BE;
     u8 padBF[0x1D];
-    u8 unk_DC;
+    u8 refund;
     u8 unk_DD;
     u8 padDE[2];
     u8 padE0[4];
@@ -152,7 +152,7 @@ void arena_round_setup_us(struct Moby *a) {
         if (cur->unk_02 != 0) {
             gui_element_set_sprite(n + 0x150008, 0xEC57);
             if (prev == 0 || prev->unk_02 == 0) {
-                s->unk_AB = 0;
+                s->drained = 0;
                 s->unk_AC = 0;
                 message_show(0x125F, -1, 0);
                 s->unk_BE |= 1 << n;
@@ -161,7 +161,7 @@ void arena_round_setup_us(struct Moby *a) {
         }
         if (prev != 0 && prev->unk_02 != 0 && cur->unk_02 == 0) {
             s->unk_DD = 4;
-            s->unk_DC = s->unk_DC + s->unk_AB;
+            s->refund = s->refund + s->drained;
             hud_health_show_us(0x1E);
         }
         if (cur->unk_03 != 0) {

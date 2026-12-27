@@ -171,21 +171,21 @@ f32 moby_hit_damage(s32 moby, MobyHit *hit) {
             u8 state = last_attacker[0x20];
             if (state != 0xFE) {
                 if (state == 0xFD) {
-                    record->unk_1C = 0;
+                    record->attacker_frames = 0;
                     record->attacker = 0;
                 }
             } else {
-                record->unk_1C = 0;
+                record->attacker_frames = 0;
                 record->attacker = 0;
             }
         }
         {
-            short frames = record->unk_1C;
+            short frames = record->attacker_frames;
             if (frames != 0) {
-                record->unk_1C = (unsigned short)record->unk_1C + 1;
+                record->attacker_frames = (unsigned short)record->attacker_frames + 1;
                 if (frames >= 0x65) {
                     record->attacker = 0;
-                    record->unk_1C = 0;
+                    record->attacker_frames = 0;
                 }
             }
         }
@@ -196,14 +196,14 @@ f32 moby_hit_damage(s32 moby, MobyHit *hit) {
                 if (record->attacker != attacker) {
                     record->attacker = attacker;
                     record->weapon = moby_weapon_item(hit->attacker);
-                    record->unk_1C = 1;
+                    record->attacker_frames = 1;
                 } else {
                     if (hit->unk_28 == 9) {
-                        if (record->unk_1C < 0x32) damage = 0.0f;
-                        else record->unk_1C = 1;
+                        if (record->attacker_frames < 0x32) damage = 0.0f;
+                        else record->attacker_frames = 1;
                     } else {
-                        if (record->unk_1C < 8) damage = 0.0f;
-                        record->unk_1C = 1;
+                        if (record->attacker_frames < 8) damage = 0.0f;
+                        record->attacker_frames = 1;
                     }
                 }
             }

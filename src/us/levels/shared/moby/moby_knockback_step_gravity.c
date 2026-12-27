@@ -162,7 +162,7 @@ s32 moby_knockback_step_gravity_us(struct Moby *moby, MoveState *state) {
     if (vec3_dot_us(&slide, &normal) <= -0.707f) {
         f32 dot = vec3_dot_us((&state->velocity), &slide);
         if (dot < 0.0f) {
-            if (coll_result_us.moby == 0 || coll_result_us.count > 0) {
+            if (coll_result_us.moby == 0 || coll_result_us.surface > 0) {
                 vec_set_length_us(&transform.vector.rayStart, &moby->matrix[2], 0.2f);
                 vec_set_length_us(&rayEnd, &moby->matrix[2], -2.0f);
                 vec_add_ba(&transform.vector.rayStart, &transform.vector.rayStart, (&moby->position));

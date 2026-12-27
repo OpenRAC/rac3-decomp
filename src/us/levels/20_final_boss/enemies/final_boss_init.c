@@ -21,16 +21,16 @@ __asm__(".extern D_L20_001D67A8_003D4B20, 16");
 struct FinalBossVars;
 typedef struct FinalBossVars {
     u8 pad_0[0x30];
-    f32 unk_30; /* 0x30 */
-    s16 unk_34; /* 0x34 */
+    f32 health; /* 0x30 */
+    s16 max_health; /* 0x34 */
     u8 pad_36[0x3];
     u8 unk_39; /* 0x39 */
     u8 pad_3A[0x4];
     u8 unk_3E; /* 0x3E */
-    u8 unk_3F; /* 0x3F */
+    u8 life_state; /* 0x3F */
     f32 unk_40; /* 0x40 */
     u8 unk_44; /* 0x44 */
-    u8 unk_45; /* 0x45 */
+    u8 damage; /* 0x45 */
     u8 unk_46; /* 0x46 */
     u8 pad_47[0x11];
     u8 unk_58; /* 0x58 */
@@ -40,28 +40,28 @@ typedef struct FinalBossVars {
     u8 unk_64; /* 0x64 */
     u8 pad_65[0xB];
     f32 unk_70; /* 0x70 */
-    f32 unk_74; /* 0x74 */
-    f32 unk_78; /* 0x78 */
-    f32 unk_7C; /* 0x7C */
-    f32 unk_80; /* 0x80 */
+    f32 walker_radius; /* 0x74 */
+    f32 clearance; /* 0x78 */
+    f32 step_up; /* 0x7C */
+    f32 step_down; /* 0x80 */
     u8 pad_84[0x18];
     f32 unk_9C; /* 0x9C */
-    f32 unk_A0; /* 0xA0 */
+    f32 gravity; /* 0xA0 */
     u8 pad_A4[0xCC];
     u8 unk_170; /* 0x170 */
     u8 pad_171[0x1F];
     f32 unk_190; /* 0x190 */
-    f32 unk_194; /* 0x194 */
+    f32 probe_range; /* 0x194 */
     u8 pad_198[0x4];
     f32 unk_19C; /* 0x19C */
     u8 pad_1A0[0x8];
     u8 unk_1A8; /* 0x1A8 */
     u8 pad_1A9[0x2E];
     u8 unk_1D7; /* 0x1D7 */
-    u8 unk_1D8; /* 0x1D8 */
-    u8 unk_1D9; /* 0x1D9 */
-    u8 unk_1DA; /* 0x1DA */
-    u8 unk_1DB; /* 0x1DB */
+    u8 no_flinch; /* 0x1D8 */
+    u8 light_hit_key; /* 0x1D9 */
+    u8 heavy_hit_key; /* 0x1DA */
+    u8 death_key; /* 0x1DB */
     u8 pad_1DC[0x3C];
     s32 unk_218; /* 0x218 */
     u8 pad_21C[0xDC];
@@ -70,9 +70,9 @@ typedef struct FinalBossVars {
     u8 pad_300[0x2B0];
     vu0_q unk_5B0; /* 0x5B0 */
     u8 pad_5C0[0xC];
-    s32 unk_5CC; /* 0x5CC */
+    s32 phase; /* 0x5CC */
     u8 pad_5D0[0x44];
-    s32 unk_614; /* 0x614 */
+    s32 moby_index; /* 0x614 */
     struct Moby * unk_618; /* 0x618 */
     u8 pad_61C[0x4];
     s32 unk_620; /* 0x620 */
@@ -158,8 +158,8 @@ s32 final_boss_init_us(void *arg) {
     vec_add_ab(D_L20_002A2940_003D4B20 + 0x3C0, &*(vu0_q *)&a0->matrix, &*(vu0_q *)&a0->matrix[2]);
     vec_set_length_us(D_L20_002A2940_003D4B20 + 0x3C0, D_L20_002A2940_003D4B20 + 0x3C0, D_L20_001DEC38_003D4B20);
     vec3_cross_us(&D_L20_001E2630_003D4B20, D_L20_002A2940_003D4B20 + 0x3C0, vb);
-    if (p->unk_614 != -1) {
-        p->unk_618 = &D_L20_001E029C_003D4B20[p->unk_614];
+    if (p->moby_index != -1) {
+        p->unk_618 = &D_L20_001E029C_003D4B20[p->moby_index];
         p->unk_618->mode_flags |= 0x41;
     }
     if (p->unk_678 != -1) {
@@ -169,59 +169,59 @@ s32 final_boss_init_us(void *arg) {
     p->unk_170 = 0x23;
     p->unk_1A8 = 3;
     p->unk_1D7 = 1;
-    p->unk_1DB = 0xFF;
-    p->unk_1D8 = 0;
-    p->unk_1D9 = 0;
-    p->unk_1DA = 0;
+    p->death_key = 0xFF;
+    p->no_flinch = 0;
+    p->light_hit_key = 0;
+    p->heavy_hit_key = 0;
     p->unk_190 = 0.5f;
-    p->unk_194 = 0.5f;
-    p->unk_74 = 0.5f;
+    p->probe_range = 0.5f;
+    p->walker_radius = 0.5f;
     p->unk_19C = 0.15f;
     p->unk_218 = 1;
     p->unk_70 = 0.7f;
-    p->unk_78 = 1.0f;
-    p->unk_7C = 2.0f;
-    p->unk_80 = 1.553343f;
-    p->unk_A0 = 0.34906584f;
+    p->clearance = 1.0f;
+    p->step_up = 2.0f;
+    p->step_down = 1.553343f;
+    p->gravity = 0.34906584f;
     p->unk_9C = 0.00272222236f;
     walker_set_params(a0, D_L20_001DEC00_003D4B20 * 0.000277777785f, D_L20_001DEBFC_003D4B20 * 0.0166666675f, 0.00698131742f, 0.209439531f);
     p->unk_58 = 0x14;
     p->unk_5A = 0xE;
-    if (p->unk_34 == 0) {
-        p->unk_34 = 2000;
-        p->unk_30 = 2000.0f;
+    if (p->max_health == 0) {
+        p->max_health = 2000;
+        p->health = 2000.0f;
     }
     if (p->unk_44 == 0) {
         p->unk_44 = 60;
-        p->unk_45 = 60;
+        p->damage = 60;
         p->unk_46 = 60;
     }
     if (challenge_mode_active() != 0) {
-        p->unk_34 = 32000;
-        p->unk_30 = 32000.0f;
+        p->max_health = 32000;
+        p->health = 32000.0f;
     }
     if (D_L20_001D67A8_003D4B20 == 5 || D_L20_001D67A8_003D4B20 == 6) {
-        p->unk_34 = p->unk_34 * 0.9f;
-        p->unk_30 = p->unk_34;
+        p->max_health = p->max_health * 0.9f;
+        p->health = p->max_health;
     } else if (D_L20_001D67A8_003D4B20 == 7) {
-        p->unk_34 = p->unk_34 * 0.8f;
-        p->unk_30 = p->unk_34;
+        p->max_health = p->max_health * 0.8f;
+        p->health = p->max_health;
     } else if (D_L20_001D67A8_003D4B20 == 8) {
-        p->unk_34 = p->unk_34 * 0.75f;
-        p->unk_30 = p->unk_34;
+        p->max_health = p->max_health * 0.75f;
+        p->health = p->max_health;
     } else if (D_L20_001D67A8_003D4B20 >= 9) {
-        p->unk_34 = p->unk_34 * 0.5f;
-        p->unk_30 = p->unk_34;
+        p->max_health = p->max_health * 0.5f;
+        p->health = p->max_health;
     }
-    p->unk_620 = p->unk_34 * 0.75f;
+    p->unk_620 = p->max_health * 0.75f;
     p->unk_40 = 2.0f;
-    p->unk_624 = p->unk_34 * 0.5f;
-    p->unk_3F = 0;
-    p->unk_628 = p->unk_34 * 0.25f;
-    p->unk_39 = p->unk_5CC = 1;
+    p->unk_624 = p->max_health * 0.5f;
+    p->life_state = 0;
+    p->unk_628 = p->max_health * 0.25f;
+    p->unk_39 = p->phase = 1;
     p->unk_3E = 3;
     p->unk_64 = 0;
-    p->unk_650 = p->unk_34;
+    p->unk_650 = p->max_health;
     moby_set_state(a0, 2, 0);
     if (a0->cur_seq != 0) {
         moby_anim_blend_us(a0, 0, 0, 0);

@@ -104,6 +104,6 @@ void galactic_ranger_hover_us(struct Moby *obj, struct GalacticRangerHoverVars *
         }
     }
     vec_add_ba(&obj->position, &obj->position, &q->unk_230);
-    q->unk_220 = raycast_down_height_us(&obj->position, 0, 0, 0.5f);
+    q->ground_z = raycast_down_height_us(&obj->position, 0, 0, 0.5f);
 }
 /* localdecomp:end func_L01_003CA2A8 */

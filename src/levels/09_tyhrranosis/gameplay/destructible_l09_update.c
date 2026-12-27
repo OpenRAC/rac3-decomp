@@ -52,16 +52,16 @@ void destructible_l09_update(struct Moby *moby) {
             pvars->health_8A = pvars->health_8A * (s32)destructible_challenge_health_scale_tyhrranosis;
         }
         health = pvars->health_8A;
-        pvars->unk_38 = 1;
-        pvars->unk_39 = 0;
-        pvars->unk_3F = 0;
-        pvars->unk_64 = 0;
-        pvars->unk_40 = 0.5f;
-        pvars->unk_3E = 3;
-        pvars->health_30 = (f32)(s16)health;
-        pvars->unk_58 = 0x14;
-        pvars->unk_5A = 0xE;
-        pvars->health_34 = health;
+        pvars->damage.team = 1;
+        pvars->damage.hit_sound = 0;
+        pvars->damage.suckable = 0;
+        pvars->damage.riftable = 0;
+        pvars->damage.aim_height = 0.5f;
+        pvars->damage.life_state = 3;
+        pvars->damage.health = (f32)(s16)health;
+        pvars->damage.look_distance = 0x14;
+        pvars->damage.look_height = 0xE;
+        pvars->damage.max_health = health;
         moby_set_state(moby, 1, -1);
         break;
     }
@@ -82,8 +82,8 @@ void destructible_l09_update(struct Moby *moby) {
             vec_set_length(&moby->matrix[1], &moby->matrix[1], stretch);
             vec_set_length(&moby->matrix[2], &moby->matrix[2], 1.0f / (stretch * stretch));
         }
-        if (pvars->unk_80 != -1) {
-            linked = moby_array + (pvars->unk_80 << 8);
+        if (pvars->moby_index != -1) {
+            linked = moby_array + (pvars->moby_index << 8);
             if (linked->oclass == 0x1A77) {
                 ((DestructibleL09UpdateVars *)linked->pvar)->unk_0C = 0;
             }
@@ -98,8 +98,8 @@ void destructible_l09_update(struct Moby *moby) {
                 objectives_refresh_all();
             }
         }
-        if (pvars->unk_84 != -1) {
-            struct Moby *linked_other = moby_array + (pvars->unk_84 << 8);
+        if (pvars->moby_index2 != -1) {
+            struct Moby *linked_other = moby_array + (pvars->moby_index2 << 8);
             if (linked_other->oclass == 0xC2B) {
                 objective_count_add(linked_other);
             }
@@ -107,9 +107,9 @@ void destructible_l09_update(struct Moby *moby) {
         moby_play_sound(0, 0, moby);
         moby_debris_throw(moby, 0x1FFF, zero_vector, 2, 3, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 1.0f);
         moby_killed(moby, 0, 3);
-        if (pvars->unk_80 != -1) {
+        if (pvars->moby_index != -1) {
             s16 linked_class;
-            linked = moby_array + (pvars->unk_80 << 8);
+            linked = moby_array + (pvars->moby_index << 8);
             linked_class = linked->oclass;
             if (linked_class == 0x1A77) {
                 ((DestructibleL09UpdateVars *)linked->pvar)->unk_0C = 1;
@@ -165,6 +165,6 @@ void destructible_take_damage(struct Moby *moby) {
         }
     }
     moby->hit = 0xFF;
-    pvars->health_30 = (f32)pvars->health_8A;
+    pvars->damage.health = (f32)pvars->health_8A;
 }
 /* localdecomp:end func_L09_003DA2A8 */

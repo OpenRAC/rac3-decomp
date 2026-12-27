@@ -20,27 +20,27 @@ typedef struct {
     /* 0x00 */ V pos;
     /* 0x10 */ V dir;
     /* 0x20 */ float unk_20;
-    /* 0x24 */ float unk_24;
+    /* 0x24 */ float scale;
     /* 0x28 */ float angle3;
     /* 0x2C */ float angle;
-    /* 0x30 */ float unk_30;
+    /* 0x30 */ float spin_end;
     /* 0x34 */ float angle2;
-    /* 0x38 */ float unk_38;
+    /* 0x38 */ float rise_start;
     /* 0x3C */ float f3c;
-    /* 0x40 */ float unk_40;
-    /* 0x44 */ float unk_44;
-    /* 0x48 */ float unk_48;
+    /* 0x40 */ float rise_end;
+    /* 0x44 */ float size_start;
+    /* 0x48 */ float size;
     /* 0x4C */ float f4c;
     /* 0x50 */ int unk_50;
-    /* 0x54 */ int unk_54;
-    /* 0x58 */ int unk_58;
+    /* 0x54 */ int timer;
+    /* 0x58 */ int duration;
     /* 0x5C */ int f5c;
-    /* 0x60 */ int unk_60;
+    /* 0x60 */ int alpha;
     /* 0x64 */ int color64;
     /* 0x68 */ int color68;
     /* 0x6C */ int color6c;
     /* 0x70 */ int mode;
-    /* 0x74 */ int unk_74;
+    /* 0x74 */ int state;
     /* 0x78 */ int type;
     /* 0x7C */ Source *owner;
 } Particle;
@@ -79,25 +79,25 @@ void dread_flame_particles_update_us(Source *owner) {
         if (p->owner != owner) {
             continue;
         }
-        t = 1.0f - (f32)p->unk_54 / (f32)p->unk_58;
-        if (p->unk_74 != 0) {
-            if (p->unk_74 != 1) {
+        t = 1.0f - (f32)p->timer / (f32)p->duration;
+        if (p->state != 0) {
+            if (p->state != 1) {
                 goto common;
             }
             r = float_squared(t);
-            p->unk_60 = (s32)((f32)p->f5c - (f32)p->f5c * r);
+            p->alpha = (s32)((f32)p->f5c - (f32)p->f5c * r);
             if (p->type == 2) {
                 goto special;
             }
         }
         p->color68 = colour_lerp_us(p->color64, p->color6c, t);
-        p->angle = p->angle3 + (p->unk_30 - p->angle3) * t;
-        p->f3c = p->unk_38 + (p->unk_40 - p->unk_38) * t;
-        p->unk_48 = p->unk_44 + (p->f4c - p->unk_44) * t;
-        vec_set_length_us(v0, &p->dir, p->unk_24 * quad_ease_out(t));
+        p->angle = p->angle3 + (p->spin_end - p->angle3) * t;
+        p->f3c = p->rise_start + (p->rise_end - p->rise_start) * t;
+        p->size = p->size_start + (p->f4c - p->size_start) * t;
+        vec_set_length_us(v0, &p->dir, p->scale * quad_ease_out(t));
         goto common;
     special:
-        vec_set_length_us(v0, &p->dir, p->unk_24);
+        vec_set_length_us(v0, &p->dir, p->scale);
     common:
         gravity_direction_us((u8 *)*(struct Moby **)owner->unk_30 + 0x10, a, 1);
         vec_set_length_us(b, a, p->f3c);
@@ -108,30 +108,30 @@ void dread_flame_particles_update_us(Source *owner) {
         h = *(struct Moby **)p->owner->unk_30;
         tt = h->pvar;
         p->angle2 = angle_add_us(p->angle2, p->angle);
-        if (h->state == 2 && tt->unk_14 < 0x26 && p->type != 2) {
-            p->unk_74 = 1;
+        if (h->state == 2 && tt->timer < 0x26 && p->type != 2) {
+            p->state = 1;
             n = rand_int_us(0x1E, 0x2D);
-            p->unk_54 = n;
-            p->unk_58 = n;
-            p->unk_44 = p->unk_48;
+            p->timer = n;
+            p->duration = n;
+            p->size_start = p->size;
             p->color64 = p->color68;
-            p->unk_38 = p->f3c;
-            p->f5c = p->unk_60;
+            p->rise_start = p->f3c;
+            p->f5c = p->alpha;
             p->angle3 = p->angle;
         }
-        if (timer_tick_us(&p->unk_54) != 0) {
-            if (p->unk_74 == 0) {
-                p->unk_74 = 1;
+        if (timer_tick_us(&p->timer) != 0) {
+            if (p->state == 0) {
+                p->state = 1;
                 if (p->type == 1) {
-                    p->unk_58 = 0x1E;
-                    p->unk_54 = 0x1E;
+                    p->duration = 0x1E;
+                    p->timer = 0x1E;
                 } else {
-                    p->unk_58 = 0x37;
-                    p->unk_54 = 0x37;
+                    p->duration = 0x37;
+                    p->timer = 0x37;
                 }
-            } else if (p->unk_60 > 0) {
-                p->unk_74 = 2;
-                p->unk_60 = p->unk_60 - 1;
+            } else if (p->alpha > 0) {
+                p->state = 2;
+                p->alpha = p->alpha - 1;
             } else {
                 p->owner->active--;
                 switch (p->type) {

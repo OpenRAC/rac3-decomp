@@ -7,12 +7,12 @@
 #include "vu0.h"
 
 typedef struct {
-    vu0_v4 unk_00;      /* 0x00 */
-    vu0_v4 unk_10;     /* 0x10 */
-    vu0_v4 unk_20;     /* 0x20 */
+    vu0_v4 velocity;      /* 0x00 */
+    vu0_v4 spin;     /* 0x10 */
+    vu0_v4 center_offset;     /* 0x20 */
     s32 timer;      /* 0x30 */
     s32 flags;      /* 0x34 */
-    f32 unk_38;        /* 0x38 */
+    f32 gravity;        /* 0x38 */
 } DebrisL13Vars;
 
 typedef struct {
@@ -77,7 +77,7 @@ void debris_l13_update_us(M_00336530 *m) {
         }
         break;
     case 2:
-        vec_rotate_by_matrix_us(&p, &v->unk_20, &m->mtx);
+        vec_rotate_by_matrix_us(&p, &v->center_offset, &m->mtx);
         vec_add_ab(&p, &p, &m->pos);
         if (v->flags & 2) {
             explosion_l13_fireball_burst_us(m, &p, 0.3f, 10.0f, -1);
@@ -95,16 +95,16 @@ void debris_l13_update_us(M_00336530 *m) {
         break;
     }
 
-    mat3_from_euler_vu0_us(rot, &v->unk_10);
-    vec_rotate_by_matrix_us(&p, &v->unk_20, &m->mtx);
+    mat3_from_euler_vu0_us(rot, &v->spin);
+    vec_rotate_by_matrix_us(&p, &v->center_offset, &m->mtx);
     matrix_multiply_us(&m->mtx, rot, &m->mtx);
-    vec_rotate_by_matrix_us(&q, &v->unk_20, &m->mtx);
+    vec_rotate_by_matrix_us(&q, &v->center_offset, &m->mtx);
     vec_sub_ba(&d, &q, &p);
     vec_sub_ab(&m->pos, &m->pos, &d);
-    vec_add_ba(&m->pos, &m->pos, &v->unk_00);
-    r = v->unk_20.w;
-    v->unk_00.z = v->unk_00.z - v->unk_38;
-    vec_rotate_by_matrix_us(&t, &v->unk_20, &m->mtx);
+    vec_add_ba(&m->pos, &m->pos, &v->velocity);
+    r = v->center_offset.w;
+    v->velocity.z = v->velocity.z - v->gravity;
+    vec_rotate_by_matrix_us(&t, &v->center_offset, &m->mtx);
     vec_add_ab(&t, &t, &m->pos);
     if (coll_sphere_push(&t, r, 0, m)) {
         vec_set_length_us(&coll_hit_normal_l13_us, &coll_hit_normal_l13_us, 1.0f);
@@ -117,9 +117,9 @@ void debris_l13_update_us(M_00336530 *m) {
             vec_set_length_us(v, v, len);
             vec3_cross_us(&axis, &coll_hit_normal_l13_us, v);
             vec_set_length_us(&axis, &axis, 1.0f);
-            quaternion_from_axis_angle_us(&axis, &axis, vec_length_us(&v->unk_10));
+            quaternion_from_axis_angle_us(&axis, &axis, vec_length_us(&v->spin));
             mat4_from_quat_frontbin_us(&axis, mtx);
-            matrix_to_angles_us(mtx, &v->unk_10);
+            matrix_to_angles_us(mtx, &v->spin);
         }
     }
 }

@@ -16,7 +16,7 @@ extern void moby_point_position_us(u8 *, s32, void *);
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0x68];
-    /* 0x68 */ u8 *unk_68;
+    /* 0x68 */ u8 *pvar;
 } RingGrabberSpawnData;
 
 
@@ -35,7 +35,7 @@ struct Moby *ring_grabber_spawn_us(RingGrabberSpawnData *a0, s32 a1, f32 f) {
         pv->unk_28 = 0;
         pv->unk_2C = 0;
         pv->joint = a1;
-        s = a0->unk_68;
+        s = a0->pvar;
         moby_point_position_us(*(u8 **)s, a1, &pv->position);
         moby_point_position_us(*(u8 **)s, a1 - 0x20, pv);
         pv->owner = *(s32 *)s;

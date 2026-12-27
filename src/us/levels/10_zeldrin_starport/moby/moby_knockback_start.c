@@ -45,7 +45,7 @@ s32 moby_knockback_start_us(struct Moby *m, struct MobyKnockbackStartKnock *hit,
     o.a = hit->unk_1C;
     o.b = hit->unk_20;
     ok = 1;
-    o.g = hit->unk_2C;
+    o.g = hit->scale;
     switch (type) {
     default:
     case 1:
@@ -60,8 +60,8 @@ s32 moby_knockback_start_us(struct Moby *m, struct MobyKnockbackStartKnock *hit,
             } else if (hit->sequence_11 != 0xFF) {
                 o.a = o.a * 0.5f;
                 o.b = o.b * 0.5f;
-                o.minus_one = (f32) hit->unk_6C;
-                o.minus_one2 = (f32) hit->unk_6D;
+                o.minus_one = (f32) hit->loop_sound;
+                o.minus_one2 = (f32) hit->sound_slot;
                 armed_walker_anim_blend(m, hit->sequence_11, 3, 3);
             } else {
                 ok = 0;
@@ -80,8 +80,8 @@ s32 moby_knockback_start_us(struct Moby *m, struct MobyKnockbackStartKnock *hit,
             } else if (hit->sequence_12 != 0xFF) {
                 o.a = o.a * 0.75f;
                 o.b = o.b * 0.75f;
-                o.minus_one = (f32) hit->unk_6E;
-                o.minus_one2 = (f32) hit->unk_6F;
+                o.minus_one = (f32) hit->anim_trigger_count;
+                o.minus_one2 = (f32) hit->shadow_range;
                 armed_walker_anim_blend(m, hit->sequence_12, 3, 3);
             } else {
                 ok = 0;
@@ -160,9 +160,9 @@ s32 moby_knockback_start_us(struct Moby *m, struct MobyKnockbackStartKnock *hit,
         if (vec_length_us(vec) < f21) {
             vec_set_length_us(vec, vec, f21);
         }
-        vec_scale_us(&hit->unk_80, vec, o.a);
+        vec_scale_us(&hit->bsphere_class, vec, o.a);
         vec_set_length_us(&buf[2], &buf[1], -o.b * f20);
-        vec_add_ab(&hit->unk_80, &hit->unk_80, &buf[2]);
+        vec_add_ab(&hit->bsphere_class, &hit->bsphere_class, &buf[2]);
     } else {
         steer_reaction_direction_us(m, vec, vec, 5.0f, 0.7853982f, 4.0f);
         f20 = 1.0f;
@@ -172,22 +172,22 @@ s32 moby_knockback_start_us(struct Moby *m, struct MobyKnockbackStartKnock *hit,
         if (vec->from.z < f20) {
             vec->from.z = f20;
         }
-        hit->unk_80.x = *(f32 *)vec * o.a;
-        hit->unk_80.y = vec->from.y * o.a;
-        hit->unk_80.z = vec->from.z * o.b;
+        hit->bsphere_class.x = *(f32 *)vec * o.a;
+        hit->bsphere_class.y = vec->from.y * o.a;
+        hit->bsphere_class.z = vec->from.z * o.b;
         hit->angle = angle_add_us(fast_atan2_us(*(f32 *)vec, vec->from.y), 3.14159f);
     }
     if (hit->unk_76 != 0 && type < 4) {
-        hit->unk_4C = 0.0f;
+        hit->anim_step = 0.0f;
         hit->unk_50 = 0.0f;
         hit->minus_one = -1.0f;
         hit->minus_one2 = -1.0f;
     } else {
         hit->minus_one = o.minus_one;
         hit->minus_one2 = o.minus_one2;
-        hit->unk_4C = o.c;
+        hit->anim_step = o.c;
         hit->unk_50 = o.d;
-        hit->unk_2C = o.g;
+        hit->scale = o.g;
     }
     return 1;
     }

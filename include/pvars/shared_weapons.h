@@ -4,6 +4,7 @@
 /* Pvars, the own data behind Moby.pvars, of the moby classes in the shared weapons code.
    Fields named unk_XX are read or written, but their meaning is not known. */
 
+#include "structs/shared_gameplay_records.h"
 #include "common.h"
 #include "vu0.h"
 #include "structs/enemy.h"
@@ -79,8 +80,7 @@ struct AutoTurretVars {
 /* Used by battledrone_has_clear_shot. */
 struct BattledroneHasClearShotVars {
     /* 0x000 */ u8 unk_00[0x220];
-    /* 0x220 */ vu0_v4 target_pos;
-    /* 0x230 */ s32 unk_230;
+    /* 0x220 */ struct TargetInfo target_info;
 };
 
 /* Used by beam_l01_effect_draw, beam_l30_effect_update and jittery_beam_update. */
@@ -170,7 +170,7 @@ struct Bomb2Vars {
     /* 0x00 */ vu0_v4 unk_00;
     /* 0x10 */ f32 spin_x;
     /* 0x14 */ f32 spin_y;
-    /* 0x18 */ s32 unk_18;
+    /* 0x18 */ s32 landed;
     /* 0x1C */ u8 unk_1C[0x24];
     /* 0x40 */ s32 launcher;
     /* 0x44 */ s32 gravity;
@@ -240,7 +240,7 @@ struct DreadBlastVars {
 /* Used by dread_flame_particles_update. */
 struct DreadFlameParticlesVars {
     /* 0x00 */ u8 unk_00[0x14];
-    /* 0x14 */ s32 unk_14;
+    /* 0x14 */ s32 timer;
 };
 
 /* Used by drone_shot_spawn. */
@@ -589,31 +589,11 @@ struct LaserReceiverVars {
 
 /* Used by machine_gun_enemy_die, machine_gun_enemy_init and 4 more. */
 struct MachineGunEnemyVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
-    /* 0x070 */ f32 unk_70;
-    /* 0x074 */ f32 unk_74;
-    /* 0x078 */ f32 unk_78;
-    /* 0x07C */ f32 unk_7C;
-    /* 0x080 */ f32 unk_80;
-    /* 0x084 */ f32 unk_84;
-    /* 0x088 */ f32 unk_88;
-    /* 0x08C */ f32 unk_8C;
-    /* 0x090 */ u8 unk_90[0xc];
-    /* 0x09C */ f32 unk_9C;
-    /* 0x0A0 */ f32 unk_A0;
-    /* 0x0A4 */ u8 unk_A4[4];
-    /* 0x0A8 */ s32 unk_A8;
-    /* 0x0AC */ u8 unk_AC[0x64];
-    /* 0x110 */ vu0_v4 unk_110;
-    /* 0x120 */ u8 unk_120[4];
-    /* 0x124 */ f32 goal_124;
-    /* 0x128 */ u8 unk_128[0x38];
+    /* 0x070 */ struct WalkerRecord walker;
     /* 0x160 */ struct HitReaction reaction;
-    /* 0x220 */ vu0_v4 goal_220;
-    /* 0x230 */ u8 unk_230[4];
-    /* 0x234 */ s16 unk_234;
-    /* 0x236 */ u8 unk_236[0xa];
+    /* 0x220 */ struct TargetInfo target_info;
     /* 0x240 */ u8 unk_240[0x20];
     /* 0x260 */ u8 unk_260[0x80];
     /* 0x2E0 */ s32 zone_2E0;
@@ -624,7 +604,7 @@ struct MachineGunEnemyVars {
     /* 0x2F4 */ u8 unk_2F4[2];
     /* 0x2F6 */ s16 timer_2F6;
     /* 0x2F8 */ s32 unk_2F8;
-    /* 0x2FC */ s32 unk_2FC;
+    /* 0x2FC */ s32 path_index;
     /* 0x300 */ struct SpringJointLayer layer_300;
     /* 0x380 */ struct SpringJointLayer layer_380;
     /* 0x400 */ u8 unk_400[4];
@@ -655,11 +635,8 @@ struct MachineGunEnemyFireVars {
 /* Used by machine_gun_turret_aim. */
 struct MachineGunTurretAimVars {
     /* 0x000 */ u8 unk_00[0x130];
-    /* 0x130 */ vu0_v4 target_pos;
-    /* 0x140 */ void *unk_140;
-    /* 0x144 */ u8 unk_144[8];
-    /* 0x14C */ s16 unk_14C;
-    /* 0x14E */ u8 unk_14E[0x52];
+    /* 0x130 */ struct TargetInfo target_info;
+    /* 0x150 */ u8 unk_150[0x50];
     /* 0x1A0 */ struct SpringJointLayer layer;
 };
 

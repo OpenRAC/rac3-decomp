@@ -69,10 +69,10 @@ struct CameraStatusFlagsRecord {
 
 /* Used by tether_link_update. */
 struct DaxxRopeLinkLinked {
-    /* 0x00 */ u8 unk_00[0xaa];
-    /* 0xAA */ s16 unk_AA;
-    /* 0xAC */ u8 unk_AC[0x14];
-    /* 0xC0 */ vu0_v4 unk_C0;
+    /* 0x00 */ u8 bsphere[0xaa];
+    /* 0xAA */ s16 oclass;
+    /* 0xAC */ u8 pose_key[0x14];
+    /* 0xC0 */ vu0_v4 matrix;
     /* 0xD0 */ vu0_v4 unk_D0;
 };
 
@@ -144,12 +144,12 @@ struct FloorButtonIsPressedRecord {
 
 /* Used by daxx_rope_link_update and tether_link_update. */
 struct TetherLinkLinked8 {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 unk_10;
-    /* 0x20 */ u8 unk_20[0x8a];
-    /* 0xAA */ s16 unk_AA;
-    /* 0xAC */ u8 unk_AC[0x44];
-    /* 0xF0 */ vu0_v4 unk_F0;
+    /* 0x00 */ u8 bsphere[0x10];
+    /* 0x10 */ vu0_v4 position;
+    /* 0x20 */ u8 state[0x8a];
+    /* 0xAA */ s16 oclass;
+    /* 0xAC */ u8 pose_key[0x44];
+    /* 0xF0 */ vu0_v4 rotation;
 };
 
 #endif

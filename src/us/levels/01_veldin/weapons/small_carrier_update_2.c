@@ -26,8 +26,8 @@ void small_carrier_seat_riders_us(void *a0, SmallCarrierRiderLinks *p) {
     struct Moby *r;
     s16 *q;
     s32 i;
-    if (p->unk_324 != -1) {
-        r = (struct Moby *)(moby_array_base_veldin_us + (p->unk_324 << 8));
+    if (p->moby_index != -1) {
+        r = (struct Moby *)(moby_array_base_veldin_us + (p->moby_index << 8));
         if (r->cur_seq != 5) moby_anim_blend_us(r, 5, 0, 7);
         moby_attach_to_joint(a0, r, 1, 0);
         r->collision = 0;

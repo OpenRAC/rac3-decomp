@@ -60,22 +60,22 @@ void arena_beam_enemy_common_us(struct Moby *obj) {
     }
     if (enemy_take_hit_us(obj, &p->reaction, 0, 0, 0) != 0) {
         arena_record_damage((s32)p->controller, f, p->damage.health);
-        p->unk_188 = p->unk_188 & ~0x10;
+        p->walker_flags = p->walker_flags & ~0x10;
         arena_group_attack_order_release(obj);
     }
-    if (p->unk_228 == 1) {
+    if (p->ground_material == 1) {
         qzero(v90);
         damage_queue_add(obj, obj, 0x10000, v90, v90, (f32)p->damage.max_health);
-    } else if (p->damage.unk_2E != 0 || p->damage.unk_30 != 0 || p->damage.life_state == 2) {
+    } else if (p->damage.swallowed != 0 || p->damage.sucked_in != 0 || p->damage.life_state == 2) {
         enemy_group_kill(obj);
         return;
     }
     arena_enemy_targeting_update(obj);
-    if ((p->unk_188 & 0x10) != 0) {
+    if ((p->walker_flags & 0x10) != 0) {
         if (obj->state == 0xB) {
             yaw = fast_atan2_us(p->unk_520.x - obj->position.x, p->unk_520.y - obj->position.y);
         } else {
-            yaw = fast_atan2_us(p->unk_130.x - obj->position.x, p->unk_130.y - obj->position.y);
+            yaw = fast_atan2_us(p->target_info.position.x - obj->position.x, p->target_info.position.y - obj->position.y);
         }
         g = angle_sub_us(yaw, obj->rotation.z);
         p->layer_260.target.z = g;
@@ -90,9 +90,9 @@ void arena_beam_enemy_common_us(struct Moby *obj) {
     joint_layer_drive(obj, &p->layer_2E0, 5, 0.03f, 0.3f);
     joint_layer_drive(obj, &p->layer_360, 3, 0.03f, 0.3f);
     joint_layer_drive(obj, &p->layer_3E0, 4, 0.03f, 0.3f);
-    if (p->unk_144 == 1) {
+    if (p->target_info.valid == 1) {
         moby_point_position_us(obj, 7, v90);
-        t = p->target;
+        t = p->target_info.target;
         yaw = fast_atan2_us(t->position.x - v90[0], t->position.y - v90[1]);
         g = angle_wrap_us(yaw - p->layer_260.rotation.z - obj->rotation.z);
         p->layer_460.target.z = g;
@@ -101,8 +101,8 @@ void arena_beam_enemy_common_us(struct Moby *obj) {
         } else if (g < -0.7853982f) {
             p->layer_460.target.z = -0.7853982f;
         }
-        pos_d = vec_distance_xy_us(v90, (u8 *)p->target + 0x10);
-        t = p->target;
+        pos_d = vec_distance_xy_us(v90, (u8 *)p->target_info.target + 0x10);
+        t = p->target_info.target;
         g = -fast_atan2_us(pos_d, t->position.z - v90[2]);
         p->layer_460.target.y = g;
         if (g > 0.2617994f) {

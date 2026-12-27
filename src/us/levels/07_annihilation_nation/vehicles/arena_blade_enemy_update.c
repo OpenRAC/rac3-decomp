@@ -77,28 +77,28 @@ void arena_blade_enemy_update_us(struct Moby *obj) {
         }
         break;
     case 3: {
-        u8 *base = annihilation_moby_base_us + (s->unk_3AC << 8);
+        u8 *base = annihilation_moby_base_us + (s->moby_index << 8);
         teleport_fade_start(obj, base + 0x10, base + 0xF0, 0, 2, 3, 0x2D, 0x2D, 0xFF8040, 0x8F1010);
         arena_blade_enemy_begin(obj);
         break;
     }
     case 4:
         if (moby_state_entered(obj) != 0) {
-            s32 *p = map_path_table_annihilation_us[s->unk_398];
+            s32 *p = map_path_table_annihilation_us[s->path_index];
             s32 v;
             s->unk_214 = p;
             tmp.q = *(vu0_q *)&obj->position;
             v = path_nearest_point(&tmp, p, 0);
-            s->unk_218 = v;
+            s->path_point = v;
             if ((p[0] >> 1) < (s16)v) {
-                s->unk_21A = 0;
+                s->path_end_point = 0;
             } else {
-                s->unk_21A = *(u16 *)p - 1;
+                s->path_end_point = *(u16 *)p - 1;
             }
         }
         if (arena_blade_enemy_may_engage(obj) != 0) {
             arena_blade_enemy_set_state_us(obj, 0xA);
-        } else if (walker_follow_path_by_index(obj, s->unk_398) != 0) {
+        } else if (walker_follow_path_by_index(obj, s->path_index) != 0) {
             arena_blade_enemy_set_state_us(obj, 4);
         }
         break;
@@ -116,17 +116,17 @@ void arena_blade_enemy_update_us(struct Moby *obj) {
         break;
     case 6:
         if (moby_state_entered(obj) != 0) {
-            s32 *p = map_path_table_annihilation_us[s->unk_39C];
+            s32 *p = map_path_table_annihilation_us[s->path_index2];
             s32 v;
             s->unk_214 = p;
             tmp.q = *(vu0_q *)&obj->position;
             v = path_nearest_point(&tmp, p, 1);
-            s->unk_218 = v;
-            s->unk_21A = 0;
+            s->path_point = v;
+            s->path_end_point = 0;
         }
         if (arena_blade_enemy_may_engage(obj) != 0) {
             arena_blade_enemy_set_state_us(obj, 0xB);
-        } else if (walker_follow_path_by_index(obj, s->unk_39C) != 0) {
+        } else if (walker_follow_path_by_index(obj, s->path_index2) != 0) {
             arena_blade_enemy_patrol(obj);
         }
         break;
@@ -157,30 +157,30 @@ void arena_blade_enemy_update_us(struct Moby *obj) {
         break;
     case 11:
         if (moby_state_entered(obj) != 0) {
-            s32 *p = map_path_table_annihilation_us[s->unk_39C];
+            s32 *p = map_path_table_annihilation_us[s->path_index2];
             s32 v;
             s->unk_214 = p;
             tmp.q = *(vu0_q *)&obj->position;
             v = path_nearest_point(&tmp, p, 1);
-            s->unk_218 = v;
-            s->unk_21A = *(u16 *)p - 1;
+            s->path_point = v;
+            s->path_end_point = *(u16 *)p - 1;
         }
         if (arena_blade_enemy_may_engage(obj) == 0) {
             arena_blade_enemy_set_state_us(obj, 9);
-        } else if (walker_follow_path_by_index(obj, s->unk_39C) != 0) {
+        } else if (walker_follow_path_by_index(obj, s->path_index2) != 0) {
             arena_blade_enemy_set_state_us(obj, 0xC);
         }
         break;
     case 12:
         if (moby_state_entered(obj) != 0) {
-            struct ArenaBladeEnemyRecord *q = &s->unk_150;
+            struct ArenaBladeEnemyRecord *q = &s->walker_radius;
             q->unk_38 |= 0x10;
         }
-        walker_step_facing_point(obj, &s->point);
+        walker_step_facing_point(obj, &s->target_info.position);
         if (arena_blade_enemy_may_engage(obj) == 0) {
             arena_blade_enemy_set_state_us(obj, 9);
         } else if (timer_tick_short_us(&s->timer_4F8) != 0) {
-            d = dist2_xy(&obj->position, &s->point);
+            d = dist2_xy(&obj->position, &s->target_info.position);
             if (d < 6.25f) {
                 arena_blade_enemy_swing(obj);
             }
@@ -213,7 +213,7 @@ void arena_blade_enemy_update_us(struct Moby *obj) {
         break;
     case 16:
         if (moby_state_entered(obj) != 0) {
-            struct ArenaBladeEnemyRecord *q = &s->unk_150;
+            struct ArenaBladeEnemyRecord *q = &s->walker_radius;
             s32 *p;
             s32 v;
 
@@ -228,11 +228,11 @@ void arena_blade_enemy_update_us(struct Moby *obj) {
             s->unk_214 = p;
             tmp.q = *(vu0_q *)&obj->position;
             v = path_nearest_point(&tmp, p, 0);
-            s->unk_218 = v;
+            s->path_point = v;
             if ((p[0] >> 1) < (s16)v) {
-                s->unk_21A = 0;
+                s->path_end_point = 0;
             } else {
-                s->unk_21A = *(u16 *)p - 1;
+                s->path_end_point = *(u16 *)p - 1;
             }
         }
         if (arena_blade_enemy_may_engage(obj) != 0) {
@@ -251,7 +251,7 @@ void arena_blade_enemy_update_us(struct Moby *obj) {
         break;
     case 17:
         if (moby_state_entered(obj) != 0) {
-            struct ArenaBladeEnemyRecord *q = &s->unk_150;
+            struct ArenaBladeEnemyRecord *q = &s->walker_radius;
             f32 ang;
             q->unk_38 |= 0x10;
             q->unk_20 = 0.1388889f;
@@ -264,7 +264,7 @@ void arena_blade_enemy_update_us(struct Moby *obj) {
             tmp.v.x = fast_cos_us(ang) * s->unk_3A8;
             tmp.v.y = fast_sin_us(ang) * s->unk_3A8;
             tmp.v.z = 0.0f;
-            vec_add_ba(&s->point2, (cuboids_annihilation_us + (s->unk_3A4 << 7) + 0x30), &tmp.v);
+            vec_add_ba(&s->point2, (cuboids_annihilation_us + (s->cuboid_index << 7) + 0x30), &tmp.v);
         }
         if (arena_blade_enemy_may_engage(obj) != 0) {
             s->timer_4F6 += 1;

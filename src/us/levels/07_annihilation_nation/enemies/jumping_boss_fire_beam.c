@@ -31,19 +31,19 @@ void jumping_boss_fire_beam_us(struct Moby *obj, s32 shot) {
 
     moby_point_position_us(obj, id, &a);
     one = 1.0f;
-    ratio = angle_between_us(jumping_boss_lead_yaw(obj, &vars->point), obj->rotation.z) / 0.5235988f;
+    ratio = angle_between_us(jumping_boss_lead_yaw(obj, &vars->target_info.position), obj->rotation.z) / 0.5235988f;
     if (ratio > one) {
         ratio = one;
     }
     s = -0.5f;
     t = cosine_ease_us(s, -2.0f, ratio);
-    b = vars->point;
+    b = vars->target_info.position;
     b.z = b.z + t;
     ang = fast_atan2_us(vec_distance_xy_us(&a, &b), b.z - a.z);
     if (vars->unk_31A != 0) {
         ang = ang * ((f32)vars->unk_31A / 90.0f + one);
     }
-    beam_shot_spawn(obj, &a, obj->rotation.z, -ang, vars->damage);
+    beam_shot_spawn(obj, &a, obj->rotation.z, -ang, vars->damage_record.damage);
     if ((u8)(vars->unk_31D - 1) < 2) {
         s = 0.5f;
     }

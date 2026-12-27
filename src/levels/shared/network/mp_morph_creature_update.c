@@ -122,8 +122,8 @@ void mp_morph_creature_update(struct Moby *moby) {
     }
     moby->hit = 0xFF;
     blob_shadow_add(moby, 0.5f);
-    timer_tick(&pvars->unk_80);
-    if (pvars->unk_80 == 0 && player != 0 && player->is_local != 0) {
+    timer_tick(&pvars->timer);
+    if (pvars->timer == 0 && player != 0 && player->is_local != 0) {
         hero_morph_end_send_mp(player, 1, 0, 0);
         return;
     }
@@ -153,7 +153,7 @@ void mp_morph_creature_update(struct Moby *moby) {
         moby->anim_speed = 1.0f;
         if (((MorphCreaturePad *)player->pad)->hands_off_stick == 0) {
             moby_set_state(moby, 4, -1);
-            pvars->unk_90 = (rand_int_mp(400, 600) * 5 + 2) / 6;
+            pvars->timer2 = (rand_int_mp(400, 600) * 5 + 2) / 6;
             if (moby->cur_seq != 2) {
                 moby_anim_blend(moby, 2, 0, 3);
             }
@@ -163,19 +163,19 @@ void mp_morph_creature_update(struct Moby *moby) {
             buttons = ((MorphCreaturePad *)player->pad)->pressed;
             if (buttons & jump_mask) {
                 moby_set_state(moby, 6, -1);
-                pvars->unk_90 = (rand_int_mp(180, 360) * 5 + 2) / 6;
+                pvars->timer2 = (rand_int_mp(180, 360) * 5 + 2) / 6;
                 if (moby->cur_seq != 5) {
                     moby_anim_blend(moby, 5, 0, 3);
                 }
             } else if (buttons & 0x80) {
                 moby_set_state(moby, 5, -1);
-                pvars->unk_90 = (rand_int_mp(180, 360) * 5 + 2) / 6;
+                pvars->timer2 = (rand_int_mp(180, 360) * 5 + 2) / 6;
                 if (moby->cur_seq != 3) {
                     moby_anim_blend(moby, 3, 0, 8);
                 }
             } else if (buttons & 0x20) {
                 moby_set_state(moby, 7, -1);
-                pvars->unk_90 = (rand_int_mp(180, 360) * 5 + 2) / 6;
+                pvars->timer2 = (rand_int_mp(180, 360) * 5 + 2) / 6;
                 if (moby->cur_seq != 4) {
                     moby_anim_blend(moby, 4, 0, 8);
                 }
@@ -217,9 +217,9 @@ void mp_morph_creature_update(struct Moby *moby) {
         if ((moby->anim_flags & 2) && moby->cur_seq != 3) {
             moby_anim_blend(moby, 3, 0, 8);
         }
-        if (timer_tick(&pvars->unk_90) != 0) {
+        if (timer_tick(&pvars->timer2) != 0) {
             moby_set_state(moby, 1, -1);
-            pvars->unk_90 = (rand_int_mp(120, 600) * 5 + 2) / 6;
+            pvars->timer2 = (rand_int_mp(120, 600) * 5 + 2) / 6;
             if (moby->cur_seq != rand_below_mp(2)) {
                 moby_anim_blend(moby, rand_below_mp(2), 0, 8);
             }
@@ -228,7 +228,7 @@ void mp_morph_creature_update(struct Moby *moby) {
     case 6:
         if (moby->anim_flags & 2) {
             moby_set_state(moby, 1, -1);
-            pvars->unk_90 = (rand_int_mp(120, 600) * 5 + 2) / 6;
+            pvars->timer2 = (rand_int_mp(120, 600) * 5 + 2) / 6;
             if (moby->cur_seq != rand_below_mp(2)) {
                 anim = rand_below_mp(2);
                 goto set_anim;
@@ -239,7 +239,7 @@ void mp_morph_creature_update(struct Moby *moby) {
         mp_hero_clear_move_speeds(player);
         if (moby->anim_flags & 2) {
             moby_set_state(moby, 1, -1);
-            pvars->unk_90 = (rand_int_mp(120, 600) * 5 + 2) / 6;
+            pvars->timer2 = (rand_int_mp(120, 600) * 5 + 2) / 6;
             if (moby->cur_seq != rand_below_mp(2)) {
                 moby_anim_blend(moby, rand_below_mp(2), 0, 8);
             }
@@ -248,26 +248,26 @@ void mp_morph_creature_update(struct Moby *moby) {
     case 4:
         if (((MorphCreaturePad *)player->pad)->hands_off_stick != 0) {
             moby_set_state(moby, 1, -1);
-            pvars->unk_90 = (rand_int_mp(400, 600) * 5 + 2) / 6;
+            pvars->timer2 = (rand_int_mp(400, 600) * 5 + 2) / 6;
         }
         moby->anim_speed = morph_creature_anim_speed;
         jump_mask = hero_pad_button_for_mp(0x40, 0);
         buttons = ((MorphCreaturePad *)player->pad)->pressed;
         if (buttons & jump_mask) {
             moby_set_state(moby, 6, -1);
-            pvars->unk_90 = (rand_int_mp(180, 360) * 5 + 2) / 6;
+            pvars->timer2 = (rand_int_mp(180, 360) * 5 + 2) / 6;
             if (moby->cur_seq != 5) {
                 moby_anim_blend(moby, 5, 0, 8);
             }
         } else if (buttons & 0x80) {
             moby_set_state(moby, 5, -1);
-            pvars->unk_90 = (rand_int_mp(180, 360) * 5 + 2) / 6;
+            pvars->timer2 = (rand_int_mp(180, 360) * 5 + 2) / 6;
             if (moby->cur_seq != 3) {
                 moby_anim_blend(moby, 3, 0, 8);
             }
         } else if (buttons & 0x20) {
             moby_set_state(moby, 7, -1);
-            pvars->unk_90 = (rand_int_mp(180, 360) * 5 + 2) / 6;
+            pvars->timer2 = (rand_int_mp(180, 360) * 5 + 2) / 6;
             anim = 4;
             if (moby->cur_seq != anim) {
             set_anim:

@@ -14,32 +14,30 @@
 
 
 typedef struct {
-    u8 unk_00[0xA4];
-    f32 unk_A4;
-    u8 unk_A8[0x188];
-    struct Moby *unk_230;
-    s16 unk_234;
-    u8 unk_236[0xA];
-    s32 unk_240;
-    s32 unk_244;
-    f32 unk_248;
-    s32 unk_24C;
-    f32 goal_x;
-    f32 angle_x;
-    f32 unk_258;
-    u8 unk_25C[8];
-    s32 unk_264;
-    s32 next;
-    f32 unk_26C;
-    s32 unk_270;
-    s32 unk_274;
-    s32 sound;
-    s32 unk_27C;
-    u8 unk_280[8];
-    f32 unk_288;
-    u8 unk_28C[4];
-    u8 point[0x20];
-    u8 unk_2B0[4];
+    /* 0x000 */ u8  unk_00[0x70];
+    /* 0x070 */ struct WalkerRecord walker;
+    /* 0x160 */ struct HitReaction reaction;
+    /* 0x220 */ struct TargetInfo target_info;
+    /* 0x240 */ s32  lights_on;
+    /* 0x244 */ s32  path_index;
+    /* 0x248 */ f32  z_speed;
+    /* 0x24C */ s32  shot_pending;
+    /* 0x250 */ f32  goal_x;
+    /* 0x254 */ f32  angle_x;
+    /* 0x258 */ f32  hover_height;
+    /* 0x25C */ u8  unk_25C[8];
+    /* 0x264 */ s32  end_point;
+    /* 0x268 */ s32  next;
+    /* 0x26C */ f32  path_speed;
+    /* 0x270 */ s32  fire_timer;
+    /* 0x274 */ s32  glow_on;
+    /* 0x278 */ s32  sound;
+    /* 0x27C */ s32  cooldown;
+    /* 0x280 */ u8  unk_280[8];
+    /* 0x288 */ f32  ground_z;
+    /* 0x28C */ u8  unk_28C[4];
+    /* 0x290 */ u8  point[0x20];
+    /* 0x2B0 */ u8  unk_2B0[4];
 } SearchlightDroneVars;
 
 
@@ -128,12 +126,12 @@ void searchlight_drone_update_us(struct Moby *m) {
                 v->sound = moby_play_sound_us(0, 4, m);
             }
         }
-        if (v->unk_27C > 0) {
-            v->unk_234 = 0;
-            v->unk_230 = 0;
+        if (v->cooldown > 0) {
+            v->target_info.valid = 0;
+            v->target_info.target = 0;
         }
-        if (v->unk_234 == 1) {
-            v->unk_27C = 600;
+        if (v->target_info.valid == 1) {
+            v->cooldown = 600;
             moby_set_state(m, 3, 2);
         }
         angle_approach(&v->angle_x, 1.5707964f, &v->goal_x, 0.00043633234f, 0.00043633234f, 0.026179942f, 0);
@@ -157,14 +155,14 @@ void searchlight_drone_update_us(struct Moby *m) {
                 v->sound = moby_play_sound_us(2, 4, m);
             }
         }
-        if (v->unk_230 != 0) {
-            struct DamageRecord *p = moby_damage_record_us(v->unk_230);
+        if (v->target_info.target != 0) {
+            struct DamageRecord *p = moby_damage_record_us(v->target_info.target);
             if (p != 0) {
                 p->unk_31[0] = 0xFF;
             }
         }
-        if (v->unk_234 == 0 || v->unk_27C == 0) {
-            v->unk_27C = 600;
+        if (v->target_info.valid == 0 || v->cooldown == 0) {
+            v->cooldown = 600;
             moby_set_state(m, 4, 1);
         }
         break;
@@ -175,54 +173,54 @@ void searchlight_drone_update_us(struct Moby *m) {
     switch (m->state) {
     case 1:
         moby_state_entered(m);
-        if (v->unk_244 >= 0) {
+        if (v->path_index >= 0) {
             moby_set_state(m, 2, -1);
         } else {
             walker_step_facing_point(m, v->point);
         }
         break;
     case 2: {
-        struct MapPathTable *path = D_L19_0021D500_003A92C8[v->unk_244];
-        s32 dir = (v->unk_264 < v->next) ? -1 : 1;
+        struct MapPathTable *path = D_L19_0021D500_003A92C8[v->path_index];
+        s32 dir = (v->end_point < v->next) ? -1 : 1;
         s32 next = v->next + dir;
         f32 len;
         a = *(((vu0_v4 *)&path->pts[0].x) + next);
         vec_sub_ba(&b, &a, &m->position);
         len = vec_length_xy_us(&b);
         speed = 0.0f;
-        approach_eased_us(&speed, len, &v->unk_26C, 0.0016666667f, 0.0016666667f, 0.050000004f);
+        approach_eased_us(&speed, len, &v->path_speed, 0.0016666667f, 0.0016666667f, 0.050000004f);
         vec_set_length_us(&b, &b, speed);
         walker_move_by(m, &b);
         walker_turn_towards(m, fast_atan2_us(b.x, b.y));
         vec_sub_ba(&b, &m->position, &a);
-        if (len < speed || vec_length_xy_us(&b) < v->unk_A4) {
+        if (len < speed || vec_length_xy_us(&b) < v->walker.stop_distance) {
             v->next = next;
             if ((dir > 0 && next >= path->count - 1) || (dir < 0 && next <= 0)) {
                 speed = 0.0f;
-                v->unk_264 = (dir > 0) ? 0 : path->count - 1;
+                v->end_point = (dir > 0) ? 0 : path->count - 1;
             }
         }
         break;
     }
     case 3:
         if (moby_state_entered(m) != 0) {
-            v->unk_274 = 1;
+            v->glow_on = 1;
             if (m->cur_seq != 1) {
                 moby_anim_blend_us(m, 1, 0, 6);
             }
         } else if (m->anim_flags & 2) {
-            v->unk_240 = 1;
+            v->lights_on = 1;
             moby_set_state(m, 5, -1);
         }
         break;
     case 4:
         if (moby_state_entered(m) != 0) {
-            v->unk_274 = 0;
+            v->glow_on = 0;
             if (m->cur_seq != 5) {
                 moby_anim_blend_us(m, 5, 0, 6);
             }
         } else if (m->anim_flags & 2) {
-            v->unk_240 = 0;
+            v->lights_on = 0;
             moby_set_state(m, 1, 1);
         }
         break;
@@ -231,38 +229,38 @@ void searchlight_drone_update_us(struct Moby *m) {
             if (m->cur_seq != 2) {
                 moby_anim_blend_us(m, 2, 0, 6);
             }
-            v->unk_270 = searchlight_drone_fire_interval_us;
+            v->fire_timer = searchlight_drone_fire_interval_us;
         }
-        if (vec_distance_xy_us(&m->position, &v->unk_230->position) > 8.0f) {
+        if (vec_distance_xy_us(&m->position, &v->target_info.target->position) > 8.0f) {
             moby_set_state(m, 6, -1);
         }
-        walker_step(m, &m->position, fast_atan2_us(v->unk_230->position.x - m->position.x, v->unk_230->position.y - m->position.y));
+        walker_step(m, &m->position, fast_atan2_us(v->target_info.target->position.x - m->position.x, v->target_info.target->position.y - m->position.y));
         moby_point_position_us(m, 0, &a);
         {
-            f32 d = vec_distance_xy_us(&a, &v->unk_230->position);
-            f32 ang = -fast_atan2_us(d, v->unk_230->position.z - a.z);
+            f32 d = vec_distance_xy_us(&a, &v->target_info.target->position);
+            f32 ang = -fast_atan2_us(d, v->target_info.target->position.z - a.z);
             angle_approach(&v->angle_x, ang, &v->goal_x, 0.00043633234f, 0.00043633234f, 0.026179942f, 0);
         }
         quat_from_axis_rotation_us(v->unk_2B0, 1, v->angle_x);
-        if (timer_tick_us(&v->unk_270) != 0) {
+        if (timer_tick_us(&v->fire_timer) != 0) {
             moby_anim_blend_us(m, 3, 0, 6);
-            v->unk_24C = 1;
-            v->unk_270 = searchlight_drone_fire_interval_us;
+            v->shot_pending = 1;
+            v->fire_timer = searchlight_drone_fire_interval_us;
         }
-        if (v->unk_24C != 0 && moby_anim_frame_number(m) > (f32)searchlight_drone_fire_anim_frame_us) {
+        if (v->shot_pending != 0 && moby_anim_frame_number(m) > (f32)searchlight_drone_fire_anim_frame_us) {
             s32 i;
-            v->unk_24C = 0;
+            v->shot_pending = 0;
             for (i = 6; i < 8; i++) {
                 s32 t;
                 s32 k;
                 moby_joint_matrix_us(m, i, mtx);
-                vec_sub_ba(&a, &v->unk_230->position, &m->position);
+                vec_sub_ba(&a, &v->target_info.target->position, &m->position);
                 vec_scale_us(&a, &a, 1.1f);
                 vec_add_ba(&b, &m->position, &a);
                 b.z += 0.3f;
                 vec_sub_ab(&c, &b, &mtx[3]);
                 vec_set_length_us(&c, &c, searchlight_drone_shot_speed_us);
-                t = v->unk_230->oclass;
+                t = v->target_info.target->oclass;
                 k = 0;
                 if (t == 0x57) {
                     k = 1;
@@ -273,7 +271,7 @@ void searchlight_drone_update_us(struct Moby *m) {
                 if (t == 0x1BD3) {
                     k = 2;
                 }
-                drone_shot_spawn_us((s32)m, &mtx[3], &c, (s32)v->unk_230, 120, k);
+                drone_shot_spawn_us((s32)m, &mtx[3], &c, (s32)v->target_info.target, 120, k);
             }
         }
         if (m->prev_seq == 3 && (m->anim_flags & 2) && m->cur_seq != 2) {
@@ -281,8 +279,8 @@ void searchlight_drone_update_us(struct Moby *m) {
         }
         break;
     case 6:
-        walker_step_facing_point(m, &v->unk_230->position);
-        if (vec_distance_xy_us(&m->position, &v->unk_230->position) < 8.0f) {
+        walker_step_facing_point(m, &v->target_info.target->position);
+        if (vec_distance_xy_us(&m->position, &v->target_info.target->position) < 8.0f) {
             moby_set_state(m, 5, -1);
         }
         break;
@@ -291,7 +289,7 @@ void searchlight_drone_update_us(struct Moby *m) {
     }
 
     a = m->position;
-    approach_eased_us(&a.z, v->unk_288 + v->unk_258 + rand_range_us(-0.1f, 0.1f), &v->unk_248, 0.0011111111f, 0.0011111111f, 0.033333335f);
+    approach_eased_us(&a.z, v->ground_z + v->hover_height + rand_range_us(-0.1f, 0.1f), &v->z_speed, 0.0011111111f, 0.0011111111f, 0.033333335f);
     vec_sub_ab(&b, &a, &m->position);
     walker_move_by(m, &b);
     draw_callback2_add(searchlight_drone_draw_us, m);

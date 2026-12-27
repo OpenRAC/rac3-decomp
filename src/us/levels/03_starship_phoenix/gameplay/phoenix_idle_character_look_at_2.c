@@ -56,22 +56,22 @@ void phoenix_idle_character_look_at_us(struct Moby *s) {
         }
         if (t->timer_114 != 0) {
             t->timer_114 = 0;
-            *(vu0_q *)&t->unk_100 = *(vu0_q *)&hero_us.pickup_point;
+            *(vu0_q *)&t->target = *(vu0_q *)&hero_us.pickup_point;
         }
     timer:
         if (timer_tick_us(&t->timer_118)) {
             t->timer_118 = (s32)rand_range_us(180.0f, 300.0f);
             dyaw = angle_add_us(s->rotation.z, rand_range_us(-90.0f, 90.0f) * 0.017453292f);
             dpitch = rand_range_us(0.0f, 30.0f) * 0.017453292f;
-            dir_from_angles_us(&t->unk_100, 6.0f, dyaw, dpitch);
-            vec_add_ab(&t->unk_100, &t->unk_100, &s->position);
+            dir_from_angles_us(&t->target, 6.0f, dyaw, dpitch);
+            vec_add_ab(&t->target, &t->target, &s->position);
         }
         if (t->timer_114 != 0) {
             k1 = 0.04f;
             k2 = 0.3f;
             *(vu0_q *)tgt = *(vu0_q *)&hero_us.pickup_point;
         } else {
-            *(vu0_q *)tgt = *(vu0_q *)&t->unk_100;
+            *(vu0_q *)tgt = *(vu0_q *)&t->target;
         }
     }
     if (aim) {

@@ -107,15 +107,15 @@ void patroller_update(struct Moby *moby) {
         case 2:
             walk_flags = walker_step_facing_point(moby, &pvars->point);
             patroller_avoid_watched(moby);
-            if (pvars->unk_B4 != 0) {
-                if (pvars->unk_148 != -1 && pvars->unk_B4 == ((struct Moby *)moby_array) + pvars->unk_148) {
+            if (pvars->walker.contact_moby != 0) {
+                if (pvars->unk_148 != -1 && pvars->walker.contact_moby == ((struct Moby *)moby_array) + pvars->unk_148) {
                     goto walk;
                 }
-                if (pvars->unk_158 != -1 && pvars->unk_B4 == ((struct Moby *)moby_array) + pvars->unk_158) {
+                if (pvars->unk_158 != -1 && pvars->walker.contact_moby == ((struct Moby *)moby_array) + pvars->unk_158) {
                     goto walk;
                 }
                 if (moby_damageable() == 0) {
-                    pvars->unk_174 = pvars->unk_B4;
+                    pvars->unk_174 = pvars->walker.contact_moby;
                     patroller_set_anim(moby, 6, 0, 10);
                     moby_set_state(moby, 5, -1);
                     return;
@@ -168,7 +168,7 @@ void patroller_update(struct Moby *moby) {
                 if (pvars->unk_179 ? pvars->unk_15E == 1 : pvars->unk_15E == -1) {
                     goto fin3;
                 }
-                pvars->unk_17A = 42;
+                pvars->timer = 42;
                 moby_set_state(moby, 4, -1);
                 return;
             }
@@ -210,7 +210,7 @@ void patroller_update(struct Moby *moby) {
             } else {
                 walker_step_in_place(moby);
             }
-            if (timer_tick_short(&pvars->unk_17A) != 0) {
+            if (timer_tick_short(&pvars->timer) != 0) {
                 if (moby->cur_seq != 2) {
                     moby_anim_blend(moby, 2, 0, 7);
                 }
@@ -245,13 +245,13 @@ void patroller_init(struct Moby *moby) {
     if (story_flag_08[0] == 0) {
         if (pvars->unk_17C == 1) {
             moby_remove(moby);
-            moby_remove(moby_array + (pvars->unk_140 << 8));
+            moby_remove(moby_array + (pvars->moby_index << 8));
             return;
         }
     } else {
         if (pvars->unk_17C == 2) {
             moby_remove(moby);
-            moby_remove(moby_array + (pvars->unk_140 << 8));
+            moby_remove(moby_array + (pvars->moby_index << 8));
             return;
         }
     }
@@ -265,18 +265,18 @@ void patroller_init(struct Moby *moby) {
             *(vu0_q *)&moby->position = path->unk_10;
             moby->position.z = raycast_down_height_front(&moby->position, 0, 0, 0.5f);
             *(vu0_q *)&pvars->unk_120 = ((vu0_q *)path)[pvars->unk_15C + 1];
-            pvars->unk_30 = 0.6f;
-            pvars->unk_38 = 1.0f;
-            pvars->unk_34 = 0.4f;
-            pvars->unk_3C = 1.0f;
-            pvars->unk_50 = 0.0050265486f;
-            pvars->unk_40 = 1.4835298f;
-            pvars->unk_60 = 0.34906584f;
-            pvars->unk_5C = 0.00392f;
-            pvars->unk_64 = 0.01f;
-            pvars->unk_58 = 0.050000004f;
-            pvars->unk_4C = 0.25132743f;
-            pvars->unk_54 = 0.0050265486f;
+            pvars->walker.radius = 0.6f;
+            pvars->walker.step_up = 1.0f;
+            pvars->walker.clearance = 0.4f;
+            pvars->walker.step_down = 1.0f;
+            pvars->walker.accel = 0.0050265486f;
+            pvars->walker.max_slope = 1.4835298f;
+            pvars->walker.turn_limit = 0.34906584f;
+            pvars->walker.gravity = 0.00392f;
+            pvars->walker.stop_distance = 0.01f;
+            pvars->walker.max_speed = 0.050000004f;
+            pvars->walker.max_turn_speed = 0.25132743f;
+            pvars->walker.brake = 0.0050265486f;
             patroller_set_anim(moby, 2, 0, 0);
             moby_set_state(moby, 2, -1);
         } else {
@@ -354,7 +354,7 @@ typedef struct {
     /* 0x120 */ vu0_v4 unk_120;
     /* 0x130 */ vu0_v4 unk_130;
     /* 0x140 */ u8 pad140[8];
-    /* 0x148 */ s32 unk_148;
+    /* 0x148 */ s32 moby_index;
     /* 0x14C */ u8 pad14C[0x12];
     /* 0x15E */ s16 unk_15E;
     /* 0x160 */ u8 pad160[0x19];
@@ -369,8 +369,8 @@ f32 patroller_other_ahead(void *moby_arg) {
     vu0_v4 to_other;
     vu0_v4 to_goal;
     E_003971B0 *other;
-    if (pvars->unk_148 != -1) {
-        other = (E_003971B0 *)&moby_array_sda[pvars->unk_148].bsphere;
+    if (pvars->moby_index != -1) {
+        other = (E_003971B0 *)&moby_array_sda[pvars->moby_index].bsphere;
         vec_sub_ba(&to_other, &other->unk_10, &moby->position);
         if (pvars->unk_179 != 0 ? pvars->unk_15E == 1 : pvars->unk_15E == -1) {
             vec_sub_ab(&to_goal, &pvars->unk_120, &moby->position);
@@ -387,7 +387,7 @@ typedef struct {
     char pad0[0x120];
     vu0_q unk_120;
     char pad130[0x18];
-    int unk_148;
+    int moby_index;
     int map_path_index;
     int unk_150;
     int unk_154;
@@ -426,7 +426,7 @@ int patroller_avoid_watched(void *moby) {
                         pvars->node = pvars->node < previous_node ? previous_node : pvars->node;
                     }
                     pvars->unk_120 = path[pvars->node + 1];
-                    if (pvars->unk_148 != -1) patroller_set_direction(moby_array + (pvars->unk_148 << 8), pvars->node, pvars->direction);
+                    if (pvars->moby_index != -1) patroller_set_direction(moby_array + (pvars->moby_index << 8), pvars->node, pvars->direction);
                     return 1;
                 }
             }
@@ -443,7 +443,7 @@ typedef struct {
     int map_path_index;
     int unk_150;
     int unk_154;
-    int unk_158;
+    int moby_index;
 } S_00397390;
 typedef struct {
     /* 0x00 */ s32 count;
@@ -465,9 +465,9 @@ f32 patroller_watched_on_path(void *moby_arg) {
     P_00397390 *path;
     u8 *watched;
     int i;
-    if (pvars->unk_158 != -1 && pvars->map_path_index != -1) {
+    if (pvars->moby_index != -1 && pvars->map_path_index != -1) {
         path = (P_00397390 *)map_path_table[pvars->map_path_index];
-        watched = moby_array + (pvars->unk_158 << 8);
+        watched = moby_array + (pvars->moby_index << 8);
         for (i = pvars->unk_150; i < pvars->unk_154; i++) {
             if (i >= 0 && i + 1 < path->count) {
                 vu0_v4 start;

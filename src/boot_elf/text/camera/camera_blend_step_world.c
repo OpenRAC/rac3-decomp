@@ -217,13 +217,13 @@ typedef struct {
 /* Applies one of a player's camera shakes for this frame and counts its timer down; the
    amplitude fades as the timer runs out. Mode 0 moves the camera along its third axis (up), mode
    1 along its first (forward), and mode 2 rolls it about the first axis with a decaying sine.
-   struct CameraTransform type 6 cancels the shake. */
+   Camera type 6 cancels the shake. */
 void camera_shake_apply(s32 player, CameraShake *shake, s32 mode) {
     vu0_v4 offset;
     vu0_v4 matrix[3];
     struct CameraViewRecord *camera = (struct CameraViewRecord *)&camera_views[player];
     f32 ratio, cube, elapsed, fade, angle;
-    if ((u8 *)camera->unk_50 && ((CameraViewRecordUnk50 *)camera->unk_50)->unk_86 == 6) {
+    if ((u8 *)camera->rgb && ((CameraViewRecordUnk50 *)camera->rgb)->unk_86 == 6) {
         shake->timer = 0;
         shake->duration = 0;
     } else if (shake->timer != 0) {

@@ -4,6 +4,7 @@
 /* Pvars, the own data behind Moby.pvars, of the moby classes in the shared render code.
    Fields named unk_XX are read or written, but their meaning is not known. */
 
+#include "structs/shared_gameplay_records.h"
 #include "common.h"
 #include "vu0.h"
 #include "structs/enemy.h"
@@ -57,38 +58,29 @@ struct Deployable10a9DrawFlyingVars {
 
 /* Used by find_open_move_point, probe_ledge_ahead and 8 more. */
 struct SharpshooterVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
-    /* 0x070 */ f32 unk_70;
-    /* 0x074 */ f32 short_time_74;
-    /* 0x078 */ f32 unk_78;
-    /* 0x07C */ f32 unk_7C;
-    /* 0x080 */ f32 unk_80;
-    /* 0x084 */ u8 unk_84[0x18];
-    /* 0x09C */ f32 unk_9C;
-    /* 0x0A0 */ f32 unk_A0;
-    /* 0x0A4 */ f32 unk_A4;
-    /* 0x0A8 */ u8 unk_A8[0xb8];
+    /* 0x070 */ struct WalkerRecord walker;
     /* 0x160 */ u8 unk_160[0x10];
-    /* 0x170 */ u8 unk_170;
-    /* 0x171 */ u8 unk_171;
-    /* 0x172 */ u8 unk_172;
+    /* 0x170 */ u8 state;
+    /* 0x171 */ u8 light_hit_sequence;
+    /* 0x172 */ u8 heavy_hit_sequence;
     /* 0x173 */ u8 unk_173[3];
-    /* 0x176 */ u8 unk_176;
+    /* 0x176 */ u8 death_sequence;
     /* 0x177 */ u8 unk_177[5];
-    /* 0x17C */ f32 unk_17C;
-    /* 0x180 */ f32 unk_180;
-    /* 0x184 */ f32 unk_184;
-    /* 0x188 */ f32 unk_188;
-    /* 0x18C */ f32 unk_18C;
+    /* 0x17C */ f32 hit_speed;
+    /* 0x180 */ f32 hit_up_speed;
+    /* 0x184 */ f32 hit_acceleration;
+    /* 0x188 */ f32 hit_fall_acceleration;
+    /* 0x18C */ f32 damping;
     /* 0x190 */ f32 half_time_190;
     /* 0x194 */ f32 half_time_194;
-    /* 0x198 */ s16 unk_198;
+    /* 0x198 */ s16 flags;
     /* 0x19A */ u8 unk_19A[2];
     /* 0x19C */ f32 long_time_19C;
     /* 0x1A0 */ u8 unk_1A0[8];
-    /* 0x1A8 */ u8 unk_1A8;
-    /* 0x1A9 */ u8 unk_1A9;
+    /* 0x1A8 */ u8 behavior;
+    /* 0x1A9 */ u8 checks_ground;
     /* 0x1AA */ u8 unk_1AA[0xe];
     /* 0x1B8 */ f32 short_time_1B8;
     /* 0x1BC */ f32 long_time_1BC;
@@ -98,19 +90,16 @@ struct SharpshooterVars {
     /* 0x1CE */ u8 unk_1CE;
     /* 0x1CF */ u8 unk_1CF;
     /* 0x1D0 */ u8 unk_1D0[2];
-    /* 0x1D2 */ u8 unk_1D2;
-    /* 0x1D3 */ u8 unk_1D3;
+    /* 0x1D2 */ u8 death_stop_frame;
+    /* 0x1D3 */ u8 death_end_frame;
     /* 0x1D4 */ u8 unk_1D4[3];
-    /* 0x1D7 */ u8 unk_1D7;
-    /* 0x1D8 */ u8 unk_1D8;
-    /* 0x1D9 */ u8 unk_1D9;
-    /* 0x1DA */ u8 unk_1DA;
-    /* 0x1DB */ u8 unk_1DB;
+    /* 0x1D7 */ u8 no_flinch;
+    /* 0x1D8 */ u8 light_hit_key;
+    /* 0x1D9 */ u8 heavy_hit_key;
+    /* 0x1DA */ u8 death_key;
+    /* 0x1DB */ u8 finish_frame;
     /* 0x1DC */ u8 unk_1DC[0x44];
-    /* 0x220 */ vu0_v4 target_pos;
-    /* 0x230 */ struct Moby *unk_230;
-    /* 0x234 */ s16 unk_234;
-    /* 0x236 */ u8 unk_236[0xa];
+    /* 0x220 */ struct TargetInfo target_info;
     /* 0x240 */ u8 layer[0x80];
     /* 0x2C0 */ s32 zone_2C0;
     /* 0x2C4 */ f32 position_2C4;
@@ -217,7 +206,7 @@ struct LightMobyVars {
 /* Used by linked_hidden_object_update_mp. */
 struct LinkedHiddenObject3Vars {
     /* 0x00 */ u8 unk_00[0x30];
-    /* 0x30 */ s32 unk_30;
+    /* 0x30 */ s32 flag_index;
     /* 0x34 */ u8 unk_34[8];
     /* 0x3C */ s32 linked_index;
 };
@@ -267,44 +256,11 @@ struct NinjabotBladeVars {
 
 /* Used by ninjabot_die, ninjabot_init and ninjabot_pre_update. */
 struct NinjabotVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
-    /* 0x070 */ f32 unk_70;
-    /* 0x074 */ f32 unk_74;
-    /* 0x078 */ f32 unk_78;
-    /* 0x07C */ f32 unk_7C;
-    /* 0x080 */ f32 unk_80;
-    /* 0x084 */ u8 unk_84[0x18];
-    /* 0x09C */ f32 unk_9C;
-    /* 0x0A0 */ f32 unk_A0;
-    /* 0x0A4 */ u8 unk_A4[8];
-    /* 0x0AC */ s32 unk_AC;
-    /* 0x0B0 */ u8 unk_B0[0xb0];
-    /* 0x160 */ u8 unk_160[0x10];
-    /* 0x170 */ u8 unk_170;
-    /* 0x171 */ u8 unk_171;
-    /* 0x172 */ u8 unk_172;
-    /* 0x173 */ u8 unk_173[3];
-    /* 0x176 */ u8 unk_176;
-    /* 0x177 */ u8 unk_177[5];
-    /* 0x17C */ f32 unk_17C;
-    /* 0x180 */ f32 unk_180;
-    /* 0x184 */ f32 unk_184;
-    /* 0x188 */ f32 unk_188;
-    /* 0x18C */ u8 unk_18C[4];
-    /* 0x190 */ f32 unk_190;
-    /* 0x194 */ f32 unk_194;
-    /* 0x198 */ u8 unk_198[4];
-    /* 0x19C */ f32 unk_19C;
-    /* 0x1A0 */ u8 unk_1A0[8];
-    /* 0x1A8 */ u8 unk_1A8;
-    /* 0x1A9 */ u8 unk_1A9;
-    /* 0x1AA */ u8 unk_1AA[0x28];
-    /* 0x1D2 */ u8 unk_1D2;
-    /* 0x1D3 */ u8 unk_1D3;
-    /* 0x1D4 */ u8 unk_1D4[3];
-    /* 0x1D7 */ u8 unk_1D7;
-    /* 0x1D8 */ u8 unk_1D8[0x6e8];
+    /* 0x070 */ struct WalkerRecord walker;
+    /* 0x160 */ struct HitReaction reaction;
+    /* 0x220 */ u8 unk_220[0x6A0];
     /* 0x8C0 */ s32 zone_8C0;
     /* 0x8C4 */ f32 position_8C4;
     /* 0x8C8 */ s32 zone_8C8;

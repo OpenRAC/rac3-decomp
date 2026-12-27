@@ -132,7 +132,7 @@ typedef struct {
 
 
 /*
- * struct HeroJointSpring the moby's yaw toward the target position in its pvars, with the given spring gain and
+ * Springs the moby's yaw toward the target position in its pvars, with the given spring gain and
  * damping.
  */
 static __inline__ void aim_L19(struct Moby *moby, struct AimL19Vars *pvars, f32 gain, f32 damping) {
@@ -213,7 +213,7 @@ void soldier_update(struct Moby *moby) {
         switch (anim_state) {                          /* switch 1; irregular */
         case 0:
             pvars->state = 1;
-            if (pvars->unk_234 == 1 || (moby_is_triggered(moby) != 0 && timer_tick_short(pvars->unk_3A0) != 0)) {
+            if (pvars->target_info.valid == 1 || (moby_is_triggered(moby) != 0 && timer_tick_short(pvars->unk_3A0) != 0)) {
                 group = moby->group;
                 if (group < moby_group_total && moby_groups[group] != 0) {
                     moby_group_set_triggered(group, 1);
@@ -225,7 +225,7 @@ void soldier_update(struct Moby *moby) {
                     moby_set_state(moby, 9, 6);
                 } else if (pvars->unk_3A6 != 0) {
                     moby_set_state(moby, 3, 6);
-                } else if (pvars->unk_234 == 1) {
+                } else if (pvars->target_info.valid == 1) {
                     moby_set_state(moby, 0xC, 2);
                 } else {
                     moby_set_state(moby, 0xC, 1);
@@ -234,7 +234,7 @@ void soldier_update(struct Moby *moby) {
             break;
         case 1:
             moby_set_triggered(moby, 0);
-            if (pvars->unk_234 == anim_state) {
+            if (pvars->target_info.valid == anim_state) {
                 patrol_group = moby->group;
                 if (patrol_group < moby_group_total && moby_groups[patrol_group] != 0) {
                     moby_group_set_triggered(patrol_group, 1);
@@ -245,14 +245,14 @@ void soldier_update(struct Moby *moby) {
         case 2:                                     /* switch 1 */
             moby_set_triggered(moby, 0);
             soldier_smash_moby_ahead(moby);
-            if (pvars->unk_234 == 0) {
+            if (pvars->target_info.valid == 0) {
                 if (moby->state == 0xC) {
                     moby_set_state(moby, 6, 1);
                 } else if (moby_state_entered(moby) == 0) {
                     moby_set_substate(moby, 1);
                     pvars->state = 6;
                 }
-            } else if (((cur_state = moby->state) != 0x13) && (cur_state != 0x19) && (vec_distance_xy(&moby->position, &pvars->aim) <= 4.0f) && (fabs_asm((moby->position.z + 1.0f) - pvars->aim.z) <= 1.5f)) {
+            } else if (((cur_state = moby->state) != 0x13) && (cur_state != 0x19) && (vec_distance_xy(&moby->position, &pvars->target_info.position) <= 4.0f) && (fabs_asm((moby->position.z + 1.0f) - pvars->target_info.position.z) <= 1.5f)) {
                 soldier_bot_release_fire_turn(moby);
                 moby_set_state(moby, 0x13, -1);
             }
@@ -271,7 +271,7 @@ void soldier_update(struct Moby *moby) {
                 moby->anim_speed = 1.0f;
             }
             if (enemy_knockback_update(moby, &pvars->reaction) & 2) {
-                if (pvars->unk_234 == 0) {
+                if (pvars->target_info.valid == 0) {
                     moby_set_state(moby, 6, 1);
                 } else {
                     last_anim_state = moby->prev_state;
@@ -331,7 +331,7 @@ void soldier_update(struct Moby *moby) {
                 frames_left = pvars->hold_frames - 1;
                 pvars->hold_frames = frames_left;
                 if (frames_left == 0) {
-                    if (pvars->unk_234 == 1) {
+                    if (pvars->target_info.valid == 1) {
                         moby_set_state(moby, 0xC, 2);
                     } else {
                         moby_set_state(moby, 6, 1);
@@ -545,13 +545,13 @@ void soldier_update(struct Moby *moby) {
                     moby_anim_blend(moby, 0, 0, 0xC);
                     if (moby->prev_state != 0x1D) {
                         point_index = 0;
-                        *(vu0_q *)&pvars->point = *(vu0_q *)&pvars->aim;
+                        *(vu0_q *)&pvars->point = *(vu0_q *)&pvars->target_info.position;
                         current_point = pvars->current_point;
                         while (route = area_table + pvars->route * 0x30, point_index < route->unk_32) {
                                 if (point_index != current_point) {
                                     point = cuboids + (((s32 *)(((SoldierVoiceLineAreaTable *)(area_table + pvars->route * 0x30))->unk_40))[point_index] << 7);
-                                    point_distance = vec_distance_xy(point + 0x30, &pvars->aim);
-                                    if (vec_distance_xy(&pvars->point, &pvars->aim) < point_distance) {
+                                    point_distance = vec_distance_xy(point + 0x30, &pvars->target_info.position);
+                                    if (vec_distance_xy(&pvars->point, &pvars->target_info.position) < point_distance) {
                                         *(vu0_q *)&pvars->point = ((SoldierVoiceLinePoint *)point)->unk_30;
                                         pvars->current_point = point_index;
                                     }
@@ -682,12 +682,12 @@ void soldier_update(struct Moby *moby) {
             case 19:                                /* switch 4 */
                 if (moby_state_entered(moby) != 0) {
                     moby_anim_blend(moby, 0, 0, 0xC);
-                    nav_goal_set_moby(moby, pvars->target, pvars->goal);
+                    nav_goal_set_moby(moby, pvars->target_info.target, &pvars->nav_goal.waypoint.x);
                 }
                 pvars->unk_3AE = 1;
-                nav_goal_update(moby, pvars->goal, 0, 0);
-                walker_step_facing_point(moby, pvars->goal);
-                if ((vec_distance_xy(&moby->position, &pvars->aim) <= 4.0f) && (fabs_asm((moby->position.z + 1.0f) - pvars->aim.z) <= 1.5f)) {
+                nav_goal_update(moby, &pvars->nav_goal.waypoint.x, 0, 0);
+                walker_step_facing_point(moby, &pvars->nav_goal.waypoint.x);
+                if ((vec_distance_xy(&moby->position, &pvars->target_info.position) <= 4.0f) && (fabs_asm((moby->position.z + 1.0f) - pvars->target_info.position.z) <= 1.5f)) {
                     moby_set_state(moby, 0x19, -1);
                 }
                 break;
@@ -735,7 +735,7 @@ void soldier_update(struct Moby *moby) {
                         }
                     }
                 }
-                if ((moby->anim_flags & 2) && (pvars->unk_234 == 1)) {
+                if ((moby->anim_flags & 2) && (pvars->target_info.valid == 1)) {
                     moby->anim_speed = 1.0f;
                     moby_set_state(moby, 0x20, -1);
                 }
@@ -743,9 +743,9 @@ void soldier_update(struct Moby *moby) {
             case 32:
                 if (moby_state_entered(moby) != 0) {
                     moby_anim_blend(moby, 0x10, 0, 8);
-                    nav_goal_set_moby(moby, pvars->target, pvars->goal);
+                    nav_goal_set_moby(moby, pvars->target_info.target, &pvars->nav_goal.waypoint.x);
                 }
-                if (pvars->unk_234 == 0) {
+                if (pvars->target_info.valid == 0) {
                     moby_anim_blend(moby, 0xF, 0, 8);
                     moby_set_state(moby, 0x1F, -1);
                 }
@@ -762,9 +762,9 @@ void soldier_update(struct Moby *moby) {
                     }
                 }
                 }
-                target_pos = &pvars->aim;
+                target_pos = &pvars->target_info.position;
                 walker_step_facing_point(moby, target_pos);
-                if (vec_distance_xy(&moby->position, target_pos) <= 2.8f && fabs_asm((moby->position.z + 1.0f) - pvars->aim.z) <= 1.5f && soldier_path_to_target_clear(moby, 0.2f) != 0) {
+                if (vec_distance_xy(&moby->position, target_pos) <= 2.8f && fabs_asm((moby->position.z + 1.0f) - pvars->target_info.position.z) <= 1.5f && soldier_path_to_target_clear(moby, 0.2f) != 0) {
                     moby_set_state(moby, 0x21, -1);
                 }
                 break;
@@ -833,30 +833,30 @@ s32 soldier_init(struct Moby *self) {
     pvars->reaction.heavy_hit_share = 2.0f;
     pvars->reaction.state = 0x1D;
     pvars->reaction.behavior = 3;
-    pvars->reaction.unk_77 = 1;
+    pvars->reaction.no_flinch = 1;
     pvars->unk_378 = 1;
     pvars->reaction.light_hit_share = 0.3f;
-    pvars->unk_74 = 0.25f;
-    pvars->unk_70 = 1.0f;
-    pvars->unk_78 = 1.0f;
-    pvars->unk_7C = 1.75f;
-    pvars->unk_80 = 1.65806282f;
-    pvars->unk_A0 = 0.34906584f;
-    pvars->unk_9C = 0.00392000005f;
+    pvars->clearance = 0.25f;
+    pvars->walker_radius = 1.0f;
+    pvars->step_up = 1.0f;
+    pvars->step_down = 1.75f;
+    pvars->max_slope = 1.65806282f;
+    pvars->turn_limit = 0.34906584f;
+    pvars->gravity = 0.00392000005f;
     pvars->unk_370 = 1;
-    pvars->unk_A8 |= 0x10;
+    pvars->walker_flags |= 0x10;
     walker_set_params(self, 0.006f, 0.15f, 0.0100530973f, 0.251327425f);
-    pvars->damage.unk_28 = 0x14;
-    pvars->damage.unk_2A = 0xE;
+    pvars->damage.look_distance = 0x14;
+    pvars->damage.look_height = 0xE;
     if (pvars->damage.max_health == 0) {
         pvars->damage.max_health = 100;
         pvars->damage.health = 100.0f;
     }
-    pvars->damage.unk_0F = 0;
+    pvars->damage.suckable = 0;
     self->position.z = raycast_down_height_front(&self->position, 0, 0, 0.5f);
     pvars->damage.aim_height = 2.0f;
     pvars->damage.life_state = 1;
-    pvars->damage.unk_0F = 0;
+    pvars->damage.suckable = 0;
     child = moby_spawn(0x1D62, 0);
     pvars->child = child;
     child->position = *(vu0_v4 *)&self->position;

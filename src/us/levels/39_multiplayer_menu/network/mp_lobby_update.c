@@ -29,21 +29,21 @@ s32 mp_channel_poll(void *);
 
 typedef struct UpdateLobby {
     u8 pad0[0x10];
-    s32 unk_10;
-    s32 unk_14;
+    s32 error;
+    s32 first_error;
     u8 pad18[0x34 - 0x18];
     void *buddies;
     void *clan;
     void *game;
-    void *unk_40;
+    void *ignored;
     void *ladder;
     u8 pad48[0x4C - 0x48];
     void *channels;
     u8 pad50[0x54 - 0x50];
     void *service;
     u8 pad58[0x70 - 0x58];
-    void *unk_70;
-    u8 unk_74;
+    void *game_list;
+    u8 has_game_list;
     u8 pad75[0x78 - 0x75];
     void *cities;
     u8 pad7C[0x80 - 0x7C];
@@ -62,9 +62,9 @@ s32 mp_lobby_update_us(UpdateLobby *menu_obj)
         return 0;
     }
     if (net_get_request_status_us() != 0) {
-        menu_obj->unk_10 = 8;
-        if (menu_obj->unk_14 == 0) {
-            menu_obj->unk_14 = 8;
+        menu_obj->error = 8;
+        if (menu_obj->first_error == 0) {
+            menu_obj->first_error = 8;
         }
         r = 0;
     }
@@ -74,9 +74,9 @@ s32 mp_lobby_update_us(UpdateLobby *menu_obj)
         menu_obj->counter = 0;
     }
     if (menu_obj->counter > 0x3C) {
-        menu_obj->unk_10 = 8;
-        if (menu_obj->unk_14 == 0) {
-            menu_obj->unk_14 = 8;
+        menu_obj->error = 8;
+        if (menu_obj->first_error == 0) {
+            menu_obj->first_error = 8;
         }
         r = 0;
     }
@@ -87,9 +87,9 @@ s32 mp_lobby_update_us(UpdateLobby *menu_obj)
             menu_obj->counter2 = 0;
         }
         if (menu_obj->counter2 > 0x3C) {
-            menu_obj->unk_10 = 8;
-            if (menu_obj->unk_14 == 0) {
-                menu_obj->unk_14 = 8;
+            menu_obj->error = 8;
+            if (menu_obj->first_error == 0) {
+                menu_obj->first_error = 8;
             }
             r = 0;
         }
@@ -103,8 +103,8 @@ s32 mp_lobby_update_us(UpdateLobby *menu_obj)
     if (menu_obj->clan != 0) {
         mp_clan_retry_lists(menu_obj->clan);
     }
-    if (menu_obj->unk_40 != 0) {
-        mp_ignore_retry(menu_obj->unk_40);
+    if (menu_obj->ignored != 0) {
+        mp_ignore_retry(menu_obj->ignored);
     }
     if (menu_obj->ladder != 0) {
         mp_ladder_retry(menu_obj->ladder);
@@ -113,8 +113,8 @@ s32 mp_lobby_update_us(UpdateLobby *menu_obj)
         mp_cities_retry(menu_obj->cities);
     }
     if (r != 0) {
-        if (menu_obj->unk_74) {
-            r = mp_game_list_poll(menu_obj->unk_70);
+        if (menu_obj->has_game_list) {
+            r = mp_game_list_poll(menu_obj->game_list);
         }
         if (r != 0) {
             if (menu_obj->game != 0 && ~net_get_world_id_us() != 0) {

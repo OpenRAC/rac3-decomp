@@ -65,10 +65,10 @@ void vr_course_begin_us(void *console, s32 b) {
             item_give(11);
             item_give(20);
         }
-        teleport_exit_transform(D_L03_001DFA1C_0032C940 + (s->unk_CC << 8), buf, buf + 16);
+        teleport_exit_transform(D_L03_001DFA1C_0032C940 + (s->moby_index << 8), buf, buf + 16);
         checkpoint_save(buf, buf + 16);
         {
-            char *t = D_L03_001DFB00_0032C940 + (s->unk_D4 << 7);
+            char *t = D_L03_001DFB00_0032C940 + (s->cuboid_index << 7);
             hero_teleport(t + 0x30, t + 0x70, 0, 1);
         }
         moby_set_state(a, 1, -1);

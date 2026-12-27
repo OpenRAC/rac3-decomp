@@ -182,37 +182,37 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ u8 pad0;
-    /* 0x01 */ u8 unk_01;
+    /* 0x01 */ u8 pending;
     /* 0x02 */ u8 unk_02[6];
-    /* 0x08 */ s32 unk_08;
+    /* 0x08 */ s32 started_at;
     /* 0x0C */ u8 unk_0C[4];
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 unk_14;
+    /* 0x10 */ s32 error;
+    /* 0x14 */ s32 first_error;
     /* 0x18 */ u8 unk_18[4];
-    /* 0x1C */ u8 unk_1C;
+    /* 0x1C */ u8 pumping;
     /* 0x1D */ u8 unk_1D[0x33];
-    /* 0x50 */ void *unk_50;
+    /* 0x50 */ void *connection;
 } LogoutLobby;
 
 typedef struct {
-    /* 0x000 */ s32 *unk_00;
-    /* 0x004 */ s32 *unk_04;
-    /* 0x008 */ u8 *unk_08;
-    /* 0x00C */ s32 *unk_0C;
-    /* 0x010 */ u8 unk_10[0x3C];
+    /* 0x000 */ s32 *position;
+    /* 0x004 */ s32 *visibility;
+    /* 0x008 */ u8 *fill_color;
+    /* 0x00C */ s32 *text_color;
+    /* 0x010 */ u8 bracket[0x3C];
     /* 0x04C */ u8 unk_4C[0x13C];
-    /* 0x188 */ s32 unk_188;
-    /* 0x18C */ s32 unk_18C;
-    /* 0x190 */ s32 unk_190;
+    /* 0x188 */ s32 half_width;
+    /* 0x18C */ s32 half_height;
+    /* 0x190 */ s32 line_count;
     /* 0x194 */ u8 unk_194[4];
-    /* 0x198 */ s32 unk_198;
+    /* 0x198 */ s32 show_frames;
     /* 0x19C */ s32 unk_19C;
     /* 0x1A0 */ s32 unk_1A0;
     /* 0x1A4 */ s32 state;
     /* 0x1A8 */ f32 unk_1A8;
     /* 0x1AC */ u8 unk_1AC[4];
     /* 0x1B0 */ f32 unk_1B0;
-    /* 0x1B4 */ s32 unk_1B4;
+    /* 0x1B4 */ s32 text_width;
 } MessageBoxUs;
 
 typedef struct {
@@ -278,10 +278,10 @@ struct MorphCreatureAttacker {
 typedef struct {
     /* 0x00 */ u8 pad0[0x7C];
     /* 0x7C */ f32 unk_7C;
-    /* 0x80 */ s32 unk_80;
+    /* 0x80 */ s32 timer;
     /* 0x84 */ s32 unk_84;
     /* 0x88 */ u8 unk_88[0x8];
-    /* 0x90 */ s32 unk_90;
+    /* 0x90 */ s32 timer2;
     /* 0x94 */ u8 unk_94[0x8];
     /* 0x9C */ s32 mp_player_object_index;
 } MpMorphCreatureUpdateMorphCreatureVars;
@@ -468,7 +468,7 @@ typedef struct {
     /* 0x144 */ struct MpClanLobbyTextWidget *unk_144;
     /* 0x148 */ struct MpClanLobbyTextWidget *unk_148;
     /* 0x14C */ u8 unk_14C[0x26C];
-    /* 0x3B8 */ s32 unk_3B8;
+    /* 0x3B8 */ s32 timer;
 } MpClanLobbyHeaderScreen;
 
 typedef struct {
@@ -510,7 +510,7 @@ typedef struct {
 typedef struct {
     /* 0x00 */ u8 unk_00[0x78];
     /* 0x78 */ u8 unk_78[0x18];
-    /* 0x90 */ s32 unk_90;
+    /* 0x90 */ s32 timer;
     /* 0x94 */ u8 unk_94[8];
     /* 0x9C */ MorphCreatureOwner *morpher;
 } MpIsValidTargetMorphCreatureVars;
@@ -698,7 +698,7 @@ typedef struct {
     /* 0x070 */ vu0_v4 unk_70;
     /* 0x080 */ vu0_v4 unk_80;
     /* 0x090 */ vu0_v4 unk_90;
-    /* 0x0A0 */ vu0_v4 unk_A0;
+    /* 0x0A0 */ vu0_v4 velocity;
     /* 0x0B0 */ vu0_v4 unk_B0;
     /* 0x0C0 */ u8 unk_C0[0x28];
     /* 0x0E8 */ s32 unk_E8;
@@ -748,31 +748,31 @@ typedef struct {
 } P2528;
 
 typedef struct {
-    /* 0x00 */ s32 unk_00;
+    /* 0x00 */ s32 clan_id;
     /* 0x04 */ char unk_04[0x2C];
-    /* 0x30 */ u8 unk_30[4];
-    /* 0x34 */ u8 unk_34;
-    /* 0x35 */ u8 unk_35;
+    /* 0x30 */ u8 tag[4];
+    /* 0x34 */ u8 is_leader;
+    /* 0x35 */ u8 leader_online;
     /* 0x36 */ char unk_36[0x2];
     /* 0x38 */ s32 account_id;
     /* 0x3C */ char _p3C[0x20];
-    /* 0x5C */ u8 unk_5C;
+    /* 0x5C */ u8 pending;
     /* 0x5D */ char _p5D[0x3];
-    /* 0x60 */ u32 unk_60;
+    /* 0x60 */ u32 status;
 } RefreshMembership;
 
 typedef struct {
     /* 0x00 */ u8 pad0;
-    /* 0x01 */ u8 unk_01;
+    /* 0x01 */ u8 pending;
     /* 0x02 */ u8 unk_02[6];
-    /* 0x08 */ s32 unk_08;
+    /* 0x08 */ s32 started_at;
     /* 0x0C */ u8 unk_0C[4];
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 unk_14;
+    /* 0x10 */ s32 error;
+    /* 0x14 */ s32 first_error;
     /* 0x18 */ u8 unk_18[4];
-    /* 0x1C */ u8 unk_1C;
+    /* 0x1C */ u8 pumping;
     /* 0x1D */ u8 unk_1D[0x33];
-    /* 0x50 */ s32 unk_50;
+    /* 0x50 */ s32 connection;
 } RemoveFilterLobby;
 
 typedef struct {

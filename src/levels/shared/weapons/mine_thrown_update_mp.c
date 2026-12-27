@@ -533,7 +533,7 @@ void mine_thrown_update_mp(MineMoby *moby) {
                         }
                     }
                 }
-} else if (((struct MineMoby *)coll_result.moby != 0 && player != 0 && (struct MineMoby *)coll_result.moby != player->body_moby && (struct MineMoby *)coll_result.moby != moby->parent) || coll_result.count > 0) {
+} else if (((struct MineMoby *)coll_result.moby != 0 && player != 0 && (struct MineMoby *)coll_result.moby != player->body_moby && (struct MineMoby *)coll_result.moby != moby->parent) || coll_result.surface > 0) {
                     if (pvars->in_water != 0 || collision_hit_material() == 0 || collision_hit_material() == 0xD || collision_hit_material() == 0xB || vz < -0.19600002f) {
                         moby->unk_BC = 1;
                         *(vu0_q *)&moby->pos = *(vu0_q *)&coll_result.pos;

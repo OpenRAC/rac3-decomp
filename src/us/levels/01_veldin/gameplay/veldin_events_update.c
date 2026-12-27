@@ -124,14 +124,14 @@ void veldin_events_update_us(struct Moby *a0) {
             help_show(0xCEF, 0x96);
         }
         if (((S7C10 *)usage_records_us)->unk_60 == 0) {
-            if (s->unk_04 != -1 && point_in_cuboid_us(hero_position_us, s->unk_04, 0) && !(help_record_32_flags_us[0] & (1 << level_current_us))) {
+            if (s->cuboid_index != -1 && point_in_cuboid_us(hero_position_us, s->cuboid_index, 0) && !(help_record_32_flags_us[0] & (1 << level_current_us))) {
                 help_show(0xB7D, 0x20);
             }
         }
-        if (s->unk_08 != -1 && point_in_cuboid_us(hero_position_us, s->unk_08, 0) && !(help_record_30_flags_us[0] & (1 << level_current_us))) {
+        if (s->cuboid_index2 != -1 && point_in_cuboid_us(hero_position_us, s->cuboid_index2, 0) && !(help_record_30_flags_us[0] & (1 << level_current_us))) {
             help_show(0xB7B, 0x1E);
         }
-        if (s->unk_0C != -1 && point_in_cuboid_us(hero_position_us, s->unk_0C, 0)) {
+        if (s->cuboid_index3 != -1 && point_in_cuboid_us(hero_position_us, s->cuboid_index3, 0)) {
             if (hero_camera_allowed() == 0) {
                 if (!(help_record_34_flags_us[0] & (1 << level_current_us))) {
                     help_show(0xB7F, 0x22);
@@ -143,7 +143,7 @@ void veldin_events_update_us(struct Moby *a0) {
                 }
             }
         }
-        if (s->unk_14 != -1 && point_in_cuboid_us(hero_position_us, s->unk_14, 0)) {
+        if (s->cuboid_index4 != -1 && point_in_cuboid_us(hero_position_us, s->cuboid_index4, 0)) {
             D_001426E0_003135C0[3] = 1;
             objectives_refresh_all_us();
         }
@@ -193,10 +193,10 @@ void veldin_events_update_us(struct Moby *a0) {
             help_show(0xB9D, 0x40);
         }
         if (D_001DC780_sda == 0) {
-            if (s->unk_20 != -1) {
+            if (s->moby_index2 != -1) {
                 s32 *r = class_vtable_get(0xF6E, 0, 4);
                 if (r != 0) {
-                    u32 id = ((u32 (*)(u8 *))*r)(D_001E009C_sda_003135C0 + (s->unk_20 << 8));
+                    u32 id = ((u32 (*)(u8 *))*r)(D_001E009C_sda_003135C0 + (s->moby_index2 << 8));
                     if (((u32 *)popup_seen_bits_us)[id >> 2] & (1 << (id & 0x1F))) {
                         for (p = D_L01_0021DEA0_003135C0[s->moby_group_index];
                              (s->moby_group_index & 0xFF) != 0xFF && D_001E00D8_sda >= s->moby_group_index && p != 0 &&
@@ -218,9 +218,9 @@ void veldin_events_update_us(struct Moby *a0) {
                 }
             }
         }
-        if (s->unk_28 != -1 && hero_camera_allowed() == 0) {
+        if (s->cuboid_index5 != -1 && hero_camera_allowed() == 0) {
             if ((u32)(D_001D4C38_sda_003135C0 - ((S7C10 *)usage_records_us)->unk_1C0) >= 0x709) {
-                if (point_in_cuboid_us(hero_position_us, s->unk_28, 0)) {
+                if (point_in_cuboid_us(hero_position_us, s->cuboid_index5, 0)) {
                     if ((u32)(D_001D4C38_sda_003135C0 - help_record_25_time_us[0]) >= 0xE11 || help_record_25_time_us[0] == 0) {
                         help_show(0xB76, 0x19);
                     }
@@ -231,8 +231,8 @@ void veldin_events_update_us(struct Moby *a0) {
             m = 1 << level_current_us;
             q1 = help_slots_us;
             if (!(q1->unk_61DC & m)) {
-                if (s->unk_30 != -1) {
-                    u8 *o = D_001E009C_sda_003135C0 + (s->unk_30 << 8);
+                if (s->moby_index3 != -1) {
+                    u8 *o = D_001E009C_sda_003135C0 + (s->moby_index3 << 8);
                     if (o == 0 || o[0x20] == 0xFE || o[0x20] == 0xFD) {
                         q2 = help_slots_us;
                         if (!(q2->unk_20 & (1 << level_current_us))) {
@@ -260,7 +260,7 @@ void veldin_events_update_us(struct Moby *a0) {
                 s->timer_38 = 10;
             }
         }
-        if (veldin_events_check_target_state(D_L01_001E009C_003135C0 + (s->unk_1C << 8))) {
+        if (veldin_events_check_target_state(D_L01_001E009C_003135C0 + (s->moby_index << 8))) {
             moby_set_triggered(a0, 1);
         }
         break;

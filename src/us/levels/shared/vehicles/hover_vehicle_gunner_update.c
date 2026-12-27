@@ -21,9 +21,9 @@ typedef struct {
     HoverGunnerVehicle *unk_384;
     u8 pad388[0x3AC - 0x388];
     s32 player;
-    f32 unk_3B0;
+    f32 reticle_x;
     f32 texture;
-    s32 unk_3B8;
+    s32 cooldown;
     u8 pad3BC[0x3DC - 0x3BC];
     s32 timer;
     s32 timer2;
@@ -130,20 +130,20 @@ void hover_vehicle_gunner_update_us(struct Moby *a0) {
     u32 col;
     s32 sel;
 
-    if (pl->unk_1A14 != 0 && 0.0f < ex->unk_384->unk_308) {
+    if (pl->is_local != 0 && 0.0f < ex->unk_384->unk_308) {
         if (ex->player == -1) {
-            ex->unk_3B8 = 0x2D;
-            ex->unk_3B0 = 0.5f;
+            ex->cooldown = 0x2D;
+            ex->reticle_x = 0.5f;
             ex->texture = 0.5f;
             ex->player = pl->player;
             o->opacity = D_L39_0024B088_00545290;
             o->mode_flags |= 0x800;
-            camera_scripted_set_mp(pl->player, pl->unk_2530, &pl->unk_2530->pad0[0x10], 3, 0x3C, 0);
+            camera_scripted_set_mp(pl->player, pl->own_camera, &pl->own_camera->pad0[0x10], 3, 0x3C, 0);
             local_hero_vehicle_view_mode_us = 2;
         } else {
-            yaw = angle_add_us(pl->unk_2530->angle, 3.1415927f);
-            pitch = *(f32 *)&pl->unk_2530->pad0[0x14];
-            i = ex->unk_384->gunner->unk_2544;
+            yaw = angle_add_us(pl->own_camera->angle, 3.1415927f);
+            pitch = *(f32 *)&pl->own_camera->pad0[0x14];
+            i = ex->unk_384->gunner->player_index;
             b = mp_player_settings_us.time[i];
             sx = 1.0f;
             if (net_camera_invert_x_us[b][i] != 0) {
@@ -159,12 +159,12 @@ void hover_vehicle_gunner_update_us(struct Moby *a0) {
             }
             D_L39_0024BC90_00545290 = 2;
             f = pl->unk_2534->rx * hover_gunner_yaw_speed_us * sx;
-            if (pl->unk_320 > 0) {
+            if (pl->timer > 0) {
                 f = 0.0f;
             }
             yaw = angle_add_us(yaw, f);
             f = pl->unk_2534->ry * hover_gunner_pitch_speed_us * sy;
-            if (pl->unk_320 > 0) {
+            if (pl->timer > 0) {
                 f = 0.0f;
             }
             pitch = angle_add_us(pitch, f);
@@ -191,19 +191,19 @@ void hover_vehicle_gunner_update_us(struct Moby *a0) {
             camera_scripted_set_angles(ex->player, &v);
 
             f = pl->unk_110 * hover_gunner_reticle_speed_us;
-            if (pl->unk_320 > 0) {
+            if (pl->timer > 0) {
                 f = 0.0f;
             }
             f *= fabs_asm(f);
-            ex->unk_3B0 += f;
-            if (hover_gunner_reticle_max_x_us < ex->unk_3B0) {
-                ex->unk_3B0 = hover_gunner_reticle_max_x_us;
+            ex->reticle_x += f;
+            if (hover_gunner_reticle_max_x_us < ex->reticle_x) {
+                ex->reticle_x = hover_gunner_reticle_max_x_us;
             }
-            if (ex->unk_3B0 < hover_gunner_reticle_min_x_us) {
-                ex->unk_3B0 = hover_gunner_reticle_min_x_us;
+            if (ex->reticle_x < hover_gunner_reticle_min_x_us) {
+                ex->reticle_x = hover_gunner_reticle_min_x_us;
             }
             f = -pl->unk_114 * hover_gunner_reticle_speed_us;
-            if (pl->unk_320 > 0) {
+            if (pl->timer > 0) {
                 f = 0.0f;
             }
             f *= fabs_asm(f);
@@ -215,40 +215,40 @@ void hover_vehicle_gunner_update_us(struct Moby *a0) {
                 ex->texture = hover_gunner_reticle_min_y_us;
             }
 
-            v.x = ex->unk_3B0 - 0.5f;
+            v.x = ex->reticle_x - 0.5f;
             v.y = ex->texture - 0.5f;
             v.z = 0.0f;
             v.w = 0.0f;
             f = vec_length_xy_us(&v);
             if (hover_gunner_reticle_max_radius_us < f) {
                 f = hover_gunner_reticle_max_radius_us / f;
-                ex->unk_3B0 = v.x * f + 0.5f;
+                ex->reticle_x = v.x * f + 0.5f;
                 ex->texture = v.y * f + 0.5f;
             }
-            yaw = fast_cos_us(pl->unk_2530->unk_428 * 0.5f);
-            f = -(ex->unk_3B0 - 0.5f);
+            yaw = fast_cos_us(pl->own_camera->unk_428 * 0.5f);
+            f = -(ex->reticle_x - 0.5f);
             cx = f * yaw * (*mp_local_player_count_us < 3 ? hover_gunner_aim_scale_x_us : hover_gunner_aim_scale_x_split_us);
             f = -(ex->texture - 0.5f);
             m = *mp_local_player_count_us;
             cy = f * yaw * (m == 2 ? hover_gunner_aim_scale_y_two_views_us : (m == 1 ? hover_gunner_aim_scale_y_one_view_us : hover_gunner_aim_scale_y_more_views_us));
             dir_from_angles_us(&v, 1.0f, cx, cy);
-            vec_rotate_by_matrix_us(&s, &v, pl->unk_2530->unk_380);
+            vec_rotate_by_matrix_us(&s, &v, pl->own_camera->unk_380);
             vec_scale_us(&t, &s, hover_gunner_aim_ray_length_us);
-            vec_add_ab(&s, &t, pl->unk_2530);
+            vec_add_ab(&s, &t, pl->own_camera);
             if (s.z < 0.0f) {
                 vec_scale_us(&t, &t, s.z / (hover_gunner_aim_ray_length_us * 0.67f) + 1.0f);
-                vec_add_ab(&s, &t, pl->unk_2530);
+                vec_add_ab(&s, &t, pl->own_camera);
             }
             col = 0x800000FF;
             sel = hover_gunner_reticle_texture_blocked_us;
-            if (coll_line_us(pl->unk_2530, &s, 2, o, 0) != 0) {
+            if (coll_line_us(pl->own_camera, &s, 2, o, 0) != 0) {
                 if (coll_hit_point_mp_us.point.z < o->position.z - 0.5f) {
                     col = 0x8000FF00;
                     sel = hover_gunner_reticle_texture_ready_us;
                 }
             }
             reticle_marker_add(pl->player, o, col, 0, sel, -1, 4, hover_gunner_reticle_scale_us, 0.0f, 90.0f,
-                              ex->unk_3B0, ex->texture, 40.0f, 40.0f);
+                              ex->reticle_x, ex->texture, 40.0f, 40.0f);
             if (ex->timer > 0) {
                 ex->counter++;
                 if (ex->unk_3E4 > 10) {
@@ -257,8 +257,8 @@ void hover_vehicle_gunner_update_us(struct Moby *a0) {
             } else {
                 ex->counter = 0;
             }
-            if (sel == hover_gunner_reticle_texture_ready_us && pl->unk_320 == 0 && (pl->unk_2534->pressed & 0x28) &&
-                ex->unk_3B8 <= 0 && ex->timer > 0 && ex->counter >= 3) {
+            if (sel == hover_gunner_reticle_texture_ready_us && pl->timer == 0 && (pl->unk_2534->pressed & 0x28) &&
+                ex->cooldown <= 0 && ex->timer > 0 && ex->counter >= 3) {
                 if (mp_match_settings_ptr_us->options.unlimited_ammo == 0) {
                     ex->timer--;
                 }
@@ -273,6 +273,6 @@ void hover_vehicle_gunner_update_us(struct Moby *a0) {
             }
         }
     }
-    timer_tick_us(&ex->unk_3B8);
+    timer_tick_us(&ex->cooldown);
 }
 /* localdecomp:end func_L39_00545290 */

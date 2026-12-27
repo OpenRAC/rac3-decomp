@@ -16,8 +16,8 @@ typedef struct RoomSlotUpdateMessage {
 
 typedef struct RoomSlotUpdateLobby {
     u8 pad0[0x10];
-    s32 unk_10;
-    s32 unk_14;
+    s32 error;
+    s32 first_error;
 } RoomSlotUpdateLobby;
 
 extern struct MpNetworkState mp_network_state_us[];
@@ -54,9 +54,9 @@ s32 mp_room_slot_update_us(void *game, s32 n, char *name, s32 a3, s32 a4, s32 a5
         }
     }
     if (idx < 0) {
-        e->unk_10 = 0x30;
-        if (e->unk_14 == 0) {
-            e->unk_14 = 0x30;
+        e->error = 0x30;
+        if (e->first_error == 0) {
+            e->first_error = 0x30;
         }
         return 0;
     }

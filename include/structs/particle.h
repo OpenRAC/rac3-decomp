@@ -722,7 +722,7 @@ typedef struct FlameData {
     /* 0x00 */ f32 velocity[3];
     /* 0x0C */ f32 gravity;
     /* 0x10 */ f32 size_step;
-    /* 0x14 */ u8 unk_14;
+    /* 0x14 */ u8 alpha_step;
     /* 0x15 */ u8 spin;
     /* 0x16 */ s16 alpha_rate;
     /* 0x18 */ f32 alpha;

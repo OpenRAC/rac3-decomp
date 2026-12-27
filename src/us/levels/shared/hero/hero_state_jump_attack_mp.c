@@ -52,12 +52,12 @@ void hero_state_jump_attack_mp_us(HeroMp *p)
     s32 lo;
     s32 hi;
 
-    if (p->unk_61C != 0 || p->unk_628 < (f32)D_L39_0047A968_0064B448[p->unk_107C].unk_18) {
+    if (p->anim_changing != 0 || p->anim_frame < (f32)D_L39_0047A968_0064B448[p->attack_record].unk_18) {
         p->unk_469 = 2;
     }
-    p->unk_FB0 = 0.0f;
+    p->target_speed = 0.0f;
     flag = 0;
-    if ((p->unk_370 & 0xFFFF0000000000) != 0 || p->unk_379 != 0 || 4.0f < p->unk_2AC) {
+    if ((p->unk_370 & 0xFFFF0000000000) != 0 || p->unk_379 != 0 || 4.0f < p->ground_distance) {
         flag = 1;
     }
     if (p->unk_1064 != 0) {
@@ -68,34 +68,34 @@ void hero_state_jump_attack_mp_us(HeroMp *p)
             vec_sub_ab(tmp, p->unk_1064 + 0x10, p->unk_A0);
             d = hero_flat_length_mp(p, tmp);
             if ((2.0f < d && d < 5.0f) || flag) {
-                p->unk_FB0 = 0.07500000298023224f;
+                p->target_speed = 0.07500000298023224f;
             }
             hero_approach_speed_mp(p, 0.0069444444961845875f, 0.0069444444961845875f);
-            vec_set_length_us(v, p->unk_20, p->unk_FB4);
+            vec_set_length_us(v, p->unk_20, p->ground_speed);
             hero_set_flat_length_mp(p, p->dir, p->dir, 0.0f);
             vec_add_ab(p->dir, p->dir, v);
         }
     } else {
-        if (flag && p->unk_2F0 < 0x46) {
-            p->unk_FB0 = 0.07500000298023224f;
+        if (flag && p->state_timer < 0x46) {
+            p->target_speed = 0.07500000298023224f;
         }
         hero_approach_speed_mp(p, 0.004166666883975267f, 0.004166666883975267f);
-        hero_set_flat_length_mp(p, p->dir, p->dir, p->unk_FB4);
+        hero_set_flat_length_mp(p, p->dir, p->dir, p->ground_speed);
     }
-    if (p->unk_1068 != 0 || p->unk_1064 != 0) {
-        p->unk_FD0 = p->unk_106C;
-        p->unk_FC0 = p->unk_1040;
+    if (p->heading_locked != 0 || p->unk_1064 != 0) {
+        p->move_yaw = p->attack_target_yaw;
+        p->move_dir = p->attack_dir;
         hero_turn_towards_mp_us(p, 0, 0.05000000074505806f, 0.20000000298023224f, 0.28216156363487244f);
-    } else if (p->unk_628 < 25.0f) {
+    } else if (p->anim_frame < 25.0f) {
         hero_auto_aim_mp(p, 8.0f, 1.04719758f, 1.04719758f);
     }
     k = 0.12833333015441895f;
-    if (2.25f < p->unk_2AC) {
+    if (2.25f < p->ground_distance) {
         k = 0.06416666507720947f;
-    } else if (1.8f < p->unk_2AC) {
+    } else if (1.8f < p->ground_distance) {
         k = 0.0898333266377449f;
     }
-    if (p->unk_61C == 0 && 23.5f < p->unk_628 && p->unk_148 < 0.0f && p->unk_2DE != 0) {
+    if (p->anim_changing == 0 && 23.5f < p->anim_frame && p->unk_148 < 0.0f && p->air_frames != 0) {
         {
             u8 pos[16] __attribute__((aligned(16)));
             u8 v[16] __attribute__((aligned(16)));
@@ -104,19 +104,19 @@ void hero_state_jump_attack_mp_us(HeroMp *p)
             *(vu0_q *)pos = *(vu0_q *)p->unk_A0;
             hero_raise_along_up(p, pos, pos, -0.5f);
             vec_set_length_us(v, p->unk_20, 2.0f);
-            damage_info_fill(&hit, p->unk_2524, 0x10000, 2.0f, v);
+            damage_info_fill(&hit, p->body_moby, 0x10000, 2.0f, v);
             hit.unk_0C = 5627.9248f;
             hit.unk_19 = 1;
             hit.unk_1A = 0x47;
             hit.unk_18 = 0;
-            ball_damage_us(pos, 0x10, p->unk_2524, &hit, 0.4f);
+            ball_damage_us(pos, 0x10, p->body_moby, &hit, 0.4f);
         }
     }
     if (hero_anim_passed_frame_mp(p, 25.7f) != 0) {
         u16 bits;
 
         rumble_start_id(0x19, p->unk_2534);
-        p->unk_32E = 0x32;
+        p->timer = 0x32;
         {
             u8 *q = &p->unk_1A40;
 
@@ -147,9 +147,9 @@ void hero_state_jump_attack_mp_us(HeroMp *p)
             }
         }
         if ((s16)bits < 0) {
-            p->unk_2530->unk_40 = 0.1f;
-            p->unk_2530->unk_48 = 0x1E;
-            p->unk_2530->unk_2C = 0;
+            p->own_camera->unk_40 = 0.1f;
+            p->own_camera->unk_48 = 0x1E;
+            p->own_camera->unk_2C = 0;
             {
                 u8 *q = &p->unk_319;
                 s16 v = 0x23;
@@ -182,7 +182,7 @@ void hero_state_jump_attack_mp_us(HeroMp *p)
             }
         }
     }
-    w = p->unk_2F0;
+    w = p->state_timer;
     lo = 9;
     hi = 14;
     if (w < lo) {

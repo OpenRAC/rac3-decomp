@@ -43,17 +43,17 @@ void arena_hover_enemy_common_us(struct Moby *obj) {
     if (obj->state == 1 || obj->state == 0xE) {
         return;
     }
-    f = p->health_before;
+    f = p->damage_record.health;
     t = damage_queue_get(obj, 0x10000, 0);
     if (enemy_take_hit_us(obj, &p->reaction, 0, 0, 0) != 0) {
-        arena_record_damage(p->controller, f, p->health_before);
+        arena_record_damage(p->controller, f, p->damage_record.health);
     }
-    if (p->unk_108 == 1) {
+    if (p->ground_material == 1) {
         crate_debris_spawn_us(obj, 0x1F, D_L07_001D66B0_003ACDC0, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
         func_L01_0032FE90_003ACDC0(&obj->position, 0, 5, 10, 10, 3, 20, 0, 0.3f, 0.0f, 0.0f, 2.0f, 0, 0, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
         enemy_group_kill(obj);
     } else {
-        if (p->health_before <= 0.0f) {
+        if (p->damage_record.health <= 0.0f) {
             if (t != 0 && 0.0f < vec3_dot_us(&t->momentum, &t->momentum)) {
                 g = -fast_atan2_us(vec_length_xy_us(&t->momentum), t->momentum.z);
                 lim = 0.34906584f;
@@ -72,7 +72,7 @@ void arena_hover_enemy_common_us(struct Moby *obj) {
             enemy_group_kill(obj);
             return;
         }
-        if (p->unk_14E != 0 || p->unk_150 != 0 || p->unk_12E == 2) {
+        if (p->damage_record.swallowed != 0 || p->damage_record.sucked_in != 0 || p->damage_record.life_state == 2) {
             enemy_group_kill(obj);
             return;
         }

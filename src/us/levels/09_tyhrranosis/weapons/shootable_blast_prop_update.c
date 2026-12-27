@@ -45,7 +45,7 @@ void shootable_blast_prop_update_us(struct Moby *m) {
         break;
     case 1:
         hit=damage_queue_get(m,-1,0);
-        if(hit && *(u8 **)&hit->state && ((ShootableBlastPropUpdateState *)(*(u8 **)&hit->state))->unk_AA==0x1C0C) {
+        if(hit && *(u8 **)&hit->state && ((ShootableBlastPropUpdateState *)(*(u8 **)&hit->state))->oclass==0x1C0C) {
             moby_play_sound_us(0,0,m);
             rand=rand_range_us(10,20);
             timer=rand_int_us(90,150);

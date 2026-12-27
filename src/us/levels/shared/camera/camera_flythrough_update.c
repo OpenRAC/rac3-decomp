@@ -88,7 +88,7 @@ void camera_flythrough_update_us(struct Moby *moby) {
             screen_fade_level_us += 0.05f;
         }
         if (1.0f <= screen_fade_level_us || cam_def->unk_54 != 0) {
-            a = map_path_table_veldin_us[cam_def->unk_20];
+            a = map_path_table_veldin_us[cam_def->map_path_index];
             b = map_path_table_veldin_us[cam_def->unk_24];
             position = &moby->update_dist;
             screen_fade_level_us = 1.0f;
@@ -96,8 +96,8 @@ void camera_flythrough_update_us(struct Moby *moby) {
             D_L01_001DF9DC = cam_def->unk_56 == 0;
             motion->unk_14 = 1;
             *(vu0_q *)position = *(vu0_q *)a;
-            if (cam_def->unk_28 >= 0) {
-                target_moby = moby_array_base_veldin_us + (cam_def->unk_28 << 8);
+            if (cam_def->moby_index >= 0) {
+                target_moby = moby_array_base_veldin_us + (cam_def->moby_index << 8);
                 look_offset = (f32 *)cam_def->look_offset;
                 v1[0] = look_offset[0];
                 v1[1] = look_offset[1];
@@ -240,7 +240,7 @@ void camera_flythrough_update_us(struct Moby *moby) {
         s32 i;
         CameraFlythroughFovKeys *keys;
 
-        path = map_path_table_veldin_us[cam_def->unk_20];
+        path = map_path_table_veldin_us[cam_def->map_path_index];
         *(vu0_q *)va = *(vu0_q *)&moby->update_dist;
         finished = spline_advance(path, &moby->update_dist, (s32 *)motion, &motion->offset, 0, cam_def->unk_3C * 0.0166666675f);
         if (motion->timer != 0) {
@@ -296,8 +296,8 @@ void camera_flythrough_update_us(struct Moby *moby) {
         d = vec_distance_us(va, &moby->update_dist);
         travelled = motion->travelled + d;
         motion->travelled = travelled;
-        if (cam_def->unk_28 >= 0) {
-            char *target_moby = moby_array_base_veldin_us + (cam_def->unk_28 << 8);
+        if (cam_def->moby_index >= 0) {
+            char *target_moby = moby_array_base_veldin_us + (cam_def->moby_index << 8);
             f32 *look_offset = (f32 *)cam_def->look_offset;
             v2[0] = look_offset[0];
             v2[1] = look_offset[1];

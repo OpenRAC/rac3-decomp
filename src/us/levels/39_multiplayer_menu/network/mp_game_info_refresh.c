@@ -24,49 +24,49 @@ typedef struct GameInfoAccountIdData {
 } GameInfoAccountIdData;
 
 typedef struct GameInfoPendingData {
-    u8 unk_00;
+    u8 pending;
     u8 pad1[0xC];
-    u8 unk_0D;
+    u8 available;
     u8 padE[6];
-    u8 unk_14[1];
+    u8 list[1];
 } GameInfoPendingData;
 
 
 typedef struct GameInfoNameItemData {
     u8 pad0[0x144];
-    struct MpWidget *unk_144;
-    struct MpWidget *unk_148;
-    struct MpWidget *unk_14C;
-    struct MpWidget *unk_150;
+    struct MpWidget *name_item;
+    struct MpWidget *map_item;
+    struct MpWidget *type_item;
+    struct MpWidget *city_item;
     u8 pad154[0xC];
-    u8 *unk_160;
-    struct MpWidget *unk_164;
+    u8 *player_count_label;
+    struct MpWidget *roster;
     u8 pad168[0x2A8 - 0x168];
-    s32 unk_2A8;
+    s32 world_id;
     u8 pad2AC[0xC];
-    u8 *unk_2B8;
+    u8 *buddy_count;
     s32 total;
-    s32 unk_2C0;
-    GameInfoAccountIdData *unk_2C4;
+    s32 capacity;
+    GameInfoAccountIdData *players;
     s32 state;
-    s32 unk_2CC;
-    s32 unk_2D0[16];
-    s32 unk_310;
+    s32 last_refresh;
+    s32 accounts[16];
+    s32 skill;
     u8 pad314[4];
-    u8 unk_318[8];
-    s32 unk_320;
-    s32 unk_324;
-    s32 unk_328;
-    s32 unk_32C;
-    u8 unk_330;
+    u8 weapons[8];
+    s32 mode;
+    s32 minutes;
+    s32 kill_limit;
+    s32 captures;
+    u8 vehicles;
     u8 unk_331;
     u8 pad332[2];
-    s32 unk_334;
-    s32 unk_338;
-    u8 unk_33C;
-    u8 unk_33D;
-    u8 unk_33E;
-    u8 unk_33F;
+    s32 style;
+    s32 teams;
+    u8 charge_boots;
+    u8 spawn_with_weapons;
+    u8 base_defenses;
+    u8 unlimited_ammo;
 } GameInfoNameItemData;
 
 __asm__(".extern D_L39_0024D860_006A1D00, 16");
@@ -108,15 +108,15 @@ void mp_game_info_refresh_us(GameInfoNameItemData *this, s32 force) {
 
     if (!force) {
         s32 now = divide_u64_us(timer_ticks_us(), 0x24000);
-        if (this->unk_2CC + 5000 >= now) {
+        if (this->last_refresh + 5000 >= now) {
             return;
         }
     }
     total = 0;
-    this->unk_2CC = divide_u64_us(timer_ticks_us(), 0x24000);
+    this->last_refresh = divide_u64_us(timer_ticks_us(), 0x24000);
     list = ((struct MpLobbyContext *)D_L39_0024D860_006A1D00)->games;
-    this->unk_2B8 = func_L39_006D1BF8_006A1D00(list, this->unk_2A8);
-    if (this->unk_2B8 != 0) {
+    this->buddy_count = func_L39_006D1BF8_006A1D00(list, this->world_id);
+    if (this->buddy_count != 0) {
       {
         char str[0x50];
         s32 buf[0x78];
@@ -124,34 +124,34 @@ void mp_game_info_refresh_us(GameInfoNameItemData *this, s32 force) {
         u8 *s;
 
         mp_game_settings_create(buf);
-        mp_game_settings_unpack(buf, this->unk_2B8);
+        mp_game_settings_unpack(buf, this->buddy_count);
         if (mp_game_settings_get(buf, 12) == 0) {
             GameInfoPendingData *q = ((struct MpLobbyContext *)D_L39_0024D860_006A1D00)->cities;
-            void *l = q->unk_0D ? q->unk_14 : 0;
+            void *l = q->available ? q->list : 0;
             while (l == 0) {
                 mp_cities_request_us((struct S_006A1D00_net *)q);
-                while (q->unk_00) {
+                while (q->pending) {
                     mp_net_pump_us();
                     if (D_L39_0024D860_006A1D00 != 0) {
                         mp_lobby_update_us(D_L39_0024D860_006A1D00);
                     }
                 }
-                l = q->unk_0D ? q->unk_14 : 0;
+                l = q->available ? q->list : 0;
             }
         }
         this->state = mp_game_settings_get(buf, 16) + 0x27;
-        this->unk_2B8[0x146] = 0;
+        this->buddy_count[0x146] = 0;
         {
             u8 name[0x20];
             s32 j;
 
             {
-                src = this->unk_2B8 + 0x134;
+                src = this->buddy_count + 0x134;
                 text_from_utf8_n(name, src, mp_strlen_us(src));
                 for (j = 0x11; name[j] == ' '; j--) {
                 }
                 name[j + 1] = 0;
-                this->unk_144->vtable->set_text(this->unk_144, name);
+                this->name_item->vtable->set_text(this->name_item, name);
             }
         }
         switch (this->state) {
@@ -189,51 +189,51 @@ void mp_game_info_refresh_us(GameInfoNameItemData *this, s32 force) {
             mp_sprintf_us(str, mp_game_info_unknown_map_text_us);
             break;
         }
-        this->unk_148->vtable->set_text(this->unk_148, str);
+        this->map_item->vtable->set_text(this->map_item, str);
         s = ((u8 *(*)(GameInfoNameItemData *, s32))mp_game_info_city_name_us)(this, mp_game_settings_get(buf, 2));
         if (s != 0) {
-            this->unk_150->vtable->set_text(this->unk_150, (char *)s);
+            this->city_item->vtable->set_text(this->city_item, (char *)s);
         } else {
-            this->unk_150->vtable->set_text(this->unk_150, mp_game_info_empty_text_us);
+            this->city_item->vtable->set_text(this->city_item, mp_game_info_empty_text_us);
         }
-        this->unk_330 = mp_game_settings_get(buf, 0x13) == 0;
+        this->vehicles = mp_game_settings_get(buf, 0x13) == 0;
         this->unk_331 = mp_game_settings_get(buf, 0x12) == 0;
-        this->unk_324 = mp_game_settings_get(buf, 0xF) * 5;
-        this->unk_328 = mp_game_settings_get(buf, 0x15) * 5;
-        this->unk_32C = mp_game_settings_get(buf, 0x17);
-        this->unk_334 = mp_game_settings_get(buf, 0x18);
-        this->unk_33E = mp_game_settings_get(buf, 0x19) == 1;
-        this->unk_33C = mp_game_settings_get(buf, 0x1A) == 1;
-        this->unk_33D = mp_game_settings_get(buf, 0x1B) == 1;
-        this->unk_33F = mp_game_settings_get(buf, 0x1C) == 1;
-        this->unk_338 = mp_game_settings_get(buf, 0x14);
+        this->minutes = mp_game_settings_get(buf, 0xF) * 5;
+        this->kill_limit = mp_game_settings_get(buf, 0x15) * 5;
+        this->captures = mp_game_settings_get(buf, 0x17);
+        this->style = mp_game_settings_get(buf, 0x18);
+        this->base_defenses = mp_game_settings_get(buf, 0x19) == 1;
+        this->charge_boots = mp_game_settings_get(buf, 0x1A) == 1;
+        this->spawn_with_weapons = mp_game_settings_get(buf, 0x1B) == 1;
+        this->unlimited_ammo = mp_game_settings_get(buf, 0x1C) == 1;
+        this->teams = mp_game_settings_get(buf, 0x14);
         {
             char *opts[3] = { (char *)text_get_us(0x1024), (char *)text_get_us(0x10E2), (char *)text_get_us(0x1026) };
-            this->unk_320 = mp_game_settings_get(buf, 0x11);
-            if (this->unk_338 != 0 && this->unk_320 == 2) {
-                this->unk_14C->vtable->set_text(this->unk_14C, (char *)text_get_us(0x162A));
+            this->mode = mp_game_settings_get(buf, 0x11);
+            if (this->teams != 0 && this->mode == 2) {
+                this->type_item->vtable->set_text(this->type_item, (char *)text_get_us(0x162A));
             } else {
-                this->unk_14C->vtable->set_text(this->unk_14C, opts[this->unk_320]);
+                this->type_item->vtable->set_text(this->type_item, opts[this->mode]);
             }
         }
-        this->unk_2C0 = mp_game_settings_get(buf, 1);
-        this->unk_310 = mp_game_settings_get(buf, 3);
-        if (this->unk_310 > 8) {
-            this->unk_310 -= 8;
+        this->capacity = mp_game_settings_get(buf, 1);
+        this->skill = mp_game_settings_get(buf, 3);
+        if (this->skill > 8) {
+            this->skill -= 8;
         }
-        this->unk_318[0] = mp_game_settings_get(buf, 4) == 0;
-        this->unk_318[1] = mp_game_settings_get(buf, 5) == 0;
-        this->unk_318[2] = mp_game_settings_get(buf, 6) == 0;
-        this->unk_318[3] = mp_game_settings_get(buf, 7) == 0;
-        this->unk_318[4] = mp_game_settings_get(buf, 8) == 0;
-        this->unk_318[5] = mp_game_settings_get(buf, 9) == 0;
-        this->unk_318[6] = mp_game_settings_get(buf, 10) == 0;
-        this->unk_318[7] = mp_game_settings_get(buf, 11) == 0;
+        this->weapons[0] = mp_game_settings_get(buf, 4) == 0;
+        this->weapons[1] = mp_game_settings_get(buf, 5) == 0;
+        this->weapons[2] = mp_game_settings_get(buf, 6) == 0;
+        this->weapons[3] = mp_game_settings_get(buf, 7) == 0;
+        this->weapons[4] = mp_game_settings_get(buf, 8) == 0;
+        this->weapons[5] = mp_game_settings_get(buf, 9) == 0;
+        this->weapons[6] = mp_game_settings_get(buf, 10) == 0;
+        this->weapons[7] = mp_game_settings_get(buf, 11) == 0;
         mp_game_settings_dispose(buf, 2);
       }
     }
-    this->unk_2C4 = mp_game_get_players_us(list, this->unk_2A8, &this->total);
-    if (this->unk_2C4 != 0) {
+    this->players = mp_game_get_players_us(list, this->world_id, &this->total);
+    if (this->players != 0) {
         char names[8][15];
         char *ptrs[8];
         char **items;
@@ -246,30 +246,30 @@ void mp_game_info_refresh_us(GameInfoNameItemData *this, s32 force) {
         for (i = 7; i >= 0; i--) {
             items[i] = names[i];
         }
-        w = this->unk_164;
+        w = this->roster;
         sel = -1;
         id = w->vtable->get_cursor(w);
         if (id != -1) {
-            sel = this->unk_2D0[id];
+            sel = this->accounts[id];
         }
         total = this->total;
         selIdx = 0;
         for (i = 0; i < this->total; i++) {
-            e = this->unk_2C4[i].e;
+            e = this->players[i].e;
             if (e.unk_22 != 0) {
                 total++;
-                mp_sprintf_us(names[i], mp_game_info_pair_row_format_us, i + 1, this->unk_2C4[i].name);
+                mp_sprintf_us(names[i], mp_game_info_pair_row_format_us, i + 1, this->players[i].name);
             } else {
-                mp_sprintf_us(names[i], mp_game_info_single_row_format_us, i + 1, this->unk_2C4[i].name);
+                mp_sprintf_us(names[i], mp_game_info_single_row_format_us, i + 1, this->players[i].name);
             }
-            this->unk_2D0[i] = this->unk_2C4[i].unk_20;
-            if (this->unk_2D0[i] == sel) {
+            this->accounts[i] = this->players[i].unk_20;
+            if (this->accounts[i] == sel) {
                 selIdx = i;
             }
         }
-        this->unk_164->vtable->set_entries(this->unk_164, this->total, items);
-        this->unk_164->vtable->set_cursor(this->unk_164, selIdx);
+        this->roster->vtable->set_entries(this->roster, this->total, items);
+        this->roster->vtable->set_cursor(this->roster, selIdx);
     }
-    mp_sprintf_us((char *)(this->unk_160 + 0x14), mp_game_info_player_count_format_us, text_get_us(0x1005), total, this->unk_2C0);
+    mp_sprintf_us((char *)(this->player_count_label + 0x14), mp_game_info_player_count_format_us, text_get_us(0x1005), total, this->capacity);
 }
 /* localdecomp:end func_L39_006A1D00 */

@@ -21,16 +21,16 @@ typedef struct {
     u8 pad0[0x2F0];
     s32 state;
     u8 pad2F4[0x308 - 0x2F4];
-    s32 unk_308;
+    s32 opponent_id;
     u8 pad30C[4];
-    s32 unk_310;
+    s32 membership_timer;
 } CityScreen;
 
 extern s32 mp_menu_message_box(void *, s32, void *, s32, s32, f32);
 
 typedef struct {
     /* 0x000 */ u8 pad_00[0x284];
-    /* 0x284 */ s32 unk_284;
+    /* 0x284 */ s32 goto_id;
 } MpCityCheckMembershipData;
 
 typedef struct {
@@ -48,11 +48,11 @@ s32 mp_city_check_membership_us(void *self) {
     s32 ok;
     u8 *net;
 
-    timer_tick_us(&arg0->unk_310);
-    if (arg0->unk_310 > 0) {
+    timer_tick_us(&arg0->membership_timer);
+    if (arg0->membership_timer > 0) {
         return 1;
     }
-    arg0->unk_310 = 0x384;
+    arg0->membership_timer = 0x384;
     ok = 1;
     net = (void *)mp_lobby_context_us->clan;
     switch (arg0->state) {
@@ -66,7 +66,7 @@ s32 mp_city_check_membership_us(void *self) {
             ok = 0;
             mp_menu_message_box(p, text_get_us(0x1732), mp_city_empty_text_us, 4, 0, 0.6f);
         } else if (!mp_clan_get_opponent(((SdaDataView2View *)D_001E2050_sda)->clan, &buf[0], &buf[1])
-                   || buf[0] != arg0->unk_308) {
+                   || buf[0] != arg0->opponent_id) {
             s32 *p = D_L39_00247A74_006B90F0;
 
             ok = 0;
@@ -91,14 +91,14 @@ s32 mp_city_check_membership_us(void *self) {
 
         if ((u32)arg0->state >= 2) {
             if (*(s32 *)net < 0) {
-                g->unk_284 = 0x19;
+                g->goto_id = 0x19;
             } else if (net[0x34] != 0) {
-                g->unk_284 = 9;
+                g->goto_id = 9;
             } else {
-                g->unk_284 = 6;
+                g->goto_id = 6;
             }
         } else {
-            g->unk_284 = 0x19;
+            g->goto_id = 0x19;
         }
         return 0;
     }

@@ -137,13 +137,13 @@ void net_smooth_update(NetSmoothTrack *track, vu0_q *sample, s32 *sample_time) {
         net_smooth_add_sample(track, &track->unk_110[track->pend_index], track->pend[track->pend_index], 1);
     }
     old_position = track->unk_90;
-    velocity = &track->unk_A0;
+    velocity = &track->velocity;
     old_velocity = *velocity;
     distance = vec_distance(&track->unk_80, &track->unk_90);
     if (elapsed < track->unk_F8) {
         track->distance = distance;
     } else if (((u8)track->unk_148 ^ 1) & 1) {
-        if (distance < 0.2f || (0.0f < track->distance && track->distance < distance && track->distance < vec_length(&track->unk_A0))) {
+        if (distance < 0.2f || (0.0f < track->distance && track->distance < distance && track->distance < vec_length(&track->velocity))) {
             track->distance = 0.0f;
             track->unk_148 |= 1;
         } else {
@@ -160,7 +160,7 @@ void net_smooth_update(NetSmoothTrack *track, vu0_q *sample, s32 *sample_time) {
         f32 s70;
         f32 l70;
         f32 c70;
-        l70 = vec_length_xy(&track->unk_A0);
+        l70 = vec_length_xy(&track->velocity);
         c70 = track->unk_F0[6] * (1.2f / 60.0f);
         s70 = l70;
         if (c70 < l70) {
@@ -170,8 +170,8 @@ void net_smooth_update(NetSmoothTrack *track, vu0_q *sample, s32 *sample_time) {
         if (s70 < 0.0f) {
             s70 = 0.0f;
         }
-        set_vector_length_xy(&track->unk_A0, &track->unk_A0, s70);
-        vec_add_ab(&track->unk_90, &track->unk_90, &track->unk_A0);
+        set_vector_length_xy(&track->velocity, &track->velocity, s70);
+        vec_add_ab(&track->unk_90, &track->unk_90, &track->velocity);
     } else if (track->unk_148 & 1) {
         f32 s74;
         seconds = elapsed - track->t[(track->idx + 1) % 2];
@@ -184,7 +184,7 @@ void net_smooth_update(NetSmoothTrack *track, vu0_q *sample, s32 *sample_time) {
         track->unk_90.z = 0.0f;
         target_z = target.z;
         target.z = 0.0f;
-        speed = vec_length_xy(&track->unk_A0);
+        speed = vec_length_xy(&track->velocity);
         max_speed = max_speed * (1.2f / 60.0f);
         s74 = speed;
         if (max_speed < speed) {
@@ -213,7 +213,7 @@ void net_smooth_update(NetSmoothTrack *track, vu0_q *sample, s32 *sample_time) {
         track->unk_90.z = 0.0f;
         target_z = target.z;
         target.z = 0.0f;
-        speed = vec_length_xy(&track->unk_A0);
+        speed = vec_length_xy(&track->velocity);
         max_speed = max_speed * (1.2f / 60.0f);
         s78 = speed;
         if (max_speed < speed) {
@@ -234,9 +234,9 @@ void net_smooth_update(NetSmoothTrack *track, vu0_q *sample, s32 *sample_time) {
     if (elapsed != track->elapsed) {
         f32 inv;
         inv = 1.0f / ((f32)(elapsed - track->elapsed) / (video_frame_seconds * 1000.0f));
-        vec_sub_ab(&track->unk_A0, &old_position, &track->unk_90);
-        vec_scale(&track->unk_A0, &track->unk_A0, inv);
-        vec_sub_ba(&track->unk_B0, &old_velocity, &track->unk_A0);
+        vec_sub_ab(&track->velocity, &old_position, &track->unk_90);
+        vec_scale(&track->velocity, &track->velocity, inv);
+        vec_sub_ba(&track->unk_B0, &old_velocity, &track->velocity);
         vec_scale(&track->unk_B0, &track->unk_B0, inv);
         track->elapsed = elapsed;
     }

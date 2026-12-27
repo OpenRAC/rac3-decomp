@@ -11,7 +11,7 @@
 /* localdecomp:start func_L02_0032EF80 */
 typedef struct FloranaAreaSwitchVars {
     s32 zone;
-    s32 unk_04;
+    s32 light_slot;
     u8 pad8[2];
     u8 unk_0A;
     u8 pad_b[4];
@@ -52,7 +52,7 @@ void florana_area_group_switch_update(struct Moby *moby) {
             }
             member_id++;
         }
-        if (pvars->unk_04 == -1) pvars->unk_04 = light_add(10.0f, 0.0f, &zero_vector, 0x7F608060);
+        if (pvars->light_slot == -1) pvars->light_slot = light_add(10.0f, 0.0f, &zero_vector, 0x7F608060);
     } else {
         s16 *member_id;
         struct Moby *member;
@@ -70,8 +70,8 @@ void florana_area_group_switch_update(struct Moby *moby) {
             }
             member_id++;
         }
-        member = (struct Moby *)pvars->unk_04;
-        if ((s32)member != -1) { light_remove(); pvars->unk_04 = -1; }
+        member = (struct Moby *)pvars->light_slot;
+        if ((s32)member != -1) { light_remove(); pvars->light_slot = -1; }
     }
 }
 /* localdecomp:end func_L02_0032EF80 */

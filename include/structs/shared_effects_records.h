@@ -117,7 +117,7 @@ struct OrderOrders {
     /* 0x58 */ s32 zone_58;
     /* 0x5C */ f32 range_5C;
     /* 0x60 */ s32 moby_index;
-    /* 0x64 */ s32 unk_64;
+    /* 0x64 */ s32 cuboid_index;
     /* 0x68 */ s32 group;
     /* 0x6C */ s32 path_index;
     /* 0x70 */ s32 zone_70;
@@ -150,7 +150,7 @@ struct LaserRecord {
     /* 0x040 */ u8 unk_40[0x28];
     /* 0x068 */ void *settings;
     /* 0x06C */ u8 unk_6C[0x3e];
-    /* 0x0AA */ s16 unk_AA;
+    /* 0x0AA */ s16 oclass;
     /* 0x0AC */ u8 unk_AC[0x10];
     /* 0x0BC */ u8 unk_BC;
     /* 0x0BD */ u8 unk_BD[3];
@@ -166,7 +166,7 @@ struct LaserRecord {
 struct HeroPositionRecord {
     /* 0x0000 */ vu0_v4 unk_00;
     /* 0x0010 */ u8 unk_10[0x50];
-    /* 0x0060 */ vu0_v4 unk_60;
+    /* 0x0060 */ vu0_v4 position;
     /* 0x0070 */ u8 unk_70[0x20];
     /* 0x0090 */ vu0_v4 unk_90;
     /* 0x00A0 */ u8 unk_A0[0x30];
@@ -249,11 +249,11 @@ struct BigBlastRecord {
     /* 0x0A */ u8 unk_0A;
     /* 0x0B */ u8 unk_0B;
     /* 0x0C */ u8 unk_0C[0x4];
-    /* 0x10 */ vu0_v4 unk_10;
+    /* 0x10 */ vu0_v4 position;
     /* 0x20 */ u8 unk_20[0x48];
-    /* 0x68 */ void *unk_68;
+    /* 0x68 */ void *pvar;
     /* 0x6C */ u8 unk_6C[0x54];
-    /* 0xC0 */ u8 unk_C0[0x10];
+    /* 0xC0 */ u8 matrix[0x10];
     /* 0xD0 */ vu0_v4 unk_D0;
     /* 0xE0 */ vu0_v4 unk_E0;
 };
@@ -261,20 +261,20 @@ struct BigBlastRecord {
 /* In ball_touched_mobys. Used by func_L01_003DE4F0, holo_shield_update and 4 more. */
 struct BallTouchedMoby {
     /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 unk_10;
-    /* 0x20 */ u8 unk_20;
+    /* 0x10 */ vu0_v4 position;
+    /* 0x20 */ u8 state;
     /* 0x21 */ u8 unk_21[3];
     /* 0x24 */ void *cls;
     /* 0x28 */ u8 unk_28[9];
-    /* 0x31 */ u8 unk_31;
-    /* 0x32 */ s16 unk_32;
-    /* 0x34 */ u16 unk_34;
+    /* 0x31 */ u8 in_view;
+    /* 0x32 */ s16 draw_dist;
+    /* 0x34 */ u16 mode_flags;
     /* 0x36 */ u8 unk_36[0x74];
-    /* 0xAA */ s16 unk_AA;
+    /* 0xAA */ s16 oclass;
     /* 0xAC */ u8 unk_AC[6];
-    /* 0xB2 */ u16 unk_B2;
+    /* 0xB2 */ u16 uid;
     /* 0xB4 */ u8 unk_B4[2];
-    /* 0xB6 */ u16 unk_B6;
+    /* 0xB6 */ u16 xp;
     /* 0xB8 */ u8 unk_B8[0x28];
     /* 0xE0 */ vu0_v4 unk_E0;
 };
@@ -294,26 +294,26 @@ struct DebrisBallStepRecord {
     /* 0x20 */ u8 unk_20[0xc];
     /* 0x2C */ f32 unk_2C;
     /* 0x30 */ u8 unk_30[0x2e];
-    /* 0x5E */ u8 unk_5E;
+    /* 0x5E */ u8 sound;
 };
 
 /* Used by deployable_10a9_trail_mp and deployable_10a9_update_mp. */
 struct Deployable10a9Owner {
     /* 0x0000 */ u8 unk_00[0x40];
     /* 0x0040 */ u8 unk_40[0x60];
-    /* 0x00A0 */ vu0_v4 unk_A0;
+    /* 0x00A0 */ vu0_v4 position;
     /* 0x00B0 */ u8 unk_B0[0x1a0];
     /* 0x0250 */ u8 unk_250[0x22d4];
-    /* 0x2524 */ void *unk_2524;
+    /* 0x2524 */ void *body_moby;
     /* 0x2528 */ u8 unk_2528[0x1c];
-    /* 0x2544 */ s32 unk_2544;
+    /* 0x2544 */ s32 player_index;
 };
 
 /* Used by deployable_10a9_trail_mp. */
 struct Deployable10a9TrailParticle {
     /* 0x00 */ u8 unk_00[2];
-    /* 0x02 */ u8 unk_02;
-    /* 0x03 */ u8 unk_03;
+    /* 0x02 */ u8 texture;
+    /* 0x03 */ u8 blend;
     /* 0x04 */ u8 unk_04[0x28];
     /* 0x2C */ f32 unk_2C;
 };
@@ -377,13 +377,13 @@ struct ExplosionQuadRecord {
 /* Used by func_L01_0034BF98. */
 struct ClassL01_0034bf98Record {
     /* 0x00 */ u8 unk_00[0x20];
-    /* 0x20 */ s8 unk_20;
+    /* 0x20 */ s8 state;
     /* 0x21 */ u8 unk_21[0x3];
     /* 0x24 */ void *unk_24;
     /* 0x28 */ u8 unk_28[0xc];
-    /* 0x34 */ u16 unk_34;
+    /* 0x34 */ u16 mode_flags;
     /* 0x36 */ u8 unk_36[0x62];
-    /* 0x98 */ s32 unk_98;
+    /* 0x98 */ s32 collision;
 };
 
 /* In item_xp. Used by func_L13_0033A4A8, holo_shield_update and 3 more. */
@@ -598,9 +598,9 @@ struct GlowEmitterFlickerRecord {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ vu0_v4 unk_10;
     /* 0x20 */ u8 unk_20[3];
-    /* 0x23 */ u8 unk_23;
+    /* 0x23 */ u8 opacity;
     /* 0x24 */ u8 unk_24[0x10];
-    /* 0x34 */ u16 unk_34;
+    /* 0x34 */ u16 mode_flags;
     /* 0x36 */ u8 unk_36[0x8A];
     /* 0xC0 */ vu0_v4 unk_C0;
     /* 0xD0 */ vu0_v4 unk_D0;
@@ -831,7 +831,7 @@ struct SceneSparkTimelineTiming {
 
 /* Used by script_node_run. */
 struct ScriptNodeRunNodeVars {
-    /* 0x00 */ s32 unk_00;
+    /* 0x00 */ s32 moby_index;
     /* 0x04 */ u8 unk_04[0x60];
     /* 0x64 */ s32 unk_64;
     /* 0x68 */ u8 unk_68[0x3c];
@@ -1020,22 +1020,22 @@ struct NanotechOrbsFallObject {
 
 /* Used by nitro_acid_cloud_update. */
 struct NitroAcidCloudHits {
-    /* 0x00 */ u8 unk_00[0x24];
-    /* 0x24 */ void *unk_24;
-    /* 0x28 */ u8 unk_28[0xc];
-    /* 0x34 */ u16 unk_34;
-    /* 0x36 */ u8 unk_36[0x74];
-    /* 0xAA */ u16 unk_AA;
+    /* 0x00 */ u8 bsphere[0x24];
+    /* 0x24 */ void *pclass;
+    /* 0x28 */ u8 next[0xc];
+    /* 0x34 */ u16 mode_flags;
+    /* 0x36 */ u8 occlusion[0x74];
+    /* 0xAA */ u16 oclass;
 };
 
 /* Used by nitro_acid_cloud_update. */
 struct NitroAcidCloudObjects {
-    /* 0x00 */ u8 unk_00[0x24];
-    /* 0x24 */ void *unk_24;
-    /* 0x28 */ u8 unk_28[0xc];
-    /* 0x34 */ u16 unk_34;
-    /* 0x36 */ u8 unk_36[0x74];
-    /* 0xAA */ u16 unk_AA;
+    /* 0x00 */ u8 bsphere[0x24];
+    /* 0x24 */ void *pclass;
+    /* 0x28 */ u8 next[0xc];
+    /* 0x34 */ u16 mode_flags;
+    /* 0x36 */ u8 occlusion[0x74];
+    /* 0xAA */ u16 oclass;
 };
 
 #endif

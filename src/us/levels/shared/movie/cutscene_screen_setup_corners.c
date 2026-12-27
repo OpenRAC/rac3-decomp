@@ -39,7 +39,7 @@ void cutscene_screen_setup_corners_us(struct CutsceneScreenSetupRecord *a, struc
     f32 m1;
     f32 m2;
 
-    if (phoenix_playing_scene_us.frame >= a->unk_50 && phoenix_playing_scene_us.frame <= a->unk_54) {
+    if (phoenix_playing_scene_us.frame >= a->unk_50 && phoenix_playing_scene_us.frame <= a->frame) {
         m1 = (vec_distance_xy_us(a, a->unk_20) + vec_distance_xy_us(a->unk_10, a->unk_30)) * 0.5f;
         m2 = (vec_distance_xy_us(a, a->unk_10) + vec_distance_xy_us(a->unk_10, a->unk_20)) * 0.5f;
         if (phoenix_cutscene_screen_effect_us.corners == 0) {
@@ -57,7 +57,7 @@ void cutscene_screen_setup_corners_us(struct CutsceneScreenSetupRecord *a, struc
             phoenix_cutscene_screen_effect_us.corners[i] = ((vu0_v4 *)a)[i];
         }
         if (b != 0) {
-            if (b->picture <= phoenix_playing_scene_us.frame && phoenix_playing_scene_us.frame <= b->unk_04) {
+            if (b->picture <= phoenix_playing_scene_us.frame && phoenix_playing_scene_us.frame <= b->frame) {
                 cutscene_screen_picture_save(phoenix_cutscene_screen_effect_us.corners, b);
                 draw_callback2_add(cutscene_screen_picture_draw, 0);
                 if (b->unk_14 == 0) {

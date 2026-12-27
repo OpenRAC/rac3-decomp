@@ -29,19 +29,19 @@ typedef struct {
  * state 0xA, 0xB or 0xD from its pathing data and distance to targets, switches animation and
  * returns 2, else returns 0. */
 s32 tyhrranoid_three_eyed_recover_us(struct TyhrranoidThreeEyedRecord *a0) {
-    struct TyhrranoidThreeEyedVars *pv = a0->unk_68;
+    struct TyhrranoidThreeEyedVars *pv = a0->pvar;
     TyhrranoidThreeEyedRecoverRow *row;
     if (moby_state_entered(a0) != 0) {
-        if (a0->unk_43 != 0x13) {
+        if (a0->cur_seq != 0x13) {
             moby_anim_blend_us(a0, 0x13, 0, rand_int_us(6, 10));
         }
-        a0->unk_48 = rand_range_us(0.899999976f, 1.5f);
+        a0->anim_speed = rand_range_us(0.899999976f, 1.5f);
     }
     if (anim_frame_reached_us(a0, 50.0f) != 0) {
         if (pv->unk_304 != -1 || tyhrranoid_three_eyed_target_behind_post(a0, pv) != 0) {
             moby_set_state(a0, 0xA, -1);
-            if (vec_distance_xy_us(a0->unk_10, &pv->unk_320) != 0.0f) {
-                if (a0->unk_43 != 4) {
+            if (vec_distance_xy_us(a0->unk_10, &pv->start_position) != 0.0f) {
+                if (a0->cur_seq != 4) {
                     moby_anim_blend_us(a0, 4, 0, 0xF);
                 }
                 moby_set_state(a0, 0xD, -1);
@@ -51,14 +51,14 @@ s32 tyhrranoid_three_eyed_recover_us(struct TyhrranoidThreeEyedRecord *a0) {
             moby_set_state(a0, 0xA, -1);
         } else {
             moby_set_state(a0, 0xB, -1);
-            if (vec_distance_xy_us(a0->unk_10, &pv->unk_220) < 17.0f) {
-                if (a0->unk_43 != 4) {
+            if (vec_distance_xy_us(a0->unk_10, &pv->target_info.position) < 17.0f) {
+                if (a0->cur_seq != 4) {
                     moby_anim_blend_us(a0, 4, 0, 10);
                 }
                 moby_set_state(a0, 0xD, -1);
             }
         }
-        if (a0->unk_95 == 4) {
+        if (a0->behavior == 4) {
             moby_set_state(a0, 0xA, -1);
         }
         if (pv->unk_4E8 != 0 || (level_current_us == 0x10 && pv->unk_4E4 != 0)) {

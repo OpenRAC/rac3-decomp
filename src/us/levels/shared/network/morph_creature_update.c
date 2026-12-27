@@ -86,16 +86,16 @@ void morph_creature_update_us(struct Moby *obj) {
             moby_anim_blend_us(obj, 2, 0, 10);
             obj->anim_speed = 0.75f;
         }
-        if (timer_tick_us(&p->unk_90)) {
+        if (timer_tick_us(&p->timer)) {
             if (D_L39_00242B40 == 0 && non_flat_gravity_mp_us == 0) {
                 if (rand_below_mp_us(2)) {
                     moby_set_state(obj, 5, -1);
-                    p->unk_90 = rand_int_mp_us(400, 600);
+                    p->timer = rand_int_mp_us(400, 600);
                     moby_anim_blend_us(obj, 2, 0, 10);
                     obj->anim_speed = 0.75f;
                 } else {
                     moby_set_state(obj, 6, -1);
-                    p->unk_90 = rand_int_mp_us(180, 360);
+                    p->timer = rand_int_mp_us(180, 360);
                     moby_anim_blend_us(obj, 3, 0, 10);
                 }
             }
@@ -105,9 +105,9 @@ void morph_creature_update_us(struct Moby *obj) {
         if (obj->anim_flags & 2) {
             moby_anim_blend_us(obj, 3, 0, 10);
         }
-        if (timer_tick_us(&p->unk_90)) {
+        if (timer_tick_us(&p->timer)) {
             moby_set_state(obj, 1, -1);
-            p->unk_90 = rand_int_mp_us(120, 600);
+            p->timer = rand_int_mp_us(120, 600);
             moby_anim_blend_us(obj, rand_below_mp_us(2), 0, 10);
         }
         break;
@@ -121,9 +121,9 @@ void morph_creature_update_us(struct Moby *obj) {
             obj->anim_speed = 0.1f;
             moby_anim_blend_us(obj, 2, 0, 10);
         }
-        if (timer_tick_us(&p->unk_90)) {
+        if (timer_tick_us(&p->timer)) {
             moby_set_state(obj, 1, -1);
-            p->unk_90 = rand_int_mp_us(400, 600);
+            p->timer = rand_int_mp_us(400, 600);
         }
         w = p->unk_78;
         moby_yaw_turn_towards(obj, angle_add_us(obj->rotation.z, rand_range_mp_us(-30.0f, 30.0f) * 0.0174532924f), 0.00014544411f, w, 0.00043633234f, 0.013089971f);

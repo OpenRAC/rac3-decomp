@@ -139,7 +139,7 @@ void camera_options_adjust_speed(s32 buttons) {
             mp_player_settings.speed[camera_options_mode[player]][player] = (speed > 100) ? 100 : speed;
             level_sound_play_mp(3, 0, 0);
         }
-        net_camera_speeds.t[camera_options_mode[player]][((struct Hero *)hero_local_get(player))->unk_2544] = mp_player_settings.speed[camera_options_mode[player]][player];
+        net_camera_speeds.t[camera_options_mode[player]][((struct Hero *)hero_local_get(player))->player_index] = mp_player_settings.speed[camera_options_mode[player]][player];
     }
 }
 /* localdecomp:end func_L39_005EBAF0 */

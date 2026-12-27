@@ -1731,7 +1731,7 @@ void suck_crate_grab(struct Moby *moby)
                                 suck_held_mobys[i] = (s32)hit;
                                 suck_held_classes[i] = *(s16 *)&hit->oclass;
                             }
-                        } else if (record != 0 && record->unk_0F != 0) {
+                        } else if (record != 0 && record->suckable != 0) {
                             if (record->max_health >= 2) { /* only if it outlives it */
                                 damage_queue((struct Moby *)coll_result.moby, &info);
                             }
@@ -1856,8 +1856,8 @@ void suck_cannon_reel_in(struct Moby *cannon_arg)
                 ((struct Moby *)suck_held_mobys[i])->mode_flags &= 0xFFFD;
                 record = moby_damage_record((struct Moby *)((u8 *)suck_held_mobys[i]));
                 if (record) {
-                    record->unk_2E = 1;
-                    record->unk_30 = 1;
+                    record->swallowed = 1;
+                    record->sucked_in = 1;
                     if ((u32)challenge_current_index.val < 41) {
                         if (challenge_current_index.val != 9) item_xp.total += challenge_kill_bolts();
                     } else if (challenge_current_index.val != 9) {

@@ -24,35 +24,35 @@ typedef union Buf_0062E930 {
 
 typedef struct S_0062E930 {
     u8 pad0[0xA0];
-    HeroVerticalVelocityVec4 unk_A0;
+    HeroVerticalVelocityVec4 position;
     u8 padB0[0x120 - 0xB0];
-    HeroVerticalVelocityVec4 unk_120;
+    HeroVerticalVelocityVec4 velocity;
     u8 pad130[0x2F0 - 0x130];
-    s32 unk_2F0;
+    s32 state_timer;
     u8 pad2F4[0x1440 - 0x2F4];
     HeroSpeedCurve seq;
     u8 pad1464[0x1470 - 0x1464];
-    HeroVerticalVelocityVec4 unk_1470;
+    HeroVerticalVelocityVec4 start_position;
     u8 pad1480[0x14AC - 0x1480];
     u8 unk_14AC;
     u8 unk_14AD;
     u8 pad14AE[2];
-    f32 unk_14B0;
+    f32 max_fall_speed;
     u8 pad14B4[4];
-    f32 unk_14B8;
-    s16 unk_14BC;
+    f32 jump_height;
+    s16 takeoff_frame;
     u8 pad14BE[2];
-    f32 unk_14C0;
-    f32 unk_14C4;
+    f32 pending_up_speed;
+    f32 applied_up_speed;
     u8 pad14C8[0x1518 - 0x14C8];
-    f32 unk_1518;
-    f32 unk_151C;
+    f32 jump_height_min;
+    f32 jump_height_max;
     u8 pad1520[0x1528 - 0x1520];
-    s16 unk_1528;
+    s16 jump_hold_frames;
     u8 pad152A[0x1530 - 0x152A];
-    f32 unk_1530;
+    f32 gravity;
     u8 pad1534[0x19E4 - 0x1534];
-    u8 unk_19E4;
+    u8 state_handle;
     u8 pad19E5[0x2534 - 0x19E5];
     HeroPad *unk_2534;
     u8 pad2538[0x2544 - 0x2538];
@@ -75,7 +75,7 @@ void hero_vertical_velocity_mp_us(S_0062E930 *s) {
     s32 eq;
 
     {
-    u8 *q = &s->unk_19E4;
+    u8 *q = &s->state_handle;
     if (*q == 0) {
         dec = 0;
     } else {
@@ -102,28 +102,28 @@ void hero_vertical_velocity_mp_us(S_0062E930 *s) {
     }
     }
     eq = dec == 0x1B;
-    if (!eq || s->unk_2F0 >= 10) {
-        if (s->unk_2F0 < s->unk_14BC) {
-            hero_set_up_component_mp((HeroWallGravityView *)s, &s->unk_120, &s->unk_120, 0.0f);
-            hero_apply_gravity_mp(s, &s->unk_120, &s->unk_120, 0.013333333656191826f);
+    if (!eq || s->state_timer >= 10) {
+        if (s->state_timer < s->takeoff_frame) {
+            hero_set_up_component_mp((HeroWallGravityView *)s, &s->velocity, &s->velocity, 0.0f);
+            hero_apply_gravity_mp(s, &s->velocity, &s->velocity, 0.013333333656191826f);
         } else if (s->unk_14AC != 0) {
-            hero_set_up_component_mp((HeroWallGravityView *)s, &s->unk_120, &s->unk_120, 0.0f);
-            hero_apply_gravity_mp(s, &s->unk_120, &s->unk_120, 0.015000000596046448f);
+            hero_set_up_component_mp((HeroWallGravityView *)s, &s->velocity, &s->velocity, 0.0f);
+            hero_apply_gravity_mp(s, &s->velocity, &s->velocity, 0.015000000596046448f);
         } else {
             f32 r;
             f32 lim;
-            hero_apply_gravity_mp(s, &s->unk_120, &s->unk_120, s->unk_1530);
-            r = hero_up_component_mp((u8 *)s, (f32 *)&s->unk_120);
-            lim = -s->unk_14B0;
+            hero_apply_gravity_mp(s, &s->velocity, &s->velocity, s->gravity);
+            r = hero_up_component_mp((u8 *)s, (f32 *)&s->velocity);
+            lim = -s->max_fall_speed;
             if (r < lim) {
                 r = lim;
             }
-            hero_set_up_component_mp((HeroWallGravityView *)s, &s->unk_120, &s->unk_120, r);
+            hero_set_up_component_mp((HeroWallGravityView *)s, &s->velocity, &s->velocity, r);
         }
     }
 
     {
-    u8 *q = &s->unk_19E4;
+    u8 *q = &s->state_handle;
     if (*q == 0) {
         dec = 0;
     } else {
@@ -156,7 +156,7 @@ void hero_vertical_velocity_mp_us(S_0062E930 *s) {
         f32 r;
         HeroVerticalVelocityVec4 unused[2];
 
-        vec_sub_ab(&buf, &s->unk_A0, &s->unk_1470);
+        vec_sub_ab(&buf, &s->position, &s->start_position);
         d = hero_up_component_mp((u8 *)s, (f32 *)&buf);
         lim = 0.11666667461395264f;
         if (2.1f < d) {
@@ -164,23 +164,23 @@ void hero_vertical_velocity_mp_us(S_0062E930 *s) {
         } else if (1.7f < d) {
             lim = 0.08166667073965073f;
         }
-        if (s->unk_2F0 < 8) {
-            r = hero_up_component_mp((u8 *)s, (f32 *)&s->unk_120);
+        if (s->state_timer < 8) {
+            r = hero_up_component_mp((u8 *)s, (f32 *)&s->velocity);
             if (r < lim) {
                 approach_float_us(&r, lim, 0.0416666679084301f);
             }
-            hero_set_up_component_mp((HeroWallGravityView *)s, &s->unk_120, &s->unk_120, r);
+            hero_set_up_component_mp((HeroWallGravityView *)s, &s->velocity, &s->velocity, r);
         }
     } else {
         s32 still = 0;
-        if (s->unk_14C0 == 0.0f && s->unk_14C4 == 0.0f) {
+        if (s->pending_up_speed == 0.0f && s->applied_up_speed == 0.0f) {
             still = 1;
         }
         if ((s->unk_2534->unk_1A0 & hero_pad_button_for_mp_us(0x40, s->unk_2544)) != 0 || still != 0) {
             goto ramp;
         }
         {
-        u8 *q = &s->unk_19E4;
+        u8 *q = &s->state_handle;
         if (*q == 0) {
             dec = 0;
         } else {
@@ -209,24 +209,24 @@ void hero_vertical_velocity_mp_us(S_0062E930 *s) {
         eq = dec == 0x12;
         if (eq) {
         ramp:
-            if (s->unk_14B8 < s->unk_151C && s->unk_1528 >= s->unk_2F0) {
-                f32 hi = s->unk_151C;
-                f32 v = s->unk_14B8 + (hi - s->unk_1518) / (f32)s->unk_1528;
-                s->unk_14B8 = v;
+            if (s->jump_height < s->jump_height_max && s->jump_hold_frames >= s->state_timer) {
+                f32 hi = s->jump_height_max;
+                f32 v = s->jump_height + (hi - s->jump_height_min) / (f32)s->jump_hold_frames;
+                s->jump_height = v;
                 if (hi < v) {
-                    s->unk_14B8 = hi;
+                    s->jump_height = hi;
                 }
-                s->unk_14C0 = s->unk_14C0 + (sqrt_asm((s->unk_14B8 + s->unk_14B8) * s->unk_1530) - s->unk_14C4 - s->unk_14C0);
+                s->pending_up_speed = s->pending_up_speed + (sqrt_asm((s->jump_height + s->jump_height) * s->gravity) - s->applied_up_speed - s->pending_up_speed);
             }
         }
-        if (s->unk_2F0 >= s->unk_14BC) {
-            if (0.0f < s->unk_14C0) {
-                hero_add_up_mp(s, &s->unk_120, &s->unk_120, s->unk_14C0);
-                s->unk_14C4 = s->unk_14C4 + s->unk_14C0;
-                s->unk_14C0 = 0.0f;
+        if (s->state_timer >= s->takeoff_frame) {
+            if (0.0f < s->pending_up_speed) {
+                hero_add_up_mp(s, &s->velocity, &s->velocity, s->pending_up_speed);
+                s->applied_up_speed = s->applied_up_speed + s->pending_up_speed;
+                s->pending_up_speed = 0.0f;
             }
         }
-        if (s->unk_14AD != 0 && s->unk_2F0 >= s->seq.start && s->unk_2F0 < s->seq.end) {
+        if (s->unk_14AD != 0 && s->state_timer >= s->seq.start && s->state_timer < s->seq.end) {
             HeroSpeedCurve *p = &s->seq;
             p->cnt++;
             while (p->idx == -1 || p->cnt >= p->arr[p->idx].n) {
@@ -239,7 +239,7 @@ void hero_vertical_velocity_mp_us(S_0062E930 *s) {
             if (p->cnt > 0) {
                 p->val += p->arr[p->idx].unk_04 * 0.00027777778450399637f;
             }
-            hero_add_up_mp(s, &s->unk_120, &s->unk_120, p->val);
+            hero_add_up_mp(s, &s->velocity, &s->velocity, p->val);
         }
     }
 }

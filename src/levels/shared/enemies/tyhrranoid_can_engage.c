@@ -22,11 +22,11 @@ s32 tyhrranoid_can_engage(struct Moby *moby) {
         pvars->unk_3E4 = 0;
         return 1;
     }
-    if (pvars->unk_144 != 1) {
+    if (pvars->target_info.valid != 1) {
         return 0;
     }
-    if (pvars->unk_39C != -1) {
-        gate_moby = moby_array + (pvars->unk_39C << 8);
+    if (pvars->moby_index != -1) {
+        gate_moby = moby_array + (pvars->moby_index << 8);
         if (gate_moby != 0 && gate_moby->state != 254 && gate_moby->state != 253) {
             return 0;
         }

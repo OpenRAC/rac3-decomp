@@ -25,12 +25,12 @@ void message_box_init_mp(struct MessageBoxRecord *box, void *pool) {
     char *bracket;
 
     box->unk_88 = 0;
-    box->unk_18C = 0;
-    box->unk_188 = 0;
+    box->half_height = 0;
+    box->half_width = 0;
     box->unk_1A8 = 0;
     box->unk_1AC = 0;
-    box->unk_1B4 = 0x28;
-    box->unk_1A4 = 1;
+    box->text_width = 0x28;
+    box->line_count = 1;
     box->unk_190 = 1;
     mp_memset(box->unk_1B8, 0, 0x78);
     if (pool != 0) {
@@ -77,7 +77,7 @@ void message_box_init_mp(struct MessageBoxRecord *box, void *pool) {
     widget_set_visible(top, 1);
     *widget_get_color_mp(top) = 0x332299DE;
     *(s32 *)box->text_color = 0x8066CCFF;
-    box->unk_198 = 0;
+    box->show_frames = 0;
     *(s32 *)box->size = 0;
 }
 /* localdecomp:end func_L39_006023D8 */

@@ -21,8 +21,8 @@ void owner_axis_effect_update_mp_us(struct Moby *self) {
     void *b;
 
     v->unk_04 += 0.26666668f;
-    if (timer_tick_us(&v->unk_08) || v->unk_04 >= 8.8f || (o = v->owner) == 0 || o->unk_AA != 0xA5D
-        || o->unk_20 == 0xFE || o->unk_20 == 0xFD) {
+    if (timer_tick_us(&v->timer) || v->unk_04 >= 8.8f || (o = v->owner) == 0 || o->oclass != 0xA5D
+        || o->state == 0xFE || o->state == 0xFD) {
         moby_remove_us((s32)self);
         return;
     }

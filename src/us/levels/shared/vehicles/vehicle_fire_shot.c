@@ -91,13 +91,13 @@ void vehicle_fire_shot_us(struct Moby *obj, f32 *vel, u32 a2) {
     fast_atan2_us(v10.x, v10.y);
     fast_atan2_us(vec_length_xy_us(&v10), v10.z);
     *(vu0_q *)&v10 = *(vu0_q *)rot;
-    vec_scale_us(&v20, &p->unk_290, 3.0f);
+    vec_scale_us(&v20, &p->drift_offset, 3.0f);
     vec_add_ab(&v10, &v10, &v20);
     yaw = fast_atan2_us(v10.x, v10.y);
     pitch = -fast_atan2_us(vec_length_xy_us(&v10), v10.z);
     moby_point_position_us(obj, p->joint, &v0);
     matrix_transpose_rotation_us(&v60, rot);
-    vec4_transform_us(&v50, &p->unk_290, &v60);
+    vec4_transform_us(&v50, &p->drift_offset, &v60);
     if (level_current_us == 0x12 || level_current_us == 0x1A) {
         k = 50.0f;
     } else if (level_current_us == 0x14) {

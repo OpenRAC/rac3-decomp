@@ -66,21 +66,21 @@ struct Moby_T {
 
 struct Pv_T {
     u8 pad0[0x30 - 0x0];
-    /* 0x030 */ f32 unk_30;
+    /* 0x030 */ f32 health;
     u8 pad34[0xD0 - 0x34];
     u8 unk_D0[1];
     u8 padD1[0x12C - 0xD1];
-    /* 0x12C */ f32 unk_12C;
+    /* 0x12C */ f32 heavy_hit_share;
     u8 pad130[0x1B4 - 0x130];
-    /* 0x1B4 */ f32 unk_1B4;
+    /* 0x1B4 */ f32 brake;
     u8 pad1B8[0x1C4 - 0x1B8];
-    /* 0x1C4 */ f32 unk_1C4;
-    /* 0x1C8 */ s32 unk_1C8;
+    /* 0x1C4 */ f32 stop_distance;
+    /* 0x1C8 */ s32 walker_flags;
     u8 pad1CC[0x254 - 0x1CC];
     /* 0x254 */ PathEnt_T * P254;
-    /* 0x258 */ s16 unk_258;
-    /* 0x25A */ s16 unk_25A;
-    /* 0x25C */ f32 unk_25C;
+    /* 0x258 */ s16 path_point;
+    /* 0x25A */ s16 path_end_point;
+    /* 0x25C */ f32 goal_distance;
     u8 pad260[0xBE8 - 0x260];
     /* 0xBE8 */ f32 unk_BE8;
     u8 padBEC[0xC30 - 0xBEC];
@@ -90,13 +90,13 @@ struct Pv_T {
     u8 padC51[0xC80 - 0xC51];
     u8 unk_C80[1];
     u8 padC81[0xC98 - 0xC81];
-    /* 0xC98 */ s32 unk_C98;
+    /* 0xC98 */ s32 path_index;
     u8 unk_C9C[1];
     u8 padC9D[0xCC8 - 0xC9D];
     /* 0xCC8 */ f32 unk_CC8;
     /* 0xCCC */ f32 unk_CCC;
     /* 0xCD0 */ s32 unk_CD0;
-    /* 0xCD4 */ s32 unk_CD4;
+    /* 0xCD4 */ s32 area_index;
     u8 goal[1];
     u8 padCD9[0xCDC - 0xCD9];
     /* 0xCDC */ f32 unk_CDC;
@@ -107,26 +107,26 @@ struct Pv_T {
     /* 0xCF0 */ s32 unk_CF0;
     /* 0xCF4 */ s32 unk_CF4;
     /* 0xCF8 */ s32 unk_CF8;
-    /* 0xCFC */ s32 unk_CFC;
+    /* 0xCFC */ s32 cuboid_index;
     /* 0xD00 */ s32 unk_D00;
     /* 0xD04 */ s32 unk_D04;
     /* 0xD08 */ s32 unk_D08;
-    /* 0xD0C */ s32 unk_D0C;
-    /* 0xD10 */ s32 unk_D10;
-    /* 0xD14 */ s32 unk_D14;
+    /* 0xD0C */ s32 cuboid_index2;
+    /* 0xD10 */ s32 cuboid_index3;
+    /* 0xD14 */ s32 cuboid_index4;
     /* 0xD18 */ s32 unk_D18;
-    /* 0xD1C */ s32 unk_D1C;
-    /* 0xD20 */ s32 unk_D20;
+    /* 0xD1C */ s32 cuboid_index5;
+    /* 0xD20 */ s32 moby_group;
     u8 padD24[0xD28 - 0xD24];
-    /* 0xD28 */ s32 unk_D28;
+    /* 0xD28 */ s32 moby_group2;
     /* 0xD2C */ s8 unk_D2C;
     /* 0xD2D */ u8 unk_D2D;
     /* 0xD2E */ u8 unk_D2E;
     /* 0xD2F */ s8 unk_D2F;
-    /* 0xD30 */ s16 unk_D30;
+    /* 0xD30 */ s16 timer;
     u8 padD32[0xD34 - 0xD32];
-    /* 0xD34 */ s16 unk_D34;
-    /* 0xD36 */ s16 unk_D36;
+    /* 0xD34 */ s16 timer2;
+    /* 0xD36 */ s16 timer3;
     /* 0xD38 */ s16 unk_D38;
     u8 padD3A[0xD3C - 0xD3A];
     /* 0xD3C */ f32 unk_D3C;
@@ -135,8 +135,8 @@ struct Pv_T {
     /* 0xD42 */ u8 unk_D42;
     u8 padD43[0xD4C - 0xD43];
     /* 0xD4C */ f32 unk_D4C;
-    /* 0xD50 */ s32 unk_D50;
-    /* 0xD54 */ s32 unk_D54;
+    /* 0xD50 */ s32 moby_group3;
+    /* 0xD54 */ s32 area_index2;
     u8 padD58[0xD5A - 0xD58];
     /* 0xD5A */ s16 unk_D5A;
     u8 padD5C[0xD60 - 0xD5C];
@@ -301,9 +301,9 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
                 u16 *lp;
                 struct Moby *m;
 
-                lp = moby_groups_tyhrranosis_us[v->unk_D28];
-                while ((v->unk_D28 & 0xFF) != 0xFF && moby_group_last_index_tyhrranosis_us >= v->unk_D28 && lp != 0 &&
-                       ((s16)lp[-1] >= 0 || lp == moby_groups_tyhrranosis_us[v->unk_D28])) {
+                lp = moby_groups_tyhrranosis_us[v->moby_group2];
+                while ((v->moby_group2 & 0xFF) != 0xFF && moby_group_last_index_tyhrranosis_us >= v->moby_group2 && lp != 0 &&
+                       ((s16)lp[-1] >= 0 || lp == moby_groups_tyhrranosis_us[v->moby_group2])) {
                     m = &((struct Moby *)moby_array_base_tyhrranosis_us)[*lp & 0x7FFF];
                     if (m == 0) {
                         break;
@@ -312,7 +312,7 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
                     lp++;
                 }
             }
-            v->unk_12C = 1.5f;
+            v->heavy_hit_share = 1.5f;
             s->position.z = 340.0f;
             tyhrranosis_boss_linked_moby_trigger(&((struct Moby *)moby_array_base_tyhrranosis_us)[v->unk_CF0], 1);
             tyhrranosis_boss_linked_moby_trigger(&((struct Moby *)moby_array_base_tyhrranosis_us)[v->unk_CE8], 1);
@@ -321,9 +321,9 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
                 u16 *lp;
                 struct Moby *m;
 
-                lp = moby_groups_tyhrranosis_us[v->unk_D20];
-                while ((v->unk_D20 & 0xFF) != 0xFF && moby_group_last_index_tyhrranosis_us >= v->unk_D20 && lp != 0 &&
-                       ((s16)lp[-1] >= 0 || lp == moby_groups_tyhrranosis_us[v->unk_D20])) {
+                lp = moby_groups_tyhrranosis_us[v->moby_group];
+                while ((v->moby_group & 0xFF) != 0xFF && moby_group_last_index_tyhrranosis_us >= v->moby_group && lp != 0 &&
+                       ((s16)lp[-1] >= 0 || lp == moby_groups_tyhrranosis_us[v->moby_group])) {
                     m = &((struct Moby *)moby_array_base_tyhrranosis_us)[*lp & 0x7FFF];
                     if (m == 0) {
                         break;
@@ -361,8 +361,8 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
         } else if (!boss_advance_stage(s) && !boss_movement_states(s, v->unk_C80, 5, boss_path_links_five_us, 6)) {
             func_L09_003BD860_003B6D38(s, v->unk_C80, 5, boss_path_links_five_us, &t0, &t1, 1);
         }
-        if (timer_tick_short_us(&v->unk_D30) ||
-            (D_001A73E8[0] != 0 && (D_001A73E8[0]->unk_AA == 0x19DF || D_001A73E8[0]->unk_AA == 0x1B33)) ||
+        if (timer_tick_short_us(&v->timer) ||
+            (D_001A73E8[0] != 0 && (D_001A73E8[0]->oclass == 0x19DF || D_001A73E8[0]->oclass == 0x1B33)) ||
             boss_at_health_threshold(s)) {
             v->unk_D42 |= 1;
         }
@@ -391,8 +391,8 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
             func_L09_003BD860_003B6D38(s, v->unk_C80, 5, boss_path_links_five_us, &t0, &t1, 1);
         }
         if (s->class_byte != 5 &&
-            (timer_tick_short_us(&v->unk_D30) ||
-             (D_001A73E8[0] != 0 && (D_001A73E8[0]->unk_AA == 0x19DF || D_001A73E8[0]->unk_AA == 0x1B33)) ||
+            (timer_tick_short_us(&v->timer) ||
+             (D_001A73E8[0] != 0 && (D_001A73E8[0]->oclass == 0x19DF || D_001A73E8[0]->oclass == 0x1B33)) ||
              boss_at_health_threshold(s))) {
             v->unk_D42 |= 1;
         }
@@ -421,8 +421,8 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
             func_L09_003BD860_003B6D38(s, v->unk_C80, 5, boss_path_links_five_us, &t0, &t1, 1);
         }
         if (s->class_byte != 5 &&
-            (timer_tick_short_us(&v->unk_D30) ||
-             (D_001A73E8[0] != 0 && (D_001A73E8[0]->unk_AA == 0x19DF || D_001A73E8[0]->unk_AA == 0x1B33)) ||
+            (timer_tick_short_us(&v->timer) ||
+             (D_001A73E8[0] != 0 && (D_001A73E8[0]->oclass == 0x19DF || D_001A73E8[0]->oclass == 0x1B33)) ||
              boss_at_health_threshold(s))) {
             v->unk_D42 |= 1;
         }
@@ -453,7 +453,7 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
             v->unk_D42 &= 0xFE;
             moby_set_state(s, 0x14, -1);
             moby_set_phase((u8 *)s, 1);
-        } else if (s->state == 0x14 && ((v->unk_D42 & 2) || point_in_cuboid_us(hero_position_us, v->unk_D14, 0))) {
+        } else if (s->state == 0x14 && ((v->unk_D42 & 2) || point_in_cuboid_us(hero_position_us, v->cuboid_index4, 0))) {
             class_sounds_stop(8, s);
             moby_set_state(s, 8, -1);
             moby_set_phase((u8 *)s, 1);
@@ -464,9 +464,9 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
                 u16 *lp;
                 struct Moby *m;
 
-                lp = moby_groups_tyhrranosis_us[v->unk_D50];
-                while ((v->unk_D50 & 0xFF) != 0xFF && moby_group_last_index_tyhrranosis_us >= v->unk_D50 && lp != 0 &&
-                       ((s16)lp[-1] >= 0 || lp == moby_groups_tyhrranosis_us[v->unk_D50])) {
+                lp = moby_groups_tyhrranosis_us[v->moby_group3];
+                while ((v->moby_group3 & 0xFF) != 0xFF && moby_group_last_index_tyhrranosis_us >= v->moby_group3 && lp != 0 &&
+                       ((s16)lp[-1] >= 0 || lp == moby_groups_tyhrranosis_us[v->moby_group3])) {
                     m = &((struct Moby *)moby_array_base_tyhrranosis_us)[*lp & 0x7FFF];
                     if (m == 0) {
                         break;
@@ -479,7 +479,7 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
                     m->mode_flags |= 2;
                 }
             }
-            r = (Rec80_T *)((u8 *)cuboids_tyhrranosis_us + (v->unk_D1C << 7));
+            r = (Rec80_T *)((u8 *)cuboids_tyhrranosis_us + (v->cuboid_index5 << 7));
             hero_state_stop_or_run_us();
             hero_teleport(&r->position, &r->angles, 0, 0);
             moby_set_state(s, 1, 5);
@@ -508,9 +508,9 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
             func_L09_003BD860_003B6D38(s, v->unk_C9C, 10, boss_path_links_ten_us, &a.i, &b.i, 2);
         }
         if (s->class_byte != 6 &&
-            (timer_tick_short_us(&v->unk_D30) ||
+            (timer_tick_short_us(&v->timer) ||
              (D_001A73E8[0] != 0 &&
-              (D_001A73E8[0]->unk_AA == 0x19DF || D_001A73E8[0]->unk_AA == 0x1B33 || D_001A73E8[0]->unk_AA == 0x1C0C)) ||
+              (D_001A73E8[0]->oclass == 0x19DF || D_001A73E8[0]->oclass == 0x1B33 || D_001A73E8[0]->oclass == 0x1C0C)) ||
              boss_at_health_threshold(s))) {
             v->unk_D42 |= 1;
         }
@@ -539,9 +539,9 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
             func_L09_003BD860_003B6D38(s, v->unk_C9C, 10, boss_path_links_ten_us, &a.i, &c.i, 2);
         }
         if (s->class_byte != 6 &&
-            (timer_tick_short_us(&v->unk_D30) ||
+            (timer_tick_short_us(&v->timer) ||
              (D_001A73E8[0] != 0 &&
-              (D_001A73E8[0]->unk_AA == 0x19DF || D_001A73E8[0]->unk_AA == 0x1B33 || D_001A73E8[0]->unk_AA == 0x1C0C)) ||
+              (D_001A73E8[0]->oclass == 0x19DF || D_001A73E8[0]->oclass == 0x1B33 || D_001A73E8[0]->oclass == 0x1C0C)) ||
              boss_at_health_threshold(s))) {
             v->unk_D42 |= 1;
         }
@@ -560,8 +560,8 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
         } else if (s->state == 0xD && (v->unk_D42 & 2)) {
             boss_plan_route((u8 *)s, (s32)v->unk_C9C, 10, (s32)boss_path_links_ten_us, 0);
             v->unk_D38 = rand_int_us(5, 10) * 60.0f;
-            v->unk_D30 = rand_int_us(15, 25) * 60.0f;
-            v->unk_D34 = 0;
+            v->timer = rand_int_us(15, 25) * 60.0f;
+            v->timer2 = 0;
             v->unk_D40 = 0;
             if (camera_transform_tyhrranosis_us->unk_144 == bm) {
                 camera_transform_tyhrranosis_us->unk_144 = 0;
@@ -580,9 +580,9 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
             func_L09_003BD860_003B6D38(s, v->unk_C9C, 10, boss_path_links_ten_us, &a.i, &d.i, 2);
         }
         if (s->class_byte != 6 &&
-            (timer_tick_short_us(&v->unk_D30) ||
+            (timer_tick_short_us(&v->timer) ||
              (D_001A73E8[0] != 0 &&
-              (D_001A73E8[0]->unk_AA == 0x19DF || D_001A73E8[0]->unk_AA == 0x1B33 || D_001A73E8[0]->unk_AA == 0x1C0C)) ||
+              (D_001A73E8[0]->oclass == 0x19DF || D_001A73E8[0]->oclass == 0x1B33 || D_001A73E8[0]->oclass == 0x1C0C)) ||
              boss_at_health_threshold(s))) {
             v->unk_D42 |= 1;
         }
@@ -607,9 +607,9 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
                 u16 *lp;
                 struct Moby *m;
 
-                lp = moby_groups_tyhrranosis_us[v->unk_D28];
-                while ((v->unk_D28 & 0xFF) != 0xFF && moby_group_last_index_tyhrranosis_us >= v->unk_D28 && lp != 0 &&
-                       ((s16)lp[-1] >= 0 || lp == moby_groups_tyhrranosis_us[v->unk_D28])) {
+                lp = moby_groups_tyhrranosis_us[v->moby_group2];
+                while ((v->moby_group2 & 0xFF) != 0xFF && moby_group_last_index_tyhrranosis_us >= v->moby_group2 && lp != 0 &&
+                       ((s16)lp[-1] >= 0 || lp == moby_groups_tyhrranosis_us[v->moby_group2])) {
                     m = &((struct Moby *)moby_array_base_tyhrranosis_us)[*lp & 0x7FFF];
                     if (m == 0) {
                         break;
@@ -630,7 +630,7 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
     v->unk_D42 &= 0xF9;
     switch (s->state) {
     case 2:
-        if (v->unk_CD4 != -1 && point_in_shape_group(hero_position_us, v->unk_CD4)) {
+        if (v->area_index != -1 && point_in_shape_group(hero_position_us, v->area_index)) {
             s32 i;
 
             if (story_flags_us[0x3C] & 1) {
@@ -656,7 +656,7 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
         break;
     case 3:
         if (((s->pending_flags ^ 1) & 1) && camera_flythrough_ending(v->unk_CF4)) {
-            Rec80_T *r = (Rec80_T *)((u8 *)cuboids_tyhrranosis_us + (v->unk_CFC << 7));
+            Rec80_T *r = (Rec80_T *)((u8 *)cuboids_tyhrranosis_us + (v->cuboid_index << 7));
 
             hero_teleport(&r->position, &r->angles, 0x74, 0);
             moby_play_sound_us(8, 4, s);
@@ -685,7 +685,7 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
                 camera_transform_tyhrranosis_us->unk_144 = s;
                 camera_transform_tyhrranosis_us->unk_148 = 0;
             }
-            r = (Rec80_T *)((u8 *)cuboids_tyhrranosis_us + (v->unk_CFC << 7));
+            r = (Rec80_T *)((u8 *)cuboids_tyhrranosis_us + (v->cuboid_index << 7));
             hero_teleport(&r->position, &r->angles, 0x74, 0);
             moby_set_state(s, 1, 1);
             moby_set_phase((u8 *)s, 0);
@@ -696,18 +696,18 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
             v->unk_D42 &= 0xFE;
             camera_flythrough_reset(v->unk_D00);
             camera_flythrough_start(v->unk_D00);
-            v->unk_D36 = 0x3C;
+            v->timer3 = 0x3C;
             v->unk_D4C = 0.5f;
-        } else if (timer_tick_short_us(&v->unk_D36)) {
+        } else if (timer_tick_short_us(&v->timer3)) {
             tyhrranosis_boss_linked_moby_trigger(&((struct Moby *)moby_array_base_tyhrranosis_us)[v->unk_CE8], 0);
             tyhrranosis_boss_linked_moby_trigger(&((struct Moby *)moby_array_base_tyhrranosis_us)[v->unk_CEC], 0);
         } else if (((v->unk_D42 ^ 1) & 1) && camera_flythrough_ending(v->unk_D00)) {
             Rec80_T *r;
 
             moby_sounds_stop(s, 1);
-            r = (Rec80_T *)((u8 *)cuboids_tyhrranosis_us + (v->unk_D0C << 7));
+            r = (Rec80_T *)((u8 *)cuboids_tyhrranosis_us + (v->cuboid_index2 << 7));
             hero_teleport(&r->position, &r->angles, 0x74, 0);
-            r = (Rec80_T *)((u8 *)cuboids_tyhrranosis_us + (v->unk_D10 << 7));
+            r = (Rec80_T *)((u8 *)cuboids_tyhrranosis_us + (v->cuboid_index3 << 7));
             s->position = r->position;
             s->rotation = r->angles;
             moby_anim_blend_us(s, 8, 0, 0);
@@ -719,9 +719,9 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
                 u16 *lp;
                 struct Moby *m;
 
-                lp = moby_groups_tyhrranosis_us[v->unk_D20];
-                while ((v->unk_D20 & 0xFF) != 0xFF && moby_group_last_index_tyhrranosis_us >= v->unk_D20 && lp != 0 &&
-                       ((s16)lp[-1] >= 0 || lp == moby_groups_tyhrranosis_us[v->unk_D20])) {
+                lp = moby_groups_tyhrranosis_us[v->moby_group];
+                while ((v->moby_group & 0xFF) != 0xFF && moby_group_last_index_tyhrranosis_us >= v->moby_group && lp != 0 &&
+                       ((s16)lp[-1] >= 0 || lp == moby_groups_tyhrranosis_us[v->moby_group])) {
                     m = &((struct Moby *)moby_array_base_tyhrranosis_us)[*lp & 0x7FFF];
                     lp++;
                     if (m == 0) {
@@ -741,8 +741,8 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
             moby_anim_blend_us(s, 8, 0, 0);
         } else if (s->class_byte == 1) {
             v->unk_BE8 = 1.5707964f;
-            if (timer_tick_short_us(&v->unk_D36)) {
-                v->unk_D36 = 0xB4;
+            if (timer_tick_short_us(&v->timer3)) {
+                v->timer3 = 0xB4;
                 moby_set_phase((u8 *)s, 0xB);
             }
         }
@@ -753,9 +753,9 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
             hero_move_to(&D_L09_001DE710_003B6D38, 0, -3.1400917f);
             v->unk_C30 = 0.0f;
             matrix_from_angles_xyz_us(v->unk_C50, &D_L09_001D66B0_003B6D38);
-            v->unk_D34 = 0x1AE;
-            v->unk_D36 = 0x14;
-            v->unk_D30 = 0x3E;
+            v->timer2 = 0x1AE;
+            v->timer3 = 0x14;
+            v->timer = 0x3E;
             v->unk_D42 |= 1;
         }
         boss_fire_homing_shot_us(s, 0, 0, 0, 1);
@@ -772,14 +772,14 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
 
             bm->rotation.z = 0.0f;
             tyhrranosis_boss_linked_moby_finish(&((struct Moby *)moby_array_base_tyhrranosis_us)[v->unk_CEC]);
-            r = (Rec80_T *)((u8 *)cuboids_tyhrranosis_us + (v->unk_D14 << 7));
+            r = (Rec80_T *)((u8 *)cuboids_tyhrranosis_us + (v->cuboid_index4 << 7));
             hero_teleport(&r->position, &r->angles, 0, 0);
-            r = (Rec80_T *)((u8 *)cuboids_tyhrranosis_us + (v->unk_D1C << 7));
+            r = (Rec80_T *)((u8 *)cuboids_tyhrranosis_us + (v->cuboid_index5 << 7));
             hero_move_to(&r->position, 0, r->angles.z);
-            pa = (PathEnt_T *)map_path_table_tyhrranosis_us[v->unk_C98];
+            pa = (PathEnt_T *)map_path_table_tyhrranosis_us[v->path_index];
             s->position = pa[pa[0].n].v;
             s->rotation.z = 4.712389f;
-            v->unk_D34 = 0x2D;
+            v->timer2 = 0x2D;
             s->mode_flags &= 0xFFBE;
             v->unk_D2C = 1;
             v->unk_CDC = 0.0f;
@@ -787,9 +787,9 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
                 u16 *lp;
                 struct Moby *m;
 
-                lp = moby_groups_tyhrranosis_us[v->unk_D20];
-                while ((v->unk_D20 & 0xFF) != 0xFF && moby_group_last_index_tyhrranosis_us >= v->unk_D20 && lp != 0 &&
-                       ((s16)lp[-1] >= 0 || lp == moby_groups_tyhrranosis_us[v->unk_D20])) {
+                lp = moby_groups_tyhrranosis_us[v->moby_group];
+                while ((v->moby_group & 0xFF) != 0xFF && moby_group_last_index_tyhrranosis_us >= v->moby_group && lp != 0 &&
+                       ((s16)lp[-1] >= 0 || lp == moby_groups_tyhrranosis_us[v->moby_group])) {
                     m = &((struct Moby *)moby_array_base_tyhrranosis_us)[*lp & 0x7FFF];
                     if (m == 0) {
                         break;
@@ -821,7 +821,7 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
             v->unk_CDC = a.v.x;
             matrix_from_angles_xyz_us(v->unk_C50, &a.v);
             hero_us.look_lockout = 3;
-            if (timer_tick_short_us(&v->unk_D34)) {
+            if (timer_tick_short_us(&v->timer2)) {
                 moby_set_phase((u8 *)s, 0xC);
             }
         }
@@ -868,7 +868,7 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
                 moby_play_sound_us(1, 4, s);
             }
             if (s->anim_flags & 2) {
-                v->unk_1C8 &= ~0x404;
+                v->walker_flags &= ~0x404;
                 class_sounds_stop(1, s);
                 moby_anim_blend_us(s, 0xA, 0, 10);
                 s->anim_speed = 1.0f;
@@ -888,7 +888,7 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
         break;
     case 13:
         if (moby_state_entered(s)) {
-            v->unk_1C8 &= ~0x404;
+            v->walker_flags &= ~0x404;
             s->position.z = 340.0f;
             moby_anim_blend_us(s, 6, 0, 10);
             s->anim_speed = 1.0f;
@@ -918,64 +918,64 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
         break;
     case 14:
         if (moby_state_entered(s)) {
-            v->unk_1C8 &= ~0x404;
+            v->walker_flags &= ~0x404;
             walker_set_params(s, 0.004861111287027597f, 0.09166666865348816f, 0.0034906587097793818f, 0.03490658849477768f);
-            v->unk_1B4 = 1.0f;
+            v->brake = 1.0f;
             moby_anim_blend_us(s, 2, 0, 10);
             s->anim_speed = 1.0f;
         }
         boss_front_damage(s);
         boss_footstep_dust_us(s, 0, boss_walk_first_footfall_frame_us, D_L09_001DE720_003B6D38);
-        v->unk_1C4 = 4.0f;
+        v->stop_distance = 4.0f;
         if (walker_follow_path(s, v->P254)) {
             v->unk_D42 |= 2;
         }
-        v->unk_1C4 = 1.0f;
+        v->stop_distance = 1.0f;
         break;
     case 15:
         if (moby_state_entered(s)) {
-            v->unk_1C8 &= ~0x404;
+            v->walker_flags &= ~0x404;
             walker_set_params(s, 0.009999999776482582f, 0.20000001788139343f, 0.0069813174195587635f, 0.06981317698955536f);
-            v->unk_1B4 = 1.0f;
+            v->brake = 1.0f;
             moby_anim_blend_us(s, 3, 0, 10);
             s->anim_speed = 1.0f;
         }
         boss_front_damage(s);
         boss_footstep_dust_us(s, 1, boss_run_first_footfall_frame_us, boss_run_second_footfall_frame_us);
-        v->unk_1C4 = 4.0f;
+        v->stop_distance = 4.0f;
         if (walker_follow_path(s, v->P254)) {
             v->unk_D42 |= 2;
         }
-        v->unk_1C4 = 1.0f;
+        v->stop_distance = 1.0f;
         break;
     case 16:
         if (moby_state_entered(s)) {
-            v->unk_1C8 |= 0x404;
+            v->walker_flags |= 0x404;
             walker_set_params(s, 0.015000000596046448f, 0.30000001192092896f, 0.0034906587097793818f, 0.03490658849477768f);
-            v->unk_1B4 = 1.0f;
+            v->brake = 1.0f;
             moby_anim_blend_us(s, 7, 0, 10);
             s->anim_speed = 1.0f;
         }
-        v->unk_1C4 = 4.0f;
+        v->stop_distance = 4.0f;
         if (walker_follow_path(s, v->P254)) {
             v->unk_D42 |= 2;
         }
-        v->unk_1C4 = 1.0f;
+        v->stop_distance = 1.0f;
         break;
     case 17:
         if (moby_state_entered(s)) {
-            v->unk_1C8 |= 0x404;
+            v->walker_flags |= 0x404;
             walker_set_params(s, 0.015000000596046448f, 0.30000001192092896f, 0.0034906587097793818f, 0.03490658849477768f);
-            v->unk_1B4 = 1.0f;
+            v->brake = 1.0f;
             moby_anim_blend_us(s, 7, 0, 10);
             s->anim_speed = 1.0f;
         }
         if (v->P254 != 0) {
-            v->unk_1C4 = 4.0f;
+            v->stop_distance = 4.0f;
             if (walker_follow_path(s, v->P254)) {
                 v->unk_D42 |= 2;
             }
-            v->unk_1C4 = 1.0f;
+            v->stop_distance = 1.0f;
         } else if (v->unk_D41 != 2) {
 
             a.v.x = v->unk_CC8;
@@ -990,9 +990,9 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
     case 18: {
 
         if (moby_state_entered(s)) {
-            v->unk_1C8 |= 0x404;
+            v->walker_flags |= 0x404;
             walker_set_params(s, 0.015000000596046448f, 0.30000001192092896f, 0.0034906587097793818f, 0.03490658849477768f);
-            v->unk_1B4 = 1.0f;
+            v->brake = 1.0f;
             moby_anim_blend_us(s, 7, 0, 10);
             s->anim_speed = 1.0f;
             v->unk_CC8 = s->position.x;
@@ -1002,14 +1002,14 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
         a.v.y = v->unk_CCC;
         a.v.z = 340.0f;
         a.v.w = 0.0f;
-        if (vec_distance_xy_us(&s->position, &a.v) < v->unk_1C4) {
+        if (vec_distance_xy_us(&s->position, &a.v) < v->stop_distance) {
             f32 ang = rand_angle_us();
             f32 r = rand_range_us(5.0f, 10.0f);
 
             a.v.x = fast_cos_us(ang) * r;
             a.v.y = fast_sin_us(ang) * r;
             vec_add_ab(&a.v, &a.v, &D_L09_001DE6F0_003B6D38);
-            if (!point_in_shape_group(&a.v, v->unk_D54)) {
+            if (!point_in_shape_group(&a.v, v->area_index2)) {
                 a.v = D_L09_001DE6F0_003B6D38;
             }
             v->unk_CC8 = a.v.x;
@@ -1020,22 +1020,22 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
     }
     case 19:
         if (moby_state_entered(s)) {
-            v->unk_1C8 |= 0x404;
+            v->walker_flags |= 0x404;
             walker_set_params(s, 0.015000000596046448f, 0.30000001192092896f, 0.0034906587097793818f, 0.03490658849477768f);
-            v->unk_1B4 = 1.0f;
+            v->brake = 1.0f;
             moby_anim_blend_us(s, 7, 0, 10);
             s->anim_speed = 1.0f;
-            walker_set_path(s, v->P254, v->unk_258, v->unk_258);
+            walker_set_path(s, v->P254, v->path_point, v->path_point);
             walker_follow_path(s, v->P254);
-            v->unk_D36 = 10;
+            v->timer3 = 10;
             v->unk_D3C = 0.1f;
         }
-        if (v->unk_25C > v->unk_1C4) {
+        if (v->goal_distance > v->stop_distance) {
             walker_follow_path(s, v->P254);
-        } else if (!timer_tick_short_us(&v->unk_D36)) {
-            f32 t = (f32)v->unk_D36 * v->unk_D3C;
+        } else if (!timer_tick_short_us(&v->timer3)) {
+            f32 t = (f32)v->timer3 * v->unk_D3C;
 
-            a.v = v->P254[v->unk_25A + 1].v;
+            a.v = v->P254[v->path_end_point + 1].v;
             b.v = s->position;
             math_lerp_vec4_us(&s->position, &a.v, &b.v, t);
         } else {
@@ -1047,17 +1047,17 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
             PathEnt_T *pa;
 
             s->opacity = 0x80;
-            pa = (PathEnt_T *)map_path_table_tyhrranosis_us[v->unk_C98];
+            pa = (PathEnt_T *)map_path_table_tyhrranosis_us[v->path_index];
             walker_set_path(s, pa, pa[0].n - 1, 0);
             camera_scripted_set(0, &s->position, &s->rotation, 1, 0, 0);
             camera_set_class_data_byte_tyhrranosis(0, 1);
             s->mode_flags |= 0x41;
             v->unk_D2C = 0;
-            v->unk_1C8 |= 0x404;
+            v->walker_flags |= 0x404;
             walker_set_params(s, 0.004861111287027597f, 0.09166666865348816f, 0.0034906587097793818f, 0.03490658849477768f);
-            v->unk_D34 = 0x78;
+            v->timer2 = 0x78;
             v->unk_D2D = 0;
-            v->unk_D30 = 0;
+            v->timer = 0;
             help_slots_us.H1248C = 0;
             help_slots_us.H12498 = 0;
             help_slots_us.H12480 = 0;
@@ -1071,11 +1071,11 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
         if (s->class_byte != 0xA) {
             moby_set_phase((u8 *)s, 0xA);
         }
-        if (timer_tick_short_us(&v->unk_D34) && v->unk_D5A == -1) {
+        if (timer_tick_short_us(&v->timer2) && v->unk_D5A == -1) {
             class_sounds_stop(1, s);
             v->unk_D5A = moby_play_sound_us(8, 4, s);
         }
-        if (hero_us.pos.x > 265.0f && timer_tick_short_us(&v->unk_D30)) {
+        if (hero_us.pos.x > 265.0f && timer_tick_short_us(&v->timer)) {
             if (help_slots_us.H1248C == 0) {
                 if (!(help_slots_us.unk_1040 & (1 << level_current_us))) {
                     help_show(0x1861, 0x15A);
@@ -1087,7 +1087,7 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
             } else if (help_slots_us.H12480 == 0 && !(help_slots_us.unk_1034 & (1 << level_current_us))) {
                 help_show(0x1860, 0x159);
             }
-            v->unk_D30 = 0xB4;
+            v->timer = 0xB4;
         }
         if (walker_follow_path(s, v->P254)) {
             v->unk_D42 |= 2;
@@ -1098,15 +1098,15 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
         f32 t;
 
         if (moby_state_entered(s)) {
-            v->unk_1C8 &= ~0x404;
+            v->walker_flags &= ~0x404;
             walker_set_params(s, 0.005833333358168602f, 0.11666667461395264f, 0.0034906587097793818f, 0.03490658849477768f);
-            v->unk_1B4 = 1.0f;
+            v->brake = 1.0f;
             moby_anim_blend_us(s, 9, 0, 10);
             s->anim_speed = 0.75f;
         }
         n = 0;
         t = moby_anim_frame_number(s);
-        v->unk_1C4 = 4.0f;
+        v->stop_distance = 4.0f;
         if (t > 0.0f && t < 31.0f) {
             n = walker_follow_path(s, v->P254);
             boss_front_damage(s);
@@ -1131,7 +1131,7 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
 
             boss_redirect_walker(s, x, s->behavior < 4 ? 5 : 10, tb);
         }
-        v->unk_1C4 = 1.0f;
+        v->stop_distance = 1.0f;
         if (s->anim_flags & 2) {
             v->unk_D42 |= 2;
         }
@@ -1141,13 +1141,13 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
         s32 n;
 
         if (moby_state_entered(s)) {
-            v->unk_12C = 1.5f;
+            v->heavy_hit_share = 1.5f;
         }
         n = enemy_knockback_update(s, v->unk_D0);
-        if (((n & 1) || v->unk_30 <= 0.0f) && hero_us.health > 0 && hero_us.state != 0x6A && hero_us.state != 0x7D) {
+        if (((n & 1) || v->health <= 0.0f) && hero_us.health > 0 && hero_us.state != 0x6A && hero_us.state != 0x7D) {
             boss_defeat_us((u8 *)s);
         } else if (n & 2) {
-            v->unk_12C = 0.05f;
+            v->heavy_hit_share = 0.05f;
             moby_set_state(s, s->prev_state, -1);
         }
         break;
@@ -1156,13 +1156,13 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
         s32 n;
 
         if (moby_state_entered(s)) {
-            v->unk_12C = 1.5f;
+            v->heavy_hit_share = 1.5f;
         }
         n = enemy_knockback_update(s, v->unk_D0);
-        if ((n & 1) || v->unk_30 <= 0.0f) {
+        if ((n & 1) || v->health <= 0.0f) {
             boss_defeat_us((u8 *)s);
         } else if (n & 2) {
-            v->unk_12C = 0.05f;
+            v->heavy_hit_share = 0.05f;
             moby_set_state(s, s->prev_state, -1);
         }
         break;
@@ -1189,7 +1189,7 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
         vu0_v4 *p;
 
         if (moby_phase_entered(s)) {
-            v->unk_D36 = 3;
+            v->timer3 = 3;
             v->unk_D2E = 0;
             if (v->unk_D41 == 0) {
                 v->unk_CDC = 0.0f;
@@ -1229,7 +1229,7 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
         f32 best;
 
         if (moby_phase_entered(s)) {
-            v->unk_D36 = 3;
+            v->timer3 = 3;
             v->unk_D2E = 0;
             if (v->unk_D41 == 0) {
                 v->unk_CDC = 0.0f;
@@ -1279,7 +1279,7 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
     case 7: {
 
         if (moby_phase_entered(s)) {
-            v->unk_D36 = 0x2D;
+            v->timer3 = 0x2D;
             v->unk_D2D = 0;
             if (v->unk_D41 == 0) {
                 v->unk_CDC = 0.0f;
@@ -1304,7 +1304,7 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
         vu0_v4 *p;
 
         if (moby_phase_entered(s)) {
-            v->unk_D36 = 0x2D;
+            v->timer3 = 0x2D;
             v->unk_D2E = 0;
             if (v->unk_D41 == 0) {
                 v->unk_CDC = 0.0f;
@@ -1343,7 +1343,7 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
         f32 best;
 
         if (moby_phase_entered(s)) {
-            v->unk_D36 = 0x2D;
+            v->timer3 = 0x2D;
             if (v->unk_D41 == 0) {
                 v->unk_CDC = 0.0f;
             }
@@ -1392,7 +1392,7 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
     case 10:
         if (moby_phase_entered(s)) {
             v->unk_D2D = 0;
-            v->unk_D36 = 0x2D;
+            v->timer3 = 0x2D;
             moby_anim_blend_us(bm, 4, 0, 0);
         }
         if (v->unk_D2D >= 2) {
@@ -1444,7 +1444,7 @@ void tyhrranosis_boss_update_us(struct Moby *s) {
         break;
     }
 
-    if (v->unk_30 <= 0.0f && hero_us.health > 0 && hero_us.state != 0x6A && hero_us.state != 0x7D) {
+    if (v->health <= 0.0f && hero_us.health > 0 && hero_us.state != 0x6A && hero_us.state != 0x7D) {
         boss_defeat_us((u8 *)s);
     }
     moby_update_bounds_us(s);

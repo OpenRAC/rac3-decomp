@@ -4,6 +4,7 @@
 /* Pvars, the own data behind Moby.pvars, of the moby classes in the kerwan code.
    Fields named unk_XX are read or written, but their meaning is not known. */
 
+#include "structs/shared_gameplay_records.h"
 #include "common.h"
 #include "vu0.h"
 #include "structs/enemy.h"
@@ -38,47 +39,34 @@ struct BeamBurstVars {
 
 /* Used by kerwan_boss_aim_point, kerwan_boss_init and 8 more. */
 struct KerwanBossVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct ColourPulse pulse;
     /* 0x040 */ f32 health;
     /* 0x044 */ s16 max_health;
     /* 0x046 */ u8 unk_46[2];
-    /* 0x048 */ u8 unk_48;
-    /* 0x049 */ u8 unk_49;
+    /* 0x048 */ u8 team;
+    /* 0x049 */ u8 hit_sound;
     /* 0x04A */ u8 unk_4A[4];
-    /* 0x04E */ u8 unk_4E;
-    /* 0x04F */ u8 unk_4F;
-    /* 0x050 */ f32 unk_50;
-    /* 0x054 */ u8 unk_54;
+    /* 0x04E */ u8 life_state;
+    /* 0x04F */ u8 suckable;
+    /* 0x050 */ f32 aim_height;
+    /* 0x054 */ u8 damage;
     /* 0x055 */ u8 damage_55;
     /* 0x056 */ u8 damage_56;
-    /* 0x057 */ u8 unk_57;
+    /* 0x057 */ u8 weapon;
     /* 0x058 */ u8 unk_58[0x10];
-    /* 0x068 */ u8 unk_68;
+    /* 0x068 */ u8 look_distance;
     /* 0x069 */ u8 unk_69[1];
-    /* 0x06A */ u8 unk_6A;
+    /* 0x06A */ u8 look_height;
     /* 0x06B */ u8 unk_6B[3];
-    /* 0x06E */ u8 unk_6E;
-    /* 0x06F */ u8 unk_6F;
+    /* 0x06E */ u8 swallowed;
+    /* 0x06F */ u8 infected;
     /* 0x070 */ u8 unk_70[3];
     /* 0x073 */ u8 unk_73;
-    /* 0x074 */ u8 unk_74;
+    /* 0x074 */ u8 riftable;
     /* 0x075 */ u8 unk_75[0xb];
-    /* 0x080 */ f32 unk_80;
-    /* 0x084 */ f32 unk_84;
-    /* 0x088 */ f32 unk_88;
-    /* 0x08C */ f32 unk_8C;
-    /* 0x090 */ f32 unk_90;
-    /* 0x094 */ u8 unk_94[0x18];
-    /* 0x0AC */ f32 unk_AC;
-    /* 0x0B0 */ u8 unk_B0[8];
-    /* 0x0B8 */ s32 unk_B8;
-    /* 0x0BC */ u8 unk_BC[0x4c];
-    /* 0x108 */ void *unk_108;
-    /* 0x10C */ u8 unk_10C[0x74];
-    /* 0x180 */ s32 unk_180;
-    /* 0x184 */ s16 unk_184;
-    /* 0x186 */ u8 unk_186[0xa];
+    /* 0x080 */ struct WalkerRecord walker;
+    /* 0x170 */ struct TargetInfo target_info;
     /* 0x190 */ s32 unk_190;
     /* 0x194 */ u8 unk_194[4];
     /* 0x198 */ f32 unk_198;
@@ -133,11 +121,11 @@ struct KerwanBossL16Vars {
     /* 0x00 */ s32 moby_index;
     /* 0x04 */ s32 moby_index2;
     /* 0x08 */ s32 moby_index3;
-    /* 0x0C */ s32 unk_0C;
+    /* 0x0C */ s32 moby_index4;
     /* 0x10 */ s32 moby_group_index;
     /* 0x14 */ s32 flag;
     /* 0x18 */ u8 unk_18[4];
-    /* 0x1C */ s32 unk_1C;
+    /* 0x1C */ s32 cuboid_index2;
     /* 0x20 */ s32 cuboid_index;
     /* 0x24 */ f32 unk_24;
     /* 0x28 */ f32 unk_28;

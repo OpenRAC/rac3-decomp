@@ -121,21 +121,21 @@ typedef struct {
 } MpVehicle;
 typedef struct {
     u8 pad0[0x19E4];
-    u8 unk_19E4;
+    u8 state;
     u8 pad19E5;
     u8 unk_19E6;
     u8 pad19E7[0x1A14 - 0x19E7];
-    u8 unk_1A14;
+    u8 is_local;
     u8 pad1A15[0x2476 - 0x1A15];
     u8 unk_2476;
     u8 pad2477[0x24C9 - 0x2477];
-    u8 unk_24C9;
+    u8 local_player;
     u8 pad24CA[0x2530 - 0x24CA];
-    VehicleHandleEventHeroCamera *unk_2530;
+    VehicleHandleEventHeroCamera *own_camera;
     u8 pad2534[0x254C - 0x2534];
     s32 seat_state;
     u8 pad2550[8];
-    HeroNetRecord *unk_2558;
+    HeroNetRecord *net_data;
 } VehicleEventHero;
 
 extern VehicleHandleEventVehicleTypeCallbacks vehicle_type_callbacks[];

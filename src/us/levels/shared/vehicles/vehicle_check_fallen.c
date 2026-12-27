@@ -10,12 +10,12 @@ typedef struct {
     /* 0x000 */ u8 unk_00[0x298];
     /* 0x298 */ f32 unk_298;
     /* 0x29C */ u8 unk_29C[0x2D0 - 0x29C];
-    /* 0x2D0 */ struct Moby *unk_2D0;
+    /* 0x2D0 */ struct Moby *moby;
     /* 0x2D4 */ u8 unk_2D4[4];
     /* 0x2D8 */ VehicleCheckFallenView *ratchet;
     /* 0x2DC */ VehicleCheckFallenView *ratchet2;
     /* 0x2E0 */ u8 unk_2E0[0x2F0 - 0x2E0];
-    /* 0x2F0 */ s32 unk_2F0;
+    /* 0x2F0 */ s32 respawn_timer;
 } VehicleFallView;
 extern f32 level_death_height_l39_us;
 extern s32 hero_local_index(void *);
@@ -27,7 +27,7 @@ extern void tyhrranoid_two_eyed_release(void *);
  * sub-objects with mark byte 2 then 1, and sets flags on the owner. */
 void vehicle_check_fallen_us(VehicleFallView *self, f32 arg) {
     VehicleCheckFallenView *x;
-    f32 v = self->unk_2D0->position.z;
+    f32 v = self->moby->position.z;
     if (v + arg < self->unk_298 || v < level_death_height_l39_us) {
         if (hero_local_index(self->ratchet) >= 0) {
             x = self->ratchet;
@@ -43,10 +43,10 @@ void vehicle_check_fallen_us(VehicleFallView *self, f32 arg) {
             tyhrranoid_two_eyed_release(x);
             x->unk_1A0A = 1;
         }
-        self->unk_2D0->collision = 0;
-        self->unk_2D0->mode_flags |= 0x41;
-        self->unk_2D0->class_byte = 7;
-        self->unk_2F0 = 30;
+        self->moby->collision = 0;
+        self->moby->mode_flags |= 0x41;
+        self->moby->class_byte = 7;
+        self->respawn_timer = 30;
     }
 }
 /* localdecomp:end func_L39_00667AC0 */

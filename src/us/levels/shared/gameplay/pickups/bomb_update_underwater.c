@@ -63,7 +63,7 @@ void bomb_update_underwater_us(struct Moby *obj) {
             vec_reflect(&reflected,vars,&coll_result_us->normal);
             vec_set_length_us(&reflected,&reflected,0.0333333351f);
             vec_set_length_us(&normal,&coll_result_us->normal,1.0f);
-        } else if (coll_result_us->count>0) {
+        } else if (coll_result_us->surface>0) {
             obj->class_byte=1;
             obj->position=coll_result_us->pos;
             vec_reflect(&reflected,vars,&coll_result_us->normal);

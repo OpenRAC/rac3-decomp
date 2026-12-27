@@ -17,7 +17,7 @@ typedef struct {
     /* 0x2B8 */ u8 connected;
     /* 0x2B9 */ u8 unk_2B9;
     /* 0x2BA */ u8 disconnecting;
-    /* 0x2BB */ u8 unk_2BB;
+    /* 0x2BB */ u8 signing_in;
     /* 0x2BC */ u8 net_status[0x30];
     /* 0x2EC */ s32 net_state;
     /* 0x2F0 */ s32 unk_2F0;

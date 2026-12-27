@@ -95,7 +95,7 @@ s32 rider_carrier_move_us(struct Moby *o, struct RiderCarrierVars *s) {
     s32 r;
     s32 end;
 
-    path = (CarrierPath *)map_path_table_veldin_us[s->unk_D10];
+    path = (CarrierPath *)map_path_table_veldin_us[s->path_index];
     t = D_L01_001E0180_003AA878 + (((CarrierMoveState *)s)->unk_C80[s->x_d0_c] << 7);
     pos.q = *(vu0_q *)&o->position;
     f = rider_carrier_path_speed(o, s, D_L01_001DE408_003AA878 * s->scale2);
@@ -169,8 +169,8 @@ s32 rider_carrier_move_us(struct Moby *o, struct RiderCarrierVars *s) {
         }
     }
     rider_carrier_path_point(s, (CarrierPathPoints *)path, seg, &o->position, u);
-    if (s->unk_C4C != 0 && s->unk_44 == 1) {
-        vec_sub_ba(&dir, &s->unk_30, &o->position);
+    if (s->unk_C4C != 0 && s->target_info.valid == 1) {
+        vec_sub_ba(&dir, &s->target_info.position, &o->position);
         func_L01_003AA7C0_003AA878(o, (s32)s, &pos, &rot.f[0], &rot.f[1]);
         rot.f[1] = angle_add_us(rot.f[1], -fe_func_0038D160(vec_length_xy_us(&dir), dir.f[2]));
         if (rider_carrier_pitch_limit_us * 0.017453292f < rot.f[1]) {
@@ -182,35 +182,35 @@ s32 rider_carrier_move_us(struct Moby *o, struct RiderCarrierVars *s) {
     } else {
         if (o->state == 5 && s->unk_C58 != 0) {
             func_L01_003AA7C0_003AA878(o, (s32)s, &pos, &rot.f[0], &rot.f[1]);
-            rot.f[0] = angle_add_us(rot.f[0], t->unk_70.x);
+            rot.f[0] = angle_add_us(rot.f[0], t->angles.x);
             if (rider_carrier_pitch_limit_us * 0.017453292f < rot.f[1]) {
                 rot.f[1] = rider_carrier_pitch_limit_us * 0.017453292f;
             } else if (rot.f[1] < -(rider_carrier_pitch_limit_us * 0.017453292f)) {
                 rot.f[1] = -(rider_carrier_pitch_limit_us * 0.017453292f);
             }
-            rot.f[1] = angle_add_us(rot.f[1], t->unk_70.y);
+            rot.f[1] = angle_add_us(rot.f[1], t->angles.y);
             rot.f[2] = o->rotation.z;
         } else if (o->state != 5 && seg >= path->count - ((CarrierMoveState *)s)->unk_CA0[s->x_d0_c]) {
             func_L01_003AA7C0_003AA878(o, (s32)s, &pos, &rot.f[0], &rot.f[1]);
             rot.f[0] = -rot.f[0];
             rot.f[1] = -rot.f[1];
-            rot.f[0] = angle_add_us(rot.f[0], t->unk_70.x);
+            rot.f[0] = angle_add_us(rot.f[0], t->angles.x);
             if (rider_carrier_pitch_limit_us * 0.017453292f < rot.f[1]) {
                 rot.f[1] = rider_carrier_pitch_limit_us * 0.017453292f;
             } else if (rot.f[1] < -(rider_carrier_pitch_limit_us * 0.017453292f)) {
                 rot.f[1] = -(rider_carrier_pitch_limit_us * 0.017453292f);
             }
-            rot.f[1] = angle_add_us(rot.f[1], t->unk_70.y);
-            rot.f[2] = t->unk_70.z;
+            rot.f[1] = angle_add_us(rot.f[1], t->angles.y);
+            rot.f[2] = t->angles.z;
         } else if (((0.0f < s->unk_D60.w && seg == -1) || (s->unk_D60.w < 0.0f && seg == 0)) && !(o->state == 5 && s->path == -1 && seg == -1)) {
             func_L01_003AA7C0_003AA878(o, (s32)s, &pos, &rot.f[0], &rot.f[1]);
-            rot.f[0] = angle_add_us(rot.f[0], t->unk_70.x);
+            rot.f[0] = angle_add_us(rot.f[0], t->angles.x);
             if (rider_carrier_pitch_limit_us * 0.017453292f < rot.f[1]) {
                 rot.f[1] = rider_carrier_pitch_limit_us * 0.017453292f;
             } else if (rot.f[1] < -(rider_carrier_pitch_limit_us * 0.017453292f)) {
                 rot.f[1] = -(rider_carrier_pitch_limit_us * 0.017453292f);
             }
-            rot.f[1] = angle_add_us(rot.f[1], t->unk_70.y);
+            rot.f[1] = angle_add_us(rot.f[1], t->angles.y);
             rot.f[2] = o->rotation.z;
         } else {
             lim = s->distance * D_L01_001DE420_003AA878;
@@ -245,7 +245,7 @@ s32 rider_carrier_move_us(struct Moby *o, struct RiderCarrierVars *s) {
     }
     angle_approach(&o->rotation, rot.f[0], &s->goal, D_L01_001DE44C_003AA878 * 0.017453292f * 0.000277777785f,
                       D_L01_001DE44C_003AA878 * 0.017453292f * 0.000277777785f, D_L01_001DE448_003AA878 * 0.017453292f * 0.0166666675f, 0);
-    rot.q = *(vu0_q *)&t->unk_70;
+    rot.q = *(vu0_q *)&t->angles;
     if (r == 2) {
         if (rider_carrier_aim_tolerance_us < fabs_asm(angle_between_us(o->rotation.x, rot.f[0]))
             || rider_carrier_aim_tolerance_us < fabs_asm(angle_between_us(o->rotation.y, rot.f[1]))

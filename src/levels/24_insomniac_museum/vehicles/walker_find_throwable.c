@@ -110,7 +110,7 @@ s32 walker_check_ledge(struct Moby *moby) {
     vec_add_ab(probe, probe, step);
     ground_z = raycast_down_height_front(probe, 0, 0, 0.5f);
     if (ground_z < moby->position.z) {
-        if (pvars->unk_7C < fabs_asm(ground_z - moby->position.z)) {
+        if (pvars->walker.step_down < fabs_asm(ground_z - moby->position.z)) {
             step[0] = fast_cos(moby->rotation.z) * 7.5f;
             step[1] = fast_sin(moby->rotation.z) * 7.5f;
             step[2] = 0.0f;

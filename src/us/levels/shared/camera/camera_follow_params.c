@@ -19,8 +19,8 @@ extern void camera_look_springs_h(s32, f32, f32);
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x12];
-    /* 0x12 */ s16 unk_12;
-    /* 0x14 */ s16 unk_14;
+    /* 0x12 */ s16 timer;
+    /* 0x14 */ s16 timer2;
     /* 0x16 */ s16 unk_16;
     /* 0x18 */ u8 pad18[0x130 - 0x18];
     /* 0x130 */ f32 unk_130;
@@ -200,16 +200,16 @@ void camera_follow_params_us(Obj *a)
     if (st->unk_100 == 0x81 || st->unk_100 == 0x7D || st->unk_100 == 0x7E || st->unk_100 == 0x7F || st->unk_100 == 0x50) {
         p210->unk_4E = 1;
     }
-    if (st->unk_11C == 0 || p60->unk_114 != 0) {
+    if (st->unk_11C == 0 || p60->timer != 0) {
         t = p60->unk_110;
         if (t > 2.0f) {
             t = 2.0f;
         }
         p60->unk_104 = (D_L01_001DF6A8 - 0.002f) * (t * 0.5f) + 0.002f;
         if (st->unk_11C != 0) {
-            timer_tick_us(&p60->unk_114);
+            timer_tick_us(&p60->timer);
         } else {
-            p60->unk_114 = 15;
+            p60->timer = 15;
         }
     }
     if (st->unk_104 == 0x1E) {
@@ -325,8 +325,8 @@ void camera_follow_params_us(Obj *a)
         {
             Cam *c = a->cam;
             c->unk_16 = 0;
-            c->unk_12 = 0;
-            c->unk_14 = 0;
+            c->timer = 0;
+            c->timer2 = 0;
         }
     } else if (st->unk_104 == 0x25) {
         camera_set_arm_drag(player, 0);
@@ -336,8 +336,8 @@ void camera_follow_params_us(Obj *a)
         {
             Cam *c = a->cam;
             c->unk_16 = 0;
-            c->unk_12 = 0;
-            c->unk_14 = 0;
+            c->timer = 0;
+            c->timer2 = 0;
         }
     } else {
         pos = st->pos;
@@ -356,11 +356,11 @@ void camera_follow_params_us(Obj *a)
             }
             t = 1.0f - t;
             if (t < 0.3f) {
-                c->unk_12 = 0x20;
+                c->timer = 0x20;
             }
-            if (c->unk_12 != 0) {
-                if (timer_tick_short_us(&c->unk_12)) {
-                    c->unk_14 = 0x2d;
+            if (c->timer != 0) {
+                if (timer_tick_short_us(&c->timer)) {
+                    c->timer2 = 0x2d;
                 }
                 camera_look_blend_on(player);
                 c->unk_16 = c->unk_16 + 1;
@@ -369,9 +369,9 @@ void camera_follow_params_us(Obj *a)
                 }
                 camera_look_springs_h(player, (f32)c->unk_16 / 30.0f * (0.04f - 0.015f) + 0.015f, 0.2f);
                 camera_arm_drag_blends[player] = 0.0f;
-            } else if (c->unk_14 != 0) {
-                timer_tick_short_us(&c->unk_14);
-                camera_arm_drag_blends[player] = (f32)c->unk_14 / 45.0f * -0.85f + 0.85f;
+            } else if (c->timer2 != 0) {
+                timer_tick_short_us(&c->timer2);
+                camera_arm_drag_blends[player] = (f32)c->timer2 / 45.0f * -0.85f + 0.85f;
                 c->unk_16 = 0;
             } else {
                 c->unk_16 = 0;
@@ -384,7 +384,7 @@ void camera_follow_params_us(Obj *a)
     if (n > 0) {
         for (k = 0; k < n; k++) {
             struct DamageRecord *o = moby_damage_record_us(ball_touched_mobys_us[k]);
-            if (o != 0 && (f32)o->unk_0B[2] != 0.0f) {
+            if (o != 0 && (f32)o->steers_camera != 0.0f) {
                 p260->unk_10 = 1;
                 break;
             }

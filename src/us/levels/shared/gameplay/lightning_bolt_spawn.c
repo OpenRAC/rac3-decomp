@@ -50,9 +50,9 @@ struct LightningBoltObject *lightning_bolt_spawn_us(struct Moby *owner,s32 unuse
     *(vu0_q *)savedp=*direction;
     m=moby_spawn_us(4501,128);
     if(m) {
-        m->unk_20=1;
-        m->unk_30=255;
-        p=m->unk_68;
+        m->state=1;
+        m->update_dist=255;
+        p=m->pvar;
         p->unk_1E=(lightning_bolt_life_ticks_us);
         p->unk_18=-1;
         mat3_from_euler_vu0_us((u8 *)m+0xC0,hero_rotation_us);

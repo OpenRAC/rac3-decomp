@@ -32,7 +32,7 @@ struct Moby *glow_l23_shot_spawn_us(s32 moby, vu0_q *pos, vu0_q *arg2, f32 scale
         o->scale = scale;
         v = *(u8 **)&o->pvar;
         *(vu0_q *)&o->position = *pos;
-        *(vu0_q *)&v->unk_40 = *arg2;
+        *(vu0_q *)&v->hist = *arg2;
         v->owner = moby;
         v->unk_04 = frame_counter_holostar + 360;
         damage_info_fill_unpushed(v->unk_10, o, flags, damage);

@@ -30,26 +30,26 @@ void koros_blast_controller_update_us(struct ClassL14_00352ee8Record *a0) {
         }
         goto trans;
     case 3:
-        h = a0->unk_96 + 1;
-        a0->unk_96 = h;
+        h = a0->state_time + 1;
+        a0->state_time = h;
         if ((u16)h < 0x259) {
             break;
         }
     trans:
         moby_set_state(a0, 1, -1);
     case 1:
-        a0->unk_98 = 0;
-        a0->unk_34 = (a0->unk_34 | 0x41) & 0xEFFF;
+        a0->collision = 0;
+        a0->mode_flags = (a0->mode_flags | 0x41) & 0xEFFF;
         moby_sounds_stop(a0, 1);
-        a0->unk_34 |= 2;
+        a0->mode_flags |= 2;
         break;
     case 2:
         break;
     }
-    if (a0->unk_31 != 0) {
-        if (vec_distance_squared(D_L14_001E2140_00352EE8, &a0->unk_10) < 576.0f) {
+    if (a0->in_view != 0) {
+        if (vec_distance_squared(D_L14_001E2140_00352EE8, &a0->position) < 576.0f) {
             moby_ground_probe(a0);
-            a0->unk_6F = 0x16;
+            a0->shadow_range = 0x16;
         }
     }
 }

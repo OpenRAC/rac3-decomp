@@ -66,7 +66,7 @@ void vehicle_update_damage(MpVehicleDamageView *vehicle) {
     if (hit != 0 && hit->attacker != 0) {
         if ((vehicle->driver != 0 && hero_record_attacker_mp(vehicle->driver, hit->attacker, 0) == 0) ||
             (vehicle->gunner != 0 && hero_record_attacker_mp(vehicle->gunner, hit->attacker, 0) == 0)) {
-            vehicle->moby->unk_A8 = 0xFF;
+            vehicle->moby->hit = 0xFF;
             return;
         }
     }
@@ -74,7 +74,7 @@ void vehicle_update_damage(MpVehicleDamageView *vehicle) {
     if (damage != 0.0f) {
         if ((vehicle->driver == 0 && vehicle->gunner == 0 && net_is_host[0] != 0) || (vehicle->driver != 0 && vehicle->driver->unk_1A14 != 0) ||
             (vehicle->gunner != 0 && vehicle->gunner->unk_1A14 != 0)) {
-            if (hit->unk_29[0] >= 3 && (hit->attacker == 0 || ((VehicleDamageMoby *)hit->attacker)->unk_AA != 0x15A5)) {
+            if (hit->unk_29[0] >= 3 && (hit->attacker == 0 || ((VehicleDamageMoby *)hit->attacker)->oclass != 0x15A5)) {
                 damage *= 2.2f;
             }
             new_health = vehicle->health - damage;
@@ -93,10 +93,10 @@ void vehicle_update_damage(MpVehicleDamageView *vehicle) {
     if (vehicle->health <= 0.0f) {
         vehicle_guber_event_new(vehicle, 0xFFFFFFFF, 6, net_host_client_index[0]);
     }
-    vehicle->moby->unk_A8 = 0xFF;
-    if ((vehicle->moby->unk_BC == 9 && net_time[0] >= vehicle->destroy_time) || (vehicle->moby->unk_BC == 0xB && vehicle->destroy_time <= 0)) {
-        vehicle->moby->unk_98 = 0;
-        vehicle->moby->unk_34 |= 0x41;
+    vehicle->moby->hit = 0xFF;
+    if ((vehicle->moby->class_byte == 9 && net_time[0] >= vehicle->destroy_time) || (vehicle->moby->class_byte == 0xB && vehicle->destroy_time <= 0)) {
+        vehicle->moby->collision = 0;
+        vehicle->moby->mode_flags |= 0x41;
         if (vehicle->driver != 0) {
             local_index = hero_local_index(vehicle->driver);
             if (local_index >= 0) {
@@ -127,19 +127,19 @@ void vehicle_update_damage(MpVehicleDamageView *vehicle) {
                 rumble_start_id(0x1C, vehicle->gunner->unk_2534);
             }
         }
-        if (vehicle->moby->unk_AA == 0x10C2) {
+        if (vehicle->moby->oclass == 0x10C2) {
             class_sound_play_mp(0, 0, vehicle->moby, 0x10C2);
         }
         vec_set_length(vec, vehicle->pos270, 0.10000001f);
-        if (vehicle->moby->unk_BC != 0xB) {
+        if (vehicle->moby->class_byte != 0xB) {
             explosion_spawn(vehicle->moby->pos10, 1, 25, 20, 20, 20, 45, 2, 1.5f, 10.0f, D_001DAAEC_sda, D_001DAAF0_sda,
                               0, 0, 0, 0, 1, 0, 0x1010001, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
             moby_break_apart(vehicle->moby, 0x3FF, vec, 1, 35, -1.0f, 3.0f, 6.0f, 5.0f, 15.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0);
         } else {
             crate_debris_spawn(vehicle->moby, 0x3FF, vec, 0xFF, 1.0f, 1.5f, 0.5f, 0.75f, 1.0f, 0xB4, 0, 0, 0x23, -1.0f, 1.0f, 1.0f, 0, 3);
         }
-        vehicle->moby->unk_BC = 0xA;
-        vehicle->moby->unk_96 = 0;
+        vehicle->moby->class_byte = 0xA;
+        vehicle->moby->state_time = 0;
     }
 }
 /* localdecomp:end func_L39_00668D60 */
@@ -315,7 +315,7 @@ void vehicle_update_seats(MpVehicle *vehicle, u8 *done) {
     local_index = hero_local_index(vehicle->driver);
     if (local_index >= 0) {
         ratchet = hero_local_get(local_index);
-        if ((ratchet->unk_2F0 >= 0x1A && vehicle->moby->unk_BC != 0xB && (ratchet->pad->unk_1A4 & 0x10)) || isDown_006692A0(ratchet) ||
+        if ((ratchet->unk_2F0 >= 0x1A && vehicle->moby->class_byte != 0xB && (ratchet->pad->unk_1A4 & 0x10)) || isDown_006692A0(ratchet) ||
             (u8)isState_006692A0(ratchet, 0x31)) {
             vehicle_find_exit_position(vehicle, vec, 1);
             *done = 1;
@@ -334,9 +334,9 @@ void vehicle_update_seats(MpVehicle *vehicle, u8 *done) {
                 ratchet->unk_2450 = 0x1D;
             }
             if (!(vehicle->flags & 0x10000000)) {
-                ratchet->unk_A0.q = vehicle->moby->unk_10.q;
-                ratchet->unk_B0.q = vehicle->moby->unk_F0.q;
-                ratchet->unk_20.q = vehicle->moby->unk_C0.q;
+                ratchet->unk_A0.q = vehicle->moby->position.q;
+                ratchet->unk_B0.q = vehicle->moby->rotation.q;
+                ratchet->unk_20.q = vehicle->moby->matrix.q;
                 ratchet->unk_30.q = vehicle->moby->unk_D0.q;
                 ratchet->unk_40.q = vehicle->moby->unk_E0.q;
                 hero_trail_reset_mp(ratchet);
@@ -346,17 +346,17 @@ void vehicle_update_seats(MpVehicle *vehicle, u8 *done) {
     for (i = 0; i < mp_local_player_count->count; i++) {
         ratchet = hero_local_get(i);
         if (*done == 0 && vehicle->driver == 0 && ratchet->unk_251C == 0 && mp_network_state.host_silent == 0 &&
-            (ratchet->unk_2CC == 0 || ratchet->unk_2CC->unk_AA != 0x10C3) && ratchet->seat_state == 0 &&
+            (ratchet->unk_2CC == 0 || ratchet->unk_2CC->oclass != 0x10C3) && ratchet->seat_state == 0 &&
             (decU_006692A0(&ratchet->unk_19E4) ^ 0x31) != 0 && (decU_006692A0(&ratchet->unk_19E4) ^ 0x37) != 0 &&
             ((t = mp_request_slots[ratchet->mp_request_slot_index].unk_00) == 0 || t == 7) &&
             (vehicle->gunner == 0 || vehicle->gunner->team == ratchet->team) &&
             isAlive_006692A0(ratchet) && vehicle->health > 0.0f &&
             (!(vehicle->flags & 0x400) || ((vehicle->flags & 0x100) && ratchet->team == 0) || ((vehicle->flags & 0x200) && ratchet->team == 1)) &&
             !isDead_006692A0(ratchet) &&
-            (((vehicle->flags & 0x1000000) && vehicle->moby->unk_10.f[2] - 2.5f <= ratchet->unk_A0.f[2] && ratchet->unk_A0.f[2] <= vehicle->moby->unk_10.f[2] + 3.0f &&
-              dist2_xy(&vehicle->moby->unk_10, &ratchet->unk_A0) < 8.0f) ||
-             (!(vehicle->flags & 0x1000000) && vehicle->moby->unk_10.f[2] - 2.5f <= ratchet->unk_A0.f[2] && ratchet->unk_A0.f[2] <= vehicle->moby->unk_10.f[2] + 3.0f &&
-              dist2_xy(&vehicle->moby->unk_10, &ratchet->unk_A0) < 20.0f))) {
+            (((vehicle->flags & 0x1000000) && vehicle->moby->position.f[2] - 2.5f <= ratchet->unk_A0.f[2] && ratchet->unk_A0.f[2] <= vehicle->moby->position.f[2] + 3.0f &&
+              dist2_xy(&vehicle->moby->position, &ratchet->unk_A0) < 8.0f) ||
+             (!(vehicle->flags & 0x1000000) && vehicle->moby->position.f[2] - 2.5f <= ratchet->unk_A0.f[2] && ratchet->unk_A0.f[2] <= vehicle->moby->position.f[2] + 3.0f &&
+              dist2_xy(&vehicle->moby->position, &ratchet->unk_A0) < 20.0f))) {
             mp_request_slots[ratchet->mp_request_slot_index].unk_00 = 7;
             mp_request_slots[ratchet->mp_request_slot_index].left_slot = 10;
             mp_request_slots[ratchet->mp_request_slot_index].unk_04 = 0;
@@ -372,14 +372,14 @@ void vehicle_update_seats(MpVehicle *vehicle, u8 *done) {
         }
         /* The gunner seat is offered only to the driver's team. */
         if (vehicle->driver != 0 && mp_network_state.host_silent == 0 && !(vehicle->flags & 0x100000) && vehicle->driver->team == ratchet->team &&
-            (ratchet->unk_2CC == 0 || ratchet->unk_2CC->unk_AA != 0x10C3) && vehicle->gunner == 0 &&
+            (ratchet->unk_2CC == 0 || ratchet->unk_2CC->oclass != 0x10C3) && vehicle->gunner == 0 &&
             (decU_006692A0(&ratchet->unk_19E4) ^ 0x31) != 0 && (decU_006692A0(&ratchet->unk_19E4) ^ 0x37) != 0 && ratchet->seat_state == 0 &&
             isAlive_006692A0(ratchet) && vehicle->health > 0.0f &&
             (!(vehicle->flags & 0x400) || ((vehicle->flags & 0x100) && ratchet->team == 0) || ((vehicle->flags & 0x200) && ratchet->team == 1)) &&
             !isDead_006692A0(ratchet) &&
             ((t = mp_request_slots[ratchet->mp_request_slot_index].unk_00) == 0 || t == 7) &&
-            vehicle->moby->unk_10.f[2] - 2.5f <= ratchet->unk_A0.f[2] && ratchet->unk_A0.f[2] <= vehicle->moby->unk_10.f[2] + 3.0f &&
-            dist2_xy(&vehicle->moby->unk_10, &ratchet->unk_A0) < 20.0f) {
+            vehicle->moby->position.f[2] - 2.5f <= ratchet->unk_A0.f[2] && ratchet->unk_A0.f[2] <= vehicle->moby->position.f[2] + 3.0f &&
+            dist2_xy(&vehicle->moby->position, &ratchet->unk_A0) < 20.0f) {
             mp_request_slots[ratchet->mp_request_slot_index].unk_00 = 7;
             mp_request_slots[ratchet->mp_request_slot_index].left_slot = 10;
             mp_request_slots[ratchet->mp_request_slot_index].unk_04 = 0;
@@ -389,13 +389,13 @@ void vehicle_update_seats(MpVehicle *vehicle, u8 *done) {
                 *done = attach_006692A0(vehicle, ratchet, 1);
             }
         }
-        if (vehicle->driver == ratchet && (ratchet->pad->unk_1A4 & 2) && (vehicle->moby->unk_AA == 0x107C || vehicle->moby->unk_AA == 0x107E) &&
-            vehicle->moby->unk_BC != 0xB && vehicle->moby->unk_BC != 10 && ratchet->seat_state != 3 && vehicle->gunner == 0) {
+        if (vehicle->driver == ratchet && (ratchet->pad->unk_1A4 & 2) && (vehicle->moby->oclass == 0x107C || vehicle->moby->oclass == 0x107E) &&
+            vehicle->moby->class_byte != 0xB && vehicle->moby->class_byte != 10 && ratchet->seat_state != 3 && vehicle->gunner == 0) {
             ratchet->seat_state = 3;
             *done = attach_006692A0(vehicle, ratchet, 1);
         }
-        if (vehicle->gunner == ratchet && ratchet->unk_251C == 0 && (ratchet->pad->unk_1A4 & 2) && vehicle->moby->unk_BC != 0xB &&
-            vehicle->moby->unk_BC != 10 && ratchet->seat_state != 4 && (vehicle->moby->unk_AA == 0x107C || vehicle->moby->unk_AA == 0x107E) &&
+        if (vehicle->gunner == ratchet && ratchet->unk_251C == 0 && (ratchet->pad->unk_1A4 & 2) && vehicle->moby->class_byte != 0xB &&
+            vehicle->moby->class_byte != 10 && ratchet->seat_state != 4 && (vehicle->moby->oclass == 0x107C || vehicle->moby->oclass == 0x107E) &&
             vehicle->driver == 0) {
             ratchet->seat_state = 4;
             *done = attach_006692A0(vehicle, ratchet, 0);
@@ -426,28 +426,28 @@ typedef struct MpVehicleAimView {
 } MpVehicleAimView;
 typedef struct VehicleGunnerHero {
     u8 pad0[0x20];
-    vu0_q unk_20;
-    vu0_q unk_30;
-    vu0_q unk_40;
+    vu0_q matrix_x;
+    vu0_q matrix_y;
+    vu0_q matrix_z;
     u8 pad50[0xA0 - 0x50];
-    vu0_q unk_A0;
+    vu0_q position;
     vu0_q rotation;
     u8 padC0[0x2F0 - 0xC0];
-    s32 unk_2F0;
+    s32 state_timer;
     u8 pad2F4[0x19E4 - 0x2F4];
-    u8 unk_19E4;
+    u8 state;
     u8 pad19E5[0x1A14 - 0x19E5];
-    u8 unk_1A14;
+    u8 is_local;
     u8 pad1A15[0x2450 - 0x1A15];
-    s32 unk_2450;
+    s32 camera_request;
     u8 pad2454[0x2476 - 0x2454];
     u8 unk_2476;
     u8 pad2477[0x24C9 - 0x2477];
-    u8 unk_24C9;
+    u8 local_player;
     u8 pad24CA[0x2528 - 0x24CA];
     MpVehicleAimView *vehicle;
     u8 pad252C[4];
-    HeroCamera *unk_2530;
+    HeroCamera *own_camera;
     VehicleUpdateSeatsHeroPad *unk_2534;
     u8 pad2538[0x254C - 0x2538];
     s32 seat_state;
@@ -537,23 +537,23 @@ void vehicle_update_gunner(VehicleGunnerHero *ratchet, s32 done) {
     if (vehicle_type_callbacks[vehicle->type].unk_14 != 0) {
         ((Ent_0066A028 *)vehicle_type_callbacks)[vehicle->type].f(vehicle->moby);
     }
-    if (ratchet->unk_1A14 == 0) {
+    if (ratchet->is_local == 0) {
         return;
     }
     now = net_time[0];
     if (!(vehicle->flags & 0x8000000)) {
-        ratchet->unk_2450 = 0x1D;
+        ratchet->camera_request = 0x1D;
     }
-    ratchet->unk_A0 = *(vu0_q *)&vehicle->moby->position;
+    ratchet->position = *(vu0_q *)&vehicle->moby->position;
     ratchet->rotation = *(vu0_q *)&vehicle->moby->rotation;
-    ratchet->unk_20 = *(vu0_q *)&vehicle->moby->matrix;
-    ratchet->unk_30 = *(vu0_q *)&vehicle->moby->matrix[1];
-    ratchet->unk_40 = *(vu0_q *)&vehicle->moby->matrix[2];
+    ratchet->matrix_x = *(vu0_q *)&vehicle->moby->matrix;
+    ratchet->matrix_y = *(vu0_q *)&vehicle->moby->matrix[1];
+    ratchet->matrix_z = *(vu0_q *)&vehicle->moby->matrix[2];
     hero_trail_reset_mp(ratchet);
     if (done == 0 && vehicle->moby->class_byte != 0xB) {
-        if ((ratchet->unk_2F0 >= 0x1A && (ratchet->unk_2534->unk_1A4 & 0x10)) || (u8)LeF_0066A028(&ratchet->unk_2476, 0.0f) || (in_vehicle_state = (ratchet->unk_2530 != 0 ? (ratchet->unk_2530->unk_27B != 0 && (DecU_0066A028(&ratchet->unk_19E4) ^ 0x31) == 0) : 0))) {
+        if ((ratchet->state_timer >= 0x1A && (ratchet->unk_2534->unk_1A4 & 0x10)) || (u8)LeF_0066A028(&ratchet->unk_2476, 0.0f) || (in_vehicle_state = (ratchet->own_camera != 0 ? (ratchet->own_camera->unk_27B != 0 && (DecU_0066A028(&ratchet->state) ^ 0x31) == 0) : 0))) {
             pad_history_clear(ratchet->unk_2534);
-            vehicle->unk_328 = ratchet->unk_24C9 + 1;
+            vehicle->unk_328 = ratchet->local_player + 1;
             vehicle_find_exit_position(vehicle, &exit_pos, 0);
             vehicle_remove_gunner(vehicle, ratchet, 1);
             hero_teleport_mp(ratchet, &exit_pos, &ratchet->rotation, 1, 0);

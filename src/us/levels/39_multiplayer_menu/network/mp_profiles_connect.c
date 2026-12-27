@@ -15,14 +15,14 @@ typedef struct {
     /* 0x000 */ u8 pad0[0x290];
     /* 0x290 */ s32 unk_290;
     /* 0x294 */ u8 pad294[0x24];
-    /* 0x2B8 */ u8 unk_2B8;
+    /* 0x2B8 */ u8 connected;
     /* 0x2B9 */ u8 unk_2B9;
     /* 0x2BA */ u8 choice;
     /* 0x2BB */ u8 unk_2BB;
-    /* 0x2BC */ u8 unk_2BC[0x30];
-    /* 0x2EC */ s32 unk_2EC;
+    /* 0x2BC */ u8 net_status[0x30];
+    /* 0x2EC */ s32 net_state;
     /* 0x2F0 */ s32 unk_2F0;
-    /* 0x2F4 */ u8 unk_2F4[0x44];
+    /* 0x2F4 */ u8 status_text[0x44];
     /* 0x338 */ s32 timer;
 } MpProfilesScreen;
 
@@ -92,8 +92,8 @@ retry:
                 }
                 net_stop_session_us();
                 D_001DC204_sda->idle_disabled = choice2;
-                ez_net_ctl_get_status_us(this->unk_2BC, this->unk_2F4, 0x40);
-                if (this->unk_2EC == 5) {
+                ez_net_ctl_get_status_us(this->net_status, this->status_text, 0x40);
+                if (this->net_state == 5) {
                     D_001DC204_sda->goto_id = 0x18;
                     return 0;
                 }
@@ -106,7 +106,7 @@ retry:
             }
         }
     }
-    this->unk_2B8 = ret;
+    this->connected = ret;
     return ret;
 }
 /* localdecomp:end func_L39_00689760 */

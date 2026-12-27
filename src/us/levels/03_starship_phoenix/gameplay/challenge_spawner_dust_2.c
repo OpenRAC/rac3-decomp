@@ -13,7 +13,7 @@ typedef struct {
     /* 0x00 */ u8 pad0[0x10];
     /* 0x10 */ vu0_v4 pos;
     /* 0x20 */ u8 pad20[0x48];
-    /* 0x68 */ u8 *unk_68;
+    /* 0x68 */ u8 *pvar;
 } A_00398858;
 extern u8 *particle_texture_lists_l03_us[];
 extern f32 rand_angle_us(void);
@@ -34,7 +34,7 @@ typedef struct {
 /* Spawns three particles around the foot of a rising spawner, taller the further it has risen. */
 void challenge_spawner_dust_us(void *arg) {
     A_00398858 *a = arg;
-    ChallengeSpawnerDust2Data *s = a->unk_68;
+    ChallengeSpawnerDust2Data *s = a->pvar;
     vu0_v4 vel;
     vu0_v4 pos;
     vu0_v4 dir;

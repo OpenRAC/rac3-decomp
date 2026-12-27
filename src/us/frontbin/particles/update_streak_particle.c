@@ -14,14 +14,14 @@ typedef struct {
     u8 pad0[0x10];
     vu0_v4 unk_10;
     vu0_v4 unk_20;
-    vu0_v4 unk_30;
+    vu0_v4 velocity;
 } StreakParticleMotionUs;
 extern void particle_free(s32);
 /* localdecomp:start func_U_003B9DA8 */
 /* Updates a streak particle: moves both ends by its velocity and applies gravity to the velocity.
    Frees it when it rises above its ceiling height or leaves the 0 to 1024 range in x or y. */
 void update_streak_particle_us(StreakParticleMotionUs *p) {
-    vu0_v4 *q = &p->unk_30;
+    vu0_v4 *q = &p->velocity;
     f32 w = q->w;
     vu0_v4 v;
     vu0_q a20, a10, b1, b2, r1, r2;

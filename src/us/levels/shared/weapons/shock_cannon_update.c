@@ -20,19 +20,19 @@
 
 typedef struct {
     f32 timer;      /* 0x00 */
-    s16 unk_04;         /* 0x04 */
-    s16 unk_06;         /* 0x06 */
-    s16 unk_08;         /* 0x08 */
-    s16 unk_0A;         /* 0x0A */
+    s16 recover_frames;         /* 0x04 */
+    s16 fire_delay;         /* 0x06 */
+    s16 core_frames;         /* 0x08 */
+    s16 ribbon_frames;         /* 0x0A */
     s32 charge;     /* 0x0C */
     vu0_v4 muzzle;  /* 0x10 */
-    f32 unk_20;        /* 0x20 */
-    f32 unk_24;        /* 0x24 */
+    f32 core_frames_inv;        /* 0x20 */
+    f32 ribbon_frames_inv;        /* 0x24 */
     f32 angle;        /* 0x28 */
     f32 angle2;        /* 0x2C */
     vu0_v4 aim_dir; /* 0x30 */
-    s32 unk_40;        /* 0x40 */
-    f32 unk_44;        /* 0x44 */
+    s32 glow_frames;        /* 0x40 */
+    f32 glow_frames_inv;        /* 0x44 */
     s32 unk_48;        /* 0x48 */
     s32 rumble;     /* 0x4C */
     u8 pad50[0x10]; /* 0x50 */
@@ -185,15 +185,15 @@ void shock_cannon_update_us(struct Moby *m)
 
     if (m->state == 0) {
         m->state = 1;
-        v->unk_08 = 0;
-        v->unk_0A = 0;
+        v->core_frames = 0;
+        v->ribbon_frames = 0;
         v->rumble = -1;
         v->sfx = -1;
         D_L01_001E1F24_00385948 = 0;
         item_flags_us[0x27] |= 0x22;
     }
     if (m->state == 6) {
-        if (timer_tick_short_us(&v->unk_04) != 0) {
+        if (timer_tick_short_us(&v->recover_frames) != 0) {
             moby_play_sound_us(2, 0, m);
             m->state = 1;
         }
@@ -311,15 +311,15 @@ void shock_cannon_update_us(struct Moby *m)
         if (ammo_get(-1) != 0) {
             if (D_001A4BE0_00385948.body_moby->cur_seq == (D_L01_002C5640_00385948 + shock_cannon_weapon_row_us[0])->fire_anim ||
                 D_001A4BE0_00385948.state_type != 0 || D_001A4BE0_00385948.gun_points_up != 0) {
-                v->unk_06 = shock_cannon_standing_fire_delay_us;
-                v->unk_08 = D_L01_001DDDF8_00385948;
-                v->unk_0A = D_L01_001DDE00_00385948;
+                v->fire_delay = shock_cannon_standing_fire_delay_us;
+                v->core_frames = D_L01_001DDDF8_00385948;
+                v->ribbon_frames = D_L01_001DDE00_00385948;
                 v->unk_48 = 1;
             } else {
-                v->unk_06 = 2;
+                v->fire_delay = 2;
                 v->unk_48 = 0;
-                v->unk_08 = D_L01_001DDDF4_00385948;
-                v->unk_0A = D_L01_001DDDFC_00385948;
+                v->core_frames = D_L01_001DDDF4_00385948;
+                v->ribbon_frames = D_L01_001DDDFC_00385948;
             }
             if (v->charged != 0) {
                 s32 i;
@@ -356,12 +356,12 @@ void shock_cannon_update_us(struct Moby *m)
                 D_L01_001E1F20_00385948 = 6;
                 D_L01_001E1F24_00385948 = 0;
             }
-            v->unk_20 = 1.0f / (f32)v->unk_08;
-            v->unk_24 = 1.0f / (f32)v->unk_0A;
+            v->core_frames_inv = 1.0f / (f32)v->core_frames;
+            v->ribbon_frames_inv = 1.0f / (f32)v->ribbon_frames;
             v->angle = rand_angle_us();
             v->angle2 = rand_angle_us();
-            v->unk_40 = shock_cannon_glow_ticks_us;
-            v->unk_44 = 1.0f / (f32)v->unk_40;
+            v->glow_frames = shock_cannon_glow_ticks_us;
+            v->glow_frames_inv = 1.0f / (f32)v->glow_frames;
         } else {
             if (v->charged != 0 && shock_cannon_ammo_us[0] < 10) {
                 v->charged = 0;
@@ -450,11 +450,11 @@ void shock_cannon_update_us(struct Moby *m)
             }
         }
     }
-    if (v->unk_06 == 0) {
-        timer_tick_short_us(&v->unk_0A);
-        timer_tick_short_us(&v->unk_08);
-        fe_func_0038CAD0(&v->unk_40);
-        if (v->unk_08 != 0 || v->unk_0A != 0) {
+    if (v->fire_delay == 0) {
+        timer_tick_short_us(&v->ribbon_frames);
+        timer_tick_short_us(&v->core_frames);
+        fe_func_0038CAD0(&v->glow_frames);
+        if (v->core_frames != 0 || v->ribbon_frames != 0) {
             draw_callback_add(shock_cannon_shot_draw_us, m);
         }
     }
@@ -486,7 +486,7 @@ void shock_cannon_update_us(struct Moby *m)
     }
 
     if (m->state == 2 || m->state == 3) {
-        if (timer_tick_short_us(&v->unk_06) != 0) {
+        if (timer_tick_short_us(&v->fire_delay) != 0) {
             if (D_001A4BE0_00385948.aimed_target != 0) {
                 aim_at_target(D_001A4BE0_00385948.aimed_target, &v->muzzle, &D_001A4BE0_00385948.aim_matrix[3], 1.0f);
                 D_001A4BE0_00385948.aim_matrix[0] = D_001A4BE0_00385948.aim_matrix[3];
@@ -516,7 +516,7 @@ void shock_cannon_update_us(struct Moby *m)
                 }
             } else {
                 m->state = 6;
-                v->unk_04 = 0x14;
+                v->recover_frames = 0x14;
                 if (v->charged == 0) {
                     s32 i, count;
                     u.b.shot0.flags = 0x410000;

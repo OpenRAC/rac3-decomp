@@ -23,7 +23,7 @@ extern s32 moby_is_triggered(void *);
  * `moby_is_triggered` is true. */
 void obani_sparkling_sound_update_us(struct ObaniSparklingSoundRecord *a0)
 {
-    s32 *v = a0->unk_68;
+    s32 *v = a0->pvar;
     vu0_v4 p;
     s32 idx;
     struct SoundSlot *e;
@@ -40,14 +40,14 @@ spawn:
             v[1] = moby_play_sound_us(0, 4, a0);
         }
     }
-    t = a0->unk_96 + 1;
-    a0->unk_96 = t;
+    t = a0->state_time + 1;
+    a0->state_time = t;
     if ((u16)t >= 10) {
         rand_direction_us(&p, 3.0f, 3.0f);
         vec_add_ba(&p, &a0->unk_10, &p);
         particle_spawn_sparkle(&p, 0x28, 6.0f, 0.0f, 0xFFFF0707, 0, 3, &D_L11_001D66B0_003A5130, 0.0f, 0);
         particle_spawn_sparkle(&p, 0x28, 3.0f, 0.0f, 0x9F7F7F7F, 0, -3, &D_L11_001D66B0_003A5130, 0.0f, 0);
-        a0->unk_96 = 0;
+        a0->state_time = 0;
     }
     if (moby_is_triggered(a0) != 0) {
         D_001A8C40[0] = 0xFFFF;

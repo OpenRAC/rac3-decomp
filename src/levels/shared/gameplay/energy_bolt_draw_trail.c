@@ -9,8 +9,8 @@
 #include "structs/globals_camera.h"
 
 typedef struct {
-    s32 unk_00;
-    s32 unk_04;
+    s32 timer;
+    s32 timer2;
 } ExplosionL04Timers;
 
 /* localdecomp:start func_L04_00355740 */
@@ -157,8 +157,8 @@ extern void moby_remove(struct Moby *a0);
    removes the moby when the first timer has run out. */
 void explosion_l04_update(struct Moby *moby) {
     ExplosionL04Timers *timers = *(ExplosionL04Timers **)&moby->pvar;
-    if (timer_tick_short(&timers->unk_00) == 0) {
-        timer_tick_short(&timers->unk_04);
+    if (timer_tick_short(&timers->timer) == 0) {
+        timer_tick_short(&timers->timer2);
         func_L01_00404A10_00355BF8(explosion_draw, moby);
     } else {
         moby_remove(moby);

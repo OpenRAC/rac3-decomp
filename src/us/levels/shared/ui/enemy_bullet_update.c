@@ -92,7 +92,7 @@ void enemy_bullet_update_us(struct Moby *obj) {
         h2 = &hero_us;
         {
             struct BodyRecord *m = (struct BodyRecord *)h2->body_moby;
-            m->unk_98 = ((BodyRecordUnk24 *)m->unk_24)->unk_10;
+            m->collision = ((BodyRecordUnk24 *)m->pclass)->unk_10;
         }
         if (v->ticks < 181) {
             if (!(vec_distance_squared(&obj->position, &h2->pos) > 6400.0f)) {

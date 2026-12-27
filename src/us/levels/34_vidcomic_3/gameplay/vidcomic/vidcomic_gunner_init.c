@@ -19,15 +19,15 @@ void vidcomic_gunner_init_us(struct Moby *obj)
     s32 *tbl;
     s32 i;
 
-    p->unk_60 = 0.75f;
-    p->health = 3.0f;
-    p->unk_90 = 0.5f;
-    p->unk_94 = 0.5f;
-    p->unk_98 = 0.5f;
-    p->unk_9C = 1.0f;
-    p->unk_A0 = 0.785398185f;
-    p->unk_C0 = 0.349065840f;
-    p->unk_BC = 0.0027222224f;
+    p->damage.aim_height = 0.75f;
+    p->damage.health = 3.0f;
+    p->walker_radius = 0.5f;
+    p->clearance = 0.5f;
+    p->step_up = 0.5f;
+    p->step_down = 1.0f;
+    p->max_slope = 0.785398185f;
+    p->turn_limit = 0.349065840f;
+    p->gravity = 0.0027222224f;
     obj->mode_flags |= 0x100;
     obj->position.y = D_001A4BE0_0034FB88.pos.y;
     if (p->spline_index != -1) {

@@ -4,6 +4,7 @@
 /* Records that the insomniac museum code reads and writes and that no other header has.
    Fields named unk_XX are read or written, but their meaning is not known. */
 
+#include "structs/shared_gameplay_records.h"
 #include "common.h"
 #include "vu0.h"
 
@@ -57,7 +58,7 @@ struct HitReactionKnockback {
     /* 0x74 */ u8 unk_74[2];
     /* 0x76 */ u8 unk_76;
     /* 0x77 */ u8 unk_77[1];
-    /* 0x78 */ u8 unk_78;
+    /* 0x78 */ u8 start_key;
     /* 0x79 */ u8 unk_79;
     /* 0x7A */ u8 unk_7A;
     /* 0x7B */ u8 unk_7B[5];
@@ -95,13 +96,13 @@ struct SideFighterTakeRecord {
 struct SideFighterSpawnRecord {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ u8 unk_10[0x24];
-    /* 0x34 */ u16 unk_34;
+    /* 0x34 */ u16 mode_flags;
     /* 0x36 */ u8 unk_36[0xe];
-    /* 0x44 */ f32 unk_44;
+    /* 0x44 */ f32 anim_time;
     /* 0x48 */ u8 unk_48[4];
-    /* 0x4C */ f32 unk_4C;
+    /* 0x4C */ f32 anim_step;
     /* 0x50 */ u8 unk_50[0x48];
-    /* 0x98 */ s32 unk_98;
+    /* 0x98 */ s32 collision;
     /* 0x9C */ u8 unk_9C[0x24];
     /* 0xC0 */ vu0_v4 unk_C0;
 };
@@ -176,10 +177,10 @@ struct MoverStopAndRecord {
 /* Used by museum_teleporter_update_us. */
 struct MuseumTeleporterRecord {
     /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
+    /* 0x04 */ s32 cuboid_index;
     /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ void *unk_10;
+    /* 0x0C */ s32 moby_index;
+    /* 0x10 */ void *linked_moby;
     /* 0x14 */ f32 unk_14;
     /* 0x18 */ u8 unk_18[8];
     /* 0x20 */ vu0_v4 position;
@@ -216,15 +217,15 @@ struct TrailedProjectileTrailRecord {
 /* Used by walker_thrower_post_update_us. */
 struct WalkerThrowerRecord {
     /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 unk_10;
+    /* 0x10 */ vu0_v4 position;
     /* 0x20 */ u8 unk_20[0x11];
-    /* 0x31 */ u8 unk_31;
+    /* 0x31 */ u8 in_view;
     /* 0x32 */ u8 unk_32[0x36];
-    /* 0x68 */ void *unk_68;
+    /* 0x68 */ void *pvar;
     /* 0x6C */ u8 unk_6C[3];
-    /* 0x6F */ u8 unk_6F;
+    /* 0x6F */ u8 shadow_range;
     /* 0x70 */ u8 unk_70[0x26];
-    /* 0x96 */ u16 unk_96;
+    /* 0x96 */ u16 state_time;
 };
 
 /* Used by hit_reaction_start. */
@@ -281,9 +282,9 @@ struct HitReactionStartKnockback {
 /* Used by museum_teleporter_update. */
 struct MuseumTeleporterVars2 {
     /* 0x00 */ u8 unk_00[0x4];
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 unk_0C;
+    /* 0x04 */ s32 cuboid_index;
+    /* 0x08 */ s32 cuboid_index2;
+    /* 0x0C */ s32 moby_index;
     /* 0x10 */ void *linked_moby;
     /* 0x14 */ f32 unk_14;
     /* 0x18 */ u8 unk_18[0x8];
@@ -301,10 +302,9 @@ struct WalkerFindThrowableAreaEntry {
 
 /* Used by walker_thrower_post_update. */
 struct WalkerThrowerPostRecord {
-    /* 0x00 */ u8 unk_00[0xf0];
-    /* 0xF0 */ s32 unk_F0;
-    /* 0xF4 */ void *unk_F4;
-    /* 0xF8 */ u8 unk_F8[0x148];
+    /* 0x00 */ u8 unk_00[0x70];
+    /* 0x070 */ struct WalkerRecord walker;
+    /* 0x160 */ u8 unk_160[0xE0];
     /* 0x240 */ u8 unk_240[0x90];
     /* 0x2D0 */ u8 unk_2D0[0x4];
     /* 0x2D4 */ u8 unk_2D4[0x10];

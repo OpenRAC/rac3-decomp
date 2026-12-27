@@ -284,7 +284,7 @@ void ammo_pickup_update(struct Moby *self)
         vec_add_ba(&self->position, &self->position, &ratchet->unk_D0);
         fly_speed = vec_length(pvars);
         approach_float(&fly_speed, 1.28000009f, 0.00960000046f);
-        vec_sub_ab(&c20, &ratchet->unk_60, &self->position);
+        vec_sub_ab(&c20, &ratchet->position, &self->position);
         distance = vec_length(&c20) / fly_speed;
         if (distance < 25.0f) {
             approach_float(&self->scale, 0.0f, self->pclass->scale / 25.0f);
@@ -640,7 +640,7 @@ void lobbed_item11_shot_update(struct Moby *moby)
         i = 3;
         c0 = moby->matrix;
         projectile_curve_update(pvars->unk_78, pvars, 0);
-        pt = &pvars->unk_60;
+        pt = &pvars->timer;
         la = &pvars->unk_20[16];
         lb = &pvars->unk_20[32];
         vec_add_ab(t, t, pvars);
@@ -751,7 +751,7 @@ void lobbed_item11_shot_update(struct Moby *moby)
                     particle_spawn_spark(pos, &v40, 0, -1.0f, 0.0f);
                 }
             }
-            pvars->unk_60 = 0xC;
+            pvars->timer = 0xC;
             projectile_impact_burst(moby, 0xC, pos, coll_hit_normal, 0.10000001f);
         }
         break;
@@ -778,7 +778,7 @@ void lobbed_item11_shot_update(struct Moby *moby)
         core_size = rand_range_l01(0.75f, 1.2f) * 0.5f;
         n = rand_int(0x5F, 0x7F);
         fx_sprite_draw_on_surface(la, core_size, 0x103080, n, rand_angle_l01(), 0xB, 2, pvars);
-        if (timer_tick(&pvars->unk_60) != 0) {
+        if (timer_tick(&pvars->timer) != 0) {
             goto kill;
         }
         if (pvars->unk_7C == 0) {

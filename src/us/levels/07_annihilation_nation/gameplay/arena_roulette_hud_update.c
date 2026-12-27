@@ -7,11 +7,11 @@
 /* localdecomp:start func_L07_00334E18 */
 typedef struct ArenaChallengeVars {
     u8 pad0[0x80];
-    u8 unk_80[0x30];
-    u8 unk_B0;
-    u8 unk_B1;
+    u8 order[0x30];
+    u8 current;
+    u8 next;
     u8 padB2[2];
-    s16 unk_B4;
+    s16 shots_left;
 } ArenaChallengeVars;
 
 extern struct ArenaRouletteWeapons arena_roulette_weapons_us[];
@@ -31,14 +31,14 @@ void arena_roulette_hud_update_us(struct Moby *moby) {
     struct AnnihilationItemTable *gun;
 
     func_L01_0047C800_00334E18();
-    row = &arena_roulette_weapons_us[s->unk_B0];
+    row = &arena_roulette_weapons_us[s->current];
     gun = &annihilation_item_table_us[item_weapon_rows_us[row->idx]];
     hud_weapon_icon_set(gun->icon, 0);
-    hud_weapon_ammo_text_us(s->unk_B4, 0);
+    hud_weapon_ammo_text_us(s->shots_left, 0);
     hud_weapon_xp_update(row->idx);
     hud_weapon_show(10);
-    s = (ArenaChallengeVars *)((u8 *)s + s->unk_B1);
-    row = &arena_roulette_weapons_us[s->unk_80[0]];
+    s = (ArenaChallengeVars *)((u8 *)s + s->next);
+    row = &arena_roulette_weapons_us[s->order[0]];
     gun = &annihilation_item_table_us[item_weapon_rows_us[row->idx]];
     hud_weapon_icon_set(gun->icon, 1);
 }

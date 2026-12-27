@@ -71,9 +71,9 @@ void arena_hover_enemy_update_us(struct Moby *obj) {
         break;
     case 7:
         if (func_U_003AD4C8(obj) != 0) {
-            func_U_00333A40(&tmp, &s->point, s->angle, 2.5f);
+            func_U_00333A40(&tmp, &s->target_info.position, s->angle, 2.5f);
             func_U_003AD7B8(obj, &tmp, func_U_003AD720);
-            if (func_U_0040C950(&obj->position, &s->point) < 9.0f) {
+            if (func_U_0040C950(&obj->position, &s->target_info.position) < 9.0f) {
                 func_U_003AD248((s32)obj, 8);
             }
         }
@@ -97,10 +97,10 @@ void arena_hover_enemy_update_us(struct Moby *obj) {
         break;
     case 10:
         if (func_U_003AD4C8(obj) != 0) {
-            func_U_003AD720(obj, &s->point);
+            func_U_003AD720(obj, &s->target_info.position);
             func_U_003AD858(obj, zero_vector_us, 0.0f);
             func_U_003ADA40(obj, 0, 0.0f);
-            if (func_U_0040C950(&obj->position, &s->point) > 225.0f) {
+            if (func_U_0040C950(&obj->position, &s->target_info.position) > 225.0f) {
                 func_U_003AD248((s32)obj, 7);
             }
         }
@@ -113,7 +113,7 @@ void arena_hover_enemy_update_us(struct Moby *obj) {
         tmp = obj->position;
         tmp.z = tmp.z + 0.8f;
         if (func_U_0040C3D0(&s->timer) != 0 || func_U_003FAA58(q, 0, obj, 0.9f) != 0) {
-            func_U_0032CC58(position, 0, 5, 0xA, 0xA, 3, 0x14, 0, 0.3f, 0.0f, (f32)s->damage, 1.0f,
+            func_U_0032CC58(position, 0, 5, 0xA, 0xA, 3, 0x14, 0, 0.3f, 0.0f, (f32)s->damage_record.damage2, 1.0f,
                               0, 0, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF,
                               0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
             func_U_0044F2C8(obj, 0x1F, zero_vector_us, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23,

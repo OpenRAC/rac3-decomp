@@ -10,20 +10,20 @@ extern void mp_ladder_write_stats_us(s32, s32, s32 *);
 /* localdecomp:start func_L39_006DDFD8 */
 typedef struct {
     char _p0[0xC];
-    s32 unk_0C;
+    s32 local_players;
     char _p10[0x88 - 0x10];
     f32 values[3];
-    f32 unk_94;
+    f32 mean_rating;
     f32 values2[3];
-    f32 unk_A4;
+    f32 mean_deviation;
     char _pA8[0x170 - 0xA8];
-    s32 unk_170;
+    s32 offline;
 } FinishMatchRecord;
 typedef struct {
     char _p0[0x30];
-    s32 *unk_30;
+    s32 *account;
     char _p34[0x44 - 0x34];
-    s32 unk_44;
+    s32 stats;
 } FinishMatchLobby;
 
 s32 net_rating_index_us(s32);
@@ -54,14 +54,14 @@ void mp_skill_finish_match_us(void) {
     s32 e;
 
     p = (FinishMatchRecord *)mp_network_state_us;
-    n = p->unk_0C;
+    n = p->local_players;
     total = 0;
     num = 0;
     key = -1;
     out = -1;
 
     idx = net_rating_index_us(mp_results_game_mode_us);
-    if (p->unk_170 != 0) {
+    if (p->offline != 0) {
         return;
     }
     mp_skill_count_players(&total, &num, &key, &out);
@@ -69,16 +69,16 @@ void mp_skill_finish_match_us(void) {
         return;
     }
     g = D_001E1FD0_sda;
-    e = g->unk_44;
-    if (mp_ladder_read_stats_us(e, *g->unk_30, 0, buf) == 0) {
+    e = g->stats;
+    if (mp_ladder_read_stats_us(e, *g->account, 0, buf) == 0) {
         return;
     }
     mp_skill_summarize_teams();
     D_001DE958_sda[idx](&a, &b, total, num, key, out, idx);
     p->values[idx] = a;
     p->values2[idx] = b;
-    p->unk_94 = mp_skill_mean(3, p->values);
-    p->unk_A4 = mp_skill_mean(3, p->values2);
+    p->mean_rating = mp_skill_mean(3, p->values);
+    p->mean_deviation = mp_skill_mean(3, p->values2);
     mp_skill_update_player_us(buf, key, a);
     net_upload_career_stats_us(p->values, 1);
     ((s32 (*)(s32, s32, s32 *))mp_ladder_write_stats_us)(e, 0, buf);

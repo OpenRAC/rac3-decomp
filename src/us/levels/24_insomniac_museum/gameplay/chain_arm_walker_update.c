@@ -36,19 +36,19 @@ void chain_arm_walker_update_us(struct Moby *m) {
     }
     switch (m->behavior) {
     case 0:
-        if (p->unk_234 == 1) {
+        if (p->target_valid == 1) {
             p->unk_584 = 0.5f;
             if (m->cur_seq != 5) moby_anim_blend_us(m, 5, 0, 5);
             moby_set_state(m, 3, 2);
-        } else if (p->unk_4B8) {
+        } else if (p->alerted) {
             moby_set_state(m, 2, 1);
-            p->unk_4B8 = 0;
-            if (p->unk_4B0 < 300) p->unk_4B0 = rand_int_us(480, 600);
+            p->alerted = 0;
+            if (p->give_up_timer < 300) p->give_up_timer = rand_int_us(480, 600);
         }
         break;
     case 1:
-        if (p->unk_234 == 1) moby_set_state(m, 5, 2);
-        else if (!p->unk_4B0) moby_set_state(m, 1, 0);
+        if (p->target_valid == 1) moby_set_state(m, 5, 2);
+        else if (!p->give_up_timer) moby_set_state(m, 1, 0);
         break;
     case 2:
         break;

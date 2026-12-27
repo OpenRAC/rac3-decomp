@@ -19,33 +19,33 @@ extern s32 hero_pickup_point_us[];
  * and pitch targets and a new wait, or a follow-hero mode that calls `gadgebot_look_at`; otherwise
  * copies the target angles into its joints. */
 void gadgebot_idle_us(struct GadgebotIdleRecord2 *a0) {
-    struct GadgebotIdleRecord *s0 = a0->unk_68;
+    struct GadgebotIdleRecord *s0 = a0->pvar;
 
     walker_step_in_place(a0);
-    if (a0->unk_31 == 0) {
+    if (a0->in_view == 0) {
         return;
     }
-    if (timer_tick_us(&s0->unk_374) != 0) {
-        if (a0->unk_95 == 2) {
-            s0->unk_378 = rand_range_signed_us(0.08726646f, 1.0471976f);
-            s0->unk_37C = rand_range_us(-0.34906584f, 0.0f);
-            s0->unk_374 = rand_int_us(30, 45);
+    if (timer_tick_us(&s0->timer) != 0) {
+        if (a0->behavior == 2) {
+            s0->yaw = rand_range_signed_us(0.08726646f, 1.0471976f);
+            s0->pitch = rand_range_us(-0.34906584f, 0.0f);
+            s0->timer = rand_int_us(30, 45);
             s0->unk_380 = 0;
         } else if (rand_below_us(4) == 0) {
             s0->unk_380 = 1;
-            s0->unk_374 = rand_int_us(180, 300);
+            s0->timer = rand_int_us(180, 300);
         } else {
-            s0->unk_378 = rand_range_signed_us(0.08726646f, 0.34906584f);
-            s0->unk_37C = rand_range_us(-0.2617994f, 0.08726646f);
-            s0->unk_374 = rand_int_us(60, 120);
+            s0->yaw = rand_range_signed_us(0.08726646f, 0.34906584f);
+            s0->pitch = rand_range_us(-0.2617994f, 0.08726646f);
+            s0->timer = rand_int_us(60, 120);
             s0->unk_380 = 0;
         }
     }
     if (s0->unk_380 != 0) {
         gadgebot_look_at(a0, hero_pickup_point_us);
     } else {
-        f32 u = s0->unk_37C;
-        f32 v = s0->unk_378;
+        f32 u = s0->pitch;
+        f32 v = s0->yaw;
         s0->unk_314 = u;
         s0->unk_318 = v;
         s0->unk_294 = u;

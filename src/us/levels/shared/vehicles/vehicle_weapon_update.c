@@ -29,7 +29,7 @@ static __inline__ u8 *Ent_00353658(s32 off) {
     return game_camera_block_l18_us + off;
 }
 
-/* struct WeaponRow control while the vehicle is ridden: places the reticle 250 units along the camera's
+/* Weapon control while the vehicle is ridden: places the reticle 250 units along the camera's
    forward row, and fires when a fire button is held, the cooldown is over and the charge count is
    positive. The count at pvar +0x3D4 climbs by one every 25 frames up to 8. Collision is switched
    off while this runs. */

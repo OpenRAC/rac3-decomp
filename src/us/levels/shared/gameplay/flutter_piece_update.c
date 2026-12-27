@@ -12,15 +12,15 @@
 
 /* localdecomp:start func_L01_003004E0 */
 typedef struct {
-    f32 unk_00;
-    f32 unk_04;
-    f32 unk_08;
+    f32 velocity_x;
+    f32 velocity_y;
+    f32 velocity_z;
     u8 padC[0x1C - 0xC];
-    s32 unk_1C;
-    f32 unk_20;
-    s32 unk_24;
+    s32 life_frames;
+    f32 min_fall_speed;
+    s32 swing_direction;
     f32 angle;
-    f32 unk_2C;
+    f32 swing_speed;
 } FlutterPieceVars;
 
 extern f32 flutter_piece_drag_us;
@@ -38,23 +38,23 @@ void flutter_piece_update_us(struct Moby *o) {
     f32 t;
 
     vec_add_ab(&o->position, &o->position, g);
-    g->unk_08 = g->unk_08 - 0.00277777785f;
-    g->unk_00 = g->unk_00 * flutter_piece_drag_us;
-    g->unk_04 = g->unk_04 * flutter_piece_drag_us;
-    if (g->unk_08 < g->unk_20) {
-        g->unk_08 = g->unk_20;
+    g->velocity_z = g->velocity_z - 0.00277777785f;
+    g->velocity_x = g->velocity_x * flutter_piece_drag_us;
+    g->velocity_y = g->velocity_y * flutter_piece_drag_us;
+    if (g->velocity_z < g->min_fall_speed) {
+        g->velocity_z = g->min_fall_speed;
     }
     o->rotation.z = angle_add_us(o->rotation.z, g->angle);
-    t = angle_add_us(o->rotation.x, g->unk_2C * (f32)g->unk_24);
+    t = angle_add_us(o->rotation.x, g->swing_speed * (f32)g->swing_direction);
     o->rotation.x = t;
     if (0.7853982f < fabs_asm(t)) {
-        g->unk_24 = -g->unk_24;
+        g->swing_direction = -g->swing_direction;
     }
-    if (timer_tick_us(&g->unk_1C) != 0 || o->in_view == 0) {
+    if (timer_tick_us(&g->life_frames) != 0 || o->in_view == 0) {
         moby_remove_us((u8 *)o);
         return;
     }
-    if (g->unk_1C < 30 && timer_tick_byte(&o->opacity) != 0) {
+    if (g->life_frames < 30 && timer_tick_byte(&o->opacity) != 0) {
         moby_remove_us((u8 *)o);
     }
 }

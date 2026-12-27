@@ -268,7 +268,7 @@ s32 moby_knockback_step(struct Moby *moby, MobyKnockbackStepKnockbackMotion *sta
     if (movement.physics.direction.z >= 0.707f) {
         f32 dot = vec3_dot((&state->velocity), &movement.physics.direction);
         if (dot < 0.0f) {
-            if (coll_result_00454728.moby == 0 || coll_result_00454728.count > 0) {
+            if (coll_result_00454728.moby == 0 || coll_result_00454728.surface > 0) {
                 movement.physics.rayStart = moby->position;
                 rayEnd = moby->position;
                 movement.physics.rayStart.z += 0.2f;
@@ -278,7 +278,7 @@ s32 moby_knockback_step(struct Moby *moby, MobyKnockbackStepKnockbackMotion *sta
             vec_set_length(&movement.physics.adjustment, &movement.physics.direction, dot);
             vec_sub_ab((&state->velocity), (&state->velocity), &movement.physics.adjustment);
             if (state->mode == 2) {
-                if (coll_result_00454728.moby != 0 && coll_result_00454728.count < 0) result |= state->flags & 1;
+                if (coll_result_00454728.moby != 0 && coll_result_00454728.surface < 0) result |= state->flags & 1;
                 finalSpeed = vec_length((&state->velocity));
                 approach_float(&finalSpeed, 0.0f, state->fallAcceleration);
                 vec_set_length((&state->velocity), (&state->velocity), finalSpeed);
@@ -477,7 +477,7 @@ s32 moby_knockback_step_gravity(struct Moby *moby, MoveState *state) {
     if (vec3_dot(&slide, &normal) <= -0.707f) {
         f32 dot = vec3_dot((&state->velocity), &slide);
         if (dot < 0.0f) {
-            if (coll_result.moby == 0 || coll_result.count > 0) {
+            if (coll_result.moby == 0 || coll_result.surface > 0) {
                 vec_set_length(&transform.vector.rayStart, &moby->matrix[2], 0.2f);
                 vec_set_length(&rayEnd, &moby->matrix[2], -2.0f);
                 vec_add_ba(&transform.vector.rayStart, &transform.vector.rayStart, (&moby->position));

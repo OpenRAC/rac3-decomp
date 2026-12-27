@@ -74,7 +74,7 @@ void marcadia_help_director_update(struct Moby *moby) {
         pvars->unk_50 = 0;
         break;
     case 1:
-        if (point_in_cuboid(hero_position, pvars->unk_00, 0)) {
+        if (point_in_cuboid(hero_position, pvars->cuboid_index, 0)) {
             if ((u32)((play_time_ticks * 5 + 2) / 6 - usage_records.unk_1C0) > 0x2BF20 && hero_camera_allowed() == 0) {
                 if (!(help_slots.s[0x19].unk_08 & 0x80000000)) {
                     help_show(0xB76, 0x19);
@@ -120,11 +120,11 @@ void marcadia_help_director_update(struct Moby *moby) {
         }
         if (hero_camera_allowed() == 0) {
             if (help_slots.s[0xCA6].unk_00 == 0) {
-                if (moby_is_triggered(moby_array + (pvars->unk_54 << 8))) {
+                if (moby_is_triggered(moby_array + (pvars->moby_index2 << 8))) {
                     if (help_slots.s[0xCA6].unk_00 == 0) {
                         help_slots.s[0xCA6].unk_00 = 1;
                     }
-                } else if (point_in_cuboid(hero_position, pvars->unk_20, 0)) {
+                } else if (point_in_cuboid(hero_position, pvars->cuboid_index2, 0)) {
                     if ((u32)((play_time_ticks * 5 + 2) / 6 - help_slots.s[0x69].unk_04) > 0x5DC || help_slots.s[0x69].unk_04 == 0) {
                         help_show(0xCA6, 0x69);
                     }
@@ -135,11 +135,11 @@ void marcadia_help_director_update(struct Moby *moby) {
             }
         } else {
             if (help_slots.s[0x17E6].unk_00 == 0) {
-                if (moby_is_triggered(moby_array + (pvars->unk_54 << 8))) {
+                if (moby_is_triggered(moby_array + (pvars->moby_index2 << 8))) {
                     if (help_slots.s[0x17E6].unk_00 == 0) {
                         help_slots.s[0x17E6].unk_00 = 1;
                     }
-                } else if (point_in_cuboid(hero_position, pvars->unk_20, 0)) {
+                } else if (point_in_cuboid(hero_position, pvars->cuboid_index2, 0)) {
                     if ((u32)((play_time_ticks * 5 + 2) / 6 - help_slots.s[0x156].unk_04) > 0x5DC || help_slots.s[0x156].unk_04 == 0) {
                         help_show(0x17E6, 0x156);
                     }
@@ -151,11 +151,11 @@ void marcadia_help_director_update(struct Moby *moby) {
         }
         if (hero_camera_allowed() == 0) {
             if (help_slots.s[0xA46].unk_00 == 0) {
-                if (moby_is_triggered(moby_array + (pvars->unk_58 << 8))) {
+                if (moby_is_triggered(moby_array + (pvars->moby_index3 << 8))) {
                     if (help_slots.s[0xA46].unk_00 == 0) {
                         help_slots.s[0xA46].unk_00 = 1;
                     }
-                } else if (point_in_cuboid(hero_position, pvars->unk_28, 0)) {
+                } else if (point_in_cuboid(hero_position, pvars->cuboid_index3, 0)) {
                     if (!(help_slots.s[0x10].unk_08 & 0x80000000)) {
                         help_show(0xA46, 0x10);
                     }
@@ -163,11 +163,11 @@ void marcadia_help_director_update(struct Moby *moby) {
             }
         } else {
             if (help_slots.s[0x17E7].unk_00 == 0) {
-                if (moby_is_triggered(moby_array + (pvars->unk_58 << 8))) {
+                if (moby_is_triggered(moby_array + (pvars->moby_index3 << 8))) {
                     if (help_slots.s[0x17E7].unk_00 == 0) {
                         help_slots.s[0x17E7].unk_00 = 1;
                     }
-                } else if (point_in_cuboid(hero_position, pvars->unk_28, 0)) {
+                } else if (point_in_cuboid(hero_position, pvars->cuboid_index3, 0)) {
                     if (!(help_slots.s[0x157].unk_08 & 0x80000000)) {
                         help_show(0x17E7, 0x157);
                     }
@@ -175,7 +175,7 @@ void marcadia_help_director_update(struct Moby *moby) {
             }
         }
         if (help_slots.s[0xB8C].unk_00 == 0) {
-            if (point_in_cuboid(hero_position, pvars->unk_2C, 0)) {
+            if (point_in_cuboid(hero_position, pvars->cuboid_index4, 0)) {
                 help_show(0xB8C, 0x2F);
                 if (help_slots.s[0xB8C].unk_00 == 0) {
                     help_slots.s[0xB8C].unk_00 = 1;
@@ -187,11 +187,11 @@ void marcadia_help_director_update(struct Moby *moby) {
             }
         }
         if (help_slots.s[0x15F6].unk_00 == 0) {
-            if (moby_is_triggered(moby_array + (pvars->unk_30 << 8))) {
+            if (moby_is_triggered(moby_array + (pvars->moby_index << 8))) {
                 if (help_slots.s[0x15F6].unk_00 == 0) {
                     help_slots.s[0x15F6].unk_00 = 1;
                 }
-            } else if (point_in_cuboid(hero_position, pvars->unk_2C, 0)) {
+            } else if (point_in_cuboid(hero_position, pvars->cuboid_index4, 0)) {
                 if (((struct HeroPosition *)hero_position)->unk_11A8 == 0x12) {
                     if ((u32)((play_time_ticks * 5 + 2) / 6 - help_slots.s[0x12D].unk_04) > 0xBB8 || help_slots.s[0x12D].unk_04 == 0) {
                         help_show(0x15F6, 0x12D);
@@ -240,7 +240,7 @@ void marcadia_help_director_update(struct Moby *moby) {
                     }
                 } else if (!(progress_flags[pvars->flag + level_current * 16] & 0x80) && sound_stream_state.channels[1].handle == 0 &&
                            sound_stream_state.voice_request == -1 && sound_stream_state.channels[2].handle == 0 &&
-                           point_in_cuboid(hero_position, pvars->unk_48, 0)) {
+                           point_in_cuboid(hero_position, pvars->cuboid_index5, 0)) {
                     stream_voice_request((pvars->unk_44 & 0x3FFF) + 0x7D0, 0);
                     pvars->unk_50 = 1;
                     if (help_slots.s[0x162E].unk_00 == 0) {
@@ -250,7 +250,7 @@ void marcadia_help_director_update(struct Moby *moby) {
             }
         } else {
             if (help_slots.s[0x162E].unk_00 == 0) {
-                if (point_in_cuboid(hero_position, pvars->unk_48, 0)) {
+                if (point_in_cuboid(hero_position, pvars->cuboid_index5, 0)) {
                     if (!(help_slots.s[0x13A].unk_08 & (1 << level_current))) {
                         help_show(0x162E, 0x13A);
                     }

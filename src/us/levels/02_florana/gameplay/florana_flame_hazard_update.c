@@ -17,16 +17,16 @@ __asm__(".extern D_001D545C, 16");
 
 typedef struct {
     s32 zone;
-    u8 unk_04;
-    u8 unk_05;
+    u8 variant;
+    u8 splashed;
     s16 unk_06;
-    f32 unk_08;
-    s32 unk_0C;
+    f32 gravity;
+    s32 sound_slot;
     vu0_v4 v;
-    s32 unk_20;
-    f32 unk_24;
+    s32 remove_timer;
+    f32 radius;
     f32 angle;
-    s16 unk_2C;
+    s16 collision_delay;
     s16 timer;
 } FloranaFlameVars;
 typedef struct FloranaFlame {
@@ -124,7 +124,7 @@ void florana_flame_hazard_update_us(FloranaFlame *self) {
         break;
     case 2:
         prev = self->pos;
-        v->v.z -= v->unk_08;
+        v->v.z -= v->gravity;
         vec_add_ab(&self->pos, &self->pos, &v->v);
         self->angle = angle_add_us(self->angle, v->angle);
         if (v->unk_06 == 1) self->unk_F8 = 2.3561945f;
@@ -132,11 +132,11 @@ void florana_flame_hazard_update_us(FloranaFlame *self) {
             || self->pos.z < 2.0f || self->pos.z > 1021.0f) {
             self->state = 5;
         }
-        if (timer_tick_short_us(&v->unk_2C) != 0
+        if (timer_tick_short_us(&v->collision_delay) != 0
             && (coll_line_us(&prev, &self->pos, 2, self, 0) != 0
-                || coll_sphere_push(&self->pos, 2, self, v->unk_24) != 0)) {
+                || coll_sphere_push(&self->pos, 2, self, v->radius) != 0)) {
             vu0_v4 *contact;
-            if (v->unk_04 != 0) {
+            if (v->variant != 0) {
                 vec_reflect(&v->v, &v->v, &collision_output_us[4]);
                 v->angle = vec_length_us(&v->v);
             } else {
@@ -168,11 +168,11 @@ void florana_flame_hazard_update_us(FloranaFlame *self) {
                     rr->texture = particle_type_textures_florana_us[23][0];
                     rr->blend = 0x44;
                 }
-                if (v->unk_04 != 0) {
+                if (v->variant != 0) {
                     self->state = 3;
                     v->v.z = 0.0f;
                     self->pos.z = collision_output_us[2].z + 0.98f;
-                    v->unk_08 = 0.00555555569f;
+                    v->gravity = 0.00555555569f;
                 }
             }
             moby_play_sound_us(0, 0, self);
@@ -234,17 +234,17 @@ void florana_flame_hazard_update_us(FloranaFlame *self) {
         }
         if ((v->unk_06 == 0 && self->pos.y < 248.0f) || self->pos.z <= 22.0f) {
             self->state = 4;
-            if (v->unk_0C != -1) {
-                struct SoundSlot *e = (struct SoundSlot *)(sound_slots_base_us + (v->unk_0C << 7));
-                if (e->owner == self && e->state != 0) sound_stop_us(v->unk_0C);
+            if (v->sound_slot != -1) {
+                struct SoundSlot *e = (struct SoundSlot *)(sound_slots_base_us + (v->sound_slot << 7));
+                if (e->owner == self && e->state != 0) sound_stop_us(v->sound_slot);
             }
-            v->unk_0C = -1;
+            v->sound_slot = -1;
             self->unk_98 = self->unk_24->f10;
         }
         break;
     case 3:
         prev = self->pos;
-        v->v.z -= v->unk_08;
+        v->v.z -= v->gravity;
         vec_add_ab(&self->pos, &self->pos, &v->v);
         self->angle = angle_add_us(self->angle, v->angle);
         if (v->unk_06 == 1) self->unk_F8 = 2.3561945f;
@@ -252,14 +252,14 @@ void florana_flame_hazard_update_us(FloranaFlame *self) {
             || self->pos.z < 2.0f || self->pos.z > 1021.0f) {
             self->state = 5;
         }
-        if (sound_slot_active_for_moby(self, v->unk_0C) == 0) v->unk_0C = moby_play_sound_us(1, 4, self);
-        if (timer_tick_short_us(&v->unk_2C) != 0
+        if (sound_slot_active_for_moby(self, v->sound_slot) == 0) v->sound_slot = moby_play_sound_us(1, 4, self);
+        if (timer_tick_short_us(&v->collision_delay) != 0
             && (coll_line_us(&prev, &self->pos, 2, self, 0) != 0
-                || coll_sphere_push(&self->pos, 2, self, v->unk_24) != 0)) {
+                || coll_sphere_push(&self->pos, 2, self, v->radius) != 0)) {
             vu0_v4 *contact;
             f32 f;
             struct Particle *rr;
-            if (v->unk_04 != 0) {
+            if (v->variant != 0) {
                 if (collision_hit_moby_us[0] != 0 && collision_hit_moby_us[0]->oclass == 0x18C2) {
                     self->pos.z += 0.2f;
                 } else {
@@ -289,7 +289,7 @@ void florana_flame_hazard_update_us(FloranaFlame *self) {
                 rr->texture = particle_type_textures_florana_us[23][0];
                 rr->blend = 0x44;
             }
-            if (v->unk_04 != 0) self->pos.z = contact->z + 0.98f;
+            if (v->variant != 0) self->pos.z = contact->z + 0.98f;
         }
         blob_shadow_add(self, v->unk_06 == 0 ? 0.7f : 1.1f);
         hit = 0;
@@ -341,24 +341,24 @@ void florana_flame_hazard_update_us(FloranaFlame *self) {
         if ((v->unk_06 == 0 && self->pos.y < 248.0f) || (d = raycast_down_height_us(&self->pos, 0, 0, 0.5f), self->pos.z + 20.0f < d)
             || self->pos.z <= 22.0f) {
             self->state = 4;
-            if (v->unk_0C != -1) {
-                struct SoundSlot *e = (struct SoundSlot *)(sound_slots_base_us + (v->unk_0C << 7));
-                if (e->owner == self && e->state != 0) sound_stop_us(v->unk_0C);
+            if (v->sound_slot != -1) {
+                struct SoundSlot *e = (struct SoundSlot *)(sound_slots_base_us + (v->sound_slot << 7));
+                if (e->owner == self && e->state != 0) sound_stop_us(v->sound_slot);
             }
-            v->unk_0C = -1;
+            v->sound_slot = -1;
             self->unk_98 = self->unk_24->f10;
         }
         break;
     case 4:
         prev = self->pos;
-        v->v.z -= v->unk_08;
+        v->v.z -= v->gravity;
         vec_add_ab(&self->pos, &self->pos, &v->v);
         self->angle = angle_add_us(self->angle, v->angle);
         if (v->unk_06 == 1) self->unk_F8 = 2.3561945f;
         mode = self->pos.z <= 22.0f ? 0xB20 : 0;
-        if (timer_tick_short_us(&v->unk_2C) != 0
+        if (timer_tick_short_us(&v->collision_delay) != 0
             && (coll_line_us(&prev, &self->pos, mode, self, 0) != 0
-                || coll_sphere_push(&self->pos, mode, self, v->unk_24) != 0)) {
+                || coll_sphere_push(&self->pos, mode, self, v->radius) != 0)) {
             f32 f;
             struct Particle *rr;
             vec_reflect(&v->v, &v->v, &collision_output_us[4]);
@@ -378,7 +378,7 @@ void florana_flame_hazard_update_us(FloranaFlame *self) {
             }
             moby_play_sound_us(0, 0, self);
         }
-        if (v->unk_05 == 0) {
+        if (v->splashed == 0) {
             if (self->pos.z < 21.0f) {
                 rr = fx_ring_spawn_level(&self->pos, 9, v->unk_06 == 1 ? 2.5f : 2.0f, 1.1f);
                 if (rr != 0) moby_set_colour(rr, 0x7F, 0x30, 0x1F);
@@ -392,10 +392,10 @@ void florana_flame_hazard_update_us(FloranaFlame *self) {
                     r = particle_spawn_falling_us(&self->pos, &a.v[0], rand_below_us(2), rand_int_us(90, 120));
                     if (r != 0) r->texture = particle_type_textures_florana_us[91][0];
                 }
-                v->unk_05 = 1;
+                v->splashed = 1;
             }
         }
-        if (timer_tick_us(&v->unk_20) != 0 || self->pos.z < 17.0f || self->pos.x < 2.0f || self->pos.x > 1021.0f
+        if (timer_tick_us(&v->remove_timer) != 0 || self->pos.z < 17.0f || self->pos.x < 2.0f || self->pos.x > 1021.0f
             || self->pos.y < 2.0f || self->pos.y > 1021.0f || self->pos.z < 2.0f || self->pos.z > 1021.0f) {
             self->state = 5;
         }

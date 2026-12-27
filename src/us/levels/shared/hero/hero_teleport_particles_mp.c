@@ -47,10 +47,10 @@ void hero_teleport_particles_mp_us(void *obj, void *a1) {
     s32 cnt;
     f32 r, ang;
 
-    if (o->unk_1A14 != 0) {
+    if (o->is_local != 0) {
         if (hero_camera_option_active_mp_us(o) == 2) {
-            vec_scale_us(b3, (u8 *)o->unk_2530 + 0x380, 1.5f);
-            vec_add_ab(b1, b3, o->unk_2530);
+            vec_scale_us(b3, (u8 *)o->own_camera + 0x380, 1.5f);
+            vec_add_ab(b1, b3, o->own_camera);
             qzero(b2);
             for (j = 0; j < 50; j++) {
                 rand_direction_us(b0, 0.0f, 0.75f);

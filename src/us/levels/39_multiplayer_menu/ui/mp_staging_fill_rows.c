@@ -54,11 +54,11 @@ typedef struct {
     char pad0[0x110];
     StagingWidget *w[0x50];
     char pad250[0x66];
-    u8 unk_2B6;
+    u8 first_update;
     char pad2B7[0x11];
-    u8 unk_2C8[2];
+    u8 highlight_local[2];
     char pad2CA[0x2E];
-    s32 unk_2F8;
+    s32 max_players;
 } StagingScreen;
 
 /* Compact occupied slots into rows with names, voice, skill, team and readiness. Append host
@@ -80,7 +80,7 @@ void mp_staging_fill_rows_us(void *self) {
     if (mp_match_settings_ptr_us == 0) {
         return;
     }
-    mp_sprintf_us(buf, mp_staging_player_count_format_us, text_get_us(0x1332), D_001A5E50_006BF598.unk_130, obj->unk_2F8);
+    mp_sprintf_us(buf, mp_staging_player_count_format_us, text_get_us(0x1332), D_001A5E50_006BF598.unk_130, obj->max_players);
     n = 0;
     cnt = -1;
     w = obj->w[7];
@@ -133,11 +133,11 @@ void mp_staging_fill_rows_us(void *self) {
         obj->w[n + 0x2F]->vt->unk_28(obj->w[n + 0x2F], mp_staging_columns_us[4] + off, y);
         if (isMe) {
             obj->w[n + 0xF]->vt->unk_50(obj->w[n + 0xF], colour_lerp_us(0.4f, 0x8066CCFF, 0x8000FF00));
-            if (obj->unk_2B6) {
+            if (obj->first_update) {
                 mp_menu_select_item_us(obj, n + 0xF, 0);
-                obj->unk_2B6 = 0;
+                obj->first_update = 0;
             }
-            if (obj->unk_2C8[cnt]) {
+            if (obj->highlight_local[cnt]) {
                 f32 t = fast_sin_us((f32)(D_001E03B4_sda % 45) / 45.0f * 6.2831855f - 3.1415927f);
                 s32 c = colour_lerp_us(t * 0.5f + 0.5f, 0x706EC8FF, -1);
                 obj->w[cnt + 0xD]->vt->unk_50(obj->w[cnt + 0xD], c);

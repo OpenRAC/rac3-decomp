@@ -34,51 +34,51 @@ s32 guise_talker_init_us(struct Moby *m) {
     if (rand_below_us(2)) {
         m->mode_flags |= 0x8000;
     }
-    p->unk_4E0 = m->position;
+    p->start_position = m->position;
     p->unk_4F0 = m->position;
     p->unk_448 = rand_range_signed_us(0.0f, 20.0f) * 0.017453292f;
-    p->unk_170 = 17;
+    p->reaction.state = 17;
     p->unk_390 = 120;
     p->unk_394 = 200;
     p->unk_35C = 2.7925267f;
     p->unk_358 = -2.7925267f;
     p->unk_354 = 1.5707964f;
-    p->unk_1A8 = 4;
-    p->unk_190 = 0.5f;
-    p->unk_194 = 0.5f;
-    p->unk_19C = 0.15f;
-    p->unk_1D7 = 1;
+    p->reaction.behavior = 4;
+    p->reaction.probe_range = 0.5f;
+    p->reaction.probe_offset = 0.5f;
+    p->reaction.repel = 0.15f;
+    p->reaction.no_flinch = 1;
     if (rand_below_us(2)) {
-        p->unk_176 = 9;
-        p->unk_1D3 = 17;
-        p->unk_1D2 = 11;
+        p->reaction.death_sequence = 9;
+        p->reaction.death_end_frame = 17;
+        p->reaction.death_stop_frame = 11;
     } else {
-        p->unk_1D3 = 19;
-        p->unk_176 = 10;
-        p->unk_1D2 = 10;
+        p->reaction.death_end_frame = 19;
+        p->reaction.death_sequence = 10;
+        p->reaction.death_stop_frame = 10;
     }
-    p->unk_17C = 0.25f;
-    p->unk_180 = 0.016666668f;
-    p->unk_184 = 0.0069444445f;
-    p->unk_188 = 0.0097222226f;
-    p->unk_18C = 0.00055555557f;
-    p->unk_1DA = 4;
-    p->unk_1DB = 255;
-    p->unk_1A9 = 1;
-    p->unk_1D8 = 0;
-    p->unk_1D9 = 0;
-    p->unk_1A0 = m->position.z - 10.0f;
-    p->unk_7C = 1.0f;
-    p->unk_70 = 0.5f;
-    p->unk_74 = 0.25f;
-    p->unk_78 = 0.65f;
-    p->unk_80 = 1.553343f;
-    p->unk_A0 = 0.17453292f;
-    p->unk_9C = 0.0013888889f;
-    p->unk_A4 = 0.3f;
+    p->reaction.hit_speed = 0.25f;
+    p->reaction.hit_up_speed = 0.016666668f;
+    p->reaction.hit_acceleration = 0.0069444445f;
+    p->reaction.hit_fall_acceleration = 0.0097222226f;
+    p->reaction.damping = 0.00055555557f;
+    p->reaction.death_key = 4;
+    p->reaction.finish_frame = 255;
+    p->reaction.checks_ground = 1;
+    p->reaction.light_hit_key = 0;
+    p->reaction.heavy_hit_key = 0;
+    p->reaction.minimum_height = m->position.z - 10.0f;
+    p->walker.step_down = 1.0f;
+    p->walker.radius = 0.5f;
+    p->walker.clearance = 0.25f;
+    p->walker.step_up = 0.65f;
+    p->walker.max_slope = 1.553343f;
+    p->walker.turn_limit = 0.17453292f;
+    p->walker.gravity = 0.0013888889f;
+    p->walker.stop_distance = 0.3f;
     walker_set_params(m, 0.0022222223f, 0.041666668f, 0.0034906587f, 0.104719765f);
-    p->damage.unk_28 = 20;
-    p->damage.unk_2A = 14;
+    p->damage.look_distance = 20;
+    p->damage.look_height = 14;
     if (p->damage.max_health == 0) {
         p->damage.health = 1.0f;
         p->damage.max_health = 1;
@@ -89,11 +89,11 @@ s32 guise_talker_init_us(struct Moby *m) {
     } else {
         p->damage.life_state = 3;
     }
-    p->damage.unk_09 = 1;
+    p->damage.hit_sound = 1;
     p->damage.aim_height = 0.5f;
     if (level_current_us == 22) {
-        p->damage.unk_34 = 0;
-        p->damage.unk_0F = 0;
+        p->damage.riftable = 0;
+        p->damage.suckable = 0;
     }
     p->timer_450 = 0;
     p->unk_4AC = -1;

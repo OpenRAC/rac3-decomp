@@ -39,8 +39,8 @@ s32 chain_arm_walker_damage_us(struct Moby *obj) {
     v = timer_tick_short_us(s->unk_36);
     f = moby_hit_damage_us(obj, v != 0 ? r : 0);
     obj->hit = 0xFF;
-    s->unk_30 = s->unk_30 - f;
-    if (s->unk_30 <= 0.0f) {
+    s->health = s->health - f;
+    if (s->health <= 0.0f) {
         if (obj->cur_seq != 3) {
             moby_anim_blend_us(obj, 3, 0, 0x14);
         }

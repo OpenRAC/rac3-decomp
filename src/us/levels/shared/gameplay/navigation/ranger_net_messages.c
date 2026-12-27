@@ -67,7 +67,7 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0xB8];
-    /* 0xB8 */ u8 *unk_B8;
+    /* 0xB8 */ u8 *parent;
 } RangerNetMessagesData;
 
 
@@ -167,7 +167,7 @@ void ranger_net_messages_us(s32 uid, struct Moby *m) {
             fx = func_L01_0032FE90_0040AB18(&m->position, 0, 5, 5, 5, 10, 10, 3, 1.0f, 0.0f, 0.0f, 2.0f,
                                    0, 1, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
             if (fx != 0) {
-                fx->unk_B8 = m;
+                fx->parent = m;
             }
             if ((u32)v->player_uid >> 28 == mp_network_state_us.client) {
                 q = (struct MpHero *)guber_find_player(v->player_uid);

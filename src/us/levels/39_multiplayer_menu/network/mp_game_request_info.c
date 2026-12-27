@@ -28,14 +28,14 @@ typedef struct {
 } RequestInfoRequest;
 typedef struct {
     u8 pad0;
-    u8 unk_01;
+    u8 pending;
     u8 pad2[6];
-    s32 unk_08;
+    s32 started_at;
     u8 padC[4];
-    s32 unk_10;
-    s32 unk_14;
+    s32 error;
+    s32 first_error;
     u8 pad18[0x38];
-    void *unk_50;
+    void *connection;
 } RequestInfoLobby;
 extern u16 mp_game_message_id_us[];
 extern u8 mp_game_request_info_callback_us[];
@@ -51,21 +51,21 @@ s32 mp_game_request_info_us(struct MpGameRequestInfoGame *game) {
 
     x.unk_00 = mp_game_message_id_us[0];
     g = mp_lobby_context_us;
-    mp_strcpy_us(x.unk_15, g->unk_50);
+    mp_strcpy_us(x.unk_15, g->connection);
     x.unk_28 = net_get_world_id_us();
     game->unk_03 = 1;
     game->unk_0C = divide_u64_us(timer_ticks_us(), 0x24000);
-    g->unk_01 = 1;
-    g->unk_08 = divide_u64_us(timer_ticks_us(), 0x24000);
+    g->pending = 1;
+    g->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
     net_set_request_status_us(medius_send_game_info_us(&x, mp_game_request_info_callback_us, 0));
     if (net_get_request_status_us() != 0) {
-        g->unk_10 = 0x2E;
-        if (g->unk_14 == 0) {
-            g->unk_14 = 0x2E;
+        g->error = 0x2E;
+        if (g->first_error == 0) {
+            g->first_error = 0x2E;
         }
         r = 0;
     }
-    g->unk_01 = 0;
+    g->pending = 0;
     return r;
 }
 /* localdecomp:end func_L39_006D1A00 */

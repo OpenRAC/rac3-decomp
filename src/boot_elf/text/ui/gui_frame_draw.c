@@ -180,7 +180,7 @@ void frame_widget_get_bounds(struct GuiTextBoxElement *element, f32 *parent_rect
 /* localdecomp:start func_003EF438 */
 /* Calls the callback stored, if there is one, with arg. Returns 0. */
 s32 frame_widget_update(void *element, s32 arg) {
-    void (*callback_fn)(s32) = (void (*)(s32)) ((struct GuiFrameElement *) element)->unk_2C;
+    void (*callback_fn)(s32) = (void (*)(s32)) ((struct GuiFrameElement *) element)->children;
     if (callback_fn != 0) {
         callback_fn(arg);
     }

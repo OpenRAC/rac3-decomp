@@ -12,14 +12,14 @@ typedef struct S_006A55B0_item {
 
 typedef struct S_006A55B0_list {
     s32 unk_00;
-    s32 unk_04;
-    S_006A55B0_item **unk_08;
+    s32 count;
+    S_006A55B0_item **entries;
 } S_006A55B0_list;
 
 typedef struct S_006A55B0_net {
-    u8 unk_00;
+    u8 pending;
     char pad1[0xC];
-    u8 unk_0D;
+    u8 available;
     char padE[6];
     S_006A55B0_list unk_14;
 } S_006A55B0_net;
@@ -54,7 +54,7 @@ u8 *mp_game_info_city_name_us(void)
     s32 *py;
 
     net = (struct S_006A55B0_net *)mp_lobby_context_us->cities;
-    list = net->unk_0D ? &net->unk_14 : 0;
+    list = net->available ? &net->unk_14 : 0;
     r = mp_channel_get_info_us(mp_lobby_context_us->channels);
     if (r == 0) {
         return 0;
@@ -76,7 +76,7 @@ u8 *mp_game_info_city_name_us(void)
     start = divide_u64_us(timer_ticks_us(), 0x24000);
     while (list == 0) {
         mp_cities_request_us(net);
-        c = net->unk_00;
+        c = net->pending;
         if (c) {
             do {
                 mp_net_pump_us();
@@ -86,13 +86,13 @@ u8 *mp_game_info_city_name_us(void)
                 if (mp_lobby_context_us != 0) {
                     mp_lobby_update_us(mp_lobby_context_us);
                 }
-            } while (net->unk_00);
+            } while (net->pending);
         }
-        list = net->unk_0D ? &net->unk_14 : 0;
+        list = net->available ? &net->unk_14 : 0;
     }
-    for (i = 0; i < list->unk_04; i++) {
-        if (list->unk_08[i]->unk_18 == id) {
-            return list->unk_08[i]->unk_1C;
+    for (i = 0; i < list->count; i++) {
+        if (list->entries[i]->unk_18 == id) {
+            return list->entries[i]->unk_1C;
         }
     }
     return 0;

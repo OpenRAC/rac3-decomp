@@ -28,20 +28,20 @@ __asm__(".extern D_L02_001DDD68, 4");
    `camera_transform_florana`, bobs it and banks it into its motion. */
 void flying_enemy_end_frame_us(struct FlyingEnemyEndRecord *a0)
 {
-    u8 *p = a0->unk_68;
+    u8 *p = a0->pvar;
     u16 value;
 
     timer_tick_us(p + 0x2D0);
     timer_tick_short_us(p + 0x2D4);
-    value = a0->unk_96;
+    value = a0->state_time;
     if (value <= 0xFFFEu) {
-        a0->unk_96 = value + 1;
+        a0->state_time = value + 1;
     }
     joint_layer_target_scale_by_flag_us(a0, p + 0x240, 1, 1, 2.5f);
-    if (a0->unk_31 != 0) {
-        if (vec_distance_squared(camera_transform_florana_us, &a0->unk_10) < 576.0f) {
+    if (a0->in_view != 0) {
+        if (vec_distance_squared(camera_transform_florana_us, &a0->position) < 576.0f) {
             moby_ground_probe(a0);
-            a0->unk_6F = 0x16;
+            a0->shadow_range = 0x16;
         }
     }
     moby_bob(a0, p + 0x308, p + 0x30C, flying_enemy_bob_amplitude_us, flying_enemy_bob_step_degrees_us * 0.017453292f * 0.0166666675f, -1.0f);

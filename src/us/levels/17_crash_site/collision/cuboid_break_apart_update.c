@@ -6,7 +6,7 @@
 
 /* localdecomp:start func_L17_003B1B98 */
 typedef struct {
-    /* 0x00 */ s32 unk_00;
+    /* 0x00 */ s32 cuboid_index;
     /* 0x04 */ s32 timer;
 } S_3678_D;
 extern u8 hero_position_us[];
@@ -25,7 +25,7 @@ void breakable_l17_cuboid_update_us(struct Moby *a0) {
         inactive_controller_start(a0);
         break;
     case 1:
-        if (point_in_cuboid_us(hero_position_us, d->unk_00, 0) == 0) return;
+        if (point_in_cuboid_us(hero_position_us, d->cuboid_index, 0) == 0) return;
         if (d->timer <= 0) {
             crash_site_break_apart(a0);
         } else {

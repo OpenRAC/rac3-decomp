@@ -75,21 +75,21 @@ s32 tyhrranoid_four_eyed_perceive_us(struct Moby *m) {
         m->shadow_range = 30;
     }
     if (m->behavior == 1) {
-        p->unk_CC = 0.2f;
-        p->unk_C8 = 0.75f;
-        if (enemy_take_hit_us(m, p->unk_70, 0, 0, 0) != 0) {
+        p->reaction.heavy_hit_share = 0.2f;
+        p->reaction.light_hit_share = 0.75f;
+        if (enemy_take_hit_us(m, &p->reaction.pulse.timer, 0, 0, 0) != 0) {
             p->unk_3E4 = 1;
             moby_l13_group_alert((u8 *)m);
         }
     } else {
-        p->unk_CC = 2.0f;
-        p->unk_C8 = 2.0f;
+        p->reaction.heavy_hit_share = 2.0f;
+        p->reaction.light_hit_share = 2.0f;
         hit = 0;
-        if (enemy_take_hit_us(m, p->unk_70, 0, 0, 1) != 0) {
+        if (enemy_take_hit_us(m, &p->reaction.pulse.timer, 0, 0, 1) != 0) {
             hit = 1;
         }
-        if (m->behavior == 0 && 0.0f < p->unk_30) {
-            if (p->unk_30 <= (f32)p->unk_34 * p->unk_3C4) {
+        if (m->behavior == 0 && 0.0f < p->damage.health) {
+            if (p->damage.health <= (f32)p->damage.max_health * p->unk_3C4) {
                 if (p->unk_3E0 != 0) {
                     vec_set_length_us(&pos, &m->matrix[2], 0.333333343f);
                     dir = ((TyhrranoidPerceiveVarsUnk3E0 *)p->unk_3E0)->dir;
@@ -98,15 +98,15 @@ s32 tyhrranoid_four_eyed_perceive_us(struct Moby *m) {
                     p->unk_3E0 = 0;
                 }
                 vec_set_length_us(&pos, &m->matrix[0], -1.0f);
-                moby_start_hit_reaction_us(m, p->unk_70, &pos, 3, -1);
+                moby_start_hit_reaction_us(m, &p->reaction.pulse.timer, &pos, 3, -1);
                 moby_set_state(m, 16, 1);
             }
-        } else if (m->behavior == 2 && 0.0f < p->unk_30 && hit != 0) {
+        } else if (m->behavior == 2 && 0.0f < p->damage.health && hit != 0) {
             tyhrranoid_start_move_seq2_us(m);
             moby_set_state(m, 22, -1);
         }
     }
-    if (p->unk_5E != 0) {
+    if (p->damage.swallowed != 0) {
         tyhrranoid_die((u8 *)m);
         return 0;
     }
@@ -114,7 +114,7 @@ s32 tyhrranoid_four_eyed_perceive_us(struct Moby *m) {
         tyhrranoid_die((u8 *)m);
         return 0;
     }
-    if (p->unk_3E == 2) {
+    if (p->damage.life_state == 2) {
         tyhrranoid_die((u8 *)m);
         return 0;
     }
@@ -151,8 +151,8 @@ s32 tyhrranoid_four_eyed_perceive_us(struct Moby *m) {
             }
         }
     }
-    enemy_infection_update_us(m, &p->unk_30, 0);
-    if (p->unk_5F != 0) {
+    enemy_infection_update_us(m, &p->damage.health, 0);
+    if (p->damage.infected != 0) {
         if (level_current_us == 22 && p->unk_3E8 == 0) {
             p->unk_3E8 = 1;
             if (++D_L13_001D67C4_003AC018 >= 15) {

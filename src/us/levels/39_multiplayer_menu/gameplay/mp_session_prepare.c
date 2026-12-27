@@ -16,9 +16,9 @@ s32 mp_session_prepare_us(void) {
     result = medius_get_session_key_us();
     net_set_request_status_us(result);
     if (result != 0) {
-        state->unk_10 = 0x4D;
-        if (state->unk_14 == 0) {
-            state->unk_14 = 0x4D;
+        state->error = 0x4D;
+        if (state->first_error == 0) {
+            state->first_error = 0x4D;
         }
         return 0;
     }

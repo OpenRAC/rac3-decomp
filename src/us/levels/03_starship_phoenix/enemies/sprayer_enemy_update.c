@@ -7,19 +7,19 @@
 typedef struct {
     /* 0x00 */ u8 unk_00[0x70];
     /* 0x70 */ u8 unk_70[0xD4];
-    /* 0x144 */ s16 unk_144;
+    /* 0x144 */ s16 target_status;
     /* 0x146 */ u8 pad146[0x250 - 0x146];
     /* 0x250 */ void *controller;
     /* 0x254 */ u8 pad254[0x268 - 0x254];
-    /* 0x268 */ s16 unk_268;
+    /* 0x268 */ s16 fade_frames;
     /* 0x26A */ u8 unk_26A[0x6];
     /* 0x270 */ u8 unk_270[0x90];
-    /* 0x300 */ struct Moby *unk_300;
+    /* 0x300 */ struct Moby *weapon;
     /* 0x304 */ u8 pad304[0x309 - 0x304];
     /* 0x309 */ u8 counter;
-    /* 0x30A */ s16 unk_30A;
-    /* 0x30C */ f32 unk_30C;
-    /* 0x310 */ u8 unk_310;
+    /* 0x30A */ s16 wait_frames;
+    /* 0x30C */ f32 fade_step;
+    /* 0x310 */ u8 spray_hit;
 } SprayerVars;
 
 /* localdecomp:start func_L03_0039CC98 */
@@ -47,15 +47,15 @@ void sprayer_enemy_update_us(struct Moby *s) {
     switch (s->state) {
     case 2:
         if (moby_state_entered(s)) {
-            p->unk_30C = 1.0f / (f32)p->unk_268;
+            p->fade_step = 1.0f / (f32)p->fade_frames;
         }
-        s->opacity = (s32)((1.0f - p->unk_30C * (f32)p->unk_268) * 128.0f);
-        if (timer_tick_short_us(&p->unk_268)) {
+        s->opacity = (s32)((1.0f - p->fade_step * (f32)p->fade_frames) * 128.0f);
+        if (timer_tick_short_us(&p->fade_frames)) {
             s->opacity = 0x80;
             sprayer_enemy_set_state_us(s, 3);
         }
-        if (p->unk_300 != 0) {
-            p->unk_300->opacity = s->opacity;
+        if (p->weapon != 0) {
+            p->weapon->opacity = s->opacity;
         }
         break;
     case 3:
@@ -68,8 +68,8 @@ void sprayer_enemy_update_us(struct Moby *s) {
         break;
     case 5:
         walker_step_in_place(s);
-        if (timer_tick_short_us(&p->unk_30A)) {
-            if (p->unk_144 == 1) {
+        if (timer_tick_short_us(&p->wait_frames)) {
+            if (p->target_status == 1) {
                 if (enemy_l03_group_token_take(p->controller, s) != 0) {
                     sprayer_enemy_set_state_us(s, 6);
                 } else {
@@ -79,15 +79,15 @@ void sprayer_enemy_update_us(struct Moby *s) {
         }
         break;
     case 6:
-        if (p->unk_300 != 0) {
+        if (p->weapon != 0) {
             if (p->counter < 0xFF) p->counter++;
-            if (sprayer_enemy_spray(s)) p->unk_310 = 1;
+            if (sprayer_enemy_spray(s)) p->spray_hit = 1;
         }
         sprayer_enemy_approach(s, 3.0f);
-        if (p->unk_310 != 0 && p->counter >= 0x1E) {
+        if (p->spray_hit != 0 && p->counter >= 0x1E) {
             sprayer_enemy_set_state_us(s, 7);
         }
-        if (p->unk_144 != 1) {
+        if (p->target_status != 1) {
             enemy_group_token_give_back(p->controller, s);
             sprayer_enemy_set_state_us(s, 5);
         } else if (enemy_l03_group_token_take(p->controller, s) == 0) {
@@ -97,13 +97,13 @@ void sprayer_enemy_update_us(struct Moby *s) {
     case 7:
         sprayer_enemy_approach(s, 3.0f);
         if (s->anim_flags & 2) {
-            p->unk_30A = rand_below_us(0x1E) + 0x3C;
+            p->wait_frames = rand_below_us(0x1E) + 0x3C;
             sprayer_enemy_set_state_us(s, 6);
         }
         break;
     case 8:
         sprayer_enemy_approach(s, 5.0f);
-        if (p->unk_144 != 1) {
+        if (p->target_status != 1) {
             sprayer_enemy_set_state_us(s, 5);
         } else if (enemy_l03_group_token_take(p->controller, s) != 0) {
             sprayer_enemy_set_state_us(s, 6);

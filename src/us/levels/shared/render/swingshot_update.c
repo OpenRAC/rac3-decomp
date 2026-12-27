@@ -94,7 +94,7 @@ void swingshot_update_us(SwingshotMoby *self) {
     f32 d;
     s32 n;
 
-    obj = self->unk_68;
+    obj = self->pvar;
     if (self->state == 0) {
         mp_player_find_by_moby(self, &obj->player);
     }
@@ -111,13 +111,13 @@ void swingshot_update_us(SwingshotMoby *self) {
             q = obj->unk_14->claw_pvars;
         }
         if ((Dec_0052AA00(&g->scrambled) ^ 1) == 0 || (Dec_0052AA00(&g->scrambled) ^ 0x1D) == 0) {
-            if (g->unk_2F0 >= 2) {
-                if (g->unk_1A14 != 0) {
+            if (g->state_timer >= 2) {
+                if (g->is_local != 0) {
                     reticle_marker_add(g->player, self, 0xFF0000FF, 0, 0x24, -1, 4, 1.0f, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
                 }
-                if (g->unk_15E0 != 0) {
-                    u8 *pos = g->unk_15E0 + 0x10;
-                    if (g->unk_1A14 != 0) {
+                if (g->best_target != 0) {
+                    u8 *pos = g->best_target + 0x10;
+                    if (g->is_local != 0) {
                         reticle_marker_add(g->player, self, 0xFFFF0000, pos, 0x24, -1, 4, 1.4f, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
                     }
                 }
@@ -140,12 +140,12 @@ void swingshot_update_us(SwingshotMoby *self) {
         switch (self->state) {
         case 0:
         case 1:
-            if (self->unk_60 & 2) {
+            if (self->anim_flags & 2) {
                 self->state = 1;
             }
             gadget_event_take_us(&g->unk_1A40, 0, 1, 0);
-            if ((DecQ_0052AA00(&g->scrambled, &b.buf) ^ 0x2B) == 0 && q != 0 && g->unk_15E4 != 0) {
-                d = vec_distance_us(g->unk_15E4 + 0x10, &obj->unk_14->unk_10);
+            if ((DecQ_0052AA00(&g->scrambled, &b.buf) ^ 0x2B) == 0 && q != 0 && g->swing_target_moby != 0) {
+                d = vec_distance_us(g->swing_target_moby + 0x10, &obj->unk_14->unk_10);
                 n = g->unk_470 <= 0x1D ? 5 : 7;
                 q->unk_04 = d / (f32)n;
                 obj->unk_20 = 0.28f;
@@ -177,12 +177,12 @@ void swingshot_update_us(SwingshotMoby *self) {
         }
         case 9: {
             draw_callback2_add(swingshot_cable_draw_us, self);
-            vec_sub_ab(&b.v, g->unk_15E4 + 0x10, &obj->unk_14->unk_10);
+            vec_sub_ab(&b.v, g->swing_target_moby + 0x10, &obj->unk_14->unk_10);
             if (q->unk_04 < vec_length_us(&b.v)) {
                 vec_set_length_us(&b.v, &b.v, q->unk_04);
                 vec_add_ba(&obj->unk_14->unk_10, &obj->unk_14->unk_10, &b.v);
             } else {
-                obj->unk_14->unk_10 = ((SwingshotHeroUnk15E4 *)g->unk_15E4)->unk_10;
+                obj->unk_14->unk_10 = ((SwingshotHeroUnk15E4 *)g->swing_target_moby)->unk_10;
                 self->state = 0xB;
                 moby_play_sound_mp(1, 0, self);
             }
@@ -197,13 +197,13 @@ void swingshot_update_us(SwingshotMoby *self) {
             obj->unk_20 *= 0.4000000059604645f;
             obj->unk_18 += 0.69813168f;
             if (obj->unk_20 < 0.16800001f) {
-                g->unk_15EC = 1;
+                g->swing_hooked = 1;
                 self->state = 0xC;
             }
             break;
         case 12:
-            if (g->unk_15E4 != 0) {
-                obj->unk_14->unk_10 = ((SwingshotHeroUnk15E4 *)g->unk_15E4)->unk_10;
+            if (g->swing_target_moby != 0) {
+                obj->unk_14->unk_10 = ((SwingshotHeroUnk15E4 *)g->swing_target_moby)->unk_10;
             }
             obj->unk_20 *= 0.4000000059604645f;
             obj->unk_18 += 0.69813168f;
@@ -228,8 +228,8 @@ void swingshot_update_us(SwingshotMoby *self) {
                 obj->unk_14->unk_10 = a;
                 self->state = 1;
             }
-            if ((Dec_0052AA00(&g->scrambled) ^ 0x2B) == 0 && q != 0 && g->unk_15E4 != 0) {
-                q->unk_04 = vec_distance_us(g->unk_15E4 + 0x10, &obj->unk_14->unk_10) / 10.0f;
+            if ((Dec_0052AA00(&g->scrambled) ^ 0x2B) == 0 && q != 0 && g->swing_target_moby != 0) {
+                q->unk_04 = vec_distance_us(g->swing_target_moby + 0x10, &obj->unk_14->unk_10) / 10.0f;
                 obj->unk_18 = 0;
                 obj->unk_20 = 0;
                 obj->unk_1C = 1.0f;
@@ -241,7 +241,7 @@ void swingshot_update_us(SwingshotMoby *self) {
             break;
         case 22:
             if (timer_tick_us(&D_L39_0024AB94) != 0) {
-                g->unk_610 = 1.0f;
+                g->anim_speed = 1.0f;
                 D_L39_0024AB94 = 7;
                 self->state = 0x17;
             }

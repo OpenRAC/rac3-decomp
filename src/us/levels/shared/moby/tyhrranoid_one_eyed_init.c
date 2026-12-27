@@ -93,7 +93,7 @@ s32 tyhrranoid_one_eyed_init_us(S_351E18m *m) {
             }
         }
     }
-    if (p->unk_240 != 0 && level_current_us == 1) {
+    if (p->map_path_index != 0 && level_current_us == 1) {
         p->unk_478 = level_current_us;
     } else {
         p->unk_478 = 0;
@@ -103,20 +103,20 @@ s32 tyhrranoid_one_eyed_init_us(S_351E18m *m) {
     p->position = obj->position;
     p->position2 = obj->position;
     p->unk_308 = rand_range_signed_us(0.0f, 15.0f) * 0.01745329238474369f;
-    p->unk_170 = 0x10;
-    p->unk_1A8 = 4;
-    p->unk_190 = 0.5f;
-    p->unk_194 = 0.5f;
-    p->unk_19C = 0.15f;
-    p->unk_1D7 = 1;
+    p->state = 0x10;
+    p->behavior = 4;
+    p->probe_range = 0.5f;
+    p->probe_offset = 0.5f;
+    p->repel = 0.15f;
+    p->no_flinch = 1;
     if (rand_below_us(2)) {
-        p->unk_176 = 7;
-        p->unk_1D3 = 0x11;
-        p->unk_1D2 = 0xB;
+        p->death_sequence = 7;
+        p->death_end_frame = 0x11;
+        p->death_stop_frame = 0xB;
     } else {
-        p->unk_176 = 8;
-        p->unk_1D3 = 0x13;
-        p->unk_1D2 = 0xA;
+        p->death_sequence = 8;
+        p->death_end_frame = 0x13;
+        p->death_stop_frame = 0xA;
     }
     state->unk_17C = 0.25f;
     state->unk_180 = 0.0166666675f;
@@ -134,39 +134,39 @@ s32 tyhrranoid_one_eyed_init_us(S_351E18m *m) {
     }
     b = 0.5f;
     a = 1.0f;
-    p->unk_78 = b;
-    p->unk_7C = a;
-    p->unk_70 = 0.4f;
-    p->unk_74 = 0.25f;
-    p->unk_80 = 1.39626336f;
-    p->unk_A0 = 0.34906584f;
-    p->unk_9C = 0.00138888892f;
+    p->step_up = b;
+    p->step_down = a;
+    p->walker_radius = 0.4f;
+    p->clearance = 0.25f;
+    p->max_slope = 1.39626336f;
+    p->turn_limit = 0.34906584f;
+    p->gravity = 0.00138888892f;
     walker_set_params(obj, 0.00333333341f, 0.0666666701f, 0.00349065871f, 0.104719765f);
-    p->damage.unk_28 = 0x14;
-    p->damage.unk_2A = 0xE;
+    p->damage.look_distance = 0x14;
+    p->damage.look_height = 0xE;
     if (p->damage.max_health == 0) {
         p->damage.health = a;
         p->damage.max_health = 1;
     }
     p->damage.aim_height = b;
-    p->damage.unk_08 = 0;
-    p->damage.unk_09 = 1;
+    p->damage.team = 0;
+    p->damage.hit_sound = 1;
     p->damage.life_state = 1;
-    p->damage.unk_2E = 0;
+    p->damage.swallowed = 0;
     p->damage.infected = 0;
     p->timer_2E0 = 0;
     p->timer_2E4 = 0;
-    p->unk_2E6 = 0;
+    p->react_delay = 0;
     p->unk_2E8 = 0;
     p->unk_330 = 0;
     if (p->unk_47C != 0) {
-        p->damage.unk_0F = 0;
-        p->damage.unk_34 = 0;
+        p->damage.suckable = 0;
+        p->damage.riftable = 0;
     }
     if (p->unk_2DC < p->unk_2D4) {
         p->unk_2DC = p->unk_2D4 + p->unk_2D4;
     }
-    if (p->unk_240 != 0) {
+    if (p->map_path_index != 0) {
         obj->lod_dist = 0;
     }
     if (level_current_us == 1) {
@@ -177,9 +177,9 @@ s32 tyhrranoid_one_eyed_init_us(S_351E18m *m) {
             obj->lod_dist = 0;
         }
     }
-    if (p->unk_240 > 0) {
+    if (p->map_path_index > 0) {
         t = class_vtable_get_kind0(0x19E1, 0x6C);
-        p->unk_240 = -1;
+        p->map_path_index = -1;
         if (obj->cur_seq != 0) {
             moby_anim_blend_us(obj, 0, 0, 0);
         }
@@ -194,13 +194,13 @@ s32 tyhrranoid_one_eyed_init_us(S_351E18m *m) {
         obj->mode_flags = (obj->mode_flags | 0x41) & 0xEFFF;
         obj->collision = 0;
         moby_sounds_stop(obj, 1);
-        p->unk_2E6 = 0xF;
+        p->react_delay = 0xF;
     } else if (p->unk_344 != 0) {
         moby_set_state(obj, 0x12, 7);
         obj->mode_flags = (obj->mode_flags | 0x41) & 0xEFFF;
         obj->collision = 0;
         moby_sounds_stop(obj, 1);
-    } else if (p->unk_334 != -1) {
+    } else if (p->moby_index != -1) {
         moby_set_state(obj, 1, 0);
         if (obj->cur_seq != 0) {
             moby_anim_blend_us(obj, 0, rand_int_us(0, 10), 0);

@@ -16,7 +16,7 @@ extern u8 D_L20_001E2E80_003D5268[];
 /* Per-frame housekeeping for the boss: ticks its timers and age counter, drives its joint layers,
    and probes the ground under it while it is drawn and within 90 units of the camera. */
 void final_boss_tick_common_us(struct FinalBossTickRecord *a0) {
-    u8 *v = a0->unk_68;
+    u8 *v = a0->pvar;
 
     timer_tick_us(v + 0x2D0);
     timer_tick_short_us(v + 0x2D4);
@@ -25,10 +25,10 @@ void final_boss_tick_common_us(struct FinalBossTickRecord *a0) {
         a0->counter += 1;
     }
     joint_layer_target_scale_by_flag_us(a0, v + 0x240, 10, 1, 2.5f);
-    if (a0->unk_31 != 0) {
+    if (a0->in_view != 0) {
         if (vec_distance_squared(D_L20_001E2E80_003D5268, &a0->unk_10) < 8100.0f) {
             moby_ground_probe(a0);
-            a0->unk_6F = 0x54;
+            a0->shadow_range = 0x54;
         }
     }
     joint_layer_drive(a0, v + 0x330, 4, 0.03f, 0.3f);

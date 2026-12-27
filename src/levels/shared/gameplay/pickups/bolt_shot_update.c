@@ -444,7 +444,7 @@ typedef struct {
     u8 pad0[0x20];
     s32 unk_20;
     s32 unk_24;
-    s32 unk_28;
+    s32 c2c;
     s32 unk_2C;
     u8 pad30[0x80];
     vu0_v4 velocity;
@@ -517,7 +517,7 @@ struct Moby *arc_shot_spawn(s32 owner, vu0_v4 *pos, vu0_v4 *dir, s32 owner_point
         }
         pvars->wobble_params = &arc_shot_curve_params;
         pvars->unk_24 = pvars->unk_20 = arc_shot_curve_color_0;
-        pvars->unk_2C = pvars->unk_28 = arc_shot_curve_color_1;
+        pvars->unk_2C = pvars->c2c = arc_shot_curve_color_1;
         fx_curve_wobble_init(pvars, &arc_shot_curve_params);
     }
     return bolt;
@@ -750,7 +750,7 @@ void arc_shot_update_curve(u8 *moby) {
         s32 a;
         s32 b;
         s32 c;
-        moby_point_position_l01(pvars->kind, pvars->unk_C8, pvars);
+        moby_point_position_l01(pvars->kind, pvars->owner_point, pvars);
         *(vu0_q *)&pvars->unk_10 = *(vu0_q *)&((struct Moby *)moby)->position;
         life_share = (f32)pvars->owner;
         life_share = life_share / (f32)((arc_shot_default_lifetime * 5 + 2) / 6);
@@ -759,7 +759,7 @@ void arc_shot_update_curve(u8 *moby) {
         pvars->unk_24 = a;
         c = colour_lerp(0, b, life_share);
         b = arc_shot_curve_color_0;
-        pvars->unk_2C = c;
+        pvars->c2c = c;
         c = colour_lerp(0, b, life_share);
         b = arc_shot_curve_color_1;
         pvars->unk_20 = c;

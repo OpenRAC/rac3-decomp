@@ -13,16 +13,16 @@ typedef struct CreateScreen4 {
     u8 pad0[0x2A8];
     s32 mode;
     u8 pad1[0x2B8 - 0x2AC];
-    s32 unk_2B8;
+    s32 teams;
     u8 pad2[0x2EC - 0x2BC];
-    s32 unk_2EC;
-    s32 unk_2F0;
-    s32 unk_2F4;
+    s32 challenge;
+    s32 other_clan_id;
+    s32 opponent;
     u8 pad3[0x2FC - 0x2F8];
-    s32 unk_2FC;
+    s32 previous_value;
     s32 state;
     u8 pad4[0x344 - 0x304];
-    u8 unk_344[0x18];
+    u8 previous_name[0x18];
     u8 pad5[0x35E - 0x35C];
     u8 event[0x384 - 0x35E];
     u8 settings[1];
@@ -37,26 +37,26 @@ void mp_create_prepare_us(CreateScreen4 *self, s32 mode, s32 a, s32 b, s32 c)
 
     self->mode = mode;
     self->state = 0;
-    self->unk_2B8 = (mode == 3) ? 1 : self->unk_2B8;
+    self->teams = (mode == 3) ? 1 : self->teams;
     if (mode == 3) {
-        self->unk_2EC = a;
-        self->unk_2F0 = b;
-        self->unk_2F4 = c;
+        self->challenge = a;
+        self->other_clan_id = b;
+        self->opponent = c;
     } else if (mode == 4) {
         mp_game_settings_unpack_words(self->settings, &D_001A5F0E[0x3CE]);
-        self->unk_2FC = *(s32 *)&D_001A5F0E[0x3CE + 0x14];
-        mp_strcpy_us(self->unk_344, D_001A5F0E);
+        self->previous_value = *(s32 *)&D_001A5F0E[0x3CE + 0x14];
+        mp_strcpy_us(self->previous_name, D_001A5F0E);
         sceTtyHandler(self->event, D_L39_002483B8, &self->state);
         self->state++;
-        if (self->unk_344[0] == '#' || self->unk_344[0] == '@') {
-            p = &self->unk_344[1];
+        if (self->previous_name[0] == '#' || self->previous_name[0] == '@') {
+            p = &self->previous_name[1];
             for (i = 15; i >= 0; i--) {
                 p[-1] = p[0];
                 p++;
             }
-            self->unk_344[0x11] = ' ';
+            self->previous_name[0x11] = ' ';
         }
-        self->unk_344[0x12] = 0;
+        self->previous_name[0x12] = 0;
     }
 }
 /* localdecomp:end func_L39_00699150 */

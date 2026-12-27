@@ -32,45 +32,45 @@ s32 boss_init_us(struct Moby *a0) {
         return 0;
     }
     p = a0->pvar;
-    p->unk_108 = 0;
+    p->flags = 0;
     a0->collision = a0->pclass->collision;
     a0->mode_flags |= 0x2004;
     a0->update_dist = a0->draw_dist = 200;
-    p->unk_100 = 0.5f;
-    p->unk_104 = 0.5f;
-    p->unk_10C = 0.15f;
-    p->unk_118 = 0xFF;
-    p->unk_E1 = 0xFF;
-    p->unk_E2 = 4;
-    p->unk_E0 = 0x16;
-    p->unk_E6 = 4;
-    p->unk_14B = 0xFF;
-    p->unk_142 = 6;
-    p->unk_143 = 0x10;
-    p->unk_147 = 1;
-    p->unk_12C = 0.05f;
-    p->unk_194 = 1.5f;
+    p->probe_range = 0.5f;
+    p->probe_offset = 0.5f;
+    p->repel = 0.15f;
+    p->behavior = 0xFF;
+    p->light_hit_sequence = 0xFF;
+    p->heavy_hit_sequence = 4;
+    p->state = 0x16;
+    p->death_sequence = 4;
+    p->finish_frame = 0xFF;
+    p->death_stop_frame = 6;
+    p->death_end_frame = 0x10;
+    p->no_flinch = 1;
+    p->heavy_hit_share = 0.05f;
+    p->walker.clearance = 1.5f;
     p->unk_EC = 0;
     p->unk_F0 = 0;
     p->unk_F4 = 0;
     p->unk_F8 = 0;
     p->unk_FC = 0;
-    p->unk_148 = 0;
-    p->unk_149 = 0;
-    p->unk_14A = 0;
-    p->unk_190 = 1.0f;
-    p->unk_198 = 1.0f;
-    p->unk_19C = 1.0f;
-    p->unk_1A0 = 1.30899692f;
-    p->unk_1C0 = 1.04719758f;
-    p->unk_1BC = 0.0027222223579883575f;
-    p->unk_1C4 = 1.0f;
-    p->unk_1C8 |= 2;
+    p->light_hit_key = 0;
+    p->heavy_hit_key = 0;
+    p->death_key = 0;
+    p->walker.radius = 1.0f;
+    p->walker.step_up = 1.0f;
+    p->walker.step_down = 1.0f;
+    p->walker.max_slope = 1.30899692f;
+    p->walker.turn_limit = 1.04719758f;
+    p->walker.gravity = 0.0027222223579883575f;
+    p->walker.stop_distance = 1.0f;
+    p->walker.flags |= 2;
     p->damage.aim_height = 2.5f;
-    p->damage.unk_09 = 1;
+    p->damage.hit_sound = 1;
     p->damage.life_state = 3;
-    p->damage.unk_0F = 0;
-    p->damage.unk_34 = 0;
+    p->damage.suckable = 0;
+    p->damage.riftable = 0;
     if (p->damage.max_health == 0 || p->damage.health <= *(f32 *)&p->unk_EC) {
         p->damage.max_health = 500;
         p->damage.health = 500.0f;
@@ -93,18 +93,18 @@ s32 boss_init_us(struct Moby *a0) {
     if (p->damage.damage2 == 0) {
         p->damage.damage2 = 2;
     }
-    if (p->damage.unk_16 == 0) {
-        p->damage.unk_16 = 5;
+    if (p->damage.damage3 == 0) {
+        p->damage.damage3 = 5;
     }
-    p->damage.unk_28 = 0x28;
-    p->damage.unk_2A = 0x60;
+    p->damage.look_distance = 0x28;
+    p->damage.look_height = 0x60;
     fill_words_us(p->unk_280, 0, 0x480);
     fill_words_us(&p->layer_B80, 0, 0x80);
     fill_words_us(&p->layer_C00, 0, 0x40);
     joint_layer_hook(a0, 0x33, &p->layer_C00);
     fill_words_us(&p->layer_C00.rotation, 0, 0x40);
     joint_layer_hook(a0, 0x32, &p->layer_C00.rotation);
-    e = moby_array_base_tyhrranosis_us + (p->unk_CD0 << 8);
+    e = moby_array_base_tyhrranosis_us + (p->moby_index << 8);
     if (e != 0) {
         moby_anim_blend_us(e, 0, 0, 0);
         p->unk_D2C = 1;

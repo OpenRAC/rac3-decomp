@@ -78,7 +78,7 @@ void small_carrier_update(struct Moby *moby) {
             if (moby_substate_entered(moby) != 0 || moby->state == 3) {
                 moby_set_state(moby, 2, -1);
             }
-            if (pvars->unk_234 == 1) {
+            if (pvars->target_info.valid == 1) {
                 moby_set_state(moby, 1, 1);
             }
         }
@@ -86,7 +86,7 @@ void small_carrier_update(struct Moby *moby) {
     case 1:
         if (moby->state != 8) {
             moby_substate_entered(moby);
-            if (pvars->unk_234 == substate) {
+            if (pvars->target_info.valid == substate) {
                 moby_change_state(moby, 4, -1);
             } else {
                 fire_stop_sound = pvars->unk_33E;
@@ -109,11 +109,11 @@ void small_carrier_update(struct Moby *moby) {
         if (moby->cur_seq != 1) {
             moby_anim_blend(moby, 1, 0, 8);
         }
-        if (pvars->unk_320 != -1) {
-            sp90.x = fast_cos(fast_atan2(pvars->unk_220 - moby->position.x, pvars->unk_224 - moby->position.y));
-            sp90.y = fast_sin(fast_atan2(pvars->unk_220 - moby->position.x, pvars->unk_224 - moby->position.y));
+        if (pvars->path_index != -1) {
+            sp90.x = fast_cos(fast_atan2(pvars->target_info.position.x - moby->position.x, pvars->target_info.position.y - moby->position.y));
+            sp90.y = fast_sin(fast_atan2(pvars->target_info.position.x - moby->position.x, pvars->target_info.position.y - moby->position.y));
             sp90.z = 0;
-            *(vu0_q *)&spA0 = ((MapPathTableData *)map_path_table_003BCDF8[pvars->unk_320])->unk_10;
+            *(vu0_q *)&spA0 = ((MapPathTableData *)map_path_table_003BCDF8[pvars->path_index])->unk_10;
             vec_sub_ab(&spA0, &spA0, &moby->position);
             f12 = vec_length(&spA0);
             approach_eased_speed(&pvars->vel_x, f12, pvars->unk_338 * 0.00040000002f, pvars->unk_338 * 0.00040000002f, pvars->unk_334 * 0.020000002f);
@@ -129,19 +129,19 @@ void small_carrier_update(struct Moby *moby) {
             if (moby->cur_seq != 0) {
                 moby_anim_blend(moby, 0, 0, 8);
             }
-            pvars->unk_32C = 5;
+            pvars->timer = 5;
             fire_start_sound = pvars->unk_33E;
             if (fire_start_sound == -1 || (sound_slot = (struct SoundSlot *)&sound_slots_base[fire_start_sound])->owner != moby || sound_slot->state == 0) {
                 pvars->unk_33E = moby_play_sound(0, 4, moby);
             }
         }
-        if (pvars->unk_320 != -1) {
-            sp90.x = fast_cos(fast_atan2(pvars->unk_220 - moby->position.x, pvars->unk_224 - moby->position.y));
-            sp90.y = fast_sin(fast_atan2(pvars->unk_220 - moby->position.x, pvars->unk_224 - moby->position.y));
+        if (pvars->path_index != -1) {
+            sp90.x = fast_cos(fast_atan2(pvars->target_info.position.x - moby->position.x, pvars->target_info.position.y - moby->position.y));
+            sp90.y = fast_sin(fast_atan2(pvars->target_info.position.x - moby->position.x, pvars->target_info.position.y - moby->position.y));
             sp90.z = 0;
             f20 = moby->matrix[1].x * sp90.x + moby->matrix[1].y * sp90.y;
             f21 = sp90.z;
-            path = map_path_table_003BCDF8[pvars->unk_320];
+            path = map_path_table_003BCDF8[pvars->path_index];
             end_point = path + 0x10;
             if (!(f21 < f20)) {
                 end_point = end_point + (*(s32 *)path - 1) * 16;
@@ -156,22 +156,22 @@ void small_carrier_update(struct Moby *moby) {
             vec_set_length(&spA0, &spA0, pvars->vel_x);
             walker_move_by(moby, &spA0);
         }
-        angle_approach(&moby->rotation.z, pvars->rate, 0.040000003f, 0.040000003f, 2.0000002f, &pvars->top, 0);
+        angle_approach(&moby->rotation.z, pvars->rate, 0.040000003f, 0.040000003f, 2.0000002f, &pvars->walker.turn_speed, 0);
         moby_point_position(moby, 0, &sp90);
-        f12 = angle_sub(fast_atan2(vec_distance_xy(&pvars->unk_220, &sp90), sp90.z - pvars->unk_228), moby->rotation.y);
+        f12 = angle_sub(fast_atan2(vec_distance_xy(&pvars->target_info.position.x, &sp90), sp90.z - pvars->target_info.position.z), moby->rotation.y);
         if (1.5707964f < f12) {
             f12 = 1.5707964f;
         } else if (f12 < 0.0f) {
             f12 = 0.0f;
         }
         pvars->unk_2D4 = f12;
-        if (timer_tick_short(&pvars->unk_32C)) {
+        if (timer_tick_short(&pvars->timer)) {
             moby_point_position(moby, 0xC, &spA0);
             moby_point_position(moby, 0xB, &spB0);
             vec_sub_ab(&spC0, &spB0, &spA0);
             vec_set_length(&spC0, &spC0, 0.70000005f);
             small_carrier_fire_shot(moby, 0);
-            pvars->unk_32C = 5;
+            pvars->timer = 5;
         }
         break;
     case 8:
@@ -180,7 +180,7 @@ void small_carrier_update(struct Moby *moby) {
                 pvars->point_count++;
             }
         }
-        knockback = enemy_knockback_update(moby, pvars->hit_block);
+        knockback = enemy_knockback_update(moby, &pvars->reaction.pulse.timer);
         death_fire_sound = pvars->unk_33E;
         if (death_fire_sound != -1) {
             sound_slot = (struct SoundSlot *)&sound_slots_base[death_fire_sound];
@@ -189,7 +189,7 @@ void small_carrier_update(struct Moby *moby) {
             }
             pvars->unk_33E = -1;
         }
-        if ((knockback & 1) || pvars->unk_30 <= 0.0f) {
+        if ((knockback & 1) || pvars->health <= 0.0f) {
             death_engine_sound = pvars->h33C;
             if (death_engine_sound != -1) {
                 sound_slot = (struct SoundSlot *)&sound_slots_base[death_engine_sound];
@@ -235,11 +235,11 @@ void small_carrier_seat_riders(void *carrier, SmallCarrierRiderLinks *pvars) {
     SmallCarrierRider *passenger;
     s16 *member;
     s32 seat;
-    if (pvars->unk_324 != -1) {
-        passenger = (SmallCarrierRider *)(moby_array_a + (pvars->unk_324 << 8));
-        if (passenger->unk_43 != 5) func_00444D90(passenger, 5, 0, 6);
+    if (pvars->moby_index != -1) {
+        passenger = (SmallCarrierRider *)(moby_array_a + (pvars->moby_index << 8));
+        if (passenger->cur_seq != 5) func_00444D90(passenger, 5, 0, 6);
         moby_attach_to_joint(carrier, passenger, 1, 0);
-        passenger->unk_98 = 0;
+        passenger->collision = 0;
     }
     if (pvars->moby_group_index != -1) {
         seat = 0;
@@ -249,16 +249,16 @@ void small_carrier_seat_riders(void *carrier, SmallCarrierRiderLinks *pvars) {
             if (passenger == 0) break;
             switch (passenger->state) {
             case 0x16BD:
-                if (passenger->unk_43 != 0) func_00444D90(passenger, 0, 0, 6);
+                if (passenger->cur_seq != 0) func_00444D90(passenger, 0, 0, 6);
                 break;
             case 0x16E4:
-                if (passenger->unk_43 != 5) func_00444D90(passenger, 5, 0, 6);
+                if (passenger->cur_seq != 5) func_00444D90(passenger, 5, 0, 6);
                 break;
             }
             if (passenger->state == 0x16BD || passenger->state == 0x16E4) {
                 moby_attach_to_joint(carrier, passenger, seat + 2, 0);
                 seat++;
-                passenger->unk_98 = 0;
+                passenger->collision = 0;
             }
             member++;
         }
@@ -269,7 +269,7 @@ void small_carrier_seat_riders(void *carrier, SmallCarrierRiderLinks *pvars) {
 /* localdecomp:start func_L01_003BD7D8 */
 typedef struct S {
     /* 0x000 */ char unk_00[0x30];
-    /* 0x030 */ float unk_30;
+    /* 0x030 */ float health;
     /* 0x034 */ char p1[0xa];
     /* 0x03E */ unsigned char b3e;
     /* 0x03F */ char p2[0x20];
@@ -300,7 +300,7 @@ int small_carrier_pre_update(struct Moby *moby) {
     if (enemy_take_hit(moby, pvars->unk_160, 0, 0, 0)) {
         if (pvars->counter < 3) pvars->counter++;
     }
-    if (0.0f < pvars->unk_30) small_carrier_seat_riders(moby, pvars);
+    if (0.0f < pvars->health) small_carrier_seat_riders(moby, pvars);
     if (pvars->b3e == 2) small_carrier_remove(moby, 1);
     if (pvars->b5f) enemy_roster_add(moby, 5); else enemy_roster_add(moby, 3);
     if (pvars->map_path_index != -1) moby->position.z = map_path_table[pvars->map_path_index]->pts[0].z;
@@ -328,40 +328,40 @@ int small_carrier_init(void *arg) {
     moby->scale = moby->pclass->scale;
     pvars->angle = rand_angle();
     moby->bangles = 0x1F;
-    pvars->unk_190 = 0.5f;
-    pvars->unk_1D7 = 1;
-    pvars->unk_171 = 2;
-    pvars->unk_1A8 = 0xFF;
-    pvars->unk_172 = 2;
-    pvars->unk_1D8 = 2;
-    pvars->unk_1D9 = 2;
-    pvars->unk_1DA = 0;
-    pvars->unk_194 = 0.5f;
-    pvars->unk_7C = 1.0f;
-    pvars->unk_170 = 8;
-    pvars->unk_19C = 0.15f;
-    pvars->unk_1DB = 0xFF;
-    pvars->unk_70 = 0.9f;
-    pvars->unk_74 = 0.05f;
-    pvars->unk_78 = 0.5f;
-    pvars->unk_80 = 0.7853982f;
-    pvars->unk_A0 = 0.34906584f;
-    pvars->unk_A8 |= 4;
-    pvars->unk_9C = 0.00392f;
+    pvars->reaction.probe_range = 0.5f;
+    pvars->reaction.no_flinch = 1;
+    pvars->reaction.light_hit_sequence = 2;
+    pvars->reaction.behavior = 0xFF;
+    pvars->reaction.heavy_hit_sequence = 2;
+    pvars->reaction.light_hit_key = 2;
+    pvars->reaction.heavy_hit_key = 2;
+    pvars->reaction.death_key = 0;
+    pvars->reaction.probe_offset = 0.5f;
+    pvars->walker.step_down = 1.0f;
+    pvars->reaction.state = 8;
+    pvars->reaction.repel = 0.15f;
+    pvars->reaction.finish_frame = 0xFF;
+    pvars->walker.radius = 0.9f;
+    pvars->walker.clearance = 0.05f;
+    pvars->walker.step_up = 0.5f;
+    pvars->walker.max_slope = 0.7853982f;
+    pvars->walker.turn_limit = 0.34906584f;
+    pvars->walker.flags |= 4;
+    pvars->walker.gravity = 0.00392f;
     walker_set_params(moby, pvars->unk_338 * 0.00040000002f, pvars->unk_334 * 0.020000001f,
                       pvars->unk_338 * 0.017453292f * 0.00040000002f, pvars->unk_334 * 0.017453292f * 0.020000001f);
-    pvars->unk_58 = 0x14;
-    pvars->unk_5A = 0xE;
-    if (pvars->unk_34 == 0) {
-        pvars->unk_34 = 4;
-        pvars->unk_30 = 4.0f;
+    pvars->damage.look_distance = 0x14;
+    pvars->damage.look_height = 0xE;
+    if (pvars->damage.max_health == 0) {
+        pvars->damage.max_health = 4;
+        pvars->damage.health = 4.0f;
     }
-    pvars->unk_40 = 0.75f;
-    pvars->unk_38 = 2;
-    pvars->unk_39 = 1;
-    pvars->unk_3E = 1;
-    pvars->unk_3F = 0;
-    pvars->unk_64 = 0;
+    pvars->damage.aim_height = 0.75f;
+    pvars->damage.team = 2;
+    pvars->damage.hit_sound = 1;
+    pvars->damage.life_state = 1;
+    pvars->damage.suckable = 0;
+    pvars->damage.riftable = 0;
     if (pvars->map_path_index != -1) {
         vu0_v4 *path = (vu0_v4 *)map_path_table[pvars->map_path_index];
         vu0_v4 up;
@@ -376,8 +376,8 @@ int small_carrier_init(void *arg) {
         moby->rotation.z = fast_atan2(across.x, across.y);
         pvars->rot = moby->rotation;
     }
-    pvars->unk_5E = 0;
-    pvars->unk_5F = 0;
+    pvars->damage.swallowed = 0;
+    pvars->damage.infected = 0;
     pvars->unk_32C = 0;
     pvars->unk_330 = 0;
     if (pvars->unk_240 > 0) {
@@ -406,7 +406,7 @@ typedef struct {
     /* 0x000 */ char unk_00[0x240];
     /* 0x240 */ s32 unk_240;
     /* 0x244 */ char p1[0xE0];
-    /* 0x324 */ s32 unk_324;
+    /* 0x324 */ s32 moby_index;
     /* 0x328 */ s32 moby_group_index;
 } SmallCarrierRemoveVars;
 extern u8 *moby_array;
@@ -426,9 +426,9 @@ void small_carrier_remove(struct Moby *moby, int flag) {
     s16 *member;
     if (pvars->unk_240) {
         iface = class_vtable_get_kind0(0x19E1, 0x6C);
-        if (pvars->unk_324 != -1) {
-            iface->unk_10(moby_array + (pvars->unk_324 << 8));
-            pvars->unk_324 = -1;
+        if (pvars->moby_index != -1) {
+            iface->unk_10(moby_array + (pvars->moby_index << 8));
+            pvars->moby_index = -1;
         }
         if (pvars->moby_group_index != -1) {
             if (moby_group_is_pooled(pvars->moby_group_index)) {
@@ -450,7 +450,7 @@ void small_carrier_remove(struct Moby *moby, int flag) {
         iface->unk_00(moby);
         if (flag) iface->unk_04(moby);
     } else {
-        if (pvars->unk_324 != -1) moby_remove(moby_array_sda + (pvars->unk_324 << 8));
+        if (pvars->moby_index != -1) moby_remove(moby_array_sda + (pvars->moby_index << 8));
         if (pvars->moby_group_index != -1) {
             member = moby_groups[pvars->moby_group_index];
             while ((pvars->moby_group_index & 0xFF) != 0xFF && pvars->moby_group_index <= moby_group_total && member && (member[-1] >= 0 || member == moby_groups[pvars->moby_group_index])) {

@@ -140,7 +140,7 @@ void phoenix_collectible_b6_update_us(u8 *self) {
             PhoenixCollectibleB6Update2DataView2 *h1;
             u8 *h2;
             if (a->unk_76 == 0) {
-                if (a->unk_9E == 3 && a->unk_98 < 0x1B58) {
+                if (a->unk_9E == 3 && a->sound_id < 0x1B58) {
                     stream_voice_play_preloaded_us();
                 }
             }
@@ -204,7 +204,7 @@ void phoenix_collectible_b6_update_us(u8 *self) {
             fl = ((struct Moby *)self)->mode_flags & 0xFFBE;
             o = ((struct Moby *)self)->pclass;
             ((struct Moby *)self)->mode_flags = fl;
-            ((struct Moby *)self)->mode_flags = fl | (o->unk_44 & 0x1000);
+            ((struct Moby *)self)->mode_flags = fl | (o->mode_flags & 0x1000);
             ((struct Moby *)self)->collision = o->collision;
         }
         }

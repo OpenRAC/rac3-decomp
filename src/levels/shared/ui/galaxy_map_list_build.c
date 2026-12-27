@@ -85,7 +85,7 @@ void galaxy_map_list_build(void) {
         galaxy_map_entries[count].unk_AC = galaxy_map_travel;
         galaxy_map_entries[count].flag = available != 0;
     }
-    layout.unk_00 = pause_menu_list_buffer_size() - 0x800;
+    layout.buffer_size = pause_menu_list_buffer_size() - 0x800;
     layout.cell_buffer = save_screen_text_buffer(1);
     layout.parent_id = 20;
     layout.row_count = galaxy_map_entry_count;
@@ -94,10 +94,10 @@ void galaxy_map_list_build(void) {
     layout.text_scale = 1.0f;
     layout.list_width = 0.385096014f;
     layout.row_spacing = 0.0553999990f;
-    layout.unk_24[0] = galaxy_map_list_center_x;
-    layout.unk_24[1] = 1.0f;
-    layout.unk_24[2] = 1.0f;
-    layout.unk_24[3] = 1.0f;
+    layout.column_x[0] = galaxy_map_list_center_x;
+    layout.column_x[1] = 1.0f;
+    layout.column_x[2] = 1.0f;
+    layout.column_x[3] = 1.0f;
     layout.unk_34[0] = D_L01_001D8B34 - (D_L01_001D8B3C + D_L01_001D8B3C);
     layout.unk_34[1] = 0;
     layout.unk_34[2] = 0;

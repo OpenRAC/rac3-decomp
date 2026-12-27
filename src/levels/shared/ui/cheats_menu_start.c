@@ -134,8 +134,8 @@ void cheats_menu_start(void) {
         cheats_menu_list_desc.text_scale = 1.0f;
         cheats_menu_list_desc.list_width = 0.45f;
         cheats_menu_list_desc.row_spacing = 0.053f;
-        cheats_menu_list_desc.unk_24[0] = col0;
-        cheats_menu_list_desc.unk_24[1] = col1;
+        cheats_menu_list_desc.column_x[0] = col0;
+        cheats_menu_list_desc.column_x[1] = col1;
         cheats_menu_list_desc.unk_34[0] = 0.35f;
         cheats_menu_list_desc.unk_34[1] = 0.35f;
         cheats_menu_list_desc.unk_44[0] = 0.75f;
@@ -143,7 +143,7 @@ void cheats_menu_start(void) {
         cheats_menu_list_desc_ready = 1;
     }
     pause_menu_text_buffers_clear();
-    cheats_menu_list_desc.unk_00 = pause_menu_list_buffer_size();
+    cheats_menu_list_desc.buffer_size = pause_menu_list_buffer_size();
     cheats_menu_list_desc.cell_buffer = save_screen_text_buffer(0);
     list_widget_setup(list_widget_get(0), &cheats_menu_list_desc);
     list_widget_set_highlight(list_widget_get(0), 0.5f, 0.79f, 0.045f, 0.38f, 0.35f, 1);

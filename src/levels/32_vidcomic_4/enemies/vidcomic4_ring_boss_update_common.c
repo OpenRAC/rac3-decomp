@@ -49,7 +49,7 @@ void vidcomic4_ring_boss_update_common(struct Moby *moby) {
     f32 damage;
     struct Hero *h;
 
-    timer_tick(&pvars->unk_74);
+    timer_tick(&pvars->timer);
     if (vidcomic_point_in_view(&moby->position, 1.0f) != 0) {
         bomb_target_note(moby);
     }
@@ -99,8 +99,8 @@ void vidcomic4_ring_boss_update_common(struct Moby *moby) {
                 (*q)[0xA8] = 0xFF;
                 damage = hit->damage;
                 if (damage > 0.0f && moby->state != 0x42 &&
-                    pvars->unk_74 <= 0) {
-                    pvars->unk_74 = vidcomic4_ring_boss_hit_cooldown_frames;
+                    pvars->timer <= 0) {
+                    pvars->timer = vidcomic4_ring_boss_hit_cooldown_frames;
                     pvars->unk_00 -= damage;
                     moby_hit_flash_start_front(moby, &pvars->pulse);
                     vec_set_length(&knockback, &hit->momentum, vidcomic4_ring_boss_knockback_speed);

@@ -27,7 +27,7 @@ struct DestructibleHitRecord *destructible_hit_get(struct Moby *moby) {
     struct MobyHit *hit = damage_queue_get(moby, -1, 0);
     if (hit != 0) {
         if (hit->unk_29[0] >= 3) {
-            if (((struct DestructibleHitGetRecord *)hit->attacker)->unk_AA == 0x108F) {
+            if (((struct DestructibleHitGetRecord *)hit->attacker)->oclass == 0x108F) {
                 vu0_v4 line_start;
                 vu0_v4 line_end;
                 vu0_q attacker_pos, up_offset, line_start_q;
@@ -36,7 +36,7 @@ struct DestructibleHitRecord *destructible_hit_get(struct Moby *moby) {
                 qzero(&line_end);
                 line_end.z = -0.25f;
                 __asm__("lqc2 %0, %1" : "=j"(up_offset) : "m"(line_start));
-                __asm__("lqc2 %0, %1" : "=j"(attacker_pos) : "m"(((struct DestructibleHitGetRecord *)hit->attacker)->unk_10));
+                __asm__("lqc2 %0, %1" : "=j"(attacker_pos) : "m"(((struct DestructibleHitGetRecord *)hit->attacker)->position));
                 __asm__("vadd.xyz %0, %1, %2" : "=j"(line_start_q) : "j"(up_offset), "j"(attacker_pos));
                 __asm__("sqc2 %1, %0" : "=m"(line_start) : "j"(line_start_q));
                 vec_add_ab(&line_end, &line_end, (u8 *)hit->attacker + 0x10);

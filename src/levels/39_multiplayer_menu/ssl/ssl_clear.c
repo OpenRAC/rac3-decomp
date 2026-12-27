@@ -279,7 +279,7 @@ extern void ssl_dispatch_name_free(void *);
 extern void sk_pop_free(void *, void (*)(void *));
 extern void ssl_cert_free(void *);
 
-/* ssl_free: struct CheckpointLiveRecord the reference to ssl. Release its BIOs, session, certificates and method state
+/* ssl_free: Drop the reference to ssl. Release its BIOs, session, certificates and method state
  * on the last reference. */
 void ssl_connection_free(SslFreeConnection *ssl) {
     s32 ex_class;

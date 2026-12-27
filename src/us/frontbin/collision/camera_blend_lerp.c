@@ -15,7 +15,7 @@ typedef struct {
     /* 0x34 */ f32 unk_34;
     /* 0x38 */ f32 unk_38;
     /* 0x3C */ u8 unk_3C[0x94 - 0x3C];
-    /* 0x94 */ s32 unk_94;
+    /* 0x94 */ s32 camera_view_slot_index;
 } CameraBlendTargetUs;
 extern CameraBlendViewUs D_U_00222500_0037F7A8[];
 extern void matrix_rotation_to_quaternion(void *, void *);
@@ -41,16 +41,16 @@ s32 camera_blend_lerp_us(struct CameraBlendCam2 *arg, void *state)
 
     if (d->unk_10 == 1.0f && d->unk_00 == 1.0f) return 1;
     t = cosine_ease(0.0f, 1.0f, d->unk_10);
-    vec_add_ba(&d->unk_30, &D_U_00222500_0037F7A8[m->unk_94].unk_1C0, &d->unk_30);
+    vec_add_ba(&d->unk_30, &D_U_00222500_0037F7A8[m->camera_view_slot_index].unk_1C0, &d->unk_30);
     d->unk_40.x = d->unk_30.x + (m->unk_30 - d->unk_30.x) * t;
     d->unk_40.y = d->unk_30.y + (m->unk_34 - d->unk_30.y) * t;
     d->unk_40.z = d->unk_30.z + (m->unk_38 - d->unk_30.z) * t;
-    vcopy_0037F7A8(&D_U_00222500_0037F7A8[m->unk_94].unk_00, &d->unk_40);
+    vcopy_0037F7A8(&D_U_00222500_0037F7A8[m->camera_view_slot_index].unk_00, &d->unk_40);
     matrix_rotation_to_quaternion(v, m);
     t = cosine_ease(0.0f, 1.0f, d->unk_00);
     quat_nlerp_shortest(d->unk_50, &d->unk_20, v, t);
     mat4_from_quat_frontbin(d->unk_50, matrix);
-    copy_matrix_rows3(D_U_00222500_0037F7A8[m->unk_94].unk_380, matrix);
+    copy_matrix_rows3(D_U_00222500_0037F7A8[m->camera_view_slot_index].unk_380, matrix);
     d->unk_10 += d->unk_14;
     if (d->unk_10 > 1.0f) d->unk_10 = 1.0f;
     d->unk_00 += d->unk_04;

@@ -22,8 +22,8 @@ void hero_collision_size_update_mp_us(void *ratchet) {
     HeroCollisionSizeUpdateView buf;
     struct HeroCollisionSizeSizes *p = g->unk_2520;
 
-    g->unk_1E8 = p->capsule_top_target;
-    g->unk_1EC = p->capsule_bottom_target;
+    g->capsule_top_target = p->capsule_top_target;
+    g->capsule_bottom_target = p->capsule_bottom_target;
     g->rate = p->rate;
     if ((({
         u8 *q = &g->unk_14CC[1306];
@@ -47,8 +47,8 @@ void hero_collision_size_update_mp_us(void *ratchet) {
         }
         r;
     }) ^ 4) == 0) {
-        if (g->unk_14BC < g->unk_2F0 && g->unk_14AE == 0) {
-            g->unk_1EC = g->unk_14C8;
+        if (g->jump_push_frames < g->state_timer && g->past_jump_apex == 0) {
+            g->capsule_bottom_target = g->jump_capsule_bottom;
         }
     } else if ((({
         u8 *q = &g->unk_14CC[1304];
@@ -72,7 +72,7 @@ void hero_collision_size_update_mp_us(void *ratchet) {
         }
         r;
     }) ^ 6) == 0) {
-        g->unk_1EC = ((vu0_v4 *) g->unk_2520)[1].w;
+        g->capsule_bottom_target = ((vu0_v4 *) g->unk_2520)[1].w;
     } else if ((({
         u8 *q = &g->unk_14CC[1304];
         u32 a;
@@ -95,7 +95,7 @@ void hero_collision_size_update_mp_us(void *ratchet) {
         }
         r;
     }) ^ 4) == 0 || g->unk_24FD != 0) {
-        g->unk_1E8 = 0.8f - ((vu0_v4 *) g->unk_2520)[1].x;
+        g->capsule_top_target = 0.8f - ((vu0_v4 *) g->unk_2520)[1].x;
     } else if ((({
         u8 *q = &g->unk_14CC[1304];
         u32 a;
@@ -120,7 +120,7 @@ void hero_collision_size_update_mp_us(void *ratchet) {
     }) ^ 0x7E) == 0) {
         g->rate = 0.8f;
     }
-    if (g->unk_216 == 0 || (({
+    if (g->wall_hit == 0 || (({
         u8 *q = &g->unk_14CC[1308];
         u32 a;
         u32 r;
@@ -163,7 +163,7 @@ void hero_collision_size_update_mp_us(void *ratchet) {
         }
         r;
     }) ^ 0x12) == 0 ||
-        g->unk_1E4 < ((vu0_v4 *) g->unk_2520)[1].z - 0.17f || (({
+        g->capsule_bottom < ((vu0_v4 *) g->unk_2520)[1].z - 0.17f || (({
         u8 *q = &g->unk_14CC[1306];
         u32 a;
         u32 r;
@@ -185,10 +185,10 @@ void hero_collision_size_update_mp_us(void *ratchet) {
         }
         r;
     }) ^ 0x11) == 0 ||
-        g->unk_374 != 0 || vec_distance_xy_us(g->unk_1D0, g->unk_A0) > g->unk_1F4 * 0.5f) {
-        approach_float_us((f32 *)g->unk_1E0, g->unk_1E8, 0.02f);
-        approach_float_us(&g->unk_1E4, g->unk_1EC, 0.02f);
-        game_spring(&g->unk_1F4, g->rate, (f32 *)g->target, 0.02f, 0.3f, 0.06666667f);
+        g->unk_374 != 0 || vec_distance_xy_us(g->unk_1D0, g->unk_A0) > g->radius * 0.5f) {
+        approach_float_us((f32 *)g->unk_1E0, g->capsule_top_target, 0.02f);
+        approach_float_us(&g->capsule_bottom, g->capsule_bottom_target, 0.02f);
+        game_spring(&g->radius, g->rate, (f32 *)g->target, 0.02f, 0.3f, 0.06666667f);
     }
 }
 /* localdecomp:end func_L39_006217E8 */

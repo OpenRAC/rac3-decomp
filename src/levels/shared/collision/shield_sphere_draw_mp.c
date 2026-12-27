@@ -98,7 +98,7 @@ void shield_sphere_draw_mp(struct Moby *moby)
     vec_scale(&basis[0], &basis[0], shield_shell_scale);
     vec_scale(&basis[1], &basis[1], shield_shell_scale);
     vec_scale(&basis[2], &basis[2], shield_shell_scale);
-    color = shield_shell_color_mp | pvars->unk_08;
+    color = shield_shell_color_mp | pvars->color;
     s.col[3] = color;
     s.col[2] = color;
     s.col[1] = color;
@@ -132,7 +132,7 @@ void shield_sphere_draw_mp(struct Moby *moby)
     s.tag[3] = 0x8000000048;
     inner_radius = shield_ring_inner_radius_mp;
     outer_radius = inner_radius * shield_ring_outer_scale_mp;
-    ring_color = pvars->unk_08 | 0x40000000;
+    ring_color = pvars->color | 0x40000000;
     s.col[3] = 0;
     s.col[1] = ring_color;
     s.col[0] = ring_color;
@@ -243,7 +243,7 @@ void shield_trails_draw_mp(struct Moby *moby) {
         if (particle != 0) {
             ShieldSphereDrawMpData *g;
             f32 t = D_L39_0024B528_00564498 * 210000.0f;
-            particle->color = D_L39_0024B51C_00564498 | pvars->unk_08;
+            particle->color = D_L39_0024B51C_00564498 | pvars->color;
             particle->size = t;
             g = particle_texture_table;
             particle->texture = *(g->unk_F8 + 1);
@@ -253,7 +253,7 @@ void shield_trails_draw_mp(struct Moby *moby) {
             particle->size = D_L39_0024B528_00564498 * 0.15f * 210000.0f;
             particle->color = 0x407F7F7F;
         }
-        ribbon_trail_draw_mp(trail, 20, 14, 14, D_L39_0024B520_00564498, D_L39_0024B520_00564498 & 0xFFFFFF, D_L39_0024B524_00564498 | pvars->unk_08, D_L39_0024B524_00564498, 0, shield_trail_point_counts[i] - 1, shield_trail_point_counts[i], 0.02f, 0.07f, D_L39_0024B52C_00564498);
+        ribbon_trail_draw_mp(trail, 20, 14, 14, D_L39_0024B520_00564498, D_L39_0024B520_00564498 & 0xFFFFFF, D_L39_0024B524_00564498 | pvars->color, D_L39_0024B524_00564498, 0, shield_trail_point_counts[i] - 1, shield_trail_point_counts[i], 0.02f, 0.07f, D_L39_0024B52C_00564498);
     }
 }
 /* localdecomp:end func_L39_00564498 */

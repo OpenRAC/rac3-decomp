@@ -9,9 +9,9 @@
 
 typedef struct {
     /* 0x00 */ s32 ids[4];
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 unk_18;
+    /* 0x10 */ s32 min_delay;
+    /* 0x14 */ s32 max_delay;
+    /* 0x18 */ s32 delay_timer;
     /* 0x1C */ s32 sound;
     /* 0x20 */ s32 sound2;
     /* 0x24 */ s32 id_index;
@@ -75,9 +75,9 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ u8 unk_00[0x20];
-    /* 0x20 */ s16 unk_20[4];
-    /* 0x28 */ s16 unk_28[4];
-    /* 0x30 */ s16 unk_30[4];
+    /* 0x20 */ s16 frames_asked[4];
+    /* 0x28 */ s16 was_asked[4];
+    /* 0x30 */ s16 steer_frames[4];
     /* 0x38 */ u8 unk_38[4];
     /* 0x3C */ u8 unk_3C[4];
 } LookCameraVars;
@@ -150,17 +150,17 @@ typedef struct {
     /* 0x00 */ s32 sound_index;
     /* 0x04 */ s32 unk_04;
     /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 unk_0C;
+    /* 0x0C */ s32 timer;
     /* 0x10 */ s32 sound_slot;
 } AmbientBoxRandomVars;
 
 typedef struct {
-    /* 0x00 */ f32 unk_00;
-    /* 0x04 */ f32 unk_04;
+    /* 0x00 */ f32 near_distance;
+    /* 0x04 */ f32 far_distance;
     /* 0x08 */ u8 pad8[4];
     /* 0x0C */ s32 volume;
     /* 0x10 */ u8 pad10[8];
-    /* 0x18 */ u8 unk_18;
+    /* 0x18 */ u8 flags;
     /* 0x19 */ u8 unk_19[7];
 } AmbientBoxUpdateView;
 
@@ -283,7 +283,7 @@ typedef struct {
 typedef struct {
     /* 0x00 */ u8 pad0[0x30];
     /* 0x30 */ f32 unk_30;
-    /* 0x34 */ s16 unk_34;
+    /* 0x34 */ s16 timer;
     /* 0x36 */ s16 pad36;
     /* 0x38 */ s16 pad38;
     /* 0x3A */ s16 unk_3A;
@@ -303,7 +303,7 @@ typedef struct {
     u8 pad28[0x70];
     s32 unk_98;
     u8 pad9C[0xE];
-    s16 unk_AA;
+    s16 o_class;
 } CameraArmSweepView;
 
 typedef struct {
@@ -374,8 +374,8 @@ typedef struct {
     /* 0x040 */ f32 unk_40;
     /* 0x044 */ f32 unk_44;
     /* 0x048 */ u8 unk_48[0xB8];
-    /* 0x100 */ s32 unk_100;
-    /* 0x104 */ s32 unk_104;
+    /* 0x100 */ s32 state;
+    /* 0x104 */ s32 state_type;
     /* 0x108 */ u8 unk_108[0x10];
     /* 0x118 */ f32 unk_118;
     /* 0x11C */ u8 unk_11C[0x12];
@@ -477,7 +477,7 @@ typedef struct {
     /* 0x104 */ f32 unk_104;
     /* 0x108 */ u8 unk_108[0x8];
     /* 0x110 */ f32 unk_110;
-    /* 0x114 */ s32 unk_114;
+    /* 0x114 */ s32 timer;
 } CameraFollowSettingsView;
 
 typedef struct {
@@ -516,7 +516,7 @@ typedef struct {
     /* 0x70 */ u8 *unk_70;
     /* 0x74 */ u8 unk_74[0x20];
     /* 0x94 */ s32 idx;
-    /* 0x98 */ f32 unk_98;
+    /* 0x98 */ f32 platform_z;
 } CameraL39FollowUpdateFollowCameraObject;
 
 typedef struct {
@@ -960,18 +960,18 @@ typedef struct {
 typedef struct {
     /* 0x00 */ vu0_v4 pos;
     /* 0x10 */ u8 unk_10[0x6C];
-    /* 0x7C */ u8 unk_7C;
+    /* 0x7C */ u8 priority;
     /* 0x7D */ u8 unk_7D[0x7];
-    /* 0x84 */ s16 unk_84;
-    /* 0x86 */ s16 unk_86;
+    /* 0x84 */ s16 record_index;
+    /* 0x86 */ s16 cam_class;
     /* 0x88 */ u8 unk_88[0xC];
     /* 0x94 */ s32 player;
 } MpCameraObject;
 
 typedef struct {
     /* 0x000 */ u8 pad0[0x12];
-    /* 0x012 */ s16 unk_12;
-    /* 0x014 */ s16 unk_14;
+    /* 0x012 */ s16 timer;
+    /* 0x014 */ s16 timer2;
     /* 0x016 */ s16 unk_16;
     /* 0x018 */ u8 unk_18[0x48];
     /* 0x060 */ u8 unk_60[0xD0];
@@ -1116,12 +1116,12 @@ typedef struct {
 } State_view;
 
 typedef struct {
-    /* 0x00 */ f32 unk_00;
-    /* 0x04 */ f32 unk_04;
+    /* 0x00 */ f32 near_distance;
+    /* 0x04 */ f32 far_distance;
     /* 0x08 */ u8 pad8[4];
-    /* 0x0C */ s32 unk_0C;
+    /* 0x0C */ s32 volume;
     /* 0x10 */ u8 pad10[8];
-    /* 0x18 */ u8 unk_18;
+    /* 0x18 */ u8 flags;
     /* 0x19 */ u8 unk_19[7];
 } SwitchBoxSoundDef;
 
@@ -1175,7 +1175,7 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ u8 unk_00[0x50];
-    /* 0x50 */ vu0_v4 unk_50;
+    /* 0x50 */ vu0_v4 mid;
 } CameraArmSweepMpLookState;
 
 typedef struct {

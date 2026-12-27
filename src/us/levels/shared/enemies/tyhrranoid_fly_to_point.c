@@ -40,9 +40,9 @@ s32 tyhrranoid_fly_to_point_us(struct Moby *o) {
     p->angle = a;
     p->unk_3B4 = fast_sin_us(a) * tyhrranoid_hover_bob_height_us;
     o->position.z = o->position.z + p->unk_3B4;
-    moby_bank_with_velocity_us(o, p->velocity, p->turn_speed);
-    a = fast_atan2_us(p->unk_130 - o->position.x, p->unk_134 - o->position.y);
-    angle_approach(q, &p->turn_speed, 0, a, p->accel, p->top, p->mode);
+    moby_bank_with_velocity_us(o, &p->walker.velocity.x, p->walker.turn_speed);
+    a = fast_atan2_us(p->target_info.position.x - o->position.x, p->target_info.position.y - o->position.y);
+    angle_approach(q, &p->walker.turn_speed, 0, a, p->walker.turn_accel, p->walker.turn_brake, p->walker.max_turn_speed);
     return r;
 }
 /* localdecomp:end func_L13_003ACEF8 */

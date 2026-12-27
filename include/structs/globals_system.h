@@ -190,7 +190,7 @@ struct FrontCameraViews {
     /* 0x434 */ f32 unk_434;
     /* 0x438 */ u8 unk_438;
     /* 0x439 */ u8 unk_439;
-    /* 0x43A */ s16 unk_43A;
+    /* 0x43A */ s16 timer;
     /* 0x43C */ f32 unk_43C;
     /* 0x440 */ f32 unk_440;
     /* 0x444 */ u8 unk_444[0xC];
@@ -272,7 +272,7 @@ struct FrontVramLayout {
     /* 0x14 */ u8 unk_14[0x4];
     /* 0x18 */ s32 unk_18;
     /* 0x1C */ u8 unk_1C[0x4];
-    /* 0x20 */ s32 unk_20;
+    /* 0x20 */ s32 vram_start;
     /* 0x24 */ s32 clut;
     /* 0x28 */ s32 unk_28;
     /* 0x2C */ s32 unk_2C;
@@ -658,11 +658,11 @@ struct TtyState {
 /* `view_fog_settings`. */
 struct ViewFogSettings {
     /* 0x000 */ u8 unk_00[0x228];
-    /* 0x228 */ f32 unk_228;
-    /* 0x22C */ f32 unk_22C;
+    /* 0x228 */ f32 fog_near_dist;
+    /* 0x22C */ f32 fog_far_dist;
     /* 0x230 */ u8 unk_230[0x8];
-    /* 0x238 */ f32 unk_238;
-    /* 0x23C */ f32 unk_23C;
+    /* 0x238 */ f32 fog_near_int;
+    /* 0x23C */ f32 fog_far_int;
     /* 0x240 */ u8 unk_240[0x10];
     /* 0x250 */ s32 unk_250;
     /* 0x254 */ s32 unk_254;

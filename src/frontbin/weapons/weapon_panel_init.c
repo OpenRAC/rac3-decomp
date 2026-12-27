@@ -37,13 +37,13 @@ typedef struct {
     Widget3dInitBlockMp wheel_back;
     Widget3dInitBlockMp wheel_border;
     Widget3dInitBlockMp slices[8];
-    Widget3dInitBlockMp unk_49C;
-    Widget3dInitBlockMp unk_4D8;
-    Widget3dInitBlockMp unk_514;
-    Widget3dInitBlockMp unk_550;
-    Widget3dInitBlockMp unk_58C;
-    SpriteInitBlockMp unk_5C8;
-    SpriteInitBlockMp unk_5F8;
+    Widget3dInitBlockMp icon_fields;
+    Widget3dInitBlockMp icon_back;
+    Widget3dInitBlockMp trim;
+    Widget3dInitBlockMp swap_back;
+    Widget3dInitBlockMp swap_trim;
+    SpriteInitBlockMp swap_button;
+    SpriteInitBlockMp swap_button2;
     Widget3dInitBlockMp wheel_highlight;
     SpriteInitBlockMp icons[8];
     f32 *wheel_visibility;
@@ -246,62 +246,62 @@ void weapon_panel_init(WeaponPanelInitQuickSelectMenuBuildMp *panel, u8 *gui, s3
     panel->wheel_highlight.flag3A = 1;
 
     color = 0x8000FFFF;
-    widget3d_init(&panel->unk_49C, weapon_panel_icon_fields_name, pool);
-    widget3d_set_model((u8 *)&panel->unk_49C, gui + 0x7090, 0x27);
-    widget_set_position(&panel->unk_49C, 125.0f, 208.0f, 0.0f, 0.0f);
-    *(s32 *)widget_get_color(&panel->unk_49C) = color;
-    widget_share_visibility(&panel->unk_49C, (s32)panel->wheel_visibility);
-    panel->unk_49C.flag3A = 1;
+    widget3d_init(&panel->icon_fields, weapon_panel_icon_fields_name, pool);
+    widget3d_set_model((u8 *)&panel->icon_fields, gui + 0x7090, 0x27);
+    widget_set_position(&panel->icon_fields, 125.0f, 208.0f, 0.0f, 0.0f);
+    *(s32 *)widget_get_color(&panel->icon_fields) = color;
+    widget_share_visibility(&panel->icon_fields, (s32)panel->wheel_visibility);
+    panel->icon_fields.flag3A = 1;
 
     color = 0x80FFFF00;
-    widget3d_init(&panel->unk_4D8, weapon_panel_icon_back_name, pool);
-    widget3d_set_model((u8 *)&panel->unk_4D8, gui + 0x7090, 0x28);
-    widget_set_position(&panel->unk_4D8, 125.0f, 208.0f, 0.0f, 0.0f);
-    *(s32 *)widget_get_color(&panel->unk_4D8) = color;
-    widget_share_visibility(&panel->unk_4D8, (s32)panel->wheel_visibility);
-    panel->unk_4D8.flag3A = 1;
+    widget3d_init(&panel->icon_back, weapon_panel_icon_back_name, pool);
+    widget3d_set_model((u8 *)&panel->icon_back, gui + 0x7090, 0x28);
+    widget_set_position(&panel->icon_back, 125.0f, 208.0f, 0.0f, 0.0f);
+    *(s32 *)widget_get_color(&panel->icon_back) = color;
+    widget_share_visibility(&panel->icon_back, (s32)panel->wheel_visibility);
+    panel->icon_back.flag3A = 1;
 
     color = 0x800000FF;
-    widget3d_init(&panel->unk_514, weapon_panel_trim_name, pool);
-    widget3d_set_model((u8 *)&panel->unk_514, gui + 0x7090, 0x26);
-    widget_set_position(&panel->unk_514, 125.0f, 208.0f, 0.0f, 0.0f);
-    *(s32 *)widget_get_color(&panel->unk_514) = color;
-    widget_share_visibility(&panel->unk_514, (s32)panel->wheel_visibility);
-    panel->unk_514.flag3A = 1;
+    widget3d_init(&panel->trim, weapon_panel_trim_name, pool);
+    widget3d_set_model((u8 *)&panel->trim, gui + 0x7090, 0x26);
+    widget_set_position(&panel->trim, 125.0f, 208.0f, 0.0f, 0.0f);
+    *(s32 *)widget_get_color(&panel->trim) = color;
+    widget_share_visibility(&panel->trim, (s32)panel->wheel_visibility);
+    panel->trim.flag3A = 1;
 
     color = 0x800000FF;
-    widget3d_init(&panel->unk_550, weapon_panel_swap_back_name, pool);
-    widget3d_set_model((u8 *)&panel->unk_550, gui + 0x7090, 0x8B);
-    widget_set_position(&panel->unk_550, 52.0f, 281.0f, 0.0f, 0.0f);
-    *(s32 *)widget_get_color(&panel->unk_550) = color;
-    widget_share_visibility(&panel->unk_550, (s32)panel->wheel_visibility);
-    panel->unk_550.flag3A = 1;
-    block = (f32 *)widget_get_size(&panel->unk_550);
+    widget3d_init(&panel->swap_back, weapon_panel_swap_back_name, pool);
+    widget3d_set_model((u8 *)&panel->swap_back, gui + 0x7090, 0x8B);
+    widget_set_position(&panel->swap_back, 52.0f, 281.0f, 0.0f, 0.0f);
+    *(s32 *)widget_get_color(&panel->swap_back) = color;
+    widget_share_visibility(&panel->swap_back, (s32)panel->wheel_visibility);
+    panel->swap_back.flag3A = 1;
+    block = (f32 *)widget_get_size(&panel->swap_back);
     *block = -*block;
 
     color = 0x800000FF;
-    widget3d_init(&panel->unk_58C, weapon_panel_swap_trim_name, pool);
-    widget3d_set_model((u8 *)&panel->unk_58C, gui + 0x7090, 0x8A);
-    widget_set_position(&panel->unk_58C, 52.0f, 281.0f, 0.0f, 0.0f);
-    *(s32 *)widget_get_color(&panel->unk_58C) = color;
-    widget_share_visibility(&panel->unk_58C, (s32)panel->wheel_visibility);
-    panel->unk_58C.flag3A = 1;
-    block = (f32 *)widget_get_size(&panel->unk_58C);
+    widget3d_init(&panel->swap_trim, weapon_panel_swap_trim_name, pool);
+    widget3d_set_model((u8 *)&panel->swap_trim, gui + 0x7090, 0x8A);
+    widget_set_position(&panel->swap_trim, 52.0f, 281.0f, 0.0f, 0.0f);
+    *(s32 *)widget_get_color(&panel->swap_trim) = color;
+    widget_share_visibility(&panel->swap_trim, (s32)panel->wheel_visibility);
+    panel->swap_trim.flag3A = 1;
+    block = (f32 *)widget_get_size(&panel->swap_trim);
     *block = -*block;
 
-    sprite_widget_init(&panel->unk_5C8, weapon_panel_swap_button_name, pool);
-    widget_set_size(&panel->unk_5C8, 32.0f, 32.0f, 0.0f, 0.0f);
-    widget_set_position(&panel->unk_5C8, 24.0f, 278.0f, 0.0f, 0.0f);
-    sprite_widget_set_sprite((u8 *)&panel->unk_5C8, 0xED51, 0);
-    widget_set_visible(&panel->unk_5C8, 0);
-    *(s32 *)widget_get_color(&panel->unk_5C8) = 0xF0F0B0;
+    sprite_widget_init(&panel->swap_button, weapon_panel_swap_button_name, pool);
+    widget_set_size(&panel->swap_button, 32.0f, 32.0f, 0.0f, 0.0f);
+    widget_set_position(&panel->swap_button, 24.0f, 278.0f, 0.0f, 0.0f);
+    sprite_widget_set_sprite((u8 *)&panel->swap_button, 0xED51, 0);
+    widget_set_visible(&panel->swap_button, 0);
+    *(s32 *)widget_get_color(&panel->swap_button) = 0xF0F0B0;
 
-    sprite_widget_init(&panel->unk_5F8, weapon_panel_swap_button2_name, pool);
-    widget_set_size(&panel->unk_5F8, 32.0f, 32.0f, 0.0f, 0.0f);
-    widget_set_position(&panel->unk_5F8, 23.0f, 277.0f, 0.0f, 0.0f);
-    sprite_widget_set_sprite((u8 *)&panel->unk_5F8, 0xED56, 0);
-    widget_set_visible(&panel->unk_5F8, 0);
-    *(s32 *)widget_get_color(&panel->unk_5F8) = 0xF0F0B0;
+    sprite_widget_init(&panel->swap_button2, weapon_panel_swap_button2_name, pool);
+    widget_set_size(&panel->swap_button2, 32.0f, 32.0f, 0.0f, 0.0f);
+    widget_set_position(&panel->swap_button2, 23.0f, 277.0f, 0.0f, 0.0f);
+    sprite_widget_set_sprite((u8 *)&panel->swap_button2, 0xED56, 0);
+    widget_set_visible(&panel->swap_button2, 0);
+    *(s32 *)widget_get_color(&panel->swap_button2) = 0xF0F0B0;
 
     {
     s32 i;
@@ -330,11 +330,11 @@ void weapon_panel_init(WeaponPanelInitQuickSelectMenuBuildMp *panel, u8 *gui, s3
     }
 
     {
-        s32 *q = (s32 *)widget_get_color(&panel->unk_5C8);
+        s32 *q = (s32 *)widget_get_color(&panel->swap_button);
         *q = (*q & 0xFF000000) | 0x1465B7;
     }
     {
-        s32 *q = (s32 *)widget_get_color(&panel->unk_5F8);
+        s32 *q = (s32 *)widget_get_color(&panel->swap_button2);
         *q = (*q & 0xFF000000) | 0x1465B7;
     }
 

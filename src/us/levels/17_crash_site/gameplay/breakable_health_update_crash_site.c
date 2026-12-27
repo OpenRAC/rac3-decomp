@@ -35,8 +35,8 @@ void breakable_health_update_crash_site_us(struct Moby *self) {
         s32 b;
         moby_class_bangles(self, &a, &b);
         self->bangles = a | 0x8000;
-        if (d->unk_30 <= 0.0f) d->unk_30 = 30.0f;
-        if (d->unk_34 <= 0) d->unk_30 = 30.0f;
+        if (d->health <= 0.0f) d->health = 30.0f;
+        if (d->max_health <= 0) d->health = 30.0f;
         moby_set_state(self, 1, -1);
     }
     dmg = 0.0f;
@@ -49,13 +49,13 @@ void breakable_health_update_crash_site_us(struct Moby *self) {
     }
     self->hit = 0xFF;
     if (0.0f < dmg) {
-        d->unk_30 -= dmg;
-        hp = &d->unk_30;
+        d->health -= dmg;
+        hp = &d->health;
         q = &d->unk_36[250];
         d->timer = d->timer2;
         if (q != 0) moby_bangles_break_by_health_us(self, q, hp);
     }
-    if (d->unk_30 <= 0.0f) {
+    if (d->health <= 0.0f) {
         pv = &v;
         *pv = *(vu0_v4 *)&self->matrix[2];
         vec_set_length_us(pv, pv, 0.0333333351f);

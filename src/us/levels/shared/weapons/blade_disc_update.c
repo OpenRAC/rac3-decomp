@@ -53,25 +53,25 @@ void disc_blade_glance_sparks_us(u8 *self, vu0_v4 *source);
 void disc_blade_smoke_trail_us(u8 *p, vu0_v4 *from_ptr, vu0_v4 *to_ptr);
 
 typedef struct {
-    vu0_v4 unk_00;
-    vu0_v4 unk_10;
+    vu0_v4 velocity;
+    vu0_v4 flat_velocity;
     u8 trail[0x170 - 0x20];
-    s32 unk_170;
+    s32 age;
     s32 claimer;
     f32 damage;
     s32 flags;
     u8 pad180[4];
     u8 *unk_184;
-    s16 unk_188;
+    s16 spin_reversed;
     s16 target;
     u8 pad18C[0x2C0 - 0x18C];
-    s32 unk_2C0;
-    s32 unk_2C4;
-    f32 unk_2C8;
+    s32 trail_count;
+    s32 trail_newest;
+    f32 trail_share;
     u8 pad2CC[4];
-    s32 unk_2D0;
-    s32 unk_2D4;
-    s32 unk_2D8;
+    s32 sound_slot;
+    s32 level;
+    s32 curve_slot;
     u8 *hit;
 } DiscFlightVars;
 
@@ -139,7 +139,7 @@ void blade_disc_update_us(struct Moby *m) {
     }
     vec_rotate_axis_us(&m->matrix[0], &m->matrix[0], &m->matrix[2], 1.0471976f);
     vec_rotate_axis_us(&m->matrix[1], &m->matrix[1], &m->matrix[2], 1.0471976f);
-    if (v->unk_2D4 > 0) {
+    if (v->level > 0) {
         if (m->scale <= 0.035f) {
             m->scale = m->scale + 0.001f;
         }
@@ -149,10 +149,10 @@ void blade_disc_update_us(struct Moby *m) {
         }
     }
     s = 2.0f;
-    if (v->unk_188 != 0) {
+    if (v->spin_reversed != 0) {
         s = -2.0f;
     }
-    quaternion_from_axis_angle_us(&rot, &v->unk_10, s * 0.017453292f);
+    quaternion_from_axis_angle_us(&rot, &v->flat_velocity, s * 0.017453292f);
     quat_rotate_vec_us(&m->matrix[0], &m->matrix[0], &rot);
     quat_rotate_vec_us(&m->matrix[1], &m->matrix[1], &rot);
     quat_rotate_vec_us(&m->matrix[2], &m->matrix[2], &rot);
@@ -173,11 +173,11 @@ void blade_disc_update_us(struct Moby *m) {
                 v->unk_184 = 0;
             }
         }
-        if (sound_slot_active_for_moby(m, v->unk_2D0) == 0) {
-            v->unk_2D0 = moby_play_sound_us(0, 4, m);
+        if (sound_slot_active_for_moby(m, v->sound_slot) == 0) {
+            v->sound_slot = moby_play_sound_us(0, 4, m);
         }
         q90 = m->position;
-        projectile_curve_update(v->unk_2D8, v, 0);
+        projectile_curve_update(v->curve_slot, v, 0);
         vec_add_ab(&m->position, v, &m->position);
         if (hero_ground_carry_check() != 0) {
             vec_copy_unless_flag(&m->position, &m->position);
@@ -189,8 +189,8 @@ void blade_disc_update_us(struct Moby *m) {
             vec_add_ab(v, &d100, v);
             vec_set_length_us(v, v, 0.35f);
         }
-        if (v->unk_184 == 0 && v->unk_2D4 < 4 && D_001A4BE0_0036FA78.state != 0x1D &&
-            D_001A4BE0_0036FA78.look_cam_mode == 0 && v->unk_170 < 38) {
+        if (v->unk_184 == 0 && v->level < 4 && D_001A4BE0_0036FA78.state != 0x1D &&
+            D_001A4BE0_0036FA78.look_cam_mode == 0 && v->age < 38) {
             projectile_gravity(&m->position, v, 0.00444444455f);
         }
         if (m->position.x < 2.0f || 1021.0f < m->position.x || m->position.y < 2.0f ||
@@ -198,7 +198,7 @@ void blade_disc_update_us(struct Moby *m) {
             6561.0f < vec_distance_squared(hero_position_us, &m->position)) {
             moby_set_state(m, 1, -1);
         }
-        if (v->target >= 4 && v->unk_2D4 < 5) {
+        if (v->target >= 4 && v->level < 5) {
             if ((D_L01_001DFBC0_0036FA78 & 0xF) != (((s32)m >> 8) & 0xF)) {
                 goto count;
             }
@@ -214,21 +214,21 @@ void blade_disc_update_us(struct Moby *m) {
             moby_set_state(m, 1, -1);
         }
     count:
-        v->unk_170 = v->unk_170 + 1;
+        v->age = v->age + 1;
         ReleaseDeadOrExpiredSlots(v->claimer);
         if (coll_line_us(&q90, &m->position, 0, v->hit, 0) != 0) {
             w = *(vu0_v4 *)&D_L01_001EAA80_0036FA78.pos;
-            if (v->unk_2D4 < 2 && D_L01_001EAA80_0036FA78.hit != 0 && D_L01_001EAA80_0036FA78.hit != ((u8 *)v->claimer) &&
+            if (v->level < 2 && D_L01_001EAA80_0036FA78.hit != 0 && D_L01_001EAA80_0036FA78.hit != ((u8 *)v->claimer) &&
                 D_L01_001EAA80_0036FA78.hit != (u8 *)D_001A4BE0_0036FA78.body_moby &&
                 ((D_L01_001EAA80_0036FA78.hit != 0 && ((struct Moby *)D_L01_001EAA80_0036FA78.hit)->pclass != 0 && (*(u8 **)&((struct Moby *)D_L01_001EAA80_0036FA78.hit)->pclass)[0x46] == 5) ||
                  moby_is_class_500_to_540_us(D_L01_001EAA80_0036FA78.hit) != 0)) {
                 m->position = *(vu0_v4 *)&D_L01_001EAA80_0036FA78.pos;
                 m->state = 1;
             } else {
-                if (v->unk_2D4 == 0) {
+                if (v->level == 0) {
                     moby_play_sound_us(1, 0, m);
                     vec_reflect(v, v, &D_L01_001EAA80_0036FA78.normal);
-                } else if (v->unk_2D4 == 1) {
+                } else if (v->level == 1) {
                     moby_play_sound_us(1, 0, m);
                     vec_reflect(v, v, &D_L01_001EAA80_0036FA78.normal);
                     len = vec_length_us(v);
@@ -247,7 +247,7 @@ void blade_disc_update_us(struct Moby *m) {
                             break;
                         }
                     }
-                } else if (v->unk_2D4 >= 2) {
+                } else if (v->level >= 2) {
                     DiscCollisionResult *h = &D_L01_001EAA80_0036FA78;
                     if (h->hit == 0 || ((struct Moby *)h->hit)->pclass == 0 || (*(u8 **)&((struct Moby *)h->hit)->pclass)[0x46] != 5) {
                         moby_play_sound_us(1, 0, m);
@@ -255,9 +255,9 @@ void blade_disc_update_us(struct Moby *m) {
                     } else {
                         r = moby_damage_record_us(h->hit);
                         if (r != 0) {
-                            if (r->unk_09 == 0) {
+                            if (r->hit_sound == 0) {
                                 moby_play_sound_us(3, 0, m);
-                            } else if (r->unk_09 == 1) {
+                            } else if (r->hit_sound == 1) {
                                 moby_play_sound_us(2, 0, m);
                             }
                         } else {
@@ -265,8 +265,8 @@ void blade_disc_update_us(struct Moby *m) {
                         }
                     }
                     v->hit = D_L01_001EAA80_0036FA78.hit;
-                    if (v->unk_2D4 >= 4 && D_L01_001DD9E0_0036FA78 < 15) {
-                        d100 = v->unk_00;
+                    if (v->level >= 4 && D_L01_001DD9E0_0036FA78 < 15) {
+                        d100 = v->velocity;
                         mag = vec_length_us(v);
                         d100.x = d100.x + rand_range_us(0.1f, 0.2f);
                         d100.y = d100.y + rand_range_us(0.1f, 0.2f);
@@ -304,27 +304,27 @@ void blade_disc_update_us(struct Moby *m) {
                 }
                 d100 = *(vu0_v4 *)&D_L01_001EAA80_0036FA78.pos;
                 disc_blade_glance_sparks_us(m, &d100);
-                m->matrix[0] = v->unk_00;
+                m->matrix[0] = v->velocity;
                 vec_set_length_us(&m->matrix[0], &m->matrix[0], 1.0f);
                 vec3_cross_us(&m->matrix[2], &D_001A4BE0_0036FA78.body_moby->matrix[1], &m->matrix[0]);
                 vec3_cross_us(&m->matrix[1], &m->matrix[0], &m->matrix[2]);
-                *(vu0_q *)&v->unk_10 = *(vu0_q *)&v->unk_00;
+                *(vu0_q *)&v->flat_velocity = *(vu0_q *)&v->velocity;
                 if (level_custom_gravity_us != 0 || D_001A4BE0_0036FA78.gravity_boots_on != 0) {
                     vu0_v4 d110;
                     vu0_v4 d120;
                     gravity_up(((u8 *)&D_001A4BE0_0036FA78.pos), &d110);
                     f = vec3_dot_us(v, &d110);
                     vec_scale_us(&d120, &d110, f);
-                    vec_sub_ab(&v->unk_10, v, &d120);
+                    vec_sub_ab(&v->flat_velocity, v, &d120);
                 } else {
-                    v->unk_10.z = 0.0f;
-                    vec_set_length_us(&v->unk_10, &v->unk_10, 1.0f);
+                    v->flat_velocity.z = 0.0f;
+                    vec_set_length_us(&v->flat_velocity, &v->flat_velocity, 1.0f);
                 }
             }
-            if (v->unk_2D4 >= 2) {
+            if (v->level >= 2) {
                 {
                 DiscDamageRecord probe;
-                d100 = v->unk_00;
+                d100 = v->velocity;
                 vec_scale_us(&d100, &d100, 3.0f);
                 d100.w = 5627.9248f;
                 damage_info_fill(&probe, m, v->flags, v->damage, &d100);
@@ -335,7 +335,7 @@ void blade_disc_update_us(struct Moby *m) {
                 }
             } else {
                 DiscDamageRecord probe;
-                d100 = v->unk_00;
+                d100 = v->velocity;
                 vec_scale_us(&d100, &d100, 3.0f);
                 d100.w = 5627.9248f;
                 damage_info_fill(&probe, m, v->flags, v->damage, &d100);
@@ -349,12 +349,12 @@ void blade_disc_update_us(struct Moby *m) {
                 }
             }
         }
-        if (v->unk_2D4 >= 3) {
-            if (v->unk_170 >= 401) {
+        if (v->level >= 3) {
+            if (v->age >= 401) {
                 m->state = 1;
             }
         } else {
-            if (v->unk_170 >= 201) {
+            if (v->age >= 201) {
                 m->state = 1;
             }
         }
@@ -362,18 +362,18 @@ void blade_disc_update_us(struct Moby *m) {
     }
     case 1: {
         clear_moby_transform_history(v->trail);
-        if (v->unk_2D4 >= 4) {
+        if (v->level >= 4) {
             D_L01_001DD9E0_0036FA78 = D_L01_001DD9E0_0036FA78 - 1;
             explosion_spawn_us(&m->position, 0, 1, 1, 1, 10, 0, 0, 0.5f, 0.0f,
                               (D_L01_002C5640_0036FA78 + disc_blade_weapon_row_index_us[0])->damage * 0.5f, 4.0f, 0, 0, 0, 0, 0, 0,
                               0x10000, 0, 0x384EFF, 0x33FF, 0x404FFF, 0x20FF, 0x8FFF, 0x30FF, 0x7F60A0FF,
                               0x280000FF, 0x30FF, 0);
-        } else if (v->unk_2D4 == 3) {
+        } else if (v->level == 3) {
             explosion_spawn_us(&m->position, 1, 25, 20, 20, 20, 45, 0, 0.5f, 0.0f,
                               (D_L01_002C5640_0036FA78 + disc_blade_weapon_row_index_us[0])->damage * 0.5f, 4.0f, 1, 1, 0, 0, 1, 0,
                               0x10000, 0, 0xF78E38, 0xF76300, 0xFF7F40, 0xFF2000, 0xFF8F00, 0xFF6430,
                               0x7FFFA060, 0x28FF0000, 0xFF6430, 0);
-        } else if (v->unk_2D4 == 2) {
+        } else if (v->level == 2) {
             explosion_spawn_us(&m->position, 0, 1, 1, 1, 20, 0, 1, 0.3f, 0.0f, 0.0f, 0.0f, 0, 1, 0, 0, 0, 0,
                               0x10000, 0, 0xF78E38, 0xF76300, 0xFF7F40, 0xFF2000, 0xFF8F00, 0xFF6430,
                               0x7FFFA060, 0x28FF0000, 0xFF6430, 0);
@@ -384,14 +384,14 @@ void blade_disc_update_us(struct Moby *m) {
         }
         moby_play_sound_us(4, 0, m);
         target_claims_release(v->claimer);
-        if (v->unk_2D0 != -1) {
-            e = sound_slots_base_us + v->unk_2D0 * 0x80;
+        if (v->sound_slot != -1) {
+            e = sound_slots_base_us + v->sound_slot * 0x80;
             if (e->owner == m && e->state != 0) {
-                sound_stop_us(v->unk_2D0);
+                sound_stop_us(v->sound_slot);
             }
         }
-        v->unk_2D0 = -1;
-        projectile_curve_release(v->unk_2D8);
+        v->sound_slot = -1;
+        projectile_curve_release(v->curve_slot);
         moby_remove_us(m);
         return;
     }
@@ -403,23 +403,23 @@ void blade_disc_update_us(struct Moby *m) {
         L.c = m->position;
         disc_blade_smoke_trail_us((u8 *)m, &L.c, &q90);
     }
-    if (v->unk_2D4 > 0 && m != 0 && m->state != 0xFE && m->state != 0xFD && !(m->mode_flags & 2)) {
-        if (v->unk_2D4 < 4) {
+    if (v->level > 0 && m != 0 && m->state != 0xFE && m->state != 0xFD && !(m->mode_flags & 2)) {
+        if (v->level < 4) {
             f = (f32)(D_L01_001DFBC0_0036FA78 % 6) * 0.16666667f;
-            v->unk_2C8 = f;
+            v->trail_share = f;
             if (f == 0.0f) {
-                v->unk_2C4 = (v->unk_2C4 + 1) % 6;
-                if (v->unk_2C0 < 6) {
-                    v->unk_2C0 = v->unk_2C0 + 1;
+                v->trail_newest = (v->trail_newest + 1) % 6;
+                if (v->trail_count < 6) {
+                    v->trail_count = v->trail_count + 1;
                 }
             }
         } else {
             f = (f32)(D_L01_001DFBC0_00370A48 % 4) * 0.25f;
-            v->unk_2C8 = f;
+            v->trail_share = f;
             if (f == 0.0f) {
-                v->unk_2C4 = (v->unk_2C4 + 1) % 4;
-                if (v->unk_2C0 < 4) {
-                    v->unk_2C0 = v->unk_2C0 + 1;
+                v->trail_newest = (v->trail_newest + 1) % 4;
+                if (v->trail_count < 4) {
+                    v->trail_count = v->trail_count + 1;
                 }
             }
         }

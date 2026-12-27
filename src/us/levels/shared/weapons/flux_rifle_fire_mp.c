@@ -38,7 +38,7 @@ extern u8 *particle_spawn_burst(u8 *position, s32 life, f32 size, f32 start_size
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0xB8];
-    /* 0xB8 */ u8 *unk_B8;
+    /* 0xB8 */ u8 *parent;
 } FluxRifleFireMpData;
 
 
@@ -108,7 +108,7 @@ void flux_rifle_fire_mp_us(struct Moby *self, u8 *pos, s32 a2, s32 a3, s32 a4) {
         }) ^ 0x1D) == 0) {
         r = sniper_shot_spawn_mp_us(pos, &dir, obj->ratchet, a2, 1, a3, 0);
         if (r) {
-            r->unk_B8 = self;
+            r->parent = self;
         }
     } else {
         if (coll_line_us(&self->position, pos, 0, ((struct MpHero *)obj->ratchet)->unk_424, 0)) {
@@ -119,7 +119,7 @@ void flux_rifle_fire_mp_us(struct Moby *self, u8 *pos, s32 a2, s32 a3, s32 a4) {
         }
         r = sniper_shot_spawn_mp_us(pos, &dir, obj->ratchet, a2, 0, a3, a4);
         if (r) {
-            r->unk_B8 = self;
+            r->parent = self;
         }
     }
     {

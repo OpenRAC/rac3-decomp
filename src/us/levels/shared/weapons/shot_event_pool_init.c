@@ -11,7 +11,7 @@ typedef struct S_0066DE08i {
 
 typedef struct S_0066DE08 {
     u8 pad0[0x10];
-    ShotEventPoolInitView *unk_10;
+    ShotEventPoolInitView *moby;
     void (*fn14)(ShotEventPoolInitView *, s32);
     s32 unk_18;
 } S_0066DE08;
@@ -23,7 +23,7 @@ extern S_0066DE08i *moby_get_guber(ShotEventPoolInitView *);
 /* Calls the entry's callback with its target object once more than 0x104 ticks have passed since
  * its stored time, when the target is valid or its own slot is still in use. */
 void shot_event_expire_check_us(S_0066DE08 *a0) {
-    ShotEventPoolInitView *e = a0->unk_10;
+    ShotEventPoolInitView *e = a0->moby;
     S_0066DE08i *i;
     if (e != 0) {
         if (a0->fn14 != 0) {
@@ -33,7 +33,7 @@ void shot_event_expire_check_us(S_0066DE08 *a0) {
                 } else {
                     i = moby_get_guber(e);
                     if (i != 0 && i->unk_2C != 0) {
-                        a0->fn14(a0->unk_10, 0);
+                        a0->fn14(a0->moby, 0);
                     }
                 }
             }

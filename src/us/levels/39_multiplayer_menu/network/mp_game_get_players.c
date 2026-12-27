@@ -35,12 +35,12 @@ typedef struct {
 } GetPlayersRequest;
 typedef struct {
     u8 pad0[0x20];
-    u8 unk_20;
+    u8 roster_pending;
     u8 pad21[3];
     s32 code;
     u8 pad28[0x1644 - 0x28];
-    s32 unk_1644;
-    u8 unk_1648[1];
+    s32 roster_count;
+    u8 roster[1];
 } GetPlayersState;
 extern u8 mp_game_get_players_callback_us[];
 
@@ -56,55 +56,55 @@ u8 *mp_game_get_players_us(GetPlayersState *p, s32 a, s32 *out) {
     u8 *ret;
 
     g = mp_lobby_context_us;
-    p->unk_1644 = 0;
+    p->roster_count = 0;
     x.unk_00 = mp_game_message_id_us[0];
-    mp_strcpy_us(x.unk_15, g->unk_50);
+    mp_strcpy_us(x.unk_15, g->connection);
     x.unk_28 = a;
-    p->unk_20 = 1;
-    g->unk_01 = 1;
+    p->roster_pending = 1;
+    g->pending = 1;
     r = 1;
-    g->unk_08 = divide_u64_us(timer_ticks_us(), 0x24000);
+    g->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
     net_set_request_status_us(medius_send_game_player_list_us((u16 *)&x, mp_game_get_players_callback_us, 0));
     d = (struct MpNetworkState *)mp_network_state_us;
-    while (p->unk_20) {
+    while (p->roster_pending) {
         if (net_get_request_status_us() != 0 || d->error != 0) {
-            g->unk_10 = 0x2F;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x2F;
+            g->error = 0x2F;
+            if (g->first_error == 0) {
+                g->first_error = 0x2F;
             }
             r = 0;
         }
-        g->unk_1C = 1;
+        g->pumping = 1;
         mp_net_pump_us();
-        g->unk_1C = 0;
+        g->pumping = 0;
         if (!net_request_check_timeout_us((u8 *)g)) {
             r = 0;
             break;
         }
     }
-    g->unk_01 = 0;
-    p->unk_20 = 0;
+    g->pending = 0;
+    p->roster_pending = 0;
     code = p->code;
     if (code == 1) {
-        p->unk_1644 = 0;
+        p->roster_count = 0;
     } else if (code == -0x3DF || code == -0x3D1) {
-        g->unk_10 = 0x35;
-        if (g->unk_14 == 0) {
-            g->unk_14 = 0x35;
+        g->error = 0x35;
+        if (g->first_error == 0) {
+            g->first_error = 0x35;
         }
         r = 0;
     } else if (code < 0) {
-        g->unk_10 = 0x2F;
-        if (g->unk_14 == 0) {
-            g->unk_14 = 0x2F;
+        g->error = 0x2F;
+        if (g->first_error == 0) {
+            g->first_error = 0x2F;
         }
         r = 0;
     }
     ret = 0;
     *out = 0;
     if (r) {
-        *out = p->unk_1644;
-        ret = p->unk_1648;
+        *out = p->roster_count;
+        ret = p->roster;
     }
     return ret;
 }

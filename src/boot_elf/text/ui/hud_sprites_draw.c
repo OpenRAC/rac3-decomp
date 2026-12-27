@@ -30,14 +30,14 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_00386100);
 
 typedef struct {
     /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ f32 unk_10;
+    /* 0x10 */ f32 size;
     /* 0x14 */ u8 unk_14[0xC];
-    /* 0x20 */ HudSpriteOwner *unk_20;
-    /* 0x24 */ u8 unk_24;
-    /* 0x25 */ u8 unk_25;
+    /* 0x20 */ HudSpriteOwner *owner;
+    /* 0x24 */ u8 has_point;
+    /* 0x25 */ u8 view;
     /* 0x26 */ u8 unk_26[0xA];
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ f32 unk_34;
+    /* 0x30 */ f32 screen_x;
+    /* 0x34 */ f32 screen_y;
     /* 0x38 */ u8 unk_38[8];
 } QueuedHudSprite;
 typedef struct {
@@ -66,16 +66,16 @@ void reticle_markers_draw(s32 view) {
     if (D_00224BC0_00386108.n == 0) return;
     for (i = 0; i < D_00224BC0_00386108.n; i++) {
         sprite = &D_00224BC0_00386108.e[i];
-        if (sprite->unk_25 != view || sprite->unk_20 == 0 || sprite->unk_20->unk_20 == 0xFE || sprite->unk_20->unk_20 == 0xFD) continue;
-        if (sprite->unk_24 != 0) {
+        if (sprite->view != view || sprite->owner == 0 || sprite->owner->unk_20 == 0xFE || sprite->owner->unk_20 == 0xFD) continue;
+        if (sprite->has_point != 0) {
             world_to_screen(screen_pos, sprite);
             screen_pos[0] = (screen_pos[0] - (f32)screen_offset_x_00386108) * 0.0625f;
             screen_pos[1] = (screen_pos[1] - (f32)screen_offset_y_00386108) * 0.0625f;
         } else {
-            screen_pos[0] = (f32)screen_width * sprite->unk_30;
-            screen_pos[1] = (f32)screen_height * sprite->unk_34;
+            screen_pos[0] = (f32)screen_width * sprite->screen_x;
+            screen_pos[1] = (f32)screen_height * sprite->screen_y;
         }
-        if (split_screen_mode != 0) sprite->unk_10 *= 0.75f;
+        if (split_screen_mode != 0) sprite->size *= 0.75f;
         reticle_marker_draw(sprite, screen_pos[0], screen_pos[1]);
     }
     if (split_screen_mode == 0) D_00224BC0_00386108.n = 0;

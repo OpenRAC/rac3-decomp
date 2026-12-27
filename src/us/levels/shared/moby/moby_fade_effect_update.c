@@ -17,11 +17,11 @@ typedef struct {
     /* 0x31 */ u8 unk_31;
 } M31;
 typedef struct {
-    /* 0x00 */ f32 unk_00;
+    /* 0x00 */ f32 fade;
     /* 0x04 */ s32 colour;
     /* 0x08 */ struct Moby *moby;
-    /* 0x0C */ u8 unk_0C;
-    /* 0x0D */ u8 unk_0D;
+    /* 0x0C */ u8 no_particles;
+    /* 0x0D */ u8 fade_out;
     /* 0x0E */ s8 unk_0E;
     /* 0x0F */ u8 unk_0F;
 } MobyFadeEffectVars;
@@ -76,12 +76,12 @@ void moby_fade_effect_update_us(struct Moby *a0) {
         B = D_L01_001DD4A0[0];
         C = D_L01_001DD4A8[0];
         Dd = D_L01_001DD4B0_0034F5F0;
-        if (s->unk_0D != 0) {
-            s->unk_00 = 1.0f;
+        if (s->fade_out != 0) {
+            s->fade = 1.0f;
         } else {
-            *(s32 *)&s->unk_00 = 0;
+            *(s32 *)&s->fade = 0;
         }
-        if (s->unk_0C == 0) {
+        if (s->no_particles == 0) {
             for (i = 0; i < 30; i++) {
                 idx = i & 1;
                 o4 = idx * 4;
@@ -102,22 +102,22 @@ void moby_fade_effect_update_us(struct Moby *a0) {
         moby_set_state(a0, 1, -1);
         break;
     case 1:
-        s->moby->opacity = (s32)(s->unk_00 * 127.0f);
-        moby_set_colour_packed(s->moby, colour_lerp_us(0xF0FF2000, s->colour, s->unk_00));
+        s->moby->opacity = (s32)(s->fade * 127.0f);
+        moby_set_colour_packed(s->moby, colour_lerp_us(0xF0FF2000, s->colour, s->fade));
         mat3_from_euler_vu0_us((u8 *)s->moby + 0xC0, (u8 *)s->moby + 0xF0);
-        vec_set_length_us((u8 *)s->moby + 0xC0, (u8 *)s->moby + 0xC0, s->unk_00);
-        vec_set_length_us((u8 *)s->moby + 0xD0, (u8 *)s->moby + 0xD0, s->unk_00);
-        if (s->unk_0D == 0) {
-            approach_float_us(&s->unk_00, 1.0f, 0.033333335f);
-            if (s->unk_00 == 1.0f) {
+        vec_set_length_us((u8 *)s->moby + 0xC0, (u8 *)s->moby + 0xC0, s->fade);
+        vec_set_length_us((u8 *)s->moby + 0xD0, (u8 *)s->moby + 0xD0, s->fade);
+        if (s->fade_out == 0) {
+            approach_float_us(&s->fade, 1.0f, 0.033333335f);
+            if (s->fade == 1.0f) {
                 s->moby->mode_flags &= ~0x100;
                 s->moby->mode_flags &= ~2;
                 moby_set_colour_packed(s->moby, s->colour);
                 moby_remove_us(a0);
             }
         } else {
-            approach_float_us(&s->unk_00, 0.0f, 0.083333336f);
-            if (s->unk_00 == 0.0f) {
+            approach_float_us(&s->fade, 0.0f, 0.083333336f);
+            if (s->fade == 0.0f) {
                 s->moby->mode_flags &= ~0x100;
                 s->moby->mode_flags &= ~2;
                 moby_set_colour_packed(s->moby, s->colour);

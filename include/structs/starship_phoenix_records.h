@@ -12,8 +12,8 @@ struct Moby;
 /* Used by challenge_menu_update. */
 struct ChallengeMenuRecord {
     /* 0x000 */ u8 unk_00[0xff];
-    /* 0x0FF */ u8 unk_FF;
-    /* 0x100 */ f32 unk_100;
+    /* 0x0FF */ u8 challenge;
+    /* 0x100 */ f32 next_phase;
     /* 0x104 */ u8 unk_104[0xe];
     /* 0x112 */ u8 unk_112;
 };
@@ -22,9 +22,9 @@ struct ChallengeMenuRecord {
 struct ChallengeSpawnerReleaseRecord {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ vu0_v4 unk_10;
-    /* 0x20 */ u8 unk_20;
+    /* 0x20 */ u8 state;
     /* 0x21 */ u8 unk_21[2];
-    /* 0x23 */ u8 unk_23;
+    /* 0x23 */ u8 opacity;
     /* 0x24 */ u8 unk_24[0xd4];
     /* 0xF8 */ f32 rotation_z;
 };
@@ -42,7 +42,7 @@ struct LobberEnemyRecord {
 /* Used by lobber_enemy_set_state. */
 struct LobberEnemyVars2 {
     /* 0x000 */ u8 unk_00[0x188];
-    /* 0x188 */ s32 unk_188;
+    /* 0x188 */ s32 walker_flags;
     /* 0x18C */ u8 unk_18C[0x178];
     /* 0x304 */ s32 unk_304;
     /* 0x308 */ u8 unk_308[8];
@@ -77,9 +77,9 @@ struct ItemOwnedRecord {
 
 /* Used by vr_course_pad_update. */
 struct VrCoursePadVars {
-    /* 0x00 */ s32 unk_00;
+    /* 0x00 */ s32 moby_index;
     /* 0x04 */ s32 cuboid_index;
-    /* 0x08 */ s32 unk_08;
+    /* 0x08 */ s32 moby_index2;
 };
 
 /* Used by challenge_enemy_steer_around. */
@@ -123,13 +123,13 @@ struct LobberEnemyDrawRingArg0 {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ vu0_v4 pos;
     /* 0x20 */ u8 unk_20[0x48];
-    /* 0x68 */ void *unk_68;
+    /* 0x68 */ void *pvar;
 };
 
 /* Used by lunger_enemy_draw_ring. */
 struct LungerEnemyDrawRingRecord {
     /* 0x000 */ u8 unk_00[0x454];
-    /* 0x454 */ f32 unk_454;
+    /* 0x454 */ f32 scroll;
     /* 0x458 */ u8 unk_458[0x3];
     /* 0x45B */ u8 unk_45B;
 };
@@ -163,7 +163,7 @@ struct SprayerEnemyDrawRingArg0 {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ vu0_v4 pos;
     /* 0x20 */ u8 unk_20[0x48];
-    /* 0x68 */ void *unk_68;
+    /* 0x68 */ void *pvar;
 };
 
 /* Used by challenge_award_prize and challenge_group_apply. */

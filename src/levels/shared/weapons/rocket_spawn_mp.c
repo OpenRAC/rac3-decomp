@@ -277,13 +277,13 @@ RocketMoby *rocket_spawn_mp(struct Moby *launcher, vu0_v4 *pos, struct Moby *tar
         struct DamageRecord *r = moby_damage_record(target);
 
         if (r != 0) {
-            r->unk_1E |= 0x80;
-            if (r->unk_0B[0] != 0) {
+            r->target_flags |= 0x80;
+            if (r->no_homing != 0) {
                 vars->unk_26 = 0;
             }
         }
     }
-    vars->unk_24 = 95.0f / speed;
+    vars->timer = 95.0f / speed;
     if (target != 0) {
         vec_scale((vu0_q *)&v20, (vu0_q *)&target->matrix[2], target_height);
         vec_add_ab(&v20, &target->position, &v20);
@@ -477,7 +477,7 @@ void rocket_update_mp(struct Moby *rocket) {
     if (vars->unk_64 != -1 && vars->unk_6D == 0 && vars->unk_6F == 0 && vars->state != 2) {
         if (vars->state != 4) can_hit = 0;
     }
-    if (target != 0 && ((frame_count_mp & 3) != 0 || (vars->state == 2 && vars->unk_6D == 0)) && vars->unk_24 < 0x128
+    if (target != 0 && ((frame_count_mp & 3) != 0 || (vars->state == 2 && vars->unk_6D == 0)) && vars->timer < 0x128
         && (s8)target->state >= 0 && vars->unk_26 != 0) {
         vu0_q vE0;
         vu0_q vF0;
@@ -554,7 +554,7 @@ void rocket_update_mp(struct Moby *rocket) {
             if (range <= vars->unk_18 && can_hit != 0) {
                 if (coll_line(&rocket->position, &target_pos, 0x12, ((RocketHero *)vars->owner)->body_moby, 0) == 0) {
                     *(vu0_q *)&coll_result.pos = *(vu0_q *)&target_pos;
-                    coll_result.count = -1;
+                    coll_result.surface = -1;
                     proximity_hit = 1;
                     coll_result.moby = target;
                 }
@@ -676,7 +676,7 @@ void rocket_update_mp(struct Moby *rocket) {
                 hit_target = 1;
             }
         }
-    } else if (coll_result.count > 0) {
+    } else if (coll_result.surface > 0) {
         rocket->class_byte = hitpos;
         rocket->position = coll_result.pos;
     }
@@ -686,7 +686,7 @@ checked:
         rocket->class_byte = 1;
         *(vu0_q *)&coll_result.pos = *(vu0_q *)&rocket->position;
         coll_result.moby = rocket;
-        coll_result.count = -1;
+        coll_result.surface = -1;
     }
     if (vars->unk_6E != 0 && vars->state == 2) {
         /* Dead store (hitpos is 1 already), for sched1: with a set of hitpos in this block sched1 keeps
@@ -697,7 +697,7 @@ checked:
         rocket->class_byte = hitpos = 1; /* FAKEMATCH: dead store to hitpos (already 1), keeps sched1's order in this block */
         *(vu0_q *)&coll_result.pos = *(vu0_q *)&target_pos;
         coll_result.moby = target;
-        coll_result.count = -1;
+        coll_result.surface = -1;
     }
     if (rocket->class_byte != 0) {
         s32 aim;
@@ -722,7 +722,7 @@ checked:
         moby_play_sound_mp(0, 0, rocket);
         gravity_up_at_mp(&rocket->position, &u80.v, 1);
         aim = 1;
-        if (coll_result.moby != 0 && coll_result.count <= 0) {
+        if (coll_result.moby != 0 && coll_result.surface <= 0) {
             vec_sub_ba(&uC0.v, (u8 *)vars->owner + 0x23A0, &rocket->position);
             vec_set_length(&uC0.v, &uC0.v, 1.0f);
         } else {
@@ -746,7 +746,7 @@ checked:
         moby_remove(rocket);
         return;
     }
-    if (timer_tick_short(&vars->unk_24) == 0 && !(90.0f < vec_distance_xy(&rocket->position, &((RocketHero *)vars->owner)->pos))) {
+    if (timer_tick_short(&vars->timer) == 0 && !(90.0f < vec_distance_xy(&rocket->position, &((RocketHero *)vars->owner)->pos))) {
         return;
     }
     if (vars->unk_64 != -1 && vars->unk_6D != 0) {

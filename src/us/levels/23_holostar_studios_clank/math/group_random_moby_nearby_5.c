@@ -11,9 +11,9 @@
  */
 typedef struct {
     u8 pad0[0xA8];
-    s32 unk_A8;
+    s32 flags;
     u8 padAC[0x2C8 - 0xAC];
-    s32 unk_2C8;
+    s32 mode;
     u8 pad2CC[0x310 - 0x2CC];
     vu0_q unk_310;
     vu0_v4 unk_320;
@@ -51,28 +51,28 @@ extern s32 walker_move_by(struct Enemy1be3Record *, vu0_q *);
 void enemy_1be3_move_us(void *owner, void *p, int z, float f, float g)
 {
     struct Enemy1be3Record *m = owner;
-    Vars *v = m->unk_68;
+    Vars *v = m->pvar;
     vu0_v4 d;
     vu0_q e;
     f32 t;
 
-    if (z != v->unk_2C8) {
+    if (z != v->mode) {
         if (z == 2) {
-            m->unk_48 = enemy_1be3_retreat_speed_scale_us;
+            m->anim_speed = enemy_1be3_retreat_speed_scale_us;
         }
         if (enemy_1be3_slow_motion_us != 0) {
-            m->unk_48 = 0.1f;
+            m->anim_speed = 0.1f;
         }
-        walker_set_params(m, enemy_1be3_accelerations_us[z] * m->unk_48, enemy_1be3_max_speeds_us[z] * m->unk_48,
-                          m->unk_48 * 0.00349065871f, m->unk_48 * 0.104719765f);
+        walker_set_params(m, enemy_1be3_accelerations_us[z] * m->anim_speed, enemy_1be3_max_speeds_us[z] * m->anim_speed,
+                          m->anim_speed * 0.00349065871f, m->anim_speed * 0.104719765f);
         if (z == 3) {
             v->unk_310 = *(vu0_q *)&m->unk_10;
-            v->unk_A8 = 0x514;
+            v->flags = 0x514;
         } else {
-            v->unk_A8 = 0;
+            v->flags = 0;
         }
     }
-    v->unk_2C8 = z;
+    v->mode = z;
     switch (z) {
     case 0:
         walker_step_in_place_yaw(m, f);

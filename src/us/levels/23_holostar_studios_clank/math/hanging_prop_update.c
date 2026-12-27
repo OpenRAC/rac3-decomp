@@ -16,7 +16,7 @@ typedef struct {
 } Cls_3A8028;
 typedef struct {
     /* 0x00 */ u8 pad0[0x2C];
-    /* 0x2C */ f32 unk_2C;
+    /* 0x2C */ f32 damage;
 } Hit_3A8028;
 typedef struct {
     u8 pad0[0x10];
@@ -47,20 +47,20 @@ typedef struct {
 } Moby_3A8028;
 typedef struct {
     s32 id;
-    s32 unk_04;
-    f32 unk_08;
-    f32 unk_0C;
+    s32 shrub_group;
+    f32 ground_z;
+    f32 health;
     u8 pad10[4];
-    f32 unk_14;
-    s32 unk_18;
-    s32 unk_1C;
-    s32 unk_20;
+    f32 fall_speed;
+    s32 shake_timer;
+    s32 sound_slot;
+    s32 kind;
     u8 pad24[8];
-    s32 unk_2C;
-    f32 unk_30;
-    f32 unk_34;
+    s32 dust_alpha;
+    f32 rest_x;
+    f32 rest_y;
     u8 pad38[0x18];
-    u8 unk_50[0x10];
+    u8 links[0x10];
 } Vars_3A8028;
 
 extern struct Hero hero_us;
@@ -143,8 +143,8 @@ void hanging_prop_update_us(Moby_3A8028 *self)
         func_U_003A7F48(self);
         break;
     case 1:
-        func_U_003EE938(&v->unk_18);
-        if (falling_scenery_kinds_us[v->unk_20].oclass == 0x1D20 &&
+        func_U_003EE938(&v->shake_timer);
+        if (falling_scenery_kinds_us[v->kind].oclass == 0x1D20 &&
             (frame_counter_holostar & 3) == (((s32)self >> 8) & 3)) {
             for (i = 0; i < 3; i++) {
                 func_U_003EED68(&a, &falling_scenery_smoke_offsets_us[i], self->scale / self->cls->unk_24);
@@ -161,13 +161,13 @@ void hanging_prop_update_us(Moby_3A8028 *self)
         }
         h = (Hit_3A8028 *)func_U_00426F80(self, -1, 0);
         if (h != 0) {
-            if (D_L23_001DECC0_3A6870 >= prop_hit_sound_ready_frame_holostar_us && v->unk_18 <= 0 && 3.0f < h->unk_2C) {
+            if (D_L23_001DECC0_3A6870 >= prop_hit_sound_ready_frame_holostar_us && v->shake_timer <= 0 && 3.0f < h->damage) {
                 func_U_00488B48(1, 0x10, self);
-                v->unk_0C -= h->unk_2C;
-                v->unk_18 = shake_duration_holostar_us;
-                prop_hit_sound_ready_frame_holostar_us = frame_counter_holostar + v->unk_18;
+                v->health -= h->damage;
+                v->shake_timer = shake_duration_holostar_us;
+                prop_hit_sound_ready_frame_holostar_us = frame_counter_holostar + v->shake_timer;
                 self->mode_flags &= ~0x10;
-                if (hero_us.pos.z - v->unk_08 < 0.5f) {
+                if (hero_us.pos.z - v->ground_z < 0.5f) {
                     f32 ra, rs, rt;
 
                     ra = func_U_003EF368(hero_us.hand_history[14][1].x - self->pos.x, hero_us.hand_history[14][1].y - self->pos.y);
@@ -200,28 +200,28 @@ void hanging_prop_update_us(Moby_3A8028 *self)
                         k.z = -0.083333336f;
                         func_U_00441630(&a, &m, &k, func_U_003EFEF8(0x80202020, 0x80707070, func_U_004235B0(0.0f, 1.0f)), 0x40707070, 5, (func_U_00423538(0x1E) + 0x1E), 5, -1);
                         sz = func_U_004235B0(0.05f, 0.2f);
-                        zf = v->unk_08 - 1.0f;
+                        zf = v->ground_z - 1.0f;
                         func_U_0044FD88(&a, &m, 0, 0x80606060, sz, zf, func_U_00423568(1, 2), 0.0027777778f);
                     }
                 }
             }
             self->hit = 0xFF;
         }
-        if (v->unk_18 > 0) {
+        if (v->shake_timer > 0) {
             f32 an = func_U_004235B0(-3.1415927f, 3.1415927f);
             f32 ss;
-            f32 tt = (f32)(v->unk_18 - 1) / (f32)shake_duration_holostar_us;
+            f32 tt = (f32)(v->shake_timer - 1) / (f32)shake_duration_holostar_us;
             tt = tt * 0.20000002f;
-            a.x = v->unk_30 - self->pos.x + tt * func_U_003EF2A0(an);
-            a.y = v->unk_34 - self->pos.y + tt * func_U_003EF2B8(an);
+            a.x = v->rest_x - self->pos.x + tt * func_U_003EF2A0(an);
+            a.y = v->rest_y - self->pos.y + tt * func_U_003EF2B8(an);
             a.z = 0.0f;
             a.w = 1.0f;
             vec_add_ab(&self->pos, &self->pos, &a);
-            func_U_0042F510(self, v->unk_50);
+            func_U_0042F510(self, v->links);
             ss = self->scale * 0.5f / self->cls->unk_24;
             for (k5 = 5; k5 >= 0; k5--) {
                 a = self->pos;
-                a.z = func_U_004235B0(v->unk_08, self->pos.z);
+                a.z = func_U_004235B0(v->ground_z, self->pos.z);
                 if (func_U_00423538(2) != 0) {
                     a.x += (f32)(func_U_00423568(0, 1) * 2 - 1) * (ss + 0.20000002f);
                     a.y += func_U_004235B0(-ss, ss);
@@ -239,15 +239,15 @@ void hanging_prop_update_us(Moby_3A8028 *self)
                 func_U_00441630(&a, &b, &c, func_U_003EFEF8(0x60202020, 0x60707070, func_U_004235B0(0.0f, 1.0f)), 0x30707070, 5, (func_U_00423538(0x1E) + 0x1E), 5, -1);
             }
         }
-        if (v->unk_0C <= 0.0f)
+        if (v->health <= 0.0f)
             func_U_00424BF8((u8 *)self, 2, -1);
         break;
     case 2:
         if (func_U_00436868((u8 *)self) != 0) {
             u8 *st;
 
-            v->unk_1C = func_U_00488B48(0, 0x14, self);
-            v->unk_14 = 0;
+            v->sound_slot = func_U_00488B48(0, 0x14, self);
+            v->fall_speed = 0;
             st = camera_transform_holostar_us;
             self->update_dist = 0xFF;
             ((struct HangingPropRecord *)st)->unk_20 = 0.1f;
@@ -255,13 +255,13 @@ void hanging_prop_update_us(Moby_3A8028 *self)
             ((struct HangingPropRecord *)st)->unk_2C = 0;
         }
         ang = func_U_004235B0(-3.1415927f, 3.1415927f);
-        v->unk_14 += 0.0016666667f;
-        a.x = v->unk_30 - self->pos.x + func_U_003EF2A0(ang) * 0.20000002f;
-        a.y = v->unk_34 - self->pos.y + func_U_003EF2B8(ang) * 0.20000002f;
-        a.z = -v->unk_14;
+        v->fall_speed += 0.0016666667f;
+        a.x = v->rest_x - self->pos.x + func_U_003EF2A0(ang) * 0.20000002f;
+        a.y = v->rest_y - self->pos.y + func_U_003EF2B8(ang) * 0.20000002f;
+        a.z = -v->fall_speed;
         a.w = 1.0f;
         vec_add_ab(&self->pos, &self->pos, &a);
-        func_U_0042F510(self, v->unk_50);
+        func_U_0042F510(self, v->links);
         s = self->scale * 0.5f / self->cls->unk_24;
         if ((frame_counter_holostar & 7) == (((s32)self >> 8) & 7)) {
             f32 z;
@@ -270,16 +270,16 @@ void hanging_prop_update_us(Moby_3A8028 *self)
             r = func_U_00423568(0, i2 - 1);
             func_U_00419828(self, r, &b);
             c = self->pos;
-            z = func_U_004235B0(v->unk_08, self->pos.z);
+            z = func_U_004235B0(v->ground_z, self->pos.z);
             qzero(&d);
             c.z = z - (b.z - self->pos.z);
             b.z = z;
             vec_sub_ab(&e, &b, &self->pos);
-            e.z = -v->unk_14 * 0.5f;
+            e.z = -v->fall_speed * 0.5f;
             func_U_003EEFC8(&e, &e, func_U_004235B0(0.016666668f, 0.13333334f));
             e.w = 1.0f;
             lim = func_U_004235B0(-10.0f, 10.0f);
-            if (falling_scenery_kinds_us[v->unk_20].unk_10 != 0 && func_U_00423538(2) != 0) {
+            if (falling_scenery_kinds_us[v->kind].unk_10 != 0 && func_U_00423538(2) != 0) {
                 func_U_003D8A68(self, 2, self->oclass, r, &c, &d, &e, 0xFF, lim, 10.0f, 0xB4, 0, 0x80);
             } else {
                 g = c;
@@ -300,7 +300,7 @@ void hanging_prop_update_us(Moby_3A8028 *self)
         }
         for (i2b = 0; i2b < 3; i2b++) {
             b = self->pos;
-            b.z = func_U_004235B0(v->unk_08, self->pos.z);
+            b.z = func_U_004235B0(v->ground_z, self->pos.z);
             if (func_U_00423538(2) != 0) {
                 b.x += (f32)(func_U_00423568(0, 1) * 2 - 1) * s;
                 b.y += func_U_004235B0(-s, s);
@@ -309,38 +309,38 @@ void hanging_prop_update_us(Moby_3A8028 *self)
                 b.x += func_U_004235B0(-s, s);
             }
             vec_sub_ab(&c, &b, &self->pos);
-            c.z = func_U_004235B0(-v->unk_14, s);
+            c.z = func_U_004235B0(-v->fall_speed, s);
             func_U_003EEFC8(&c, &c, func_U_004235B0(0.016666668f, 0.13333334f));
             qzero(&d);
             c.w = 0.4f;
             d.w = 3.0f;
             vec_sub_ab(&e, &b, &self->pos);
             vec_add_ab(&e, &e, &a);
-            e.z = func_U_004235B0(-v->unk_14, 0.0f);
+            e.z = func_U_004235B0(-v->fall_speed, 0.0f);
             func_U_003EEFC8(&e, &e, func_U_004235B0(0.0f, 0.13333334f));
             e.w = func_U_004235B0(0.05f, 0.2f);
             func_U_00441630(&b, &c, &d, 0x75000000, 0x60404040, 5, 10, 10, -1);
             if (frame_counter_holostar & 1) {
-                f32 zf = v->unk_08 - 1.0f;
+                f32 zf = v->ground_z - 1.0f;
 
                 func_U_0044FD88(&b, &e, 0, 0x80606060, e.w, zf, func_U_00423568(1, 2), 0.0027777778f);
             } else {
                 f32 zf;
 
-                b.z = v->unk_08;
+                b.z = v->ground_z;
                 e.z = func_U_004235B0(0.0f, 0.13333334f);
-                zf = v->unk_08 - 1.0f;
+                zf = v->ground_z - 1.0f;
                 func_U_0044FD88(&b, &e, 0, 0x80606060, e.w, zf, func_U_00423568(1, 2), 0.0027777778f);
             }
-            b.z = v->unk_08 + func_U_004235B0(0.0f, (self->pos.z - v->unk_08) * 0.5f);
+            b.z = v->ground_z + func_U_004235B0(0.0f, (self->pos.z - v->ground_z) * 0.5f);
             c.z = 0.0f;
             func_U_00441630(&b, &c, &d, func_U_003EFEF8(0x80202020, 0x80707070, func_U_004235B0(0.0f, 1.0f)), 0x40707070, 5, (func_U_00423538(0x1E) + 0x1E), 5, -1);
         }
-        if (self->pos.z < v->unk_08)
+        if (self->pos.z < v->ground_z)
             func_U_00424BF8((u8 *)self, 3, -1);
         t2 = (f32)self->timer / 60.0f;
         t2 = 1.0f < t2 ? 1.0f : t2;
-        v->unk_2C = func_U_00427B60(0, 0x70, t2);
+        v->dust_alpha = func_U_00427B60(0, 0x70, t2);
         func_U_003E5670(func_U_003A8490, (u8 *)self);
         break;
     case 3:
@@ -354,17 +354,17 @@ void hanging_prop_update_us(Moby_3A8028 *self)
             self->unk_F8 = func_U_00423668();
             self->bangles = 0;
             self->mode_flags &= 0xFFBE;
-            self->pos.z = v->unk_08 + self->scale / self->cls->unk_24 * 0.094f;
-            self->scale *= falling_scenery_kinds_us[v->unk_20].unk_0C;
-            if (v->unk_1C != -1) {
-                q = sound_slots_base_us + (v->unk_1C << 7);
+            self->pos.z = v->ground_z + self->scale / self->cls->unk_24 * 0.094f;
+            self->scale *= falling_scenery_kinds_us[v->kind].unk_0C;
+            if (v->sound_slot != -1) {
+                q = sound_slots_base_us + (v->sound_slot << 7);
                 if (((struct SoundSlot *)q)->owner == self && q[0xD0] != 0)
-                    func_U_004887D0(v->unk_1C);
+                    func_U_004887D0(v->sound_slot);
             }
-            v->unk_1C = -1;
-            if (v->unk_04 >= 0) {
-                p = shrub_groups_holostar_us[v->unk_04];
-                while (p != 0 && ((s16)p[-1] >= 0 || p == shrub_groups_holostar_us[v->unk_04])) {
+            v->sound_slot = -1;
+            if (v->shrub_group >= 0) {
+                p = shrub_groups_holostar_us[v->shrub_group];
+                while (p != 0 && ((s16)p[-1] >= 0 || p == shrub_groups_holostar_us[v->shrub_group])) {
                     u8 *ent = shrub_instances_holostar_us + ((*p & 0x7FFF) << 5);
 
                     if (ent == 0)
@@ -393,7 +393,7 @@ void hanging_prop_update_us(Moby_3A8028 *self)
                 a = self->pos;
                 a.x += func_U_004235B0(-sc, sc) * 0.8f;
                 a.y += func_U_004235B0(-sc, sc) * 0.8f;
-                a.z = v->unk_08;
+                a.z = v->ground_z;
                 vec_sub_ab(&b, &a, &self->pos);
                 b.z = func_U_004235B0(1.0f, 4.0f * sc);
                 func_U_003EEFC8(&b, &b, func_U_004235B0(0.016666668f, 0.13333334f) * 2.0f);
@@ -406,7 +406,7 @@ void hanging_prop_update_us(Moby_3A8028 *self)
         a = self->pos;
         a.x += func_U_004235B0(-sc, sc) * 0.5f;
         a.y += func_U_004235B0(-sc, sc) * 0.5f;
-        a.z = v->unk_08;
+        a.z = v->ground_z;
         vec_sub_ab(&b, &self->pos, &a);
         func_U_003EED68(&b, &b, 1.0f / 60.0f);
         b.z = func_U_004235B0(0.016666668f, 0.13333334f);
@@ -419,7 +419,7 @@ void hanging_prop_update_us(Moby_3A8028 *self)
             self->mode_flags = (self->mode_flags & 0xD7FF) | 2;
         t3 = (f32)self->timer / 120.0f;
         t3 = 1.0f < t3 ? 1.0f : t3;
-        v->unk_2C = func_U_00427B60(0x70, 0, t3);
+        v->dust_alpha = func_U_00427B60(0x70, 0, t3);
         func_U_003E5670(func_U_003A8490, (u8 *)self);
         break;
     }

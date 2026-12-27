@@ -195,8 +195,8 @@ void laser_l22_beam_trace(struct Moby *emitter, LaserL22BeamTraceLaserEmitterVar
             moby_set_triggered(hp, 1);
             i2 = *(s32 *)h->moby->pvar;
             if (i2 != -1) h->moby = (struct Moby *)(moby_array + (i2 << 8));
-            if ((beams->unk_24 != -1 && (u8 *)h->moby == moby_array + (beams->unk_24 << 8)) ||
-                (beams->unk_28 != -1 && (u8 *)h->moby == moby_array + (beams->unk_28 << 8))) {
+            if ((beams->moby_index != -1 && (u8 *)h->moby == moby_array + (beams->moby_index << 8)) ||
+                (beams->moby_index2 != -1 && (u8 *)h->moby == moby_array + (beams->moby_index2 << 8))) {
                 t1 = coll_hit_result.moby;
             }
             if (t1 == 0) {
@@ -207,7 +207,7 @@ void laser_l22_beam_trace(struct Moby *emitter, LaserL22BeamTraceLaserEmitterVar
             laser_receiver_get_point(t1, &v80);
             if (laser_path_reaches(segment, &v80, &v80)) {
                 qcopy_00351D20(&segment->b, &v80);
-                beams->unk_08 = t1;
+                beams->target = t1;
                 laser_receiver_set_lit(t1, emitter, 1);
                 beam_info->st = 3;
                 break;
@@ -227,10 +227,10 @@ void laser_l22_beam_trace(struct Moby *emitter, LaserL22BeamTraceLaserEmitterVar
                     if (coll_ignore_list_add(laser_ignore_list, &laser_ignore_count, h->moby) == 0) break;
                     continue;
                 }
-                if (beams->unk_30 != 0) {
-                    t2 = beams->unk_30;
-                } else if ((beams->unk_24 != -1 && (u8 *)coll_hit_result.moby == moby_array + (beams->unk_24 << 8)) ||
-                           (beams->unk_28 != -1 && coll_hit_result.moby == moby_array + (beams->unk_28 << 8))) {
+                if (beams->tgt != 0) {
+                    t2 = beams->tgt;
+                } else if ((beams->moby_index != -1 && (u8 *)coll_hit_result.moby == moby_array + (beams->moby_index << 8)) ||
+                           (beams->moby_index2 != -1 && coll_hit_result.moby == moby_array + (beams->moby_index2 << 8))) {
                     t2 = coll_hit_result.moby;
                 }
             } else {
@@ -242,8 +242,8 @@ void laser_l22_beam_trace(struct Moby *emitter, LaserL22BeamTraceLaserEmitterVar
                     continue;
                 }
                 t2 = 0;
-                if ((beams->unk_24 != -1 && b68->unk_12C == moby_array + (beams->unk_24 << 8)) ||
-                    (beams->unk_28 != -1 && b68->unk_12C == moby_array + (beams->unk_28 << 8))) {
+                if ((beams->moby_index != -1 && b68->unk_12C == moby_array + (beams->moby_index << 8)) ||
+                    (beams->moby_index2 != -1 && b68->unk_12C == moby_array + (beams->moby_index2 << 8))) {
                     t2 = b68->unk_12C;
                 }
             }
@@ -255,7 +255,7 @@ void laser_l22_beam_trace(struct Moby *emitter, LaserL22BeamTraceLaserEmitterVar
             laser_receiver_get_point(t2, &v80);
             if (laser_path_reaches(segment, &v80, &v80)) {
                 qcopy_00351D20(&segment->b, &v80);
-                beams->unk_08 = t2;
+                beams->target = t2;
                 laser_receiver_set_lit(t2, emitter, 1);
                 beam_info->st = 3;
                 break;
@@ -326,17 +326,17 @@ void laser_l22_beam_trace(struct Moby *emitter, LaserL22BeamTraceLaserEmitterVar
         if (coll_hit_result.moby == hero.body_moby) {
             if (hero.invulnerable_frames >= 2) continue;
         } else if (moby_is_class_500_to_540(coll_hit_result.moby) != 0 || ((u2 = (u8 *)coll_hit_result.moby->pclass) != 0 && u2[0x46] == 0x16)) {
-            if (coll_hit_result.moby == beam_info->unk_08 && level_frame_count - beam_info->unk_0C < 50) continue;
+            if (coll_hit_result.moby == beam_info->moby && level_frame_count - beam_info->time < 50) continue;
         } else {
             r2 = moby_damage_record(coll_hit_result.moby);
             if (r2 == 0) {
-                if (coll_hit_result.moby == beam_info->unk_08 && level_frame_count - beam_info->unk_0C < 50) continue;
+                if (coll_hit_result.moby == beam_info->moby && level_frame_count - beam_info->time < 50) continue;
             } else {
-                if (r2->attacker == emitter && r2->unk_1C < 0x31) continue;
+                if (r2->attacker == emitter && r2->attacker_frames < 0x31) continue;
             }
         }
-        beam_info->unk_08 = coll_hit_result.moby;
-        beam_info->unk_0C = level_frame_count;
+        beam_info->moby = coll_hit_result.moby;
+        beam_info->time = level_frame_count;
         class_sound_play(2, 0, coll_hit_result.moby, 0x1937);
     }
     if (redirect) {

@@ -15,17 +15,17 @@ void moby_random_idle_anim_update_us(struct MobyRandomIdleRecord *arg0) {
     u8 temp_s0;
     u8 temp_s0_3;
 
-    if ((arg0->unk_20) == 0) {
+    if ((arg0->state) == 0) {
         temp_s0 = arg0->temp_s0;
         if (temp_s0 != rand_below_us(4)) {
             temp_s1 = rand_below_us(4);
             temp_s0_2 = rand_below_us(2);
             moby_anim_blend_us(arg0, temp_s1, temp_s0_2, rand_below_us(0xA));
         }
-        arg0->unk_20 = 1U;
+        arg0->state = 1U;
     }
-    if ((arg0->unk_20) == 1) {
-        if ((arg0->unk_60) & 2) {
+    if ((arg0->state) == 1) {
+        if ((arg0->anim_flags) & 2) {
             temp_s0_3 = arg0->temp_s0;
             if (temp_s0_3 != rand_below_us(4)) {
                 moby_anim_blend_us(arg0, rand_below_us(4), 0, 0x14);

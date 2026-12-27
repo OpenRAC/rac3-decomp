@@ -26,8 +26,8 @@ s32 font_string_height(u8 *str, s32 len, f32 scale) {
         } else {
             f32 glyph_height, y_offset, bottom;
             i += font_decode_char(str, i, &code);
-            glyph_height = (f32)((((FontGlyph *)current_font_tables[0])[code].unk_04 >> 17) & 0x3F) * scale;
-            y_offset = (f32)((((FontGlyph *)current_font_tables[0])[code].unk_04 >> 9) & 0xFF) * scale;
+            glyph_height = (f32)((((FontGlyph *)current_font_tables[0])[code].metrics >> 17) & 0x3F) * scale;
+            y_offset = (f32)((((FontGlyph *)current_font_tables[0])[code].metrics >> 9) & 0xFF) * scale;
             bottom = glyph_height + y_offset * 0.25f;
             if (max_bottom < bottom) max_bottom = bottom;
         }
@@ -52,7 +52,7 @@ s32 font_string_width(u8 *str, s32 len, f32 scale) {
     codes[1] = 0;
     font_decode_char(str, 0, &codes[0]);
     kern = 0.0f;
-    left_edge = (f32)(-(s32)(((FontGlyph *)current_font_tables[0])[codes[0]].unk_00 >> 25)) * quarter_scale;
+    left_edge = (f32)(-(s32)(((FontGlyph *)current_font_tables[0])[codes[0]].page_and_kerning >> 25)) * quarter_scale;
     width = 0.0f;
     more = 1;
     i = 0;
@@ -64,9 +64,9 @@ s32 font_string_width(u8 *str, s32 len, f32 scale) {
             f32 w, bearing, spacing, advance;
             i += font_decode_char(str, i, &codes[0]);
             glyph = &((FontGlyph *)current_font_tables[0])[codes[0]];
-            w = (f32)((glyph->unk_04 >> 23) & 0x3F) * scale;
-            bearing = (f32)(s32)(((glyph->unk_00 >> 25) + 2) & 0xFC) * quarter_scale;
-            spacing = (f32)(((glyph->unk_04 >> 29) + 2) & 0xFC);
+            w = (f32)((glyph->metrics >> 23) & 0x3F) * scale;
+            bearing = (f32)(s32)(((glyph->page_and_kerning >> 25) + 2) & 0xFC) * quarter_scale;
+            spacing = (f32)(((glyph->metrics >> 29) + 2) & 0xFC);
             width += w - bearing;
             advance = (kern + spacing) * quarter_scale;
             if (i != len - 1) {
@@ -75,8 +75,8 @@ s32 font_string_width(u8 *str, s32 len, f32 scale) {
                 next_code = codes[1];
                 if (next_code >= 0x10) {
                     f32 t;
-                    if (glyph->unk_00 & 0xFFF0) {
-                        FontKerningPair *pairs = (FontKerningPair *)((u8 *)current_font_tables[1] + ((glyph->unk_00 >> 2) & 0x3FFC));
+                    if (glyph->page_and_kerning & 0xFFF0) {
+                        FontKerningPair *pairs = (FontKerningPair *)((u8 *)current_font_tables[1] + ((glyph->page_and_kerning >> 2) & 0x3FFC));
                         s32 r;
                         t = width + advance;
                         if (pairs != 0) {

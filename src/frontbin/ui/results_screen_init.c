@@ -100,7 +100,7 @@ s32 results_screen_init(s32 title, s32 show_tally) {
     screen->value38 = hero_data->unk_1B1C;
     screen->value3_c = hero_data->unk_1B18;
     screen->enabled = show_tally;
-    if (show_tally != 0 && hero_data->unk_1AF8 != 0) {
+    if (show_tally != 0 && hero_data->unavailable != 0) {
         screen->enabled = 0;
     }
     results_screen_state->argument = title;

@@ -41,20 +41,20 @@ void holostar_boss_move_us(struct Moby *m, vu0_v4 *target, s32 mode, f32 speed)
     v->unk_300 = mode;
     walker_set_params(m, D_L23_001DE338_003B22B0[mode], D_L23_001DE328_003B22B0[mode], holostar_boss_turn_accelerations_us[mode], holostar_boss_turn_speeds_us[mode]);
     if (v->unk_300 == 3) {
-        v->unk_A8 |= 0x514;
-        v->unk_78 = 20.0f;
-        v->unk_9C = 0.0f;
-        v->unk_7C = 20.0f;
-        v->unk_80 = 1.5707964f;
+        v->walker.flags |= 0x514;
+        v->walker.step_up = 20.0f;
+        v->walker.gravity = 0.0f;
+        v->walker.step_down = 20.0f;
+        v->walker.max_slope = 1.5707964f;
         v->vel_x -= 0.0027222224f;
         approach_eased_us(&v->pos_x, &v->vel_x, v->target, 0.0055555557f, 0.0055555557f, 0.33333334f);
         target->z = v->unk_378 + v->pos_x;
     } else {
-        v->unk_A8 &= ~0x514;
-        v->unk_9C = 0.0027222224f;
-        v->unk_78 = 1.5f;
-        v->unk_7C = 1.5f;
-        v->unk_80 = 1.3962634f;
+        v->walker.flags &= ~0x514;
+        v->walker.gravity = 0.0027222224f;
+        v->walker.step_up = 1.5f;
+        v->walker.step_down = 1.5f;
+        v->walker.max_slope = 1.3962634f;
     }
     t = *target;
     if (v->unk_300 == 3) {
@@ -62,18 +62,18 @@ void holostar_boss_move_us(struct Moby *m, vu0_v4 *target, s32 mode, f32 speed)
         walker_step(m, &t, speed);
         walker_turn_towards(m, speed);
     } else {
-        if (mode == 0 || dist2_xy(&m->position, target) < v->unk_A4 * v->unk_A4) {
+        if (mode == 0 || dist2_xy(&m->position, target) < v->walker.stop_distance * v->walker.stop_distance) {
             walker_step_in_place_yaw(m, speed);
         } else {
             walker_step_facing_point(m, &t);
         }
-        if (0.0f < v->unk_118) {
-            v->unk_118 = 0.0f;
+        if (0.0f < v->walker.velocity.z) {
+            v->walker.velocity.z = 0.0f;
         }
         m->position.z = raycast_down_height_us(&m->position, 0, 0, 0.5f);
-        d = vec_length_us(v->unk_110);
+        d = vec_length_us(&v->walker.velocity.x);
         if (D_L23_001DE328_003B22B0[v->unk_300] < d) {
-            vec_scale_us(v->unk_110, v->unk_110, D_L23_001DE328_003B22B0[v->unk_300] / d);
+            vec_scale_us(&v->walker.velocity.x, &v->walker.velocity.x, D_L23_001DE328_003B22B0[v->unk_300] / d);
         }
     }
     if (mode == 3) {

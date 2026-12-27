@@ -35,7 +35,7 @@ void boss_sweep_aim(struct Moby *boss) {
     struct Moby *weapon;
     f32 target_angle;
 
-    weapon = moby_array + (pvars->unk_CD0 << 8);
+    weapon = moby_array + (pvars->moby_index << 8);
     angles = *(vu0_v4 *)&zero_vector_phoenix_attack;
     angles.y = -0.017453292f;
     angles.x = pvars->unk_CDC;
@@ -86,7 +86,7 @@ extern void vec_rotate_axis(void *, void *, void *, f32);
    weapon moby beside it, shifted sideways by up to 1.3 units depending on how far the hero is. */
 void boss_chase_camera_update(struct Moby *boss) {
     struct BossChaseCameraVars *pvars = boss->pvar;
-    struct BossChaseCameraWeapon *weapon = moby_array + (pvars->unk_CD0 << 8);
+    struct BossChaseCameraWeapon *weapon = moby_array + (pvars->moby_index << 8);
     vu0_v4 position, a, b;
     struct Hero *ratchet;
     f32 height_drop, side, flat_distance, gap;

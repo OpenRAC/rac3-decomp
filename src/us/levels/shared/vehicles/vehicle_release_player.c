@@ -4,8 +4,8 @@
 /* localdecomp:start func_L39_00665B20 */
 typedef struct {
     u8 reserved0[0x2D8];
-    s32 unk_2D8;
-    s32 unk_2DC;
+    s32 driver;
+    s32 gunner;
     u8 reserved2E0[0x2F8 - 0x2E0];
     s32 unk_2F8;
 } Entry;
@@ -35,14 +35,14 @@ void vehicle_release_player_us(Owner *owner, s32 selection) {
     }
     mode = owner->mode;
     if (mode == 5 || mode == 3) {
-        entry->unk_2D8 = 0;
+        entry->driver = 0;
         if (net_client_index_us[0] == selection) {
             owner->entry->unk_2F8 |= 4;
             owner->entry->unk_2F8 |= 2;
             owner->entry->unk_2F8 &= 0xFFFFFFDF;
         }
     } else if (mode == 6 || mode == 4) {
-        entry->unk_2DC = 0;
+        entry->gunner = 0;
     }
     owner->entry = 0;
     owner->mode = 0;

@@ -71,7 +71,7 @@ void mortar_shell_update(DropMissileMobyUs *moby) {
             pvars->unk_00 = (pvars->unk_00 >> 2) + rand_below(pvars->unk_00 - (pvars->unk_00 >> 2));
         }
         scale = (f32)pvars->unk_00 / 100.0f;
-        *(f32 *)&moby->unk_2C = ((struct MobyClass *)moby->cls)->scale * 1.25f * scale;
+        *(f32 *)&moby->scale = ((struct MobyClass *)moby->cls)->scale * 1.25f * scale;
         *(s16 *)&((MortarShellUpdatePvars *)pvars)->unk_38 = (f32)D_L07_001DE7C0 * scale;
         ((MortarShellUpdatePvars *)pvars)->unk_3A = (f32)D_L07_001DE7C2 * scale;
         vec_set_length(&direction, &pvars->unk_10, 1.0f);
@@ -91,7 +91,7 @@ void mortar_shell_update(DropMissileMobyUs *moby) {
             }
             moby_set_state(moby, 2, -1);
             moby->flags = (moby->flags | 0x41) & ~0x1000;
-            moby->unk_98 = 0;
+            moby->collision = 0;
             moby_sounds_stop(moby, 1);
             if (pvars->kind & 2) {
                 pvars->unk_00 = 200;
@@ -127,7 +127,7 @@ void mortar_shell_update(DropMissileMobyUs *moby) {
             moby->flags &= ~0x41;
             moby_class = (struct MobyClass *)moby->cls;
             moby->flags |= moby_class->mode_flags & 0x1000;
-            moby->unk_98 = moby_class->collision;
+            moby->collision = moby_class->collision;
             qzero(velocity);
             pvars->unk_10.z = -pvars->length;
             moby->rot[2] = fast_atan2(pvars->unk_10.x, pvars->unk_10.y);
@@ -140,11 +140,11 @@ void mortar_shell_update(DropMissileMobyUs *moby) {
         break;
     case 5:
         draw_callback2_add(mortar_shell_draw_marker, moby);
-        scale = moby->unk_2C / ((struct MobyClass *)moby->cls)->scale + 0.037499998f;
+        scale = moby->scale / ((struct MobyClass *)moby->cls)->scale + 0.037499998f;
         if (1.25f < scale) {
             scale = 1.25f;
         }
-        *(f32 *)&moby->unk_2C = ((struct MobyClass *)moby->cls)->scale * scale;
+        *(f32 *)&moby->scale = ((struct MobyClass *)moby->cls)->scale * scale;
         scale = scale * 0.8f;
         gravity = 0.004f;
         *(s16 *)&((MortarShellUpdatePvars *)pvars)->unk_38 = (f32)D_L07_001DE7C0 * scale;
@@ -189,7 +189,7 @@ void mortar_shell_update(DropMissileMobyUs *moby) {
                               0, 0, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
                               0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
             moby->flags = (moby->flags | 0x41) & ~0x1000;
-            moby->unk_98 = 0;
+            moby->collision = 0;
             moby_sounds_stop(moby, 1);
             moby_set_state(moby, 7, -1);
             return;
@@ -200,7 +200,7 @@ void mortar_shell_update(DropMissileMobyUs *moby) {
     case 6:
         moby_play_sound(0, 0, moby);
         moby->flags = (moby->flags | 0x41) & ~0x1000;
-        moby->unk_98 = 0;
+        moby->collision = 0;
         moby_sounds_stop(moby, 1);
         explosion_spawn(&moby->pos, 0, 0, 6, 6, 3, 0, 0, 0.75f, 0.0f, 0.0f, 2.0f,
                           0, 0, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,

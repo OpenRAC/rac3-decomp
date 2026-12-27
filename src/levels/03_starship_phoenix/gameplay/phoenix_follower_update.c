@@ -71,9 +71,9 @@ void phoenix_follower_update(struct Moby *moby) {
     switch (moby->state) {
     case 1:
         walker_step_in_place(moby);
-        if (timer_tick(&pvars->unk_340)) {
+        if (timer_tick(&pvars->timer2)) {
             roll = rand_int(600, 900);
-            pvars->unk_340 = (roll * 5 + 2) / 6;
+            pvars->timer2 = (roll * 5 + 2) / 6;
             if (rand_below(2)) {
                 if (moby->cur_seq != 8) moby_anim_blend(moby, 8, 0, 8);
             } else {
@@ -98,8 +98,8 @@ void phoenix_follower_update(struct Moby *moby) {
         }
         break;
     case 3:
-        nav_goal_update(moby, pvars->goal, 0, 0);
-        phoenix_follower_walk_to(moby, pvars->goal, pvars);
+        nav_goal_update(moby, &pvars->nav_goal.waypoint.x, 0, 0);
+        phoenix_follower_walk_to(moby, &pvars->nav_goal.waypoint.x, pvars);
         if (distance < 6.0f || point_in_shape_group(hero_position, pvars->zone) != 0) {
             phoenix_follower_idle_start(moby, pvars);
         } else if (distance > 20.0f) {
@@ -107,8 +107,8 @@ void phoenix_follower_update(struct Moby *moby) {
         }
         break;
     case 2:
-        nav_goal_update(moby, pvars->goal, 0, 0);
-        walker_step_facing_point(moby, pvars->goal);
+        nav_goal_update(moby, &pvars->nav_goal.waypoint.x, 0, 0);
+        walker_step_facing_point(moby, &pvars->nav_goal.waypoint.x);
         if (distance < 4.0f || point_in_shape_group(hero_position, pvars->zone) != 0) {
             phoenix_follower_idle_start(moby, pvars);
         } else if (distance < 16.0f) {
@@ -116,7 +116,7 @@ void phoenix_follower_update(struct Moby *moby) {
         }
         break;
     case 6: {
-        vu0_q *tab = map_path_table_0039C888[pvars->unk_314];
+        vu0_q *tab = map_path_table_0039C888[pvars->path_index];
         vu0_q v = tab[pvars->unk_338 + 1];
         phoenix_follower_walk_to(moby, &v, pvars);
         if (story_flag_0b[0] == 0 && rand_below(0x2D0) == 0) {
@@ -129,7 +129,7 @@ void phoenix_follower_update(struct Moby *moby) {
         } else {
             distance = dist2_xy((u8 *)&moby->position, (u8 *)tab + ((pvars->unk_338 << 4) + 0x10));
             if (distance < 0.0001f) {
-                vu0_q *t2 = map_path_table_0039C888[pvars->unk_314];
+                vu0_q *t2 = map_path_table_0039C888[pvars->path_index];
                 u16 s = pvars->unk_338;
                 pvars->unk_33E = s;
                 pvars->unk_338 = s + pvars->unk_33A;
@@ -163,13 +163,13 @@ void phoenix_follower_update(struct Moby *moby) {
         }
         if (moby->anim_flags & 2) {
             roll = rand_int(60, 120);
-            pvars->unk_33C = (roll * 5 + 2) / 6;
+            pvars->timer = (roll * 5 + 2) / 6;
             if (moby->cur_seq != 5) moby_anim_blend(moby, 5, 0, 3);
             moby_set_state(moby, 8, -1);
         }
         break;
     case 8:
-        if (timer_tick_short(&pvars->unk_33C)) {
+        if (timer_tick_short(&pvars->timer)) {
             if (moby->cur_seq != 6) moby_anim_blend(moby, 6, 0, 3);
             moby_set_state(moby, 9, -1);
         }
@@ -193,9 +193,9 @@ void phoenix_follower_update(struct Moby *moby) {
         break;
     case 12:
         if (moby_state_entered(moby)) {
-            pvars->unk_340 = rand_int(0x177, 0x2EE);
+            pvars->timer2 = rand_int(0x177, 0x2EE);
         }
-        if (timer_tick(&pvars->unk_340)) {
+        if (timer_tick(&pvars->timer2)) {
             if (moby->cur_seq != 9) moby_anim_blend(moby, 9, 0, 15);
             moby_set_state(moby, 13, -1);
         }
@@ -227,18 +227,18 @@ void phoenix_follower_init(struct Moby *moby) {
     if (moby->state == 0) {
         pvars = moby->pvar;
         idle_time = func_00431070(300.0f, 600.0f);
-        pvars->unk_30 = 1.0f;
-        pvars->unk_38 = 1.0f;
-        pvars->unk_50 = 0.010053097f;
-        pvars->unk_34 = 0.2f;
-        pvars->unk_40 = 1.4835298f;
-        pvars->unk_3C = 1.0f;
+        pvars->walker_radius = 1.0f;
+        pvars->step_up = 1.0f;
+        pvars->accel = 0.010053097f;
+        pvars->clearance = 0.2f;
+        pvars->max_slope = 1.4835298f;
+        pvars->step_down = 1.0f;
         pvars->unk_340 = (s32)((idle_time * 5.0f + 2.0f) / 6.0f);
-        pvars->unk_60 = 0.34906584f;
-        pvars->unk_5C = 0.00392f;
-        pvars->unk_64 = 0.01f;
-        pvars->unk_4C = 0.50265485f;
-        pvars->unk_54 = 0.010053097f;
+        pvars->turn_limit = 0.34906584f;
+        pvars->gravity = 0.00392f;
+        pvars->stop_distance = 0.01f;
+        pvars->max_turn_speed = 0.50265485f;
+        pvars->brake = 0.010053097f;
         if (story_flag_08[0] != 0) {
             phoenix_follower_path_start(moby, pvars);
         } else {
@@ -274,37 +274,37 @@ void phoenix_follower_events_update(PhoenixFollowerEventMoby *moby) {
     if (story_flags[8] == 0) {
         if (D_00143954[0] == 0 || (D_001A864C[0] != 0 && help_state[0] == 0 && help_state[9] == -1)) {
             if (point_in_cuboid(hero_position, pvars->cuboid_index, 0) != 0) {
-                moby_set_triggered(moby_array + (pvars->unk_318 << 8), 1);
+                moby_set_triggered(moby_array + (pvars->moby_index << 8), 1);
                 story_flags[8] = 1;
                 objectives_refresh_all();
             }
         }
     }
-    if (moby->unk_20 < 6 && (D_00142C10[0] & 0x10000)) {
+    if (moby->state < 6 && (D_00142C10[0] & 0x10000)) {
         phoenix_follower_path_start(moby, pvars);
     }
     if (((moby->unk_34) ^ 1) & 1) {
-        if (moby->unk_31 != 0) {
+        if (moby->in_view != 0) {
             if (vec_distance_squared(game_camera_position, moby->unk_10) < 576.0f) {
                 moby_ground_probe(moby);
-                moby->unk_6F = 0x16;
+                moby->shadow_range = 0x16;
             }
         }
     }
-    if ((u8)(moby->unk_20 - 1) < 4) {
+    if ((u8)(moby->state - 1) < 4) {
         if (damage_queue_get(moby, -1, 0) != 0) {
-            if (moby->unk_43 != 10) moby_anim_blend(moby, 10, 4, 2);
+            if (moby->cur_seq != 10) moby_anim_blend(moby, 10, 4, 2);
             moby_set_state(moby, 5, -1);
         }
     } else {
-        if (moby->unk_20 == 6) {
+        if (moby->state == 6) {
             if (damage_queue_get(moby, -1, 0) != 0) {
-                if (moby->unk_43 != 10) moby_anim_blend(moby, 10, 4, 2);
+                if (moby->cur_seq != 10) moby_anim_blend(moby, 10, 4, 2);
                 moby_set_state(moby, 11, -1);
             }
         }
     }
-    moby->unk_A8 = 0xFF;
+    moby->hit = 0xFF;
 }
 /* localdecomp:end func_L03_0039D188 */
 
@@ -336,12 +336,12 @@ extern void moby_set_state(struct Moby *, s32, s32);
 /* Makes the character walk after the hero (state 3). */
 void phoenix_follower_walk_start(struct Moby *moby, struct PhoenixFollowerVars *pvars) {
     if (moby->cur_seq != 1) moby_anim_blend(moby, 1, 0, 8);
-    pvars->unk_50 = 0.002f;
-    pvars->unk_54 = 0.004f;
-    pvars->unk_58 = 0.0600000024f;
-    if (0.0600000024f < pvars->unk_E0) {
+    pvars->accel = 0.002f;
+    pvars->brake = 0.004f;
+    pvars->max_speed = 0.0600000024f;
+    if (0.0600000024f < pvars->walker_speed) {
         vec_set_length(&pvars->unk_68[104], &pvars->unk_68[104], 0.0600000024f);
-        pvars->unk_E0 = pvars->unk_58;
+        pvars->walker_speed = pvars->max_speed;
     }
     nav_goal_set_moby(moby, hero_moby[0], pvars->goal);
     moby_set_state(moby, 3, -1);
@@ -355,9 +355,9 @@ void phoenix_follower_run_start(struct Moby *moby, struct PhoenixFollowerVars *p
     if (moby->cur_seq != 2) {
         moby_anim_blend(moby, 2, 0, 8);
     }
-    pvars->unk_58 = 0.24000001f;
-    pvars->unk_50 = 0.0048f;
-    pvars->unk_54 = 0.006f;
+    pvars->max_speed = 0.24000001f;
+    pvars->accel = 0.0048f;
+    pvars->brake = 0.006f;
     nav_goal_set_moby(moby, hero_moby[0], pvars->goal);
     moby_set_state(moby, 2, -1);
 }
@@ -376,10 +376,10 @@ __asm__(".extern D_001DE390_sda, 4");
 void phoenix_follower_path_start(struct Moby *moby, struct PhoenixFollowerVars *pvars) {
     *(vu0_q *)&moby->position = ((MapPathTableData *)map_path_table[pvars->map_path_index])->unk_10;
     if (moby->cur_seq != 1) moby_anim_blend(moby, 1, 0, 0);
-    pvars->unk_58 = 0.060000002f;
-    pvars->unk_4C = 0.12566371f;
-    pvars->unk_50 = 0.0025132743f;
-    pvars->unk_54 = 0.0025132743f;
+    pvars->max_speed = 0.060000002f;
+    pvars->max_turn_speed = 0.12566371f;
+    pvars->accel = 0.0025132743f;
+    pvars->brake = 0.0025132743f;
     pvars->unk_344 = 0xFF;
     pvars->unk_338 = 1;
     pvars->unk_33A = 1;

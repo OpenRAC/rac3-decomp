@@ -99,10 +99,10 @@ void container_widget_get_bounds(WidgetPlacement *widget, f32 *parent_rect, f32 
     y = (parent_rect[3] - parent_rect[1]) * y + parent_rect[1];
     /* BUG: the sign of the horizontal anchor is wrong, so 1 puts the right edge at the position and 2 the left one. All other
        widgets, and the vertical direction here, do it the other way round. */
-    bounds[0] = x - widget->unk_18 * ((horizontal_anchor + 1.0f) / horizontal_scale);
+    bounds[0] = x - widget->width * ((horizontal_anchor + 1.0f) / horizontal_scale);
     height = widget->height;
     bounds[1] = (y - height / vertical_scale) + (vertical_anchor * height) / vertical_scale;
-    bounds[2] = bounds[0] + widget->unk_18;
+    bounds[2] = bounds[0] + widget->width;
     bounds[3] = bounds[1] + widget->height;
     if (gui_element_test_flags(widget, 0x40)) {
         dx = widget->shadow_dx;
@@ -126,10 +126,10 @@ TEXT_PADDING(2);
 /* Sets the part of the container that its children are laid out in, as fractions of the
    container's rectangle. */
 void container_widget_set_child_area(struct GuiContainerElement *widget, f32 left, f32 right, f32 top, f32 bottom) {
-    ((struct ContainerWidgetSetChildAreaRecord *)widget->unk_2C)->unk_50 = left;
-    ((struct ContainerWidgetSetChildAreaRecord *)widget->unk_2C)->unk_58 = right;
-    ((struct ContainerWidgetSetChildAreaRecord *)widget->unk_2C)->top = top;
-    ((struct ContainerWidgetSetChildAreaRecord *)widget->unk_2C)->bottom = bottom;
+    ((struct ContainerWidgetSetChildAreaRecord *)widget->children)->unk_50 = left;
+    ((struct ContainerWidgetSetChildAreaRecord *)widget->children)->unk_58 = right;
+    ((struct ContainerWidgetSetChildAreaRecord *)widget->children)->top = top;
+    ((struct ContainerWidgetSetChildAreaRecord *)widget->children)->bottom = bottom;
 }
 /* localdecomp:end func_003EE408 */
 
@@ -265,7 +265,7 @@ void *frame_widget_construct(struct GuiFrameElement *widget) {
     widget->bar_width = small;
     widget->height = half;
     widget->bar_height = small;
-    widget->unk_2C = 0;
+    widget->children = 0;
     /* FAKEMATCH: empty asm barrier; keeps object live in $s0 to the end */
     __asm__ volatile("" : "+r"(widget));
     return result;
@@ -445,10 +445,10 @@ void frame_widget_get_bounds(WidgetPlacement *widget, f32 *parent_rect, f32 *bou
     x = (parent_rect[2] - parent_rect[0]) * x + parent_rect[0];
     y = widget->unk_14;
     y = (parent_rect[3] - parent_rect[1]) * y + parent_rect[1];
-    bounds[0] = (x - widget->unk_18 / divisor_x) + (anchor_x * widget->unk_18) / divisor_x;
+    bounds[0] = (x - widget->width / divisor_x) + (anchor_x * widget->width) / divisor_x;
     height = widget->height;
     bounds[1] = (y - height / divisor_y) + (anchor_y * height) / divisor_y;
-    bounds[2] = bounds[0] + widget->unk_18;
+    bounds[2] = bounds[0] + widget->width;
     bounds[3] = bounds[1] + widget->height;
     if (gui_element_test_flags(widget, 0x40)) {
         shadow_dx = widget->shadow_dx;
@@ -470,7 +470,7 @@ void frame_widget_get_bounds(WidgetPlacement *widget, f32 *parent_rect, f32 *bou
 /* localdecomp:start func_003EF080 */
 /* Updates a frame widget: calls its callback, if it has one, with a. Returns 0. */
 s32 frame_widget_update(void *widget, s32 arg) {
-    void (*callback)(s32) = (void (*)(s32)) ((struct GuiFrameElement *) widget)->unk_2C;
+    void (*callback)(s32) = (void (*)(s32)) ((struct GuiFrameElement *) widget)->children;
     if (callback != 0) {
         callback(arg);
     }

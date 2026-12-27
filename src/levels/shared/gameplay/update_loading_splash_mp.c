@@ -42,7 +42,7 @@ s32 update_loading_splash_mp(s32 result_when_done) {
         if (timer_tick(&(&mp_loading_splash_phase)[1]) != 0) {
             result = result_when_done;
         }
-        (&mp_loading_splash_background)[1] = 1.0f - (f32)D_L39_00352CE0_00677D78.unk_10 / 25.0f;
+        (&mp_loading_splash_background)[1] = 1.0f - (f32)D_L39_00352CE0_00677D78.timer / 25.0f;
         break;
     }
     screen_fade_set(0.0f);

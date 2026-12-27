@@ -20,12 +20,12 @@ __asm__(".extern D_L19_001DE5A8_003AA000, 4");
 
 typedef struct {
     u8 pad0[0x258];
-    f32 unk_258;
-    f32 unk_25C;
+    f32 cone_length;
+    f32 cone_width;
     u8 pad260[0x274 - 0x260];
-    s32 unk_274;
+    s32 glow_on;
     u8 pad278[0x27C - 0x278];
-    s32 unk_27C;
+    s32 cooldown;
 } SearchlightDrawVars;
 
 /* Draw callback for the searchlight enemy: three glow sprites while deployed, the light cone
@@ -54,7 +54,7 @@ void searchlight_drone_draw_us(struct Moby *obj) {
     s32 i, k, t;
     long tex;
 
-    if (pv->unk_274 != 0) {
+    if (pv->glow_on != 0) {
         tex = fx_tex0_us(0x16);
         pa.tex = tex;
         pa.prim = 0xFF9000000260L;
@@ -76,7 +76,7 @@ void searchlight_drone_draw_us(struct Moby *obj) {
     }
     strength = 1.0f;
     if (obj->behavior != 2) {
-        strength = 1.0f - (f32)pv->unk_27C / 60.0f;
+        strength = 1.0f - (f32)pv->cooldown / 60.0f;
     }
     if (1.0f < strength) {
         strength = 1.0f;
@@ -112,9 +112,9 @@ void searchlight_drone_draw_us(struct Moby *obj) {
         pb.v[0].x = 0.0f;
         pb.v[0].y = 0.0f;
         pb.v[0].w = 1.0f;
-        pb.v[2].x = pv->unk_258 - 1.30395f;
+        pb.v[2].x = pv->cone_length - 1.30395f;
         pb.v[2].y = 0.0f;
-        pb.v[2].z = -(pv->unk_25C * 0.5f);
+        pb.v[2].z = -(pv->cone_width * 0.5f);
         pb.v[1].x = 0.0f;
         pb.v[2].w = 1.0f;
         pb.v[1].w = 1.0f;
@@ -126,9 +126,9 @@ void searchlight_drone_draw_us(struct Moby *obj) {
         pb.col[3] = 0x508080;
         for (m = 0; m < 16; m++) {
             f32 h, x, l;
-            l = pv->unk_258 - 1.30395f;
+            l = pv->cone_length - 1.30395f;
             x = D_L19_001DE5A8_003AA000[(m * 2 + m) % 16] * 0.05f + 1.1f;
-            h = pv->unk_25C * 0.5f * x;
+            h = pv->cone_width * 0.5f * x;
             pb.v[1].y = D_L19_001DE5A8_003AA000[(m + 12) % 16] * 0.25f;
             pb.v[1].z = D_L19_001DE5A8_003AA000[m] * 0.25f;
             pb.v[3].x = l * x;
@@ -157,8 +157,8 @@ void searchlight_drone_draw_us(struct Moby *obj) {
                 e = fast_sin_us(angle_wrap_us(v + (f32)((frame_counter_thran_us >> 1) % 60) * 6.0f * 0.017453292f)) * 0.25f + 1.0f;
                 f = fast_cos_us(angle_wrap_us(u));
                 s = fast_sin_us(angle_wrap_us(v));
-                w = pv->unk_25C * 0.5f * (f * 0.2f + 0.7f);
-                g = (pv->unk_258 - 1.30395f) * (s * 0.2f + 0.7f);
+                w = pv->cone_width * 0.5f * (f * 0.2f + 0.7f);
+                g = (pv->cone_length - 1.30395f) * (s * 0.2f + 0.7f);
                 pb.v[2].x = g * d;
                 pb.v[2].y = t0 * w * d;
                 pb.v[3].x = g * e;

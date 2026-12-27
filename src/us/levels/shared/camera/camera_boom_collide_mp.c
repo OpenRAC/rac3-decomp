@@ -54,7 +54,7 @@ void camera_boom_collide_mp_us(struct CameraBoomCollideCam *o, vu0_v4 *a, vu0_v4
     v30 = v0;
     vec_sub_ab(&v20, &v0, &v10);
     d = vec3_dot_us(&v20, &v20);
-    len = vec_length_us(&o->unk_C0);
+    len = vec_length_us(&o->boom);
     if (fabs_asm(d) > 0.01f) {
         t = coll_sphere_cast(pv10, &v0, 0x84, D_001D7168_sda_00595380, o->skip_moby);
         if (t < 1.0f) {
@@ -64,25 +64,25 @@ void camera_boom_collide_mp_us(struct CameraBoomCollideCam *o, vu0_v4 *a, vu0_v4
         }
     }
     if (len == 0.0f) {
-        *(vu0_v4 *)&o->unk_30 = *pv0;
+        *(vu0_v4 *)&o->pos = *pv0;
         return;
     }
-    if (o->unk_E0 & 4) {
-        o->unk_E0 &= ~4;
+    if (o->flags & 4) {
+        o->flags &= ~4;
         approach_eased_us(&o->boom_length, &o->vel_x, 0.0f, 0.0222222228f, 0.0444444455f, 1.3333333731f);
     } else {
-        vec_rotate_by_matrix_us(&v50, &o->unk_C0, o);
+        vec_rotate_by_matrix_us(&v50, &o->boom, o);
         vec_set_length_us(&v50, &v50, len + 0.5f);
         vec_add_ab(&v50, &v50, &v30);
         if (coll_line_us(pv0, &v50, 4, o->skip_moby, 0) != 0) {
             *(vu0_q *)&v60 = *(vu0_q *)&D_L39_0025F840_00595380.unk_20;
-            if (D_L39_0025F840_00595380.unk_18 != 0 && ball_damage_us(&o->unk_30, 0, 0.51f, o->skip_moby, 0) != 0) {
+            if (D_L39_0025F840_00595380.unk_18 != 0 && ball_damage_us(&o->pos, 0, 0.51f, o->skip_moby, 0) != 0) {
                 len = vec_distance_us(&v30, &v60) - 0.5f;
             } else if (coll_line_us(pv0, &v50, 2, o->skip_moby, 0) != 0) {
                 len = vec_distance_us(&v30, &D_L39_0025F840_00595380.unk_20) - 0.5f;
             }
             if (len < 0.0f) {
-                *(vu0_v4 *)&o->unk_30 = *pv0;
+                *(vu0_v4 *)&o->pos = *pv0;
                 return;
             }
         }
@@ -96,13 +96,13 @@ void camera_boom_collide_mp_us(struct CameraBoomCollideCam *o, vu0_v4 *a, vu0_v4
             approach_eased_us(&o->boom_length, &o->vel_x, len, 0.00555555569f, 0.00555555569f, 0.3333333433f);
         }
     }
-    vec_rotate_by_matrix_us(&o->unk_30, &o->unk_C0, o);
-    vec_set_length_us(&v40, &o->unk_30, o->boom_length - 1.0f);
-    vec_set_length_us(&o->unk_30, &o->unk_30, o->boom_length);
-    vec_add_ba(&o->unk_30, &o->unk_30, &v30);
+    vec_rotate_by_matrix_us(&o->pos, &o->boom, o);
+    vec_set_length_us(&v40, &o->pos, o->boom_length - 1.0f);
+    vec_set_length_us(&o->pos, &o->pos, o->boom_length);
+    vec_add_ba(&o->pos, &o->pos, &v30);
     vec_add_ba(&v40, &v40, pv0);
-    if (coll_sphere_cast(&v40, &o->unk_30, 0x104, D_001D716C_sda_00595380, o->skip_moby) < 1.0f) {
-        *(vu0_q *)&o->unk_30 = *(vu0_q *)&D_L39_0025F840_00595380.unk_30;
+    if (coll_sphere_cast(&v40, &o->pos, 0x104, D_001D716C_sda_00595380, o->skip_moby) < 1.0f) {
+        *(vu0_q *)&o->pos = *(vu0_q *)&D_L39_0025F840_00595380.unk_30;
     }
     mat3_from_euler_vu0_us(m70, o->unk_D0);
     matrix_multiply_us(o, o, m70);

@@ -146,7 +146,7 @@ void camera_fov_set(s32 view_index, s32 frames, s32 mode, f32 fov, f32 accel, f3
             f32 duration = (f32)frames;
             view->unk_438 = mode;
             view->unk_440 = view->unk_428;
-            view->unk_43A = frames;
+            view->timer = frames;
             view->unk_43C = 1.0f / duration;
         }
         view->unk_439 = 1;
@@ -187,12 +187,12 @@ void update_camera_fov(s32 view_index) {
             { f32 error = value - view->unk_424, abs_error; abs_error = fabs_asm(error); if (abs_error < 0.0001f) view->unk_439 = 0; }
             break;
         case 1:
-            if (timer_tick_short(&view->unk_43A) != 0) view->unk_439 = 0;
-            { f32 t = (f32)view->unk_43A * view->unk_43C; view->unk_428 = view->unk_424 + (view->unk_440 - view->unk_424) * t; }
+            if (timer_tick_short(&view->timer) != 0) view->unk_439 = 0;
+            { f32 t = (f32)view->timer * view->unk_43C; view->unk_428 = view->unk_424 + (view->unk_440 - view->unk_424) * t; }
             break;
         case 2:
-            if (timer_tick_short(&view->unk_43A) != 0) view->unk_439 = 0;
-            view->unk_428 = cosine_ease(view->unk_424, view->unk_440, (f32)view->unk_43A * view->unk_43C);
+            if (timer_tick_short(&view->timer) != 0) view->unk_439 = 0;
+            view->unk_428 = cosine_ease(view->unk_424, view->unk_440, (f32)view->timer * view->unk_43C);
             break;
         }
         half_fov = view->unk_428 * 0.5f;

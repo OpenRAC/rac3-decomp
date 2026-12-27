@@ -29,7 +29,7 @@ typedef struct {
 typedef struct SceneClassData {
     /* 0x00 */ SceneClassPacket *unk_00;
     /* 0x04 */ u8 unk_04[2];
-    /* 0x06 */ u8 unk_06;
+    /* 0x06 */ u8 metal_count;
     /* 0x07 */ u8 unk_07;
 } SceneClassData;
 
@@ -328,7 +328,7 @@ void screen_chunk_load(s32 a0) {
             moby_class_ids_us[g->moby_class_id_index] = 0xD54;
             D_U_002DA7C0[g->moby_class_id_index] = v = D_U_00227600.unk_70;
             moby_class_slots_us[0xD54] = *(u8 *)&g->moby_class_id_index;
-            if (v->unk_06 != 0) {
+            if (v->metal_count != 0) {
                 SceneClassPacket *pe = &v->unk_00[v->unk_07];
                 u8 *d = pe->p + (pe->n << 4);
                 ((unsigned long *)d)[-4] = special_texture_registers_us[0];
@@ -371,9 +371,9 @@ void screen_chunk_load(s32 a0) {
         g->unk_260 = b;
         c = f->unk_08;
         g->unk_264 = c;
-        g->unk_250 = f->unk_0C;
-        g->unk_254 = f->unk_10;
-        g->unk_258 = f->unk_14;
+        g->unk_250 = f->red;
+        g->unk_254 = f->green;
+        g->unk_258 = f->blue;
         g->fog_near_dist = f->fog_near_dist;
         g->fog_far_dist = f->fog_far_dist;
         g->fog_near_int = f->fog_near_int;

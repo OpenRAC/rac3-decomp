@@ -19,9 +19,9 @@ typedef struct {
     s32 unk_B0;
     u8 unk_B4[0x168 - 0xB4];
     u8 accel[0x18];
-    s32 unk_180;
+    s32 idle_timer;
     u8 unk_184[4];
-    s32 unk_188;
+    s32 life_timer;
 } QwackDuckVars;
 extern struct CollResult coll_result_us;
 extern struct WeaponRow weapon_table_l01_us[];
@@ -79,7 +79,7 @@ void qwack_duck_update_us(struct Moby *obj)
         }
     }
     m = damage_queue_get(obj, 0x8010000, 0);
-    if (timer_tick_us(&p->unk_188) || m) {
+    if (timer_tick_us(&p->life_timer) || m) {
         qwack_duck_end_us(obj);
     }
     if (((struct WeaponRow *)((u8 *)weapon_table_l01_us + item_weapon_rows_us[0x8F] * 0xF0))->level >= 2) {
@@ -117,15 +117,15 @@ void qwack_duck_update_us(struct Moby *obj)
             moby_anim_blend_us(obj, 3, 0, 10);
             obj->anim_speed = 0.75f;
         }
-        if (timer_tick_us(&p->unk_180) && gravity_cylinder_mode == 0 && level_custom_gravity_us == 0) {
+        if (timer_tick_us(&p->idle_timer) && gravity_cylinder_mode == 0 && level_custom_gravity_us == 0) {
             if (rand_below_us(2)) {
                 moby_set_state((u8 *)obj, 5, -1);
-                p->unk_180 = rand_int_us(400, 600);
+                p->idle_timer = rand_int_us(400, 600);
                 moby_anim_blend_us(obj, 3, 0, 10);
                 obj->anim_speed = 0.75f;
             } else {
                 moby_set_state((u8 *)obj, 6, -1);
-                p->unk_180 = rand_int_us(180, 360);
+                p->idle_timer = rand_int_us(180, 360);
                 moby_anim_blend_us(obj, 4, 0, 10);
             }
         }
@@ -134,9 +134,9 @@ void qwack_duck_update_us(struct Moby *obj)
         if (obj->anim_flags & 2) {
             moby_anim_blend_us(obj, 4, 0, 10);
         }
-        if (timer_tick_us(&p->unk_180)) {
+        if (timer_tick_us(&p->idle_timer)) {
             moby_set_state((u8 *)obj, 1, -1);
-            p->unk_180 = rand_int_us(120, 600);
+            p->idle_timer = rand_int_us(120, 600);
             moby_anim_blend_us(obj, rand_below_us(2), 0, 10);
         }
         break;
@@ -150,9 +150,9 @@ void qwack_duck_update_us(struct Moby *obj)
             obj->anim_speed = 0.1f;
             moby_anim_blend_us(obj, 3, 0, 10);
         }
-        if (timer_tick_us(&p->unk_180)) {
+        if (timer_tick_us(&p->idle_timer)) {
             moby_set_state((u8 *)obj, 1, -1);
-            p->unk_180 = rand_int_us(400, 600);
+            p->idle_timer = rand_int_us(400, 600);
         }
         {
             vu0_v4 c;
@@ -234,7 +234,7 @@ void qwack_duck_update_us(struct Moby *obj)
                 }
             }
         }
-        if (timer_tick_us(&p->unk_188)) {
+        if (timer_tick_us(&p->life_timer)) {
             qwack_duck_end_us(obj);
             return;
         }
@@ -256,7 +256,7 @@ void qwack_duck_update_us(struct Moby *obj)
                 }
             }
         }
-        if (timer_tick_us(&p->unk_188)) {
+        if (timer_tick_us(&p->life_timer)) {
             qwack_duck_end_us(obj);
             return;
         }

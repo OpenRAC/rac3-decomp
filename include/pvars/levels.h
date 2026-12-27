@@ -29,9 +29,9 @@ struct ChallengeRoundSucceededVars {
 
 /* Used by func_L03_0034AC40 and func_L03_0034B008. */
 struct ClassL03_0034ac40Vars {
-    /* 0x00 */ s32 unk_00;
+    /* 0x00 */ s32 cuboid_index;
     /* 0x04 */ u8 unk_04[8];
-    /* 0x0C */ s32 unk_0C;
+    /* 0x0C */ s32 cuboid_index2;
     /* 0x10 */ u8 unk_10[0x10];
 };
 
@@ -54,7 +54,7 @@ struct ClassL03_003b1e38Vars {
     /* 0x000 */ u8 unk_00[0x114];
     /* 0x114 */ s32 unk_114;
     /* 0x118 */ u8 unk_118[8];
-    /* 0x120 */ s32 unk_120;
+    /* 0x120 */ s32 cuboid_index;
     /* 0x124 */ s32 unk_124;
     /* 0x128 */ u8 unk_128[4];
     /* 0x12C */ s32 timer;

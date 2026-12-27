@@ -79,7 +79,7 @@ s32 projectile_path_trace_us(u8 *m, vu0_v4 *from, vu0_v4 *dir, vu0_v4 *out, stru
         }
         if (coll_line_us(&start, &p, fl | 2, a5, 0) != 0) {
             s32 r = collision_hit_material_us();
-            if (coll_result_mp_us.count > 0 || r != -1) {
+            if (coll_result_mp_us.surface > 0 || r != -1) {
                 if (hitp != 0) {
                     *hitp = r;
                 }

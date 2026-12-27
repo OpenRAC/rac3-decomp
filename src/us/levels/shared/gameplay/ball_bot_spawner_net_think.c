@@ -52,7 +52,7 @@ void ball_bot_spawner_net_think_us(struct Moby *a0) {
         if (t == 0 || t->unk_31 == 0 || ((struct Moby *)t->unk_1C)->oclass != 0x109A) {
             id = -1;
             if (++r->counter2 >= 11) {
-                id = target_find(a0, ((BallBotSpawnerNetThinkTeamCodeTable *)team_code_table_us[0])->a[r->unk_1A0], 0,
+                id = target_find(a0, ((BallBotSpawnerNetThinkTeamCodeTable *)team_code_table_us[0])->a[r->team], 0,
                                        r->current_target, -1.0f, 10.0f, 0);
                 if (id == -1) {
                     return;
@@ -70,7 +70,7 @@ void ball_bot_spawner_net_think_us(struct Moby *a0) {
         }
         if (id != -1) {
             moby_point_position_us(a0, 0, buf);
-            v = ball_bot_net_send_create_us(buf, r->unk_1A0, r->unk_1D0, -1);
+            v = ball_bot_net_send_create_us(buf, r->team, r->unk_1D0, -1);
             r->counter = 0;
             r->state = 2;
             r->uid = v;

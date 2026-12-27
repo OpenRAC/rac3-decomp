@@ -12,7 +12,7 @@ typedef struct {
     f32 angle;         /* 0x00 */
     f32 pos_z;         /* 0x04 */
     f32 unk_08;         /* 0x08 */
-    f32 unk_0C;         /* 0x0C */
+    f32 offset_x;         /* 0x0C */
     s32 path;       /* 0x10 */
     s32 point;      /* 0x14 */
     f32 speed;      /* 0x18 */
@@ -83,7 +83,7 @@ void bobbing_path_object_update_us(struct Moby *m) {
         }
     }
     if (m->state != 2) {
-        func_L01_0044EAE0(m, &v->unk_08, &v->unk_0C, D_L14_001DEC10, D_L14_001DEC14 * 0.017453292f * 0.016666668f, v->pos_z);
+        func_L01_0044EAE0(m, &v->unk_08, &v->offset_x, D_L14_001DEC10, D_L14_001DEC14 * 0.017453292f * 0.016666668f, v->pos_z);
     }
     v->angle = angle_add_us(v->angle, 0.0290888231f);
     s = fast_sin_us(v->angle);

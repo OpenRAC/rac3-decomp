@@ -11,8 +11,8 @@
 #include "vu0.h"
 
 typedef struct {
-    f32 unk_00;
-    f32 unk_04;
+    f32 speed;
+    f32 trigger_range;
     long light;
     f32 angle;
     f32 offset_x;
@@ -59,7 +59,7 @@ void homing_bomb_update_us(void *arg) {
         if (idx == -1 || (e = sound_slots_base_us + (idx << 7), e->owner != m) || e->state == 0) {
             p->sound = moby_play_sound_us(2, 4, m);
         }
-        if (vec_distance_us(&m->position, hero_position_us) <= p->unk_04) {
+        if (vec_distance_us(&m->position, hero_position_us) <= p->trigger_range) {
             moby_set_state(m, 2, -1);
         }
         break;
@@ -68,7 +68,7 @@ void homing_bomb_update_us(void *arg) {
         vu0_v4 v __attribute__((aligned(16)));
         s32 flag;
         vec_sub_ba(&v, &hero_us.body_center, &m->position);
-        vec_set_length_us(&v, &v, p->unk_00 * 0.01666666753590107f);
+        vec_set_length_us(&v, &v, p->speed * 0.01666666753590107f);
         vec_add_ba(&m->position, &v, &m->position);
         flag = 0;
         if (coll_sphere_push(&m->position, 1, (u8 *)m, 1.5f) != 0 && D_L08_001E8A98_003B22F0 == (s32)hero_us.body_moby) {

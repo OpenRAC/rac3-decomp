@@ -181,11 +181,11 @@ s32 sound_update(void) {
                 if (((SoundSystemState *)sound_slots_base)->ent[i].flags & 0x40) {
                     vu0_v4 tmp;
                     vec_rotate_by_matrix(&tmp, &((SoundSystemState *)sound_slots_base)->ent[i].local_offset, obj->unk_C0);
-                    vec_add_ba(&tmp, &tmp, &obj->unk_10);
+                    vec_add_ba(&tmp, &tmp, &obj->position);
                     track_004A9E58(&movement, &tmp, &((SoundSystemState *)sound_slots_base)->ent[i].pos);
                 } else {
                     ((SoundSystemState *)sound_slots_base)->ent[i].pos.z -= 1.0f;
-                    track_004A9E58(&movement, &((SoundSystemState *)sound_slots_base)->ent[i].owner->unk_10, &((SoundSystemState *)sound_slots_base)->ent[i].pos);
+                    track_004A9E58(&movement, &((SoundSystemState *)sound_slots_base)->ent[i].owner->position, &((SoundSystemState *)sound_slots_base)->ent[i].pos);
                     ((SoundSystemState *)sound_slots_base)->ent[i].pos.z += 1.0f;
                 }
             } else {
@@ -286,7 +286,7 @@ s32 sound_update(void) {
                     ((SoundSystemState *)sound_slots_base)->ent[i].state = 0;
                 } else {
                     ((SoundSystemState *)sound_slots_base)->ent[i].state = 1;
-                    snd_queue_command_11(((SoundSystemState *)sound_slots_base)->bank_handles[info->bank_handle_index], info->unk_1A, sum, pan, aux, f14, sound_slot_start_callback, &((SoundSystemState *)sound_slots_base)->ent[i]);
+                    snd_queue_command_11(((SoundSystemState *)sound_slots_base)->bank_handles[info->bank_handle_index], info->sound, sum, pan, aux, f14, sound_slot_start_callback, &((SoundSystemState *)sound_slots_base)->ent[i]);
                 }
             }
         }

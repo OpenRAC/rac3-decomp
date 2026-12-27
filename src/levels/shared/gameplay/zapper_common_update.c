@@ -58,7 +58,7 @@ s32 zapper_common_update(struct Moby *moby) {
         moby_group_alert_class(moby);
     }
     enemy_infection_update(moby, &pvars->damage, 0);
-    if (pvars->damage.unk_2E != 0) {
+    if (pvars->damage.swallowed != 0) {
         zapper_die(moby);
         return 1;
     }
@@ -118,32 +118,32 @@ s32 zapper_init(struct Moby *moby) {
     pvars->reaction.probe_range = 0.5f;
     pvars->reaction.state = 0xB;
     pvars->reaction.behavior = 3;
-    pvars->reaction.unk_77 = 1;
+    pvars->reaction.no_flinch = 1;
     pvars->reaction.probe_offset = 0.5f;
     pvars->reaction.repel = 0.15f;
     pvars->reaction.finish_frame = 0xFF;
     pvars->move_flags = move_flags | 1;
-    pvars->unk_70 = 0.45f;
-    pvars->unk_74 = 0.1f;
-    pvars->reaction.unk_78 = 0;
-    pvars->reaction.unk_79 = 0;
-    pvars->reaction.unk_7A = 0;
-    pvars->unk_78 = 1.0f;
-    pvars->unk_7C = 60.0f;
-    pvars->unk_80 = 2.0943952f;
-    pvars->unk_A0 = 0.34906584f;
+    pvars->walker_radius = 0.45f;
+    pvars->clearance = 0.1f;
+    pvars->reaction.light_hit_key = 0;
+    pvars->reaction.heavy_hit_key = 0;
+    pvars->reaction.death_key = 0;
+    pvars->step_up = 1.0f;
+    pvars->step_down = 60.0f;
+    pvars->max_slope = 2.0943952f;
+    pvars->turn_limit = 0.34906584f;
     pvars->unk_9C = 0;
     if (pvars->unk_2F4 == 0) {
         pvars->move_flags = move_flags | 5;
     }
     walker_set_params(moby, 0.0064000003f, 0.100000009f, 0.0100530973f, 0.251327425f);
-    pvars->damage.unk_28 = 0x14;
-    pvars->damage.unk_2A = 0xE;
+    pvars->damage.look_distance = 0x14;
+    pvars->damage.look_height = 0xE;
     if (pvars->damage.max_health == 0) {
         pvars->damage.health = 1.0f;
         pvars->damage.max_health = 1;
     }
-    pvars->damage.unk_09 = 1;
+    pvars->damage.hit_sound = 1;
     pvars->damage.life_state = 1;
     pvars->damage.aim_height = 0.75f;
     moby_set_state(moby, 3, 0);
@@ -177,7 +177,7 @@ void zapper_die(struct Moby *moby) {
     struct SoundSlot *sound;
 
     pvars = moby->pvar;
-    if (level_current == 0x11 && (pvars->damage.unk_30 != 0 || pvars->damage.weapon == 0x87)) {
+    if (level_current == 0x11 && (pvars->damage.sucked_in != 0 || pvars->damage.weapon == 0x87)) {
         machine_gun_enemy_kill_count = machine_gun_enemy_kill_count + 1;
         if (machine_gun_enemy_kill_count >= 0x28) {
             skill_point_award(0x13);

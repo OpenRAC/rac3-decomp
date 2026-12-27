@@ -48,8 +48,8 @@ struct AgentVars {
     /* 0x15C */ s16 hero_side_point_index;
     /* 0x15E */ s16 unk_15E;
     /* 0x160 */ u8 unk_160[0x10];
-    /* 0x170 */ vu0_v4 unk_170;
-    /* 0x180 */ vu0_v4 unk_180;
+    /* 0x170 */ vu0_v4 start_position;
+    /* 0x180 */ vu0_v4 target_position;
     /* 0x190 */ vu0_v4 unk_190;
     /* 0x1A0 */ vu0_v4 unk_1A0;
     /* 0x1B0 */ u8 unk_1B0[0x20];
@@ -189,7 +189,7 @@ struct LooseObjectVars {
 /* Used by shield_arcs_draw_mp, shield_draw_mp and 2 more. */
 struct Shield5Vars {
     /* 0x00 */ u8 unk_00[8];
-    /* 0x08 */ s32 unk_08;
+    /* 0x08 */ s32 color;
     /* 0x0C */ u8 unk_0C[0x24];
     /* 0x30 */ vu0_v4 center;
 };
@@ -249,7 +249,7 @@ struct TransportVars {
 /* Used by transport_squad_show. */
 struct TransportSquadShowVars {
     /* 0x00 */ u8 unk_00[0x50];
-    /* 0x50 */ s32 unk_50;
+    /* 0x50 */ s32 moby_index;
 };
 
 /* Used by transport_start_stop and transport_stop_unless_start. */

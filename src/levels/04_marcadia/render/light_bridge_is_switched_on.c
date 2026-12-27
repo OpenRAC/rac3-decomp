@@ -161,7 +161,7 @@ void light_bridge_segment_update(struct Moby *moby) {
             swing = rand_range_signed(0.0f, D_001DF1C0_sda) * 0.0174532924f;
             pvars->unk_7C = 1.0f;
             pvars->unk_78 = swing * 0.0200000014f;
-            if (pvars->unk_70 != -1 && moby_is_triggered(moby_array + (pvars->unk_70 << 8)) != 0) {
+            if (pvars->moby_index != -1 && moby_is_triggered(moby_array + (pvars->moby_index << 8)) != 0) {
                 pvars->unk_8C = 0.0f;
             } else {
                 pvars->unk_8C = 1.0f;
@@ -183,10 +183,10 @@ void light_bridge_segment_update(struct Moby *moby) {
         } else {
             pvars->unk_84 = 0;
         }
-        if (timer_tick(&pvars->unk_80) != 0 && hero.ground_moby == moby && hero.ground_frames != 0) {
+        if (timer_tick(&pvars->timer) != 0 && hero.ground_moby == moby && hero.ground_frames != 0) {
             pvars->unk_7C = 1.0f;
             random_value = rand_int(D_001DF1C4_sda, D_001DF1C8_sda);
-            pvars->unk_80 = (random_value * 5 + 2) / 6;
+            pvars->timer = (random_value * 5 + 2) / 6;
         } else {
             approach_float(0.0f, D_001DF1CC_sda * 0.0200000014f, &pvars->unk_7C);
         }
@@ -195,7 +195,7 @@ void light_bridge_segment_update(struct Moby *moby) {
         swing = light_bridge_target_angle(moby);
         light_bridge_swing_step(moby, swing);
         moby_record_motion(pvars->unk_30, zero_vector, &old_position, position);
-        if (pvars->unk_70 != -1 && moby_is_triggered(moby_array_sda + (pvars->unk_70 << 8)) == 0) {
+        if (pvars->moby_index != -1 && moby_is_triggered(moby_array_sda + (pvars->moby_index << 8)) == 0) {
             approach_float(1.0f, D_001DF1D4_sda * 0.0200000014f, &pvars->unk_8C);
             if (pvars->unk_88 != 0 && moby_group_all_on_sequence(moby, 3) != 0) {
                 moby_set_state(moby, 6, -1);

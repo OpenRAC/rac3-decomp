@@ -328,8 +328,8 @@ void phoenix_story_scene_show(struct Moby *moby) {
     if (moby_state_entered(moby) != 0) {
         hero_change_state(0x74, 1);
         camera_scripted_set(0, game_camera_position, game_camera_position + 0x10, 1, 100, 0);
-        camera_scripted_set_angles(0, cuboids + (pvars->unk_0C << 7) + 0x70);
-        camera_scripted_set_position(0, cuboids + (pvars->unk_0C << 7) + 0x30);
+        camera_scripted_set_angles(0, cuboids + (pvars->cuboid_index2 << 7) + 0x70);
+        camera_scripted_set_position(0, cuboids + (pvars->cuboid_index2 << 7) + 0x30);
         story_flags[0xDB] = 0;
         autosave_request(0, 3);
         D_L03_001DD63C = 0;

@@ -47,7 +47,7 @@ void homing_rocket_flash_draw_us(struct Moby *o) {
 
     d = o->pvar;
     if (homing_rocket_screen_flash_enabled_us != 0) {
-        if (0x3C - d->unk_24 < 2 && d->unk_34 != 0) {
+        if (0x3C - d->unk_24 < 2 && d->size != 0) {
             random_point_near_us(0x42, 0x48);
             fx_screen_rect_us(0, screen_state_us.height, 0, screen_state_us.width, (s32)0x80808080);
         }
@@ -64,9 +64,9 @@ void homing_rocket_flash_draw_us(struct Moby *o) {
         }
     }
     if (D_L12_001DF010_003D4ED0 != 0) {
-        if (d->unk_34 != 0) {
+        if (d->size != 0) {
             gravity_direction_us(&o->position, &s.axis, 1);
-            f = (f32)d->unk_34;
+            f = (f32)d->size;
             f = f * homing_rocket_blast_quad_alpha_step_us;
             fx_quad_setup_us(&s, 0xB, 4, 0x80);
             col = ((s32)(f * 255.0f) << 24) | 0xFFFFFF;

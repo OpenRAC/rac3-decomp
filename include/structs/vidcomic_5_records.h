@@ -12,13 +12,13 @@ struct Moby;
 /* Used by vidcomic_hazard_init_us. */
 struct VidcomicHazardRecord {
     /* 0x00 */ u8 unk_00[0x48];
-    /* 0x48 */ f32 unk_48;
+    /* 0x48 */ f32 height;
     /* 0x4C */ u8 unk_4C[8];
-    /* 0x54 */ f32 unk_54;
+    /* 0x54 */ f32 start_height;
     /* 0x58 */ s32 unk_58;
-    /* 0x5C */ s32 unk_5C;
+    /* 0x5C */ s32 cuboid_index;
     /* 0x60 */ void *unk_60;
-    /* 0x64 */ s32 unk_64;
+    /* 0x64 */ s32 vidcomic_spline_index;
     /* 0x68 */ s32 unk_68;
     /* 0x6C */ s32 vidcomic_moby_base_index;
 };
@@ -31,7 +31,7 @@ struct VidcomicShooterAttackVars2 {
     /* 0x0FC */ u8 unk_FC[0x84];
     /* 0x180 */ s32 row_index;
     /* 0x184 */ u8 unk_184[4];
-    /* 0x188 */ s32 unk_188;
+    /* 0x188 */ s32 attack_count;
     /* 0x18C */ s32 zone;
     /* 0x190 */ u8 unk_190[8];
     /* 0x198 */ long timer_198;
@@ -97,7 +97,7 @@ struct VidcomicShooterAttackAimedVars {
     /* 0x000 */ u8 unk_00[0xb0];
     /* 0x0B0 */ f32 angle;
     /* 0x0B4 */ u8 unk_B4[0x44];
-    /* 0x0F8 */ s32 unk_F8;
+    /* 0x0F8 */ s32 timer;
     /* 0x0FC */ u8 unk_FC[0x84];
     /* 0x180 */ s32 action_index;
     /* 0x184 */ u8 unk_184[0x4];
@@ -105,8 +105,8 @@ struct VidcomicShooterAttackAimedVars {
     /* 0x18C */ s32 zone;
     /* 0x190 */ f32 angle2;
     /* 0x194 */ u8 unk_194[0x4];
-    /* 0x198 */ s32 unk_198;
-    /* 0x19C */ s32 unk_19C;
+    /* 0x198 */ s32 timer2;
+    /* 0x19C */ s32 timer3;
 };
 
 /* Used by vidcomic_shooter_attack_level. */
@@ -121,7 +121,7 @@ struct VidcomicShooterAttackAimedRecord {
     /* 0x000 */ u8 unk_00[0xb0];
     /* 0x0B0 */ f32 angle;
     /* 0x0B4 */ u8 unk_B4[0x44];
-    /* 0x0F8 */ s32 unk_F8;
+    /* 0x0F8 */ s32 timer;
     /* 0x0FC */ u8 unk_FC[0x84];
     /* 0x180 */ s32 row_index;
     /* 0x184 */ u8 unk_184[0x4];

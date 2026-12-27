@@ -105,7 +105,7 @@ void challenge_enemy_death_burst(struct Moby *moby, s32 b, s32 c) {
     vu0_v4 position;
     struct ChallengeEnemyDeathBurstVars *pvars = moby->pvar;
     position = *(vu0_v4 *)&moby->position;
-    position.z += pvars->unk_40;
+    position.z += pvars->damage.aim_height;
     explosion_spawn((u8 *)&position, 0, 15, 0, 15, 12, 0, 0, D_001DD128_sda, 0.0f, 0.0f, 0.0f,
         0, 1, 0, 0, 0, 0, 0, 0, 0x804020, 0x804020, 0x804020, 0x804020, 0x804020, 0x804020, 0x804020, 0x806020, 0x807020, 0);
     moby_debris_throw((s32)moby, b, &zero_vector, 3, c, 3.0f, 6.0f, 3.0f, 6.0f, 255, -1.0f, -1.0f, 180, 0, 0.4f);
@@ -402,7 +402,7 @@ s32 challenge_award_prize(struct Moby *console, s32 challenge) {
 /* localdecomp:start func_L03_0032E7A0 */
 typedef struct {
     /* 0x00 */ u8 pad[0xDC];
-    /* 0xDC */ s32 unk_DC;
+    /* 0xDC */ s32 moby_index;
 } ChallengePrizeVars;
 extern u8 D_001BBB30[];
 /* When flag is 0 and D_001BBB30 is clear, clears the two low mode bits of the moby whose index
@@ -413,7 +413,7 @@ s32 challenge_reveal_prize_moby(struct Moby *console, s32 flag) {
     if (flag == 0 && D_001BBB30[0] == 0) {
         struct Moby *moby;
         handled = 1;
-        moby = (struct Moby *)(moby_array + (pvars->unk_DC << 8));
+        moby = (struct Moby *)(moby_array + (pvars->moby_index << 8));
         moby->mode_flags &= 0xFFFC;
     }
     return handled;

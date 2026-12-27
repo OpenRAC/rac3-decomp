@@ -60,15 +60,15 @@ struct MorphRayPlayer {
 };
 typedef struct {
     vu0_v4 pos;
-    u8 *unk_10;
+    u8 *moby;
     f32 unk_14;
     f32 unk_18;
-    s16 unk_1C;
+    s16 timer;
     s16 unk_1E;
     u8 pad20[0x38 - 0x20];
     f32 player;
     u8 pad3C[0x44 - 0x3C];
-    s32 unk_44;
+    s32 timer2;
     f32 angle;
     f32 angle2;
     s32 phase;
@@ -201,14 +201,14 @@ void morph_ray_update_us(struct Moby *o) {
             reticle_marker_add(g->local_player, o, r, 0, 0x20, -1, 4, 0.8f, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
         }
     }
-    timer_tick_short_us(&v->unk_1C);
+    timer_tick_short_us(&v->timer);
     one = 1;
     gadget_event_take_us(&g->unk_1A40, 0, one, 0);
     if ((u8)gadget_event_firing_active(&g->unk_1A40, 0)) {
         if (o->cur_seq != 2) moby_anim_blend_us(o, 2, 0, 0);
         if (g->firing == 0) hero_fire_anim_start_mp_us(g, -1);
         if (v->unk_1E == 0) v->unk_1E = one;
-        if (v->unk_1C == 0) v->unk_1C = 15;
+        if (v->timer == 0) v->timer = 15;
         moby_point_position_us(o, 0, v);
         if ((dec_005251E8(&g->state) ^ 1) == 0) g->vt->unk_34(g, 0x1D, 1, 0, 1);
         {
@@ -273,26 +273,26 @@ void morph_ray_update_us(struct Moby *o) {
             target = mp_aim_target_search(o, &tmp, &v->angle, &v->angle2);
         }
         }
-        timer_tick_us(&v->unk_44);
-        if (v->unk_10 != 0) {
+        timer_tick_us(&v->timer2);
+        if (v->moby != 0) {
             u8 host;
-            h1 = pl_005251E8(v->unk_10);
-            if (v->unk_10 == 0 || v->unk_10[0x20] == 0xFE || v->unk_10[0x20] == 0xFD
+            h1 = pl_005251E8(v->moby);
+            if (v->moby == 0 || v->moby[0x20] == 0xFE || v->moby[0x20] == 0xFD
                 || (h1 != 0 && ((h1->vehicle != 0 && !(h1->vehicle->unk_2F8 & 0x4000000))
                     || (host = h1->own_camera != 0 ? (h1->own_camera->unk_27B != 0 && (dec_005251E8(&h1->state) ^ 0x31) == 0) : 0)))) {
-                v->unk_10 = 0;
-                v->unk_44 = 0;
+                v->moby = 0;
+                v->timer2 = 0;
             }
         }
-        if (target != 0 || v->unk_44 != 0) {
+        if (target != 0 || v->timer2 != 0) {
             struct MpWeaponTable *e;
             if (target != 0) {
                 info = moby_damage_record_us(target);
-                if (target != v->unk_10 && v->unk_44 == 0) {
-                    v->unk_10 = target;
+                if (target != v->moby && v->timer2 == 0) {
+                    v->moby = target;
                     v->unk_14 = info->max_health;
                     v->unk_18 = info->health;
-                    v->unk_44 = 0x17;
+                    v->timer2 = 0x17;
                     if (v->unk_14 <= 1.0f) v->unk_18 = 0.0f;
                 }
                 g->hand_gun_target = target;
@@ -312,11 +312,11 @@ void morph_ray_update_us(struct Moby *o) {
                                       lerp_us(morph_meter_spin_speed_min_us, morph_meter_spin_speed_max_us, v->player) * 0.017453292f * 0.016666668f);
             if (g->is_local) mp_hud_morph_meter_set(r, v->player, g->local_player);
         }
-        h2 = pl_005251E8(v->unk_10);
+        h2 = pl_005251E8(v->moby);
         if (h2 != 0 && h2->is_local) mp_hud_morph_victim_meter_set(h2->local_player, v->player);
-        if (v->unk_10 != 0 && v->unk_18 <= 0.0f) {
+        if (v->moby != 0 && v->unk_18 <= 0.0f) {
             moby_play_sound_mp(3, 0, o);
-            h3 = pl_005251E8(v->unk_10);
+            h3 = pl_005251E8(v->moby);
             if (h3 != 0) {
                 if (((h3->vehicle == 0 && h3->vehicle_mode == 0) || (h3->vehicle != 0 && (h3->vehicle->unk_2F8 & 0x4000000))) && info != 0) {
                     u8 *q;
@@ -354,10 +354,10 @@ void morph_ray_update_us(struct Moby *o) {
                 s32 ok = 1;
                 if (info != 0 && info->life_state == 2) ok = 0;
                 if (ok) {
-                    if (rand_int_mp_us(1, 2) == 1) morphed_critter_spawn_mp_us(v->unk_10, g);
-                    else morph_creature_spawn_us(v->unk_10, (s32)g);
+                    if (rand_int_mp_us(1, 2) == 1) morphed_critter_spawn_mp_us(v->moby, g);
+                    else morph_creature_spawn_us(v->moby, (s32)g);
                 }
-                v->unk_10 = 0;
+                v->moby = 0;
             }
         }
         morph_beam_update_us(o);
@@ -365,9 +365,9 @@ void morph_ray_update_us(struct Moby *o) {
         }
     } else {
         v->unk_58 = one;
-        v->unk_10 = 0;
+        v->moby = 0;
         v->unk_1E = 0;
-        v->unk_44 = 0;
+        v->timer2 = 0;
         if (v->unk_5C >= 0) {
             s32 id = v->unk_5C;
             if (id != -1 && ((MorphSoundSlot *)(mp_sound_state_us + (id << 7)))->unk_DC == o && ((MorphSoundSlot *)(mp_sound_state_us + (id << 7)))->unk_D0 != 0) {

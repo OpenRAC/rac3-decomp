@@ -278,7 +278,7 @@ typedef struct AgentVarsLocal {
     f32 unk_64;
     s32 unk_68;
     u8 pad6C[0xB4];
-    vu0_q unk_120;
+    vu0_q pos;
     u8 pad130[4];
     u8 goal2[8];
     s32 on_slot;
@@ -288,10 +288,10 @@ typedef struct AgentVarsLocal {
     f32 saved;
     s32 unk_150;
     u8 pad154[8];
-    s16 unk_15C;
+    s16 side_slot;
     u8 pad15E[2];
     AgentProbeVector wander_point;
-    AgentProbeVector unk_170;
+    AgentProbeVector start_position;
     AgentProbeVector destination;
     AgentProbeVector goal;
     AgentProbeVector unk_1A0;
@@ -312,9 +312,9 @@ typedef struct AgentVarsLocal {
     u8 pad318[8];
     AgentProbeVector target2;
     u8 rate[0xC];
-    s32 unk_33C;
-    s32 unk_340;
-    s32 unk_344;
+    s32 timer;
+    s32 timer2;
+    s32 timer3;
 } AgentVars;
 extern struct Hero hero_003BEAE0;
 extern s32 agent_slots[2];
@@ -396,7 +396,7 @@ void agent_update(AgentMoby *moby) {
     if (vars->on_slot == 0) {
         switch (moby->state) {
         case 13:
-            if (timer_tick(&vars->unk_340) || vars->target == 0) {
+            if (timer_tick(&vars->timer2) || vars->target == 0) {
                 if (moby->unk_43 != 3) moby_anim_blend(moby, 3, 0, 8);
                 moby_set_state(moby, 12, -1);
             } else {
@@ -471,7 +471,7 @@ void agent_update(AgentMoby *moby) {
             }
             break;
         case 15:
-            if (timer_tick(&vars->unk_340) || vars->target == 0) {
+            if (timer_tick(&vars->timer2) || vars->target == 0) {
                 if (moby->unk_43 != 3) moby_anim_blend(moby, 3, 0, 8);
                 moby_set_state(moby, 14, -1);
             } else {
@@ -516,7 +516,7 @@ void agent_update(AgentMoby *moby) {
                 vars->destination.q = p->pos.q;
                 vars->unk_1A0.q = p->pos.q;
                 agent_path_find((struct Moby *)moby, 12.0f);
-                vars->unk_170.q = moby->pos.q;
+                vars->start_position.q = moby->pos.q;
                 walker_set_params(moby, 0.00520000048f, vars->unk_310 * 0.0200000014f, 0.00502654864f, 0.251327425f);
             }
             mode = agent_drop_check_003BEAE0((u8 *)moby);
@@ -527,7 +527,7 @@ void agent_update(AgentMoby *moby) {
                     vars->destination.q = vars->follow->pos.q;
                     vars->unk_1A0.q = vars->follow->pos.q;
                     agent_path_find((struct Moby *)moby, 12.0f);
-                    vars->unk_170.q = moby->pos.q;
+                    vars->start_position.q = moby->pos.q;
                     vars->unk_1C0 = 0;
                 }
                 vp = &vars->destination;
@@ -535,14 +535,14 @@ void agent_update(AgentMoby *moby) {
                     vars->destination.q = vars->follow->pos.q;
                     vars->unk_1A0.q = vars->follow->pos.q;
                     agent_path_find((struct Moby *)moby, 12.0f);
-                    vars->unk_170.q = moby->pos.q;
+                    vars->start_position.q = moby->pos.q;
                     vars->unk_1C0 = 0;
                 }
-                if (vec_distance_xy(&moby->pos, &vars->unk_170) > 4.0f) {
+                if (vec_distance_xy(&moby->pos, &vars->start_position) > 4.0f) {
                     vars->destination.q = vars->follow->pos.q;
                     vars->unk_1A0.q = vars->follow->pos.q;
                     agent_path_find((struct Moby *)moby, 12.0f);
-                    vars->unk_170.q = moby->pos.q;
+                    vars->start_position.q = moby->pos.q;
                     vars->unk_1C0 = 0;
                 }
                 vars->goal.q = vars->follow->pos.q;
@@ -565,7 +565,7 @@ void agent_update(AgentMoby *moby) {
                 if (moby->unk_43 != 8) moby_anim_blend(moby, 8, 0, 7);
             } else if (mode == 2) {
                 u8 x;
-                if (vars->unk_15C != -1) agent_slots[vars->unk_15C] = 0;
+                if (vars->side_slot != -1) agent_slots[vars->side_slot] = 0;
                 x = weapon_table_l01[item_weapon_rows[87]].level;
                 if (x != 0) if (x < 4) {
                     struct AgentRecord *e = agent_comet_spawn(moby, vars->slot, &moby->pos, hero_003BEAE0.body_moby->matrix, 1, 0);
@@ -594,7 +594,7 @@ void agent_update(AgentMoby *moby) {
                     vars->target->state != 0xFD && s && *(f32 *)s > 0.0f && !(vars->target->flags & 2) &&
                     vars->target->oclass != 0x1AE6) {
                     u8 x;
-                    if (vars->unk_15C != -1) agent_slots[vars->unk_15C] = 0;
+                    if (vars->side_slot != -1) agent_slots[vars->side_slot] = 0;
                     x = weapon_table_l01[item_weapon_rows[87]].level;
                     if (x != 0) if (x < 4) {
                         struct AgentRecord *e = agent_comet_spawn(moby, vars->slot, pp, hero_003BEAE0.body_moby->matrix, 1, 0);
@@ -669,7 +669,7 @@ void agent_update(AgentMoby *moby) {
                     vars->target->state != 0xFD && s && *(f32 *)s > 0.0f && !(vars->target->flags & 2) &&
                     vars->target->oclass != 0x1AE6) {
                     u8 x;
-                    if (vars->unk_15C != -1) agent_slots[vars->unk_15C] = 0;
+                    if (vars->side_slot != -1) agent_slots[vars->side_slot] = 0;
                     x = weapon_table_l01[item_weapon_rows[87]].level;
                     if (x != 0) if (x < 4) {
                         struct AgentRecord *e = agent_comet_spawn(moby, vars->slot, pp, hero_003BEAE0.body_moby->matrix, 1, 0);
@@ -862,7 +862,7 @@ void agent_update(AgentMoby *moby) {
                 vars->destination.q = p->pos.q;
                 vars->unk_1A0.q = p->pos.q;
                 agent_path_find((struct Moby *)moby, 12.0f);
-                vars->unk_170.q = moby->pos.q;
+                vars->start_position.q = moby->pos.q;
                 moby->unk_78 = 0x80202080;
             }
             mode = agent_drop_check_003BEAE0((u8 *)moby);
@@ -874,7 +874,7 @@ void agent_update(AgentMoby *moby) {
                     vars->destination.q = vars->follow->pos.q;
                     vars->unk_1A0.q = vars->follow->pos.q;
                     agent_path_find((struct Moby *)moby, 12.0f);
-                    vars->unk_170.q = moby->pos.q;
+                    vars->start_position.q = moby->pos.q;
                     vars->unk_1C0 = 0;
                 }
                 pp = &moby->pos.q;
@@ -883,14 +883,14 @@ void agent_update(AgentMoby *moby) {
                     vars->destination.q = vars->follow->pos.q;
                     vars->unk_1A0.q = vars->follow->pos.q;
                     agent_path_find((struct Moby *)moby, 12.0f);
-                    vars->unk_170.q = moby->pos.q;
+                    vars->start_position.q = moby->pos.q;
                     vars->unk_1C0 = 0;
                 }
-                if (vec_distance_xy(pp, &vars->unk_170) > 4.0f) {
+                if (vec_distance_xy(pp, &vars->start_position) > 4.0f) {
                     vars->destination.q = vars->follow->pos.q;
                     vars->unk_1A0.q = vars->follow->pos.q;
                     agent_path_find((struct Moby *)moby, 12.0f);
-                    vars->unk_170.q = moby->pos.q;
+                    vars->start_position.q = moby->pos.q;
                     vars->unk_1C0 = 0;
                 }
                 yp = &moby->rot.f[2];
@@ -921,11 +921,11 @@ void agent_update(AgentMoby *moby) {
                     if (moby->unk_43 != 3) moby_anim_blend(moby, 3, 0, 8);
                 }
                 walker_step(moby, &vars->goal, moby->rot.f[2]);
-                if (timer_tick(&vars->unk_344) ||
+                if (timer_tick(&vars->timer3) ||
                     (vec_distance_xy(&moby->pos, &vars->target->pos) < 2.0f && vars->target && vars->target->state != 0xFE &&
                      vars->target->state != 0xFD && !(vars->target->flags & 2) && vars->target->oclass != 0x1AE6)) {
                     u8 x;
-                    if (vars->unk_15C != -1) agent_slots[vars->unk_15C] = 0;
+                    if (vars->side_slot != -1) agent_slots[vars->side_slot] = 0;
                     x = weapon_table_l01[item_weapon_rows[87]].level;
                     if (x != 0) if (x < 4) {
                         struct AgentRecord *e = agent_comet_spawn(moby, vars->slot, &moby->pos, hero_003BEAE0.body_moby->matrix, 1, 0);
@@ -946,7 +946,7 @@ void agent_update(AgentMoby *moby) {
                 vars->unk_68 |= 4;
             } else {
                 moby_set_state((u8 *)moby, 5, -1);
-                vars->unk_344 = 350;
+                vars->timer3 = 350;
                 moby_anim_blend(moby, 3, 0, 0);
                 vars->unk_68 |= 1;
             }
@@ -955,7 +955,7 @@ void agent_update(AgentMoby *moby) {
     } else if (vars->on_slot == 1) {
         switch (moby->state) {
         case 16:
-            if (timer_tick(&vars->unk_33C) == 0) {
+            if (timer_tick(&vars->timer) == 0) {
                 u32 c;
                 s32 r;
                 s32 n;
@@ -988,11 +988,11 @@ void agent_update(AgentMoby *moby) {
             f32 *yp;
             moby->collision = 0;
             yp = &moby->rot.f[2];
-            vec_spring(&moby->pos, &hero_side_points[vars->unk_15C], &vars->saved, rand_range(2.0f, 3.0f) * 0.000400000019f,
+            vec_spring(&moby->pos, &hero_side_points[vars->side_slot], &vars->saved, rand_range(2.0f, 3.0f) * 0.000400000019f,
                               rand_range(1.0f, 2.0f) * 0.000400000019f, rand_range(3.5f, 5.0f) * 0.0200000014f);
             ang = fast_atan2(hero_003BEAE0.pos.x - moby->pos.f[0], hero_003BEAE0.pos.y - moby->pos.f[1]);
             angle_approach(yp, ang, vars->goal22, 0.0125663709f, 0.0125663709f, 0.628318548f, 0);
-            if (vec_distance_xy(&moby->pos, &hero_side_points[vars->unk_15C]) < 0.100000001f || agent_shared_ammo <= 0) {
+            if (vec_distance_xy(&moby->pos, &hero_side_points[vars->side_slot]) < 0.100000001f || agent_shared_ammo <= 0) {
                 moby_set_state((u8 *)moby, 7, -1);
             }
             break;
@@ -1010,12 +1010,12 @@ void agent_update(AgentMoby *moby) {
             }
             d = vec_distance_squared(&moby->pos, &hero_003BEAE0.pos);
             if (100.0f < d) {
-                vec_spring(&moby->pos, &hero_side_points[vars->unk_15C], &vars->saved, 0.00160000008f, 0.00160000008f, 0.200000018f);
+                vec_spring(&moby->pos, &hero_side_points[vars->side_slot], &vars->saved, 0.00160000008f, 0.00160000008f, 0.200000018f);
             } else if (40.0f < d && d < 100.0f) {
                 f32 saved;
                 point.q = moby->pos.q;
                 saved = vars->saved;
-                vec_spring(&point, &hero_side_points[vars->unk_15C], &vars->saved, 0.00160000008f, 0.00160000008f, 0.200000018f);
+                vec_spring(&point, &hero_side_points[vars->side_slot], &vars->saved, 0.00160000008f, 0.00160000008f, 0.200000018f);
                 vec_sub_ba(&offset, &point, &moby->pos);
                 vec_set_length(&offset, &offset, 0.200000003f);
                 vec_add_ab(&point2, &offset, &moby->pos);
@@ -1028,7 +1028,7 @@ void agent_update(AgentMoby *moby) {
                 f32 saved;
                 point.q = moby->pos.q;
                 saved = vars->saved;
-                vec_spring(&point, &hero_side_points[vars->unk_15C], &vars->saved, rand_range(0.5f, 1.0f) * 0.000400000019f,
+                vec_spring(&point, &hero_side_points[vars->side_slot], &vars->saved, rand_range(0.5f, 1.0f) * 0.000400000019f,
                                   rand_range(0.5f, 1.0f) * 0.000400000019f, rand_range(3.0f, 6.0f) * 0.0200000014f);
                 vec_sub_ba(&offset, &point, &moby->pos);
                 vec_set_length(&offset, &offset, 0.200000003f);
@@ -1044,15 +1044,15 @@ void agent_update(AgentMoby *moby) {
                     yp = &moby->rot.f[2];
                     ang = fast_atan2(vars->shot_target->pos.f[0] - moby->pos.f[0], vars->shot_target->pos.f[1] - moby->pos.f[1]);
                     angle_approach(yp, ang, vars->goal22, 0.0125663709f, 0.0125663709f, 0.628318548f, 0);
-                } else if (vec_distance(&moby->pos, &hero_side_points[vars->unk_15C]) < 0.100000001f) {
+                } else if (vec_distance(&moby->pos, &hero_side_points[vars->side_slot]) < 0.100000001f) {
                     yp = &moby->rot.f[2];
                     vec_add_ab(&point, &moby->pos, hero_003BEAE0.body_moby->matrix);
                     ang = fast_atan2(point.f[0] - moby->pos.f[0], point.f[1] - moby->pos.f[1]);
                     angle_approach(yp, ang, vars->goal22, 0.00558505394f, 0.00558505394f, 0.279252708f, 0);
                 } else {
                     yp = &moby->rot.f[2];
-                    ang = fast_atan2(((AgentProbeVector *)hero_side_points)[vars->unk_15C].f[0] - moby->pos.f[0],
-                                        ((AgentProbeVector *)hero_side_points)[vars->unk_15C].f[1] - moby->pos.f[1]);
+                    ang = fast_atan2(((AgentProbeVector *)hero_side_points)[vars->side_slot].f[0] - moby->pos.f[0],
+                                        ((AgentProbeVector *)hero_side_points)[vars->side_slot].f[1] - moby->pos.f[1]);
                     angle_approach(yp, ang, vars->goal22, 0.0125663709f, 0.0125663709f, 0.628318548f, 0);
                 }
             }
@@ -1065,27 +1065,27 @@ void agent_update(AgentMoby *moby) {
             vec_add_ab(&offset, &point, &point2);
             hero_003BEAE0.body_moby->collision = 0;
             if (coll_line(&moby->pos, &offset, 0, (struct Moby *)moby, 0)) {
-                vars->unk_120 = *(vu0_q *)&coll_hit_point_l01;
+                vars->pos = *(vu0_q *)&coll_hit_point_l01;
             } else {
-                vars->unk_120 = *(vu0_q *)&hero_003BEAE0.pos;
+                vars->pos = *(vu0_q *)&hero_003BEAE0.pos;
             }
             hero_003BEAE0.body_moby->collision = ((AgentClassCollision *)hero_003BEAE0.body_moby->pclass)->collision;
             if (level_custom_gravity_get_003BEAE0() || agent_on_gravity_surface((struct Moby *)moby)) {
                 moby->flags &= ~0x100;
             }
             moby_set_state((u8 *)moby, 8, -1);
-            agent_slots[vars->unk_15C] = 0;
+            agent_slots[vars->side_slot] = 0;
             break;
         }
         case 8: {
             f32 a;
             f32 b;
             moby->collision = moby->unk_24->collision;
-            if (hero_ground_carry_check()) vec_copy_unless_flag(&vars->unk_120, &vars->unk_120);
+            if (hero_ground_carry_check()) vec_copy_unless_flag(&vars->pos, &vars->pos);
             a = rand_range(1.0f, 2.0f) * 0.000400000019f;
             b = rand_range(1.0f, 2.0f) * 0.000400000019f;
-            vec_spring(&moby->pos, &vars->unk_120, &vars->saved, a, b, rand_range(3.0f, 4.0f) * 0.0200000014f);
-            if (vec_distance(&moby->pos, &vars->unk_120) < 0.100000001f) {
+            vec_spring(&moby->pos, &vars->pos, &vars->saved, a, b, rand_range(3.0f, 4.0f) * 0.0200000014f);
+            if (vec_distance(&moby->pos, &vars->pos) < 0.100000001f) {
                 vars->on_slot = 0;
                 vars->unk_68 |= 1;
                 if (hero_003BEAE0.gravity_boots_on) moby_set_state((u8 *)moby, 12, -1);
@@ -1128,7 +1128,7 @@ void agent_update(AgentMoby *moby) {
             d = vec_distance_squared(&moby->pos, &hero_003BEAE0.pos);
             if (625.0f < d) {
                 u8 x;
-                if (vars->unk_15C != -1) agent_slots[vars->unk_15C] = 0;
+                if (vars->side_slot != -1) agent_slots[vars->side_slot] = 0;
                 x = weapon_table_l01[item_weapon_rows[87]].level;
                 if (x != 0) if (x < 4) {
                     struct AgentRecord *e = agent_comet_spawn(moby, vars->slot, &moby->pos, hero_003BEAE0.body_moby->matrix, 1, 0);
@@ -1139,7 +1139,7 @@ void agent_update(AgentMoby *moby) {
             if (coll_sphere_push(&moby->pos, 0, (s32)moby, 0.100000001f)) {
                 if (collision_material_is_hazard(collision_hit_material())) {
                     u8 x;
-                    if (vars->unk_15C != -1) agent_slots[vars->unk_15C] = 0;
+                    if (vars->side_slot != -1) agent_slots[vars->side_slot] = 0;
                     x = weapon_table_l01[item_weapon_rows[87]].level;
                     if (x != 0) if (x < 4) {
                         struct AgentRecord *e = agent_comet_spawn(moby, vars->slot, &moby->pos, hero_003BEAE0.body_moby->matrix, 1, 0);
@@ -1615,11 +1615,11 @@ u8 *agent_spawn(s32 unused, vu0_q *position) {
                 moby->anim_speed=3.0f;
                 vars->attacked=vars->target;
                 vars->unk_190=((struct Moby *)vars->target)->position;
-                vars->unk_180=((struct Moby *)vars->target)->position;
+                vars->target_position=((struct Moby *)vars->target)->position;
                 vars->unk_1A0=((struct Moby *)vars->target)->position;
                 agent_path_find((struct Moby *)moby,12.0f);
-                vars->unk_170=moby->position;
-                moby->rotation.z=fast_atan2(vars->unk_180.x-moby->position.x,vars->unk_180.y-moby->position.y);
+                vars->start_position=moby->position;
+                moby->rotation.z=fast_atan2(vars->target_position.x-moby->position.x,vars->target_position.y-moby->position.y);
             }
         }
         vars->target=0;
@@ -2152,7 +2152,7 @@ typedef struct {
     u8 padDC[4];
     s32 unk_E0;
     u8 padE4[0xF0 - 0xE4];
-    s32 unk_F0;
+    s32 timer;
     f32 bob_weight;
     f32 unk_F8;
     f32 unk_FC;
@@ -2306,20 +2306,20 @@ void transport_flight_update(struct Moby *moby)
         break;
     case 8:
         if (moby_state_entered(moby)) {
-            vars->unk_F0 = 0;
+            vars->timer = 0;
         }
         D_001A4DC0[0] = 2;
         transport_camera_update(moby, vars_bytes);
-        if (vars->unk_F0 != 0) {
-            if (timer_tick(&vars->unk_F0)) {
+        if (vars->timer != 0) {
+            if (timer_tick(&vars->timer)) {
                 screen_fade_level = 2.0f;
                 transport_ride_end((s32)moby, (s32)vars_bytes);
                 moby_set_state(moby, 10, -1);
             } else {
-                screen_fade_level = (1.0f - (f32)vars->unk_F0 / (f32)transport_skip_fade_frames) * 1.1f;
+                screen_fade_level = (1.0f - (f32)vars->timer / (f32)transport_skip_fade_frames) * 1.1f;
             }
         } else if (hero_pad->menu_pressed & 0x40) {
-            vars->unk_F0 = transport_skip_fade_frames;
+            vars->timer = transport_skip_fade_frames;
         }
         moby->state_time++;
         if (moby->state_time > (transport_depart_frames * 5 + 2) / 6) {
@@ -2331,16 +2331,16 @@ void transport_flight_update(struct Moby *moby)
         break;
     case 9:
         D_001A4DC0[0] = 2;
-        if (vars->unk_F0 != 0) {
-            if (timer_tick(&vars->unk_F0)) {
+        if (vars->timer != 0) {
+            if (timer_tick(&vars->timer)) {
                 screen_fade_level = 2.0f;
                 transport_ride_end((s32)moby, (s32)vars_bytes);
                 moby_set_state(moby, 10, -1);
             } else {
-                screen_fade_level = (1.0f - (f32)vars->unk_F0 / (f32)transport_skip_fade_frames) * 1.1f;
+                screen_fade_level = (1.0f - (f32)vars->timer / (f32)transport_skip_fade_frames) * 1.1f;
             }
         } else if (hero_pad->menu_pressed & 0x40) {
-            vars->unk_F0 = transport_skip_fade_frames;
+            vars->timer = transport_skip_fade_frames;
         }
         result = ship_flight_step(moby, vars_bytes);
         mat3_from_euler_vu0(moby->matrix, &moby->rotation);
@@ -2364,19 +2364,19 @@ void transport_flight_update(struct Moby *moby)
         break;
     case 11:
         if (moby_state_entered(moby)) {
-            vars->unk_F0 = 0;
+            vars->timer = 0;
         }
         D_001A4DC0[0] = 2;
-        if (vars->unk_F0 != 0) {
-            if (timer_tick(&vars->unk_F0)) {
+        if (vars->timer != 0) {
+            if (timer_tick(&vars->timer)) {
                 screen_fade_level = 2.0f;
                 transport_ride_end((s32)moby, (s32)vars_bytes);
                 moby_set_state(moby, 12, -1);
             } else {
-                screen_fade_level = (1.0f - (f32)vars->unk_F0 / (f32)transport_skip_fade_frames) * 1.1f;
+                screen_fade_level = (1.0f - (f32)vars->timer / (f32)transport_skip_fade_frames) * 1.1f;
             }
         } else if (hero_pad->menu_pressed & 0x40) {
-            vars->unk_F0 = transport_skip_fade_frames;
+            vars->timer = transport_skip_fade_frames;
         }
         result = ship_flight_step(moby, vars_bytes);
         mat3_from_euler_vu0(moby->matrix, &moby->rotation);
@@ -2559,7 +2559,7 @@ typedef struct {
 typedef struct {
     u8 pad0[0x20];
     s32 unk_20;
-    s32 unk_24;
+    s32 moby_group;
     s32 unk_28;
     s32 unk_2C;
     s32 unk_30;
@@ -2652,12 +2652,12 @@ void transport_init(struct Moby *moby, TransportVars *vars)
     s32 i;
     s32 j;
 
-    moby_build_attachment_transforms(moby, vars->unk_170, 16, vars->unk_24, vars->unk_20, -1, 7, 0);
+    moby_build_attachment_transforms(moby, vars->unk_170, 16, vars->moby_group, vars->unk_20, -1, 7, 0);
     vars->unk_1BD = 1;
     fill_words(&vars->unk_40, 0, 24);
-    members = moby_groups[vars->unk_24];
-    while ((vars->unk_24 & 0xFF) != 0xFF && vars->unk_24 <= moby_group_total && members != 0 &&
-           ((s16)members[-1] >= 0 || members == moby_groups[vars->unk_24])) {
+    members = moby_groups[vars->moby_group];
+    while ((vars->moby_group & 0xFF) != 0xFF && vars->moby_group <= moby_group_total && members != 0 &&
+           ((s16)members[-1] >= 0 || members == moby_groups[vars->moby_group])) {
         struct Moby *member = moby_003C4C40(*members);
         s16 oclass;
 
@@ -3380,8 +3380,8 @@ void transport_squad_show(void *moby, TransportSquadOwnerVars *vars) {
         transport_passenger_slot(moby, i, &pos, &yaw);
         *(vu0_q *)&member->position = pos;
         member->rotation.z = yaw;
-        if (member_vars->unk_50 == -1) goto next;
-        body = moby_array_003C5F10 + (member_vars->unk_50 << 8);
+        if (member_vars->moby_index == -1) goto next;
+        body = moby_array_003C5F10 + (member_vars->moby_index << 8);
         *(vu0_q *)&body->position = pos;
         body->rotation.z = yaw;
         if (!(body->mode_flags & 2) && body->in_view && !(body->mode_flags & 0x80)) goto next;
@@ -3549,8 +3549,8 @@ void transport_teleport_hero_beside(struct Moby *moby,s32 face_back) {
     vu0_v4 position,angles;
     struct AgentOnGravitySurfaceVars *vars=(struct AgentOnGravitySurfaceVars *)moby->pvar;
     transport_show_at_stop(moby,vars);
-    if(level_chunk_current[0]==vars->unk_E0 && vars->unk_E4!=-1) {
-        CollisionMaterialIsHazardBox *box=level_cuboids_l01+(vars->unk_E4<<7);
+    if(level_chunk_current[0]==vars->unk_E0 && vars->cuboid_index!=-1) {
+        CollisionMaterialIsHazardBox *box=level_cuboids_l01+(vars->cuboid_index<<7);
         *(vu0_q *)&position=box->unk_30;
         *(vu0_q *)&angles=box->unk_70;
     } else {

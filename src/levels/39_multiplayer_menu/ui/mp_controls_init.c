@@ -127,7 +127,7 @@ static __inline__ void D_init_0069D2D8(ControlsPage *page) {
 }
 
 /*
- * Screen 42 (Controls and struct CameraTransform). Build the control scheme selector, camera options and twelve
+ * Screen 42 (Controls and Camera). Build the control scheme selector, camera options and twelve
  * controller labels. Return the initialized screen.
  */
 void *mp_controls_init(u8 *const screen)

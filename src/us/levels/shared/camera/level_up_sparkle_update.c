@@ -56,8 +56,8 @@ void level_up_sparkle_update_us(struct LevelUpSparkleRecord *m) {
     s32 state, n;
     struct WeaponRow *table;
     f32 duration = 105000.0f;
-    if (m->unk_B8)
-        *(vu0_q *)&m->pos = ((LevelUpSparkleRecordUnkB8 *)m->unk_B8)->unk_10;
+    if (m->parent)
+        *(vu0_q *)&m->pos = ((LevelUpSparkleRecordUnkB8 *)m->parent)->unk_10;
     pos = m->pos;
     pos.z += 0.5f;
     if (rand_below_us(2)) {
@@ -79,7 +79,7 @@ void level_up_sparkle_update_us(struct LevelUpSparkleRecord *m) {
     vec_sub_ab(&delta,&pos,&origin);
     vec_set_length_us(&delta,&delta,0.0125000011f);
     particle_spawn_ray_us(&origin,&delta,15,1.0f);
-    if (m->unk_BC && vec_distance_xy_us(&m->pos,hero_position_us)<10.0f) {
+    if (m->class_byte && vec_distance_xy_us(&m->pos,hero_position_us)<10.0f) {
         state = ((struct HeroPosition *)hero_position_us)->unk_11A8;
         if (state != 9) {
             n = weapon_max_level(state);

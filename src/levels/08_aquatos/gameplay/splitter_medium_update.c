@@ -115,7 +115,7 @@ void splitter_medium_update(struct Moby *moby) {
             moby->mode_flags = (moby->mode_flags | 0x41) & ~0x1000;
             moby_sounds_stop(moby, 1);
         }
-        if (pvars->unk_174 == 1 && moby->state != 1 && moby->state != 2 && timer_tick_short(&pvars->timer_196) != 0) {
+        if (pvars->target_info.valid == 1 && moby->state != 1 && moby->state != 2 && timer_tick_short(&pvars->timer_196) != 0) {
             if (moby->cur_seq != 0) {
                 moby_anim_blend(moby, 0, 0, 8);
             }
@@ -137,8 +137,8 @@ void splitter_medium_update(struct Moby *moby) {
         }
         break;
     case 4:
-        if (pvars->unk_1C0 != -1) {
-            trigger_moby = moby_array + (pvars->unk_1C0 << 8);
+        if (pvars->moby_index != -1) {
+            trigger_moby = moby_array + (pvars->moby_index << 8);
             if (pvars->unk_1C4 == 0) {
                 if (trigger_moby == 0 || trigger_moby->state == 0xFE || trigger_moby->state == 0xFD) {
                     restore_flags(moby);
@@ -154,8 +154,8 @@ void splitter_medium_update(struct Moby *moby) {
                 }
                 moby_set_state(moby, 1, 2);
             }
-        } else if (pvars->unk_1C8 != -1) {
-            struct Moby *watched_moby = moby_array + (pvars->unk_1C8 << 8);
+        } else if (pvars->moby_index2 != -1) {
+            struct Moby *watched_moby = moby_array + (pvars->moby_index2 << 8);
             if (watched_moby == 0 || watched_moby->state == 0xFE || watched_moby->state == 0xFD) {
                 restore_flags(moby);
                 if (moby->cur_seq != 2) {
@@ -166,7 +166,7 @@ void splitter_medium_update(struct Moby *moby) {
         }
         break;
     case 1:
-        if (pvars->unk_174 == 1 && moby->state != 1 && moby->state != 2) {
+        if (pvars->target_info.valid == 1 && moby->state != 1 && moby->state != 2) {
             if (moby->cur_seq != 0) {
                 moby_anim_blend(moby, 0, 0, 8);
             }
@@ -176,7 +176,7 @@ void splitter_medium_update(struct Moby *moby) {
         }
         break;
     case 2:
-        if (pvars->unk_174 != 1 && moby_substate_entered(moby) == 0) {
+        if (pvars->target_info.valid != 1 && moby_substate_entered(moby) == 0) {
             moby_set_state(moby, 4, 0);
             if (moby->cur_seq != 0) {
                 moby_anim_blend(moby, 0, 0, 0);
@@ -208,11 +208,11 @@ void splitter_medium_update(struct Moby *moby) {
             }
             pvars->damage.hit_delay = 0x21;
                 if (level_current == 0x1C) {
-                    pvars->unk_A8 |= 4;
-                    pvars->unk_7C = pvars->unk_78 = 0.7f;
+                    pvars->walker.flags |= 4;
+                    pvars->walker.step_down = pvars->walker.step_up = 0.7f;
                     moby->mode_flags |= 0x100;
-                    pvars->unk_80 = 12.566371f;
-                    pvars->unk_A8 |= 1;
+                    pvars->walker.max_slope = 12.566371f;
+                    pvars->walker.flags |= 1;
                 }
         }
         if (D_L08_001F1FC0[0] != 1) {
@@ -239,11 +239,11 @@ void splitter_medium_update(struct Moby *moby) {
     case 4:
         if (moby_state_entered(moby) != 0) {
             if (level_current == 0x1C) {
-                pvars->unk_A8 |= 4;
-                pvars->unk_7C = pvars->unk_78 = 0.7f;
+                pvars->walker.flags |= 4;
+                pvars->walker.step_down = pvars->walker.step_up = 0.7f;
                 moby->mode_flags |= 0x100;
-                pvars->unk_80 = 12.566371f;
-                pvars->unk_A8 |= 1;
+                pvars->walker.max_slope = 12.566371f;
+                pvars->walker.flags |= 1;
             }
             angle = rand_angle();
             radius = rand_range(4.0f, 8.0f);
@@ -287,7 +287,7 @@ void splitter_medium_update(struct Moby *moby) {
         break;
     case 6:
         yaw_ptr = &moby->rotation.z;
-        angle_approach(yaw_ptr, fast_atan2(pvars->goal.x - moby->position.x, pvars->goal.y - moby->position.y), 0.004886922f, 0.0018849557f, 0.06981318f, pvars->top, 0);
+        angle_approach(yaw_ptr, fast_atan2(pvars->target_info.position.x - moby->position.x, pvars->target_info.position.y - moby->position.y), 0.004886922f, 0.0018849557f, 0.06981318f, pvars->top, 0);
         if (moby_state_entered(moby) != 0) {
             pvars->unk_1C4 = 0;
             splitter_medium_burst(moby);
@@ -331,22 +331,22 @@ void splitter_medium_update(struct Moby *moby) {
     case 7:
         if (moby_state_entered(moby) != 0) {
             if (level_current == 0x1C) {
-                pvars->unk_A8 |= 4;
-                pvars->unk_7C = pvars->unk_78 = 0.7f;
+                pvars->walker.flags |= 4;
+                pvars->walker.step_down = pvars->walker.step_up = 0.7f;
                 moby->mode_flags |= 0x100;
-                pvars->unk_80 = 12.566371f;
-                pvars->unk_A8 |= 1;
+                pvars->walker.max_slope = 12.566371f;
+                pvars->walker.flags |= 1;
             }
             walker_set_params(0.0064000003f, 0.080000006f, 0.010053097f, 0.25132743f, moby);
         }
         if (level_current == 0x1C) {
-            walker_frame_move_to(moby, &pvars->goal);
+            walker_frame_move_to(moby, &pvars->target_info.position);
             moby->rotation.z = fast_atan2(moby->matrix[0].x, moby->matrix[0].y);
         } else {
-            walker_step_facing_point(moby, &pvars->goal);
+            walker_step_facing_point(moby, &pvars->target_info.position);
         }
-        if (vec_distance_xy(&moby->position, &pvars->goal) < 1.5f
-            && angle_between(moby->rotation.z, fast_atan2(pvars->goal.x - moby->position.x, pvars->goal.y - moby->position.y)) < 0.43633232f) {
+        if (vec_distance_xy(&moby->position, &pvars->target_info.position) < 1.5f
+            && angle_between(moby->rotation.z, fast_atan2(pvars->target_info.position.x - moby->position.x, pvars->target_info.position.y - moby->position.y)) < 0.43633232f) {
             if (moby->cur_seq != 4) {
                 moby_anim_blend(moby, 4, 0, 8);
             }
@@ -357,11 +357,11 @@ void splitter_medium_update(struct Moby *moby) {
     case 8:
         if (moby_state_entered(moby) != 0) {
             if (level_current == 0x1C) {
-                pvars->unk_A8 |= 4;
-                pvars->unk_7C = pvars->unk_78 = 0.7f;
+                pvars->walker.flags |= 4;
+                pvars->walker.step_down = pvars->walker.step_up = 0.7f;
                 moby->mode_flags |= 0x100;
-                pvars->unk_80 = 12.566371f;
-                pvars->unk_A8 |= 1;
+                pvars->walker.max_slope = 12.566371f;
+                pvars->walker.flags |= 1;
             }
             walker_set_params(0.051200002f, 0.56000006f, 0.010053097f, 0.25132743f, moby);
         }
@@ -372,7 +372,7 @@ void splitter_medium_update(struct Moby *moby) {
             }
         }
         if (moby_anim_frame_number(moby) > 11.0f && moby_anim_frame_number(moby) < 18.0f && moby->prev_seq == 4) {
-            ball_damage_pushed_at_joint(moby, 0, 0.75f, pvars->unk_170 == hero_moby[0] ? 1 : 0x10001, (f32)pvars->damage.damage2, 1.5f, 0, 1, 0);
+            ball_damage_pushed_at_joint(moby, 0, 0.75f, pvars->target_info.target == hero_moby[0] ? 1 : 0x10001, (f32)pvars->damage.damage2, 1.5f, 0, 1, 0);
         }
         break;
     case 2: {
@@ -396,7 +396,7 @@ void splitter_medium_update(struct Moby *moby) {
             launch_start(frame, moby, pvars->animation, 6, 2, 0);
         }
         yaw_ptr3 = &moby->rotation.z;
-        angle_approach(yaw_ptr3, fast_atan2(pvars->goal.x - moby->position.x, pvars->goal.y - moby->position.y), 0.0053756144f, 0.0018849557f, 0.09424779f, pvars->top, 0);
+        angle_approach(yaw_ptr3, fast_atan2(pvars->target_info.position.x - moby->position.x, pvars->target_info.position.y - moby->position.y), 0.0053756144f, 0.0018849557f, 0.09424779f, pvars->top, 0);
         if (launch_step(moby, pvars->animation) & 1) {
             moby_set_state(moby, 1, 1);
         }

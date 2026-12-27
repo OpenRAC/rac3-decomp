@@ -59,7 +59,7 @@ struct ClassSoundPlaySlotBase {
 /* Used by class_sound_play_mp. */
 struct ClassSoundPlayRecord {
     /* 0x000 */ u8 unk_00[0xca];
-    /* 0x0CA */ s16 unk_CA;
+    /* 0x0CA */ s16 sound_index;
     /* 0x0CC */ u8 unk_CC[0x10];
     /* 0x0DC */ void *moby;
     /* 0x0E0 */ u8 unk_E0[0x28];
@@ -107,7 +107,7 @@ struct ControllerSetEntryRecord {
     /* 0x00 */ u8 unk_00[0x40];
     /* 0x40 */ s32 class_id;
     /* 0x44 */ u8 unk_44[0xc];
-    /* 0x50 */ s32 unk_50;
+    /* 0x50 */ s32 moby_index;
     /* 0x54 */ u8 unk_54[0x18];
     /* 0x6C */ s32 unk_6C;
 };
@@ -128,17 +128,17 @@ struct ControllerSpawnActorActorData {
 /* Used by func_L01_003BACE8. */
 struct ClassL01_003bace8Record {
     /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 unk_10;
+    /* 0x10 */ vu0_v4 position;
     /* 0x20 */ u8 state;
     /* 0x21 */ u8 unk_21[0x10];
-    /* 0x31 */ u8 unk_31;
+    /* 0x31 */ u8 in_view;
     /* 0x32 */ u8 unk_32[2];
-    /* 0x34 */ u16 unk_34;
+    /* 0x34 */ u16 mode_flags;
     /* 0x36 */ u8 unk_36[0x39];
-    /* 0x6F */ u8 unk_6F;
+    /* 0x6F */ u8 shadow_range;
     /* 0x70 */ u8 unk_70[0x26];
-    /* 0x96 */ u16 unk_96;
-    /* 0x98 */ s32 unk_98;
+    /* 0x96 */ u16 state_time;
+    /* 0x98 */ s32 collision;
 };
 
 /* Used by func_L01_0044FCD0. */
@@ -148,29 +148,29 @@ struct ClassL01_0044fcd0Record {
     /* 0x08 */ u8 unk_08[8];
     /* 0x10 */ u8 state;
     /* 0x11 */ u8 unk_11[9];
-    /* 0x1A */ u8 unk_1A;
+    /* 0x1A */ u8 mode;
     /* 0x1B */ u8 unk_1B[0x1d];
-    /* 0x38 */ u16 unk_38;
+    /* 0x38 */ u16 flags;
     /* 0x3A */ u8 unk_3A[6];
-    /* 0x40 */ f32 unk_40;
-    /* 0x44 */ s32 unk_44;
+    /* 0x40 */ f32 minimum_height;
+    /* 0x44 */ s32 last_hit_frame;
     /* 0x48 */ u8 substate;
     /* 0x49 */ u8 unk_49[0xf];
-    /* 0x58 */ f32 unk_58;
-    /* 0x5C */ f32 unk_5C;
+    /* 0x58 */ f32 light_hit_share;
+    /* 0x5C */ f32 heavy_hit_share;
     /* 0x60 */ u8 unk_60[0x10];
-    /* 0x70 */ s16 unk_70;
+    /* 0x70 */ s16 attacker;
     /* 0x72 */ u8 unk_72[3];
-    /* 0x75 */ u8 unk_75;
+    /* 0x75 */ u8 ignores_repeats;
     /* 0x76 */ u8 unk_76[1];
-    /* 0x77 */ u8 unk_77;
+    /* 0x77 */ u8 no_flinch;
     /* 0x78 */ u8 unk_78[0x30];
-    /* 0xA8 */ f32 unk_A8;
-    /* 0xAC */ f32 unk_AC;
+    /* 0xA8 */ f32 same_class_scale;
+    /* 0xAC */ f32 special_scale;
     /* 0xB0 */ u8 unk_B0[4];
-    /* 0xB4 */ s32 unk_B4;
+    /* 0xB4 */ s32 guard_flags;
     /* 0xB8 */ s32 unk_B8;
-    /* 0xBC */ s32 unk_BC;
+    /* 0xBC */ s32 timer;
 };
 
 /* Used by func_L01_0044FCD0. */
@@ -222,7 +222,7 @@ struct MobyLookRecord {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ vu0_v4 pos;
     /* 0x20 */ u8 unk_20[0x14];
-    /* 0x34 */ u16 unk_34;
+    /* 0x34 */ u16 mode_flags;
     /* 0x36 */ u8 unk_36[0xc2];
     /* 0xF8 */ f32 angle;
 };
@@ -230,7 +230,7 @@ struct MobyLookRecord {
 /* Used by moby_play_sound_mp. */
 struct MobyPlaySoundRecord {
     /* 0x000 */ u8 unk_00[0xca];
-    /* 0x0CA */ s16 unk_CA;
+    /* 0x0CA */ s16 sound_index;
     /* 0x0CC */ u8 unk_CC[0x10];
     /* 0x0DC */ s32 moby;
     /* 0x0E0 */ u8 unk_E0[0x28];
@@ -260,13 +260,13 @@ struct MobySpawnAtRecord {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ vu0_v4 position;
     /* 0x20 */ u8 unk_20[0xc];
-    /* 0x2C */ f32 unk_2C;
+    /* 0x2C */ f32 scale;
     /* 0x30 */ u8 type;
-    /* 0x31 */ u8 unk_31;
-    /* 0x32 */ s16 unk_32;
-    /* 0x34 */ s16 unk_34;
+    /* 0x31 */ u8 in_view;
+    /* 0x32 */ s16 draw_dist;
+    /* 0x34 */ s16 mode_flags;
     /* 0x36 */ u8 unk_36[2];
-    /* 0x38 */ long unk_38;
+    /* 0x38 */ long light;
     /* 0x40 */ u8 unk_40[0xb0];
     /* 0xF0 */ vu0_v4 rotation;
 };
@@ -276,11 +276,11 @@ struct MobySpawnCopyRecord2 {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ vu0_v4 position;
     /* 0x20 */ u8 unk_20[0xc];
-    /* 0x2C */ f32 unk_2C;
+    /* 0x2C */ f32 scale;
     /* 0x30 */ u8 unk_30[1];
-    /* 0x31 */ u8 unk_31;
-    /* 0x32 */ u16 unk_32;
-    /* 0x34 */ u16 unk_34;
+    /* 0x31 */ u8 in_view;
+    /* 0x32 */ u16 draw_dist;
+    /* 0x34 */ u16 mode_flags;
     /* 0x36 */ u8 unk_36[2];
     /* 0x38 */ long light;
     /* 0x40 */ u8 unk_40[0xb0];
@@ -308,7 +308,7 @@ struct MorphedPlayerEndRecord {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ vu0_v4 position;
     /* 0x20 */ u8 unk_20[0x48];
-    /* 0x68 */ void *unk_68;
+    /* 0x68 */ void *pvar;
     /* 0x6C */ u8 unk_6C[0x84];
     /* 0xF0 */ vu0_v4 rotation;
 };
@@ -317,11 +317,11 @@ struct MorphedPlayerEndRecord {
 struct MorphedPlayerRecord {
     /* 0x0000 */ u8 unk_00[0x40];
     /* 0x0040 */ u8 unk_40[0x60];
-    /* 0x00A0 */ vu0_v4 unk_A0;
+    /* 0x00A0 */ vu0_v4 position;
     /* 0x00B0 */ u8 unk_B0[0x228];
-    /* 0x02D8 */ s16 unk_2D8;
+    /* 0x02D8 */ s16 magnet_mode;
     /* 0x02DA */ u8 unk_2DA[0x226a];
-    /* 0x2544 */ s32 unk_2544;
+    /* 0x2544 */ s32 player_index;
 };
 
 /* Used by shrub_class_prepare_mp. */
@@ -352,7 +352,7 @@ struct ShrubClassRegisterBillboard {
 struct SoundStartSoundDef {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 unk_14;
+    /* 0x14 */ s32 pitch_low;
     /* 0x18 */ u8 unk_18;
     /* 0x19 */ u8 unk_19[1];
     /* 0x1A */ u16 unk_1A;
@@ -378,17 +378,17 @@ struct TyhrranoidOneEyedRecord {
     /* 0x10 */ u8 unk_10[8];
     /* 0x18 */ f32 ground_z;
     /* 0x1C */ u8 unk_1C[0x8];
-    /* 0x24 */ void *unk_24;
+    /* 0x24 */ void *pclass;
     /* 0x28 */ u8 unk_28[0x9];
-    /* 0x31 */ u8 unk_31;
+    /* 0x31 */ u8 in_view;
     /* 0x32 */ u8 unk_32[2];
-    /* 0x34 */ u16 unk_34;
+    /* 0x34 */ u16 mode_flags;
     /* 0x36 */ u8 unk_36[0xd];
-    /* 0x43 */ u8 unk_43;
+    /* 0x43 */ u8 cur_seq;
     /* 0x44 */ u8 unk_44[0x51];
-    /* 0x95 */ u8 unk_95;
+    /* 0x95 */ u8 behavior;
     /* 0x96 */ u8 unk_96[2];
-    /* 0x98 */ s32 unk_98;
+    /* 0x98 */ s32 collision;
     /* 0x9C */ u8 unk_9C[0x54];
     /* 0xF0 */ u8 unk_F0[0x10];
 };
@@ -534,7 +534,7 @@ struct OrderStartChaseMobyVars {
     /* 0x00 */ u8 unk_00[0x40];
     /* 0x40 */ s32 class_id;
     /* 0x44 */ u8 unk_44[0xc];
-    /* 0x50 */ s32 unk_50;
+    /* 0x50 */ s32 moby_index;
 };
 
 /* Used by tfrag_data_prepare. */
@@ -580,7 +580,7 @@ struct MobyEmitGlareBurstRecord {
     /* 0x20 */ u8 unk_20[0x4];
     /* 0x24 */ void *unk_24;
     /* 0x28 */ u8 unk_28[0x4];
-    /* 0x2C */ f32 unk_2C;
+    /* 0x2C */ f32 scale;
 };
 
 /* Used by moby_fade_effect_update. */

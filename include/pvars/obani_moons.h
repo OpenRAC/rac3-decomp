@@ -4,6 +4,7 @@
 /* Pvars, the own data behind Moby.pvars, of the moby classes in the obani moons code.
    Fields named unk_XX are read or written, but their meaning is not known. */
 
+#include "structs/shared_gameplay_records.h"
 #include "common.h"
 #include "vu0.h"
 #include "structs/enemy.h"
@@ -40,36 +41,20 @@ struct CuboidSaveFlagVars {
 
 /* Used by flying_enemy_common_update, flying_enemy_die and 2 more. */
 struct FlyingEnemyVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
-    /* 0x070 */ f32 unk_70;
-    /* 0x074 */ f32 unk_74;
-    /* 0x078 */ f32 unk_78;
-    /* 0x07C */ f32 unk_7C;
-    /* 0x080 */ f32 unk_80;
-    /* 0x084 */ u8 unk_84[0x18];
-    /* 0x09C */ f32 unk_9C;
-    /* 0x0A0 */ f32 unk_A0;
-    /* 0x0A4 */ u8 unk_A4[4];
-    /* 0x0A8 */ s32 unk_A8;
-    /* 0x0AC */ u8 unk_AC[0x54];
-    /* 0x100 */ f32 unk_100;
-    /* 0x104 */ u8 unk_104[0x36];
-    /* 0x13A */ s16 unk_13A;
-    /* 0x13C */ u8 unk_13C[0x24];
+    /* 0x070 */ struct WalkerRecord walker;
     /* 0x160 */ struct HitReaction reaction;
-    /* 0x220 */ vu0_v4 goal_220;
-    /* 0x230 */ void *unk_230;
-    /* 0x234 */ s16 unk_234;
-    /* 0x236 */ u8 unk_236[0x8a];
+    /* 0x220 */ struct TargetInfo target_info;
+    /* 0x240 */ u8 unk_240[0x80];
     /* 0x2C0 */ s32 zone_2C0;
     /* 0x2C4 */ f32 scale_2C4;
     /* 0x2C8 */ s32 zone_2C8;
     /* 0x2CC */ f32 scale_2CC;
-    /* 0x2D0 */ s32 unk_2D0;
+    /* 0x2D0 */ s32 give_up_timer;
     /* 0x2D4 */ s16 unk_2D4;
-    /* 0x2D6 */ u16 unk_2D6;
-    /* 0x2D8 */ s32 unk_2D8;
+    /* 0x2D6 */ u16 react_delay;
+    /* 0x2D8 */ s32 alerted;
     /* 0x2DC */ f32 distance;
     /* 0x2E0 */ vu0_v4 goal_2E0;
     /* 0x2F0 */ s32 map_path_index;
@@ -113,17 +98,17 @@ struct LaunchPadVars {
 
 /* Used by obani_camera_flight_update and obani_gravity_controller_update. */
 struct ObaniGravityControllerVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
+    /* 0x00 */ s32 cuboid_index;
+    /* 0x04 */ s32 cuboid_index2;
+    /* 0x08 */ s32 cuboid_index3;
     /* 0x0C */ u8 unk_0C[0xc];
-    /* 0x18 */ s32 unk_18;
+    /* 0x18 */ s32 cuboid_index4;
     /* 0x1C */ s32 timer;
     /* 0x20 */ s32 track_20;
     /* 0x24 */ s32 track_24;
     /* 0x28 */ s32 from;
-    /* 0x2C */ s32 unk_2C;
-    /* 0x30 */ s32 unk_30;
+    /* 0x2C */ s32 cuboid_index5;
+    /* 0x30 */ s32 moby_index;
     /* 0x34 */ s32 unk_34;
     /* 0x38 */ s32 unk_38;
 };
@@ -131,7 +116,7 @@ struct ObaniGravityControllerVars {
 /* Used by obani_force_field_draw and obani_force_field_update. */
 struct ObaniForceFieldVars {
     /* 0x00 */ u8 unk_00[4];
-    /* 0x04 */ s32 unk_04;
+    /* 0x04 */ s32 moby_index;
     /* 0x08 */ s32 unk_08;
     /* 0x0C */ s32 unk_0C;
 };
@@ -148,7 +133,7 @@ struct ObaniLaserEmitterVars {
     /* 0x000 */ u8 unk_00[0x100];
     /* 0x100 */ vu0_v4 unk_100;
     /* 0x110 */ u8 unk_110[4];
-    /* 0x114 */ s32 unk_114;
+    /* 0x114 */ s32 active;
     /* 0x118 */ s32 cuboid_index;
     /* 0x11C */ s32 moby_index;
     /* 0x120 */ s32 moby_index2;
@@ -163,7 +148,7 @@ struct ObaniLookAtHeroNpcVars {
     /* 0x114 */ s32 timer_114;
     /* 0x118 */ s32 timer_118;
     /* 0x11C */ s32 timer_11C;
-    /* 0x120 */ s32 unk_120;
+    /* 0x120 */ s32 moby_index;
 };
 
 /* Used by obani_moving_platform_update. */
@@ -177,29 +162,20 @@ struct ObaniMovingPlatformVars {
 
 /* Used by obani_path_enemy_common_update, obani_path_enemy_init and obani_path_enemy_update. */
 struct ObaniPathEnemyVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
-    /* 0x070 */ f32 unk_70;
-    /* 0x074 */ f32 unk_74;
-    /* 0x078 */ f32 unk_78;
-    /* 0x07C */ f32 unk_7C;
-    /* 0x080 */ f32 unk_80;
-    /* 0x084 */ u8 unk_84[0x18];
-    /* 0x09C */ f32 unk_9C;
-    /* 0x0A0 */ f32 unk_A0;
-    /* 0x0A4 */ u8 unk_A4[0xbc];
+    /* 0x070 */ struct WalkerRecord walker;
     /* 0x160 */ struct HitReaction reaction;
-    /* 0x220 */ u8 unk_220[0x14];
-    /* 0x234 */ s16 unk_234;
-    /* 0x236 */ u8 unk_236[0x8a];
+    /* 0x220 */ struct TargetInfo target_info;
+    /* 0x240 */ u8 unk_240[0x80];
     /* 0x2C0 */ s32 zone_2C0;
     /* 0x2C4 */ f32 scale_2C4;
     /* 0x2C8 */ s32 zone_2C8;
     /* 0x2CC */ f32 scale_2CC;
-    /* 0x2D0 */ s32 unk_2D0;
+    /* 0x2D0 */ s32 give_up_timer;
     /* 0x2D4 */ u8 unk_2D4[2];
-    /* 0x2D6 */ u16 unk_2D6;
-    /* 0x2D8 */ s32 unk_2D8;
+    /* 0x2D6 */ u16 react_delay;
+    /* 0x2D8 */ s32 alerted;
     /* 0x2DC */ u8 unk_2DC[8];
     /* 0x2E4 */ s32 map_path_index;
     /* 0x2E8 */ s32 counter;
@@ -213,7 +189,7 @@ struct ObaniSparklingSoundVars {
 
 /* Used by obani_toppling_object_update. */
 struct ObaniTopplingObjectVars {
-    /* 0x00 */ s32 unk_00;
+    /* 0x00 */ s32 moby_index;
     /* 0x04 */ s32 sound_slot;
 };
 
@@ -233,22 +209,11 @@ struct ObaniTriggeredMobyVars {
 
 /* Used by obani_trooper_common_update, obani_trooper_init and 2 more. */
 struct ObaniTrooperVars {
-    /* 0x000 */ u8 unk_00[0x30];
+    /* 0x000 */ struct EnemyBlocks blocks;
     /* 0x030 */ struct DamageRecord damage;
-    /* 0x070 */ f32 unk_70;
-    /* 0x074 */ f32 unk_74;
-    /* 0x078 */ f32 unk_78;
-    /* 0x07C */ f32 unk_7C;
-    /* 0x080 */ f32 unk_80;
-    /* 0x084 */ u8 unk_84[0x18];
-    /* 0x09C */ f32 unk_9C;
-    /* 0x0A0 */ f32 unk_A0;
-    /* 0x0A4 */ u8 unk_A4[0xbc];
+    /* 0x070 */ struct WalkerRecord walker;
     /* 0x160 */ struct HitReaction reaction;
-    /* 0x220 */ vu0_v4 goal_220;
-    /* 0x230 */ s32 unk_230;
-    /* 0x234 */ s16 unk_234;
-    /* 0x236 */ u8 unk_236[0xa];
+    /* 0x220 */ struct TargetInfo target_info;
     /* 0x240 */ u8 layer[0x80];
     /* 0x2C0 */ s32 zone_2C0;
     /* 0x2C4 */ f32 scale_2C4;

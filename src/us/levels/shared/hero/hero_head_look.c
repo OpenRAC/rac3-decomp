@@ -87,7 +87,7 @@ void hero_head_look_us(void) {
                     continue;
                 }
                 distance = vec_distance_xy_us(&(*(struct Hero *)&(*(struct Hero *)&hero_us)).pos, &moby->pos);
-                if (distance > record->unk_28) {
+                if (distance > record->look_distance) {
                     continue;
                 }
                 /* within 90 deg of where he faces */
@@ -111,7 +111,7 @@ void hero_head_look_us(void) {
                         score = 0.0f;
                     }
                 }
-                priority = record->unk_29;
+                priority = record->look_priority;
                 if (priority > best_priority || score < best_score) {
                     if (best_priority < priority) {
                         best_priority = priority;
@@ -145,7 +145,7 @@ void hero_head_look_us(void) {
             if (gun) {
                 target.v.z += aim_record->aim_height;
             } else {
-                target.v.z += aim_record->unk_2A * 0.125f;
+                target.v.z += aim_record->look_height * 0.125f;
             }
         }
         if (gun) {

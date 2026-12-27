@@ -8,9 +8,9 @@
 
 /* localdecomp:start func_L13_003B70E8 */
 typedef struct {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
+    s32 moby_index;
+    s32 moby_index2;
+    s32 cuboid_index;
 } LevelEventVars;
 typedef struct {
     char _p0[0x30];
@@ -54,12 +54,12 @@ void holostar_level_event_update(struct Moby *moby) {
     case 0:
         bits = D_00142C44[0];
         if (!(bits >> 7)) {
-            T_3B70E8 *t = (T_3B70E8 *)(moby_array + (vars->unk_00 << 8));
+            T_3B70E8 *t = (T_3B70E8 *)(moby_array + (vars->moby_index << 8));
             t->unk_30 = 0xFF;
             moby_set_triggered(t, 1);
         }
         if (progress_flags[moby->mission + (level_current << 4)] & 0x80) {
-            char *e = cuboid_table + (vars->unk_08 << 7);
+            char *e = cuboid_table + (vars->cuboid_index << 7);
             hero_teleport(e + 0x30, e + 0x70, 0, 1);
             moby_set_state(moby, 2, -1);
         } else {
@@ -69,7 +69,7 @@ void holostar_level_event_update(struct Moby *moby) {
         break;
     case 1:
         if (progress_flags[moby->mission + (level_current << 4)] & 0x80) {
-            T_3B70E8 *t = (T_3B70E8 *)(moby_array + (vars->unk_04 << 8));
+            T_3B70E8 *t = (T_3B70E8 *)(moby_array + (vars->moby_index2 << 8));
             moby_set_triggered(t, 1);
             t->unk_30 = 0xFF;
             D_001A7464[0] = 0;

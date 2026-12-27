@@ -12,7 +12,7 @@ typedef struct {
 } WaveEnemyThrownPart;
 typedef struct {
     u8 pad0[0x98];
-    f32 unk_98;
+    f32 max_speed;
     u8 pad9C[0x110 - 0x9C];
     u8 unk_110[0x10];
     u8 pad120[0x258 - 0x120];
@@ -44,7 +44,7 @@ void wave_enemy_walk(struct Moby *moby, f32 *target, f32 heading, f32 walk_speed
     WaveEnemyWalkVars *vars = moby->pvar;
     f32 local_motion[4];
 
-    vars->unk_98 = walk_speed * wave_enemy_aggression;
+    vars->max_speed = walk_speed * wave_enemy_aggression;
     target[2] = vars->unk_258 + rand_range(-wave_enemy_height_jitter, wave_enemy_height_jitter);
     if (moby->behavior == 0) {
         target[2] += 3.0f;
@@ -66,8 +66,8 @@ void wave_enemy_walk(struct Moby *moby, f32 *target, f32 heading, f32 walk_speed
     walker_turn_towards(moby, heading);
     if (moby->in_view != 0) {
         vec_to_moby_space(moby, local_motion, vars->unk_110, 0);
-        moby->rotation.x = fast_atan2(vars->unk_98, local_motion[1]) / -2.5f;
-        moby->rotation.y = fast_atan2(vars->unk_98, local_motion[0]) / 2.5f;
+        moby->rotation.x = fast_atan2(vars->max_speed, local_motion[1]) / -2.5f;
+        moby->rotation.y = fast_atan2(vars->max_speed, local_motion[0]) / 2.5f;
     }
 }
 /* localdecomp:end func_L23_003A53D0 */

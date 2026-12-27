@@ -54,7 +54,7 @@ void update_cutscene_effect(void) {
     ship = 0;
     for (i = 0; i < cutscene_playback.actor_count; i++) {
         actor = cutscene_playback.actors[i];
-        if (actor->unk_AA == 0xD54) {
+        if (actor->oclass == 0xD54) {
             ship = actor;
             break;
         }

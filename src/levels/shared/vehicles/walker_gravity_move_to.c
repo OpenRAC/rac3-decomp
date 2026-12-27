@@ -52,32 +52,32 @@ s32 walker_gravity_step(struct Moby *moby, void *goal, void *direction) {
         return 8;
     }
     if (frame_counter == walker->last_frame) {
-        return walker->unk_94;
+        return walker->status;
     }
     walker_timer_start();
     matrix_transpose_rotation(matrix, moby->matrix);
     matrix_ptr = matrix;
     gravity_direction(&moby->position, up, 0);
     matrix_align_to_down(moby->matrix, up, frame_change);
-    vec_rotate_by_matrix(&walker->height, &walker->height, frame_change);
-    walker->unk_98 = walker->unk_94;
-    walker->unk_94 = 0;
+    vec_rotate_by_matrix(&walker->velocity, &walker->velocity, frame_change);
+    walker->last_status = walker->status;
+    walker->status = 0;
     check_moby_ground_mover(moby, walker);
     walker_save_position(moby, walker);
     last_frame = walker->last_frame;
     if (frame_counter - last_frame >= 2 || last_frame == 0) {
         walker_gravity_probe_ground(moby, walker);
-        walker->timer = 0;
-        walker->unk_9C &= ~2;
+        walker->blocked_frames = 0;
+        walker->state &= ~2;
         walker->unk_EA = 0xFF;
-        qzero(&walker->height);
-        *(s32 *)&walker->top = 0;
+        qzero(&walker->velocity);
+        *(s32 *)&walker->turn_speed = 0;
     }
     walker->last_frame = frame_counter;
     walker_gravity_steer(moby, walker, goal, (s32)direction, (s32)v80, (s32)v90, (s32)matrix_ptr);
     walker_gravity_apply_velocity(moby, walker, v90, matrix_ptr);
     walker_gravity_check_ground(moby, walker, goal, (s32)matrix_ptr);
-    return walker->unk_94;
+    return walker->status;
 }
 /* localdecomp:end func_L01_0045CF00 */
 

@@ -41,11 +41,11 @@ typedef struct {
 } GetLicenceRequest;
 typedef struct {
     char _p0[0x60];
-    u8 unk_60;
+    u8 licence_pending;
     char _p61[0x64 - 0x61];
-    s32 unk_64;
-    s32 unk_68;
-    u8 unk_6C[4];
+    s32 status;
+    s32 length;
+    u8 text[4];
 } GetLicenceState;
 
 __asm__(".extern D_L39_0024D860, 16");
@@ -70,52 +70,52 @@ void *mp_news_get_licence_us(GetLicenceState *news, s32 arg1) {
     void *ret;
 
     g = mp_lobby_context_us;
-    x = g->unk_50;
+    x = g->connection;
     loc.unk_00 = mp_news_message_id_us[0];
     mp_strcpy_us(loc.unk_15, x);
     loc.unk_28 = arg1;
-    news->unk_60 = 1;
-    news->unk_68 = 0;
-    g->unk_01 = 1;
+    news->licence_pending = 1;
+    news->length = 0;
+    g->pending = 1;
     r = 1;
-    g->unk_08 = divide_u64_us(timer_ticks_us(), 0x24000);
+    g->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
     net_set_request_status_us(medius_send_licence_text_us(&loc, net_forward_licence_text_us, 0));
     p = (struct MpNetworkState *)mp_network_state_us;
-    while (news->unk_60 != 0) {
+    while (news->licence_pending != 0) {
         if (net_get_request_status_us() != 0 || p->error != 0) {
-            g->unk_10 = 0x54;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x54;
+            g->error = 0x54;
+            if (g->first_error == 0) {
+                g->first_error = 0x54;
             }
             r = 0;
             break;
         }
-        g->unk_1C = 1;
+        g->pumping = 1;
         mp_net_pump_us();
-        g->unk_1C = 0;
+        g->pumping = 0;
         if (net_request_check_timeout_us((u8 *)g) == 0) {
             r = 0;
             break;
         }
     }
-    g->unk_01 = 0;
-    news->unk_60 = 0;
+    g->pending = 0;
+    news->licence_pending = 0;
     ret = 0;
     if (r != 0) {
-        if (news->unk_64 == -0x3DD) {
-            g->unk_10 = 0x55;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x55;
+        if (news->status == -0x3DD) {
+            g->error = 0x55;
+            if (g->first_error == 0) {
+                g->first_error = 0x55;
             }
             r = 0;
-        } else if (news->unk_64 != 0) {
-            g->unk_10 = 0x54;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x54;
+        } else if (news->status != 0) {
+            g->error = 0x54;
+            if (g->first_error == 0) {
+                g->first_error = 0x54;
             }
             r = 0;
         }
-        ret = r != 0 ? news->unk_6C : 0;
+        ret = r != 0 ? news->text : 0;
     }
     return ret;
 }

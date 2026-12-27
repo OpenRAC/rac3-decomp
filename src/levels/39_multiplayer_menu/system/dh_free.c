@@ -17,7 +17,7 @@ extern void crypto_method_ctx_free(void *);
 extern void crypto_attrs_free(void *);
 
 /*
- * struct CheckpointLiveRecord one DH reference and release the context, parameter store and object on the last reference.
+ * Drop one DH reference and release the context, parameter store and object on the last reference.
  */
 void dh_free(DhReleaseView *dh) {
     if (dh == 0) {

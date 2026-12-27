@@ -127,11 +127,11 @@ void hero_walk_anim_update_mp(HeroWalkAnimView *ratchet) {
     }
     if (ratchet->body_moby->cur_seq == 0x14) {
         hero_anim_set_mp(ratchet, Dec_0062DA30(gait_handle = &ratchet->unk_19E5) + 3, 0, 0, 6.0f);
-    } else if (ratchet->substate_frames >= 4 && ratchet->unk_142E == 0) {
+    } else if (ratchet->substate_frames >= 4 && ratchet->run_start_blending == 0) {
         too_slow = ratchet->ground_speed < D_001DA8E8_sda[Dec_0062DA30(&ratchet->unk_19E5)][0] * 0.020000001f;
         gait_handle = &ratchet->unk_19E5;
         if (too_slow || hero_gait_speeds_mp[Dec_0062DA30(&ratchet->unk_19E5)][0] * 0.020000001f < ratchet->ground_speed) {
-            if (ratchet->substate_frames >= 4 && ratchet->unk_142E == 0) {
+            if (ratchet->substate_frames >= 4 && ratchet->run_start_blending == 0) {
                 old_gait = Dec_0062DA30(&ratchet->unk_19E5);
                 if (too_slow) {
                     while (ratchet->ground_speed < D_001DA8E8_sda[Dec_0062DA30(&ratchet->unk_19E5)][0] * 0.020000001f) {

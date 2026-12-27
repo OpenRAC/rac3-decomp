@@ -27,7 +27,7 @@ s32 trigger_set_conditions_met(struct Moby *moby, s32 set)
     s32 watched_index = set ? pvars->unk_2FC : pvars->unk_2E4;
     struct Moby *trigger_moby;
 
-    if (shape_group != -1 && point_in_shape_group(&pvars->point, shape_group) != 0) {
+    if (shape_group != -1 && point_in_shape_group(&pvars->target_info.position, shape_group) != 0) {
         return 1;
     }
     if (trigger_index != -1) {
@@ -42,7 +42,7 @@ s32 trigger_set_conditions_met(struct Moby *moby, s32 set)
         uid = uid_raw;
         if (checkpoint_saved_record.arr[uid] != 0
             || ((kill_byte = moby_kill_counts[(uid >> 1) + (level_current << 10)]), ((uid_raw & 1) ? kill_byte >> 4 : kill_byte) & 7)) {
-            if (vec_distance_squared(&pvars->point, &trigger_moby->position) < 49.0f) {
+            if (vec_distance_squared(&pvars->target_info.position, &trigger_moby->position) < 49.0f) {
                 return 1;
             }
         }
@@ -78,7 +78,7 @@ s32 trigger_set_second_group_entered(struct Moby *moby, s32 set) {
         shape_group = pvars->shape_group_2D8;
     }
     if (shape_group != -1) {
-        if (point_in_shape_group(&pvars->point, shape_group) != 0) {
+        if (point_in_shape_group(&pvars->target_info.position, shape_group) != 0) {
             return 1;
         }
     }

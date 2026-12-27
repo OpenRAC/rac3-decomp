@@ -13,15 +13,15 @@ typedef struct Obj_3304C0 {
 } Obj_3304C0;
 typedef struct Vars_3304C0 {
     u8 pad0[0xC0];
-    f32 unk_C0;
-    f32 unk_C4;
-    s32 unk_C8;
-    f32 unk_CC;
-    s16 unk_D0;
-    s16 unk_D2;
-    s16 unk_D4;
-    s16 unk_D6;
-    s16 unk_D8;
+    f32 damage_since_line;
+    f32 recent_damage;
+    s32 kills_since_line;
+    f32 recent_kills;
+    s16 big_total_cooldown;
+    s16 damage_cooldown;
+    s16 streak_cooldown;
+    s16 hurt_cooldown;
+    s16 idle_cooldown;
     u8 padDA[5];
     u8 health;
 } Vars_3304C0;
@@ -70,39 +70,39 @@ void arena_announcer_update_us(Obj_3304C0 *obj) {
                 }
                 scale = scale * f;
             }
-            if (vars->unk_D4 == 0 && 3.0f < vars->unk_CC) {
+            if (vars->streak_cooldown == 0 && 3.0f < vars->recent_kills) {
                 arena_announce_kill_streak_us(obj);
-                vars->unk_D4 = rand_below_us(0x4B0) + 0x960;
-                vars->unk_CC = 0.0f;
+                vars->streak_cooldown = rand_below_us(0x4B0) + 0x960;
+                vars->recent_kills = 0.0f;
             }
-            if (vars->unk_D2 == 0 && scale * 20.0f < vars->unk_C4) {
+            if (vars->damage_cooldown == 0 && scale * 20.0f < vars->recent_damage) {
                 arena_announce_heavy_damage_us(obj);
-                vars->unk_D2 = rand_below_us(0x4B0) + 0x960;
-                vars->unk_C4 = 0.0f;
+                vars->damage_cooldown = rand_below_us(0x4B0) + 0x960;
+                vars->recent_damage = 0.0f;
             }
-            if (vars->unk_D0 == 0 && (10.0f < (f32)vars->unk_C8 || scale * 40.0f < vars->unk_C0)) {
+            if (vars->big_total_cooldown == 0 && (10.0f < (f32)vars->kills_since_line || scale * 40.0f < vars->damage_since_line)) {
                 arena_announce_big_total_us(obj);
-                vars->unk_D0 = rand_below_us(0x4B0) + 0x960;
-                vars->unk_C8 = 0;
-                vars->unk_C0 = 0.0f;
+                vars->big_total_cooldown = rand_below_us(0x4B0) + 0x960;
+                vars->kills_since_line = 0;
+                vars->damage_since_line = 0.0f;
             }
             prev = vars->health;
             lt = hero_us.health < prev;
             vars->health = hero_us.health;
-            if (vars->unk_D6 == 0 && lt) {
+            if (vars->hurt_cooldown == 0 && lt) {
                 arena_announce_hero_hurt_us(obj);
-                vars->unk_D6 = rand_below_us(0x4B0) + 0x960;
+                vars->hurt_cooldown = rand_below_us(0x4B0) + 0x960;
             }
-            if (vars->unk_D8 == 0 && sound_stream_queue_idle_frames() >= 0x384 && arena_announce_idle_us(obj) != 0) {
-                vars->unk_D8 = rand_below_us(0x4B0) + 0x960;
+            if (vars->idle_cooldown == 0 && sound_stream_queue_idle_frames() >= 0x384 && arena_announce_idle_us(obj) != 0) {
+                vars->idle_cooldown = rand_below_us(0x4B0) + 0x960;
             }
-            vars->unk_CC = vars->unk_CC * 0.9f;
-            vars->unk_C4 = vars->unk_C4 * 0.9f;
-            timer_tick_short_us(&vars->unk_D4);
-            timer_tick_short_us(&vars->unk_D2);
-            timer_tick_short_us(&vars->unk_D0);
-            timer_tick_short_us(&vars->unk_D6);
-            timer_tick_short_us(&vars->unk_D8);
+            vars->recent_kills = vars->recent_kills * 0.9f;
+            vars->recent_damage = vars->recent_damage * 0.9f;
+            timer_tick_short_us(&vars->streak_cooldown);
+            timer_tick_short_us(&vars->damage_cooldown);
+            timer_tick_short_us(&vars->big_total_cooldown);
+            timer_tick_short_us(&vars->hurt_cooldown);
+            timer_tick_short_us(&vars->idle_cooldown);
         }
     }
 }

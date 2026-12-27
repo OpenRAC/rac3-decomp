@@ -22,23 +22,23 @@ extern s32 hover_vehicle_collide_move_us(void *);
 typedef struct {
     u8 pad0[0x110];
     f32 unk_110;
-    f32 unk_114;
+    f32 thrust;
     u8 pad118[0x2D0 - 0x118];
-    s32 unk_2D0;
+    s32 ground_frames;
     u8 pad2D4[0x320 - 0x2D4];
-    s16 unk_320;
+    s16 timer;
     u8 pad322[0x1A14 - 0x322];
-    u8 unk_1A14;
+    u8 is_local;
     u8 pad1A15[0x2534 - 0x1A15];
     struct Hero *unk_2534;
     u8 pad2538[0x2544 - 0x2538];
-    s32 unk_2544;
+    s32 player_index;
 } HoverFlyDriver;
 typedef struct {
     u8 pad0[0x270];
     vu0_q unk_270;
     u8 pad280[0x2D8 - 0x280];
-    HoverFlyDriver *unk_2D8;
+    HoverFlyDriver *driver;
     u8 pad2DC[0x2F8 - 0x2DC];
     s32 unk_2F8;
     u8 pad2FC[0x310 - 0x2FC];
@@ -128,13 +128,13 @@ s32 hover_vehicle_fly_us(struct Moby *a) {
 
     g = o->unk_384;
     if (g != 0) {
-        pl = g->unk_2D8;
+        pl = g->driver;
         if (pl != 0) {
-            if (pl->unk_1A14 != 0) {
+            if (pl->is_local != 0) {
                 local_hero_vehicle_view_mode_us = 2;
                 g->unk_2F8 |= 0x800;
             }
-            pad = o->unk_384->unk_2D8->unk_2534;
+            pad = o->unk_384->driver->unk_2534;
         }
     }
     vec = &o->unk_290;
@@ -150,8 +150,8 @@ s32 hover_vehicle_fly_us(struct Moby *a) {
     fe_func_0038CE20(vec, vec, 0.98f);
     o->unk_290.z = f20;
 
-    p2 = o->unk_384->unk_2D8;
-    idx = p2->unk_2544;
+    p2 = o->unk_384->driver;
+    idx = p2->player_index;
     t0 = p2->unk_110;
     b = D_001A5810_005446C0.unk_A4[idx];
     if (o->unk_3BC != 0) {
@@ -166,14 +166,14 @@ s32 hover_vehicle_fly_us(struct Moby *a) {
     if (net_camera_invert_x_us[b][idx] != 0) {
         sgn = -1.0f;
     }
-    p2->unk_2D0 = 0;
+    p2->ground_frames = 0;
     if (b == 0) {
         sgn = 1.0f;
     }
     btn = *(s32 *)&pad->move_angle;
-    p3 = o->unk_384->unk_2D8;
+    p3 = o->unk_384->driver;
     f5 = -pad->carry_accum.x * sgn;
-    f21 = p3->unk_114;
+    f21 = p3->thrust;
     f20 = 0.0f;
     if (btn & 4) {
         f20 = 1.0f;
@@ -193,7 +193,7 @@ s32 hover_vehicle_fly_us(struct Moby *a) {
     if (f20 < -1.0f) {
         f20 = -1.0f;
     }
-    if (o->unk_384 != 0 && p3 != 0 && p3->unk_320 > 0) {
+    if (o->unk_384 != 0 && p3 != 0 && p3->timer > 0) {
         f5 = 0.0f;
         f20 = 0.0f;
         f21 = 0.0f;
@@ -277,7 +277,7 @@ s32 hover_vehicle_fly_us(struct Moby *a) {
 
     pitch = pad->carry_accum.y;
     g2 = o->unk_384;
-    if (g2 != 0 && g2->unk_2D8 != 0 && g2->unk_2D8->unk_320 > 0) {
+    if (g2 != 0 && g2->driver != 0 && g2->driver->timer > 0) {
         pitch = 0.0f;
     }
     o->rotation_y = o->rotation_y + pitch * -0.012f * f23;

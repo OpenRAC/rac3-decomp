@@ -164,7 +164,7 @@ void *gui_memory_map_construct(u8 *gui, s32 log_value) {
     *(s32 *)gui = ((s32)gui + arena_offset + 3) & ~3;
     ((struct GuiMemoryMapConstructGui *)gui)->unk_24DC8 = arena_offset;
     toc = disc_toc;
-    disc_read(gui + 0x7090, toc->unk_61C8 + toc->unk_4954, toc->unk_61CC);
+    disc_read(gui + 0x7090, toc->unk_61C8 + toc->unk_4954, toc->sectors);
     ((void (*)(void *, u32, s32, s32))widget_pool_init)(gui + 0x1FC90, 0x10, (s32)(gui + 4), 0x7080);
     ((struct GuiMemoryMapConstructGui *)gui)->unk_24DCC = 0;
     ((struct GuiMemoryMapConstructGui *)gui)->unk_24DD0 = 0;

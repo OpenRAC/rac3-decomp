@@ -60,14 +60,14 @@ struct AudioDecSendRecord {
 /* In mp_stream_state. Used by disc_read_start_mp and stream_pump_mp. */
 struct MpStreamStateRecord {
     /* 0x00 */ u8 unk_00[4];
-    /* 0x04 */ s16 unk_04;
+    /* 0x04 */ s16 read_status;
     /* 0x06 */ u8 unk_06[2];
     /* 0x08 */ s32 second;
     /* 0x0C */ u8 unk_0C[4];
     /* 0x10 */ s32 sectors;
     /* 0x14 */ s32 buffer;
-    /* 0x18 */ s32 unk_18;
-    /* 0x1C */ s32 unk_1C;
+    /* 0x18 */ s32 read_callback;
+    /* 0x1C */ s32 read_callback_arg;
     /* 0x20 */ u8 unk_20[0x20];
     /* 0x40 */ u8 unk_40[0x10];
 };
@@ -102,11 +102,11 @@ struct MusicState2 {
 /* Used by laser_emitter_init, laser_receiver_init and 3 more. */
 struct OrbitBossRecord {
     /* 0x00 */ u8 unk_00[0x34];
-    /* 0x34 */ u16 unk_34;
+    /* 0x34 */ u16 mode_flags;
     /* 0x36 */ u8 unk_36[0x37];
     /* 0x6D */ u8 unk_6D;
     /* 0x6E */ u8 unk_6E[0x2a];
-    /* 0x98 */ s32 unk_98;
+    /* 0x98 */ s32 collision;
 };
 
 /* Used by lava_stream_add. */

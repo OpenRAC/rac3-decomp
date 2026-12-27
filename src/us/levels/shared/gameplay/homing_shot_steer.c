@@ -135,7 +135,7 @@ void homing_shot_steer_us(void *object, struct HomingShotVars *data) {
         vec_add_ab(&target, &target, &delta);
     }
     vec_sub_ab(&delta, &target, &obj->position);
-    if (((struct BallTouchedMoby *)vars->target)->unk_10.z - 10.0f < obj->position.z) {
+    if (((struct BallTouchedMoby *)vars->target)->position.z - 10.0f < obj->position.z) {
         if (vars->ticks > D_L01_001DF550_003DA0B0) {
             vars->ticks = rand_int_us(homing_shot_near_life_min_us, D_L01_001DF550_003DA0B0);
         }

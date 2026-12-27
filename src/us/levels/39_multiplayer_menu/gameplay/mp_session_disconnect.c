@@ -24,9 +24,9 @@ s32 mp_session_disconnect_us(MpSessionDisconnectObject *object) {
     net_set_request_status_us(result);
     result = net_get_request_status_us();
     if (result != -0x10 && result != 0) {
-        state->unk_10 = 0x50;
-        if (state->unk_14 == 0) {
-            state->unk_14 = 0x50;
+        state->error = 0x50;
+        if (state->first_error == 0) {
+            state->first_error = 0x50;
         }
         return 0;
     }

@@ -80,7 +80,7 @@ s32 moby_move_and_collide(struct Moby *object, f32 *movement, s32 flags, f32 hei
     to.z = base - 0.05f;
     if (coll_line(&from, &to, mask | 2, object, 0)) {
         hit = coll_result;
-        if (hit->count > 0) {
+        if (hit->surface > 0) {
             result |= 2;
             if (fast_atan2(hit->normal.z, vec_length_xy(&hit->normal)) > 0.5f)
                 result |= 4;

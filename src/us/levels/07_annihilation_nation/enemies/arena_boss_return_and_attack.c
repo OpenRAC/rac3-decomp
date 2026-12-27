@@ -25,7 +25,7 @@ void arena_boss_return_and_attack_us(struct Moby *obj) {
         sound_stream_queue_add(8, obj, 0, 0x78);
         sub->unk_29E = 0x4B0;
     }
-    vec_sub_ba(&d, &obj->position, &sub->look_point);
+    vec_sub_ba(&d, &obj->position, &sub->target_info.position);
     d.z = 0.0f;
     r = 8;
     if (sub->unk_296 != 0) {
@@ -36,7 +36,7 @@ void arena_boss_return_and_attack_us(struct Moby *obj) {
         return;
     }
     vec_set_length_us(&d, &d, 7.0f);
-    vec_add_ab(&sub->point, &sub->look_point, &d);
+    vec_add_ab(&sub->point, &sub->target_info.position, &d);
     sub->point.z = ((struct Moby *)sub->target)->position.z;
     sub->next_state = r;
     sub->flag = 0;

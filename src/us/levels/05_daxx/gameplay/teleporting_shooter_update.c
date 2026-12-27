@@ -148,8 +148,8 @@ void teleporting_shooter_update_us(struct Moby *obj) {
         }
         if ((s->unk_C9 >> (s8)s->counter) & 1) {
             s->counter++;
-            obj->rotation.z = fast_atan2_us(s->unk_30.x - obj->position.x,
-                                                 s->unk_30.y - obj->position.y);
+            obj->rotation.z = fast_atan2_us(s->target_info.position.x - obj->position.x,
+                                                 s->target_info.position.y - obj->position.y);
             s->unk_A4 = 0.0f;
             s->timer = 60;
             s->unk_CE = 2;
@@ -204,10 +204,10 @@ void teleporting_shooter_update_us(struct Moby *obj) {
         }
         vec_rotate_by_matrix_us(&a, &a, obj->matrix);
         vec_add_ab(&a, &a, &obj->position);
-        vec_sub_ab(&c, &obj->position, &s->unk_30);
+        vec_sub_ab(&c, &obj->position, &s->target_info.position);
         vec3_cross_us(&c, &c, &obj->matrix[2]);
         vec_set_length_us(&c, &c, s->unk_B0 * 4.0f);
-        vec_add_ba(&c, &s->unk_30, &c);
+        vec_add_ba(&c, &s->target_info.position, &c);
         vec_jitter_us((f32 *)&c, 0.5f);
         p = teleporting_shooter_find_target(obj, &c);
         if (p != 0) {

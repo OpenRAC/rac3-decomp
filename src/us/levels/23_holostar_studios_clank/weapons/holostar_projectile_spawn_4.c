@@ -33,8 +33,8 @@ void holostar_boss_init(struct Moby *self)
     f32 f;
     f32 s;
 
-    v->damage.unk_28 = 0x14;
-    v->damage.unk_2A = 0xE;
+    v->damage.look_distance = 0x14;
+    v->damage.look_height = 0xE;
     if (v->damage.max_health == 0)
         v->damage.max_health = holostar_boss_default_health;
     if (D_L23_001DDFE0_003B2090 > 0) {
@@ -46,21 +46,21 @@ void holostar_boss_init(struct Moby *self)
         v->damage.max_health = v->damage.max_health * s;
     }
     v->damage.health = v->damage.max_health;
-    v->damage.unk_09 = 1;
+    v->damage.hit_sound = 1;
     v->unk_2DC = 0;
-    v->unk_70 = holostar_boss_radius_us;
+    v->walker.radius = holostar_boss_radius_us;
     v->damage.aim_height = 3.5f;
     v->unk_2E0 = 0x28;
     v->unk_2E4 = 0x50;
     v->unk_2B8 = 1.0f;
     v->unk_300 = 0;
     v->unk_2A4 = 0.87266463f;
-    v->unk_74 = holostar_boss_radius_us;
+    v->walker.clearance = holostar_boss_radius_us;
     v->unk_304 = 0;
-    v->unk_80 = 1.3962634f;
-    v->unk_A8 = 1;
-    v->unk_78 = 1.0f;
-    v->unk_7C = 1.0f;
+    v->walker.max_slope = 1.3962634f;
+    v->walker.flags = 1;
+    v->walker.step_up = 1.0f;
+    v->walker.step_down = 1.0f;
     v->rotation_z = self->rotation.z;
     v->unk_30C = 0;
     v->unk_318 = 0;
@@ -77,7 +77,7 @@ void holostar_boss_init(struct Moby *self)
     v->unk_344 = 0;
     v->unk_348 = 0;
     v->unk_34C = 0;
-    *(vu0_v4 *)&v->unk_350 = *(vu0_v4 *)&self->position;
+    *(vu0_v4 *)&v->start_position = *(vu0_v4 *)&self->position;
     *(vu0_v4 *)&v->unk_360 = *(vu0_v4 *)&self->position;
     *(vu0_v4 *)&v->pos = *(vu0_v4 *)&self->position;
     v->pos.z = raycast_down_height_us(&v->pos, 0, 0, 0.5f);

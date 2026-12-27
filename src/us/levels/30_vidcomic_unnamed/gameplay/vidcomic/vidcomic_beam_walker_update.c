@@ -39,7 +39,7 @@ void vidcomic_beam_walker_update_us(struct Moby *o) {
         moby_set_state(o, 1, -1);
         break;
     case 1:
-        if (v->unk_130 != 0 && v->unk_234 == 1) {
+        if (v->walker.ground_frames != 0 && v->target_info.valid == 1) {
             moby_set_state(o, 2, -1);
             break;
         }

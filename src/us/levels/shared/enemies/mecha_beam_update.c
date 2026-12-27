@@ -113,7 +113,7 @@ void mecha_beam_update_us(struct Moby *obj)
             pos = dir;
             refractor_set_incoming_beam(obj, 0, 1, &p->unk_20, &dir, 0x2F2020FF);
             o = moby_damage_record_us((u8 *)obj->parent);
-            refractor_power_beam_us(obj, (f32)o->unk_16);
+            refractor_power_beam_us(obj, (f32)o->damage3);
         } else {
             refractor_set_incoming_beam(obj, 0, 0, zero_vector_us_l01, zero_vector_us_l01, 0x2F2020FF);
         }

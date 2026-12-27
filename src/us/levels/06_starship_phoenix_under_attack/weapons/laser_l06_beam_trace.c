@@ -224,8 +224,8 @@ void laser_l06_beam_trace_us(struct Moby *mob, LaserBeamTraceLaserEmitterVars *s
             if (w != -1) {
                 p->moby = D_L06_001DED9C_00346710 + (w << 8);
             }
-            if ((s->unk_24 != -1 && p->moby == D_L06_001DED9C_00346710 + (s->unk_24 << 8)) ||
-                (s->unk_28 != -1 && p->moby == D_L06_001DED9C_00346710 + (s->unk_28 << 8))) {
+            if ((s->moby_index != -1 && p->moby == D_L06_001DED9C_00346710 + (s->moby_index << 8)) ||
+                (s->moby_index2 != -1 && p->moby == D_L06_001DED9C_00346710 + (s->moby_index2 << 8))) {
                 tgt = D_L06_001E8440_00346710.moby;
             }
             if (tgt == 0) {
@@ -265,8 +265,8 @@ void laser_l06_beam_trace_us(struct Moby *mob, LaserBeamTraceLaserEmitterVars *s
                 }
                 if (s->tgt != 0) {
                     tgt = s->tgt;
-                } else if ((s->unk_24 != -1 && D_L06_001E8440_00346710.moby == D_L06_001DED9C_00346710 + (s->unk_24 << 8)) ||
-                           (s->unk_28 != -1 && D_L06_001E8440_00346710.moby == D_L06_001DED9C_00346710 + (s->unk_28 << 8))) {
+                } else if ((s->moby_index != -1 && D_L06_001E8440_00346710.moby == D_L06_001DED9C_00346710 + (s->moby_index << 8)) ||
+                           (s->moby_index2 != -1 && D_L06_001E8440_00346710.moby == D_L06_001DED9C_00346710 + (s->moby_index2 << 8))) {
                     tgt = D_L06_001E8440_00346710.moby;
                 }
             } else {
@@ -281,8 +281,8 @@ void laser_l06_beam_trace_us(struct Moby *mob, LaserBeamTraceLaserEmitterVars *s
                     continue;
                 }
                 tgt = 0;
-                if ((s->unk_24 != -1 && (u8 *)(void *)v->tgt == D_L06_001DED9C_00346710 + (s->unk_24 << 8)) ||
-                    (s->unk_28 != -1 && (u8 *)(void *)v->tgt == D_L06_001DED9C_00346710 + (s->unk_28 << 8))) {
+                if ((s->moby_index != -1 && (u8 *)(void *)v->tgt == D_L06_001DED9C_00346710 + (s->moby_index << 8)) ||
+                    (s->moby_index2 != -1 && (u8 *)(void *)v->tgt == D_L06_001DED9C_00346710 + (s->moby_index2 << 8))) {
                     tgt = v->tgt;
                 }
             }
@@ -394,7 +394,7 @@ void laser_l06_beam_trace_us(struct Moby *mob, LaserBeamTraceLaserEmitterVars *s
                 if (D_L06_001E8440_00346710.moby == slot->moby && D_L06_001DE940_00346710 - slot->time < 60) {
                     continue;
                 }
-            } else if (y->attacker == mob && y->unk_1C < 59) {
+            } else if (y->attacker == mob && y->attacker_frames < 59) {
                 continue;
             }
         }

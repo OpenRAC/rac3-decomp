@@ -367,7 +367,7 @@ void red_orb_lightning_update(struct Moby *moby) {
     step_003E6D30(pvars, 0);
     if (red_orb_bolt_fade_mid_frames < pvars->count) {
         pvars->color = colour_lerp(red_orb_bolt_color_mid, red_orb_bolt_color_start,
-                                 (f32)(pvars->count - red_orb_bolt_fade_mid_frames) / (f32)(pvars->unk_08 - red_orb_bolt_fade_mid_frames));
+                                 (f32)(pvars->count - red_orb_bolt_fade_mid_frames) / (f32)(pvars->life - red_orb_bolt_fade_mid_frames));
     } else if (red_orb_lightning_draw_min_frames < pvars->count) {
         pvars->color = colour_lerp(red_orb_bolt_color_end, red_orb_bolt_color_mid,
                                  (f32)(pvars->count - red_orb_lightning_draw_min_frames) / (f32)(red_orb_bolt_fade_mid_frames - red_orb_lightning_draw_min_frames));

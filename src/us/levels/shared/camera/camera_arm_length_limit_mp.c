@@ -23,8 +23,8 @@ extern void vec_scale_us(void *, void *, f32);
  * length (minimum 0.2) and storing the remaining slack; returns a3 when the length is kept below
  * the limit, else 1. */
 s32 camera_arm_length_limit_mp_us(struct CameraArmLengthLimitRecord *a0, void *a1, s32 a2, s32 a3) {
-    u8 *p = a0->unk_70;
-    struct CameraArmLengthLimitHeroBlock *e = mp_game_camera_heroes_us + a0->unk_94 * 0x460;
+    u8 *p = a0->follow_block;
+    struct CameraArmLengthLimitHeroBlock *e = mp_game_camera_heroes_us + a0->player * 0x460;
     struct DebrisBallStepRecord *v = p + 0x180;
     struct CameraArmLengthRecord *w = p + 0x210;
     CameraArmLengthLimitMpData *x = p + 0x60;

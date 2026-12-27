@@ -12,9 +12,9 @@
 typedef unsigned int Q_35BA90 __attribute__((mode(TI)));
 typedef struct {
     /* 0x000 */ u8 pad[0x140];
-    /* 0x140 */ void *unk_140;
+    /* 0x140 */ void *moby;
     /* 0x144 */ u8 gap[0x8C];
-    /* 0x1D0 */ void *unk_1D0;
+    /* 0x1D0 */ void *goal_moby;
 } V_35BA90;
 typedef struct {
     /* 0x00 */ u8 pad[0x10];
@@ -43,9 +43,9 @@ s32 agent_of_doom_seek_enemy_us(M_35BA90 *self) {
         void *p;
         pos = self->pos;
         p = target_search_level(&pos, 0, 1.5707964f, 20.0f, -1.0f, -1.0f);
-        v->unk_140 = p;
+        v->moby = p;
         if (p && self->state != 8 && self->state != 7) {
-            v->unk_1D0 = p;
+            v->goal_moby = p;
             moby_set_state(self, 5, -1);
             if (energy_shot_trail_offsets == 2) {
                 moby_anim_blend_us(self, 0, 0, 0);

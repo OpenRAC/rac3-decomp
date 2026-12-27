@@ -17,16 +17,16 @@ typedef struct {
     f32 unk_04;
     f32 unk_08;
     u8 pad0C[8];
-    s32 unk_14;
-    s32 unk_18;
-    s32 unk_1C;
+    s32 age;
+    s32 light_slot;
+    s32 owner;
     u8 pad20[4];
     f32 damage;
     s32 flags;
-    s32 unk_2C;
+    s32 lifetime;
     s32 unk_30;
-    f32 unk_34;
-    s32 unk_38;
+    f32 gravity;
+    s32 coll_mask;
     u8 pad3C[4];
     vu0_v4 hist[4];
 } GlowShotPvars;
@@ -79,18 +79,18 @@ void glow_shot_update_us(struct Moby *obj) {
     switch (obj->state) {
     case 0:
         v0 = obj->position;
-        p->unk_08 = p->unk_08 + p->unk_34;
+        p->unk_08 = p->unk_08 + p->gravity;
         vec_add_ab(&obj->position, p, &obj->position);
         if (obj->position.x < 2.0f || obj->position.x > 1021.0f || obj->position.y < 2.0f || obj->position.y > 1021.0f || obj->position.z < 2.0f || obj->position.z > 1021.0f) {
-            if (p->unk_18 != -1) {
-                light_remove(p->unk_18);
+            if (p->light_slot != -1) {
+                light_remove(p->light_slot);
             }
-            p->unk_18 = -1;
+            p->light_slot = -1;
             moby_remove_us(obj);
             return;
         }
-        p->unk_14 = p->unk_14 + 1;
-        r = p->unk_38;
+        p->age = p->age + 1;
+        r = p->coll_mask;
         moby_list_coll_on();
         hit = coll_line_us(&v0, &obj->position, r, obj, 0);
         if (hit != 0) {
@@ -101,7 +101,7 @@ void glow_shot_update_us(struct Moby *obj) {
         }
         moby_list_coll_off();
         if (hit != 0) {
-            if (!(coll_line_result_us.moby != 0 && (coll_line_result_us.moby == p->unk_1C || coll_line_result_us.moby->oclass == 0x199B || coll_line_result_us.moby->oclass == 0x199C || ((struct Moby *)coll_line_result_us.moby)->oclass == 0x199A) && (u8 *)coll_line_result_us.moby != 0)) {
+            if (!(coll_line_result_us.moby != 0 && (coll_line_result_us.moby == p->owner || coll_line_result_us.moby->oclass == 0x199B || coll_line_result_us.moby->oclass == 0x199C || ((struct Moby *)coll_line_result_us.moby)->oclass == 0x199A) && (u8 *)coll_line_result_us.moby != 0)) {
                 *(vu0_q *)&obj->position = *(vu0_q *)&coll_line_result_us.position;
                 obj->state = 1;
                 *(vu0_q *)&v10 = *(vu0_q *)p;
@@ -112,18 +112,18 @@ void glow_shot_update_us(struct Moby *obj) {
                 ev.unk_19 = 1;
                 ev.oclass = (u16)obj->oclass;
                 if ((u8 *)coll_line_result_us.moby != 0) {
-                    if ((s32)(u8 *)coll_line_result_us.moby != p->unk_1C) {
-                        ball_damage_us(&coll_line_result_us.position, 0, p->unk_1C, &ev, obj->scale / obj->pclass->scale * 1.25f);
+                    if ((s32)(u8 *)coll_line_result_us.moby != p->owner) {
+                        ball_damage_us(&coll_line_result_us.position, 0, p->owner, &ev, obj->scale / obj->pclass->scale * 1.25f);
                     }
                 } else {
-                    ball_damage_us(&coll_line_result_us.position, 0, p->unk_1C, &ev, obj->scale / obj->pclass->scale * 1.25f);
+                    ball_damage_us(&coll_line_result_us.position, 0, p->owner, &ev, obj->scale / obj->pclass->scale * 1.25f);
                 }
             }
         }
-        if (p->unk_18 == -1) {
-            p->unk_18 = light_add_floats(&obj->position, 5.0f, 0.0f, 0.45f, 0.2f, 1.0f);
+        if (p->light_slot == -1) {
+            p->light_slot = light_add_floats(&obj->position, 5.0f, 0.0f, 0.45f, 0.2f, 1.0f);
         } else {
-            rec = &light_slots_l07_us[p->unk_18];
+            rec = &light_slots_l07_us[p->light_slot];
             *(vu0_v4 *)&rec->pos = obj->position;
             rec->z = rec->z + 1.0f;
             rec->w = 5.0f;
@@ -132,7 +132,7 @@ void glow_shot_update_us(struct Moby *obj) {
             rec->blue = 1.0f;
             rec->x = 0;
         }
-        if (p->unk_14 > p->unk_2C) {
+        if (p->age > p->lifetime) {
             glow_shot_explode(obj, p);
         }
         break;

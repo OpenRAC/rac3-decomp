@@ -125,11 +125,11 @@ void render_target_begin(s32 log2_width, s32 log2_height, s32 texture_address, s
     sceGsSetDefDrawEnv((s32)q, env->psm, env->unk_160, env->unk_162, 3, 0);
     ((BF_38DC08 *)&packet->unk_10)->fbp = env->fbp;
     if (own_zbuffer == 0) {
-        q[2] = env->unk_16E | ((long)(env->unk_16C & 0xF) << 24);
+        q[2] = env->unk_16E | ((long)(env->zpsm & 0xF) << 24);
     } else {
         s32 n = log2_width + log2_height;
         if (n > 16) n = 16;
-        q[2] = ((texture_address - (4 << n)) >> 13) | ((long)(env->unk_16C & 0xF) << 24);
+        q[2] = ((texture_address - (4 << n)) >> 13) | ((long)(env->zpsm & 0xF) << 24);
     }
     {
         long *t = (long *)(packet_write_ptr_00392820 + 0x80);

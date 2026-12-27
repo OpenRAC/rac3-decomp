@@ -32,10 +32,10 @@ typedef struct {
 } FindByNameRequest;
 typedef struct {
     char _p0[0xD4];
-    u8 unk_D4;
+    u8 name_pending;
     char _pD5[0xD8 - 0xD5];
-    u8 unk_D8[0xF0 - 0xD8];
-    s32 unk_F0;
+    u8 name_reply[0xF0 - 0xD8];
+    s32 name_status;
 } FindByNameState;
 
 __asm__(".extern D_L39_0024D860, 16");
@@ -61,13 +61,13 @@ void *mp_clan_find_by_name_us(FindByNameState *clan, void *name) {
     mp_strcpy_us(loc.unk_15, t);
     loc.unk_28 = medius_get_application_id_us();
     text_to_utf8_n((s32)loc.unk_2C, (s32)name, 0x20);
-    clan->unk_D4 = 1;
+    clan->name_pending = 1;
     g->pending = 1;
     r = 1;
     g->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
     net_set_request_status_us(medius_send_clan_by_name_us(&loc, net_forward_clan_by_name_us, 0));
     p = (struct MpNetworkState *)mp_network_state_us;
-    while (clan->unk_D4 != 0) {
+    while (clan->name_pending != 0) {
         if (net_get_request_status_us() != 0 || p->error != 0) {
             g->error = 0x26;
             if (g->first_error == 0) {
@@ -85,12 +85,12 @@ void *mp_clan_find_by_name_us(FindByNameState *clan, void *name) {
         }
     }
     g->pending = 0;
-    clan->unk_D4 = 0;
+    clan->name_pending = 0;
     if (r != 0) {
-        if (clan->unk_F0 != 0) {
+        if (clan->name_status != 0) {
             r = 0;
         }
     }
-    return r ? clan->unk_D8 : 0;
+    return r ? clan->name_reply : 0;
 }
 /* localdecomp:end func_L39_006D0818 */

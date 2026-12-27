@@ -544,7 +544,7 @@ void water_surface_draw(struct Moby *moby) {
     cur = surface->unk_4C;
     f26 = (f32)level_frame_count * 0.020000001f;
     cam = camera_view;
-    lim = cam->unk_148;
+    lim = cam->lim;
     if (lim <= cur) {
         return;
     }

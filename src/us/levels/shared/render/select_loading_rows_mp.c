@@ -24,9 +24,9 @@ void select_loading_rows_mp_us(void) {
         MpPreviewHiddenRows *t;
         *(u8 *)&D_L39_00352DE0 = 0;
         t = (MpPreviewHiddenRows *)&D_L39_00352DE0;
-        t->unk_01 = 0;
-        t->unk_02 = 1;
-        t->unk_03 = t->unk_6A4 == 0;
+        t->mode = 0;
+        t->score = 1;
+        t->time = t->time_limit == 0;
         t->unk_04 = o->player_names != 0;
         t->unk_05 = o->options.vehicles[0] != 0;
         t->unk_06 = o->options.nodes != 0;
@@ -40,9 +40,9 @@ void select_loading_rows_mp_us(void) {
         MpPreviewHiddenRows *t;
         *(u8 *)&D_L39_00352DE0 = 0;
         t = (MpPreviewHiddenRows *)&D_L39_00352DE0;
-        t->unk_01 = 0;
-        t->unk_02 = 0;
-        t->unk_03 = t->unk_6A4 == 0;
+        t->mode = 0;
+        t->score = 0;
+        t->time = t->time_limit == 0;
         t->unk_04 = o->player_names != 0;
         t->unk_05 = o->options.vehicles[0] != 0;
         t->unk_06 = o->options.nodes != 0;
@@ -56,9 +56,9 @@ void select_loading_rows_mp_us(void) {
         MpPreviewHiddenRows *t;
         *(u8 *)&D_L39_00352DE0 = 0;
         t = (MpPreviewHiddenRows *)&D_L39_00352DE0;
-        t->unk_01 = 0;
-        t->unk_02 = 0;
-        t->unk_03 = t->unk_6A4 == 0;
+        t->mode = 0;
+        t->score = 0;
+        t->time = t->time_limit == 0;
         t->unk_04 = o->player_names != 0;
         t->unk_05 = o->options.vehicles[0] != 0;
         t->unk_06 = o->options.nodes == 0;

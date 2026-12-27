@@ -423,7 +423,7 @@ void overlay_update_mp(void) {
             }
         }
         break;
-    /* struct CameraTransform flight: eases out to distance `overlay_camera_distance` from `overlay_camera_focus_mp`, turns, then blends
+    /* Camera flight: eases out to distance `overlay_camera_distance` from `overlay_camera_focus_mp`, turns, then blends
        into the stored view. */
     case 6:
         switch (mp_dialog_overlay.step) {

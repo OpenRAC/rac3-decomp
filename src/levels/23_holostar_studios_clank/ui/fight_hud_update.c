@@ -36,7 +36,7 @@ extern s32 gui_element_set_colour(s32, s32);
 void fight_hud_update(struct Moby *controller)
 {
     struct FightHudVars *vars = controller->pvar;
-    struct Moby *opponent = moby_array + (vars->unk_0C << 8);
+    struct Moby *opponent = moby_array + (vars->moby_index << 8);
     struct FightHudL23Vars *opponent_vars = opponent->pvar;
     f32 fill;
 

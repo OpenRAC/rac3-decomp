@@ -9,10 +9,10 @@ typedef struct {
 typedef struct {
     /* 0x00 */ s32 path;
     /* 0x04 */ s32 rev;
-    /* 0x08 */ f32 unk_08;
+    /* 0x08 */ f32 target;
     /* 0x0C */ f32 unk_0C;
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ f32 unk_14;
+    /* 0x10 */ f32 pos_x;
+    /* 0x14 */ f32 vel_x;
     /* 0x18 */ s32 unk_18;
     /* 0x1C */ u8 pad1C[4];
     /* 0x20 */ V4 vel;
@@ -74,24 +74,24 @@ void path_slider_update_holostar_us(struct Moby *self)
         path_measure_lengths(v->path);
         self->scale *= path_slider_scale_holostar_us;
         v->unk_18 = 0;
-        v->unk_10 = v->unk_08;
-        v->unk_08 = v->unk_08 + (path_slider_half_length_holostar_us + 0.001f);
+        v->pos_x = v->target;
+        v->target = v->target + (path_slider_half_length_holostar_us + 0.001f);
         v->unk_0C = v->unk_0C + (path_total_length_holostar_us - 0.001f - path_slider_half_length_holostar_us);
         self->update_dist = 0xFE;
         moby_set_state(self, 1, -1);
     } else if (self->state == 1) {
         if (v->unk_18 == 0)
-            approach_eased_us(&v->unk_10, &v->unk_14, v->unk_0C, path_slider_acceleration_holostar_us, path_slider_acceleration_holostar_us, D_L23_001DE540_003B5F38);
+            approach_eased_us(&v->pos_x, &v->vel_x, v->unk_0C, path_slider_acceleration_holostar_us, path_slider_acceleration_holostar_us, D_L23_001DE540_003B5F38);
         else
-            approach_eased_us(&v->unk_10, &v->unk_14, v->unk_08, path_slider_acceleration_holostar_us, path_slider_acceleration_holostar_us, D_L23_001DE540_003B5F38);
-        path_point_at_distance(&a, v->path, v->unk_10 - path_slider_half_length_holostar_us);
-        path_point_at_distance(&b, v->path, v->unk_10 + path_slider_half_length_holostar_us);
+            approach_eased_us(&v->pos_x, &v->vel_x, v->target, path_slider_acceleration_holostar_us, path_slider_acceleration_holostar_us, D_L23_001DE540_003B5F38);
+        path_point_at_distance(&a, v->path, v->pos_x - path_slider_half_length_holostar_us);
+        path_point_at_distance(&b, v->path, v->pos_x + path_slider_half_length_holostar_us);
         self->rotation.z = angle_add_us(fast_atan2_us(b.x - a.x, b.y - a.y), v->rev != 0 ? 3.1415927f : 0.0f);
         vec_add_ab(&self->position, &a, &b);
         vec_scale_us(&self->position, &self->position, 0.5f);
-        if (v->unk_18 == 0 && fabs_asm(v->unk_10 - v->unk_0C) < 0.01f)
+        if (v->unk_18 == 0 && fabs_asm(v->pos_x - v->unk_0C) < 0.01f)
             v->unk_18 = 1;
-        else if (v->unk_18 == 1 && fabs_asm(v->unk_10 - v->unk_08) < 0.01f)
+        else if (v->unk_18 == 1 && fabs_asm(v->pos_x - v->target) < 0.01f)
             v->unk_18 = 0;
         c1 = b;
         d1 = b;
@@ -111,8 +111,8 @@ void path_slider_update_holostar_us(struct Moby *self)
             moby_set_state(self, 3, -1);
     } else if (self->state == 2) {
         if (moby_state_entered((u8 *)self) != 0) {
-            v->vel.x = fast_cos_us(self->rotation.z) * v->unk_14;
-            v->vel.y = fast_sin_us(self->rotation.z) * v->unk_14;
+            v->vel.x = fast_cos_us(self->rotation.z) * v->vel_x;
+            v->vel.y = fast_sin_us(self->rotation.z) * v->vel_x;
             v->vel.z = 0.0f;
             z = v->vel.z;
             v->angle = rand_range_signed_us(z, 0.008726647f);

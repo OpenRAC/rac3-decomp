@@ -47,25 +47,25 @@ void flame_enemy_upkeep_us(void *self) {
         st->reaction.state = 6;
         st->reaction.behavior = 3;
         st->reaction.repel = 0.15f;
-        st->unk_70 = 1.868f;
+        st->walker_radius = 1.868f;
         st->reaction.probe_range = 0.5f;
         st->reaction.probe_offset = 0.5f;
-        st->unk_78 = 0.5f;
-        st->unk_7C = 0.5f;
-        st->unk_80 = 3.1415927f;
-        st->unk_A0 = 0.5235988f;
+        st->step_up = 0.5f;
+        st->step_down = 0.5f;
+        st->max_slope = 3.1415927f;
+        st->turn_limit = 0.5235988f;
         walker_set_params(a0, (f + f) * 0.000277777785f, f * 0.0166666675f, 0.000436332339f, 0.0349065885f);
-        st->unk_A8 |= 2;
+        st->walker_flags |= 2;
         if (st->damage.max_health == 0) {
             st->damage.max_health = 1;
             st->damage.health = 1.0f;
         }
-        st->damage.unk_0F = 0;
+        st->damage.suckable = 0;
         st->damage.life_state = 1;
-        st->damage.unk_34 = 0;
+        st->damage.riftable = 0;
         a0->scale = a0->pclass->scale * 1.3f;
-        st->damage.unk_28 = 0x12;
-        st->damage.unk_2A = 0x10;
+        st->damage.look_distance = 0x12;
+        st->damage.look_height = 0x10;
         st->position_z = a0->position.z;
         st->unk_260 = a0->position;
         *(vu0_q *)&st->unk_270 = *(vu0_q *)&a0->rotation;

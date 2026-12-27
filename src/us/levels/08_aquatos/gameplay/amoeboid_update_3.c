@@ -41,8 +41,8 @@ void amoeboid_upkeep_us(void *arg) {
     vu0_v4 v;
     s32 t;
 
-    timer_tick_us(&p->unk_2D0);
-    timer_tick_short_us(&p->unk_2D4);
+    timer_tick_us(&p->timer);
+    timer_tick_short_us(&p->timer2);
     if (m->state_time < 0xFFFF) m->state_time++;
     *(vu0_q *)&v = 0;
     v.z = -(rand_range_us(2.5f, 3.5f) * 0.016666668f);
@@ -58,7 +58,7 @@ void amoeboid_upkeep_us(void *arg) {
     particle_spawn_smoke_puff(&out, &vel, 0xEFFF7F4F, 0xFF0000, rand_int_us(0xA, 0xF), t, -t, 1);
     if ((m->prev_seq == 0x14 || m->prev_seq == 0x16) && m->behavior == 2) {
         moby_point_position_us(m, 3, &v);
-        p->unk_3B4 = -fast_atan2_us(vec_distance_xy_us(&v, &p->unk_220), p->unk_220.z - v.z);
+        p->unk_3B4 = -fast_atan2_us(vec_distance_xy_us(&v, &p->target_info.position), p->target_info.position.z - v.z);
     }
     joint_layer_drive(m, p->layer2, 3, 0.03f, 0.3f);
     joint_layer_target_scale_by_flag_us((u8 *)m, p->layer, 4, 1, 2.5f);

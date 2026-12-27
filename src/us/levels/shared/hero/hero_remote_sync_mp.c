@@ -32,7 +32,7 @@ extern void net_advance_player_state_us(void *);
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0x98];
-    /* 0x98 */ u8 *unk_98;
+    /* 0x98 */ u8 *next_packet;
 } HeroRemoteSyncMpData;
 
 typedef struct {
@@ -75,9 +75,9 @@ static __inline__ void set_00661E88(vu0_v4 *d, f32 *s) {
 static __inline__ s32 flag_00661E88(struct FlagRecord *o, u32 st) {
     u8 r;
 
-    if (o->unk_2530 != 0) {
+    if (o->own_camera != 0) {
         r = 0;
-        if (((u8 *)o->unk_2530)[0x27B] != 0 && (decode_00661E88(o->unk_19E4) ^ st) == 0) {
+        if (((u8 *)o->own_camera)[0x27B] != 0 && (decode_00661E88(o->unk_19E4) ^ st) == 0) {
             r |= 1;
         }
     } else {
@@ -90,7 +90,7 @@ static __inline__ s32 flag_00661E88(struct FlagRecord *o, u32 st) {
    packet's position and state, changes his state or facing to match, sets up the position
    correction, fires any queued placement event and advances the packet frame. */
 void hero_remote_sync_mp_us(struct FlagRecord *o) {
-    struct NetRecord *a = o->unk_2558;
+    struct NetRecord *a = o->net_data;
     u8 *q = a->unk_C44;
     u8 *t;
     struct HeroRemoteSyncNextPacket *r;
@@ -104,18 +104,18 @@ void hero_remote_sync_mp_us(struct FlagRecord *o) {
     if (t == 0) {
         return;
     }
-    idx = ((u8 *)o->unk_2558)[0xC31];
+    idx = ((u8 *)o->net_data)[0xC31];
     if (idx == 2) {
-        o->unk_4D40 = o->unk_A0;
-        o->unk_4D70 = o->unk_B0;
-        o->unk_4D24 = decode_00661E88(o->unk_19E4);
+        o->unk_4D40 = o->position;
+        o->unk_4D70 = o->rotation;
+        o->recorded_state = decode_00661E88(o->unk_19E4);
         o->unk_4D88 = t[0x16];
         {
-            HeroRemoteSyncMpData *c = ((FlagRecordUnk2558 *)o->unk_2558)->unk_C44;
+            HeroRemoteSyncMpData *c = ((FlagRecordUnk2558 *)o->net_data)->unk_C44;
 
             r = 0;
             if (c != 0) {
-                r = c->unk_98;
+                r = c->next_packet;
             }
         }
         if (r == 0) {
@@ -137,7 +137,7 @@ void hero_remote_sync_mp_us(struct FlagRecord *o) {
                     goto copy;
                 }
                 if (id != 0) {
-                    if ((decode_00661E88(o->unk_19E6) ^ 0x14) != 0) {
+                    if ((decode_00661E88(o->state_type) ^ 0x14) != 0) {
                         goto copy;
                     }
                     if (id == 0x76) {
@@ -168,7 +168,7 @@ void hero_remote_sync_mp_us(struct FlagRecord *o) {
                 if ((decode_00661E88(o->unk_19E4) ^ 0x22) == 0) {
                     goto copy;
                 }
-                if ((decode_00661E88(o->unk_19E4) ^ 0x31) == 0 && o->unk_2F0 < 501) {
+                if ((decode_00661E88(o->unk_19E4) ^ 0x31) == 0 && o->state_timer < 501) {
                     goto copy;
                 }
                 {
@@ -180,13 +180,13 @@ void hero_remote_sync_mp_us(struct FlagRecord *o) {
                 if (hero_recent_state_mp(o, 0x8F, 10)) {
                     goto copy;
                 }
-                if ((decode_00661E88(o->unk_19E4) ^ 0x16) == 0 && o->unk_2F0 < 38) {
+                if ((decode_00661E88(o->unk_19E4) ^ 0x16) == 0 && o->state_timer < 38) {
                     goto copy;
                 }
-                if ((decode_00661E88(o->unk_19E6) ^ 0x14) == 0 && o->unk_2F0 < 211) {
+                if ((decode_00661E88(o->state_type) ^ 0x14) == 0 && o->state_timer < 211) {
                     goto copy;
                 }
-                (((struct GuberVtable *) o->unk_14)->set_state)(o, id, 1, 1, 1);
+                (((struct GuberVtable *) o->vtable)->set_state)(o, id, 1, 1, 1);
 copy:
                 {
                 vu0_v4 w __attribute__((aligned(16)));
@@ -195,13 +195,13 @@ copy:
                 copy_memory_aligned_us(&b4, r->unk_68, 4);
                 unpack_angles_mp(&w, &b4);
                 ((s32 *)&w)[3] = 0;
-                if ((decode_00661E88(o->unk_19E6) ^ 0xE) != 0 &&
-                    angle_between_us(o->unk_B0.z, w.z) > 229.18311f) {
+                if ((decode_00661E88(o->state_type) ^ 0xE) != 0 &&
+                    angle_between_us(o->rotation.z, w.z) > 229.18311f) {
                     vu0_v4 n[3];
 
-                    o->unk_FD0 = w.z;
+                    o->move_yaw = w.z;
                     mat3_from_euler_vu0_us((f32 *)n, (f32 *)&w);
-                    o->unk_FC0 = n[0];
+                    o->move_dir = n[0];
                     hero_turn_towards_mp_us(o, 0, 0.2f, 0.45f, 0.40724349f);
                 }
                 }
@@ -214,15 +214,15 @@ copy:
             if (r->unk_14 & 0x1000000) {
                 f = 0.2f;
             }
-            vec_sub_ab(&o->unk_4D50, &o->unk_4D30, &v);
-            if ((decode_00661E88(o->unk_19E6) ^ 0xE) != 0) {
-                if (points_within_radius(f, &o->unk_A0, &v) == 0) {
+            vec_sub_ab(&o->unk_4D50, &o->received_position, &v);
+            if ((decode_00661E88(o->state_type) ^ 0xE) != 0) {
+                if (points_within_radius(f, &o->position, &v) == 0) {
                     o->unk_4D23 = 4;
-                    vec_sub_ab(&o->unk_4D50, &o->unk_4D30, &o->unk_4D40);
+                    vec_sub_ab(&o->unk_4D50, &o->received_position, &o->unk_4D40);
                     goto end;
                 }
             }
-            if ((decode_00661E88(o->unk_19E6) ^ 0xE) != 0) {
+            if ((decode_00661E88(o->state_type) ^ 0xE) != 0) {
                 o->unk_4D23 = 0;
             }
         }
@@ -238,7 +238,7 @@ end:
             if (o->unk_255D != 0x76) {
                 if (o->unk_255D != 0x39 ||
                     ((decode_00661E88(o->unk_19E4) ^ 0x8F) != 0 && (decode_00661E88(o->unk_19E4) ^ 0x39) != 0 &&
-                     (decode_00661E88(o->unk_19E7) ^ 0x8F) != 0)) {
+                     (decode_00661E88(o->prev_state) ^ 0x8F) != 0)) {
                     hero_place_mp_us(o, &v0, &v1, o->unk_255D, 0, 0, 0);
                 }
             }
@@ -246,9 +246,9 @@ end:
         o->unk_255D = 0;
         o->unk_255F = 0xFF;
     }
-    ((u8 *)o->unk_2558)[0xC31]++;
-    if (((u8 *)o->unk_2558)[0xC31] == 4) {
-        net_advance_player_state_us(o->unk_2558);
+    ((u8 *)o->net_data)[0xC31]++;
+    if (((u8 *)o->net_data)[0xC31] == 4) {
+        net_advance_player_state_us(o->net_data);
         if (++o->unk_4D22 >= 11) {
             o->unk_4D20 = 1;
         }

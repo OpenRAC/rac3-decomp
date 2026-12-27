@@ -34,31 +34,31 @@ void arena_beam_enemy_set_state_us(void *moby, s32 state) {
         if (obj->cur_seq != 4) {
             moby_anim_blend_us(obj, 4, 0, 5);
         }
-        s->accel = 6.5f / 60.0f / 60.0f;
-        s->top_speed = 6.5f * 0.016666668f;
-        s->decel = 6.5f / 60.0f / 60.0f;
+        s->walker.accel = 6.5f / 60.0f / 60.0f;
+        s->walker.max_speed = 6.5f * 0.016666668f;
+        s->walker.brake = 6.5f / 60.0f / 60.0f;
         obj->mode_flags |= 0x5000;
         break;
     case 6:
-        s->walk_flags &= ~0x10;
+        s->walker.flags &= ~0x10;
         if (obj->cur_seq != 3) {
             moby_anim_blend_us(obj, 3, 0, 5);
         }
         break;
     case 7:
-        s->walk_flags &= ~0x10;
-        s->accel = 6.5f / 60.0f / 60.0f;
-        s->decel = 6.5f / 60.0f / 60.0f;
-        s->top_speed = 6.5f * 0.016666668f;
+        s->walker.flags &= ~0x10;
+        s->walker.accel = 6.5f / 60.0f / 60.0f;
+        s->walker.brake = 6.5f / 60.0f / 60.0f;
+        s->walker.max_speed = 6.5f * 0.016666668f;
         if (obj->cur_seq != 4) {
             moby_anim_blend_us(obj, 4, 0, 5);
         }
         break;
     case 8:
-        s->walk_flags |= 0x10;
-        s->accel = 3.5f / 60.0f / 60.0f;
-        s->decel = 3.5f / 60.0f / 60.0f;
-        s->top_speed = 3.5f * 0.016666668f;
+        s->walker.flags |= 0x10;
+        s->walker.accel = 3.5f / 60.0f / 60.0f;
+        s->walker.brake = 3.5f / 60.0f / 60.0f;
+        s->walker.max_speed = 3.5f * 0.016666668f;
         if (obj->cur_seq != 3) {
             moby_anim_blend_us(obj, 3, 0, 5);
         }
@@ -106,7 +106,7 @@ void arena_beam_enemy_set_state_us(void *moby, s32 state) {
         }
         break;
     case 12:
-        s->walk_flags |= 0x10;
+        s->walker.flags |= 0x10;
         if (s->firing_arm == 0) {
             if (obj->cur_seq != 8) {
                 moby_anim_blend_us(obj, 8, 0, 3);
@@ -123,10 +123,10 @@ void arena_beam_enemy_set_state_us(void *moby, s32 state) {
         }
         break;
     case 14:
-        s->walk_flags |= 0x10;
-        s->accel = 3.5f / 60.0f / 60.0f;
-        s->decel = 3.5f / 60.0f / 60.0f;
-        s->top_speed = 3.5f * 0.016666668f;
+        s->walker.flags |= 0x10;
+        s->walker.accel = 3.5f / 60.0f / 60.0f;
+        s->walker.brake = 3.5f / 60.0f / 60.0f;
+        s->walker.max_speed = 3.5f * 0.016666668f;
         if (obj->cur_seq != 3) {
             moby_anim_blend_us(obj, 3, 0, 5);
         }

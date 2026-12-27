@@ -125,7 +125,7 @@ void machine_gun_turret_update(struct Moby *moby) {
         pvars->unk_17C = -1;
         turret_find_target(moby, pvars, 0);
         machine_gun_turret_aim(moby);
-        if (pvars->unk_14C != 0) {
+        if (pvars->target_info.kind != 0) {
             moby_set_state(moby, 2, -1);
         }
         break;
@@ -158,7 +158,7 @@ void machine_gun_turret_update(struct Moby *moby) {
         }
         pvars->unk_284 = pvars->angle2 = angle_add(pvars->angle2, pvars->angle);
         joint_layer_drive(moby, pvars->layer, 2, 0.043200001f, 0.43200004f);
-        if (pvars->unk_14C == 0) {
+        if (pvars->target_info.kind == 0) {
             moby_set_state(moby, 4, -1);
         }
         break;
@@ -183,7 +183,7 @@ void machine_gun_turret_update(struct Moby *moby) {
             }
         }
         pvars->unk_17C = -1;
-        if (pvars->unk_14C != 0) {
+        if (pvars->target_info.kind != 0) {
             moby_set_state(moby, 3, -1);
         }
         break;
@@ -199,7 +199,7 @@ void machine_gun_turret_update(struct Moby *moby) {
         if (pvars->unk_198 != 0) {
             draw_callback_add(turret_muzzle_flash_draw, moby);
         }
-        if (pvars->unk_14C == 0) {
+        if (pvars->target_info.kind == 0) {
             moby_set_state(moby, 4, -1);
         } else {
             moby_point_position(moby, 3, &muzzle_pos);
@@ -237,14 +237,14 @@ void machine_gun_turret_update(struct Moby *moby) {
             /* Each moby runs this damage test only on some frames, chosen by its address. */
             if ((level_frame_counter_rilgar & 0xC) == (((s32)moby >> 8) & 0xC)) {
                 radius_squared = machine_gun_turret_muzzle_damage_radius * machine_gun_turret_muzzle_damage_radius;
-                if (vec_distance_squared(&muzzle_pos, &pvars->radius) < radius_squared) {
-                    ball_damage_pushed((u8 *)moby, (u8 *)&pvars->radius, 0x10001, 1, 1, 0, 0.5f, pvars->damage * 3.0f, 1.0f);
+                if (vec_distance_squared(&muzzle_pos, &pvars->target_info.position) < radius_squared) {
+                    ball_damage_pushed((u8 *)moby, (u8 *)&pvars->target_info.position, 0x10001, 1, 1, 0, 0.5f, pvars->damage * 3.0f, 1.0f);
                 }
             }
         }
         break;
     }
-    if (pvars->unk_14C == 0 || pvars->unk_174 != 0) {
+    if (pvars->target_info.kind == 0 || pvars->unk_174 != 0) {
         moby_set_triggered(moby, 1);
     } else {
         moby_set_triggered(moby, 0);

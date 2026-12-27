@@ -12,7 +12,7 @@
 typedef struct {
     u8 pad0[0xD0];
     s32 counter;
-    s32 unk_D4;
+    s32 timer;
     u8 padD8[0xF4 - 0xD8];
     s32 unk_F4;
     s32 vidcomic_cuboid_index;
@@ -112,17 +112,17 @@ void vidcomic_boss_rain_attack(struct Moby *moby) {
 
     if (moby_state_entered(moby)) {
         vars->counter = 0;
-        vars->unk_D4 = vidcomic_boss_rain_frames;
+        vars->timer = vidcomic_boss_rain_frames;
         vars->unk_F4 = 0;
         D_L31_001E2440.unk_20 = 0.5f;
-        D_L31_001E2440.unk_28 = vars->unk_D4;
+        D_L31_001E2440.unk_28 = vars->timer;
         D_L31_001E2440.unk_2C = 0;
         moby->position.z = hero.pos.z + vidcomic_boss_rain_height_offset;
         if (vars->unk_FC == -1 || (sound = (S_0034D088h *)&sound_slots_base[vars->unk_FC * 0x80])->unk_DC != moby || !sound->unk_D0) {
             vars->unk_FC = moby_play_sound(4, 4, moby);
         }
     }
-    ramp = progress_ease_in(vars->unk_D4, vidcomic_boss_rain_frames, 0.0f);
+    ramp = progress_ease_in(vars->timer, vidcomic_boss_rain_frames, 0.0f);
     cuboid_xz_bounds(&vidcomic_cuboid_array[vars->vidcomic_cuboid_index], &left, &right, &near_edge, &top);
     center_x = (left + right) * 0.5f;
     if (vars->counter < (s32)(ramp * 8.0f)) {
@@ -146,7 +146,7 @@ void vidcomic_boss_rain_attack(struct Moby *moby) {
                               vidcomic_boss_rain_burst_scale, vidcomic_boss_rain_burst_spread);
         }
     }
-    if (timer_tick(&vars->unk_D4)) {
+    if (timer_tick(&vars->timer)) {
         vars->counter = 0;
         if (vars->unk_FC != -1 && (sound = (S_0034D088h *)&sound_slots_base[vars->unk_FC * 0x80])->unk_DC == moby && sound->unk_D0) {
             sound_stop(vars->unk_FC);

@@ -42,7 +42,7 @@ void hud_load(void) {
     s32 header_size, scratch, bank_buffer;
     archive = front_level_archive;
     for (bank = 0; bank < 5; bank++) {
-        hud_bank_sizes[bank] = (((struct FrontLevelArchiveUnk20 *)&archive->unk_20)[bank].size + 0x3F) & 0xFFFFFFC0;
+        hud_bank_sizes[bank] = (((struct FrontLevelArchiveUnk20 *)&archive->off)[bank].size + 0x3F) & 0xFFFFFFC0;
     }
     header_size = (archive->unk_1C + 0x3F) & 0xFFFFFFC0;
     memory_slots = (s32 *)memory_regions;
@@ -57,7 +57,7 @@ void hud_load(void) {
     if (hud[0x15]) {
         u32 quadwords = (u32)((archive->size + 0x3F) & 0xFFFFFFC0) >> 4;
         archive_chunk_decompress(0, scratch);
-        D_001D9EA0_00398E50->unk_94 = queue_buffer_upload((archive->unk_20 + (s32)archive), quadwords, quadwords, D_001D5F60);
+        D_001D9EA0_00398E50->unk_94 = queue_buffer_upload((archive->off + (s32)archive), quadwords, quadwords, D_001D5F60);
         hud_upload_bank(0, scratch, 1);
     }
     if (D_001D9EA0_00398E50->size) {

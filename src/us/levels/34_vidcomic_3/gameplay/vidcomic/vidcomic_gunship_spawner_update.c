@@ -20,9 +20,9 @@ typedef struct {
     u8 pad48[0x18];
     s32 count;
     u8 pad64[4];
-    s32 unk_68;
-    s32 unk_6C;
-    s32 unk_70;
+    s32 spline_index;
+    s32 moby_index;
+    s32 cuboid;
     s32 timer;
     s32 timer2;
 } Vars;
@@ -65,7 +65,7 @@ void vidcomic_gunship_spawner_update_us(struct Moby *a0) {
         moby_set_state(a0, 1, -1);
         break;
     case 1:
-        if (point_in_cuboid_us(&hero_us.pos, v->unk_70, 0)) {
+        if (point_in_cuboid_us(&hero_us.pos, v->cuboid, 0)) {
             if (__builtin_fabsf(a0->position.x - hero_us.pos.x) > 2.5f) {
                 moby_set_state(a0, 2, -1);
             }
@@ -83,8 +83,8 @@ void vidcomic_gunship_spawner_update_us(struct Moby *a0) {
         if (timer_tick_us(&v->timer2) && hero_us.vidcomic_ammo < 5) {
             s32 busy = 0;
             struct VidcomicGunshipSpawnerRecord *q;
-            for (q = D_L34_001DF828; q != 0; q = q->unk_28) {
-                if (q->unk_AA == 0x15D5 || q->unk_AA == 0x1677) {
+            for (q = D_L34_001DF828; q != 0; q = q->next) {
+                if (q->oclass == 0x15D5 || q->oclass == 0x1677) {
                     busy = 1;
                     break;
                 }
@@ -119,7 +119,7 @@ void vidcomic_gunship_spawner_update_us(struct Moby *a0) {
                     moby_update_bounds_us(e);
                 }
                 m = e->pvar;
-                m->unk_140 = v->unk_68;
+                m->unk_140 = v->spline_index;
                 vidcomic_gunship_strafe_init_us(e);
                 e->state = 1;
                 m->unk_16C = v->f[idx];
@@ -138,8 +138,8 @@ void vidcomic_gunship_spawner_update_us(struct Moby *a0) {
                 done = 0;
             }
         }
-        if (done && v->unk_6C != -1) {
-            moby_set_triggered(D_L34_001DF81C + (v->unk_6C << 8), 1);
+        if (done && v->moby_index != -1) {
+            moby_set_triggered(D_L34_001DF81C + (v->moby_index << 8), 1);
         }
         break;
     }

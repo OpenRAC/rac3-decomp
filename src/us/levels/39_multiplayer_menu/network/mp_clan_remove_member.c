@@ -31,11 +31,11 @@ extern u16 mp_clan_message_id_us[];
 
 /* localdecomp:start func_L39_006CDAA0 */
 typedef struct {
-    s32 unk_00;
+    s32 clan_id;
     u8 pad4[0xC8];
-    u8 unk_CC;
+    u8 remove_pending;
     u8 padCD[3];
-    s32 unk_D0;
+    s32 remove_status;
 } S_006D0228;
 extern u8 mp_game_get_players_callback[];
 __asm__(".extern D_L39_0024D860, 16");
@@ -53,12 +53,12 @@ s32 mp_clan_remove_member_us(S_006D0228 *clan, s32 member_id) {
     l.x[0] = mp_clan_message_id_us[0];
     mp_strcpy_us(l.buf, name);
     l.a = member_id;
-    l.b = clan->unk_00;
-    g->pending = clan->unk_CC = 1;
+    l.b = clan->clan_id;
+    g->pending = clan->remove_pending = 1;
     g->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
     net_set_request_status_us(medius_send_clan_member_remove_us(&l, mp_game_get_players_callback, 0));
     r = 1;
-    while (clan->unk_CC != 0) {
+    while (clan->remove_pending != 0) {
         if (net_get_request_status_us() != 0 || mp_network_state_us->error != 0) {
             g->error = 0x1C;
             if (g->first_error == 0) {
@@ -76,9 +76,9 @@ s32 mp_clan_remove_member_us(S_006D0228 *clan, s32 member_id) {
         }
     }
     g->pending = 0;
-    clan->unk_CC = 0;
+    clan->remove_pending = 0;
     if (r != 0) {
-        s32 e = clan->unk_D0;
+        s32 e = clan->remove_status;
         s32 c;
 
         if (e == -0x3DE) {

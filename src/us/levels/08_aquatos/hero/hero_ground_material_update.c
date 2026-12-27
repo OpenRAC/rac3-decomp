@@ -26,7 +26,7 @@ void hero_ground_material_update_us(void)
     p->keep = keep;
     p->ground_type = mode;
     p->wading = 0;
-    p->unk_368 = 0;
+    p->gravity_boots_on = 0;
     if (p->hide_hero != 0)
         return;
     /* BUG: both branches do the same. */
@@ -42,7 +42,7 @@ void hero_ground_material_update_us(void)
         if (m->unk_1DE == 0 && (m->frames_off_any == 0 || m->ground_clearance < 2.5f)) {
             m->walk_slow_flag = 1;
             if (m->body_kind == 0 && gravity_boots_owned_us[0] != 0)
-                m->unk_368 = 1;
+                m->gravity_boots_on = 1;
         }
     }
     if (mode == 0x11) {
@@ -73,11 +73,11 @@ void hero_ground_material_update_us(void)
     }
     if (mode == 8 || mode == 0x12) {
         struct HeroGroundMaterialRecord *h = D_1A4BE0;
-        h->unk_147C = 1;
+        h->on_no_jump_ground = 1;
     }
     if (mode == 0xC) {
         struct HeroGroundMaterialRecord *h = D_1A4BE0;
-        h->unk_147C = 1;
+        h->on_no_jump_ground = 1;
     }
 }
 /* localdecomp:end func_L08_004C5898 */

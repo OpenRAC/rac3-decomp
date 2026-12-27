@@ -108,7 +108,7 @@ struct DroidSpawnerNetThinkVars {
     /* 0x344 */ u8 unk_344[0x108];
     /* 0x44C */ s32 unk_44C;
     /* 0x450 */ u8 unk_450[4];
-    /* 0x454 */ s32 unk_454;
+    /* 0x454 */ s32 path_index;
     /* 0x458 */ u8 unk_458[4];
     /* 0x45C */ s32 unk_45C;
     /* 0x460 */ u8 unk_460[8];

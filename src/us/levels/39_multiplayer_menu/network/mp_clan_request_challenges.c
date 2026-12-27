@@ -23,16 +23,16 @@ extern void dme_get_time_us(void *);
 /* localdecomp:start func_L39_006CFD78 */
 typedef struct {
     u8 pad0[0x4D4];
-    u8 unk_4D4;
+    u8 challenge_filter;
     u8 pad1[3];
-    s32 unk_4D8;
-    u8 unk_4DC;
+    s32 challenge_status;
+    u8 challenges_active;
     u8 pad2[7];
-    u8 unk_4E4;
+    u8 challenges_pending;
     u8 pad3[3];
-    s32 unk_4E8;
+    s32 challenges_started_at;
     s32 f4EC_unused;
-    s32 unk_4F0;
+    s32 challenges_capacity;
 } RequestChallengesState;
 typedef struct {
     u16 unk_00;
@@ -56,19 +56,19 @@ s32 mp_clan_request_challenges_us(RequestChallengesState *clan, s32 challenge_fi
     u8 buf[0x10];
     s32 x;
 
-    if (clan->unk_4DC != 0) {
+    if (clan->challenges_active != 0) {
         x = mp_lobby_context_us->connection;
-        clan->unk_4D8 = status_filter;
-        clan->unk_4D4 = challenge_filter;
+        clan->challenge_status = status_filter;
+        clan->challenge_filter = challenge_filter;
         loc.unk_00 = mp_clan_message_id_us[0];
         mp_strcpy_us(loc.name, (void *)x);
         loc.unk_28 = *(s32 *)clan;
-        loc.unk_30 = clan->unk_4F0;
-        loc.unk_34 = clan->unk_4D8;
-        clan->unk_4E4 = 1;
+        loc.unk_30 = clan->challenges_capacity;
+        loc.unk_34 = clan->challenge_status;
+        clan->challenges_pending = 1;
         loc.unk_2C = 1;
         loc.challenge_filter = challenge_filter;
-        clan->unk_4E8 = divide_u64_us(timer_ticks_us(), 0x24000);
+        clan->challenges_started_at = divide_u64_us(timer_ticks_us(), 0x24000);
         dme_get_time_us(buf);
         net_set_request_status_us((s32)medius_send_clan_challenge_list_us(&loc, net_clan_challenge_list_callback_us, 0));
         if (net_get_request_status_us() != 0) {

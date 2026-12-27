@@ -60,18 +60,18 @@ void rising_block_update(struct Moby *moby) {
     if (pvars->unk_18 != 0) {
         if (level_current_holostar == 0x16) {
             if ((progress_flags[moby->mission + 0x160] & 0x80) != 0) {
-                pvars->unk_30 = -1;
-                pvars->unk_34 = -1;
+                pvars->moby_index = -1;
+                pvars->moby_index2 = -1;
             }
         }
     }
-    if (pvars->unk_30 != -1) {
-        if (moby_is_triggered(moby_array + (pvars->unk_30 << 8)) == 0) {
+    if (pvars->moby_index != -1) {
+        if (moby_is_triggered(moby_array + (pvars->moby_index << 8)) == 0) {
             return;
         }
     }
-    if (pvars->unk_34 != -1) {
-        if (moby_is_triggered(moby_array + (pvars->unk_34 << 8)) == 0) {
+    if (pvars->moby_index2 != -1) {
+        if (moby_is_triggered(moby_array + (pvars->moby_index2 << 8)) == 0) {
             return;
         }
     }

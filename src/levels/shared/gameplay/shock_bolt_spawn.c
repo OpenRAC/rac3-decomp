@@ -21,7 +21,7 @@ typedef struct ShockBoltVarsLocal {
     u8 pad18[0x1C - 0x18];
     s32 flags;
     u8 pad20[0x30 - 0x20];
-    vu0_v4 unk_30;
+    vu0_v4 target;
 } ShockBoltVars;
 
 
@@ -57,7 +57,7 @@ void *shock_bolt_spawn(void *position, void *shooter, s32 unused, void *target_p
         bolt->state = 0;
         *(void **)&bolt->parent = shooter;
         bolt_vars = *(struct ShockBoltVarsLocal **)&bolt->pvar;
-        *(vu0_q *)&bolt_vars->unk_30 = *(vu0_q *)target_pos;
+        *(vu0_q *)&bolt_vars->target = *(vu0_q *)target_pos;
         *(vu0_q *)&bolt->position = *(vu0_q *)position;
         n = (shock_bolt_lifetime * 5 + 2) / 6;
         bolt_vars->flags = flags;

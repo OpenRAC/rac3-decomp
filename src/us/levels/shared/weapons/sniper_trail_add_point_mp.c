@@ -15,7 +15,7 @@
 typedef struct {
     u8 pad0[0x10];
     vu0_q pos;
-    f32 unk_20;
+    f32 angle;
     f32 unk_24;
     f32 unk_28;
     f32 unk_2C;
@@ -38,7 +38,7 @@ typedef struct {
 void sniper_trail_add_point_mp_us(struct Moby *a0, vu0_q *a1) {
     struct SniperTrailAddPointVars *st = a0->pvar;
     s32 i = st->counter;
-    s32 b = st->unk_3A;
+    s32 b = st->slot;
     s32 off;
     R_005516B0 *r;
     f32 v;
@@ -48,7 +48,7 @@ void sniper_trail_add_point_mp_us(struct Moby *a0, vu0_q *a1) {
     v = angle_wrap((f32)i * 0.69813168f);
     off = b * 0x12C0;
     r = (R_005516B0 *)(sniper_trail_points_mp_us + (i * 0x30 + off));
-    r->unk_20 = v;
+    r->angle = v;
     /* BUG: both limits are the same, so this is always 3.0. */
     r->unk_28 = rand_range_mp_us(3.0f, 3.0f) * 0.017453292f;
     r->unk_24 = 0.25f;

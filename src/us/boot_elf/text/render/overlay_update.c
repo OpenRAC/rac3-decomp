@@ -127,8 +127,8 @@ void overlay_update_boot_us(void) {
 
     sound_update_boot_us();
     D_U_001D9DD0_003E2258 = overlay_dialog_us.unk_94;
-    if (overlay_dialog_us.unk_44)
-        --overlay_dialog_us.unk_44;
+    if (overlay_dialog_us.input_delay)
+        --overlay_dialog_us.input_delay;
     if (overlay_dialog_us.unk_7C)
         --overlay_dialog_us.unk_7C;
     switch (overlay_dialog_us.state) {
@@ -174,7 +174,7 @@ void overlay_update_boot_us(void) {
     case 3:
         switch (overlay_dialog_us.state2) {
         case 0:
-            if (!overlay_dialog_us.unk_44)
+            if (!overlay_dialog_us.input_delay)
                 overlay_dialog_us.state2 = 1;
             break;
         case 1:
@@ -225,7 +225,7 @@ void overlay_update_boot_us(void) {
             if (overlay_dialog_us.unk_60 || !(D_001D52FC_003E2258->pressed & 0x40))
                 break;
             D_001D4CEC_003E2258 &= ~1;
-            overlay_dialog_us.unk_84 = 2;
+            overlay_dialog_us.answer = 2;
             if (D_U_001D5BDD_003E2258) {
                 screen_change_set_delay(5);
                 game_mode_push(3, 2, 7, 0, 0);
@@ -236,13 +236,13 @@ void overlay_update_boot_us(void) {
         case 8:
             if (!overlay_dialog_us.unk_60 && (D_001D52FC_003E2258->pressed & 0x20)) {
                 D_001D4CEC_003E2258 |= 8;
-                overlay_dialog_us.unk_84 = 2;
+                overlay_dialog_us.answer = 2;
                 break;
             }
-            if (overlay_dialog_us.unk_44 || !(D_001D52FC_003E2258->pressed & 0x10))
+            if (overlay_dialog_us.input_delay || !(D_001D52FC_003E2258->pressed & 0x10))
                 break;
             if (D_U_001D5BDD_003E2258) {
-                overlay_dialog_us.unk_84 = 2;
+                overlay_dialog_us.answer = 2;
                 request_level_1();
                 break;
             }
@@ -250,7 +250,7 @@ void overlay_update_boot_us(void) {
             if (!level_name_hook_zero())
                 D_001D4CEC_003E2258 &= ~2;
             D_001D4CEC_003E2258 &= ~4;
-            overlay_dialog_us.unk_84 = 1;
+            overlay_dialog_us.answer = 1;
             if (!D_U_001D5BDC_003E2258) {
                 game_mode_pop(0, 0);
                 break;
@@ -259,20 +259,20 @@ void overlay_update_boot_us(void) {
         case 15:
             if (!overlay_dialog_us.unk_60 && (D_001D52FC_003E2258->pressed & 0x20)) {
                 save_card_answer_yes();
-                overlay_dialog_us.unk_84 = 2;
+                overlay_dialog_us.answer = 2;
                 break;
             }
-            if (overlay_dialog_us.unk_44 || !(D_001D52FC_003E2258->pressed & 0x10))
+            if (overlay_dialog_us.input_delay || !(D_001D52FC_003E2258->pressed & 0x10))
                 break;
             if (D_U_001D5BDD_003E2258) {
-                overlay_dialog_us.unk_84 = 2;
+                overlay_dialog_us.answer = 2;
                 request_level_1();
                 break;
             }
             D_001D4CEC_003E2258 |= 0x20;
             D_001D4CEC_003E2258 &= ~2;
             D_001D4CEC_003E2258 &= ~4;
-            overlay_dialog_us.unk_84 = 1;
+            overlay_dialog_us.answer = 1;
             if (!D_U_001D5BDC_003E2258) {
                 game_mode_pop(0, 0);
                 break;
@@ -295,7 +295,7 @@ void overlay_update_boot_us(void) {
             D_001D4CEC_003E2258 &= ~0x400;
             D_001D4CEC_003E2258 &= ~2;
             D_001D4CEC_003E2258 &= ~4;
-            overlay_dialog_us.unk_84 = 2;
+            overlay_dialog_us.answer = 2;
             /* BUG: both branches do the same. */
             if (D_U_001D5BDC_003E2258) {
                 game_mode_pop(0, 0);
@@ -321,7 +321,7 @@ void overlay_update_boot_us(void) {
                         }
                         game_mode_pop(0, 0);
                     } else {
-                        overlay_dialog_us.unk_84 = 2;
+                        overlay_dialog_us.answer = 2;
                         request_level_1();
                     }
                     break;
@@ -336,7 +336,7 @@ void overlay_update_boot_us(void) {
                     D_001D4CEC_003E2258 &= ~0x400;
                     D_001D4CEC_003E2258 &= ~2;
                     D_001D4CEC_003E2258 &= ~4;
-                    overlay_dialog_us.unk_84 = 2;
+                    overlay_dialog_us.answer = 2;
                     game_mode_pop(0, 0);
                 }
             }
@@ -353,7 +353,7 @@ void overlay_update_boot_us(void) {
         case 5:
         case 7:
             if (!overlay_dialog_us.unk_60 && (D_001D52FC_003E2258->pressed & 0x10)) {
-                overlay_dialog_us.unk_84 = 1;
+                overlay_dialog_us.answer = 1;
                 D_001D4CEC_003E2258 &= ~2;
                 D_001D4CEC_003E2258 &= ~4;
                 game_mode_pop(0, 0);
@@ -367,7 +367,7 @@ void overlay_update_boot_us(void) {
                     break;
                 if (D_001D52FC_003E2258->pressed & 0x40) {
                     game_reset_to_new();
-                    overlay_dialog_us.unk_84 = 2;
+                    overlay_dialog_us.answer = 2;
                     D_001D4CEC_003E2258 &= ~2;
                     D_001D4CEC_003E2258 &= ~4;
                     D_001D4CEC_003E2258 |= 0x20;
@@ -376,7 +376,7 @@ void overlay_update_boot_us(void) {
                 }
                 if (!(D_001D52FC_003E2258->pressed & 0x10))
                     break;
-                overlay_dialog_us.unk_84 = 1;
+                overlay_dialog_us.answer = 1;
                 D_001D4CEC_003E2258 &= ~2;
                 D_001D4CEC_003E2258 &= ~4;
                 game_mode_pop(0, 0);
@@ -384,7 +384,7 @@ void overlay_update_boot_us(void) {
             }
             if (D_U_001D5BDD_003E2258) {
                 if (!overlay_dialog_us.unk_60 && (D_001D52FC_003E2258->pressed & 0x40)) {
-                    overlay_dialog_us.unk_84 = 2;
+                    overlay_dialog_us.answer = 2;
                     request_level_1();
                 }
                 break;
@@ -393,7 +393,7 @@ void overlay_update_boot_us(void) {
                 break;
             if (!(D_001D52FC_003E2258->pressed & 0x10))
                 break;
-            overlay_dialog_us.unk_84 = 1;
+            overlay_dialog_us.answer = 1;
             D_001D4CEC_003E2258 &= ~2;
             D_001D4CEC_003E2258 &= ~4;
             game_mode_pop(0, 0);
@@ -405,7 +405,7 @@ void overlay_update_boot_us(void) {
                 break;
             if (D_001D52FC_003E2258->pressed & 0x40) {
                 game_reset_to_new();
-                dlg->unk_84 = 2;
+                dlg->answer = 2;
                 D_001D4CEC_003E2258 &= ~2;
                 D_001D4CEC_003E2258 &= ~4;
                 D_001D4CEC_003E2258 |= 0x20;
@@ -413,7 +413,7 @@ void overlay_update_boot_us(void) {
                 break;
             }
             if (D_001D52FC_003E2258->pressed & 0x10) {
-                dlg->unk_84 = 1;
+                dlg->answer = 1;
                 D_001D4CEC_003E2258 |= 0x20;
                 game_mode_pop(0, 0);
             }
@@ -426,13 +426,13 @@ void overlay_update_boot_us(void) {
                         break;
                     if (D_001D52FC_003E2258->pressed & 0x40) {
                         game_reset_to_new();
-                        dlg3->unk_84 = 2;
+                        dlg3->answer = 2;
                         D_001D4CEC_003E2258 &= ~2;
                         D_001D4CEC_003E2258 &= ~4;
                         request_level_1();
                     }
                     if (!dlg3->unk_60 && (D_001D52FC_003E2258->pressed & 0x10)) {
-                        dlg3->unk_84 = 1;
+                        dlg3->answer = 1;
                         D_001D4CEC_003E2258 |= 0x20;
                         D_001D4CEC_003E2258 &= ~2;
                         D_001D4CEC_003E2258 &= ~4;
@@ -442,13 +442,13 @@ void overlay_update_boot_us(void) {
                 }
             } else if (D_U_001D5BDD_003E2258) {
                 if (!overlay_dialog_us.unk_60 && (D_001D52FC_003E2258->pressed & 0x20)) {
-                    overlay_dialog_us.unk_84 = 2;
+                    overlay_dialog_us.answer = 2;
                     request_level_1();
                 }
                 break;
             }
             if (!overlay_dialog_us.unk_60 && (D_001D52FC_003E2258->pressed & 0x10)) {
-                overlay_dialog_us.unk_84 = 1;
+                overlay_dialog_us.answer = 1;
                 D_001D4CEC_003E2258 |= 0x20;
                 D_001D4CEC_003E2258 &= ~2;
                 D_001D4CEC_003E2258 &= ~4;
@@ -651,10 +651,10 @@ void overlay_update_boot_us(void) {
         switch (dlg->state2) {
         case 1:
             if (D_001D52FC_003E2258->menu_pressed & dlg->unk_8C) {
-                dlg->unk_84 = 2;
+                dlg->answer = 2;
                 game_mode_pop(0, 0);
             } else if (D_001D52FC_003E2258->menu_pressed & dlg->unk_90) {
-                dlg->unk_84 = 1;
+                dlg->answer = 1;
                 game_mode_pop(0, 0);
             }
             break;
@@ -673,7 +673,7 @@ advance:
             break;
         case 1:
             if (D_001D52FC_003E2258->menu_pressed & dlg->unk_8C) {
-                dlg->unk_84 = 2;
+                dlg->answer = 2;
                 level_sound_play(0x12, 0, 0);
                 game_mode_pop(0, 0);
             }
@@ -696,10 +696,10 @@ advance:
             break;
         case 1:
             if (D_001D52FC_003E2258->menu_pressed & 0x40) {
-                overlay_dialog_us.unk_84 = 2;
+                overlay_dialog_us.answer = 2;
                 ++overlay_dialog_us.state2;
             } else if (D_001D52FC_003E2258->menu_held & 0x10) {
-                overlay_dialog_us.unk_84 = 1;
+                overlay_dialog_us.answer = 1;
                 game_mode_pop(overlay_dialog_us.mode, 0);
                 break;
             }
@@ -708,25 +708,25 @@ advance:
             overlay_dialog_us.unk_5C = 0x384;
             overlay_dialog_us.unk_60 = 0;
             ++overlay_dialog_us.state2;
-            overlay_dialog_us.unk_84 = 0;
+            overlay_dialog_us.answer = 0;
             D_001D5520_003E2258 = !D_001D5520_003E2258;
             video_mode_apply();
             break;
         case 3:
             if (D_001D52FC_003E2258->menu_pressed & 0x20)
-                overlay_dialog_us.unk_84 = 2;
+                overlay_dialog_us.answer = 2;
             else if (D_001D52FC_003E2258->menu_pressed & 0x10)
-                overlay_dialog_us.unk_84 = 1;
+                overlay_dialog_us.answer = 1;
             --overlay_dialog_us.unk_5C;
             if (overlay_dialog_us.unk_5C <= 0)
                 goto advanceConfirm;
-            if (!overlay_dialog_us.unk_84)
+            if (!overlay_dialog_us.answer)
                 break;
             goto advanceConfirm;
         case 4:
-            if (overlay_dialog_us.unk_84 < 0)
+            if (overlay_dialog_us.answer < 0)
                 goto advanceConfirm;
-            if (overlay_dialog_us.unk_84 < 2) {
+            if (overlay_dialog_us.answer < 2) {
                 D_001D5520_003E2258 = !D_001D5520_003E2258;
                 video_mode_apply();
             }

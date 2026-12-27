@@ -14,7 +14,7 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0xE8];
-    s32 unk_E8;
+    s32 moby_index;
     u8 padEC[0x154 - 0xEC];
     s32 unk_154;
     u8 pad158[0x15C - 0x158];
@@ -49,8 +49,8 @@ void vidcomic_boss_remove(struct Moby *moby) {
     }
     vars->unk_15C = 0;
     if (moby->prev_state) {
-        if (vars->unk_E8 != -1) {
-            moby_set_triggered(vidcomic_moby_array + vars->unk_E8 * 0x100, 0);
+        if (vars->moby_index != -1) {
+            moby_set_triggered(vidcomic_moby_array + vars->moby_index * 0x100, 0);
         }
         if (vars->unk_154 == 0) {
             player_bolts[0x77] |= 0x10;

@@ -61,25 +61,25 @@ void lunger_enemy_tick_us(struct Moby *s) {
     f32 a;
     p = s->pvar;
     if (s->state == 1) return;
-    if (p->unk_228 == 1) {
+    if (p->walker.ground_material == 1) {
         draw_callback2_add(lunger_enemy_draw_ring_us, s);
         if (p->unk_45B < 15) p->unk_45B++;
     } else if (p->unk_45B != 0) {
         draw_callback2_add(lunger_enemy_draw_ring_us, s);
         p->unk_45B--;
     }
-    if (enemy_take_hit_us(s, p->unk_70, 0, 0, 0)) {
+    if (enemy_take_hit_us(s, &p->reaction.pulse.timer, 0, 0, 0)) {
         clear_moby_transform_history(p->unk_2F0);
         func_L03_0032D348_0039E330(s);
-        p->unk_188 &= ~0x10;
+        p->walker.flags &= ~0x10;
     }
-    if (p->unk_30 <= 0.0f) {
+    if (p->damage.health <= 0.0f) {
         challenge_enemy_death_burst(s, 7, 1);
         challenge_enemy_kill(s);
         moby_play_sound_us(7, 0, s);
         return;
     }
-    if (p->unk_5E != 0 || p->unk_60 != 0 || p->unk_3E == 2) {
+    if (p->damage.swallowed != 0 || p->damage.sucked_in != 0 || p->damage.life_state == 2) {
         challenge_enemy_kill(s);
         return;
     }
@@ -95,7 +95,7 @@ void lunger_enemy_tick_us(struct Moby *s) {
         func_003C7C38(p->unk_450);
     }
     if (s->state >= 6) {
-        a = angle_sub_us(vec3_scale_in_place_us(p->unk_130 - s->position.x, p->unk_134 - s->position.y), s->rotation.z);
+        a = angle_sub_us(vec3_scale_in_place_us(p->target_info.position.x - s->position.x, p->target_info.position.y - s->position.y), s->rotation.z);
         p->unk_2D8 = a;
         if (a > 1.04719758f) p->unk_2D8 = 1.04719758f; else if (a < -1.04719758f) p->unk_2D8 = -1.04719758f;
     }

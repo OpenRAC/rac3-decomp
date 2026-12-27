@@ -2,124 +2,109 @@
 #include "names/us/levels/frontbin.h"
 #include "names/us/levels/level_04.h"
 #include "names/us/levels/shared.h"
+#include "structs/enemy.h"
 #include "structs/moby.h"
 #include "vu0.h"
 #include "structs/shared_enemies_records.h"
 /* localdecomp:start func_L04_003601F8 */
 typedef struct {
-    u8 pad000[0x30];
-    f32 unk_30;
-    s16 unk_34;
-    u8 pad036[0x2];
-    u8 unk_38;
-    u8 unk_39;
-    u8 pad03A[0x4];
-    u8 unk_3E;
-    u8 unk_3F;
-    f32 unk_40;
-    u8 pad044[0x14];
-    u8 unk_58;
-    u8 pad059[0x1];
-    u8 unk_5A;
-    u8 pad05B[0x3];
-    u8 unk_5E;
-    u8 unk_5F;
-    u8 pad060[0x10];
-    f32 unk_70;
-    f32 unk_74;
-    f32 unk_78;
-    f32 unk_7C;
-    f32 unk_80;
-    u8 pad084[0x18];
-    f32 unk_9C;
-    f32 unk_A0;
-    u8 pad0A4[0x4];
-    s32 unk_A8;
-    u8 pad0AC[0x10];
-    void *basis;
-    u8 pad0C0[0xB0];
-    u8 unk_170;
-    u8 unk_171;
-    u8 unk_172;
-    u8 pad173[0x3];
-    u8 unk_176;
-    u8 pad177[0x5];
-    f32 unk_17C;
-    f32 unk_180;
-    f32 unk_184;
-    f32 unk_188;
-    f32 unk_18C;
-    f32 unk_190;
-    f32 unk_194;
-    u8 pad198[0x4];
-    f32 unk_19C;
-    f32 unk_1A0;
-    u8 pad1A4[0x4];
-    u8 unk_1A8;
-    u8 unk_1A9;
-    s16 unk_1AA;
-    u8 pad1AC[0x20];
-    u8 unk_1CC;
-    u8 unk_1CD;
-    u8 unk_1CE;
-    u8 unk_1CF;
-    u8 pad1D0[0x7];
-    u8 unk_1D7;
-    u8 unk_1D8;
-    u8 unk_1D9;
-    u8 unk_1DA;
-    u8 unk_1DB;
-    s32 unk_1DC;
-    u8 pad1E0[0x30];
-    f32 unk_210;
-    u8 pad214[0x2C];
-    u8 *owner2;
-    u8 pad244[0xC];
-    s32 unk_250;
-    u8 pad254[0xA];
-    u8 unk_25E;
-    u8 unk_25F;
-    u8 pad260[0x90];
-    s32 unk_2F0;
-    s16 unk_2F4;
-    u8 pad2F6[0x2];
-    s32 unk_2F8;
-    u8 *owner;
-    s32 unk_300;
-    s32 unk_304;
-    u8 pad308[0x4];
-    s32 unk_30C;
-    long unk_310;
-    s32 unk_318;
-    u8 pad31C[0x4];
-    vu0_q unk_320;
-    vu0_q unk_330;
-    u8 pad340[0x20];
-    s32 unk_360;
-    s32 unk_364;
-    u8 pad368[0x4];
-    f32 rotation_z;
-    u8 pad370[0x4];
-    s32 unk_374;
-    u8 pad378[0x8];
-    s32 unk_380;
-    u8 pad384[0xC];
-    vu0_q basis2;
-    u8 pad3A0[0xF0];
-    vu0_q unk_490;
-    s32 unk_4A0;
-    s32 unk_4A4;
-    u8 pad4A8[0x8];
-    u8 *objects[8];
-    u8 pad4D0[0x8];
-    s32 unk_4D8;
-    s32 unk_4DC;
-    s32 unk_4E0;
-    s32 unk_4E4;
-    u8 pad4E8[0x8];
-    s32 unk_4F0;
-    u8 pad4F4[0x18];
-    s32 unk_50C;
+    /* 0x000 */ u8  pad000[0x30];
+    /* 0x030 */ struct DamageRecord damage;
+    /* 0x070 */ f32  walker_radius;
+    /* 0x074 */ f32  clearance;
+    /* 0x078 */ f32  step_up;
+    /* 0x07C */ f32  step_down;
+    /* 0x080 */ f32  max_slope;
+    /* 0x084 */ u8  pad084[0x18];
+    /* 0x09C */ f32  gravity;
+    /* 0x0A0 */ f32  turn_limit;
+    /* 0x0A4 */ u8  pad0A4[0x4];
+    /* 0x0A8 */ s32  walker_flags;
+    /* 0x0AC */ u8  pad0AC[0x10];
+    /* 0x0BC */ void * basis;
+    /* 0x0C0 */ u8  pad0C0[0xB0];
+    /* 0x170 */ u8  state;
+    /* 0x171 */ u8  light_hit_sequence;
+    /* 0x172 */ u8  heavy_hit_sequence;
+    /* 0x173 */ u8  pad173[0x3];
+    /* 0x176 */ u8  death_sequence;
+    /* 0x177 */ u8  pad177[0x5];
+    /* 0x17C */ f32  hit_speed;
+    /* 0x180 */ f32  hit_up_speed;
+    /* 0x184 */ f32  hit_acceleration;
+    /* 0x188 */ f32  hit_fall_acceleration;
+    /* 0x18C */ f32  damping;
+    /* 0x190 */ f32  probe_range;
+    /* 0x194 */ f32  probe_offset;
+    /* 0x198 */ u8  pad198[0x4];
+    /* 0x19C */ f32  repel;
+    /* 0x1A0 */ f32  minimum_height;
+    /* 0x1A4 */ u8  pad1A4[0x4];
+    /* 0x1A8 */ u8  behavior;
+    /* 0x1A9 */ u8  checks_ground;
+    /* 0x1AA */ s16  lethal_materials;
+    /* 0x1AC */ u8  pad1AC[0x20];
+    /* 0x1CC */ u8  unk_1CC;
+    /* 0x1CD */ u8  unk_1CD;
+    /* 0x1CE */ u8  unk_1CE;
+    /* 0x1CF */ u8  unk_1CF;
+    /* 0x1D0 */ u8  pad1D0[0x7];
+    /* 0x1D7 */ u8  no_flinch;
+    /* 0x1D8 */ u8  light_hit_key;
+    /* 0x1D9 */ u8  heavy_hit_key;
+    /* 0x1DA */ u8  death_key;
+    /* 0x1DB */ u8  finish_frame;
+    /* 0x1DC */ s32  collision_id;
+    /* 0x1E0 */ u8  pad1E0[0x30];
+    /* 0x210 */ f32  ground_snap;
+    /* 0x214 */ u8  pad214[0x2C];
+    /* 0x240 */ u8 * owner2;
+    /* 0x244 */ u8  pad244[0xC];
+    /* 0x250 */ s32  unk_250;
+    /* 0x254 */ u8  pad254[0xA];
+    /* 0x25E */ u8  unk_25E;
+    /* 0x25F */ u8  unk_25F;
+    /* 0x260 */ u8  pad260[0x90];
+    /* 0x2F0 */ s32  timer;
+    /* 0x2F4 */ s16  unk_2F4;
+    /* 0x2F6 */ u8  pad2F6[0x2];
+    /* 0x2F8 */ s32  unk_2F8;
+    /* 0x2FC */ u8 * owner;
+    /* 0x300 */ s32  path_index;
+    /* 0x304 */ s32  unk_304;
+    /* 0x308 */ u8  pad308[0x4];
+    /* 0x30C */ s32  unk_30C;
+    /* 0x310 */ long  unk_310;
+    /* 0x318 */ s32  unk_318;
+    /* 0x31C */ u8  pad31C[0x4];
+    /* 0x320 */ vu0_q  start_position;
+    /* 0x330 */ vu0_q  unk_330;
+    /* 0x340 */ u8  pad340[0x20];
+    /* 0x360 */ s32  unk_360;
+    /* 0x364 */ s32  unk_364;
+    /* 0x368 */ u8  pad368[0x4];
+    /* 0x36C */ f32  rotation_z;
+    /* 0x370 */ u8  pad370[0x4];
+    /* 0x374 */ s32  unk_374;
+    /* 0x378 */ u8  pad378[0x8];
+    /* 0x380 */ s32  unk_380;
+    /* 0x384 */ u8  pad384[0xC];
+    /* 0x390 */ vu0_q  basis2;
+    /* 0x3A0 */ u8  pad3A0[0xF0];
+    /* 0x490 */ vu0_q  unk_490;
+    /* 0x4A0 */ s32  unk_4A0;
+    /* 0x4A4 */ s32  unk_4A4;
+    /* 0x4A8 */ u8  pad4A8[0x8];
+    /* 0x4B0 */ u8 * objects[8];
+    /* 0x4D0 */ u8  pad4D0[0x8];
+    /* 0x4D8 */ s32  unk_4D8;
+    /* 0x4DC */ s32  unk_4DC;
+    /* 0x4E0 */ s32  unk_4E0;
+    /* 0x4E4 */ s32  unk_4E4;
+    /* 0x4E8 */ u8  pad4E8[0x8];
+    /* 0x4F0 */ s32  unk_4F0;
+    /* 0x4F4 */ u8  pad4F4[0x18];
+    /* 0x50C */ s32  unk_50C;
 } State;
 extern s32 D_001DD708_sda,level_current_us,D_001D545C_sda_003601F8;
 extern u8 *moby_array_base_marcadia_us,*moby_array_end_marcadia_us,*D_001DFF00_sda;
@@ -154,7 +139,7 @@ s32 tyhrranoid_three_eyed_init_us(struct Moby *m) {
     if(p->unk_4E4) p->unk_4A4=1;
     p->unk_4D8=0;
     objects=p->objects;
-    p->unk_3F=0;
+    p->damage.suckable=0;
     basis=&p->basis2;
     i=7;
     while(i>=0) objects[i--]=0;
@@ -162,10 +147,10 @@ s32 tyhrranoid_three_eyed_init_us(struct Moby *m) {
         p->unk_364=0x1BA2;moby_class_change(m,0x1BA2,0x16E5);
     } else p->unk_364=0x16E5;
     for(q=(struct TyhrranoidThreeEyedRecord3 *)moby_array_base_marcadia_us;(u8 *)q<moby_array_end_marcadia_us;q = (struct TyhrranoidThreeEyedRecord3 *)(q->unk_100)) {
-        if(q->unk_AA==0x1BAF) {
+        if(q->oclass==0x1BAF) {
             objects[count]=(u8 *)q;
-            q->unk_98=0;
-            *(u16 *)&q->unk_30.y=(*(u16 *)&q->unk_30.y|0x41)&0xEFFF;
+            q->collision=0;
+            *(u16 *)&q->update_dist.y=(*(u16 *)&q->update_dist.y|0x41)&0xEFFF;
             count++;moby_sounds_stop(q,1);
             if(count>=8) break;
         }
@@ -176,39 +161,39 @@ s32 tyhrranoid_three_eyed_init_us(struct Moby *m) {
     if(p->unk_304!=-1) {
         struct TyhrranoidThreeEyedRecord3 *q=(struct TyhrranoidThreeEyedRecord3 *)D_001DFF00_sda;
         q = (struct TyhrranoidThreeEyedRecord3 *)((u8 *)q + (p->unk_304<<7));
-        p->unk_320=*(vu0_q *)&q->unk_30;
+        p->start_position=*(vu0_q *)&q->update_dist;
         vec_set_length_us((u8 *)p+0x330,(u8 *)q+0x10,1);
         p->rotation_z=q->rotation_z;
     } else {
-        p->unk_320=*(vu0_q *)&m->position;
+        p->start_position=*(vu0_q *)&m->position;
         p->unk_330=*(vu0_q *)&m->matrix[1];
         p->rotation_z=m->rotation.z;
     }
     if(p->unk_30C!=-1) p->unk_318=1;
     if(p->unk_4E4) p->unk_318=1;
-    p->unk_170=25;p->unk_1A8=5;p->unk_171=15;p->unk_1D8=0;p->unk_1DB=20;p->unk_172=17;p->unk_1CE=6;p->unk_1CF=12;p->unk_176=18;
-    p->unk_1CC=0;p->unk_1CD=0;p->unk_1D9=0;p->unk_1DA=0;p->unk_1D7=1;p->unk_1A9=1;
-    p->unk_17C=0.25f;p->unk_180=0.0166666675f;p->unk_184=0.0069444445f;
-    p->unk_188=0.00972222257406f;p->unk_18C=0.000555555569f;p->unk_190=2.5f;
-    p->unk_194=0.75f;p->unk_19C=0.35f;
-    if(level_current_us==12) p->unk_1AA=0x280B;
-    p->unk_1A0=m->position.z-10;
-    if(p->unk_250) p->unk_210=1;
-    if(level_current_us==12) p->unk_210=0.5f;
-    p->unk_1DC=p->unk_4DC;
-    if(level_current_us==13) p->unk_1A0=m->position.z-30;
+    p->state=25;p->behavior=5;p->light_hit_sequence=15;p->light_hit_key=0;p->finish_frame=20;p->heavy_hit_sequence=17;p->unk_1CE=6;p->unk_1CF=12;p->death_sequence=18;
+    p->unk_1CC=0;p->unk_1CD=0;p->heavy_hit_key=0;p->death_key=0;p->no_flinch=1;p->checks_ground=1;
+    p->hit_speed=0.25f;p->hit_up_speed=0.0166666675f;p->hit_acceleration=0.0069444445f;
+    p->hit_fall_acceleration=0.00972222257406f;p->damping=0.000555555569f;p->probe_range=2.5f;
+    p->probe_offset=0.75f;p->repel=0.35f;
+    if(level_current_us==12) p->lethal_materials=0x280B;
+    p->minimum_height=m->position.z-10;
+    if(p->unk_250) p->ground_snap=1;
+    if(level_current_us==12) p->ground_snap=0.5f;
+    p->collision_id=p->unk_4DC;
+    if(level_current_us==13) p->minimum_height=m->position.z-30;
     p->basis=basis;
-    p->unk_70=0.7f;p->unk_74=0.3f;p->unk_78=1;p->unk_7C=2;
-    p->unk_80=1.48352980614f;p->unk_A0=0.349065840244f;p->unk_9C=0.00555555569f;
+    p->walker_radius=0.7f;p->clearance=0.3f;p->step_up=1;p->step_down=2;
+    p->max_slope=1.48352980614f;p->turn_limit=0.349065840244f;p->gravity=0.00555555569f;
     walker_set_params(m,0.00444444455f,0.100000009f,0.00698131741956f,0.209439530969f);
-    p->unk_58=20;p->unk_5A=14;
+    p->damage.look_distance=20;p->damage.look_height=14;
     if(p->unk_4E4) {
-        p->unk_78=0.7f;p->unk_7C=0.7f;p->unk_A8|=4;
-        m->mode_flags|=0x100;p->unk_80=12.566371f;
-        p->unk_318=1;p->unk_A8|=1;
+        p->step_up=0.7f;p->step_down=0.7f;p->walker_flags|=4;
+        m->mode_flags|=0x100;p->max_slope=12.566371f;
+        p->unk_318=1;p->walker_flags|=1;
     }
-    if(!p->unk_34) {p->unk_34=20;p->unk_30=20;}
-    p->unk_40=1.2f;p->unk_38=1;p->unk_39=1;
+    if(!p->damage.max_health) {p->damage.max_health=20;p->damage.health=20;}
+    p->damage.aim_height=1.2f;p->damage.team=1;p->damage.hit_sound=1;
     if(!p->unk_4E0) {
         u8 *q=moby_spawn_us(0x194E,128);p->owner=q;
         if(q) {
@@ -217,7 +202,7 @@ s32 tyhrranoid_three_eyed_init_us(struct Moby *m) {
             p->owner2=p->owner;
         }
     }
-    p->unk_3E=1;p->unk_5E=0;p->unk_5F=0;p->unk_2F0=0;p->unk_2F4=0;
+    p->damage.life_state=1;p->damage.swallowed=0;p->damage.infected=0;p->timer=0;p->unk_2F4=0;
     p->unk_2F8=0;p->unk_360=0;
     if(p->unk_250>0) {
         iface=class_vtable_get_kind0(0x19E1,108);p->unk_250=-1;
@@ -229,7 +214,7 @@ s32 tyhrranoid_three_eyed_init_us(struct Moby *m) {
         return 0;
     }
     if(p->unk_374) {
-        if(p->unk_380) p->unk_320=*(vu0_q *)&m->position;
+        if(p->unk_380) p->start_position=*(vu0_q *)&m->position;
         moby_set_state(m,26,7);
         m->collision=0;m->mode_flags=(m->mode_flags|0x41)&0xEFFF;
         moby_sounds_stop(m,1);
@@ -245,7 +230,7 @@ s32 tyhrranoid_three_eyed_init_us(struct Moby *m) {
         if(m->cur_seq) moby_anim_blend_us(m,0,0,0);
         if(p->unk_4A0 && m->cur_seq!=4) moby_anim_blend_us(m,4,0,0);
         if(p->unk_310!=-1) moby_set_state(m,5,6);
-        if(p->unk_300!=-1) moby_set_state(m,2,-1);
+        if(p->path_index!=-1) moby_set_state(m,2,-1);
         else if(!p->unk_318) moby_set_state(m,4,-1);
     }
     if(level_current_us==16 && p->unk_4E4) {

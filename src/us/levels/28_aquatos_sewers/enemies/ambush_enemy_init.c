@@ -33,39 +33,39 @@ s32 ambush_enemy_init_us(void *arg) {
     s32 v;
     st->reaction.state = 0xB;
     st->reaction.behavior = 2;
-    st->reaction.start_animation = 8;
-    st->reaction.unk_16 = 8;
+    st->reaction.light_hit_sequence = 8;
+    st->reaction.death_sequence = 8;
     st->reaction.repel = 0.15000001f;
     st->reaction.finish_frame = 0xFF;
     st->reaction.probe_range = 0.5f;
     st->reaction.probe_offset = 0.5f;
-    st->reaction.unk_77 = 1;
-    st->reaction.unk_78 = 0;
-    st->reaction.unk_79 = 0;
-    st->reaction.unk_7A = 0;
+    st->reaction.no_flinch = 1;
+    st->reaction.light_hit_key = 0;
+    st->reaction.heavy_hit_key = 0;
+    st->reaction.death_key = 0;
     st->position_z = a0->position.z;
     a0->scale = a0->pclass->scale * 1.25f;
-    st->unk_70 = 2.6f;
-    st->unk_74 = 0.5f;
-    st->unk_78 = 0.5f;
-    st->unk_7C = 1.0f;
-    st->unk_80 = 0.7853982f;
-    st->unk_A0 = 0.34906584f;
-    st->unk_9C = 0.00272222236f;
+    st->walker.radius = 2.6f;
+    st->walker.clearance = 0.5f;
+    st->walker.step_up = 0.5f;
+    st->walker.step_down = 1.0f;
+    st->walker.max_slope = 0.7853982f;
+    st->walker.turn_limit = 0.34906584f;
+    st->walker.gravity = 0.00272222236f;
     walker_set_params(a0, 0.0111111114f, 0.100000009f, 0.00698131742f, 0.209439531f);
-    st->damage.unk_28 = 0x14;
-    st->damage.unk_2A = 0xE;
+    st->damage.look_distance = 0x14;
+    st->damage.look_height = 0xE;
     if (st->damage.max_health == 0) {
         st->damage.max_health = 0x14;
         st->damage.health = 20.0f;
     }
-    st->damage.unk_09 = 1;
+    st->damage.hit_sound = 1;
     st->damage.life_state = 1;
-    st->damage.unk_34 = 0;
-    st->damage.unk_0F = 0;
+    st->damage.riftable = 0;
+    st->damage.suckable = 0;
     st->damage.aim_height = 2.0f;
     moby_set_state(a0, 1, 0);
-    if (st->unk_300 != -1 || st->unk_318 != -1) {
+    if (st->moby_index != -1 || st->moby_index2 != -1) {
         moby_set_state(a0, 0xC, 3);
         a0->mode_flags = (a0->mode_flags | 0x41) & 0xEFFF;
         a0->collision = 0;
@@ -82,15 +82,15 @@ s32 ambush_enemy_init_us(void *arg) {
         v = moby_kill_counts_us[((s16)h >> 1) + (level_current_us << 10)];
         if ((((h & 1) ? v >> 4 : v) & 7) == 0) goto zero;
     }
-    if (st->unk_300 != -1) {
+    if (st->moby_index != -1) {
         m = moby_table_base_aquatos_sewers_us_l28;
-        m += st->unk_300 << 8;
+        m += st->moby_index << 8;
         moby_killed_us(m, 0, 3);
         moby_remove_us(m);
     }
-    if (st->unk_318 != -1) {
+    if (st->moby_index2 != -1) {
         m = moby_table_base_aquatos_sewers_us_l28;
-        m += st->unk_318 << 8;
+        m += st->moby_index2 << 8;
         moby_killed_us(m, 0, 3);
         moby_remove_us(m);
     }

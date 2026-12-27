@@ -17,8 +17,8 @@ typedef struct ClockVars {
     s32 sound;
     s32 pad1C;
     s32 chimes;
-    s32 unk_24;
-    s32 unk_28;
+    s32 three_oclock_moby;
+    s32 even_hour_moby;
 } ClockVars;
 
 
@@ -124,8 +124,8 @@ void clock_update_us(ClockMoby *m) {
         }
         k = (s32)hf;
         if (k == 0 || k == 2 || k == 4 || k == 6 || k == 8 || k == 10 || k == 12) {
-            if (p->unk_28 != -1) {
-                u8 *b = D_L16_001E015C_0035B6C0 + (p->unk_28 << 8);
+            if (p->even_hour_moby != -1) {
+                u8 *b = D_L16_001E015C_0035B6C0 + (p->even_hour_moby << 8);
                 ClockMoby *e = (ClockMoby *)b;
                 e->mode_flags &= 0xFFBE;
                 e->mode_flags |= e->pclass->unk_44 & 0x1000;
@@ -133,8 +133,8 @@ void clock_update_us(ClockMoby *m) {
                 e->mode_flags &= ~2;
             }
         } else {
-            if (p->unk_28 != -1) {
-                ClockMoby *e = (ClockMoby *)(D_L16_001E015C_0035B6C0 + (p->unk_28 << 8));
+            if (p->even_hour_moby != -1) {
+                ClockMoby *e = (ClockMoby *)(D_L16_001E015C_0035B6C0 + (p->even_hour_moby << 8));
                 e->collision = 0;
                 e->mode_flags = (e->mode_flags | 0x41) & 0xEFFF;
                 moby_sounds_stop(e, 1);
@@ -142,15 +142,15 @@ void clock_update_us(ClockMoby *m) {
             }
         }
         if (h == 3) {
-            if (p->unk_24 != -1) {
-                ClockThreeOclockVars *q = ((ClockMoby *)(D_L16_001E015C_0035B6C0 + (p->unk_24 << 8)))->pvars;
+            if (p->three_oclock_moby != -1) {
+                ClockThreeOclockVars *q = ((ClockMoby *)(D_L16_001E015C_0035B6C0 + (p->three_oclock_moby << 8)))->pvars;
                 if (q->unk_38 == 0) {
                     q->unk_38 = 1;
                 }
             }
         } else {
-            if (p->unk_24 != -1) {
-                ClockThreeOclockVars *q = ((ClockMoby *)(D_L16_001E015C_0035B6C0 + (p->unk_24 << 8)))->pvars;
+            if (p->three_oclock_moby != -1) {
+                ClockThreeOclockVars *q = ((ClockMoby *)(D_L16_001E015C_0035B6C0 + (p->three_oclock_moby << 8)))->pvars;
                 if (q->unk_38 != 0) {
                     q->unk_38 = 0;
                 }

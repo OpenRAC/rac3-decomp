@@ -46,12 +46,12 @@ void kerwan_boss_move(struct Moby *moby, vu0_v4 *goal_in, f32 yaw)
             }
         }
         if (pvars->unk_1BC != pvars->unk_1B4) {
-            pvars->unk_AC = 0.0f;
-            pvars->unk_8C = pvars->unk_88 = 20.0f;
-            pvars->unk_B8 = 0x415;
-            pvars->unk_90 = 1.5707964f;
+            pvars->walker.gravity = 0.0f;
+            pvars->walker.step_down = pvars->walker.step_up = 20.0f;
+            pvars->walker.flags = 0x415;
+            pvars->walker.max_slope = 1.5707964f;
             walker_set_params(moby, 0.012f, 0.6f, 0.0050265486f, 0.25132743f);
-            pvars->unk_50 = D_001DE920;
+            pvars->aim_height = D_001DE920;
         }
         if (moby->state == 6) {
             walker_set_params(moby, 0.024f, 1.2f, 0.0050265486f, 0.25132743f);
@@ -77,12 +77,12 @@ void kerwan_boss_move(struct Moby *moby, vu0_v4 *goal_in, f32 yaw)
             pvars->sound_slot = -1;
         }
         if (pvars->unk_1BC != pvars->unk_1B4) {
-            pvars->unk_B8 = 0;
-            pvars->unk_88 = 1.5f;
-            pvars->unk_AC = D_001DE914;
-            pvars->unk_8C = 1.5f;
-            pvars->unk_90 = 1.3962634f;
-            pvars->unk_50 = D_001DE924;
+            pvars->walker.flags = 0;
+            pvars->walker.step_up = 1.5f;
+            pvars->walker.gravity = D_001DE914;
+            pvars->walker.step_down = 1.5f;
+            pvars->walker.max_slope = 1.3962634f;
+            pvars->aim_height = D_001DE924;
         }
         walker_step(moby, &goal, yaw);
     } else {

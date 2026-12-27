@@ -86,10 +86,10 @@ void hero_slide_to_target_update_us(struct Moby *self) {
         scale = 0.5f;
         a = &D_L20_001E0380_003F2CF8[p->unk_40[p->counter]];
         v = a->position;
-        m = &D_L20_001E029C_003F2CF8[p->unk_50];
+        m = &D_L20_001E029C_003F2CF8[p->moby_index2];
         m->position = v;
         *(vu0_q *)&((HeroSlideToTargetUpdateVarsView *)m->pvar)->unk_400 = *(vu0_q *)&v;
-        n = &D_L20_001E029C_003F2CF8[p->unk_04];
+        n = &D_L20_001E029C_003F2CF8[p->moby_index];
         o = n->pvar;
         o->unk_30 = o->unk_34;
         if (level_current_us == 0x10) {

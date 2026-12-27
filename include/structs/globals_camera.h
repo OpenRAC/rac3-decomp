@@ -150,7 +150,7 @@ struct CameraTransform {
     /* 0x144 */ u8 *unk_144;
     /* 0x148 */ s32 unk_148;
     /* 0x14C */ u8 unk_14C[0x4];
-    /* 0x150 */ u8 unk_150[0x40];
+    /* 0x150 */ u8 hero_data[0x40];
     /* 0x190 */ vu0_v4 position;
     /* 0x1A0 */ u8 unk_1A0[0x8];
     /* 0x1A8 */ f32 unk_1A8;
@@ -187,7 +187,7 @@ struct CameraTransform {
     /* 0x390 */ u8 unk_390[0x80];
     /* 0x410 */ vu0_v4 unk_410;
     /* 0x420 */ s32 unk_420;
-    /* 0x424 */ f32 unk_424;
+    /* 0x424 */ f32 fov;
     /* 0x428 */ f32 unk_428;
     /* 0x42C */ f32 unk_42C;
     /* 0x430 */ f32 unk_430;

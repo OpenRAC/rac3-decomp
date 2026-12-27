@@ -157,7 +157,7 @@ void sharpshooter_update(struct Moby *moby) {
     /* Sub-state: alert posture, run alongside the state below. */
     switch (moby->behavior) {
     case 0:
-        if (pvars->unk_234 == 1) {
+        if (pvars->target_info.valid == 1) {
             if (moby->cur_seq != 4) {
                 moby_anim_blend(moby, 4, 0, 8);
             }
@@ -166,21 +166,21 @@ void sharpshooter_update(struct Moby *moby) {
                 triple_beam_pick_far_cuboid(moby);
                 moby_set_state(moby, 0xC, -1);
             }
-        } else if (pvars->unk_2D8 != 0) {
+        } else if (pvars->alerted != 0) {
             if (timer_tick_short_0035B3F0(&pvars->unk_2D4[2]) != 0) {
                 moby_set_state(moby, 4, 1);
             }
         }
         break;
     case 1:
-        if (pvars->unk_234 == 1) {
+        if (pvars->target_info.valid == 1) {
             moby_set_state(moby, 8, 2);
-        } else if (pvars->unk_2D0 == 0) {
+        } else if (pvars->give_up_timer == 0) {
             moby_set_state(moby, 1, 0);
         }
         break;
     case 2:
-        if (pvars->unk_234 != 1) {
+        if (pvars->target_info.valid != 1) {
             moby_set_state(moby, 4, 1);
         }
         break;
@@ -193,9 +193,9 @@ void sharpshooter_update(struct Moby *moby) {
             return;
         }
         if (result & 2) {
-            if (pvars->unk_234 == 1) {
+            if (pvars->target_info.valid == 1) {
                 moby_set_state(moby, 8, 2);
-                if (vec_distance_xy(&moby->position, ((u8 *)pvars->unk_230) + 0x10) < 2.0f) {
+                if (vec_distance_xy(&moby->position, ((u8 *)pvars->target_info.target) + 0x10) < 2.0f) {
                     if (moby->cur_seq != 9) {
                         moby_anim_blend(moby, 9, 5, 2);
                     }
@@ -203,7 +203,7 @@ void sharpshooter_update(struct Moby *moby) {
                 }
             } else {
                 moby_set_state(moby, 4, 1);
-                pvars->unk_2D0 = (rand_int(0x244, 0x258) * 5 + 2) / 6;
+                pvars->give_up_timer = (rand_int(0x244, 0x258) * 5 + 2) / 6;
             }
         }
         break;
@@ -221,9 +221,9 @@ void sharpshooter_update(struct Moby *moby) {
             if (moby->cur_seq != 0) {
                 moby_anim_blend(moby, 0, 0, 8);
             }
-            pvars->unk_2D8 = 0;
-            if (pvars->unk_2D0 < 250) {
-                pvars->unk_2D0 = (rand_int(0x1E0, 0x258) * 5 + 2) / 6;
+            pvars->alerted = 0;
+            if (pvars->give_up_timer < 250) {
+                pvars->give_up_timer = (rand_int(0x1E0, 0x258) * 5 + 2) / 6;
             }
         }
         break;
@@ -236,8 +236,8 @@ void sharpshooter_update(struct Moby *moby) {
             if (7.0f < fr && fr < 19.0f) {
                 vec_set_length(&b, moby->matrix, 0.125f);
                 vec_add_ba(&point, &moby->position, &b);
-                walker_turn_towards(moby, fast_atan2(pvars->point.x - moby->position.x,
-                                                   pvars->point.y - moby->position.y));
+                walker_turn_towards(moby, fast_atan2(pvars->target_info.position.x - moby->position.x,
+                                                   pvars->target_info.position.y - moby->position.y));
             }
             if (7.0f < fr && fr < 13.0f) {
                 if (pvars->target < pvars->position_z &&
@@ -315,13 +315,13 @@ void sharpshooter_update(struct Moby *moby) {
             pvars->counter = 0;
         }
         pvars->point4 = pvars->point3;
-        if (pvars->counter >= 5 || vec_distance_xy(&moby->position, &pvars->point2) <= pvars->unk_A4) {
+        if (pvars->counter >= 5 || vec_distance_xy(&moby->position, &pvars->point2) <= pvars->stop_distance) {
             pvars->point5 = pvars->point2 = pvars->point3;
             find_open_move_point(moby, 4.0f);
             pvars->counter = 0;
         }
         walker_step_facing_point(moby, &pvars->point2);
-        if (vec_distance_xy(&moby->position, &pvars->point3) <= pvars->unk_A4) {
+        if (vec_distance_xy(&moby->position, &pvars->point3) <= pvars->stop_distance) {
             if (pvars->unk_3D2 != 0) {
                 pvars->unk_384 = 1;
                 if (moby->cur_seq != 5) {
@@ -341,17 +341,17 @@ void sharpshooter_update(struct Moby *moby) {
         if (moby_state_entered(moby) != 0) {
             pvars->unk_384 = 0;
             walker_set_params_0035B3F0(moby, 0.0096f, 0.15f, 0.010053097f, 0.25132743f);
-            pvars->point5 = pvars->point2 = pvars->point4 = pvars->point;
+            pvars->point5 = pvars->point2 = pvars->point4 = pvars->target_info.position;
             find_open_move_point(moby, 15.0f);
         }
         triple_beam_accept_clear_goal(moby);
-        point = pvars->point;
+        point = pvars->target_info.position;
         if (1.0f < vec_distance_xy(&pvars->point5, &point)) {
-            pvars->point5 = pvars->point2 = pvars->point;
+            pvars->point5 = pvars->point2 = pvars->target_info.position;
             find_open_move_point(moby, 15.0f);
             pvars->counter = 0;
         }
-        pvars->point4 = pvars->point;
+        pvars->point4 = pvars->target_info.position;
         if (pvars->counter >= 3) {
             result = probe_ledge_ahead(moby);
             if (result == 1) {
@@ -360,22 +360,22 @@ void sharpshooter_update(struct Moby *moby) {
                     moby_anim_blend(moby, 2, 0, 4);
                 }
             } else if (result != 2) {
-                pvars->point5 = pvars->point2 = pvars->point;
+                pvars->point5 = pvars->point2 = pvars->target_info.position;
                 find_open_move_point(moby, 15.0f);
                 pvars->counter = 0;
             }
         }
         walker_step_facing_point(moby, &pvars->point2);
-        if (vec_distance_xy(&moby->position, ((u8 *)pvars->unk_230) + 0x10) < 8.0f && triple_beam_target_visible(moby) != 0 &&
+        if (vec_distance_xy(&moby->position, ((u8 *)pvars->target_info.target) + 0x10) < 8.0f && triple_beam_target_visible(moby) != 0 &&
             pvars->unk_3D0 == 0) {
             if (moby->cur_seq != 5) {
                 moby_anim_blend(moby, 5, 0, 8);
             }
             moby_set_state(moby, 7, -1);
             a = moby->position;
-            b = pvars->point;
-            a.z += pvars->unk_78;
-            if (coll_line(&a, &b, 0, moby, 0) != 0 && coll_hit_moby[0] != pvars->unk_230 &&
+            b = pvars->target_info.position;
+            a.z += pvars->step_up;
+            if (coll_line(&a, &b, 0, moby, 0) != 0 && coll_hit_moby[0] != pvars->target_info.target &&
                 pvars->unk_3D2 == 0) {
                 if (moby->cur_seq != 8) {
                     moby_anim_blend(moby, 8, 0, 8);
@@ -383,7 +383,7 @@ void sharpshooter_update(struct Moby *moby) {
                 moby_set_state(moby, 9, -1);
             }
         }
-        if (vec_distance_xy(&moby->position, ((u8 *)pvars->unk_230) + 0x10) < 2.0f) {
+        if (vec_distance_xy(&moby->position, ((u8 *)pvars->target_info.target) + 0x10) < 2.0f) {
             if (moby->cur_seq != 9) {
                 moby_anim_blend(moby, 9, 0, 8);
             }
@@ -401,7 +401,7 @@ void sharpshooter_update(struct Moby *moby) {
             find_open_move_point(moby, 15.0f);
         }
         triple_beam_accept_clear_goal(moby);
-        point = pvars->point;
+        point = pvars->target_info.position;
         if (1.0f < vec_distance_xy(&pvars->point5, &point)) {
             pvars->point2 = ((SoldierBotDrawThrusterGlowsData *)e)->point;
             pvars->point5 = ((SoldierBotDrawThrusterGlowsData *)e)->point;
@@ -430,9 +430,9 @@ void sharpshooter_update(struct Moby *moby) {
             }
             moby_set_state(moby, 7, -1);
             a = moby->position;
-            b = pvars->point;
-            a.z += pvars->unk_78;
-            if (coll_line(&a, &b, 0, moby, 0) != 0 && coll_hit_moby[0] != pvars->unk_230 &&
+            b = pvars->target_info.position;
+            a.z += pvars->step_up;
+            if (coll_line(&a, &b, 0, moby, 0) != 0 && coll_hit_moby[0] != pvars->target_info.target &&
                 pvars->unk_3D2 == 0) {
                 if (moby->cur_seq != 8) {
                     moby_anim_blend(moby, 8, 0, 8);
@@ -440,7 +440,7 @@ void sharpshooter_update(struct Moby *moby) {
                 moby_set_state(moby, 9, -1);
             }
         }
-        if (vec_distance_xy(&moby->position, ((u8 *)pvars->unk_230) + 0x10) < 2.0f) {
+        if (vec_distance_xy(&moby->position, ((u8 *)pvars->target_info.target) + 0x10) < 2.0f) {
             if (moby->cur_seq != 9) {
                 moby_anim_blend(moby, 9, 0, 8);
             }
@@ -454,25 +454,25 @@ void sharpshooter_update(struct Moby *moby) {
             vec_random_direction_length(&pvars->unk_320[16], -triple_beam_aim_jitter, triple_beam_aim_jitter);
             n = (triple_beam_aim_ramp_frames + triple_beam_aim_delay_frames) * 5.0f + 2.0f;
             w = triple_beam_anim_speed;
-            pvars->unk_338 = -triple_beam_aim_drop;
-            pvars->unk_2E0 = n / 6.0f;
+            pvars->vertical = -triple_beam_aim_drop;
+            pvars->duration = n / 6.0f;
             moby->anim_speed = w;
         }
-        walker_step_in_place_yaw(moby, fast_atan2(((struct SharpshooterRecord *)pvars->unk_230)->unk_10 - moby->position.x,
-                                           ((struct SharpshooterRecord *)pvars->unk_230)->unk_14 - moby->position.y));
-        if (vec_distance_xy(&moby->position, ((u8 *)pvars->unk_230) + 0x10) < 3.0f) {
+        walker_step_in_place_yaw(moby, fast_atan2(((struct SharpshooterRecord *)pvars->target_info.target)->unk_10 - moby->position.x,
+                                           ((struct SharpshooterRecord *)pvars->target_info.target)->unk_14 - moby->position.y));
+        if (vec_distance_xy(&moby->position, ((u8 *)pvars->target_info.target) + 0x10) < 3.0f) {
             if (moby->cur_seq != 9) {
                 moby_anim_blend(moby, 9, 0, 8);
             }
             moby_set_state(moby, 0xB, -1);
         }
-        if (pvars->unk_3DC == pvars->unk_230) {
+        if (pvars->unk_3DC == pvars->target_info.target) {
             f32 q = (triple_beam_aim_delay_frames * 5.0f + 2.0f) / 6.0f;
-            if (q < (f32)pvars->unk_2E0) {
-                pvars->unk_2E0 = q;
+            if (q < (f32)pvars->duration) {
+                pvars->duration = q;
             }
         }
-        if (timer_tick_0035B3F0(&pvars->unk_2E0) != 0) {
+        if (timer_tick_0035B3F0(&pvars->duration) != 0) {
             if (moby->cur_seq != 6) {
                 moby_anim_blend(moby, 6, 0, 3);
             }
@@ -485,29 +485,29 @@ void sharpshooter_update(struct Moby *moby) {
             moby_joint_matrix(moby, 0, joint_matrix);
             vec4_transform(&point, &sharpshooter_muzzle_offset, joint_matrix);
             vec_add_ba(&point, &joint_matrix[3], &point);
-            vec_sub_ba(&a, &pvars->point, &point);
-            sharpshooter_fire(moby, &point, &a, (f32)pvars->damage);
+            vec_sub_ba(&a, &pvars->target_info.position, &point);
+            sharpshooter_fire(moby, &point, &a, (f32)pvars->damage_record.damage);
             k = rand_range(8.0f, 10.0f);
             particle_spawn_sparkle(&point, 0x19, k * 0.3f, k, 0xAF40DF20, 0, 10, triple_beam_aim_offset_from, 0.0f, 0);
             particle_spawn_sparkle(&point, 0x19, k * 0.04f, k * 0.4f, 0x20FFFFFF, 1, -10, triple_beam_aim_offset_from, 0.0f, 0);
         }
         if (moby->anim_flags & 2) {
             moby_point_position((s32)moby, 6, &point);
-            if (coll_line(&point, &pvars->point, 0, moby, 0) != 0 && coll_hit_moby[0] != pvars->unk_230 &&
+            if (coll_line(&point, &pvars->target_info.position, 0, moby, 0) != 0 && coll_hit_moby[0] != pvars->target_info.target &&
                 pvars->unk_3D2 == 0) {
                 if (moby->cur_seq != 8) {
                     moby_anim_blend(moby, 8, 0, 8);
                 }
                 moby_set_state(moby, 9, -1);
-            } else if (vec_distance_xy(&moby->position, ((u8 *)pvars->unk_230) + 0x10) < 13.0f && triple_beam_target_visible(moby) != 0) {
+            } else if (vec_distance_xy(&moby->position, ((u8 *)pvars->target_info.target) + 0x10) < 13.0f && triple_beam_target_visible(moby) != 0) {
                 if (moby->cur_seq != 5) {
                     moby_anim_blend(moby, 5, 0, 8);
                 }
                 moby_set_state(moby, 7, -1);
                 a = moby->position;
-                b = pvars->point;
-                a.z += pvars->unk_78;
-                if (coll_line(&a, &b, 0, moby, 0) != 0 && coll_hit_moby[0] != pvars->unk_230 &&
+                b = pvars->target_info.position;
+                a.z += pvars->step_up;
+                if (coll_line(&a, &b, 0, moby, 0) != 0 && coll_hit_moby[0] != pvars->target_info.target &&
                     pvars->unk_340 != 0) {
                     if (moby->cur_seq != 4) {
                         moby_anim_blend(moby, 4, 0, 8);
@@ -521,7 +521,7 @@ void sharpshooter_update(struct Moby *moby) {
                 moby_set_state(moby, 6, -1);
             }
             if (pvars->unk_3C0 != -1) {
-                if (vec_distance_xy(&moby->position, &pvars->point) < 13.0f) {
+                if (vec_distance_xy(&moby->position, &pvars->target_info.position) < 13.0f) {
                     triple_beam_pick_far_cuboid(moby);
                     if (moby->cur_seq != 4) {
                         moby_anim_blend(moby, 4, 0, 8);
@@ -538,10 +538,10 @@ void sharpshooter_update(struct Moby *moby) {
                 if (moby->cur_seq != 7) {
                     moby_anim_blend(moby, 7, 0, 5);
                 }
-                pvars->unk_2D0 = rand_below(200) + 200;
+                pvars->give_up_timer = rand_below(200) + 200;
                 moby_set_state(moby, 0xA, -1);
             }
-            if (vec_distance_xy(&moby->position, ((u8 *)pvars->unk_230) + 0x10) < 2.0f) {
+            if (vec_distance_xy(&moby->position, ((u8 *)pvars->target_info.target) + 0x10) < 2.0f) {
                 if (moby->cur_seq != 9) {
                     moby_anim_blend(moby, 9, 0, 8);
                 }
@@ -563,28 +563,28 @@ void sharpshooter_update(struct Moby *moby) {
         }
         fr = moby_anim_frame_number(moby);
         if (fr < (f32)sharpshooter_melee_turn_end_frame) {
-            walker_step_in_place_yaw(moby, fast_atan2(pvars->point.x - moby->position.x,
-                                               pvars->point.y - moby->position.y));
+            walker_step_in_place_yaw(moby, fast_atan2(pvars->target_info.position.x - moby->position.x,
+                                               pvars->target_info.position.y - moby->position.y));
         } else if (fr < (f32)sharpshooter_melee_step_end_frame) {
             point = moby->matrix[0];
             vec_add_ba(&point, &point, &moby->position);
             walker_step_facing_point(moby, &point);
         }
         if (16.0f < fr && fr < 22.0f) {
-            ball_damage_pushed_at_joint(moby, 7, pvars->unk_5F ? 0x10001 : 1, 0, 1, 0, 0.6f, (f32)pvars->unk_45, sharpshooter_melee_push);
+            ball_damage_pushed_at_joint(moby, 7, pvars->damage_record.infected ? 0x10001 : 1, 0, 1, 0, 0.6f, (f32)pvars->damage_record.damage2, sharpshooter_melee_push);
         }
         break;
     }
     case 9:
-        walker_step_in_place_yaw(moby, fast_atan2(((struct SharpshooterRecord *)pvars->unk_230)->unk_10 - moby->position.x,
-                                           ((struct SharpshooterRecord *)pvars->unk_230)->unk_14 - moby->position.y));
+        walker_step_in_place_yaw(moby, fast_atan2(((struct SharpshooterRecord *)pvars->target_info.target)->unk_10 - moby->position.x,
+                                           ((struct SharpshooterRecord *)pvars->target_info.target)->unk_14 - moby->position.y));
         if (anim_frame_reached(moby, 16.0f) != 0) {
             struct Moby *q;
             moby_point_position((s32)moby, 5, &point);
-            vec_set_length(&a, moby->matrix, vec_distance_xy(&moby->position, ((u8 *)pvars->unk_230) + 0x10) / 1.3f * 0.020000001f);
-            a.z = ballistic_launch_vz(&point, &pvars->point, 0,
-                                    vec_distance_xy(&moby->position, ((u8 *)pvars->unk_230) + 0x10) * 0.020000001f, -0.0044f);
-            q = spawn_lobbed_projectile(&point, &a, moby, (f32)pvars->damage2);
+            vec_set_length(&a, moby->matrix, vec_distance_xy(&moby->position, ((u8 *)pvars->target_info.target) + 0x10) / 1.3f * 0.020000001f);
+            a.z = ballistic_launch_vz(&point, &pvars->target_info.position, 0,
+                                    vec_distance_xy(&moby->position, ((u8 *)pvars->target_info.target) + 0x10) * 0.020000001f, -0.0044f);
+            q = spawn_lobbed_projectile(&point, &a, moby, (f32)pvars->damage_record.damage3);
             q->scale = q->scale * 1.5f;
         }
         if (moby->anim_flags & 2) {
@@ -596,10 +596,10 @@ void sharpshooter_update(struct Moby *moby) {
         break;
     case 10:
         if (moby->prev_seq == 0 || anim_frame_reached(moby, 35.0f) != 0) {
-            if (pvars->unk_3D2 == 0 || pvars->unk_2D0 < moby->state_time) {
+            if (pvars->unk_3D2 == 0 || pvars->give_up_timer < moby->state_time) {
                 moby_point_position((s32)moby, 6, &point);
-                if (coll_line(&point, &pvars->point, 0, moby, 0) != 0 && coll_hit_moby[0] != pvars->unk_230) {
-                    if (vec_distance_xy(&moby->position, &pvars->point) < 13.0f && pvars->unk_3D2 != 0) {
+                if (coll_line(&point, &pvars->target_info.position, 0, moby, 0) != 0 && coll_hit_moby[0] != pvars->target_info.target) {
+                    if (vec_distance_xy(&moby->position, &pvars->target_info.position) < 13.0f && pvars->unk_3D2 != 0) {
                         if (moby->cur_seq != 8) {
                             moby_anim_blend(moby, 8, 0, 5);
                         }
@@ -612,16 +612,16 @@ void sharpshooter_update(struct Moby *moby) {
                         moby_set_state(moby, 0xC, -1);
                     }
                 } else if ((pvars->unk_3D2 != 0 ||
-                            vec_distance_xy(&moby->position, ((u8 *)pvars->unk_230) + 0x10) < 8.0f) &&
+                            vec_distance_xy(&moby->position, ((u8 *)pvars->target_info.target) + 0x10) < 8.0f) &&
                            triple_beam_target_visible(moby) != 0 && pvars->unk_3D0 == 0) {
                     if (moby->cur_seq != 5) {
                         moby_anim_blend(moby, 5, 0, 8);
                     }
                     moby_set_state(moby, 7, -1);
                     a = moby->position;
-                    b = pvars->point;
-                    a.z += pvars->unk_78;
-                    if (coll_line(&a, &b, 0, moby, 0) != 0 && coll_hit_moby[0] != pvars->unk_230 &&
+                    b = pvars->target_info.position;
+                    a.z += pvars->step_up;
+                    if (coll_line(&a, &b, 0, moby, 0) != 0 && coll_hit_moby[0] != pvars->target_info.target &&
                         pvars->unk_340 != 0) {
                         if (moby->cur_seq != 4) {
                             moby_anim_blend(moby, 4, 0, 8);
@@ -667,7 +667,7 @@ s32 sharpshooter_update_common(struct Moby *moby) {
     if (moby->state == 0) {
         if (sharpshooter_init(moby) != 0) return 1;
     }
-    if (pvars->damage.unk_2E != 0) {
+    if (pvars->damage.swallowed != 0) {
         sharpshooter_remove(moby);
         moby_remove(moby);
         return 1;
@@ -708,47 +708,47 @@ s32 sharpshooter_init(struct Moby *moby) {
  float long_time=0.4000000059604645f;
  float short_time=0.20000000298023224f;
  struct SharpshooterVars *pvars=moby->pvar;
- pvars->unk_170=13;
- pvars->unk_171=10;
- pvars->unk_172=11;
- pvars->unk_1A8=3;
- pvars->unk_176=12;
- pvars->unk_17C=0.32000002f;
- pvars->unk_180=0.120000005f;
- pvars->unk_184=0.0088f;
+ pvars->state=13;
+ pvars->light_hit_sequence=10;
+ pvars->heavy_hit_sequence=11;
+ pvars->behavior=3;
+ pvars->death_sequence=12;
+ pvars->hit_speed=0.32000002f;
+ pvars->hit_up_speed=0.120000005f;
+ pvars->hit_acceleration=0.0088f;
  pvars->half_time_190=half_time;
- pvars->unk_188=0.014800001f;
+ pvars->hit_fall_acceleration=0.014800001f;
  pvars->long_time_19C=long_time;
- pvars->unk_18C=0.016f;
+ pvars->damping=0.016f;
  pvars->unk_1CC=6;
  pvars->unk_1CD=12;
  pvars->half_time_194=half_time;
  pvars->unk_1CE=6;
- pvars->unk_1D2=8;
- pvars->unk_1D3=15;
+ pvars->death_stop_frame=8;
+ pvars->death_end_frame=15;
  pvars->unk_1CF=12;
- pvars->unk_1DA=2;
- pvars->unk_1D7=0;
- pvars->unk_1DB=17;
- pvars->unk_198=0;
- pvars->unk_1D8=3;
+ pvars->death_key=2;
+ pvars->no_flinch=0;
+ pvars->finish_frame=17;
+ pvars->flags=0;
+ pvars->light_hit_key=3;
  pvars->long_time_1BC=long_time;
- pvars->unk_1A9=1;
- pvars->unk_70=0.699999988079071f;
+ pvars->checks_ground=1;
+ pvars->walker.radius=0.699999988079071f;
  pvars->short_time_1B8=short_time;
- pvars->unk_1D9=3;
- pvars->short_time_74=short_time;
- pvars->unk_78=0.75f;
+ pvars->heavy_hit_key=3;
+ pvars->walker.clearance=short_time;
+ pvars->walker.step_up=0.75f;
 
- pvars->unk_7C=1.0f;
- pvars->unk_80=1.483529806137085f;
- pvars->unk_A0=0.3490658402442932f;
- pvars->unk_9C=0.00392f;
+ pvars->walker.step_down=1.0f;
+ pvars->walker.max_slope=1.483529806137085f;
+ pvars->walker.turn_limit=0.3490658402442932f;
+ pvars->walker.gravity=0.00392f;
  walker_set_params(moby,0.0096f,0.15f,0.010053097f,0.25132743f);
- pvars->damage.unk_28=20; pvars->damage.unk_2A=14;
+ pvars->damage.look_distance=20; pvars->damage.look_height=14;
  pvars->position=moby->position;
  if(pvars->damage.max_health==0) { pvars->damage.max_health=8; pvars->damage.health=8.0f; }
- pvars->damage.unk_09=1; pvars->damage.life_state=1; pvars->damage.unk_0F=0; pvars->damage.aim_height=1.0f;
+ pvars->damage.hit_sound=1; pvars->damage.life_state=1; pvars->damage.suckable=0; pvars->damage.aim_height=1.0f;
  moby->scale*=sharpshooter_scale_factor;
  moby_set_state(moby,1,0);
  if(moby->cur_seq) moby_anim_blend(moby,0,0,0);

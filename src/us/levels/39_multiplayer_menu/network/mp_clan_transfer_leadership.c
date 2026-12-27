@@ -34,9 +34,9 @@ extern s32 mp_clan_refresh_us(RefreshMembership *, s32);
 /* localdecomp:start func_L39_006CCAB0 */
 typedef struct {
     u8 pad0[0x74];
-    u8 unk_74;
+    u8 transfer_pending;
     u8 pad75[3];
-    s32 unk_78;
+    s32 transfer_status;
 } TransferLeadershipState;
 typedef struct {
     u16 unk_00;
@@ -61,47 +61,47 @@ s32 mp_clan_transfer_leadership_us(TransferLeadershipState *a0, s32 a1, void *a2
     void *n;
 
     g = mp_lobby_context_us;
-    n = g->unk_50;
+    n = g->connection;
     buf.unk_00 = mp_clan_message_id_us[0];
     mp_strcpy_us(buf.unk_15, n);
     buf.unk_28 = a1;
     text_to_utf8_n((s32)buf.unk_2C, (s32)a2, 0x20);
-    a0->unk_74 = 1;
-    g->unk_01 = 1;
-    g->unk_08 = divide_u64_us(timer_ticks_us(), 0x24000);
+    a0->transfer_pending = 1;
+    g->pending = 1;
+    g->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
     net_set_request_status_us(medius_send_clan_leader_transfer_us(&buf, net_clan_invitations_sent_callback, 0));
     p = (struct MpNetworkState *)mp_network_state_us;
     r = 1;
-    while (a0->unk_74) {
+    while (a0->transfer_pending) {
         if (net_get_request_status_us() != 0 || p->error != 0) {
-            g->unk_10 = 0x16;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x16;
+            g->error = 0x16;
+            if (g->first_error == 0) {
+                g->first_error = 0x16;
             }
             r = 0;
             break;
         }
-        g->unk_1C = 1;
+        g->pumping = 1;
         mp_net_pump_us();
-        g->unk_1C = 0;
+        g->pumping = 0;
         if (!net_request_check_timeout_us((u8 *)g)) {
             r = 0;
             break;
         }
     }
-    g->unk_01 = 0;
-    a0->unk_74 = 0;
+    g->pending = 0;
+    a0->transfer_pending = 0;
     if (r) {
-        if (a0->unk_78 == -0x3DE) {
-            g->unk_10 = 0x23;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x23;
+        if (a0->transfer_status == -0x3DE) {
+            g->error = 0x23;
+            if (g->first_error == 0) {
+                g->first_error = 0x23;
             }
             r = 0;
-        } else if (a0->unk_78 != 0) {
-            g->unk_10 = 0x17;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x17;
+        } else if (a0->transfer_status != 0) {
+            g->error = 0x17;
+            if (g->first_error == 0) {
+                g->first_error = 0x17;
             }
             r = 0;
         }

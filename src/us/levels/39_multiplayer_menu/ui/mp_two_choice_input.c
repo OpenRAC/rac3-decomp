@@ -19,10 +19,10 @@ void mp_menu_highlight_move(void *, s32, s32, s32, f32, f32);
 typedef struct MpTwoChoiceScreen {
     u8 pad0[0x110];
     struct MpWidget *objs[0x60];
-    s32 unk_290;
+    s32 focus;
     u8 pad294[0x14];
-    s32 unk_2A8;
-    u8 unk_2AC;
+    s32 result;
+    u8 monitor_card;
 } MpTwoChoiceScreen;
 
 
@@ -37,7 +37,7 @@ s32 mp_two_choice_input_us(MpTwoChoiceScreen *p, s32 event) {
 
     mp_profile_editor_set_preview_clip(1, 0, 0x190, 0, 0x82);
     if (event == 7) {
-        p->unk_2A8 = p->unk_290;
+        p->result = p->focus;
         ((DataView2View2View2View2 *)D_L39_00247A74_0069C140)->unk_284 = 0x2C;
         return 1;
     }
@@ -47,17 +47,17 @@ s32 mp_two_choice_input_us(MpTwoChoiceScreen *p, s32 event) {
     if (mp_menu_input(p, event)) {
         return 1;
     }
-    if (p->unk_2AC && mp_first_card_type_us[0] != 2) {
-        p->unk_2A8 = 3;
+    if (p->monitor_card && mp_first_card_type_us[0] != 2) {
+        p->result = 3;
         ((DataView2View2View2View2 *)D_L39_00247A74_0069C140)->unk_284 = 0x2C;
         return 1;
     }
-    idx = p->unk_290;
+    idx = p->focus;
     if (idx >= 0) {
         struct MpWidget *o = p->objs[idx];
         o->vtable->get_position(o, &a, &b);
-        sel = p->unk_290 == 0 ? 2 : 0;
-        if (p->unk_290 == 1) {
+        sel = p->focus == 0 ? 2 : 0;
+        if (p->focus == 1) {
             sel |= 1;
         }
         mp_menu_highlight_move(p, sel, 3, 3, D_001DCC88_sda, b + D_001DCCAC_sda_0069C140);

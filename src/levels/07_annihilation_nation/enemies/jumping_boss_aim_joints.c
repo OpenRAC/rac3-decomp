@@ -22,7 +22,7 @@ void jumping_boss_aim_joints(struct Moby *moby) {
 
     pvars = moby->pvar;
     moby_point_position(moby, (u8)(pvars->shot + 2), joint_position);
-    pitch = -fast_atan2(vec_distance_xy(joint_position, &pvars->unk_80), pvars->unk_80.z - joint_position[2]);
+    pitch = -fast_atan2(vec_distance_xy(joint_position, &pvars->target_info.position), pvars->target_info.position.z - joint_position[2]);
     pvars->layer_230.target.y = pitch;
     pvars->layer_1B0.target.y = pitch * 1.4f;
 }
@@ -62,24 +62,24 @@ void jumping_boss_face(struct Moby *moby) {
 
     pvars = moby->pvar;
     face_mode = pvars->face_mode;
-    if (0.0f < pvars->unk_148) {
+    if (0.0f < pvars->walker.velocity.z) {
         if (face_mode & 1) {
             look_at = (u8 *)pvars->anim + 0x10;
         } else {
-            look_at = &pvars->unk_80;
+            look_at = &pvars->target_info.position;
         }
     } else {
         if (face_mode & 2) {
             look_at = (u8 *)pvars->anim + 0x10;
         } else {
-            look_at = &pvars->unk_80;
+            look_at = &pvars->target_info.position;
         }
     }
     yaw = &moby->rotation.z;
     target_yaw = fast_atan2(*(f32 *)look_at - moby->position.x,
                       look_at->unk_04 - moby->position.y);
-    angle_approach(yaw, pvars->rate, 0, target_yaw,
-                      pvars->accel, pvars->top, pvars->mode);
+    angle_approach(yaw, &pvars->walker.turn_speed, 0, target_yaw,
+                      pvars->walker.turn_accel, pvars->walker.turn_brake, pvars->walker.max_turn_speed);
 }
 /* localdecomp:end func_L07_003B68F0 */
 
@@ -95,8 +95,8 @@ extern void jumping_boss_set_state(struct Moby *, s32);
 void jumping_boss_leap_around(struct Moby *moby) {
     struct JumpingBossVars *pvars = moby->pvar;
     f32 home_angle = fast_atan2(
-        pvars->unk_80.x - ((struct JumpingBossLeapAroundAnim *)pvars->anim)->unk_10,
-        pvars->unk_80.y - ((struct JumpingBossLeapAroundAnim *)pvars->anim)->unk_14);
+        pvars->target_info.position.x - ((struct JumpingBossLeapAroundAnim *)pvars->anim)->unk_10,
+        pvars->target_info.position.y - ((struct JumpingBossLeapAroundAnim *)pvars->anim)->unk_14);
     f32 self_angle = fast_atan2(
         moby->position.x - ((struct JumpingBossLeapAroundAnim *)pvars->anim)->unk_10,
         moby->position.y - ((struct JumpingBossLeapAroundAnim *)pvars->anim)->unk_14);
@@ -283,19 +283,19 @@ void jumping_boss_fire_beam(struct Moby *obj, s32 shot) {
 
     moby_point_position(obj, joint, &joint_position);
     one = 1.0f;
-    turn_ratio = angle_between(jumping_boss_lead_yaw(obj, &pvars->point), obj->rotation.z) / 0.5235988f;
+    turn_ratio = angle_between(jumping_boss_lead_yaw(obj, &pvars->target_info.position), obj->rotation.z) / 0.5235988f;
     if (turn_ratio > one) {
         turn_ratio = one;
     }
     height = -0.5f;
     drop = cosine_ease(height, -2.0f, turn_ratio);
-    aim_point = pvars->point;
+    aim_point = pvars->target_info.position;
     aim_point.z = aim_point.z + drop;
     pitch = fast_atan2(vec_distance_xy(&joint_position, &aim_point), aim_point.z - joint_position.z);
     if (pvars->unk_31A != 0) {
         pitch = pitch * ((f32)pvars->unk_31A / 90.0f + one);
     }
-    beam_shot_spawn(obj, &joint_position, obj->rotation.z, -pitch, pvars->damage);
+    beam_shot_spawn(obj, &joint_position, obj->rotation.z, -pitch, pvars->damage_record.damage);
     if ((u8)(pvars->unk_31D - 1) < 2) {
         height = 0.5f;
     }
@@ -363,8 +363,8 @@ void jumping_boss_strike(struct Moby *moby) {
 
     damage.owner = moby;
     damage.oclass = moby->oclass;
-    damage.unk_24 = (f32)pvars->damage.unk_16;
-    damage.unk_1C = (f32)pvars->damage.unk_16;
+    damage.unk_24 = (f32)pvars->damage.damage3;
+    damage.unk_1C = (f32)pvars->damage.damage3;
     damage.unk_14 = 1;
     damage.unk_20 = 1;
     damage.unk_19 = 2;

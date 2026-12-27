@@ -13,10 +13,10 @@ extern void moby_set_state(u8 *, s32, s32);
 
 typedef struct NanopakPickupVars {
     u8 pad0[0x8];
-    f32 unk_08;
+    f32 home_z;
     u8 pad1[0x4];
-    f32 unk_10;
-    s16 unk_14;
+    f32 home_yaw;
+    s16 timer;
 } NanopakPickupVars;
 
 typedef struct NanopakPickupMoby {
@@ -42,7 +42,7 @@ typedef struct NanopakPickupMoby {
     u8 pad9[0x84];
     f32 angle;
     f32 unk_F4;
-    f32 unk_F8;
+    f32 yaw;
 } NanopakPickupMoby;
 
 extern struct Hero hero_us;
@@ -103,9 +103,9 @@ void nanopak_pickup_update_us(void *m) {
         } else {
             f32 t;
             *(vu0_q *)p = ((NanopakPickupUpdate2Data *)s)->unk_10;
-            p->unk_10 = s->unk_F8;
+            p->home_yaw = s->yaw;
             s->scale = s->f24->f24 * nanopak_pickup_scale_us;
-            t = p->unk_08 + nanopak_pickup_hover_height_us;
+            t = p->home_z + nanopak_pickup_hover_height_us;
             s->unk_F4 = 1.5707964f;
             s->unk_18 = t;
             moby_set_state((u8 *)s, 1, -1);
@@ -151,7 +151,7 @@ void nanopak_pickup_update_us(void *m) {
         }
         break;
     case 3:
-        if (timer_tick_short_us(&p->unk_14) != 0) {
+        if (timer_tick_short_us(&p->timer) != 0) {
             message_show(0xAF7, -1, 0);
             hero_has_nanopak_us[0] = 1;
             nanopak_is_new_us[0] = 1;
@@ -162,7 +162,7 @@ void nanopak_pickup_update_us(void *m) {
             hero_teleport(hero_position_us, hero_position_us + 0x10, 0, 0);
             camera_end_current(0, 0);
             autosave_request_us(0, -1);
-            p->unk_14 = 0x3c;
+            p->timer = 0x3c;
             moby_set_state((u8 *)s, 4, -1);
         }
         break;
@@ -170,7 +170,7 @@ void nanopak_pickup_update_us(void *m) {
         if (moby_state_entered(s)) {
             message_show(0xAF7, 0x78, 0);
         }
-        if (timer_tick_short_us(&p->unk_14)) {
+        if (timer_tick_short_us(&p->timer)) {
             if (help_show(0x1627, 0x138)) {
                 moby_remove_us(s);
             }

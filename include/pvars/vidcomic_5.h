@@ -54,14 +54,14 @@ struct VidcomicBlockVars {
     /* 0x30 */ u8 unk_30[0x40];
     /* 0x70 */ struct ColourPulse pulse;
     /* 0x80 */ vu0_v4 axis;
-    /* 0x90 */ s32 unk_90;
+    /* 0x90 */ s32 timer2;
     /* 0x94 */ f32 unk_94;
     /* 0x98 */ s32 unk_98;
     /* 0x9C */ s32 timer;
     /* 0xA0 */ s32 linked_index;
     /* 0xA4 */ void *moby;
     /* 0xA8 */ u8 unk_A8[8];
-    /* 0xB0 */ s32 unk_B0;
+    /* 0xB0 */ s32 timer3;
     /* 0xB4 */ f32 fraction;
 };
 
@@ -74,11 +74,11 @@ struct VidcomicHazardL35Vars {
     /* 0x4C */ u8 unk_4C[8];
     /* 0x54 */ f32 start_height;
     /* 0x58 */ s32 unk_58;
-    /* 0x5C */ s32 unk_5C;
+    /* 0x5C */ s32 cuboid_index;
     /* 0x60 */ void *unk_60;
     /* 0x64 */ s32 vidcomic_spline_index;
     /* 0x68 */ s32 unk_68;
-    /* 0x6C */ s32 unk_6C;
+    /* 0x6C */ s32 vidcomic_moby_base_index;
 };
 
 /* Used by vidcomic_hazard_build_surface and vidcomic_hazard_rise. */
@@ -128,7 +128,7 @@ struct VidcomicRocketVars {
     /* 0x00 */ vu0_v4 unk_00;
     /* 0x10 */ vu0_v4 push;
     /* 0x20 */ f32 angle;
-    /* 0x24 */ s32 unk_24;
+    /* 0x24 */ s32 timer;
     /* 0x28 */ s32 unk_28;
 };
 

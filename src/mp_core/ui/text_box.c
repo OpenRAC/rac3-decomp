@@ -15,8 +15,8 @@ void mp_init_text_box(struct MpBoxRecord *box, s32 top, s32 bottom, s32 left, s3
     box->bottom = bottom;
     box->left = left;
     box->right = right;
-    box->unk_08 = x;
-    box->unk_0A = y;
+    box->anchor_x = x;
+    box->anchor_y = y;
     box->line_height = lineHeight;
     box->flags = flags;
     box->unk_0C = 0;

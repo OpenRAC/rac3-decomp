@@ -20,7 +20,7 @@ typedef struct {
     /* 0x18 */ f32 unk_18;
     /* 0x1C */ f32 unk_1C;
     /* 0x20 */ f32 unk_20;
-    /* 0x24 */ f32 unk_24;
+    /* 0x24 */ f32 fog_far_int;
 } SceneFogSettings;
 typedef struct { u8 pad[0x18]; s32 unk_18; s32 unk_1C; u8 pad20[0x2E - 0x20]; s16 unk_2E; s32 unk_30; u8 pad34[4]; unsigned long unk_38; } P_003B6528;
 typedef struct { u8 pad[0x1284]; s32 unk_1284; u8 pad1288[0x12B8 - 0x1288]; struct { s32 a, b; } t[1]; } L_003B6528;
@@ -46,10 +46,10 @@ typedef struct {
     /* 0x264 */ s32 blue;
 } SceneViewFog;
 typedef struct {
-    /* 0x00 */ u8 *unk_00;
+    /* 0x00 */ u8 *packets;
     /* 0x04 */ u8 pad4[2];
-    /* 0x06 */ u8 unk_06;
-    /* 0x07 */ u8 unk_07;
+    /* 0x06 */ u8 metal_count;
+    /* 0x07 */ u8 metal_start;
 } X_003B6528;
 
 extern struct Hero hero_us;
@@ -166,7 +166,7 @@ void screen_chunk_load(s32 reload, s32 unused) {
     g->unk_2E8 = -1.0f;
     g->unk_2E0 = 0;
     g->unk_2E4 = 0;
-    g->unk_25C0 = 0;
+    g->body_moby = 0;
     {
         s32 j;
         for (j = 0; j < 1; j++) {
@@ -283,7 +283,7 @@ void screen_chunk_load(s32 reload, s32 unused) {
         struct Moby *o;
         ScreenChunkLoadSceneMobySpawn *mp;
         s32 sz;
-        n = hdr->unk_2C;
+        n = hdr->moby_count;
         D_U_001DA51C = (struct Moby *)end;
         sz = (n + 0x41) << 8;
         fill_words(end, 0, sz);
@@ -294,16 +294,16 @@ void screen_chunk_load(s32 reload, s32 unused) {
             moby_init(o, mp->oclass);
             *(u16 *)&o->draw_dist = 0xFF;
             o->update_dist = 0xFF;
-            o->position.x = mp->unk_04;
-            o->position.y = mp->unk_08;
-            o->position.z = mp->unk_0C;
-            o->rotation.x = mp->unk_10;
-            o->rotation.y = mp->unk_14;
-            o->rotation.z = mp->unk_18;
+            o->position.x = mp->position_x;
+            o->position.y = mp->position_y;
+            o->position.z = mp->position_z;
+            o->rotation.x = mp->rotation_x;
+            o->rotation.y = mp->rotation_y;
+            o->rotation.z = mp->rotation_z;
             if (o->pclass != 0) {
-                o->scale = mp->unk_1C * ((SceneMobyUnk24 *)o->pclass)->unk_24;
+                o->scale = mp->scale * ((SceneMobyUnk24 *)o->pclass)->unk_24;
             } else {
-                o->scale = mp->unk_1C;
+                o->scale = mp->scale;
             }
             matrix_from_angles(sp, &o->rotation.x);
             mp++;
@@ -339,8 +339,8 @@ void screen_chunk_load(s32 reload, s32 unused) {
             x = (X_003B6528 *)D_U_00227600.unk_70;
             D_U_002D67C0[k] = x;
             moby_class_slots_us[0xD54] = D_0016C580.unk_1C;
-            if (x->unk_06 != 0) {
-                ScreenChunkLoadData *r = x->unk_00 + x->unk_07 * 16;
+            if (x->metal_count != 0) {
+                ScreenChunkLoadData *r = x->packets + x->metal_start * 16;
                 u8 *w = *(u8 **)r + r->unk_04 * 16;
                 ((unsigned long *)w)[-4] = special_texture_registers_us[0];
                 *(unsigned long *)(w - 0x10) = special_texture_registers_us[2];
@@ -384,7 +384,7 @@ void screen_chunk_load(s32 reload, s32 unused) {
         render_view_state_us.unk_228 = f->unk_18;
         render_view_state_us.unk_22C = f->unk_1C;
         render_view_state_us.unk_238 = f->unk_20;
-        render_view_state_us.unk_23C = f->unk_24;
+        render_view_state_us.unk_23C = f->fog_far_int;
         fog_color_b_us = render_view_state_us.unk_258.r;
         fog_color_r_us = render_view_state_us.unk_250.r;
         fog_color_g_us = render_view_state_us.unk_254.r;

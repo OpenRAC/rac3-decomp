@@ -21,9 +21,9 @@ void sliding_door_silent_update_us(struct SlidingDoorSilentRecord *o) {
     vu0_v4 b;
     vu0_v4 c;
 
-    if (o->unk_20 == 0) {
-        if (o->unk_21 != 0xFF) {
-            if (o->unk_BC != 0) {
+    if (o->state == 0) {
+        if (o->group != 0xFF) {
+            if (o->class_byte != 0) {
                 moby_set_state(o, 1, -1);
                 moby_set_triggered(o, 1);
             } else if (moby_is_triggered(o) != 0) {
@@ -34,7 +34,7 @@ void sliding_door_silent_update_us(struct SlidingDoorSilentRecord *o) {
             moby_set_triggered(o, 1);
         }
     }
-    if (o->unk_20 == 1) {
+    if (o->state == 1) {
         (o->counter)++;
         vec_set_length_us(&a, &o->unk_E0, 0.058333337f);
         vec_set_length_us(&b, &o->unk_C0, -0.058333337f);

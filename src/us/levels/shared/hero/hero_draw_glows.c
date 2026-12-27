@@ -49,7 +49,7 @@ void hero_draw_glows_us(void) {
             random_point_near_us(71, 0x5360B);
         }
         if (h->body_kind == 0) {
-            if ((hero_item_in_slot(3) == 3 || hero_item_in_slot(3) == 2) && !h->unk_2884) {
+            if ((hero_item_in_slot(3) == 3 || hero_item_in_slot(3) == 2) && !h->pack_moves_locked) {
                 if (h->unk_2888) {
                     scale = 1.0f;
                     if (scale < h->glow_scale_22D0) scale = h->glow_scale_22D0;

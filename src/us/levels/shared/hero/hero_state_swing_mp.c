@@ -57,27 +57,27 @@ void hero_state_swing_mp_us(HeroStateSwingView *p)
     s32 above;
     s32 hit;
 
-    if (p->unk_618 & 2) {
-        if (p->unk_2524->cur_seq == 0x2C) {
+    if (p->anim_flags & 2) {
+        if (p->body_moby->cur_seq == 0x2C) {
             hero_anim_set_mp(p, 0x2D, 10, 0, 12.0f);
-            p->unk_610 = 0.300000012f;
+            p->anim_speed = 0.300000012f;
         }
     }
     vz = p->vel.z;
-    if (p->unk_15E4 == 0 || p->unk_15E4->unk_68 == 0) {
+    if (p->swing_target_moby == 0 || p->swing_target_moby->unk_68 == 0) {
         return;
     }
-    if (p->unk_15E4->unk_68->unk_34 != 0) {
-        f32 h = p->unk_15E4->unk_F8;
+    if (p->swing_target_moby->unk_68->unk_34 != 0) {
+        f32 h = p->swing_target_moby->unk_F8;
         if (90.0f < angle_between_us(h, p->rot.z)) {
             h = angle_add_us(h, 3.14159274f);
         }
-        angle_spring(&p->unk_15FC, &p->unk_1608, h, 0.019999999553f, 0.300000011921f, 0.0f, 0);
+        angle_spring(&p->swing_yaw, &p->unk_1608, h, 0.019999999553f, 0.300000011921f, 0.0f, 0);
     }
-    p->unk_FD0 = p->unk_15FC;
+    p->move_yaw = p->swing_yaw;
     hero_turn_towards_mp_us(p, 0, 0.019999999553f, 0.300000011921f, 0.0785398185253f);
 
-    vec_sub_ba(&dir, &p->unk_15E4->pos, &p->pos);
+    vec_sub_ba(&dir, &p->swing_target_moby->pos, &p->pos);
     vec_set_length_us(&dir, &dir, 1.0f);
     if (dir.z < 0.230000004f) {
         dir.z = 0.230000004f;
@@ -92,30 +92,30 @@ void hero_state_swing_mp_us(HeroStateSwingView *p)
     ang.y = fast_atan2_us(dir.z, dir.x);
     angle_spring(&p->rot.y, &p->rotv.y, ang.y, 0.0399999991059f, 0.20000000298f, 0.15998852253f, 0);
     angle_spring(&p->rot.x, &p->rotv.x, ang.x, 0.0399999991059f, 0.20000000298f, 0.15998852253f, 0);
-    if (!(p->pos.z < p->unk_15E4->pos.z)) {
+    if (!(p->pos.z < p->swing_target_moby->pos.z)) {
         above = 0;
     }
-    if (p->unk_15EC != 0) {
-        if (above != 0 && p->unk_2F0 >= 0x29) {
-            if (0.25f < p->unk_2468) {
+    if (p->swing_hooked != 0) {
+        if (above != 0 && p->state_timer >= 0x29) {
+            if (0.25f < p->stick_mag) {
                 f32 k;
                 hero_stick_move_mp(p, 0, 1.0f);
-                k = p->unk_2468 * 0.00350000010803f;
+                k = p->stick_mag * 0.00350000010803f;
                 if (0.0833333358169f < k) {
                     k = 0.0833333358169f;
                 }
-                v.x = fast_cos_us(p->unk_FD0) * k;
-                v.y = fast_sin_us(p->unk_FD0) * k;
+                v.x = fast_cos_us(p->move_yaw) * k;
+                v.y = fast_sin_us(p->move_yaw) * k;
                 v.z = 0.0f;
                 vec_add_ab(&p->vel, &p->vel, &v);
             }
         }
-        if (p->unk_15EC != 0) {
-            if (vec_distance_xy_us(&p->pos, &p->unk_15E4->pos) < p->unk_15F0 * 1.57000005f || 1.5f < p->unk_2AC) {
-                hero_apply_gravity_mp(p, &p->vel, &p->unk_140, 0.0111111113802f);
-                if (p->unk_160E != 0) {
+        if (p->swing_hooked != 0) {
+            if (vec_distance_xy_us(&p->pos, &p->swing_target_moby->pos) < p->swing_rest_length * 1.57000005f || 1.5f < p->ground_distance) {
+                hero_apply_gravity_mp(p, &p->vel, &p->outside_push, 0.0111111113802f);
+                if (p->swing_entry_push != 0) {
                     if (0.0f < hero_up_component_mp((u8 *)p, (f32 *)&p->vel)) {
-                        vec_sub_ab(&v, &p->pos, &p->unk_15E4->pos);
+                        vec_sub_ab(&v, &p->pos, &p->swing_target_moby->pos);
                         hero_apply_gravity_mp(p, &p->vel, &p->vel, 0.0158333331347f);
                     }
                 }
@@ -128,8 +128,8 @@ void hero_state_swing_mp_us(HeroStateSwingView *p)
             }
         }
     }
-    if (p->unk_15E4 != 0) {
-        SwingTargetData *m = p->unk_15E4->unk_68;
+    if (p->swing_target_moby != 0) {
+        SwingTargetData *m = p->swing_target_moby->unk_68;
         if (m != 0) {
             spd = vec_length_us(&p->vel);
             if (m->target < spd) {
@@ -145,58 +145,58 @@ void hero_state_swing_mp_us(HeroStateSwingView *p)
     w.z = 0.0f;
     vec_add_ba(&w, &w, &p->pos);
     vec_add_ab(&v, &w, &p->vel);
-    vec_sub_ab(&d, &v, &p->unk_15E4->pos);
-    vec_set_length_us(&d, &d, p->unk_15F4);
-    vec_add_ba(&v, &p->unk_15E4->pos, &d);
+    vec_sub_ab(&d, &v, &p->swing_target_moby->pos);
+    vec_set_length_us(&d, &d, p->swing_length);
+    vec_add_ba(&v, &p->swing_target_moby->pos, &d);
     vec_sub_ab(&p->vel, &v, &w);
-    old = p->unk_15F4;
-    game_spring(&p->unk_15F4, &p->unk_15F8, p->unk_15F0, p->unk_1614, p->unk_1618, p->unk_161C);
-    len = p->unk_15F4 - old;
-    if (p->unk_15F4 < vec_length_us(&d)) {
+    old = p->swing_length;
+    game_spring(&p->swing_length, &p->unk_15F8, p->swing_rest_length, p->swing_rope_spring_k, p->swing_rope_damping, p->damage);
+    len = p->swing_length - old;
+    if (p->swing_length < vec_length_us(&d)) {
         vec_set_length_us(&d, &d, len);
         vec_add_ab(&p->pos, &p->pos, &d);
     }
-    if (p->unk_160E != 0 && above != 0) {
+    if (p->swing_entry_push != 0 && above != 0) {
         k = 0.233333349228f;
         s = vec_length_xy_us(&p->vel);
         if (s < k) {
             f32 z = 0.0f;
             game_spring(&s, &p->unk_1604, k, 0.0469999983907f, 0.300000011921f, z);
-            v.x = fast_cos_us(p->unk_15FC) * p->unk_1604;
-            v.y = fast_sin_us(p->unk_15FC) * p->unk_1604;
+            v.x = fast_cos_us(p->swing_yaw) * p->unk_1604;
+            v.y = fast_sin_us(p->swing_yaw) * p->unk_1604;
             v.z = z;
             vec_add_ba(&p->vel, &p->vel, &v);
         }
     }
-    if (p->unk_15EC == 0 || p->unk_2DE == 0) {
+    if (p->swing_hooked == 0 || p->air_frames == 0) {
         return;
     }
-    if (!(vz < 0.0f && 0.0f < p->vel.z) && p->unk_160C == 0) {
+    if (!(vz < 0.0f && 0.0f < p->vel.z) && p->swing_anim_dir == 0) {
         return;
     }
-    t = sqrt_asm(p->unk_15F0 / p->unk_1600) * 3.14159274f;
-    p->unk_160E = 0;
-    if (p->unk_160C != 0) {
-        hit = p->unk_160C == 1;
+    t = sqrt_asm(p->swing_rest_length / p->swing_gravity) * 3.14159274f;
+    p->swing_entry_push = 0;
+    if (p->swing_anim_dir != 0) {
+        hit = p->swing_anim_dir == 1;
     } else {
-        v = p->unk_140;
+        v = p->outside_push;
         hit = 0.0f < hero_forward_component_mp(p, &v);
     }
     if (hit) {
-        if (p->unk_2524->cur_seq != 0x2D) {
+        if (p->body_moby->cur_seq != 0x2D) {
             hero_anim_set_mp(p, 0x2D, 6, 0, 17.0f);
-            p->unk_160C = 1;
-        } else if (p->unk_2524->prev_seq == p->unk_2524->cur_seq) {
+            p->swing_anim_dir = 1;
+        } else if (p->body_moby->prev_seq == p->body_moby->cur_seq) {
             hero_anim_speed_to_frame_mp(p, 42.0f, t, 0.5f, -1.0f);
-            p->unk_160C = 0;
+            p->swing_anim_dir = 0;
         }
     } else {
-        if (p->unk_2524->cur_seq != 0x2D) {
+        if (p->body_moby->cur_seq != 0x2D) {
             hero_anim_set_mp(p, 0x2D, 0x15, 0, 9.0f);
-            p->unk_160C = 2;
-        } else if (p->unk_2524->prev_seq == p->unk_2524->cur_seq) {
+            p->swing_anim_dir = 2;
+        } else if (p->body_moby->prev_seq == p->body_moby->cur_seq) {
             hero_anim_speed_to_frame_mp(p, 12.0f, t, 0.5f, -1.0f);
-            p->unk_160C = 0;
+            p->swing_anim_dir = 0;
         }
     }
 }

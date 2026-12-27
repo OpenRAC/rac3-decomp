@@ -58,7 +58,7 @@ void aquatos_teleport_switch_update(struct Moby *moby)
                 camera_flythrough_start(pvars->camera_index);
             }
         } else if (pvars->camera_index != -1 && camera_flythrough_ending(pvars->camera_index) && moby_substate_entered(moby)) {
-            cuboid = cuboids_aquatos + (pvars->unk_CC << 7);
+            cuboid = cuboids_aquatos + (pvars->cuboid_index << 7);
             hero_teleport(cuboid + 0x30, cuboid + 0x70, 0x74, 0);
         }
         break;

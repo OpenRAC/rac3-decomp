@@ -144,7 +144,7 @@ void tyhrranoid_saucer_update_us(struct Moby *m) {
         if (pv->group != 0xFF && moby_group_count(pv->group, -1, 1) != 0) {
             flag = 0;
         }
-        if (pv->unk_234 == 1 && timer_tick_short_us((s32 *)&pv->timer_2E6) != 0 && flag != 0) {
+        if (pv->target_info.valid == 1 && timer_tick_short_us((s32 *)&pv->timer_2E6) != 0 && flag != 0) {
             if ((m->cur_seq) != 2) moby_anim_blend_us(m, 2, 0, 10);
             moby_set_state((TyhrranoidSaucerUpdateView *)m, 6, 3);
             if (pv->unk_344 != 0) {
@@ -169,7 +169,7 @@ void tyhrranoid_saucer_update_us(struct Moby *m) {
         }
         break;
     case 1:
-        if (pv->unk_234 == 1) {
+        if (pv->target_info.valid == 1) {
             if (pv->unk_314 != -1) {
                 moby_set_state((TyhrranoidSaucerUpdateView *)m, 0xA, -1);
                 if ((m->cur_seq) != 2) moby_anim_blend_us(m, 2, 0, 10);
@@ -183,7 +183,7 @@ void tyhrranoid_saucer_update_us(struct Moby *m) {
         }
         break;
     case 2:
-        if (pv->unk_234 == 1) {
+        if (pv->target_info.valid == 1) {
             if ((m->cur_seq) != 2) moby_anim_blend_us(m, 2, 0, 10);
             moby_set_state((TyhrranoidSaucerUpdateView *)m, 6, 3);
         } else if (pv->timer_2E0 == 0) {
@@ -191,7 +191,7 @@ void tyhrranoid_saucer_update_us(struct Moby *m) {
         }
         break;
     case 3:
-        if (pv->unk_234 != 1 && moby_substate_entered(m) == 0 && (m->state) != 8) {
+        if (pv->target_info.valid != 1 && moby_substate_entered(m) == 0 && (m->state) != 8) {
             moby_set_state((TyhrranoidSaucerUpdateView *)m, 5, 2);
             if ((m->cur_seq) != 0) moby_anim_blend_us(m, 0, 0, 10);
             pv->timer_2E0 = rand_int_us(0x244, 0x258);
@@ -217,7 +217,7 @@ void tyhrranoid_saucer_update_us(struct Moby *m) {
             return;
         }
         if (k & 2) {
-            if (pv->unk_234 == 1) {
+            if (pv->target_info.valid == 1) {
                 if (pv->unk_314 == -1) {
                     if ((m->cur_seq) != 2) moby_anim_blend_us(m, 2, 0, 10);
                     moby_set_state((TyhrranoidSaucerUpdateView *)m, 6, 3);
@@ -241,11 +241,11 @@ void tyhrranoid_saucer_update_us(struct Moby *m) {
         walker_step_in_place_yaw(m, (m->rotation.z));
         k = (m->anim_flags);
         k &= 2;
-        if (k && (pv->unk_310 == 0 || pv->unk_300 != -1)) {
+        if (k && (pv->unk_310 == 0 || pv->path_index != -1)) {
             moby_set_state((TyhrranoidSaucerUpdateView *)m, 2, -1);
             if ((m->cur_seq) != 0) moby_anim_blend_us(m, 0, 0, 10);
-            if (pv->unk_300 != -1) {
-                path = (s32 *)map_path_table_veldin_us[pv->unk_300];
+            if (pv->path_index != -1) {
+                path = (s32 *)map_path_table_veldin_us[pv->path_index];
                 d = vec_distance_xy_us(&m->position, ((SplinePath *) path)->points);
                 if (vec_distance_xy_us(&m->position, (u8 *)path + *path * 0x10) < d) {
                     walker_set_path(m, path, 0, *path - 1);
@@ -258,10 +258,10 @@ void tyhrranoid_saucer_update_us(struct Moby *m) {
         break;
     case 3:
         if (moby_state_entered(m) != 0) {
-            pv->unk_A8 |= 0x400;
+            pv->walker.flags |= 0x400;
             walker_set_params(m, 0.00166666671f, 0.0666666701f, 0.00698131742f, 0.209439531f);
         }
-        if (walker_follow_path_by_index(m, pv->unk_300) != 0) {
+        if (walker_follow_path_by_index(m, pv->path_index) != 0) {
             if ((m->cur_seq) != 1) moby_anim_blend_us(m, 1, 0, 15);
             moby_set_state((TyhrranoidSaucerUpdateView *)m, 1, -1);
         }
@@ -325,18 +325,18 @@ void tyhrranoid_saucer_update_us(struct Moby *m) {
             } else {
                 walker_set_path(m, path, *path - 1, 0);
             }
-            pv->unk_A8 |= 0x400;
+            pv->walker.flags |= 0x400;
         }
-        if (walker_follow_path_by_index(m, pv->map_path_index) != 0 || vec_distance_xy_us(&m->position, &pv->point) < 5.0f) {
+        if (walker_follow_path_by_index(m, pv->map_path_index) != 0 || vec_distance_xy_us(&m->position, &pv->target_info.position) < 5.0f) {
             moby_set_state((TyhrranoidSaucerUpdateView *)m, 6, -1);
-            if (pv->unk_300 != -1) moby_set_state((TyhrranoidSaucerUpdateView *)m, 3, 1);
+            if (pv->path_index != -1) moby_set_state((TyhrranoidSaucerUpdateView *)m, 3, 1);
             if (pv->unk_314 != -1) {
                 moby_set_state((TyhrranoidSaucerUpdateView *)m, 0xA, -1);
             } else if (pv->rec_index != -1 && shape_group_table_veldin_us->recs[pv->rec_index].unk_12 != 0) {
                 if ((m->cur_seq) != 2) moby_anim_blend_us(m, 2, 0, 10);
                 moby_set_state((TyhrranoidSaucerUpdateView *)m, 0xB, -1);
             }
-            pv->unk_A8 &= ~0x400;
+            pv->walker.flags &= ~0x400;
         }
         break;
     case 11:
@@ -345,8 +345,8 @@ void tyhrranoid_saucer_update_us(struct Moby *m) {
             *(vu0_q *)&pv->point3 = *(vu0_q *)&((Cuboid *)(level_cuboids_l01_us + (shape_group_table_veldin_us->recs[pv->rec_index].list[0] << 7)))->position;
             for (i = 0; i < shape_group_table_veldin_us->recs[pv->rec_index].unk_12; i++) {
                 e = level_cuboids_l01_us + shape_group_table_veldin_us->recs[pv->rec_index].list[i] * 0x80;
-                d = vec_distance_xy_us(e + 0x30, &pv->point);
-                if ((vec_distance_xy_us(&pv->point3, &pv->point) < d || vec_distance_xy_us(&m->position, &pv->point3) < 2.0f)
+                d = vec_distance_xy_us(e + 0x30, &pv->target_info.position);
+                if ((vec_distance_xy_us(&pv->point3, &pv->target_info.position) < d || vec_distance_xy_us(&m->position, &pv->point3) < 2.0f)
                     && 2.0f < vec_distance_xy_us(&m->position, e + 0x30)) {
                     *(vu0_q *)&pv->point3 = *(vu0_q *)&((Cuboid *)e)->position;
                 }
@@ -357,8 +357,8 @@ void tyhrranoid_saucer_update_us(struct Moby *m) {
                 0.00698131742f, 0.00698131742f, 0.209439531f);
         }
         if (vec_distance_xy_us(&m->position, &pv->point3) < 1.0f) {
-            walker_turn_towards(m, fast_atan2_us(pv->point.x - (m->position.x), pv->point.y - (m->position.y)));
-            if (angle_between_us((m->rotation.z), fast_atan2_us(pv->point.x - (m->position.x), pv->point.y - (m->position.y))) < 0.279252678f) {
+            walker_turn_towards(m, fast_atan2_us(pv->target_info.position.x - (m->position.x), pv->target_info.position.y - (m->position.y)));
+            if (angle_between_us((m->rotation.z), fast_atan2_us(pv->target_info.position.x - (m->position.x), pv->target_info.position.y - (m->position.y))) < 0.279252678f) {
                 moby_set_state((TyhrranoidSaucerUpdateView *)m, 0xC, -1);
                 if ((m->cur_seq) != 3) moby_anim_blend_us(m, 3, 0, 10);
             }
@@ -378,18 +378,18 @@ void tyhrranoid_saucer_update_us(struct Moby *m) {
             } else {
                 walker_set_path(m, path, *path - 1, 0);
             }
-            pv->unk_A8 |= 0x400;
+            pv->walker.flags |= 0x400;
         }
         if (walker_follow_path_by_index(m, id) != 0) {
             moby_set_state((TyhrranoidSaucerUpdateView *)m, 6, -1);
-            if (pv->unk_300 != -1) moby_set_state((TyhrranoidSaucerUpdateView *)m, 3, 1);
+            if (pv->path_index != -1) moby_set_state((TyhrranoidSaucerUpdateView *)m, 3, 1);
             if (pv->unk_314 != -1) {
                 moby_set_state((TyhrranoidSaucerUpdateView *)m, 0xA, -1);
             } else if (pv->rec_index != -1 && shape_group_table_veldin_us->recs[pv->rec_index].unk_12 != 0) {
                 if ((m->cur_seq) != 2) moby_anim_blend_us(m, 2, 0, 10);
                 moby_set_state((TyhrranoidSaucerUpdateView *)m, 0xB, -1);
             }
-            pv->unk_A8 &= ~0x400;
+            pv->walker.flags &= ~0x400;
         }
         if (pv->timer_358 != -1 && timer_tick_us(&pv->timer_358) != 0) {
             j = pv->drop_path_index_348;
@@ -426,8 +426,8 @@ void tyhrranoid_saucer_update_us(struct Moby *m) {
         f32 z;
         rec = ((SaucerCuboid *)level_cuboids_l01_us)[pv->unk_314];
         if (vec_distance_xy_us(&m->position, &rec.pos) < 0.5f) {
-            walker_turn_towards(m, fast_atan2_us(pv->point.x - (m->position.x), pv->point.y - (m->position.y)));
-            if (angle_between_us((m->rotation.z), fast_atan2_us(pv->point.x - (m->position.x), pv->point.y - (m->position.y))) < 0.314159274f) {
+            walker_turn_towards(m, fast_atan2_us(pv->target_info.position.x - (m->position.x), pv->target_info.position.y - (m->position.y)));
+            if (angle_between_us((m->rotation.z), fast_atan2_us(pv->target_info.position.x - (m->position.x), pv->target_info.position.y - (m->position.y))) < 0.314159274f) {
                 moby_set_state((TyhrranoidSaucerUpdateView *)m, 0xC, -1);
                 if ((m->cur_seq) != 3) moby_anim_blend_us(m, 3, 0, 10);
             }
@@ -445,12 +445,12 @@ void tyhrranoid_saucer_update_us(struct Moby *m) {
         if (moby_state_entered(m) != 0) {
             walker_set_params(m, 0.00166666671f, 0.13333334f, 0.00698131742f, 0.209439531f);
         }
-        walker_step_facing_point(m, &pv->point);
+        walker_step_facing_point(m, &pv->target_info.position);
         if (pv->unk_398 >= 0.0f) {
             approach_eased_us(&m->position.z, &pv->goal, raycast_down_height_us(&m->position, 0, 0, 0.5f) + pv->unk_398,
                 0.00698131742f, 0.00698131742f, 0.209439531f);
         }
-        if (vec_distance_xy_us(&m->position, &pv->point) < 12.0f) {
+        if (vec_distance_xy_us(&m->position, &pv->target_info.position) < 12.0f) {
             moby_set_state((TyhrranoidSaucerUpdateView *)m, 0xC, -1);
             if ((m->cur_seq) != 3) moby_anim_blend_us(m, 3, 0, 10);
         }
@@ -459,8 +459,8 @@ void tyhrranoid_saucer_update_us(struct Moby *m) {
         if (moby_state_entered(m) != 0) {
             walker_set_params(m, 0.00166666671f, 0.13333334f, 0.00698131742f, 0.209439531f);
         }
-        walker_step_facing_point(m, &pv->point);
-        if (vec_distance_xy_us(&m->position, &pv->point) < 8.0f) {
+        walker_step_facing_point(m, &pv->target_info.position);
+        if (vec_distance_xy_us(&m->position, &pv->target_info.position) < 8.0f) {
             moby_set_state((TyhrranoidSaucerUpdateView *)m, 0xC, -1);
             if ((m->cur_seq) != 3) moby_anim_blend_us(m, 3, 0, 10);
         }
@@ -474,19 +474,19 @@ void tyhrranoid_saucer_update_us(struct Moby *m) {
             rec2 = ((SaucerCuboid *)level_cuboids_l01_us)[pv->unk_314];
             approach_eased_us(&m->position.z, &pv->goal, rec2.pos.z, 0.00698131742f, 0.00698131742f, 0.209439531f);
         }
-        walker_turn_towards(m, fast_atan2_us(pv->point.x - (m->position.x), pv->point.y - (m->position.y)));
+        walker_turn_towards(m, fast_atan2_us(pv->target_info.position.x - (m->position.x), pv->target_info.position.y - (m->position.y)));
         if (anim_frame_reached_us(m, 0.0f) != 0 && (m->prev_seq) == 3) {
             vu0_v4 at2;
             vu0_v4 dir;
             if (!(pv->timer & 1)) {
                 moby_point_position_us(m, 1, &at2);
-                vec_sub_ba(&dir, &pv->point, &at2);
+                vec_sub_ba(&dir, &pv->target_info.position, &at2);
                 vec_set_length_us((u8 *)&dir, (GatlingVec4 *)&dir, 0.25f);
                 muzzle_flash_spawn(m, (GatlingVec4 *)&at2, (GatlingVec4 *)zero_vector_us_l01, 1.0f);
                 tyhrranoid_saucer_shot_spawn(m, (vu0_q *)&dir, (vu0_q *)&at2, color, pv->damage.damage);
             } else {
                 moby_point_position_us(m, 0, &at2);
-                vec_sub_ba(&dir, &pv->point, &at2);
+                vec_sub_ba(&dir, &pv->target_info.position, &at2);
                 vec_set_length_us((u8 *)&dir, (GatlingVec4 *)&dir, 0.25f);
                 muzzle_flash_spawn(m, (GatlingVec4 *)&at2, (GatlingVec4 *)zero_vector_us_l01, 1.0f);
                 tyhrranoid_saucer_shot_spawn(m, (vu0_q *)&dir, (vu0_q *)&at2, color, pv->damage.damage);

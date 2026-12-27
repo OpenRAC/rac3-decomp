@@ -28,12 +28,12 @@ typedef struct {
     /* 0x20 */ u128_t pos;
     /* 0x30 */ struct Moby *moby;
     /* 0x34 */ u8 unk_34[4];
-    /* 0x38 */ f32 unk_38;
+    /* 0x38 */ f32 length;
     /* 0x3C */ f32 unk_3C;
     /* 0x40 */ f32 unk_40;
     /* 0x44 */ f32 unk_44;
     /* 0x48 */ u8 pad48[0x5C - 0x48];
-    /* 0x5C */ f32 unk_5C;
+    /* 0x5C */ f32 damage;
     /* 0x60 */ s32 unk_60;
 } VehicleShotUpdateVars;
 typedef struct {
@@ -51,7 +51,7 @@ typedef struct {
     /* 0xAA */ u16 oclass;
     /* 0xAC */ u8 padAC[0xF4 - 0xAC];
     /* 0xF4 */ f32 unk_F4;
-    /* 0xF8 */ f32 unk_F8;
+    /* 0xF8 */ f32 rotz;
 } VehicleShotUpdateMoby;
 typedef struct {
     /* 0x00 */ u128_t unk_00;
@@ -112,10 +112,10 @@ void vehicle_shot_l18_update_us(VehicleShotUpdateMoby *o) {
         return;
     }
     o->scale += (o->pclass->unk_24 - o->scale) * 0.05f;
-    m->unk_38 += (vehicle_shot_speed_us - m->unk_38) * 0.1f;
+    m->length += (vehicle_shot_speed_us - m->length) * 0.1f;
     draw_callback_add(vehicle_shot_l18_draw_glow, o);
     vec_sub_ba(&v, &m->unk_10, &o->pos);
-    o->unk_F8 = angle_spring_step(o->unk_F8, fast_atan2_us(v.x, v.y),
+    o->rotz = angle_spring_step(o->rotz, fast_atan2_us(v.x, v.y),
                                vehicle_shot_turn_accel_us, vehicle_shot_turn_damping_us, vehicle_shot_turn_max_speed_us, &m->unk_3C);
     o->unk_F4 = angle_spring_step(o->unk_F4, -fast_atan2_us(vec_length_xy_us(&v), v.z),
                                vehicle_shot_turn_accel_us, vehicle_shot_turn_damping_us, vehicle_shot_turn_max_speed_us, &m->unk_40);
@@ -125,7 +125,7 @@ void vehicle_shot_l18_update_us(VehicleShotUpdateMoby *o) {
     } else {
         m->unk_44 += 0.1f;
     }
-    dir_from_angles_us(&ray[1], m->unk_38, o->unk_F8, -o->unk_F4);
+    dir_from_angles_us(&ray[1], m->length, o->rotz, -o->unk_F4);
     if (o->in_view != 0) {
         vehicle_shot_l18_emit_trail_us(o, &ray[1]);
     }
@@ -139,7 +139,7 @@ void vehicle_shot_l18_update_us(VehicleShotUpdateMoby *o) {
     }
     s.unk_10 = o;
     s.unk_14 = 0x1030001;
-    s.unk_1C = m->unk_5C;
+    s.unk_1C = m->damage;
     s.unk_20 = 1;
     s.unk_00 = ray[1];
     set_vector_length_xy_us(&s, &s, 1.0f);
@@ -155,7 +155,7 @@ void vehicle_shot_l18_update_us(VehicleShotUpdateMoby *o) {
         if ((t != 0 && t != m->moby && t->oclass != 0x15A5) || ((G_00323760 *)&collision_result_l18_us)->unk_1C > 0) {
             src = &((G_00323760 *)&collision_result_l18_us)->unk_20;
             o->pos = *src;
-            dir_from_angles_us(&ray[1], m->unk_38, o->unk_F8, -o->unk_F4);
+            dir_from_angles_us(&ray[1], m->length, o->rotz, -o->unk_F4);
             pw = &w;
             vec_reflect(pw, &ray[1], &((G_00323760 *)&collision_result_l18_us)->unk_40);
             vec_set_length_us(pw, pw, 0.033333335f);
@@ -164,7 +164,7 @@ void vehicle_shot_l18_update_us(VehicleShotUpdateMoby *o) {
             if (t2 != 0 && t2 != m->moby && t2->oclass != 0x15A5) {
                 k = 2.5f;
             }
-            vehicle_shot_l18_explode((u8 *)m->moby, pw, pos, k, m->unk_5C);
+            vehicle_shot_l18_explode((u8 *)m->moby, pw, pos, k, m->damage);
             moby_remove_us(o);
             return;
         }

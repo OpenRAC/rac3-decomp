@@ -46,8 +46,8 @@ void museum_teleporter_update(struct Moby *moby) {
     struct MuseumTeleporterVars2 *pvars = moby->pvar;
     u8 state = moby->state;
     if (state == 0) {
-        if (pvars->unk_0C != -1) {
-            struct Moby *linked_moby = moby_array + (pvars->unk_0C << 8);
+        if (pvars->moby_index != -1) {
+            struct Moby *linked_moby = moby_array + (pvars->moby_index << 8);
             pvars->linked_moby = linked_moby;
             pvars->position = linked_moby->position;
             pvars->rotation = linked_moby->rotation;
@@ -59,10 +59,10 @@ void museum_teleporter_update(struct Moby *moby) {
         pvars->unk_14 = 0.0f;
         moby_set_state(moby, 1, -1);
     } else {
-        if (pvars->unk_04 == -1) {
+        if (pvars->cuboid_index == -1) {
             return;
         }
-        if (pvars->unk_08 == -1) {
+        if (pvars->cuboid_index2 == -1) {
             return;
         }
         if (state == 2) {
@@ -76,11 +76,11 @@ void museum_teleporter_update(struct Moby *moby) {
             if (*(s32 *)pvars != 0) {
                 hero.look_at_list = 0;
                 level_chunk_load(1, 0);
-                hero_teleport(cuboids + (pvars->unk_08 << 7) + 0x30, cuboids + (pvars->unk_08 << 7) + 0x70, 0, 1);
+                hero_teleport(cuboids + (pvars->cuboid_index2 << 7) + 0x30, cuboids + (pvars->cuboid_index2 << 7) + 0x70, 0, 1);
             } else {
                 hero.look_at_list = 0;
                 level_chunk_load(0, 0);
-                hero_teleport(cuboids + (pvars->unk_04 << 7) + 0x30, cuboids + (pvars->unk_04 << 7) + 0x70, 0, 1);
+                hero_teleport(cuboids + (pvars->cuboid_index << 7) + 0x30, cuboids + (pvars->cuboid_index << 7) + 0x70, 0, 1);
             }
             moby_set_state(moby, 3, -1);
             return;

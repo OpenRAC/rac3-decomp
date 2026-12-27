@@ -40,7 +40,7 @@ void obani_teleporter_perceive(struct Moby *moby)
         }
     }
     enemy_infection_update(moby, &pvars->damage, 0);
-    enemy_take_hit(moby, pvars->hit_block, 0, 0, 0);
+    enemy_take_hit(moby, &pvars->reaction.pulse.timer, 0, 0, 0);
     if (pvars->damage.life_state == 2) {
         obani_teleporter_reset(moby);
     }

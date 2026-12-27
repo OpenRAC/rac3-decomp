@@ -17,7 +17,7 @@ typedef struct {
     u8 pad88[8];
     s32 unk_90;
     u8 pad94[4];
-    s32 unk_98;
+    s32 timer;
     u8 pad9C[0x1C];
     f32 base_height;
     u8 padBC[0x18];
@@ -83,11 +83,11 @@ s32 turret_damage_update(struct Moby *moby, struct TurretVars *pvars) {
             }
         }
         if (st->unk_90 != 0) {
-            if (st->unk_98 != 0) {
-                if (timer_tick(&st->unk_98) != 0) {
+            if (st->timer != 0) {
+                if (timer_tick(&st->timer) != 0) {
                     hero_death_done();
                     moby_set_triggered(moby, 0);
-                    st->unk_98 = 0;
+                    st->timer = 0;
                 }
             }
         } else {
@@ -110,10 +110,10 @@ s32 turret_damage_update(struct Moby *moby, struct TurretVars *pvars) {
             if (moby->state == 3) {
                 hit->damage = hit->damage * turret_gunner_damage_scale;
             }
-            value = pvars->unk_30 - hit->damage;
-            pvars->unk_30 = value;
+            value = pvars->health - hit->damage;
+            pvars->health = value;
             if (value < 0.0f) {
-                pvars->unk_30 = 0.0f;
+                pvars->health = 0.0f;
             }
             pvars->reaction.pulse.to[0] = 0xFF;
             moby_hit_flash_start_front(moby, &pvars->reaction);
@@ -123,7 +123,7 @@ s32 turret_damage_update(struct Moby *moby, struct TurretVars *pvars) {
             st->unk_84 = 0x1E;
         }
         moby->hit = 0xFF;
-        if (pvars->unk_30 == 0.0f) {
+        if (pvars->health == 0.0f) {
             turret_destroy(moby, pvars);
             return 0;
         }

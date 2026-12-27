@@ -44,7 +44,7 @@ void sniper_shot_send_hit_mp_us(struct Moby *self, u8 *other) {
     u8 v;
 
     s2 = self->pvar;
-    t = s2->unk_3C;
+    t = s2->ratchet;
     buf.time = mp_network_state_us.time;
     buf.unk_00 = 3;
     buf.unk_03 = 8;

@@ -86,9 +86,9 @@ void vidcomic_block_intact_update(struct Moby *moby) {
             class_sound_play(0, 0, (s32)moby, 0x1D67);
         }
         *(f32 *)&((VidcomicBlockEmitterData *)vidcomic_block_emitter)->unk_04 =
-            lerp(vidcomic_block_stand_end_emitter_rate, vidcomic_block_particle_rate, (f32)pvars->unk_90 / (f32)vidcomic_block_stand_frames);
+            lerp(vidcomic_block_stand_end_emitter_rate, vidcomic_block_particle_rate, (f32)pvars->timer2 / (f32)vidcomic_block_stand_frames);
         particle_emitter_update(vidcomic_block_emitter, moby);
-        if (timer_tick(&pvars->unk_90) != 0) {
+        if (timer_tick(&pvars->timer2) != 0) {
             moby_set_state(moby, 2, -1);
         }
     }
@@ -167,7 +167,7 @@ void vidcomic_block_init(struct Moby *moby) {
     struct VidcomicBlockVars *pvars = moby->pvar;
     s32 linked_index;
 
-    pvars->unk_90 = vidcomic_block_stand_frames;
+    pvars->timer2 = vidcomic_block_stand_frames;
     if (pvars->unk_98 == 0) {
         pvars->unk_94 = vidcomic_block_health_permanent;
         moby_set_class(moby, 0x1D64);

@@ -63,7 +63,7 @@ void mp_blast_update_us(struct Moby *m) {
     switch (m->state) {
     case 0:
         m->state = 1;
-        v->unk_14 = 0x14;
+        v->timer2 = 0x14;
         v->unk_10 = 0.0f;
         v->unk_18 = 0.6666667f;
         v->timer = 0x7F;
@@ -96,9 +96,9 @@ void mp_blast_update_us(struct Moby *m) {
             v->unk_24 = 0;
         }
         v->unk_10 += v->unk_18;
-        vec_set_length_us(&sphere, &v->unk_40, (1.0f - (f32)v->unk_14 / 20.0f) * 10.0f);
+        vec_set_length_us(&sphere, &v->unk_40, (1.0f - (f32)v->timer2 / 20.0f) * 10.0f);
         vec_add_ab(&sphere, &sphere, &m->position);
-        t = (1.0f - (f32)v->unk_14 / 20.0f) * 12.0f + 0.001f;
+        t = (1.0f - (f32)v->timer2 / 20.0f) * 12.0f + 0.001f;
         arg = v->unk_30->unk_2544;
         if (mp_player_objects_us[arg] != 0) {
             arg = mp_player_objects_us[arg]->team;
@@ -152,16 +152,16 @@ void mp_blast_update_us(struct Moby *m) {
             next:;
             }
         }
-        if (timer_tick_us(&v->unk_14) != 0) {
+        if (timer_tick_us(&v->timer2) != 0) {
             m->state = 2;
-            v->unk_14 = 0x28;
+            v->timer2 = 0x28;
         }
         break;
     }
     case 2:
         v->unk_10 += v->unk_18;
-        f = (f32)v->unk_14 / 40.0f;
-        if (timer_tick_us(&v->unk_14) != 0) {
+        f = (f32)v->timer2 / 40.0f;
+        if (timer_tick_us(&v->timer2) != 0) {
             if (v->timer != 0) {
                 v->timer--;
             } else {

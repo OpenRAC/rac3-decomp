@@ -58,10 +58,10 @@ void crew_leader_update_us(struct Moby *a) {
             if (a->cur_seq != 0) {
                 moby_anim_blend_us(a, 0, 0, 10);
             }
-            s->unk_30C = rand_int_us(0x226, 0x352);
+            s->timer = rand_int_us(0x226, 0x352);
         }
-        if (timer_tick_us(&s->unk_30C) != 0) {
-            s->unk_30C = rand_int_us(0x226, 0x352);
+        if (timer_tick_us(&s->timer) != 0) {
+            s->timer = rand_int_us(0x226, 0x352);
             if (a->cur_seq != 1) {
                 moby_anim_blend_us(a, 1, 0, 20);
             }

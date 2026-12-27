@@ -145,7 +145,7 @@ struct Hero {
     /* 0x0204 */ s16 zipline_lockout; /* Frames before a zip line can be caught; 30 when he lets go */
     /* 0x0206 */ s16 grapple_lockout_timer; /* No Hypershot until it is 0 */
     /* 0x0208 */ s16 fidget_cooldown; /* Frames before another fidget may play; 120 when one starts */
-    /* 0x020A */ s16 unk_20A;
+    /* 0x020A */ s16 timer;
     /* 0x020C */ s16 unk_20C;
     /* 0x020E */ s16 unk_20E;
     /* 0x0210 */ s16 unk_210;
@@ -632,7 +632,7 @@ struct Hero {
     /* 0x16B0 */ s32 look_cam_mode; /* 0 follow, 1 lock-strafe, 2 first person */
     /* 0x16B4 */ u8 unk_16B4[4];
     /* 0x16B8 */ f32 unk_16B8;
-    /* 0x16BC */ f32 unk_16BC;
+    /* 0x16BC */ f32 pull_back;
     /* 0x16C0 */ u8 unk_16C0[0xC];
     /* 0x16CC */ f32 look_eye_height; /* Eye height above the hero; 2.0 lock-strafe, 1.75 first person */
     /* 0x16D0 */ f32 look_eye_height_speed; /* The eye height's speed (+4) */
@@ -680,7 +680,7 @@ struct Hero {
     /* 0x1AEC */ f32 unk_1AEC;
     /* 0x1AF0 */ f32 unk_1AF0;
     /* 0x1AF4 */ f32 unk_1AF4;
-    /* 0x1AF8 */ s32 unk_1AF8;
+    /* 0x1AF8 */ s32 unavailable;
     /* 0x1AFC */ s32 unk_1AFC;
     /* 0x1B00 */ s32 unk_1B00;
     /* 0x1B04 */ s32 vidcomic_weapon;
@@ -757,7 +757,7 @@ struct Hero {
     /* 0x2538 */ f32 unk_2538;
     /* 0x253C */ f32 unk_253C;
     /* 0x2540 */ struct Moby *unk_2540;
-    /* 0x2544 */ s32 unk_2544;
+    /* 0x2544 */ s32 player_index;
     /* 0x2548 */ s32 team;
     /* 0x254C */ s32 seat_state;
     /* 0x2550 */ s32 unk_2550;

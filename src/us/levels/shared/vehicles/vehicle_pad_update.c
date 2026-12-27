@@ -22,21 +22,21 @@ extern u8 *moby_array_base_us;
 
 typedef struct VehiclePadVehicleVars {
     u8 pad0[0x1C];
-    s32 unk_1C;
+    s32 team;
     u8 pad20[0x20];
-    s32 unk_40;
+    s32 any_team;
 } VehiclePadVehicleVars;
 
 
 typedef struct VehiclePadVars {
     s32 unk_00;
     u8 pad4[0x18];
-    s32 unk_1C;
+    s32 vehicle_index;
     u8 pad20[0x20];
-    s16 unk_40[4];
+    s16 prompt_timer[4];
     s32 unk_48[2];
-    s32 unk_50[4];
-    s32 unk_60[4];
+    s32 standing_player[4];
+    s32 prompt_text[4];
 } VehiclePadVars;
 
 extern struct MpMatchSettings *D_L40_002417C0;
@@ -126,7 +126,7 @@ void vehicle_pad_update_us(struct Moby *self) {
         }
         moby_make_guber(self, -1, 1);
         for (j = 3; j >= 0; j--) {
-            s3->unk_40[j] = 0;
+            s3->prompt_timer[j] = 0;
         }
         moby_set_state(self, 1, -1);
         return;
@@ -141,13 +141,13 @@ void vehicle_pad_update_us(struct Moby *self) {
     fp = -1;
     ent = 0;
     s7 = 1;
-    if (s3->unk_1C >= 0) {
+    if (s3->vehicle_index >= 0) {
         VehiclePadVehicleVars *sb;
 
-        ent = moby_array_base_us + s3->unk_1C * 256;
+        ent = moby_array_base_us + s3->vehicle_index * 256;
         sb = *(struct VehiclePadVehicleVars **)&ent->pvar;
-        s7 = sb->unk_40;
-        fp = team_code_table_us[0]->tbl[sb->unk_1C];
+        s7 = sb->any_team;
+        fp = team_code_table_us[0]->tbl[sb->team];
         if (D_L40_002417C0->mode == 2) {
             s7 = 1;
         } else if (D_L40_002417C0->mode == 1) {
@@ -158,7 +158,7 @@ void vehicle_pad_update_us(struct Moby *self) {
         s0 = hero_local_get_us(s5);
         timer_tick_short_us((u8 *)s3 + 0x40 + s0->local_player * 2);
         if (s0 != 0) {
-            s3->unk_50[s0->local_player] = 0;
+            s3->standing_player[s0->local_player] = 0;
             if (s0->unk_2CC == (s32)self) {
                 if ((Decode_004133A8(s0->state_type) ^ 0x14) != 0) {
                     if ((u8)IsState_004133A8(s0, 0x31)) {
@@ -166,14 +166,14 @@ void vehicle_pad_update_us(struct Moby *self) {
                     }
                     if (s0->air_frames < 0xE && D_L40_003AA820[s0->player_index].unk_00 != 5) {
                         a1 = s0->unk_251C != 0;
-                        s3->unk_50[s0->local_player] = (s32)s0;
+                        s3->standing_player[s0->local_player] = (s32)s0;
                         if ((s7 != 0 || fp == s0->team) && a1 == 0) {
                             D_L40_003AA820[s0->player_index].unk_00 = 4;
                             D_L40_003AA820[s0->player_index].unk_08 = 10;
                             if (ent != 0) {
-                                s3->unk_60[s0->local_player] = 0xA40;
+                                s3->prompt_text[s0->local_player] = 0xA40;
                             } else {
-                                s3->unk_60[s0->local_player] = 0xA41;
+                                s3->prompt_text[s0->local_player] = 0xA41;
                             }
                             if ((((struct MenuReadButtonsRepeatRecord *)s0->pad)->unk_1A4 & 0x10) != 0) {
                                 if (guber_event_exists_mp(self, s0->player_index) != 0) {
@@ -192,28 +192,28 @@ void vehicle_pad_update_us(struct Moby *self) {
                                 return;
                             }
                         } else {
-                            s3->unk_60[s0->local_player] = -1;
+                            s3->prompt_text[s0->local_player] = -1;
                             if (a1 != 0) {
                                 if (s0->team == fp) {
-                                    s3->unk_60[s0->local_player] = 0x1701;
+                                    s3->prompt_text[s0->local_player] = 0x1701;
                                 } else if (D_L40_002417C0->mode == 0) {
-                                    s3->unk_60[s0->local_player] = 0xA3F;
+                                    s3->prompt_text[s0->local_player] = 0xA3F;
                                 }
                             } else if (D_L40_002417C0->mode == 0) {
-                                s3->unk_60[s0->local_player] = 0xA3F;
+                                s3->prompt_text[s0->local_player] = 0xA3F;
                             }
                         }
                         a1 = hud_label_active(s0->local_player);
                         if (a1 == 0) {
-                            if (s3->unk_40[s0->local_player] == 0 && s3->unk_60[s0->local_player] != -1) {
-                                message_show(s3->unk_60[s0->local_player], -1, s0->local_player);
-                                s3->unk_40[s0->local_player] = 0x1A4;
+                            if (s3->prompt_timer[s0->local_player] == 0 && s3->prompt_text[s0->local_player] != -1) {
+                                message_show(s3->prompt_text[s0->local_player], -1, s0->local_player);
+                                s3->prompt_timer[s0->local_player] = 0x1A4;
                                 continue;
                             }
                         }
                         if (a1 != 0) {
-                            if (s3->unk_40[s0->local_player] < 120) {
-                                s3->unk_40[s0->local_player] = 120;
+                            if (s3->prompt_timer[s0->local_player] < 120) {
+                                s3->prompt_timer[s0->local_player] = 120;
                             }
                         }
                     }

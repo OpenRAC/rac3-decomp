@@ -65,8 +65,8 @@ void flux_scope_beam_update_us(struct Moby *m) {
         return;
     }
     old = m->position;
-    if (p->unk_48 != 0) {
-        vec_add_ab(&m->position, &m->position, (&p->unk_10));
+    if (p->scoped != 0) {
+        vec_add_ab(&m->position, &m->position, (&p->alt_velocity));
     } else {
         vec_add_ab(&m->position, &m->position, p);
     }
@@ -86,9 +86,9 @@ void flux_scope_beam_update_us(struct Moby *m) {
                     sB0.unk_1A = m->oclass;
                     sB0.unk_18 = 0;
                     func_003D4D00_0037DC70(&v10, 0, m, &sB0, 0.6f);
-                    if (p->unk_48 != 0) {
-                        vec_set_length_us((&p->unk_10), (&p->unk_10), -0.2f);
-                        vec_add_ab(&v60, &v10, (&p->unk_10));
+                    if (p->scoped != 0) {
+                        vec_set_length_us((&p->alt_velocity), (&p->alt_velocity), -0.2f);
+                        vec_add_ab(&v60, &v10, (&p->alt_velocity));
                     } else {
                         vec_set_length_us(p, p, -0.2f);
                         vec_add_ab(&v60, &v10, p);
@@ -123,9 +123,9 @@ void flux_scope_beam_update_us(struct Moby *m) {
                 } else {
                     func_003D4D00_0037DC70(&v10, 0, m, &sB0, 0.8f);
                 }
-                if (p->unk_48 != 0) {
-                    vec_set_length_us((&p->unk_10), (&p->unk_10), -0.2f);
-                    vec_add_ab(&v60, &v10, (&p->unk_10));
+                if (p->scoped != 0) {
+                    vec_set_length_us((&p->alt_velocity), (&p->alt_velocity), -0.2f);
+                    vec_add_ab(&v60, &v10, (&p->alt_velocity));
                 } else {
                     vec_set_length_us(p, p, -0.2f);
                     vec_add_ab(&v60, &v10, p);
@@ -147,7 +147,7 @@ void flux_scope_beam_update_us(struct Moby *m) {
         moby_remove_us(m);
         return;
     }
-    if (p->unk_48 != 0) {
+    if (p->scoped != 0) {
         if (p->counter < 0x14) {
             func_L01_004026A0_0037CB68(flux_scope_beam_draw, m);
             func_L01_004026A0_0037CB68(flux_scope_beam_sparks_us, m);

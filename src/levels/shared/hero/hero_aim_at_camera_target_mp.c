@@ -95,7 +95,7 @@ void hero_throw_item_mp(struct MpHero *ratchet) {
     struct HeroThrowItemVars *item_vars;
     u8 *direction;
 
-    if (ratchet->unk_46A != 0) {
+    if (ratchet->thrown != 0) {
         return;
     }
     ratchet->unk_24A0 = 0;
@@ -118,7 +118,7 @@ void hero_throw_item_mp(struct MpHero *ratchet) {
         ThrowRotationMatrix rot;
         ThrowRotationMatrix aim_rot;
 
-        ratchet->unk_46A = 1;
+        ratchet->thrown = 1;
         item->state = 10;
         item->state_time = 0;
         item_vars = item->pvar;

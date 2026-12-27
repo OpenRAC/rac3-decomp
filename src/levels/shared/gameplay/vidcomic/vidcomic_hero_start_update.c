@@ -39,7 +39,7 @@ void vidcomic_hero_start_update(struct Moby *moby) {
     vidcomic_camera_start(&up_axis, &y_axis, moby, 15.0f);
     hero_set_character_vidcomic(5, 154, moby);
     base = &hero;
-    base->unk_1B00 = moby_array + (pvars->unk_00 << 8);
+    base->unk_1B00 = moby_array + (pvars->moby_index << 8);
     base->vidcomic_weapon = 0;
     base->vidcomic_ammo = 0;
     moby_set_state(moby, 1, -1);

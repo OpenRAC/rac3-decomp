@@ -45,7 +45,7 @@ void update_cutscene_effect_us(void) {
     ent = 0;
     for (i = 0; i < D_U_00225780_003A8040.actor_count; i++) {
         e = D_U_00225780_003A8040.actors[i];
-        if (e->unk_AA == 0xD54) {
+        if (e->oclass == 0xD54) {
             ent = e;
             break;
         }

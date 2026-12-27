@@ -42,7 +42,7 @@ void mp_draw_loading_rules_us(void) {
     if (mp_match_loading_screen_us.pad0[0] == 0) {
         y = (s32)((top + mp_loading_row_spacing_us * (f32)i) * h);
         func_U_00283180(0x8066CCFFUL, mp_match_loading_screen_us.unk_2E0, -1, (f32)x, (f32)y, mp_loading_rule_scale_us);
-        func_U_002830C8(w, y, 0x8066CCFFUL, (s32)(mp_match_loading_screen_us.unk_40 + (mp_match_loading_screen_us.unk_0C << 5)), -1);
+        func_U_002830C8(w, y, 0x8066CCFFUL, (s32)(mp_match_loading_screen_us.unk_40 + (mp_match_loading_screen_us.map_index << 5)), -1);
     }
     i = 1;
     if (mp_match_loading_screen_us.pad0[1] == 0) {

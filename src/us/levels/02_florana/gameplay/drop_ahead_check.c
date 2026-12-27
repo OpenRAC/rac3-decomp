@@ -23,29 +23,29 @@ struct FloranaThrowerMoby {
     /* 0x010 */ Vec_34CB58 pos;
     /* 0x020 */ u8 state;
     /* 0x021 */ u8 pad21[3];
-    /* 0x024 */ u8 *unk_24;
+    /* 0x024 */ u8 *pclass;
     /* 0x028 */ u8 pad28[0x34 - 0x28];
-    /* 0x034 */ u16 unk_34;
+    /* 0x034 */ u16 mode_flags;
     /* 0x036 */ u8 pad36[0x42 - 0x36];
-    /* 0x042 */ u8 unk_42;
-    /* 0x043 */ u8 unk_43;
+    /* 0x042 */ u8 prev_seq;
+    /* 0x043 */ u8 cur_seq;
     /* 0x044 */ u8 pad44[4];
-    /* 0x048 */ f32 unk_48;
+    /* 0x048 */ f32 anim_speed;
     /* 0x04C */ u8 pad4C[0x60 - 0x4C];
-    /* 0x060 */ u8 unk_60;
+    /* 0x060 */ u8 anim_flags;
     /* 0x061 */ u8 pad61[0x68 - 0x61];
     /* 0x068 */ u8 *pv;
     /* 0x06C */ u8 pad6C[0x94 - 0x6C];
-    /* 0x094 */ u8 unk_94;
+    /* 0x094 */ u8 prev_state;
     /* 0x095 */ u8 state2;
-    /* 0x096 */ u16 unk_96;
-    /* 0x098 */ s32 unk_98;
+    /* 0x096 */ u16 state_time;
+    /* 0x098 */ s32 collision;
     /* 0x09C */ u8 pad9C[0xB0 - 0x9C];
     /* 0x0B0 */ u8 flag;
     /* 0x0B1 */ u8 padB1;
-    /* 0x0B2 */ u16 unk_B2;
+    /* 0x0B2 */ u16 uid;
     /* 0x0B4 */ u8 padB4[0xBC - 0xB4];
-    /* 0x0BC */ u8 unk_BC;
+    /* 0x0BC */ u8 class_byte;
     /* 0x0BD */ u8 padBD[3];
     /* 0x0C0 */ Vec_34CB58 unk_C0;
     /* 0x0D0 */ Vec_34CB58 unk_D0;
@@ -55,51 +55,51 @@ struct FloranaThrowerMoby {
 
 typedef struct FloranaThrowerVars {
     u8 pad0[0x30];
-    /* 0x030 */ f32 unk_30;
-    /* 0x034 */ s16 unk_34;
+    /* 0x030 */ f32 health;
+    /* 0x034 */ s16 max_health;
     u8 pad36[0xE];
     /* 0x044 */ u8 damage;
     u8 pad45[0x5F];
-    /* 0x0A4 */ f32 unk_A4;
+    /* 0x0A4 */ f32 stop_distance;
     u8 padA8[0x68];
     /* 0x110 */ Vec_34CB58 unk_110;
     /* 0x120 */ s32 unk_120;
     u8 pad124[0x3C];
     /* 0x160 */ u8 unk_160[0xC0];
     /* 0x220 */ Vec_34CB58 unk_220;
-    /* 0x230 */ s32 unk_230;
-    /* 0x234 */ s16 unk_234;
+    /* 0x230 */ s32 target_moby;
+    /* 0x234 */ s16 target_valid;
     u8 pad236[0x6E];
     /* 0x2A4 */ f32 unk_2A4;
     /* 0x2A8 */ f32 unk_2A8;
     u8 pad2AC[0x20];
     /* 0x2CC */ f32 unk_2CC;
-    /* 0x2D0 */ s32 unk_2D0;
+    /* 0x2D0 */ s32 attack_timer;
     u8 pad2D4[0x2];
-    /* 0x2D6 */ s16 unk_2D6;
+    /* 0x2D6 */ s16 react_delay;
     /* 0x2D8 */ s32 unk_2D8;
     u8 pad2DC[0xC];
-    /* 0x2E8 */ s32 unk_2E8;
-    /* 0x2EC */ FloranaThrowerMoby* unk_2EC;
+    /* 0x2E8 */ s32 z_speed;
+    /* 0x2EC */ FloranaThrowerMoby* projectile;
     /* 0x2F0 */ Vec_34CB58 unk_2F0;
     /* 0x300 */ Vec_34CB58 unk_300;
     u8 pad310[0x60C];
-    /* 0x91C */ s32 unk_91C;
-    /* 0x920 */ s32 unk_920;
+    /* 0x91C */ s32 cuboid_index;
+    /* 0x920 */ s32 phase;
     u8 pad924[0x4];
-    /* 0x928 */ s32 unk_928;
-    /* 0x92C */ s32 unk_92C;
+    /* 0x928 */ s32 last_health;
+    /* 0x92C */ s32 moby_group;
     u8 pad930[0x4];
-    /* 0x934 */ s32 unk_934;
+    /* 0x934 */ s32 cuboid_index2;
     u8 pad938[0x4];
-    /* 0x93C */ s32 unk_93C;
+    /* 0x93C */ s32 intro_cuboid;
     /* 0x940 */ u8 unk_940[0x68];
     /* 0x9A8 */ f32 unk_9A8;
     u8 pad9AC[0x14];
     /* 0x9C0 */ Vec_34CB58 unk_9C0;
     u8 pad9D0[0x4];
-    /* 0x9D4 */ s32 unk_9D4;
-    /* 0x9D8 */ s32 unk_9D8;
+    /* 0x9D4 */ s32 timer;
+    /* 0x9D8 */ s32 timer2;
     u8 pad9DC[0x60];
     /* 0xA3C */ s32 unk_A3C;
 } FloranaThrowerVars;
@@ -240,18 +240,18 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
 
     v = (FloranaThrowerVars *)s->pv;
     if (florana_thrower_pre_update_us((u8 *)s)) {
-        moby_remove_us(v->unk_2EC);
-        v->unk_2EC = 0;
+        moby_remove_us(v->projectile);
+        v->projectile = 0;
         moby_remove_us(s);
         return;
     }
-    if (v->unk_30 <= 0.0f) {
+    if (v->health <= 0.0f) {
         hero_us.invulnerable_frames = 3;
     }
     fl = popup_seen_bits_us;
     if ((fl->unk_6C & 0x2000) && D_L02_001DE540_sda < 5) {
-        moby_remove_us(v->unk_2EC);
-        v->unk_2EC = 0;
+        moby_remove_us(v->projectile);
+        v->projectile = 0;
         moby_remove_us(s);
         return;
     }
@@ -267,49 +267,49 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
     switch (s->state2) {
     case 0:
         if (moby_substate_entered(s)) {
-            v->unk_2D6 = rand_int_us(0, 30);
+            v->react_delay = rand_int_us(0, 30);
         }
         if (v->unk_2CC == 0.0f) {
-            s->unk_98 = 0;
-            s->unk_34 = (s->unk_34 | 0x41) & 0xEFFF;
+            s->collision = 0;
+            s->mode_flags = (s->mode_flags | 0x41) & 0xEFFF;
             moby_sounds_stop(s, 1);
-            v->unk_2EC->unk_34 |= 0x41;
-            v->unk_2EC->unk_34 &= 0xEFFF;
-            v->unk_2EC->unk_98 = 0;
-            moby_sounds_stop(v->unk_2EC, 1);
-            if (!(vec_distance_xy_us(&s->pos, &((struct FloranaThrowerMoby *)hero_us.body_moby)->pos) < 10.0f) && !point_in_shape_group(&hero_us.pos, v->unk_93C)) {
+            v->projectile->mode_flags |= 0x41;
+            v->projectile->mode_flags &= 0xEFFF;
+            v->projectile->collision = 0;
+            moby_sounds_stop(v->projectile, 1);
+            if (!(vec_distance_xy_us(&s->pos, &((struct FloranaThrowerMoby *)hero_us.body_moby)->pos) < 10.0f) && !point_in_shape_group(&hero_us.pos, v->intro_cuboid)) {
             } else if (popup_queue_push_us(popup_queue_florana_us, 0x6B)) {
                 popup_queue_show_next_us(popup_queue_florana_us);
                 moby_set_state(s, 3, 5);
-                s->unk_98 = 0;
-                s->unk_34 = (s->unk_34 | 0x41) & 0xEFFF;
+                s->collision = 0;
+                s->mode_flags = (s->mode_flags | 0x41) & 0xEFFF;
                 moby_sounds_stop(s, 1);
-                v->unk_2EC->unk_34 |= 0x41;
-                v->unk_2EC->unk_34 &= 0xEFFF;
-                v->unk_2EC->unk_98 = 0;
-                moby_sounds_stop(v->unk_2EC, 1);
+                v->projectile->mode_flags |= 0x41;
+                v->projectile->mode_flags &= 0xEFFF;
+                v->projectile->collision = 0;
+                moby_sounds_stop(v->projectile, 1);
             }
         }
-        if (v->unk_234 == 1 && timer_tick_short_us(&v->unk_2D6)) {
+        if (v->target_valid == 1 && timer_tick_short_us(&v->react_delay)) {
             moby_set_state(s, 0x11, 2);
-            if (s->unk_43 != 0x10) {
+            if (s->cur_seq != 0x10) {
                 moby_anim_blend_us(s, 0x10, 0, 10);
             }
             break;
         }
         if (v->unk_2D8 != 0) {
-            if (timer_tick_short_us(&v->unk_2D6)) {
+            if (timer_tick_short_us(&v->react_delay)) {
                 moby_set_state(s, 4, 1);
                 v->unk_2D8 = 0;
-                if (v->unk_2D0 < 300) {
-                    v->unk_2D0 = rand_int_us(0x1E0, 0x258);
+                if (v->attack_timer < 300) {
+                    v->attack_timer = rand_int_us(0x1E0, 0x258);
                 }
             }
         }
         break;
     case 4:
-        s->unk_98 = 0;
-        s->unk_34 = (s->unk_34 | 0x41) & 0xEFFF;
+        s->collision = 0;
+        s->mode_flags = (s->mode_flags | 0x41) & 0xEFFF;
         moby_sounds_stop(s, 1);
         if (!game_mode_in_cutscene()) {
             jointMatrix.a.z = 315.0f;
@@ -319,22 +319,22 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
             jointMatrix.b.x = 0.0f;
             jointMatrix.b.y = 0.0f;
             hero_teleport(&jointMatrix.a, &jointMatrix.b, 0, 1);
-            if (v->unk_2EC) {
-                moby_remove_us(v->unk_2EC);
-                v->unk_2EC = 0;
+            if (v->projectile) {
+                moby_remove_us(v->projectile);
+                v->projectile = 0;
             }
             D_001426E7[0] = 1;
             objectives_refresh_all_us();
             hero_item_grant(3);
             objectives_refresh_all_us();
             hero_us.pickup_reach = 2.125f;
-            if (s->unk_B2 & 1) {
-                if (((moby_kill_counts_us[((s16)s->unk_B2 >> 1) + (D_001D545C_sda << 10)] >> 4) & 7) != 7) {
-                    moby_kill_counts_us[((s16)s->unk_B2 >> 1) + (D_001D545C_sda << 10)] += 0x10;
+            if (s->uid & 1) {
+                if (((moby_kill_counts_us[((s16)s->uid >> 1) + (D_001D545C_sda << 10)] >> 4) & 7) != 7) {
+                    moby_kill_counts_us[((s16)s->uid >> 1) + (D_001D545C_sda << 10)] += 0x10;
                 }
             } else {
-                if ((moby_kill_counts_us[((s16)s->unk_B2 >> 1) + (D_001D545C_sda << 10)] & 7) != 7) {
-                    moby_kill_counts_us[((s16)s->unk_B2 >> 1) + (D_001D545C_sda << 10)] += 1;
+                if ((moby_kill_counts_us[((s16)s->uid >> 1) + (D_001D545C_sda << 10)] & 7) != 7) {
+                    moby_kill_counts_us[((s16)s->uid >> 1) + (D_001D545C_sda << 10)] += 1;
                 }
             }
             progress_flag_set(s->flag);
@@ -347,7 +347,7 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
         break;
     case 5:
         if (!game_mode_in_cutscene()) {
-            FloranaCuboid *rec = (FloranaCuboid *)((u8 *)cuboids_florana_us + (v->unk_934 << 7));
+            FloranaCuboid *rec = (FloranaCuboid *)((u8 *)cuboids_florana_us + (v->cuboid_index2 << 7));
             r = fog_red_florana_us;
             g = fog_green_florana_us;
             bl = fog_blue_florana_us;
@@ -358,17 +358,17 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
             D_L02_001DE3E6_sda = bl;
             objectives_refresh_all_us();
             message_show(0xC7A, -1, 0);
-            if (v->unk_2EC) {
-                moby_remove_us(v->unk_2EC);
-                v->unk_2EC = 0;
+            if (v->projectile) {
+                moby_remove_us(v->projectile);
+                v->projectile = 0;
             }
-            if (s->unk_B2 & 1) {
-                if (((moby_kill_counts_us[((s16)s->unk_B2 >> 1) + (D_001D545C_sda << 10)] >> 4) & 7) != 7) {
-                    moby_kill_counts_us[((s16)s->unk_B2 >> 1) + (D_001D545C_sda << 10)] += 0x10;
+            if (s->uid & 1) {
+                if (((moby_kill_counts_us[((s16)s->uid >> 1) + (D_001D545C_sda << 10)] >> 4) & 7) != 7) {
+                    moby_kill_counts_us[((s16)s->uid >> 1) + (D_001D545C_sda << 10)] += 0x10;
                 }
             } else {
-                if ((moby_kill_counts_us[((s16)s->unk_B2 >> 1) + (D_001D545C_sda << 10)] & 7) != 7) {
-                    moby_kill_counts_us[((s16)s->unk_B2 >> 1) + (D_001D545C_sda << 10)] += 1;
+                if ((moby_kill_counts_us[((s16)s->uid >> 1) + (D_001D545C_sda << 10)] & 7) != 7) {
+                    moby_kill_counts_us[((s16)s->uid >> 1) + (D_001D545C_sda << 10)] += 1;
                 }
             }
             progress_flag_set(s->flag);
@@ -377,9 +377,9 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
         }
         break;
     case 1:
-        if (v->unk_234 == 1) {
+        if (v->target_valid == 1) {
             moby_set_state(s, 0xD, 2);
-        } else if (v->unk_2D0 == 0) {
+        } else if (v->attack_timer == 0) {
             moby_set_state(s, 3, 0);
         }
         break;
@@ -396,26 +396,26 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
             camera_transform_florana_us->unk_144 = s;
             camera_transform_florana_us->unk_148 = 0;
         }
-        if (v->unk_920 == 0) {
-            if (v->unk_30 < (f32)v->unk_34 * 0.6666f) {
+        if (v->phase == 0) {
+            if (v->health < (f32)v->max_health * 0.6666f) {
                 if (s->state != 15) {
                     if (s->state != 16 && s->state != 8 && s->state != 5 && s->state != 6 && s->state != 9 && s->state != 7) {
-                        v->unk_920 = 1;
+                        v->phase = 1;
                         moby_set_state(s, 5, -1);
-                        if (s->unk_43 != 8) {
+                        if (s->cur_seq != 8) {
                             moby_anim_blend_us(s, 8, 0, 10);
                         }
                     }
                 }
             }
         }
-        if (v->unk_920 == 1) {
-            if (v->unk_30 < (f32)v->unk_34 * 0.3333f) {
+        if (v->phase == 1) {
+            if (v->health < (f32)v->max_health * 0.3333f) {
                 if (s->state != 15) {
                     if (s->state != 16 && s->state != 8 && s->state != 5 && s->state != 6 && s->state != 9 && s->state != 7) {
-                        v->unk_920 = 2;
+                        v->phase = 2;
                         moby_set_state(s, 5, -1);
-                        if (s->unk_43 != 8) {
+                        if (s->cur_seq != 8) {
                             moby_anim_blend_us(s, 8, 0, 10);
                         }
                     }
@@ -438,7 +438,7 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
                 }
             }
         }
-        if (v->unk_234 == 1) {
+        if (v->target_valid == 1) {
             DropAheadCheckFl2 *fl2 = popup_seen_bits_us;
             if (!(fl2->unk_6C & 0x1000) && popup_queue_push_us(popup_queue_florana_us, 0x6C)) {
                 popup_queue_show_next_us(popup_queue_florana_us);
@@ -453,16 +453,16 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
     case 8:
         if (!game_mode_in_cutscene()) {
             {
-                FloranaCuboid *rec = (FloranaCuboid *)((u8 *)cuboids_florana_us + (v->unk_934 << 7));
+                FloranaCuboid *rec = (FloranaCuboid *)((u8 *)cuboids_florana_us + (v->cuboid_index2 << 7));
                 hero_teleport(&rec->position, &rec->angles, 0, 1);
             }
-            s->unk_34 &= 0xFFBE;
-            s->unk_34 |= ((struct FloranaThrowerRecord *)s->unk_24)->unk_44 & 0x1000;
-            s->unk_98 = ((struct FloranaThrowerRecord *)s->unk_24)->unk_10;
+            s->mode_flags &= 0xFFBE;
+            s->mode_flags |= ((struct FloranaThrowerRecord *)s->pclass)->unk_44 & 0x1000;
+            s->collision = ((struct FloranaThrowerRecord *)s->pclass)->unk_10;
             D_001426E6[0] = 1;
             objectives_refresh_all_us();
             moby_set_state(s, 0x11, 2);
-            if (s->unk_43 != 0x10) {
+            if (s->cur_seq != 0x10) {
                 moby_anim_blend_us(s, 0x10, 0, 10);
             }
         }
@@ -475,16 +475,16 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
         }
         if (one <= screen_fade_level_florana_us) {
             {
-                FloranaCuboid *rec = (FloranaCuboid *)((u8 *)cuboids_florana_us + (v->unk_934 << 7));
+                FloranaCuboid *rec = (FloranaCuboid *)((u8 *)cuboids_florana_us + (v->cuboid_index2 << 7));
                 hero_teleport(&rec->position, &rec->angles, 0, 1);
             }
-            s->unk_34 &= 0xFFBE;
-            s->unk_34 |= ((struct FloranaThrowerRecord *)s->unk_24)->unk_44 & 0x1000;
-            s->unk_98 = ((struct FloranaThrowerRecord *)s->unk_24)->unk_10;
+            s->mode_flags &= 0xFFBE;
+            s->mode_flags |= ((struct FloranaThrowerRecord *)s->pclass)->unk_44 & 0x1000;
+            s->collision = ((struct FloranaThrowerRecord *)s->pclass)->unk_10;
             D_001426E6[0] = 1;
             objectives_refresh_all_us();
             moby_set_state(s, 0x11, 2);
-            if (s->unk_43 != 0x10) {
+            if (s->cur_seq != 0x10) {
                 moby_anim_blend_us(s, 0x10, 0, 10);
             }
         }
@@ -493,7 +493,7 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
     case 3: {
         s32 flags;
         f32 h;
-        if (v->unk_30 <= 0.0f) {
+        if (v->health <= 0.0f) {
             moby_substate_entered(s);
             if (sound_stream_state_us.channels[1].state == 0 && sound_stream_state_us.channels[2].state == 3 && sound_stream_state_us.channels[2].track < 0x1B58) {
                 dead = 1;
@@ -512,24 +512,24 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
                 s->pos.z = h;
             }
         }
-        if (v->unk_30 <= 0.0f) {
+        if (v->health <= 0.0f) {
             hero_us.pickup_reach = 50.0f;
         }
-        if (v->unk_30 <= 0.0f && (s->unk_60 & 2) && hero_us.health > 0 && hero_us.state != 0x6A && hero_us.state != 0x7D && hero_us.state != 0x7E) {
+        if (v->health <= 0.0f && (s->anim_flags & 2) && hero_us.health > 0 && hero_us.state != 0x6A && hero_us.state != 0x7D && hero_us.state != 0x7E) {
             if (popup_queue_push_us(popup_queue_florana_us, 0x6D)) {
                 popup_queue_push_us(popup_queue_florana_us, 0x6E);
                 popup_queue_show_next_us(popup_queue_florana_us);
                 moby_killed_us((s32)s, 0, 3);
                 moby_set_state(s, 3, 4);
-                s->unk_48 = 0.0f;
+                s->anim_speed = 0.0f;
             }
             florana_thrower_die(s);
             return;
         }
         if (flags & 2) {
-            if (0.0f < v->unk_30) {
+            if (0.0f < v->health) {
                 moby_set_state(s, 0x11, 2);
-                if (s->unk_43 != 0x10) {
+                if (s->cur_seq != 0x10) {
                     moby_anim_blend_us(s, 0x10, 0, 10);
                 }
             }
@@ -553,7 +553,7 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
                 }
             }
         }
-        if (s->unk_60 & 2) {
+        if (s->anim_flags & 2) {
             s->pos = v->unk_300;
         }
         break;
@@ -563,7 +563,7 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
         f32 ang, pit;
         struct HeroPositionRecord *hp;
         s32 on = 0;
-        if (s->unk_43 == 12) {
+        if (s->cur_seq == 12) {
             on = 1;
             hp = hero_position_us;
             if (vec_distance_xy_us(&s->pos, hp) < 8.0f) {
@@ -571,26 +571,26 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
                 ang = angle_between_us(s->angle, fast_atan2_us(hr->pickup_point.x - s->pos.x, hr->pickup_point.y - s->pos.y));
                 if (ang < 1.5707964f) {
                     if (0.01f < vec_length_us(&hp->unk_90)) {
-                        v->unk_9D4 = 120;
+                        v->timer = 120;
                     } else {
-                        timer_tick_us(&v->unk_9D4);
+                        timer_tick_us(&v->timer);
                     }
-                } else if (v->unk_9D4 != 0) {
-                    v->unk_9D4 = 0;
+                } else if (v->timer != 0) {
+                    v->timer = 0;
                     v->unk_9C0 = hero_pickup_point_us;
                 }
-            } else if (v->unk_9D4 != 0) {
-                v->unk_9D4 = 0;
+            } else if (v->timer != 0) {
+                v->timer = 0;
                 v->unk_9C0 = hero_pickup_point_us;
             }
-            if (timer_tick_us(&v->unk_9D8)) {
-                v->unk_9D8 = (s32)(rand_range_us(90.0f, 120.0f));
+            if (timer_tick_us(&v->timer2)) {
+                v->timer2 = (s32)(rand_range_us(90.0f, 120.0f));
                 ang = angle_add_us(s->angle, rand_range_us(-90.0f, 90.0f) * 0.017453292f);
                 pit = rand_range_us(0.0f, 30.0f) * 0.017453292f;
                 dir_from_angles_us(&v->unk_9C0, 6.0f, ang, pit);
                 vec_add_ab(&v->unk_9C0, &v->unk_9C0, &s->pos);
             }
-            if (v->unk_9D4 != 0) {
+            if (v->timer != 0) {
                 k1 = 0.04f;
                 k2 = 0.3f;
                 jointMatrix.a = hero_pickup_point_us;
@@ -624,16 +624,16 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
     case 5: {
         FloranaCuboid *rec;
         if (moby_state_entered(s)) {
-            v->unk_A4 = 0.1f;
+            v->stop_distance = 0.1f;
             walker_set_params(s, 0.004444444552f, 0.1000000089f, 0.00698131742f, 0.209439531f);
         }
-        rec = (FloranaCuboid *)((u8 *)cuboids_florana_us + (v->unk_91C << 7));
+        rec = (FloranaCuboid *)((u8 *)cuboids_florana_us + (v->cuboid_index << 7));
         walker_step_facing_point(s, &rec->position);
-        if (vec_distance_xy_us(&s->pos, &rec->position) <= v->unk_A4) {
-            v->unk_A4 = 0.5f;
-            florana_thrower_group_show(s, v->unk_920);
+        if (vec_distance_xy_us(&s->pos, &rec->position) <= v->stop_distance) {
+            v->stop_distance = 0.5f;
+            florana_thrower_group_show(s, v->phase);
             moby_set_state(s, 6, -1);
-            if (s->unk_43 != 2) {
+            if (s->cur_seq != 2) {
                 moby_anim_blend_us(s, 2, 0, 10);
             }
             walker_set_params(s, 0.004444444552f, 0.1000000089f, 0.02152572758f, 0.7912159562f);
@@ -644,18 +644,18 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
         if (moby_state_entered(s)) {
             v->unk_2F0 = s->pos;
         }
-        if (s->unk_42 == 2) {
+        if (s->prev_seq == 2) {
             f32 distance = moby_anim_frame_number(s);
             jointMatrix.a = s->pos;
             if (6.0f < distance && distance < 15.0f) {
-                approach_eased_us(&jointMatrix.a.z, v->unk_2F0.z + 2.5f, &v->unk_2E8, 0.8333334f, 0.8333334f, 1.1111112f);
+                approach_eased_us(&jointMatrix.a.z, v->unk_2F0.z + 2.5f, &v->z_speed, 0.8333334f, 0.8333334f, 1.1111112f);
                 vec_sub_ab(&jointMatrix.b, &jointMatrix.a, &s->pos);
                 walker_move_by(s, &jointMatrix.b);
-                walker_turn_towards(s, ((FloranaCuboid *)((u8 *)cuboids_florana_us + (v->unk_91C << 7)))->angles.z);
+                walker_turn_towards(s, ((FloranaCuboid *)((u8 *)cuboids_florana_us + (v->cuboid_index << 7)))->angles.z);
             }
             if (anim_frame_reached_us(s, 22.0f)) {
-                v->unk_2E8 = 0;
-                if (s->unk_43 != 4) {
+                v->z_speed = 0;
+                if (s->cur_seq != 4) {
                     moby_anim_blend_us(s, 4, 5, 6);
                 }
                 moby_set_state(s, 7, -1);
@@ -663,23 +663,23 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
         }
         break;
     case 7:
-        if (s->unk_60 & 2) {
+        if (s->anim_flags & 2) {
             moby_set_state(s, 8, -1);
-            if (s->unk_43 != 3) {
+            if (s->cur_seq != 3) {
                 moby_anim_blend_us(s, 3, 0, 3);
             }
         }
         break;
     case 8:
-        if (!moby_group_count(v->unk_92C, -1, 0) || s->unk_96 >= 0x169) {
+        if (!moby_group_count(v->moby_group, -1, 0) || s->state_time >= 0x169) {
             moby_set_state(s, 9, -1);
-            if (s->unk_43 != 5) {
+            if (s->cur_seq != 5) {
                 moby_anim_blend_us(s, 5, 0, 3);
             }
         }
         break;
     case 9:
-        if (s->unk_42 == 5) {
+        if (s->prev_seq == 5) {
             f32 distance = moby_anim_frame_number(s);
             f32 t;
             Vec_34CB58 *pp = &s->pos;
@@ -687,20 +687,20 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
             if (0.0f < distance && distance < 5.0f) {
                 f32 *pz = &jointMatrix.a.z;
                 t = raycast_down_height_us(pp, 0, 0.5f, 0);
-                approach_eased_us(pz, t, &v->unk_2E8, 0.125f, 0.25f, 0.5f);
+                approach_eased_us(pz, t, &v->z_speed, 0.125f, 0.25f, 0.5f);
                 vec_sub_ab(&jointMatrix.b, &jointMatrix.a, &s->pos);
                 walker_move_by(s, &jointMatrix.b);
             }
-            if (s->unk_60 & 2) {
+            if (s->anim_flags & 2) {
                 moby_set_state(s, 0xD, -1);
-                if (s->unk_43 != 8) {
+                if (s->cur_seq != 8) {
                     moby_anim_blend_us(s, 8, 0, 10);
                 }
             }
         }
         break;
     case 10:
-        if (s->unk_42 == 10) {
+        if (s->prev_seq == 10) {
             f32 dist = moby_anim_frame_number(s);
             jointMatrix.a = s->pos;
             if (5.0f < dist && dist < 14.0f) {
@@ -713,7 +713,7 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
                 walker_move_by(s, &jointMatrix.d);
             }
             if (anim_frame_reached_us(s, 16.0f)) {
-                if (s->unk_43 != 9) {
+                if (s->cur_seq != 9) {
                     moby_anim_blend_us(s, 9, 0, 10);
                 }
                 moby_set_state(s, 0xE, -1);
@@ -721,7 +721,7 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
         }
         break;
     case 11:
-        if (s->unk_42 == 11) {
+        if (s->prev_seq == 11) {
             f32 dist = moby_anim_frame_number(s);
             jointMatrix.a = s->pos;
             if (5.0f < dist && dist < 14.0f) {
@@ -734,7 +734,7 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
                 walker_move_by(s, &jointMatrix.d);
             }
             if (anim_frame_reached_us(s, 15.0f)) {
-                if (s->unk_43 != 9) {
+                if (s->cur_seq != 9) {
                     moby_anim_blend_us(s, 9, 0, 10);
                 }
                 moby_set_state(s, 0xE, -1);
@@ -742,7 +742,7 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
         }
         break;
     case 12:
-        if (s->unk_42 == 11) {
+        if (s->prev_seq == 11) {
             f32 dist = moby_anim_frame_number(s);
             jointMatrix.a = s->pos;
             if (5.0f < dist && dist < 14.0f) {
@@ -756,7 +756,7 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
                 walker_turn_towards(s, fast_atan2_us(v->unk_220.x - s->pos.x, v->unk_220.y - s->pos.y));
             }
             if (anim_frame_reached_us(s, 15.0f)) {
-                if (s->unk_43 != 9) {
+                if (s->cur_seq != 9) {
                     moby_anim_blend_us(s, 9, 0, 10);
                 }
                 moby_set_state(s, 0xE, -1);
@@ -767,17 +767,17 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
         if (moby_state_entered(s)) {
             v->unk_2F0 = s->pos;
         }
-        if (s->unk_42 == 2) {
+        if (s->prev_seq == 2) {
             f32 distance = moby_anim_frame_number(s);
             jointMatrix.a = s->pos;
             if (6.0f < distance && distance < 15.0f) {
-                approach_eased_us(&jointMatrix.a.z, v->unk_2F0.z + 2.5f, &v->unk_2E8, 0.8333334f, 0.8333334f, 1.1111112f);
+                approach_eased_us(&jointMatrix.a.z, v->unk_2F0.z + 2.5f, &v->z_speed, 0.8333334f, 0.8333334f, 1.1111112f);
                 vec_sub_ab(&jointMatrix.b, &jointMatrix.a, &s->pos);
                 walker_move_by(s, &jointMatrix.b);
             }
             if (anim_frame_reached_us(s, 15.0f)) {
-                v->unk_2E8 = 0;
-                if (s->unk_43 != 5) {
+                v->z_speed = 0;
+                if (s->cur_seq != 5) {
                     moby_anim_blend_us(s, 5, 0, 0);
                 }
                 moby_set_state(s, 9, -1);
@@ -794,24 +794,24 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
         if (vec_distance_xy_us(&s->pos, &v->unk_220) < 4.0f) {
             if (angle_between_us(s->angle, fast_atan2_us(v->unk_220.x - s->pos.x, v->unk_220.y - s->pos.y)) < 0.17453292f) {
                 moby_set_state(s, 0xF, -1);
-                if (s->unk_43 != 0xE) {
+                if (s->cur_seq != 0xE) {
                     moby_anim_blend_us(s, 0xE, 3, 6);
                 }
             }
         }
-        if (fabs_asm((f32)v->unk_928 - v->unk_30) > 6.0f && v->unk_920 != 0) {
+        if (fabs_asm((f32)v->last_health - v->health) > 6.0f && v->phase != 0) {
             if (angle_between_us(s->angle, fast_atan2_us(v->unk_220.x - s->pos.x, v->unk_220.y - s->pos.y)) < 0.43633232f) {
                 moby_set_state(s, 0x11, -1);
-                if (s->unk_43 != 0x10) {
+                if (s->cur_seq != 0x10) {
                     moby_anim_blend_us(s, 0x10, 0, 6);
                 }
             }
         }
-        if (v->unk_920 == 2) {
+        if (v->phase == 2) {
             if (vec_distance_xy_us(&s->pos, &v->unk_220) < 13.0f) {
                 if (angle_between_us(s->angle, fast_atan2_us(v->unk_220.x - s->pos.x, v->unk_220.y - s->pos.y)) < 0.43633232f) {
                     moby_set_state(s, 0x11, -1);
-                    if (s->unk_43 != 0x10) {
+                    if (s->cur_seq != 0x10) {
                         moby_anim_blend_us(s, 0x10, 0, 6);
                     }
                 }
@@ -822,7 +822,7 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
         if (moby_state_entered(s)) {
             qzero(&v->unk_110);
             v->unk_120 = 0;
-            v->unk_928 = (s32)v->unk_30;
+            v->last_health = (s32)v->health;
             walker_set_params(s, 0.002222222276f, 0.05000000447f, 0.00698131742f, 0.209439531f);
         }
         if (4.25f <= vec_distance_xy_us(&s->pos, &v->unk_220)) {
@@ -833,51 +833,51 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
         if (vec_distance_xy_us(&s->pos, &v->unk_220) < 4.25f) {
             if (angle_between_us(s->angle, fast_atan2_us(v->unk_220.x - s->pos.x, v->unk_220.y - s->pos.y)) < 0.17453292f) {
                 moby_set_state(s, 0xF, -1);
-                if (s->unk_43 != 0xE) {
+                if (s->cur_seq != 0xE) {
                     moby_anim_blend_us(s, 0xE, 3, 6);
                 }
             }
         }
         if (8.0f < vec_distance_xy_us(&s->pos, &v->unk_220)) {
             moby_set_state(s, 0xD, -1);
-            if (s->unk_43 != 8) {
+            if (s->cur_seq != 8) {
                 moby_anim_blend_us(s, 8, 0, 10);
             }
         }
-        if (3.0f < fabs_asm((f32)v->unk_928 - v->unk_30)) {
+        if (3.0f < fabs_asm((f32)v->last_health - v->health)) {
             moby_set_state(s, 0xD, -1);
-            if (s->unk_43 != 8) {
+            if (s->cur_seq != 8) {
                 moby_anim_blend_us(s, 8, 0, 6);
             }
         }
-        if (s->unk_94 >= 0xA && s->unk_94 <= 0xC) {
-            if (v->unk_920 == 2) {
+        if (s->prev_state >= 0xA && s->prev_state <= 0xC) {
+            if (v->phase == 2) {
                 if (hero_us.state != 0x13 || 4.5f < vec_distance_xy_us(&s->pos, &v->unk_220) ||
                     angle_between_us(((struct FloranaThrowerMoby *)hero_us.body_moby)->angle, fast_atan2_us(s->pos.x - ((struct FloranaThrowerMoby *)hero_us.body_moby)->pos.x, s->pos.y - ((struct FloranaThrowerMoby *)hero_us.body_moby)->pos.y)) < 0.43633232f) {
                     moby_set_state(s, 0x11, -1);
-                    if (s->unk_43 != 0x10) {
+                    if (s->cur_seq != 0x10) {
                         moby_anim_blend_us(s, 0x10, 0, 6);
                     }
                 }
             }
         }
-        if (v->unk_920 != 0) {
+        if (v->phase != 0) {
             if (hero_us.state == 0x13) {
                 if (vec_distance_xy_us(&s->pos, &v->unk_220) < 4.5f) {
                     if (angle_between_us(((struct FloranaThrowerMoby *)hero_us.body_moby)->angle, fast_atan2_us(s->pos.x - ((struct FloranaThrowerMoby *)hero_us.body_moby)->pos.x, s->pos.y - ((struct FloranaThrowerMoby *)hero_us.body_moby)->pos.y)) < 0.43633232f) {
                         DropAheadCheckView *e = &D_L02_002F3D90[hero_us.attack_record];
-                        if (e->unk_04 == 0 && s->unk_94 != 0xB) {
-                            if (s->unk_43 != 0xB) {
+                        if (e->unk_04 == 0 && s->prev_state != 0xB) {
+                            if (s->cur_seq != 0xB) {
                                 moby_anim_blend_us(s, 0xB, 4, 3);
                             }
                             moby_set_state(s, 0xB, -1);
                         } else if (e->unk_04 == 1 && hero_us.anim_frame < 13.0f) {
-                            if (s->unk_43 != 0xA) {
+                            if (s->cur_seq != 0xA) {
                                 moby_anim_blend_us(s, 0xA, 4, 3);
                             }
                             moby_set_state(s, 0xA, -1);
                         } else if (e->unk_04 == 2 && hero_us.anim_frame < 8.0f) {
-                            if (s->unk_43 != 0xB) {
+                            if (s->cur_seq != 0xB) {
                                 moby_anim_blend_us(s, 0xB, 4, 3);
                             }
                             moby_set_state(s, 0xC, -1);
@@ -889,7 +889,7 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
                 if (angle_between_us(((struct FloranaThrowerMoby *)hero_us.body_moby)->angle, fast_atan2_us(s->pos.x - ((struct FloranaThrowerMoby *)hero_us.body_moby)->pos.x, s->pos.y - ((struct FloranaThrowerMoby *)hero_us.body_moby)->pos.y)) < 0.43633232f) {
                     if (hero_us.state_timer >= 11) {
                         if (hero_us.state_timer < 30) {
-                            if (s->unk_43 != 0xB) {
+                            if (s->cur_seq != 0xB) {
                                 moby_anim_blend_us(s, 0xB, 4, 3);
                             }
                             moby_set_state(s, 0xB, -1);
@@ -918,23 +918,23 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
             vec_add_ab(&e, &f, &jointMatrix.d);
             ball_damage_pushed(s, e.radius, 0.5f, 1, (f32)v->damage, 2.5f, 0, 1, 0);
         }
-        if (v->unk_920 != 0) {
-            if (hero_us.state == 0x13 && (dist < 20.0f || s->unk_42 != 0xE) &&
+        if (v->phase != 0) {
+            if (hero_us.state == 0x13 && (dist < 20.0f || s->prev_seq != 0xE) &&
                 vec_distance_xy_us(&s->pos, &hero_us.pos) < 4.5f &&
                 angle_between_us(((struct FloranaThrowerMoby *)hero_us.body_moby)->angle, fast_atan2_us(s->pos.x - ((struct FloranaThrowerMoby *)hero_us.body_moby)->pos.x, s->pos.y - ((struct FloranaThrowerMoby *)hero_us.body_moby)->pos.y)) < 0.43633232f) {
                 DropAheadCheckView *en = &D_L02_002F3D90[hero_us.attack_record];
                 if (en->unk_04 != 1 && en->unk_04 != 2) {
-                    if (s->unk_43 != 0xB) {
+                    if (s->cur_seq != 0xB) {
                         moby_anim_blend_us(s, 0xB, 5, 2);
                     }
                     moby_set_state(s, 0xB, -1);
                 }
-            } else if ((dist < 20.0f || s->unk_42 != 0xE) &&
+            } else if ((dist < 20.0f || s->prev_seq != 0xE) &&
                        ((hero_us.state == 0x14 && vec_distance_xy_us(&s->pos, &v->unk_220) < 4.5f) || hero_us.state == 0x15)) {
                 if (angle_between_us(((struct FloranaThrowerMoby *)hero_us.body_moby)->angle, fast_atan2_us(s->pos.x - ((struct FloranaThrowerMoby *)hero_us.body_moby)->pos.x, s->pos.y - ((struct FloranaThrowerMoby *)hero_us.body_moby)->pos.y)) < 0.43633232f) {
                     if (hero_us.state_timer >= 11) {
                         if (hero_us.state_timer < 30) {
-                            if (s->unk_43 != 0xB) {
+                            if (s->cur_seq != 0xB) {
                                 moby_anim_blend_us(s, 0xB, 4, 3);
                             }
                             moby_set_state(s, 0xB, -1);
@@ -945,13 +945,13 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
         }
         if (anim_frame_reached_us(s, 50.0f)) {
             s32 r;
-            if (s->unk_43 != 9) {
+            if (s->cur_seq != 9) {
                 moby_anim_blend_us(s, 9, 0, 10);
             }
             moby_set_state(s, 0xE, -1);
             if ((struct FloranaThrowerMoby *)hero_us.attacker == s || rand_below_us(3) == 0) {
                 moby_set_state(s, 0x15, -1);
-                if (s->unk_43 != 0xD) {
+                if (s->cur_seq != 0xD) {
                     moby_anim_blend_us(s, 0xD, 0, 10);
                 }
             }
@@ -988,14 +988,14 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
             vec_add_ab(&e, &f, &jointMatrix.d);
             ball_damage_pushed(s, e.radius, 0.5f, 1, (f32)v->damage, 2.0f, 0, 1, 0);
         }
-        if (s->unk_60 & 2) {
-            if (s->unk_43 != 9) {
+        if (s->anim_flags & 2) {
+            if (s->cur_seq != 9) {
                 moby_anim_blend_us(s, 9, 0, 10);
             }
             moby_set_state(s, 0xE, -1);
             if ((struct FloranaThrowerMoby *)hero_us.attacker == s || rand_below_us(3) == 0) {
                 moby_set_state(s, 0x15, -1);
-                if (s->unk_43 != 0xD) {
+                if (s->cur_seq != 0xD) {
                     moby_anim_blend_us(s, 0xD, 0, 10);
                 }
             }
@@ -1003,29 +1003,29 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
         break;
     }
     case 21:
-        if (s->unk_60 & 2) {
+        if (s->anim_flags & 2) {
             moby_set_state(s, 0xE, -1);
-            if (s->unk_43 != 9) {
+            if (s->cur_seq != 9) {
                 moby_anim_blend_us(s, 9, 0, 10);
             }
         }
-        if (v->unk_920 != 0) {
+        if (v->phase != 0) {
             if (hero_us.state == 0x13) {
                 if (vec_distance_xy_us(&s->pos, &v->unk_220) < 4.5f) {
                     if (angle_between_us(((struct FloranaThrowerMoby *)hero_us.body_moby)->angle, fast_atan2_us(s->pos.x - ((struct FloranaThrowerMoby *)hero_us.body_moby)->pos.x, s->pos.y - ((struct FloranaThrowerMoby *)hero_us.body_moby)->pos.y)) < 0.43633232f) {
                         DropAheadCheckView *e = &D_L02_002F3D90[hero_us.attack_record];
-                        if (e->unk_04 == 0 && s->unk_94 != 0xB) {
-                            if (s->unk_43 != 0xB) {
+                        if (e->unk_04 == 0 && s->prev_state != 0xB) {
+                            if (s->cur_seq != 0xB) {
                                 moby_anim_blend_us(s, 0xB, 4, 3);
                             }
                             moby_set_state(s, 0xB, -1);
                         } else if (e->unk_04 == 1 && hero_us.anim_frame < 13.0f) {
-                            if (s->unk_43 != 0xA) {
+                            if (s->cur_seq != 0xA) {
                                 moby_anim_blend_us(s, 0xA, 4, 3);
                             }
                             moby_set_state(s, 0xA, -1);
                         } else if (e->unk_04 == 2 && hero_us.anim_frame < 8.0f) {
-                            if (s->unk_43 != 0xB) {
+                            if (s->cur_seq != 0xB) {
                                 moby_anim_blend_us(s, 0xB, 4, 3);
                             }
                             moby_set_state(s, 0xC, -1);
@@ -1037,7 +1037,7 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
                 if (angle_between_us(((struct FloranaThrowerMoby *)hero_us.body_moby)->angle, fast_atan2_us(s->pos.x - ((struct FloranaThrowerMoby *)hero_us.body_moby)->pos.x, s->pos.y - ((struct FloranaThrowerMoby *)hero_us.body_moby)->pos.y)) < 0.43633232f) {
                     if (hero_us.state_timer >= 11) {
                         if (hero_us.state_timer < 30) {
-                            if (s->unk_43 != 0xB) {
+                            if (s->cur_seq != 0xB) {
                                 moby_anim_blend_us(s, 0xB, 4, 3);
                             }
                             moby_set_state(s, 0xB, -1);
@@ -1049,10 +1049,10 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
         break;
     case 17:
         if (anim_frame_reached_us(s, 16.0f)) {
-            if (s->unk_42 == 0x10) {
-                ThrowerProjectileVars *ch = (ThrowerProjectileVars *)v->unk_2EC->pv;
-                s->unk_BC = 1;
-                v->unk_2EC->state = 0;
+            if (s->prev_seq == 0x10) {
+                ThrowerProjectileVars *ch = (ThrowerProjectileVars *)v->projectile->pv;
+                s->class_byte = 1;
+                v->projectile->state = 0;
                 moby_joint_matrix_us(s, 0, &jointMatrix);
                 ch->unk_14 = 0.06f;
                 if (vec_distance_xy_us(&s->pos, &v->unk_220) < 6.0f) {
@@ -1060,15 +1060,15 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
                 }
                 ch->unk_00 = jointMatrix.a;
                 ch->unk_30 = v->unk_220;
-                ch->unk_20 = v->unk_230;
+                ch->unk_20 = v->target_moby;
                 vec_set_length_us(ch, ch, -1.0f);
                 vec_set_length_us(ch, ch, 0.5833333731f);
-                v->unk_2EC->unk_34 &= 0xFFFD;
-                v->unk_2EC->unk_34 &= 0xFFFB;
+                v->projectile->mode_flags &= 0xFFFD;
+                v->projectile->mode_flags &= 0xFFFB;
             }
         }
         if (anim_frame_reached_us(s, 23.0f)) {
-            if (s->unk_43 != 0x11) {
+            if (s->cur_seq != 0x11) {
                 moby_anim_blend_us(s, 0x11, 0, 10);
             }
             moby_set_state(s, 0x12, -1);
@@ -1085,24 +1085,24 @@ void florana_thrower_update_us(FloranaThrowerMoby *s) {
         }
         break;
     case 18:
-        if (s->unk_BC == 0) {
+        if (s->class_byte == 0) {
             moby_set_state(s, 0x13, -1);
-            if (s->unk_43 != 0x12) {
+            if (s->cur_seq != 0x12) {
                 moby_anim_blend_us(s, 0x12, 0, 2);
             }
-            v->unk_2EC->unk_34 |= 2;
+            v->projectile->mode_flags |= 2;
         }
         break;
     case 19:
-        thrower_projectile_trail_record(v->unk_2EC);
-        draw_callback2_add(thrower_projectile_trail_draw, v->unk_2EC);
-        moby_attach_to_joint(s, (s32)v->unk_2EC, 0, 0);
-        if (s->unk_60 & 2) {
+        thrower_projectile_trail_record(v->projectile);
+        draw_callback2_add(thrower_projectile_trail_draw, v->projectile);
+        moby_attach_to_joint(s, (s32)v->projectile, 0, 0);
+        if (s->anim_flags & 2) {
             moby_set_state(s, 0xE, -1);
-            if (s->unk_43 != 9) {
+            if (s->cur_seq != 9) {
                 moby_anim_blend_us(s, 9, 0, 8);
             }
-            florana_thrower_projectile_trail_clear(v->unk_2EC);
+            florana_thrower_projectile_trail_clear(v->projectile);
         }
         break;
     }

@@ -39,16 +39,16 @@ void walker_move_to(struct Moby *moby, struct WalkerRecord *walker, f32 *goal, f
     f32 *velocity;
 
     if ((walker->flags & 0x10) == 0) {
-        angle_approach(&moby->rotation.z, yaw, walker->goal, walker->slew, walker->accel, &walker->top, 0);
+        angle_approach(&moby->rotation.z, yaw, walker->turn_accel, walker->turn_brake, walker->max_turn_speed, &walker->turn_speed, 0);
     }
     yaw_error = angle_between(moby->rotation.z, yaw);
     if ((walker->flags & 0x10) == 0 && walker->turn_limit < yaw_error) {
         qzero(wanted_velocity);
-        if (walker->top * 25.0f < yaw_error - walker->turn_limit) {
-            walker->unk_9C |= 2;
+        if (walker->turn_speed * 25.0f < yaw_error - walker->turn_limit) {
+            walker->state |= 2;
         }
     } else {
-        walker->unk_9C &= -3;
+        walker->state &= -3;
         if (walker->flags & 0x400) {
             walker->goal_distance = vec_distance(&moby->position, goal);
         } else {
@@ -57,13 +57,13 @@ void walker_move_to(struct Moby *moby, struct WalkerRecord *walker, f32 *goal, f
         if (walker->goal_distance <= walker->stop_distance) {
             qzero(wanted_velocity);
         } else {
-            speed = sqrt_asm((walker->goal_distance - walker->stop_distance) * 2.0f * walker->max_length2);
+            speed = sqrt_asm((walker->goal_distance - walker->stop_distance) * 2.0f * walker->brake);
             max_speed = walker->max_speed;
             if (max_speed < speed) speed = max_speed;
             /* A blocked walker keeps its heading within a limit of the direction away from the
                last contact. */
-            if (walker->timer != 0 && moby->oclass != 0x16BD) {
-                angle = fast_atan2(walker->position.x - moby->position.x, walker->position.y - moby->position.y);
+            if (walker->blocked_frames != 0 && moby->oclass != 0x16BD) {
+                angle = fast_atan2(walker->contact.x - moby->position.x, walker->contact.y - moby->position.y);
                 away_yaw = angle_add(angle, 3.14159012f);
                 yaw = angle_sub(yaw, away_yaw);
                 if (D_L01_001D7DD0_45AAD8 < yaw) yaw = D_L01_001D7DD0_45AAD8;
@@ -80,44 +80,44 @@ void walker_move_to(struct Moby *moby, struct WalkerRecord *walker, f32 *goal, f
             }
         }
     }
-    vec_sub_ab(velocity_change, wanted_velocity, &walker->height);
-    velocity = &walker->height.x;
+    vec_sub_ab(velocity_change, wanted_velocity, &walker->velocity);
+    velocity = &walker->velocity.x;
     if ((walker->flags & 0x400) == 0) *(s32 *)&velocity_change[2] = 0;
     if (vec3_dot(wanted_velocity, velocity) > 0.0f) {
-        vec_clamp_length(velocity_change, walker->max_length);
+        vec_clamp_length(velocity_change, walker->accel);
     } else {
-        vec_clamp_length(velocity_change, walker->max_length2);
+        vec_clamp_length(velocity_change, walker->brake);
     }
-    vec_add_ab(&walker->height, &walker->height, velocity_change);
+    vec_add_ab(&walker->velocity, &walker->velocity, velocity_change);
     if (walker->flags & 0x400) {
-        walker->moved = vec_length(velocity);
+        walker->speed = vec_length(velocity);
     } else {
-        walker->moved = vec_length_xy(velocity);
+        walker->speed = vec_length_xy(velocity);
     }
     if ((walker->flags & 4) == 0) {
         f32 ground_z = walker->ground_z;
         f32 moby_z = moby->position.z;
         if (ground_z < moby_z) {
-            if (walker->counter2 < 2) {
+            if (walker->air_frames < 2) {
                 if (moby_z - ground_z < 0.15f) {
-                    u8 *ground_normal = &walker->normal;
-                    angle = fast_atan2(walker->normal.z, vec_length_xy(ground_normal));
+                    u8 *ground_normal = &walker->ground_normal;
+                    angle = fast_atan2(walker->ground_normal.z, vec_length_xy(ground_normal));
                     if (0.08726646f < angle) {
-                        if (-vec3_dot(velocity, ground_normal) < walker->height.z) {
-                            walker->height.z = -vec3_dot(velocity, ground_normal);
+                        if (-vec3_dot(velocity, ground_normal) < walker->velocity.z) {
+                            walker->velocity.z = -vec3_dot(velocity, ground_normal);
                         }
                     }
                 }
             }
-            walker->height.z = walker->height.z - walker->unk_2C;
-            if (walker->counter == 0) {
-                walker->unk_94 |= 0x20;
+            walker->velocity.z = walker->velocity.z - walker->gravity;
+            if (walker->ground_frames == 0) {
+                walker->status |= 0x20;
             }
         } else {
             f32 height_to_ground = ground_z - moby_z;
-            if (height_to_ground < walker->height.z) walker->height.z = height_to_ground;
-            else if (walker->height.z < 0.0f) walker->height.z = 0.0f;
-            approach_eased_speed(&walker->height.z, walker->ground_z - moby->position.z, 0.016000001f, 0.016000001f, 1.0f);
+            if (height_to_ground < walker->velocity.z) walker->velocity.z = height_to_ground;
+            else if (walker->velocity.z < 0.0f) walker->velocity.z = 0.0f;
+            approach_eased_speed(&walker->velocity.z, walker->ground_z - moby->position.z, 0.016000001f, 0.016000001f, 1.0f);
         }
     }
 }

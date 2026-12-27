@@ -178,7 +178,7 @@ src/us/levels/shared/gameplay/pickups/vendor_draw_weapon_strip.c	func_L01_004BB1
 src/us/levels/shared/gameplay/pickups/vendor_draw_weapon_strip.c	func_L01_004BB1B8	stand-in -1 for the clamps; loop opt hoists it, reload rematerialises it in the block (retail li $a0,-1, 20 in $v1)
 src/us/levels/shared/hero/xp_level_check.c	owned_5138F8	dead arm (special_5138F8 is always 0); its refs give the loop's hoisted 1 retail's register
 src/us/levels/shared/hero/xp_level_check.c	unlocked_5138F8	dead arm (special_5138F8 is always 0); its refs give the loop's hoisted 1 retail's register
-src/us/levels/shared/moby/enemy_take_hit.c	func_L01_0044FCD0	empty asm barrier; without the 50 Hz division the cse copies of *(f32 *)&state->unk_58 and *(f32 *)&health->damage swap $f3/$f4, this one insn of live length restores retail's order
+src/us/levels/shared/moby/enemy_take_hit.c	func_L01_0044FCD0	empty asm barrier; without the 50 Hz division the cse copies of *(f32 *)&state->light_hit_share and *(f32 *)&health->damage swap $f3/$f4, this one insn of live length restores retail's order
 src/us/levels/shared/render/n60_bullet_ember_trail.c	func_L01_0035C620	tex pinned to $s4 and colour to $s1; without the 50 Hz life rescale, plain C gives tex $s5 and the loop counter $s4 (retail swaps them), and pinning tex alone shifts the tail registers by one
 src/us/levels/shared/render/small_missile_flight.c	func_L01_00343330	25 empty asm statements only raise gcse's insn count (expression hash table 451 -> 463 buckets),
 src/us/levels/shared/render/small_missile_flight.c	func_L01_00343330	cls is a second name of hc (s16), so the last three tests use the sign-extended class as retail

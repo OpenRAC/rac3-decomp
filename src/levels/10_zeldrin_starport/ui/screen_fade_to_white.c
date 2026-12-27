@@ -237,7 +237,7 @@ void starport_countdown_controller_update(struct Moby *moby) {
     switch (moby->state) {
     case 0:
         if ((progress_flags[pvars->unk_1C + level_current * 16] & 0x80) && !(progress_flags[pvars->flag + level_current * 16] & 0x80)) {
-            hero_teleport(&*(vu0_q *)&cuboids[pvars->unk_10].position, &*(vu0_q *)&cuboids[pvars->unk_10].angles, 0, 1);
+            hero_teleport(&*(vu0_q *)&cuboids[pvars->cuboid_index5].position, &*(vu0_q *)&cuboids[pvars->cuboid_index5].angles, 0, 1);
             if (level_chunk_current[0] != 1) {
                 level_chunk_load(1, 0);
             }
@@ -256,29 +256,29 @@ void starport_countdown_controller_update(struct Moby *moby) {
     case 1:
         if (level_chunk_current[0] == 1) {
             if (game_mode_starport == 2) {
-                moby_array[pvars->unk_28].mode_flags |= 2;
+                moby_array[pvars->moby_index3].mode_flags |= 2;
                 if (D_L10_001E5F30[0] == 2) {
-                    StarportMoby *a = &moby_array[pvars->unk_28];
+                    StarportMoby *a = &moby_array[pvars->moby_index3];
                     struct StarportCountdownControllerRecord *av;
                     a->in_view = 1;
                     a->mode_flags &= ~1;
                     av = a->pvar;
                     a->pos = *(vu0_q *)&av->unk_70;
                     *(vu0_q *)&a->rot = *(vu0_q *)&av->unk_80;
-                    hero_teleport(&*(vu0_q *)&cuboids[pvars->unk_10].position, &*(vu0_q *)&cuboids[pvars->unk_10].angles, 0x74, 1);
+                    hero_teleport(&*(vu0_q *)&cuboids[pvars->cuboid_index5].position, &*(vu0_q *)&cuboids[pvars->cuboid_index5].angles, 0x74, 1);
                 } else {
-                    moby_array[pvars->unk_28].mode_flags |= 1;
-                    moby_array[pvars->unk_28].in_view = 0;
-                    moby_array[pvars->unk_28].mode_flags &= ~2;
+                    moby_array[pvars->moby_index3].mode_flags |= 1;
+                    moby_array[pvars->moby_index3].in_view = 0;
+                    moby_array[pvars->moby_index3].mode_flags &= ~2;
                 }
             } else {
-                if ((struct StarportMoby *)hero.ground_moby == &moby_array[pvars->unk_28]) {
+                if ((struct StarportMoby *)hero.ground_moby == &moby_array[pvars->moby_index3]) {
                     if (hero_state_get() != 0x74 && !(progress_flags[pvars->unk_1C + level_current * 16] & 0x80)) {
-                        hero_move_to(&moby_array[pvars->unk_28].pos, 0, 1.5707964f);
+                        hero_move_to(&moby_array[pvars->moby_index3].pos, 0, 1.5707964f);
                     }
                 }
-                moby_array[pvars->unk_28].mode_flags &= ~1;
-                moby_array[pvars->unk_28].in_view = 1;
+                moby_array[pvars->moby_index3].mode_flags &= ~1;
+                moby_array[pvars->moby_index3].in_view = 1;
             }
             if (game_mode_starport == 6) {
                 if ((progress_flags[pvars->unk_1C + level_current * 16] & 0x80) && !(progress_flags[pvars->flag + level_current * 16] & 0x80)) {
@@ -289,7 +289,7 @@ void starport_countdown_controller_update(struct Moby *moby) {
         if (game_mode_in_cutscene() == 0 && game_mode_starport != 6) {
             if (screen_fade_level <= 0.01f) {
                 if (starport_teleport_pending == 1) {
-                    checkpoint_save(&*(vu0_q *)&cuboids[pvars->unk_04].position, &*(vu0_q *)&cuboids[pvars->unk_04].angles);
+                    checkpoint_save(&*(vu0_q *)&cuboids[pvars->cuboid_index3].position, &*(vu0_q *)&cuboids[pvars->cuboid_index3].angles);
                     message_show(0x25A, 0x4B, 0);
                 } else if (starport_teleport_pending == 2) {
                     checkpoint_save(&*(vu0_q *)&cuboids[pvars->unk_84].position, &*(vu0_q *)&cuboids[pvars->unk_84].angles);
@@ -363,14 +363,14 @@ void starport_countdown_controller_update(struct Moby *moby) {
                                 if (popup_seen_bits.unk_9C >= 0) {
                                     starport_transition_start();
                                     {
-                                        StarportMoby *o = &moby_array[pvars->unk_18];
+                                        StarportMoby *o = &moby_array[pvars->moby_index];
                                         moby_set_triggered(o, 1);
                                         o->update_dist = 0xFF;
                                         o->mode_flags &= ~2;
                                         o->update(o);
                                     }
                                 } else {
-                                    hero_teleport(&*(vu0_q *)&cuboids[pvars->unk_04].position, &*(vu0_q *)&cuboids[pvars->unk_04].angles, 0, 1);
+                                    hero_teleport(&*(vu0_q *)&cuboids[pvars->cuboid_index3].position, &*(vu0_q *)&cuboids[pvars->cuboid_index3].angles, 0, 1);
                                     message_slot_release(0, 4);
                                     if (level_chunk_current[0] != 1) {
                                         fade_to_black(8);
@@ -393,7 +393,7 @@ void starport_countdown_controller_update(struct Moby *moby) {
                     progress_flag_set(pvars->flag);
                     starport_transition_start();
                     {
-                        StarportMoby *o = &moby_array[pvars->unk_2C];
+                        StarportMoby *o = &moby_array[pvars->moby_index4];
                         moby_set_triggered(o, 1);
                         o->update_dist = 0xFF;
                         o->mode_flags &= ~2;
@@ -403,7 +403,7 @@ void starport_countdown_controller_update(struct Moby *moby) {
                     message_slot_show(0, 4, 0x855, 1, 0, 0, 0);
                     if (hero_pad->pressed & 0x10) {
                         if (message_slot_owner[0] == 4) {
-                            hero_teleport(&*(vu0_q *)&cuboids[pvars->unk_0C].position, &*(vu0_q *)&cuboids[pvars->unk_0C].angles, 0, 1);
+                            hero_teleport(&*(vu0_q *)&cuboids[pvars->cuboid_index4].position, &*(vu0_q *)&cuboids[pvars->cuboid_index4].angles, 0, 1);
                             message_slot_release(0, 4);
                             if (level_chunk_current[0] != 0) {
                                 fade_to_black(8);
@@ -427,15 +427,15 @@ void starport_countdown_controller_update(struct Moby *moby) {
                 }
                 /* The limit is in seconds; the timer counts 50 frames a second. */
                 pvars->frames_left = (f32)pvars->unk_14 * 50.0f;
-                moby_change_class(&moby_array[pvars->unk_24], 0x1647);
+                moby_change_class(&moby_array[pvars->moby_index2], 0x1647);
                 {
-                    StarportMoby *r = &moby_array[pvars->unk_28];
+                    StarportMoby *r = &moby_array[pvars->moby_index3];
                     struct StarportCountdownControllerRecord *rv;
-                    pvars->unk_24 = -1;
+                    pvars->moby_index2 = -1;
                     rv = r->pvar;
                     rv->unk_9F = 1;
-                    *(vu0_q *)&r->pos = *(vu0_q *)&cuboids[rv->unk_90].position;
-                    *(vu0_q *)&r->rot = *(vu0_q *)&cuboids[rv->unk_90].angles;
+                    *(vu0_q *)&r->pos = *(vu0_q *)&cuboids[rv->cuboid_index].position;
+                    *(vu0_q *)&r->rot = *(vu0_q *)&cuboids[rv->cuboid_index].angles;
                     r->state = 5;
                     rv->unk_08 = 0;
                 }

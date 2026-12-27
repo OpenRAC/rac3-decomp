@@ -118,21 +118,21 @@ struct Vidcomic4BossStateJumpVars {
 /* Used by vidcomic4_boss_update_common. */
 struct Vidcomic4BossUpdateCommonVars {
     /* 0x000 */ u8 unk_00[0x30];
-    /* 0x030 */ f32 unk_30;
+    /* 0x030 */ f32 health;
     /* 0x034 */ u8 unk_34[0x43];
     /* 0x077 */ u8 unk_77;
     /* 0x078 */ u8 unk_78[0x20];
     /* 0x098 */ f32 unk_98;
     /* 0x09C */ u8 unk_9C[0x8];
-    /* 0x0A4 */ s32 unk_A4;
+    /* 0x0A4 */ s32 timer;
     /* 0x0A8 */ u8 unk_A8[0x4c];
     /* 0x0F4 */ s32 unk_F4;
     /* 0x0F8 */ s32 unk_F8;
     /* 0x0FC */ u8 unk_FC[0x10];
-    /* 0x10C */ s32 unk_10C;
+    /* 0x10C */ s32 timer2;
     /* 0x110 */ u8 unk_110[0x14];
     /* 0x124 */ s32 unk_124;
-    /* 0x128 */ s32 unk_128;
+    /* 0x128 */ s32 timer3;
     /* 0x12C */ u8 unk_12C[0x3c];
     /* 0x168 */ void *unk_168;
     /* 0x16C */ u8 unk_16C[0x8];

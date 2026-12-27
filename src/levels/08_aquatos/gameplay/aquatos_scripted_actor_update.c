@@ -181,7 +181,7 @@ void aquatos_scripted_actor_update(struct Moby *moby) {
             moby_anim_blend(moby, 3, 0, v->ticks);
         }
         {
-            f32 q = v->unk_240 / v->unk_1B8;
+            f32 q = v->walker_speed / v->max_speed;
             if (q < 0.7f) {
                 q = 0.7f;
             }
@@ -199,7 +199,7 @@ void aquatos_scripted_actor_update(struct Moby *moby) {
             moby_anim_blend(moby, 4, 0, v->ticks);
         }
         {
-            f32 q = v->unk_240 / v->unk_1B8;
+            f32 q = v->walker_speed / v->max_speed;
             if (q < 0.7f) {
                 q = 0.7f;
             }
@@ -222,8 +222,8 @@ void aquatos_scripted_actor_update(struct Moby *moby) {
         rot = &moby->rotation.z;
         w = moby->parent->pvar;
         angle = fast_atan2(v->unk_4A0.x - moby->position.x, v->unk_4A0.y - moby->position.y);
-        angle_approach(rot, angle, v->unk_1A4, v->unk_1A8, v->unk_1AC, &w->turn_speed, 0);
-        moby->anim_speed = w->turn_speed / v->unk_1AC * aquatos_actor_walk_anim_rate;
+        angle_approach(rot, angle, v->turn_accel, v->turn_brake, v->max_turn_speed, &w->turn_speed, 0);
+        moby->anim_speed = w->turn_speed / v->max_turn_speed * aquatos_actor_walk_anim_rate;
         v->unk_3AC = 1;
         v->unk_280 = v->unk_4A0;
         if (moby->state == 9 && v->unk_490 != 0 && (moby->anim_flags & 2) != 0) {
@@ -244,12 +244,12 @@ void aquatos_scripted_actor_update(struct Moby *moby) {
             walker_set_params(0.0064000003f, 0.13000001f, 0.020106195f, 2.0106194f, moby);
             moby_anim_blend(moby, 0xE, 0, v->ticks);
             vec_scale(&v->unk_230, moby->matrix, 0.16000001f);
-            v->unk_268 = -1;
+            v->ground_material = -1;
             qzero(&v->unk_1BC[36]);
             v->unk_238 = 0.96000004f;
             v->unk_220 = 0;
-            v->unk_218 = 0;
-            v->unk_21C = 0;
+            v->ground_moby = 0;
+            v->walker_count = 0;
         }
         angle = v->unk_238 - 0.019200001f;
         v->unk_230 = v->unk_230 * 0.99000001f;
@@ -288,7 +288,7 @@ void aquatos_scripted_actor_update(struct Moby *moby) {
             }
             v->unk_3AC = 1;
             v->unk_3CC = 2;
-            if (v->unk_C4 == 1) {
+            if (v->target_info.valid == 1) {
                 moby_set_phase(moby, 2);
             } else {
                 angle = fast_atan2(hero.pos.x - moby->position.x, hero.pos.y - moby->position.y);
@@ -316,11 +316,11 @@ void aquatos_scripted_actor_update(struct Moby *moby) {
             ratchet = &hero;
             rot = &moby->rotation.z;
             angle = fast_atan2(ratchet->pos.x - moby->position.x, ratchet->pos.y - moby->position.y);
-            angle_approach(rot, angle, v->unk_1A4, v->unk_1A8, v->unk_1AC, &u->turn_speed, 0);
-            moby->anim_speed = u->turn_speed / v->unk_1AC * aquatos_actor_walk_anim_rate;
+            angle_approach(rot, angle, v->turn_accel, v->turn_brake, v->max_turn_speed, &u->turn_speed, 0);
+            moby->anim_speed = u->turn_speed / v->max_turn_speed * aquatos_actor_walk_anim_rate;
             v->unk_3AC = phase;
             v->unk_280 = ratchet->pos;
-            if (v->unk_C4 == phase) {
+            if (v->target_info.valid == phase) {
                 moby_set_phase(moby, 2);
             } else {
                 angle = fast_atan2(ratchet->pos.x - moby->position.x, ratchet->pos.y - moby->position.y);
@@ -341,14 +341,14 @@ void aquatos_scripted_actor_update(struct Moby *moby) {
             }
         } else if (phase == 3) {
             if (moby_phase_entered(moby) != 0) {
-                v->unk_5D4 = 0x32;
+                v->timer = 0x32;
                 moby_anim_blend(moby, 6, 0, 0);
             }
             v->unk_3AC = 0;
-            if (v->unk_490 != 0 || (v->unk_C4 != one && timer_tick_short(&v->unk_5D4) != 0)) {
+            if (v->unk_490 != 0 || (v->target_info.valid != one && timer_tick_short(&v->timer) != 0)) {
                 moby_set_phase(moby, 4);
-            } else if (v->unk_C4 == one) {
-                v->unk_5D4 = 0x32;
+            } else if (v->target_info.valid == one) {
+                v->timer = 0x32;
             }
         } else if (phase == 4) {
             if (moby_phase_entered(moby) != 0) {
@@ -403,7 +403,7 @@ void aquatos_scripted_actor_update(struct Moby *moby) {
         if (moby_state_entered(moby) != 0) {
             controller_set_action_done(moby->parent, 0);
             controller_queue_line(moby->parent, rand_below(2) == 0 ? v->unk_5E8 : v->unk_5E4);
-            v->unk_5D4 = (u16)(v)->ticks;
+            v->timer = (u16)(v)->ticks;
             v->unk_5D8 = 1.0f / (f32)(s16)(v)->ticks;
             moby_anim_blend(moby, 9, 0, v->ticks);
         }
@@ -411,8 +411,8 @@ void aquatos_scripted_actor_update(struct Moby *moby) {
         v->unk_3AC = 0;
         FLD((v), vu0_q, 0x530) = *(vu0_q *)D_L08_001DDFC0;
         w = (struct Moby *)(moby_array + (idx << 8));
-        if (timer_tick_short(&v->unk_5D4) == 0) {
-            f20 = (f32)(v)->unk_5D4 * v->unk_5D8;
+        if (timer_tick_short(&v->timer) == 0) {
+            f20 = (f32)(v)->timer * v->unk_5D8;
             vec_rotate_axis(&goal, aquatos_actor_attach_offset, D_L08_001D9A20, w->rotation.z);
             vec_add_ba(&goal, &w->position, &goal);
             start = moby->position;
@@ -471,11 +471,11 @@ void aquatos_scripted_actor_update(struct Moby *moby) {
         }
     }
     if (moby->state >= 2) {
-        if (timer_tick_short(&v->unk_5D6) != 0) {
+        if (timer_tick_short(&v->timer2) != 0) {
             if (aquatos_actor_last_max_health == player_bolts[2]) {
                 if ((f32)aquatos_actor_last_max_health * 0.1f <= (f32)(aquatos_actor_last_hero_health - hero.health)) {
                     controller_queue_line(moby->parent, rand_below(2) == 0 ? v->unk_5DC : v->unk_5E0);
-                    v->unk_5D6 = 0x5DC;
+                    v->timer2 = 0x5DC;
                 }
             }
         }

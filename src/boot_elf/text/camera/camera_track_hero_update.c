@@ -143,7 +143,7 @@ typedef struct {
 
 /* Sets the player's underwater flag (camera+0x450) by casting a short vertical line through the
    camera position, following up to six hits until one is of surface type 0 (probably water), and
-   checking whether the camera is below the surface there. struct CameraTransform type 6, or `game_mode`, clears
+   checking whether the camera is below the surface there. Camera type 6, or `game_mode`, clears
    it. */
 void camera_underwater_update(s32 player) {
     CameraUnderwaterView *camera = &camera_views_00384B58[player];
@@ -182,7 +182,7 @@ typedef struct {
     /* 0x008 */ f32 unk_08;
     /* 0x0C */ u8 unk_0C[0x54];
     /* 0x60 */ u8 unk_60[0xF0];
-    /* 0x150 */ u8 unk_150[0x310];
+    /* 0x150 */ u8 hero_data[0x310];
 } CameraCollisionView;
 extern CameraCollisionView camera_views_00384CB8[];
 extern s32 camera_collision_flags[2];
@@ -196,16 +196,16 @@ extern s32 camera_collision_query_base_flags[2];
  */
 void camera_collision_flags_update(s32 player) {
     CameraCollisionView *camera = (CameraCollisionView *)(player * 0x460 + (s32)camera_views_00384CB8);
-    CameraCollisionHeroState *hero_info = (CameraCollisionHeroState *)(camera->unk_150);
+    CameraCollisionHeroState *hero_info = (CameraCollisionHeroState *)(camera->hero_data);
     CameraCollisionTrack *track = (CameraCollisionTrack *)(camera->unk_60);
     s32 base_flags;
     s32 *flags = &camera_collision_query_flags[player];
 
     *flags = 0x14;
-    if ((u32)(hero_info->unk_104 - 0x11) < 2 || hero_info->unk_100 == 0x75) {
+    if ((u32)(hero_info->state_type - 0x11) < 2 || hero_info->state == 0x75) {
         *flags = 0x34;
     }
-    if (hero_info->unk_104 != 0x11 && hero_info->unk_118 < camera->unk_08) {
+    if (hero_info->state_type != 0x11 && hero_info->unk_118 < camera->unk_08) {
         camera_collision_query_flags[player] = 0x14;
     }
     if (level_current == 6) {

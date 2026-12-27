@@ -18,8 +18,8 @@ typedef struct {
     vu0_v4 spot[8];
     s32 unk_110[8];
     s32 step[8];
-    s32 unk_150[8];
-    s32 unk_170[8];
+    s32 camera_volume_active[8];
+    s32 camera_volume[8];
     u8 *owner[8];
     f32 len[8];
 } SwingshotAnchorVars;
@@ -114,7 +114,7 @@ void swing_anchor_update_mp_us(struct Moby *m) {
         for (j = 0; j < 8; j++) {
             v->step[j] = ((s16)m->uid + j) % 8;
             v->unk_110[j] = -1;
-            v->unk_170[j] = 0;
+            v->camera_volume[j] = 0;
             v->owner[j] = 0;
         }
         m->update_dist = 0xFF;
@@ -158,12 +158,12 @@ void swing_anchor_update_mp_us(struct Moby *m) {
                     p->push = ((vu0_v4 *)v->push)[i];
                     p->push.w = 0.0f;
                 } else {
-                    if (v->unk_150[i] != 0) {
-                        ((SwingshotAnchorVarsCameraVolume *)v->unk_170[i])->unk_1A = 0;
+                    if (v->camera_volume_active[i] != 0) {
+                        ((SwingshotAnchorVarsCameraVolume *)v->camera_volume[i])->unk_1A = 0;
                         if (p->is_local != 0) {
-                            camera_volume_remove(p->local_player, v->unk_170[i]);
+                            camera_volume_remove(p->local_player, v->camera_volume[i]);
                         }
-                        v->unk_150[i] = 0;
+                        v->camera_volume_active[i] = 0;
                     }
                     v->owner[i] = 0;
                 }

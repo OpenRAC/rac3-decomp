@@ -168,7 +168,7 @@ void corkscrew_shot_update_mp_us(struct Moby *m) {
                     moby_remove_us(m);
                     return;
                 }
-            } else if (cr->count > 0) {
+            } else if (cr->surface > 0) {
                 m->class_byte = 1;
                 m->position = cr->pos;
                 vec_reflect(&n, &e, &cr->normal);

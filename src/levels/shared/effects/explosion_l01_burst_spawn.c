@@ -64,40 +64,40 @@ typedef struct {
 } RailMemberVars1290;
 typedef struct {
     u8 pad[0x1C];
-    f32 unk_1C;
+    f32 phase;
     u8 pad2[0x88 - 0x20];
     f32 unk_88;
     u8 pad3[0xA8 - 0x8C];
-    int unk_A8;
+    int range;
     u8 pad4[0xB0 - 0xAC];
     u8 unk_B0[4];
 } S_3BAAD8v;
 typedef struct {
     u8 pad[0x20];
-    u8 unk_20;
+    u8 state;
     u8 moby_group_index;
     u8 pad2[0x31 - 0x22];
-    u8 unk_31;
+    u8 in_view;
     u8 pad3[0x34 - 0x32];
-    u16 unk_34;
+    u16 mode_flags;
     u8 pad4[0x68 - 0x36];
     S_3BAAD8v *v;
     u8 pad5[0xAA - 0x6C];
-    s16 unk_AA;
+    s16 oclass;
 } S_3BAAD8m;
 
 typedef struct {
     u8 pad[0xC];
-    s32 unk_0C;
+    s32 area_index;
     u8 pad2[0xAC - 0x10];
     s16 unk_AC;
 } RailGroupVars;
 
 typedef struct {
     u8 pad0[0x84];
-    s16 unk_84;
+    s16 mode;
     u8 pad86[0x9C - 0x86];
-    s32 unk_9C;
+    s32 active;
 } RailBlinkVars;
 
 /* localdecomp:start func_L01_003B84E8 */
@@ -318,7 +318,7 @@ void rail_group_update(struct Moby *self) {
         vars->unk_AC = 0;
         break;
     case 1:
-        if (vars->unk_0C != -1 && point_in_shape_group(camera_position, vars->unk_0C) != 0) {
+        if (vars->area_index != -1 && point_in_shape_group(camera_position, vars->area_index) != 0) {
             s16 *entry;
             struct Moby *member;
 
@@ -339,7 +339,7 @@ void rail_group_update(struct Moby *self) {
             draw_callback2_add(rail_group_draw_exhaust, self);
         break;
     case 2:
-        if (point_in_shape_group(camera_position, vars->unk_0C) == 0) {
+        if (point_in_shape_group(camera_position, vars->area_index) == 0) {
             s16 *entry;
             struct Moby *member;
 
@@ -1074,11 +1074,11 @@ void rail_group_member_blink(struct Moby *moby) {
     if (moby->oclass != 0x9B0) {
         return;
     }
-    if (timer_tick_short(&vars->unk_84) != 0) {
-        vars->unk_84 = 0x2A;
-        vars->unk_9C = (vars->unk_9C == 0);
+    if (timer_tick_short(&vars->mode) != 0) {
+        vars->mode = 0x2A;
+        vars->active = (vars->active == 0);
     }
-    moby->glow_color = colour_lerp(moby->glow_color, vars->unk_9C != 0 ? 0x50787878 : 0x50141414, 0.18f);
+    moby->glow_color = colour_lerp(moby->glow_color, vars->active != 0 ? 0x50787878 : 0x50141414, 0.18f);
 }
 /* localdecomp:end func_L01_003BB258 */
 
@@ -1510,17 +1510,17 @@ void rail_group_draw_exhaust_1340(struct Moby *self) {
             return;
         }
         vars = member->v;
-        if (member->unk_31 != 0) {
+        if (member->in_view != 0) {
             ((void (*)(f32 *, S_3BAAD8m *, f32))vec4_scale)(sphere, member, 0.0009765625f);
             sphere[3] *= 1.1f;
-            if (sphere_frustum_classify(sphere, vars->unk_A8) != -1 && !(member->unk_34 & 1) && member->unk_AA == 4928 && member->unk_20 == 1) {
+            if (sphere_frustum_classify(sphere, vars->range) != -1 && !(member->mode_flags & 1) && member->oclass == 4928 && member->state == 1) {
                 if (animate != 0) {
-                    vars->unk_1C -= 0.1f;
-                    if (vars->unk_1C <= -8.0f) {
-                        vars->unk_1C += 8.0f;
+                    vars->phase -= 0.1f;
+                    if (vars->phase <= -8.0f) {
+                        vars->phase += 8.0f;
                     }
                 }
-                ((void (*)(S_3BAAD8m *, void *, int, int, int, int, f32, f32, f32))fx_moby_quad)(member, vars->unk_B0, 2, 0x605696FF, 192, 23, vars->unk_88, vars->unk_88 * 7.0f, vars->unk_1C);
+                ((void (*)(S_3BAAD8m *, void *, int, int, int, int, f32, f32, f32))fx_moby_quad)(member, vars->unk_B0, 2, 0x605696FF, 192, 23, vars->unk_88, vars->unk_88 * 7.0f, vars->phase);
             }
         }
         entry++;

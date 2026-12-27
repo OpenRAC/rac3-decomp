@@ -81,27 +81,27 @@ void shock_arcs_update(struct Moby *shock_moby) {
                 *(vu0_q *)&arc->unk_20 = *(vu0_q *)&((struct Moby *)arc->moby2)->position;
             }
         }
-        if (arc->unk_B8) {
-            arc->unk_60 = angle_add(arc->unk_60, arc->unk_6C * 100.0f);
-            arc->unk_64 = angle_add(arc->unk_64, arc->unk_70 * 100.0f);
-            arc->unk_68 = angle_add(arc->unk_68, arc->unk_74 * 100.0f);
-            arc->unk_84 = angle_add(arc->unk_84, arc->unk_90 * 100.0f);
-            arc->unk_88 = angle_add(arc->unk_88, arc->unk_94 * 100.0f);
-            arc->unk_8C = angle_add(arc->unk_8C, arc->unk_98 * 100.0f);
+        if (arc->timer) {
+            arc->first_angle_x = angle_add(arc->first_angle_x, arc->first_rate_x * 100.0f);
+            arc->first_angle_y = angle_add(arc->first_angle_y, arc->first_rate_y * 100.0f);
+            arc->first_angle_z = angle_add(arc->first_angle_z, arc->first_rate_z * 100.0f);
+            arc->second_angle_x = angle_add(arc->second_angle_x, arc->second_rate_x * 100.0f);
+            arc->second_angle_y = angle_add(arc->second_angle_y, arc->second_rate_y * 100.0f);
+            arc->second_angle_z = angle_add(arc->second_angle_z, arc->second_rate_z * 100.0f);
         } else {
-            arc->unk_60 = angle_add(arc->unk_60, arc->unk_6C);
-            arc->unk_64 = angle_add(arc->unk_64, arc->unk_70);
-            arc->unk_68 = angle_add(arc->unk_68, arc->unk_74);
-            arc->unk_84 = angle_add(arc->unk_84, arc->unk_90);
-            arc->unk_88 = angle_add(arc->unk_88, arc->unk_94);
-            arc->unk_8C = angle_add(arc->unk_8C, arc->unk_98);
+            arc->first_angle_x = angle_add(arc->first_angle_x, arc->first_rate_x);
+            arc->first_angle_y = angle_add(arc->first_angle_y, arc->first_rate_y);
+            arc->first_angle_z = angle_add(arc->first_angle_z, arc->first_rate_z);
+            arc->second_angle_x = angle_add(arc->second_angle_x, arc->second_rate_x);
+            arc->second_angle_y = angle_add(arc->second_angle_y, arc->second_rate_y);
+            arc->second_angle_z = angle_add(arc->second_angle_z, arc->second_rate_z);
         }
-        arc->unk_00 = fast_cos(arc->unk_60) * arc->unk_78;
-        arc->unk_04 = fast_sin(arc->unk_64) * arc->unk_7C;
-        arc->unk_08 = -fast_sin(arc->unk_68) * arc->unk_80;
-        arc->unk_10 = fast_cos(arc->unk_84) * arc->unk_9C;
-        arc->unk_14 = fast_sin(arc->unk_88) * arc->unk_A0;
-        arc->unk_18 = -fast_sin(arc->unk_8C) * arc->unk_A4;
+        arc->unk_00 = fast_cos(arc->first_angle_x) * arc->unk_78;
+        arc->unk_04 = fast_sin(arc->first_angle_y) * arc->unk_7C;
+        arc->unk_08 = -fast_sin(arc->first_angle_z) * arc->unk_80;
+        arc->unk_10 = fast_cos(arc->second_angle_x) * arc->unk_9C;
+        arc->unk_14 = fast_sin(arc->second_angle_y) * arc->unk_A0;
+        arc->unk_18 = -fast_sin(arc->second_angle_z) * arc->unk_A4;
         *(vu0_q *)&arc->unk_30 = *(vu0_q *)&arc->unk_50;
         if (arc->moby) {
             damage_record = moby_damage_record(arc->moby);
@@ -127,8 +127,8 @@ void shock_arcs_update(struct Moby *shock_moby) {
                 *(vu0_q *)&arc->unk_30 = *(vu0_q *)&((struct Moby *)arc->moby)->position;
             }
         }
-        vec3_lerp(&arc->unk_30, &arc->unk_20, &arc->unk_30, 1.0f - (f32)arc->unk_B8 / (f32)arc->unk_BC);
-        if (timer_tick(&arc->unk_B8)) {
+        vec3_lerp(&arc->unk_30, &arc->unk_20, &arc->unk_30, 1.0f - (f32)arc->timer / (f32)arc->unk_BC);
+        if (timer_tick(&arc->timer)) {
             if (((struct ShockArcsRecord *)arc->moby)->unk_98 && !arc->unk_C0 && arc->unk_C4) {
                 vec_sub_ab(&delta, &arc->unk_30, &arc->unk_20);
                 vec_set_length(&delta, &delta, 0.0400000028f);

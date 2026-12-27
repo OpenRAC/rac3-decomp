@@ -63,7 +63,7 @@ typedef struct {
 } M_3EC828;
 typedef struct {
     s32 sound_index;
-    s32 unk_04;
+    s32 sound_slot;
 } H_003ED620;
 extern vu0_q camera_position[];
 extern Snd80 sound_slots_base[];
@@ -773,8 +773,8 @@ typedef struct {
 } CameraSplinePoint;
 typedef struct {
     u8 pad0[0x20];
-    s32 unk_20;
-    s32 unk_24;
+    s32 path_index;
+    s32 path_index2;
     u8 pad28[0x38 - 0x28];
     u8 unk_38;
     u8 pad39;
@@ -797,7 +797,7 @@ typedef struct {
     u8 pad74[0x84 - 0x74];
     s16 unk_84;
     u8 pad86[0x94 - 0x86];
-    s32 unk_94;
+    s32 camera_transform_index;
 } CameraFlythroughCamera;
 
 extern struct MapPathTable *map_path_table_003ECDD0[];
@@ -874,8 +874,8 @@ void camera_flythrough_init(CameraFlythroughCamera *camera)
     f = fast_atan2(1.0f, fog_flash_view_settings.unk_B0);
     b->unk_30 = f + f;
     if (record->unk_44 == 0) {
-        if (record->unk_20 >= 0) {
-            camera_path = map_path_table_003ECDD0[record->unk_20];
+        if (record->path_index >= 0) {
+            camera_path = map_path_table_003ECDD0[record->path_index];
             for (i = 0; i < camera_path->count; i++) {
                 f = ((CameraScriptedInitCameraPath *)((u8 *)camera_path + (i << 4)))->unk_1C;
                 if (f > 0.0f) {
@@ -900,8 +900,8 @@ void camera_flythrough_init(CameraFlythroughCamera *camera)
     if (duration > 0) {
         record->unk_3C = motion->unk_08 / (f32)((duration * 5 + 2) / 6) * 60.0f;
     }
-    if (record->unk_24 >= 0) {
-        look_path = map_path_table_003ECDD0[record->unk_24];
+    if (record->path_index2 >= 0) {
+        look_path = map_path_table_003ECDD0[record->path_index2];
         for (k = 0; k < look_path->count; k++) {
             d = vec_distance(&((CameraSplinePoint *)&look_path->pts)[k], &((CameraSplinePoint *)&look_path->pts)[(k + 1) % look_path->count]);
             ((CameraScriptedInitLookPath *)((u8 *)look_path + (k << 4)))->unk_1C = d;
@@ -925,7 +925,7 @@ void camera_flythrough_init(CameraFlythroughCamera *camera)
         s->unk_20 = 0.03f;
     }
     {
-        struct CameraTransform *e = &camera_transform_003ECDD0[camera->unk_94];
+        struct CameraTransform *e = &camera_transform_003ECDD0[camera->camera_transform_index];
 
         ((CameraScriptedInitCamera *)camera)->position = e->unk_54->position;
         *(vu0_q *)camera->pad0 = *(vu0_q *)&e->unk_54->pos;
@@ -1008,8 +1008,8 @@ void camera_flythrough_update(struct CameraUpdate *camera) {
             D_L01_001DF95C = record->unk_50[6] == 0;
             motion->unk_14 = 1;
             *(vu0_q *)position = *(vu0_q *)start_point;
-            if (record->unk_28 >= 0) {
-                target_moby = moby_array + (record->unk_28 << 8);
+            if (record->moby_index >= 0) {
+                target_moby = moby_array + (record->moby_index << 8);
                 look_offset = (f32 *)(record->unk_2C);
                 v1[0] = look_offset[0];
                 v1[1] = look_offset[1];
@@ -1092,20 +1092,20 @@ void camera_flythrough_update(struct CameraUpdate *camera) {
         if (screen_fade_level < 0.0f) {
             screen_fade_level = 0.0f;
         }
-        if (timer_tick_short(&motion->unk_16) != 0) {
+        if (timer_tick_short(&motion->timer) != 0) {
             if (record->unk_46 == -1 || record->unk_46 < record->unk_48) {
                 motion->unk_14 = 4;
-                motion->unk_16 = (record->unk_3A * 5 + 2) / 6;
+                motion->timer = (record->timer * 5 + 2) / 6;
             } else {
                 motion->unk_14 = 6;
-                motion->unk_16 = ((record->unk_46 - record->unk_48) * 5 + 2) / 6;
+                motion->timer = ((record->unk_46 - record->unk_48) * 5 + 2) / 6;
             }
         }
         if (record->unk_40[5] != 0) {
             frame_draw_callback_add(camera_screen_warp_draw, 0);
         }
-        if (record->unk_5C != -1) {
-            struct Moby *target = (struct Moby *)(moby_array + (record->unk_5C << 8));
+        if (record->moby_index2 != -1) {
+            struct Moby *target = (struct Moby *)(moby_array + (record->moby_index2 << 8));
             s32 (**cb)(void *) = class_vtable_get(target->oclass, 0, 4);
             if (cb != 0) {
                 (*cb)(target);
@@ -1119,23 +1119,23 @@ void camera_flythrough_update(struct CameraUpdate *camera) {
         if (screen_fade_level < 0.0f) {
             screen_fade_level = 0.0f;
         }
-        if (timer_tick_short(&motion->unk_16) != 0) {
+        if (timer_tick_short(&motion->timer) != 0) {
             camera_timed_effect_start(0, 1, 3.0f, 10.0f);
             game_mode_push(4, 2, 0xC, 0, 0);
             if (record->unk_48 < record->unk_46) {
                 motion->unk_14 = 4;
-                motion->unk_16 = (record->unk_3A * 5 + 2) / 6;
+                motion->timer = (record->timer * 5 + 2) / 6;
             } else {
                 motion->unk_14 = 5;
-                motion->unk_16 = ((record->unk_48 - record->unk_46) * 5 + 2) / 6;
+                motion->timer = ((record->unk_48 - record->unk_46) * 5 + 2) / 6;
             }
         }
         if (record->unk_40[5] != 0) {
             frame_draw_callback_add(camera_screen_warp_draw, 0);
         }
         if (record->unk_46 < record->unk_48) {
-            if (record->unk_5C != -1) {
-                struct Moby *target = (struct Moby *)(moby_array + (record->unk_5C << 8));
+            if (record->moby_index2 != -1) {
+                struct Moby *target = (struct Moby *)(moby_array + (record->moby_index2 << 8));
                 s32 (**cb)(void *) = class_vtable_get(target->oclass, 0, 4);
                 if (cb != 0) {
                     (*cb)(target);
@@ -1154,12 +1154,12 @@ void camera_flythrough_update(struct CameraUpdate *camera) {
 
         path = map_path_table[record->map_path_index];
         *(vu0_q *)va = *(vu0_q *)&camera->position;
-        finished = spline_advance(path, &camera->position, (s32 *)motion, (f32 *)&motion->unk_04, 0, record->unk_3C * 0.020000001f);
-        if (motion->unk_16 != 0) {
-            if (timer_tick_short(&motion->unk_16) != 0) {
+        finished = spline_advance(path, &camera->position, (s32 *)motion, (f32 *)&motion->offset, 0, record->unk_3C * 0.020000001f);
+        if (motion->timer != 0) {
+            if (timer_tick_short(&motion->timer) != 0) {
                 finished = 1;
             } else if (record->unk_40[0] != 0) {
-                s16 s = motion->unk_16;
+                s16 s = motion->timer;
                 if (s < (20 * 5 + 2) / 6) {
                     finished = 1;
                 }
@@ -1179,7 +1179,7 @@ void camera_flythrough_update(struct CameraUpdate *camera) {
         while (i < 7 && keys->ids[i] >= 0 && keys->ids[i + 1] >= 0) {
             if (*(s32 *)motion >= keys->ids[i] && *(s32 *)motion < keys->ids[i + 1]) {
                 f32 sum = 0.0f;
-                f32 fv = motion->unk_04;
+                f32 fv = motion->offset;
                 f32 total;
                 f32 r;
                 f32 m;
@@ -1208,8 +1208,8 @@ void camera_flythrough_update(struct CameraUpdate *camera) {
         d = vec_distance(va, &camera->position);
         travelled = motion->travelled + d;
         motion->travelled = travelled;
-        if (record->unk_28 >= 0) {
-            char *target_moby = moby_array + (record->unk_28 << 8);
+        if (record->moby_index >= 0) {
+            char *target_moby = moby_array + (record->moby_index << 8);
             f32 *look_offset = (f32 *)(record->unk_2C);
             v2[0] = look_offset[0];
             v2[1] = look_offset[1];
@@ -1236,8 +1236,8 @@ void camera_flythrough_update(struct CameraUpdate *camera) {
     if (record->unk_40[5] != 0) {
         frame_draw_callback_add(camera_screen_warp_draw, 0);
     }
-    if (record->unk_5C != -1) {
-        struct Moby *target = (struct Moby *)(moby_array + (record->unk_5C << 8));
+    if (record->moby_index2 != -1) {
+        struct Moby *target = (struct Moby *)(moby_array + (record->moby_index2 << 8));
         s32 (**cb)(void *) = class_vtable_get(target->oclass, 0, 4);
         if (cb != 0) {
             (*cb)(target);
@@ -1339,13 +1339,13 @@ s32 camera_fixed_inside(struct Moby *camera) {
             if (hero_data->unk_100 == 0x66 && vec_distance_xy(&hero_data->point,level_cuboids_l01 + record->cuboid_index * 128 + 0x30) < 3.0f) return 1;
             if (point_in_cuboid(&hero_data->point,record->cuboid_index, 0)) return 1;
         }
-        if (record->unk_10 >= 0) {
-            if (hero_data->unk_100 == 0x66 && vec_distance_xy(&hero_data->point,level_cuboids_l01 + record->unk_10 * 128 + 0x30) < 3.0f) return 1;
-            if (point_in_cylinder(&hero_data->point,record->unk_10)) return 1;
+        if (record->cuboid_index3 >= 0) {
+            if (hero_data->unk_100 == 0x66 && vec_distance_xy(&hero_data->point,level_cuboids_l01 + record->cuboid_index3 * 128 + 0x30) < 3.0f) return 1;
+            if (point_in_cylinder(&hero_data->point,record->cuboid_index3)) return 1;
         }
-        if (record->unk_08 >= 0) {
-            if (hero_data->unk_100 == 0x66 && vec_distance_xy(&hero_data->point,level_cuboids_l01 + record->unk_08 * 128 + 0x30) < 3.0f) return 1;
-            if (point_in_sphere(&hero_data->point,record->unk_08)) return 1;
+        if (record->cuboid_index2 >= 0) {
+            if (hero_data->unk_100 == 0x66 && vec_distance_xy(&hero_data->point,level_cuboids_l01 + record->cuboid_index2 * 128 + 0x30) < 3.0f) return 1;
+            if (point_in_sphere(&hero_data->point,record->cuboid_index2)) return 1;
         }
         result = 0;
         record->unk_26 = 1;
@@ -1709,7 +1709,7 @@ void camera_hero_view_check(Obj_003EE7B0 *camera) {
     struct CameraTransform *player_camera;
     Sub_003EE7B0 *hero_data;
     player_camera = &camera_transform_003EE7B0[camera->unk_94];
-    hero_data = (Sub_003EE7B0 *)(player_camera->unk_150);
+    hero_data = (Sub_003EE7B0 *)(player_camera->hero_data);
     if (hero_data->unk_FC == camera->mode && game_mode_current_003EE7B0 == 0 && (game_mode_requested_003EE7B0 == 0 || game_mode_requested_003EE7B0 == -2))
         return;
     if (hero_data->unk_FC != 4 && hero_data->unk_FC != 81) {
@@ -1826,7 +1826,7 @@ void ambient_box_update(struct AmbientBoxRecord *self) {
     }
     sound = (AmbientBoxUpdateView *)(pvars->sound_index * 32 + sound_definition_table_003EEA08);
     flags = 0;
-    if (sound->unk_18) flags |= 4;
+    if (sound->flags) flags |= 4;
     if (inside == 1) {
         {
             s32 idx = pvars->sound;
@@ -1860,7 +1860,7 @@ void ambient_box_update(struct AmbientBoxRecord *self) {
     vec_add_ba(&local, &local, &self->unk_40);
     vec_sub_ab(&from_nearest, camera_position, &local);
     distance = vec_length(&from_nearest);
-    if (sound->unk_04 < distance) {
+    if (sound->far_distance < distance) {
         {
             s32 idx = pvars->sound;
             struct SoundSlot *slot;
@@ -1882,7 +1882,7 @@ void ambient_box_update(struct AmbientBoxRecord *self) {
         }
         pvars->sound2 = -1;
     } else {
-        distance_ratio = distance * (distance_ratio / (sound->unk_04 - sound->unk_00));
+        distance_ratio = distance * (distance_ratio / (sound->far_distance - sound->near_distance));
     }
     if (distance_ratio < 0.2f) {
         f32 t = (0.2f - distance_ratio) * 5.0f;
@@ -1975,7 +1975,7 @@ void ambient_box_random_update(struct AmbientBoxRandomRecord *self) {
         if (slot->unk_100 == self && *(&slot->state) != 0) {
             return;
         }
-        if (timer_tick(&pvars->unk_0C) != 0) {
+        if (timer_tick(&pvars->timer) != 0) {
             sound_slot = level_sound_play_at_object(pvars->sound_index, 0, self, 0x400);
             pvars->sound_slot = sound_slot;
             if (sound_slot != -1) {
@@ -1990,7 +1990,7 @@ void ambient_box_random_update(struct AmbientBoxRandomRecord *self) {
                 *(vu0_q *)&((CameraScriptedInitSoundSlotsBase *)(sound_slots_base_003EEF30 + (pvars->sound_slot << 7)))->unk_E0 = *(vu0_q *)&point;
             }
             if (pvars->unk_08 > 0) {
-                pvars->unk_0C = (s32)((f32)(pvars->unk_04 + rand_below(pvars->unk_08 - pvars->unk_04)) * 50.0f);
+                pvars->timer = (s32)((f32)(pvars->unk_04 + rand_below(pvars->unk_08 - pvars->unk_04)) * 50.0f);
             }
         } else {
             pvars->sound_slot = -1;
@@ -2131,21 +2131,21 @@ void listener_loop_update(struct Moby *self) {
     struct SoundSlot *slot;
     s32 playing;
 
-    if (pvars->unk_04 != -1) {
-        *(vu0_q *)(sound_slot_positions + (pvars->unk_04 << 7)) = camera_position[0];
+    if (pvars->sound_slot != -1) {
+        *(vu0_q *)(sound_slot_positions + (pvars->sound_slot << 7)) = camera_position[0];
     }
-    slot = (u8 *)&sound_slots_base[pvars->unk_04];
+    slot = (u8 *)&sound_slots_base[pvars->sound_slot];
     playing = 0;
     if (slot->unk_100 == self) {
         playing = slot->state != 0;
     }
     if (underwater_loop_sound_on[0] != 0) {
         if (!playing) {
-            pvars->unk_04 = level_sound_play_at_object(pvars->sound_index, 21, self, 1024);
+            pvars->sound_slot = level_sound_play_at_object(pvars->sound_index, 21, self, 1024);
         }
     } else if (playing) {
-        sound_stop(pvars->unk_04);
-        pvars->unk_04 = -1;
+        sound_stop(pvars->sound_slot);
+        pvars->sound_slot = -1;
     }
 }
 /* localdecomp:end func_L01_003EF560 */
@@ -2552,7 +2552,7 @@ void ambient_box_switch_update(struct AmbientBoxSwitchRecord *self)
     }
     sound = (AmbientBoxUpdateView *)(pvars->ids[pvars->id_index] * 32 + sound_definition_table_003F02D8);
     flags = 0;
-    if (sound->unk_18) flags |= 4;
+    if (sound->flags) flags |= 4;
     if (inside == 1) {
         {
             s32 idx = pvars->sound;
@@ -2569,10 +2569,10 @@ void ambient_box_switch_update(struct AmbientBoxSwitchRecord *self)
             struct SoundSlot *slot;
 
             if (idx == -1 || (slot = (struct SoundSlot *)(sound_slots_base_003F02D8 + (idx << 7)), slot->unk_100 != self) || slot->state == 0) {
-                if (timer_tick(&pvars->unk_18)) {
+                if (timer_tick(&pvars->delay_timer)) {
                     pvars->sound2 = level_sound_play_at_object(pvars->ids[pvars->id_index], flags | 0x110, self, 0x400);
-                    if (pvars->unk_14 > 0) {
-                        pvars->unk_18 = (s32)((pvars->unk_10 + rand_below(pvars->unk_14 - pvars->unk_10)) * 50.0f);
+                    if (pvars->max_delay > 0) {
+                        pvars->delay_timer = (s32)((pvars->min_delay + rand_below(pvars->max_delay - pvars->min_delay)) * 50.0f);
                     }
                 }
             }
@@ -2584,7 +2584,7 @@ void ambient_box_switch_update(struct AmbientBoxSwitchRecord *self)
     vec_add_ba(&local, &local, &self->unk_40);
     vec_sub_ab(&from_nearest, camera_position, &local);
     distance = vec_length(&from_nearest);
-    if (sound->unk_04 < distance) {
+    if (sound->far_distance < distance) {
         {
             s32 idx = pvars->sound;
             struct SoundSlot *slot;
@@ -2606,7 +2606,7 @@ void ambient_box_switch_update(struct AmbientBoxSwitchRecord *self)
         }
         pvars->sound2 = -1;
     } else {
-        distance_ratio = distance * (distance_ratio / (sound->unk_04 - sound->unk_00));
+        distance_ratio = distance * (distance_ratio / (sound->far_distance - sound->near_distance));
     }
     if (distance_ratio < 0.2f) {
         f32 t = (0.2f - distance_ratio) * 5.0f;

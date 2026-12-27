@@ -262,7 +262,7 @@ join:
         moby->collision = 0;
         moby_sounds_stop(moby, 1);
         *(u8 **)pvars->unk_9C = 0;
-        *(u8 **)&pvars->unk_A0 = 0;
+        *(u8 **)&pvars->pitch = 0;
     } else {
         moby_class = (struct MobyClass *)moby->pclass;
         moby->mode_flags &= ~0x41;
@@ -291,11 +291,11 @@ join:
         vec_add_ab(&turret_pos, &turret_pos, &moby->position);
         turret_angles = moby->rotation;
         turret_angles.z = angle_add(turret_angles.z, 3.14159274f);
-        *(u8 **)&pvars->unk_A0 = auto_turret_spawn(moby, &turret_pos, &turret_angles, *(s32 *)&pvars->unk_80, *(s32 *)&pvars->angle,
-                                               *(f32 *)pvars->unk_84, pvars->unk_8C, pvars->velocity);
-        (*(u8 **)&pvars->unk_A0)[0x30] = moby->update_dist;
-        ((TurretChainNodeInitUnkA0 *)(*(u8 **)&pvars->unk_A0))->draw_dist = (u16)moby->draw_dist;
-        moby_update_bounds(*(u8 **)&pvars->unk_A0);
+        *(u8 **)&pvars->pitch = auto_turret_spawn(moby, &turret_pos, &turret_angles, *(s32 *)&pvars->unk_80, *(s32 *)&pvars->angle,
+                                               *(f32 *)pvars->unk_84, pvars->lift, pvars->velocity);
+        (*(u8 **)&pvars->pitch)[0x30] = moby->update_dist;
+        ((TurretChainNodeInitUnkA0 *)(*(u8 **)&pvars->pitch))->draw_dist = (u16)moby->draw_dist;
+        moby_update_bounds(*(u8 **)&pvars->pitch);
     }
     if (*(s32 *)pvars->unk_90 == -3) {
         moby_set_state(moby, 2, -1);

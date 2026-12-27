@@ -152,11 +152,11 @@ void orbit_boss_update(struct Moby *moby)
         }
         for (i = 0; i < 2; i++) {
             struct OrbitBossRecord *q = (u8 *)moby_array + (*first_id_ptr++ << 8);
-            q->unk_98 = 0;
-            q->unk_34 = (q->unk_34 | 0x41) & ~0x1000;
+            q->collision = 0;
+            q->mode_flags = (q->mode_flags | 0x41) & ~0x1000;
             moby_sounds_stop(q, 1);
         }
-        last_child = (u8 *)moby_array + (pvars->unk_2A8 << 8);
+        last_child = (u8 *)moby_array + (pvars->moby_index << 8);
         last_child->mode_flags &= ~0x41;
         last_child->mode_flags |= last_child->pclass->mode_flags & 0x1000;
         last_child->collision = last_child->pclass->collision;

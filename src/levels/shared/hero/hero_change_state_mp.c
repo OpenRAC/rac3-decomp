@@ -417,7 +417,7 @@ static __inline__ void Send_0064EA40(struct MpHero *ratchet, s32 state) {
     packet.player_index = (u8)ratchet->player_index;
     packet.state = state;
     packet.unk_02 = ratchet->unk_44ED;
-    packet.unk_03 = ratchet->unk_44EE;
+    packet.unk_03 = ratchet->base_flag;
     Copy3_0064EA40(&packet.unk_04, &ratchet->position.x);
     Copy3_0064EA40(&packet.unk_10, &ratchet->rotation.x);
     if (mp_network_state.offline == 0) {
@@ -432,7 +432,7 @@ static __inline__ void SendCur_0064EA40(struct MpHero *ratchet) {
     packet.player_index = (u8)ratchet->player_index;
     packet.state = Dec_0064EA40(&ratchet->state);
     packet.unk_02 = ratchet->unk_44ED;
-    packet.unk_03 = ratchet->unk_44EE;
+    packet.unk_03 = ratchet->base_flag;
     Copy3_0064EA40(&packet.unk_04, &ratchet->position.x);
     Copy3_0064EA40(&packet.unk_10, &ratchet->rotation.x);
     if (mp_network_state.offline == 0) {

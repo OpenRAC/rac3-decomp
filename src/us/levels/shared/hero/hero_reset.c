@@ -66,19 +66,19 @@ void hero_reset_us(void) {
         p=&((struct Moby *)moby_array_base_veldin_us)[i];
         if(p->oclass==0) {
             struct Moby *m;
-            ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->unk_25C0=p;
+            ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->body_moby=p;
             mat3_from_euler_vu0_us(&*(vu0_q *)&p->matrix[0],&*(vu0_q *)&p->rotation);
-            ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->rot=((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->unk_25C0->rot[3];
-            vec_set_length_us(&v2,&((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->unk_25C0->rot[2],-3.0f);
-            vec_set_length_us(&v1,&((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->unk_25C0->rot[2],1.0f);
-            m=((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->unk_25C0;
+            ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->rot=((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->body_moby->rot[3];
+            vec_set_length_us(&v2,&((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->body_moby->rot[2],-3.0f);
+            vec_set_length_us(&v1,&((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->body_moby->rot[2],1.0f);
+            m=((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->body_moby;
             vec_add_ab(&v1, &v1, &*(vu0_q *)&m->position);
             vec_add_ab(&v2, &v2, &*(vu0_q *)&m->position);
             if(coll_line_us((char *)&v1,(char *)&v2,2,(s32)m,0))
-                ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->unk_25C0->pos=*(vu0_q *)coll_hit_point_us_l01;
-            ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->unk_25C0->flags|=2;
-            ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->unk_BF8=(u8 *)((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->unk_25C0;
-            ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->pos=((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->unk_25C0->pos;
+                ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->body_moby->pos=*(vu0_q *)coll_hit_point_us_l01;
+            ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->body_moby->flags|=2;
+            ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->own_moby=(u8 *)((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->body_moby;
+            ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->pos=((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->body_moby->pos;
             func_L01_004EBA68_004DB748();
             hero_body_moby_sync();
             hero_anim_cut(0,0);
@@ -87,7 +87,7 @@ void hero_reset_us(void) {
             break;
         }
     }
-    ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->unk_25C0->flag62=255;
+    ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->body_moby->flag62=255;
     if(!equipped_gun_us) equipped_gun_us=9;
     for(i=0;i<43;i++) {
         HeroResetEffect *r=(HeroResetEffect *)&hero_joint_springs_us[i];
@@ -96,26 +96,26 @@ void hero_reset_us(void) {
         qzero(&((HeroResetEffect *)hero_joint_springs_us)[i].unk_90);qzero(&((HeroResetEffect *)hero_joint_springs_us)[i].unk_70);qzero(&((HeroResetEffect *)hero_joint_springs_us)[i].unk_80);
     }
     { s32 m1=-1; for(i=8;i>=0;i--) ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->reset[i]=m1; }
-    ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->unk_2824=2.125f;
-    ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->unk_2828=1.25f;
+    ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->pickup_reach=2.125f;
+    ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->pickup_reach_up=1.25f;
     if(player_bolts_us.max_health<10) player_bolts_us.max_health=10;
     if(!player_bolts_us.max_health) xp_level_check_us();
     ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->count=player_bolts_us.max_health;
-    ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->unk_2854=4;
+    ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->health_clank=4;
     ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->count2=(s16)((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->count;
-    ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->unk_1180=rand_int_us(180, 300);
-    ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->unk_1184=0.007f;
-    ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->unk_1188=0.3f;
+    ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->idle_timer=rand_int_us(180, 300);
+    ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->glance_gain=0.007f;
+    ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->glance_damping=0.3f;
     ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->unk_E90=1.15f;
     ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->unk_E94=(&(*(HeroResetHeroBlock *)&hero_us))->unk_88;
     ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->unk_E98=0.12f;
     item_owned_us[0].enabled=1;
     item_new_us[0].enabled=1;
     objectives_refresh_all_us();
-    ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->unk_2884=0;
-    if(hero_camera_allowed() && ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->unk_280C!=4 && ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->unk_280C!=81)
-        ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->unk_280C=32;
-    else if(((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->unk_280C==32) ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->unk_280C=0;
+    ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->pack_moves_locked=0;
+    if(hero_camera_allowed() && ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->camera_request!=4 && ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->camera_request!=81)
+        ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->camera_request=32;
+    else if(((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->camera_request==32) ((HeroResetHero *)&(*(HeroResetHeroBlock *)&hero_us))->camera_request=0;
     camera_hero_copy(0);
     camera_reset_follow(0,1);
 }

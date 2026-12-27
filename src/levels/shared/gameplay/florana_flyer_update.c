@@ -201,20 +201,20 @@ void florana_flyer_update(FloranaFlyerUpdateView *self) {
     switch (self->mode) {
     case 0:
         if (moby_substate_entered(self) != 0) {
-            vars->unk_2D6 = (rand_int(0, 30) * 5 + 2) / 6;
+            vars->react_delay = (rand_int(0, 30) * 5 + 2) / 6;
         }
         if (vars->unk_234 == 1) {
-            if (timer_tick_short(&vars->unk_2D6) != 0) {
+            if (timer_tick_short(&vars->react_delay) != 0) {
                 moby_set_state(self, 3, 2);
                 break;
             }
         }
-        if (vars->unk_2D8 != 0) {
-            if (timer_tick_short(&vars->unk_2D6) != 0) {
+        if (vars->alerted != 0) {
+            if (timer_tick_short(&vars->react_delay) != 0) {
                 moby_set_state(self, 2, 1);
-                vars->unk_2D8 = 0;
-                if (vars->unk_2D0 < 250) {
-                    vars->unk_2D0 = (rand_int(480, 600) * 5 + 2) / 6;
+                vars->alerted = 0;
+                if (vars->give_up_timer < 250) {
+                    vars->give_up_timer = (rand_int(480, 600) * 5 + 2) / 6;
                 }
             }
         }
@@ -224,7 +224,7 @@ void florana_flyer_update(FloranaFlyerUpdateView *self) {
             moby_set_state(self, 3, 2);
             break;
         }
-        if (vars->unk_2D0 == 0) {
+        if (vars->give_up_timer == 0) {
             moby_set_state(self, 1, 0);
         }
         break;
@@ -242,7 +242,7 @@ void florana_flyer_update(FloranaFlyerUpdateView *self) {
                 if (self->unk_43 != 1) {
                     moby_anim_blend(self, 1, 0, 0);
                 }
-                vars->unk_2D0 = (rand_int(580, 600) * 5 + 2) / 6;
+                vars->give_up_timer = (rand_int(580, 600) * 5 + 2) / 6;
             }
         }
         break;
@@ -305,7 +305,7 @@ void florana_flyer_update(FloranaFlyerUpdateView *self) {
                 moby_set_state(self, 3, 2);
             } else {
                 moby_set_state(self, 2, 1);
-                vars->unk_2D0 = (rand_int(580, 600) * 5 + 2) / 6;
+                vars->give_up_timer = (rand_int(580, 600) * 5 + 2) / 6;
             }
         }
         break;
@@ -346,11 +346,11 @@ void florana_flyer_update(FloranaFlyerUpdateView *self) {
         break;
     case 3:
         if (moby_state_entered(self) != 0) {
-            nav_goal_set_moby(self, vars->target, vars->goal);
+            nav_goal_set_moby(self, vars->target, &vars->nav_goal.waypoint.x);
             walker_set_params(self, 0.0068000006f, 0.14000002f, 0.010053097f, 0.25132743f);
         }
-        nav_goal_update(self, vars->goal, 0, 0);
-        walker_step_weaving(self, vars->goal, vars->yaw);
+        nav_goal_update(self, &vars->nav_goal.waypoint.x, 0, 0);
+        walker_step_weaving(self, &vars->nav_goal.waypoint.x, vars->yaw);
         if (vec_distance_xy(&self->pos, &vars->unk_220) < 1.3f) {
             if (self->unk_43 != 3) {
                 moby_anim_blend(self, 3, 0, 5);
@@ -452,7 +452,7 @@ s32 flying_enemy_damage_step(void *arg)
         }
     }
     enemy_infection_update(a0, &vars->damage, 0);
-    if (vars->damage.unk_2E != 0) {
+    if (vars->damage.swallowed != 0) {
 die:
         flying_enemy_report_killed((s32)a0);
         return 1;
@@ -508,56 +508,56 @@ s32 florana_flyer_init(void *arg) {
         return 1;
     }
     vars->unk_310 = rand_range_signed(15.0f, 35.0f) * 0.017453292f;
-    vars->unk_170 = 6;
-    vars->unk_176 = 0;
-    vars->unk_1D6 = 1;
-    vars->unk_184 = 0.010000001f;
-    vars->unk_190 = 0.5f;
-    vars->unk_1A8 = 3;
-    vars->unk_1D3 = 15;
-    vars->unk_1D2 = 6;
-    vars->unk_17C = 0.3f;
-    vars->unk_180 = 0.020000001f;
-    vars->unk_188 = 0.010000001f;
-    vars->unk_18C = 0.00040000002f;
-    vars->unk_194 = 0.5f;
-    vars->unk_19C = 0.15f;
-    vars->unk_1D7 = 1;
-    vars->unk_1DB = 255;
-    vars->unk_1D8 = 0;
-    vars->unk_1D9 = 0;
-    vars->unk_1DA = 0;
+    vars->reaction.state = 6;
+    vars->reaction.death_sequence = 0;
+    vars->reaction.keeps_speed = 1;
+    vars->reaction.hit_acceleration = 0.010000001f;
+    vars->reaction.probe_range = 0.5f;
+    vars->reaction.behavior = 3;
+    vars->reaction.death_end_frame = 15;
+    vars->reaction.death_stop_frame = 6;
+    vars->reaction.hit_speed = 0.3f;
+    vars->reaction.hit_up_speed = 0.020000001f;
+    vars->reaction.hit_fall_acceleration = 0.010000001f;
+    vars->reaction.damping = 0.00040000002f;
+    vars->reaction.probe_offset = 0.5f;
+    vars->reaction.repel = 0.15f;
+    vars->reaction.no_flinch = 1;
+    vars->reaction.finish_frame = 255;
+    vars->reaction.light_hit_key = 0;
+    vars->reaction.heavy_hit_key = 0;
+    vars->reaction.death_key = 0;
     if (vars->home.z > 310.0f) {
         if (level_current_003A4CC0 == 2) {
-            vars->unk_1A0 = 310.0f;
+            vars->reaction.minimum_height = 310.0f;
         }
     } else {
         if (level_current_003A4CC0 == 2) {
-            vars->unk_1A0 = 25.0f;
+            vars->reaction.minimum_height = 25.0f;
         }
     }
     if (level_current_003A4CC0 == 5) {
-        vars->unk_1A0 = moby->position.z - 25.0f;
+        vars->reaction.minimum_height = moby->position.z - 25.0f;
     }
     moby->scale = ((FlyingEnemyScaleClass *)moby->pclass)->scale * 4.0f;
-    vars->unk_7C = 1.0f;
-    vars->unk_A8 |= 4;
-    vars->unk_70 = 0.45f;
-    vars->unk_74 = 0.05f;
-    vars->unk_78 = 0.5f;
-    vars->unk_80 = 0.7853982f;
-    vars->unk_A0 = 0.34906584f;
-    vars->unk_9C = 0.00392f;
+    vars->walker.step_down = 1.0f;
+    vars->walker.flags |= 4;
+    vars->walker.radius = 0.45f;
+    vars->walker.clearance = 0.05f;
+    vars->walker.step_up = 0.5f;
+    vars->walker.max_slope = 0.7853982f;
+    vars->walker.turn_limit = 0.34906584f;
+    vars->walker.gravity = 0.00392f;
     walker_set_params(moby, 0.0064000003f, 0.120000005f, 0.010053097f, 0.25132743f);
-    vars->unk_58 = 20;
-    vars->unk_5A = 14;
-    if (vars->unk_34 == 0) {
-        vars->unk_30 = 1.0f;
-        vars->unk_34 = 1;
+    vars->damage.look_distance = 20;
+    vars->damage.look_height = 14;
+    if (vars->damage.max_health == 0) {
+        vars->damage.health = 1.0f;
+        vars->damage.max_health = 1;
     }
-    vars->unk_39 = 1;
-    vars->unk_3E = 1;
-    vars->unk_40 = 0.3f;
+    vars->damage.hit_sound = 1;
+    vars->damage.life_state = 1;
+    vars->damage.aim_height = 0.3f;
     moby_set_state(moby, 1, 0);
     if (moby->cur_seq != 1) {
         moby_anim_blend(moby, 1, 0, 0);

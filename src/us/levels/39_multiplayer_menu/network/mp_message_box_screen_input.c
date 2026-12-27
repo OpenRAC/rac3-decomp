@@ -27,15 +27,15 @@ struct S_006992D8_obj {
 typedef struct {
     char pad0[0x110];
     S_006992D8_obj *unk_110[3];
-    S_006992D8_obj *unk_11C;
+    S_006992D8_obj *widget;
     char pad120[0x170];
     s32 sel;
     char pad294[0x14];
-    s32 unk_2A8;
-    s32 unk_2AC;
-    f32 unk_2B0;
-    u8 unk_2B4;
-    u8 unk_2B5;
+    s32 result;
+    s32 button_count;
+    f32 box_size;
+    u8 is_tall;
+    u8 close_on_disconnect;
 } S_006992D8_self;
 
 
@@ -66,27 +66,27 @@ s32 mp_message_box_screen_input_us(u8 *arg0, s32 event)
     s32 ok;
     s32 sel;
 
-    if (self->unk_2B0 != 0.6f) {
+    if (self->box_size != 0.6f) {
         o = self->unk_110[0];
         o->vt->unk_38(o, D_001DC984_sda, 0.288f);
         o = self->unk_110[0];
         o->vt->unk_D8(o, 0.0f, -0.064f);
-        o = self->unk_11C;
+        o = self->widget;
         o->vt->unk_28(o, 0.5f, 0.645f);
     } else {
         o = self->unk_110[0];
         o->vt->unk_38(o, D_001DC984_sda, D_001DC988_sda);
         o = self->unk_110[0];
         o->vt->unk_D8(o, 0.0f, 0.0f);
-        o = self->unk_11C;
+        o = self->widget;
         o->vt->unk_28(o, mp_message_box_left_button_x_us.unk_04, 0.6125f);
     }
-    if (self->unk_2B4 != 0) {
+    if (self->is_tall != 0) {
         o = self->unk_110[0];
         o->vt->unk_38(o, 0.8f, 0.8f);
         o = self->unk_110[0];
         o->vt->unk_D8(o, 0.0f, -0.064f);
-        o = self->unk_11C;
+        o = self->widget;
         o->vt->unk_28(o, 0.5f, 0.7f);
     }
     if (self->sel >= 0) {
@@ -109,8 +109,8 @@ s32 mp_message_box_screen_input_us(u8 *arg0, s32 event)
     if (mp_menu_input(self, event) != 0) {
         return 1;
     }
-    if (self->unk_2B5 != 0 && mp_first_card_type_us[0] != 2) {
-        self->unk_2A8 = 0x40;
+    if (self->close_on_disconnect != 0 && mp_first_card_type_us[0] != 2) {
+        self->result = 0x40;
         D_L39_00247A74_00696B10->goto_id = 0x2C;
         return 1;
     }
@@ -119,25 +119,25 @@ s32 mp_message_box_screen_input_us(u8 *arg0, s32 event)
         ok = 0;
         sel = self->sel;
         if (sel == 1) {
-            self->unk_2A8 = 1;
+            self->result = 1;
             ok = 1;
         } else if (sel == 2) {
-            self->unk_2A8 = 2;
+            self->result = 2;
             ok = 1;
         } else if (sel == 3) {
-            self->unk_2A8 = 4;
+            self->result = 4;
             ok = 1;
         } else if (sel == 4) {
-            self->unk_2A8 = 8;
+            self->result = 8;
             ok = 1;
         } else if (sel == 5) {
-            self->unk_2A8 = 0x10;
+            self->result = 0x10;
             ok = 1;
         } else if (sel == 6) {
-            self->unk_2A8 = 0x20;
+            self->result = 0x20;
             ok = 1;
         } else if (mp_first_card_type_us[0] != 2) {
-            self->unk_2A8 = 0x40;
+            self->result = 0x40;
             ok = 1;
         }
         if (ok) {
@@ -146,7 +146,7 @@ s32 mp_message_box_screen_input_us(u8 *arg0, s32 event)
         }
         return 0;
     }
-    if (event == 5 && self->unk_2AC >= 2) {
+    if (event == 5 && self->button_count >= 2) {
         return 1;
     }
     return 0;

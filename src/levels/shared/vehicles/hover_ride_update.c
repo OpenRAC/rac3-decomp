@@ -756,12 +756,12 @@ void hover_ride_start_flight(struct Moby *moby, struct HoverRideVars *pvars, s32
     points = map_path_table[spline];
     if (vec_distance(&moby->position, points + 4) < 0.01f) {
         *(s32 *)&((struct HoverRideVars *)pvars)->unk_164 = 0;
-        *(vu0_q *)&pvars->unk_180 = *(vu0_q *)&points[4];
-        pvars->unk_180.w = -1.0f;
+        *(vu0_q *)&pvars->start_position = *(vu0_q *)&points[4];
+        pvars->start_position.w = -1.0f;
     } else {
         pvars->unk_164 = -1.0f;
-        *(vu0_q *)&pvars->unk_180 = *(vu0_q *)&moby->position;
-        pvars->unk_180.w = vec_distance(&moby->position, points + 4);
+        *(vu0_q *)&pvars->start_position = *(vu0_q *)&moby->position;
+        pvars->start_position.w = vec_distance(&moby->position, points + 4);
     }
     cuboid_offset = cuboid << 7;
     *(vu0_q *)&pvars->unk_190 = *(vu0_q *)&((Cuboid *)(cuboid_offset + (s32)cuboids))->position;
@@ -796,7 +796,7 @@ f32 hover_ride_path_advance(struct HoverRideVars *pvars, s32 *points, s32 *segme
     while (remaining > 0.0f) {
         if (position < 0.0f) {
             *segment = -1;
-            step = distance / pvars->unk_180.w * remaining;
+            step = distance / pvars->start_position.w * remaining;
             if (position + step >= 0.0f) {
                 used = (0.0f - position) / step;
                 *segment = 0;
@@ -846,7 +846,7 @@ void hover_ride_path_point(struct HoverRideVars *pvars, u8 *path, s32 segment, f
         to = *(vu0_v4 *)&pvars->unk_190;
     } else {
         if (segment < 0) {
-            from = *(vu0_v4 *)&pvars->unk_180;
+            from = *(vu0_v4 *)&pvars->start_position;
         } else {
             from = points[segment + 1];
         }

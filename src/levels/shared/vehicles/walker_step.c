@@ -33,19 +33,19 @@ s32 walker_step(struct Moby *moby, f32 *goal, f32 yaw) {
         return 8;
     }
     if (frame_counter != walker->last_frame) {
-        walker->unk_98 = walker->unk_94;
-        walker->unk_94 = 0;
+        walker->last_status = walker->status;
+        walker->status = 0;
         if (!(walker->flags & 0x100)) {
             check_moby_ground_mover(moby_bytes, walker);
         }
         if (frame_counter - walker->last_frame >= 2 || walker->last_frame == 0) {
             zero = 0.0f;
             walker_probe_ground(moby_bytes, walker, zero);
-            walker->unk_9C &= ~2;
+            walker->state &= ~2;
             walker->unk_EA = 0xFF;
-            walker->top = zero;
-            qzero(&walker->height);
-            walker->timer = 0;
+            walker->turn_speed = zero;
+            qzero(&walker->velocity);
+            walker->blocked_frames = 0;
         }
         walker->last_frame = frame_counter;
         walker_save_position(moby_bytes, walker);
@@ -55,6 +55,6 @@ s32 walker_step(struct Moby *moby, f32 *goal, f32 yaw) {
         walker_lean_into_turn(moby_bytes, walker, yaw);
         walker_timer_stop();
     }
-    return walker->unk_94;
+    return walker->status;
 }
 /* localdecomp:end func_L01_0045A898 */

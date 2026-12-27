@@ -31,8 +31,8 @@ void gadgebot_dismount_us(struct Moby *obj) {
     struct GadgebotDismountVars *vars = obj->pvar;
     moby_pick_end_point(vars->moby, hero_position_us, &t0);
     t1 = t0;
-    t1.z += vars->unk_140 + vars->unk_144;
-    if (coll_sphere_push(&t1, 0, obj, vars->unk_140) == 0) {
+    t1.z += vars->walker_radius + vars->clearance;
+    if (coll_sphere_push(&t1, 0, obj, vars->walker_radius) == 0) {
         *(vu0_v4 *)&vars->exit_point = t0;
         moby_set_triggered(vars->moby, 0);
         vars->moby = 0;

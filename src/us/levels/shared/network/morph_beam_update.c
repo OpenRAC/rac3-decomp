@@ -35,8 +35,8 @@ typedef struct MorphBeamVars {
     f32 unk_30;
     f32 angle;
     u8 pad38[0x48 - 0x38];
-    f32 unk_48;
-    f32 unk_4C;
+    f32 yaw;
+    f32 pitch;
     u8 pad50[4];
     struct Hero *g;
 } MorphBeamVars;
@@ -120,7 +120,7 @@ void morph_beam_update_us(void *obj) {
     g = t->g;
     idx = 0;
     if (g != 0) {
-        idx = g->unk_2544;
+        idx = g->player_index;
     }
     v20.x = 0.0f;
     v20.w = 1.0f;
@@ -131,7 +131,7 @@ void morph_beam_update_us(void *obj) {
         vec_scale_us(&v40, &t->target->matrix[2], r->aim_height);
         vec_add_ab(&v30, &t->target->position, &v40);
     } else {
-        dir_from_angles_us(&v30, 12.0f, t->unk_48, t->unk_4C);
+        dir_from_angles_us(&v30, 12.0f, t->yaw, t->pitch);
         vec_add_ab(&v30, &v30, &t->pos);
     }
     n = 0;

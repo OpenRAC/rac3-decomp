@@ -41,9 +41,9 @@ typedef struct {
 } ConnectWorldRecord;
 typedef struct {
     char _p0[0x9B];
-    u8 unk_9B;
+    u8 connecting;
     char _p9C[0x9D - 0x9C];
-    u8 unk_9D;
+    u8 connected;
 } ConnectWorldRecord31;
 __asm__(".extern D_L39_0024D860, 16");
 void mp_memset_us(void *, s32, s32);
@@ -65,9 +65,9 @@ s32 mp_session_connect_world_us(ConnectWorldRecord31 *connection, ConnectWorldBl
     s32 r;
     s32 tries;
 
-    g->unk_1C = 1;
+    g->pumping = 1;
     mp_net_pump_us();
-    g->unk_1C = 0;
+    g->pumping = 0;
     mp_memset_us(&loc, 0, 0x100);
     loc.data = *connect_info;
     loc.unk_F0 = 0xFF;
@@ -76,41 +76,41 @@ s32 mp_session_connect_world_us(ConnectWorldRecord31 *connection, ConnectWorldBl
     loc.unk_FC = mp_session_callback_2;
     r = 1;
     tries = 1;
-    while (connection->unk_9D == 0) {
-        connection->unk_9B = 1;
+    while (connection->connected == 0) {
+        connection->connecting = 1;
         p = (struct MpNetworkState *)mp_network_state_us;
-        g->unk_01 = 1;
-        g->unk_08 = divide_u64_us(timer_ticks_us(), 0x24000);
+        g->pending = 1;
+        g->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
         net_set_request_status_us(medius_connect_us(&loc, locA, 0));
-        while (connection->unk_9B != 0) {
+        while (connection->connecting != 0) {
             if (net_get_request_status_us() != 0 || p->error != 0) {
                 r = 0;
                 break;
             }
-            g->unk_1C = 1;
+            g->pumping = 1;
             mp_net_pump_us();
-            g->unk_1C = 0;
+            g->pumping = 0;
             if (net_request_check_timeout_us((u8 *)g) == 0) {
                 r = 0;
                 break;
             }
         }
-        g->unk_01 = 0;
-        connection->unk_9B = 0;
+        g->pending = 0;
+        connection->connecting = 0;
         if (tries++ >= 4) {
             break;
         }
     }
     if (r != 0) {
-        if (connection->unk_9D == 0) {
-            g->unk_10 = 0x4F;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x4F;
+        if (connection->connected == 0) {
+            g->error = 0x4F;
+            if (g->first_error == 0) {
+                g->first_error = 0x4F;
             }
             r = 0;
         } else {
-            g->unk_10 = 0;
-            g->unk_14 = 0;
+            g->error = 0;
+            g->first_error = 0;
             func_L39_006D6328(g);
         }
         if (r != 0) {
@@ -118,9 +118,9 @@ s32 mp_session_connect_world_us(ConnectWorldRecord31 *connection, ConnectWorldBl
             locB.unk_14 = 1;
             net_set_request_status_us(medius_send_presence_update_us(&locB));
             if (net_get_request_status_us() != 0) {
-                g->unk_10 = 4;
-                if (g->unk_14 == 0) {
-                    g->unk_14 = 4;
+                g->error = 4;
+                if (g->first_error == 0) {
+                    g->first_error = 4;
                 }
                 r = 0;
             }

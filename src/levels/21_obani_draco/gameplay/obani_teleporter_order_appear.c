@@ -98,11 +98,11 @@ s32 obani_teleporter_order_appear(struct Moby *moby, u8 order, u8 *position, u8 
 void obani_teleporter_set_movement(struct Moby *moby, s32 enable) {
     struct ObaniTeleporterVars *pvars = moby->pvar;
     if (enable != 0) {
-        pvars->unk_EC = 0.3f;
-        pvars->unk_F0 = 0.0200000014f;
+        pvars->reaction.hit_speed = 0.3f;
+        pvars->reaction.hit_up_speed = 0.0200000014f;
     } else {
-        *(s32 *)&pvars->unk_EC = 0;
-        *(s32 *)&pvars->unk_F0 = 0;
+        *(s32 *)&pvars->reaction.hit_speed = 0;
+        *(s32 *)&pvars->reaction.hit_up_speed = 0;
     }
 }
 /* localdecomp:end func_L21_003B0068 */

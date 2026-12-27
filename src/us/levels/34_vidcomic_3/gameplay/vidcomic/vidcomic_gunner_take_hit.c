@@ -31,7 +31,7 @@ extern void moby_start_hit_reaction_us(void *, void *, void *, s32, s32);
 extern void set_vector_length_xy_us(void *, void *, f32);
 extern void moby_set_state(struct Moby *, s32, s32);
 
-/* struct CollResult handling of the armed enemy: picks its aim target, then applies any damage taken. When
+/* Hit handling of the armed enemy: picks its aim target, then applies any damage taken. When
    health (pvars+0x50) runs out it explodes and throws debris (state 0x42), otherwise it flashes
    and is knocked back (state 8). */
 void vidcomic_gunner_take_hit_us(struct Moby *a0) {
@@ -56,8 +56,8 @@ void vidcomic_gunner_take_hit_us(struct Moby *a0) {
     if (r == 0) {
         return;
     }
-    if (0.0f < r->unk_2C) {
-        e = r->unk_20;
+    if (0.0f < r->damage) {
+        e = r->attacker;
         if (p->timer != 0) {
             if (e == 0 || (u8 *)e == hero_moby[0]) {
                 goto end;
@@ -75,8 +75,8 @@ void vidcomic_gunner_take_hit_us(struct Moby *a0) {
         class_sounds_stop(0, a0);
         class_sounds_stop(4, a0);
         class_sounds_stop(5, a0);
-        f = p->health - r->unk_2C;
-        p->health = f;
+        f = p->damage.health - r->damage;
+        p->damage.health = f;
         if (f <= 0.0f) {
             moby_play_sound_us(3, 0, a0);
             pv = &v;

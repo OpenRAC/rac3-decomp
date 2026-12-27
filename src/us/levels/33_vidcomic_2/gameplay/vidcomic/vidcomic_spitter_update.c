@@ -28,18 +28,18 @@ typedef struct {
     f32 z_speed;
     u8 pad6C[0x14];
     vu0_v4 position;
-    s32 unk_90;
-    s32 unk_94;
-    s32 unk_98;
-    s32 unk_9C;
+    s32 trigger_cuboid;
+    s32 patrol_cuboid;
+    s32 alt_wake_cuboid;
+    s32 starts_hidden;
     u8 padA0[4];
-    s32 unk_A4;
-    s32 unk_A8;
-    f32 unk_AC;
-    s32 unk_B0;
+    s32 first_shot;
+    s32 timer;
+    f32 turn_speed;
+    s32 charge_time;
     u8 padB4[4];
-    f32 unk_B8;
-    f32 unk_BC;
+    f32 range_x;
+    f32 range_z;
     u8 padC0[4];
     s32 sound;
 } SpitterVars;
@@ -194,7 +194,7 @@ __asm__(".extern D_L33_001DD800, 4");
    to be activated. */
 void vidcomic_spitter_update_us(struct Moby *p) {
     SpitterVars *s = *(SpitterVars **)&p->pvar;
-    f32 rateB = D_L33_001DD7AC_0034CC38 * s->unk_AC / D_L33_001DD7B0_0034CC38;
+    f32 rateB = D_L33_001DD7AC_0034CC38 * s->turn_speed / D_L33_001DD7B0_0034CC38;
     f32 rateA = vidcomic_spitter_walk_anim_speed_scale_us * fabs_asm(s->velocity_x) / vidcomic_spitter_walk_speed_us;
     s32 facing = vidcomic_is_facing_hero(p, D_L33_001DD5C0_0034CC38, vidcomic_spitter_yaw_facing_pos_x_us, D_L33_001DD60C_0034CC38) != 0;
     s32 left;
@@ -232,14 +232,14 @@ void vidcomic_spitter_update_us(struct Moby *p) {
         left = 0;
     }
     inZ = 0;
-    if (hero_us.pos.z < s->unk_BC + p->position.z) {
-        if (p->position.z - s->unk_BC < hero_us.pos.z) {
+    if (hero_us.pos.z < s->range_z + p->position.z) {
+        if (p->position.z - s->range_z < hero_us.pos.z) {
             inZ = 1;
         }
     }
-    inX = fabs_asm(hero_us.pos.x - p->position.x) < s->unk_B8;
+    inX = fabs_asm(hero_us.pos.x - p->position.x) < s->range_x;
     seen = 0;
-    if (s->unk_90 == -1 || point_in_cuboid_us(&hero_us.pos.x, s->unk_90, 0) != 0) {
+    if (s->trigger_cuboid == -1 || point_in_cuboid_us(&hero_us.pos.x, s->trigger_cuboid, 0) != 0) {
         seen = 1;
     }
     ground = vidcomic_snap_to_ground(p, &p->position, 0, vidcomic_spitter_body_radius_us) != 0;
@@ -305,10 +305,10 @@ void vidcomic_spitter_update_us(struct Moby *p) {
         break;
     case 3:
         if (moby_state_entered(p)) {
-            if (s->unk_B0 > 0) {
-                s->unk_A8 = s->unk_B0;
+            if (s->charge_time > 0) {
+                s->timer = s->charge_time;
             } else {
-                s->unk_A8 = D_L33_001DD7A0_0034CC38;
+                s->timer = D_L33_001DD7A0_0034CC38;
             }
             moby_play_sound_us(8, 0, p);
         }
@@ -316,7 +316,7 @@ void vidcomic_spitter_update_us(struct Moby *p) {
         if (!ground) {
             vidcomic_spitter_set_state((u8 *)p, 2);
         }
-        if (timer_tick_us(&s->unk_A8)) {
+        if (timer_tick_us(&s->timer)) {
             vidcomic_spitter_set_state((u8 *)p, 5);
         }
         break;
@@ -336,23 +336,23 @@ void vidcomic_spitter_update_us(struct Moby *p) {
         break;
     case 5:
         if (moby_state_entered(p)) {
-            s->unk_A8 = -1;
-            s->unk_A4 = 1;
-            s->unk_AC = 0.0f;
+            s->timer = -1;
+            s->first_shot = 1;
+            s->turn_speed = 0.0f;
         }
         if (anim_frame_reached_us(p, D_L33_001DD614_0034CC38)) {
             p->anim_speed = 0.0f;
-            s->unk_A8 = D_L33_001DD7A4_0034CC38;
+            s->timer = D_L33_001DD7A4_0034CC38;
         }
-        if (s->unk_A8 >= 0) {
-            if (timer_tick_us(&s->unk_A8)) {
+        if (s->timer >= 0) {
+            if (timer_tick_us(&s->timer)) {
                 p->anim_speed = 1.0f;
                 v = s->sound;
                 if (v != -1 && (e = sound_slots_base_us + v * 128, e->owner == (u8 *)p) && e->state != 0) {
                     sound_stop_us(v);
                 }
                 s->sound = -1;
-            } else if (s->unk_A8 % vidcomic_spitter_spray_interval_us == 0) {
+            } else if (s->timer % vidcomic_spitter_spray_interval_us == 0) {
                 w = s->sound;
                 if (w == -1 || (e = sound_slots_base_us + w * 128, e->owner != (u8 *)p) || e->state == 0) {
                     s->sound = moby_play_sound_us(0, 4, p);
@@ -370,10 +370,10 @@ void vidcomic_spitter_update_us(struct Moby *p) {
                     v20.z = fast_sin_us(a) * vidcomic_spitter_spray_speed_us;
                     v20.y = 0.0f;
                 }
-                a = lerp_us(D_L33_001DD7C0_0034CC38, D_L33_001DD7BC_0034CC38, (f32)s->unk_A8 / (f32)D_L33_001DD7A4_0034CC38);
-                b = lerp_us(D_L33_001DD7D0_0034CC38, D_L33_001DD7D4_0034CC38, (f32)s->unk_A8 / (f32)D_L33_001DD7A4_0034CC38);
-                r = vidcomic_glob_spawn_us(&v10, &v20, p, 0, a, 0.0f, D_L33_001DD7C8_0034CC38, b, D_L33_001DD7CC_0034CC38, s->unk_A4);
-                s->unk_A4 = 0;
+                a = lerp_us(D_L33_001DD7C0_0034CC38, D_L33_001DD7BC_0034CC38, (f32)s->timer / (f32)D_L33_001DD7A4_0034CC38);
+                b = lerp_us(D_L33_001DD7D0_0034CC38, D_L33_001DD7D4_0034CC38, (f32)s->timer / (f32)D_L33_001DD7A4_0034CC38);
+                r = vidcomic_glob_spawn_us(&v10, &v20, p, 0, a, 0.0f, D_L33_001DD7C8_0034CC38, b, D_L33_001DD7CC_0034CC38, s->first_shot);
+                s->first_shot = 0;
                 if (r != 0) {
                     vidcomic_glob_set_split(r, vidcomic_spitter_split_speed_scale_us, D_L33_001DD7DC_0034CC38, D_L33_001DD7E0_0034CC38, D_L33_001DD7E4_0034CC38, 0x174B,
                                       vidcomic_spitter_split_radius_us, vidcomic_spitter_split_size_us, vidcomic_spitter_split_spread_us);
@@ -381,7 +381,7 @@ void vidcomic_spitter_update_us(struct Moby *p) {
             }
         }
         ((void (*)(void *, void *, f32, f32, f32, f32, f32, f32))vidcomic_turn_to_hero)(
-            p, &s->unk_AC, D_L33_001DD5C0_0034CC38, vidcomic_spitter_yaw_facing_pos_x_us, D_L33_001DD7B0_0034CC38, D_L33_001DD7A8_0034CC38, D_L33_001DD7A8_0034CC38, D_L33_001DD60C_0034CC38);
+            p, &s->turn_speed, D_L33_001DD5C0_0034CC38, vidcomic_spitter_yaw_facing_pos_x_us, D_L33_001DD7B0_0034CC38, D_L33_001DD7A8_0034CC38, D_L33_001DD7A8_0034CC38, D_L33_001DD60C_0034CC38);
         if (!ground) {
             vidcomic_spitter_set_state((u8 *)p, 2);
         }
@@ -436,9 +436,9 @@ void vidcomic_spitter_update_us(struct Moby *p) {
     case 8:
         side = s->position.x < p->position.x ? D_L33_001DD5C0_0034CC38 : vidcomic_spitter_yaw_facing_pos_x_us;
         if (moby_state_entered(p)) {
-            s->unk_AC = 0.0f;
+            s->turn_speed = 0.0f;
             s->position = p->position;
-            w = s->unk_94;
+            w = s->patrol_cuboid;
             if (w == -1) {
                 x = s->position.x;
                 if (left) {
@@ -459,7 +459,7 @@ void vidcomic_spitter_update_us(struct Moby *p) {
             }
         }
         if (!((s32 (*)(void *, void *, f32, f32, f32, f32, f32, f32, f32))moby_turn_to_side)(
-                p, &s->unk_AC, s->position.x, D_L33_001DD5C0_0034CC38, vidcomic_spitter_yaw_facing_pos_x_us, D_L33_001DD7B0_0034CC38, D_L33_001DD7A8_0034CC38,
+                p, &s->turn_speed, s->position.x, D_L33_001DD5C0_0034CC38, vidcomic_spitter_yaw_facing_pos_x_us, D_L33_001DD7B0_0034CC38, D_L33_001DD7A8_0034CC38,
                 D_L33_001DD7A8_0034CC38, D_L33_001DD60C_0034CC38)) {
             f32 c = fast_cos_us(angle_wrap_us(angle_sub_us(
                 s->position.x < p->position.x ? D_L33_001DD5C0_0034CC38 : vidcomic_spitter_yaw_facing_pos_x_us, p->rotation.z)));
@@ -496,10 +496,10 @@ void vidcomic_spitter_update_us(struct Moby *p) {
     case 9:
         side = hero_us.pos.x < p->position.x ? D_L33_001DD5C0_0034CC38 : vidcomic_spitter_yaw_facing_pos_x_us;
         if (moby_state_entered(p)) {
-            s->unk_AC = 0.0f;
+            s->turn_speed = 0.0f;
         }
         if (!((s32 (*)(void *, void *, f32, f32, f32, f32, f32, f32))vidcomic_turn_to_hero)(
-                p, &s->unk_AC, D_L33_001DD5C0_0034CC38, vidcomic_spitter_yaw_facing_pos_x_us, D_L33_001DD7B0_0034CC38, D_L33_001DD7A8_0034CC38, D_L33_001DD7A8_0034CC38,
+                p, &s->turn_speed, D_L33_001DD5C0_0034CC38, vidcomic_spitter_yaw_facing_pos_x_us, D_L33_001DD7B0_0034CC38, D_L33_001DD7A8_0034CC38, D_L33_001DD7A8_0034CC38,
                 D_L33_001DD60C_0034CC38)) {
             f32 c = fast_cos_us(angle_wrap_us(angle_sub_us(
                 hero_us.pos.x < p->position.x ? D_L33_001DD5C0_0034CC38 : vidcomic_spitter_yaw_facing_pos_x_us,
@@ -529,22 +529,22 @@ void vidcomic_spitter_update_us(struct Moby *p) {
         }
         break;
     case 10:
-        if (moby_state_entered(p) && s->unk_9C != 0) {
+        if (moby_state_entered(p) && s->starts_hidden != 0) {
             p->collision = 0;
             p->mode_flags = (p->mode_flags | 0x41) & ~0x1000;
             moby_sounds_stop(p, 1);
         }
-        if (s->unk_9C == 0) {
+        if (s->starts_hidden == 0) {
             sphere_move_collide(p, &p->position, &s->velocity_x, &D_L33_001E1820_0034CC38, vidcomic_spitter_body_radius_us, vidcomic_spitter_body_radius_us, 1.0f,
                               0.0f, vidcomic_spitter_hidden_damping_us, 0.0f, 1, 1, 0, 0);
         }
-        if ((s->unk_98 == -1 && point_in_cuboid_us(hero_position_us, s->unk_90, 0)) ||
-            point_in_cuboid_us(hero_position_us, s->unk_98, 0)) {
-            if (s->unk_9C != 0) {
+        if ((s->alt_wake_cuboid == -1 && point_in_cuboid_us(hero_position_us, s->trigger_cuboid, 0)) ||
+            point_in_cuboid_us(hero_position_us, s->alt_wake_cuboid, 0)) {
+            if (s->starts_hidden != 0) {
                 if (!moby_is_triggered(p)) {
                     break;
                 }
-                if (s->unk_9C != 0) {
+                if (s->starts_hidden != 0) {
                     SpitterClassRef *q;
                     p->mode_flags &= 0xFFBE;
                     q = *(SpitterClassRef **)&p->pclass;

@@ -41,17 +41,17 @@ typedef struct {
 } Request;
 typedef struct {
     char _p0[0x10];
-    s32 unk_10;
-    s32 unk_14;
+    s32 error;
+    s32 first_error;
     char _p18[0x50 - 0x18];
-    s32 unk_50;
+    s32 connection;
 } RequestLobby;
 typedef struct {
     char _p0[0x2F89];
-    u8 unk_2F89;
-    u8 unk_2F8A;
+    u8 pending;
+    u8 all_news;
     char _p2F8B;
-    s32 unk_2F8C;
+    s32 started_at;
 } RequestRecord;
 
 __asm__(".extern D_L39_0024D860, 16");
@@ -73,29 +73,29 @@ s32 mp_news_request_us(struct MpNewsService *service, s32 arg1) {
     s32 t;
 
     g = mp_lobby_context_us;
-    t = g->unk_50;
-    a->unk_2F89 = 1;
-    a->unk_2F8A = arg1;
+    t = g->connection;
+    a->pending = 1;
+    a->all_news = arg1;
     r = 1;
     if (arg1 != 0) {
         loc.unk_00 = mp_news_message_id_us[0];
         mp_strcpy_us(loc.unk_15, t);
         loc.unk_28 = medius_get_application_id_us();
-        a->unk_2F8C = divide_u64_us(timer_ticks_us(), 0x24000);
+        a->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
         dme_get_time_us(loc.unk_30);
         net_set_request_status_us(medius_send_all_news_us(&loc, net_forward_news_us, 0));
     } else {
         loc.unk_00 = mp_news_message_id_us[0];
         mp_strcpy_us(loc.unk_15, t);
         loc.unk_28 = medius_get_application_id_us();
-        a->unk_2F8C = divide_u64_us(timer_ticks_us(), 0x24000);
+        a->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
         dme_get_time_us(loc.unk_34);
         net_set_request_status_us(medius_send_news_us(&loc, net_forward_news_us, 0));
     }
     if (net_get_request_status_us() != 0) {
-        g->unk_10 = 0x53;
-        if (g->unk_14 == 0) {
-            g->unk_14 = 0x53;
+        g->error = 0x53;
+        if (g->first_error == 0) {
+            g->first_error = 0x53;
         }
         r = 0;
     }

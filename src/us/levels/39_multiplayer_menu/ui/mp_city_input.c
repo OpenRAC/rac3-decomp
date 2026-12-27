@@ -31,28 +31,28 @@ typedef struct CityScreen {
     u8 pad140[0x150];
     s32 state;          /* 0x290 */
     u8 pad294[0x14];
-    s32 unk_2A8;
+    s32 world_id;
     char name[0x44];    /* 0x2AC */
     s32 mode;           /* 0x2F0 */
-    s32 unk_2F4;
-    s32 unk_2F8;
-    s32 unk_2FC;
-    s32 unk_300;
-    s32 unk_304;
-    s32 unk_308;
-    s32 unk_30C;
+    s32 city_id;
+    s32 channel_index;
+    s32 has_previous;
+    s32 has_next;
+    s32 clan_id;
+    s32 opponent_id;
+    s32 challenge_id;
     u8 pad310[0x4];
-    u8 unk_314;
+    u8 request_players;
     u8 pad315[0xB];
     s32 count;          /* 0x320 */
     s32 ids[1];         /* 0x324, count entries */
     u8 pad328[0x7EDC];
-    u8 unk_8204;
+    u8 request_games;
     u8 pad8205[0x7];
-    s32 unk_820C;
-    u8 *unk_8210[1];       /* 0x8210, one per list row */
+    s32 game_count;
+    u8 *games[1];       /* 0x8210, one per list row */
     u8 pad8214[0x550];
-    s32 unk_8764;
+    s32 selection;
 } CityScreen;
 
 __asm__(".extern D_L39_00249564, 4");
@@ -153,8 +153,8 @@ s32 mp_city_input_us(struct MpCityScreen *arg0, s32 input) {
         } else {
             u8 *net = ((struct MpNewsChatReplyMpLobbyContext *)mp_lobby_context_us)->unk_4C;
             (*(VII_006BBD80 *)&((CityWidgetMethodsView *)self->objs[5]->vt)->unk_20)(self->objs[5], 3, 0);
-            self->unk_2F8 = mp_channel_neighbors(net, self->unk_2A8, &self->unk_2FC, &self->unk_300);
-            mp_sprintf_us(text, mp_city_channel_title_format_us, self->name, self->unk_2F8 + 1);
+            self->channel_index = mp_channel_neighbors(net, self->world_id, &self->has_previous, &self->has_next);
+            mp_sprintf_us(text, mp_city_channel_title_format_us, self->name, self->channel_index + 1);
             mp_city_poll_channels_us(arg0);
         }
         (*(VS_006BBD80 *)&((CityWidgetMethodsView *)self->objs[0]->vt)->unk_24)(self->objs[0], text);
@@ -167,11 +167,11 @@ s32 mp_city_input_us(struct MpCityScreen *arg0, s32 input) {
         return 1;
     }
 
-    if (self->state == 0 && self->mode == 1 && self->unk_314 == 0 && self->unk_8204 == 0) {
+    if (self->state == 0 && self->mode == 1 && self->request_players == 0 && self->request_games == 0) {
         slot = -1;
-        (*(VII_006BBD80 *)&((CityWidgetMethodsView *)self->objs[1]->vt)->unk_1C)(self->objs[1], self->unk_2FC != 0, 0);
-        (*(VII_006BBD80 *)&((CityWidgetMethodsView *)self->objs[2]->vt)->unk_1C)(self->objs[2], self->unk_300 != 0, 0);
-        if (self->unk_2FC != 0 && input == 0xB) {
+        (*(VII_006BBD80 *)&((CityWidgetMethodsView *)self->objs[1]->vt)->unk_1C)(self->objs[1], self->has_previous != 0, 0);
+        (*(VII_006BBD80 *)&((CityWidgetMethodsView *)self->objs[2]->vt)->unk_1C)(self->objs[2], self->has_next != 0, 0);
+        if (self->has_previous != 0 && input == 0xB) {
             struct MpCityChannels *a = ((struct MpNewsChatReplyMpLobbyContext *)mp_lobby_context_us)->unk_4C;
             struct MpCityInputGames *b = ((struct MpNewsChatReplyMpLobbyContext *)mp_lobby_context_us)->games;
             s32 ok = 1;
@@ -189,7 +189,7 @@ s32 mp_city_input_us(struct MpCityScreen *arg0, s32 input) {
             }
             end1:;
             if (ok) {
-                if (mp_channel_auto_pick_us(a, self->unk_2F4, (s32)&slot, self->unk_2F8, 0)) {
+                if (mp_channel_auto_pick_us(a, self->city_id, (s32)&slot, self->channel_index, 0)) {
                     ((void (*)(void *, s32))mp_city_set_channel_us)(self, slot);
                     mp_city_reset_lists(self);
                     mp_network_state_us->channel_id = slot;
@@ -205,7 +205,7 @@ s32 mp_city_input_us(struct MpCityScreen *arg0, s32 input) {
             }
             return 1;
         }
-        if (self->unk_300 != 0 && input == 0xC) {
+        if (self->has_next != 0 && input == 0xC) {
             struct MpCityChannels *a = ((struct MpNewsChatReplyMpLobbyContext *)mp_lobby_context_us)->unk_4C;
             struct MpCityInputGames *b = ((struct MpNewsChatReplyMpLobbyContext *)mp_lobby_context_us)->games;
             s32 ok = 1;
@@ -223,7 +223,7 @@ s32 mp_city_input_us(struct MpCityScreen *arg0, s32 input) {
             }
             end2:;
             if (ok) {
-                if (mp_channel_auto_pick_us(a, self->unk_2F4, (s32)&slot, self->unk_2F8, 1)) {
+                if (mp_channel_auto_pick_us(a, self->city_id, (s32)&slot, self->channel_index, 1)) {
                     ((void (*)(void *, s32))mp_city_set_channel_us)(self, slot);
                     mp_city_reset_lists(self);
                     mp_network_state_us->channel_id = slot;
@@ -250,14 +250,14 @@ s32 mp_city_input_us(struct MpCityScreen *arg0, s32 input) {
             if (self->mode != 2 && self->mode != 3) {
                 mp_menu_select_item_us(self, 0, 0);
             } else {
-                mp_menu_select_item_us(self, self->unk_8764, 0);
+                mp_menu_select_item_us(self, self->selection, 0);
             }
         } else if (st == 9) {
-            mp_menu_select_item_us(self, self->unk_8764, 0);
+            mp_menu_select_item_us(self, self->selection, 0);
         } else if (st == 0) {
             mp_menu_select_item_us(self, 7, 0);
         } else if (st >= 4 && st <= 6) {
-            self->unk_8764 = st;
+            self->selection = st;
             mp_menu_select_item_us(self, 9, 0);
         }
         level_sound_play_now(3, 0, 0);
@@ -347,7 +347,7 @@ s32 mp_city_input_us(struct MpCityScreen *arg0, s32 input) {
             (*(VI_006BBD80 *)&((CityWidgetMethodsView *)self->objs[10]->vt)->unk_88)(self->objs[10], 0);
             return 1;
         }
-        if (st == 7 && self->unk_820C > 0) {
+        if (st == 7 && self->game_count > 0) {
             level_sound_play_now(4, 0, 0);
             (*(VI_006BBD80 *)&((CityWidgetMethodsView *)self->objs[8]->vt)->unk_80)(self->objs[8], 1);
             (*(VII_006BBD80 *)&((CityWidgetMethodsView *)self->objs[8]->vt)->unk_20)(self->objs[8], 3, 0);
@@ -478,8 +478,8 @@ s32 mp_city_input_us(struct MpCityScreen *arg0, s32 input) {
             level_sound_play_now(4, 0, 0);
             sel = (*(GET_006BBD80 *)&((CityWidgetMethodsView *)self->objs[8]->vt)->unk_8C)(self->objs[8]);
             if (sel >= 0) {
-                if (self->unk_8210[sel] != 0) {
-                    s32 id = ((struct MpCityInputRecord2 *)self->unk_8210[sel])->unk_1C;
+                if (self->games[sel] != 0) {
+                    s32 id = ((struct MpCityInputRecord2 *)self->games[sel])->unk_1C;
                     if (id >= 0) {
                         s32 who = *((MpLobbyContextData *)mp_lobby_context_us)->unk_4C;
                         s32 extra = 0;
@@ -490,7 +490,7 @@ s32 mp_city_input_us(struct MpCityScreen *arg0, s32 input) {
                         if (r != 0) {
                             extra = r->team;
                         }
-                        v = ((struct MpCityInputRecord2 *)self->unk_8210[sel])->unk_48;
+                        v = ((struct MpCityInputRecord2 *)self->games[sel])->unk_48;
                         g = (struct MpMenuManager *)D_L39_00247A74_006B9268;
                         dst = g->screens[16];
                         dst->world_id = id;
@@ -511,7 +511,7 @@ s32 mp_city_input_us(struct MpCityScreen *arg0, s32 input) {
             } else if (self->mode == 2) {
                 mp_create_prepare_us(menu, 2, -1, -1, -1);
             } else if (self->mode == 3) {
-                mp_create_prepare_us(menu, 3, self->unk_304, self->unk_308, self->unk_30C);
+                mp_create_prepare_us(menu, 3, self->clan_id, self->opponent_id, self->challenge_id);
             }
             ((struct MpClanMessageScreenCheckStateMpMenuManager *)D_L39_00247A74_006B9268)->unk_284 = 0xC;
             return 1;
@@ -520,7 +520,7 @@ s32 mp_city_input_us(struct MpCityScreen *arg0, s32 input) {
             level_sound_play_now(4, 0, 0);
             menu = ((struct MpClanMessageScreenCheckStateMpMenuManager *)D_L39_00247A74_006B9268)->menu2;
             if (self->mode == 1) {
-                mp_find_game_select_filters(menu, 1, self->unk_2F4);
+                mp_find_game_select_filters(menu, 1, self->city_id);
             } else if (self->mode == 2 || self->mode == 3) {
                 mp_find_game_select_filters(menu, 2, *((MpLobbyContextData *)mp_lobby_context_us)->unk_38);
             }

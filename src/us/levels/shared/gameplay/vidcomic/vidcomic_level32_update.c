@@ -24,19 +24,19 @@ void vidcomic_level32_update_us(struct Moby *moby) {
     struct ClassL30_00358310Vars *v = moby->pvar;
     struct VidcomicLevel32Ratchet *h;
     s32 id;
-    if (v->unk_00 != 0) {
-        if (v->unk_04 != 0 && D_L30_001DF71C_00358310[(v->unk_04 << 8) + 0x20] >= 0xFD) {
+    if (v->gate_moby != 0) {
+        if (v->watched_moby != 0 && D_L30_001DF71C_00358310[(v->watched_moby << 8) + 0x20] >= 0xFD) {
             if (v->counter < 0x79) {
                 v->counter++;
             }
         }
         if (v->counter >= 0x79) {
-            moby_set_triggered(D_L30_001DF71C_00358310 + (v->unk_00 << 8), 1);
+            moby_set_triggered(D_L30_001DF71C_00358310 + (v->gate_moby << 8), 1);
         } else {
-            moby_set_triggered(D_L30_001DF71C_00358310 + (v->unk_00 << 8), 0);
+            moby_set_triggered(D_L30_001DF71C_00358310 + (v->gate_moby << 8), 0);
         }
     }
-    if (point_in_cuboid_us(hero_position_us, v->unk_44, 0)) {
+    if (point_in_cuboid_us(hero_position_us, v->help_cuboid, 0)) {
         vidcomic_help_show_once(0xCA3, 0x66);
     }
     h = hero_position_us - 0x80;
@@ -51,7 +51,7 @@ void vidcomic_level32_update_us(struct Moby *moby) {
             v->sound = -1;
         }
     }
-    if (point_in_cuboid_us(hero_position_us, v->unk_48, 0) && D_L30_001DF2C0_00358310 < 0x1E) {
+    if (point_in_cuboid_us(hero_position_us, v->weapon_cuboid, 0) && D_L30_001DF2C0_00358310 < 0x1E) {
         struct VidcomicLevel32HeroData *g = hero_position_us - 0x80;
         g->vidcomic_weapon = 3;
         g->vidcomic_ammo = 0x14;

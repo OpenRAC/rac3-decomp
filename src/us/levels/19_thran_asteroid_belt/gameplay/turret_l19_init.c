@@ -25,13 +25,13 @@ void turret_l19_init_us(struct Moby *obj) {
     vu0_v4 a;
     vu0_v4 b;
 
-    p->damage.unk_28 = 0xA;
-    p->damage.unk_2A = 2;
+    p->damage.look_distance = 0xA;
+    p->damage.look_height = 2;
     p->damage.aim_height = 0.3f;
     p->damage.life_state = 3;
-    p->damage.unk_09 = 0;
-    p->damage.unk_0F = 0;
-    p->damage.unk_34 = 0;
+    p->damage.hit_sound = 0;
+    p->damage.suckable = 0;
+    p->damage.riftable = 0;
     if (p->damage.max_health == 0) {
         p->damage.max_health = 1;
         p->damage.health = 1.0f;

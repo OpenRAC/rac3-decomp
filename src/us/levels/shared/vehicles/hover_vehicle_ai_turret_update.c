@@ -98,7 +98,7 @@ void hover_vehicle_auto_turret_update_us(struct Moby *m) {
         }
         hero_pickup_point_us = temp;
     }
-    timer_tick_short_us(&p->unk_716);
+    timer_tick_short_us(&p->timer);
     if (p->unk_75C != 0) {
         u8 *o = p->unk_75C;
         vec_sub_ab(&temp, o + 0x10, &m->position);
@@ -114,7 +114,7 @@ void hover_vehicle_auto_turret_update_us(struct Moby *m) {
         speed = 3000.0f;
         limit = 300.0f;
         p->unk_764 = yaw;
-        if (p->unk_716 <= 0 && p->unk_75C != 0) {
+        if (p->timer <= 0 && p->unk_75C != 0) {
             {
                 /* FAKEMATCH: register pins and an empty asm barrier; plain C ties a0/a2 in sched1 and moves a0 first (retail a2 first, a0 in the jal slot) */
                 register void *r6 __asm__("$6") = po = &origin;
@@ -135,7 +135,7 @@ void hover_vehicle_auto_turret_update_us(struct Moby *m) {
             }
             moby_play_sound_us(3, 0, m);
             vehicle_bullet_spawn(m, po, &direction, 0x10000, shot);
-            p->unk_716 = 10;
+            p->timer = 10;
             p->unk_7AE = 1;
             (u16)p->unk_762 ^= 1;
         }

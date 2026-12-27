@@ -115,8 +115,8 @@ void mp_morph_creature_update_us(struct Moby *a0) {
     }
     a0->hit = 0xFF;
     blob_shadow_add(a0, 0.5f);
-    timer_tick_us(&pv->unk_80);
-    if (pv->unk_80 == 0 && pl != 0 && pl->is_local != 0) {
+    timer_tick_us(&pv->timer);
+    if (pv->timer == 0 && pl != 0 && pl->is_local != 0) {
         hero_morph_end_send_mp(pl, 1, 0, 0);
         return;
     }
@@ -146,7 +146,7 @@ void mp_morph_creature_update_us(struct Moby *a0) {
         a0->anim_speed = 1.0f;
         if (((MorphCreaturePad *)pl->pad)->hands_off_stick == 0) {
             moby_set_state(a0, 4, -1);
-            pv->unk_90 = rand_int_mp_us(400, 600);
+            pv->timer2 = rand_int_mp_us(400, 600);
             if (a0->cur_seq != 2) {
                 moby_anim_blend_us(a0, 2, 0, 4);
             }
@@ -156,19 +156,19 @@ void mp_morph_creature_update_us(struct Moby *a0) {
             bits = ((MorphCreaturePad *)pl->pad)->pressed;
             if (bits & m) {
                 moby_set_state(a0, 6, -1);
-                pv->unk_90 = rand_int_mp_us(180, 360);
+                pv->timer2 = rand_int_mp_us(180, 360);
                 if (a0->cur_seq != 5) {
                     moby_anim_blend_us(a0, 5, 0, 4);
                 }
             } else if (bits & 0x80) {
                 moby_set_state(a0, 5, -1);
-                pv->unk_90 = rand_int_mp_us(180, 360);
+                pv->timer2 = rand_int_mp_us(180, 360);
                 if (a0->cur_seq != 3) {
                     moby_anim_blend_us(a0, 3, 0, 10);
                 }
             } else if (bits & 0x20) {
                 moby_set_state(a0, 7, -1);
-                pv->unk_90 = rand_int_mp_us(180, 360);
+                pv->timer2 = rand_int_mp_us(180, 360);
                 if (a0->cur_seq != 4) {
                     moby_anim_blend_us(a0, 4, 0, 10);
                 }
@@ -210,9 +210,9 @@ void mp_morph_creature_update_us(struct Moby *a0) {
         if ((a0->anim_flags & 2) && a0->cur_seq != 3) {
             moby_anim_blend_us(a0, 3, 0, 10);
         }
-        if (timer_tick_us(&pv->unk_90) != 0) {
+        if (timer_tick_us(&pv->timer2) != 0) {
             moby_set_state(a0, 1, -1);
-            pv->unk_90 = rand_int_mp_us(120, 600);
+            pv->timer2 = rand_int_mp_us(120, 600);
             if (a0->cur_seq != rand_below_mp_us(2)) {
                 moby_anim_blend_us(a0, rand_below_mp_us(2), 0, 10);
             }
@@ -221,7 +221,7 @@ void mp_morph_creature_update_us(struct Moby *a0) {
     case 6:
         if (a0->anim_flags & 2) {
             moby_set_state(a0, 1, -1);
-            pv->unk_90 = rand_int_mp_us(120, 600);
+            pv->timer2 = rand_int_mp_us(120, 600);
             if (a0->cur_seq != rand_below_mp_us(2)) {
                 moby_anim_blend_us(a0, rand_below_mp_us(2), 0, 10);
             }
@@ -233,7 +233,7 @@ void mp_morph_creature_update_us(struct Moby *a0) {
         mp_hero_clear_move_speeds(pl);
         if (a0->anim_flags & 2) {
             moby_set_state(a0, 1, -1);
-            pv->unk_90 = rand_int_mp_us(120, 600);
+            pv->timer2 = rand_int_mp_us(120, 600);
             if (a0->cur_seq != rand_below_mp_us(2)) {
                 moby_anim_blend_us(a0, rand_below_mp_us(2), 0, 10);
             }
@@ -242,26 +242,26 @@ void mp_morph_creature_update_us(struct Moby *a0) {
     case 4:
         if (((MorphCreaturePad *)pl->pad)->hands_off_stick != 0) {
             moby_set_state(a0, 1, -1);
-            pv->unk_90 = rand_int_mp_us(400, 600);
+            pv->timer2 = rand_int_mp_us(400, 600);
         }
         a0->anim_speed = D_L39_0024A978_0051CB88;
         m = hero_pad_button_for_mp_us(0x40, 0);
         bits = ((MorphCreaturePad *)pl->pad)->pressed;
         if (bits & m) {
             moby_set_state(a0, 6, -1);
-            pv->unk_90 = rand_int_mp_us(180, 360);
+            pv->timer2 = rand_int_mp_us(180, 360);
             if (a0->cur_seq != 5) {
                 moby_anim_blend_us(a0, 5, 0, 10);
             }
         } else if (bits & 0x80) {
             moby_set_state(a0, 5, -1);
-            pv->unk_90 = rand_int_mp_us(180, 360);
+            pv->timer2 = rand_int_mp_us(180, 360);
             if (a0->cur_seq != 3) {
                 moby_anim_blend_us(a0, 3, 0, 10);
             }
         } else if (bits & 0x20) {
             moby_set_state(a0, 7, -1);
-            pv->unk_90 = rand_int_mp_us(180, 360);
+            pv->timer2 = rand_int_mp_us(180, 360);
             if (a0->cur_seq != 4) {
                 moby_anim_blend_us(a0, 4, 0, 10);
             }

@@ -15,7 +15,7 @@ typedef struct S_006879E0_obj {
     s32 kinds[44];
     s32 kind_index;
     u8 pad274[0x284 - 0x274];
-    s32 unk_284;
+    s32 goto_id;
 } S_006879E0_obj;
 
 
@@ -113,20 +113,20 @@ s32 mp_menu_notice_handler_us(S_006879E0_obj *arg0, s32 event) {
                 o = (struct MpClan *)mp_lobby_context_us[0x38 / 4];
                 mp_clan_refresh_us(o, 0);
                 sceTtyHandler(line + 1, D_L39_00247B10_00684EC0, &id);
-                owner = o->unk_00;
+                owner = o->clan_id;
                 if (owner >= 0 && id >= 0) {
                     if (((s32 (*)(void *, s32, char *, s32, char *))mp_menu_private_message_box)(arg0, text_get_us(0xFE0), line + 9, 0x18, 0) == 8) {
-                        if (o->unk_34 != 0) {
+                        if (o->is_leader != 0) {
                             mp_clan_set_opponent(o, id, slot);
                         }
                         if (mp_channel_join_challenge(mp_lobby_context_us[0x4C / 4], id, owner, &v498) != 0) {
                             if (arg0->page != 0) {
                                 mp_city_set_channel_us(arg0->page, v498);
-                                arg0->unk_284 = 0x1F;
+                                arg0->goto_id = 0x1F;
                             }
                             return 1;
                         }
-                    } else if (o->unk_34 != 0) {
+                    } else if (o->is_leader != 0) {
                         mp_sprintf_us(msg, D_L39_00247B18_00684EC0, 0x4D, text_get_us(0x1699));
                         mp_player_lookup_send_private_us(mp_lobby_context_us[0x48 / 4], slot, msg, 0);
                     }

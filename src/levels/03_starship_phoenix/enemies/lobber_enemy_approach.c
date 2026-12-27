@@ -37,13 +37,13 @@ void lobber_enemy_approach(struct Moby *moby, float distance) {
     char *yaw;
     struct Moby *moby_bytes = moby;
     struct LobberEnemyApproachVars *pvars = moby_bytes->pvar;
-    if (pvars->unk_188 & 0x10) {
+    if (pvars->walker_flags & 0x10) {
         float angle;
         yaw = &moby_bytes->rotation.z;
-        angle = fast_atan2(pvars->unk_130.x - moby_bytes->position.x, pvars->unk_130.y - moby_bytes->position.y);
+        angle = fast_atan2(pvars->target_info.position.x - moby_bytes->position.x, pvars->target_info.position.y - moby_bytes->position.y);
         angle_approach(yaw, &pvars->unk_18C[120], 0, angle, pvars->accel, pvars->top, pvars->mode);
     }
-    vec_offset_by_angle_xy(destination, &pvars->unk_130.x, pvars->angle2, distance);
+    vec_offset_by_angle_xy(destination, &pvars->target_info.position.x, pvars->angle2, distance);
     {
         float turn = angle_sub(pvars->angle, pvars->angle2);
         float heading = challenge_enemy_steer_around(pvars->unk_250, moby, destination, turn * 0.15f);
@@ -71,7 +71,7 @@ void lobber_enemy_aim_landing(struct Moby *moby, void *landing_spot, void *launc
     vu0_v4 previous;
     f32 distance;
     u8 snap_byte = snap;
-    point = pvars->point;
+    point = pvars->target_info.position;
     moby_point_position(pvars->moby, 0, &weapon_pos);
     if (launch_pos != 0) *(vu0_v4 *)launch_pos = weapon_pos;
     vec_sub_ab(&to_target, &point, &weapon_pos);
@@ -172,7 +172,7 @@ void vr_course_pad_update(struct Moby *moby) {
     pvars = moby->pvar;
     if (tyhrranosis_boss_defeated_flag[0] != 0 && !(D_00142C14[2] & 0x20000000)
         && point_in_cuboid(hero_position, pvars->cuboid_index, 0) != 0) {
-        linked_moby = moby_array + (pvars->unk_08 << 8);
+        linked_moby = moby_array + (pvars->moby_index2 << 8);
         moby_set_triggered(linked_moby, 1);
         (((void (*)(void *)) ((struct Moby *) linked_moby)->update))(linked_moby);
     }
@@ -206,7 +206,7 @@ void vr_course_pad_update(struct Moby *moby) {
         }
         break;
     case 6:
-        vr_course_return_to_start(moby_array + (pvars->unk_00 << 8));
+        vr_course_return_to_start(moby_array + (pvars->moby_index << 8));
         moby_set_state(moby, 1, -1);
         break;
     case 7:

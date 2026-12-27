@@ -35,28 +35,28 @@ void walker_gravity_check_ground(struct Moby *moby, struct WalkerRecord *walker,
 
     walker_gravity_probe_ground(moby, walker);
     height = d_01(&moby->position);
-    if (height < walker->ground_z - walker->unk_08) {
+    if (height < walker->ground_z - walker->step_up) {
         blocked = 1;
-        walker->unk_94 |= 2;
+        walker->status |= 2;
     }
-    if ((((u8)walker->flags ^ 1) & 1) && walker->counter2 < 5) {
-        if (walker->ground_z + walker->unk_0C < height) {
+    if ((((u8)walker->flags ^ 1) & 1) && walker->air_frames < 5) {
+        if (walker->ground_z + walker->step_down < height) {
             blocked = 1;
-            walker->unk_94 |= 1;
+            walker->status |= 1;
         }
     }
-    if (walker->counter != 0) {
-        if (vec_angle_from_up(moby, &walker->normal, 0) > walker->unk_10) {
+    if (walker->ground_frames != 0) {
+        if (vec_angle_from_up(moby, &walker->ground_normal, 0) > walker->max_slope) {
             blocked = 1;
-            walker->unk_94 |= 4;
+            walker->status |= 4;
         }
     }
-    if (walker->unk_D8 != -1 && walker->counter != 0) {
+    if (walker->ground_material != -1 && walker->ground_frames != 0) {
         zone = moby_reaction_vars(moby);
         if (zone != 0 && zone->checks_ground != 0 && zone->lethal_materials != 0 &&
-            ((zone->lethal_materials >> walker->unk_D8) & 1)) {
+            ((zone->lethal_materials >> walker->ground_material) & 1)) {
             blocked = 1;
-            walker->unk_94 |= 0x200;
+            walker->status |= 0x200;
         }
     }
     position = &moby->position;
@@ -66,20 +66,20 @@ void walker_gravity_check_ground(struct Moby *moby, struct WalkerRecord *walker,
         height = vec_distance(position, level_gravity_point);
     }
     if (height <= walker->ground_z + 0.005f) {
-        vec_moby_space_z(moby, &walker->height, 0);
+        vec_moby_space_z(moby, &walker->velocity, 0);
         if (snap != 0) {
             moby_add_local_offset(moby, (f32 *)position, 0.0f, 0.0f, walker->ground_z - height);
         }
-        walker->counter += 1;
-        walker->counter2 = 0;
-    } else if (walker->ground_z + walker->unk_0C <= height) {
-        walker->counter = 0;
-        walker->counter2 += 1;
+        walker->ground_frames += 1;
+        walker->air_frames = 0;
+    } else if (walker->ground_z + walker->step_down <= height) {
+        walker->ground_frames = 0;
+        walker->air_frames += 1;
     }
     goal_distance = vec_distance(position, goal);
     walker->goal_distance = goal_distance;
     if (goal_distance <= walker->stop_distance) {
-        walker->unk_94 |= 0x80;
+        walker->status |= 0x80;
     }
     if (walker->flags & 0x200) {
         if (walker_below_zone_height(moby, walker)) {
@@ -101,7 +101,7 @@ extern void matrix_multiply(void *, void *, void *);
 
 /* Turns the moby about its up axis towards a direction at the walker's turn rate, and returns
    how much of the turn is left over. */
-f32 walker_gravity_turn(struct Moby *moby, struct WalkerRecord2 *walker, f32 *direction, s32 frame) {
+f32 walker_gravity_turn(struct Moby *moby, struct WalkerRecord *walker, f32 *direction, s32 frame) {
     V_0045CC18 vector;
     V_0045CC18 rotation[3];
     f32 turned;
@@ -110,11 +110,11 @@ f32 walker_gravity_turn(struct Moby *moby, struct WalkerRecord2 *walker, f32 *di
     vector = *(V_0045CC18 *)direction;
     turn = moby_relative_yaw((s32)moby, &vector, frame);
     turned = 0.0f;
-    angle_approach(&turned, &walker->rate, 0, turn, walker->accel, walker->top, 3.1415927f);
+    angle_approach(&turned, &walker->turn_speed, 0, turn, walker->turn_accel, walker->turn_brake, 3.1415927f);
     qzero(&vector);
-    vector.v[2] = walker->rate;
+    vector.v[2] = walker->turn_speed;
     mat3_from_euler_vu0(rotation, &vector);
     matrix_multiply(moby->matrix, moby->matrix, rotation);
-    return fabs_asm(turn) - fabs_asm(walker->rate);
+    return fabs_asm(turn) - fabs_asm(walker->turn_speed);
 }
 /* localdecomp:end func_L01_0045CC18 */

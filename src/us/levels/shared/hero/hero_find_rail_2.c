@@ -41,8 +41,8 @@ void hero_extra_layer_update_us(void)
         if (data) {
             enabled = 1;
             id = 0x60;
-            if (data->unk_2B[1]) {
-                id = hero_hurt_layer_sequence(data->unk_2B[1]);
+            if (data->look_animation) {
+                id = hero_hurt_layer_sequence(data->look_animation);
                 if (hero_us.state_type == 1) {
                     opacity = 0.7f;
                 }

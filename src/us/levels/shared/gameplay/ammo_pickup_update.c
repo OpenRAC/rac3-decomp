@@ -168,7 +168,7 @@ void ammo_pickup_update_us(struct Moby *self)
         vec_add_ba(&self->position, &self->position, &hero->unk_D0);
         len = vec_length_us(p);
         approach_float_us(&len, 1.06666672f, 0.00666666683f);
-        vec_sub_ab(&c20, &hero->unk_60, &self->position);
+        vec_sub_ab(&c20, &hero->position, &self->position);
         dist = vec_length_us(&c20) / len;
         if (dist < 30.0f) {
             approach_float_us(&self->scale, 0.0f, self->pclass->scale / 30.0f);

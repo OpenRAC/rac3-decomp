@@ -13,7 +13,7 @@ void armed_walker_anim_blend(struct Moby *moby, s32 sequence, s32 frame, s32 ble
     struct ArmedWalkerVars *pvars = moby->pvar;
     if (moby->cur_seq != sequence) {
         moby_anim_blend(moby, sequence, frame, blend_frames);
-        moby_anim_blend(&pvars->unk_2DC->bsphere, sequence, frame, blend_frames);
+        moby_anim_blend(&pvars->held_moby->bsphere, sequence, frame, blend_frames);
     }
 }
 /* localdecomp:end func_L10_003B9078 */

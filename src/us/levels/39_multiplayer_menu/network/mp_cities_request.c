@@ -21,10 +21,10 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0xC];
-    s32 unk_0C;
+    s32 link_offset;
     u8 pad10[8];
-    s32 unk_18;
-    s32 unk_1C;
+    s32 free_count;
+    s32 head;
 } RequestPool;
 
 typedef struct {
@@ -34,11 +34,11 @@ typedef struct {
 } RequestPage;
 
 typedef struct {
-    u8 unk_00;
+    u8 pending;
     u8 pad1[3];
-    s32 unk_04;
+    s32 started_at;
     u8 pad8[5];
-    u8 unk_0D;
+    u8 available;
     u8 padE[6];
     RequestPage q;
     s32 unk_20;
@@ -67,16 +67,16 @@ s32 mp_cities_request_us(RequestCityList *a0) {
         loc.unk_00 = D_L39_00249F40_006D4888[0];
         mp_strcpy_us(loc.name, nm);
     }
-    a0->unk_00 = 1;
-    a0->unk_04 = divide_u64_us(timer_ticks_us(), 0x24000);
-    a0->unk_0D = 0;
+    a0->pending = 1;
+    a0->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
+    a0->available = 0;
     for (i = 0; i < GetQ_006D4888(a0)->cnt; i++) {
         RequestPool *f = (RequestPool *)a0->unk_20;
         s32 e = GetQ_006D4888(a0)->list[i];
 
-        *(s32 *)(e + f->unk_0C) = f->unk_1C;
-        f->unk_1C = e;
-        f->unk_18 = f->unk_18 + 1;
+        *(s32 *)(e + f->link_offset) = f->head;
+        f->head = e;
+        f->free_count = f->free_count + 1;
     }
     a0->q.cnt = 0;
     ret = 1;

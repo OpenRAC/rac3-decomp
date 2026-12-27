@@ -759,7 +759,7 @@ void set_hero_moby_flag_bit0(void) {
     struct BodyRecord *body = (struct BodyRecord *)ratchet->body_moby;
     struct Moby *extra;
 
-    body->unk_34 |= 1;
+    body->mode_flags |= 1;
     extra = ratchet->unk_1A20;
     if (extra != 0) {
         extra->mode_flags |= 1;
@@ -774,7 +774,7 @@ void clear_hero_moby_flag_bit0(void) {
     struct BodyRecord *body = (struct BodyRecord *)ratchet->body_moby;
     struct Moby *extra;
 
-    body->unk_34 &= 0xFFFE;
+    body->mode_flags &= 0xFFFE;
     extra = ratchet->unk_1A20;
     if (extra != 0) {
         extra->mode_flags &= 0xFFFE;

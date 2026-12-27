@@ -81,7 +81,7 @@ typedef struct S_0066E100n {
     u8 pad30[0x34 - 0x30];
     s16 kind;
     s16 unk_36;
-    s32 unk_38;
+    s32 tick;
     s32 remote_time;
     void *unk_40;
     void *unk_44;
@@ -92,7 +92,7 @@ typedef struct S_0066E100n {
     s32 remote_id;
     s32 unk_5C;
     s32 unk_60;
-    s32 unk_64;
+    s32 net;
 } S_0066E100n;
 
 
@@ -125,7 +125,7 @@ s32 shot_event_add(s32 shooter_id, s32 target_id, s32 kind, s32 is_local, s32 re
     shot = shot_event_alloc();
     if (shot != 0) {
     shot->kind = kind;
-    shot->unk_64 = is_local;
+    shot->net = is_local;
     if (aim != 0) {
         S_0066E100v4 *pos = &shot->pos;
         pos->x = aim->x;
@@ -163,7 +163,7 @@ s32 shot_event_add(s32 shooter_id, s32 target_id, s32 kind, s32 is_local, s32 re
         S_0066E100v4 *sent_pos;
         shot->shot_moby = shot_moby;
         shot->unk_36 = 0;
-        shot->unk_38 = (D_L39_00241160 * 5 + 2) / 6;
+        shot->tick = (D_L39_00241160 * 5 + 2) / 6;
         net = (struct MpNetworkState *)&mp_network_state;
         shot->remote_time = net->time;
         shot->remote_id = net_next_object_id(1);
@@ -183,7 +183,7 @@ s32 shot_event_add(s32 shooter_id, s32 target_id, s32 kind, s32 is_local, s32 re
         shot->remote_time = remote_time;
         shot->unk_36 = 1;
         shot->remote_id = remote_id;
-        shot->unk_38 = 0;
+        shot->tick = 0;
     }
     return shot->remote_id;
     }

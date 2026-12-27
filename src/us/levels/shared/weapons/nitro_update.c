@@ -28,7 +28,7 @@ typedef struct {
     u8 pad_0[0x10];
     u8 landing[0x10];          /* 0x10 */
     f32 timer;                 /* 0x20 */
-    s32 unk_24;                   /* 0x24 */
+    s32 has_landing;                   /* 0x24 */
     s32 unk_28;                   /* 0x28 */
     s32 rumble;                /* 0x2C */
 } NitroVars;
@@ -133,7 +133,7 @@ void nitro_update_us(struct Moby *m)
     }
     nitro_arc(&u.dir, &pos, target, 0, nitro_min_range_us, nitro_max_range_us,
                       nitro_lob_speed_us * 0.0166666675f, nitro_lob_gravity_us * 0.000277777785f);
-    vars->unk_24 = throw_landing_find_us(0.00361111108f, &pos, &u.dir, vars, vars->landing, m, 0, 0);
+    vars->has_landing = throw_landing_find_us(0.00361111108f, &pos, &u.dir, vars, vars->landing, m, 0, 0);
     switch (m->state) {
     case 0:
         m->state = 1;

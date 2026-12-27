@@ -81,7 +81,7 @@ void ship_engine_flames_draw_us(struct ShipRecord2 *cam, struct ShipRecord *o) {
         if (((ShipFlameVars *)o)->a[i] != 0) ((ShipFlameVars *)o)->a[i][8] = rand_below_us(0xFF);
         if (((ShipFlameVars *)o)->b[i] != 0) ((ShipFlameVars *)o)->b[i][8] = rand_below_us(0xFF);
     }
-    k = o->unk_C8 / (ship_flight_top_speed_us * 0.0166666675f);
+    k = o->dist / (ship_flight_top_speed_us * 0.0166666675f);
     vec_rotate_by_matrix_us(&q, &D_L01_001DEDE0_003C7060, &cam->unk_C0);
     vec_add_ab(&q, &q, &cam->unk_10);
     q.w = D_L01_001DEDF0_003C7060;

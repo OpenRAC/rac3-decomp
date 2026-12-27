@@ -7,14 +7,6 @@
 #include "structs/moby.h"
 
 /* localdecomp:start func_L07_003BEB08 */
-typedef struct FloorSwitchVarsLocal {
-    s32 unk_00;
-    s32 unk_04;
-    f32 unk_08;
-    u8 padC[4];
-    s32 unk_10;
-    s32 unk_14;
-} FloorSwitchVars;
 extern struct Hero hero_us;
 extern s32 D_001DE578_sda;
 __asm__(".extern D_001DE578_sda, 4");
@@ -49,11 +41,11 @@ void floor_switch_update_us(struct Moby *moby) {
     }
     switch (obj->state) {
     case 1:
-        vars->unk_10 = D_001DE578_sda;
+        vars->color = D_001DE578_sda;
         break;
     case 2:
         if (hero_us.ground_frames != 0 && hero_us.ground_moby == obj) {
-            vars->unk_10 = D_001DE57C_sda;
+            vars->color = D_001DE57C_sda;
             u = vars->position_z;
             t = D_001DE580_sda;
             obj->position.z = u - t;
@@ -71,11 +63,11 @@ void floor_switch_update_us(struct Moby *moby) {
         moby_set_state(obj, 4, -1);
         break;
     }
-    if (timer_tick_us(&vars->unk_14) != 0) {
-        vars->unk_14 = 0x3C;
+    if (timer_tick_us(&vars->timer) != 0) {
+        vars->timer = 0x3C;
     }
-    pulse = fast_sin_us((f32)vars->unk_14 * 6.2831855f / 60.0f) * 0.5f + 0.5f;
-    c = color_modulate(vars->unk_10, 0x80B0B0B0);
-    obj->glow_color = colour_lerp_us(c, pulse, color_modulate(vars->unk_10, 0x80505050));
+    pulse = fast_sin_us((f32)vars->timer * 6.2831855f / 60.0f) * 0.5f + 0.5f;
+    c = color_modulate(vars->color, 0x80B0B0B0);
+    obj->glow_color = colour_lerp_us(c, pulse, color_modulate(vars->color, 0x80505050));
 }
 /* localdecomp:end func_L07_003BEB08 */

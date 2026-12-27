@@ -117,8 +117,8 @@ void scripted_sequence_controller_update_us(Obj *o) {
     if(o->state==1) {
         if(!(progress_flags_us[p->unk_08+level_current_us*16]&0x80)) {
             if(!moby_group_count(p->group,-1,0)) {
-                if(point_in_cuboid_us(hero_position_us,p->unk_20,0) && !o->started) moby_set_state(o,5,-1);
-                else if(point_in_cuboid_us(hero_position_us,p->unk_00,0)) {
+                if(point_in_cuboid_us(hero_position_us,p->cuboid_index2,0) && !o->started) moby_set_state(o,5,-1);
+                else if(point_in_cuboid_us(hero_position_us,p->cuboid_index,0)) {
                     message_slot_show(0,9,0x1420,1,0,0,0);
                     if(message_slot_owner_thran_us[0]==9) if(hero_pad_us->pressed==16) {
                         fade_to_black_us(30); D_001DF050_sda=1.0f;

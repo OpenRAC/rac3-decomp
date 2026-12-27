@@ -140,10 +140,10 @@ void hero_slide_to_target_update(struct Moby *moby) {
         scale = 0.5f;
         spot = &cuboid_table_003F4E60[pvars->unk_40[pvars->counter]];
         v = spot->position;
-        marker = &moby_array_003F4E60[pvars->unk_50];
+        marker = &moby_array_003F4E60[pvars->moby_index2];
         marker->position = v;
         *(vu0_q *)&((HeroSlideToTargetUpdateVars *)marker->pvar)->unk_400 = *(vu0_q *)&v;
-        other = &moby_array_003F4E60[pvars->unk_04];
+        other = &moby_array_003F4E60[pvars->moby_index];
         other_pvars = other->pvar;
         other_pvars->unk_30 = other_pvars->unk_34;
         if (level_current == 0x10) {

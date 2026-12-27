@@ -62,18 +62,18 @@ void hero_idle_look_mp_us(struct HeroIdleLookRecord *self) {
     if (self->unk_324 < 0x14) {
         return;
     }
-    if (self->unk_1A07 != 0 || self->unk_1078 != 0) {
+    if (self->firing != 0 || self->hand_gun_target != 0) {
         hero_fire_anim_pairs_clear_mp(self);
         hero_neck_spring_set_gains_mp(self, 0.03f, 0.2f);
         hero_waist_spring_set_gains_mp(self, 0.03f, 0.2f);
-        self->unk_10A0 = rand_int_mp_us(0x5A, 0x78);
-        self->unk_334 = rand_int_mp_us(0x5A, 0x78);
+        self->idle_look_timer = rand_int_mp_us(0x5A, 0x78);
+        self->timer = rand_int_mp_us(0x5A, 0x78);
         return;
     }
     flag = 1;
     t = -1;
     if (self->unk_474 == 2) {
-        t = self->unk_478;
+        t = self->item_in_hand;
     }
     if (t == 1) {
         flag = 0;
@@ -81,7 +81,7 @@ void hero_idle_look_mp_us(struct HeroIdleLookRecord *self) {
     if (Dec_0063C468(self->unk_19E4) != 0) {
         return;
     }
-    p = self->unk_2524;
+    p = self->body_moby;
     c = p[0x43];
     if (c >= 3) {
         return;
@@ -90,36 +90,36 @@ void hero_idle_look_mp_us(struct HeroIdleLookRecord *self) {
         return;
     }
     if ((u32)(c - 1) < 2) {
-        self->unk_10A0 = rand_int_mp_us(0x28, 0x46);
+        self->idle_look_timer = rand_int_mp_us(0x28, 0x46);
     }
-    if (timer_tick_us(&self->unk_10A0)) {
-        self->unk_1094 = -rand_range_mp_us(-0.15707964f, 0.43633232f);
-        if (self->unk_208 < 1.5f) {
-            self->unk_1098 = rand_range_signed_mp_us(0.87266463f, 1.2217305f);
+    if (timer_tick_us(&self->idle_look_timer)) {
+        self->idle_look_pitch = -rand_range_mp_us(-0.15707964f, 0.43633232f);
+        if (self->wall_probe_distance < 1.5f) {
+            self->idle_look_yaw = rand_range_signed_mp_us(0.87266463f, 1.2217305f);
         } else {
-            self->unk_1098 = rand_range_signed_mp_us(0.34906584f, 0.99483764f);
+            self->idle_look_yaw = rand_range_signed_mp_us(0.34906584f, 0.99483764f);
         }
         r = rand_range_mp_us(0.0f, 1.0f);
-        self->unk_10A4 = lerp_us(0.015f, 0.007f, r);
-        self->unk_10A8 = lerp_us(0.29f, 0.3f, r);
-        self->unk_10A0 = rand_int_mp_us(0x5A, 0xC8) + (s32)(r * 80.0f);
+        self->idle_look_rate = lerp_us(0.015f, 0.007f, r);
+        self->idle_look_damping = lerp_us(0.29f, 0.3f, r);
+        self->idle_look_timer = rand_int_mp_us(0x5A, 0xC8) + (s32)(r * 80.0f);
     }
-    if ((u32)(((u8 *)self->unk_2524)[0x43] - 1) < 2) {
-        if (0.34906584f < self->unk_1098) {
-            self->unk_1098 = 0.34906584f;
-        } else if (self->unk_1098 < -0.34906584f) {
-            self->unk_1098 = -0.34906584f;
+    if ((u32)(((u8 *)self->body_moby)[0x43] - 1) < 2) {
+        if (0.34906584f < self->idle_look_yaw) {
+            self->idle_look_yaw = 0.34906584f;
+        } else if (self->idle_look_yaw < -0.34906584f) {
+            self->idle_look_yaw = -0.34906584f;
         }
-        if (0.2617994f < self->unk_1094) {
-            self->unk_1094 = 0.2617994f;
+        if (0.2617994f < self->idle_look_pitch) {
+            self->idle_look_pitch = 0.2617994f;
         }
-        if (self->unk_1094 < 0.0f) {
-            self->unk_1094 = 0.0f;
+        if (self->idle_look_pitch < 0.0f) {
+            self->idle_look_pitch = 0.0f;
         }
     }
-    hero_neck_spring_set_gains_mp(self, self->unk_10A4, self->unk_10A8);
-    self->unk_9D8 = self->unk_1098;
-    self->unk_9D4 = self->unk_1094;
+    hero_neck_spring_set_gains_mp(self, self->idle_look_rate, self->idle_look_damping);
+    self->unk_9D8 = self->idle_look_yaw;
+    self->unk_9D4 = self->idle_look_pitch;
     if (flag) {
         hero_waist_spring_set_gains_mp(self, 0.008f, 0.3f);
         self->unk_878 = self->unk_9D8 * 0.52f;

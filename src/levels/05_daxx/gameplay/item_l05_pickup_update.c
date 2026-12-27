@@ -122,7 +122,7 @@ void item_l05_pickup_update(void *target) {
         }
         break;
     case 3:
-        if (timer_tick_short(&pvars->unk_14) != 0) {
+        if (timer_tick_short(&pvars->timer) != 0) {
             item_give(0x1D);
             {
                 struct Hero *h = &hero;
@@ -132,7 +132,7 @@ void item_l05_pickup_update(void *target) {
             }
             camera_end_current(0, 0);
             progress_flag_set(moby->mission);
-            pvars->unk_14 = 0x32;
+            pvars->timer = 0x32;
             autosave_request(0, -1);
             moby_set_state(moby, 4, -1);
         }
@@ -141,7 +141,7 @@ void item_l05_pickup_update(void *target) {
         if (moby_state_entered(moby)) {
             message_show(0xD2B, 0x64, 0);
         }
-        if (timer_tick_short(&pvars->unk_14)) {
+        if (timer_tick_short(&pvars->timer)) {
             if (hero_camera_mode[0] == 0) {
                 shown = help_show(0x1053, 0xC2);
             } else {

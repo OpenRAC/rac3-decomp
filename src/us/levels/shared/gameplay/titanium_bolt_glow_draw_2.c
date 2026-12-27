@@ -12,7 +12,7 @@ extern s32 rand_below_us(s32);
  * a descending color ramp (255 down in steps of 64), and a few 2.5 and 3.0 floats. */
 void titanium_bolt_glow_init_us(struct TitaniumBoltRecord *o)
 {
-    struct TitaniumBoltGlowRecord *p = o->unk_68;
+    struct TitaniumBoltGlowRecord *p = o->pvar;
     s32 i;
     s32 color;
     s32 *c;

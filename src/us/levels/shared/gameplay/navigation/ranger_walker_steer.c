@@ -28,13 +28,13 @@ void ranger_walker_steer_us(struct Moby *m, struct WalkerRecord *w, void *target
     f32 h;
 
     if (!(w->flags & 0x10)) {
-        angle_approach(&m->rotation.z, yaw, w->goal, w->slew, w->accel, &w->top, 0);
+        angle_approach(&m->rotation.z, yaw, w->turn_accel, w->turn_brake, w->max_turn_speed, &w->turn_speed, 0);
     }
     diff = angle_between_us(m->rotation.z, yaw);
     if (!(w->flags & 0x10) && diff > w->turn_limit) {
         qzero(&z);
-        if (diff - w->turn_limit > w->top * 30.0f) {
-            w->unk_9C |= 2;
+        if (diff - w->turn_limit > w->turn_speed * 30.0f) {
+            w->state |= 2;
         }
     }
     dist = vec_distance_xy_us(&m->position, &v->unk_330);
@@ -50,35 +50,35 @@ void ranger_walker_steer_us(struct Moby *m, struct WalkerRecord *w, void *target
     d.z *= 0.9f;
     vec_add_ab(&v->unk_110, &v->unk_110, &d);
     if (w->flags & 0x400) {
-        w->moved = vec_length_us(&w->height);
+        w->speed = vec_length_us(&w->velocity);
     } else {
-        w->moved = vec_length_xy_us(&w->height);
+        w->speed = vec_length_xy_us(&w->velocity);
     }
     if (w->flags & 4) {
         return;
     }
     if (w->ground_z < m->position.z) {
-        if (w->counter2 < 2) {
+        if (w->air_frames < 2) {
             if (m->position.z - w->ground_z < 0.150000006f) {
-                if (fast_atan2_us(w->normal.z, vec_length_xy_us(&w->normal)) > 0.0872664601f) {
-                    if (-vec3_dot_us(&w->height, &w->normal) < w->height.z) {
-                        w->height.z = -vec3_dot_us(&w->height, &w->normal);
+                if (fast_atan2_us(w->ground_normal.z, vec_length_xy_us(&w->ground_normal)) > 0.0872664601f) {
+                    if (-vec3_dot_us(&w->velocity, &w->ground_normal) < w->velocity.z) {
+                        w->velocity.z = -vec3_dot_us(&w->velocity, &w->ground_normal);
                     }
                 }
             }
         }
-        w->height.z -= w->unk_2C;
-        if (w->counter == 0) {
-            w->unk_94 |= 0x20;
+        w->velocity.z -= w->gravity;
+        if (w->ground_frames == 0) {
+            w->status |= 0x20;
         }
     } else {
         h = w->ground_z - m->position.z;
-        if (h < w->height.z) {
-            w->height.z = h;
-        } else if (w->height.z < 0.0f) {
-            w->height.z = 0.0f;
+        if (h < w->velocity.z) {
+            w->velocity.z = h;
+        } else if (w->velocity.z < 0.0f) {
+            w->velocity.z = 0.0f;
         }
-        approach_eased_speed_us(&w->height.z, w->ground_z - m->position.z, 0.011111111f, 0.011111111f, 1.0f);
+        approach_eased_speed_us(&w->velocity.z, w->ground_z - m->position.z, 0.011111111f, 0.011111111f, 1.0f);
     }
 }
 /* localdecomp:end func_L40_0040D0E8 */

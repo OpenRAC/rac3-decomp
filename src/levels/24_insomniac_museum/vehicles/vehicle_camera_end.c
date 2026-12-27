@@ -41,8 +41,8 @@ void vehicle_init(struct Moby *moby) {
     pvars->damage.max_health = 100;
     pvars->damage.health = 100.0f;
     pvars->damage.life_state = 1;
-    pvars->damage.unk_28 = 0x1E;
-    pvars->damage.unk_2A = 0x20;
+    pvars->damage.look_distance = 0x1E;
+    pvars->damage.look_height = 0x20;
     qzero(&pvars->direction);
     qzero(&pvars->unk_110);
     qzero(&pvars->unk_120);

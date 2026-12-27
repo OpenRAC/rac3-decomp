@@ -55,7 +55,7 @@ void droid_spawner_net_update_us(struct Moby *m) {
     vu0_v4 zero;
 
     n->team_code = ((DroidSpawnerTickView *)team_code_table_us)->unk_88[v->unk_290];
-    if (v->unk_3E == 2) {
+    if (v->damage.life_state == 2) {
         net_msg_send_destroy_us(t);
         moby_guber_destroy_us(m);
         m->collision = 0;
@@ -99,9 +99,9 @@ void droid_spawner_net_update_us(struct Moby *m) {
         if (m->cur_seq != 1) {
             moby_anim_blend_us(m, 1, 0, 10);
         }
-        walker_step_facing_point(m, &((vu0_v4 *)D_L40_0028FF00[v->unk_454])[v->unk_450 + 1]);
+        walker_step_facing_point(m, &((vu0_v4 *)D_L40_0028FF00[v->path_index])[v->unk_450 + 1]);
         s = fast_sin_us(v->unk_348 * 0.017453292f);
-        z = v->unk_230 + 0.6f + droid_spawner_bob_height_us * s;
+        z = v->walker.ground_z + 0.6f + droid_spawner_bob_height_us * s;
         v->unk_348 += droid_spawner_bob_rate_us;
         if (v->unk_348 >= 360.0f) {
             v->unk_348 = 0.0f;

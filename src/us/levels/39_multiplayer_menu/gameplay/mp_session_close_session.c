@@ -12,11 +12,11 @@ typedef struct {
 } CloseSessionRequest;
 typedef struct {
     char _p0[0x9A];
-    u8 unk_9A;
+    u8 close_pending;
     char _p9B[0x9D - 0x9B];
-    u8 unk_9D;
+    u8 connected;
     char _p9E[0xE8 - 0x9E];
-    s32 unk_E8;
+    s32 close_status;
 } CloseSessionState;
 
 s32 net_can_report_players_us(void);
@@ -47,49 +47,49 @@ s32 mp_session_close_session_us(CloseSessionState *connection, s32 arg1) {
 
     g = D_001E1FD0_sda;
     if (net_can_report_players_us() != 0 && net_mark_session_closed_us(1) != 0) {
-        g->unk_10 = 7;
-        if (g->unk_14 == 0) {
-            g->unk_14 = 7;
+        g->error = 7;
+        if (g->first_error == 0) {
+            g->first_error = 7;
         }
         return 0;
     }
     loc.unk_00 = mp_session_message_id_us[0];
-    mp_strcpy_us(loc.unk_15, g->unk_50);
-    connection->unk_9A = 1;
-    g->unk_01 = 1;
+    mp_strcpy_us(loc.unk_15, g->connection);
+    connection->close_pending = 1;
+    g->pending = 1;
     r = 1;
-    g->unk_08 = divide_u64_us(timer_ticks_us(), 0x24000);
+    g->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
     net_set_request_status_us(medius_send_session_close_us(&loc, net_forward_session_close_us, 0));
     p = (struct MpNetworkState *)mp_network_state_us;
-    while (connection->unk_9A != 0) {
+    while (connection->close_pending != 0) {
         if (net_get_request_status_us() != 0 || p->error != 0) {
-            g->unk_10 = 0x4C;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x4C;
+            g->error = 0x4C;
+            if (g->first_error == 0) {
+                g->first_error = 0x4C;
             }
             r = 0;
             break;
         }
-        g->unk_1C = 1;
+        g->pumping = 1;
         mp_net_pump_us();
-        g->unk_1C = 0;
+        g->pumping = 0;
         if (net_request_check_timeout_us((u8 *)g) == 0) {
             r = 0;
             break;
         }
     }
-    g->unk_01 = 0;
-    connection->unk_9A = 0;
+    g->pending = 0;
+    connection->close_pending = 0;
     if (r != 0) {
-        if (connection->unk_E8 < 0) {
-            g->unk_10 = 0x4C;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x4C;
+        if (connection->close_status < 0) {
+            g->error = 0x4C;
+            if (g->first_error == 0) {
+                g->first_error = 0x4C;
             }
             r = 0;
         }
     }
-    if (connection->unk_9D != 0) {
+    if (connection->connected != 0) {
         if (mp_session_disconnect_us(connection) == 0) {
             r = 0;
         }

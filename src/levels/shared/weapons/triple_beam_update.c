@@ -391,12 +391,12 @@ void find_open_move_point(struct Moby *moby, f32 min_length) {
     pvars->target_pos2 = pvars->target_pos3;
     from.q = *(vu0_q *)&moby->position;
     goal.q = *(vu0_q *)&pvars->target_pos3;
-    from.f[2] += pvars->unk_78;
-    goal.f[2] += pvars->unk_78;
+    from.f[2] += pvars->walker.step_up;
+    goal.f[2] += pvars->walker.step_up;
     if (!coll_line(&from, &goal, 16, moby, 0)) {
         return;
     }
-    if (coll_result[6] != 0 && coll_result[6] == (s32)pvars->unk_230) {
+    if (coll_result[6] != 0 && coll_result[6] == (s32)pvars->target_info.target) {
         return;
     }
     for (sweep_deg = 10.0f; sweep_deg <= 100.0f; sweep_deg += 10.0f) {
@@ -424,10 +424,10 @@ void find_open_move_point(struct Moby *moby, f32 min_length) {
             *(vu0_q *)&pvars->target_pos2 = probe.q;
             return;
         }
-        if (coll_result[6] != 0 && coll_result[6] == (s32)pvars->unk_230) {
+        if (coll_result[6] != 0 && coll_result[6] == (s32)pvars->target_info.target) {
             *(vu0_q *)&pvars->target_pos2 = probe.q;
-        } else if (coll_result[6] != 0 && ((struct Trace003A9978CollResult *)coll_result[6])->unk_AA == moby->oclass) {
-            pvars->target_pos2 = pvars->target_pos;
+        } else if (coll_result[6] != 0 && ((struct Trace003A9978CollResult *)coll_result[6])->oclass == moby->oclass) {
+            pvars->target_pos2 = pvars->target_info.position;
             return;
         }
         vec_sub_ab(&to_hit, &moby->position, &collision_hit_point);
@@ -456,10 +456,10 @@ void find_open_move_point(struct Moby *moby, f32 min_length) {
             *(vu0_q *)&pvars->target_pos2 = probe.q;
             return;
         }
-        if (coll_result[6] != 0 && coll_result[6] == (s32)pvars->unk_230) {
+        if (coll_result[6] != 0 && coll_result[6] == (s32)pvars->target_info.target) {
             *(vu0_q *)&pvars->target_pos2 = probe.q;
-        } else if (coll_result[6] != 0 && ((struct Trace003A9978CollResult *)coll_result[6])->unk_AA == moby->oclass) {
-            pvars->target_pos2 = pvars->target_pos;
+        } else if (coll_result[6] != 0 && ((struct Trace003A9978CollResult *)coll_result[6])->oclass == moby->oclass) {
+            pvars->target_pos2 = pvars->target_info.position;
             return;
         }
         vec_sub_ab(&to_hit, &moby->position, &collision_hit_point);
@@ -482,9 +482,9 @@ void triple_beam_accept_clear_goal(struct Moby *moby) {
     from.q = *(vu0_q *)&moby->position;
     pvars = moby->pvar;
     goal.q = *(vu0_q *)&pvars->target_pos3;
-    from.f[2] += pvars->unk_78;
-    goal.f[2] += pvars->unk_78;
-    if (!coll_line(&from, &goal, 16, moby, 0) || (coll_hit_moby[0] != 0 && coll_hit_moby[0] == (s32)pvars->unk_230)) {
+    from.f[2] += pvars->walker.step_up;
+    goal.f[2] += pvars->walker.step_up;
+    if (!coll_line(&from, &goal, 16, moby, 0) || (coll_hit_moby[0] != 0 && coll_hit_moby[0] == (s32)pvars->target_info.target)) {
         *(vu0_q *)&pvars->unk_310 = *(vu0_q *)&pvars->target_pos2 = *(vu0_q *)&pvars->target_pos3;
     }
 }
@@ -500,13 +500,13 @@ s32 triple_beam_target_visible(struct Moby *moby) {
     s32 hit_moby;
     pvars = moby->pvar;
     moby_point_position(moby, 6, joint_pos);
-    target_pos = *(vu0_q *)&pvars->target_pos;
+    target_pos = *(vu0_q *)&pvars->target_info.position;
     if (((s32 (*)(struct Moby *moby, vu0_q *a1, s32 a2, u8 *a3, s32 t0))coll_line)(joint_pos, &target_pos, 16, moby, 0) == 0) {
         return 1;
     }
     hit_moby = coll_hit_moby[0];
     if (hit_moby != 0) {
-        if (hit_moby == (s32)pvars->unk_230) {
+        if (hit_moby == (s32)pvars->target_info.target) {
             return 1;
         }
     }
@@ -533,7 +533,7 @@ s32 probe_ledge_ahead(struct Moby *moby) {
     vec_add_ab(&pos, &pos, &ahead);
     ground_z = raycast_down_height_front(&pos, 0, 0, 0.5f);
     if (ground_z < moby->position.z) {
-        if (fabs_asm(ground_z - moby->position.z) > pvars->unk_7C) {
+        if (fabs_asm(ground_z - moby->position.z) > pvars->walker.step_down) {
             ahead.x = fast_cos(moby->rotation.z) * 3.0f;
             ahead.y = fast_sin(moby->rotation.z) * 3.0f;
             ahead.z = 0.0f;
@@ -562,11 +562,11 @@ void triple_beam_pick_far_cuboid(struct Moby *moby) {
     f32 current_distance;
     s32 i;
     s32 *current = cuboid_list + pvars->unk_3D4;
-    current_distance = vec_distance_xy(cuboids + (*current << 7) + 0x30, &pvars->target_pos);
+    current_distance = vec_distance_xy(cuboids + (*current << 7) + 0x30, &pvars->target_info.position);
     for (i = 0, cursor = cuboid_list; i < 4; i++) {
         s32 cuboid = *cursor++;
         if (cuboid != -1) {
-            if (current_distance < vec_distance_xy(cuboids + (cuboid << 7) + 0x30, &pvars->target_pos)) {
+            if (current_distance < vec_distance_xy(cuboids + (cuboid << 7) + 0x30, &pvars->target_info.position)) {
                 pvars->unk_3D4 = i;
             }
         }
@@ -643,8 +643,8 @@ void breakable_parts_update(struct Moby *moby)
                     parts->e[j].health = 0.0f;
                     moby->ray_coll |= parts->e[j].bits;
                     small_blast_spawn(moby, damage, -1, 0.5f, 13.0f);
-                    if ((s8)pvars->reaction.unk_12 != -1)
-                        moby_play_sound((s8)pvars->reaction.unk_12, 0, moby);
+                    if ((s8)pvars->reaction.heavy_hit_sequence != -1)
+                        moby_play_sound((s8)pvars->reaction.heavy_hit_sequence, 0, moby);
                     vec_set_length(&debris_vel, &damage->momentum, 0.080000006f);
                     bit = 1 << j;
                     crate_debris_spawn(moby, bit, &debris_vel, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
@@ -658,8 +658,8 @@ void breakable_parts_update(struct Moby *moby)
         }
         moby->hit = 0xFF;
         if (pvars->reaction.state == 0 && pvars->reaction.unk_13 != 0) {
-            if ((s8)pvars->reaction.start_animation != -1)
-                moby_play_sound((s8)pvars->reaction.start_animation, 0, moby);
+            if ((s8)pvars->reaction.light_hit_sequence != -1)
+                moby_play_sound((s8)pvars->reaction.light_hit_sequence, 0, moby);
             explosion_l04_spawn(&moby->position, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
             moby_remove(moby);
             return;

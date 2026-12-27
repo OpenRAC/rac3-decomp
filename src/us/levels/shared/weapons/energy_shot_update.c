@@ -15,7 +15,7 @@ typedef struct {
     /* 0x10 */ u8 unk_10[4];
     /* 0x14 */ s32 counter;
     /* 0x18 */ s32 light;
-    /* 0x1C */ void *unk_1C;
+    /* 0x1C */ void *owner;
     /* 0x20 */ u8 unk_20[4];
     /* 0x24 */ f32 damage;
     /* 0x28 */ s32 flags;
@@ -69,7 +69,7 @@ void energy_shot_update_us(struct Moby *m) {
         moby_list_coll_off();
         if (hit) {
             struct CollLineResult *t = &coll_line_result_us;
-            if (t->moby == 0 || t->moby != p->unk_1C) {
+            if (t->moby == 0 || t->moby != p->owner) {
                 vu0_v4 *tv;
                 tv = &t->position;
                 m->position = *tv;
@@ -82,7 +82,7 @@ void energy_shot_update_us(struct Moby *m) {
                 sB0.unk_1A = m->oclass;
                 sB0.unk_18 = 0;
                 if (t->moby != 0) {
-                    if (t->moby != p->unk_1C) ball_damage_us(tv, 0, m, &sB0, 4.0f);
+                    if (t->moby != p->owner) ball_damage_us(tv, 0, m, &sB0, 4.0f);
                 } else {
                     ball_damage_us(tv, 0, m, &sB0, 4.0f);
                 }

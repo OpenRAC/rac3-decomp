@@ -20,9 +20,9 @@ extern void gif_reference_prepared_packet(void);
 typedef struct {
     /* 0x00 */ s16 vertex_count;
     /* 0x02 */ u8 unk_02[6];
-    /* 0x08 */ s16 unk_08;
+    /* 0x08 */ s16 animated;
     /* 0x0A */ u8 unk_0A[2];
-    /* 0x0C */ f32 unk_0C;
+    /* 0x0C */ f32 scale;
     /* 0x10 */ void *unk_10;
     /* 0x14 */ u8 unk_14[0x10];
     /* 0x24 */ s32 unk_24;
@@ -53,18 +53,18 @@ void widget3d_measure(Widget3dModelMeasure *model, f32 *out_width, f32 *out_heig
     u8 *bones;
 
     if (front_widget3d_aspect_correction_on != 0) {
-        scale_x *= model->unk_0C * 1.18f;
-        scale_y *= model->unk_0C * 1.126f * front_widget3d_vertical_scale;
+        scale_x *= model->scale * 1.18f;
+        scale_y *= model->scale * 1.126f * front_widget3d_vertical_scale;
     } else {
-        scale_x *= model->unk_0C;
-        scale_y *= model->unk_0C;
+        scale_x *= model->scale;
+        scale_y *= model->scale;
     }
     zero_qwords(projection, 0x40);
     bones = (u8 *)0x70002000;
     projection[0] = ((f32)(front_screen_width >> 1) / front_render_view_003A9FC8.saved_fov) * scale_x;
     projection[9] = -((f32)(front_screen_height >> 1) / front_render_view_003A9FC8.unk_B4) * scale_y;
     mat4_identity((void *)0x70001FC0);
-    if (model->unk_08 != 0) {
+    if (model->animated != 0) {
         widget3d_pose_bones(model, (void *)0x70002000, time);
     }
     box_min[0] = 100000.0f;

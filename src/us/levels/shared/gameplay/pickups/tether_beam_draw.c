@@ -28,11 +28,11 @@ extern f32 zero_vector_us_l01;
 /* localdecomp:start func_L01_002FE250 */
 typedef struct {
     u8 pad0[0x14];
-    u8 *unk_14;
+    u8 *hook;
     f32 angle;
-    f32 unk_1C;
-    f32 unk_20;
-    f32 unk_24;
+    f32 wave_length;
+    f32 wave_amplitude;
+    f32 uv_scroll;
 } TetherBeamVars;
 __asm__(".extern D_L01_001DC478, 4");
 extern s32 tether_beam_blend_a_us;
@@ -110,9 +110,9 @@ void tether_beam_draw_us(struct Moby *a0) {
     if (pv == 0) {
         return;
     }
-    pv->unk_24 += 0.2f;
-    if (pv->unk_24 >= 3.0f) {
-        pv->unk_24 = 0.0f;
+    pv->uv_scroll += 0.2f;
+    if (pv->uv_scroll >= 3.0f) {
+        pv->uv_scroll = 0.0f;
     }
     moby_point_position_us(a0, 1, &joint);
     tether_spark_spawn_us((f32 *)&joint, &zero_vector_us_l01, 0.25f);
@@ -136,16 +136,16 @@ void tether_beam_draw_us(struct Moby *a0) {
                  | ((long)tether_beam_blend_d_us << 6) | 0xFF00000000;
         q.tag[2] = t2;
         q.tag[0] = 0;
-        q.uv[0][0] = pv->unk_24 + 0.0f;
+        q.uv[0][0] = pv->uv_scroll + 0.0f;
         q.uv[0][1] = 0.0f;
-        q.uv[1][0] = pv->unk_24 + 1.0f;
+        q.uv[1][0] = pv->uv_scroll + 1.0f;
         q.uv[1][1] = 0.0f;
-        q.uv[2][0] = pv->unk_24 + 0.0f;
+        q.uv[2][0] = pv->uv_scroll + 0.0f;
         q.uv[2][1] = 1.0f;
-        q.uv[3][0] = pv->unk_24 + 1.0f;
+        q.uv[3][0] = pv->uv_scroll + 1.0f;
         q.uv[3][1] = 1.0f;
         moby_point_position_us(a0, 1, &end);
-        start = ((TetherBeamVarsUnk14 *)pv->unk_14)->unk_10;
+        start = ((TetherBeamVarsUnk14 *)pv->hook)->unk_10;
         cur = start;
         dang = fast_atan2_us(game_camera_us[0x140 / 4] - a0->position.x,
                             game_camera_us[0x144 / 4] - a0->position.y);
@@ -195,9 +195,9 @@ void tether_beam_draw_us(struct Moby *a0) {
             t += step;
             a = t * 3.1415927f;
             sn = fast_sin_us(a / len);
-            wave = fast_sin_us(angle_wrap_us(a / pv->unk_1C)) * sn;
+            wave = fast_sin_us(angle_wrap_us(a / pv->wave_length)) * sn;
             wave *= amp;
-            wave *= pv->unk_20;
+            wave *= pv->wave_amplitude;
             vec_set_length_us(&dir, &dir, step);
             vec_add_ab(&cur, &cur, &dir);
             q.v[1] = cur;

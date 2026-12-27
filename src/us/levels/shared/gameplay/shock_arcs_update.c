@@ -64,27 +64,27 @@ void shock_arcs_update_us(struct SoldierLink *owner) {
                 *(vu0_q *)&p->unk_20 = *(vu0_q *)&((struct Moby *)p->moby2)->position;
             }
         }
-        if (p->unk_B8) {
-            p->unk_60 = angle_add_us(p->unk_60, p->unk_6C * 100.0f);
-            p->unk_64 = angle_add_us(p->unk_64, p->unk_70 * 100.0f);
-            p->unk_68 = angle_add_us(p->unk_68, p->unk_74 * 100.0f);
-            p->unk_84 = angle_add_us(p->unk_84, p->unk_90 * 100.0f);
-            p->unk_88 = angle_add_us(p->unk_88, p->unk_94 * 100.0f);
-            p->unk_8C = angle_add_us(p->unk_8C, p->unk_98 * 100.0f);
+        if (p->timer) {
+            p->first_angle_x = angle_add_us(p->first_angle_x, p->first_rate_x * 100.0f);
+            p->first_angle_y = angle_add_us(p->first_angle_y, p->first_rate_y * 100.0f);
+            p->first_angle_z = angle_add_us(p->first_angle_z, p->first_rate_z * 100.0f);
+            p->second_angle_x = angle_add_us(p->second_angle_x, p->second_rate_x * 100.0f);
+            p->second_angle_y = angle_add_us(p->second_angle_y, p->second_rate_y * 100.0f);
+            p->second_angle_z = angle_add_us(p->second_angle_z, p->second_rate_z * 100.0f);
         } else {
-            p->unk_60 = angle_add_us(p->unk_60, p->unk_6C);
-            p->unk_64 = angle_add_us(p->unk_64, p->unk_70);
-            p->unk_68 = angle_add_us(p->unk_68, p->unk_74);
-            p->unk_84 = angle_add_us(p->unk_84, p->unk_90);
-            p->unk_88 = angle_add_us(p->unk_88, p->unk_94);
-            p->unk_8C = angle_add_us(p->unk_8C, p->unk_98);
+            p->first_angle_x = angle_add_us(p->first_angle_x, p->first_rate_x);
+            p->first_angle_y = angle_add_us(p->first_angle_y, p->first_rate_y);
+            p->first_angle_z = angle_add_us(p->first_angle_z, p->first_rate_z);
+            p->second_angle_x = angle_add_us(p->second_angle_x, p->second_rate_x);
+            p->second_angle_y = angle_add_us(p->second_angle_y, p->second_rate_y);
+            p->second_angle_z = angle_add_us(p->second_angle_z, p->second_rate_z);
         }
-        p->unk_00 = fast_cos_us(p->unk_60) * p->unk_78;
-        p->unk_04 = fast_sin_us(p->unk_64) * p->unk_7C;
-        p->unk_08 = -fast_sin_us(p->unk_68) * p->unk_80;
-        p->unk_10 = fast_cos_us(p->unk_84) * p->unk_9C;
-        p->unk_14 = fast_sin_us(p->unk_88) * p->unk_A0;
-        p->unk_18 = -fast_sin_us(p->unk_8C) * p->unk_A4;
+        p->unk_00 = fast_cos_us(p->first_angle_x) * p->unk_78;
+        p->unk_04 = fast_sin_us(p->first_angle_y) * p->unk_7C;
+        p->unk_08 = -fast_sin_us(p->first_angle_z) * p->unk_80;
+        p->unk_10 = fast_cos_us(p->second_angle_x) * p->unk_9C;
+        p->unk_14 = fast_sin_us(p->second_angle_y) * p->unk_A0;
+        p->unk_18 = -fast_sin_us(p->second_angle_z) * p->unk_A4;
         p->unk_30 = p->unk_50;
         if (p->moby) {
             info = moby_damage_record_us(p->moby);
@@ -110,8 +110,8 @@ void shock_arcs_update_us(struct SoldierLink *owner) {
                 *(vu0_q *)&p->unk_30 = *(vu0_q *)&((struct Moby *)p->moby)->position;
             }
         }
-        vec3_lerp_us(&p->unk_30, &p->unk_20, &p->unk_30, 1.0f - (f32)p->unk_B8 / (f32)p->unk_BC);
-        if (timer_tick_us(&p->unk_B8)) {
+        vec3_lerp_us(&p->unk_30, &p->unk_20, &p->unk_30, 1.0f - (f32)p->timer / (f32)p->unk_BC);
+        if (timer_tick_us(&p->timer)) {
             if (((struct ShockArcsRecord *)p->moby)->unk_98 && !p->unk_C0 && p->unk_C4) {
                 vec_sub_ab(&delta, &p->unk_30, &p->unk_20);
                 vec_set_length_us(&delta, &delta, 0.0333333351f);

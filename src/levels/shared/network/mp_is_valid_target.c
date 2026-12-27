@@ -324,12 +324,12 @@ typedef struct {
     u8 *moby;
     f32 unk_14;
     f32 unk_18;
-    s16 unk_1C;
+    s16 timer;
     s16 unk_1E;
     u8 pad20[0x38 - 0x20];
     f32 player;
     u8 pad3C[0x44 - 0x3C];
-    s32 unk_44;
+    s32 timer2;
     f32 angle;
     f32 angle2;
     s32 phase;
@@ -463,14 +463,14 @@ void morph_ray_update(struct Moby *moby) {
             reticle_marker_add(player->local_player, moby, r, 0, 0x20, -1, 4, 0.8f, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
         }
     }
-    timer_tick_short(&data->unk_1C);
+    timer_tick_short(&data->timer);
     one = 1;
     gadget_event_take(&player->unk_1A40, 0, one, 0);
     if ((u8)gadget_event_firing_active(&player->unk_1A40, 0)) {
         if (moby->cur_seq != 2) moby_anim_blend(moby, 2, 0, 0);
         if (player->firing == 0) hero_fire_anim_start_mp(player, -1);
         if (data->unk_1E == 0) data->unk_1E = one;
-        if (data->unk_1C == 0) data->unk_1C = 12;
+        if (data->timer == 0) data->timer = 12;
         moby_point_position(moby, 0, data);
         if ((dec_00525690(&player->state) ^ 1) == 0) player->vt->unk_34(player, 0x1D, 1, 0, 1);
         {
@@ -535,7 +535,7 @@ void morph_ray_update(struct Moby *moby) {
             target = mp_aim_target_search((struct Moby *)moby, (vu0_v4 *)&tmp, &data->angle, &data->angle2);
         }
         }
-        timer_tick(&data->unk_44);
+        timer_tick(&data->timer2);
         if (data->moby != 0) {
             u8 host;
             held_player = pl_00525690(data->moby);
@@ -543,18 +543,18 @@ void morph_ray_update(struct Moby *moby) {
                 || (held_player != 0 && ((held_player->vehicle != 0 && !(held_player->vehicle->unk_2F8 & 0x4000000))
                     || (host = held_player->own_camera != 0 ? (held_player->own_camera->unk_27B != 0 && (dec_00525690(&held_player->state) ^ 0x31) == 0) : 0)))) {
                 data->moby = 0;
-                data->unk_44 = 0;
+                data->timer2 = 0;
             }
         }
-        if (target != 0 || data->unk_44 != 0) {
+        if (target != 0 || data->timer2 != 0) {
             struct MpWeaponTable *e;
             if (target != 0) {
                 record = moby_damage_record(target);
-                if (target != data->moby && data->unk_44 == 0) {
+                if (target != data->moby && data->timer2 == 0) {
                     data->moby = target;
                     data->unk_14 = record->max_health;
                     data->unk_18 = record->health;
-                    data->unk_44 = 0x13;
+                    data->timer2 = 0x13;
                     if (data->unk_14 <= 1.0f) data->unk_18 = 0.0f;
                 }
                 player->hand_gun_target = target;
@@ -630,7 +630,7 @@ void morph_ray_update(struct Moby *moby) {
         data->unk_58 = one;
         data->moby = 0;
         data->unk_1E = 0;
-        data->unk_44 = 0;
+        data->timer2 = 0;
         if (data->unk_5C >= 0) {
             s32 id = data->unk_5C;
             if (id != -1 && ((MorphSoundSlot *)(mp_sound_state + (id << 7)))->unk_DC == moby && ((MorphSoundSlot *)(mp_sound_state + (id << 7)))->unk_D0 != 0) {
@@ -1367,16 +1367,16 @@ void morph_creature_update(struct Moby *moby) {
             moby_anim_blend(moby, 2, 0, 8);
             moby->anim_speed = 0.75f;
         }
-        if (timer_tick(&pvars->unk_90)) {
+        if (timer_tick(&pvars->timer)) {
             if (D_L39_002429C0 == 0 && non_flat_gravity_mp == 0) {
                 if (rand_below_mp(2)) {
                     moby_set_state(moby, 5, -1);
-                    pvars->unk_90 = (rand_int_mp(400, 600) * 5 + 2) / 6;
+                    pvars->timer = (rand_int_mp(400, 600) * 5 + 2) / 6;
                     moby_anim_blend(moby, 2, 0, 8);
                     moby->anim_speed = 0.75f;
                 } else {
                     moby_set_state(moby, 6, -1);
-                    pvars->unk_90 = (rand_int_mp(180, 360) * 5 + 2) / 6;
+                    pvars->timer = (rand_int_mp(180, 360) * 5 + 2) / 6;
                     moby_anim_blend(moby, 3, 0, 8);
                 }
             }
@@ -1386,9 +1386,9 @@ void morph_creature_update(struct Moby *moby) {
         if (moby->anim_flags & 2) {
             moby_anim_blend(moby, 3, 0, 8);
         }
-        if (timer_tick(&pvars->unk_90)) {
+        if (timer_tick(&pvars->timer)) {
             moby_set_state(moby, 1, -1);
-            pvars->unk_90 = (rand_int_mp(120, 600) * 5 + 2) / 6;
+            pvars->timer = (rand_int_mp(120, 600) * 5 + 2) / 6;
             moby_anim_blend(moby, rand_below_mp(2), 0, 8);
         }
         break;
@@ -1402,9 +1402,9 @@ void morph_creature_update(struct Moby *moby) {
             moby->anim_speed = 0.1f;
             moby_anim_blend(moby, 2, 0, 8);
         }
-        if (timer_tick(&pvars->unk_90)) {
+        if (timer_tick(&pvars->timer)) {
             moby_set_state(moby, 1, -1);
-            pvars->unk_90 = (rand_int_mp(400, 600) * 5 + 2) / 6;
+            pvars->timer = (rand_int_mp(400, 600) * 5 + 2) / 6;
         }
         turn_state = pvars->unk_78;
         moby_yaw_turn_towards(moby, angle_add(moby->rotation.z, rand_range_mp(-30.0f, 30.0f) * 0.0174532924f), 0.000209439531f, turn_state, 0.000628318579f, 0.0157079641f);

@@ -116,7 +116,7 @@ void obani_trooper_update_us(struct Moby *a0)
             } else {
                 t = 0;
             }
-            if ((v->unk_234 == 1 || t != 0) && timer_tick_short_us(&v->timer_2D6) != 0) {
+            if ((v->target_info.valid == 1 || t != 0) && timer_tick_short_us(&v->timer_2D6) != 0) {
                 if (a0->cur_seq != 3) {
                     moby_anim_blend_us(a0, 3, 0, 10);
                 }
@@ -147,7 +147,7 @@ void obani_trooper_update_us(struct Moby *a0)
         }
         break;
     case 1:
-        if (v->unk_234 == 1) {
+        if (v->target_info.valid == 1) {
             if (a0->cur_seq != 3) {
                 moby_anim_blend_us(a0, 3, 0, 10);
             }
@@ -164,7 +164,7 @@ void obani_trooper_update_us(struct Moby *a0)
         }
         break;
     case 2:
-        if (v->unk_234 != 1) {
+        if (v->target_info.valid != 1) {
             if (moby_substate_entered(a0) == 0) {
                 moby_set_state(a0, 3, 1);
                 v->timer_2D0 = rand_int_us(0x244, 0x258);
@@ -185,7 +185,7 @@ void obani_trooper_update_us(struct Moby *a0)
             return;
         }
         if (r & 2) {
-            if (v->unk_234 == 1) {
+            if (v->target_info.valid == 1) {
                 if (a0->cur_seq != 3) {
                     moby_anim_blend_us(a0, 3, 0, 10);
                 }
@@ -293,10 +293,10 @@ void obani_trooper_update_us(struct Moby *a0)
         if (moby_state_entered(a0) != 0) {
             walker_set_params(a0, 0.004444444552f, 0.1000000089f, 0.007757019252f, 0.2617993951f);
         }
-        walker_gravity_move_to(a0, &v->goal_220);
-        vec_sub_ba(&d, &v->goal_220, &a0->position);
+        walker_gravity_move_to(a0, &v->target_info.position);
+        vec_sub_ba(&d, &v->target_info.position, &a0->position);
         f20 = moby_relative_yaw_abs(a0, &d, 0);
-        if (vec_distance_xy_us(&a0->position, &v->goal_220) < 8.0f) {
+        if (vec_distance_xy_us(&a0->position, &v->target_info.position) < 8.0f) {
             if (f20 < 0.43633232f) {
                 if (a0->cur_seq != 0x17) {
                     moby_anim_blend_us(a0, 0x17, 0, 10);
@@ -319,8 +319,8 @@ void obani_trooper_update_us(struct Moby *a0)
             for (i = 0; i < ((ObaniAreaTable *)D_L11_001DEA4C_003A81C8)->e[v->unk_2DC].unk_02; i++) {
                 u8 *arr = ((ObaniTrooperUpdateLevelAreas *)((u8 *)D_L11_001DEA4C_003A81C8 + v->unk_2DC * 0x30))->arr;
                 struct CollResult *q = (struct CollResult *)((u8 *)D_L11_001DEF00_003A81C8 + ((s32 *)arr)[i] * 0x80);
-                f20 = vec_distance_us(&q->corrected, &v->goal_220);
-                if (vec_distance_us(&v->goal_2F0, &v->goal_220) < f20 ||
+                f20 = vec_distance_us(&q->corrected, &v->target_info.position);
+                if (vec_distance_us(&v->goal_2F0, &v->target_info.position) < f20 ||
                     vec_distance_us(&a0->position, &v->goal_2F0) < 2.0f) {
                     if (vec_distance_us(&a0->position, &q->corrected) > 2.0f) {
                         v->goal_2F0 = q->corrected;
@@ -330,7 +330,7 @@ void obani_trooper_update_us(struct Moby *a0)
             }
         }
         if (vec_distance_us(&a0->position, &v->goal_2F0) < 1.0f) {
-            vec_sub_ba(&d, &v->goal_220, &a0->position);
+            vec_sub_ba(&d, &v->target_info.position, &a0->position);
             walker_gravity_step(a0, &a0->position, &d);
             if (moby_relative_yaw_abs(a0, &d, 0) < 0.17453292f) {
                 moby_set_state(a0, 5, -1);
@@ -350,11 +350,11 @@ void obani_trooper_update_us(struct Moby *a0)
         moby_joint_matrix_us(a0, 0, m);
         vec_set_length_us(&d, &m[1], -0.5f);
         vec_add_ba(&d, &m[3], &d);
-        vec_sub_ba(&d2, &v->goal_220, &a0->position);
+        vec_sub_ba(&d2, &v->target_info.position, &a0->position);
         walker_gravity_step(a0, &a0->position, &d2);
         if (a0->state_time >= 0x3C) {
             s32 flag = 0;
-            if (coll_line_us(&d, &v->goal_220, 2, a0, 0) == 0) {
+            if (coll_line_us(&d, &v->target_info.position, 2, a0, 0) == 0) {
                 flag = 1;
             } else {
                 struct CollResult *q = (struct CollResult *)D_L11_001E84C0_003A81C8;
@@ -363,7 +363,7 @@ void obani_trooper_update_us(struct Moby *a0)
                     if (moby_is_class_500_to_540_us(*(s32 *)&q->moby) != 0) {
                         flag = 1;
                     } else {
-                        s32 x = v->unk_230;
+                        s32 x = v->target_info.target;
 
                         *(s32 *)&q->moby = x;
                         flag = x != 0;
@@ -448,7 +448,7 @@ void obani_trooper_update_us(struct Moby *a0)
         if (anim_frame_reached_us(a0, 3.0f) != 0) {
             if (a0->prev_seq == 0x18) {
                 moby_point_position_us(a0, 0, &d);
-                vec_sub_ba(&m[0], &v->goal_220, &d);
+                vec_sub_ba(&m[0], &v->target_info.position, &d);
                 moby_vec_set_vertical(a0, &m[0], &m[0], 0, 0.0f);
                 vec_set_length_us(&m[0], &m[0], 0.2833333611f);
                 obani_trooper_fire_us(&d, a0, &m[0]);

@@ -26,13 +26,13 @@ typedef struct JointSpringResetCursor {
     /* 0x00 */ u8 unk_00[0xB0];
     /* 0xB0 */ u8 unk_B0[0x6B0];
     /* 0x760 */ u8 unk_760;
-    /* 0x761 */ u8 unk_761;
+    /* 0x761 */ u8 active;
     /* 0x762 */ u8 pad762[0x7A0 - 0x762];
     /* 0x7A0 */ vu0_q unk_7A0;
     /* 0x7B0 */ u8 pad7B0[0x10];
     /* 0x7C0 */ vu0_q unk_7C0;
     /* 0x7D0 */ u8 pad7D0[0x802 - 0x7D0];
-    /* 0x802 */ s16 unk_802;
+    /* 0x802 */ s16 kind;
     /* 0x804 */ u8 pad804[0x80C - 0x804];
     /* 0x80C */ f32 unk_80C;
 } JointSpringResetCursor;
@@ -52,8 +52,8 @@ void hero_joint_springs_reset_mp(struct MpHero *hero) {
         spring = (JointSpringResetCursor *)hero;
         end = hero->unk_840;
         do {
-            if (spring->unk_761 != 0) {
-                s32 moby = hero_part_moby_mp((u8 *)hero, spring->unk_802);
+            if (spring->active != 0) {
+                s32 moby = hero_part_moby_mp((u8 *)hero, spring->kind);
                 if (moby != 0) {
                     moby_remove_joint_layer((void *)moby, manip);
                 }

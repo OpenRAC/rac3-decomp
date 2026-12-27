@@ -75,17 +75,17 @@ void container_update_us(struct Moby *m) {
             }
         }
         v->unk_152 |= 0x80;
-        if (v->unk_30 <= 0.0f) {
-            v->unk_30 = 30.0f;
+        if (v->damage.health <= 0.0f) {
+            v->damage.health = 30.0f;
         }
-        if (v->unk_34 <= 0) {
-            v->unk_30 = 30.0f;
+        if (v->damage.max_health <= 0) {
+            v->damage.health = 30.0f;
         }
         moby_set_state(m, 1, -1);
     case 1:
         old = m->bangles;
         if (enemy_take_hit_from_pvars(m, 0, 0, 0)) {
-            v->unk_36 = v->unk_150;
+            v->damage.hit_delay = v->unk_150;
         }
         if (old != m->bangles && !m->class_byte) {
             moby_play_sound_us(0, 0, m);
@@ -94,7 +94,7 @@ void container_update_us(struct Moby *m) {
         if (m->class_byte) {
             m->class_byte--;
         }
-        if (v->unk_30 <= 0.0f) {
+        if (v->damage.health <= 0.0f) {
             vu0_v4 *p = &bottom;
             *(vu0_q *)p = *(vu0_q *)&m->matrix[2];
             vec_set_length_us(p, p, 0.0333333351f);

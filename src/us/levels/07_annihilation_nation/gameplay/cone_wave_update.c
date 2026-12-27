@@ -19,13 +19,13 @@ extern u8 D_L07_003101E8[];
 void cone_wave_update_us(struct Moby *object) {
     struct ConeWaveState *state = object->pvar;
     state->unk_78 = state->unk_78 + 1.0f;
-    if (state->unk_74 != 0 && func_L07_0040C3A0(&state->unk_74) != 0) {
+    if (state->timer != 0 && func_L07_0040C3A0(&state->timer) != 0) {
         func_L07_004A5C50(0x10, object);
         func_L07_00436AE0(object);
         return;
     }
-    if (state->unk_78 > 120.0f && state->unk_74 == 0) {
-        state->unk_74 = 0xF;
+    if (state->unk_78 > 120.0f && state->timer == 0) {
+        state->timer = 0xF;
     } else {
         cone_wave_damage_us(object, state);
     }

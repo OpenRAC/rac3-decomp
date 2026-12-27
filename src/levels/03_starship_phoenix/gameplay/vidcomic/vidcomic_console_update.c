@@ -17,7 +17,7 @@
 
 /* localdecomp:start func_L03_00397698 */
 typedef struct {
-    /* 0x00 */ int unk_00;
+    /* 0x00 */ int moby_index;
     /* 0x04 */ char unk_04[0x14];
     /* 0x18 */ int pending_bolts;
     /* 0x1C */ u8 c1c;
@@ -87,7 +87,7 @@ void vidcomic_console_update(struct Moby *moby) {
         if (vidcomic_hero_can_use(moby) == 0) return;
         vidcomic_find_playable(moby);
         if (pvars->c1d & 1) {
-            moby_set_triggered(moby_array + (pvars->unk_00 << 8), 1);
+            moby_set_triggered(moby_array + (pvars->moby_index << 8), 1);
             if (D_00142C10[0] & 0x80000) {
                 moby_set_state(moby, 6, -1);
                 return;
@@ -153,7 +153,7 @@ void vidcomic_console_update(struct Moby *moby) {
 /* localdecomp:start func_L03_003979F0 */
 typedef struct {
     /* 0x00 */ char unk_00[0x10];
-    /* 0x10 */ int unk_10;
+    /* 0x10 */ int cuboid_index;
     /* 0x14 */ char unk_14[4];
     /* 0x18 */ int unk_18;
     /* 0x1C */ char p1c;
@@ -187,7 +187,7 @@ void vidcomic_console_init(struct Moby *moby) {
         pvars->p1c = level_change_source_level;
         rewarded = vidcomic_grant_reward(moby) & 0xFF;
         pvars->p1c = 0;
-        hero_teleport(cuboids + (pvars->unk_10 << 7) + 0x30, cuboids + (pvars->unk_10 << 7) + 0x70, 0, 1);
+        hero_teleport(cuboids + (pvars->cuboid_index << 7) + 0x30, cuboids + (pvars->cuboid_index << 7) + 0x70, 0, 1);
         if (moby->state == 0) {
             if (rewarded) {
                 int previous_level = level_change_source_level_sda;

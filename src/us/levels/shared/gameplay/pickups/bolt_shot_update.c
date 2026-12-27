@@ -49,10 +49,10 @@ struct Moby *arc_shot_spawn_us(s32 kind, vu0_v4 *position, vu0_v4 *direction, s3
         moby->draw_dist = moby->update_dist = 0xFF;
         moby->state = 0;
         *(vu0_v4 *)&moby->position = *position;
-        *(vu0_v4 *)&data->unk_B0 = *direction;
-        data->unk_C8 = value;
+        *(vu0_v4 *)&data->velocity = *direction;
+        data->owner_point = value;
         data->scale = scale;
-        data->unk_CC = 0;
+        data->scroll_phase = 0;
         vec_set_length_us(&scaled, direction, 1.0f);
         *(vu0_v4 *)&moby->matrix[0] = scaled;
         vec3_cross_us(&moby->matrix[1], moby->matrix, &axis);
@@ -73,7 +73,7 @@ struct Moby *arc_shot_spawn_us(s32 kind, vu0_v4 *position, vu0_v4 *direction, s3
         data->unk_20 = a;
         data->unk_28 = b;
         data->unk_24 = a;
-        data->unk_2C = b;
+        data->c2c = b;
         fx_curve_wobble_init_us(data, arc_shot_muzzle_colors);
     }
     return moby;

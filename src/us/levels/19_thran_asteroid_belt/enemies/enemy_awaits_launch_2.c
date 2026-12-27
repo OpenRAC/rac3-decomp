@@ -21,56 +21,56 @@ void launched_enemy_init_us(struct Moby *m) {
     struct LaunchedEnemyVars *p = m->pvar;
     f32 a, b;
 
-    p->damage.unk_28 = 10;
-    p->damage.unk_2A = 2;
+    p->damage.look_distance = 10;
+    p->damage.look_height = 2;
     p->damage.aim_height = 0.3f;
-    p->damage.unk_09 = 1;
+    p->damage.hit_sound = 1;
     p->damage.life_state = 1;
-    p->damage.unk_0F = 1;
-    p->damage.unk_30 = 0;
+    p->damage.suckable = 1;
+    p->damage.sucked_in = 0;
     if (p->damage.max_health == 0) {
         p->damage.health = 1.0f;
         p->damage.max_health = 1;
     }
     b = D_L19_001DE87C_003C0500;
     a = D_L19_001DE878_003C0500;
-    p->unk_170 = 16;
-    p->unk_70 = a;
-    p->unk_74 = a;
-    p->unk_A4 = b;
-    p->unk_78 = 0.5f;
-    p->unk_7C = 1.0f;
-    p->unk_80 = 1.553343f;
-    p->unk_A0 = 0.17453292f;
-    p->unk_9C = 0.00272222236f;
+    p->state = 16;
+    p->walker.radius = a;
+    p->walker.clearance = a;
+    p->walker.stop_distance = b;
+    p->walker.step_up = 0.5f;
+    p->walker.step_down = 1.0f;
+    p->walker.max_slope = 1.553343f;
+    p->walker.turn_limit = 0.17453292f;
+    p->walker.gravity = 0.00272222236f;
     p->probe_range = a;
     p->probe_offset = a;
-    p->unk_19C = 0.15f;
-    p->unk_1D7 = 1;
+    p->repel = 0.15f;
+    p->no_flinch = 1;
     if (rand_below_us(3)) {
-        p->unk_176 = 17;
-        p->unk_1D3 = 14;
-        p->unk_1D2 = 7;
+        p->death_sequence = 17;
+        p->death_end_frame = 14;
+        p->death_stop_frame = 7;
     } else {
-        p->unk_176 = 18;
-        p->unk_1D3 = 16;
-        p->unk_1D2 = 7;
+        p->death_sequence = 18;
+        p->death_end_frame = 16;
+        p->death_stop_frame = 7;
     }
-    p->unk_171 = 16;
+    p->light_hit_sequence = 16;
     p->unk_1CC = 8;
     p->unk_1CD = 17;
-    p->unk_1DB = 22;
-    p->unk_1B8 = 0.1f;
-    p->unk_1BC = 1.0f;
-    p->unk_17C = 0.25f;
-    p->unk_180 = 0.020833334f;
-    p->unk_184 = 0.00416666688f;
-    p->unk_188 = 0.0069444445f;
-    p->unk_18C = 0.000555555569f;
-    p->unk_1A9 = 1;
-    p->unk_1DA = 0;
-    p->unk_1D8 = 0;
-    p->unk_1A0 = m->position.z - 10.0f;
+    p->finish_frame = 22;
+    p->light_hit_share = 0.1f;
+    p->heavy_hit_share = 1.0f;
+    p->hit_speed = 0.25f;
+    p->hit_up_speed = 0.020833334f;
+    p->hit_acceleration = 0.00416666688f;
+    p->hit_fall_acceleration = 0.0069444445f;
+    p->damping = 0.000555555569f;
+    p->checks_ground = 1;
+    p->death_key = 0;
+    p->light_hit_key = 0;
+    p->minimum_height = m->position.z - 10.0f;
     p->timer = 0;
     p->unk_416 = 0;
     p->unk_418 = 0;
@@ -79,7 +79,7 @@ void launched_enemy_init_us(struct Moby *m) {
     p->unk_44C = 0;
     p->patrol_point = 0;
     p->goal = m->position;
-    p->unk_470 = m->position;
+    p->start_position = m->position;
     if (!rand_below_us(3)) {
         m->mode_flags |= 0x8000;
     }

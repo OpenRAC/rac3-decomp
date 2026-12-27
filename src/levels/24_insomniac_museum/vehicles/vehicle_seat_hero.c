@@ -877,7 +877,7 @@ s32 homing_l24_missile_spawn(u8 *owner, void *position, s32 target, f32 start_ya
             pvars->oclass = ((struct Moby *)target)->oclass;
             record = moby_damage_record((void *)target);
             if (record != 0) {
-                record->unk_1E |= 0x80;
+                record->target_flags |= 0x80;
             }
             pvars->position = ((struct Moby *)target)->position;
             pvars->target_height = target_height;

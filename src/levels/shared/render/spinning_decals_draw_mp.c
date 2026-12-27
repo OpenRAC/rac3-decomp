@@ -119,17 +119,17 @@ typedef struct {
     u8 pad18[0x20 - 0x18];
     vu0_v4 unk_20[4];
     u8 pad60[0x2D8 - 0x60];
-    s16 unk_2D8;
+    s16 magnet_mode;
     u8 pad2DA[0x380 - 0x2DA];
     vu0_v4 r[3];
     u8 pad3B0[0x19E4 - 0x3B0];
-    u8 unk_19E4;
+    u8 state;
     u8 pad19E5[0x1A0C - 0x19E5];
-    u8 unk_1A0C;
+    u8 tilt_disabled;
     u8 pad1A0D[0x23A0 - 0x1A0D];
-    vu0_v4 unk_23A0;
+    vu0_v4 camera_pos;
     u8 pad23B0[0x23C0 - 0x23B0];
-    vu0_v4 unk_23C0;
+    vu0_v4 forward;
     u8 pad23D0[0x2524 - 0x23D0];
     struct Moby *moby;
     u8 pad2528[0x2534 - 0x2528];
@@ -194,7 +194,7 @@ void throw_velocity_solve_mp(ThrowSolveHeroView *ratchet, vu0_v4 *velocity, vu0_
     velocity->y = 0.0f;
     velocity->z = 0.0f;
     velocity->w = 0.0f;
-    if (ratchet != 0 && ratchet->unk_2D8 != 0) {
+    if (ratchet != 0 && ratchet->magnet_mode != 0) {
         vec_scale(&up_dir, &ratchet->moby->matrix[2], -1.0f);
     } else {
         gravity_up_at_mp(&mat, &up_dir, 0);
@@ -208,7 +208,7 @@ void throw_velocity_solve_mp(ThrowSolveHeroView *ratchet, vu0_v4 *velocity, vu0_
 
         /* The byte at +0x19E4 is stored scrambled through a table; when it decodes to 1 the
            hero's virtual at +0x34 is called with 0x1D. */
-        q = &ratchet->unk_19E4;
+        q = &ratchet->state;
         t = *q;
         if (t == 0) {
             x = 0;
@@ -231,7 +231,7 @@ void throw_velocity_solve_mp(ThrowSolveHeroView *ratchet, vu0_v4 *velocity, vu0_
             (((struct GuberVtable *) ratchet->vt)->set_state)(ratchet, 0x1D, 0, 0, 1);
         }
         }
-        if ((ratchet->unk_2534->unk_1A0 & hero_pad_button_for_mp(4, 0)) && ratchet->unk_1A0C == 0) {
+        if ((ratchet->unk_2534->unk_1A0 & hero_pad_button_for_mp(4, 0)) && ratchet->tilt_disabled == 0) {
             vu0_v4 axis;
             vu0_v4 up;
             vu0_v4 xf[3];
@@ -242,7 +242,7 @@ void throw_velocity_solve_mp(ThrowSolveHeroView *ratchet, vu0_v4 *velocity, vu0_
             f32 nd;
             f32 t;
 
-            vec_set_length(&up, &ratchet->unk_23C0, 1.0f);
+            vec_set_length(&up, &ratchet->forward, 1.0f);
             c = vec3_dot(&up, &up_dir);
             if (c < -0.933f) {
                 goto clamp;
@@ -255,14 +255,14 @@ void throw_velocity_solve_mp(ThrowSolveHeroView *ratchet, vu0_v4 *velocity, vu0_
             vec_scale(&quat, &axis, fast_sin(h));
             quat.w = fast_cos(h);
             front_mat3_from_quat(&quat, rot);
-            matrix_multiply(xf, rot, &ratchet->unk_23C0);
+            matrix_multiply(xf, rot, &ratchet->forward);
             nd = -vec3_dot(&mat.pos, &up_dir);
-            vec_set_length(&p, &ratchet->unk_23C0, 1.0f);
+            vec_set_length(&p, &ratchet->forward, 1.0f);
             t = vec3_dot(&up_dir, &p);
             if (0.0f < t) {
-                vec_scale(&p, &p, (vec3_dot(&up_dir, &ratchet->unk_23A0) + nd) / t);
-                vec_sub_ba(&p, &ratchet->unk_23A0, &p);
-                vec_sub_ba(&p, &p, &ratchet->unk_23A0);
+                vec_scale(&p, &p, (vec3_dot(&up_dir, &ratchet->camera_pos) + nd) / t);
+                vec_sub_ba(&p, &ratchet->camera_pos, &p);
+                vec_sub_ba(&p, &p, &ratchet->camera_pos);
                 vec_scale(&v10, &up_dir, vec3_dot(&p, &up_dir));
                 vec_sub_ab(&flat, &p, &v10);
                 range = vec_length(&flat);

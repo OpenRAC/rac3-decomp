@@ -194,7 +194,7 @@ void jumping_boss_update(struct Moby *moby) {
         }
         walker_step_in_place(moby);
         jumping_boss_aim_joints(moby);
-        if (dist2_xy(&moby->position, &pvars->unk_80) < 64.0f) {
+        if (dist2_xy(&moby->position, &pvars->target_info.position) < 64.0f) {
             jumping_boss_set_state(moby, 0x11);
         } else if (moby->anim_flags & 2) {
             jumping_boss_set_state(moby, 8);
@@ -211,7 +211,7 @@ void jumping_boss_update(struct Moby *moby) {
             pvars->unk_31C = 5;
             pvars->shot = rand_below(4);
         }
-        home = &pvars->unk_80;
+        home = &pvars->target_info.position;
         walker_step_in_place(moby);
         turn_limit = 0.5235988f;
         jumping_boss_aim_joints(moby);
@@ -234,10 +234,10 @@ void jumping_boss_update(struct Moby *moby) {
             pvars->unk_31C = 5;
             pvars->shot = (pvars->shot + 1) % 4;
         }
-        if (dist2_xy(&moby->position, &pvars->unk_80) < 64.0f) {
+        if (dist2_xy(&moby->position, &pvars->target_info.position) < 64.0f) {
             jumping_boss_set_state(moby, 0x11);
         } else if (timer_tick_short(&pvars->timer_318) || jumping_boss_should_switch(moby, 1)) {
-            pvars->unk_D8 &= ~0x10;
+            pvars->walker.flags &= ~0x10;
             jumping_boss_set_state(moby, 9);
         }
         break;
@@ -345,10 +345,10 @@ void jumping_boss_update(struct Moby *moby) {
         break;
     case 18:
         if (moby_state_entered(moby)) {
-            pvars->unk_D8 &= ~0x415;
+            pvars->walker.flags &= ~0x415;
             moby->mode_flags &= 0xAFFF;
-            if (0.0f < pvars->unk_148) {
-                pvars->unk_148 = 0.0f;
+            if (0.0f < pvars->walker.velocity.z) {
+                pvars->walker.velocity.z = 0.0f;
             }
         }
         walker_step_in_place(moby);
@@ -360,7 +360,7 @@ void jumping_boss_update(struct Moby *moby) {
        pvars+0x322 is the state to go to after landing, 0xFF to pick a new attack. */
     case 19:
         if (moby_state_entered(moby)) {
-            flags = &pvars->unk_A0;
+            flags = &pvars->walker.radius;
             flags->unk_38 |= 0x415;
         }
         if (moby->prev_seq == 2 && 5.0f < moby_anim_frame_number(moby)) {
@@ -408,7 +408,7 @@ void jumping_boss_update(struct Moby *moby) {
             walker_step_in_place(moby);
         }
         if (moby->anim_flags & 2) {
-            pvars->unk_D8 &= ~0x415;
+            pvars->walker.flags &= ~0x415;
             if (pvars->state == 0xFF) {
                 attack_set = pvars->attack_set;
                 if (pvars->phase == 5) {
@@ -501,23 +501,23 @@ void jumping_boss_init(struct Moby *moby) {
     struct JumpingBossVars *pvars = moby->pvar;
     u16 base_health;
 
-    pvars->damage.unk_28 = 0x14;
-    pvars->damage.unk_2A = 0xE;
+    pvars->damage.look_distance = 0x14;
+    pvars->damage.look_height = 0xE;
     pvars->damage.aim_height = 1.0f;
     pvars->damage.life_state = 3;
     pvars->max_health = pvars->damage.max_health;
-    pvars->damage.unk_0F = 0;
-    pvars->damage.unk_34 = 0;
+    pvars->damage.suckable = 0;
+    pvars->damage.riftable = 0;
     base_health = moby->xp;
-    pvars->damage.unk_09 = 0;
-    pvars->unk_A0 = 3.0f;
-    pvars->unk_A4 = 1.2f;
-    pvars->unk_A8 = 1.2f;
-    pvars->unk_AC = 1.2f;
-    pvars->unk_B0 = 3.1415927f;
-    pvars->unk_D0 = 0.7853982f;
-    pvars->unk_CC = 0.00392f;
-    pvars->unk_D4 = 0.2f;
+    pvars->damage.hit_sound = 0;
+    pvars->walker.radius = 3.0f;
+    pvars->walker.clearance = 1.2f;
+    pvars->walker.step_up = 1.2f;
+    pvars->walker.step_down = 1.2f;
+    pvars->walker.max_slope = 3.1415927f;
+    pvars->walker.turn_limit = 0.7853982f;
+    pvars->walker.gravity = 0.00392f;
+    pvars->walker.stop_distance = 0.2f;
     pvars->base_health = base_health;
     walker_set_params(moby, 0.072000005f, 0.40000004f, 0.0012566372f, 0.06283186f);
     pvars->unk_194 = jumping_boss_start;
@@ -745,7 +745,7 @@ void jumping_boss_start(struct Moby *moby) {
     pvars->health = (f32)pvars->damage.max_health;
     pvars->damage.damage = tint;
     pvars->damage.damage2 = tint;
-    pvars->damage.unk_16 = tint;
+    pvars->damage.damage3 = tint;
     arena_enemy_activate(moby);
     }
     jumping_boss_set_state(moby, 2);

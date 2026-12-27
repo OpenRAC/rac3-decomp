@@ -44,7 +44,7 @@ struct VidcomicSpitterRecord {
     /* 0x14 */ s16 unk_14;
     /* 0x16 */ u8 unk_16[0xa];
     /* 0x20 */ f32 unk_20;
-    /* 0x24 */ u8 unk_24;
+    /* 0x24 */ u8 damage;
     /* 0x25 */ u8 unk_25[0x2b];
     /* 0x50 */ u8 motion[0x30];
     /* 0x80 */ vu0_v4 unk_80;

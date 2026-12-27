@@ -30,7 +30,7 @@ void lobber_enemy_set_state_us(struct Moby *self, s32 state) {
         break;
     case 5:
         func_L03_0032D348_0039F970(self);
-        s->unk_188 &= ~0x10;
+        s->walker_flags &= ~0x10;
         if (self->cur_seq != 0) {
             moby_anim_blend_us(self, 0, 0, 3);
         }

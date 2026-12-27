@@ -30,27 +30,27 @@ typedef struct {
  * sequence via death_list_add and returns 5; otherwise picks the next state with moby_set_state
  * from its targets and timers. */
 s32 tyhrranoid_three_eyed_check_knockback_us(struct TyhrranoidThreeEyedRecord *a0) {
-    struct TyhrranoidThreeEyedVars *pv = a0->unk_68;
+    struct TyhrranoidThreeEyedVars *pv = a0->pvar;
     TyhrranoidThreeEyedCheckKnockbackRow *row;
     s32 hit;
     if (pv->damage.health <= 0.0f) {
-        pv->unk_194 = pv->unk_190 = 1.25f;
+        pv->probe_offset = pv->probe_range = 1.25f;
     }
-    pv->unk_80 = 0.785398185f;
+    pv->walker.max_slope = 0.785398185f;
     hit = enemy_knockback_update(a0, pv->unk_160);
-    pv->unk_80 = 1.48352981f;
-    if ((hit & 1) || (a0->unk_42 == 0x15 && anim_frame_reached_us(a0, 23.0f) != 0)
-        || (pv->damage.health <= 0.0f && a0->unk_96 > 120)) {
+    pv->walker.max_slope = 1.48352981f;
+    if ((hit & 1) || (a0->prev_seq == 0x15 && anim_frame_reached_us(a0, 23.0f) != 0)
+        || (pv->damage.health <= 0.0f && a0->state_time > 120)) {
         tyhrranoid_three_eyed_die(a0);
         death_list_add(a0, 0, func_L01_003559E0_00362688);
         return 5;
     }
     if (hit & 2) {
-        if (pv->unk_234 == 1) {
+        if (pv->target_info.valid == 1) {
             if (pv->unk_304 != -1) {
                 moby_set_state(a0, 0xA, 3);
             } else if (pv->unk_308 != 0 && pv->damage.infected == 0) {
-                if (0.5f < vec_distance_xy_us(a0->unk_10, &pv->unk_320)) {
+                if (0.5f < vec_distance_xy_us(a0->unk_10, &pv->start_position)) {
                     moby_set_state(a0, 0xA, 3);
                 } else if (tyhrranoid_three_eyed_target_behind_post(a0, pv) != 0) {
                     moby_set_state(a0, 0x12, 3);
@@ -66,13 +66,13 @@ s32 tyhrranoid_three_eyed_check_knockback_us(struct TyhrranoidThreeEyedRecord *a
         } else {
             moby_set_state(a0, 6, 2);
             pv->timer_2F0 = rand_int_us(0x244, 0x258);
-            if (a0->unk_43 != 0) {
+            if (a0->cur_seq != 0) {
                 moby_anim_blend_us(a0, 0, 0, 0);
             }
             if (*(long *)&pv->blocker_index != -1) {
                 moby_set_state(a0, 5, 6);
             }
-            if (pv->unk_300 != -1) {
+            if (pv->path_index != -1) {
                 moby_set_state(a0, 2, -1);
             } else if (pv->unk_318 == 0) {
                 moby_set_state(a0, 4, -1);

@@ -34,17 +34,17 @@ void tipping_platform_update_us(struct Moby *self) {
     case 1:
         if ((TippingPlatform *)D_001A4BE0_39CE20.ground_moby == self && D_001A4BE0_39CE20.ground_frames >= 2) {
             self->state = 2;
-            p->unk_78 = p->unk_7C;
-            p->unk_70 = 1.0f / p->unk_78;
+            p->timer = p->unk_7C;
+            p->unk_70 = 1.0f / p->timer;
             moby_play_sound_us(2, 0, self);
         }
         break;
     case 2:
-        if (timer_tick_short_us(&p->unk_78)) {
+        if (timer_tick_short_us(&p->timer)) {
             p->unk_6C &= -2;
             self->state = 3;
-            p->unk_78 = p->unk_7E;
-            p->unk_70 = 1.0f / p->unk_78;
+            p->timer = p->unk_7E;
+            p->unk_70 = 1.0f / p->timer;
             self->position.x = p->unk_80;
             self->position.y = p->unk_84;
             self->position.z = p->unk_88;
@@ -68,26 +68,26 @@ void tipping_platform_update_us(struct Moby *self) {
         }
         break;
     case 3:
-        if (timer_tick_short_us(&p->unk_78)) {
-            p->unk_78 = 300;
+        if (timer_tick_short_us(&p->timer)) {
+            p->timer = 300;
             self->state = 4;
         } else {
-            self->rotation.x = cosine_ease_us(1.3089969f, 0.0f, p->unk_78 * p->unk_70);
+            self->rotation.x = cosine_ease_us(1.3089969f, 0.0f, p->timer * p->unk_70);
         }
         break;
     case 4:
-        if (timer_tick_short_us(&p->unk_78)) {
+        if (timer_tick_short_us(&p->timer)) {
             moby_play_sound_us(3, 0, self);
-            p->unk_78 = p->unk_7E * 3;
-            p->unk_70 = 1.0f / p->unk_78;
+            p->timer = p->unk_7E * 3;
+            p->unk_70 = 1.0f / p->timer;
             self->state = 5;
         }
         break;
     case 5:
-        if (timer_tick_short_us(&p->unk_78)) {
+        if (timer_tick_short_us(&p->timer)) {
             self->state = 1;
         } else {
-            self->rotation.x = cosine_ease_us(0.0f, 1.3089969f, p->unk_78 * p->unk_70);
+            self->rotation.x = cosine_ease_us(0.0f, 1.3089969f, p->timer * p->unk_70);
         }
         break;
     case 6:

@@ -892,12 +892,12 @@ struct MpClanResetRecord {
 
 /* Used by mp_clan_set_opponent, mp_menu_notice_handler and mp_profiles_login. */
 struct MpClan {
-    /* 0x000 */ s32 unk_00;
+    /* 0x000 */ s32 clan_id;
     /* 0x004 */ u8 unk_04[0x24];
     /* 0x028 */ s32 opponent_id;
     /* 0x02C */ s32 leader_id;
     /* 0x030 */ u8 unk_30[4];
-    /* 0x034 */ u8 unk_34;
+    /* 0x034 */ u8 is_leader;
     /* 0x035 */ u8 unk_35[0x153];
     /* 0x188 */ s32 unk_188;
 };
@@ -1432,7 +1432,7 @@ struct MpMessageBoxRecord {
 /* Used by mp_news_receive_transfer, mp_news_receive_slot_79 and mp_news_receive_slot_73. */
 struct MpNewsReceiveService {
     /* 0x0000 */ u8 unk_00[0x2fbc];
-    /* 0x2FBC */ u8 unk_2FBC;
+    /* 0x2FBC */ u8 pending;
     /* 0x2FBD */ u8 unk_2FBD[0x3];
     /* 0x2FC0 */ s32 unk_2FC0;
     /* 0x2FC4 */ u8 unk_2FC4;
@@ -2091,7 +2091,7 @@ struct MpClanInvitesSendScreen {
 struct MpClanJoinScreenTickRefreshMenu {
     /* 0x000 */ u8 unk_00[0x2a8];
     /* 0x2A8 */ s32 frames;
-    /* 0x2AC */ u8 unk_2AC;
+    /* 0x2AC */ u8 overflow;
 };
 
 /* Used by mp_clan_receive_leader_message. */
@@ -2273,7 +2273,7 @@ struct MpProfileEditorCheckUnlockScreen {
 /* Used by mp_profiles_login. */
 struct MpProfilesLoginScreen {
     /* 0x000 */ u8 unk_00[0x2b9];
-    /* 0x2B9 */ u8 unk_2B9;
+    /* 0x2B9 */ u8 connected;
     /* 0x2BA */ u8 unk_2BA[0x7e];
     /* 0x338 */ s32 timer;
 };
@@ -2281,15 +2281,15 @@ struct MpProfilesLoginScreen {
 /* Used by mp_session_disconnect. */
 struct MpSessionDisconnectState {
     /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 unk_14;
+    /* 0x10 */ s32 error;
+    /* 0x14 */ s32 first_error;
 };
 
 /* Used by mp_session_prepare. */
 struct MpSessionPrepareState {
     /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 unk_14;
+    /* 0x10 */ s32 error;
+    /* 0x14 */ s32 first_error;
 };
 
 /* Used by mp_staging_check_clan. */
@@ -2336,7 +2336,7 @@ struct MpStatsRefreshPlayersRank {
 
 /* Used by mp_ladder_request_page, mp_ladder_retry and 1 more. */
 struct MpStatsRefreshPlayersStats {
-    /* 0x00 */ u8 unk_00;
+    /* 0x00 */ u8 ladder;
     /* 0x01 */ u8 unk_01[0x3];
     /* 0x04 */ s32 unk_04;
     /* 0x08 */ u8 unk_08;

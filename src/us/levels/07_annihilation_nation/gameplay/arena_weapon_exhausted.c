@@ -12,8 +12,8 @@
  * 100/150/137), NTSC-U level data addresses.
  */
 /* The PAL C with only the NTSC-U names and delays swapped $s2/$s3 (the %hi pseudos of `item_weapon_rows_us` and the
- * item table): gcse numbers them by hash(name) mod S, struct SoundSlot = 93 there; the u8 owned/level helpers add the
- * insns at gcse that give struct SoundSlot = 95, retail's order (dead-set probe: +4..+7 matched). */
+ * item table): gcse numbers them by hash(name) mod S, S = 93 there; the u8 owned/level helpers add the
+ * insns at gcse that give S = 95, retail's order (dead-set probe: +4..+7 matched). */
 /* localdecomp:start func_L07_00332D68 */
 extern s32 D_L07_001DF458_00332D68;
 extern u8 *D_L07_001DF41C_00332D68;

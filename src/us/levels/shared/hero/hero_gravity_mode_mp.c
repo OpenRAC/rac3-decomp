@@ -22,7 +22,7 @@ extern u8 hero_weapon_bits_decode_table_us[];
 s32 hero_gravity_mode_mp_us(struct HeroGravityModeRecord *s) {
     Buffer buf;
     u32 dec;
-    s32 result = s->unk_2D8;
+    s32 result = s->magnet_mode;
     if (non_flat_gravity_mp_us) { if (D_001D72B0_sda == 0) result = 2; }
     if (D_001D72B0_sda) goto force_one;
     else {
@@ -100,8 +100,8 @@ s32 hero_gravity_mode_mp_us(struct HeroGravityModeRecord *s) {
         }
     }
     if ((dec ^ 0x6F) == 0) goto force_one;
-    else if (s->unk_33E != 0) goto force_one;
-    else if (s->unk_377) {
+    else if (s->timer != 0) goto force_one;
+    else if (s->on_magnet_ground) {
     u16 short_dec;
     {
         u8 *q = s->unk_1A40;
@@ -152,7 +152,7 @@ s32 hero_gravity_mode_mp_us(struct HeroGravityModeRecord *s) {
         }
     }
     if (dec == 0) {
-        if (s->unk_2DE < 4) { goto force_one; goto done; }
+        if (s->air_frames < 4) { goto force_one; goto done; }
     }
     }
     }

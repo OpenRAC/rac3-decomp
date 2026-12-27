@@ -85,7 +85,7 @@ s32 arena_turret_should_fire(struct Moby *moby) {
     if (hero_state[0] == 0x74) {
         return 0;
     }
-    result = pvars->unk_44;
+    result = pvars->target_info.valid;
     if (result != 1) {
         return 0;
     }
@@ -120,7 +120,7 @@ void turret_aim_at_target(struct Moby *moby) {
     vu0_q target;
     struct ArenaTurretVars *pvars = moby->pvar;
     f32 yaw, pitch;
-    target = *(vu0_q *)&pvars->target;
+    target = *(vu0_q *)&pvars->target_info.position;
     ((vu0_v4 *) &target)->z += -0.75f;
     yaw = angle_sub(fast_atan2(((vu0_v4 *) &target)->x - moby->position.x,
                                   ((vu0_v4 *) &target)->y - moby->position.y), 1.57079637f);
@@ -155,7 +155,7 @@ void turret_fire_bolt(struct Moby *moby) {
     bolt_start = matrix[3];
     flash_position = matrix[3];
     vec_add_ab(&bolt_target, &bolt_start, &velocity);
-    laser_bolt_spawn(&bolt_start, &velocity, moby, 0, 0, -1, 0xFFFFFFFFu, D_L07_001DE43C, (f32)pvars->damage);
+    laser_bolt_spawn(&bolt_start, &velocity, moby, 0, 0, -1, 0xFFFFFFFFu, D_L07_001DE43C, (f32)pvars->damage_record.damage);
     particle_spawn_sparkle(&flash_position, 7, 0xBF204080, 2, 1, zero_vector, 1, turret_muzzle_flash_scale * 7.0f, 0.1f, 0.0f);
     particle_spawn_sparkle(&flash_position, 7, 0xBF2040A0, 2, -1, zero_vector, 1, turret_muzzle_flash_scale * 5.0f, 0.1f, 0.0f);
     particle_spawn_sparkle(&flash_position, 7, 0xC0FFFFFF, 2, 1, zero_vector, 1, turret_muzzle_flash_scale * 3.5f, 0.1f, 0.0f);
@@ -1009,7 +1009,7 @@ void beam_shot_update(struct Moby *moby) {
         moby_list_coll_off();
         if (hit != 0) {
             pvars->scale = vec_distance(&moby->position, &coll_line_result.position);
-            if (coll_line_result.unk_1C > 0) {
+            if (coll_line_result.surface > 0) {
                 *(vu0_q *)&pvars->pos = *(vu0_q *)&coll_line_result.position;
                 pvars->unk_24 = 1;
                 pvars->pos.z = pvars->pos.z + 0.1f;
@@ -1379,8 +1379,8 @@ void extending_platform_update(struct Moby *moby)
     case 2:
         if (moby_state_entered(moby)) {
             class_sound_play(0, 4, moby, 0x1D79);
-            if (pvars->unk_10 != -1)
-                ((u8 *)(annihilation_moby_base + (pvars->unk_10 << 8)))[0xBE] |= 4;
+            if (pvars->moby_index != -1)
+                ((u8 *)(annihilation_moby_base + (pvars->moby_index << 8)))[0xBE] |= 4;
         }
         if (!(moby->pending_flags & 4)) {
             class_sounds_stop(0, moby);
@@ -1401,8 +1401,8 @@ void extending_platform_update(struct Moby *moby)
     case 4:
         if (moby_state_entered(moby)) {
             class_sound_play(0, 4, moby, 0x1D79);
-            if (pvars->unk_10 != -1)
-                ((u8 *)(annihilation_moby_base + (pvars->unk_10 << 8)))[0xBE] &= 0xFB;
+            if (pvars->moby_index != -1)
+                ((u8 *)(annihilation_moby_base + (pvars->moby_index << 8)))[0xBE] &= 0xFB;
         }
         if (moby->pending_flags & 4) {
             class_sounds_stop(0, moby);
@@ -1438,19 +1438,19 @@ void extending_platform_place_parts(struct Moby *moby) {
     extern void moby_update_bounds(void *);
     struct Moby *self = moby;
     struct ExtendingPlatformPlacePartsVars *pvars = self->pvar;
-    TurretAimAtTargetCenterPart *center_part = annihilation_moby_base + (pvars->unk_00 << 8);
+    TurretAimAtTargetCenterPart *center_part = annihilation_moby_base + (pvars->moby_index << 8);
     vu0_v4 side_offset;
     f32 spread;
     center_part->unk_18 = self->position.z + pvars->unk_18 * cosine_ease(2.025f, 6.5f, pvars->unk_14);
     spread = cosine_ease(1.96f, 6.7f, pvars->unk_14);
     vec_scale(&side_offset, &self->matrix[1], pvars->unk_18 * spread);
     side_offset.z = pvars->unk_18 * -0.52f;
-    { u8 *a = annihilation_moby_base + (pvars->unk_04 << 8);
+    { u8 *a = annihilation_moby_base + (pvars->moby_index2 << 8);
     vec_add_ab(a + 0x10, &self->position, &side_offset);
     moby_update_bounds(a); }
     side_offset.x = -side_offset.x;
     side_offset.y = -side_offset.y;
-    { u8 *b = annihilation_moby_base + (pvars->unk_08 << 8);
+    { u8 *b = annihilation_moby_base + (pvars->moby_index3 << 8);
     vec_add_ab(b + 0x10, &self->position, &side_offset);
     moby_update_bounds(b); }
 }
@@ -1575,7 +1575,7 @@ void wheeled_boss_update(struct Moby *moby) {
     case 6:
         if (timer_tick_short(&pvars->timer_664)) {
             if (timer_tick_short(&pvars->timer_660) ||
-                dist2_xy(&moby->position, &pvars->unk_80) < 196.0f) {
+                dist2_xy(&moby->position, &pvars->target_info.position) < 196.0f) {
                 wheeled_boss_set_state(moby, 7);
                 break;
             }
@@ -1613,7 +1613,7 @@ void wheeled_boss_update(struct Moby *moby) {
     case 9:
         if (timer_tick_short(&pvars->timer_664)) {
             if (timer_tick_short(&pvars->timer_660) ||
-                dist2_xy(&moby->position, &pvars->unk_80) > 144.0f) {
+                dist2_xy(&moby->position, &pvars->target_info.position) > 144.0f) {
                 wheeled_boss_set_state(moby, 10);
                 break;
             }
@@ -1690,22 +1690,22 @@ void wheeled_boss_init(struct Moby *moby) {
     u16 base_health;
 
     pvars->damage.aim_height = 1.0f;
-    pvars->damage.unk_28 = 0x14;
-    pvars->damage.unk_2A = 0xE;
+    pvars->damage.look_distance = 0x14;
+    pvars->damage.look_height = 0xE;
     pvars->damage.life_state = 3;
     pvars->max_health = (u16)pvars->damage.max_health;
-    pvars->damage.unk_0F = 0;
-    pvars->damage.unk_34 = 0;
+    pvars->damage.suckable = 0;
+    pvars->damage.riftable = 0;
     base_health = moby->xp;
-    pvars->damage.unk_09 = 0;
+    pvars->damage.hit_sound = 0;
     pvars->unk_D4 = 0;
-    pvars->unk_A0 = 3.0f;
-    pvars->unk_A4 = 1.0f;
-    pvars->unk_A8 = 1.5f;
-    pvars->unk_AC = 0.25f;
-    pvars->unk_B0 = 3.1415927f;
-    pvars->unk_D0 = 0.17453292f;
-    pvars->unk_CC = 0.00392f;
+    pvars->walker_radius = 3.0f;
+    pvars->clearance = 1.0f;
+    pvars->step_up = 1.5f;
+    pvars->step_down = 0.25f;
+    pvars->max_slope = 3.1415927f;
+    pvars->turn_limit = 0.17453292f;
+    pvars->gravity = 0.00392f;
     pvars->base_health = base_health;
     walker_set_params(moby, 0.008f, 0.20000002f, 0.0025132743f, 0.06283186f);
     pvars->unk_194 = wheeled_boss_start;
@@ -1771,12 +1771,12 @@ void wheeled_boss_update_common(struct Moby *moby) {
         sound_stream_queue_clear();
         sound_stream_queue_add(81, (s32)moby, 0, 100);
         enemy_group_kill(moby);
-    } else if (pvars->damage.unk_2E) {
+    } else if (pvars->damage.swallowed) {
         enemy_group_kill(moby);
-        pvars->damage.unk_2E = 0;
-    } else if (pvars->damage.unk_30) {
+        pvars->damage.swallowed = 0;
+    } else if (pvars->damage.sucked_in) {
         enemy_group_kill(moby);
-        pvars->damage.unk_30 = 0;
+        pvars->damage.sucked_in = 0;
     } else {
         enemy_roster_add(moby, 3);
         damage_record = arena_controller_target_zone(pvars->controller);
@@ -1814,7 +1814,7 @@ void wheeled_boss_reset(struct Moby *moby) {
     if (pvars->unk_391 != 0) {
         moby_remove_joint_layer(moby, pvars->unk_390);
     }
-    pvars->unk_D8 &= ~0x10;
+    pvars->walker_flags &= ~0x10;
     pvars->pulse.to[0] = 0;
     pvars->pulse.to[1] = 0;
     pvars->pulse.to[2] = 0;
@@ -1867,7 +1867,7 @@ void wheeled_boss_start(struct Moby *moby) {
     i = 0;
     turret_layer = pvars->unk_390;
     damage = (s32)(story_flags[0x84] / hero_armor_damage_factor(story_flags[0xD8]) * 0.125f);
-    pvars->damage.damage = damage; pvars->damage.damage2 = damage; pvars->damage.unk_16 = damage;
+    pvars->damage.damage = damage; pvars->damage.damage2 = damage; pvars->damage.damage3 = damage;
     moby->scale = moby->pclass->scale;
     wheel_layer = &pvars->unk_1AF[1];
     for (; i < 6; i++, wheel_layer += 0x40) {
@@ -1921,7 +1921,7 @@ void wheeled_boss_set_state(struct Moby *moby, s32 state) {
         if (moby->cur_seq != 1) moby_anim_blend(moby, 1, 0, 0);
         break;
     case 4:
-        pvars->unk_C8 = 0.20000001788139343f;
+        pvars->max_speed = 0.20000001788139343f;
         moby->mode_flags |= 0x5000;
         break;
     case 5:
@@ -1931,8 +1931,8 @@ void wheeled_boss_set_state(struct Moby *moby, s32 state) {
         } else {
             if (moby->cur_seq != 1) moby_anim_blend(moby, 1, 0, 2);
         }
-        pvars->unk_C8 = 0.20000001788139343f;
-        pvars->unk_D8 |= 0x10;
+        pvars->max_speed = 0.20000001788139343f;
+        pvars->walker_flags |= 0x10;
         break;
     case 6:
         pvars->timer_660 = ((rand_below(30) + 60) * 5 + 2) / 6;
@@ -1940,7 +1940,7 @@ void wheeled_boss_set_state(struct Moby *moby, s32 state) {
     case 7:
         moby_set_triggered(moby, 0);
         pvars->unk_66A = 0;
-        pvars->unk_C8 = (rand_range(0.0f, 1.0f) + 3.0f) * 0.020000001415610313f;
+        pvars->max_speed = (rand_range(0.0f, 1.0f) + 3.0f) * 0.020000001415610313f;
         pvars->phase = rand_range(0.0f, 2.0f);
         pvars->unk_65C = rand_range(0.0f, 2.0f);
         if (moby->cur_seq != 0) moby_anim_blend(moby, 0, 0, 3);
@@ -1999,9 +1999,9 @@ void wheeled_boss_drive(struct Moby *moby, f32 distance) {
     s32 i;
     vu0_q *destination;
     vu0_q *saved_start;
-    vec_sub_ab(&heading_point, &moby->position, &pvars->unk_80);
+    vec_sub_ab(&heading_point, &moby->position, &pvars->target_info.position);
     vec_set_length(&heading_point, &heading_point);
-    vec_add_ab(&heading_point, &pvars->unk_80, &heading_point);
+    vec_add_ab(&heading_point, &pvars->target_info.position, &heading_point);
     old_position = moby->position;
     saved_start = old_wheels.saved_start;
     source = (vu0_q *)&pvars->unk_1AF[385];
@@ -2010,12 +2010,12 @@ void wheeled_boss_drive(struct Moby *moby, f32 distance) {
         *destination++ = *source++;
     }
     walker_step_weaving(moby, &heading_point, arena_steer_turn((void *)pvars->controller, moby, &heading_point, 0.0f));
-    if ((pvars->unk_D8 & 0x10) && dist2_xy(&old_position, &moby->position) > 1.0000001111620804e-06f) {
+    if ((pvars->walker_flags & 0x10) && dist2_xy(&old_position, &moby->position) > 1.0000001111620804e-06f) {
         yaw = fast_atan2(moby->position.x - old_position.x, moby->position.y - old_position.y);
-        if (fabs_asm(angle_sub(fast_atan2(pvars->unk_80.x - moby->position.x, pvars->unk_80.y - moby->position.y), yaw)) > 1.5707963705062866f) {
+        if (fabs_asm(angle_sub(fast_atan2(pvars->target_info.position.x - moby->position.x, pvars->target_info.position.y - moby->position.y), yaw)) > 1.5707963705062866f) {
             yaw = angle_add(yaw, 3.1415927410125732f);
         }
-        angle_approach(&moby->rotation.z, pvars->unk_154, 0, yaw, pvars->accel, pvars->top, pvars->unk_BC);
+        angle_approach(&moby->rotation.z, pvars->unk_154, 0, yaw, pvars->accel, pvars->top, pvars->max_turn_speed);
         mat3_from_euler_vu0(moby->matrix, &moby->rotation);
     }
     wheeled_boss_spin_wheels(moby, saved_start);
@@ -2137,7 +2137,7 @@ void wheeled_boss_pose_arm(struct Moby *moby, s32 side, f32 lateral_offset) {
     target.v.x = lateral_offset * fast_sin(yaw);
     target.v.y = -lateral_offset * fast_cos(yaw);
     offset = target;
-    vec_sub_ba(&target, &pvars->unk_80, &moby_bytes->position);
+    vec_sub_ba(&target, &pvars->target_info.position, &moby_bytes->position);
     target.v.z = 0.0f;
     vec_set_length(&target, &target, 5.0f);
     vec_add_ba(&target, &moby_bytes->position, &target);

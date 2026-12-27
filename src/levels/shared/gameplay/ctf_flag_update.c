@@ -26,7 +26,7 @@ typedef struct CtfFlagVars {
     s32 mp_player_index;
     s16 team;
     s16 unk_16;
-    s32 unk_18;
+    s32 cuboid_index;
     u8 pad1C[0x20 - 0x1C];
     u128_00430928 unk_20;
 } CtfFlagVars;
@@ -168,7 +168,7 @@ void ctf_flag_update(struct Moby *flag) {
         }
         radius_squared = ctf_flag_touch_radius;
         radius_squared = radius_squared * radius_squared;
-        if (vec_distance_squared(&*(vu0_q *)&flag->position, level_cuboids_l40 + (vars->unk_18 << 7) + 0x30) < radius_squared) {
+        if (vec_distance_squared(&*(vu0_q *)&flag->position, level_cuboids_l40 + (vars->cuboid_index << 7) + 0x30) < radius_squared) {
             u8 *own_flag = moby_array + ((vars->team == 0 ? ctf_flag_moby_indices[1] : ctf_flag_moby_indices[0]) << 8);
             if (mp_match_settings_l40->options.variant == 1 || flag_is_at_home(own_flag) != 0) {
                 flag_event_send_return((s32)flag, 1, vars->mp_player_index);

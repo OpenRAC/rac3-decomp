@@ -317,7 +317,7 @@ void shockwave_ring_update(struct Moby *moby) {
         if (moby->parent != 0) {
             owner_record = moby_damage_record((s32)moby->parent);
             if (owner_record != 0) {
-                damage = (f32)owner_record->unk_16;
+                damage = (f32)owner_record->damage3;
             }
         }
         damage_info_fill(damage_info, moby, 0x08000001, damage, &final_boss_zero_vector);
@@ -515,7 +515,7 @@ ShockwaveRingMobyUs *shockwave_ring_spawn(struct Moby *parent, f32 *dir, vu0_q *
         if (moby->parent != 0) {
             owner_record = moby_damage_record((s32)moby->parent);
             if (owner_record != 0) {
-                damage = owner_record->unk_16;
+                damage = owner_record->damage3;
             }
         }
         class_sound_play(0x12, 0, moby, 0x1AFD);
@@ -606,7 +606,7 @@ void drop_missile_update(DropMissileMobyUs *moby) {
     switch (moby->state) {
     case 1:
         k = (f32)*(s32 *)pvars / (f32)drop_missile_climb_frames;
-        *(f32 *)&moby->unk_2C = ((struct MobyClass *)moby->cls)->scale * drop_missile_scale * k;
+        *(f32 *)&moby->scale = ((struct MobyClass *)moby->cls)->scale * drop_missile_scale * k;
         *(s16 *)&pvars->unk_38 = (f32)D_L20_001DF2C0 * k;
         pvars->unk_3A = (f32)D_L20_001DF2C2 * k;
         vec_set_length(&heading, &pvars->push, 1.0f);
@@ -622,7 +622,7 @@ void drop_missile_update(DropMissileMobyUs *moby) {
         if (timer_tick(pvars)) {
             moby_set_state(moby, 2, -1);
             moby->flags = (moby->flags | 0x41) & ~0x1000;
-            moby->unk_98 = 0;
+            moby->collision = 0;
             moby_sounds_stop(moby, 1);
             *(s32 *)pvars = drop_missile_target_delay_frames;
         }
@@ -654,7 +654,7 @@ void drop_missile_update(DropMissileMobyUs *moby) {
             moby->flags &= ~0x41;
             c = (struct DropMissileRecord *)moby->cls;
             moby->flags |= c->unk_44 & 0x1000;
-            moby->unk_98 = c->unk_10;
+            moby->collision = c->unk_10;
             qzero(vel);
             pvars->push.z = -pvars->unk_08;
             moby->rot[2] = fast_atan2(pvars->push.x, pvars->push.y);
@@ -686,13 +686,13 @@ void drop_missile_update(DropMissileMobyUs *moby) {
             pvars->unk_44 = 2.5f;
         }
         draw_callback2_add(drop_target_marker_draw, moby);
-        k = moby->unk_2C / ((struct MobyClass *)moby->cls)->scale + drop_missile_fall_grow_rate * drop_missile_scale;
+        k = moby->scale / ((struct MobyClass *)moby->cls)->scale + drop_missile_fall_grow_rate * drop_missile_scale;
         if (drop_missile_scale < k) {
             k = drop_missile_scale;
         }
         t = 1.0f / drop_missile_scale;
         gravity = drop_missile_gravity * 0.00040000002f;
-        *(f32 *)&moby->unk_2C = ((struct MobyClass *)moby->cls)->scale * k;
+        *(f32 *)&moby->scale = ((struct MobyClass *)moby->cls)->scale * k;
         k = k * t;
         *(s16 *)&pvars->unk_38 = (f32)D_L20_001DF2C0 * k;
         pvars->unk_3A = (f32)D_L20_001DF2C2 * k;
@@ -731,7 +731,7 @@ void drop_missile_update(DropMissileMobyUs *moby) {
                               0, 1, 0, 0, 0, 0, 1, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
                               0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
             moby->flags = (moby->flags | 0x41) & ~0x1000;
-            moby->unk_98 = 0;
+            moby->collision = 0;
             moby_sounds_stop(moby, 1);
             moby_set_state(moby, 6, -1);
             return;

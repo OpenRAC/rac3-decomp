@@ -70,8 +70,8 @@ void vidcomic_holo_shield_update(struct Moby *shield) {
         if (body->position.x < 2.0f || body->position.x > 1021.0f ||
             body->position.y < 2.0f || body->position.y > 1021.0f ||
             body->position.z < 2.0f || body->position.z > 1021.0f) {
-            if (pvars->unk_48 != -1) light_remove(pvars->unk_48);
-            pvars->unk_48 = -1;
+            if (pvars->light_slot != -1) light_remove(pvars->light_slot);
+            pvars->light_slot = -1;
             holo_shield_slot_remove(shield);
             moby_remove(shield);
             break;
@@ -99,10 +99,10 @@ void vidcomic_holo_shield_update(struct Moby *shield) {
                 ball_damage(coll_contact_point_vidcomic_l36, 0, shield, &damage, 1.0f);
             }
         }
-        if (pvars->unk_48 == -1) {
-            pvars->unk_48 = light_add_floats(&body->position, 5.0f, 0.0f, 0.5f, 0.25f, 0.125f);
+        if (pvars->light_slot == -1) {
+            pvars->light_slot = light_add_floats(&body->position, 5.0f, 0.0f, 0.5f, 0.25f, 0.125f);
         } else {
-            VidcomicPointLight *light = &point_lights[pvars->unk_48];
+            VidcomicPointLight *light = &point_lights[pvars->light_slot];
             light->pos = body->position;
             light->pos.w = 5.0f;
             light->r = 0.5f;
@@ -157,8 +157,8 @@ void vidcomic_holo_shield_update(struct Moby *shield) {
         break;
     case 4:
         if (++pvars->counter > 17) {
-            if (pvars->unk_48 != -1) light_remove(pvars->unk_48);
-            pvars->unk_48 = -1;
+            if (pvars->light_slot != -1) light_remove(pvars->light_slot);
+            pvars->light_slot = -1;
             holo_shield_slot_remove(shield);
             moby_remove(shield);
         }

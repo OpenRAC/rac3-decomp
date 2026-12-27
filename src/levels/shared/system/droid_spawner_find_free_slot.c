@@ -20,7 +20,7 @@ s32 droid_spawner_find_free_slot(struct Moby *moby) {
     for (slot = 0; slot < vars->unk_468; slot++) {
         p = (u8 **)&vars->unk_2F0[32] + slot;
         q = p[6];
-        if (q == 0 || q->unk_31 == 0 || (q = q->unk_1C) == 0 || q->unk_AA != 6683 || q != p[0]) {
+        if (q == 0 || q->in_view == 0 || (q = q->unk_1C) == 0 || q->oclass != 6683 || q != p[0]) {
             return slot;
         }
     }

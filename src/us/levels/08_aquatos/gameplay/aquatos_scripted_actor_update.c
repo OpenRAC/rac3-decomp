@@ -173,7 +173,7 @@ void aquatos_scripted_actor_update_us(struct Moby *a) {
             moby_anim_blend_us(a, 3, 0, (v->unk_47C));
         }
         {
-            f32 q = (v->unk_240) / (v->unk_1B8);
+            f32 q = (v->walker_speed) / (v->max_speed);
             if (q < 0.7f) {
                 q = 0.7f;
             }
@@ -191,7 +191,7 @@ void aquatos_scripted_actor_update_us(struct Moby *a) {
             moby_anim_blend_us(a, 4, 0, (v->unk_47C));
         }
         {
-            f32 q = (v->unk_240) / (v->unk_1B8);
+            f32 q = (v->walker_speed) / (v->max_speed);
             if (q < 0.7f) {
                 q = 0.7f;
             }
@@ -235,22 +235,22 @@ void aquatos_scripted_actor_update_us(struct Moby *a) {
             controller_set_action_done(((u8 *)a->parent), 0);
             walker_set_params(0.004444444552063942f, 0.10833334177732468f, 0.013962634839117527f, 1.6755162477493286f, a);
             moby_anim_blend_us(a, 0xE, 0, (v->unk_47C));
-            vec_scale_us(&v->unk_230, a->matrix, 0.13333334028720856f);
-            (v->unk_268) = -1;
-            qzero(&v->unk_1E0);
-            (v->unk_230.z) = 0.8000000715255737f;
+            vec_scale_us(&v->walker_velocity, a->matrix, 0.13333334028720856f);
+            (v->ground_material) = -1;
+            qzero(&v->ground_normal);
+            (v->walker_velocity.z) = 0.8000000715255737f;
             (v->unk_220) = 0;
-            (v->unk_218) = 0;
-            (v->unk_21C) = 0;
+            (v->ground_moby) = 0;
+            (v->walker_count) = 0;
         }
-        r = (v->unk_230.z) - 0.013333333656191826f;
-        (v->unk_230.x) = (v->unk_230.x) * 0.99000001f;
-        (v->unk_230.y) = (v->unk_230.y) * 0.99000001f;
+        r = (v->walker_velocity.z) - 0.013333333656191826f;
+        (v->walker_velocity.x) = (v->walker_velocity.x) * 0.99000001f;
+        (v->walker_velocity.y) = (v->walker_velocity.y) * 0.99000001f;
         (v->phase) = 1;
         (v->unk_3CC) = 1;
-        (v->unk_230.z) = r;
+        (v->walker_velocity.z) = r;
         if (r < -0.6666666865348816f) {
-            (v->unk_230.z) = -0.6666666865348816f;
+            (v->walker_velocity.z) = -0.6666666865348816f;
         }
         if (walker_jump_step_us(11.0f, 18.0f, 28.0f, a) != 0) {
             (a->anim_speed) = 1.0f;
@@ -280,7 +280,7 @@ void aquatos_scripted_actor_update_us(struct Moby *a) {
             }
             (v->phase) = 1;
             (v->unk_3CC) = 2;
-            if ((v->unk_C4) == 1) {
+            if ((v->target_info.valid) == 1) {
                 moby_set_phase(a, 2);
             } else {
                 r = fast_atan2_us(hero_us.pos.x - (a->position.x), hero_us.pos.y - (a->position.y));
@@ -312,7 +312,7 @@ void aquatos_scripted_actor_update_us(struct Moby *a) {
             (a->anim_speed) = u->turn_speed / (v->accel) * D_L08_001DDFF0_00397F78;
             (v->phase) = s17;
             (*(vu0_q *)&v->look) = (*(vu0_q *)&hero->pos);
-            if ((v->unk_C4) == s17) {
+            if ((v->target_info.valid) == s17) {
                 moby_set_phase(a, 2);
             } else {
                 r = fast_atan2_us(hero->pos.x - (a->position.x), hero->pos.y - (a->position.y));
@@ -337,9 +337,9 @@ void aquatos_scripted_actor_update_us(struct Moby *a) {
                 moby_anim_blend_us(a, 6, 0, 0);
             }
             (v->phase) = 0;
-            if ((v->unk_490) != 0 || ((v->unk_C4) != one && timer_tick_short_us(&v->timer_5D4) != 0)) {
+            if ((v->unk_490) != 0 || ((v->target_info.valid) != one && timer_tick_short_us(&v->timer_5D4) != 0)) {
                 moby_set_phase(a, 4);
-            } else if ((v->unk_C4) == one) {
+            } else if ((v->target_info.valid) == one) {
                 (v->timer_5D4) = 0x3C;
             }
         } else if (s17 == 4) {

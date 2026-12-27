@@ -51,9 +51,9 @@ struct CheckpointMessageMoby {
 
 /* `moby_class_defs`. */
 struct MobyClassDefs {
-    /* 0x00 */ void *unk_00;
+    /* 0x00 */ void *packets;
     /* 0x04 */ u8 unk_04[0x2];
-    /* 0x06 */ u8 unk_06;
+    /* 0x06 */ u8 metal_count;
     /* 0x07 */ u8 unk_07[0x5];
     /* 0x0C */ u8 unk_0C;
     /* 0x0D */ u8 unk_0D[0x1];

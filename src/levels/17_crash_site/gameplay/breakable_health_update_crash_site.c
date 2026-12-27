@@ -35,8 +35,8 @@ void breakable_health_update_crash_site(struct Moby *moby) {
         s32 bangle_count;
         moby_class_bangles(moby, &bangle_mask, &bangle_count);
         moby->bangles = bangle_mask | 0x8000;
-        if (pvars->unk_30 <= 0.0f) pvars->unk_30 = 30.0f;
-        if (pvars->unk_34 <= 0) pvars->unk_30 = 30.0f;
+        if (pvars->health <= 0.0f) pvars->health = 30.0f;
+        if (pvars->max_health <= 0) pvars->health = 30.0f;
         moby_set_state(moby, 1, -1);
     }
     damage = 0.0f;
@@ -49,13 +49,13 @@ void breakable_health_update_crash_site(struct Moby *moby) {
     }
     moby->hit = 0xFF;
     if (0.0f < damage) {
-        pvars->unk_30 -= damage;
-        health = &pvars->unk_30;
+        pvars->health -= damage;
+        health = &pvars->health;
         bangle_state = &pvars->unk_36[250];
         pvars->timer = (pvars->timer2 * 5 + 2) / 6;
         if (bangle_state != 0) moby_bangles_break_by_health(moby, bangle_state, health);
     }
-    if (pvars->unk_30 <= 0.0f) {
+    if (pvars->health <= 0.0f) {
         velocity_ptr = &velocity;
         *velocity_ptr = *(vu0_v4 *)&moby->matrix[2];
         vec_set_length(velocity_ptr, velocity_ptr, 0.040000003f);

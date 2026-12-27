@@ -606,7 +606,7 @@ void rift_update(struct Moby *self) {
                         continue;
                     }
                     q = moby_damage_record(m);
-                    if (q == 0 || q->unk_34 == 0) {
+                    if (q == 0 || q->riftable == 0) {
                         continue;
                     }
                     zf = 0.0f;
@@ -659,7 +659,7 @@ void rift_update(struct Moby *self) {
                     f32 d = q->health;
                     if (0.0f < d &&
                         d <= ((weapon_table_l01 + item_weapon_rows[0x5F])->damage * state->scale) * 2.0f) {
-                        q->unk_2E = 1;
+                        q->swallowed = 1;
                         return;
                     }
                 }
@@ -675,10 +675,10 @@ void rift_update(struct Moby *self) {
                     ball_damage(ball_touched_mobys[k2] + 0x10, 0, 1.0f, self, &f[3]);
                     return;
                 }
-                if (q == 0 || q->unk_34 == 0) {
+                if (q == 0 || q->riftable == 0) {
                     continue;
                 }
-                if (!(0.0f < q->health) || q->unk_2E != 0) {
+                if (!(0.0f < q->health) || q->swallowed != 0) {
                     continue;
                 }
                 if (!(q->health <= ((weapon_table_l01 + item_weapon_rows[0x5F])->damage * state->scale) * 2.0f)) {
@@ -692,7 +692,7 @@ void rift_update(struct Moby *self) {
                             if (*list != 0) {
                                 struct DamageRecord *r = moby_damage_record(*list);
                                 if (r != 0) {
-                                    r->unk_2E = 1;
+                                    r->swallowed = 1;
                                 }
                             }
                         }
@@ -720,7 +720,7 @@ void rift_update(struct Moby *self) {
             state->target = 0;
             return;
         }
-        if (target_record->unk_2E != 0) {
+        if (target_record->swallowed != 0) {
             state->target = 0;
             return;
         }
@@ -809,7 +809,7 @@ void rift_update(struct Moby *self) {
                 {
                 struct DamageRecord *held_record = moby_damage_record(state->target);
                 if (held_record != 0) {
-                    held_record->unk_2E = 1;
+                    held_record->swallowed = 1;
                 }
                 }
             } else {

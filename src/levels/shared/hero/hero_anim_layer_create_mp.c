@@ -120,10 +120,10 @@ void hero_body_layers_update_mp(HeroBodyLayersState *ratchet) {
                 } else {
                     s32 v = hero_layer_sequence_or_default_mp(ratchet, ratchet->pl, ratchet->pl->unk_42[1]);
                     s32 a;
-                    if (ratchet->unk_620 < 0) {
-                        a = 1.0f / ratchet->unk_614;
+                    if (ratchet->anim_blend_curve < 0) {
+                        a = 1.0f / ratchet->anim_key_rate;
                     } else {
-                        a = hero_anim_layer_blend_ticks[ratchet->unk_620];
+                        a = hero_anim_layer_blend_ticks[ratchet->anim_blend_curve];
                     }
                     ((void (*)(u8 *, s32, s32, s32, s32, s32))hero_anim_layer_create_mp)((u8 *)ratchet, i, masked, v, ratchet->pl->keyframe, a);
                 }
@@ -186,10 +186,10 @@ void hero_body_layers_update_mp(HeroBodyLayersState *ratchet) {
                 if (anim_layer->unk_33 == 0) {
                     s32 a;
                     anim_layer->unk_33 = 1;
-                    if (ratchet->unk_620 < 0) {
-                        a = 1.0f / ratchet->unk_614;
+                    if (ratchet->anim_blend_curve < 0) {
+                        a = 1.0f / ratchet->anim_key_rate;
                     } else {
-                        a = hero_anim_layer_blend_ticks[ratchet->unk_620];
+                        a = hero_anim_layer_blend_ticks[ratchet->anim_blend_curve];
                     }
                     moby_anim_layer_blend_from_pose((u8 *)ratchet->pl, (u8 *)anim_layer, v, ratchet->pl->keyframe, a, 0);
                     if (flags != 0) {
@@ -197,10 +197,10 @@ void hero_body_layers_update_mp(HeroBodyLayersState *ratchet) {
                     }
                 } else if (anim_layer->unk_22[1] != v && changing) {
                     s32 a;
-                    if (ratchet->unk_620 < 0) {
-                        a = 1.0f / ratchet->unk_614;
+                    if (ratchet->anim_blend_curve < 0) {
+                        a = 1.0f / ratchet->anim_key_rate;
                     } else {
-                        a = hero_anim_layer_blend_ticks[ratchet->unk_620];
+                        a = hero_anim_layer_blend_ticks[ratchet->anim_blend_curve];
                     }
                     moby_anim_layer_blend_from_pose((u8 *)ratchet->pl, (u8 *)anim_layer, v, ratchet->pl->keyframe, a, 0);
                 } else if (!changing) {
@@ -226,10 +226,10 @@ void hero_body_layers_update_mp(HeroBodyLayersState *ratchet) {
                     }
                 } else if (anim_layer->unk_22[1] != v && flags != 0) {
                     s32 a;
-                    if (ratchet->unk_620 < 0) {
-                        a = 1.0f / ratchet->unk_614;
+                    if (ratchet->anim_blend_curve < 0) {
+                        a = 1.0f / ratchet->anim_key_rate;
                     } else {
-                        a = hero_anim_layer_blend_ticks[ratchet->unk_620];
+                        a = hero_anim_layer_blend_ticks[ratchet->anim_blend_curve];
                     }
                     moby_anim_layer_blend_from_pose((u8 *)ratchet->pl, (u8 *)anim_layer, v, ratchet->pl->keyframe, a, 0);
                 }
@@ -523,13 +523,13 @@ typedef struct {
     u8 pad0[8];
     s32 unk_08;
     u8 pad0C[0x28 - 0xC];
-    f32 unk_28;
+    f32 scale;
 } Obj_0062CB60;
 
 typedef struct {
     u8 pad0[0x474];
     s32 unk_474;
-    s32 unk_478;
+    s32 item_in_hand;
     u8 pad47C[0x748 - 0x47C];
     Obj_0062CB60 *objs[2];
     u8 pad750[4];
@@ -541,7 +541,7 @@ typedef struct {
     u8 pad1A08[0x1A17 - 0x1A08];
     u8 unk_1A17;
     u8 pad1A18[0x2524 - 0x1A18];
-    void *unk_2524;
+    void *body_moby;
 } G_0062CB60;
 
 extern void moby_anim_layer_set(void *, void *, s32, s32, s32, s32);
@@ -571,7 +571,7 @@ void hero_weapon_layers_create_mp(G_0062CB60 *ratchet, s32 arg_19e7, s32 state) 
     }
     item = -1;
     if (ratchet->unk_474 == 2) {
-        item = ratchet->unk_478;
+        item = ratchet->item_in_hand;
     }
     if (item == -1 || item == 0) {
         return;
@@ -620,13 +620,13 @@ void hero_weapon_layers_create_mp(G_0062CB60 *ratchet, s32 arg_19e7, s32 state) 
                     return;
                 }
             }
-            anim_layer = (Obj_0062CB60 *)moby_anim_layer_add_mp(ratchet->unk_2524, hero_anim_layer_points[i], (u8 *)ratchet + (i * 0x3C0 + 0x2580), 0x3C0);
+            anim_layer = (Obj_0062CB60 *)moby_anim_layer_add_mp(ratchet->body_moby, hero_anim_layer_points[i], (u8 *)ratchet + (i * 0x3C0 + 0x2580), 0x3C0);
             ratchet->objs[i] = anim_layer;
             if (anim_layer != 0) {
                 ratchet->unk_754 = 0;
                 anim_layer->unk_08 = 0;
-                moby_anim_layer_set(ratchet->unk_2524, anim_layer, sequence, 0, 12, 1);
-                anim_layer->unk_28 = 1.0f;
+                moby_anim_layer_set(ratchet->body_moby, anim_layer, sequence, 0, 12, 1);
+                anim_layer->scale = 1.0f;
             }
         }
     }

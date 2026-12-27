@@ -54,7 +54,7 @@ void boss_redirect_walker(struct Moby *boss, s32 *path_ids, s32 path_count, Boss
     path = (BossRoutePath *)map_path_table[path_ids[goal.b[0]]];
     point = pvars->point;
     if ((point == 0 || point == path->n - 1) &&
-        vec_distance_xy(&boss->position, &path->p[point]) <= pvars->unk_1C4) {
+        vec_distance_xy(&boss->position, &path->p[point]) <= pvars->stop_distance) {
         s8 *nb;
         u8 *fb;
         s32 k;
@@ -179,7 +179,7 @@ void boss_front_damage(struct Moby *boss) {
     offset.y = fast_sin(boss->rotation.z) * 2.0f;
     offset.z = 1.5f;
     vec_add_ab(&position, &position, &offset);
-    damage_info_fill_unpushed(damage_info, boss, 0x10001, (f32)pvars->damage);
+    damage_info_fill_unpushed(damage_info, boss, 0x10001, (f32)pvars->damage.damage);
     ball_damage(3.0f, &position, 0, boss, damage_info);
 }
 /* localdecomp:end func_L09_003BE168 */

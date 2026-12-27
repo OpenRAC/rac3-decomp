@@ -72,13 +72,13 @@ s32 kerwan_boss_upkeep_us(void *arg) {
     e=(struct KerwanBossUpkeepRecord *)damage_queue_get(a,-1,0);
     if (e) {
         if (frame_counter_kerwan_us >= st->f19c && a->state!=11 && a->behavior!=3 && a->behavior!=0) {
-            if (e->moby) st->unk_57=moby_weapon_item(e->moby);
-            st->unk_40-=e->unk_2C;
+            if (e->moby) st->damage.weapon=moby_weapon_item(e->moby);
+            st->damage.health-=e->damage;
             st->f19c=frame_counter_kerwan_us+10;
             st->unk_37=255;
             func_003BF4F8(a,(u8 *)st+0x30);
-            st->f1a0+=e->unk_2C;
-            if (st->f1a0 >= (f32)st->unk_44/10.0f) {
+            st->f1a0+=e->damage;
+            if (st->f1a0 >= (f32)st->damage.max_health/10.0f) {
                 moby_set_state(a,11,-1);
                 st->f1a0=-1000.0f;
             }
@@ -95,7 +95,7 @@ s32 kerwan_boss_upkeep_us(void *arg) {
         }
         if(best>400.0f) {st->unk_218=side;st->best_index=index;moby_set_state(a,6,-1);}
     }
-    health=st->unk_40/(f32)st->unk_44;
+    health=st->damage.health/(f32)st->damage.max_health;
     if(health<=0.0f) {
         if(st->f1bc==0) {
             if(a->behavior!=3) moby_killed_us(a,0x200,3);
@@ -119,9 +119,9 @@ s32 kerwan_boss_upkeep_us(void *arg) {
     if(!st->unk_30) moby_set_colour_packed(a,st->colour);
     enemy_roster_add(a,3);
     qzero((u8 *)st+0x2D0);qzero((u8 *)st+0x350);
-    st->body_moby=(s32)hero_us.body_moby;
-    st->unk_184=1;
-    if(st->unk_108) st->f1a4=st->unk_108;
+    st->target_info.target=(s32)hero_us.body_moby;
+    st->target_info.valid=1;
+    if(st->walker.ground_moby) st->f1a4=st->walker.ground_moby;
     if(st->f1a4) {
         for(j=0;j<3;j++) {
             if((void *)hero_us.ground_moby==moby_array_base_kerwan_us+(st->f1f0[j]<<8)) {st->unk_214=0;st->unk_216=j;}

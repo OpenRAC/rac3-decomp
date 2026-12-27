@@ -5,11 +5,11 @@
 
 /* localdecomp:start func_L19_003AD358 */
 typedef struct {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
-    s32 unk_10;
+    s32 done;
+    s32 progress;
+    s32 duration;
+    s32 count;
+    s32 sound_slot;
     u8 pad14[0xC];
     s32 ids[8];
     u8 quads[0x80];
@@ -34,8 +34,8 @@ void sliding_segments_init_us(struct Moby *obj)
     s32 *src;
     u8 *dst;
 
-    p->unk_08 = (s32)((f32)p->unk_08 * 60.0f);
-    p->unk_10 = -1;
+    p->duration = (s32)((f32)p->duration * 60.0f);
+    p->sound_slot = -1;
     i = 0;
     if (p->ids[0] >= 0) {
         src = p->ids;
@@ -47,13 +47,13 @@ void sliding_segments_init_us(struct Moby *obj)
             dst += 16;
         } while (i < 8 && *src >= 0);
     }
-    p->unk_0C = i;
-    if (p->unk_00 != 0) {
+    p->count = i;
+    if (p->done != 0) {
         moby_set_state(obj, 3, -1);
-        p->unk_04 = p->unk_08;
+        p->progress = p->duration;
     } else {
         moby_set_state(obj, 1, -1);
-        p->unk_04 = 0;
+        p->progress = 0;
     }
 }
 /* localdecomp:end func_L19_003AD358 */

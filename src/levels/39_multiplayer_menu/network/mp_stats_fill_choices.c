@@ -341,7 +341,7 @@ void mp_stats_refresh_players(struct MpStatsScreen *screen) {
         return;
     }
     page = 0;
-    if (stats->unk_00 && stats->unk_04 >= 0) {
+    if (stats->ladder && stats->unk_04 >= 0) {
         page = (struct MpStatsRefreshPlayersBuddies *)((u8 *)stats + (stats->unk_04 * 12 + 0x68));
     }
     screen->unk_2B4 = 0;

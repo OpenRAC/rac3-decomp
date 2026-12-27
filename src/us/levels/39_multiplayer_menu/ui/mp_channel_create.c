@@ -50,21 +50,21 @@ typedef struct {
     /* 0xA0 */ s32 unk_A0;
 } Loc;
 typedef struct {
-    char unk_00[0x40];
-    char unk_40[0x20];
-    s32 unk_60;
-    s32 unk_64;
+    char name[0x40];
+    char password[0x20];
+    s32 max_players;
+    s32 kind;
     s32 unk_68;
     s32 unk_6C;
     s32 unk_70;
-    s32 unk_74;
+    s32 level;
 } CreateRecord;
 typedef struct {
     u8 pad0[0xC0];
-    u8 unk_C0;
+    u8 create_pending;
     u8 padC1[0x1B];
-    s32 unk_DC;
-    s32 unk_E0;
+    s32 create_status;
+    s32 created_world;
 } CreateState;
 
 s32 func_00183CCC_006D78A0(void);
@@ -79,7 +79,7 @@ extern struct MpNetworkState D_001A5E50_006D78A0;
 s32 mp_channel_create_us(CreateState *a0, CreateRecord *a1, s32 *a2) {
     Loc loc;
     JoinLobby *g = (JoinLobby *)mp_lobby_context_us;
-    s32 x = g->unk_50;
+    s32 x = g->connection;
     s32 r;
     struct MpNetworkState *p;
     s32 v;
@@ -88,58 +88,58 @@ s32 mp_channel_create_us(CreateState *a0, CreateRecord *a1, s32 *a2) {
     loc.unk_00 = mp_channel_message_id_us[0];
     mp_strcpy_us(loc.unk_15, x);
     loc.unk_28 = func_00183CCC_006D78A0();
-    loc.unk_2C = a1->unk_60;
-    loc.unk_90 = a1->unk_64;
+    loc.unk_2C = a1->max_players;
+    loc.unk_90 = a1->kind;
     loc.unk_94 = a1->unk_68;
     loc.unk_98 = a1->unk_6C;
     loc.unk_9C = a1->unk_70;
-    loc.unk_A0 = a1->unk_74;
-    text_to_utf8_n(loc.unk_30, a1->unk_00, 0x40);
-    text_to_utf8_n(loc.unk_70, a1->unk_40, 0x20);
-    a0->unk_C0 = 1;
-    g->unk_01 = 1;
+    loc.unk_A0 = a1->level;
+    text_to_utf8_n(loc.unk_30, a1->name, 0x40);
+    text_to_utf8_n(loc.unk_70, a1->password, 0x20);
+    a0->create_pending = 1;
+    g->pending = 1;
     r = 1;
-    g->unk_08 = divide_u64_us(timer_ticks_us(), 0x24000);
+    g->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
     net_set_request_status_us(func_0017E890_006D78A0(&loc, func_00197EC0_006D78A0, 0));
     p = &D_001A5E50_006D78A0;
-    while (a0->unk_C0 != 0) {
+    while (a0->create_pending != 0) {
         if (net_get_request_status_us() != 0 || p->error != 0) {
-            g->unk_10 = 0x40;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x40;
+            g->error = 0x40;
+            if (g->first_error == 0) {
+                g->first_error = 0x40;
             }
             r = 0;
             break;
         }
-        g->unk_1C = 1;
+        g->pumping = 1;
         mp_net_pump_us();
-        g->unk_1C = 0;
+        g->pumping = 0;
         if (net_request_check_timeout_us(g) == 0) {
             r = 0;
             break;
         }
     }
-    g->unk_01 = 0;
-    a0->unk_C0 = 0;
+    g->pending = 0;
+    a0->create_pending = 0;
     if (r != 0) {
-        v = a0->unk_DC;
+        v = a0->create_status;
         if (v == -0x3DD) {
-            g->unk_10 = 0x41;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x41;
+            g->error = 0x41;
+            if (g->first_error == 0) {
+                g->first_error = 0x41;
             }
             r = 0;
-        } else if (v != 3 && v != 0 && !(a1->unk_64 == 6 && v == -0x3CE)) {
-            g->unk_10 = 0x40;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x40;
+        } else if (v != 3 && v != 0 && !(a1->kind == 6 && v == -0x3CE)) {
+            g->error = 0x40;
+            if (g->first_error == 0) {
+                g->first_error = 0x40;
             }
             r = 0;
         }
     }
     if (a2 != 0) {
-        if (r != 0 || a0->unk_DC == -0x3CE) {
-            *a2 = a0->unk_E0;
+        if (r != 0 || a0->create_status == -0x3CE) {
+            *a2 = a0->created_world;
         } else {
             *a2 = -1;
         }

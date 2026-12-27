@@ -127,11 +127,11 @@ void hero_wall_collide_mp(struct MpHero *ratchet, s32 use_facing) {
         vec_add_ba(&high_end, &high_end, &buf);
         vec_add_ab(&low_end, &low_end, &low_start);
         material = -1;
-        if (coll_line(&low_start, &low_end, 2, ratchet->body_moby, 0) != 0 && coll_result.count > 0) {
+        if (coll_line(&low_start, &low_end, 2, ratchet->body_moby, 0) != 0 && coll_result.surface > 0) {
             material = collision_hit_material();
         }
         slope = 0.0f;
-        if (coll_line(&buf, &high_end, 2, (void *)ratchet->body_moby, 0) != 0 && coll_result.count > 0) {
+        if (coll_line(&buf, &high_end, 2, (void *)ratchet->body_moby, 0) != 0 && coll_result.surface > 0) {
             slope = hero_slope_angle_mp(ratchet, &coll_result.normal);
         }
         if (slope >= 0.87266463f || material == 8 || material == 12) {

@@ -563,27 +563,27 @@ s32 side_fighter_init(struct Moby *moby) {
     side_fighter_square_move_step = 0;
     side_fighter_square_move_timer = 0;
     side_fighter_square_move_ready = 0;
-    *(vu0_q *)&pvars->unk_8A0 = *(vu0_q *)&moby->position;
+    *(vu0_q *)&pvars->start_position = *(vu0_q *)&moby->position;
     pvars->reaction.state = 9;
     pvars->reaction.behavior = 3;
     pvars->reaction.heavy_hit_share = 0.5f;
-    pvars->unk_74 = 0.5f;
+    pvars->walker.clearance = 0.5f;
     pvars->reaction.light_hit_share = 0.01f;
-    pvars->reaction.start_animation = 8;
-    pvars->reaction.unk_16 = 9;
+    pvars->reaction.light_hit_sequence = 8;
+    pvars->reaction.death_sequence = 9;
     *(s32 *)&pvars->reaction.special_scale = 0;
-    pvars->unk_70 = 0.7f;
-    pvars->unk_78 = 0.5f;
-    pvars->unk_7C = 1.0f;
-    pvars->unk_80 = 0.7853982f;
-    pvars->unk_A0 = 0.34906584f;
-    pvars->unk_9C = 0.0039200001f;
+    pvars->walker.radius = 0.7f;
+    pvars->walker.step_up = 0.5f;
+    pvars->walker.step_down = 1.0f;
+    pvars->walker.max_slope = 0.7853982f;
+    pvars->walker.turn_limit = 0.34906584f;
+    pvars->walker.gravity = 0.0039200001f;
     walker_set_params(moby, 0.004f, 0.16000001f, 0.010053097f, 0.25132742f);
     if (pvars->damage.max_health == 0) {
         pvars->damage.max_health = 100;
         pvars->damage.health = 100.0f;
     }
-    pvars->damage.unk_09 = 0;
+    pvars->damage.hit_sound = 0;
     pvars->damage.aim_height = 2.0f;
     side_fighter_set_trail_colors(moby);
     pvars->unk_8E4 = -1;

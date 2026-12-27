@@ -86,11 +86,11 @@ void held_10a5_update_mp_us(struct Moby *a0) {
     vec4_transform_us(&pos, &D_L39_0024AEE0_0053BFC0, &o->unk_20);
     vec_add_ab(&pos, &pos, &o->unk_A0);
     throw_velocity_solve_mp(o, m->velocity2, &pos, 0, 0, 1.5f,
-                      (decode_0053C758(&o->unk_19E4) ^ 0x1D) == 0 ? 8.0f : 5.0f, 0.0166666675f * 6.0f, 0.003333333414f);
-    if ((decode_0053C758(&o->unk_19E4) ^ 0x1D) == 0) {
-        timer_tick_us(&o->unk_2470);
+                      (decode_0053C758(&o->state) ^ 0x1D) == 0 ? 8.0f : 5.0f, 0.0166666675f * 6.0f, 0.003333333414f);
+    if ((decode_0053C758(&o->state) ^ 0x1D) == 0) {
+        timer_tick_us(&o->timer);
     } else {
-        o->unk_2470 = 0x28;
+        o->timer = 0x28;
     }
     switch (a0->state) {
     case 0:
@@ -111,32 +111,32 @@ void held_10a5_update_mp_us(struct Moby *a0) {
         }
         if (player_moby_list_full(o->player) != 0 || m->unk_48 == 0) {
             o->unk_1A0D = 1;
-        } else if (o->unk_1A07 == 0) {
+        } else if (o->firing == 0) {
             o->unk_1A0D = 0;
         }
-        if (o->unk_1A14 != 0 && o->unk_1A0D != 0 && (pad_buttons_latest_mp(o->unk_2534) & o->unk_460) != 0 &&
-            m->unk_58 == 0 && o->unk_1A07 == 0) {
-            if ((decode_0053C758(&o->unk_19E4) ^ 0x22) != 0) {
+        if (o->is_local != 0 && o->unk_1A0D != 0 && (pad_buttons_latest_mp(o->unk_2534) & o->fire_button) != 0 &&
+            m->unk_58 == 0 && o->firing == 0) {
+            if ((decode_0053C758(&o->state) ^ 0x22) != 0) {
                 moby_play_sound_mp(3, 0, a0);
                 m->unk_58 = 1;
             }
         }
-        if ((pad_buttons_latest_mp(o->unk_2534) & o->unk_460) == 0) {
+        if ((pad_buttons_latest_mp(o->unk_2534) & o->fire_button) == 0) {
             m->unk_58 = 0;
         }
-        if ((decode_0053C758(&o->unk_19E4) ^ 0x1D) == 0 && res == 8) {
+        if ((decode_0053C758(&o->state) ^ 0x1D) == 0 && res == 8) {
             hero_fire_anim_start_mp_us(o, -1);
         }
-        if (o->unk_1A14 != 0 && o->unk_1A07 != 0 && o->unk_30C == 1) {
+        if (o->is_local != 0 && o->firing != 0 && o->unk_30C == 1) {
             moby_play_sound_mp(2, 0, a0);
         }
-        net = o->unk_1A14;
+        net = o->is_local;
         if (net != 0 && kind == 4) {
             moby_play_sound_mp(1, 0, a0);
         }
         if (player_moby_list_full(o->player) == 0 &&
-            (o->unk_24FF != 0 || (o->unk_1A07 != 0 && o->unk_30C == 0x11) ||
-             ((decode_0053C758(&o->unk_19E4) ^ 0x22) == 0 && o->unk_2F0 == 0x10))) {
+            (o->unk_24FF != 0 || (o->firing != 0 && o->unk_30C == 0x11) ||
+             ((decode_0053C758(&o->state) ^ 0x22) == 0 && o->state_timer == 0x10))) {
             Vec4f tmp;
 
             flag = o->unk_24FF != 0;
@@ -176,7 +176,7 @@ void held_10a5_update_mp_us(struct Moby *a0) {
         break;
     }
     r = 0;
-    if (o->unk_1A14 != 0) {
+    if (o->is_local != 0) {
         Vec4f tmp;
 
         hero_point_local_mp((u8 *)o, (f32 *)&tmp, 1, 0.0f, 0.0f, 0.37f);

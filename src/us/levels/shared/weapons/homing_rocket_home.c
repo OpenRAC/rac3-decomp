@@ -124,7 +124,7 @@ void homing_rocket_home_us(struct Moby *o, struct HomingRocketVars *p) {
                 return;
             }
             tgt = p->target;
-            if (tgt == 0 || tgt->unk_20 == 0xFE || tgt->unk_20 == 0xFD) {
+            if (tgt == 0 || tgt->state == 0xFE || tgt->state == 0xFD) {
                 p->target = 0;
                 return;
             }

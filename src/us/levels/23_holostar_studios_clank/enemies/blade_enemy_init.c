@@ -26,10 +26,10 @@ void blade_enemy_init_us(struct Moby *self)
 {
     struct BladeEnemyVars *v = self->pvar;
 
-    v->damage.unk_28 = 0x14;
-    v->damage.unk_2A = 0xE;
+    v->damage.look_distance = 0x14;
+    v->damage.look_height = 0xE;
     v->damage.aim_height = 1.0f;
-    v->damage.unk_09 = 0;
+    v->damage.hit_sound = 0;
     if (v->damage.max_health == 0) {
         v->damage.max_health = 0x4B;
         v->damage.health = 75.0f;
@@ -38,15 +38,15 @@ void blade_enemy_init_us(struct Moby *self)
         v->damage.health *= blade_enemy_strong_health_scale_us;
         v->damage.max_health = v->damage.health;
     }
-    v->unk_70 = D_L23_001DE288_003AE0B8;
-    v->unk_A4 = 0.5f;
-    v->unk_74 = v->unk_70;
-    v->unk_78 = 1.0f;
-    v->unk_7C = 1.5f;
-    v->unk_80 = 1.4835298f;
-    v->unk_A0 = 0.34906584f;
-    v->unk_9C = 0.00272222236f;
-    *(vu0_v4 *)&v->unk_250 = *(vu0_v4 *)&self->position;
+    v->walker.radius = D_L23_001DE288_003AE0B8;
+    v->walker.stop_distance = 0.5f;
+    v->walker.clearance = v->walker.radius;
+    v->walker.step_up = 1.0f;
+    v->walker.step_down = 1.5f;
+    v->walker.max_slope = 1.4835298f;
+    v->walker.turn_limit = 0.34906584f;
+    v->walker.gravity = 0.00272222236f;
+    *(vu0_v4 *)&v->start_position = *(vu0_v4 *)&self->position;
     *(vu0_v4 *)&v->unk_290 = *(vu0_v4 *)&self->position;
     v->rotation_z = self->rotation.z;
     v->unk_218 = 0;

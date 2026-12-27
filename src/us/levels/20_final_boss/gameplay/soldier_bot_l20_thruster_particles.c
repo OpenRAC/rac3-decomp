@@ -40,7 +40,7 @@ extern f32 soldier_bot_l20_thruster_camera_pull_us;
 
 typedef struct {
     /* 0x000 */ u8 pad_00[0x3EC];
-    /* 0x3EC */ void *unk_3EC;
+    /* 0x3EC */ void *bsphere;
 } SoldierBotL20ThrusterParticlesData;
 
 
@@ -58,8 +58,8 @@ void soldier_bot_l20_thruster_particles_us(struct Moby *a0) {
 
     *(vu0_q *)&r = 0;
     for (i = 0; i < 2; i++) {
-        moby_point_position_us(s->unk_3EC, 2, &p);
-        moby_joint_matrix_us(s->unk_3EC, 2, m);
+        moby_point_position_us(s->bsphere, 2, &p);
+        moby_joint_matrix_us(s->bsphere, 2, m);
         vec4_transform_us(&o, soldier_bot_l20_thruster_offsets_us + i * 16, m);
         vec_add_ab(&p, &p, &o);
         vec_sub_ba(&d, &final_boss_camera_position_us, &p);

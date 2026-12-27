@@ -16,8 +16,8 @@ typedef struct {
     s32 ids[6];              /* 0x28 */
     f32 distance2;                 /* 0x40 */
     f32 height;                 /* 0x44 */
-    f32 unk_48;                 /* 0x48 */
-    f32 unk_4C;                 /* 0x4C */
+    f32 far_distance;                 /* 0x48 */
+    f32 far_height;                 /* 0x4C */
     s32 timer;               /* 0x50 */
 } ObaniGravityCameraVars;
 
@@ -87,7 +87,7 @@ extern void camera_set_tilt(s32, f32);
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0x86];
-    /* 0x86 */ s16 unk_86;
+    /* 0x86 */ s16 class;
 } ObaniGravityCameraApplyDataView;
 
 
@@ -125,7 +125,7 @@ void obani_gravity_camera_apply_us(ObaniGravityCameraObject *cam)
 
     gc = (u8 *)game_cameras_obani_us + cam->player * 0x460;
     u = gc->camera_obj;
-    if (u->unk_86 != 0 ||
+    if (u->class != 0 ||
         !(level_custom_gravity_obani ||
           (level_current_us == 0x10 && hero_state_us[0] == 0x86))) {
         if (gravity_height_at((u8 *)game_cameras_obani_us + cam->player * 0x460) >
@@ -292,8 +292,8 @@ void obani_gravity_camera_apply_us(ObaniGravityCameraObject *cam)
             m->distance2 = 7.0f;
             m->height = 4.0f;
         }
-        a = (m->unk_48 - m->distance2) * t + m->distance2;
-        b = (m->unk_4C - m->height) * t + m->height;
+        a = (m->far_distance - m->distance2) * t + m->distance2;
+        b = (m->far_height - m->height) * t + m->height;
         camera_set_distance(cam->player, 0, a, 0.003f);
         camera_set_height(cam->player, b, 0.003f);
     }

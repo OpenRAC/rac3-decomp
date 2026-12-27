@@ -78,10 +78,10 @@ void moby_look_at_update_us(struct MobyLookRecord *m, struct AquatosActorLookRec
     if (s->split_to_layers) {
         f32 x1 = yaw * s->unk_138;
         f32 x2;
-        if (m->unk_34 & 0x8000) x1 = -x1;
+        if (m->mode_flags & 0x8000) x1 = -x1;
         s->unk_78 = x1;
         x2 = yaw * s->unk_13C;
-        if (m->unk_34 & 0x8000) x2 = -x2;
+        if (m->mode_flags & 0x8000) x2 = -x2;
         s->unk_F8 = x2;
         x1 = pitch * s->unk_13C;
         x2 = pitch * s->unk_138;

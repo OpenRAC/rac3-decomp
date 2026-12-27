@@ -11,14 +11,14 @@
 
 /* localdecomp:start func_L24_00354948 */
 typedef struct {
-    /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_q unk_10;
-    /* 0x20 */ u8 unk_20[0x14];
-    /* 0x34 */ u16 unk_34;
-    /* 0x36 */ u8 unk_36[0x74];
-    /* 0xAA */ s16 unk_AA;
-    /* 0xAC */ u8 unk_AC[0x14];
-    /* 0xC0 */ vu0_q unk_C0;
+    /* 0x00 */ u8 bsphere[0x10];
+    /* 0x10 */ vu0_q position;
+    /* 0x20 */ u8 state[0x14];
+    /* 0x34 */ u16 mode_flags;
+    /* 0x36 */ u8 occlusion[0x74];
+    /* 0xAA */ s16 oclass;
+    /* 0xAC */ u8 pose_key[0x14];
+    /* 0xC0 */ vu0_q matrix;
     /* 0xD0 */ vu0_q unk_D0;
     /* 0xE0 */ vu0_q unk_E0;
 } WalkerThrowerHeldMoby;
@@ -87,22 +87,22 @@ s32 walker_thrower_pre_update(struct Moby *moby) {
     }
     if (pvars->parent != 0) {
         moby_joint_matrix(moby, 0, joint_matrix);
-        pvars->parent->unk_10 = joint_matrix[3];
+        pvars->parent->position = joint_matrix[3];
         moby_anim_advance(pvars->parent);
-        if ((pvars->parent->unk_34 & 4) == 0) moby_update_bounds(pvars->parent);
+        if ((pvars->parent->mode_flags & 4) == 0) moby_update_bounds(pvars->parent);
         vec_set_length(joint_matrix, joint_matrix, -1.0f);
-        pvars->parent->unk_C0 = joint_matrix[2];
+        pvars->parent->matrix = joint_matrix[2];
         pvars->parent->unk_D0 = joint_matrix[1];
         pvars->parent->unk_E0 = joint_matrix[0];
-        mat3_normalize_columns(&pvars->parent->unk_C0);
+        mat3_normalize_columns(&pvars->parent->matrix);
         refresh_moby_spatial_bounds_from_basis(pvars->parent);
-        if (moby->mode_flags & 1) pvars->parent->unk_34 |= 0x41;
-        else pvars->parent->unk_34 &= ~0x41;
-        pvars->parent->unk_34 |= 6;
+        if (moby->mode_flags & 1) pvars->parent->mode_flags |= 0x41;
+        else pvars->parent->mode_flags &= ~0x41;
+        pvars->parent->mode_flags |= 6;
     }
     if (pvars->unk_5E != 0) {
         if (pvars->parent != 0) {
-            if (pvars->parent->unk_AA == 0x1F4) {
+            if (pvars->parent->oclass == 0x1F4) {
                 crate_debris_spawn(pvars->parent, 0x25, zero_vector, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
                 crate_debris_spawn(pvars->parent, 0x25, zero_vector, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
             }
@@ -136,7 +136,7 @@ s32 walker_thrower_pre_update(struct Moby *moby) {
         }
         moby_group_flag_pvar_2d8(moby);
         if (pvars->parent != 0 && moby->behavior == 3) {
-            if (pvars->parent->unk_AA == 0x1F4) {
+            if (pvars->parent->oclass == 0x1F4) {
                 crate_debris_spawn(pvars->parent, 0x25, zero_vector, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
                 crate_debris_spawn(pvars->parent, 0x25, zero_vector, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
             }
@@ -228,14 +228,14 @@ s32 walker_thrower_init(void *moby_arg) {
     pvars->unk_A0 = 0.2443461f;
     pvars->unk_9C = 0.10000001f;
     walker_set_params(moby, walker_thrower_chase_accel * 0.00040000002f, walker_thrower_chase_speed * 0.020000001f, walker_thrower_chase_turn_accel * 0.017453292f * 0.00040000002f, walker_thrower_chase_turn_speed * 0.017453292f * 0.020000001f);
-    pvars->damage.unk_28 = 0x14;
-    pvars->damage.unk_2A = 0xE;
+    pvars->damage.look_distance = 0x14;
+    pvars->damage.look_height = 0xE;
     if (pvars->damage.max_health == 0) {
         pvars->damage.max_health = 10;
         pvars->damage.health = 10.0f;
     }
     pvars->damage.aim_height = 1.2f;
-    pvars->damage.unk_09 = 1;
+    pvars->damage.hit_sound = 1;
     pvars->damage.life_state = 1;
     pvars->unk_2DC = 0;
     moby_set_state(moby, 1, 0);

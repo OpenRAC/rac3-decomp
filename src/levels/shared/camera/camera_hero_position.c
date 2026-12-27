@@ -242,7 +242,7 @@ s32 camera_collider_push(vu0_q *position, f32 margin) {
     local.copy = *position;
     collider = (struct CameraColliderVolume *)camera_collider_at(&local.copy, margin);
     if (collider) {
-        shape = sphere_table_veldin + (collider->unk_14 << 7);
+        shape = sphere_table_veldin + (collider->cuboid_index << 7);
         vec_sub_ba(&local.delta, position, shape + 0x30);
         radius = vec_length((f32 *)shape);
         inverse = 1.0f / vec_length((f32 *)&local.delta);
@@ -500,7 +500,7 @@ void camera_platform_ride(CameraCarryObject *camera,CameraCarryVector *move) {
     dot=vec3_dot(dv->f,&track->unk_30.x);
     vec_scale(&vertical_move,&track->unk_30,dot);
     __asm__("lqc2 $vf1,%0\n\tlqc2 $vf2,%1\n\tvadd.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "+m"(*(CameraCarryVector *)&vertical->unk_10) : "m"(vertical_move) : "vf1","vf2");
-    if(!hero_info->busy && (!hero_info->platform || ((struct CameraPlatformRidePlatform *)hero_info->platform)->unk_AA!=0x22D || record->unk_454>=26))
+    if(!hero_info->busy && (!hero_info->platform || ((struct CameraPlatformRidePlatform *)hero_info->platform)->oclass!=0x22D || record->unk_454>=26))
         ((CameraCarryObjectFollow *)camera->follow)->unk_200=dv->f[3];
     if((u32)(hero_info->unk_100-11)<2) {
         CameraHeroPositionFollowData *follow_data=camera->follow;
@@ -559,7 +559,7 @@ void camera_vertical_modes(CameraVerticalObject *cam) {
     CameraVerticalFollow *follow = cam->follow;
     CameraVerticalState *vertical = &follow->v;
     struct CameraTransform *record = &camera_transform[cam->player];
-    CameraVerticalHeroView *ratchet = (CameraVerticalHeroView *)(record->unk_150);
+    CameraVerticalHeroView *ratchet = (CameraVerticalHeroView *)(record->hero_data);
 
     if (camera_vertical_skip_frame != 0) { /* skip one frame */
         camera_vertical_skip_frame = 0;
@@ -804,7 +804,7 @@ void camera_follow_vertical(struct Camera *camera, vu0_q *follow_point) {
     up = track + 0x30;
     camera_hero_position(camera, &ratchet_position);
 
-    if (hero_info->unk_100 == 0x79) {
+    if (hero_info->state == 0x79) {
         dot = vec3_dot(vertical, up);
         vec_scale(follow_point, up, dot);
         {
@@ -821,19 +821,19 @@ void camera_follow_vertical(struct Camera *camera, vu0_q *follow_point) {
             vertical->state = 0xB;
             *(vu0_q *)&camera->camera2 = *(vu0_q *)camera;
             follow = camera->follow;
-            follow->unk_20 = 0x4B;
-            follow->unk_44 = 0.013333334f;
+            follow->view_ease_frames = 0x4B;
+            follow->view_ease_rate = 0.013333334f;
         }
         return;
     }
     switch (vertical->state) {
     case 2:
-        if (hero_info->unk_100 == 17 ||
+        if (hero_info->state == 17 ||
             (hero_info->unk_12A != 0 && 0.2f < hero_info->unk_114 &&
              ((ang = camera_head_angle(camera, vertical->look_height)) < -0.01f || 1.57079637f < ang))) {
             vertical->state = 1;
-            vertical->unk_E6 = 10;
-            vertical->unk_E8 = 0.1f;
+            vertical->blend_frames = 10;
+            vertical->blend_rate = 0.1f;
         }
         flag = 0;
         if (hero_info->unk_120 != 0 && (hero_info->unk_12A == 0 || hero_info->unk_128 >= 16)) {
@@ -870,10 +870,10 @@ void camera_follow_vertical(struct Camera *camera, vu0_q *follow_point) {
         }
         break;
     case 3: case 5: case 6: case 7:
-        vec3_lerp(&vertical->target2, &vertical->target, &vertical->target3, (f32)*(s16 *)&vertical->timer * vertical->unk_EC);
-        if (vertical->unk_F7 == 0) {
+        vec3_lerp(&vertical->target2, &vertical->target, &vertical->target3, (f32)*(s16 *)&vertical->timer * vertical->rise_rate);
+        if (vertical->rise_tick == 0) {
             if (coll_sphere_push(&camera->target, 18, 0, 0.2f)) {
-                vertical->unk_F7 = 1;
+                vertical->rise_tick = 1;
                 vertical->target = vertical->target2;
             }
         }
@@ -909,8 +909,8 @@ void camera_follow_vertical(struct Camera *camera, vu0_q *follow_point) {
                 *(vu0_q *)&vertical->target3 = cur10;
             } else {
                 vertical->state = 4;
-                vertical->unk_E6 = 20;
-                vertical->unk_E8 = 0.05f;
+                vertical->blend_frames = 20;
+                vertical->blend_rate = 0.05f;
             }
         }
         break;

@@ -68,12 +68,12 @@ struct ArmedWalkerVars {
     /* 0x2CC */ f32 scale_2CC;
     /* 0x2D0 */ u8 unk_2D0[4];
     /* 0x2D4 */ u8 unk_2D4[8];
-    /* 0x2DC */ struct Moby *unk_2DC;
+    /* 0x2DC */ struct Moby *held_moby;
     /* 0x2E0 */ u8 unk_2E0[0xc];
     /* 0x2EC */ s32 unk_2EC;
     /* 0x2F0 */ u8 unk_2F0[0xc];
     /* 0x2FC */ f32 rotation_z;
-    /* 0x300 */ vu0_v4 unk_300;
+    /* 0x300 */ vu0_v4 start_position;
     /* 0x310 */ s32 level_spline_index;
     /* 0x314 */ u8 unk_314[0x14];
     /* 0x328 */ s32 unk_328;
@@ -181,7 +181,7 @@ struct SpinningBreakableVars {
 struct SpinningVars {
     /* 0x00 */ vu0_v4 unk_00;
     /* 0x10 */ s32 timer;
-    /* 0x14 */ s32 unk_14;
+    /* 0x14 */ s32 timer2;
     /* 0x18 */ f32 unk_18;
     /* 0x1C */ s32 duration;
 };
@@ -217,7 +217,7 @@ struct StarportWeaponCharacterVars {
     /* 0x23C */ s32 timer_23C;
     /* 0x240 */ u8 unk_240[8];
     /* 0x248 */ s32 unk_248;
-    /* 0x24C */ s32 unk_24C;
+    /* 0x24C */ s32 moby_index;
 };
 
 #endif

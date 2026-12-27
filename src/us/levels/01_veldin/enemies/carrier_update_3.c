@@ -25,11 +25,11 @@ extern void carrier_glows_draw(void *);
 void carrier_update_visuals_us(CarrierUpdateView *a0) {
     u8 *d = a0->pvars;
     joint_layer_drive(a0, d + 0x240, 0, 0.0299999993f, 0.300000012f);
-    if (a0->unk_96 <= 0xFFFE) a0->unk_96 = a0->unk_96 + 1;
+    if (a0->state_time <= 0xFFFE) a0->state_time = a0->state_time + 1;
     moby_wobble(a0, d + 0x2D8, d + 0x2DC, carrier_wobble_amplitude_us * 0.017453292f, carrier_wobble_phase_speed_us * 0.017453292f * 0.0166666675f, carrier_wobble_turn_speed_us * 0.017453292f * 0.0166666675f);
     if (D_L01_001D6694_003AF490 == 0) {
-        if (a0->unk_31 != 0) {
-            if (a0->unk_95 != 0) draw_callback2_add(carrier_glows_draw, a0);
+        if (a0->in_view != 0) {
+            if (a0->behavior != 0) draw_callback2_add(carrier_glows_draw, a0);
         }
     }
 }

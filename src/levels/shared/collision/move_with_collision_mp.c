@@ -62,7 +62,7 @@ s32 move_with_collision_mp(struct Moby *moby, vu0_v4 *pos, vu0_v4 *new_pos, s32 
     vec_add_ab(&b, &a, &t);
     if (unblocked && coll_line(&a, &b, mask_flag | 0x24, moby, 0)) {
         hit = &coll_result;
-        if (hit->count > 0) {
+        if (hit->surface > 0) {
             if (max_slope <= fast_atan2(hit->normal.z, vec_length_xy(&hit->normal))) {
                 hit->normal.z = 0.0f;
                 func_0013D528(&hit->normal, &hit->normal);

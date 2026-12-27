@@ -54,7 +54,7 @@ void beam_follower_update(struct Moby *moby) {
         }
         beam_follower_find_target(moby, pvars);
         ((struct Moby *)pvars->receiver)->collision = 0;
-        if (vec_distance_squared(&moby->position, &pvars->goal) < pvars->unk_64) {
+        if (vec_distance_squared(&moby->position, &pvars->goal) < pvars->walker.stop_distance) {
             if (timer_tick(&pvars->timer) != 0) {
                 facing = pvars->facing;
             } else {
@@ -62,7 +62,7 @@ void beam_follower_update(struct Moby *moby) {
             }
             vec_set_length(&facing, &facing, 1.0f);
             walker_frame_step(moby, &pvars->goal, &facing);
-            if (pvars->unk_CC & 2) {
+            if (pvars->walker.state & 2) {
                 if (moby->cur_seq != 1) {
                     moby_anim_blend(moby, 1, 0, 10);
                 }
@@ -183,7 +183,7 @@ void beam_follower_init(struct Moby *moby, struct BeamFollowerVars *pvars_bytes)
     pvars_bytes->timer = 0x5A;
     if (moby->mission != 0xFF) {
         if ((progress_flags[moby->mission + (level_current << 4)] & 0x80) != 0) {
-            cuboid = cuboid_table + (pvars_bytes->unk_13C << 7);
+            cuboid = cuboid_table + (pvars_bytes->cuboid_index2 << 7);
             cuboid_position = *(vu0_q *)&cuboid->position;
             *(vu0_q *)&moby->position = cuboid_position;
             *(vu0_q *)&pvars_bytes->goal = cuboid_position;
@@ -240,7 +240,7 @@ void beam_follower_find_target(struct Moby *moby, struct BeamFollowerVars *pvars
     vu0_q q1;
     vu0_q q2;
 
-    emitter = ((pvars->unk_124 << 8) + (s32)moby_array);
+    emitter = ((pvars->moby_index << 8) + (s32)moby_array);
     if (((BeamFollowerFindTargetVars *)emitter->pvar)->unk_18 == 0)
         return;
     if (laser_gadget_is_deflecting(emitter) == 0)
@@ -249,8 +249,8 @@ void beam_follower_find_target(struct Moby *moby, struct BeamFollowerVars *pvars
         return;
     if (laser_gadget_get_surface(&surface, &surface_normal) == 0)
         return;
-    if (pvars->unk_13C != -1) {
-        goal_cuboid = cuboid_table + (pvars->unk_13C << 7);
+    if (pvars->cuboid_index2 != -1) {
+        goal_cuboid = cuboid_table + (pvars->cuboid_index2 << 7);
         if (moby_is_triggered(pvars->receiver) != 0) {
             if (vec_distance_squared(&moby->position, goal_cuboid + 0x30) < 1.6899998f)
                 return;
@@ -278,11 +278,11 @@ void beam_follower_find_target(struct Moby *moby, struct BeamFollowerVars *pvars
     if (vec_distance_squared(&wall_point, &moby->position) > beam_follower_max_target_dist * beam_follower_max_target_dist)
         return;
     if (goal_cuboid != 0 && vec_distance_squared(&wall_point, goal_cuboid + 0x30) < 1.6899998f) {
-        pvars->unk_64 = 0.25f;
+        pvars->walker.stop_distance = 0.25f;
         *(vu0_q *)&pvars->goal = *(vu0_q *)&((Cuboid *)goal_cuboid)->position;
     } else {
         pvars->goal = wall_point;
-        pvars->unk_64 = 0.75f;
+        pvars->walker.stop_distance = 0.75f;
     }
     __asm__("lqc2 %0, %1" : "=j"(q1) : "m"(surface_normal));
     __asm__("vsub.xyz %0, $vf0, %1" : "=j"(q2) : "j"(q1));

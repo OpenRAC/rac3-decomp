@@ -41,9 +41,9 @@ void tyhrranoid_enter_start_state(struct Moby *moby) {
 
     pvars = moby->pvar;
     if (moby->behavior == 0) {
-        walker_set_turn_params(pvars->walker, tyhrranoid_flying_turn_rate * 0.017453292f * 0.020000001f, tyhrranoid_flying_turn_acceleration * 0.017453292f * 0.00040000002f, tyhrranoid_flying_turn_deceleration * 0.017453292f * 0.00040000002f);
-        pvars->unk_188 |= 0x414;
-        if (pvars->unk_384 != -1) {
+        walker_set_turn_params(&pvars->walker_record.radius, tyhrranoid_flying_turn_rate * 0.017453292f * 0.020000001f, tyhrranoid_flying_turn_acceleration * 0.017453292f * 0.00040000002f, tyhrranoid_flying_turn_deceleration * 0.017453292f * 0.00040000002f);
+        pvars->walker_record.flags |= 0x414;
+        if (pvars->path_index != -1) {
             if (moby->cur_seq != 0) {
                 moby_anim_blend(moby, 0, 0, 0);
             }
@@ -55,12 +55,12 @@ void tyhrranoid_enter_start_state(struct Moby *moby) {
             moby_set_state(moby, 1, -1);
         }
     } else {
-        walker_set_turn_params(pvars->walker, tyhrranoid_foot_turn_rate * 0.017453292f * 0.020000001f, tyhrranoid_foot_turn_acceleration * 0.017453292f * 0.00040000002f, tyhrranoid_foot_turn_deceleration * 0.017453292f * 0.00040000002f);
-        if (pvars->unk_384 != -1) {
-            path = path_table[pvars->unk_384];
-            pvars->unk_218 = 0;
-            pvars->path = path;
-            pvars->unk_21A = *(u16 *)path - 1;
+        walker_set_turn_params(&pvars->walker_record.radius, tyhrranoid_foot_turn_rate * 0.017453292f * 0.020000001f, tyhrranoid_foot_turn_acceleration * 0.017453292f * 0.00040000002f, tyhrranoid_foot_turn_deceleration * 0.017453292f * 0.00040000002f);
+        if (pvars->path_index != -1) {
+            path = path_table[pvars->path_index];
+            pvars->walker_record.path_point = 0;
+            pvars->walker_record.path = path;
+            pvars->walker_record.path_end_point = *(u16 *)path - 1;
             *(vu0_q *)&moby->position = path->unk_10;
             moby->position.z = raycast_down_height_front(&moby->position, 0, 0, 0.5f);
             tyhrranoid_start_move_seq2(moby);

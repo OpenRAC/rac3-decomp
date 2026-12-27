@@ -74,7 +74,7 @@ void crate_update_us(struct Moby *m) {
     h = &p->unk_00[48];
     if (((p->unk_DC & 12) && p->unk_E4 != D_L01_001DFBC0_0033A5C0) || vec3_dot_us(p->unk_C0, p->unk_C0) > 0.0f)
         crate_stack_update_us(m);
-    if (!p->unk_D0) h->unk_1E |= 1;
+    if (!p->moby) h->unk_1E |= 1;
     h = damage_queue_get(m, 0xB030001, 0);
     special = 0;
     if (h && h->unk_24 == 0x2000000) {
@@ -185,7 +185,7 @@ void crate_update_us(struct Moby *m) {
                 m->position.z += 1.0f;
                 op->moby = m;
                 p->unk_D4 = other;
-                p->unk_D0 = 0;
+                p->moby = 0;
                 m->state = 1;
                 m->in_view = 1;
                 m->mode_flags &= 0xFFFE;
@@ -198,7 +198,7 @@ void crate_update_us(struct Moby *m) {
         if (m->state != 1) {
             m->position.z = raycast_down_height_us(&m->position, 0, 0, 0.5f);
             m->state = 1;
-            p->unk_D0 = 0;
+            p->moby = 0;
             p->unk_D4 = 0;
             m->in_view = 1;
             m->mode_flags &= 0xFFFE;

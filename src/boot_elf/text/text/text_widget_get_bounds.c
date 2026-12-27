@@ -230,12 +230,12 @@ typedef struct {
     u8 unk_4A;
     u8 unk_4B[0x56 - 0x4B];
     s16 scroll_timer;
-    u8 unk_58;
+    u8 font;
     u8 scroll_state, scrolled_once;
 } O_3EB180;
 typedef struct {
     /* 0x00 */ u8 unk_00[8];
-    /* 0x08 */ void *unk_08;
+    /* 0x08 */ void *methods;
     /* 0x0C */ u8 unk_0C[0x2C - 0xC];
     /* 0x2C */ O_3EB180 *box;
     /* 0x30 */ u8 height_valid;
@@ -263,7 +263,7 @@ void *text_box_widget_construct(T_3EB180 *element) {
     {
         CardScreenRecheckGuiManager *global_manager;
         element->box = 0;
-        element->unk_08 = gui_text_box_vtable;
+        element->methods = gui_text_box_vtable;
         global_manager = gui_manager;
         word = global_manager->unk_04;
         manager = global_manager;

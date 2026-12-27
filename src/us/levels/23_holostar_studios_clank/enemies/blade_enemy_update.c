@@ -135,7 +135,7 @@ void blade_enemy_update_us(struct Moby *m)
                 moby_set_state(m, 10, -1);
             }
         }
-        if (v->unk_184 == 1) {
+        if (v->target_info.valid == 1) {
             moby_set_state(m, 5, 3);
         }
         break;
@@ -145,7 +145,7 @@ void blade_enemy_update_us(struct Moby *m)
                 moby_set_state(m, 10, -1);
             }
         }
-        if (v->unk_184 == 1) {
+        if (v->target_info.valid == 1) {
             moby_set_state(m, 11, 4);
         }
         break;
@@ -154,13 +154,13 @@ void blade_enemy_update_us(struct Moby *m)
             v->unk_240 = 0;
             v->unk_21C = 0;
         }
-        if (v->unk_184 == 1) {
-            t.x = fast_cos_us(fast_atan2_us(m->position.x - v->unk_170, m->position.y - v->unk_174)) * blade_enemy_dodge_height;
-            t.y = fast_sin_us(fast_atan2_us(m->position.x - v->unk_170, m->position.y - v->unk_174)) * blade_enemy_dodge_height;
+        if (v->target_info.valid == 1) {
+            t.x = fast_cos_us(fast_atan2_us(m->position.x - v->target_info.position.x, m->position.y - v->target_info.position.y)) * blade_enemy_dodge_height;
+            t.y = fast_sin_us(fast_atan2_us(m->position.x - v->target_info.position.x, m->position.y - v->target_info.position.y)) * blade_enemy_dodge_height;
             t.z = 0.0f;
-            vec_add_ab(&v->goal, &v->unk_170, &t);
-            v->yaw = fast_atan2_us(v->unk_170 - m->position.x, v->unk_174 - m->position.y);
-        } else if (v->unk_184 == 0) {
+            vec_add_ab(&v->goal, &v->target_info.position.x, &t);
+            v->yaw = fast_atan2_us(v->target_info.position.x - m->position.x, v->target_info.position.y - m->position.y);
+        } else if (v->target_info.valid == 0) {
             if (moby_substate_entered(m) == 0) {
                 if (hero_health_us[0] <= 0) {
                     moby_set_state(m, 0x13, 2);
@@ -170,7 +170,7 @@ void blade_enemy_update_us(struct Moby *m)
             }
         }
         if (holostar_boss_moby != 0) {
-            if (((Vars_AD *)holostar_boss_moby->pvar)->unk_30 <= 0.0f) {
+            if (((Vars_AD *)holostar_boss_moby->pvar)->damage.health <= 0.0f) {
                 blade_enemy_die_us((u8 *)m);
                 moby_remove_us(m);
                 return;
@@ -242,8 +242,8 @@ void blade_enemy_update_us(struct Moby *m)
             }
             v->unk_2B0 = v->unk_2B0 - 1;
         }
-        timer_tick_us(&v->unk_210);
-        if (v->unk_210 != 0) {
+        timer_tick_us(&v->timer);
+        if (v->timer != 0) {
             break;
         }
         t = v->unk_290;
@@ -289,7 +289,7 @@ void blade_enemy_update_us(struct Moby *m)
         qzero(&m->rotation);
         m->position = t;
         v->goal = t;
-        v->unk_30 = (f32)v->unk_34;
+        v->damage.health = (f32)v->damage.max_health;
         v->yaw = fast_atan2_us(hero_us.pos.x - m->position.x, hero_us.pos.y - m->position.y);
         v->unk_218 = 0;
         v->unk_244 = 0;
@@ -392,7 +392,7 @@ void blade_enemy_update_us(struct Moby *m)
             moby_set_state(m, 0xF, 4);
         }
         dist6 = dist2_xy(&m->position, &v->goal);
-        if (v->unk_F4 == hero_moby[0] || dist6 < v->unk_A4 * v->unk_A4) {
+        if (v->walker.contact_moby == hero_moby[0] || dist6 < v->walker.stop_distance * v->walker.stop_distance) {
             moby_set_state(m, 8, -1);
         } else if (dist6 - v->unk_224 > 16.0f) {
             moby_set_state(m, 8, -1);
@@ -751,7 +751,7 @@ void blade_enemy_update_us(struct Moby *m)
         break;
     case 20:
         if (moby_state_entered(m) != 0) {
-            if (v->unk_30 <= 0.0f) {
+            if (v->damage.health <= 0.0f) {
                 blade_enemy_die_us((u8 *)m);
                 moby_set_state(m, 3, 0);
                 return;

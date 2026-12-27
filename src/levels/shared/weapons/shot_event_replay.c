@@ -92,7 +92,7 @@ void shot_event_replay(void *unused, struct ShotEventReplayRecord2 *shot, struct
         launch_pos = joint_matrix.r[3];
         aim_point.mat = joint_matrix;
         throw_velocity_solve_mp(0, &launch_velocity, &launch_pos, &aim_point, &aim_point, 0.0f, 0.0f, 0.94000006f, 0.008f);
-        shot->unk_28 = deploy_canister_spawn_mp((s32)((struct ShotEventReplayRecord4 *)shooter->unk_2528)->moby, &launch_pos, &launch_velocity,
+        shot->next = deploy_canister_spawn_mp((s32)((struct ShotEventReplayRecord4 *)shooter->unk_2528)->moby, &launch_pos, &launch_velocity,
                                                   shot->unk_58, shooter->thrower_moby, (s32)shooter);
         moby_play_sound_mp(0, 0, sound_source);
         break;
@@ -153,13 +153,13 @@ void shot_event_replay(void *unused, struct ShotEventReplayRecord2 *shot, struct
         moby_play_sound_mp(3, 0, ((struct ShotEventReplayRecord4 *)shooter->unk_2528)->moby);
         r = (struct Moby *)laser_bolt_spawn(&muzzle, &velocity, ((struct ShotEventReplayRecord4 *)shooter->unk_2528)->moby, 1, &flags, target_index,
                               4.0f, vehicle_type0_bolt_damage, shot->unk_58);
-        shot->unk_28 = r;
+        shot->next = r;
         if (r != 0) {
             s32 n = vehicle_type0_bolt_lifetime;
 
             r->guber = shooter->ratchet;
-            ((struct ShotEventReplayRecord3 *)((struct Moby *)shot->unk_28)->pvar)->unk_24 = (n * 5 + 2) / 6;
-            ((struct ShotEventReplayRecord3 *)((struct Moby *)shot->unk_28)->pvar)->unk_28 = 1.0f / (f32)n;
+            ((struct ShotEventReplayRecord3 *)((struct Moby *)shot->next)->pvar)->unk_24 = (n * 5 + 2) / 6;
+            ((struct ShotEventReplayRecord3 *)((struct Moby *)shot->next)->pvar)->unk_28 = 1.0f / (f32)n;
         }
         ((struct ShotEventReplayRecord4 *)shooter->unk_2528)->unk_2FE ^= 1;
         break;
@@ -216,13 +216,13 @@ void shot_event_replay(void *unused, struct ShotEventReplayRecord2 *shot, struct
         moby_play_sound_mp(3, 0, ((struct ShotEventReplayRecord4 *)shooter->unk_2528)->moby);
         r = (struct Moby *)laser_bolt_spawn(&muzzle, &velocity, ((struct ShotEventReplayRecord4 *)shooter->unk_2528)->moby, 1, &flags, target_index,
                               4.0f, vehicle_type0_turret_bolt_damage, shot->unk_58);
-        shot->unk_28 = r;
+        shot->next = r;
         if (r != 0) {
             s32 n = vehicle_type0_turret_bolt_lifetime;
 
             r->guber = shooter->ratchet;
-            ((struct ShotEventReplayRecord3 *)((struct Moby *)shot->unk_28)->pvar)->unk_24 = (n * 5 + 2) / 6;
-            ((struct ShotEventReplayRecord3 *)((struct Moby *)shot->unk_28)->pvar)->unk_28 = 1.0f / (f32)n;
+            ((struct ShotEventReplayRecord3 *)((struct Moby *)shot->next)->pvar)->unk_24 = (n * 5 + 2) / 6;
+            ((struct ShotEventReplayRecord3 *)((struct Moby *)shot->next)->pvar)->unk_28 = 1.0f / (f32)n;
         }
         ((struct ShotEventReplayRecord4 *)shooter->unk_2528)->unk_2FF ^= 1;
         break;

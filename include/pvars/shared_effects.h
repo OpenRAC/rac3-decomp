@@ -19,7 +19,7 @@ struct OrderVars {
     /* 0x3E */ u8 unk_3E;
     /* 0x3F */ u8 unk_3F[1];
     /* 0x40 */ s32 class_id;
-    /* 0x44 */ s32 unk_44;
+    /* 0x44 */ s32 moby_index;
     /* 0x48 */ u8 unk_48[4];
     /* 0x4C */ s32 handler_index;
     /* 0x50 */ s32 actor_index;
@@ -481,7 +481,7 @@ struct LightningBoltVars {
     /* 0x0C */ s32 unk_0C;
     /* 0x10 */ s32 timer;
     /* 0x14 */ u8 unk_14[4];
-    /* 0x18 */ s32 unk_18;
+    /* 0x18 */ s32 light_slot;
     /* 0x1C */ u8 unk_1C[0x14];
     /* 0x30 */ vu0_v4 unk_30;
     /* 0x40 */ vu0_v4 unk_40;
@@ -489,11 +489,11 @@ struct LightningBoltVars {
 
 /* Used by mounted_turret_update, turret_damage_update and 2 more. */
 struct TurretVars {
-    /* 0x000 */ u8 unk_00[0x30];
-    /* 0x030 */ f32 unk_30;
-    /* 0x034 */ s16 health;
+    /* 0x000 */ struct EnemyBlocks blocks;
+    /* 0x030 */ f32 health;
+    /* 0x034 */ s16 max_health;
     /* 0x036 */ u8 unk_36[0xA];
-    /* 0x040 */ f32 unk_40;
+    /* 0x040 */ f32 aim_height;
     /* 0x044 */ u8 velocity;
     /* 0x045 */ u8 unk_45[0x2B];
     /* 0x070 */ s32 unk_70;
@@ -506,12 +506,12 @@ struct TurretVars {
     /* 0x083 */ u8 unk_83[1];
     /* 0x084 */ u8 unk_84[4];
     /* 0x088 */ f32 angle;
-    /* 0x08C */ f32 unk_8C;
+    /* 0x08C */ f32 lift;
     /* 0x090 */ u8 unk_90[4];
     /* 0x094 */ s32 unk_94;
     /* 0x098 */ s32 timer_98;
     /* 0x09C */ u8 unk_9C[4];
-    /* 0x0A0 */ f32 unk_A0;
+    /* 0x0A0 */ f32 pitch;
     /* 0x0A4 */ u8 unk_A4[8];
     /* 0x0AC */ s32 timer_AC;
     /* 0x0B0 */ s32 unk_B0;
@@ -520,7 +520,7 @@ struct TurretVars {
     /* 0x0BC */ s32 turn_sound;
     /* 0x0C0 */ f32 rate_C0;
     /* 0x0C4 */ f32 rate_C4;
-    /* 0x0C8 */ s32 unk_C8;
+    /* 0x0C8 */ s32 light_slot;
     /* 0x0CC */ s32 count;
     /* 0x0D0 */ s32 moby_index;
     /* 0x0D4 */ struct Moby *gunner;

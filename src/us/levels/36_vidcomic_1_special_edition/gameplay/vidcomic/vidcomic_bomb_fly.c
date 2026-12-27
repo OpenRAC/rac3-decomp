@@ -37,7 +37,7 @@ void vidcomic_bomb_fly_us(struct Moby *a0) {
         vec_sub_ab(s, s, &w);
         if (coll_line_us(&old, pos, 0x10, a0, 0) != 0) {
             g = coll_result_vidcomic_l36;
-            if (g->moby != 0 || g->count > 0) {
+            if (g->moby != 0 || g->surface > 0) {
                 *(vu0_q *)pos = *(vu0_q *)&g->pos;
                 a0->position.z = a0->position.z + 1.0f;
                 vidcomic_bomb_explode(a0);

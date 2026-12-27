@@ -216,7 +216,7 @@ void eruptor_blast_update_us(struct Moby *self) {
             u8 **list = ball_touched_mobys_us;
             s32 cnt = n;
             for (; cnt != 0; cnt--, list++) {
-                if (moby_damage_record_us(*list) == 0 && (((struct EruptorBlastList *)*list)->unk_34 & 0x4000) == 0) continue;
+                if (moby_damage_record_us(*list) == 0 && (((struct EruptorBlastList *)*list)->mode_flags & 0x4000) == 0) continue;
                 if (*list == (u8 *)D_001A4BE0_0038A7B8.body_moby) continue;
                 if (!(8.0f < vec_distance_us(pos, *list + 0x10))) continue;
                 vec_sub_ab(&b, *list + 0x10, &self->position);
@@ -292,9 +292,9 @@ void eruptor_blast_update_us(struct Moby *self) {
                 s32 cnt = n;
                 for (; cnt != 0; cnt--, list++) {
                     s32 idx;
-                    if (moby_damage_record_us(*list) == 0 && (((struct EruptorBlastList *)*list)->unk_34 & 0x4000) == 0) continue;
-                    if (*list == (u8 *)D_001A4BE0_0038A7B8.body_moby && ((struct EruptorBlastList *)*list)->unk_AA != 0x1068) continue;
-                    if (((struct EruptorBlastList *)*list)->unk_AA == 0xA5A) continue;
+                    if (moby_damage_record_us(*list) == 0 && (((struct EruptorBlastList *)*list)->mode_flags & 0x4000) == 0) continue;
+                    if (*list == (u8 *)D_001A4BE0_0038A7B8.body_moby && ((struct EruptorBlastList *)*list)->oclass != 0x1068) continue;
+                    if (((struct EruptorBlastList *)*list)->oclass == 0xA5A) continue;
                     vec_sub_ba(&b, *list + 0x10, &self->position);
                     vec_set_length_us(&b, &b, 1.5f);
                     /* Retail scales the unset stack vector on the first accepted target. See RAC2's
@@ -307,7 +307,7 @@ void eruptor_blast_update_us(struct Moby *self) {
                     hit.unk_18 = 5;
                     hit.unk_20 = 1;
                     hit.v.f[3] = 5627.9248f;
-                    hit.unk_1A = ((EruptorBlastUpdateList *)(*list))->unk_AA;
+                    hit.unk_1A = ((EruptorBlastUpdateList *)(*list))->oclass;
                     damage_queue(*list, &hit);
                     weapon_acid_mod_us(*list, 0x77, (s32)self->parent);
                 }

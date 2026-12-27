@@ -26,9 +26,9 @@ typedef struct {
    makes the draw clip the children. */
 void container_widget_set_flag(struct GuiContainerElement *container, s32 mask, s32 set) {
     if (set != 0) {
-        *((u8 *)container->unk_2C + 0x4C) |= mask;
+        *((u8 *)container->children + 0x4C) |= mask;
     } else {
-        *((u8 *)container->unk_2C + 0x4C) &= ~mask;
+        *((u8 *)container->children + 0x4C) &= ~mask;
     }
 }
 /* localdecomp:end func_003EE518 */
@@ -36,7 +36,7 @@ void container_widget_set_flag(struct GuiContainerElement *container, s32 mask, 
 /* localdecomp:start func_003EE548 */
 /* Returns 1 if the container's option byte has any of the bits in the mask. */
 s32 container_widget_test_flag(struct GuiContainerElement *container, s32 mask) {
-    ContainerWidgetSetFlagBlock *block = container->unk_2C;
+    ContainerWidgetSetFlagBlock *block = container->children;
     return (block->unk_4C & mask) != 0;
 }
 /* localdecomp:end func_003EE548 */
@@ -89,10 +89,10 @@ void container_widget_get_bounds(WidgetPlacement *element, f32 *parent_rect, f32
     y = (parent_rect[3] - parent_rect[1]) * y + parent_rect[1];
     /* BUG: the sign of the horizontal anchor is wrong, so 1 puts the right edge at the position and 2 the left one. All other
        widgets, and the vertical direction here, do it the other way round. */
-    bounds[0] = x - element->unk_18 * ((horizontal_anchor + 1.0f) / horizontal_scale);
+    bounds[0] = x - element->width * ((horizontal_anchor + 1.0f) / horizontal_scale);
     height = element->height;
     bounds[1] = (y - height / vertical_scale) + (vertical_anchor * height) / vertical_scale;
-    bounds[2] = bounds[0] + element->unk_18;
+    bounds[2] = bounds[0] + element->width;
     bounds[3] = bounds[1] + element->height;
     if (gui_element_test_flags(element, 0x40)) {
         dx = element->shadow_dx;
@@ -115,10 +115,10 @@ TEXT_PADDING(2);
 /* localdecomp:start func_003EE7C0 */
 /* Sets a container's inner rectangle, as fractions of its parent: left, right, top, bottom. */
 void container_widget_set_child_area(struct GuiContainerElement *container, f32 left, f32 right, f32 top, f32 bottom) {
-    ((struct ContainerWidgetSetChildAreaRecord *)container->unk_2C)->unk_50 = left;
-    ((struct ContainerWidgetSetChildAreaRecord *)container->unk_2C)->unk_58 = right;
-    ((struct ContainerWidgetSetChildAreaRecord *)container->unk_2C)->top = top;
-    ((struct ContainerWidgetSetChildAreaRecord *)container->unk_2C)->bottom = bottom;
+    ((struct ContainerWidgetSetChildAreaRecord *)container->children)->unk_50 = left;
+    ((struct ContainerWidgetSetChildAreaRecord *)container->children)->unk_58 = right;
+    ((struct ContainerWidgetSetChildAreaRecord *)container->children)->top = top;
+    ((struct ContainerWidgetSetChildAreaRecord *)container->children)->bottom = bottom;
 }
 /* localdecomp:end func_003EE7C0 */
 
@@ -186,7 +186,7 @@ s32 container_widget_update(ContainerWidget *container, f32 *rect) {
 /* localdecomp:start func_003EE9E8 */
 typedef struct {
     /* 0x00 */ u8 unk_00[0x2C];
-    /* 0x2C */ ContainerWidgetSetFlagView *unk_2C;
+    /* 0x2C */ ContainerWidgetSetFlagView *children;
 } O_3E90C8;
 extern void gui_element_center_on_if_visible();
 /* Calls every child's vtable +0x18 method with rect. The inner rectangle it also computes is not
@@ -196,7 +196,7 @@ void container_widget_center_on(O_3E90C8 *container, f32 *rect) {
     ContainerWidgetSetFlagView *block;
     f32 dx, dy;
     s32 i;
-    block = container->unk_2C;
+    block = container->children;
     inner_rect = *(GuiContainerBoundsCopy *)rect;
     dx = rect[2] - rect[0];
     dy = rect[3] - rect[1];
@@ -204,8 +204,8 @@ void container_widget_center_on(O_3E90C8 *container, f32 *rect) {
     ((f32 *)&inner_rect)[1] = dy * block->unk_54 + rect[1];
     ((f32 *)&inner_rect)[2] = dx * block->unk_58 + rect[0];
     ((f32 *)&inner_rect)[3] = dy * block->unk_5C + rect[1];
-    for (i = 0; i < container->unk_2C->n; i++) {
-        gui_element_center_on_if_visible(((s32 **)container->unk_2C)[i], rect);
+    for (i = 0; i < container->children->n; i++) {
+        gui_element_center_on_if_visible(((s32 **)container->children)[i], rect);
     }
 }
 /* localdecomp:end func_003EE9E8 */

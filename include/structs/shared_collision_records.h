@@ -25,7 +25,7 @@ struct GuberRecord {
     /* 0x0018 */ s32 team_code;
     /* 0x001C */ u8 unk_1C[0x14];
     /* 0x0030 */ u8 unk_30;
-    /* 0x0031 */ u8 unk_31;
+    /* 0x0031 */ u8 active;
     /* 0x0032 */ u8 unk_32[6];
     /* 0x0038 */ void *msg;
     /* 0x003C */ u8 unk_3C[0x248d];
@@ -197,7 +197,7 @@ struct WhipScorchMark {
 /* Used by cuboid_mechanism_init. */
 struct CuboidMechanismLink {
     /* 0x00 */ u8 unk_00[0x48];
-    /* 0x48 */ s16 unk_48;
+    /* 0x48 */ s16 moby_index;
     /* 0x4A */ u8 unk_4A[0x2];
     /* 0x4C */ u8 unk_4C;
 };
@@ -285,7 +285,7 @@ struct TransportShowVars {
 struct AgentOnGravitySurfaceVars {
     /* 0x000 */ u8 unk_00[0xe0];
     /* 0x0E0 */ s32 unk_E0;
-    /* 0x0E4 */ s32 unk_E4;
+    /* 0x0E4 */ s32 cuboid_index;
     /* 0x0E8 */ u8 unk_E8[0x20];
     /* 0x108 */ s32 unk_108;
 };

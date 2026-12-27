@@ -24,6 +24,6 @@ void arena_hover_enemy_apply_bob_us(struct Moby *a0) {
     v = fast_sin_us(t) * 0.2f;
     s->offset = v;
     a0->position.z += v;
-    arena_hover_enemy_bank_us(a0, &s->velocity, s->unk_E4);
+    arena_hover_enemy_bank_us(a0, &s->walker.velocity, s->walker.turn_speed);
 }
 /* localdecomp:end func_L07_003BB558 */

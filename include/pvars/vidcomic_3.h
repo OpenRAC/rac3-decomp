@@ -90,13 +90,13 @@ struct VidcomicFlyingBomberVars {
     /* 0x64 */ s32 cuboid_index;
     /* 0x68 */ f32 unk_68;
     /* 0x6C */ s32 counter;
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ s32 unk_74;
+    /* 0x70 */ f32 speed;
+    /* 0x74 */ s32 mode;
     /* 0x78 */ f32 unk_78;
     /* 0x7C */ f32 progress;
     /* 0x80 */ s32 shot_interval;
     /* 0x84 */ s32 timer;
-    /* 0x88 */ s32 unk_88;
+    /* 0x88 */ s32 timeout;
 };
 
 /* Used by vidcomic_flying_bomber_weave. */
@@ -115,23 +115,20 @@ struct VidcomicFlyingBomberWeaveVars {
 /* Used by vidcomic_gunner_fire, vidcomic_gunner_init and 3 more. */
 struct VidcomicGunnerVars {
     /* 0x000 */ u8 unk_00[0x50];
-    /* 0x050 */ f32 health;
-    /* 0x054 */ u8 unk_54[0xc];
-    /* 0x060 */ f32 unk_60;
-    /* 0x064 */ u8 unk_64[0x2c];
-    /* 0x090 */ f32 unk_90;
-    /* 0x094 */ f32 unk_94;
-    /* 0x098 */ f32 unk_98;
-    /* 0x09C */ f32 unk_9C;
-    /* 0x0A0 */ f32 unk_A0;
+    /* 0x050 */ struct DamageRecord damage;
+    /* 0x090 */ f32 walker_radius;
+    /* 0x094 */ f32 clearance;
+    /* 0x098 */ f32 step_up;
+    /* 0x09C */ f32 step_down;
+    /* 0x0A0 */ f32 max_slope;
     /* 0x0A4 */ u8 unk_A4[0x18];
-    /* 0x0BC */ f32 unk_BC;
-    /* 0x0C0 */ f32 unk_C0;
+    /* 0x0BC */ f32 gravity;
+    /* 0x0C0 */ f32 turn_limit;
     /* 0x0C4 */ u8 unk_C4[0xc3];
     /* 0x187 */ u8 unk_187;
     /* 0x188 */ u8 unk_188[8];
     /* 0x190 */ struct HitReaction reaction;
-    /* 0x250 */ s32 unk_250;
+    /* 0x250 */ s32 timer2;
     /* 0x254 */ s32 unk_254;
     /* 0x258 */ u8 unk_258[4];
     /* 0x25C */ s32 timer;

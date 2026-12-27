@@ -31,10 +31,10 @@ u8 *tyhrranoid_pick_spot(struct Moby *moby, s32 area_index, u8 flag) {
             continue;
         }
         if (flag) {
-            target_distance = vec_distance_squared(cuboid + 0x30, &pvars->unk_130);
+            target_distance = vec_distance_squared(cuboid + 0x30, &pvars->target_info.position);
             own_distance = vec_distance_squared(cuboid + 0x30, &moby->position);
         } else {
-            target_distance = dist2_xy(cuboid + 0x30, &pvars->unk_130);
+            target_distance = dist2_xy(cuboid + 0x30, &pvars->target_info.position);
             own_distance = dist2_xy(cuboid + 0x30, &moby->position);
         }
         score = target_distance - own_distance * 0.5f;

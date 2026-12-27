@@ -210,7 +210,7 @@ void hero_update_timers(void) {
     timer_tick_short(&hero.fidget_cooldown);
     timer_tick_short(&hero.unk_200);
     timer_tick_short(&hero.unk_20E);
-    timer_tick_short(&hero.unk_20A);
+    timer_tick_short(&hero.timer);
     timer_tick_short(&hero.unk_214);
     timer_tick_short(&hero.unk_212);
     timer_tick_short(&hero.unk_1FC);

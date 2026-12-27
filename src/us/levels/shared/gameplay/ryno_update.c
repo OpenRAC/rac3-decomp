@@ -137,8 +137,8 @@ void ryno_update_us(struct Moby *m) {
     } else {
         D_001A4BE0_003805B0.wait = 0x28;
     }
-    if (D_001A4BE0_003805B0.unk_1430 != 0) {
-        D_001A4BE0_003805B0.unk_BD8 = D_001A4BE0_003805B0.unk_1430;
+    if (D_001A4BE0_003805B0.lockon_target != 0) {
+        D_001A4BE0_003805B0.aimed_target = D_001A4BE0_003805B0.lockon_target;
     }
     t = row_00381720()->level;
     if (t == 3) {
@@ -153,7 +153,7 @@ void ryno_update_us(struct Moby *m) {
         moby_anim_blend_flags(m, 1, 0, 2, 0);
     }
     v->unk_20 = 0;
-    if (D_001A4BE0_003805B0.unk_2874 != 0) {
+    if (D_001A4BE0_003805B0.gun_points_up != 0) {
         fe_func_0038CE20(&aim, &m->matrix[1], -1.0f);
     } else if (D_001A4BE0_003805B0.mode == 1) {
         aim = camera_forward_us;
@@ -196,7 +196,7 @@ void ryno_update_us(struct Moby *m) {
                update_equiv_regs doubles i's live length (docs/contributing/LESSONS.md, "Doubled live
                lengths"); global then allocates the list pointer giv before i: $s1 and $s3 as retail. */
             do {
-                if (D_001A4BE0_003805B0.unk_1430 == 0) {
+                if (D_001A4BE0_003805B0.lockon_target == 0) {
                     d = vec_distance_us(&D_L01_001E2A40_003805B0, list[i] + 0x10) / 150.0f;
                     target_mark_draw(&at, list[i], 0);
                     if (i == 0) {
@@ -213,7 +213,7 @@ void ryno_update_us(struct Moby *m) {
         if (v->rate != 0.0f && ammo_get(-1) != 0) {
             goto tail;
         }
-        if (D_001A4BE0_003805B0.unk_25ED != 0) {
+        if (D_001A4BE0_003805B0.no_firing != 0) {
             goto tail;
         }
         if (m->prev_seq >= 2) {
@@ -228,8 +228,8 @@ void ryno_update_us(struct Moby *m) {
         if (ok == 0) {
             goto tail;
         }
-        if (D_001A4BE0_003805B0.unk_1430 != 0) {
-            D_001A4BE0_003805B0.unk_BD8 = D_001A4BE0_003805B0.unk_1430;
+        if (D_001A4BE0_003805B0.lockon_target != 0) {
+            D_001A4BE0_003805B0.aimed_target = D_001A4BE0_003805B0.lockon_target;
         }
         if (ammo_get(-1) != 0) {
             vu0_v4 pos, dir, muzzle, off, side;
@@ -273,7 +273,7 @@ void ryno_update_us(struct Moby *m) {
                 fe_func_0038CE20(&off, D_001A4BE0_003805B0.moby + 0xC0, 10.0f);
                 gravity_up(&D_001A4BE0_003805B0.position, &side);
                 fe_func_0038CE20(&side, &side, 3.0f);
-                vec_add_ba(&off, &D_001A4BE0_003805B0.unk_E0, &off);
+                vec_add_ba(&off, &D_001A4BE0_003805B0.pickup_point, &off);
                 vec_add_ab(&off, &off, &side);
             }
             if (row_00381720()->level != 0) {
@@ -304,14 +304,14 @@ void ryno_update_us(struct Moby *m) {
                     }
                 }
                 if (row_00381720()->level >= 4) {
-                    D_001A4BE0_003805B0.unk_BD8 = 0;
+                    D_001A4BE0_003805B0.aimed_target = 0;
                     tgt = 0;
                 }
-                if (D_001A4BE0_003805B0.unk_BD8 != 0) {
+                if (D_001A4BE0_003805B0.aimed_target != 0) {
                     if (row_00381720()->level != 0) {
-                        r = ryno_missile_v2_spawn_us(m, &muzzle, hp, 2.0f, 5.0f, 0.6f, D_001A4BE0_003805B0.unk_BD8, &D_L01_001D66B0_003805B0, &off, first);
+                        r = ryno_missile_v2_spawn_us(m, &muzzle, hp, 2.0f, 5.0f, 0.6f, D_001A4BE0_003805B0.aimed_target, &D_L01_001D66B0_003805B0, &off, first);
                     } else {
-                        r = func_L01_00382E18_003805B0(m, &muzzle, D_001A4BE0_003805B0.unk_BD8, &D_L01_001D66B0_003805B0, hp, 2.0f, 5.0f, 0.6f);
+                        r = func_L01_00382E18_003805B0(m, &muzzle, D_001A4BE0_003805B0.aimed_target, &D_L01_001D66B0_003805B0, hp, 2.0f, 5.0f, 0.6f);
                     }
                 } else if (row_00381720()->level != 0) {
                     r = ryno_missile_v2_spawn_us(m, &muzzle, hp, 2.0f, 5.0f, 0.6f, tgt, &D_L01_001D66B0_003805B0, &off, first);
@@ -341,7 +341,7 @@ void ryno_update_us(struct Moby *m) {
             moby_play_sound_us(2, 0, m);
             D_L01_001E1F10_003805B0 = 0;
         }
-        if (((D_001D52FC_sda_00381720->mask & D_001A4BE0_003805B0.buttons) == 0 || D_001A4BE0_003805B0.unk_25E9 == 0) && v->sound >= 0) {
+        if (((D_001D52FC_sda_00381720->mask & D_001A4BE0_003805B0.buttons) == 0 || D_001A4BE0_003805B0.firing == 0) && v->sound >= 0) {
             rumble_stop(v->sound, 0);
             v->sound = -1;
             hero_fire_stop();
@@ -373,7 +373,7 @@ tail:
         /* The muzzle point in each arm, as the rac2 twin writes it (UpdateLockOnWeapon, rac2's
            src/levels/shared/L00_003C6298-charge-g8.c): jump2 cross-jumps the three tails after sched2,
            so retail calls vec_rotate_by_matrix_us once here; written once after the if/else it gives 111 diff. */
-        if (D_001A4BE0_003805B0.unk_2874 != 0) {
+        if (D_001A4BE0_003805B0.gun_points_up != 0) {
             fe_func_0038CE20(&flash, &m->matrix[1], -1.0f);
             vec_rotate_by_matrix_us(&spot, D_L01_001DDD20_003805B0, m->matrix);
             vec_add_ba(&spot, &m->position, &spot);

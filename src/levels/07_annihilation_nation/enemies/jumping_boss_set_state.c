@@ -31,7 +31,7 @@ void jumping_boss_set_state(struct Moby *moby, s32 state) {
         if (moby->cur_seq != 5) moby_anim_blend(moby,5,0,3);
         break;
     case 8:
-        if (jumping_boss_lead_yaw(moby,&pvars->unk_80) > 0.0f) {
+        if (jumping_boss_lead_yaw(moby,&pvars->target_info.position) > 0.0f) {
             if (moby->cur_seq != 7) moby_anim_blend(moby,7,0,2);
         } else {
             if (moby->cur_seq != 8) moby_anim_blend(moby,8,0,2);

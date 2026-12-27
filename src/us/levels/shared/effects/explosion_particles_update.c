@@ -72,7 +72,7 @@ void explosion_particles_update_us(struct ExplosionParticlesOwner *owner) {
         h = *(struct Moby **)p->owner->unk_30;
         tt = h->pvar;
         p->roll = angle_add_us(p->roll, p->spin);
-        if (h->state == 2 && tt->unk_14 < 0x26 && p->type != 2) {
+        if (h->state == 2 && tt->timer < 0x26 && p->type != 2) {
             p->phase = 1;
             n = rand_int_us(0x1E, 0x2D);
             p->frames_left = n;

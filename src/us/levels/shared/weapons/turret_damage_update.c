@@ -20,9 +20,9 @@ typedef struct {
     u8 pad88[8];
     s32 unk_90;
     u8 pad94[4];
-    s32 unk_98;
+    s32 timer;
     u8 pad9C[0x1C];
-    f32 unk_B8;
+    f32 base_height;
     u8 padBC[0x18];
     s32 unk_D4;
     u8 padD8[0x18];
@@ -86,11 +86,11 @@ s32 turret_damage_update_us(struct Moby *o, struct TurretVars *s) {
             }
         }
         if (st->unk_90 != 0) {
-            if (st->unk_98 != 0) {
-                if (timer_tick_us(&st->unk_98) != 0) {
+            if (st->timer != 0) {
+                if (timer_tick_us(&st->timer) != 0) {
                     hero_death_done_us();
                     moby_set_triggered(o, 0);
-                    st->unk_98 = 0;
+                    st->timer = 0;
                 }
             }
         } else {
@@ -103,7 +103,7 @@ s32 turret_damage_update_us(struct Moby *o, struct TurretVars *s) {
             joint_layer_drive(o, &s->layer_F0, 2, 0.0299999993f, 0.300000012f);
             joint_layer_drive(o, &s->layer_170, 3, 0.0299999993f, 0.300000012f);
         }
-        o->position.z = o->position.z + (st->unk_B8 - D_L04_001DEBC0_003D1350 - o->position.z) * 0.11f;
+        o->position.z = o->position.z + (st->base_height - D_L04_001DEBC0_003D1350 - o->position.z) * 0.11f;
         turret_wreck_smoke_us(o, s);
         return 0;
     }
@@ -113,10 +113,10 @@ s32 turret_damage_update_us(struct Moby *o, struct TurretVars *s) {
             if (o->state == 3) {
                 h->damage = h->damage * turret_gunner_damage_scale_us;
             }
-            f = s->unk_30 - h->damage;
-            s->unk_30 = f;
+            f = s->health - h->damage;
+            s->health = f;
             if (f < 0.0f) {
-                s->unk_30 = 0.0f;
+                s->health = 0.0f;
             }
             s->reaction.pulse.to[0] = 0xFF;
             func_003BF4F8(o, &s->reaction);
@@ -126,7 +126,7 @@ s32 turret_damage_update_us(struct Moby *o, struct TurretVars *s) {
             st->unk_84 = 0x1E;
         }
         o->hit = 0xFF;
-        if (s->unk_30 == 0.0f) {
+        if (s->health == 0.0f) {
             turret_destroy(o, s);
             return 0;
         }

@@ -36,7 +36,7 @@ void megabot_init(struct Moby *m, void *pvars_arg) {
         pvars->unk_358 = 0;
         pvars->unk_338 = 0;
     } else {
-        pvars->unk_358 = map_path_table[pvars->unk_300];
+        pvars->unk_358 = map_path_table[pvars->path_index];
         megabot_path_marks(m, pvars);
     }
     moby_bytes->update_dist = 0x80;
@@ -44,17 +44,17 @@ void megabot_init(struct Moby *m, void *pvars_arg) {
     moby_bytes->pclass->kind = 5;
     {
         struct Moby *turret = moby_spawn(0x169B, 0x80);
-        pvars->unk_260 = turret;
+        pvars->turret = turret;
         pvars->unk_240 = turret;
     }
     megabot_double_scale(m, pvars);
-    ((struct MegabotRecord3 *)pvars->unk_260)->unk_B8 = m;
-    ((struct MegabotRecord3 *)pvars->unk_260)->light = moby_bytes->light;
+    ((struct MegabotRecord3 *)pvars->turret)->unk_B8 = m;
+    ((struct MegabotRecord3 *)pvars->turret)->light = moby_bytes->light;
     megabot_place_turret(m, pvars);
-    moby_update_bounds(pvars->unk_260);
-    ((struct MegabotRecord3 *)pvars->unk_260)->unk_32 = 0x40;
-    *(((u8 *)pvars->unk_260) + 0x30) = 0x80;
-    ((struct MegabotRecord3 *)pvars->unk_260)->unk_34 |= 0x100;
+    moby_update_bounds(pvars->turret);
+    ((struct MegabotRecord3 *)pvars->turret)->unk_32 = 0x40;
+    *(((u8 *)pvars->turret) + 0x30) = 0x80;
+    ((struct MegabotRecord3 *)pvars->turret)->unk_34 |= 0x100;
     pvars->unk_370 = 0;
     pvars->unk_374 = 0;
     pvars->unk_58 = 0x28;
@@ -133,10 +133,10 @@ void megabot_init(struct Moby *m, void *pvars_arg) {
         m->mode_flags = (m->mode_flags | 0x41) & ~0x1000;
         moby_bytes->collision = 0;
         moby_sounds_stop(m, 1);
-        ((struct MegabotRecord3 *)pvars->unk_260)->unk_34 |= 0x41;
-        ((struct MegabotRecord3 *)pvars->unk_260)->unk_34 &= ~0x1000;
-        ((struct MegabotRecord3 *)pvars->unk_260)->unk_98 = 0;
-        moby_sounds_stop(pvars->unk_260, 1);
+        ((struct MegabotRecord3 *)pvars->turret)->unk_34 |= 0x41;
+        ((struct MegabotRecord3 *)pvars->turret)->unk_34 &= ~0x1000;
+        ((struct MegabotRecord3 *)pvars->turret)->unk_98 = 0;
+        moby_sounds_stop(pvars->turret, 1);
     } else if (pvars->unk_27C != 0) {
         moby_set_state(m, 1, 4);
         moby_anim_blend_with_part(moby_bytes, pvars, 2, 0, 0);

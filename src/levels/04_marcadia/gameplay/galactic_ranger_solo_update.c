@@ -83,7 +83,7 @@ void galactic_ranger_solo_update(struct Moby *moby) {
                     moby_set_state(moby, 3, -1);
                 }
             }
-            if ((pvars->unk_234 == 1) && (timer_tick(&pvars->timer_2F4) != 0)) {
+            if ((pvars->target_info.valid == 1) && (timer_tick(&pvars->timer_2F4) != 0)) {
                 if (rand_below(5) != 0) {
                     moby_set_state(moby, 1, 1);
                 } else {
@@ -101,7 +101,7 @@ void galactic_ranger_solo_update(struct Moby *moby) {
                 moby_set_state(moby, 5, -1);
             }
             if (moby->state == 4) {
-                if (pvars->unk_234 == 1) {
+                if (pvars->target_info.valid == 1) {
                     if (timer_tick(&pvars->timer_2F4) != 0) {
                         moby_set_state(moby, 6, -1);
                     }
@@ -118,7 +118,7 @@ void galactic_ranger_solo_update(struct Moby *moby) {
                 } else if (moby->prev_state == 7) {
                     moby_set_state(moby, 0xA, -1);
                 } else if (moby->prev_state == 0xA) {
-                    if (pvars->unk_234 == 1) {
+                    if (pvars->target_info.valid == 1) {
                         pvars->unk_2FC = pvars->unk_2FC - 1;
                         moby_set_state(moby, 7, -1);
                     } else {
@@ -182,9 +182,9 @@ void galactic_ranger_solo_update(struct Moby *moby) {
         if (moby_state_entered(moby) != 0) {
             galactic_ranger_solo_set_sequence(moby, 6, 0, 7);
         }
-        f = fast_atan2(pvars->jittered_target.x - moby->position.x, pvars->jittered_target.y - moby->position.y);
+        f = fast_atan2(pvars->target_info.position.x - moby->position.x, pvars->target_info.position.y - moby->position.y);
         walker_turn_towards(moby, f);
-        f = fast_atan2(pvars->jittered_target.x - moby->position.x, pvars->jittered_target.y - moby->position.y);
+        f = fast_atan2(pvars->target_info.position.x - moby->position.x, pvars->target_info.position.y - moby->position.y);
         if (angle_between(moby->rotation.z, f) < 0.05235988f) {
             moby_set_state(moby, 2, -1);
         }
@@ -209,14 +209,14 @@ void galactic_ranger_solo_update(struct Moby *moby) {
         if (moby_state_entered(moby) != 0) {
             galactic_ranger_solo_set_sequence(moby, 2, 0, 2);
         }
-        if ((anim_frame_reached(pvars->torso, 0.5f) != 0) && (pvars->unk_230 != hero_moby[0])) {
+        if ((anim_frame_reached(pvars->torso, 0.5f) != 0) && (pvars->target_info.target != hero_moby[0])) {
             moby_point_position(pvars->torso, 0, &point);
-            vec_sub_ab(&direction, &pvars->jittered_target, &point);
+            vec_sub_ab(&direction, &pvars->target_info.position, &point);
             if ((pvars->unk_30C != 0) && (rand_below(0x64) < 0x1A)) {
-                vec_sub_ab(&direction, &pvars->jittered_target, &point);
+                vec_sub_ab(&direction, &pvars->target_info.position, &point);
                 galactic_ranger_shot_spawn(moby, &point, &direction, 0x60FF1010, 0x60DDDDDD, 0x7F1010, 0xFF1010, (f32)pvars->damage.damage, 0.65f);
             } else {
-                jittered_target = pvars->jittered_target;
+                jittered_target = pvars->target_info.position;
                 jittered_target.x += rand_range_signed(0.0f, 0.5f);
                 jittered_target.y += rand_range_signed(0.0f, 0.5f);
                 jittered_target.z += 1.0f;
@@ -259,7 +259,7 @@ void galactic_ranger_solo_update(struct Moby *moby) {
     case 14:
         if (moby_state_entered(moby) != 0) {
             walker_set_params(moby, galactic_ranger_solo_runup_accel * 0.00040000002f, galactic_ranger_solo_runup_speed * 0.020000001f, 0.010053097f, 0.25132743f);
-            pvars->unk_A8 |= 1;
+            pvars->walker.flags |= 1;
             galactic_ranger_solo_set_sequence(moby, 7, rand_int(0, 6), 8);
         }
         direction.x = fast_cos(pvars->yaw);
@@ -269,7 +269,7 @@ void galactic_ranger_solo_update(struct Moby *moby) {
         vec_add_ab(&point, &point, &moby->position);
         walker_step(moby, &point, pvars->yaw);
         if (pvars->leave_distance < direction.x * moby->position.x + direction.y * moby->position.y) {
-            if (30.0f < moby->position.z - pvars->ground_z) {
+            if (30.0f < moby->position.z - pvars->walker.ground_z) {
                 moby_set_state(moby, 0xF, -1);
             }
         }
@@ -277,14 +277,14 @@ void galactic_ranger_solo_update(struct Moby *moby) {
     case 15:
         if (moby_state_entered(moby) != 0) {
             pvars->yaw += rand_range(-0.08726646f, 0.08726646f);
-            pvars->unk_110.x = fast_cos(pvars->yaw) * 0.20000002f;
-            pvars->unk_110.y = fast_sin(pvars->yaw) * 0.20000002f;
-            pvars->unk_110.z = 0.16000001f;
-            *(s32 *)&pvars->ground_z = 0;
-            pvars->unk_F8 = 0;
-            qzero(&pvars->unk_C0);
-            pvars->unk_FC = 0;
-            pvars->unk_148 = -1;
+            pvars->walker.velocity.x = fast_cos(pvars->yaw) * 0.20000002f;
+            pvars->walker.velocity.y = fast_sin(pvars->yaw) * 0.20000002f;
+            pvars->walker.velocity.z = 0.16000001f;
+            *(s32 *)&pvars->walker.ground_z = 0;
+            pvars->walker.ground_moby = 0;
+            qzero(&pvars->walker.ground_normal);
+            pvars->walker.ground_surface = 0;
+            pvars->walker.ground_material = -1;
             galactic_ranger_solo_set_sequence(moby, 0xE, 2, 8);
         }
         galactic_ranger_solo_hover(moby, pvars);
@@ -301,7 +301,7 @@ void galactic_ranger_solo_update(struct Moby *moby) {
                 moby_set_state(moby, 0x11, -1);
             }
         } else {
-            if (moby->position.z - pvars->ground_z < 32.0f) {
+            if (moby->position.z - pvars->walker.ground_z < 32.0f) {
                 pvars->timer_2F4 = rand_int(1, 0x1E);
             }
         }
@@ -328,14 +328,14 @@ void galactic_ranger_solo_update(struct Moby *moby) {
         galactic_ranger_solo_hover(moby, pvars);
         draw_callback_add(galactic_ranger_solo_jets_draw, moby);
         galactic_ranger_jets_smoke(moby, pvars);
-        if (moby->position.z - pvars->ground_z < 0.5f) {
+        if (moby->position.z - pvars->walker.ground_z < 0.5f) {
             moby_set_state(moby, 0x13, -1);
         }
         break;
     case 19:
         if (moby_state_entered(moby) != 0) {
             pvars->timer_2F4 = 0;
-            pvars->unk_A8 &= ~1;
+            pvars->walker.flags &= ~1;
             galactic_ranger_solo_set_sequence(moby, 0x12, 0, 4);
         }
         walker_step_in_place(moby);
@@ -382,7 +382,7 @@ s32 galactic_ranger_solo_prelude(struct Moby *moby) {
     if (galactic_ranger_solo_take_damage(moby, &pvars->reaction, 0) != 0) {
         enemy_group_alert_same_class(moby);
     }
-    if (pvars->damage.unk_2E != 0) {
+    if (pvars->damage.swallowed != 0) {
         moby_killed_default(moby);
         return 1;
     }
@@ -422,49 +422,49 @@ s32 galactic_ranger_solo_prelude(struct Moby *moby) {
 
 typedef struct GalacticRangerSoloVarsLocal {
     u8 pad0[0x30];
-    f32 unk_30;
-    s16 unk_34;
+    f32 health;
+    s16 max_health;
     u8 pad36[0x2];
-    u8 unk_38;
+    u8 team;
     u8 unk_39;
     u8 pad3A[0x6];
-    f32 unk_40;
-    u8 unk_44;
+    f32 aim_height;
+    u8 damage;
     u8 pad45[0x13];
-    u8 unk_58;
+    u8 look_distance;
     u8 pad59[0x1];
-    u8 unk_5A;
+    u8 look_height;
     u8 pad5B[0x15];
-    f32 unk_70;
-    f32 unk_74;
-    f32 unk_78;
-    f32 unk_7C;
-    f32 unk_80;
+    f32 walker_radius;
+    f32 clearance;
+    f32 step_up;
+    f32 step_down;
+    f32 max_slope;
     u8 pad84[0x18];
-    f32 unk_9C;
-    f32 unk_A0;
+    f32 gravity;
+    f32 turn_limit;
     u8 pad_A4[0x5c];
     s32 unk_100;
     u8 pad_104[0x6c];
-    u8 unk_170;
-    u8 unk_171;
-    u8 unk_172;
+    u8 state;
+    u8 light_hit_sequence;
+    u8 heavy_hit_sequence;
     u8 pad173[0x3];
-    u8 unk_176;
+    u8 death_sequence;
     u8 pad177[0x19];
-    f32 unk_190;
-    f32 unk_194;
-    s16 unk_198;
+    f32 probe_range;
+    f32 probe_offset;
+    s16 flags;
     u8 pad19A[0x2];
-    f32 unk_19C;
+    f32 repel;
     u8 pad1A0[0x8];
-    u8 unk_1A8;
+    u8 behavior;
     u8 pad1A9[0x2E];
-    u8 unk_1D7;
-    u8 unk_1D8;
-    u8 unk_1D9;
-    u8 unk_1DA;
-    u8 unk_1DB;
+    u8 no_flinch;
+    u8 light_hit_key;
+    u8 heavy_hit_key;
+    u8 death_key;
+    u8 finish_frame;
     u8 pad1DC[0x64];
     s32 unk_240;
     u8 pad244[0xA];
@@ -508,26 +508,26 @@ s32 galactic_ranger_solo_init(struct Moby *moby) {
     health = pvars->damage.max_health;
     pvars->reaction.behavior = 255;
     pvars->reaction.probe_range = 0.5f;
-    pvars->reaction.unk_78 = 2;
-    pvars->reaction.unk_7A = 0;
+    pvars->reaction.light_hit_key = 2;
+    pvars->reaction.death_key = 0;
     pvars->reaction.finish_frame = 255;
-    pvars->reaction.unk_16 = 255;
-    pvars->reaction.start_animation = 255;
+    pvars->reaction.death_sequence = 255;
+    pvars->reaction.light_hit_sequence = 255;
     pvars->reaction.state = 12;
     pvars->reaction.probe_offset = 0.5f;
     pvars->reaction.repel = 0.15f;
-    pvars->reaction.unk_77 = 1;
-    pvars->reaction.unk_79 = 2;
-    pvars->reaction.unk_12 = 255;
-    pvars->unk_70 = 0.75f;
-    pvars->unk_74 = 0.2f;
-    pvars->unk_78 = 1.0f;
-    pvars->unk_7C = 1.75f;
-    pvars->unk_80 = 1.3089969f;
-    pvars->unk_A0 = 0.34906584f;
-    pvars->unk_9C = 0.00392f;
-    pvars->damage.unk_28 = 20;
-    pvars->damage.unk_2A = 14;
+    pvars->reaction.no_flinch = 1;
+    pvars->reaction.heavy_hit_key = 2;
+    pvars->reaction.heavy_hit_sequence = 255;
+    pvars->walker.radius = 0.75f;
+    pvars->walker.clearance = 0.2f;
+    pvars->walker.step_up = 1.0f;
+    pvars->walker.step_down = 1.75f;
+    pvars->walker.max_slope = 1.3089969f;
+    pvars->walker.turn_limit = 0.34906584f;
+    pvars->walker.gravity = 0.00392f;
+    pvars->damage.look_distance = 20;
+    pvars->damage.look_height = 14;
 
     if (health == 0 || pvars->damage.health <= 0.0f) {
         pvars->damage.max_health = 10;
@@ -537,8 +537,8 @@ s32 galactic_ranger_solo_init(struct Moby *moby) {
         pvars->damage.damage = 1;
     }
     pvars->damage.aim_height = 2.0f;
-    pvars->damage.unk_08 = 1;
-    pvars->damage.unk_09 = 1;
+    pvars->damage.team = 1;
+    pvars->damage.hit_sound = 1;
     if (pvars->torso == 0) {
         torso = moby_spawn(0x19C1, 0x80);
         pvars->torso = torso;

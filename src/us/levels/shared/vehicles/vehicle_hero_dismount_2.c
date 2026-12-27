@@ -69,7 +69,7 @@ void vehicle_hero_dismount_second_us(struct Moby *self) {
         self->position.x = 149.16f;
         self->position.y = 394.52f;
         self->position.z = 220.35f;
-        *(vu0_v4 *)&vars->unk_420 = self->position;
+        *(vu0_v4 *)&vars->start_position = self->position;
         camera_reset_follow(0, 1);
     }
     self->collision = ((DismountSecondVehicleMobyDef *)*(u8 **)&self->pclass)->collision;

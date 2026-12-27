@@ -50,8 +50,8 @@ void vidcomic_spitter_init_us(struct Moby *p) {
         s->unk_14 = 3;
         s->unk_10 = 3.0f;
     }
-    if (s->unk_24 == 0) {
-        s->unk_24 = 0x14;
+    if (s->damage == 0) {
+        s->damage = 0x14;
     }
     s->unk_20 = 1.5f;
     vidcomic_motion_reset(p, s->motion);

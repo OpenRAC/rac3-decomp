@@ -8,8 +8,8 @@
 /* localdecomp:start func_L01_0046BBE8 */
 typedef struct {
     f32 x, y, z, w;
-    f32 unk_10;
-    s16 unk_14;
+    f32 spin_phase;
+    s16 age;
     s16 counter;
     u8 flags;
     s32 skip_moby;
@@ -17,10 +17,10 @@ typedef struct {
 
 typedef struct {
     u8 unk_00, unk_01, unk_02, unk_03;
-    s32 unk_04;
+    s32 color;
     u8 unk_08, unk_09;
-    s16 unk_0A;
-    f32 unk_0C;
+    s16 timer;
+    f32 size;
     vu0_v4 pos;
     WispData q;
 } WispParticle;
@@ -54,10 +54,10 @@ void particle_wisp_update_us(WispParticle *o) {
     u8 flags;
     s32 fl;
 
-    if (o->unk_0A != 0 && timer_tick_short_us(&o->unk_0A)) {
+    if (o->timer != 0 && timer_tick_short_us(&o->timer)) {
         q->flags |= 0x88;
-        spread = o->unk_0C / 900000.0f;
-        o->unk_0C *= 0.8f;
+        spread = o->size / 900000.0f;
+        o->size *= 0.8f;
         vec_scale_us(&a, q, rand_range_us(0.5f, 0.7f));
         b.x = o->pos.x + rand_range_us(-spread, spread);
         b.y = o->pos.y + rand_range_us(-spread, spread);
@@ -67,8 +67,8 @@ void particle_wisp_update_us(WispParticle *o) {
         a.z += rand_range_us(-q->z * 0.2f, 0.0f);
         ch = func_L01_0046BA78_0046BBE8((vu0_q *)&b, (vu0_q *)&a, 0x88, q->skip_moby);
         if (ch != 0) {
-            ch->unk_0A = 2;
-            ch->unk_0C = o->unk_0C;
+            ch->timer = 2;
+            ch->size = o->size;
         }
         vec_scale_us(q, q, rand_range_us(0.5f, 0.7f));
         q->x += rand_range_us(-q->x * 0.2f, q->x * 0.2f);
@@ -80,10 +80,10 @@ void particle_wisp_update_us(WispParticle *o) {
     }
     d = D_L01_00221260_0046BBE8[0];
     n = o->unk_02 - d[0];
-    o->unk_02 = d[(o->unk_0A + q->counter + n) & 7];
+    o->unk_02 = d[(o->timer + q->counter + n) & 7];
     hit = 0;
     vec_add_ab(&a, &o->pos, q);
-    if (q->unk_14 >= 4) {
+    if (q->age >= 4) {
         vec_sub_ab(&b, &o->pos, q);
     } else {
         b = o->pos;
@@ -91,7 +91,7 @@ void particle_wisp_update_us(WispParticle *o) {
     vec_scale_us(&ex, &ex, 0.01f);
     flags = q->flags;
     if (flags & 8) {
-        if ((o->unk_04 & 0xFF000000) == 0) {
+        if ((o->color & 0xFF000000) == 0) {
             particle_free_us(o);
             return;
         }
@@ -116,15 +116,15 @@ void particle_wisp_update_us(WispParticle *o) {
     }
     if (q->flags & 8) {
         q->counter++;
-        o->unk_0C -= 18055.5546875f;
-        if (o->unk_0C <= 0.0f) {
+        o->size -= 18055.5546875f;
+        if (o->size <= 0.0f) {
             particle_free_us(o);
             return;
         }
     } else {
-        o->unk_0C += 14444.4443359375f;
+        o->size += 14444.4443359375f;
     }
-    f = (f32)q->unk_14 / 18.0f * 0.00444444455f + 0.08f;
+    f = (f32)q->age / 18.0f * 0.00444444455f + 0.08f;
     if (f < 0.0f) {
         f = 0.0f;
     }
@@ -134,9 +134,9 @@ void particle_wisp_update_us(WispParticle *o) {
     if (q->flags & 8) {
         f = f / ((f32)q->counter / 7.0f + 1.0f);
     }
-    o->unk_04 = (o->unk_04 & 0xFFFFFF) | ((s32)(f * 256.0f) << 24);
+    o->color = (o->color & 0xFFFFFF) | ((s32)(f * 256.0f) << 24);
     q->z += 0.0002f;
-    if (q->unk_14 >= 26 || (q->flags & 8)) {
+    if (q->age >= 26 || (q->flags & 8)) {
         q->x *= 0.95f;
         q->y *= 0.95f;
     }
@@ -147,16 +147,16 @@ void particle_wisp_update_us(WispParticle *o) {
     }
     if (fl & 8) {
         q->z += 0.0002f;
-        q->unk_10 += sign * -0.01f / (f32)q->counter;
+        q->spin_phase += sign * -0.01f / (f32)q->counter;
     } else {
-        q->unk_10 += sign * -0.01f;
+        q->spin_phase += sign * -0.01f;
     }
-    if (1.0f < q->unk_10) {
-        q->unk_10 -= 1.0f;
+    if (1.0f < q->spin_phase) {
+        q->spin_phase -= 1.0f;
     }
-    if (q->unk_10 < 0.0f) {
-        q->unk_10 += 1.0f;
+    if (q->spin_phase < 0.0f) {
+        q->spin_phase += 1.0f;
     }
-    o->unk_08 = (s32)(q->unk_10 * 256.0f);
+    o->unk_08 = (s32)(q->spin_phase * 256.0f);
 }
 /* localdecomp:end func_L01_0046BBE8 */

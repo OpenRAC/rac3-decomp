@@ -112,8 +112,8 @@ void carrier_destroy(struct Moby *moby) {
     moby_play_sound(4, 0, moby);
     moby->collision = 0;
     carrier_flag_group_mobys(moby);
-    if (pvars->unk_2E0 != -1) {
-        moby_remove(moby_array_sda + (pvars->unk_2E0 << 8));
+    if (pvars->moby_index != -1) {
+        moby_remove(moby_array_sda + (pvars->moby_index << 8));
     }
     member = moby_groups[pvars->moby_group_index];
     while ((pvars->moby_group_index & 0xFF) != 0xFF && moby_group_total >= pvars->moby_group_index && member != 0

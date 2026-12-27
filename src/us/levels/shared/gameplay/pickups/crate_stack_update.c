@@ -11,7 +11,7 @@ typedef struct CrateStackMoby CrateStackMoby;
 typedef struct CrateStackVars CrateStackVars;
 struct CrateStackVars {
     u8 pad0[0x70];
-    f32 unk_70[4];
+    f32 carry_pose[4];
     u8 pad80[0x40];
     f32 vc0[4];
     CrateStackMoby *wd0;
@@ -21,10 +21,10 @@ struct CrateStackVars {
     f32 fe0;
     s32 we4;
     u8 pade8[0x18];
-    f32 unk_100[4];
+    f32 pin_pos[4];
     f32 pin_angles[4];
     s32 platform;
-    f32 unk_124;
+    f32 pin_height;
     u8 pad128[4];
     CrateStackMoby *w12c;
 };
@@ -128,19 +128,19 @@ void crate_stack_update_us(struct Moby *o) {
             if (a->platform != 0) {
                 if (a->wd4 == 0) {
                     a->vc0[3] -= 0.00277777785f;
-                    t = approach_float_us(&a->unk_124, 0.0f, fabs_asm(a->vc0[3]));
+                    t = approach_float_us(&a->pin_height, 0.0f, fabs_asm(a->vc0[3]));
                     if (t == 0.0f) {
                         a->vc0[3] = 0.0f;
                     }
                 } else {
                     a->vc0[3] -= 0.00277777785f;
-                    t = approach_float_us(&a->unk_124, a->wd4->aux->unk_124 + 1.0f, fabs_asm(a->vc0[3]));
+                    t = approach_float_us(&a->pin_height, a->wd4->aux->pin_height + 1.0f, fabs_asm(a->vc0[3]));
                     if (t == 0.0f) {
                         a->vc0[3] = 0;
                     }
                 }
-                *(vu0_q *)loc = *(vu0_q *)a->unk_100;
-                loc[2] += a->unk_124;
+                *(vu0_q *)loc = *(vu0_q *)a->pin_pos;
+                loc[2] += a->pin_height;
                 if (o != 0) {
                     o->occlusion = 0x7F80;
                 }
@@ -148,13 +148,13 @@ void crate_stack_update_us(struct Moby *o) {
                 *(vu0_q *)savf0 = *(vu0_q *)&o->rotation.x;
                 moby_pin_apply(o, (void *)a->platform, loc, a->pin_angles, &o->position.x, &o->rotation.x);
                 if (((CrateStackUpdatePlatform *)moby_moving_collision_us((void *)a->platform))->unk_3C & 4) {
-                    *(vu0_q *)a->unk_100 = *(vu0_q *)loc;
-                    a->unk_100[2] -= a->unk_124;
+                    *(vu0_q *)a->pin_pos = *(vu0_q *)loc;
+                    a->pin_pos[2] -= a->pin_height;
                 }
                 vec_sub_ab(delta, &o->position.x, old);
                 delta[3] = a->vc0[3];
                 *(vu0_q *)a->vc0 = *(vu0_q *)delta;
-                moby_record_motion_us(a->unk_70, a->vc0, savf0, &o->rotation.x);
+                moby_record_motion_us(a->carry_pose, a->vc0, savf0, &o->rotation.x);
                 if (a->w12c != 0) {
                     *(vu0_q *)a->w12c->pos = *(vu0_q *)&o->position.x;
                 }

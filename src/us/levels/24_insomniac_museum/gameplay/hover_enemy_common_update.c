@@ -43,7 +43,7 @@ void hover_enemy_common_update_us(struct Moby *a0) {
     if (a0->behavior == 0 && a0->state == 0) {
         hover_enemy_init_us(a0);
     }
-    if (a0->position.z <= p->unk_B0) {
+    if (a0->position.z <= p->reaction.minimum_height) {
         damage_queue_add_unpushed(a0, a0, 0x10000, &a0->position, (f32)p->damage.max_health);
     }
     if (a0->class_byte != 0 && a0->behavior != 5 && 0.0f < p->damage.health) {
@@ -54,12 +54,12 @@ void hover_enemy_common_update_us(struct Moby *a0) {
         }
         a0->anim_speed = 0.75f;
     }
-    if (p->damage.unk_2E != 0) {
+    if (p->damage.swallowed != 0) {
         moby_killed_us(a0, 0, 3);
         moby_remove_us(a0);
         return;
     }
-    if (enemy_take_hit_us(a0, p->hit_block, 0, 0, 0) != 0) {
+    if (enemy_take_hit_us(a0, &p->reaction.pulse.timer, 0, 0, 0) != 0) {
         hover_enemy_alert_group(a0);
         hover_enemy_end_charge(a0, 1);
     }

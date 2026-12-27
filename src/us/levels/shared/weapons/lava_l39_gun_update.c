@@ -151,9 +151,9 @@ void lava_l39_gun_update_us(struct Moby *obj)
     if (obj->state == 0) {
         mp_player_find_by_moby(obj, (u8 **)&st->ratchet);
         g = st->ratchet;
-        st->unk_60 = lava_splat_buffers_mp_us + g->unk_2544 * 0x33E0;
-        st->unk_58 = D_L39_00387340 + g->unk_2544 * 0x1F40;
-        st->shots = lava_stream_point_buffers_mp_us + g->unk_2544 * 0x8C0;
+        st->unk_60 = lava_splat_buffers_mp_us + g->player_index * 0x33E0;
+        st->unk_58 = D_L39_00387340 + g->player_index * 0x1F40;
+        st->shots = lava_stream_point_buffers_mp_us + g->player_index * 0x8C0;
         for (i = 0; i < 0x7D; i++) {
             ((LavaStreamEntry *)st->unk_58)[i].unk_30 = 1;
         }
@@ -176,9 +176,9 @@ void lava_l39_gun_update_us(struct Moby *obj)
         st->sound_slot = -1;
     }
     if (hero_camera_option_active_mp_us(g) != 0) {
-        s32 c = pulse_color_step_us(150.0f, (f32 *)g->unk_1338, (s32 *)g->unk_133C, g->unk_1250 >= 1.0f);
-        if (g->unk_1A14 != 0) {
-            reticle_marker_add(g->unk_24C9, obj, c, 0, 0x21, -1, 4, 0.8f, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
+        s32 c = pulse_color_step_us(150.0f, (f32 *)g->unk_1338, (s32 *)g->unk_133C, g->look_cam_weight >= 1.0f);
+        if (g->is_local != 0) {
+            reticle_marker_add(g->local_player, obj, c, 0, 0x21, -1, 4, 0.8f, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
         }
     }
     if (g != 0 && g->unk_474 == 3) {
@@ -193,9 +193,9 @@ void lava_l39_gun_update_us(struct Moby *obj)
     if (obj->prev_seq == obj->cur_seq && (obj->anim_flags & 2)) {
         moby_anim_blend_flags(obj, 1, 0, 2, 0);
     }
-    state = gadget_event_take_us(g->unk_1A40, 0, 1, 0);
-    if (g != 0 && (u8)gadget_event_firing_active(g->unk_1A40, 0) != 0 && hero_ammo_mp(g, -1) != 0 &&
-            (*(unsigned long *)&g->unk_1A08 & 0xFFFF000000UL) == 0) {
+    state = gadget_event_take_us(g->owned_items, 0, 1, 0);
+    if (g != 0 && (u8)gadget_event_firing_active(g->owned_items, 0) != 0 && hero_ammo_mp(g, -1) != 0 &&
+            (*(unsigned long *)&g->wading & 0xFFFF000000UL) == 0) {
             s32 n;
             s32 j;
             game_spring(&st->unk_40, (f32 *)&st->rate, 10.0f, 0.0075f, 0.002f, 10.0f);
@@ -207,7 +207,7 @@ void lava_l39_gun_update_us(struct Moby *obj)
                 moby_anim_blend_us(obj, 2, 0, 0);
             }
             {
-                s32 id = g->unk_2544;
+                s32 id = g->player_index;
                 struct MpHero *p = mp_player_objects_us[id];
                 id = p != 0 ? p->team : -1;
                 player_moby_lists_coll_on(id);
@@ -215,7 +215,7 @@ void lava_l39_gun_update_us(struct Moby *obj)
             n = ball_damage_us(st, 0x10, obj, 0, 0.5f);
             player_moby_lists_coll_off();
             for (j = 0; j < n; j++) {
-                if (coll_query_moby_list_us[j] == (u8 *)g->unk_2524) {
+                if (coll_query_moby_list_us[j] == (u8 *)g->body_moby) {
                     continue;
                 }
             {
@@ -253,7 +253,7 @@ void lava_l39_gun_update_us(struct Moby *obj)
             if (state == 4) {
                 moby_play_sound_mp(2, 0, obj);
             }
-            if (g->unk_1A0B != 0) {
+            if (g->no_firing != 0) {
                 st->unk_40 = 0.0f;
             } else {
                 game_spring(&st->unk_40, (f32 *)&st->rate, 0.0f, 0.06f, 0.01f, 0.125f);
@@ -261,7 +261,7 @@ void lava_l39_gun_update_us(struct Moby *obj)
             hero_fire_anim_stop_mp(g);
         }
     if (g != 0 && DecEq_00522328(g->unk_19E4, &tmp.buf, 1)) {
-        (((struct GuberVtable *) g->unk_14)->set_state)(g, 0x1D, 1, 0, 1);
+        (((struct GuberVtable *) g->vtable)->set_state)(g, 0x1D, 1, 0, 1);
     }
     moby_point_position_us(obj, 0, st);
     qzero(&v0);
@@ -271,12 +271,12 @@ void lava_l39_gun_update_us(struct Moby *obj)
     vec_set_length_us(&v0, &v0, st->unk_40 * 0.05f);
     if (g != 0) {
         g->target_1078 = 0;
-        if (g->unk_1A14 == 0) {
+        if (g->is_local == 0) {
             mp_hero_target_apply(g);
             if ((u8 *)g->target_1078 != 0) {
-                g->unk_1250 = 0.95f;
+                g->look_cam_weight = 0.95f;
             }
-        } else if (g->unk_1A08 == 0 && g->unk_1310 != 0 && g->unk_1250 > 0.9f) {
+        } else if (g->wading == 0 && g->look_cam_mode != 0 && g->look_cam_weight > 0.9f) {
             *(s32 *)&g->target_1078 = g->target_122C;
         }
         if (g != 0 && (u8 *)g->target_1078 != 0) {
@@ -284,7 +284,7 @@ void lava_l39_gun_update_us(struct Moby *obj)
             aim_at_target(g->target_1078, st, &tmp.v, st->unk_40 * 0.05f);
             r = vec_distance_xy_us((u8 *)g->target_1078 + 0x10, st);
             tmp.v.z += D_L39_0024AAE0_00521E88 * 0.016666668f * r * r;
-            vec3_lerp_us(&v0, &v0, &tmp.v, (g->unk_1250 - 0.9f) / 0.100000024f);
+            vec3_lerp_us(&v0, &v0, &tmp.v, (g->look_cam_weight - 0.9f) / 0.100000024f);
         }
     }
     {
@@ -304,7 +304,7 @@ void lava_l39_gun_update_us(struct Moby *obj)
     st->unk_10 = st->from;
     if (g != 0) {
         if (Dec_00522328(g->unk_19E4, &tmp.buf) != 0) {
-            vec_rotate_axis_us(&v0, &v0, (u8 *)g->unk_2524 + 0xD0, -0.09817477f);
+            vec_rotate_axis_us(&v0, &v0, (u8 *)g->body_moby + 0xD0, -0.09817477f);
         }
     }
     if (st->unk_40 != 0.0f) {

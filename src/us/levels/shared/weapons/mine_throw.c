@@ -64,12 +64,12 @@ void mine_throw_us(MineThrowPos *a0, struct Moby *m, u8 *a2) {
     }
     v->unk_34 = 120;
     *(vu0_q *)&m->position = *(vu0_q *)a0;
-    v->unk_36 = (obj != 0 && obj->unk_2D8 != 0) ? -1 : 1;
+    v->unk_36 = (obj != 0 && obj->magnet_mode != 0) ? -1 : 1;
     gravity_up_mp(obj, &m->position, &v->unk_20.x);
     vec_set_length_us(&v->unk_20, &v->unk_20, 0.00327777793f);
-    *(vu0_q *)&r = ((MineThrowRecordUnk2524 *)obj->unk_2524)->unk_10;
+    *(vu0_q *)&r = ((MineThrowRecordUnk2524 *)obj->body_moby)->unk_10;
     r.z = a0->unk_08;
-    if (coll_line_us(&r.x, a0, D_L39_0024AEB8_0053B078, obj->unk_2524, 0) != 0) {
+    if (coll_line_us(&r.x, a0, D_L39_0024AEB8_0053B078, obj->body_moby, 0) != 0) {
         *(vu0_q *)&m->position = *(vu0_q *)coll_hit_point_mp_us;
         vec_set_length_us(&w, coll_hit_point_mp_us + 0x20, 0.0026944445f);
         vec_add_ab(&m->position, &m->position, &w);

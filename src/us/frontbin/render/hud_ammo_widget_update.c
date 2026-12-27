@@ -17,21 +17,21 @@ void hud_ammo_widget_update_us(HudAmmoCounter *p) {
     } else if (t < 0) {
         p->max2 = 0;
     }
-    if (p->unk_7C >= 5) {
-        p->unk_7C = 5;
+    if (p->hold_timer >= 5) {
+        p->hold_timer = 5;
         if (b[0] < 8) {
             b[0]++;
         } else if (b[1] < 8) {
             b[1]++;
         }
     } else {
-        p->unk_6C = 1;
+        p->fade_level = 1;
         if (b[1] != 0) {
             b[1]--;
         } else if (b[0] != 0) {
             b[0]--;
         } else {
-            p->unk_6C = -6;
+            p->fade_level = -6;
         }
     }
 }

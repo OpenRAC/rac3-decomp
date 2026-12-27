@@ -42,8 +42,8 @@ typedef struct VehicleUpdateRecord {
     u8 pad30C[0x314 - 0x30C];
     f32 unk_314;
     u8 pad318[0x31C - 0x318];
-    s32 unk_31C;
-    s32 unk_320;
+    s32 timer;
+    s32 timer2;
     s32 unk_324;
     u8 pad328[0x32C - 0x328];
     s32 unk_32C;
@@ -129,7 +129,7 @@ void vehicle_update_all(void) {
                 vehicle->counter2 = 100;
             }
             if (vehicle->counter2 > 60 && vehicle->health <= 0.0f && vehicle->unk_324 != 0) {
-                b = vehicle->moby->unk_BC;
+                b = vehicle->moby->class_byte;
                 if (b != 9) {
                     if (b != 10) {
                         if (b != 11) {
@@ -148,8 +148,8 @@ void vehicle_update_all(void) {
                 }
             }
             if (mp_network_state.host != 0) {
-                timer_tick(&vehicle->unk_31C);
-                timer_tick(&vehicle->unk_320);
+                timer_tick(&vehicle->timer);
+                timer_tick(&vehicle->timer2);
             }
             vehicle->unk_32C = -1;
             if (vehicle->driver != 0) {
@@ -195,7 +195,7 @@ void vehicle_update_all(void) {
                 } else {
                     moby_set_colour(vehicle->moby, 0x80, 0x80, 0x80);
                 }
-                if (vehicle->moby->unk_BC == 0) {
+                if (vehicle->moby->class_byte == 0) {
                     vu0_v4 d;
                     vec_sub_ba(&d, &vehicle->position, &vehicle->moby->position);
                     if (vec3_dot(&d, &d) > 10.0f) {
@@ -232,7 +232,7 @@ void vehicle_update_all(void) {
                         }
                         vehicle->moby->collision = vehicle->moby->pclass->collision;
                         vehicle->moby->mode_flags &= 0xFFBE;
-                        vehicle->moby->unk_BC = 0;
+                        vehicle->moby->class_byte = 0;
                     }
                 }
             } else if (moby->class_byte == 8) {

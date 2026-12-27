@@ -69,7 +69,7 @@ void phoenix_path_walker_update_us(struct Moby *a0) {
         if (timer_tick_us(&q->timer_2C8) != 0) {
             if (points_within_radius(5.0f, &a0->position, hero_position_us) != 0) {
                 vec_sub_ba(d, hero_position_us, &a0->position);
-                if (vec3_dot_us(d, &q->unk_D0) > 0.0f) {
+                if (vec3_dot_us(d, &q->walker.velocity.x) > 0.0f) {
                     t = -q->direction;
                     q->direction = t;
                     walker_set_spline_index(a0, q->spline_index, (t == 1) ? 1 : -1, -1);
@@ -87,7 +87,7 @@ void phoenix_path_walker_update_us(struct Moby *a0) {
             }
         }
         walker_follow_spline_index(a0, q->spline_index);
-        walker_turn_towards(a0, fast_atan2_us(q->unk_D0, q->unk_D4));
+        walker_turn_towards(a0, fast_atan2_us(q->walker.velocity.x, q->walker.velocity.y));
         break;
     case 2:
         if (moby_state_entered(a0) != 0) {

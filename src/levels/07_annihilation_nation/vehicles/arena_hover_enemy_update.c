@@ -76,9 +76,9 @@ void arena_hover_enemy_update(struct Moby *moby) {
         break;
     case 7:
         if (arena_hover_enemy_check_token(moby) != 0) {
-            vec_offset_by_angle_xy(&point, &pvars->point, pvars->angle, 2.5f);
+            vec_offset_by_angle_xy(&point, &pvars->target_info.position, pvars->angle, 2.5f);
             arena_hover_enemy_move(moby, &point, arena_hover_enemy_charge_step);
-            if (dist2_xy(&moby->position, &pvars->point) < 9.0f) {
+            if (dist2_xy(&moby->position, &pvars->target_info.position) < 9.0f) {
                 arena_hover_enemy_set_state((s32)moby, 8);
             }
         }
@@ -102,10 +102,10 @@ void arena_hover_enemy_update(struct Moby *moby) {
         break;
     case 10:
         if (arena_hover_enemy_check_token(moby) != 0) {
-            arena_hover_enemy_charge_step(moby, &pvars->point);
+            arena_hover_enemy_charge_step(moby, &pvars->target_info.position);
             hover_tilt_by_velocity(moby, zero_vector, 0.0f);
             arena_hover_enemy_ball_hit(moby, 0, 0.0f);
-            if (dist2_xy(&moby->position, &pvars->point) > 225.0f) {
+            if (dist2_xy(&moby->position, &pvars->target_info.position) > 225.0f) {
                 arena_hover_enemy_set_state((s32)moby, 7);
             }
         }
@@ -120,7 +120,7 @@ void arena_hover_enemy_update(struct Moby *moby) {
         point = moby->position;
         point.z = point.z + 0.8f;
         if (timer_tick_short(&pvars->timer) != 0 || coll_sphere_push(point_ptr, 0, moby, 0.9f) != 0) {
-            explosion_spawn(position, 0, 5, 0xA, 0xA, 3, 0x14, 0, 0.3f, 0.0f, (f32)pvars->damage, 1.0f,
+            explosion_spawn(position, 0, 5, 0xA, 0xA, 3, 0x14, 0, 0.3f, 0.0f, (f32)pvars->damage_record.damage2, 1.0f,
                               0, 0, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF,
                               0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
             crate_debris_spawn(moby, 0x1F, zero_vector, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23,
@@ -148,14 +148,14 @@ void arena_hover_enemy_reset(s32);
 void arena_hover_enemy_init(struct Moby *moby) {
     struct ArenaHoverEnemyL07Vars *pvars = moby->pvar;
     s32 kind = arena_get_mode(moby);
-    struct ArenaHoverEnemyHealthBlock *health_block = &pvars->health_before;
+    struct ArenaHoverEnemyHealthBlock *health_block = &pvars->damage_record.health;
     f32 scale = annihilation_mode_scale(kind);
 
-    health_block->health_before = pvars->life * scale;
-    pvars->health_before = health_block->health_before;
-    health_block->unk_14 = pvars->unk_134 * scale;
-    health_block->unk_15 = pvars->damage * scale;
-    health_block->unk_16 = pvars->unk_136 * scale;
+    health_block->health_before = pvars->damage_record.max_health * scale;
+    pvars->damage_record.health = health_block->health_before;
+    health_block->unk_14 = pvars->damage_record.damage * scale;
+    health_block->unk_15 = pvars->damage_record.damage2 * scale;
+    health_block->unk_16 = pvars->damage_record.damage3 * scale;
     if (kind == 1 || kind == 3) {
         moby_class_change(moby, 0x1D88, 0x19D2);
     }
@@ -166,19 +166,19 @@ void arena_hover_enemy_init(struct Moby *moby) {
     pvars->unk_11C = 0;
     pvars->reaction.state = 5;
     pvars->reaction.behavior = 255;
-    pvars->reaction.start_animation = 255;
-    pvars->reaction.unk_12 = 255;
-    pvars->unk_30 = 0.8f;
-    pvars->unk_34 = -0.3f;
-    pvars->unk_40 = 3.1415927f;
-    pvars->unk_60 = 0.7853982f;
-    pvars->unk_5C = 0.00392f;
+    pvars->reaction.light_hit_sequence = 255;
+    pvars->reaction.heavy_hit_sequence = 255;
+    pvars->walker_radius = 0.8f;
+    pvars->clearance = -0.3f;
+    pvars->max_slope = 3.1415927f;
+    pvars->turn_limit = 0.7853982f;
+    pvars->gravity = 0.00392f;
     walker_set_params(moby, 0.0048f, 0.24000001f, 0.0025132743f, 0.12566371f);
     pvars->unk_244 = arena_hover_enemy_activate;
     pvars->unk_248 = arena_hover_enemy_reset;
-    pvars->unk_25D = 6;
-    pvars->unk_24C = -1;
-    pvars->unk_25F = 7;
+    pvars->b25d = 6;
+    pvars->h24c = -1;
+    pvars->b25f = 7;
     arena_hover_enemy_reset((s32)moby);
 }
 /* localdecomp:end func_L07_003AE410 */
@@ -217,17 +217,17 @@ void arena_hover_enemy_common(struct Moby *moby) {
     if (moby->state == 1 || moby->state == 0xE) {
         return;
     }
-    health_before = pvars->health_before;
+    health_before = pvars->damage_record.health;
     hit = damage_queue_get(moby, 0x10000, 0);
     if (enemy_take_hit(moby, &pvars->reaction, 0, 0, 0) != 0) {
-        arena_record_damage(pvars->controller, health_before, pvars->health_before);
+        arena_record_damage(pvars->controller, health_before, pvars->damage_record.health);
     }
-    if (pvars->unk_108 == 1) {
+    if (pvars->ground_material == 1) {
         crate_debris_spawn(moby, 0x1F, zero_vector, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
         explosion_spawn(&moby->position, 0, 5, 10, 10, 3, 20, 0, 0.3f, 0.0f, 0.0f, 2.0f, 0, 0, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
         enemy_group_kill(moby);
     } else {
-        if (pvars->health_before <= 0.0f) {
+        if (pvars->damage_record.health <= 0.0f) {
             if (hit != 0 && 0.0f < vec3_dot(&hit->momentum, &hit->momentum)) {
                 pitch = -fast_atan2(vec_length_xy(&hit->momentum), hit->momentum.z);
                 max_pitch = 0.34906584f;
@@ -246,7 +246,7 @@ void arena_hover_enemy_common(struct Moby *moby) {
             enemy_group_kill(moby);
             return;
         }
-        if (pvars->unk_14E != 0 || pvars->unk_150 != 0 || pvars->unk_12E == 2) {
+        if (pvars->damage_record.swallowed != 0 || pvars->damage_record.sucked_in != 0 || pvars->damage_record.life_state == 2) {
             enemy_group_kill(moby);
             return;
         }

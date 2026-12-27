@@ -70,20 +70,20 @@ s32 beam_cannon_mode_update_us(struct BeamCannonModeRecord *a0, struct BeamCanno
         } else {
             a1->angle = 0.0f;
             a1->yaw = 0.0f;
-            if (a0->unk_20 == 2) {
+            if (a0->state == 2) {
                 moby_set_state(a0, 3, -1);
                 return 1;
             }
             goto check6;
         }
     }
-    if (a0->unk_20 == 2) {
+    if (a0->state == 2) {
         beam_cannon_pick_random_aim(a0, a1);
         moby_set_state(a0, 3, -1);
                 return 1;
     }
 check6:
-    if (a0->unk_20 == 6) {
+    if (a0->state == 6) {
         goto state1;
     }
     return 0;

@@ -37,17 +37,17 @@ typedef struct {
  * the parent, and blends animation 1 or 0 depending on a flag in the parent's vars. */
 void laser_emitter_second_model_update_us(struct LaserEmitterSecondRecord *a0) {
     u8 *p;
-    if ((a0->unk_34 & 0x80) == 0) {
-        p = a0->unk_B8;
-        *(vu0_q *)&a0->unk_10 = ((LaserEmitterModelUpdate2DataView *)p)->unk_10;
-        *(vu0_q *)&a0->unk_F0 = ((LaserEmitterModelUpdate2DataView *)p)->unk_F0;
-        copy_memory_aligned_us(a0->unk_C0, p + 0xC0, 0x30);
-        if (((LaserEmitterSecondRecordUnkB8Unk68 *)((LaserEmitterSecondRecordUnkB8 *)a0->unk_B8)->unk_68)->unk_18 != 0) {
-            if (a0->unk_43 != 1) {
+    if ((a0->mode_flags & 0x80) == 0) {
+        p = a0->parent;
+        *(vu0_q *)&a0->position = ((LaserEmitterModelUpdate2DataView *)p)->unk_10;
+        *(vu0_q *)&a0->rotation = ((LaserEmitterModelUpdate2DataView *)p)->unk_F0;
+        copy_memory_aligned_us(a0->matrix, p + 0xC0, 0x30);
+        if (((LaserEmitterSecondRecordUnkB8Unk68 *)((LaserEmitterSecondRecordUnkB8 *)a0->parent)->unk_68)->unk_18 != 0) {
+            if (a0->cur_seq != 1) {
                 moby_anim_blend_us((struct Moby *)a0, 1, 0, 10);
             }
         } else {
-            if (a0->unk_43 != 0) {
+            if (a0->cur_seq != 0) {
                 moby_anim_blend_us((struct Moby *)a0, 0, 0, 10);
             }
         }

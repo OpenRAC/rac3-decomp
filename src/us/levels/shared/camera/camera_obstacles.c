@@ -108,13 +108,13 @@ void camera_obstacles_us(struct CameraObj *a0) {
     if (n > 0) {
         for (i = 0; i < n; i++) {
             CameraArmSweepView *m = D_L01_001EEB00_003E64E0[i];
-            if (m->unk_AA == 0x191F || m->unk_AA == 0x1920) {
+            if (m->o_class == 0x191F || m->o_class == 0x1920) {
                 camera_set_arm_sweep(self->idx, -1.0f, -1.0f, D_L01_001DF6C0_003E64E0);
             }
-            if (m->unk_98 != 0 && (!moby_damageable((char *)m) || m->unk_AA == 0xB6B)) {
-                if (m->unk_AA != 0x477 && m->unk_AA != 0xB && m->unk_AA != 0x1AD6 && m->unk_AA != 0x1ADA &&
-                    m->unk_AA != 0x1944 && m->unk_AA != 0x18DE && m->unk_AA != 0x1F89 && m->unk_AA != 0x1CAA &&
-                    m->unk_AA != 0x109E && m->unk_AA != 0x109F) {
+            if (m->unk_98 != 0 && (!moby_damageable((char *)m) || m->o_class == 0xB6B)) {
+                if (m->o_class != 0x477 && m->o_class != 0xB && m->o_class != 0x1AD6 && m->o_class != 0x1ADA &&
+                    m->o_class != 0x1944 && m->o_class != 0x18DE && m->o_class != 0x1F89 && m->o_class != 0x1CAA &&
+                    m->o_class != 0x109E && m->o_class != 0x109F) {
                     D_L01_002A4240_003E64E0[nsaved++] = m;
                     m->unk_98 = 0;
                 } else {
@@ -149,30 +149,30 @@ void camera_obstacles_us(struct CameraObj *a0) {
     }
     x = d->distance;
     if (x - e->unk_30 < 1.5f) {
-        e->unk_34 = 2000;
+        e->timer = 2000;
         e->unk_30 = x - 1.5f;
     }
     if (p->unk_54 != 0 && (p->unk_54->h86 == 4 || p->unk_54->h86 == 0x51)) {
         if (p->unk_454 < 10) {
-            e->unk_34 = 1700;
+            e->timer = 1700;
         }
     }
-    if (e->unk_3A != 0 || (!flag && ((e->unk_34 > 0 && e->unk_34 < 2000) ||
+    if (e->unk_3A != 0 || (!flag && ((e->timer > 0 && e->timer < 2000) ||
                                  (r->unk_134->f100 < 0.3f && r->unk_134->f104 < 0.3f)))) {
-        if (timer_tick_short_us(&e->unk_34)) {
+        if (timer_tick_short_us(&e->timer)) {
             e->unk_3A = 0;
         }
         if (e->unk_3A != 0) {
-            if (timer_tick_short_us(&e->unk_34)) {
+            if (timer_tick_short_us(&e->timer)) {
                 e->unk_3A = 0;
             }
         }
-        e->unk_30 = cosine_ease_us(0.0f, e->unk_30, (f32)e->unk_34 / 2000.0f);
+        e->unk_30 = cosine_ease_us(0.0f, e->unk_30, (f32)e->timer / 2000.0f);
     } else {
-        if (e->unk_34 >= 2001) {
-            timer_tick_short_us(&e->unk_34);
+        if (e->timer >= 2001) {
+            timer_tick_short_us(&e->timer);
         } else {
-            e->unk_34 = 2000;
+            e->timer = 2000;
         }
     }
     vec_set_length_us(d, d, d->distance - e->unk_30);

@@ -64,7 +64,7 @@ void arc_burst_update_us(struct Moby *o) {
                 if (t == 0) {
                     continue;
                 }
-                if ((((struct ArcBurstRecord *)*ps)->unk_34 & 0x4000) == 0) {
+                if ((((struct ArcBurstRecord *)*ps)->mode_flags & 0x4000) == 0) {
                     continue;
                 }
                 if (*ps == (u8 *)hero_us.body_moby) {
@@ -96,7 +96,7 @@ void arc_burst_update_us(struct Moby *o) {
                 cc.push.w = 5627.925f;
                 *(cc.unk_18) = 5;
                 *(cc.unk_19) = 3;
-                cc.unk_1A = ((struct ArcBurstRecord *)*ps)->unk_AA;
+                cc.unk_1A = ((struct ArcBurstRecord *)*ps)->oclass;
                 damage_queue(*ps, &cc);
             }
         }

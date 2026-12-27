@@ -107,7 +107,7 @@ void cutscene_screen_setup_us(CutsceneScreenQuad *l, struct Picture *a1, s32 a2,
             vec_add_ba(&D_L01_002E6920.buf[base + j], &D_L01_002E6920.buf[base + j], &a4->position);
             vec_add_ba(&D_L01_002E6920.buf[base + j], &D_L01_002E6920.buf[base + j], &cutscene_screen_offset);
         }
-        if (a1 != 0 && a1->picture <= playing_scene_us.frame && playing_scene_us.frame <= a1->unk_04) {
+        if (a1 != 0 && a1->picture <= playing_scene_us.frame && playing_scene_us.frame <= a1->frame) {
             cutscene_screen_picture_save(D_L01_002E6920.buf + base, (s32)a1);
             draw_callback2_add(cutscene_screen_picture_draw, 0);
             if (a1->unk_14 == 0) {

@@ -58,16 +58,16 @@ struct FinalBossExplosionParams {
 
 /* Used by final_boss_moby_swap_update. */
 struct FinalBossMobyVars {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
+    /* 0x00 */ s32 moby_index;
+    /* 0x04 */ s32 moby_index2;
     /* 0x08 */ s32 cuboid_index;
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ s32 unk_10;
+    /* 0x0C */ s32 moby_index3;
+    /* 0x10 */ s32 moby_index4;
 };
 
 /* Used by final_boss_orb_draw_glow. */
 struct FinalBossOrbRecord {
-    /* 0x000 */ f32 unk_00;
+    /* 0x000 */ f32 spin;
     /* 0x004 */ f32 unk_04;
     /* 0x008 */ u8 unk_08[0x24];
     /* 0x02C */ f32 unk_2C;
@@ -80,18 +80,18 @@ struct FinalBossTickRecord {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ vu0_v4 unk_10;
     /* 0x20 */ u8 unk_20[0x11];
-    /* 0x31 */ u8 unk_31;
+    /* 0x31 */ u8 in_view;
     /* 0x32 */ u8 unk_32[0x36];
-    /* 0x68 */ void *unk_68;
+    /* 0x68 */ void *pvar;
     /* 0x6C */ u8 unk_6C[3];
-    /* 0x6F */ u8 unk_6F;
+    /* 0x6F */ u8 shadow_range;
     /* 0x70 */ u8 unk_70[0x26];
     /* 0x96 */ u16 counter;
 };
 
 /* Used by red_orb_glow_draw_us. */
 struct RedOrbGlowRecord {
-    /* 0x000 */ f32 unk_00;
+    /* 0x000 */ f32 roll;
     /* 0x004 */ f32 unk_04;
     /* 0x008 */ u8 unk_08[0x24];
     /* 0x02C */ f32 unk_2C;

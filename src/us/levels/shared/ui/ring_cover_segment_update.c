@@ -22,8 +22,8 @@ void ring_cover_segment_update_us(struct RingCoverSegmentRecord *obj) {
     }
     { s32 time=D_001DF540_sda;
     s32 period=120;
-    obj->unk_34&=0xFF7F;
-    obj->unk_78=PulseColor(0x55200000,0x55100000,(time%period)*6.2831855f/(f32)period-3.1415927f);
+    obj->mode_flags&=0xFF7F;
+    obj->glow_color=PulseColor(0x55200000,0x55100000,(time%period)*6.2831855f/(f32)period-3.1415927f);
     }
 }
 /* localdecomp:end func_L03_003B7BF8 */

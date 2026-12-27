@@ -37,10 +37,10 @@ typedef struct {
 } GetInfoRequest;
 typedef struct {
     u8 pad00[0xF4];
-    u8 unk_F4;
+    u8 info_pending;
     u8 padF5[3];
-    u8 unk_F8[0x18];
-    s32 unk_110;
+    u8 info_reply[0x18];
+    s32 info_status;
 } GetInfoState;
 
 extern s32 mp_strcpy_us(void *, s32);
@@ -64,12 +64,12 @@ void *mp_channel_get_info_us(GetInfoState *channels, s32 world_id) {
     loc.unk_00 = mp_channel_message_id_us[0];
     mp_strcpy_us(loc.unk_15, x);
     loc.world_id = world_id;
-    channels->unk_F4 = 1;
+    channels->info_pending = 1;
     p->pending = 1;
     ok = 1;
     p->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
     net_set_request_status_us(medius_send_channel_info_us(&loc, mp_channel_info_reply_forwarder_us, 0));
-    while (channels->unk_F4 != 0) {
+    while (channels->info_pending != 0) {
         if (net_get_request_status_us() != 0 || mp_network_state_us.error != 0) {
             p->error = 0x4A;
             if (p->first_error == 0) {
@@ -87,10 +87,10 @@ void *mp_channel_get_info_us(GetInfoState *channels, s32 world_id) {
         }
     }
     p->pending = 0;
-    channels->unk_F4 = 0;
+    channels->info_pending = 0;
     r = 0;
     if (ok != 0) {
-        r = channels->unk_110 != 0 ? 0 : channels->unk_F8;
+        r = channels->info_status != 0 ? 0 : channels->info_reply;
     }
     return r;
 }

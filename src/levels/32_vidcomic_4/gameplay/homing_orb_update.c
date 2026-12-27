@@ -149,7 +149,7 @@ void homing_orb_explode(void *moby_ptr) {
     struct SoundSlot *sound_slot;
 
     if (moby_state_entered(moby) != 0) {
-        pvars->unk_18 = homing_orb_explode_frames;
+        pvars->timer = homing_orb_explode_frames;
         damage_record_init(buf, moby, zero_vector, 1, 0, 20.0f);
         ((HomingOrbUpdateBuf *)buf)->unk_14 |= 0x30001;
         ball_damage(&moby->position, 1, moby, buf, homing_orb_blast_radius);
@@ -163,7 +163,7 @@ void homing_orb_explode(void *moby_ptr) {
         pvars->slot = -1;
         light_release(pvars->light_handle);
     }
-    if (timer_tick(&pvars->unk_18) != 0) {
+    if (timer_tick(&pvars->timer) != 0) {
         moby_remove(moby);
     }
 }

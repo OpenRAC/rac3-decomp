@@ -168,7 +168,7 @@ void vidcomic_l36_boss_update(struct Moby *moby) {
         break;
     case 1:
         if (moby_state_entered((u8 *)moby)) {
-            pvars->unk_D0 = vidcomic_l36_boss_arrival_circle_frames;
+            pvars->timer = vidcomic_l36_boss_arrival_circle_frames;
             moby->class_byte = 0;
             if (moby->cur_seq != 1) {
                 moby_anim_blend(moby, 1, 0, vidcomic_l36_boss_hover_anim_blend_ticks);
@@ -177,23 +177,23 @@ void vidcomic_l36_boss_update(struct Moby *moby) {
             moby->mode_flags &= ~1;
         }
         if (moby->class_byte == 0) {
-            moby->opacity = (1.0f - (f32)pvars->unk_D0 / (f32)vidcomic_l36_boss_arrival_circle_frames) * 128.0f;
-            phase = angle_wrap_front((f32)(pvars->unk_D0 % vidcomic_l36_boss_hover_wave_period_frames) * 6.2831855f / (f32)vidcomic_l36_boss_hover_wave_period_frames);
+            moby->opacity = (1.0f - (f32)pvars->timer / (f32)vidcomic_l36_boss_arrival_circle_frames) * 128.0f;
+            phase = angle_wrap_front((f32)(pvars->timer % vidcomic_l36_boss_hover_wave_period_frames) * 6.2831855f / (f32)vidcomic_l36_boss_hover_wave_period_frames);
             pvars->unk_B0.x = lerp(pvars->unk_114, pvars->unk_118,
                                                vidcomic_l36_boss_arrival_circle_center + vidcomic_l36_boss_arrival_circle_radius * fast_cos(phase));
             ratchet = &hero;
             pvars->unk_B0.y = ratchet->pos.y;
             pvars->unk_B0.z = lerp(pvars->unk_11C, pvars->unk_120,
                                                vidcomic_l36_boss_arrival_circle_center + vidcomic_l36_boss_arrival_circle_radius * fast_sin(phase));
-            if (timer_tick(&pvars->unk_D0)) {
+            if (timer_tick(&pvars->timer)) {
                 pvars->unk_B0.x = lerp(pvars->unk_114, pvars->unk_118, 0.5f);
                 pvars->unk_B0.y = ratchet->pos.y;
                 pvars->unk_B0.z = lerp(pvars->unk_11C, pvars->unk_120, 0.5f);
-                pvars->unk_D0 = vidcomic_l36_boss_arrival_pause_frames;
+                pvars->timer = vidcomic_l36_boss_arrival_pause_frames;
                 moby->class_byte = 1;
             }
         } else if (moby->class_byte == 1) {
-            if (timer_tick(&pvars->unk_D0)) {
+            if (timer_tick(&pvars->timer)) {
                 if (moby->cur_seq != 3) {
                     moby_anim_blend(moby, 3, 0, vidcomic_l36_boss_hover_anim_blend_ticks);
                 }
@@ -218,8 +218,8 @@ void vidcomic_l36_boss_update(struct Moby *moby) {
                 moby->collision = 0;
                 moby->mode_flags = (moby->mode_flags | 0x41) & ~0x1000;
                 moby_sounds_stop((u8 *)moby, 1);
-                h = pvars->unk_34;
-                t = (((VidcomicL36BossBodyVars *)((VidcomicL36BossVarsMoby *)pvars->moby)->unk_68))->unk_04;
+                h = pvars->max_health;
+                t = (((VidcomicL36BossBodyVars *)((VidcomicL36BossVarsMoby *)pvars->moby)->pvar))->unk_04;
                 vidcomic_l36_boss_bar_max_health = h;
                 vidcomic_l36_boss_bar_health = h;
                 vidcomic_l36_boss_body_bar_max_health_1 = t;
@@ -293,10 +293,10 @@ void vidcomic_l36_boss_update(struct Moby *moby) {
                 if (moby->cur_seq != 1) {
                     moby_anim_blend(moby, 1, 0, vidcomic_l36_boss_hover_anim_blend_ticks);
                 }
-                pvars->unk_D0 = vidcomic_l36_boss_hover_idle_frames;
+                pvars->timer = vidcomic_l36_boss_hover_idle_frames;
             }
             pvars->unk_B0 = hero_position;
-            if (timer_tick(&pvars->unk_D0)) {
+            if (timer_tick(&pvars->timer)) {
                 vidcomic_boss_pick_attack(moby);
             }
             break;
@@ -310,15 +310,15 @@ void vidcomic_l36_boss_update(struct Moby *moby) {
                 vidcomic_boss_pick_spot(moby, 5);
                 moby_set_triggered(pvars->moby2, 1);
                 (((VidcomicL36BossPartnerVars *)((VidcomicL36BossVarsMoby2 *)pvars->moby2)->unk_68))->unk_78 = D_L36_001DD404;
-                pvars->unk_D0 = 5;
+                pvars->timer = 5;
             }
             if (pvars->counter) {
-                if (timer_tick(&pvars->unk_D0)) {
+                if (timer_tick(&pvars->timer)) {
                     vidcomic_boss_pick_attack(moby);
                 }
-            } else if (timer_tick(&pvars->unk_D0) && (pvars->moby2)[0x20] == 0x42) {
+            } else if (timer_tick(&pvars->timer) && (pvars->moby2)[0x20] == 0x42) {
                 pvars->counter = pvars->counter + 1;
-                pvars->unk_D0 = vidcomic_l36_boss_command_recover_frames;
+                pvars->timer = vidcomic_l36_boss_command_recover_frames;
                 if (moby->cur_seq != 1) {
                     moby_anim_blend(moby, 1, 0, vidcomic_l36_boss_hover_anim_blend_ticks);
                 }
@@ -332,12 +332,12 @@ void vidcomic_l36_boss_update(struct Moby *moby) {
                     moby_anim_blend(moby, 3, 0, vidcomic_l36_boss_hover_anim_blend_ticks);
                 }
                 vidcomic_boss_pick_spot(moby, 7);
-                pvars->unk_D0 = vidcomic_l36_boss_hover_summon_interval_frames;
+                pvars->timer = vidcomic_l36_boss_hover_summon_interval_frames;
             }
-            if (timer_tick(&pvars->unk_D0)) {
+            if (timer_tick(&pvars->timer)) {
                 if (pvars->counter < vidcomic_l36_boss_hover_summon_count) {
                     vidcomic_enemy_spawn(cuboid_table +
-                                          ((((VidcomicL36BossBodyVars *)((VidcomicL36BossVarsMoby *)pvars->moby)->unk_68))->unk_84[pvars->counter % 2]
+                                          ((((VidcomicL36BossBodyVars *)((VidcomicL36BossVarsMoby *)pvars->moby)->pvar))->unk_84[pvars->counter % 2]
                                            << 7) +
                                           0x30,
                                       -1);
@@ -345,9 +345,9 @@ void vidcomic_l36_boss_update(struct Moby *moby) {
                         if (moby->cur_seq != 1) {
                             moby_anim_blend(moby, 1, 0, vidcomic_l36_boss_hover_anim_blend_ticks);
                         }
-                        pvars->unk_D0 = vidcomic_l36_boss_hover_summon_recover_frames;
+                        pvars->timer = vidcomic_l36_boss_hover_summon_recover_frames;
                     } else {
-                        pvars->unk_D0 = vidcomic_l36_boss_hover_summon_interval_frames;
+                        pvars->timer = vidcomic_l36_boss_hover_summon_interval_frames;
                     }
                 } else {
                     vidcomic_boss_pick_attack(moby);
@@ -357,14 +357,14 @@ void vidcomic_l36_boss_update(struct Moby *moby) {
         case 2:
             if (pvars->unk_D4) {
                 pvars->unk_D4 = 0;
-                pvars->unk_D0 = vidcomic_l36_boss_piece_grab_interval_frames;
+                pvars->timer = vidcomic_l36_boss_piece_grab_interval_frames;
                 pvars->counter = 0;
                 if (moby->cur_seq != 3) {
                     moby_anim_blend(moby, 3, 0, vidcomic_l36_boss_hover_anim_blend_ticks);
                 }
                 vidcomic_boss_pick_spot(moby, 7);
             }
-            if (timer_tick(&pvars->unk_D0) && pvars->counter < vidcomic_l36_boss_piece_grab_count) {
+            if (timer_tick(&pvars->timer) && pvars->counter < vidcomic_l36_boss_piece_grab_count) {
                 if (pvars->unk_134[pvars->counter] == 0) {
                     struct VidcomicL36BossPieceGrabSkips tbl = vidcomic_l36_boss_piece_grab_skips;
 
@@ -375,12 +375,12 @@ void vidcomic_l36_boss_update(struct Moby *moby) {
                     if (moby->cur_seq != 1) {
                         moby_anim_blend(moby, 1, 0, vidcomic_l36_boss_hover_anim_blend_ticks);
                     }
-                    pvars->unk_D0 = vidcomic_l36_boss_piece_attack_recover_frames;
+                    pvars->timer = vidcomic_l36_boss_piece_attack_recover_frames;
                 } else {
-                    pvars->unk_D0 = vidcomic_l36_boss_piece_grab_interval_frames;
+                    pvars->timer = vidcomic_l36_boss_piece_grab_interval_frames;
                 }
             }
-            if (pvars->unk_D0 == 0 && pvars->unk_134[0] == 0 && pvars->unk_134[1] == 0 &&
+            if (pvars->timer == 0 && pvars->unk_134[0] == 0 && pvars->unk_134[1] == 0 &&
                 pvars->unk_134[2] == 0 && pvars->unk_134[3] == 0) {
                 vidcomic_boss_pick_attack(moby);
             }
@@ -443,9 +443,9 @@ void vidcomic_l36_boss_update(struct Moby *moby) {
         }
         if ((pvars->moby)[0x20] != 0x42) {
             if (pvars->unk_EC == 0) {
-                vidcomic_l36_boss_body_bar_health_1 = (((VidcomicL36BossBodyVars *)((VidcomicL36BossVarsMoby *)pvars->moby)->unk_68))->unk_00 < 0.0f ? 0.0f : (((VidcomicL36BossBodyVars *)((VidcomicL36BossVarsMoby *)pvars->moby)->unk_68))->unk_00;
+                vidcomic_l36_boss_body_bar_health_1 = (((VidcomicL36BossBodyVars *)((VidcomicL36BossVarsMoby *)pvars->moby)->pvar))->unk_00 < 0.0f ? 0.0f : (((VidcomicL36BossBodyVars *)((VidcomicL36BossVarsMoby *)pvars->moby)->pvar))->unk_00;
             } else {
-                vidcomic_l36_boss_body_bar_health_2 = (((VidcomicL36BossBodyVars *)((VidcomicL36BossVarsMoby *)pvars->moby)->unk_68))->unk_00 < 0.0f ? 0.0f : (((VidcomicL36BossBodyVars *)((VidcomicL36BossVarsMoby *)pvars->moby)->unk_68))->unk_00;
+                vidcomic_l36_boss_body_bar_health_2 = (((VidcomicL36BossBodyVars *)((VidcomicL36BossVarsMoby *)pvars->moby)->pvar))->unk_00 < 0.0f ? 0.0f : (((VidcomicL36BossBodyVars *)((VidcomicL36BossVarsMoby *)pvars->moby)->pvar))->unk_00;
             }
         } else if (pvars->unk_EC == 1) {
             vidcomic_l36_boss_body_bar_health_1 = 0.0f;
@@ -491,10 +491,10 @@ void vidcomic_l36_boss_update(struct Moby *moby) {
             (*(R_0034E8C0 **)&((struct Moby *)pvars->unk_100)->pvar)->unk_40[pvars->unk_108].unk_0C = 1.0f;
             (*(R_0034E8C0 **)&((struct Moby *)pvars->unk_100)->pvar)->unk_40[pvars->unk_104].unk_0C = 0.0f;
             D_L36_001DEEAC = 0;
-            moby_set_triggered(moby_array + pvars->unk_F8 * 0x100, 1);
-            pvars->unk_D0 = D_L36_001DD408;
+            moby_set_triggered(moby_array + pvars->moby_index * 0x100, 1);
+            pvars->timer = D_L36_001DD408;
         }
-        if (timer_tick(&pvars->unk_D0)) {
+        if (timer_tick(&pvars->timer)) {
             moby->opacity = 0x80;
             moby_set_state(moby, 1, -1);
         }
@@ -691,7 +691,7 @@ void vidcomic_boss_damage_update(struct Moby *moby) {
     s16 attacker_class;
 
     pvars = moby->pvar;
-    timer_tick(&pvars->unk_E8);
+    timer_tick(&pvars->timer);
     moby_colour_pulse_update(moby, pvars->unk_70);
     hit = damage_queue_get(moby, 0x10000, 0);
     if (hit != 0) {
@@ -699,9 +699,9 @@ void vidcomic_boss_damage_update(struct Moby *moby) {
         damage = hit->damage;
         if (0.0f < damage) {
             attacker_class = hit->attacker->oclass;
-            if (attacker_class != 0x167E && attacker_class != 0x1903 && attacker_class != 0x1644 && moby->state == 2 && pvars->unk_E8 <= 0) {
+            if (attacker_class != 0x167E && attacker_class != 0x1903 && attacker_class != 0x1644 && moby->state == 2 && pvars->timer <= 0) {
                 f32 push = vidcomic_l36_boss_hover_hit_push;
-                pvars->unk_E8 = vidcomic_l36_boss_hover_hit_cooldown_frames;
+                pvars->timer = vidcomic_l36_boss_hover_hit_cooldown_frames;
                 pvars->vidcomic_boss_bar_health = pvars->vidcomic_boss_bar_health - damage;
                 push_dir = hit->momentum;
                 vec_set_length(&push_dir, &push_dir, push);
@@ -781,21 +781,21 @@ typedef struct {
     char padE0[8];
     s32 unk_E8;
     s32 unk_EC;
-    s32 unk_F0;
+    s32 cuboid_index;
     u8 *unk_F4;
-    s32 unk_F8;
+    s32 moby_index;
     u8 *unk_FC;
     u8 *unk_100;
     char pad104[8];
-    s32 unk_10C;
+    s32 cuboid_index2;
     u8 *unk_110;
     f32 unk_114;
     f32 unk_118;
     f32 unk_11C;
     f32 unk_120;
-    s32 unk_124;
+    s32 moby_index2;
     u8 *unk_128;
-    s32 unk_12C;
+    s32 moby_index3;
     u8 *unk_130;
 } S_00350330;
 
@@ -820,14 +820,14 @@ void vidcomic_l36_boss_init(struct Moby *moby) {
     pvars->unk_DC = -1;
     pvars->unk_E8 = 0;
     pvars->unk_EC = 0;
-    pvars->unk_F4 = cuboid_table + pvars->unk_F0 * 0x80;
-    pvars->unk_FC = moby_array + pvars->unk_F8 * 0x100;
+    pvars->unk_F4 = cuboid_table + pvars->cuboid_index * 0x80;
+    pvars->unk_FC = moby_array + pvars->moby_index * 0x100;
     for (p = (struct Moby *)moby_list_head; p != 0; p = p->next) {
         if (p->oclass == 0x1B55) {
             pvars->unk_100 = (u8 *)p;
         }
     }
-    pvars->unk_110 = cuboid_table + pvars->unk_10C * 0x80;
+    pvars->unk_110 = cuboid_table + pvars->cuboid_index2 * 0x80;
     qzero(axis);
     axis[0] = 1.0f;
     pvars->unk_114 = ((struct VidcomicL36BossRecord2 *)pvars->unk_110)->unk_30 - vec3_dot(pvars->unk_110, axis);
@@ -836,8 +836,8 @@ void vidcomic_l36_boss_init(struct Moby *moby) {
     axis[2] = 1.0f;
     pvars->unk_11C = ((struct VidcomicL36BossRecord2 *)pvars->unk_110)->unk_38 - vec3_dot(pvars->unk_110 + 0x20, axis);
     pvars->unk_120 = ((struct VidcomicL36BossRecord2 *)pvars->unk_110)->unk_38 + vec3_dot(pvars->unk_110 + 0x20, axis);
-    pvars->unk_128 = moby_array + pvars->unk_124 * 0x100;
-    pvars->unk_130 = moby_array + pvars->unk_12C * 0x100;
+    pvars->unk_128 = moby_array + pvars->moby_index2 * 0x100;
+    pvars->unk_130 = moby_array + pvars->moby_index3 * 0x100;
     partner_pvars = ((struct VidcomicL36BossRecord6 *)pvars->unk_130)->partner_pvars;
     partner_pvars->unk_88 = pvars->unk_120;
     partner_pvars->unk_80 = pvars->unk_114 + 5.0f;

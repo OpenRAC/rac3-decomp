@@ -46,7 +46,7 @@ typedef struct {
     /* 0x30 */ s32 unk_30;
     /* 0x34 */ s32 moby_group_index;
     /* 0x38 */ s32 unk_38;
-    /* 0x3C */ s32 unk_3C;
+    /* 0x3C */ s32 moby_index;
     /* 0x40 */ u8 unk_40[1];
 } ControlNodeVars;
 extern void tie_hide_nearest(void *, s32);
@@ -75,8 +75,8 @@ void node_update(struct Moby *moby) {
         node_capture_count_red = 0;
         if (mp_match_settings_l40->options.nodes == 0) {
             tie_hide_nearest(moby, -1);
-            if (pvar->unk_3C >= 0) {
-                moby_remove(moby_array_0041DA00 + (pvar->unk_3C << 8));
+            if (pvar->moby_index >= 0) {
+                moby_remove(moby_array_0041DA00 + (pvar->moby_index << 8));
             }
             decor = moby_group_table[pvar->moby_group_index];
             while ((pvar->moby_group_index & 0xFF) != 0xFF && pvar->moby_group_index <= moby_group_last_index && decor != 0

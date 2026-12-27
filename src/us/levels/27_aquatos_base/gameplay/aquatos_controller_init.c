@@ -20,16 +20,16 @@ extern void moby_set_state(void *, s32, s32);
 /* localdecomp:start func_L27_0039FF38 */
 typedef struct {
     /* 0x00 */ u8 unk_00[4];
-    /* 0x04 */ s32 unk_04;
+    /* 0x04 */ s32 moby_index;
     /* 0x08 */ u8 unk_08[0xC];
     /* 0x14 */ s32 unk_14;
     /* 0x18 */ s32 unk_18;
     /* 0x1C */ s32 unk_1C;
-    /* 0x20 */ s32 unk_20;
+    /* 0x20 */ s32 slot;
     /* 0x24 */ s32 unk_24;
     /* 0x28 */ u8 unk_28[4];
     /* 0x2C */ s32 unk_2C;
-    /* 0x30 */ s32 unk_30;
+    /* 0x30 */ s32 flag;
     /* 0x34 */ s32 unk_34;
     /* 0x38 */ s32 unk_38;
     /* 0x3C */ u8 unk_3C[0x14];
@@ -51,7 +51,7 @@ typedef struct {
     /* 0x94 */ u8 unk_94[0x24];
     /* 0xB8 */ s32 unk_B8;
     /* 0xBC */ u8 unk_BC[0x20];
-    /* 0xDC */ s32 unk_DC;
+    /* 0xDC */ s32 counter;
 } S_17B0_D;
 extern u8 progress_flags_us[];
 extern s32 level_current_us;
@@ -79,42 +79,42 @@ void aquatos_controller_init_us(struct Moby *self) {
     e = (AquatosControllerUpdateView *)(D_L27_001DED1C_0039FF38 + (d->unk_90 << 8));
     d->unk_18 = 0;
     d->unk_14 = 0x12C;
-    d->unk_20 = -1;
+    d->slot = -1;
     d->unk_24 = -1;
     d->unk_1C = 0;
     d->unk_74 = 0;
     d->unk_6C = 0;
     d->unk_B8 = 0;
-    d->unk_DC = 0;
+    d->counter = 0;
     d->unk_80 = e->unk_10;
     e->unk_36 = 0x7F80;
     e->unk_10.z += -15.0f;
     moby_set_state(self, 1, 0);
     if (game_mode_cooldown_active() != 0) {
         d->unk_51 = 1;
-        *(vu0_q *)&((AquatosControllerUpdateView *)((d->unk_04 << 8) + (s32)D_L27_001DED1C_0039FF38))->unk_10 = ((AquatosControllerInitDataEntry *)D_L27_001DEE00_0039FF38)[d->unk_60].unk_30;
-        *(vu0_q *)&((AquatosControllerUpdateView *)((d->unk_04 << 8) + (s32)D_L27_001DED1C_0039FF38))->unk_F0 = ((AquatosControllerInitDataEntry *)D_L27_001DEE00_0039FF38)[d->unk_60].unk_70;
-        ((AquatosControllerUpdateView *)((d->unk_04 << 8) + (s32)D_L27_001DED1C_0039FF38))->unk_34 &= 0xFFBE;
-        ((AquatosControllerUpdateView *)((d->unk_04 << 8) + (s32)D_L27_001DED1C_0039FF38))->unk_34 |= ((AquatosControllerUpdateView *)((d->unk_04 << 8) + (s32)D_L27_001DED1C_0039FF38))->unk_24->unk_44 & 0x1000;
-        ((AquatosControllerUpdateView *)((d->unk_04 << 8) + (s32)D_L27_001DED1C_0039FF38))->unk_98 = ((AquatosControllerUpdateView *)((d->unk_04 << 8) + (s32)D_L27_001DED1C_0039FF38))->unk_24->unk_10;
-        ((AquatosControllerUpdateView *)((d->unk_04 << 8) + (s32)D_L27_001DED1C_0039FF38))->unk_34 &= 0xFFFD;
+        *(vu0_q *)&((AquatosControllerUpdateView *)((d->moby_index << 8) + (s32)D_L27_001DED1C_0039FF38))->unk_10 = ((AquatosControllerInitDataEntry *)D_L27_001DEE00_0039FF38)[d->unk_60].unk_30;
+        *(vu0_q *)&((AquatosControllerUpdateView *)((d->moby_index << 8) + (s32)D_L27_001DED1C_0039FF38))->unk_F0 = ((AquatosControllerInitDataEntry *)D_L27_001DEE00_0039FF38)[d->unk_60].unk_70;
+        ((AquatosControllerUpdateView *)((d->moby_index << 8) + (s32)D_L27_001DED1C_0039FF38))->unk_34 &= 0xFFBE;
+        ((AquatosControllerUpdateView *)((d->moby_index << 8) + (s32)D_L27_001DED1C_0039FF38))->unk_34 |= ((AquatosControllerUpdateView *)((d->moby_index << 8) + (s32)D_L27_001DED1C_0039FF38))->unk_24->unk_44 & 0x1000;
+        ((AquatosControllerUpdateView *)((d->moby_index << 8) + (s32)D_L27_001DED1C_0039FF38))->unk_98 = ((AquatosControllerUpdateView *)((d->moby_index << 8) + (s32)D_L27_001DED1C_0039FF38))->unk_24->unk_10;
+        ((AquatosControllerUpdateView *)((d->moby_index << 8) + (s32)D_L27_001DED1C_0039FF38))->unk_34 &= 0xFFFD;
         ((AquatosControllerUpdateView *)((d->unk_58 << 8) + (s32)D_L27_001DED1C_0039FF38))->unk_34 |= 0x41;
         ((AquatosControllerUpdateView *)((d->unk_58 << 8) + (s32)D_L27_001DED1C_0039FF38))->unk_34 &= 0xEFFF;
         ((AquatosControllerUpdateView *)((d->unk_58 << 8) + (s32)D_L27_001DED1C_0039FF38))->unk_98 = 0;
         moby_sounds_stop(D_L27_001DED1C_0039FF38 + (d->unk_58 << 8), 1);
     } else {
         d->unk_51 = 0;
-        ((AquatosControllerUpdateView *)((d->unk_04 << 8) + (s32)D_L27_001DED1C_0039FF38))->unk_34 |= 0x41;
-        ((AquatosControllerUpdateView *)((d->unk_04 << 8) + (s32)D_L27_001DED1C_0039FF38))->unk_34 &= 0xEFFF;
-        ((AquatosControllerUpdateView *)((d->unk_04 << 8) + (s32)D_L27_001DED1C_0039FF38))->unk_98 = 0;
-        moby_sounds_stop(D_L27_001DED1C_0039FF38 + (d->unk_04 << 8), 1);
-        ((AquatosControllerUpdateView *)((d->unk_04 << 8) + (s32)D_L27_001DED1C_0039FF38))->unk_34 |= 2;
+        ((AquatosControllerUpdateView *)((d->moby_index << 8) + (s32)D_L27_001DED1C_0039FF38))->unk_34 |= 0x41;
+        ((AquatosControllerUpdateView *)((d->moby_index << 8) + (s32)D_L27_001DED1C_0039FF38))->unk_34 &= 0xEFFF;
+        ((AquatosControllerUpdateView *)((d->moby_index << 8) + (s32)D_L27_001DED1C_0039FF38))->unk_98 = 0;
+        moby_sounds_stop(D_L27_001DED1C_0039FF38 + (d->moby_index << 8), 1);
+        ((AquatosControllerUpdateView *)((d->moby_index << 8) + (s32)D_L27_001DED1C_0039FF38))->unk_34 |= 2;
     }
     if (progress_flags_us[d->unk_2C + (level_current_us << 4)] & 0x80) {
         d->unk_50 = 1;
         moby_set_state(self, 4, 2);
     }
-    if (progress_flags_us[d->unk_30 + (level_current_us << 4)] & 0x80) {
+    if (progress_flags_us[d->flag + (level_current_us << 4)] & 0x80) {
         d->unk_52 = 1;
         moby_set_state(self, 5, 1);
     }

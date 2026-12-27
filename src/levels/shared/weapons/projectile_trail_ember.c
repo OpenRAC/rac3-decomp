@@ -173,7 +173,7 @@ void homing_l39_projectile_update(struct Moby *moby) {
     player_moby_lists_coll_off();
     if (hit != 0) {
         t = coll_result.moby;
-        if ((t != 0 && t != pvars->moby && t->oclass != 0x15A5) || coll_result.count > 0) {
+        if ((t != 0 && t != pvars->moby && t->oclass != 0x15A5) || coll_result.surface > 0) {
             src = &*(vu0_q *)&coll_result.pos;
             *(vu0_q *)&moby->position = *src;
             dir_from_angles(&path[1], pvars->length, moby->rotation.z, -moby->rotation.y);

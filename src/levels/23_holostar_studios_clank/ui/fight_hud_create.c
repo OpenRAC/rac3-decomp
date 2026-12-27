@@ -27,12 +27,12 @@ typedef struct {
     /* 0x020 */ f32 hero_health_ratio;
     /* 0x024 */ f32 opponent_health_ratio;
     /* 0x028 */ u8 pad28[0x44 - 0x28];
-    /* 0x044 */ s32 unk_44;
+    /* 0x044 */ s32 cuboid_index;
     /* 0x048 */ u8 pad48[0x50 - 0x48];
-    /* 0x050 */ s32 unk_50;
-    /* 0x054 */ s32 unk_54;
-    /* 0x058 */ s32 unk_58;
-    /* 0x05C */ s32 unk_5C;
+    /* 0x050 */ s32 cuboid_index2;
+    /* 0x054 */ s32 cuboid_index3;
+    /* 0x058 */ s32 cuboid_index4;
+    /* 0x05C */ s32 cuboid_index5;
     /* 0x060 */ u8 pad60[0x68 - 0x60];
     /* 0x068 */ s32 idle_line_timer;
     /* 0x06C */ u8 pad6C[4];
@@ -50,10 +50,10 @@ typedef struct {
 } HolostarFightVoiceVars;
 typedef struct {
     /* 0x000 */ u8 pad0[8];
-    /* 0x008 */ s32 unk_08;
-    /* 0x00C */ s32 unk_0C;
-    /* 0x010 */ struct Moby *unk_10;
-    /* 0x014 */ s32 unk_14;
+    /* 0x008 */ s32 moby_index;
+    /* 0x00C */ s32 boss_moby_index;
+    /* 0x010 */ struct Moby *owner;
+    /* 0x014 */ s32 flag;
     /* 0x018 */ s32 unk_18;
     /* 0x01C */ u8 pad1C[4];
     /* 0x020 */ f32 hero_health_ratio;
@@ -66,24 +66,24 @@ typedef struct {
     /* 0x064 */ s32 hold_timer;
     /* 0x068 */ u8 pad68[0x80 - 0x68];
     /* 0x080 */ s32 unk_80;
-    /* 0x084 */ s32 unk_84;
+    /* 0x084 */ s32 moby_index3;
     /* 0x088 */ s32 unk_88;
-    /* 0x08C */ s32 unk_8C;
+    /* 0x08C */ s32 cuboid_index;
     /* 0x090 */ s32 unk_90;
     /* 0x094 */ u8 pad94[0xB4 - 0x94];
-    /* 0x0B4 */ s32 unk_B4;
+    /* 0x0B4 */ s32 zone;
     /* 0x0B8 */ s32 unk_B8;
     /* 0x0BC */ u8 padBC[4];
     /* 0x0C0 */ s32 unk_C0;
-    /* 0x0C4 */ s32 unk_C4;
-    /* 0x0C8 */ s32 unk_C8;
-    /* 0x0CC */ s32 unk_CC;
+    /* 0x0C4 */ s32 cuboid_index4;
+    /* 0x0C8 */ s32 cuboid_index5;
+    /* 0x0CC */ s32 cuboid_index6;
     /* 0x0D0 */ u8 padD0[0x160 - 0xD0];
     /* 0x160 */ s32 queued_line;
     /* 0x164 */ s32 finished_line;
     /* 0x168 */ s32 current_line;
     /* 0x16C */ u8 pad16C[0x17C - 0x16C];
-    /* 0x17C */ s32 unk_17C;
+    /* 0x17C */ s32 track;
 } HolostarFightVars;
 
 extern s32 holostar_fight_phase1_entries;
@@ -233,22 +233,22 @@ void holostar_fight_update(struct Moby *moby)
         else
             ((struct HeroPosition *)hero_position)->unk_19DC = 0.0f;
         ((FightHudCreateMobyArray *)(((struct Moby *)moby_array)[vars->moby_index2].pvar))->unk_0C =
-            moby_is_triggered(moby_array + vars->unk_84 * 0x100);
+            moby_is_triggered(moby_array + vars->moby_index3 * 0x100);
         if (vars->finished_line == 0 || vars->finished_line == 1 || (vars->hold_timer >= 2 && vars->hold_timer < 10)) {
             holostar_fight_release_hero(moby);
             enemy_1be3_group_release(vars->group_90);
             vars->finished_line = -1;
             vars->current_line = -1;
         }
-        if (__builtin_fabsf(hero.pos.z - cuboid_array_holostar[vars->unk_C8].position.z) < 1.0f &&
-            __builtin_fabsf(((struct Moby *)moby_array)[vars->moby_index].position.z - cuboid_array_holostar[vars->unk_C4].position.z) < 1.0f) {
+        if (__builtin_fabsf(hero.pos.z - cuboid_array_holostar[vars->cuboid_index5].position.z) < 1.0f &&
+            __builtin_fabsf(((struct Moby *)moby_array)[vars->moby_index].position.z - cuboid_array_holostar[vars->cuboid_index4].position.z) < 1.0f) {
             if (point_in_cuboid(&hero.pos, vars->cuboid_index3, 0)) {
                 p = moby_array + (vars->moby_index << 8);
-                pos = cuboid_array_holostar[vars->unk_C4].position;
+                pos = cuboid_array_holostar[vars->cuboid_index4].position;
                 fight_moby_set_destination(p, pos);
             } else {
                 p = moby_array + (vars->moby_index << 8);
-                pos = cuboid_array_holostar[vars->unk_CC].position;
+                pos = cuboid_array_holostar[vars->cuboid_index6].position;
                 fight_moby_set_destination(p, pos);
             }
         }
@@ -303,7 +303,7 @@ void holostar_fight_update(struct Moby *moby)
         moby_set_state(moby, 6, -1);
         break;
     case 6:
-        p = moby_damage_record(moby_array + (vars->unk_0C << 8));
+        p = moby_damage_record(moby_array + (vars->boss_moby_index << 8));
         if (p != 0 && ((FightHudCreateData *)p)->unk_04 != 0) {
             ratio = *(f32 *)p / (f32)((FightHudCreateData *)p)->unk_04;
             if (ratio < 0.0f) ratio = 0.0f;
@@ -327,7 +327,7 @@ void holostar_fight_update(struct Moby *moby)
         }
         if (vars->finished_line == 0 || vars->finished_line == 1 || (vars->hold_timer >= 2 && vars->hold_timer < 10)) {
             holostar_fight_release_hero(moby);
-            holostar_boss_reset_stage(moby_array + (vars->unk_0C << 8));
+            holostar_boss_reset_stage(moby_array + (vars->boss_moby_index << 8));
             vars->finished_line = -1;
             vars->current_line = -1;
         }
@@ -335,7 +335,7 @@ void holostar_fight_update(struct Moby *moby)
             moby_set_state(moby, 7, -1);
         if (vars->finished_line == 0x1B)
             moby_set_state(moby, 8, -1);
-        holostar_fight_camera_update(moby, moby_array + (vars->unk_0C << 8));
+        holostar_fight_camera_update(moby, moby_array + (vars->boss_moby_index << 8));
         break;
     case 7:
         holostar_fight_hold_hero(moby, 2);
@@ -693,21 +693,21 @@ void holostar_fight_voice_update(struct Moby *controller)
             if (vars->current_line != 0 && vars->finished_line != 0) vars->queued_line = 0;
             vars->finished_line = -1;
         }
-        if (vars->unk_50 >= 0 && point_in_cuboid(hero_position, vars->unk_50, 0) != 0) {
+        if (vars->cuboid_index2 >= 0 && point_in_cuboid(hero_position, vars->cuboid_index2, 0) != 0) {
             if (vars->current_line != 2 && vars->finished_line != 2) vars->queued_line = 2;
-            vars->unk_50 = -1;
+            vars->cuboid_index2 = -1;
         }
-        if (vars->unk_54 >= 0 && point_in_cuboid(hero_position, vars->unk_54, 0) != 0) {
+        if (vars->cuboid_index3 >= 0 && point_in_cuboid(hero_position, vars->cuboid_index3, 0) != 0) {
             if (vars->current_line != 3 && vars->finished_line != 3) vars->queued_line = 3;
-            vars->unk_54 = -1;
+            vars->cuboid_index3 = -1;
         }
-        if (vars->unk_58 >= 0 && point_in_cuboid(hero_position, vars->unk_58, 0) != 0 && moby_group_count(vars->group2, -1, 0) == 0) {
+        if (vars->cuboid_index4 >= 0 && point_in_cuboid(hero_position, vars->cuboid_index4, 0) != 0 && moby_group_count(vars->group2, -1, 0) == 0) {
             if (vars->current_line != 7 && vars->finished_line != 7) vars->queued_line = 7;
-            vars->unk_58 = -1;
+            vars->cuboid_index4 = -1;
         }
-        if (vars->unk_5C >= 0 && point_in_cuboid(hero_position, vars->unk_5C, 0) != 0) {
+        if (vars->cuboid_index5 >= 0 && point_in_cuboid(hero_position, vars->cuboid_index5, 0) != 0) {
             if (vars->current_line != 0x14 && vars->finished_line != 0x14) vars->queued_line = 0x14;
-            vars->unk_5C = -1;
+            vars->cuboid_index5 = -1;
         }
         if (vars->group3 >= 0 && moby_group_count(vars->group3, -1, 0) == 0) {
             if (vars->current_line != 6 && vars->finished_line != 6) vars->queued_line = 6;
@@ -725,9 +725,9 @@ void holostar_fight_voice_update(struct Moby *controller)
             if (line != vars->current_line && line != vars->finished_line) vars->queued_line = line;
             vars->idle_line_timer = 1500;
         }
-        if (vars->unk_44 >= 0 && point_in_cuboid(hero_position, vars->unk_44, 0) != 0) {
+        if (vars->cuboid_index >= 0 && point_in_cuboid(hero_position, vars->cuboid_index, 0) != 0) {
             if (vars->current_line != 0x17 && vars->finished_line != 0x17) vars->queued_line = 0x17;
-            vars->unk_44 = -1;
+            vars->cuboid_index = -1;
         }
     } else if (controller->behavior == 2) {
         if (vars->finished_line == 0x10) {

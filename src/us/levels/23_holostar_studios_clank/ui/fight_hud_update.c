@@ -35,7 +35,7 @@ extern s32 gui_element_set_colour(s32, s32);
 void fight_hud_update_us(struct Moby *self)
 {
     struct FightHudVars *v = self->pvar;
-    struct Moby *m = moby_array_holostar_us + (v->unk_0C << 8);
+    struct Moby *m = moby_array_holostar_us + (v->moby_index << 8);
     struct FightHudL23Vars *mv = m->pvar;
     f32 f;
 

@@ -247,9 +247,9 @@ void hero_update_timers_mp(void *hero_arg) {
     timer_tick(&ratchet->timer_35C);
     timer_tick(&ratchet->timer_360);
     if ((Dec32_00624658(ratchet->state_type) ^ 0x14) != 0 && (Dec32_00624658(&ratchet->state) ^ 0x7A) != 0) {
-        (ratchet->unk_350)++;
+        (ratchet->counter)++;
     } else {
-        ratchet->unk_350 = 0;
+        ratchet->counter = 0;
     }
     hero_nametags_queue_mp(ratchet);
     if (ratchet->firing != 0) {
@@ -277,8 +277,8 @@ void hero_update_timers_mp(void *hero_arg) {
                 vec_set_length(v, v, 0.200000018f);
                 v[2] = 0.0800000057f;
                 attacker = 0;
-                if (ground_guber->unk_2D8 != 0) {
-                    attacker = ((HeroUpdateTimersGroundGuberUnk2D8 *)ground_guber->unk_2D8)->unk_2524;
+                if (ground_guber->hands_off_stick != 0) {
+                    attacker = ((HeroUpdateTimersGroundGuberUnk2D8 *)ground_guber->hands_off_stick)->unk_2524;
                 }
                 if (ratchet->ground_frames >= 9 &&
                     ((u8 *)ratchet->unk_2CC == 0 || ((struct Moby *)ratchet->unk_2CC)->oclass != 0x107C) &&
@@ -326,13 +326,13 @@ void hero_update_timers_mp(void *hero_arg) {
             }
             vec_scale(total_move, total_move, 1.0f / n);
             if (vec_length(total_move) < 0.0200000014f) {
-                (ratchet->unk_330)++;
+                (ratchet->stuck_frames)++;
             } else {
-                ratchet->unk_330 = 0;
+                ratchet->stuck_frames = 0;
             }
         }
     } else {
-        ratchet->unk_330 = 0;
+        ratchet->stuck_frames = 0;
     }
     hero_push_off_point_mp(ratchet);
     hero_point_local_mp(ratchet, &ratchet->body_center.x, 1, 0.0f, 0.0f, 0.7f);

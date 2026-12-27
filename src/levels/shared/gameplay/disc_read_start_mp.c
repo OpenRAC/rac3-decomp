@@ -13,12 +13,12 @@ extern u8 mp_stream_state[];
 s32 disc_read_start_mp(s32 buffer, s32 lba, s32 sectors)
 {
     struct MpStreamStateRecord *state = mp_stream_state;
-    if (state->unk_04 == 0 && sectors != 0) {
-        state->unk_18 = 0;
-        state->unk_1C = 0;
+    if (state->read_status == 0 && sectors != 0) {
+        state->read_callback = 0;
+        state->read_callback_arg = 0;
         if (sound_disc_read(lba, sectors, buffer, state->unk_40)) {
             state->buffer = buffer;
-            state->unk_04 = 1;
+            state->read_status = 1;
             state->second = lba;
             state->sectors = sectors;
             return sectors << 11;

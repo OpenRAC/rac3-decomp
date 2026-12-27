@@ -21,7 +21,7 @@ void moby_point_local(void *q, void *p, f32 a, f32 b, f32 c);
 void crew_leader_follow_seat(void *moby_ptr) {
     struct Moby *moby = moby_ptr;
     struct CrewLeaderFollowSeatVars *pvars = moby->pvar;
-    struct Moby *seat = moby_array + (pvars->unk_15C << 8);
+    struct Moby *seat = moby_array + (pvars->moby_index << 8);
     *(f32 *)&moby->rotation.z = seat->rotation.z;
     moby_point_local(seat, &moby->position, D_001DE820_sda, crew_leader_seat_offset_y[0], crew_leader_seat_offset_z[0]);
 }

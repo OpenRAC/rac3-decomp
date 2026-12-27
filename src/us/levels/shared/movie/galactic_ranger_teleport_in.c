@@ -8,7 +8,7 @@ extern void func_L01_00437698(u8 *, s32, f32 *);
 
 typedef struct {
     /* 0x000 */ u8 pad_00[0x550];
-    /* 0x550 */ u8 *unk_550;
+    /* 0x550 */ u8 *torso;
 } GalacticRangerTeleportInVars;
 
 
@@ -20,9 +20,9 @@ void galactic_ranger_teleport_in_us(struct Moby *object) {
 
     teleport_fade_start(object, &object->position, &object->rotation,
                        0, 2, 3, 0x2D, 0x2D, 0xFF8040, 0x8F1010);
-    if (vars->unk_550 != 0) {
+    if (vars->torso != 0) {
         func_L01_00437698(object, 0, position);
-        teleport_fade_start(vars->unk_550, (u8 *)position, &object->rotation,
+        teleport_fade_start(vars->torso, (u8 *)position, &object->rotation,
                            0, 2, 3, 0x2D, 0x2D, 0xFF8040, 0x8F1010);
     }
 }

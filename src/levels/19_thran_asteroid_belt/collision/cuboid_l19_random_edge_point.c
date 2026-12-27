@@ -128,7 +128,7 @@ void cuboid_faces_draw(struct Moby *moby) {
     s32 color;
     s32 i;
 
-    cuboid = (u8 *)cuboids + pvars->unk_00 * 0x80;
+    cuboid = (u8 *)cuboids + pvars->cuboid_index * 0x80;
     mat4_from_mat3(quad.r[0], cuboid);
     *(vu0_q *)quad.r[3] = *(vu0_q *)&cuboid->position;
     quad.r[3][3] = 1.0f;

@@ -56,30 +56,30 @@ void obani_path_enemy_update_us(struct Moby *a0)
     switch (a0->behavior) {
     case 0:
         if (moby_substate_entered(a0) != 0) {
-            v->unk_2D6 = rand_int_us(0, 0x1E);
+            v->react_delay = rand_int_us(0, 0x1E);
         }
         vec_rotate_axis_us(&a0->matrix[1], &a0->matrix[1], &a0->matrix[2], 0.03490658849477768f);
         vec_rotate_axis_us(a0->matrix, a0->matrix, &a0->matrix[2], 0.03490658849477768f);
-        if (v->unk_234 == 1) {
-            if (timer_tick_short_us(&v->unk_2D6) != 0) {
+        if (v->target_info.valid == 1) {
+            if (timer_tick_short_us(&v->react_delay) != 0) {
                 break;
             }
         }
-        if (v->unk_2D8 == 0) {
+        if (v->alerted == 0) {
             break;
         }
-        if (timer_tick_short_us(&v->unk_2D6) == 0) {
+        if (timer_tick_short_us(&v->react_delay) == 0) {
             break;
         }
-        v->unk_2D8 = 0;
-        if (v->unk_2D0 < 300) {
-            v->unk_2D0 = rand_int_us(0x1E0, 0x258);
+        v->alerted = 0;
+        if (v->give_up_timer < 300) {
+            v->give_up_timer = rand_int_us(0x1E0, 0x258);
         }
         break;
     case 1:
-        if (v->unk_234 == 1) {
+        if (v->target_info.valid == 1) {
             moby_set_state(a0, 3, 2);
-        } else if (v->unk_2D0 == 0) {
+        } else if (v->give_up_timer == 0) {
             moby_set_state(a0, 1, 0);
         }
         break;
@@ -92,7 +92,7 @@ void obani_path_enemy_update_us(struct Moby *a0)
         if (a0->prev_seq == 3 && (a0->anim_flags & 2) != 0 && a0->cur_seq != 0) {
             moby_anim_blend_us(a0, 0, 0, 2);
         }
-        if (v->unk_234 != 1) {
+        if (v->target_info.valid != 1) {
             moby_substate_entered(a0);
         }
         break;
@@ -104,11 +104,11 @@ void obani_path_enemy_update_us(struct Moby *a0)
             return;
         }
         if (r & 2) {
-            if (v->unk_234 == 1) {
+            if (v->target_info.valid == 1) {
                 moby_set_state(a0, 3, 2);
             } else {
                 moby_set_state(a0, 2, 1);
-                v->unk_2D0 = rand_int_us(0x244, 0x258);
+                v->give_up_timer = rand_int_us(0x244, 0x258);
             }
         }
         break;

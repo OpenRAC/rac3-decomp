@@ -169,8 +169,8 @@ void shotgun_update_us(struct Moby *a0) {
     m = *(ShotgunPvars **)&a0->pvar;
     if (a0->state == 0) {
         a0->state = 1;
-        m->unk_08 = 0;
-        m->unk_0A = 0;
+        m->timer3 = 0;
+        m->timer4 = 0;
         m->unk_4C = -1;
         mp_player_find_by_moby((u8 *)a0, (u8 **)&m->player_out);
     }
@@ -178,7 +178,7 @@ void shotgun_update_us(struct Moby *a0) {
         return;
     }
     o = m->player_out;
-    if (a0->state == 6 && timer_tick_short_us(&m->unk_04) != 0) {
+    if (a0->state == 6 && timer_tick_short_us(&m->timer) != 0) {
         moby_play_sound_mp(2, 0, a0);
         a0->state = 1;
     }
@@ -232,15 +232,15 @@ void shotgun_update_us(struct Moby *a0) {
         s32 v = o->unk_2524->cur_seq;
 
         if (v == ent_00546FE0(o, 2)->unk_0C || bonus_00546FE0(o) || aim_00546FE0(o)) {
-            m->unk_06 = shotgun_upgraded_fire_delay_us;
-            m->unk_08 = D_L39_0024B0B8_00546750;
-            m->unk_0A = shotgun_upgraded_beam_ticks_us;
+            m->timer2 = shotgun_upgraded_fire_delay_us;
+            m->timer3 = D_L39_0024B0B8_00546750;
+            m->timer4 = shotgun_upgraded_beam_ticks_us;
             m->unk_48 = 1;
         } else {
-            m->unk_06 = 2;
+            m->timer2 = 2;
             m->unk_48 = 0;
-            m->unk_08 = shotgun_flash_ticks_us;
-            m->unk_0A = shotgun_beam_ticks_us;
+            m->timer3 = shotgun_flash_ticks_us;
+            m->timer4 = shotgun_beam_ticks_us;
         }
         if (!net_00546FE0(o)) {
             Vec3f *v = &m->unk_54;
@@ -254,12 +254,12 @@ void shotgun_update_us(struct Moby *a0) {
         a0->state = 2;
         m->angle = func_L39_005B25C8_00546750();
         moby_anim_blend_us(a0, 2, 0, 0);
-        m->unk_20 = 1.0f / (f32)m->unk_08;
-        m->unk_24 = 1.0f / (f32)m->unk_0A;
+        m->unk_20 = 1.0f / (f32)m->timer3;
+        m->unk_24 = 1.0f / (f32)m->timer4;
         m->angle2 = func_L39_005B25C8_00546750();
         m->angle3 = func_L39_005B25C8_00546750();
-        m->unk_40 = shotgun_screen_glow_ticks_us;
-        m->unk_44 = 1.0f / (f32)m->unk_40;
+        m->timer5 = shotgun_screen_glow_ticks_us;
+        m->unk_44 = 1.0f / (f32)m->timer5;
     } else if (res == 4) {
         moby_play_sound_mp(4, 0, a0);
     }
@@ -268,18 +268,18 @@ void shotgun_update_us(struct Moby *a0) {
         rumble_stop(m->unk_4C, o->unk_2534);
         m->unk_4C = -1;
     }
-    if (m->unk_06 == 0) {
-        timer_tick_short_us(&m->unk_0A);
-        timer_tick_short_us(&m->unk_08);
-        timer_tick_us(&m->unk_40);
+    if (m->timer2 == 0) {
+        timer_tick_short_us(&m->timer4);
+        timer_tick_short_us(&m->timer3);
+        timer_tick_us(&m->timer5);
         {
-        unsigned long t8 = *(u32 *)&m->unk_08;
+        unsigned long t8 = *(u32 *)&m->timer3;
         if (t8 != 0) {
             draw_callback_add(weapon_muzzle_beam_draw_mp, a0);
         }
         }
     }
-    if ((a0->state == 2 || a0->state == 3) && timer_tick_short_us(&m->unk_06) != 0) {
+    if ((a0->state == 2 || a0->state == 3) && timer_tick_short_us(&m->timer2) != 0) {
         if (o->unk_1078 != 0) {
             aim_at_target((u8 *)o->unk_1078, &m->pos, &o->cam2, 1.0f);
             o->cam = o->cam2;
@@ -346,7 +346,7 @@ void shotgun_update_us(struct Moby *a0) {
             f32 range;
 
             a0->state = 6;
-            m->unk_04 = 0x1c;
+            m->timer = 0x1c;
             l.a = a0;
             l.w74 = 0x10001;
             l.w80 = 1;

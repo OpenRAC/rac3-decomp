@@ -26,14 +26,14 @@ typedef struct {
  * picks an animation and state (4, 6 or 7) and sets a random 0x244-0x258 timer, returning 1; for
  * level 0x1D it may switch to state 10. Otherwise returns 0. */
 s32 tyhrranoid_three_eyed_check_lost_target_us(struct TyhrranoidThreeEyedRecord *a0) {
-    struct TyhrranoidThreeEyedVars *pv = a0->unk_68;
+    struct TyhrranoidThreeEyedVars *pv = a0->pvar;
     TyhrranoidThreeEyedCheckLostTargetRow *row;
-    if (pv->unk_234 != 1 && moby_substate_entered(a0) == 0) {
+    if (pv->target_info.valid != 1 && moby_substate_entered(a0) == 0) {
         if (a0->group != 0xFF) {
             alert_group_e81e0(a0->group, 0);
         }
-        if (pv->unk_30C == -1) {
-            if (a0->unk_43 != 2) {
+        if (pv->path_index2 == -1) {
+            if (a0->cur_seq != 2) {
                 moby_anim_blend_us(a0, 2, 0, 10);
             }
             moby_set_state(a0, 4, 2);
@@ -41,13 +41,13 @@ s32 tyhrranoid_three_eyed_check_lost_target_us(struct TyhrranoidThreeEyedRecord 
                 moby_set_state(a0, 7, -1);
             }
             if (pv->unk_4E4 != 0) {
-                if (a0->unk_43 != 1) {
+                if (a0->cur_seq != 1) {
                     moby_anim_blend_us(a0, 1, 0, 10);
                 }
                 moby_set_state(a0, 4, 2);
             }
         } else {
-            if (a0->unk_43 != 0) {
+            if (a0->cur_seq != 0) {
                 moby_anim_blend_us(a0, 0, 0, 10);
             }
             moby_set_state(a0, 6, 2);
@@ -57,7 +57,7 @@ s32 tyhrranoid_three_eyed_check_lost_target_us(struct TyhrranoidThreeEyedRecord 
     }
     if (level_current_us == 0x1D && pv->unk_4D8 != 0 && pv->area_index_4D4 != -1
         && (row = shape_group_table_marcadia_us + pv->area_index_4D4 * 0x30, row->unk_32 != 0)) {
-        if (a0->unk_43 != 3) {
+        if (a0->cur_seq != 3) {
             moby_anim_blend_us(a0, 3, 0, 10);
         }
         moby_set_state(a0, 10, 4);

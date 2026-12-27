@@ -332,13 +332,13 @@ s32 front_sound_update_us(void) {
             } else {
                 Info_3A *inf = sl[i].info;
                 s32 c;
-                if (inf == 0 || (c = ((UpdateAllPadsView *)D_1A30B0_0039EE68)->tbl90[inf->unk_1C]) == -1 || c == 0) {
+                if (inf == 0 || (c = ((UpdateAllPadsView *)D_1A30B0_0039EE68)->tbl90[inf->bank_index]) == -1 || c == 0) {
                     sl[i].moby = 0;
                     sl[i].unk_40 = 0;
                     sl[i].state = 0;
                 } else {
                     sl[i].state = 1;
-                    func_13C0B8(((UpdateAllPadsView *)D_1A30B0_0039EE68)->tbl90[inf->unk_1C], inf->unk_1A,
+                    func_13C0B8(((UpdateAllPadsView *)D_1A30B0_0039EE68)->tbl90[inf->bank_index], inf->sound_id,
                                   vols[i] > 0x400 ? 0x400 : vols[i], a7, a8, a9, sound_slot_start_callback, &((UpdateAllPadsView *)D_1A30B0_0039EE68)->slots[i]);
                 }
             }

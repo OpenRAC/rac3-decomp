@@ -46,7 +46,7 @@ void phoenix_actor_flag_update(struct Moby *moby) {
     switch (moby->state) {
     case 0:
         if (story_flags[0x3D] != 0 && story_flags[0x85] == 0) {
-            cuboid = cuboids + (vars->unk_120 << 7);
+            cuboid = cuboids + (vars->cuboid_index << 7);
             moby->position = cuboid->position;
             moby->rotation = cuboid->angles;
             if (moby->cur_seq != 0) {

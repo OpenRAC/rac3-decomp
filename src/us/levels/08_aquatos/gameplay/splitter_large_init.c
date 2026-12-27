@@ -27,35 +27,35 @@ s32 splitter_large_init_us(void *arg) {
 
     p->position = m->position;
     p->angle = rand_angle_us();
-    p->unk_170 = 8;
-    p->unk_1A8 = 3;
-    p->unk_19C = 0.15f;
-    p->unk_190 = 0.5f;
-    p->unk_1DB = 0xFF;
-    p->unk_194 = 0.5f;
-    p->unk_1D7 = 1;
-    p->unk_1D8 = 0;
-    p->unk_1D9 = 0;
-    p->unk_1DA = 0;
-    p->unk_210 = 1.0f;
-    p->unk_70 = 0.5f;
-    p->unk_74 = 0.25f;
-    p->unk_78 = 1.0f;
-    p->unk_7C = 1.25f;
-    p->unk_80 = 1.6580628f;
-    p->unk_A0 = 0.34906584f;
-    p->unk_9C = 0.0027222223579883575f;
+    p->reaction.state = 8;
+    p->reaction.behavior = 3;
+    p->reaction.repel = 0.15f;
+    p->reaction.probe_range = 0.5f;
+    p->reaction.finish_frame = 0xFF;
+    p->reaction.probe_offset = 0.5f;
+    p->reaction.no_flinch = 1;
+    p->reaction.light_hit_key = 0;
+    p->reaction.heavy_hit_key = 0;
+    p->reaction.death_key = 0;
+    p->reaction.ground_snap = 1.0f;
+    p->walker.radius = 0.5f;
+    p->walker.clearance = 0.25f;
+    p->walker.step_up = 1.0f;
+    p->walker.step_down = 1.25f;
+    p->walker.max_slope = 1.6580628f;
+    p->walker.turn_limit = 0.34906584f;
+    p->walker.gravity = 0.0027222223579883575f;
     walker_set_params(m, 0.004444444552063942f, 0.06666667014360428f, 0.0069813174195587635f, 0.20943953096866608f);
-    p->unk_58 = 0x14;
-    p->unk_5A = 0xE;
-    if (p->unk_34 == 0) {
-        p->unk_34 = 1;
-        p->unk_30 = 1.0f;
+    p->damage.look_distance = 0x14;
+    p->damage.look_height = 0xE;
+    if (p->damage.max_health == 0) {
+        p->damage.max_health = 1;
+        p->damage.health = 1.0f;
     }
-    p->unk_40 = 1.0f;
-    p->unk_39 = 1;
-    p->unk_3E = 1;
-    p->unk_3F = 0;
+    p->damage.aim_height = 1.0f;
+    p->damage.hit_sound = 1;
+    p->damage.life_state = 1;
+    p->damage.suckable = 0;
     moby_set_state(m, 1, 0);
     if (m->cur_seq != 3) moby_anim_blend_us(m, 3, 0, 0);
     if ((p->unk_300 != -1 || p->unk_308 != -1) && level_current_us != 8) {

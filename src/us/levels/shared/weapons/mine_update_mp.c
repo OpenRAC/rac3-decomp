@@ -28,13 +28,13 @@ struct MineShotVarsMp {
     u8 pad36[0xA];
     f32 unk_40;                 /* 0x40 */
     u8 pad44[4];
-    s32 unk_48;                 /* 0x48 */
+    s32 timer;                 /* 0x48 */
     struct Moby *moby;         /* 0x4C */
     u8 unk_50;                  /* 0x50 */
     u8 unk_51;                  /* 0x51 */
     s16 unk_52;                 /* 0x52 */
     struct Moby *moby2;         /* 0x54 */
-    s32 unk_58;                 /* 0x58 */
+    s32 timer2;                 /* 0x58 */
     u8 pad5C[4];
     f32 unk_60;               /* 0x60 */
     f32 unk_64;               /* 0x64 */
@@ -338,7 +338,7 @@ void mine_update_mp_us(struct Moby *moby) {
             } else if (((struct Moby *)coll_result_mp_us.moby != 0 && player != 0
                         && (struct Moby *)coll_result_mp_us.moby != (struct Moby *)player->body_moby
                         && (struct Moby *)coll_result_mp_us.moby != (struct Moby *)(s32)moby->parent)
-                       || coll_result_mp_us.count > 0) {
+                       || coll_result_mp_us.surface > 0) {
                 if (vars->unk_50 != 0 || collision_hit_material_us() == 0 || vars->vel.z < -0.16333334f) {
                     moby->class_byte = 1;
                     *(vu0_q *)&moby->position = *(vu0_q *)&coll_result_mp_us.pos;
@@ -459,13 +459,13 @@ void mine_update_mp_us(struct Moby *moby) {
             }
             if (vars->unk_52 == 1) {
                 moby->position.z += 0.05f;
-                if (timer_tick_us(&vars->unk_48)) {
-                    vars->unk_48 = 7;
+                if (timer_tick_us(&vars->timer)) {
+                    vars->timer = 7;
                     vars->unk_52 = 2;
                 }
             } else if (vars->unk_52 == 2) {
                 moby->position.z -= 0.05f;
-                if (timer_tick_us(&vars->unk_48)) {
+                if (timer_tick_us(&vars->timer)) {
                     vars->unk_52 = 0;
                 }
             }
@@ -497,7 +497,7 @@ void mine_update_mp_us(struct Moby *moby) {
                 vec_sub_ba(&tA0, &coll_result_mp_us.corrected, &t90);
                 vec_add_ba(&moby->position, &moby->position, &tA0);
             }
-            if (timer_tick_us(&vars->unk_58)) {
+            if (timer_tick_us(&vars->timer2)) {
                 moby->class_byte = 1;
             }
         }

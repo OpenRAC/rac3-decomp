@@ -30,12 +30,12 @@ typedef struct {
 typedef struct {
     /* 0x00 */ u8 unk_00[0x11];
     /* 0x11 */ u8 unk_11[0x83];
-    /* 0x94 */ s32 unk_94;
-    /* 0x98 */ u8 unk_98;
+    /* 0x94 */ s32 port;
+    /* 0x98 */ u8 use_key;
     /* 0x99 */ char _p99[0x9B - 0x99];
-    /* 0x9B */ u8 unk_9B;
+    /* 0x9B */ u8 connecting;
     /* 0x9C */ char _p9C[0x9D - 0x9C];
-    /* 0x9D */ u8 unk_9D;
+    /* 0x9D */ u8 connected;
 } ConnectServerRecord24;
 void medius_init_connect_config_us(void *, s32, void *, s32, s32);
 void func_00183C2C(void *);
@@ -63,12 +63,12 @@ s32 mp_session_connect_server_us(ConnectServerRecord24 *arg0) {
     s32 i;
 
     g = mp_lobby_context_us;
-    medius_init_connect_config_us(&loc, 0, arg0->unk_11, arg0->unk_94, 1);
+    medius_init_connect_config_us(&loc, 0, arg0->unk_11, arg0->port, 1);
     loc.unk_F0 = 0xFF;
     loc.unk_F4 = mp_session_connected_us;
     loc.unk_F8 = 0;
     loc.unk_FC = 0;
-    if (arg0->unk_98 != 0) {
+    if (arg0->use_key != 0) {
         func_00183C2C(&tmp);
     } else {
         mp_memset_us(&tmp, 0, 0x40);
@@ -76,47 +76,47 @@ s32 mp_session_connect_server_us(ConnectServerRecord24 *arg0) {
     loc.unk_38 = tmp;
     r = 1;
     i = 1;
-    while (arg0->unk_9D == 0 && r != 0) {
-        g->unk_1C = 1;
+    while (arg0->connected == 0 && r != 0) {
+        g->pumping = 1;
         mp_net_pump_us();
-        g->unk_1C = 0;
-        arg0->unk_9B = 1;
+        g->pumping = 0;
+        arg0->connecting = 1;
         net_set_request_status_us(medius_connect_us(&loc, &res, 0));
-        g->unk_01 = 1;
-        g->unk_08 = divide_u64_us(timer_ticks_us(), 0x24000);
-        while (arg0->unk_9B != 0) {
+        g->pending = 1;
+        g->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
+        while (arg0->connecting != 0) {
             if (net_get_request_status_us() != 0 || mp_network_state_us->error != 0) {
-                g->unk_10 = 0x4E;
-                if (g->unk_14 == 0) {
-                    g->unk_14 = 0x4E;
+                g->error = 0x4E;
+                if (g->first_error == 0) {
+                    g->first_error = 0x4E;
                 }
                 r = 0;
                 break;
             }
-            g->unk_1C = 1;
+            g->pumping = 1;
             mp_net_pump_us();
-            g->unk_1C = 0;
+            g->pumping = 0;
             if (net_request_check_timeout_us((u8 *)g) == 0) {
                 r = 0;
                 break;
             }
         }
-        g->unk_01 = 0;
-        arg0->unk_9B = 0;
+        g->pending = 0;
+        arg0->connecting = 0;
         if (i++ >= 4) {
             break;
         }
     }
     if (r != 0) {
-        if (arg0->unk_9D == 0) {
-            g->unk_10 = 0x4E;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x4E;
+        if (arg0->connected == 0) {
+            g->error = 0x4E;
+            if (g->first_error == 0) {
+                g->first_error = 0x4E;
             }
             r = 0;
         } else {
-            g->unk_10 = 0;
-            g->unk_14 = 0;
+            g->error = 0;
+            g->first_error = 0;
             r = 1;
             func_L39_006D6328(g);
         }

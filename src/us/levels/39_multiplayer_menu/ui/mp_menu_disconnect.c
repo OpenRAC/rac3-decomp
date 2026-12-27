@@ -18,9 +18,9 @@ typedef struct S_00688108_obj {
     u8 pad0[0x110];
     s32 ids[44];
     s32 kinds[44];
-    s32 unk_270;
+    s32 current;
     u8 pad274[0x27C - 0x274];
-    s32 unk_27C;
+    s32 idle_frames;
 } S_00688108_obj;
 
 
@@ -75,14 +75,14 @@ void mp_menu_disconnect_us(S_00688108_obj *arg0, MpMenuNoticeHandlerView *net_st
     do {
         mp_net_pump_us();
         ez_net_ctl_get_status_us(b, disconnect_message, 0x40);
-        idx = arg0->unk_270;
+        idx = arg0->current;
         mp_menu_status_line_set_us(arg0->ids[idx], disconnect_message);
         if (mp_net_timer_elapsed() > 30000) {
             break;
         }
     } while (b->in.w[0x30 / 4] != 5);
     D_001DC1E4_sda->goto_id = 0x18;
-    arg0->unk_27C = 0;
+    arg0->idle_frames = 0;
     net_reset_room_data_us();
     net_clear_status_us();
     ((struct MpMenuManager *)D_001DC1E4_sda)->idle_disabled = saved;

@@ -32,7 +32,7 @@ void hover_drone_fall_us(struct Moby *moby) {
     p->velocity2.z -= 0.0041666668839752674f;
     __asm__("lqc2 $vf1, %1\n\tlqc2 $vf2, %2\n\tvadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0"
         : "=m"(*position) : "m"(*position), "m"(*velocity) : "vf1", "vf2");
-    if (timer_tick_short_us(&p->timer) || coll_sphere_push(position, 0, moby, p->unk_30)) {
+    if (timer_tick_short_us(&p->timer) || coll_sphere_push(position, 0, moby, p->walker.radius)) {
         D_L07_001E18B8_003E1430++;
         if (D_L07_001E18B8_003E1430 >= 5) skill_point_award(11);
         vec_set_length_us(&temp, velocity, 0.083333335816860199f);

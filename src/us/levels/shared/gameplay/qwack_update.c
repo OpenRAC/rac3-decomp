@@ -15,7 +15,7 @@ typedef struct {
     struct { u8 pad[0x20]; u8 state; } *target; /* 0x10 */
     f32 max;                   /* 0x14 */
     f32 left;                  /* 0x18 */
-    s16 unk_1C;                   /* 0x1C */
+    s16 timer2;                   /* 0x1C */
     s16 unk_1E;                   /* 0x1E */
     u8 pad_20[0x44 - 0x20];
     s32 timer;                 /* 0x44 */
@@ -134,7 +134,7 @@ void qwack_update_us(struct Moby *m) {
     } else if (level == 1) {
         *(s16 *)&m->bangles = 1;
     }
-    timer_tick_short_us(&vars->unk_1C);
+    timer_tick_short_us(&vars->timer2);
     active = 1;
     if ((*(Hero_0037EFC8 *)&hero_us).state == 0x1D) {
         if (timer_tick_us(&(*(Hero_0037EFC8 *)&hero_us).wait) == 0) {
@@ -181,8 +181,8 @@ void qwack_update_us(struct Moby *m) {
         if (vars->unk_1E == 0) {
             vars->unk_1E = 1;
         }
-        if (vars->unk_1C == 0) {
-            vars->unk_1C = 15;
+        if (vars->timer2 == 0) {
+            vars->timer2 = 15;
         }
         timer_tick_us(&vars->timer);
         if (vars->target != 0) {

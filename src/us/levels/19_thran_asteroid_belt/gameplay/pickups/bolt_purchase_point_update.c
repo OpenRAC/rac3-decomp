@@ -55,19 +55,19 @@ void bolt_purchase_point_update_us(struct BoltPurchasePointRecord *obj) {
     switch (obj->state) {
     case 0:
         if (gadget_pickup_item_owned_us[0] != 0)
-            obj->unk_7C &= ~1;
+            obj->bangles &= ~1;
         else
-            obj->unk_7C |= 1;
-        obj->unk_95 = 0;
-        obj->unk_96 = 0;
+            obj->bangles |= 1;
+        obj->behavior = 0;
+        obj->state_time = 0;
         moby_set_state(obj, 1, -1);
         break;
     case 1:
         if (gadget_pickup_item_owned_us[0] != 0) {
-            obj->unk_7C &= ~1;
+            obj->bangles &= ~1;
             break;
         }
-        if (((u8)obj->unk_7C ^ 1) & 1) {
+        if (((u8)obj->bangles ^ 1) & 1) {
             moby_set_state(obj, 3, -1);
             break;
         }
@@ -96,8 +96,8 @@ void bolt_purchase_point_update_us(struct BoltPurchasePointRecord *obj) {
             }
             if (player_bolts_us[0] >= 250000) {
                 if (message_slot_show(0, 0, 0xF02, 1, 0, 0, 0) != 0 && (hero_pad_us->pressed & 0x10)) {
-                    moby_set_triggered(D_L19_001DF71C_003D10C0 + (**(s32 **)&obj->unk_68 << 8), 1);
-                    obj->unk_7C &= ~1;
+                    moby_set_triggered(D_L19_001DF71C_003D10C0 + (**(s32 **)&obj->pvar << 8), 1);
+                    obj->bangles &= ~1;
                     message_slot_release(0, 0);
                     moby_set_state(obj, 3, -1);
                     player_bolts_us[0] -= 250000;
@@ -115,26 +115,26 @@ void bolt_purchase_point_update_us(struct BoltPurchasePointRecord *obj) {
             s = 1;
         else
             s = (hero_pad_us->held & 0x40) ? 2 : 0;
-        if (s != obj->unk_95) {
-            obj->unk_95 = s;
-            obj->unk_96 = 0;
+        if (s != obj->behavior) {
+            obj->behavior = s;
+            obj->state_time = 0;
         } else if (s != 0) {
-            obj->unk_96 = obj->unk_96 + 1;
+            obj->state_time = obj->state_time + 1;
         }
-        if (obj->unk_96 == 9000) {
-            if (obj->unk_95 == 1)
+        if (obj->state_time == 9000) {
+            if (obj->behavior == 1)
                 hud_message_show(bolt_purchase_anim13_message_first_us, 120);
-            else if (obj->unk_95 == 2)
+            else if (obj->behavior == 2)
                 hud_message_show(bolt_purchase_cross_message_first_us, 120);
-        } else if (obj->unk_96 == 10800) {
-            if (obj->unk_95 == 1)
+        } else if (obj->state_time == 10800) {
+            if (obj->behavior == 1)
                 hud_message_show(bolt_purchase_anim13_message_second_us, 120);
-            else if (obj->unk_95 == 2)
+            else if (obj->behavior == 2)
                 hud_message_show(bolt_purchase_cross_message_second_us, 120);
-            obj->unk_96 = 0;
+            obj->state_time = 0;
         }
     } else {
-        obj->unk_96 = 0;
+        obj->state_time = 0;
     }
 }
 /* localdecomp:end func_L19_003D10C0 */

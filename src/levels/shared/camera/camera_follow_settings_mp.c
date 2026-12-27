@@ -75,16 +75,16 @@ void camera_follow_settings_mp(MpFollowCameraObject *camera)
     if (st->unk_100 == 0x7E || st->unk_100 == 0x7A || st->unk_100 == 0x90) {
         p210->unk_4E = 1;
     }
-    if (st->unk_11C == 0 || p60->unk_114 != 0) {
+    if (st->unk_11C == 0 || p60->timer != 0) {
         t = p60->unk_110;
         if (t > 2.0f) {
             t = 2.0f;
         }
         p60->unk_104 = (D_L39_0024B690 - 0.002f) * (t * 0.5f) + 0.002f;
         if (st->unk_11C != 0) {
-            timer_tick(&p60->unk_114);
+            timer_tick(&p60->timer);
         } else {
-            p60->unk_114 = 12;
+            p60->timer = 12;
         }
     }
     if (st->unk_104 == 0x1E) {
@@ -175,8 +175,8 @@ void camera_follow_settings_mp(MpFollowCameraObject *camera)
         {
             MpFollowCameraVars *c = camera->cam;
             c->unk_16 = 0;
-            c->unk_12 = 0;
-            c->unk_14 = 0;
+            c->timer = 0;
+            c->timer2 = 0;
         }
     } else {
     pos = st->pos;
@@ -195,11 +195,11 @@ void camera_follow_settings_mp(MpFollowCameraObject *camera)
         }
         t = 1.0f - t;
         if (t < 0.3f) {
-            c->unk_12 = 0x1B;
+            c->timer = 0x1B;
         }
-        if (c->unk_12 != 0) {
-            if (timer_tick_short(&c->unk_12)) {
-                c->unk_14 = 0x25;
+        if (c->timer != 0) {
+            if (timer_tick_short(&c->timer)) {
+                c->timer2 = 0x25;
             }
             camera_look_blend_on(player);
             c->unk_16 = c->unk_16 + 1;
@@ -208,9 +208,9 @@ void camera_follow_settings_mp(MpFollowCameraObject *camera)
             }
             camera_look_springs_h(player, (f32)c->unk_16 / 25.0f * (0.04f - 0.015f) + 0.015f, 0.2f);
             D_L39_00242388[player] = 0.0f;
-        } else if (c->unk_14 != 0) {
-            timer_tick_short(&c->unk_14);
-            D_L39_00242388[player] = (f32)c->unk_14 / 37.0f * -0.85f + 0.85f;
+        } else if (c->timer2 != 0) {
+            timer_tick_short(&c->timer2);
+            D_L39_00242388[player] = (f32)c->timer2 / 37.0f * -0.85f + 0.85f;
             c->unk_16 = 0;
         } else {
             c->unk_16 = 0;
@@ -223,7 +223,7 @@ void camera_follow_settings_mp(MpFollowCameraObject *camera)
     if (count > 0) {
         for (k = 0; k < count; k++) {
             struct DamageRecord *o = moby_damage_record(coll_query_moby_list[k]);
-            if (o != 0 && (f32)o->unk_0B[2] != 0.0f) {
+            if (o != 0 && (f32)o->steers_camera != 0.0f) {
                 p260->unk_10 = 1;
                 break;
             }

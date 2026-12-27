@@ -83,7 +83,7 @@ void lava_l39_stream_update_us(struct Moby *self, s32 kind) {
     struct GetStateRecord *hero = p->ratchet;
     s32 index = p->index;
 
-    player_moby_lists_coll_on(hero->unk_2548);
+    player_moby_lists_coll_on(hero->team);
     for (n = 0; n < p->count; n++) {
         LavaStreamShot *shot = &((LavaStreamShot *)p->shots)[index];
         s32 previous;
@@ -142,7 +142,7 @@ void lava_l39_stream_update_us(struct Moby *self, s32 kind) {
                 }
                 qzero(&angles);
                 hit = coll_result_mp_us->object;
-                if (hit && hit != hero->unk_2524 &&
+                if (hit && hit != hero->body_moby &&
                     ((hit->mode_flags & 0x1000) ||
                      hit->pclass->kind == 5 ||
                      hit->oclass == 0x1099)) {
@@ -169,7 +169,7 @@ void lava_l39_stream_update_us(struct Moby *self, s32 kind) {
                     count = ball_damage_us(coll_result_mp_us->object + 0x10, 0x10, self, 0, 1.5f);
                     previous = index - 1;
                     for (i = 0; i < count; i++) {
-                        if (coll_query_moby_list_us[i] == hero->unk_2524) {
+                        if (coll_query_moby_list_us[i] == hero->body_moby) {
                             continue;
                         }
                         vec_sub_ab(&direction, coll_query_moby_list_us[i] + 0x10, &self->position);

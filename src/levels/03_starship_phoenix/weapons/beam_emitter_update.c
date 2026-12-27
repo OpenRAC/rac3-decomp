@@ -48,14 +48,14 @@ void beam_emitter_update(void *moby_arg) {
     f32 progress;
     beam_emitter_init(moby);
     if (moby->state != 1) return;
-    if (pvars->unk_20 != -1) {
+    if (pvars->moby_index != -1) {
         struct Moby *target;
         int idx = pvars->sound;
         struct SoundSlot *e;
         if (idx == -1 || (e = (struct SoundSlot *)(sound_slots_base + (idx << 7)), e->owner != moby) || e->state == 0) {
             pvars->sound = moby_play_sound(0, 4, moby);
         }
-        target = moby_array + (pvars->unk_20 << 8);
+        target = moby_array + (pvars->moby_index << 8);
         if (target != 0) {
             vec_sub_ba(&offset, &target->position, &moby->position);
             moby->rotation.z = fast_atan2(target->position.x - moby->position.x, target->position.y - moby->position.y);
@@ -78,8 +78,8 @@ void beam_emitter_update(void *moby_arg) {
         }
     }
     linked = 0;
-    if (pvars->unk_24 != -1) {
-        struct Moby *m = (struct Moby *)(moby_array + (pvars->unk_24 << 8));
+    if (pvars->moby_index2 != -1) {
+        struct Moby *m = (struct Moby *)(moby_array + (pvars->moby_index2 << 8));
         if (m != 0 && m->oclass == 0x18C0) {
             linked = 1;
             pvars->unk_48 = (*(BeamEmitterLinkVars **)&m->pvar)->unk_48 + pvars->unk_28;
@@ -106,7 +106,7 @@ void beam_emitter_update(void *moby_arg) {
 /* localdecomp:start func_L03_00395BF0 */
 #include "vu0.h"
 typedef struct {
-    /* 0x00 */ vu0_v4 unk_00;
+    /* 0x00 */ vu0_v4 start_position;
     /* 0x10 */ vu0_v4 unk_10;
     /* 0x20 */ u8 pad20[0xC];
     /* 0x2C */ s32 cuboid_index;
@@ -131,7 +131,7 @@ void beam_emitter_init(struct Moby *moby_arg) {
     if (moby_arg->state == 0) {
         pvars = (P_00395BF0 *)moby->pvar;
         pvars->unk_58 = 0;
-        pvars->unk_00 = moby->position;
+        pvars->start_position = moby->position;
         if (pvars->cuboid_index != -1) {
             vec_sub_ba(&pvars->unk_10, cuboids[pvars->cuboid_index].unk_00 + 0x30, &moby->position);
         }
@@ -174,7 +174,7 @@ typedef struct {
 } BeamEmitterQuad;
 typedef struct {
     /* 0x00 */ u8 pad0[0x20];
-    /* 0x20 */ s32 unk_20;
+    /* 0x20 */ s32 moby_index;
     /* 0x24 */ u8 pad24[0x40 - 0x24];
     /* 0x40 */ s32 unk_40;
     /* 0x44 */ f32 angle;
@@ -194,7 +194,7 @@ extern void fx_quad_draw(void *, s32, s32);
 void beam_draw_twisted_strand(void *moby_arg, f32 angle) {
     struct Moby *moby = moby_arg;
     S_00395D60 *pvars = moby->pvar;
-    struct Moby *target = (struct Moby *)(moby_array + (pvars->unk_20 << 8));
+    struct Moby *target = (struct Moby *)(moby_array + (pvars->moby_index << 8));
     if (target != 0) {
         f32 ang = angle;
         vu0_v4 edges[4];
@@ -289,7 +289,7 @@ void beam_draw_twisted_strand(void *moby_arg, f32 angle) {
 /* localdecomp:start func_L03_00396190 */
 typedef struct {
     /* 0x00 */ u8 pad0[0x20];
-    /* 0x20 */ s32 unk_20;
+    /* 0x20 */ s32 moby_index;
     /* 0x24 */ u8 pad24[0x58 - 0x24];
     /* 0x58 */ f32 unk_58;
     /* 0x5C */ u8 pad5C[0x61 - 0x5C];
@@ -303,7 +303,7 @@ __asm__(".extern D_001DE2E0_sda, 4");
 void beam_draw_core(void *moby_arg, f32 half_width) {
     struct Moby *moby = moby_arg;
     S_00396190 *pvars = moby->pvar;
-    u8 *target = moby_array + (pvars->unk_20 << 8);
+    u8 *target = moby_array + (pvars->moby_index << 8);
     vu0_v4 to_target;
     vu0_v4 side;
     BeamEmitterQuad quad;
@@ -400,7 +400,7 @@ void beam_hit_sparks(void *position) {
 #include "vu0.h"
 typedef struct {
     /* 0x00 */ u8 pad0[0x20];
-    /* 0x20 */ s32 unk_20;
+    /* 0x20 */ s32 moby_index;
     /* 0x24 */ u8 pad24[0x58 - 0x24];
     /* 0x58 */ f32 count;
 } S_003965E8;
@@ -416,7 +416,7 @@ void beam_draw_arc(void *moby_arg) {
     vu0_v4 step;
     f32 points[24][4];
     int i;
-    vec_sub_ba(&step, moby_array + (pvars->unk_20 << 8) + 0x10, &moby->position);
+    vec_sub_ba(&step, moby_array + (pvars->moby_index << 8) + 0x10, &moby->position);
     vec_scale(&step, &step, 0.14285715f);
     point = moby->position;
     for (i = 0; i < 8; i++) {

@@ -25,7 +25,7 @@ extern struct Hero hero_us;
    degrees apart, towards the aim point or along the barrel, pitched towards the hero. */
 void boss_fire_bolts_us(struct Moby *a0, s32 a1, f32 *a2) {
     struct BossFireBoltsVars *p = a0->pvar;
-    u8 *e = moby_array_base_tyhrranosis_us + (p->unk_CD0 << 8);
+    u8 *e = moby_array_base_tyhrranosis_us + (p->moby_index << 8);
     f32 v0[4];
     f32 v1[4];
     f32 m[4];
@@ -53,7 +53,7 @@ void boss_fire_bolts_us(struct Moby *a0, s32 a1, f32 *a2) {
                       fast_atan2_us(vec_distance_xy_us(v1, &hero_us.body_center.x), hero_us.body_center.z - v1[2]));
         if (p->unk_D5A == -1)
             p->unk_D5A = moby_play_sound_us(0, 4, e);
-        bolt_shot_spawn_us(a0, v1, m, p->damage, has);
+        bolt_shot_spawn_us(a0, v1, m, p->damage_record.damage3, has);
     }
     p->timer = 3;
 }

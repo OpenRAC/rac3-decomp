@@ -17,7 +17,7 @@ typedef struct {
     float unk_0C;
     float layer[4];
     u8 pad20[0x54];
-    float unk_74;
+    float damping;
     u8 pad78[0x18];
     s32 unk_90;
     u8 pad94[0x10];
@@ -39,12 +39,12 @@ void swinging_structure_init_us(struct Moby *self) {
     if (self->state == 0) {
         p = self->pvar;
         p->unk_0C = self->position.z;
-        p->unk_74 = 0;
+        p->damping = 0;
         p->unk_08 = 0.00833333377f;
         one = 1.0f;
-        t = p->unk_74;
+        t = p->damping;
         joint_layer_drive(self, p->layer, 0, one, t);
-        p->unk_74 = t;
+        p->damping = t;
         joint_layer_drive(self, p->layer, 0, one, t);
         if (p->unk_06 != 0) {
             if (p->unk_A4 == 0 || (progress_flags_us[D_001D545C_sda_0039BA00][self->mission] & 0x80) == 0) {

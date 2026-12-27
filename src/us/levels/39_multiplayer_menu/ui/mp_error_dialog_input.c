@@ -14,12 +14,12 @@ typedef struct {
     u8 pad0[0x290];
     s32 state;
     u8 pad294[0x14];
-    s32 unk_2A8;
-    s32 unk_2AC;
+    s32 result;
+    s32 button_count;
     u8 pad2B0[0x14];
     s32 element_id;
     u8 pad2C8[0x4];
-    u8 unk_2CC;
+    u8 monitor_card;
 } S_006A0BF8_self;
 
 extern s32 gui_element_set_position(s32, f32, f32);
@@ -63,8 +63,8 @@ s32 mp_error_dialog_input_us(S_006A0BF8_self *self, s32 event)
     if (mp_menu_input(self, event) == 1) {
         return 1;
     }
-    if (self->unk_2CC != 0 && mp_first_card_type_us[0] != 2) {
-        self->unk_2A8 = 0x40;
+    if (self->monitor_card != 0 && mp_first_card_type_us[0] != 2) {
+        self->result = 0x40;
         D_L39_00247A74_0069E3E8->goto_id = 0x2C;
         return 1;
     }
@@ -72,22 +72,22 @@ s32 mp_error_dialog_input_us(S_006A0BF8_self *self, s32 event)
         ok = 0;
         sel = self->state;
         if (sel == 2) {
-            self->unk_2A8 = 1;
+            self->result = 1;
             ok = 1;
         } else if (sel == 3) {
-            self->unk_2A8 = 2;
+            self->result = 2;
             ok = 1;
         } else if (sel == 4) {
-            self->unk_2A8 = 4;
+            self->result = 4;
             ok = 1;
         } else if (sel == 5) {
-            self->unk_2A8 = 8;
+            self->result = 8;
             ok = 1;
         } else if (sel == 6) {
-            self->unk_2A8 = 0x10;
+            self->result = 0x10;
             ok = 1;
         } else if (sel == 7) {
-            self->unk_2A8 = 0x20;
+            self->result = 0x20;
             ok = 1;
         }
         if (ok == 1) {
@@ -96,7 +96,7 @@ s32 mp_error_dialog_input_us(S_006A0BF8_self *self, s32 event)
         }
         return 0;
     }
-    if (event == 5 && self->unk_2AC >= 2) {
+    if (event == 5 && self->button_count >= 2) {
         return 1;
     }
     return 0;

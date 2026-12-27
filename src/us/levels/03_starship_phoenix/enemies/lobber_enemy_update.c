@@ -3,29 +3,26 @@
 #include "names/us/levels/level_03.h"
 #include "names/us/levels/shared.h"
 
+#include "structs/enemy.h"
+#include "structs/shared_gameplay_records.h"
 #include "vu0.h"
 typedef struct {
-    /* 0x000 */ u8 pad0[0x44];
-    /* 0x044 */ u8 unk_44;
-    /* 0x045 */ u8 pad45[0x70 - 0x45];
-    /* 0x070 */ u8 hit_block[0xC0];
-    /* 0x130 */ f32 unk_130;
-    /* 0x134 */ f32 unk_134;
-    /* 0x138 */ u8 pad138[0x144 - 0x138];
-    /* 0x144 */ s16 unk_144;
-    /* 0x146 */ u8 pad146[0x188 - 0x146];
-    /* 0x188 */ s32 unk_188;
-    /* 0x18C */ u8 pad18C[0x250 - 0x18C];
+    /* 0x000 */ u8 pad0[0x30];
+    /* 0x030 */ struct DamageRecord damage_record;
+    /* 0x070 */ struct HitReaction reaction;
+    /* 0x130 */ struct TargetInfo target_info;
+    /* 0x150 */ struct WalkerRecord walker;
+    /* 0x240 */ u8 unk_240[0x10];
     /* 0x250 */ void *controller;
     /* 0x254 */ u8 pad254[0x268 - 0x254];
-    /* 0x268 */ s16 unk_268;
-    /* 0x26A */ s16 unk_26A;
+    /* 0x268 */ s16 fade_frames;
+    /* 0x26A */ s16 queue_place;
     /* 0x26C */ u8 pad26C[4];
-    /* 0x270 */ u8 unk_270[0x80];
-    /* 0x2F0 */ u8 unk_2F0[0x10];
-    /* 0x300 */ u8 *unk_300;
+    /* 0x270 */ u8 layer[0x80];
+    /* 0x2F0 */ u8 landing_spot[0x10];
+    /* 0x300 */ u8 *weapon;
     /* 0x304 */ u8 pad304[0x30C - 0x304];
-    /* 0x30C */ f32 unk_30C;
+    /* 0x30C */ f32 fade_step;
     /* 0x310 */ u8 unk_310[0x10];
 } LobberVars;
 #include "vu0.h"
@@ -76,29 +73,29 @@ void lobber_enemy_update_us(struct Moby *s) {
     switch (s->state) {
     case 2:
         if (moby_state_entered(s)) {
-            p->unk_30C = 1.0f / (f32)p->unk_268;
+            p->fade_step = 1.0f / (f32)p->fade_frames;
         }
-        s->opacity = (s32)((1.0f - p->unk_30C * (f32)p->unk_268) * 128.0f);
-        if (timer_tick_short_us(&p->unk_268)) {
+        s->opacity = (s32)((1.0f - p->fade_step * (f32)p->fade_frames) * 128.0f);
+        if (timer_tick_short_us(&p->fade_frames)) {
             s->opacity = 0x80;
             lobber_enemy_set_state_us(s, 3);
         }
-        if (p->unk_300 != 0) {
-            p->unk_300[0x23] = s->opacity;
+        if (p->weapon != 0) {
+            p->weapon[0x23] = s->opacity;
         }
         break;
     case 3:
         walker_step_in_place(s);
         lobber_enemy_set_state_us(s, 5);
     case 4:
-        if (enemy_knockback_update(s, p->hit_block) & 2) {
+        if (enemy_knockback_update(s, &p->reaction.pulse.timer) & 2) {
             lobber_enemy_set_state_us(s, 5);
         }
         break;
     case 5:
         walker_step_in_place(s);
         if (enemy_l03_group_token_take(p->controller, s)) {
-            if (dist2_xy(&s->position.x, &p->unk_130) < 64.0f) {
+            if (dist2_xy(&s->position.x, &p->target_info.position.x) < 64.0f) {
                 lobber_enemy_set_state_us(s, 9);
             } else {
                 lobber_enemy_set_state_us(s, 6);
@@ -108,8 +105,8 @@ void lobber_enemy_update_us(struct Moby *s) {
         }
         break;
     case 6:
-        p->unk_188 &= ~0x10;
-        d = fast_atan2_us(p->unk_130 - s->position.x, p->unk_134 - s->position.y);
+        p->walker.flags &= ~0x10;
+        d = fast_atan2_us(p->target_info.position.x - s->position.x, p->target_info.position.y - s->position.y);
         walker_step_in_place_yaw(s, d);
         if (s->anim_flags & 2) {
             lobber_enemy_set_state_us(s, 7);
@@ -117,16 +114,16 @@ void lobber_enemy_update_us(struct Moby *s) {
         break;
     case 7:
         lobber_enemy_approach(s, 3.0f);
-        if (p->unk_144 != 1 || !enemy_l03_group_token_take(p->controller, s) || dist2_xy(&s->position.x, &p->unk_130) < 16.0f) {
+        if (p->target_info.valid != 1 || !enemy_l03_group_token_take(p->controller, s) || dist2_xy(&s->position.x, &p->target_info.position.x) < 16.0f) {
             lobber_enemy_set_state_us(s, 8);
         }
         break;
     case 8:
         if (s->anim_flags & 2) {
-            if (p->unk_144 != 1) {
+            if (p->target_info.valid != 1) {
                 lobber_enemy_set_state_us(s, 5);
             } else if (enemy_l03_group_token_take(p->controller, s)) {
-                if (dist2_xy(&s->position.x, &p->unk_130) < 64.0f) {
+                if (dist2_xy(&s->position.x, &p->target_info.position.x) < 64.0f) {
                     lobber_enemy_set_state_us(s, 9);
                 } else {
                     lobber_enemy_set_state_us(s, 6);
@@ -138,28 +135,28 @@ void lobber_enemy_update_us(struct Moby *s) {
         break;
     case 9:
         lobber_enemy_approach(s, 5.0f);
-        if (p->unk_144 != 1) {
-            p->unk_188 &= ~0x10;
+        if (p->target_info.valid != 1) {
+            p->walker.flags &= ~0x10;
             func_L03_0032D348_0039EDE8(s);
             lobber_enemy_set_state_us(s, 5);
         } else if (!enemy_l03_group_token_take(p->controller, s)) {
             func_L03_0032D348_0039EDE8(s);
             lobber_enemy_set_state_us(s, 0xE);
-        } else if (dist2_xy(&s->position.x, &p->unk_130) < 64.0f) {
-            if (p->unk_26A == -1) {
-                p->unk_26A = enemy_group_attack_order_next(s);
+        } else if (dist2_xy(&s->position.x, &p->target_info.position.x) < 64.0f) {
+            if (p->queue_place == -1) {
+                p->queue_place = enemy_group_attack_order_next(s);
             }
             if (challenge_enemy_may_attack(s)) {
                 lobber_enemy_set_state_us(s, 0xA);
             }
         } else {
-            p->unk_188 &= ~0x10;
+            p->walker.flags &= ~0x10;
             func_L03_0032D348_0039EDE8(s);
             lobber_enemy_set_state_us(s, 5);
         }
         break;
     case 10: {
-        u8 *v8 = p->unk_2F0;
+        u8 *v8 = p->landing_spot;
         lobber_enemy_approach(s, 5.0f);
         r = moby_state_entered(s);
         lobber_enemy_aim_landing_us(s, v8, 0, r & 0xFF);
@@ -171,17 +168,17 @@ void lobber_enemy_update_us(struct Moby *s) {
     }
     case 11:
         lobber_enemy_approach(s, 5.0f);
-        if (anim_frame_reached_us(s, 15.0f) && p->unk_300 != 0) {
-            u8 *v9 = p->unk_2F0;
+        if (anim_frame_reached_us(s, 15.0f) && p->weapon != 0) {
+            u8 *v9 = p->landing_spot;
             s32 t9;
             lobber_enemy_aim_landing_us(s, v9, buf, 0);
-            f20 = p->unk_44;
+            f20 = p->damage_record.damage;
             t9 = challenge_enemy_damage_flags(s);
             r = challenge_enemy_damage_type(s, 2);
             lobbed_bomb_spawn_us(buf, v9, 0.10000000894069672f, f20, s, t9, r);
         } else {
             if (moby_anim_frame_number(s) < 15.0f) {
-                lobber_enemy_aim_landing_us(s, p->unk_2F0, 0, 0);
+                lobber_enemy_aim_landing_us(s, p->landing_spot, 0, 0);
                 draw_callback2_add(lobber_enemy_draw_marker_us, s);
             }
         }
@@ -211,17 +208,17 @@ void lobber_enemy_update_us(struct Moby *s) {
         break;
     case 14:
         lobber_enemy_approach(s, 8.0f);
-        if (p->unk_144 != 1) {
-            p->unk_188 &= ~0x10;
+        if (p->target_info.valid != 1) {
+            p->walker.flags &= ~0x10;
             lobber_enemy_set_state_us(s, 5);
         } else if (enemy_l03_group_token_take(p->controller, s)) {
-            p->unk_188 &= ~0x10;
+            p->walker.flags &= ~0x10;
             lobber_enemy_set_state_us(s, 6);
         }
         break;
     case 1:
         break;
     }
-    joint_layer_target_scale_by_flag_us(s, p->unk_270, 1, 1, 1.5f);
+    joint_layer_target_scale_by_flag_us(s, p->layer, 1, 1, 1.5f);
 }
 /* localdecomp:end func_L03_0039EDE8 */

@@ -401,7 +401,7 @@ void straight_shooter_init(struct Moby *moby)
     pvars->unk_08 = 40.0f;
     pvars->unk_00 = 0;
     pvars->unk_04 = 0;
-    *(vu0_v4 *)&pvars->unk_10 = *(vu0_v4 *)&moby->position;
+    *(vu0_v4 *)&pvars->start_position = *(vu0_v4 *)&moby->position;
     moby_set_state(moby, 1, -1);
 }
 /* localdecomp:end func_L23_003AB770 */

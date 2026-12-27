@@ -272,7 +272,7 @@ void mission_controller_update(struct Moby *moby) {
                     if (t == 0x7FF) {
                         struct MissionControllerRecord *p;
                         ship_sequence_skip();
-                        p = level_cuboids_l01 + (data->unk_28 << 7);
+                        p = level_cuboids_l01 + (data->cuboid_index2 << 7);
                         hero_teleport(&p->position, &p->angles, 0x74, 1);
                     } else if (mission_select_by_id_003241A0(moby, data, t) != 0) {
                         if (linked_moby != 0) data->triggered = 1;
@@ -355,13 +355,13 @@ void mission_controller_update(struct Moby *moby) {
             screen_fade_level = 2.0f;
             break;
         }
-        if (linked_moby != 0 && data->unk_2C == -1) {
+        if (linked_moby != 0 && data->cuboid_index3 == -1) {
             linked_iface->unk_04(linked_moby, &view_dir);
             linked_iface->unk_08(linked_moby, &look_target);
             linked_iface->unk_0C(linked_moby, &view_origin);
             s = 5.0f;
         } else {
-            struct MissionControllerRecord *p = level_cuboids_l01 + (data->unk_2C << 7);
+            struct MissionControllerRecord *p = level_cuboids_l01 + (data->cuboid_index3 << 7);
             s = 5.0f;
             look_target = p->angles;
             view_dir = p->view_dir;
@@ -370,10 +370,10 @@ void mission_controller_update(struct Moby *moby) {
         }
         if (moby_state_entered(moby) != 0) {
             if (data->unk_40 == 0) {
-                if (linked_moby != 0 && data->unk_2C == -1) {
+                if (linked_moby != 0 && data->cuboid_index3 == -1) {
                     linked_iface->unk_00(linked_moby);
                 } else {
-                    struct MissionControllerRecord *p = level_cuboids_l01 + (data->unk_28 << 7);
+                    struct MissionControllerRecord *p = level_cuboids_l01 + (data->cuboid_index2 << 7);
                     if (linked_moby != 0) hero_teleport(&p->position, &p->angles, 0x31, 1);
                     else hero_teleport(&p->position, &p->angles, 0x74, 1);
                 }
@@ -415,13 +415,13 @@ void mission_controller_update(struct Moby *moby) {
         break;
     case 5: {
         f32 s;
-        if (linked_moby != 0 && data->unk_2C == -1) {
+        if (linked_moby != 0 && data->cuboid_index3 == -1) {
             linked_iface->unk_04(linked_moby, &view_dir);
             linked_iface->unk_08(linked_moby, &look_target);
             linked_iface->unk_0C(linked_moby, &view_origin);
             s = 5.0f;
         } else {
-            struct MissionControllerRecord *p = level_cuboids_l01 + (data->unk_2C << 7);
+            struct MissionControllerRecord *p = level_cuboids_l01 + (data->cuboid_index3 << 7);
             s = 5.0f;
             look_target = p->angles;
             view_dir = p->view_dir;
@@ -763,7 +763,7 @@ s32 enemy_pool_slot_for(void *controller, S_324F38 *pools, struct Moby *moby) {
         pools->unk_2E0[slot] = damage->max_health;
         pools->unk_300[slot][0] = damage->damage;
         pools->unk_300[slot][1] = damage->damage2;
-        pools->unk_300[slot][2] = damage->unk_16;
+        pools->unk_300[slot][2] = damage->damage3;
     } else {
         pools->unk_2E0[slot] = 0;
         pools->unk_300[slot][0] = 0;
@@ -971,7 +971,7 @@ extern s32 point_in_shape_group(void *, s32);
 
 /* Tests whether the moby's position is inside the controller's area (shape group at data +0x24). */
 void mission_area_contains_moby(struct Moby *moby) {
-    struct MissionVars *data = ((struct MissionControllerMoby *)mission_controller_get())->unk_68;
+    struct MissionVars *data = ((struct MissionControllerMoby *)mission_controller_get())->pvar;
 
     point_in_shape_group(&moby->position, data->zone);
 }
@@ -1150,10 +1150,10 @@ void mission_linked_list_build(u8 *checkpoint, Save_00325F60 *data, struct Moby 
 
     data->unk_60 = 0;
     mission = moby->pvar;
-    if (mission->unk_18 == -1) {
+    if (mission->moby_index == -1) {
         return;
     }
-    chain_moby = (struct Moby *)(moby_array + (mission->unk_18 << 8));
+    chain_moby = (struct Moby *)(moby_array + (mission->moby_index << 8));
     while (chain_moby != 0 && chain_moby->oclass != 0x19E4) {
         chain = chain_moby->pvar;
         if (chain->group != -1) {
@@ -1172,7 +1172,7 @@ void mission_linked_list_build(u8 *checkpoint, Save_00325F60 *data, struct Moby 
         if (chain->next == -1) break;
         chain_moby = (struct Moby *)(moby_array + (chain->next << 8));
     }
-    chain_moby = (struct Moby *)(moby_array + (mission->unk_18 << 8));
+    chain_moby = (struct Moby *)(moby_array + (mission->moby_index << 8));
     while (chain_moby != 0 && chain_moby->oclass != 0x19E4) {
         chain = (SpawnChainVars *)chain_moby->pvar;
         if (chain->group != -1) {
@@ -1550,8 +1550,8 @@ s32 mission_request_consume(s32 controller, struct MissionVars *data) {
     while (moby != 0) {
         if (moby->oclass == 0x19E4) break;
         pvars = moby->pvar;
-        if (pvars->unk_00 == -1) break;
-        moby = moby_array + (pvars->unk_00 << 8);
+        if (pvars->moby_index == -1) break;
+        moby = moby_array + (pvars->moby_index << 8);
     }
     if (moby != 0 && moby->oclass == 0x19E4) {
         struct MissionRequestConsumeVars *target_vars = moby->pvar;
@@ -1737,7 +1737,7 @@ void mission_complete(struct Moby *mission_moby) {
         ((s32 (*)(void))objectives_refresh_all)();
     }
     ((s32 (*)(void))objectives_refresh_all)();
-    cuboid = level_cuboids_l01 + (data->unk_28 << 7);
+    cuboid = level_cuboids_l01 + (data->cuboid_index2 << 7);
     checkpoint_save(cuboid + 48, cuboid + 112);
 }
 /* localdecomp:end func_L01_00326E50 */
@@ -1805,7 +1805,7 @@ typedef struct {
 /* Returns the controller's byte index of the table at data +0x330, first resetting it to 0xFF if
    `moby_group_is_empty` reports it as gone. */
 u8 mission_group_slot_get(s32 index) {
-    u8 *table = ((struct MissionControllerMoby *)mission_controller_get())->unk_68 + 0x330;
+    u8 *table = ((struct MissionControllerMoby *)mission_controller_get())->pvar + 0x330;
     u8 *entry = table + index;
     if (moby_group_is_empty(*entry) != 0) {
         *entry = 0xFF;
@@ -1817,7 +1817,7 @@ u8 mission_group_slot_get(s32 index) {
 /* localdecomp:start func_L01_003272F0 */
 /* Stores value as byte index of the controller's table at data +0x330. */
 void mission_group_slot_set(s32 index, u8 value) {
-    ((MissionControllerUpdateIndex *)((s32)((struct MissionControllerMoby *)mission_controller_get())->unk_68 + index))->unk_330 = value;
+    ((MissionControllerUpdateIndex *)((s32)((struct MissionControllerMoby *)mission_controller_get())->pvar + index))->unk_330 = value;
 }
 /* localdecomp:end func_L01_003272F0 */
 
@@ -1838,7 +1838,7 @@ s32 enemy_pools_any_alive(void) {
     u8 *moby_class;
     EnemyClassVtable *iface;
 
-    pools = ((struct MissionControllerMoby *)mission_controller_get())->unk_68;
+    pools = ((struct MissionControllerMoby *)mission_controller_get())->pvar;
     for (slot = 0; slot < 16; slot++) {
         head = pools->head[slot];
         if (head == 0) {
@@ -1868,7 +1868,7 @@ s32 enemy_pools_any_alive(void) {
 
 /* Returns the byte (the area) of the controller moby. */
 s32 mission_controller_area_get(void) {
-    return ((struct MissionControllerMoby *)mission_controller_get())->unk_B0;
+    return ((struct MissionControllerMoby *)mission_controller_get())->mission;
 }
 /* localdecomp:end func_L01_003273E8 */
 
@@ -1876,7 +1876,7 @@ s32 mission_controller_area_get(void) {
 
 /* Returns the word of the controller's data. */
 s32 mission_data_value_get(void) {
-    return ((struct EnemyPoolMobyChallengeCheckRecord *)((struct MissionControllerMoby *)mission_controller_get())->unk_68)->unk_40;
+    return ((struct EnemyPoolMobyChallengeCheckRecord *)((struct MissionControllerMoby *)mission_controller_get())->pvar)->unk_40;
 }
 /* localdecomp:end func_L01_00327408 */
 
@@ -1947,7 +1947,7 @@ extern void level_chunk_load(s32, s32);
 /* Loads level the given chunk, or the chunk stored in the first word of the controller's data
    when chunk is negative. */
 void mission_chunk_load(s32 chunk) {
-    s32 *data = ((struct MissionControllerMoby *)mission_controller_get())->unk_68;
+    s32 *data = ((struct MissionControllerMoby *)mission_controller_get())->pvar;
 
     if (chunk < 0) {
         level_chunk_load(*data, 0);
@@ -1979,7 +1979,7 @@ s32 mission_has_linked_moby(void) {
 /* Returns the linked class 0x1ADD moby's interface function +0x20 result, or -1 without a linked
    moby. */
 s32 mission_linked_value_get(void) {
-    struct MissionVars *data = ((struct MissionControllerMoby *)((u8 * (*)(void))mission_controller_get)())->unk_68;
+    struct MissionVars *data = ((struct MissionControllerMoby *)((u8 * (*)(void))mission_controller_get)())->pvar;
 
     if (data->linked_index == -1) {
         return -1;
@@ -2067,12 +2067,12 @@ s32 mission_linked_value_is(s32 wanted) {
     Table_00327818 *iface;
     s32 value;
     if (wanted == -3) return 0;
-    data = ((struct MissionControllerMoby *)mission_controller_get())->unk_68;
-    if (data->unk_14 == -1) return -1;
+    data = ((struct MissionControllerMoby *)mission_controller_get())->pvar;
+    if (data->moby_index == -1) return -1;
     iface = (Table_00327818 *)class_vtable_get(0x1ADD, 0, 0x68);
-    value = iface->first(moby_array + (data->unk_14 << 8));
+    value = iface->first(moby_array + (data->moby_index << 8));
     if (value == -1 && wanted != -1) {
-        value = iface->second(moby_array + (data->unk_14 << 8));
+        value = iface->second(moby_array + (data->moby_index << 8));
     }
     if (wanted == -2) return value == data->unk_18;
     return value == wanted;
@@ -2089,7 +2089,7 @@ typedef struct {
 
 /* Returns the linked moby's interface function +0x3C result, or 0 without a linked moby. */
 s32 mission_link_call_3c(void) {
-    struct MissionVars *data = ((struct MissionControllerMoby *)mission_controller_get())->unk_68;
+    struct MissionVars *data = ((struct MissionControllerMoby *)mission_controller_get())->pvar;
     MissionControllerUpdateIface *iface;
     s32 base;
 
@@ -2107,7 +2107,7 @@ s32 mission_link_call_3c(void) {
 
 /* Returns the linked moby's interface function +0x40 result, or 1 without a linked moby. */
 s32 mission_link_call_40(void) {
-    struct MissionVars *data = ((struct MissionControllerMoby *)((u8 * (*)(void))mission_controller_get)())->unk_68;
+    struct MissionVars *data = ((struct MissionControllerMoby *)((u8 * (*)(void))mission_controller_get)())->pvar;
     Vt_00327968 *iface;
 
     if (data->linked_index == -1) {
@@ -2181,7 +2181,7 @@ s32 enemy_pool_moby_challenge_check(void) {
     struct EnemyPoolsLink *link = (struct EnemyPoolsLink *)((u8 * (*)(void))moby_pool_link)();
 
     if (link == 0) return 0;
-    if (((struct EnemyPoolMobyChallengeCheckRecord *)((struct MissionControllerMoby *)((u8 * (*)(void))mission_controller_get)())->unk_68)->unk_30 == 0) return 0;
+    if (((struct EnemyPoolMobyChallengeCheckRecord *)((struct MissionControllerMoby *)((u8 * (*)(void))mission_controller_get)())->pvar)->unk_30 == 0) return 0;
     return challenge_member_check((s32)(link)->owner, 1);
 }
 /* localdecomp:end func_L01_00327B78 */
@@ -2231,7 +2231,7 @@ extern s32 mission_is_unlocked(u8 *);
 /* Returns the number of unlocked missions in the list. */
 s32 mission_count_unlocked(void) {
     s32 count = 0;
-    struct Mission2Vars *mission = (struct Mission2Vars *)((struct EnemyPoolMobyChallengeCheckRecord *)((struct MissionControllerMoby *)((u8 * (*)(void))mission_controller_get)())->unk_68)->mission;
+    struct Mission2Vars *mission = (struct Mission2Vars *)((struct EnemyPoolMobyChallengeCheckRecord *)((struct MissionControllerMoby *)((u8 * (*)(void))mission_controller_get)())->pvar)->mission;
 
     while (mission) {
         struct MissionMenuVars2 *pvars = (struct MissionMenuVars2 *)mission->prev;
@@ -2261,7 +2261,7 @@ void mission_menu_fill_list(void) {
     char *text;
 
     row = 0;
-    mission = (struct Mission2Vars *)((struct EnemyPoolMobyChallengeCheckRecord *)((struct MissionControllerMoby *)((u8 * (*)(void))mission_controller_get)())->unk_68)->mission;
+    mission = (struct Mission2Vars *)((struct EnemyPoolMobyChallengeCheckRecord *)((struct MissionControllerMoby *)((u8 * (*)(void))mission_controller_get)())->pvar)->mission;
     while (mission != 0) {
         pvars = mission->prev;
         if (mission_is_unlocked((u8 *)mission) == 0) {
@@ -2290,7 +2290,7 @@ void mission_menu_fill_list(void) {
    found. */
 s32 mission_selected_row(void) {
     s32 row = 0;
-    struct MissionSelectedRowData *data = ((struct MissionControllerMoby *)((u8 * (*)(void))mission_controller_get)())->unk_68;
+    struct MissionSelectedRowData *data = ((struct MissionControllerMoby *)((u8 * (*)(void))mission_controller_get)())->pvar;
     struct Mission2Vars *mission = (struct Mission2Vars *)data->mission;
     while (mission) {
         struct MissionVars2 *pvars = mission->prev;
@@ -2337,7 +2337,7 @@ void mission_menu_update_details(void) {
     s32 row=0;
     s32 highlighted;
     I_00327F00 *iface;
-    data=((struct MissionControllerMoby *)mission_controller_get())->unk_68;
+    data=((struct MissionControllerMoby *)mission_controller_get())->pvar;
     highlighted=list_widget_selected_row(list_widget_get(0));
     mission=data->mission_4;
     while(mission) {
@@ -2385,8 +2385,8 @@ void mission_menu_update_details(void) {
         gui_element_set_text(0x1A0008,text_get(0x100));
     } else if(level_current==20 || level_current==26 || level_current==29) {
         gui_element_set_flags(0x1A0008,1,0);
-    } else if(data->unk_14!=-1) {
-        struct Moby *moby=moby_array+(data->unk_14<<8);
+    } else if(data->moby_index!=-1) {
+        struct Moby *moby=moby_array+(data->moby_index<<8);
         iface=(I_00327F00 *)class_vtable_get(0x1ADD,0,0x68);
         if(iface->first(moby) || iface->second(moby)) {
             gui_element_set_flags(0x1A0008,1,1);

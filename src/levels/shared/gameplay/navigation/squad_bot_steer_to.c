@@ -505,7 +505,7 @@ void squad_bot_handle_messages(s32 uid, struct Moby *moby) {
     }
     pvars->moby = target_resolve(pvars->new_target, &pvars->unk_220, -1, 1);
     if (pvars->moby == 0) {
-        pvars->unk_234 = 0;
+        pvars->target_valid = 0;
         return;
     }
     {
@@ -518,7 +518,7 @@ void squad_bot_handle_messages(s32 uid, struct Moby *moby) {
             b.z += 0.1f;
             a.z += 0.5f;
             target_ptr = &b;
-            if (pvars->unk_234 == 1) {
+            if (pvars->target_valid == 1) {
                 vu0_v4 *eye_ptr;
                 if ((frame_counter & 0x1F) != (((s32)moby >> 8) & 0x1F)) {
                     return;
@@ -527,12 +527,12 @@ void squad_bot_handle_messages(s32 uid, struct Moby *moby) {
                 if (vec_distance(eye_ptr, target_ptr) < 50.0f) {
                     if (coll_line(eye_ptr, target_ptr, 0, moby, 0) == 0 ||
                         (coll_hit_moby[0] != 0 && coll_hit_moby[0] == pvars->moby)) {
-                        pvars->unk_234 = 1;
+                        pvars->target_valid = 1;
                     } else {
-                        pvars->unk_234 = 0;
+                        pvars->target_valid = 0;
                     }
                 } else {
-                    pvars->unk_234 = 0;
+                    pvars->target_valid = 0;
                 }
             } else {
                 vu0_v4 *eye_ptr;
@@ -543,12 +543,12 @@ void squad_bot_handle_messages(s32 uid, struct Moby *moby) {
                 if (vec_distance(eye_ptr, target_ptr) < 50.0f) {
                     if (coll_line(eye_ptr, target_ptr, 0, moby, 0) == 0 ||
                         (coll_hit_moby[0] != 0 && coll_hit_moby[0] == pvars->moby)) {
-                        pvars->unk_234 = 1;
+                        pvars->target_valid = 1;
                     } else {
-                        pvars->unk_234 = 0;
+                        pvars->target_valid = 0;
                     }
                 } else {
-                    pvars->unk_234 = 0;
+                    pvars->target_valid = 0;
                 }
             }
         }

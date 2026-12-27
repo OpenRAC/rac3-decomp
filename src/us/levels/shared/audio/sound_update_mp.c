@@ -437,13 +437,13 @@ s32 sound_update_mp_us(void) {
             } else {
                 SoundDefinitionMp *inf = sl[i].info;
                 s32 c;
-                if (inf == 0 || (c = ((SoundStateMp *)mp_sound_state_us)->tbl90[inf->unk_1C]) == -1 || c == 0) {
+                if (inf == 0 || (c = ((SoundStateMp *)mp_sound_state_us)->tbl90[inf->bank_handle_index]) == -1 || c == 0) {
                     sl[i].moby = 0;
                     sl[i].unk_40 = 0;
                     sl[i].state = 0;
                 } else {
                     sl[i].state = 1;
-                    sound_play_with_callback_us(((SoundStateMp *)mp_sound_state_us)->tbl90[inf->unk_1C], inf->sound,
+                    sound_play_with_callback_us(((SoundStateMp *)mp_sound_state_us)->tbl90[inf->bank_handle_index], inf->sound,
                                   vols[i] > 0x400 ? 0x400 : vols[i], a7, a8, a9, func_003A00E8, &((SoundStateMp *)mp_sound_state_us)->slots[i]);
                 }
             }

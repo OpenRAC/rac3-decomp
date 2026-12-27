@@ -1565,7 +1565,7 @@ void refractor_beam_update(BeamHitMoby *moby) {
                         } else if (moby_is_class_500_to_540(hit_moby) || (hit_moby->pclass != 0 && hit_moby->pclass->x46 == 0x16)
                                    || (damage_record = moby_damage_record(hit_moby)) == 0) {
                             if (hit_moby == refractor_last_hit_moby_00367780 && frame_counter_00367780 - refractor_last_hit_frame_00367780 <= 0x31) play_sound = 0;
-                        } else if (damage_record->attacker == moby && damage_record->unk_1C <= 0x30) {
+                        } else if (damage_record->attacker == moby && damage_record->attacker_frames <= 0x30) {
                             play_sound = 0;
                         }
                         if (play_sound) {

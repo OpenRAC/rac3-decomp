@@ -96,7 +96,7 @@ s32 hover_enemy_charge_step_us(struct Moby *self) {
         return ret;
     }
     w.z += hover_enemy_charge_hit_height_us;
-    cnt = ball_damage_pushed(self, &w, 0x8010001, 0, hover_enemy_charge_hit_radius_us, (f32)s->push_strength, 1.0f, 1, 0);
+    cnt = ball_damage_pushed(self, &w, 0x8010001, 0, hover_enemy_charge_hit_radius_us, (f32)s->damage.damage, 1.0f, 1, 0);
     if (s->unk_196 < hover_enemy_charge_time_us - (hover_enemy_charge_time_us >> 2)) {
         for (i = 0; i < cnt; i++) {
             if (moby_damageable(D_L24_001ECFC0_00359490[i]) == 0) {

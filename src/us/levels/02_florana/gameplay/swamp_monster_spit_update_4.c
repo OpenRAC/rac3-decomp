@@ -24,12 +24,12 @@ typedef struct {
 } LungingHeadTrapVars;
 typedef struct {
     s32 zone;
-    s32 unk_04;
+    s32 timer;
     f32 unk_08;
-    u8 unk_0C;
+    u8 caught_hero;
     u8 unk_0D;
     u8 unk_0E;
-    u8 unk_0F;
+    u8 triggered;
     vu0_v4 pos;
     s32 slot;
     s32 unk_24;
@@ -104,32 +104,32 @@ void lunging_head_trap_update_us(struct Moby *o) {
     }
     switch (o->state) {
     case 2:
-        if (timer_tick_us(&st->unk_04)) {
+        if (timer_tick_us(&st->timer)) {
             o->state = 3;
-            st->unk_04 = 30;
+            st->timer = 30;
         }
         break;
     case 3:
-        if (timer_tick_us(&st->unk_04)) {
+        if (timer_tick_us(&st->timer)) {
             o->state = 4;
-            st->unk_0C = 0;
-            st->unk_04 = 20;
+            st->caught_hero = 0;
+            st->timer = 20;
             st->unk_08 = 0.05f;
             st->slot = moby_play_sound_us(0, 4, o);
         }
         break;
     case 4:
-        if (timer_tick_us(&st->unk_04)) {
+        if (timer_tick_us(&st->timer)) {
             o->state = 5;
-            st->unk_04 = 90;
+            st->timer = 90;
             st->unk_08 = 0.011111111f;
         } else {
             *(vu0_q *)&u0.v.b = 0;
-            u0.v.b.x = lerp_us(4.6f, 0.0f, (f32)st->unk_04 * st->unk_08);
+            u0.v.b.x = lerp_us(4.6f, 0.0f, (f32)st->timer * st->unk_08);
             u0.v.a = u0.v.b;
             vec_rotate_by_matrix_us(&u0.v.a, &u0.v.a, &o->matrix[0]);
             vec_add_ab(&o->position, &st->pos, &u0.v.a);
-            if (st->unk_24 != 0 && st->unk_0C != 0) {
+            if (st->unk_24 != 0 && st->caught_hero != 0) {
                 hero_change_state_florana_us(0x31, 1);
                 ((LungingHeadTrapVars *)hero_us.body_moby)->unk_9C = -1;
                 if (0.0f < vec3_dot_us(&o->rotation, &hero_us.rot.x)) {
@@ -155,7 +155,7 @@ void lunging_head_trap_update_us(struct Moby *o) {
             found = 0;
             vec_rotate_by_matrix_us(&u0.v.a, &u0.v.a, &o->matrix[0]);
             vec_add_ab(&u0.v.b, &st->pos, &u0.v.a);
-            if (st->unk_0C == 0 && st->unk_04 < 3 && st->zone != -1) {
+            if (st->caught_hero == 0 && st->timer < 3 && st->zone != -1) {
                 n = ball_damage_us(&u0.v.b, 0, D_001DDC38_sda, (s32)o->parent, 0);
                 if (n != 0) {
                     *(vu0_q *)&u0.v.c = 0;
@@ -170,7 +170,7 @@ void lunging_head_trap_update_us(struct Moby *o) {
                             continue;
                         }
                         if (collision_sphere_hits_us[i]->oclass == 0) {
-                            st->unk_0C = 1;
+                            st->caught_hero = 1;
                         }
                         mp = &u1.m;
                         w = challenge_mode_active() != 0 ? challenge_mode_damage_by_level_us[D_001D545C_sda_0039BB50] : 1.0f;
@@ -185,7 +185,7 @@ void lunging_head_trap_update_us(struct Moby *o) {
             }
             if (found) {
                 moby_play_sound_us(3, 0, o);
-                if (st->unk_0C != 0) {
+                if (st->caught_hero != 0) {
                     hero_play_sound(0x14, 0);
                     rumble_start_id(0x12, 0);
                     hero_us.unk_20E = 0x2D;
@@ -242,10 +242,10 @@ void lunging_head_trap_update_us(struct Moby *o) {
         }
         break;
     case 5:
-        if (timer_tick_us(&st->unk_04)) {
-            if (st->unk_0F != 0) {
+        if (timer_tick_us(&st->timer)) {
+            if (st->triggered != 0) {
                 o->state = 3;
-                st->unk_04 = 30;
+                st->timer = 30;
             } else {
                 o->state = 1;
             }
@@ -264,18 +264,18 @@ void lunging_head_trap_update_us(struct Moby *o) {
                 st->slot = moby_play_sound_us(2, 4, o);
             }
             *(vu0_q *)&u0.v.b = 0;
-            u0.v.b.x = cosine_ease_us(0.0f, 4.6f, (f32)st->unk_04 * st->unk_08);
+            u0.v.b.x = cosine_ease_us(0.0f, 4.6f, (f32)st->timer * st->unk_08);
             u0.v.a = u0.v.b;
             vec_rotate_by_matrix_us(&u0.v.a, &u0.v.a, &o->matrix[0]);
             vec_add_ab(&o->position, &st->pos, &u0.v.a);
         }
-        if (st->unk_24 != 0 && st->unk_0C != 0) {
-            if (st->unk_04 < 60) {
-                if (st->unk_04 >= 41) {
+        if (st->unk_24 != 0 && st->caught_hero != 0) {
+            if (st->timer < 60) {
+                if (st->timer >= 41) {
                     f32 t;
                     hero_change_state_florana_us(0x74, 1);
                     ((LungingHeadTrapVars *)hero_us.body_moby)->unk_9C = -1;
-                    t = 1.0f / (f32)(st->unk_04 - 40);
+                    t = 1.0f / (f32)(st->timer - 40);
                     hero_us.unk_22D8 = 1.3f - t * 0.3f;
                     hero_us.hero_glow = t * 0.8f + 0.2f;
                     hero_us.unk_22D0 = 1.3f - t * 0.3f;
@@ -284,7 +284,7 @@ void lunging_head_trap_update_us(struct Moby *o) {
                     hero_change_state_florana_us(0, 1);
                     ((LungingHeadTrapVars *)hero_us.body_moby)->unk_9C = 0;
                     hero_us.unk_2888 = 0;
-                    st->unk_0C = 0;
+                    st->caught_hero = 0;
                 }
             } else {
                 hero_change_state_florana_us(0x31, 1);
@@ -302,16 +302,16 @@ void lunging_head_trap_update_us(struct Moby *o) {
         }
         break;
     case 1:
-        if (st->unk_0F != 0) {
+        if (st->triggered != 0) {
             if (st->unk_0E == 0) {
-                st->unk_04 = 0;
+                st->timer = 0;
             } else if (st->unk_0E == 1) {
-                st->unk_04 = 30;
+                st->timer = 30;
             } else {
-                st->unk_04 = 60;
+                st->timer = 60;
             }
             o->state = 2;
-            st->unk_0F = 0;
+            st->triggered = 0;
         }
         break;
     }

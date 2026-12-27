@@ -21,16 +21,16 @@ extern u8 D_L24_001E2200_003542C0[];
  * when its timer passes 30, calls `joint_layer_target_scale_by_flag_us`, and removes itself when within 24 units of the
  * hero global. */
 void walker_thrower_post_update_us(struct WalkerThrowerRecord *obj) {
-    struct WalkerThrowerPostRecord *s = obj->unk_68;
+    struct WalkerThrowerPostRecord *s = obj->pvar;
     struct Moby *p;
 
     text_fit_scale_forward_us(s->unk_2D0);
     timer_tick_short_us(s->unk_2D4);
-    if (obj->unk_96 <= 0xFFFE) {
-        obj->unk_96 = obj->unk_96 + 1;
+    if (obj->state_time <= 0xFFFE) {
+        obj->state_time = obj->state_time + 1;
     }
-    if (s->unk_F0 >= 0x1F) {
-        p = s->unk_F4;
+    if (s->walker.blocked_frames >= 0x1F) {
+        p = s->walker.contact_moby;
         if (p != 0) {
             if (p->oclass == 0x1F4) {
                 damage_queue_add_unpushed(p, obj, 0x10000, &p->position, 10.0f);
@@ -38,10 +38,10 @@ void walker_thrower_post_update_us(struct WalkerThrowerRecord *obj) {
         }
     }
     joint_layer_target_scale_by_flag_us(obj, s->unk_240, 2, 1, 2.5f);
-    if (obj->unk_31 != 0) {
-        if (vec_distance_squared(D_L24_001E2200_003542C0, &obj->unk_10) < 576.0f) {
+    if (obj->in_view != 0) {
+        if (vec_distance_squared(D_L24_001E2200_003542C0, &obj->position) < 576.0f) {
             moby_ground_probe(obj);
-            obj->unk_6F = 0x16;
+            obj->shadow_range = 0x16;
         }
     }
 }

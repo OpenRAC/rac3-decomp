@@ -73,7 +73,7 @@ void disc_blade_smoke_trail_us(struct Moby *p, vu0_v4 *from_ptr, vu0_v4 *to_ptr)
             particle=particle_spawn_ember_us(&position,&velocity,life,alpha,colour,spin,63000.00390625f,10000.0f,1.0f,0.0f,0.0f);
             vec_add_ab(&position,&position,&step);
             if (particle) {
-                particle->unk_02=*particle_type_textures_us[23];
+                particle->texture=*particle_type_textures_us[23];
                 particle->unk_03=alpha==64?0x48:0x44;
             }
         }
@@ -91,7 +91,7 @@ void disc_blade_smoke_trail_us(struct Moby *p, vu0_v4 *from_ptr, vu0_v4 *to_ptr)
             particle=particle_spawn_fire_puff_us((u8 *)p+0x10,&tail,colour,alpha,fe_func_00382498(10,20),0,-1,-1,0,94500.0f);
             if (particle) {
                 particle->unk_2C=0.0016666667070239782f;
-                particle->unk_02=*sparkle_textures_us[0];
+                particle->texture=*sparkle_textures_us[0];
             }
         }
     }

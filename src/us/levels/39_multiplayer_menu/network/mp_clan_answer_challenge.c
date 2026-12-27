@@ -42,16 +42,16 @@ typedef struct {
 } AnswerChallengeRequest;
 typedef struct {
     u8 pad0[0x9C];
-    u8 unk_9C;
+    u8 reply_pending;
     u8 pad9D[3];
-    s32 unk_A0;
+    s32 reply_status;
     u8 padA4[0x430];
-    u8 unk_4D4;
+    u8 challenge_filter;
     u8 pad4D5[3];
-    s32 unk_4D8;
-    u8 unk_4DC;
+    s32 status_filter;
+    u8 challenges_active;
     u8 pad4DD[7];
-    u8 unk_4E4;
+    u8 challenges_pending;
 } AnswerChallengeState;
 extern u8 net_forward_game_list_filter_add_callback[];
 __asm__(".extern D_L39_0024D860, 16");
@@ -65,49 +65,49 @@ s32 mp_clan_answer_challenge_us(AnswerChallengeState *clan, s32 challenge_id, s3
     s32 r;
     AnswerChallengeRequest l;
 
-    void *n = g->unk_50;
+    void *n = g->connection;
 
     l.unk_00 = mp_clan_message_id_us[0];
     mp_strcpy_us(l.unk_15, n);
     l.challenge_id = challenge_id;
     l.unk_2C = arg2;
     text_to_utf8_n((s32)l.unk_30, arg3, 200);
-    g->unk_01 = clan->unk_9C = 1;
-    g->unk_08 = divide_u64_us(timer_ticks_us(), 0x24000);
+    g->pending = clan->reply_pending = 1;
+    g->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
     net_set_request_status_us(medius_send_clan_challenge_reply_us(&l, net_forward_game_list_filter_add_callback, 0));
     r = 1;
-    while (clan->unk_9C != 0) {
+    while (clan->reply_pending != 0) {
         if (net_get_request_status_us() != 0 || mp_network_state_us->error != 0) {
-            g->unk_10 = 0x21;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x21;
+            g->error = 0x21;
+            if (g->first_error == 0) {
+                g->first_error = 0x21;
             }
             r = 0;
             break;
         }
-        g->unk_1C = 1;
+        g->pumping = 1;
         mp_net_pump_us();
-        g->unk_1C = 0;
+        g->pumping = 0;
         if (net_request_check_timeout_us((u8 *)g) == 0) {
             r = 0;
             break;
         }
     }
-    g->unk_01 = 0;
-    clan->unk_9C = 0;
+    g->pending = 0;
+    clan->reply_pending = 0;
     if (r != 0) {
-        if (clan->unk_A0 == -0x3DE) {
+        if (clan->reply_status == -0x3DE) {
             r = 0;
-        } else if (clan->unk_A0 != 0) {
-            g->unk_10 = 0x19;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x19;
+        } else if (clan->reply_status != 0) {
+            g->error = 0x19;
+            if (g->first_error == 0) {
+                g->first_error = 0x19;
             }
             r = 0;
         }
     }
-    if (r != 0 && clan->unk_4DC != 0 && clan->unk_4E4 == 0) {
-        r = mp_clan_request_challenges_us(clan, clan->unk_4D4, clan->unk_4D8);
+    if (r != 0 && clan->challenges_active != 0 && clan->challenges_pending == 0) {
+        r = mp_clan_request_challenges_us(clan, clan->challenge_filter, clan->status_filter);
     }
     return r;
 }

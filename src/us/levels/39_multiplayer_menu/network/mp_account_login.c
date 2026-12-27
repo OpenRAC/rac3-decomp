@@ -15,11 +15,11 @@ typedef struct {
 typedef struct {
     char _p0[0x4];
     char name[0x20];
-    u8 unk_24;
+    u8 name_end;
     char _p25[0x30 - 0x25];
-    u8 unk_30;
+    u8 login_pending;
     char _p31[0x6C - 0x31];
-    s32 unk_6C;
+    s32 login_status;
 } LoginAccount;
 
 void mp_strncpy_us(s32, s32, s32);
@@ -49,48 +49,48 @@ s32 mp_account_login_us(LoginAccount *account, void *account_name, void *passwor
 
     g = D_001E1FD0_sda;
     mp_strncpy_us((s32)account->name, (s32)account_name, 0x20);
-    account->unk_24 = 0;
+    account->name_end = 0;
     loc.unk_00 = mp_account_message_id_us[0];
-    mp_strcpy_us(loc.unk_15, (void *)g->unk_50);
+    mp_strcpy_us(loc.unk_15, (void *)g->connection);
     text_to_utf8_n((s32)(loc.unk_26), (s32)account->name, mp_strlen_us(account->name));
     text_to_utf8_n((s32)(loc.unk_46), (s32)password, 0x20);
-    account->unk_30 = 1;
-    g->unk_01 = 1;
+    account->login_pending = 1;
+    g->pending = 1;
     r = 1;
-    g->unk_08 = divide_u64_us(timer_ticks_us(), 0x24000);
+    g->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
     net_set_request_status_us(medius_send_login_us(&loc, D_001977B8, 0));
     p = (struct MpNetworkState *)mp_network_state_us;
-    while (account->unk_30 != 0) {
+    while (account->login_pending != 0) {
         if (net_get_request_status_us() != 0 || p->error != 0) {
-            g->unk_10 = 9;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 9;
+            g->error = 9;
+            if (g->first_error == 0) {
+                g->first_error = 9;
             }
             r = 0;
             break;
         }
-        g->unk_1C = 1;
+        g->pumping = 1;
         mp_net_pump_us();
-        g->unk_1C = 0;
+        g->pumping = 0;
         if (net_request_check_timeout_us((u8 *)g) == 0) {
             r = 0;
             break;
         }
     }
-    g->unk_01 = 0;
-    account->unk_30 = 0;
+    g->pending = 0;
+    account->login_pending = 0;
     if (r != 0) {
-        if (account->unk_6C != 0) {
-            g->unk_10 = 9;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 9;
+        if (account->login_status != 0) {
+            g->error = 9;
+            if (g->first_error == 0) {
+                g->first_error = 9;
             }
             r = 0;
         }
     }
     if (r != 0) {
-        g->unk_10 = 0;
-        g->unk_14 = 0;
+        g->error = 0;
+        g->first_error = 0;
     }
     return r;
 }

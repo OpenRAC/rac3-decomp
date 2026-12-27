@@ -71,7 +71,7 @@ extern unsigned long texture_preset_minus3[];
    tex_index of 0 or more uses the texture entry's VRAM layout; -2 and -3 use preset TEX0/MIPTBP1
    pairs, and -1 a fixed TEX0. */
 void texture_write_gs_regs(unsigned long *packet, VramTextureEntry *tex, s32 lod_k, s32 min_filter, s32 wrap_s, s32 wrap_t, s32 tex_index) {
-    s32 vram_block = front_vram_layout_00399158.unk_20;
+    s32 vram_block = front_vram_layout_00399158.vram_start;
     s32 mip_count = tex->mip_count;
     s32 width = tex->width;
     s32 height = tex->height;
@@ -191,7 +191,7 @@ extern s32 WaitGsPathsIdle(s32, s32);
 void textures_upload_to_gs(u8 *base, s32 image_count, s32 indexed_count, s32 *entry) {
     u8 buf[0x60];
     s32 vram_start, high_vram, i, j;
-    { struct FrontVramLayout *g = &front_vram_layout_003995A0; vram_start = g->unk_20; }
+    { struct FrontVramLayout *g = &front_vram_layout_003995A0; vram_start = g->vram_start; }
     front_vram_next_free = vram_start;
     front_vram_free_start = vram_start;
     if (image_count > 0) {
@@ -460,7 +460,7 @@ void moby_class_relocate(s32 class_addr, s32 textures, void *remap, s32 class_id
     {
       if (tbl != 0)
       {
-        s32 t = tbl[remap_bytes[j]].unk_0A + (front_vram_layout_00399A48.unk_20 >> 8);
+        s32 t = tbl[remap_bytes[j]].unk_0A + (front_vram_layout_00399A48.vram_start >> 8);
         clut_blocks[j] = t;
       }
       else
@@ -597,7 +597,7 @@ void screen_tex_table_load(s32 *header, u8 *textures) {
         for (j = 0; j < tex_packet_records[i].unk_28; j++) {
             unsigned long *packet = (unsigned long *)(tex_packet_records[i].unk_10 + tex_packet_records[i].unk_1C + j * 0x50);
             TexPacketParams *params = (TexPacketParams *)packet;
-            s32 vram_block = front_vram_layout_00399E80.unk_20 >> 8;
+            s32 vram_block = front_vram_layout_00399E80.vram_start >> 8;
             s32 tex_index = params->w;
             TfragTextureEntry *tex = (TfragTextureEntry *)(textures + (tex_index << 4));
             s32 lod_k = params->lod_k;

@@ -323,7 +323,7 @@ void nanotech_pickup_update(struct Moby *moby) {
                 if (pvars->ptr[i6] != 0) *(vu0_q *)&pvars->ptr[i6]->unk_10 = *(vu0_q *)&moby->position;
             }
         }
-        if (timer_tick(&pvars->unk_70) != 0) {
+        if (timer_tick(&pvars->timer) != 0) {
             for (i2b = 0; i2b < pvars->unk_0A; i2b++) {
                 if (pvars->ptr[i2b] != 0) {
                     particle_free(pvars->ptr[i2b]);

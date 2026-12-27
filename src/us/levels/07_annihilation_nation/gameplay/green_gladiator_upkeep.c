@@ -38,27 +38,27 @@ void green_gladiator_upkeep_us(struct Moby *self) {
     if (enemy_take_hit_us(self, &p->reaction, 0, 0, 0)) {
         arena_record_damage(p->controller, health, p->damage.health);
         arena_group_attack_order_release(self);
-        p->unk_188 &= ~0x10;
+        p->walker_flags &= ~0x10;
         if (p->rope) rope_set_state(p->rope, 0);
     }
-    if (p->unk_228 == 1) {
+    if (p->ground_material == 1) {
         qzero(&pos);
         damage_queue_add(self, self, 0x10000, &pos, &pos, p->damage.max_health);
-    } else if (p->damage.unk_2E || p->damage.unk_30 || p->damage.life_state == 2) {
+    } else if (p->damage.swallowed || p->damage.sucked_in || p->damage.life_state == 2) {
         enemy_group_kill(self);
         return;
     }
     arena_enemy_targeting_update(self);
     if (p->item_in_hand) moby_attach_to_joint(self, p->item_in_hand, 0, 0);
-    if (p->unk_144 == 1) {
+    if (p->target_valid == 1) {
         moby_point_position_us(self, 2, &pos);
-        angle = fast_atan2_us(((struct GreenGladiatorUpkeepRecord *)p->unk_140)->unk_10 - pos.x,
-                             ((struct GreenGladiatorUpkeepRecord *)p->unk_140)->unk_14 - pos.y);
+        angle = fast_atan2_us(((struct GreenGladiatorUpkeepRecord *)p->target_moby)->unk_10 - pos.x,
+                             ((struct GreenGladiatorUpkeepRecord *)p->target_moby)->unk_14 - pos.y);
         p->layer.target.z = angle_sub_us(angle, self->rotation.z);
         if (p->layer.target.z > 0.5235987901687622f) p->layer.target.z = 0.5235987901687622f;
         else if (p->layer.target.z < -0.5235987901687622f) p->layer.target.z = -0.5235987901687622f;
-        angle = vec_distance_xy_us(&pos, p->unk_140 + 0x10);
-        p->layer.target.y = -fast_atan2_us(angle, ((struct GreenGladiatorUpkeepRecord *)p->unk_140)->unk_18 - pos.z);
+        angle = vec_distance_xy_us(&pos, p->target_moby + 0x10);
+        p->layer.target.y = -fast_atan2_us(angle, ((struct GreenGladiatorUpkeepRecord *)p->target_moby)->unk_18 - pos.z);
         if (p->layer.target.y > 0.4363323152065277f) p->layer.target.y = 0.4363323152065277f;
         else if (p->layer.target.y < -0.4363323152065277f) p->layer.target.y = -0.4363323152065277f;
     }

@@ -41,13 +41,13 @@ typedef struct {
 } EditMessageRequest;
 typedef struct {
     char _p0[0x84];
-    u8 unk_84;
+    u8 edit_pending;
     char _p85[0x88 - 0x85];
-    s32 unk_88;
+    s32 edit_status;
     char _p8C[0x3EC - 0x8C];
-    u8 unk_3EC;
+    u8 messages_active;
     char _p3ED[0x3F4 - 0x3ED];
-    u8 unk_3F4;
+    u8 messages_pending;
 } EditMessageState;
 
 s32 medius_send_clan_message_edit_us(void *, void *, s32);
@@ -68,52 +68,52 @@ s32 mp_clan_edit_message_us(EditMessageState *clan, s32 message_id, void *messag
     void *name;
 
     g = mp_lobby_context_us;
-    name = (void *)g->unk_50;
+    name = (void *)g->connection;
     loc.unk_00 = mp_clan_message_id_us[0];
     mp_strcpy_us(loc.unk_15, name);
     loc.message_id = message_id;
     text_to_utf8_n((s32)(loc._p2C), (s32)message, 0xC8);
-    clan->unk_84 = 1;
-    g->unk_01 = 1;
+    clan->edit_pending = 1;
+    g->pending = 1;
     r = 1;
-    g->unk_08 = divide_u64_us(timer_ticks_us(), 0x24000);
+    g->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
     net_set_request_status_us(medius_send_clan_message_edit_us(&loc, mp_game_request_info_callback, 0));
     p = (struct MpNetworkState *)mp_network_state_us;
-    while (clan->unk_84 != 0) {
+    while (clan->edit_pending != 0) {
         if (net_get_request_status_us() != 0 || p->error != 0) {
-            g->unk_10 = 0x1E;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x1E;
+            g->error = 0x1E;
+            if (g->first_error == 0) {
+                g->first_error = 0x1E;
             }
             r = 0;
             break;
         }
-        g->unk_1C = 1;
+        g->pumping = 1;
         mp_net_pump_us();
-        g->unk_1C = 0;
+        g->pumping = 0;
         if (net_request_check_timeout_us((u8 *)g) == 0) {
             r = 0;
             break;
         }
     }
-    g->unk_01 = 0;
-    clan->unk_84 = 0;
+    g->pending = 0;
+    clan->edit_pending = 0;
     if (r != 0) {
-        if (clan->unk_88 == -0x3DE) {
-            g->unk_10 = 0x23;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x23;
+        if (clan->edit_status == -0x3DE) {
+            g->error = 0x23;
+            if (g->first_error == 0) {
+                g->first_error = 0x23;
             }
             r = 0;
-        } else if (clan->unk_88 != 0) {
-            g->unk_10 = 0x1E;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x1E;
+        } else if (clan->edit_status != 0) {
+            g->error = 0x1E;
+            if (g->first_error == 0) {
+                g->first_error = 0x1E;
             }
             r = 0;
         }
     }
-    if (r != 0 && clan->unk_3EC != 0 && clan->unk_3F4 == 0) {
+    if (r != 0 && clan->messages_active != 0 && clan->messages_pending == 0) {
         r = mp_clan_request_messages_us((u8 *)clan);
     }
     return r;

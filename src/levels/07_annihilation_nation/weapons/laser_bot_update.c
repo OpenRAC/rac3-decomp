@@ -79,13 +79,13 @@ void laser_bot_update(struct Moby *moby) {
     switch (moby->state) {
     case 2:
         if (moby_state_entered(moby))
-            vars->unk_4C6 = (vars->unk_4C4 * 5 + 2) / 6;
-        if (laser_bot_can_engage(moby) && timer_tick_short(&vars->unk_4C6))
+            vars->timer = (vars->unk_4C4 * 5 + 2) / 6;
+        if (laser_bot_can_engage(moby) && timer_tick_short(&vars->timer))
             laser_bot_set_state(moby, 3);
         break;
     case 3:
         {
-            u8 *spawner = annihilation_moby_base_003C7468 + (vars->unk_4C0 << 8);
+            u8 *spawner = annihilation_moby_base_003C7468 + (vars->moby_index << 8);
             teleport_fade_start(moby, spawner + 0x10, spawner + 0xF0, 0, 2, 3, 37, 37, 0x00FF8040, 0x008F1010);
         }
         vars->unk_440 = moby->position;
@@ -93,10 +93,10 @@ void laser_bot_update(struct Moby *moby) {
         break;
     case 4:
         if (moby_state_entered(moby))
-            walker_l07_set_path(moby, vars->unk_4A8, 2);
+            walker_l07_set_path(moby, vars->path_index, 2);
         if (laser_bot_can_engage(moby))
             laser_bot_engage(moby);
-        else if (walker_follow_path_by_index(moby, vars->unk_4A8))
+        else if (walker_follow_path_by_index(moby, vars->path_index))
             laser_bot_set_state(moby, 4);
         break;
     case 5:
@@ -106,10 +106,10 @@ void laser_bot_update(struct Moby *moby) {
         break;
     case 6:
         if (moby_state_entered(moby))
-            walker_l07_set_path(moby, vars->unk_4AC, 1);
+            walker_l07_set_path(moby, vars->path_index2, 1);
         if (laser_bot_can_engage(moby))
             laser_bot_set_state(moby, 10);
-        else if (walker_follow_path_by_index(moby, vars->unk_4AC))
+        else if (walker_follow_path_by_index(moby, vars->path_index2))
             laser_bot_go_idle(moby);
         break;
     case 7:
@@ -118,8 +118,8 @@ void laser_bot_update(struct Moby *moby) {
         break;
     case 8:
         walker_step_in_place(moby);
-        if (enemy_knockback_update(moby, vars->unk_70) & 2) {
-            if (vars->unk_4B8 == -1 && vars->unk_4B0 == -1)
+        if (enemy_knockback_update(moby, &vars->reaction.pulse.timer) & 2) {
+            if (vars->cuboid_index == -1 && vars->path_index3 == -1)
                 laser_bot_set_state(moby, 9);
             else
                 laser_bot_start_patrol(moby);
@@ -127,34 +127,34 @@ void laser_bot_update(struct Moby *moby) {
         break;
     case 9:
         if (moby_state_entered(moby))
-            vars->unk_4C6 = 250;
+            vars->timer = 250;
         if (laser_bot_can_engage(moby))
             laser_bot_engage(moby);
-        else if (timer_tick_short(&vars->unk_4C6))
+        else if (timer_tick_short(&vars->timer))
             laser_bot_go_return(moby);
         break;
     case 10:
         if (moby_state_entered(moby))
-            walker_l07_set_path(moby, vars->unk_4AC, 0);
+            walker_l07_set_path(moby, vars->path_index2, 0);
         if (!laser_bot_can_engage(moby))
             laser_bot_set_state(moby, 9);
-        else if (walker_follow_path_by_index(moby, vars->unk_4AC))
+        else if (walker_follow_path_by_index(moby, vars->path_index2))
             laser_bot_approach(moby);
         break;
     case 11:
         if (moby_state_entered(moby)) {
-            LaserBotOverlayRec *walker_params = (LaserBotOverlayRec *)(vars->unk_150);
+            LaserBotOverlayRec *walker_params = (LaserBotOverlayRec *)(&vars->walker.radius);
             walker_params->unk_38 |= 0x10;
         }
         range = vars->unk_4CC + (vars->unk_4D0 - vars->unk_4CC) * 0.6000000238418579f;
         walker_keep_distance(moby, vars->unk_4CC + (vars->unk_4D0 - vars->unk_4CC) * 0.5f);
-        angle = fast_atan2(vars->unk_130 - moby->position.x, vars->unk_134 - moby->position.y);
+        angle = fast_atan2(vars->target_info.position.x - moby->position.x, vars->target_info.position.y - moby->position.y);
         walker_face_movement(moby, &old_pos, angle);
-        laser_bot_look_at(moby, &vars->unk_130);
+        laser_bot_look_at(moby, &vars->target_info.position.x);
         if (!laser_bot_can_engage(moby))
             laser_bot_set_state(moby, 9);
         else if (timer_tick_short(vars->pad_4D4)) {
-            if (!(dist2_xy(&moby->position, &vars->unk_130) < range * range))
+            if (!(dist2_xy(&moby->position, &vars->target_info.position.x) < range * range))
                 break;
             goto select;
         }
@@ -163,7 +163,7 @@ void laser_bot_update(struct Moby *moby) {
         if (!laser_bot_can_engage(moby))
             laser_bot_set_state(moby, 9);
         else {
-            if (vars->unk_1D0 >= 9)
+            if (vars->walker.blocked_frames >= 9)
                 vars->unk_4DD = 1;
             if (vars->unk_4DD || (walker_step_facing_point(moby, &vars->unk_440) & 0x80))
                 laser_bot_set_state(moby, 13);
@@ -174,9 +174,9 @@ void laser_bot_update(struct Moby *moby) {
             laser_bot_set_state(moby, 9);
             break;
         }
-        angle = fast_atan2(vars->unk_130 - moby->position.x, vars->unk_134 - moby->position.y);
+        angle = fast_atan2(vars->target_info.position.x - moby->position.x, vars->target_info.position.y - moby->position.y);
         walker_step_in_place_yaw(moby, angle);
-        dist = vec_distance_xy(&moby->position, &vars->unk_130);
+        dist = vec_distance_xy(&moby->position, &vars->target_info.position.x);
         if (timer_tick_short(vars->pad_4D4) && vars->unk_4CC < dist && dist < vars->unk_4D0) {
             if (angle_between(angle, moby->rotation.z) < 0.4363323152065277f) {
             select:
@@ -196,20 +196,20 @@ void laser_bot_update(struct Moby *moby) {
     case 19:
         if (moby_state_entered(moby)) {
             moby_play_sound(2, 0, moby);
-            vars->unk_4C6 = 25;
+            vars->timer = 25;
         }
         walker_step_in_place(moby);
         laser_bot_aim_beam(moby);
         laser_bot_aim_joint(moby, vars->unk_470);
         laser_bot_charge_effect(moby);
-        if (timer_tick_short(&vars->unk_4C6))
+        if (timer_tick_short(&vars->timer))
             laser_bot_set_state(moby, moby->state + 1);
         break;
     case 16:
     case 20:
         if (moby_state_entered(moby)) {
             vars->unk_488 = 0;
-            vars->unk_4C6 = 25;
+            vars->timer = 25;
             moby_play_sound(1, 0, moby);
         }
         walker_step_in_place(moby);
@@ -218,7 +218,7 @@ void laser_bot_update(struct Moby *moby) {
         laser_bot_beam_trace(moby);
         laser_bot_beam_sparks(moby);
         draw_callback2_add(laser_bot_beam_draw_entry, moby);
-        if (timer_tick_short(&vars->unk_4C6))
+        if (timer_tick_short(&vars->timer))
             laser_bot_set_state(moby, moby->state + 1);
         break;
     case 17:
@@ -235,7 +235,7 @@ void laser_bot_update(struct Moby *moby) {
     case 23:
         if (!laser_bot_can_engage(moby))
             goto fail7;
-        else if (walker_step_facing_point(moby, annihilation_cuboids + (vars->unk_4B8 << 7) + 0x30) & 0x80)
+        else if (walker_step_facing_point(moby, annihilation_cuboids + (vars->cuboid_index << 7) + 0x30) & 0x80)
             laser_bot_set_state(moby, 24);
         break;
     case 24:
@@ -252,10 +252,10 @@ void laser_bot_update(struct Moby *moby) {
     case 25:
         if (moby_state_entered(moby)) {
             {
-                LaserBotOverlayRec *walker_params = (LaserBotOverlayRec *)(vars->unk_150);
+                LaserBotOverlayRec *walker_params = (LaserBotOverlayRec *)(&vars->walker.radius);
                 walker_params->unk_38 |= 0x10;
             }
-            walker_l07_set_path(moby, vars->unk_4B0, 2);
+            walker_l07_set_path(moby, vars->path_index3, 2);
             if (moby->prev_state != moby->state) {
                 vars->unk_488 = 0;
                 vars->yaw2 = moby->rotation.z;
@@ -267,7 +267,7 @@ void laser_bot_update(struct Moby *moby) {
             goto fail7;
         laser_beam_advance(&vars->unk_488, vars->pad_48C, 0.0120000001f, 0.192000002f);
         draw_callback2_add(laser_bot_both_beams_draw_entry, moby);
-        if (walker_follow_path_by_index(moby, vars->unk_4B0))
+        if (walker_follow_path_by_index(moby, vars->path_index3))
             laser_bot_set_state(moby, 25);
         walker_face_movement(moby, &old_pos, moby->rotation.z);
     velocity:
@@ -282,29 +282,29 @@ void laser_bot_update(struct Moby *moby) {
     case 26:
         if (moby_state_entered(moby)) {
             {
-                LaserBotOverlayRec *walker_params = (LaserBotOverlayRec *)(vars->unk_150);
+                LaserBotOverlayRec *walker_params = (LaserBotOverlayRec *)(&vars->walker.radius);
                 walker_params->unk_38 |= 0x10;
             }
-            walker_l07_set_path(moby, vars->unk_4B0, 2);
+            walker_l07_set_path(moby, vars->path_index3, 2);
             if (moby->prev_state != moby->state) {
                 vars->unk_488 = 0;
                 value = walker_path_fraction(moby);
-                path_point_at(map_path_table_annihilation[vars->unk_4B4], vars->unk_470,
-                                 value * (f32)*map_path_table_annihilation[vars->unk_4B4]);
+                path_point_at(map_path_table_annihilation[vars->path_index4], vars->unk_470,
+                                 value * (f32)*map_path_table_annihilation[vars->path_index4]);
                 if (moby->prev_state != moby->state)
                     moby_play_sound(1, 0, moby);
             }
         }
         if (laser_bot_can_engage(moby)) {
             value = walker_path_fraction(moby);
-            path_point_at(map_path_table_annihilation[vars->unk_4B4], &path_point,
-                             value * (f32)*map_path_table_annihilation[vars->unk_4B4]);
+            path_point_at(map_path_table_annihilation[vars->path_index4], &path_point,
+                             value * (f32)*map_path_table_annihilation[vars->path_index4]);
             vec3_lerp(vars->unk_470, vars->unk_470, &path_point, 0.1f);
             laser_beam_advance(&vars->unk_488, vars->pad_48C, 0.0120000001f, 0.192000002f);
             laser_bot_beam_trace(moby);
             laser_bot_beam_sparks(moby);
             draw_callback2_add(laser_bot_beam_draw_entry, moby);
-            if (walker_follow_path_by_index(moby, vars->unk_4B0))
+            if (walker_follow_path_by_index(moby, vars->path_index3))
                 laser_bot_set_state(moby, 26);
             walker_face_movement(moby, &old_pos, moby->rotation.z);
             laser_bot_look_at(moby, vars->unk_470);
@@ -345,7 +345,7 @@ void laser_bot_init(void *moby_ptr) {
     vars->damage.health = stats->health;
     stats->unk_14 = (s32)(vars->damage.damage * scale);
     stats->unk_15 = (s32)(vars->damage.damage2 * scale);
-    stats->unk_16 = (s32)(vars->damage.unk_16 * scale);
+    stats->unk_16 = (s32)(vars->damage.damage3 * scale);
     if (mode == 1 || mode == 3) {
         moby_class_change(moby, 0x1D8A, 0x19BD);
     }
@@ -374,7 +374,7 @@ void laser_bot_init(void *moby_ptr) {
     tune->unk_30 = 0.24434609711170197f;
     tune->unk_2C = 0.19600002467632294f;
     tune->unk_34 = 0.2f;
-    vars->unk_440 = moby->position;
+    vars->start_position = moby->position;
     vars->unk_450 = moby->rotation;
     walker_set_params(moby, 0.002400000113993883f, 0.12000000476837158f, 0.005026548635214567f, 0.12566371262073517f);
     laser_bot_deactivate(moby);
@@ -413,7 +413,7 @@ void laser_bot_common_update(struct Moby *moby) {
     s32 sound;
     f32 volume;
     struct LaserBotL07Vars *vars = moby->pvar;
-    if (enemy_take_hit(moby,&vars->reaction,0,0,0)) vars->unk_188 &= ~0x10;
+    if (enemy_take_hit(moby,&vars->reaction,0,0,0)) vars->walker_flags &= ~0x10;
     if (vars->damage.health <= 0.0f) {
         *(vu0_q *)&blast_pos = *(vu0_q *)&moby->position;
         blast_pos.f[2] += vars->damage.aim_height;
@@ -426,10 +426,10 @@ void laser_bot_common_update(struct Moby *moby) {
         moby_play_sound(8,0,moby);
         return;
     }
-    if (vars->unk_228==1 || vars->unk_228==11) {
+    if (vars->ground_material==1 || vars->ground_material==11) {
         qzero(&blast_pos);
         damage_queue_add(moby,moby,0x10000,&blast_pos,&blast_pos,(f32)vars->damage.max_health);
-    } else if (vars->damage.unk_2E || vars->damage.unk_30 || vars->damage.life_state==2) {
+    } else if (vars->damage.swallowed || vars->damage.sucked_in || vars->damage.life_state==2) {
         moby_killed(moby,0,3);
         laser_bot_deactivate(moby);
         return;
@@ -619,7 +619,7 @@ s32 laser_bot_can_engage(struct Moby *moby) {
     s32 link;
 
     vars = moby->pvar;
-    if (vars->unk_144 != 1) {
+    if (vars->target_info.valid != 1) {
         return 0;
     }
     link = vars->link_4A0;
@@ -729,7 +729,7 @@ void laser_bot_start_shot(struct Moby *moby)
     extern f32 vec3_dot(f32 *, f32 *);
     vu0_v4 to_robot;
     struct LaserBotVars *vars = moby->pvar;
-    vars->unk_4D7 = 0;
+    vars->active = 0;
     __asm__ (
         "lqc2 $vf1, 0x130(%1)\n"
         "lqc2 $vf2, 0x10(%2)\n"
@@ -757,8 +757,8 @@ void laser_bot_end_shot(struct Moby *moby) {
     struct LaserBotVars *vars = moby->pvar;
 
     arena_enemy_queue_leave(moby);
-    vars->unk_4D4 = 0x25;
-    if (vars->unk_4D7 != 0) {
+    vars->state = 0x25;
+    if (vars->active != 0) {
         laser_bot_set_state(moby, 0x16);
     } else {
         laser_bot_approach_003C8C30(moby);
@@ -800,9 +800,9 @@ extern void walker_step_facing_point(f32 *, f32 *);
 void walker_keep_distance(struct Moby *moby, f32 distance) {
     Vec4f goal __attribute__((aligned(16)));
     struct WalkerKeepDistanceVars *vars = moby->pvar;
-    vec_sub_ab(&goal, &moby->position, &vars->unk_130);
+    vec_sub_ab(&goal, &moby->position, &vars->target_info.position);
     vec_set_length(&goal, &goal, distance);
-    vec_add_ab(&goal, &vars->unk_130, &goal);
+    vec_add_ab(&goal, &vars->target_info.position, &goal);
     walker_step_facing_point((f32 *)moby, (f32 *)&goal);
 }
 /* localdecomp:end func_L07_003C8CF8 */
@@ -839,10 +839,10 @@ void laser_bot_aim_beam(struct Moby *moby) {
     vec_scale(&muzzle,&joint_matrix[3],scale);
     vec_rotate_by_matrix(&muzzle,&muzzle,moby->matrix);
     vec_add_ab(&muzzle,&muzzle,&moby->position);
-    distance=vec_distance_xy(&muzzle,&vars->unk_130);
+    distance=vec_distance_xy(&muzzle,&vars->target_info.position);
     if(distance>vars->distance_4D0) distance=vars->distance_4D0;
     else if(distance<vars->distance_4CC) distance=vars->distance_4CC;
-    target_angle=fast_atan2(vars->unk_130.x-muzzle.x,vars->unk_130.y-muzzle.y);
+    target_angle=fast_atan2(vars->target_info.position.x-muzzle.x,vars->target_info.position.y-muzzle.y);
     vec_rotate_by_matrix(&forward,&joint_matrix[1],moby->matrix);
     facing=fast_atan2(forward.x,forward.y);
     if(vars->joint==1) facing=angle_add(facing,3.1415927410125732f);
@@ -855,7 +855,7 @@ void laser_bot_aim_beam(struct Moby *moby) {
     destination.z=0;
     vec_add_ab(&destination,&muzzle,&destination);
     {
-        f32 z=vars->unk_130.z-0.3f;
+        f32 z=vars->target_info.position.z-0.3f;
         if(muzzle.z<z) z=muzzle.z;
         destination.z=z;
     }

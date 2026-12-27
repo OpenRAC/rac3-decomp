@@ -17,9 +17,9 @@ typedef struct {
 } SetFilterRequest;
 typedef struct {
     char _p0[0xE4];
-    u8 unk_E4;
+    u8 filter_pending;
     char _pE5[0xE8 - 0xE5];
-    s32 unk_E8;
+    s32 filter_status;
 } SetFilterLobby;
 
 extern SetFilterState *D_001E1FD0_sda;
@@ -56,36 +56,36 @@ s32 mp_channel_set_filter_us(SetFilterLobby *channels, s32 arg1, s32 arg2, s32 l
         loc.unk_28 = 0;
     }
     loc.unk_2C = 0x20;
-    channels->unk_E4 = 1;
-    g->unk_01 = 1;
+    channels->filter_pending = 1;
+    g->pending = 1;
     r = 1;
-    g->unk_08 = divide_u64_us(timer_ticks_us(), 0x24000);
+    g->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
     net_set_request_status_us(medius_send_channel_filter_us(&loc, net_forward_channel_filter_64_us, 0));
     p = (struct MpNetworkState *)mp_network_state_us;
-    while (channels->unk_E4 != 0) {
+    while (channels->filter_pending != 0) {
         if (net_get_request_status_us() != 0 || p->error != 0) {
-            g->unk_10 = 0x46;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x46;
+            g->error = 0x46;
+            if (g->first_error == 0) {
+                g->first_error = 0x46;
             }
             r = 0;
             break;
         }
-        g->unk_1C = 1;
+        g->pumping = 1;
         mp_net_pump_us();
-        g->unk_1C = 0;
+        g->pumping = 0;
         if (net_request_check_timeout_us((u8 *)g) == 0) {
             r = 0;
             break;
         }
     }
-    g->unk_01 = 0;
-    channels->unk_E4 = 0;
+    g->pending = 0;
+    channels->filter_pending = 0;
     if (r != 0) {
-        if (channels->unk_E8 != 0) {
-            g->unk_10 = 0x46;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x46;
+        if (channels->filter_status != 0) {
+            g->error = 0x46;
+            if (g->first_error == 0) {
+                g->first_error = 0x46;
             }
             r = 0;
         }

@@ -69,7 +69,7 @@ void pad_controlled_exhibit_update(struct Moby *moby) {
     if (D_L24_002CF5B0[0] != 5) {
         return;
     }
-    hud_l01_gauge_show(0, 1, 0, pvars->unk_30 / (f32)pvars->unk_34);
+    hud_l01_gauge_show(0, 1, 0, pvars->damage.health / (f32)pvars->damage.max_health);
     if (side_fighter_round_reset_ticks > 80) {
         side_fighter_round_reset_ticks = 0;
     }
@@ -81,7 +81,7 @@ void pad_controlled_exhibit_update(struct Moby *moby) {
         if (moby->cur_seq != 0) {
             moby_anim_blend(moby, 0, 0, 3);
         }
-        pvars->unk_30 = pvars->unk_34;
+        pvars->damage.health = pvars->damage.max_health;
         moby->collision = moby->pclass->collision;
         pvars->reaction.flags = 0;
         return;
@@ -150,7 +150,7 @@ void pad_controlled_exhibit_update(struct Moby *moby) {
             if (moby->cur_seq != 0) {
                 moby_anim_blend(moby, 0, 0, 3);
             }
-            pvars->unk_30 = pvars->unk_34;
+            pvars->damage.health = pvars->damage.max_health;
             moby->collision = moby->pclass->collision;
             pvars->reaction.flags = 0;
             return;

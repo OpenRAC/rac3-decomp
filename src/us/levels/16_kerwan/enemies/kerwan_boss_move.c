@@ -45,12 +45,12 @@ void kerwan_boss_move_us(struct Moby *a0, vu0_v4 *a1, f32 f)
             }
         }
         if (q->unk_1BC != q->unk_1B4) {
-            q->unk_AC = 0.0f;
-            q->unk_8C = q->unk_88 = 20.0f;
-            q->unk_B8 = 0x415;
-            q->unk_90 = 1.5707964f;
+            q->walker.gravity = 0.0f;
+            q->walker.step_down = q->walker.step_up = 20.0f;
+            q->walker.flags = 0x415;
+            q->walker.max_slope = 1.5707964f;
             walker_set_params(a0, 0.008333333767950535f, 0.5f, 0.0034906587097793818f, 0.20943953096866608f);
-            q->unk_50 = D_L16_001DE960_003CA308;
+            q->aim_height = D_L16_001DE960_003CA308;
         }
         if (a0->state == 6) {
             walker_set_params(a0, 0.01666666753590107f, 1.0f, 0.0034906587097793818f, 0.20943953096866608f);
@@ -74,12 +74,12 @@ void kerwan_boss_move_us(struct Moby *a0, vu0_v4 *a1, f32 f)
             q->sound_slot = -1;
         }
         if (q->unk_1BC != q->unk_1B4) {
-            q->unk_B8 = 0;
-            q->unk_88 = 1.5f;
-            q->unk_AC = D_L16_001DE954_003CA308;
-            q->unk_8C = 1.5f;
-            q->unk_90 = 1.3962634f;
-            q->unk_50 = D_L16_001DE964;
+            q->walker.flags = 0;
+            q->walker.step_up = 1.5f;
+            q->walker.gravity = D_L16_001DE954_003CA308;
+            q->walker.step_down = 1.5f;
+            q->walker.max_slope = 1.3962634f;
+            q->aim_height = D_L16_001DE964;
         }
         walker_step(a0, &v, f);
     } else {

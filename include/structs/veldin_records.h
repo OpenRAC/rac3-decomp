@@ -4,6 +4,7 @@
 /* Records that the veldin code reads and writes and that no other header has.
    Fields named unk_XX are read or written, but their meaning is not known. */
 
+#include "structs/enemy.h"
 #include "common.h"
 #include "vu0.h"
 
@@ -14,21 +15,21 @@ struct ClassL01_0046c260Puff {
     /* 0x00 */ u8 unk_00[8];
     /* 0x08 */ f32 unk_08;
     /* 0x0C */ f32 unk_0C;
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ f32 unk_14;
-    /* 0x18 */ u16 unk_18;
-    /* 0x1A */ u8 unk_1A;
+    /* 0x10 */ f32 growth_time;
+    /* 0x14 */ f32 growth_rate;
+    /* 0x18 */ u16 age;
+    /* 0x1A */ u8 spin;
     /* 0x1B */ u8 unk_1B[1];
-    /* 0x1C */ f32 unk_1C;
+    /* 0x1C */ f32 water_height;
 };
 
 /* Used by func_L01_0046C260. */
 struct ClassL01_0046c260Record {
     /* 0x00 */ u8 unk_00[8];
-    /* 0x08 */ u8 unk_08;
+    /* 0x08 */ u8 spin;
     /* 0x09 */ u8 unk_09[1];
     /* 0x0A */ u8 unk_0A[2];
-    /* 0x0C */ f32 unk_0C;
+    /* 0x0C */ f32 size;
     /* 0x10 */ vu0_v4 pos;
     /* 0x20 */ vu0_v4 puff;
 };
@@ -36,13 +37,13 @@ struct ClassL01_0046c260Record {
 /* Used by func_L01_0046E318. */
 struct ClassL01_0046e318Record {
     /* 0x00 */ u8 unk_00[2];
-    /* 0x02 */ u8 unk_02;
+    /* 0x02 */ u8 texture;
     /* 0x03 */ u8 unk_03[5];
-    /* 0x08 */ u8 unk_08;
+    /* 0x08 */ u8 spin;
     /* 0x09 */ u8 unk_09[1];
     /* 0x0A */ u8 unk_0A[2];
-    /* 0x0C */ f32 unk_0C;
-    /* 0x10 */ vu0_v4 unk_10;
+    /* 0x0C */ f32 size;
+    /* 0x10 */ vu0_v4 position;
     /* 0x20 */ vu0_v4 puff;
 };
 
@@ -51,8 +52,8 @@ struct ClassL01_0046e318Puff {
     /* 0x00 */ u8 unk_00[8];
     /* 0x08 */ f32 unk_08;
     /* 0x0C */ u8 unk_0C[4];
-    /* 0x10 */ f32 unk_10;
-    /* 0x14 */ u8 unk_14;
+    /* 0x10 */ f32 floor_z;
+    /* 0x14 */ u8 spin;
     /* 0x15 */ u8 unk_15[3];
     /* 0x18 */ f32 unk_18;
     /* 0x1C */ void *unk_1C;
@@ -88,9 +89,9 @@ struct ButtonSequenceStartRecord {
 
 /* Used by carrier_fire_shot. */
 struct CarrierFireShotRecord {
-    /* 0x000 */ u8 unk_00[0x44];
-    /* 0x044 */ u8 unk_44;
-    /* 0x045 */ u8 unk_45[0x30f];
+    /* 0x000 */ struct EnemyBlocks blocks;
+    /* 0x030 */ struct DamageRecord damage;
+    /* 0x070 */ u8 unk_70[0x2E4];
     /* 0x354 */ s32 unk_354;
 };
 

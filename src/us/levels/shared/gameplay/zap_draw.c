@@ -10,9 +10,9 @@
 /* localdecomp:start func_L05_003BBBC8 */
 typedef struct {
     u8 pad0[0x10];
-    s32 unk_10;
+    s32 frames_left;
     u8 pad14[0x60 - 0x14];
-    s32 unk_60;
+    s32 slot;
 } ZapVars;
 
 
@@ -36,24 +36,24 @@ void zap_draw_us(struct Moby *o) {
         c1 = 0x1010FF;
         c2 = 0x2020FF;
     }
-    if (m->unk_10 < 10) {
-        n = m->unk_10 * 3;
-        zap_strand_draw((zap_strand_points_daxx_us + m->unk_60 * 0x280 + 0), n, n, half * 0.12f, half * 0.22f, 0.2f, 10, 0x7F7F7F, c2);
-        zap_strand_draw((zap_strand_points_daxx_us + m->unk_60 * 0x280 + 160), m->unk_10 * 2, m->unk_10 * 2, half * 0.1f, half * 0.19f, 0.2f, 10, 0x7F7F7F, c1);
-        zap_strand_draw((zap_strand_points_daxx_us + m->unk_60 * 0x280 + 320), m->unk_10 * 2, m->unk_10 * 2, half * 0.1f, half * 0.19f, 0.2f, 10, 0x7F7F7F, c1);
-        zap_strand_draw((zap_strand_points_daxx_us + m->unk_60 * 0x280 + 480), m->unk_10 * 2, m->unk_10 * 2, 0.03f, 0.09f, 0.2f, 10, 0x7F7F7F, c1);
+    if (m->frames_left < 10) {
+        n = m->frames_left * 3;
+        zap_strand_draw((zap_strand_points_daxx_us + m->slot * 0x280 + 0), n, n, half * 0.12f, half * 0.22f, 0.2f, 10, 0x7F7F7F, c2);
+        zap_strand_draw((zap_strand_points_daxx_us + m->slot * 0x280 + 160), m->frames_left * 2, m->frames_left * 2, half * 0.1f, half * 0.19f, 0.2f, 10, 0x7F7F7F, c1);
+        zap_strand_draw((zap_strand_points_daxx_us + m->slot * 0x280 + 320), m->frames_left * 2, m->frames_left * 2, half * 0.1f, half * 0.19f, 0.2f, 10, 0x7F7F7F, c1);
+        zap_strand_draw((zap_strand_points_daxx_us + m->slot * 0x280 + 480), m->frames_left * 2, m->frames_left * 2, 0.03f, 0.09f, 0.2f, 10, 0x7F7F7F, c1);
         return;
     }
     if (((struct Moby *)*(u8 **)&o->parent)->oclass == 0x1BF6) {
-        zap_strand_draw((zap_strand_points_daxx_us + m->unk_60 * 0x280 + 0), 0x80, 0x80, 0.2f, 0.4f, 0.5f, 10, 0x7F7F7F, c1);
-        zap_strand_draw((zap_strand_points_daxx_us + m->unk_60 * 0x280 + 160), 0x40, 0x40, 0.15f, 0.2f, 0.5f, 10, 0x7F7F7F, c1);
-        zap_strand_draw((zap_strand_points_daxx_us + m->unk_60 * 0x280 + 320), 0x40, 0x40, 0.15f, 0.2f, 0.5f, 10, 0x7F7F7F, c1);
-        zap_strand_draw((zap_strand_points_daxx_us + m->unk_60 * 0x280 + 480), 0x40, 0x40, 0.15f, 0.2f, 0.5f, 10, 0x7F7F7F, c1);
+        zap_strand_draw((zap_strand_points_daxx_us + m->slot * 0x280 + 0), 0x80, 0x80, 0.2f, 0.4f, 0.5f, 10, 0x7F7F7F, c1);
+        zap_strand_draw((zap_strand_points_daxx_us + m->slot * 0x280 + 160), 0x40, 0x40, 0.15f, 0.2f, 0.5f, 10, 0x7F7F7F, c1);
+        zap_strand_draw((zap_strand_points_daxx_us + m->slot * 0x280 + 320), 0x40, 0x40, 0.15f, 0.2f, 0.5f, 10, 0x7F7F7F, c1);
+        zap_strand_draw((zap_strand_points_daxx_us + m->slot * 0x280 + 480), 0x40, 0x40, 0.15f, 0.2f, 0.5f, 10, 0x7F7F7F, c1);
     } else {
-        zap_strand_draw((zap_strand_points_daxx_us + m->unk_60 * 0x280 + 0), 0x32, 0x32, 0.04f, 0.15f, 0.2f, 10, 0x7F7F7F, c1);
-        zap_strand_draw((zap_strand_points_daxx_us + m->unk_60 * 0x280 + 160), 0xF, 0xF, 0.03f, 0.09f, 0.2f, 10, 0x7F7F7F, c1);
-        zap_strand_draw((zap_strand_points_daxx_us + m->unk_60 * 0x280 + 320), 0xF, 0xF, 0.03f, 0.09f, 0.2f, 10, 0x7F7F7F, c1);
-        zap_strand_draw((zap_strand_points_daxx_us + m->unk_60 * 0x280 + 480), 0xF, 0xF, 0.03f, 0.09f, 0.2f, 10, 0x7F7F7F, c1);
+        zap_strand_draw((zap_strand_points_daxx_us + m->slot * 0x280 + 0), 0x32, 0x32, 0.04f, 0.15f, 0.2f, 10, 0x7F7F7F, c1);
+        zap_strand_draw((zap_strand_points_daxx_us + m->slot * 0x280 + 160), 0xF, 0xF, 0.03f, 0.09f, 0.2f, 10, 0x7F7F7F, c1);
+        zap_strand_draw((zap_strand_points_daxx_us + m->slot * 0x280 + 320), 0xF, 0xF, 0.03f, 0.09f, 0.2f, 10, 0x7F7F7F, c1);
+        zap_strand_draw((zap_strand_points_daxx_us + m->slot * 0x280 + 480), 0xF, 0xF, 0.03f, 0.09f, 0.2f, 10, 0x7F7F7F, c1);
     }
 }
 /* localdecomp:end func_L05_003BBBC8 */

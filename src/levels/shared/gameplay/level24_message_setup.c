@@ -49,8 +49,8 @@ void level24_message_show(struct Moby *moby) {
         moby->state_time = 0;
         hero_change_state(0x74, 1);
         camera_scripted_set(0, game_camera_position, game_camera_position + 0x10, 1, 0x64, 0);
-        camera_scripted_set_angles(0, cuboids + (pvars->unk_00 << 7) + 0x70);
-        camera_scripted_set_position(0, cuboids + (pvars->unk_00 << 7) + 0x30);
+        camera_scripted_set_angles(0, cuboids + (pvars->cuboid_index << 7) + 0x70);
+        camera_scripted_set_position(0, cuboids + (pvars->cuboid_index << 7) + 0x30);
         code_entry_accepted[0] = 0;
         autosave_request(0, 3);
     }

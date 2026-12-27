@@ -96,7 +96,7 @@ void obani_teleporter_update_us(struct Moby *m)
         break;
     case 4:
         if (moby_state_entered(m) != 0) {
-            p->unk_1C8 &= ~0x10;
+            p->walker.flags &= ~0x10;
             walker_set_params(m, 0.0033333334f, 0.06666667f, 0.0034906587f, 0.41887906f);
             p->yaw = rand_range_signed_us(25.0f, 50.0f) * 0.017453292f;
             n = rand_int_us(2, 8);
@@ -111,7 +111,7 @@ void obani_teleporter_update_us(struct Moby *m)
             if (p->damage.infected != 0) {
                 s32 j;
                 for (j = 0; j < n; j++) {
-                    if (((struct ObaniShockwaveDamageDL21 *)D_L21_001EC540[j])->unk_AA == m->oclass) {
+                    if (((struct ObaniShockwaveDamageDL21 *)D_L21_001EC540[j])->oclass == m->oclass) {
                         p->unk_304 = 1;
                     }
                 }
@@ -125,7 +125,7 @@ void obani_teleporter_update_us(struct Moby *m)
                     }
                 }
             }
-            walker_step_weaving(m, p->goal, p->yaw);
+            walker_step_weaving(m, &p->target_info.position.x, p->yaw);
             if (timer_tick_short_us(&p->timer) != 0) {
                 p->yaw = rand_range_signed_us(25.0f, 50.0f) * 0.017453292f;
                 p->timer = (f32)rand_int_us(2, 8) * 60.0f;
@@ -143,7 +143,7 @@ void obani_teleporter_update_us(struct Moby *m)
         break;
     case 5:
         if (moby_state_entered(m) != 0) {
-            p->unk_1C8 &= ~0x10;
+            p->walker.flags &= ~0x10;
             moby_anim_blend_us(m, 8, 0, 0);
         }
         f = moby_anim_frame_number(m);
@@ -161,7 +161,7 @@ void obani_teleporter_update_us(struct Moby *m)
     case 6:
         if (moby_state_entered(m) != 0) {
             p->timer = 120;
-            p->unk_1C8 &= ~0x10;
+            p->walker.flags &= ~0x10;
             moby_anim_blend_us(m, 0, 0, 0);
         }
         if (timer_tick_short_us(&p->timer) != 0) {
@@ -179,14 +179,14 @@ void obani_teleporter_update_us(struct Moby *m)
             p->timer = 30;
             p->unk_308 = 0.033333335f;
             m->mode_flags |= 0x808;
-            p->unk_E2 = p->unk_E1 = 0xFF;
+            p->reaction.heavy_hit_sequence = p->reaction.light_hit_sequence = 0xFF;
             moby_anim_blend_us(m, 3, 0, 0);
         }
         syncvis_003AEB70(m);
         if (timer_tick_short_us(&p->timer) != 0) {
             m->opacity = 0x80;
-            p->unk_E1 = 7;
-            p->unk_E2 = 9;
+            p->reaction.light_hit_sequence = 7;
+            p->reaction.heavy_hit_sequence = 9;
             {
                 s8 t = p->order;
                 if (t == 2) {
@@ -228,13 +228,13 @@ void obani_teleporter_update_us(struct Moby *m)
             p->timer = 30;
             p->unk_308 = 0.033333335f;
             m->mode_flags |= 0x808;
-            p->unk_E2 = p->unk_E1 = 0xFF;
+            p->reaction.heavy_hit_sequence = p->reaction.light_hit_sequence = 0xFF;
             moby_anim_blend_us(m, 3, 0, 10);
         }
         if (timer_tick_short_us(&p->timer) != 0) {
             m->opacity = 0;
-            p->unk_E1 = 7;
-            p->unk_E2 = 9;
+            p->reaction.light_hit_sequence = 7;
+            p->reaction.heavy_hit_sequence = 9;
             m->collision = 0;
             m->mode_flags = (m->mode_flags | 0x41) & ~0x1000;
             moby_sounds_stop(m, 1);
@@ -278,7 +278,7 @@ void obani_teleporter_update_us(struct Moby *m)
         if (moby_state_entered(m) != 0) {
             moby_play_sound_us(1, 0, m);
         }
-        r = enemy_knockback_update(m, p->hit_block);
+        r = enemy_knockback_update(m, &p->reaction.pulse.timer);
         if ((r & 1) || p->damage.health <= 0.0f) {
             moby_debris_throw(m, 0x7F, &D_L21_001D66B0_003AD028, 4, 2, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0.5f);
             func_L01_0032FE90_003AD028(&m->position, 0, 0xA, 0, 0, 0, 0xF, 2, 1.0f, 0.0f, 0.0f, 0.0f,

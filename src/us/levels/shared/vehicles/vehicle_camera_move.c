@@ -176,7 +176,7 @@ void vehicle_camera_move_us(struct VehicleCameraRecord *obj)
     hit = 0;
     if (coll_line_us(&eye, &obj->prev_pos, 4, target, 0)) {
         g = coll_result_tyhrranosis_us;
-        if (g->unk_18 == 0 || ((struct Moby *)g->unk_18)->oclass == 0x1AD6) {
+        if (g->moby == 0 || ((struct Moby *)g->moby)->oclass == 0x1AD6) {
             vec_sub_ba(&tmp, &eye, &g->unk_1C[4]);
             vec_set_length_us(&dir, &tmp, 0.02f);
             hit = 1;
@@ -185,7 +185,7 @@ void vehicle_camera_move_us(struct VehicleCameraRecord *obj)
     }
     if (!hit && coll_line_us(&old, &obj->prev_pos, 4, 0, 0)) {
         g = coll_result_tyhrranosis_us;
-        if (g->unk_18 == 0 || ((struct Moby *)g->unk_18)->oclass == 0x1AD6) {
+        if (g->moby == 0 || ((struct Moby *)g->moby)->oclass == 0x1AD6) {
             vec_sub_ba(&tmp, &old, &g->unk_1C[4]);
             vec_set_length_us(&dir, &tmp, 0.02f);
             vec_add_ab(&obj->prev_pos, &g->unk_1C[4], &dir);
@@ -194,13 +194,13 @@ void vehicle_camera_move_us(struct VehicleCameraRecord *obj)
     if (coll_sphere_push(&obj->prev_pos, 4, 0, 0.25f)) {
         struct VehicleCameraMoveRecord *g2 = coll_result_tyhrranosis_us;
 
-        if (g2->unk_18 == 0) {
+        if (g2->moby == 0) {
             obj->prev_pos = g2->prev_pos;
         }
-        if (g2->unk_18 != 0 && ((struct Moby *)g2->unk_18)->oclass == 0x1AD6) {
+        if (g2->moby != 0 && ((struct Moby *)g2->moby)->oclass == 0x1AD6) {
             vu0_v4 push;
 
-            vec_set_length_us(&push, &g2->unk_40, 1.0f);
+            vec_set_length_us(&push, &g2->normal, 1.0f);
             vec_scale_us(&push, &push, 0.25f);
             vec_add_ab(&obj->prev_pos, &obj->prev_pos, &push);
         }

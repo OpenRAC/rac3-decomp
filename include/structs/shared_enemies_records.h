@@ -4,6 +4,7 @@
 /* Records that the shared enemies code reads and writes and that no other header has.
    Fields named unk_XX are read or written, but their meaning is not known. */
 
+#include "structs/enemy.h"
 #include "common.h"
 #include "vu0.h"
 
@@ -68,15 +69,15 @@ struct EnemySpawnerSpawnRecord {
 /* Used by flying_enemy_end_frame_us and moby_bank_to_velocity_us. */
 struct FlyingEnemyEndRecord {
     /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 unk_10;
+    /* 0x10 */ vu0_v4 position;
     /* 0x20 */ u8 unk_20[0x11];
-    /* 0x31 */ u8 unk_31;
+    /* 0x31 */ u8 in_view;
     /* 0x32 */ u8 unk_32[0x36];
-    /* 0x68 */ void *unk_68;
+    /* 0x68 */ void *pvar;
     /* 0x6C */ u8 unk_6C[3];
-    /* 0x6F */ u8 unk_6F;
+    /* 0x6F */ u8 shadow_range;
     /* 0x70 */ u8 unk_70[0x26];
-    /* 0x96 */ u16 unk_96;
+    /* 0x96 */ u16 state_time;
     /* 0x98 */ u8 unk_98[0x38];
     /* 0xD0 */ u8 unk_D0[0x20];
     /* 0xF0 */ f32 unk_F0;
@@ -144,22 +145,6 @@ struct MuzzleFlashParent {
     /* 0xE0 */ vu0_v4 unk_E0;
 };
 
-/* Used by nav_check_drop_ahead, nav_find_waypoint and 8 more. */
-struct GoalRecord {
-    /* 0x00 */ vu0_v4 goal;
-    /* 0x10 */ vu0_v4 goal_point;
-    /* 0x20 */ vu0_v4 goal_point2;
-    /* 0x30 */ vu0_v4 goal2;
-    /* 0x40 */ s32 unk_40;
-    /* 0x44 */ f32 temp_f0_7;
-    /* 0x48 */ u8 unk_48[8];
-    /* 0x50 */ s32 temp_a0_2;
-    /* 0x54 */ u8 unk_54[4];
-    /* 0x58 */ s32 unk_58;
-    /* 0x5C */ u8 unk_5C[0x14];
-    /* 0x70 */ vu0_v4 position;
-};
-
 /* Used by rider_carrier_attach, rider_carrier_attach_from_group and rider_carrier_place_rider. */
 struct RiderCarrierAttachRecord {
     /* 0x00 */ u8 unk_00[0x10];
@@ -176,7 +161,7 @@ struct RiderCarrierAttachRecord {
 /* Used by rider_carrier_move. */
 struct RiderCarrierCuboid {
     /* 0x00 */ u8 unk_00[0x70];
-    /* 0x70 */ vu0_v4 unk_70;
+    /* 0x70 */ vu0_v4 angles;
 };
 
 /* Used by steer. */
@@ -189,9 +174,9 @@ struct SteerRecord {
 /* Used by target. */
 struct TargetVars {
     /* 0x000 */ u8 unk_00[0x2e0];
-    /* 0x2E0 */ vu0_v4 unk_2E0;
+    /* 0x2E0 */ vu0_v4 goal;
     /* 0x2F0 */ u8 unk_2F0[0x20];
-    /* 0x310 */ vu0_v4 unk_310;
+    /* 0x310 */ vu0_v4 position;
 };
 
 /* Used by tyhrranoid_copy_settings. */
@@ -222,12 +207,10 @@ struct TyhrranoidCopySettingsRecord {
 
 /* Used by tyhrranoid_four_eyed_volley_fire_us. */
 struct TyhrranoidFourEyedRecord {
-    /* 0x000 */ u8 unk_00[0x44];
-    /* 0x044 */ u8 type;
-    /* 0x045 */ u8 unk_45[0x1a];
-    /* 0x05F */ u8 unk_5F;
-    /* 0x060 */ u8 unk_60[0xd0];
-    /* 0x130 */ vu0_v4 unk_130;
+    /* 0x000 */ struct EnemyBlocks blocks;
+    /* 0x030 */ struct DamageRecord damage;
+    /* 0x070 */ u8 unk_70[0xC0];
+    /* 0x130 */ struct TargetInfo target_info;
 };
 
 /* Used by tyhrranoid_saucer_copy_settings. */
@@ -261,25 +244,25 @@ struct TyhrranoidThreeEyedRecord {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ u8 unk_10[0x11];
     /* 0x21 */ u8 group;
-    /* 0x22 */ u8 unk_22;
+    /* 0x22 */ u8 class_slot;
     /* 0x23 */ u8 opacity;
-    /* 0x24 */ void *unk_24;
+    /* 0x24 */ void *pclass;
     /* 0x28 */ u8 unk_28[0x4];
-    /* 0x2C */ f32 unk_2C;
+    /* 0x2C */ f32 scale;
     /* 0x30 */ u8 unk_30[0x4];
-    /* 0x34 */ u16 unk_34;
+    /* 0x34 */ u16 mode_flags;
     /* 0x36 */ u8 unk_36[0xc];
-    /* 0x42 */ u8 unk_42;
-    /* 0x43 */ u8 unk_43;
+    /* 0x42 */ u8 prev_seq;
+    /* 0x43 */ u8 cur_seq;
     /* 0x44 */ u8 unk_44[0x4];
-    /* 0x48 */ f32 unk_48;
+    /* 0x48 */ f32 anim_speed;
     /* 0x4C */ u8 unk_4C[0x14];
-    /* 0x60 */ u8 unk_60;
+    /* 0x60 */ u8 anim_flags;
     /* 0x61 */ u8 unk_61[0x7];
-    /* 0x68 */ void *unk_68;
+    /* 0x68 */ void *pvar;
     /* 0x6C */ u8 unk_6C[0x29];
-    /* 0x95 */ u8 unk_95;
-    /* 0x96 */ u16 unk_96;
+    /* 0x95 */ u8 behavior;
+    /* 0x96 */ u16 state_time;
 };
 
 /* Used by enemy_spawner_spawn_saucers. */
@@ -301,8 +284,8 @@ struct MechaBeamVars2 {
 /* Used by rider_carrier_update. */
 struct RiderCarrierVars2 {
     /* 0x000 */ u8 unk_00[0x64];
-    /* 0x064 */ void *unk_64;
-    /* 0x068 */ void *unk_68;
+    /* 0x064 */ void *bsphere;
+    /* 0x068 */ void *settings;
     /* 0x06C */ s32 unk_6C;
     /* 0x070 */ u8 unk_70[0x10];
     /* 0x080 */ vu0_v4 unk_80;
@@ -310,10 +293,10 @@ struct RiderCarrierVars2 {
     /* 0x0A0 */ u8 unk_A0[0xbbc];
     /* 0xC5C */ s32 unk_C5C;
     /* 0xC60 */ u8 unk_C60[0x94];
-    /* 0xCF4 */ s32 unk_CF4;
+    /* 0xCF4 */ s32 timer;
     /* 0xCF8 */ s32 unk_CF8;
     /* 0xCFC */ u8 unk_CFC[0x10];
-    /* 0xD0C */ s32 unk_D0C;
+    /* 0xD0C */ s32 x_d0_c;
     /* 0xD10 */ u8 unk_D10[0x8];
     /* 0xD18 */ s32 unk_D18;
     /* 0xD1C */ s32 unk_D1C;
@@ -346,7 +329,7 @@ struct TyhrranoidThreeEyedMoveToPointArea {
 /* Used by tyhrranoid_three_eyed_perceive. */
 struct TyhrranoidThreeEyedPerceiveHero {
     /* 0x0000 */ u8 unk_00[0xd0];
-    /* 0x00D0 */ vu0_v4 unk_D0;
+    /* 0x00D0 */ vu0_v4 body_center;
     /* 0x00E0 */ u8 unk_E0[0x24e0];
     /* 0x25C0 */ s32 unk_25C0;
 };
@@ -408,14 +391,14 @@ struct RiderCarrierRecord {
 
 /* Used by find_open_move_point, hover_vehicle_corner_collide and 5 more. */
 struct Trace003A9978CollResult {
-    /* 0x00 */ u8 unk_00[0x18];
+    /* 0x00 */ u8 bsphere[0x18];
     /* 0x18 */ void *moby;
     /* 0x1C */ u8 unk_1C[0x4];
-    /* 0x20 */ vu0_v4 unk_20;
-    /* 0x30 */ u8 unk_30[0x10];
-    /* 0x40 */ vu0_v4 unk_40;
-    /* 0x50 */ u8 unk_50[0x5a];
-    /* 0xAA */ s16 unk_AA;
+    /* 0x20 */ vu0_v4 state;
+    /* 0x30 */ u8 update_dist[0x10];
+    /* 0x40 */ vu0_v4 prev_key;
+    /* 0x50 */ u8 anim_layer[0x5a];
+    /* 0xAA */ s16 oclass;
 };
 
 /* Used by tyhrranoid_l04_group_alert and tyhrranoid_three_eyed_clear_deploy_value. */
@@ -449,15 +432,15 @@ struct TyhrranoidThreeEyedRecord2 {
 
 /* Used by tyhrranoid_three_eyed_init. */
 struct TyhrranoidThreeEyedRecord3 {
-    /* 0x00 */ u8 unk_00[0x30];
-    /* 0x30 */ vu0_v4 unk_30;
-    /* 0x40 */ u8 unk_40[0x38];
+    /* 0x00 */ u8 bsphere[0x30];
+    /* 0x30 */ vu0_v4 update_dist;
+    /* 0x40 */ u8 prev_key[0x38];
     /* 0x78 */ f32 rotation_z;
-    /* 0x7C */ u8 unk_7C[0x1c];
-    /* 0x98 */ s32 unk_98;
-    /* 0x9C */ u8 unk_9C[0xe];
-    /* 0xAA */ s16 unk_AA;
-    /* 0xAC */ u8 unk_AC[0x54];
+    /* 0x7C */ u8 bangles[0x1c];
+    /* 0x98 */ s32 collision;
+    /* 0x9C */ u8 ray_coll[0xe];
+    /* 0xAA */ s16 oclass;
+    /* 0xAC */ u8 pose_key[0x54];
     /* 0x100 */ u8 unk_100[0x10];
 };
 

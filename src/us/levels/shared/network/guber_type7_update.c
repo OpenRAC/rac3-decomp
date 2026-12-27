@@ -16,13 +16,13 @@ typedef struct {
     /* 0x18 */ struct Moby *moby;
     /* 0x1C */ u8 unk_1C[4];
     /* 0x20 */ void (*fn20)(struct Moby *);
-    /* 0x24 */ s32 unk_24;
+    /* 0x24 */ s32 timer;
     /* 0x28 */ u8 unk_28[4];
-    /* 0x2C */ u8 unk_2C;
+    /* 0x2C */ u8 elect;
     /* 0x2D */ u8 unk_2D[3];
-    /* 0x30 */ s32 unk_30;
+    /* 0x30 */ s32 last_send_time;
     /* 0x34 */ u8 unk_34[0x10];
-    /* 0x44 */ s32 unk_44;
+    /* 0x44 */ s32 decider;
     /* 0x48 */ s32 old;
     /* 0x4C */ s32 old2;
     /* 0x50 */ u8 unk_50;
@@ -51,21 +51,21 @@ void guber_type7_update_us(Type7Guber *o) {
     s32 same;
     struct MpNetworkState *g;
     if (o->moby == 0) return;
-    if (o->unk_24 >= 0 && o->unk_24 <= net_time_us[0]) {
-        o->unk_24 = -1;
+    if (o->timer >= 0 && o->timer <= net_time_us[0]) {
+        o->timer = -1;
         ((Type7ClassInterface *)moby_class_interface(o->moby))->fn14(o->moby, 0);
     }
     if (o->fn20 != 0) o->fn20(o->moby);
-    if (o->unk_2C == 0) return;
+    if (o->elect == 0) return;
     if (o->unk_08 == 2) return;
     g = mp_network_state_us;
     if (!(guber_type7_client_left_time_us + 3000 < g->time)) return;
-    if (o->unk_44 == -1) o->unk_44 = guber_type7_elect_client(o);
+    if (o->decider == -1) o->decider = guber_type7_elect_client(o);
     same = 1;
     if (*mp_local_player_count_us >= 3) { s32 t = ((s32)o->moby >> 8 ^ frame_count_mp_us) & 0xF; same = t == 0; }
     if (!same) return;
-    if (o->unk_44 != g->client) return;
-    if (o->unk_30 + 3000 >= g->time && o->old != -1) return;
+    if (o->decider != g->client) return;
+    if (o->last_send_time + 3000 >= g->time && o->old != -1) return;
     n = guber_type7_find_controller(o, &pos[0], &pos[1]);
     if (o->old == -1) {
         if (n != -1) {

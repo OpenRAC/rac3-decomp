@@ -256,7 +256,7 @@ void megabot_tick_close_timer(struct Moby *moby, struct MegabotVars3 *pvars) {
         radius = range * 0.5f;
     }
     radius = radius * radius;
-    if (dist2_xy(&moby->position, &pvars->unk_220) < radius) {
+    if (dist2_xy(&moby->position, &pvars->target_info.position) < radius) {
         timer_tick(&pvars->timer_278);
     } else {
         pvars->timer_278 = 150;

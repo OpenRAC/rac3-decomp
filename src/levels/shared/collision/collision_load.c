@@ -397,11 +397,11 @@ char *level_load_gameplay(int fresh_load)
         if (frame_time_scale != 1.0f)
             set_video_timing(0);
     }
-    coll_result_00428098.vram_upload_buffer = D_L01_001EAA80;
-    coll_result_00428098.unk_08 = D_L01_001DFBC0;
-    *(int *)&coll_result_00428098.unk_0C = 0;
-    *(int *)&coll_result_00428098.unk_10 = 0;
-    *(int *)&coll_result_00428098.next = 0;
+    coll_result_00428098.joint_places = D_L01_001EAA80;
+    coll_result_00428098.posed_mobys = D_L01_001DFBC0;
+    *(int *)&coll_result_00428098.next_posed_moby = 0;
+    *(int *)&coll_result_00428098.flags = 0;
+    *(int *)&coll_result_00428098.next_hit = 0;
     zero_qwords(D_L01_00201D60, 0x1C000);
     zero_qwords(D_L01_0021DD60, 0xC0);
 
@@ -1067,9 +1067,9 @@ char *level_load_gameplay(int fresh_load)
                 if (flags == 0)
                     m->unk_B1 |= 0x80;
                 m->bolts = bolts;
-                m->unk_B6 = xp;
+                m->xp = xp;
                 if (m->pClass)
-                    m->unk_2C = ((MobyClassHeader *)m->pClass)->unk_24 * *(float *)p;
+                    m->scale = ((MobyClassHeader *)m->pClass)->unk_24 * *(float *)p;
                 p += 4;
                 m->unk_32 = *(unsigned short *)p;
                 p += 4;
@@ -1535,7 +1535,7 @@ char *level_load_gameplay(int fresh_load)
             ship->rot[2] = ship_pos[3];
             ship->unk_32 = 0xFF;
             ship->unk_30 = 0x10;
-            ship->unk_64 = (int)ship_update;
+            ship->update = (int)ship_update;
             ship->unk_34 &= ~2;
             if (ship->unk_63)
                 ship->unk_63 = 8;

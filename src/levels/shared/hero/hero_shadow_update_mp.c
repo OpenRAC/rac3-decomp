@@ -239,7 +239,7 @@ void hero_shadow_update_mp(u8 *g) {
     if (((struct HeroShadowHERO0063F0C8 *)HERO_0063F0C8)->unk_E8 < 0.99f) {
         if ((DEC_0063F0C8(&((struct HeroShadowRecord2 *)g)->unk_13D8[1550]) ^ 0x11) != 0) {
             HERO_0063F0C8[0xBD] = 0xFF;
-            vec_scale(t0.f, ((struct HeroShadowRecord2 *)g)->unk_2524, 0.0009765625f);
+            vec_scale(t0.f, ((struct HeroShadowRecord2 *)g)->body_moby, 0.0009765625f);
             vec_scale(probe_start, HERO_0063F0C8 + 0xE0, -16.0f);
             vec_add_ab(probe_start, t0.f, probe_start);
             if (coll_line(t0.f, probe_start, 0x22, 0, 0) != 0) {
@@ -257,7 +257,7 @@ void hero_shadow_update_mp(u8 *g) {
     }
     HERO_0063F0C8[0xBD] = ((struct HeroShadowRecord2 *)g)->unk_2544 + 4;
     target_pitch = 1.16f;
-    if (((struct HeroShadowRecord2 *)g)->unk_2DE != 0 || (DEC_0063F0C8(&((struct HeroShadowRecord2 *)g)->unk_13D8[1550]) ^ 0x04) == 0) {
+    if (((struct HeroShadowRecord2 *)g)->air_frames != 0 || (DEC_0063F0C8(&((struct HeroShadowRecord2 *)g)->unk_13D8[1550]) ^ 0x04) == 0) {
         target_pitch = 1.56f;
     }
     d = angle_sub(target_pitch, ((struct HeroShadowRecord2 *)g)->unk_FA0);
@@ -268,12 +268,12 @@ void hero_shadow_update_mp(u8 *g) {
     }
     ((struct HeroShadowRecord2 *)g)->unk_FA0 = angle_add(((struct HeroShadowRecord2 *)g)->unk_FA0, d);
 
-    ground_z = ((struct HeroShadowRecord2 *)g)->unk_2A8;
+    ground_z = ((struct HeroShadowRecord2 *)g)->ground_z;
     if (ground_z < 1.0f) {
-        if (1.0f <= ((struct HeroShadowRecord2 *)g)->unk_2C0) {
-            ground_z = ((struct HeroShadowRecord2 *)g)->unk_2C0;
-        } else if (1.0f < ((struct HeroShadowRecord2 *)g)->unk_2C4) {
-            ground_z = ((struct HeroShadowRecord2 *)g)->unk_2C4;
+        if (1.0f <= ((struct HeroShadowRecord2 *)g)->water_height) {
+            ground_z = ((struct HeroShadowRecord2 *)g)->water_height;
+        } else if (1.0f < ((struct HeroShadowRecord2 *)g)->quicksand_height) {
+            ground_z = ((struct HeroShadowRecord2 *)g)->quicksand_height;
         } else {
             ((HeroShadowUpdateMpHERO *)HERO_0063F0C8)->unk_70 = 0;
             ((HeroShadowUpdateMpHERO *)HERO_0063F0C8)->unk_74 = 0;
@@ -285,16 +285,16 @@ void hero_shadow_update_mp(u8 *g) {
     if (fabs_asm(((struct HeroShadowRecord2 *)g)->unk_FA0 - 1.56f) < 0.1f) {
         return;
     }
-    if (((struct HeroShadowRecord2 *)g)->unk_1A14 != 0 && ((struct HeroShadowRecord2 *)g)->unk_1310 == 2 && *local_player_count_ptr == 1) {
+    if (((struct HeroShadowRecord2 *)g)->is_local != 0 && ((struct HeroShadowRecord2 *)g)->look_cam_mode == 2 && *local_player_count_ptr == 1) {
         return;
     }
     *(vu0_v4 *)t0.f = ((struct HeroShadowHERO0063F0C8 *)HERO_0063F0C8)->position;
-    t0.f[2] = ((struct HeroShadowRecord2 *)g)->unk_2A8;
+    t0.f[2] = ((struct HeroShadowRecord2 *)g)->ground_z;
     t0.f[3] = 1.5f;
     if (sphere_in_view_mp(t0.f, 0, 28.0f) < 0) {
         return;
     }
-    get_moby_light_direction(((struct HeroShadowRecord2 *)g)->unk_2524, t0.f);
+    get_moby_light_direction(((struct HeroShadowRecord2 *)g)->body_moby, t0.f);
     max_z = ground_z;
     min_z = max_z;
     yaw = fast_atan2(t0.f[0], t0.f[1]);
@@ -683,39 +683,39 @@ typedef struct {
 
 typedef struct {
     u8 pad000[0x2D8];
-    s16 unk_2D8;
+    s16 magnet_mode;
     u8 pad2DA[0x16];
-    s32 unk_2F0;
+    s32 state_timer;
     u8 pad2F4[0x83];
-    u8 unk_377;
+    u8 item;
     u8 pad378[0xD8];
     HeroShadowUpdateView pl[2];
     u8 pad4F0[0x250];
     Q_00640738 *unk_740;
     Q_00640738 *unk_744;
-    s32 unk_748;
+    s32 fire_layers;
     u8 pad74C[8];
     s32 unk_754;
     u8 pad758[0x948];
-    s32 unk_10A0;
+    s32 idle_timer;
     u8 pad10A4[0x1DC];
-    u16 unk_1280;
+    u16 look_cam_flags;
     u8 pad1282[0x3E];
-    f32 unk_12C0;
+    f32 look_cam_range;
     u8 pad12C4[0x60C];
     s32 unk_18D0[2];
     u8 pad18D8[0x10C];
-    u8 unk_19E4;
+    u8 state;
     u8 pad19E5;
     u8 unk_19E6;
     u8 pad19E7[0x1E];
     u8 unk_1A05;
     u8 pad1A06;
-    u8 unk_1A07;
+    u8 firing;
     u8 pad1A08[4];
-    u8 unk_1A0C;
+    u8 no_firing;
     u8 pad1A0D;
-    u8 unk_1A0E;
+    u8 item_select_blocked;
     u8 pad1A0F[3];
     u8 unk_1A12;
     u8 unk_1A13;
@@ -736,7 +736,7 @@ typedef struct {
     u8 pad1A41[0xABE];
     u8 unk_24FF;
     u8 pad2500[0x1C];
-    s32 unk_251C;
+    s32 guise_timer;
     u8 pad2520[0x14];
     ItemSwitchPad *unk_2534;
 } MpHeroItemState;
@@ -1101,10 +1101,10 @@ void hero_item_switch_mp(MpHeroItemState *ratchet, s32 slot) {
     s32 owned_bits;
     struct MpWeaponTable *e;
 
-    if (slot == 0 && ratchet->unk_1A0E != 0 && ratchet->pl[0].unk_28 != 10) {
+    if (slot == 0 && ratchet->item_select_blocked != 0 && ratchet->pl[0].unk_28 != 10) {
         ratchet->unk_1A12 = 1;
     }
-    if (ratchet->unk_1A0C != 0 && slot == 0 && (ratchet->unk_1A12 == 0 || ratchet->pl[0].unk_28 == 10)) {
+    if (ratchet->no_firing != 0 && slot == 0 && (ratchet->unk_1A12 == 0 || ratchet->pl[0].unk_28 == 10)) {
         ratchet->unk_1A12 = 0;
         return;
     }
@@ -1163,13 +1163,13 @@ LCDC:
             goto F34;
         }
     }
-    if (ratchet->unk_1A0E != 0) {
+    if (ratchet->item_select_blocked != 0) {
         goto F34;
     }
-    if (EqB5_00640738(&ratchet->unk_19E4, 0x13) && ratchet->unk_2F0 < 8) {
+    if (EqB5_00640738(&ratchet->state, 0x13) && ratchet->state_timer < 8) {
         goto F34;
     }
-    if (EqB5_00640738(&ratchet->unk_19E4, 0x14)) {
+    if (EqB5_00640738(&ratchet->state, 0x14)) {
         goto F30;
     }
     w3 = ratchet->unk_18D0[slot];
@@ -1186,7 +1186,7 @@ F34:
     if (slot != 1) {
         goto L17B0;
     }
-    if (ratchet->unk_377 == 0) {
+    if (ratchet->item == 0) {
         goto L12C0;
     }
     owned_bits = GetC_00640738(&ratchet->unk_1A40);
@@ -1207,7 +1207,7 @@ F34:
     goto L17B0;
 L12B4:
 L12B8:
-    if (ratchet->unk_377 != 0) {
+    if (ratchet->item != 0) {
         goto L162C;
     }
 L12C0:
@@ -1228,7 +1228,7 @@ L12C0:
     }
     goto L17B0;
 L162C:
-    if (ratchet->unk_2D8 != 0) {
+    if (ratchet->magnet_mode != 0) {
         goto L17B0;
     }
     if (ratchet->pl[1].unk_28 != 0xE) {
@@ -1277,7 +1277,7 @@ L20B8:
     if (slot != 0) {
         goto L2630;
     }
-    if (ratchet->unk_251C == 0) {
+    if (ratchet->guise_timer == 0) {
         goto L2630;
     }
     if (changed == 0) {
@@ -1344,12 +1344,12 @@ L2E78:
         }
     }
     if (timer_tick_byte(&ratchet->pl[slot].unk_19) == 0) {
-        if (ratchet->unk_1A13 != 0 && ratchet->unk_1A07 != 0 && IsMode_00640738(Mode_00640738(ratchet))) {
-            if (ratchet->unk_748 != 0) {
+        if (ratchet->unk_1A13 != 0 && ratchet->firing != 0 && IsMode_00640738(Mode_00640738(ratchet))) {
+            if (ratchet->fire_layers != 0) {
                 ratchet->unk_754 = 1;
             }
             ratchet->unk_24FF = 1;
-            ratchet->unk_1A07 = 0;
+            ratchet->firing = 0;
             ratchet->unk_1A05 = 0;
             ratchet->pl[slot].unk_19 = 0;
         } else {
@@ -1382,33 +1382,33 @@ L3474:
     if (changed != 0) {
         ratchet->pl[slot].unk_20 = 3;
         hero_fire_anim_pairs_clear_mp(ratchet);
-        ratchet->unk_10A0 = rand_int_mp(0x2A, 0x4B);
-        if (ratchet->unk_1A07 != 0) {
+        ratchet->idle_timer = rand_int_mp(0x2A, 0x4B);
+        if (ratchet->firing != 0) {
             hero_fire_anim_stop_mp(ratchet);
         }
         if (slot == 0) {
             switch (GetA_00640738(&ratchet->h1F[0])) {
             case 3:
-                ratchet->unk_12C0 = 200.0f;
+                ratchet->look_cam_range = 200.0f;
                 break;
             case 4:
-                ratchet->unk_12C0 = 120.0f;
+                ratchet->look_cam_range = 120.0f;
                 break;
             case 1:
-                ratchet->unk_12C0 = 35.0f;
+                ratchet->look_cam_range = 35.0f;
                 break;
             case 2:
-                ratchet->unk_12C0 = 30.0f;
+                ratchet->look_cam_range = 30.0f;
                 break;
             case 10:
             case 11:
-                ratchet->unk_12C0 = 0.0f;
+                ratchet->look_cam_range = 0.0f;
                 break;
             default:
-                ratchet->unk_12C0 = 20.0f;
+                ratchet->look_cam_range = 20.0f;
                 break;
             }
-            ratchet->unk_1280 &= 0xFFDF;
+            ratchet->look_cam_flags &= 0xFFDF;
         }
         ratchet->pl[slot].unk_1A = 0;
         ClrA_00640738(&ratchet->h19[slot]);

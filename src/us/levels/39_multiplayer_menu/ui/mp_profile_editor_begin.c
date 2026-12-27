@@ -13,7 +13,7 @@ typedef struct ProfileEditorWidget {
     char _p0[0x60];
     struct MpMenuMethods *vtable;
     char _p1[0x259];
-    u8 unk_2BD;
+    u8 flag;
 } ProfileEditorWidget;
 
 extern void gui_slot_release(s32);
@@ -35,7 +35,7 @@ extern s32 D_001DDA34_sda;
  */
 void mp_profile_editor_begin_us(ProfileEditorWidget *screen) {
     s32 v;
-    screen->unk_2BD = 0;
+    screen->flag = 0;
     v = mp_first_card_type_us;
     if (v == 2) {
         if (D_L39_00240578 == 1) {

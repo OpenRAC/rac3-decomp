@@ -158,12 +158,12 @@ extern s32 widget_get_color(void *);
 void message_box_init(GuiMessageBox *box, s32 pool) {
     s32 *t;
     box->unk_88 = 0;
-    box->unk_18C = 0;
-    box->unk_188 = 0;
+    box->half_height = 0;
+    box->half_width = 0;
     box->unk_1A8 = 0;
     box->unk_1A4 = 1;
     box->unk_1AC = 0;
-    box->unk_1B4 = 0x28;
+    box->text_width = 0x28;
     box->line_count = 1;
     mem_set((s32)box->unk_1B8, 0, 0x78);
     if (pool != 0) {

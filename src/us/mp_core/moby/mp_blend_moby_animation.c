@@ -16,25 +16,25 @@ typedef struct {
 } MobyModelSequencesUs;
 typedef struct {
     /* 0x00 */ u8 unk_00[0x24];
-    /* 0x24 */ MobyModelSequencesUs *unk_24;
+    /* 0x24 */ MobyModelSequencesUs *pclass;
     /* 0x28 */ u8 unk_28[0x18];
-    /* 0x40 */ u8 unk_40;
-    /* 0x41 */ u8 unk_41;
-    /* 0x42 */ u8 unk_42;
-    /* 0x43 */ u8 unk_43;
-    /* 0x44 */ f32 unk_44;
-    /* 0x48 */ f32 unk_48;
-    /* 0x4C */ f32 unk_4C;
-    /* 0x50 */ void *unk_50;
-    /* 0x54 */ void *unk_54;
+    /* 0x40 */ u8 prev_key;
+    /* 0x41 */ u8 cur_key;
+    /* 0x42 */ u8 prev_seq;
+    /* 0x43 */ u8 cur_seq;
+    /* 0x44 */ f32 anim_time;
+    /* 0x48 */ f32 anim_speed;
+    /* 0x4C */ f32 anim_step;
+    /* 0x50 */ void *anim_layer;
+    /* 0x54 */ void *first_joint_layer;
     /* 0x58 */ u8 unk_58[8];
-    /* 0x60 */ u8 unk_60;
+    /* 0x60 */ u8 anim_flags;
     /* 0x61 */ u8 unk_61[0xB];
-    /* 0x6C */ u8 unk_6C;
+    /* 0x6C */ u8 loop_sound;
     /* 0x6D */ u8 unk_6D[0x13];
-    /* 0x80 */ vu0_q unk_80;
+    /* 0x80 */ vu0_q bsphere_class;
     /* 0x90 */ u8 unk_90[0x19];
-    /* 0xA9 */ u8 unk_A9;
+    /* 0xA9 */ u8 prev_seq2;
 } MobyAnimationStateUs;
 extern vu0_q mp_saved_pose_vectors_us[];
 extern void func_U_0029A7B8();
@@ -47,30 +47,30 @@ extern void func_U_0029C3D8();
    nonpositive duration selects the frame immediately. */
 void mp_blend_moby_animation_us(MobyAnimationStateUs *p, s32 idx, s32 lim, s32 frames) {
     s32 r;
-    if (lim >= p->unk_24->e[idx]->n) lim = p->unk_24->e[idx]->n - 1;
+    if (lim >= p->pclass->e[idx]->n) lim = p->pclass->e[idx]->n - 1;
     if (frames <= 0) {
         func_U_0029A7B8(p, idx, lim);
         return;
     }
     if (lim >= 1 && lim <= 11) func_U_0029C2E0_0029A8B8(p, idx, lim);
-    if (p->unk_44 > 0.025f || p->unk_50 != 0 || p->unk_54 != 0) {
+    if (p->anim_time > 0.025f || p->anim_layer != 0 || p->first_joint_layer != 0) {
         r = func_U_0029C4F8(p);
         if (r >= 0) {
             func_U_0029C688(p, r | 0x300);
-            mp_saved_pose_vectors_us[r] = p->unk_80;
-            if (p->unk_42 != 0xFF) p->unk_A9 = p->unk_42;
-            p->unk_42 = 0xFF;
-            p->unk_40 = r;
+            mp_saved_pose_vectors_us[r] = p->bsphere_class;
+            if (p->prev_seq != 0xFF) p->prev_seq2 = p->prev_seq;
+            p->prev_seq = 0xFF;
+            p->prev_key = r;
         }
     }
-    p->unk_41 = lim;
-    p->unk_43 = idx;
+    p->cur_key = lim;
+    p->cur_seq = idx;
     func_U_0029C3D8(p);
-    p->unk_48 = 1.0f;
-    p->unk_44 = 0.0f;
-    p->unk_4C = 1.0f / (f32)frames;
-    p->unk_60 &= 0xFD;
-    p->unk_6C = p->unk_24->e[idx]->unk_11;
+    p->anim_speed = 1.0f;
+    p->anim_time = 0.0f;
+    p->anim_step = 1.0f / (f32)frames;
+    p->anim_flags &= 0xFD;
+    p->loop_sound = p->pclass->e[idx]->unk_11;
 }
 /* localdecomp:end func_U_0029A890 */
 TEXT_PADDING(4);

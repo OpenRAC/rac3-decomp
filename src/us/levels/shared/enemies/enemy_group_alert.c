@@ -52,11 +52,11 @@ void flame_enemy_aim_update_us(struct Moby *o) {
     }
     moby_point_position_us(o, 1, &a);
     if (o->state != 5) {
-        r = vec_distance_us(&a, &v->unk_220);
+        r = vec_distance_us(&a, &v->target_info.position);
         k = 0.5f;
         vec_scale_us(&b, hero_velocity, (r - 1.0f) * 2.0f);
         b.z = 0.0f;
-        vec_add_ab(&b, &b, &v->unk_220);
+        vec_add_ab(&b, &b, &v->target_info.position);
         vec_sub_ab(&a, &b, &a);
         v->layer_2B0.target.z = angle_sub_us(fast_atan2_us(a.x, a.y), o->rotation.z);
         moby_point_position_us(o, 0, &a);

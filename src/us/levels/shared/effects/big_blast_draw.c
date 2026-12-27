@@ -28,20 +28,20 @@ extern void vec_scale_us(f32 *, f32 *, f32);
 typedef struct {
     f32 ang[6];
     u8 pad18[4];
-    s16 unk_1C;
-    s16 unk_1E;
-    f32 unk_20;
-    f32 unk_24;
-    s16 unk_28;
-    s16 unk_2A;
-    f32 unk_2C;
-    f32 unk_30;
-    s16 unk_34;
-    s16 unk_36;
-    f32 unk_38;
-    f32 unk_3C;
-    s32 unk_40;
-    f32 unk_44;
+    s16 core_frames;
+    s16 life_frames;
+    f32 core_per_frame;
+    f32 life_per_frame;
+    s16 core_fade_frames;
+    s16 glow_fade_frames;
+    f32 core_fade_per_frame;
+    f32 glow_fade_per_frame;
+    s16 flash_frames;
+    s16 ray_frames;
+    f32 ray_per_frame;
+    f32 flash_per_frame;
+    s32 warp_frames;
+    f32 warp_per_frame;
 } V_0034ACD8;
 
 static __inline__ f32 lerp_0034ACD8(f32 a, f32 b, f32 t) {
@@ -88,8 +88,8 @@ void big_blast_draw_us(struct BigBlastRecord *a0) {
     s32 a;
     s32 i;
 
-    vec_sub_ab(&d, &a0->unk_10, camera_transform_us);
-    v = a0->unk_68;
+    vec_sub_ab(&d, &a0->position, camera_transform_us);
+    v = a0->pvar;
     len = vec_length_us(&d);
     if (len != 0.0f) {
         vec_scale_us(&d, &d, 1.0f / len);
@@ -102,29 +102,29 @@ void big_blast_draw_us(struct BigBlastRecord *a0) {
             fade = (len - 7.0f) * 0.25f;
         }
     }
-    dot = vec3_dot_us(&d, a0->unk_C0);
-    t = v->unk_1C * v->unk_20;
+    dot = vec3_dot_us(&d, a0->matrix);
+    t = v->core_frames * v->core_per_frame;
     size = lerp_0034ACD8(20.0f, 2.0f, t);
     {
         s32 col;
 
-        if (v->unk_1C < v->unk_28) {
-            c = v->unk_1C * v->unk_2C;
+        if (v->core_frames < v->core_fade_frames) {
+            c = v->core_frames * v->core_fade_per_frame;
             col = (s32)(c * 60.0f * dot * dot) << 24;
         } else {
             col = (s32)(dot * 60.0f * dot) << 24;
         }
         /* 1 */
         if (fabs_asm(v->ang[0]) > 1e-5f) {
-            quaternion_from_axis_angle_us(&r, a0->unk_C0, v->ang[0]);
+            quaternion_from_axis_angle_us(&r, a0->matrix, v->ang[0]);
             quat_rotate_vec_us(&m[1], &a0->unk_D0, &r);
             quat_rotate_vec_us(&m[2], &a0->unk_E0, &r);
         } else {
             m[1] = a0->unk_D0;
             m[2] = a0->unk_E0;
         }
-        m[3] = a0->unk_10;
-        vec_scale_us(&m[0], a0->unk_C0, size);
+        m[3] = a0->position;
+        vec_scale_us(&m[0], a0->matrix, size);
         vec_scale_us(&m[1], &m[1], size);
         vec_scale_us(&m[2], &m[2], size);
         m[0].w = m[1].w = m[2].w = 0.0f;
@@ -151,15 +151,15 @@ void big_blast_draw_us(struct BigBlastRecord *a0) {
         fx_quad_draw_us(&q, 0, 0);
         /* 2 */
         if (fabs_asm(v->ang[0]) > 1e-5f) {
-            quaternion_from_axis_angle_us(&r, a0->unk_C0, -v->ang[0]);
+            quaternion_from_axis_angle_us(&r, a0->matrix, -v->ang[0]);
             quat_rotate_vec_us(&m[1], &a0->unk_D0, &r);
             quat_rotate_vec_us(&m[2], &a0->unk_E0, &r);
         } else {
             m[1] = a0->unk_D0;
             m[2] = a0->unk_E0;
         }
-        m[3] = a0->unk_10;
-        vec_scale_us(&m[0], a0->unk_C0, size);
+        m[3] = a0->position;
+        vec_scale_us(&m[0], a0->matrix, size);
         vec_scale_us(&m[1], &m[1], size);
         vec_scale_us(&m[2], &m[2], size);
         m[0].w = m[1].w = m[2].w = 0.0f;
@@ -171,10 +171,10 @@ void big_blast_draw_us(struct BigBlastRecord *a0) {
             }
         }
         fx_quad_draw_us(&q, 0, 0);
-        t = v->unk_1E * v->unk_24;
+        t = v->life_frames * v->life_per_frame;
         size = lerp_0034ACD8(4.0f, 1.0f, t);
-        if (v->unk_1E < v->unk_2A) {
-            c = scalar_cubic(1.0f, 0.0f, 1.0f, 2.0f, v->unk_1E * v->unk_30);
+        if (v->life_frames < v->glow_fade_frames) {
+            c = scalar_cubic(1.0f, 0.0f, 1.0f, 2.0f, v->life_frames * v->glow_fade_per_frame);
         } else {
             c = 1.0f;
         }
@@ -187,7 +187,7 @@ void big_blast_draw_us(struct BigBlastRecord *a0) {
         q.col[0] = a | 0xFFFFFF;
         /* 3 */
         if (fabs_asm(v->ang[1]) > 1e-5f) {
-            quaternion_from_axis_angle_us(&r, a0->unk_C0, v->ang[1]);
+            quaternion_from_axis_angle_us(&r, a0->matrix, v->ang[1]);
             quat_rotate_vec_us(&m[1], &a0->unk_D0, &r);
             quat_rotate_vec_us(&m[2], &a0->unk_E0, &r);
         } else {
@@ -195,7 +195,7 @@ void big_blast_draw_us(struct BigBlastRecord *a0) {
             m[2] = a0->unk_E0;
         }
         k = size * 1.5f;
-        vec_scale_us(&m[0], a0->unk_C0, k);
+        vec_scale_us(&m[0], a0->matrix, k);
         vec_scale_us(&m[1], &m[1], k);
         vec_scale_us(&m[2], &m[2], k);
         m[0].w = m[1].w = m[2].w = 0.0f;
@@ -212,7 +212,7 @@ void big_blast_draw_us(struct BigBlastRecord *a0) {
             a = 255;
         }
         fx_quad_setup_us(&q, 0x39, 1, 0x80);
-        basis[3] = a0->unk_10;
+        basis[3] = a0->position;
         q.col[3] = (a << 24) | 0xFFFFFF;
         q.col[2] = (a << 24) | 0xFFFFFF;
         q.col[1] = (a << 24) | 0xFFFFFF;
@@ -227,7 +227,7 @@ void big_blast_draw_us(struct BigBlastRecord *a0) {
         q.uv[3][1] = 1.0f;
         /* 4 */
         if (fabs_asm(v->ang[2]) > 1e-5f) {
-            quaternion_from_axis_angle_us(&r, a0->unk_C0, v->ang[2]);
+            quaternion_from_axis_angle_us(&r, a0->matrix, v->ang[2]);
             quat_rotate_vec_us(&m[1], &a0->unk_D0, &r);
             quat_rotate_vec_us(&m[2], &a0->unk_E0, &r);
         } else {
@@ -235,7 +235,7 @@ void big_blast_draw_us(struct BigBlastRecord *a0) {
             m[2] = a0->unk_E0;
         }
         k = size * 1.25f;
-        vec_scale_us(&m[0], a0->unk_C0, k);
+        vec_scale_us(&m[0], a0->matrix, k);
         vec_scale_us(&m[1], &m[1], k);
         vec_scale_us(&m[2], &m[2], k);
         m[0].w = m[1].w = m[2].w = 0.0f;
@@ -249,15 +249,15 @@ void big_blast_draw_us(struct BigBlastRecord *a0) {
         fx_quad_draw_us(&q, 0, 0);
         /* 5 */
         if (fabs_asm(v->ang[3]) > 1e-5f) {
-            quaternion_from_axis_angle_us(&r, a0->unk_C0, v->ang[3]);
+            quaternion_from_axis_angle_us(&r, a0->matrix, v->ang[3]);
             quat_rotate_vec_us(&m[1], &a0->unk_D0, &r);
             quat_rotate_vec_us(&m[2], &a0->unk_E0, &r);
         } else {
             m[1] = a0->unk_D0;
             m[2] = a0->unk_E0;
         }
-        m[3] = a0->unk_10;
-        vec_scale_us(&m[0], a0->unk_C0, size);
+        m[3] = a0->position;
+        vec_scale_us(&m[0], a0->matrix, size);
         vec_scale_us(&m[1], &m[1], size);
         vec_scale_us(&m[2], &m[2], size);
         m[0].w = m[1].w = m[2].w = 0.0f;
@@ -273,9 +273,9 @@ void big_blast_draw_us(struct BigBlastRecord *a0) {
         q.col[2] = col | 0xFFFFFF;
         q.col[1] = col | 0xFFFFFF;
         q.col[0] = col | 0xFFFFFF;
-        vec_sub_ab(&r, camera_transform_us, &a0->unk_10);
+        vec_sub_ab(&r, camera_transform_us, &a0->position);
         vec_set_length_us(&r, &r, 0.25f);
-        vec_add_ba(&m[3], &a0->unk_10, &r);
+        vec_add_ba(&m[3], &a0->position, &r);
         {
             vu0_v4 *b = basis;
             gravity_direction_us(&b[3], &cam.x, 1);
@@ -357,8 +357,8 @@ void big_blast_draw_us(struct BigBlastRecord *a0) {
             }
         }
         fx_quad_draw_us(&q, 0, 0);
-        if (timer_tick_short_us(&v->unk_36) == 0) {
-            world_to_screen_us(&t2.x, &a0->unk_10);
+        if (timer_tick_short_us(&v->ray_frames) == 0) {
+            world_to_screen_us(&t2.x, &a0->position);
             if (28492.0f <= t2.x && t2.x <= 37082.0f && 28492.0f <= t2.y && t2.y <= 37082.0f) {
                 vu0_v4 ax;
                 f32 w[4];
@@ -378,7 +378,7 @@ void big_blast_draw_us(struct BigBlastRecord *a0) {
                 one = 1.0f;
                 W = 8590.0f;
                 iW = 1.0f / 8590.0f;
-                c = v->unk_36 * v->unk_38;
+                c = v->ray_frames * v->ray_per_frame;
                 col = (s32)(c * 64.0f) << 24;
                 vec_rotate_axis_us(&ax, &cam, &d, 0.7853982f);
                 fx_quad_setup_us(&q, 0xB, 1, 0x80);
@@ -431,10 +431,10 @@ void big_blast_draw_us(struct BigBlastRecord *a0) {
                     vec3_cross_us(&sd, &d, &ax);
                     vec_set_length_us(&sd, &sd, 0.01f);
                     vec_add_ba(&o, camera_transform_us, &off);
-                    vec_sub_ba(&o2, &o, &a0->unk_10);
+                    vec_sub_ba(&o2, &o, &a0->position);
                     vec_add_ba(&q.v[0], &o, &sd);
                     vec_sub_ab(&q.v[1], &o, &sd);
-                    vec_add_ab(&o, &a0->unk_10, &ax);
+                    vec_add_ab(&o, &a0->position, &ax);
                     vec_add_ba(&o, &o2, &o);
                     vec_scale_us(&sd, &sd, 5.0f);
                     vec_add_ab(&q.v[2], &o, &sd);
@@ -446,14 +446,14 @@ void big_blast_draw_us(struct BigBlastRecord *a0) {
                 }
             }
         }
-        if (v->unk_34 != 0) {
+        if (v->flash_frames != 0) {
           {
             vu0_v4 dd;
             vu0_v4 o;
             vu0_v4 sx;
             vu0_v4 sy;
             vu0_v4 o2;
-            c = v->unk_34 * v->unk_3C;
+            c = v->flash_frames * v->flash_per_frame;
             fx_quad_setup_us(&q, 0xB, 4, 0x80);
             q.col[3] = ((s32)(c * 255.0f) << 24) | 0x808080;
             q.col[2] = ((s32)(c * 255.0f) << 24) | 0x808080;
@@ -467,7 +467,7 @@ void big_blast_draw_us(struct BigBlastRecord *a0) {
             q.uv[2][1] = 0.0f;
             q.uv[3][0] = 1.0f;
             q.uv[3][1] = 1.0f;
-            vec_sub_ba(&t2, &a0->unk_10, camera_transform_us);
+            vec_sub_ba(&t2, &a0->position, camera_transform_us);
             vec_set_length_us(&dd, &t2, 0.1f);
             vec_add_ba(&o, camera_transform_us, &dd);
             vec3_cross_us(&sx, &t2, &cam);
@@ -483,7 +483,7 @@ void big_blast_draw_us(struct BigBlastRecord *a0) {
             fx_quad_draw_us(&q, 0, 0);
           }
         }
-        if (v->unk_40 != 0 && v->unk_40 < 16) {
+        if (v->warp_frames != 0 && v->warp_frames < 16) {
             vu0_v4 B;
             vu0_v4 C;
             vu0_v4 X;
@@ -496,9 +496,9 @@ void big_blast_draw_us(struct BigBlastRecord *a0) {
             s32 cc;
             f32 s;
             f32 tt;
-            tt = v->unk_40 * v->unk_44;
+            tt = v->warp_frames * v->warp_per_frame;
             s = lerp_0034ACD8(0.5f, 0.0f, tt);
-            vec_sub_ba(&t2, &a0->unk_10, camera_transform_us);
+            vec_sub_ba(&t2, &a0->position, camera_transform_us);
             vec_set_length_us(&t2, &t2, 0.3f);
             vec_add_ba(&B, camera_transform_us, &t2);
             fx_quad_setup_us(&q, 0x36, 1, 0x80);

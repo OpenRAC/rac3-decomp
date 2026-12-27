@@ -90,11 +90,11 @@ void explosion_effect_update_us(struct Moby *self) {
     switch (self->state) {
     case 0:
         self->state = 1;
-        s->unk_10 = 0.0f;
-        s->unk_14 = 0x14;
+        s->radius = 0.0f;
+        s->timer = 0x14;
         s->unk_18 = 0.6666667f;
         s->unk_1C = 0x7F;
-        s->unk_24 = 0x6F;
+        s->flash_alpha = 0x6F;
         s->slot = AcquireEntitySlot(self, 0, &out);
         r = entity_slot_data(self->oclass, s->slot);
         D_L01_001E17B0_00311140_b = (ExplosionEmitterStatus *)r;
@@ -124,13 +124,13 @@ void explosion_effect_update_us(struct Moby *self) {
         }
         /* fall through */
     case 1:
-        s->unk_24 -= 5;
-        if (s->unk_24 < 0) {
-            s->unk_24 = 0;
+        s->flash_alpha -= 5;
+        if (s->flash_alpha < 0) {
+            s->flash_alpha = 0;
         }
-        p = &s->unk_14;
-        s->unk_10 = s->unk_10 + s->unk_18;
-        n = ball_damage_us(q, 0, self, 0, (1.0f - (f32)s->unk_14 / 20.0f) * 8.0f + 0.001f);
+        p = &s->timer;
+        s->radius = s->radius + s->unk_18;
+        n = ball_damage_us(q, 0, self, 0, (1.0f - (f32)s->timer / 20.0f) * 8.0f + 0.001f);
         if (n > 0) {
             tbl = D_L01_001EEB00_00311140;
             cnt = n;
@@ -159,18 +159,18 @@ void explosion_effect_update_us(struct Moby *self) {
         }
         if (timer_tick_us(p) != 0) {
             self->state = 2;
-            s->unk_14 = 0x28;
+            s->timer = 0x28;
         }
         break;
     case 2:
-        s->unk_10 = s->unk_10 + s->unk_18;
+        s->radius = s->radius + s->unk_18;
         {
-            s32 cur = s->unk_14;
+            s32 cur = s->timer;
             f32 ratio = (f32)cur / 40.0f;
             if (cur == 0x14) {
                 explosion_debris_burst_us(self, v);
             }
-            if (timer_tick_us(&s->unk_14) != 0) {
+            if (timer_tick_us(&s->timer) != 0) {
                 if (s->unk_1C != 0) {
                     s->unk_1C = s->unk_1C - 1;
                 } else {
@@ -187,7 +187,7 @@ void explosion_effect_update_us(struct Moby *self) {
         if (s->unk_18 < 0.083333336f) {
             s->unk_18 = 0.083333336f;
         }
-        s->unk_10 = s->unk_10 + s->unk_18;
+        s->radius = s->radius + s->unk_18;
         if (D_L01_001E17B0_00311140->unk_38 == 0) {
             explosion_effect_data_forget();
             moby_remove_us(self);

@@ -57,7 +57,7 @@ extern s32 mp_menu_select_item(void *, s32, s32);
 extern void mp_stats_set_heading(void *);
 
 /*
- * Screen 35 (struct PlayerBolts). Set up the leaderboard columns and restore the previous selection or start
+ * Screen 35 (Stats). Set up the leaderboard columns and restore the previous selection or start
  * the initial query.
  */
 void mp_stats_open(StatsScreen *screen)

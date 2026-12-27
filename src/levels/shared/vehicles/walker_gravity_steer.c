@@ -51,38 +51,38 @@ void walker_gravity_steer(struct Moby *moby, struct WalkerRecord *walker, void *
             qzero(wanted_velocity);
         } else {
             max_speed = walker->max_speed;
-            speed = sqrt_asm((distance - stop_distance + (distance - stop_distance)) * walker->max_length2);
+            speed = sqrt_asm((distance - stop_distance + (distance - stop_distance)) * walker->brake);
             if (max_speed < speed) {
                 speed = max_speed;
             }
             moby_axis_vector(moby, wanted_velocity, speed);
         }
     }
-    vec_sub_ab(velocity_change, wanted_velocity, &walker->height);
+    vec_sub_ab(velocity_change, wanted_velocity, &walker->velocity);
     moby_vec_set_vertical(moby, velocity_change, velocity_change, 0.0f, frame);
-    if (0.0f < vec3_dot(wanted_velocity, &walker->height)) {
-        vec_clamp_length(velocity_change, walker->max_length);
+    if (0.0f < vec3_dot(wanted_velocity, &walker->velocity)) {
+        vec_clamp_length(velocity_change, walker->accel);
     } else {
-        vec_clamp_length(velocity_change, walker->max_length2);
+        vec_clamp_length(velocity_change, walker->brake);
     }
-    vec_add_ab(&walker->height, &walker->height, velocity_change);
-    walker->moved = moby_vec_horizontal_length(moby, &walker->height, frame);
+    vec_add_ab(&walker->velocity, &walker->velocity, velocity_change);
+    walker->speed = moby_vec_horizontal_length(moby, &walker->velocity, frame);
     if ((walker->flags & 4) == 0) {
         height = gravity_height_at(&moby->position);
         if (walker->ground_z < height) {
-            moby_offset_along_gravity(moby, &walker->height, &walker->height, walker->unk_2C);
-            if (walker->counter == 0) {
-                walker->unk_94 |= 0x20;
+            moby_offset_along_gravity(moby, &walker->velocity, &walker->velocity, walker->gravity);
+            if (walker->ground_frames == 0) {
+                walker->status |= 0x20;
             }
         } else {
-            up_speed = vec_moby_space_z(moby, &walker->height, frame);
+            up_speed = vec_moby_space_z(moby, &walker->velocity, frame);
             if (walker->ground_z - height < up_speed) {
                 up_speed = walker->ground_z - height;
             } else if (up_speed < 0.0f) {
                 up_speed = 0.0f;
             }
             approach_eased_speed(&up_speed, walker->ground_z - height, 0.016f, 0.016f, 1.0f);
-            moby_vec_set_vertical(moby, &walker->height, &walker->height, up_speed, frame);
+            moby_vec_set_vertical(moby, &walker->velocity, &walker->velocity, up_speed, frame);
         }
     }
 }
@@ -106,10 +106,10 @@ void walker_gravity_apply_velocity(struct Moby *moby, struct WalkerRecord *walke
     f32 height;
     f32 ground_height;
 
-    vec_add_ab(&moby->position, &moby->position, &walker->height);
+    vec_add_ab(&moby->position, &moby->position, &walker->velocity);
     start_position = *(vu0_q *)&moby->position;
-    walker->unk_84 = 0;
-    qzero(&walker->position);
+    walker->contact_moby = 0;
+    qzero(&walker->contact);
     hit_any = 0;
     for (i = 0; i < 8; i++) {
         hit = walker_gravity_collide_sphere(moby, walker);
@@ -119,27 +119,27 @@ void walker_gravity_apply_velocity(struct Moby *moby, struct WalkerRecord *walke
         }
     }
     if (hit_any != 0) {
-        vec_sub_ab(&walker->height, &moby->position, &walker_saved_position);
-        moved = moby_vec_horizontal_length(moby, &walker->height, frame);
-        if (walker->moved < moved) {
-            moby_vec_set_horizontal_length(moby, &walker->height, &walker->height, frame, walker->moved);
+        vec_sub_ab(&walker->velocity, &moby->position, &walker_saved_position);
+        moved = moby_vec_horizontal_length(moby, &walker->velocity, frame);
+        if (walker->speed < moved) {
+            moby_vec_set_horizontal_length(moby, &walker->velocity, &walker->velocity, frame, walker->speed);
         } else {
-            walker->moved = moved;
+            walker->speed = moved;
         }
         height = gravity_height_at(&moby->position);
         ground_height = walker->ground_z;
         if (height <= ground_height) {
             moby_add_local_offset(moby, &moby->position, 0.0f, 0.0f, ground_height - height);
-            moby_vec_set_vertical(moby, &walker->height, &walker->height, 0.0f, frame);
+            moby_vec_set_vertical(moby, &walker->velocity, &walker->velocity, 0.0f, frame);
         }
-        if (walker->moved < walker->max_speed * 0.5f) {
-            walker->timer = walker->timer + 1;
+        if (walker->speed < walker->max_speed * 0.5f) {
+            walker->blocked_frames = walker->blocked_frames + 1;
         } else {
-            timer_tick(&walker->timer);
+            timer_tick(&walker->blocked_frames);
         }
     } else {
-        timer_tick(&walker->timer);
+        timer_tick(&walker->blocked_frames);
     }
-    vec_sub_ab(&walker->unk_70, &moby->position, &start_position);
+    vec_sub_ab(&walker->push, &moby->position, &start_position);
 }
 /* localdecomp:end func_L01_0045C7A8 */

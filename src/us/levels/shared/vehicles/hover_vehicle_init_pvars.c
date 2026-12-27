@@ -23,10 +23,10 @@ void hover_vehicle_init_pvars_us(struct Moby *a0) {
     s32 m;
 
     s = a0->pvar;
-    qzero(&s->unk_290);
+    qzero(&s->drift_offset);
     qzero(&s->unk_2A0);
     qzero(&s->unk_2B0);
-    qzero(&s->unk_3F0);
+    qzero(&s->drift_velocity);
     m = current_level_mp_us;
     s->unk_350 = 0;
     s->unk_354 = 0;
@@ -47,8 +47,8 @@ void hover_vehicle_init_pvars_us(struct Moby *a0) {
         s->damage.health = 150.0f;
     }
     s->damage.life_state = 3;
-    s->damage.unk_28 = 0x1E;
-    s->damage.unk_2A = 0x20;
+    s->damage.look_distance = 0x1E;
+    s->damage.look_height = 0x20;
     a0->scale = a0->pclass->scale * 0.8f;
     s->position2_z = a0->position.z;
     qzero(&s->unk_2C0);
@@ -90,10 +90,10 @@ void hover_vehicle_init_pvars_us(struct Moby *a0) {
         }
     }
     mat3_identity_us(&s->unk_2D0);
-    *(vu0_q *)&s->unk_3C0 = *(vu0_q *)world_up_mp_us;
+    *(vu0_q *)&s->radial = *(vu0_q *)world_up_mp_us;
     s->unk_3BC = 1;
     moby_set_state(a0, 0, 2);
-    s->unk_420 = a0->position;
+    s->start_position = a0->position;
     s->unk_2D0 = a0->matrix[0];
     s->unk_2E0 = a0->matrix[1];
     s->unk_2F0 = a0->matrix[2];

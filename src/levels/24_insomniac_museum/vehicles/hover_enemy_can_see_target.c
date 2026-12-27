@@ -25,15 +25,15 @@ s32 hover_enemy_can_see_target(struct Moby *moby) {
     f32 from[4] __attribute__((aligned(16)));
     f32 to[4] __attribute__((aligned(16)));
 
-    if (pvars->unk_144 != 1) return 0;
-    if (pvars->unk_140 == 0) return 0;
+    if (pvars->target_info.valid != 1) return 0;
+    if (pvars->target_info.target == 0) return 0;
     if (pvars->zone != -1) {
-        f32 distance = vec_distance_xy(&pvars->target_130, &moby->position);
+        f32 distance = vec_distance_xy(&pvars->target_info.position, &moby->position);
         if (hover_enemy_search_radius(moby) < distance) return 0;
     }
     *(vu0_q *)from = *(vu0_q *)&moby->position;
     from[2] += hover_enemy_height_offset;
-    *(vu0_q *)to = ((HoverEnemyVarsUnk140 *)pvars->unk_140)->unk_10;
+    *(vu0_q *)to = ((HoverEnemyVarsUnk140 *)pvars->target_info.target)->unk_10;
     to[2] += 0.4f;
     return coll_line(from, to, 2, 0, 0) == 0;
 }

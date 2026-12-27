@@ -72,7 +72,7 @@ void moby_anim_layer_free(struct Moby *moby, N436C90 **layer_ptr) {
 /* localdecomp:start func_L01_00439E10 */
 typedef struct {
     u8 pad0[0x13];
-    u8 unk_13;
+    u8 extra;
     u8 pad14[0x1C - 0x14];
     u8 *keys[1];
 } MobyAnimSequence;
@@ -94,7 +94,7 @@ typedef struct {
     u8 prev_loops;
     u8 loops;
     u8 pad8[0x10 - 8];
-    s32 unk_10;
+    s32 phase;
     MobyAnimClass *cls;
     u8 pad18[0x20 - 0x18];
     u8 from_keyframe;
@@ -154,7 +154,7 @@ void moby_anim_layer_update(void *moby, void *layer_arg) {
                 }
                 layer->time = (layer->time - 1.0f) / layer->blend_rate;
                 a = layer->cls->anims[layer->from_sequence];
-                if (a->unk_13 == 0xFF) {
+                if (a->extra == 0xFF) {
                     layer->blend_rate = *(f32 *)a->keys[layer->from_keyframe];
                 } else {
                     s16 n = *(s16 *)((u32)a->keys[layer->from_keyframe] & 0xFFFFFFF);
@@ -172,36 +172,36 @@ void moby_anim_layer_update(void *moby, void *layer_arg) {
         moby_anim_layer_keyframe_of_00439E10(layer, layer->to_sequence, layer->to_keyframe, layer->to_buf);
     } else {
         anim = layer->cls->anims[layer->to_sequence];
-        if (anim->unk_13 == 0xFF) {
+        if (anim->extra == 0xFF) {
             layer->to_buf = (s32)anim->keys[layer->to_keyframe];
         } else {
-            anim_frame_unpack((u8 *)anim + 0x1C + ((MobyAnimClass *)anim)->count * 4 + anim->unk_13 * 4, anim->keys[layer->to_keyframe], layer->to_buf, layer->cls->unk_08);
+            anim_frame_unpack((u8 *)anim + 0x1C + ((MobyAnimClass *)anim)->count * 4 + anim->extra * 4, anim->keys[layer->to_keyframe], layer->to_buf, layer->cls->unk_08);
             flush_cache_syscall(0);
         }
     }
     if (layer->from_sequence == 0xFF) {
         keep_time = layer->time;
-        keep_w10 = layer->unk_10;
+        keep_w10 = layer->phase;
         to_buf = layer->to_buf;
         keep_w38 = layer->from_buf;
         frac = step / (1.0f - (keep_time - step));
         layer->time = 0;
-        layer->unk_10 = 0;
+        layer->phase = 0;
         layer->from_buf = to_buf;
         moby_pose_build(layer);
         layer->time = keep_time;
         layer->from_buf = keep_w38;
-        layer->unk_10 = keep_w10;
+        layer->phase = keep_w10;
         anim_joint_poses_blend(keep_w10, 0x70000000, layer->id, frac);
     } else {
         if (layer->prev_loops != 0) {
             moby_anim_layer_keyframe_of_00439E10(layer, layer->from_sequence, layer->from_keyframe, layer->from_buf);
         } else {
             anim = layer->cls->anims[layer->from_sequence];
-            if (anim->unk_13 == 0xFF) {
+            if (anim->extra == 0xFF) {
                 layer->from_buf = (s32)anim->keys[layer->from_keyframe];
             } else {
-                anim_frame_unpack((u8 *)anim + 0x1C + ((MobyAnimClass *)anim)->count * 4 + anim->unk_13 * 4, anim->keys[layer->from_keyframe], layer->from_buf, layer->cls->unk_08);
+                anim_frame_unpack((u8 *)anim + 0x1C + ((MobyAnimClass *)anim)->count * 4 + anim->extra * 4, anim->keys[layer->from_keyframe], layer->from_buf, layer->cls->unk_08);
                 flush_cache_syscall(0);
             }
         }

@@ -71,9 +71,9 @@ void level_change(void)
     settings->unk_250=0;
     settings->unk_254=0;
     settings->unk_228=0;
-    settings->unk_22C=524288.0f;
-    settings->unk_238=255.0f;
-    settings->unk_23C=128.0f;
+    settings->fog_far_dist=524288.0f;
+    settings->fog_near_int=255.0f;
+    settings->fog_far_int=128.0f;
     fog_color_r_us=settings->unk_250;
     fog_color_g_us=settings->unk_254;
     fog_color_b_us=settings->unk_258;

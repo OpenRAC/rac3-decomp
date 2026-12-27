@@ -9,20 +9,20 @@ typedef struct StatsScreen {
     u8 pad0[0x110];
     struct MpWidget *w[35];
     u8 pad19C[0x2AC - 0x19C];
-    u8 unk_2AC;
+    u8 refresh;
     u8 pad2AD[0xB60 - 0x2AD];
-    u8 unk_B60;
-    u8 unk_B61;
+    u8 has_rows;
+    u8 restore;
     u8 padB62[0xB68 - 0xB62];
-    s32 unk_B68;
+    s32 selected_row;
     u8 padB6C[0xBA8 - 0xB6C];
-    s32 unk_BA8;
-    s32 unk_BAC;
-    u8 unk_BB0;
+    s32 first_rank;
+    s32 last_rank;
+    u8 mode;
     u8 padBB1[0xBB4 - 0xBB1];
-    s32 unk_BB4;
+    s32 has_stats;
     u8 padBB8[0xD48 - 0xBB8];
-    s32 unk_D48;
+    s32 player_rank;
 } StatsScreen;
 extern u8 D_L39_002498C8[];
 extern s32 D_001DDFF8_sda[] __attribute__((section(".sdata")));
@@ -73,7 +73,7 @@ void mp_stats_open_us(StatsScreen *self)
     mp_menu_set_footer_right(self, text_get_us(0xCD5));
     mp_menu_status_line_hide(self);
     mp_menu_enter(self);
-    self->unk_2AC = 1;
+    self->refresh = 1;
 
     for (i = 0; i < 7; i++) {
         self->w[i]->vtable->set_flags(self->w[i], 0x40, 1);
@@ -84,7 +84,7 @@ void mp_stats_open_us(StatsScreen *self)
     self->w[8]->vtable->set_flags(self->w[8], 0x40, 1);
     self->w[8]->vtable->set_anchor(self->w[8], 3, 3);
     self->w[8]->vtable->set_size(self->w[8], 0.75f, 1.0f);
-    self->w[8]->vtable->set_text(self->w[8], text_get_us(D_001DDFF8_sda[self->unk_BB0]));
+    self->w[8]->vtable->set_text(self->w[8], text_get_us(D_001DDFF8_sda[self->mode]));
     self->w[12]->vtable->set_flags(self->w[12], 0x40, 1);
     self->w[12]->vtable->set_anchor(self->w[12], 3, 3);
     self->w[12]->vtable->set_size(self->w[12], 0.75f, 1.0f);
@@ -128,19 +128,19 @@ void mp_stats_open_us(StatsScreen *self)
     mp_stats_fill_choices(self, 0);
     mp_stats_fill_column(self, 0, 1, strs);
     mp_stats_clear_column(self, 1);
-    if (self->unk_B61) {
-        mp_stats_set_layout(self, 1, self->unk_B60);
-        mp_stats_select_row(self, self->unk_B68);
+    if (self->restore) {
+        mp_stats_set_layout(self, 1, self->has_rows);
+        mp_stats_select_row(self, self->selected_row);
     } else {
-        self->unk_D48 = 0;
-        self->unk_BB4 = 0;
+        self->player_rank = 0;
+        self->has_stats = 0;
         mp_stats_set_layout(self, 0, 0);
         mp_menu_select_item_us(self, 0, 0);
-        self->unk_BAC = 0x7FFFFFFF;
-        self->unk_BA8 = 1;
-        self->unk_B60 = 0;
-        self->unk_BB0 = 0;
-        self->unk_B68 = 0;
+        self->last_rank = 0x7FFFFFFF;
+        self->first_rank = 1;
+        self->has_rows = 0;
+        self->mode = 0;
+        self->selected_row = 0;
     }
     mp_stats_set_heading(self);
 }

@@ -23,33 +23,33 @@ s32 ninjabot_init_us(struct Moby *a) {
     struct NinjabotVars *d = a->pvar;
     { vu0_q t = *(vu0_q *)&a->position;
       *(vu0_q *)&d->unk_910 = t;
-      d->unk_170 = 41; }
-    d->unk_190 = 0.5f;
-    d->unk_1A8 = 3;
-    d->unk_194 = 0.5f;
-    d->unk_19C = 0.15f;
-    d->unk_171 = 22;
-    d->unk_172 = 24;
-    d->unk_176 = 26;
-    if (!rand_below_us(3)) d->unk_176 = 25;
-    else if (!rand_below_us(2)) d->unk_176 = 255;
-    if (d->unk_176 == 25) {
-        d->unk_1D3 = 12; d->unk_1D2 = 7;
-        d->unk_17C = 0.9166666865f;
-        d->unk_180 = 0.21666668f;
-        d->unk_184 = 0.21666668f;
-        d->unk_188 = 0.21666668f;
+      d->reaction.state = 41; }
+    d->reaction.probe_range = 0.5f;
+    d->reaction.behavior = 3;
+    d->reaction.probe_offset = 0.5f;
+    d->reaction.repel = 0.15f;
+    d->reaction.light_hit_sequence = 22;
+    d->reaction.heavy_hit_sequence = 24;
+    d->reaction.death_sequence = 26;
+    if (!rand_below_us(3)) d->reaction.death_sequence = 25;
+    else if (!rand_below_us(2)) d->reaction.death_sequence = 255;
+    if (d->reaction.death_sequence == 25) {
+        d->reaction.death_end_frame = 12; d->reaction.death_stop_frame = 7;
+        d->reaction.hit_speed = 0.9166666865f;
+        d->reaction.hit_up_speed = 0.21666668f;
+        d->reaction.hit_acceleration = 0.21666668f;
+        d->reaction.hit_fall_acceleration = 0.21666668f;
     }
-    d->unk_AC = d->unk_97C;
-    d->unk_1D7 = 1; d->unk_1A9 = 1;
-    d->unk_70 = 0.65f; d->unk_74 = 0.2f;
-    d->unk_78 = 0.5f; d->unk_7C = 1.5f;
-    d->unk_80 = 1.5184364f; d->unk_A0 = 0.34906584f;
-    d->unk_9C = 0.0027222223f;
+    d->walker.boundary_path = d->unk_97C;
+    d->reaction.no_flinch = 1; d->reaction.checks_ground = 1;
+    d->walker.radius = 0.65f; d->walker.clearance = 0.2f;
+    d->walker.step_up = 0.5f; d->walker.step_down = 1.5f;
+    d->walker.max_slope = 1.5184364f; d->walker.turn_limit = 0.34906584f;
+    d->walker.gravity = 0.0027222223f;
     walker_set_params(a, 0.005f, 0.13333334f, 0.0069813174f, 0.20943953f);
-    d->damage.unk_28 = 20; d->damage.unk_2A = 14;
+    d->damage.look_distance = 20; d->damage.look_height = 14;
     if (!d->damage.max_health) { d->damage.max_health = 20; d->damage.health = 20.0f; }
-    d->damage.life_state = 1; d->damage.unk_09 = 0; d->damage.unk_0F = 0; d->damage.aim_height = 1.0f;
+    d->damage.life_state = 1; d->damage.hit_sound = 0; d->damage.suckable = 0; d->damage.aim_height = 1.0f;
     moby_set_variant_colors(a);
     d->unk_934 = -1;
     moby_set_state(a, 1, 0);

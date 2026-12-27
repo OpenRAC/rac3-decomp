@@ -122,7 +122,7 @@ void vidcomic_rocket_update(struct Moby *moby) {
                 moby_remove(moby);
             }
         }
-        if (timer_tick(&pvars->unk_24) != 0) {
+        if (timer_tick(&pvars->timer) != 0) {
             moby_remove(moby);
         }
     }

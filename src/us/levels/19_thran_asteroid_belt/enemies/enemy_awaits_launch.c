@@ -121,7 +121,7 @@ void launched_enemy_update_us(struct Moby *obj) {
         case 3:
             break;
         case 4:
-            if (p->has_target == 1) {
+            if (p->target_info.valid == 1) {
                 moby_set_state(obj, 9, 6);
                 launched_enemy_wake_group(obj);
             }
@@ -129,7 +129,7 @@ void launched_enemy_update_us(struct Moby *obj) {
         case 5:
             if (moby_substate_entered(obj) != 0)
                 p->unk_416 = 600;
-            if (p->has_target == 1) {
+            if (p->target_info.valid == 1) {
                 moby_set_state(obj, 9, 6);
                 launched_enemy_wake_group(obj);
             }
@@ -137,10 +137,10 @@ void launched_enemy_update_us(struct Moby *obj) {
                 moby_set_state(obj, 6, 4);
             break;
         case 6:
-            if (p->has_target == 0)
+            if (p->target_info.valid == 0)
                 moby_set_state(obj, 8, 5);
-            if (p->target != 0) {
-                struct DamageRecord *q = moby_damage_record_us(p->target);
+            if (p->target_info.target != 0) {
+                struct DamageRecord *q = moby_damage_record_us(p->target_info.target);
                 if (q != 0)
                     q->unk_31[0] = 0xFF;
             }
@@ -167,7 +167,7 @@ void launched_enemy_update_us(struct Moby *obj) {
             if (obj->cur_seq != 2)
                 moby_anim_blend_us(obj, 2, 0, 0);
         }
-        if (p->has_target == 1) {
+        if (p->target_info.valid == 1) {
             launched_enemy_wake_group(obj);
             moby_set_state(obj, 3, -1);
         }
@@ -202,11 +202,11 @@ void launched_enemy_update_us(struct Moby *obj) {
             walker_move_by(obj, &v10);
             for (i = 0; i < launched_enemy_launch_particle_count_us; i++) {
                 a = rand_angle_us();
-                v20.x = fast_cos_us(a) * p->unk_70;
-                v20.y = fast_sin_us(a) * p->unk_70;
+                v20.x = fast_cos_us(a) * p->walker.radius;
+                v20.y = fast_sin_us(a) * p->walker.radius;
                 v20.z = 0.0f;
                 vec_add_ba(&v20, &v20, &obj->position);
-                v20.z = v20.z + p->unk_70;
+                v20.z = v20.z + p->walker.radius;
                 r = rand_range_us(0.5f, 2.0f) * 0.0166666675f;
                 v30.x = fast_cos_us(a) * r;
                 v30.y = fast_sin_us(a) * r;
@@ -232,8 +232,8 @@ void launched_enemy_update_us(struct Moby *obj) {
             p->vertical_velocity = p->vertical_velocity - 0.001388888923f;
             v10.z = p->vertical_velocity;
             walker_move_by(obj, &v10);
-            if (obj->position.z <= p->unk_470.z + 0.05f) {
-                obj->position.z = p->unk_470.z;
+            if (obj->position.z <= p->start_position.z + 0.05f) {
+                obj->position.z = p->start_position.z;
                 if (obj->cur_seq != 5)
                     moby_anim_blend_us(obj, 5, 0, 0);
             }
@@ -251,7 +251,7 @@ void launched_enemy_update_us(struct Moby *obj) {
         if (moby_state_entered(obj) != 0) {
             if (obj->cur_seq != 6)
                 moby_anim_blend_us(obj, 6, 0, 0);
-            p->unk_FC = 0;
+            p->walker.ground_surface = 0;
         }
         v10 = obj->position;
         obj->rotation.y = angle_add_us(obj->rotation.y, 0.209439531f);
@@ -270,7 +270,7 @@ void launched_enemy_update_us(struct Moby *obj) {
             n = rand_below_us(0xF) + 0x1E;
             particle_spawn_three_phase_us(&v40, &v20, &v30, col, 0x30707070, 10, n, rand_below_us(0xF) + 5, -1);
         }
-        if (p->vertical_velocity < 0.0f && p->unk_FC != 0) {
+        if (p->vertical_velocity < 0.0f && p->walker.ground_surface != 0) {
             obj->position.z = raycast_down_height_us(&obj->position, 0, 0, 0.5f);
             obj->rotation.y = 0.0f;
             p->damage.life_state = 1;
@@ -332,7 +332,7 @@ void launched_enemy_update_us(struct Moby *obj) {
                 p->goal.x = fast_cos_us(a) * p->wander_radius;
                 p->goal.y = fast_sin_us(a) * p->wander_radius;
                 p->goal.z = 0.0f;
-                vec_add_ab(&p->goal, &p->goal, &p->unk_470);
+                vec_add_ab(&p->goal, &p->goal, &p->start_position);
             }
         }
         break;
@@ -356,14 +356,14 @@ void launched_enemy_update_us(struct Moby *obj) {
             if (obj->cur_seq != 10)
                 moby_anim_blend_us(obj, 10, rand_below_us((*(u8 **)&obj->pclass->sequences[10])[0x10]), 6);
         }
-        a = fast_atan2_us(obj->position.x - p->unk_220.x, obj->position.y - p->unk_220.y);
+        a = fast_atan2_us(obj->position.x - p->target_info.position.x, obj->position.y - p->target_info.position.y);
         p->goal.x = fast_cos_us(a) * launched_enemy_standoff_distance_us;
         p->goal.y = fast_sin_us(a) * launched_enemy_standoff_distance_us;
         p->goal.z = 0.0f;
-        vec_add_ab(&p->goal, &p->goal, &p->unk_220);
+        vec_add_ab(&p->goal, &p->goal, &p->target_info.position);
         launched_enemy_move_us(obj, &p->goal, 0.0f, 2);
-        q = p->unk_F4;
-        if (q != 0 && q->unk_AA == 0x1C13) {
+        q = p->walker.contact_moby;
+        if (q != 0 && q->oclass == 0x1C13) {
             switch (rand_below_us(3)) {
             case 0:
                 moby_set_state(obj, 0xB, -1);
@@ -400,7 +400,7 @@ void launched_enemy_update_us(struct Moby *obj) {
         }
         if ((obj->cur_seq == 0xD && anim_frame_reached_us(obj, 40.0f) != 0) ||
             (p->unk_45C != 0 && obj->cur_seq == 0xC && (obj->anim_flags & 2) && obj->prev_seq == obj->cur_seq)) {
-            if (dist2_xy(&obj->position, &p->unk_220) < launched_enemy_strike_range_squared_us) {
+            if (dist2_xy(&obj->position, &p->target_info.position) < launched_enemy_strike_range_squared_us) {
                 p->attack_stage = 3;
                 if (obj->cur_seq != 0xE)
                     moby_anim_blend_us(obj, 0xE, 0, 8);
@@ -423,9 +423,9 @@ void launched_enemy_update_us(struct Moby *obj) {
         }
         if (anim_frame_reached_us(obj, 6.0f) != 0) {
             p->vertical_velocity = launched_enemy_hop_back_lift_us;
-            p->unk_110 = fast_cos_us(obj->rotation.z) * -launched_enemy_hop_back_speed_us;
-            p->unk_114 = fast_sin_us(obj->rotation.z) * -launched_enemy_hop_back_speed_us;
-            p->unk_118 = 0.0f;
+            p->walker.velocity.x = fast_cos_us(obj->rotation.z) * -launched_enemy_hop_back_speed_us;
+            p->walker.velocity.y = fast_sin_us(obj->rotation.z) * -launched_enemy_hop_back_speed_us;
+            p->walker.velocity.z = 0.0f;
             obj->class_byte = 3;
         }
         if (anim_frame_reached_us(obj, 20.0f) != 0) {
@@ -435,8 +435,8 @@ void launched_enemy_update_us(struct Moby *obj) {
             obj->class_byte = 0;
         }
         if (anim_frame_reached_us(obj, 28.0f) != 0) {
-            a = fast_atan2_us(obj->position.x - p->unk_220.x, obj->position.y - p->unk_220.y);
-            r = p->target->rotation.z;
+            a = fast_atan2_us(obj->position.x - p->target_info.position.x, obj->position.y - p->target_info.position.y);
+            r = p->target_info.target->rotation.z;
             if (launched_enemy_strike_range_squared_us < dist2_xy(&obj->position, hero_position_us))
                 moby_set_state(obj, 9, -1);
             else if (angle_wrap_us(r - a) < 0.0f)
@@ -471,9 +471,9 @@ void launched_enemy_update_us(struct Moby *obj) {
         if (anim_frame_reached_us(obj, 6.0f) != 0) {
             p->vertical_velocity = launched_enemy_side_hop_lift_us;
             a = angle_wrap_us(obj->rotation.z + (obj->state == 0xD ? -1.5707964f : 1.5707964f));
-            p->unk_110 = fast_cos_us(a) * launched_enemy_side_hop_speed_us;
-            p->unk_114 = fast_sin_us(a) * launched_enemy_side_hop_speed_us;
-            p->unk_118 = 0.0f;
+            p->walker.velocity.x = fast_cos_us(a) * launched_enemy_side_hop_speed_us;
+            p->walker.velocity.y = fast_sin_us(a) * launched_enemy_side_hop_speed_us;
+            p->walker.velocity.z = 0.0f;
             obj->class_byte = 3;
         }
         if (anim_frame_reached_us(obj, 23.0f) != 0) {
@@ -493,7 +493,7 @@ void launched_enemy_update_us(struct Moby *obj) {
         if (anim_frame_reached_us(obj, 36.0f) != 0)
             moby_set_state(obj, 9, -1);
         launched_enemy_move_us(obj, &obj->position,
-                          fast_atan2_us(p->unk_220.x - obj->position.x, p->unk_220.y - obj->position.y), 0);
+                          fast_atan2_us(p->target_info.position.x - obj->position.x, p->target_info.position.y - obj->position.y), 0);
         break;
     case 15:
         if (moby_state_entered(obj) != 0) {
@@ -512,13 +512,13 @@ void launched_enemy_update_us(struct Moby *obj) {
         if (anim_frame_reached_us(obj, 70.0f) != 0)
             moby_set_state(obj, 6, 4);
         launched_enemy_move_us(obj, &obj->position,
-                          fast_atan2_us(p->unk_220.x - obj->position.x, p->unk_220.y - obj->position.y), 0);
+                          fast_atan2_us(p->target_info.position.x - obj->position.x, p->target_info.position.y - obj->position.y), 0);
         break;
     case 16: {
         s32 n;
         if (p->damage.health <= 0.0f) {
-            p->probe_range = p->unk_70 * 3.0f;
-            p->probe_offset = p->unk_74 * 3.0f;
+            p->probe_range = p->walker.radius * 3.0f;
+            p->probe_offset = p->walker.clearance * 3.0f;
         }
         n = enemy_knockback_update(obj, p->hit_block);
         if (n & 1) {

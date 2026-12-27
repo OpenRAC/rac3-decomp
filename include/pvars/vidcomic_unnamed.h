@@ -4,6 +4,7 @@
 /* Pvars, the own data behind Moby.pvars, of the moby classes in the vidcomic unnamed code.
    Fields named unk_XX are read or written, but their meaning is not known. */
 
+#include "structs/shared_gameplay_records.h"
 #include "common.h"
 #include "vu0.h"
 #include "structs/enemy.h"
@@ -22,7 +23,7 @@ struct PlatformRiderUpdateVidcomicUnnamedVars {
     /* 0x30 */ u8 unk_30[0x3c];
     /* 0x6C */ s32 unk_6C;
     /* 0x70 */ u8 unk_70[0x80];
-    /* 0xF0 */ s32 unk_F0;
+    /* 0xF0 */ s32 moby_index;
 };
 
 /* Used by vidcomic_beam_spawn. */
@@ -48,32 +49,13 @@ struct VidcomicBeamVars {
 /* Used by vidcomic_beam_walker_damage_point, vidcomic_beam_walker_init and 4 more. */
 struct VidcomicBeamWalkerVars {
     /* 0x000 */ u8 unk_00[0x38];
-    /* 0x038 */ u8 unk_38;
+    /* 0x038 */ u8 team;
     /* 0x039 */ u8 unk_39[0xb];
     /* 0x044 */ u8 second;
     /* 0x045 */ u8 unk_45[0x2b];
-    /* 0x070 */ f32 unk_70;
-    /* 0x074 */ f32 unk_74;
-    /* 0x078 */ f32 unk_78;
-    /* 0x07C */ f32 unk_7C;
-    /* 0x080 */ f32 unk_80;
-    /* 0x084 */ f32 unk_84;
-    /* 0x088 */ f32 unk_88;
-    /* 0x08C */ f32 unk_8C;
-    /* 0x090 */ f32 unk_90;
-    /* 0x094 */ f32 unk_94;
-    /* 0x098 */ f32 unk_98;
-    /* 0x09C */ u8 unk_9C[4];
-    /* 0x0A0 */ f32 unk_A0;
-    /* 0x0A4 */ f32 unk_A4;
-    /* 0x0A8 */ s32 unk_A8;
-    /* 0x0AC */ u8 unk_AC[0x84];
-    /* 0x130 */ s16 unk_130;
-    /* 0x132 */ u8 unk_132[0x2e];
+    /* 0x070 */ struct WalkerRecord walker;
     /* 0x160 */ struct HitReaction reaction;
-    /* 0x220 */ u8 unk_220[0x14];
-    /* 0x234 */ s16 unk_234;
-    /* 0x236 */ u8 unk_236[0xa];
+    /* 0x220 */ struct TargetInfo target_info;
     /* 0x240 */ vu0_v4 position;
     /* 0x250 */ struct JointLayer layer;
     /* 0x290 */ s32 range;
@@ -100,7 +82,7 @@ struct VidcomicBomberVars {
     /* 0x74 */ f32 unk_74;
     /* 0x78 */ f32 unk_78;
     /* 0x7C */ f32 unk_7C;
-    /* 0x80 */ s32 unk_80;
+    /* 0x80 */ s32 timer;
     /* 0x84 */ s32 flags;
 };
 
@@ -158,18 +140,15 @@ struct VidcomicLeapingBossSetCameraVars {
 
 /* Used by vidcomic_shooter_face_side, vidcomic_shooter_fire and 3 more. */
 struct VidcomicShooterVars {
-    /* 0x000 */ u8 unk_00[0x30];
-    /* 0x030 */ f32 center_x;
-    /* 0x034 */ u8 unk_34[0x10];
-    /* 0x044 */ s16 unk_44;
-    /* 0x046 */ u8 unk_46[0xa];
-    /* 0x050 */ f32 unk_50;
+    /* 0x000 */ struct EnemyBlocks blocks;
+    /* 0x030 */ struct TargetInfo target_info;
+    /* 0x050 */ f32 health;
     /* 0x054 */ u8 unk_54[0xc];
     /* 0x060 */ f32 center_height;
     /* 0x064 */ u8 unk_64[0x40];
     /* 0x0A4 */ f32 unk_A4;
-    /* 0x0A8 */ f32 unk_A8;
-    /* 0x0AC */ f32 unk_AC;
+    /* 0x0A8 */ f32 turn_accel;
+    /* 0x0AC */ f32 turn_brake;
     /* 0x0B0 */ u8 unk_B0[0xd0];
     /* 0x180 */ struct ColourPulse pulse;
     /* 0x190 */ s32 timer;
@@ -180,11 +159,8 @@ struct VidcomicShooterVars {
 /* Used by vidcomic_turret_aim_joint, vidcomic_turret_fire and 3 more. */
 struct VidcomicTurretVars {
     /* 0x000 */ u8 unk_00[0x50];
-    /* 0x050 */ f32 unk_50;
-    /* 0x054 */ s16 unk_54;
-    /* 0x056 */ u8 unk_56[0xe];
-    /* 0x064 */ u8 damage;
-    /* 0x065 */ u8 unk_65[0x11b];
+    /* 0x050 */ struct DamageRecord damage_record;
+    /* 0x090 */ struct WalkerRecord walker;
     /* 0x180 */ struct ColourPulse pulse;
     /* 0x190 */ u8 unk_190[0x60];
     /* 0x1F0 */ f32 unk_1F0;
@@ -224,19 +200,19 @@ struct VidcomicTurretBossVars {
     /* 0x0CC */ s32 state;
     /* 0x0D0 */ s32 timer_D0;
     /* 0x0D4 */ u8 unk_D4[0x10];
-    /* 0x0E4 */ s32 unk_E4;
+    /* 0x0E4 */ s32 moby_index;
     /* 0x0E8 */ s32 counter;
     /* 0x0EC */ s32 unk_EC;
     /* 0x0F0 */ s32 duration_F0;
-    /* 0x0F4 */ s32 unk_F4;
+    /* 0x0F4 */ s32 moby_index2;
     /* 0x0F8 */ s32 counter2;
     /* 0x0FC */ s32 unk_FC;
     /* 0x100 */ s32 duration_100;
-    /* 0x104 */ s32 unk_104;
-    /* 0x108 */ s32 unk_108;
+    /* 0x104 */ s32 moby_index3;
+    /* 0x108 */ s32 moby_index4;
     /* 0x10C */ s32 unk_10C;
     /* 0x110 */ s32 duration_110;
-    /* 0x114 */ s32 unk_114;
+    /* 0x114 */ s32 moby_index5;
     /* 0x118 */ s32 unk_118;
     /* 0x11C */ s32 unk_11C;
     /* 0x120 */ s32 duration_120;

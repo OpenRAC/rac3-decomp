@@ -39,7 +39,7 @@ void flutter_pieces_update_mp(struct Moby *moby) {
     for (i = 0; i < pvars->count && i < 10; i++) {
         FlutterPieceMp *h = &pvars->p[i];
         a = h->unk_0C;
-        b = h->unk_4C;
+        b = h->swing_size;
         c = h->unk_1C;
         switch (h->state) {
         case 0: {
@@ -118,7 +118,7 @@ void flutter_pieces_update_mp(struct Moby *moby) {
         {
             FlutterPieceMp *z = &pvars->p[i];
             z->unk_0C = a;
-            z->unk_4C = b;
+            z->swing_size = b;
             z->unk_1C = c;
             z->unk_5C += 1.0f;
         }

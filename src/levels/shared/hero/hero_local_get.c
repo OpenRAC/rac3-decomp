@@ -67,7 +67,7 @@ s32 hero_local_index(struct MpLocalHeroes *ratchet) {
     for (i = 0; i < *mp_local_player_count; i++) {
         struct MpLocalHeroes *candidate = &mp_local_heroes[i];
         if (ratchet == candidate) {
-            return candidate->unk_24C9;
+            return candidate->local_player;
         }
     }
     return -1;

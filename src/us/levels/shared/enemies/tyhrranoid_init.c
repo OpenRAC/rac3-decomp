@@ -49,7 +49,7 @@ s32 tyhrranoid_init_us(struct Moby *self) {
         tyhrranoid_infected_kill_count_us = 0;
     }
     self->scale = self->pclass->scale;
-    pa = (TyhrranoidHitReaction *)s0->hit_block;
+    pa = (TyhrranoidHitReaction *)&s0->reaction.pulse.timer;
     pa->unk_30 = 1.5f;
     pa->unk_48 = 0xFF;
     pa->unk_10 = 0x22;
@@ -57,9 +57,9 @@ s32 tyhrranoid_init_us(struct Moby *self) {
     pa->unk_34 = 0.5f;
     pa->unk_3C = 0.15f;
     pa->unk_B0 = 1.0f;
-    s0->unk_B9 = 1;
+    s0->reaction.checks_ground = 1;
     if (level_current_us != 0xD) {
-        s0->unk_B0 = self->position.z - 32.0f;
+        s0->reaction.minimum_height = self->position.z - 32.0f;
     }
     if (level_current_us == 0xC) {
         pa->unk_4A = 0x280B;
@@ -82,7 +82,7 @@ s32 tyhrranoid_init_us(struct Moby *self) {
             p[v] = tyhrranoid_default_damage_us;
         }
     }
-    pc = (TyhrranoidWalker *)s0->walker;
+    pc = (TyhrranoidWalker *)&s0->walker_record.radius;
     pc->unk_00 = 1.5f;
     pc->unk_04 = 0.5f;
     pc->unk_EC = 0;
@@ -95,7 +95,7 @@ s32 tyhrranoid_init_us(struct Moby *self) {
     if (s0->unk_3AC != 0) {
         self->mode_flags = self->mode_flags | 0x8000;
     }
-    s0->damage.unk_2E = 0;
+    s0->damage.swallowed = 0;
     s0->damage.infected = 0;
     if (s0->unk_260 > 0) {
         t = class_vtable_get_kind0(0x19E1, 0x6C);

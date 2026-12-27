@@ -194,7 +194,7 @@ void camera_fov_set(s32 view_index, s32 frames, s32 mode, f32 fov, f32 accel, f3
             f32 duration = (f32)frames;
             view->unk_438 = mode;
             view->unk_440 = view->unk_428;
-            view->unk_43A = frames;
+            view->timer = frames;
             view->unk_43C = 1.0f / duration;
         }
         view->unk_439 = 1;
@@ -236,12 +236,12 @@ void update_camera_fov(s32 view_index) {
             { f32 error = value - view->unk_424, abs_error; abs_error = fabs_asm(error); if (abs_error < 0.0001f) view->unk_439 = 0; }
             break;
         case 1:
-            if (timer_tick_short(&view->unk_43A) != 0) view->unk_439 = 0;
-            { f32 t = (f32)view->unk_43A * view->unk_43C; view->unk_428 = view->unk_424 + (view->unk_440 - view->unk_424) * t; }
+            if (timer_tick_short(&view->timer) != 0) view->unk_439 = 0;
+            { f32 t = (f32)view->timer * view->unk_43C; view->unk_428 = view->unk_424 + (view->unk_440 - view->unk_424) * t; }
             break;
         case 2:
-            if (timer_tick_short(&view->unk_43A) != 0) view->unk_439 = 0;
-            view->unk_428 = cosine_ease(view->unk_424, view->unk_440, (f32)view->unk_43A * view->unk_43C);
+            if (timer_tick_short(&view->timer) != 0) view->unk_439 = 0;
+            view->unk_428 = cosine_ease(view->unk_424, view->unk_440, (f32)view->timer * view->unk_43C);
             break;
         }
         half_fov = view->unk_428 * 0.5f;
@@ -524,7 +524,7 @@ void camera_switch(struct CameraModeEligibleRecord *camera, s32 force_cut) {
 
 typedef struct {
     /* 0x00 */ u8 unk_00[0xC];
-    /* 0x0C */ s32 unk_0C;
+    /* 0x0C */ s32 cuboid_index;
     /* 0x10 */ u8 unk_10[0x24 - 0x10];
     /* 0x24 */ s32 unk_24;
 } T_37EE80;
@@ -548,7 +548,7 @@ s32 camera_mode_eligible(s32 view_index, struct CameraModeEligibleRecord4 *camer
     s32 (*type_check)(u8 *, u8 *);
     s32 verdict;
     if (camera->unk_7C == 0) return 0;
-    type_check = (s32 (*)(u8 *, u8 *))front_camera_class_table[camera->unk_8C].b;
+    type_check = (s32 (*)(u8 *, u8 *))front_camera_class_table[camera->mode_row].b;
     if (type_check != 0) {
         verdict = type_check(camera, current);
         if (verdict == -1) return 0;
@@ -557,16 +557,16 @@ s32 camera_mode_eligible(s32 view_index, struct CameraModeEligibleRecord4 *camer
     switch (rule->state) {
     case 1:
     case 2:
-        if (rule->unk_09 == 0) break;
+        if (rule->asked_for == 0) break;
     case 0:
         if (current == 0) return 1;
-        if (current->unk_7E != 0) return 1;
-        if (rule->unk_08 > current->unk_7C) return 1;
+        if (current->ending != 0) return 1;
+        if (rule->priority > current->priority) return 1;
         break;
     case 4: {
         T_37EE80 *e = ((R_37EE80 *)(front_camera_def_table_00383128 + camera->unk_84 * 32))->unk_1C;
-        if (current != 0 && current->unk_7E == 0 && !(rule->unk_08 > current->unk_7C)) break;
-        { u8 *p = front_view_basis + view_index * 0x460; if (point_in_cuboid_00383128(p + 0x40, e->unk_0C, 0) != 0) return 1; }
+        if (current != 0 && current->ending == 0 && !(rule->priority > current->priority)) break;
+        { u8 *p = front_view_basis + view_index * 0x460; if (point_in_cuboid_00383128(p + 0x40, e->cuboid_index, 0) != 0) return 1; }
         break;
     }
     case 7: {
@@ -575,7 +575,7 @@ s32 camera_mode_eligible(s32 view_index, struct CameraModeEligibleRecord4 *camer
         s32 a5, a7, k;
         if (kind != ((struct FrontCameraViews *)(view_index * 0x460 + (s32)front_camera_views_00383128))->unk_150.unk_FC) break;
 
-        if (current->unk_7E == 0 && !(rule->unk_08 > current->unk_7C)) break;
+        if (current->ending == 0 && !(rule->priority > current->priority)) break;
         if (kind != 3) return 1;
         e = ((R_37EE80 *)(front_camera_def_table_00383128 + (camera->unk_84 << 5)))->unk_1C;
         if (hero_00383128.state_type == 0x1A) {
@@ -810,7 +810,7 @@ void camera_blend_start(struct CameraBlendCam2 *cam) {
             vec_set_length((s32)&axes[0],camera->unk_240+0xC0,1.0f);
             vec_set_length((s32)&axes[1],camera->unk_240+0xD0,1.0f);
             vec_set_length((s32)&axes[2],camera->unk_240+0xE0,1.0f);
-            camera_blend_orbit_setup(camera->unk_310,(u8 *)cam+0x30,camera->unk_50+0x30,&axes[0],&axes[1],&axes[2]);
+            camera_blend_orbit_setup(camera->unk_310,(u8 *)cam+0x30,camera->rgb+0x30,&axes[0],&axes[1],&axes[2]);
             matrix_rotation_to_quaternion(&camera->quat_350,cam);
             camera->quat_370=camera->quat_350;
         }
@@ -856,7 +856,7 @@ typedef struct {
     /* 0x34 */ f32 unk_34;
     /* 0x38 */ f32 unk_38;
     /* 0x3C */ u8 unk_3C[0x94 - 0x3C];
-    /* 0x94 */ s32 unk_94;
+    /* 0x94 */ s32 camera_view_slot_index;
 } O_00383A68;
 extern CameraBlendViewUs front_camera_views_00383A68[];
 extern void quat_nlerp_shortest(void *, void *, void *, f32);
@@ -881,16 +881,16 @@ s32 camera_blend_lerp(void *cam_ptr, void *blend_ptr)
 
     if (blend->unk_10 == 1.0f && blend->unk_00 == 1.0f) return 1;
     ease = cosine_ease(0.0f, 1.0f, blend->unk_10);
-    vec_add_ba(&blend->unk_30, &front_camera_views_00383A68[cam->unk_94].unk_1C0, &blend->unk_30);
+    vec_add_ba(&blend->unk_30, &front_camera_views_00383A68[cam->camera_view_slot_index].unk_1C0, &blend->unk_30);
     blend->unk_40.x = blend->unk_30.x + (cam->unk_30 - blend->unk_30.x) * ease;
     blend->unk_40.y = blend->unk_30.y + (cam->unk_34 - blend->unk_30.y) * ease;
     blend->unk_40.z = blend->unk_30.z + (cam->unk_38 - blend->unk_30.z) * ease;
-    vcopy_00383A68(&front_camera_views_00383A68[cam->unk_94].unk_00, &blend->unk_40);
+    vcopy_00383A68(&front_camera_views_00383A68[cam->camera_view_slot_index].unk_00, &blend->unk_40);
     matrix_rotation_to_quaternion(cam_rotation, cam);
     ease = cosine_ease(0.0f, 1.0f, blend->unk_00);
     quat_nlerp_shortest(blend->unk_50, &blend->unk_20, cam_rotation, ease);
     mat4_from_quat_frontbin(blend->unk_50, matrix);
-    copy_matrix_rows3(front_camera_views_00383A68[cam->unk_94].unk_380, matrix);
+    copy_matrix_rows3(front_camera_views_00383A68[cam->camera_view_slot_index].unk_380, matrix);
     blend->unk_10 += blend->unk_14 * 1.2f;
     if (blend->unk_10 > 1.0f) blend->unk_10 = 1.0f;
     blend->unk_00 += blend->unk_04 * 1.2f;
@@ -906,7 +906,7 @@ typedef struct {
     /* 0x00 */ f32 angle;
     /* 0x04 */ f32 angle2;
     /* 0x08 */ f32 unk_08;
-    /* 0x0C */ s32 unk_0C;
+    /* 0x0C */ s32 timer;
     /* 0x10 */ f32 unk_10;
     /* 0x14 */ s32 unk_14;
     /* 0x18 */ u8 unk_18[8];
@@ -932,9 +932,9 @@ s32 camera_blend_orbit(struct CameraBlendCam2 *cam, S_00383C48 *blend) {
     f32 step_fraction, yaw_diff, angle, sign, step, dot;
     struct CameraBlendOrbitRecord3 *camera;
     struct CameraBlendOrbitHeroInfo *hero_info;
-    if (blend->unk_0C <= 0) return 1;
+    if (blend->timer <= 0) return 1;
     camera = front_camera_views_00383C48 + cam->player * 0x460;
-    step_fraction = 1.0f / cosine_ease(1.0f, (f32)blend->unk_14, (f32)blend->unk_0C * blend->unk_10);
+    step_fraction = 1.0f / cosine_ease(1.0f, (f32)blend->unk_14, (f32)blend->timer * blend->unk_10);
     hero_info = (struct CameraBlendOrbitHeroInfo *)&camera->unk_10[320];
     if (camera->unk_2A2 == 2) {
         centre = camera->centre;
@@ -996,7 +996,7 @@ s32 camera_blend_orbit(struct CameraBlendCam2 *cam, S_00383C48 *blend) {
     vec3_cross(&camera->unk_3A0, &camera->unk_390, &camera->unk_380);
     matrix_rotation_to_quaternion(blend->quat2, &camera->unk_380);
     matrix_rotation_to_quaternion(blend->quat, &camera->unk_380);
-    timer_tick(&blend->unk_0C);
+    timer_tick(&blend->timer);
     return 0;
 }
 /* localdecomp:end func_00383C48 */
@@ -1039,7 +1039,7 @@ extern void matrix_multiply(void *, void *, void *);
 /* Applies one of a player's camera shakes for this frame and counts its timer down; the
    amplitude fades as the timer runs out. Mode 0 moves the camera along its third axis (up), mode
    1 along its first (forward), and mode 2 rolls it about the first axis with a decaying sine.
-   struct CameraTransform type 6 cancels the shake. */
+   Camera type 6 cancels the shake. */
 void camera_shake_apply(s32 player, CameraShake *shake, s32 mode) {
     vu0_v4 offset;
     vu0_v4 matrix[3];
@@ -1198,7 +1198,7 @@ typedef struct {
 
 /* Sets the player's underwater flag (camera+0x450) by casting a short vertical line through the
    camera position, following up to six hits until one is of surface type 0 (probably water), and
-   checking whether the camera is below the surface there. struct CameraTransform type 6, or `game_mode`, clears
+   checking whether the camera is below the surface there. Camera type 6, or `game_mode`, clears
    it. */
 void camera_underwater_update(s32 player) {
     struct FrontCameraViews *camera = &front_camera_views_00384778_00384778[player];
@@ -1253,10 +1253,10 @@ void camera_collision_flags_update(s32 player) {
     s32 *flags = &D_001D9A98_003848D8[player];
 
     *flags = 0x14;
-    if ((u32)(hero_info->unk_104 - 0x11) < 2 || hero_info->unk_100 == 0x75) {
+    if ((u32)(hero_info->state_type - 0x11) < 2 || hero_info->state == 0x75) {
         *flags = 0x34;
     }
-    if (hero_info->unk_104 != 0x11 && hero_info->unk_118 < camera->unk_00.z) {
+    if (hero_info->state_type != 0x11 && hero_info->unk_118 < camera->unk_00.z) {
         D_001D9A98_003848D8[player] = 0x14;
     }
     if (level_current == 6) {
@@ -1749,11 +1749,11 @@ typedef struct {
 
 typedef struct {
     u8 unk_00[0x10];
-    f32 unk_10;
+    f32 size;
     u8 unk_14[0xC];
-    PointInCuboidHudSpriteOwner *unk_20;
-    u8 unk_24;
-    u8 unk_25;
+    PointInCuboidHudSpriteOwner *owner;
+    u8 has_point;
+    u8 view;
     u8 unk_26[0xA];
     f32 unk_30, unk_34;
     u8 unk_38[8];
@@ -1790,11 +1790,11 @@ void reticle_markers_draw(s32 view) {
 
     for (i = 0; i < D_00224BC0_00385D28.n; i++) {
         sprite = &D_00224BC0_00385D28.e[i];
-        if (sprite->unk_25 != view || sprite->unk_20 == 0 ||
-            sprite->unk_20->unk_20 == 0xFE || sprite->unk_20->unk_20 == 0xFD)
+        if (sprite->view != view || sprite->owner == 0 ||
+            sprite->owner->unk_20 == 0xFE || sprite->owner->unk_20 == 0xFD)
             continue;
 
-        if (sprite->unk_24 != 0) {
+        if (sprite->has_point != 0) {
             world_to_screen(screen_pos, sprite);
             screen_pos[0] = (screen_pos[0] - (f32)front_screen_offset_x_00385D28) * 0.0625f;
             screen_pos[1] = (screen_pos[1] - (f32)front_screen_offset_y_00385D28) * 0.0625f;
@@ -1803,7 +1803,7 @@ void reticle_markers_draw(s32 view) {
             screen_pos[1] = (f32)front_screen_height_00385D28 * sprite->unk_34;
         }
 
-        if (D_001D5B98 != 0) sprite->unk_10 *= 0.75f;
+        if (D_001D5B98 != 0) sprite->size *= 0.75f;
         reticle_marker_draw((PointInCuboidHudSprite *)sprite, screen_pos[0], screen_pos[1]);
     }
 
@@ -2005,7 +2005,7 @@ void view_matrices_update(void) {
     view->unk_B4 += view->unk_BC * sy;
     view->unk_B8 += view->unk_BC * sz;
     mat4_multiply_003861F0(front_render_camera_003861F0_003861F0 + 0xC0, front_render_view_003861F0_003861F0 + 0x140, view);
-    vec4_scale(front_render_camera_003861F0_003861F0 + 0x100, front_render_view_003861F0_003861F0 + 0x140, proj->unk_1C0);
+    vec4_scale(front_render_camera_003861F0_003861F0 + 0x100, front_render_view_003861F0_003861F0 + 0x140, proj->scale);
     vec4_scale(front_render_camera_003861F0_003861F0 + 0x110, front_render_view_003861F0_003861F0 + 0x150, proj->unk_1C4);
     view->unk_120 = proj->unk_160;
     view->unk_130 = proj->unk_170;

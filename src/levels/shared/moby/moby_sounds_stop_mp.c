@@ -14,9 +14,9 @@
 
 typedef struct {
     u8 pad0[0x1C];
-    u8 *unk_1C;
+    u8 *owner;
     u8 pad20[0x38];
-    s32 unk_58;
+    s32 flags;
     u8 pad5C[0x24];
 } E_005F2FF8;
 
@@ -35,8 +35,8 @@ void moby_sounds_stop_mp(struct Moby *moby, s32 only_flagged) {
     if (moby != 0) {
         sound = mp_sound_slots;
         for (i = 0; i < 52; i++) {
-            if (moby == sound->unk_1C) {
-                if (only_flagged == 0 || (sound->unk_58 & 4)) {
+            if (moby == sound->owner) {
+                if (only_flagged == 0 || (sound->flags & 4)) {
                     sound_stop_mp(i);
                 }
             }
@@ -200,7 +200,7 @@ s32 sound_start_mp(void *def, s32 flags, void *moby, s32 position, s32 volume) {
         mp_sound_block_005F3138.s[slot].flags = flags;
         mp_sound_block_005F3138.s[slot].unk_10 = 7;
         mp_sound_block_005F3138.s[slot].unk_0E = 0;
-        v = sound_def->unk_14 == sound_def->unk_10 ? sound_def->unk_14 : rand_below_mp(sound_def->unk_14 - sound_def->unk_10) + sound_def->unk_10;
+        v = sound_def->pitch_low == sound_def->unk_10 ? sound_def->pitch_low : rand_below_mp(sound_def->pitch_low - sound_def->unk_10) + sound_def->unk_10;
         mp_sound_block_005F3138.s[slot].unk_14 = v;
         mp_sound_block_005F3138.s[slot].unk_00 = -1;
         mp_sound_block_005F3138.s[slot].unk_18 = 0;
@@ -241,7 +241,7 @@ s32 moby_play_sound_mp(s32 index, s32 flags, struct Moby *moby) {
     if (slot >= 0) {
         sound = (u8 *)&mp_sound_block + slot * 128;
         sound->moby = (s32)moby;
-        sound->unk_CA = index;
+        sound->sound_index = index;
         sound->unk_108 = -1;
     }
     return slot;
@@ -274,7 +274,7 @@ s32 class_sound_play_mp(s32 index, s32 flags, struct Moby *moby, s32 class_id) {
     if (slot >= 0) {
         sound = (u8 *)&mp_sound_block + slot * 128;
         sound->moby = moby;
-        sound->unk_CA = index;
+        sound->sound_index = index;
         sound->class_id = class_id;
     }
     return slot;

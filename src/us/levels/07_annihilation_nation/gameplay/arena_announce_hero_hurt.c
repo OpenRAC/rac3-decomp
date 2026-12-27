@@ -15,7 +15,7 @@ extern s32 sound_stream_queue_add(s32, s32, s32, s32);
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0xE0];
-    /* 0xE0 */ s32 unk_E0;
+    /* 0xE0 */ s32 flags;
 } ArenaAnnounceHeroHurtData;
 
 
@@ -33,15 +33,15 @@ s32 arena_announce_hero_hurt_us(struct Moby *a0) {
     if ((player_bolts_us.max_health >> 3) >= hero_us.health) {
         switch (rand_below_us(3)) {
         case 0:
-            if (!(p->unk_E0 & 0x40)) {
+            if (!(p->flags & 0x40)) {
                 r = sound_stream_queue_add(0x59, (s32)a0, 0, 0x78);
-                p->unk_E0 |= 0x40;
+                p->flags |= 0x40;
                 return r;
             }
         case 1:
-            if (!(p->unk_E0 & 0x80)) {
+            if (!(p->flags & 0x80)) {
                 r = sound_stream_queue_add(0x5A, (s32)a0, 0, 0x78);
-                p->unk_E0 |= 0x80;
+                p->flags |= 0x80;
                 return r;
             }
             break;
@@ -50,15 +50,15 @@ s32 arena_announce_hero_hurt_us(struct Moby *a0) {
     if ((player_bolts_us.max_health >> 2) >= hero_us.health) {
         switch (rand_below_us(3)) {
         case 0:
-            if (!(p->unk_E0 & 0x100)) {
+            if (!(p->flags & 0x100)) {
                 r = sound_stream_queue_add(0x57, (s32)a0, 0, 0x78);
-                p->unk_E0 |= 0x100;
+                p->flags |= 0x100;
                 return r;
             }
         case 1:
-            if (!(p->unk_E0 & 0x200)) {
+            if (!(p->flags & 0x200)) {
                 r = sound_stream_queue_add(0x58, (s32)a0, 0, 0x78);
-                p->unk_E0 |= 0x200;
+                p->flags |= 0x200;
                 return r;
             }
             break;

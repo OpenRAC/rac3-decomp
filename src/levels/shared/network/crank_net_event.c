@@ -16,10 +16,10 @@ typedef struct {
     s32 claim_progress;
     u8 pad10[4];
     s32 unk_14;
-    f32 unk_18;
+    f32 turned_angle;
     u8 pad1C[4];
-    s32 unk_20;
-    s32 unk_24;
+    s32 cuboid_index;
+    s32 fall_speed;
     f32 unk_28;
     f32 unk_2C;
     f32 unk_30;
@@ -98,8 +98,8 @@ void crank_net_event(struct Moby *moby, SMsg *event) {
             moby->update_dist = 0xFF;
             if (player->unk_1A14) {
                 camera_scripted_set_mp(player->player, mp_game_cameras + player->player * 0x460, mp_game_cameras + player->player * 0x460 + 0x10, 3, 0x96, 0);
-                camera_scripted_set_angles(player->player, level_cuboids_l40 + crank_vars->unk_20 * 128 + 0x70);
-                camera_scripted_set_position(player->player, level_cuboids_l40 + crank_vars->unk_20 * 128 + 0x30);
+                camera_scripted_set_angles(player->player, level_cuboids_l40 + crank_vars->cuboid_index * 128 + 0x70);
+                camera_scripted_set_position(player->player, level_cuboids_l40 + crank_vars->cuboid_index * 128 + 0x30);
                 camera_class5_set_floats(player->player, crank_vars->unk_28, crank_vars->unk_2C);
             }
             if (crank_vars->unk_34 == 0) {
@@ -110,8 +110,8 @@ void crank_net_event(struct Moby *moby, SMsg *event) {
             } else {
                 moby_set_state(moby, 3, -1);
             }
-            crank_vars->unk_24 = 0;
-            crank_vars->unk_18 = crank_vars->progress * (crank_vars->unk_30 * 6.28318548f);
+            crank_vars->fall_speed = 0;
+            crank_vars->turned_angle = crank_vars->progress * (crank_vars->unk_30 * 6.28318548f);
         } else {
             moby->update_dist = 0x20;
         }

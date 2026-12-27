@@ -34,11 +34,11 @@ s32 tyhrranoid_three_eyed_return_to_start_us(struct Moby *a0) {
         }
         walker_set_params(a0, 0.00166666671f, 0.0333333351f, 0.00698131742f, 0.209439531f);
         p = pv->unk_490;
-        nav_goal_set_point(a0, &p, pv->unk_410);
+        nav_goal_set_point(a0, &p, &pv->nav_goal.waypoint.x);
     }
     if (pv->unk_4E4 == 0) {
-        nav_goal_update_us(a0, pv->unk_410, 0, 0);
-        walker_step_facing_point(a0, pv->unk_410);
+        nav_goal_update_us(a0, &pv->nav_goal.waypoint.x, 0, 0);
+        walker_step_facing_point(a0, &pv->nav_goal.waypoint.x);
     }
     if (vec_distance_xy_us(&a0->position, &pv->unk_490) < 0.5f) {
         moby_set_state(a0, 8, -1);

@@ -24,39 +24,39 @@ typedef struct {
 
 typedef struct {
     u8 pad000[0x2D8];
-    s16 unk_2D8;
+    s16 magnet_mode;
     u8 pad2DA[0x16];
-    s32 unk_2F0;
+    s32 state_timer;
     u8 pad2F4[0x83];
-    u8 unk_377;
+    u8 item;
     u8 pad378[0xD8];
     HeroShadowUpdateView pl[2];
     u8 pad4F0[0x250];
     Q_0063DEC8 *unk_740;
     Q_0063DEC8 *unk_744;
-    s32 unk_748;
+    s32 fire_layers;
     u8 pad74C[8];
     s32 unk_754;
     u8 pad758[0x948];
-    s32 unk_10A0;
+    s32 idle_timer;
     u8 pad10A4[0x1DC];
-    u16 unk_1280;
+    u16 look_cam_flags;
     u8 pad1282[0x3E];
-    f32 unk_12C0;
+    f32 look_cam_range;
     u8 pad12C4[0x60C];
     s32 unk_18D0[2];
     u8 pad18D8[0x10C];
-    u8 unk_19E4;
+    u8 state;
     u8 pad19E5;
     u8 unk_19E6;
     u8 pad19E7[0x1E];
     u8 unk_1A05;
     u8 pad1A06;
-    u8 unk_1A07;
+    u8 pending_gadget;
     u8 pad1A08[4];
-    u8 unk_1A0C;
+    u8 no_firing;
     u8 pad1A0D;
-    u8 unk_1A0E;
+    u8 item_select_blocked;
     u8 pad1A0F[3];
     u8 unk_1A12;
     u8 unk_1A13;
@@ -77,7 +77,7 @@ typedef struct {
     u8 pad1A41[0xABE];
     u8 unk_24FF;
     u8 pad2500[0x1C];
-    s32 unk_251C;
+    s32 guise_timer;
     u8 pad2520[0x14];
     ItemSwitchPad *unk_2534;
 } MpHeroItemState;
@@ -431,10 +431,10 @@ void hero_item_switch_mp_us(MpHeroItemState *s, s32 b) {
     s32 c;
     struct MpWeaponTable *e;
 
-    if (b == 0 && s->unk_1A0E != 0 && s->pl[0].unk_28 != 10) {
+    if (b == 0 && s->item_select_blocked != 0 && s->pl[0].unk_28 != 10) {
         s->unk_1A12 = 1;
     }
-    if (s->unk_1A0C != 0 && b == 0 && (s->unk_1A12 == 0 || s->pl[0].unk_28 == 10)) {
+    if (s->no_firing != 0 && b == 0 && (s->unk_1A12 == 0 || s->pl[0].unk_28 == 10)) {
         s->unk_1A12 = 0;
         return;
     }
@@ -493,13 +493,13 @@ LCDC:
             goto F34;
         }
     }
-    if (s->unk_1A0E != 0) {
+    if (s->item_select_blocked != 0) {
         goto F34;
     }
-    if (EqB5_0063DEC8(&s->unk_19E4, 0x13) && s->unk_2F0 < 8) {
+    if (EqB5_0063DEC8(&s->state, 0x13) && s->state_timer < 8) {
         goto F34;
     }
-    if (EqB5_0063DEC8(&s->unk_19E4, 0x14)) {
+    if (EqB5_0063DEC8(&s->state, 0x14)) {
         goto F30;
     }
     w3 = s->unk_18D0[b];
@@ -516,7 +516,7 @@ F34:
     if (b != 1) {
         goto L17B0;
     }
-    if (s->unk_377 == 0) {
+    if (s->item == 0) {
         goto L12C0;
     }
     c = GetC_0063DEC8(&s->unk_1A40);
@@ -537,7 +537,7 @@ F34:
     goto L17B0;
 L12B4:
 L12B8:
-    if (s->unk_377 != 0) {
+    if (s->item != 0) {
         goto L162C;
     }
 L12C0:
@@ -558,7 +558,7 @@ L12C0:
     }
     goto L17B0;
 L162C:
-    if (s->unk_2D8 != 0) {
+    if (s->magnet_mode != 0) {
         goto L17B0;
     }
     if (s->pl[1].unk_28 != 0xE) {
@@ -607,7 +607,7 @@ L20B8:
     if (b != 0) {
         goto L2630;
     }
-    if (s->unk_251C == 0) {
+    if (s->guise_timer == 0) {
         goto L2630;
     }
     if (f == 0) {
@@ -674,12 +674,12 @@ L2E78:
         }
     }
     if (timer_tick_byte(&s->pl[b].unk_19) == 0) {
-        if (s->unk_1A13 != 0 && s->unk_1A07 != 0 && IsMode_0063DEC8(Mode_0063DEC8(s))) {
-            if (s->unk_748 != 0) {
+        if (s->unk_1A13 != 0 && s->pending_gadget != 0 && IsMode_0063DEC8(Mode_0063DEC8(s))) {
+            if (s->fire_layers != 0) {
                 s->unk_754 = 1;
             }
             s->unk_24FF = 1;
-            s->unk_1A07 = 0;
+            s->pending_gadget = 0;
             s->unk_1A05 = 0;
             s->pl[b].unk_19 = 0;
         } else {
@@ -712,33 +712,33 @@ L3474:
     if (f != 0) {
         s->pl[b].unk_20 = 3;
         hero_fire_anim_pairs_clear_mp(s);
-        s->unk_10A0 = rand_int_mp_us(50, 90);
-        if (s->unk_1A07 != 0) {
+        s->idle_timer = rand_int_mp_us(50, 90);
+        if (s->pending_gadget != 0) {
             hero_fire_anim_stop_mp(s);
         }
         if (b == 0) {
             switch (GetA_0063DEC8(&s->h1F[0])) {
             case 3:
-                s->unk_12C0 = 200.0f;
+                s->look_cam_range = 200.0f;
                 break;
             case 4:
-                s->unk_12C0 = 120.0f;
+                s->look_cam_range = 120.0f;
                 break;
             case 1:
-                s->unk_12C0 = 35.0f;
+                s->look_cam_range = 35.0f;
                 break;
             case 2:
-                s->unk_12C0 = 30.0f;
+                s->look_cam_range = 30.0f;
                 break;
             case 10:
             case 11:
-                s->unk_12C0 = 0.0f;
+                s->look_cam_range = 0.0f;
                 break;
             default:
-                s->unk_12C0 = 20.0f;
+                s->look_cam_range = 20.0f;
                 break;
             }
-            s->unk_1280 &= 0xFFDF;
+            s->look_cam_flags &= 0xFFDF;
         }
         s->pl[b].unk_1A = 0;
         ClrA_0063DEC8(&s->h19[b]);

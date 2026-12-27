@@ -129,8 +129,8 @@ void hero_fp_gun_place_us(void) {
     }
     {
     struct Hero *tail = &hero_us;
-    if (tail->no_hold) tail->unk_16BC = -1.5f;
-    approach_eased_us(&tail->unk_16B8, tail->unk_16B4, tail->unk_16BC, 0.00416666688f, 0.00416666688f, 0.0833333358f);
+    if (tail->no_hold) tail->pull_back = -1.5f;
+    approach_eased_us(&tail->unk_16B8, tail->unk_16B4, tail->pull_back, 0.00416666688f, 0.00416666688f, 0.0833333358f);
     copy_matrix_rows3_us(tail->aim_matrix, &matrix);
     {
         vu0_q a = *(vu0_q *)&matrix;

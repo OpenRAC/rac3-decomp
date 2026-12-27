@@ -253,7 +253,7 @@ void hero_camera_update_mp_us(struct MpHero *a) {
             a->look_cam_mode = mp_player_settings_us.time[a->player_index] != 0 ? mp_player_settings_us.time[a->player_index] : 2;
             a->unk_1308 = 0;
             a->unk_130C = 0;
-            *(s32 *)&a->unk_131C = 0;
+            *(s32 *)&a->pull_back = 0;
         }
     } else if ((busy = Busy_00644D08(a)) == 0 && a->look_cam_mode != 0) {
         a->look_cam_mode = mp_player_settings_us.time[a->player_index];

@@ -76,8 +76,8 @@ void droid_spawner_net_think(struct Moby *moby) {
         f32 ang;
 
         vars->unk_45C = droid_spawner_find_free_slot(moby);
-        if (vars->unk_454 != -1) {
-            path = map_path_table[vars->unk_454];
+        if (vars->path_index != -1) {
+            path = map_path_table[vars->path_index];
             /* BUG: a random number below 1 is always 0. */
             if ((frame_counter & 0x3F) == (((s32)moby >> 8) & 0x3F) &&
                 vec_distance_xy(&moby->position, &((SplinePath *) path)->points[vars->unk_2C4]) < 1.0f &&

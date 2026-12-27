@@ -64,12 +64,12 @@ void vidcomic_triggered_emitter_update(struct Moby *moby) {
             if (vidcomic_spawner_frame_counter >= 11) {
                 moby_play_sound(0, 0, moby);
             }
-            vars->unk_04 = vidcomic_triggered_emitter_start_delay;
+            vars->timer = vidcomic_triggered_emitter_start_delay;
             moby->collision = 0;
             moby->mode_flags = (moby->mode_flags | 0x41) & 0xEFFF;
             moby_sounds_stop(moby, 1);
         }
-        if (timer_tick(&vars->unk_04) == 0 && vidcomic_spawner_frame_counter > vidcomic_triggered_emitter_start_delay) {
+        if (timer_tick(&vars->timer) == 0 && vidcomic_spawner_frame_counter > vidcomic_triggered_emitter_start_delay) {
             particle_emitter_update(vidcomic_triggered_particle_emitter, moby);
         }
         break;

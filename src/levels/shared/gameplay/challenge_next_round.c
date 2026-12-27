@@ -21,7 +21,7 @@ extern unsigned char *moby_array[];
 /* Returns the next moby in the round chain, whose index is the first word of the moby's pvars. */
 unsigned char *challenge_next_round(struct Moby *moby) {
     struct ChallengeVars *vars = moby->pvar;
-    return moby_array[0] + (vars->unk_00 << 8);
+    return moby_array[0] + (vars->moby_index << 8);
 }
 /* localdecomp:end func_L01_003B3430 */
 

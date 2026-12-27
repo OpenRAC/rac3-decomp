@@ -107,9 +107,9 @@ void thran_weapon_character_update_us(struct Moby *obj) {
         }
         D_L19_001DF434_003A7C20.unk_04 = one;
         if (game_mode_in_cutscene() == 0) {
-            if (p->unk_124 >= 0)
-                hero_teleport(D_L19_001DF800_003A7C20 + p->unk_124 * 0x80 + 0x30,
-                                  D_L19_001DF800_003A7C20 + p->unk_124 * 0x80 + 0x70, 0, 1);
+            if (p->cuboid_index2 >= 0)
+                hero_teleport(D_L19_001DF800_003A7C20 + p->cuboid_index2 * 0x80 + 0x30,
+                                  D_L19_001DF800_003A7C20 + p->cuboid_index2 * 0x80 + 0x70, 0, 1);
             checkpoint_save(&hero_us.pos, &hero_us.rot);
             if (obj->cur_seq != 0)
                 moby_anim_blend_us(obj, 0, 0, 0);

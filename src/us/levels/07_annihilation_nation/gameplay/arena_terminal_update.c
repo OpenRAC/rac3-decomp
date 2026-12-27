@@ -100,11 +100,11 @@ void arena_terminal_update_us(struct Moby *obj) {
         break;
     case 5:
         if (D_L07_001F2140_003BEDC0) level_chunk_load(0, 0);
-        if (laser_relay_is_shutting_off(D_L07_001DF41C_003BEDC0 + (p->unk_00 << 8)) == 0)
+        if (laser_relay_is_shutting_off(D_L07_001DF41C_003BEDC0 + (p->moby_index << 8)) == 0)
             arena_challenge_won(obj, p->challenge);
         break;
     case 6:
-        r = arena_challenge_result(D_L07_001DF41C_003BEDC0 + (p->unk_04 << 8));
+        r = arena_challenge_result(D_L07_001DF41C_003BEDC0 + (p->moby_index2 << 8));
         if (r == 4) break;
         if (r == 0) {
             arena_challenge_won(obj, p->challenge);
@@ -132,11 +132,11 @@ void arena_terminal_update_us(struct Moby *obj) {
         else {
             D_L07_001DED50_003BEDC0 = 1.0f;
             if (D_L07_002BC920_003BEDC0[p->challenge].kind == 0)
-                moby_set_triggered(D_L07_001DF41C_003BEDC0 + (p->unk_04 << 8), 1);
+                moby_set_triggered(D_L07_001DF41C_003BEDC0 + (p->moby_index2 << 8), 1);
             if (D_L07_001F2140_003BEDC0 != 1) level_chunk_load(1, 0);
             music_request_track(p->track, -1);
             if (p->unk_2C) {
-                q = D_L07_001DF500_003BEDC0 + (p->unk_18 << 7);
+                q = D_L07_001DF500_003BEDC0 + (p->cuboid_index2 << 7);
                 hero_teleport(q + 0x30, q + 0x70, 116, 1);
                 (((*(void (**)(u8 *))&p->unk_2C)))(obj);
                 p->unk_2C = 0;

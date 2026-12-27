@@ -16,13 +16,13 @@ typedef struct P_3A23C8 {
     /* 0x04 */ u8 variant;
     /* 0x05 */ u8 pad5;
     /* 0x06 */ s16 variant2;
-    /* 0x08 */ float unk_08;
+    /* 0x08 */ float gravity;
     /* 0x0C */ u8 padC[0x14];
-    /* 0x20 */ s32 unk_20;
-    /* 0x24 */ float unk_24;
-    /* 0x28 */ float unk_28;
-    /* 0x2C */ s16 unk_2C;
-    /* 0x2E */ s16 unk_2E;
+    /* 0x20 */ s32 remove_timer;
+    /* 0x24 */ float radius;
+    /* 0x28 */ float spin_speed;
+    /* 0x2C */ s16 collision_delay;
+    /* 0x2E */ s16 bounces_left;
 } P_3A23C8;
 typedef struct O_3A23C8 {
     /* 0x00 */ u8 pad0[0x10];
@@ -49,12 +49,12 @@ void florana_flame_hazard_spawn_us(int spot, int variant) {
     o = moby_spawn_us(0x1976, 0x80);
     if (o != 0) {
         p = o->pvar;
-        p->unk_28 = rand_range_us(0.0261799414f, 0.104719765f);
-        p->unk_20 = 120;
-        p->unk_24 = (variant == 0) ? 0.65f : 0.98f;
-        p->unk_2C = 0x3C;
-        p->unk_2E = 7;
-        p->unk_08 = 0.00272222236f;
+        p->spin_speed = rand_range_us(0.0261799414f, 0.104719765f);
+        p->remove_timer = 120;
+        p->radius = (variant == 0) ? 0.65f : 0.98f;
+        p->collision_delay = 0x3C;
+        p->bounces_left = 7;
+        p->gravity = 0.00272222236f;
         p->variant = variant;
         p->variant2 = variant;
         if (variant == 1) o->scale *= 1.5f;

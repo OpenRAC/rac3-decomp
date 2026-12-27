@@ -130,8 +130,8 @@ void challenge_enemy_retire(struct Moby *moby) {
    and restores collision and scale from its class. */
 void challenge_enemy_revive(struct Moby *moby) {
     struct DamageRecord *damage = moby_damage_record(moby);
-    damage->unk_2E = 0;
-    damage->unk_30 = 0;
+    damage->swallowed = 0;
+    damage->sucked_in = 0;
     damage->infected = 0;
     damage->life_state = 1;
     moby->mode_flags &= 0xBFB8;

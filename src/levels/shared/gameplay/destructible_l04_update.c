@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/levels/frontbin.h"
 #include "names/levels/shared.h"
+#include "structs/enemy.h"
 #include "structs/moby.h"
 
 /* localdecomp:start func_L04_003E6038 */
@@ -11,27 +12,24 @@ typedef struct {
 } DestructibleHandlers;
 
 typedef struct {
-    u8 pad0[0x30];
-    f32 unk_30;
-    s16 unk_34;
-    s16 unk_36;
-    u8 pad38[0x38];
-    u8 pulse;
-    u8 pad71[0x10];
-    u8 unk_81;
-    u8 unk_82;
-    u8 pad83[0x45];
-    f32 unk_C8;
-    u8 padCC[0x4C];
-    f32 unk_118;
-    u8 pad11C[0x14];
-    u8 state;
-    u8 pad131[0xF];
-    s32 unk_140;
-    u8 pad144[0xC];
-    s32 unk_150;
-    u8 pad154[0xA];
-    u8 unk_15E;
+    /* 0x000 */ u8  pad0[0x30];
+    /* 0x030 */ struct DamageRecord damage;
+    /* 0x070 */ u8  pulse;
+    /* 0x071 */ u8  pad71[0x10];
+    /* 0x081 */ u8  light_hit_sequence;
+    /* 0x082 */ u8  heavy_hit_sequence;
+    /* 0x083 */ u8  pad83[0x45];
+    /* 0x0C8 */ f32  light_hit_share;
+    /* 0x0CC */ u8  padCC[0x4C];
+    /* 0x118 */ f32  same_class_scale;
+    /* 0x11C */ u8  pad11C[0x14];
+    /* 0x130 */ u8  state;
+    /* 0x131 */ u8  pad131[0xF];
+    /* 0x140 */ s32  unk_140;
+    /* 0x144 */ u8  pad144[0xC];
+    /* 0x150 */ s32  unk_150;
+    /* 0x154 */ u8  pad154[0xA];
+    /* 0x15E */ u8  unk_15E;
 } DestructibleVars;
 
 
@@ -70,11 +68,11 @@ void destructible_l04_update(struct Moby *moby) {
             return;
         }
         moby_set_state(moby, 1, -1);
-        pvars->unk_C8 = 0.01f;
+        pvars->light_hit_share = 0.01f;
         pvars->unk_140 = 0;
-        pvars->unk_30 = pvars->unk_34;
-        pvars->unk_81 = 0xFF;
-        pvars->unk_82 = 0xFF;
+        pvars->damage.health = pvars->damage.max_health;
+        pvars->light_hit_sequence = 0xFF;
+        pvars->heavy_hit_sequence = 0xFF;
     case 1:
         break;
     default:
@@ -82,32 +80,32 @@ void destructible_l04_update(struct Moby *moby) {
     }
     moby_colour_pulse_update(moby, &pvars->pulse);
     hit = damage_queue_get(moby, 1, 1);
-    if (timer_tick_short(&pvars->unk_36) == 0) {
+    if (timer_tick_short(&pvars->damage.hit_delay) == 0) {
         hit = 0;
     }
     if (hit != 0) {
         damage = hit->damage;
-        if (pvars->unk_118 != 0.0f && hit->attacker != 0 && moby->oclass == hit->attacker->oclass) {
-            hit->damage = damage * pvars->unk_118;
+        if (pvars->same_class_scale != 0.0f && hit->attacker != 0 && moby->oclass == hit->attacker->oclass) {
+            hit->damage = damage * pvars->same_class_scale;
         }
     } else {
         hit = damage_queue_get(moby, -1, 0);
         if (hit != 0) {
             damage = hit->damage;
             hit->damage = damage * 0.5f;
-            if (pvars->unk_118 != 0.0f && hit->attacker != 0 && moby->oclass == hit->attacker->oclass) {
-                hit->damage *= pvars->unk_118;
+            if (pvars->same_class_scale != 0.0f && hit->attacker != 0 && moby->oclass == hit->attacker->oclass) {
+                hit->damage *= pvars->same_class_scale;
             }
         }
     }
     moby->hit = 0xFF;
     damage = moby_hit_damage(moby, hit);
     moby->hit = 0xFF;
-    pvars->unk_30 -= damage;
-    if (moby_bangles_break_by_health(moby, &pvars->state, &pvars->unk_30) != 0) {
+    pvars->damage.health -= damage;
+    if (moby_bangles_break_by_health(moby, &pvars->state, &pvars->damage.health) != 0) {
         moby_play_sound(0, 0, moby);
     }
-    if (pvars->unk_30 <= 0.0f) {
+    if (pvars->damage.health <= 0.0f) {
         vu0_v4 *blast_pos = &pos;
         pos = moby->position;
         vec_set_length(&offset_back, &moby->matrix[1], -2.0f);

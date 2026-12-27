@@ -151,7 +151,7 @@ extern s32 mp_menu_input(void *, s32);
 void mp_menu_highlight_move(void *, s32, s32, s32, f32, f32);
 
 /*
- * Refresh the highlighted player and open struct CameraTransform Details on Cross. Return 1 for a handled event, 0
+ * Refresh the highlighted player and open Player Details on Cross. Return 1 for a handled event, 0
  * otherwise.
  */
 s32 mp_recent_input(struct MpRecentInputScreen *screen, s32 event)

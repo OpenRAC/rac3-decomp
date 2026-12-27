@@ -86,8 +86,8 @@ __asm__(".extern D_L01_001DED28, 4");
 __asm__(".extern D_L01_001DED38, 4");
 
 typedef struct {
-    vu0_q unk_00;
-    vu0_q unk_10;
+    vu0_q base_position;
+    vu0_q base_angles;
     u8 pad20[0x4C - 0x20];
     s32 owner;
     u8 pad50[0xA0 - 0x50];
@@ -103,8 +103,8 @@ typedef struct {
     u8 padDC[4];
     s32 unk_E0;
     u8 padE4[0xF0 - 0xE4];
-    s32 unk_F0;
-    f32 unk_F4;
+    s32 timer;
+    f32 bob_weight;
     f32 unk_F8;
     f32 unk_FC;
     u8 unk_100;
@@ -118,11 +118,11 @@ typedef struct {
     f32 angle2;
     f32 angle3;
     u8 pad12C[0x674 - 0x12C];
-    f32 unk_674;
+    f32 ramp_angle;
     u8 pad678[0x6A8 - 0x678];
-    f32 unk_6A8;
+    f32 ramp_extension;
     u8 pad6AC[0x6BC - 0x6AC];
-    s32 unk_6BC;
+    s32 stop;
     s32 unk_6C0[4];
     s32 unk_6D0[4];
     s32 unk_6E0[4];
@@ -169,15 +169,15 @@ void transport_flight_update_us(struct Moby *m)
     }
     oldpos = m->position;
     oldvel = m->rotation;
-    *(vu0_q *)&m->position = v->unk_00;
-    *(vu0_q *)&m->rotation = v->unk_10;
+    *(vu0_q *)&m->position = v->base_position;
+    *(vu0_q *)&m->rotation = v->base_angles;
     transport_boarding_check(m, obj);
     transport_hero_walk_end(m, (TransportWalkVars *)obj);
     switch (m->state) {
     case 1:
         i = transport_called_stop((s32)m, obj);
         if (i >= 0) {
-            if (i != v->unk_6BC) {
+            if (i != v->stop) {
                 transport_set_stop(m, i, 0);
             }
             transport_teleport_to_cuboid(m, obj, v->unk_6D0[i]);
@@ -185,7 +185,7 @@ void transport_flight_update_us(struct Moby *m)
             transport_ramp_snap_open(m, (s32)obj);
             moby_set_state(m, 4, -1);
         } else {
-            s32 t = v->unk_710[v->unk_6BC];
+            s32 t = v->unk_710[v->stop];
             if (t != -1 && point_in_cuboid_us(hero_position_us, t, 0)) {
                 moby_set_state(m, 3, -1);
             }
@@ -194,7 +194,7 @@ void transport_flight_update_us(struct Moby *m)
     case 2:
         i = transport_called_stop((s32)m, obj);
         if (i >= 0) {
-            if (i != v->unk_6BC) {
+            if (i != v->stop) {
                 transport_set_stop(m, i, 0);
             }
             transport_teleport_to_cuboid(m, obj, v->unk_6D0[i]);
@@ -217,7 +217,7 @@ void transport_flight_update_us(struct Moby *m)
         break;
     case 4:
         i = transport_called_stop((s32)m, obj);
-        if (i >= 0 && i != v->unk_6BC) {
+        if (i >= 0 && i != v->stop) {
             transport_set_stop(m, i, 0);
             transport_teleport_to_cuboid(m, obj, v->unk_6D0[i]);
             transport_show(m, obj);
@@ -240,7 +240,7 @@ void transport_flight_update_us(struct Moby *m)
     case 6:
         if (moby_state_entered(m)) {
             transport_ramp_close(m, obj);
-            ship_flight_start(m, obj, v->unk_700[v->unk_6BC], -1, 0);
+            ship_flight_start(m, obj, v->unk_700[v->stop], -1, 0);
         }
         r = ship_flight_step_us(m, obj);
         mat3_from_euler_vu0_us(m->matrix, &m->rotation);
@@ -255,20 +255,20 @@ void transport_flight_update_us(struct Moby *m)
         break;
     case 8:
         if (moby_state_entered(m)) {
-            v->unk_F0 = 0;
+            v->timer = 0;
         }
         D_001A4DC0[0] = 2;
         transport_camera_update(m, obj);
-        if (v->unk_F0 != 0) {
-            if (timer_tick_us(&v->unk_F0)) {
+        if (v->timer != 0) {
+            if (timer_tick_us(&v->timer)) {
                 screen_fade_level_us = 2.0f;
                 transport_ride_end((s32)m, (s32)obj);
                 moby_set_state(m, 10, -1);
             } else {
-                screen_fade_level_us = (1.0f - (f32)v->unk_F0 / (f32)transport_skip_fade_frames_us) * 1.1f;
+                screen_fade_level_us = (1.0f - (f32)v->timer / (f32)transport_skip_fade_frames_us) * 1.1f;
             }
         } else if (hero_pad_us->menu_pressed & 0x40) {
-            v->unk_F0 = transport_skip_fade_frames_us;
+            v->timer = transport_skip_fade_frames_us;
         }
         m->state_time++;
         if (m->state_time > (D_L01_001DED18_003C24A0)) {
@@ -280,16 +280,16 @@ void transport_flight_update_us(struct Moby *m)
         break;
     case 9:
         D_001A4DC0[0] = 2;
-        if (v->unk_F0 != 0) {
-            if (timer_tick_us(&v->unk_F0)) {
+        if (v->timer != 0) {
+            if (timer_tick_us(&v->timer)) {
                 screen_fade_level_us = 2.0f;
                 transport_ride_end((s32)m, (s32)obj);
                 moby_set_state(m, 10, -1);
             } else {
-                screen_fade_level_us = (1.0f - (f32)v->unk_F0 / (f32)transport_skip_fade_frames_us) * 1.1f;
+                screen_fade_level_us = (1.0f - (f32)v->timer / (f32)transport_skip_fade_frames_us) * 1.1f;
             }
         } else if (hero_pad_us->menu_pressed & 0x40) {
-            v->unk_F0 = transport_skip_fade_frames_us;
+            v->timer = transport_skip_fade_frames_us;
         }
         r = ship_flight_step_us(m, obj);
         mat3_from_euler_vu0_us(m->matrix, &m->rotation);
@@ -313,19 +313,19 @@ void transport_flight_update_us(struct Moby *m)
         break;
     case 11:
         if (moby_state_entered(m)) {
-            v->unk_F0 = 0;
+            v->timer = 0;
         }
         D_001A4DC0[0] = 2;
-        if (v->unk_F0 != 0) {
-            if (timer_tick_us(&v->unk_F0)) {
+        if (v->timer != 0) {
+            if (timer_tick_us(&v->timer)) {
                 screen_fade_level_us = 2.0f;
                 transport_ride_end((s32)m, (s32)obj);
                 moby_set_state(m, 12, -1);
             } else {
-                screen_fade_level_us = (1.0f - (f32)v->unk_F0 / (f32)transport_skip_fade_frames_us) * 1.1f;
+                screen_fade_level_us = (1.0f - (f32)v->timer / (f32)transport_skip_fade_frames_us) * 1.1f;
             }
         } else if (hero_pad_us->menu_pressed & 0x40) {
-            v->unk_F0 = transport_skip_fade_frames_us;
+            v->timer = transport_skip_fade_frames_us;
         }
         r = ship_flight_step_us(m, obj);
         mat3_from_euler_vu0_us(m->matrix, &m->rotation);
@@ -379,7 +379,7 @@ void transport_flight_update_us(struct Moby *m)
         moved = 0;
         if (!sound_slot_active_for_moby(owner, v->slot2)) {
             if (hero_us.state != 0x74) {
-                if (v->unk_6E0[v->unk_6BC] != 0 ||
+                if (v->unk_6E0[v->stop] != 0 ||
                     m->state == 8 || m->state == 9 || m->state == 10 || m->state == 11 || m->state == 12) {
                     v->slot2 = ((s32 (*)(s32, s32, s32))moby_play_sound_us)(1, 4, owner);
                 } else {
@@ -392,22 +392,22 @@ void transport_flight_update_us(struct Moby *m)
             v->slot2 = stop_003C3D08(v->slot2, owner);
         }
         transport_store_base_pose(obj, &m->position, &m->rotation);
-        if (game_mode_in_cutscene() && v->unk_F4 > 0.0f) {
-            v->unk_F4 = v->unk_F4 - 0.0166666675f;
-            if (v->unk_F4 < 0.0f) {
-                v->unk_F4 = 0.0f;
+        if (game_mode_in_cutscene() && v->bob_weight > 0.0f) {
+            v->bob_weight = v->bob_weight - 0.0166666675f;
+            if (v->bob_weight < 0.0f) {
+                v->bob_weight = 0.0f;
             }
-        } else if (v->unk_F4 < 1.0f) {
-            v->unk_F4 = v->unk_F4 + 0.0166666675f;
-            if (1.0f < v->unk_F4) {
-                v->unk_F4 = 1.0f;
+        } else if (v->bob_weight < 1.0f) {
+            v->bob_weight = v->bob_weight + 0.0166666675f;
+            if (1.0f < v->bob_weight) {
+                v->bob_weight = 1.0f;
             }
         }
-        if (0.0f < v->unk_F4) {
+        if (0.0f < v->bob_weight) {
             transport_bob_us(m, obj, &a, &b, &c);
-            m->position.z = m->position.z + a * v->unk_F4;
-            m->rotation.x = angle_add_us(m->rotation.x, b * v->unk_F4);
-            m->rotation.y = angle_add_us(m->rotation.y, c * v->unk_F4);
+            m->position.z = m->position.z + a * v->bob_weight;
+            m->rotation.x = angle_add_us(m->rotation.x, b * v->bob_weight);
+            m->rotation.y = angle_add_us(m->rotation.y, c * v->bob_weight);
         }
         if (vec_distance_squared(&m->position, &v->unk_110) > 9.9999994e-11f ||
             angle_between_us(m->rotation.x, v->angle) > 1.7453292e-06f ||
@@ -444,8 +444,8 @@ void transport_flight_update_us(struct Moby *m)
             break;
         }
         if (!moved) {
-            if (fabs_asm(v->unk_674 - v->unk_F8) > 1.7453292e-06f ||
-                fabs_asm(v->unk_6A8 - v->unk_FC) > 9.9999997e-06f) {
+            if (fabs_asm(v->ramp_angle - v->unk_F8) > 1.7453292e-06f ||
+                fabs_asm(v->ramp_extension - v->unk_FC) > 9.9999997e-06f) {
                 transport_update_parts(m, obj);
             }
         }
@@ -458,9 +458,9 @@ void transport_flight_update_us(struct Moby *m)
         case 8:
         case 9:
         case 10:
-            t = v->unk_750[v->unk_6BC];
+            t = v->unk_750[v->stop];
             if (t < 0) {
-                cur = v->unk_6C0[v->unk_6BC];
+                cur = v->unk_6C0[v->stop];
             } else {
                 cur = t;
             }
@@ -475,7 +475,7 @@ void transport_flight_update_us(struct Moby *m)
             }
             break;
         default:
-            cur = v->unk_6C0[v->unk_6BC];
+            cur = v->unk_6C0[v->stop];
             break;
         }
     } else {

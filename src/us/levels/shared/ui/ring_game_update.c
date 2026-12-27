@@ -16,20 +16,20 @@
 
 /* localdecomp:start func_L03_003A9438 */
 typedef struct RingGameRound {
-    f32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    f32 unk_0C;
-    s32 unk_10;
+    f32 speed;
+    s32 seed_offset;
+    s32 interval_now;
+    f32 speed_now;
+    s32 interval;
     u8 pickup_percent;
     u8 hazard_percent;
-    u8 unk_16;
+    u8 blocker_percent;
     u8 state;
-    u8 unk_18;
-    u8 unk_19;
-    u8 unk_1A;
+    u8 max_per_wave;
+    u8 min_per_wave;
+    u8 hits_needed;
     u8 pad1B;
-    s32 unk_1C;
+    s32 ramp_period;
 } RingGameRound;
 
 
@@ -42,26 +42,26 @@ typedef struct K_003AAD60 {
 
 
 typedef struct RingGameVars {
-    struct Moby *unk_00;
-    s32 unk_04;
+    struct Moby *ring;
+    s32 aim_joint;
     u8 pad8[0x14 - 0x8];
-    f32 unk_14;
-    s32 unk_18;
-    struct Moby *unk_1C;
+    f32 dim;
+    s32 sound_slot;
+    struct Moby *pointer;
     u8 pad20[4];
-    s32 unk_24;
-    s32 unk_28;
+    s32 seed;
+    s32 round_count;
     s32 round_index;
-    struct Moby *unk_30;
+    struct Moby *cover;
     struct Moby *menu;
-    struct Moby *unk_38;
-    struct Moby *unk_3C;
-    struct Moby *unk_40;
+    struct Moby *next_ring;
+    struct Moby *next_pointer;
+    struct Moby *next_cover;
     s32 unk_44;
     s32 unk_48;
     s32 hand_item_request_;
-    s32 unk_50;
-    s32 unk_54;
+    s32 hits;
+    s32 round_frames;
     f32 unk_58;
     f32 unk_5C;
     u8 unk_60;
@@ -76,9 +76,9 @@ typedef struct RingGameVars {
     u8 padD4[0x1F0 - 0xD4];
     RingGameRound rec[4];
     u8 pad270[0x830 - 0x270];
-    s32 unk_830;
-    s32 unk_834;
-    s32 unk_838;
+    s32 help_wait_frames;
+    s32 assist_percent;
+    s32 assist_on;
     u8 pad83C[4];
     s32 unk_840;
     s32 unk_844;
@@ -260,11 +260,11 @@ void ring_game_update_us(struct Moby *a0) {
             a0->position.z = coll_hit_point_starship_phoenix_us[2];
         }
         v->round_index = 0;
-        v->unk_18 = -1;
-        if (v->unk_24 == -1) {
-            v->unk_24 = rand_below_us(1000);
+        v->sound_slot = -1;
+        if (v->seed == -1) {
+            v->seed = rand_below_us(1000);
         }
-        v->unk_834 = 0;
+        v->assist_percent = 0;
         moby_set_state((u8 *)a0, 1, -1);
         break;
     }
@@ -293,9 +293,9 @@ void ring_game_update_us(struct Moby *a0) {
                 }
                 if (hero_pad_us->pressed & 0x10) {
                     if (level_current_us == 0x18 || (hero_pad_us->held & 8)) {
-                        v->unk_838 = 0;
+                        v->assist_on = 0;
                     } else {
-                        v->unk_838 = 1;
+                        v->assist_on = 1;
                     }
                     v->hand_item_request_ = hero_us.item_slots[0].item;
                     hero_us.pending_item_0 = 0x14;
@@ -321,57 +321,57 @@ void ring_game_update_us(struct Moby *a0) {
         s32 n;
         rec = &v->rec[v->round_index];
         if (moby_state_entered(a0)) {
-            rec->unk_08 = rec->unk_10;
-            rec->unk_0C = rec->unk_00;
+            rec->interval_now = rec->interval;
+            rec->speed_now = rec->speed;
         }
         if (hero_pad_us->pressed & 0x800) {
             ring_game_pause((u8 *)a0);
             break;
         }
-        n = v->unk_24 + v->round_index + v->unk_54 * v->unk_24;
-        if (rec->unk_04 != -1) {
-            n += rec->unk_04;
+        n = v->seed + v->round_index + v->round_frames * v->seed;
+        if (rec->seed_offset != -1) {
+            n += rec->seed_offset;
         }
         rand_seed_set(n);
-        v->unk_00->mode_flags &= 0xFF7F;
+        v->ring->mode_flags &= 0xFF7F;
         if (hero_pad_us->pressed & 0x10) {
             moby_set_state((u8 *)a0, 9, -1);
             break;
         }
         switch (rec->state) {
         case 1:
-            if (v->unk_54 % rec->unk_10 == 1) {
-                s32 cnt = v->unk_54 / rec->unk_1C;
-                if (rec->unk_18 < cnt) {
-                    cnt = rec->unk_18;
-                } else if (cnt < rec->unk_19) {
-                    cnt = rec->unk_19;
+            if (v->round_frames % rec->interval == 1) {
+                s32 cnt = v->round_frames / rec->ramp_period;
+                if (rec->max_per_wave < cnt) {
+                    cnt = rec->max_per_wave;
+                } else if (cnt < rec->min_per_wave) {
+                    cnt = rec->min_per_wave;
                 }
-                ring_game_spawn_wave((u8 *)a0, rand_int_us(cnt - 1, cnt), rec->pickup_percent, rec->hazard_percent, rec->unk_16);
+                ring_game_spawn_wave((u8 *)a0, rand_int_us(cnt - 1, cnt), rec->pickup_percent, rec->hazard_percent, rec->blocker_percent);
             }
             break;
         case 0:
         default:
-            if (v->unk_54 % rec->unk_08 == 1) {
-                ring_game_spawn_wave((u8 *)a0, rand_int_us(rec->unk_19, rec->unk_18), rec->pickup_percent, rec->hazard_percent, rec->unk_16);
+            if (v->round_frames % rec->interval_now == 1) {
+                ring_game_spawn_wave((u8 *)a0, rand_int_us(rec->min_per_wave, rec->max_per_wave), rec->pickup_percent, rec->hazard_percent, rec->blocker_percent);
             }
-            if (v->unk_54 % rec->unk_1C == 1) {
-                rec->unk_08 -= 20;
-                if (rec->unk_08 < 60) {
-                    rec->unk_08 = 60;
+            if (v->round_frames % rec->ramp_period == 1) {
+                rec->interval_now -= 20;
+                if (rec->interval_now < 60) {
+                    rec->interval_now = 60;
                 }
             }
             break;
         }
-        if (((RingGameUpdateView *)v->unk_00->pvar)->unk_08 == 4 || ring_game_step_turn_us((u8 *)a0)) {
+        if (((RingGameUpdateView *)v->ring->pvar)->unk_08 == 4 || ring_game_step_turn_us((u8 *)a0)) {
             ring_game_handle_input((u8 *)a0);
         }
-        ring_game_tint_round(v->unk_1C, v->round_index);
+        ring_game_tint_round(v->pointer, v->round_index);
         ring_game_update_mobys();
         ring_game_pulse_ring_us((u8 *)a0, 0x604040, 0x403030);
-        v->unk_54++;
+        v->round_frames++;
         ring_game_draw_hits_gauge((u8 *)a0);
-        if (v->unk_50 >= rec->unk_1A) {
+        if (v->hits >= rec->hits_needed) {
             moby_set_state((u8 *)a0, 5, -1);
         }
         break;
@@ -379,29 +379,29 @@ void ring_game_update_us(struct Moby *a0) {
     case 16: {
         if (moby_state_entered(a0)) {
             ring_game_hud_show(0);
-            v->unk_38 = (struct Moby *)ring_game_spawn_ring((u8 *)a0, ring_game_spawn_distance_us * 2);
-            v->unk_40 = (struct Moby *)ring_game_spawn_cover((u8 *)a0, (u8 *)v->unk_38);
-            v->unk_3C = (struct Moby *)ring_game_spawn_pointer((u8 *)a0, v->unk_38, v->unk_04);
+            v->next_ring = (struct Moby *)ring_game_spawn_ring((u8 *)a0, ring_game_spawn_distance_us * 2);
+            v->next_cover = (struct Moby *)ring_game_spawn_cover((u8 *)a0, (u8 *)v->next_ring);
+            v->next_pointer = (struct Moby *)ring_game_spawn_pointer((u8 *)a0, v->next_ring, v->aim_joint);
             v->unk_44 = 0x55200000;
-            v->unk_04 = 0x20;
+            v->aim_joint = 0x20;
             ring_game_remove_mobys(0);
         }
-        moby_point_position_us(v->unk_38, 0x42, &a);
+        moby_point_position_us(v->next_ring, 0x42, &a);
         *(vu0_q *)&b = *(vu0_q *)game_camera_position_us;
-        vec_set_length_us(&c, v->unk_38->matrix, ring_game_spawn_distance_us);
+        vec_set_length_us(&c, v->next_ring->matrix, ring_game_spawn_distance_us);
         vec_add_ab(&b, &c, &b);
         if (vec_distance_us(&a, &b) <= 0.5f) {
-            moby_remove_us(v->unk_00);
-            moby_remove_us(v->unk_30);
-            moby_remove_us(v->unk_1C);
-            v->unk_00 = v->unk_38;
-            v->unk_30 = v->unk_40;
-            v->unk_1C = v->unk_3C;
-            v->unk_38 = 0;
-            v->unk_40 = 0;
-            v->unk_3C = 0;
-            v->unk_54 = 0;
-            v->unk_50 = 0;
+            moby_remove_us(v->ring);
+            moby_remove_us(v->cover);
+            moby_remove_us(v->pointer);
+            v->ring = v->next_ring;
+            v->cover = v->next_cover;
+            v->pointer = v->next_pointer;
+            v->next_ring = 0;
+            v->next_cover = 0;
+            v->next_pointer = 0;
+            v->round_frames = 0;
+            v->hits = 0;
             ring_game_update_hit_text((u8 *)a0);
             ring_game_hud_show(1);
             moby_set_state((u8 *)a0, 4, -1);
@@ -410,14 +410,14 @@ void ring_game_update_us(struct Moby *a0) {
         vec_sub_ab(&d, &b, &a);
         vec_set_length_us(&d, &d, ring_game_dim_rate_us * (1.0f / 60.0f));
         vec_set_length_us(&e, &d, (ring_game_dim_rate_us + 2.0f) * (1.0f / 60.0f));
-        vec_add_ab(&v->unk_00->position, &v->unk_00->position, &e);
-        vec_add_ab(&v->unk_38->position, &v->unk_38->position, &d);
-        vec_add_ab(&v->unk_30->position, &v->unk_30->position, &e);
-        vec_add_ab(&v->unk_40->position, &v->unk_40->position, &d);
-        vec_add_ab(&v->unk_1C->position, &v->unk_1C->position, &e);
-        vec_add_ab(&v->unk_3C->position, &v->unk_3C->position, &d);
-        ring_game_tint_round(v->unk_1C, v->round_index - 1);
-        ring_game_tint_round(v->unk_3C, v->round_index);
+        vec_add_ab(&v->ring->position, &v->ring->position, &e);
+        vec_add_ab(&v->next_ring->position, &v->next_ring->position, &d);
+        vec_add_ab(&v->cover->position, &v->cover->position, &e);
+        vec_add_ab(&v->next_cover->position, &v->next_cover->position, &d);
+        vec_add_ab(&v->pointer->position, &v->pointer->position, &e);
+        vec_add_ab(&v->next_pointer->position, &v->next_pointer->position, &d);
+        ring_game_tint_round(v->pointer, v->round_index - 1);
+        ring_game_tint_round(v->next_pointer, v->round_index);
         ring_game_update_mobys();
         break;
     }
@@ -425,11 +425,11 @@ void ring_game_update_us(struct Moby *a0) {
         s32 id;
         if (moby_state_entered(a0)) {
             moby_play_sound_us(8, 0, a0);
-            moby_set_triggered(v->unk_30, 1);
+            moby_set_triggered(v->cover, 1);
             ring_game_freeze_projectiles();
             v->round_index++;
             ring_game_update_round_text(a0);
-            if (v->round_index >= v->unk_28) {
+            if (v->round_index >= v->round_count) {
                 id = a0->uid;
                 if (id & 1) {
                     if (((moby_kill_counts_us[((s16)id >> 1) + (level_current_us << 10)] >> 4) & 7) != 7)
@@ -441,8 +441,8 @@ void ring_game_update_us(struct Moby *a0) {
                 ring_game_signal_won((u8 *)a0);
                 moby_set_state((u8 *)a0, 6, -1);
             } else {
-                if (v->unk_838 == 1) {
-                    v->unk_834 = 0;
+                if (v->assist_on == 1) {
+                    v->assist_percent = 0;
                 }
                 moby_set_state((u8 *)a0, 0x10, -1);
             }
@@ -452,7 +452,7 @@ void ring_game_update_us(struct Moby *a0) {
             moby_set_state((u8 *)a0, 9, -1);
             break;
         }
-        ring_game_tint_round(v->unk_1C, v->round_index);
+        ring_game_tint_round(v->pointer, v->round_index);
         ring_game_update_mobys();
         ring_game_pulse_ring_us((u8 *)a0, 0x406040, 0x304030);
         break;
@@ -462,16 +462,16 @@ void ring_game_update_us(struct Moby *a0) {
             ring_game_hud_show(0);
             ring_game_remove_mobys(0);
         }
-        moby_point_position_us(v->unk_00, 0x40, &a);
+        moby_point_position_us(v->ring, 0x40, &a);
         *(vu0_q *)&b = *(vu0_q *)game_camera_position_us;
         if (vec_distance_us(&a, &b) <= 0.5f) {
             moby_set_state((u8 *)a0, 9, -1);
         } else {
             vec_sub_ab(&c, &b, &a);
             vec_set_length_us(&c, &c, (ring_game_dim_rate_us + ring_game_dim_rate_us) * (1.0f / 60.0f));
-            vec_add_ab(&v->unk_00->position, &v->unk_00->position, &c);
-            vec_add_ab(&v->unk_30->position, &v->unk_30->position, &c);
-            vec_add_ab(&v->unk_1C->position, &v->unk_1C->position, &c);
+            vec_add_ab(&v->ring->position, &v->ring->position, &c);
+            vec_add_ab(&v->cover->position, &v->cover->position, &c);
+            vec_add_ab(&v->pointer->position, &v->pointer->position, &c);
             ring_game_update_mobys();
         }
         ring_game_pulse_ring_us((u8 *)a0, 0x406040, 0x304030);
@@ -481,7 +481,7 @@ void ring_game_update_us(struct Moby *a0) {
         if (moby_state_entered(a0)) {
             ring_game_init_beams((u8 *)a0);
         }
-        moby_point_position_us(v->unk_00, 0x41, &b);
+        moby_point_position_us(v->ring, 0x41, &b);
         draw_callback2_add(ring_game_draw_beams, a0);
         break;
     }
@@ -489,12 +489,12 @@ void ring_game_update_us(struct Moby *a0) {
         if (moby_state_entered(a0)) {
             moby_play_sound_us(9, 0, a0);
             ring_game_hud_show_fail_prompt(1);
-            if (v->unk_838 == 1) {
-                v->unk_834 += 10;
-                if (v->unk_834 > 50) {
-                    v->unk_834 = 50;
-                } else if (v->unk_834 < 0) {
-                    v->unk_834 = 0;
+            if (v->assist_on == 1) {
+                v->assist_percent += 10;
+                if (v->assist_percent > 50) {
+                    v->assist_percent = 50;
+                } else if (v->assist_percent < 0) {
+                    v->assist_percent = 0;
                 }
             }
             if (level_current_us == 3) {
@@ -523,14 +523,14 @@ void ring_game_update_us(struct Moby *a0) {
             screen_dim_level_l03_us[0] = 0.0f;
             ring_game_remove_mobys(0);
             ring_game_reset_aim((u8 *)a0);
-            w = v->unk_00->pvar;
+            w = v->ring->pvar;
             w->unk_08 = rand_below_us(2);
             pad_history_clear(hero_pad_us);
             ring_game_hud_show_fail_prompt(0);
             moby_set_state((u8 *)a0, 8, -1);
             break;
         }
-        ring_game_tint_round(v->unk_1C, v->round_index);
+        ring_game_tint_round(v->pointer, v->round_index);
         ring_game_update_mobys();
         draw_callback2_add(ring_game_draw_fail_tint, a0);
         ring_game_pulse_ring_us((u8 *)a0, 0x202060, 0x202040);
@@ -538,14 +538,14 @@ void ring_game_update_us(struct Moby *a0) {
     }
     case 8: {
         if (ring_game_step_turn_us((u8 *)a0)) {
-            approach_float_us(&v->unk_14, 1.0f, ring_game_label_round_count * (1.0f / 60.0f));
-            screen_dim_level_l03_us[0] = v->unk_14;
-            if (1.0f <= v->unk_14) {
+            approach_float_us(&v->dim, 1.0f, ring_game_label_round_count * (1.0f / 60.0f));
+            screen_dim_level_l03_us[0] = v->dim;
+            if (1.0f <= v->dim) {
                 ring_game_restart_round((u8 *)a0);
                 moby_set_state((u8 *)a0, 3, -1);
             }
         }
-        ring_game_tint_round(v->unk_1C, v->round_index);
+        ring_game_tint_round(v->pointer, v->round_index);
         ring_game_update_mobys();
         ring_game_pulse_ring_us((u8 *)a0, 0x604040, 0x403030);
         break;
@@ -564,20 +564,20 @@ void ring_game_update_us(struct Moby *a0) {
         ring_game_remove_mobys(1);
         hero_change_to_idle(0);
         moby_point_position_us(a0, 0, &hero_us.pos);
-        if (v->unk_18 >= 0x34) {
-            v->unk_18 = -1;
+        if (v->sound_slot >= 0x34) {
+            v->sound_slot = -1;
         }
-        t = v->unk_18;
+        t = v->sound_slot;
         if (t != -1) {
             struct SoundSlot *s = sound_slots_base_us + t * 0x80;
             if (s->owner == a0 && s->state != 0) {
                 sound_stop_us(t);
             }
         }
-        v->unk_18 = -1;
-        moby_remove_us(v->unk_00);
-        moby_remove_us(v->unk_1C);
-        moby_remove_us(v->unk_30);
+        v->sound_slot = -1;
+        moby_remove_us(v->ring);
+        moby_remove_us(v->pointer);
+        moby_remove_us(v->cover);
         ring_game_pickup_shot_count_us = 0;
         hero_us.pending_item_0 = v->hand_item_request_;
         ring_game_blocker_shot_count_us = 0;
@@ -639,7 +639,7 @@ void ring_game_update_us(struct Moby *a0) {
             vec_rotate_by_matrix_us(&b, &b, &hero_us.unk_10[48]);
             camera_scripted_set(0, game_camera_position_us, game_camera_position_us, 3, 120, 0);
             moby_play_sound_us(0xC, 0, a0);
-            v->unk_14 = 0.0f;
+            v->dim = 0.0f;
         }
         vec_rotate_by_matrix_us(&b, &ring_game_hero_offset_us, a0->matrix);
         vec_add_ab(&b, &b, &a0->position);
@@ -681,8 +681,8 @@ void ring_game_update_us(struct Moby *a0) {
         }
         hero_us.unk_222 = 3;
         if (a0->state_time++ < 0x15) break;
-        approach_float_us(&v->unk_14, 1.0f, 0.116666675f);
-        screen_dim_level_l03_us[0] = v->unk_14;
+        approach_float_us(&v->dim, 1.0f, 0.116666675f);
+        screen_dim_level_l03_us[0] = v->dim;
         if (a0->state_time < 0x29) break;
         D_L03_001E2964[0] = 1.1100293f;
         camera_fov_set_us(0, 1, 0, 1.1100293f, 0.005f, 0.2f, 0.0f);
@@ -692,7 +692,7 @@ void ring_game_update_us(struct Moby *a0) {
     }
     case 3: {
         if (moby_state_entered(a0)) {
-            v->unk_830 = 0;
+            v->help_wait_frames = 0;
             if (sound_stream_state_us.channels[1].state != 6 && sound_stream_state_us.channels[1].state != 7) {
                 sound_stream_state_us.channels[1].state = 5;
             }
@@ -701,14 +701,14 @@ void ring_game_update_us(struct Moby *a0) {
             }
             pending_moby_request_clear_us();
         }
-        v->unk_00->mode_flags &= 0xFF7F;
-        v->unk_1C->mode_flags &= 0xFF7F;
+        v->ring->mode_flags &= 0xFF7F;
+        v->pointer->mode_flags &= 0xFF7F;
         ring_game_pulse_ring_us((u8 *)a0, 0x604040, 0x403030);
-        ring_game_tint_round(v->unk_1C, v->round_index);
+        ring_game_tint_round(v->pointer, v->round_index);
         ring_game_update_mobys();
-        approach_float_us(&v->unk_14, 0.0f, ring_game_label_round_count * (1.0f / 60.0f));
-        screen_dim_level_l03_us[0] = v->unk_14;
-        if (v->unk_14 == 0.0f) {
+        approach_float_us(&v->dim, 0.0f, ring_game_label_round_count * (1.0f / 60.0f));
+        screen_dim_level_l03_us[0] = v->dim;
+        if (v->dim == 0.0f) {
             if (level_current_us == 3 && help_slots_us.unk_E04 == 0 && D_00143954[0] != 0) {
                 if (help_show(0x15D6, 0x12B)) {
                     if (help_slots_us.unk_10608 == 0) {
@@ -716,7 +716,7 @@ void ring_game_update_us(struct Moby *a0) {
                     }
                     ring_game_hud_swap_prompt(1);
                     moby_set_state((u8 *)a0, 0x11, -1);
-                } else if (++v->unk_830 >= 0x1f) {
+                } else if (++v->help_wait_frames >= 0x1f) {
                     moby_set_state((u8 *)a0, 4, -1);
                 }
             } else {
@@ -740,10 +740,10 @@ void ring_game_update_us(struct Moby *a0) {
         if (func_0039BEC0_003A9438(7, 1, a0, 4, 0) == 0) {
             a0->update_dist = 0xFF;
             a0->mode_flags &= 0xFF7F;
-            v->unk_00 = (struct Moby *)ring_game_spawn_ring((u8 *)a0, ring_game_spawn_distance_us);
-            v->unk_30 = (struct Moby *)ring_game_spawn_cover((u8 *)a0, (u8 *)v->unk_00);
-            v->unk_04 = 0x20;
-            v->unk_1C = (struct Moby *)ring_game_spawn_pointer((u8 *)a0, v->unk_00, 0x20);
+            v->ring = (struct Moby *)ring_game_spawn_ring((u8 *)a0, ring_game_spawn_distance_us);
+            v->cover = (struct Moby *)ring_game_spawn_cover((u8 *)a0, (u8 *)v->ring);
+            v->aim_joint = 0x20;
+            v->pointer = (struct Moby *)ring_game_spawn_pointer((u8 *)a0, v->ring, 0x20);
             v->unk_58 = phoenix_saved_fog_near_intensity_us;
             v->unk_5C = phoenix_saved_fog_far_intensity_us;
             phoenix_saved_fog_near_intensity_us = 100.0f;
@@ -775,22 +775,22 @@ void ring_game_update_us(struct Moby *a0) {
         struct Moby *m;
         if (moby_state_entered(a0)) {
             v->menu = (struct Moby *)tweak_menu_create(a0);
-            MuseumTweakMenuAddItem(v->menu, &v->unk_24, ring_game_label_seed_us, 0, 1, 1000000);
-            MuseumTweakMenuAddItem(v->menu, &v->unk_28, ring_game_label_round_count_us, 0, 1, 4);
+            MuseumTweakMenuAddItem(v->menu, &v->seed, ring_game_label_seed_us, 0, 1, 1000000);
+            MuseumTweakMenuAddItem(v->menu, &v->round_count, ring_game_label_round_count_us, 0, 1, 4);
             for (i = 0; i < 4; i++) {
-                s32 *p = &v->rec[i].unk_10;
+                s32 *p = &v->rec[i].interval;
                 MuseumTweakMenuAddItem(v->menu, p, ring_game_label_round_heading_us, 4, *p, *p);
-                MuseumTweakMenuAddItem(v->menu, &v->rec[i].unk_00, ring_game_label_speed_us, 1, 1, 4);
-                MuseumTweakMenuAddItem(v->menu, &v->rec[i].unk_04, ring_game_label_seed_offset_us, 0, -1, 1000000);
-                MuseumTweakMenuAddItem(v->menu, &v->rec[i].unk_10, ring_game_label_interval_us, 0, 1, 1000);
+                MuseumTweakMenuAddItem(v->menu, &v->rec[i].speed, ring_game_label_speed_us, 1, 1, 4);
+                MuseumTweakMenuAddItem(v->menu, &v->rec[i].seed_offset, ring_game_label_seed_offset_us, 0, -1, 1000000);
+                MuseumTweakMenuAddItem(v->menu, &v->rec[i].interval, ring_game_label_interval_us, 0, 1, 1000);
                 MuseumTweakMenuAddItem(v->menu, &v->rec[i].pickup_percent, ring_game_label_pickup_percent_us, 2, 0, 100);
                 MuseumTweakMenuAddItem(v->menu, &v->rec[i].hazard_percent, ring_game_label_hazard_percent_us, 2, 10, 100);
-                MuseumTweakMenuAddItem(v->menu, &v->rec[i].unk_16, ring_game_label_blocker_percent_us, 2, 0, 100);
+                MuseumTweakMenuAddItem(v->menu, &v->rec[i].blocker_percent, ring_game_label_blocker_percent_us, 2, 0, 100);
                 MuseumTweakMenuAddItem(v->menu, &v->rec[i].state, ring_game_label_ramp_mode_us, 2, 0, 1);
-                MuseumTweakMenuAddItem(v->menu, &v->rec[i].unk_18, ring_game_label_max_per_wave_us, 2, 1, 8);
-                MuseumTweakMenuAddItem(v->menu, &v->rec[i].unk_19, ring_game_label_min_per_wave_us, 2, 0, 7);
-                MuseumTweakMenuAddItem(v->menu, &v->rec[i].unk_1A, D_L03_001DE738_003A9438, 2, 0, 100);
-                MuseumTweakMenuAddItem(v->menu, &v->rec[i].unk_1C, D_L03_001DE748_003A9438, 0, 0, 1000);
+                MuseumTweakMenuAddItem(v->menu, &v->rec[i].max_per_wave, ring_game_label_max_per_wave_us, 2, 1, 8);
+                MuseumTweakMenuAddItem(v->menu, &v->rec[i].min_per_wave, ring_game_label_min_per_wave_us, 2, 0, 7);
+                MuseumTweakMenuAddItem(v->menu, &v->rec[i].hits_needed, D_L03_001DE738_003A9438, 2, 0, 100);
+                MuseumTweakMenuAddItem(v->menu, &v->rec[i].ramp_period, D_L03_001DE748_003A9438, 0, 0, 1000);
             }
         }
         message_slot_show(0, 1, 0, 1, 0, 0, 0);

@@ -103,7 +103,7 @@ void bolt_crank_update_us(struct Moby *m) {
         pv->position_z = m->position.z;
         qzero(&pv->unk_80);
         moby_set_state(m, 1, -1);
-        if (pv->unk_40 == 1.0f) {
+        if (pv->progress == 1.0f) {
             m->position.z = pv->position_z - 0.5f;
             moby_set_state(m, 5, -1);
             if (pv->unk_30 != 0) {
@@ -113,7 +113,7 @@ void bolt_crank_update_us(struct Moby *m) {
             }
             return;
         }
-        pv->unk_40 = 0.0f;
+        pv->progress = 0.0f;
         break;
     case 1:
         if (m < moby_array_end_marcadia_us && pv->unk_30 == 0) {
@@ -131,7 +131,7 @@ void bolt_crank_update_us(struct Moby *m) {
                 open:
                     m->position.z = m->position.z - 0.5f;
                     moby_set_state(m, 5, -1);
-                    pv->unk_40 = 1.0f;
+                    pv->progress = 1.0f;
                     if (pv->unk_30 != 0) {
                         class_vtable_get_kind0(0x19E1, 0x6C)[2](m, 1);
                     } else {
@@ -146,7 +146,7 @@ void bolt_crank_update_us(struct Moby *m) {
                 angle_between_us(hero_us.rot.z, fast_atan2_us(m->position.x - hero_us.pos.x, m->position.y - hero_us.pos.y)) < 19.198622f &&
                 fabs_asm(hero_us.pos.z - 0.3f - m->position.z) < 0.2f && hero_us.item_slots[0].item == 9 && hero_us.item_slots[0].moby != 0 &&
                 pad_pressed_within(0x80, 12, 0, 0) != 0 && pv->counter >= 31 && m->position.z == pv->position_z &&
-                pv->unk_40 < 1.0f) {
+                pv->progress < 1.0f) {
                 s32 ok = 1;
                 s32 i;
                 struct Moby *o;
@@ -169,18 +169,18 @@ void bolt_crank_update_us(struct Moby *m) {
                 if (ok) {
                     func_L04_00508950_00313AE0(0x37, 1);
                     camera_scripted_set(0, camera_transform_marcadia_us, camera_transform_marcadia_us + 0x10, 3, 180, 0);
-                    camera_scripted_set_angles(0, cuboid_table_us + (pv->unk_60 << 7) + 0x70);
-                    camera_scripted_set_position(0, cuboid_table_us + (pv->unk_60 << 7) + 0x30);
+                    camera_scripted_set_angles(0, cuboid_table_us + (pv->cuboid_index << 7) + 0x70);
+                    camera_scripted_set_position(0, cuboid_table_us + (pv->cuboid_index << 7) + 0x30);
                     camera_class5_set_floats(0, pv->unk_68, pv->unk_6C);
                     moby_set_state(m, 3, -1);
-                    pv->unk_64 = 0.0f;
-                    pv->unk_58 = pv->unk_40 * (pv->unk_70 * 6.2831855f);
+                    pv->fall_speed = 0.0f;
+                    pv->unk_58 = pv->progress * (pv->unk_70 * 6.2831855f);
                     return;
                 }
-            } else if (pv->unk_40 < 1.0f) {
+            } else if (pv->progress < 1.0f) {
                 (pv->counter)++;
-                approach_float_us(&pv->unk_40, 0.0f, 0.0166666675f);
-                if (0.0f < pv->unk_40) {
+                approach_float_us(&pv->progress, 0.0f, 0.0166666675f);
+                if (0.0f < pv->progress) {
                     m->rotation.z = angle_sub_us(m->rotation.z, pv->unk_70 * 6.2831855f / 60.0f);
                 }
                 m->position.z = m->position.z + 0.00833333377f;
@@ -188,12 +188,12 @@ void bolt_crank_update_us(struct Moby *m) {
                     m->position.z = pv->position_z;
                 }
             } else if (pv->unk_78 != 0) {
-                if (m < moby_array_end_marcadia_us && pv->unk_30 == 0 && pv->unk_74 != -1 &&
+                if (m < moby_array_end_marcadia_us && pv->unk_30 == 0 && pv->cuboid_index2 != -1 &&
                     !(progress_flags_us[m->mission + level_current_us * 16] & 0x80)) {
-                    moby_saved_value_store(&pv->unk_40, 4, m, 2, D_L04_002357F0);
+                    moby_saved_value_store(&pv->progress, 4, m, 2, D_L04_002357F0);
                     progress_flag_set(m->mission);
-                    if (pv->unk_74 != -1) {
-                        u8 *c = cuboid_table_us + (pv->unk_74 << 7);
+                    if (pv->cuboid_index2 != -1) {
+                        u8 *c = cuboid_table_us + (pv->cuboid_index2 << 7);
                         checkpoint_save(c + 0x30, c + 0x70);
                     }
                 }
@@ -232,11 +232,11 @@ void bolt_crank_update_us(struct Moby *m) {
         }
         v70 = v80;
         ang = fast_atan2_us(hero->pos.x - m->position.x, hero->pos.y - m->position.y);
-        if ((pad_pressed_within(0x80, 7, 0, 0) != 0 && hero->state_timer >= 61) || pv->unk_40 == 1.0f) {
+        if ((pad_pressed_within(0x80, 7, 0, 0) != 0 && hero->state_timer >= 61) || pv->progress == 1.0f) {
             func_L04_00508950_00313AE0(0, 1);
             if (pv->unk_78 != 0) {
                 moby_set_state(m, 1, -1);
-            } else if (pv->unk_40 == 1.0f) {
+            } else if (pv->progress == 1.0f) {
                 {
                     struct HelpSlot *g = help_slots_us;
                     if (((BoltCrankUpdateDataView *)g)->unk_8A84 == 0) {
@@ -245,7 +245,7 @@ void bolt_crank_update_us(struct Moby *m) {
                 }
                 if (m < moby_array_end_marcadia_us && pv->unk_30 == 0) {
                     u16 id;
-                    moby_saved_value_store(&pv->unk_40, 4, m, 2, D_L04_002357F0);
+                    moby_saved_value_store(&pv->progress, 4, m, 2, D_L04_002357F0);
                     moby_set_state(m, 4, -1);
                     id = m->uid;
                     if (id & 1) {
@@ -260,11 +260,11 @@ void bolt_crank_update_us(struct Moby *m) {
                         }
                     }
                     moby_play_sound_us(0, 0, m);
-                    if (pv->unk_74 != -1 && !(progress_flags_us[m->mission + level_current_us * 16] & 0x80)) {
-                        moby_saved_value_store(&pv->unk_40, 4, m, 2, D_L04_002357F0);
+                    if (pv->cuboid_index2 != -1 && !(progress_flags_us[m->mission + level_current_us * 16] & 0x80)) {
+                        moby_saved_value_store(&pv->progress, 4, m, 2, D_L04_002357F0);
                         progress_flag_set(m->mission);
-                        if (pv->unk_74 != -1) {
-                            u8 *c = cuboid_table_us + (pv->unk_74 << 7);
+                        if (pv->cuboid_index2 != -1) {
+                            u8 *c = cuboid_table_us + (pv->cuboid_index2 << 7);
                             checkpoint_save(c + 0x30, c + 0x70);
                         }
                     }
@@ -273,11 +273,11 @@ void bolt_crank_update_us(struct Moby *m) {
                     moby_play_sound_us(0, 0, m);
                 }
             }
-            if (pv->unk_90 != -1) {
+            if (pv->cuboid_index3 != -1) {
                 camera_end_current(0, 4);
                 camera_scripted_set(0, camera_transform_marcadia_us, camera_transform_marcadia_us + 0x10, 2, 180, 0);
-                camera_scripted_set_angles(0, cuboid_table_us + (pv->unk_90 << 7) + 0x70);
-                camera_scripted_set_position(0, cuboid_table_us + (pv->unk_90 << 7) + 0x30);
+                camera_scripted_set_angles(0, cuboid_table_us + (pv->cuboid_index3 << 7) + 0x70);
+                camera_scripted_set_position(0, cuboid_table_us + (pv->cuboid_index3 << 7) + 0x30);
                 return;
             }
             camera_end_current(0, 4);
@@ -295,7 +295,7 @@ void bolt_crank_update_us(struct Moby *m) {
         v60.x = fast_cos_us(hero->body_moby->rotation.z);
         v60.y = fast_sin_us(hero->body_moby->rotation.z);
         v60.z = 0.0f;
-        d = vec3_dot_us(&pv->unk_80, &v40) - pv->unk_5C;
+        d = vec3_dot_us(&pv->unk_80, &v40) - pv->crank_speed;
         if (d > 0.00152777787f) {
             d = 0.00152777787f;
         }
@@ -303,38 +303,38 @@ void bolt_crank_update_us(struct Moby *m) {
             d = -0.00152777787f;
         }
         pv->unk_80 = v40;
-        pv->unk_5C = pv->unk_5C + d;
-        if (pv->unk_5C > 0.0616666712f) {
-            pv->unk_5C = 0.0616666712f;
+        pv->crank_speed = pv->crank_speed + d;
+        if (pv->crank_speed > 0.0616666712f) {
+            pv->crank_speed = 0.0616666712f;
         }
-        if (pv->unk_5C < 0.0f) {
-            pv->unk_5C = 0.0f;
+        if (pv->crank_speed < 0.0f) {
+            pv->crank_speed = 0.0f;
         }
-        if (fabs_asm(pv->unk_5C) < 0.000381944468f) {
-            pv->unk_5C = 0.0f;
+        if (fabs_asm(pv->crank_speed) < 0.000381944468f) {
+            pv->crank_speed = 0.0f;
         }
-        vec_set_length_us(&v50, &v60, pv->unk_5C);
+        vec_set_length_us(&v50, &v60, pv->crank_speed);
         if ((hero->anim_flags & 2) && hero->body_moby->cur_seq == 0x3F) {
             hero_anim_set(0x3A, 0, 7.0f);
         }
         if (hero->body_moby->cur_seq != 0x3F) {
             struct Hero *h1 = (u8 *)&hero_us;
             if (h1->anim_changing == 0) {
-                if (h1->body_moby->prev_seq == 0x3B && fabs_asm(pv->unk_5C) == 0.0f) {
+                if (h1->body_moby->prev_seq == 0x3B && fabs_asm(pv->crank_speed) == 0.0f) {
                     hero_anim_set(0x3A, 0, 14.0f);
                 } else {
                     struct Hero *h2 = (u8 *)&hero_us;
                     if (h2->body_moby->prev_seq == 0x3A) {
-                        if (pv->unk_5C > 0.0f) {
+                        if (pv->crank_speed > 0.0f) {
                             hero_anim_set(0x3B, 0, 14.0f);
                         }
                     } else {
                         struct Hero *h2b = (u8 *)&hero_us;
-                        if (h2b->body_moby->prev_seq == 0x3B && pv->unk_5C > 0.0370000042f) {
+                        if (h2b->body_moby->prev_seq == 0x3B && pv->crank_speed > 0.0370000042f) {
                             hero_anim_set(0x3C, 0, 14.0f);
                         } else {
                             struct Hero *h3 = (u8 *)&hero_us;
-                            if (h3->body_moby->prev_seq == 0x3C && pv->unk_5C < 0.0246666688f) {
+                            if (h3->body_moby->prev_seq == 0x3C && pv->crank_speed < 0.0246666688f) {
                                 hero_anim_set(0x3B, 0, 16.0f);
                             }
                         }
@@ -376,13 +376,13 @@ void bolt_crank_update_us(struct Moby *m) {
         f32 *playerYaw = (f32 *)hero_yaw_us;
         BoltCrankUpdateCrankPlayer *player = (BoltCrankUpdateCrankPlayer *)((u8 *)playerYaw - 0x98);
         StepAngleTowardTarget(playerYaw, player->targetYaw, 0, 0.104719765f);
-        pv->unk_64 = pv->unk_64 + 0.00272222236f;
-        player->position[2] -= pv->unk_64 - 2.0f;
+        pv->fall_speed = pv->fall_speed + 0.00272222236f;
+        player->position[2] -= pv->fall_speed - 2.0f;
         groundHeight = raycast_down_height_us(player->position, 0, 0, 0.5f);
         player->position[2] -= 2.0f;
         if (player->position[2] < groundHeight) {
             player->position[2] = groundHeight;
-            *(s32 *)&pv->unk_64 = 0;
+            *(s32 *)&pv->fall_speed = 0;
         }
         if (player->moby[0x43] != 0x3F) {
             f32 a = angle_add_us(0.2617994f, ang2);
@@ -395,12 +395,12 @@ void bolt_crank_update_us(struct Moby *m) {
         }
         }
         pv->unk_58 = pv->unk_58 + angle_between_us(ang2, ang);
-        pv->unk_40 = pv->unk_58 / (pv->unk_70 * 6.2831855f);
-        if (1.0f < pv->unk_40) {
-            pv->unk_40 = 1.0f;
+        pv->progress = pv->unk_58 / (pv->unk_70 * 6.2831855f);
+        if (1.0f < pv->progress) {
+            pv->progress = 1.0f;
         }
-        if (pv->unk_40 < 0.0f) {
-            pv->unk_40 = 0.0f;
+        if (pv->progress < 0.0f) {
+            pv->progress = 0.0f;
         }
         zero_qwords_us(&hero_us.intended_vel, 0xA0);
         return;
@@ -408,12 +408,12 @@ void bolt_crank_update_us(struct Moby *m) {
     case 4:
         m->position.z = m->position.z - 0.00833333377f;
         if (m->position.z <= pv->position_z - 0.5f) {
-            if (pv->unk_90 != -1) {
+            if (pv->cuboid_index3 != -1) {
                 camera_end_current(0, 4);
             }
             m->position.z = pv->position_z - 0.5f;
             moby_set_state(m, 5, -1);
-            pv->unk_40 = 1.0f;
+            pv->progress = 1.0f;
             if (pv->unk_30 != 0) {
                 class_vtable_get_kind0(0x19E1, 0x6C)[2](m, 1);
             } else {
@@ -423,7 +423,7 @@ void bolt_crank_update_us(struct Moby *m) {
         }
         break;
     case 5:
-        pv->unk_40 = 1.0f;
+        pv->progress = 1.0f;
         if (pv->unk_30 != 0) {
             class_vtable_get_kind0(0x19E1, 0x6C)[2](m, 1);
         } else {
@@ -431,7 +431,7 @@ void bolt_crank_update_us(struct Moby *m) {
         }
         return;
     case 6:
-        pv->unk_40 = 0.0f;
+        pv->progress = 0.0f;
         if (pv->unk_30 != 0) {
             class_vtable_get_kind0(0x19E1, 0x6C)[2](m, 0);
         } else {

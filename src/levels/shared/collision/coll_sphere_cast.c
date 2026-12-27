@@ -86,7 +86,7 @@ f32 coll_sphere_cast(void *from, void *to, f32 radius, s32 flags, void *skip_mob
         *q = *p20;
         vec_scale(p20, &coll_result.normal, -radius);
         vec_add_ba(p20, p20, q);
-        if ((s32)coll_result.moby == coll_result.unk_00) {
+        if ((s32)coll_result.moby == coll_result.mesh) {
             coll_result.moby = 0;
         }
     }

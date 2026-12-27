@@ -175,7 +175,7 @@ void script_node_run(struct LaserRecord *node, struct Moby *runner) {
                 moved->position = cuboid->position;
                 moved->angles = cuboid->angles;
             }
-            script_node_run(moby_array + (node_pvars->unk_00 << 8), runner);
+            script_node_run(moby_array + (node_pvars->moby_index << 8), runner);
         } else {
             runner_pvars->handler_index = ((u8 *)runner->parent - moby_array) >> 8;
             runner->parent = (struct Moby *)node;
@@ -426,8 +426,8 @@ void cutscene_trigger_update(struct Moby *moby) {
             }
         }
         if (game_mode_in_cutscene() == 0) {
-            if (pvars->unk_04 != -1) {
-                hero_teleport(level_cuboids_l01 + (pvars->unk_04 << 7) + 0x30, level_cuboids_l01 + (pvars->unk_04 << 7) + 0x70, 0, 1);
+            if (pvars->cuboid_index2 != -1) {
+                hero_teleport(level_cuboids_l01 + (pvars->cuboid_index2 << 7) + 0x30, level_cuboids_l01 + (pvars->cuboid_index2 << 7) + 0x70, 0, 1);
             }
             moby_set_state(moby, 4, -1);
         }
@@ -449,8 +449,8 @@ void cutscene_trigger_update(struct Moby *moby) {
         }
         if (pvars->cb != 0) {
             if (*(u32 *)&pvars->cc & 0xFFFF0000) {
-                if (pvars->unk_04 != -1) {
-                    checkpoint_save(level_cuboids_l01 + (pvars->unk_04 << 7) + 0x30, level_cuboids_l01 + (pvars->unk_04 << 7) + 0x70);
+                if (pvars->cuboid_index2 != -1) {
+                    checkpoint_save(level_cuboids_l01 + (pvars->cuboid_index2 << 7) + 0x30, level_cuboids_l01 + (pvars->cuboid_index2 << 7) + 0x70);
                 } else {
                     checkpoint_save((u8 *)&moby->position, &moby->rotation);
                 }
@@ -511,8 +511,8 @@ void cutscene_trigger_update(struct Moby *moby) {
             granted = 1;
         }
         if (pvars->cb > 0 && (*(u32 *)&pvars->cc & 0xFFFF0000)) {
-            if (pvars->unk_04 != -1) {
-                checkpoint_save(level_cuboids_l01 + (pvars->unk_04 << 7) + 0x30, level_cuboids_l01 + (pvars->unk_04 << 7) + 0x70);
+            if (pvars->cuboid_index2 != -1) {
+                checkpoint_save(level_cuboids_l01 + (pvars->cuboid_index2 << 7) + 0x30, level_cuboids_l01 + (pvars->cuboid_index2 << 7) + 0x70);
             } else {
                 checkpoint_save(hero_position, hero_position + 0x10);
             }
@@ -558,8 +558,8 @@ void cutscene_trigger_update(struct Moby *moby) {
                 autosave_request(0, -1);
             }
         }
-        if (pvars->unk_30 != -1) {
-            woken = (CutsceneTriggerWokenMoby *)(moby_array + (pvars->unk_30 << 8));
+        if (pvars->moby_index != -1) {
+            woken = (CutsceneTriggerWokenMoby *)(moby_array + (pvars->moby_index << 8));
             moby_set_triggered(woken, 1);
             woken->unk_34 &= ~2;
             woken->unk_30 = 0xFF;

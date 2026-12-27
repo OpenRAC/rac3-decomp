@@ -15,7 +15,7 @@ extern s32 sound_disc_read_us(s32, s32, s32, u8 *);
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0x8];
-    /* 0x08 */ s32 unk_08;
+    /* 0x08 */ s32 lba;
 } MovieFileReadMpData;
 
 
@@ -30,7 +30,7 @@ s32 movie_file_read_mp_us(MovieFileReadMpData *movie_file, s32 put, s32 arg2) {
         if (((s32 (*)(s32))sound_disc_sync_us)(1) == 0) {
             D_001DA058_sda_00606D90 = 0;
             if (mp_sce_cd_get_error_us() == 0) {
-                movie_file->unk_08 += arg2 >> 11;
+                movie_file->lba += arg2 >> 11;
                 ret = (arg2 >> 11) << 11;
             } else {
                 mp_printf_us(movie_read_error_message_mp_us);
@@ -41,7 +41,7 @@ s32 movie_file_read_mp_us(MovieFileReadMpData *movie_file, s32 put, s32 arg2) {
         buf[1] = 0;
         buf[2] = 0;
         sound_disc_sync_us(0);
-        if (sound_disc_read_us(movie_file->unk_08, arg2 >> 11, put, buf) != 0) {
+        if (sound_disc_read_us(movie_file->lba, arg2 >> 11, put, buf) != 0) {
             D_001DA058_sda_00606D90 = 1;
         } else {
             mp_printf_us(movie_read_start_failed_message_mp_us);

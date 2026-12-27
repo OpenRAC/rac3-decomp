@@ -87,11 +87,11 @@ extern s32 objective_list_remove(u8 *, s32, s32);
    halfword), state 2 removes it from there and adds it to the completed list. */
 void objective_log_update(s32 level, s32 index) {
     struct LevelMissionTables *mission = &level_mission_tables[level][index];
-    if (!(mission->unk_18 & 2)) {
-        if (mission->unk_2C == 1) {
-            objective_list_insert(((mission->unk_00 & 0xFF00) >> 8) == 1 ? objective_log_open_category1 : objective_log_open_other, level, index);
-        } else if (mission->unk_2C == 2) {
-            objective_list_remove(((mission->unk_00 & 0xFF00) >> 8) == 1 ? objective_log_open_category1 : objective_log_open_other, level, index);
+    if (!(mission->flags & 2)) {
+        if (mission->state == 1) {
+            objective_list_insert(((mission->order_and_category & 0xFF00) >> 8) == 1 ? objective_log_open_category1 : objective_log_open_other, level, index);
+        } else if (mission->state == 2) {
+            objective_list_remove(((mission->order_and_category & 0xFF00) >> 8) == 1 ? objective_log_open_category1 : objective_log_open_other, level, index);
             objective_list_insert(D_143CB0_0039F3B8, level, index);
         }
     }

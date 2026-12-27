@@ -312,7 +312,7 @@ void nanotech_pickup_update_us(struct Moby *self) {
                 if (rec->ptr[i6] != 0) *(vu0_q *)&rec->ptr[i6]->unk_10 = *(vu0_q *)&self->position;
             }
         }
-        if (fe_func_0038CAD0(&rec->unk_70) != 0) {
+        if (fe_func_0038CAD0(&rec->timer) != 0) {
             for (i2b = 0; i2b < rec->unk_0A; i2b++) {
                 if (rec->ptr[i2b] != 0) {
                     fe_func_003CD250(rec->ptr[i2b]);

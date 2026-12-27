@@ -43,7 +43,7 @@ struct GuiTextElement *gui_text_construct_front(struct GuiTextElement *element) 
     ((s32 *)element->methods) = gui_text_vtable;
     (element->colour) = 0x80808080;
     (element->unk_54) = 0x10;
-    (element->unk_2C) = 0;
+    (element->children) = 0;
     (element->unk_30) = 0;
     (element->unk_38) = 0;
     (element->text) = 0;

@@ -24,21 +24,21 @@ typedef struct VehicleUpdateRecord {
     u8 pad2B0[0x2D0 - 0x2B0];
     VehicleUpdateMoby *o2D0;
     u8 pad2D4[4];
-    VehicleUpdateRider *unk_2D8;
-    VehicleUpdateRider *unk_2DC;
+    VehicleUpdateRider *driver;
+    VehicleUpdateRider *gunner;
     u8 pad2E0[0x2EC - 0x2E0];
     s32 counter;
-    s32 unk_2F0;
-    s32 unk_2F4;
-    s32 unk_2F8;
-    s16 unk_2FC;
+    s32 respawn_timer;
+    s32 respawn_frames;
+    s32 flags;
+    s16 type;
     u8 pad2FE[0x308 - 0x2FE];
-    f32 unk_308;
+    f32 health;
     u8 pad30C[0x314 - 0x30C];
     f32 unk_314;
     u8 pad318[0x31C - 0x318];
-    s32 unk_31C;
-    s32 unk_320;
+    s32 timer;
+    s32 timer2;
     s32 unk_324;
     u8 pad328[0x32C - 0x328];
     s32 unk_32C;
@@ -123,18 +123,18 @@ void vehicle_update_all_us(void) {
             if (++e->counter2 > 100) {
                 e->counter2 = 100;
             }
-            if (e->counter2 > 60 && e->unk_308 <= 0.0f && e->unk_324 != 0) {
-                b = e->o2D0->unk_BC;
+            if (e->counter2 > 60 && e->health <= 0.0f && e->unk_324 != 0) {
+                b = e->o2D0->class_byte;
                 if (b != 9) {
                     if (b != 10) {
                         if (b != 11) {
                             if (b != 7) {
                                 if (b != 8) {
-                                    if (e->unk_2D8 != 0) {
-                                        e->unk_2D8->unk_320 = 2;
+                                    if (e->driver != 0) {
+                                        e->driver->unk_320 = 2;
                                     }
-                                    if (e->unk_2DC != 0) {
-                                        e->unk_2D8->unk_320 = 2;
+                                    if (e->gunner != 0) {
+                                        e->driver->unk_320 = 2;
                                     }
                                 }
                             }
@@ -143,40 +143,40 @@ void vehicle_update_all_us(void) {
                 }
             }
             if (mp_network_state_us.host != 0) {
-                timer_tick_us(&e->unk_31C);
-                timer_tick_us(&e->unk_320);
+                timer_tick_us(&e->timer);
+                timer_tick_us(&e->timer2);
             }
             e->unk_32C = -1;
-            if (e->unk_2D8 != 0) {
-                u32 dec = decrypt_0066AFA0(&e->unk_2D8->unk_19E4);
+            if (e->driver != 0) {
+                u32 dec = decrypt_0066AFA0(&e->driver->unk_19E4);
                 if ((dec ^ 0x31) != 0 && e->o2D0->oclass != 0x10C2) {
-                    e->unk_2D8->vt->unk_34(e->unk_2D8, 0x31, 1, 0, 1);
-                    if (!(e->unk_2F8 & 0x4000000)) {
-                        e->unk_2D8->unk_1A0A = 1;
+                    e->driver->vt->unk_34(e->driver, 0x31, 1, 0, 1);
+                    if (!(e->flags & 0x4000000)) {
+                        e->driver->unk_1A0A = 1;
                     }
                 }
             }
-            if (e->unk_2DC != 0) {
-                u32 dec = decrypt_0066AFA0(&e->unk_2DC->unk_19E4);
+            if (e->gunner != 0) {
+                u32 dec = decrypt_0066AFA0(&e->gunner->unk_19E4);
                 if ((dec ^ 0x31) != 0) {
-                    e->unk_2DC->vt->unk_34(e->unk_2DC, 0x31, 1, 0, 1);
-                    if (!(e->unk_2F8 & 0x4000000)) {
-                        e->unk_2DC->unk_1A0A = 1;
+                    e->gunner->vt->unk_34(e->gunner, 0x31, 1, 0, 1);
+                    if (!(e->flags & 0x4000000)) {
+                        e->gunner->unk_1A0A = 1;
                     }
                 }
             }
-            if (e->unk_2D8 != 0) {
-                v = e->unk_2D8->team;
+            if (e->driver != 0) {
+                v = e->driver->team;
                 vehicle_set_team_color(e, v);
                 e->unk_32C = v;
                 e->counter = 0;
-            } else if (e->unk_2DC != 0) {
-                v = e->unk_2DC->team;
+            } else if (e->gunner != 0) {
+                v = e->gunner->team;
                 vehicle_set_team_color(e, v);
                 e->unk_32C = v;
                 e->counter = 0;
             } else {
-                s32 f = e->unk_2F8;
+                s32 f = e->flags;
                 if (f & 0x400) {
                     if (f & 0x100) {
                         vehicle_set_team_color(e, 0);
@@ -185,17 +185,17 @@ void vehicle_update_all_us(void) {
                         vehicle_set_team_color(e, 1);
                         e->unk_32C = 1;
                     }
-                } else if (e->unk_2FC == 0) {
+                } else if (e->type == 0) {
                     e->o2D0->glow_color = 0x787878;
                 } else {
                     moby_set_colour(e->o2D0, 0x80, 0x80, 0x80);
                 }
-                if (e->o2D0->unk_BC == 0) {
+                if (e->o2D0->class_byte == 0) {
                     vu0_v4 d;
                     vec_sub_ba(&d, &e->position, &e->o2D0->position);
                     if (vec3_dot_us(&d, &d) > 10.0f) {
                         if (++e->counter > 7200) {
-                            e->unk_308 = 0.0f;
+                            e->health = 0.0f;
                             vehicle_guber_event_new(e, 0xFFFFFFFF, 6, mp_network_state_us.host_client);
                         }
                     }
@@ -205,8 +205,8 @@ void vehicle_update_all_us(void) {
             if (o->class_byte == 7) {
                 o->collision = 0;
                 e->o2D0->mode_flags |= 0x41;
-                timer_tick_us(&e->unk_2F0);
-                if (e->unk_2F0 <= 0) {
+                timer_tick_us(&e->respawn_timer);
+                if (e->respawn_timer <= 0) {
                     s32 r = ball_damage_us(&e->position, 1, 0, 0, e->unk_314 * 1.75f);
                     if (r == 0 || (r == 1 && coll_query_moby_list_us->oclass == 0x1981)) {
                         Fn_0066AFA0 fn;
@@ -214,20 +214,20 @@ void vehicle_update_all_us(void) {
                         e->o2D0->rotation = e->rotation;
                         e->position2 = e->position;
                         e->unk_200 = e->rotation;
-                        fn = vehicle_type_callbacks_us[e->unk_2FC].unk_00;
+                        fn = vehicle_type_callbacks_us[e->type].unk_00;
                         if (fn != 0) {
                             fn(e->o2D0);
                         }
                         net_smooth_reset(e->track, &e->o2D0->position, mp_network_state_us.time);
                         e->unk_324 = 0;
                         e->o2D0->hit = 0xFF;
-                        e->unk_2F8 |= 8;
-                        if (e->unk_2F8 & 0x300) {
-                            e->unk_2F8 |= 0x400;
+                        e->flags |= 8;
+                        if (e->flags & 0x300) {
+                            e->flags |= 0x400;
                         }
                         e->o2D0->collision = e->o2D0->pclass->collision;
                         e->o2D0->mode_flags &= 0xFFBE;
-                        e->o2D0->unk_BC = 0;
+                        e->o2D0->class_byte = 0;
                     }
                 }
             } else if (o->class_byte == 8) {
@@ -237,33 +237,33 @@ void vehicle_update_all_us(void) {
                 vehicle_update_damage_us(e);
                 vehicle_update_motion(e, t);
                 vehicle_update_seats_us(e, &flag);
-                if (vehicle_type_callbacks_us[e->unk_2FC].unk_10 != 0) {
-                    (vehicle_type_callbacks_us + e->unk_2FC)->unk_10(e->o2D0);
+                if (vehicle_type_callbacks_us[e->type].unk_10 != 0) {
+                    (vehicle_type_callbacks_us + e->type)->unk_10(e->o2D0);
                 }
             } else if (o->state_time > 180) {
                 o->class_byte = 7;
-                e->unk_2F0 = e->unk_2F4;
+                e->respawn_timer = e->respawn_frames;
                 e->o2D0->counter = 0;
-                if (e->unk_2D8 != 0) {
-                    pl = e->unk_2D8;
-                    if (!(e->unk_2F8 & 0x4000000)) {
-                        pl->vt->unk_34(e->unk_2D8, 0x76, 0, 0, 0);
+                if (e->driver != 0) {
+                    pl = e->driver;
+                    if (!(e->flags & 0x4000000)) {
+                        pl->vt->unk_34(e->driver, 0x76, 0, 0, 0);
                         pl->unk_1A0A = 1;
                     }
                     vehicle_remove_driver_us(e, pl, 0);
-                    if (!(e->unk_2F8 & 0x4000000)) {
+                    if (!(e->flags & 0x4000000)) {
                         hero_die_mp_us(pl, 0);
                         pl->unk_1A0A = 1;
                     }
                 }
-                if (e->unk_2DC != 0) {
-                    pl = e->unk_2DC;
-                    if (!(e->unk_2F8 & 0x4000000)) {
-                        pl->vt->unk_34(e->unk_2DC, 0x76, 0, 0, 0);
+                if (e->gunner != 0) {
+                    pl = e->gunner;
+                    if (!(e->flags & 0x4000000)) {
+                        pl->vt->unk_34(e->gunner, 0x76, 0, 0, 0);
                         pl->unk_1A0A = 1;
                     }
                     vehicle_remove_gunner_us(e, pl, 0);
-                    if (!(e->unk_2F8 & 0x4000000)) {
+                    if (!(e->flags & 0x4000000)) {
                         hero_die_mp_us(pl, 0);
                         pl->unk_1A0A = 1;
                     }

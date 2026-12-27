@@ -24,7 +24,7 @@ extern void camera_look_springs_h(s32, f32, f32);
 extern u8 D_L01_001E5150[];
 
 /*
- * struct HeroJointSpring the distance (gain 0.003, damping 0.2), height and look height to their targets and
+ * Springs the distance (gain 0.003, damping 0.2), height and look height to their targets and
  * resets the per-frame overrides. The fields are struct members on purpose: a member store cannot
  * alias a scalar global, which is what lets retail load the look-spring defaults ahead of the
  * stores around them. Ps2EeAs only uses $gp for these if it knows they are small before the use.

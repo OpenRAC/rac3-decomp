@@ -345,7 +345,7 @@ void hero_timers_update(void) {
     timer_tick_short(&hero_004FE920.fidget_cooldown);
     timer_tick_short(&hero_004FE920.unk_200);
     timer_tick_short(&hero_004FE920.unk_20E);
-    timer_tick_short(&hero_004FE920.unk_20A);
+    timer_tick_short(&hero_004FE920.timer);
     timer_tick_short(&hero_004FE920.unk_214);
     timer_tick_short(&hero_004FE920.unk_212);
     timer_tick_short(&hero_004FE920.unk_1FC);
@@ -583,7 +583,7 @@ void hero_push_off_point(void)
                             || state_type == 1) {
                             struct Hero *hero_base = (u8 *)&hero_short;
 
-                            hero_base->unk_20A = 4;
+                            hero_base->timer = 4;
                         }
                     }
                 }
@@ -591,7 +591,7 @@ void hero_push_off_point(void)
         }
     }
     ratchet = (struct Hero *)&hero_short;
-    if (ratchet->unk_20A != 0) {
+    if (ratchet->timer != 0) {
         dist = vec_distance_xy(&ratchet->pos, &ratchet->wall_contact_point);
         min_distance = ratchet->radius * 0.9f;
         if (dist < min_distance) {
@@ -2573,7 +2573,7 @@ s32 hero_can_enable_item_30(void);
 extern void hero_fire_anim(s32);
 
 /*
- * struct Hero button checks for the aquatos levels (08, 27). Checks the attack button against the held
+ * Hero button checks for the aquatos levels (08, 27). Checks the attack button against the held
  * item and starts the matching attack state or throw: the wrench (9), the Plasma Whip (0x7F),
  * items 0xB and 0x1E. Returns 1 when the state timer dropped, which means a new state began.
  */

@@ -8,7 +8,7 @@ extern u8 mp_stats_methods[];
 extern void mp_menu_destroy(u8 *, s32);
 
 /* from rac4-decomp's func_004EE7B0, renamed, constants adapted */
-/* Restore the struct PlayerBolts method table and call the base destructor with the supplied flags. */
+/* Restore the Stats method table and call the base destructor with the supplied flags. */
 void mp_stats_destroy(struct MpErrorDialogScreen2 *screen, s32 flags)
 {
     screen->unk_60 = mp_stats_methods;

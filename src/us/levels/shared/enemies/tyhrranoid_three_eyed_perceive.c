@@ -163,7 +163,7 @@ s32 tyhrranoid_three_eyed_perceive_us(struct Moby *a0) {
             }
         }
     }
-    if (pv->damage.unk_2E != 0) {
+    if (pv->damage.swallowed != 0) {
         tyhrranoid_three_eyed_die(a0);
         return 1;
     }
@@ -190,13 +190,13 @@ s32 tyhrranoid_three_eyed_perceive_us(struct Moby *a0) {
             enemy_find_target(a0, pv->unk_2E8, 0, 0, 0, 0, 1, pv->unk_500 != 0, 0, pv->unk_510 != 0, pv->unk_2EC, 10.0f, 1.0f);
         }
     }
-    if (pv->unk_4D0 == -1) {
+    if (pv->area_index == -1) {
         return 0;
     }
     if (pv->area_index_4D4 == -1) {
         return 0;
     }
-    if (pv->unk_234 == 1) {
+    if (pv->target_info.valid == 1) {
         if (D_001D545C_sda_00360DF0 != 0x1D) {
             goto fail;
         }
@@ -210,11 +210,11 @@ s32 tyhrranoid_three_eyed_perceive_us(struct Moby *a0) {
         }
     }
     hp = &hero_us.pos;
-    if (point_in_shape_group(hp, pv->unk_4D0) != 0) {
+    if (point_in_shape_group(hp, pv->area_index) != 0) {
         hero = hp - 0x80;
         pv->unk_4D8 = 1;
-        pv->unk_230 = hero->unk_25C0;
-        pv->unk_220 = hero->unk_D0;
+        pv->target_info.target = hero->unk_25C0;
+        pv->target_info.position = hero->body_center;
     } else {
         pv->unk_4D8 = 0;
     }

@@ -120,7 +120,7 @@ typedef struct {
     f32 angle2_x;
     u8 pad48[0x4C - 0x48];
     s32 point_index;
-    s32 unk_50;
+    s32 timer;
     u8 pad54[0x5C - 0x54];
     f32 unk_5C;
     u8 pad60[0x64 - 0x60];
@@ -196,7 +196,7 @@ void vidcomic_enemy_roll_update(struct Moby *moby) {
     if (moby_state_entered_003A1D08(moby)) {
         qzero(pvars);
         entered = 1;
-        pvars->unk_50 = pvars->unk_64;
+        pvars->timer = pvars->unk_64;
     }
     /* Spread the path search over frames: each moby takes its turn by address. */
     if ((frame_counter_003A1D08 & vidcomic_enemy_path_search_mask_003A1D08) == (((s32)moby >> 8) & vidcomic_enemy_path_search_mask_003A1D08) || entered) {
@@ -238,7 +238,7 @@ void vidcomic_enemy_roll_update(struct Moby *moby) {
         }
     }
     moby->anim_speed = D_L30_001DE8B0_003A1D08 * vec_length(pvars) / D_L30_001DE988_003A1D08;
-    if (timer_tick(&pvars->unk_50)) {
+    if (timer_tick(&pvars->timer)) {
         vidcomic_enemy_set_state_003A1D08(moby, 7);
     }
     if (vec_length(&pvars->unk_20) > 0.0f) {

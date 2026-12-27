@@ -94,7 +94,7 @@ void arena_l07_challenge_start_us(struct Moby *obj, s32 state) {
     vars->unk_94 = 0;
     vars->unk_98 = 0;
     vars->unk_A6 = 0;
-    vars->unk_AA = 0;
+    vars->boss_round = 0;
     vars->unk_A8 = rand_below_us(60) + 120;
     vars->unk_AC = 0;
     hero_us.health = player_bolts_us[2];

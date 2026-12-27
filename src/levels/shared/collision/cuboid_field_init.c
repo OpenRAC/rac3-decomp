@@ -10,7 +10,7 @@
 typedef struct CuboidFieldInitVars {
     s32 cuboid_index;
     f32 alpha;
-    s32 unk_08;
+    s32 charge_frames;
     s32 triggered;
     s32 unk_10;
     s32 sound_slot;
@@ -46,7 +46,7 @@ void cuboid_field_init(struct Moby *moby_ptr) {
 
     pvars->alpha = 1.0f;
     pvars->sound_slot = -1;
-    pvars->unk_08 = 0;
+    pvars->charge_frames = 0;
     pvars->unk_10 = 0;
     if (pvars->charge_time < 10) {
         pvars->charge_time = (s32)((f32)pvars->charge_time * 50.0f);

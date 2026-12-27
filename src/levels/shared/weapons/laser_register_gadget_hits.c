@@ -247,12 +247,12 @@ typedef struct {
     u8 *unk_04;
     s32 unk_08;
     s32 unk_0C;
-    s32 unk_10;
+    s32 moby_index;
     s32 unk_14;
     s32 unk_18;
     s32 unk_1C;
     s32 pad20[3];
-    s32 unk_2C;
+    s32 timer;
     u8 pad30[0x20];
     LaserBeamSlot q[4];
     LaserBeamHitState p[4];
@@ -270,22 +270,22 @@ s32 laser_emitter_switch_update(struct Moby *moby, LaserEmitterVars *pvars) {
     LaserBeamSlot *beam;
     none = -1;
     switch_a = pvars->unk_0C;
-    if (switch_a == none && pvars->unk_10 == none) {
+    if (switch_a == none && pvars->moby_index == none) {
         return pvars->unk_18;
     }
     all_triggered = 1;
     if (switch_a != none && moby_is_triggered(moby_array + (switch_a << 8)) == 0) {
         all_triggered = 0;
     }
-    if (pvars->unk_10 != none && moby_is_triggered(moby_array + (pvars->unk_10 << 8)) == 0) {
+    if (pvars->moby_index != none && moby_is_triggered(moby_array + (pvars->moby_index << 8)) == 0) {
         all_triggered = 0;
     }
     if (all_triggered == pvars->unk_14) {
         if (pvars->unk_18 != 0) {
-            if (pvars->unk_2C == 0) {
-                pvars->unk_2C = 30;
+            if (pvars->timer == 0) {
+                pvars->timer = 30;
             }
-            if (timer_tick(&pvars->unk_2C) != 0) {
+            if (timer_tick(&pvars->timer) != 0) {
                 if (pvars->unk_04 != 0) {
                     if (laser_relay_is_shutting_off(pvars->unk_04) != 0) {
                         annihilator_v5_update_0035BA58(pvars->unk_04);
@@ -304,25 +304,25 @@ s32 laser_emitter_switch_update(struct Moby *moby, LaserEmitterVars *pvars) {
                 pvars->unk_18 = 0;
             }
         } else {
-            pvars->unk_2C = 0;
+            pvars->timer = 0;
             if (pvars->unk_04 != 0 && laser_relay_is_shutting_off(pvars->unk_04) != 0) {
                 annihilator_v5_update_0035BA58(pvars->unk_04);
                 pvars->unk_04 = 0;
             }
         }
     } else if (pvars->unk_18 == 0) {
-        if (pvars->unk_2C == 0) {
-            pvars->unk_2C = 30;
+        if (pvars->timer == 0) {
+            pvars->timer = 30;
         }
-        if (timer_tick(&pvars->unk_2C) != 0) {
+        if (timer_tick(&pvars->timer) != 0) {
             pvars->unk_18 = 1;
         }
     } else {
-        pvars->unk_2C = 0;
+        pvars->timer = 0;
     }
     if (pvars->unk_1C != 0 && pvars->unk_18 != pvars->unk_14) {
         pvars->unk_0C = -1;
-        pvars->unk_10 = -1;
+        pvars->moby_index = -1;
     }
     return pvars->unk_18;
 }
@@ -430,7 +430,7 @@ void laser_emitter_trace(struct Moby *moby, struct LaserRegisterGadgetHitsVars *
                 redirect = 1;
             } else {
                 other = receiver->parent->pvar;
-                if (vec_distance_squared(&other->unk_2C0, cuboid_table + (other->unk_13C << 7) + 0x30) < 0.25f) {
+                if (vec_distance_squared(&other->unk_2C0, cuboid_table + (other->cuboid_index << 7) + 0x30) < 0.25f) {
                     redirect = 1;
                 }
             }

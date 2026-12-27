@@ -29,8 +29,8 @@ typedef struct GadgetEventQueue {
     GadgetEvent evt[10];
     u8 counter;
     u8 pad361[3];
-    GadgetEvent *unk_364;
-    GadgetEventHero *unk_368;
+    GadgetEvent *event;
+    GadgetEventHero *ratchet;
 } GadgetEventQueue;
 
 
@@ -57,27 +57,27 @@ void gadget_event_add_us(GadgetEventQueue *g, u8 a1, s32 a2, s16 a3, u8 a4, Gadg
                 continue;
             }
             e = &g->evt[i];
-            e->time = (a2 == none) ? mp_network_state_us.time + (s32)((f32)g->unk_368->unk_2534->unk_568 * 16.6666667f) : a2;
+            e->time = (a2 == none) ? mp_network_state_us.time + (s32)((f32)g->ratchet->unk_2534->unk_568 * 16.6666667f) : a2;
             if (a3 == none) {
-                e->gadget_id = g->unk_368->slots[a4].gadget_id;
+                e->gadget_id = g->ratchet->slots[a4].gadget_id;
             } else {
                 e->gadget_id = a3;
             }
             e->slot = a4;
             e->type = a1;
             e->next = 0;
-            if (g->unk_368->unk_1A14 != 0) {
+            if (g->ratchet->unk_1A14 != 0) {
                 s.gadget_id = e->gadget_id;
                 s.time = e->time;
                 s.type = a1;
-                s.unk_02 = g->unk_368->unk_2544;
+                s.unk_02 = g->ratchet->unk_2544;
                 s.unk_08 = 0xFFFFFFFF;
                 h = e->gadget_id;
-                if ((hero_weapon_upgraded_mp_us((u8 *)g->unk_368, h) ? &D_L39_0049C950_00670488[D_L39_0049C950_00670488[h].unk_21] : &D_L39_0049C950_00670488[h])->unk_70 != 0) {
+                if ((hero_weapon_upgraded_mp_us((u8 *)g->ratchet, h) ? &D_L39_0049C950_00670488[D_L39_0049C950_00670488[h].unk_21] : &D_L39_0049C950_00670488[h])->unk_70 != 0) {
                     h = e->gadget_id;
-                    if ((hero_weapon_upgraded_mp_us((u8 *)g->unk_368, h) ? &D_L39_0049C950_00670488[D_L39_0049C950_00670488[h].unk_21] : &D_L39_0049C950_00670488[h])->unk_04 == g->unk_368->slots[a4].o->unk_AA) {
+                    if ((hero_weapon_upgraded_mp_us((u8 *)g->ratchet, h) ? &D_L39_0049C950_00670488[D_L39_0049C950_00670488[h].unk_21] : &D_L39_0049C950_00670488[h])->unk_04 == g->ratchet->slots[a4].o->oclass) {
                         h = e->gadget_id;
-                        (hero_weapon_upgraded_mp_us((u8 *)g->unk_368, h) ? &D_L39_0049C950_00670488[D_L39_0049C950_00670488[h].unk_21] : &D_L39_0049C950_00670488[h])->unk_70(g->unk_368->slots[a4].o, &s);
+                        (hero_weapon_upgraded_mp_us((u8 *)g->ratchet, h) ? &D_L39_0049C950_00670488[D_L39_0049C950_00670488[h].unk_21] : &D_L39_0049C950_00670488[h])->unk_70(g->ratchet->slots[a4].o, &s);
                         e->time = s.time;
                     }
                 }
@@ -93,12 +93,12 @@ void gadget_event_add_us(GadgetEventQueue *g, u8 a1, s32 a2, s16 a3, u8 a4, Gadg
             } else if (a5 != 0) {
                 e->sub = *a5;
             }
-            p = g->unk_364;
+            p = g->event;
             while (p != 0 && p->next != 0 && p->next->time < e->time) {
                 p = p->next;
             }
             if (p == 0) {
-                g->unk_364 = e;
+                g->event = e;
             } else {
                 p->next = e;
             }

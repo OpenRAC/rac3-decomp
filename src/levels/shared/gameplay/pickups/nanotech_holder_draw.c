@@ -130,7 +130,7 @@ void nanotech_holder_draw(struct Moby *moby)
             s.b1 = box->unk_D0;
             s.b2 = box->unk_E0;
             s.point.z = moby->position.z;
-            if (box->unk_AA == 0x1F5) {
+            if (box->oclass == 0x1F5) {
                 corners = nanotech_crate_1f5_corners;
             } else {
                 corners = nanotech_crate_corners;

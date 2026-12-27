@@ -36,7 +36,7 @@ typedef struct {
     /* 0x34 */ s32 unk_34;
     /* 0x38 */ s32 unk_38;
     /* 0x3C */ s32 unk_3C;
-    /* 0x40 */ s32 unk_40;
+    /* 0x40 */ s32 timer;
     /* 0x44 */ s32 unk_44;
     /* 0x48 */ s32 unk_48;
     /* 0x4C */ s32 unk_4C;
@@ -59,7 +59,7 @@ void update_particles(s32 owner,s32 fade_color) {
         for(i=0x1FF;i>=0;i--) {
             Particle *particle=(Particle*)(off+(s32)particle_pool_slots);
             if(particle->unk_48==owner) {
-                f32 life_left=(f32)particle->unk_40/(f32)particle->unk_44;
+                f32 life_left=(f32)particle->timer/(f32)particle->unk_44;
                 particle->color=particle->color2;
                 particle->unk_38=(s32)((f32)particle->unk_34*life_left);
                 particle->color=colour_lerp(fade_color,particle->color2,(life_left*life_left)*life_left);
@@ -67,7 +67,7 @@ void update_particles(s32 owner,s32 fade_color) {
                 if(particle->unk_3C) particle->unk_28+=rand_range(0.001f,0.003f);
                 vec_add_ab(&particle->unk_00,&particle->unk_00,&particle->unk_10);
                 vec_scale(&particle->unk_10.x,&particle->unk_10,0.99f);
-                if(timer_tick(&particle->unk_40))particle->unk_48=0;
+                if(timer_tick(&particle->timer))particle->unk_48=0;
             }
             off+=0x50;
         }

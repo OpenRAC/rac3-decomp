@@ -93,7 +93,7 @@ void camera_platform_ride_us(CameraCarryObject *o,CameraCarryVector *movement) {
     dot=vec3_dot_us(dv->f,(motion+0x30));
     vec_scale_us(&projection,motion+0x30,dot);
     __asm__("lqc2 $vf1,%0\n\tlqc2 $vf2,%1\n\tvadd.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "+m"(*(CameraCarryVector *)&d->unk_10) : "m"(projection) : "vf1","vf2");
-    if(!hero->busy && (!hero->platform || ((struct CameraPlatformRidePlatform *)hero->platform)->unk_AA!=0x22D || ((CameraPlatformRideEntry *)entry)->unk_454>=31))
+    if(!hero->busy && (!hero->platform || ((struct CameraPlatformRidePlatform *)hero->platform)->oclass!=0x22D || ((CameraPlatformRideEntry *)entry)->unk_454>=31))
         ((CameraCarryObjectFollow *)o->follow)->unk_200=dv->f[3];
     if((u32)(hero->unk_100-11)<2) {
         CameraPlatformRideLater *later=o->follow;

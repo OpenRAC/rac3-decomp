@@ -39,7 +39,7 @@ void bomb_game_player3_init_us(struct Moby *a0) {
     p->unk_9C = 0.0027222224f;
     p->unk_93C = D_L24_001DD5C4_003B61F0;
     p->unk_960 = D_L24_001DD5C0_003B61F0;
-    *(vu0_q *)&p->unk_300 = *(vu0_q *)&a0->position;
+    *(vu0_q *)&p->start_position = *(vu0_q *)&a0->position;
     walker_set_params(a0, D_L24_001DD5BC, D_L24_001DD5BC, 0.41887906f, 0.41887906f);
     if (a0->cur_seq != 0) moby_anim_blend_us(a0, 0, 0, 4);
     moby_set_state(a0, 1, -1);

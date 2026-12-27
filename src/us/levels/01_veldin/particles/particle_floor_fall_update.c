@@ -21,15 +21,15 @@ void particle_floor_fall_update_us(struct ClassL01_0046e318Record *p) {
     if (timer_tick_short_us(p->unk_0A)) {
         puff->unk_08 = puff->unk_08 - puff->unk_18;
     }
-    vec_add_ab(&p->unk_10, &p->unk_10, &p->puff);
+    vec_add_ab(&p->position, &p->position, &p->puff);
     if (puff->unk_1C != 0) {
-        vec_add_ba(&p->unk_10, &p->unk_10, puff->unk_1C);
+        vec_add_ba(&p->position, &p->position, puff->unk_1C);
     }
-    p->unk_08 = p->unk_08 + puff->unk_14;
-    if (p->unk_02 == *D_L01_002212A8[0]) {
-        p->unk_0C = p->unk_0C + D_L01_001D7F34 * 0.016666668f * 210000.0f;
+    p->spin = p->spin + puff->spin;
+    if (p->texture == *D_L01_002212A8[0]) {
+        p->size = p->size + D_L01_001D7F34 * 0.016666668f * 210000.0f;
     }
-    if (p->unk_10.z < puff->unk_10) {
+    if (p->position.z < puff->floor_z) {
         particle_free_us(p);
     }
 }

@@ -26,7 +26,7 @@ void fx_ring_fan_us(void *, int, int, int, int, float);
 /* Advances a looping 0-1 timer in the moby's variables and draws a red ring effect (`fx_ring_fan`)
  * at the moby's position, with alpha scaled by a counter. */
 void sprayer_enemy_draw_ring_us(struct SprayerEnemyDrawRingArg0 *arg0) {
-    SprayerRingVars *s = arg0->unk_68;
+    SprayerRingVars *s = arg0->pvar;
     SprayerGroundRing l;
     float t;
     t = s->t + 0.0799999982f;

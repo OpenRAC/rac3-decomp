@@ -23,7 +23,7 @@ typedef struct Me_00672C30 {
     Pl_00672C30 *unk_368;
     s16 unk_36C;
     s16 counter;
-    s16 unk_370[2];
+    s16 pending[2];
 } Me_00672C30;
 
 extern struct MpNetworkState D_001A5E50_006702E0;
@@ -39,7 +39,7 @@ void gadget_events_update_us(Me_00672C30 *a0) {
     GadgetEventsUpdateView m;
     s32 i;
     s32 r;
-    s16 *p = a0->unk_370;
+    s16 *p = a0->pending;
     WeaponOverrideIntView *e;
 
     for (i = 1; i >= 0; i--, p++) {

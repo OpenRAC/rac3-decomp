@@ -220,7 +220,7 @@ void eruptor_blast_update(struct Moby *moby) {
             u8 **list = ball_touched_mobys;
             s32 cnt = n;
             for (; cnt != 0; cnt--, list++) {
-                if (moby_damage_record(*list) == 0 && (((struct EruptorBlastList *)*list)->unk_34 & 0x4000) == 0) continue;
+                if (moby_damage_record(*list) == 0 && (((struct EruptorBlastList *)*list)->mode_flags & 0x4000) == 0) continue;
                 if (*list == (u8 *)hero_0038BB10.body_moby) continue;
                 if (!(8.0f < vec_distance(pos, *list + 0x10))) continue;
                 vec_sub_ab(&b, *list + 0x10, &moby->position);
@@ -298,9 +298,9 @@ void eruptor_blast_update(struct Moby *moby) {
                 s32 cnt = n;
                 for (; cnt != 0; cnt--, list++) {
                     s32 weapon_row;
-                    if (moby_damage_record(*list) == 0 && (((struct EruptorBlastList *)*list)->unk_34 & 0x4000) == 0) continue;
-                    if (*list == (u8 *)hero_0038BB10.body_moby && ((struct EruptorBlastList *)*list)->unk_AA != 0x1068) continue;
-                    if (((struct EruptorBlastList *)*list)->unk_AA == 0xA5A) continue;
+                    if (moby_damage_record(*list) == 0 && (((struct EruptorBlastList *)*list)->mode_flags & 0x4000) == 0) continue;
+                    if (*list == (u8 *)hero_0038BB10.body_moby && ((struct EruptorBlastList *)*list)->oclass != 0x1068) continue;
+                    if (((struct EruptorBlastList *)*list)->oclass == 0xA5A) continue;
                     vec_sub_ba(&b, *list + 0x10, &moby->position);
                     vec_set_length(&b, &b, 1.5f);
                     vec_set_length(&hit, &hit, 2.0f);
@@ -311,7 +311,7 @@ void eruptor_blast_update(struct Moby *moby) {
                     hit.unk_18 = 5;
                     hit.unk_20 = 1;
                     hit.v.f[3] = 5627.9248f;
-                    hit.unk_1A = ((EruptorBlastUpdateList *)(*list))->unk_AA;
+                    hit.unk_1A = ((EruptorBlastUpdateList *)(*list))->oclass;
                     damage_queue(*list, &hit);
                     weapon_acid_mod(*list, 0x77, (s32)moby->parent);
                 }

@@ -12,7 +12,7 @@ typedef struct {
     /* 0x10 */ s32 tgt;
     /* 0x14 */ f32 damage;
     /* 0x18 */ u8 unk_18[0xC];
-    /* 0x24 */ s32 unk_24;
+    /* 0x24 */ s32 age;
     /* 0x28 */ s32 unk_28;
     /* 0x2C */ s32 flags;
     /* 0x30 */ s32 shooter_id;
@@ -47,8 +47,8 @@ void energy_l39_bolt_update_us(EnergyBoltMoby *o) {
     if (m->shooter_id != 0xFFFFFFFF) {
         tgt = (u8 *)m->tgt;
     }
-    m->unk_24 = m->unk_24 + 1;
-    if (m->unk_24 >= 0x45) {
+    m->age = m->age + 1;
+    if (m->age >= 0x45) {
         moby_remove_us(o);
         return;
     }
@@ -57,7 +57,7 @@ void energy_l39_bolt_update_us(EnergyBoltMoby *o) {
         m->unk_38 = m->unk_38 + m->unk_3C;
         vec_add_ba(&v0, &o->pos, m);
         damage_info_fill(&s, o, m->flags, m->damage, m);
-        s.unk_1A = o->unk_AA;
+        s.unk_1A = o->oclass;
         s.shooter_id = m->shooter_id;
         s.unk_18 = 0;
         s.unk_19 = 1;
@@ -74,7 +74,7 @@ void energy_l39_bolt_update_us(EnergyBoltMoby *o) {
                     v40.w = 5627.9248f;
                     damage_info_fill(&s2, o, m->flags, m->damage, &v40);
                     s2.unk_19 = 1;
-                    s2.unk_1A = o->unk_AA;
+                    s2.unk_1A = o->oclass;
                     s2.unk_14 = 0x10001;
                     s2.unk_18 = 0;
                     s2.shooter_id = m->shooter_id;
@@ -92,7 +92,7 @@ void energy_l39_bolt_update_us(EnergyBoltMoby *o) {
                 v40.w = 5627.9248f;
                 damage_info_fill(&s2, o, m->flags, m->damage, &v40);
                 s2.unk_19 = 1;
-                s2.unk_1A = o->unk_AA;
+                s2.unk_1A = o->oclass;
                 s2.unk_18 = 0;
                 s2.shooter_id = m->shooter_id;
                 a = -1; if (mp_local_player_us != 0) { a = mp_local_player_us->team; }

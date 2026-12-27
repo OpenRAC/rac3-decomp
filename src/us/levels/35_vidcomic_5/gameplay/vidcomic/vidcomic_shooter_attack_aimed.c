@@ -46,7 +46,7 @@ void vidcomic_shooter_attack_aimed_us(struct Moby *obj) {
   vidcomic_shooter_set_state(obj,5); return;
  }
  row=(struct VidcomicShooterAttackAimedRow *)((u8 *)s+0x100+s->row_index*32);
- if(moby_state_entered(obj)) s->unk_F8=row->unk_10;
+ if(moby_state_entered(obj)) s->timer=row->unk_10;
  if(D_L35_001DEA58<moby_anim_frame_number(obj)) *(s32 *)&obj->anim_speed=0;
  if(!timer_tick_us((u8 *)s+0x198)) return;
  if(!timer_tick_us((u8 *)s+0x19C)) {
@@ -62,7 +62,7 @@ void vidcomic_shooter_attack_aimed_us(struct Moby *obj) {
   if(timer_tick_us((u8 *)s+0xF8)) {
    moby_point_position_us(obj,0,vec);
    vec[1]=((struct VeldinEventsHeroPosition *)hero_position_us)->position_y;
-   s->unk_F8=row->unk_10;
+   s->timer=row->unk_10;
    moby_play_sound_us(0,0,obj);
    vidcomic_rocket_spawn(vec,s->angle2);
    if(!((VidcomicShooterAttackAimedView *)row)->mode) s->angle2=rand_range_us(row->unk_08,row->unk_0C);

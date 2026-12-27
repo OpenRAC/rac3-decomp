@@ -140,9 +140,9 @@ void destructible_turret_update_us(struct Moby *m) {
     case 5:
         D_001A4DBC[0] = 30;
         hero_change_state_tyhrranosis_us(0, 1);
-        if (p->unk_04 != -1) {
+        if (p->moby_index != -1) {
             flag_vendor_item(p->record_index);
-            objective_report(moby_array_base_tyhrranosis_us + (p->unk_04 << 8), p->checkpoint_cuboid, m->mission, p->save_offset);
+            objective_report(moby_array_base_tyhrranosis_us + (p->moby_index << 8), p->checkpoint_cuboid, m->mission, p->save_offset);
         }
         active = 0;
         moby_set_state(m, 6, -1);

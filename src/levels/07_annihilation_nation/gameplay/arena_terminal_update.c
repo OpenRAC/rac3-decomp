@@ -100,11 +100,11 @@ void arena_terminal_update(struct Moby *moby) {
         break;
     case 5:
         if (D_L07_001F2140) level_chunk_load(0, 0);
-        if (laser_relay_is_shutting_off(annihilation_moby_base + (vars->unk_00 << 8)) == 0)
+        if (laser_relay_is_shutting_off(annihilation_moby_base + (vars->moby_index << 8)) == 0)
             arena_challenge_won(moby, vars->challenge);
         break;
     case 6:
-        status = arena_challenge_result(annihilation_moby_base + (vars->unk_04 << 8));
+        status = arena_challenge_result(annihilation_moby_base + (vars->moby_index2 << 8));
         if (status == 4) break;
         if (status == 0) {
             arena_challenge_won(moby, vars->challenge);
@@ -134,11 +134,11 @@ void arena_terminal_update(struct Moby *moby) {
         else {
             annihilation_screen_fade = 1.0f;
             if (arena_challenge_menu_table[vars->challenge].kind == 0)
-                moby_set_triggered(annihilation_moby_base + (vars->unk_04 << 8), 1);
+                moby_set_triggered(annihilation_moby_base + (vars->moby_index2 << 8), 1);
             if (D_L07_001F2140 != 1) level_chunk_load(1, 0);
             music_request_track(vars->track, -1);
             if (vars->unk_2C) {
-                cuboid = annihilation_cuboids + (vars->unk_18 << 7);
+                cuboid = annihilation_cuboids + (vars->cuboid_index2 << 7);
                 hero_teleport(cuboid + 0x30, cuboid + 0x70, 116, 1);
                 (((*(void (**)(u8 *))&vars->unk_2C)))(moby);
                 vars->unk_2C = 0;

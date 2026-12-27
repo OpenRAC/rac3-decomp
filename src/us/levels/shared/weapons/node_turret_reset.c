@@ -43,7 +43,7 @@ void node_turret_reset_us(struct Moby *s) {
     q->unk_200 = 0xFFFFFFFF;
     q->next_think = t;
     q->unk_220 = 0;
-    q->unk_30 = q->unk_34;
+    q->damage.health = q->damage.max_health;
     if (q->unk_24C >= 0) {
         if (turret_link_is_base_light(mp_moby_instances_us + (q->unk_24C << 8)) == 0) {
             turret_link_is_siege_node(mp_moby_instances_us + (q->unk_24C << 8));

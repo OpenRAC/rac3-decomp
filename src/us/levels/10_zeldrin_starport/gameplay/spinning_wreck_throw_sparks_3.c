@@ -44,7 +44,7 @@ void spinning_wreck_update_reverse_us(struct Moby *m) {
             vec_scale_us(v, &m->matrix[2], -1.0f);
         }
         t = rand_int_us(200, 400);
-        v->unk_14 = 0;
+        v->timer2 = 0;
         v->duration = t;
         v->timer = t;
         v->unk_18 = rand_range_us(0.68f, 0.72000003f);
@@ -55,10 +55,10 @@ void spinning_wreck_update_reverse_us(struct Moby *m) {
             bolts_drop_level(m, 1, 0.0f);
             moby_set_state(m, 2, -1);
         }
-        if (timer_tick_us(&v->unk_14) != 0) {
+        if (timer_tick_us(&v->timer2) != 0) {
             r = (f32)v->timer / (f32)v->duration;
             if (v->unk_18 < r && rand_below_us(spinning_wreck_reverse_spark_chance_us) == 0) {
-                v->unk_14 = spinning_wreck_reverse_spark_interval_us;
+                v->timer2 = spinning_wreck_reverse_spark_interval_us;
                 spinning_wreck_throw_sparks_us(m);
             }
             m->rotation.y = angle_wrap_us(m->rotation.y - spinning_wreck_reverse_turn_rate_us * r);

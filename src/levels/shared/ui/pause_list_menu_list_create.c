@@ -46,7 +46,7 @@ void pause_list_menu_list_create(void) {
     cell_row = 0;
     for (row_count = 0; pause_list_menu_rows[row_count].unk_00 > 0; row_count++)
         ;
-    desc.unk_00 = pause_menu_list_buffer_size();
+    desc.buffer_size = pause_menu_list_buffer_size();
     desc.cell_buffer = save_screen_text_buffer(0);
     desc.parent_id = 0x14;
     desc.row_count = 4;
@@ -55,10 +55,10 @@ void pause_list_menu_list_create(void) {
     desc.text_scale = 1.0f;
     desc.list_width = pause_list_menu_top_y;
     desc.row_spacing = pause_list_menu_row_spacing;
-    desc.unk_24[0] = 0.5f;
-    desc.unk_24[1] = 1.0f;
-    desc.unk_24[2] = 1.0f;
-    desc.unk_24[3] = 1.0f;
+    desc.column_x[0] = 0.5f;
+    desc.column_x[1] = 1.0f;
+    desc.column_x[2] = 1.0f;
+    desc.column_x[3] = 1.0f;
     desc.unk_34[0] = 0.79520601f;
     desc.unk_34[1] = 0.0f;
     desc.unk_34[2] = 0.0f;

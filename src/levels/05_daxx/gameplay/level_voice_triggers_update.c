@@ -89,19 +89,19 @@ void level_voice_triggers_update(struct Moby *moby) {
             if (sound_stream_state.channels[1].handle == 0 && sound_stream_state.voice_request == -1 && sound_stream_state.channels[2].handle == 0) {
                 voice_id = -1;
                 if (first_flag == 0) {
-                    if (point_in_cuboid(hero_position, pvars->unk_20, 0) != 0) {
+                    if (point_in_cuboid(hero_position, pvars->cuboid_index2, 0) != 0) {
                         voice_id = pvars->voice_id_2C;
-                        pvars->unk_20 = -1;
-                    } else if (point_in_cuboid(hero_position, pvars->unk_24, 0) != 0) {
+                        pvars->cuboid_index2 = -1;
+                    } else if (point_in_cuboid(hero_position, pvars->cuboid_index3, 0) != 0) {
                         voice_id = pvars->voice_id_30;
-                        pvars->unk_24 = -1;
-                    } else if (point_in_cuboid(hero_position, pvars->unk_28, 0) != 0) {
+                        pvars->cuboid_index3 = -1;
+                    } else if (point_in_cuboid(hero_position, pvars->cuboid_index4, 0) != 0) {
                         voice_id = pvars->voice_id_34;
-                        pvars->unk_28 = -1;
+                        pvars->cuboid_index4 = -1;
                     }
                 }
                 if (voice_id == -1) {
-                    if (D_L05_001DEE78_003CB758 == 0 && point_in_cuboid(hero_position, pvars->unk_14, 0) != 0) {
+                    if (D_L05_001DEE78_003CB758 == 0 && point_in_cuboid(hero_position, pvars->cuboid_index, 0) != 0) {
                         line_index = D_L05_001DEE7C_003CB758;
                         lines[0] = pvars->unk_44;
                         lines[1] = pvars->unk_38;

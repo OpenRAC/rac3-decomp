@@ -18,8 +18,8 @@ typedef struct ArenaItemDispenseVars {
     u8 pad0[0x50];
     s32 slot[8];
     u8 pad70[0x9E - 0x70];
-    u8 unk_9E;
-    u8 unk_9F;
+    u8 mode;
+    u8 index;
 } ArenaItemDispenseVars;
 extern Tab_332098 D_L07_002B0D40_00331958[];
 __asm__(".extern D_L07_002B0D40_00331958, 16");
@@ -38,7 +38,7 @@ extern void sound_stream_queue_add(s32, void *, s32, s32);
  * when one first lights. */
 void arena_items_dispense_us(struct Moby *obj) {
     ArenaItemDispenseVars *vars = obj->pvar;
-    ArenaObstacleGroupVars *ent = D_L07_002B0D40_00331958[vars->unk_9E].ents + vars->unk_9F;
+    ArenaObstacleGroupVars *ent = D_L07_002B0D40_00331958[vars->mode].ents + vars->index;
     s32 flag;
     s32 diff;
     s32 rnd;
@@ -62,7 +62,7 @@ void arena_items_dispense_us(struct Moby *obj) {
         rnd = rand_below_us(8);
         acc = 4;
         for (i = 0; i < 8; i++) {
-            if ((vars->unk_9F & 1) != (i & 1)) {
+            if ((vars->index & 1) != (i & 1)) {
                 continue;
             }
             k = rnd + i;

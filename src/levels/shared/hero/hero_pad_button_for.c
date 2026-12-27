@@ -149,7 +149,7 @@ void hero_camera_update(void) {
             hero_00512E68.look_cam_mode = display_is_50hz_00512E68[0xA4] ? display_is_50hz_00512E68[0xA4] : 2;
             hero_00512E68.unk_16A8 = 1.0f;
             hero_00512E68.unk_16AC = 0;
-            *(s32 *)&((struct Hero *)&hero_00512E68)->unk_16BC = 0;
+            *(s32 *)&((struct Hero *)&hero_00512E68)->pull_back = 0;
         }
     } else if (hero_00512E68.state != 1 && hero_00512E68.state != 29) hero_00512E68.look_cam_mode = 0;
     if (!hero_00512E68.body_kind && hero_00512E68.look_cam_mode == 2) hero_fp_gun_place();
@@ -274,8 +274,8 @@ void hero_fp_gun_place(void) {
     }
     {
     struct Hero *tail = &hero;
-    if (tail->no_hold) tail->unk_16BC = -1.5f;
-    approach_eased(&tail->unk_16B8, tail->unk_16B4, tail->unk_16BC, 0.006f, 0.006f, 0.10000001f);
+    if (tail->no_hold) tail->pull_back = -1.5f;
+    approach_eased(&tail->unk_16B8, tail->unk_16B4, tail->pull_back, 0.006f, 0.006f, 0.10000001f);
     copy_matrix_rows3(tail->aim_matrix, &matrix);
     {
         vu0_q a = *(vu0_q *)&matrix;

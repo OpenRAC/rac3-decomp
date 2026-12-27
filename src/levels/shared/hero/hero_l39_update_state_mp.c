@@ -795,7 +795,7 @@ void hero_l39_update_state_mp(struct MpHero *ratchet) {
                     t = ratchet->timer_32C ? 1 : 7;
                     if (pad_pressed_within(hero_pad_button_for_mp(0x40, ratchet->player_index), t, 0,
                                           ratchet->pad) != 0 &&
-                        !(ratchet->air_frames >= 7 && (s16)ratchet->unk_330 == 0)) {
+                        !(ratchet->air_frames >= 7 && (s16)ratchet->stuck_frames == 0)) {
                         hero_stick_move_mp(ratchet, 0, 1.0f);
                         if (hero_try_jump_mp(ratchet, t, 1) == 0) {
                             if (ratchet->stick_mag > 0.85f) {
@@ -1012,7 +1012,7 @@ void hero_l39_update_state_mp(struct MpHero *ratchet) {
                             break;
                         }
                         if (hero_crouch_jump_check_mp(ratchet) == 0) {
-                            if (pad_pressed_within(0x80, 0xC, 0, ratchet->pad) != 0 && ratchet->unk_46A == 0 &&
+                            if (pad_pressed_within(0x80, 0xC, 0, ratchet->pad) != 0 && ratchet->thrown == 0 &&
                                 ratchet->item_in_hand == 0xA) {
                                 if (ratchet->unk_251C != 0) {
                                     hero_drop_flag_mp(ratchet, 0);
@@ -1164,7 +1164,7 @@ void hero_l39_update_state_mp(struct MpHero *ratchet) {
                         }
                     } else {
                         if (!(u8)LeF_00656F28(ratchet->health, 0.0f)) {
-                            if ((s16)ratchet->unk_330 >= 0x12) {
+                            if ((s16)ratchet->stuck_frames >= 0x12) {
                                 if (hero_try_jump_mp(ratchet, ratchet->timer_32C ? 1 : 5, 0) != 0) {
                                     break;
                                 }

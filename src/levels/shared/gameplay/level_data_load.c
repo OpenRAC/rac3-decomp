@@ -229,11 +229,11 @@ char *level_data_load(int reload)
         if (frame_time_scale_mp != 1.0f)
             set_video_timing_mp(0);
     }
-    coll_result.vram_upload_buffer = vram_upload_buffer_mp;
-    coll_result.unk_08 = D_L39_0024BBC0;
-    coll_result.unk_0C = 0;
-    coll_result.unk_10 = 0;
-    coll_result.next = 0;
+    coll_result.joint_places = vram_upload_buffer_mp;
+    coll_result.posed_mobys = D_L39_0024BBC0;
+    coll_result.next_posed_moby = 0;
+    coll_result.flags = 0;
+    coll_result.next_hit = 0;
     zero_qwords(D_L39_00276720, 0x1C000);
     zero_qwords(D_L39_00292720, 0xC0);
 

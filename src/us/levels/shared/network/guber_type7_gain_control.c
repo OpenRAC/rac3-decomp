@@ -6,9 +6,9 @@
 /* localdecomp:start func_L39_0066B030 */
 typedef struct {
     s32 pad0;
-    s32 unk_04;
+    s32 owner;
     u8 pad8[0x2C];
-    s32 unk_34;
+    s32 held_by;
     u8 pad38[0x18];
     u8 sequence;
 } ControlledGuber;
@@ -20,9 +20,9 @@ extern ControlGrantNetState mp_network_state_us;
 void guber_type7_gain_control_us(ControlledGuber *target, u8 sequence, u8 sender) {
     if (guber_type7_accept_event(target, sequence, sender) != 0) {
         target->sequence = sequence;
-        if (target->unk_34 != mp_network_state_us.unk_08) {
-            target->unk_34 = mp_network_state_us.unk_08;
-            target->unk_04 = mp_network_state_us.unk_08;
+        if (target->held_by != mp_network_state_us.unk_08) {
+            target->held_by = mp_network_state_us.unk_08;
+            target->owner = mp_network_state_us.unk_08;
             guber_owned_add(target, 0);
         }
     }

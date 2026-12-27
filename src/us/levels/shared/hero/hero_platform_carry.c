@@ -21,7 +21,7 @@ extern f32 fast_atan2_us(f32, f32);
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0x3C];
-    /* 0x3C */ s32 unk_3C;
+    /* 0x3C */ s32 collision_flags;
 } HeroPlatformCarryObj;
 
 
@@ -124,7 +124,7 @@ void hero_platform_carry_us(void)
                 moby_carry_pose(((struct Hero *)hero_00511B50())->body_moby, ((struct Hero *)hero_00511B50())->platform, &t20, hero_00511B50() + 0x90, &t20, &t40);
                 moby_pin_set(((struct Hero *)hero_00511B50())->body_moby, ((struct Hero *)hero_00511B50())->platform, hero_00511B50() + 0x500, hero_00511B50() + 0x90, hero_00511B50() + 0x370, &t40);
                 moby_pin_set(((struct Hero *)hero_00511B50())->body_moby, ((struct Hero *)hero_00511B50())->platform, &t20, hero_00511B50() + 0x90, hero_00511B50() + 0x390, &t40);
-            } else if (obj->unk_3C & 4) {
+            } else if (obj->collision_flags & 4) {
                 moby_pin_set(((struct Hero *)hero_00511B50())->body_moby, ((struct Hero *)hero_00511B50())->platform, hero_00511B50() + 0x80, hero_00511B50() + 0x90, hero_00511B50() + 0x370, &t20);
             } else {
                 moby_carry_pose(((struct Hero *)hero_00511B50())->body_moby, ((struct Hero *)hero_00511B50())->platform, hero_00511B50() + 0x80, hero_00511B50() + 0x90, &t30, &t40);
@@ -154,7 +154,7 @@ void hero_platform_carry_us(void)
         s32 fl;
         f32 len = vec_length_xy_us((void *)(hero_00511B50() + 0x3B0));
 
-        fl = obj->unk_3C;
+        fl = obj->collision_flags;
         b0 = ((struct Hero *)hero_00511B50())->platform_last_carry.z;
         b4 = len;
         if (!(fl & 2)) {

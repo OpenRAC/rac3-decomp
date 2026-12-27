@@ -17,8 +17,8 @@ void tyhrranoid_saucer_respawn_us(struct Moby *obj) {
     struct TyhrranoidSaucerVars *v = m->pvar;
     struct MobyClass *model;
     s32 value;
-    v->damage.unk_2E = 0;
-    v->damage.unk_30 = 0;
+    v->damage.swallowed = 0;
+    v->damage.sucked_in = 0;
     v->damage.infected = 0;
     qzero(&m->rotation);
     model = m->pclass;

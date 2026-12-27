@@ -105,7 +105,7 @@ void vidcomic_flying_charger_update(struct Moby *moby) {
     case 1: {
         f32 ratchet_yaw, yaw_gap, phase;
         if (moby_state_entered(moby) != 0) {
-            pvars->unk_7C = vidcomic_charger_wait_frames_l36;
+            pvars->timer = vidcomic_charger_wait_frames_l36;
         }
         vec_sub_ba(&delta, hero_position, &moby->position);
         vec_set_length(&delta, &delta, 1.0f);
@@ -120,7 +120,7 @@ void vidcomic_flying_charger_update(struct Moby *moby) {
         pvars->rotation_x = vidcomic_charger_rest_pitch_l36;
         scale = lerp(vidcomic_charger_wait_accel_l36, vidcomic_charger_wait_accel_l36, fast_cos(angle_wrap_front(phase)) * 0.5f + 0.5f);
         k = D_L36_001DEAA8;
-        if (timer_tick(&pvars->unk_7C) != 0) {
+        if (timer_tick(&pvars->timer) != 0) {
             moby_set_state(moby, 2, -1);
         }
         break;
@@ -130,7 +130,7 @@ void vidcomic_flying_charger_update(struct Moby *moby) {
     case 2:
         if (moby_state_entered(moby) != 0) {
             moby_play_sound(1, 0, moby);
-            pvars->unk_7C = 0;
+            pvars->timer = 0;
             vec_sub_ba(&delta, hero_position, &moby->position);
             vec_set_length(&delta, &delta, vec_length(&delta) + vidcomic_charger_overshoot_distance_l36);
             vec_add_ab(&pvars->unk_60, &delta, &moby->position);
@@ -141,8 +141,8 @@ void vidcomic_flying_charger_update(struct Moby *moby) {
         if (coll_line(&point0, &point1, 2, moby, 0) == 0) {
             break;
         }
-        if (pvars->unk_7C == 0) {
-            pvars->unk_7C = 1;
+        if (pvars->timer == 0) {
+            pvars->timer = 1;
             moby_play_sound(2, 0, moby);
         }
         if (vidcomic_charger_stun_hit_ratio_l36 < vec_distance(coll_contact_point_vidcomic_l36, (u8 *)&point1) / vec_distance((u8 *)&point0, (u8 *)&point1)) {
@@ -154,7 +154,7 @@ void vidcomic_flying_charger_update(struct Moby *moby) {
     case 3:
         if (moby_state_entered(moby) != 0) {
             s32 hits_left;
-            pvars->unk_7C = vidcomic_charger_stun_frames_l36;
+            pvars->timer = vidcomic_charger_stun_frames_l36;
             hits_left = pvars->hits_left - 1;
             pvars->hits_left = hits_left;
             if (hits_left <= 0) {
@@ -163,7 +163,7 @@ void vidcomic_flying_charger_update(struct Moby *moby) {
         }
         k = 0.0f;
         scale = k;
-        if (pvars->unk_7C % vidcomic_charger_shake_period_l36 < vidcomic_charger_shake_frames_l36) {
+        if (pvars->timer % vidcomic_charger_shake_period_l36 < vidcomic_charger_shake_frames_l36) {
             f32 lim = vidcomic_charger_shake_pitch_max_l36;
             f32 y = pvars->rotation_x + vidcomic_charger_shake_pitch_step_l36;
             pvars->rotation_x = y;
@@ -173,7 +173,7 @@ void vidcomic_flying_charger_update(struct Moby *moby) {
         } else {
             pvars->rotation_x = vidcomic_charger_rest_pitch_l36;
         }
-        if (timer_tick(&pvars->unk_7C) != 0) {
+        if (timer_tick(&pvars->timer) != 0) {
             moby_set_state(moby, 5, -1);
         }
         break;
@@ -186,11 +186,11 @@ void vidcomic_flying_charger_update(struct Moby *moby) {
         break;
     case 4:
         if (moby_state_entered(moby) != 0) {
-            pvars->unk_7C = vidcomic_charger_recover_frames_l36;
+            pvars->timer = vidcomic_charger_recover_frames_l36;
         }
         k = 0.0f;
         scale = k;
-        if (timer_tick(&pvars->unk_7C) != 0) {
+        if (timer_tick(&pvars->timer) != 0) {
             moby_set_state(moby, 0x42, -1);
         }
         break;
@@ -204,29 +204,29 @@ void vidcomic_flying_charger_update(struct Moby *moby) {
     /* Patrol: flies to random points in the hero's plane, bouncing off what it hits. */
     case 5:
         if (moby_state_entered(moby) != 0) {
-            pvars->unk_7C = 0;
+            pvars->timer = 0;
             moby_play_sound(1, 0, moby);
             moby->state_time = 0;
         }
         scale = vidcomic_charger_patrol_accel_l36;
         k = D_L36_001DEAB0;
-        timer_tick(&pvars->unk_90);
+        timer_tick(&pvars->timer2);
         hit = coll_line(&point0, &point1, 2, moby, 0);
-        if (hit != 0 || pvars->unk_90 != 0) {
+        if (hit != 0 || pvars->timer2 != 0) {
             vec_sub_ba(&back, &point0, &point1);
             vec_add_ab(&pvars->unk_60, &point0, &back);
             vec_scale(&pvars->velocity, &back, vec3_dot(&back, &pvars->velocity) / vec3_dot(&back, &back));
-            pvars->unk_7C = 0;
+            pvars->timer = 0;
             if (hit != 0) {
-                pvars->unk_90 = vidcomic_charger_bounce_frames_l36;
+                pvars->timer2 = vidcomic_charger_bounce_frames_l36;
             }
             pvars->rotation_x = vidcomic_charger_rest_pitch_l36;
         } else {
-            if (pvars->unk_7C == 0) {
+            if (pvars->timer == 0) {
                 pvars->unk_60.x = rand_range(pvars->unk_80, pvars->unk_84);
                 pvars->unk_60.y = ((struct HoloPulseVars *)hero_position)->previous_pos_0.y;
                 pvars->unk_60.z = pvars->unk_88;
-                pvars->unk_7C = 1;
+                pvars->timer = 1;
             }
             if (fast_cos(pvars->ratchet_yaw) < 0.0f) {
                 if (0.0f < fast_cos(angle_wrap_front(pvars->ratchet_yaw + vidcomic_charger_patrol_spin_step_l36))) {
@@ -299,7 +299,7 @@ void vidcomic_particle_jet_update(struct Moby *moby) {
     struct VidcomicParticleJetVars *pvars = moby->pvar;
     switch (moby->state) {
     case 0:
-        pvars->unk_10 = vidcomic_jet_winddown_frames_l36;
+        pvars->timer = vidcomic_jet_winddown_frames_l36;
         pvars->unk_0C = 0;
         moby->in_view = 0;
         moby->mode_flags |= 1;
@@ -317,7 +317,7 @@ void vidcomic_particle_jet_update(struct Moby *moby) {
             moby->collision = moby->pclass->collision;
             moby_set_state(moby, 1, -1);
         }
-        if (timer_tick(&pvars->unk_10) == 0) {
+        if (timer_tick(&pvars->timer) == 0) {
             vidcomic_particle_jet_emit(moby);
         }
         break;

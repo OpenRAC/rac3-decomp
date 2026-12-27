@@ -180,7 +180,7 @@ void vidcomic_enemy_spawner_update(struct Moby *moby) {
         pvars->unk_8E8++;
         cycle_frame = pvars->unk_8E8 % pvars->unk_8D4;
         wave_active = 0;
-        if (point_in_cuboid(hero_position, pvars->unk_8D0, 0) != 0 && moby_is_triggered(moby) == 0) {
+        if (point_in_cuboid(hero_position, pvars->cuboid_index, 0) != 0 && moby_is_triggered(moby) == 0) {
             for (i = 0; i < 4; i++) {
                 if (pvars->e[i].id != -1 && pvars->e[i].start <= cycle_frame && cycle_frame <= pvars->e[i].end) {
                     s32 *slots = pvars->slot;

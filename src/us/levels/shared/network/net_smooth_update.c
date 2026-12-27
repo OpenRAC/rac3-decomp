@@ -74,13 +74,13 @@ void net_smooth_update_us(NetSmoothTrack *k, vu0_q *vec, s32 *tp) {
         net_smooth_add_sample(k, &k->unk_110[k->pend_index], k->pend[k->pend_index], 1);
     }
     old90 = k->unk_90;
-    pA = &k->unk_A0;
+    pA = &k->velocity;
     oldA0 = *pA;
     d = vec_distance_us(&k->unk_80, &k->unk_90);
     if (now < k->unk_F8) {
         k->distance = d;
     } else if (((u8)k->unk_148 ^ 1) & 1) {
-        if (d < 0.2f || (0.0f < k->distance && k->distance < d && k->distance < vec_length_us(&k->unk_A0))) {
+        if (d < 0.2f || (0.0f < k->distance && k->distance < d && k->distance < vec_length_us(&k->velocity))) {
             k->distance = 0.0f;
             k->unk_148 |= 1;
         } else {
@@ -97,7 +97,7 @@ void net_smooth_update_us(NetSmoothTrack *k, vu0_q *vec, s32 *tp) {
         f32 s70;
         f32 l70;
         f32 c70;
-        l70 = vec_length_xy_us(&k->unk_A0);
+        l70 = vec_length_xy_us(&k->velocity);
         c70 = k->unk_F0[6] * (1.0f / 60.0f);
         s70 = l70;
         if (c70 < l70) {
@@ -107,8 +107,8 @@ void net_smooth_update_us(NetSmoothTrack *k, vu0_q *vec, s32 *tp) {
         if (s70 < 0.0f) {
             s70 = 0.0f;
         }
-        set_vector_length_xy_us(&k->unk_A0, &k->unk_A0, s70);
-        vec_add_ab(&k->unk_90, &k->unk_90, &k->unk_A0);
+        set_vector_length_xy_us(&k->velocity, &k->velocity, s70);
+        vec_add_ab(&k->unk_90, &k->unk_90, &k->velocity);
     } else if (k->unk_148 & 1) {
         f32 s74;
         tt = now - k->t[(k->idx + 1) % 2];
@@ -121,7 +121,7 @@ void net_smooth_update_us(NetSmoothTrack *k, vu0_q *vec, s32 *tp) {
         k->unk_90.z = 0.0f;
         z = p50.z;
         p50.z = 0.0f;
-        len = vec_length_xy_us(&k->unk_A0);
+        len = vec_length_xy_us(&k->velocity);
         cap = cap * (1.0f / 60.0f);
         s74 = len;
         if (cap < len) {
@@ -150,7 +150,7 @@ void net_smooth_update_us(NetSmoothTrack *k, vu0_q *vec, s32 *tp) {
         k->unk_90.z = 0.0f;
         z = p50.z;
         p50.z = 0.0f;
-        len = vec_length_xy_us(&k->unk_A0);
+        len = vec_length_xy_us(&k->velocity);
         cap = cap * (1.0f / 60.0f);
         s78 = len;
         if (cap < len) {
@@ -171,9 +171,9 @@ void net_smooth_update_us(NetSmoothTrack *k, vu0_q *vec, s32 *tp) {
     if (now != k->elapsed) {
         f32 inv;
         inv = 1.0f / ((f32)(now - k->elapsed) / (video_frame_seconds_us * 1000.0f));
-        vec_sub_ab(&k->unk_A0, &old90, &k->unk_90);
-        fe_func_0038CE20(&k->unk_A0, &k->unk_A0, inv);
-        vec_sub_ba(&k->unk_B0, &oldA0, &k->unk_A0);
+        vec_sub_ab(&k->velocity, &old90, &k->unk_90);
+        fe_func_0038CE20(&k->velocity, &k->velocity, inv);
+        vec_sub_ba(&k->unk_B0, &oldA0, &k->velocity);
         fe_func_0038CE20(&k->unk_B0, &k->unk_B0, inv);
         k->elapsed = now;
     }

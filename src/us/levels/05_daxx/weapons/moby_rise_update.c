@@ -9,8 +9,8 @@ extern void moby_set_state(s32, s32, s32);
 
 /* localdecomp:start func_L05_003614F8 */
 typedef struct MobyRiseVars {
-    f32 unk_00;
-    s32 unk_04;
+    f32 goal_z;
+    s32 z_speed;
     f32 unk_08;
     s32 sound;
 } MobyRiseVars;
@@ -50,7 +50,7 @@ void moby_rise_update_us(struct Moby *a0) {
             }
         }
     } else {
-        if (a0->position.z < p->unk_00) {
+        if (a0->position.z < p->goal_z) {
             if (p->sound == -1) {
                 p->sound = moby_play_sound_us(0, 4, a0);
             } else {
@@ -61,7 +61,7 @@ void moby_rise_update_us(struct Moby *a0) {
             }
             t = D_001DDA78_sda;
             u = D_001DDA7C_sda;
-            approach_eased_us(&a0->position.z, &p->unk_04, p->unk_00, t, t, u);
+            approach_eased_us(&a0->position.z, &p->z_speed, p->goal_z, t, t, u);
         } else {
             w = p->sound;
             if (w != -1) {

@@ -42,7 +42,7 @@ void wrench_spark_burst_us(f32 *position, s32 count)
 
     if (hero->giant_clank != 0) { /* Giant Clank */
         state = hero->state;
-        /* the combo, 0x20, the grind attack, 0x72 and the jump attack: an explosion at struct SoundSlot 0.5 */
+        /* the combo, 0x20, the grind attack, 0x72 and the jump attack: an explosion at S 0.5 */
         if (state == 0x13 || state == 0x20 || state == 0x2A || state == 0x72 || state == 0x14) {
             explosion_spawn_us(position, 0, 10, 10, 10, 20, 0, 1, 0.5f, 0.0f, 0.0f, 2.0f,
                               0, 1, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,

@@ -1,20 +1,17 @@
 #include "common.h"
 #include "names/levels/shared.h"
 #include "names/variants/levels/shared/enemies/two_post_enemy_common_update.h"
+#include "structs/enemy.h"
 #include "vu0.h"
 #include "structs/moby.h"
 
 typedef struct {
-    u8 unk_00[0x30];
-    u8 damage_record[0x0E];
-    u8 unk_3E;
-    u8 unk_3F[0x5E - 0x3F];
-    u8 unk_5E;
-    u8 unk_5F;
-    u8 unk_60[0x160 - 0x60];
-    u8 unk_160[0x304 - 0x160];
-    s32 zone;
-    f32 scale;
+    /* 0x000 */ u8  unk_00[0x30];
+    /* 0x030 */ struct DamageRecord damage;
+    /* 0x070 */ u8 unk_70[0xF0];
+    /* 0x160 */ u8  unk_160[0x304 - 0x160];
+    /* 0x304 */ s32  zone;
+    /* 0x308 */ f32  scale;
 } S_Vars3A1638;
 
 /* localdecomp:start func_L08_003A3380 */
@@ -39,19 +36,19 @@ s32 two_post_enemy_common_update(struct Moby *moby) {
             return 1;
         }
     }
-    if (pvars->unk_3E == 2) goto special;
+    if (pvars->damage.life_state == 2) goto special;
     if (enemy_take_hit(moby, pvars->unk_160, 0, 0, 0) != 0) {
         moby_group_flag_same_class(moby);
     }
-    enemy_infection_update(moby, pvars->damage_record, 0);
-    if (pvars->unk_5E != 0) {
+    enemy_infection_update(moby, &pvars->damage.health, 0);
+    if (pvars->damage.swallowed != 0) {
 special:
         enemy_death_8c4(moby);
         return 1;
     }
     /* The byte at +0x5F is probably the infected flag: it moves the enemy to another team and
        changes which teams it targets. */
-    if (pvars->unk_5F != 0) {
+    if (pvars->damage.infected != 0) {
         enemy_roster_add(moby, 5);
         enemy_find_target(moby, pvars->zone, 0, 0, 0, 0, 3, 0, 0, 0, pvars->scale, 10.0f, 1.0f);
     } else {

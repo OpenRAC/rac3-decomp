@@ -349,7 +349,7 @@ void wave_enemy_update(struct Moby *moby)
             }
             if (free != 0) {
                 *(vu0_q *)&vars->target = *(vu0_q *)&moby->position = *(vu0_q *)&vars->unk_2B0 = *(vu0_q *)&node->pos;
-                ((EnemyWaveSetView *)&moby->position)->v[2] = raycast_down_height_front(&moby->position, 0, 0, 0.5f) + vars->unk_70;
+                ((EnemyWaveSetView *)&moby->position)->v[2] = raycast_down_height_front(&moby->position, 0, 0, 0.5f) + vars->walker_radius;
                 wave_enemy_alive_count += 1;
                 if (wave_enemy_spawns_left > 0) {
                     wave_enemy_spawns_left -= 1;
@@ -440,32 +440,32 @@ void wave_enemy_init(struct Moby *moby)
     vars->unk_160.unk_3C = 0.15f;
     vars->unk_160.unk_30 = 0.5f;
     vars->unk_160.unk_34 = 0.5f;
-    if (vars->unk_34 == 0) {
-        vars->unk_34 = 1;
-        vars->unk_30 = 1.0f;
+    if (vars->damage.max_health == 0) {
+        vars->damage.max_health = 1;
+        vars->damage.health = 1.0f;
     }
-    vars->unk_74 = -wave_enemy_ground_offset;
-    vars->unk_A0 = 0.08726646f;
-    vars->unk_A8 |= 0x514;
-    vars->unk_78 = 20.0f;
-    vars->unk_7C = 20.0f;
-    vars->unk_80 = 1.5707964f;
-    vars->unk_A4 = 0.5f;
-    vars->unk_70 = wave_enemy_ground_offset;
+    vars->clearance = -wave_enemy_ground_offset;
+    vars->turn_limit = 0.08726646f;
+    vars->walker_flags |= 0x514;
+    vars->step_up = 20.0f;
+    vars->step_down = 20.0f;
+    vars->max_slope = 1.5707964f;
+    vars->stop_distance = 0.5f;
+    vars->walker_radius = wave_enemy_ground_offset;
     vars->unk_9C = 0;
     walker_set_params(moby, wave_enemy_acceleration, wave_enemy_top_speed, wave_enemy_turn_acceleration, wave_enemy_top_turn);
     vars->unk_244 = rand_angle() * 0.5f;
     vars->unk_240 = 0;
     vars->unk_24C = 0;
     vars->unk_250 = 0;
-    vars->unk_254 = 0;
-    vars->unk_25C = 0.0f;
+    vars->heading = 0;
+    vars->angle = 0.0f;
     qzero(vars->unk_2B0);
     qzero(vars->unk_2C0);
     qzero(vars->unk_2D0);
     vars->unk_2A4 = 0;
     vars->unk_2A0 = 0;
-    vars->unk_2AC = -1;
+    vars->current_node = -1;
     joint_layer_hook(moby, 0, (u8 *)&vars->layer);
     wave_enemy_aggression = 0.5f;
     wave_enemy_attacking_count = 0;

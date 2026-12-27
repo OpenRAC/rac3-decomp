@@ -78,7 +78,7 @@ void bouncing_bomb_move_us(struct Moby *obj) {
         hit = collision->moby;
         if (hit != 0) {
         hit_test:
-            if ((u32)(hit->unk_AA - 0x109E) < 2) {
+            if ((u32)(hit->oclass - 0x109E) < 2) {
                 goto finish;
             }
             if (hit == obj->parent) {

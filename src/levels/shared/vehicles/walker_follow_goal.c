@@ -45,17 +45,17 @@ s32 walker_follow_goal(struct Moby *moby, void *goal, f32 speed) {
     if (g != walker->last_frame) {
         flags = walker->flags;
         walker->flags = flags | 4;
-        *(s32 *)&walker->height.z = 0;
-        walker->unk_98 = walker->unk_94;
-        walker->unk_94 = 0;
+        *(s32 *)&walker->velocity.z = 0;
+        walker->last_status = walker->status;
+        walker->status = 0;
         pos = *(vu0_v4 *)&moby->position;
         t = walker->last_frame;
         if (g - t >= 2 || t == 0) {
             walker_probe_ground(moby, walker, 0.0f);
-            walker->top = 0.0f;
+            walker->turn_speed = 0.0f;
             walker->unk_EA = 0xFF;
-            walker->unk_9C &= ~2;
-            walker->timer = 0;
+            walker->state &= ~2;
+            walker->blocked_frames = 0;
         }
         walker->last_frame = frame_counter;
         walker_move_and_collide(moby, walker, &pos, &out);
@@ -64,6 +64,6 @@ s32 walker_follow_goal(struct Moby *moby, void *goal, f32 speed) {
         walker_timer_stop();
         walker->flags = flags;
     }
-    return walker->unk_94;
+    return walker->status;
 }
 /* localdecomp:end func_L40_003F1E48 */

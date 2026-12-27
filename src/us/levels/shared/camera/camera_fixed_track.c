@@ -167,7 +167,7 @@ void camera_fixed_track_us(struct CameraFixedTrackRecord *a)
 
         owner = ((CameraFixedTrackEnt *)ent)->owner;
         owner->unk_30 = v0;
-        sub = owner->unk_70;
+        sub = owner->follow_block;
         s180 = &sub->unk_180;
         s20 = &sub->unk_10[16];
         s60 = &sub->unk_60;

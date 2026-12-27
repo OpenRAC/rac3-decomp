@@ -98,7 +98,7 @@ void camera_blend_start(struct CameraBlendCam2 *cam) {
             vec_set_length((s32)&axes[0],camera->unk_240+0xC0,1.0f);
             vec_set_length((s32)&axes[1],camera->unk_240+0xD0,1.0f);
             vec_set_length((s32)&axes[2],camera->unk_240+0xE0,1.0f);
-            camera_blend_orbit_setup(camera->unk_310,(u8 *)cam+0x30,camera->unk_50+0x30,&axes[0],&axes[1],&axes[2]);
+            camera_blend_orbit_setup(camera->unk_310,(u8 *)cam+0x30,camera->rgb+0x30,&axes[0],&axes[1],&axes[2]);
             matrix_rotation_to_quaternion(&camera->quat_350,cam);
             camera->quat_370=camera->quat_350;
         }

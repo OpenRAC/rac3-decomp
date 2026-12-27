@@ -786,7 +786,7 @@ void hero_l39_update_state_mp_us(struct MpHero *s) {
                     t = s->timer_32C ? 1 : 9;
                     if (pad_pressed_within(hero_pad_button_for_mp_us(0x40, s->player_index), t, 0,
                                           s->pad) != 0 &&
-                        !(s->air_frames >= 8 && (s16)s->unk_330 == 0)) {
+                        !(s->air_frames >= 8 && (s16)s->stuck_frames == 0)) {
                         hero_stick_move_mp(s, 0, 1.0f);
                         if (hero_try_jump_mp_us(s, t, 1) == 0) {
                             if (s->stick_mag > 0.85f) {
@@ -1001,7 +1001,7 @@ void hero_l39_update_state_mp_us(struct MpHero *s) {
                             break;
                         }
                         if (hero_crouch_jump_check_mp_us(s) == 0) {
-                            if (pad_pressed_within(0x80, 0xF, 0, s->pad) != 0 && s->unk_46A == 0 &&
+                            if (pad_pressed_within(0x80, 0xF, 0, s->pad) != 0 && s->thrown == 0 &&
                                 s->item_in_hand == 0xA) {
                                 if (s->unk_251C != 0) {
                                     hero_drop_flag_mp_us(s, 0);
@@ -1153,7 +1153,7 @@ void hero_l39_update_state_mp_us(struct MpHero *s) {
                         }
                     } else {
                         if (!(u8)LeF_00656F28(s->health, 0.0f)) {
-                            if ((s16)s->unk_330 >= 0x15) {
+                            if ((s16)s->stuck_frames >= 0x15) {
                                 if (hero_try_jump_mp_us(s, s->timer_32C ? 1 : 6, 0) != 0) {
                                     break;
                                 }

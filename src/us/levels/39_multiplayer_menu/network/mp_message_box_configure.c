@@ -8,10 +8,10 @@ typedef struct {
     char _p0[0x114];
     MpMessageBoxButton *unk_114[6];
     char _p12C[0x180];
-    s32 unk_2AC;
+    s32 button_count;
     f32 is_tall;
     u8 box_size;
-    u8 unk_2B5;
+    u8 close_on_disconnect;
 } MpMessageBoxScreen;
 
 /* Sets six slot object states from the bits of arg1: stores the count of set bits, arg3 and arg2,
@@ -21,10 +21,10 @@ void mp_message_box_configure_us(MpMessageBoxScreen *box, s32 buttons, u8 box_si
     MpMessageBoxButton *o;
     s32 b0 = buttons & 1;
 
-    box->unk_2AC = ((buttons >> 5) & 1) + (((buttons >> 4) & 1) + (((buttons >> 3) & 1) + (((buttons >> 2) & 1) + (((buttons >> 1) & 1) + b0))));
+    box->button_count = ((buttons >> 5) & 1) + (((buttons >> 4) & 1) + (((buttons >> 3) & 1) + (((buttons >> 2) & 1) + (((buttons >> 1) & 1) + b0))));
     box->is_tall = is_tall;
     box->box_size = box_size;
-    box->unk_2B5 = (buttons >> 6) & 1;
+    box->close_on_disconnect = (buttons >> 6) & 1;
     o = box->unk_114[0];
     o->unk_60->unk_1C(o, b0 == 1 ? 3 : 0, 0);
     o = box->unk_114[1];

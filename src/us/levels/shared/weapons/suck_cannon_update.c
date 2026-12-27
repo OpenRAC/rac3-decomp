@@ -34,7 +34,7 @@ typedef struct {
 } H_00362758;
 typedef struct {
     /* 0x00 */ u8 unk_00;
-    /* 0x01 */ u8 unk_01;
+    /* 0x01 */ u8 level;
     /* 0x02 */ u8 pad2[0x6A];
     /* 0x6C */ f32 kind;
     /* 0x70 */ u8 pad70[0x80];
@@ -147,7 +147,7 @@ void suck_cannon_update_us(struct Moby *o) {
         s->slot = AcquireEntitySlot(o, 0, &slot_reused);
         *(void * *)&s->model_data = entity_slot_data(o->oclass, s->slot);
     }
-    b1 = D_L01_002C5640_003619C8[D_001425C0_003619C8[0x87]].unk_01;
+    b1 = D_L01_002C5640_003619C8[D_001425C0_003619C8[0x87]].level;
     if (b1 == 0) {
         D_L01_001DD7D0 = 10;
     } else if (b1 == 1) {
@@ -309,7 +309,7 @@ l4cc:
                 suck_take_in_sparkles_us(o);
                 func_0039FE80_003619C8(2, 0, o);
                 row = (Row *)(D_001425C0_003619C8[0x87] * sizeof(Row) + (s32)D_L01_002C5640_003619C8);
-                if (row->unk_01 >= 4) {
+                if (row->level >= 4) {
                     agent_comet_spawn(o, s->slot, &v20, &v00, 0, D_L01_001E1BA4_003619C8);
                     D_L01_001E1BA4_003619C8 = 0;
                 } else {

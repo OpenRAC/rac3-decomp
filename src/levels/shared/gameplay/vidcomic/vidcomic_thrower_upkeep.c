@@ -19,7 +19,7 @@ typedef struct {
     u8 pad48[0x60 - 0x48];
     vu0_v4 unk_60;
     u8 pad70[0x74 - 0x70];
-    s32 unk_74;
+    s32 timer;
     u8 pad78[0x80 - 0x78];
     void *moby;
     u8 pad84[0xA0 - 0x84];
@@ -60,11 +60,11 @@ void vidcomic_thrower_upkeep(struct Moby *moby) {
     struct MobyHit *hit = damage_queue_get(moby, 0x10000, 0);
     vu0_v4 knockback;
 
-    timer_tick(&vars->unk_74);
+    timer_tick(&vars->timer);
     moby_colour_pulse_update(moby, vars->pulse);
     if (hit != 0) {
         moby->hit = 0xFF;
-        if (hit->damage > 0.0f && moby->state != 0x42 && moby->state != 1 && vars->unk_74 == 0) {
+        if (hit->damage > 0.0f && moby->state != 0x42 && moby->state != 1 && vars->timer == 0) {
             if (vars->moby != 0) {
                 vidcomic_shot_remove(vars->moby);
                 vars->moby = 0;
@@ -74,7 +74,7 @@ void vidcomic_thrower_upkeep(struct Moby *moby) {
             } else {
                 vars->unk_00 -= hit->damage;
             }
-            vars->unk_74 = 12;
+            vars->timer = 12;
             vars->unk_47 = 0xFF;
             moby_hit_flash_start_front(moby, vars->pulse);
             moby_play_sound(5, 0, moby);

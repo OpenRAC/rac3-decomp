@@ -21,7 +21,7 @@ void duck_v5_spawn_us(void) {
             p->unk_14 = rand_range_us(-0.65f, 0.65f);
             p->unk_18 = rand_range_us(0.3f, 1.0f);
             p->unk_1C = 1.0f;
-            p->unk_24 = rand_range_us(0.0872664675f, 0.159988523f);
+            p->angle = rand_range_us(0.0872664675f, 0.159988523f);
             break;
         }
         p++;

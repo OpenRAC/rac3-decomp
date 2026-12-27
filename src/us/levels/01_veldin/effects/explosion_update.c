@@ -15,7 +15,7 @@ typedef struct {
     f32 unk_0C;
     s16 type;
     u8 pad12[2];
-    s16 unk_14;
+    s16 timer;
     s16 unk_16;
     u8 pad18[0x2C - 0x18];
     s32 unk_2C;
@@ -28,7 +28,7 @@ typedef struct {
     u8 pad3E[0x58 - 0x3E];
     s32 grow_max;
     u8 pad5C[4];
-    s32 unk_60;
+    s32 color;
 } Fx_L01_003302F8;
 
 
@@ -186,7 +186,7 @@ void explosion_update_us(struct Moby *obj) {
                 n = (s32)rand_range_signed_us(2.0f, 5.0f);
                 vec_rotate_axis_us(v40, v30, v10, a);
                 vec_set_length_us(v40, v40, p->unk_0C * 0.25f);
-                o = particle_spawn_sprite_us((u8 *)&obj->position, v40, rand_int_us(20, 27), p->unk_60, n, 0x4F, 0, p->unk_0C * 231000.0f,
+                o = particle_spawn_sprite_us((u8 *)&obj->position, v40, rand_int_us(20, 27), p->color, n, 0x4F, 0, p->unk_0C * 231000.0f,
                                       p->unk_0C * 252000.016f, 0.0f, 1);
                 if (o != 0) {
                     o->texture = *particle_type_textures_us.unk_170;
@@ -215,7 +215,7 @@ void explosion_update_us(struct Moby *obj) {
                     vec_rotate_axis_us(v50, v40, v10, a);
                     vec_set_length_us(v50, v50, rand_range_us(5.0f, 9.0f) * 0.0166666675f * p->unk_0C);
                     if (m % 3 == 0) {
-                        o = particle_spawn_sprite_us(v20, v50, rand_int_us(20, 27), p->unk_60, n2, 0x4F, 0, p->unk_0C * 231000.0f,
+                        o = particle_spawn_sprite_us(v20, v50, rand_int_us(20, 27), p->color, n2, 0x4F, 0, p->unk_0C * 231000.0f,
                                               p->unk_0C * 252000.016f, 0.0f, 1);
                         if (o != 0) {
                             o->texture = *particle_type_textures_us.unk_170;
@@ -228,7 +228,7 @@ void explosion_update_us(struct Moby *obj) {
                     n3 = (s32)rand_range_signed_us(2.0f, 5.0f);
                     vec_rotate_axis_us(v50, v40, v10, a);
                     vec_set_length_us(v50, v50, p->unk_0C * 0.25f);
-                    o = particle_spawn_sprite_us(v20, v50, rand_int_us(20, 27), p->unk_60, n3, 0x4F, 0, p->unk_0C * 231000.0f,
+                    o = particle_spawn_sprite_us(v20, v50, rand_int_us(20, 27), p->color, n3, 0x4F, 0, p->unk_0C * 231000.0f,
                                           p->unk_0C * 252000.016f, 0.0f, 1);
                     if (o != 0) {
                         o->texture = *particle_type_textures_us.unk_170;
@@ -237,7 +237,7 @@ void explosion_update_us(struct Moby *obj) {
                 }
             }
         }
-        timer_tick_short_us(&p->unk_14);
+        timer_tick_short_us(&p->timer);
         draw_callback_add(D_L01_003317C8, obj);
     } else {
         moby_remove_us(obj);

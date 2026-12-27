@@ -137,7 +137,7 @@ void overlay_draw(void) {
         p = s;
         while (*p >= 2) p++;
         while (*p == 1) { *p = 0; p++; }
-        id = overlay_dialog_003E17D0.unk_44 ? 0 : 0x8DE;
+        id = overlay_dialog_003E17D0.input_delay ? 0 : 0x8DE;
         mem_set(&box_template, 0, 0x1C);
         box_template.unk_02 = screen_height;
         box_template.unk_04 = 0x4C;
@@ -158,7 +158,7 @@ void overlay_draw(void) {
         char *str;
         if (overlay_dialog_003E17D0.unk_5C <= 0) break;
         t = text_get_alternate(overlay_dialog_003E17D0.unk_80 ? 0x1B3 : 0x1B2);
-        id = overlay_dialog_003E17D0.unk_44 ? 0 : 0x8DE;
+        id = overlay_dialog_003E17D0.input_delay ? 0 : 0x8DE;
         mem_set(&box_template_2, 0, 0x1C);
         box_template_2.unk_02 = screen_height;
         box_template_2.unk_04 = 0x4C;
@@ -236,7 +236,7 @@ void overlay_draw(void) {
             break;
         case 3:
             text = text_get_alternate(0x194);
-            id2 = overlay_dialog_003E17D0.unk_44 ? 0 : 0x8DE;
+            id2 = overlay_dialog_003E17D0.input_delay ? 0 : 0x8DE;
             break;
         case 21:
             if (save_card_is_load) {
@@ -329,7 +329,7 @@ void overlay_draw(void) {
     case 3: {
         f32 t;
         s32 c1, id, col;
-        t = 1.0f - (f32)overlay_dialog_003E17D0.unk_44 / 25.0f;
+        t = 1.0f - (f32)overlay_dialog_003E17D0.input_delay / 25.0f;
         box = overlay_fade_box_layout;
         draw_rounded_box(0x64, 0x12C, 0x60, 0x1A0, (s32)(t * 80.0f), 0x40404);
         c1 = colour_lerp(overlay_prompt_color_from, overlay_prompt_color_to, t);
@@ -555,8 +555,8 @@ void overlay_update(void) {
 
     front_sound_update();
     visibility_fallback_mode = overlay_dialog.unk_94;
-    if (overlay_dialog.unk_44)
-        --overlay_dialog.unk_44;
+    if (overlay_dialog.input_delay)
+        --overlay_dialog.input_delay;
     if (overlay_dialog.unk_7C)
         --overlay_dialog.unk_7C;
     switch (overlay_dialog.state) {
@@ -602,7 +602,7 @@ void overlay_update(void) {
     case 3:
         switch (overlay_dialog.state2) {
         case 0:
-            if (!overlay_dialog.unk_44)
+            if (!overlay_dialog.input_delay)
                 overlay_dialog.state2 = 1;
             break;
         case 1:
@@ -653,7 +653,7 @@ void overlay_update(void) {
             if (overlay_dialog.unk_60 || !(hero_pad->pressed & 0x40))
                 break;
             save_screen_flags &= ~1;
-            overlay_dialog.unk_84 = 2;
+            overlay_dialog.answer = 2;
             if (D_001D5BDD_003E2258) {
                 screen_change_set_delay(5);
                 game_mode_push(3, 2, 7, 0, 0);
@@ -664,13 +664,13 @@ void overlay_update(void) {
         case 8:
             if (!overlay_dialog.unk_60 && (hero_pad->pressed & 0x20)) {
                 save_screen_flags |= 8;
-                overlay_dialog.unk_84 = 2;
+                overlay_dialog.answer = 2;
                 break;
             }
-            if (overlay_dialog.unk_44 || !(hero_pad->pressed & 0x10))
+            if (overlay_dialog.input_delay || !(hero_pad->pressed & 0x10))
                 break;
             if (D_001D5BDD_003E2258) {
-                overlay_dialog.unk_84 = 2;
+                overlay_dialog.answer = 2;
                 request_level_1();
                 break;
             }
@@ -678,7 +678,7 @@ void overlay_update(void) {
             if (!level_name_hook_zero())
                 save_screen_flags &= ~2;
             save_screen_flags &= ~4;
-            overlay_dialog.unk_84 = 1;
+            overlay_dialog.answer = 1;
             if (!front_end_active_003E2258) {
                 game_mode_pop(0, 0);
                 break;
@@ -687,20 +687,20 @@ void overlay_update(void) {
         case 15:
             if (!overlay_dialog.unk_60 && (hero_pad->pressed & 0x20)) {
                 save_card_answer_yes();
-                overlay_dialog.unk_84 = 2;
+                overlay_dialog.answer = 2;
                 break;
             }
-            if (overlay_dialog.unk_44 || !(hero_pad->pressed & 0x10))
+            if (overlay_dialog.input_delay || !(hero_pad->pressed & 0x10))
                 break;
             if (D_001D5BDD_003E2258) {
-                overlay_dialog.unk_84 = 2;
+                overlay_dialog.answer = 2;
                 request_level_1();
                 break;
             }
             save_screen_flags |= 0x20;
             save_screen_flags &= ~2;
             save_screen_flags &= ~4;
-            overlay_dialog.unk_84 = 1;
+            overlay_dialog.answer = 1;
             if (!front_end_active_003E2258) {
                 game_mode_pop(0, 0);
                 break;
@@ -723,7 +723,7 @@ void overlay_update(void) {
             save_screen_flags &= ~0x400;
             save_screen_flags &= ~2;
             save_screen_flags &= ~4;
-            overlay_dialog.unk_84 = 2;
+            overlay_dialog.answer = 2;
             /* BUG: both branches do the same. */
             if (front_end_active_003E2258) {
                 game_mode_pop(0, 0);
@@ -749,7 +749,7 @@ void overlay_update(void) {
                         }
                         game_mode_pop(0, 0);
                     } else {
-                        overlay_dialog.unk_84 = 2;
+                        overlay_dialog.answer = 2;
                         request_level_1();
                     }
                     break;
@@ -764,7 +764,7 @@ void overlay_update(void) {
                     save_screen_flags &= ~0x400;
                     save_screen_flags &= ~2;
                     save_screen_flags &= ~4;
-                    overlay_dialog.unk_84 = 2;
+                    overlay_dialog.answer = 2;
                     game_mode_pop(0, 0);
                 }
             }
@@ -781,7 +781,7 @@ void overlay_update(void) {
         case 5:
         case 7:
             if (!overlay_dialog.unk_60 && (hero_pad->pressed & 0x10)) {
-                overlay_dialog.unk_84 = 1;
+                overlay_dialog.answer = 1;
                 save_screen_flags &= ~2;
                 save_screen_flags &= ~4;
                 game_mode_pop(0, 0);
@@ -795,7 +795,7 @@ void overlay_update(void) {
                     break;
                 if (hero_pad->pressed & 0x40) {
                     game_reset_to_new();
-                    overlay_dialog.unk_84 = 2;
+                    overlay_dialog.answer = 2;
                     save_screen_flags &= ~2;
                     save_screen_flags &= ~4;
                     save_screen_flags |= 0x20;
@@ -804,7 +804,7 @@ void overlay_update(void) {
                 }
                 if (!(hero_pad->pressed & 0x10))
                     break;
-                overlay_dialog.unk_84 = 1;
+                overlay_dialog.answer = 1;
                 save_screen_flags &= ~2;
                 save_screen_flags &= ~4;
                 game_mode_pop(0, 0);
@@ -812,7 +812,7 @@ void overlay_update(void) {
             }
             if (D_001D5BDD_003E2258) {
                 if (!overlay_dialog.unk_60 && (hero_pad->pressed & 0x40)) {
-                    overlay_dialog.unk_84 = 2;
+                    overlay_dialog.answer = 2;
                     request_level_1();
                 }
                 break;
@@ -821,7 +821,7 @@ void overlay_update(void) {
                 break;
             if (!(hero_pad->pressed & 0x10))
                 break;
-            overlay_dialog.unk_84 = 1;
+            overlay_dialog.answer = 1;
             save_screen_flags &= ~2;
             save_screen_flags &= ~4;
             game_mode_pop(0, 0);
@@ -833,7 +833,7 @@ void overlay_update(void) {
                 break;
             if (hero_pad->pressed & 0x40) {
                 game_reset_to_new();
-                dialog->unk_84 = 2;
+                dialog->answer = 2;
                 save_screen_flags &= ~2;
                 save_screen_flags &= ~4;
                 save_screen_flags |= 0x20;
@@ -841,7 +841,7 @@ void overlay_update(void) {
                 break;
             }
             if (hero_pad->pressed & 0x10) {
-                dialog->unk_84 = 1;
+                dialog->answer = 1;
                 save_screen_flags |= 0x20;
                 game_mode_pop(0, 0);
             }
@@ -854,13 +854,13 @@ void overlay_update(void) {
                         break;
                     if (hero_pad->pressed & 0x40) {
                         game_reset_to_new();
-                        dialog_2->unk_84 = 2;
+                        dialog_2->answer = 2;
                         save_screen_flags &= ~2;
                         save_screen_flags &= ~4;
                         request_level_1();
                     }
                     if (!dialog_2->unk_60 && (hero_pad->pressed & 0x10)) {
-                        dialog_2->unk_84 = 1;
+                        dialog_2->answer = 1;
                         save_screen_flags |= 0x20;
                         save_screen_flags &= ~2;
                         save_screen_flags &= ~4;
@@ -870,13 +870,13 @@ void overlay_update(void) {
                 }
             } else if (D_001D5BDD_003E2258) {
                 if (!overlay_dialog.unk_60 && (hero_pad->pressed & 0x20)) {
-                    overlay_dialog.unk_84 = 2;
+                    overlay_dialog.answer = 2;
                     request_level_1();
                 }
                 break;
             }
             if (!overlay_dialog.unk_60 && (hero_pad->pressed & 0x10)) {
-                overlay_dialog.unk_84 = 1;
+                overlay_dialog.answer = 1;
                 save_screen_flags |= 0x20;
                 save_screen_flags &= ~2;
                 save_screen_flags &= ~4;
@@ -889,7 +889,7 @@ void overlay_update(void) {
             break;
         }
         break;
-    /* struct CameraTransform state: move out to a set distance from the focus point, orbit it under stick
+    /* Camera state: move out to a set distance from the focus point, orbit it under stick
        control, then ease back to the saved camera. */
     case 6:
         switch (overlay_dialog.state2) {
@@ -1081,10 +1081,10 @@ void overlay_update(void) {
         switch (dialog->state2) {
         case 1:
             if (hero_pad->menu_pressed & dialog->unk_8C) {
-                dialog->unk_84 = 2;
+                dialog->answer = 2;
                 game_mode_pop(0, 0);
             } else if (hero_pad->menu_pressed & dialog->unk_90) {
-                dialog->unk_84 = 1;
+                dialog->answer = 1;
                 game_mode_pop(0, 0);
             }
             break;
@@ -1103,7 +1103,7 @@ advance:
             break;
         case 1:
             if (hero_pad->menu_pressed & dialog->unk_8C) {
-                dialog->unk_84 = 2;
+                dialog->answer = 2;
                 level_sound_play(0x12, 0, 0);
                 game_mode_pop(0, 0);
             }
@@ -1126,10 +1126,10 @@ advance:
             break;
         case 1:
             if (hero_pad->menu_pressed & 0x40) {
-                overlay_dialog.unk_84 = 2;
+                overlay_dialog.answer = 2;
                 ++overlay_dialog.state2;
             } else if (hero_pad->menu_held & 0x10) {
-                overlay_dialog.unk_84 = 1;
+                overlay_dialog.answer = 1;
                 game_mode_pop(overlay_dialog.mode, 0);
                 break;
             }
@@ -1138,25 +1138,25 @@ advance:
             overlay_dialog.unk_5C = 0x2EE;
             overlay_dialog.unk_60 = 0;
             ++overlay_dialog.state2;
-            overlay_dialog.unk_84 = 0;
+            overlay_dialog.answer = 0;
             video_wide_buffer = !video_wide_buffer;
             video_mode_apply();
             break;
         case 3:
             if (hero_pad->menu_pressed & 0x20)
-                overlay_dialog.unk_84 = 2;
+                overlay_dialog.answer = 2;
             else if (hero_pad->menu_pressed & 0x10)
-                overlay_dialog.unk_84 = 1;
+                overlay_dialog.answer = 1;
             --overlay_dialog.unk_5C;
             if (overlay_dialog.unk_5C <= 0)
                 goto advanceConfirm;
-            if (!overlay_dialog.unk_84)
+            if (!overlay_dialog.answer)
                 break;
             goto advanceConfirm;
         case 4:
-            if (overlay_dialog.unk_84 < 0)
+            if (overlay_dialog.answer < 0)
                 goto advanceConfirm;
-            if (overlay_dialog.unk_84 < 2) {
+            if (overlay_dialog.answer < 2) {
                 video_wide_buffer = !video_wide_buffer;
                 video_mode_apply();
             }

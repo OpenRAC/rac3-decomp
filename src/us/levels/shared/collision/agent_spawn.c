@@ -35,11 +35,11 @@ typedef struct AgentVarsLocal {
     f32 unk_14C;
     s32 unk_150;
     u8 pad154[8];
-    s16 unk_15C;
+    s16 side_slot;
     u8 pad15E[2];
     AgentQuad unk_160;
-    AgentQuad unk_170;
-    AgentQuad unk_180;
+    AgentQuad start_position;
+    AgentQuad target_position;
     AgentQuad unk_190;
     AgentQuad unk_1A0;
     u8 pad1B0[0x10];
@@ -197,11 +197,11 @@ u8 *agent_spawn_us(s32 unused, vu0_q *position) {
                 m->anim_speed=3.0f;
                 v->attacked=v->target;
                 v->unk_190=((struct Moby *)v->target)->position;
-                v->unk_180=((struct Moby *)v->target)->position;
+                v->target_position=((struct Moby *)v->target)->position;
                 v->unk_1A0=((struct Moby *)v->target)->position;
                 agent_path_find(m,12.0f);
-                v->unk_170=m->position;
-                m->rotation.z=fast_atan2_us(v->unk_180.x-m->position.x,v->unk_180.y-m->position.y);
+                v->start_position=m->position;
+                m->rotation.z=fast_atan2_us(v->target_position.x-m->position.x,v->target_position.y-m->position.y);
             }
         }
         v->target=0;

@@ -59,7 +59,7 @@ struct GuiTextElement *gui_text_construct_front(struct GuiTextElement *widget) {
     ((s32 *)widget->methods) = gui_text_vtable;
     (widget->colour) = 0x80808080;
     (widget->unk_54) = 0x10;
-    (widget->unk_2C) = 0;
+    (widget->children) = 0;
     (widget->unk_30) = 0;
     (widget->unk_38) = 0;
     (widget->text) = 0;
@@ -178,7 +178,7 @@ typedef struct {
     /* 0x28 */ u8 pad28[0x14];
     /* 0x3C */ s32 unk_3C;
     /* 0x40 */ u8 pad40[8];
-    /* 0x48 */ f32 unk_48;
+    /* 0x48 */ f32 max_width;
     /* 0x4C */ f32 min_scale;
     /* 0x50 */ u8 pad50[8];
     /* 0x58 */ s32 state;
@@ -256,7 +256,7 @@ void text_widget_get_bounds(GuiTextBoundsView *widget, f32 *parent_rect, f32 *bo
     widget->unk_60 = widget->unk_1C;
     if (text_widget_test_flag(widget, 1)) {
         if (widget->unk_3C) {
-            fit = font_fit_scale(widget->unk_3C, -1, (s32)(widget->unk_48 * gui_screen_width), widget->min_scale);
+            fit = font_fit_scale(widget->unk_3C, -1, (s32)(widget->max_width * gui_screen_width), widget->min_scale);
         } else {
             fit = 0.0f;
         }

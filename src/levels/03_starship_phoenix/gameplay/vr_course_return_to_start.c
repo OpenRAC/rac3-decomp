@@ -32,9 +32,9 @@ void moby_set_state(s32, s32, s32);
    two result fields and sets state 2. */
 void vr_course_return_to_start(struct Moby *moby) {
     struct VrCourseVars *vars = moby->pvar;
-    u8 *cuboid = cuboids + (vars->unk_D0 << 7);
+    u8 *cuboid = cuboids + (vars->cuboid_index << 7);
     hero_teleport(cuboid + 0x30, cuboid + 0x70, 0x74, 1);
-    cuboid = cuboids + (vars->unk_D8 << 7);
+    cuboid = cuboids + (vars->cuboid_index2 << 7);
     camera_scripted_set(0, cuboid + 0x30, cuboid + 0x70, 1, 0, 0);
     D_L03_001DF514 = 0;
     vars->unk_100 = 0;
@@ -103,10 +103,10 @@ void vr_course_begin(void *moby, s32 course_index) {
             item_give(11);
             item_give(20);
         }
-        teleport_exit_transform(moby_array + (vars->unk_CC << 8), placement, placement + 16);
+        teleport_exit_transform(moby_array + (vars->moby_index << 8), placement, placement + 16);
         checkpoint_save(placement, placement + 16);
         {
-            char *cuboid = cuboids_0032CFE8 + (vars->unk_D4 << 7);
+            char *cuboid = cuboids_0032CFE8 + (vars->cuboid_index << 7);
             hero_teleport(cuboid + 0x30, cuboid + 0x70, 0, 1);
         }
         moby_set_state(self, 1, -1);

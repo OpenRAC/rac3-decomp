@@ -47,8 +47,8 @@ void challenge_terminal_activate(struct Moby *moby) {
         moby_set_state((s32)terminal, 2, -1);
         return;
     }
-    if (vars->unk_3C != -1) {
-        linked_moby = (struct Moby *)(moby_array + (vars->unk_3C << 8));
+    if (vars->moby_index != -1) {
+        linked_moby = (struct Moby *)(moby_array + (vars->moby_index << 8));
         linked_moby->update_dist = 0xFF;
         linked_moby->mode_flags &= ~2;
         moby_set_triggered(linked_moby, 1);

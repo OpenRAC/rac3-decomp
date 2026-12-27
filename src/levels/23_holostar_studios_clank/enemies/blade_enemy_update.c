@@ -178,7 +178,7 @@ void blade_enemy_update(struct Moby *moby)
                 moby_set_state(moby, 10, -1);
             }
         }
-        if (pvars->unk_184 == 1) {
+        if (pvars->target_info.valid == 1) {
             moby_set_state(moby, 5, 3);
         }
         break;
@@ -188,7 +188,7 @@ void blade_enemy_update(struct Moby *moby)
                 moby_set_state(moby, 10, -1);
             }
         }
-        if (pvars->unk_184 == 1) {
+        if (pvars->target_info.valid == 1) {
             moby_set_state(moby, 11, 4);
         }
         break;
@@ -197,13 +197,13 @@ void blade_enemy_update(struct Moby *moby)
             pvars->unk_240 = 0;
             pvars->unk_21C = 0;
         }
-        if (pvars->unk_184 == 1) {
-            t.x = fast_cos(fast_atan2(moby->position.x - pvars->unk_170, moby->position.y - pvars->unk_174)) * blade_enemy_standoff_distance;
-            t.y = fast_sin(fast_atan2(moby->position.x - pvars->unk_170, moby->position.y - pvars->unk_174)) * blade_enemy_standoff_distance;
+        if (pvars->target_info.valid == 1) {
+            t.x = fast_cos(fast_atan2(moby->position.x - pvars->target_info.position.x, moby->position.y - pvars->target_info.position.y)) * blade_enemy_standoff_distance;
+            t.y = fast_sin(fast_atan2(moby->position.x - pvars->target_info.position.x, moby->position.y - pvars->target_info.position.y)) * blade_enemy_standoff_distance;
             t.z = 0.0f;
-            vec_add_ab(&pvars->goal, &pvars->unk_170, &t);
-            pvars->yaw = fast_atan2(pvars->unk_170 - moby->position.x, pvars->unk_174 - moby->position.y);
-        } else if (pvars->unk_184 == 0) {
+            vec_add_ab(&pvars->goal, &pvars->target_info.position.x, &t);
+            pvars->yaw = fast_atan2(pvars->target_info.position.x - moby->position.x, pvars->target_info.position.y - moby->position.y);
+        } else if (pvars->target_info.valid == 0) {
             if (moby_substate_entered(moby) == 0) {
                 if (hero_health[0] <= 0) {
                     moby_set_state(moby, 0x13, 2);
@@ -213,7 +213,7 @@ void blade_enemy_update(struct Moby *moby)
             }
         }
         if (holostar_boss_moby != 0) {
-            if (((Vars_AD *)holostar_boss_moby->pvar)->unk_30 <= 0.0f) {
+            if (((Vars_AD *)holostar_boss_moby->pvar)->damage.health <= 0.0f) {
                 blade_enemy_die(moby);
                 moby_remove(moby);
                 return;
@@ -286,8 +286,8 @@ void blade_enemy_update(struct Moby *moby)
             pvars->unk_2B0 = pvars->unk_2B0 - 1;
         }
         /* Dead: wait for the respawn timer, then reappear at a free node away from the hero. */
-        timer_tick(&pvars->unk_210);
-        if (pvars->unk_210 != 0) {
+        timer_tick(&pvars->timer);
+        if (pvars->timer != 0) {
             break;
         }
         t = pvars->unk_290;
@@ -333,7 +333,7 @@ void blade_enemy_update(struct Moby *moby)
         qzero(&moby->rotation);
         moby->position = t;
         pvars->goal = t;
-        pvars->unk_30 = (f32)pvars->unk_34;
+        pvars->damage.health = (f32)pvars->damage.max_health;
         pvars->yaw = fast_atan2(hero.pos.x - moby->position.x, hero.pos.y - moby->position.y);
         pvars->unk_218 = 0;
         pvars->unk_244 = 0;
@@ -436,7 +436,7 @@ void blade_enemy_update(struct Moby *moby)
             moby_set_state(moby, 0xF, 4);
         }
         remaining_sq = dist2_xy(&moby->position, &pvars->goal);
-        if (pvars->unk_F4 == hero_moby[0] || remaining_sq < pvars->unk_A4 * pvars->unk_A4) {
+        if (pvars->walker.contact_moby == hero_moby[0] || remaining_sq < pvars->walker.stop_distance * pvars->walker.stop_distance) {
             moby_set_state(moby, 8, -1);
         } else if (remaining_sq - pvars->unk_224 > 16.0f) {
             moby_set_state(moby, 8, -1);
@@ -795,7 +795,7 @@ void blade_enemy_update(struct Moby *moby)
         break;
     case 20:
         if (moby_state_entered(moby) != 0) {
-            if (pvars->unk_30 <= 0.0f) {
+            if (pvars->damage.health <= 0.0f) {
                 blade_enemy_die(moby);
                 moby_set_state(moby, 3, 0);
                 return;
@@ -877,10 +877,10 @@ void blade_enemy_sense(struct Moby *moby)
     hit = damage_queue_get(moby, 0x1170000, 0);
     if (hit != 0) {
         if (moby->state != 20) {
-            pvars->unk_30 -= hit->damage;
+            pvars->damage.health -= hit->damage;
             pvars->unk_167 = 0xFF;
             moby_hit_flash_start_front(moby, pvars->pulse);
-            if ((pvars->unk_30 <= 0.0f || 10.0f <= hit->damage) && moby->behavior != 1 && moby->behavior != 0) {
+            if ((pvars->damage.health <= 0.0f || 10.0f <= hit->damage) && moby->behavior != 1 && moby->behavior != 0) {
                 if (40.0f <= hit->damage && hit->attacker != 0) {
                     vec_sub_ba(&knockback, &moby->position, ((u8 *)hit->attacker) + 0x10);
                     knockback.z = 0.0f;
@@ -909,14 +909,14 @@ void blade_enemy_sense(struct Moby *moby)
         moby->hit = 0xFF;
     }
     if (moby->behavior == 0 && moby->position.z < pvars->unk_298 - 10.0f) {
-        *(s32 *)&pvars->unk_30 = 0;
+        *(s32 *)&pvars->damage.health = 0;
         moby_set_state(moby, 20, -1);
     }
     moby_colour_pulse_update(moby, pvars->pulse);
     enemy_roster_add(moby, 3);
-    pvars->body_moby = hero.body_moby;
-    pvars->unk_184 = 1;
-    pvars->pos = hero.pos;
+    pvars->target_info.target = hero.body_moby;
+    pvars->target_info.valid = 1;
+    pvars->target_info.position = hero.pos;
 }
 /* localdecomp:end func_L23_003AF6E8 */
 
@@ -932,10 +932,10 @@ void blade_enemy_init(struct Moby *moby)
 {
     struct BladeEnemyVars *pvars = moby->pvar;
 
-    pvars->damage.unk_28 = 0x14;
-    pvars->damage.unk_2A = 0xE;
+    pvars->damage.look_distance = 0x14;
+    pvars->damage.look_height = 0xE;
     pvars->damage.aim_height = 1.0f;
-    pvars->damage.unk_09 = 0;
+    pvars->damage.hit_sound = 0;
     if (pvars->damage.max_health == 0) {
         pvars->damage.max_health = 0x4B;
         pvars->damage.health = 75.0f;
@@ -944,15 +944,15 @@ void blade_enemy_init(struct Moby *moby)
         pvars->damage.health *= blade_enemy_strong_health_scale;
         pvars->damage.max_health = pvars->damage.health;
     }
-    pvars->unk_70 = blade_enemy_radius;
-    pvars->unk_A4 = 0.5f;
-    pvars->unk_74 = pvars->unk_70;
-    pvars->unk_78 = 1.0f;
-    pvars->unk_7C = 1.5f;
-    pvars->unk_80 = 1.4835298f;
-    pvars->unk_A0 = 0.34906584f;
-    pvars->unk_9C = 0.00392f;
-    *(vu0_v4 *)&pvars->unk_250 = *(vu0_v4 *)&moby->position;
+    pvars->walker.radius = blade_enemy_radius;
+    pvars->walker.stop_distance = 0.5f;
+    pvars->walker.clearance = pvars->walker.radius;
+    pvars->walker.step_up = 1.0f;
+    pvars->walker.step_down = 1.5f;
+    pvars->walker.max_slope = 1.4835298f;
+    pvars->walker.turn_limit = 0.34906584f;
+    pvars->walker.gravity = 0.00392f;
+    *(vu0_v4 *)&pvars->start_position = *(vu0_v4 *)&moby->position;
     *(vu0_v4 *)&pvars->unk_290 = *(vu0_v4 *)&moby->position;
     pvars->rotation_z = moby->rotation.z;
     pvars->unk_218 = 0;

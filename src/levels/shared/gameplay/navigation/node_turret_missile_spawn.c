@@ -51,8 +51,8 @@ struct Moby *node_turret_missile_spawn(s32 owner, vu0_q *pos, vu0_q *vel, s32 da
             target_record = moby_damage_record(target);
             moby->mode_flags = moby->mode_flags | 0x100;
             if (target_record != 0) {
-                target_record->unk_1E = target_record->unk_1E | 0x80;
-                if (target_record->unk_0B[0] != 0) {
+                target_record->target_flags = target_record->target_flags | 0x80;
+                if (target_record->no_homing != 0) {
                     pvars->target = 0;
                 } else {
                     pvars->target = target;

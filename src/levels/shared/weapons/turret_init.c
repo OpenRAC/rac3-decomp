@@ -27,12 +27,12 @@ typedef struct {
     u8 pad81[0x84 - 0x81];
     s32 unk_84;
     s32 unk_88;
-    f32 unk_8C;
+    f32 lift;
     s32 unk_90;
     s32 unk_94;
     s32 unk_98;
     f32 angle;
-    s32 unk_A0;
+    s32 pitch;
     s32 unk_A4;
     s32 unk_A8;
     u8 padAC[0xB8 - 0xAC];
@@ -70,8 +70,8 @@ void turret_init(struct Moby *moby, TurretVars *pvars) {
     moby->class_byte = 0;
     pvars->position_z = moby->position.z;
     pvars->unk_C8 = -1;
-    pvars->unk_8C = 1.0f;
-    pvars->unk_A0 = 0;
+    pvars->lift = 1.0f;
+    pvars->pitch = 0;
     pvars->unk_94 = 0;
     pvars->unk_98 = 0;
     pvars->unk_A4 = 0;

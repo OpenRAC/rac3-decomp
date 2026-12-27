@@ -3,6 +3,8 @@
 
 /* Types that several enemies files use. */
 
+#include "structs/shared_gameplay_records.h"
+#include "structs/enemy.h"
 #include "common.h"
 #include "vu0.h"
 #include "structs/effects_types.h"
@@ -87,19 +89,12 @@ typedef struct {
 
 typedef struct {
     /* 0x000 */ u8 pad0[0x30];
-    /* 0x030 */ f32 unk_30;
-    /* 0x034 */ s16 unk_34;
-    /* 0x036 */ u8 unk_36[0x6E];
-    /* 0x0A4 */ f32 unk_A4;
-    /* 0x0A8 */ u8 unk_A8[0x4C];
-    /* 0x0F4 */ s32 unk_F4;
-    /* 0x0F8 */ u8 unk_F8[0x78];
-    /* 0x170 */ f32 unk_170;
-    /* 0x174 */ f32 unk_174;
-    /* 0x178 */ u8 unk_178[0xC];
-    /* 0x184 */ s16 unk_184;
-    /* 0x186 */ u8 unk_186[0x8A];
-    /* 0x210 */ s32 unk_210;
+    /* 0x030 */ struct DamageRecord damage;
+    /* 0x070 */ struct WalkerRecord walker;
+    /* 0x160 */ u8 unk_160[0x10];
+    /* 0x170 */ struct TargetInfo target_info;
+    /* 0x190 */ u8 unk_190[0x80];
+    /* 0x210 */ s32 timer;
     /* 0x214 */ s32 unk_214;
     /* 0x218 */ s32 unk_218;
     /* 0x21C */ s32 unk_21C;
@@ -158,26 +153,19 @@ typedef union {
 } FinalBossOrbDrawGlowView;
 
 typedef struct {
-    /* 0x000 */ u8 unk_00[0x30];
-    /* 0x030 */ f32 unk_30;
-    /* 0x034 */ u8 unk_34[0x2];
-    /* 0x036 */ s16 unk_36;
-    /* 0x038 */ u8 unk_38[0xC];
-    /* 0x044 */ u8 unk_44;
-    /* 0x045 */ u8 damage;
-    /* 0x046 */ u8 unk_46[0x62];
-    /* 0x0A8 */ s32 unk_A8;
-    /* 0x0AC */ u8 unk_AC[0xB4];
+    /* 0x000 */ struct EnemyBlocks blocks;
+    /* 0x030 */ struct DamageRecord damage_record;
+    /* 0x070 */ struct WalkerRecord walker;
     /* 0x160 */ u8 unk_160[0xD4];
-    /* 0x234 */ s16 unk_234;
+    /* 0x234 */ s16 target_valid;
     /* 0x236 */ u8 unk_236[0x9A];
-    /* 0x2D0 */ s32 unk_2D0;
+    /* 0x2D0 */ s32 give_up_timer;
     /* 0x2D4 */ u8 unk_2D4[0x2];
-    /* 0x2D6 */ s16 unk_2D6;
+    /* 0x2D6 */ s16 timer;
     /* 0x2D8 */ u8 unk_2D8[0x10];
-    /* 0x2E8 */ f32 unk_2E8;
-    /* 0x2EC */ s32 unk_2EC;
-    /* 0x2F0 */ s32 unk_2F0;
+    /* 0x2E8 */ f32 glow;
+    /* 0x2EC */ s32 timer2;
+    /* 0x2F0 */ s32 timer3;
     /* 0x2F4 */ u8 unk_2F4[0x4];
     /* 0x2F8 */ void *unk_2F8;
     /* 0x2FC */ void *unk_2FC;
@@ -196,16 +184,16 @@ typedef struct {
     /* 0x590 */ f32 unk_590;
     /* 0x594 */ u8 unk_594[0x1C];
     /* 0x5B0 */ vu0_q unk_5B0;
-    /* 0x5C0 */ s32 unk_5C0;
+    /* 0x5C0 */ s32 z_speed;
     /* 0x5C4 */ s32 unk_5C4;
     /* 0x5C8 */ s32 unk_5C8;
     /* 0x5CC */ s32 unk_5CC;
     /* 0x5D0 */ vu0_q unk_5D0;
     /* 0x5E0 */ s32 unk_5E0;
     /* 0x5E4 */ s32 unk_5E4;
-    /* 0x5E8 */ s32 unk_5E8;
+    /* 0x5E8 */ s32 target_cuboid_index;
     /* 0x5EC */ s32 unk_5EC;
-    /* 0x5F0 */ f32 unk_5F0;
+    /* 0x5F0 */ f32 move_target;
     /* 0x5F4 */ f32 unk_5F4;
     /* 0x5F8 */ u8 unk_5F8[0x18];
     /* 0x610 */ s32 unk_610;
@@ -213,22 +201,22 @@ typedef struct {
     /* 0x618 */ void *unk_618;
     /* 0x61C */ s32 unk_61C;
     /* 0x620 */ u8 unk_620[0xC];
-    /* 0x62C */ s32 unk_62C;
+    /* 0x62C */ s32 glow_light;
     /* 0x630 */ f32 unk_630;
     /* 0x634 */ s32 unk_634;
     /* 0x638 */ s32 unk_638;
-    /* 0x63C */ s32 unk_63C;
-    /* 0x640 */ s32 unk_640;
+    /* 0x63C */ s32 path_index;
+    /* 0x640 */ s32 arena_area_index;
     /* 0x644 */ f32 *unk_644;
     /* 0x648 */ s32 unk_648;
     /* 0x64C */ u8 unk_64C[0x8];
-    /* 0x654 */ s32 unk_654;
-    /* 0x658 */ s32 unk_658;
+    /* 0x654 */ s32 cuboid_index;
+    /* 0x658 */ s32 sound_slot;
     /* 0x65C */ s32 unk_65C;
-    /* 0x660 */ s32 unk_660;
+    /* 0x660 */ s32 moby_index;
     /* 0x664 */ u8 unk_664[0xC];
     /* 0x670 */ s32 unk_670;
-    /* 0x674 */ s32 unk_674;
+    /* 0x674 */ s32 cuboid_index2;
     /* 0x678 */ u8 unk_678[0x4];
     /* 0x67C */ void *unk_67C;
     /* 0x680 */ u8 unk_680[0x9C];
@@ -299,54 +287,45 @@ typedef struct {
 
 typedef struct {
     /* 0x000 */ u8 unk_00[0x30];
-    /* 0x030 */ f32 unk_30;
-    /* 0x034 */ s16 unk_34;
+    /* 0x030 */ f32 health;
+    /* 0x034 */ s16 max_health;
     /* 0x036 */ u8 unk_36[3];
-    /* 0x039 */ u8 unk_39;
+    /* 0x039 */ u8 hit_sound;
     /* 0x03A */ u8 unk_3A[4];
-    /* 0x03E */ u8 unk_3E;
-    /* 0x03F */ u8 unk_3F;
-    /* 0x040 */ f32 unk_40;
-    /* 0x044 */ u8 unk_44;
+    /* 0x03E */ u8 life_state;
+    /* 0x03F */ u8 suckable;
+    /* 0x040 */ f32 aim_height;
+    /* 0x044 */ u8 damage;
     /* 0x045 */ u8 unk_45[0x13];
-    /* 0x058 */ u8 unk_58;
-    /* 0x059 */ u8 unk_59;
-    /* 0x05A */ u8 unk_5A;
+    /* 0x058 */ u8 look_distance;
+    /* 0x059 */ u8 look_priority;
+    /* 0x05A */ u8 look_height;
     /* 0x05B */ u8 unk_5B[9];
-    /* 0x064 */ u8 unk_64;
-    /* 0x065 */ u8 unk_65;
+    /* 0x064 */ u8 riftable;
+    /* 0x065 */ u8 infection_ended;
     /* 0x066 */ s16 unk_66;
     /* 0x068 */ u8 unk_68[8];
-    /* 0x070 */ f32 unk_70;
-    /* 0x074 */ f32 unk_74;
-    /* 0x078 */ f32 unk_78;
-    /* 0x07C */ f32 unk_7C;
-    /* 0x080 */ f32 unk_80;
-    /* 0x084 */ u8 unk_84[0x18];
-    /* 0x09C */ f32 unk_9C;
-    /* 0x0A0 */ f32 unk_A0;
-    /* 0x0A4 */ f32 unk_A4;
-    /* 0x0A8 */ s32 unk_A8;
-    /* 0x0AC */ u8 unk_AC[0xC4];
-    /* 0x170 */ u8 unk_170;
-    /* 0x171 */ u8 unk_171;
-    /* 0x172 */ u8 unk_172;
+    /* 0x070 */ struct WalkerRecord walker;
+    /* 0x160 */ u8 unk_160[0x10];
+    /* 0x170 */ u8 state;
+    /* 0x171 */ u8 light_hit_sequence;
+    /* 0x172 */ u8 heavy_hit_sequence;
     /* 0x173 */ u8 unk_173[9];
     /* 0x17C */ s32 unk_17C;
     /* 0x180 */ s32 unk_180;
     /* 0x184 */ u8 unk_184[0xC];
-    /* 0x190 */ f32 unk_190;
-    /* 0x194 */ f32 unk_194;
+    /* 0x190 */ f32 probe_range;
+    /* 0x194 */ f32 probe_offset;
     /* 0x198 */ u8 unk_198[4];
-    /* 0x19C */ f32 unk_19C;
+    /* 0x19C */ f32 repel;
     /* 0x1A0 */ u8 unk_1A0[8];
-    /* 0x1A8 */ u8 unk_1A8;
+    /* 0x1A8 */ u8 behavior;
     /* 0x1A9 */ u8 unk_1A9[0x2E];
-    /* 0x1D7 */ u8 unk_1D7;
-    /* 0x1D8 */ u8 unk_1D8;
-    /* 0x1D9 */ u8 unk_1D9;
-    /* 0x1DA */ u8 unk_1DA;
-    /* 0x1DB */ u8 unk_1DB;
+    /* 0x1D7 */ u8 no_flinch;
+    /* 0x1D8 */ u8 light_hit_key;
+    /* 0x1D9 */ u8 heavy_hit_key;
+    /* 0x1DA */ u8 death_key;
+    /* 0x1DB */ u8 finish_frame;
     /* 0x1DC */ u8 unk_1DC[0xF4];
     /* 0x2D0 */ f32 angle;
     /* 0x2D4 */ u8 unk_2D4[0x1C];
@@ -391,12 +370,12 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ u8 unk_00[0x31];
-    /* 0x31 */ u8 unk_31;
+    /* 0x31 */ u8 in_view;
     /* 0x32 */ u8 unk_32[0x36];
     /* 0x68 */ u8 *pvars;
     /* 0x6C */ u8 unk_6C[0x29];
-    /* 0x95 */ u8 unk_95;
-    /* 0x96 */ u16 unk_96;
+    /* 0x95 */ u8 behavior;
+    /* 0x96 */ u16 state_time;
 } CarrierUpdateView;
 
 typedef struct {
@@ -435,18 +414,18 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ u8 unk_00[0x24];
-    /* 0x24 */ EnemyPairClass *unk_24;
+    /* 0x24 */ EnemyPairClass *pclass;
     /* 0x28 */ u8 unk_28[4];
-    /* 0x2C */ f32 unk_2C;
+    /* 0x2C */ f32 scale;
     /* 0x30 */ u8 unk_30[2];
-    /* 0x32 */ s16 unk_32;
-    /* 0x34 */ u16 unk_34;
+    /* 0x32 */ s16 draw_dist;
+    /* 0x34 */ u16 mode_flags;
     /* 0x36 */ u8 unk_36[0x32];
     /* 0x68 */ u8 *pvars;
     /* 0x6C */ u8 unk_6C[0x2C];
-    /* 0x98 */ s32 unk_98;
+    /* 0x98 */ s32 collision;
     /* 0x9C */ u8 unk_9C[0x16];
-    /* 0xB2 */ s16 unk_B2;
+    /* 0xB2 */ s16 uid;
 } EnemyPairMoby;
 
 typedef struct {
@@ -545,19 +524,17 @@ typedef struct {
 
 typedef struct {
     /* 0x000 */ u8 pad0[0x30];
-    /* 0x030 */ f32 unk_30;
-    /* 0x034 */ s16 unk_34;
-    /* 0x036 */ u8 unk_36[0x3A];
-    /* 0x070 */ f32 unk_70;
-    /* 0x074 */ f32 unk_74;
-    /* 0x078 */ f32 unk_78;
-    /* 0x07C */ f32 unk_7C;
-    /* 0x080 */ f32 unk_80;
+    /* 0x030 */ struct DamageRecord damage;
+    /* 0x070 */ f32 walker_radius;
+    /* 0x074 */ f32 clearance;
+    /* 0x078 */ f32 step_up;
+    /* 0x07C */ f32 step_down;
+    /* 0x080 */ f32 max_slope;
     /* 0x084 */ u8 unk_84[0x18];
     /* 0x09C */ s32 unk_9C;
-    /* 0x0A0 */ f32 unk_A0;
-    /* 0x0A4 */ f32 unk_A4;
-    /* 0x0A8 */ s32 unk_A8;
+    /* 0x0A0 */ f32 turn_limit;
+    /* 0x0A4 */ f32 stop_distance;
+    /* 0x0A8 */ s32 walker_flags;
     /* 0x0AC */ u8 unk_AC[0xB4];
     /* 0x160 */ WaveEnemyHitBlock unk_160;
     /* 0x240 */ s32 unk_240;
@@ -565,14 +542,14 @@ typedef struct {
     /* 0x248 */ s32 unk_248;
     /* 0x24C */ s32 unk_24C;
     /* 0x250 */ s32 unk_250;
-    /* 0x254 */ f32 unk_254;
+    /* 0x254 */ f32 heading;
     /* 0x258 */ u8 unk_258[0x4];
-    /* 0x25C */ f32 unk_25C;
+    /* 0x25C */ f32 angle;
     /* 0x260 */ WaveEnemyJointLayer layer;
     /* 0x2A0 */ s32 unk_2A0;
     /* 0x2A4 */ s32 unk_2A4;
     /* 0x2A8 */ u8 unk_2A8[0x4];
-    /* 0x2AC */ s32 unk_2AC;
+    /* 0x2AC */ s32 current_node;
     /* 0x2B0 */ u8 unk_2B0[16];
     /* 0x2C0 */ f32 unk_2C0[4];
     /* 0x2D0 */ u8 unk_2D0[16];
@@ -582,17 +559,17 @@ typedef struct FinalBossCutsceneFxCutsceneMoby {
     /* 0x00 */ u8 pad0[0x10];
     /* 0x10 */ vu0_q pos;
     /* 0x20 */ u8 pad20[4];
-    /* 0x24 */ struct FinalBossCutsceneFxCutsceneMoby *unk_24;
+    /* 0x24 */ struct FinalBossCutsceneFxCutsceneMoby *pclass;
     /* 0x28 */ u8 unk_28[0xC];
     /* 0x34 */ u16 flags;
     /* 0x36 */ u8 unk_36[0xE];
     /* 0x44 */ u16 unk_44;
     /* 0x46 */ u8 unk_46[0x1D];
-    /* 0x63 */ u8 unk_63;
+    /* 0x63 */ u8 metal_dist;
     /* 0x64 */ u8 unk_64[4];
-    /* 0x68 */ s32 unk_68;
+    /* 0x68 */ s32 pvar;
     /* 0x6C */ u8 unk_6C[0x2C];
-    /* 0x98 */ s32 unk_98;
+    /* 0x98 */ s32 collision;
     /* 0x9C */ u8 unk_9C[0xE];
     /* 0xAA */ s16 id;
     /* 0xAC */ u8 unk_AC[0x14];
@@ -601,8 +578,8 @@ typedef struct FinalBossCutsceneFxCutsceneMoby {
 
 typedef struct {
     /* 0x000 */ u8 pad0[0x30];
-    /* 0x030 */ s32 unk_30;
-    /* 0x034 */ s32 unk_34;
+    /* 0x030 */ s32 slot;
+    /* 0x034 */ s32 frame;
     /* 0x038 */ u8 unk_38[0xC];
     /* 0x044 */ s16 n;
     /* 0x046 */ u8 unk_46[0x15A];
@@ -657,7 +634,7 @@ typedef struct {
 typedef struct {
     /* 0x00 */ char pad0[0x10];
     /* 0x10 */ char pos[0x21];
-    /* 0x31 */ u8 unk_31;
+    /* 0x31 */ u8 in_view;
     /* 0x32 */ char unk_32[0x36];
     /* 0x68 */ s32 vars;
     /* 0x6C */ char unk_6C[0x3];
@@ -685,11 +662,11 @@ typedef struct {
 } I2_T;
 
 typedef struct {
-    /* 0x000 */ u8 pad0[0x44];
-    /* 0x044 */ u8 damage;
-    /* 0x045 */ u8 unk_45[0x3B];
-    /* 0x080 */ vu0_v4 point;
-    /* 0x090 */ u8 unk_90[0x28A];
+    /* 0x000 */ u8 pad0[0x30];
+    /* 0x030 */ struct DamageRecord damage_record;
+    /* 0x070 */ u8 unk_70[0x10];
+    /* 0x080 */ struct TargetInfo target_info;
+    /* 0x0A0 */ u8 unk_A0[0x27A];
     /* 0x31A */ s16 unk_31A;
     /* 0x31C */ u8 pad31C;
     /* 0x31D */ u8 unk_31D;
@@ -724,16 +701,9 @@ typedef struct {
     /* 0x032 */ u8 unk_32[5];
     /* 0x037 */ u8 unk_37;
     /* 0x038 */ u8 pad40[8];
-    /* 0x040 */ f32 unk_40;
-    /* 0x044 */ s16 unk_44;
-    /* 0x046 */ u8 unk_46[17];
-    /* 0x057 */ u8 unk_57;
-    /* 0x058 */ u8 unk_58[176];
-    /* 0x108 */ void *unk_108;
-    /* 0x10C */ u8 unk_10C[116];
-    /* 0x180 */ s32 body_moby;
-    /* 0x184 */ s16 unk_184;
-    /* 0x186 */ u8 unk_186[10];
+    /* 0x040 */ struct DamageRecord damage;
+    /* 0x080 */ struct WalkerRecord walker;
+    /* 0x170 */ struct TargetInfo target_info;
     /* 0x190 */ s32 unk_190;
     /* 0x194 */ u8 unk_194[8];
     /* 0x19C */ s32 f19c;
@@ -781,20 +751,11 @@ typedef struct {
 
 typedef struct {
     /* 0x000 */ u8 pad0[0x30];
-    /* 0x030 */ f32 unk_30;
-    /* 0x034 */ u8 unk_34[0xA];
-    /* 0x03E */ u8 unk_3E;
-    /* 0x03F */ u8 unk_3F[0x1F];
-    /* 0x05E */ u8 unk_5E;
-    /* 0x05F */ u8 pad5F;
-    /* 0x060 */ u8 unk_60;
-    /* 0x061 */ u8 unk_61[0xF];
-    /* 0x070 */ u8 unk_70[0xC0];
-    /* 0x130 */ f32 unk_130;
-    /* 0x134 */ f32 unk_134;
-    /* 0x138 */ u8 unk_138[0xF0];
-    /* 0x228 */ s32 unk_228;
-    /* 0x22C */ u8 unk_22C[0x44];
+    /* 0x030 */ struct DamageRecord damage;
+    /* 0x070 */ struct HitReaction reaction;
+    /* 0x130 */ struct TargetInfo target_info;
+    /* 0x150 */ struct WalkerRecord walker;
+    /* 0x240 */ u8 unk_240[0x30];
     /* 0x270 */ u8 layer[0x68];
     /* 0x2D8 */ f32 aim_angle;
     /* 0x2DC */ u8 unk_2DC[0x24];
@@ -821,22 +782,11 @@ typedef struct {
 
 typedef struct {
     /* 0x000 */ u8 pad0[0x30];
-    /* 0x030 */ f32 unk_30;
-    /* 0x034 */ u8 unk_34[0xA];
-    /* 0x03E */ u8 unk_3E;
-    /* 0x03F */ u8 unk_3F[0x1F];
-    /* 0x05E */ u8 unk_5E;
-    /* 0x05F */ u8 pad5F;
-    /* 0x060 */ u8 unk_60;
-    /* 0x061 */ u8 unk_61[0xF];
-    /* 0x070 */ u8 unk_70[0xC0];
-    /* 0x130 */ f32 unk_130;
-    /* 0x134 */ f32 unk_134;
-    /* 0x138 */ u8 unk_138[0x50];
-    /* 0x188 */ s32 unk_188;
-    /* 0x18C */ u8 unk_18C[0x9C];
-    /* 0x228 */ s32 unk_228;
-    /* 0x22C */ u8 unk_22C[0x44];
+    /* 0x030 */ struct DamageRecord damage;
+    /* 0x070 */ struct HitReaction reaction;
+    /* 0x130 */ struct TargetInfo target_info;
+    /* 0x150 */ struct WalkerRecord walker;
+    /* 0x240 */ u8 unk_240[0x30];
     /* 0x270 */ u8 unk_270[0x68];
     /* 0x2D8 */ f32 unk_2D8;
     /* 0x2DC */ u8 unk_2DC[0x14];
@@ -1013,42 +963,42 @@ typedef struct {
 
 typedef struct {
     /* 0x000 */ u8 unk_00[0x10];
-    /* 0x010 */ vu0_q unk_10;
-    /* 0x020 */ u8 unk_20;
-    /* 0x021 */ u8 unk_21;
+    /* 0x010 */ vu0_q position;
+    /* 0x020 */ u8 state;
+    /* 0x021 */ u8 group;
     /* 0x022 */ u8 unk_22[0x1];
-    /* 0x023 */ u8 unk_23;
-    /* 0x024 */ u8 *unk_24;
+    /* 0x023 */ u8 opacity;
+    /* 0x024 */ u8 *pclass;
     /* 0x028 */ u8 unk_28[0x4];
-    /* 0x02C */ f32 unk_2C;
+    /* 0x02C */ f32 scale;
     /* 0x030 */ f32 unk_30;
-    /* 0x034 */ u16 unk_34;
+    /* 0x034 */ u16 mode_flags;
     /* 0x036 */ u8 unk_36[0xC];
-    /* 0x042 */ u8 unk_42;
-    /* 0x043 */ u8 unk_43;
+    /* 0x042 */ u8 prev_seq;
+    /* 0x043 */ u8 cur_seq;
     /* 0x044 */ u8 damage;
     /* 0x045 */ u8 unk_45[0x3];
-    /* 0x048 */ f32 unk_48;
+    /* 0x048 */ f32 anim_speed;
     /* 0x04C */ u8 unk_4C[0x13];
     /* 0x05F */ u8 unk_5F;
-    /* 0x060 */ u8 unk_60;
+    /* 0x060 */ u8 anim_flags;
     /* 0x061 */ u8 unk_61[0x7];
-    /* 0x068 */ u8 *unk_68;
+    /* 0x068 */ u8 *pvar;
     /* 0x06C */ u8 unk_6C[0x29];
     /* 0x095 */ u8 unk_95;
     /* 0x096 */ u8 unk_96[0x2];
-    /* 0x098 */ s32 unk_98;
+    /* 0x098 */ s32 collision;
     /* 0x09C */ f32 unk_9C;
     /* 0x0A0 */ u8 unk_A0[0xA];
-    /* 0x0AA */ s16 unk_AA;
+    /* 0x0AA */ s16 oclass;
     /* 0x0AC */ u8 unk_AC[0x6];
     /* 0x0B2 */ s16 unk_B2;
     /* 0x0B4 */ u8 unk_B4[0x8];
-    /* 0x0BC */ u8 unk_BC;
+    /* 0x0BC */ u8 class_byte;
     /* 0x0BD */ u8 unk_BD[0x33];
     /* 0x0F0 */ s32 unk_F0;
     /* 0x0F4 */ u8 unk_F4[0x4];
-    /* 0x0F8 */ f32 unk_F8;
+    /* 0x0F8 */ f32 rotation_z;
     /* 0x0FC */ u8 unk_FC[0x14];
     /* 0x110 */ u8 unk_110;
     /* 0x111 */ u8 unk_111[0x7];
@@ -1063,46 +1013,46 @@ typedef struct {
     /* 0x1C0 */ u8 unk_1C0[0x28];
     /* 0x1E8 */ f32 unk_1E8;
     /* 0x1EC */ u8 unk_1EC[0x34];
-    /* 0x220 */ u8 unk_220;
+    /* 0x220 */ u8 target_x;
     /* 0x221 */ u8 unk_221[0x3];
-    /* 0x224 */ f32 unk_224;
+    /* 0x224 */ f32 target_y;
     /* 0x228 */ u8 unk_228[0x8];
-    /* 0x230 */ u8 *unk_230;
-    /* 0x234 */ s16 unk_234;
+    /* 0x230 */ u8 *target_moby;
+    /* 0x234 */ s16 target_valid;
     /* 0x236 */ u8 unk_236[0xAA];
-    /* 0x2E0 */ s32 unk_2E0;
+    /* 0x2E0 */ s32 give_up_timer;
     /* 0x2E4 */ u8 unk_2E4[0x2];
-    /* 0x2E6 */ s16 unk_2E6;
-    /* 0x2E8 */ s32 unk_2E8;
-    /* 0x2EC */ s32 unk_2EC;
+    /* 0x2E6 */ s16 react_delay;
+    /* 0x2E8 */ s32 alerted;
+    /* 0x2EC */ s32 path_index;
     /* 0x2F0 */ s32 unk_2F0;
     /* 0x2F4 */ s32 unk_2F4;
-    /* 0x2F8 */ s32 unk_2F8;
+    /* 0x2F8 */ s32 patrol_path_index;
     /* 0x2FC */ s32 zone;
     /* 0x300 */ u8 pad_300[0x68];
     /* 0x368 */ f32 unk_368;
     /* 0x36C */ u8 unk_36C[0x14];
-    /* 0x380 */ u8 unk_380;
+    /* 0x380 */ u8 home_position;
     /* 0x381 */ u8 unk_381[0xF];
-    /* 0x390 */ u8 unk_390;
+    /* 0x390 */ u8 wander_point;
     /* 0x391 */ u8 unk_391[0x3];
-    /* 0x394 */ f32 unk_394;
+    /* 0x394 */ f32 wander_y;
     /* 0x398 */ u8 unk_398[0x8];
     /* 0x3A0 */ u8 unk_3A0;
     /* 0x3A1 */ u8 unk_3A1[0x3];
     /* 0x3A4 */ s32 unk_3A4;
     /* 0x3A8 */ s32 unk_3A8;
-    /* 0x3AC */ s32 unk_3AC;
-    /* 0x3B0 */ s32 unk_3B0;
+    /* 0x3AC */ s32 moby_index;
+    /* 0x3B0 */ s32 cuboid_index;
     /* 0x3B4 */ s32 unk_3B4;
     /* 0x3B8 */ u8 *unk_3B8;
     /* 0x3BC */ f32 unk_3BC;
     /* 0x3C0 */ s32 variant;
     /* 0x3C4 */ s32 unk_3C4;
-    /* 0x3C8 */ s32 unk_3C8;
-    /* 0x3CC */ s32 unk_3CC;
+    /* 0x3C8 */ s32 moby_index2;
+    /* 0x3CC */ s32 moby_group;
     /* 0x3D0 */ s32 unk_3D0;
-    /* 0x3D4 */ s32 unk_3D4;
+    /* 0x3D4 */ s32 home_cuboid_index;
     /* 0x3D8 */ u8 unk_3D8[0x4];
     /* 0x3DC */ u8 *unk_3DC;
     /* 0x3E0 */ u8 unk_3E0;
@@ -1116,14 +1066,14 @@ typedef struct {
     /* 0x431 */ u8 unk_431[0x3F];
     /* 0x470 */ s32 unk_470;
     /* 0x474 */ u8 unk_474[0xC];
-    /* 0x480 */ u8 *unk_480;
+    /* 0x480 */ u8 *goal_moby;
     /* 0x484 */ u8 unk_484[0x7C];
 } MechaTyhrranoidUpdateView;
 
 typedef struct {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
+    /* 0x00 */ s32 moby_index;
+    /* 0x04 */ s32 moby_index2;
+    /* 0x08 */ s32 moby_index3;
     /* 0x0C */ s32 unk_0C;
     /* 0x10 */ u8 unk_10[0x30];
     /* 0x40 */ s32 unk_40;
@@ -1132,7 +1082,7 @@ typedef struct {
     /* 0x4C */ s32 unk_4C;
     /* 0x50 */ u8 unk_50[0x18];
     /* 0x68 */ s32 wanted;
-    /* 0x6C */ s32 unk_6C;
+    /* 0x6C */ s32 timer;
     /* 0x70 */ u8 unk_70[0x64];
     /* 0xD4 */ s32 unk_D4;
 } MobyMoverVars;
@@ -1157,7 +1107,7 @@ typedef union {
 
 typedef struct {
     /* 0x00 */ u8 pad0[0xAA];
-    /* 0xAA */ s16 unk_AA;
+    /* 0xAA */ s16 oclass;
 } Ptr_T;
 
 typedef struct {
@@ -1198,20 +1148,11 @@ typedef struct {
 
 typedef struct {
     /* 0x000 */ u8 pad0[0x30];
-    /* 0x030 */ f32 unk_30;
-    /* 0x034 */ u8 unk_34[0xA];
-    /* 0x03E */ u8 unk_3E;
-    /* 0x03F */ u8 unk_3F[0x1F];
-    /* 0x05E */ u8 unk_5E;
-    /* 0x05F */ u8 pad5F;
-    /* 0x060 */ u8 unk_60;
-    /* 0x061 */ u8 unk_61[0xF];
-    /* 0x070 */ u8 unk_70[0xC0];
-    /* 0x130 */ f32 unk_130;
-    /* 0x134 */ f32 unk_134;
-    /* 0x138 */ u8 unk_138[0xF0];
-    /* 0x228 */ s32 unk_228;
-    /* 0x22C */ u8 unk_22C[0x44];
+    /* 0x030 */ struct DamageRecord damage;
+    /* 0x070 */ struct HitReaction reaction;
+    /* 0x130 */ struct TargetInfo target_info;
+    /* 0x150 */ struct WalkerRecord walker;
+    /* 0x240 */ u8 unk_240[0x30];
     /* 0x270 */ u8 layer[0x68];
     /* 0x2D8 */ f32 aim_angle;
     /* 0x2DC */ u8 unk_2DC[0x24];
@@ -1227,56 +1168,17 @@ typedef struct {
 } TwoPostEnemyPath;
 
 typedef struct {
-    /* 0x000 */ u8 unk_00[0x30];
-    /* 0x030 */ f32 unk_30;
-    /* 0x034 */ s16 unk_34;
-    /* 0x036 */ u8 unk_36[3];
-    /* 0x039 */ u8 unk_39;
-    /* 0x03A */ u8 unk_3A[4];
-    /* 0x03E */ u8 unk_3E;
-    /* 0x03F */ u8 unk_3F;
-    /* 0x040 */ f32 unk_40;
-    /* 0x044 */ u8 unk_44[0x14];
-    /* 0x058 */ u8 unk_58;
-    /* 0x059 */ u8 unk_59;
-    /* 0x05A */ u8 unk_5A;
-    /* 0x05B */ u8 unk_5B[9];
-    /* 0x064 */ u8 unk_64;
-    /* 0x065 */ u8 unk_65[0xB];
-    /* 0x070 */ f32 unk_70;
-    /* 0x074 */ f32 unk_74;
-    /* 0x078 */ f32 unk_78;
-    /* 0x07C */ f32 unk_7C;
-    /* 0x080 */ f32 unk_80;
-    /* 0x084 */ u8 unk_84[0x18];
-    /* 0x09C */ f32 unk_9C;
-    /* 0x0A0 */ f32 unk_A0;
-    /* 0x0A4 */ u8 unk_A4[0xCC];
-    /* 0x170 */ u8 unk_170;
-    /* 0x171 */ u8 unk_171;
-    /* 0x172 */ u8 unk_172[4];
-    /* 0x176 */ u8 unk_176;
-    /* 0x177 */ u8 unk_177[0x19];
-    /* 0x190 */ f32 unk_190;
-    /* 0x194 */ f32 unk_194;
-    /* 0x198 */ u8 unk_198[4];
-    /* 0x19C */ f32 unk_19C;
-    /* 0x1A0 */ u8 unk_1A0[8];
-    /* 0x1A8 */ u8 unk_1A8;
-    /* 0x1A9 */ u8 unk_1A9[0x2E];
-    /* 0x1D7 */ u8 unk_1D7;
-    /* 0x1D8 */ u8 unk_1D8;
-    /* 0x1D9 */ u8 unk_1D9;
-    /* 0x1DA */ u8 unk_1DA;
-    /* 0x1DB */ u8 unk_1DB;
-    /* 0x1DC */ u8 unk_1DC[0x3C];
-    /* 0x218 */ s32 unk_218;
-    /* 0x21C */ u8 unk_21C[0xA4];
+    /* 0x000 */ struct EnemyBlocks blocks;
+    /* 0x030 */ struct DamageRecord damage;
+    /* 0x070 */ struct WalkerRecord walker;
+    /* 0x160 */ struct HitReaction reaction;
+    /* 0x220 */ struct TargetInfo target_info;
+    /* 0x240 */ u8 unk_240[0x80];
     /* 0x2C0 */ vu0_v4 pos;
     /* 0x2D0 */ u8 unk_2D0[0x10];
-    /* 0x2E0 */ s32 unk_2E0;
+    /* 0x2E0 */ s32 moby_index;
     /* 0x2E4 */ u8 unk_2E4[0x14];
-    /* 0x2F8 */ s32 unk_2F8;
+    /* 0x2F8 */ s32 moby_index2;
     /* 0x2FC */ u8 unk_2FC[0x24];
     /* 0x320 */ s32 unk_320;
     /* 0x324 */ s32 unk_324;
@@ -1465,18 +1367,9 @@ typedef struct {
 
 typedef struct {
     /* 0x000 */ u8 pad0[0x30];
-    /* 0x030 */ f32 unk_30;
-    /* 0x034 */ s16 unk_34;
-    /* 0x036 */ u8 unk_36[0x8];
-    /* 0x03E */ u8 unk_3E;
-    /* 0x03F */ u8 unk_3F[0x1F];
-    /* 0x05E */ u8 unk_5E;
-    /* 0x05F */ u8 unk_5F;
-    /* 0x060 */ u8 unk_60[0x10];
-    /* 0x070 */ u8 unk_70[0x58];
-    /* 0x0C8 */ f32 unk_C8;
-    /* 0x0CC */ f32 unk_CC;
-    /* 0x0D0 */ u8 unk_D0[0x1A0];
+    /* 0x030 */ struct DamageRecord damage;
+    /* 0x070 */ struct HitReaction reaction;
+    /* 0x130 */ u8 unk_130[0x140];
     /* 0x270 */ u8 unk_270[0x80];
     /* 0x2F0 */ u8 unk_2F0[0x80];
     /* 0x370 */ s32 unk_370;

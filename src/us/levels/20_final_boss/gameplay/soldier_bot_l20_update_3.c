@@ -40,7 +40,7 @@ s32 soldier_bot_l20_update_common_us(struct Moby *obj) {
             return 1;
         }
     }
-    if (p->damage.unk_2E != 0) {
+    if (p->damage.swallowed != 0) {
         soldier_bot_l20_remove(obj, 0);
         moby_remove_us(obj);
         return 1;

@@ -50,13 +50,13 @@ typedef struct {
     GuiPanelModel wheel_back;
     GuiPanelModel wheel_border;
     GuiPanelModel slices[8];
-    GuiPanelModel unk_49C;
-    GuiPanelModel unk_4D8;
-    GuiPanelModel unk_514;
-    GuiPanelModel unk_550;
-    GuiPanelModel unk_58C;
-    GuiPanelSprite unk_5C8;
-    GuiPanelSprite unk_5F8;
+    GuiPanelModel icon_fields;
+    GuiPanelModel icon_back;
+    GuiPanelModel trim;
+    GuiPanelModel swap_back;
+    GuiPanelModel swap_trim;
+    GuiPanelSprite swap_button;
+    GuiPanelSprite swap_button2;
     GuiPanelModel wheel_highlight;
     GuiPanelSprite icons[8];
     f32 *wheel_visibility;
@@ -259,62 +259,62 @@ void weapon_panel_init(GuiWeaponPanel *panel, u8 *gui, s32 pool) {
     panel->wheel_highlight.flag3A = 1;
 
     color = 0x8000FFFF;
-    widget3d_init(&panel->unk_49C, D_001D85E8, pool);
-    widget3d_set_model((u8 *)&panel->unk_49C, gui + 0x7090, 0x27);
-    widget_set_position(&panel->unk_49C, 125.0f, 208.0f, 0.0f, 0.0f);
-    *(s32 *)widget_get_color(&panel->unk_49C) = color;
-    widget_share_visibility(&panel->unk_49C, (s32)panel->wheel_visibility);
-    panel->unk_49C.flag3A = 1;
+    widget3d_init(&panel->icon_fields, D_001D85E8, pool);
+    widget3d_set_model((u8 *)&panel->icon_fields, gui + 0x7090, 0x27);
+    widget_set_position(&panel->icon_fields, 125.0f, 208.0f, 0.0f, 0.0f);
+    *(s32 *)widget_get_color(&panel->icon_fields) = color;
+    widget_share_visibility(&panel->icon_fields, (s32)panel->wheel_visibility);
+    panel->icon_fields.flag3A = 1;
 
     color = 0x80FFFF00;
-    widget3d_init(&panel->unk_4D8, D_001D85F8, pool);
-    widget3d_set_model((u8 *)&panel->unk_4D8, gui + 0x7090, 0x28);
-    widget_set_position(&panel->unk_4D8, 125.0f, 208.0f, 0.0f, 0.0f);
-    *(s32 *)widget_get_color(&panel->unk_4D8) = color;
-    widget_share_visibility(&panel->unk_4D8, (s32)panel->wheel_visibility);
-    panel->unk_4D8.flag3A = 1;
+    widget3d_init(&panel->icon_back, D_001D85F8, pool);
+    widget3d_set_model((u8 *)&panel->icon_back, gui + 0x7090, 0x28);
+    widget_set_position(&panel->icon_back, 125.0f, 208.0f, 0.0f, 0.0f);
+    *(s32 *)widget_get_color(&panel->icon_back) = color;
+    widget_share_visibility(&panel->icon_back, (s32)panel->wheel_visibility);
+    panel->icon_back.flag3A = 1;
 
     color = 0x800000FF;
-    widget3d_init(&panel->unk_514, D_001D8608, pool);
-    widget3d_set_model((u8 *)&panel->unk_514, gui + 0x7090, 0x26);
-    widget_set_position(&panel->unk_514, 125.0f, 208.0f, 0.0f, 0.0f);
-    *(s32 *)widget_get_color(&panel->unk_514) = color;
-    widget_share_visibility(&panel->unk_514, (s32)panel->wheel_visibility);
-    panel->unk_514.flag3A = 1;
+    widget3d_init(&panel->trim, D_001D8608, pool);
+    widget3d_set_model((u8 *)&panel->trim, gui + 0x7090, 0x26);
+    widget_set_position(&panel->trim, 125.0f, 208.0f, 0.0f, 0.0f);
+    *(s32 *)widget_get_color(&panel->trim) = color;
+    widget_share_visibility(&panel->trim, (s32)panel->wheel_visibility);
+    panel->trim.flag3A = 1;
 
     color = 0x800000FF;
-    widget3d_init(&panel->unk_550, D_001D8618, pool);
-    widget3d_set_model((u8 *)&panel->unk_550, gui + 0x7090, 0x8B);
-    widget_set_position(&panel->unk_550, 52.0f, 281.0f, 0.0f, 0.0f);
-    *(s32 *)widget_get_color(&panel->unk_550) = color;
-    widget_share_visibility(&panel->unk_550, (s32)panel->wheel_visibility);
-    panel->unk_550.flag3A = 1;
-    block = (f32 *)widget_get_size(&panel->unk_550);
+    widget3d_init(&panel->swap_back, D_001D8618, pool);
+    widget3d_set_model((u8 *)&panel->swap_back, gui + 0x7090, 0x8B);
+    widget_set_position(&panel->swap_back, 52.0f, 281.0f, 0.0f, 0.0f);
+    *(s32 *)widget_get_color(&panel->swap_back) = color;
+    widget_share_visibility(&panel->swap_back, (s32)panel->wheel_visibility);
+    panel->swap_back.flag3A = 1;
+    block = (f32 *)widget_get_size(&panel->swap_back);
     *block = -*block;
 
     color = 0x800000FF;
-    widget3d_init(&panel->unk_58C, D_001D8630, pool);
-    widget3d_set_model((u8 *)&panel->unk_58C, gui + 0x7090, 0x8A);
-    widget_set_position(&panel->unk_58C, 52.0f, 281.0f, 0.0f, 0.0f);
-    *(s32 *)widget_get_color(&panel->unk_58C) = color;
-    widget_share_visibility(&panel->unk_58C, (s32)panel->wheel_visibility);
-    panel->unk_58C.flag3A = 1;
-    block = (f32 *)widget_get_size(&panel->unk_58C);
+    widget3d_init(&panel->swap_trim, D_001D8630, pool);
+    widget3d_set_model((u8 *)&panel->swap_trim, gui + 0x7090, 0x8A);
+    widget_set_position(&panel->swap_trim, 52.0f, 281.0f, 0.0f, 0.0f);
+    *(s32 *)widget_get_color(&panel->swap_trim) = color;
+    widget_share_visibility(&panel->swap_trim, (s32)panel->wheel_visibility);
+    panel->swap_trim.flag3A = 1;
+    block = (f32 *)widget_get_size(&panel->swap_trim);
     *block = -*block;
 
-    sprite_widget_init(&panel->unk_5C8, D_001D8640, pool);
-    widget_set_size(&panel->unk_5C8, 32.0f, 32.0f, 0.0f, 0.0f);
-    widget_set_position(&panel->unk_5C8, 24.0f, 278.0f, 0.0f, 0.0f);
-    sprite_widget_set_sprite((u8 *)&panel->unk_5C8, 0xED51, 0);
-    widget_set_visible(&panel->unk_5C8, 0);
-    *(s32 *)widget_get_color(&panel->unk_5C8) = 0xF0F0B0;
+    sprite_widget_init(&panel->swap_button, D_001D8640, pool);
+    widget_set_size(&panel->swap_button, 32.0f, 32.0f, 0.0f, 0.0f);
+    widget_set_position(&panel->swap_button, 24.0f, 278.0f, 0.0f, 0.0f);
+    sprite_widget_set_sprite((u8 *)&panel->swap_button, 0xED51, 0);
+    widget_set_visible(&panel->swap_button, 0);
+    *(s32 *)widget_get_color(&panel->swap_button) = 0xF0F0B0;
 
-    sprite_widget_init(&panel->unk_5F8, D_001D8650, pool);
-    widget_set_size(&panel->unk_5F8, 32.0f, 32.0f, 0.0f, 0.0f);
-    widget_set_position(&panel->unk_5F8, 23.0f, 277.0f, 0.0f, 0.0f);
-    sprite_widget_set_sprite((u8 *)&panel->unk_5F8, 0xED56, 0);
-    widget_set_visible(&panel->unk_5F8, 0);
-    *(s32 *)widget_get_color(&panel->unk_5F8) = 0xF0F0B0;
+    sprite_widget_init(&panel->swap_button2, D_001D8650, pool);
+    widget_set_size(&panel->swap_button2, 32.0f, 32.0f, 0.0f, 0.0f);
+    widget_set_position(&panel->swap_button2, 23.0f, 277.0f, 0.0f, 0.0f);
+    sprite_widget_set_sprite((u8 *)&panel->swap_button2, 0xED56, 0);
+    widget_set_visible(&panel->swap_button2, 0);
+    *(s32 *)widget_get_color(&panel->swap_button2) = 0xF0F0B0;
 
     {
     s32 i;
@@ -343,11 +343,11 @@ void weapon_panel_init(GuiWeaponPanel *panel, u8 *gui, s32 pool) {
     }
 
     {
-        s32 *q = (s32 *)widget_get_color(&panel->unk_5C8);
+        s32 *q = (s32 *)widget_get_color(&panel->swap_button);
         *q = (*q & 0xFF000000) | 0x1465B7;
     }
     {
-        s32 *q = (s32 *)widget_get_color(&panel->unk_5F8);
+        s32 *q = (s32 *)widget_get_color(&panel->swap_button2);
         *q = (*q & 0xFF000000) | 0x1465B7;
     }
 

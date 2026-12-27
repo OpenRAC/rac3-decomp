@@ -48,8 +48,8 @@ void daxx_rope_link_update_us(struct Moby *o) {
     }
     if (v->unk_10 == 0) {
         a = v->linked_8;
-        if ((*(u8 **)&a->unk_00[104])[0x10] == 1) {
-            vec_set_length_us(&t, &a->unk_C0, daxx_rope_link_length_us);
+        if ((*(u8 **)&a->bsphere[104])[0x10] == 1) {
+            vec_set_length_us(&t, &a->matrix, daxx_rope_link_length_us);
             vec_add_ba(&o->position, (u8 *)v->linked_8 + 0x10, &t);
             d = vec_distance_xy_us(&o->position, (u8 *)v->linked_C + 0x10);
             ang = fast_atan2_us(d, ((struct Moby *)v->linked_C)->position.z - o->position.z);
@@ -74,13 +74,13 @@ void daxx_rope_link_update_us(struct Moby *o) {
         }
     } else {
         a = v->linked_C;
-        if (a->unk_AA == 0x16C7) {
+        if (a->oclass == 0x16C7) {
             vec_set_length_us(&t, &a->unk_D0, daxx_rope_link_length_us);
             vec_add_ba(&o->position, (u8 *)v->linked_C + 0x10, &t);
             o->rotation = ((struct Moby *)v->linked_C)->rotation;
             o->rotation.y = angle_add_us(o->rotation.y, 1.5707964f);
         }
-        if (((struct TetherLinkLinked8 *)v->linked_8)->unk_AA == 0x16C7) {
+        if (((struct TetherLinkLinked8 *)v->linked_8)->oclass == 0x16C7) {
             *(vu0_q *)&o->position = ((DaxxRopeLinkVarsLinked8 *)v->linked_8)->unk_10;
             *(vu0_q *)&o->rotation = ((DaxxRopeLinkVarsLinked8 *)v->linked_8)->unk_F0;
             o->rotation.z = angle_add_us(o->rotation.z, 1.5707964f);

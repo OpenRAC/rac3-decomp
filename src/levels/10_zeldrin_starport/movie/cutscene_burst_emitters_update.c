@@ -326,17 +326,17 @@ void armed_walker_update(struct Moby *moby) {
     switch (moby->behavior) {
     case 0:
         if (moby_substate_entered(moby) != 0) {
-            pvars->unk_2D6 = (rand_int(0, 0x1E) * 5 + 2) / 6;
+            pvars->react_delay = (rand_int(0, 0x1E) * 5 + 2) / 6;
         }
-        if (pvars->unk_234 == 1) {
+        if (pvars->target_valid == 1) {
                 armed_walker_anim_blend(moby, 6, 0, 8);
                 moby_set_state(moby, 9, 2);
                 temp_3_2 = pvars->unk_310;
                 if (temp_3_2 != -1) {
                     moby_set_state(moby, 0xC, 2);
                     armed_walker_anim_blend(moby, 6, 0, 8);
-                    if (pvars->unk_320 != 0) {
-                        moby_anim_blend(pvars->unk_2DC, 9, 0, 8);
+                    if (pvars->z_speed2 != 0) {
+                        moby_anim_blend(pvars->held_moby, 9, 0, 8);
                         if (moby->cur_seq != 6) {
                             moby_anim_blend(((u8 *)moby), 6, 0, 8);
                         }
@@ -345,8 +345,8 @@ void armed_walker_update(struct Moby *moby) {
                 } else if (pvars->unk_314 != temp_3_2) {
                     moby_set_state(moby, 0xD, 2);
                     armed_walker_anim_blend(moby, 6, 0, 8);
-                    if (pvars->unk_320 != 0) {
-                        moby_anim_blend(pvars->unk_2DC, 9, 0, 8);
+                    if (pvars->z_speed2 != 0) {
+                        moby_anim_blend(pvars->held_moby, 9, 0, 8);
                         if (moby->cur_seq != 6) {
                             moby_anim_blend(((u8 *)moby), 6, 0, 8);
                         }
@@ -356,41 +356,41 @@ void armed_walker_update(struct Moby *moby) {
                 if (pvars->unk_328 != 0) {
                     moby_set_state(moby, 0xE, -1);
                     armed_walker_anim_blend(moby, 0xD, 0, 2);
-                    moby_anim_blend(pvars->unk_2DC, 2, 0, 8);
-                    if (pvars->unk_320 != 0) {
-                        moby_anim_blend(pvars->unk_2DC, 9, 0, 8);
+                    moby_anim_blend(pvars->held_moby, 2, 0, 8);
+                    if (pvars->z_speed2 != 0) {
+                        moby_anim_blend(pvars->held_moby, 9, 0, 8);
                         moby_set_state(moby, 0x10, -1);
                     }
                     if (pvars->unk_310 != -1) {
-                        moby_anim_blend(pvars->unk_2DC, 2, 0, 8);
+                        moby_anim_blend(pvars->held_moby, 2, 0, 8);
                         moby_set_state(moby, 0x10, -1);
                     }
                 }
-        } else if ((pvars->unk_2D8 != 0) && (timer_tick_short(&pvars->unk_2D6) != 0)) {
-            pvars->unk_2D8 = 0;
-            if (pvars->unk_2D0 < 0xFA) {
-                pvars->unk_2D0 = (rand_int(0x1E0, 0x258) * 5 + 2) / 6;
+        } else if ((pvars->alerted != 0) && (timer_tick_short(&pvars->react_delay) != 0)) {
+            pvars->alerted = 0;
+            if (pvars->give_up_timer < 0xFA) {
+                pvars->give_up_timer = (rand_int(0x1E0, 0x258) * 5 + 2) / 6;
             }
         }
         break;
     case 1:
-        if (pvars->unk_234 == 1) {
+        if (pvars->target_valid == 1) {
             moby_set_state(moby, 9, 2);
-        } else if (pvars->unk_2D0 == 0) {
+        } else if (pvars->give_up_timer == 0) {
             moby_set_state(moby, 1, 0);
         }
         break;
     case 2:
-        if ((pvars->unk_234 != 1) && (moby->state != 0x10) && (moby->state != 0xE)) {
+        if ((pvars->target_valid != 1) && (moby->state != 0x10) && (moby->state != 0xE)) {
             armed_walker_anim_blend(moby, 0, 0, 8);
             moby_set_state(moby, 2, 1);
-            pvars->unk_2D0 = (rand_int(0x244, 0x258) * 5 + 2) / 6;
+            pvars->give_up_timer = (rand_int(0x244, 0x258) * 5 + 2) / 6;
         }
         break;
     case 3:
         {
-            s32 r = enemy_knockback_update(moby, pvars->unk_160);
-            if (pvars->unk_30 <= 0.0f) {
+            s32 r = enemy_knockback_update(moby, &pvars->reaction.pulse.timer);
+            if (pvars->damage.health <= 0.0f) {
                 armed_walker_remove_weapon(moby, 0);
                 moby_play_sound(4, 0, moby);
                 explosion_spawn(&moby->position, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 2, 1.0f, 0.0f, 0.0f, 2.0f, 1, 1, 1, 0, 1, 0, 0x01010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
@@ -398,13 +398,13 @@ void armed_walker_update(struct Moby *moby) {
                 return;
             }
             if (r & 2) {
-                if (pvars->unk_234 == 1) {
+                if (pvars->target_valid == 1) {
                     armed_walker_anim_blend(moby, 6, 0, 8);
                     moby_set_state(moby, 9, 2);
                 } else {
                     armed_walker_anim_blend(moby, 0, 0, 8);
                     moby_set_state(moby, 2, 1);
-                    pvars->unk_2D0 = (rand_int(0x244, 0x258) * 5 + 2) / 6;
+                    pvars->give_up_timer = (rand_int(0x244, 0x258) * 5 + 2) / 6;
                 }
             }
         }
@@ -416,63 +416,63 @@ void armed_walker_update(struct Moby *moby) {
                 case 1:
                     break;
                 case 12:                            /* switch 2 */
-                    angle_spring(pvars->unk_2DC + 0xF8, moby->rotation.z, &pvars->unk_330, 0.0030717796f, 0.0008377581f, 0.15358898f, 0);
+                    angle_spring(pvars->held_moby + 0xF8, moby->rotation.z, &pvars->timer, 0.0030717796f, 0.0008377581f, 0.15358898f, 0);
                     if (moby_state_entered(moby) != 0) {
-                        pvars->unk_2D8 = 0;
+                        pvars->alerted = 0;
                     }
                     if (walker_follow_path_by_index(moby, pvars->unk_310) != 0) {
                         armed_walker_anim_blend(moby, 9, 0, 8);
                         moby_set_state(moby, 0x1B, 2);
                     }
-                    if ((vec_distance_xy(&moby->position, &((struct Moby *)pvars->unk_230)->position) < 10.0f) && ((u16) moby->state_time >= 5U) && (((s32 *)pvars)[0xD2] == 0)) {
+                    if ((vec_distance_xy(&moby->position, &((struct Moby *)pvars->target_moby)->position) < 10.0f) && ((u16) moby->state_time >= 5U) && (((s32 *)pvars)[0xD2] == 0)) {
                         armed_walker_anim_blend(moby, 9, 0, 8);
                         moby_set_state(moby, 0x1B, 2);
                     }
                     break;
                 case 17:                            /* switch 2 */
                     if (moby_state_entered(moby) != 0) {
-                        pvars->unk_2D8 = 0;
+                        pvars->alerted = 0;
                     }
-                    angle = pvars->unk_2DC + 0xF8;
-                    { f32 ang = fast_atan2(pvars->unk_220 - moby->position.x, pvars->unk_224 - moby->position.y); angle_spring(angle, ang, &pvars->unk_330, 0.0030717796f, 0.0008377581f, 0.15358898f, 0); }
+                    angle = pvars->held_moby + 0xF8;
+                    { f32 ang = fast_atan2(pvars->unk_220 - moby->position.x, pvars->unk_224 - moby->position.y); angle_spring(angle, ang, &pvars->timer, 0.0030717796f, 0.0008377581f, 0.15358898f, 0); }
                     if (walker_follow_path_by_index(moby, pvars->unk_310) != 0) {
                         armed_walker_anim_blend(moby, 9, 0, 8);
                         moby_set_state(moby, 0x1B, 2);
                     }
-                    if (vec_distance_xy(&moby->position, &((struct Moby *)pvars->unk_230)->position) < 8.0f) {
+                    if (vec_distance_xy(&moby->position, &((struct Moby *)pvars->target_moby)->position) < 8.0f) {
                         if ((u16) moby->state_time >= 5U) {
                             armed_walker_anim_blend(moby, 9, 0, 8);
                             moby_set_state(moby, 0x1B, 2);
                         }
                     }
                     if ((moby->state_time >= 0x5BU) && (armed_walker_has_line_of_fire(moby) != 0)) {
-                        moby_anim_blend(pvars->unk_2DC, 0xA, 0, 5);
+                        moby_anim_blend(pvars->held_moby, 0xA, 0, 5);
                         moby_set_state(moby, 0x13, -1);
                     }
                     break;
                 case 19:                            /* switch 2 */
-                    temp_16_2 = pvars->unk_2DC + 0xF8;
-                    { f32 ang = fast_atan2(pvars->unk_220 - moby->position.x, pvars->unk_224 - moby->position.y); angle_spring(temp_16_2, ang, &pvars->unk_330, 0.0030717796f, 0.0008377581f, 0.15358898f, 0); }
-                    if (((struct Moby *)(pvars->unk_2DC))->anim_flags & 2) {
+                    temp_16_2 = pvars->held_moby + 0xF8;
+                    { f32 ang = fast_atan2(pvars->unk_220 - moby->position.x, pvars->unk_224 - moby->position.y); angle_spring(temp_16_2, ang, &pvars->timer, 0.0030717796f, 0.0008377581f, 0.15358898f, 0); }
+                    if (((struct Moby *)(pvars->held_moby))->anim_flags & 2) {
                         moby_set_state(moby, 0x11, 2);
-                        moby_anim_blend(pvars->unk_2DC, 9, 0, 5);
+                        moby_anim_blend(pvars->held_moby, 9, 0, 5);
                     }
                     if ((walker_follow_path_by_index(moby, pvars->unk_310) != 0) && (moby->cur_seq != 9)) {
                         moby_anim_blend(((u8 *)moby), 9, 0, 8);
                     }
-                    if (anim_frame_reached(pvars->unk_2DC, 0.5f) != 0) {
-                        temp_4_3 = pvars->unk_2DC;
+                    if (anim_frame_reached(pvars->held_moby, 0.5f) != 0) {
+                        temp_4_3 = pvars->held_moby;
                         if (temp_4_3->unk_42 == 0xA) {
                             moby_point_position(temp_4_3, 0, &muzzle);
                             /* BUG: both branches do the same; 6 times in this function. */
                             if (fabs_asm(moby->position.z - pvars->unk_228) < 2.0f) {
-                                u8 *src = pvars->unk_2DC + 0xC0; WalkerThrowerUpdateView *dst = &shot_velocity;
-                                vec_set_length(dst, src, (vec_distance_xy(&moby->position, &((struct Moby *)pvars->unk_230)->position) / 1.3f) * 0.020000001f);
+                                u8 *src = pvars->held_moby + 0xC0; WalkerThrowerUpdateView *dst = &shot_velocity;
+                                vec_set_length(dst, src, (vec_distance_xy(&moby->position, &((struct Moby *)pvars->target_moby)->position) / 1.3f) * 0.020000001f);
                             } else {
-                                u8 *src = pvars->unk_2DC + 0xC0; WalkerThrowerUpdateView *dst = &shot_velocity;
-                                vec_set_length(dst, src, (vec_distance_xy(&moby->position, &((struct Moby *)pvars->unk_230)->position) / 1.3f) * 0.020000001f);
+                                u8 *src = pvars->held_moby + 0xC0; WalkerThrowerUpdateView *dst = &shot_velocity;
+                                vec_set_length(dst, src, (vec_distance_xy(&moby->position, &((struct Moby *)pvars->target_moby)->position) / 1.3f) * 0.020000001f);
                             }
-                            shot_velocity.f[2] = ballistic_launch_vz(&muzzle, &pvars->unk_220, 0, vec_distance_xy(&moby->position, &((struct Moby *)pvars->unk_230)->position) * 0.020000001f, -0.0044f);
+                            shot_velocity.f[2] = ballistic_launch_vz(&muzzle, &pvars->unk_220, 0, vec_distance_xy(&moby->position, &((struct Moby *)pvars->target_moby)->position) * 0.020000001f, -0.0044f);
                             spawn_lobbed_projectile(&muzzle, &shot_velocity, moby, 5.0f);
                         }
                     }
@@ -482,12 +482,12 @@ void armed_walker_update(struct Moby *moby) {
                     target = (u8 *)level_splines[pvars->unk_314] + 0x10;
                     vec_spring(temp_17_2, target, pvars->pad_2E8, 0.0032000002f, 0.014400001f, 0.080000006f);
                     if (vec_distance(temp_17_2, target) < 0.25f) {
-                        if (pvars->unk_32C == 0) {
+                        if (pvars->cuboid_index == 0) {
                             armed_walker_anim_blend(moby, 0xE, 0, 8);
                             moby_set_state(moby, 8, -1);
                             pvars->unk_334 = 0;
                         } else {
-                            moby_anim_blend(pvars->unk_2DC, 9, 0, 8);
+                            moby_anim_blend(pvars->held_moby, 9, 0, 8);
                             moby_set_state(moby, 0x1B, -1);
                         }
                     }
@@ -500,19 +500,19 @@ void armed_walker_update(struct Moby *moby) {
                         temp_2_3 = pvars->unk_334 + 1;
                         pvars->unk_334 = temp_2_3;
                         if (temp_2_3 >= *temp_17_3) {
-                            if (pvars->unk_32C == 0) {
+                            if (pvars->cuboid_index == 0) {
                                 armed_walker_anim_blend(moby, 0xE, 0, 8);
                                 moby_set_state(moby, 8, -1);
                                 pvars->unk_334 = 0;
                             } else {
-                                moby_anim_blend(pvars->unk_2DC, 9, 0, 8);
+                                moby_anim_blend(pvars->held_moby, 9, 0, 8);
                                 moby_set_state(moby, 0x1B, -1);
                             }
                         }
                     }
-                    if (((u16) moby->state_time >= 0x5BU) && (armed_walker_has_line_of_fire(moby) != 0) && (((struct Moby *)(pvars->unk_2DC))->prev_seq == 9)) {
+                    if (((u16) moby->state_time >= 0x5BU) && (armed_walker_has_line_of_fire(moby) != 0) && (((struct Moby *)(pvars->held_moby))->prev_seq == 9)) {
                         moby_set_state(moby, 0x14, -1);
-                        moby_anim_blend(pvars->unk_2DC, 0xA, 0, 3);
+                        moby_anim_blend(pvars->held_moby, 0xA, 0, 3);
                     }
                     break;
                 case 20:                            /* switch 2 */
@@ -528,28 +528,28 @@ void armed_walker_update(struct Moby *moby) {
                             pvars->unk_334 = (s32) (temp_3_3 - 1);
                         }
                     }
-                    if (anim_frame_reached(pvars->unk_2DC, 0.5f) != 0) {
-                        temp_4_4 = pvars->unk_2DC;
+                    if (anim_frame_reached(pvars->held_moby, 0.5f) != 0) {
+                        temp_4_4 = pvars->held_moby;
                         if (temp_4_4->unk_42 == 0xA) {
                             moby_point_position(temp_4_4, 0, &muzzle);
                             if (fabs_asm(moby->position.z - pvars->unk_228) < 2.0f) {
-                                u8 *src = pvars->unk_2DC + 0xC0; WalkerThrowerUpdateView *dst = &shot_velocity;
-                                vec_set_length(dst, src, (vec_distance_xy(&moby->position, &((struct Moby *)pvars->unk_230)->position) / 1.3f) * 0.020000001f);
+                                u8 *src = pvars->held_moby + 0xC0; WalkerThrowerUpdateView *dst = &shot_velocity;
+                                vec_set_length(dst, src, (vec_distance_xy(&moby->position, &((struct Moby *)pvars->target_moby)->position) / 1.3f) * 0.020000001f);
                             } else {
-                                u8 *src = pvars->unk_2DC + 0xC0; WalkerThrowerUpdateView *dst = &shot_velocity;
-                                vec_set_length(dst, src, (vec_distance_xy(&moby->position, &((struct Moby *)pvars->unk_230)->position) / 1.3f) * 0.020000001f);
+                                u8 *src = pvars->held_moby + 0xC0; WalkerThrowerUpdateView *dst = &shot_velocity;
+                                vec_set_length(dst, src, (vec_distance_xy(&moby->position, &((struct Moby *)pvars->target_moby)->position) / 1.3f) * 0.020000001f);
                             }
-                            shot_velocity.f[2] = ballistic_launch_vz(&muzzle, &pvars->unk_220, 0, vec_distance_xy(&moby->position, &((struct Moby *)pvars->unk_230)->position) * 0.020000001f, -0.0044f);
+                            shot_velocity.f[2] = ballistic_launch_vz(&muzzle, &pvars->unk_220, 0, vec_distance_xy(&moby->position, &((struct Moby *)pvars->target_moby)->position) * 0.020000001f, -0.0044f);
                             spawn_lobbed_projectile(&muzzle, &shot_velocity, moby, 5.0f);
                         }
                     }
-                    if (((struct Moby *)(pvars->unk_2DC))->anim_flags & 2) {
+                    if (((struct Moby *)(pvars->held_moby))->anim_flags & 2) {
                         moby_set_state(moby, 0x10, 2);
-                        moby_anim_blend(pvars->unk_2DC, 9, 0, 5);
+                        moby_anim_blend(pvars->held_moby, 9, 0, 5);
                     }
                     break;
                 case 24:                            /* switch 2 */
-                    pvars->unk_A8 = (s32) (pvars->unk_A8 | 4);
+                    pvars->walker.flags = (s32) (pvars->walker.flags | 4);
                     temp_16_6 = level_splines[pvars->unk_314];
                     waypoint = (u8 *)temp_16_6 + (pvars->unk_334 * 0x10);
                     game_spring(&moby->position.z, ((struct Hero *)waypoint)->unk_18, pvars->pad_2E8, 0.0032000002f, 0.014400001f, 0.080000006f);
@@ -557,14 +557,14 @@ void armed_walker_update(struct Moby *moby) {
                         temp_2_5 = pvars->unk_334 + 1;
                         pvars->unk_334 = temp_2_5;
                         if (temp_2_5 >= *temp_16_6) {
-                            moby_anim_blend(pvars->unk_2DC, 9, 0, 8);
+                            moby_anim_blend(pvars->held_moby, 9, 0, 8);
                             moby_set_state(moby, 0x1B, -1);
                         }
                     }
                     break;
                 case 25:                            /* switch 2 */
                     game_spring(&moby->position.z, ((struct Moby *)((u8 *)level_splines[pvars->unk_314] + (pvars->unk_334 << 4)))->position.z, pvars->pad_2E8, 0.0032000002f, 0.014400001f, 0.080000006f);
-                    pvars->unk_A8 = (s32) (pvars->unk_A8 | 4);
+                    pvars->walker.flags = (s32) (pvars->walker.flags | 4);
                     if (walker_follow_path_by_index(moby, pvars->unk_314) != 0) {
                         temp_16_7 = &moby->position;
                         temp_17_5 = level_splines[pvars->unk_314];
@@ -577,11 +577,11 @@ void armed_walker_update(struct Moby *moby) {
                     }
                     if (((u16) moby->state_time >= 0x5BU) && (armed_walker_has_line_of_fire(moby) != 0)) {
                         moby_set_state(moby, 0x1A, -1);
-                        moby_anim_blend(pvars->unk_2DC, 0xA, 0, 3);
+                        moby_anim_blend(pvars->held_moby, 0xA, 0, 3);
                     }
                     break;
                 case 26:                            /* switch 2 */
-                    pvars->unk_A8 = (s32) (pvars->unk_A8 | 4);
+                    pvars->walker.flags = (s32) (pvars->walker.flags | 4);
                     temp_17_6 = level_splines[pvars->unk_314];
                     temp_16_8 = &moby->position;
                     var_21_2 = temp_16_8;
@@ -594,24 +594,24 @@ void armed_walker_update(struct Moby *moby) {
                             pvars->unk_334 = (s32) (temp_5 - 1);
                         }
                     }
-                    if (anim_frame_reached(pvars->unk_2DC, 0.5f) != 0) {
-                        temp_4_5 = pvars->unk_2DC;
+                    if (anim_frame_reached(pvars->held_moby, 0.5f) != 0) {
+                        temp_4_5 = pvars->held_moby;
                         if (temp_4_5->unk_42 == 0xA) {
                             moby_point_position(temp_4_5, 0, &muzzle);
                             if (fabs_asm(moby->position.z - pvars->unk_228) < 2.0f) {
-                                u8 *src = pvars->unk_2DC + 0xC0; WalkerThrowerUpdateView *dst = &shot_velocity;
-                                vec_set_length(dst, src, (vec_distance_xy(&moby->position, &((struct Moby *)pvars->unk_230)->position) / 1.3f) * 0.020000001f);
+                                u8 *src = pvars->held_moby + 0xC0; WalkerThrowerUpdateView *dst = &shot_velocity;
+                                vec_set_length(dst, src, (vec_distance_xy(&moby->position, &((struct Moby *)pvars->target_moby)->position) / 1.3f) * 0.020000001f);
                             } else {
-                                u8 *src = pvars->unk_2DC + 0xC0; WalkerThrowerUpdateView *dst = &shot_velocity;
-                                vec_set_length(dst, src, (vec_distance_xy(&moby->position, &((struct Moby *)pvars->unk_230)->position) / 1.3f) * 0.020000001f);
+                                u8 *src = pvars->held_moby + 0xC0; WalkerThrowerUpdateView *dst = &shot_velocity;
+                                vec_set_length(dst, src, (vec_distance_xy(&moby->position, &((struct Moby *)pvars->target_moby)->position) / 1.3f) * 0.020000001f);
                             }
-                            shot_velocity.f[2] = ballistic_launch_vz(&muzzle, &pvars->unk_220, 0, vec_distance_xy(&moby->position, &((struct Moby *)pvars->unk_230)->position) * 0.020000001f, -0.0044f);
+                            shot_velocity.f[2] = ballistic_launch_vz(&muzzle, &pvars->unk_220, 0, vec_distance_xy(&moby->position, &((struct Moby *)pvars->target_moby)->position) * 0.020000001f, -0.0044f);
                             spawn_lobbed_projectile(&muzzle, &shot_velocity, moby, 5.0f);
                         }
                     }
-                    if (((struct Moby *)(pvars->unk_2DC))->anim_flags & 2) {
+                    if (((struct Moby *)(pvars->held_moby))->anim_flags & 2) {
                         moby_set_state(moby, 0x10, 2);
-                        moby_anim_blend(pvars->unk_2DC, 9, 0, 5);
+                        moby_anim_blend(pvars->held_moby, 9, 0, 5);
                     }
                     break;
                 case 3:                             /* switch 2 */
@@ -638,9 +638,9 @@ void armed_walker_update(struct Moby *moby) {
                     }
                     break;
                 case 13:                            /* switch 2 */
-                    angle_spring(pvars->unk_2DC + 0xF8, moby->rotation.z, &pvars->unk_330, 0.0030717796f, 0.0008377581f, 0.15358898f, 0);
+                    angle_spring(pvars->held_moby + 0xF8, moby->rotation.z, &pvars->timer, 0.0030717796f, 0.0008377581f, 0.15358898f, 0);
                     if (moby_state_entered(moby) != 0) {
-                        pvars->unk_2D8 = 0;
+                        pvars->alerted = 0;
                     }
                     temp_17_7 = &moby->position;
                     point = (u8 *)level_splines[pvars->unk_314] + 0x10;
@@ -649,41 +649,41 @@ void armed_walker_update(struct Moby *moby) {
                         armed_walker_anim_blend(moby, 9, 0, 8);
                         moby_set_state(moby, 0x1B, 2);
                     }
-                    if ((vec_distance_xy(temp_17_7, &((struct Moby *)pvars->unk_230)->position) < 10.0f) && ((u16) moby->state_time >= 5U)) {
+                    if ((vec_distance_xy(temp_17_7, &((struct Moby *)pvars->target_moby)->position) < 10.0f) && ((u16) moby->state_time >= 5U)) {
                         armed_walker_anim_blend(moby, 9, 0, 8);
                         moby_set_state(moby, 0x1B, 2);
                     }
                     break;
                 case 15:                            /* switch 2 */
                     if (moby_state_entered(moby) != 0) {
-                        pvars->unk_2D8 = 0;
+                        pvars->alerted = 0;
                     }
                     temp_17_8 = &moby->position;
-                    temp_16_11 = pvars->unk_2DC + 0xF8;
-                    { f32 ang = fast_atan2(pvars->unk_220 - moby->position.x, pvars->unk_224 - moby->position.y); angle_spring(temp_16_11, ang, &pvars->unk_330, 0.0030717796f, 0.0008377581f, 0.15358898f, 0); }
+                    temp_16_11 = pvars->held_moby + 0xF8;
+                    { f32 ang = fast_atan2(pvars->unk_220 - moby->position.x, pvars->unk_224 - moby->position.y); angle_spring(temp_16_11, ang, &pvars->timer, 0.0030717796f, 0.0008377581f, 0.15358898f, 0); }
                     temp_16_12 = (u8 *)level_splines[pvars->unk_314] + 0x10;
                     walker_step_facing_point(moby, temp_16_12);
                     if (vec_distance_xy(temp_17_8, temp_16_12) < 0.5f) {
                         armed_walker_anim_blend(moby, 9, 0, 8);
                         moby_set_state(moby, 0x1B, 2);
                     }
-                    if (vec_distance_xy(temp_17_8, &((struct Moby *)pvars->unk_230)->position) < 8.0f) {
+                    if (vec_distance_xy(temp_17_8, &((struct Moby *)pvars->target_moby)->position) < 8.0f) {
                         if ((u16) moby->state_time >= 5U) {
                             armed_walker_anim_blend(moby, 9, 0, 8);
                             moby_set_state(moby, 0x1B, 2);
                         }
                     }
                     if ((moby->state_time >= 0x5BU) && (armed_walker_has_line_of_fire(moby) != 0)) {
-                        moby_anim_blend(pvars->unk_2DC, 0xA, 0, 5);
+                        moby_anim_blend(pvars->held_moby, 0xA, 0, 5);
                         moby_set_state(moby, 0x12, -1);
                     }
                     break;
                 case 18:                            /* switch 2 */
-                    temp_16_13 = pvars->unk_2DC + 0xF8;
-                    { f32 ang = fast_atan2(pvars->unk_220 - moby->position.x, pvars->unk_224 - moby->position.y); angle_spring(temp_16_13, ang, &pvars->unk_330, 0.0030717796f, 0.0008377581f, 0.15358898f, 0); }
-                    if (((struct Moby *)(pvars->unk_2DC))->anim_flags & 2) {
+                    temp_16_13 = pvars->held_moby + 0xF8;
+                    { f32 ang = fast_atan2(pvars->unk_220 - moby->position.x, pvars->unk_224 - moby->position.y); angle_spring(temp_16_13, ang, &pvars->timer, 0.0030717796f, 0.0008377581f, 0.15358898f, 0); }
+                    if (((struct Moby *)(pvars->held_moby))->anim_flags & 2) {
                         moby_set_state(moby, 0xF, 2);
-                        moby_anim_blend(pvars->unk_2DC, 9, 0, 5);
+                        moby_anim_blend(pvars->held_moby, 9, 0, 5);
                     }
                     temp_17_9 = &moby->position;
                     var_21 = temp_17_9;
@@ -692,28 +692,28 @@ void armed_walker_update(struct Moby *moby) {
                     if ((vec_distance_xy(temp_17_9, temp_16_14) < 0.5f) && (moby->cur_seq != 9)) {
                         moby_anim_blend(((u8 *)moby), 9, 0, 8);
                     }
-                    if (anim_frame_reached(pvars->unk_2DC, 0.5f) != 0) {
-                        temp_4_6 = pvars->unk_2DC;
+                    if (anim_frame_reached(pvars->held_moby, 0.5f) != 0) {
+                        temp_4_6 = pvars->held_moby;
                         if (temp_4_6->unk_42 == 0xA) {
                             moby_point_position(temp_4_6, 0, &muzzle);
                             if (fabs_asm(moby->position.z - pvars->unk_228) < 2.0f) {
-                                u8 *src = pvars->unk_2DC + 0xC0; WalkerThrowerUpdateView *dst = &shot_velocity;
-                                vec_set_length(dst, src, (vec_distance_xy(&moby->position, &((struct Moby *)pvars->unk_230)->position) / 1.3f) * 0.020000001f);
+                                u8 *src = pvars->held_moby + 0xC0; WalkerThrowerUpdateView *dst = &shot_velocity;
+                                vec_set_length(dst, src, (vec_distance_xy(&moby->position, &((struct Moby *)pvars->target_moby)->position) / 1.3f) * 0.020000001f);
                             } else {
-                                u8 *src = pvars->unk_2DC + 0xC0; WalkerThrowerUpdateView *dst = &shot_velocity;
-                                vec_set_length(dst, src, (vec_distance_xy(&moby->position, &((struct Moby *)pvars->unk_230)->position) / 1.3f) * 0.020000001f);
+                                u8 *src = pvars->held_moby + 0xC0; WalkerThrowerUpdateView *dst = &shot_velocity;
+                                vec_set_length(dst, src, (vec_distance_xy(&moby->position, &((struct Moby *)pvars->target_moby)->position) / 1.3f) * 0.020000001f);
                             }
-                            shot_velocity.f[2] = ballistic_launch_vz(&muzzle, &pvars->unk_220, 0, vec_distance_xy(&moby->position, &((struct Moby *)pvars->unk_230)->position) * 0.020000001f, -0.0044f);
+                            shot_velocity.f[2] = ballistic_launch_vz(&muzzle, &pvars->unk_220, 0, vec_distance_xy(&moby->position, &((struct Moby *)pvars->target_moby)->position) * 0.020000001f, -0.0044f);
                             spawn_lobbed_projectile(&muzzle, &shot_velocity, moby, 5.0f);
                         }
                     }
                     break;
                 case 21:                            /* switch 2 */
-                    angle_spring(pvars->unk_2DC + 0xF8, moby->rotation.z, &pvars->unk_330, 0.0030717796f, 0.0008377581f, 0.15358898f, 0);
+                    angle_spring(pvars->held_moby + 0xF8, moby->rotation.z, &pvars->timer, 0.0030717796f, 0.0008377581f, 0.15358898f, 0);
                     if (moby_state_entered(moby) != 0) {
-                        pvars->unk_2D8 = 0;
+                        pvars->alerted = 0;
                     }
-                    vec_distance_xy(&moby->position, &((struct Moby *)pvars->unk_230)->position);
+                    vec_distance_xy(&moby->position, &((struct Moby *)pvars->target_moby)->position);
                     if (walker_follow_path_by_index(moby, pvars->unk_314) != 0) {
                         armed_walker_anim_blend(moby, 9, 0, 8);
                         moby_set_state(moby, 0x1B, 2);
@@ -721,51 +721,51 @@ void armed_walker_update(struct Moby *moby) {
                     break;
                 case 22:                            /* switch 2 */
                     if (moby_state_entered(moby) != 0) {
-                        pvars->unk_2D8 = 0;
+                        pvars->alerted = 0;
                     }
-                    temp_16_16 = pvars->unk_2DC + 0xF8;
-                    { f32 ang = fast_atan2(pvars->unk_220 - moby->position.x, pvars->unk_224 - moby->position.y); angle_spring(temp_16_16, ang, &pvars->unk_330, 0.0030717796f, 0.0008377581f, 0.15358898f, 0); }
+                    temp_16_16 = pvars->held_moby + 0xF8;
+                    { f32 ang = fast_atan2(pvars->unk_220 - moby->position.x, pvars->unk_224 - moby->position.y); angle_spring(temp_16_16, ang, &pvars->timer, 0.0030717796f, 0.0008377581f, 0.15358898f, 0); }
                     if (walker_follow_path_by_index(moby, pvars->unk_314) != 0) {
                         armed_walker_anim_blend(moby, 9, 0, 8);
                         moby_set_state(moby, 0x1B, 2);
                     }
                     if (((u16) moby->state_time >= 0x5BU) && (armed_walker_has_line_of_fire(moby) != 0)) {
-                        moby_anim_blend(pvars->unk_2DC, 0xA, 0, 5);
+                        moby_anim_blend(pvars->held_moby, 0xA, 0, 5);
                         moby_set_state(moby, 0x17, -1);
                     }
                     break;
                 case 23:                            /* switch 2 */
-                    temp_16_17 = pvars->unk_2DC + 0xF8;
-                    { f32 ang = fast_atan2(pvars->unk_220 - moby->position.x, pvars->unk_224 - moby->position.y); angle_spring(temp_16_17, ang, &pvars->unk_330, 0.0030717796f, 0.0008377581f, 0.15358898f, 0); }
-                    if (((struct Moby *)(pvars->unk_2DC))->anim_flags & 2) {
+                    temp_16_17 = pvars->held_moby + 0xF8;
+                    { f32 ang = fast_atan2(pvars->unk_220 - moby->position.x, pvars->unk_224 - moby->position.y); angle_spring(temp_16_17, ang, &pvars->timer, 0.0030717796f, 0.0008377581f, 0.15358898f, 0); }
+                    if (((struct Moby *)(pvars->held_moby))->anim_flags & 2) {
                         moby_set_state(moby, 0x16, 2);
-                        moby_anim_blend(pvars->unk_2DC, 9, 0, 5);
+                        moby_anim_blend(pvars->held_moby, 9, 0, 5);
                     }
                     if ((walker_follow_path_by_index(moby, pvars->unk_314) != 0) && (moby->cur_seq != 9)) {
                         moby_anim_blend(((u8 *)moby), 9, 0, 8);
                     }
-                    if (anim_frame_reached(pvars->unk_2DC, 0.5f) != 0) {
-                        temp_4_7 = pvars->unk_2DC;
+                    if (anim_frame_reached(pvars->held_moby, 0.5f) != 0) {
+                        temp_4_7 = pvars->held_moby;
                         if (temp_4_7->unk_42 == 0xA) {
                             moby_point_position(temp_4_7, 0, &muzzle);
                             if (fabs_asm(moby->position.z - pvars->unk_228) < 2.0f) {
-                                u8 *src = pvars->unk_2DC + 0xC0; WalkerThrowerUpdateView *dst = &shot_velocity;
-                                vec_set_length(dst, src, (vec_distance_xy(&moby->position, &((struct Moby *)pvars->unk_230)->position) / 1.3f) * 0.020000001f);
+                                u8 *src = pvars->held_moby + 0xC0; WalkerThrowerUpdateView *dst = &shot_velocity;
+                                vec_set_length(dst, src, (vec_distance_xy(&moby->position, &((struct Moby *)pvars->target_moby)->position) / 1.3f) * 0.020000001f);
                             } else {
-                                u8 *src = pvars->unk_2DC + 0xC0; WalkerThrowerUpdateView *dst = &shot_velocity;
-                                vec_set_length(dst, src, (vec_distance_xy(&moby->position, &((struct Moby *)pvars->unk_230)->position) / 1.3f) * 0.020000001f);
+                                u8 *src = pvars->held_moby + 0xC0; WalkerThrowerUpdateView *dst = &shot_velocity;
+                                vec_set_length(dst, src, (vec_distance_xy(&moby->position, &((struct Moby *)pvars->target_moby)->position) / 1.3f) * 0.020000001f);
                             }
-                            shot_velocity.f[2] = ballistic_launch_vz(&muzzle, &pvars->unk_220, 0, vec_distance_xy(&moby->position, &((struct Moby *)pvars->unk_230)->position) * 0.020000001f, -0.0044f);
+                            shot_velocity.f[2] = ballistic_launch_vz(&muzzle, &pvars->unk_220, 0, vec_distance_xy(&moby->position, &((struct Moby *)pvars->target_moby)->position) * 0.020000001f, -0.0044f);
                             spawn_lobbed_projectile(&muzzle, &shot_velocity, moby, 5.0f);
                         }
                     }
                     break;
                 case 27:                            /* switch 2 */
-                    temp_16_18 = pvars->unk_2DC + 0xF8;
-                    { f32 ang = fast_atan2(pvars->unk_220 - moby->position.x, pvars->unk_224 - moby->position.y); angle_spring(temp_16_18, ang, &pvars->unk_330, 0.0050265486f, 0.0050265486f, 0.25132743f, 0); }
+                    temp_16_18 = pvars->held_moby + 0xF8;
+                    { f32 ang = fast_atan2(pvars->unk_220 - moby->position.x, pvars->unk_224 - moby->position.y); angle_spring(temp_16_18, ang, &pvars->timer, 0.0050265486f, 0.0050265486f, 0.25132743f, 0); }
                     if (((u16) moby->state_time >= 0x5BU) && (armed_walker_has_line_of_fire(moby) != 0)) {
                         if (moby->prev_seq == 0xD) {
-                            moby_anim_blend(pvars->unk_2DC, 0xA, 0, 8);
+                            moby_anim_blend(pvars->held_moby, 0xA, 0, 8);
                             moby_set_state(moby, 0xA, -1);
                         } else {
                             armed_walker_anim_blend(moby, 0xA, 0, 8);
@@ -775,31 +775,31 @@ void armed_walker_update(struct Moby *moby) {
                     break;
                 case 9:                             /* switch 2 */
                     armed_walker_anim_blend(moby, 6, 0, 8);
-                    angle_spring(pvars->unk_2DC + 0xF8, moby->rotation.z, &pvars->unk_330, 0.0030717796f, 0.0008377581f, 0.15358898f, 0);
+                    angle_spring(pvars->held_moby + 0xF8, moby->rotation.z, &pvars->timer, 0.0030717796f, 0.0008377581f, 0.15358898f, 0);
                     walker_step_facing_point(moby, &pvars->unk_220);
-                    if (((vec_distance_xy(&moby->position, &((struct Moby *)pvars->unk_230)->position) < 14.0f) || (fabs_asm(moby->position.z - pvars->unk_228) > 3.0f)) && (angle_between(moby->rotation.z, fast_atan2(pvars->unk_220 - moby->position.x, pvars->unk_224 - moby->position.y)) < 0.5235988f)) {
+                    if (((vec_distance_xy(&moby->position, &((struct Moby *)pvars->target_moby)->position) < 14.0f) || (fabs_asm(moby->position.z - pvars->unk_228) > 3.0f)) && (angle_between(moby->rotation.z, fast_atan2(pvars->unk_220 - moby->position.x, pvars->unk_224 - moby->position.y)) < 0.5235988f)) {
                         armed_walker_anim_blend(moby, 0xA, 0, 8);
                         moby_set_state(moby, 0xA, -1);
                     }
                     break;
                 case 10:                            /* switch 2 */
-                    temp_16_19 = pvars->unk_2DC + 0xF8;
-                    { f32 ang = fast_atan2(pvars->unk_220 - moby->position.x, pvars->unk_224 - moby->position.y); angle_spring(temp_16_19, ang, &pvars->unk_330, 0.0050265486f, 0.0050265486f, 0.25132743f, 0); }
-                    if (anim_frame_reached(pvars->unk_2DC, 5.0f) != 0) {
-                        moby_point_position(pvars->unk_2DC, 0, &muzzle);
+                    temp_16_19 = pvars->held_moby + 0xF8;
+                    { f32 ang = fast_atan2(pvars->unk_220 - moby->position.x, pvars->unk_224 - moby->position.y); angle_spring(temp_16_19, ang, &pvars->timer, 0.0050265486f, 0.0050265486f, 0.25132743f, 0); }
+                    if (anim_frame_reached(pvars->held_moby, 5.0f) != 0) {
+                        moby_point_position(pvars->held_moby, 0, &muzzle);
                         if (fabs_asm(moby->position.z - pvars->unk_228) < 2.0f) {
-                            u8 *src = pvars->unk_2DC + 0xC0; WalkerThrowerUpdateView *dst = &shot_velocity;
-                            vec_set_length(dst, src, (vec_distance_xy(&moby->position, &((struct Moby *)pvars->unk_230)->position) / 1.3f) * 0.020000001f);
+                            u8 *src = pvars->held_moby + 0xC0; WalkerThrowerUpdateView *dst = &shot_velocity;
+                            vec_set_length(dst, src, (vec_distance_xy(&moby->position, &((struct Moby *)pvars->target_moby)->position) / 1.3f) * 0.020000001f);
                         } else {
-                            u8 *src = pvars->unk_2DC + 0xC0; WalkerThrowerUpdateView *dst = &shot_velocity;
-                            vec_set_length(dst, src, (vec_distance_xy(&moby->position, &((struct Moby *)pvars->unk_230)->position) / 1.3f) * 0.020000001f);
+                            u8 *src = pvars->held_moby + 0xC0; WalkerThrowerUpdateView *dst = &shot_velocity;
+                            vec_set_length(dst, src, (vec_distance_xy(&moby->position, &((struct Moby *)pvars->target_moby)->position) / 1.3f) * 0.020000001f);
                         }
-                        shot_velocity.f[2] = ballistic_launch_vz(&muzzle, &pvars->unk_220, 0, vec_distance_xy(&moby->position, &((struct Moby *)pvars->unk_230)->position) * 0.020000001f, -0.0044f);
+                        shot_velocity.f[2] = ballistic_launch_vz(&muzzle, &pvars->unk_220, 0, vec_distance_xy(&moby->position, &((struct Moby *)pvars->target_moby)->position) * 0.020000001f, -0.0044f);
                         spawn_lobbed_projectile(&muzzle, &shot_velocity, moby, 5.0f);
                     }
-                    temp_4_8 = pvars->unk_2DC;
+                    temp_4_8 = pvars->held_moby;
                     if (temp_4_8->unk_60 & 2) {
-                        if (pvars->unk_32C == 0) {
+                        if (pvars->cuboid_index == 0) {
                             armed_walker_anim_blend(moby, 9, 0, 8);
                             moby_set_state(moby, 0x1B, 2);
                         } else {
@@ -818,10 +818,10 @@ void armed_walker_update(struct Moby *moby) {
                                 walker_set_path(moby, level_splines[pvars->unk_314], *temp_17_11 - 1, 0);
                             }
                             if (pvars->unk_324 != 0) {
-                                moby_anim_blend(pvars->unk_2DC, 9, 0, 8);
+                                moby_anim_blend(pvars->held_moby, 9, 0, 8);
                                 moby_set_state(moby, 0x16, -1);
                             }
-                            if (pvars->unk_32C != 0) {
+                            if (pvars->cuboid_index != 0) {
                                 if (pvars->unk_338 == 0) {
                                     moby_set_state(moby, 3, -1);
                                     armed_walker_anim_blend(moby, 0xC, 0, 5);
@@ -838,8 +838,8 @@ void armed_walker_update(struct Moby *moby) {
                 /* Scales the body and weapon up to full size while the jump plays. */
                 case 30:                            /* switch 2 */
                     if (moby_state_entered(moby) != 0) {
-                        pvars->unk_1B8 = 2.0f;
-                        pvars->unk_1BC = 2.0f;
+                        pvars->reaction.light_hit_share = 2.0f;
+                        pvars->reaction.heavy_hit_share = 2.0f;
                     }
                     grow = pvars->unk_2F8;
                     if (grow < 1.0f) {
@@ -849,19 +849,19 @@ void armed_walker_update(struct Moby *moby) {
                             pvars->unk_2F8 = 1.0f;
                         }
                         moby->scale = (f32) (((struct Hero *)(*(void **)&moby->pclass))->unk_20.y * pvars->unk_2F8);
-                        temp_3_4 = pvars->unk_2DC;
+                        temp_3_4 = pvars->held_moby;
                         temp_3_4->unk_2C = (f32) (((struct Hero *)(((void **)((struct Hero *)(void *)temp_3_4))[0x9]))->unk_20.y * pvars->unk_2F8);
                     }
-                    ratchet = *(void **)&pvars->unk_2F4;
+                    ratchet = *(void **)&pvars->path_index;
                     if (ratchet != 0) {
                         ratchet->collision = 0;
                     }
                     if (walker_jump_step(moby, armed_walker_jump_takeoff_frame, armed_walker_jump_apex_frame, armed_walker_jump_land_frame) != 0) {
                         moby->anim_speed = 1.0f;
-                        ((struct Moby *)(pvars->unk_2DC))->anim_speed = 1.0f;
+                        ((struct Moby *)(pvars->held_moby))->anim_speed = 1.0f;
                         walker_step_in_place(moby);
-                        pvars->unk_1BC = 0.75f;
-                        pvars->unk_1B8 = 0.2f;
+                        pvars->reaction.heavy_hit_share = 0.75f;
+                        pvars->reaction.light_hit_share = 0.2f;
                         if (pvars->unk_2F0 != 0) {
                             moby_set_state(moby, 0x1F, 5);
                             armed_walker_anim_blend(moby, 4, 0, 8);
@@ -870,12 +870,12 @@ void armed_walker_update(struct Moby *moby) {
                             armed_walker_anim_blend(moby, 0, 0, 8);
                         }
                     } else {
-                        temp_2_9 = pvars->unk_2DC;
+                        temp_2_9 = pvars->held_moby;
                         if (temp_2_9 != 0) {
                             temp_2_9->anim_speed = (f32) moby->anim_speed;
                         }
                     }
-                    hero_data = *(void **)&pvars->unk_2F4;
+                    hero_data = *(void **)&pvars->path_index;
                     if (hero_data != 0) {
                         hero_data->collision = hero_data->pclass->collision;
                     }
@@ -889,13 +889,13 @@ void armed_walker_update(struct Moby *moby) {
                     } else {
                         walker_step(moby, (pvars->pad_300), pvars->unk_2FC);
                     }
-                    if (pvars->unk_234 == 1) {
+                    if (pvars->target_valid == 1) {
                         walker_set_params(moby, 0.0064000003f, 0.120000005f, 0.010053097f, 0.25132743f);
                         moby_set_state(moby, 2, 1);
                         armed_walker_anim_blend(moby, 0, 0, 8);
-                        pvars->unk_2D0 = (s32) ((s32) ((rand_int(0x244, 0x258) * 5) + 2) / 6);
-                    } else if (vec_distance_xy(&moby->position, (pvars->pad_300)) <= pvars->unk_A4) {
-                        if (pvars->unk_A0 < fabs_asm(angle_between(moby->rotation.z, pvars->unk_2FC))) {
+                        pvars->give_up_timer = (s32) ((s32) ((rand_int(0x244, 0x258) * 5) + 2) / 6);
+                    } else if (vec_distance_xy(&moby->position, (pvars->pad_300)) <= pvars->walker.stop_distance) {
+                        if (pvars->walker.turn_limit < fabs_asm(angle_between(moby->rotation.z, pvars->unk_2FC))) {
                             walker_turn_towards(moby, pvars->unk_2FC);
                         } else {
                             walker_set_params(moby, 0.0064000003f, 0.120000005f, 0.010053097f, 0.25132743f);
@@ -946,8 +946,8 @@ s32 armed_walker_common_update(struct Moby *moby) {
     if (pvars->unk_338 != 0 && moby->behavior != 4) {
         {
             s32 k = pvars->sound_slot;
-            if (k == -1 || ((struct SoundSlot *)(slot = (struct SoundSlot *)(sound_slots_base + (k << 7))))->owner != (u8 *)&pvars->unk_2DC->bsphere || slot->state == 0) {
-                pvars->sound_slot = moby_play_sound(7, 4, &pvars->unk_2DC->bsphere);
+            if (k == -1 || ((struct SoundSlot *)(slot = (struct SoundSlot *)(sound_slots_base + (k << 7))))->owner != (u8 *)&pvars->held_moby->bsphere || slot->state == 0) {
+                pvars->sound_slot = moby_play_sound(7, 4, &pvars->held_moby->bsphere);
             }
         }
         moby_bob(moby, pvars->phase, pvars->offset, armed_walker_stun_bob_amplitude, armed_walker_stun_bob_step_degrees * 0.017453292f * 0.020000001f, -1.0f);
@@ -961,8 +961,8 @@ s32 armed_walker_common_update(struct Moby *moby) {
         pvars->unk_172 = 0xFF;
         pvars->unk_1BC = 2.0f;
         pvars->unk_1B8 = 2.0f;
-        moby_point_position(&pvars->unk_2DC->bsphere, 1, &point_1);
-        moby_point_position(&pvars->unk_2DC->bsphere, 2, &point_2);
+        moby_point_position(&pvars->held_moby->bsphere, 1, &point_1);
+        moby_point_position(&pvars->held_moby->bsphere, 2, &point_2);
         particle_spawn_ember(&point_1, zero_vector_zeldrin, 0xC, 0x40, 0x406080, (s32)rand_angle(), 73500.0f, 200.0f, 0.95f, 0.010000001f, 0.0f);
         particle_spawn_ember(&point_2, zero_vector_zeldrin, 0xC, 0x40, 0x406080, (s32)rand_angle(), 73500.0f, 200.0f, 0.95f, 0.010000001f, 0.0f);
     } else {
@@ -979,10 +979,10 @@ s32 armed_walker_common_update(struct Moby *moby) {
         pvars->unk_1BC = 0.75f;
         pvars->unk_1B8 = 0.2f;
     }
-    moby_point_position(moby, 0, &pvars->unk_2DC->position);
-    pvars->unk_2DC->rotation.x = moby->rotation.x;
-    pvars->unk_2DC->rotation.y = moby->rotation.y;
-    mat3_from_euler_vu0(pvars->unk_2DC->matrix, &pvars->unk_2DC->rotation);
+    moby_point_position(moby, 0, &pvars->held_moby->position);
+    pvars->held_moby->rotation.x = moby->rotation.x;
+    pvars->held_moby->rotation.y = moby->rotation.y;
+    mat3_from_euler_vu0(pvars->held_moby->matrix, &pvars->held_moby->rotation);
     if (pvars->damage.life_state == 2) {
         armed_walker_remove_weapon(moby, 0);
         return 1;
@@ -1063,38 +1063,38 @@ s32 armed_walker_init(struct Moby *moby) {
     pvars->unk_A0 = 0.34906584f;
     pvars->unk_9C = 0.00392f;
     walker_set_params(moby, 0.0064000003f, 0.120000005f, 0.010053097f, 0.25132743f);
-    pvars->damage.unk_28 = 0x14;
-    pvars->damage.unk_2A = 0xE;
+    pvars->damage.look_distance = 0x14;
+    pvars->damage.look_height = 0xE;
     if (pvars->damage.max_health == 0) {
         pvars->damage.max_health = 0xA;
         pvars->damage.health = 10.0f;
     }
-    pvars->damage.unk_09 = one;
+    pvars->damage.hit_sound = one;
     pvars->damage.life_state = one;
     pvars->damage.aim_height = 2.0f;
-    pvars->unk_2DC = moby_spawn(0x1611, 0x80);
-    moby_follow_parent(&pvars->unk_2DC->bsphere, moby);
-    moby->update_dist = pvars->unk_2DC->update_dist;
-    moby->draw_dist = (u16)pvars->unk_2DC->draw_dist;
-    pvars->unk_2DC->mode_flags |= 0x100;
-    moby_point_position(moby, 0, &pvars->unk_2DC->position);
-    pvars->unk_2DC->rotation.x = moby->rotation.x;
-    pvars->unk_2DC->rotation.y = moby->rotation.y;
-    pvars->unk_2DC->rotation.z = moby->rotation.z;
-    mat3_from_euler_vu0(pvars->unk_2DC->matrix, &pvars->unk_2DC->rotation);
+    pvars->held_moby = moby_spawn(0x1611, 0x80);
+    moby_follow_parent(&pvars->held_moby->bsphere, moby);
+    moby->update_dist = pvars->held_moby->update_dist;
+    moby->draw_dist = (u16)pvars->held_moby->draw_dist;
+    pvars->held_moby->mode_flags |= 0x100;
+    moby_point_position(moby, 0, &pvars->held_moby->position);
+    pvars->held_moby->rotation.x = moby->rotation.x;
+    pvars->held_moby->rotation.y = moby->rotation.y;
+    pvars->held_moby->rotation.z = moby->rotation.z;
+    mat3_from_euler_vu0(pvars->held_moby->matrix, &pvars->held_moby->rotation);
     moby->scale = moby->pclass->scale * 1.5f;
-    pvars->unk_2DC->scale = pvars->unk_2DC->pclass->scale * 1.5f;
+    pvars->held_moby->scale = pvars->held_moby->pclass->scale * 1.5f;
     if (pvars->unk_2EC != 0) {
-        *(vu0_v4 *)&pvars->unk_300 = *(vu0_v4 *)&moby->position;
+        *(vu0_v4 *)&pvars->start_position = *(vu0_v4 *)&moby->position;
         pvars->rotation_z = moby->rotation.z;
         moby_set_state(moby, 0x1D, 4);
         moby->collision = 0;
         moby->mode_flags = (moby->mode_flags | 0x41) & 0xEFFF;
         moby_sounds_stop(moby, 1);
-        pvars->unk_2DC->mode_flags |= 0x41;
-        pvars->unk_2DC->mode_flags &= 0xEFFF;
-        pvars->unk_2DC->collision = 0;
-        moby_sounds_stop(&pvars->unk_2DC->bsphere, 1);
+        pvars->held_moby->mode_flags |= 0x41;
+        pvars->held_moby->mode_flags &= 0xEFFF;
+        pvars->held_moby->collision = 0;
+        moby_sounds_stop(&pvars->held_moby->bsphere, 1);
     } else if (pvars->unk_328 != 0) {
         if (pvars->level_spline_index != -1) {
             armed_walker_anim_blend(moby, 0xD, 0, 0);
@@ -1111,16 +1111,16 @@ s32 armed_walker_init(struct Moby *moby) {
         if (moby->cur_seq != 0) {
             moby_anim_blend(moby, 0, 0, 0);
         }
-        moby_anim_blend(&pvars->unk_2DC->bsphere, 0, 0, 0);
+        moby_anim_blend(&pvars->held_moby->bsphere, 0, 0, 0);
     }
     if (pvars->unk_33C != 0) {
         moby->collision = 0;
         moby->mode_flags = (moby->mode_flags | 0x41) & 0xEFFF;
         moby_sounds_stop(moby, 1);
-        pvars->unk_2DC->mode_flags |= 0x41;
-        pvars->unk_2DC->mode_flags &= 0xEFFF;
-        pvars->unk_2DC->collision = 0;
-        moby_sounds_stop(&pvars->unk_2DC->bsphere, 1);
+        pvars->held_moby->mode_flags |= 0x41;
+        pvars->held_moby->mode_flags &= 0xEFFF;
+        pvars->held_moby->collision = 0;
+        moby_sounds_stop(&pvars->held_moby->bsphere, 1);
         moby_set_state(moby, 0x1D, 4);
     }
     return 0;
@@ -1140,10 +1140,10 @@ void armed_walker_remove_weapon(struct Moby *moby, s32 skip_kill) {
     struct ArmedWalkerVars *pvars;
 
     pvars = moby->pvar;
-    weapon = (s32)pvars->unk_2DC;
+    weapon = (s32)pvars->held_moby;
     if (weapon != 0) {
         moby_remove((void *)weapon);
-        pvars->unk_2DC = 0;
+        pvars->held_moby = 0;
     }
     if (((pvars->damage.health) <= 0.0f) && (skip_kill == 0)) {
         moby_killed(moby, 0, 3);

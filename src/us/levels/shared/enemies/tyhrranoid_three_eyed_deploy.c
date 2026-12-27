@@ -27,13 +27,13 @@ typedef struct {
 typedef struct TyhrranoidDeployMoby {
     /* 0x00 */ char unk_00[0x20];
     /* 0x20 */ u8 unk_20[3];
-    /* 0x24 */ TyhrranoidDeployClass *unk_24;
+    /* 0x24 */ TyhrranoidDeployClass *pclass;
     /* 0x28 */ char unk_28[4];
     /* 0x2C */ f32 f2c;
     /* 0x30 */ char unk_30[4];
-    /* 0x34 */ u16 unk_34;
+    /* 0x34 */ u16 mode_flags;
     /* 0x36 */ char unk_36[0x32];
-    /* 0x68 */ struct TyhrranoidDeployVars *unk_68;
+    /* 0x68 */ struct TyhrranoidDeployVars *pvar;
     /* 0x6C */ char p6c[0x2c];
     /* 0x98 */ s32 collision;
     /* 0x9C */ u8 unk_9C[0x24];
@@ -84,10 +84,10 @@ void tyhrranoid_three_eyed_deploy_us(struct Moby *a0, vu0_v4 *a1, f32 f, s32 a2)
     a0->scale = a0->pclass->scale * p->unk_37C;
     if (p->part) {
         moby_attach_to_joint(a0, p->part, 0, 0);
-        p->part->unk_34 &= 0xFFBE;
-        p->part->unk_34 |= p->part->unk_24->unk_44 & 0x1000;
-        p->part->collision = p->part->unk_24->collision;
-        p->part->f2c = p->part->unk_24->unk_24 * p->unk_37C;
+        p->part->mode_flags &= 0xFFBE;
+        p->part->mode_flags |= p->part->pclass->unk_44 & 0x1000;
+        p->part->collision = p->part->pclass->collision;
+        p->part->f2c = p->part->pclass->unk_24 * p->unk_37C;
     }
     p->unk_378 = a2;
     vec_scale_us((char *)p + 0x110, &a0->matrix[0], D_001DD788_sda * 0.016666668f);
@@ -103,7 +103,7 @@ void tyhrranoid_three_eyed_deploy_us(struct Moby *a0, vu0_v4 *a1, f32 f, s32 a2)
     a0->mode_flags |= 0x2800;
     if (p->part) {
         ((TyhrranoidDeployVarsPart *)p->part)->unk_23 = c;
-        p->part->unk_34 |= 0x2800;
+        p->part->mode_flags |= 0x2800;
     }
     moby_set_state(a0, 0x1B, 8);
     moby_anim_cut_us(a0, D_001DD778_sda, (s32)D_001DD77C_sda);

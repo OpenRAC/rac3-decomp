@@ -61,7 +61,7 @@ s32 bomb_game_player1_init_us(struct Moby *arg) {
     p->unk_90C = D_L24_001DD5C4_003B48D0;
     p->unk_930 = D_L24_001DD5C0_003B48D0;
     walker_set_params(a0, D_L24_001DD5BC, D_L24_001DD5BC, 0.41887906f, 0.41887906f);
-    p->unk_940 = *(vu0_q *)&a0->position;
+    p->start_position = *(vu0_q *)&a0->position;
     moby_set_state(a0, 1, -1);
     return 0;
 }

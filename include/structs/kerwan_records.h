@@ -47,7 +47,7 @@ struct KerwanBossUpkeepRecord {
     /* 0x10 */ vu0_v4 unk_10;
     /* 0x20 */ struct Moby *moby;
     /* 0x24 */ u8 unk_24[8];
-    /* 0x2C */ f32 unk_2C;
+    /* 0x2C */ f32 damage;
     /* 0x30 */ u8 unk_30[0x90];
     /* 0xC0 */ vu0_v4 unk_C0;
 };

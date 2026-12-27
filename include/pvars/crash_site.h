@@ -13,8 +13,8 @@ struct Moby;
 /* Used by breakable_health_update_crash_site. */
 struct BreakableHealthUpdateCrashSiteVars {
     /* 0x000 */ u8 unk_00[0x30];
-    /* 0x030 */ f32 unk_30;
-    /* 0x034 */ s16 unk_34;
+    /* 0x030 */ f32 health;
+    /* 0x034 */ s16 max_health;
     /* 0x036 */ u8 unk_36[0x11a];
     /* 0x150 */ s32 timer2;
     /* 0x154 */ f32 unk_154;

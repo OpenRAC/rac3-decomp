@@ -18,7 +18,7 @@ extern void crypto_method_ctx_free(void *);
 extern void crypto_attrs_free(void *);
 
 /*
- * struct CheckpointLiveRecord a reference to rsa and release its method context, attributes and extra data on final
+ * Drop a reference to rsa and release its method context, attributes and extra data on final
  * release.
  */
 void rsa_free(RsaReleaseView *rsa) {

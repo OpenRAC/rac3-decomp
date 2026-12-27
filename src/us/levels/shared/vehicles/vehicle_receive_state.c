@@ -8,7 +8,7 @@
 typedef struct {
     f32 pos[3];
     f32 dir[3];
-    s32 unk_18;
+    s32 time;
     s32 id;
     u8 flags;
 } VehicleStateMsg;
@@ -23,16 +23,16 @@ typedef struct {
     u8 pad230[0x80];
     vu0_v4 pos;
     vu0_v4 unk_2C0;
-    VehicleStateMoby *unk_2D0;
+    VehicleStateMoby *moby;
     u8 pad2D4[0xC];
-    s32 unk_2E0;
+    s32 time;
     s32 unk_2E4;
     u8 pad2E8[0x10];
-    s32 unk_2F8;
+    s32 flags;
     u8 pad2FC[5];
     u8 unk_301;
     u8 pad302[0x16];
-    s32 unk_318;
+    s32 blend_frames;
 } MpVehicle;
 
 /* `vehicle_find` is defined later in this file, returning a pointer to a typedef of its own
@@ -62,7 +62,7 @@ void vehicle_receive_state_us(void *a0) {
     f = msg->flags;
     if (f & 4) {
         Set_006684A0(&e->unk_220, msg->dir);
-        e->unk_2E4 = msg->unk_18;
+        e->unk_2E4 = msg->time;
         return;
     }
     if (f & 8) {
@@ -72,23 +72,23 @@ void vehicle_receive_state_us(void *a0) {
     }
     Set_006684A0(&e->unk_1F0, msg->pos);
     Set_006684A0(&e->unk_200, msg->dir);
-    t = e->unk_2F8;
-    e->unk_2E0 = msg->unk_18;
-    e->unk_2F8 = t | 1;
+    t = e->flags;
+    e->time = msg->time;
+    e->flags = t | 1;
     if (msg->flags & 1) {
-        e->unk_2F8 = t | 0x11;
+        e->flags = t | 0x11;
     } else if (msg->flags & 2) {
-        e->unk_318 = 0x1E;
-        e->pos = e->unk_2D0->pos;
+        e->blend_frames = 0x1E;
+        e->pos = e->moby->pos;
         __asm__ __volatile__(
             "lqc2 $vf2, 0x10(%0)\n"
             "lqc2 $vf1, 0x1F0(%1)\n"
             "vsub.xyz $vf1, $vf1, $vf2\n"
             "sqc2 $vf1, 0x2C0(%1)\n"
-            : : "r"(e->unk_2D0), "r"(e) : "memory");
-        e->unk_2F8 |= 2;
+            : : "r"(e->moby), "r"(e) : "memory");
+        e->flags |= 2;
     } else {
-        e->unk_2F8 = t | 1;
+        e->flags = t | 1;
     }
 }
 /* localdecomp:end func_L39_00665BC8 */

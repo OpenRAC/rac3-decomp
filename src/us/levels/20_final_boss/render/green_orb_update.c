@@ -24,13 +24,13 @@ typedef struct {
     f32 unk_0C;                         /* 0x00C */
     u8 pad10[0x14 - 0x10];
     u16 timer2;                        /* 0x014 */
-    s16 unk_16;                        /* 0x016 */
+    s16 repeat;                        /* 0x016 */
     s16 unk_18;                        /* 0x018 */
     s16 unk_1A;                        /* 0x01A */
     u16 timer22;                        /* 0x01C */
     u16 unk_1E;
     s16 timer;                      /* 0x020 */
-    s16 unk_22;                        /* 0x022 */
+    s16 bolt_frames_left;                        /* 0x022 */
     u8 pad24[0x2C - 0x24];
     f32 len;                        /* 0x02C */
     u8 pad30[0xC50 - 0x30];
@@ -106,13 +106,13 @@ void green_orb_update_us(struct Moby *p) {
         break;
     case 3:
         if (timer_tick_short_us(&v->timer) != 0) {
-            if (v->unk_16 != 0) {
+            if (v->repeat != 0) {
                 p->state = 2;
                 v->timer = 5;
             } else {
                 v->timer = 5;
             }
-        } else if (v->unk_22 == 0) {
+        } else if (v->bolt_frames_left == 0) {
             green_orb_lightning_build_us(p);
         }
         break;
@@ -145,9 +145,9 @@ void green_orb_update_us(struct Moby *p) {
     }
     draw_callback_add(green_orb_warp_draw, p);
     draw_callback_add(green_orb_glow_draw_us, p);
-    if (v->unk_22 != 0) {
+    if (v->bolt_frames_left != 0) {
         green_orb_lightning_update(p);
-        if (green_orb_bolt_fade_end_frames_us < v->unk_22) {
+        if (green_orb_bolt_fade_end_frames_us < v->bolt_frames_left) {
             draw_callback_add(green_orb_lightning_draw, p);
         }
     }

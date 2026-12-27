@@ -11,16 +11,16 @@ typedef struct {
     /* 0x00 */ u8 unk_00[8];
     /* 0x08 */ GuiTextVtable *vt;
     /* 0x0C */ u8 unk_0C[0x14];
-    /* 0x20 */ f32 unk_20;
-    /* 0x24 */ f32 unk_24;
-    /* 0x28 */ u32 unk_28;
+    /* 0x20 */ f32 shadow_dx;
+    /* 0x24 */ f32 shadow_dy;
+    /* 0x28 */ u32 shadow_color;
     /* 0x2C */ u8 unk_2C[0x10];
-    /* 0x3C */ s32 unk_3C;
+    /* 0x3C */ s32 text;
     /* 0x40 */ u8 unk_40[0x10];
-    /* 0x50 */ u32 unk_50;
+    /* 0x50 */ u32 color;
     /* 0x54 */ u8 unk_54[8];
-    /* 0x5C */ f32 unk_5C;
-    /* 0x60 */ f32 unk_60;
+    /* 0x5C */ f32 scale_x;
+    /* 0x60 */ f32 scale_y;
 } GuiText;
 extern f32 gui_screen_width_us;
 extern f32 gui_screen_height_us;
@@ -36,20 +36,20 @@ void gui_text_draw_front_us(GuiText *p, s32 a1) {
     f32 ox, oy, z;
     s32 has;
     unsigned long a0, a5; s32 a1_; f32 e;
-    if (p->unk_3C == 0) return;
+    if (p->text == 0) return;
     z = 0.0f; ox = 0.0f; has = 0; oy = 0.0f;
     p->vt->unk_20(p, a1, r, 1);
     gui_element_apply_rect_stub(p, r);
     cx = r[0] + (r[2] - r[0]) * 0.5f;
     cy = r[1] + (r[3] - r[1]) * 0.5f;
     if (gui_element_test_flags(p, 0x40)) {
-        ox = p->unk_20;
+        ox = p->shadow_dx;
         has = 1;
-        oy = p->unk_24;
+        oy = p->shadow_dy;
     }
-    s = p->unk_60;
+    s = p->scale_y;
     d = gui_font_center_offset_us * s;
-    a5 = p->unk_28; a1_ = p->unk_3C; e = p->unk_5C; a0 = p->unk_50;
+    a5 = p->shadow_color; a1_ = p->text; e = p->scale_x; a0 = p->color;
     if (has) {
         func_U_00389FB8_003EAAD0(a0, a1_, -1, 1, has, a5,
             (f32)(s32)(cx * gui_screen_width_us), (f32)(s32)((cy - d) * gui_screen_height_us),

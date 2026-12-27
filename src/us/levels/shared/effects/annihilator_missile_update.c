@@ -191,7 +191,7 @@ void annihilator_missile_update_us(struct Moby *m) {
             if (vec_distance_us(&aim, &m->position) <= vars->speed
                 && fe_func_003D3CB0_00397E98(&m->position, &aim, 0x12, hero_moby[0], 0) == 0) {
                 *(vu0_q *)&coll_result_us.pos = *(vu0_q *)&aim;
-                coll_result_us.count = -1;
+                coll_result_us.surface = -1;
                 found = 1;
                 coll_result_us.moby = target;
             }
@@ -269,7 +269,7 @@ void annihilator_missile_update_us(struct Moby *m) {
             m->class_byte = 2;
             m->position = coll_result_us.pos;
         }
-    } else if (coll_result_us.count > 0) {
+    } else if (coll_result_us.surface > 0) {
         m->class_byte = 1;
         m->position = coll_result_us.pos;
     }
@@ -336,7 +336,7 @@ no_hit:
         }
         gravity_direction_us(&m->position, &v150, 1);
         n = 1;
-        if (coll_result_us.moby != 0 && coll_result_us.count <= 0) {
+        if (coll_result_us.moby != 0 && coll_result_us.surface <= 0) {
             vec_sub_ab(&v160, &D_L01_001E2A40_00396A20, &m->position);
             fe_func_0038CF68_00397E98(&v160, &v160, 1.0f);
         } else {

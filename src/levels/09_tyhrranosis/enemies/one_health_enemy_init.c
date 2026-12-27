@@ -15,19 +15,19 @@ void one_health_enemy_init(struct Moby *moby) {
     struct OneHealthEnemyVars *pvars;
 
     pvars = moby->pvar;
-    pvars->unk_3E = 3;
-    pvars->unk_30 = 1.0f;
-    pvars->unk_34 = 1;
+    pvars->life_state = 3;
+    pvars->health = 1.0f;
+    pvars->max_health = 1;
     pvars->unk_40 = 0;
-    pvars->unk_3F = 0;
-    pvars->unk_64 = 0;
+    pvars->suckable = 0;
+    pvars->riftable = 0;
     if (moby->in_view != 0) {
         if (vec_distance_squared(camera_transform_tyhrranosis, &moby->position) < 1024.0f) {
             moby_ground_probe(moby);
             moby->shadow_range = 0x1E;
         }
     }
-    pvars->unk_58 = 0x28;
-    pvars->unk_5A = 0x60;
+    pvars->look_distance = 0x28;
+    pvars->look_height = 0x60;
 }
 /* localdecomp:end func_L09_003C5DB0 */

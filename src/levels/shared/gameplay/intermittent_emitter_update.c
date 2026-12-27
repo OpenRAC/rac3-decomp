@@ -18,7 +18,7 @@ typedef struct {
     s32 unk_04;
     f32 unk_08;
     f32 unk_0C;
-    s32 unk_10;
+    s32 timer;
 } IntermittentEmitterVars;
 
 extern s32 level_current;

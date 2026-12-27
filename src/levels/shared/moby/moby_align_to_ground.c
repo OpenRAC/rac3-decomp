@@ -122,7 +122,7 @@ void hover_vehicle_update(HoverVehicleMoby *vehicle) {
         vehicle->collision = vehicle->pclass->collision;
         pvars->unk_7D0 = 0;
     }
-    motion = pvars->unk_6D0;
+    motion = pvars->motion_table;
     switch (vehicle->state) {
     case 0:
         for (i = 0; i < 7; i++) {
@@ -133,7 +133,7 @@ void hover_vehicle_update(HoverVehicleMoby *vehicle) {
             }
         }
         vehicle->pclass->unk_46 = 13;
-        pvars->unk_00 = &vehicle->sub->unk_30;
+        pvars->unk_00 = &vehicle->sub->health;
         vehicle->mode_flags |= 0x5020;
         health_scale = 1.0f;
         if (challenge_mode_active()) {
@@ -145,34 +145,34 @@ void hover_vehicle_update(HoverVehicleMoby *vehicle) {
             }
         }
         if (level_current == 0x12) {
-            pvars->unk_30 = hover_vehicle_max_health_level18 * health_scale;
-            pvars->unk_34 = pvars->unk_30;
+            pvars->health = hover_vehicle_max_health_level18 * health_scale;
+            pvars->max_health = pvars->health;
         } else if (level_current == 0x14) {
-            pvars->unk_30 = 200.0f * health_scale;
-            pvars->unk_34 = pvars->unk_30;
+            pvars->health = 200.0f * health_scale;
+            pvars->max_health = pvars->health;
         } else {
-            pvars->unk_30 = hover_vehicle_max_health * health_scale;
-            pvars->unk_34 = pvars->unk_30;
+            pvars->health = hover_vehicle_max_health * health_scale;
+            pvars->max_health = pvars->health;
         }
         pvars->unk_3E = 3;
         pvars->unk_40 = 0.95f;
         vehicle->draw_dist = 0x1FF;
         vehicle->update_dist = 0xFF;
-        if (pvars->unk_758 != -1) {
-            gunner = &moby_array[pvars->unk_758];
+        if (pvars->gunner_moby_index != -1) {
+            gunner = &moby_array[pvars->gunner_moby_index];
             moby_set_state((u8 *)gunner, 1, -1);
             gunner->mode_flags |= 0x100;
             gunner->scale = gunner->pclass->scale * 0.78f;
         }
         if (vehicle->pos[2] < 600.0f) {
             fill_words(hover_vehicle_motion_low, 0, 0x140);
-            pvars->unk_6D0 = hover_vehicle_motion_low;
+            pvars->motion_table = hover_vehicle_motion_low;
         } else {
             fill_words(hover_vehicle_motion_high, 0, 0x140);
-            pvars->unk_6D0 = hover_vehicle_motion_high;
+            pvars->motion_table = hover_vehicle_motion_high;
         }
-        pvars->unk_6D0->unk_124 = 0;
-        pvars->unk_6D0->vehicle = vehicle;
+        pvars->motion_table->unk_124 = 0;
+        pvars->motion_table->vehicle = vehicle;
         pvars->unk_760 = 0;
         pvars->unk_764[0] = 0;
         pvars->unk_764[1] = 0;
@@ -199,8 +199,8 @@ void hover_vehicle_update(HoverVehicleMoby *vehicle) {
         }
         hover_vehicle_reset((u8 *)vehicle);
         moby_align_to_ground(vehicle);
-        pvars->unk_6D0->unk_E0 = *(vu0_q *)vehicle->pos;
-        pvars->unk_6D0->rotation = vehicle->rotation;
+        pvars->motion_table->unk_E0 = *(vu0_q *)vehicle->pos;
+        pvars->motion_table->rotation = vehicle->rotation;
         vehicle->scale = vehicle->pclass->unk_24 * 0.75f;
         for (j = 0; j < 17; j++) {
             if ((pvars->slots + j)->unk_01 == 0) {
@@ -214,7 +214,7 @@ void hover_vehicle_update(HoverVehicleMoby *vehicle) {
             pvars->unk_1DF = 0;
             (*handler)(vehicle);
         } else {
-            if (pvars->unk_758 != -1) {
+            if (pvars->gunner_moby_index != -1) {
                 hover_vehicle_gunner_anim_update(vehicle);
             }
             moby_set_state((u8 *)vehicle, 1, -1);
@@ -224,7 +224,7 @@ void hover_vehicle_update(HoverVehicleMoby *vehicle) {
         hover_vehicle_seat_hero((u8 *)vehicle);
         hover_vehicle_physics_update(vehicle);
         hover_vehicle_parts_update(vehicle);
-        if (pvars->unk_758 == -1) {
+        if (pvars->gunner_moby_index == -1) {
             hover_vehicle_driver_fire(vehicle);
         }
         if (hero_pad->w1A4 & 0x10) {
@@ -232,7 +232,7 @@ void hover_vehicle_update(HoverVehicleMoby *vehicle) {
         }
         break;
     case 3:
-        if (__builtin_fabsf(pvars->unk_6D0->unk_138) < 0.001f && __builtin_fabsf(pvars->unk_650) < 0.001f
+        if (__builtin_fabsf(pvars->motion_table->unk_138) < 0.001f && __builtin_fabsf(pvars->unk_650) < 0.001f
             && __builtin_fabsf(pvars->unk_654) < 0.001f && __builtin_fabsf(pvars->unk_658) < 0.001f) {
             motion->unk_138 = 0.0f;
             qzero(&motion->unk_C0);
@@ -245,14 +245,14 @@ void hover_vehicle_update(HoverVehicleMoby *vehicle) {
         hover_vehicle_try_mount((u8 *)vehicle);
         break;
     case 4:
-        if (vehicle->unk_BC == 0) {
+        if (vehicle->class_byte == 0) {
             if (hero_state[0] == 0x31) {
                 hover_vehicle_dismount_hero((u8 *)vehicle);
                 hero_death_done();
             }
             moby_set_state((u8 *)vehicle, 1, -1);
-            if (pvars->unk_758 != -1) {
-                struct Moby *q = &moby_array[pvars->unk_758];
+            if (pvars->gunner_moby_index != -1) {
+                struct Moby *q = &moby_array[pvars->gunner_moby_index];
                 q->mode_flags &= ~0x41;
                 q->mode_flags |= q->pclass->mode_flags & 0x1000;
                 q->collision = q->pclass->collision;
@@ -260,7 +260,7 @@ void hover_vehicle_update(HoverVehicleMoby *vehicle) {
         }
         break;
     }
-    if (pvars->unk_758 != -1) {
+    if (pvars->gunner_moby_index != -1) {
         if (pvars->unk_710 & 4) {
             hover_vehicle_auto_turret_update(vehicle);
         }
@@ -268,11 +268,11 @@ void hover_vehicle_update(HoverVehicleMoby *vehicle) {
     }
     hover_vehicle_damage_update(vehicle);
     vehicle->counter++;
-    if (pvars->unk_6D0 != 0) {
-        if (pvars->unk_6D0->unk_12A != 0) {
-            pvars->unk_6D0->unk_12E = pvars->unk_6D0->unk_12A;
+    if (pvars->motion_table != 0) {
+        if (pvars->motion_table->unk_12A != 0) {
+            pvars->motion_table->unk_12E = pvars->motion_table->unk_12A;
         }
-        if (level_current == 0x12 && pvars->unk_6D0->unk_12A == 0 && pvars->unk_6D0->unk_12E > 100) {
+        if (level_current == 0x12 && pvars->motion_table->unk_12A == 0 && pvars->motion_table->unk_12E > 100) {
             skill_point_award(0);
         }
     }

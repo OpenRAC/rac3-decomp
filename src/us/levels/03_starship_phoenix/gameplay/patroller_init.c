@@ -70,15 +70,15 @@ void patroller_update_us(struct Moby *o) {
         case 2:
             flags = walker_step_facing_point(o, &s->point);
             patroller_avoid_watched(o);
-            if (s->unk_B4 != 0) {
-                if (s->unk_148 != -1 && s->unk_B4 == moby_array_us + s->unk_148) {
+            if (s->walker.contact_moby != 0) {
+                if (s->unk_148 != -1 && s->walker.contact_moby == moby_array_us + s->unk_148) {
                     goto walk;
                 }
-                if (s->unk_158 != -1 && s->unk_B4 == moby_array_us + s->unk_158) {
+                if (s->unk_158 != -1 && s->walker.contact_moby == moby_array_us + s->unk_158) {
                     goto walk;
                 }
                 if (moby_damageable() == 0) {
-                    s->unk_174 = s->unk_B4;
+                    s->unk_174 = s->walker.contact_moby;
                     patroller_set_anim(o, 6, 0, 0xC);
                     moby_set_state(o, 5, -1);
                     return;
@@ -131,7 +131,7 @@ void patroller_update_us(struct Moby *o) {
                 if (s->unk_179 ? s->unk_15E == 1 : s->unk_15E == -1) {
                     goto fin3;
                 }
-                s->unk_17A = 0x32;
+                s->timer = 0x32;
                 moby_set_state(o, 4, -1);
                 return;
             }
@@ -173,7 +173,7 @@ void patroller_update_us(struct Moby *o) {
             } else {
                 walker_step_in_place(o);
             }
-            if (timer_tick_short_us(&s->unk_17A) != 0) {
+            if (timer_tick_short_us(&s->timer) != 0) {
                 if (o->cur_seq != 2) {
                     moby_anim_blend_us(o, 2, 0, 8);
                 }

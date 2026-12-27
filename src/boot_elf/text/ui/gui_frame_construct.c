@@ -35,7 +35,7 @@ void *frame_widget_construct(struct GuiFrameElement *element) {
     element->bar_width = small;
     element->height = half;
     element->bar_height = small;
-    element->unk_2C = 0;
+    element->children = 0;
     /* FAKEMATCH: empty asm barrier; keeps object live in $s0 to the end */
     __asm__ volatile("" : "+r"(element));
     return result;

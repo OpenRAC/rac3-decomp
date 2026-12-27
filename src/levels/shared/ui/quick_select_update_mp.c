@@ -40,7 +40,7 @@ typedef struct MpQuickSelectHero {
     u8 pad19E7[0x2A];
     u8 pickup_instant;
     u8 pad1A12[0xA92];
-    u8 unk_24A4;
+    u8 timer;
     u8 pad24A5[0x8F];
     MpQuickSelectPad *unk_2534;
     u8 pad2538[0xC];
@@ -172,7 +172,7 @@ void quick_select_update_mp(MpQuickSelectRing *ring) {
     }
     ring->unk_7C = 0x96;
     ring->unk_6C = 0x18;
-    if (!blocked && timer_tick_short(&ratchet->unk_24A4) != 0 && visible) {
+    if (!blocked && timer_tick_short(&ratchet->timer) != 0 && visible) {
         ratchet->unk_2534->input_block = 2;
     }
     pad = ratchet->unk_2534;

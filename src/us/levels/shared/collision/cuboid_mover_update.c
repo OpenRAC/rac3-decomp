@@ -19,7 +19,7 @@ typedef struct CuboidMoverVarsUs {
     vu0_v4 from_angles;
     s32 cuboid;
     f32 unk_94;
-    f32 unk_98;
+    f32 progress;
     s16 moby_class;
     u8 b9e;
     u8 b9f;
@@ -115,7 +115,7 @@ void cuboid_mover_update_us(struct Moby *o) {
             }
         }
         p->w6c |= 1;
-        p->unk_98 = 0.0f;
+        p->progress = 0.0f;
         p->from_position = o->position;
         p->from_angles = o->rotation;
         moby_change_class(o, p->moby_class);
@@ -186,11 +186,11 @@ void cuboid_mover_update_us(struct Moby *o) {
                 }
             }
         }
-        p->unk_98 = p->unk_98 + 1.0f / p->unk_94;
-        if (1.0f < p->unk_98) {
-            p->unk_98 = 1.0f;
+        p->progress = p->progress + 1.0f / p->unk_94;
+        if (1.0f < p->progress) {
+            p->progress = 1.0f;
         }
-        moby_lerp_to_cuboid(o, &p->from_position, &p->from_angles, p->cuboid, (1.0f - fast_cos_us(p->unk_98 * 3.14159274f)) * 0.5f);
+        moby_lerp_to_cuboid(o, &p->from_position, &p->from_angles, p->cuboid, (1.0f - fast_cos_us(p->progress * 3.14159274f)) * 0.5f);
         if (o->anim_flags & 2) {
             if (p->a6 == -1) {
                 *(s32 *)&o->anim_speed = 0;
@@ -200,7 +200,7 @@ void cuboid_mover_update_us(struct Moby *o) {
                 *(s32 *)&o->anim_speed = 0;
             }
         }
-        if (1.0f <= p->unk_98) {
+        if (1.0f <= p->progress) {
             a1 = p->wac;
             if (a1 != -1) {
                 CuboidMoverSoundSlot *e = &D_001A30B0_003DB938[a1];
@@ -209,7 +209,7 @@ void cuboid_mover_update_us(struct Moby *o) {
                 }
             }
             p->wac = -1;
-            p->unk_98 = 1.0f;
+            p->progress = 1.0f;
             if (p->b9f != 0) {
                 o->collision = 0;
             }
@@ -267,11 +267,11 @@ void cuboid_mover_update_us(struct Moby *o) {
                 }
             }
         }
-        p->unk_98 = p->unk_98 - 1.0f / p->unk_94;
-        if (p->unk_98 < 0.0f) {
-            p->unk_98 = 0.0f;
+        p->progress = p->progress - 1.0f / p->unk_94;
+        if (p->progress < 0.0f) {
+            p->progress = 0.0f;
         }
-        moby_lerp_to_cuboid(o, &p->from_position, &p->from_angles, p->cuboid, (1.0f - fast_cos_us(p->unk_98 * 3.14159274f)) * 0.5f);
+        moby_lerp_to_cuboid(o, &p->from_position, &p->from_angles, p->cuboid, (1.0f - fast_cos_us(p->progress * 3.14159274f)) * 0.5f);
         if (o->anim_flags & 2) {
             if (p->a4 == -1) {
                 *(s32 *)&o->anim_speed = 0;
@@ -285,11 +285,11 @@ void cuboid_mover_update_us(struct Moby *o) {
         if (((CuboidMoverUpdateData *)A)->unk_35C == o) {
             vec_sub_ab(&c, A + 0x80, &o->position);
             f = vec3_dot_us(&c, &o->matrix[1]);
-            f = f < 0.0f ? p->unk_98 - 1.0f : 1.0f - p->unk_98;
+            f = f < 0.0f ? p->progress - 1.0f : 1.0f - p->progress;
             vec_scale_us(&c, &o->matrix[1], f);
             vec_add_ba(hero_platform_movement, hero_platform_movement, &c);
         }
-        if (p->unk_98 <= 0.0f) {
+        if (p->progress <= 0.0f) {
             a1 = p->wac;
             if (a1 != -1) {
                 CuboidMoverSoundSlot *e = &D_001A30B0_003DB938[a1];
@@ -298,7 +298,7 @@ void cuboid_mover_update_us(struct Moby *o) {
                 }
             }
             p->wac = -1;
-            p->unk_98 = 0.0f;
+            p->progress = 0.0f;
             if (p->b9f != 0) {
                 o->collision = o->pclass->collision;
             }

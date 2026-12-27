@@ -47,12 +47,12 @@ void obani_shockwave_damage_us(void *moby, void *pvars) {
     s32 k;
     s32 j;
 
-    r = s->unk_70 * s->unk_7A;
+    r = s->growth * s->age;
     if (r < 0.75f) r = 0.75f;
     n = ball_damage_us(r, &m->position, 0x10, s->owner, 0);
     for (i = 0; i < n; i++) {
         if (D_L21_001EC540[i] == s->owner) continue;
-        if (s->unk_7A > 0) {
+        if (s->age > 0) {
             if (0.7417649f < angle_between_us(Angle_003B1B58(D_L21_001EC540[i], m),
                                            m->rotation.z)) continue;
             dz = ((struct ObaniShockwaveDamageDL21 *)D_L21_001EC540[i])->unk_18 - m->position.z;

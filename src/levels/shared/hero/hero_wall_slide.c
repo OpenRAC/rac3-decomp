@@ -75,7 +75,7 @@ void hero_wall_slide(s32 force) {
     if (coll_line(&low_start, &low_probe_end, 2, hero_004EF3A8.body_moby, 0) && collision_hit_count[0] > 0)
         low_material = collision_hit_material();
     wall_angle = 0.0f;
-    if (coll_line(&probe_start, &probe_end, 2, hero_004EF3A8.body_moby, 0) && coll_result_3A8[0].count > 0)
+    if (coll_line(&probe_start, &probe_end, 2, hero_004EF3A8.body_moby, 0) && coll_result_3A8[0].surface > 0)
         wall_angle = hero_frame_angle_from_up(&coll_result_3A8[0].normal);
     if (wall_angle >= 0.87266463f || low_material == 8 || low_material == 12) {
         f32 into_wall;
@@ -134,36 +134,36 @@ typedef struct {
     /* 0x0000 */ u8 unk_00[0x80];
     /* 0x0080 */ vu0_v4 position;
     /* 0x0090 */ u8 unk_90[0xB0 - 0x90];
-    /* 0x00B0 */ vu0_v4 unk_B0;
+    /* 0x00B0 */ vu0_v4 gravity_point;
     /* 0x00C0 */ u8 unk_C0[0x284 - 0xC0];
     /* 0x0284 */ f32 body_radius;
     /* 0x0288 */ u8 unk_288[0x2C0 - 0x288];
     /* 0x02C0 */ vu0_v4 ground_normal;
-    /* 0x02D0 */ vu0_v4 unk_2D0;
+    /* 0x02D0 */ vu0_v4 water_surface_normal;
     /* 0x02E0 */ vu0_v4 gravity_down;
     /* 0x02F0 */ vu0_v4 ground_point;
     /* 0x0300 */ vu0_v4 last_ground_point;
-    /* 0x0310 */ vu0_v4 unk_310;
+    /* 0x0310 */ vu0_v4 gravity_dir_override;
     /* 0x0320 */ f32 foot_height[2];
     /* 0x0328 */ f32 foot_pitch[2];
     /* 0x0330 */ f32 foot_roll[2];
     /* 0x0338 */ f32 ground_height;
     /* 0x033C */ f32 ground_clearance;
     /* 0x0340 */ f32 ground_slope;
-    /* 0x0344 */ f32 unk_344;
-    /* 0x0348 */ f32 unk_348;
-    /* 0x034C */ f32 unk_34C;
-    /* 0x0350 */ f32 unk_350;
-    /* 0x0354 */ f32 unk_354;
-    /* 0x0358 */ s32 unk_358;
+    /* 0x0344 */ f32 ground_pitch;
+    /* 0x0348 */ f32 ground_roll;
+    /* 0x034C */ f32 downhill_yaw;
+    /* 0x0350 */ f32 water_height;
+    /* 0x0354 */ f32 quicksand_height;
+    /* 0x0358 */ s32 in_water_frames;
     /* 0x035C */ u8 *standing_moby;
     /* 0x0360 */ s32 grounded_frames;
     /* 0x0364 */ u8 unk_364[0x36A - 0x364];
-    /* 0x036A */ s16 unk_36A;
-    /* 0x036C */ s16 unk_36C;
+    /* 0x036A */ s16 on_no_walk_moby;
+    /* 0x036C */ s16 frames_off_any;
     /* 0x036E */ s16 airborne_frames;
     /* 0x0370 */ u8 unk_370[0x46C - 0x370];
-    /* 0x046C */ u8 unk_46C;
+    /* 0x046C */ u8 landed_frames;
     /* 0x046D */ u8 unk_46D[0xBF0 - 0x46D];
     /* 0x0BF0 */ u8 *last_standing_moby;
     /* 0x0BF4 */ u8 unk_BF4[0x1470 - 0xBF4];
@@ -171,21 +171,21 @@ typedef struct {
     /* 0x1472 */ u8 unk_1472[0x147F - 0x1472];
     /* 0x147F */ u8 footstep_set;
     /* 0x1480 */ u8 unk_1480[0x1B70 - 0x1480];
-    /* 0x1B70 */ s32 unk_1B70;
+    /* 0x1B70 */ s32 sink_jump_count;
     /* 0x1B74 */ u8 unk_1B74[0x25C0 - 0x1B74];
     /* 0x25C0 */ void *moby;
     /* 0x25C4 */ s32 state;
     /* 0x25C8 */ u8 unk_25C8[4];
     /* 0x25CC */ s32 state_type;
     /* 0x25D0 */ u8 unk_25D0[0x25F4 - 0x25D0];
-    /* 0x25F4 */ u8 unk_25F4;
+    /* 0x25F4 */ u8 gravity_mode;
 } Hero;
 extern s32 level_current;
 static __inline__ void vec_sub_ba_004EF840(void *d, struct VecSubBaVars *a, struct VecSubBaVars *b) {
     vu0_q qa, qb;
     __asm__("lqc2 %1, %3\n\tlqc2 %0, %2\n\tvsub.xyz %0, %0, %1"
             : "=&j"(qa), "=&j"(qb)
-            : "m"(a->unk_00), "m"(b->unk_00));
+            : "m"(a->velocity), "m"(b->velocity));
     __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)d) : "j"(qa));
 }
 /* Casts down for the ground under the hero and records what it finds: the ground point, height
@@ -308,7 +308,7 @@ void hero_ground_probe(void) {
             if (p != 0 && (p->unk_3C & 8))
                 hero_004EF3A8.on_no_walk_moby = 1;
         }
-        if (((CollisionHit *)coll_result_3A8)->count > 0) {
+        if (((CollisionHit *)coll_result_3A8)->surface > 0) {
             *(vu0_q *)&hero_004EF3A8.ground_point = *(vu0_q *)&((CollisionHit *)coll_result_3A8)->pos;
             hero_004EF3A8.ground_z = ((CollisionHit *)coll_result_3A8)->pos.z;
             if (level_custom_gravity)
@@ -831,7 +831,7 @@ void hero_move_step(void) {
 
 typedef struct {
     u8 pad0[0x1B4];
-    f32 unk_1B4;
+    f32 ground_speed;
 } Cam4ED3B8;
 
 extern Vec4_3A8 hero_velocity[];
@@ -848,7 +848,7 @@ void hero_scale_velocity(f32 factor) {
     vec_scale(velocity + 5, velocity + 5, factor);
     {
         Cam4ED3B8 *ratchet = (Cam4ED3B8 *)(velocity - 17);
-        ratchet->unk_1B4 *= factor;
+        ratchet->ground_speed *= factor;
     }
 }
 /* localdecomp:end func_L01_004F1190 */
@@ -2497,7 +2497,7 @@ s32 hero_edge_stop(f32 frames_ahead, f32 min_distance, f32 drop_depth)
     hero_offset_up(&probe[1], &probe[1], drop_depth);
     should_stop = 1;
     if (coll_line(probe, &probe[1], 4, ratchet->body_moby, 0) &&
-        (hit = coll_result)->count > 0) {
+        (hit = coll_result)->surface > 0) {
         if (hero_frame_angle_from_up(&hit->normal) <= 0.87266463f ||
             ratchet->state == 0x80) should_stop = 0;
     }

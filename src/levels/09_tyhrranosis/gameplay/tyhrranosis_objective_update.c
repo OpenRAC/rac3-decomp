@@ -22,17 +22,17 @@ typedef struct TyhrranosisObjectiveVars {
     s32 moby_index;
     s32 flythrough;
     s32 sinking_mobys[2];
-    s32 unk_18;
-    s32 unk_1C;
+    s32 moby_index3;
+    s32 moby_index4;
     s32 unk_20;
     s32 chunk_cuboid;
-    s32 unk_28;
-    s32 unk_2C;
+    s32 cuboid_index;
+    s32 cuboid_index2;
     s32 intro_timer;
-    s32 unk_34;
+    s32 cuboid_index3;
     s32 flag;
-    s32 unk_3C;
-    s32 unk_40;
+    s32 cuboid_index4;
+    s32 cuboid_index5;
     s32 unk_44;
     s32 unk_48;
     s32 unk_4C;
@@ -185,8 +185,8 @@ void tyhrranosis_objective_update(struct Moby *obj) {
             if (story_flags.intro_seen == 0) {
                 if (timer_tick(&pvars->intro_timer) == 0)
                     break;
-                if (pvars->unk_18 != -1) {
-                    moby_change_to_state_2((u8 *)moby_array + (pvars->unk_18 << 8));
+                if (pvars->moby_index3 != -1) {
+                    moby_change_to_state_2((u8 *)moby_array + (pvars->moby_index3 << 8));
                     camera_flythrough_start(pvars->flythrough);
                     level_l01_sound_play(0x11, 4, 0, 8);
                     D_001DFC10.b = 0;
@@ -197,7 +197,7 @@ void tyhrranosis_objective_update(struct Moby *obj) {
                 if (camera_flythrough_finished(pvars->flythrough) == 0)
                     break;
                 pvars->objectives_done = 0;
-                vt = (ObjectiveClassInterface *)(cuboids + (pvars->unk_34 << 7));
+                vt = (ObjectiveClassInterface *)(cuboids + (pvars->cuboid_index3 << 7));
                 D_001DFC10.b = 2;
                 if (10000.0f < vec_distance_squared(D_L09_0016C580[0] + 0x10, &vt->unk_30)) {
                     ((DataView2View2 *)D_L09_0016C580[0])->unk_10 = *(vu0_q *)&vt->unk_30;
@@ -243,8 +243,8 @@ void tyhrranosis_objective_update(struct Moby *obj) {
         if (pvars->objectives_done == 4 && pvars->report_pending != 0 && hero.health > 0 && hero.state != 0x6A && hero.state != 0x7D) {
             s32 gate_bit = game_bit(0x97);
             if (gate_bit == 0) {
-                if (pvars->unk_1C != -1)
-                    moby_set_triggered((u8 *)moby_array + (pvars->unk_1C << 8), 1);
+                if (pvars->moby_index4 != -1)
+                    moby_set_triggered((u8 *)moby_array + (pvars->moby_index4 << 8), 1);
             } else {
                 /* A named lower bound, as in `lightning_l20_bolt_draw` (LESSONS: "the lower bound is not a
                  * literal at expand time"). Retail tests `gate_bit` again here (beql $v0, $zero). With a
@@ -319,11 +319,11 @@ void tyhrranosis_objective_update(struct Moby *obj) {
                 chunk_fade_tyhrranosis = 1.5f;
                 obj->class_byte = obj->class_byte + 1;
                 if (pvars->target_chunk == 0) {
-                    r = cuboids + (pvars->unk_28 << 7);
+                    r = cuboids + (pvars->cuboid_index << 7);
                     *(vu0_q *)cuboid_position = *(vu0_q *)&r->unk_30;
                     *(vu0_q *)cuboid_rotation = *(vu0_q *)&r->unk_70;
                 } else {
-                    r = cuboids + (pvars->unk_2C << 7);
+                    r = cuboids + (pvars->cuboid_index2 << 7);
                     *(vu0_q *)cuboid_position = *(vu0_q *)&r->unk_30;
                     *(vu0_q *)cuboid_rotation = *(vu0_q *)&r->unk_70;
                 }
@@ -331,7 +331,7 @@ void tyhrranosis_objective_update(struct Moby *obj) {
                 vt = class_vtable_get(0x1A5B, 0, 4);
                 if (vt != 0) {
                     progress_flag_set(pvars->flag);
-                    arrival_cuboid = cuboids + (pvars->unk_2C << 7);
+                    arrival_cuboid = cuboids + (pvars->cuboid_index2 << 7);
                     checkpoint_save(arrival_cuboid + 0x30, arrival_cuboid + 0x70);
                     vt->unk_00();
                 }
@@ -405,8 +405,8 @@ radar_active = 1; if (loaded_chunk_tyhrranosis[0] != 2 || story_flags.unk_3D != 
     if ((popup_seen_bits[0x26] & 0x1000000) != 0 && game_mode_in_cutscene() == 0 && (D_001A8D08[0] & (1 << level_current)) == 0)
         help_show(0x169B, 0x13E);
     if (pvars->flag != -1 && (progress_flags[pvars->flag + level_current * 16] & 0x80) != 0) {
-        vt = (ObjectiveClassInterface *)(cuboids + (pvars->unk_3C << 7));
-        pt = cuboids + (pvars->unk_40 << 7);
+        vt = (ObjectiveClassInterface *)(cuboids + (pvars->cuboid_index4 << 7));
+        pt = cuboids + (pvars->cuboid_index5 << 7);
         ship_set_pose_tyhrranosis(pt + 0x30, ((TyhrranosisObjectiveUpdateData *)pt)->yaw, pvars->unk_44, pvars->unk_48, pvars->unk_4C);
         if (frame_counter < 5) {
             if (D_L09_00236780[0] == 0) {

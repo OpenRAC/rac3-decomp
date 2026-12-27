@@ -126,17 +126,17 @@ void hero_fp_gun_place_mp_us(struct MpHero *a) {
         vec_set_length_us(&vA0, &m->matrix[1], h * -1.2f);
         vec_add_ab(&vA0, &vA0, &v90);
         if (coll_line_us(a->own_camera, &vA0, 0, a->body_moby, 0)) {
-            a->unk_131C = a->unk_1318 - h + vec_distance_us(coll_hit_point_mp_us, &v90);
-            if (a->unk_131C > 0.0f) {
-                a->unk_131C = 0.0f;
-            } else if (a->unk_131C < -1.5f) {
-                a->unk_131C = -1.5f;
+            a->pull_back = a->unk_1318 - h + vec_distance_us(coll_hit_point_mp_us, &v90);
+            if (a->pull_back > 0.0f) {
+                a->pull_back = 0.0f;
+            } else if (a->pull_back < -1.5f) {
+                a->pull_back = -1.5f;
             }
         } else {
-            a->unk_131C = 0.0f;
+            a->pull_back = 0.0f;
         }
     }
-    approach_eased_us(&a->unk_1318, (f32 *)a->unk_1314, a->unk_131C, 0.004166667f, 0.004166667f, 0.083333336f);
+    approach_eased_us(&a->unk_1318, (f32 *)a->unk_1314, a->pull_back, 0.004166667f, 0.004166667f, 0.083333336f);
     if (a->look_cam_mode == 2) {
         copy_matrix_rows3_us(&a->unk_380, mtx);
         *(vu0_v4 *)&a->aim_dir = mtx[0];

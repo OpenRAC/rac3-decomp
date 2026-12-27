@@ -28,8 +28,8 @@ extern void func_U_0038D918_00384620(void *, void *, void *);
 
 /* Applies one of a player's camera shakes for this frame and counts its timer down; the amplitude
    fades as the timer runs out. Mode 0 moves the camera along its third axis (up), mode 1 along
-   its first (forward), and mode 2 rolls it about the first axis with a decaying sine. struct CameraTransform type
-   6 cancels the shake. */
+   its first (forward), and mode 2 rolls it about the first axis with a decaying sine. Camera type 6
+   cancels the shake. */
 void camera_shake_apply_boot_us(s32 player, CameraShake *shake, s32 mode) {
     vu0_v4 v;
     vu0_v4 matrix[3];

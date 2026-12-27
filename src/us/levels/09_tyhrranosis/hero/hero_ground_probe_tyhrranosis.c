@@ -141,7 +141,7 @@ void hero_l09_ground_probe_us(void) {
         if (info != 0 && (info->unk_3C & 8))
             hero_us.on_no_walk_moby = 1;
     }
-    if (coll_result_tyhrranosis_us.count > 0) {
+    if (coll_result_tyhrranosis_us.surface > 0) {
         *(vu0_q *)&hero_us.ground_point = *(vu0_q *)&coll_result_tyhrranosis_us.pos;
         hero_us.ground_z = coll_result_tyhrranosis_us.pos.z;
         if (D_L09_001D673C_005041C8)

@@ -80,7 +80,7 @@ typedef struct CreateWidget7 {
 } CreateWidget7;
 typedef struct CreateScreen8 {
     u8 pad0[0x110];
-    CreateWidget7 *unk_110;
+    CreateWidget7 *first_item;
     CreateWidget7 *unk_114;
     CreateWidget7 *unk_118;
     CreateWidget7 *unk_11C;
@@ -94,21 +94,21 @@ typedef struct CreateScreen8 {
     s32 mode;
     s32 unk_2AC;
     s32 unk_2B0;
-    s32 unk_2B4;
-    s32 unk_2B8;
-    s32 unk_2BC;
-    s32 unk_2C0;
-    s32 unk_2C4;
-    s32 unk_2C8;
-    s32 unk_2CC;
-    s32 unk_2D0;
-    u8 unk_2D4[8];
-    s32 unk_2DC;
-    s32 unk_2E0;
-    s32 unk_2E4;
+    s32 no_vehicles;
+    s32 teams;
+    s32 player_names;
+    s32 style;
+    s32 base_defenses;
+    s32 unlimited_ammo;
+    s32 spawn_with_weapons;
+    s32 charge_boots;
+    u8 weapons[8];
+    s32 time_limit;
+    s32 kill_limit;
+    s32 capture_limit;
     u8 pad2[0x304 - 0x2E8];
-    char unk_304[0x40];
-    char unk_344[0x40];
+    char game_name[0x40];
+    char previous_name[0x40];
     s32 settings[1];
 } CreateScreen8;
 
@@ -149,36 +149,36 @@ void mp_create_restore_us(void *screen)
             self->unk_124->unk_60->unk_A8(self->unk_124, 0);
             net_set_mode_defaults_us(self->unk_2AC);
         } else if (mode == 4) {
-            self->unk_2B4 = mp_match_option_bytes_us == 0;
-            self->unk_2C0 = D_L39_002417D6 != 0;
-            self->unk_2E0 = net_game_option_kill_limit_us;
-            self->unk_2E4 = net_game_option_capture_limit_us;
-            self->unk_2C4 = net_game_option_12_us != 0;
-            self->unk_2D0 = D_L39_002417DA != 0;
-            self->unk_2C8 = D_L39_002417DB != 0;
-            self->unk_2CC = D_L39_002417DC != 0;
-            self->unk_2B8 = net_game_option_team_play_us != 0;
+            self->no_vehicles = mp_match_option_bytes_us == 0;
+            self->style = D_L39_002417D6 != 0;
+            self->kill_limit = net_game_option_kill_limit_us;
+            self->capture_limit = net_game_option_capture_limit_us;
+            self->base_defenses = net_game_option_12_us != 0;
+            self->charge_boots = D_L39_002417DA != 0;
+            self->unlimited_ammo = D_L39_002417DB != 0;
+            self->spawn_with_weapons = D_L39_002417DC != 0;
+            self->teams = net_game_option_team_play_us != 0;
             for (i = 0; i < 8; i++) {
-                self->unk_2D4[i] = (net_game_option_weapon_mask_us & (1 << i)) > 0;
+                self->weapons[i] = (net_game_option_weapon_mask_us & (1 << i)) > 0;
         }
             self->unk_2AC = mp_game_settings_get(self->settings, 0x11);
             self->unk_118->unk_60->unk_88(self->unk_118, self->unk_2AC);
             mp_create_update_mode_us((CreateScreen *)self);
-            self->unk_2BC = mp_game_settings_get(self->settings, 0x16);
+            self->player_names = mp_game_settings_get(self->settings, 0x16);
             t = mp_game_settings_get(self->settings, 1);
             self->unk_11C->unk_60->unk_A8(self->unk_11C, t);
-            self->unk_2DC = mp_game_settings_get(self->settings, 0xF) * 5;
-            self->unk_12C->unk_60->unk_A8(self->unk_12C, self->unk_2DC);
+            self->time_limit = mp_game_settings_get(self->settings, 0xF) * 5;
+            self->unk_12C->unk_60->unk_A8(self->unk_12C, self->time_limit);
             t = mp_game_settings_get(self->settings, 0x10) - 1;
             self->unk_114->unk_60->unk_88(self->unk_114, t);
             mp_create_update_map(self);
-            len = mp_strlen_us(self->unk_344);
-            e = &self->unk_344[len];
-            for (p = e - 1; (u8 *)self->unk_344 < p && *p == ' '; p--) {
+            len = mp_strlen_us(self->previous_name);
+            e = &self->previous_name[len];
+            for (p = e - 1; (u8 *)self->previous_name < p && *p == ' '; p--) {
                 *p = 0;
         }
-            self->unk_110->unk_60->unk_B8(self->unk_110, self->unk_344);
-            mp_sprintf_us(self->unk_304, self->unk_344);
+            self->first_item->unk_60->unk_B8(self->first_item, self->previous_name);
+            mp_sprintf_us(self->game_name, self->previous_name);
             if (mp_game_settings_get(self->settings, 0xC) == 0) {
                 self->unk_120->unk_60->unk_A8(self->unk_120, ((struct MpNetworkState *)mp_network_state_us)->initial_a);
                 self->unk_124->unk_60->unk_A8(self->unk_124, ((struct MpNetworkState *)mp_network_state_us)->initial_b);

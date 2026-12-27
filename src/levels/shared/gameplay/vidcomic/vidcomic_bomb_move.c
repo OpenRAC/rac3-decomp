@@ -14,8 +14,8 @@
 /* declared by functions of L30_0034EDE0.c, which this file was cut from */
 typedef struct {
     /* 0x00 */ u8 pad[0x10];
-    /* 0x10 */ u8 unk_10[0x9A];
-    /* 0xAA */ s16 unk_AA;
+    /* 0x10 */ u8 position[0x9A];
+    /* 0xAA */ s16 oclass;
 } VidcomicBombTarget;
 
 /* localdecomp:start func_L30_0034EFB8 */

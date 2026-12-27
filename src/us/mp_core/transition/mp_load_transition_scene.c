@@ -130,15 +130,15 @@ void mp_load_transition_scene_us(s32 a0, s32 a1) {
     net_update_us();
     h = (TransitionSceneHeaderMp *)D_U_00247680[6];
     buf = (s32)h + base;
-    data = (s32)h + h->unk_08;
-    lights = (s32)h + h->unk_04;
-    tex = data + h->unk_5C;
+    data = (s32)h + h->data_offset;
+    lights = (s32)h + h->upload_offset;
+    tex = data + h->pixel_data;
     D_U_00247680[0x12] = buf;
-    D_U_002437E4 = h->unk_00;
-    func_U_00286C48(lights, h->image_count, 0, (s32)h + h->unk_14);
+    D_U_002437E4 = h->scene_flags;
+    func_U_00286C48(lights, h->image_count, 0, (s32)h + h->uploads);
     if (D_U_002437E4 & 4) {
-        TransitionTextureEntryMp *t = (TransitionTextureEntryMp *)((s32)h + h->unk_3C);
-        s32 n = h->unk_38;
+        TransitionTextureEntryMp *t = (TransitionTextureEntryMp *)((s32)h + h->textures);
+        s32 n = h->texture_count;
         D_U_00244A4C = n;
         for (i = 0; i < n; i++) {
             m = tex + t[i].unk_00;
@@ -146,47 +146,47 @@ void mp_load_transition_scene_us(s32 a0, s32 a1) {
         }
     }
     if (D_U_002437E4 & 1) {
-        func_U_00286420(data + h->unk_24);
+        func_U_00286420(data + h->sky);
     }
     net_update_us();
     if (D_U_002437E4 & 4) {
-        TransitionMobyClassEntryMp *o = (TransitionMobyClassEntryMp *)((s32)h + h->unk_30);
+        TransitionMobyClassEntryMp *o = (TransitionMobyClassEntryMp *)((s32)h + h->classes);
         D_U_00244A40 = 0;
-        for (i = 0; i < h->unk_28; i++, o++) {
+        for (i = 0; i < h->class_count; i++, o++) {
             m = 0;
-            if (o->unk_00 != 0) {
-                m = data + o->unk_00;
+            if (o->model_offset != 0) {
+                m = data + o->model_offset;
             }
             if (o->class_id == 0xD54) {
                 continue;
             }
-            if (o->unk_08 != 0) {
+            if (o->use_cached_texture != 0) {
                 D_U_0024D0C0[1] = 0xFFA0000000E0;
                 D_U_0024D0C0[0] = mp_core_transition_state_us.unk_38;
                 D_U_0024D0C0[2] = 0x0040000400004000;
                 func_U_002872F8(m, 0, D_U_00242190, o->class_id);
                 D_U_0025A5F0[D_U_00244A40 - 1] = 0xFFFC0000;
             } else {
-                func_U_002872F8(m, (s32)h + h->unk_3C, o->remap, o->class_id);
+                func_U_002872F8(m, (s32)h + h->textures, o->remap, o->class_id);
             }
         }
     }
     net_update_us();
     if (D_U_002437E4 & 2) {
-        s32 x = data + h->unk_18;
+        s32 x = data + h->geometry;
         D_U_00247680[7] = x;
-        func_U_00287410(x, (s32)h + h->unk_20);
+        func_U_00287410(x, (s32)h + h->geometry_textures);
     }
     if (D_U_002437E4 & 0x10) {
-        func_U_00286250((s32)h + h->unk_40, data + h->unk_60, (s32)h + h->unk_48, h->count);
+        func_U_00286250((s32)h + h->resource_directory, data + h->resource_base, (s32)h + h->resource_entries, h->count);
     }
-    D_U_002443C4 = data + h->unk_64;
-    func_U_00286370((s32)h + h->unk_50, h->unk_4C);
+    D_U_002443C4 = data + h->effect_data;
+    func_U_00286370((s32)h + h->effects, h->effect_count);
     {
         unsigned long t, u;
         s32 hi;
-        m = (u32)(D_U_001FC5D0.unk_34 + (h->unk_54 << 2)) >> 8;
-        hi = (u32)(D_U_001FC5D0.unk_20 + h->unk_58) >> 8;
+        m = (u32)(D_U_001FC5D0.unk_34 + (h->fallback_image << 2)) >> 8;
+        hi = (u32)(D_U_001FC5D0.unk_20 + h->fallback_palette) >> 8;
         t = (unsigned long)m | 0x1DB08000;
         u = ((unsigned long)hi << 37) | ((unsigned long)0xB800 << 19);
         D_U_002446B0[0] = (t | u) | ((unsigned long)-1 << 63);
@@ -199,7 +199,7 @@ void mp_load_transition_scene_us(s32 a0, s32 a1) {
     func_U_00280260(D_U_0024CA40, D_U_00242900, 0x40);
     if (D_U_002437E4 & 8) {
         D_U_002448B0 -= 0x60000;
-        D_U_002437E8 = h->unk_68;
+        D_U_002437E8 = h->extra_bytes;
     }
     buf += 0x400;
     D_U_00247680[0x19] = buf;
@@ -209,27 +209,27 @@ void mp_load_transition_scene_us(s32 a0, s32 a1) {
     D_U_00244728.unk_04 = 0;
     D_U_00244730.unk_04 = 0;
     func_U_00280198(D_U_0024D580, 0x200);
-    D_U_002437F0 = h->unk_98;
-    if (h->unk_94 != 0) {
-        TransitionFogSettingsMp *s = (TransitionFogSettingsMp *)((s32)h + h->unk_94);
+    D_U_002437F0 = h->scene_value;
+    if (h->environment != 0) {
+        TransitionFogSettingsMp *s = (TransitionFogSettingsMp *)((s32)h + h->environment);
         struct ClassU_00294a48Record *b = D_U_00246200;
         b->red = s->red;
         b->green = s->green;
         b->blue = s->blue;
-        b->unk_250 = s->unk_0C;
-        b->unk_254 = s->unk_10;
-        b->unk_258 = s->unk_14;
-        b->unk_228 = s->unk_18;
-        b->unk_22C = s->unk_1C;
-        b->unk_238 = s->unk_20;
-        b->unk_23C = s->unk_24;
-        D_U_002443E6 = (u8)b->unk_258;
-        D_U_002443E4 = (u8)b->unk_250;
-        D_U_002443E5 = (u8)b->unk_254;
-        D_U_002443E8 = b->unk_228;
-        D_U_002443EC = b->unk_22C;
-        D_U_002443F0 = b->unk_238;
-        D_U_002443F4 = b->unk_23C;
+        b->mp_default_fog_red = s->unk_0C;
+        b->mp_default_fog_green = s->unk_10;
+        b->mp_default_fog_blue = s->unk_14;
+        b->mp_default_fog_near_distance = s->fog_near;
+        b->mp_default_fog_far_distance = s->fog_far;
+        b->mp_default_fog_near_intensity = s->near_intensity;
+        b->mp_default_fog_far_intensity = s->far_intensity;
+        D_U_002443E6 = (u8)b->mp_default_fog_blue;
+        D_U_002443E4 = (u8)b->mp_default_fog_red;
+        D_U_002443E5 = (u8)b->mp_default_fog_green;
+        D_U_002443E8 = b->mp_default_fog_near_distance;
+        D_U_002443EC = b->mp_default_fog_far_distance;
+        D_U_002443F0 = b->mp_default_fog_near_intensity;
+        D_U_002443F4 = b->mp_default_fog_far_intensity;
         func_U_002842C8(b->red, b->green, b->blue);
         D_U_00245410[0] = 0;
         func_U_0027C428(0);

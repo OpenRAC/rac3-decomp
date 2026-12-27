@@ -18,41 +18,41 @@ extern void vehicle_guber_event_new(void *, u32, s32, s32);
 typedef struct {
     s32 id;
     u8 pad4[0x2D0 - 4];
-    VehicleHandleEventView *unk_2D0;
+    VehicleHandleEventView *moby;
     u8 pad2D4[4];
-    u8 *unk_2D8;
-    u8 *unk_2DC;
+    u8 *driver;
+    u8 *gunner;
     u8 pad2E0[8];
     s32 unk_2E8;
     u8 pad2EC[0x2F8 - 0x2EC];
     u32 unk_2F8;
-    s16 unk_2FC;
+    s16 type;
     u8 pad2FE[0x304 - 0x2FE];
     s16 unk_304;
     u8 pad306[2];
-    f32 unk_308;
+    f32 health;
     u8 pad30C[0x31C - 0x30C];
-    s32 unk_31C;
-    s32 unk_320;
+    s32 driver_grant_timer;
+    s32 gunner_grant_timer;
     u8 pad324[0x340 - 0x324];
 } MpVehicle;
 typedef struct {
     u8 pad0[0x19E4];
-    u8 unk_19E4;
+    u8 state;
     u8 pad19E5;
     u8 unk_19E6;
     u8 pad19E7[0x1A14 - 0x19E7];
-    u8 unk_1A14;
+    u8 is_local;
     u8 pad1A15[0x2476 - 0x1A15];
     u8 unk_2476;
     u8 pad2477[0x24C9 - 0x2477];
-    u8 unk_24C9;
+    u8 local_player;
     u8 pad24CA[0x2530 - 0x24CA];
-    VehicleHandleEventHeroCamera *unk_2530;
+    VehicleHandleEventHeroCamera *own_camera;
     u8 pad2534[0x254C - 0x2534];
     s32 seat_state;
     u8 pad2550[8];
-    HeroNetRecord *unk_2558;
+    HeroNetRecord *net_data;
 } VehicleEventHero;
 
 extern VehicleHandleEventVehicleTypeCallbacks vehicle_type_callbacks_us[];
@@ -159,51 +159,51 @@ void vehicle_handle_event_us(s32 a0, VehicleGuberEvent *a1) {
         f32 f;
         o = vehicle_find(id);
         f = (f32)v;
-        if (f < o->unk_308) {
-            if (vehicle_type_callbacks_us[o->unk_2FC].fn18 != 0) {
-                (vehicle_type_callbacks_us + o->unk_2FC)->fn18(o->unk_2D0);
+        if (f < o->health) {
+            if (vehicle_type_callbacks_us[o->type].fn18 != 0) {
+                (vehicle_type_callbacks_us + o->type)->fn18(o->moby);
             }
-            o->unk_308 = f;
+            o->health = f;
         }
         break;
     }
     case 14:
         o = vehicle_find(id);
-        if (o->unk_2D0->unk_BC == 0) {
-            o->unk_2D0->unk_BC = 11;
+        if (o->moby->unk_BC == 0) {
+            o->moby->unk_BC = 11;
             o->unk_2E8 = 180;
         }
         break;
     case 6: {
         s32 s = net_time_us[0] + D_001DAAF4_sda_00665290;
         o = vehicle_find(id);
-        if (o->unk_2D0->unk_BC == 0) {
+        if (o->moby->unk_BC == 0) {
             vehicle_guber_event_new(o, s, 7, -1);
         }
         break;
     }
     case 7:
         o = vehicle_find(id);
-        if (o->unk_2D0->unk_BC == 0) {
-            o->unk_2D0->unk_BC = 9;
+        if (o->moby->unk_BC == 0) {
+            o->moby->unk_BC = 9;
             o->unk_2E8 = v;
         }
         break;
     case 13:
         vehicle_cancel_seat_requests(2, id);
         o = vehicle_find(id);
-        o->unk_320 = 0;
+        o->gunner_grant_timer = 0;
         break;
     case 12:
         vehicle_cancel_seat_requests(1, id);
         o = vehicle_find(id);
-        o->unk_31C = 0;
+        o->driver_grant_timer = 0;
         break;
     case 0:
         if (g != 0) {
             o = vehicle_find(id);
-            if (o->unk_31C <= 0 && o->unk_2D8 == 0) {
-                o->unk_31C = 300;
+            if (o->driver_grant_timer <= 0 && o->driver == 0) {
+                o->driver_grant_timer = 300;
                 vehicle_guber_event_new(o, v, 10, ((HeroNetRecord *)g->net_data)->target);
             }
         }
@@ -211,7 +211,7 @@ void vehicle_handle_event_us(s32 a0, VehicleGuberEvent *a1) {
     case 10:
         o = vehicle_find(id);
         if (!isDead_00667B68(g) && isAlive_00667B68(g) && !(host = (q = g->own_camera) != 0 ? (q->unk_27B != 0 && (decU_00667B68(&g->state) ^ 0x31) == 0) : 0)
-            && (g->vehicle_mode == 1 || g->vehicle_mode == 4) && o->unk_2D8 == 0) {
+            && (g->vehicle_mode == 1 || g->vehicle_mode == 4) && o->driver == 0) {
             vehicle_guber_event_new(o, v, 2, -1);
         } else {
             vehicle_guber_event_new(o, v, 12, net_host_client_index_us[0]);
@@ -220,8 +220,8 @@ void vehicle_handle_event_us(s32 a0, VehicleGuberEvent *a1) {
     case 1:
         if (g != 0) {
             o = vehicle_find(id);
-            if (o->unk_320 <= 0 && o->unk_2DC == 0) {
-                o->unk_320 = 300;
+            if (o->gunner_grant_timer <= 0 && o->gunner == 0) {
+                o->gunner_grant_timer = 300;
                 vehicle_guber_event_new(o, v, 11, ((HeroNetRecord *)g->net_data)->target);
             }
         }
@@ -230,7 +230,7 @@ void vehicle_handle_event_us(s32 a0, VehicleGuberEvent *a1) {
         if (g != 0) {
             o = vehicle_find(id);
             if (!isDead_00667B68(g) && isAlive_00667B68(g)
-                && (g->vehicle_mode == 2 || g->vehicle_mode == 3) && !(host = (q = g->own_camera) != 0 ? (q->unk_27B != 0 && (decU_00667B68(&g->state) ^ 0x31) == 0) : 0) && o->unk_2DC == 0) {
+                && (g->vehicle_mode == 2 || g->vehicle_mode == 3) && !(host = (q = g->own_camera) != 0 ? (q->unk_27B != 0 && (decU_00667B68(&g->state) ^ 0x31) == 0) : 0) && o->gunner == 0) {
                 vehicle_guber_event_new(o, v, 3, -1);
             } else {
                 vehicle_guber_event_new(o, v, 13, net_host_client_index_us[0]);
@@ -241,9 +241,9 @@ void vehicle_handle_event_us(s32 a0, VehicleGuberEvent *a1) {
         if (g != 0) {
             vehicle_cancel_seat_requests(1, id);
             o = vehicle_find(id);
-            o->unk_31C = 0;
-            if (o != 0 && o->unk_2D8 == 0) {
-                if ((u8 *)g == o->unk_2DC) {
+            o->driver_grant_timer = 0;
+            if (o != 0 && o->driver == 0) {
+                if ((u8 *)g == o->gunner) {
                     vehicle_remove_gunner_us(o, g, 0);
                 }
                 vehicle_set_driver(o, g);
@@ -254,9 +254,9 @@ void vehicle_handle_event_us(s32 a0, VehicleGuberEvent *a1) {
         if (g != 0) {
             vehicle_cancel_seat_requests(2, id);
             o = vehicle_find(id);
-            o->unk_320 = 0;
-            if (o != 0 && o->unk_2DC == 0) {
-                if (o->unk_2D8 == (u8 *)g) {
+            o->gunner_grant_timer = 0;
+            if (o != 0 && o->gunner == 0) {
+                if (o->driver == (u8 *)g) {
                     if (g->is_local != 0) {
                         camera_fov_set_us(g->local_player, 30, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
                         o->unk_2F8 |= 2;

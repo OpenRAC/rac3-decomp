@@ -140,7 +140,7 @@ void lobbed_item11_shot_update_us(struct Moby *self)
         i = 3;
         c0 = self->matrix;
         projectile_curve_update(p->unk_78, p, 0);
-        pt = &p->unk_60;
+        pt = &p->timer;
         la = &p->unk_20[16];
         lb = &p->unk_20[32];
         vec_add_ab(t, t, p);
@@ -191,7 +191,7 @@ void lobbed_item11_shot_update_us(struct Moby *self)
             d = D_L01_001EAA80_0030F3D0;
             m = d->moby;
             if (m != 0) {
-                if ((m->unk_30 & ((unsigned long)0xA000 << 31)) != 0 && m != hero_moby[0] && (s16)m->unk_AA != 0x5C9) {
+                if ((m->unk_30 & ((unsigned long)0xA000 << 31)) != 0 && m != hero_moby[0] && (s16)m->oclass != 0x5C9) {
                     vec_sub_ab(&v40, &m->unk_10, (u8 *)hero_moby[0] + 0x10);
                     vec_set_length_us(&v40, &v40, 1.0f);
                     vec_set_length_us(v60, v60, 0.116666675f);
@@ -251,7 +251,7 @@ void lobbed_item11_shot_update_us(struct Moby *self)
                     particle_spawn_spark_us(pos, &v40, 0, -1.0f, 0.0f);
                 }
             }
-            p->unk_60 = 0xF;
+            p->timer = 0xF;
             projectile_impact_burst_us(self, 0xF, pos, coll_hit_normal_us, 0.0833333358f);
         }
         break;
@@ -278,7 +278,7 @@ void lobbed_item11_shot_update_us(struct Moby *self)
         s3 = rand_range_us(0.75f, 1.2f) * 0.5f;
         n = fe_func_00382498(0x5F, 0x7F);
         fx_sprite_draw_on_surface(la, s3, 0x103080, n, rand_angle_us(), 0xB, 2, p);
-        if (fe_func_0038CAD0(&p->unk_60) != 0) {
+        if (fe_func_0038CAD0(&p->timer) != 0) {
             goto kill;
         }
         if (p->unk_7C == 0) {

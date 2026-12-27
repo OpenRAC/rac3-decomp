@@ -158,8 +158,8 @@ void ranger_legs_update(struct Moby *moby) {
                 moby->state = 0;
                 pvar->unk_360 = 0;
                 moby_index = ((u8 *)moby - moby_array) >> 8;
-                pvar->unk_30 = pvar->unk_3D0;
-                pvar->unk_34 = pvar->unk_3D0;
+                pvar->damage.health = pvar->unk_3D0;
+                pvar->damage.max_health = pvar->unk_3D0;
                 if (moby_owned_by_console(moby_index) != 0) {
                     u8 *msg;
                     u8 *cursor;
@@ -186,8 +186,8 @@ void ranger_legs_update(struct Moby *moby) {
         pvar->counter += 1;
         moby->state = 0;
         pvar->unk_360 = 0;
-        pvar->unk_30 = pvar->unk_3D0;
-        pvar->unk_34 = pvar->unk_3D0;
+        pvar->damage.health = pvar->unk_3D0;
+        pvar->damage.max_health = pvar->unk_3D0;
         msg = (u8 *)net_msg_alloc();
         if (msg == 0) {
             return;
@@ -1496,8 +1496,8 @@ s32 ranger_take_damage(struct Moby *moby, struct RangerTakeTargetVars *target_va
         }
         ((struct Moby *)pvar->torso)->hit = 0xFF;
     }
-    if (hit->attacker != 0 && ((struct ArenaBossTakeDamageRecord *)hit->attacker)->unk_AA == 0x1849 && ((struct ArenaBossTakeDamageRecord *)hit->attacker)->unk_68 != 0) {
-        if (((ArenaBossTakeDamageRecordUnk68 *)((struct ArenaBossTakeDamageRecord *)hit->attacker)->unk_68)->unk_2C == pvar->team_code) {
+    if (hit->attacker != 0 && ((struct ArenaBossTakeDamageRecord *)hit->attacker)->oclass == 0x1849 && ((struct ArenaBossTakeDamageRecord *)hit->attacker)->pvar != 0) {
+        if (((ArenaBossTakeDamageRecordUnk68 *)((struct ArenaBossTakeDamageRecord *)hit->attacker)->pvar)->unk_2C == pvar->team_code) {
             hit = 0;
         }
     }
@@ -1526,11 +1526,11 @@ done:
             pvar->pulse.to[0] = 0xC8;
             moby_hit_flash_start_front(moby, &pvar->pulse);
             hit_damage = hit->damage;
-            if (target_vars->unk_A8 != 0.0f && hit->attacker != 0 && moby->oclass == ((struct ArenaBossTakeDamageRecord *)hit->attacker)->unk_AA) {
+            if (target_vars->unk_A8 != 0.0f && hit->attacker != 0 && moby->oclass == ((struct ArenaBossTakeDamageRecord *)hit->attacker)->oclass) {
                 hit->damage = hit_damage * target_vars->unk_A8;
             }
             pvar->damage.hit_delay = 8;
-            if (hit->attacker != 0 && ((struct ArenaBossTakeDamageRecord *)hit->attacker)->unk_AA == 0x108F) {
+            if (hit->attacker != 0 && ((struct ArenaBossTakeDamageRecord *)hit->attacker)->oclass == 0x108F) {
                 pvar->damage.hit_delay = 0x32;
             }
         }
@@ -1601,13 +1601,13 @@ s32 ranger_walk_step_stop_short(struct Moby *moby, void *target, s32 mode, f32 y
         return 8;
     }
     if (frame_counter_0040D310 == walker->last_frame) {
-        return walker->unk_94;
+        return walker->status;
     }
     flags = walker->flags;
     walker->flags = flags | 4;
-    *(s32 *)&walker->height.z = 0;
-    walker->unk_98 = walker->unk_94;
-    walker->unk_94 = 0;
+    *(s32 *)&walker->velocity.z = 0;
+    walker->last_status = walker->status;
+    walker->status = 0;
     if (!((flags | 4) & 0x100)) {
         check_moby_ground_mover((u8 *)moby, (u8 *)walker);
     }
@@ -1615,10 +1615,10 @@ s32 ranger_walk_step_stop_short(struct Moby *moby, void *target, s32 mode, f32 y
     last_frame = walker->last_frame;
     if (frame_counter_0040D310 - last_frame >= 2 || last_frame == 0) {
         walker_probe_ground((u8 *)moby, (u8 *)walker, 0.0f);
-        walker->top = 0.0f;
+        walker->turn_speed = 0.0f;
         walker->unk_EA = 0xFF;
-        walker->unk_9C &= ~2;
-        walker->timer = 0;
+        walker->state &= ~2;
+        walker->blocked_frames = 0;
     }
     walker->last_frame = frame_counter_0040D310;
     if (mode == 1) {
@@ -1629,7 +1629,7 @@ s32 ranger_walk_step_stop_short(struct Moby *moby, void *target, s32 mode, f32 y
     walker_lean_into_turn((u8 *)moby, (u8 *)walker, yaw);
     walker_timer_stop();
     walker->flags = flags;
-    return walker->unk_94;
+    return walker->status;
 }
 /* localdecomp:end func_L40_0040D310 */
 
@@ -1658,14 +1658,14 @@ void ranger_walker_move_and_collide(struct Moby *moby, struct WalkerRecord *walk
     f32 height;
 
     if ((*(long *)&walker->flags & 0x404) == 4) {
-        *(s32 *)&walker->height.z = 0;
+        *(s32 *)&walker->velocity.z = 0;
     }
-    vec_add_ab(&moby->position, &moby->position, &walker->height);
+    vec_add_ab(&moby->position, &moby->position, &walker->velocity);
     moved = 0;
     i = 0;
     start = moby->position;
-    walker->unk_84 = 0;
-    qzero(&walker->position);
+    walker->contact_moby = 0;
+    qzero(&walker->contact);
     for (; i < 8; i++) {
         touched = walker_collide_sphere(moby, walker);
         touched |= walker_collide_boundary(moby, walker);
@@ -1675,31 +1675,31 @@ void ranger_walker_move_and_collide(struct Moby *moby, struct WalkerRecord *walk
         }
     }
     if (moved) {
-        vec_sub_ab(&walker->height, &moby->position, prev);
-        speed = vec_length_xy(&walker->height);
-        if (speed > walker->moved) {
-            set_vector_length_xy(&walker->height, &walker->height, walker->moved);
+        vec_sub_ab(&walker->velocity, &moby->position, prev);
+        speed = vec_length_xy(&walker->velocity);
+        if (speed > walker->speed) {
+            set_vector_length_xy(&walker->velocity, &walker->velocity, walker->speed);
         } else {
-            walker->moved = speed;
+            walker->speed = speed;
         }
         height = moby->position.z;
         if (height <= walker->ground_z) {
             if (height < prev->z) {
                 moby->position.z = prev->z;
             }
-            if (walker->height.z < 0.0f) {
-                walker->height.z = 0.0f;
+            if (walker->velocity.z < 0.0f) {
+                walker->velocity.z = 0.0f;
             }
         }
-        if (walker->moved < walker->max_speed * 0.5f) {
-            walker->timer += 1;
+        if (walker->speed < walker->max_speed * 0.5f) {
+            walker->blocked_frames += 1;
         } else {
-            timer_tick(&walker->timer);
+            timer_tick(&walker->blocked_frames);
         }
     } else {
-        timer_tick(&walker->timer);
+        timer_tick(&walker->blocked_frames);
     }
-    vec_sub_ab(&walker->unk_70, &moby->position, &start);
+    vec_sub_ab(&walker->push, &moby->position, &start);
 }
 /* localdecomp:end func_L40_0040D4C0 */
 
@@ -1729,10 +1729,10 @@ s32 ranger_walk_step(struct Moby *moby, void *target, f32 yaw) {
         return 8;
     }
     if (frame_counter_0040D678 == walker->last_frame) {
-        return walker->unk_94;
+        return walker->status;
     }
-    walker->unk_98 = walker->unk_94;
-    walker->unk_94 = 0;
+    walker->last_status = walker->status;
+    walker->status = 0;
     if (!(walker->flags & 0x100)) {
         check_moby_ground_mover((u8 *)moby, (u8 *)walker);
     }
@@ -1740,11 +1740,11 @@ s32 ranger_walk_step(struct Moby *moby, void *target, f32 yaw) {
     last_frame = walker->last_frame;
     if (frame_counter_0040D678 - last_frame >= 2 || last_frame == 0) {
         walker_probe_ground((u8 *)moby, (u8 *)walker, 0.0f);
-        walker->top = 0.0f;
+        walker->turn_speed = 0.0f;
         walker->unk_EA = 0xFF;
-        walker->unk_9C &= ~2;
-        qzero(&walker->height);
-        walker->timer = 0;
+        walker->state &= ~2;
+        qzero(&walker->velocity);
+        walker->blocked_frames = 0;
     }
     walker->last_frame = frame_counter_0040D678;
     ranger_walker_steer(moby, walker, target, yaw, &scratch_a, &scratch_b);
@@ -1752,7 +1752,7 @@ s32 ranger_walk_step(struct Moby *moby, void *target, f32 yaw) {
     walker_check_ground((u8 *)moby, (u8 *)walker, target);
     walker_lean_into_turn((u8 *)moby, (u8 *)walker, yaw);
     walker_timer_stop();
-    return walker->unk_94;
+    return walker->status;
 }
 /* localdecomp:end func_L40_0040D678 */
 
@@ -1781,13 +1781,13 @@ void ranger_walker_steer(struct Moby *moby, struct WalkerRecord *walker, void *t
     f32 ground_gap;
 
     if (!(walker->flags & 0x10)) {
-        angle_approach(&moby->rotation.z, yaw, walker->goal, walker->slew, walker->accel, &walker->top, 0);
+        angle_approach(&moby->rotation.z, yaw, walker->turn_accel, walker->turn_brake, walker->max_turn_speed, &walker->turn_speed, 0);
     }
     yaw_error = angle_between(moby->rotation.z, yaw);
     if (!(walker->flags & 0x10) && yaw_error > walker->turn_limit) {
         qzero(&zero);
-        if (yaw_error - walker->turn_limit > walker->top * 25.0f) {
-            walker->unk_9C |= 2;
+        if (yaw_error - walker->turn_limit > walker->turn_speed * 25.0f) {
+            walker->state |= 2;
         }
     }
     distance = vec_distance_xy(&moby->position, &pvar->unk_330);
@@ -1803,35 +1803,35 @@ void ranger_walker_steer(struct Moby *moby, struct WalkerRecord *walker, void *t
     pull.z *= 0.879999995f;
     vec_add_ab(&pvar->unk_110, &pvar->unk_110, &pull);
     if (walker->flags & 0x400) {
-        walker->moved = vec_length(&walker->height);
+        walker->speed = vec_length(&walker->velocity);
     } else {
-        walker->moved = vec_length_xy(&walker->height);
+        walker->speed = vec_length_xy(&walker->velocity);
     }
     if (walker->flags & 4) {
         return;
     }
     if (walker->ground_z < moby->position.z) {
-        if (walker->counter2 < 2) {
+        if (walker->air_frames < 2) {
             if (moby->position.z - walker->ground_z < 0.150000006f) {
-                if (fast_atan2(walker->normal.z, vec_length_xy(&walker->normal)) > 0.0872664601f) {
-                    if (-vec3_dot(&walker->height, &walker->normal) < walker->height.z) {
-                        walker->height.z = -vec3_dot(&walker->height, &walker->normal);
+                if (fast_atan2(walker->ground_normal.z, vec_length_xy(&walker->ground_normal)) > 0.0872664601f) {
+                    if (-vec3_dot(&walker->velocity, &walker->ground_normal) < walker->velocity.z) {
+                        walker->velocity.z = -vec3_dot(&walker->velocity, &walker->ground_normal);
                     }
                 }
             }
         }
-        walker->height.z -= walker->unk_2C;
-        if (walker->counter == 0) {
-            walker->unk_94 |= 0x20;
+        walker->velocity.z -= walker->gravity;
+        if (walker->ground_frames == 0) {
+            walker->status |= 0x20;
         }
     } else {
         ground_gap = walker->ground_z - moby->position.z;
-        if (ground_gap < walker->height.z) {
-            walker->height.z = ground_gap;
-        } else if (walker->height.z < 0.0f) {
-            walker->height.z = 0.0f;
+        if (ground_gap < walker->velocity.z) {
+            walker->velocity.z = ground_gap;
+        } else if (walker->velocity.z < 0.0f) {
+            walker->velocity.z = 0.0f;
         }
-        approach_eased_speed(&walker->height.z, walker->ground_z - moby->position.z, 0.0160000008f, 0.0160000008f, 1.0f);
+        approach_eased_speed(&walker->velocity.z, walker->ground_z - moby->position.z, 0.0160000008f, 0.0160000008f, 1.0f);
     }
 }
 /* localdecomp:end func_L40_0040D7D0 */

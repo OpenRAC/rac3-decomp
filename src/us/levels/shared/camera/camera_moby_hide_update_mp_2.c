@@ -16,11 +16,11 @@ extern void camera_fov_set_us(s32, s32, s32, f32, f32, f32, f32);
 /* localdecomp:start func_L39_00572C20 */
 typedef struct {
     u8 pad0[0x7E];
-    s16 unk_7E;
+    s16 ending;
     u8 pad80[4];
     s16 level_cameras_index;
     u8 pad86[0xE];
-    s32 unk_94;
+    s32 player;
 } CameraMobyHideCheckObjectMp;
 
 
@@ -39,7 +39,7 @@ void camera_moby_hide_check_mp_us(CameraMobyHideCheckObjectMp *self) {
     struct Moby *p;
     CameraMobyHideUpdateMp2Data *t;
     struct Moby *end;
-    if (self->unk_94 > 0) return;
+    if (self->player > 0) return;
     if (D_L39_002412A8 != 0) return;
     t = (u8 *)level_cameras_mp_us[self->level_cameras_index].info;
     if (mp_last_local_player_index_us != 0) {
@@ -48,8 +48,8 @@ void camera_moby_hide_check_mp_us(CameraMobyHideCheckObjectMp *self) {
         t->unk_44 = 0x1E;
     }
     camera_fov_set_us(0, 0, 0, 1.1100293f, 0.005f, 0.2f, 0.0f);
-    self->unk_7E = 4;
-    (mp_game_cameras_us + self->unk_94)->reset_timer = 3;
+    self->ending = 4;
+    (mp_game_cameras_us + self->player)->reset_timer = 3;
     for (p = mp_moby_instances_us; p < mp_moby_instances_last_us; p++) {
         s32 h = p->oclass;
         if (h == 0x171C || h == 0x18CB || h == 0x18CC || h == 0x18CF || h == 0x18CD ||

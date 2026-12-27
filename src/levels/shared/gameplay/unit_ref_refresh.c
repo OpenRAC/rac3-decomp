@@ -1,6 +1,7 @@
 #include "common.h"
 #include "names/levels/data_41.h"
 #include "names/levels/shared.h"
+#include "structs/enemy.h"
 #include "structs/moby.h"
 
 /* localdecomp:start func_L41_00414900 */
@@ -37,12 +38,13 @@ void unit_ref_refresh(UnitTableEntry **entry_ref, s32 *uid) {
 
 /* localdecomp:start func_L41_00414980 */
 typedef struct {
-    u8 pad0[0x2C];
-    s32 unk_2C;
-    u8 pad30[0xA0 - 0x30];
-    s32 unk_A0;
-    u8 padA4[0xB8 - 0xA4];
-    s32 link_index;
+    /* 0x000 */ u8  pad0[0x2C];
+    /* 0x02C */ s32  unk_2C;
+    /* 0x030 */ struct DamageRecord damage;
+    /* 0x070 */ u8 unk_70[0x30];
+    /* 0x0A0 */ s32  unk_A0;
+    /* 0x0A4 */ u8  padA4[0xB8 - 0xA4];
+    /* 0x0B8 */ s32  link_index;
 } S_00414980_I;
 
 

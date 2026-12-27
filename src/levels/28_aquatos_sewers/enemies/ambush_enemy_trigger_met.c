@@ -35,7 +35,7 @@ s32 ambush_enemy_trigger_met(struct Moby *moby, s32 which) {
         watched_index = pvars->watched_index_304;
     }
     if (shape_group != -1) {
-        if (point_in_shape_group(&pvars->target, shape_group) != 0) {
+        if (point_in_shape_group(&pvars->target_info.position, shape_group) != 0) {
             return 1;
         }
     }
@@ -72,7 +72,7 @@ s32 ambush_enemy_point_in_wake_area(struct Moby *moby, s32 which) {
         shape_group = pvars->shape_group_2F8;
     }
     if (shape_group != -1) {
-        if (point_in_shape_group(&pvars->target, shape_group) != 0) {
+        if (point_in_shape_group(&pvars->target_info.position, shape_group) != 0) {
             return 1;
         }
     }

@@ -101,7 +101,7 @@ void obani_look_at_hero_npc_update_us(struct Moby *a0)
     case 1:
         if (vec_distance_squared(&a0->position, &hero_us.pos) < 100.0f) {
             if (hero_us.ground_frames != 0) {
-                moby_set_triggered(D_L11_001DEE1C_003AC568 + (v->unk_120 << 8), 1);
+                moby_set_triggered(D_L11_001DEE1C_003AC568 + (v->moby_index << 8), 1);
                 moby_set_state(a0, 2, -1);
             }
         }

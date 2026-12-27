@@ -71,7 +71,7 @@ s32 soldier_damage_update_us(struct Moby *obj) {
         if (v->damage.health <= 0.0f && obj->behavior != 5 && rand_below_us(100) <= v->unk_3A4)
             soldier_wreck(obj);
     }
-    if (v->damage.unk_30 != 0 || v->damage.unk_2E != 0 || v->damage.life_state == 2) {
+    if (v->damage.sucked_in != 0 || v->damage.swallowed != 0 || v->damage.life_state == 2) {
         moby_remove_us(v->child);
         moby_killed_us(obj, 0, 3);
         moby_remove_us(obj);

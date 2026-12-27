@@ -104,14 +104,14 @@ void vidcomic_breakable_block_update(struct Moby *moby) {
             if (pvars->moby != 0) {
                 moby_set_triggered(pvars->moby, 1);
             }
-            pvars->unk_B0 = vidcomic_block_break_frames;
+            pvars->timer3 = vidcomic_block_break_frames;
             vidcomic_block_emitter_rate = vidcomic_block_break_emitter_rate;
             moby->collision = 0;
             moby->mode_flags = (*(u16 *)&moby->mode_flags | 0x41) & 0xEFFF;
             moby_sounds_stop(moby, 1);
             crate_debris_spawn(moby, 7, vidcomic_zero_vector, 3.0f, 5.0f, 3.0f, 5.0f, 0xFF, 25.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
         }
-        pvars->fraction = cycle_phase_curve(1, 0, 0, (f32)pvars->unk_B0, (f32)vidcomic_block_break_frames, 1.0f);
+        pvars->fraction = cycle_phase_curve(1, 0, 0, (f32)pvars->timer3, (f32)vidcomic_block_break_frames, 1.0f);
         if (vidcomic_point_in_view(&moby->position, 1.2f) != 0) {
             particle_emitter_update(&vidcomic_block_emitter, moby);
         }
@@ -126,10 +126,10 @@ void vidcomic_breakable_block_update(struct Moby *moby) {
                 particle->blend = rand_below(2) != 0 ? 0x44 : 0x48;
             }
         }
-        if (pvars->unk_98 == 0 && pvars->unk_B0 < vidcomic_block_break_frames - vidcomic_block_chain_delay_frames) {
+        if (pvars->unk_98 == 0 && pvars->timer3 < vidcomic_block_break_frames - vidcomic_block_chain_delay_frames) {
             vidcomic_block_chain_break((u8 *)moby);
         }
-        if (timer_tick(&pvars->unk_B0) != 0) {
+        if (timer_tick(&pvars->timer3) != 0) {
             vidcomic_block_dispose((u8 *)moby);
         }
         break;
@@ -138,9 +138,9 @@ void vidcomic_breakable_block_update(struct Moby *moby) {
             moby->collision = 0;
             moby->mode_flags = (moby->mode_flags | 0x41) & 0xEFFF;
             moby_sounds_stop(moby, 1);
-            pvars->unk_B0 = vidcomic_block_gone_frames;
+            pvars->timer3 = vidcomic_block_gone_frames;
         }
-        if (timer_tick(&pvars->unk_B0) != 0) {
+        if (timer_tick(&pvars->timer3) != 0) {
             moby_set_state((u8 *)moby, 4, -1);
         }
         break;
@@ -151,9 +151,9 @@ void vidcomic_breakable_block_update(struct Moby *moby) {
             moby->mode_flags &= 0xFFBE;
             moby->mode_flags |= class_data->mode_flags & 0x1000;
             moby->collision = class_data->collision;
-            pvars->unk_B0 = frames;
+            pvars->timer3 = frames;
         }
-        fraction = cycle_phase_curve(1, 0, 0, (f32)pvars->unk_B0, (f32)vidcomic_block_regrow_frames, 1.0f);
+        fraction = cycle_phase_curve(1, 0, 0, (f32)pvars->timer3, (f32)vidcomic_block_regrow_frames, 1.0f);
         pvars->fraction = fraction;
         moby->opacity = (s32)(fraction * 128.0f);
         moby_set_colour_packed(moby, colour_lerp(0x8000C4C4, 0x80808080, pvars->fraction));
@@ -162,8 +162,8 @@ void vidcomic_breakable_block_update(struct Moby *moby) {
         } else {
             moby->collision = 0;
         }
-        if (timer_tick(&pvars->unk_B0) != 0) {
-            pvars->unk_90 = vidcomic_block_stand_frames;
+        if (timer_tick(&pvars->timer3) != 0) {
+            pvars->timer2 = vidcomic_block_stand_frames;
             moby_set_state((u8 *)moby, 1, -1);
         }
         break;

@@ -62,7 +62,7 @@ typedef struct {
     /* 0x18 */ f32 text_scale;
     /* 0x1C */ f32 top_y;
     /* 0x20 */ f32 row_spacing;
-    /* 0x24 */ f32 unk_24[4];
+    /* 0x24 */ f32 column_x[4];
     /* 0x34 */ f32 unk_34[4];
     /* 0x44 */ f32 unk_44[4];
 } ListWidgetParams;
@@ -89,15 +89,15 @@ s32 list_widget_setup(ListWidget *list, ListWidgetParams *desc) {
     if (cell_bytes >= desc->buffer_size) {
         ok = 0;
     } else {
-        list->unk_04 = 0;
-        list->unk_08 = 0;
+        list->top_row = 0;
+        list->cursor = 0;
         list->row_count = desc->row_count;
         list->visible_rows = desc->visible_rows;
         list->column_count = desc->column_count;
         list->parent_id = desc->parent_id;
-        list->unk_1C = 0;
+        list->scroll_state = 0;
         for (k = 0; k < 4; k++) {
-            list->unk_20[k] = desc->unk_24[k];
+            list->unk_20[k] = desc->column_x[k];
             list->unk_30[k] = desc->unk_44[k];
             list->unk_40[k] = desc->unk_34[k];
         }

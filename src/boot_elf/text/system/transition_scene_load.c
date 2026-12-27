@@ -332,8 +332,8 @@ void screen_chunk_load(s32 reload_ship) {
             moby_class_ids[g->moby_class_id_index] = 0xD54;
             moby_class_defs[g->moby_class_id_index] = v = packet_buffer_info.unk_70;
             moby_class_slots[0xD54] = *(u8 *)&g->moby_class_id_index;
-            if (v->unk_06 != 0) {
-                SceneClassPacket *pe = &((SceneClassPacket *)v->unk_00)[v->unk_07[0]];
+            if (v->metal_count != 0) {
+                SceneClassPacket *pe = &((SceneClassPacket *)v->packets)[v->unk_07[0]];
                 u8 *d = pe->p + (pe->n << 4);
                 ((unsigned long *)d)[-4] = special_texture_registers[0];
                 *(unsigned long *)(d - 0x10) = special_texture_registers[2];
@@ -375,9 +375,9 @@ void screen_chunk_load(s32 reload_ship) {
         g->unk_260 = b;
         c = f->unk_08;
         g->unk_264 = c;
-        g->unk_250 = f->unk_0C;
-        g->unk_254 = f->unk_10;
-        g->unk_258 = f->unk_14;
+        g->unk_250 = f->red;
+        g->unk_254 = f->green;
+        g->unk_258 = f->blue;
         g->fog_near_dist = f->fog_near_dist;
         g->fog_far_dist = f->fog_far_dist;
         g->fog_near_int = f->fog_near_int;

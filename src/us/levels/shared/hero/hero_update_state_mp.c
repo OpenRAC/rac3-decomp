@@ -604,7 +604,7 @@ void hero_update_state_mp_us(void *arg) {
             if (hero_ledge_search_mp_us(o, &pos, &o->rotation, &hit) == 0) {
                 break;
             }
-            vec_sub_ba(&o->velocity, &hit.unk_00, &o->position);
+            vec_sub_ba(&o->velocity, &hit.hang_pos, &o->position);
             vec_set_length_us(&o->velocity, &o->velocity, hero_ledge_shimmy_frame_speeds_us[(s32)o->anim_frame] * 0.5f);
             break;
         }

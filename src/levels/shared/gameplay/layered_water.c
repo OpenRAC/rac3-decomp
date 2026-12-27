@@ -25,14 +25,14 @@ typedef struct {
     /* 0x2C */ f32 height;
     /* 0x30 */ f32 bob_amplitude;
     /* 0x34 */ s32 unk_34;
-    /* 0x38 */ s32 unk_38;
-    /* 0x3C */ s32 unk_3C;
+    /* 0x38 */ s32 cuboid_index;
+    /* 0x3C */ s32 cuboid_index2;
     /* 0x40 */ f32 scroll_speed;
     /* 0x44 */ f32 swirl_radius;
     /* 0x48 */ f32 swirl_rate;
     /* 0x4C */ f32 swirl_angle;
     /* 0x50 */ u8 unk_50[8];
-    /* 0x58 */ s32 unk_58;
+    /* 0x58 */ s32 cuboid_index3;
     /* 0x5C */ u8 unk_5C[4];
     /* 0x60 */ vu0_v4 last_camera_pos;
 } LayeredWaterVars;
@@ -78,14 +78,14 @@ void layered_water_update(struct Moby *moby) {
     f32 *layer_scales;
     s32 layer;
     f32 cell_size;
-    if (pvars->unk_58 != -1 && point_in_cuboid(hero_position, pvars->unk_58, 0) == 0) return;
+    if (pvars->cuboid_index3 != -1 && point_in_cuboid(hero_position, pvars->cuboid_index3, 0) == 0) return;
     if (moby->state == 0) layered_water_init(moby, pvars);
     if (current_chunk[0] != pvars->unk_34) return;
-    if (point_in_cuboid(hero_position, pvars->unk_38, 0) != 0) {
+    if (point_in_cuboid(hero_position, pvars->cuboid_index, 0) != 0) {
         ((struct HeroPosition *)hero_position)->unk_17E = 0;
         return;
     }
-    if (point_in_cuboid(hero_position, pvars->unk_3C, 0) != 0) {
+    if (point_in_cuboid(hero_position, pvars->cuboid_index2, 0) != 0) {
         ((struct HeroPosition *)hero_position)->unk_17E = 0;
         return;
     }

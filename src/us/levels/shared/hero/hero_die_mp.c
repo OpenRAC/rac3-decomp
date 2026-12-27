@@ -26,7 +26,7 @@ void hero_push_send_mp_us(struct HeroPushSendObject *object, f32 *vector, s32 en
     u8 *inner;
     struct MpNetworkState *global;
     payload.flagD = object->unk_2544;
-    inner = object->unk_2558;
+    inner = object->net_data;
     payload.flagC = inner[0xC34];
     payload.flagE = inner[0xC31];
     if (enabled != 0) {

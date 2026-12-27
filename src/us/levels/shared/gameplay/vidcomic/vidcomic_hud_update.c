@@ -42,17 +42,17 @@ extern f32 D_L30_001E1424_0035A678;
 __asm__(".extern D_L30_001E1424_0035A678, 16");
 typedef struct {
     /* 0x000 */ u8 unk_00[0xE4];
-    /* 0x0E4 */ s32 unk_E4;
-    /* 0x0E8 */ s32 unk_E8;
+    /* 0x0E4 */ s32 tokens_collected;
+    /* 0x0E8 */ s32 tokens_total;
     /* 0x0EC */ u8 unk_EC[0x24];
     /* 0x110 */ s32 unk_110;
     /* 0x114 */ s32 unk_114;
     /* 0x118 */ s32 unk_118;
-    /* 0x11C */ s32 unk_11C;
+    /* 0x11C */ s32 fastest_target_seconds;
     /* 0x120 */ s32 unk_120;
-    /* 0x124 */ s32 unk_124;
-    /* 0x128 */ s32 unk_128;
-    /* 0x12C */ s32 unk_12C;
+    /* 0x124 */ s32 timer;
+    /* 0x128 */ s32 ammo;
+    /* 0x12C */ s32 timer2;
 } VidcomicHudVars;
 extern struct Hero hero_us;
 extern f32 D_L30_001DDB18_0035A678;
@@ -171,13 +171,13 @@ void vidcomic_hud_update_us(struct Moby *a0) {
     }
     g = (&hero_us);
     w = g->vidcomic_ammo;
-    if (s->unk_128 != w) {
-        s->unk_128 = w;
-        s->unk_12C = D_L30_001DDB94_0035A678;
+    if (s->ammo != w) {
+        s->ammo = w;
+        s->timer2 = D_L30_001DDB94_0035A678;
     }
     if (g->vidcomic_weapon != 0) {
         gui_element_set_flags(0x100013, 1, 1);
-        t = fast_sin_us((f32)s->unk_12C * 1.5707964f / (f32)D_L30_001DDB94_0035A678);
+        t = fast_sin_us((f32)s->timer2 * 1.5707964f / (f32)D_L30_001DDB94_0035A678);
         v = colour_lerp_us(D_L30_001DDB5C_0035A678, D_L30_001DDB60_0035A678, t);
         libc_sprintf(D_L30_001E1460_0035A678, vidcomic_hud_number_format_us, g->vidcomic_ammo);
         gui_element_set_text(0x100019, D_L30_001E1460_0035A678);
@@ -208,23 +208,23 @@ void vidcomic_hud_update_us(struct Moby *a0) {
     } else {
         gui_element_set_flags(0x100013, 1, 0);
     }
-    timer_tick_us(&s->unk_12C);
-    if (s->unk_120 != s->unk_E4) {
-        s->unk_120 = s->unk_E4;
-        s->unk_124 = D_L30_001DDBCC_0035A678;
+    timer_tick_us(&s->timer2);
+    if (s->unk_120 != s->tokens_collected) {
+        s->unk_120 = s->tokens_collected;
+        s->timer = D_L30_001DDBCC_0035A678;
     }
-    t = fast_sin_us((f32)s->unk_124 * 1.5707964f / (f32)D_L30_001DDBCC_0035A678);
+    t = fast_sin_us((f32)s->timer * 1.5707964f / (f32)D_L30_001DDBCC_0035A678);
     v2 = colour_lerp_us(D_L30_001DDB5C_0035A678, D_L30_001DDB58_0035A678, t);
-    libc_sprintf(D_L30_001E1468_0035A678, vidcomic_hud_number_format_us, s->unk_E4);
+    libc_sprintf(D_L30_001E1468_0035A678, vidcomic_hud_number_format_us, s->tokens_collected);
     gui_element_set_text(0x100021, D_L30_001E1468_0035A678);
     gui_element_set_colour(0x100021, v2);
     gui_element_set_size(0x100021, D_L30_001DDBEC_0035A678 + D_L30_001DDBC8_0035A678 * t, D_L30_001DDBF0_0035A678 + D_L30_001DDBC8_0035A678 * t);
-    libc_sprintf(D_L30_001E1470_0035A678, vidcomic_hud_number_format_us, s->unk_E8);
+    libc_sprintf(D_L30_001E1470_0035A678, vidcomic_hud_number_format_us, s->tokens_total);
     gui_element_set_text(0x100022, D_L30_001E1470_0035A678);
     gui_element_set_colour(0x100022, v2);
     gui_element_set_size(0x100022, D_L30_001DDBEC_0035A678 + D_L30_001DDBC8_0035A678 * t, D_L30_001DDBF0_0035A678 + D_L30_001DDBC8_0035A678 * t);
     gui_element_set_size(0x10001C, D_L30_001DDBDC_0035A678 + (D_L30_001DDBBC_0035A678 - D_L30_001DDBDC_0035A678) * t, D_L30_001DDB18_0035A678 * (D_L30_001DDBDC_0035A678 + (D_L30_001DDBBC_0035A678 - D_L30_001DDBDC_0035A678) * t));
-    timer_tick_us(&s->unk_124);
+    timer_tick_us(&s->timer);
     if (D_L30_001E1414_0035A678 <= 0.0f) {
         gui_element_set_flags(0x100023, 1, 0);
     } else {
@@ -264,7 +264,7 @@ void vidcomic_hud_update_us(struct Moby *a0) {
         gui_element_set_sprite(0x10002B, 0xED92);
     }
     k = vidcomic_level_time(a0);
-    c1 = s->unk_11C;
+    c1 = s->fastest_target_seconds;
     c0 = k / 60;
     if (c0 < c1) {
         gui_element_set_colour(0x10003D, colour_lerp_us(D_L30_001DDB68_0035A678, D_L30_001DDB5C_0035A678, (f32)(c1 - c0) / (f32)c1));

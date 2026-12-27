@@ -101,7 +101,7 @@ void skill_points_screen_start() {
     gui_container_add_two(0x530000, 0x530009, 0x530008);
     gui_slot_assign(0x11, 0x530000);
     pause_menu_text_buffers_clear();
-    skill_points_list_desc.unk_00 = pause_menu_list_buffer_size();
+    skill_points_list_desc.buffer_size = pause_menu_list_buffer_size();
     skill_points_list_desc.cell_buffer = save_screen_text_buffer(0);
     list_widget_setup(list_widget_get(0), &skill_points_list_desc);
     list_widget_set_highlight(list_widget_get(0), D_L01_001D8EA8[0], D_L01_001D8EA8[2] - border, D_L01_001D8EA8[3], 0.0425f, 0.35f, 0);

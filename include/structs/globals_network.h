@@ -259,7 +259,7 @@ struct MpMessageBoxLeftButtonX {
 
 /* `mp_network_state`. */
 struct MpNetworkState {
-    /* 0x000 */ s32 unk_00;
+    /* 0x000 */ s32 kind;
     /* 0x004 */ s32 connection;
     /* 0x008 */ s32 client;
     /* 0x00C */ s32 local_count;

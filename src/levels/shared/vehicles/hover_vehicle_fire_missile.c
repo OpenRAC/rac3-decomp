@@ -52,13 +52,13 @@ void hover_vehicle_fire_missile(struct Moby *moby, u8 *target, u32 shooter_id) {
     yaw = fast_atan2(aim.x, aim.y);
     pitch = -fast_atan2(vec_length_xy(&aim), aim.z);
     aim = moby->matrix[0];
-    vec_scale(&off, &pvars->unk_290, 3.0f);
+    vec_scale(&off, &pvars->drift_offset, 3.0f);
     vec_add_ab(&aim, &aim, &off);
     yaw = fast_atan2(aim.x, aim.y);
     pitch = -fast_atan2(vec_length_xy(&aim), aim.z);
     moby_point_position(moby, pvars->joint, &muzzle);
     matrix_transpose_rotation(m, rot);
-    vec4_transform(&o, &pvars->unk_290, m);
+    vec4_transform(&o, &pvars->drift_offset, m);
     shot = homing_l39_projectile_spawn((s32)moby, &muzzle, target, shooter_id, 0, yaw, pitch, o.x, hover_vehicle_missile_damage);
     if (shot == 0) {
         return;

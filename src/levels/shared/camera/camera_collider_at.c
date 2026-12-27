@@ -73,7 +73,7 @@ s32 camera_collider_test(vu0_v4 p, struct CameraColliderVolume *volume, f32 radi
 
     switch (volume->state) {
     case 3: {
-        struct CameraColliderTestShape *shape = level_cuboids_l01 + volume->unk_14 * 0x80;
+        struct CameraColliderTestShape *shape = level_cuboids_l01 + volume->cuboid_index * 0x80;
         vec_sub_ab(&offset, &p, &shape->unk_30);
         *(s32 *)&offset.w = 0;
         vec_rotate_by_matrix(&local, &offset, &shape->unk_40);
@@ -81,7 +81,7 @@ s32 camera_collider_test(vu0_v4 p, struct CameraColliderVolume *volume, f32 radi
                local.z >= -1.0f && local.z <= 1.0f;
     }
     case 6: {
-        struct CameraColliderTestShape *shape = cylinder_table_veldin + volume->unk_14 * 0x80;
+        struct CameraColliderTestShape *shape = cylinder_table_veldin + volume->cuboid_index * 0x80;
         s32 result = 0;
         vec_sub_ab(&offset, &p, &shape->unk_30);
         *(s32 *)&offset.w = 0;
@@ -92,12 +92,12 @@ s32 camera_collider_test(vu0_v4 p, struct CameraColliderVolume *volume, f32 radi
         return result;
     }
     case 5: {
-        struct CameraColliderTestShape *shape = sphere_table_veldin + volume->unk_14 * 0x80;
+        struct CameraColliderTestShape *shape = sphere_table_veldin + volume->cuboid_index * 0x80;
         f32 s = vec_length(shape) + radius;
         return vec_distance(&p, &shape->unk_30) < s;
     }
     case 7: {
-        struct CameraColliderTestShape *shape = level_clip_volumes + volume->unk_14 * 0x90;
+        struct CameraColliderTestShape *shape = level_clip_volumes + volume->cuboid_index * 0x90;
         vec_sub_ab(&offset, &p, &shape->unk_30);
         *(s32 *)&offset.w = 0;
         vec_rotate_by_matrix(&local, &offset, &shape->unk_40);

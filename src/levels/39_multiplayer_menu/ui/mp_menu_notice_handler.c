@@ -120,11 +120,11 @@ s32 mp_menu_notice_handler(S_006879E0_obj *manager, s32 event) {
                 o = (struct MpClan *)mp_lobby_context[0x38 / 4];
                 mp_clan_refresh(o, 0);
                 mp_sscanf(notice + 1, mp_notice_hex_format, &id);
-                clan_id = o->unk_00;
+                clan_id = o->clan_id;
                 mp_sprintf(name, text_get(0x1696), notice + 9);
                 if (clan_id >= 0 && id >= 0) {
                     if (((s32 (*)(void *, s32, char *, s32, char *))mp_menu_private_message_box)(manager, text_get(0xFE0), name, 0x18, 0) == 8) {
-                        if (o->unk_34 != 0) {
+                        if (o->is_leader != 0) {
                             mp_clan_set_opponent(o, id, sender_account);
                         }
                         if (mp_channel_join_challenge(mp_lobby_context[0x4C / 4], id, clan_id, &channel) != 0) {
@@ -134,7 +134,7 @@ s32 mp_menu_notice_handler(S_006879E0_obj *manager, s32 event) {
                             }
                             return 1;
                         }
-                    } else if (o->unk_34 != 0) {
+                    } else if (o->is_leader != 0) {
                         mp_sprintf(msg, mp_notice_reply_format, 0x4D, text_get(0x1699));
                         mp_player_lookup_send_private(mp_lobby_context[0x48 / 4], sender_account, msg, 0);
                     }

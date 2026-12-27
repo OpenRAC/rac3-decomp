@@ -35,9 +35,9 @@ typedef struct {
 } ClearFilterRequest;
 typedef struct {
     u8 pad00[0xEC];
-    u8 unk_EC;
+    u8 clear_pending;
     u8 padED[3];
-    s32 unk_F0;
+    s32 clear_status;
 } ClearFilterState;
 typedef struct {
     u8 pad[0x2DC];
@@ -65,12 +65,12 @@ s32 mp_channel_clear_filter_us(ClearFilterState *o) {
     loc.unk_24 = 0xFFFFFFFF;
     loc.unk_28 = 0;
     loc.unk_2C = 0x20;
-    o->unk_EC = 1;
+    o->clear_pending = 1;
     p->pending = 1;
     p->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
     net_set_request_status_us(medius_send_channel_filter_us(&loc, mp_channel_clear_filter_reply_forwarder_us, 0));
     ok = 1;
-    while (o->unk_EC != 0) {
+    while (o->clear_pending != 0) {
         if (net_get_request_status_us() != 0 || D_001A5E50_006D8A78.unk_2DC != 0) {
             p->error = 0x47;
             if (p->first_error == 0) {
@@ -88,8 +88,8 @@ s32 mp_channel_clear_filter_us(ClearFilterState *o) {
         }
     }
     p->pending = 0;
-    o->unk_EC = 0;
-    if (ok != 0 && o->unk_F0 != 0) {
+    o->clear_pending = 0;
+    if (ok != 0 && o->clear_status != 0) {
         p->error = 0x47;
         if (p->first_error == 0) {
             p->first_error = 0x47;

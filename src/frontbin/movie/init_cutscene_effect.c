@@ -34,7 +34,7 @@ void init_cutscene_effect(void) {
         effect = D_00334B90;
         cutscene->screen = effect;
         front_cutscene_effect_local_points_ptr = &D_001D7000;
-        effect->unk_20 = &D_001D7090;
+        effect->corners = &D_001D7090;
         effect->unk_40 = cutscene->actors[actor_index];
     }
 }

@@ -55,7 +55,7 @@ s32 floor_button_is_pressed_aquatos_base(struct Moby *self) {
             contact_again = &coll_hit_result;
             if (((struct FloorButtonIsPressedAquatosBaseRecord *)contact_again->moby)->unk_34 & 0x20) {
                 walker = moby_get_walker(contact_again->moby);
-                if (walker != 0 && (walker->ground_moby == self || walker->unk_84 == self)) {
+                if (walker != 0 && (walker->ground_moby == self || walker->contact_moby == self)) {
                     moby_class = ((struct FloorButtonIsPressedAquatosBaseRecord *)contact_again->moby)->moby_class;
                     if (moby_class == 0x1A4E || moby_class == 0x1AA0 || moby_class == 0x1BD3 || moby_class == 0x16BE || moby_class == 0x1BA0) return 1;
                 }

@@ -38,56 +38,6 @@ typedef struct {
 } KnockbackMobyData;
 
 typedef struct {
-    /* 0x00 */ u8 unk_00[7];
-    /* 0x07 */ u8 unk_07;
-    /* 0x08 */ u8 unk_08[9];
-    /* 0x11 */ u8 unk_11;
-    /* 0x12 */ u8 unk_12;
-    /* 0x13 */ u8 unk_13;
-    /* 0x14 */ u8 unk_14;
-    /* 0x15 */ u8 unk_15;
-    /* 0x16 */ u8 unk_16;
-    /* 0x17 */ u8 unk_17;
-    /* 0x18 */ u8 unk_18[4];
-    /* 0x1C */ f32 speed;
-    /* 0x20 */ f32 up_speed;
-    /* 0x24 */ f32 unk_24;
-    /* 0x28 */ f32 unk_28;
-    /* 0x2C */ f32 unk_2C;
-    /* 0x30 */ f32 unk_30;
-    /* 0x34 */ f32 unk_34;
-    /* 0x38 */ u16 unk_38;
-    /* 0x3A */ u8 unk_3A[0x12];
-    /* 0x4C */ f32 unk_4C;
-    /* 0x50 */ f32 unk_50;
-    /* 0x54 */ f32 unk_54;
-    /* 0x58 */ u8 unk_58[8];
-    /* 0x60 */ f32 unk_60;
-    /* 0x64 */ f32 angle;
-    /* 0x68 */ u8 unk_68[4];
-    /* 0x6C */ s8 unk_6C;
-    /* 0x6D */ s8 unk_6D;
-    /* 0x6E */ s8 unk_6E;
-    /* 0x6F */ s8 unk_6F;
-    /* 0x70 */ u8 unk_70[2];
-    /* 0x72 */ s8 unk_72;
-    /* 0x73 */ s8 unk_73;
-    /* 0x74 */ u8 unk_74[2];
-    /* 0x76 */ u8 unk_76;
-    /* 0x77 */ u8 unk_77;
-    /* 0x78 */ u8 start_key;
-    /* 0x79 */ u8 start_key2;
-    /* 0x7A */ u8 start_key3;
-    /* 0x7B */ u8 unk_7B[5];
-    /* 0x80 */ f32 unk_80;
-    /* 0x84 */ f32 unk_84;
-    /* 0x88 */ f32 unk_88;
-    /* 0x8C */ u8 unk_8C[4];
-    /* 0x90 */ f32 unk_90;
-    /* 0x94 */ f32 unk_94;
-} KnockbackState;
-
-typedef struct {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ u8 n;
     /* 0x11 */ u8 unk_11;
@@ -108,25 +58,25 @@ typedef struct {
 } MobySpaceMatrix;
 
 typedef struct {
-    /* 0x00 */ vu0_v4 unk_00;
-    /* 0x10 */ vu0_v4 unk_10;
+    /* 0x00 */ vu0_v4 bsphere;
+    /* 0x10 */ vu0_v4 position;
     /* 0x20 */ u8 unk_20[0x10];
-    /* 0x30 */ f32 unk_30[3];
-    /* 0x3C */ f32 unk_3C[3];
-    /* 0x48 */ f32 unk_48[3];
+    /* 0x30 */ f32 tilt[3];
+    /* 0x3C */ f32 tilt_rate[3];
+    /* 0x48 */ f32 tilt_stiffness[3];
     /* 0x54 */ f32 unk_54[3];
-    /* 0x60 */ f32 unk_60;
-    /* 0x64 */ f32 unk_64;
-    /* 0x68 */ f32 unk_68;
+    /* 0x60 */ f32 max_tilt_x;
+    /* 0x64 */ f32 max_tilt_y;
+    /* 0x68 */ f32 max_tilt_z;
     /* 0x6C */ f32 unk_6C;
-    /* 0x70 */ f32 unk_70;
-    /* 0x74 */ f32 unk_74;
+    /* 0x70 */ f32 ground_offset;
+    /* 0x74 */ f32 shadow_depth;
     /* 0x78 */ f32 unk_78[3];
-    /* 0x84 */ f32 unk_84[3];
-    /* 0x90 */ f32 unk_90[3];
-    /* 0x9C */ f32 unk_9C[3];
+    /* 0x84 */ f32 bob_angle[3];
+    /* 0x90 */ f32 bob_rate[3];
+    /* 0x9C */ f32 bob_size[3];
     /* 0xA8 */ s32 unk_A8;
-    /* 0xAC */ s32 unk_AC;
+    /* 0xAC */ s32 pose_key;
 } MobySway;
 
 typedef struct {
@@ -334,17 +284,17 @@ typedef struct {
     /* 0x14 */ f32 y;
     /* 0x18 */ f32 z;
     /* 0x1C */ u8 unk_1C[4];
-    /* 0x20 */ u8 unk_20;
+    /* 0x20 */ u8 state;
     /* 0x21 */ u8 unk_21[0x0B];
-    /* 0x2C */ f32 unk_2C;
-    /* 0x30 */ u8 unk_30;
-    /* 0x31 */ u8 unk_31;
-    /* 0x32 */ s16 unk_32;
-    /* 0x34 */ u16 unk_34;
+    /* 0x2C */ f32 scale;
+    /* 0x30 */ u8 update_dist;
+    /* 0x31 */ u8 in_view;
+    /* 0x32 */ s16 draw_dist;
+    /* 0x34 */ u16 mode_flags;
     /* 0x36 */ u8 unk_36[0x32];
-    /* 0x68 */ FlutterSpawnVars *unk_68;
+    /* 0x68 */ FlutterSpawnVars *pvar;
     /* 0x6C */ u8 unk_6C[0x50];
-    /* 0xBC */ u8 unk_BC;
+    /* 0xBC */ u8 class_byte;
     /* 0xBD */ u8 unk_BD[0x13];
     /* 0xD0 */ f32 unk_D0[4];
     /* 0xE0 */ u8 unk_E0[0x10];
@@ -405,7 +355,7 @@ typedef struct {
     /* 0xB0 */ int padB0;
     /* 0xB4 */ int flagsB4;
     /* 0xB8 */ int unk_B8;
-    /* 0xBC */ int unk_BC;
+    /* 0xBC */ int timer;
 } HitReactionRecord;
 
 typedef struct {
@@ -444,8 +394,8 @@ typedef struct {
 typedef struct {
     /* 0x000 */ f32 *unk_00;
     /* 0x004 */ u8 unk_04[0x2C];
-    /* 0x030 */ f32 unk_30;
-    /* 0x034 */ s16 unk_34;
+    /* 0x030 */ f32 health;
+    /* 0x034 */ s16 max_health;
     /* 0x036 */ u8 unk_36[8];
     /* 0x03E */ u8 unk_3E;
     /* 0x03F */ u8 pad3F;
@@ -463,7 +413,7 @@ typedef struct {
     /* 0x654 */ f32 unk_654;
     /* 0x658 */ f32 unk_658;
     /* 0x65C */ u8 unk_65C[0x74];
-    /* 0x6D0 */ HoverVehicleMotion *unk_6D0;
+    /* 0x6D0 */ HoverVehicleMotion *motion_table;
     /* 0x6D4 */ u8 unk_6D4[8];
     /* 0x6DC */ f32 unk_6DC;
     /* 0x6E0 */ u8 unk_6E0[0x30];
@@ -473,7 +423,7 @@ typedef struct {
     /* 0x716 */ u8 unk_716[0xA];
     /* 0x720 */ void *unk_720;
     /* 0x724 */ u8 unk_724[0x34];
-    /* 0x758 */ s32 unk_758;
+    /* 0x758 */ s32 gunner_moby_index;
     /* 0x75C */ s32 unk_75C;
     /* 0x760 */ s16 unk_760;
     /* 0x762 */ s16 unk_762;
@@ -510,7 +460,7 @@ typedef struct {
     /* 0x96 */ s16 counter;
     /* 0x98 */ s32 collision;
     /* 0x9C */ u8 unk_9C[0x20];
-    /* 0xBC */ u8 unk_BC;
+    /* 0xBC */ u8 class_byte;
     /* 0xBD */ u8 unk_BD[0x33];
     /* 0xF0 */ vu0_q rotation;
 } HoverVehicleMoby;
@@ -654,13 +604,13 @@ typedef struct MorphedPlayerAttackerGuber {
 typedef struct {
     /* 0x00 */ u8 pad0[0x7C];
     /* 0x7C */ f32 unk_7C;
-    /* 0x80 */ s32 unk_80;
+    /* 0x80 */ s32 timer;
     /* 0x84 */ s32 unk_84;
     /* 0x88 */ u8 unk_88[8];
     /* 0x90 */ s32 unk_90;
     /* 0x94 */ u8 unk_94[8];
     /* 0x9C */ s32 mp_player_object_index;
-    /* 0xA0 */ s32 unk_A0;
+    /* 0xA0 */ s32 timer2;
     /* 0xA4 */ f32 unk_A4;
     /* 0xA8 */ s32 unk_A8;
 } MorphedPlayerUpdateMorphedPlayerVars;
@@ -710,7 +660,7 @@ typedef struct {
 typedef struct {
     /* 0x00 */ u8 pad0[0x10];
     /* 0x10 */ f32 rotation_z;
-    /* 0x14 */ s16 unk_14;
+    /* 0x14 */ s16 timer;
 } PickupL10Vars;
 
 typedef struct {

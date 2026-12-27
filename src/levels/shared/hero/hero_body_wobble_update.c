@@ -5,8 +5,8 @@
 
 typedef struct {
     u8 pad0[0x740];
-    f32 unk_740;
-    f32 unk_744;
+    f32 first;
+    f32 second;
     u8 pad748[0x25C0 - 0x748];
     u8 *body_moby;
     s32 state;
@@ -22,6 +22,6 @@ void hero_body_wobble_update(void) {
     if (ratchet->state != 0x81 && ratchet->state != 0x50) {
         return;
     }
-    moby_wobble(ratchet->body_moby, &ratchet->unk_740, &ratchet->unk_744, 0.1745329252f, 0.0314159265f, 0.0418879057f);
+    moby_wobble(ratchet->body_moby, &ratchet->first, &ratchet->second, 0.1745329252f, 0.0314159265f, 0.0418879057f);
 }
 /* localdecomp:end func_L02_004B8BB0 */

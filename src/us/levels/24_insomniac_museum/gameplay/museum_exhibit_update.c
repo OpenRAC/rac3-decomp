@@ -116,14 +116,14 @@ void hover_enemy_update_us(struct Moby *obj)
         if (moby_substate_entered(obj) != 0) {
             v->unk_198 = st;
         }
-        r = enemy_knockback_update(obj, v->hit_block);
+        r = enemy_knockback_update(obj, &v->reaction.pulse.timer);
         if (r & 1) {
             flying_enemy_report_killed((s32)obj);
             death_list_add(obj, 0, 0);
             return;
         }
         if (r & 2) {
-            if (v->unk_144 == 1 && hover_enemy_can_see_target(obj) != 0) {
+            if (v->target_info.valid == 1 && hover_enemy_can_see_target(obj) != 0) {
                 v->unk_198 = 3;
             } else {
                 v->unk_198 = 2;
@@ -197,7 +197,7 @@ void hover_enemy_update_us(struct Moby *obj)
         return;
     case 7:
         if (moby_anim_frame_number(obj) < 8.0f || 23.0f <= moby_anim_frame_number(obj)) {
-            v->target_160 = v->target_130;
+            v->target_160 = v->target_info.position;
             if (vec_distance_xy_us(hero_position_us, &obj->position) < D_L24_001DD5FC_00358600) {
                 museum_enemy_set_state_us(obj, 8, 3);
             }
@@ -217,7 +217,7 @@ void hover_enemy_update_us(struct Moby *obj)
             v->timer = hover_enemy_charge_time_us;
             museum_enemy_set_state_us(obj, 9, 3);
         }
-        mover_step(&v->mover, obj, &v->target_130, -9999999827968.0f);
+        mover_step(&v->mover, obj, &v->target_info.position, -9999999827968.0f);
         return;
     case 9:
         if (timer_tick_short_us(&v->timer) == 0) {
@@ -262,7 +262,7 @@ void hover_enemy_update_us(struct Moby *obj)
         if (f != 0) {
             return;
         }
-        mover_step(&v->mover, obj, &v->target_130, -9999999827968.0f);
+        mover_step(&v->mover, obj, &v->target_info.position, -9999999827968.0f);
         return;
     }
     case 12:

@@ -71,7 +71,7 @@ struct VidcomicBossDamageVars {
     /* 0x0D8 */ s32 unk_D8;
     /* 0x0DC */ s32 unk_DC;
     /* 0x0E0 */ u8 unk_E0[0x8];
-    /* 0x0E8 */ s32 unk_E8;
+    /* 0x0E8 */ s32 timer;
     /* 0x0EC */ u8 unk_EC[0x28];
     /* 0x114 */ f32 unk_114;
     /* 0x118 */ f32 unk_118;
@@ -145,12 +145,12 @@ struct VidcomicL36BossRecord6 {
 
 /* Used by vidcomic_l36_boss_update. */
 struct VidcomicL36BossRecord7 {
-    /* 0x00 */ u8 unk_00[0x28];
-    /* 0x28 */ void *unk_28;
-    /* 0x2C */ u8 unk_2C[0x3c];
-    /* 0x68 */ void *unk_68;
-    /* 0x6C */ u8 unk_6C[0x3e];
-    /* 0xAA */ s16 unk_AA;
+    /* 0x00 */ u8 bsphere[0x28];
+    /* 0x28 */ void *next;
+    /* 0x2C */ u8 scale[0x3c];
+    /* 0x68 */ void *pvar;
+    /* 0x6C */ u8 loop_sound[0x3e];
+    /* 0xAA */ s16 oclass;
 };
 
 #endif

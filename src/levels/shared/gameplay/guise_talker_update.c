@@ -29,9 +29,9 @@ typedef struct GuiseTalkerMoby {
     u8 anim;
     u8 anim2;
     u8 pad44[4];
-    f32 unk_48;
+    f32 anim_speed;
     u8 pad4C[0x14];
-    u8 unk_60;
+    u8 anim_flags;
     u8 pad61[7];
     struct GuiseTalkerVarsLocal *pvars;
     u8 pad6C[0x28];
@@ -50,14 +50,14 @@ typedef struct GuiseTalkerMoby {
 
 typedef struct GuiseTalkerVarsLocal {
     /* 0x00 */ u8 pad0[0x3E];
-    /* 0x3E */ u8 unk_3E;
+    /* 0x3E */ u8 life_state;
     /* 0x3F */ u8 pad3F[0x20];
-    /* 0x5F */ u8 unk_5F;
+    /* 0x5F */ u8 infected;
     /* 0x60 */ u8 unk_60[0x100];
-    /* 0x160 */ u8 unk_160[0xC0];
+    /* 0x160 */ u8 timer[0xC0];
     /* 0x220 */ vu0_v4 target_pos;
     /* 0x230 */ GuiseTalkerMoby *target_moby;
-    /* 0x234 */ s16 unk_234;
+    /* 0x234 */ s16 target_valid;
     /* 0x236 */ u8 pad236[0x152];
     /* 0x388 */ s32 unk_388;
     /* 0x38C */ u8 pad38C[0x10];
@@ -67,16 +67,16 @@ typedef struct GuiseTalkerVarsLocal {
     /* 0x444 */ f32 unk_444;
     /* 0x448 */ f32 unk_448;
     /* 0x44C */ u8 pad44C[4];
-    /* 0x450 */ s32 unk_450;
-    /* 0x454 */ s32 unk_454;
-    /* 0x458 */ s32 unk_458;
+    /* 0x450 */ s32 give_up_timer;
+    /* 0x454 */ s32 timer2;
+    /* 0x458 */ s32 timer3;
     /* 0x45C */ s32 unk_45C;
     /* 0x460 */ s32 unk_460;
     /* 0x464 */ u8 pad464[4];
     /* 0x468 */ s32 unk_468;
     /* 0x46C */ u8 pad46C[4];
-    /* 0x470 */ s32 unk_470;
-    /* 0x474 */ s32 unk_474;
+    /* 0x470 */ s32 moby_index;
+    /* 0x474 */ s32 path_index;
     /* 0x478 */ u8 pad478[4];
     /* 0x47C */ GuiseTalkerMoby *unk_47C;
     /* 0x480 */ s32 unk_480;
@@ -88,12 +88,12 @@ typedef struct GuiseTalkerVarsLocal {
     /* 0x49C */ s32 phrase_frame;
     /* 0x4A0 */ s32 unk_4A0;
     /* 0x4A4 */ s32 retry_count;
-    /* 0x4A8 */ s32 unk_4A8;
+    /* 0x4A8 */ s32 moby_index2;
     /* 0x4AC */ s32 text_id;
     /* 0x4B0 */ s32 unk_4B0;
-    /* 0x4B4 */ s32 unk_4B4;
-    /* 0x4B8 */ s32 unk_4B8;
-    /* 0x4BC */ s32 unk_4BC;
+    /* 0x4B4 */ s32 cuboid_index;
+    /* 0x4B8 */ s32 cuboid_index2;
+    /* 0x4BC */ s32 cuboid_index3;
     /* 0x4C0 */ s32 phrase_ids[8];
     /* 0x4E0 */ u8 pad4E0[8];
     /* 0x4E8 */ f32 pos_z;
@@ -102,7 +102,7 @@ typedef struct GuiseTalkerVarsLocal {
     /* 0x520 */ u8 pad520[8];
     /* 0x528 */ f32 unk_528;
     /* 0x52C */ u8 pad52C[8];
-    /* 0x534 */ s32 unk_534;
+    /* 0x534 */ s32 moby_index3;
     /* 0x538 */ s32 unk_538;
 } GuiseTalkerVars;
 
@@ -216,15 +216,15 @@ void guise_talker_update(GuiseTalkerMoby *moby) {
         moby_class_change(moby, 0x1BA0, 0x1A4E);
         pvars->unk_538 = 1;
     }
-    if (pvars->unk_460 == 0 && pvars->unk_234 == 1) {
+    if (pvars->unk_460 == 0 && pvars->target_valid == 1) {
         struct Moby *o = hero_moby;
         if (o != 0 && (o->oclass == 0x173B || o->oclass == 0x1A4E)) {
-            pvars->unk_234 = 0;
+            pvars->target_valid = 0;
         }
     }
     switch (moby->state2) {
     case 0:
-        if (moby_is_triggered(moby_array + (pvars->unk_470 << 8)) != 0) {
+        if (moby_is_triggered(moby_array + (pvars->moby_index << 8)) != 0) {
             moby_set_state(moby, 4, 1);
             if (moby->anim2 != 0) {
                 moby_anim_blend(moby, 0, rand_below(moby->cls->unk_48->unk_10), 8);
@@ -232,28 +232,28 @@ void guise_talker_update(GuiseTalkerMoby *moby) {
         }
         break;
     case 1:
-        if (moby_substate_entered(moby) != 0 && pvars->unk_458 == 0) {
-            pvars->unk_458 = (rand_int(0, 20) * 5 + 2) / 6;
+        if (moby_substate_entered(moby) != 0 && pvars->timer3 == 0) {
+            pvars->timer3 = (rand_int(0, 20) * 5 + 2) / 6;
         }
-        if (pvars->unk_234 == 1 && timer_tick(&pvars->unk_458) != 0 && level_current_003B3228 != 0x16) {
+        if (pvars->target_valid == 1 && timer_tick(&pvars->timer3) != 0 && level_current_003B3228 != 0x16) {
             if (moby->anim2 != 4) {
                 moby_anim_blend(moby, 4, rand_below(moby->cls->unk_58->unk_10), 8);
             }
             moby_set_state(moby, 8, 3);
-            if (pvars->unk_474 != -1) {
+            if (pvars->path_index != -1) {
                 moby_set_state(moby, 5, -1);
             }
-        } else if (pvars->unk_45C != 0 && timer_tick(&pvars->unk_458) != 0) {
+        } else if (pvars->unk_45C != 0 && timer_tick(&pvars->timer3) != 0) {
             moby_set_state(moby, moby->state, 2);
             pvars->unk_45C = 0;
-            if (pvars->unk_450 < 0xFA) {
-                pvars->unk_450 = (rand_int(0x1E0, 0x258) * 5 + 2) / 6;
+            if (pvars->give_up_timer < 0xFA) {
+                pvars->give_up_timer = (rand_int(0x1E0, 0x258) * 5 + 2) / 6;
             }
         }
         {
             s32 may_talk = 1;
-            if (pvars->unk_534 != -1 && level_current_003B3228 == 0x16) {
-                if (((GuiseTalkerUpdateMobyArray *)(*(u8 **)&((struct Moby *)(moby_array + (pvars->unk_534 << 8)))->pvar))->unk_130 != 0) {
+            if (pvars->moby_index3 != -1 && level_current_003B3228 == 0x16) {
+                if (((GuiseTalkerUpdateMobyArray *)(*(u8 **)&((struct Moby *)(moby_array + (pvars->moby_index3 << 8)))->pvar))->unk_130 != 0) {
                     may_talk = 0;
                 }
             }
@@ -266,12 +266,12 @@ void guise_talker_update(GuiseTalkerMoby *moby) {
         }
         break;
     case 2:
-        if (pvars->unk_234 == 1) {
+        if (pvars->target_valid == 1) {
             if (moby->anim2 != 4) {
                 moby_anim_blend(moby, 4, rand_below(moby->cls->unk_58->unk_10), 8);
             }
             moby_set_state(moby, 8, 3);
-        } else if (pvars->unk_450 == 0) {
+        } else if (pvars->give_up_timer == 0) {
             moby_set_state(moby, moby->state, 1);
         }
         if (guise_talker_can_start(moby, pvars->target_moby) != 0) {
@@ -282,35 +282,35 @@ void guise_talker_update(GuiseTalkerMoby *moby) {
         }
         break;
     case 3:
-        if (pvars->unk_234 != 1 && moby_substate_entered(moby) == 0) {
+        if (pvars->target_valid != 1 && moby_substate_entered(moby) == 0) {
             moby_set_state(moby, 0x10, 2);
             if (moby->anim2 != 1) {
                 moby_anim_blend(moby, 1, 0, 8);
             }
-            pvars->unk_450 = (rand_int(0x30C, 0x384) * 5 + 2) / 6;
+            pvars->give_up_timer = (rand_int(0x30C, 0x384) * 5 + 2) / 6;
         }
         break;
     case 4:
         {
-            s32 r = enemy_knockback_update(moby, pvars->unk_160);
+            s32 r = enemy_knockback_update(moby, pvars->timer);
             if (r & 1) {
                 flying_enemy_report_killed_003B3228(moby);
                 death_list_add(moby, 0, put_draw_buffer_large_thunk);
                 return;
             }
             if (r & 2) {
-                if (pvars->unk_234 == 1) {
+                if (pvars->target_valid == 1) {
                     moby_set_state(moby, 8, 3);
                 } else {
                     moby_set_state(moby, 7, 2);
-                    pvars->unk_450 = (rand_int(0x244, 0x258) * 5 + 2) / 6;
+                    pvars->give_up_timer = (rand_int(0x244, 0x258) * 5 + 2) / 6;
                 }
             }
         }
         break;
     case 5:
             {
-            if (pvars->unk_234 == 1 || hero_003B3228.body_moby == 0
+            if (pvars->target_valid == 1 || hero_003B3228.body_moby == 0
                 || (hero_003B3228.body_moby->oclass != 0x173B && hero_003B3228.body_moby->oclass != 0x1A4E)
                 || (hero_003B3228.state == 0x52 && moby->state >= 0x15)) {
                 moby_set_state(moby, 0x1D, -1);
@@ -334,7 +334,7 @@ void guise_talker_update(GuiseTalkerMoby *moby) {
             }
         }
         walker_step_in_place_yaw(moby->yaw, moby);
-        if (moby->anim == moby->anim2 && (moby->unk_60 & 2)) {
+        if (moby->anim == moby->anim2 && (moby->anim_flags & 2)) {
                 {
                 if (pvars->target_moby != 0 && (hero_003B3228.body_moby == 0
                     || (hero_003B3228.body_moby->oclass != 0x173B && hero_003B3228.body_moby->oclass != 0x1A4E))) {
@@ -367,7 +367,7 @@ void guise_talker_update(GuiseTalkerMoby *moby) {
                 walker_turn_towards(fast_atan2(pvars->target_pos.x - moby->pos.x, pvars->target_pos.y - moby->pos.y), moby);
             }
         }
-        if (moby->unk_60 & 2) {
+        if (moby->anim_flags & 2) {
             pvars->max_speed = 0;
             moby_set_state(moby, 3, -1);
             if (moby->anim2 != 8) {
@@ -390,7 +390,7 @@ void guise_talker_update(GuiseTalkerMoby *moby) {
                 vec_sub_ab(&vecs[1], &vecs[0], &moby->pos);
                 walker_move_by(moby, &vecs[1]);
             }
-            if (moby->unk_60 & 2) {
+            if (moby->anim_flags & 2) {
                 pvars->max_speed = 0;
                 moby_set_state(moby, 8, -1);
                 if (moby->anim2 != 4) {
@@ -404,7 +404,7 @@ void guise_talker_update(GuiseTalkerMoby *moby) {
             walker_set_params(0.0032000002f, 0.050000004f, 0.010053097f, 0.25132743f, moby);
         }
         walker_set_params(0.0032000002f, 0.050000004f, 0.010053097f, 0.25132743f, moby);
-        if (walker_follow_path_by_index(moby, pvars->unk_474) != 0 || vec_distance_xy(&moby->pos, &pvars->target_pos) < 6.0f) {
+        if (walker_follow_path_by_index(moby, pvars->path_index) != 0 || vec_distance_xy(&moby->pos, &pvars->target_pos) < 6.0f) {
             moby_set_state(moby, 8, -1);
         }
         break;
@@ -438,7 +438,7 @@ void guise_talker_update(GuiseTalkerMoby *moby) {
             }
             if (t > 5.0f) {
                 vecs[2] = moby->pos;
-                if (pvars->unk_5F != 0) {
+                if (pvars->infected != 0) {
                     ball_damage_pushed_at_joint(0.5f, 1.0f, 0.75f, moby, 1, 0x10000, 0, 1, 0);
                 } else {
                     ball_damage_pushed_at_joint(0.5f, 1.0f, 0.75f, moby, 1, 1, 0, 1, 0);
@@ -454,7 +454,7 @@ void guise_talker_update(GuiseTalkerMoby *moby) {
         } else {
             walker_step_in_place_yaw(moby->yaw, moby);
         }
-        if (moby->unk_60 & 2) {
+        if (moby->anim_flags & 2) {
             pvars->max_speed = 0;
                 {
                 if (hero_003B3228.attacker == moby) {
@@ -494,7 +494,7 @@ void guise_talker_update(GuiseTalkerMoby *moby) {
             } else {
                 walker_step_in_place_yaw(moby->yaw, moby);
             }
-            if (moby->unk_60 & 2) {
+            if (moby->anim_flags & 2) {
                 pvars->max_speed = 0;
                 moby_set_state(moby, 0xD, -1);
                 if (moby->anim2 != 1) {
@@ -555,7 +555,7 @@ void guise_talker_update(GuiseTalkerMoby *moby) {
             } else {
                 walker_step_in_place_yaw(moby->yaw, moby);
             }
-            if (moby->unk_60 & 2) {
+            if (moby->anim_flags & 2) {
                 if (rand_below(10) == 0) {
                     if (moby->anim2 != 0xD) {
                         moby_anim_blend(moby, 0xD, 0, 7);
@@ -572,7 +572,7 @@ void guise_talker_update(GuiseTalkerMoby *moby) {
         break;
     case 15:
         walker_step_in_place_yaw(moby->yaw, moby);
-        if (moby->unk_60 & 2) {
+        if (moby->anim_flags & 2) {
             moby_set_state(moby, 8, -1);
             if (moby->anim2 != 4) {
                 moby_anim_blend(moby, 4, rand_below(moby->cls->unk_58->unk_10), 5);
@@ -581,7 +581,7 @@ void guise_talker_update(GuiseTalkerMoby *moby) {
         break;
     case 13:
         if (moby_state_entered(moby) != 0) {
-            pvars->unk_458 = 0;
+            pvars->timer3 = 0;
         }
         walker_step_in_place_yaw(moby->yaw, moby);
         if (moby->anim == 1) {
@@ -589,10 +589,10 @@ void guise_talker_update(GuiseTalkerMoby *moby) {
             moby_joint_matrix(moby, 0, &vecs[3]);
             f = fast_atan2(vecs[5].x, vecs[5].y);
             if (angle_between(f, fast_atan2(pvars->target_pos.x - moby->pos.x, pvars->target_pos.y - moby->pos.y)) < 0.43633232f) {
-                pvars->unk_458 = moby->state_frames + 5;
+                pvars->timer3 = moby->state_frames + 5;
             }
                 {
-                if ((pvars->unk_458 != 0 && moby->state_frames == pvars->unk_458) || hero_003B3228.speed_own_b > 0.040000003f) {
+                if ((pvars->timer3 != 0 && moby->state_frames == pvars->timer3) || hero_003B3228.speed_own_b > 0.040000003f) {
                     if (moby->anim2 != 4) {
                         moby_anim_blend(moby, 4, rand_below(moby->cls->unk_58->unk_10), 5);
                     }
@@ -600,7 +600,7 @@ void guise_talker_update(GuiseTalkerMoby *moby) {
                 }
             }
         }
-        if (moby->unk_60 & 2) {
+        if (moby->anim_flags & 2) {
             if (moby->anim2 != 2) {
                 moby_anim_blend(moby, 2, 0, 5);
             }
@@ -609,7 +609,7 @@ void guise_talker_update(GuiseTalkerMoby *moby) {
     /* Case 13 has no break and runs into this one. */
     case 16:
         if (moby_state_entered(moby) != 0) {
-            pvars->unk_458 = 0;
+            pvars->timer3 = 0;
         }
         walker_step_in_place_yaw(moby->yaw, moby);
         if (moby->anim == 2) {
@@ -617,10 +617,10 @@ void guise_talker_update(GuiseTalkerMoby *moby) {
             moby_joint_matrix(moby, 0, &vecs[0]);
             f = fast_atan2(vecs[2].x, vecs[2].y);
             if (angle_between(f, fast_atan2(pvars->target_pos.x - moby->pos.x, pvars->target_pos.y - moby->pos.y)) < 0.43633232f) {
-                pvars->unk_458 = moby->state_frames + 5;
+                pvars->timer3 = moby->state_frames + 5;
             }
                 {
-                if (pvars->unk_234 == 1 && ((pvars->unk_458 != 0 && moby->state_frames == pvars->unk_458) || hero_003B3228.speed_own_b > 0.040000003f)) {
+                if (pvars->target_valid == 1 && ((pvars->timer3 != 0 && moby->state_frames == pvars->timer3) || hero_003B3228.speed_own_b > 0.040000003f)) {
                     if (moby->anim2 != 4) {
                         moby_anim_blend(moby, 4, rand_below(moby->cls->unk_58->unk_10), 5);
                     }
@@ -628,7 +628,7 @@ void guise_talker_update(GuiseTalkerMoby *moby) {
                 }
             }
         }
-        if (moby->unk_60 & 2) {
+        if (moby->anim_flags & 2) {
             if (moby->anim2 != 0) {
                 moby_anim_blend(moby, 0, rand_below(moby->cls->unk_48->unk_10), 7);
             }
@@ -639,7 +639,7 @@ void guise_talker_update(GuiseTalkerMoby *moby) {
         {
             f32 f;
             if (moby_state_entered(moby) != 0) {
-                pvars->unk_454 = rand_int(0x19, 0x2A);
+                pvars->timer2 = rand_int(0x19, 0x2A);
             }
             f = fast_atan2(pvars->target_moby->pos.x - moby->pos.x, pvars->target_moby->pos.y - moby->pos.y);
             walker_step_in_place_yaw(fast_atan2(pvars->target_moby->pos.x - moby->pos.x, pvars->target_moby->pos.y - moby->pos.y), moby);
@@ -650,7 +650,7 @@ void guise_talker_update(GuiseTalkerMoby *moby) {
             } else if (moby->anim2 != 0) {
                 moby_anim_blend(moby, 0, rand_below(moby->cls->unk_48->unk_10), 8);
             }
-            if (timer_tick(&pvars->unk_454) != 0) {
+            if (timer_tick(&pvars->timer2) != 0) {
                 moby_set_state(moby, 0x13, -1);
             }
         }
@@ -660,16 +660,16 @@ void guise_talker_update(GuiseTalkerMoby *moby) {
             if (moby->anim2 != 0x17) {
                 moby_anim_blend(moby, 0x17, 0, 8);
             }
-            moby->unk_48 = rand_range(0.8f, 1.2f);
+            moby->anim_speed = rand_range(0.8f, 1.2f);
         }
         walker_step_in_place_yaw(fast_atan2(pvars->target_moby->pos.x - moby->pos.x, pvars->target_moby->pos.y - moby->pos.y), moby);
         if (pvars->phrase_ids[0] > 0 && pvars->unk_4A0 == 0) {
-            if (moby->anim2 == 0x17 && moby->anim == moby->anim2 && (moby->unk_60 & 2)) {
+            if (moby->anim2 == 0x17 && moby->anim == moby->anim2 && (moby->anim_flags & 2)) {
                 moby_anim_blend(moby, 0, rand_below(moby->cls->unk_48->unk_10), 7);
                 guise_talk_set_active(moby, 1);
                 moby_set_state(moby, 0x14, -1);
             }
-        } else if (moby->anim2 == 0x17 && moby->anim == moby->anim2 && (moby->unk_60 & 2)) {
+        } else if (moby->anim2 == 0x17 && moby->anim == moby->anim2 && (moby->anim_flags & 2)) {
             moby_anim_blend(moby, 0, rand_below(moby->cls->unk_48->unk_10), 7);
             moby_set_state(moby, 4, 1);
         }
@@ -680,9 +680,9 @@ void guise_talker_update(GuiseTalkerMoby *moby) {
         {
             s32 ready_count;
             u32 v;
-            vecs[0] = level_cuboids_mylon[pvars->unk_4B4].position;
+            vecs[0] = level_cuboids_mylon[pvars->cuboid_index].position;
             ready_count = 1;
-            vecs[1] = level_cuboids_mylon[pvars->unk_4B8].position;
+            vecs[1] = level_cuboids_mylon[pvars->cuboid_index2].position;
             if ((help_slots.unk_2B4 & (ready_count << level_current_003B3228)) == 0) {
                 help_show(0xB96, 0x39);
             }
@@ -704,15 +704,15 @@ void guise_talker_update(GuiseTalkerMoby *moby) {
             }
             ready_count = 0;
             if (moby->anim2 == 0x17) {
-                if (moby->anim == moby->anim2 && (moby->unk_60 & 2)) {
+                if (moby->anim == moby->anim2 && (moby->anim_flags & 2)) {
                     moby_anim_blend(moby, 0, rand_below(moby->cls->unk_48->unk_10), 7);
                 }
             } else if (dist2_xy(&vecs[0], &moby->pos) < 0.1f) {
                 Cuboid *r = level_cuboids_mylon;
                 f32 f;
-                vecs[2] = r[pvars->unk_4B4].position;
-                vecs[3] = r[pvars->unk_4B8].position;
-                vecs[4] = r[pvars->unk_4BC].position;
+                vecs[2] = r[pvars->cuboid_index].position;
+                vecs[3] = r[pvars->cuboid_index2].position;
+                vecs[4] = r[pvars->cuboid_index3].position;
                 f = fast_atan2(vecs[3].x - vecs[2].x, vecs[3].y - vecs[2].y);
                 f = angle_lerp(f, fast_atan2(vecs[4].x - vecs[2].x, vecs[4].y - vecs[2].y), 0.25f);
                 if (moby->anim2 != 0) {
@@ -752,7 +752,7 @@ void guise_talker_update(GuiseTalkerMoby *moby) {
         {
             struct GuiseTalkPhrases *s = &guise_talk_phrases[pvars->phrase_ids[pvars->phrase_index]];
             if (moby_state_entered(moby) != 0) {
-                vecs[0] = level_cuboids_mylon[pvars->unk_4BC].position;
+                vecs[0] = level_cuboids_mylon[pvars->cuboid_index3].position;
                 vecs[3] = moby->pos;
                 vecs[4] = hero_position;
                 math_lerp_vec4(0.75f, &vecs[2], &vecs[3], &vecs[4]);
@@ -897,7 +897,7 @@ void guise_talker_update(GuiseTalkerMoby *moby) {
                 pvars->text_id = rand_int(0, 8) + 0xA28;
                 guise_talk_gui_update(moby);
             } else {
-                                if (((hero_003B3228.anim_flags & 2) && hero_003B3228.body_moby->cur_seq != 0) || ((moby->unk_60 & 2) && moby->anim2 != 0)) {
+                                if (((hero_003B3228.anim_flags & 2) && hero_003B3228.body_moby->cur_seq != 0) || ((moby->anim_flags & 2) && moby->anim2 != 0)) {
                     if (pvars->unk_4B0 >= 2) {
                         hero_anim_set(10.0f, rand_int(0, 3) + 0xE, 0);
                         pvars->unk_4B0--;
@@ -954,7 +954,7 @@ void guise_talker_update(GuiseTalkerMoby *moby) {
             if (moby_state_entered(moby) != 0) {
                 hero_anim_set(10.0f, 1, 0);
                 pvars->text_id = s->text_id2;
-                vecs[0] = level_cuboids_mylon[pvars->unk_4BC].position;
+                vecs[0] = level_cuboids_mylon[pvars->cuboid_index3].position;
                 vecs[3] = moby->pos;
                 vecs[4] = hero_position;
                 math_lerp_vec4(0.25f, &vecs[2], &vecs[3], &vecs[4]);
@@ -1044,9 +1044,9 @@ void guise_talker_update(GuiseTalkerMoby *moby) {
                     }
                 }
             }
-            pvars->unk_3E = 1;
-            if (pvars->unk_4A8 >= 0) {
-                moby_set_triggered(moby_array + (pvars->unk_4A8 << 8), 1);
+            pvars->life_state = 1;
+            if (pvars->moby_index2 >= 0) {
+                moby_set_triggered(moby_array + (pvars->moby_index2 << 8), 1);
             }
             moby_set_state(moby, 0x1D, -1);
         }
@@ -1138,7 +1138,7 @@ void guise_talker_update(GuiseTalkerMoby *moby) {
     }
     {
         struct Hero *h = &hero_003B3228;
-        f32 f = fast_atan2(level_cuboids_mylon[pvars->unk_4B8].position.x - moby->pos.x, level_cuboids_mylon[pvars->unk_4B8].position.y - moby->pos.y);
+        f32 f = fast_atan2(level_cuboids_mylon[pvars->cuboid_index2].position.x - moby->pos.x, level_cuboids_mylon[pvars->cuboid_index2].position.y - moby->pos.y);
         f32 g = fast_atan2(h->pos.x - moby->pos.x, h->pos.y - moby->pos.y);
         if ((u32)(moby->state2 - 1) < 2 && pvars->phrase_ids[0] > 0 && pvars->unk_4A0 == 0 && *(struct GuiseTalkerMoby **)&h->body_moby != 0
             && ((*(struct GuiseTalkerMoby **)&h->body_moby)->oclass == 0x173B || (*(struct GuiseTalkerMoby **)&h->body_moby)->oclass == 0x1A4E)) {
@@ -1291,7 +1291,7 @@ s32 guise_talker_common_update(struct Moby *moby) {
             }
         }
     }
-    if (pvars->damage.life_state == 2 || pvars->damage.unk_2E || pvars->damage.unk_30) {
+    if (pvars->damage.life_state == 2 || pvars->damage.swallowed || pvars->damage.sucked_in) {
         flying_enemy_report_killed((s32)moby);
         return 1;
     }
@@ -1303,7 +1303,7 @@ s32 guise_talker_common_update(struct Moby *moby) {
     if (((s16)moby->uid + 8) % 8 != level_frame_count % 8) {
         return 0;
     }
-    was_targeting = pvars->unk_234 == 1;
+    was_targeting = pvars->target_info.valid == 1;
     if (pvars->damage.infected) {
         if (moby->behavior == 1) {
             enemy_find_target(moby, pvars->zone_430, (s32)(&pvars->unk_4F0), 0, 0, 0, 3, 0, 0, 0, pvars->scale_434, 10.0f, 1.0f);
@@ -1317,16 +1317,16 @@ s32 guise_talker_common_update(struct Moby *moby) {
             enemy_find_target(moby, pvars->zone_438, (s32)(&pvars->unk_4F0), 0, 0, 0, 1, 0, 0, 0, pvars->scale_43C, 10.0f, 1.0f);
         }
     }
-    if (pvars->unk_234 == 1 && !was_targeting) {
+    if (pvars->target_info.valid == 1 && !was_targeting) {
         GuiseTalkerVector from;
         GuiseTalkerVector to;
 
         from = *(GuiseTalkerVector *)&moby->position;
         from.f[2] += 1.0f;
-        to = *(GuiseTalkerVector *)&pvars->unk_220;
+        to = *(GuiseTalkerVector *)&pvars->target_info.position;
         to.f[2] += 1.0f;
-        if (coll_line(&from, &to, 0, moby, 0) && coll_hit_moby[0] != pvars->unk_230) {
-            pvars->unk_234 = 0;
+        if (coll_line(&from, &to, 0, moby, 0) && coll_hit_moby[0] != pvars->target_info.target) {
+            pvars->target_info.valid = 0;
         }
     }
     return 0;

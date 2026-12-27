@@ -112,14 +112,14 @@ void path_flyer_update(struct Moby *moby) {
     f32 roll_limit, target_roll;
     if(moby->state==0) {
         pvars->unk_70=0;
-        pvars->unk_74=0.5f;
-        pvars->unk_78=0.5f;
-        pvars->unk_7C=1.0f;
-        pvars->unk_80=0.7853981852531433f;
-        pvars->unk_A0=0.3490658402442932f;
-        pvars->unk_9C=0.003920000046491623f;
+        pvars->clearance=0.5f;
+        pvars->step_up=0.5f;
+        pvars->step_down=1.0f;
+        pvars->max_slope=0.7853981852531433f;
+        pvars->turn_limit=0.3490658402442932f;
+        pvars->gravity=0.003920000046491623f;
         walker_set_params(moby,0.01600000075995922f,1.2f,0.0025132743176072836f,0.06283185631036758f);
-        pvars->unk_A8|=0x15;
+        pvars->walker_flags|=0x15;
         moby->update_dist=255;
         moby->draw_dist=500;
         moby_set_state(moby,1,-1);

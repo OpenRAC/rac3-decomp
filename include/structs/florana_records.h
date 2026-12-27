@@ -73,11 +73,11 @@ struct HeroUpdateStateRecord {
 /* Used by moby_random_idle_anim_update_us. */
 struct MobyRandomIdleRecord {
     /* 0x00 */ u8 unk_00[0x20];
-    /* 0x20 */ u8 unk_20;
+    /* 0x20 */ u8 state;
     /* 0x21 */ u8 unk_21[0x22];
     /* 0x43 */ u8 temp_s0;
     /* 0x44 */ u8 unk_44[0x1c];
-    /* 0x60 */ u8 unk_60;
+    /* 0x60 */ u8 anim_flags;
 };
 
 /* Used by florana_enemy_die. */

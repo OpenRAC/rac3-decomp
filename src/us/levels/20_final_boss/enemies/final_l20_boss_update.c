@@ -201,22 +201,22 @@ void final_l20_boss_update_us(struct Moby *m) {
     case 0:
         walker_turn_towards(m, fast_atan2_us(hero_us.pos.x - m->position.x, hero_us.pos.y - m->position.y));
         if (moby_substate_entered(m) != 0) {
-            pv->unk_2D6 = rand_int_us(0, 30);
+            pv->react_delay = rand_int_us(0, 30);
         }
-        if ((pv->unk_234 == 1) && (timer_tick_short_us((u8 *)&pv->unk_2D6) != 0)) {
+        if ((pv->target_info.valid == 1) && (timer_tick_short_us((u8 *)&pv->react_delay) != 0)) {
             moby_set_state(m, 4, 2);
-        } else if ((pv->unk_2D8 != 0) && (timer_tick_short_us((u8 *)&pv->unk_2D6) != 0)) {
+        } else if ((pv->alerted != 0) && (timer_tick_short_us((u8 *)&pv->react_delay) != 0)) {
             moby_set_state(m, 2, 1);
-            pv->unk_2D8 = 0;
-            if (pv->unk_2D0 < 0x12C) {
-                pv->unk_2D0 = rand_int_us(0x1E0, 0x258);
+            pv->alerted = 0;
+            if (pv->give_up_timer < 0x12C) {
+                pv->give_up_timer = rand_int_us(0x1E0, 0x258);
             }
         }
         break;
     case 1:
-        if (pv->unk_234 == 1) {
+        if (pv->target_info.valid == 1) {
             moby_set_state(m, 4, 2);
-        } else if (pv->unk_2D0 == 0) {
+        } else if (pv->give_up_timer == 0) {
             moby_set_state(m, 1, 0);
         }
         break;
@@ -242,10 +242,10 @@ void final_l20_boss_update_us(struct Moby *m) {
         if (hero_us.vehicle_moby != 0) {
             walker_turn_towards(m, fast_atan2_us(hero_us.pos.x - m->position.x, hero_us.pos.y - m->position.y));
         } else {
-            struct Moby *t = &D_L20_001E029C_003AE0E8[pv->unk_2DC];
+            struct Moby *t = &D_L20_001E029C_003AE0E8[pv->moby_index];
             walker_turn_towards(m, fast_atan2_us(t->position.x - m->position.x, t->position.y - m->position.y));
         }
-        if (pv->unk_234 != 1) {
+        if (pv->target_info.valid != 1) {
             moby_substate_entered(m);
         }
         break;
@@ -349,11 +349,11 @@ void final_l20_boss_update_us(struct Moby *m) {
                 }
             }
         } else if ((r & 2) && (pv->damage.health > 0.0f)) {
-            if (pv->unk_234 == 1) {
+            if (pv->target_info.valid == 1) {
                 moby_set_state(m, 4, 2);
             } else {
                 moby_set_state(m, 2, 1);
-                pv->unk_2D0 = rand_int_us(0x244, 0x258);
+                pv->give_up_timer = rand_int_us(0x244, 0x258);
             }
         }
         break;
@@ -432,7 +432,7 @@ void final_l20_boss_update_us(struct Moby *m) {
             } else if (rand_below_us(2) != 0) {
                 t = *(struct Moby **)&hero_us.body_moby;
             } else {
-                t = &D_L20_001E029C_003AE0E8[pv->unk_2DC];
+                t = &D_L20_001E029C_003AE0E8[pv->moby_index];
             }
             homing_missile_spawn(pv->cannon, &v90, &vA0, t);
         }
@@ -462,7 +462,7 @@ void final_l20_boss_update_us(struct Moby *m) {
             u.s.b0.f[2] = 0.0f;
             u.s.c0.q = *(vu0_q *)&hero_us.body_center;
             if (hero_us.vehicle_moby == 0) {
-                u.s.c0.q = *(vu0_q *)&((struct Moby *)((u8 *)D_L20_001E029C_003AE0E8 + (pv->unk_2DC << 8)))->position;
+                u.s.c0.q = *(vu0_q *)&((struct Moby *)((u8 *)D_L20_001E029C_003AE0E8 + (pv->moby_index << 8)))->position;
             }
             vec_add_ba(&u.s.b0, &u.s.b0, &u.s.c0);
             sp = D_L20_001DE338 * 0.01666666753590107f;
@@ -489,7 +489,7 @@ void final_l20_boss_update_us(struct Moby *m) {
             moby_point_position_us(pv->turret, 1, &vA0);
             u.s.c0.q = *(vu0_q *)&hero_us.body_center;
             if (hero_us.vehicle_moby == 0) {
-                u.s.c0.q = *(vu0_q *)&((struct Moby *)((u8 *)D_L20_001E029C_003AE0E8 + (pv->unk_2DC << 8)))->position;
+                u.s.c0.q = *(vu0_q *)&((struct Moby *)((u8 *)D_L20_001E029C_003AE0E8 + (pv->moby_index << 8)))->position;
             }
             vec_scale_us(&u.s.b0, &v90, 3.0f);
             u.s.b0.f[2] = 0.0f;
@@ -522,7 +522,7 @@ void final_l20_boss_update_us(struct Moby *m) {
             u.s.c0.q = *(vu0_q *)&hero_us.body_center;
             h = *(struct Moby **)&hero_us.vehicle_moby;
             if (h == 0) {
-                u.s.c0.q = *(vu0_q *)&((struct Moby *)((u8 *)D_L20_001E029C_003AE0E8 + (pv->unk_2DC << 8)))->position;
+                u.s.c0.q = *(vu0_q *)&((struct Moby *)((u8 *)D_L20_001E029C_003AE0E8 + (pv->moby_index << 8)))->position;
             }
             u.s.b0 = u.s.c0;
             if ((h != 0) && (h->oclass == 0x107E)) {
@@ -549,7 +549,7 @@ void final_l20_boss_update_us(struct Moby *m) {
             moby_point_position_us(pv->turret, 1, &vA0);
             u.s.c0.q = *(vu0_q *)&hero_us.body_center;
             if (hero_us.vehicle_moby == 0) {
-                u.s.c0.q = *(vu0_q *)&((struct Moby *)((u8 *)D_L20_001E029C_003AE0E8 + (pv->unk_2DC << 8)))->position;
+                u.s.c0.q = *(vu0_q *)&((struct Moby *)((u8 *)D_L20_001E029C_003AE0E8 + (pv->moby_index << 8)))->position;
             }
             vec_scale_us(&u.s.b0, &v90, 3.0f);
             u.s.b0.f[2] = 0.0f;
@@ -591,7 +591,7 @@ void final_l20_boss_update_us(struct Moby *m) {
             *(vu0_q *)&pv->unk_310 = v90.q;
             vA0.q = *(vu0_q *)&hero_us.body_center;
             if (hero_us.vehicle_moby == 0) {
-                vA0.q = *(vu0_q *)&((struct Moby *)((u8 *)D_L20_001E029C_003AE0E8 + (pv->unk_2DC << 8)))->position;
+                vA0.q = *(vu0_q *)&((struct Moby *)((u8 *)D_L20_001E029C_003AE0E8 + (pv->moby_index << 8)))->position;
             }
             *(vu0_q *)&pv->unk_300 = vA0.q;
         } else {

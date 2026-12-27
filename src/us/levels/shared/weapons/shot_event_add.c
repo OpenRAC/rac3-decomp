@@ -44,14 +44,14 @@ s32 shot_event_add_us(u32 a,u32 b,s32 type,s32 net,s32 id,s32 tick,s32 value,flo
   float *dst=&p->unk_10.x;
   dst[0]=pos[0]; dst[1]=pos[1]; dst[2]=pos[2]; dst[3]=0;
  } else qzero(&p->unk_10);
- p->unk_54=a;
+ p->shooter_id=a;
  if(((a>>24)&15)==0) {
   ShotEventAddData *o=guber_find_player(a);
   p->unk_4C=o;
   if(o) p->unk_2C=o->unk_2524;
   else p->unk_2C=0;
  }
- p->unk_50=b;
+ p->target_id=b;
  p->unk_40=0; p->unk_44=0; p->unk_48=0;
  if(((b>>24)&15)==0) *(void * *)&p->unk_40=guber_find_player(b);
  else if(((b>>24)&15)==3) *(void * *)&p->unk_44=vehicle_find(b);
@@ -60,13 +60,13 @@ s32 shot_event_add_us(u32 a,u32 b,s32 type,s32 net,s32 id,s32 tick,s32 value,flo
  if(net) {
   struct MpNetworkState *g=mp_network_state_us;
   p->unk_38=D_L39_002412E0;
-  p->unk_28=value;
+  p->shot_moby=value;
   p->unk_36=0;
   p->tick=g->time;
-  p->unk_58=net_next_object_id_us(1);
+  p->remote_id=net_next_object_id_us(1);
   { float *src=&p->unk_10.x;
   packet.type=type;
-  packet.id=p->unk_58; packet.a=a; packet.b=b;
+  packet.id=p->remote_id; packet.a=a; packet.b=b;
   packet.xyz[0]=src[0];
   packet.xyz[1]=src[1];
   packet.xyz[2]=src[2];
@@ -76,10 +76,10 @@ s32 shot_event_add_us(u32 a,u32 b,s32 type,s32 net,s32 id,s32 tick,s32 value,flo
  } else {
   p->tick=tick;
   p->unk_36=1;
-  p->unk_58=id;
+  p->remote_id=id;
   p->unk_38=0;
  }
- return p->unk_58;
+ return p->remote_id;
  }
  }
  return -1;

@@ -1002,7 +1002,7 @@ typedef struct ResetLadder {
     /* 0x14 */ s8 positionPending;
 } ResetLadder;
 
-/* struct CheckpointLiveRecord the current rank page, timestamps and outstanding queries. */
+/* Drop the current rank page, timestamps and outstanding queries. */
 void mp_ladder_reset(s32 service) {
     ResetLadder *ladder = (ResetLadder *)service;
 

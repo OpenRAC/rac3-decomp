@@ -18,12 +18,12 @@ typedef struct S_006C1730_Z {
 
 typedef struct S_006C1730_I {
     s32 unk_00;
-    s32 unk_04;
-    S_006C1730_Z **unk_08;
+    s32 count;
+    S_006C1730_Z **records;
 } S_006C1730_I;
 
 typedef struct S_006C1730_Q {
-    u8 unk_00;
+    u8 active;
     u8 pad1[3];
     s32 item_index;
     u8 pad8[0x20];
@@ -35,7 +35,7 @@ typedef struct S_006C1730_G {
     u8 pad0[0x110];
     s32 unk_110[0x40];
     u8 pad210[0x64];
-    s32 unk_274;
+    s32 popup;
 } S_006C1730_G;
 
 
@@ -55,14 +55,14 @@ typedef struct S_006C1730_O {
     u8 pad0[0x110];
     S_006C1730_E *e[0x37];
     u8 pad1EC[0xA4];
-    s32 unk_290;
+    s32 focus;
     u8 pad294[0x14];
-    u8 unk_2A8;
+    u8 can_start;
     u8 pad2A9[0xF];
-    s32 unk_2B8;
-    s32 unk_2BC;
+    s32 pending_action;
+    s32 idle_frames;
     u8 pad2C0[0xC];
-    s32 unk_2CC;
+    s32 rule_set;
     u8 pad2D0[4];
     s32 minutes;
     u8 weapons[8];
@@ -152,8 +152,8 @@ s32 mp_staging_input_us(S_006C1730_O *obj, s32 event) {
     char buf[0x100];
 
     g = D_L39_00247A74_006BEC18;
-    if (g->unk_274 >= 0) {
-        ent = g->unk_110[g->unk_274];
+    if (g->popup >= 0) {
+        ent = g->unk_110[g->popup];
     } else {
         ent = 0;
     }
@@ -167,9 +167,9 @@ s32 mp_staging_input_us(S_006C1730_O *obj, s32 event) {
         return 1;
     }
     if (event != 0) {
-        obj->unk_2BC = 0;
+        obj->idle_frames = 0;
     } else {
-        obj->unk_2BC = obj->unk_2BC + 1;
+        obj->idle_frames = obj->idle_frames + 1;
     }
     mp_staging_refresh_match_us(obj);
     mp_staging_update_actions_us(obj);
@@ -197,7 +197,7 @@ s32 mp_staging_input_us(S_006C1730_O *obj, s32 event) {
     }
     q = (struct S_006C1730_Q *)mp_lobby_context_us->ignore_list;
     t = 0;
-    if (q->unk_00 != 0 && q->item_index >= 0) {
+    if (q->active != 0 && q->item_index >= 0) {
         t = &q->items[q->item_index];
     }
     do {
@@ -208,8 +208,8 @@ s32 mp_staging_input_us(S_006C1730_O *obj, s32 event) {
                     if (h >= 0) {
                         voice_set_client_muted_us(h, 0);
                         do {
-                            for (j = 0; j < t->unk_04; j++) {
-                                if (mp_match_settings_ptr_us->account_ids[i] == t->unk_08[j]->unk_1C) {
+                            for (j = 0; j < t->count; j++) {
+                                if (mp_match_settings_ptr_us->account_ids[i] == t->records[j]->unk_1C) {
                                     voice_set_client_muted_us(h, 1);
                                     break;
                                 }
@@ -227,8 +227,8 @@ s32 mp_staging_input_us(S_006C1730_O *obj, s32 event) {
     }
     if (event == 7 && mp_match_settings_ptr_us != 0) {
         level_sound_play_now(4, 0, 0);
-        idx = obj->unk_290 - 15;
-        if ((u32)idx < 0x28 && obj->unk_2B8 == 0) {
+        idx = obj->focus - 15;
+        if ((u32)idx < 0x28 && obj->pending_action == 0) {
             mp_staging_local_player_us(obj, idx, &loc);
             n = mp_staging_row_to_slot(obj, idx);
             if (mp_network_state_us.host != 0 && n >= 0 && loc < 0) {
@@ -264,7 +264,7 @@ s32 mp_staging_input_us(S_006C1730_O *obj, s32 event) {
                     int_approach(&mp_network_state_us.reserved_a, 0, 1);
                 }
                 if (idx >= mp_network_state_us.player_count + mp_network_state_us.reserved_a + mp_network_state_us.reserved_b) {
-                    mp_menu_select_item_us(obj, obj->unk_290 - 1, 0);
+                    mp_menu_select_item_us(obj, obj->focus - 1, 0);
                 }
             } else if (n >= 0 && loc >= 0 && mp_match_settings_ptr_us->slot_states[0] < 7) {
                 if (mp_match_settings_ptr_us->slot_states[n] == 0) {
@@ -286,7 +286,7 @@ s32 mp_staging_input_us(S_006C1730_O *obj, s32 event) {
                 return 1;
             }
         }
-        if (obj->unk_290 == 3 && obj->unk_2B8 == 0) {
+        if (obj->focus == 3 && obj->pending_action == 0) {
             kk = mp_staging_local_row_us(obj, 0);
             if (kk >= 0) {
                 mm = mp_staging_row_to_slot(obj, kk);
@@ -294,7 +294,7 @@ s32 mp_staging_input_us(S_006C1730_O *obj, s32 event) {
                     mp_match_settings_ptr_us->slot_states[mm] = 0;
                 }
                 if (mp_match_settings_ptr_us->slot_states[mm] == 0 && mm >= 0) {
-                    mp_menu_run_invite_screen(D_L39_00247A74_006BEC18, mp_staging_empty_text_us, 3, (u32)(obj->unk_2CC - 1) < 2);
+                    mp_menu_run_invite_screen(D_L39_00247A74_006BEC18, mp_staging_empty_text_us, 3, (u32)(obj->rule_set - 1) < 2);
                     return 1;
                 } else {
                     mp_staging_request_slot_change_us(obj, 4, 0);
@@ -302,14 +302,14 @@ s32 mp_staging_input_us(S_006C1730_O *obj, s32 event) {
                 }
             }
         }
-        if (obj->unk_290 == 5) {
+        if (obj->focus == 5) {
             S_006C1730_G *g3 = D_L39_00247A74_006BEC18;
             mp_menu_run_ctf_options(g3, obj->mode, obj->minutes, obj->kill_limit, obj->nodes, obj->captures, obj->style, obj->weapons,
                               obj->rule_four, obj->rule_two, obj->rule_three, obj->rule_six, obj->teams);
             return 1;
         }
-        if (obj->unk_290 == 4 && mp_network_state_us.host != 0) {
-            if (obj->unk_2A8 == 0) {
+        if (obj->focus == 4 && mp_network_state_us.host != 0) {
+            if (obj->can_start == 0) {
                 return 1;
             }
             w = mp_game_settings_extract_option(3, mp_network_state_us.options);
@@ -337,8 +337,8 @@ s32 mp_staging_input_us(S_006C1730_O *obj, s32 event) {
     if (mp_menu_input(obj, event) != 0) {
         return 1;
     }
-    if ((u32)(obj->unk_290 - 15) < 0x28) {
-        obj->e[obj->unk_290]->vt->unk_30(obj->e[obj->unk_290], &un, &fl);
+    if ((u32)(obj->focus - 15) < 0x28) {
+        obj->e[obj->focus]->vt->unk_30(obj->e[obj->focus], &un, &fl);
         first = -1;
         last = -1;
         for (m = 15; m < 0x37; m++) {
@@ -349,13 +349,13 @@ s32 mp_staging_input_us(S_006C1730_O *obj, s32 event) {
                 last = m;
             }
         }
-        flags = obj->unk_290 != first;
-        if (obj->unk_290 != last) {
+        flags = obj->focus != first;
+        if (obj->focus != last) {
             flags |= 2;
         }
         mp_menu_highlight_set(obj, flags, 3, 3, 0.5f, fl, 0.805f, 0.035f, 0.041f, 1.0f);
     } else {
-        obj->e[obj->unk_290]->vt->unk_30(obj->e[obj->unk_290], &un, &fl);
+        obj->e[obj->focus]->vt->unk_30(obj->e[obj->focus], &un, &fl);
         first = -1;
         last = -1;
         for (m = 3; m < 5; m++) {
@@ -366,8 +366,8 @@ s32 mp_staging_input_us(S_006C1730_O *obj, s32 event) {
                 last = m;
             }
         }
-        flags2 = obj->unk_290 != first;
-        if (obj->unk_290 != last) {
+        flags2 = obj->focus != first;
+        if (obj->focus != last) {
             flags2 |= 2;
         }
         mp_menu_highlight_set(obj, flags2, 3, 3, 0.287f, fl, 0.38f, 0.035f, 0.041f, 1.0f);

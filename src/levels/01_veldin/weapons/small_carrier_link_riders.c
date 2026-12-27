@@ -15,7 +15,7 @@ typedef struct {
 typedef struct {
     /* 0x000 */ u8 unk_00[0x324];
     /* 0x324 */ s32 unk_324;
-    /* 0x328 */ s32 unk_328;
+    /* 0x328 */ s32 moby_group;
     /* 0x32C */ u8 unk_32C[8];
     /* 0x334 */ s32 unk_334;
     /* 0x338 */ u8 unk_338[0xC];
@@ -40,9 +40,9 @@ void small_carrier_link_riders(O *carrier, O *pilot, s32 group) {
         pvars->unk_324 = ((u8 *)pilot - moby_array_E1C8_a) >> 8;
         pilot_pvars->unk_344 = ((u8 *)carrier - moby_array_E1C8_a) >> 8;
     }
-    pvars->unk_328 = group;
+    pvars->moby_group = group;
     member = moby_groups[group];
-    while ((pvars->unk_328 & 0xFF) != 0xFF && pvars->unk_328 <= moby_group_total && member != 0 && (member[-1] >= 0 || member == moby_groups[pvars->unk_328])) {
+    while ((pvars->moby_group & 0xFF) != 0xFF && pvars->moby_group <= moby_group_total && member != 0 && (member[-1] >= 0 || member == moby_groups[pvars->moby_group])) {
         O *rider = (O *)(moby_array_E1C8_b + ((*(u16 *)member & 0x7FFF) << 8));
         member++;
         if (rider == 0) break;
@@ -76,6 +76,6 @@ void small_carrier_fire_shot(struct Moby *moby, void *a1) {
     vec_add_ba(&muzzle_pos, &muzzle_pos, &front_joint);
     vec_sub_ab(&velocity, &front_joint, &rear_joint);
     func_0040E620(&velocity, &velocity, 0.70000005f);
-    func_003CCC20((f32)pvars->unk_44, moby, &muzzle_pos, &velocity, a1);
+    func_003CCC20((f32)pvars->damage.damage, moby, &muzzle_pos, &velocity, a1);
 }
 /* localdecomp:end func_L01_003BE2B0 */

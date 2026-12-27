@@ -124,14 +124,14 @@ typedef struct {
     /* 0x24 */ HoloShieldMobyClass *cls;
     /* 0x28 */ u8 unk_28[4];
     /* 0x2C */ f32 scale;
-    /* 0x30 */ u8 unk_30;
+    /* 0x30 */ u8 update_dist;
     /* 0x31 */ u8 pad31;
-    /* 0x32 */ s16 unk_32;
+    /* 0x32 */ s16 draw_dist;
     /* 0x34 */ u16 flags;
     /* 0x36 */ u8 unk_36[0x32];
     /* 0x68 */ HoloShieldSpawnVars *state;
     /* 0x6C */ u8 unk_6C[0x2C];
-    /* 0x98 */ s32 unk_98;
+    /* 0x98 */ s32 collision;
     /* 0x9C */ u8 unk_9C[0x24];
     /* 0xC0 */ vu0_q rows[4];
 } HoloShieldMoby;

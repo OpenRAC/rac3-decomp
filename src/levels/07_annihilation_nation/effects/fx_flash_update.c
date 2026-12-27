@@ -24,7 +24,7 @@ typedef struct {
     s32 unk_14;
     f32 unk_18;
     f32 unk_1C;
-    s16 unk_20;
+    s16 timer;
     s16 unk_22;
     u8 unk_24;
     u8 pad25[3];
@@ -43,12 +43,12 @@ extern void vec_set_length(s32, s32, f32);
    height over its lifetime, fades it out at the end and removes it when the timer runs out. */
 void fx_flash_update(struct Moby *moby) {
     S_003B9A90_P *vars = moby->pvar;
-    if (timer_tick_short(&vars->unk_20) != 0) {
+    if (timer_tick_short(&vars->timer) != 0) {
         moby_remove((s32)moby);
         return;
     }
     if ((vars->unk_24 & 7) != 7) {
-        f32 progress = 1.0f - (f32)vars->unk_20 * vars->unk_18;
+        f32 progress = 1.0f - (f32)vars->timer * vars->unk_18;
         f32 eased = (1.0f - fast_cos(progress * 3.1415927f)) * 0.5f;
         f32 scale;
         if ((vars->unk_24 ^ 1) & 1) {
@@ -65,8 +65,8 @@ void fx_flash_update(struct Moby *moby) {
             vec_set_length((s32)moby + 0xE0, (s32)moby + 0xE0, height_ratio);
         }
     }
-    if (vars->unk_20 < vars->unk_22) {
-        moby->opacity = (u8)(s32)(vars->unk_1C * (f32)vars->unk_20 * 128.0f);
+    if (vars->timer < vars->unk_22) {
+        moby->opacity = (u8)(s32)(vars->unk_1C * (f32)vars->timer * 128.0f);
     }
 }
 /* localdecomp:end func_L07_003B9A90 */
@@ -438,7 +438,7 @@ void arena_l07_challenge_start(struct Moby *moby, s32 challenge) {
     vars->unk_94 = 0;
     vars->unk_98 = 0;
     vars->unk_A6 = 0;
-    vars->unk_AA = 0;
+    vars->boss_round = 0;
     vars->unk_A8 = rand_below(50) + 100;
     vars->unk_AC = 0;
     hero.health = player_bolts[2];

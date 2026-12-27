@@ -86,7 +86,7 @@ void boss_fight_controller_us(struct Moby *moby) {
     base = 0;
     fn = 0;
     if (moby->state != 8) {
-        base = (struct Moby *)(level_moby_array_base_l21_us + (v->unk_24 << 8));
+        base = (struct Moby *)(level_moby_array_base_l21_us + (v->moby_index << 8));
         fn = class_vtable_get(0x1BC5, 0, 0x44);
         if (base == 0) {
             return;
@@ -348,7 +348,7 @@ void boss_fight_controller_us(struct Moby *moby) {
                 hero_us.health > 0 && hero_us.state != 0x79) {
                 moby->class_byte = 1;
                 hero_us.invulnerable_frames = 180;
-                moby_set_triggered(level_moby_array_base_l21_us + (v->unk_5C << 8), 1);
+                moby_set_triggered(level_moby_array_base_l21_us + (v->moby_index2 << 8), 1);
                 stream_stop_all_us();
             }
         } else if (D_L21_001D6694 != 2 && D_L21_001D6690 != 2 && !game_mode_in_cutscene()) {

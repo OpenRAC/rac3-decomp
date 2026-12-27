@@ -39,7 +39,7 @@ void triggered_rotator_update(struct Moby *moby) {
         }
         break;
     case 2:
-        target = moby_array + (pvars->unk_20 << 8);
+        target = moby_array + (pvars->moby_index << 8);
         progress = 1.0f - (f32)pvars->timer / (f32)((pvars->timer2 * 5 + 2) / 6);
         if (pvars->unk_04 != 0.0f) {
             target->rotation.x = pvars->rotation_x + cosine_ease(0.0f, pvars->unk_04 * 0.017453292f, progress);

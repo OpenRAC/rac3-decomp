@@ -34,7 +34,7 @@ typedef struct MpQuickSelectHero {
     u8 pad19E7[0x2A];
     u8 pickup_instant;
     u8 pad1A12[0xA92];
-    u8 unk_24A4;
+    u8 timer;
     u8 pad24A5[0x8F];
     MpQuickSelectPad *unk_2534;
     u8 pad2538[0xC];
@@ -43,13 +43,13 @@ typedef struct MpQuickSelectHero {
 
 typedef struct MpQuickSelectRing {
     u8 pad0[0x64];
-    s32 unk_64;
+    s32 hud_id;
     u8 pad68[4];
     s32 unk_6C;
-    u8 unk_70;
+    u8 frame_counts;
     u8 unk_71;
     u8 pad72[2];
-    s32 unk_74;
+    s32 selected_slot;
     union {
         s32 w;
         s8 b[4];
@@ -134,7 +134,7 @@ void quick_select_update_mp_us(MpQuickSelectRing *p) {
     if (mp_request_slots_us[s->player_index].unk_00 != 0 || (decode_00675908(&s->unk_19E6) ^ 0x14) == 0) {
         flag = 1;
     }
-    t = &p->unk_70;
+    t = &p->frame_counts;
     g = 1;
     quick_select_hold_start_mp(i);
     if (quick_select_hold_done_mp(i) == 0 || flag) g = 0;
@@ -154,7 +154,7 @@ void quick_select_update_mp_us(MpQuickSelectRing *p) {
     }
     p->unk_7C = 0xB4;
     p->unk_6C = 0x18;
-    if (!flag && timer_tick_short_us(&s->unk_24A4) != 0 && g) {
+    if (!flag && timer_tick_short_us(&s->timer) != 0 && g) {
         s->unk_2534->input_block = 2;
     }
     q = s->unk_2534;
@@ -168,12 +168,12 @@ void quick_select_update_mp_us(MpQuickSelectRing *p) {
     ang = fast_atan2_us(x, y);
     if ((p->unk_78.w >> 24) == 0) {
         if ((s->unk_2534->menu_pressed & 0xF000) || len < 0.5f || --p->unk_78.w == -1) {
-            p->unk_74 = -1;
+            p->selected_slot = -1;
             p->unk_78.w = 0x10000FF;
         }
     }
     h = 0;
-    cur = p->unk_74;
+    cur = p->selected_slot;
     if (p->unk_78.b[3] == 1 && (s->unk_2534->menu_held & 0x10) && g) {
         q = s->unk_2534;
         if (len > 0.9f) {
@@ -192,7 +192,7 @@ void quick_select_update_mp_us(MpQuickSelectRing *p) {
                     r = (r + quick_select_slot_count_mp_us) % quick_select_slot_count_mp_us;
                 }
                 h = -1;
-                p->unk_74 = r;
+                p->selected_slot = r;
                 D_L39_002466A8_00672F70 = angle_wrap_us(a22 - ((f32)r * 0.7853982f + 0.3926991f));
                 if (D_L39_002466A8_00672F70 > 0.0f) h = 1;
             }
@@ -211,17 +211,17 @@ void quick_select_update_mp_us(MpQuickSelectRing *p) {
                 if (s->unk_2534->menu_pressed & 0x2000) {
                     c2 = (c2 == -1) ? quick_select_center_slot_mp_us.unk_0C : mp_quick_select_slot_pages_us[i][D_L39_00246680_00672F70[i]][c2].unk_0C;
                 }
-                p->unk_74 = c2;
+                p->selected_slot = c2;
             }
         }
-        if (mp_quick_select_slot_pages_us[i][D_L39_00246680_00672F70[i]][p->unk_74].unk_00 == 0) {
+        if (mp_quick_select_slot_pages_us[i][D_L39_00246680_00672F70[i]][p->selected_slot].unk_00 == 0) {
             if (h != 0) {
-                s32 nx = (p->unk_74 + h) % quick_select_slot_count_mp_us;
-                if (mp_quick_select_slot_pages_us[i][D_L39_00246680_00672F70[i]][nx].unk_00 != 0) p->unk_74 = nx;
+                s32 nx = (p->selected_slot + h) % quick_select_slot_count_mp_us;
+                if (mp_quick_select_slot_pages_us[i][D_L39_00246680_00672F70[i]][nx].unk_00 != 0) p->selected_slot = nx;
             }
         }
     }
-    if (p->unk_74 != cur) {
+    if (p->selected_slot != cur) {
         t[1] = 0;
         level_sound_play_mp(3, 0, 0);
     } else {
@@ -229,8 +229,8 @@ void quick_select_update_mp_us(MpQuickSelectRing *p) {
     }
     if ((s->unk_2534->menu_held & 0x10) == 0 && !flag) {
         if (t[0] == 0 || --t[0] == 0) {
-            if (p->unk_74 >= 0) {
-                s32 e = mp_quick_select_slot_pages_us[i][D_L39_00246680_00672F70[i]][p->unk_74].unk_18;
+            if (p->selected_slot >= 0) {
+                s32 e = mp_quick_select_slot_pages_us[i][D_L39_00246680_00672F70[i]][p->selected_slot].unk_18;
                 if (e != 0) {
                     switch (e) {
                     case -1:
@@ -258,9 +258,9 @@ void quick_select_update_mp_us(MpQuickSelectRing *p) {
         if (t[0] < 8) t[0]++;
     }
     if (t[0] == 0 || flag) {
-        D_L39_0024D0D8_00672F70[i] = p->unk_74;
+        D_L39_0024D0D8_00672F70[i] = p->selected_slot;
         D_L39_0024D0C8_00672F70[i] = p->unk_78.w;
-        func_0038EC80(p->unk_64);
+        func_0038EC80(p->hud_id);
         p->unk_6C = -6;
         quick_select_closed_frame_mp_us[i] = mp_menu_frame_count_us;
     }

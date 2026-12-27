@@ -37,7 +37,7 @@ extern struct Pad *hero_pad_us;
 
 typedef struct {
     /* 0x000 */ u8 pad_00[0x240];
-    /* 0x240 */ u8 *unk_240;
+    /* 0x240 */ u8 *target;
 } VehicleCameraAimDataView;
 
 
@@ -127,7 +127,7 @@ void vehicle_camera_aim_us(struct CameraVehicleAimRecord *a0)
         }
     } else {
         VehicleCameraAimDataView *e = (a0->player * 0x460 + camera_transform_tyhrranosis_us);
-        obj = e->unk_240;
+        obj = e->target;
     }
     camera_fov_set_us(a0->player, 0, 0, fov * 0.017453292f, 0.005f, 0.2f, 0.0f);
     t40 = *(vu0_v4 *)&obj->position;

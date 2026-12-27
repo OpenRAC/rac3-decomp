@@ -17,7 +17,7 @@ typedef struct {
     u8 *source;
     f32 zoff;
     f32 unk_68, unk_6C, unk_70;
-    u16 unk_74;
+    u16 timer;
     u8 unk_76, unk_77;
     f32 angle;
     u8 unk_7C[4];
@@ -157,9 +157,9 @@ struct Moby *ryno_missile_v2_spawn_us(struct RynoMissileV2Owner *owner, RynoMiss
 
         v->owner = owner;
         v->unk_6C = rand_range_us(4.0f, 10.0f);
-        v->unk_74 = 300;
+        v->timer = 300;
         if (D_L01_002C5640_003DAEA8[item_weapon_rows_us[0x97]].level >= 4) {
-            v->unk_74 = 120;
+            v->timer = 120;
             v->unk_6C = rand_range_us(50.0f, 70.0f);
         }
         v->unk_70 = rand_range_signed_us(6.0f, 10.0f);

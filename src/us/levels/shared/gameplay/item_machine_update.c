@@ -7,18 +7,18 @@
 #include "structs/gameplay_types.h"
 /* localdecomp:start func_L02_0039DD50 */
 typedef struct {
-    s32 unk_00;
-    s32 unk_04;
+    s32 item_index;
+    s32 alt_item_index;
     f32 progress;
-    f32 unk_0C;
+    f32 helix_tighten;
     f32 angle;
     u8 pad14[3];
-    u8 unk_17;
-    u8 unk_18;
+    u8 auto_start;
+    u8 use_alt;
     u8 unk_19;
     u8 pad1A[2];
-    s32 unk_1C;
-    f32 unk_20[4];
+    s32 parent_index;
+    f32 parent_offset[4];
 } ItemMachineUpdateVars;
 
 extern struct Moby *moby_array_base_l02_us;
@@ -57,10 +57,10 @@ void item_machine_update_us(struct Moby *o) {
     }
     func_L02_0039E290_0039DD50(o);
     s = o->pvar;
-    if (s->unk_1C >= 0) {
+    if (s->parent_index >= 0) {
         m = moby_array_base_l02_us;
-        m = m + s->unk_1C;
-        vec_rotate_by_matrix_us(tmp, s->unk_20, (&m->matrix));
+        m = m + s->parent_index;
+        vec_rotate_by_matrix_us(tmp, s->parent_offset, (&m->matrix));
         vec_add_ba((&o->position), tmp, (&m->position));
         o->mode_flags |= 0x100;
         o->matrix[0] = m->matrix[0];
@@ -69,7 +69,7 @@ void item_machine_update_us(struct Moby *o) {
     }
     switch (o->behavior) {
     case 1:
-        if (s->unk_17 != 0 && o->in_view == 0) {
+        if (s->auto_start != 0 && o->in_view == 0) {
             if (s->unk_19 == 0 || (progress_flags_us[level_current_us][o->mission] & 0x80) == 0) {
                 item_machine_request_item(o, 0);
             }
@@ -77,9 +77,9 @@ void item_machine_update_us(struct Moby *o) {
         break;
     case 2:
         if (o->anim_flags & 2) {
-            m = &moby_array_base_l02_us[s->unk_18 != 0 ? s->unk_04 : s->unk_00];
+            m = &moby_array_base_l02_us[s->use_alt != 0 ? s->alt_item_index : s->item_index];
             moby_restore_with_holder(m);
-            item_machine_set_item_state(s->unk_18 != 0 ? s->unk_04 : s->unk_00, 2);
+            item_machine_set_item_state(s->use_alt != 0 ? s->alt_item_index : s->item_index, 2);
             *(vu0_q *)(&m->position) = *(vu0_q *)(&o->position);
             m->position.z += -1.1f;
             if (o->cur_seq != 2) {
@@ -108,14 +108,14 @@ void item_machine_update_us(struct Moby *o) {
             s->progress = 1.0f;
         }
         if (s->progress > 0.5f) {
-            s->unk_0C += 0.0500000007f;
-            if (s->unk_0C >= 1.0f) {
-                s->unk_0C = 1.0f;
+            s->helix_tighten += 0.0500000007f;
+            if (s->helix_tighten >= 1.0f) {
+                s->helix_tighten = 1.0f;
                 item_machine_spawn_ring_burst_us(o);
                 moby_set_state(o, 3, -1);
             }
         }
-        item_machine_pose_item(o, s->unk_18 != 0 ? s->unk_04 : s->unk_00, 1.0f, 0.1f, 1.0f, 3.0f, -0.55f, 3.0f, s->progress);
+        item_machine_pose_item(o, s->use_alt != 0 ? s->alt_item_index : s->item_index, 1.0f, 0.1f, 1.0f, 3.0f, -0.55f, 3.0f, s->progress);
         draw_callback2_add(item_machine_draw_helix, o);
         if (rand_below_us(3) == 0) {
             item_machine_spawn_helix_sparks_us(o);
@@ -130,7 +130,7 @@ void item_machine_update_us(struct Moby *o) {
             s->progress = 1.0f;
             moby_set_state(o, 4, -1);
         }
-        item_machine_pose_item(o, s->unk_18 != 0 ? s->unk_04 : s->unk_00, 0.1f, 2.0f, 3.0f, 0.5f, 3.0f, 3.0f, s->progress);
+        item_machine_pose_item(o, s->use_alt != 0 ? s->alt_item_index : s->item_index, 0.1f, 2.0f, 3.0f, 0.5f, 3.0f, 3.0f, s->progress);
         break;
     case 4:
         if (moby_state_entered(o) != 0) {
@@ -138,17 +138,17 @@ void item_machine_update_us(struct Moby *o) {
         }
         s->progress += 0.0799999982f;
         if (s->progress >= 1.0f) {
-            item_machine_set_item_state(s->unk_18 != 0 ? s->unk_04 : s->unk_00, 0);
+            item_machine_set_item_state(s->use_alt != 0 ? s->alt_item_index : s->item_index, 0);
             s->progress = 1.0f;
             moby_set_state(o, 5, -1);
         }
-        item_machine_pose_item(o, s->unk_18 != 0 ? s->unk_04 : s->unk_00, 2.0f, 1.0f, 0.5f, 1.0f, 3.0f, 3.0f, s->progress);
+        item_machine_pose_item(o, s->use_alt != 0 ? s->alt_item_index : s->item_index, 2.0f, 1.0f, 0.5f, 1.0f, 3.0f, 3.0f, s->progress);
         break;
     case 5:
-        n = &moby_array_base_l02_us[s->unk_18 != 0 ? s->unk_04 : s->unk_00];
+        n = &moby_array_base_l02_us[s->use_alt != 0 ? s->alt_item_index : s->item_index];
         if (fabs_asm(n->position.z - o->position.z) < 0.1f) {
             p = n->pvar;
-            if (s->unk_1C < 0) {
+            if (s->parent_index < 0) {
                 p->unk_DC = 2;
             } else {
                 p->unk_DC = 0;

@@ -22,8 +22,8 @@ s32 order_turn_to_face_us(struct Moby *m, struct OrderActorData *d, struct Order
 {
     extern f32 fast_atan2_us(f32, f32);
     extern f32 angle_between_us(f32, f32);
-    if (!cfg->unk_8F && cfg->unk_64 != -1)
-        *(vu0_q *)&d->unk_4A0 = *(vu0_q *)&((Cuboid *)(level_cuboids_l01_us + (cfg->unk_64 << 7)))->position;
+    if (!cfg->unk_8F && cfg->cuboid_index != -1)
+        *(vu0_q *)&d->unk_4A0 = *(vu0_q *)&((Cuboid *)(level_cuboids_l01_us + (cfg->cuboid_index << 7)))->position;
     else if (!cfg->unk_8F && cfg->moby_index != -1)
         *(vu0_q *)&d->unk_4A0 = *(vu0_q *)&((struct Moby *)(moby_array_base_veldin_us + (cfg->moby_index << 8)))->position;
     else

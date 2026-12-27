@@ -25,12 +25,12 @@ void lunger_enemy_draw_ring_us(void *moby) {
     s.position = ((struct Moby *)moby)->position;
     s.unk_28 = -0.85f;
     s.position.z += 0.85f;
-    t = p->unk_454 + 0.08f;
-    p->unk_454 = t;
+    t = p->scroll + 0.08f;
+    p->scroll = t;
     if (1.0f < t) {
-        p->unk_454 = t - 1.0f;
+        p->scroll = t - 1.0f;
     }
     fx_ring_fan_us(&s, 0x28,
-                  ((s32)((p->unk_45B / 15.0f) * 255.0f) << 24) | 0xFF4040, 5, 1, p->unk_454);
+                  ((s32)((p->unk_45B / 15.0f) * 255.0f) << 24) | 0xFF4040, 5, 1, p->scroll);
 }
 /* localdecomp:end func_L03_0039ECE8 */

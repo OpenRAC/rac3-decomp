@@ -157,14 +157,14 @@ void hover_enemy_update(struct Moby *moby)
         if (moby_substate_entered(moby) != 0) {
             pvars->unk_198 = mode;
         }
-        r = enemy_knockback_update(moby, pvars->hit_block);
+        r = enemy_knockback_update(moby, &pvars->reaction.pulse.timer);
         if (r & 1) {
             flying_enemy_report_killed((s32)moby);
             death_list_add(moby, 0, 0);
             return;
         }
         if (r & 2) {
-            if (pvars->unk_144 == 1 && hover_enemy_can_see_target(moby) != 0) {
+            if (pvars->target_info.valid == 1 && hover_enemy_can_see_target(moby) != 0) {
                 pvars->unk_198 = 3;
             } else {
                 pvars->unk_198 = 2;
@@ -238,7 +238,7 @@ void hover_enemy_update(struct Moby *moby)
         return;
     case 7:
         if (moby_anim_frame_number(moby) < 8.0f || 23.0f <= moby_anim_frame_number(moby)) {
-            pvars->target_160 = pvars->target_130;
+            pvars->target_160 = pvars->target_info.position;
             if (vec_distance_xy(hero_position, &moby->position) < hover_enemy_lunge_range) {
                 museum_enemy_set_state(moby, 8, 3);
             }
@@ -258,7 +258,7 @@ void hover_enemy_update(struct Moby *moby)
             pvars->timer = (hover_enemy_charge_time * 5 + 2) / 6;
             museum_enemy_set_state(moby, 9, 3);
         }
-        mover_step(&pvars->mover, moby, &pvars->target_130, -9999999827968.0f);
+        mover_step(&pvars->mover, moby, &pvars->target_info.position, -9999999827968.0f);
         return;
     case 9:
         if (timer_tick_short(&pvars->timer) == 0) {
@@ -303,7 +303,7 @@ void hover_enemy_update(struct Moby *moby)
         if (winding_down != 0) {
             return;
         }
-        mover_step(&pvars->mover, moby, &pvars->target_130, -9999999827968.0f);
+        mover_step(&pvars->mover, moby, &pvars->target_info.position, -9999999827968.0f);
         return;
     }
     case 12:
@@ -335,29 +335,29 @@ void hover_enemy_init(void *moby_arg) {
     struct Moby *moby = moby_arg;
     struct HoverEnemyVars *pvars = moby->pvar;
     f32 f6;
-    pvars->unk_B8 = 4;
-    pvars->unk_86 = 7;
-    pvars->unk_80 = 0xE;
-    pvars->unk_E3 = 0xF;
-    pvars->unk_E2 = 8;
-    pvars->unk_A0 = 0.5f;
-    pvars->unk_A4 = 0.5f;
-    pvars->unk_AC = 0.15f;
-    pvars->unk_E7 = 1;
-    pvars->unk_8C = 0.3f;
-    pvars->unk_90 = 0.0200000014f;
-    pvars->unk_94 = 0.0100000007f;
-    pvars->unk_98 = 0.0140000004f;
-    pvars->unk_9C = 0.000800000038f;
-    pvars->unk_EA = 3;
-    pvars->unk_118 = 0.25f;
-    pvars->damage.unk_28 = 0x14;
-    pvars->damage.unk_2A = 0xE;
+    pvars->reaction.behavior = 4;
+    pvars->reaction.death_sequence = 7;
+    pvars->reaction.state = 0xE;
+    pvars->reaction.death_end_frame = 0xF;
+    pvars->reaction.death_stop_frame = 8;
+    pvars->reaction.probe_range = 0.5f;
+    pvars->reaction.probe_offset = 0.5f;
+    pvars->reaction.repel = 0.15f;
+    pvars->reaction.no_flinch = 1;
+    pvars->reaction.hit_speed = 0.3f;
+    pvars->reaction.hit_up_speed = 0.0200000014f;
+    pvars->reaction.hit_acceleration = 0.0100000007f;
+    pvars->reaction.hit_fall_acceleration = 0.0140000004f;
+    pvars->reaction.damping = 0.000800000038f;
+    pvars->reaction.death_key = 3;
+    pvars->reaction.same_class_scale = 0.25f;
+    pvars->damage.look_distance = 0x14;
+    pvars->damage.look_height = 0xE;
     if (pvars->damage.max_health == 0) {
         pvars->damage.max_health = 1;
         pvars->damage.health = 1.1f;
     }
-    pvars->damage.unk_09 = 1;
+    pvars->damage.hit_sound = 1;
     pvars->damage.damage = 1;
     f6 = pvars->unk_1A8;
     pvars->damage.aim_height = 0.5f;
@@ -408,7 +408,7 @@ void hover_enemy_common_update(struct Moby *moby) {
     if (moby->behavior == 0 && moby->state == 0) {
         hover_enemy_init(moby);
     }
-    if (moby->position.z <= pvars->unk_B0) {
+    if (moby->position.z <= pvars->reaction.minimum_height) {
         damage_queue_add_unpushed(moby, moby, 0x10000, &moby->position, (f32)pvars->damage.max_health);
     }
     if (moby->class_byte != 0 && moby->behavior != 5 && 0.0f < pvars->damage.health) {
@@ -419,12 +419,12 @@ void hover_enemy_common_update(struct Moby *moby) {
         }
         moby->anim_speed = 0.75f;
     }
-    if (pvars->damage.unk_2E != 0) {
+    if (pvars->damage.swallowed != 0) {
         moby_killed(moby, 0, 3);
         moby_remove(moby);
         return;
     }
-    if (enemy_take_hit(moby, pvars->hit_block, 0, 0, 0) != 0) {
+    if (enemy_take_hit(moby, &pvars->reaction.pulse.timer, 0, 0, 0) != 0) {
         hover_enemy_alert_group(moby);
         hover_enemy_end_charge(moby, 1);
     }

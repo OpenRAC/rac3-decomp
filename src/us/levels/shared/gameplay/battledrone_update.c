@@ -6,42 +6,42 @@
 
 typedef struct {
     u8 unk_00[0x30];
-    f32 unk_30;
+    f32 health;
     u8 unk_34[0x10];
-    u8 unk_44;
+    u8 velocity;
     u8 unk_45[0x57];
-    f32 unk_9C;
+    f32 gravity;
     u8 unk_A0[8];
-    s32 unk_A8;
+    s32 flags;
     u8 unk_AC[0x44];
-    s32 unk_F0;
+    s32 blocked_frames;
     u8 unk_F4[0x1C];
     f32 unk_110[4];
     u8 unk_120[0x40];
     f32 hit_block[4];
     u8 unk_170[0xB0];
-    f32 unk_220[4];
+    f32 target_pos[4];
     u8 unk_230[4];
-    s16 unk_234;
+    s16 target_valid;
     u8 unk_236[0x9A];
     s32 unk_2D0;
-    s32 unk_2D4;
+    s32 give_up_timer;
     u8 unk_2D8[4];
-    s32 unk_2DC;
+    s32 timer;
     s32 unk_2E0;
     s32 unk_2E4;
-    s32 unk_2E8;
-    s32 unk_2EC;
+    s32 approach_path;
+    s32 patrol_path;
     s32 unk_2F0;
     s32 unk_2F4;
     u8 unk_2F8[4];
-    s32 unk_2FC;
+    s32 shot_timer;
     f32 point[4];
-    f32 unk_310[4];
-    s32 unk_320;
+    f32 wander_center[4];
+    s32 watched_moby_index;
     u8 unk_324[4];
-    s32 unk_328;
-    s32 unk_32C;
+    s32 in_reserve;
+    s32 released_by;
 } BattleDroneVars;
 extern u8 *D_L14_001DF71C_0035D120;
 
@@ -105,9 +105,9 @@ void battledrone_update_us(struct Moby *m) {
     }
     switch (m->behavior) {
     case 0:
-        if (v->unk_234 == 1 && timer_tick_us(&v->unk_2DC)) {
+        if (v->target_valid == 1 && timer_tick_us(&v->timer)) {
             moby_set_state(m, 3, 2);
-            if (v->unk_2E8 != -1) {
+            if (v->approach_path != -1) {
                 moby_set_state(m, 6, -1);
                 if (v->unk_2F0 != 0 && m->cur_seq != 5) {
                     moby_anim_blend_us(m, 5, 0, 7);
@@ -120,17 +120,17 @@ void battledrone_update_us(struct Moby *m) {
             }
             break;
         }
-        if (v->unk_2E0 != 0 && timer_tick_us(&v->unk_2DC)) {
+        if (v->unk_2E0 != 0 && timer_tick_us(&v->timer)) {
             v->unk_2E0 = 0;
-            if (v->unk_2D4 < 300) {
-                v->unk_2D4 = rand_int_us(0x1E0, 600);
+            if (v->give_up_timer < 300) {
+                v->give_up_timer = rand_int_us(0x1E0, 600);
             }
         }
         break;
     case 1:
-        if (v->unk_234 == 1) {
+        if (v->target_valid == 1) {
             moby_set_state(m, 3, 2);
-            if (v->unk_2E8 != -1) {
+            if (v->approach_path != -1) {
                 moby_set_state(m, 6, -1);
                 if (v->unk_2F0 != 0 && m->cur_seq != 5) {
                     moby_anim_blend_us(m, 5, 0, 7);
@@ -144,18 +144,18 @@ void battledrone_update_us(struct Moby *m) {
         }
         break;
     case 2:
-        if (v->unk_234 != 1) {
+        if (v->target_valid != 1) {
             if (m->cur_seq != 0) {
                 moby_anim_blend_us(m, 0, 0, 10);
             }
             moby_set_state(m, 2, 1);
-            v->unk_2D4 = rand_int_us(0x244, 600);
+            v->give_up_timer = rand_int_us(0x244, 600);
         }
         break;
     case 3: {
         s32 r = enemy_knockback_update(m, v->hit_block);
         s32 s0;
-        if ((r & 1) || v->unk_30 <= 0.0f) {
+        if ((r & 1) || v->health <= 0.0f) {
             moby_killed_default(m);
             battledrone_release_reserve(m);
             crate_debris_spawn_us(m, 0x7FFF, &D_L14_001D66B0_0035D120, 0xFF, 0xB4, 0, 0, 0x23, 3.0f, 6.0f, 3.0f, 6.0f, -1.0f, -1.0f, 1.0f, 1.0f, 0, 3);
@@ -165,11 +165,11 @@ void battledrone_update_us(struct Moby *m) {
             return;
         }
         if (r & 2) {
-            if (v->unk_234 == 1) {
+            if (v->target_valid == 1) {
                 if (m->cur_seq != 0) {
                     moby_anim_blend_us(m, 0, 0, 10);
                 }
-                s0 = v->unk_2E8;
+                s0 = v->approach_path;
                 if (s0 != -1) {
                     moby_set_state(m, 6, 2);
                     if (v->unk_2F0 != 0 && m->cur_seq != 5) {
@@ -180,7 +180,7 @@ void battledrone_update_us(struct Moby *m) {
                     if (m->cur_seq != 5) {
                         moby_anim_blend_us(m, 5, 0, 10);
                     }
-                    if (v->unk_2EC != s0) {
+                    if (v->patrol_path != s0) {
                         if (m->cur_seq != 5) {
                             moby_anim_blend_us(m, 5, 0, 10);
                         }
@@ -192,7 +192,7 @@ void battledrone_update_us(struct Moby *m) {
                     moby_anim_blend_us(m, 0, 0, 10);
                 }
                 moby_set_state(m, 2, 1);
-                v->unk_2D4 = rand_int_us(0x244, 600);
+                v->give_up_timer = rand_int_us(0x244, 600);
             }
         }
         break;
@@ -201,10 +201,10 @@ void battledrone_update_us(struct Moby *m) {
         m->collision = 0;
         m->mode_flags = (m->mode_flags | 0x41) & 0xEFFF;
         moby_sounds_stop(m, 1);
-        if (v->unk_32C != 0) {
-            v->unk_328 = 0;
+        if (v->released_by != 0) {
+            v->in_reserve = 0;
             moby_set_state(m, 3, 2);
-            if (v->unk_2E8 != -1) {
+            if (v->approach_path != -1) {
                 moby_set_state(m, 6, -1);
                 if (v->unk_2F0 != 0 && m->cur_seq != 5) {
                     moby_anim_blend_us(m, 5, 0, 7);
@@ -247,7 +247,7 @@ void battledrone_update_us(struct Moby *m) {
         break;
     case 10:
         if (D_L14_001DF240_0035D120 >= 3) {
-            u8 *e = D_L14_001DF71C_0035D120 + (v->unk_320 << 8);
+            u8 *e = D_L14_001DF71C_0035D120 + (v->watched_moby_index << 8);
             struct DamageRecord *q = moby_damage_record_us(e);
             if (e == 0 || e[0x20] == 0xFE || e[0x20] == 0xFD || q->health <= 0.0f) {
                 moby_set_state(m, 1, 0);
@@ -257,11 +257,11 @@ void battledrone_update_us(struct Moby *m) {
         break;
     case 3:
         if (v->unk_2E4 == 2) {
-            walker_step_facing_point(m, v->unk_220);
+            walker_step_facing_point(m, v->target_pos);
         } else {
-            walker_turn_towards(m, fast_atan2_us(v->unk_220[0] - m->position.x, v->unk_220[1] - m->position.y));
+            walker_turn_towards(m, fast_atan2_us(v->target_pos[0] - m->position.x, v->target_pos[1] - m->position.y));
         }
-        if (vec_distance_xy_us(&m->position.x, v->unk_220) < 10.0f) {
+        if (vec_distance_xy_us(&m->position.x, v->target_pos) < 10.0f) {
             if (m->cur_seq != 5) {
                 moby_anim_blend_us(m, 5, 0, 10);
             }
@@ -269,15 +269,15 @@ void battledrone_update_us(struct Moby *m) {
         }
         break;
     case 6: {
-        u8 *tp = D_L14_0021DF80_0035D120[v->unk_2E8];
-        walker_follow_path_by_index(m, v->unk_2E8);
+        u8 *tp = D_L14_0021DF80_0035D120[v->approach_path];
+        walker_follow_path_by_index(m, v->approach_path);
         if (vec_distance_xy_us(&m->position.x, tp + (*(s32 *)tp << 4)) < (f32)v->unk_2E4 * 0.5f) {
             s32 five = 5;
             moby_set_state(m, 4, -1);
             if (m->cur_seq != five) {
                 moby_anim_blend_us(m, 5, 0, 10);
             }
-            if (v->unk_2EC != -1) {
+            if (v->patrol_path != -1) {
                 if (m->cur_seq != five) {
                     moby_anim_blend_us(m, 5, 0, 10);
                 }
@@ -285,20 +285,20 @@ void battledrone_update_us(struct Moby *m) {
             }
         }
         if (m->prev_seq == 5) {
-            v->unk_A8 |= 0x10;
-            walker_turn_towards(m, fast_atan2_us(v->unk_220[0] - m->position.x, v->unk_220[1] - m->position.y));
+            v->flags |= 0x10;
+            walker_turn_towards(m, fast_atan2_us(v->target_pos[0] - m->position.x, v->target_pos[1] - m->position.y));
             if (battledrone_has_clear_shot(m) && m->cur_seq != 6) {
                 moby_anim_blend_us(m, 6, 0, 2);
             }
         }
         if (m->prev_seq == 6) {
-            v->unk_A8 |= 0x10;
-            walker_turn_towards(m, fast_atan2_us(v->unk_220[0] - m->position.x, v->unk_220[1] - m->position.y));
+            v->flags |= 0x10;
+            walker_turn_towards(m, fast_atan2_us(v->target_pos[0] - m->position.x, v->target_pos[1] - m->position.y));
             if (anim_frame_reached_us(m, 1.0f)) {
                 moby_point_position_us(m, 0, &p90);
-                vec_sub_ab(&pA0, v->unk_220, &p90);
+                vec_sub_ab(&pA0, v->target_pos, &p90);
                 vec_set_length_us(&pA0, &pA0, 0.25f);
-                enemy_streak_shot_spawn_us(m, (f32)v->unk_44, &pA0, &p90, 0);
+                enemy_streak_shot_spawn_us(m, (f32)v->velocity, &pA0, &p90, 0);
             }
             if ((m->anim_flags & 2) && m->cur_seq != 5) {
                 moby_anim_blend_us(m, 5, 0, 2);
@@ -309,38 +309,38 @@ void battledrone_update_us(struct Moby *m) {
     case 4:
         if (moby_state_entered(m)) {
             f32 h, k;
-            *(vu0_q *)v->unk_310 = *(vu0_q *)&m->position;
+            *(vu0_q *)v->wander_center = *(vu0_q *)&m->position;
             h = rand_angle_us();
             k = rand_range_us(2.0f, 2.5f);
             qzero(v->point);
             v->point[0] = fast_cos_us(h) * k;
             v->point[1] = fast_sin_us(h) * k;
-            vec_add_ab(v->point, v->unk_310, v->point);
+            vec_add_ab(v->point, v->wander_center, v->point);
             walker_set_params(m, 0.0013888889f, 0.025000002f, 0.0069813174f, 0.20943953f);
         }
         {
             f32 h;
-            walker_turn_towards(m, fast_atan2_us(v->unk_220[0] - m->position.x, v->unk_220[1] - m->position.y));
+            walker_turn_towards(m, fast_atan2_us(v->target_pos[0] - m->position.x, v->target_pos[1] - m->position.y));
             h = raycast_down_height_us(&m->position.x, 0, 0, 0.5f);
             if (h < m->position.z) {
-                moby_offset_along_gravity(m, v->unk_110, v->unk_110, v->unk_9C);
+                moby_offset_along_gravity(m, v->unk_110, v->unk_110, v->gravity);
                 if (m->position.z < h) {
                     m->position.z = h;
                 }
             }
         }
-        v->unk_A8 |= 0x10;
+        v->flags |= 0x10;
         walker_step_facing_point(m, v->point);
-        if (vec_distance_xy_us(&m->position.x, v->point) < 0.5f || v->unk_F0 >= 20) {
+        if (vec_distance_xy_us(&m->position.x, v->point) < 0.5f || v->blocked_frames >= 20) {
             f32 h, k;
             h = rand_angle_us();
             k = rand_range_us(2.0f, 2.5f);
             qzero(v->point);
             v->point[0] = fast_cos_us(h) * k;
             v->point[1] = fast_sin_us(h) * k;
-            vec_add_ab(v->point, v->unk_310, v->point);
+            vec_add_ab(v->point, v->wander_center, v->point);
         }
-        if (battledrone_has_clear_shot(m) && timer_tick_us(&v->unk_2FC) && m->prev_seq == 5) {
+        if (battledrone_has_clear_shot(m) && timer_tick_us(&v->shot_timer) && m->prev_seq == 5) {
             if (m->cur_seq != 6) {
                 moby_anim_blend_us(m, 6, 0, 3);
             }
@@ -349,10 +349,10 @@ void battledrone_update_us(struct Moby *m) {
         }
         if (anim_frame_reached_us(m, 1.0f) && m->prev_seq == 6) {
             moby_point_position_us(m, 0, &p90);
-            vec_sub_ba(&pA0, v->unk_220, &p90);
+            vec_sub_ba(&pA0, v->target_pos, &p90);
             vec_set_length_us(&pA0, &pA0, 0.25f);
-            enemy_streak_shot_spawn_us(m, (f32)v->unk_44, &pA0, &p90, 0);
-            v->unk_2FC = 120;
+            enemy_streak_shot_spawn_us(m, (f32)v->velocity, &pA0, &p90, 0);
+            v->shot_timer = 120;
         }
         if (anim_frame_reached_us(m, 25.0f) && m->prev_seq == 6) {
             if (m->cur_seq != 0xB) {
@@ -367,18 +367,18 @@ void battledrone_update_us(struct Moby *m) {
             if (m->cur_seq != 5) {
                 moby_anim_blend_us(m, 5, 0, 6);
             }
-            v->unk_2FC = 120;
+            v->shot_timer = 120;
         }
         break;
     case 7: {
         f32 h;
-        walker_turn_towards(m, fast_atan2_us(v->unk_220[0] - m->position.x, v->unk_220[1] - m->position.y));
+        walker_turn_towards(m, fast_atan2_us(v->target_pos[0] - m->position.x, v->target_pos[1] - m->position.y));
         h = raycast_down_height_us(&m->position.x, 0, 0, 0.5f);
-        moby_offset_along_gravity(m, v->unk_110, v->unk_110, v->unk_9C);
+        moby_offset_along_gravity(m, v->unk_110, v->unk_110, v->gravity);
         if (m->position.z < h) {
             m->position.z = h;
         }
-        if (battledrone_has_clear_shot(m) && timer_tick_us(&v->unk_2FC)) {
+        if (battledrone_has_clear_shot(m) && timer_tick_us(&v->shot_timer)) {
             if (m->cur_seq != 6) {
                 moby_anim_blend_us(m, 6, 0, 3);
             }
@@ -387,25 +387,25 @@ void battledrone_update_us(struct Moby *m) {
         }
         if (anim_frame_reached_us(m, 3.5f) && m->prev_seq == 6) {
             moby_point_position_us(m, 0, &p90);
-            vec_sub_ab(&pA0, v->unk_220, &p90);
+            vec_sub_ab(&pA0, v->target_pos, &p90);
             vec_set_length_us(&pA0, &pA0, 0.25f);
-            enemy_streak_shot_spawn_us(m, (f32)v->unk_44, &pA0, &p90, 0);
+            enemy_streak_shot_spawn_us(m, (f32)v->velocity, &pA0, &p90, 0);
         }
         if ((m->anim_flags & 2) && m->prev_seq == 6) {
             u8 *p;
             f32 d1, d2;
-            v->unk_2FC = 60;
+            v->shot_timer = 60;
             moby_set_state(m, 8, -1);
             if (m->cur_seq != 0) {
                 moby_anim_blend_us(m, 0, 0, 10);
             }
-            p = D_L14_0021DF80_0035D120[v->unk_2EC];
+            p = D_L14_0021DF80_0035D120[v->patrol_path];
             d1 = vec_distance_xy_us(&m->position.x, p + 0x10);
             d2 = vec_distance_xy_us(&m->position.x, p + (*(s32 *)p << 4));
             if (d2 < d1) {
-                walker_set_path(m, D_L14_0021DF80_0035D120[v->unk_2EC], 0, *(s32 *)p - 1);
+                walker_set_path(m, D_L14_0021DF80_0035D120[v->patrol_path], 0, *(s32 *)p - 1);
             } else {
-                walker_set_path(m, D_L14_0021DF80_0035D120[v->unk_2EC], *(s32 *)p - 1, 0);
+                walker_set_path(m, D_L14_0021DF80_0035D120[v->patrol_path], *(s32 *)p - 1, 0);
             }
             if (v->unk_2F4 != 0) {
                 moby_set_state(m, 8, -1);
@@ -417,20 +417,20 @@ void battledrone_update_us(struct Moby *m) {
         break;
     }
     case 8:
-        if (walker_follow_path_by_index(m, v->unk_2EC)) {
+        if (walker_follow_path_by_index(m, v->patrol_path)) {
             moby_set_state(m, 7, -1);
             if (m->cur_seq != 5) {
                 moby_anim_blend_us(m, 5, 0, 10);
             }
         }
         if (m->prev_seq == 5) {
-            v->unk_A8 |= 0x10;
-            walker_turn_towards(m, fast_atan2_us(v->unk_220[0] - m->position.x, v->unk_220[1] - m->position.y));
+            v->flags |= 0x10;
+            walker_turn_towards(m, fast_atan2_us(v->target_pos[0] - m->position.x, v->target_pos[1] - m->position.y));
             if ((anim_frame_reached_us(m, 1.0f) || anim_frame_reached_us(m, 10.0f) || anim_frame_reached_us(m, 20.0f)) && battledrone_has_clear_shot(m)) {
                 moby_point_position_us(m, 0, &p90);
-                vec_sub_ab(&pA0, v->unk_220, &p90);
+                vec_sub_ab(&pA0, v->target_pos, &p90);
                 vec_set_length_us(&pA0, &pA0, 0.25f);
-                enemy_streak_shot_spawn_us(m, (f32)v->unk_44, &pA0, &p90, 0);
+                enemy_streak_shot_spawn_us(m, (f32)v->velocity, &pA0, &p90, 0);
             }
         }
         break;

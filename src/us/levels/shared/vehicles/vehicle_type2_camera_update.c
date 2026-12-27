@@ -17,7 +17,7 @@ typedef struct VehicleType2CameraPad {
 
 typedef struct VehicleType2CameraDriver {
     u8 pad0[0x1A14];
-    u8 unk_1A14;
+    u8 is_local;
     u8 pad1A15[0x24C9 - 0x1A15];
     u8 unk_24C9;
     u8 pad24CA[0x2534 - 0x24CA];
@@ -33,7 +33,7 @@ typedef struct VehicleType2CameraSeat {
 
 typedef struct VehicleType2CameraPvars {
     u8 pad0[0x1F0];
-    s32 unk_1F0;
+    s32 zoomed;
     u8 pad1F4[4];
     VehicleType2CameraSeat *unk_1F8;
     u8 pad1FC[4];
@@ -63,15 +63,15 @@ void vehicle_type2_camera_update_us(struct Moby *self) {
     vu0_v4 v;
 
     if (m != 0 && (m->unk_2534->unk_1A4 & 4) != 0) {
-        o->unk_1F0 ^= 1;
+        o->zoomed ^= 1;
     }
     vec_rotate_by_matrix_us(&v, vehicle_type2_camera_eye_offset_us, self->matrix);
     vec_add_ba(&v, &v, &self->position);
     fps_cam_update_mp_us(o->cam, m->unk_2534, &v, zero_vector_mp_us, &v, b, 1.0f);
-    if (m->unk_1A14 != 0) {
+    if (m->is_local != 0) {
         s32 c = o->unk_1F8->unk_2D8->unk_24C9;
         fps_cam_apply_to_scripted_mp(o->cam, c);
-        camera_fov_set_us(c, 0, 0, vehicle_type2_camera_fov_degrees_us[o->unk_1F0] * 0.017453292f, 0.005f, 0.2f, 0.0f);
+        camera_fov_set_us(c, 0, 0, vehicle_type2_camera_fov_degrees_us[o->zoomed] * 0.017453292f, 0.005f, 0.2f, 0.0f);
     }
 }
 /* localdecomp:end func_L39_0052C7E0 */

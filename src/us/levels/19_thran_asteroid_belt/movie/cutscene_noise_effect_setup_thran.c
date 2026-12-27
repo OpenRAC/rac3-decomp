@@ -37,11 +37,11 @@ void cutscene_noise_effect_setup_thran_us(void) {
     s32 *ends;
 
     D_L19_001D6B84 = 1.0f;
-    t->unk_20 = &D_L19_001D6AF0;
+    t->corners = &D_L19_001D6AF0;
     cutscene_noise_active_thran = 0;
-    t->unk_30 = 1;
+    t->has_glint = 1;
     if (level_current_us == 0x13 && cutscene_scene.slot == 1) {
-        t->unk_30 = 0;
+        t->has_glint = 0;
         a3 = 1;
         D_L19_001D6B84 = -1.0f;
         starts = cutscene_noise_window_starts_thran;

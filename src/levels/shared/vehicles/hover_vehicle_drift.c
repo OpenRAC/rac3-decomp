@@ -79,15 +79,15 @@ typedef struct {
     f32 unk_110;
     f32 thrust;
     u8 pad118[0x2D0 - 0x118];
-    s32 unk_2D0;
+    s32 ground_frames;
     u8 pad2D4[0x320 - 0x2D4];
-    s16 unk_320;
+    s16 timer;
     u8 pad322[0x1A14 - 0x322];
-    u8 unk_1A14;
+    u8 is_local;
     u8 pad1A15[0x2534 - 0x1A15];
     struct Pad *unk_2534;
     u8 pad2538[0x2544 - 0x2538];
-    s32 unk_2544;
+    s32 player_index;
 } HoverFlyDriver;
 typedef struct {
     u8 pad0[0x270];
@@ -181,7 +181,7 @@ s32 hover_vehicle_fly(struct Moby *moby) {
     if (g != 0) {
         driver = g->driver;
         if (driver != 0) {
-            if (driver->unk_1A14 != 0) {
+            if (driver->is_local != 0) {
                 local_hero_vehicle_view_mode = 2;
                 g->unk_2F8 |= 0x800;
             }
@@ -202,7 +202,7 @@ s32 hover_vehicle_fly(struct Moby *moby) {
     pvars->unk_290.z = climb;
 
     p2 = pvars->unk_384->driver;
-    idx = p2->unk_2544;
+    idx = p2->player_index;
     t0 = p2->unk_110;
     b = mp_player_settings_005446C0.time[idx];
     if (pvars->unk_3BC != 0) {
@@ -217,7 +217,7 @@ s32 hover_vehicle_fly(struct Moby *moby) {
     if (net_camera_invert_x[b][idx] != 0) {
         turn_sign = -1.0f;
     }
-    p2->unk_2D0 = 0;
+    p2->ground_frames = 0;
     if (b == 0) {
         turn_sign = 1.0f;
     }
@@ -244,7 +244,7 @@ s32 hover_vehicle_fly(struct Moby *moby) {
     if (climb < -1.0f) {
         climb = -1.0f;
     }
-    if (pvars->unk_384 != 0 && p3 != 0 && p3->unk_320 > 0) {
+    if (pvars->unk_384 != 0 && p3 != 0 && p3->timer > 0) {
         turn = 0.0f;
         climb = 0.0f;
         thrust = 0.0f;
@@ -328,7 +328,7 @@ s32 hover_vehicle_fly(struct Moby *moby) {
 
     pitch = pad->ry;
     g2 = pvars->unk_384;
-    if (g2 != 0 && g2->driver != 0 && g2->driver->unk_320 > 0) {
+    if (g2 != 0 && g2->driver != 0 && g2->driver->timer > 0) {
         pitch = 0.0f;
     }
     pvars->rotation_y = pvars->rotation_y + pitch * -0.012f * look_sign;

@@ -12,7 +12,7 @@ struct Moby;
 /* Used by annihilation_cutscene_screens_update, cutscene_screen_setup and 8 more. */
 struct Picture {
     /* 0x00 */ s32 picture;
-    /* 0x04 */ s32 unk_04;
+    /* 0x04 */ s32 frame;
     /* 0x08 */ u8 unk_08[0xc];
     /* 0x14 */ s32 unk_14;
 };
@@ -25,7 +25,7 @@ struct CutsceneScreenSetupRecord {
     /* 0x30 */ u8 unk_30[0x10];
     /* 0x40 */ vu0_v4 unk_40;
     /* 0x50 */ s32 unk_50;
-    /* 0x54 */ s32 unk_54;
+    /* 0x54 */ s32 frame;
     /* 0x58 */ s32 unk_58;
 };
 
@@ -82,7 +82,7 @@ struct GalacticRangerClassData2 {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ s32 collision;
     /* 0x14 */ u8 unk_14[0x30];
-    /* 0x44 */ u16 unk_44;
+    /* 0x44 */ u16 mode_flags;
 };
 
 /* Used by galactic_ranger_fire. */

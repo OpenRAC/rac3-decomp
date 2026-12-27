@@ -57,7 +57,7 @@ void obani_laser_emitter_update(struct Moby *moby)
         moby_set_state(moby, 1, -1);
         return;
     }
-    if (pvars->unk_114 != 0) {
+    if (pvars->active != 0) {
         draw_callback2_add(obani_laser_beam_draw, moby);
         if (hero_pad->raw_held & 0x20) {
             draw_callback2_add(refractor_glow_draw, moby);
@@ -65,7 +65,7 @@ void obani_laser_emitter_update(struct Moby *moby)
         return;
     }
     if (moby_is_triggered(moby) != 0 || (pad_pressed_within(1, 0x32, 0, 0) != 0 && pad_pressed_within(2, 0x32, 0, 0) != 0)) {
-        pvars->unk_114 = 1;
+        pvars->active = 1;
         if (pvars->moby_index2 != -1) {
             moby_set_triggered(&moby_array[pvars->moby_index2], 1);
         }

@@ -983,7 +983,7 @@ void arcing_shot_hit_test(struct Moby *shot, void *old_position) {
 
 /* localdecomp:start func_L01_0031E148 */
 /* Draw callback of the flying shot: three glowing billboards, plus streaks once it has traveled
-   1.5 units. struct WeaponRow level 4 and up shifts the color. */
+   1.5 units. Weapon level 4 and up shifts the color. */
 void arcing_shot_draw(struct Moby *shot) {
     extern f32 vec_length(void *);
     extern float rand_angle(void);

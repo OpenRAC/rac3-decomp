@@ -15,7 +15,7 @@ void vidcomic_flying_bomber_init_us(struct Moby *a0) {
     struct VidcomicFlyingBomberVars *p = a0->pvar;
     p->position = a0->position;
     p->timer = 0;
-    p->unk_88 = 0;
+    p->timeout = 0;
     a0->rotation.z = -1.57079637050628662109375f;
 }
 /* localdecomp:end func_L34_0034E7E0 */

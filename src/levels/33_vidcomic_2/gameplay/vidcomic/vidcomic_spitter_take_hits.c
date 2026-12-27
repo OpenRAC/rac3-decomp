@@ -37,19 +37,19 @@ void vidcomic_spitter_take_hits(struct Moby *moby) {
     if (moby->state == 10 && pvars->unk_9C != 0) {
         return;
     }
-    timer_tick(&pvars->unk_74);
+    timer_tick(&pvars->timer);
     moby_colour_pulse_update(moby, pvars);
     hit = damage_queue_get(moby, 0x10000, 0);
     if (hit != 0) {
         moby->hit = 0xFF;
         damage = hit->damage;
         if (0.0f < damage) {
-            if (moby->state != 1 && pvars->unk_74 <= 0) {
+            if (moby->state != 1 && pvars->timer <= 0) {
                 pvars->unk_10 -= damage;
                 if (hit->attacker != 0 && hit->attacker->oclass == 0x173F) {
-                    pvars->unk_74 = vidcomic_spitter_invuln_frames_class_173f;
+                    pvars->timer = vidcomic_spitter_invuln_frames_class_173f;
                 } else {
-                    pvars->unk_74 = 0xC;
+                    pvars->timer = 0xC;
                 }
                 pvars->pulse.to[2] = 0;
                 pvars->pulse.to[1] = 0;

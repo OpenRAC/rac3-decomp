@@ -53,30 +53,30 @@ s32 obani_trooper_init_us(struct Moby *a0)
     v->reaction.finish_frame = 0xFF;
     v->reaction.probe_range = 0.5f;
     v->reaction.probe_offset = 0.1f;
-    v->reaction.unk_77 = 1;
-    v->reaction.unk_78 = 0;
-    v->reaction.unk_79 = 0;
+    v->reaction.no_flinch = 1;
+    v->reaction.light_hit_key = 0;
+    v->reaction.heavy_hit_key = 0;
     v->reaction.repel = 0.15f;
-    v->reaction.unk_7A = 0;
+    v->reaction.death_key = 0;
     v->reaction.behavior = 3;
     a0->mode_flags |= 0x100;
-    v->unk_70 = 0.5f;
-    v->unk_74 = 0.1f;
-    v->unk_78 = 0.75f;
-    v->unk_7C = 1.25f;
-    v->unk_80 = 1.553343f;
-    v->unk_A0 = 0.34906584f;
-    v->unk_9C = 0.0027222224f;
+    v->walker.radius = 0.5f;
+    v->walker.clearance = 0.1f;
+    v->walker.step_up = 0.75f;
+    v->walker.step_down = 1.25f;
+    v->walker.max_slope = 1.553343f;
+    v->walker.turn_limit = 0.34906584f;
+    v->walker.gravity = 0.0027222224f;
     walker_set_params(a0, 0.0044444446f, 0.10000001f, 0.0069813174f, 0.20943953f);
-    v->damage.unk_28 = 0x14;
-    v->damage.unk_2A = 0xE;
+    v->damage.look_distance = 0x14;
+    v->damage.look_height = 0xE;
     if (v->damage.max_health == 0) {
         v->damage.max_health = 10;
         v->damage.health = 10.0f;
     }
-    v->damage.unk_09 = 1;
+    v->damage.hit_sound = 1;
     v->damage.life_state = 1;
-    v->damage.unk_0F = 0;
+    v->damage.suckable = 0;
     v->damage.aim_height = 1.0f;
     moby_set_state(a0, 2, 0);
     if (a0->cur_seq != 0) {

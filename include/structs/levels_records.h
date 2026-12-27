@@ -23,7 +23,7 @@ struct CameraVehicleRecord {
     /* 0x43 */ u8 sequence;
     /* 0x44 */ f32 unk_44;
     /* 0x48 */ u8 unk_48[0x50];
-    /* 0x98 */ s32 unk_98;
+    /* 0x98 */ s32 collision;
     /* 0x9C */ u8 unk_9C[0x24];
     /* 0xC0 */ vu0_v4 unk_C0;
     /* 0xD0 */ vu0_v4 unk_D0;

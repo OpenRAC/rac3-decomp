@@ -33,7 +33,7 @@ void hover_drone_face_hero_us(struct Moby *obj) {
     sub->unk_274 = fast_sin_us(r) * sub->unk_27C;
     obj->position.z = obj->position.z + sub->unk_274;
     r = fast_atan2_us(hero_us.pos.x - obj->position.x, hero_us.pos.y - obj->position.y);
-    angle_approach(ang, &sub->turn_rate, 0, r, 3.1415927f / 1800.0f, 3.1415927f / 1800.0f, 3.1415927f * 0.033333335f);
+    angle_approach(ang, &sub->walker.turn_speed, 0, r, 3.1415927f / 1800.0f, 3.1415927f / 1800.0f, 3.1415927f * 0.033333335f);
     r = vec_distance_xy_us(&obj->position, &hero_us.pos.x);
     sub->layer_120.target.y = -fast_atan2_us(r, hero_us.pos.z - obj->position.z);
 }

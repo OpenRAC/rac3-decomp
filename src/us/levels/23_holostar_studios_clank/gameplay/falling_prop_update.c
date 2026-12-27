@@ -80,7 +80,7 @@ void falling_prop_update_us(struct Moby *self)
     f32 r2;
     f32 r3;
 
-    if (v->unk_00 < 0) {
+    if (v->tie_group < 0) {
         return;
     }
     switch (self->state) {
@@ -190,8 +190,8 @@ void falling_prop_update_us(struct Moby *self)
 
             self->collision = 0;
             self->mode_flags |= 0x43;
-            p = scenery_groups_holostar[v->unk_00];
-            while (p != 0 && ((s16)p[-1] >= 0 || p == scenery_groups_holostar[v->unk_00])) {
+            p = scenery_groups_holostar[v->tie_group];
+            while (p != 0 && ((s16)p[-1] >= 0 || p == scenery_groups_holostar[v->tie_group])) {
                 e = scenery_instances_holostar + ((*p & 0x7FFF) << 5);
                 if (e == 0)
                     break;

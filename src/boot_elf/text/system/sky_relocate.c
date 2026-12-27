@@ -193,7 +193,7 @@ void ship_load(s32 hull) {
     packet_wait_flags(1);
     disc_toc = &disc_toc_short;
     buffer = ship_hull_buffer[0];
-    disc_read(buffer, disc_toc->e[hull].a + disc_toc->unk_1284, disc_toc->e[hull].b);
+    disc_read(buffer, disc_toc->e[hull].a + disc_toc->base, disc_toc->e[hull].b);
     texture_preset_registers[0] = D_16C580.unk_38;
     texture_preset_registers[1] = 0xFFA0000000E0;
     texture_preset_registers[2] = 0x40000400004000;

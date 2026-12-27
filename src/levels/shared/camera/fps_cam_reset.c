@@ -60,7 +60,7 @@ void fps_cam_reset(void *camera, void *eye, f32 yaw, f32 pitch) {
  * one.
  */
 void fps_cam_frame_matrix_on(struct CameraBoomCollideCam *cam_state) {
-    cam_state->unk_E0 &= ~2;
+    cam_state->flags &= ~2;
 }
 /* localdecomp:end func_L01_004130C0 */
 
@@ -130,22 +130,22 @@ void fps_cam_update(struct CameraBoomCollideCam *cam_state, struct Pad *pad, vu0
 
     approach_float((f32 *)(&cam_state->unk_134[0]), time_scale * fps_cam_probe_radius, 0.0400000028f);
     if (setting == -1) {
-        profile = (vec_length(&cam_state->unk_C0) != 0.0f) ? 1 : 2;
+        profile = (vec_length(&cam_state->boom) != 0.0f) ? 1 : 2;
     } else {
         profile = setting;
     }
-    turn_scale = (&camera_transform[cam_state->mp_game_camera_index])->unk_424 / 1.11002934f;
-    turn_scale *= lerp(0.25f, 1.25f, (f32)camera_speed_options[profile][cam_state->unk_138] * 0.015625f);
+    turn_scale = (&camera_transform[cam_state->mp_game_camera_index])->fov / 1.11002934f;
+    turn_scale *= lerp(0.25f, 1.25f, (f32)camera_speed_options[profile][cam_state->player] * 0.015625f);
     fps_cam_find_target(cam_state);
     timer_tick_short(&cam_state->timer);
-    if (cam_state->unk_E8 != 0 && !(cam_state->unk_E0 & 2)) {
+    if (cam_state->unk_E8 != 0 && !(cam_state->flags & 2)) {
         vec_rotate_by_matrix(&cam_state->unk_F0, &cam_state->unk_F0, cam_state->unk_EC);
         cam_state->angle = fast_atan2(cam_state->unk_F0.x, cam_state->unk_F0.y);
         cam_state->angle2 = -fast_atan2(vec_length_xy(&cam_state->unk_F0), cam_state->unk_F0.z);
     }
     stick_x = -pad->rx;
     stick_y = pad->ry;
-    if (cam_state->unk_E0 & 1) {
+    if (cam_state->flags & 1) {
         if (fabs_asm(stick_y) < fabs_asm(pad->ly)) {
             stick_y = pad->ly;
         }
@@ -164,10 +164,10 @@ void fps_cam_update(struct CameraBoomCollideCam *cam_state, struct Pad *pad, vu0
             stick_x = right;
         }
     }
-    if (camera_invert_v_options[profile][cam_state->unk_138] != 0) {
+    if (camera_invert_v_options[profile][cam_state->player] != 0) {
         stick_y = -stick_y;
     }
-    if (!(cam_state->unk_E0 & 8) && camera_invert_h_options[profile][cam_state->unk_138] != 0) {
+    if (!(cam_state->flags & 8) && camera_invert_h_options[profile][cam_state->player] != 0) {
         stick_x = -stick_x;
     }
     stick_x = stick_x * fabs_asm(stick_x);
@@ -241,10 +241,10 @@ void fps_cam_update(struct CameraBoomCollideCam *cam_state, struct Pad *pad, vu0
     pitch_goal *= turn_scale;
     yaw_goal *= turn_scale;
     pitch_accel *= turn_scale;
-    if (cam_state->unk_B0 != 0.0f) {
+    if (cam_state->target_weight != 0.0f) {
         f32 limit;
         f32 damp = turn_latch == 0 ? cam_state->unk_5C : cam_state->unk_58;
-        limit = yaw_goal * (1.0f - damp * cam_state->unk_B0);
+        limit = yaw_goal * (1.0f - damp * cam_state->target_weight);
         limit = fabs_asm(limit);
         if (limit < yaw_goal) {
             yaw_goal = limit;
@@ -254,7 +254,7 @@ void fps_cam_update(struct CameraBoomCollideCam *cam_state, struct Pad *pad, vu0
                 yaw_goal = limit;
             }
         }
-        limit = pitch_goal * (1.0f - cam_state->unk_70 * cam_state->unk_B0);
+        limit = pitch_goal * (1.0f - cam_state->unk_70 * cam_state->target_weight);
         limit = fabs_asm(limit);
         if (limit < pitch_goal) {
             pitch_goal = limit;
@@ -283,21 +283,21 @@ void fps_cam_update(struct CameraBoomCollideCam *cam_state, struct Pad *pad, vu0
             yaw_goal = angle_to_target;
         }
     }
-    if (cam_state->target != 0 && cam_state->turn_state != 1 && !(cam_state->unk_E0 & 0x20)
+    if (cam_state->target != 0 && cam_state->turn_state != 1 && !(cam_state->flags & 0x20)
         && !(pad->rx == 0.0f && pad->ry == 0.0f && pad->lx == 0.0f && pad->ly == 0.0f)) {
         f32 assist_scale = 1.0f;
         f32 target_distance;
         f32 yaw_assist;
         f32 pitch_factor;
-        vec_sub_ab(&a, velocity, &cam_state->unk_A0);
-        if (cam_state->unk_E0 & 0x20) {
+        vec_sub_ab(&a, velocity, &cam_state->target_motion);
+        if (cam_state->flags & 0x20) {
             assist_scale = 0.5f;
         }
         if (0.160000011f < vec_length(&a)) {
             vec_set_length(&a, &a, 0.160000011f);
         }
         target_distance = vec_distance(eye, ((u8 *)cam_state->target) + 0x10);
-        yaw_assist = -(vec3_dot(&a, &cam_state->unk_10) / target_distance) * cam_state->unk_74 * cam_state->unk_B0 * assist_scale;
+        yaw_assist = -(vec3_dot(&a, &cam_state->unk_10) / target_distance) * cam_state->unk_74 * cam_state->target_weight * assist_scale;
         if (0.0314159282f < yaw_assist) {
             yaw_assist = 0.0314159282f;
         } else if (yaw_assist < -0.0314159282f) {
@@ -314,7 +314,7 @@ void fps_cam_update(struct CameraBoomCollideCam *cam_state, struct Pad *pad, vu0
             pitch_factor *= t;
         }
         {
-            f32 pitch_assist = vec3_dot(&a, &cam_state->unk_20) / target_distance * pitch_factor * cam_state->unk_B0 * assist_scale;
+            f32 pitch_assist = vec3_dot(&a, &cam_state->unk_20) / target_distance * pitch_factor * cam_state->target_weight * assist_scale;
             pitch_accel += fabs_asm(pitch_assist);
             pitch_goal += pitch_assist;
         }
@@ -338,7 +338,7 @@ apply:
         cam_state->angle2 = cam_state->angle22;
     }
     dir_from_angles(&cam_state->unk_F0, 1.0f, cam_state->angle, -cam_state->angle2);
-    if (cam_state->unk_E8 != 0 && !(cam_state->unk_E0 & 2)) {
+    if (cam_state->unk_E8 != 0 && !(cam_state->flags & 2)) {
         vec_rotate_by_matrix(&cam_state->unk_F0, &cam_state->unk_F0, cam_state->unk_E8);
         *(vu0_v4 *)cam_state = cam_state->unk_F0;
         vec3_cross(&cam_state->unk_10, cam_state, ((u8 *)cam_state->unk_E8) + 0x20);
@@ -407,7 +407,7 @@ void fps_cam_place(void *camera, void *eye, void *pivot) {
     eye_start = eye_pos;
     vec_sub_ab(&pivot_to_eye, &eye_pos, &pivot_pos);
     pivot_distance_sq = vec3_dot(&pivot_to_eye, &pivot_to_eye);
-    back_distance = vec_length(&cam_state->unk_C0);
+    back_distance = vec_length(&cam_state->boom);
     if (fabs_asm(pivot_distance_sq) > 0.01f) {
         hit_fraction = coll_sphere_cast(pivot_pos_ptr, &eye_pos, 0x84, fps_cam_probe_radius, cam_state->skip_moby);
         if (hit_fraction < 1.0f) {
@@ -417,25 +417,25 @@ void fps_cam_place(void *camera, void *eye, void *pivot) {
         }
     }
     if (back_distance == 0.0f) {
-        cam_state->unk_30 = *eye_pos_ptr;
+        cam_state->pos = *eye_pos_ptr;
         return;
     }
-    if (cam_state->unk_E0 & 4) {
-        cam_state->unk_E0 &= ~4;
+    if (cam_state->flags & 4) {
+        cam_state->flags &= ~4;
         approach_eased((&cam_state->boom_length), &cam_state->vel_x, 0.0f, 0.032f, 0.064f, 1.6000001f);
     } else {
-        vec_rotate_by_matrix(&back_point, &cam_state->unk_C0, cam_state);
+        vec_rotate_by_matrix(&back_point, &cam_state->boom, cam_state);
         vec_set_length(&back_point, &back_point, back_distance + 0.5f);
         vec_add_ab(&back_point, &back_point, &eye_start);
         if (coll_line(eye_pos_ptr, &back_point, 4, cam_state->skip_moby, 0) != 0) {
             *(vu0_q *)&hit_point = *(vu0_q *)&coll_result.pos;
-            if (coll_result.moby != 0 && coll_result.moby->oclass != 0xD54 && ball_damage(&cam_state->unk_30, 0, 0.51f, cam_state->skip_moby, 0) != 0) {
+            if (coll_result.moby != 0 && coll_result.moby->oclass != 0xD54 && ball_damage(&cam_state->pos, 0, 0.51f, cam_state->skip_moby, 0) != 0) {
                 back_distance = vec_distance(&eye_start, &hit_point) - 0.5f;
             } else if (coll_line(eye_pos_ptr, &back_point, 2, cam_state->skip_moby, 0) != 0) {
                 back_distance = vec_distance(&eye_start, &coll_result.pos) - 0.5f;
             }
             if (back_distance < 0.0f) {
-                cam_state->unk_30 = *eye_pos_ptr;
+                cam_state->pos = *eye_pos_ptr;
                 return;
             }
         }
@@ -449,13 +449,13 @@ void fps_cam_place(void *camera, void *eye, void *pivot) {
             approach_eased((&cam_state->boom_length), &cam_state->vel_x, back_distance, 0.008f, 0.008f, 0.40000004f);
         }
     }
-    vec_rotate_by_matrix(&cam_state->unk_30, &cam_state->unk_C0, cam_state);
-    vec_set_length(&v40, &cam_state->unk_30, cam_state->boom_length - 1.0f);
-    vec_set_length(&cam_state->unk_30, &cam_state->unk_30, cam_state->boom_length);
-    vec_add_ba(&cam_state->unk_30, &cam_state->unk_30, &eye_start);
+    vec_rotate_by_matrix(&cam_state->pos, &cam_state->boom, cam_state);
+    vec_set_length(&v40, &cam_state->pos, cam_state->boom_length - 1.0f);
+    vec_set_length(&cam_state->pos, &cam_state->pos, cam_state->boom_length);
+    vec_add_ba(&cam_state->pos, &cam_state->pos, &eye_start);
     vec_add_ba(&v40, &v40, eye_pos_ptr);
-    if (coll_sphere_cast(&v40, &cam_state->unk_30, 0x104, fps_cam_end_sphere_radius, cam_state->skip_moby) < 1.0f) {
-        *(vu0_q *)&cam_state->unk_30 = *(vu0_q *)&coll_result.corrected;
+    if (coll_sphere_cast(&v40, &cam_state->pos, 0x104, fps_cam_end_sphere_radius, cam_state->skip_moby) < 1.0f) {
+        *(vu0_q *)&cam_state->pos = *(vu0_q *)&coll_result.corrected;
     }
     mat3_from_euler_vu0(basis, &cam_state->unk_D0[0]);
     matrix_multiply(cam_state, cam_state, basis);
@@ -513,16 +513,16 @@ void fps_cam_find_target(struct FpsCamCamState *cam_state) {
     }
     previous_target = cam_state->targ;
     cam_state->targ = 0;
-    cam_state->unk_B0 = 0;
-    vec_set_length(&aim_end, cam_state, cam_state->unk_120);
-    vec_add_ab(&aim_end, &aim_end, &cam_state->unk_30);
-    if (coll_line(&cam_state->unk_30, &aim_end, 0, cam_state->unk_BC, 0) != 0) {
+    cam_state->target_weight = 0;
+    vec_set_length(&aim_end, cam_state, cam_state->range);
+    vec_add_ab(&aim_end, &aim_end, &cam_state->pos);
+    if (coll_line(&cam_state->pos, &aim_end, 0, cam_state->owner, 0) != 0) {
         struct Moby *p = coll_result_00413F48.moby;
         if (p != 0 && p->pclass != 0 && p->pclass->kind == 5) {
             s32 class_id = p->oclass;
             if (class_id != 0x19C0 && class_id != 0x1AE6) {
                 cam_state->targ = p;
-                cam_state->unk_B0 = 1.0f;
+                cam_state->target_weight = 1.0f;
             }
         }
         *(vu0_q *)&cam_state->aim_end = coll_hit_point_l01;
@@ -533,7 +533,7 @@ void fps_cam_find_target(struct FpsCamCamState *cam_state) {
         count = 0;
         best_cost = 37000000.0f;
         tab = &camera_transform_00413F48[cam_state->camera_transform_index];
-        min_dot = fast_cos(cam_state->unk_7C * (tab->unk_424 / 1.1100293f));
+        min_dot = fast_cos(cam_state->assist_angle * (tab->fov / 1.1100293f));
         moby = target_mobys[0];
         if (moby != 0) {
             moby_index = 0;
@@ -541,7 +541,7 @@ void fps_cam_find_target(struct FpsCamCamState *cam_state) {
             vp = candidate_points;
             do {
                 if (moby->in_view != 0 && moby->pclass != 0 && moby->pclass->kind == 5 &&
-                    moby->collision != 0 && moby != cam_state->unk_BC && moby->oclass != 0x19C0 &&
+                    moby->collision != 0 && moby != cam_state->owner && moby->oclass != 0x19C0 &&
                     moby->oclass != 0x1AE6) {
                     struct DamageRecord *r = moby_damage_record(moby);
                     if (r != 0) {
@@ -550,9 +550,9 @@ void fps_cam_find_target(struct FpsCamCamState *cam_state) {
                         point = offset;
                         vec_rotate_by_matrix(pt, pt, moby->matrix);
                         vec_add_ab(&point, &point, &moby->position);
-                        vec_sub_ab(&offset, &point, &cam_state->unk_30);
+                        vec_sub_ab(&offset, &point, &cam_state->pos);
                         distance = vec_length(&offset);
-                        if (!(cam_state->unk_120 < distance)) {
+                        if (!(cam_state->range < distance)) {
                             vec_scale(&offset, &offset, 1.0f / distance);
                             dot = vec3_dot(&offset, cam_state);
                             if (!(dot < min_dot)) {
@@ -579,21 +579,21 @@ void fps_cam_find_target(struct FpsCamCamState *cam_state) {
             } while (moby != 0);
         }
         for (i = count - 1; i >= 0; i--) {
-            if (coll_line(&cam_state->unk_30, &candidate_points[i], 0, cam_state->unk_BC, 0) == 0 ||
+            if (coll_line(&cam_state->pos, &candidate_points[i], 0, cam_state->owner, 0) == 0 ||
                 coll_result_00413F48.moby == candidates[i]) {
                 cam_state->targ = candidates[i];
-                cam_state->unk_B0 = candidate_weights[i];
+                cam_state->target_weight = candidate_weights[i];
                 break;
             }
         }
     }
     if (cam_state->targ != 0) {
         if (cam_state->targ == previous_target) {
-            vec_sub_ab(&cam_state->unk_A0, (u8 *)cam_state->targ + 0x10, &cam_state->unk_90);
+            vec_sub_ab(&cam_state->target_motion, (u8 *)cam_state->targ + 0x10, &cam_state->target_last_pos);
         }
-        *(vu0_q *)&cam_state->unk_90 = ((FpsCamCamStateTarg *)cam_state->targ)->unk_10;
+        *(vu0_q *)&cam_state->target_last_pos = ((FpsCamCamStateTarg *)cam_state->targ)->unk_10;
     } else {
-        qzero(&cam_state->unk_A0);
+        qzero(&cam_state->target_motion);
     }
 }
 /* localdecomp:end func_L01_00413F48 */

@@ -113,14 +113,14 @@ s32 tyhrranoid_three_eyed_move_to_point_us(struct Moby *m) {
             if (idx != -1) {
                 row = shape_group_table_marcadia_us + idx * 0x30;
                 if (row->unk_32 != 0) {
-                    *(vu0_q *)&pv->unk_320 = *(vu0_q *)&((Cuboid *)(cuboid_table_us + (*row->unk_40 << 7)))->position;
+                    *(vu0_q *)&pv->start_position = *(vu0_q *)&((Cuboid *)(cuboid_table_us + (*row->unk_40 << 7)))->position;
                     {
                         for (i1 = 0; i1 < ((TyhrranoidThreeEyedMoveToPointData *)(rp = shape_group_table_marcadia_us + pv->area_index_4D4 * 0x30))->unk_32; i1++) {
                             ent1 = cuboid_table_us + (((s32 *)(((TyhrranoidThreeEyedMoveToPointShapeGroupTableMarcadia *)(shape_group_table_marcadia_us + pv->area_index_4D4 * 0x30))->unk_40))[i1] << 7);
-                            d0 = vec_distance_xy_us(ent1 + 0x30, &pv->unk_220);
-                            if (vec_distance_xy_us(&pv->unk_320, &pv->unk_220) < d0 || vec_distance_xy_us(&m->position, &pv->unk_320) < 2.0f) {
+                            d0 = vec_distance_xy_us(ent1 + 0x30, &pv->target_info.position);
+                            if (vec_distance_xy_us(&pv->start_position, &pv->target_info.position) < d0 || vec_distance_xy_us(&m->position, &pv->start_position) < 2.0f) {
                                 if (2.0f < vec_distance_xy_us(&m->position, ent1 + 0x30)) {
-                                    *(vu0_q *)&pv->unk_320 = ((TyhrranoidThreeEyedMoveToPointEnt1 *)ent1)->unk_30;
+                                    *(vu0_q *)&pv->start_position = ((TyhrranoidThreeEyedMoveToPointEnt1 *)ent1)->unk_30;
                                 }
                             }
                         }
@@ -132,14 +132,14 @@ s32 tyhrranoid_three_eyed_move_to_point_us(struct Moby *m) {
             if (idx != -1) {
                 row = shape_group_table_marcadia_us + idx * 0x30;
                 if (row->unk_32 != 0) {
-                    *(vu0_q *)&pv->unk_320 = *(vu0_q *)&((Cuboid *)(cuboid_table_us + (*row->unk_40 << 7)))->position;
+                    *(vu0_q *)&pv->start_position = *(vu0_q *)&((Cuboid *)(cuboid_table_us + (*row->unk_40 << 7)))->position;
                     {
                         for (i2 = 0; i2 < ((TyhrranoidThreeEyedMoveToPointRp2 *)(rp2 = shape_group_table_marcadia_us + pv->area_index_38C * 0x30))->unk_32; i2++) {
                             ent2 = cuboid_table_us + (((s32 *)(((TyhrranoidThreeEyedMoveToPointShapeGroupTableMarcadia *)(shape_group_table_marcadia_us + pv->area_index_38C * 0x30))->unk_40))[i2] << 7);
-                            d0 = vec_distance_xy_us(ent2 + 0x30, &pv->unk_220);
-                            if (vec_distance_xy_us(&pv->unk_320, &pv->unk_220) < d0 || vec_distance_xy_us(&m->position, &pv->unk_320) < 2.0f) {
+                            d0 = vec_distance_xy_us(ent2 + 0x30, &pv->target_info.position);
+                            if (vec_distance_xy_us(&pv->start_position, &pv->target_info.position) < d0 || vec_distance_xy_us(&m->position, &pv->start_position) < 2.0f) {
                                 if (2.0f < vec_distance_xy_us(&m->position, ent2 + 0x30)) {
-                                    *(vu0_q *)&pv->unk_320 = ((TyhrranoidThreeEyedMoveToPointEnt2 *)ent2)->unk_30;
+                                    *(vu0_q *)&pv->start_position = ((TyhrranoidThreeEyedMoveToPointEnt2 *)ent2)->unk_30;
                                 }
                             }
                         }
@@ -147,8 +147,8 @@ s32 tyhrranoid_three_eyed_move_to_point_us(struct Moby *m) {
                 }
             }
         }
-        s.position = pv->unk_320;
-        nav_goal_set_point(m, &s, pv->unk_410);
+        s.position = pv->start_position;
+        nav_goal_set_point(m, &s, &pv->nav_goal.waypoint.x);
         walker_set_params(m, 0.00444444455f, 0.100000009f, 0.00698131742f, 0.209439531f);
         if (m->cur_seq != 3) {
             moby_anim_blend_us(m, 3, 0, (rand_int_us(4, 6)));
@@ -165,7 +165,7 @@ s32 tyhrranoid_three_eyed_move_to_point_us(struct Moby *m) {
     s.b.z += 3.0f;
     r = raycast_down_height_us(&s, 0x22, 0, 0.5f);
     flag = 0;
-    if (r < m->position.z && pv->unk_7C < fabs_asm(r - m->position.z)) {
+    if (r < m->position.z && pv->walker.step_down < fabs_asm(r - m->position.z)) {
         s.d.x = fast_cos_us(m->rotation.z) * 3.0f;
         s.d.y = fast_sin_us(m->rotation.z) * 3.0f;
         s.d.z = 0.0f;
@@ -181,24 +181,24 @@ s32 tyhrranoid_three_eyed_move_to_point_us(struct Moby *m) {
     }
     if (flag != 0) {
         if (level_current_us != 0x16 && pv->unk_4E4 == 0) {
-            vec_scale_us(&pv->unk_110, m->matrix, tyhrranoid_three_eyed_leap_forward_speed_us * 0.0166666675f);
+            vec_scale_us(&pv->walker.velocity, m->matrix, tyhrranoid_three_eyed_leap_forward_speed_us * 0.0166666675f);
             f1v = tyhrranoid_three_eyed_leap_forward_speed_us * 0.0166666675f;
             f0v = tyhrranoid_three_eyed_leap_rise_speed_us * 0.0166666675f;
             pv->launcher = 0;
-            *(s32 *)&pv->position_z = 0;
-            pv->unk_F8 = 0;
-            pv->unk_FC = 0;
-            qzero(&pv->unk_C0);
-            pv->unk_148 = -1;
-            pv->leap_speed = f1v;
-            pv->unk_37C = 1.0f;
-            pv->unk_110.z = f0v;
+            *(s32 *)&pv->walker.ground_z = 0;
+            pv->walker.ground_moby = 0;
+            pv->walker.ground_surface = 0;
+            qzero(&pv->walker.ground_normal);
+            pv->walker.ground_material = -1;
+            pv->walker.speed = f1v;
+            pv->appear_scale = 1.0f;
+            pv->walker.velocity.z = f0v;
             moby_set_state(m, 0x1B, 8);
             moby_anim_cut_us(m, tyhrranoid_three_eyed_leap_sequence_us, (s32)tyhrranoid_three_eyed_leap_takeoff_frame_us);
             return 1;
         }
     }
-    s0 = &pv->unk_320;
+    s0 = &pv->start_position;
     if (vec_distance_xy_us(&m->position, s0) <= 0.5f) {
         if (pv->unk_308 != 0) {
             walker_turn_towards(m, pv->yaw);
@@ -211,11 +211,11 @@ s32 tyhrranoid_three_eyed_move_to_point_us(struct Moby *m) {
         return 1;
     }
     if (pv->unk_4E4 == 0) {
-        s0 = pv->unk_410;
+        s0 = &pv->nav_goal.waypoint.x;
         nav_goal_update_us(m, s0, 0, 0);
         walker_step_facing_point(m, s0);
-        if (pv->leap_speed < pv->unk_98 * 0.8f) {
-            pv->unk_450 = pv->unk_450 + 1;
+        if (pv->walker.speed < pv->walker.max_speed * 0.8f) {
+            pv->nav_goal.stuck_frames = pv->nav_goal.stuck_frames + 1;
         }
     } else {
         walker_frame_move_to(m, s0);

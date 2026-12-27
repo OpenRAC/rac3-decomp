@@ -154,7 +154,7 @@ void refractor_beam_update_us(BeamHitMoby *a0) {
                         } else if (moby_is_class_500_to_540_us(m) || (m->pclass != 0 && m->pclass->x46 == 0x16)
                                    || (p = moby_damage_record_us(m)) == 0) {
                             if (m == D_L01_001E1D48_003669F8 && D_L01_001DFBC0_003669F8 - D_L01_001E1D4C_003669F8 <= 0x3B) ok = 0;
-                        } else if (p->attacker == a0 && p->unk_1C <= 0x3A) {
+                        } else if (p->attacker == a0 && p->attacker_frames <= 0x3A) {
                             ok = 0;
                         }
                         if (ok) {

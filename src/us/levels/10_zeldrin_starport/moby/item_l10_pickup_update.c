@@ -103,14 +103,14 @@ void item_l10_pickup_update_us(void *m) {
         }
         break;
     case 5:
-        if (timer_tick_short_us(&p->unk_14) != 0) {
+        if (timer_tick_short_us(&p->timer) != 0) {
             item_give(0x1A);
             item_give(7);
             D_L10_001DECDC = 0;
             hero_teleport(hero_position_us, hero_position_us + 0x10, 0, 0);
             camera_end_current(0, 0);
             autosave_request_us(0, -1);
-            p->unk_14 = 0x3c;
+            p->timer = 0x3c;
             moby_set_state(s, 4, -1);
         }
         break;
@@ -118,7 +118,7 @@ void item_l10_pickup_update_us(void *m) {
         if (moby_state_entered(s)) {
             message_show(0x1B82, 0x78, 0);
         }
-        if (timer_tick_short_us(&p->unk_14) != 0 && help_show(0x1426, 0x114) != 0) {
+        if (timer_tick_short_us(&p->timer) != 0 && help_show(0x1426, 0x114) != 0) {
             moby_remove_us(s);
         }
         break;

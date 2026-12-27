@@ -401,8 +401,8 @@ s32 controller_check_conditions(u8 *controller, u8 *vars, u8 *actor, u8 *actor_d
     }
     if (conds[4] != 0) {
         s32 arrived = 0;
-        if (((struct OrderOrders *)orders)->unk_64 != -1 && orders[0x10] != 2 && orders[0x11] != 2) {
-            if (vec_distance_xy(actor + 0x10, level_cuboids_l01 + (((struct OrderOrders *)orders)->unk_64 << 7) + 0x30) < 2.0f) {
+        if (((struct OrderOrders *)orders)->cuboid_index != -1 && orders[0x10] != 2 && orders[0x11] != 2) {
+            if (vec_distance_xy(actor + 0x10, level_cuboids_l01 + (((struct OrderOrders *)orders)->cuboid_index << 7) + 0x30) < 2.0f) {
                 arrived = 1;
             }
         } else if (((struct OrderOrders *)orders)->moby_index != -1 && orders[0x10] != 2 && orders[0x11] != 2) {
@@ -512,8 +512,8 @@ s32 order_start_move(u8 *controller, s32 vars, u8 *actor, u8 *actor_data, s32 or
         }
     }
     if (orders[16] != 2 && orders[17] != 2) {
-        if (((struct OrderOrders *)orders)->unk_64 != -1) {
-            point = *(vu0_q *)&((Cuboid *)(&level_cuboids_l01[((struct OrderOrders *)orders)->unk_64 << 7]))->position;
+        if (((struct OrderOrders *)orders)->cuboid_index != -1) {
+            point = *(vu0_q *)&((Cuboid *)(&level_cuboids_l01[((struct OrderOrders *)orders)->cuboid_index << 7]))->position;
             nav_goal_set_point(actor, &point, actor_data + 1008);
         } else if (((struct OrderOrders *)orders)->moby_index != -1) {
             nav_goal_set_moby(actor, moby_array + ((struct OrderOrders *)orders)->moby_index * 256, actor_data + 1008);

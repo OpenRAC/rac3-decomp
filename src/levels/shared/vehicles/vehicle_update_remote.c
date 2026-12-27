@@ -69,7 +69,7 @@ void vehicle_update_remote(struct VehicleUpdateRemoteRecord *vehicle) {
             vehicle_type_callbacks[vehicle->unk_2FC].unk_00(moby);
         }
         *(vu0_v4 *)&moby->position = *(vu0_v4 *)&vehicle->position_290;
-        *(vu0_v4 *)&moby->rotation = *(vu0_v4 *)&vehicle->unk_2A0;
+        *(vu0_v4 *)&moby->rotation = *(vu0_v4 *)&vehicle->position;
         *(vu0_v4 *)&vehicle->target = *(vu0_v4 *)&moby->position;
         *(vu0_v4 *)&vehicle->unk_200 = *(vu0_v4 *)&moby->rotation;
     }

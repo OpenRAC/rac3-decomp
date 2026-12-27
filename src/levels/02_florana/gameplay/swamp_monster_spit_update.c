@@ -236,17 +236,17 @@ void tipping_platform_update(struct Moby *self) {
     case 1:
         if ((TippingPlatform *)hero_39CE20.ground_moby == self && hero_39CE20.ground_frames >= 2) {
             self->state = 2;
-            pvars->unk_78 = (pvars->unk_7C * 5 + 2) / 6;
-            pvars->unk_70 = 1.0f / pvars->unk_78;
+            pvars->timer = (pvars->unk_7C * 5 + 2) / 6;
+            pvars->unk_70 = 1.0f / pvars->timer;
             moby_play_sound(2, 0, self);
         }
         break;
     case 2:
-        if (timer_tick_short(&pvars->unk_78)) {
+        if (timer_tick_short(&pvars->timer)) {
             pvars->unk_6C &= -2;
             self->state = 3;
-            pvars->unk_78 = (pvars->unk_7E * 5 + 2) / 6;
-            pvars->unk_70 = 1.0f / pvars->unk_78;
+            pvars->timer = (pvars->unk_7E * 5 + 2) / 6;
+            pvars->unk_70 = 1.0f / pvars->timer;
             self->position.x = pvars->unk_80;
             self->position.y = pvars->unk_84;
             self->position.z = pvars->unk_88;
@@ -270,26 +270,26 @@ void tipping_platform_update(struct Moby *self) {
         }
         break;
     case 3:
-        if (timer_tick_short(&pvars->unk_78)) {
-            pvars->unk_78 = 250;
+        if (timer_tick_short(&pvars->timer)) {
+            pvars->timer = 250;
             self->state = 4;
         } else {
-            self->rotation.x = cosine_ease(1.3089969f, 0.0f, pvars->unk_78 * pvars->unk_70);
+            self->rotation.x = cosine_ease(1.3089969f, 0.0f, pvars->timer * pvars->unk_70);
         }
         break;
     case 4:
-        if (timer_tick_short(&pvars->unk_78)) {
+        if (timer_tick_short(&pvars->timer)) {
             moby_play_sound(3, 0, self);
-            pvars->unk_78 = (pvars->unk_7E * 15 + 2) / 6;
-            pvars->unk_70 = 1.0f / pvars->unk_78;
+            pvars->timer = (pvars->unk_7E * 15 + 2) / 6;
+            pvars->unk_70 = 1.0f / pvars->timer;
             self->state = 5;
         }
         break;
     case 5:
-        if (timer_tick_short(&pvars->unk_78)) {
+        if (timer_tick_short(&pvars->timer)) {
             self->state = 1;
         } else {
-            self->rotation.x = cosine_ease(0.0f, 1.3089969f, pvars->unk_78 * pvars->unk_70);
+            self->rotation.x = cosine_ease(0.0f, 1.3089969f, pvars->timer * pvars->unk_70);
         }
         break;
     case 6:
@@ -364,7 +364,7 @@ void swinging_structure_update(struct Moby *self) {
         if (pvars->record_index != -1) func_003C5D60(pvars->record_index);
         self->state = 3;
         pvars->damping = 0;
-        pvars->unk_04 = 100;
+        pvars->timer = 100;
         gain = 1.0f;
         damping = pvars->damping;
         joint_layer_drive(self, pvars->layer, 0, gain, damping);
@@ -373,16 +373,16 @@ void swinging_structure_update(struct Moby *self) {
         if (pvars->zone != -1 && point_in_shape_group(hero_position, pvars->zone) != 0) {
             self->state = 4;
             pvars->damping = 0;
-            pvars->unk_04 = 100;
+            pvars->timer = 100;
             gain = 1.0f;
             damping = pvars->damping;
             joint_layer_drive(self, pvars->layer, 0, gain, damping);
         }
-        if (pvars->unk_98 != 0xFF && moby_groups[pvars->unk_98] != 0) {
-            if (moby_group_count(pvars->unk_98, -1, 0) == 0) {
+        if (pvars->moby_group != 0xFF && moby_groups[pvars->moby_group] != 0) {
+            if (moby_group_count(pvars->moby_group, -1, 0) == 0) {
                 self->state = 4;
                 pvars->damping = 0;
-                pvars->unk_04 = 100;
+                pvars->timer = 100;
                 gain = 1.0f;
                 damping = pvars->damping;
                 joint_layer_drive(self, pvars->layer, 0, gain, damping);
@@ -390,7 +390,7 @@ void swinging_structure_update(struct Moby *self) {
                 if (progress_flags[level_current_sda][self->mission] & 0x80) {
                     self->state = 4;
                     pvars->damping = 0;
-                    pvars->unk_04 = 100;
+                    pvars->timer = 100;
                     gain = 1.0f;
                     damping = pvars->damping;
                     joint_layer_drive(self, pvars->layer, 0, gain, damping);
@@ -401,18 +401,18 @@ void swinging_structure_update(struct Moby *self) {
         if (progress_flags[level_current][self->mission] & 0x80) {
             self->state = 4;
             pvars->damping = 0;
-            pvars->unk_04 = 100;
+            pvars->timer = 100;
             gain = 1.0f;
             damping = pvars->damping;
             joint_layer_drive(self, pvars->layer, 0, gain, damping);
         }
         break;
     case 3:
-        if (timer_tick_short(&pvars->unk_04)) {
+        if (timer_tick_short(&pvars->timer)) {
             self->state = 6;
             break;
         }
-        time_left = (float)pvars->unk_04 * pvars->unk_08;
+        time_left = (float)pvars->timer * pvars->unk_08;
         if (pvars->unk_90 != 0) {
             pvars->damping = cosine_ease(6.2831855f, 0.0f, time_left);
             joint_layer_drive(self, pvars->layer, 0, 1.0f, 0.0f);
@@ -423,11 +423,11 @@ void swinging_structure_update(struct Moby *self) {
         }
         goto tail;
     case 4:
-        if (timer_tick_short(&pvars->unk_04)) {
+        if (timer_tick_short(&pvars->timer)) {
             self->state = 5;
             break;
         }
-        time_left = (float)pvars->unk_04 * pvars->unk_08;
+        time_left = (float)pvars->timer * pvars->unk_08;
         if (pvars->unk_90 != 0) {
             pvars->damping = cosine_ease(0.0f, 6.2831855f, time_left);
             joint_layer_drive(self, pvars->layer, 0, 1.0f, 0.0f);
@@ -437,8 +437,8 @@ void swinging_structure_update(struct Moby *self) {
             self->rotation.y = cosine_ease(0.0f, 1.5707964f, time_left);
         }
     tail:
-        if (sound_slot_active_for_moby(self, pvars->unk_94) == 0) {
-            pvars->unk_94 = moby_play_sound(0, 4, self);
+        if (sound_slot_active_for_moby(self, pvars->sound_slot) == 0) {
+            pvars->sound_slot = moby_play_sound(0, 4, self);
         }
         break;
     case 5:
@@ -447,17 +447,17 @@ void swinging_structure_update(struct Moby *self) {
         gain = 1.0f;
         damping = pvars->damping;
         joint_layer_drive(self, pvars->layer, 0, gain, damping);
-        sound_slot = pvars->unk_94;
+        sound_slot = pvars->sound_slot;
         if (sound_slot != -1) {
             slot = (struct SoundSlot *)&sound_slots_base[sound_slot << 7];
             if (slot->owner == self && slot->state != 0) sound_stop(sound_slot);
         }
-        pvars->unk_94 = -1;
+        pvars->sound_slot = -1;
         if (self->state == 6) {
             if (point_in_cuboid(hero_position, pvars->cuboid_index, 0) != 0) {
                 self->state = 4;
                 pvars->damping = 0;
-                pvars->unk_04 = 100;
+                pvars->timer = 100;
                 gain = 1.0f;
                 damping = pvars->damping;
                 joint_layer_drive(self, pvars->layer, 0, gain, damping);

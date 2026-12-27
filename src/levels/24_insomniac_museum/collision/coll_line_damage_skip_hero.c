@@ -50,7 +50,7 @@ s32 coll_line_damage_skip_hero(struct Moby *moby, s32 from, s32 to, s32 damage_t
     b->body_moby->collision = 0;
     hit = coll_line(from, to, coll_flags, moby, &record);
     p = (struct BodyRecord *)b->body_moby;
-    p->unk_98 = ((BodyRecordUnk24 *)p->unk_24)->unk_10;
+    p->collision = ((BodyRecordUnk24 *)p->pclass)->unk_10;
     return hit;
 }
 /* localdecomp:end func_L24_003B8878 */

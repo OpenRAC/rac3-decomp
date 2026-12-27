@@ -11,10 +11,10 @@ extern void titanium_bolt_glow_draw_us(struct Moby *);
 
 typedef struct {
     /* 0x00 */ u8 unk_00[0x20];
-    /* 0x20 */ f32 unk_20[4];
-    /* 0x30 */ f32 unk_30[4];
-    /* 0x40 */ s32 unk_40[4];
-    /* 0x50 */ f32 unk_50[4];
+    /* 0x20 */ f32 rotation[4];
+    /* 0x30 */ f32 rotation_speed[4];
+    /* 0x40 */ s32 pulse_timer[4];
+    /* 0x50 */ f32 size[4];
 } TitaniumBoltGlowVars;
 
 extern vu0_v4 D_L02_001E1300_00325D78;
@@ -61,17 +61,17 @@ void titanium_bolt_glow_draw_us(struct Moby *a0) {
     vec_set_length_us(&e, &d, 0.1f);
     vec_add_ab(&d, &d, &v10);
     for (i = 0; i < 4; i++) {
-        st->unk_20[i] = st->unk_20[i] + st->unk_30[i];
-        if (st->unk_20[i] >= 255.0f) {
-            st->unk_20[i] = st->unk_20[i] - 255.0f;
-        } else if (st->unk_20[i] <= 0.0f) {
-            st->unk_20[i] = st->unk_20[i] + 255.0f;
+        st->rotation[i] = st->rotation[i] + st->rotation_speed[i];
+        if (st->rotation[i] >= 255.0f) {
+            st->rotation[i] = st->rotation[i] - 255.0f;
+        } else if (st->rotation[i] <= 0.0f) {
+            st->rotation[i] = st->rotation[i] + 255.0f;
         }
-        if (timer_tick_us(&st->unk_40[i]) != 0) {
-            st->unk_40[i] = 0xFF;
+        if (timer_tick_us(&st->pulse_timer[i]) != 0) {
+            st->pulse_timer[i] = 0xFF;
         }
-        particle_spawn_still_us(&d, colour_lerp_us(titanium_bolt_glow_colour_a_us, titanium_bolt_glow_colour_b_us, fabs_asm(0.5f - (f32)(0xFF - st->unk_40[i]) / 255.0f)),
-                          (s32)st->unk_20[i] & 0xFF, D_L02_001DC958_00325D78, titanium_bolt_glow_blend_flag_us, 2, 0, 0, st->unk_50[i] * mul);
+        particle_spawn_still_us(&d, colour_lerp_us(titanium_bolt_glow_colour_a_us, titanium_bolt_glow_colour_b_us, fabs_asm(0.5f - (f32)(0xFF - st->pulse_timer[i]) / 255.0f)),
+                          (s32)st->rotation[i] & 0xFF, D_L02_001DC958_00325D78, titanium_bolt_glow_blend_flag_us, 2, 0, 0, st->size[i] * mul);
         vec_add_ab(&d, &d, &e);
     }
 }

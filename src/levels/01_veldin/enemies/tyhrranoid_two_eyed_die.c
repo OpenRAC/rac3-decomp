@@ -58,8 +58,8 @@ __asm__(".extern D_001E0058_sda, 4");
 extern s16 *moby_groups[];
 
 typedef struct {
-    /* 0x00 */ u8 unk_00[0x68];
-    /* 0x68 */ u8 *unk_68;
+    /* 0x00 */ u8 bsphere[0x68];
+    /* 0x68 */ u8 *pvar;
 } R;
 /*
  * Alerts the Tyhrranoids in the moby's group: sets the alert flag in the pvars of those of its own
@@ -76,9 +76,9 @@ void tyhrranoid_group_alert(struct Moby *moby) {
             other_class = ((struct Moby *)other)->oclass;
             own_class = moby->oclass;
             if (other_class == own_class || other_class == 0x16E5) {
-                ((struct TyhrranoidGroupAlertRecord *)other->unk_68)->unk_2F8 = 1;
+                ((struct TyhrranoidGroupAlertRecord *)other->pvar)->unk_2F8 = 1;
             } else if (other_class == 0x16BD) {
-                ((struct TyhrranoidGroupAlertRecord *)other->unk_68)->unk_2E8 = 1;
+                ((struct TyhrranoidGroupAlertRecord *)other->pvar)->unk_2E8 = 1;
             }
             member++;
         }
@@ -88,10 +88,10 @@ void tyhrranoid_group_alert(struct Moby *moby) {
 
 /* localdecomp:start func_L01_00356748 */
 typedef struct {
-    /* 0x00 */ u8 unk_00[0x20];
-    /* 0x20 */ u8 unk_20;
-    /* 0x21 */ u8 unk_21[0x89];
-    /* 0xAA */ s16 unk_AA;
+    /* 0x00 */ u8 bsphere[0x20];
+    /* 0x20 */ u8 state;
+    /* 0x21 */ u8 group[0x89];
+    /* 0xAA */ s16 oclass;
 } R_6748;
 extern u8 *moby_array_6748;
 __asm__(".extern D_L01_001E001C_6748, 16");
@@ -104,7 +104,7 @@ R_6748 *find_hidden_two_eyed_tyhrranoid(s32 group) {
         do {
             R_6748 *other = (R_6748 *)(moby_array_6748 + ((*(u16 *)member & 0x7FFF) << 8));
             if (other == 0) break;
-            if (other->unk_AA == 0x16E4 && other->unk_20 == 0x18) return other;
+            if (other->oclass == 0x16E4 && other->state == 0x18) return other;
             member++;
             if (!((group & 0xFF) != 0xFF && group <= moby_group_total_6748 && member != 0)) break;
         } while (member[-1] >= 0 || member == moby_groups[group]);
@@ -117,15 +117,15 @@ R_6748 *find_hidden_two_eyed_tyhrranoid(s32 group) {
 typedef struct TwoEyedTyhrranoidVars {
     /* 0x00 */ u8 unk_00[0xC0];
     /* 0xC0 */ u8 unk_C0[0x38];
-    /* 0x0F8 */ s32 unk_F8;
-    /* 0x0FC */ s32 unk_FC;
+    /* 0x0F8 */ s32 ground_moby;
+    /* 0x0FC */ s32 walker_count;
     /* 0x100 */ s32 unk_100;
     /* 0x104 */ char p1[0x14];
     /* 0x118 */ f32 unk_118;
     /* 0x11C */ char p2[4];
-    /* 0x120 */ f32 unk_120;
+    /* 0x120 */ f32 walker_speed;
     /* 0x124 */ char p3[0x24];
-    /* 0x148 */ s32 unk_148;
+    /* 0x148 */ s32 ground_material;
     /* 0x14C */ char p4[0x208];
     /* 0x354 */ s32 launched_from;
     /* 0x358 */ f32 scale_factor;
@@ -176,12 +176,12 @@ void tyhrranoid_two_eyed_launch(struct Moby *moby, vu0_v4 *position, f32 yaw, s3
     }
     pvars->launched_from = launched_from;
     func_0040E3C0(D_001DD5C0_sda, (char *)pvars + 0x110, moby->matrix);
-    pvars->unk_120 = D_001DD5C0_sda;
+    pvars->walker_speed = D_001DD5C0_sda;
     pvars->unk_118 = D_001DD5C4_sda;
-    pvars->unk_148 = -1;
+    pvars->ground_material = -1;
     pvars->unk_100 = 0;
-    pvars->unk_F8 = 0;
-    pvars->unk_FC = 0;
+    pvars->ground_moby = 0;
+    pvars->walker_count = 0;
     qzero(pvars->unk_C0);
     moby_set_state(moby, 0x19, 4);
     func_00444CB8(moby, D_001DD5B0_sda, (s32)tyhrranoid_two_eyed_jump_takeoff_frame);
@@ -221,9 +221,9 @@ void tyhrranoid_two_eyed_drop_in(struct Moby *moby, vu0_v4 *position, f32 yaw) {
     pvars->launched_from = 0;
     func_0040E3C0(D_001DD5C8_sda, (char *)pvars + 0x110, moby->matrix);
     pvars->unk_100 = 0;
-    pvars->unk_F8 = 0;
-    pvars->unk_FC = 0;
-    pvars->unk_148 = -1;
+    pvars->ground_moby = 0;
+    pvars->walker_count = 0;
+    pvars->ground_material = -1;
     pvars->unk_118 = D_001DD5CC_sda;
     qzero(pvars->unk_C0);
     moby_set_state(moby, 0x19, 4);
@@ -261,8 +261,8 @@ void tyhrranoid_two_eyed_copy_spawn_settings(struct Moby *moby, struct Moby *spa
     if (settings->unk_04 > 0.0f) pvars->position_2E4 = settings->unk_04;
     pvars->zone_2E8 = settings->unk_08;
     if (settings->position_2EC > 0.0f) pvars->position_2EC = settings->position_2EC;
-    pvars->unk_348 = settings->unk_10;
-    pvars->unk_34C = settings->unk_18;
+    pvars->path_index = settings->unk_10;
+    pvars->area_index = settings->unk_18;
     if (link_vars->id == 0x1ab4) pvars->linked_index = link_vars->linked_index;
     else pvars->linked_index = -1;
     pvars->unk_350 = link_vars->unk_78;

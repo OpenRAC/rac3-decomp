@@ -18,31 +18,31 @@ __asm__(".extern D_U_001D8438, 4");
    frame pieces to match. */
 s32 message_box_update_boot_us(void *arg0) {
     MessageBoxUs *o = arg0;
-    s32 cnt = o->unk_198;
-    s32 v = o->unk_08[3];
+    s32 cnt = o->show_frames;
+    s32 v = o->fill_color[3];
     u8 *p;
     u8 *q;
     s32 hi;
     if (cnt > 0) {
         v = v + 8;
         v = (v >= 0x81) ? 0x80 : v;
-        o->unk_198 = cnt - 1;
+        o->show_frames = cnt - 1;
     } else {
         v = v - 8;
         v = (v <= -1) ? 0 : v;
     }
     if (v == 0) {
-        *o->unk_04 = 0;
+        *o->visibility = 0;
     } else {
         f32 k14 = 14.0f;
         f32 k23 = 23.5f;
         f32 g = 0.0f;
         f32 zero;
         hi = v << 24;
-        p = o->unk_10;
+        p = o->bracket;
         q = o->unk_4C;
-        { s32 *r = (s32 *)o->unk_08; *r = (*r & 0xFFFFFF) | hi; }
-        { s32 *r = o->unk_0C; *r = (*r & 0xFFFFFF) | hi; }
+        { s32 *r = (s32 *)o->fill_color; *r = (*r & 0xFFFFFF) | hi; }
+        { s32 *r = o->text_color; *r = (*r & 0xFFFFFF) | hi; }
         { s32 *r = (s32 *)widget_get_color(p); *r = (*r & 0xFFFFFF) | hi; }
         { s32 *r = (s32 *)widget_get_color(q); *r = (*r & 0xFFFFFF) | hi; }
         switch (o->state) {
@@ -50,17 +50,17 @@ s32 message_box_update_boot_us(void *arg0) {
             s32 x;
             f32 f;
             zero = g;
-            x = (o->unk_1B4 >> 1) + 8;
+            x = (o->text_width >> 1) + 8;
             o->unk_19C = 8;
             o->unk_1A0 = 6;
-            o->unk_18C = ((o->unk_190 * 0x10) >> 1) + 6;
-            o->unk_188 = x;
+            o->half_height = ((o->line_count * 0x10) >> 1) + 6;
+            o->half_width = x;
             { f32 k; f32 t = ((f32)x - 40.0f) / 202.0f; k = 0.5675f; k *= t; widget3d_set_anim_time(q, k + 0.005f); }
             f = message_box_width_fraction_override_us;
             if (zero < f) {
                 widget3d_set_anim_time(q, f);
             }
-            g = ((f32)o->unk_18C - k14) / 152.0f;
+            g = ((f32)o->half_height - k14) / 152.0f;
             widget3d_set_anim_time(p, g * 0.85f + 0.03f);
             f = message_box_height_fraction_override_us;
             if (zero <= f) {
@@ -73,17 +73,17 @@ s32 message_box_update_boot_us(void *arg0) {
             s32 x;
             f32 f;
             zero = g;
-            x = (o->unk_1B4 >> 1) + 8;
+            x = (o->text_width >> 1) + 8;
             o->unk_19C = 8;
             o->unk_1A0 = 6;
-            o->unk_18C = ((o->unk_190 * 0x10) >> 1) + 6;
-            o->unk_188 = x;
+            o->half_height = ((o->line_count * 0x10) >> 1) + 6;
+            o->half_width = x;
             { f32 k; f32 t = ((f32)x - 40.0f) / 202.0f; k = 0.5675f; k *= t; widget3d_set_anim_time(q, k + 0.005f); }
             f = message_box_width_fraction_override_us;
             if (zero < f) {
                 widget3d_set_anim_time(q, f);
             }
-            g = ((f32)o->unk_18C - k14) / 152.0f;
+            g = ((f32)o->half_height - k14) / 152.0f;
             widget3d_set_anim_time(p, g * 0.85f + 0.03f);
             f = message_box_height_fraction_override_us;
             if (zero <= f) {

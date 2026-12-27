@@ -9,22 +9,22 @@
 /* localdecomp:start func_L40_003F1628 */
 #include "vu0.h"
 typedef struct {
-    /* 0x00 */ f32 unk_00;
-    /* 0x04 */ s16 unk_04;
+    /* 0x00 */ f32 current;
+    /* 0x04 */ s16 maximum;
     /* 0x06 */ u8 pad6[0x1A];
 } NetUnitHealth;
 typedef struct {
-    NetUnitHealth *unk_00;
+    NetUnitHealth *health_record;
     u8 pad4[0x1C];
-    u8 *unk_20;
+    u8 *bangles;
     u8 pad24[0xC];
-    f32 unk_30;
+    f32 health;
     u8 pad34[0x12C];
-    u8 unk_160[7];
+    u8 hit_block[7];
     u8 unk_167;
     u8 pad168[0x154];
-    s32 unk_2BC;
-    s32 unk_2C0;
+    s32 dead_frames;
+    s32 team;
 } NetUnitVars;
 typedef struct {
     u8 pad0[0x10];
@@ -35,7 +35,7 @@ typedef struct {
     u8 pad49[0xF];
     f32 unk_58;
     u8 pad5C[0x14];
-    s16 unk_70;
+    s16 attacker_index;
     u8 pad72[5];
     u8 unk_77;
     u8 pad78[0x30];
@@ -80,13 +80,13 @@ s32 unit_take_damage_common_us(struct Moby *a, NetUnitClass *b, void *c, s32 unu
     UnitIface *r;
 
     s = a->pvar;
-    p = s->unk_00;
-    w20 = s->unk_20;
+    p = s->health_record;
+    w20 = s->bangles;
     moby_colour_pulse_update_us(a);
-    if (s->unk_30 <= 0.0f) {
-        s->unk_2BC = s->unk_2BC + 1;
+    if (s->health <= 0.0f) {
+        s->dead_frames = s->dead_frames + 1;
     }
-    if (s->unk_2BC >= 0xC9 && a->state != 0x1C) {
+    if (s->dead_frames >= 0xC9 && a->state != 0x1C) {
         net_msg_send_destroy_us(c);
     }
     if (d != 0) {
@@ -100,7 +100,7 @@ s32 unit_take_damage_common_us(struct Moby *a, NetUnitClass *b, void *c, s32 unu
     if (t != 0) {
         obj = t->unk_20;
         if (obj != 0 && obj->oclass == 0x1849 && obj->pvar != 0) {
-            if (((UnitTakeDamageCommonVars *)obj->pvar)->unk_2C == s->unk_2C0) {
+            if (((UnitTakeDamageCommonVars *)obj->pvar)->unk_2C == s->team) {
                 t = 0;
             }
         }
@@ -114,7 +114,7 @@ s32 unit_take_damage_common_us(struct Moby *a, NetUnitClass *b, void *c, s32 unu
             }
             r = moby_class_interface(q)->fn4(q);
             if (r != 0) {
-                if (r->unk_14->fn1C(r, s->unk_2C0) != 0) {
+                if (r->unk_14->fn1C(r, s->team) != 0) {
                     t = 0;
                     a->hit = 0xFF;
                 }
@@ -122,7 +122,7 @@ s32 unit_take_damage_common_us(struct Moby *a, NetUnitClass *b, void *c, s32 unu
         }
         if (t != 0) {
             s->unk_167 = 0xC8;
-            func_003BF4F8(a, s->unk_160);
+            func_003BF4F8(a, s->hit_block);
             f2 = t->hit_amount;
             if (b->unk_A8 != 0.0f) {
                 if (t->unk_20 == 0 || a->oclass != ((struct Moby *)t->unk_20)->oclass) {
@@ -135,15 +135,15 @@ s32 unit_take_damage_common_us(struct Moby *a, NetUnitClass *b, void *c, s32 unu
 after:
     dist = moby_hit_damage_us(a, t);
     a->hit = 0xFF;
-    p->unk_00 = p->unk_00 - dist;
-    if (s->unk_30 <= 0.0f) {
+    p->current = p->current - dist;
+    if (s->health <= 0.0f) {
         if (moby_guber_kind(a) != 0 && a->state != b->state) {
             moby_set_state(a, b->state, b->substate);
             goto tail;
         }
     }
     if (t != 0) {
-        if (s->unk_30 * 0.01f < dist && a->state != 0x16) {
+        if (s->health * 0.01f < dist && a->state != 0x16) {
             moby_set_state(a, 0x16, -1);
         }
     }
@@ -152,13 +152,13 @@ tail:
         moby_bangles_break_by_health_us(a, w20, p);
     }
     if (dist != 0.0f) {
-        b->unk_70 = -1;
+        b->attacker_index = -1;
         if (t != 0 && t->unk_20 != 0) {
-            b->unk_70 = (t->unk_20 - moby_array_base_us) >> 8;
+            b->attacker_index = (t->unk_20 - moby_array_base_us) >> 8;
         }
         {
             s32 x;
-            if ((f32)p->unk_04 * b->unk_58 <= 0.0f) {
+            if ((f32)p->maximum * b->unk_58 <= 0.0f) {
                 x = 0x5A;
             } else {
                 x = 0x12C;

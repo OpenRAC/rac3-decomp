@@ -94,19 +94,19 @@ void vehicle_type0_update(struct Moby *moby) {
         moby->mode_flags |= 0x5020;
         if (lvl == 0x12) {
             f32 t = vehicle_type0_max_health_map18;
-            pvars->unk_30 = t;
-            pvars->unk_34 = t;
+            pvars->health = t;
+            pvars->max_health = t;
         } else if (lvl == 0x14) {
             f32 t = 200.0f;
-            pvars->unk_30 = t;
-            pvars->unk_34 = t;
+            pvars->health = t;
+            pvars->max_health = t;
         } else {
             f32 t = vehicle_type0_max_health;
-            pvars->unk_30 = t;
-            pvars->unk_34 = t;
+            pvars->health = t;
+            pvars->max_health = t;
         }
-        pvars->unk_3E = 3;
-        pvars->unk_40 = 0.95f;
+        pvars->life_state = 3;
+        pvars->aim_height = 0.95f;
         moby->draw_dist = 0x1FF;
         moby->update_dist = 0xFF;
         moby->pending_flags &= 0xE7;

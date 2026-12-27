@@ -12,8 +12,8 @@ typedef struct {
 } CornerColors;
 
 typedef struct {
-    /* 0x00 */ u32 unk_00;
-    /* 0x04 */ u32 unk_04;
+    /* 0x00 */ u32 page_and_kerning;
+    /* 0x04 */ u32 metrics;
 } FontGlyph;
 
 typedef struct {

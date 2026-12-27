@@ -37,12 +37,12 @@ void mp_clan_lobby_screen_refresh_us(MpClanLobbyHeaderScreen *this) {
     MpClanLobbyScreenRefreshMpClanRecord *net = ((struct MpLobbyContext *)mp_lobby_context_us)->clan;
     char *name;
 
-    timer_tick_us(&this->unk_3B8);
-    if (this->unk_3B8 > 0) {
+    timer_tick_us(&this->timer);
+    if (this->timer > 0) {
         return;
     }
     mp_clan_refresh_us(net, 0);
-    this->unk_3B8 = 0x384;
+    this->timer = 0x384;
     mp_menu_set_title(this, net->title);
     if (mp_clan_get_opponent(net, &a, &b) != 0) {
         name = mp_clan_find_by_id_us(net, b, a);

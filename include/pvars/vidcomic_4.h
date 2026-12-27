@@ -53,7 +53,7 @@ struct HomingOrbVars {
 struct HomingOrbExplodeVars {
     /* 0x00 */ u8 unk_00[0x14];
     /* 0x14 */ u8 light_handle[4];
-    /* 0x18 */ s32 unk_18;
+    /* 0x18 */ s32 timer;
     /* 0x1C */ u8 unk_1C[4];
     /* 0x20 */ s32 slot;
 };
@@ -63,7 +63,7 @@ struct HomingOrbLaunchVars {
     /* 0x00 */ u8 unk_00[0x10];
     /* 0x10 */ f32 unk_10;
     /* 0x14 */ u8 light_handle[4];
-    /* 0x18 */ s32 unk_18;
+    /* 0x18 */ s32 timer;
     /* 0x1C */ f32 angle;
     /* 0x20 */ s32 sound;
 };
@@ -83,7 +83,7 @@ struct LobbedBombVars {
     /* 0x20 */ vu0_v4 unk_20;
     /* 0x30 */ f32 arc_height;
     /* 0x34 */ f32 progress;
-    /* 0x38 */ s32 unk_38;
+    /* 0x38 */ s32 timer;
     /* 0x3C */ f32 unk_3C;
     /* 0x40 */ s32 unk_40;
     /* 0x44 */ f32 unk_44;
@@ -160,7 +160,7 @@ struct Vidcomic4RingBossVars {
     /* 0x050 */ u8 motion[0x10];
     /* 0x060 */ vu0_v4 velocity;
     /* 0x070 */ u8 unk_70[4];
-    /* 0x074 */ s32 unk_74;
+    /* 0x074 */ s32 timer;
     /* 0x078 */ s32 alive;
     /* 0x07C */ u8 unk_7C[4];
     /* 0x080 */ s32 unk_80;
@@ -201,12 +201,8 @@ struct Vidcomic4RingBossVars {
 
 /* Used by vidcomic4_boss_choose_attack, vidcomic4_boss_init and 20 more. */
 struct Vidcomic4BossVars {
-    /* 0x000 */ u8 unk_00[0x30];
-    /* 0x030 */ f32 unk_30;
-    /* 0x034 */ s16 unk_34;
-    /* 0x036 */ u8 unk_36[0xe];
-    /* 0x044 */ u8 damage;
-    /* 0x045 */ u8 unk_45[0x2b];
+    /* 0x000 */ struct EnemyBlocks blocks;
+    /* 0x030 */ struct DamageRecord damage_record;
     /* 0x070 */ struct ColourPulse pulse;
     /* 0x080 */ u8 unk_80[0x10];
     /* 0x090 */ f32 velocity_90;
@@ -217,7 +213,7 @@ struct Vidcomic4BossVars {
     /* 0x0A8 */ s32 timer_A8;
     /* 0x0AC */ u8 unk_AC[0x14];
     /* 0x0C0 */ s32 unk_C0;
-    /* 0x0C4 */ s32 unk_C4;
+    /* 0x0C4 */ s32 moby_index;
     /* 0x0C8 */ u8 unk_C8[8];
     /* 0x0D0 */ s32 unk_D0;
     /* 0x0D4 */ s32 unk_D4;
@@ -239,7 +235,7 @@ struct Vidcomic4BossVars {
     /* 0x114 */ s32 state2;
     /* 0x118 */ s32 unk_118;
     /* 0x11C */ s32 counter2;
-    /* 0x120 */ s32 unk_120;
+    /* 0x120 */ s32 timer;
     /* 0x124 */ s32 half_frames;
     /* 0x128 */ s32 cooldown;
     /* 0x12C */ s32 unk_12C;
@@ -280,9 +276,9 @@ struct Vidcomic4BossPickRetreatTargetVars {
 
 /* Used by vidcomic4_boss_state_fall. */
 struct Vidcomic4BossStateFallVars {
-    /* 0x000 */ u8 unk_00[0x44];
-    /* 0x044 */ u8 damage;
-    /* 0x045 */ u8 unk_45[0x4b];
+    /* 0x000 */ struct EnemyBlocks blocks;
+    /* 0x030 */ struct DamageRecord damage_record;
+    /* 0x070 */ u8 unk_70[0x20];
     /* 0x090 */ f32 velocity;
     /* 0x094 */ u8 unk_94[4];
     /* 0x098 */ f32 z_speed;

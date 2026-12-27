@@ -44,8 +44,8 @@ void splash_emitter_init(struct Moby *moby, SplashEmitterVars *pvars) {
     if (s->unk_09) {
         o->ground_z = raycast_down_height_front(&o->pos_x, 0, 0, 0.5f);
     }
-    if (s->unk_10 != -1) {
-        cuboid = cuboids + (s->unk_10 << 7);
+    if (s->cuboid_index != -1) {
+        cuboid = cuboids + (s->cuboid_index << 7);
         o->pos_x = cuboid->position.x;
         o->position_y = cuboid->position.y;
         vec_add_ab(&vec, cuboid, &cuboid->axes[1]);

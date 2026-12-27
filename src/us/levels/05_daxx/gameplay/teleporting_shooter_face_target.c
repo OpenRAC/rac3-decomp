@@ -13,8 +13,8 @@ void teleporting_shooter_face_target_us(struct Moby *object) {
     struct TeleportingShooterVars *vars = object->pvar;
     f32 direction;
     object->scale = object->pclass->scale * 0.5f;
-    direction = func_L05_00405B68(vars->unk_30.x - object->position.x,
-                                   vars->unk_30.y - object->position.y);
+    direction = func_L05_00405B68(vars->target_info.position.x - object->position.x,
+                                   vars->target_info.position.y - object->position.y);
     {
         f32 scale = 0.00014544411f;
         func_L05_0043E4A0(&object->rotation.z, vars->rate, direction,

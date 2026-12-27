@@ -62,7 +62,7 @@ void energy_l39_bolt_update(EnergyBoltMoby *moby) {
         pvars->unk_38 = pvars->unk_38 + pvars->unk_3C;
         vec_add_ba(&next_pos, &moby->pos, pvars);
         damage_info_fill(&damage_record, moby, pvars->damage_flags, pvars->damage, pvars);
-        damage_record.unk_1A = moby->unk_AA;
+        damage_record.unk_1A = moby->oclass;
         damage_record.shooter_id = pvars->shooter_id;
         damage_record.unk_18 = 0;
         damage_record.unk_19 = 1;
@@ -79,7 +79,7 @@ void energy_l39_bolt_update(EnergyBoltMoby *moby) {
                     push.w = 5627.9248f;
                     damage_info_fill(&hit_record, moby, pvars->damage_flags, pvars->damage, &push);
                     hit_record.unk_19 = 1;
-                    hit_record.unk_1A = moby->unk_AA;
+                    hit_record.unk_1A = moby->oclass;
                     hit_record.unk_14 = 0x10001;
                     hit_record.unk_18 = 0;
                     hit_record.shooter_id = pvars->shooter_id;
@@ -97,7 +97,7 @@ void energy_l39_bolt_update(EnergyBoltMoby *moby) {
                 push.w = 5627.9248f;
                 damage_info_fill(&hit_record, moby, pvars->damage_flags, pvars->damage, &push);
                 hit_record.unk_19 = 1;
-                hit_record.unk_1A = moby->unk_AA;
+                hit_record.unk_1A = moby->oclass;
                 hit_record.unk_18 = 0;
                 hit_record.shooter_id = pvars->shooter_id;
                 a = -1; if (mp_local_player != 0) { a = mp_local_player->team; }

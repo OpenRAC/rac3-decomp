@@ -61,12 +61,12 @@ void droid_spawner_tick(struct Moby *moby, struct DroidSpawnerVars *pvar, s32 ui
         pvar->reaction.flags &= 0xFFFC;
         pvar->reaction.state = 3;
         pvar->reaction.behavior = 0xFF;
-        pvar->reaction.start_animation = 0xFF;
-        pvar->reaction.unk_12 = 0xFF;
+        pvar->reaction.light_hit_sequence = 0xFF;
+        pvar->reaction.heavy_hit_sequence = 0xFF;
         pvar->reaction.heavy_hit_share = 0.0005f;
         pvar->reaction.light_hit_share = 0.0001f;
-        pvar->old_health = pvar->unk_2B4;
-        pvar->unk_3E = 1;
+        pvar->damage.health = pvar->unk_2B4;
+        pvar->damage.life_state = 1;
         pvar->unk_298 = 0;
         pos.q = *(vu0_q *)&moby->position;
         pos.f[2] += 1.0f;
@@ -93,13 +93,13 @@ void droid_spawner_tick(struct Moby *moby, struct DroidSpawnerVars *pvar, s32 ui
         moby_set_state(moby, 1, -1);
     }
     moby->mode_flags |= 0x1000;
-    old_health = pvar->old_health;
+    old_health = pvar->damage.health;
     hit_result = unit_take_hit_mp(moby, &pvar->reaction, 0);
-    if (old_health != pvar->old_health) {
+    if (old_health != pvar->damage.health) {
         moby_play_sound_mp(1, 0, moby);
     }
-    if (hit_result == 4 || pvar->old_health < 0.0f) {
-        if (moby_guber_kind(moby) != 0 || pvar->old_health < 0.0f) {
+    if (hit_result == 4 || pvar->damage.health < 0.0f) {
+        if (moby_guber_kind(moby) != 0 || pvar->damage.health < 0.0f) {
             net_msg_send_destroy(uid);
         }
     }
@@ -157,7 +157,7 @@ void droid_spawner_net_update(struct Moby *moby) {
     vu0_v4 zero;
 
     guber->team_code = ((DroidSpawnerTickView *)team_code_table)->unk_88[pvar->unk_290];
-    if (pvar->unk_3E == 2) {
+    if (pvar->damage.life_state == 2) {
         net_msg_send_destroy(uid);
         moby_guber_destroy(moby);
         moby->collision = 0;
@@ -201,9 +201,9 @@ void droid_spawner_net_update(struct Moby *moby) {
         if (moby->cur_seq != 1) {
             moby_anim_blend(moby, 1, 0, 8);
         }
-        walker_step_facing_point(moby, &((vu0_v4 *)map_path_table[pvar->unk_454])[pvar->unk_450 + 1]);
+        walker_step_facing_point(moby, &((vu0_v4 *)map_path_table[pvar->path_index])[pvar->unk_450 + 1]);
         s = fast_sin(pvar->unk_348 * 0.017453292f);
-        hover_z = pvar->unk_230 + 0.6f + droid_spawner_bob_height * s;
+        hover_z = pvar->walker.ground_z + 0.6f + droid_spawner_bob_height * s;
         pvar->unk_348 += droid_spawner_bob_rate;
         if (pvar->unk_348 >= 360.0f) {
             pvar->unk_348 = 0.0f;

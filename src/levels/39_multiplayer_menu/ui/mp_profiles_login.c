@@ -79,11 +79,11 @@ s32 mp_profiles_login(struct MpProfilesLoginScreen *screen, s32 profile)
     signed_in = mp_account_sign_in(mp_lobby_context->unk_30, key, (s32)account_name);
     do {
         if (signed_in) {
-            screen->unk_2B9 = 1;
+            screen->connected = 1;
             mp_news_chat_mode_zero(mp_lobby_context->service);
             mp_clan_refresh(mp_lobby_context->clan, 1);
             clan = mp_lobby_context->clan;
-            if (clan->unk_00 >= 0 && clan->unk_34) {
+            if (clan->clan_id >= 0 && clan->is_leader) {
                 mp_clan_set_opponent(clan, -1, -1);
             }
             mp_local_profile_assign(profile, 0);

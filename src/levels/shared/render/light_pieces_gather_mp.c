@@ -12,7 +12,7 @@ typedef struct {
 } V_0059EEB8;
 typedef struct {
     s16 unk_00;
-    s16 unk_02;
+    s16 offset;
     s16 unk_04;
     s16 unk_06;
     s16 unk_08;
@@ -61,12 +61,12 @@ void light_pieces_gather_mp(s32 light_index)
     if (cursor < end) {
         lists->unk_00 = 0;
         cursor = light_pieces_gather_ties(cursor, end, light_index, &light->unk_10);
-        lists->unk_02 = (cursor - lists->buf);
+        lists->offset = (cursor - lists->buf);
         if (*local_player_count_ptr >= 2) {
             for (i = 1; i < *local_player_count_ptr; i++) {
                 LitTieBoundsMp *dst = tie_bounds_views[i];
                 s16 *p = lists->buf + lists->unk_00;
-                for (j = 0; j < lists->unk_02; j++) {
+                for (j = 0; j < lists->offset; j++) {
                     s16 k = *p++;
                     dst[k].unk_1A = tie_bounds[k].unk_1A;
                 }

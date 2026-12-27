@@ -65,7 +65,7 @@ void arena_trail_enemy_update_us(struct Moby *o) {
         break;
     case 5:
         walker_step_in_place(o);
-        if (enemy_knockback_update(o, s->hit_block) & 2) {
+        if (enemy_knockback_update(o, &s->reaction.pulse.timer) & 2) {
             if (s->unk_25E != 0) {
                 arena_trail_enemy_set_state_us(o, 6);
             } else {
@@ -76,7 +76,7 @@ void arena_trail_enemy_update_us(struct Moby *o) {
     case 6:
         walker_step_in_place(o);
         if (enemy_group_token_take(s->controller, o) != 0) {
-            if (dist2_xy(&o->position, &s->unk_130) < 121.0f) {
+            if (dist2_xy(&o->position, &s->target_info.position) < 121.0f) {
                 arena_trail_enemy_set_state_us(o, 8);
             } else {
                 arena_trail_enemy_set_state_us(o, 7);
@@ -88,7 +88,7 @@ void arena_trail_enemy_update_us(struct Moby *o) {
     case 7:
         arena_trail_enemy_approach(o, 5.0f);
         if (enemy_group_token_take(s->controller, o) != 0) {
-            if (dist2_xy(&o->position, &s->unk_130) < 64.0f) {
+            if (dist2_xy(&o->position, &s->target_info.position) < 64.0f) {
                 arena_trail_enemy_set_state_us(o, 8);
             }
         } else {
@@ -99,18 +99,18 @@ void arena_trail_enemy_update_us(struct Moby *o) {
         arena_trail_enemy_approach(o, 1.5f);
         if (enemy_group_token_take(s->controller, o) != 0) {
             s2 = &o->position;
-            s3 = &s->unk_130;
+            s3 = &s->target_info.position;
             if (121.0f < dist2_xy(s2, s3)) {
-                s->unk_188 &= ~0x10;
+                s->walker_flags &= ~0x10;
                 arena_trail_enemy_set_state_us(o, 7);
-            } else if (timer_tick_short_us(&s->unk_564)) {
+            } else if (timer_tick_short_us(&s->timer)) {
                 if (dist2_xy(s2, s3) < 6.25f) {
                     s->unk_24C = arena_group_attack_order_next(o);
                     if (arena_group_may_attack(o)) arena_trail_enemy_set_state_us(o, 10);
                 }
             }
         } else {
-            s->unk_188 &= ~0x10;
+            s->walker_flags &= ~0x10;
             func_L03_0032D348_003AA4C0(o);
             arena_trail_enemy_set_state_us(o, 6);
         }
@@ -118,16 +118,16 @@ void arena_trail_enemy_update_us(struct Moby *o) {
     case 9:
         arena_trail_enemy_approach(o, 1.5f);
         if (enemy_group_token_take(s->controller, o) != 0) {
-            f = vec_distance_xy_us(&o->position, &s->unk_130);
+            f = vec_distance_xy_us(&o->position, &s->target_info.position);
             if (11.0f < f) {
-                s->unk_188 &= ~0x10;
+                s->walker_flags &= ~0x10;
                 func_L03_0032D348_003AA4C0(o);
                 arena_trail_enemy_set_state_us(o, 7);
             } else if (f < 2.5f) {
                 arena_trail_enemy_set_state_us(o, 10);
             }
         } else {
-            s->unk_188 &= ~0x10;
+            s->walker_flags &= ~0x10;
             func_L03_0032D348_003AA4C0(o);
             arena_trail_enemy_set_state_us(o, 6);
         }
@@ -136,7 +136,7 @@ void arena_trail_enemy_update_us(struct Moby *o) {
         f32 d = moby_anim_frame_number(o);
         walker_step_in_place(o);
         if (10.0f < d) {
-            q = &s->unk_564;
+            q = &s->timer;
             *q = *q + 1;
             if (!odd16_AA4C0(*q)) arena_trail_enemy_record_trails(o);
             draw_callback2_add(arena_trail_enemy_draw_trails, o);
@@ -147,14 +147,14 @@ void arena_trail_enemy_update_us(struct Moby *o) {
             if (s->unk_566 != 0) {
                 arena_trail_enemy_set_state_us(o, 0xC);
             } else {
-                s->unk_564 = 0x3C;
+                s->timer = 0x3C;
                 arena_trail_enemy_set_state_us(o, 6);
             }
         }
         break;
     }
     case 11: {
-        q = &s->unk_564;
+        q = &s->timer;
         *q = *q + 1;
         if (!odd16_AA4C0(*q)) arena_trail_enemy_record_trails(o);
         draw_callback2_add(arena_trail_enemy_draw_trails, o);
@@ -166,7 +166,7 @@ void arena_trail_enemy_update_us(struct Moby *o) {
                 if (o->cur_seq != 8) moby_anim_blend_us(o, 8, 0, 0xC);
                 arena_trail_enemy_set_state_us(o, 0xC);
             } else {
-                s->unk_564 = 0x3C;
+                s->timer = 0x3C;
                 if (o->cur_seq != 3) moby_anim_blend_us(o, 3, 0, 0xC);
                 moby_set_state(o, 6, -1);
             }
@@ -176,7 +176,7 @@ void arena_trail_enemy_update_us(struct Moby *o) {
     case 12:
         arena_trail_enemy_approach(o, 4.0f);
         if (o->anim_flags & 2) {
-            s->unk_188 &= ~0x10;
+            s->walker_flags &= ~0x10;
             arena_trail_enemy_set_state_us(o, 6);
         }
         break;

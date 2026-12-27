@@ -51,9 +51,9 @@ extern f32 vec_distance(void *, void *);
 s32 moving_l17_platform_nearer_end(struct Moby *moby) {
     struct MovingPlatformNearerVars *pvars = moby->pvar;
     s32 result;
-    if (pvars->unk_C0 != -1) {
+    if (pvars->cuboid_index != -1) {
         f32 start_distance = vec_distance(hero_position, &pvars->unk_70);
-        f32 end_distance = vec_distance(hero_position, cuboids_crash_site + (pvars->unk_C0 << 7) + 0x30);
+        f32 end_distance = vec_distance(hero_position, cuboids_crash_site + (pvars->cuboid_index << 7) + 0x30);
         result = 0;
         if (!(end_distance < start_distance)) result = 1;
         return result;

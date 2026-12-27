@@ -28,7 +28,7 @@ struct Moby *obani_timed_blast_shot_spawn(struct ObaniTimedBlastMember *owner, s
         moby->rotation = owner->rotation;
         vec_set_length(&offset, &owner->unk_E0, 0.25f);
         vec_add_ab(&moby->position, &offset, &moby->position);
-        pvars->unk_00 = owner->unk_C0;
+        pvars->unk_00 = owner->matrix;
         pvars->unk_14 = (s32) ((f32) arg1 + (f32) arg1);
     }
     return moby;

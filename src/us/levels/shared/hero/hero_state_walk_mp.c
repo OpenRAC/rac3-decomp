@@ -77,7 +77,7 @@ void hero_state_walk_mp_us(HeroWalkView *s) {
 
     c = 0;
     d = s->ground_z_2C0 - s->unk_A8;
-    if (s->unk_2C8 != 0 && d < 0.25f) {
+    if (s->in_water_frames != 0 && d < 0.25f) {
         c = 1;
     }
     if (d < 0.5f || c != 0) {
@@ -95,7 +95,7 @@ void hero_state_walk_mp_us(HeroWalkView *s) {
         f32 x;
 
         if (s->flat_speed < 0.028333336f) {
-            s->unk_142C = 1;
+            s->run_turning = 1;
             if (2.0943952f < fabs_asm(s->yaw_error) && s->stick_mag == 1.0f) {
                 s->skid = 1;
             }
@@ -104,15 +104,15 @@ void hero_state_walk_mp_us(HeroWalkView *s) {
         if (1.9198622f < angle_between_us(x, pad_stick_angle_back(7, s->unk_2534)) &&
             1.2217305f < fabs_asm(s->yaw_error) && s->stick_mag == 1.0f) {
             s->skid = 1;
-            s->unk_142C = 1;
+            s->run_turning = 1;
         }
         if (fabs_asm(s->yaw_error) < 0.08726646f) {
-            s->unk_142C = 0;
+            s->run_turning = 0;
         }
     }
     if (s->unk_324 < 3 && 1.5707964f < fabs_asm(s->yaw_error) && s->lockon_strafe_back != 0) {
         s->skid = 1;
-        s->unk_142C = 1;
+        s->run_turning = 1;
     }
     if (s->skid != 0 && fabs_asm(s->yaw_error) < 0.06981317f) {
         s->skid = 0;
@@ -212,7 +212,7 @@ void hero_state_walk_mp_us(HeroWalkView *s) {
         s->target_speed = s->target_speed * k;
     }
     hero_approach_speed_mp(s, a0, a1);
-    if (s->unk_142C != 0 || ((s->lockon_strafing != 0 ||
+    if (s->run_turning != 0 || ((s->lockon_strafing != 0 ||
          (s->look_cam_mode == 1 && pad_pressed_within(0x28, 2, 0, s->unk_2534) != 0 &&
           hero_held_item_mp(s) != 10)) &&
         (get_state_0064BC28(&s->state) ^ 0x10) != 0)) {

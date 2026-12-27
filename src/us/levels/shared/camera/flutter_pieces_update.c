@@ -77,7 +77,7 @@ void flutter_pieces_update_us(struct Moby *m) {
             struct FlutterPiecesPiece *q = (u8 *)p + i * 0x60;
             q->angle = fast_atan2_us(q->unk_10.x, q->unk_10.y);
             q->unk_44 = 3.1415927f;
-            q->unk_54 = 1;
+            q->state = 1;
             q->timer = (rand_int_us(10, 20));
             break;
         }
@@ -92,7 +92,7 @@ void flutter_pieces_update_us(struct Moby *m) {
                 q->point.z -= radius * 0.5f;
                 q->unk_58 = 1.5707964f;
                 q->unk_5C = 3.1415927f / (w + w);
-                q->unk_54 = 2;
+                q->state = 2;
                 q->timer = 1200;
             }
             break;
@@ -120,7 +120,7 @@ void flutter_pieces_update_us(struct Moby *m) {
             vec_add_ab(q, &temp, q);
             if (fabs_asm(angle) < 0.1f) q->unk_58 = rand_range_us(30.0f, 60.0f) * 0.017453292f;
             if (q->unk_00.z < p->unk_3D4 || timer_tick_us(&q->timer)) {
-                q->unk_54 = 3;
+                q->state = 3;
                 q->timer = 60;
             }
             break;
@@ -131,7 +131,7 @@ void flutter_pieces_update_us(struct Moby *m) {
             q->unk_55 = ((f32)q->timer / 60.0f) * 127.0f;
             if (timer_tick_us(&q->timer)) {
                 q->timer = 0;
-                q->unk_54 = 4;
+                q->state = 4;
             }
             break;
         }

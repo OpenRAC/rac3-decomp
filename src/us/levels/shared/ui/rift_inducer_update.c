@@ -26,7 +26,7 @@ extern u8 D_L01_002B3AC0_00372990[];
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0x10];
-    /* 0x10 */ f32 unk_10;
+    /* 0x10 */ f32 scale;
 } RiftInducerUpdateData;
 
 
@@ -97,7 +97,7 @@ void rift_inducer_update_us(struct Moby *obj)
         *(vu0_q *)&delta=*(vu0_q *)&((struct Moby *)target)->position;
         data=moby_damage_record_us(target);
         if(data) {
-            vec_scale_us(&delta,target+0xE0,data->unk_10);
+            vec_scale_us(&delta,target+0xE0,data->scale);
             vec_add_ba(&delta, &delta, target + 0x10);
         }
     }

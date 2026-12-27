@@ -10,12 +10,12 @@
 #include "vu0.h"
 
 typedef struct SoundEmitterBoxUpdateBoxSoundDef {
-    f32 unk_00;
-    f32 unk_04;
+    f32 near_distance;
+    f32 far_distance;
     u8 pad8[4];
     s32 volume;
     u8 pad10[8];
-    u8 unk_18;
+    u8 flags;
     u8 pad19[7];
 } SoundEmitterBoxUpdateBoxSoundDef;
 
@@ -79,7 +79,7 @@ void sound_emitter_box_update_mp_us(struct SoundEmitterBoxRecord *self) {
     }
     ent = (SoundEmitterBoxUpdateBoxSoundDef *)(sub->unk_00 * 32 + mp_level_sound_defs_us);
     flags = 0;
-    if (ent->unk_18) flags |= 4;
+    if (ent->flags) flags |= 4;
     if (inside == 1) {
         {
             s32 idx = sub->unk_10;
@@ -113,7 +113,7 @@ void sound_emitter_box_update_mp_us(struct SoundEmitterBoxRecord *self) {
     vec_add_ba(&v, &v, &self->unk_40);
     vec_sub_ba(&w, view_camera_mp_us, &v);
     len = vec_length_us(&w);
-    if (ent->unk_04 < len) {
+    if (ent->far_distance < len) {
         {
             s32 idx = sub->unk_10;
             struct SoundSlot *slot;
@@ -135,7 +135,7 @@ void sound_emitter_box_update_mp_us(struct SoundEmitterBoxRecord *self) {
         }
         sub->sound = -1;
     } else {
-        scale = len * (scale / (ent->unk_04 - ent->unk_00));
+        scale = len * (scale / (ent->far_distance - ent->near_distance));
     }
     if (scale < 0.2f) {
         f32 t = (0.2f - scale) * 5.0f;

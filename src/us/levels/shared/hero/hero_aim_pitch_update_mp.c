@@ -40,7 +40,7 @@ void hero_aim_pitch_update_mp_us(struct HeroAimPitchRecord *g) {
     s32 x1;
     s32 v;
 
-    g->unk_1A08 = 0;
+    g->wading = 0;
     {
         AimPitchScrambleBuf buf;
         u8 *p = g->unk_1A17;
@@ -63,40 +63,40 @@ void hero_aim_pitch_update_mp_us(struct HeroAimPitchRecord *g) {
         }
     }
     if (x1 == 0) return;
-    if (g->unk_348 != 0) return;
-    if (g->unk_1A0B != 0) return;
+    if (g->timer != 0) return;
+    if (g->no_firing != 0) return;
     ang = 0.0f;
     tmp = ang;
     hero_sequence_forced_pitch_mp(g, (((HeroAimPitchUpdateMpData *)g)->unk_2524)[0x43], &tmp);
     if (tmp != ang) return;
-    lim = g->unk_1A08 ? 1.5999999f : 1.3f;
-    sc = g->unk_1A07 ? 0.7f : 0.57f;
-    if (g->unk_1310 == 2) {
-        ang = angle_add_us(g->unk_1200, 0.17453292f);
+    lim = g->wading ? 1.5999999f : 1.3f;
+    sc = g->firing ? 0.7f : 0.57f;
+    if (g->look_cam_mode == 2) {
+        ang = angle_add_us(g->look_cam_pitch, 0.17453292f);
         if (ang > 0.34906584f) ang = 0.34906584f;
         if (ang < -1.3962634f) ang = -1.3962634f;
         if (g->unk_1A05 != 0) ang = angle_add_us(ang, -0.15707964f);
     } else {
         if (hero_probe_forward_mp(g, 0, sc, lim)) {
-            if (!(g->unk_1A07 && coll_hit_moby_mp_us && moby_is_class_type_9_mp(coll_hit_moby_mp_us))) {
+            if (!(g->firing && coll_hit_moby_mp_us && moby_is_class_type_9_mp(coll_hit_moby_mp_us))) {
                 ang = vec_distance_us(g->unk_A0, coll_hit_point_mp_us);
-                ang = (1.3f - (ang - g->unk_1F4)) / 1.3f * 1.25f * -1.2217305f;
+                ang = (1.3f - (ang - g->radius)) / 1.3f * 1.25f * -1.2217305f;
                 if (ang > -0.5235988f) ang = -0.5235988f;
                 if (ang < -1.2217305f) ang = -1.2217305f;
             }
-            g->unk_1A08 = 1;
+            g->wading = 1;
         }
-        if (g->unk_1310 == 1) {
+        if (g->look_cam_mode == 1) {
             f32 lo = -1.3962634f;
             f32 hi = 0.34906584f;
-            if (g->unk_1A08 == 0 || g->unk_1200 < ang) {
-                ang = g->unk_1200;
+            if (g->wading == 0 || g->look_cam_pitch < ang) {
+                ang = g->look_cam_pitch;
                 if (ang > hi) {
                     ang = hi;
                 } else if (ang < lo) {
                     ang = lo;
                 }
-                g->unk_1A08 = 0;
+                g->wading = 0;
                 v = hero_held_item_mp(g);
                 if (g->unk_1A05 != 0) {
                     ang = angle_add_us(ang, -0.1134464f);
@@ -136,7 +136,7 @@ void hero_aim_pitch_update_mp_us(struct HeroAimPitchRecord *g) {
         f2 = ang * -0.00997331f;
         if (f2 > 0.6981317f) f2 = 0.6981317f;
     }
-    if (g->unk_1310 == 2) {
+    if (g->look_cam_mode == 2) {
         g->unk_E34 = 0.3f;
         g->unk_E38 = 0.9f;
     } else {
@@ -144,7 +144,7 @@ void hero_aim_pitch_update_mp_us(struct HeroAimPitchRecord *g) {
         g->unk_E38 = 0.3f;
     }
     g->unk_DF4 = ang;
-    g->unk_DF0 = f2;
+    g->fall_tilt = f2;
     {
         s32 x3;
         AimPitchScrambleBuf buf;
@@ -170,7 +170,7 @@ void hero_aim_pitch_update_mp_us(struct HeroAimPitchRecord *g) {
             g->unk_D84 = g->unk_E34;
             g->unk_D88 = g->unk_E38;
             g->unk_D44 = g->unk_DF4;
-            g->unk_D40 = g->unk_DF0;
+            g->unk_D40 = g->fall_tilt;
         }
     }
 }

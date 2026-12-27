@@ -18,7 +18,7 @@
 extern void nav_try_direct_goal(struct Moby *moby, struct Moby *other);
 extern s32 nav_check_drop_ahead(void *, void *);
 extern f32 vec_distance_xy_us(void *, void *);
-extern void nav_find_waypoint(struct OrderActor *a0, struct GoalRecord *a1, s32 a2, s32 a3, f32 f12);
+extern void nav_find_waypoint(struct OrderActor *a0, struct NavGoal *a1, s32 a2, s32 a3, f32 f12);
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0x10];
@@ -29,53 +29,53 @@ typedef struct {
 /* Runs one frame of a moby's way to its goal: checks for a drop, follows a goal moby, and
    searches for a new waypoint when the goal has moved, the waypoint is reached or it has gone
    stale. */
-void nav_goal_update_us(struct OrderActor *a, struct GoalRecord *s, s32 a2, s32 a3) {
+void nav_goal_update_us(struct OrderActor *a, struct NavGoal *s, s32 a2, s32 a3) {
     vu0_q tmp;
     NavGoalUpdateData *p;
     u8 *s2;
 
-    s->unk_58 = nav_check_drop_ahead(a, s);
+    s->drop_ahead = nav_check_drop_ahead(a, s);
     if (a2 == 0 && a3 == 0) {
         nav_try_direct_goal((struct Moby *)a, (struct Moby *)s);
     }
-    p = (u8 *)s->temp_a0_2;
+    p = (u8 *)s->goal_moby;
     if (p != 0) {
-        *(vu0_q *)&s->goal_point = p->unk_10;
+        *(vu0_q *)&s->goal = p->unk_10;
         tmp = p->unk_10;
     } else {
-        tmp = *(vu0_q *)&s->goal_point;
+        tmp = *(vu0_q *)&s->goal;
     }
-    if (s->goal_point.x == 0.0f && s->goal_point.y == 0.0f) {
+    if (s->goal.x == 0.0f && s->goal.y == 0.0f) {
         return;
     }
-    if (vec_distance_xy_us(&s->goal_point2, &tmp) > 1.0f) {
-        s->goal = s->goal_point;
-        s->goal_point2 = s->goal_point;
+    if (vec_distance_xy_us(&s->searched_goal, &tmp) > 1.0f) {
+        s->waypoint = s->goal;
+        s->searched_goal = s->goal;
         nav_find_waypoint(a, s, a2, a3, 12.0f);
-        s->position = a->position;
-        s->unk_40 = 0;
+        s->search_position = a->position;
+        s->stuck_frames = 0;
     }
     s2 = &a->position;
     if (vec_distance_xy_us(s2, s) < 0.75f) {
-        s->goal = s->goal_point;
-        s->goal_point2 = s->goal_point;
+        s->waypoint = s->goal;
+        s->searched_goal = s->goal;
         nav_find_waypoint(a, s, a2, a3, 12.0f);
-        s->position = a->position;
-        s->unk_40 = 0;
+        s->search_position = a->position;
+        s->stuck_frames = 0;
     }
-    if (vec_distance_xy_us(s2, &s->position) > 8.0f) {
-        s->goal = s->goal_point;
-        s->goal_point2 = s->goal_point;
+    if (vec_distance_xy_us(s2, &s->search_position) > 8.0f) {
+        s->waypoint = s->goal;
+        s->searched_goal = s->goal;
         nav_find_waypoint(a, s, a2, a3, 12.0f);
-        s->position = a->position;
-        s->unk_40 = 0;
+        s->search_position = a->position;
+        s->stuck_frames = 0;
     }
-    if (s->unk_40 >= 8) {
-        s->goal = s->goal_point;
-        s->goal_point2 = s->goal_point;
+    if (s->stuck_frames >= 8) {
+        s->waypoint = s->goal;
+        s->searched_goal = s->goal;
         nav_find_waypoint(a, s, a2, a3, 12.0f);
-        s->position = a->position;
-        s->unk_40 = 0;
+        s->search_position = a->position;
+        s->stuck_frames = 0;
     }
 }
 /* localdecomp:end func_L01_00455C88 */

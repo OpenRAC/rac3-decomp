@@ -56,10 +56,10 @@ void hero_body_layers_update_mp_us(HeroBodyLayersState *g) {
                 } else {
                     s32 v = hero_layer_sequence_or_default_mp(g, g->pl, g->pl->unk_42[1]);
                     s32 a;
-                    if (g->unk_620 < 0) {
-                        a = 1.0f / g->unk_614;
+                    if (g->anim_blend_curve < 0) {
+                        a = 1.0f / g->anim_key_rate;
                     } else {
-                        a = hero_anim_layer_blend_ticks_us[g->unk_620];
+                        a = hero_anim_layer_blend_ticks_us[g->anim_blend_curve];
                     }
                     ((void (*)(u8 *, s32, s32, s32, s32, s32))hero_anim_layer_create_mp)((u8 *)g, i, flag8, v, g->pl->keyframe, a);
                 }
@@ -122,10 +122,10 @@ void hero_body_layers_update_mp_us(HeroBodyLayersState *g) {
                 if (o->unk_33 == 0) {
                     s32 a;
                     o->unk_33 = 1;
-                    if (g->unk_620 < 0) {
-                        a = 1.0f / g->unk_614;
+                    if (g->anim_blend_curve < 0) {
+                        a = 1.0f / g->anim_key_rate;
                     } else {
-                        a = hero_anim_layer_blend_ticks_us[g->unk_620];
+                        a = hero_anim_layer_blend_ticks_us[g->anim_blend_curve];
                     }
                     moby_anim_layer_blend_from_pose((u8 *)g->pl, (u8 *)o, v, g->pl->keyframe, a, 0);
                     if (fg != 0) {
@@ -133,10 +133,10 @@ void hero_body_layers_update_mp_us(HeroBodyLayersState *g) {
                     }
                 } else if (o->unk_22[1] != v && diff) {
                     s32 a;
-                    if (g->unk_620 < 0) {
-                        a = 1.0f / g->unk_614;
+                    if (g->anim_blend_curve < 0) {
+                        a = 1.0f / g->anim_key_rate;
                     } else {
-                        a = hero_anim_layer_blend_ticks_us[g->unk_620];
+                        a = hero_anim_layer_blend_ticks_us[g->anim_blend_curve];
                     }
                     moby_anim_layer_blend_from_pose((u8 *)g->pl, (u8 *)o, v, g->pl->keyframe, a, 0);
                 } else if (!diff) {
@@ -162,10 +162,10 @@ void hero_body_layers_update_mp_us(HeroBodyLayersState *g) {
                     }
                 } else if (o->unk_22[1] != v && fg != 0) {
                     s32 a;
-                    if (g->unk_620 < 0) {
-                        a = 1.0f / g->unk_614;
+                    if (g->anim_blend_curve < 0) {
+                        a = 1.0f / g->anim_key_rate;
                     } else {
-                        a = hero_anim_layer_blend_ticks_us[g->unk_620];
+                        a = hero_anim_layer_blend_ticks_us[g->anim_blend_curve];
                     }
                     moby_anim_layer_blend_from_pose((u8 *)g->pl, (u8 *)o, v, g->pl->keyframe, a, 0);
                 }

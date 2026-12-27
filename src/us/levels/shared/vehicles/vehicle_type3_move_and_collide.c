@@ -56,8 +56,8 @@ s32 vehicle_type3_move_and_collide_us(struct Moby *a0, VehicleType3MoveAndCollid
         s32 k = collision_hit_material_us();
         if (coll_result_mp_us.moby == 0 || coll_result_mp_us.moby->oclass != 0x10C4) {
             if (k == 13 || k == 3 || k == 11) {
-                if (s->unk_308 > 0.0f) {
-                    s->unk_308 = 0.0f;
+                if (s->health > 0.0f) {
+                    s->health = 0.0f;
                     vehicle_guber_event_new(s, 0xFFFFFFFF, 6, net_host_client_index_us[0]);
                 }
             }
@@ -104,8 +104,8 @@ s32 vehicle_type3_move_and_collide_us(struct Moby *a0, VehicleType3MoveAndCollid
         s32 k = collision_hit_material_us();
         if (coll_result_mp_us.moby == 0 || coll_result_mp_us.moby->oclass != 0x10C4) {
             if (k == 13 || k == 3 || k == 11) {
-                if (s->unk_308 > 0.0f) {
-                    s->unk_308 = 0.0f;
+                if (s->health > 0.0f) {
+                    s->health = 0.0f;
                     vehicle_guber_event_new(s, 0xFFFFFFFF, 6, net_host_client_index_us[0]);
                 }
             }
@@ -117,13 +117,13 @@ s32 vehicle_type3_move_and_collide_us(struct Moby *a0, VehicleType3MoveAndCollid
         }
         vec_set_length_us(&n, &coll_result_mp_us.normal, 1.0f);
         if (n.z > 0.5f) {
-            s->unk_300 = 0;
+            s->airborne = 0;
         } else {
-            s->unk_300 = 1;
+            s->airborne = 1;
         }
     } else {
         *pos = q;
-        s->unk_300 = 1;
+        s->airborne = 1;
     }
     pos->z = pos->z + c - b;
     return 0;

@@ -24,20 +24,20 @@ struct O_004252F8 {
     u8 pad0[0x14];
     VT_004252F8 *vt;
     u8 pad18[0x28 - 0x18];
-    s32 unk_28;
+    s32 team;
 };
 
 
 typedef struct {
     u8 pad0[0x30];
-    f32 unk_30;
-    s16 unk_34;
+    f32 health;
+    s16 max_health;
     u8 pad36[2];
     u8 unk_38;
     u8 pad39[0x3E - 0x39];
-    u8 unk_3E;
+    u8 life_state;
     u8 pad3F[0x70 - 0x3F];
-    u8 unk_70[0x10];
+    u8 pulse[0x10];
     u8 unk_80[0x70];
     f32 unk_F0;
     u8 padF4[0x100 - 0xF4];
@@ -62,10 +62,10 @@ typedef struct {
     f32 unk_254;
     f32 unk_258;
     f32 unk_25C;
-    u8 unk_260[0x10];
+    u8 colors[0x10];
     s32 unk_270;
     u8 pad274[0x27C - 0x274];
-    s32 unk_27C;
+    s32 team;
     s32 slot;
     s32 unk_284;
     s32 unk_288;
@@ -218,10 +218,10 @@ void gatling_turret_update_us(struct Moby *m) {
     }
     s = gatling_team_from_light(v);
     if (m->state != 0) {
-        if (s != v->unk_27C) {
+        if (s != v->team) {
             p = moby_get_guber(m);
-            v->unk_27C = s;
-            p->unk_28 = s;
+            v->team = s;
+            p->team = s;
         }
         gatling_turret_check_target_alive(m);
         if (m->state != 0 && m->state != 5) {
@@ -231,7 +231,7 @@ void gatling_turret_update_us(struct Moby *m) {
         }
     }
     if (m->state != 5) {
-        moby_colour_pulse_update_us(m, v->unk_70);
+        moby_colour_pulse_update_us(m, v->pulse);
     }
 
     switch (m->state) {
@@ -266,8 +266,8 @@ void gatling_turret_update_us(struct Moby *m) {
         } else {
             O_004252F8 *a = moby_make_guber(m, -1, 1);
             p = moby_get_guber(m);
-            v->unk_27C = s;
-            a->unk_28 = s;
+            v->team = s;
+            a->team = s;
             v->unk_2A0 = 0;
             if (p->vt->check(p, 0)) {
                 m->pending_flags = (m->pending_flags | 0x10) & ~0x8;
@@ -286,7 +286,7 @@ void gatling_turret_update_us(struct Moby *m) {
                 q->d = 0;
                 q->b = -1;
             }
-            v->unk_3E = 3;
+            v->life_state = 3;
             v->unk_234 = 0;
             m->mode_flags |= 0x4000;
             fill_words_us(v->unk_80, 0, 0x80);
@@ -299,7 +299,7 @@ void gatling_turret_update_us(struct Moby *m) {
                 f32 r = v->unk_254 * 0.75f;
                 v->unk_258 = r * r;
             }
-            v->unk_30 = v->unk_34;
+            v->health = v->max_health;
             v->unk_F0 = 1.0f;
             v->unk_170 = 1.0f;
             v->slot = -1;
@@ -344,7 +344,7 @@ void gatling_turret_update_us(struct Moby *m) {
             sound_stop_mp(v->slot);
         }
         v->slot = -1;
-        v->unk_38 = v->unk_27C;
+        v->unk_38 = v->team;
         gatling_aim_step_us(m);
         gatling_turret_take_hit(m);
         break;
@@ -470,8 +470,8 @@ void gatling_turret_update_us(struct Moby *m) {
             tmp = info.pos;
             at = info.pos;
             vec_add_ab(&ray.end, &tmp, &ray.dir);
-            laser_bolt_spawn_us(&tmp, &ray, m, 4, v->unk_260, -1, 0xFFFFFFFF, D_L40_00247940_004252F8,
-                              v->unk_25C + siege_match_state_us.unk_1F8[v->unk_27C] * 2.5f);
+            laser_bolt_spawn_us(&tmp, &ray, m, 4, v->colors, -1, 0xFFFFFFFF, D_L40_00247940_004252F8,
+                              v->unk_25C + siege_match_state_us.unk_1F8[v->team] * 2.5f);
             particle_spawn_sparkle(&at, 9, D_L40_00247944_004252F8 * 7.0f, 0.1f, 0xBF204080, 2, 1, ranger_debris_pieces_us, 0.0f, 1);
             particle_spawn_sparkle(&at, 9, D_L40_00247944_004252F8 * 5.0f, 0.1f, 0xBF2040A0, 2, -1, ranger_debris_pieces_us, 0.0f, 1);
             particle_spawn_sparkle(&at, 9, D_L40_00247944_004252F8 * 3.5f, 0.1f, 0xC0FFFFFF, 2, 1, ranger_debris_pieces_us, 0.0f, 1);
@@ -484,7 +484,7 @@ void gatling_turret_update_us(struct Moby *m) {
             f32 r = D_L40_00247948_004252F8 * D_L40_00247948_004252F8;
             if (vec_distance_squared(&pos, v->unk_230 + 0x10) < r) {
                 ball_damage_pushed(m, v->unk_230 + 0x10, 0x10001, 1, 1, 0, 0.5f,
-                                  v->unk_25C + siege_match_state_us.unk_1F8[v->unk_27C] * 2.5f, 1.0f);
+                                  v->unk_25C + siege_match_state_us.unk_1F8[v->team] * 2.5f, 1.0f);
             }
         }
         break;

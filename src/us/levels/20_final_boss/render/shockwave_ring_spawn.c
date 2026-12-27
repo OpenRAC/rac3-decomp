@@ -48,7 +48,7 @@ ShockwaveRingMobyUs *shockwave_ring_spawn_us(struct Moby *parent, f32 *dir, vu0_
         if (m->parent != 0) {
             r = moby_damage_record_us((s32)m->parent);
             if (r != 0) {
-                scale = r->unk_16;
+                scale = r->damage3;
             }
         }
         class_sound_play(0x12, 0, m, 0x1AFD);

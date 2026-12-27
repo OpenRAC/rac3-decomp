@@ -10,10 +10,10 @@
 typedef struct {
     /* 0x00 */ u8 unk_00[0x28];
     /* 0x28 */ ShotImpactOwner *unk_28;
-    /* 0x2C */ u8 unk_2C;
+    /* 0x2C */ u8 frames_to_impact;
     /* 0x2D */ u8 timer;
     /* 0x2E */ u8 unk_2E[2];
-    /* 0x30 */ vu0_v4 unk_30;
+    /* 0x30 */ vu0_v4 impact_point;
 } ShotImpactPvars;
 
 extern struct Moby *coll_hit_moby_mp_us __attribute__((section(".data")));
@@ -51,8 +51,8 @@ void vehicle_shot_predict_impact_us(struct Moby *m) {
             }
             {
                 f32 d = vec_distance_us(&m->position, &coll_hit_point_mp_us);
-                v->unk_30 = coll_hit_point_mp_us;
-                v->unk_2C = d / len;
+                v->impact_point = coll_hit_point_mp_us;
+                v->frames_to_impact = d / len;
             }
         }
         player_moby_lists_coll_off();

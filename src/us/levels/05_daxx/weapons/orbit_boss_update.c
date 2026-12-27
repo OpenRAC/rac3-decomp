@@ -116,7 +116,7 @@ void orbit_boss_update_us(struct Moby *m)
             q->mode_flags = (q->mode_flags | 0x41) & ~0x1000;
             moby_sounds_stop(q, 1);
         }
-        o2 = (u8 *)moby_array_base_daxx_us + (v->unk_2A8 << 8);
+        o2 = (u8 *)moby_array_base_daxx_us + (v->moby_index << 8);
         o2->mode_flags &= ~0x41;
         o2->mode_flags |= o2->pclass->mode_flags & 0x1000;
         o2->collision = o2->pclass->collision;

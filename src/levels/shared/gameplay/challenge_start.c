@@ -28,7 +28,7 @@ typedef struct {
     u8 pad0[0x10];
     s32 unk_10;
     u8 pad14[4];
-    s32 unk_18;
+    s32 moby_index;
     u8 pad1C[0x2C - 0x1C];
     f32 unk_2C;
     s32 unk_30;
@@ -137,7 +137,7 @@ void challenge_start(struct Moby *moby, void *vars) {
         }
     }
     if (terminal_vars->unk_30 == 0) {
-        challenge_round_start(moby_array + (terminal_vars->unk_18 << 8));
+        challenge_round_start(moby_array + (terminal_vars->moby_index << 8));
     }
     if (terminal_vars->track != -1) {
         music_request_track(terminal_vars->track, -1);

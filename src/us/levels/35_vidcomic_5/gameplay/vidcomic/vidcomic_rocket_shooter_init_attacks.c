@@ -23,7 +23,7 @@ typedef struct {
     f32 db;
     u8 pad10[8];
     s32 timer_19_c;
-    s32 unk_1C;
+    s32 kind;
 } VidcomicRocketAttackChoice;
 
 /* Chooses the enemy's next attack (random or in turn), works out the angles from its point 2 to
@@ -40,7 +40,7 @@ void vidcomic_rocket_shooter_pick_attack_us(struct Moby *m) {
         v->attack = (v->attack + 1) % v->attack_count;
     }
     e = (VidcomicRocketAttackChoice *)&v->unk_FC[4] + v->attack;
-    if (e->unk_1C != 2) {
+    if (e->kind != 2) {
         moby_point_position_us(m, 2, &d);
         vec_sub_ba(&d, cuboid_table_vidcomic_l35_us + e->a * 128 + 0x30, &d);
         e->da = vec_angle_xz(&d);

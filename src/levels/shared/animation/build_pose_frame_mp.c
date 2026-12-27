@@ -16,7 +16,7 @@ typedef struct {
     s16 unk_02;
     s16 unk_04;
     s16 unk_06;
-    s16 unk_08;
+    s16 rotation_bytes;
     s16 scale_count;
     s16 unk_0C;
     s16 translation_count;
@@ -30,7 +30,7 @@ extern u64l pack_vector_s16(u8 *, f32);
 
 typedef struct {
     /* 0x00 */ u8 pad_00[0x18];
-    /* 0x18 */ u8 *unk_18;
+    /* 0x18 */ u8 *joint_offsets;
 } BuildPoseFrameMpClassData;
 
 
@@ -67,7 +67,7 @@ void build_pose_frame_mp(s32 a0, s32 *joints, PackedPoseFrameMp *out, BuildPoseF
     translation_count = 0;
     for (j = 1; joints[j] >= 0; j++) {
         v = mp_packed_joint_translations[joints[j]].a;
-        if (v != (pack_vector_s16(class_data->unk_18 + j * 16, 1.0f) & 0xFFFFFFFFFFFF)) {
+        if (v != (pack_vector_s16(class_data->joint_offsets + j * 16, 1.0f) & 0xFFFFFFFFFFFF)) {
             *p = v;
             translation_count++;
             ((u16 *)p)[3] = j;
@@ -82,7 +82,7 @@ void build_pose_frame_mp(s32 a0, s32 *joints, PackedPoseFrameMp *out, BuildPoseF
     out->unk_04 = 0;
     q = p - 2;
     out->unk_06 = ((s32)q - (s32)out) >> 4;
-    out->unk_08 = sz;
+    out->rotation_bytes = sz;
     out->scale_count = scale_count;
     out->unk_0C = tot * 8;
     out->translation_count = translation_count;

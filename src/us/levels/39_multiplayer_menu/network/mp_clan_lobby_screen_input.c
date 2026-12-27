@@ -18,9 +18,9 @@ typedef struct MpClanInputScreen {
     u8 unk_2A8;
     char pad2A9[0x2B0 - 0x2A9];
     s32 count;
-    s32 unk_2B4[66];
+    s32 member_ids[66];
     s32 texts[65];
-    s32 unk_4C0;
+    s32 member_id;
 } MpClanInputScreen;
 typedef struct MpClanInputServices {
     char pad0[0x30];
@@ -130,8 +130,8 @@ s32 mp_clan_lobby_screen_input_us(MpClanInputScreen *self, s32 msg)
         level_sound_play_now(4, 0, 0);
         switch (self->state) {
         case 1:
-            if (self->unk_4C0 >= 0) {
-                mp_player_details_select(D_001DC1E4_sda->screens[27], self->unk_4C0, 1);
+            if (self->member_id >= 0) {
+                mp_player_details_select(D_001DC1E4_sda->screens[27], self->member_id, 1);
                 D_L39_00247A74_00694A20->goto_id = 0x1B;
             }
             return 1;
@@ -213,8 +213,8 @@ s32 mp_clan_lobby_screen_input_us(MpClanInputScreen *self, s32 msg)
                 if (mp_menu_message_box(g, t0, t1, 3, 0, 0.6f) == 1) {
                     mp_sprintf_us(text2, mp_clan_player_message_format_us, 0x4D, text_get_us(0x1732));
                     for (j = 0; j < self->count; j++) {
-                        if (self->unk_2B4[j] != mp_network_state_us.account) {
-                            mp_player_lookup_send_private_us(D_001E1FD0_sda->unk_48, self->unk_2B4[j], text2, 1);
+                        if (self->member_ids[j] != mp_network_state_us.account) {
+                            mp_player_lookup_send_private_us(D_001E1FD0_sda->unk_48, self->member_ids[j], text2, 1);
                         }
                     }
                     mp_clan_set_opponent(m, -1, -1);
@@ -227,7 +227,7 @@ s32 mp_clan_lobby_screen_input_us(MpClanInputScreen *self, s32 msg)
                 s32 k = mp_menu_titled_list(g, text_get_us(0x1707), self->texts, self->count, 0);
                 if (k >= 0) {
                     mp_clan_set_opponent(m, -1, -1);
-                    mp_clan_transfer_leadership_us(m, self->unk_2B4[k], self->texts[k]);
+                    mp_clan_transfer_leadership_us(m, self->member_ids[k], self->texts[k]);
                     mp_clan_refresh_us(m, 0);
                     D_L39_00247A74_00694A20->replace_id = 6;
                 }
@@ -238,7 +238,7 @@ s32 mp_clan_lobby_screen_input_us(MpClanInputScreen *self, s32 msg)
         }
     }
     sel = self->state;
-    if (msg == 8 && sel == 1 && self->unk_4C0 >= 0 && self->unk_4C0 != *D_001E1FD0_sda->unk_30) {
+    if (msg == 8 && sel == 1 && self->member_id >= 0 && self->member_id != *D_001E1FD0_sda->unk_30) {
         char *fmt = text_get_us(0x1038);
         struct MpMenuManager *g;
         char *t1;
@@ -247,7 +247,7 @@ s32 mp_clan_lobby_screen_input_us(MpClanInputScreen *self, s32 msg)
         g = D_L39_00247A74_00694A20;
         t1 = text_get_us(0x1031);
         if (mp_menu_message_box(g, name, t1, 3, 0, 0.6f) == 1) {
-            mp_clan_remove_member_us(mp_lobby_context_us->clan, self->unk_4C0);
+            mp_clan_remove_member_us(mp_lobby_context_us->clan, self->member_id);
             self->unk_2A8 = 1;
         }
         return 1;

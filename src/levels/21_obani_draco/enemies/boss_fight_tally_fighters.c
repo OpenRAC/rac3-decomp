@@ -19,7 +19,7 @@ extern s32 moby_group_last_index;
 
 typedef struct {
     u8 pad0[0x24];
-    s32 unk_24;
+    s32 moby_index;
     s32 idx;
     u8 pad2C[0x60 - 0x2C];
     u8 *slots[6];
@@ -48,7 +48,7 @@ void boss_fight_tally_fighters(struct Moby *moby) {
     s32 hide_bar;
 
     pvars = moby->pvar;
-    boss = level_moby_array_base_00337BF0 + (pvars->unk_24 << 8);
+    boss = level_moby_array_base_00337BF0 + (pvars->moby_index << 8);
     boss_pvars = boss->pvar;
     boss_funcs = (struct BossFightTallyBossFuncs *)class_vtable_get(0x1BC5, 0, 0x44);
     helper_funcs = (struct BossFightTallyHelperFuncs *)class_vtable_get(0x1C18, 0, 0x44);
@@ -115,7 +115,7 @@ extern f32 obani_arena_center_y;
 
 typedef struct {
     u8 pad0[0x24];
-    s32 unk_24;
+    s32 moby_index;
     s32 idx;
     u8 pad2C[4];
     s32 list;
@@ -140,7 +140,7 @@ s32 boss_fight_boss_send_to_spot(struct Moby *moby, s32 slot, s32 teleport) {
     vu0_v4 facing;
 
     pvars = moby->pvar;
-    boss = level_moby_array_base_00337F08 + (pvars->unk_24 << 8);
+    boss = level_moby_array_base_00337F08 + (pvars->moby_index << 8);
     boss_funcs = class_vtable_get(0x1BC5, 0, 0x44);
     if (pvars->slots[slot] != 0) {
         return;

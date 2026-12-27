@@ -38,7 +38,7 @@ void triggered_rotator_update_us(struct Moby *a0) {
         }
         break;
     case 2:
-        o = D_L14_001DF71C_003604B8 + (s->unk_20 << 8);
+        o = D_L14_001DF71C_003604B8 + (s->moby_index << 8);
         t = 1.0f - (f32)s->timer / (f32)s->timer2;
         if (s->unk_04 != 0.0f) {
             o->rotation.x = s->rotation_x + cosine_ease_us(0.0f, s->unk_04 * 0.017453292f, t);

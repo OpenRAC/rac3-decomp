@@ -27,7 +27,7 @@ void tyhrranoid_aim_joint(struct Moby *moby) {
     f32 limit;
 
     moby_point_position(moby, 1, &joint_pos);
-    vec_sub_ba(&to_target, &pvars->unk_130, &joint_pos);
+    vec_sub_ba(&to_target, &pvars->target_info.position, &joint_pos);
     yaw = angle_sub(fast_atan2(to_target.x, to_target.y), moby->rotation.z);
     if (moby->mode_flags & 0x8000) {
         yaw = -yaw;
@@ -80,7 +80,7 @@ void tyhrranoid_four_eyed_volley_fire(struct Moby *moby) {
 
     pvars = moby->pvar;
     moby_joint_matrix(moby, 2, joint_matrix);
-    vec_sub_ba(&direction, &pvars->unk_130, &joint_matrix[3]);
+    vec_sub_ba(&direction, &pvars->target_info.position, &joint_matrix[3]);
     joint_angle = fast_atan2(vec_length_xy(&joint_matrix[0]), joint_matrix[0].z);
     pitch = angle_sub(fast_atan2(vec_length_xy(&direction), direction.z), joint_angle);
     limit = tyhrranoid_volley_aim_cone * 0.017453292f;
@@ -101,13 +101,13 @@ void tyhrranoid_four_eyed_volley_fire(struct Moby *moby) {
     yaw = angle_add(yaw, joint_angle);
     dir_from_angles(&direction, tyhrranoid_volley_shot_speed * 0.020000001f, yaw, pitch);
     flags = 0x08000001;
-    if (pvars->unk_5F) {
+    if (pvars->damage.infected) {
         flags = 0x08010001;
     }
     vec_set_length(&back_point, joint_matrix, -1.0f);
     vec_add_ab(&back_point, &back_point, &joint_matrix[3]);
     if (coll_line(&back_point, &joint_matrix[3], 0x12, moby, 0) == 0 || level_current != 0x10) {
-        tyhrranoid_four_eyed_shot_spawn(moby, &joint_matrix[3], &direction, pvars->type, flags);
+        tyhrranoid_four_eyed_shot_spawn(moby, &joint_matrix[3], &direction, pvars->damage.damage, flags);
     }
 }
 /* localdecomp:end func_L13_003AF3B8 */
@@ -132,11 +132,11 @@ void tyhrranoid_four_eyed_melee_hit(struct Moby *moby) {
     moby_joint_matrix(moby, 2, joint_matrix);
     vec_set_length(&hit_pos, joint_matrix, D_L13_001DE6BC_003AF5E8);
     vec_add_ab(&hit_pos, &joint_matrix[3], &hit_pos);
-    if (pvars->unk_5F != 0) {
+    if (pvars->damage.infected != 0) {
         damage_flags = 0x10001;
     }
-    ball_damage_pushed(moby, (u8 *)&hit_pos, damage_flags, 0, 1, 0, D_L13_001DE6B8_003AF5E8, pvars->second, 1.0f);
+    ball_damage_pushed(moby, (u8 *)&hit_pos, damage_flags, 0, 1, 0, D_L13_001DE6B8_003AF5E8, pvars->damage.damage2, 1.0f);
     moby_point_position(moby, 3, &hit_pos);
-    ball_damage_pushed(moby, (u8 *)&hit_pos, damage_flags, 0, 1, 0, D_L13_001DE6B8_003AF5E8, pvars->second, 1.0f);
+    ball_damage_pushed(moby, (u8 *)&hit_pos, damage_flags, 0, 1, 0, D_L13_001DE6B8_003AF5E8, pvars->damage.damage2, 1.0f);
 }
 /* localdecomp:end func_L13_003AF5E8 */

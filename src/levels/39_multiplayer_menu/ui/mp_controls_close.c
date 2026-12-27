@@ -8,7 +8,7 @@ extern void mp_menu_close(void *);
 extern void mp_controls_close(void *);
 
 extern void mp_menu_slot_pop();
-/* Pop the GUI slot and close the Controls and struct CameraTransform widgets. */
+/* Pop the GUI slot and close the Controls and Camera widgets. */
 void mp_controls_close(void *screen) {
     mp_menu_slot_pop(screen);
     mp_menu_close(screen);

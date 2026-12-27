@@ -63,7 +63,7 @@ typedef struct {
     u8 padC[4];
     u8 *unk_10;
     f32 unk_14;
-    f32 unk_18;
+    f32 radius;
     s32 unk_1C;
     vu0_q unk_20;
     vu0_q unk_30;
@@ -73,7 +73,7 @@ typedef struct {
 static __inline__ void dir_003E6D40(vu0_v4 *p, KerwanEnergyBallVars *v) {
     f32 r1 = rand_angle_us();
     f32 r2 = rand_angle_us();
-    dir_from_angles_us(p, rand_range_us(0.0f, v->unk_18 * v->unk_00 * D_L16_001DF624_003E4E20), r1, r2);
+    dir_from_angles_us(p, rand_range_us(0.0f, v->radius * v->unk_00 * D_L16_001DF624_003E4E20), r1, r2);
 }
 
 /* Update of the boss's energy ball: held (state 0), flying until it strikes something or reaches

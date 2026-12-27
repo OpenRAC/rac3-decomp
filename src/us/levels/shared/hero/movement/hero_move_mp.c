@@ -38,11 +38,11 @@ typedef struct {
     u8 pad2B0[0x313 - 0x2B0];
     u8 unk_313;
     u8 pad314[0x15A0 - 0x314];
-    vu0_v4 unk_15A0;
+    vu0_v4 carry;
     u8 pad15B0[0x19E4 - 0x15B0];
     u8 state;
     u8 pad19E5;
-    u8 unk_19E6;
+    u8 state_type_handle;
 } HeroMoveHeroMp;
 extern f32 hero_flat_length_mp(void *, void *);
 extern void hero_set_flat_length_mp(void *, void *, void *, f32);
@@ -139,7 +139,7 @@ void hero_move_mp_us(u8 *ratchet) {
                 vec_scale_us(&o->dir, &o->dir, lim / len);
             }
         }
-    } else if ((get32_0062A4C0(&o->unk_19E6) ^ 0xD) != 0 && (get32_0062A4C0(&o->unk_19E6) ^ 0xE) != 0) {
+    } else if ((get32_0062A4C0(&o->state_type_handle) ^ 0xD) != 0 && (get32_0062A4C0(&o->state_type_handle) ^ 0xE) != 0) {
         if (get16_0062A4C0(&o->unk_313) == 0) {
             if (lim < vec_length_us(&o->dir)) {
                 vec_set_length_us(&o->dir, &o->dir, lim);
@@ -150,9 +150,9 @@ void hero_move_mp_us(u8 *ratchet) {
         vu0_v4 a;
         vu0_v4 b;
         vec_add_ab(&o->position, &o->position, &o->dir);
-        vec_add_ab(&o->position, &o->position, &o->unk_15A0);
+        vec_add_ab(&o->position, &o->position, &o->carry);
         o->wall_hit = 0;
-        qzero(&o->unk_15A0);
+        qzero(&o->carry);
         o->ground_moby = 0;
         if (vec_length_us(&o->push) <= 0.0001f) {
             hero_collide_or_rewind_mp(o);

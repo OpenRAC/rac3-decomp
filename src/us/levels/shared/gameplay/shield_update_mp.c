@@ -196,7 +196,7 @@ void shield_update_mp_us(u8 *moby)
         }
     }
 
-    timer_tick_us(&v->unk_14);
+    timer_tick_us(&v->timer2);
     for (j = 0; j < 4; j++) {
         if (timer_tick_short_us(&v->unk_18[j]) != 0) {
             v->unk_20[j] = 0;

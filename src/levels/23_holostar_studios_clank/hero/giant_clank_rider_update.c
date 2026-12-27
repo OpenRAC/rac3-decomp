@@ -83,7 +83,7 @@ typedef struct {
     u8 *clank_effect;
     u8 unk_2870[0x2888 - 0x2870];
     s16 unk_2888;
-    s16 unk_288A;
+    s16 scale_step;
     s16 guise_timer;
     u8 unk_288E[0x28A8 - 0x288E];
     s16 unk_28A8;

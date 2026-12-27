@@ -214,7 +214,7 @@ struct CameraBlendPoseRecord2 {
 struct CameraView2 {
     /* 0x000 */ vu0_v4 unk_00;
     /* 0x010 */ u8 unk_10[0x40];
-    /* 0x050 */ s32 unk_50;
+    /* 0x050 */ s32 rgb;
     /* 0x054 */ u8 unk_54[0x1ec];
     /* 0x240 */ s32 unk_240;
     /* 0x244 */ u8 unk_244[0xac];
@@ -282,9 +282,9 @@ struct CameraModeEligibleRecord2 {
     /* 0x70 */ void *unk_70;
     /* 0x74 */ u8 unk_74[4];
     /* 0x78 */ f32 blend_speed;
-    /* 0x7C */ u8 unk_7C;
+    /* 0x7C */ u8 priority;
     /* 0x7D */ u8 unk_7D;
-    /* 0x7E */ s16 unk_7E;
+    /* 0x7E */ s16 ending;
     /* 0x80 */ u8 unk_80[4];
     /* 0x84 */ s16 unk_84;
     /* 0x86 */ s16 unk_86;
@@ -304,15 +304,15 @@ struct CameraModeEligibleRecord4 {
     /* 0x84 */ s16 unk_84;
     /* 0x86 */ s16 kind;
     /* 0x88 */ u8 unk_88[4];
-    /* 0x8C */ s16 unk_8C;
+    /* 0x8C */ s16 mode_row;
 };
 
 /* Used by camera_mode_eligible. */
 struct CameraModeEligibleRule2 {
     /* 0x00 */ s32 state;
     /* 0x04 */ u8 unk_04[4];
-    /* 0x08 */ u8 unk_08;
-    /* 0x09 */ u8 unk_09;
+    /* 0x08 */ u8 priority;
+    /* 0x09 */ u8 asked_for;
 };
 
 /* Used by camera_switch and front_camera_class_init. */
@@ -345,7 +345,7 @@ struct ClankRingWidget2 {
 /* Used by configure_graphics_setup_dma_chain. */
 struct ConfigureGraphicsSetupSkipTag2 {
     /* 0x00 */ u32 next_tag;
-    /* 0x04 */ u32 unk_04;
+    /* 0x04 */ u32 packet_write;
     /* 0x08 */ u32 unk_08;
     /* 0x0C */ u32 unk_0C;
 };
@@ -353,7 +353,7 @@ struct ConfigureGraphicsSetupSkipTag2 {
 /* Used by dma_link_texture_side_chain. */
 struct DmaLinkTextureSkipTag2 {
     /* 0x00 */ u32 next_tag;
-    /* 0x04 */ u32 unk_04;
+    /* 0x04 */ u32 packet_write;
     /* 0x08 */ u32 unk_08;
     /* 0x0C */ u32 unk_0C;
 };
@@ -649,10 +649,10 @@ struct InitMemorySlotsRecord2 {
 
 /* Used by lerp_color4_method. */
 struct LerpColor4MethodRecord2 {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 unk_0C;
+    /* 0x00 */ s32 color;
+    /* 0x04 */ s32 color2;
+    /* 0x08 */ s32 color3;
+    /* 0x0C */ s32 color4;
 };
 
 /* Used by lerp_float4_pairs_method. */
@@ -860,7 +860,7 @@ struct MobyGetReactionRecord {
 /* Used by moby_upload_palettes. */
 struct MobyUploadPalettesSkipTag {
     /* 0x00 */ u32 unk_00;
-    /* 0x04 */ u32 unk_04;
+    /* 0x04 */ u32 packet_write;
     /* 0x08 */ u32 unk_08;
     /* 0x0C */ u32 unk_0C;
     /* 0x10 */ u8 unk_10[0x10];
@@ -869,7 +869,7 @@ struct MobyUploadPalettesSkipTag {
 /* Used by moby_upload_palettes. */
 struct MobyUploadPalettesTag {
     /* 0x00 */ u32 unk_00;
-    /* 0x04 */ u32 unk_04;
+    /* 0x04 */ u32 packet_write;
     /* 0x08 */ u8 unk_08[4];
     /* 0x0C */ u32 unk_0C;
     /* 0x10 */ u8 unk_10[0x10];
@@ -1075,7 +1075,7 @@ struct ViewMatricesProj {
     /* 0x1A4 */ f32 unk_1A4;
     /* 0x1A8 */ f32 unk_1A8;
     /* 0x1AC */ u8 unk_1AC[0x14];
-    /* 0x1C0 */ f32 unk_1C0;
+    /* 0x1C0 */ f32 scale;
     /* 0x1C4 */ f32 unk_1C4;
 };
 

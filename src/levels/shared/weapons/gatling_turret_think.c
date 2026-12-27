@@ -166,7 +166,7 @@ s32 gatling_turret_think(struct Moby *turret, s32 skip) {
         turret->hit = 0xFF;
         break;
     case 1:
-        gatling_link_is_base_light(moby_array + (vars->unk_238 << 8));
+        gatling_link_is_base_light(moby_array + (vars->moby_index << 8));
         break;
     }
     return 0;

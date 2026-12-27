@@ -42,13 +42,13 @@ void soldier_bot_deploy_us(struct Moby *self, vu0_q *pos, s32 a2, f32 f12) {
     self->scale = self->pclass->scale * s->grow;
     s->torso->scale = ((struct SoldierBotDeployRecord *)s->torso->pclass)->unk_24 * s->grow;
     *(s32 *)&s->deployer = a2;
-    vec_scale_us(&s->walker.height, &self->matrix[0], 0.06666667f);
+    vec_scale_us(&s->walker.velocity, &self->matrix[0], 0.06666667f);
     *(s32 *)&s->walker.ground_z = 0;
     s->walker.ground_moby = 0;
-    s->walker.count = 0;
-    s->walker.height.z = 0.033333335f;
-    qzero(&s->walker.normal);
-    s->walker.unk_D8 = -1;
+    s->walker.ground_surface = 0;
+    s->walker.velocity.z = 0.033333335f;
+    qzero(&s->walker.ground_normal);
+    s->walker.ground_material = -1;
     moby_set_state(self, 8, 5);
     moby_anim_cut_us(self, 0x11, 1);
     moby_anim_cut_us(s->torso, 0x11, 1);

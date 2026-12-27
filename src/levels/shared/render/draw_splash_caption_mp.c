@@ -43,17 +43,17 @@ void draw_splash_caption_mp(void) {
 /* localdecomp:start func_L39_00677FD8 */
 typedef struct {
     u8 pad0[0xC];
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
+    s32 map_index;
+    s32 timer;
+    s32 phase;
     u8 pad18[8];
-    f32 unk_20;
-    f32 unk_24;
-    s32 unk_28;
+    f32 camera_x;
+    f32 camera_y;
+    s32 camera_z;
     u8 pad2C[4];
-    f32 unk_30;
-    f32 unk_34;
-    f32 unk_38;
+    f32 rotation_x;
+    f32 rotation_y;
+    f32 rotation_z;
     u8 pad3C[4];
     char unk_40[0x20];
     char unk_60[0x20];
@@ -91,7 +91,7 @@ typedef struct {
     char unk_5A1[0x20];
     u8 pad5C1[0xE3];
     s32 unk_6A4;
-    s32 unk_6A8;
+    s32 time_limit;
     u8 unk_6AC;
     u8 unk_6AD;
     u8 unk_6AE;
@@ -124,16 +124,16 @@ s32 init_match_loading_screen_mp(void) {
     MpMatchLoadingScreen *screen;
     transition_scene_load_mp(0, 0);
     screen = &D_L39_00352CE0;
-    screen->unk_24 = 0.0f;
-    screen->unk_10 = 0xC;
-    screen->unk_20 = -4.0f;
-    screen->unk_38 = screen->unk_24;
-    screen->unk_34 = screen->unk_24;
-    screen->unk_30 = screen->unk_24;
-    screen->unk_28 = 0;
-    screen->unk_14 = 0;
-    screen->unk_6A8 = 0;
-    screen->unk_0C = mp_staging_match_settings->level % 10;
+    screen->camera_y = 0.0f;
+    screen->timer = 0xC;
+    screen->camera_x = -4.0f;
+    screen->rotation_z = screen->camera_y;
+    screen->rotation_y = screen->camera_y;
+    screen->rotation_x = screen->camera_y;
+    screen->camera_z = 0;
+    screen->phase = 0;
+    screen->time_limit = 0;
+    screen->map_index = mp_staging_match_settings->level % 10;
     mp_strcpy(screen->unk_40, text_get(0xBB1));
     mp_strcpy(screen->unk_60, text_get(0xBB2));
     mp_strcpy(screen->unk_80, text_get(0xDA));
@@ -218,14 +218,14 @@ s32 init_match_loading_screen_mp(void) {
     if (mp_staging_match_settings->options.spawn_with_weapons != 0) {
         mp_sprintf(D_L39_00352CE0.unk_2A1, text_get(0x192F));
     }
-    D_L39_00352CE0.unk_6A8 = 0;
+    D_L39_00352CE0.time_limit = 0;
     if (mp_network_state.offline == 0) {
-        D_L39_00352CE0.unk_6A8 = (mp_network_state.room_options & 7) * 5;
+        D_L39_00352CE0.time_limit = (mp_network_state.room_options & 7) * 5;
     } else {
-        D_L39_00352CE0.unk_6A8 = D_L39_0024062C[1];
+        D_L39_00352CE0.time_limit = D_L39_0024062C[1];
     }
-    if (D_L39_00352CE0.unk_6A8 != 0) {
-        mp_sprintf(D_L39_00352CE0.text2, text_get(0x116B), D_L39_00352CE0.unk_6A8);
+    if (D_L39_00352CE0.time_limit != 0) {
+        mp_sprintf(D_L39_00352CE0.text2, text_get(0x116B), D_L39_00352CE0.time_limit);
     } else {
         mp_sprintf(D_L39_00352CE0.text2, text_get(0xF3F));
     }
@@ -249,7 +249,7 @@ s32 init_match_loading_screen_mp(void) {
 typedef struct {
     u8 unk_00, unk_01, unk_02, unk_03, unk_04, unk_05, unk_06, unk_07, unk_08, unk_09, unk_0A;
     u8 pad[0x6A8 - 0xB];
-    s32 unk_6A8;
+    s32 time_limit;
 } DrawSplashCaptionMpPreviewHiddenRows;
 extern struct MpMatchSettings *mp_match_settings_ptr_006787B0;
 __asm__(".extern D_L39_00241640_006787B0, 16");
@@ -265,7 +265,7 @@ void select_loading_rows_mp(void) {
         screen = (DrawSplashCaptionMpPreviewHiddenRows *)&D_L39_00352CE0;
         screen->unk_01 = 0;
         screen->unk_02 = 1;
-        screen->unk_03 = screen->unk_6A8 == 0;
+        screen->unk_03 = screen->time_limit == 0;
         screen->unk_04 = settings->player_names != 0;
         screen->unk_05 = settings->options.vehicles[0] != 0;
         screen->unk_06 = settings->options.nodes != 0;
@@ -281,7 +281,7 @@ void select_loading_rows_mp(void) {
         screen = (DrawSplashCaptionMpPreviewHiddenRows *)&D_L39_00352CE0;
         screen->unk_01 = 0;
         screen->unk_02 = 0;
-        screen->unk_03 = screen->unk_6A8 == 0;
+        screen->unk_03 = screen->time_limit == 0;
         screen->unk_04 = settings->player_names != 0;
         screen->unk_05 = settings->options.vehicles[0] != 0;
         screen->unk_06 = settings->options.nodes != 0;
@@ -297,7 +297,7 @@ void select_loading_rows_mp(void) {
         screen = (DrawSplashCaptionMpPreviewHiddenRows *)&D_L39_00352CE0;
         screen->unk_01 = 0;
         screen->unk_02 = 0;
-        screen->unk_03 = screen->unk_6A8 == 0;
+        screen->unk_03 = screen->time_limit == 0;
         screen->unk_04 = settings->player_names != 0;
         screen->unk_05 = settings->options.vehicles[0] != 0;
         screen->unk_06 = settings->options.nodes == 0;
@@ -324,33 +324,33 @@ s32 update_match_loading_screen_mp(s32 ready) {
     s32 done = 0;
     switch (screen->state) {
     case 0:
-        if (timer_tick(&screen->unk_10)) {
+        if (timer_tick(&screen->timer)) {
             screen->state = 1;
-            screen->unk_10 = 25;
+            screen->timer = 25;
         }
         screen_fade_set(1.0f);
         break;
     case 1:
-        if (timer_tick(&screen->unk_10)) {
+        if (timer_tick(&screen->timer)) {
             screen->state = 2;
-            screen->unk_10 = 250;
+            screen->timer = 250;
         }
-        screen_fade_set((f32)screen->unk_10 / 25.0f);
+        screen_fade_set((f32)screen->timer / 25.0f);
         break;
     case 2:
-        if (timer_tick(&screen->unk_10)) {
+        if (timer_tick(&screen->timer)) {
             screen->state = 3;
-            screen->unk_10 = 25;
+            screen->timer = 25;
         }
         screen_fade_set(0.0f);
         break;
     case 3:
         if (ready != 0) {
-            if (timer_tick(&screen->unk_10)) {
+            if (timer_tick(&screen->timer)) {
                 done = 1;
             }
         }
-        screen_fade_set(1.0f - (f32)screen->unk_10 / 25.0f);
+        screen_fade_set(1.0f - (f32)screen->timer / 25.0f);
         break;
     }
     return done;
@@ -788,7 +788,7 @@ void draw_loading_rules_mp(void) {
     if (D_L39_00352CE0.pad0[0] == 0) {
         y = (s32)((top + mp_preview_row_spacing * (f32)i) * display_height);
         font_print_scaled_no_shadow(0x8066CCFFUL, D_L39_00352CE0.unk_2E1, -1, (f32)label_x, (f32)y, mp_preview_text_scale);
-        font_print_right_mp(value_x, y, 0x8066CCFFUL, (s32)(D_L39_00352CE0.unk_40 + (D_L39_00352CE0.unk_0C << 5)), -1);
+        font_print_right_mp(value_x, y, 0x8066CCFFUL, (s32)(D_L39_00352CE0.unk_40 + (D_L39_00352CE0.map_index << 5)), -1);
     }
     i = 1;
     if (D_L39_00352CE0.pad0[1] == 0) {

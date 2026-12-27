@@ -127,7 +127,7 @@ s32 challenge_round_succeeded(struct Moby *moby, struct Challenge2Vars *round_va
     }
     if (conditions->unk_68 && enemy_pools_any_alive()) return 0;
     if (conditions->zone != -1 && !point_in_shape_group(hero_position, conditions->zone)) return 0;
-    if (conditions->unk_48 != -1 && !moby_is_triggered(moby_array + (conditions->unk_48 << 8))) return 0;
+    if (conditions->moby_index != -1 && !moby_is_triggered(moby_array + (conditions->moby_index << 8))) return 0;
     if (conditions->moby_group_index2 != -1) {
         u16 *q;
         for (q = moby_groups[conditions->moby_group_index2];
@@ -139,8 +139,8 @@ s32 challenge_round_succeeded(struct Moby *moby, struct Challenge2Vars *round_va
             if (!moby_is_triggered(e)) return 0;
         }
     }
-    if (conditions->unk_50 != -1) {
-        struct Moby *e = moby_array + (conditions->unk_50 << 8);
+    if (conditions->moby_index2 != -1) {
+        struct Moby *e = moby_array + (conditions->moby_index2 << 8);
         if (e && e->state != 0xFE && e->state != 0xFD) return 0;
     }
     if (conditions->group != -1 && moby_group_count(conditions->group, -1, 0)) return 0;

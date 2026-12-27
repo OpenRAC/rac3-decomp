@@ -7,12 +7,12 @@
 #include "vu0.h"
 
 typedef struct {
-    /* 0x00 */ u32 unk_00;
-    /* 0x04 */ s16 unk_04;
+    /* 0x00 */ u32 handle;
+    /* 0x04 */ s16 track;
     /* 0x06 */ s16 unk_06;
     /* 0x08 */ s16 unk_08;
-    /* 0x0A */ s16 unk_0A;
-    /* 0x0C */ s16 unk_0C;
+    /* 0x0A */ s16 state;
+    /* 0x0C */ s16 control;
     /* 0x0E */ u8 unk_0E[2];
 } MpStreamChannelState;
 
@@ -148,7 +148,7 @@ typedef struct {
     /* 0x00 */ u8 unk_00[0x18];
     /* 0x18 */ u8 unk_18;
     /* 0x19 */ u8 unk_19;
-    /* 0x1A */ s16 unk_1A;
+    /* 0x1A */ s16 sound;
     /* 0x1C */ s32 bank_handle_index;
 } SoundDef;
 
@@ -157,7 +157,7 @@ typedef struct {
     /* 0x18 */ u8 unk_18;
     /* 0x19 */ u8 unk_19;
     /* 0x1A */ s16 sound;
-    /* 0x1C */ s32 unk_1C;
+    /* 0x1C */ s32 bank_handle_index;
 } SoundDefinitionMp;
 
 typedef struct {
@@ -169,7 +169,7 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ u8 unk_00[0x10];
-    /* 0x10 */ vu0_v4 unk_10;
+    /* 0x10 */ vu0_v4 position;
     /* 0x20 */ u8 unk_20;
     /* 0x21 */ u8 unk_21[0x9F];
     /* 0xC0 */ u8 unk_C0[0x40];

@@ -13,7 +13,7 @@ struct Moby;
 /* Used by explode, vidcomic_glob_bounce_update and 4 more. */
 struct VidcomicGlobVars {
     /* 0x00 */ vu0_v4 vector;
-    /* 0x10 */ s32 unk_10;
+    /* 0x10 */ s32 timer;
     /* 0x14 */ f32 unk_14;
     /* 0x18 */ u8 unk_18[4];
     /* 0x1C */ void *unk_1C;

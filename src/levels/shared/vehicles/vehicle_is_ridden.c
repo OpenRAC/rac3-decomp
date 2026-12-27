@@ -614,7 +614,7 @@ void vehicle_update(struct Moby *moby) {
         vehicle_state_init(moby);
         pvars->unk_400 = *(vu0_q *)&moby->position;
         pvars->unk_410 = *(vu0_q *)&moby->rotation;
-        pvars->unk_448 = 0;
+        pvars->timer = 0;
         pvars->unk_432 = -1;
         pvars->unk_430 = -1;
         pvars->unk_431 = -1;
@@ -643,7 +643,7 @@ void vehicle_update(struct Moby *moby) {
         if ((pvars->unk_440 != 0 && pvars->unk_444 == 3.0f) ||
             jet_distance(moby, (void *)hero_moby[0]) < pvars->unk_444) {
             if (D_L18_001DFC40 >= 4 && D_L18_001DFC48 >= 4 && hero.body_kind == 0 &&
-                hero.state != 0x31 && pvars->unk_30 > 0.0f &&
+                hero.state != 0x31 && pvars->health > 0.0f &&
                 hero.guise_timer == 0) {
                 if (pvars->unk_440 == 0) {
                     prompt_shown = message_slot_show(0, 8, 0x855, 1, 0, 0, 0) != 0;
@@ -658,9 +658,9 @@ void vehicle_update(struct Moby *moby) {
                     moby_set_state(moby, 0, 4);
                     if (D_001A8B50[0] == 0) {
                         if (level_current == 0x12 || level_current == 0x1A) {
-                            pvars->unk_448 = 350;
+                            pvars->timer = 350;
                         } else if (level_current == 0x1D) {
-                            pvars->unk_448 = 300;
+                            pvars->timer = 300;
                         } else {
                             help_queue_add(0x14D0, 0x11A);
                         }
@@ -719,7 +719,7 @@ void vehicle_update(struct Moby *moby) {
         vehicle_animate_parts(moby);
     }
     (moby->state_time)++;
-    if (pvars->unk_448 != 0 && timer_tick(&pvars->unk_448) != 0) {
+    if (pvars->timer != 0 && timer_tick(&pvars->timer) != 0) {
         help_queue_add(0x14D0, 0x11A);
     }
     vehicle_sound_update_003545D0(moby);

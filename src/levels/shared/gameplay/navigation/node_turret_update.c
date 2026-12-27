@@ -53,14 +53,14 @@ typedef struct NodeTurretMoby NodeTurretMoby;
 
 struct NodeTurretVars {
     u8 pad0[0x30];
-    f32 unk_30;
-    s16 unk_34;
+    f32 health;
+    s16 max_health;
     u8 pad36[2];
     u8 team;
     u8 pad39[5];
-    u8 unk_3E;
+    u8 life_state;
     u8 pad3F;
-    f32 unk_40;
+    f32 aim_height;
     u8 pad44[0x80 - 0x44];
     NodeTurretJointLayer blk[3];
     S200_0055E798 unk_200;
@@ -274,7 +274,7 @@ void node_turret_update(NodeTurretMoby *turret) {
             vars->moby2 = moby_spawn(0x1B17, 0);
         }
         if (turret->oclass == 0x1BBD) {
-            vars->unk_40 = 1.5f;
+            vars->aim_height = 1.5f;
         }
         *(vu0_q *)vars->moby2->position = *(vu0_q *)turret->position;
         *(vu0_q *)vars->moby2->rotation.q = *(vu0_q *)turret->rotation.q;
@@ -287,9 +287,9 @@ void node_turret_update(NodeTurretMoby *turret) {
         turret->collision = 0;
         turret->mode_flags = (turret->mode_flags | 0x41) & 0xEFFF;
         moby_sounds_stop_mp(turret, 1);
-        vars->unk_3E = 3;
+        vars->life_state = 3;
         turret->mode_flags |= 0x4000;
-        vars->unk_30 = vars->unk_34;
+        vars->health = vars->max_health;
         if (vars->unk_230 != 0) {
             moby_anim_cut(turret, 2, 0);
             turret->anim_speed = 1.0f;
@@ -582,7 +582,7 @@ void node_turret_fire(NodeTurretMoby *turret) {
     s32 c7;
     s32 c8;
 
-    if (timer_tick(&vars->unk_228) == 0) {
+    if (timer_tick(&vars->timer) == 0) {
         return;
     }
     if (vars->moby == 0) {
@@ -665,7 +665,7 @@ void node_turret_fire(NodeTurretMoby *turret) {
             bolt_spawn_mp(turret, &t70, &direction, c7, c8, s, 1.0f, 25.0f);
         }
     }
-    vars->unk_228 = (vars->unk_238 * 5 + 2) / 6;
+    vars->timer = (vars->unk_238 * 5 + 2) / 6;
 }
 /* localdecomp:end func_L39_0055F3C0 */
 

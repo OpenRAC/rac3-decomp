@@ -19,13 +19,13 @@ s32 battledrone_has_clear_shot(struct Moby *moby) {
     s32 hit_moby;
     pvars = moby->pvar;
     moby_point_position(moby, 0, muzzle_pos);
-    target_pos = *(vu0_q *)&pvars->target_pos;
+    target_pos = *(vu0_q *)&pvars->target_info.position;
     if (coll_line(muzzle_pos, &target_pos, 16, moby, 0) == 0) {
         return 1;
     }
     hit_moby = coll_hit_moby[0];
     if (hit_moby != 0) {
-        if (hit_moby == pvars->unk_230) {
+        if (hit_moby == pvars->target_info.target) {
             return 1;
         }
     }

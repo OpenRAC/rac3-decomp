@@ -38,9 +38,9 @@ s32 net_get_request_status_us(void);
 /* localdecomp:start func_L39_006D3A80 */
 typedef struct {
     u8 pad0[0x14];
-    u8 unk_14;
+    u8 add_pending;
     u8 pad15[3];
-    s32 unk_18;
+    s32 add_status;
 } MpIgnoreAddAddState;
 typedef struct {
     /* 0x00 */ u16 unk_00;
@@ -69,42 +69,42 @@ s32 mp_ignore_add_us(MpIgnoreAddAddState *ignored, s32 account_id) {
     s32 n;
 
     g = mp_lobby_context_us;
-    n = g->unk_50;
+    n = g->connection;
     loc.unk_00 = mp_ignore_message_id_us[0];
     mp_strcpy_us(loc.unk_15, n);
     loc.account_id = account_id;
-    ignored->unk_14 = 1;
-    g->unk_01 = 1;
+    ignored->add_pending = 1;
+    g->pending = 1;
     r = 1;
-    g->unk_08 = divide_u64_us(timer_ticks_us(), 0x24000);
+    g->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
     net_set_request_status_us(medius_send_ignore_add_us(&loc, net_forward_ignore_add_callback_us, 0));
     p = mp_network_state_us;
-    while (ignored->unk_14 != 0) {
+    while (ignored->add_pending != 0) {
         if (net_get_request_status_us() != 0 || p->error != 0) {
-            g->unk_10 = 0x38;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x38;
+            g->error = 0x38;
+            if (g->first_error == 0) {
+                g->first_error = 0x38;
             }
             r = 0;
             break;
         }
-        g->unk_1C = 1;
+        g->pumping = 1;
         mp_net_pump_us();
-        g->unk_1C = 0;
+        g->pumping = 0;
         if (net_request_check_timeout_us((u8 *)g) == 0) {
             r = 0;
             break;
         }
     }
-    g->unk_01 = 0;
-    ignored->unk_14 = 0;
+    g->pending = 0;
+    ignored->add_pending = 0;
     if (r != 0) {
-        if (ignored->unk_18 == -0x3DD) {
+        if (ignored->add_status == -0x3DD) {
             r = 0;
-        } else if (ignored->unk_18 == -0x3DC) {
-            g->unk_10 = 0x38;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x38;
+        } else if (ignored->add_status == -0x3DC) {
+            g->error = 0x38;
+            if (g->first_error == 0) {
+                g->first_error = 0x38;
             }
         }
     }

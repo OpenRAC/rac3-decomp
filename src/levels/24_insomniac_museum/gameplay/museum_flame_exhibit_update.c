@@ -359,19 +359,19 @@ void chain_arm_walker_update(struct Moby *moby) {
     }
     switch (moby->behavior) {
     case 0:
-        if (pvars->unk_234 == 1) {
+        if (pvars->target_valid == 1) {
             pvars->unk_584 = 0.5f;
             if (moby->cur_seq != 5) moby_anim_blend(moby, 5, 0, 4);
             moby_set_state(moby, 3, 2);
-        } else if (pvars->unk_4B8) {
+        } else if (pvars->alerted) {
             moby_set_state(moby, 2, 1);
-            pvars->unk_4B8 = 0;
-            if (pvars->unk_4B0 < 250) pvars->unk_4B0 = (rand_int(480, 600) * 5 + 2) / 6;
+            pvars->alerted = 0;
+            if (pvars->give_up_timer < 250) pvars->give_up_timer = (rand_int(480, 600) * 5 + 2) / 6;
         }
         break;
     case 1:
-        if (pvars->unk_234 == 1) moby_set_state(moby, 5, 2);
-        else if (!pvars->unk_4B0) moby_set_state(moby, 1, 0);
+        if (pvars->target_valid == 1) moby_set_state(moby, 5, 2);
+        else if (!pvars->give_up_timer) moby_set_state(moby, 1, 0);
         break;
     case 2:
         break;
@@ -540,8 +540,8 @@ s32 chain_arm_walker_damage(struct Moby *moby) {
     cooled_down = timer_tick_short(pvars->unk_36);
     damage = moby_hit_damage(moby, cooled_down != 0 ? hit : 0);
     moby->hit = 0xFF;
-    pvars->unk_30 = pvars->unk_30 - damage;
-    if (pvars->unk_30 <= 0.0f) {
+    pvars->health = pvars->health - damage;
+    if (pvars->health <= 0.0f) {
         if (moby->cur_seq != 3) {
             moby_anim_blend(moby, 3, 0, 0x11);
         }
@@ -576,24 +576,24 @@ s32 chain_arm_walker_init(void *moby_arg) {
     if ((s16)moby->uid == 0x34) {
         moby->mode_flags |= 0x8000;
     }
-    pvars->unk_1A8 = 3;
-    pvars->unk_190 = 0.5f;
-    pvars->unk_170 = 0xE;
-    pvars->unk_176 = 3;
-    pvars->unk_194 = 0.5f;
-    pvars->unk_19C = 0.15f;
-    pvars->unk_1D7 = 1;
-    if (pvars->unk_34 == 0) {
-        pvars->unk_34 = 100;
-        pvars->unk_30 = 100.0f;
+    pvars->reaction.behavior = 3;
+    pvars->reaction.probe_range = 0.5f;
+    pvars->reaction.state = 0xE;
+    pvars->reaction.death_sequence = 3;
+    pvars->reaction.probe_offset = 0.5f;
+    pvars->reaction.repel = 0.15f;
+    pvars->reaction.no_flinch = 1;
+    if (pvars->damage.max_health == 0) {
+        pvars->damage.max_health = 100;
+        pvars->damage.health = 100.0f;
     }
-    pvars->unk_40 = 2.0f;
-    pvars->unk_80 = 0.9599311f;
-    pvars->unk_A0 = 1.4835298f;
-    pvars->unk_9C = 0.002f;
-    pvars->unk_A4 = 1.5f;
-    pvars->unk_74 = 4.5f;
-    pvars->unk_70 = 6.0f;
+    pvars->damage.aim_height = 2.0f;
+    pvars->walker.max_slope = 0.9599311f;
+    pvars->walker.turn_limit = 1.4835298f;
+    pvars->walker.gravity = 0.002f;
+    pvars->walker.stop_distance = 1.5f;
+    pvars->walker.clearance = 4.5f;
+    pvars->walker.radius = 6.0f;
     walker_set_params(moby, 0.0048f, 0.120000005f, 0.0069813174f, 0.47472957f);
     moby->scale = moby->pclass->scale * 0.75f;
     pvars->unk_584 = 0;

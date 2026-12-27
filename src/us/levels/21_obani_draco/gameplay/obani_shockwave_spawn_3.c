@@ -38,8 +38,8 @@ void obani_shockwave_draw_us(struct ObaniShockwaveRecord2 *arg0) {
     s32 c0, c1;
     s32 i, j, k, m;
 
-    s = arg0->unk_68;
-    r = s->unk_70 * (f32)s->unk_7A;
+    s = arg0->pvar;
+    r = s->growth * (f32)s->age;
     scroll = fast_fmod((f32)level_frame_counter_obani_draco_us, 30.0f) / 30.0f;
     rot = arg0->rot;
     rot.x = 0.0f;
@@ -63,8 +63,8 @@ void obani_shockwave_draw_us(struct ObaniShockwaveRecord2 *arg0) {
             q.uv[3] = (fast_sin_us(p0) + 1.0f) * 0.5f;
             q.uv[5] = (fast_sin_us(p1) + 1.0f) * 0.5f;
             q.uv[7] = (fast_sin_us(p1) + 1.0f) * 0.5f;
-            if (s->unk_78 != 0) {
-                amp = (f32)s->unk_78 / 15.0f * 64.0f;
+            if (s->fade_timer != 0) {
+                amp = (f32)s->fade_timer / 15.0f * 64.0f;
             } else {
                 amp = 64.0f;
             }
@@ -105,8 +105,8 @@ void obani_shockwave_draw_us(struct ObaniShockwaveRecord2 *arg0) {
             q.uv[4] = (f32)m / 28.0f;
             q.uv[2] = (f32)(m + 1) / 28.0f;
             q.uv[6] = (f32)(m + 1) / 28.0f;
-            if (s->unk_78 != 0) {
-                a = q.uv[5] - (f32)s->unk_78 / 15.0f;
+            if (s->fade_timer != 0) {
+                a = q.uv[5] - (f32)s->fade_timer / 15.0f;
             } else {
                 a = q.uv[1];
             }
@@ -114,7 +114,7 @@ void obani_shockwave_draw_us(struct ObaniShockwaveRecord2 *arg0) {
                 a = 0.0f;
             }
             q.col[0] = q.col[1] = q.col[2] = q.col[3] = colour_lerp_us(0xFF701050, 0xFF0000, a);
-            tilt = s->w[m] * 0.017453292f * rand_range_us(-1.0f, 1.0f) * (f32)s->unk_7A * 3.0f;
+            tilt = s->w[m] * 0.017453292f * rand_range_us(-1.0f, 1.0f) * (f32)s->age * 3.0f;
             if (0.027925268f < tilt) {
                 tilt = 0.027925268f;
             }

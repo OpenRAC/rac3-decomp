@@ -137,7 +137,7 @@ void hero_place_item_mobys_us(s32 moby_arg)
                 break;
             }
             slot = (struct HeroPlaceItemMobysSlot *)((u8 *)&hero_us + k * 0x50);
-            moby = slot->unk_1200;
+            moby = slot->item;
             if (fp == 1) {
                 moby = slot->unk_1204;
             } else if (fp == 2) {

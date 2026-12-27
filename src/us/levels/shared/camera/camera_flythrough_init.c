@@ -20,12 +20,12 @@
 /* localdecomp:start func_L01_003EAF20 */
 typedef struct {
     u8 pad0[0x20];
-    s32 unk_20;
-    s32 unk_24;
+    s32 path_index;
+    s32 path_index2;
     u8 pad28[0x38 - 0x28];
     u8 unk_38;
     u8 pad39;
-    s16 unk_3A;
+    s16 duration;
     f32 unk_3C;
     u8 pad40[1];
     u8 unk_41;
@@ -35,14 +35,14 @@ typedef struct {
     s16 unk_46;
     s32 unk_48;
     u8 pad4C[0x60 - 0x4C];
-    f32 unk_60[8];
-    s32 unk_80[8];
+    f32 fov_keys[8];
+    s32 fov_key_points[8];
 } CameraFlythroughRecord;
 typedef struct {
     vu0_v4 unk_00;
     vu0_v4 unk_10;
     vu0_v4 unk_20;
-    vu0_v4 unk_30;
+    vu0_v4 position;
     u8 pad_40[0x30];
     u8 *unk_70;
     u8 pad74[0x84 - 0x74];
@@ -122,28 +122,28 @@ void camera_flythrough_init_us(CameraFlythroughCamera *obj)
         }
         q->unk_16 = t;
     } else {
-        t = p->unk_3A;
+        t = p->duration;
         q->unk_16 = t;
     }
     b = obj->unk_70 + 0x58;
     for (j = 0; j < 8; j++) {
-        p->unk_60[j] = 0;
-        p->unk_80[j] = -1;
+        p->fov_keys[j] = 0;
+        p->fov_key_points[j] = -1;
     }
     cnt = 0;
     f = fast_atan2_us(1.0f, fog_flash_view_settings_us.unk_B0);
     b->unk_30 = f + f;
     if (p->unk_44 == 0) {
-        if (p->unk_20 >= 0) {
-            path = map_path_table_veldin_us[p->unk_20];
+        if (p->path_index >= 0) {
+            path = map_path_table_veldin_us[p->path_index];
             for (i = 0; i < path->count; i++) {
                 f = ((CameraFlythroughInitPath *)((u8 *)path + (i << 4)))->unk_1C;
                 if (f > 0.0f) {
-                    p->unk_60[cnt] = f;
+                    p->fov_keys[cnt] = f;
                     if (f > 180.0f) {
-                        p->unk_60[cnt] = b->unk_30 * 57.295776f;
+                        p->fov_keys[cnt] = b->unk_30 * 57.295776f;
                     }
-                    p->unk_80[cnt] = i;
+                    p->fov_key_points[cnt] = i;
                     cnt++;
                 }
                 d = vec_distance_us(&((struct MapPathTablePts *)&path->pts)[i], &((struct MapPathTablePts *)&path->pts)[(i + 1) % path->count]);
@@ -155,12 +155,12 @@ void camera_flythrough_init_us(CameraFlythroughCamera *obj)
         }
         D_L01_001D667B_003EAF20 = 1;
     }
-    v = p->unk_3A;
+    v = p->duration;
     if (v > 0) {
         p->unk_3C = q->unk_08 / (f32)v * 60.0f;
     }
-    if (p->unk_24 >= 0) {
-        path2 = map_path_table_veldin_us[p->unk_24];
+    if (p->path_index2 >= 0) {
+        path2 = map_path_table_veldin_us[p->path_index2];
         for (k = 0; k < path2->count; k++) {
             d = vec_distance_us(&((struct MapPathTablePts *)&path2->pts)[k], &((struct MapPathTablePts *)&path2->pts)[(k + 1) % path2->count]);
             ((CameraFlythroughInitPath2 *)((u8 *)path2 + (k << 4)))->unk_1C = d;
@@ -186,7 +186,7 @@ void camera_flythrough_init_us(CameraFlythroughCamera *obj)
     {
         struct CameraTransform *e = &camera_transform_us[obj->camera_transform_index];
 
-        *(vu0_q *)&obj->unk_30 = e->unk_54->position;
+        *(vu0_q *)&obj->position = e->unk_54->position;
         *(vu0_q *)&obj->unk_00 = *(vu0_q *)&e->unk_54->pos;
         *(vu0_q *)&obj->unk_10 = e->unk_54->unk_10;
         *(vu0_q *)&obj->unk_20 = e->unk_54->unk_20;

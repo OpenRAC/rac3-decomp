@@ -26,13 +26,13 @@ extern void dme_get_time_us(void *);
 __asm__(".extern D_L39_0024D860, 16");
 typedef struct {
     u8 pad0[0x45C];
-    u8 unk_45C;
+    u8 invites_active;
     u8 pad45D[7];
-    u8 unk_464;
+    u8 invites_pending;
     u8 pad465[3];
-    s32 unk_468;
+    s32 invites_started_at;
     u8 pad46C[4];
-    s32 unk_470;
+    s32 invites_capacity;
 } RequestInvitationsState;
 extern u8 net_clan_invitation_list_callback_us[];
 extern s32 medius_send_clan_invitation_list_us(void *, u8 *, s32);
@@ -47,14 +47,14 @@ s32 mp_clan_request_invitations_us(u8 *clan) {
     s32 r = 1;
     RequestInvitationsRequest x;
 
-    if (p->unk_45C != 0) {
+    if (p->invites_active != 0) {
         void *n = mp_lobby_context_us->connection;
         x.unk_00 = mp_clan_message_id_us[0];
         mp_strcpy_us(x.unk_15, n);
-        p->unk_464 = 1;
+        p->invites_pending = 1;
         x.unk_28 = 1;
-        x.unk_2C = p->unk_470;
-        p->unk_468 = divide_u64_us(timer_ticks_us(), 0x24000);
+        x.unk_2C = p->invites_capacity;
+        p->invites_started_at = divide_u64_us(timer_ticks_us(), 0x24000);
         dme_get_time_us(x.unk_30);
         net_set_request_status_us(medius_send_clan_invitation_list_us(&x, net_clan_invitation_list_callback_us, 0));
         if (net_get_request_status_us() != 0) {

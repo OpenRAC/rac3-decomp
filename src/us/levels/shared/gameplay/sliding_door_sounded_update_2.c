@@ -25,10 +25,10 @@ void sliding_door_sounded_update_us(struct SlidingDoorSoundedRecord *o) {
     vu0_v4 b;
     vu0_v4 c;
 
-    if (o->unk_20 == 0) {
+    if (o->state == 0) {
         if (o->group != 0xFF) {
-            if (o->unk_BC != 0) {
-                if (o->unk_BC != 2) {
+            if (o->class_byte != 0) {
+                if (o->class_byte != 2) {
                     moby_play_sound_us(0, 0, o);
                     alert_group_e81e0(o->group, 2);
                 }
@@ -43,7 +43,7 @@ void sliding_door_sounded_update_us(struct SlidingDoorSoundedRecord *o) {
             moby_set_triggered(o, 1);
         }
     }
-    if (o->unk_20 == 1) {
+    if (o->state == 1) {
         (o->counter)++;
         vec_set_length_us(&a, &o->unk_E0, 0.058333337f);
         vec_set_length_us(&b, &o->unk_C0, -0.058333337f);

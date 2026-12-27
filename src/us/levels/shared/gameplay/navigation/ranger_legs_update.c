@@ -137,8 +137,8 @@ void ranger_legs_update_us(struct Moby *m) {
                 m->state = 0;
                 v->unk_360 = 0;
                 idx = ((u8 *)m - moby_array_base_us) >> 8;
-                v->unk_30 = v->unk_3D0;
-                v->unk_34 = v->unk_3D0;
+                v->damage.health = v->unk_3D0;
+                v->damage.max_health = v->unk_3D0;
                 if (moby_owned_by_console_us(idx) != 0) {
                     struct MsgRecord *msg;
                     u8 *q;
@@ -165,8 +165,8 @@ void ranger_legs_update_us(struct Moby *m) {
         v->counter += 1;
         m->state = 0;
         v->unk_360 = 0;
-        v->unk_30 = v->unk_3D0;
-        v->unk_34 = v->unk_3D0;
+        v->damage.health = v->unk_3D0;
+        v->damage.max_health = v->unk_3D0;
         msg = (struct MsgRecord *)net_msg_alloc();
         if (msg == 0) {
             return;

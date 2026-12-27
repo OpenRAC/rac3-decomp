@@ -127,7 +127,7 @@ struct MpHero {
     /* 0x0328 */ f32 timer_328;
     /* 0x032C */ s16 timer_32C;
     /* 0x032E */ s16 timer_32E;
-    /* 0x0330 */ u16 unk_330;
+    /* 0x0330 */ u16 stuck_frames;
     /* 0x0332 */ s16 timer_332;
     /* 0x0334 */ s16 timer_334;
     /* 0x0336 */ s16 timer_336;
@@ -140,7 +140,7 @@ struct MpHero {
     /* 0x0346 */ u8 unk_346[2];
     /* 0x0348 */ s16 timer_348;
     /* 0x034A */ u8 unk_34A[6];
-    /* 0x0350 */ s32 unk_350;
+    /* 0x0350 */ s32 counter;
     /* 0x0354 */ s32 ticks_354;
     /* 0x0358 */ s32 ticks_358;
     /* 0x035C */ s32 timer_35C;
@@ -186,7 +186,7 @@ struct MpHero {
     /* 0x0464 */ s32 unk_464;
     /* 0x0468 */ u8 unk_468;
     /* 0x0469 */ u8 unk_469;
-    /* 0x046A */ u8 unk_46A;
+    /* 0x046A */ u8 thrown;
     /* 0x046B */ u8 unk_46B[1];
     /* 0x046C */ u8 unk_46C;
     /* 0x046D */ u8 unk_46D[7];
@@ -294,7 +294,7 @@ struct MpHero {
     /* 0x0FD4 */ f32 yaw_rate; /* Yaw change per frame from the turn spring */
     /* 0x0FD8 */ f32 yaw_error;
     /* 0x0FDC */ u8 unk_FDC[0x4];
-    /* 0x0FE0 */ u8 unk_FE0[0x10];
+    /* 0x0FE0 */ u8 wrench_line_hand[0x10];
     /* 0x0FF0 */ f32 unk_FF0;
     /* 0x0FF4 */ f32 unk_FF4;
     /* 0x0FF8 */ u8 unk_FF8[0x8];
@@ -368,7 +368,7 @@ struct MpHero {
     /* 0x1310 */ s32 look_cam_mode; /* 0 follow, 1 lock-strafe, 2 first person */
     /* 0x1314 */ u8 unk_1314[4];
     /* 0x1318 */ f32 unk_1318;
-    /* 0x131C */ f32 unk_131C;
+    /* 0x131C */ f32 pull_back;
     /* 0x1320 */ f32 unk_1320;
     /* 0x1324 */ f32 unk_1324;
     /* 0x1328 */ u8 unk_1328[4];
@@ -573,12 +573,12 @@ struct MpHero {
     /* 0x23B0 */ vu0_v4 look_angles;
     /* 0x23C0 */ vu0_v4 forward_23C0;
     /* 0x23D0 */ u8 unk_23D0[0x34];
-    /* 0x2404 */ s32 unk_2404;
+    /* 0x2404 */ s32 thrown_wrench_sound;
     /* 0x2408 */ u8 unk_2408[0x40];
     /* 0x2448 */ s32 unk_2448;
     /* 0x244C */ s32 unk_244C;
     /* 0x2450 */ s32 camera_request; /* As in struct Hero */
-    /* 0x2454 */ void *unk_2454;
+    /* 0x2454 */ void *best;
     /* 0x2458 */ s32 unk_2458;
     /* 0x245C */ void *attacker;
     /* 0x2460 */ void *unk_2460;
@@ -672,7 +672,7 @@ struct MpHero {
     /* 0x2578 */ void *unk_2578;
     /* 0x257C */ u8 unk_257C[0x1f71];
     /* 0x44ED */ u8 unk_44ED;
-    /* 0x44EE */ u8 unk_44EE;
+    /* 0x44EE */ u8 base_flag;
     /* 0x44EF */ u8 unk_44EF;
     /* 0x44F0 */ u8 unk_44F0[2];
     /* 0x44F2 */ s16 unk_44F2;

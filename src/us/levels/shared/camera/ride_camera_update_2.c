@@ -18,7 +18,7 @@ typedef struct {
     u8 unk_3C8[8];
     u8 state;
     u8 unk_3D1;
-    u8 unk_3D2;
+    u8 count;
     u8 unk_3D3;
     f32 unk_3D4;
     f32 unk_3D8;
@@ -37,12 +37,12 @@ typedef struct {
     /* 0x20 */ vu0_v4 start;
     /* 0x30 */ vu0_v4 dir;
     /* 0x40 */ vu0_v4 col;
-    /* 0x50 */ s32 unk_50;
-    /* 0x54 */ u8 unk_54;
-    /* 0x55 */ u8 unk_55;
+    /* 0x50 */ s32 timer;
+    /* 0x54 */ u8 phase;
+    /* 0x55 */ u8 alpha;
     /* 0x56 */ u8 unk_56[2];
-    /* 0x58 */ s32 unk_58;
-    /* 0x5C */ s32 unk_5C;
+    /* 0x58 */ s32 tilt;
+    /* 0x5C */ s32 age;
 } FlutterPiece;
 /* Initializes piece `index`: a random launch velocity and start position (by kind: a sideways
    burst, or scattered within `radius`), and its random swing rate, fall speed and swing size. */
@@ -60,7 +60,7 @@ void flutter_piece_init_us(struct Moby *obj, s32 index, void *position, void *ma
     switch (vars->state) {
     case 1:
         velocity.x = rand_range_us(2.0f, 4.0f) * speed * 0.016666668f;
-        velocity.y = rand_range_us(3.0f, vars->unk_3D2 + 4.0f) * speed * 0.016666668f * 0.5f;
+        velocity.y = rand_range_us(3.0f, vars->count + 4.0f) * speed * 0.016666668f * 0.5f;
         if (fe_func_00382468(2)) velocity.y = -velocity.y;
         velocity.z = rand_range_us(0, 1.0f) * 0.016666668f;
         *(vu0_q *)&point = *(vu0_q *)position;
@@ -84,12 +84,12 @@ void flutter_piece_init_us(struct Moby *obj, s32 index, void *position, void *ma
     record->pos.w = f * 2.0f * 3.14159274f / 60.0f;
     record->vel.w = rand_range_us(acceleration * 0.75f, acceleration * 2.0f);
     record->col.w = rand_range_us(size * 0.5f, size * 1.5f);
-    record->unk_50 = 0;
-    record->unk_54 = 0;
-    record->unk_5C = 0;
-    record->unk_58 = 0;
+    record->timer = 0;
+    record->phase = 0;
+    record->age = 0;
+    record->tilt = 0;
     record->dir.z = 0;
-    record->unk_55 = 0x7F;
+    record->alpha = 0x7F;
     vec_set_length_us(&record->dir, &record->dir, 1.0f);
 }
 /* localdecomp:end func_L01_003D3F18 */

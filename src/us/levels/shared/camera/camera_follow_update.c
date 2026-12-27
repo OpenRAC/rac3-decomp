@@ -73,7 +73,7 @@ void camera_follow_update_us(CameraL39FollowUpdateFollowCameraObject *m)
         ((f32)camera_speed_options[display_is_50hz_us.view_setting][0] / 100.0f) * 0.0567232035f + 0.021816615f;
     src = &camera_transform_us[m->idx].hero_carry;
     pos = *src;
-    d = pos.z - m->unk_98;
+    d = pos.z - m->platform_z;
     if (d > 0.0f) {
         if (d > D_L01_001DF704 * 0.0166666675f) {
             d = D_L01_001DF704 * 0.0166666675f;
@@ -83,13 +83,13 @@ void camera_follow_update_us(CameraL39FollowUpdateFollowCameraObject *m)
             d = -(D_L01_001DF704 * 0.0166666675f);
         }
     }
-    m->unk_98 = m->unk_98 + d;
+    m->platform_z = m->platform_z + d;
     if (pos.z == 0.0f) {
-        if (__builtin_fabsf(m->unk_98) <= D_L01_001DF704 * 0.0166666675f) {
-            m->unk_98 = 0.0f;
+        if (__builtin_fabsf(m->platform_z) <= D_L01_001DF704 * 0.0166666675f) {
+            m->platform_z = 0.0f;
         }
     }
-    pos.z = m->unk_98;
+    pos.z = m->platform_z;
     vec_add_ab(&v, &pos, &camera_transform_us[m->idx].unk_410);
     f = camera_transform_us[m->idx].hero_carry.w;
     if (level_custom_gravity_us != 0) {

@@ -48,10 +48,10 @@ typedef struct {
 } WorldSecurityRequest;
 typedef struct {
     char _p0[0x2F5C];
-    u8 unk_2F5C;
+    u8 security_pending;
     char _p2F5D[0x2F60 - 0x2F5D];
-    u8 unk_2F60[0x18];
-    s32 unk_2F78;
+    u8 reply[0x18];
+    s32 status;
 } WorldSecurityState;
 
 __asm__(".extern D_L39_0024D860, 16");
@@ -75,45 +75,45 @@ void *mp_news_world_security_us(WorldSecurityState *news, s32 arg1, s32 world_id
     s32 x;
 
     g = mp_lobby_context_us;
-    x = g->unk_50;
+    x = g->connection;
     loc.unk_00 = mp_news_message_id_us[0];
     mp_strcpy_us(loc.unk_15, x);
     loc.world_id = world_id;
     loc.unk_2C = arg1;
-    news->unk_2F5C = 1;
-    g->unk_01 = 1;
+    news->security_pending = 1;
+    g->pending = 1;
     r = 1;
-    g->unk_08 = divide_u64_us(timer_ticks_us(), 0x24000);
+    g->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
     net_set_request_status_us(medius_send_world_security_us(&loc, net_forward_world_security_us, 0));
     p = (struct MpNetworkState *)mp_network_state_us;
-    while (news->unk_2F5C != 0) {
+    while (news->security_pending != 0) {
         if (net_get_request_status_us() != 0 || p->error != 0) {
-            g->unk_10 = 0x59;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x59;
+            g->error = 0x59;
+            if (g->first_error == 0) {
+                g->first_error = 0x59;
             }
             r = 0;
             break;
         }
-        g->unk_1C = 1;
+        g->pumping = 1;
         mp_net_pump_us();
-        g->unk_1C = 0;
+        g->pumping = 0;
         if (net_request_check_timeout_us((u8 *)g) == 0) {
             r = 0;
             break;
         }
     }
-    g->unk_01 = 0;
-    news->unk_2F5C = 0;
+    g->pending = 0;
+    news->security_pending = 0;
     if (r != 0) {
-        if (news->unk_2F78 != 0) {
-            g->unk_10 = 0x59;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x59;
+        if (news->status != 0) {
+            g->error = 0x59;
+            if (g->first_error == 0) {
+                g->first_error = 0x59;
             }
             r = 0;
         }
     }
-    return r != 0 ? news->unk_2F60 : 0;
+    return r != 0 ? news->reply : 0;
 }
 /* localdecomp:end func_L39_006DB820 */

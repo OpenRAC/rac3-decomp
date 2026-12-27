@@ -54,7 +54,7 @@ void hover_drone_update_us(struct Moby *m) {
             __asm__("vadd.xyz %0, %1, %2" : "=j"(r) : "j"(y), "j"(x));
             __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)&p->velocity2) : "j"(r)); }
             func_U_003E1158(m,&p->velocity2);
-            func_U_003E1260(m,p->velocity,p->turn_rate);
+            func_U_003E1260(m,&p->walker.velocity.x,p->walker.turn_speed);
             if (!func_U_00440CD0(&hero_position_us,p->cuboid_index,0)) func_U_00442528(m,2,-1);
             break;
         case 4:

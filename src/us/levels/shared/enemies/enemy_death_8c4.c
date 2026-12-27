@@ -37,42 +37,42 @@ s32 two_post_enemy_init_us(struct Moby *arg) {
     s32 id;
     s32 b;
 
-    p->unk_170 = 10;
-    p->unk_1A8 = 2;
-    p->unk_171 = 7;
-    p->unk_176 = 7;
-    p->unk_19C = 0.15f;
-    p->unk_1D7 = 1;
-    p->unk_1DB = 0xFF;
-    p->unk_190 = 0.5f;
-    p->unk_194 = 0.5f;
-    p->unk_1D8 = 0;
-    p->unk_1D9 = 0;
-    p->unk_1DA = 0;
-    p->unk_218 = 1;
+    p->reaction.state = 10;
+    p->reaction.behavior = 2;
+    p->reaction.light_hit_sequence = 7;
+    p->reaction.death_sequence = 7;
+    p->reaction.repel = 0.15f;
+    p->reaction.no_flinch = 1;
+    p->reaction.finish_frame = 0xFF;
+    p->reaction.probe_range = 0.5f;
+    p->reaction.probe_offset = 0.5f;
+    p->reaction.light_hit_key = 0;
+    p->reaction.heavy_hit_key = 0;
+    p->reaction.death_key = 0;
+    p->reaction.unk_B8 = 1;
     m->scale = m->pclass->scale * 1.25f;
-    p->unk_70 = 2.6f;
-    p->unk_74 = 0.5f;
-    p->unk_78 = 0.5f;
-    p->unk_7C = 1.0f;
-    p->unk_80 = 0.7853982f;
-    p->unk_A0 = 0.34906584f;
-    p->unk_9C = 0.00272222236f;
+    p->walker.radius = 2.6f;
+    p->walker.clearance = 0.5f;
+    p->walker.step_up = 0.5f;
+    p->walker.step_down = 1.0f;
+    p->walker.max_slope = 0.7853982f;
+    p->walker.turn_limit = 0.34906584f;
+    p->walker.gravity = 0.00272222236f;
     walker_set_params(m, 0.0111111114f, 0.100000009f, 0.00698131742f, 0.209439531f);
-    p->unk_58 = 0x14;
-    p->unk_5A = 0xE;
-    if (p->unk_34 == 0) {
-        p->unk_34 = 20;
-        p->unk_30 = 20.0f;
+    p->damage.look_distance = 0x14;
+    p->damage.look_height = 0xE;
+    if (p->damage.max_health == 0) {
+        p->damage.max_health = 20;
+        p->damage.health = 20.0f;
     }
-    p->unk_40 = 2.0f;
-    p->unk_39 = 1;
-    p->unk_3F = 0;
-    p->unk_64 = 0;
-    p->unk_3E = 1;
+    p->damage.aim_height = 2.0f;
+    p->damage.hit_sound = 1;
+    p->damage.suckable = 0;
+    p->damage.riftable = 0;
+    p->damage.life_state = 1;
     moby_set_state(m, 1, 0);
     if (m->cur_seq != 1) moby_anim_blend_us(m, 1, 0, 10);
-    if (p->unk_2E0 != -1 || p->unk_2F8 != -1) {
+    if (p->moby_index != -1 || p->moby_index2 != -1) {
         moby_set_state(m, 11, 3);
         m->collision = 0;
         m->mode_flags = (m->mode_flags | 0x41) & 0xEFFF;
@@ -80,13 +80,13 @@ s32 two_post_enemy_init_us(struct Moby *arg) {
     }
     id = m->uid;
     if (D_L08_00235280_003A1780.spent[(s16)id] || (b = moby_kill_counts_us[((s16)id >> 1) + (level_current_us << 10)], (id & 1) ? (b >> 4) & 7 : b & 7)) {
-        if (p->unk_2E0 != -1) {
-            u8 *o = D_L08_001DF21C_003A1780 + (p->unk_2E0 << 8);
+        if (p->moby_index != -1) {
+            u8 *o = D_L08_001DF21C_003A1780 + (p->moby_index << 8);
             moby_killed_us(o, 0, 3);
             moby_remove_us(o);
         }
-        if (p->unk_2F8 != -1) {
-            u8 *o = D_L08_001DF21C_003A1780 + (p->unk_2F8 << 8);
+        if (p->moby_index2 != -1) {
+            u8 *o = D_L08_001DF21C_003A1780 + (p->moby_index2 << 8);
             moby_killed_us(o, 0, 3);
             moby_remove_us(o);
         }

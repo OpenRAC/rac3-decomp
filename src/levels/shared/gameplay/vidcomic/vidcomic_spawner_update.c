@@ -24,7 +24,7 @@ typedef struct {
     u8 unk_1A9;
     u8 pad1AA[2];
     s32 unk_1AC;
-    s32 unk_1B0;
+    s32 moby_index;
 } VidcomicSpawnerVars;
 
 extern s32 vidcomic_spawner_frame_counter;
@@ -62,8 +62,8 @@ void vidcomic_spawner_update(struct Moby *moby) {
             vars->unk_1AC = vidcomic_spawner_frame_counter;
         }
         if (vars->unk_1A8 != 0 && vars->unk_1AC + vars->period < vidcomic_spawner_frame_counter) {
-            if (vars->unk_1B0 != -1) {
-                moby_set_triggered(vidcomic_moby_array + (vars->unk_1B0 << 8), 1);
+            if (vars->moby_index != -1) {
+                moby_set_triggered(vidcomic_moby_array + (vars->moby_index << 8), 1);
             }
             moby_remove(moby);
             break;

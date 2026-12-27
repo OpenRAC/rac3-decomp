@@ -31,18 +31,18 @@ __asm__(".extern D_L39_0024D860, 16");
 __asm__(".extern D_L39_002407C8, 16");
 typedef struct {
     u8 pad0;
-    u8 unk_01;
+    u8 pending;
     u8 pad2[6];
-    s32 unk_08;
+    s32 started_at;
     u8 padC[4];
-    s32 unk_10;
-    s32 unk_14;
+    s32 error;
+    s32 first_error;
     u8 pad18[4];
-    u8 unk_1C;
+    u8 pumping;
     u8 pad1D[0x13];
-    s32 *unk_30;
+    s32 *account;
     u8 pad34[0x1C];
-    void *unk_50;
+    void *connection;
 } JoinLobby;
 typedef struct {
     u16 unk_00;
@@ -115,9 +115,9 @@ extern void voice_set_team_route_us(s32);
 
 /* Mark the network update in progress and return the timeout check. */
 static __inline__ s32 pump_006D34D8(JoinLobby *g) {
-    g->unk_1C = 1;
+    g->pumping = 1;
     mp_net_pump_us();
-    g->unk_1C = 0;
+    g->pumping = 0;
     return net_request_check_timeout_us((u8 *)g);
 }
 
@@ -139,19 +139,19 @@ s32 mp_game_join_us(struct MpGameRecord *game, s32 world_id, u8 *password, s32 l
     g = mp_lobby_context_us;
     mp_memset_us(&loc, 0, sizeof(loc));
     loc.unk_00 = mp_game_message_id_us[0];
-    mp_strcpy_us(loc.unk_15, g->unk_50);
+    mp_strcpy_us(loc.unk_15, g->connection);
     loc.world_id = world_id;
     text_to_utf8_n((s32)loc.unk_30, (s32)password, mp_strlen_us(password));
     loc.join_option = join_option;
     game->game = 1;
-    g->unk_01 = 1;
-    g->unk_08 = divide_u64_us(timer_ticks_us(), 0x24000);
+    g->pending = 1;
+    g->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
     net_set_request_status_us(medius_send_game_join_us(&loc, net_game_join_callback_us, 0));
     while (game->game != 0) {
         if (net_get_request_status_us() != 0 || ((D_006D34D8 *)mp_network_state_us)->unk_2DC != 0) {
-            g->unk_10 = 0x28;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x28;
+            g->error = 0x28;
+            if (g->first_error == 0) {
+                g->first_error = 0x28;
             }
             r = 0;
             break;
@@ -161,7 +161,7 @@ s32 mp_game_join_us(struct MpGameRecord *game, s32 world_id, u8 *password, s32 l
             break;
         }
     }
-    g->unk_01 = 0;
+    g->pending = 0;
     game->game = 0;
     if (r != 0) {
         if (net_connect_target_us(game->target) != 0) {
@@ -184,7 +184,7 @@ s32 mp_game_join_us(struct MpGameRecord *game, s32 world_id, u8 *password, s32 l
     ((D_006D34D8 *)mp_network_state_us)->unk_630 = 1;
     if (r != 0) {
         name = ((D_006D34D8 *)mp_network_state_us)->unk_5E;
-        msg.unk_04 = *g->unk_30;
+        msg.unk_04 = *g->account;
         msg.local_players = ((D_006D34D8 *)mp_network_state_us)->local_players;
         msg.team = ((D_006D34D8 *)mp_network_state_us)->team;
         msg.unk_2C = ((D_006D34D8 *)mp_network_state_us)->unk_1C;
@@ -204,13 +204,13 @@ s32 mp_game_join_us(struct MpGameRecord *game, s32 world_id, u8 *password, s32 l
         dme_send_app_us(0x50, ((D_006D34D8 *)mp_network_state_us)->unk_04, -1, mp_room_join_message_us, 0x58, &msg);
         net_set_world_id_us(world_id);
         if (r != 0) {
-            g->unk_01 = 1;
-            g->unk_08 = divide_u64_us(timer_ticks_us(), 0x24000);
+            g->pending = 1;
+            g->started_at = divide_u64_us(timer_ticks_us(), 0x24000);
             while (((D_006D34D8 *)mp_network_state_us)->unk_630 != 0) {
                 if (net_get_request_status_us() != 0 || ((D_006D34D8 *)mp_network_state_us)->unk_2DC != 0) {
-                    g->unk_10 = 0x28;
-                    if (g->unk_14 == 0) {
-                        g->unk_14 = 0x28;
+                    g->error = 0x28;
+                    if (g->first_error == 0) {
+                        g->first_error = 0x28;
                     }
                     r = 0;
                     break;
@@ -220,36 +220,36 @@ s32 mp_game_join_us(struct MpGameRecord *game, s32 world_id, u8 *password, s32 l
                     break;
                 }
             }
-            g->unk_01 = 0;
+            g->pending = 0;
         }
     }
     ((D_006D34D8 *)mp_network_state_us)->unk_630 = 0;
     if (r != 0) {
         if (((D_006D34D8 *)mp_network_state_us)->unk_634 == 4) {
-            g->unk_10 = 0x31;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x31;
+            g->error = 0x31;
+            if (g->first_error == 0) {
+                g->first_error = 0x31;
             }
             ((s32 (*)(u8 *))mp_game_leave_us)(game);
             r = 0;
         } else if (((D_006D34D8 *)mp_network_state_us)->unk_634 == 1) {
-            g->unk_10 = 0x32;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x32;
+            g->error = 0x32;
+            if (g->first_error == 0) {
+                g->first_error = 0x32;
             }
             ((s32 (*)(u8 *))mp_game_leave_us)(game);
             r = 0;
         } else if (((D_006D34D8 *)mp_network_state_us)->unk_634 == 3) {
-            g->unk_10 = 0x33;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x33;
+            g->error = 0x33;
+            if (g->first_error == 0) {
+                g->first_error = 0x33;
             }
             ((s32 (*)(u8 *))mp_game_leave_us)(game);
             r = 0;
         } else if (((D_006D34D8 *)mp_network_state_us)->unk_634 == 5) {
-            g->unk_10 = 0x34;
-            if (g->unk_14 == 0) {
-                g->unk_14 = 0x34;
+            g->error = 0x34;
+            if (g->first_error == 0) {
+                g->first_error = 0x34;
             }
             ((s32 (*)(u8 *))mp_game_leave_us)(game);
             r = 0;

@@ -64,7 +64,7 @@ void vehicle_hero_dismount_us(DismountVehicleMoby *self) {
         self->pos.f[0] = 522.42f;
         self->pos.f[1] = 151.61f;
         self->pos.f[2] = 828.06f;
-        *(vu0_q *)&vars->unk_420 = self->pos.q;
+        *(vu0_q *)&vars->start_position = self->pos.q;
         camera_reset_follow(0, 1);
     }
     self->collision = ((DismountVehicleMobyDef *)self->def)->collision;

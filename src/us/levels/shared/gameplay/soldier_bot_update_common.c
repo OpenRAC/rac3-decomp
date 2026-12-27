@@ -48,7 +48,7 @@ s32 soldier_bot_update_common_us(u8 *a0) {
             c->torso->lod_dist = 0;
         }
     }
-    if (c->damage.unk_30 != 0 || c->damage.unk_2E != 0 || c->damage.life_state == 2) {
+    if (c->damage.sucked_in != 0 || c->damage.swallowed != 0 || c->damage.life_state == 2) {
         soldier_bot_destroy(a0, 0);
         moby_remove_us(a0);
         return 1;

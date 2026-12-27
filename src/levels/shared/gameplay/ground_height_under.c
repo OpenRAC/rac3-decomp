@@ -277,7 +277,7 @@ extern struct DamageQueueEntries damage_queue_entries_00446978[];
    hit at least as strong takes a new slot and keeps the old flags, a weaker one only adds its
    flags. */
 void damage_queue(struct Moby *moby, DamageRecord *info) {
-    s32 slot = coll_result_00446978.next;
+    s32 slot = coll_result_00446978.next_hit;
     s32 flags = 0;
     struct DamageQueueEntries *entry;
     struct DamageQueueEntries *pending;
@@ -306,7 +306,7 @@ void damage_queue(struct Moby *moby, DamageRecord *info) {
     entry->owner = moby;
     entry->unk_3C = info->unk_28;
     moby->hit = slot;
-    coll_result_00446978.next = (slot + 1) & 63;
+    coll_result_00446978.next_hit = (slot + 1) & 63;
 }
 /* localdecomp:end func_L01_00446978 */
 
@@ -320,7 +320,7 @@ extern f32 vec_length(vu0_q *a0);
 /* Queues damage against a moby from separate values (attacker, flags, position, push and
    amount). A pending hit that is stronger only gains the new flags. */
 void damage_queue_add(struct Moby *moby, s32 attacker, s32 hit_flags, vu0_q *position, vu0_q *push, f32 damage) {
-    s32 slot = coll_result.next;
+    s32 slot = coll_result.next_hit;
     s32 flags = 0;
     struct DamageQueueEntries *entry;
     struct DamageQueueEntries *pending;
@@ -350,7 +350,7 @@ void damage_queue_add(struct Moby *moby, s32 attacker, s32 hit_flags, vu0_q *pos
     damage_queue_entries[slot].unk_00 = *position;
     *(vu0_q *)&damage_queue_entries[slot].direction = *push;
     moby->hit = slot;
-    coll_result.next = (slot + 1) & 63;
+    coll_result.next_hit = (slot + 1) & 63;
 }
 /* localdecomp:end func_L01_00446A70 */
 

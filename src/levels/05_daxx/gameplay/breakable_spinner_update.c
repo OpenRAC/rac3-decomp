@@ -100,10 +100,10 @@ void breakable_spinner_update(struct Moby *moby) {
     if (hit != 0 && hit_damage != 0.0f) {
         moby->rotation.y = rand_range(-0.05235988f, 0.05235988f);
         moby_hit_flash_start_front(moby, &pvars->pulse);
-        value = pvars->unk_30 - hit_damage;
-        pvars->unk_30 = value;
+        value = pvars->damage.health - hit_damage;
+        pvars->damage.health = value;
         if (value <= 0.0f) {
-            pvars->unk_30 = 0.0f;
+            pvars->damage.health = 0.0f;
             destroyed = 1;
         }
     }
@@ -263,8 +263,8 @@ void teleporting_shooter_update(struct Moby *moby) {
         }
         if ((pvars->unk_C9 >> (s8)pvars->counter) & 1) {
             pvars->counter++;
-            moby->rotation.z = fast_atan2(pvars->unk_30.x - moby->position.x,
-                                                 pvars->unk_30.y - moby->position.y);
+            moby->rotation.z = fast_atan2(pvars->target_info.position.x - moby->position.x,
+                                                 pvars->target_info.position.y - moby->position.y);
             pvars->unk_A4 = 0.0f;
             pvars->timer = 50;
             pvars->unk_CE = 2;
@@ -319,10 +319,10 @@ void teleporting_shooter_update(struct Moby *moby) {
         }
         vec_rotate_by_matrix(&muzzle, &muzzle, moby->matrix);
         vec_add_ab(&muzzle, &muzzle, &moby->position);
-        vec_sub_ab(&aim, &moby->position, &pvars->unk_30);
+        vec_sub_ab(&aim, &moby->position, &pvars->target_info.position);
         vec3_cross(&aim, &aim, &moby->matrix[2]);
         vec_set_length(&aim, &aim, pvars->unk_B0 * 4.0f);
-        vec_add_ba(&aim, &pvars->unk_30, &aim);
+        vec_add_ba(&aim, &pvars->target_info.position, &aim);
         vec_jitter((f32 *)&aim, 0.5f);
         target = teleporting_shooter_find_target(moby, &aim);
         if (target != 0) {
@@ -459,7 +459,7 @@ void teleporting_shooter_face_target(struct Moby *moby) {
     struct TeleportingShooterVars *pvars = moby->pvar;
     f32 target_yaw;
     moby->scale = moby->pclass->scale * 0.5f;
-    target_yaw = fast_atan2(pvars->unk_30.x - moby->position.x, pvars->unk_30.y - moby->position.y);
+    target_yaw = fast_atan2(pvars->target_info.position.x - moby->position.x, pvars->target_info.position.y - moby->position.y);
     {
         f32 turn_rate = 2.0943953132e-4f;
         angle_approach(&moby->rotation.z, pvars->rate, target_yaw, turn_rate, turn_rate, 0.02792526968f, 0);

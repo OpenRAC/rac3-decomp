@@ -58,7 +58,7 @@ void arena_hover_enemy_common_update_us(struct Moby *o) {
                     pitch = 0.0f;
                 }
                 yaw = fast_atan2_us(u->momentum.x, u->momentum.y);
-                dir_from_angles_us(&s->velocity, 1.0f, yaw, pitch);
+                dir_from_angles_us(&s->walker.velocity, 1.0f, yaw, pitch);
                 arena_l07_hover_enemy_set_state_us(o, 0xE);
                 return;
             }
@@ -71,7 +71,7 @@ void arena_hover_enemy_common_update_us(struct Moby *o) {
         arena_l07_hover_enemy_reset(o);
         return;
     }
-    if (s->damage.unk_2E != 0 || s->damage.unk_30 != 0 || s->damage.life_state == 2) {
+    if (s->damage.swallowed != 0 || s->damage.sucked_in != 0 || s->damage.life_state == 2) {
         moby_killed_us(o, 0, 3);
         arena_l07_hover_enemy_reset(o);
         return;

@@ -62,7 +62,7 @@ void camera_follow_vertical_us(struct Camera *cam, vu0_q *out) {
     axis = motion + 0x30;
     camera_hero_position(cam, (vu0_q *)&target);
 
-    if (hero->unk_100 == 0x79) {
+    if (hero->state == 0x79) {
         dot = vec3_dot_us(v, axis);
         vec_scale_us(out, axis, dot);
         {
@@ -79,19 +79,19 @@ void camera_follow_vertical_us(struct Camera *cam, vu0_q *out) {
             v->state = 0xB;
             cam->camera2 = cam->camera;
             follow = cam->follow;
-            follow->unk_20 = 90;
-            follow->unk_44 = 0.0111111114f;
+            follow->view_ease_frames = 90;
+            follow->view_ease_rate = 0.0111111114f;
         }
         return;
     }
     switch (v->state) {
     case 2:
-        if (hero->unk_100 == 17 ||
+        if (hero->state == 17 ||
             (hero->unk_12A != 0 && 0.2f < hero->unk_114 &&
              ((ang = camera_head_angle(cam, v->look_height)) < -0.01f || 1.57079637f < ang))) {
             v->state = 1;
-            v->unk_E6 = 10;
-            v->unk_E8 = 0.1f;
+            v->blend_frames = 10;
+            v->blend_rate = 0.1f;
         }
         flag = 0;
         if (hero->unk_120 != 0 && (hero->unk_12A == 0 || hero->unk_128 >= 16)) {
@@ -128,10 +128,10 @@ void camera_follow_vertical_us(struct Camera *cam, vu0_q *out) {
         }
         break;
     case 3: case 5: case 6: case 7:
-        vec3_lerp_us(&v->target2, &v->target, &v->target3, (f32)v->timer * v->unk_EC);
-        if (v->unk_F7 == 0) {
+        vec3_lerp_us(&v->target2, &v->target, &v->target3, (f32)v->timer * v->rise_rate);
+        if (v->rise_tick == 0) {
             if (coll_sphere_push(&cam->target, 18, 0, 0.2f)) {
-                v->unk_F7 = 1;
+                v->rise_tick = 1;
                 v->target = v->target2;
             }
         }
@@ -167,8 +167,8 @@ void camera_follow_vertical_us(struct Camera *cam, vu0_q *out) {
                 *(vu0_q *)&v->target3 = cur10;
             } else {
                 v->state = 4;
-                v->unk_E6 = 20;
-                v->unk_E8 = 0.05f;
+                v->blend_frames = 20;
+                v->blend_rate = 0.05f;
             }
         }
         break;

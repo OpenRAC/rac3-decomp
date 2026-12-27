@@ -148,16 +148,16 @@ typedef struct {
     /* 0x22 */ char unk_22[2];
     /* 0x24 */ char *pClass;
     /* 0x28 */ char unk_28[4];
-    /* 0x2C */ float unk_2C;
+    /* 0x2C */ float scale;
     /* 0x30 */ unsigned char unk_30;
     /* 0x31 */ char pad31;
     /* 0x32 */ unsigned short unk_32;
     /* 0x34 */ unsigned short unk_34;
     /* 0x36 */ unsigned short unk_36;
     /* 0x38 */ int unk_38;
-    /* 0x3C */ char unk_3C[0x27];
+    /* 0x3C */ char colour[0x27];
     /* 0x63 */ unsigned char unk_63;
-    /* 0x64 */ int unk_64;
+    /* 0x64 */ int update;
     /* 0x68 */ int heap;
     /* 0x6C */ char unk_6C[0x12];
     /* 0x7E */ unsigned char unk_7E;
@@ -168,7 +168,7 @@ typedef struct {
     /* 0xB1 */ unsigned char unk_B1;
     /* 0xB2 */ short uid;
     /* 0xB4 */ short bolts;
-    /* 0xB6 */ short unk_B6;
+    /* 0xB6 */ short xp;
     /* 0xB8 */ char unk_B8[0x38];
     /* 0xF0 */ float rot[4];
 } LoadedMoby;
@@ -273,13 +273,13 @@ typedef struct {
 } BodyRecordUnk24;
 
 typedef struct {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ f32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 unk_0C;
+    /* 0x00 */ s32 cuboid_index;
+    /* 0x04 */ f32 alpha;
+    /* 0x08 */ s32 charge_frames;
+    /* 0x0C */ s32 triggered;
     /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s32 unk_14;
-    /* 0x18 */ s32 unk_18;
+    /* 0x14 */ s32 sound_slot;
+    /* 0x18 */ s32 charge_time;
 } CuboidFieldInitVars;
 
 typedef struct {

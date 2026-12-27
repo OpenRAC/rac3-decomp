@@ -19,13 +19,13 @@ typedef struct {
 } HandItemClassView;
 typedef struct {
     /* 0x00 */ u8 unk_00[0x20];
-    /* 0x20 */ u8 unk_20;
+    /* 0x20 */ u8 state;
     /* 0x21 */ u8 unk_21[3];
-    /* 0x24 */ HandItemClassView *unk_24;
+    /* 0x24 */ HandItemClassView *pclass;
     /* 0x28 */ u8 unk_28[0x1B];
-    /* 0x43 */ u8 unk_43;
+    /* 0x43 */ u8 cur_seq;
     /* 0x44 */ u8 unk_44[0x1C];
-    /* 0x60 */ u8 unk_60;
+    /* 0x60 */ u8 anim_flags;
     /* 0x61 */ u8 unk_61[3];
     /* 0x64 */ void (*unk_64)(void *);
 } HandSlotsUpdateHandItemMoby;
@@ -70,19 +70,19 @@ void hand_slots_update_mp(struct MpHero *ratchet) {
             case 2:
                 slot->unk_470++;
                 hero_item_switch_mp(self, i);
-                if ((item->unk_60 & 2) && item->unk_43 == 0 && item->unk_24->unk_0C >= 2)
+                if ((item->anim_flags & 2) && item->cur_seq == 0 && item->pclass->unk_0C >= 2)
                     moby_anim_blend(item, 1, 0, 2);
                 break;
             case 3:
                 slot->unk_46B++;
-                if ((item->unk_60 & 2) || i == 1 || i == 0)
+                if ((item->anim_flags & 2) || i == 1 || i == 0)
                     hero_item_slot_remove_mp((u8 *)self, i, mp_menu_frame_count + 2);
                 break;
             }
             self->vt->unk_3C(self, i);
             if (self->unk_1310 == 2 && self->unk_1A14 != 0 && i == 0 && ((HeroSlotUpdateView *)self)->unk_478 != 10)
                 continue;
-            if (item != 0 && item->unk_20 != 0xFE && item->unk_20 != 0xFD && i != 5 && item->unk_64 != 0)
+            if (item != 0 && item->state != 0xFE && item->state != 0xFD && i != 5 && item->unk_64 != 0)
                 item->unk_64(item);
         } else {
             hero_item_switch_mp(self, i);
@@ -369,7 +369,7 @@ void hero_place_item_mobys_mp(struct MpHero *ratchet, u8 *target)
         special:
             moby_anim_advance(item);
             if (ratchet->unk_24AC == 0 || i != 0) {
-                matrix_to_angles(&((HeroItemPlaceView *)ratchet)->mats[matrix_index], &item->unk_F0);
+                matrix_to_angles(&((HeroItemPlaceView *)ratchet)->mats[matrix_index], &item->rotation);
             } else {
                 hero_hand_smooth_mp(ratchet, item, &((HeroItemPlaceView *)ratchet)->mats[matrix_index], 1);
             }
