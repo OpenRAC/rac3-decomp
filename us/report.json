@@ -18858,7 +18858,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/frontbin/3D1DA8.c",
+    "source_path": "src/frontbin/vu0/vu0_rotation_rows_get.c",
     "progress_categories": [
      "core",
      "frontbin",
@@ -25869,7 +25869,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/boot_elf/core/118670.c",
+    "source_path": "src/boot_elf/core/libc/libc_exit.c",
     "progress_categories": [
      "core",
      "boot_elf",
@@ -25905,7 +25905,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/boot_elf/core/118720.c",
+    "source_path": "src/boot_elf/core/libc/libc_fflush.c",
     "progress_categories": [
      "core",
      "boot_elf",
@@ -26004,7 +26004,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/boot_elf/core/118950.c",
+    "source_path": "src/boot_elf/core/libc/libc_fprintf.c",
     "progress_categories": [
      "core",
      "boot_elf",
@@ -26049,7 +26049,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/boot_elf/core/1189B0.c",
+    "source_path": "src/boot_elf/core/libc/libc_free_r.c",
     "progress_categories": [
      "core",
      "boot_elf",
@@ -26085,7 +26085,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/boot_elf/core/118E18.c",
+    "source_path": "src/boot_elf/core/libc/libc_fstat_r.c",
     "progress_categories": [
      "core",
      "boot_elf",
@@ -26868,7 +26868,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/boot_elf/core/11BDA0.c",
+    "source_path": "src/boot_elf/core/libc/libc_strtol_r.c",
     "progress_categories": [
      "core",
      "boot_elf",
@@ -28614,7 +28614,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/boot_elf/core/11F848.c",
+    "source_path": "src/boot_elf/core/kernel/dcache_writeback_aligned_range.c",
     "progress_categories": [
      "core",
      "boot_elf",
@@ -30567,7 +30567,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/boot_elf/core/1240E0.c",
+    "source_path": "src/boot_elf/core/sif/boot_iop_load_module_buffer_no_result.c",
     "progress_categories": [
      "core",
      "boot_elf",
@@ -30711,7 +30711,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/boot_elf/core/124430.c",
+    "source_path": "src/boot_elf/core/system/boot_copy_words.c",
     "progress_categories": [
      "core",
      "boot_elf",
@@ -31143,7 +31143,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/boot_elf/core/124C08.c",
+    "source_path": "src/boot_elf/core/kernel/exec_ps2_kcopy_words.c",
     "progress_categories": [
      "core",
      "boot_elf",
@@ -31530,7 +31530,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/boot_elf/core/124F70.c",
+    "source_path": "src/boot_elf/core/kernel/alarm_kcopy_words.c",
     "progress_categories": [
      "core",
      "boot_elf",
@@ -34203,7 +34203,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/boot_elf/core/12F2A0.c",
+    "source_path": "src/boot_elf/core/sif/sce_pad_get_dma_data.c",
     "progress_categories": [
      "core",
      "boot_elf",
@@ -34239,7 +34239,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/boot_elf/core/12F3F8.c",
+    "source_path": "src/boot_elf/core/sif/sce_pad_read.c",
     "progress_categories": [
      "core",
      "boot_elf",
@@ -34293,7 +34293,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/boot_elf/core/12F470.c",
+    "source_path": "src/boot_elf/core/sif/sce_pad_get_state.c",
     "progress_categories": [
      "core",
      "boot_elf",
@@ -34338,7 +34338,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/boot_elf/core/12F5A8.c",
+    "source_path": "src/boot_elf/core/sif/sce_pad_get_req_state.c",
     "progress_categories": [
      "core",
      "boot_elf",
@@ -34374,7 +34374,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/boot_elf/core/12F608.c",
+    "source_path": "src/boot_elf/core/sif/sce_pad_info_act.c",
     "progress_categories": [
      "core",
      "boot_elf",
@@ -34500,7 +34500,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/boot_elf/core/12F728.c",
+    "source_path": "src/boot_elf/core/sif/sce_pad_info_mode.c",
     "progress_categories": [
      "core",
      "boot_elf",
@@ -34545,7 +34545,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/boot_elf/core/12FC78.c",
+    "source_path": "src/boot_elf/core/sif/sce_pad_enter_press_mode.c",
     "progress_categories": [
      "core",
      "boot_elf",
@@ -34590,7 +34590,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/boot_elf/core/12FCE8.c",
+    "source_path": "src/boot_elf/core/sif/sce_pad_get_module_version.c",
     "progress_categories": [
      "core",
      "boot_elf",
@@ -35679,7 +35679,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/boot_elf/core/134BC8.c",
+    "source_path": "src/boot_elf/core/mpeg/mpeg_ipu_wait_if_busy.c",
     "progress_categories": [
      "core",
      "boot_elf",
@@ -35715,7 +35715,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/boot_elf/core/134C08.c",
+    "source_path": "src/boot_elf/core/mpeg/mpeg_read_headers_until_picture.c",
     "progress_categories": [
      "core",
      "boot_elf",
@@ -35751,7 +35751,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/boot_elf/core/134D60.c",
+    "source_path": "src/boot_elf/core/mpeg/mpeg_skip_start_code_boot.c",
     "progress_categories": [
      "core",
      "boot_elf",
@@ -36399,7 +36399,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/boot_elf/core/136360.c",
+    "source_path": "src/boot_elf/core/mpeg/mpeg_output_frame_picture.c",
     "progress_categories": [
      "core",
      "boot_elf",
@@ -37191,7 +37191,7 @@
    ],
    "metadata": {
     "complete": true,
-    "source_path": "src/boot_elf/core/13ADA8.c",
+    "source_path": "src/boot_elf/core/system/program_terminate.c",
     "progress_categories": [
      "core",
      "boot_elf",
