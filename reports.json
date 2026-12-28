@@ -7,6 +7,12 @@
     },
     "SCUS_973.53": {
       "report": "us/report.json"
+    },
+    "SCPS_150.84": {
+      "report": "jp/report.json"
+    },
+    "SCKA_200.37": {
+      "report": "kr/report.json"
     }
   }
 }
